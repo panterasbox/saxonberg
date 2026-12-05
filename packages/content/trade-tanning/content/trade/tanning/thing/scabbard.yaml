@@ -6,7 +6,6 @@ class: /platform/thing/equipment/Pack
 data:
   shortDescription: leather scabbard
   keywords: [scabbard, leather, "leather scabbard"]
-  register: indefinite
   longDescription: >
     A long scabbard of thin wooden slats covered in black leather, with an
     iron chape at the tip and a throat that grips the blade.

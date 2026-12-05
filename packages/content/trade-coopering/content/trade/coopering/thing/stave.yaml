@@ -4,17 +4,15 @@
 # A sawn stave weeps (the construction axis, assembly D10). Stackable, so
 # thirty staves are one heap until a cooper raises a cask from them; and
 # it seasons, so a stave worked green is a cask that warps.
-class: /platform/thing/Timber
+extends: /stuff/thing/riven-timber
 data:
   keywords: [stave, staves, "oak stave"]
   shortDescription: oak stave
-  register: indefinite
   longDescription: >-
     A riven length of oak, shaved hollow on the inside and backed round
     on the outside, broad at the middle and narrowing to both ends so
     that thirty of them stood in a ring make a belly.
   mass: 1.2
-  constructionForm: riven
   # A stave that comes off a yard's stack has had its year: seasoned. One
   # riven from a green billet takes the billet's fraction instead (the
   # mint carries the greenest input's).

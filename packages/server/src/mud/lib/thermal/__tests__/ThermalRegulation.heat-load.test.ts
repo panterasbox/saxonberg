@@ -340,3 +340,85 @@ describe("⭐⭐ the hyperthermia onset moved to setpoint + 2.5 K", () => {
     expect(n).toBeLessThan(10);
   });
 });
+
+describe("a vanishing load", () => {
+  beforeEach(async () => {
+    await standShippedConditions();
+    installV1QuantityMarshallers();
+    WorldClockApi._resetForTesting();
+    real = 100000;
+    WorldClockApi._setNowProviderForTesting(() => real);
+  });
+  afterEach(() => WorldClockApi._resetForTesting());
+
+  /**
+   * ⭐ Found by the organism-sleep drive: a load shed to a float's last
+   * digits (5e-324 J, a subnormal) made every segment `load / rate` long —
+   * zero — so the solver took 400 segments of nothing and threw, and the
+   * throw took the server down from a bank verb's reconcile. A load too
+   * small to warm anything is no load.
+   */
+  it.each([
+    ["losing heat", 255],
+    ["in a warm room", 300],
+  ])("a subnormal load (%s) is no load: the body is brought current over a day", (_, ambientK) => {
+    const c = person(ambientK);
+    c.reconcileThermalRegulation();
+    for (const load of [5e-324, 1e-323, 1e-300, 1e-9]) {
+      c.heatLoadJ = load;
+      expect(() => advance(c, 86_400, 86_400)).not.toThrow();
+      expect(c.heatLoadJ).toBe(0);
+    }
+  });
+});
+
+describe("a big body sheds by its skin", () => {
+  beforeEach(async () => {
+    await standShippedConditions();
+    installV1QuantityMarshallers();
+    WorldClockApi._resetForTesting();
+    real = 100000;
+    WorldClockApi._setNowProviderForTesting(() => real);
+  });
+  afterEach(() => WorldClockApi._resetForTesting());
+
+  /** A body of `kg` in `clo` (a coat, here) at `ambientK`. */
+  function coated(kg: number, clo: number, ambientK: number): RegBody {
+    class Coated extends Creature {
+      static _mixinName: string = 'CoatedTestCreature';
+      override bodyInsulation(): Quantity<'clo'> {
+        return Quantity.of(clo, 'clo');
+      }
+    }
+    return makeStuff(() => {
+      const c = new Coated() as unknown as RegBody;
+      c.setMass(Quantity.of(kg, 'kg'));
+      c.setEffectiveAmbientK(ambientK);
+      c.setCachedHumidity(30);
+      return c;
+    }) as RegBody;
+  }
+
+  /**
+   * ⭐ Found by the organism-sleep drive: the testbed's draft horse (650 kg,
+   * a winter coat) stood a fortnight in a 20 °C yard and died of
+   * hyperthermia, because the sweat it could shed was a PERSON's 400 W
+   * whatever the body — its resting heat is four times a person's, its
+   * skin four times as large, its sweat the same as yours. What a body
+   * sheds goes with its skin.
+   */
+  it("⭐ a coated 650 kg body holds its setpoint in a mild yard", () => {
+    const c = coated(650, 3.5, 293);
+    c.reconcileThermalRegulation();
+    advance(c, 2 * 86_400, 3_600);
+    expect(core(c)).toBeLessThan(THERMAL_DEFAULTS.SETPOINT_K + THERMAL_DEFAULTS.HYPERTHERMIA_ONSET_K);
+  });
+
+  it("…and a 70 kg person sheds exactly what she did", () => {
+    const c = person();
+    c.reconcileThermalRegulation();
+    c.absorbHeatLoad(1_000_000, 600);
+    // 400 W for 600 s, undamped (she wears nothing): 240 kJ shed of 1 MJ.
+    expect(c.heatLoadJ).toBeCloseTo(1_000_000 - 400 * 600, -3);
+  });
+});

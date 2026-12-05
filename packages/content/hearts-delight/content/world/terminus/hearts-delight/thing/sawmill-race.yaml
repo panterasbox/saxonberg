@@ -21,7 +21,6 @@ data:
     A shallow stone-sided channel taken off the river below the grist mill, leading the water a few feet down onto an undershot wheel. A wooden hatch at the head of it lifts on a chain.
   # Stone-sided — what it is made of, so it weighs something (`lint:mass`).
   _materialPath: /stuff/idea/material/rock/granite
-  controlKind: weir
   reachRef: delight:flats
   # ⭐ Where on the line it sits (the river build, D3) — the node above
   # keeps the works' index; this is its own place on the river.

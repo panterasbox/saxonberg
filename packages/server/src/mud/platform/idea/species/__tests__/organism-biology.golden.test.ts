@@ -161,7 +161,16 @@ function buildSpecies(index: Map<string, Row>, path: string, d: Record<string, u
 
 function computeGolden(): Golden {
   const index = contentIndex();
-  const species = [...index.entries()].filter(([, r]) => r.class === SPECIES_CLASS);
+  // A child row inherits its class and data through `extends:` (the sleep kinds).
+  const effective = (r: Row): Row => {
+    const parent = r.extends ? index.get(r.extends) : undefined;
+    if (!parent) return r;
+    const up = effective(parent);
+    return { ...r, class: r.class ?? up.class, data: { ...(up.data ?? {}), ...(r.data ?? {}) } };
+  };
+  const species = [...index.entries()]
+    .map(([p, r]) => [p, effective(r)] as [string, Row])
+    .filter(([, r]) => r.class === SPECIES_CLASS && (r.data ?? {})._bodyPlanPath !== undefined);
   const planPaths = new Set<string>();
   for (const [, r] of species) {
     const p = r.data?._bodyPlanPath;

@@ -5,10 +5,8 @@ class: /platform/thing/Receptacle
 data:
   shortDescription: stoppered vial of grey-draught
   keywords: [vial, grey-draught, anaesthetic, stoppered]
-  register: indefinite
   longDescription: |
     A small stoppered vial of cloudy grey infusion, labelled GREY-DRAUGHT.
-  interiorBulk: true
   interiorCapacity: 0.25
   interiorMaterial: /trade/medicine/idea/material/grey-draught
   interiorAmount: 0.25

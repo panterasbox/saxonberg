@@ -25,7 +25,6 @@ data:
   _materialPath: /stuff/idea/material/glass/glass
   shortDescription: stoppered glass flask
   keywords: [flask, stoppered, glass]
-  register: indefinite
   longDescription: >
     A squat glass flask with a waxed stopper. Whatever is in it is thick,
     and clings to the glass when tilted.

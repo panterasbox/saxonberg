@@ -27,7 +27,6 @@ data:
   _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
   lifecycleStates: ["alive", "dead"]
   reproductiveMode: asexual
-  lifespanMin: 0
   lifespanMax: 6
   diet: none
   longDescription: >-

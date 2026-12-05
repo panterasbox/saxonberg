@@ -6,7 +6,7 @@
 # tolerances say so; it is NOT at the confluence because that reach is
 # warm, slow and brackish. Move the numbers and the map moves with them
 # — that is the whole pedagogy claim, stated as a row.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/fish
 data:
   smells: [{ aroma: /base-library/aromas/flesh/fish, strength: 30 }]
   binomial: Salmo trutta
@@ -27,7 +27,6 @@ data:
   reproductiveMode: sexual
   adultMass: 1.2
   stature: 0.4
-  lifespanMin: 0
   lifespanMax: 12
   ageCurve: { weanedAt: 30, matureAt: 700, agedAt: 3000, senescentAt: 3800 }
   circadianBand: crepuscular

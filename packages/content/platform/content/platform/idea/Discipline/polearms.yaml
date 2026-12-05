@@ -9,7 +9,6 @@
 class: /platform/idea/Discipline
 data:
   key: polearms
-  channel: skill
   label: Polearms
   iscedf: "1014"
   specializes:

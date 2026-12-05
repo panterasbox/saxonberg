@@ -7,12 +7,9 @@
 class: /system/energy/idea/reading/GridReading
 data:
   channel: grid
-  kind: fact
   scope: [subject]
   subjectRequires: [DetailedMixin]
   discipline: physics
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     which way the dark stretch traces, and where the break is
   stakes: >-

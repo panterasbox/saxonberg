@@ -26,6 +26,7 @@ data:
         units: 64
   positions:
     - key: master
+      hiring: on-the-spot
       noun: master
       label: in command of her
       wageRate: 5
@@ -34,6 +35,7 @@ data:
       kit:
         - /stuff/thing/clothes/field-jacket
     - key: deckhand
+      hiring: on-the-spot
       noun: deckhand
       label: on deck
       wageRate: 2

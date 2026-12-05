@@ -4,7 +4,6 @@
 class: /trade/ceramics/idea/reading/SizeReading
 data:
   channel: size
-  kind: fact
   scope: [subject]
   subjectRequires: [TangibleMixin]
   discipline: brickmaking

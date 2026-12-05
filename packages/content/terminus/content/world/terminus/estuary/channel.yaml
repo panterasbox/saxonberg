@@ -27,7 +27,6 @@ data:
   # bar beyond it in prose; nothing drifts out of it on its own.
   water: { of: "kestrel:estuary", depthM: 3, feature: channel }
   river: { course: kestrel, at: estuary-0.3, span: 0.3, name: channel, ends: { upstream: handoff, downstream: end } }
-  current: inherit
   exits:
     south:
       destination: /world/terminus/estuary/estuary-mouth

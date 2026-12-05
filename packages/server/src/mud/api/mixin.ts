@@ -32,6 +32,8 @@ import type { Coolbox } from '../lib/thermal/Coolbox';
 import type { ClimateControl } from '../lib/thermal/ClimateControl';
 import type { Powered } from '../lib/supply/Powered';
 import type { WaterPowered } from '../lib/supply/WaterPowered';
+import type { PowerSource } from '../lib/supply/PowerSource';
+import type { MeterKeeper } from '../lib/supply/MeterKeeper';
 import type { NameTaking } from '../lib/description/NameTaking';
 import type { Mobile } from '../lib/spatial/Mobile';
 import type { Sensor } from '../lib/message/Sensor';
@@ -39,6 +41,10 @@ import type { Vocal } from '../lib/message/Vocal';
 import type { Aether } from '../lib/message/Aether';
 import type { AetherHosted } from '../lib/augmentation/AetherHosted';
 import type { AetherHost } from '../lib/augmentation/AetherHost';
+import type { HasLine } from '../lib/augmentation/HasLine';
+import type { LineCarrier } from '../lib/augmentation/LineCarrier';
+import type { AppWorks } from '../lib/augmentation/AppWorks';
+import type { Branded } from '../lib/corpo/Branded';
 import type { Battery } from '../lib/supply/Battery';
 import type { Comms } from '../lib/comms/Comms';
 import type { Forums } from '../lib/forum/Forums';
@@ -131,6 +137,7 @@ import type { Exerting } from '../lib/exertion/Exerting';
 import type { Thermal } from '../lib/thermal/Thermal';
 import type { Launcher } from '../lib/combat/Launcher';
 import type { ThermalRegulation } from '../lib/thermal/ThermalRegulation';
+import type { SleepRegulation } from '../lib/sleep/SleepRegulation';
 import type { Wet } from '../lib/wetness/Wet';
 import type { Fresh } from '../lib/material/Freshness';
 import type { Dosed } from '../lib/thermal/ThermalDose';
@@ -329,7 +336,7 @@ import type { Registrar } from '../lib/document/Registrar';
 import type { Relating } from '../lib/relation/Relating';
 import type { Attendant } from '../lib/attendant/Attendant';
 import type { Employed } from '../lib/employment/Employed';
-import type { Moderated } from '../lib/moderation/Moderated';
+import type { Citizen } from '../lib/governance/Citizen';
 import type { Cast } from '../lib/npc/Cast';
 import type { Combatant } from '../lib/combat/Combatant';
 import type { CombatReactive } from '../lib/combat/CombatReactive';
@@ -1204,6 +1211,26 @@ export class MixinApi {
     return this.hasMixin(obj, Mixins.AetherHost);
   }
 
+  /** ⭐ Does `obj` have a line at the Exchange (a player body)? */
+  public static isHasLine(obj: Stuff): obj is Stuff & HasLine {
+    return this.hasMixin(obj, Mixins.HasLine);
+  }
+
+  /** ⭐ Borne by a person, does `obj` show their line (a phone, an implant, a travel card)? */
+  public static isLineCarrier(obj: Stuff): obj is Stuff & LineCarrier {
+    return this.hasMixin(obj, Mixins.LineCarrier);
+  }
+
+  /** ⭐ Is `obj` the works apps ride on, and that sells them (`AppWorksMixin`, a protocol)? */
+  public static isAppWorks(obj: Stuff): obj is Stuff & AppWorks {
+    return this.hasMixin(obj, Mixins.AppWorks);
+  }
+
+  /** Does `obj` carry a maker's mark? */
+  public static isBranded(obj: Stuff): obj is Stuff & Branded {
+    return this.hasMixin(obj, Mixins.Branded);
+  }
+
   public static isAetherHosted(obj: Stuff): obj is Stuff & AetherHosted {
     return this.hasMixin(obj, Mixins.AetherHosted);
   }
@@ -1675,6 +1702,16 @@ export class MixinApi {
     obj: Stuff,
   ): obj is Stuff & ThermalRegulation {
     return this.hasMixin(obj, Mixins.ThermalRegulation);
+  }
+
+  /**
+   * A body that carries sleep pressure on its own clock (organism-sleep) —
+   * the `sleep` stock's level, its alarm and its rule.
+   */
+  public static isSleepRegulation(
+    obj: Stuff,
+  ): obj is Stuff & SleepRegulation {
+    return this.hasMixin(obj, Mixins.SleepRegulation);
   }
 
   public static isWet(obj: Stuff): obj is Stuff & Wet {
@@ -2690,6 +2727,16 @@ export class MixinApi {
     return this.hasMixin(obj, Mixins.WaterPowered);
   }
 
+  /** Makes watts for a grid to carry, at a posted rate (`PowerSourceMixin`). */
+  public static isPowerSource(obj: Stuff): obj is Stuff & PowerSource {
+    return this.hasMixin(obj, Mixins.PowerSource);
+  }
+
+  /** Keeps premises' meters for one utility kind — `power` (`MeterKeeperMixin`, a protocol). */
+  public static isMeterKeeper(obj: Stuff): obj is Stuff & MeterKeeper {
+    return this.hasMixin(obj, Mixins.MeterKeeper);
+  }
+
   /** Decides who may give it its name (`NameTakingMixin`). */
   public static isNameTaking(obj: Stuff): obj is Stuff & NameTaking {
     return this.hasMixin(obj, Mixins.NameTaking);
@@ -2741,11 +2788,11 @@ export class MixinApi {
 
   /**
    * A player body that answers for its account under moderation
-   * (`ModeratedMixin`) — the speaker every producer of shared text asks
+   * (`CitizenMixin`) — the speaker every producer of shared text asks
    * `expressionRefusal` of. Every `Avatar`; never an NPC.
    */
-  public static isModerated(obj: Stuff): obj is Stuff & Moderated {
-    return this.hasMixin(obj, Mixins.Moderated);
+  public static isCitizen(obj: Stuff): obj is Stuff & Citizen {
+    return this.hasMixin(obj, Mixins.Citizen);
   }
 
   /**
@@ -3224,7 +3271,7 @@ function collectAugmentConferralNames(stuff: Stuff): Set<string> {
   // containment chokepoint, so the body's recency stack is the record of
   // what it bears — an array scan, no walk of the carried tree. ⚠ A carried
   // augment with no `environment` verb is invisible here; every device
-  // today is an aether host and affords `apps`.
+  // today switches (`switch`) and is a good (`ring`), so each is on it.
   if (MixinApi.isCommandGiver(stuff)) {
     let carried: readonly Stuff[] = [];
     try {

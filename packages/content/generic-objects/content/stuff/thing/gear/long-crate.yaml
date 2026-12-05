@@ -7,7 +7,6 @@ class: /platform/thing/Good
 data:
   shortDescription: long crate
   keywords: [crate, "long crate", box]
-  register: indefinite
   longDescription: >
     A long, narrow crate of thin deal boards nailed to four battens, the
     kind a surveyor's poles or a set of oars travel in. It is empty, and

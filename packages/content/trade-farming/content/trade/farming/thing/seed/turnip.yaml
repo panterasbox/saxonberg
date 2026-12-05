@@ -3,7 +3,6 @@ class: /platform/thing/Seed
 data:
   shortDescription: paper of turnip seed
   keywords: [seed, seeds, turnips, paper, turnip]
-  register: indefinite
   longDescription: |
     Tiny round black seed, far more of it than seems reasonable for the size of the root.
   growsIntoPath: /trade/farming/thing/plant/turnip

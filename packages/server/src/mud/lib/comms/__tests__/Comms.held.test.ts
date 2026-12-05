@@ -18,7 +18,9 @@ import Species from '../../../platform/idea/species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { OrganismMixin } from '../../species/Organism';
 import { AetherMixin } from '../../message/Aether';
+import { HasLineMixin } from '../../augmentation/HasLine';
 import { AetherHostMixin } from '../../augmentation/AetherHost';
+import { CredentialWalletMixin } from '../../credential/CredentialWallet';
 import { SensorMixin } from '../../message/Sensor';
 import { NamedMixin } from '../../description/Named';
 import { SlottedMixin } from '../../slot/Slotted';
@@ -38,7 +40,7 @@ import type { FieldMeta } from '../../mixin';
 import type { AnyConstructor } from '../../../api/mixin';
 
 class Person extends CommsMixin(CommandGiverMixin(SlottedMixin(
-  AetherHostMixin(AetherMixin(SensorMixin(NamedMixin(OrganismMixin(Good))))),
+  HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(SensorMixin(NamedMixin(OrganismMixin(Good))))))),
 ))) {
   static fieldMeta: FieldMeta = {};
   override staticSlots = [
@@ -91,7 +93,8 @@ function makePerson(name: string): Person & Comms {
 async function seatImplant(p: Person, messages = true): Promise<AetherImplant> {
   const implant = makeStuff(() => new AetherImplant());
   p.occupy(implant, 'cranial');
-  if (messages) await implant.installApp(App.MESSAGES_PATH);
+  await p.openLine();
+  if (messages) await p.installApp(App.MESSAGES_PATH);
   return implant;
 }
 
@@ -154,7 +157,7 @@ describe('held, never silent', () => {
     for (let i = 0; i < 50; i++) ana.sendOrHold(`dm bob ${i}`);
     const r = ana.sendOrHold('dm bob overflow');
     expect(r?.held).toBe(false);
-    expect(r?.facts).toEqual({ cap: '50' });
+    expect(r?.facts).toEqual({ app: 'Messages', cap: '50' });
     expect(ana.heldOutbound).toHaveLength(50);
   });
 

@@ -16,7 +16,6 @@
 class: /platform/idea/Discipline
 data:
   key: navigation
-  channel: skill
   label: Navigation
   iscedf: "1041"  # ISCED-F 2013: transport services
   description: >-

@@ -1,9 +1,16 @@
 # Moderation slate — what moderators can do, in a world that polices acts as well as words
 
+> **Maturity:** designed · 2026-11-30
+
 > **Status: PARTIAL** — designed with the owner 2026-11-05 → 11-07, one question at a time. ⭐ The
 > go-live list (§ 19, with § 25's host filter and the go-live slate's automod and emote-only) SHIPPED
 > in MR !755 (2026-11-30) → [moderation.md](../../subsystems/moderation.md); its sections here are
-> history until a compaction pass cuts them. Forcing function: the owner going live on
+> history until a compaction pass cuts them. ⭐ **Hiring** (§§ 25b–25d, 25h's guild, § 28) SHIPPED in MR !766
+> (2026-12-02) → [employment.md](../../subsystems/employment.md): ads and applications for every person-run
+> employer, the Moderators' Guild (caretaker office `guild-master`), the constable and show-moderator seats
+> hiring its members, Bobalu Smallberries Productions (`show-owner`) and its founding appropriation; the judge
+> is the jury pool's founding pool of one (`CompactApi.inJuryPool`). Left: the Post's moderators and the
+> floor's deputies (their bodies), the ladder and exam (§§ 25e–25f), NPC employers reviewing (§ 28's gap). Forcing function: the owner going live on
 > stream and inviting viewers into the game for chat (Twitch two-way through `tune`, YouTube and
 > Kick read-only through the relay). Shipped substrate it rides: the Office → committee → permission
 > doctrine ([governance.md](../../subsystems/governance.md)), grants as data on a seat
@@ -696,6 +703,40 @@ space."*
 - **Appeal goes up the tree** to the next court that covers it, and ultimately the Compact.
 - ⛔ **Retracted:** *conduct sentences belong only to the Compact's court* (proposed in the
   conversation, never written down).
+
+### ⭐⭐⭐ Private latitude — private courts, and when the Compact hears a private case (2026-12-04) **[DECIDED — the owner: *"yes this is all good"*]**
+
+Refines *"appeal goes up the tree, ultimately the Compact"* above, which read as a full appeal on the merits of every
+private ban. The owner: *"if the saxonberg post bans someone from gossip channel, the first round of appeals shouldn't
+go right to the compact courts. saxonberg post and their own published chat channels and forums are their property,
+and can be moderated however they want. they dont answer to the compact unless they're imposing punishments that are
+outside some sort of agreed upon mandates. private entities should have a lot of latitude to moderate their
+constituents however they see fit, we just need to make sure we give them the tools they need to do this."*
+
+The precedent: **exhaustion** (use an organization's own appeal first); **deference** (courts do not review a club's
+internal decision on its merits — only broken own rules, bad faith, public policy); **arbitration review** (fraud,
+misconduct, exceeding powers — never a re-decision); **state action** (rights bind governments, not private owners).
+
+1. **A private court is the same court process with the owner's settings** — Art. VI: *one process at every scale*;
+   *"a community that already hears appeals adopts no new procedure."* The owner chooses who decides (its editor, a
+   panel of its members, a hired arbiter) and its rules; its decision is **final on its own property**. The court
+   build's substrate is the tool; no new machinery.
+2. **Arbitration can be a trade** — an owner without its own panel hires an **arbiter**, a player paid by the owner to
+   decide its appeals: private work, labor demand, outside the one-branch rule (courts-slate § *Who judges*).
+3. **Exhaustion** — a player reaches the Compact only **after the owner's own process**, or at once if the owner has
+   none or does not decide within its window.
+4. **The Compact hears a private case on narrow grounds only, never the merits:**
+   - **beyond its reach** — a penalty past the owner's property (possessions, money, the realm);
+   - **broke its own published rules or process;**
+   - **below the floor** — a reserved matter, or a local rule that subtracts from the conduct code;
+   - **the owner is the accused** — its own seat abused (the rule above).
+   Otherwise a private ban on private property stands.
+5. **An owner publishes its rules to moderate at all** — its house rules sit on the space's document; an owner with
+   none published enforces only the conduct code. *"Broke its own rules"* means something because the rules are there.
+6. **An owner need not offer an appeal** — that is its latitude; without one, a player goes straight to the Compact, on
+   the narrow grounds only — a reason to offer one.
+7. **Public extents are not private** — a locality's or the realm's own moderation (the Constabulary, Terminus) appeals
+   up the tree on the merits, as above.
 
 ### Globally bad conduct — two ways
 
@@ -1426,6 +1467,35 @@ can"* (the owner).
 **Open:** what a maintainer is shown when their NPC is acted on; whether an NPC hold counts toward
 the maintainer's own history in reach; NPCs with no maintainer on record (shipped content: the
 operator answers).
+
+## 28. ⭐⭐ Hiring — reuse ledger for the plan, and what the requirements reconciled (2026-11-30)
+
+Shipped in MR !766 (go-live row 5) → [employment.md](../../subsystems/employment.md). Rulings that refine
+§§ 25b–25d: *every* person-run employer reviews before hiring, moderators are not special (the owner: *"moderator or
+streetsweeper, you bet your ass I'm talking to them first"*); nobody is auto-joined to a guild; the unit is a
+**ad** that knows its jobs — several at one employer, the same job across employers, or kinds to be placed among —
+and an applicant fills it once and ticks the jobs they want (the Common App's shape). ⭐ **Moderators are hired through a hiring
+hall** (the owner: *"it should come from the moderators guild … then from there you'll get hired into one or more
+specific positions"*): you apply to join the Moderators' Guild (a minimal organization with an unpaid `member` seat, the
+founder as caretaker guild master); employers whose seats require guild membership appoint members from its roster,
+which shows each member's stated interests; the employer pays, the guild pays nothing. Employers appoint from the
+roster at launch (the owner).
+
+**Gap, preserved:** an **NPC employer reviewing applicants by its own temperament** (behavior.md's decision beat) —
+NPC-run houses keep instant hire until it is designed.
+
+| concept | already doing it | this build |
+|---|---|---|
+| an opening | `Position` headcount − holders, derived; the help-wanted card | reuse; a seat says reviewed or hires on the spot |
+| who may apply | `Position.requires` (gigs, band) | reuse, unchanged — eligibility, not a guarantee |
+| who decides | the appointing authority (`PrincipalRef`), `house appoint` | reuse; `house appoint` also closes a pending application |
+| a guild | nothing (guild-slate UNBUILT) | **minimal** — an organization with a `member` seat and a roster; `requires` may name membership; the rest stays in guild-slate |
+| the ad | nothing (the help-wanted card is derived per seat) | **genuinely new** — a form row: title, lines, shared questions; seats name the ads they appear on |
+| the application | nothing (`JobApplyController` hires in one act) | **genuinely new** — one filled ad: ticked jobs, answers, a per-job outcome |
+| the questions | nothing (dialogue trees ask things of a player, `PromptApi.text`) | reuse the prompt; shared questions on the ad, supplements on the seat |
+| telling people later | the moderation build's sign-in notices; the aether's hold | reuse the shape |
+| the show's wages | `clock on/off` × `wageRate` | reuse |
+| the founding money | `treasury appropriate`; `press` releases | reuse both |
 
 ## Cross-references
 

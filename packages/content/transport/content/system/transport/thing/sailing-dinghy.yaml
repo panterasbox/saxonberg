@@ -5,7 +5,6 @@ class: /system/transport/thing/Boat
 data:
   shortDescription: sailing dinghy
   keywords: [dinghy, boat, sailboat, "sailing dinghy"]
-  register: indefinite
   longDescription: |
     A clinker-built dinghy with a short mast stepped forward, a tanned sail furled round it and a tiller shipped on the rudder.
   eyeHeightM: 1

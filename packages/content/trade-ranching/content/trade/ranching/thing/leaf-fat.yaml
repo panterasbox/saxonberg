@@ -7,7 +7,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: leaf fat
   keywords: ["leaf fat", leaf, fat, flare]
-  register: indefinite
   longDescription: >-
     A pale dense sheet of fat peeled off from around the kidneys, firm
     and faintly waxy to the touch.

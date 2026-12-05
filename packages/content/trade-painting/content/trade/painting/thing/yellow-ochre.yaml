@@ -4,7 +4,6 @@ class: /trade/painting/thing/Pigment
 data:
   shortDescription: paper of yellow ochre
   keywords: [paper, pigment, "yellow ochre", ochre, yellow, "paper of yellow ochre"]
-  register: indefinite
   longDescription: A twist of brown paper stained through with soft yellow dust.
   _materialPath: /trade/painting/idea/material/yellow-ochre
   mass: 0.25

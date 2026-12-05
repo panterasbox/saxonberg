@@ -7,7 +7,6 @@
 class: /platform/idea/Discipline
 data:
   key: colliery
-  channel: skill
   label: Colliery
   iscedf: "0722"  # ISCED-F 2013: materials (glass, paper, plastic and wood)
   description: >-

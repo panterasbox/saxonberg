@@ -4,7 +4,6 @@
 class: /platform/thing/Locker
 data:
   shortDescription: bank of lockers
-  register: indefinite
   primaryKeyword: lockers
   keywords: [lockers, locker, bank]
   longDescription: |

@@ -1,0 +1,7 @@
+# `power` (any form) away from your meters, holding more than one, with no
+# `--at` (owner ruling 2026-12-03: works from anywhere): the meters named,
+# and how to pick one. ⚠ Build-proposed wording, for the owner's ruling.
+facts:
+  premises: text
+says: "You hold more than one meter: {{ premises }}. Say which with --at."
+topic: self.holding

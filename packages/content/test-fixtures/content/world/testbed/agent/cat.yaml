@@ -2,11 +2,10 @@
 # to be: unbonded it keeps nothing; once it has followed somebody it keeps
 # itself. Modeled on the shipped stray (`/stuff/agent/cat`). ⚠ TEST-ONLY.
 class: /platform/agent/KeptAnimal
+extends: /stuff/agent/animal
 data:
   _speciesPath: /stuff/idea/species/cat
-  lifecycleState: alive
   shortDescription: thin cat
-  register: indefinite
   primaryKeyword: cat
   keywords: [cat, thin, stray]
   longDescription: >-

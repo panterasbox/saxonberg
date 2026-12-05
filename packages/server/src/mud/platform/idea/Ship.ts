@@ -24,6 +24,7 @@
  * Structure).
  */
 
+import { BankingApi, Money } from '../../api/banking';
 import { GrammarApi } from '../../api/grammar';
 import Structure from '../../lib/structure/Structure';
 import type Place from '../../lib/stuff/Place';
@@ -1383,7 +1384,9 @@ export default class Ship extends MaintainableMixin(AnchoringMixin(BilgeMixin(Pe
     // A sole owner is her master too: whoever holds a majority of her company appoints, and she names herself.
     if (MixinApi.isOrganization(company)) {
       const appointed = await company.appoint(buyer, MASTER_POSITION);
-      if (appointed === null) console.warn(`Ship.commission: ${buyer.getPresentation()} was not made master of ${named}`);
+      if (!appointed.ok) {
+        console.warn(`Ship.commission: ${buyer.getPresentation()} was not made master of ${named} (${appointed.reason})`);
+      }
     }
 
     // She lies where she was built: on the frame at the landing, made fast to it.
@@ -1570,7 +1573,7 @@ export default class Ship extends MaintainableMixin(AnchoringMixin(BilgeMixin(Pe
     let words: string;
     if (amount > 0) {
       this.owe({ to: c.payTo, amountMinor: amount, reason: `for ${days} ${days === 1 ? "day's" : "days'"} charter of ${name}`, by: c.charterer });
-      words = `The charter of ${name} ends as she makes fast: ${days} day${days === 1 ? '' : 's'} at ${c.ratePerDay} — ${Math.ceil(amount)} owed to the line, paid at the harbor office.`;
+      words = `The charter of ${name} ends as she makes fast: ${days} day${days === 1 ? '' : 's'} at ${Money.of(c.ratePerDay, BankingApi.compactCurrency()).render()} — ${Money.of(Math.ceil(amount), BankingApi.compactCurrency()).render()} owed to the line, paid at the harbor office.`;
     } else {
       this.persistMooring();
       words = `The charter of ${name} ends as she makes fast.`;

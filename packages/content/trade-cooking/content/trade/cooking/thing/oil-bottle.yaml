@@ -5,7 +5,6 @@ class: /platform/thing/CraftVessel
 data:
   shortDescription: oil bottle
   keywords: [oil-bottle, bottle, oil]
-  register: indefinite
   longDescription: A dark green bottle with a long neck and a cork, greasy at the lip whatever anybody does about it.
   category: oil-bottle
   interiorBulk: true

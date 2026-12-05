@@ -246,6 +246,8 @@ interface Row {
   file: string;
   class: string;
   data: Record<string, unknown>;
+  /** `abstract: true` — a KIND a place extends, never a place (place-rows W2). */
+  abstract?: boolean;
 }
 
 /** How a Location's ground is decided. */
@@ -304,6 +306,7 @@ function contentRows(): Map<string, Row> {
         file: relative(REPO, file),
         class: d.class,
         data: (d.data as Record<string, unknown>) ?? {},
+        abstract: (doc as Record<string, unknown>).abstract === true,
       });
     }
   }
@@ -551,6 +554,9 @@ function readings(): { readings: Reading[]; rows: Map<string, Row> } {
   const out: Reading[] = [];
   for (const row of rows.values()) {
     if (!isLocationRow(row, sources)) continue;
+    // ⭐ A kind (a construction kind, a building's premises) is no place:
+    // it has no ground of its own to resolve (place-rows W2).
+    if (row.abstract) continue;
     out.push(read(row, rows, sources));
   }
   out.sort((a, b) => a.row.path.localeCompare(b.row.path));
@@ -645,6 +651,9 @@ function lint(): void {
   // (d) every floor row says `ground` and `floor` out loud
   for (const row of rows.values()) {
     if (!isFloorRow(row, sources)) continue;
+    // ⭐ The `floor` kind is no floor anybody sits on: every floor ROW
+    // extending it says the words (thing-rows W9).
+    if (row.abstract) continue;
     const kw = Array.isArray(row.data.keywords)
       ? (row.data.keywords as unknown[]).map((k) => String(k).toLowerCase())
       : [];

@@ -7,7 +7,6 @@ class: /trade/ceramics/thing/ClayPart
 data:
   shortDescription: pulled clay handle
   keywords: [handle, "pulled handle", strap]
-  register: indefinite
   longDescription: >-
     A curled strap of clay, smooth where the fingers drew it out, waiting to
     go on a pot.

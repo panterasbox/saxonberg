@@ -46,7 +46,11 @@ import { SecurityApi } from "../../api/security";
  * currency — there is no name key, by design.
  */
 export interface Denomination {
-  /** Face value in minor units — the structural identity half. */
+  /**
+   * Face value in whole **units** (zorkmids) — the structural identity half.
+   * ⚠ Not minor: a coin's face is what is stamped on it, and a 25 stays a 25
+   * whatever the currency's scale; {@link Currency.faceValueOf} converts.
+   */
   readonly value: number;
   /** Per-coin mass in kilograms. */
   readonly massKg: number;
@@ -69,6 +73,16 @@ export interface CurrencyRecord {
   readonly issuer: string;
   /** The office whose holder may mint it (governance.md). */
   readonly governorOffice: string;
+  /**
+   * How many minor units make one unit — the zorkmid is stored in
+   * hundredths (`100`). ⚠ A **scale within this one currency**, never a rate
+   * to another: it relates a currency to its own subunit, which no market
+   * prices. Every ledger amount is integer minor; every authored or typed
+   * amount is whole units and converts once, at its reader
+   * (`BankingApi.money`). The hundredth is unnamed — it renders as decimals
+   * of a zorkmid.
+   */
+  readonly minorPerUnit: number;
   /** The coin spec, **largest-first** (the order make-change walks). */
   readonly denominations: readonly Denomination[];
 }
@@ -85,6 +99,7 @@ const ZORKMID: CurrencyRecord = {
   plural: "zorkmids",
   issuer: "central-bank",
   governorOffice: "central-bank-governor",
+  minorPerUnit: 100,
   denominations: [
     { value: 25, massKg: 0.008 },
     { value: 5, massKg: 0.004 },
@@ -139,7 +154,8 @@ export class Currency {
   }
 
   /**
-   * The face value (minor units) of one coin of `denomination`.
+   * The value **in minor units** of one coin of `denomination` — its face
+   * (whole units) times the currency's {@link CurrencyRecord.minorPerUnit}.
    *
    * ⚠⚠ **Throws on an unknown pair — deliberately.** The retired `?? 1`
    * fallback silently revalued every high denomination to 1 on an
@@ -148,7 +164,10 @@ export class Currency {
    * must never guess.
    */
   public static faceValueOf(currency: string, denomination: number): number {
-    return Currency.denominationOf(currency, denomination).value;
+    return (
+      Currency.denominationOf(currency, denomination).value *
+      Currency.of(currency).minorPerUnit
+    );
   }
 
   /** The per-coin mass of `denomination`. Throws on an unknown pair. */
@@ -163,24 +182,40 @@ export class Currency {
   }
 
   /**
-   * The currency's base (1-unit) coin. Every currency must have one, or
-   * exact change is not generally makeable — asserted at registration.
+   * The currency's base coin — the one-unit coin (face 1). Every currency
+   * must have one, or exact change in whole units is not generally makeable
+   * — asserted at registration. There is no coin below a unit: cash is
+   * whole units, and a cash total rounds to the nearest one (`Coinage`).
    */
   public static baseDenomination(currency: string): number {
     const base = Currency.of(currency).denominations.find((d) => d.value === 1);
     if (!base) {
       throw new Error(
-        `Currency.baseDenomination: '${currency}' has no 1-unit coin`
+        `Currency.baseDenomination: '${currency}' has no one-unit coin`
       );
     }
     return base.value;
   }
 
-  /** A human amount string — `"1 zorkmid"` / `"12 zorkmids"`. */
+  /**
+   * A human amount string from **minor units** — `"1 zorkmid"`,
+   * `"12 zorkmids"`, and, only when the amount has a fraction, two decimals:
+   * `"2.06 zorkmids"`, `"-0.24 zorkmids"`. A whole amount renders exactly
+   * as it did before money had a subunit.
+   */
   public static renderMinor(minor: number, currency: string): string {
     const record = Currency.of(currency);
-    const unit = minor === 1 || minor === -1 ? record.unit : record.plural;
-    return `${minor} ${unit}`;
+    const per = record.minorPerUnit;
+    const abs = Math.abs(minor);
+    const sign = minor < 0 ? "-" : "";
+    const whole = Math.floor(abs / per);
+    const fraction = abs % per;
+    if (fraction === 0) {
+      const unit = whole === 1 ? record.unit : record.plural;
+      return `${sign}${whole} ${unit}`;
+    }
+    const digits = String(per - 1).length;
+    return `${sign}${whole}.${String(fraction).padStart(digits, "0")} ${record.plural}`;
   }
 
   /**
@@ -209,7 +244,7 @@ export class Currency {
     SecurityApi.assertTestOnly("Currency._registerForTesting");
     if (!record.denominations.some((d) => d.value === 1)) {
       throw new Error(
-        `Currency._registerForTesting: '${record.key}' has no 1-unit coin — ` +
+        `Currency._registerForTesting: '${record.key}' has no one-unit coin — ` +
           `exact change would not be generally makeable`
       );
     }
@@ -223,7 +258,7 @@ export class Currency {
   }
 
   /**
-   * The face value of a coin stack, in minor units.
+   * The value of a coin stack, in minor units.
    *
    * `value = faceValue(currency, denomination) × quantity`
    *

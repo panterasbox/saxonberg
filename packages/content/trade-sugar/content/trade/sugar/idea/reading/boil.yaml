@@ -9,7 +9,6 @@
 class: /trade/sugar/idea/reading/BoilReading
 data:
   channel: boil
-  kind: fact
   scope: [subject]
   subjectRequires: [BulkableMixin]
   discipline: sugar-refining

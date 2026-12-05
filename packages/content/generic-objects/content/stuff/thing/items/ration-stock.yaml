@@ -4,6 +4,5 @@ class: /platform/thing/Provision
 data:
   shortDescription: wrapped ration pack
   keywords: [rations, ration, pack, wrapped]
-  register: indefinite
   _materialPath: /stuff/idea/material/food/trail-ration
   mass: 0.5

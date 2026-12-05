@@ -17,11 +17,11 @@
 # reading an unidentified one is a gamble against your own comprehension
 # floor. Which puts a library's product where it belongs — the CATALOG,
 # not the books.
+extends: /platform/thing/paper
 class: /system/arcana/thing/Spellbook
 data:
   shortDescription: slim grey primer
   keywords: [primer, slim, grey]
-  register: indefinite
   longDescription: >
     A thin volume in grey board, the spine cracked from being opened flat
     too often. Someone has pencilled corrections in the margins.
@@ -32,18 +32,14 @@ data:
   gradeBand: fine
   markText: >-
     a patient walk through the shaping of a held light, with diagrams
-  markForm: inked
   censusKey: spellbook
   materialTags: [paper, board]
   # ⭐ Paper: it burns, and the working goes with the pages.
   _materialPath: /stuff/idea/material/organic/paper
-  charMaterialPath: /stuff/idea/material/organic/ash
-  reserves:
-    fuel: { capacityValue: 100, currentValue: 100, unit: "%", theme: combustion, floorEffect: null }
   regionTarget: 2
   # ⚠ Deliberately NOT self-identifying. Studying an unidentified
   # book is a gamble against your own comprehension floor (D29), and
   # the losing outcome is a defective copy you BELIEVE is correct —
   # so the act cannot also tell you what you got. That is the whole
   # reason a library's product is the catalog.
-  selfIdentifying: false
+  # (`selfIdentifying` is the engine default, so the row no longer states it.)

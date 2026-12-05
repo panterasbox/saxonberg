@@ -14,7 +14,6 @@ class: /trade/farming/place/Tract
 data:
   shortDescription: tract
   keywords: [land, tract, ground]
-  register: indefinite
   longDescription: >-
     Open ground under open sky, walked out to its edges. Nobody has marked
     a field on it yet.

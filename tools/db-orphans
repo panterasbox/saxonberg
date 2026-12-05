@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# db-orphans — which databases on the cluster does no worktree claim?
+#
+# One worktree, one database (owner, 2026-12-05): each worktree's
+# packages/server/.env names its MONGODB_DATABASE, and that is the whole
+# environment. Atlas caps the cluster at 500 collections, each database
+# costs ~50, and a database minted outside that rule (a command-line
+# MONGODB_DATABASE override, a probe worktree since removed) was never
+# dropped. The cap was reached on 2026-12-04, and build-1's boot failed.
+#
+# This tool LISTS. It never drops, because dropping is the owner's call:
+#
+#   tools/db-orphans          every database, who claims it, the cap headroom
+#
+# A database is CLAIMED when a worktree's packages/server/.env names it
+# (`git worktree list`), LIVE when it is saxonberg_demo (the live box —
+# never a drop candidate, as reset-db refuses it), SYSTEM for admin, local
+# and config, and an ORPHAN otherwise. Exit 1 when there is an orphan, so a
+# session can notice one; 0 when every database is accounted for.
+#
+# The cluster's URI comes from this worktree's .env; nothing is printed of it.
+set -euo pipefail
+# ⚠ A VS Code terminal's debugger hook makes node wait for an inspector.
+unset NODE_OPTIONS VSCODE_INSPECTOR_OPTIONS
+
+ROOT=$(git rev-parse --show-toplevel)
+ENV_FILE="$ROOT/packages/server/.env"
+[ -f "$ENV_FILE" ] || { echo "db-orphans: no $ENV_FILE (the URI lives there)" >&2; exit 2; }
+
+claims=$(git worktree list --porcelain | sed -n 's/^worktree //p' | while read -r wt; do
+  db=$(sed -n 's/^[[:space:]]*MONGODB_DATABASE[[:space:]]*=[[:space:]]*["'"'"']\{0,1\}\([^"'"'"'[:space:]#]*\).*/\1/p' \
+    "$wt/packages/server/.env" 2>/dev/null | head -1)
+  [ -n "$db" ] && printf '%s\t%s\n' "$db" "$(basename "$wt")"
+done)
+
+cd "$ROOT/packages/server"
+CLAIMS="$claims" node --input-type=module -e '
+import { readFileSync } from "fs";
+import { createRequire } from "module";
+const require = createRequire(process.cwd() + "/package.json");
+const { MongoClient } = require("mongodb");
+const env = readFileSync(".env", "utf8");
+const uri = /^\s*MONGODB_URI\s*=\s*["\x27]?([^"\x27\s]+)/m.exec(env)?.[1];
+if (!uri) { console.error("db-orphans: no MONGODB_URI in .env"); process.exit(2); }
+const claimed = new Map();
+for (const line of (process.env.CLAIMS ?? "").split("\n").filter(Boolean)) {
+  const [db, wt] = line.split("\t");
+  claimed.set(db, [...(claimed.get(db) ?? []), wt]);
+}
+const CAP = 500, LIVE = "saxonberg_demo", SYSTEM = new Set(["admin", "local", "config"]);
+const client = await MongoClient.connect(uri);
+try {
+  const { databases } = await client.db().admin().listDatabases();
+  const rows = [];
+  for (const d of databases) {
+    const n = (await client.db(d.name).listCollections({}, { nameOnly: true }).toArray()).length;
+    const who = d.name === LIVE ? "LIVE (the live box)"
+      : SYSTEM.has(d.name) ? "system"
+      : claimed.has(d.name) ? claimed.get(d.name).join(", ")
+      : "ORPHAN";
+    rows.push({ name: d.name, n, who });
+  }
+  rows.sort((a, b) => (a.who === "ORPHAN") - (b.who === "ORPHAN") || a.name.localeCompare(b.name));
+  const total = rows.reduce((s, r) => s + r.n, 0);
+  for (const r of rows) console.log(`${String(r.n).padStart(4)}  ${r.name.padEnd(28)} ${r.who}`);
+  const orphans = rows.filter((r) => r.who === "ORPHAN");
+  console.log(`\n${total} of ${CAP} collections; ${CAP - total} free.`);
+  if (orphans.length > 0) {
+    const freed = orphans.reduce((s, r) => s + r.n, 0);
+    console.log(`${orphans.length} orphan(s) hold ${freed}: ${orphans.map((r) => r.name).join(", ")}.`);
+    console.log("Dropping one is the owner\x27s call — check it is nobody\x27s first.");
+    process.exitCode = 1;
+  } else console.log("Every database is claimed.");
+} finally {
+  await client.close();
+}
+'

@@ -7,7 +7,6 @@ class: /trade/medicine/thing/BloodUnit
 data:
   shortDescription: labelled unit of type O blood
   keywords: [unit, blood, bag, o, "type o blood", "labelled unit of type o blood"]
-  register: indefinite
   longDescription: >-
     A flat, sealed pouch of waxed cloth, cold to the touch, its label
     marked O. A unit of donated blood.
@@ -17,4 +16,3 @@ data:
   mass: 0.5
   bloodType: O
   bloodSystem: hominid
-  labelled: true

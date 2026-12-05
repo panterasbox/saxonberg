@@ -7,7 +7,6 @@ class: /trade/carpentry/thing/Pattern
 data:
   shortDescription: wooden pattern
   keywords: [pattern, "wooden pattern"]
-  register: indefinite
   longDescription: |
     A carefully carved wooden copy of something, smoothed and shellacked so sand will part from it cleanly, every face given a little draft.
   _materialPath: /stuff/idea/material/wood/oak

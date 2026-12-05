@@ -1,9 +1,8 @@
 # A mixing glass — a tool offering the `mixing-glass` capability (stirred drinks).
-class: /platform/thing/CocktailShaker
+class: /trade/hospitality/thing/CocktailShaker
 data:
   shortDescription: mixing glass
   keywords: [glass, mixing-glass, mixing]
-  register: indefinite
   longDescription: A heavy mixing glass, thick-walled and straight-sided, its lip cold to the back of a finger.
   # ⚠ NOT `spoon`, and the prose no longer promises one: the bar spoon is
   # its OWN fixture on the well (`/trade/hospitality/thing/bar-spoon`).

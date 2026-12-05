@@ -6,7 +6,6 @@ class: /trade/sericulture/idea/Strain
 data:
   key: white-one-brood
   label: one-brood white
-  colour: white
   broods: 1
   heritability: 0.5
   meanShellMg: 420

@@ -40,6 +40,30 @@
  * next reader can see the question was actually asked rather than the
  * snapshot blessed.
  *
+ * **Organism sleep (2026-12-04).**
+ *   - `Species.sleepNeed` · `sleepBout` · `sleepsStanding` · `sleepDepth` ·
+ *     `cover` — level 0, their siblings' level (`sleeps`, `circadianBand`):
+ *     how long a kind sleeps, in what bouts, standing or lying, how deeply
+ *     and in what bedding is natural history read by watching the animal,
+ *     not a weakness a fight or a hunt hides. A light sleeper wakes in
+ *     front of you; nothing here is a hidden resistance or vulnerability.
+ *   - `SleepRegulation.sleepStampS` · `sleepNextAtS` — level 0: runtime clock
+ *     stamps (the `metabolicClockStamp` kind), no authored content.
+ *   - `NPC.watch` — level 0: a role's authored hours on watch, the same
+ *     public fact as a shopkeeper's shift; you learn it by seeing them there.
+ *
+ * **Court (2026-12-03).**
+ *   - `Case.*`, `Poll.*` and `Ballot.*` — level 0. Out-of-fiction records
+ *     (`court_cases`, `votes`, `ballots`); nothing in them is discovered
+ *     by playing. Who may READ a case's name or private evidence is the
+ *     court's projection (court.md, G3/G4); a ballot's voter is a salted hash
+ *     no Api returns, and ballots are deleted when the poll ends (D8).
+ * **Hiring (2026-12-01).**
+ *   - `Hire.*` — level 0. An out-of-fiction record (`hires`: an application
+ *     or an appointment); nothing in it is discovered by playing, so there is
+ *     no spoiler to tag. Who may READ a row is a privacy question answered
+ *     by the authority gate on every read (employment.md, hiring D4), and the
+ *     front page's projection carries no name, answer or number (D15).
  * **Moderation go-live (2026-11-30).**
  *   - `ModerationEvent.*` and `AccountAddress.*` — level 0. Both are
  *     out-of-fiction records (`moderation_events`, `account_addresses`);
@@ -136,6 +160,8 @@
  *     house whose doorman keeps the door, which the doorman says himself;
  *     `Copper.copperLit` / `.heatsToK` — level 0: a copper's steam and the
  *     heat of what you draw from it are what anyone standing there feels.
+ *     (Retired by thing-rows W5: the copper's fire is a `Burner`'s now, and
+ *     its fields are the burner's.)
  *   - Retired: `HygieneMixin.washedAt` — the hands clock, deleted;
  *     `DressingMixin.dressingQuality` — authored, now derived from the
  *     dressing's clean tier (a row could claim a sterile bandage).

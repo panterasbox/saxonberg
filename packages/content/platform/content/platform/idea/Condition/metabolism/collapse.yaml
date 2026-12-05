@@ -9,8 +9,6 @@ class: /platform/idea/Condition
 data:
   name: collapse
   signature: []
-  progression: null
   resolution:
     by: rest
   observableSigns: [collapsed, unable-to-rise]
-  contagion: null

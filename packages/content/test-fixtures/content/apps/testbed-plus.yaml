@@ -1,0 +1,7 @@
+# Testbed Plus in the store: 10z every 30 game days, published by the testbed
+# works (the Exchange build — the subscription path, test-only).
+app: /world/testbed/idea/app/plus
+price: 10
+license: subscription
+termDays: 30
+publisher: /world/testbed/idea/works

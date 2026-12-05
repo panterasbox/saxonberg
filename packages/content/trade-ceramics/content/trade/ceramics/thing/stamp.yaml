@@ -7,7 +7,6 @@ class: /trade/ceramics/thing/Stamp
 data:
   shortDescription: potter's stamp
   keywords: [stamp, seal, die, mark, potter's stamp]
-  register: indefinite
   longDescription: >-
     A little plug of hard-fired clay, the size of a thumb, with a mark cut
     into its flat face and its back rounded to sit in the palm.

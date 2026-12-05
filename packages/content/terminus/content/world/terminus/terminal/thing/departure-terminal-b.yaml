@@ -7,6 +7,5 @@ data:
   seatIn: /world/terminus/terminal/place/departure-gate-b
   shortDescription: Teleport Authority terminal
   keywords: [terminal, gate-b, teleport, authority]
-  register: indefinite
   directionality: departure
   status: out-of-service

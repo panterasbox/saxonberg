@@ -16,7 +16,7 @@ import { HouseControllerBase } from "./HouseControllerBase";
 import type { CommandContext, CommandModel } from "../../../../api/command";
 import { MessageApi } from "../../../../api/message";
 import { Mml } from "../../../../api/mml";
-import { Currency, BankingApi, Money } from "../../../../api/banking";
+import { Currency, BankingApi } from "../../../../api/banking";
 import { EmploymentApi } from "../../../../api/employment";
 
 const TOPIC = "act.deed";
@@ -28,8 +28,8 @@ interface DrawModel extends CommandModel {
 export default class HouseDrawController extends HouseControllerBase<DrawModel> {
   async execute(model: DrawModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
-    const minor = Number(model.amount);
-    if (!Number.isInteger(minor) || minor <= 0) {
+    const units = Number(model.amount);
+    if (!Number.isInteger(units) || units <= 0) {
       return this.refuseDraw(context, "Draw how much? Name a whole amount.", "bad-amount");
     }
 
@@ -56,7 +56,7 @@ export default class HouseDrawController extends HouseControllerBase<DrawModel> 
     const drawn = await BankingApi.payDraw(
       account,
       giverKey,
-      Money.of(minor, BankingApi.compactCurrency()),
+      BankingApi.money(units),
     );
     if (!drawn.ok) {
       return this.refuseDraw(
@@ -70,7 +70,7 @@ export default class HouseDrawController extends HouseControllerBase<DrawModel> 
     MessageApi.scene(giver)
       .topic(TOPIC)
       .toSelf(
-        Mml.compose`You draw ${Money.of(minor, BankingApi.compactCurrency()).render()} from the business into your own account — the owner's take, on the books as exactly that.`,
+        Mml.compose`You draw ${BankingApi.money(units).render()} from the business into your own account — the owner's take, on the books as exactly that.`,
       )
       .send();
   }

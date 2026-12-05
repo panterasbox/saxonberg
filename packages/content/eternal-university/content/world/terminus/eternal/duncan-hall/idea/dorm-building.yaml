@@ -4,7 +4,6 @@
 # leased unit keeps its own fabric and coat. (Duncan Hall has no Building
 # row of its own yet; were it given one, the programme would name none and
 # its units would read the hall's, as a Seznick flat reads Seznick House.)
-class: /system/residence/idea/HoldingBuilding
 extends: /system/residence/idea/holding-building
 data:
   extent: /world/terminus/eternal/duncan-hall/unit/room

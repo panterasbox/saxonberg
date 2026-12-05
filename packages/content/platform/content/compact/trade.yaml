@@ -28,8 +28,6 @@ data:
       wageRate: 0
   rosterSlots: []
   label: "the Ministry of Trade"
-  realm: ooc
-  visibility: members
   feedPath: /compact/trade/feed
   publishingPositions:
     - clerk

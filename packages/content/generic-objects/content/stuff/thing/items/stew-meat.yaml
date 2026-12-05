@@ -3,6 +3,5 @@ class: /platform/thing/Provision
 data:
   shortDescription: wrapped cut of stew meat
   keywords: [meat, stew-meat, stew, cut, cuts, wrapped]
-  register: indefinite
   _materialPath: /stuff/idea/material/food/stew-meat
   mass: 0.4

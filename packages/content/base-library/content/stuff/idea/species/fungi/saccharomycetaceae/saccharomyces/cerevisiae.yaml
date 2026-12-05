@@ -12,10 +12,8 @@ data:
   commonNames: ["yeast", "wine yeast", "ale yeast", "brewer's yeast"]
   _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
   _parentCladePath: /stuff/idea/species/fungi
-  _defaultMaterialPath: null
   lifecycleStates: ["alive", "dead"]
   reproductiveMode: asexual
-  lifespanMin: 0
   lifespanMax: 1
   circadianBand: aperiodic
   diet: saprotrophy

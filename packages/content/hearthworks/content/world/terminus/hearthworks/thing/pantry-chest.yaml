@@ -5,7 +5,6 @@ class: /platform/thing/Chest
 data:
   shortDescription: pantry chest
   keywords: [chest, pantry, larder]
-  register: indefinite
   longDescription: |
     A broad pantry chest, lid thrown back, packed with roots and wrapped cuts.
   open: true

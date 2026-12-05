@@ -35,7 +35,6 @@ data:
   # `stoke charcoal` bound the kiln instead of the fuel). A keyword is a
   # name, and two things in one shop cannot share one.
   keywords: [sacking, burlap, hessian, roll]
-  register: indefinite
   longDescription: >-
     A short roll of coarse brown sacking, frayed at both ends and stiff
     with use. It is what a smoker eats: it catches slowly, it will not

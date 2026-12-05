@@ -8,14 +8,11 @@ class: /platform/thing/Mould
 data:
   shortDescription: glove mould
   keywords: [mould, mold, glove-mould, "glove mould", "glove mold"]
-  register: indefinite
   longDescription: >-
     A pair of bronze hand-forms in a hinged case, fingers spread, for casting gloves round.
   interiorBulk: true
   interiorCapacity: 2
-  closure: liquidTight
   castTemplate: /trade/rubber/thing/rubber-gloves
-  reusable: true
   discipline: chemistry
   gradeBand: fine
   _materialPath: /stuff/idea/material/alloy/bronze

@@ -1,0 +1,43 @@
+# ⭐ Bobalu Smallberries Productions (hiring W5; moderation-slate § 25d,
+# § 28) — the owner's company, which runs the show and pays the show's
+# moderators. It hires them from the Moderators' Guild: only a member may
+# be appointed show moderator, and the guild's `member` seat names this
+# one back in its `hiredBy` (D8 — a pair counts only when both rows
+# agree; `lint:openings` holds it).
+#
+# - Its appointing authority is the Owner's OFFICE (`show-owner`), which
+#   the founder holds by the founder default until it is handed off with
+#   `office assign` — an office, never the founder's credential (the
+#   owner, 2026-12-02).
+# - No `operatingLocations`: the company has no place yet, so a show
+#   moderator clocks on from anywhere (D11). The wage is the seat's rate
+#   times the game-hours clocked on, out of the company's own account.
+# - Funded by the founding appropriation (500z from the treasury, with the
+#   Office of the Prime Minister's release declaring the conflict) — the
+#   show's moderation is paid from a declared appropriation, never the
+#   stream's real money (lens 6).
+#
+# Commons, not a place: the company is nowhere (D10). ⚠ The path keys
+# employment records and the company's bank account — moving it later is a
+# data migration.
+class: /platform/idea/Business
+data:
+  label: Bobalu Smallberries Productions
+  appointingAuthority:
+    kind: office
+    office: show-owner
+  positions:
+    # ⭐ Hired from the guild (D3): three seats, members only. `wageRate`
+    # is minor units (zorkmids) per game-hour on shift — 1z an hour.
+    - key: show-moderator
+      noun: show-moderator
+      wageRate: 1
+      headcount: 3
+      hiring: members
+      requires:
+        member: /stuff/idea/Organization/the-moderators-guild
+  rosterSlots: []
+  # Where the company banks — a commercial bank like any private account
+  # (the city budget's `banksAt`).
+  banksAt: goodkin
+  visibility: public

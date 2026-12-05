@@ -1,0 +1,8 @@
+# A choose-any-of application question answered with something not on its
+# list (hiring W2). Modeled on the transcript's "(any of: …)" (G8).
+facts:
+  question: text
+  words: text
+  choices: text
+says: "{{ words }} is not one of: {{ choices }}."
+topic: shell.error

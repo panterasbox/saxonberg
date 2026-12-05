@@ -3,6 +3,7 @@
 # m below the surface, so a body swims it. Swim west to the reed bank and
 # what you carry has been under water: a letter in an ordinary pack comes
 # out wet, the same letter in a shut oilskin pouch comes out dry.
+extends: /stuff/place/open-ground
 class: /platform/place/Pool
 data:
   shortDescription: steading pond
@@ -11,8 +12,6 @@ data:
   _address: last-counted-mile/steading-pond
   coords: { x: -1, y: 0, z: 0 }
   _biomePath: /stuff/idea/biome/water/open
-  enclosure: none
-  roof: none
   water: { of: steading:pond, depthM: 2.5, feature: pond }
   details:
     pond:

@@ -10,7 +10,6 @@ class: /trade/mining/place/AuthoredWorking
 data:
   shortDescription: break in the rock
   keywords: [break, hole, mouth, rock]
-  register: indefinite
   oreRow: /world/terminus/rejection/thing/copper-ore
   longDescription: |
     A heading that stops because the rock did. The face has gone through into a void — a ragged hole a person could get through, with a draught coming out of it that is colder than the drift and smells of nothing whatsoever.

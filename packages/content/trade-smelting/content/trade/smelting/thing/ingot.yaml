@@ -8,11 +8,10 @@
 #
 # ⚠ `_materialPath` is a PLACEHOLDER the set overwrites (`lint:mass` reads
 # authored rows); the copper-ingot row stays for `cast-bar`.
-class: /trade/smithing/thing/Stock
+class: /trade/smithing/thing/BarStock
 data:
   shortDescription: ingot
   keywords: [ingot, bar, billet]
-  register: indefinite
   longDescription: >-
     A squared bar of metal with a rounded top, the shape of the mould it
     was poured into.

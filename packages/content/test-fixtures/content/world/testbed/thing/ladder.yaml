@@ -10,4 +10,3 @@ data:
     A ladder spiked to the side of the shaft, its rungs worn smooth.
   mass: 40
   axes: [down, up]
-  difficulty: null

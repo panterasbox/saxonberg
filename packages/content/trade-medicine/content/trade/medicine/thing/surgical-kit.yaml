@@ -6,7 +6,6 @@ class: /trade/medicine/thing/SurgicalKit
 data:
   shortDescription: rolled surgeon's kit
   keywords: [kit, surgeon, surgical, instruments, roll]
-  register: indefinite
   longDescription: |
     A canvas roll of steel instruments — scalpel, forceps, curved needles
     and gut — kept clean and bright.

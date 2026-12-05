@@ -10,7 +10,6 @@ class: /trade/carpentry/thing/Board
 data:
   shortDescription: sawn board
   keywords: [board, boards, plank, planks, sawn, "sawn board"]
-  register: indefinite
   longDescription: |
     A sawn board two strides long and a hand wide, the saw marks still across its faces.
   _materialPath: /stuff/idea/material/wood/oak

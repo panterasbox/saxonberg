@@ -27,7 +27,6 @@ class: /trade/tanning/thing/Tanpit
 data:
   shortDescription: tanpit
   keywords: [tanpit, pit, tan, liquor, vat]
-  register: indefinite
   longDescription: >-
     A deep oblong pit, lined with pitched boards gone black at the
     waterline. The smell is the smell of the whole district: sour bark,

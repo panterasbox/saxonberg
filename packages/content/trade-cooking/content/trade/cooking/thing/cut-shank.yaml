@@ -11,7 +11,6 @@ class: /platform/thing/Cut
 data:
   shortDescription: shank
   keywords: [shank, cut]
-  register: indefinite
   longDescription: >-
     A thick ring of the lower leg, bone in the middle and sinew all through it.
   _materialPath: /stuff/idea/material/tissue/muscles/shank

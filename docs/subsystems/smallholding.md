@@ -746,3 +746,54 @@ wants plowing, and the kernel words nothing of it.
 `plant wheat --at "the gate end" --with drill` and `harvest wheat --at "the gate
 end" --with sickle`: which part and which tool are options, and a name of several
 words is quoted. No preposition form is kept.
+
+## Pitfalls
+
+Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
+
+### A crop propped on the floor
+> **ap** · reach `local:smallholding` · guard `judgment` · caught `drive` · live
+> **Rule:** Don't prop a Plant in a room as a crop — seat it in a Cultivable host (shipped with soil) and prop the host.
+
+**ANTIPATTERN**: placing a `Plant` in a room's `props:` and expecting it
+to be a crop.
+
+```yaml
+# BAD — the fuel yard, as first shipped
+props:
+  - /trade/forestry/thing/hazel-stool     # a Plant with harvestTemplatePath
+```
+
+`harvest` is contributed by **`CultivableMixin`**, not by `Plant`. A
+stool standing on the ground affords nothing, so the coppice that the
+whole fuel trade rests on answered *"I don't understand 'harvest'."* to
+every player and every brain — and cordwood, *"the ONE supply two trades
+compete for,"* was unreachable by any route. Four authored charcoal
+baskets were the realm's entire fuel economy as a result.
+
+**INSTEAD**, put the crop in GROUND — a `Cultivable` host whose own
+`props:` seat the plants into its slots (`CultivableMixin.applyProps`,
+the starter pot's shipped shape):
+
+```yaml
+# GOOD — /world/terminus/rejection/thing/fuel-yard-panel, a forestry Panel with eight slots
+props:
+  - /trade/forestry/thing/hazel-stool
+  - /trade/forestry/thing/hazel-stool
+  …
+```
+
+and prop the *panel* in the room. The growth model only reaches a plant
+through ground; a plant on the floor is scenery that lies.
+
+⚠ And the ground must SHIP FULL: a bed row that authors
+`interiorCapacity` and no `interiorAmount` refuses `plant` with *"has no
+soil in it. Pour some in first."* — the coppice panel shipped that way
+and nothing could reach it until an acorn existed (forestry, found by
+planting one live). The two things the first version left open — a
+**grown** plant is authored by hydrating `growthStage` and the ripe
+cycle fields (persistent, and the hydrator applies every persistent
+field a row carries), and the rotation is `fruitFillDays: 360` — are
+settled in [forestry.md](./forestry.md).
+
+---

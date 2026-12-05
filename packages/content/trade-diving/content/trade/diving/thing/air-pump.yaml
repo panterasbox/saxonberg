@@ -5,7 +5,6 @@ class: /trade/diving/thing/AirPump
 data:
   shortDescription: air pump
   keywords: [pump, "air pump", handles]
-  register: indefinite
   longDescription: >-
     A bronze double-cylinder pump in a mahogany case, with a great flywheel
     and a handle at each side for two men to work, and a pressure gauge

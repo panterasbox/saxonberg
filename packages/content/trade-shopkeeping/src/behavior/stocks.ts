@@ -168,7 +168,9 @@ export const brain = class {
       const bankPath = bankRoom?.getTemplatePath() ?? '';
       if (bankPath !== '' && ctx.knows(bankPath) && (await ctx.goTo(bankPath))) {
         await keeper.forceCommand('wallet use house');
-        await keeper.forceCommand(`bank borrow ${wanted - held} --for stock`);
+        // A typed amount is whole zorkmids; the shortfall is minor (D14).
+        const borrow = Math.ceil((wanted - held) / BankingApi.money(1).minor);
+        await keeper.forceCommand(`bank borrow ${borrow} --for stock`);
         // Home before the shopping: out and back, one errand at a time.
         await ctx.goTo(homePath);
       }
@@ -277,7 +279,7 @@ function keywordOfTemplate(counter: Stock, template: string): string | null {
 
 /**
  * A keyword the good ANSWERS TO. ⚠ The primary keyword is not always one:
- * a `Bottle`'s constructor names itself `bottle` and a row that authors
+ * a `Package`'s constructor names itself `bottle` and a row that authors
  * `keywords: [coffee, sack, beans]` leaves that primary standing outside
  * its own list — so `get 1 bottle` found nothing, the beat stopped at its
  * first good, and the pantry never delivered a sack. Found by the

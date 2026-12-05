@@ -10,12 +10,10 @@
 class: /platform/idea/reading/LightReading
 data:
   channel: light
-  kind: fact
   scope: [subject, here]
   discipline: awareness
   instrument: photometry
   instrumentNoun: a photometer
-  eyeCeiling: expert
   improves: >-
     whether there is light enough to work, read, sight or hide by
   stakes: >-

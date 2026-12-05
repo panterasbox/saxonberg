@@ -41,6 +41,9 @@ importers:
       '@saxonberg/content-eternal-university':
         specifier: workspace:*
         version: link:packages/content/eternal-university
+      '@saxonberg/content-exchange':
+        specifier: workspace:*
+        version: link:packages/content/exchange
       '@saxonberg/content-expression':
         specifier: workspace:*
         version: link:packages/content/expression
@@ -523,6 +526,9 @@ importers:
       '@saxonberg/content-residence':
         specifier: workspace:*
         version: link:../residence
+      '@saxonberg/content-terminus':
+        specifier: workspace:*
+        version: link:../terminus
       '@saxonberg/content-trade-farming':
         specifier: workspace:*
         version: link:../trade-farming
@@ -532,6 +538,28 @@ importers:
       '@saxonberg/content-water':
         specifier: workspace:*
         version: link:../water
+      '@saxonberg/server':
+        specifier: workspace:*
+        version: link:../../server
+      '@saxonberg/types':
+        specifier: workspace:*
+        version: link:../../types
+    devDependencies:
+      typescript:
+        specifier: ^5.4.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(@types/node@20.19.28)(jsdom@25.0.1)
+      yaml:
+        specifier: ^2.8.2
+        version: 2.9.0
+
+  packages/content/exchange:
+    dependencies:
+      '@saxonberg/content-platform':
+        specifier: workspace:*
+        version: link:../platform
       '@saxonberg/server':
         specifier: workspace:*
         version: link:../../server
@@ -889,6 +917,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
+      '@saxonberg/content-species-and-names':
+        specifier: workspace:*
+        version: link:../species-and-names
       '@saxonberg/content-trade-ceramics':
         specifier: workspace:*
         version: link:../trade-ceramics
@@ -1194,6 +1225,12 @@ importers:
 
   packages/content/test-fixtures:
     dependencies:
+      '@saxonberg/content-arcana':
+        specifier: workspace:*
+        version: link:../arcana
+      '@saxonberg/content-energy':
+        specifier: workspace:*
+        version: link:../energy
       '@saxonberg/content-generic-objects':
         specifier: workspace:*
         version: link:../generic-objects
@@ -1203,9 +1240,15 @@ importers:
       '@saxonberg/content-species-and-names':
         specifier: workspace:*
         version: link:../species-and-names
+      '@saxonberg/content-trade-ranching':
+        specifier: workspace:*
+        version: link:../trade-ranching
       '@saxonberg/content-trade-shopkeeping':
         specifier: workspace:*
         version: link:../trade-shopkeeping
+      '@saxonberg/content-transport':
+        specifier: workspace:*
+        version: link:../transport
       '@saxonberg/server':
         specifier: workspace:*
         version: link:../../server
@@ -2159,9 +2202,6 @@ importers:
       '@saxonberg/content-trade-milling':
         specifier: workspace:*
         version: link:../trade-milling
-      '@saxonberg/content-trade-quarrying':
-        specifier: workspace:*
-        version: link:../trade-quarrying
       '@saxonberg/content-trade-ranching':
         specifier: workspace:*
         version: link:../trade-ranching
@@ -2347,6 +2387,9 @@ importers:
       '@saxonberg/content-base-library':
         specifier: workspace:*
         version: link:../base-library
+      '@saxonberg/content-generic-objects':
+        specifier: workspace:*
+        version: link:../generic-objects
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
@@ -2702,9 +2745,15 @@ importers:
       '@saxonberg/content-base-library':
         specifier: workspace:*
         version: link:../base-library
+      '@saxonberg/content-generic-objects':
+        specifier: workspace:*
+        version: link:../generic-objects
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
+      '@saxonberg/content-species-and-names':
+        specifier: workspace:*
+        version: link:../species-and-names
       '@saxonberg/content-water':
         specifier: workspace:*
         version: link:../water
@@ -2788,6 +2837,9 @@ importers:
       '@saxonberg/content-base-library':
         specifier: workspace:*
         version: link:../base-library
+      '@saxonberg/content-generic-objects':
+        specifier: workspace:*
+        version: link:../generic-objects
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
@@ -2889,12 +2941,18 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^4.3.3
         version: 4.7.0(vite@5.4.21(@types/node@20.19.28))
+      jsdom:
+        specifier: ^25.0.0
+        version: 25.0.1
       typescript:
         specifier: ^5.6.3
         version: 5.9.3
       vite:
         specifier: ^5.4.10
         version: 5.4.21(@types/node@20.19.28)
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(@types/node@20.19.28)(jsdom@25.0.1)
 
   packages/server:
     dependencies:

@@ -7,6 +7,7 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import SignalBell from '../thing/SignalBell';
+import Bell from '@saxonberg/server/mud/platform/thing/Bell';
 import Metal from '@saxonberg/server/mud/platform/idea/material/Metal';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
@@ -59,5 +60,12 @@ describe('the signal bell', () => {
     expect(b.getLastRungAtS()).toBe(Number.NEGATIVE_INFINITY);
     b.struck();
     expect(Number.isFinite(b.getLastRungAtS())).toBe(true);
+  });
+
+  it('⭐ is a kernel Bell that keeps only how it sounds: under the water it is not placed (thing-rows W7)', () => {
+    const b = bellOf(['alloy', 'metal']);
+    expect(b).toBeInstanceOf(Bell);
+    // The ferry bells are plain `Bell`s and ring in the air; this one is the water's.
+    expect(b.ringSound().description).toMatch(/from nowhere you can place/);
   });
 });

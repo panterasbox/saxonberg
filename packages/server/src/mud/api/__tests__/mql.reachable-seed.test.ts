@@ -121,8 +121,6 @@ import { AetherHostedMixin } from '../../lib/augmentation/AetherHosted';
 class AttunedActor extends AetherHostMixin(AetherMixin(
   ContainerMixin(ContainableMixin(Idea)),
 )) {}
-// A carried attuned Thing (the future radio): a host you carry.
-class CarriedRadio extends AetherHostMixin(AetherMixin(ContainableMixin(Idea))) {}
 // An incorporeal app.
 class HostedUpdate extends AetherHostedMixin(Idea) {}
 
@@ -155,6 +153,8 @@ describe('MQL person seed — bearer semantics (no location leg)', () => {
   });
 });
 
+// ⚠ The Exchange build: a carrier hosts nothing — only the person's own
+// apps descend (the carried-host leg was retired with apps on devices).
 describe('MQL reachable seed — self + host-descent legs', () => {
   let actor: AttunedActor;
   let location: Place;
@@ -175,22 +175,11 @@ describe('MQL reachable seed — self + host-descent legs', () => {
     expect(findIn(reachableFrom(actor), update.stuffId)).toBe(update);
   });
 
-  it('carried-host-descent: an update hosted on a carried attuned Thing is found', () => {
-    const radio = makeStuff(() => new CarriedRadio());
-    ContainmentApi.move(radio, actor);
-    const update = makeStuff(() => new HostedUpdate());
-    radio.hostApp(update);
-    expect(findIn(reachableFrom(actor), update.stuffId)).toBe(update);
-  });
-
   it('order: a self-app wins over a carried match', () => {
     const update = makeStuff(() => new HostedUpdate());
     actor.hostApp(update);
-    const carried = makeStuff(() => new HostedUpdate());
-    // Park a second matchable update on a carried radio.
-    const radio = makeStuff(() => new CarriedRadio());
-    ContainmentApi.move(radio, actor);
-    radio.hostApp(carried);
+    const carried = makeStuff(() => new TargetThing());
+    ContainmentApi.move(carried, actor);
 
     expect(
       findIn(reachableFrom(actor), update.stuffId, carried.stuffId),

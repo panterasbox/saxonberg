@@ -15,7 +15,6 @@ data:
   ambientOpening: window
   shortDescription: cookhouse
   keywords: [cookhouse]
-  register: indefinite
   longDescription: |
     A low cookhouse warm with woodsmoke, a clay hearth glowing along one wall and a scrubbed table down the middle. A pantry chest stands against the wall, and the smell of stew never quite leaves the rafters.
   # ⚠⚠ **An interior with no authored ambient and nothing lit inside it
@@ -34,9 +33,9 @@ data:
   # every one of these rooms has a reason to be dim rather than blind,
   # and the shipped kitchen archetype (35 lux) and a dozen Terminus rooms
   # already author exactly this.
-  # Here: the fire-glow of a working kitchen: enough to cook by, warm and low.
+  # Here: the kitchen window, enough to cook by. (Its color is the sky's now;
+  # the warm glow is the hearth's, once somebody lights it — place-rows.)
   ambientIntensity: 35
-  ambientColorTemperature: 2700
   coords:
     x: 2
     y: 0

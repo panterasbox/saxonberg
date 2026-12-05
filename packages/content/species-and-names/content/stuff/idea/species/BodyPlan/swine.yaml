@@ -18,7 +18,6 @@
 # mechanism, and the sum-to-1 invariant stays gate-checked by
 # `lint:anatomy` clause (a) exactly as it is for every other plan.
 extends: /stuff/idea/species/BodyPlan/quadruped
-class: /platform/idea/species/BodyPlan
 data:
   name: swine
   # ⭐ Composed from body modules (organism-biology D1): each entry names

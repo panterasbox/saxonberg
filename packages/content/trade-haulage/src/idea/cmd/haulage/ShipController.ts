@@ -20,6 +20,7 @@
  * core mixin: you can `ship` where there is a shipping desk.
  */
 
+import { BankingApi } from '@saxonberg/server/mud/api/banking';
 import { CommandController } from '@saxonberg/server/mud/lib/command/CommandController';
 import type {
   CommandContext,
@@ -115,11 +116,15 @@ export default class ShipController extends CommandController<ShipModel> {
     }
 
     const shipper = giver.getIdentityPath() ?? '';
+    // `--worth` is typed in whole zorkmids; the paper holds minor (D14). A
+    // non-number stays as it was, for the desk's own check to refuse.
+    const worth = Math.max(0, Math.round(Number(model.worth ?? 0)));
+    const declaredValueMinor = Number.isFinite(worth) ? BankingApi.money(worth).minor : worth;
     const out = await desk.accept({
       goods: goods as Stuff & Containable,
       destination,
       shipper,
-      declaredValueMinor: Math.max(0, Math.round(Number(model.worth ?? 0))),
+      declaredValueMinor,
       via: 'ship',
     });
     if (!out.ok) {

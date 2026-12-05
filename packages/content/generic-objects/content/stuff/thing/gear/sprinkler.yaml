@@ -13,7 +13,6 @@ class: /platform/thing/Sprinkler
 data:
   keywords: [sprinkler, rose, "lawn sprinkler", spray]
   shortDescription: sprinkler
-  register: indefinite
   longDescription: >-
     A brass rose the size of a fist on a short iron spike you push into
     the ground, with a wheel valve under it and a threaded coupling for a

@@ -7,7 +7,6 @@ class: /trade/hospitality/thing/GlassRack
 data:
   shortDescription: glass rack
   keywords: [rack, glass-rack, glassware, glasses, glass]
-  register: indefinite
   longDescription: An overhead rack of glassware, stems hooked in rows, catching the light.
   mass: 15
   props:

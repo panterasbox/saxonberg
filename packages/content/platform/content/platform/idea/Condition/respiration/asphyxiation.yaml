@@ -8,8 +8,6 @@ class: /platform/idea/Condition
 data:
   name: asphyxiation
   signature: []
-  progression: null
   resolution:
     by: air
   observableSigns: [gasping, blue-lipped, unconscious]
-  contagion: null

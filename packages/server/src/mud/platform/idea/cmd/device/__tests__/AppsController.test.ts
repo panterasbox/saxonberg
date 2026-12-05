@@ -1,8 +1,8 @@
 /**
- * The `apps` verb (aether-devices D3): list, install, uninstall on the
- * device you carry; the device decides. Plus the affordance: a carried
- * device hands `apps` to its bearer, and a person's own host does not
- * hand it to the person.
+ * The `apps` verb (the Exchange build): the person's verb — list, install,
+ * uninstall on their LINE (the person's own apps), through whatever carrier
+ * shows it. The person decides: Messages and the Wallet are floor apps; an unknown word lists the
+ * store; with nothing that shows the line, `apps` names the fix.
  */
 
 import "../../../../../../test-bootstrap";
@@ -18,7 +18,9 @@ import { SensorMixin } from '../../../../../lib/message/Sensor';
 import { ContainableMixin } from '../../../../../lib/spatial/Containable';
 import { ContainerMixin } from '../../../../../lib/spatial/Container';
 import { NamedMixin } from '../../../../../lib/description/Named';
+import { HasLineMixin } from '../../../../../lib/augmentation/HasLine';
 import { AetherHostMixin } from '../../../../../lib/augmentation/AetherHost';
+import { CredentialWalletMixin } from '../../../../../lib/credential/CredentialWallet';
 import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
 import { Idea } from '../../../../../lib/stuff/Idea';
 import { StuffApi } from '../../../../../api/stuff';
@@ -28,20 +30,32 @@ import {
   stampTemplatePathForTest,
 } from '../../../../../lib/security/__tests__/test-setup';
 import { CommandApi, type CommandContext } from '../../../../../api/command';
-import type { MqlOneResult } from '../../../../../api/mql';
 import type { MessageFrame } from '@saxonberg/types';
-import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import { TemplateApi } from '../../../../../api/template';
 
+const WALLET = '/platform/idea/app/wallet';
+const CALENDAR = '/platform/idea/app/calendar';
+const NAMES: Record<string, string> = {
+  [App.MESSAGES_PATH]: 'Messages',
+  [WALLET]: 'Wallet',
+  [CALENDAR]: 'Calendar',
+  '/platform/idea/app/broadcast': 'Broadcast',
+};
+
 /** The app store, as the rows would answer (stream arrival D21). */
+const FREE = { price: 0, license: 'free' as const, termDays: 0, publisher: '' };
 const STORE = [
-  { key: 'broadcast', path: '/platform/idea/app/broadcast' },
-  { key: 'messages', path: App.MESSAGES_PATH },
+  { key: 'broadcast', path: '/platform/idea/app/broadcast', ...FREE },
+  { key: 'calendar', path: CALENDAR, ...FREE },
+  { key: 'messages', path: App.MESSAGES_PATH, ...FREE },
+  { key: 'wallet', path: WALLET, ...FREE },
 ];
 
-class Person extends AetherHostMixin(
-  CommandGiverMixin(NamedMixin(ContainerMixin(SensorMixin(ContainableMixin(Idea))))),
+class Person extends HasLineMixin(
+  AetherHostMixin(
+    CredentialWalletMixin(CommandGiverMixin(NamedMixin(ContainerMixin(SensorMixin(ContainableMixin(Idea)))))),
+  ),
 ) {
   received: MessageFrame[] = [];
   protected override handleMessage(msg: unknown): void {
@@ -49,7 +63,7 @@ class Person extends AetherHostMixin(
   }
 }
 
-function ctx(p: Person, source: Stuff | undefined, verb = 'apps'): CommandContext {
+function ctx(p: Person, verb = 'apps'): CommandContext {
   return CommandApi.createCommandContext({
     commandGiver: p as unknown as CommandContext['commandGiver'],
     location: null,
@@ -61,29 +75,43 @@ function ctx(p: Person, source: Stuff | undefined, verb = 'apps'): CommandContex
       'verbs: [apps]\ncontroller: NoopController\ndescription: stub\n',
       '<test>',
     ),
-    ...(source ? { commandSource: source } : {}),
+    commandSource: p as never,
   });
 }
 
 const said = (p: Person): string =>
   p.received.map((f) => String(f.body ?? '')).join('\n');
 
+async function run(
+  p: Person,
+  C: typeof AppsListController | typeof AppsInstallController | typeof AppsUninstallController,
+  model: object,
+): Promise<CommandContext> {
+  const c = ctx(p);
+  await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new C()).execute(model as never, c));
+  return c;
+}
+
+const refusalOf = (c: CommandContext): unknown => c.getNotes().find((n) => n.kind === 'refused');
+
 describe('apps', () => {
   let person: Person;
   let implant: AetherImplant;
+  let line: Person;
 
   beforeEach(async () => {
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
       const a = makeStuff(() => new App());
       stampTemplatePathForTest(a, path);
-      a.appName = 'Messages';
+      a.appName = NAMES[path] ?? '';
+      // Messages and the Wallet are floor apps (their rows' `floor: true`).
+      a.floor = path === App.MESSAGES_PATH || path === WALLET;
       return a;
     }) as never);
     const room = makeStuff(() => new Place());
     person = makeStuff(() => new Person());
     person.setName('Ana');
     ContainmentApi.move(person as never, room as never);
-    implant = makeStuff(() => new AetherImplant());
     vi.spyOn(TemplateApi, 'appStore').mockReturnValue({
       published: async () => STORE,
       lookup: async (k: string) => {
@@ -91,7 +119,12 @@ describe('apps', () => {
         return found ? { found } : { missing: true };
       },
     } as never);
-    await implant.installApp(App.MESSAGES_PATH);
+    await person.openLine();
+    line = person;
+    await line.setInstalledApps([App.MESSAGES_PATH, WALLET, CALENDAR]);
+    implant = makeStuff(() => new AetherImplant());
+    implant.setShortDescription('aether implant');
+    implant.setKeywords(['implant']);
     ContainmentApi.move(implant as never, person as never);
   });
   afterEach(() => {
@@ -99,67 +132,59 @@ describe('apps', () => {
     StuffApi.clearAll();
   });
 
-  it('a carried device affords `apps` to its bearer', () => {
-    const verbs = person.getAffordances().map((a) => a.command.getPrimaryVerb());
-    expect(verbs).toContain('apps');
+  it('`apps` is the person\'s own verb', () => {
     const aff = person.getAffordances().find((a) => a.command.getPrimaryVerb() === 'apps');
-    expect(aff?.source).toBe(implant);
+    expect(aff).toBeDefined();
+    expect(aff?.source).not.toBe(implant);
   });
 
-  it('lists what the device runs, and what the store has that it does not', async () => {
-    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new AppsListController()).execute({} as never, ctx$)))(ctx(person, implant));
-    expect(said(person)).toMatch(/runs: Messages/);
-    expect(said(person)).toMatch(/app store has: broadcast/);
-    expect(said(person)).not.toMatch(/app store has:.*messages/);
+  it('lists the line under its carrier, and what the store has that it does not', async () => {
+    await run(person, AppsListController, {});
+    expect(said(person)).toMatch(/Your line, through your .*implant/);
+    expect(said(person)).toMatch(/Installed: Messages, Wallet, Calendar/);
+    expect(said(person)).toMatch(/store has: broadcast/);
+    expect(said(person)).not.toMatch(/store has:.*messages/);
   });
 
-  it('uninstall then install round-trips', async () => {
-    const c1 = ctx(person, implant);
-    await TestHarnessApi.actAs(c1.commandGiver, () => makeStuff(() => new AppsUninstallController()).execute({ app: 'the messages' } as never, c1));
-    expect(implant.hasApp('messages')).toBe(false);
-    expect(said(person)).toMatch(/You uninstall Messages/);
-
-    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new AppsInstallController()).execute({ app: 'messages' } as never, ctx$)))(ctx(person, implant));
-    expect(implant.hasApp('messages')).toBe(true);
-    expect(said(person)).toMatch(/You install Messages/);
+  it('with nothing that shows the line, `apps` names the fix', async () => {
+    ContainmentApi.move(implant as never, person.getContainer() as never);
+    const c = await run(person, AppsListController, {});
+    expect(refusalOf(c)).toMatchObject({ reason: 'aether-none' });
   });
 
-  it('an unknown app answers with what is offered', async () => {
-    await implant.uninstallApp('messages');
-    const c = ctx(person, implant);
-    await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new AppsInstallController()).execute({ app: 'chess' } as never, c));
-    // ⭐ Named by the one rule (naming overhaul D-C5): an unknown word is
-    // `no-such-name`, listing what could have been named.
-    const refused = c.getNotes().find((n) => n.kind === 'refused');
-    expect(refused).toMatchObject({ reason: 'no-such-name' });
+  it('the floor: Messages and the Wallet cannot be uninstalled', async () => {
+    const c1 = await run(person, AppsUninstallController, { app: 'messages' });
+    expect(refusalOf(c1)).toMatchObject({ reason: 'app-floor' });
+    const c2 = await run(person, AppsUninstallController, { app: 'wallet' });
+    expect(refusalOf(c2)).toMatchObject({ reason: 'app-floor' });
+    expect(line.hasApp('messages')).toBe(true);
+    expect(line.hasApp('wallet')).toBe(true);
+  });
+
+  it('uninstall calendar then install it again round-trips', async () => {
+    await run(person, AppsUninstallController, { app: 'the calendar' });
+    expect(line.hasApp('calendar')).toBe(false);
+    expect(said(person)).toMatch(/You uninstall Calendar/);
+    await run(person, AppsInstallController, { app: 'calendar' });
+    expect(line.hasApp('calendar')).toBe(true);
+    expect(said(person)).toMatch(/You install Calendar/);
+  });
+
+  it('an unknown app answers with what the store has', async () => {
+    const c = await run(person, AppsInstallController, { app: 'chess' });
+    const refused = refusalOf(c);
+    expect(refused).toMatchObject({ reason: 'unknown-app' });
     expect(JSON.stringify(refused)).toMatch(/chess/);
-    // …and what could have been named is the store's (stream arrival D21).
     expect(JSON.stringify(refused)).toMatch(/broadcast/);
-    expect(JSON.stringify(refused)).toMatch(/messages/);
   });
 
-  it('a non-device source (a person host) has nothing to act on', async () => {
-    const c = ctx(person, person);
-    await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new AppsListController()).execute({} as never, c));
-    expect(c.getNotes().find((n) => n.kind === 'refused')).toMatchObject({ reason: 'no-device' });
+  it('installing an app already on the line says so', async () => {
+    await run(person, AppsInstallController, { app: 'messages' });
+    expect(said(person)).toMatch(/Messages is already on your line/);
   });
 
-  it('`on <device>` picks the named device', async () => {
-    const named = { stuff: implant, raw: 'implant' } as unknown as MqlOneResult;
-    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new AppsListController()).execute({ device: named } as never, ctx$)))(ctx(person, undefined));
-    expect(said(person)).toMatch(/runs: Messages/);
-  });
-
-  it('a key the store does not publish (the person\'s wallet) is refused, naming the store', async () => {
-    const c = ctx(person, implant);
-    await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new AppsInstallController()).execute({ app: 'wallet' } as never, c));
-    expect(c.getNotes().find((n) => n.kind === 'refused')).toMatchObject({ reason: 'no-such-name' });
-    expect(implant.hasApp('wallet')).toBe(false);
-  });
-
-  it('installs a published app the device did not ship with', async () => {
-    const c = ctx(person, implant);
-    await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new AppsInstallController()).execute({ app: 'broadcast' } as never, c));
-    expect(implant.hasApp('broadcast')).toBe(true);
+  it('installs a published app the line did not open with', async () => {
+    await run(person, AppsInstallController, { app: 'broadcast' });
+    expect(line.hasApp('broadcast')).toBe(true);
   });
 });

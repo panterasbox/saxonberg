@@ -14,7 +14,6 @@
 class: /platform/idea/Discipline
 data:
   key: brewing
-  channel: skill
   label: Brewing
   iscedf: "0721"  # ISCED-F 2013: food processing
   description: >-

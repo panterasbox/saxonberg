@@ -18,7 +18,6 @@ data:
   # bill's part is matched by keyword — a spindle answering to `whorl`
   # would be fitted as its own flywheel.
   keywords: [spindle, "drop spindle", drop-spindle, drop]
-  register: indefinite
   longDescription: |
     A finger-length shaft through a stone whorl, notched at the top. It costs nothing, fits in a pocket, and has outlasted every machine invented to replace it.
   capabilities:

@@ -6,11 +6,10 @@
 # spade cuts a clean face in soil and is worked with a foot. Same
 # `digging` capability, different tool, different trade — which is the
 # shipped rule that code is shared and content is copied.
-class: /trade/farming/thing/Spade
+class: /trade/farming/thing/GardenSpade
 data:
   keywords: [spade, garden-spade, digging-spade, garden]
   shortDescription: garden spade
-  register: indefinite
   longDescription: >-
     A flat steel blade with a rolled tread along its shoulder, worn
     bright on one side where a boot has gone against it ten thousand

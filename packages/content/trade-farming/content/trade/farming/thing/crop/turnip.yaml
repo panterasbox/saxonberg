@@ -6,7 +6,6 @@ class: /platform/thing/Crop
 data:
   shortDescription: load of turnips
   keywords: [turnips, crop, load]
-  register: indefinite
   longDescription: |
     Roots with the leaf twisted off, muddy and cold, the size of two fists.
   _materialPath: /stuff/idea/material/food/root-vegetable

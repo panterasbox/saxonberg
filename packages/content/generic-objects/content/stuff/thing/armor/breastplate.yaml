@@ -14,7 +14,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: breastplate
   keywords: [breastplate]
-  register: indefinite
   longDescription: >
     A fitted cuirass of polished plate, articulated at the shoulders.
     It turns an edge and shrugs a thrust — but a heavy blow rings straight

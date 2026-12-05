@@ -21,8 +21,6 @@ data:
   kind: record
   scope: [here]
   discipline: teamstering
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     whether to commit a loaded rig to a road before you are on it
   stakes: >-

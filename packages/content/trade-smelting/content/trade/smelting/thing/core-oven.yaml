@@ -6,7 +6,6 @@ class: /platform/thing/Oven
 data:
   shortDescription: core oven
   keywords: [oven, "core oven", stove]
-  register: indefinite
   longDescription: >-
     A low brick oven with an iron door and shelves of perforated plate, the
     brick around the door scorched brown.

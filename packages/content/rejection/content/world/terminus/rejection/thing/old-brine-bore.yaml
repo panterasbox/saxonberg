@@ -37,7 +37,6 @@ data:
   fixedInPlace: true
   interiorBulk: true
   interiorCapacity: 60
-  closure: liquidTight
   depthM: 25
   linedToM: 25
   bodyKey: salt-leg

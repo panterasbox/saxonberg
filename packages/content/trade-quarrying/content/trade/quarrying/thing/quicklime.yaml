@@ -12,11 +12,10 @@
 #
 # ⚠ It is a LUMP, not bulk: you cart burnt lime in lumps and slake it where
 # you spread it.
-class: /trade/quarrying/thing/Lump
+class: /platform/thing/Lump
 data:
   keywords: [quicklime, lime, burnt, lump, "lump of quicklime"]
   shortDescription: lump of quicklime
-  register: indefinite
   longDescription: >-
     Chalk-white and startlingly light for its size, and it takes the moisture
     off your palm where you hold it.

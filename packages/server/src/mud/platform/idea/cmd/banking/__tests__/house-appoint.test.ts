@@ -14,7 +14,7 @@
  */
 
 import "../../../../../../test-bootstrap";
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import HouseAppointController from '../HouseAppointController';
 import mustHoldAppointingAuthority from '../../../../../lib/command/validators/mustHoldAppointingAuthority';
 import OrganizationRow from '../../../Organization';
@@ -36,6 +36,9 @@ import {
 } from '../../../../../lib/security/__tests__/test-setup';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import { TestHarnessApi } from '../../../../../api/test-harness';
+import { PersistenceManager } from '../../../../../../backend/PersistenceManager';
+import { withSaveMany } from '../../../../../lib/persistence/__tests__/pm-fake';
+import { MessageApi } from '../../../../../api/message';
 
 class OrganizationEntity extends OrganizationRow {
   static _mixinName = 'OrganizationEntity';
@@ -189,8 +192,41 @@ describe('mustHoldAppointingAuthority', () => {
 });
 
 describe('house appoint', () => {
+  /** ⭐ The `hires` rows an appointment writes (hiring W3, D1), kept in memory. */
+  let hires: Record<string, unknown>[];
+  let said: string[];
   beforeEach(() => {
     StuffApi.clearAll();
+    hires = [];
+    said = [];
+    const eq = (d: Record<string, unknown>, q: Record<string, unknown>) =>
+      Object.entries(q).every(([k, v]) => d[k] === v);
+    vi.spyOn(PersistenceManager, 'get').mockReturnValue(
+      withSaveMany({
+        save: vi.fn(async (_c: string, d: Record<string, unknown>) => {
+          const id = (d._id as string | undefined) ?? String(hires.length + 1);
+          hires = [...hires.filter((r) => r._id !== id), { ...d, _id: id }];
+          return id;
+        }),
+        find: vi.fn(async (_c: string, q: Record<string, unknown>) => hires.filter((r) => eq(r, q))),
+        findById: vi.fn(),
+        delete: vi.fn(),
+        isConnected: () => true,
+      }) as unknown as PersistenceManager,
+    );
+    vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
+      const b: Record<string, unknown> = {};
+      b.topic = () => b;
+      b.toSelf = (line: unknown) => {
+        said.push(String(line));
+        return b;
+      };
+      b.send = () => {};
+      return b as never;
+    });
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('fills the position, with the right organizationPath and positionKey (AC 6)', async () => {
@@ -219,6 +255,11 @@ describe('house appoint', () => {
     expect(ctx.getNotes().some((n) => n.kind === 'controller-rejected')).toBe(
       false,
     );
+    // ⭐ hiring W3: the noun and the name, and — a person appoints here, so
+    // the seat is reviewed — the direct appointment's row (D1).
+    expect(said.join('\n')).toMatch(/is now communications-director at /);
+    expect(hires).toHaveLength(1);
+    expect(hires[0]).toMatchObject({ ad: null, state: 'appointed', applicant: APPOINTEE, position: POSITION });
   });
 
   it('rejects an unknown position rather than inventing one', async () => {

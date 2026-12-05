@@ -5,7 +5,6 @@ data:
   gradeBand: fine
   shortDescription: clay cone
   keywords: [cone, mould]
-  register: indefinite
   longDescription: >-
     A tall clay cone open at its tip — a sugar mould.
   _materialPath: /stuff/idea/material/earth/clay

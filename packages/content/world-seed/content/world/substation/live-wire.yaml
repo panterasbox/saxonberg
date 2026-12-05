@@ -7,7 +7,6 @@ class: /platform/thing/LiveWire
 data:
   shortDescription: downed live cable
   keywords: [live, cable, wire, cord, line, downed]
-  register: indefinite
   longDescription: A heavy cable, come down from the ceiling and half-submerged in the water, its frayed end still humming faintly.
   voltage: 120
   on: true

@@ -5,7 +5,6 @@ class: /platform/thing/Casting
 data:
   shortDescription: sheet of raw rubber
   keywords: [sheet, rubber, "raw rubber", "rubber sheet"]
-  register: indefinite
   longDescription: |
     A flat, pale sheet of coagulated latex the size of the pan it set in,
     still damp on the underside — tacky in a warm room, stiff as leather

@@ -1,0 +1,27 @@
+# exchange — the Exchange's own dials, shipped by the pack that owns the
+# Exchange (the `settings` kind: merge-missing — a value an operator changed
+# via `config` is never touched). The key CONSTANTS stay in the kernel
+# (`AppSettingKeys.exchange*`), as the TPA's do.
+#
+# ⚠ PLACEHOLDERS (the plan's D6): no app in the world is priced yet, so
+# these are the posted Terms only the test listings exercise. At 10z an
+# install splits 8 to the publisher · 1 to the Exchange · 1 to the carriers'
+# makers. The numbers are the owner's to set.
+settings:
+  # The Exchange — the AppWorks the kernel's apps ride on and every paid install settles through.
+  - key: exchange.worksPath
+    value: /system/exchange/idea/exchange
+
+  # The Exchange's cut of a paid app: min(price, base + floor(price × rate)),
+  # the TPA network fee's formula.
+  - key: exchange.cutBase
+    value: "1"
+
+  - key: exchange.cutRate
+    value: "0.15"
+
+  # The share of the Exchange's cut paid on to the makers of the carriers the
+  # line reached the buyer through, divided equally; a carrier with no maker
+  # earns nothing and its share stays with the Exchange.
+  - key: exchange.royaltyRate
+    value: "0.5"

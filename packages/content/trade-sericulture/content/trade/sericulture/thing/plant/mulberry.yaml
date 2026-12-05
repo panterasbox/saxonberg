@@ -6,7 +6,6 @@ class: /platform/thing/Plant
 data:
   shortDescription: white mulberry
   keywords: [mulberry, "mulberry tree", tree, plant]
-  register: indefinite
   longDescription: |
     A low, wide-headed mulberry kept pollarded at shoulder height, its broad leaves glossy and heart-shaped.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/moraceae/morus/alba

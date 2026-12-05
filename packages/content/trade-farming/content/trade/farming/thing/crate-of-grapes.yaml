@@ -7,13 +7,11 @@
 # ⚠ Note `keywords:` is restated rather than inherited, on purpose: the
 # parent's list carries `empty`, which is exactly what a crate of limes
 # is not. `replace` is the default rule and it is the right one here.
-class: /platform/thing/Crate
 extends: /trade/farming/thing/crate
 data:
   censusKey: produce:grape
   shortDescription: crate of grapes
   keywords: [grapes, crate, grape, produce, "crate of grapes"]
-  register: indefinite
   longDescription: A slatted wooden crate of dusty wine grapes, packed tight.
   materialTags: [produce, grape]
   props:

@@ -16,10 +16,8 @@ data:
   keywords: [dyer, ilva, marrow, hands, blue, wrist, will, come, clean]
   pronouns: she
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   alternateNames: ["ilva", "marrow"]
   shortDescription: "dyer whose hands are blue to the wrist and will not come clean"
-  register: indefinite
   longDescription: |
     Blue to the wrist, permanently, and she has stopped apologising for it. She can tell you what is wrong with a vat by leaning over it, and she will not tell you how.
   dispositions:

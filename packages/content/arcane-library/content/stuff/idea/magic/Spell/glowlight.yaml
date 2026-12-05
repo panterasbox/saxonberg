@@ -13,7 +13,6 @@ data:
   castingProfile:
     requiredBand: novice
     castSeconds: 2
-  targeting: none
   durationSeconds: 3600
   effects:
     # The row names the locus the effect conjures (D3): the executor

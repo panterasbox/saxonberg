@@ -7,14 +7,12 @@ class: /platform/thing/ScrewPress
 data:
   shortDescription: cheese press
   keywords: [press, "cheese press", "screw press"]
-  register: indefinite
   longDescription: >-
     A tall oak frame with a wooden screw as thick as a wrist through its
     crosshead and a bar through the screw, the follower board under it
     stained pale with whey.
   _materialPath: /stuff/idea/material/wood/oak
   mass: 60
-  fixedInPlace: true
   placements: [/platform/placements/on]
   newtonsPerTurn: 400
   maxTurns: 6

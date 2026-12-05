@@ -18,7 +18,6 @@ data:
   resolution:
     by: fluid
   observableSigns: [thirsty, nauseous, confused]
-  contagion: null
   toxinBehavior:
     toxinType: salt
     absorptionRate: 1

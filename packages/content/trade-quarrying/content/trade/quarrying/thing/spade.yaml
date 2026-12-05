@@ -17,7 +17,6 @@ class: /platform/thing/Spade
 data:
   keywords: [spade, shovel, "quarry spade"]
   shortDescription: long-handled spade
-  register: indefinite
   longDescription: >-
     A wide steel blade on a long ash handle, worn bright on one shoulder where
     a boot has been putting it into the ground for years.

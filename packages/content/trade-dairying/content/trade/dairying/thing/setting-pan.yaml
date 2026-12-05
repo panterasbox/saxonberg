@@ -6,14 +6,12 @@ class: /trade/dairying/thing/SettingPan
 data:
   shortDescription: setting pan
   keywords: [pan, setting-pan, "setting pan"]
-  register: indefinite
   longDescription: >-
     A wide, shallow pan of brown-glazed earthenware with a wooden plug
     stopping a hole in the bottom. It is made to hold milk still while the
     cream comes up.
   interiorBulk: true
   interiorCapacity: 10
-  closure: liquidTight
   # ⭐ Brown-GLAZED earthenware, as the prose says. The ceramics build
   # pointed it at bare terracotta, and a porous pan wept the milk set in it
   # (the ceramics finalize). The brown glaze of a milk pan was a lead one —

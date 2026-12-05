@@ -5,14 +5,12 @@
 # 20 L is roughly two full refills of a bed's nitrogen, so a sack lasts a
 # few harvests. The scarcity that matters is remembering to do it, not
 # counting sacks.
-class: /platform/thing/Receptacle
+extends: /stuff/thing/sack
 data:
   shortDescription: sack of compost
   keywords: [sack, compost, "compost sack", bag, muck, manure]
-  register: indefinite
   longDescription: |
     A heavy hessian sack slumped against its own weight, the top rolled shut and the whole thing smelling of warm earth and last year's leaves.
-  interiorBulk: true
   interiorCapacity: 20
   interiorMaterial: /stuff/idea/material/bulk/compost
   interiorAmount: 20

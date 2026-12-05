@@ -7,7 +7,6 @@ data:
   # ⚠ `"rubber packing"` is the printed name, so it is a keyword too.
   keywords: [packing, seal, rubber, cup, "rubber packing"]
   shortDescription: rubber packing
-  register: indefinite
   longDescription: >-
     A thick black cup of cured rubber, cast round to fit over the end of a
     plunger. It springs back when you squeeze it.

@@ -1,6 +1,6 @@
 # Lithobates catesbeianus — American bullfrog. Quadruped amphibian,
 # short lifespan, mostly nocturnal. The non-mammal acceptance entry.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/amphibian
 data:
   smells: [{ aroma: /base-library/aromas/animal/frog, strength: 3 }]
   binomial: Lithobates catesbeianus
@@ -48,7 +48,6 @@ data:
   lifecycleStates: ["alive", "dead"]
   sexDeterminationSystem: xy
   reproductiveMode: sexual
-  lifespanMin: 0
   lifespanMax: 8
   # ⭐ The winter sleep (organism-biology D9): short days and a cold core
   # put a frog under in the pond mud until spring — a condition on its

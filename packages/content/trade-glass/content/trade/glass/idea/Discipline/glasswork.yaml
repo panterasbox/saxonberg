@@ -10,7 +10,6 @@
 class: /platform/idea/Discipline
 data:
   key: glasswork
-  channel: skill
   label: Glasswork
   iscedf: "0722"
   description: >-

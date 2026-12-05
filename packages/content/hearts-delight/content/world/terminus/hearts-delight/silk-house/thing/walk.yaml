@@ -1,16 +1,15 @@
 # The walk's ground — ⭐ an orchard bed: one PERMANENT bed of the place
-# (the kernel's `PermanentBed`), so the trees remember being cut across a
+# (the kernel's `KeptGardenBed`), so the trees remember being cut across a
 # restart. Four mulberries and the kermes oak, each an individual (one of
 # them will be the slow one).
 #
 # ⚠ Not a forestry `Panel`: a panel is a timber stand's bed and claims its
 # trees are forestry's (`fell`, stools, the woodland deed). The persistable
 # bed was promoted out of forestry for exactly this walk.
-class: /platform/thing/PermanentBed
+class: /platform/thing/KeptGardenBed
 data:
   shortDescription: orchard bed
   keywords: [bed, "orchard bed", ground, rows]
-  register: indefinite
   longDescription: |
     Bare trodden ground between the trees, swept, with the leaf litter raked under them.
   _materialPath: /stuff/idea/material/wood/pine

@@ -8,15 +8,12 @@ data:
   gradeBand: fine
   shortDescription: soap frame
   keywords: [frame, "soap frame", mould, mold]
-  register: indefinite
   longDescription: >-
     A shallow box of planed boards with a loose bottom, the inside
     rubbed white with old soap.
   interiorBulk: true
   interiorCapacity: 4
-  closure: liquidTight
   castTemplate: /trade/chandlery/thing/soap-bar
-  reusable: true
   discipline: chemistry
   _materialPath: /stuff/idea/material/wood/pine
   mass: 3

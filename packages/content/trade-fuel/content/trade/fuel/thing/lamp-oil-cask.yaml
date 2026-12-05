@@ -1,7 +1,7 @@
 # A cask of lamp oil — the fuel trade's product for the street-lighting
 # market, and the good a town's public-works department buys and burns.
 #
-# A `Bottle` preset (the stock vessel a floor product is a row over) filled
+# A `Package` preset (the stock vessel a floor product is a row over) filled
 # with 40 L of lamp oil. `CategoryMeasure` tallies its litres by the
 # `lamp-oil` tag, which is what a `supply` gig's condition counts and what
 # `FuelStore` drains a street-night at a time.
@@ -14,23 +14,20 @@
 # ⭐ The oil works' floor stock names casks as a line and makes them up to
 # par; the works' hand consigns them to the cash-and-carry, where a town's
 # public-works department buys them.
-class: /platform/thing/Bottle
+class: /platform/thing/Package
 data:
   censusKey: fuel:lamp-oil
   shortDescription: cask of lamp oil
   keywords: [cask, oil-cask, lamp-oil, oil, "cask of lamp oil"]
-  register: indefinite
   longDescription: >-
     A liquid-tight oak cask, iron-hooped, its bung sealed with wax. It sloshes
     heavily — forty litres of pale burning oil, enough to keep a town's lamps
     lit for the better part of a week.
   category: oil-cask
   _materialPath: /stuff/idea/material/wood/oak
-  interiorBulk: true
   interiorCapacity: 40
   interiorMaterial: /stuff/idea/material/bulk/lamp-oil
   interiorAmount: 40
-  gradeBand: fair
   materialTags: [lamp-oil, fuel]
   # A week of an oil-lit town's demand as buffer (6 L/night × 7 ≈ one cask a
   # week); the sweep keeps a few on the floor for the public-works buyer.

@@ -1,0 +1,3 @@
+# Calendar, in the store (the Exchange build): preinstalled on every line and
+# removable — `apps install calendar` puts it back, free.
+app: /platform/idea/app/calendar

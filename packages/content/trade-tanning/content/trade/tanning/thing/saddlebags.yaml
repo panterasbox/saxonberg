@@ -6,7 +6,6 @@ class: /platform/thing/equipment/Pack
 data:
   shortDescription: pair of saddlebags
   keywords: [saddlebags, saddlebag, bags, leather, "pair of saddlebags"]
-  register: indefinite
   longDescription: >
     Two leather bags joined by a broad strap that lies across a saddle's
     cantle, each with a buckled flap.

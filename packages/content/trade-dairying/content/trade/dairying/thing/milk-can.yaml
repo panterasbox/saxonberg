@@ -5,7 +5,6 @@ class: /platform/thing/CraftVessel
 data:
   shortDescription: milk can
   keywords: [can, "milk can", milk-can]
-  register: indefinite
   longDescription: A tall tinned-iron can with a shoulder, a neck and a lid that seats with a twist.
   category: milk-can
   interiorBulk: true

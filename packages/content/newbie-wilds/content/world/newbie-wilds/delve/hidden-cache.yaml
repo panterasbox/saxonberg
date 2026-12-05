@@ -10,7 +10,6 @@ class: /platform/thing/Good
 data:
   shortDescription: mortar-chinked stash pouch
   keywords: [pouch, mortar-chinked, stash]
-  register: indefinite
   longDescription: |
     A small oilcloth pouch tucked into a gap where a slab has slumped and chinked back over with crumbling mortar — the last delver's cache, missed by whatever came after. It has the weight of coin in it.
   concealment: hidden

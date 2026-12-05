@@ -1,33 +1,20 @@
 /**
- * WalletApp — the credential wallet, as an app installed on the person.
- * Composes {@link CredentialWalletMixin} (the holder) on `App`, one app
- * holding every credential kind. Row: `/platform/idea/app/wallet`.
- *
- * It affords the **payment verbs** to its host (the `self` bucket — a wallet
- * app is born holding a payment credential). Travel adds no holder-verbs:
- * `register` is afforded by the terminal, `teleport` is a general verb.
- *
- * Session-durable: re-cloned each login from a row that ships both an
- * empty payment record and a floored travel record, so the born-with
- * University Avenue hop survives and accounts re-link in the loadout.
+ * WalletApp — the wallet, as an app on your line (the Exchange build). It
+ * HOLDS nothing: every credential an institution issues you — the payment
+ * link, TPA clearance, the keychain, your app licenses — is the character's
+ * own state (`CredentialWalletMixin` on the body, carried to its other
+ * bodies by the `Line` fork slice). The app is how you see and use them: it
+ * affords the payment verbs (`pay`, `wallet`) to the person who runs it.
+ * Row: `/platform/idea/app/wallet`. A floor app (`floor: true`) — it can't be
+ * uninstalled.
  */
 
-import { CredentialWalletMixin } from "../../lib/credential/CredentialWallet";
-import type { CredentialKind } from "../../lib/credential/Credential";
 import App from "./App";
 import { TemplatePaths } from "../../lib/paths";
 import type { CommandContributions } from "../../api/command";
 
-export default class WalletApp extends CredentialWalletMixin(App) {
+export default class WalletApp extends App {
   static readonly TEMPLATE_PATH = TemplatePaths.walletApp;
-
-  /** Born holding an (empty) payment record, a floored travel record, and an
-   *  (empty) keychain — the implant keychain a lease adds a dorm keyway to. */
-  static defaultCredentialKinds: readonly CredentialKind[] = [
-    "payment",
-    "travel",
-    "key",
-  ];
 
   /**
    * The wallet app affords the payment verbs to its host. Carried via the

@@ -21,7 +21,6 @@ data:
   _address: terminus/hearts-delight/brickfield
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 40000
-  ambientColorTemperature: 5800
   floor:
     material: /world/terminus/hearts-delight/idea/material/alluvial-clay
     worked: false

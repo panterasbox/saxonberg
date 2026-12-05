@@ -4,7 +4,6 @@ class: /trade/ice/thing/Scraper
 data:
   keywords: [scraper, "ice scraper", blade]
   shortDescription: ice scraper
-  register: indefinite
   longDescription: >-
     A wide wooden blade, iron-shod along its edge, on a handle long enough
     to lean your weight into.

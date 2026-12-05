@@ -1855,12 +1855,13 @@ export class CommandApi {
   }
 
   /**
-   * Collect each app's `self`-bucket command definitions for
-   * a host, paired with the update as the affording source. Used by
+   * Collect each app's `self`-bucket command definitions for a person —
+   * the apps on their line (the Exchange build) — paired with the app as
+   * the affording source. Used by
    * `CommandGiverMixin`'s self-seeding (both `onCreate` and the
    * lazy `_ensureSelfEntry` safety net) so a host that gained updates
    * outside a delta (e.g. a test that hosts then reads affordances)
-   * still surfaces their verbs. Returns `[]` for a non-host.
+   * still surfaces their verbs. Returns `[]` for anyone with no line.
    */
   static collectHostedAppDefs(
     host: Stuff

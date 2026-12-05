@@ -29,7 +29,6 @@ data:
   resolution:
     by: rest
   observableSigns: [nauseous, pallid, sweating]
-  contagion: null
   pathogenBehavior:
     reach: intoxicate
     muMaxPerHour: 1.2

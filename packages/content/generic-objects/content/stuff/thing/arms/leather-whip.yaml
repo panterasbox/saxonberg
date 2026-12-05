@@ -2,7 +2,6 @@ class: /platform/thing/equipment/Weapon
 data:
   shortDescription: leather whip
   keywords: [whip, leather]
-  register: indefinite
   longDescription: >
     A long plaited leather whip with a weighted fall. It keeps a foe at the
     very end of its reach and can lash a cutting welt across bare skin — but a

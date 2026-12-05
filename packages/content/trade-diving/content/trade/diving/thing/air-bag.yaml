@@ -5,7 +5,6 @@ class: /trade/diving/thing/AirBag
 data:
   shortDescription: air bag
   keywords: [bag, "air bag", "lifting bag"]
-  register: indefinite
   longDescription: >-
     A tarred canvas bag the size of a sack, with a bronze cock in its neck
     and a lashing of rope sewn round its mouth.

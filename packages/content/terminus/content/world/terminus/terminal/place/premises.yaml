@@ -1,0 +1,11 @@
+# The terminal's premises — what every room of the terminal states
+# alike: walls a brick and a half thick (0.35 m) under slate. A room
+# `extends:` this and states its place and its words; the great hall,
+# under glass, says its own roof.
+#
+# ABSTRACT: a premises row is never a place and never a room (place-rows D5).
+abstract: true
+extends: /stuff/place/brick-and-slate
+class: /platform/place/Hall
+data:
+  enclosure: { material: /stuff/idea/material/ceramic/brick, thicknessM: 0.35 }

@@ -180,6 +180,28 @@ export const STAND_IN = "/world/testbed/agent/stand-in";
 export const CLERK = "/world/testbed/agent/clerk";
 /** A stray cat in the plaza — a kept animal once it has followed somebody (persistence-model W0). */
 export const CAT = "/world/testbed/agent/cat";
+/**
+ * ⭐ The organism-sleep sleepers (organism-sleep W2, W5). The yard's draft
+ * horse (a standing kind) and ox (a lying kind), the yard cart and both
+ * heaps of straw; at the shaft head a wolf (deep, beds in bracken) and a
+ * bullfrog (nocturnal), and three people with no seat — the shaft keeper
+ * (a night routine to the cot at the shaft foot), the porter (nothing) and
+ * the watchman (a watch, 12:00–18:00).
+ */
+export const SLEEP = {
+  horse: "/world/testbed/agent/horse",
+  ox: "/world/testbed/agent/ox",
+  cart: "/world/testbed/thing/cart",
+  straw: "/world/testbed/thing/straw",
+  strawYard: "/world/testbed/thing/straw-yard",
+  wolf: "/world/testbed/agent/wolf",
+  frog: "/world/testbed/agent/frog",
+  bracken: "/world/testbed/thing/bracken",
+  keeper: "/world/testbed/agent/sleeper",
+  porter: "/world/testbed/agent/porter",
+  watchman: "/world/testbed/agent/watchman",
+  cot: "/world/testbed/thing/cot",
+} as const;
 
 // ── staging (W4, plan D3) ──────────────────────────────────────────────────
 //
@@ -204,12 +226,13 @@ export async function standIn(
 const GOVERNOR = "central-bank-governor";
 
 /**
- * ⭐ Leave `handle` holding an account at the testbed bank with `minor` in it.
+ * ⭐ Leave `handle` holding an account at the testbed bank with `units` whole
+ * zorkmids in it (a typed amount — the ledger holds it in hundredths).
  *
  * ⚠ What it does, in the world: logs the character in at the bank and runs
  * `bank open`; opens a fresh `wire-gov` session seated as the central bank's
  * governor (the `offices:` login option MOVES that seat), which runs the
- * recorded `reserve override <minor> to <handle> "<why>"`; then `founder`
+ * recorded `reserve override <units> to <handle> "<why>"`; then `founder`
  * vacates the seat back to the founder default, so no later drive finds it
  * moved. The minted money is retired again by the run's purge. Both sessions
  * are closed; the caller opens its own wherever it needs (a login re-homes an
@@ -217,14 +240,14 @@ const GOVERNOR = "central-bank-governor";
  *
  * @throws when the bank or the reserve refuses — their own words.
  */
-export async function fundedAccount(handle: string, minor: number, why = "wire staging"): Promise<void> {
+export async function fundedAccount(handle: string, units: number, why = "wire staging"): Promise<void> {
   const holder = await Session.open(handle, { startLocation: BANK });
   try {
     const opened = await (await holder.cmd("bank open")).said();
     if (!/account/i.test(opened)) throw new Error(`fundedAccount: bank open said ${JSON.stringify(opened)}`);
     const gov = await Session.open(uniqueHandle("gov"), { startLocation: BANK, offices: [GOVERNOR] });
     try {
-      const minted = await (await gov.cmd(`reserve override ${minor} to ${handle} "${why}"`)).said();
+      const minted = await (await gov.cmd(`reserve override ${units} to ${handle} "${why}"`)).said();
       if (!/mints/i.test(minted)) throw new Error(`fundedAccount: the override said ${JSON.stringify(minted)}`);
     } finally {
       gov.close();

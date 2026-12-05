@@ -16,7 +16,6 @@
 class: /platform/idea/Discipline
 data:
   key: quarrying
-  channel: skill
   label: Quarrying
   iscedf: "0724"
   description: >-

@@ -1,0 +1,6 @@
+# `job withdraw` with no waiting application it names (hiring W2, G6).
+# Modeled on the transcript's "No applications are waiting for you." (G8).
+facts:
+  what: text?
+says: "You have no application waiting{% if what %} for {{ what }}{% endif %}."
+topic: shell.error

@@ -9,7 +9,6 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { Currency, BankingApi } from "../../../api/banking";
-import { Money } from "../Money";
 import BankCounter from "../../../platform/thing/BankCounter";
 import Coin from "../../../platform/thing/Coin";
 import { StuffApi } from "../../../api/stuff";
@@ -95,7 +94,7 @@ describe("BankMixin — affiliation + till gauge", () => {
   it("till liquidity tracks coins resting in the vault", () => {
     const bank = makeBank();
     makeCoinsIn(bank, 250);
-    expect(bank.getTillLiquidity().minor).toBe(250);
+    expect(bank.getTillLiquidity().minor).toBe(25000);
   });
 });
 
@@ -133,10 +132,10 @@ describe("Custodial ops — open / deposit / withdraw (AC#4, AC#5)", () => {
     });
 
     // After deposit: vault 100, balance 100 — 1:1.
-    expect(bank.getTillLiquidity().minor).toBe(100);
-    expect(BankingApi.balanceOf(accountId).minor).toBe(100);
+    expect(bank.getTillLiquidity().minor).toBe(10000); // 100 one-zorkmid coins, in hundredths
+    expect(BankingApi.balanceOf(accountId).minor).toBe(10000); // 100 one-zorkmid coins, in hundredths
 
-    await asOwner(alice, () => bank.withdraw(Money.of(100, BankingApi.compactCurrency())));
+    await asOwner(alice, () => bank.withdraw(BankingApi.money(100)));
     // After withdraw: vault 0, balance 0 — 1:1, coin back with alice.
     expect(bank.getTillLiquidity().minor).toBe(0);
     expect(BankingApi.balanceOf(accountId).minor).toBe(0);
@@ -165,11 +164,11 @@ describe("Custodial ops — open / deposit / withdraw (AC#4, AC#5)", () => {
     const accountId = await asOwner(alice, async () => {
       const id = await BankingApi.openAccount(bank.getBank(), bank.getCorpoKey(), BankingApi.compactCurrency());
       await bank.deposit(coins);
-      await bank.withdraw(Money.of(30, BankingApi.compactCurrency()));
+      await bank.withdraw(BankingApi.money(30));
       return id;
     });
 
-    expect(BankingApi.balanceOf(accountId).minor).toBe(70);
-    expect(bank.getTillLiquidity().minor).toBe(70); // 1:1 preserved
+    expect(BankingApi.balanceOf(accountId).minor).toBe(7000);
+    expect(bank.getTillLiquidity().minor).toBe(7000); // 1:1 preserved
   });
 });

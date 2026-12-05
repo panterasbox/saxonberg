@@ -7,7 +7,6 @@ class: /trade/textiles/thing/TextileStock
 data:
   shortDescription: skein of linen yarn
   keywords: [yarn, skein, thread, spun, linen]
-  register: indefinite
   # ⚠⚠ NOT `linen`. `line` is a PREFIX of it, and the resolver matches on
   # prefixes — so a spinner holding both line and this answered `spin
   # line` with THIS, and the mill deadlocked at
@@ -18,5 +17,4 @@ data:
     A wound skein, even along its whole length if whoever drew it knew what they were doing, and thin in places if they did not.
   _materialPath: /stuff/idea/material/textile/linen
   mass: 0.4
-  gradeBand: fair
   yarnCount: 10

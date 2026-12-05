@@ -8,7 +8,6 @@ class: /platform/thing/Tool
 data:
   keywords: [sickle, hook, reaping-hook]
   shortDescription: sickle
-  register: indefinite
   longDescription: >-
     A crescent of iron on a short ash handle, the inside of the curve
     ground to an edge and serrated near the tip so it bites the straw

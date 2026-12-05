@@ -8,7 +8,7 @@
 
 import { BankingControllerBase } from "./BankingControllerBase";
 import type { CommandContext, CommandModel } from "../../../../api/command";
-import { BankingApi, Money } from "../../../../api/banking";
+import { BankingApi } from "../../../../api/banking";
 import { MessageApi } from "../../../../api/message";
 import { Mml } from "../../../../api/mml";
 
@@ -23,14 +23,14 @@ interface TreasuryAppropriateModel extends CommandModel {
 export default class TreasuryAppropriateController extends BankingControllerBase<TreasuryAppropriateModel> {
   async execute(model: TreasuryAppropriateModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
-    const minor = Number(model.amount);
-    if (!Number.isInteger(minor) || minor <= 0) {
+    const units = Number(model.amount);
+    if (!Number.isInteger(units) || units <= 0) {
       MessageApi.scene(giver).topic(TOPIC).toSelf(Mml.compose`Appropriate how much?`).send();
       context.note({ kind: "controller-rejected", reason: "bad-amount", detail: model.amount ?? "" });
       return;
     }
     // `to` is the view's own word (type: enum) — the binder held it.
-    const target = TreasuryAppropriateController.resolvePayee(model.target ?? "");
+    const target = await TreasuryAppropriateController.resolvePayee(model.target ?? "");
     if (!target) {
       MessageApi.scene(giver)
         .topic(TOPIC)
@@ -39,7 +39,7 @@ export default class TreasuryAppropriateController extends BankingControllerBase
       context.note({ kind: "controller-rejected", reason: "no-target", detail: model.target ?? "" });
       return;
     }
-    const money = Money.of(minor, BankingApi.compactCurrency());
+    const money = BankingApi.money(units);
     try {
       await BankingApi.appropriate(target.key, money, `appropriation to ${target.label}`);
     } catch (err) {

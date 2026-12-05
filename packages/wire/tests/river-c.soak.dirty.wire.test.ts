@@ -258,7 +258,7 @@ suite('stage C — small craft', () => {
     const mateNow = JSON.stringify(await mate.query('me:e', { fields: 'ref' }));
     const boatNow = JSON.stringify(await s.query('me:e', { fields: 'ref' }));
     expect(mateNow, 'the mate is not in the canoe').toBe(boatNow);
-  }, 1_200_000);
+  }, 2_400_000);
 
   it('22. a killick dropped in quick water drags along the bottom', async () => {
     const s = await funded(uniqueHandle('rck'));

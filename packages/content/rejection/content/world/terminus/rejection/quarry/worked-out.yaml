@@ -32,7 +32,6 @@ data:
   _address: terminus/rejection/quarry/abandoned
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 8000
-  ambientColorTemperature: 5800
   longDescription: |
     A second bite out of the same hill, older than the one next door and finished with. The bench is grassed over at the edges and there is a birch growing out of the spoil, which tells you how long ago anybody swung anything here.
 

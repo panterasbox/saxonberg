@@ -7,7 +7,6 @@ class: /trade/apiculture/thing/Frame
 data:
   keywords: [frame, comb, wire]
   shortDescription: hive frame
-  register: indefinite
   longDescription: >-
     A rectangle of thin pine strung across with wire, with a starter strip
     of wax along the top bar.

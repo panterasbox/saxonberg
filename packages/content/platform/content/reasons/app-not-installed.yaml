@@ -1,0 +1,7 @@
+# A verb an app gives, typed by someone whose line doesn't run that app (the
+# Exchange build): the app named, and how to get it.
+facts:
+  app: text
+  listing: text
+says: "{{ app }} isn't on your line — `apps install {{ listing }}` puts it there."
+topic: act.deed

@@ -1,0 +1,15 @@
+# The sugar house's premises — what every room of the building states
+# alike: brick under slate, and the sky let in through a window. A room
+# of the sugar house `extends:` this and states its own place in the
+# building, its words and its light; a room whose opening is not a window
+# (the boiling floor's louvre) says so itself.
+#
+# ABSTRACT: a premises row is never a place and never a room (place-rows D5).
+abstract: true
+extends: /stuff/place/brick-and-slate
+class: /platform/place/PersistentHall
+data:
+  # ⭐ Lit by the sky through a named opening (found by the live walk:
+  # brick and slate with no opening, it was pitch dark at noon).
+  ambientSource: sky
+  ambientOpening: window

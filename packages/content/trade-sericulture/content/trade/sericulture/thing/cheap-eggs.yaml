@@ -2,12 +2,9 @@
 # looks exactly like the others — the general store took it in trade and
 # cannot tell either. By the fourth age the worms will be
 # peppered with dark specks, and they will not live to spin.
-class: /trade/sericulture/thing/EggLot
 extends: /trade/sericulture/thing/egg-lot
 data:
-  shortDescription: card of silkworm eggs
   keywords: [eggs, "egg lot", lot, card, seed, cheap, "silkworm eggs", "card of silkworm eggs"]
-  _strainPath: /trade/sericulture/idea/strain/valley-gold
   laidWhere: off somebody's tray down the valley
   wintered: true
   # ⚠ A spoiler.

@@ -10,8 +10,13 @@
  * no value-object statics (the lib-statics ratchet).
  */
 
-/** What a `contracts` row is: the gig it always was, or one of the bootstrap's three instruments. */
-export const CONTRACT_KINDS = ["gig", "loan", "note", "unclaimed"] as const;
+/**
+ * What a `contracts` row is: the gig it always was, one of the bootstrap's
+ * three instruments, or `arrears` — a utility bill the debtor's account
+ * could not cover (power-utility D12): no rate, no security, no default
+ * horizon, never a repayment share; collected whole when the account can.
+ */
+export const CONTRACT_KINDS = ["gig", "loan", "note", "unclaimed", "arrears"] as const;
 export type ContractKind = (typeof CONTRACT_KINDS)[number];
 
 /**

@@ -8,14 +8,11 @@ class: /platform/thing/Mould
 data:
   shortDescription: tube mould
   keywords: [mould, mold, tube-mould, "tube mould", "tube mold", "hose mould"]
-  register: indefinite
   longDescription: >-
     A long split bronze cylinder with a mandrel down its middle, for casting a length of hose.
   interiorBulk: true
   interiorCapacity: 2
-  closure: liquidTight
   castTemplate: /trade/rubber/thing/hose
-  reusable: true
   discipline: chemistry
   gradeBand: fine
   _materialPath: /stuff/idea/material/alloy/bronze

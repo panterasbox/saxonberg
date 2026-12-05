@@ -7,7 +7,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: turning tool
   keywords: [tool, "turning tool", loop, knife, trimmer]
-  register: indefinite
   longDescription: >-
     A loop of springy iron wire bound into a short wooden handle, the
     wire bright where it has pared a thousand feet.

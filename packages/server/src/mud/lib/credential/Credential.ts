@@ -23,14 +23,18 @@ import { Money } from "../banking/Money";
 import { AppApi } from "../../api/app";
 import { AppSettingKeys } from "../config/AppSettings";
 
-/** The credential kinds the wallet can hold. Adding a kind is adding data. */
-export type CredentialKind = "payment" | "travel" | "key";
+/**
+ * The credential kinds a wallet can hold. ⚠ A closed list in code: a new
+ * kind is a class here, not rows (the Exchange build's recorded gap).
+ */
+export type CredentialKind = "payment" | "travel" | "key" | "license";
 
 /** Validation array companion to {@link CredentialKind}. */
 export const CREDENTIAL_KINDS: readonly CredentialKind[] = [
   "payment",
   "travel",
   "key",
+  "license",
 ];
 
 /** A credential with no explicit cap admits any amount (the implant default). */
@@ -81,6 +85,8 @@ export interface SerializedCredential {
   // key (the keychain: bearer key entries + master technologies)
   keys?: { keyway: string; technology: string }[];
   masterTechs?: string[];
+  // license (the app licenses a line holds — the Exchange build)
+  licenses?: LicenseEntry[];
 }
 
 /**
@@ -103,6 +109,8 @@ export abstract class Credential {
         return new TravelCredential();
       case "key":
         return new KeyCredential();
+      case "license":
+        return new LicenseCredential();
       default:
         throw new Error(`Credential.mint: unknown kind ${String(kind)}`);
     }
@@ -117,6 +125,8 @@ export abstract class Credential {
         return TravelCredential.fromData(row);
       case "key":
         return KeyCredential.fromData(row);
+      case "license":
+        return new LicenseCredential(row);
       default:
         throw new Error(
           `Credential.fromData: unknown kind ${String(row.kind)}`,
@@ -380,5 +390,102 @@ export class KeyCredential extends Credential {
   /** The master technologies this keychain covers. */
   getMasterTechnologies(): ReadonlySet<string> {
     return new Set(this._masterTechs);
+  }
+}
+
+/** How a license is held: once and kept, or for a term that renews. */
+export type HeldLicenseKind = "owned" | "subscription";
+
+/** One app license a line holds (the Exchange build). */
+export interface LicenseEntry {
+  /** The store listing it was bought from (`testbed-notes`). */
+  listing: string;
+  /** The App row it licenses. */
+  app: string;
+  /** Owned (never lapses) or a subscription. */
+  kind: HeldLicenseKind;
+  /** A subscription: paid through this game second. */
+  paidThroughS?: number;
+}
+
+/** Whether a license is in hand: none bought, held, or a subscription past its term. */
+export type LicenseState = "none" | "held" | "lapsed";
+
+/**
+ * The **licenses** a line holds (the Exchange build, aether-devices-slate
+ * § 12.2a): one entry per listing bought. A sale is a license because
+ * copying costs nothing — uninstalling keeps it, so reinstalling is free.
+ * An owned license never lapses; a subscription is paid through a game
+ * second and lapses after it, leaving the app installed but refusing until
+ * it is renewed. The renewal itself is the person's (`HasLineMixin.renewDue`);
+ * this record only knows dates.
+ */
+export class LicenseCredential extends Credential {
+  readonly kind = "license" as const;
+
+  private _licenses: Map<string, LicenseEntry> = new Map();
+
+  /** A fresh record, or one rebuilt from its serialized row. */
+  constructor(row?: SerializedCredential) {
+    super();
+    for (const l of row?.licenses ?? []) {
+      if (typeof l?.listing !== "string" || typeof l.app !== "string") continue;
+      const kind: HeldLicenseKind = l.kind === "subscription" ? "subscription" : "owned";
+      this._licenses.set(l.listing, {
+        listing: l.listing,
+        app: l.app,
+        kind,
+        ...(kind === "subscription" && typeof l.paidThroughS === "number" ? { paidThroughS: l.paidThroughS } : {}),
+      });
+    }
+  }
+
+  toData(): SerializedCredential {
+    return { kind: this.kind, licenses: [...this._licenses.values()].map((l) => ({ ...l })) };
+  }
+
+  /** Grant (or replace) the license for `listing`. */
+  grant(entry: LicenseEntry): void {
+    this._licenses.set(entry.listing, { ...entry });
+  }
+
+  /** The license bought from `listing`, or undefined. */
+  get(listing: string): LicenseEntry | undefined {
+    const l = this._licenses.get(listing);
+    return l ? { ...l } : undefined;
+  }
+
+  /** The license for the App row `app`, or undefined. */
+  forApp(app: string): LicenseEntry | undefined {
+    for (const l of this._licenses.values()) if (l.app === app) return { ...l };
+    return undefined;
+  }
+
+  /** Is the license for `listing` held, lapsed, or never bought — at game second `nowS`? */
+  stateOf(listing: string, nowS: number): LicenseState {
+    const l = this._licenses.get(listing);
+    if (!l) return "none";
+    if (l.kind === "owned") return "held";
+    return (l.paidThroughS ?? 0) > nowS ? "held" : "lapsed";
+  }
+
+  /** Set a subscription's paid-through second (a renewal; the stage seam for a lapse). */
+  setPaidThrough(listing: string, paidThroughS: number): boolean {
+    const l = this._licenses.get(listing);
+    if (!l || l.kind !== "subscription") return false;
+    l.paidThroughS = paidThroughS;
+    return true;
+  }
+
+  /** The subscriptions past their term at `nowS`, by listing. */
+  due(nowS: number): string[] {
+    return [...this._licenses.values()]
+      .filter((l) => l.kind === "subscription" && (l.paidThroughS ?? 0) <= nowS)
+      .map((l) => l.listing);
+  }
+
+  /** Every license held, as a copy. */
+  getLicenses(): readonly LicenseEntry[] {
+    return [...this._licenses.values()].map((l) => ({ ...l }));
   }
 }

@@ -5,15 +5,13 @@
 #
 # ⚠ COPPER, though a surveyor would call it brass: the realm has no zinc,
 # so it has no brass, and copper is what brass mostly is.
-class: /platform/thing/Tool
+class: /platform/thing/Part
 data:
   keywords: [housing, compass-housing, "compass bowl"]
   shortDescription: compass housing
-  register: indefinite
   longDescription: >-
     A shallow turned bowl of yellow metal with a hinged lid, a steel pivot
     pin standing up from the centre of its floor and a bezel round its
     rim for a crystal.
   mass: 0.3
-  capabilities: []
   _materialPath: /stuff/idea/material/element/copper

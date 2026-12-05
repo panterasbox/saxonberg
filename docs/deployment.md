@@ -147,6 +147,9 @@ collection. So the rule, from that day:
 | `saxonberg_build2` | the `build-2` worktree | same |
 | `saxonberg_build3` | the `build-3` worktree | same |
 | `saxonberg_build4` | the `build-4` worktree | same — **added 2026-09-03** with the worktree |
+| `saxonberg_soak` | the `soak` worktree (the soak lane) | its world is dropped and rebooted per soak world — **row added 2026-12-05**, late |
+| `saxonberg_probe` | the `soakprobe` worktree | the soak session's probes AND its fix-branch checks, in turns — **row added 2026-12-05** |
+| `saxonberg_soakfix` | the `soakfix` worktree | ⚠ **retiring**: fix branches move to `soakprobe`, and this database goes when the owner drops it |
 
 > ⭐⭐ **The rule is ONE DATABASE PER WORKTREE, AND NOTHING ELSE.**
 
@@ -155,6 +158,14 @@ the right number **for four worktrees**. `build-4` was minted 2026-09-03,
 so the count is five — but the invariant never was the count. **The 2026-08-25
 incident was caused by thirteen abandoned *drive* databases, not by
 worktrees**, so the rule that actually prevents it is:
+
+⭐ **Enforced since 2026-12-05** (the cap was reached again on 12-04,
+under a command-line `MONGODB_DATABASE=saxonberg_probe2` and an orphaned
+probe worktree's database). The wire runner refuses a `MONGODB_DATABASE`
+that differs from the worktree's own `.env` (`databaseRefusal`,
+`packages/wire/src/runner/boot.ts`). `tools/db-orphans` lists every
+database on the cluster, who claims it, and the headroom, and exits 1 on
+an orphan. It never drops: dropping is the owner's call.
 
 **A "verify" boot, a drive, a one-off experiment runs against the
 worktree's OWN database** — drop and reboot it if a clean world is needed

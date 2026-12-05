@@ -9,11 +9,11 @@
 #
 # `gradeBand: fair`: this is a trade manual, not a treasure. It should
 # be the cheapest book on the shelf and the one every working mage owns.
+extends: /platform/thing/paper
 class: /system/arcana/thing/Spellbook
 data:
   shortDescription: stitched trade manual
   keywords: [manual, stitched, trade]
-  register: indefinite
   longDescription: >
     A cheap workshop binding, thickened by damp and re-sewn twice. Most
     of it is tables. The margins carry three different hands arguing
@@ -22,17 +22,11 @@ data:
   descriptorClass: spellbook
   teachesSpellPath: /stuff/idea/magic/Spell/transfer
   comprehensionBand: untrained
-  gradeBand: fair
   markText: >-
     a workmanlike account of holding a channel open, mostly tables of
     coupling losses against metal and section
-  markForm: inked
   censusKey: spellbook
   materialTags: [paper, board]
   # ⭐ Paper: it burns, and the working goes with the pages.
   _materialPath: /stuff/idea/material/organic/paper
-  charMaterialPath: /stuff/idea/material/organic/ash
-  reserves:
-    fuel: { capacityValue: 100, currentValue: 100, unit: "%", theme: combustion, floorEffect: null }
   regionTarget: 2
-  selfIdentifying: false

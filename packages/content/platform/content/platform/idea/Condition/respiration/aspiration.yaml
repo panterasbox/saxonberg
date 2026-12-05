@@ -17,4 +17,3 @@ data:
   resolution:
     by: medicine
   observableSigns: [coughing, wet-breathing, fever]
-  contagion: null

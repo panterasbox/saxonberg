@@ -11,12 +11,10 @@ class: /platform/thing/Cut
 data:
   shortDescription: thigh
   keywords: [thigh, cut]
-  register: indefinite
   longDescription: >-
     A bird's thigh, darker and looser-grained than the breast.
   _materialPath: /stuff/idea/material/tissue/muscles/leg
   tissues:
     - /stuff/idea/material/tissue/muscles/leg
-  cutting: boneless
   difficulty: easy
   mass: 1.0

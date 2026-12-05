@@ -289,7 +289,12 @@ export default class MarketStalls extends Stock {
         },
       });
     }
-    if (!house.employs(renter)) await house.appoint(renter, 'keeper');
+    if (!house.employs(renter)) {
+      // ⚠ Said out loud: the keeper seat requires nothing, so a refusal
+      // here is a defect in the seed, never the renter's.
+      const appointed = await house.appoint(renter, 'keeper');
+      if (!appointed.ok) console.warn(`MarketStalls: ${ids.house} could not seat its renter as keeper (${appointed.reason})`);
+    }
     // The operator at the counter is the house: the employment memo has to
     // re-see a business minted outside its own standup path.
     await EmploymentApi.ensureOperatorAt(ids.counter);

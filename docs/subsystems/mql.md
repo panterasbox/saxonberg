@@ -1379,3 +1379,28 @@ keyword tiers into `GrammarApi` and added `GrammarApi.nameAmong` +
 `CommandController.named`; C1–C7 drove every hand-rolled matcher onto it
 (`lint:hand-matchers` at zero). Decisions cited in code as `D-B*` /
 `D-C*`.
+
+## Pitfalls
+
+Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
+
+### Hiding things inside MQL
+> **ap** · reach `local:mql` · guard `lint:perceived-surfaces` · caught `commit` · live
+> **Rule:** Don't filter by perception inside MQL — MQL names the same for everyone; the surface runs PerceptionApi.perceived.
+
+```typescript
+// WRONG — the resolver decides what a viewer may see
+if (viewer && !PerceptionApi.perceives(viewer, candidate)) return; // in api/mql/**
+
+// CORRECT — MQL names the same list for everyone; the SURFACE perceives
+const named = MqlApi.resolveMany(text, { commandGiver: giver, scope });
+const shown = PerceptionApi.perceived(giver, named.stuff, named.ordinal);
+```
+
+MQL names things the same for every viewer (size-and-carrying D23): the
+only viewer-dependence in the resolver is the asker's own words (`me`,
+`here`, the pronouns) and the object's own methods called with the asker
+(`perceivedKeywordsFor`, `getDetailIds`). Anything that binds, prompts,
+counts or shows a list runs it through `PerceptionApi.perceived` first —
+and a head ordinal counts after it. `lint:perceived-surfaces` holds every
+surface at zero exceptions. See [mql.md](./mql.md).

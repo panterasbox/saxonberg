@@ -5,7 +5,6 @@
 class: /platform/idea/Discipline
 data:
   key: plumbing
-  channel: skill
   label: Plumbing
   iscedf: "0732"  # ISCED-F 2013: building and civil engineering
   description: >-

@@ -1,7 +1,6 @@
 class: /platform/idea/Discipline
 data:
   key: ice-harvesting
-  channel: skill
   label: Ice harvesting
   iscedf: "0721"  # ISCED-F 2013: food processing
   description: >-

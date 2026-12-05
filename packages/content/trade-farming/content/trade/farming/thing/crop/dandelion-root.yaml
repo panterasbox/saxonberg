@@ -5,7 +5,6 @@ class: /platform/thing/Crop
 data:
   shortDescription: bundle of dandelion root
   keywords: [dandelion, root, roots, "dandelion root", bundle]
-  register: indefinite
   longDescription: |
     A bundle of pale, fleshy taproots, snapped short. Where they break, fine white threads stretch between the halves.
   _materialPath: /trade/farming/idea/material/kok-saghyz-root

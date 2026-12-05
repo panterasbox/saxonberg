@@ -1,7 +1,11 @@
-# Asleep with only a phone to send through (sleep D6): a screen needs eyes.
-# An implant, a worn headset or your own attunement sends asleep.
+# Asleep with only a screen to read your line on (sleep D6; the Exchange
+# build's carriers): a screen needs eyes. An implant, a worn headset or your
+# own nature shows the line without one, and sends asleep.
 facts:
+  app: text?
+  carrier: text?
+  why: text?
   kept: text?
   cap: text?
-says: "Your phone is in your hand, and you are asleep.{% if kept %} Held — it goes when you wake.{% endif %}{% if cap %} You are already holding {{ cap }} — this one was not kept.{% endif %}"
+says: "{% if app %}{{ app }}{% else %}That{% endif %} can't reach your line: your {{ carrier }} needs your eyes, and you are asleep.{% if kept %} Held — it goes when you wake.{% endif %}{% if cap %} You are already holding {{ cap }} — this one was not kept.{% endif %}"
 topic: speech.comms

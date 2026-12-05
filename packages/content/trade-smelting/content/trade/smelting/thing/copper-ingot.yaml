@@ -4,11 +4,10 @@
 # authored: a lean lot honestly makes a lighter bar. The figure here is
 # only the row's default for a bar that arrives from nowhere, which after
 # this build nothing does.
-class: /trade/smithing/thing/Stock
+class: /trade/smithing/thing/BarStock
 data:
   shortDescription: copper ingot
   keywords: [ingot, copper, bar, billet]
-  register: indefinite
   longDescription: >-
     A rough bar of red metal, still carrying the shape of the sand it was
     poured into and a bloom of black scale down one face.

@@ -17,7 +17,6 @@ class: /platform/thing/Good
 data:
   shortDescription: bundle of oak bark
   keywords: [bark, bundle, oak, tan, tanbark]
-  register: indefinite
   longDescription: >-
     A faggot of bark strips, bound with a withy. The outer face is grey
     and ridged and the inner is the colour of strong tea, and it smells

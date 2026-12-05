@@ -8,7 +8,6 @@
 class: /platform/thing/Feeder
 data:
   shortDescription: long wooden trough
-  register: indefinite
   primaryKeyword: trough
   keywords: [trough, wooden]
   longDescription: >-
@@ -16,5 +15,4 @@ data:
     a great many animals have leaned into it.
   mass: 14
   feederKind: trough
-  interiorBulk: true
   interiorCapacity: 40

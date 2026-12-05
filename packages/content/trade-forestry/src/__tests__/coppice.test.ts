@@ -28,11 +28,12 @@ describe('the coppice', () => {
     const stool = row(STOOL).data as Record<string, string>;
     expect(stool.harvestTemplatePath).toBe('/trade/forestry/thing/cordwood');
     const cordwood = row('trade-forestry/content/trade/forestry/thing/cordwood.yaml') as {
-      class: string;
+      extends: string;
       data: { _materialPath: string };
     };
-    // A Crop — what `harvest` takes off a stool — and it is HAZEL.
-    expect(cordwood.class).toBe('/platform/thing/Crop');
+    // Firewood — what `harvest` takes off a stool, a `Fuel` that burns
+    // (thing-rows W5; it was a `Crop`) — and it is HAZEL.
+    expect(cordwood.extends).toBe('/stuff/thing/firewood');
     expect(cordwood.data._materialPath).toBe('/stuff/idea/material/wood/hazel');
     // The timber-set recipe takes `wood` and the charcoal recipe takes
     // `wood`, off the same stand. That contest is why the fuel yard is a
@@ -68,8 +69,13 @@ describe('the coppice', () => {
     // ⭐ The rotation is ONE GAME YEAR — 360 game days.
     expect(profile.fruitFillDays).toBe(360);
     expect(profile.daysToStage.mature).toBe(360);
-    // …and the billhook offers what the stool asks for.
-    const hook = row('trade-forestry/content/trade/forestry/thing/billhook.yaml').data as {
+    // …and the billhook offers what the stool asks for — an edge tool,
+    // whose kind states the capability and the epoch (thing-rows W6).
+    const billhook = row('trade-forestry/content/trade/forestry/thing/billhook.yaml') as {
+      extends: string;
+    };
+    expect(billhook.extends).toBe('/stuff/thing/edge-tool');
+    const hook = row('generic-objects/content/stuff/thing/edge-tool.yaml').data as {
       capabilities: string[];
       epoch: string;
     };

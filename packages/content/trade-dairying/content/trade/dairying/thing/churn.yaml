@@ -8,13 +8,11 @@ data:
   churnsTo: /trade/dairying/idea/material/churned-cream
   shortDescription: butter churn
   keywords: [churn, "butter churn", dasher]
-  register: indefinite
   longDescription: >-
     A tall oak barrel bound in iron, narrower at the top, with a long
     dasher standing up through a hole in the lid. Its staves smell of old
     butter however often it is scalded.
   interiorBulk: true
   interiorCapacity: 8
-  closure: liquidTight
   _materialPath: /stuff/idea/material/wood/oak
   mass: 9

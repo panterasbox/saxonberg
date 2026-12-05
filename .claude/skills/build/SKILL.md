@@ -120,10 +120,19 @@ For each wave in order:
 
 1. Implement it.
 2. Verify: `pnpm test:near`, the touched packs' own vitest, and the
-   lint gates the plan named (`pnpm -C packages/server lint:family`
-   runs the whole derived roster in ~2 min and is cheap enough to run
-   often — never name a count, the roster is read from
-   `package.json`).
+   lint gates the plan named, **each run by name**
+   (`pnpm -C packages/server lint:<gate>`). ⚠ **Not `lint:family`
+   here**: in the `build` phase the hook refuses it, and running every
+   gate one by one in a loop to get around that is the same escape the
+   hook exists to stop. The whole family runs once at code-complete
+   (§ 3), with the phase set to `suite`. ⭐ Pick the per-wave gates
+   widely, not just the ones the plan lists, because a gate the wave
+   moves but the plan missed shows up only at code-complete: any gate
+   that reads what the wave touched — the files it edits, the content it
+   moves, the tests it adds (`lint:silent-catch` for a new `catch`,
+   `lint:test-content` for a test fixture path, `lint:wire-content` for
+   a drive naming shipped places). The place-rows build found all three
+   of those red only at code-complete (2026-12-01).
 3. ⭐ **Check the build questions before committing** (review questions
    B1, B4 — and ⛔ **P10–P13 for every addition the wave made** (an Idea
    class, a caller branch on a mixin, a synonym for an existing call, a
@@ -153,7 +162,9 @@ wrong` is the precedent). That is not a stop.
 ### 3. Push and open the MR — READY, at code-complete
 
 ⭐⭐⭐ The moment the last wave lands green (`test:near` + touched packs
-+ `lint:family`), push and open the MR against `master` **ready for
++ `lint:family` — set `echo suite > .build-phase` first, in its own
+command; the hook reads the phase before the command runs), push and
+open the MR against `master` **ready for
 review — never as a draft** — and report the number to the user in the
 same turn. Do not hold it for the drive or the full suite: they run
 alongside review and their findings are commits on the open MR, same as
@@ -186,6 +197,12 @@ rules did not hold* 5). So every delegated brief includes, inline:
 1. **The requirements' surface** that the wave touches — the command sheet rows and the transcript lines, verbatim.
 2. **The boundary** — anything perceivable not in the surface is a product gap: stop and report it, never invent it.
 3. **The review questions for the wave's phase** — P10–P13 and P16, B1–B4 — as the questions themselves, not a link.
+   ⭐ **And always P4 with its recipe** — a builder probes because it does not know the predicate exists, so the brief
+   says what to use instead: **never** `typeof x.m === "function"`, `x.m?.()`, `"m" in x`, `if (x.m)`, or a method
+   pulled through a cast; **instead** `MixinApi.isX(obj)` (or `hasMixin` for introspection), a **protocol mixin** whose
+   default refuses (3+ hosts), or an **interface** the compiler checks. A capability is a predicate, never a probe
+   (`lint:duck-typing`; `antipatterns/universal.md` § *Duck Typing with Mixins*). A new probe in the wave's diff is
+   fixed in the wave — never offset by removing one elsewhere.
 4. **The memories that bear on the wave** — read them yourself and paste the rules that apply (a command build gets the
    command doctrine; a persistence change gets the persistence rules).
 5. **What to check before reporting** — the lint family, and that a red gate is its own work, never "pre-existing"
@@ -199,7 +216,8 @@ read it off this table and **say the cost in minutes before choosing**:
 
 | check | costs about |
 |---|---|
-| `test:near`, a pack's own vitest, `lint:family` | a few minutes |
+| `test:near`, a pack's own vitest, one named gate | a few minutes |
+| `lint:family` (at code-complete) | about 10 minutes |
 | the full suite | ~15 min |
 | the drive and the walk | most of an hour |
 
@@ -251,6 +269,15 @@ long jump** — an offline body is frozen, so it needs no feeding and no
 when it consumes something the world does not regenerate), import the
 harness rather than re-deriving login/socket/roster, and declare the
 packs the flow needs. Its first run output is the drive record.
+
+⛔ **A `.dirty.` drive gets a fresh database before EVERY full run**: run
+`pnpm --filter @saxonberg/server reset:db`, which drops only this worktree's
+own database. That covers every re-run while fixing, not just the first. A
+re-run on the database an earlier run consumed meets the animals and goods
+that run killed or used up, and fails for reasons that aren't the build's.
+Organism sleep (!768) lost about ten hours that way. Unset `NODE_OPTIONS`
+and `VSCODE_INSPECTOR_OPTIONS` too: a debugger hook in them hangs the
+preflight, `test:near` and the lints.
 
 Do NOT write `packages/server/scripts/drive-<feature>.ts` — that shape
 is retired and `lint:drive-scripts` fails on it. Five of them

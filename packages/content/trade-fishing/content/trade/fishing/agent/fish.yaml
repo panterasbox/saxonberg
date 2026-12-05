@@ -1,0 +1,17 @@
+# ⭐ The FISH kind — what every fish the trade draws out of a reach is,
+# before it is a trout or an eel (agent-rows, 2026-11-30).
+#
+# ABSTRACT: a kind, not a thing. Every fish row extends it and nothing
+# clones it (lint:instanceable invariants 17 and 18). It sits under the
+# animal kind, and it lives here rather than beside it because it names
+# this pack's class (`Fish`).
+#
+# It states what every fish shares: the class, and that it feeds when it
+# is fed. A fish's species, words and handling are its own.
+abstract: true
+class: /trade/fishing/agent/Fish
+extends: /stuff/agent/animal
+data:
+  behaviors:
+    - brain: /lib/behavior/feeds
+      trigger: candidate

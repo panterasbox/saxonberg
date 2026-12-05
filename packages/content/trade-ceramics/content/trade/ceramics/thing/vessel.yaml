@@ -4,7 +4,6 @@ class: /trade/ceramics/thing/ClayVessel
 data:
   shortDescription: open vessel
   keywords: [vessel, pot]
-  register: indefinite
   longDescription: >-
     An open clay vessel, its wall drawn up from a lump on the wheel.
   interiorBulk: true

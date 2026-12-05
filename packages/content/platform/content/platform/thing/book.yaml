@@ -3,22 +3,13 @@
 # leaves, each passage in the hand that wrote it; whoever holds it reads and
 # writes. Binding it from folded sheets (`fit notebook`) is deferred; this row
 # is the finished thing a stationer sells.
+extends: /platform/thing/paper
 class: /platform/thing/Book
 data:
   shortDescription: notebook
   keywords: [notebook, book, journal]
-  register: indefinite
   longDescription: A plain notebook, its boards covered in grey paper.
   _materialPath: /stuff/idea/material/organic/paper
   mass: 0.15
   pageCount: 16
   roomPerPage: 600
-  sizedLeaves: true
-  charMaterialPath: /stuff/idea/material/organic/ash
-  reserves:
-    fuel:
-      capacityValue: 100
-      currentValue: 100
-      unit: "%"
-      theme: combustion
-      floorEffect: null

@@ -130,7 +130,8 @@ describe('the shipped packs (real discovery, no install)', () => {
     // ⭐ 75 → 76: test-world-lifecycle adds `test-fixtures` (test-only —
     // discovered here because a unit test is a test environment).
     // ⭐ 76 → 77: tropes adds `morality-commons` (the optional roster — content only).
-    expect(ids).toHaveLength(77);
+    // ⭐ 77 → 78: the Exchange build adds `exchange` (the register of lines and the works).
+    expect(ids).toHaveLength(78);
     // A house's plumbing names the trade's runs and lengths.
     expect(ids.indexOf('hinkley-hills')).toBeGreaterThan(ids.indexOf('trade-plumbing'));
     // The colorman's trade orders after the trades whose oil, lime and

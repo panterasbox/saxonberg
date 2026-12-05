@@ -8,14 +8,9 @@ class: /platform/idea/LocomotionMode
 data:
   name: stoop
   speed: 0.8
-  noiseLevel: normal
   bodyProfile: crouched
-  groundContact: full
   requiresBodyPlanMode: [stoop]
   requiresPosture: []
   # Bent over, a body works a little harder than walking upright.
   costMultiplier: 1.1
-  passthrough: false
-  conveyanceMixin: null
-  enablementMixin: null
   medium: ground

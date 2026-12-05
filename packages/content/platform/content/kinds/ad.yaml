@@ -1,0 +1,21 @@
+title: Job ad
+# ⭐ The form a seat is applied for through (hiring D2): a title, lines
+# about the work, the shared questions, who posted it, the jobs it is for,
+# and — for an ad read from anywhere — `realm: ooc`. Read by path at each
+# use; nothing writes one in this build and nothing caches one. Its
+# meaning (`lib/employment/Ad.ts`) is checked when it is read and, before
+# boot, by `lint:openings`, which also holds the two-way agreements: a
+# job counts only when its seat names the ad back, and `realm: ooc` only
+# when the poster's own row says the same.
+traits:
+  shipped: { dir: ads }
+  titled: { field: title }
+fields:
+  title: { type: string, required: true }
+  lines: { type: list }
+  questions: { type: list }
+  postedBy: { type: string, required: true }
+  jobs: { type: list, required: true }
+  # The kind's one card key (D8): `job ads` finds the ads read from
+  # anywhere by it — `DocumentApi.findByKey('ad', 'realm', …)`.
+  realm: { type: string, index: realm }

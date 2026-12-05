@@ -12,7 +12,6 @@ class: /platform/thing/WaterFixture
 data:
   shortDescription: stone water trough
   keywords: [trough, stone, water]
-  register: indefinite
   longDescription: >-
     A hollowed stone trough along the wall, fed by a lead pipe from a spring somewhere uphill, with a skin of green on the waterline.
   interiorBulk: true

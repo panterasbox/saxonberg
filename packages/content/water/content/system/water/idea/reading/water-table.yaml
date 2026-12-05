@@ -5,11 +5,8 @@
 class: /system/water/idea/reading/WaterTableReading
 data:
   channel: water-table
-  kind: fact
   scope: [subject]
   discipline: hydrology
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     how far down the valley's water stands, and whether it is falling
   stakes: >-

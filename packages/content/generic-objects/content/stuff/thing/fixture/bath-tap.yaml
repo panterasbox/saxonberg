@@ -10,7 +10,6 @@ class: /platform/thing/WaterFixture
 data:
   shortDescription: brass bath tap
   keywords: [tap, "bath tap", "bath-tap", brass, faucet]
-  register: indefinite
   longDescription: |
     A heavy brass tap at the end of the tub, its handle worn bright where hands turn it. It runs cold.
   interiorBulk: true

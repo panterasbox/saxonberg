@@ -8,7 +8,7 @@
 
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { Currency, BankingApi, Money } from "../../../api/banking";
+import { Currency, BankingApi } from "../../../api/banking";
 import Coin from "../../../platform/thing/Coin";
 import BankCounter from "../../../platform/thing/BankCounter";
 import PaymentCard from "../../../platform/thing/PaymentCard";
@@ -90,44 +90,45 @@ describe("Reconciliation invariant", () => {
       expect(r.accountTotal + r.circulatingCoin).toBe(supply);
     };
 
+    // Amounts are whole zorkmids via BankingApi.money; balances are minor.
     // 1. issue cash into Alice's hand → circulating
     const cash = (await asOwner(alice, () =>
-      BankingApi.issueCash(alice as never, Money.of(500, BankingApi.compactCurrency()))
+      BankingApi.issueCash(alice as never, BankingApi.money(500))
     )) as Stuff & Stackable;
-    expectBalanced(500);
-    expect(BankingApi.reconcile(BankingApi.compactCurrency()).circulatingCoin).toBe(500);
+    expectBalanced(50000);
+    expect(BankingApi.reconcile(BankingApi.compactCurrency()).circulatingCoin).toBe(50000);
 
     // 2. open an account + deposit the whole stack → coin into the vault
     const aliceAcct = await asOwner(alice, () =>
       BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency())
     );
     await asOwner(alice, () => bank.deposit(cash));
-    expect(BankingApi.balanceOf(aliceAcct).minor).toBe(500);
+    expect(BankingApi.balanceOf(aliceAcct).minor).toBe(50000);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).circulatingCoin).toBe(0); // all in the vault
-    expectBalanced(500);
+    expectBalanced(50000);
 
     // 3. withdraw 200 → coin back into circulation
-    await asOwner(alice, () => bank.withdraw(Money.of(200, BankingApi.compactCurrency())));
-    expect(BankingApi.reconcile(BankingApi.compactCurrency()).circulatingCoin).toBe(200);
-    expectBalanced(500);
+    await asOwner(alice, () => bank.withdraw(BankingApi.money(200)));
+    expect(BankingApi.reconcile(BankingApi.compactCurrency()).circulatingCoin).toBe(20000);
+    expectBalanced(50000);
 
     // 4. CB mints 1000 to a merchant account
-    await BankingApi.mint("merchant", Money.of(1000, BankingApi.compactCurrency()));
-    expectBalanced(1500);
+    await BankingApi.mint("merchant", BankingApi.money(1000));
+    expectBalanced(150000);
 
     // 5. a transfer + a wage (balance-neutral to supply)
     await asOwner(alice, () =>
-      BankingApi.transfer(aliceAcct, "merchant", Money.of(100, BankingApi.compactCurrency()))
+      BankingApi.transfer(aliceAcct, "merchant", BankingApi.money(100))
     );
     await asOwner(worker, () => BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency()));
-    await BankingApi.payWage("merchant", "/platform/agent/Avatar/wenna", Money.of(50, BankingApi.compactCurrency()));
-    expectBalanced(1500);
+    await BankingApi.payWage("merchant", "/platform/agent/Avatar/wenna", BankingApi.money(50));
+    expectBalanced(150000);
 
     // 6. drain 100 from the merchant → supply shrinks
-    await BankingApi.drain("merchant", Money.of(100, BankingApi.compactCurrency()));
-    expectBalanced(1400);
+    await BankingApi.drain("merchant", BankingApi.money(100));
+    expectBalanced(140000);
 
     // money supply query
-    expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(1400);
+    expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(140000);
   });
 });

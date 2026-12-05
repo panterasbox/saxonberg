@@ -15,12 +15,11 @@
 # canaries, named them, and been sorry when one died. The game just never
 # had a rung that could hold that.
 class: /platform/agent/KeptAnimal
+extends: /stuff/agent/animal
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/aves/passeriformes/fringillidae/serinus/canaria
-  lifecycleState: alive
   keywords: [canary, bird, cage, wicker]
   shortDescription: canary in a wicker cage
-  register: indefinite
   longDescription: >-
     A small yellow bird in a wicker cage, hung from a nail or carried on
     a hook. It watches you sideways with a bright black eye. Miners do

@@ -30,7 +30,6 @@ data:
   # `lint:instanceable` invariant 12, made by the first row to extend
   # anything.
   shortDescription: bar
-  register: indefinite
   keywords: [taproom, bar, barroom]
   longDescription: |
     A narrow room with a long bar down one side, stools along it, the back-bar mirrored and lit from beneath. A brass tap handle stands over its drip tray; the ice bin and the well sit under the lip where the bartender works.

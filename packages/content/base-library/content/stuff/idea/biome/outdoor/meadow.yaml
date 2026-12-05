@@ -1,7 +1,6 @@
 # Outdoor meadow — demonstrative leaf for the outdoor sub-tree.
 # Extends outdoor/baseline, demonstrating a 3-deep inheritance
 # chain (meadow → outdoor/baseline → universe).
-class: /platform/idea/SkyExposedBiome
 extends: /stuff/idea/biome/outdoor/baseline
 data:
   name: meadow

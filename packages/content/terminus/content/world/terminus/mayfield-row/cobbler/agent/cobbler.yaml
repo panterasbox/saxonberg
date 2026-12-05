@@ -9,10 +9,8 @@ data:
   keywords: [cobbler, ottilie, marrow, apron, leather]
   pronouns: she
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   alternateNames: ["ottilie", "marrow"]
   shortDescription: "cobbler in a leather apron worn shiny at the knee"
-  register: indefinite
   longDescription: |
     A leather apron worn shiny where a boot sits on her knee, tacks in the corner of her mouth, and hands that are mostly calluses. She looks at your feet before she looks at you.
   dispositions:

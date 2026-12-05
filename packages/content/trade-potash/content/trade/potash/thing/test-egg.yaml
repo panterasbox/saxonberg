@@ -11,7 +11,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: test egg
   keywords: ["test egg", egg, "lye egg"]
-  register: indefinite
   longDescription: >-
     A brown hen's egg, blown hollow through a pinhole and weighted with a
     little wax, its shell stained yellow at one end where it has floated in

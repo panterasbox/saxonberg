@@ -15,7 +15,6 @@
 class: /platform/idea/Discipline
 data:
   key: chemistry
-  channel: skill
   label: Chemistry
   iscedf: "0531"  # ISCED-F 2013: chemistry
   description: >-

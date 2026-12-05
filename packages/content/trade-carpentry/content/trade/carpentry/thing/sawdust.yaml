@@ -9,7 +9,6 @@ class: /trade/carpentry/thing/Sawdust
 data:
   shortDescription: heap of sawdust
   keywords: [sawdust, dust, heap, "heap of sawdust"]
-  register: indefinite
   longDescription: |
     A heap of pale sawdust, fine as meal, smelling of the wood it came out of.
   _materialPath: /stuff/idea/material/wood/sawdust

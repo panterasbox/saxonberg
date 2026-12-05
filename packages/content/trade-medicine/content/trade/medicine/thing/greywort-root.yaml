@@ -4,7 +4,6 @@ class: /trade/medicine/thing/Simple
 data:
   shortDescription: greywort root
   keywords: [greywort,root, simple, herb]
-  register: indefinite
   longDescription: |
     Somnaria pallida root, cut for steeping.
   _materialPath: /trade/medicine/idea/material/greywort-root

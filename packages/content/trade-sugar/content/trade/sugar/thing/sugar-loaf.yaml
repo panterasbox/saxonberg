@@ -6,7 +6,6 @@ data:
   drainsTo: /trade/sugar/idea/material/molasses
   shortDescription: sugar loaf
   keywords: [loaf, "sugar loaf", sugar, cone]
-  register: indefinite
   longDescription: >-
     A tall cone of hard sugar, knocked out of its mould, still faintly
     sticky at the point.

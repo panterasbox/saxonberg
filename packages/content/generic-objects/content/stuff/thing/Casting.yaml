@@ -6,4 +6,3 @@ class: /platform/thing/Casting
 data:
   shortDescription: cast lump
   keywords: [cast, casting, lump]
-  register: indefinite

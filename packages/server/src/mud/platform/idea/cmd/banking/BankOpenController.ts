@@ -3,7 +3,7 @@
  * (recording the branch's corpo affiliation). Idempotent in the logic.
  */
 
-import { BankControllerBase, TOPIC, type BankModel } from "./BankControllerBase";
+import { BankControllerBase, TOPIC, type BankModel, type BankAt } from "./BankControllerBase";
 import type { CommandContext } from "../../../../api/command";
 import { BankingApi } from "../../../../api/banking";
 import { CorpoApi } from "../../../../api/corpo";
@@ -13,7 +13,9 @@ import type { Stuff } from "../../../../lib/stuff/Stuff";
 import type { Bank } from "../../../../lib/banking/Bank";
 
 export default class BankOpenController extends BankControllerBase {
-  protected async atBank(bank: Stuff & Bank, _model: BankModel, context: CommandContext): Promise<void> {
+  protected async atBank(at: BankAt, _model: BankModel, context: CommandContext): Promise<void> {
+    const bank = this.counterOf(at, context);
+    if (!bank) return;
     const giver = context.commandGiver;
     await BankingApi.openAccount(
       bank.getBank(),

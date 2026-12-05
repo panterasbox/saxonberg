@@ -19,7 +19,6 @@ class: /platform/thing/Tool
 data:
   keywords: [drill, "seed drill", "seed-drill", hopper, coulter]
   shortDescription: seed drill
-  register: indefinite
   longDescription: >-
     A narrow wooden hopper on two wheels with three iron coulters hung
     below it, each with a tube behind it that the seed runs down into the

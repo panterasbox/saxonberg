@@ -11,8 +11,6 @@ data:
   resolution:
     by: time
   observableSigns: [easy, dull-eyed]
-  contagion: null
-  prescriptionOnly: false
   toxinBehavior:
     toxinType: analgesia
     absorptionRate: 6

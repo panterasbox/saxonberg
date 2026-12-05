@@ -3,11 +3,10 @@
 # ⚠ It does NOT catch fire, and that is correct under both the physics and
 # the shipped ignition model — see the note on `mass` below. The thing in
 # the yard that DOES catch is the tinder bundle. Cloned fresh each standup.
-class: /platform/thing/Firewood
+class: /platform/thing/Fuel
 data:
   shortDescription: straw practice dummy
   keywords: [practice, dummy, target, straw]
-  register: indefinite
   longDescription: >
     A man-shaped bundle of straw lashed to a post, singed in a dozen old
     places and freshly repaired in two.
@@ -37,6 +36,9 @@ data:
   # target* and *set it alight* are now different things.
   mass: 1.5
   charMaterialPath: /stuff/idea/material/element/carbon
+  # Holds none of its own water — as it lit before `Fuel` carried a water
+  # state (thing-rows D12); with no seed it would read as-cut.
+  dryness: 1
   reserves:
     fuel:
       capacityValue: 100

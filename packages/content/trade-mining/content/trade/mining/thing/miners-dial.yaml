@@ -11,7 +11,6 @@ class: /trade/mining/thing/instrument/SurveyInstrument
 data:
   keywords: [dial, miners-dial, theodolite, "miner's", miner, leather, case]
   shortDescription: miner's dial in a leather case
-  register: indefinite
   longDescription: >-
     A compass slung in brass gimbals over a clinometer arc, the whole
     thing screwed to a tripod head. It reads a bearing and a fall at once,

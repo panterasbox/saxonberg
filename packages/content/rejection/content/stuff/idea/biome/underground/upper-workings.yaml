@@ -12,7 +12,6 @@
 # `Working.airAt` — so this row is the good case and the room overrides
 # it when the shape goes wrong. A biome that authored blackdamp would
 # make the whole level bad regardless of what anybody dug.
-class: /platform/idea/Biome
 extends: /stuff/idea/biome/universe
 data:
   name: upper-workings

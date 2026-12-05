@@ -213,6 +213,23 @@ oilskin material — a shell, not warmth), a **work shirt** and a **work
 jacket** (woven wool, sleeved). Each is a material and a form; nothing
 authors a clo.
 
+### ⭐ The garment kinds — a row extends what it covers (thing-rows)
+
+What a garment covers is its family's, not its own: the commons
+(`generic-objects`, `/stuff/thing/<kind>`) holds abstract `Garment` kinds
+that state only the biped `slotClaims`, and a garment row `extends:` the
+one that is true of it — `top` `[torso, arms]` · `vest` `[torso]` ·
+`long-coat` `[torso, arms, legs]` · `legwear` `[legs]` · `footwear`
+`[feet]` · `handwear` `[hands]` · `headwear` `[head]` · `apron`
+`[torso, legs]` · `belt` `[waist]` (the waist only: the diving weight belt
+extends it and is ballast, not a strap you hang things from). The `Pack`
+kind `pack` states `[back]` and `placements: [from]`. A row restating its
+kind's claim fails `lint:row-repeats` naming the kind. Rows a kind names
+but that do not extend it, because extending would change them: the scarf
+(it claims `head`), the diving dress (not a coat), breastplates and the
+nightshirt, the lanyard. The fabric (`constructionForm: woven`, `knit`,
+`hide`) still repeats across kinds: single inheritance chose the slot.
+
 ## Fit — two numbers and one stamp, and the lineage seam
 
 ```
@@ -814,7 +831,7 @@ contradicting Kell, not extending it.
 - ⭐ **`FinishingMixin`** (`trade-textiles/src/lib/Finishing.ts`) on
   `ClothBolt` (which is now `Thermal` too): a bolt is finished by a
   `MaturationProfile` matched on its material tag, integrated over its own
-  temperature — raw silk degums in a **copper** (`thing/Copper.ts`, 12 L,
+  temperature — raw silk degums in a **copper** (`thing/ScouringCopper.ts`, 12 L,
   its contents read capped at the boil) through the kernel's immersion
   rung ([thermal.md](./thermal.md)), and comes out silk, ×0.75. The
   recorded next consumers: a garment, wool scouring, piece-bleaching.

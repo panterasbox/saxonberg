@@ -5,7 +5,6 @@
 class: /platform/idea/Discipline
 data:
   key: ropework
-  channel: skill
   label: Ropework
   iscedf: "0723"
   requires: [recipe-knowledge]

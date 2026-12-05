@@ -6,7 +6,6 @@ class: /platform/thing/equipment/Pack
 data:
   shortDescription: leather satchel
   keywords: [satchel, bag, leather, "shoulder bag", "leather satchel"]
-  register: indefinite
   longDescription: >
     A flat leather bag with a deep flap and a brass catch, on a strap long
     enough to wear across the body.

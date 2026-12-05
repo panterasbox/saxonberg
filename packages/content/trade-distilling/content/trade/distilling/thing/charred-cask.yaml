@@ -24,23 +24,14 @@
 # profile, same grade cap at the cut's band. What you choose when you
 # choose a cask is CHARACTER, not quality — and the whiskey-aging
 # profile's `productAtFraction` is where *when to bottle* lives.
-class: /platform/thing/Vat
 extends: /stuff/thing/vessel/cask
 data:
   shortDescription: "charred cask"
   keywords: [cask, barrel, oak, charred, whiskey, empty, "charred cask"]
-  register: indefinite
   longDescription: >-
     An oak cask hooped in black iron, the bung-hole sitting up. Through it
     the inside of the staves is burnt to a crocodiled black, and the whole
     thing smells faintly of a bonfire the morning after.
-  category: cask
-  _materialPath: /stuff/idea/material/wood/oak
-  mass: 50
-  interiorBulk: true
-  interiorCapacity: 25
-  closure: liquidTight
-  open: true
   # ⭐ The charred cask IS the plain cask with its inside charred: a set
   # coat of charred oak on the inside face, whose own `imparts` are the
   # vanilla 40 / char 120 / oak 15 this row once authored. A cooper's

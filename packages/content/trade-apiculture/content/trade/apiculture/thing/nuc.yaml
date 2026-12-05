@@ -9,7 +9,6 @@ class: /trade/apiculture/thing/Colony
 data:
   keywords: [nucleus, nuc, bees, colony]
   shortDescription: nucleus of bees
-  register: indefinite
   longDescription: >-
     Four frames of bees in a travelling box with a mesh panel, roaring
     quietly to themselves. There is a queen in there and a palm's worth of

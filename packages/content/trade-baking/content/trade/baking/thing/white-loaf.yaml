@@ -16,7 +16,6 @@ class: /trade/baking/thing/Loaf
 data:
   shortDescription: white loaf
   keywords: [loaf, bread, white, manchet]
-  register: indefinite
   longDescription: A high pale loaf, the crust thin and even, cut square across the top. It is the sort of bread people who can afford it buy.
   _materialPath: /stuff/idea/material/food/bread
   mass: 0.8

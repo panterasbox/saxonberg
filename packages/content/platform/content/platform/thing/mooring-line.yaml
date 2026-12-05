@@ -9,7 +9,6 @@ class: /platform/thing/Rope
 data:
   shortDescription: mooring line
   keywords: [line, rope, "mooring line", warp, mooring]
-  register: indefinite
   longDescription: >-
     Thirty meters of heavy hemp line as thick as a wrist, an eye spliced in
     one end to drop over a bollard, the rest flaked down ready to run.

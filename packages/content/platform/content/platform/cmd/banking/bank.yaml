@@ -1,9 +1,10 @@
 verbs: [bank]
 category: banking
 controller: /platform/idea/cmd/banking/BankBalanceController
-description: "Bank here — balance / statement / open / deposit / withdraw / transfer"
+description: "Your bank — balance / statement / open / deposit / withdraw / transfer"
 help: |
-  Do your banking at the branch you're standing in. Bare `bank` shows your
+  Do your banking at the branch you're standing in — or, with your bank's
+  app on your line, from anywhere. Bare `bank` shows your
   balance. `bank statement [count]` lists your recent transactions here with
   a running balance. `bank open` opens an account (recording the branch's
   corpo affiliation); `bank deposit <coins>` and `bank withdraw <amount>`
@@ -26,6 +27,13 @@ help: |
   "a ghost cannot spend" is the owner's call (2026-10-01). `borrow` is
   deliberately NOT tagged pending its own lens pass — taking on debt is
   not spending, and whether a ghost may is a design question.
+
+  ⭐ A bank's app (`apps install goodkin`) lends `bank balance`, `bank
+  statement` and `bank transfer` for that bank from anywhere your line
+  reaches you. Cash stays at the counter: `deposit`, `withdraw`, `open`,
+  `borrow` and `book` still need the branch. With two banks' apps on your
+  line, say which: `bank statement at goodkin`. At a counter, `bank` means
+  that counter's bank, as always.
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious
@@ -35,14 +43,25 @@ subcommands:
     description: "Open an account at this branch"
   balance:
     controller: /platform/idea/cmd/banking/BankBalanceController
-    description: "Show your balance here (same as bare `bank`)"
+    description: "Show your balance (same as bare `bank`)"
+    args:
+      - name: bank
+        type: string
+        required: false
+        prepositionRequired: true
+        prepositions: [at]
   statement:
     controller: /platform/idea/cmd/banking/BankStatementController
-    description: "List your recent transactions here (running balance)"
+    description: "List your recent transactions (running balance)"
     args:
       - name: count
         type: string
         required: false
+      - name: bank
+        type: string
+        required: false
+        prepositionRequired: true
+        prepositions: [at]
   deposit:
     controller: /platform/idea/cmd/banking/BankDepositController
     description: "Deposit a coin stack into your account"
@@ -94,3 +113,8 @@ subcommands:
         prepositions: [to]
         scope: ["~reachable", "~contacts"]
         requires: any
+      - name: bank
+        type: string
+        required: false
+        prepositionRequired: true
+        prepositions: [at]

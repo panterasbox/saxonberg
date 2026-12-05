@@ -7,7 +7,6 @@ class: /platform/thing/MetalCasting
 data:
   shortDescription: cast lump of metal
   keywords: [cast, casting, lump, metal]
-  register: indefinite
   # A placeholder the freeze/mint overwrites with the pool's own mass
   # (lint:mass: a Tangible row says what it weighs).
   mass: 1

@@ -15,7 +15,6 @@ class: /platform/thing/Assembly
 data:
   shortDescription: iron anchor
   keywords: [anchor, iron, flukes]
-  register: indefinite
   longDescription: >-
     A big iron anchor with a fathom of broken chain still shackled to its
     ring. It has been down here a long time.

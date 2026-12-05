@@ -7,7 +7,6 @@
 class: /platform/idea/Discipline
 data:
   key: masonry
-  channel: skill
   label: Masonry
   iscedf: "0732"
   description: >-

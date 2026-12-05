@@ -6,7 +6,6 @@ class: /platform/thing/Tool
 data:
   keywords: [rod, "gauging rod", gauging-rod]
   shortDescription: gauging rod
-  register: indefinite
   longDescription: >-
     A long, square-sectioned rule of box, graduated down two faces in
     gallons and inches, its foot shod in brass.

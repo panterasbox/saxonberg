@@ -12,7 +12,6 @@
 class: /platform/idea/reading/BearingReading
 data:
   channel: bearing
-  kind: fact
   scope: [subject]
   discipline: navigation
   instrument: bearing

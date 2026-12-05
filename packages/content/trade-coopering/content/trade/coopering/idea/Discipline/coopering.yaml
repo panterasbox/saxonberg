@@ -5,7 +5,6 @@
 class: /platform/idea/Discipline
 data:
   key: coopering
-  channel: skill
   label: Coopering
   description: >-
     Riving, dressing and raising staves into barrels and casks; driving

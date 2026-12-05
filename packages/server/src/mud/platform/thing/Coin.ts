@@ -13,7 +13,7 @@
  * mass, no recourse if lost.
  *
  * **Identity is `(currency, denomination)`** — the currency key plus the
- * coin's face value in minor units. There is no coin *name*: `zorkmid` is
+ * coin's face value in whole units. There is no coin *name*: `zorkmid` is
  * the only authored money noun, and a coin presents as *"a 25-zorkmid
  * piece"*, derived from the pair via {@link Currency.describeDenomination}.
  * A second issuer's coins therefore render and stack correctly the moment
@@ -121,7 +121,7 @@ export default class Coin extends CoinBase {
   public currency: string = "";
 
   /**
-   * The coin's denomination: its **face value in minor units**, which is
+   * The coin's denomination: its **face value in whole units** (a 25 is a 25; never minor), which is
    * its identity within the currency (there is no name).
    */
   public denomination: number = 0;
@@ -142,7 +142,7 @@ export default class Coin extends CoinBase {
     return this.currency;
   }
 
-  /** Inter-stuff read of the denomination (face value in minor units). */
+  /** Inter-stuff read of the denomination (face value in whole units). */
   public getDenomination(): number {
     return this.denomination;
   }

@@ -6,6 +6,7 @@
   "description": "The ranching trade \u2014 keeping animals: the herdbook as a filed register, the boundary acts (draft/return), handling, and the trade's own disciplines.",
   "dependencies": {
     "@saxonberg/content-base-library": "workspace:*",
+    "@saxonberg/content-generic-objects": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-species-and-names": "workspace:*",
     "@saxonberg/content-trade-cooking": "workspace:*",

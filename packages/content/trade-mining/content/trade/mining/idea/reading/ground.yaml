@@ -12,8 +12,6 @@ data:
   kind: record
   scope: [here]
   discipline: geology
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     where the body actually lies, from readings you already took
   stakes: >-

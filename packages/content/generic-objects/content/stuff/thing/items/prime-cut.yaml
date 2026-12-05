@@ -4,7 +4,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: prime cut of meat
   keywords: [prime-cut, cut, prime, meat]
-  register: indefinite
   _materialPath: /stuff/idea/material/food/stew-meat
   gradeBand: fine
   mass: 0.5

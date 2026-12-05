@@ -14,7 +14,6 @@
 class: /platform/idea/Discipline
 data:
   key: seamanship
-  channel: skill
   label: Seamanship
   iscedf: "1041"  # ISCED-F 2013: transport services
   requires: [ropework]

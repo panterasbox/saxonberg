@@ -4,11 +4,8 @@
 class: /trade/haulage/idea/reading/LoadReading
 data:
   channel: load
-  kind: fact
   scope: [subject, here]
   discipline: teamstering
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     whether the next crate goes on, and what the hill will cost
   stakes: >-

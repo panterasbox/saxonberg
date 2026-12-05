@@ -8,7 +8,6 @@ class: /platform/thing/equipment/Pack
 data:
   shortDescription: leather saw sling
   keywords: [sling, "saw sling", sheath, leather, "leather saw sling"]
-  register: indefinite
   longDescription: >-
     A long, narrow sheath of oiled leather stitched over a pair of ash
     battens, with a broad strap to go over one shoulder and a throat that

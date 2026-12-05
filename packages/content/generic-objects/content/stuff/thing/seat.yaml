@@ -1,0 +1,19 @@
+# ⭐ The SEAT kind — furniture a body sits on: a stool, a chair, an
+# armchair (thing-rows W7).
+#
+# ABSTRACT: a kind, not a thing — every seat row extends it and nothing
+# clones it (lint:instanceable invariants 17 and 18).
+#
+# It states the one line the family shares: one place to sit (the `sit:1`
+# slot the `sit` verb takes). What it does NOT state: how well it rests
+# you, its mass, its make or its words. A folding camp chair extends it and
+# keeps its own class.
+abstract: true
+class: /platform/thing/Furniture
+data:
+  staticSlots:
+    - name: 'sit:1'
+      accepts: SlottableMixin
+      capacity: 1
+      postures: [sit]
+      userFacingDetail: seat

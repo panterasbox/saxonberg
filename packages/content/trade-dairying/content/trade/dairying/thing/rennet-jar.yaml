@@ -5,24 +5,16 @@
 #
 # ⚠ A `Vat` only so it can be authored full and pour like the other
 # culture jars; rennet matches no profile, so it idles.
+extends: /stuff/thing/glazed-ware
 class: /platform/thing/Vat
 data:
   shortDescription: jar of rennet
   keywords: [jar, rennet, "rennet jar"]
-  register: indefinite
   longDescription: A small corked jar of clear brown liquid, smelling of salt and something animal.
   category: rennet-jar
-  interiorBulk: true
   interiorCapacity: 1
   interiorMaterial: /trade/dairying/idea/material/rennet
   interiorAmount: 0.5
   open: true
   _materialPath: /stuff/idea/material/ceramic/earthenware
   mass: 0.8
-  # ⭐ (ceramics S1, M6) A fused lead glaze — glossy, and (M7) it gives
-  # lead to anything acid kept in it, which nothing about it says.
-  coats:
-    inside:
-      - { material: /stuff/idea/material/glaze/lead, thicknessM: 0.0003, state: set }
-    outside:
-      - { material: /stuff/idea/material/glaze/lead, thicknessM: 0.0003, state: set }

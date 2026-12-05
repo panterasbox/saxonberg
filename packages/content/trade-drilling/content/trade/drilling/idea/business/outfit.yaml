@@ -21,7 +21,6 @@ class: /trade/drilling/idea/DrillingOutfit
 data:
   name: drilling outfit
   appointingAuthority: { path: "" }
-  banksAt: ""
   # ⭐⭐ **The seat's SHAPE is here; whether it is HIRING is not.** Two
   # different facts with two different homes, and `lint:openings` is what
   # made the distinction visible: a seed row that advertised a place

@@ -29,7 +29,6 @@ data:
   _materialPath: /stuff/idea/material/glass/glass
   shortDescription: stoppered glass flask
   keywords: [flask, stoppered, glass]
-  register: indefinite
   longDescription: >
     A squat glass flask with a waxed stopper, the kind an apothecary sells by the crate. Whatever is in it moves a little slowly when tilted.
   interiorMaterial: /stuff/idea/material/potion/veiling-draught

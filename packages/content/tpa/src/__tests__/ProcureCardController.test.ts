@@ -87,11 +87,11 @@ describe("ProcureCardController", () => {
       c,
     ));
 
-    const carried = giver.getContents().filter((s) =>
-      MixinApi.isCredentialWallet(s),
-    );
+    // A carrier (the Exchange build): it shows the bearer's line to a
+    // terminal and holds nothing itself.
+    const carried = giver.getContents().filter((s) => MixinApi.isLineCarrier(s));
     expect(carried).toHaveLength(1);
-    expect(carried[0]!.getCredential("travel")).toBeTruthy();
+    expect(MixinApi.isCredentialWallet(carried[0]!)).toBe(false);
     // Free — no banking interaction at all.
     expect(settle).not.toHaveBeenCalled();
     expect(

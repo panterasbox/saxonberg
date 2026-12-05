@@ -8,7 +8,6 @@
 class: /platform/idea/Discipline
 data:
   key: fishing
-  channel: skill
   label: Fishing
   iscedf: "0831"  # ISCED-F 2013: fisheries
   description: >-

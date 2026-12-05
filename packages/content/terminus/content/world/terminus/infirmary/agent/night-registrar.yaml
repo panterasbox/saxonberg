@@ -2,14 +2,11 @@
 # `banks` brain as the day registrar but QUIET (blood build D14): she
 # never shouts a shortage at 3 a.m. (no room `say`), though the floor
 # still gets served and the ticker still gets the notice.
-class: /platform/agent/Extra
 extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   shortDescription: night registrar
   keywords: [registrar, night, night-registrar]
-  register: indefinite
   longDescription: |
     The night hand at the window — a quiet figure behind the bars, a lamp
     turned low, who sees to what comes in after dark and says little.

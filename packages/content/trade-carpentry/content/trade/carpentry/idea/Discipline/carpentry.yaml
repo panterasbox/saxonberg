@@ -11,7 +11,6 @@
 class: /platform/idea/Discipline
 data:
   key: carpentry
-  channel: skill
   label: Carpentry
   description: >-
     Converting wood and joining it — sawing a log into boards, riving and

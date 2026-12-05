@@ -1,18 +1,14 @@
 # The floor bottle of grapefruit soda — 1 L, at target in the bottling stock.
-class: /platform/thing/Bottle
+class: /platform/thing/Package
 data:
   # What it is made of (load-on-use W8: authored, not a constructor default).
   _materialPath: /stuff/idea/material/glass/glass
   censusKey: mixer:grapefruit-soda
   shortDescription: "bottle of grapefruit soda"
   keywords: [grapefruit-soda, soda, bottle, mixer, grapefruit, "bottle of grapefruit soda"]
-  register: indefinite
   longDescription: "A one-litre screw-capped bottle of grapefruit soda, the bottling floor's plain label."
   category: mixer-bottle
-  interiorBulk: true
   interiorCapacity: 1
   interiorMaterial: /trade/bottling/idea/material/grapefruit-soda
   interiorAmount: 1
-  closure: liquidTight
-  gradeBand: fair
   materialTags: ["mixer", "grapefruit-soda"]

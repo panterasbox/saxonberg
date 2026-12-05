@@ -22,16 +22,13 @@ class: /platform/thing/Vat
 data:
   shortDescription: cask
   keywords: [cask, barrel, oak, empty]
-  register: indefinite
   longDescription: >-
     An oak cask, thirty staves bellied in a ring and hooped in black
     iron, the bung-hole sitting up.
   category: cask
   _materialPath: /stuff/idea/material/wood/oak
   mass: 50
-  interiorBulk: true
   interiorCapacity: 25
-  closure: liquidTight
   open: true
   bill:
     refire: /stuff/idea/material/wood/charred-oak

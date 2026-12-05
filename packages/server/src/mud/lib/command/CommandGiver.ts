@@ -63,7 +63,6 @@ import { CommandDefinition } from './CommandDefinition';
 import { CallSecurity, Final, Unshadowable } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { Refusal } from '../errors';
-import type { AugmentRefusal } from '../augmentation/Augment';
 import { ExecutionContextApi, FrameKind, OMNI_SCOPE } from '../../api/execution-context';
 import { ProxyApi } from '../../api/proxy';
 import { MudlogApi } from '../../api/mudlog';
@@ -628,31 +627,20 @@ function compelledBy(giver: Stuff): Compeller | null {
   };
 }
 
-/** A device's refusal, as the aether rows word it (aether-devices D8). */
-const DEVICE_REFUSAL_ROWS: Readonly<Record<AugmentRefusal, string>> = {
-  'not-borne': 'aether-none',
-  packed: 'aether-packed',
-  off: 'aether-off',
-  dead: 'aether-dead',
-  'not-yours': 'aether-not-yours',
-};
-
 /**
- * Why the DEVICE hosting the app that lent this affordance will not run
- * it now (stream arrival D16), or null — an affordance from anything else,
- * or from an app on a person or on a working device, is never refused.
+ * Why the app that afforded this verb will not run it for `giver` now (the
+ * Exchange build), or null — an affordance from anything but an app, or an
+ * app whose line reaches its person and runs it, is never refused. The
+ * person answers (`HasLineMixin.appRefusal`): does a carrier show the line,
+ * are the works up, is the license good.
  *
- * @nothing the affordance was not lent by an app on a device, or the device
- * runs: there is no device refusal, and the match proceeds.
+ * @nothing the affordance is not an app's, or the app runs: the match proceeds.
  */
-function lentDeviceRefusal(source: unknown): Refusal | null {
+function appRefusalFor(source: unknown, giver: Stuff): Refusal | null {
   if (source === 'self' || source === null || typeof source !== 'object') return null;
   const s = source as Stuff;
-  if (!MixinApi.isAetherHosted(s)) return null;
-  const host = s.getHost();
-  if (!host || MixinApi.isCommandGiver(host) || !MixinApi.isAugment(host)) return null;
-  const why = host.conferralRefusal();
-  return why === null ? null : new Refusal(DEVICE_REFUSAL_ROWS[why], {});
+  if (!MixinApi.isAetherHosted(s) || !MixinApi.isHasLine(giver)) return null;
+  return giver.appRefusal(s);
 }
 
 /**
@@ -1476,23 +1464,26 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
       const subcommandsFirst = (a: Affordance): number =>
         a.command.hasSubcommands() && !a.command.fallthrough ? 0 : 1;
       const ordered = [...sourced].sort((a, b) => subcommandsFirst(a) - subcommandsFirst(b));
-      // ⭐⭐ **Held, never silent** (stream arrival D16): a verb lent by an
-      // app on a DEVICE whose device will not run right now (off, dead,
-      // packed, not yours) is passed over for the verb's other offer — the
-      // desk, an app on a second device. With no other offer the command
-      // is refused with that device's row, which names the fix. In the
-      // dispatcher, so no app author can forget it; it moves nothing and
-      // chooses nothing the player cannot see with `affordances`.
-      let deviceRefusal: Refusal | null = null;
+      // ⭐⭐ **Held, never silent** (stream arrival D16, the Exchange build):
+      // a verb an app gives whose line will not run it right now (no carrier
+      // shows the line, the works are down, the license lapsed) is passed
+      // over for the verb's other offer — the desk. With no other offer the
+      // command is refused with the reason's row, which names the app, the
+      // link that broke and the fix. In the dispatcher, so no app author can
+      // forget it; it moves nothing and chooses nothing the player cannot
+      // see with `affordances`. A due subscription renews first (once).
+      const line = MixinApi.isHasLine(giverStuff) ? giverStuff : null;
+      if (line !== null && line.hasRenewalDue()) await line.renewDue();
+      let appRefusal: Refusal | null = null;
       const matches = ordered.filter((a) => {
-        const why = lentDeviceRefusal(a.source);
+        const why = appRefusalFor(a.source, giverStuff);
         if (why === null) return true;
-        deviceRefusal ??= why;
+        appRefusal ??= why;
         return false;
       });
-      if (matches.length === 0 && deviceRefusal !== null) {
+      if (matches.length === 0 && appRefusal !== null) {
         outer.verb = parsed.verb;
-        outer.refuse(deviceRefusal);
+        outer.refuse(appRefusal);
         return outer;
       }
       // ── ② The chain (unchanged below, but for `scopeSource` riding into
@@ -1570,6 +1561,15 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
             });
             return outer;
           }
+        }
+        // ⭐ A verb an app gives that is not on this person's line (the
+        // Exchange build): name the app and how to get it — `calendar`
+        // after `apps uninstall calendar` is not a word nobody knows.
+        const missing = line !== null ? await line.appGiving(parsed.verb) : null;
+        if (missing !== null) {
+          outer.verb = parsed.verb;
+          outer.refuse(new Refusal('app-not-installed', { app: missing.name, listing: missing.key }));
+          return outer;
         }
         // Nothing here affords this verb. That IS an unknown verb from
         // the actor's position — a verb reaches you by being contributed

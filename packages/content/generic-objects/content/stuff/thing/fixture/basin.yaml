@@ -14,7 +14,6 @@ class: /platform/thing/WaterFixture
 data:
   shortDescription: washbasin
   keywords: [basin, sink, washbasin, tap, water]
-  register: indefinite
   longDescription: |
     A shallow basin set into a narrow shelf, with a single tap above it and a clouded mirror screwed to the wall behind.
   interiorBulk: true

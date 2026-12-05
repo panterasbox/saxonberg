@@ -3,6 +3,5 @@ class: /platform/thing/Provision
 data:
   shortDescription: bundle of root vegetables
   keywords: [vegetables, roots, bundle, veg, root]
-  register: indefinite
   _materialPath: /stuff/idea/material/food/root-vegetable
   mass: 0.6

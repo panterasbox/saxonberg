@@ -16,7 +16,6 @@ class: /platform/thing/Tool
 data:
   keywords: [plough, plow, ard, wooden]
   shortDescription: wooden plough
-  register: indefinite
   longDescription: >-
     An ash beam with an iron share and a mouldboard worn bright as a
     mirror on one face. There are two handles polished by hands and a

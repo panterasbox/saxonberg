@@ -19,15 +19,11 @@
 # from scratch would stand in the yard doing nothing — which is exactly
 # what the generic row did for a whole build before anybody noticed.
 extends: /trade/ranching/agent/farm-dog
-class: /trade/ranching/agent/WorkingAnimal
 data:
   shortDescription: black-and-white collie
   keywords: [collie, dog, bitch, sheepdog]
-  register: indefinite
   longDescription: >-
     A wiry black-and-white collie, low to the ground, with one ear up and
     one down and an eye on the gate whatever else she is doing. She
     watches the sheep the way a bored clerk watches a clock.
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/familiaris
-  lifecycleState: alive
   sex: female

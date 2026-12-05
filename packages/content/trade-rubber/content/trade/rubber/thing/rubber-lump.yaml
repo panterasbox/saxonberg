@@ -4,7 +4,6 @@ class: /platform/thing/Casting
 data:
   shortDescription: lump of rubber
   keywords: [rubber, lump, "rubber lump"]
-  register: indefinite
   longDescription: |
     A dense dark lump of cured rubber. It springs back from your thumb at
     once and bounces if you drop it.

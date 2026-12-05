@@ -1,6 +1,6 @@
 /**
  * ⭐⭐ The salt pan, end to end (ceramics S17, W8): a `SaltPan` — the kernel
- * `Mould` with the maturing mixin — standing ON a `Tub`. Sea water in dry
+ * `Mould` with the maturing mixin — standing ON a tub (a `Vat`). Sea water in dry
  * air loses its water to the evaporative `brine` window, which rescales the
  * dissolved salt; past saturation the phase engine's crystallize arm sets
  * the salt IN the pan (one crop, growing while the sun still works the
@@ -31,7 +31,7 @@ import {
   stampTemplatePathForTest,
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import SaltPan from '../thing/SaltPan';
-import Tub from '../thing/Tub';
+import Vat from '@saxonberg/server/mud/platform/thing/Vat';
 import { Placements } from '@saxonberg/server/mud/lib/spatial/Placement';
 import { forgetProfiles, rememberProfile } from '@saxonberg/server/mud/lib/maturation/__tests__/profiles';
 import { standAddressIndex } from '@saxonberg/server/mud/lib/address/__tests__/address-index';
@@ -92,7 +92,7 @@ function stand(): void {
   }
 }
 
-function saltern(): { pan: SaltPan; tub: Tub; room: Location } {
+function saltern(): { pan: SaltPan; tub: Vat; room: Location } {
   const room = makeStuff(() => {
     const r = new Location();
     r.setHumidity(Quantity.of(20, '%'));
@@ -100,7 +100,7 @@ function saltern(): { pan: SaltPan; tub: Tub; room: Location } {
     r.setTemperature(Quantity.of(300, 'K'));
     return r;
   });
-  const tub = makeStuff(() => new Tub());
+  const tub = makeStuff(() => new Vat());
   tub.setStampedTemperatureK(300);
   tub.setLastAmbientK(300);
   ContainmentApi.move(tub as never, room as never);

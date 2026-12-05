@@ -5,7 +5,6 @@ class: /platform/thing/Seed
 data:
   shortDescription: packet of lemon seed
   keywords: [seed, seeds, "lemon seed", lemon, packet]
-  register: indefinite
   longDescription: |
     A paper packet of lemon pips.
   growsIntoPath: /trade/farming/thing/plant/lemon

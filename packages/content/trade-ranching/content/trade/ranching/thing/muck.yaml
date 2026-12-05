@@ -4,7 +4,6 @@ class: /platform/thing/Heap
 data:
   shortDescription: heap of muck
   keywords: [muck, manure, dung, heap, "heap of muck"]
-  register: indefinite
   longDescription: A steaming heap of dung and trodden straw.
   _materialPath: /trade/ranching/idea/material/manure
   mass: 0.1

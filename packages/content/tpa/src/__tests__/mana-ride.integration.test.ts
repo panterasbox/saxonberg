@@ -22,7 +22,10 @@ import ManaCell from "@saxonberg/content-arcana/src/thing/ManaCell";
 import ManaMain from "@saxonberg/content-arcana/src/thing/ManaMain";
 import { BATTERY_SLOT } from "@saxonberg/content-arcana/src/lib/ManaPowered";
 import { AetherMixin } from "@saxonberg/server/mud/lib/message/Aether";
+import { HasLineMixin } from "@saxonberg/server/mud/lib/augmentation/HasLine";
 import { AetherHostMixin } from "@saxonberg/server/mud/lib/augmentation/AetherHost";
+import { CredentialWalletMixin } from "@saxonberg/server/mud/lib/credential/CredentialWallet";
+import TravelCard from "../thing/TravelCard";
 import { MobileMixin } from "@saxonberg/server/mud/lib/spatial/Mobile";
 import { ContainerMixin } from "@saxonberg/server/mud/lib/spatial/Container";
 import { ContainableMixin } from "@saxonberg/server/mud/lib/spatial/Containable";
@@ -32,7 +35,6 @@ import { NamedMixin } from "@saxonberg/server/mud/lib/description/Named";
 import { EnvironmentMixin } from "@saxonberg/server/mud/lib/shell/Environment";
 import Place from "@saxonberg/server/mud/lib/stuff/Place";
 import { Agent } from "@saxonberg/server/mud/lib/stuff/Agent";
-import WalletApp from "@saxonberg/server/mud/platform/idea/WalletApp";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import { MagicApi } from "@saxonberg/server/mud/api/magic";
@@ -54,7 +56,7 @@ const DEPART = "/world/test/mana/depart";
 const ARRIVE = "/world/test/mana/arrive";
 const MAIN = "/world/test/mana/main";
 
-class Traveller extends AetherHostMixin(AetherMixin(
+class Traveller extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(
   EnvironmentMixin(
     MobileMixin(
       SensorMixin(
@@ -62,7 +64,7 @@ class Traveller extends AetherHostMixin(AetherMixin(
       ),
     ),
   ),
-)) {
+)))) {
   static _mixinName = "Traveller";
 }
 
@@ -115,15 +117,22 @@ function rejectedFor(reason: string): boolean {
   );
 }
 
-function traveller(name: string): Traveller {
+/**
+ * A traveller with a line (the Exchange build: their own credentials) cleared for
+ * ARRIVE, carrying a travel card — the carrier that shows the line to the
+ * terminal.
+ */
+async function traveller(name: string): Promise<Traveller> {
   const t = makeStuff(() => {
     const a = new Traveller();
     a.setName(name);
     return a;
   });
-  const wallet = makeStuff(() => new WalletApp());
-  (t as unknown as { hostApp(u: Stuff): void }).hostApp(wallet);
-  wallet.getCredential("travel")!.register(ARRIVE);
+  await t.openLine();
+  const card = makeStuff(() => new TravelCard());
+  card.setManifestsAs("none");
+  ContainmentApi.move(card, t as never);
+  t.ensureCredential("travel").register(ARRIVE);
   return t;
 }
 
@@ -202,7 +211,7 @@ describe("the gate runs on mana", () => {
 
   it("AC9 — an exhausted gate reports `dry`, shows grey, and refuses", async () => {
     const { dRoom, depart } = seedNetwork({ capacity: 4000, stored: 0, floor: 200 });
-    const t = traveller("alice");
+    const t = await traveller("alice");
     ContainmentApi.move(t as never, dRoom as never);
 
     // The condition comes from `ManaPoweredMixin`, in the shipped
@@ -223,7 +232,7 @@ describe("the gate runs on mana", () => {
 
   it("AC13a — below the ARMING FLOOR it refuses even a BYO ride", async () => {
     const { dRoom, depart } = seedNetwork({ capacity: 4000, stored: 50, floor: 200 });
-    const t = traveller("bob");
+    const t = await traveller("bob");
     ContainmentApi.move(t as never, dRoom as never);
 
     // ⚠ Offering your own mana is not the fix. Below the floor the gate
@@ -235,7 +244,7 @@ describe("the gate runs on mana", () => {
 
   it("AC13b — `overdrawn` is a RELATIONSHIP: the same gate runs a cheaper hop", async () => {
     const { dRoom, depart } = seedNetwork({ capacity: 4000, stored: 300, floor: 200 });
-    const t = traveller("carol");
+    const t = await traveller("carol");
     ContainmentApi.move(t as never, dRoom as never);
 
     // Armed and running — the STOCK question says nothing is wrong…
@@ -301,7 +310,7 @@ describe("the gate runs on mana", () => {
     // A gate that is armed but SHORT for this ride, so the BYO path is
     // actually exercised (a full gate needs nobody's help).
     const { dRoom, depart } = seedNetwork({ capacity: 4000, stored: 50, mains: false });
-    const t = traveller("dave");
+    const t = await traveller("dave");
     ContainmentApi.move(t as never, dRoom as never);
     // ⭐ `installArcaneReserve` returns early for a non-caster, so a
     // non-caster holds NO reserve at all — `chargeFrom` refuses on that
@@ -319,7 +328,7 @@ describe("the gate runs on mana", () => {
       stored: 4000,
       floor: 200,
     });
-    const t = traveller("erin");
+    const t = await traveller("erin");
     ContainmentApi.move(t as never, dRoom as never);
 
     const before = depart.getStoredTau();
@@ -341,7 +350,7 @@ describe("the gate runs on mana", () => {
       floor: 0,
       cell: 600,
     });
-    const t = traveller("frank");
+    const t = await traveller("frank");
     ContainmentApi.move(t as never, dRoom as never);
 
     await ride(t, depart);

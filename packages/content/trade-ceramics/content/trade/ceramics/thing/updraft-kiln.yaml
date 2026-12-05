@@ -6,7 +6,6 @@ class: /platform/thing/Oven
 data:
   shortDescription: updraft kiln
   keywords: [kiln, updraft, bottle, oven]
-  register: indefinite
   longDescription: >-
     A round brick kiln shaped like a bottle, its firemouth low on one side
     and a bricked-up wicket door, a spy-hole stopped with a brick.

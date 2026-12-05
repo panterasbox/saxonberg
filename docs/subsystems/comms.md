@@ -1,5 +1,14 @@
 # Comms
 
+> ⭐ **Since the Exchange build (MR !742):** `dm`, `reply`, `chat` and
+> `broadcast` are **Messages'** verbs (`MessagesApp`), an app the person
+> hosts themselves (the line is the character's);
+> `CommsMixin` keeps what is the person's — the held lines, the cohorts,
+> reception — and reads the line's reach (`HasLineMixin.lineReach`): every
+> working carrier shows a message and spends a battery use; a refusal names
+> the carrier and the fix. Messages rides the field, so `dm` survives the
+> Exchange's works going down. See [exchange.md](./exchange.md).
+
 The communication substrate — how beings talk to each other, near
 and far. Comms is the integrating spine over two **honestly distinct
 transports**: an **acoustic** channel (you *hear* it — `say`,
@@ -236,7 +245,7 @@ backfilled tell redacts too.
 ## Moderation — asked by the speaker, before the send
 
 Every send here asks the speaker's own admission question first
-(`ModeratedMixin`; see [moderation.md](./moderation.md)): the host's filter
+(`CitizenMixin`, was `ModeratedMixin`; see [moderation.md](./moderation.md)): the host's filter
 (a **1:1 `dm` is exempt**; a group DM is not), any act covering the speaker
 at the node (a `dm` lands at `realm`), node modes, automod. The refusal is
 thrown before anything is delivered or held.

@@ -8,7 +8,6 @@ class: /platform/thing/JobBoard
 data:
   shortDescription: public noticeboard
   keywords: [noticeboard, notice-board, notices, jobs, job-board, public]
-  register: indefinite
   longDescription: >
     A public noticeboard in an Authority frame, bolted to the wall between
     two fossilised strata of advertisements. Work wanted, work offered —

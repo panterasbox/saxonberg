@@ -309,8 +309,8 @@ suite('⭐⭐⭐ 10–19. the clamp, then the retort — and the three products'
     // ⚠ (soak lane, 2026-11-26) Picked up first, one length at a time:
     // `put` takes only what you carry, and a count-less `get` takes the
     // yard's whole set, more than two hands.
-    // ⭐⭐ Ceramics ruling A: `char` sets the draught, lights the clamp and
-    // holds the watch; the cordwood chars because at 0.45 the heap is
+    // ⭐⭐ Ceramics ruling A: `char` lights the clamp at its own draught (the
+    // row's 0.45) and holds the watch; the cordwood chars because at 0.45 the heap is
     // starved (completeness ≈ 0.53, below the flaming dial) and every
     // length's own material says what three days of that makes of it.
     // ⭐ Four lengths — a clamp is a HEAP, and one length in it is not the
@@ -323,9 +323,15 @@ suite('⭐⭐⭐ 10–19. the clamp, then the retort — and the three products'
       understood(loaded, 'put cordwood in clamp');
       expect(refusedFor(loaded), 'the cordwood would not go into the clamp').toBeNull();
     }
-    const charred = await say(f, 'char 0.45');
-    understood(charred, 'char 0.45');
+    // ⚠ (soak lane, 2026-12-04) `char` takes no draught since
+    // controller-liquidity W7b (2026-11-09): `char 0.45` bound "0.45" as the
+    // CLAMP, was declined before the controller ran, and the three days
+    // passed on a cold clamp ("It is cold. There is hazel laid in it."). The
+    // row's own draught is 0.45; the burn must start an engagement, or fail.
+    const charred = await say(f, 'char');
+    understood(charred, 'char');
     expect(refusedFor(charred), 'the clamp would not light').toBeNull();
+    expect(engagementIdOf(charred), 'char started no burn').toBeTruthy();
     // Three game days, then the watch ends and the clamp is opened.
     await advanceWorldClock('3 days');
     await settle(f, charred);

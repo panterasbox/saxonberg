@@ -1,0 +1,6 @@
+# The Exchange's works are down (the Exchange build): every app but Messages
+# rides them, so it refuses — Messages rides the field itself and still goes.
+facts:
+  app: text
+says: "{{ app }} can't run: the Exchange's works are down. Messages still goes through."
+topic: act.deed

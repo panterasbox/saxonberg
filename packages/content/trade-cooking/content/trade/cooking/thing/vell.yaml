@@ -10,7 +10,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: calf's vell
   keywords: [vell, stomach, rennet-bag, "calf's vell"]
-  register: indefinite
   longDescription: >-
     A small, pale stomach bag, thin-walled and faintly sour, the kind a
     cheesemaker would pay for and a cook would throw away.

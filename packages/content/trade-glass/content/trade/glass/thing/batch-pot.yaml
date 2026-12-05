@@ -7,7 +7,6 @@ class: /platform/thing/CompoundingVessel
 data:
   shortDescription: batch pot
   keywords: [pot, "batch pot", tub, mixing]
-  register: indefinite
   longDescription: >-
     A squat earthenware pot crusted with old batch, a paddle leaning in it.
     Whatever goes in comes out one even charge.

@@ -5,7 +5,6 @@ class: /platform/thing/Good
 data:
   shortDescription: mounting brush
   keywords: [brush, "mounting brush", brushwood, twigs]
-  register: indefinite
   longDescription: |
     A bundle of dry heather and broom tied at the waist so that it stands up by itself, all twigs and corners.
   _materialPath: /trade/sericulture/idea/material/brushwood

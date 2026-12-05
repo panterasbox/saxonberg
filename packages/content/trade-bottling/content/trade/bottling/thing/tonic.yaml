@@ -1,18 +1,14 @@
 # The floor bottle of tonic water — 1 L, at target in the bottling stock.
-class: /platform/thing/Bottle
+class: /platform/thing/Package
 data:
   # What it is made of (load-on-use W8: authored, not a constructor default).
   _materialPath: /stuff/idea/material/glass/glass
   censusKey: mixer:tonic
   shortDescription: "bottle of tonic water"
   keywords: [tonic, tonic-water, bottle, mixer, water, "bottle of tonic water"]
-  register: indefinite
   longDescription: "A one-litre screw-capped bottle of tonic water, the bottling floor's plain label."
   category: mixer-bottle
-  interiorBulk: true
   interiorCapacity: 1
   interiorMaterial: /trade/bottling/idea/material/tonic
   interiorAmount: 1
-  closure: liquidTight
-  gradeBand: fair
   materialTags: ["mixer", "tonic"]

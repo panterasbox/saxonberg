@@ -963,3 +963,44 @@ three MR-iteration rounds before the final shape; key shifts:
   room's atmosphere contents are sources in `ownSmell` (the fold writes
   nothing while the world is held still; a restored room's air rows load
   through `set_atmosphereContents`). New aromas `damp` and `salt-fume`.
+
+## Pitfalls
+
+Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
+
+### Don't add a per-sense Api — modalities are singletons
+> **ap** · reach `local:senses` · guard `judgment` · caught `review` · live
+> **Rule:** Don't add a per-sense Api — a modality is a Modality singleton subclass behind PerceptionApi.
+
+*(The sensory case of [An Api per implementer of a
+protocol](../antipatterns.md#an-api-per-implementer-of-a-protocol).)*
+
+Adding `SmellApi`, `SoundApi`, or any per-modality static class is
+the wrong shape. Modalities are templated `Idea` singletons
+extending the `Modality` base class — the
+[`LocomotionMode`](./locomotion.md) pattern. A new
+modality is a new subclass + seed YAML, not a new Api class.
+
+```ts
+// WRONG
+class SmellApi {
+  static signalAt(loc) { ... }
+}
+
+// RIGHT
+class SmellModality extends Modality {
+  signalAt(loc) { ... }
+}
+// signalAt is one modality's own contract — callers reach it directly
+// on the singleton:
+smellModality.signalAt(loc);
+```
+
+The single `PerceptionApi` is the modality-agnostic dispatch
+surface (`perceiveAt`, `sensorium`, `canPerceive`, `perceives`). The
+per-modality *walk* (`signalAt`) is the modality's own method, called on
+its singleton — the thin `PerceptionApi.signalAt` forwarder was removed
+in the 2026-07 antipattern sweep. Per-modality state and walks live on
+the modality singleton; per-modality value types live in
+`lib/perception/`. See
+[senses.md § Modality singletons + PerceptionApi](./senses.md).

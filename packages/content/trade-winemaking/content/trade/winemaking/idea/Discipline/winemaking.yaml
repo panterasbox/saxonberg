@@ -10,7 +10,6 @@
 class: /platform/idea/Discipline
 data:
   key: winemaking
-  channel: skill
   label: Winemaking
   iscedf: "0721"  # ISCED-F 2013: food processing
   description: >-

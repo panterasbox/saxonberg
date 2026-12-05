@@ -17,10 +17,8 @@ data:
   keywords: [hand, wen, hartley, sun-browned, market, knife, string]
   pronouns: they
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   alternateNames: ["wen", "hartley"]
   shortDescription: "sun-browned market hand with a knife on a string"
-  register: indefinite
   longDescription: |
     A sun-browned hand with a paring knife on a string round their neck, who tastes one of everything before it goes out.
   dispositions:

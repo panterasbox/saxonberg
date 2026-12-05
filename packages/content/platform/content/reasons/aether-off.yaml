@@ -1,6 +1,9 @@
-# The phone is switched off (aether-devices D8).
+# The carrier is switched off (aether-devices D8, the Exchange build).
 facts:
+  app: text?
+  carrier: text?
+  why: text?
   kept: text?
   cap: text?
-says: "Your phone is off — `switch phone on`.{% if kept %} Held — it goes when you can send.{% endif %}{% if cap %} You are already holding {{ cap }} — this one was not kept.{% endif %}"
+says: "{% if app %}{{ app }}{% else %}That{% endif %} can't reach your line: your {{ carrier }} is off — `switch {{ carrier }} on`.{% if kept %} Held — it goes when you can send.{% endif %}{% if cap %} You are already holding {{ cap }} — this one was not kept.{% endif %}"
 topic: speech.comms

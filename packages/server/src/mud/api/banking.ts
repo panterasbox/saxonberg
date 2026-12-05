@@ -128,6 +128,14 @@ export type DrawResult =
   | { ok: true }
   | { ok: false; reason: "business-short" | "no-account" | "frozen" };
 
+/**
+ * ⭐ Which bank a `bank` verb means (the Exchange build): the institution
+ * key, and the counter here when the verb is at one (cash needs it).
+ */
+export type BankAnswer =
+  | { ok: true; bank: string; counter: (Stuff & Bank) | null }
+  | { ok: false; reason: "no-bank-here" | "bank-which" | "bank-unknown"; facts: Record<string, string> };
+
 export class BankingApi {
   /**
    * Mint money into an account — the central-bank faucet. Supply grows by
@@ -147,14 +155,17 @@ export class BankingApi {
   /**
    * Drain money out of an account — the central-bank sink. Supply shrinks
    * by `amount`; one logged `drain` row to the issuance sentinel. Throws if
-   * the account holds less than `amount`.
+   * the account holds less than `amount`. `category` is the P&L line it
+   * reads under (`utility` for a power utility's imports — power-utility
+   * D11); `other` by default, as it always posted.
    */
   public static async drain(
     fromAccountId: string,
     amount: Money,
     memo = "",
+    category: PnlCategory = "other",
   ): Promise<void> {
-    return logic().drain(fromAccountId, amount, memo);
+    return logic().drain(fromAccountId, amount, memo, category);
   }
 
   /**
@@ -171,11 +182,6 @@ export class BankingApi {
     return logic().advance(fromAccountId, toAccountId, amount, memo);
   }
 
-  /**
-   * A shop pays its supplier for a terms good that sold: one `payment` leg,
-   * shop → supplier, category `terms` (the rung-1 gate counts it). No
-   * ownership check — the verb pays as the house; the floor applies.
-   */
   /**
    * ⭐ Escheat (economic bootstrap D17): `amount` from a real account to the
    * treasury — category `escheat` (an estate passing) or `recovery` (an
@@ -200,13 +206,25 @@ export class BankingApi {
     return logic().reclaim(toAccountId, amount, memo);
   }
 
+  /**
+   * A house pays its supplier: one `payment` leg, payer → supplier,
+   * all-or-throw. No ownership check — the verb pays as the house; the floor
+   * applies. `category` is the P&L line: `terms` (the default — a shop
+   * paying for a terms good that sold, which the rung-1 gate counts),
+   * `utility` (a premises paying its power utility, the credit back, and a
+   * utility paying a source for what it supplied — power-utility S12).
+   * A `utility` leg's `memo` is one neutral body (`12.4 kWh at the general
+   * store`) that each side reads with its own prefix
+   * (`LedgerEntry.memoFor`).
+   */
   public static async payTerms(
     shopAccountId: string,
     supplierAccountId: string,
     amount: Money,
     memo: string,
+    category: "terms" | "utility" = "terms",
   ): Promise<string> {
-    return logic().payTerms(shopAccountId, supplierAccountId, amount, memo);
+    return logic().payTerms(shopAccountId, supplierAccountId, amount, memo, category);
   }
 
   /**
@@ -358,6 +376,29 @@ export class BankingApi {
     );
   }
 
+  /**
+   * ⭐ An authored or typed amount of **whole zorkmids** as `Money` — the one
+   * conversion from what a person writes (a price on a row, a wage, a dial,
+   * `bank withdraw 5`) to what the ledger stores (minor units, hundredths of
+   * a zorkmid). Every reader converts once, here; a field whose name ends
+   * `Minor` already holds minor and never passes through this.
+   *
+   * In the compact currency. A fractional `units` is accepted to the
+   * hundredth (a dial may be `0.5`); anything finer **throws** — nothing
+   * below a hundredth is ever stored.
+   */
+  public static money(units: number): Money {
+    const currency = BankingApi.compactCurrency();
+    const scaled = units * Currency.of(currency).minorPerUnit;
+    const minor = Math.round(scaled);
+    if (!Number.isFinite(scaled) || Math.abs(scaled - minor) > 1e-6) {
+      throw new Error(
+        `BankingApi.money: ${units} is finer than the currency's smallest unit`,
+      );
+    }
+    return Money.of(minor, currency);
+  }
+
   /** The sync materialized balance of `accountId` (0 for an unknown id). */
   public static balanceOf(accountId: string): Money {
     return logic().balanceOf(accountId);
@@ -380,6 +421,15 @@ export class BankingApi {
   /** Every ledger row touching `accountId` on either side — the substrate read. */
   public static async entriesFor(accountId: string): Promise<LedgerEntry[]> {
     return logic().entriesFor(accountId);
+  }
+
+  /**
+   * ⭐ The account's legs on one P&L line from the game day of its latest
+   * such leg, oldest first — the legs of the most recent settle (a power
+   * utility's on `house book`). Empty when it has none.
+   */
+  public static async latestDayOf(accountId: string, category: PnlCategory): Promise<LedgerEntry[]> {
+    return logic().latestDayOf(accountId, category);
   }
 
   /**
@@ -457,10 +507,21 @@ export class BankingApi {
   }
 
   /**
-   * Link `accountId` into `actor`'s REACHABLE payment credential (an
-   * implant or carried card — the actor composes no wallet mixin, so
-   * this stays an actor-relative Api walk; the `wallet use house`
-   * conferral seam). Returns false when the actor carries no credential.
+   * ⭐ Which bank a `bank` verb means for the acting person (the Exchange
+   * build, D9): a bank named (`at goodkin`) among `counter` — the counter
+   * here, or `null` — and the bank apps on their line; else the counter; else
+   * their one bank app. Two apps and no name refuses `bank-which`; none,
+   * `no-bank-here`. It replaces the controller's old *the bank here* read.
+   */
+  public static bankFor(word: string | undefined, counter: (Stuff & Bank) | null): BankAnswer {
+    return logic().bankFor(word, counter);
+  }
+
+  /**
+   * Link `accountId` into `actor`'s payment credential — the one on their
+   * line at the Exchange (the Exchange build: the issuer writes the line
+   * directly), else a carried card (an NPC). Returns false when the actor
+   * holds none.
    */
   public static linkAccount(actor: Stuff, accountId: string): boolean {
     return logic().linkAccount(actor, accountId);

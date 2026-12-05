@@ -22,6 +22,7 @@ data:
   # window, it doesn't make what anybody orders.
   positions:
     - key: clerk
+      hiring: on-the-spot
       noun: clerk
       label: staffing the ticket office
       wageRate: 4
@@ -38,6 +39,7 @@ data:
     # pump-house key. Whoever holds it and clocks on is handed a key to the
     # door; the city's water is then within their reach, and nobody else's.
     - key: works-keeper
+      hiring: on-the-spot
       noun: keeper
       label: keeping the city's pumps and mains
       wageRate: 3

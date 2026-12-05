@@ -19,7 +19,6 @@ data:
   resolution:
     by: time
   observableSigns: [feverish, cramping, wasted]
-  contagion: null
   # ⭐ The rates are the disease's, not placeholders (the water-supply
   # browser walk: at 2 / 0.01 / 1 a draught of fouled water left a burden
   # of 0.17 against a first band of 3, gone in twenty minutes — nobody

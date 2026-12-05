@@ -5,6 +5,7 @@ import type {
   LineRetractedEnvelope,
   RelayChatEnvelope,
   StreamEventEnvelope,
+  StreamNewPlayerEnvelope,
   StreamShow,
   StreamStateEnvelope,
 } from '../show/wire';
@@ -16,18 +17,28 @@ export type { ChatService } from '../show/wire';
  * WebSocket (broadcast-ready D5). Connects to
  * `${VITE_SAXONBERG_WS}/?broadcast=<token>`, where the token is the one
  * `stream token` issued in game, and tracks that streamer's pushed show,
- * their own relay chat, and the world's arrivals.
+ * their own relay chat, the world's arrivals and the court's verdicts.
  *
  * ⭐ Fail closed: when the socket drops, `connected` goes false and the
  * last `state` is KEPT — the overlay holds its scene; nothing here ever
  * infers `live`.
  */
 
-/** A new player's first arrival, as the ticker tells it. */
+/**
+ * A new player's first arrival, as the ticker tells it. `id` is the
+ * ticker's order — shared with {@link Verdict}, so the crawl runs in the
+ * order things happened.
+ */
 export interface Arrival {
   id: number;
   name: string;
   fromStream: boolean;
+}
+
+/** ⭐ A verdict of the realm's court: the server's ticker line, as sent (court D11). */
+export interface Verdict {
+  id: number;
+  line: string;
 }
 
 /** One chat line as the overlay renders it. */
@@ -57,6 +68,8 @@ export interface StreamFeed {
   chat: ChatLine[];
   /** New players' first arrivals this session, oldest first. */
   arrivals: Arrival[];
+  /** The court's verdicts this session, oldest first. */
+  verdicts: Verdict[];
 }
 
 /** What a retracted line reads on the overlay (the server's MML, as plain words). */
@@ -67,6 +80,9 @@ const CHAT_KEEP = 40;
 
 /** How many arrivals the overlay keeps. */
 const ARRIVALS_KEEP = 20;
+
+/** How many verdicts the overlay keeps. */
+const VERDICTS_KEEP = 20;
 
 function toChatLine(env: RelayChatEnvelope): Omit<ChatLine, 'id'> {
   const s = env.speaker;
@@ -79,6 +95,49 @@ function toChatLine(env: RelayChatEnvelope): Omit<ChatLine, 'id'> {
     text: env.text,
     ...(env.relayId !== undefined ? { relayId: env.relayId } : {}),
   };
+}
+
+type FeedMessage =
+  | Partial<StreamStateEnvelope>
+  | Partial<RelayChatEnvelope>
+  | Partial<LineRetractedEnvelope>
+  | Partial<StreamEventEnvelope>;
+
+/**
+ * ⭐ One frame off the feed, folded into the feed's state — pure, so a
+ * test can hold it to every kind. `id` is claimed by the caller for the
+ * frame (a chat line's, or the ticker's for an arrival or a verdict). A
+ * frame of a kind it does not know leaves the feed as it was.
+ */
+export function feedWith(f: StreamFeed, msg: FeedMessage, id: number): StreamFeed {
+  if (msg?.type === 'stream-state' && 'state' in msg && msg.state) {
+    return { ...f, connected: true, state: msg.state };
+  }
+  if (msg?.type === 'relay-chat' && 'speaker' in msg && msg.speaker) {
+    return { ...f, chat: [...f.chat, { ...toChatLine(msg as RelayChatEnvelope), id }].slice(-CHAT_KEEP) };
+  }
+  if (msg?.type === 'line-retracted' && 'relayId' in msg && msg.relayId) {
+    // Replaced, never dropped: the viewer can tell a line was taken out.
+    const relayId = msg.relayId;
+    return {
+      ...f,
+      chat: f.chat.map((line) =>
+        line.relayId === relayId ? { ...line, text: REMOVED_TEXT, removed: true } : line,
+      ),
+    };
+  }
+  if (msg?.type === 'stream-event' && 'kind' in msg && msg.kind === 'new-player') {
+    const ev = msg as StreamNewPlayerEnvelope;
+    return {
+      ...f,
+      arrivals: [...f.arrivals, { id, name: ev.name, fromStream: ev.fromStream }].slice(-ARRIVALS_KEEP),
+    };
+  }
+  if (msg?.type === 'stream-event' && 'kind' in msg && msg.kind === 'verdict' && 'line' in msg && msg.line) {
+    // The court's verdict, worded by the server: the crawl shows it as sent.
+    return { ...f, verdicts: [...f.verdicts, { id, line: msg.line }].slice(-VERDICTS_KEEP) };
+  }
+  return f;
 }
 
 /** Build the broadcast WS URL from env, or null when not configured. */
@@ -141,10 +200,11 @@ export default function useStreamState(): StreamFeed {
     state: null,
     chat: [],
     arrivals: [],
+    verdicts: [],
   });
   const wsRef = useRef<WebSocket | null>(null);
   const nextChatId = useRef(1);
-  const nextArrivalId = useRef(1);
+  const nextTickerId = useRef(1);
 
   const pushChat = useRef((line: Omit<ChatLine, 'id'>) => {
     const id = nextChatId.current++;
@@ -179,35 +239,11 @@ export default function useStreamState(): StreamFeed {
       ws.onmessage = (ev) => {
         if (disposed) return;
         try {
-          const msg = JSON.parse(ev.data as string) as
-            | Partial<StreamStateEnvelope>
-            | Partial<RelayChatEnvelope>
-            | Partial<LineRetractedEnvelope>
-            | Partial<StreamEventEnvelope>;
-          if (msg?.type === 'stream-state' && 'state' in msg && msg.state) {
-            const state = msg.state;
-            setFeed((f) => ({ ...f, connected: true, state }));
-          } else if (msg?.type === 'relay-chat' && 'speaker' in msg && msg.speaker) {
-            pushChat(toChatLine(msg as RelayChatEnvelope));
-          } else if (msg?.type === 'line-retracted' && 'relayId' in msg && msg.relayId) {
-            // Replaced, never dropped: the viewer can tell a line was taken out.
-            const relayId = msg.relayId;
-            setFeed((f) => ({
-              ...f,
-              chat: f.chat.map((line) =>
-                line.relayId === relayId ? { ...line, text: REMOVED_TEXT, removed: true } : line,
-              ),
-            }));
-          } else if (msg?.type === 'stream-event' && 'kind' in msg && msg.kind === 'new-player') {
-            const ev2 = msg as StreamEventEnvelope;
-            const id = nextArrivalId.current++;
-            setFeed((f) => ({
-              ...f,
-              arrivals: [...f.arrivals, { id, name: ev2.name, fromStream: ev2.fromStream }].slice(
-                -ARRIVALS_KEEP,
-              ),
-            }));
-          }
+          const msg = JSON.parse(ev.data as string) as FeedMessage;
+          // One id per frame, claimed outside the updater: a chat line's,
+          // or the ticker's (arrivals and verdicts share one order).
+          const id = msg?.type === 'relay-chat' ? nextChatId.current++ : nextTickerId.current++;
+          setFeed((f) => feedWith(f, msg, id));
         } catch {
           // Ignore non-JSON / unexpected frames — the feed is tolerant.
         }

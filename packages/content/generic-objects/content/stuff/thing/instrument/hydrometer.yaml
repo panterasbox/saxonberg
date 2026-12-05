@@ -24,7 +24,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: glass hydrometer
   keywords: [hydrometer, glass, float]
-  register: indefinite
   longDescription: A slim weighted glass float in a leather tube, its paper scale marked in thousandths. Float it in a working batch and read the sugar the ferment hasn't eaten yet.
   capabilities: [hydrometry]
   mass: 0.2

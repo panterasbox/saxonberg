@@ -11,7 +11,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: folding sundial
   keywords: [sundial, dial, gnomon]
-  register: indefinite
   longDescription: >-
     A folding brass dial the size of a pocket watch, with a hinged
     gnomon and a small bubble level set into the plate. Lay it flat in

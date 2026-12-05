@@ -2,17 +2,19 @@
 # build, D13.4): the yellow crust a salt dome wears, between the coal and
 # the rock salt. Won by `dig` with no code — the band's `wins` names it.
 #
-# ⚠ A `Firewood` (coal's shape — the cleanliness build's ask): sulfur
+# ⚠ A `Fuel` (coal's shape — the cleanliness build's ask): sulfur
 # burns, so a stove takes it; and it is the agent of the rubber cure. A
 # nodule is a few tens of grams — a cure wants a few parts in a hundred,
 # so the charge is weighed by counting nodules against the rubber.
-class: /platform/thing/Firewood
+class: /platform/thing/Fuel
 data:
   keywords: [sulfur, sulphur, brimstone, nodule, "sulfur nodule", "nodule of sulfur"]
   shortDescription: nodule of sulfur
-  register: indefinite
   longDescription: >-
     A crumbly nodule of bright yellow crystals, glittering where it broke.
     It smells faintly of struck matches.
   _materialPath: /stuff/idea/material/mineral/sulfur
   mass: 0.05
+  # ⭐ Bone dry: a mineral holds no water of its own. `Fuel` carries a water
+  # state (thing-rows D12), and with no seed it would read as-cut.
+  dryness: 1

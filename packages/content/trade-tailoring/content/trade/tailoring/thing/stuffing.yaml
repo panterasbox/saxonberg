@@ -5,9 +5,7 @@ class: /trade/textiles/thing/TextileStock
 data:
   shortDescription: bag of wool stuffing
   keywords: [stuffing, wadding, flock, fill]
-  register: indefinite
   longDescription: |
     A coarse sack of carded wool, springy and a little greasy, the short staple nobody wanted to spin.
   _materialPath: /stuff/idea/material/textile/wool
   mass: 0.8
-  gradeBand: fair

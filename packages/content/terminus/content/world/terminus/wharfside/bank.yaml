@@ -22,6 +22,9 @@ data:
     colorTemperature: 2200
     detail: lamps
     seniority: 1
+    # A street is a load on the grid (power-utility): its lamps draw
+    # 100 W while they burn, and shed with the streets, junior first.
+    drawW: 100
   shortDescription: bank at the confluence
   keywords: [bank, confluence]
   register: definite
@@ -29,7 +32,6 @@ data:
   _address: terminus/city/wharfside
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 600
-  ambientColorTemperature: 5800
   longDescription: |
     The Kestrel comes down out of the gorge and the Delight comes in from the south, and they meet here in a wide brown sheet of water that the city has turned its back on for a hundred years. There is a stone embankment, a set of steps going down into the river, and a smell.
 
@@ -177,8 +179,8 @@ data:
     # ⭐⭐ The Cold Fell aqueduct and the house on its last drop — and
     # until the reachability sweep NEITHER STOOD ANYWHERE. Both rows
     # shipped with the water build, the `Feeder/terminus-main` row names
-    # the house as its `source:` (the ControlStructure whose
-    # `isGenerating()` powers the whole feeder tree), and the terminus
+    # the house among its `sources:` (the power source the whole feeder
+    # tree draws on), and the terminus
     # content tree mentioned the aqueduct in not one location row. So the
     # city grid cited a building that was not there, and
     # `watershed.test.ts` built the conduit from its FILE rather than

@@ -4,7 +4,6 @@ class: /platform/thing/SweepingTool
 data:
   shortDescription: flue brush
   keywords: [brush, "flue brush", rods, "chimney brush", sweep]
-  register: indefinite
   longDescription: A round brush of stiff bristle on a bundle of jointed cane rods.
   capabilities: [flue-brushing]
   _materialPath: /stuff/idea/material/wood/hazel

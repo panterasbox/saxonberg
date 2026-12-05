@@ -22,7 +22,6 @@ data:
   # ⭐ What `sample wheat at <field>` pulls (field population D7): one
   # stem out of the stand, not the stand.
   specimenNoun: stem of wheat
-  register: indefinite
   longDescription: |
     Wheat standing stiff in the ear, beardless and square-shouldered, going gold from the foot of the stem upward.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum

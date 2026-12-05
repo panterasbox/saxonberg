@@ -28,8 +28,6 @@ data:
   fixedInPlace: true
   interiorBulk: true
   interiorCapacity: 20
-  closure: liquidTight
-  reusable: true
   castTemplate: /trade/smelting/thing/large-bell
   closedCavity: true
   riser: true

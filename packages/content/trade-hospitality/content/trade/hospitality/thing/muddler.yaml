@@ -4,7 +4,6 @@ class: /trade/hospitality/thing/Muddler
 data:
   shortDescription: muddler
   keywords: [muddler]
-  register: indefinite
   longDescription: A thick hardwood muddler, its end stained green with mint.
   capabilities:
     # Muddling neither chills nor dilutes — it is a preparation, so it

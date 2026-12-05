@@ -6,7 +6,6 @@ class: /platform/thing/WaterFixture
 data:
   shortDescription: wash basin
   keywords: [basin, sink, wash-basin, water, wash]
-  register: indefinite
   longDescription: A deep steel basin with a glass-washing brush on a spring, the water never quite still.
   interiorBulk: true
   interiorMaterial: /stuff/idea/material/bulk/water

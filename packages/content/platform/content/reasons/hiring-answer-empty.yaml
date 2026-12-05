@@ -1,0 +1,6 @@
+# An application question left empty that is not optional (hiring W2) —
+# said while the question stays open. Modeled on the transcript (G8).
+facts:
+  question: text
+says: "This one needs an answer."
+topic: shell.error

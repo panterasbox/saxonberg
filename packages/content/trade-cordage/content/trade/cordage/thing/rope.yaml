@@ -5,7 +5,6 @@ class: /platform/thing/Rope
 data:
   shortDescription: coil of rope
   keywords: [rope, coil, "coil of rope", line]
-  register: indefinite
   longDescription: Three-strand hemp rope, new and hard-laid, coiled down in a neat flat coil and tied with a yarn.
   _materialPath: /stuff/idea/material/textile/hemp
   lengthM: 50

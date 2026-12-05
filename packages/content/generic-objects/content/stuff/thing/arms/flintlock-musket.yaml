@@ -11,11 +11,10 @@
 #     carrying a bow.
 #   - a **16 mm** ball, so penetration ≈ 3.7 and plate's `resist` falls
 #     toward `fail`. The same plate turns a sword thrust all day.
-class: /platform/thing/equipment/Launcher
+extends: /stuff/thing/firearm
 data:
   shortDescription: flintlock musket
   keywords: [musket, flintlock, gun, firearm]
-  register: indefinite
   longDescription: >
     A long-barrelled piece with a walnut stock and a brass-furnished
     lock, the frizzen scarred bright where the flint has bitten it. Heavy
@@ -23,12 +22,8 @@ data:
   _materialPath: /stuff/idea/material/wood/oak
   # ⚠ `hafted` for the same reason as the bow — a musket-butt is a club,
   # which is both true and historically what they were used as.
-  constructionForm: hafted
-  gradeBand: fair
   mass: 4.5
-  energySource: chemical
   muzzleSpeed: 316
-  projectileTemplate: /stuff/thing/arms/musket-ball
   readySeconds: 12
   # Two hands BY USE (W6 arms audit, D10): one at the stock, one at the lock.
   slotClaims:

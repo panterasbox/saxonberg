@@ -7,7 +7,6 @@
 #
 # Its lot is the house's own valley gold, with the quarter-load the house
 # cannot see: it spins a quarter fewer cocoons than a clean lot would.
-class: /trade/sericulture/thing/HouseTray
 extends: /world/terminus/hearts-delight/silk-house/thing/tray
 data:
   rearingState: spinning

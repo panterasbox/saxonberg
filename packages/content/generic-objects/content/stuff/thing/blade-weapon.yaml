@@ -1,0 +1,15 @@
+# ⭐ The BLADE-WEAPON kind — a weapon used by its blade: a knife, a dagger,
+# a sword (thing-rows W6).
+#
+# ABSTRACT: a kind, not a thing — every blade weapon row extends it and
+# nothing clones it (lint:instanceable invariants 17 and 18).
+#
+# It states the two lines the family shares: its form is `bladed`, and a
+# biped wields it in the right hand. What it does NOT state: `exercises`
+# (a clasp knife is no blades practice), a grade, a length — each row's.
+abstract: true
+class: /platform/thing/equipment/Weapon
+data:
+  constructionForm: bladed
+  slotClaims:
+    "/stuff/idea/species/BodyPlan/biped": ["hand:right"]

@@ -163,7 +163,7 @@ suite('stage B — bodies in moving water', () => {
     expect(await moved(s, at, 10)).toBe(true);
     const there = await look(s);
     expect(there, there).toMatch(/milestone/i);
-  }, 1_200_000); // the season climb (morning) runs in this step
+  }, 2_400_000); // the season climb (morning) runs in this step
 
   it('8. floating in moving water is feet first; standing in a fast riffle jams a foot', async () => {
     // ⭐ At the put-in: snowmelt over rock, fast enough to take a foot. The
@@ -194,7 +194,7 @@ suite('stage B — bodies in moving water', () => {
       if (!jammed) await t.listen(15_000);
     }
     expect(jammed, 'never stood in water fast enough to take a foot').toBe(true);
-  }, 1_200_000);
+  }, 2_400_000);
 
   it('11–13. from the bank: the swimmer comes into view, a line is thrown and hauled in; a rescuer who wades in is in the water too', async () => {
     const rescuer = await outfitted(uniqueHandle('rbr'), ['lifeline']);

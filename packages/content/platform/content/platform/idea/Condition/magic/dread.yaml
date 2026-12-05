@@ -17,7 +17,6 @@ data:
   resolution:
     by: rest
   observableSigns: [wide-eyed, trembling, glancing-at-exits]
-  contagion: null
   mentalBands:
     - { threshold: 5, stage: 1 }
     - { threshold: 15, stage: 2 }

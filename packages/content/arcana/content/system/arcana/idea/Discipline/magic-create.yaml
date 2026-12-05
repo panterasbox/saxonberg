@@ -6,7 +6,6 @@
 class: /platform/idea/Discipline
 data:
   key: magic-create
-  channel: skill
   label: Create
   iscedf: "0288"  # ISCED-F 2013 — Inter-disciplinary (an invented science)
   synergizes:

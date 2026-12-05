@@ -213,7 +213,7 @@ describe('the sap trees — the rows the mechanism reads', () => {
       };
       expect(std.class).toBe('/trade/forestry/thing/SapStandard');
       expect(std.data.standardMaterialPath).toBe(`/stuff/idea/material/wood/${t}`);
-      expect(std.data.spiles).toBe(0);
+      expect(std.data.spiles ?? 0).toBe(0); // the engine default
       // ⭐ And the species row it names is the one carrying the tap —
       // the link that makes the whole thing work, and the one that
       // `taps()` reads SYNCHRONOUSLY, so a species nothing stood up

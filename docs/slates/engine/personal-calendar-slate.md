@@ -191,6 +191,14 @@ belongs with this slate's hosted-app shape.
 
 ---
 
+## ⚠ The calendar does not cross to a player's other bodies (found 2026-11-29, the Exchange build)
+
+`CalendarMixin.calendarEntries` rides the body of record's snapshot, but `lib/calendar/Calendar.ts`
+has no `forkSlice_` — so a **shade** and a circle's **wire body** see an empty calendar
+(contacts and, since the Exchange build, the line cross by a fork slice; the calendar does not).
+Whether it should, and whether a shade's or wire body's entries come back (nothing forked merges
+back today), is this slate's question. The owner, 2026-11-29: *"note O2 on the slate"*.
+
 ## Cross-references
 
 - [clinical-medicine-requirements](../../requirements/clinical-medicine-requirements.md)

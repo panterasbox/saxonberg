@@ -25,6 +25,8 @@ const FeederBase = FeederMixin(
   BulkableMixin(ContainerMixin(Good)),
 );
 
-export class Feeder extends FeederBase {}
+export class Feeder extends FeederBase {
+  public override interiorBulk = true;
+}
 
 export default Feeder;

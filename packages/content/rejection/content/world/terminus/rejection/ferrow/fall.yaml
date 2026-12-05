@@ -6,7 +6,6 @@ class: /trade/mining/place/MineRoom
 data:
   shortDescription: fall of ground
   keywords: [fall, collapse, rubble, ground]
-  register: indefinite
   longDescription: |
     A place where the back has come down, the floor heaped with what used to be over it.
   oreRow: /world/terminus/rejection/thing/copper-ore

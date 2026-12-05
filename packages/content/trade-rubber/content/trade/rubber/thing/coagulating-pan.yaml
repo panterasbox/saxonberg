@@ -9,15 +9,12 @@ class: /platform/thing/Mould
 data:
   shortDescription: coagulating pan
   keywords: [pan, "coagulating pan", tray, "latex pan"]
-  register: indefinite
   longDescription: >-
     A broad, shallow pan of tinned iron, a hand deep, its rim crusted with
     old dried latex.
   interiorBulk: true
   interiorCapacity: 2
-  closure: liquidTight
   castTemplate: /trade/rubber/thing/raw-rubber-sheet
-  reusable: true
   discipline: chemistry
   gradeBand: fine
   _materialPath: /stuff/idea/material/element/iron

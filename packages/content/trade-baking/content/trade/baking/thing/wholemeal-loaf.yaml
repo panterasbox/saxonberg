@@ -17,7 +17,6 @@ class: /trade/baking/thing/Loaf
 data:
   shortDescription: wholemeal loaf
   keywords: [loaf, bread, wholemeal, brown]
-  register: indefinite
   longDescription: A dense brown loaf, the crust dark and the crumb flecked all through with bran. It is the bread most people eat.
   _materialPath: /stuff/idea/material/food/bread
   mass: 0.8

@@ -58,6 +58,8 @@ const PlantPotGround = SoilMixin(
 const PlantPotBase = CultivableMixin(PlantPotGround);
 
 export default class PlantPot extends PlantPotBase {
+  public override interiorBulk = true;
+
   /**
    * ⭐ Does it have a drainage hole? (water-supply D16) Every shipped pot
    * does: what the soil cannot take runs out of the bottom. An undrained

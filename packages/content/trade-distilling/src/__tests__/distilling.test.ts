@@ -39,7 +39,7 @@ import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { CommandApi, type CommandContext } from '@saxonberg/server/mud/api/command';
 import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
 import { ChattelApi } from '@saxonberg/server/mud/api/chattel';
-import { BankingApi, Currency, Money } from '@saxonberg/server/mud/api/banking';
+import { BankingApi, Currency } from '@saxonberg/server/mud/api/banking';
 import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context';
 import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
@@ -173,6 +173,7 @@ interface Row {
   file: string;
   path: string;
   class: string;
+  extends?: string;
   data: Record<string, unknown>;
 }
 
@@ -182,9 +183,10 @@ function rows(dir: string): Row[] {
     if (!f.endsWith('.yaml')) continue;
     const raw = YAML.parse(readFileSync(join(CONTENT, dir, f), 'utf8')) as {
       class: string;
+      extends?: string;
       data: Record<string, unknown>;
     };
-    out.push({ file: f, path: `${ROOT}/${dir}/${f.replace(/\.yaml$/, '')}`, class: raw.class, data: raw.data });
+    out.push({ file: f, path: `${ROOT}/${dir}/${f.replace(/\.yaml$/, '')}`, class: raw.class, extends: raw.extends, data: raw.data });
   }
   return out;
 }
@@ -207,8 +209,8 @@ function yardRows(branch: 'thing' | 'agent' | 'idea'): Row[] {
     if (!existsSync(dir)) continue;
     for (const f of readdirSync(dir).sort()) {
       if (!f.endsWith('.yaml')) continue;
-      const raw = YAML.parse(readFileSync(join(dir, f), 'utf8')) as { class: string; data: Record<string, unknown> };
-      out.push({ file: `${yard}/${branch}/${f}`, path: `${PREMISES}/${yard}/${branch}/${f.replace(/\.yaml$/, '')}`, class: raw.class, data: raw.data });
+      const raw = YAML.parse(readFileSync(join(dir, f), 'utf8')) as { class: string; extends?: string; data: Record<string, unknown> };
+      out.push({ file: `${yard}/${branch}/${f}`, path: `${PREMISES}/${yard}/${branch}/${f.replace(/\.yaml$/, '')}`, class: raw.class, extends: raw.extends, data: raw.data });
     }
   }
   return out;
@@ -217,11 +219,14 @@ function yardRows(branch: 'thing' | 'agent' | 'idea'): Row[] {
 const productRows = (): Row[] => [...rows('thing'), ...yardRows('thing')];
 // A `vessel:` census key is the VESSEL faucet (empty glass at target —
 // an empty is never product); the floor-product assertions skip it.
+// ⭐ A bottle names its class through the `spirit-bottle` kind it extends
+// (thing-rows W9); the kind itself is no bottle (no census key).
 const floorRows = (): Row[] =>
   productRows().filter(
     (r) =>
-      r.class === `${ROOT}/thing/SpiritBottle` &&
-      !String(r.data.censusKey ?? '').startsWith('vessel:'),
+      (r.class === `${ROOT}/thing/SpiritBottle` || r.extends === `${ROOT}/thing/spirit-bottle`) &&
+      typeof r.data?.censusKey === 'string' &&
+      !String(r.data.censusKey).startsWith('vessel:'),
   );
 
 function asPrincipal<T>(who: Stuff, fn: () => Promise<T>): Promise<T> {
@@ -374,7 +379,12 @@ describe('trade-distilling — the sweep stands the floor at target from the shi
       .filter((r) => r.data.container === `${ROOT}/thing/floor-stock`)
       .map((r) => ({ ...r, data: { ...r.data, regionTarget: 2 } as Record<string, unknown> }));
     vi.spyOn(Template, 'findWhereDataHas').mockResolvedValue(
-      floor.map((r) => ({ path: r.path, class: r.class, data: r.data })) as never,
+      floor.map((r) => ({
+        path: r.path,
+        class: r.class,
+        data: r.data,
+        isAbstract: () => false,
+      })) as never,
     );
     vi.spyOn(StuffApi, 'clone').mockImplementation(async (path: string) => {
       const row = floor.find((r) => r.path === path)!;
@@ -771,7 +781,7 @@ describe('trade-distilling — the outfit consigns as itself, and the house card
     // the good is stamped to the outfit (an organization, never the hand).
     expect(gin.getContainer()).toBe(counter);
     expect(counter.listingFor(gin.getChattelId())?.consignorKey).toBe(OUTFIT);
-    expect(counter.listingFor(vodka.getChattelId())?.askMinor).toBe(10);
+    expect(counter.listingFor(vodka.getChattelId())?.askMinor).toBe(1000); // typed 10, held in minor
     expect(await gin.chattelOwner()).toEqual({ kind: 'organization', templatePath: OUTFIT });
     // The hand went home.
     expect(hand.getContainer()).toBe(floorRoom);
@@ -787,7 +797,7 @@ describe('trade-distilling — the outfit consigns as itself, and the house card
     ContainmentApi.move(card as never, buyer as never);
     await asPrincipal(buyer, () => BankingApi.openAccount('goodkin', 'goodkin', BankingApi.compactCurrency()));
     const bank = StuffApi.findByTemplatePath<BankCounter>(BANK)!;
-    const cash = await asPrincipal(buyer, () => BankingApi.issueCash(buyer as never, Money.of(50, BankingApi.compactCurrency())));
+    const cash = await asPrincipal(buyer, () => BankingApi.issueCash(buyer as never, BankingApi.money(50)));
     await asPrincipal(buyer, () => bank.deposit(cash as never));
 
     const before = BankingApi.balanceOf(outfitAccount).minor;
@@ -800,8 +810,9 @@ describe('trade-distilling — the outfit consigns as itself, and the house card
     expect(rejections(c)).toEqual([]);
     expect(gin.getContainer()).toBe(buyer);
     expect(await gin.chattelOwner()).toEqual({ kind: 'player', templatePath: '/platform/agent/Avatar/pat' });
-    const commission = Math.round(14 * 0.15);
-    expect(BankingApi.balanceOf(outfitAccount).minor - before).toBe(14 - commission);
+    // In minor (D14): a 14-zorkmid ask, the commission exact at 2.10.
+    const commission = Math.round(1400 * 0.15);
+    expect(BankingApi.balanceOf(outfitAccount).minor - before).toBe(1400 - commission);
     expect(BankingApi.balanceOf(hostAccount).minor).toBeGreaterThan(0);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });

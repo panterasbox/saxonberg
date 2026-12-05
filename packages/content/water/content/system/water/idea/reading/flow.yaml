@@ -4,11 +4,8 @@
 class: /system/water/idea/reading/FlowReading
 data:
   channel: flow
-  kind: fact
   scope: [subject]
   discipline: hydrology
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     how much water is passing, and whether the gates upstream account for it
   stakes: >-

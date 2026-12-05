@@ -19,7 +19,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: egg
   keywords: [egg, eggs]
-  register: indefinite
   longDescription: >-
     Brown and dirty and still warm, with a feather stuck to it.
   _materialPath: /stuff/idea/material/food/egg

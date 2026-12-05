@@ -199,7 +199,8 @@ function installStore(): void {
       _id: `p-${++idCounter}`,
       extent: HOUSE,
       zonePath: HOUSE,
-      owner: { kind: 'group', name: 'mayfield-holdings' },
+      // The city's since power-utility D21.
+      owner: { kind: 'group', name: 'terminus' },
       parentParcel: '/world/terminus/mayfield-row',
       grants: [],
       allowance: null,
@@ -273,7 +274,7 @@ async function building(): Promise<BuildingWarren> {
 /** Walter's authority: conferred membership in the owner group (the
  *  installer's seam, reached on the raw logic — the Katie test shape). */
 async function conferStaff(memberKey: string): Promise<void> {
-  const { ref } = await GroupApi.ensureGroup('mayfield-holdings', {
+  const { ref } = await GroupApi.ensureGroup('terminus', {
     kind: 'system',
   });
   const GroupLogicCls = (await StuffApi.loadClassByPath(

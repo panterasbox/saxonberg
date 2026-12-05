@@ -22,10 +22,8 @@ data:
   # enough of it and there is nothing left to spend.
   signature:
     - { kind: reserve, reserve: endurance, pctPerHour: -20 }
-  progression: null
   # Fluid, not a bandage. Dressing the wound stops it getting worse;
   # it does not put back what is already on the floor.
   resolution:
     by: fluid
   observableSigns: [pale, clammy, faint]
-  contagion: null

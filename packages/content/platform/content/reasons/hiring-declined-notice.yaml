@@ -1,0 +1,10 @@
+# Told to an applicant when an employer declines their application's jobs
+# (hiring D5) — at once when signed in, else at the next sign-in, once. The
+# note is shown only when the employer wrote one. Modeled on the
+# transcript's "Declined Bea for member at the Moderators' Guild." (G8).
+facts:
+  ad: text
+  jobs: text
+  note: text?
+says: "Your application through {{ ad }} was declined for {{ jobs }}.{% if note %} The note: \"{{ note }}\"{% endif %}"
+topic: system

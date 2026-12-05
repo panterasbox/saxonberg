@@ -34,7 +34,6 @@ data:
   resolution:
     by: rest
   observableSigns: [cramping, sweating]
-  contagion: null
   pathogenBehavior:
     reach: infect
     muMaxPerHour: 2.4

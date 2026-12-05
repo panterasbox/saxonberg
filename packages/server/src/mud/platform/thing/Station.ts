@@ -35,8 +35,5 @@ const StationBase = PlacingMixin(Thing);
 export default class Station extends StationBase {
   static fieldMeta: FieldMeta = {};
 
-  constructor() {
-    super();
-    this.fixedInPlace = true;
-  }
+  public override fixedInPlace = true;
 }

@@ -1024,10 +1024,13 @@ orders the two paths differently: a **fresh signup** runs the born-with
 loadout first, then `capture`; a **returning login** runs `materialize`
 first, then re-runs the loadout **on top** — the snapshot carries the worn
 cranial implant (Container + Slotted slices), so loadout-first would
-double-occupy the slot, while the aether-hosted apps (comms / forums / the
-credential wallet) are deliberately session-scoped and *not* in the
-snapshot, so they must re-provision every login (the loadout's own
-occupancy + hosted-app guards make the re-run idempotent; ⚠ an implant
+double-occupy the slot. The person's apps and aether credentials ARE in the
+snapshot — since the Exchange build (W9) they are the character's line,
+`installedApps` and `credentials` as persistent fields on the body
+(`HasLineMixin`; see [exchange.md](./exchange.md)), re-hosted from the list
+on materialize and forked to a shade or wire body by the `Line` slice; the
+loadout's `openLine` then finds the Exchange's works and runs any renewal due
+(the loadout's own occupancy + hosted-app guards make the re-run idempotent; ⚠ an implant
 the record left CARRIED is re-occupied, never re-cloned — that guard
 missing cloned a second implant every boot until 2026-10-18). Two restore
 subtleties the ordering implies: `materialize` preloads the organism's
@@ -1702,6 +1705,20 @@ Two touches carry the lifecycle:
   suppresses the re-mint. No class resolution: the declaration already
   said what is cast.
 
+⭐ **A cast line that became a kept body is that body** (organism-sleep
+finalize). The staging walk (`Template`'s props/cast applier) stamps each
+persistable `cast:` clone with the line it was minted for
+(`Persistable.setCastLine`, `<host handle>/<part>` — the keyed prop's own
+key shape; transient, since an unkept body is re-minted by its line every
+boot). A body that comes to keep itself (a stray that becomes a kept
+animal, `Bonded.keepSelf`) mints its key under that line
+(`cast:<line>#<uuid>`), so its pinned record says which line it stands in
+for. At staging, a line skips only when a pinned record of the same scope
+carries a key under it — a duplicate line, or the same row cast in another
+place, still mints its own; the pinned set (`PersistableApi.pinned()`) is
+read once per staging pass. *Why:* after a restart the pin roll stood the
+named cat back up and the plaza's `cast:` cloned a fresh stray beside it.
+
 The troupe's durable home is the authored `cast:` data, exactly like the
 born-with seed; only its *liveness* is transient. Proven in
 `lib/persistence/__tests__/CastReseed.test.ts` and the designation gate in
@@ -1739,6 +1756,23 @@ It obeys `save`'s rules and refuses where it cannot:
 a count) and for a hooked collection. Its consumers: the frame drain
 (record-layer.md), the three scoring passes (participation.md,
 renown.md), and the capture write (below).
+
+## Pitfalls
+
+### Read, modify and save one row from concurrent player acts with no lock
+> **ap** · reach `local:persistence` · guard `judgment` · caught `review` · live
+> **Rule:** When two player acts can read and rewrite the same Document row, serialize them (one in-process lock per row or per institution) or write atomically; never a bare read → await → save.
+
+**Don't** load a row, await other work (another Api, another row's write), then `save()` the whole row: the last
+save wins and the other act's change is silently lost, or two acts both see the old state and both write a
+consequence. **Do** run every act that rewrites the row through one lock on the logic singleton (a promise chain
+in a private field, re-reading the row inside the lock), or use an atomic keyed write (`saveMany` with a key) for
+append-shaped rows. Closing something twice must be a no-op that returns what the first close recorded.
+
+*Evidence:* court !774's finalize audit: a plea racing a verdict wrote two court rows on one act; a contest racing
+a verdict left the jury's vote open forever; two closes of a vote overwrote its totals with zeros, and a ballot
+cast as the vote closed was counted while the voter was told it was not. Fixed with a court-wide lock and a
+per-vote lock (`9ec680cd1a`).
 
 ## History — the persistence model (2026-11-24)
 

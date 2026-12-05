@@ -6,7 +6,6 @@
 class: /platform/idea/Discipline
 data:
   key: magic-transform
-  channel: skill
   label: Transform
   iscedf: "0288"  # ISCED-F 2013 — Inter-disciplinary (an invented science)
   synergizes:

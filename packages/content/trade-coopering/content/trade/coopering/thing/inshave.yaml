@@ -4,7 +4,6 @@ class: /platform/thing/Tool
 data:
   keywords: [inshave, "hollowing knife"]
   shortDescription: inshave
-  register: indefinite
   longDescription: >-
     A deeply curved blade between two handles, drawn toward you to hollow
     the inside of a stave.

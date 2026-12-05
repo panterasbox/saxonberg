@@ -17,7 +17,6 @@
 # cut of it, so he can undercut the co-op and still eat. A player who
 # stakes the ground next to his is walking into a market that already has
 # a price in it.
-class: /platform/agent/Extra
 extends: /stuff/agent/person
 data:
   # ⭐ What this person has on comes from the person kind
@@ -30,10 +29,8 @@ data:
   costume:
     - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
-  lifecycleState: alive
   keywords: [hewer, independent, prospector, fringe]
   shortDescription: hewer on the fringe
-  register: indefinite
   longDescription: >-
     Older than the men at the pithead and burnt browner, working his own
     cut with no hurry in him at all. His hands and his cuffs are the same

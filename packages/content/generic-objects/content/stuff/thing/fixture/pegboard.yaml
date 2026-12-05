@@ -7,7 +7,6 @@ class: /platform/thing/Fitting
 data:
   shortDescription: pegboard
   keywords: [pegboard, board, pegs, peg]
-  register: indefinite
   longDescription: >
     A board of pale pine screwed flat to the wall and drilled in rows,
     with wooden pegs pushed into some of the holes. The outline of a saw

@@ -5,7 +5,6 @@ class: /platform/thing/equipment/Pack
 data:
   shortDescription: leather holster
   keywords: [holster, leather, "leather holster"]
-  register: indefinite
   longDescription: >
     A boiled-leather holster shaped to a pistol's barrel and lock, with a
     strap that snaps over the grip.

@@ -1,0 +1,18 @@
+# The cottage — a premises on its own source, with no feeder and no utility
+# (power-utility W5, S11): its mana converter carries the lamp, and when it
+# runs short the cottage sheds its own posted order, then goes dark whole.
+# ⚠ TEST-ONLY.
+extends: /world/testbed/place/timber-hut
+data:
+  shortDescription: testbed cottage
+  keywords: [cottage, testbed]
+  register: definite
+  longDescription: |
+    A one-room cottage with a mana converter humming in the corner and an electric lamp on the wall. The door opens east onto the lane.
+  coords: { x: -4, y: -1, z: 0 }
+  exits:
+    east:
+      destination: /world/testbed/place/lane
+  props:
+    - /world/testbed/thing/cottage-converter
+    - /world/testbed/thing/electric-lamp

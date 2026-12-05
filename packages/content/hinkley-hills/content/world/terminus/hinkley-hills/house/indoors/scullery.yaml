@@ -18,7 +18,6 @@ data:
   keywords: [scullery, lean-to]
   register: definite
   ambientIntensity: 1600
-  ambientColorTemperature: 5000
   # Thin board, no fire: the room the night gets into first.
   enclosure: { material: /stuff/idea/material/wood/pine, thicknessM: 0.02 }
   roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }

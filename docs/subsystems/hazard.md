@@ -46,8 +46,8 @@ carries the authored descriptor fields (all `@authorable`;
 | `springMessage` | flavor | an optional authored victim line; blank → a generic spring line |
 
 The **Locus** axis is free — implicit in the host type (a deployable
-`Trap`, or a `Location`/`Exit`/`Container` composing the mixin). The
-**Concealment** axis rides `ConcealableMixin` (a `Trap` composes both).
+`Hazard`, or a `Location`/`Exit`/`Container` composing the mixin). The
+**Concealment** axis rides `ConcealableMixin` (a `Hazard` composes both).
 
 ### Method surface + resolution
 
@@ -132,12 +132,21 @@ scythe's `edge`, a deadfall's `blunt`, an electrified floor's `shock`),
   capture (`HazardMixin.setDelivery` normalizes a raw seed object or an
   instance).
 
-## `Trap` + the trigger hook
+## `Hazard` + the trigger hook
 
-**`Trap = HazardMixin(Good)`** (`lib/hazard/Trap.ts`, the
+**`Hazard = HazardMixin(Good)`** (`platform/thing/Hazard.ts`; the class
+was the kernel `Trap` until thing-rows, after the
 `Bandage = DressingMixin(Good)` / `Coin = StackableMixin(Good)` precedent
-— a Thing plus its capability mixin). Because `Thing` already composes
-`ConcealableMixin`, a `Trap` is concealable out of the box.
+— a Thing plus its capability mixin). Because `Good` composes
+`ConcealableMixin`, a `Hazard` is concealable out of the box. The water
+pack's `RiverHazard` extends it.
+
+⭐ **An authored trap is part of its place** (thing-rows D10): `Hazard`'s
+class default is `fixedInPlace = true`, so `get` refuses a spike pit with
+*"… is fixed in place."* ⭐ **A trap you set, you can take back**:
+`TrapKit.armBy` unfixes the trap it sets (`setFixedInPlace(false)`)
+beside stamping `placedBy`, so `get` reaches its own-trap branch — the
+setter lifts it, and a stranger is told *it isn't yours, and it's live*.
 
 **Traversal trigger** — from `Mobile.traverse` at the post-move `onEntered`
 site (mode in hand), a `MixinApi.isHazard` scan over the entry's candidates
@@ -196,7 +205,7 @@ arrives*, not a new toxin model. See [metabolism.md](./metabolism.md).
 ## The `/stuff/thing/traps/` generics + the Sunken Delve demonstrator
 
 The **trap taxonomy is authored data, not subclasses** — a spike pit, a
-poisoned dart, and a pressure-blade are all one `Trap` with different
+poisoned dart, and a pressure-blade are all one `Hazard` with different
 `delivery` / `trigger` / `traverseConsequence` field combinations. Three
 **generic trap objects** live in `/stuff/thing/traps/` (`spike-pit`, `step-dart`,
 `pressure-blade`) and are cloned into rooms via `props`:

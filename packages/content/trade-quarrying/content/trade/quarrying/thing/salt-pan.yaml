@@ -20,13 +20,13 @@
 # ⭐ `closure: liquidTight` — closure is whether liquid stays IN, and a pan
 # with no lid holds brine (`open` is a SIEVE: the brine ran to the floor).
 # The pan stands open to the sky because nothing covers it.
+# (`liquidTight` is the engine default, so the row no longer states it.)
 class: /trade/quarrying/thing/SaltPan
 data:
   # A stock mould passes a batch up to fine (D3: a cast is min(batch, mould)).
   gradeBand: fine
   shortDescription: salt pan
   keywords: [pan, "salt pan", saltpan, saltern, lead]
-  register: indefinite
   longDescription: >-
     A wide shallow pan of sheet lead on a low brick bed, hardly deeper than
     your hand, with a white crust standing in the corners where it never quite
@@ -37,9 +37,7 @@ data:
   _materialPath: /stuff/idea/material/element/lead
   interiorBulk: true
   interiorCapacity: 40
-  closure: liquidTight
   # ⭐ The shape the salt sets in: the crop is kept in the pan until it is
   # raked out (`get crystals from pan`), and the pan is used again.
   castTemplate: /stuff/thing/salt-crystals
-  reusable: true
   mass: 90

@@ -95,7 +95,7 @@ test.describe('the aether-devices build, in a browser', () => {
       // ── 1. Spawned with a phone: its card says what it is, and that it is theirs ──
       const card = await lookFor(A, 'phone', /Hollis Pal/);
       expect(card).toMatch(/battery reads \d+%/i);
-      expect(card).toMatch(/runs Messages/i);
+      expect(card).toMatch(/shows your line/i); // the Exchange build: apps live on the line
       expect(card).toMatch(/bound to you/i);
 
       // ── 2. The AETHER row is pinned by default, and reads tuned ──
@@ -126,7 +126,7 @@ test.describe('the aether-devices build, in a browser', () => {
       // ── 4. Off: the row says so; a dm is refused with its fix, and held ──
       await sayAwaiting(A, 'switch phone off', /off/i);
       await aetherRow(A, /\boff\b/i);
-      const refused = await sayAwaiting(A, `dm #${bId} hello from the walk`, /switch (it|phone) on/i);
+      const refused = await sayAwaiting(A, `dm #${bId} hello from the walk`, /switch (it|phone|Hollis Pal) on/i);
       expect(refused).toMatch(/held/i);
 
       // ── 5. On: the held line goes as typed, and B reads it ──

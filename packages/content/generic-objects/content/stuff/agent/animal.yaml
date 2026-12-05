@@ -1,0 +1,20 @@
+# ⭐⭐ The ANIMAL kind — what every authored animal in the realm is, before
+# it is any particular one (agent-rows, 2026-11-30).
+#
+# ABSTRACT: a kind, not a thing. Every animal row extends it, and nothing
+# clones it — `clone /stuff/agent/animal` is refused, because nothing in
+# the world is only an animal (lint:instanceable invariants 17 and 18).
+#
+# It states what every animal shares: that it starts alive. Its class is
+# the wild animal (`Beast`, *a body that acts, and is nobody*), so a wild
+# animal's row states no class; a draft, kept, working or stock animal
+# states its own class, because that is what it is.
+#
+# ⚠ What it deliberately does NOT state: a species, words or behaviors.
+# Every animal is its own species and says its own words; a kind of animal
+# that shares a behavior says so on a kind of its own beneath this one
+# (`/trade/fishing/agent/fish`).
+abstract: true
+class: /platform/agent/Beast
+data:
+  lifecycleState: alive

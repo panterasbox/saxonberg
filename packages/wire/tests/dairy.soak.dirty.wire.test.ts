@@ -49,6 +49,7 @@ import {
   isOwnedTestWorld,
   advanceWorldClock,
   worldClockNow,
+  hand,
 } from '../src/harness';
 
 /**
@@ -298,6 +299,32 @@ async function daylight(): Promise<void> {
   const now = await worldClockNow();
   const hour = (((now % 86_400) + 86_400) % 86_400) / 3_600;
   if (hour < 9 || hour > 15.5) await untilHour(12);
+}
+
+/**
+ * ⭐ Keep the creamery lit (thing-rows G2): its lantern burns oil — about a
+ * pint a night — and a room lit only by it is dark once the oil is gone,
+ * until somebody fills and lights it. By the curd's set the drive has
+ * counted about twenty lantern-hours, so a reading there would be a dark
+ * room's. The founder does what the lamplighter would: fills it from a pail
+ * of lamp oil and lights it (the shipped verbs; a no-op top-up when full).
+ */
+async function relightCreamery(): Promise<void> {
+  const gov = await Session.open('founder', { startLocation: CREAMERY });
+  try {
+    await gov.drainProse();
+    await hand(gov, '/stuff/thing/vessel/pail', { interiorMaterial: '/stuff/idea/material/bulk/lamp-oil', interiorAmount: 1 });
+    const filled = await gov.cmd('fill lantern from me:i:pail');
+    note(`(founder: fill lantern → ${refusedFor(filled) ?? 'ok'} · ${(await filled.said()).slice(0, 120)})`);
+    const lit = await gov.cmd('light lantern');
+    // Already burning is an answer too ("already lit"): what must not happen
+    // is the room left dark.
+    note(`(founder: light lantern → ${refusedFor(lit) ?? 'ok'} · ${(await lit.said()).slice(0, 120)})`);
+    await gov.cmd('drop me:i:pail');
+    await gov.drainProse();
+  } finally {
+    gov.close();
+  }
 }
 
 /** As the founder, run a setup `eval` in `where` under `parcel`'s title. */
@@ -595,6 +622,7 @@ suite('5. milk left warm turns; milk in the cheese room keeps', () => {
 suite('12–15. the curd has set; the whey starts the next batch; the hoop makes a wheel', () => {
   it('⭐ `look vat` — the curd has set', async () => {
     await goTo(CREAMERY);
+    await relightCreamery();
     // Wait on the STATE: how fast a curd sets is the room's to say.
     // ⚠ Two-hour steps and no wait for daylight: a SET curd is no longer
     // a working batch, so its spoilage gauge is not held — every hour it
@@ -629,9 +657,13 @@ suite('12–15. the curd has set; the whey starts the next batch; the hoop makes
 
   it('⭐⭐ `pour vat into hoop`; `put stone on hoop`; it draws down; a WHEEL', async () => {
     await doing(k, 'pour vat into hoop');
+    // ⚠ The press stone takes both hands (size and carrying, !576): the
+    // pail goes down first, the game's own advice, and comes back after.
+    await doing(k, 'drop me:i:pail');
     await doing(k, 'get stone');
     const stone = await doing(k, 'put stone on hoop');
     expect(stone).toMatch(/stone/i);
+    await doing(k, 'get pail');
     const filled = await read(k, 'look hoop');
     note(`look hoop (filled) → ${filled}`);
     // Out of the hoop the moment it has set — the same reason.
@@ -967,6 +999,7 @@ suite('22–23. an unwashed hand, raw milk, and a stranger who drinks it', () =>
     // nothing soiled the hands). So one cow at a time — two drafted make
     // `milk cow` ask which — each let stand nine hours before she is
     // milked. Bounded: the herd's other heads, not 2 (rested in step 26).
+    await daylight();
     let me = await read(k, 'look me');
     for (const cow of [1, 5, 0, 4]) {
       if (/hands are filthy/i.test(me)) break;
@@ -975,6 +1008,8 @@ suite('22–23. an unwashed hand, raw milk, and a stranger who drinks it', () =>
       await act(k, 'milk cow into me:i:pail');
       await doing(k, 'return cow');
       await emptyPail();
+      // A body reads only by day: at night `look me` is "someone".
+      await daylight();
       me = await read(k, 'look me');
     }
     note(`look me (hands, before the milking) → ${me}`);

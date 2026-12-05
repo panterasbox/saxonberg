@@ -8,7 +8,6 @@ class: /trade/sericulture/thing/RearingTray
 data:
   shortDescription: rearing tray
   keywords: [tray, "rearing tray", rearing]
-  register: indefinite
   longDescription: |
     A shallow tray of thin boards with a low rim, a yard long and half as wide, its floor lined with paper.
   _materialPath: /stuff/idea/material/wood/pine

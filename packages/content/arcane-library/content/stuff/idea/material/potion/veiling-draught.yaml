@@ -47,7 +47,6 @@ data:
   carriedSpellPath: /stuff/idea/magic/Spell/veil
   deliveryEfficiency: 1
   # ── the potion half: how it gets in, and what a partial dose means ──
-  route: oral
   dose:
     response: graded
     referenceLitres: 0.25
@@ -60,4 +59,4 @@ data:
   # to WATCHERS. The drinker feels almost nothing, which is exactly the
   # case where you want to have bought a scroll instead. Contrast the
   # wand of firebolt, which announces itself.
-  selfIdentifying: false
+  # (`selfIdentifying` is the engine default, so the row no longer states it.)

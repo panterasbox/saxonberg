@@ -1,0 +1,7 @@
+# Testbed Teller — the testbed bank's app (the Exchange build): a second
+# bank's app is rows, so with Goodkin's installed too a bare `bank statement`
+# asks which bank. ⚠ TEST-ONLY.
+class: /platform/idea/BankApp
+data:
+  appName: Teller
+  bank: testbed-bank

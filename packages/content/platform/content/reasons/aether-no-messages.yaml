@@ -1,6 +1,9 @@
-# The tuning device runs no Messages (aether-devices D3).
+# Your line runs no Messages (aether-devices D3, the Exchange build).
 facts:
+  app: text?
+  carrier: text?
+  why: text?
   kept: text?
   cap: text?
-says: "Messages isn't installed — `apps install messages`.{% if kept %} Held — it goes when you can send.{% endif %}{% if cap %} You are already holding {{ cap }} — this one was not kept.{% endif %}"
+says: "Messages isn't on your line — `apps install messages`.{% if kept %} Held — it goes when you can send.{% endif %}{% if cap %} You are already holding {{ cap }} — this one was not kept.{% endif %}"
 topic: speech.comms

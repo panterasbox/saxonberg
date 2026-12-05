@@ -10,7 +10,6 @@
 class: /platform/idea/Discipline
 data:
   key: milling
-  channel: skill
   label: Milling
   description: >-
     Reducing grain to meal and separating what you keep from what you do

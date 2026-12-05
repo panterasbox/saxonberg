@@ -9,7 +9,6 @@
 class: /platform/idea/reading/DensityReading
 data:
   channel: density
-  kind: fact
   scope: [subject]
   subjectRequires: [BulkableMixin]
   discipline: chemistry

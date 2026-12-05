@@ -3,11 +3,7 @@
 # firebrick row every lining bill names (R4): the pack's made brick
 # satisfies a bill written by packs that do not depend on ceramics.
 extends: /stuff/thing/firebrick
-class: /trade/ceramics/thing/Brick
 data:
-  shortDescription: firebrick
-  keywords: [firebrick, brick, firebricks]
-  register: indefinite
   longDescription: >-
     A pale, gritty brick of fireclay, heavier than it looks.
   # ⭐ (ceramics W6, D28) No `_materialPath`: the row inherits the commons

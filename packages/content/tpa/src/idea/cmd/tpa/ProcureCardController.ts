@@ -5,8 +5,8 @@
  * The verb is afforded by a present clerk (`TicketClerk.commandContributions`),
  * so the clerk is `context.commandSource` (the `RegisterController` precedent).
  * The card is an **instrument, not a fare** — no `Money`, no banking, no fee
- * gate. It clones a bare `TravelCard` (born with a floored `travel` record
- * that satisfies the instrument gate) into the giver's inventory.
+ * gate. It clones a bare `TravelCard` — a carrier that shows the bearer's
+ * line to a terminal (the Exchange build) — into the giver's inventory.
  */
 
 import { CommandController } from "@saxonberg/server/mud/lib/command/CommandController";

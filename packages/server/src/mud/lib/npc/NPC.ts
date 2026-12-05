@@ -29,6 +29,7 @@ import { AddressApi } from '../../api/address';
 import { BankingApi } from '../../api/banking';
 import { CommandLineApi } from '../../api/command-line';
 import type { Container } from '../spatial/Container';
+import type { Placing } from '../spatial/Placing';
 import { Quantity } from '../quantity';
 import type { OffShiftPlacement } from '../employment/Employed';
 import type { LentBehavior } from '../behavior/brain';
@@ -38,6 +39,11 @@ import type { Position } from '../employment/Position';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
 import { ScheduleApi } from '../../api/schedule';
+import { WorldClockApi } from '../../api/worldclock';
+import { DefaultCalendar } from '../time/DefaultCalendar';
+import { ShiftSchedule } from '../employment/ShiftSchedule';
+import type { ShiftEntry } from '../employment/Roster';
+import { Postures } from '../slot/Postured';
 
 // ⭐⭐ `CostumedMixin` — `costume:`, the third designation beside `props:`
 // and `cast:`. It shipped here as a `wears: string[]` field plus a
@@ -70,8 +76,12 @@ interface HeldSeat {
 }
 
 /** What a body can be uncomfortable with — the code says what the body FEELS ("needs" is taken). */
-export type Discomfort = 'cold' | 'thirst' | 'hunger';
-const DISCOMFORTS: readonly Discomfort[] = ['cold', 'thirst', 'hunger'];
+export type Discomfort = 'cold' | 'thirst' | 'hunger' | 'sleep';
+/** In this order, so an equal band keeps the earlier (organism-sleep D14: sleep last). */
+const DISCOMFORTS: readonly Discomfort[] = ['cold', 'thirst', 'hunger', 'sleep'];
+
+/** The game seconds in a calendar day (the rough sleeper's once-a-day). */
+const DAY_S = 86_400;
 
 /** How much warmer than here a place must be to be worth going to for warmth, K. */
 const WARMER_BY_K = 3;
@@ -98,7 +108,51 @@ export class NPC extends NPCBase {
     // ⭐ How this NPC is simulated and where it is off shift (cast-in-winter
     // D17) — authored, over the rung's default.
     presence: { persistent: true, authorable: true },
+    // ⭐ The hours this person keeps awake whatever its body says
+    // (organism-sleep D17) — the roster's window shape, authored.
+    watch: { persistent: true, authorable: true },
   };
+
+  /** The authored watch — the roster's `{ days, hours }` windows — or null (D17). */
+  public watch: ShiftEntry[] | null = null;
+
+  /**
+   * Set the watch from its authored form (D17): a list of `{ days, hours }`
+   * windows, the roster's shape and calendar. A malformed window throws.
+   */
+  public setWatch(value: unknown): void {
+    if (value == null || (Array.isArray(value) && value.length === 0)) {
+      this.watch = null;
+      return;
+    }
+    if (!Array.isArray(value)) throw new Error(`watch: expected a list of { days, hours } windows, got ${JSON.stringify(value)}`);
+    const hour = (h: unknown): h is number => typeof h === 'number' && Number.isInteger(h) && h >= 0 && h <= 24;
+    this.watch = value.map((raw: unknown) => {
+      const e = (raw ?? {}) as Partial<ShiftEntry>;
+      const days = e.days;
+      const hours = e.hours;
+      if (
+        !Array.isArray(days) || days.length === 0 ||
+        !days.every((d) => typeof d === 'number' && Number.isInteger(d) && d >= 0) ||
+        !Array.isArray(hours) || hours.length !== 2 || !hour(hours[0]) || !hour(hours[1])
+      ) {
+        throw new Error(`watch: a malformed window ${JSON.stringify(raw)} (want { days: [weekday…], hours: [start, end] })`);
+      }
+      return { days: [...days], hours: [hours[0], hours[1]] as [number, number] };
+    });
+  }
+
+  /** The authored watch windows (D17), or null. */
+  public getWatch(): readonly ShiftEntry[] | null {
+    return this.watch;
+  }
+
+  /** ⭐ Is this person on watch at `nowS` — the roster's reading of its windows (D17)? */
+  public onWatch(nowS: number): boolean {
+    if (!this.watch) return false;
+    const date = DefaultCalendar.singleton().decompose(Quantity.of(nowS, 's'));
+    return new ShiftSchedule(this.watch).covers({ weekday: date.weekday, hour: date.hour });
+  }
 
   /** The authored presence, or null for the rung's default (D17). */
   public presence: PresenceData | null = null;
@@ -155,7 +209,8 @@ export class NPC extends NPCBase {
   public refreshBody(): void {
     const self = this as unknown as Stuff;
     if (MixinApi.isReserved(self)) {
-      for (const key of ['satiation', 'hydration']) {
+      // ⭐ Rested too (organism-sleep D20): a fresh body has slept.
+      for (const key of ['satiation', 'hydration', 'sleep']) {
         const r = self.getReserve(key);
         if (r) self.adjustReserve(key, Quantity.of(r.capacity.rawValue() - r.current.rawValue(), "%"));
       }
@@ -354,6 +409,7 @@ export class NPC extends NPCBase {
    */
   public discomfort(kind: Discomfort): Urgency {
     const self = this as unknown as Stuff;
+    if (kind === 'sleep') return this.sleepDiscomfort();
     if (kind === 'cold') {
       if (!MixinApi.isThermalRegulation(self) || !MixinApi.isVitals(self)) return new Urgency('idle');
       const core = self.getVitalSign('coreTemperature').rawValue();
@@ -372,6 +428,33 @@ export class NPC extends NPCBase {
     if (level < 30) return new Urgency('pressing', word);
     if (level < 50) return new Urgency('wanted', word);
     return new Urgency('idle');
+  }
+
+  /**
+   * ⭐ **Tiredness, as an urgency** (organism-sleep D14): idle unless the
+   * body's own rule calls for sleep (its hour's phase and its level), idle
+   * on watch; else drowsy → wanted, weary → pressing, exhausted → critical.
+   * A person with a home to go to, or a routine calling it elsewhere,
+   * *yawns, and heads off home*; anyone else *goes to bed*.
+   */
+  private sleepDiscomfort(): Urgency {
+    const idle = new Urgency('idle');
+    // `sleepCall` is a pure read: bring the stock current first.
+    this.reconcileSleep();
+    if (this.isSleeping() || !this.sleepCall()) return idle;
+    const nowS = WorldClockApi.getNow().rawValue();
+    if (this.onWatch(nowS)) return idle;
+    const why = this.getPresence().home() || this.calledToAt(nowS) ? 'yawns, and heads off home' : 'goes to bed';
+    switch (this.sleepinessBand()) {
+      case 'exhausted':
+        return new Urgency('critical', why);
+      case 'weary':
+        return new Urgency('pressing', why);
+      case 'drowsy':
+        return new Urgency('wanted', why);
+      default:
+        return idle;
+    }
   }
 
   /** The discomfort that presses most, or null when the body is fine (D12). */
@@ -398,16 +481,16 @@ export class NPC extends NPCBase {
   public async seeTo(kind: Discomfort): Promise<boolean> {
     const self = this as unknown as Stuff;
     if (!MixinApi.isMobile(self) || !MixinApi.isContainable(self) || !MixinApi.isCommandGiver(self)) return false;
+    if (kind === 'sleep') return this.seeToSleep();
+    // Up out of the bed first, then on to the answer in the same act, as a
+    // player stands and goes (found by the regression drives — a smith
+    // woken cold on her forge floor lay there shivering; a separate beat
+    // for standing made a parched porter wait a whole unwatched beat).
+    await this.riseFromBed();
     if (kind === 'cold' && (await this.dress())) return true;
     const target = await this.answerFor(kind);
     if (!target) return false;
-    const place = target.isPlace() ? target : MixinApi.isContainable(target) ? target.getEnclosingPlace() : null;
-    if (!place || !MixinApi.isContainer(place)) return false;
-    const here = self.getContainer();
-    if (here !== place) {
-      if (here && !this._fendingFrom) this._fendingFrom = here.getTemplatePath() ?? null;
-      self.teleport(place as Stuff & Container);
-    }
+    if (!this.goToAnswer(target)) return false;
     if (kind === 'cold') return true;
     const word = keywordOf(target);
     if (!word) return false;
@@ -422,23 +505,131 @@ export class NPC extends NPCBase {
     return true;
   }
 
-  /** Back to where the discomfort called it from, once it is answered (D12). */
-  public async returnFromFending(): Promise<boolean> {
-    const from = this._fendingFrom;
-    if (!from) return false;
-    this._fendingFrom = null;
+  /** Go where `target` stands, remembering where it was called from (D12). */
+  private goToAnswer(target: Stuff): boolean {
     const self = this as unknown as Stuff;
+    if (!MixinApi.isMobile(self) || !MixinApi.isContainable(self)) return false;
+    const place = target.isPlace() ? target : MixinApi.isContainable(target) ? target.getEnclosingPlace() : null;
+    if (!place || !MixinApi.isContainer(place)) return false;
+    const here = self.getContainer();
+    if (here !== place) {
+      if (here && !this._fendingFrom) this._fendingFrom = here.getTemplatePath() ?? null;
+      self.teleport(place as Stuff & Container);
+    }
+    return true;
+  }
+
+  /**
+   * ⭐⭐ **To bed** (organism-sleep D14), by the verbs a player uses, three
+   * rungs: already resting on something that takes lying → lie on it and
+   * sleep; else the first free bed in a place it may use → go there, lie on
+   * it, sleep; else lie down where it stands and sleep — and the author is
+   * told this person sleeps rough (D18). A rung that does not end asleep
+   * falls through to the next. Asleep, it sleeps a bout of its kind's
+   * length; the bout's end wakes it.
+   */
+  private async seeToSleep(): Promise<boolean> {
+    const self = this as unknown as Stuff;
+    if (!MixinApi.isCommandGiver(self)) return false;
+    const asleep = (): boolean => {
+      if (!this.isSleeping()) return false;
+      this.beginBout();
+      this._wentToBed = true;
+      return true;
+    };
+    // Lying down is the step `sleep` needs: a rung whose `lie` was refused
+    // does not ask for sleep standing (found by the drive), it falls through.
+    const lying = (): boolean => this.getPosture() === Postures.Lie;
+    const rest = this.currentRest();
+    // Rung 1 is a BED it already rests on — never the floor it stands on,
+    // which takes lying too (found by the drive: every person slept where
+    // they stood, the keeper never went to her cot, the porter never
+    // reported sleeping rough).
+    if (
+      rest &&
+      MixinApi.isPostured(rest.host) &&
+      rest.host.getSlotsAcceptingPosture(Postures.Lie).length > 0 &&
+      rest.host.restQualityAsKept() > 1
+    ) {
+      await self.forceCommand(`lie #${rest.host.stuffId}`);
+      if (lying()) await self.forceCommand('sleep');
+      if (asleep()) return true;
+    }
+    const bed = await this.answerFor('sleep');
+    if (bed && this.goToAnswer(bed)) {
+      await self.forceCommand(`lie #${bed.stuffId}`);
+      if (lying()) await self.forceCommand('sleep');
+      if (asleep()) return true;
+    }
+    await self.forceCommand('lie');
+    await self.forceCommand('sleep');
+    if (!asleep()) return false;
+    this.reportSleepingRough();
+    return true;
+  }
+
+  /**
+   * ⭐ **The rough sleeper's diagnostic** (D18): once per row per game day,
+   * on this person's own channel — no bed in any place it may use. The day
+   * is held transiently: a restart may repeat that day's line.
+   */
+  private reportSleepingRough(): void {
+    const day = Math.floor(WorldClockApi.getNow().rawValue() / DAY_S);
+    if (this._roughReportedDay === day) return;
+    this._roughReportedDay = day;
+    const self = this as unknown as Stuff;
+    const who = self.getIdentityPath();
+    import('../../api/diagnostics').then(({ DiagnosticApi }) =>
+      DiagnosticApi.record({
+        path: who,
+        severity: 'warning',
+        message: `${who} sleeps rough: no free bed in any place it may use (its work, its home, its routine, the town's commons).`,
+      }),
+    ).catch(() => {
+      // @quiet a diagnostic that cannot be written must not take down the person it describes
+    });
+  }
+  private _roughReportedDay: number | null = null;
+
+  /**
+   * Back to where the discomfort called it from, once it is answered (D12)
+   * — and up out of bed first: a person woken from the sleep it went to
+   * gets up, as a player would (organism-sleep D14 *"wakes rested, and
+   * returns to their post"*; found by the regression drives: a greeter
+   * woke in the hall's bed and lay there awake, holding it, all day).
+   */
+  public async returnFromFending(): Promise<boolean> {
+    const self = this as unknown as Stuff;
+    const rose = await this.riseFromBed();
+    const from = this._fendingFrom;
+    if (!from) return rose;
+    this._fendingFrom = null;
     const place = StuffApi.findByTemplatePath(from);
     if (!place || !MixinApi.isContainer(place) || !MixinApi.isMobile(self)) return false;
     self.teleport(place as Stuff & Container);
     return true;
   }
 
-  /** Away from its post, seeing to itself (transient). */
+  /** Awake in the bed it went to: get up, by the verb (true when it stood). */
+  private async riseFromBed(): Promise<boolean> {
+    if (!this._wentToBed || this.isSleeping()) return false;
+    this._wentToBed = false;
+    const self = this as unknown as Stuff;
+    if (this.getPosture() !== Postures.Lie || !MixinApi.isCommandGiver(self)) return false;
+    await self.forceCommand('stand');
+    return true;
+  }
+
+  /**
+   * Away from its post, seeing to itself (transient): gone where a
+   * discomfort was answered, or awake in the bed it went to.
+   */
   public isAwayFending(): boolean {
-    return this._fendingFrom !== null;
+    return this._fendingFrom !== null || (this._wentToBed && !this.isSleeping());
   }
   private _fendingFrom: string | null = null;
+  /** It lay down to the sleep it went to, and has not got up since (transient). */
+  private _wentToBed = false;
 
   /**
    * ⭐⭐ **One way to dress** (D14): ask the budget whether this body holds
@@ -452,7 +643,7 @@ export class NPC extends NPCBase {
     const self = this as unknown as Stuff;
     if (!MixinApi.isThermalRegulation(self) || !MixinApi.isCommandGiver(self) || !MixinApi.isContainer(self)) return false;
     const pegs = this.seatPegs();
-    if (!pegs || !MixinApi.isContainer(pegs)) return false;
+    if (!pegs) return false;
     const pegWord = keywordOf(pegs);
     if (!pegWord) return false;
     const source = `pegs:${pegs.getTemplatePath() ?? ''}`;
@@ -460,7 +651,7 @@ export class NPC extends NPCBase {
     if (budget.shiverW > 0) {
       let best: Stuff | null = null;
       let bestClo = 0;
-      for (const g of pegs.getContents()) {
+      for (const g of pegs.getPlaced()) {
         if (!MixinApi.isWearable(g)) continue;
         const clo = g.getClo().rawValue();
         if (clo > bestClo) {
@@ -483,7 +674,7 @@ export class NPC extends NPCBase {
       const word = piece ? keywordOf(piece) : null;
       if (!piece || !word) return false;
       await self.forceCommand(`remove ${word}`);
-      await self.forceCommand(`put ${word} in ${pegWord}`);
+      await self.forceCommand(`put ${word} from ${pegWord}`);
       this.forgetBorrowed(source, piece);
       return true;
     }
@@ -508,7 +699,7 @@ export class NPC extends NPCBase {
         const word = keywordOf(piece);
         if (!word || !pegWord) continue;
         await self.forceCommand(`remove ${word}`);
-        await self.forceCommand(`put ${word} in ${pegWord}`);
+        await self.forceCommand(`put ${word} from ${pegWord}`);
       }
       const record = { ...(this.seatKit ?? {}) };
       delete record[source];
@@ -559,6 +750,19 @@ export class NPC extends NPCBase {
     }
     const home = this.getPresence().home();
     if (home) add(await StuffApi.singleton<Stuff>(home).catch(() => null));
+    // ⭐ Where one of its own routines calls it now (organism-sleep D15):
+    // a regular's night window at the place it sleeps.
+    const called = this.calledToAt(WorldClockApi.getNow().rawValue());
+    if (called) {
+      add(
+        standing(called) ??
+          (await StuffApi.singleton<Stuff>(called).catch((err: unknown) => {
+            // Skipped, and said: a routine naming a place that will not stand.
+            console.warn(`NPC: the place '${called}' a routine calls it to did not stand:`, err);
+            return null;
+          })),
+      );
+    }
     const here = MixinApi.isContainable(self) ? self.getEnclosingPlace() : null;
     const town = here ? await AddressApi.resolveLocalityFor(here) : null;
     for (const path of town?.getCommons() ?? []) {
@@ -607,13 +811,29 @@ export class NPC extends NPCBase {
         if (!usable(place, thing)) continue;
         if (kind === 'thirst' && MixinApi.isWaterDrawable(thing)) return thing;
         if (kind === 'hunger' && MixinApi.isPricedOffer(thing) && (await this.chooseFood(thing))) return thing;
+        // A bed (D14): something it can lie on, free, that rests better than
+        // the ground — and a slot this body may take (found by the drive:
+        // a free slot it could not occupy sent a town to queue at one tub).
+        if (
+          kind === 'sleep' &&
+          MixinApi.isPostured(thing) &&
+          MixinApi.isSlottable(self) &&
+          thing.getSlotsAcceptingPosture(Postures.Lie).some((s) => !thing.isSlotFull(s) && thing.canOccupy(self, s)) &&
+          thing.restQualityAsKept() > 1
+        ) {
+          return thing;
+        }
       }
     }
     return null;
   }
 
-  /** The house's coat pegs for a seat this hand holds (D14), standing in its premises, or null. */
-  private seatPegs(): Stuff | null {
+  /**
+   * The house's coat pegs for a seat this hand holds (D14), standing in its
+   * premises, or null. ⭐ Pegs are a thing coats hang FROM (thing-rows W4),
+   * not a chest they go in: what is on them is what is placed on them.
+   */
+  private seatPegs(): (Stuff & Placing) | null {
     for (const e of this.getActiveEmployments()) {
       const house = StuffApi.findByTemplatePath(e.organizationPath);
       if (!house || !MixinApi.isOrganization(house)) continue;
@@ -621,7 +841,7 @@ export class NPC extends NPCBase {
         if (!seat.pegs) continue;
         try {
           const pegs = StuffApi.findByTemplatePath(seat.pegs);
-          if (pegs && MixinApi.isContainer(pegs)) return pegs;
+          if (pegs && MixinApi.isPlacing(pegs)) return pegs;
         } catch {
           // @quiet the pegs row standing twice is no one peg board — none
         }

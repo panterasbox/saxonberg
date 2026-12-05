@@ -8,13 +8,11 @@ class: /trade/mining/thing/Ore
 data:
   shortDescription: lump of green-stained rock
   keywords: [ore, rock, lump, malachite, green-stained]
-  register: indefinite
   longDescription: >-
     Grey slate shot through with green, heavier than it looks and
     breaking with a dull edge. How much of it is copper is a question for
     the scale.
   _materialPath: /stuff/idea/material/mineral/malachite
   gangueMaterialPath: /stuff/idea/material/mineral/quartz
-  grade: 0
   quantity: 1
   mass: 1.4

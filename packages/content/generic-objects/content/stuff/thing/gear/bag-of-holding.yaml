@@ -15,7 +15,6 @@ class: /platform/thing/Vessel
 data:
   shortDescription: plain grey bag
   keywords: [bag, plain, grey]
-  register: indefinite
   longDescription: >
     An unremarkable grey bag. Far heavier things vanish into it than its
     slack, weightless hang could possibly explain.

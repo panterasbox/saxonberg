@@ -47,17 +47,41 @@ class ParcelRecord extends Document {
   reach: string;                // the reach this land fronts; '' = not on water
   feeder: string;               // the grid node metering this land; '' = no line
   powerBand: PowerBand | null;  // electric posture; null = inherit
+  powerSource: string;          // its own power source's path (alone, or a backup); '' = inherit
+  powerOrder: string[];         // seed: the posted order a new meter starts with
+  demandResponse: boolean;      // seed: whether a new meter starts enrolled
 }
 ```
 
 ⭐ **`feeder` + `powerBand` are the ENERGY meter** (energy build) — the same
 citation shape as `reach`, for the same reason. `ParcelApi.powerOf(path)` →
-`{ band, feeder, parcel }` (longest-prefix then inherit) is the consumption
-boundary: a thing draws power because its covering parcel's line is live, never
-by walking the interior. `ParcelRegistry.byFeeder` indexes them;
+`{ band, feeder, source, parcel, premises }` (longest-prefix then inherit) is
+the consumption boundary: a thing draws power because its covering parcel's
+line is live, never by walking the interior. `premises` is the extent of the
+first row on the walk that declares a band, a feeder or a source — the
+premises a meter belongs to. `ParcelRegistry.byFeeder` indexes them;
 `parcelsOnFeeder`/`citeFeeder` round it out. `off-grid` is a first-class
-declaration and `lint:power-posture` catches a premises that declares nothing.
+declaration and `lint:power-posture` catches a premises that declares nothing
+(a claim's `powerSource` counts as a supply, alone or beside a feeder).
 See [energy.md](./energy.md) for the grid the feeder node names.
+
+⭐ **`powerSource` is a premises' own power** (power-utility S11, 2026-12) —
+the `waterSource` twin: the template path of a thing answering the kernel
+`PowerSource` protocol (a windmill, panels, a mana converter). **Alone**, it
+is the premises' supply: no feeder, no utility, and it sheds its own posted
+order when that source runs short. **Beside a `feeder`**, it is a
+**backup**: the feeder carries the premises while its line is live and the
+utility has not shed it whole, and the source carries it otherwise. The
+kernel carries the string; the energy pack's grid stands the source up on
+use. ⭐ **`powerOrder` and `demandResponse` are seeds**, read once into a new
+meter: the appliance lines (template paths) a holder's order starts with and
+whether the premises starts enrolled in its utility's demand response. The
+live order and enrollment are the meter's, and **clear when the title
+changes hands** — consent is the holder's, not the building's. Empty and
+`false` on every shipped claim; nothing enrolls by default. ⭐ **The title
+holder is also the pen** the power bill reads: a premises whose holder is not
+the utility's owner is billed, one inside the utility's pen is not
+([energy.md § The midnight settle](./energy.md)).
 
 ⭐ **`reach` is a citation, not a derivation** (water build). Riparian
 right belongs to land that *fronts* water, and the obvious way to find

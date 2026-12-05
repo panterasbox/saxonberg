@@ -7,7 +7,6 @@ class: /platform/thing/Tool
 data:
   keywords: [mallet, beetle, maul]
   shortDescription: beech mallet
-  register: indefinite
   longDescription: >-
     A round beech head the size of a loaf on a short handle, its faces
     bruised soft from years of striking wood.

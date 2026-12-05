@@ -4,7 +4,6 @@ class: /platform/thing/Good
 data:
   shortDescription: carapace
   keywords: [carapace, shell, chitin]
-  register: indefinite
   longDescription: >-
     A crab's shell, emptied — stiff, lacquered chitin mottled green and rust.
   _materialPath: /stuff/idea/material/tissue/chitin

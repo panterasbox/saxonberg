@@ -1,7 +1,6 @@
-# `apps install <app>` naming an app the store does not have (aether-devices D3, stream arrival D21).
+# `apps install <app>` naming an app the store does not list (aether-devices D3, the Exchange build).
 facts:
-  device: thing
   app: text
   offered: text?
-says: "There is no app called '{{ app }}' for {{ device | item }}.{% if offered %} {{ offered }}{% endif %}"
+says: "The store lists no app called '{{ app }}'.{% if offered %} {{ offered }}{% endif %}"
 topic: act.deed

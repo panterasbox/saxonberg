@@ -6,7 +6,6 @@ data:
   key: duncan
   name: the cistern
   basin: duncan
-  branchesFrom: null
   water: { pH: 7.2, hardnessDgh: 8, nitrateMgL: 1 }
   clarityM: 2
   site: { latitudeDeg: 42 }

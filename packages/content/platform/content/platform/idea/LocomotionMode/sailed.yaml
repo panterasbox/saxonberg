@@ -5,12 +5,8 @@ data:
   name: sailed
   speed: 1.5
   noiseLevel: quiet
-  bodyProfile: upright
   groundContact: partial
   requiresBodyPlanMode: []
   requiresPosture: []
   costMultiplier: 0.6
-  passthrough: false
-  conveyanceMixin: null
-  enablementMixin: null
   medium: water

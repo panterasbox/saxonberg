@@ -130,13 +130,10 @@ export default class PipeRun extends PipeRunBase {
    */
   protected laying = false;
 
-  constructor() {
-    super();
-    this.fixedInPlace = true;
-    // The water standing in it is its interior — what freezes, and what a
-    // lead face leaches into.
-    this.interiorBulk = true;
-  }
+  public override fixedInPlace = true;
+  // The water standing in it is its interior — what freezes, and what a
+  // lead face leaches into.
+  public override interiorBulk = true;
 
   public getRunKind(): PipeRunKind {
     return this.runKind;

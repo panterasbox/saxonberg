@@ -22,6 +22,10 @@ import { MixinApi } from '../../../api/mixin';
 import EventRegistry from '../../../platform/idea/EventRegistry';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import type { StreamShowCore } from '@saxonberg/types';
+import { SecurityError } from '../../security/errors';
+import { ExecutionContextApi } from '../../../api/execution-context';
+import { CourtLogic } from '../../../platform/idea/api/CourtLogic';
+import { VoteLogic } from '../../../platform/idea/api/VoteLogic';
 
 class TestStreamer extends SaxonbergClientMixin(
   BroadcastMixin(ClientStateMixin(HasInteractiveMixin(Idea))),
@@ -212,6 +216,15 @@ describe('BroadcastMixin', () => {
     await flush();
     expect(shows.map((e) => e.show.phase)).toEqual(['starting', 'live']);
     expect(shows.every((e) => e.playerId === 'p-test')).toBe(true);
+  });
+
+  it('⭐ re-publishes the show for its overlay facts only when the court or the votes ask (P17)', async () => {
+    expect(() => s.republishShow()).toThrow(SecurityError);
+    for (const logic of [makeStuff(() => new CourtLogic()), makeStuff(() => new VoteLogic())] as Stuff[]) {
+      await ExecutionContextApi.runRoot(logic, 'test', async () => s.republishShow(), { acting: { system: 'test' } });
+    }
+    await flush();
+    expect(shows.filter((p) => (p as { factsMoved?: boolean }).factsMoved === true)).toHaveLength(2);
   });
 
   it('projects an allowlist — exactly the declared keys', () => {

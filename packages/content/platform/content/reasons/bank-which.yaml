@@ -1,0 +1,6 @@
+# `bank …` away from a counter with two banks' apps on your line (the
+# Exchange build): it never picks between two banks — it names them.
+facts:
+  banks: text
+says: "Which bank? Your line has apps for {{ banks }} — say `at <bank>`."
+topic: act.deed

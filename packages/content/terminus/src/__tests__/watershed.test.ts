@@ -41,7 +41,7 @@ import WatercourseCatalogue, {
   WATERCOURSE_CATALOGUE_PATH,
 } from '@saxonberg/content-water/src/idea/WatercourseCatalogue';
 import Conduit from '@saxonberg/content-water/src/thing/Conduit';
-import ControlStructure from '@saxonberg/content-water/src/thing/ControlStructure';
+import HydroStation from '@saxonberg/content-water/src/thing/HydroStation';
 import StorageNode from '@saxonberg/content-water/src/thing/StorageNode';
 
 const YEAR = 365 * 86_400;
@@ -284,7 +284,7 @@ describe('⭐ Terminus drinks and discharges into the same water', () => {
     const intake = data('world/terminus/wharfside/thing/city-intake.yaml');
     const outfall = data('world/terminus/wharfside/thing/city-outfall.yaml');
     expect(intake.reachRef).toBe(outfall.reachRef);
-    expect(intake.direction).toBe('supply');
+    expect(intake.direction ?? 'supply').toBe('supply'); // the engine default
     expect(outfall.direction).toBe('disposal');
   });
 
@@ -315,7 +315,7 @@ describe('⭐ Terminus drinks and discharges into the same water', () => {
   });
 
   it('the intake ships UNTREATED — treatment is what a town decides to buy', () => {
-    expect(data('world/terminus/wharfside/thing/city-intake.yaml').treatmentFactor).toBe(0);
+    expect(data('world/terminus/wharfside/thing/city-intake.yaml').treatmentFactor ?? 0).toBe(0); // the engine default
   });
 });
 
@@ -326,9 +326,9 @@ describe('⭐⭐ the Cold Fell aqueduct (D22 / acceptance 19)', () => {
    *
    * Both rows — the conduit and the house with the turbine on its last
    * drop — shipped with the water build and were propped in no location
-   * in the realm. `Feeder/terminus-main.yaml` names the house as its
-   * `source:`, the `ControlStructure` whose `isGenerating()` powers the
-   * city's whole feeder tree, so the grid cited a building that was not
+   * in the realm. `Feeder/terminus-main.yaml` names the house among its
+   * `sources:`, the power source the city's whole feeder tree draws on,
+   * so the grid cited a building that was not
    * standing. A grep for `aqueduct` over the entire terminus content
    * tree hit the two thing rows and no room.
    *
@@ -375,15 +375,20 @@ describe('⭐⭐ the Cold Fell aqueduct (D22 / acceptance 19)', () => {
 
   it('the surplus head DRIVES A GENERATOR, and the output rises with flow', () => {
     const d = data('world/terminus/wharfside/thing/aqueduct-house.yaml');
+    // ⭐ A HydroStation (power-utility D3): the control structure whose
+    // turbine feeds the grid, so the feeder can carry it.
+    expect(row('world/terminus/wharfside/thing/aqueduct-house.yaml').class).toBe(
+      '/system/water/thing/HydroStation',
+    );
     const house = makeStuff(() => {
-      const s = new ControlStructure();
+      const s = new HydroStation();
       s.setControlKind(d.controlKind as never);
       s.setReachRef(String(d.reachRef));
       s.setPassFraction(Number(d.passFraction));
       s.setHeadM(Number(d.headM));
       s.setGenerates(d.generates === true);
       return s;
-    }) as ControlStructure;
+    }) as HydroStation;
 
     expect(house.generationW(0.8)).toBeGreaterThan(0);
     expect(house.generationW(1.6)).toBeCloseTo(house.generationW(0.8) * 2, 3);
@@ -448,7 +453,7 @@ describe("⭐ Hinkley's is a HEAD problem, not a rights problem (D20 / D27)", ()
     // Its first real job, and nothing else about it changed: no
     // charter, no treasury, no seats. Water scarcity gave a paper
     // institution something to do; it did not charter a new authority.
-    expect(gov.charter).toBe('');
+    expect(gov.charter ?? '').toBe(''); // the engine default
     expect(gov.seats).toEqual([]);
   });
 });

@@ -9,7 +9,6 @@ class: /platform/thing/IceBlock
 data:
   shortDescription: lump of ice
   keywords: [ice, lump, ice-lump]
-  register: indefinite
   longDescription: |
     A lump of ice, clouded and dripping, the shape of whatever it froze in.
   _materialPath: /stuff/idea/material/bulk/ice

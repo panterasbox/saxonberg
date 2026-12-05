@@ -15,7 +15,6 @@ data:
   _address: terminus/hearts-delight/silk-house/walk
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 40000
-  ambientColorTemperature: 5800
   longDescription: |
     A short double row of mulberries kept low and wide, pollarded at shoulder height so a hand can strip them standing on the ground. In the corner a dense, prickly little oak grows by itself.
   coords: { x: -14, y: 3, z: 6 }

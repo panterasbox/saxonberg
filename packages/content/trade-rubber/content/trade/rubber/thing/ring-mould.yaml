@@ -8,14 +8,11 @@ class: /platform/thing/Mould
 data:
   shortDescription: ring mould
   keywords: [mould, mold, ring-mould, "ring mould", "ring mold", "packing mould"]
-  register: indefinite
   longDescription: >-
     A small bronze ring-cavity the size of a pump's plunger, for casting a packing cup.
   interiorBulk: true
   interiorCapacity: 2
-  closure: liquidTight
   castTemplate: /trade/rubber/thing/packing
-  reusable: true
   discipline: chemistry
   gradeBand: fine
   _materialPath: /stuff/idea/material/alloy/bronze

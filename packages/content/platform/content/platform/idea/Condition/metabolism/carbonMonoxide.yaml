@@ -20,7 +20,6 @@ data:
   resolution:
     by: fresh-air
   observableSigns: [flushed, dizzy, confused]
-  contagion: null
   toxinBehavior:
     toxinType: carbonMonoxide
     absorptionRate: 1

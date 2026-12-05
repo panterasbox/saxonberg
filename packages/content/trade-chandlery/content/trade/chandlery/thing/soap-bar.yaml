@@ -4,7 +4,6 @@ class: /trade/chandlery/thing/SoapBar
 data:
   shortDescription: bar of soap
   keywords: [soap, bar, "bar of soap", "soap bar"]
-  register: indefinite
   longDescription: >-
     A rough-cut block of pale soap, square at the ends where the wire
     went through it.

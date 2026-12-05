@@ -15,6 +15,7 @@ data:
   call: rota
   positions:
     - key: cobbler
+      hiring: on-the-spot
       noun: cobbler
       label: at the last
       wageRate: 4

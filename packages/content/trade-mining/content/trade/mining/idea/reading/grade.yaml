@@ -20,10 +20,8 @@
 class: /trade/mining/idea/reading/GradeReading
 data:
   channel: grade
-  kind: fact
   scope: [subject, here]
   discipline: geology
-  instrument: ""
   handTool: field-identification
   eyeCeiling: novice
   bench: assay-scale

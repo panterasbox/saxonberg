@@ -6,7 +6,6 @@
 # ⚠ The atmosphere stays the universe's air: what a body is IN under the
 # water is answered per occupant by `BiomeApi.mediumFor` (the band says
 # water), never by a room tag.
-class: /platform/idea/Biome
 extends: /stuff/idea/biome/universe
 data:
   name: under-water

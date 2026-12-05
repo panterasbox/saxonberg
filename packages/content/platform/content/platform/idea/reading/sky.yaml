@@ -9,11 +9,8 @@
 class: /platform/idea/reading/SkyReading
 data:
   channel: sky
-  kind: fact
   scope: [subject, here]
   discipline: awareness
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     the season, the hour, and when the moon will be full
   stakes: >-

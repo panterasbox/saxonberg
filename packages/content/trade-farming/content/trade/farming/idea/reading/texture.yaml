@@ -13,7 +13,6 @@
 class: /trade/farming/idea/reading/TextureReading
 data:
   channel: texture
-  kind: fact
   scope: [here]
   discipline: soil-science
   instrument: digging

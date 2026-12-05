@@ -5,7 +5,6 @@ class: /platform/thing/Fitting
 data:
   shortDescription: tool rail
   keywords: [rail, "tool rail", hooks, bar]
-  register: indefinite
   longDescription: >
     A square iron bar held off the wall on two brackets, with S-hooks
     slid along it. Whatever hangs here is where a hand can find it

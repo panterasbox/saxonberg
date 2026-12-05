@@ -686,17 +686,6 @@ function walkAugmentedModalities(viewer: Stuff): Modality[] {
     }
   };
   addGrants(MixinApi.getActiveMixins(viewer));
-  // Hosted-update modality grants (the single generalization point —
-  // the augment-contribution walks include a host's apps
-  // alongside its slot occupants). No update grants a modality in v1
-  // (comms grants none; attunement does), so this is substrate-only —
-  // it proves the symmetry without changing behavior today. `isAether`
-  // narrows the viewer to an `AetherHost`, so no cast is needed.
-  if (MixinApi.isAetherHost(viewer)) {
-    for (const u of viewer.getHostedApps()) {
-      addGrants(MixinApi.getActiveMixins(u));
-    }
-  }
   const out: Modality[] = [];
   for (const name of grants) {
     try {
@@ -1818,10 +1807,12 @@ function reachOf(actor: Stuff, opts?: ReachOptions): Reached[] {
   const push = (stuff: Stuff, pool: ReachPool): void => {
     if (want(pool)) out.push({ stuff, pool });
   };
-  // The apps an implant hosts are on the person with it.
-  const pushHosted = (host: Stuff): void => {
-    if (!MixinApi.isAetherHost(host)) return;
-    for (const u of host.getHostedApps()) {
+  // The person's apps are on the person with them. (Whether a credential
+  // may be PRESENTED is the wallet's own answer — `presentCredential` —
+  // never this pool's layout.)
+  const pushHosted = (person: Stuff): void => {
+    if (!MixinApi.isAetherHost(person)) return;
+    for (const u of person.getHostedApps()) {
       if (u !== actor) push(u, 'attached');
     }
   };
@@ -1844,7 +1835,6 @@ function reachOf(actor: Stuff, opts?: ReachOptions): Reached[] {
     for (const occ of occupied.values()) {
       if (inContents.has(occ.stuffId)) continue;
       push(occ, want('attached') ? 'attached' : 'inventory');
-      if (want('attached')) pushHosted(occ);
     }
     if (MixinApi.isContainer(actor)) {
       // ⭐ The carried tree is the container's own read (breadth-first,
@@ -1859,7 +1849,6 @@ function reachOf(actor: Stuff, opts?: ReachOptions): Reached[] {
         const pool: ReachPool =
           occupied.has(stuff.stuffId) && want('attached') ? 'attached' : 'inventory';
         push(stuff, pool);
-        if (want('attached')) pushHosted(stuff);
       }
     }
   }

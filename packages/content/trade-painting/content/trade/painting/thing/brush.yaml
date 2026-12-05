@@ -5,7 +5,6 @@ class: /platform/thing/Brush
 data:
   shortDescription: brush
   keywords: [brush, "paint brush", paintbrush]
-  register: indefinite
   longDescription: >-
     A stout round brush of hog bristle set in a beech handle, the bristles
     worn to a slant by somebody's habit of hand.

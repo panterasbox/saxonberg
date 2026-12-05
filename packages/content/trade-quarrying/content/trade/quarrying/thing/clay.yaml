@@ -18,7 +18,6 @@ class: /trade/quarrying/thing/Clay
 data:
   keywords: [clay, lump]
   shortDescription: lump of clay
-  register: indefinite
   longDescription: >-
     A heavy lump of clay, cool and slick, holding the shape of the spade
     that cut it.

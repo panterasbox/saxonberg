@@ -6,7 +6,6 @@ class: /trade/sericulture/thing/ReelingTool
 data:
   shortDescription: reeling basin
   keywords: [basin, "reeling basin", reel, croissure]
-  register: indefinite
   longDescription: |
     A wide copper basin on a stand, steam lifting off the water in it, and behind it a great slatted reel on a treadle with a croissure of glass eyes between the two.
   capabilities:

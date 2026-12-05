@@ -171,6 +171,13 @@ size rule, a protocol, a document kind — the plan **lists every feature that r
 smelter fuel and tidal mud; size-and-carrying broke reeling and a login restore — all found only by the soak lane,
 after merge.
 
+⭐ **A class that gains a mixin changes which walks reach it** (2026-12-04): giving `Lamp` `AdornmentMixin` moved
+lanterns out of every room's `getContents()`, and three walks (the fire tick, the room's verbs, the air pass) missed
+them — found by the drive, the walk and the audit, never the plan. So when a host gains a composition that changes
+where it LIVES (contents vs fixtures, a container vs a place), the census lists the walks over the old home.
+⭐ And when a value moves off rows (a class default, a kind), the census lists the **row queries** of that field
+(review question P20).
+
 ## ⭐⭐⭐ Convergence and divergence
 
 The owner asks this of every plan before the build (2026-11-28: *"what's

@@ -13,6 +13,7 @@ data:
     parcel: /world/testbed
   positions:
     - key: teller
+      hiring: on-the-spot
       noun: teller
       label: working the testbed counter
       wageRate: 5

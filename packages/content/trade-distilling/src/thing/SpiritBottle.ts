@@ -1,5 +1,5 @@
 /**
- * SpiritBottle — the distilling trade's stock vessel: `Bottle` with the
+ * SpiritBottle — the distilling trade's stock vessel: `Package` with the
  * spirits preset. 0.75 L, **sealed** (a capped spirit keeps — the pour
  * verbs ask `isOpen()`), keywords `bottle` + `spirit`. Every floor row in
  * this pack and its annexes (`/corpo/veshko`'s Volk, `/corpo/hollis`'s
@@ -10,9 +10,9 @@
  * the file IS the path).
  */
 
-import Bottle from '@saxonberg/server/mud/platform/thing/Bottle';
+import Package from '@saxonberg/server/mud/platform/thing/Package';
 
-export default class SpiritBottle extends Bottle {
+export default class SpiritBottle extends Package {
   constructor() {
     super();
     this.setClosure('sealed');

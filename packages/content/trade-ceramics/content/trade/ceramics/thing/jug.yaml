@@ -4,7 +4,6 @@ class: /trade/ceramics/thing/ClayVessel
 data:
   shortDescription: jug
   keywords: [jug, pitcher]
-  register: indefinite
   longDescription: >-
     A tall clay jug, about three pints, with a lip for pouring and a seat
     for a handle.

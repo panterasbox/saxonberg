@@ -6,7 +6,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: copper mash tun
   keywords: [tun, "mash tun", copper, mash]
-  register: indefinite
   longDescription: |
     A squat copper tun with a perforated false bottom and a long mash paddle worn smooth.
   capabilities:

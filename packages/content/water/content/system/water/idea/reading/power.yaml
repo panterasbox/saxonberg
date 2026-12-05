@@ -7,7 +7,6 @@
 class: /system/water/idea/reading/PowerReading
 data:
   channel: power
-  kind: fact
   scope: [subject]
   # ⭐⭐ Restored from the retired per-channel arg spec, which read
   # `requires: TangibleMixin`. One flat `analyze` view cannot carry a
@@ -18,8 +17,6 @@ data:
   # include `millrace`, instead of the weir standing in it.
   subjectRequires: [TangibleMixin]
   discipline: physics
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     whether this reach will drive a mill, and how big a one
   stakes: >-

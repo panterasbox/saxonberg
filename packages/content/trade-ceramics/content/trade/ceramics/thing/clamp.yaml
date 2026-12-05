@@ -9,7 +9,6 @@ data:
   # ⚠ Never `brick`/`bricks` (`put bricks in clamp` would bind the clamp)
   # nor `stack` (the brick stack beside it is the counter).
   keywords: [clamp, "brick clamp"]
-  register: indefinite
   longDescription: >-
     A long low stack of green bricks set in open courses over fire channels
     packed with coal and breeze, the whole cased in old bricks and clay.

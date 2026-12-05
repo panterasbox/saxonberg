@@ -1,6 +1,9 @@
-# The phone's battery is empty (aether-devices D8).
+# The carrier that would show your line is dead (aether-devices D8, the Exchange build): the app, the link that broke, the fix.
 facts:
+  app: text?
+  carrier: text?
+  why: text?
   kept: text?
   cap: text?
-says: "Your phone is dead — charge it.{% if kept %} Held — it goes when you can send.{% endif %}{% if cap %} You are already holding {{ cap }} — this one was not kept.{% endif %}"
+says: "{% if app %}{{ app }}{% else %}That{% endif %} can't reach your line: your {{ carrier }} is dead. Charge it.{% if kept %} Held — it goes when you can send.{% endif %}{% if cap %} You are already holding {{ cap }} — this one was not kept.{% endif %}"
 topic: speech.comms

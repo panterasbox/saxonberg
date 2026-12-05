@@ -4,7 +4,7 @@
 # water's version of taking from the hand, and the reason it is the one
 # a bowl can hold and a name can be given to. Its handling ceiling is
 # where a fish stops being wild.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/fish
 data:
   smells: [{ aroma: /base-library/aromas/flesh/fish, strength: 30 }]
   binomial: Cyprinus carpio
@@ -25,7 +25,6 @@ data:
   reproductiveMode: sexual
   adultMass: 2.5
   stature: 0.5
-  lifespanMin: 0
   lifespanMax: 30
   ageCurve: { weanedAt: 30, matureAt: 1200, agedAt: 8000, senescentAt: 10000 }
   circadianBand: crepuscular

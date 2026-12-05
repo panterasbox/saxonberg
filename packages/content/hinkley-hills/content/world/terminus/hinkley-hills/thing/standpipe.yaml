@@ -9,7 +9,6 @@ class: /platform/thing/WaterFixture
 data:
   shortDescription: standpipe
   keywords: [standpipe, tap, pipe, spigot, water]
-  register: indefinite
   longDescription: |
     A galvanised pipe standing out of the grass with a brass tap on top of it, dripping slightly and greening the ground beneath. It was here before the fence was.
   interiorBulk: true

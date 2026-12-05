@@ -7,7 +7,6 @@ class: /platform/thing/MendingTool
 data:
   shortDescription: sewing kit
   keywords: [sewing-kit, kit, sewing, needle, awl, thread]
-  register: indefinite
   longDescription: |
     A canvas roll of needles, waxed thread, an awl, and patience. Everything soft that tears, this mends.
   capabilities:

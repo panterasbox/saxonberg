@@ -37,7 +37,6 @@ data:
   # Daylight through the open front doors plus the counter lamps — the
   # brightest interior in the building. `bright` (60-200 lux).
   ambientIntensity: 80
-  ambientColorTemperature: 5500
   coords:
     x: 0
     y: 1

@@ -1,0 +1,7 @@
+# A priced app with no Exchange in this world to sell it (the Exchange build):
+# a world with no Exchange pack has session lines — free apps install, nothing
+# is sold.
+facts:
+  app: text?
+says: "{% if app %}{{ app }} is a paid app, and{% else %}This is a paid app, and{% endif %} there is no Exchange here to sell it."
+topic: act.deed

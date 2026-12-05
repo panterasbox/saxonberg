@@ -5,16 +5,14 @@
 # plus a toxin dose injected past digestion onto the metabolism burden.
 # `hidden` (requirement 4): a walking novice springs it, a sneaking one
 # notices and steps around it (the care-speed demonstrator's walk/sneak case).
-class: /platform/thing/Trap
+class: /platform/thing/Hazard
 data:
   shortDescription: needle-slotted dart plate
   keywords: [dart, needle-slotted, plate]
-  register: indefinite
   longDescription: |
     A flagstone rigged over a spring: tread it and a poisoned needle drives up through a slot no wider than a straw. The venom is old but not dead.
   concealment: hidden
   concealmentHint: one flagstone sits a hair proud, ringed by a too-clean seam
-  trigger: traversal
   delivery:
     channel: point
     energy: 2

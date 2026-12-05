@@ -2,7 +2,6 @@
 class: /platform/idea/Discipline
 data:
   key: printing
-  channel: skill
   label: Printing
   iscedf: "0211"
   description: >-

@@ -9,9 +9,7 @@ class: /trade/sericulture/thing/Cocoons
 data:
   shortDescription: cocoon
   keywords: [cocoons, cocoon]
-  register: indefinite
   longDescription: |
     Smooth oval cocoons, a little longer than a thumbnail, light as paper and faintly fluffy at the ends.
   _materialPath: /trade/sericulture/idea/material/cocoon-shell
   mass: 0.002
-  gradeBand: fair

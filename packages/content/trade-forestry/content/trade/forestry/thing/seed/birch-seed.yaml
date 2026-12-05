@@ -6,7 +6,6 @@ class: /platform/thing/Seed
 data:
   shortDescription: birch seed
   keywords: [seed, birch, "birch seed", catkin]
-  register: indefinite
   longDescription: |
     A papery winged seed out of a catkin, light enough to blow off your palm.
   # ⚠ Stated, because `lint:mass` counts a tangible row that does not.

@@ -1075,7 +1075,11 @@ included) → the mover's
 2. **State change:** `ContainmentApi.move(mover, destination)` —
    which fires its own containment-layer hooks (`canMove` /
    `canRemoveContainable` / `canAddContainable` / etc.).
-3. **Arrival narration:** `announceArrival(destination, exit)`.
+3. **Arrival narration:** `announceArrival(destination, exit, mode?)` —
+   the crossing's pace rides its own frame as `meta.pace` (organism-sleep
+   D10), so the place's sensors are exactly who hear how it came: a light
+   sleeper wakes to a walk or a run, not to a sneak
+   ([sleep.md § Asleep](./sleep.md)). `teleport` passes no pace.
 4. **Conveyance ripple:** for each occupant of the mover's slots,
    `traverse(exit, mode, { carriedBy: mover })` if Mobile+Containable
    (carried: no cascade, no flee, no exertion), else
@@ -1528,3 +1532,70 @@ One drip: `Containable.dripSlots()` (in → on → the floor) and
 `Bulkable.passesDripsThrough()` lets a mould's open foot hand on;
 `GivenUpSlot` lets a solid give up liquid through the one transfer. See §
 What is under it — the drip.
+
+## Pitfalls
+
+Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
+
+### A walk over "what is in this room" that forgets its fixtures
+> **ap** · reach `local:spatial` · guard `judgment` · caught `drive` · live
+> **Rule:** A fixture (an adornment on a place) is not in `getContents()`; every walk over a room's things decides about `getFixtures()` too.
+
+**Don't** walk a room's `getContents()` and assume you have seen everything in it. An adornment (a hung lamp, a sconce,
+a wall screen, the room's own floor) lives in the place's fixtures, not its contents. **Do** decide, for every
+room-wide walk, whether fixtures belong: a fire tick, a light or air computation, the verbs a room offers, a flash's
+victims. And when a class gains `AdornmentMixin`, list the walks that will now miss it.
+
+*Evidence:* thing-rows !776 hung ten lanterns as adornments. Three walks missed them, each found separately: the fire
+tick never burned their oil (drive), the room offered no `light`/`douse` (walk), and the CO₂ and smothering pass
+skipped them (`/finalize` audit). And the fix for the verbs first over-reached: the room's own floor is an
+adornment too, so it began offering `pour` and `fill` in every room; the walk is narrowed to fixtures that are not
+fixed in place.
+
+### A movement veto where you mean "a person can't pick that up"
+> **ap** · reach `local:spatial` · guard `judgment` · caught `review` · live
+> **Rule:** Don't override canMove to stop carrying — set fixedInPlace and let the taking verb refuse; canMove is for class invariants.
+
+**Don't** stop an object being carried off by overriding `canMove` —
+the pre-move veto that fires inside `ContainmentApi.move`. **Do** mark
+it `fixedInPlace` and let the verb that models *a person taking a thing*
+refuse.
+
+```ts
+// WRONG — the lowest-level veto in the system, standing in for a
+// capability test. It fires inside the chokepoint that a remodel, a
+// `place`, a room rebuild and an author rearranging scenery all use, so
+// it says the move is IMPOSSIBLE rather than that this actor may not
+// make it. It also takes no actor, so it could not tell the difference
+// even if it wanted to. And it is class-level: a screen standing on a
+// counter is the same class, and this can never say so.
+canMove(to: (Stuff & Container) | null): VetoResult {
+  if (to === null || to instanceof Location) return { ok: true };
+  return { ok: false, reason: 'mounted' };
+}
+
+// RIGHT — a persistent, authorable fact about THIS object, read by the
+// verb that models taking. `get` refuses; everything else still moves it.
+this.fixedInPlace = true;   // or the row authors it
+```
+
+The general shape: **a veto at a chokepoint answers "can this happen at
+all"; a capability test on a verb answers "may this actor do it".**
+Reaching for the first when you mean the second is easy, because the
+chokepoint is the one place you are certain every path goes through —
+which is exactly why a policy planted there catches every path that
+isn't a player.
+
+Mounted is not immovable. The tell is a veto whose reason is a *fact
+about the object* (`'mounted'`, `'bolted down'`, `'too heavy'`) rather
+than about the operation: a fact about the object is state, and state
+belongs in a field the row can author. A retired wall-screen class's `canMove` was the tree's
+only production override, found in the libations review; `canMove` now
+has no production users and stays for genuine class invariants. See
+[spatial.md](./spatial.md) § *`canMove` is a class invariant*.
+
+Structural invariants are the case that *does* belong at the chokepoint
+— an attached `Adornment` throws rather than sliding into a container's
+`getContents()`, because it lives in the host's `getFixtures()` tier and
+the move would corrupt two-tier bookkeeping. That is the data model
+refusing to be made inconsistent, not a policy about who may act.

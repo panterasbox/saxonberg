@@ -139,7 +139,7 @@ describe('fieldMetaEntries', () => {
       };
     `);
     expect(entries.get('_defaultTemperature')).toEqual({ inherit: 'never' });
-    expect(entries.get('props')).toEqual({ inherit: 'by-entry' });
+    expect(entries.get('props')).toEqual({ inherit: 'by-entry', stateBearing: true });
     expect(entries.get('plain')).toEqual({});
   });
 });

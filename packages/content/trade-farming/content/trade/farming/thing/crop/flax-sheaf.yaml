@@ -10,19 +10,16 @@
 # is carried by `CraftedMixin` through the retting pit's transfer seam,
 # through scutching, spinning and weaving, to the bolt — the shipped
 # weakest-link rule, with nothing new to carry it.
-class: /platform/thing/GradedReceptacle
+extends: /trade/farming/thing/sheaf
 data:
   shortDescription: sheaf of flax straw
   keywords: [sheaf, flax, straw, bundle]
-  register: indefinite
   longDescription: |
     A waist-high bundle of flax stems tied twice, cut low so the fibre runs the whole length. Stiff, pale, and no use whatever until something has rotted the glue out of it.
   _materialPath: /stuff/idea/material/textile/linen
   mass: 4
   # ⚠ LITRES — the bulk substrate is volumetric throughout. Eight
   # litres of loose straw is about a sheaf you can get your arms round.
-  interiorBulk: true
   interiorCapacity: 8
   interiorMaterial: /trade/farming/idea/material/flax-straw
   interiorAmount: 6
-  closure: open

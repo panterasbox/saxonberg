@@ -3,7 +3,6 @@ class: /platform/thing/CraftVessel
 data:
   shortDescription: oil jar
   keywords: [jar, oil-jar, oil]
-  register: indefinite
   longDescription: A stoneware jar with a narrow neck and a wooden bung, its shoulder dark with old oil.
   category: oil-jar
   interiorBulk: true

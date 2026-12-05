@@ -5,7 +5,6 @@ class: /platform/thing/CraftVessel
 data:
   shortDescription: wort bucket
   keywords: [bucket, pail, "wort bucket", wort]
-  register: indefinite
   longDescription: A deep steel pail, sticky at the rim.
   category: wort-bucket
   interiorBulk: true

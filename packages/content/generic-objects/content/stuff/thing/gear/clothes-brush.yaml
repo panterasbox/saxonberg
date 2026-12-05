@@ -4,7 +4,6 @@ class: /platform/thing/SweepingTool
 data:
   shortDescription: clothes brush
   keywords: [brush, "clothes brush", "clothes-brush"]
-  register: indefinite
   longDescription: A stiff-bristled brush set in a beech back, worn smooth where the hand holds it.
   capabilities: [brushing]
   _materialPath: /stuff/idea/material/wood/beech

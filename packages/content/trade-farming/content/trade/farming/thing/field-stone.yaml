@@ -6,11 +6,10 @@
 # stacked at the edge because there was nowhere else to put them. Zero
 # waste, and the fencing a holding needs anyway comes out of the job it
 # already had to do.
-class: /platform/thing/Provision
+class: /platform/thing/Lump
 data:
   shortDescription: heap of field stone
   keywords: [stone, stones, field-stone, rubble, heap, field]
-  register: indefinite
   longDescription: >-
     Rough grey stone off the ground it was in, every piece a different
     size and none of them square. It is heavy out of all proportion to

@@ -176,7 +176,7 @@ describe('⭐⭐ a second mining town needs zero pack code', () => {
     // refused this; `tool: lamp` would have made a bed of mushrooms a
     // tool, which it is not.
     const fixture = row('content/world/terminus/rejection/thing/glowcap-fixture.yaml');
-    expect(fixture.class).toBe('/platform/thing/equipment/PortableLight');
+    expect(fixture.class).toBe('/platform/thing/ColdLight');
     expect((fixture.data!.emittedIntensity as number)).toBeGreaterThan(0);
     const species = row(
       'content/stuff/idea/species/fungi/basidiomycota/agaricales/mycenaceae/mycena/lucifera.yaml',
@@ -453,6 +453,6 @@ describe('the venue itself', () => {
     expect(ore.class).toBe('/trade/mining/thing/Ore');
     // A row that authored a grade would be a second source of truth for a
     // number the deposit already knows.
-    expect(ore.data!.grade).toBe(0);
+    expect(ore.data!.grade ?? 0).toBe(0); // the engine default
   });
 });

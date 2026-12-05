@@ -13,6 +13,7 @@ import { CommandApi, type CommandContext } from '../../../../../api/command';
 import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
 import { ModerationApi, type ActDone, type BanEvidence } from '../../../../../api/moderation';
 import { StuffApi } from '../../../../../api/stuff';
+import { MessageApi } from '../../../../../api/message';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import { makeStuff, makeStuffAtPath } from '../../../../../lib/security/__tests__/test-setup';
 
@@ -80,5 +81,35 @@ describe('mod ban / mod mute — the options, and the yes', () => {
     await run(ban, { who: 'iffy', account: true });
     expect(asked).toHaveLength(1);
     expect(ModerationApi.act).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('a sentence, in the seat\'s words (hiring audit)', () => {
+  function capture(): string[] {
+    const said: string[] = [];
+    const chain = {
+      topic: () => chain,
+      toSelf: (m: unknown) => (said.push(String(m)), chain),
+      toPeers: () => chain,
+      send: () => undefined,
+    };
+    vi.spyOn(MessageApi, 'scene').mockReturnValue(chain as never);
+    return said;
+  }
+
+  it('⭐ says it is a sentence — nobody reviews it after; the jury entered it', async () => {
+    vi.mocked(ModerationApi.act).mockResolvedValue({ ...done, class: 'sentence' } as ActDone);
+    vi.spyOn(ModerationApi, 'evidence').mockResolvedValue({ ...evidence, confirm: false });
+    const ban = capture();
+    await run(makeStuff(() => new ModBanController()), { who: 'iffy', account: true });
+    expect(ban.join('\n')).toMatch(/Recorded as a sentence\.\n/);
+    expect(ban.join('\n')).not.toMatch(/reviewed/);
+    vi.restoreAllMocks();
+    vi.spyOn(ModerationApi, 'twitchOffer').mockResolvedValue(null);
+    vi.spyOn(ModerationApi, 'act').mockResolvedValue({ ...done, act: 'mute', class: 'sentence' } as ActDone);
+    const mute = capture();
+    await run(makeStuff(() => new ModMuteController()), { who: 'iffy' });
+    expect(mute.join('\n')).toMatch(/Recorded as a sentence\.\n/);
+    expect(mute.join('\n')).not.toMatch(/reviewed/);
   });
 });

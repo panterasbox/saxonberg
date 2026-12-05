@@ -81,12 +81,12 @@ describe('⭐⭐⭐ the brine meets the pan by TAG', () => {
 
   it('the pan is a MaturingMixin vessel and the hearth is the heat', () => {
     // ⚠ The mechanism is on the VESSEL, not on the fire — which is why
-    // the pan in a lit hearth reconciles on read and nothing drives it.
+    // the pan on a lit hearth reconciles on read and nothing drives it.
     // ⭐ (ceramics W8) A `SaltPan`: maturing AND a mold, the crop kept.
     const pan = row(`${QUARRYING}thing/salt-pan.yaml`);
     expect(pan.class).toBe('/trade/quarrying/thing/SaltPan');
     const hearth = row(`${QUARRYING}thing/brine-hearth.yaml`);
-    expect(hearth.class).toBe('/platform/thing/Oven');
+    expect(hearth.class).toBe('/platform/thing/Hearth');
   });
 });
 
@@ -223,7 +223,9 @@ describe('the labour pool is content, and the hands have no brain', () => {
     for (const who of ['roustabout-a', 'roustabout-b']) {
       const d = data(`${REJECTION}agent/${who}.yaml`);
       expect(d.behaviors).toBeUndefined();
-      expect(d.lifecycleState).toBe('alive');
+      // Alive is the person kind's, inherited — not restated (agent-rows W2).
+      expect(d.lifecycleState).toBeUndefined();
+      expect(row(`${REJECTION}agent/${who}.yaml`).extends).toBe('/stuff/agent/person');
     }
   });
 
@@ -249,7 +251,7 @@ describe('the labour pool is content, and the hands have no brain', () => {
     // concern, and the mint adds it.
     expect(positions[0]!.headcount).toBeUndefined();
     // ⚠ Empty on purpose — overlaid at mint from whoever sited the hole.
-    expect(seed.banksAt).toBe('');
+    expect(seed.banksAt ?? '').toBe(''); // the engine default
   });
 
   it('⭐ the MINT adds the headcount, and reads the seat off the seed', () => {

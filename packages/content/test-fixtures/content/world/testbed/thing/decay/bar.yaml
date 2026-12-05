@@ -6,7 +6,6 @@ class: /platform/thing/Assembly
 data:
   shortDescription: iron bar
   keywords: [bar, "iron bar"]
-  register: indefinite
   longDescription: A plain bar of iron for the testbed.
   _materialPath: /stuff/idea/material/element/iron
   mass: 10

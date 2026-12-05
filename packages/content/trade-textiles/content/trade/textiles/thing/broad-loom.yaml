@@ -7,7 +7,6 @@ class: /trade/textiles/thing/Loom
 data:
   shortDescription: broad loom
   keywords: [broadloom, broad-loom, loom, wide, broad]
-  register: indefinite
   longDescription: |
     Twice the width of the hand loom and built like a barn, with a bench long enough for two. One throws, one catches, and neither of them talks much.
   capabilities:

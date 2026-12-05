@@ -16,7 +16,6 @@ data:
   resolution:
     by: antitoxin
   observableSigns: [nauseous, cramping, sweating]
-  contagion: null
   toxinBehavior:
     toxinType: ptomaine
     absorptionRate: 4

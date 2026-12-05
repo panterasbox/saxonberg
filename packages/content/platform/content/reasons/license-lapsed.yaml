@@ -1,0 +1,7 @@
+# An app whose subscription is past its term (the Exchange build): still on
+# your line, refusing until renewed — `apps install` renews it.
+facts:
+  app: text
+  listing: text
+says: "Your {{ app }} subscription lapsed — renew it with `apps install {{ listing }}`."
+topic: act.deed

@@ -8,7 +8,6 @@
 class: /platform/idea/Discipline
 data:
   key: pottery
-  channel: skill
   label: Pottery
   iscedf: "0722"
   description: >-

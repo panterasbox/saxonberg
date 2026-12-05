@@ -75,7 +75,33 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 119 (cast-in-winter, 2026-11-29; a test-only ratchet, auto-approved):
 // the blocking and soak drives stand in the Hearts Delight dairy (its byre
 // and herd are the build's subject, requirements step 1) and pin Terminus.
-export const WIRE_CONTENT_CEILING = 119;
+// → 120 (agent-rows, 2026-11-30; a test-only ratchet, auto-approved):
+// `agent-rows-content` reads the rows the build re-parented where they
+// stand — the lounge bar's staff (the reference venue), the Hearts Delight
+// dairywoman, the newbie-wilds mule and the Hollow Mere frog (requirements
+// steps 1, 2, 3, 10). Everything the scaffold can stand in for is in
+// `agent-rows.dirty`.
+// → 121 (place-rows, 2026-12-01; a test-only ratchet, auto-approved):
+// `place-rows.dirty.wire.test.ts` drives the shipped rooms that build
+// re-parented — the sugar house's curing house, the farmstead yard, the
+// steading yard, the rubber works floor — because the rows themselves are
+// its subject: the scaffold has no copy of a rebuilt shipped room to read.
+// → 122 (hiring W2, after the agent-rows and place-rows merges, 2026-12-01; a test-only ratchet, auto-approved):
+// `hiring.dirty` step 13 is the bar's own (requirements: *at the bar,
+// NPC-run, `job apply` hires on the spot*) — the scaffold has no house run
+// by somebody who is not a player, and the bar is the reference venue.
+// Every other hiring step stands in the testbed.
+// power-utility (2026-12-03): +3 — the blocking, hundredth and soak drives name Terminus content (the
+// general store, the infirmary, the goods yards, the avenue pole); a test-only ratchet move.
+// → 123 (thing-rows W10, 2026-12-03; a test-only ratchet, auto-approved):
+// `thing-rows.dirty` drives the shipped thing rows that build moved — the
+// silk house lantern, the lavoir copper, the sugar arch, the creamery's
+// closed firebox, the ferry bell, the campus handcart, the dorm bed —
+// because the rows themselves are its subject; every step the scaffold can
+// stand in for (the flask, the fuel, the trap, the part, raw matter,
+// garments) stands in the testbed.
+// → 126 when the two met (122 + power-utility 3 + thing-rows 1).
+export const WIRE_CONTENT_CEILING = 126;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

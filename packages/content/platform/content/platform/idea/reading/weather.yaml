@@ -5,11 +5,8 @@
 class: /platform/idea/reading/WeatherReading
 data:
   channel: weather
-  kind: fact
   scope: [subject, here]
   discipline: awareness
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     what the sky is about to do, and whether the work can wait
   stakes: >-

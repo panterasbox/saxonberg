@@ -24,7 +24,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: brass photometer
   keywords: [photometer, brass]
-  register: indefinite
   longDescription: A small brass instrument with a calibrated dial that reads light intensity in lux. Aim it at a location, take a measurement.
   capabilities: [photometry]
   mass: 0.4

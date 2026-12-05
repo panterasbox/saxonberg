@@ -12,7 +12,6 @@ class: /platform/thing/equipment/Projectile
 data:
   shortDescription: arrow
   keywords: [arrow, arrows, shaft]
-  register: indefinite
   longDescription: >
     A straight ash shaft, goose-fletched in three, with a narrow bodkin
     head filed to a point.

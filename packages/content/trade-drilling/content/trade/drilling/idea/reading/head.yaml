@@ -22,7 +22,6 @@
 class: /trade/drilling/idea/reading/HeadReading
 data:
   channel: head
-  kind: fact
   scope: [subject]
   discipline: physics
   instrument: gauging

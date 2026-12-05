@@ -16,5 +16,4 @@ data:
   _materialPath: /stuff/idea/material/textile/linen
   registerPrefix: /platform/ships/terminus-city
   registerTitle: the register of ships of the City of Terminus
-  markForm: inked
   mass: 4

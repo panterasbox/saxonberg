@@ -5,6 +5,5 @@ class: /platform/thing/Provision
 data:
   shortDescription: twist of fish food
   keywords: [crumbs, feed, fish-food, food, twist]
-  register: indefinite
   _materialPath: /stuff/idea/material/food/trail-ration
   mass: 0.02

@@ -1,0 +1,9 @@
+# Told to an appointing authority who is signed in when an application for
+# one of their jobs is filed (hiring D5) — the transcript's words.
+facts:
+  who: text
+  ad: text
+  jobs: text
+  n: number
+says: "{{ who }} applied through {{ ad }}: {{ jobs }}. (`house application {{ n }}`)"
+topic: system

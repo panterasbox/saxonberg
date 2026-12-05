@@ -7,7 +7,6 @@ data:
   costume:
     - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   name: Ada Fenn
   keywords: [ada, fenn, outfitter]
   shortDescription: outfitter

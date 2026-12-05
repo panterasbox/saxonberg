@@ -12,11 +12,10 @@
 # not here. Authoring a sack of lime nobody makes would be the *missing
 # enabling data fails closed and silent* trap, which this repo has been
 # bitten by twice.
-class: /platform/thing/Provision
+class: /platform/thing/Lump
 data:
   shortDescription: barrowload of marl
   keywords: [marl, clay, calcareous-clay, barrowload]
-  register: indefinite
   longDescription: >-
     Pale grey-white clay, greasy to the touch and studded with the
     broken shells of something that lived here a very long time ago. It

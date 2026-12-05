@@ -12,13 +12,10 @@
 class: /platform/idea/reading/PaintReading
 data:
   channel: paint
-  kind: fact
   scope: [subject]
   subjectRequires: [FacedMixin, DurableMixin]
-  discipline: ""
   instrument: gauging
   instrumentNoun: a rule or a gauging rod
-  eyeCeiling: expert
   improves: >-
     how much paint to buy before you start a job, and what to charge for it
   stakes: >-

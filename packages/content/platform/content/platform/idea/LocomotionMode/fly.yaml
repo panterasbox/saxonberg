@@ -10,8 +10,6 @@ data:
   requiresBodyPlanMode: [fly]
   requiresPosture: []
   costMultiplier: 0.7
-  passthrough: false
-  conveyanceMixin: null
   enablementMixin: FlyableMixin
   medium: air
   # ⭐ This mode's own words for a gate (navigation-server D8): the way's

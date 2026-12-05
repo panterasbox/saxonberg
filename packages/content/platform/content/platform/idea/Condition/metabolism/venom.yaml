@@ -20,7 +20,6 @@ data:
   resolution:
     by: antivenin
   observableSigns: [swelling, weakness]
-  contagion: null
   toxinBehavior:
     toxinType: venom
     absorptionRate: 8

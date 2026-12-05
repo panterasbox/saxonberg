@@ -9,7 +9,6 @@ data:
   areaM2: 200
   _biomePath: /stuff/idea/biome/outdoor/woodland
   ambientIntensity: 2000
-  ambientColorTemperature: 5600
   longDescription: |
     Tall dark-trunked trees close over the path, mahogany mostly, buttressed at the root and hung with creepers. Stumps along the edge show where the estate has been cutting for the boiling house, and the light comes in further there than it should.
   coords: { x: -1, y: 2, z: 0 }

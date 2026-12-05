@@ -3,7 +3,6 @@
 # when it is made (`edition:`). Anybody can read it; it is chained to the
 # counter, so a page torn out is the way its words leave the shop — and the
 # torn page is still the Gazette's paper, whoever tore it.
-class: /platform/thing/Book
 extends: /platform/thing/book
 data:
   shortDescription: city directory

@@ -6,13 +6,11 @@ class: /platform/agent/Cast
 extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   name: Bet Amory
   keywords: [bet, amory, moulder]
   alternateNames: ["bet", "amory"]
   pronouns: she
   shortDescription: moulder with sand in her hair
-  register: indefinite
   longDescription: >-
     A broad, slow, careful girl new to the tables this season, who still sands the mould twice for every brick and looks at each one before she lets it go.
   archetype: labourer

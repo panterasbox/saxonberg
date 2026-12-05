@@ -54,6 +54,7 @@ import {
   classFileOf,
   composesMixin,
   effectiveRow,
+  isAbstractRow,
   extendsAny,
   inheritanceIndex,
   packSources,
@@ -233,11 +234,16 @@ function travelSeats(rows: ReadonlyMap<string, TemplateRow>): Set<string> {
  * code-resolved edge no row can show. So the landing is an entrance to
  * its zone exactly as a travel stop is.
  */
-function seaLandings(rows: ReadonlyMap<string, TemplateRow>): Set<string> {
+function seaLandings(rows: ReadonlyMap<string, TemplateRow>, idx: InheritanceIndex): Set<string> {
   const out = new Set<string>();
   for (const row of rows.values()) {
     const data = (row.raw.data ?? {}) as Record<string, unknown>;
-    if ((data.kind === "place" || data.kind === "passage") && typeof data.destination === "string") {
+    if (typeof data.destination !== "string") continue;
+    // ⭐ A node that states no `kind` has its class's default (`passage`) —
+    // a row states only what is its own (agent-rows review).
+    const cls = effectiveRow(row.path, rows, idx.rules).class;
+    const kind = data.kind ?? (cls ? idx.rules(cls).get("kind")?.default : undefined);
+    if (kind === "place" || kind === "passage") {
       out.add(data.destination);
     }
   }
@@ -309,7 +315,7 @@ export function scanLocationGraph(idx: InheritanceIndex = inheritanceIndex()): G
   const rows = idx.rows;
   const claims = publishedByExtent();
   const seats = travelSeats(rows);
-  const landings = seaLandings(rows);
+  const landings = seaLandings(rows, idx);
   for (const p of riverLandings(rows)) landings.add(p);
   for (const p of shipEntrances(rows)) landings.add(p);
   const start = defaultStart();
@@ -326,6 +332,10 @@ export function scanLocationGraph(idx: InheritanceIndex = inheritanceIndex()): G
       continue;
     }
     if (!isLocationClass(eff.class)) continue;
+    // ⭐ An abstract row is a KIND of place a row extends — a construction
+    // kind, a building's premises — never a node; an exit naming one is
+    // dangling (place-rows D1, the runtime registry's rule).
+    if (isAbstractRow(row.path, rows)) continue;
     // ⭐ An OFFSTAGE is not a place in the walkable graph: it is a holding
     // room a roster parks off-shift cast in, and its one invariant is that
     // NOTHING leads there (`OffstageMixin` — never `Exitable`). Counting

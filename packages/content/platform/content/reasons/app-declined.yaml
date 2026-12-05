@@ -1,0 +1,5 @@
+# You said no at the price confirmation (the Exchange build): nothing moved.
+facts:
+  app: text
+says: "You don't buy {{ app }}. Nothing was charged."
+topic: act.deed

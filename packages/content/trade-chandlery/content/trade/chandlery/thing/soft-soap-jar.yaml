@@ -1,21 +1,14 @@
 # A jar of soft soap — the chandler's stock (cleanliness D24).
-class: /platform/thing/Receptacle
+extends: /stuff/thing/glazed-ware
+class: /platform/thing/Package
 data:
   shortDescription: jar of soft soap
   keywords: [soft soap, jar, flask, "jar of soft soap"]
-  register: indefinite
   longDescription: A squat earthenware jar of brown soft soap, with a wooden spoon stuck in it.
-  interiorBulk: true
   interiorCapacity: 1
   interiorMaterial: /trade/chandlery/idea/material/soft-soap
   interiorAmount: 0.8
-  closure: liquidTight
   _materialPath: /stuff/idea/material/ceramic/earthenware
   mass: 0.8
-  # ⭐ (ceramics S1, M6) A fused lead glaze — glossy, and (M7) it gives
-  # lead to anything acid kept in it, which nothing about it says.
-  coats:
-    inside:
-      - { material: /stuff/idea/material/glaze/lead, thicknessM: 0.0003, state: set }
-    outside:
-      - { material: /stuff/idea/material/glaze/lead, thicknessM: 0.0003, state: set }
+  # The click word it always had (a `Package` would otherwise say *bottle*).
+  primaryKeyword: "soft soap"

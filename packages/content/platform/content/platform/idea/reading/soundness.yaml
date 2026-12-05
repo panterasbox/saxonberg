@@ -9,11 +9,9 @@
 class: /platform/idea/reading/SoundnessReading
 data:
   channel: soundness
-  kind: fact
   scope: [subject]
   subjectRequires: [DurableMixin]
   discipline: appraisal
-  instrument: ""
   handTool: cutting
   eyeCeiling: proficient
   improves: >-

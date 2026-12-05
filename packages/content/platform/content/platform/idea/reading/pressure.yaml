@@ -9,7 +9,6 @@
 class: /platform/idea/reading/PressureReading
 data:
   channel: pressure
-  kind: fact
   scope: [here]
   discipline: physics
   instrument: barometry

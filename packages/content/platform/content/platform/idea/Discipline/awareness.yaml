@@ -10,7 +10,6 @@
 class: /platform/idea/Discipline
 data:
   key: awareness
-  channel: skill
   label: Awareness
   iscedf: "0288"  # ISCED-F 2013 — Inter-disciplinary (skills, not a field)
   description: >-

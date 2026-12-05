@@ -66,7 +66,8 @@ describe('the Compact press office', () => {
 
   it('speaks out of character, publicly, on its own feed branch', () => {
     expect(press.data?.label).toBe('the Compact');
-    expect(press.data?.realm).toBe('ooc');
+    // `ooc` is the engine default, so the row no longer states it (agent-rows).
+    expect(press.data?.realm ?? 'ooc').toBe('ooc');
     expect(press.data?.visibility).toBe('public');
     expect(press.data?.feedPath).toBe('/compact/press/feed');
   });

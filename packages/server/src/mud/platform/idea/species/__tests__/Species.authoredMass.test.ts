@@ -97,7 +97,16 @@ describe('every animal species arrives at a real mass', () => {
     const offenders: string[] = [];
     let checked = 0;
 
-    for (const row of rows) {
+    // A child row inherits its class (and data) through `extends:`.
+    const byPath = new Map(rows.map((r) => [r.path, r]));
+    const effective = (r: Row): Record<string, unknown> => {
+      const parent = typeof r.doc.extends === 'string' ? byPath.get(r.doc.extends) : undefined;
+      if (!parent) return r.doc;
+      const up = effective(parent);
+      return { ...up, ...r.doc, data: { ...((up.data ?? {}) as object), ...((r.doc.data ?? {}) as object) } };
+    };
+    for (const raw of rows) {
+      const row = { ...raw, doc: effective(raw) };
       const cls = typeof row.doc.class === 'string' ? row.doc.class : '';
       if (cls !== '/platform/idea/species/Species') continue;
       // Only ANIMALS have a whole-organism liveweight to state.

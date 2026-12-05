@@ -1,0 +1,7 @@
+# One evidence line on a case (`court case <#>`), copied onto the case at
+# filing (court G4) — the requirements' transcript:
+# "  [help] Bea: <the cited line and the lines around it>".
+facts:
+  line: text
+says: "  {{ line }}"
+topic: system

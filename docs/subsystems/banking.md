@@ -1,5 +1,13 @@
 # Banking — the monetary substrate
 
+> ⭐ **Since the Exchange build (MR !742):** the payment credential an
+> account links into is on the person's LINE (the bank writes it directly);
+> and a bank's APP (`BankApp`, `bank: <key>`) lends `bank balance`,
+> `statement` and `transfer` for its bank from anywhere — cash stays at the
+> counter. `BankingApi.bankFor(word, counter)` decides which bank a `bank`
+> verb means (`at <bank>`; two apps and no name refuse `bank-which`). See
+> [exchange.md](./exchange.md).
+
 > **Status:** built on `feature/banking-build` (phases 1–5). This doc is the
 > source of truth for the banking substrate. Sections marked *(deferred)* name
 > parked seams.
@@ -60,9 +68,21 @@ interface CurrencyRecord {
   plural: string;         // render, plural
   issuer: string;         // the institution that mints it
   governorOffice: string; // whose holder may mint it
+  minorPerUnit: number;   // 100 — the zorkmid is stored in hundredths
   denominations: readonly { value: number; massKg: number; label?: string }[];
 }
 ```
+
+⭐ **The hundredth (D14, power-utility W0).** Every ledger amount is integer
+**minor units — hundredths of a zorkmid**; `minorPerUnit` is a scale within
+the one currency (its own unnamed subunit), never a rate to another. An
+**authored or typed amount is whole zorkmids** and converts once, at its
+reader, through `BankingApi.money(units)`; a field whose name ends `Minor`
+already holds minor. A coin's `denomination` stays its face in whole units
+(`faceValueOf` answers in minor). `Money.render()` shows a fraction only
+when there is one — *3 zorkmids*, *2.06 zorkmids*. **Cash is whole
+zorkmids**: a cash total rounds to the nearest one (`Coinage.cashTotal`), a
+card pays exact; nothing below a hundredth is ever stored.
 
 A registry because `Currency.faceValueOf` sits on the hot path of
 `Coin.getMass()` and the scope-walk keyword getter and **throws** rather
@@ -353,6 +373,28 @@ reissue).
   for the payee and the *payer's* side of that same leg reads as **`cogs`**
   in `profitAndLossImpl` — one row, two readings, nothing new stamped.
   `house pnl` at the bar shows income, wages, tax and cost of goods.
+- ⭐ **Power is a `utility` line** (power-utility S12, 2026-12). The power
+  bill is a house paying its supplier, so it rides **`payTerms`** with a
+  category: `payTerms(from, to, amount, memo, category = 'terms')` — `terms` (the default, which the rung-1 gate counts exactly
+  as before) or **`utility`**: a premises paying its power utility, the
+  demand-response credit back, arrears collected, and a utility paying a
+  source in another pen. An intertie's imports are `drain`ed under
+  `utility` too (`drain` takes an optional category; `other` by default),
+  so a utility's `house pnl` shows what its power cost it. See
+  [energy.md](./energy.md).
+  - **A `utility` leg reads from each side.** It stores ONE neutral body
+    (`12.4 kWh at the general store`) and `LedgerEntry.memoFor(account,
+    reader)` adds the side's prefix — the one place the rule lives: a
+    `bank statement` names the counterparty (*Terminus Power: 12.4 kWh at
+    the general store*), a house's book the category word (*power: 12.4
+    kWh at the general store*). Every other category reads its memo as
+    stored. `LedgerEntry.bookLineFor(account)` renders the signed book line
+    (`+2.06  power: 12.4 kWh at the general store`).
+  - **`BankingApi.latestDayOf(account, category)`** — the account's legs on
+    one P&L line from the game day of its latest such leg, oldest first:
+    the most recent settle. `house book` prints a utility's `power: …`
+    lines from it, under the operator's section, beside its **Receivables**
+    (arrears owed to it — [credit.md](./credit.md)).
 - **The credential reads the wallet needs** (libations): `BankingApi.
   ownerKeyOf(accountId)` (the account's recorded owner key — a player
   path or a Business path); `linkAccount(actor, id)` / `unlinkAccount(actor,
@@ -947,3 +989,46 @@ account's recorded owner — a person's identity path or an institution's;
 `heldBefore` (what the paying account held before the posting — the share
 of means a gift was). A `transfer` leg between two people is a `give` beat,
 a `sales` leg an `exchange` — see [narrative.md](./narrative.md).
+
+## Pitfalls
+
+Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
+
+### Custody Is a Relationship, Never a Default
+> **ap** · reach `local:banking` · guard `judgment` · caught `review` · live
+> **Rule:** Don't pass a default custodian bank at a call site — derive the custodian from who the account is for, and refuse when none derives.
+
+Every bank account names a real custodian **institution** — and *which*
+institution derives from who the account is FOR, never from a call-site
+constant.
+
+```typescript
+// WRONG — a call-site default silently makes one bank the custodian of
+// the whole economy (and hides an authoring decision inside code):
+const account = await BankingApi.ensureVenueAccount(
+  business.getAccountPath(),
+  BankingApi.defaultCustodianBank(),   // ← not yours to decide here
+  "",
+);
+
+// RIGHT — the business's authored custody term, through the one seam:
+const account = await EmploymentApi.operatingAccountOf(business);
+// (banksAt on the Business seed; missing = refused loudly)
+```
+
+The relationship table:
+
+| Account | Custodian derives from |
+|---|---|
+| A business's operating account | its authored `banksAt` (a term on the Business seed) |
+| An NPC worker/payee with no account | the **payer's** bank (employer's `banksAt`; a contract payout, the escrow's custodian) |
+| A **player** with no account | nobody — refuse; players open their own accounts (never silently signed up) |
+| Contract escrow | the **issuer's** funding account's bank |
+| The `treasury` (the one state account) | the CB (`Account.CENTRAL_BANK_INSTITUTION`) |
+
+`banking.defaultCustodianBank` exists for exactly one consumer: the boot
+restamp's last resort over legacy rows where no relationship is
+derivable. It is an AppSetting with **no code fallback** — unwarmed
+means *no default custodian*, and consumers refuse rather than invent a
+bank. See [banking.md](./banking.md) § Every account names a
+real custodian.

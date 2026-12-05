@@ -10,7 +10,6 @@ class: /platform/thing/WaterFixture
 data:
   shortDescription: corner tap
   keywords: [tap, faucet, sink, water, corner]
-  register: indefinite
   longDescription: |
     A single cold tap over a shallow enamel basin, bolted to the wall in the corner. It runs with a knock and a shudder, and it runs all day.
   interiorBulk: true

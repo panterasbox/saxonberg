@@ -8,7 +8,6 @@ class: /platform/thing/Flask
 data:
   shortDescription: steel thermos
   keywords: [steel, thermos, flask]
-  register: indefinite
   longDescription: A dented steel thermos with a screw-top cap.
   interiorBulk: true
   interiorCapacity: 0.5

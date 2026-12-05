@@ -2,11 +2,10 @@
 # A light source that is simply on and burns nothing (the Ferrow glowcap
 # fixture is the exemplar of the shape), so a lit room stays lit through
 # any run and needs no fuel chain. ⚠ TEST-ONLY.
-class: /platform/thing/equipment/PortableLight
+class: /platform/thing/ColdLight
 data:
   shortDescription: wall lamp
   keywords: [lamp, light, "wall lamp"]
-  register: indefinite
   longDescription: >-
     A lamp on a bracket on the wall, lit.
   mass: 3

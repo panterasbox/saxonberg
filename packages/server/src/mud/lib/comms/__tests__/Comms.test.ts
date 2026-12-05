@@ -2,8 +2,8 @@
  * CommsMixin — comms on the person (aether-devices D2). The person sends
  * as themselves: the `speech.comms` scene is built from the person with
  * the `verbal-esp` modality, and cohort state lands on the people. Whether
- * a message can leave is `sendOrHold`: a host that tunes them, with
- * Messages installed on it.
+ * a message can leave is `sendOrHold`: a carrier that shows their line (the
+ * Exchange build), and Messages installed on the line.
  */
 
 import "../../../../test-bootstrap";
@@ -14,7 +14,9 @@ import Species from '../../../platform/idea/species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { OrganismMixin } from '../../species/Organism';
 import { AetherMixin } from '../../message/Aether';
-import { AetherHostMixin, type AetherHost } from '../../augmentation/AetherHost';
+import { HasLineMixin, type HasLine } from '../../augmentation/HasLine';
+import { AetherHostMixin } from '../../augmentation/AetherHost';
+import { CredentialWalletMixin } from '../../credential/CredentialWallet';
 import { SensorMixin } from '../../message/Sensor';
 import { NamedMixin } from '../../description/Named';
 import { SlottedMixin } from '../../slot/Slotted';
@@ -35,7 +37,7 @@ import type { FieldMeta } from '../../mixin';
 // An attuned, embodied actor: Slotted (carries the implant) + Aether
 // (the host) + Sensor (hears its own self frame) + Named + Organism.
 class AttunedActor extends CommsMixin(SlottedMixin(
-  AetherHostMixin(AetherMixin(SensorMixin(NamedMixin(OrganismMixin(Good))))),
+  HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(SensorMixin(NamedMixin(OrganismMixin(Good))))))),
 )) {
   static fieldMeta: FieldMeta = {};
   override staticSlots = [
@@ -56,7 +58,7 @@ let bodyPlanSeq = 0;
 function makeAttuned(
   name: string,
   opts: { implant?: boolean } = {},
-): AttunedActor & AetherHost & Comms {
+): AttunedActor & HasLine & Comms {
   const biped = withPath(
     makeStuff(() => new BodyPlan()),
     `/stuff/idea/species/BodyPlan/biped-comms-test-${bodyPlanSeq}`,
@@ -81,7 +83,15 @@ function makeAttuned(
     const implant = makeStuff(() => new AetherImplant());
     (actor as unknown as AttunedActor).occupy(implant, 'cranial');
   }
-  return actor as unknown as AttunedActor & AetherHost & Comms;
+  return actor as unknown as AttunedActor & HasLine & Comms;
+}
+
+/** Open a person's line, with Messages on it unless `messages: false`. */
+async function openLineOf(actor: HasLine, opts: { messages?: boolean } = {}): Promise<HasLine> {
+  await actor.openLine();
+  const line = actor;
+  if (opts.messages !== false) await line.installApp(App.MESSAGES_PATH);
+  return line;
 }
 
 /** The implant seated in `actor`'s cranial slot. */
@@ -106,9 +116,11 @@ describe('CommsMixin (on the person)', () => {
     StuffApi.clearAll();
   });
 
-  it('tell sends as the person, with verbal-esp; cohort lands on the people', () => {
+  it('tell sends as the person, with verbal-esp; cohort lands on the people', async () => {
     const alice = makeAttuned('Alice');
     const bob = makeAttuned('Bob');
+    await openLineOf(alice);
+    await openLineOf(bob);
 
     alice.tell(bob as unknown as Stuff, 'hello there');
 
@@ -139,35 +151,39 @@ describe('CommsMixin (on the person)', () => {
     );
   });
 
-  it('sendOrHold: nothing that tunes → none, naming the phone', () => {
+  it('sendOrHold: nothing that tunes → none, naming the phone', async () => {
     const alice = makeAttuned('Alice', { implant: false });
+    await openLineOf(alice);
     const r = alice.sendOrHold('dm bob hi');
     expect(r?.reason).toBe('aether-none');
   });
 
-  it('sendOrHold: a tuner without Messages → no-messages, naming apps install', () => {
+  it('sendOrHold: a line without Messages → no-messages, naming apps install', async () => {
     const alice = makeAttuned('Alice');
+    await openLineOf(alice, { messages: false });
     const r = alice.sendOrHold('dm bob hi');
     expect(r?.reason).toBe('aether-no-messages');
   });
 
-  it('sendOrHold: Messages on the tuner → go; uninstall → refused; reinstall → go', async () => {
+  it('sendOrHold: Messages on the line → go; uninstall → refused; reinstall → go', async () => {
     const alice = makeAttuned('Alice');
-    const implant = implantOf(alice as unknown as AttunedActor);
-    await implant.installApp(App.MESSAGES_PATH);
+    const line = await openLineOf(alice);
+    expect(implantOf(alice as unknown as AttunedActor).getManifestsAs()).toBe('known');
     expect(alice.sendOrHold('dm bob hi')).toBeNull();
-    expect(implant.uninstallApp('messages')).toBe(true);
+    expect(line.uninstallApp('messages')).toBe(true);
     expect(alice.sendOrHold('dm bob hi')?.reason).toBe('aether-no-messages');
-    await implant.installApp(App.MESSAGES_PATH);
+    await line.installApp(App.MESSAGES_PATH);
     expect(alice.sendOrHold('dm bob hi')).toBeNull();
   });
 
-  it('sendOrHold: a person tuned by nature (species) is their own host', async () => {
+  it('sendOrHold: a person tuned by nature (species) reaches their line by nature', async () => {
     const alice = makeAttuned('Alice', { implant: false });
     (alice as unknown as { getSpecies(): Species }).getSpecies().setInnateMixins(['AetherMixin']);
-    expect(alice.isOwnAetherHost()).toBe(true);
+    expect(alice.tunedByNature()).toBe(true);
+    const line = await openLineOf(alice, { messages: false });
     expect(alice.sendOrHold('dm bob hi')?.reason).toBe('aether-no-messages');
-    await alice.installApp(App.MESSAGES_PATH);
+    await line.installApp(App.MESSAGES_PATH);
     expect(alice.sendOrHold('dm bob hi')).toBeNull();
+    expect(alice.lineReach().throughPhrase(alice as unknown as Stuff)).toBe('by nature');
   });
 });

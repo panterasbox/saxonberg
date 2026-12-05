@@ -4,5 +4,4 @@ class: /platform/thing/WaterFixture
 data:
   shortDescription: iron standpipe
   keywords: [standpipe, tap, pipe, iron]
-  register: indefinite
   longDescription: An iron standpipe over a stone gutter.

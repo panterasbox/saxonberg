@@ -6,7 +6,6 @@
 class: /platform/idea/Discipline
 data:
   key: hydrology
-  channel: skill
   label: Hydrology
   iscedf: "0532"  # ISCED-F 2013: earth sciences
   description: >-

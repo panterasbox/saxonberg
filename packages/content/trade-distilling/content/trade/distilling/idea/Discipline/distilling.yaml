@@ -5,7 +5,6 @@
 class: /platform/idea/Discipline
 data:
   key: distilling
-  channel: skill
   label: Distilling
   iscedf: "0721"  # ISCED-F 2013: food processing
   description: Control at the still — the wash, the cut, the run. Improves by doing, when there is a still to do it at.

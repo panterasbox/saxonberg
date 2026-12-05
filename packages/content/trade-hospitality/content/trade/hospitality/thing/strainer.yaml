@@ -3,7 +3,6 @@ class: /trade/hospitality/thing/Strainer
 data:
   shortDescription: hawthorne strainer
   keywords: [strainer, hawthorne]
-  register: indefinite
   longDescription: A flat strainer with a coiled spring around its rim.
   capabilities: [strainer]
   _materialPath: /stuff/idea/material/element/iron

@@ -5,7 +5,6 @@ class: /arcane-library/thing/GlowlightMote
 data:
   shortDescription: mote of cold light
   keywords: [light, mote, cold]
-  register: indefinite
   longDescription: >-
     A palm-sized mote of steady, heatless light, hanging where its maker
     willed it. It flickers only when the magic holding it does.

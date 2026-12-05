@@ -34,7 +34,8 @@ const FireApiCallers = SecurityPolicies.FromModule('/api/fire#FireApi');
  * the subject is somewhere else entirely.
  *
  * ⭐ So the bound is the other relation (controllers-are-io D25): the room
- * ENCLOSES the burner — the walk `Burner.airScope` itself takes. A class
+ * ENCLOSES the burner — the walk `Burner.airScope` itself takes, a hung
+ * burner stepping to the host it hangs on. A class
  * that only declares the marker can foul the air it stands in, and never
  * anybody else's.
  */
@@ -48,7 +49,10 @@ const FireExhaustCallers = SecurityPolicies.AnyOf(
       let depth = 32;
       while (at !== null && depth-- > 0) {
         if (at.stuffId === room?.stuffId) return true;
-        at = MixinApi.isContainable(at) ? at.getContainer() : null;
+        // A hung burner stands in the host it is hung on (`Burner`'s
+        // `standsIn` — a fixture has no container).
+        const up: Stuff | null = MixinApi.isContainable(at) ? at.getContainer() : null;
+        at = up ?? (MixinApi.isAdornment(at) ? at.getAdornedTo() : null);
       }
       return false;
     }, 'EnclosesTheBurner'),
@@ -431,7 +435,23 @@ function advanceFireInRoom(room: Stuff & Container): void {
   // the oxygen leg reads on the next tick, which is what closes the
   // loop: the fire fills the room, the room starves the fire.
   const tickS = dial(AppSettingKeys.fireTickIntervalSeconds, 30);
-  for (const occ of room.getContents()) {
+  // ⭐⭐ A watched fire BURNS (thing-rows drive, step 6). A burner's fuel is
+  // reconcile-on-read, and the reads that light a room — every
+  // `analyze light`, every look — run with the world held still, so they
+  // never spend a gram; a hung lantern is a fixture, not in `getContents()`,
+  // so nothing else read it either. The silk house's lantern sat full and
+  // lit through a night of people working by it. Each tick brings every lit
+  // burner in an occupied scope current — standing or hung — so it drains
+  // while somebody is there to see it, and goes out when its fuel does.
+  //
+  // ⭐ …and a hung burner is a burner in the room for everything after the
+  // fuel, too: its heat, its exhaust, its smothering and its flame.
+  const present = standingAndHung(room);
+  for (const s of present) {
+    if (s.isDestroyed() || !MixinApi.isBurner(s)) continue;
+    if (s.isLit()) s.reconcileBurnerFuel();
+  }
+  for (const occ of present) {
     const s = occ as unknown as Stuff;
     if (s.isDestroyed() || !MixinApi.isBurner(s)) continue;
     if (!s.isLit()) continue;
@@ -700,7 +720,7 @@ function flammableMediumCheck(
   const energy =
     dial(AppSettingKeys.fireFlammableFlashEnergy, 90000) *
     (worst.amount / worstLimit);
-  for (const occ of room.getContents()) {
+  for (const occ of standingAndHung(room)) {
     const s = occ as unknown as Stuff;
     if (s.isDestroyed()) continue;
     if (MixinApi.isVitals(s)) {
@@ -745,7 +765,7 @@ function nakedFlameIn(room: Stuff & Container): Stuff | null {
     if (MixinApi.isCombustible(s) && s.isBurning()) return s;
     return null;
   };
-  for (const occ of room.getContents()) {
+  for (const occ of standingAndHung(room)) {
     const s = occ as unknown as Stuff;
     const hit = check(s);
     if (hit !== null) return hit;
@@ -775,12 +795,22 @@ function smotherStarvedBurners(room: Stuff & Container): void {
     BiomeApi.resolveAtmosphereContentsFor(room),
   );
   if (share > dial(AppSettingKeys.fireAirSmotherAirShare, 0.7)) return;
-  for (const occ of room.getContents()) {
+  for (const occ of standingAndHung(room)) {
     const s = occ as unknown as Stuff;
     if (s.isDestroyed() || !MixinApi.isBurner(s)) continue;
     if (!s.isLit()) continue;
     s._setLit(false);
   }
+}
+
+/**
+ * What stands in `room` and what hangs in it — its contents and its
+ * fixtures. A lantern hung on a wall is a fixture, never in
+ * `getContents()`, and burns in the room's air like one standing.
+ */
+function standingAndHung(room: Stuff & Container): Stuff[] {
+  const hung = MixinApi.isAdornable(room) ? room.getFixtures() : [];
+  return [...room.getContents(), ...hung] as unknown as Stuff[];
 }
 
 /** The live (non-destroyed) Combustibles directly in `room`. */

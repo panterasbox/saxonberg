@@ -9,7 +9,6 @@
 class: /system/water/idea/reading/DepthReading
 data:
   channel: depth
-  kind: fact
   scope: [here]
   discipline: navigation
   instrument: sounding

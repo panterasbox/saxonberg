@@ -4,7 +4,6 @@ class: /platform/thing/Ingot
 data:
   shortDescription: struck token
   keywords: [token, "struck token", coin]
-  register: indefinite
   longDescription: >-
     A small flat disc of metal with a device standing up crisp on its face.
   _materialPath: /stuff/idea/material/alloy/pewter

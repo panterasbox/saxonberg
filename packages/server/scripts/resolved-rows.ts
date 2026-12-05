@@ -11,7 +11,7 @@
  *
  * Two commands (package scripts):
  *
- * - `rows:dump [--under <prefix>…] [--agents-and-houses] [--compose-seats]`
+ * - `rows:dump [--under <prefix>…] [--agents-and-houses] [--compose-seats] [--fold-defaults]`
  *   writes `{ <path>: { class, data, chain, abstract?, removed? } }` to
  *   stdout. ⭐ `--compose-seats` folds each person's SEATS into the person:
  *   the duties and kit of every Business-roster seat that names them are
@@ -20,13 +20,18 @@
  *   `while` / `as` are stripped from behavior entries. So a row before a
  *   job's work moved to its seat, and the row plus its seat after, compare
  *   equal.
- * - `rows:diff <before.json> <after.json> [--allow <file.yaml>]` reports
+ * - `rows:diff <before.json> <after.json> [--allow <file.yaml>] [--class-map <file.yaml>]` reports
  *   every row whose effective class or data differs, field by field. A
  *   top-level list compares as a multiset of entries; an order change is a
  *   NOTE, not a failure. `--allow` lists the `{ row, field, change }`
  *   differences the pass intends; an allowance that does not occur is a
- *   failure too, so the file cannot rot. A row that appears or disappears
- *   is the field `(row)`.
+ *   failure too, so the file cannot rot. An allowance that states `change:`
+ *   must equal the reported detail (`old → new`), so a row cannot land on
+ *   the wrong class under a bare `{ row, field }`. A row that appears or
+ *   disappears is the field `(row)`. ⭐ `--class-map` is a
+ *   `{ <old class path>: <new class path> }` map applied to the BEFORE
+ *   dump's classes before comparing, so a pure rename diffs to nothing; a
+ *   map entry no before-row uses fails, as an unused allowance does.
  *
  * ⚠ Deliberately NOT a `lint:*` script: `lint:family` runs every `lint:*`,
  * and a diff only means something against a baseline taken during a pass.
@@ -66,6 +71,13 @@ export interface DumpOptions {
   agentsAndHouses?: boolean;
   /** Fold each person's Business seats into the person. */
   composeSeats?: boolean;
+  /**
+   * ⭐ Write each absent field that has a derived engine default (its
+   * class's literal initializer — `FieldRule.default`) with that default,
+   * so a row that stated `register: indefinite` and one that leaves it out
+   * dump identically (agent-rows).
+   */
+  foldDefaults?: boolean;
   /** Is a class a Business (whose roster materializes employment)? Defaults to a source read. */
   isBusiness?: (classPath: string) => boolean;
 }
@@ -174,7 +186,15 @@ export function dumpRows(idx: InheritanceIndex, opts: DumpOptions = {}): RowDump
   const all = new Map<string, ResolvedRow>();
   for (const [path, row] of idx.rows) {
     const eff = effectiveRow(path, idx.rows, idx.rules);
-    const out: ResolvedRow = { class: eff.class, data: eff.data, chain: eff.chain };
+    let data = eff.data;
+    if (opts.foldDefaults && eff.class && !eff.error) {
+      for (const [k, r] of idx.rules(eff.class)) {
+        if (r.default !== undefined && !(k in data)) {
+          data = { ...data, [k]: r.default };
+        }
+      }
+    }
+    const out: ResolvedRow = { class: eff.class, data, chain: eff.chain };
     if (row.raw.abstract === true) out.abstract = true;
     const removed = eff.removed;
     if (removed && Object.keys(removed).length > 0) out.removed = removed;
@@ -246,22 +266,32 @@ export function diffDumps(
   before: RowDump,
   after: RowDump,
   allow: readonly Allowance[] = [],
+  classMap: Readonly<Record<string, string>> = {},
 ): DiffResult {
   const failures: string[] = [];
   const notes: string[] = [];
   const used = new Set<number>();
-  const allowed = (row: string, field: string): boolean => {
-    const i = allow.findIndex((a) => a.row === row && a.field === field);
+  const allowed = (row: string, field: string, detail: string): boolean => {
+    const i = allow.findIndex(
+      (a) => a.row === row && a.field === field && (a.change === undefined || a.change === detail),
+    );
     if (i < 0) return false;
     used.add(i);
     return true;
   };
   const differ = (row: string, field: string, detail: string): void => {
-    if (!allowed(row, field)) failures.push(`${row} · ${field}: ${detail}`);
+    if (!allowed(row, field, detail)) failures.push(`${row} · ${field}: ${detail}`);
+  };
+  const mapped = new Set<string>();
+  const classOf = (row: ResolvedRow): string | null => {
+    if (row.class === null || !Object.hasOwn(classMap, row.class)) return row.class;
+    mapped.add(row.class);
+    return classMap[row.class]!;
   };
 
   for (const row of [...new Set([...Object.keys(before), ...Object.keys(after)])].sort()) {
-    const a = before[row];
+    const a0 = before[row];
+    const a = a0 ? { ...a0, class: classOf(a0) } : undefined;
     const b = after[row];
     if (!a || !b) {
       differ(row, "(row)", a ? "removed" : "added");
@@ -285,8 +315,15 @@ export function diffDumps(
     }
   }
   allow.forEach((a, i) => {
-    if (!used.has(i)) failures.push(`allowed but did not occur: ${a.row} · ${a.field}`);
+    if (used.has(i)) return;
+    failures.push(
+      `allowed but did not occur: ${a.row} · ${a.field}` +
+        (a.change === undefined ? "" : ` (change: ${a.change})`),
+    );
   });
+  for (const from of Object.keys(classMap).sort()) {
+    if (!mapped.has(from)) failures.push(`class map entry no row uses: ${from} → ${classMap[from]}`);
+  }
   return { failures, notes };
 }
 
@@ -306,14 +343,19 @@ function mainDump(argv: readonly string[]): void {
     under: flagValues(argv, "--under"),
     agentsAndHouses: argv.includes("--agents-and-houses"),
     composeSeats: argv.includes("--compose-seats"),
+    foldDefaults: argv.includes("--fold-defaults"),
   });
   process.stdout.write(JSON.stringify(dump, null, 1) + "\n");
 }
 
 function mainDiff(argv: readonly string[]): void {
-  const files = argv.filter((a, i) => !a.startsWith("--") && argv[i - 1] !== "--allow");
+  const files = argv.filter(
+    (a, i) => !a.startsWith("--") && argv[i - 1] !== "--allow" && argv[i - 1] !== "--class-map",
+  );
   if (files.length !== 2) {
-    console.error("usage: rows:diff <before.json> <after.json> [--allow <file.yaml>]");
+    console.error(
+      "usage: rows:diff <before.json> <after.json> [--allow <file.yaml>] [--class-map <file.yaml>]",
+    );
     process.exit(2);
   }
   const before = JSON.parse(readFileSync(files[0]!, "utf8")) as RowDump;
@@ -322,7 +364,11 @@ function mainDiff(argv: readonly string[]): void {
   const allow = allowFile
     ? ((YAML.parse(readFileSync(allowFile, "utf8")) as Allowance[] | null) ?? [])
     : [];
-  const { failures, notes } = diffDumps(before, after, allow);
+  const mapFile = flagValues(argv, "--class-map")[0];
+  const classMap = mapFile
+    ? ((YAML.parse(readFileSync(mapFile, "utf8")) as Record<string, string> | null) ?? {})
+    : {};
+  const { failures, notes } = diffDumps(before, after, allow, classMap);
   for (const n of notes) console.log(`  note  ${n}`);
   if (failures.length > 0) {
     console.error(`\n✖ rows:diff — ${failures.length} difference(s):\n`);
@@ -332,6 +378,7 @@ function mainDiff(argv: readonly string[]): void {
   console.log(
     `✔ rows:diff — ${Object.keys(after).length} row(s), no difference beyond ` +
       `${allow.length} allowance(s)` +
+      (mapFile ? ` and ${Object.keys(classMap).length} class map entr(ies)` : "") +
       (notes.length ? `; ${notes.length} order note(s)` : "") +
       ".",
   );

@@ -2,11 +2,10 @@
 # ash-burner keeps a big fire fed with brash and cordwood, the draught wide
 # open, until there is nothing left of it but ash. A big Burner: `stoke`
 # it, `light` it, `rake` it when it burns down.
-class: /trade/potash/thing/AshPit
+class: /platform/thing/Firebox
 data:
   shortDescription: ash pit
   keywords: ["ash pit", pit, fire, hollow]
-  register: indefinite
   longDescription: >-
     A broad scraped hollow ringed with blackened stones, grey to the
     knee with old ash, where a fire is kept big and open and fed until it

@@ -11,7 +11,6 @@ data:
   resolution:
     by: fresh-air
   observableSigns: [coughing, watery-eyed]
-  contagion: null
   toxinBehavior:
     toxinType: sulfurDioxide
     absorptionRate: 1

@@ -13,7 +13,6 @@ data:
   costume:
     - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
-  lifecycleState: alive
   keywords: [collier, burner]
   shortDescription: collier
   register: definite

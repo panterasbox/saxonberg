@@ -3,11 +3,10 @@
 # is the only way a kitchen gets a fat that is not rendered off an animal,
 # and the two fats have different smoke points, which is what makes the
 # choice between them a real one.
-class: /trade/cooking/thing/KitchenTool
+class: /platform/thing/KitchenTool
 data:
   shortDescription: fruit press
   keywords: [press, fruit-press, juicer, fruit]
-  register: indefinite
   longDescription: A screw press over a slatted oak basket, the spout below it worn smooth and permanently damp.
   capabilities: [juicer]
   _materialPath: /stuff/idea/material/wood/oak

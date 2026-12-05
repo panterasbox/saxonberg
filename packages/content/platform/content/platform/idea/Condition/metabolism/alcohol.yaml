@@ -19,7 +19,6 @@ data:
   resolution:
     by: time
   observableSigns: [flushed, unsteady, slurring]
-  contagion: null
   toxinBehavior:
     toxinType: alcohol
     storeRaw: true

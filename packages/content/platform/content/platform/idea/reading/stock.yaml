@@ -7,7 +7,6 @@
 class: /platform/idea/reading/StockReading
 data:
   channel: stock
-  kind: fact
   scope: [subject]
   subjectRequires: [StoreMixin]
   discipline: appraisal

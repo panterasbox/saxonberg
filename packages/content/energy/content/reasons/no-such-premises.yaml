@@ -1,0 +1,7 @@
+# `power --at <words>` where no metered premises you hold answers to the
+# words (owner ruling 2026-12-03). ⚠ Build-proposed wording, for the
+# owner's ruling.
+facts:
+  word: text
+says: "You hold no meter called \"{{ word }}\"."
+topic: self.holding

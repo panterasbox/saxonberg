@@ -5,7 +5,6 @@ class: /platform/thing/Seed
 data:
   shortDescription: mulberry sapling
   keywords: [sapling, mulberry, seedling, whip, "mulberry sapling"]
-  register: indefinite
   longDescription: |
     A bare-rooted mulberry whip as long as your arm, its roots wrapped in damp sacking.
   mass: 1

@@ -11,8 +11,11 @@
 #
 # ⚠ In the COMMONS, beside `bos` and `ovis`: a goat exists whether or not
 # anybody is ranching.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/mammal
 data:
+  sleepNeed: 5
+  sleepBout: 0.5
+  cover: [straw]
   smells: [{ aroma: /base-library/aromas/animal/goat, strength: 40 }]
   binomial: Capra hircus
   commonNames: ["goat"]
@@ -41,7 +44,6 @@ data:
   lifecycleStates: ["alive", "dead"]
   sexDeterminationSystem: xy
   reproductiveMode: sexual
-  lifespanMin: 0
   lifespanMax: 15
   circadianBand: diurnal
   diet: herbivore

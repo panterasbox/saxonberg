@@ -1,0 +1,6 @@
+# `job apply` through an ad the applicant already has a waiting application
+# on — one application per ad at a time (hiring W2). The transcript's words.
+facts:
+  ad: text
+says: "You've already applied through {{ ad }} — `job application` shows it."
+topic: shell.error

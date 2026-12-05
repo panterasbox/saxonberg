@@ -10,7 +10,6 @@ data:
   mass: 0.85
   shortDescription: punched-tin lantern
   keywords: [lantern, lamp, light, tin, punched-tin]
-  register: indefinite
   longDescription: |
     A punched-tin lantern with a little glass door and a hook to hang it by. Lit, it throws a steady patterned light where a torch only gutters. It costs more than a fistful of torches and is worth it the first time you need both hands and still want to see — and unlike a torch you can fill it again.
   # ⚠ `BurnerMixin.lit` defaults TRUE. A lantern on a shop shelf is out.
@@ -63,6 +62,5 @@ data:
   # ⭐ Sold DRY — no `interiorAmount`. The oil is a separate purchase,
   # which is the point of selling a lamp in a shop that also sells oil,
   # and the refusal when you light it is the thing that tells you so.
-  closure: liquidTight
+  # (`closure` is the engine default, so the row no longer states it.)
   maxBurnPowerW: 300
-  fuelCapacityKg: 0

@@ -5,7 +5,6 @@
 class: /platform/idea/reading/GravityReading
 data:
   channel: gravity
-  kind: fact
   scope: [here]
   discipline: physics
   instrument: gravimetry

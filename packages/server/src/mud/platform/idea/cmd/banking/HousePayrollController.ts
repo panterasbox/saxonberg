@@ -23,8 +23,8 @@ interface HousePayrollModel extends CommandModel {
 export default class HousePayrollController extends HouseControllerBase<HousePayrollModel> {
   async execute(model: HousePayrollModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
-    const minor = Number(model.amount);
-    if (!Number.isInteger(minor) || minor <= 0) {
+    const units = Number(model.amount);
+    if (!Number.isInteger(units) || units <= 0) {
       MessageApi.scene(giver).topic(TOPIC).toSelf(Mml.compose`Pay what wage?`).send();
       context.note({ kind: "controller-rejected", reason: "bad-amount", detail: model.amount ?? "" });
       return;
@@ -44,7 +44,7 @@ export default class HousePayrollController extends HouseControllerBase<HousePay
     // ⭐ The one way a house pays (economic bootstrap D18): arrears first,
     // a working-capital draw where the house's ledger has earned one, else
     // a refusal on the book with the reason.
-    const paid = await EmploymentApi.payHouseWage(house, workerKey, minor);
+    const paid = await EmploymentApi.payHouseWage(house, workerKey, BankingApi.money(units).minor);
     if (!paid.ok) {
       const currency = BankingApi.compactCurrency();
       const account = await BankingApi.primaryAccountIdOf(house.getAccountPath());
@@ -54,7 +54,7 @@ export default class HousePayrollController extends HouseControllerBase<HousePay
         .toSelf(
           paid.reason === "no-account"
             ? Mml.compose`${Mml.actor(worker!)} has no account to be paid into.`
-            : Mml.compose`Payroll refused: the house holds ${Money.of(held, currency).render()} and owes ${Mml.actor(worker!)} ${Money.of(minor, currency).render()}; no working-capital line — ${paid.detail}. The wage stands on the book.`,
+            : Mml.compose`Payroll refused: the house holds ${Money.of(held, currency).render()} and owes ${Mml.actor(worker!)} ${BankingApi.money(units).render()}; no working-capital line — ${paid.detail}. The wage stands on the book.`,
         )
         .send();
       context.note({ kind: "controller-rejected", reason: paid.reason, detail: paid.detail });

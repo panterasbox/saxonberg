@@ -29,8 +29,6 @@ data:
       wageRate: 0
   rosterSlots: []
   label: "the Treasury"
-  realm: ooc
-  visibility: members
   feedPath: /compact/treasury/feed
   publishingPositions:
     - clerk

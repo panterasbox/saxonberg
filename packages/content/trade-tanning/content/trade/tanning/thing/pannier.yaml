@@ -5,7 +5,6 @@ class: /platform/thing/equipment/Pack
 data:
   shortDescription: canvas pannier
   keywords: [pannier, bag, canvas, "canvas pannier"]
-  register: indefinite
   longDescription: >
     A deep, square bag of tarred canvas on a frame of ash slats, with a
     flap that laces down and two loops to hang it from a pack saddle.

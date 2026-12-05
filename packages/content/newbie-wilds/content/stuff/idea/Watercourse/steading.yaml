@@ -7,7 +7,6 @@ data:
   key: steading
   name: the steading pond
   basin: steading
-  branchesFrom: null
   water: { pH: 7.4, hardnessDgh: 6, nitrateMgL: 4 }
   clarityM: 1
   site: { latitudeDeg: 42 }

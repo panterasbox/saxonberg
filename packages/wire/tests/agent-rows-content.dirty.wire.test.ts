@@ -1,0 +1,174 @@
+/**
+ * ⭐ Agent rows, driven — the content half of the blocking drive: the
+ * look-throughs whose SUBJECT is shipped content (requirements steps 1, 2,
+ * 3 and 10). The bar is the reference venue; the dairywoman wears her own
+ * jacket; the mule and the frog are animals that now extend a kind. It
+ * reads and changes nothing, except across the restart step.
+ *
+ * Everything the testbed can stand in for is `agent-rows.dirty.wire.test.ts`.
+ */
+
+import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
+import { Session, advanceWorldClock, declareFile, isOwnedTestWorld, restartWorld } from '../src/harness';
+
+export const DIRTY_REASON =
+  'restarts an owned world (step 10); the look-throughs themselves read and change nothing';
+
+declareFile({
+  file: 'agent-rows-content.dirty.wire.test.ts',
+  packs: ['platform', 'generic-objects', 'saxonberg-lounge', 'terminus', 'hearts-delight', 'transport', 'newbie-wilds', 'hollow-mere'],
+  dirtyReason: DIRTY_REASON,
+});
+
+const BAR = '/world/lounge/place/bar';
+const LOUNGE = '/world/lounge';
+const DELIGHT = '/world/terminus/hearts-delight';
+const DAIRYWOMAN = '/world/terminus/hearts-delight/agent/dairywoman';
+const WILDS = '/world/newbie-wilds';
+const MULE = '/system/transport/agent/mule';
+const STEADING = '/world/newbie-wilds/steading/yard';
+const MERE = '/world/terminus/hollow-mere';
+const POOL = '/world/terminus/hollow-mere/place/pool';
+const FROG = '/world/terminus/hollow-mere/agent/frog';
+const JACKET = '/stuff/thing/clothes/field-jacket';
+
+/**
+ * The bar staff's shipped words — or their names, once the viewer has been
+ * introduced (a stranger sees the description; after `introduces` fires,
+ * the name). Whoever is on the rota is present.
+ */
+const STAFF = [
+  /── Here:[^\n]*\b(Augie|Mara|Remy|Sloane|Dave)\b/,
+  /\bold, easy-handed half-orc\b/,
+  /\bsteady, watchful dwarf tending bar\b/,
+  /\bgrinning, fast-talking tiefling\b/,
+  /\bstill, attentive bartender\b/,
+  /\bDave the Barkeep\b/,
+];
+
+let founder: Session;
+
+async function ev<T = unknown>(expr: string, parcel: string, s: Session = founder): Promise<T> {
+  const r = await s.cmd(`eval --parcel ${parcel} JSON.stringify(${expr})`);
+  let said = (await r.said()).trim();
+  const VALUE = /^\S+: ("(?:[^"\\]|\\.)*")\s*$/m;
+  for (let i = 0; i < 8 && !VALUE.test(said) && !/\berror:|sandbox boundary denied/i.test(said); i++) {
+    said += `\n${await s.listen(1_000)}`;
+  }
+  expect(said, `eval threw: ${expr}`).not.toMatch(/\berror:|sandbox boundary denied/i);
+  const m = VALUE.exec(said);
+  expect(m, `eval answered no value: ${said.slice(-400)}`).toBeTruthy();
+  return JSON.parse(JSON.parse(m![1]!) as string) as T;
+}
+const byPath = (p: string): string => `StuffApi.findByTemplatePath('${p}')`;
+
+/** A session standing at `place`, seated on the committees its evals read under. */
+const at = (place: string, handle: string, committees: string[]): Promise<Session> =>
+  Session.open(handle, { startLocation: place, wizard: true, committees });
+
+/** Advance the clock to the next `h`:00 — the animals are looked at by daylight. */
+async function advanceTo(h: number): Promise<void> {
+  const m = /(\d\d):\d\d/.exec(await founder.prose('testharness clock'));
+  if (!m) throw new Error('clock unreadable');
+  const by = (h - Number(m[1]) + 24) % 24 || 24;
+  await advanceWorldClock(`${by}h`);
+}
+
+beforeAll(async () => {
+  founder = await Session.open('founder', { startLocation: BAR, wizard: true, committees: [LOUNGE] });
+  // The testbed works takes nothing: hold its smith's stand open across this
+  // file's clock jump and restart (cast-in-winter's finding; the scaffold
+  // half reads her).
+  expect((await founder.cmd('config employment.unpaidStandGameDays 60')).status).toBe('ok');
+  // ⭐ Noon: the mule's yard and the frog's pool are outdoors, and at night
+  // `look` there reads "pitch dark" — a true answer, and not this drive's.
+  await advanceTo(12);
+}, 300_000);
+
+afterAll(async () => {
+  await founder?.cmd('config employment.unpaidStandGameDays 3').catch(() => undefined);
+  founder?.close();
+});
+
+/** Step 1's reading, reused by step 10. */
+async function barReadsAsBefore(): Promise<void> {
+  const look = await founder.prose('look');
+  const present = STAFF.filter((re) => re.test(look));
+  expect(present.length, `nobody of the staff in: ${look}`).toBeGreaterThanOrEqual(1);
+  // No staff line has grown or lost an article.
+  expect(look).not.toMatch(/\b(a|an|the) Dave\b/);
+  const augie = await ev<string[] | null>(
+    `${byPath('/world/lounge/agent/augie')} ? ${byPath('/world/lounge/agent/augie')}.getContents().map(g => g.getTemplatePath()).sort() : null`,
+    LOUNGE,
+  );
+  if (augie) {
+    expect(augie).toEqual([
+      '/stuff/thing/clothes/canvas-shoes',
+      '/stuff/thing/clothes/student-shirt',
+      '/stuff/thing/clothes/student-trousers',
+    ]);
+  }
+}
+
+suite('1 — the bar reads as before', () => {
+  it('⭐ the staff on the rota are listed in their shipped words', barReadsAsBefore);
+
+  it('⭐ `look augie`: the half-orc in the person kind’s clothes', async () => {
+    const said = await founder.prose('look augie');
+    if (/don't see|nothing (called|here)/i.test(said)) return; // off the rota now: step 1's eval read his clothes
+    expect(said, said).toMatch(/Wearing:.*(shirt|trousers|shoes)/is);
+  });
+});
+
+suite('2 — working people work as before (content)', () => {
+  it('⭐ the dairywoman wears ONE field jacket — her seat’s — and is alive', async () => {
+    const s = await at(`${DELIGHT}/dairy/place/yard`, 'ar-delight', [DELIGHT]);
+    try {
+      const on = await ev<string[]>(`${byPath(DAIRYWOMAN)}.getContents().map(g => g.getTemplatePath())`, DELIGHT, s);
+      expect(on.filter((p) => p === JACKET), on.join()).toHaveLength(1);
+      expect(await ev<boolean>(`${byPath(DAIRYWOMAN)}.isAlive()`, DELIGHT, s)).toBe(true);
+    } finally {
+      s.close();
+    }
+  });
+});
+
+suite('3 — animals read as before (content)', () => {
+  it('⭐ the pack mule is named as before, and alive — a draft animal under the animal kind', async () => {
+    const s = await at(STEADING, 'ar-wilds', [WILDS]);
+    try {
+      expect(await s.prose('look')).toMatch(/\bpack mule\b/);
+      expect(await ev<boolean>(`${byPath(MULE)}.isAlive()`, WILDS, s)).toBe(true);
+      expect(await ev<string>(`${byPath(MULE)}.constructor.name`, WILDS, s)).toBe('DraftAnimal');
+    } finally {
+      s.close();
+    }
+  });
+
+  it('⭐ the Hollow Mere bullfrog is named as before, and alive — a wild animal by its kind', async () => {
+    const s = await at(POOL, 'ar-mere', [MERE]);
+    try {
+      expect(await s.prose('look')).toMatch(/\bbullfrog\b/);
+      expect(await ev<boolean>(`${byPath(FROG)}.isAlive()`, MERE, s)).toBe(true);
+      expect(await ev<string>(`${byPath(FROG)}.constructor.name`, MERE, s)).toBe('Beast');
+    } finally {
+      s.close();
+    }
+  });
+});
+
+suite('10 — restart (content)', () => {
+  it.skipIf(!isOwnedTestWorld())('⭐ after a restart the bar staff and the mule read the same', async () => {
+    await restartWorld();
+    founder.close();
+    founder = await Session.open('founder', { startLocation: BAR, wizard: true, committees: [LOUNGE] });
+    await barReadsAsBefore();
+    const s = await at(STEADING, 'ar-wilds2', [WILDS]);
+    try {
+      expect(await s.prose('look')).toMatch(/\bpack mule\b/);
+      expect(await ev<boolean>(`${byPath(MULE)}.isAlive()`, WILDS, s)).toBe(true);
+    } finally {
+      s.close();
+    }
+  }, 2_000_000); // ⚠ a restart under load outlasted 300 s on the first drive
+});

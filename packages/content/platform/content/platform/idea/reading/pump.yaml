@@ -15,11 +15,8 @@
 class: /platform/idea/reading/PumpReading
 data:
   channel: pump
-  kind: fact
   scope: [subject]
   discipline: physics
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     whether the leather wants mending before it goes, and whether this pump
     will lift from the source you mean to set it in

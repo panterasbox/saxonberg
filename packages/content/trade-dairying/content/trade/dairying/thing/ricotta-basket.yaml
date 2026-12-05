@@ -5,7 +5,6 @@ class: /platform/thing/CraftVessel
 data:
   shortDescription: ricotta basket
   keywords: [basket, "ricotta basket", ricotta]
-  register: indefinite
   longDescription: A small round basket of woven rush, damp and faintly milky.
   category: ricotta-basket
   interiorBulk: true

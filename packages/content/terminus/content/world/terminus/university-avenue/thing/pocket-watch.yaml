@@ -1,5 +1,6 @@
-# Gus's pocket-watch — `/world/terminus/university-avenue/thing/Watch` (Sealable + MechanicalMovement
-# [Timekeeping + Reserved] + Detailed). Carried on its chain; equipped at
+# Gus's pocket-watch — the avenue's `Watch` (the kernel's Sealable +
+# MechanicalMovement [Timekeeping + Reserved] + Detailed, naming the
+# locality's `wind`/`adjust`). Carried on its chain; equipped at
 # standup by Gus.equipLoadout. It keeps game-time and DRIFTS: `setTo` is
 # seeded to a wrong hour and `rate` runs a touch under 1.0, so the dial
 # disagrees with the honest civic time on the terminal clock tower across the
@@ -12,7 +13,6 @@ class: /world/terminus/university-avenue/thing/Watch
 data:
   shortDescription: brass pocket-watch
   keywords: [watch, pocketwatch, brass, hunter, chain, pocket-watch]
-  register: indefinite
   longDescription: |
     A brass hunter-cased pocket-watch on a worn chain, the lid smoothed where a thumb flips it open. Inside, the dial keeps a time all its own — close, but never quite the hour the clock tower shows, and drifting a little further off with every passing day. Nobody has ever set it right.
   # 3:47 — a wrong hour to start from; `rate` < 1.0 is the honest slow drift.

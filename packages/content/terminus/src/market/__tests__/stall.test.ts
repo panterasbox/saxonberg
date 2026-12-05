@@ -31,7 +31,7 @@ import ChattelRegistry from '@saxonberg/server/mud/platform/idea/ChattelRegistry
 import BusinessEntity from '@saxonberg/server/mud/platform/idea/Business';
 import ShelfConsignController from '@saxonberg/server/mud/platform/idea/cmd/retail/ShelfConsignController';
 import HousePriceController from '@saxonberg/content-trade-shopkeeping/src/idea/cmd/banking/HousePriceController';
-import { BankingApi, Money } from '@saxonberg/server/mud/api/banking';
+import { BankingApi } from '@saxonberg/server/mud/api/banking';
 import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -116,15 +116,16 @@ function rejections(c: CommandContext): string[] {
 let square: Place;
 let stalls: MarketStalls;
 
-async function fundedGiver(path: string, minor: number): Promise<TestGiver> {
+/** A giver holding `units` whole zorkmids in an account (D14: the ledger holds minor). */
+async function fundedGiver(path: string, units: number): Promise<TestGiver> {
   const g = makeStuffAtPath(() => new TestGiver(), path);
   g.setName(path.split('/').pop() ?? 'someone');
   const card = makeStuff(() => new PaymentCard());
   ContainmentApi.move(card as never, g as never);
   await asOwner(g, () => BankingApi.openAccount('goodkin', 'goodkin', BankingApi.compactCurrency()));
-  if (minor > 0) {
+  if (units > 0) {
     const bank = StuffApi.findByTemplatePath<BankCounter>(BANK)!;
-    const cash = await asOwner(g, () => BankingApi.issueCash(g as never, Money.of(minor, BankingApi.compactCurrency())));
+    const cash = await asOwner(g, () => BankingApi.issueCash(g as never, BankingApi.money(units)));
     await asOwner(g, () => bank.deposit(cash as never));
   }
   ContainmentApi.move(g as never, square as never);
@@ -226,7 +227,7 @@ describe('a player shop is a rented market stall', () => {
       s.attendDurationMs = 0;
       s.staffingPolicy = 'self-service';
       s.serverPositionKeys = [];
-      s.setRentMinor(5);
+      s.setRentMinor(500); // 5 zorkmids
       s.setPitches(12);
       return s;
     }, STALLS);
@@ -259,8 +260,8 @@ describe('a player shop is a rented market stall', () => {
     expect(house).toBeTruthy();
     expect((house as never as { getOperatingLocations(): string[] }).getOperatingLocations()).toEqual([ids.counter]);
     expect((house as never as { getAccountPath(): string }).getAccountPath()).toBe(ids.house);
-    expect(BankingApi.balanceOf(aliceAcct).minor).toBe(15);
-    expect(BankingApi.balanceOf(marketAcct).minor).toBe(before + 5);
+    expect(BankingApi.balanceOf(aliceAcct).minor).toBe(1500);
+    expect(BankingApi.balanceOf(marketAcct).minor).toBe(before + 500);
     // The house is hers: she buys for it, and the operator at her counter is it.
     expect(await alice.buysFor()).toContain(house);
     expect(EmploymentApi.businessAt(ids.counter)).toBe(house);
@@ -268,7 +269,7 @@ describe('a player shop is a rented market stall', () => {
     const again = await stall(alice, 'rent');
     expect(rejections(again)).toEqual([]);
     expect(StuffApi.findByTemplatePath(ids.counter)).toBe(counter);
-    expect(BankingApi.balanceOf(aliceAcct).minor).toBe(15);
+    expect(BankingApi.balanceOf(aliceAcct).minor).toBe(1500);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 
@@ -327,7 +328,7 @@ describe('a player shop is a rented market stall', () => {
     );
     expect(rejections(consigned)).toEqual([]);
     expect(counter.listingFor(torch.getChattelId())?.basis).toBe('terms');
-    expect(counter.priceFor(TORCH)).toBe(10); // 8 × (1 + the Schedule's margin)
+    expect(counter.priceFor(TORCH)).toBe(1000); // 8 zorkmids × (1 + the Schedule's margin), in minor
 
     // Alice, the keeper, sets her own ask.
     const priced = ctx(alice, square, counter, 'house price torch 12');
@@ -338,7 +339,7 @@ describe('a player shop is a rented market stall', () => {
       )),
     );
     expect(rejections(priced)).toEqual([]);
-    expect(counter.priceFor(TORCH)).toBe(12);
+    expect(counter.priceFor(TORCH)).toBe(1200);
   });
 
   it('give-up hands back what is on the counter and takes it down; the house operates nothing', async () => {

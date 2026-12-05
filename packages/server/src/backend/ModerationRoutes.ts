@@ -6,6 +6,8 @@
  *     → PublicConductCode  (404 before the code is installed)
  *   GET /api/moderation/log[?before=<entry>&limit=<n>] (⭐ ANONYMOUS)
  *     → PublicModerationRow[]   newest first, at most 50
+ *   GET /api/moderation/rates                        (⭐ ANONYMOUS)
+ *     → PublicSeatRate[]   each seat's reversal rate (court D12)
  *
  * ⭐ **Anonymous by construction, as the front page is** (`FrontRoutes`):
  * no session is read, no cookie is set, and `req.user` is never touched.
@@ -24,8 +26,9 @@
  */
 
 import type { Express, Response } from "express";
-import type { PublicConductCode, PublicModerationRow } from "@saxonberg/types";
+import type { PublicConductCode, PublicModerationRow, PublicSeatRate } from "@saxonberg/types";
 import { ModerationApi, type ConductCode, type LogRow } from "../mud/api/moderation";
+import { CourtApi, type SeatRate } from "../mud/api/court";
 
 const LOG_KEYS: ReadonlySet<string> = new Set(["before", "limit"]);
 /** The log's page: `history` reads fifty. */
@@ -61,6 +64,24 @@ export class ModerationRoutes {
         res.json(rows.slice(0, query.limit).map(ModerationRoutes.projectRow));
       } catch (err) {
         console.warn("ModerationRoutes: the public log could not be read:", err);
+        res.json([]);
+      }
+    });
+
+    // ⭐ The court's check on each seat (court D12): a second anonymous
+    // read, so the log's frozen row array keeps its shape. It takes no
+    // query at all.
+    app.get("/api/moderation/rates", async (req, res) => {
+      const keys = Object.keys(req.query as Record<string, unknown>);
+      if (keys.length > 0) {
+        sendError(res, 400, `unknown query key: ${keys[0]}`);
+        return;
+      }
+      try {
+        const rates = await CourtApi.reversalRates();
+        res.json(rates.map(ModerationRoutes.projectRate));
+      } catch (err) {
+        console.warn("ModerationRoutes: the reversal rates could not be read:", err);
         res.json([]);
       }
     });
@@ -112,7 +133,13 @@ export class ModerationRoutes {
       class: row.class,
       lifted: row.lifted,
       line: row.line,
+      court: row.court === null ? null : { case: row.court.case, outcome: row.court.outcome },
     };
+  }
+
+  /** ⭐ The frozen key set of a seat's rate — the seat's words and two counts. */
+  public static projectRate(rate: SeatRate): PublicSeatRate {
+    return { seat: rate.seat, taken: rate.taken, reversed: rate.reversed };
   }
 
   public static projectCode(code: ConductCode): PublicConductCode {

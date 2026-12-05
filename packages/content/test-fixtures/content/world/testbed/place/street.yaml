@@ -1,0 +1,10 @@
+# The testbed's street — what its three outdoor streets (the plaza, the
+# approach, the market) share: a Street lit by the sky in the baseline
+# outdoor biome. ⚠ TEST-ONLY.
+#
+# ABSTRACT: a kind, never a place (place-rows D1/D4) — each street extends it
+# and states only what is its own (lint:row-repeats).
+abstract: true
+class: /platform/place/Street
+data:
+  _biomePath: /stuff/idea/biome/outdoor/baseline

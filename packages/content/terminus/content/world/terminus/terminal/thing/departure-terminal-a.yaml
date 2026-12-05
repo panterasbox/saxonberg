@@ -7,7 +7,6 @@ data:
   seatIn: /world/terminus/terminal/place/departure-gate-a
   shortDescription: Teleport Authority terminal
   keywords: [terminal, gate-a, teleport, authority]
-  register: indefinite
   directionality: departure
   status: operational
   # ── the mana leg (TPA reform W6) ──
@@ -18,7 +17,6 @@ data:
   mainsRef: /world/terminus/terminal/thing/mana-main
   capacityTau: 4000
   armingFloorTau: 200
-  standbyWatts: 0
   routes:
     - to: /world/lounge/thing/terminal
       fee: 0

@@ -31,7 +31,6 @@ data:
   resolution:
     by: rest
   observableSigns: [feverish, cramping, dehydrated]
-  contagion: null
   pathogenBehavior:
     reach: infect
     muMaxPerHour: 0.9

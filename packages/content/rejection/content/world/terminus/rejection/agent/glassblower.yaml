@@ -9,7 +9,6 @@ data:
   costume:
     - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
-  lifecycleState: alive
   keywords: [glassblower, glazier, gaffer]
   shortDescription: glassblower
   register: definite

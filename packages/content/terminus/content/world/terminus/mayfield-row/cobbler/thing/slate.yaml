@@ -7,7 +7,6 @@ class: /platform/thing/Tariff
 data:
   shortDescription: cobbler's slate
   keywords: [slate, tariff, prices, mending, cobbler]
-  register: indefinite
   longDescription: |
     A slate nailed beside the door. SOLES & HEELS, it says, and under that MENDING, and a figure against each, and under everything, in a different chalk: BOOTS NOT CALLED FOR IN A MONTH WILL BE SOLD.
   mass: 1.2

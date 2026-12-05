@@ -155,6 +155,19 @@ export const CLOSED_BY_DESIGN: Readonly<Record<string, string>> = {
     'the NUMBERS are rows already (`degradation:` on every material). Fade ' +
     'is the one mechanism with no driver of its own: it is the DYE\'s, ' +
     'derived by the sun law on `DyedMixin` and never a material rate.',
+  LICENSE_KINDS:
+    'How an app is sold (the Exchange build): free, owned (one payment, ' +
+    'kept) or a subscription (a term that renews). Each is engine ' +
+    'behavior — whether a sale settles, whether a license lapses, whether ' +
+    'a renewal is tried — so a fourth kind is code (a renewal rule, a ' +
+    'lapse rule), never a row. The NUMBERS are rows already: price and ' +
+    'term on every listing.',
+  LINE_MANIFESTATIONS:
+    'How a carrier shows its bearer\'s line (the Exchange build): known ' +
+    '(straight to the mind), read (off a screen, so it needs sight) or ' +
+    'none (it shows the bearer nothing — a travel card). Each is a branch ' +
+    'of the reception rule in the comms code; a carrier that showed it ' +
+    'some fourth way would need that rule to know what it means.',
   DIFFICULTIES:
     'A designed ladder of act difficulty. The rungs ARE the design, and ' +
     'the advancement maths reads their ordinal — a sixth rung is a ' +

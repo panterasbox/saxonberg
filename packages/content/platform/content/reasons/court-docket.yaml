@@ -1,0 +1,6 @@
+# The docket's head (`court`) — the requirements' transcript:
+# "The court — 3 open cases".
+facts:
+  count: number
+says: "The court — {{ count }} open case{% if count != 1 %}s{% endif %}"
+topic: system

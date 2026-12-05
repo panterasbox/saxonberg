@@ -4,7 +4,6 @@ class: /trade/medicine/thing/Simple
 data:
   shortDescription: willow bark
   keywords: [willow,bark, simple, herb]
-  register: indefinite
   longDescription: |
     strips of willow bark, cut for steeping.
   _materialPath: /trade/medicine/idea/material/willow-bark

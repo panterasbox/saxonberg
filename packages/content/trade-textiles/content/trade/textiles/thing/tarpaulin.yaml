@@ -8,7 +8,6 @@ class: /platform/thing/Good
 data:
   shortDescription: canvas tarpaulin
   keywords: [tarpaulin, tarp, canvas, sheet, cover, "canvas tarpaulin"]
-  register: indefinite
   longDescription: >
     A big square of heavy canvas, tarred along the hems, with brass
     grommets at the corners for lashing. Folded, it is a heavy bundle;

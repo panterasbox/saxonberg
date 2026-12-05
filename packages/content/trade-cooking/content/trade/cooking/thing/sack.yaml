@@ -9,17 +9,12 @@
 # honestly-`open` sack could not be filled or drawn from at all. When the
 # granular phase lands, every sack row here becomes `closure: open` and
 # nothing else changes.
-class: /platform/thing/Bottle
+# (`liquidTight` is the engine default, so the row no longer states it.)
+extends: /stuff/thing/sack
 data:
   shortDescription: "sack"
   keywords: [sack, bag, empty]
-  register: indefinite
   longDescription: "A hessian sack, wide-mouthed, the neck tie hanging loose."
-  # The VESSEL KIND — the tie between this row and every product
-  # that is this vessel filled (an emptied one counts and reads as this).
-  category: sack
   _materialPath: /stuff/idea/material/textile/jute
-  interiorBulk: true
   interiorCapacity: 20
-  closure: liquidTight
   open: true

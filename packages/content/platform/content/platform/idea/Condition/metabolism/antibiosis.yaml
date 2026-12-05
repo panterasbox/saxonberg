@@ -13,7 +13,6 @@ data:
   resolution:
     by: time
   observableSigns: [bitter-breathed]
-  contagion: null
   prescriptionOnly: true
   toxinBehavior:
     toxinType: antibiosis

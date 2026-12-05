@@ -22,23 +22,15 @@ class: /trade/farming/place/SingletonTract
 # the shape every farmstead the Delight sells is a copy of.
 extends: /world/terminus/hearts-delight/farmstead/tract/upper-bench
 data:
-  fieldName: the upper bench
-  shortDescription: upper bench
   # ⚠ Not `wheat` or `corn`: the CROP answers to those (cover build) —
   # `harvest wheat` bound the field while the stand of wheat stood in it.
   keywords: [bench, field, ground, "upper bench"]
-  register: definite
   _address: terminus/hearts-delight/upper-bench
   longDescription: |
     Four acres of the thinnest ground in the valley, running back from the lane in one long strip to where the hill gets too steep to plough. Stones everywhere. The wheat in it is a good deal shorter than wheat ought to be, and up at the top end, where the soil all but runs out, it stands short and thin with the stones showing between the stems.
 
     From up here you can see the whole of the flats below, green and wet and worth ten times this. Just under the lip on the left there is a walled close with three cherry trees in it and clover up to your boots, which is where all the good ground on this side went.
   coords: { x: -20, y: 4, z: 8 }
-  _biomePath: /stuff/idea/biome/outdoor/meadow
-  # ⚠ 20-metre cells and 4000 m²: lux is lumen over AREA, so the outdoor
-  # figure has to be big or every object in the field reads "something".
-  ambientIntensity: 40000
-  ambientColorTemperature: 5800
   groundSpotX: 9
   groundSpotY: 3
   areaM2: 4000

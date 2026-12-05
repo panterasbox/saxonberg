@@ -10,8 +10,6 @@ data:
   signature:
     - { kind: reserve, reserve: endurance, pctPerHour: -5 }
     - { kind: reserve, reserve: hydration, pctPerHour: -4 }
-  progression: null
   resolution:
     by: cooling
   observableSigns: [flushed, sweating, disoriented]
-  contagion: null

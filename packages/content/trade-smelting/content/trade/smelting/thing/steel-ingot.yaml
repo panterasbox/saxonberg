@@ -11,11 +11,10 @@
 # ⚠ Its MASS and its exact carbon are stamped per run, never authored.
 # Two steel bars off two different carburizing runs are both steel and
 # are not the same; `analyze chemistry` is how you tell.
-class: /trade/smithing/thing/Stock
+class: /trade/smithing/thing/BarStock
 data:
   shortDescription: steel bar
   keywords: [bar, steel, ingot, billet]
-  register: indefinite
   longDescription: >-
     A bar of grey metal with a close, even grain where it has been cut,
     heavier in the hand than it looks and hard enough to turn a file.

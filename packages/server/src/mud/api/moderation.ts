@@ -14,7 +14,8 @@
  * carrying `moderates`, reaching the realm when its organization is the one
  * the setting names and otherwise the extents that organization holds. The
  * acting seat comes from the execution context — no static takes a person.
- * The operator, as judge, is the only one who enters a sentence; for
+ * Only a jury (the jury pool — today its founding pool of one) enters a
+ * sentence; for
  * everyone else an act is a hold that ends itself inside two weeks.
  *
  * A thin forwarding shell: the logic lives in the hot-reloadable
@@ -36,6 +37,11 @@ import type { Stuff } from '../lib/stuff/Stuff';
 import type { Refusal } from '../lib/errors';
 import { ModerationLogic } from '../platform/idea/api/ModerationLogic';
 import type {
+  CourtOutcome,
+  ModerationEvidence,
+  ModerationSeatRef,
+} from '../lib/moderation/ModerationEvent';
+import type {
   BanLevel,
   ModerationAct,
   ModerationSubject,
@@ -43,7 +49,7 @@ import type {
   Sanction,
 } from '../lib/moderation/Sanction';
 
-export type { ModerationSubject, ModerationAct, BanLevel, SanctionClass };
+export type { ModerationSubject, ModerationAct, BanLevel, SanctionClass, CourtOutcome, ModerationEvidence };
 export type { ModerationGrant } from '../lib/moderation/Sanction';
 
 /** What `act` is asked to do. */
@@ -101,6 +107,15 @@ export interface ActRequest {
    * would offer it.
    */
   twitch?: boolean;
+  /**
+   * ⭐ Ask the court for a sentence in the same act (court D4; `--propose
+   * <duration>` on a mute or a ban): `10m` · `30d` · `permanent`. The act is
+   * recorded as a HOLD — at the character, at the node named, clamped as any
+   * hold — and a case is filed asking the court to make it this sentence;
+   * `level` (`--account` / `--network`) rides the proposal, not the hold.
+   * Absent: a hold is just a hold.
+   */
+  propose?: string;
 }
 
 /**
@@ -159,6 +174,11 @@ export interface ActDone {
   evidence?: BanEvidence;
   /** *Also on Twitch*: whether it was asked, and whether Twitch took it (D10). */
   twitch?: { called: boolean; ok: boolean };
+  /**
+   * ⭐ With `propose`: the case filed on this act (court D4) — its number,
+   * and the sentence asked for in the words the seat is told (`30 days`).
+   */
+  case?: { number: number; proposed: string };
 }
 
 /**
@@ -201,31 +221,23 @@ export interface AmendChange {
   span?: string;
 }
 
-/** What `file` is asked to file. */
+/** What `report` is asked to file. */
 export interface FileRequest {
-  /**
-   * A report: who, by name as typed (D4), or the line (`--msg`), resolved
-   * on the reporter's own screen. An appeal: the entry appealed.
-   */
+  /** Who, by name as typed (D4), or the line (`--msg`), resolved on the reporter's own screen. */
   who?: string;
   line?: { commandId: string } | null;
-  /** An appeal's entry — an act on the filer's own account. */
-  entry?: number;
   /** The conduct code rule the report cites. */
   rule?: number | null;
   note?: string | null;
 }
 
-/** A report or appeal filed. */
+/** A report filed. */
 export interface FileDone {
   ok: true;
-  kind: 'report' | 'appeal';
   /** The entry just written. */
   entry: number;
-  /** For a report: how many delivered lines were copied as its evidence. */
+  /** How many delivered lines were copied as its evidence. */
   evidence: number;
-  /** For an appeal: the act appealed. */
-  refers: number | null;
 }
 
 export type FileAnswer = FileDone | Refusal;
@@ -286,27 +298,21 @@ export interface TuneDone {
 export type TuneAnswer = TuneDone | Refusal;
 
 /**
- * ⭐ One row of the queue a seat works — a report, a flag or an appeal
- * inside its reach. ⛔ It never names who filed a report.
+ * ⭐ One row of the queue a seat works — a report or a flag inside its
+ * reach. ⛔ It never names who filed a report.
  */
 export interface QueueRow {
   entry: number;
   at: number;
-  kind: 'report' | 'flag' | 'appeal';
+  kind: 'report' | 'flag';
   /** Who it is about, by the name their character carries (or `someone`). */
   about: string;
   /** Where it landed, in words. */
   where: string;
   rule: number | null;
-  /** The filer's note (a report, an appeal) or the check's (a flag). */
+  /** The filer's note (a report) or the check's (a flag). */
   note: string | null;
-  /** The entry it is about (an appeal's act), or null. */
-  refers: number | null;
-  /** For an appeal: the public line of the act appealed. */
-  appealed: string | null;
-  /** ⭐ An appeal awaits a second reviewer — no seat in this build decides one. */
-  awaiting: string | null;
-  /** True until an act or a resolution refers to it (an appeal stays open). */
+  /** True until an act or a resolution refers to it. */
   open: boolean;
   /** For an automod flood flag: the command the person typed, held for a seat to release. */
   held: string | null;
@@ -325,8 +331,12 @@ export type HistoryView = 'public' | 'mine' | 'reach';
 export interface LogRow {
   entry: number;
   at: number;
-  /** The act — or an override of automod: a release, a false positive, a dismissal, a tune. */
-  act: ModerationAct | Resolution | 'tune';
+  /**
+   * The act — or an override of automod: a release, a false positive, a
+   * dismissal, a tune — or the court's entry on an act (`court`: a plea, a
+   * verdict, a lapse).
+   */
+  act: ModerationAct | Resolution | 'tune' | 'court';
   seat: string;
   rule: number | null;
   node: string;
@@ -334,6 +344,72 @@ export interface LogRow {
   class: SanctionClass;
   lifted: boolean;
   line: string;
+  /**
+   * The court's entry (`act: 'court'`): the case and how it ended — a
+   * number and a word, never the person (conduct rule 4); null on every
+   * other row.
+   */
+  court: { case: number; outcome: CourtOutcome } | null;
+}
+
+/**
+ * ⭐ One moderation act as the court reads it (court: `holdFacts`) — what a
+ * case is about. Account-keyed, so gated to the court as the person-naming
+ * reads are (D25).
+ */
+export interface HoldFacts {
+  entry: number;
+  /** The record row's kind: an `act`, or something a case cannot be about. */
+  kind: string;
+  act: ModerationAct | null;
+  /** The node's key, and the words for it (`help`, `the plaza`). */
+  node: string;
+  where: string;
+  rule: number | null;
+  /** The seat's words (`a constable`), and the stored seat. */
+  seat: string;
+  seatRef: ModerationSeatRef | null;
+  /** Who acted — the record's `actorPlayerId`. */
+  moderator: string;
+  /** The account the act fell on (`account:<userId>` …), the character, and what it is called. */
+  subjectKey: string;
+  playerId: string | null;
+  handle: string;
+  /** When it was recorded, and when it ends now (null: permanent) — moderation-clock ms. */
+  at: number;
+  until: number | null;
+  /** A restriction, not lifted, not yet ended. */
+  inForce: boolean;
+  lifted: boolean;
+  class: SanctionClass;
+  level: BanLevel | null;
+  /**
+   * With `evidence`: the lines the act cited — its report's evidence, else
+   * the lines ending at its cited line from the ACTING person's own
+   * delivered frames (court G4). Empty when it cited none.
+   */
+  evidence: ModerationEvidence[];
+  /** Is the acting person the one the act fell on (any character of the account, or at the sign-in screen)? */
+  mine: boolean;
+}
+
+/** ⭐ What the court enters on an act (court D2): a plea, a verdict or a lapse. */
+export interface CourtEntry {
+  /** The case it decides, and the court's jurisdiction path (the entry's seat). */
+  case: number;
+  court: string;
+  outcome: CourtOutcome;
+  /** Who entered it — a juror's identity path; null for the clerk (a plea, a lapse). */
+  by: string | null;
+  /** The change to the act: a lift, a new end, and — the court only — a sentence's class and level. */
+  change?: { lift?: true; until?: number | null; class?: SanctionClass; level?: BanLevel } | null;
+}
+
+/** A court entry recorded: its entry number, and the act as it now stands. */
+export interface CourtEntered {
+  entry: number;
+  until: number | null;
+  class: SanctionClass;
 }
 
 /** One rule of the conduct code. Numbers are never reused. */
@@ -386,38 +462,41 @@ const FromNetworkBoundary = SecurityPolicies.Custom(() => {
 /** The relay's intake (`StreamLogic`) asks about an external chatter's line (D10). */
 const FromStreamLogic = SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic');
 
+/** The court reads and enters on the record (court D2) — its logic singleton only. */
+const FromCourtLogic = SecurityPolicies.FromModule('/platform/idea/api/CourtLogic#CourtLogic');
+
 /** The sign-in screen asks it of a guest's address (the guest door, D7). */
 const FromLogin = SecurityPolicies.FromModule('/platform/idea/Login');
 
 /**
- * A body asks about ITSELF: the caller composes `ModeratedMixin` and the
+ * A body asks about ITSELF: the caller composes `CitizenMixin` and the
  * id it names is its own (`Avatar.enter`, the `onMoved` witness).
  */
-const FromTheBodyItself = SecurityPolicies.FromMixin(Mixins.Moderated, {
+const FromTheBodyItself = SecurityPolicies.FromMixin(Mixins.Citizen, {
   where: (caller, _target, _method, args) => (caller as Stuff).stuffId === args[0],
 });
 
 /**
- * A body asks about ITS OWN line: the caller composes `ModeratedMixin` and
+ * A body asks about ITS OWN line: the caller composes `CitizenMixin` and
  * the subject it names is the one it answers for — so nobody can run up
  * another person's flood count or filter flags.
  */
-const FromTheSpeakerItself = SecurityPolicies.FromMixin(Mixins.Moderated, {
+const FromTheSpeakerItself = SecurityPolicies.FromMixin(Mixins.Citizen, {
   where: (caller, _target, _method, args) =>
-    MixinApi.isModerated(caller as Stuff) &&
+    MixinApi.isCitizen(caller as Stuff) &&
     (caller as Stuff & { moderationSubject(): ModerationSubject }).moderationSubject().key ===
       (args[1] as ModerationSubject | undefined)?.key,
 });
 
 /**
  * A body asks about the account IT answers for: the caller composes
- * `ModeratedMixin` and the subject key it names is its own (the acts in
+ * `CitizenMixin` and the subject key it names is its own (the acts in
  * force it reads before a line leaves, a crossing, the notices it is owed;
  * the warm at `Avatar.enter`). ⛔ Never another person's acts.
  */
-const FromTheSubjectItself = SecurityPolicies.FromMixin(Mixins.Moderated, {
+const FromTheSubjectItself = SecurityPolicies.FromMixin(Mixins.Citizen, {
   where: (caller, _target, _method, args) =>
-    MixinApi.isModerated(caller as Stuff) &&
+    MixinApi.isCitizen(caller as Stuff) &&
     (caller as Stuff & { moderationSubject(): ModerationSubject }).moderationSubject().key === args[0],
 });
 
@@ -478,19 +557,19 @@ export class ModerationApi {
   }
 
   /**
-   * ⭐ File a report or an appeal (D14). A report copies, from the
-   * reporter's OWN delivered frames, up to `moderation.report.evidenceLines`
-   * lines ending at the reported line — their consent to disclose; nothing
-   * undelivered is ever evidence — and records the reporter, whom no read
-   * returns. An appeal is of an act on the filer's own account (a body, or
-   * at the sign-in screen the account itself) and awaits a second reviewer.
+   * ⭐ File a report (D14): it copies, from the reporter's OWN delivered
+   * frames, up to `moderation.report.evidenceLines` lines ending at the
+   * reported line — their consent to disclose; nothing undelivered is ever
+   * evidence — and records the reporter, whom no read returns. (An act on
+   * you is contested in the court — `CourtApi.contest` — never appealed
+   * here: the appeal retired into the court.)
    */
-  public static file(kind: 'report' | 'appeal', request: FileRequest): Promise<FileAnswer> {
-    return logic().file(kind, request);
+  public static report(request: FileRequest): Promise<FileAnswer> {
+    return logic().report(request);
   }
 
   /**
-   * The queue a seat works: the reports, flags and appeals inside its
+   * The queue a seat works: the reports and flags inside its
    * reach that no act or resolution has answered, newest first. With
    * `entry`, that one entry — open or not — when it is in reach.
    */
@@ -502,8 +581,7 @@ export class ModerationApi {
    * Close a report or a flag without an act: `dismiss`, `false-positive`
    * (an automod flag that was wrong), or `release` (an automod flood flag's
    * held line runs again as its speaker, past automod once, if they are in
-   * the world). Appended, never an edit. ⛔ An appeal is refused: it is never decided by a seat that
-   * acted, and in this build no seat decides one.
+   * the world). Appended, never an edit.
    */
   public static resolve(entry: number, how: Resolution): Promise<ResolveAnswer> {
     return logic().resolve(entry, how);
@@ -554,7 +632,7 @@ export class ModerationApi {
   /**
    * ⭐ The door (D8): may this account — and, at `play`, this character —
    * come in? An account or network ban at the realm refuses the account
-   * (the notice, no roster, only `conduct appeal`); a character's realm ban
+   * (the notice, no roster, only the court — `court plead` / `court contest`); a character's realm ban
    * refuses that character.
    *
    * @nothing no realm ban in force holds them.
@@ -709,6 +787,29 @@ export class ModerationApi {
    */
   public static tune(key: string, value: string): Promise<TuneAnswer> {
     return logic().tune(key, value);
+  }
+
+  /**
+   * ⭐ One act as the court reads it (court): what it was, where, under which
+   * rule, by which seat, on whom, and whether it is in force now — and, with
+   * `evidence`, the lines it cited (G4). Refused when the entry is not in
+   * the record.
+   */
+  @CallSecurity(FromCourtLogic)
+  public static holdFacts(entry: number, opts: { evidence?: boolean } = {}): Promise<HoldFacts | Refusal> {
+    return logic().holdFacts(entry, opts);
+  }
+
+  /**
+   * ⭐ The court's entry on an act (court D2): a `court` row that refers to
+   * it, folded with it exactly as an amendment — and, unlike any seat's
+   * amendment, it may make the hold a sentence at a wider level. Re-warms
+   * the subject; a network level holds the addresses; the person is told
+   * and the act enforced as when it was recorded.
+   */
+  @CallSecurity(FromCourtLogic)
+  public static enterCourt(entry: number, outcome: CourtEntry): Promise<CourtEntered> {
+    return logic().enterCourt(entry, outcome);
   }
 
   /** `10m` · `2h` · `7d` · `2w` → ms; `permanent`; null when it is not a length. */

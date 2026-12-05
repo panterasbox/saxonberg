@@ -11,7 +11,6 @@ data:
   shortDescription: oil seep
   keywords: [seep, "oil seep", tar, pool, sump, slick]
   register: definite
-  fixedInPlace: true
   mass: 300
   _materialPath: /stuff/idea/material/bulk/crude-oil
   longDescription: >-

@@ -39,6 +39,8 @@ const EXPECTED = [
   'Anatomy',
   'Trauma',
   'CauseOfDeath',
+  // The Exchange build W9: the character's apps and credentials.
+  'Line',
 ].sort();
 
 describe('⭐⭐ an Avatar offers exactly these fork slices', () => {

@@ -24,7 +24,6 @@ data:
   mass: 1200
   capabilities: [sawing]
   epoch: medieval
-  throughputKgPerHour: 0
   kgPerHourPerKw: 20
   maxThroughputKgPerHour: 300
   # ⭐ The drying loft over the saw floor (assembly D15, AC 25): a

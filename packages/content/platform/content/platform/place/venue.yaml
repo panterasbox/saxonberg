@@ -4,6 +4,5 @@
 class: /platform/place/Location
 data:
   shortDescription: venue
-  register: indefinite
   keywords: [room, venue]
   longDescription: A bare venue, waiting to be fitted out.

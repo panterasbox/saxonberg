@@ -11,7 +11,6 @@ class: /trade/dairying/thing/Wheel
 data:
   shortDescription: wheel of cheese
   keywords: [wheel, cheese, "wheel of cheese"]
-  register: indefinite
   longDescription: >-
     A squat round of cheese, the marks of the hoop's staves pressed into
     its sides.

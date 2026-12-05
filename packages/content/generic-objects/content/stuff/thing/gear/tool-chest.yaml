@@ -8,7 +8,6 @@ class: /platform/thing/Chest
 data:
   shortDescription: tool chest
   keywords: [chest, "tool chest", box, lid]
-  register: indefinite
   longDescription: |
     A plain deal chest with a hinged lid and rope handles at either end, its corners bound in strap iron. Inside, the boards are dark with old oil.
   _materialPath: /stuff/idea/material/wood/pine

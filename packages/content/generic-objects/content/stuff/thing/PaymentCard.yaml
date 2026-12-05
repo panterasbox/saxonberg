@@ -5,6 +5,5 @@ class: /platform/thing/PaymentCard
 data:
   shortDescription: payment card
   keywords: [payment, card, paymentcard]
-  register: indefinite
   # The born-with payment credential record comes from
   # PaymentCard.defaultCredentialKinds; linked + capped at issue.

@@ -5,7 +5,6 @@ class: /platform/thing/WaterFixture
 data:
   shortDescription: water tap
   keywords: [water-tap, faucet, water, tap]
-  register: indefinite
   longDescription: A gooseneck tap over the well, running cold all day.
   interiorBulk: true
   interiorMaterial: /stuff/idea/material/bulk/water

@@ -23,6 +23,7 @@ data:
     office: prime-minister
   positions:
     - key: spinner
+      hiring: on-the-spot
       noun: spinner
       label: at the wheel
       wageRate: 3
@@ -38,6 +39,7 @@ data:
             stock: /world/terminus/wharfside/mill/thing/stock
             batch: 4
     - key: weaver
+      hiring: on-the-spot
       noun: weaver
       label: at the loom
       wageRate: 5
@@ -59,6 +61,7 @@ data:
     # ⭐ The silk seat (silk W5) — paid least, because it is the bottleneck
     # (the mill's own lesson). `headcount: 2` advertises a place.
     - key: reeler
+      hiring: on-the-spot
       noun: reeler
       label: at the basin
       wageRate: 3

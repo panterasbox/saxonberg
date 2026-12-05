@@ -61,7 +61,6 @@ data:
   # ⚠ The mint UNIONS the dead thing's own keywords onto these, so
   # `butcher ewe` and `look clerk` both still find the body.
   keywords: [body, corpse, carcass]
-  register: indefinite
   longDescription: >-
     A body, gone still. Whatever happened to it is still written on it,
     for as long as anyone cares to look.

@@ -26,4 +26,3 @@ data:
   interiorAmount: 200
   productMaterial: /world/terminus/hearts-delight/idea/material/alluvial-clay
   productTemplate: /trade/quarrying/thing/clay
-  discipline: brickmaking

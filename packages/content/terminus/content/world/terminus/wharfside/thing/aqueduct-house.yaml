@@ -10,7 +10,9 @@
 # who gets water; it only takes the energy out of water that was going
 # past anyway. A structure that held anything back would be a political
 # object, and this one deliberately is not.
-class: /system/water/thing/ControlStructure
+# ⭐ A `HydroStation` (power-utility D3): the one control structure whose
+# turbine feeds a grid — the Terminus main names it among its `sources`.
+class: /system/water/thing/HydroStation
 data:
   shortDescription: aqueduct house
   # ⚠ `"aqueduct house"`, not a bare `aqueduct` (the pump build): the bare
@@ -22,7 +24,6 @@ data:
   alternateNames: [wheelhouse, turbine]
   longDescription: |
     A squat stone building where the channel makes its last drop into the reservoir, with a wheel inside it turning steadily and a hum you feel through the floor. The water goes on into the city afterwards, no less water for having done some work on the way.
-  controlKind: weir
   reachRef: cold-fell:cascade
   # ⭐ Where on the line it sits (the river build, D3) — the node above
   # keeps the works' index; this is its own place on the river.
@@ -30,8 +31,10 @@ data:
   passFraction: 1
   headM: 60
   generates: true
+  # What a kWh of it costs the utility, in zorkmids — the cheapest source on
+  # the Terminus main, so it supplies first.
+  rate: 0.03
   ownerRef: "group:terminus"
-  fixedInPlace: true
   details:
     wheel:
       keywords: [wheel, turbine, runner]

@@ -6,7 +6,6 @@ class: /trade/ice/thing/IceMarker
 data:
   keywords: [plough, "ice plough", "ice plow"]
   shortDescription: ice plough
-  register: indefinite
   longDescription: >-
     A low iron frame on runners, a gang of toothed blades set under it and
     a pair of shafts for a horse; behind it the ice is scored in straight

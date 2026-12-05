@@ -782,3 +782,77 @@ transcript row — never credited — and someone else ending it records
 nothing. Walking off ends the walker's work: a successful self-powered
 crossing cancels their `ExerciseActivity` engagements
 (`preconditions-changed`, in their own act). See [narrative.md](./narrative.md).
+
+## Pitfalls
+
+Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
+
+### Engagement Lifecycle — Go Through SchedulerApi
+> **ap** · reach `local:activity` · guard `judgment` · caught `suite` · live
+> **Rule:** Don't start, cancel or new an Engagement by hand — SchedulerApi.start/cancel and getActivityClass own its lifecycle.
+
+**ANTIPATTERN**: starting, mutating, or terminating an `Engagement`
+without going through `SchedulerApi`. The framework owns the active
+set, the timers, the host-destruction subscription, and the wire
+envelope; anything that bypasses it leaks timers, leaves the slot
+map out of sync, or skips the call-security gate on
+`EngagedMixin._setEngagement` / `_clearEngagement`.
+
+#### BAD (direct lifecycle calls)
+
+```typescript
+// Construct and "start" by hand:
+const e = new MountActivity(actor, horse);
+actor._setEngagement('body', e);   // SecurityError: ApiOnly
+e.onComplete();                    // bypasses watchdog, no envelope
+
+// "Cancel" by directly invoking onAbort:
+engagement.onAbort('cancelled');   // bypasses timer cleanup,
+                                   // host-subscription teardown,
+                                   // and the wire envelope
+
+// Static `import` an activity class instead of resolving through
+// the registry:
+import { MountActivity } from '.../MountActivity';
+new MountActivity(actor, horse);   // pins to the old class on HMR
+```
+
+#### GOOD (Api-mediated)
+
+```typescript
+// Construction goes through the activity-class registry so HMR
+// rotates the binding under callers:
+const cls = SchedulerApi.getActivityClass('mount');
+const e = new cls(actor, horse);
+
+// Start through SchedulerApi — handles slot-conflict resolution,
+// onStart try/catch, timer scheduling, wire envelope, host-
+// destruction subscription:
+const result = SchedulerApi.start(e);
+ctx.note(result.note);             // on { ok:true, status:'started' }
+
+// Cancel through SchedulerApi — fires onAbort, clears timers,
+// unsubscribes from host destruction, ships the cancelled envelope:
+SchedulerApi.cancel(e, 'cancelled');
+
+// Or by type:
+SchedulerApi.cancelByType(actor, 'walk');
+
+// All-at-once (panic button):
+SchedulerApi.cancelAll(actor);
+```
+
+#### Lookup table
+
+| Don't | Do |
+|---|---|
+| `actor._setEngagement(slot, e)` from non-Api code | `SchedulerApi.start(e)` — registers atomically through the privileged gate |
+| `actor._clearEngagement(slot)` from non-Api code | `SchedulerApi.cancel(e, reason)` (or `cancelAll` / `cancelByType` / `cancelByPredicate`) |
+| `e.onComplete()` directly | Let the scheduler's timer (or sub-100ms in-place path) fire it — only `SchedulerApi` runs lifecycle hooks |
+| `e.onAbort(reason)` directly | `SchedulerApi.cancel(e, reason)` — pairs the call with timer cleanup and the wire envelope |
+| `import { MountActivity }; new MountActivity(...)` | `SchedulerApi.getActivityClass('mount')` then `new` — rotates with HMR reloads |
+| `engagement.actor.engagements` field access | `SchedulerApi.getEngagements(actor)` / `actor.getEngagements()` |
+
+See [subsystems/activity.md](./activity.md) for the full
+producer-side framework, including the five `StartResult` outcomes
+controllers must switch on.

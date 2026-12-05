@@ -72,9 +72,27 @@ let recorded: Array<Record<string, unknown>>;
 function row(pack: string, rel: string): Record<string, unknown> {
   const raw = parse(readFileSync(join(pack, rel), 'utf8')) as {
     data: Record<string, unknown>;
+    extends?: string;
   };
   // A document (load-on-use W4) has no `data:` wrapper.
-  return raw.data ?? (raw as unknown as Record<string, unknown>);
+  const own = raw.data ?? (raw as unknown as Record<string, unknown>);
+  // ⭐ A child row states only what is its own (agent-rows): the rest comes
+  // down its `extends:` chain, from whichever pack ships the parent.
+  if (typeof raw.extends !== 'string') return own;
+  const content = join(pack, '..');
+  const parentRel = `content${raw.extends}.yaml`;
+  const parentPack = readdirSync(content)
+    .map((p) => join(content, p))
+    .find((p) => {
+      try {
+        readFileSync(join(p, parentRel));
+        return true;
+      } catch {
+        return false;
+      }
+    });
+  if (!parentPack) throw new Error(`no pack ships ${raw.extends}`);
+  return { ...row(parentPack, parentRel), ...own };
 }
 
 /** Stand an authored Material row up at its own path — its own KIND. */

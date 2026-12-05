@@ -6,7 +6,6 @@ class: /platform/thing/equipment/Pack
 data:
   shortDescription: oilskin pouch
   keywords: [pouch, oilskin, "oilskin pouch"]
-  register: indefinite
   longDescription: >
     A flat pouch of stiff, yellowed oilskin with a long fold-over flap and
     a toggle, faintly sharp with the smell of linseed.

@@ -5,7 +5,6 @@ class: /system/transport/thing/Boat
 data:
   shortDescription: rowboat
   keywords: [rowboat, boat, skiff]
-  register: indefinite
   longDescription: |
     A clinker-built rowboat with two thwarts and a pair of oars stowed along them.
   eyeHeightM: 1

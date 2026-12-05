@@ -466,6 +466,110 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
   gate cheerfully reported that file as minting nothing. **A stripper
   that over-strips is a gate that passes** — the failure mode this
   family exists to prevent, produced by the gate itself.
+- ⭐ **`lint:row-repeats`** — **a row states only what is its own**
+  (agent-rows, 2026-11-30; the rule is [templates.md § A row states only
+  what is its own](subsystems/templates.md)). Two arms over every
+  template row, both through `effectiveRow`:
+
+  - **Arm D — dead lines, at zero with no ceiling.** A row's `class:`
+    equal to its parent's effective class; a data key whose removal
+    leaves the effective row unchanged (recomputed through the merge, so
+    the gate cannot disagree with it: a `never` field is never dead
+    against a parent, and a `by-entry` list restating exactly its
+    parent's entries is); or a value equal to the field's engine default —
+    DERIVED, never declared: the literal initializer of the property in
+    the nearest class that initializes it, skipping a field whose entry
+    is `runtimeState`, `birthOnly`, `seed` or `instruction` (stating it
+    is not inert), any field a constructor assigns or whose nearest
+    initializer is not a plain literal, and ⭐ any NON-ZERO number — a
+    calibration (a strain's shell weight, a deposit's water table, a
+    zone's cell size) is the row's own fact even where it equals the
+    initializer, which was often copied from that row; a template PATH (a
+    reference the content graph must see); a cast placeholder (`'kg' as
+    U`); and a field a constructor, `onCreate` or `postRegister` sets
+    (`this.foo =` or `this.setFoo(…)`). Top-level keys only. It began as
+    a census of **1,412** (1,179 `register: indefinite`, 108 restated
+    classes, 125 restated parent values); deriving the default in review
+    added **875** more across 111 fields (`gradeBand: fair` 104,
+    `channel: skill` 86, `lifespanMin: 0` 84 lead). `lint:row-repeats
+    --fix` deleted all 2,287, each pass proven by an empty `rows:diff`
+    under `rows:dump --fold-defaults`. ⚠ The proof cannot see a SETTER
+    with a side effect (the applier prefers `set<Field>`): the setters
+    among those fields were read, and the three that do more than
+    validate and store were cleared by value. ⭐ A class RENAME is proven
+    the same way: `rows:diff --class-map <file.yaml>` maps each old class
+    path to its new one before comparing (a map entry no row uses fails),
+    so a pure rename diffs to zero with no allow file; and an allowance
+    that states `change:` must equal the reported `old → new`, so a
+    re-homed row cannot land on the wrong class (thing-rows W0).
+  - ⭐ **A gate that reads rows judges a row by its EFFECTIVE data, and
+    never judges an abstract kind as a thing** (thing-rows, 2026-12-04).
+    The family kinds the thing pass added (`abstract: true`, each child
+    `extends:` one) tripped five gates one at a time, each patched the
+    same way: `lint:light-sources`, `lint:ground`, `lint:mass`,
+    `lint:reachability` and `lint:presentation` (d). The rule each now
+    follows: read every row through `effectiveDoc` (`scripts/pack-roots.ts`),
+    skip an `abstract: true` row, and judge its children with the kind's
+    lines handed down. A new gate over rows starts there; giving the gates
+    one shared row reader is tracked as an issue.
+  - **Arm P — pasted lines, a ratchet per branch.** One
+    `(field, canonical value)` stated in the OWN data of three or more
+    rows of one branch (the effective class's `agent` · `thing` · `idea`
+    · `place` segment), skipping the gate's `INDIVIDUAL_FIELDS`
+    (name, pronouns, species, the words, the dossier) and
+    `inherit: 'never'` fields. Counted in **lines**, so a 26th field jacket
+    raises it. ⚠ Armed for `agent`, `place` and `thing`; `idea`
+    prints *measured, not armed* (4,666 lines at the census) because its
+    per-individual fields are not in the list yet, and armed it would
+    fail an author for a coincidence. Each later pass adds its fields to
+    the list and replaces its `null`.
+    ⭐ **`place` armed at 433** (the place-rows build, 2026-12-01): 975 at
+    its census; `coords`, `_address` and `ambientIntensity` joined the
+    list (−323), daylight's color moved to the sky (−97), construction
+    kinds and premises rows took the shared walls, roofs and windows
+    (−122). The rest is itemized in the constant's comment — 222 of it
+    is `_biomePath`, the biome build's.
+    ⭐ **`thing` armed at 994** (the thing-rows build, 2026-12-03): 3,729
+    at its census. What a thing **measures, is made of, holds and costs**
+    joined the list (`mass`, `dimensions`, `shape`, the interior's
+    capacity, amount and material, `_materialPath`, emitted light, a
+    burner's `lit`, power, temperature and fuel bed, `prices`, a plant's
+    growth values; −2,308); constructor defaults became property
+    initializers, which arm D can read, and `--fix` cut the lines they
+    made dead (−245); 29 family kinds and the class moves (parts, lumps,
+    fuels, packages) took the rest. W9 measured 1,054 with the new fields
+    simulated, above the plan's 1,000 stop line, and five more kinds
+    that passed the rule brought it under. ⚠ The margin is thin: what is
+    left is per-row fact (a lid's state, a grade, `interiorBulk` and
+    `fixedInPlace` on classes whose subtree does not agree) and second
+    axes single inheritance cannot share (a garment's fabric, a tool's
+    hand). Itemized in the constant's comment and
+    [row-composition-slate](slates/tech-debt/row-composition-slate.md)
+    § *What the thing-rows build left*.
+    ⭐ **The kind rule (D8).** When an abstract row — a **kind** — already
+    states a value, arm P counts from **two** rows (the kind and one row,
+    never another kind, restating it), and every finding names the kind
+    to extend: *"— extend `/stuff/place/brick-and-slate`"*. A commons
+    kind (`/stuff/…`) is offered to anyone, a venue's kind (its premises)
+    only to its own venue's rows, and a kind that only inherits the value
+    is not named beside the one it comes from. So the first author who
+    pastes a neighbor's walls is told which kind to extend — not the
+    second. The rule changed the count rule, not a row: `agent` stayed 68.
+
+  Modes: `--fix` (whole-line text edits, each file re-parsed and required
+  to equal the old parse minus the cut keys, or it throws and writes
+  nothing; it prints every cut beside a comment for a human to read) and
+  `--also <dir>` (plants `<dir>`'s yaml as rows, path = path under
+  `<dir>`), which is how the drive proves the gate fires without writing
+  into the tree. Seen to fail at W0: one planted row restating
+  `class: /platform/agent/Extra` and `register: indefinite` took arm D
+  from 1,412 to 1,414; three planted rows sharing a new `behaviors` block
+  and an institution took agent from 219 to 225, the planted cluster
+  named. ⭐ The per-individual list is what keeps placeholder
+  repetition (ninety-six `homo sapiens`) from reading as a missing kind;
+  it lives in the gate, not on the fields, by the owner's choice — a new
+  per-individual field missing from it shows up as a pasted-line finding.
+
 - **`lint:census`** — every template-path-valued field in every shipped
   row resolves to a real row, and `clone()`'s `asTemplatePath` channel
   stays retired. A path naming no row cannot be edited, addressed or
@@ -1372,7 +1476,8 @@ listed row that now authors a floor FAILS** — the debt is paid, so delete
 the line and lower the ceiling, and the gate refuses to let the credit go
 unrecorded, which is what makes the meter move; (d) every row whose `class:`
 composes `FloorMixin` carries **both** `ground` and `floor` in its own
-`keywords:`; (e) every Location class overriding `onCreate` chains
+`keywords:` (the abstract `/stuff/thing/floor` kind is skipped: it is no
+floor anybody sits on, and each row extending it says the words); (e) every Location class overriding `onCreate` chains
 `super.onCreate`.
 
 ⚠⚠ Clause (d) is not tidiness, and it found three shipped rows on its first
@@ -2219,6 +2324,21 @@ Two clauses paid for the gate on their first runs:
   air and still smothers in a sealed cellar.
   ⭐ The pair is worth reading together: **(g)** catches a default that
   is *wrong*, **(h)** catches two that are *empty*.
+  ⭐ (thing-rows W5) Both judge MINTED rows: a kind (`abstract: true`,
+  the `lantern` kind) is skipped and its children are judged on their
+  effective data. And (h) reads the class's own `maxBurnPowerW`
+  initializer when the row states none (`Lamp` burns at 300 W) — so the
+  initializer must be a literal for the gate to see it.
+- **(i)** — ⭐ a place **the sky lights** (`derived:sky` or
+  `declared:sky`) states no `ambientColorTemperature` of its own (the
+  place-rows build, 2026-12-01). Daylight's color is the realm's, one
+  setting (`light.sky.colorK`), and the place answers it whatever the row
+  typed — so a typed color is a line the engine ignores in silence, and
+  this clause makes it loud. Ceiling 0, no list; `lint:light-sources
+  --fix` deletes the lines (107 at the census, through row-repeats'
+  `fixText`). It reads a KIND too, because a color a kind stated would
+  reach every place that extends it; clauses (a)–(d), which judge
+  places, skip an abstract row.
 
 ### `lint:envelope` — the heat half's twin (2026-09)
 
@@ -2571,6 +2691,17 @@ rule an AUTHORING rule?** A player cannot fix it, it cannot vary at run
 time, and the person who needs to hear about it is reading a YAML file
 right now. When all three are true, the home is build time and named by
 file — not a constructor, and not a setter.
+
+## `lint:antipatterns` — the doc that holds the rules nobody can lint (2026-12)
+
+`docs/antipatterns.md` is an INDEX generated by `tools/antipattern-index` from each entry's own fields (reach ·
+guard · caught · status, plus a one-line Rule), and the entries live in `docs/antipatterns/<layer>.md`,
+`universal.md`, or a subsystem doc's `## Pitfalls`. The gate is `antipattern-index --check`: it fails when an
+entry has no fields, sits in the wrong home for its reach, shares a heading with another, or the index is stale.
+Why: the doc reached 6,964 lines in one file with no order, so a rule for one crop stood beside a rule for every
+Api, and nothing told an agent which part to read. See [antipatterns.md § The organizing
+principle](./antipatterns.md). ⭐ It is also why an entry's guard matters: a rule that gains a lint here drops in
+rank, because the lint now holds it.
 
 ## History
 

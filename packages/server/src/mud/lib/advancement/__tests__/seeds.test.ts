@@ -55,8 +55,9 @@ describe("Discipline seed roster", () => {
     const byKey = loadAll();
     expect(byKey.size).toBeGreaterThanOrEqual(6);
     for (const [key, data] of byKey) {
+      // `skill` is the engine default — a row no longer states it (agent-rows).
       expect(DISCIPLINE_CHANNELS, `${key} bad channel`).toContain(
-        data?.channel
+        data?.channel ?? "skill"
       );
     }
   });
@@ -123,7 +124,7 @@ describe("Discipline seed roster", () => {
     // before it and none were agricultural).
     const horticulture = byKey.get("horticulture");
     expect(horticulture, "horticulture missing").toBeTruthy();
-    expect(horticulture?.channel).toBe("skill");
+    expect(horticulture?.channel ?? "skill").toBe("skill");
     expect(horticulture?.iscedf).toBe("0812"); // ISCED-F: Horticulture
     expect(horticulture?.specializes).toContain("agriculture");
 
@@ -151,12 +152,12 @@ describe("Discipline seed roster", () => {
     // practiced eye and was being asked to cover both.
     const chemistry = byKey.get("chemistry");
     expect(chemistry, "chemistry missing").toBeTruthy();
-    expect(chemistry?.channel).toBe("skill");
+    expect(chemistry?.channel ?? "skill").toBe("skill");
     expect(chemistry?.iscedf).toBe("0531"); // ISCED-F: chemistry
 
     const physics = byKey.get("physics");
     expect(physics, "physics missing").toBeTruthy();
-    expect(physics?.channel).toBe("skill");
+    expect(physics?.channel ?? "skill").toBe("skill");
     expect(physics?.iscedf).toBe("0533"); // ISCED-F: physics
 
     // ⚠ Neither specializes anything: they are narrow FIELDS in their own

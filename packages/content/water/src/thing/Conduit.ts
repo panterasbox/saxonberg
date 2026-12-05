@@ -4,7 +4,8 @@
  *
  * ⚠ **Three unrelated things in this codebase are called `Conduit`** —
  * the kernel's sensory pass-through interfaces (`lib/boundary/Conduit`),
- * arcana's magical coupling item (`/system/arcana/thing/Conduit`), and this.
+ * arcana's magical coupling item (`/system/arcana/thing/ManaConduit`, a
+ * different name since thing-rows W3), and this.
  * They are told apart by namespace, which is what namespaces are for,
  * and the codebase already does this deliberately elsewhere
  * (`platform/agent/NPC`, `platform/thing/Vessel`). Player-facing content
@@ -135,6 +136,8 @@ export default class Conduit
   extends ConduitBase
   implements PumpSource, SupplyServing, WaterSupply, Ledgered
 {
+  public override fixedInPlace = true;
+
   static fieldMeta: FieldMeta = {
     conduitKey: { persistent: true, authorable: true },
     reachRef: { persistent: true, authorable: true },

@@ -23,6 +23,9 @@ import type { CoinLine, CoinSupply } from "../../../lib/banking/Coinage";
 import { BankTransaction } from "../../../lib/banking/Transaction";
 import type { LedgerLeg } from "../../../lib/banking/Transaction";
 import type { Bank } from "../../../lib/banking/Bank";
+import { GrammarApi } from "../../../api/grammar";
+import BankApp from "../BankApp";
+import type { BankAnswer } from "../../../api/banking";
 import type { PaymentCredential } from "../../../lib/credential/Credential";
 import type { CredentialWallet } from "../../../lib/credential/CredentialWallet";
 import PaymentCard from "../../thing/PaymentCard";
@@ -599,7 +602,8 @@ async function ensureCorpoTreasuryImpl(
 async function floatTillImpl(bank: Stuff & Bank, amount: Money): Promise<void> {
   let short = amount.minor - bank.getTillLiquidity().minor;
   if (short <= 0) return;
-  const quantum = Math.max(1, dialNumber(AppSettingKeys.bankingTillFloatQuantum) || 500);
+  // The quantum is a dial in whole zorkmids; the shortfall is minor (D14).
+  const quantum = BankingApi.money(Math.max(1, dialNumber(AppSettingKeys.bankingTillFloatQuantum) || 500)).minor;
   short = Math.ceil(short / quantum) * quantum;
   const vault = bank as unknown as Stuff & Container;
   const sources = [
@@ -610,7 +614,12 @@ async function floatTillImpl(bank: Stuff & Bank, amount: Money): Promise<void> {
   ];
   for (const accountId of sources) {
     if (accountId === null || short <= 0) continue;
-    const take = Math.min(short, balanceMinor(accountId));
+    // ⭐ Cash is whole zorkmids: a branch holding a fraction (a power bill's
+    // hundredths) floats only its whole units — a fractional take threw in
+    // `Coinage.dispense` AFTER the ledger moved (found by the power-utility
+    // drive: `bank withdraw` answered *Coinage.dispense: 761 minor …*).
+    const per = Currency.of(amount.currency).minorPerUnit;
+    const take = Math.floor(Math.min(short, balanceMinor(accountId)) / per) * per;
     if (take <= 0) continue;
     await disburseImpl(accountId, vault, Money.of(take, amount.currency), "float");
     short -= take;
@@ -682,7 +691,8 @@ async function reconcilePerpetualImpl(
 ): Promise<PerpetualReconcile> {
   const perMember = Math.floor(dialNumber(AppSettingKeys.reserveMoneyPerActiveMember));
   const activeMembers = await PlayerApi.activeMemberCount();
-  const target = perMember * activeMembers;
+  // The dial is whole zorkmids a member; the target is minor (D14).
+  const target = BankingApi.money(perMember).minor * activeMembers;
   const outstanding = await laneOutstandingImpl(currency, "perpetual");
   let minted = 0;
   if (active() && target > outstanding) {
@@ -858,7 +868,19 @@ async function appropriateImpl(
     await reconcilePerpetualImpl(amount.currency);
     treasury = await treasuryAccountIdImpl(amount.currency);
   }
-  const owned = await accountsOfImpl(toOwnerKey);
+  let owned = await accountsOfImpl(toOwnerKey);
+  if (owned.length === 0) {
+    // ⭐ A business that has never traded has no account yet: open it by
+    // the shipped door — its authored `banksAt`, and the opening advance a
+    // history-less account is owed (hiring D12) — before the leg, rather
+    // than refusing the money. The key is the business's identity path.
+    const payee = StuffApi.findByIdentityPath(toOwnerKey).find((s) => !s.isDestroyed());
+    if (payee && MixinApi.isBusiness(payee) && payee.getBanksAt()) {
+      const { EmploymentApi } = await import("../../../api/employment");
+      await EmploymentApi.operatingAccountOf(payee);
+      owned = await accountsOfImpl(toOwnerKey);
+    }
+  }
   const to = (owned.find((a) => a.isPrimary) ?? owned[0])?.accountId ?? null;
   if (!to) {
     throw new Error(`BankingLogic.appropriate: ${toOwnerKey} has no account to receive into`);
@@ -898,6 +920,10 @@ async function disburseImpl(
 ): Promise<Stuff> {
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.disburse: amount must be positive");
+  }
+  // Refused BEFORE the ledger moves: cash is whole zorkmids.
+  if (Coinage.cashTotal(amount.currency, amount.minor) !== amount.minor) {
+    throw new Error("BankingLogic.disburse: cash is whole zorkmids");
   }
   if (balanceMinor(accountId) < amount.minor) {
     throw new Error(
@@ -1112,6 +1138,7 @@ async function payTermsImpl(
   supplierAccountId: string,
   amount: Money,
   memo: string,
+  category: "terms" | "utility",
 ): Promise<string> {
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.payTerms: amount must be positive");
@@ -1128,7 +1155,7 @@ async function payTermsImpl(
       to: supplierAccountId,
       amount: amount.minor,
       memo,
-      category: "terms",
+      category,
     },
   ]);
 }
@@ -1288,7 +1315,8 @@ function withdrawalCapFor(account: AccountBalance, member: Stuff | null): number
     : AppSettingKeys.bankingWithdrawalDailyCap;
   try {
     const raw = Number(AppApi.setting(key));
-    return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+    // The dial is whole zorkmids; the cap is minor (D14).
+    return Number.isFinite(raw) && raw > 0 ? BankingApi.money(Math.floor(raw)).minor : 0;
   } catch {
     return 0;
   }
@@ -1312,31 +1340,89 @@ async function transferFeeFor(
 }
 
 /**
- * The actor's routing payment credential (implant-first via the MQL
- * `reachable` pool's on-person-first ordering — self-hosted wallet, then
- * carried cards). A **frozen** credential is skipped — a revoked card is
- * not a usable routing credential, so a reissued card is found in its
- * place even while the dead one is still carried.
+ * The actor's routing payment credential (line-first via the MQL `~person`
+ * pool's on-person-first ordering — the person's line at the Exchange when a
+ * carrier shows it, then carried cards). A **frozen** credential is skipped
+ * — a revoked card is not a usable routing credential, so a reissued card is
+ * found in its place even while the dead one is still carried.
+ *
+ * ⭐ `reader` (the Exchange build, D4): a terminal that a restricted carrier
+ * shows the line to (a TPA node reads a travel card) names itself, and the
+ * line shown to it is tried first.
  */
-function reachableCredential(actor: Stuff): PaymentCredential | null {
+function reachableCredential(actor: Stuff, reader?: Stuff | null): PaymentCredential | null {
+  const shown = (s: Stuff): PaymentCredential | undefined =>
+    MixinApi.isCredentialWallet(s) ? s.presentCredential("payment", reader ?? null) : undefined;
   const holder =
     MqlApi.resolveMany("~person", {
       // The settling actor is a Character (a CommandGiver); the static
       // type at this seam is only `Stuff`.
       commandGiver: actor as Stuff & CommandGiver,
       scope: "~person",
-    }).stuff.find((s): s is Stuff & CredentialWallet => {
-      if (!MixinApi.isCredentialWallet(s)) return false;
-      const pay = s.getCredential("payment");
+    }).stuff.find((s) => {
+      const pay = shown(s);
       return !!pay && !pay.isFrozen();
     }) ?? null;
-  return holder?.getCredential("payment") ?? null;
+  return holder ? (shown(holder) ?? null) : null;
 }
 
-/** Link a freshly-opened account onto the owner's implant wallet (best-effort). */
+/**
+ * The payment credential an ISSUER writes (the Exchange build, D4): a
+ * person's line, directly — the Exchange issues, no carrier is involved —
+ * else (an NPC) the card in reach. Keeps the line after.
+ */
+function issuedPaymentCredential(actor: Stuff): { cred: PaymentCredential | null } {
+  if (MixinApi.isHasLine(actor)) {
+    // The bank issues: the person's own wallet, no carrier needed. It rides
+    // the body's snapshot; the link is rebuilt from the accounts at login.
+    return { cred: actor.ensureCredential("payment") };
+  }
+  return { cred: reachableCredential(actor) };
+}
+
+/**
+ * ⭐ Which bank a `bank` verb means (the Exchange build, D9): a bank NAMED
+ * (`at goodkin`) among the counter here and the bank apps on the acting
+ * person's line; else the counter here, as it always meant; else the one
+ * bank app; two apps and no name refuses `bank-which`, naming them — `bank`
+ * never picks between two banks. The app needs only the institution key, so
+ * no branch has to be loaded.
+ */
+function bankForImpl(word: string | undefined, counter: (Stuff & Bank) | null): BankAnswer {
+  const actor = ExecutionContextApi.getActor() as Stuff | null;
+  // A person's line is their own (a `HasLine` is the apps' host); only the
+  // apps a carrier shows count.
+  const line = actor !== null && MixinApi.isHasLine(actor) && actor.lineReach(null).ok() ? actor : null;
+  const apps: string[] = [];
+  for (const a of line?.getHostedApps() ?? []) {
+    if (a instanceof BankApp && !apps.includes(a.getBank())) apps.push(a.getBank());
+  }
+  const list = (keys: string[]): string =>
+    keys.length <= 1 ? (keys[0] ?? "") : `${keys.slice(0, -1).join(", ")} and ${keys[keys.length - 1]}`;
+  if (word !== undefined && word.trim() !== "") {
+    // ⭐ The one naming rule (naming overhaul D-C5): the bank by its key.
+    const banks = [...new Set([...(counter ? [counter.getBank()] : []), ...apps])];
+    const answer = GrammarApi.nameAmong(
+      word,
+      banks.map((key) => ({ value: key, keywords: [key, key.replace(/-/g, " ")], title: key })),
+    );
+    if (answer.kind === "one") {
+      const bank = answer.one;
+      return { ok: true, bank, counter: counter !== null && counter.getBank() === bank ? counter : null };
+    }
+    if (answer.kind === "tie") return { ok: false, reason: "bank-which", facts: { banks: list(answer.tie) } };
+    return { ok: false, reason: "bank-unknown", facts: { bank: word.trim(), banks: list(banks) } };
+  }
+  if (counter !== null) return { ok: true, bank: counter.getBank(), counter };
+  if (apps.length === 1) return { ok: true, bank: apps[0]!, counter: null };
+  if (apps.length > 1) return { ok: false, reason: "bank-which", facts: { banks: list(apps) } };
+  return { ok: false, reason: "no-bank-here", facts: {} };
+}
+
+/** Link a freshly-opened account onto the owner's line (best-effort). */
 function autoLinkToWallet(actor: Stuff | null, accountId: string): void {
   if (!actor) return;
-  const cred = reachableCredential(actor);
+  const { cred } = issuedPaymentCredential(actor);
   if (cred) cred.linkAccount(accountId);
 }
 
@@ -1352,7 +1438,10 @@ function canSettleImpl(amount: Money): boolean {
   const cred = reachableCredential(payer);
   const account = cred?.getActiveAccount() ?? null;
   if (account && balanceMinor(account) >= amount.minor) return true;
-  return MixinApi.isContainer(payer) && cashOnHand(payer) >= amount.minor;
+  return (
+    MixinApi.isContainer(payer) &&
+    cashOnHand(payer) >= Coinage.cashTotal(amount.currency, amount.minor)
+  );
 }
 
 /**
@@ -1389,12 +1478,17 @@ async function settleLegs(
     if (!MixinApi.isContainer(payer)) {
       throw new Refusal("cannot-hold-coin");
     }
+    // ⭐ Cash is whole zorkmids: a cash total rounds to the nearest one (a
+    // card pays exact) — the no-penny practice (currency-slate § the
+    // hundredth). The rounded total is what changes hands and what the
+    // bridge credits; the rounding lands on the main payee.
+    const cashTotal = Coinage.cashTotal(charge.amount.currency, charge.amount.minor);
     // Off-ledger handover to a physical receiver (a till, a person's hand).
     if (charge.payeeContainer) {
       const ok = await moveCoins(
         payer as Stuff & Container,
         charge.payeeContainer,
-        charge.amount.minor,
+        cashTotal,
         charge.amount.currency,
       );
       if (!ok) throw new Refusal("insufficient-coin", { amount: charge.amount.render() });
@@ -1409,26 +1503,29 @@ async function settleLegs(
       throw new Refusal("needs-payee");
     }
     const payerC = payer as Stuff & Container;
-    if (cashOnHand(payerC) < charge.amount.minor) {
+    if (cashOnHand(payerC) < cashTotal) {
       throw new Refusal("insufficient-coin", { amount: charge.amount.render() });
     }
     const cashSplits = charge.splits ?? [];
     const cashSplitTotal = cashSplits.reduce((s, x) => s + x.amount.minor, 0);
-    if (cashSplitTotal > charge.amount.minor - salesTaxMinor(charge.taxableMinor ?? 0)) {
+    if (
+      cashSplitTotal > charge.amount.minor - salesTaxMinor(charge.taxableMinor ?? 0) ||
+      cashSplitTotal > cashTotal
+    ) {
       throw new Refusal("splits-exceed");
     }
     // Exact-cash-or-card: consume coins summing to exactly the charge, or
     // refuse before any ledger leg posts (the caller falls back to the card).
     const drained = await drainCoins(
       payerC,
-      charge.amount.minor,
+      cashTotal,
       charge.amount.currency,
     );
     if (!drained) {
       throw new Refusal("inexact-cash", { amount: charge.amount.render() });
     }
     const bridgeLegs: LedgerLeg[] = [];
-    const bridgeMain = charge.amount.minor - cashSplitTotal;
+    const bridgeMain = cashTotal - cashSplitTotal;
     if (bridgeMain > 0) {
       bridgeLegs.push({
       currency: charge.amount.currency,
@@ -1454,7 +1551,7 @@ async function settleLegs(
   }
 
   // credential method
-  const cred = reachableCredential(payer);
+  const cred = reachableCredential(payer, charge.reader ?? null);
   if (!cred)
     throw new Error("BankingLogic.settle: you have no payment credential");
   let routingAccount: string | null;
@@ -1974,6 +2071,9 @@ async function issueCashImpl(
 ): Promise<Stuff> {
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.issueCash: amount must be positive");
+  }
+  if (Coinage.cashTotal(amount.currency, amount.minor) !== amount.minor) {
+    throw new Error("BankingLogic.issueCash: cash is whole zorkmids");
   }
   await postTransaction("mint", [
     {
@@ -2507,6 +2607,23 @@ async function entriesForImpl(accountId: string): Promise<LedgerEntry[]> {
   return out;
 }
 
+/** Seconds in a game day — the day a leg's game-time `at` falls in. */
+const SECONDS_PER_GAME_DAY = 86_400;
+
+/**
+ * The account's `category` legs on the game day of its latest one, oldest
+ * first (wall clock, then game clock) — a settle's legs.
+ */
+async function latestDayOfImpl(accountId: string, category: PnlCategory): Promise<LedgerEntry[]> {
+  const legs = (await entriesForImpl(accountId)).filter((r) => r.category === category);
+  if (legs.length === 0) return [];
+  const dayOf = (r: LedgerEntry): number => Math.floor((r.at || 0) / SECONDS_PER_GAME_DAY);
+  const latest = Math.max(...legs.map(dayOf));
+  return legs
+    .filter((r) => dayOf(r) === latest)
+    .sort((a, b) => (a.realAt || 0) - (b.realAt || 0) || (a.at || 0) - (b.at || 0));
+}
+
 /** Replay the ledger for `accountId` into a balance (the audit read). */
 async function rebuildBalanceImpl(accountId: string): Promise<number> {
   const rows = await entriesForImpl(accountId);
@@ -2619,6 +2736,7 @@ export class BankingLogic extends ApiLogic {
     fromAccountId: string,
     amount: Money,
     memo = "",
+    category: PnlCategory = "other",
   ): Promise<void> {
     if (
       active() &&
@@ -2635,6 +2753,7 @@ export class BankingLogic extends ApiLogic {
         amount: amount.minor,
         currency: amount.currency,
         memo,
+        category,
       },
     ]);
   }
@@ -2674,8 +2793,9 @@ export class BankingLogic extends ApiLogic {
     supplierAccountId: string,
     amount: Money,
     memo: string,
+    category: "terms" | "utility" = "terms",
   ): Promise<string> {
-    return payTermsImpl(shopAccountId, supplierAccountId, amount, memo);
+    return payTermsImpl(shopAccountId, supplierAccountId, amount, memo, category);
   }
 
   /** See {@link BankingApi.treasuryAccountId}. */
@@ -2788,6 +2908,12 @@ export class BankingLogic extends ApiLogic {
     return entriesForImpl(accountId);
   }
 
+  /** See {@link BankingApi.latestDayOf}. */
+  @CallSecurity(BankingApiCallers)
+  public async latestDayOf(accountId: string, category: PnlCategory): Promise<LedgerEntry[]> {
+    return latestDayOfImpl(accountId, category);
+  }
+
   /** See {@link BankingApi.rebuildBalance}. */
   @CallSecurity(BankingApiCallers)
   public async rebuildBalance(accountId: string): Promise<Money> {
@@ -2854,10 +2980,16 @@ export class BankingLogic extends ApiLogic {
     return account?.owner ?? null;
   }
 
+  /** See {@link BankingApi.bankFor}. */
+  @CallSecurity(BankingApiCallers)
+  public bankFor(word: string | undefined, counter: (Stuff & Bank) | null): BankAnswer {
+    return bankForImpl(word, counter);
+  }
+
   /** See {@link BankingApi.linkAccount}. */
   @CallSecurity(BankingApiCallers)
   public linkAccount(actor: Stuff, accountId: string): boolean {
-    const cred = reachableCredential(actor);
+    const { cred } = issuedPaymentCredential(actor);
     if (!cred) return false;
     cred.linkAccount(accountId);
     return true;
@@ -2866,7 +2998,9 @@ export class BankingLogic extends ApiLogic {
   /** See {@link BankingApi.unlinkAccount}. */
   @CallSecurity(BankingApiCallers)
   public unlinkAccount(actor: Stuff, accountId: string): void {
-    reachableCredential(actor)?.unlinkAccount(accountId);
+    const { cred } = issuedPaymentCredential(actor);
+    if (!cred) return;
+    cred.unlinkAccount(accountId);
   }
 
   /** See {@link BankingApi.deposit}. Coin → vault, balance credited (1:1). */
@@ -2914,6 +3048,9 @@ export class BankingLogic extends ApiLogic {
     if (!account) {
       throw new Error("BankingLogic.withdraw: no account here");
     }
+    if (Coinage.cashTotal(amount.currency, amount.minor) !== amount.minor) {
+      throw new Error("BankingLogic.withdraw: cash is whole zorkmids");
+    }
     {
       const frozen = await frozenReasonOf(account.accountId);
       if (frozen) throw new Error(`BankingLogic.withdraw: ${frozen}`);
@@ -2924,13 +3061,13 @@ export class BankingLogic extends ApiLogic {
     if (balance < amount.minor + fee) {
       throw new Error(
         `BankingLogic.withdraw: your balance is under ${amount.render()}` +
-          (fee > 0 ? ` (plus a ${fee}-credit fee)` : ""),
+          (fee > 0 ? ` (plus a fee of ${Money.of(fee, amount.currency).render()})` : ""),
       );
     }
     // Minimum-balance floor (Terms) — a withdrawal can't drop you below it.
     if (balance - amount.minor - fee < terms.getMinBalance()) {
       throw new Error(
-        `BankingLogic.withdraw: that would drop you below the ${terms.getMinBalance()}-credit minimum`,
+        `BankingLogic.withdraw: that would drop you below the minimum of ${Money.of(terms.getMinBalance(), amount.currency).render()}`,
       );
     }
     // Common-pool guard (anti-grief): a per-account daily cash cap so one
@@ -2943,8 +3080,8 @@ export class BankingLogic extends ApiLogic {
       const already = await withdrawnTodayImpl(account.accountId);
       if (already + amount.minor > cap) {
         throw new Error(
-          `BankingLogic.withdraw: that exceeds today's ${cap}-credit cash ` +
-            `limit (you've drawn ${already}) — pay by card or transfer instead`,
+          `BankingLogic.withdraw: that exceeds today's cash limit of ${Money.of(cap, amount.currency).render()} ` +
+            `(you've drawn ${Money.of(already, amount.currency).render()}) — pay by card or transfer instead`,
         );
       }
     }
@@ -3041,7 +3178,7 @@ export class BankingLogic extends ApiLogic {
     if (balanceMinor(fromAccountId) < amount.minor + wireFee) {
       throw new Error(
         `BankingLogic.transfer: balance under ${amount.render()}` +
-          (wireFee > 0 ? ` (plus a ${wireFee}-credit wire fee)` : ""),
+          (wireFee > 0 ? ` (plus a wire fee of ${Money.of(wireFee, amount.currency).render()})` : ""),
       );
     }
     await postTransaction("transfer", [

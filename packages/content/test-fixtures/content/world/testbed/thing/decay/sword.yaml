@@ -8,7 +8,6 @@ class: /platform/thing/equipment/Weapon
 data:
   shortDescription: test sword
   keywords: [sword, "test sword"]
-  register: indefinite
   longDescription: A plain sword for the testbed.
   _materialPath: /stuff/idea/material/alloy/steel
   mass: 1.3

@@ -20,5 +20,4 @@ data:
   # a full one is not. The default `replace` rule is what makes this one
   # line enough.
   open: false
-  gradeBand: fair
   materialTags: ["mixer", "cola"]

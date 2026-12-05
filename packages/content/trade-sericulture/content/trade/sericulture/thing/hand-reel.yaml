@@ -6,7 +6,6 @@ class: /trade/sericulture/thing/ReelingTool
 data:
   shortDescription: hand reel
   keywords: [reel, "hand reel", swift, crank]
-  register: indefinite
   longDescription: |
     A light wooden swift on a crank handle, with a hook to clamp it to the edge of a table and a glass eye to lead the thread through.
   capabilities:

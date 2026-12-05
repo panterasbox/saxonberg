@@ -5,8 +5,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: bunch of grapes
   keywords: [grapes, grape, bunch, produce]
-  register: indefinite
   longDescription: "A tight bunch of wine grapes, dusty-skinned."
   _materialPath: /trade/farming/idea/material/grape
-  gradeBand: fair
   mass: 0.4

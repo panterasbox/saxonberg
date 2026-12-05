@@ -1,0 +1,6 @@
+# A cart in the yard (organism-sleep W2) — the shipped handcart's row, for
+# `hitch cart to horse` / `to ox`. ⚠ TEST-ONLY.
+extends: /stuff/thing/gear/handcart
+data:
+  shortDescription: yard cart
+  keywords: [cart, yard]

@@ -7,7 +7,6 @@
 class: /trade/mining/idea/reading/DipReading
 data:
   channel: dip
-  kind: fact
   scope: [here]
   discipline: geology
   instrument: surveying

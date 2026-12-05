@@ -6,7 +6,6 @@ class: /platform/thing/Station
 data:
   keywords: [marver, slab, "steel slab", table]
   shortDescription: marver
-  register: indefinite
   longDescription: >-
     A thick, polished steel slab on a low iron stand, scored and dulled
     from years of hot glass rolled across it.

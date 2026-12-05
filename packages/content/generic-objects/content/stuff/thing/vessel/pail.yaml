@@ -38,7 +38,6 @@ class: /platform/thing/CraftVessel
 data:
   shortDescription: wooden pail
   keywords: [pail, bucket, wooden]
-  register: indefinite
   longDescription: |
     A wide-mouthed wooden pail bound with two iron hoops, worn pale and smooth on the rim where hands have lifted it. It stands about as high as your knee and holds what a person can carry in one hand without slopping it.
   _materialPath: /stuff/idea/material/wood/pine
@@ -65,5 +64,5 @@ data:
   # and since the fire build's `none → open` fix this pail — and every
   # `milk` into it — poured straight through. A pail holds water and has
   # no lid: that is exactly `liquidTight`.
-  closure: liquidTight
+  # (`closure` is the engine default, so the row no longer states it.)
   mass: 1.2

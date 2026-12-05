@@ -33,7 +33,6 @@
 class: /platform/idea/Discipline
 data:
   key: teamstering
-  channel: skill
   label: Teamstering
   iscedf: "1041"  # ISCED-F 2013: transport services
   description: >-

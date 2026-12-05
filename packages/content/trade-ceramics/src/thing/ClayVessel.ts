@@ -1,7 +1,7 @@
 /**
  * ClayVessel — ⭐ a vessel of clay, green or fired (ceramics D17): a mug, a
  * jug, a crock, a jar, a bowl, a dish, a flask, a crucible, a water filter.
- * Named for its composition, as its siblings are (`GlassBottle` a `Bottle`
+ * Named for its composition, as its siblings are (`GlassBottle` a `Package`
  * of glass, `FlowerPot` a `PlantPot` of clay): a `CraftVessel` — it holds
  * bulk, it has a temperature, a maker and a grade — whose body is clay. It
  * was `Ware` until the review (2026-10-29): to everyone but a potter "wares"

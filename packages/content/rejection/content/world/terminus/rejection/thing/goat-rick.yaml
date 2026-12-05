@@ -2,7 +2,6 @@
 # (cover build W6). The pen grows nothing, so this is the herd's keep.
 extends: /trade/farming/thing/rick
 data:
-  shortDescription: hay rick
   keywords: [rick, hayrick, "hay rick"]
   longDescription: >-
     Hay stacked against the back wall under the iron, roped down, its

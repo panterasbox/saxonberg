@@ -5,12 +5,11 @@
 # this pooled floor, sees a conductive surface material + a non-zero amount,
 # and grounds anyone standing in it. Mirrors `/stuff/thing/surface/default-floor` (the
 # posture `ground:1` slot + the `floor` detail) with the pool authored on top.
-class: /platform/thing/Floor
+extends: /stuff/thing/floor
 data:
   shortDescription: flooded concrete floor
   # `ground` added by `lint:ground` clause (d) — see the gate.
   keywords: [floor, ground, flooded, concrete]
-  register: indefinite
   longDescription: A concrete floor under a skin of brackish standing water.
   # ⭐ Concrete, cast and laid — `slab` indoors. The row has said "concrete"
   # in its keywords and its prose since it shipped and carried no material;
@@ -23,12 +22,6 @@ data:
   surfaceBulk: true
   surfaceMaterial: /stuff/idea/material/bulk/salt-water
   surfaceAmount: 40
-  staticSlots:
-    - name: 'ground:1'
-      accepts: SlottableMixin
-      capacity: 9007199254740991
-      postures: [sit, lie, kneel, stand]
-      userFacingDetail: floor
   # ⚠⚠ **No `floor` / `ground` DETAIL.** There used to be one here, and the
   # drive is what found it: `look floor` bound the DETAIL rather than the
   # floor object, and a detail's description renders WITHOUT the host's

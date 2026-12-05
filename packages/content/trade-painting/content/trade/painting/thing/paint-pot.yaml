@@ -6,13 +6,10 @@ class: /trade/painting/thing/PaintPot
 data:
   shortDescription: paint pot
   keywords: [pot, "paint pot", can, kettle]
-  register: indefinite
   longDescription: >-
     A squat tin pot with a wire bail, its rim thick with the dried drips of a
     dozen colors.
   _materialPath: /stuff/idea/material/element/iron
   mass: 0.8
-  interiorBulk: true
   interiorCapacity: 6
-  closure: liquidTight
   productMaterial: /trade/painting/idea/material/paint

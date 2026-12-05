@@ -17,7 +17,6 @@ data:
   ambientSource: sky
   ambientOpening: front
   ambientIntensity: 3000
-  ambientColorTemperature: 5600
   longDescription: |
     A lean-to of rough boards against the trees, open along its front to the clearing and the pit. A hearth stands at the back with two iron pots on it, crusted white round the lips, and heaps of grey ash are kept dry along the back wall. A tall hopper on legs stands in the corner with a stone channel under its spigot, and a tarred rain butt catches what runs off the eaves. Cordwood is stacked under the roof where the weather cannot reach it.
   coords: { x: -2, y: 2, z: 0 }

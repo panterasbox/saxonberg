@@ -2,14 +2,13 @@
 # two test rows extend and nothing clones. It carries one behavior, so its
 # children prove the by-entry merge: `kind-child-own` keeps it beside its
 # own, and `kind-child-removes` drops it with a stated reason.
+# ⭐ It states no species: a species is each row's own (agent-rows D12),
+# so each child says its own.
 # ⚠ TEST-ONLY. `clone /world/testbed/agent/kind-fixture` is refused.
 abstract: true
-class: /platform/agent/Extra
 # A kind may extend a kind: this one is a person first.
 extends: /stuff/agent/person
 data:
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   institution: /world/testbed/idea/venue
   behaviors:
     - brain: /lib/behavior/idles

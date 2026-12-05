@@ -331,7 +331,7 @@ function goodsOn(holder: Stuff): Stuff[] {
 
 /**
  * A keyword the good ANSWERS TO. ⚠ The primary keyword is not always one:
- * a `Bottle`'s constructor names itself `bottle` and a row that authors
+ * a `Package`'s constructor names itself `bottle` and a row that authors
  * `keywords: [coffee, sack, beans]` leaves that primary standing outside
  * its own list — so `get 1 bottle` found nothing, the beat stopped at its
  * first good, and the pantry never delivered a sack. Found by the

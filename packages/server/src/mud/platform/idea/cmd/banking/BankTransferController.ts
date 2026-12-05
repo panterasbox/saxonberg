@@ -4,19 +4,19 @@
  * primary account. No account number is ever typed.
  */
 
-import { BankControllerBase, TOPIC, type BankModel } from "./BankControllerBase";
+import { BankControllerBase, TOPIC, type BankModel, type BankAt } from "./BankControllerBase";
 import type { CommandContext } from "../../../../api/command";
-import { BankingApi, Money } from "../../../../api/banking";
+import { BankingApi } from "../../../../api/banking";
 import { MessageApi } from "../../../../api/message";
 import { Mml } from "../../../../api/mml";
 import type { Stuff } from "../../../../lib/stuff/Stuff";
 import type { Bank } from "../../../../lib/banking/Bank";
 
 export default class BankTransferController extends BankControllerBase {
-  protected async atBank(bank: Stuff & Bank, model: BankModel, context: CommandContext): Promise<void> {
+  protected async atBank(at: BankAt, model: BankModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
-    const minor = Number(model.amount);
-    if (!Number.isInteger(minor) || minor <= 0) {
+    const units = Number(model.amount);
+    if (!Number.isInteger(units) || units <= 0) {
       return this.badAmount(context, model.amount);
     }
     const payee = model.recipient?.stuff;
@@ -29,7 +29,7 @@ export default class BankTransferController extends BankControllerBase {
       context.note({ kind: "empty-result", field: "recipient", query: model.recipient?.raw ?? "" });
       return;
     }
-    const fromAccount = await this.accountHere(bank, context, "transfer");
+    const fromAccount = await this.accountHere(at.bank, context, "transfer");
     if (!fromAccount) return;
     const toAccount = await BankingApi.primaryAccountIdOf(payeeKey);
     if (!toAccount) {
@@ -41,13 +41,13 @@ export default class BankTransferController extends BankControllerBase {
       return;
     }
     try {
-      await BankingApi.transfer(fromAccount, toAccount, Money.of(minor, BankingApi.compactCurrency()));
+      await BankingApi.transfer(fromAccount, toAccount, BankingApi.money(units));
     } catch (err) {
       return this.declineScene(context, "transfer-refused", err);
     }
     MessageApi.scene(giver)
       .topic(TOPIC)
-      .toSelf(Mml.compose`You transfer ${Money.of(minor, BankingApi.compactCurrency()).render()} to ${Mml.actor(payee)}.`)
+      .toSelf(Mml.compose`You transfer ${BankingApi.money(units).render()} to ${Mml.actor(payee)}.`)
       .send();
   }
 }

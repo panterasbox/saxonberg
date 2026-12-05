@@ -7,7 +7,6 @@ class: /platform/thing/Vat
 data:
   shortDescription: dry cask
   keywords: [cask, "dry cask", dry-cask, barrel, oak, empty]
-  register: indefinite
   longDescription: >-
     An oak cask hooped in iron, sound to look at, the inside dry and
     dusty white. Hold it to the light and you see the joints are close
@@ -15,7 +14,6 @@ data:
   category: dry-cask
   _materialPath: /stuff/idea/material/wood/oak
   mass: 50
-  interiorBulk: true
   interiorCapacity: 25
   closure: dryTight
   open: true

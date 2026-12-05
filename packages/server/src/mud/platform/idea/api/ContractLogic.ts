@@ -19,6 +19,8 @@ import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { StuffApi } from "../../../api/stuff";
 import LedgerEntry from "../../../lib/banking/LedgerEntry";
 import { Template } from "../../../lib/stuff/Template";
+import { Zone } from "../../../lib/zone/Zone";
+import Locality from "../Locality";
 import { MixinApi } from "../../../api/mixin";
 import { Currency, BankingApi, Money, Account } from "../../../api/banking";
 import { PlayerApi } from "../../../api/player";
@@ -1029,6 +1031,26 @@ export interface TreasuryPaper {
   unclaimedHeld: number;
 }
 
+/** What {@link ContractApi.writeArrears} records (power-utility D12). */
+export interface ArrearsSpec {
+  /** The debtor's durable key — a person's identity path, or a house's path. */
+  debtorKey: string;
+  /** Which the debtor is: a person, a house, or an organization (a town's treasury). */
+  debtorKind: ContractParty["kind"];
+  /**
+   * The creditor — the utility's path for an unpaid bill; the premises'
+   * holder for a demand-response credit the utility could not pay (a row
+   * runs either way).
+   */
+  creditorKey: string;
+  /** Which the creditor is; a house (`business`) when unsaid. */
+  creditorKind?: ContractParty["kind"];
+  /** The premises extent the bill was drawn at — its lines name it from this. */
+  origin: string;
+  /** Minor units unpaid. */
+  amountMinor: number;
+}
+
 /** A readable line per instrument, for `wallet`, `house book`, `bank book`. */
 export interface InstrumentLine {
   contractId: string;
@@ -1077,11 +1099,18 @@ function paperPathFor(p: ContractParty, contractId: string, leaf?: string): stri
   return `${branch}/${PAPERS_DIR}/${leaf ?? contractId}`;
 }
 
-/** An amount in WORDS with its unit — *twenty zorkmids* — the no-gauge rule for a paper a person reads. */
+/**
+ * An amount (minor units) in WORDS with its unit — *twenty zorkmids* — the
+ * no-gauge rule for a paper a person reads; an amount with a fraction keeps
+ * the renderer's digits (*2.06 zorkmids*; D14).
+ */
 function moneyInWords(minor: number): string {
-  const record = Currency.of(BankingApi.compactCurrency());
-  const unit = minor === 1 ? record.unit : record.plural;
-  return `${GrammarApi.inWords(minor)} ${unit}`;
+  const currency = BankingApi.compactCurrency();
+  const record = Currency.of(currency);
+  if (minor % record.minorPerUnit !== 0) return Money.of(minor, currency).render();
+  const units = minor / record.minorPerUnit;
+  const unit = units === 1 ? record.unit : record.plural;
+  return `${GrammarApi.inWords(units)} ${unit}`;
 }
 
 function percentInWords(fraction: number): string {
@@ -1367,7 +1396,8 @@ async function issueLoanImpl(spec: IssueLoanSpec): Promise<IssueLoanResult> {
         detail: `${GrammarApi.inWords(need)} repaid inventory loans are required; you have ${GrammarApi.inWords(have)}`,
       };
     }
-    const cap = Math.floor(dial(AppSettingKeys.reserveLadderWorkingCapitalCap, 5000));
+    // The dial is whole zorkmids; the cap is minor (D14).
+    const cap = BankingApi.money(Math.floor(dial(AppSettingKeys.reserveLadderWorkingCapitalCap, 5000))).minor;
     const drawn = (await ContractRecord.findOpenByIssuer(borrowerKey, "loan"))
       .filter((r) => r.terms?.rung === 2)
       .reduce((n, r) => n + r.owedMinor, 0);
@@ -1433,7 +1463,8 @@ async function openingAdvanceImpl(businessKey: string): Promise<IssueLoanResult>
   const borrowerKey = business.getAccountPath();
   const already = (await ContractRecord.findOpenByIssuer(borrowerKey, "loan")).some((r) => r.terms?.rung === "opening");
   if (already) return { ok: false, reason: "already-advanced", detail: borrowerKey };
-  const principalMinor = Math.floor(dial(AppSettingKeys.treasuryOpeningAdvance, 0));
+  // The dial is whole zorkmids; the principal is minor (D14).
+  const principalMinor = BankingApi.money(Math.floor(dial(AppSettingKeys.treasuryOpeningAdvance, 0))).minor;
   if (principalMinor <= 0) return { ok: false, reason: "no-facility", detail: "" };
   const currency = BankingApi.compactCurrency();
   await BankingApi.reconcilePerpetual(currency);
@@ -1491,7 +1522,8 @@ async function issueNoteImpl(key: string): Promise<IssueNoteResult> {
   const avatar = live as Stuff & Container;
   const already = await ContractRecord.findOpenByIssuer(key, "note");
   if (already.length > 0) return { ok: false, reason: "already-issued", detail: key };
-  const principal = Math.floor(dial(AppSettingKeys.treasuryArrivalPrincipal, 0));
+  // The dial is whole zorkmids; the principal is minor (D14).
+  const principal = BankingApi.money(Math.floor(dial(AppSettingKeys.treasuryArrivalPrincipal, 0))).minor;
   if (principal <= 0) return { ok: false, reason: "no-facility", detail: "" };
   const currency = BankingApi.compactCurrency();
   await BankingApi.reconcilePerpetual(currency);
@@ -1613,6 +1645,108 @@ async function writeUnclaimedImpl(memberKey: string, amountMinor: number): Promi
   await appendEvent(record.contractId, "escheated", { counterparty: memberKey, memo: `${moneyInWords(amountMinor)} held unclaimed` });
   await fileInstrument(record);
   return record.contractId;
+}
+
+/**
+ * ⭐ ARREARS (power-utility D12): a utility bill the debtor's account could
+ * not cover. One open row per (debtor, premises, utility): an unpaid day
+ * ADDS to it rather than opening a second, so it is collected whole. No
+ * rate, no security, no default horizon, never a repayment share. No paper
+ * is filed — the surface words it on the books only. Returns the row id.
+ */
+async function writeArrearsImpl(spec: ArrearsSpec): Promise<string | null> {
+  if (!active() || !spec.debtorKey || !spec.creditorKey || spec.amountMinor <= 0) return null;
+  const open = (await ContractRecord.findOpenByIssuer(spec.debtorKey, "arrears")).find(
+    (r) => r.origin === spec.origin && r.holder?.templatePath === spec.creditorKey,
+  );
+  if (open && open.terms) {
+    open.owedMinor += spec.amountMinor;
+    open.terms = { ...open.terms, principalMinor: open.terms.principalMinor + spec.amountMinor };
+    await saveRecord(open);
+    await appendEvent(open.contractId, "unpaid", { counterparty: spec.creditorKey, memo: `${spec.amountMinor} unpaid` });
+    return open.contractId;
+  }
+  const record = newInstrument(
+    "arrears",
+    party(spec.debtorKind, spec.debtorKey),
+    party(spec.creditorKind ?? "business", spec.creditorKey),
+    {
+      // ⚠ The rung field is the credit ladder's; arrears sit on no rung of
+      // it. `note` is the shipped value for "issued off the ladder" (the
+      // unclaimed claim's precedent) — and nothing reads an arrears row's rung.
+      rung: "note",
+      ratePerGameYear: 0,
+      share: 0,
+      security: { kind: "none" },
+      principalMinor: spec.amountMinor,
+      windowAdvanceMinor: 0,
+      dischargeOnFirstWage: false,
+      dischargeAfterGameDays: 0,
+    },
+  );
+  record.origin = spec.origin;
+  await saveRecord(record);
+  await appendEvent(record.contractId, "unpaid", { counterparty: spec.creditorKey, memo: `${spec.amountMinor} unpaid` });
+  return record.contractId;
+}
+
+/**
+ * What `debtorKey` owes on arrears for premises `origin` — to `creditorKey`
+ * when one is named (a credit row is owed to the holder who earned it,
+ * whoever holds the premises now) — or `null`.
+ */
+async function arrearsOwedImpl(
+  debtorKey: string,
+  origin: string,
+  creditorKey?: string,
+): Promise<{ contractId: string; owedMinor: number; creditorKey: string } | null> {
+  return (await arrearsOnImpl(debtorKey, origin)).find(
+    (r) => creditorKey === undefined || r.creditorKey === creditorKey,
+  ) ?? null;
+}
+
+/** Every open arrears row `debtorKey` owes for premises `origin`, with its creditor. */
+async function arrearsOnImpl(
+  debtorKey: string,
+  origin: string,
+): Promise<Array<{ contractId: string; owedMinor: number; creditorKey: string }>> {
+  if (!active() || !debtorKey) return [];
+  return (await ContractRecord.findOpenByIssuer(debtorKey, "arrears"))
+    .filter((r) => r.origin === origin && r.owedMinor > 0)
+    .map((r) => ({ contractId: r.contractId, owedMinor: r.owedMinor, creditorKey: r.holder?.templatePath ?? "" }));
+}
+
+/** An arrears line in the books' words — `arrears: the general store, 2.06`. */
+async function arrearsWords(record: ContractRecord): Promise<string> {
+  const per = Currency.of(BankingApi.compactCurrency()).minorPerUnit;
+  const digits = String(per - 1).length;
+  return `arrears: ${await originWords(record.origin)}, ${(record.owedMinor / per).toFixed(digits)}`;
+}
+
+/**
+ * ⭐ What an arrears row's origin is called, read when the row is (never
+ * stored): a premises' zone by its `name` as a definite description (*The
+ * General Store* → *the general store*; a proper name kept), a locality's
+ * streets as *the street lighting of* it, anything else by its
+ * presentation — or its path's leaf in words when nothing stands there.
+ */
+async function originWords(origin: string): Promise<string> {
+  if (origin === "") return origin;
+  // With nothing standing there, its leaf in words (*store*).
+  const leaf = (origin.split("/").pop() ?? origin).replace(/-/g, " ");
+  let at: Stuff | null = null;
+  try {
+    at = (await Template.findByPath(origin)) !== null ? await StuffApi.singleton<Stuff>(origin) : null;
+  } catch {
+    // @quiet not silent — the path itself names it below.
+    at = null;
+  }
+  if (at === null) return leaf;
+  if (at instanceof Locality) return `the street lighting of ${at.getPresentation()}`;
+  const name = at instanceof Zone ? at.getName() : at.getPresentation();
+  if (name === "") return leaf;
+  const bare = GrammarApi.withoutArticle(name);
+  return bare === name.trim() ? bare : GrammarApi.phrase(bare.toLowerCase(), "definite").render();
 }
 
 /**
@@ -1889,7 +2023,7 @@ async function instrumentsOfImpl(ownerKey: string): Promise<InstrumentLine[]> {
   await reconcileNotesImpl(ownerKey);
   const out: InstrumentLine[] = [];
   const money = moneyInWords;
-  for (const kind of ["note", "loan", "unclaimed"] as const) {
+  for (const kind of ["note", "loan", "unclaimed", "arrears"] as const) {
     // ⭐ A defaulted loan still owed is listed with the open ones: it is
     // money this borrower owes, the bar it carries lifts when it is
     // paid, and a book that hides it is the one read that would leave
@@ -1912,7 +2046,9 @@ async function instrumentsOfImpl(ownerKey: string): Promise<InstrumentLine[]> {
             ? r.state === "breached"
               ? `IN DEFAULT to ${other}: ${money(r.owedMinor)} still owed after the security. No interest runs on it, and paying it lifts the bar on borrowing again.`
               : `You owe ${other} ${money(r.owedMinor)} ${rate}${r.terms?.rung === "opening" ? " (the Treasury's opening advance)" : ""}.`
-            : `The Treasury holds ${money(r.owedMinor)} of yours, unclaimed — reclaimable on return.`;
+            : kind === "arrears"
+              ? await arrearsWords(r)
+              : `The Treasury holds ${money(r.owedMinor)} of yours, unclaimed — reclaimable on return.`;
       out.push({ contractId: r.contractId, kind, role: "owes", counterparty: other, owedMinor: r.owedMinor, principalMinor: r.terms?.principalMinor ?? 0, rung: r.terms?.rung ?? 1, state: r.state, words });
     }
     for (const r of await ContractRecord.findOpenByHolder(ownerKey, kind)) {
@@ -1921,7 +2057,9 @@ async function instrumentsOfImpl(ownerKey: string): Promise<InstrumentLine[]> {
       const words =
         kind === "unclaimed"
           ? `The Treasury holds ${money(r.owedMinor)} for you, unclaimed — reclaimable on return.`
-          : `${other} owes you ${money(r.owedMinor)}${r.terms?.security.kind === "inventory" ? " — a lien on their counter's goods" : ""}.`;
+          : kind === "arrears"
+            ? await arrearsWords(r)
+            : `${other} owes you ${money(r.owedMinor)}${r.terms?.security.kind === "inventory" ? " — a lien on their counter's goods" : ""}.`;
       out.push({ contractId: r.contractId, kind, role: "holds", counterparty: other, owedMinor: r.owedMinor, principalMinor: r.terms?.principalMinor ?? 0, rung: r.terms?.rung ?? 1, state: r.state, words });
     }
   }
@@ -2083,6 +2221,31 @@ export class ContractLogic extends ApiLogic {
   @CallSecurity(ContractApiCallers)
   public async writeUnclaimed(memberKey: string, amountMinor: number): Promise<string | null> {
     return writeUnclaimedImpl(memberKey, amountMinor);
+  }
+
+  /** See {@link ContractApi.writeArrears}. */
+  @CallSecurity(ContractApiCallers)
+  public async writeArrears(spec: ArrearsSpec): Promise<string | null> {
+    return writeArrearsImpl(spec);
+  }
+
+  /** See {@link ContractApi.arrearsOwed}. */
+  @CallSecurity(ContractApiCallers)
+  public async arrearsOwed(
+    debtorKey: string,
+    origin: string,
+    creditorKey?: string,
+  ): Promise<{ contractId: string; owedMinor: number; creditorKey: string } | null> {
+    return arrearsOwedImpl(debtorKey, origin, creditorKey);
+  }
+
+  /** See {@link ContractApi.arrearsOn}. */
+  @CallSecurity(ContractApiCallers)
+  public async arrearsOn(
+    debtorKey: string,
+    origin: string,
+  ): Promise<Array<{ contractId: string; owedMinor: number; creditorKey: string }>> {
+    return arrearsOnImpl(debtorKey, origin);
   }
 
   /** See {@link ContractApi.reclaimUnclaimed}. */

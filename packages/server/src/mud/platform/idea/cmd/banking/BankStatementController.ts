@@ -7,7 +7,7 @@
  * newest-first.
  */
 
-import { BankControllerBase, TOPIC, type BankModel } from "./BankControllerBase";
+import { BankControllerBase, TOPIC, type BankModel, type BankAt } from "./BankControllerBase";
 import type { CommandContext } from "../../../../api/command";
 import { BankingApi, Money } from "../../../../api/banking";
 import { MessageApi } from "../../../../api/message";
@@ -20,9 +20,9 @@ const DEFAULT_STATEMENT_ROWS = 20;
 const MAX_STATEMENT_ROWS = 100;
 
 export default class BankStatementController extends BankControllerBase {
-  protected async atBank(bank: Stuff & Bank, model: BankModel, context: CommandContext): Promise<void> {
+  protected async atBank(at: BankAt, model: BankModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
-    const accountId = await this.accountHere(bank, context, "statement");
+    const accountId = await this.accountHere(at.bank, context, "statement");
     if (!accountId) return;
     const rows = await BankingApi.entriesFor(accountId);
     if (rows.length === 0) {
@@ -49,13 +49,15 @@ export default class BankStatementController extends BankControllerBase {
         ? Math.min(requested, MAX_STATEMENT_ROWS)
         : DEFAULT_STATEMENT_ROWS;
     const shown = annotated.slice(-limit).reverse();
-    const lines = shown
-      .map(({ r, delta, running: bal }) => {
-        const sign = delta >= 0 ? "+" : "";
-        const label = r.memo || r.kind;
-        return `  ${sign}${Money.of(delta, BankingApi.compactCurrency()).render()}  ${label}  (balance ${Money.of(bal, BankingApi.compactCurrency()).render()})`;
-      })
-      .join("\n");
+    const lines = (
+      await Promise.all(
+        shown.map(async ({ r, delta, running: bal }) => {
+          const sign = delta >= 0 ? "+" : "";
+          const label = (await r.memoFor(accountId)) || r.kind;
+          return `  ${sign}${Money.of(delta, BankingApi.compactCurrency()).render()}  ${label}  (balance ${Money.of(bal, BankingApi.compactCurrency()).render()})`;
+        }),
+      )
+    ).join("\n");
     const heading =
       annotated.length > shown.length
         ? `Statement (most recent ${shown.length} of ${annotated.length}):`

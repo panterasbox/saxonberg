@@ -6,7 +6,6 @@ class: /platform/thing/Cutlery
 data:
   shortDescription: table fork
   keywords: [fork, table-fork, utensil, table]
-  register: indefinite
   longDescription: |
     A two-tined iron fork with a scrubbed wooden handle, the tines splayed a little wider than they left the smithy.
   utensilKind: fork

@@ -5,7 +5,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: scrubbing brush
   keywords: [brush, "scrubbing brush", "scrub brush", scrubber]
-  register: indefinite
   longDescription: |
     A block of beech with a hank of stiff bristle set into it, worn down to a slant at one end.
   capabilities: [scrubbing]

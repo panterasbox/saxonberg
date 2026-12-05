@@ -9,10 +9,8 @@
 class: /platform/idea/reading/ElectricalReading
 data:
   channel: electrical
-  kind: fact
   scope: [subject]
   discipline: physics
-  instrument: ""
   eyeCeiling: untrained
   improves: >-
     whether a thing will carry a current, hold one, or put one through you

@@ -6,7 +6,7 @@
 # ⭐ `role: apex` is what the read calls *something large* until a
 # practised eye names it. Nothing else makes it special — its fight
 # does.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/fish
 data:
   smells: [{ aroma: /base-library/aromas/flesh/fish, strength: 30 }]
   binomial: Acipenser sturio
@@ -27,7 +27,6 @@ data:
   reproductiveMode: sexual
   adultMass: 40
   stature: 2.0
-  lifespanMin: 0
   lifespanMax: 60
   ageCurve: { weanedAt: 60, matureAt: 5000, agedAt: 15000, senescentAt: 20000 }
   circadianBand: crepuscular

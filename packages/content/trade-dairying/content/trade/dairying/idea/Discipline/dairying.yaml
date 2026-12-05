@@ -9,7 +9,6 @@
 class: /platform/idea/Discipline
 data:
   key: dairying
-  channel: skill
   label: Dairying
   iscedf: "0721"  # ISCED-F 2013: food processing
   description: >-

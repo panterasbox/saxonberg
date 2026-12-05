@@ -13,7 +13,6 @@
 class: /platform/idea/reading/LatitudeReading
 data:
   channel: latitude
-  kind: fact
   scope: [here]
   discipline: navigation
   instrument: sighting

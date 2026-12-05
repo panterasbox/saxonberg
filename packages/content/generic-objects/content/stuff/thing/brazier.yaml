@@ -8,7 +8,6 @@ class: /platform/thing/Brazier
 data:
   shortDescription: iron brazier
   keywords: [brazier, coals, basket, fire, iron]
-  register: indefinite
   longDescription: >
     An iron basket on three splayed legs, blackened to the rim and
     standing in its own small ring of scorched floor. It warms whoever is

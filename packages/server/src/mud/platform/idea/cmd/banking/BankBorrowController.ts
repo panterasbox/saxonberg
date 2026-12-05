@@ -6,7 +6,7 @@
  * `finance` is credited either way: the refusal is the lesson.
  */
 
-import { BankControllerBase, TOPIC, type BankModel } from "./BankControllerBase";
+import { BankControllerBase, TOPIC, type BankModel, type BankAt } from "./BankControllerBase";
 import type { CommandContext } from "../../../../api/command";
 import { BankingApi, Money } from "../../../../api/banking";
 import { ContractApi } from "../../../../api/contract";
@@ -16,10 +16,12 @@ import type { Stuff } from "../../../../lib/stuff/Stuff";
 import type { Bank } from "../../../../lib/banking/Bank";
 
 export default class BankBorrowController extends BankControllerBase {
-  protected async atBank(bank: Stuff & Bank, model: BankModel, context: CommandContext): Promise<void> {
+  protected async atBank(at: BankAt, model: BankModel, context: CommandContext): Promise<void> {
+    const bank = this.counterOf(at, context);
+    if (!bank) return;
     const giver = context.commandGiver;
-    const minor = Number(model.amount);
-    if (!Number.isInteger(minor) || minor <= 0) {
+    const units = Number(model.amount);
+    if (!Number.isInteger(units) || units <= 0) {
       MessageApi.scene(giver).topic(TOPIC).toSelf(Mml.compose`Borrow how much?`).send();
       context.note({ kind: "controller-rejected", reason: "bad-amount", detail: model.amount ?? "" });
       return;
@@ -40,7 +42,7 @@ export default class BankBorrowController extends BankControllerBase {
     const result = await ContractApi.issueLoan({
       borrower: house,
       counter: bank,
-      principalMinor: minor,
+      principalMinor: BankingApi.money(units).minor,
       rung: purpose === "wages" ? 2 : 1,
     });
     this.creditFinance(giver);

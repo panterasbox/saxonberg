@@ -667,3 +667,98 @@ The subsystem shipped in seven phases:
    `ConnectionApi`, `Application`, `PersistenceManager`.
 7. **Documentation** — this revision; the bootstrap doc; updates to
    antipatterns, properties, roadmap.
+
+## Pitfalls
+
+Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
+
+### Events — `EventApi.fire(event)`, don't construct events without firing
+> **ap** · reach `local:events` · guard `judgment` · caught `suite` · live
+> **Rule:** Don't construct an event without firing or subscribe around EventApi — EventApi.fire/on; restrictSubscribe per-actor signals.
+
+The class-per-event vocabulary (`FieldChangedEvent`,
+`PropertyChangedEvent`, `ShadowChangedEvent`, `GenericEvent<P>`) is
+**sugar at the call site for `EventApi.emit`**. Constructing an event
+instance without firing it has no effect — the event class doesn't
+auto-emit, and the meta-bus dependency index won't see it.
+
+```ts
+// CORRECT — fire through EventApi so the bus sees it
+EventApi.fire(
+  new FieldChangedEvent({ target: this.stuffId, field, oldValue, newValue }),
+);
+
+// NOT ALLOWED — silently does nothing
+new FieldChangedEvent({ target: this.stuffId, field, oldValue, newValue });
+```
+
+For setter sites that follow the "noop-check + capture + assign + fire"
+pattern, use the `SubscriptionApi.fireFieldChange` helper instead
+of the long form:
+
+```ts
+// CORRECT — one-line setter
+setName(value: string): void {
+  this.name = SubscriptionApi.fireFieldChange(
+    this, 'name', this.name, value,
+  );
+}
+
+// AVOID — verbose, easy to miss the noop-skip
+setName(value: string): void {
+  const old = this.name;
+  this.name = value;
+  if (!Object.is(old, value)) {
+    EventApi.fire(new FieldChangedEvent({
+      target: this.stuffId, field: 'name', oldValue: old, newValue: value,
+    }));
+  }
+}
+```
+
+Inline the fire (skip the helper) only when the setter has side
+effects beyond the assign — Map mutations, multi-field changes,
+marshaller boundary handling. See
+[mql-subscription.md](./mql-subscription.md) §
+"`fireFieldChange` helper" for the canonical pattern and the
+exceptions that already exist in the codebase.
+
+#### Symmetric warning: subscribing without going through `EventApi`
+
+Don't reach into `EventRegistry.checkProp` / `getProp` directly to
+spy on events. The Get-side access check denies non-`EventApi`
+callers — your "subscription" returns `null` and you'll spend an
+hour debugging it. The legitimate read path is
+`EventApi.on(name, listener)` (string-keyed) or
+`EventApi.on(EventClass, listener)` (class-based). Both route through
+the same gate and receive the same dispatch.
+
+#### Sensitive activity events MUST receive-gate their subscribe side
+
+`EventApi` subscribe (`Get`) is **open by default** and `EventApi.on`
+is author-reachable. So an event whose payload carries a **per-actor
+activity signal** — who issued a command, who heard what, who reacted to
+whom — is a **snooping side-channel** if left open: any mudlib code can
+subscribe and watch every player's cadence, including acts that aren't
+in-world-observable.
+
+When you fire such an event for a single internal consumer (an ingestion
+tap), lock its receive side at the consumer's tap-install:
+
+```ts
+// CORRECT — only ConsumerLogic may subscribe; emit stays open
+EventApi.restrictSubscribe(CommandDispatchedEvent.KIND, ConsumerLogic);
+this.dispatchSub = EventApi.on(CommandDispatchedEvent.KIND, (p) => …);
+
+// WRONG — fires a per-subject signal on the open-subscribe bus
+EventApi.fire(new CommandDispatchedEvent({ subjectId, … }));
+// …with no restrictSubscribe anywhere → any author can snoop it
+```
+
+Pass the consumer's **own in-module class** (so a hot-reload re-asserts
+the claim); ownership is tracked by class name, so a different class
+can't hijack the tap. Exemplars: `ConsumerLogic` (`command.dispatched`),
+`RenownLogic` (`reaction.fired`, `comm.received`). The general bus stays
+the right tool — `restrictSubscribe` keeps its producer-ignorant
+decoupling while closing the leak. See
+[participation.md](./participation.md).

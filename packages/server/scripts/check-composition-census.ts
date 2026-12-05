@@ -109,8 +109,10 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 import YAML from "yaml";
-import { CONTENT, classFileOf, packSources } from "./pack-roots";
+import { CONTENT, classFileOf, effectiveDoc, inheritanceIndex, packSources } from "./pack-roots";
 import "../src/test-bootstrap";
+
+let censusIdx: ReturnType<typeof inheritanceIndex> | undefined;
 import { StuffApi } from "../src/mud/api/stuff";
 import { MixinApi, type AnyConstructor } from "../src/mud/api/mixin";
 
@@ -195,7 +197,8 @@ function readRows(): Row[] {
         continue; // a malformed row is `lint:census`'s business, not ours
       }
       if (!doc || typeof doc !== "object") continue;
-      const d = doc as Record<string, unknown>;
+      // ⭐ Through the shim: a child row's class is its parent's (agent-rows).
+      const d = effectiveDoc(file, doc as Record<string, unknown>, (censusIdx ??= inheritanceIndex()));
       const classPath = typeof d.class === "string" ? d.class : "";
       if (!classPath) continue;
       const data = (d.data ?? {}) as Record<string, unknown>;

@@ -10,7 +10,6 @@ class: /platform/thing/JobBoard
 data:
   shortDescription: board of nailed-up slips
   keywords: [board, slips, notices, jobs, job-board, nailed-up]
-  register: indefinite
   longDescription: >
     A sheet of planking nailed up beside the winch house, layered with
     slips and the ghosts of slips — work wanted, work offered, each one

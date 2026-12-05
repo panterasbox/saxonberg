@@ -170,10 +170,10 @@ describe('the line’s regulars (harbors A2)', () => {
       hulls: Array<{ slot: string; kind: string; priceMinor: number }>;
     };
     expect(book.quay).toBe('/world/terminus/harbor/yard/quay');
-    // ≈ a season of a hand's wages: 90 days × ~56 a shift.
+    // ≈ a season of a hand's wages: 90 days × ~56 a shift (5,000 zorkmids, in hundredths).
     expect(book.hulls).toEqual([
-      { slot: 'the near stocks', kind: '/stuff/idea/Ship/smack', priceMinor: 5000 },
-      { slot: 'the far stocks', kind: '/stuff/idea/Ship/smack', priceMinor: 5000 },
+      { slot: 'the near stocks', kind: '/stuff/idea/Ship/smack', priceMinor: 500000 },
+      { slot: 'the far stocks', kind: '/stuff/idea/Ship/smack', priceMinor: 500000 },
     ]);
     expect((data('/world/terminus/harbor/yard/idea/business') as { operatingLocations: string[] }).operatingLocations).toContain('/world/terminus/harbor/yard/thing/hull-book');
     expect((data('/world/terminus/harbor/yard/shed') as { props: string[] }).props).toContain('/world/terminus/harbor/yard/thing/hull-book');

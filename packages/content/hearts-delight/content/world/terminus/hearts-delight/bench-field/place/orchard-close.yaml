@@ -30,16 +30,12 @@ data:
   # "the" on it, so the world can also say "the close's" and "the closes".
   shortDescription: close
   keywords: [close, orchard, ley, clover, cherries, field]
-  register: definite
   _address: terminus/hearts-delight/close
   longDescription: |
     Most of an acre of the best ground on this side of the valley, walled on two sides and hedged on the third, with three old cherry trees standing well apart in it and the ground under them sown to clover. Somebody has kept the scrub off it for years.
 
     In flower the whole close hums, and it is loud enough that you notice it before you have got the gate shut.
   coords: { x: -22, y: 3, z: 6 }
-  _biomePath: /stuff/idea/biome/outdoor/meadow
-  ambientIntensity: 40000
-  ambientColorTemperature: 5800
   groundSpotX: 9
   groundSpotY: 4
   # ⭐ Enough for the flock (cover build R4): twelve ewes graze it under

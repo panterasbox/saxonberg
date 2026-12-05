@@ -6,7 +6,6 @@ class: /platform/thing/equipment/Pack
 data:
   shortDescription: leather sheath
   keywords: [sheath, "knife sheath", leather, "leather sheath"]
-  register: indefinite
   longDescription: >
     A narrow leather sheath, wet-moulded to a short blade and stitched up
     one edge, with a loop for a belt.

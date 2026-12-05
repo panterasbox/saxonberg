@@ -5,7 +5,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: wedge of cheese
   keywords: [wedge, cheese, "wedge of cheese"]
-  register: indefinite
   longDescription: A wedge cut from a wheel of cheese, rind on the curved edge.
   _materialPath: /trade/dairying/idea/material/soft-cheese
   mass: 0.15

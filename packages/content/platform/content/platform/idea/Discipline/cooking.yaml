@@ -4,7 +4,6 @@
 class: /platform/idea/Discipline
 data:
   key: cooking
-  channel: skill
   label: Cooking
   iscedf: "1013"  # ISCED-F 2013: hotel, restaurants and catering
   description: Control at the hearth — timing, seasoning, and the honest transformation of stock into meals worth eating. Improves by doing, at the pot.

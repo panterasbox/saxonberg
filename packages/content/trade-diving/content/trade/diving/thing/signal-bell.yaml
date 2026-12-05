@@ -5,7 +5,6 @@ class: /trade/diving/thing/SignalBell
 data:
   shortDescription: signal bell
   keywords: [bell, "signal bell"]
-  register: indefinite
   longDescription: >-
     A bronze bell no bigger than a fist, on a cord lanyard, its clapper
     lashed so it sounds only when you mean it to.

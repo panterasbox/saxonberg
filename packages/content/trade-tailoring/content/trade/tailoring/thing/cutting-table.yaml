@@ -10,7 +10,6 @@ class: /trade/tailoring/thing/CuttingTool
 data:
   shortDescription: cutting table
   keywords: [table, bench, cutting]
-  register: indefinite
   # ⚠ `shears` REMOVED as a keyword: shears are their own object now
   # (the rung-zero cutting tool), and two things in one room answering
   # to the same word is how `get shears` picks up a 60kg bench.

@@ -3,7 +3,6 @@ class: /trade/ceramics/thing/Grog
 data:
   shortDescription: lump of grog
   keywords: [grog, grit, lump, chamotte]
-  register: indefinite
   longDescription: >-
     A heap of coarse reddish grit — fired clay ground down, ready to be
     kneaded into a fresh clay to open it.

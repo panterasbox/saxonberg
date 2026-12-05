@@ -2,11 +2,12 @@
  * CredentialWalletMixin — one holder, many credentials-as-data.
  *
  * A keyed store of {@link Credential} records (one per {@link CredentialKind}).
- * Base-agnostic, so it composes around BOTH an incorporeal hosted
- * {@link WalletApp} (the born-with "wallet app") and a corporeal
- * card `Thing` (`PaymentCard` / `TravelCard`) — one scan (the MQL `reachable`
- * pool filtered on {@link MixinApi.isCredentialWallet}) finds the holder in
- * either base.
+ * Base-agnostic, so it composes around BOTH a person (`Avatar` — the
+ * character's own credentials, the Exchange build) and a corporeal card
+ * `Thing` (`PaymentCard`) — one scan (the MQL `reachable` pool filtered on
+ * {@link MixinApi.isCredentialWallet}) finds the holder in either base. A
+ * holder PRESENTS a credential through {@link CredentialWallet.presentCredential}
+ * (a person only while a carrier shows their line); issuers write directly.
  *
  * It is a **dumb store**: it knows nothing about what any credential *means*.
  * The semantics live in the smart consumers that already exist — `BankingApi`
@@ -32,6 +33,7 @@ import {
   type PaymentCredential,
   type TravelCredential,
   type KeyCredential,
+  type LicenseCredential,
 } from "./Credential";
 
 /** Maps a kind to the concrete record type {@link CredentialWallet} returns. */
@@ -39,6 +41,7 @@ export interface CredentialByKind {
   payment: PaymentCredential;
   travel: TravelCredential;
   key: KeyCredential;
+  license: LicenseCredential;
 }
 
 /** Public shape provided by {@link CredentialWalletMixin}. */
@@ -54,6 +57,20 @@ export interface CredentialWallet {
   hasCredential(kind: CredentialKind): boolean;
   /** A snapshot of every held credential. */
   getCredentials(): readonly Credential[];
+  /**
+   * ⭐ The credential of `kind` this wallet PRESENTS to `reader` right now,
+   * or undefined — what a lock, a till or a terminal asks (the Exchange
+   * build). `getCredential` is the holder's own read; this is what a reader
+   * is shown. `reader === null` is an ordinary lock or till.
+   * @hook Default: the held credential — a bearer instrument (a card, a
+   *   brass key) presents whatever it holds. A person's wallet presents only
+   *   while something they bear shows their line to that reader
+   *   (`HasLineMixin`).
+   */
+  presentCredential<K extends CredentialKind>(
+    kind: K,
+    reader: Stuff | null,
+  ): CredentialByKind[K] | undefined;
 }
 
 export function CredentialWalletMixin<TBase extends MixinConstructor<Stuff>>(
@@ -127,6 +144,13 @@ export function CredentialWalletMixin<TBase extends MixinConstructor<Stuff>>(
 
     getCredentials(): readonly Credential[] {
       return [...this._credentials.values()];
+    }
+
+    presentCredential<K extends CredentialKind>(
+      kind: K,
+      _reader: Stuff | null,
+    ): CredentialByKind[K] | undefined {
+      return this.getCredential(kind);
     }
   };
 }

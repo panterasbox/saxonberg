@@ -14,7 +14,6 @@ class: /platform/thing/Tool
 data:
   keywords: [froe, frow, riving-knife, "riving knife"]
   shortDescription: froe
-  register: indefinite
   longDescription: >-
     A thick straight blade a foot long, sharp on one edge and broad on
     the back for the mallet, with a round ash handle standing up from

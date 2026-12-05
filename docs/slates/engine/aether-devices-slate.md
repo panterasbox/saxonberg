@@ -9,10 +9,11 @@
 > **Left:** `help ask` and the social promise (§ 1 → guarantees-of-play-slate, customer service) ·
 > the screen cleanup (§ 6 → display-manifestation-slate) · calls designed, not built (§ 7) · the
 > *power it down* law and the town's node (§ 9 → the epoch build, content-declaration-slate § 3.0) ·
-> the original question: instruments driven by mind (§ 10) · ⭐⭐⭐ **the Exchange** (§ 12, designed
-> 2026-11-24): apps on your line, never on a person or a device; one app store and identity
-> authority, TPA-shaped; corpos make hardware only; how an app's verbs show
-> **Size:** design (§§ 7, 10); a build (§ 12); the rest rides other slates
+> the original question: instruments driven by mind (§ 10) · the Exchange's leftovers (§ 12 —
+> **built** by the Exchange build, MR !742, 2026-12-01: apps, licenses and aether credentials are
+> the character's, a carrier shows them, installing is buying; reference
+> [exchange.md](../../subsystems/exchange.md) § Deferred, and the follow-ups in issue #191).
+> **Size:** a wave (§§ 7, 10 — design, then a small build); the rest rides other slates
 
 ## 0. The asks
 
@@ -522,7 +523,8 @@ ordinary app is a row … and the verbs it contributes*. Where they disagree, th
   and line support — where `help ask` (§ 1) lands.
 - **Its place** **[LEAN]**: the Exchange building in Saxonberg City — a window onto a live system,
   like every building there; in earlier epochs its storefront is the telegraph office and its clerk.
-- **Corpos make hardware only** **[DECIDED]**: *"hardware only, corpos just make the devices."*
+- ⚠ **Reversed 2026-11-29 — corpos DO publish apps** (the-exchange requirements, § Surface decisions): *"it might be better if the corpo publishes a suite of different apps for different things and you install whatever apps from whatever corpos you patronize"*. One app per corpo or a suite per function is the publisher's choice; a corpo still never curates, blocks or tolls `dm`. The rest of this bullet is history.
+- **Corpos make hardware only** **[DECIDED, then reversed above]**: *"hardware only, corpos just make the devices."*
   Nothing stands between you and the Exchange. A corpo decides what its device can show and take
   in; it never curates or blocks, and ⛔ **corpos do not publish apps** **[DECIDED]** — a corpo earns
   by its devices and the maker's royalty (§ 12.2a), and no corpo is ever the toll on `dm`. A walled-garden
@@ -725,3 +727,33 @@ explain itself then I'd rather it be magic that can run on any epoch."* It needs
   `tune-post`), a news app (`press`, `press-read`), `notify` and contacts inside Messages, the map
   (your own map document only, never the index).
 - **A computing / signals Discipline** (§ 12.7, lens 1).
+
+### 12.10 Reuse ledger for the plan — the Exchange build **[2026-11-29]**
+
+Requirements: the Exchange build's (retired at merge, MR !742; the built model is
+[exchange.md](../../subsystems/exchange.md)). Every row was one the plan accounted for.
+
+| concept | already does it | this build |
+|---|---|---|
+| an app | `App` (incorporeal Idea), its key the row's last segment; `BroadcastApp`, `WalletApp`, `CalendarApp`, `ForumsApp` | reuse — the class keeps declaring the app's verbs (§ 12.6) |
+| where apps live | `AetherHostMixin` on `Avatar`, `Phone`, `AetherImplant`: a persisted `installedApps` per host + `getHostedApps()` | ⭐ moves to the line; per-device and per-person lists retire (no migration) |
+| lending an app's verbs | `CommandLogic.lendHostedApps`, the held-never-silent refusal rows (`aether-off`, `aether-dead`, …) | generalize — the verbs come from the line, reached through any borne carrier; the refusal names the carrier |
+| the store | `AppStore` (`DocumentCatalogue`) via `TemplateApi.appStore()`, over `app-listing` documents a pack ships at `content/apps/<key>.yaml` | reuse; a listing gains a price and a license kind (free · owned · subscription) |
+| `apps` | `apps` / `apps install` / `apps uninstall` (`AppsListController`, `AppsInstallController`, `AppsUninstallController`), `[on <device>]` | reuse the verb; `on <device>` falls (§ 12.1: no verb takes a device) |
+| settling a purchase | the TPA's fare settle-then-ride; `BankingApi.settle(Charge{splits})` (one transaction, extra legs); the TPA network fee (flat + %) and the corpo royalty are **global AppSettings**, not posted Terms, and the royalty applies only to bank fees (`chargeFeeImpl`) | reuse `settle` with splits; where the split's rates live is the plan's decision |
+| a license with a term | nothing — `TravelCredential` has no expiry (grounding, 2026-11-29) | ⭐ genuinely new; a lapse is a state read, renewal a settle |
+| credentials | `CredentialWalletMixin` (payment · travel · key records), `PaymentCredential`, the keychain `{keyway, technology}` entries | ⭐ the aether credentials move to the line; the physical `Key` and the house `PaymentCard` stay bearer instruments |
+| TPA clearance | `register` writes the hosted wallet's `travel` record; `teleport`'s `isRegistered` reads it | repoint at the line |
+| the travel card | `TravelCard` (`CredentialWalletMixin(Good)`), the instrument gate; Tootie's `procure card` | ⭐ becomes a carrier that shows its holder's line to a terminal; no battery |
+| a carrier | `Phone`, `AetherImplant`, `Headset`, innate `AetherMixin` (shades), `manifestsAs`, the battery and `SwitchableMixin` | reuse; the card joins as the thinnest carrier |
+| `which` | `which`'s "in" naming (*the rod in your right hand*) | ⭐ the "through" section for apps (§ 12.6) — not unified with "in" |
+| a system pack shaped like the TPA | the `tpa` pack: committee over its own extent, commercial banking, no staff | reuse the shape for the Exchange pack |
+| the works' state | none | ⭐ genuinely new: up or down; Messages never consults it (§ 12.5) |
+| NPC credentials | the house card dealt at hire (`issueHouseCardImpl`), wages via `payWage` | unchanged — NPCs hold no line |
+| Goodkin's app | the `bank` verbs at the counter (the counter row is in the **terminus** pack; `corpo-goodkin` ships corpo + brand rows only); `resolveBank` = commandSource or peers; `transfer` is `requiresEmbodied`, contacts scope | reuse — the app lends `statement`/`transfer` away from the counter, naming its bank; two bank apps → the bank is an option |
+| comms verbs | `CommsMixin` owns `dm`/`reply`/`chat`/`broadcast` as self verbs on the body; `aetherHostNow` picks ONE host and checks `hasApp('messages')` | ⭐ the verbs become Messages' (§ 12.5); every borne carrier shows (§ 12.1) |
+| who holds credentials | the `~person`/`~reachable` pools include hosted apps (`PerceptionLogic` `pushHosted`); every credential consumer resolves through them | repoint the pools at the line |
+| keys issued | `Lock.issueKeyTo` writes BOTH a keychain entry and a brass `Key`; every shipped lock is `pin-tumbler` | keychain entries move to the line as they are; the locks build retires the duplicate |
+| persistence of hosted apps | hosted apps are session-scoped, NOT snapshotted — travel clearance and keychain entries do not survive a restart today | ⭐ the line persists them (a defect fixed, not a feature) |
+| naming a source in `which` | `whichSourceOf` (*your wallet*, *the broadcast app* + `whereFor`) | add the "through" section |
+| the makers' leg | `BrandedMixin.getCorpo()`, `ensureCorpoTreasury` | reuse |

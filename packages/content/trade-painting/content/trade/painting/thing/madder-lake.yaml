@@ -4,7 +4,6 @@ class: /trade/painting/thing/Pigment
 data:
   shortDescription: paper of madder lake
   keywords: [paper, pigment, "madder lake", lake, rose, "paper of madder lake"]
-  register: indefinite
   longDescription: A twist of paper holding a soft rose-red powder.
   _materialPath: /trade/painting/idea/material/madder-lake
   mass: 0.25

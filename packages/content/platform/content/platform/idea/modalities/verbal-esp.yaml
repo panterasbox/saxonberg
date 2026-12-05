@@ -5,5 +5,4 @@
 class: /platform/idea/modalities/Modality
 data:
   name: verbal-esp
-  family: field
   modality: verbal-esp

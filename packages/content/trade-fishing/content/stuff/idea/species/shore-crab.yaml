@@ -2,7 +2,7 @@
 # predator eats. Brackish and salt water, still or slow; breathes air
 # for an hour on the bank, which is why a lifted pot is full of live
 # crabs and not dead ones.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/arthropod
 data:
   smells: [{ aroma: /base-library/aromas/flesh/fish, strength: 30 }]
   binomial: Carcinus maenas
@@ -25,7 +25,6 @@ data:
   reproductiveMode: sexual
   adultMass: 0.1
   stature: 0.08
-  lifespanMin: 0
   lifespanMax: 5
   ageCurve: { weanedAt: 10, matureAt: 400, agedAt: 1400, senescentAt: 1700 }
   circadianBand: crepuscular

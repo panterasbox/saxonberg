@@ -17,7 +17,6 @@
 class: /platform/idea/Discipline
 data:
   key: dyeing
-  channel: skill
   label: Dyeing
   iscedf: "0711"  # ISCED-F 2013: chemical engineering and processes
   description: >-

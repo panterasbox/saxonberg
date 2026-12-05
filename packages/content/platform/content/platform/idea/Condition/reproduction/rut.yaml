@@ -6,8 +6,6 @@ data:
   name: rut
   signature:
     - { kind: reserve, reserve: satiation, pctPerHour: -1 }
-  progression: null
   resolution:
     by: season
   observableSigns: [swollen-neck, roaring, pawing-the-ground]
-  contagion: null

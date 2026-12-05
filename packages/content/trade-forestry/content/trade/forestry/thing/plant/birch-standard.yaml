@@ -19,19 +19,15 @@ class: /trade/forestry/thing/SapStandard
 data:
   shortDescription: birch sapling
   keywords: [sapling, birch, tree, standard, "birch sapling"]
-  register: indefinite
   longDescription: |
     A birch sapling, whippy and white-barked, staked against the wind.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/betula/pendula
   _materialPath: /stuff/idea/material/tissue/plant-tissue
   mass: 2
   lifecycleState: alive
-  harvestTemplatePath: null
   discipline: silviculture
   standardMaterialPath: /stuff/idea/material/wood/birch
   seedTemplatePath: /trade/forestry/thing/seed/birch-seed
-  nutrientDraw: 0
-  spiles: 0
   profile:
     moistureHappyAt: 0.25
     moistureWiltAt: 0.05

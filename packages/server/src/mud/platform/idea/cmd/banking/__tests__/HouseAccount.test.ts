@@ -35,7 +35,7 @@ import ChattelRegistry from "../../../ChattelRegistry";
 import { EmploymentApi } from "../../../../../api/employment";
 import BusinessEntity from "../../../Business";
 import { ChattelApi } from "../../../../../api/chattel";
-import { Currency, BankingApi, Money } from "../../../../../api/banking";
+import { Currency, BankingApi } from "../../../../../api/banking";
 import { ContainmentApi } from "../../../../../api/containment";
 import { StuffApi } from "../../../../../api/stuff";
 import { ExecutionContextApi } from "../../../../../api/execution-context";
@@ -142,7 +142,7 @@ async function makeBarBusiness(
   biz.operatingLocations = ["/stuff/test/bar/room"];
   biz.banksAt = BankingApi.defaultCustodianBank();
   const account = await EmploymentApi.operatingAccountOf(biz);
-  if (floatMinor > 0) await BankingApi.mint(account, Money.of(floatMinor, BankingApi.compactCurrency()), "harness");
+  if (floatMinor > 0) await BankingApi.mint(account, BankingApi.money(floatMinor), "harness");
   return { biz, account };
 }
 
@@ -200,7 +200,7 @@ async function fundedGiver(path: string, minor: number): Promise<TestGiver> {
   if (minor > 0) {
     const bank = StuffApi.findByTemplatePath<BankCounter>(BANK)!;
     const cash = await asOwner(g, () =>
-      BankingApi.issueCash(g as never, Money.of(minor, BankingApi.compactCurrency())),
+      BankingApi.issueCash(g as never, BankingApi.money(minor)),
     );
     await asOwner(g, () => bank.deposit(cash as never));
   }
@@ -327,8 +327,8 @@ describe("the house account in the wallet (D6)", () => {
       kind: "organization",
       templatePath: BAR_BIZ,
     });
-    expect(BankingApi.balanceOf(account).minor).toBe(95);
-    expect(BankingApi.balanceOf(storeAcct).minor).toBe(5);
+    expect(BankingApi.balanceOf(account).minor).toBe(9500);
+    expect(BankingApi.balanceOf(storeAcct).minor).toBe(500);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 
@@ -348,7 +348,7 @@ describe("the house account in the wallet (D6)", () => {
       kind: "player",
       templatePath: "/platform/agent/Avatar/mara",
     });
-    expect(BankingApi.balanceOf(account).minor).toBe(100);
+    expect(BankingApi.balanceOf(account).minor).toBe(10000);
   });
 
   it("quit unlinks the house account; the next buy settles personally", async () => {
@@ -373,7 +373,7 @@ describe("the house account in the wallet (D6)", () => {
       kind: "player",
       templatePath: "/platform/agent/Avatar/mara",
     });
-    expect(BankingApi.balanceOf(account).minor).toBe(100);
+    expect(BankingApi.balanceOf(account).minor).toBe(10000);
     // …and a second wallet use house is refused: the seat is gone.
     expect(rejections(await walletUse(mara, loc, "house"))).toEqual(["not-staff"]);
   });
@@ -416,8 +416,8 @@ describe("the house account in the wallet (D6)", () => {
       )));
     expect(rejections(b)).toEqual([]);
     expect(await torch.chattelOwner()).toEqual({ kind: "player", templatePath: "/platform/agent/Avatar/pat" });
-    expect(BankingApi.balanceOf(account).minor).toBe(17); // 20 − 15% commission
-    expect(BankingApi.balanceOf(storeAcct).minor).toBe(3);
+    expect(BankingApi.balanceOf(account).minor).toBe(1700); // 20 − 15% commission
+    expect(BankingApi.balanceOf(storeAcct).minor).toBe(300);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 

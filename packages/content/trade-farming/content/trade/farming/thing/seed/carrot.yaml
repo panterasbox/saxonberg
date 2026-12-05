@@ -5,7 +5,6 @@ class: /platform/thing/Seed
 data:
   shortDescription: packet of carrot seed
   keywords: [seed, seeds, packet, "carrot seed", carrot]
-  register: indefinite
   longDescription: |
     A paper packet with the corner torn off, holding more of the tiny ridged seeds than anyone could count.
   growsIntoPath: /trade/farming/thing/plant/carrot

@@ -5,7 +5,6 @@ data:
   costume:
     - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   name: Ira Pell
   keywords: [ira, pell, colorman, "color man", "paint seller"]
   shortDescription: colorman

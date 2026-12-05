@@ -5,7 +5,6 @@ class: /platform/thing/Good
 data:
   shortDescription: gessoed panel
   keywords: [panel, "gessoed panel", board]
-  register: indefinite
   longDescription: >-
     A flat poplar panel the size of a window pane, its face laid with a
     smooth bone-white ground.

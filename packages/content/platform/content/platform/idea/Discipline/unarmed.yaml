@@ -6,7 +6,6 @@
 class: /platform/idea/Discipline
 data:
   key: unarmed
-  channel: skill
   label: Unarmed
   iscedf: "1014"
   specializes:

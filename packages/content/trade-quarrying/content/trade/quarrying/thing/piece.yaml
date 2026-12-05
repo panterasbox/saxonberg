@@ -10,7 +10,6 @@ class: /platform/thing/Good
 data:
   keywords: [piece, stone, block]
   shortDescription: piece of stone
-  register: indefinite
   longDescription: >-
     A squared piece of stone about as much as a man can carry, one face
     split fresh and bright.

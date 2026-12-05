@@ -16,7 +16,6 @@ class: /trade/ceramics/thing/ClayVessel
 data:
   shortDescription: water filter
   keywords: [filter, "water filter", candle, "filter candle"]
-  register: indefinite
   longDescription: >-
     A tall open cylinder of pale, chalky stoneware, unglazed inside and out,
     with a flared lip to sit in the mouth of a crock. It is dry and faintly

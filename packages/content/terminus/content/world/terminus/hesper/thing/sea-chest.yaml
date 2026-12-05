@@ -7,7 +7,6 @@ class: /platform/thing/Chest
 data:
   shortDescription: sea chest
   keywords: [chest, sea chest, kit]
-  register: indefinite
   longDescription: |
     A battered sea chest lashed under the rail, its lid thrown back, a hand's whole kit packed inside it.
   open: true

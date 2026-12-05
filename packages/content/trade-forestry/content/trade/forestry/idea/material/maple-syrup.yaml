@@ -40,7 +40,6 @@ data:
   # nothing. The honey argument, for the same reason.
   spoilActivationEnergy: 78000
   waterActivity: 0.70
-  nutrients: ["sugar", "water"]
   nutrientAmounts: { sugar: 660000, water: 320000 }
   tags: ["liquid", "food", "syrup", "maple-syrup", "sweetener", "edible"]
   biologicalSource: null

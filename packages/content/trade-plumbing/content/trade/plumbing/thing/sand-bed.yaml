@@ -12,9 +12,7 @@ data:
     straight-edge, scarred where the last sheet was lifted off.
   interiorBulk: true
   interiorCapacity: 0.7
-  closure: liquidTight
   castTemplate: /trade/plumbing/thing/lead-sheet
-  reusable: true
   discipline: plumbing
   fixedInPlace: true
   _materialPath: /stuff/idea/material/wood/pine

@@ -495,3 +495,42 @@ enchantment boundary above), and the **`bandSeen` cross-beat baseline**
 influence bridge). The optional demo-dynamics items (bramble mail /
 ember edge) were deliberately not built — clean follow-ons on a proven
 grammar.
+
+## Pitfalls
+
+Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
+
+### Per-dynamic branches in the combat engine
+> **ap** · reach `local:combat-hooks` · guard `lint:combat-dynamics` · caught `commit` · live
+> **Rule:** Don't branch the combat engine on a dynamic (isEnergized) — implement the combat hook on the dynamic's own class.
+
+**Don't:**
+
+```typescript
+// inside CombatLogic's exchange resolution
+if (weapon && MixinApi.isEnergized(weapon)) {
+  ElectricityApi.shockContact(weapon, target); // the engine knows this dynamic
+}
+```
+
+**Do:**
+
+```typescript
+// on the dynamic's own class — EnergizedMixin composes CombatReactiveMixin
+public override augmentInflict(spec: InflictSpec, ctx: CombatHookContext) {
+  ctx.deliverShock(this);
+  return super.augmentInflict(spec, ctx);
+}
+```
+
+The combat engine branches on **physics** (`isSlotted`, `isConstructed`,
+`isVitals`, …), never on **dynamics**. A special weapon, reactive armor,
+species quirk, or venue response implements the `CombatReactiveMixin` /
+`CombatantMixin` / `CombatVenue` hook for its seam and queues
+consequences through the `CombatHookContext` — the engine's dispatch
+choreography never grows a new `MixinApi.isX` branch. Enforced by
+`pnpm -C packages/server lint:combat-dynamics` (a 21-predicate physics
+allowlist; when the lint fires, the answer is "implement a hook," not
+"grow the allowlist"). The deleted `isEnergized` branch above was the
+first barnacle and the migration is the worked example. See
+[combat-hooks.md](./combat-hooks.md).

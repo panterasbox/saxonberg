@@ -4,7 +4,6 @@ class: /platform/thing/Menu
 data:
   shortDescription: chalkboard menu
   keywords: [board, menu, chalkboard]
-  register: indefinite
   longDescription: A chalkboard propped behind the bar, cocktails listed in a tidy hand.
   # The 24 lines of the libations menu (slate Part 9): the hospitality
   # trade's 21 cocktails + coffee, and the pint / glass-of-wine / soft-drink

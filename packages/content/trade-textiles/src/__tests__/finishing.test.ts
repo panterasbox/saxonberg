@@ -11,7 +11,7 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import ClothBolt from '../thing/ClothBolt';
-import Copper from '../thing/Copper';
+import ScouringCopper from '../thing/ScouringCopper';
 import Oven from '@saxonberg/server/mud/platform/thing/Oven';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import Water from '@saxonberg/server/mud/platform/idea/material/Water';
@@ -92,8 +92,8 @@ function bolt(material: string): ClothBolt {
   return b;
 }
 
-function copper(litres: number): Copper {
-  const c = makeStuff(() => new Copper());
+function copper(litres: number): ScouringCopper {
+  const c = makeStuff(() => new ScouringCopper());
   (c as unknown as { interiorBulk: boolean }).interiorBulk = true;
   c.setInteriorCapacity(Quantity.of(12, 'L'));
   c.setMass(Quantity.of(12, 'kg'));

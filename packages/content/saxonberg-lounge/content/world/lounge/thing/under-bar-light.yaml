@@ -12,7 +12,6 @@ class: /generic-objects/thing/SconceLamp
 data:
   shortDescription: strip of light under the bar
   keywords: [light, strip, under-light, glow]
-  register: indefinite
   longDescription: >-
     A warm strip of light runs the length of the slab's underside, bright
     enough to read a ledger by and low enough that every bottle on the

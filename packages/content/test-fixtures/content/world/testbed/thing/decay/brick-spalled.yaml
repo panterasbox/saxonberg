@@ -6,7 +6,6 @@ class: /platform/thing/Assembly
 data:
   shortDescription: spalled brick
   keywords: [brick, "spalled brick"]
-  register: indefinite
   longDescription: A brick for the testbed.
   _materialPath: /stuff/idea/material/ceramic/brick
   mass: 3

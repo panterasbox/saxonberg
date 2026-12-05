@@ -6,7 +6,6 @@ class: /platform/thing/Prescription
 data:
   shortDescription: prescription slip
   keywords: [prescription, slip, paper, script]
-  register: indefinite
   longDescription: |
     A slip of paper in a physician's hand, naming a remedy and who it is for.
   _materialPath: /stuff/idea/material/textile/linen

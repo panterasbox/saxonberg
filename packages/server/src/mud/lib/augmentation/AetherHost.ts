@@ -3,10 +3,11 @@
  * runs, and the list of what is installed on it.
  *
  * Split out of `AetherMixin` (aether-devices D2): perceiving the aether
- * and hosting software on it are two facts about two different things. A
- * person perceives (`AetherMixin`, the gated ESP sense) AND hosts (their
- * wallet, calendar and forums); a phone or an implant hosts (Messages)
- * and perceives nothing — it confers perceiving on whoever bears it.
+ * and hosting software on it are two facts about two different things. ⭐
+ * Since the Exchange build its one host is the person, through their line
+ * (`HasLineMixin` composes this mixin): the person perceives (`AetherMixin`)
+ * and hosts; a phone or an implant carries the line (`LineCarrierMixin`) and
+ * hosts nothing.
  *
  * **Two halves, one concept.**
  *
@@ -21,30 +22,23 @@
  *   the restore phase after a reboot both write through it).
  *
  * `installApp(path)` is the ONE way software gets onto any host: it
- * clones the row, hosts it and records it — the default loadout uses it
- * too. What `apps install` offers is the ONE app store (stream arrival
- * D21: the apps packs PUBLISHED with an `app-listing` document,
- * `TemplateApi.appStore()`) — not a list on each device; a person's own
- * wallet, calendar and forums are never in it. `manifestsAs` is how what
- * arrives through this host shows: `known` (straight to the mind — an
- * implant, a born-tuned body) or `read` (off a screen — a phone, D9).
+ * clones the row, hosts it and records it. What `apps install` offers is
+ * the ONE app store (stream arrival D21: the apps packs PUBLISHED with an
+ * `app-listing` document, `TemplateApi.appStore()`), read by the line.
  *
  * Finding an app is not a bespoke method: it rides the MQL `reachable`
- * seed (self + own hosted apps + carried hosts). Identity-bound reads
- * scan `getHostedApps()` directly.
+ * seed (self + own hosted apps). Identity-bound reads scan
+ * `getHostedApps()` directly. Composed by `Avatar` only: a person's apps
+ * are the character's (the Exchange build).
  */
 
-import { GrammarApi, type NameAnswer } from '../../api/grammar';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
-import { CommandApi, type CommandContributions } from '../../api/command';
+import { CommandApi } from '../../api/command';
 import { StuffApi } from '../../api/stuff';
 import { Final, Unshadowable } from '../security/decorators';
 import type { AetherHosted } from './AetherHosted';
 import { RelatingMixin, type HeldRelation, type RelatedSet } from '../relation/Relating';
-
-/** How what arrives through a host shows to its bearer (D9). */
-export type AetherManifestation = 'known' | 'read';
 
 /** The public shape of an aether host. */
 export interface AetherHost {
@@ -91,29 +85,7 @@ export interface AetherHost {
   uninstallApp(key: string): boolean;
   /** Is the app keyed `key` installed? (Reads the record.) */
   hasApp(key: string): boolean;
-  /** The store's app row paths this host does not yet run (stream arrival D21). */
-  availableApps(): Promise<readonly string[]>;
-  /** How what arrives through this host shows to its bearer. */
-  getManifestsAs(): AetherManifestation;
-  /**
-   * Install the app at a path, or keyed `key`, that this host runs or the
-   * store offers (`apps install <key>`). An unknown key answers with what
-   * the store offers; an app already installed answers `already`.
-   */
-  installByKey(key: string): Promise<AppInstallResult>;
-  /**
-   * ⭐ The apps a player's words name (naming overhaul D-C5 rule 5) — by
-   * its key and its running name, through the one rule — among the
-   * `installed` ones, or every one the host could run (`any`: the installed
-   * ones and the store's `offered` paths, which the caller reads). Paths.
-   */
-  appNamed(text: string, among: 'installed' | 'any', offered?: readonly string[]): NameAnswer<string>;
 }
-
-/** What `installByKey` did. */
-export type AppInstallResult =
-  | { ok: true; app: Stuff & AetherHosted; already: boolean }
-  | { ok: false; offered: readonly string[] };
 
 /** An app's key is the last segment of its row path (`…/app/messages`). */
 function appKeyOf(path: string): string {
@@ -125,38 +97,21 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
   class AetherHostMixin extends RelatingMixin(Base) implements AetherHost {
     static _mixinName = 'AetherHostMixin';
 
-    /**
-     * A device hands `apps` outward to whoever bears it (the `environment`
-     * bucket reaches the carrier at any depth). A person's own host is
-     * never in its own container chain, so `apps` never lists or removes
-     * the person's wallet, calendar or forums (aether-devices D3).
-     */
-    static commandContributions: CommandContributions = {
-      self: [],
-      peers: [],
-      environment: ['platform/cmd/device/apps.yaml'],
-    };
-
     static fieldMeta: FieldMeta = {
       // An app cannot exist unhosted (see `unhostApp`, which destructs on
       // removal), so the host owns its apps — the destruct cascade (slot
       // 2.5) takes them with it.
       _hostedApps: { ref: 'instance', lifetime: 'owned' },
-      installedApps: { persistent: true },
       // ⚠ Authored fields must be declared to be APPLIED: the template
-      // phase writes only declared persistent fields (the drive found
-      // every authored host field silently unset). (`offersApps` retired:
-      // the app store, stream arrival D21.)
-      manifestsAs: { persistent: true },
+      // phase writes only declared persistent fields.
+      installedApps: { persistent: true },
     };
 
     private _hostedApps: (Stuff & AetherHosted)[] = [];
 
+
     /** Persisted: the app row paths installed on this host. */
     installedApps: string[] = [];
-
-    /** Authored: how what arrives through this host shows (D9). */
-    manifestsAs: AetherManifestation = 'known';
 
     getHostedApps(): readonly (Stuff & AetherHosted)[] {
       return this._hostedApps;
@@ -252,41 +207,6 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
       return [{ name, meaning: 'the apps installed and running', members: [...this._hostedApps] }, ...below];
     }
 
-    async availableApps(): Promise<readonly string[]> {
-      const { TemplateApi } = await import('../../api/template');
-      const store = await TemplateApi.appStore().published();
-      return store.map((a) => a.path).filter((p) => !this.installedApps.includes(p));
-    }
-
-    getManifestsAs(): AetherManifestation {
-      return this.manifestsAs;
-    }
-
-    async installByKey(key: string): Promise<AppInstallResult> {
-      // A path (named by the controller) or a key (a script's exact word).
-      const offered = await this.availableApps();
-      const path =
-        [...this.installedApps, ...offered].find((p) => p === key || appKeyOf(p) === key) ?? null;
-      if (path === null) return { ok: false, offered: offered.map(appKeyOf) };
-      const already = this.installedApps.includes(path);
-      return { ok: true, app: await this.installApp(path), already };
-    }
-
-    appNamed(text: string, among: 'installed' | 'any', offered: readonly string[] = []): NameAnswer<string> {
-      const pool = among === 'installed' ? [...this.installedApps] : [...new Set([...this.installedApps, ...offered])];
-      return GrammarApi.nameAmong(
-        text,
-        pool.map((p) => {
-          const running = this._hostedApps.find((a) => a.getTemplatePath() === p);
-          const name = running ? running.getAppName() : appKeyOf(p);
-          return {
-            value: p,
-            keywords: [appKeyOf(p), appKeyOf(p).replace(/-/g, ' '), name].map((k) => k.toLowerCase()),
-            title: name,
-          };
-        }),
-      );
-    }
   }
   return AetherHostMixin;
 }

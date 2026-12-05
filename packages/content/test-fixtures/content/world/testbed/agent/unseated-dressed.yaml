@@ -1,0 +1,15 @@
+# The organism-sleep drive's three people — a KIND (`abstract: true`): the
+# testbed's unseated person, DRESSED for a night out of doors. With no seat
+# they have no seat's jacket, and the first drive found them shivering at
+# the shaft head on a 20 °C night and going to the forge for warmth instead
+# of to bed — the body was honest; the staging forgot their clothes. The
+# smith is not one of them: her jacket is her seat's. ⚠ TEST-ONLY.
+abstract: true
+extends: /world/testbed/agent/unseated
+data:
+  costume:
+    - /stuff/thing/clothes/work-shirt
+    - /stuff/thing/clothes/student-trousers
+    - /stuff/thing/clothes/wool-socks
+    - /stuff/thing/clothes/jumper
+    - /stuff/thing/clothes/greatcoat

@@ -19,7 +19,6 @@
 class: /platform/idea/Discipline
 data:
   key: textiles
-  channel: skill
   label: Textiles
   iscedf: "0723"  # ISCED-F 2013: textiles (clothes, footwear and leather)
   description: >-
