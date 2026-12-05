@@ -1,6 +1,6 @@
 # Go-live slate — what the owner needs to stream from their own platform
 
-> **Maturity:** designed · 2026-12-03 (each topic graded where it is designed; § 6 Court + § 12 Polls → [court-requirements](../../requirements/court-requirements.md))
+> **Maturity:** designed · 2026-12-03 (each topic graded where it is designed; § 6 Court + § 12 Polls built in MR !774 → [court.md](../../subsystems/court.md), [votes.md](../../subsystems/votes.md))
 
 > **Status: DESIGNING** (opened 2026-11-29). The single index for going live: every need, what ships, what is designed
 > elsewhere, what is missing, and the owner's priority. Each topic is designed here one at a time and points out to the

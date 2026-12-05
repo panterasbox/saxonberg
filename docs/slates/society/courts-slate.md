@@ -1,6 +1,6 @@
 # Courts slate — the pool, the clerk, the case, and the `court` verb
 
-> **Maturity:** designed · 2026-12-03 (the moderation matter goes to requirements first: [court-requirements](../../requirements/court-requirements.md))
+> **Maturity:** designed · 2026-12-03 (the moderation matter built in MR !774 → [court.md](../../subsystems/court.md); the fiction's courts are route 2)
 
 > **Status: UNBUILT** — no case object, no jury pool, no docket, no
 > courthouse. The substrate it rides ships: the harm-consent ledger with
@@ -333,7 +333,7 @@ A scene, because the whole thing is one:
 
 # Reuse ledger for the plan (court build, 2026-12-03)
 
-For [court-requirements](../../requirements/court-requirements.md) — the moderation matter, the realm's court, and polls.
+For the court build (MR !774; its requirements and plan retired at its sweep, now [court.md](../../subsystems/court.md) and [votes.md](../../subsystems/votes.md)) — the moderation matter, the realm's court, and polls.
 Every row is one the plan must account for: reuse it, generalize it, or say why it is genuinely new.
 
 | concept the build needs | what already does it (shipped or designed) | reuse / generalize |

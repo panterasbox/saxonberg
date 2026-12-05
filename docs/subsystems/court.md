@@ -293,7 +293,7 @@ closed. The panel shows at most three rows (D25).
   and `conduct appeal` retired into `court contest` (W2); the log's outcomes
   and reversal rates (W3); Court Day, the poll row and the verdict line on
   the overlay (W4). Requirements and plan: `docs/requirements/court-requirements.md`,
-  `docs/plans/court-plan.md` (retired at the sweep — `git log --all --` them).
+  `docs/plans/court-plan.md` (both retired at the sweep, 2026-12-04 — `git log --all -- <path>` them).
 - **Audit fixes (finalize)** — the verdict is final and a case's act the
   court's (`CourtApi.amendRefusal`, `court-before-the-court`); evidence cut
   only by the moderator's filing; an `--entry` contest's statement asked
