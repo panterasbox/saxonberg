@@ -206,6 +206,10 @@ None. The CMS already behaves this way.
   the different player ids"*). `ls /home` lists every member's home folder. Listing **inside** another member's home,
   or reading anything in it, is refused with the documents line. A listing never shows the documents inside a folder
   you may not read.
+- ⭐⭐ **The check lives in the read itself, never in a command** (owner, 2026-12-05: *"these checks need to be in the
+  low level code, not the command controllers … you can't rely on controllers for security"*). The reader is the
+  call's own context, never a parameter, so no caller can claim to be someone else. The world's machinery reads as
+  the world. A command may still refuse early, for a better message, but nothing depends on it.
 
 ## Lens pass
 
@@ -254,6 +258,8 @@ None. No step is clock-bound.
 - No player can read another player's documents, or list what is inside another player's home, by `cat` or `ls` or any
   other command. Every member's home folder is still listed by `ls /home`. Their own and public documents read as
   before.
+- ⭐ **A command that does not check still cannot leak.** The refusal comes from the read itself, so a route with no
+  controller (a wizard's `eval`, a pack's code) is refused exactly as a command is.
 - Code run by a person (a wizard's `eval`, a script) cannot read another player's money, standing logs, chronicle,
   transcript, contracts or stakes. It is refused in words, and its own reads answer.
 - Institutions and the world's machinery read what they read today, through their seats and ticks, unchanged.
