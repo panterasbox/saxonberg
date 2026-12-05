@@ -61,15 +61,23 @@
 
 ## Preamble
 
-## Article I — Foundational Principles
+## ~~Article I — Foundational Principles~~ — DELETED (owner, 2026-12-05)
 
-> ⭐ **Moved into the law (2026-12-05).** The Preamble and Article I now live,
-> as provisions, in the Compact's law pack:
+> ⭐ **Deleted.** Its seven principles were restated in their home articles
+> (I.1–2 → VIII §§1–2 · I.3 → III · I.4 → III §§5–6 · I.5 → IV §1 · I.6 →
+> VII · I.7 → V §§6, 9); its only job was to be the list of what is locked
+> (Art. X §3), and the owner wants as little locked as possible — that is
+> Art. X's conversation. Its loose pieces went home as proposals: the
+> citation sentence to Art. V §6, the non-transfer line to Art. III §3. The
+> "(Art. I §n)" references below are rewritten as each article is taken up.
+> ⚠ The firewall (I.1–2, VIII §§1–2) is **compliance only**, not a value
+> (owner): it leaves the constitution for the Capital Standing Act when Art.
+> VIII is taken up.
+>
+> The Preamble is in the law pack:
 > [`packages/content/compact-law/content/law/constitution.yaml`](../../../packages/content/compact-law/content/law/constitution.yaml)
-> (installed at `/compact/law/constitution`; cite a provision as
-> `constitution/I.7`). That file is the text; this document keeps the
-> rationale and the articles not yet moved. Each article moves the same way,
-> one at a time, in final language.
+> (unreviewed). Articles move there one at a time, each in final language
+> after a word-by-word pass.
 
 ## Article II — Membership & Citizenship  **[OPEN]**
 
@@ -93,6 +101,15 @@
 3. Influence is spent or allocated in the exercise of governance and
    replenished only by continued contribution (Art. I §3). Absence is never
    penalized; only the faucet stops.
+
+   > ⭐ **PROPOSED (owner, 2026-12-05), to settle in the Art. III pass:**
+   > *"Labor and consumer influence belong to the member who acquired them,
+   > and may not be transferred."* Capital influence follows its stake, whose
+   > transfer is the Capital Standing Act's (statute) — like voting stock. The
+   > protection against capital is the other two chambers, so the one thing
+   > the constitution must hold is that capital cannot buy them. ⚠ "Earned"
+   > is wrong for capital (it is bought, at a posted rate, in windows the
+   > operator chooses): every "earned" in this article gets checked.
 4. The method by which influence becomes a decision is **fixed by this
    constitution** (Art. IV §2), not chosen chamber-by-chamber: a chamber is the
    whole of its membership, with no prior method to vote a new one in, and the
@@ -218,6 +235,10 @@
    and without discretion. Programming the machine is an executive function,
    requiring specialized knowledge; that the implementation conforms to the
    requirements is verified by the judiciary (Art. VI).
+
+   > ⭐ **PROPOSED (owner, 2026-12-05), from deleted I.7, to settle in the
+   > Art. V pass:** *"Code that enforces the law cites the provision that
+   > authorizes it, and the citation is public."*
 7. **Human enforcement** is reserved for matters of judgment that code cannot
    decide; it is bounded, recorded, recusal-gated, and subject to review. No
    enforcement is arbitrary or selective.

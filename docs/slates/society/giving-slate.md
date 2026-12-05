@@ -333,7 +333,13 @@ risk."* (Not legal advice; the shape of the question for counsel.)
    ⚠ **Delaware** governs the entity — a class of voting stock with limited economic rights is possible, and stock
    ledgers on a blockchain have been allowed since 2017 — but federal law governs the **sale**, wherever the entity is
    incorporated. (DAO-specific statutes are Wyoming's, Utah's and the Marshall Islands', not Delaware's.)
-3. ⭐ **The vote never transfers** (lenses 4 and 7). A market in votes is vote-buying built in as a feature, and it
+3. ⛔ **SUPERSEDED 2026-12-05 (owner) — capital's vote follows its stake, like voting stock.** *"corporations
+   work, I'm not trying to overturn centuries of proven capitalist institutions."* Equity that moves without its vote
+   is the odd case (founder-control share classes), and it rewards the wrong holder. The protection against capital is
+   the other two chambers: the constitution holds only that **labor and consumer influence never transfer** (proposed,
+   draft constitution Art. III §3), so capital cannot buy them; capital's transfer is statute (the Capital Standing
+   Act), when the model earns it. ⚠ Beta protections built for stake that never moves (decay first) get re-checked
+   then. The original item, kept for the record: **The vote never transfers** (lenses 4 and 7). A market in votes is vote-buying built in as a feature, and it
    defeats every protection the [beta terms](../../compact/governance/beta-standing-terms.md) rest on: buying from many
    small holders beats the concave curve, a bought vote is not the presence decay measures, and alts undo *the act, not
    the amount* and one Compact character per account. With the founder majority, a buyer buys a stake that can never win.
