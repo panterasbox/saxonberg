@@ -220,6 +220,20 @@ decay when the figure is READ. ⚠ Not for a hooked collection (refused) or a
 row whose `_id` you need back (`save`). See persistence.md § `saveMany` and
 participation.md § The pass scores who changed.
 
+## `onRestored` reading a runtime cache before re-deriving it
+> **ap** · reach `layer:persistence` · guard `judgment` · caught `drive` · live
+> **Rule:** In `onRestored`, re-derive every runtime-only cache a computation reads before computing; a just-restored body's caches are empty.
+
+**Don't** compute anything in `onRestored` that reads a runtime-only cache (a field with no `persistent` meta, derived
+at a re-stamp or an event): `ThermalRegulation._ambientOffsetK`, the seat's warmth folded into the air, is `0` on a
+just-restored body, so a computation there meets the room bare. **Do** re-derive the cache first, in the hook, then
+compute — `if (MixinApi.isThermalRegulation(this)) await this.refreshAmbient();` before the night is billed. When a
+cache's resolve is welded to a reconcile (`restamp` freezes the clock first), split the resolve out as its own method
+rather than calling the reconcile from a restore. See [thermal.md](../subsystems/thermal.md) and
+[sleep.md](../subsystems/sleep.md).
+
+*Evidence:* sleep, MR !756: every logout night in a bed was slept without its quilt until the finalize drive found it.
+
 ## Persistent Fields Default to Scalars; Marshallers Are the Escape Hatch
 > **ap** · reach `layer:persistence` · guard `judgment` · caught `review` · live
 > **Rule:** Don't persist object-shaped fields with union setters — decompose to named scalars; a Marshaller only for real composites.
