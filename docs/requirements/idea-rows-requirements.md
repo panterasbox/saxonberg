@@ -2,7 +2,7 @@
 
 **Kind:** refactor/sweep — the idea branch's taxonomy, made whole once
 **Leads from:** content, with kernel class changes (renames, merges, relocations, class defaults, field convergences, one reading fix)
-**Scope estimate:** about 7 waves · a 21-step blocking drive · about 50 packs (rows; materials alone sit in 38) · about 16 classes renamed, merged, moved or retired and 7 fields converged or retired. Four shared mechanisms change, so the plan owes a consumer census of each: **how a species' kingdom is found** (every animacy check reads it), **what an empty list or map means to the gate**, **what a catalogue reads when a row states less**, and **the material merges** (a class that now burns, melts or poisons only by its figure).
+**Scope estimate:** about 7 waves · a 19-step blocking drive · about 50 packs (rows; materials alone sit in 38) · about 16 classes renamed, merged, moved or retired and 7 fields converged or retired. Four shared mechanisms change, so the plan owes a consumer census of each: **how a species' kingdom is found** (every animacy check reads it), **what an empty list or map means to the gate**, **what a catalogue reads when a row states less**, and **the material merges** (a class that now burns, melts or poisons only by its figure).
 
 The idea pass of the template taxonomy, after the agent pass (!757), the place pass (!771) and the thing pass (!776). It keeps the owner's brief for the series (2026-12-02): *"we're only gonna do this exercise once hopefully … I want to have one working taxonomy that expresses everything we want to express"*, and for this pass, *"finding appropriate names for classes where two ideas converge … rename and relocation … in scope."* So this build does five things:
 - names every idea class for what it is, and gives each idea a single home;
@@ -11,7 +11,7 @@ The idea pass of the template taxonomy, after the agent pass (!757), the place p
 - reads a species' kingdom from what it inherits, so every animal is animate;
 - arms the `idea` branch of the row-repeats gate.
 
-Seeded by [row-composition-slate](../slates/tech-debt/row-composition-slate.md) (the idea pass, § *What the thing-rows build left*: the counter kind is this pass's). **The reuse ledger is in the row-composition slate**, § *Reuse ledger for the plan (idea rows, 2026-12-04)*.
+Seeded by [row-composition-slate](../slates/tech-debt/row-composition-slate.md) (the idea pass, § *What the thing-rows build left*: the counter's lines were this pass's; its queue order is deleted, below). **The reuse ledger is in the row-composition slate**, § *Reuse ledger for the plan (idea rows, 2026-12-04)*.
 
 ## What an idea row is
 
@@ -46,10 +46,10 @@ Each family: what its classes and rows are after the build. **B** marks a change
 |---|---|---|
 | **`StructuralTissue`** (was `HideHorn`) | the durable parts of an animal: bone, horn, ivory, wool, feather, silk, chitin, leather | its 19 rows are none of them hide or horn; `Hide` and `Horn` extend it. Takes kermes (dried insects) off `Herb` |
 | `Hide` | raw skin, which spoils until tanned | takes fish skin and hide scraps (**B**: they rot until tanned) |
-| **`Lipid`** (was `FatOilWax`) | fats, oils and waxes: they melt, boil and burn | takes whale oil off the petroleum class (**B**: it stops being toxic). `Fat` extends it |
+| **`Lipid`** (was `FatOilWax`) | fats, oils and waxes: they melt, boil and burn | takes whale oil off the petroleum class (not a B: its row never stated a toxin, so it was never toxic). `Fat` extends it |
 | `Fat` | a lipid a body eats, which turns rancid | takes **butter** off `Food` (**B**: butter melts above its melting point, burns and turns rancid) |
 | **`Hydrocarbon`** (was `Oil`) | petroleum, coal tar, asphalt, turpentine: they burn, boil and poison | true of every row once pine gum and whale oil leave (turpentine is a terpene, a hydrocarbon). Gains solidity, so asphalt and paraffin wax are hard; paraffin wax moves here off `Lipid` |
-| **`Finish`** (was `PigmentPaint`) | what is laid on a surface, and its colors: paint, glaze, ink, varnish, gesso, whitewash, pigments | **absorbs `CoatingOil`** (linseed oil, pitch, wood tar). Whether a finish burns is its own figure, not its class (**B**: varnish, oil paint and printing ink burn) |
+| **`Finish`** (was `PigmentPaint`) | what is laid on a surface, and its colors: paint, glaze, ink, varnish, gesso, whitewash, pigments | **absorbs `CoatingOil`** (linseed oil, pitch, wood tar). Whether a finish burns is its own figure, not its class (**B**: varnish, oil paint and printing ink burn, once the honest figures give each its heat of combustion; none states one today) |
 | `Glue`, `Resin` | an adhesive; a natural resin that sets, softens and burns | `Glue` takes papermaking size; `Resin` takes pine gum |
 | **`Alkali`** (was `Lye`) | a caustic base: lye, potash, quicklime, washing soda | the sibling of `Acid`; takes wood ash and spent ash off the fuel class (**B**: ash does not burn; the ashery still leaches it) |
 | `ElementalMetal`, `Alloy` | metals | **`ToxicMetal` and `ToxicAlloy` are retired**: whether a metal poisons or leaches is its figure (lead and pewter keep theirs). `RadioactiveMetal` extends `ElementalMetal`. `Metal` names no row, so it is substrate |
@@ -60,7 +60,7 @@ Each family: what its classes and rows are after the build. **B** marks a change
 | `Food` | what a body eats | names no row except those the plan's census finds are neither solid, poured nor boiled down (cooking's generic `cooked` and `blend` are the candidates), each recorded |
 | `EdibleSalt` | salt | stops spoiling; it never could (lens 1) |
 | `FuelGas` | a gas or airborne dust that burns | takes turpentine vapor off the petroleum class (**B**: it fills a closed room and reads as a flammable vapor) |
-| `Plaster` | a mixture that sets | takes concrete off `Ceramic` (concrete is cast, not fired); concrete keeps its frost damage |
+| `Plaster` | a mixture that sets | takes concrete off `Ceramic` (concrete is cast, not fired). `Plaster` gains frost damage, so concrete keeps it |
 | `Stone` | rock | takes chalk off `Finish` |
 | `Muscle` | the flesh of one working muscle | **kept**: it is the butchery mixin made concrete on flesh, the twin pattern, and the name is true |
 
@@ -73,24 +73,25 @@ Each placeholder below gets the value its substance measures. A **family kind** 
 | what | today | becomes |
 |---|---|---|
 | the 13 spirits and 4 liqueurs | pure ethanol's heat capacity and conductivity | their own strength's (**B**: a dram warms in the hand and chills on ice more slowly) |
-| neutral spirit | a 40% spirit's density | a 95% spirit's (a liter carries about 14% lighter) |
-| **alcohol dose** | whisky 40 per dram, gin, vodka and rum 19 | by strength: every 40% spirit doses alike (**B**: whisky is no longer twice as strong as gin) |
+| neutral spirit | a 40% spirit's density | a 95% spirit's (a liter carries about 14% lighter), and a dram-sized serving of about 30 ml, so about 22 g of ethanol (today a 120 ml charge at 45). Recipes measure by volume and are unaffected |
+| **alcohol dose** | grams of ethanol per serving, but whisky, brandy, grappa and the new-makes carry their strength *percent* as grams (whisky 40 per dram; gin, vodka and rum 19), and bitters carries 22 in a 2 ml dash | grams per serving by strength: every 40% spirit doses alike at about 19 (**B**: whisky is no longer twice as strong as gin; new-make, grappa and the liqueurs fall to their honest doses) |
 | cheese, butter | milk's figures | a cheese's and a fat's, butter with its own melting point |
 | alum, copperas, tannin | moist wood's conductivity; alum's figures on tannin | a dry salt's; tannin its own |
 | gypsum, shell | water's conductivity | a rock's |
 | lead glaze, lead white | a silicate's density and heat capacity | a lead compound's |
 | the hardness and toughness floor of 1 (58 rows: flesh, dough, sand, peat, paper, beeswax, enamel …) | a stand-in so the row passes a gate | each substance's own; felt where a blade or blow meets it |
 | syrups' conductivity | meat's | a sugar solution's |
+| varnish, oil paint, printing ink | no heat of combustion | their oil's, by share, so they burn |
 
 ### Living things
 
 | class or row | is | change |
 |---|---|---|
-| species kinds | `animal` (new, the parent of build-3's seven), `plant` (new), `fungus` (new) | **each states its kingdom**; the game reads a species' kingdom from what it inherits (**B**: the shade, cat, wolf, hog and the 7 fish are animate). The folders stay and decide nothing |
+| species kinds | `animal` (new, the parent of build-3's seven), `plant` (new), `fungus` (new) | **each states its kingdom**; the game reads a species' kingdom from what it inherits (**B**: the shade, cat, wolf, hog and the 7 fish are animate). The one Constructa species (the tutor-bot) fits no kind and states its own kingdom. The folders stay and decide nothing |
 | `_parentCladePath` | — | **retired**: stated on 86 rows, read by nobody |
 | the family facts | lifecycle, sex system, default material and body plan, diet, rhythm | move onto the kinds; the hominid kind carries what every people shares (biped, sentient, the fist, casting) |
 | `Species` | — | `reproductiveMode` defaults to sexual (81 of 88) |
-| **`adultMass`** | a grown one's mass | absorbs `baseMass` (11 hominid rows state one, 24 animals the other, never both) |
+| **`adultMass`** | a grown one's mass | absorbs `baseMass` (10 hominid rows state one, 24 animals the other, never both) |
 | the hog | one species | `/stuff/idea/species/hog` merges into the one *Sus domesticus*; cooking's hanging carcass and the testbed cite it (**B**: the carcass is a swine's, so its cuts are a pig's) |
 | `Condition` | a state a body is in: an affliction, an infection or a physiological state | one class; two kinds, `toxin` and `infection`, carry their progressions. Its header stops calling pregnancy and sleep afflictions (the kernel holds no moral opinion) |
 | **`HearingModality`** (was `SoundModality`) | the hearing sense | every other modality is named for its channel |
@@ -106,17 +107,17 @@ Each placeholder below gets the value its substance measures. A **family kind** 
 
 | class, field or row | change |
 |---|---|
-| discipline rows | a **`magic` kind** (arcana) for the 18 grid disciplines. The trade disciplines the platform ships (cooking, butchery, smithing, diving, medicine, mixology, bartending, ropework, retail sales) move to their trade packs, **except any the platform's own verbs or rows exercise**. `specializes: ""` (3 rows) becomes a list |
+| discipline rows | a **`magic` kind** (arcana) for the 18 grid disciplines. **None of the nine trade disciplines the platform ships moves** (⚖ 2026-12-05): the platform's own verbs or rows exercise cooking, butchery, smithing, diving, medicine, mixology and ropework, and platform rows name bartending and retail sales as edges. `specializes: ""` (3 rows) becomes a list |
 | organization **`name`** | one field: absorbs `label` (60 rows say `name`, 15 `label`, one both) |
-| a house's bank | **the realm names the bank its houses use**; a house names one only when it differs (87 lines go). **B**: the minted market stall and the drilling outfit, which name none today, gain an account |
+| a house's bank | **stays as found** (⚖ 2026-12-05): each house keeps naming its bank, and the 87 lines stay counted. A realm-level house bank is a non-goal, below |
 | who appoints | a **`crown-outfit` kind** (the realm's prime minister appoints) for the 21 crown houses; a company's owners appoint its officers without the row saying so; the drilling outfit's authority, malformed today, is its owner |
 | `call` | **a house's own**, never defaulted: employment.md's rule (a default would make the call optional, and `lint:menu-staff` exists to force it) |
-| the counter's queue | `discipline: scrum` on a counter becomes **`queue: scrum`** (*discipline* is the skill word everywhere else); a `counter` kind states it for the 39 counters that agree; the plumbing counter keeps `line` |
+| the counter's queue order | **deleted** (⚖ 2026-12-05): `discipline: scrum` on a counter is read by nothing, and *discipline* is the skill word everywhere else. The field and its 41 row lines go until something reads it |
 | `Company` | starts a shift on hire by default (5 of 5) |
 | the seven zone classes | move into **one zone cluster** in the idea branch (three sit under `idea/place/`, which reads as a place) |
-| exits | one spelling, **`conditional`** (6 rows say `_conditional`); a ford, ferry, snowbound or ice crossing is conditional and wheel-impassable because of what it is, and the gate learns to read that from the class |
+| exits | one spelling, **`conditional`** (6 rows say `_conditional`); a ford, ferry, snowbound or ice crossing is conditional because of what it is, and the gate learns to read that from the class. Whether wheels pass stays each row's own: a ford, a ferry and an ice crossing take a wagon, a snowbound pass does not |
 | addresses | zones' `address` and localities' `_address` become one spelling, `_address` (the place branch's) |
-| Terminus | the platform pack stops shipping Terminus: the `terminus` and `terminus-city` localities and both Terminus governments move to the `terminus` pack |
+| Terminus | the platform pack stops shipping Terminus: the `terminus` and `terminus-city` localities, both Terminus governments, the `terminus-city` ship register and its four registered ships move to the `terminus` pack. Recorded as left: the reserve's Terminus counters, the constabulary's Terminus lines and two kernel defaults that name Terminus |
 | readings, spells, locomotion modes, modalities | each row is its own definition; their fields are per-individual, and nothing is inherited |
 | a ship's company | `/stuff/idea/Business/ship-company` keeps its path, because minted companies are keyed under it |
 
@@ -142,6 +143,7 @@ Each recorded in row-composition-slate § *What the idea-rows build left*:
 - **A living egg as a material**: the silkworm egg stays as found → [sericulture.md](../subsystems/sericulture.md).
 - **Locality inheritance** (children restating a parent's reach, lighting and commons) and **a river's latitude derived from its realm**: mechanisms → [address.md](../subsystems/address.md), [watershed.md](../subsystems/watershed.md). The values stay stated.
 - **A counter's business derived from its room**: the link stays per row → [retail.md](../subsystems/retail.md).
+- **A realm-level house bank.** Nothing in a realm can name the bank its houses use, and a business has no link to its realm; the mechanism is undesigned → [banking.md](../subsystems/banking.md). Every house keeps its own line.
 - **Moving material folders, or a live institution's path** (the market's businesses outside `idea/`, the `outfit`/`business` leaves). A path is an identity: things cite materials by path, and an institution's bank account is keyed by its path. → nowhere, deliberately.
 - **Undead on the ghoul and troll.** No reader exists → [mortality.md](../subsystems/mortality.md) when one does.
 - **Ship as an idea**: stays an idea. Whether a structure with physical state belongs elsewhere → [construction.md](../subsystems/construction.md).
@@ -157,14 +159,12 @@ Each recorded in row-composition-slate § *What the idea-rows build left*:
 ## Collisions
 
 - **Every row, test, drive and doc naming a renamed, moved or retired class or field** changes. The plan's census lists them, and `lint:family` plus a grep of `packages/` must find no old name.
-- **Persisted records.** An organization's saved `label`, a zone's saved class and a counter's saved queue must read back under their new names; a restart step reads each back.
+- **Persisted records.** A zone's saved class must read back under its new name; a restart step reads it back. (Organizations are not persisted, so no saved `label` exists.)
 - **Animacy** gates hundreds of verbs, so the kingdom change reaches every agent. The census proves that no species which was animate stops being so.
 - **Dave's Bar**: whisky drinks at gin's strength; the cocktails with bitters or liqueur are flammable when warmed.
 - **The Hearts Delight creamery**: butter melts only above its own melting point, so the cool creamery keeps it firm; cheese ripens as before.
 - **The ashery**: ash leaves the fuel class; the hopper still makes lye from it.
 - **Trade-cooking's hanging carcass** yields a pig's cuts.
-- **Worlds without a trade pack** lose that trade's discipline; any platform tool exercising it keeps it in the platform.
-- **The testbed realm** names its own bank (`testbed-bank`).
 - **Sibling builds:** organism-sleep (!768, lands first; this build extends its kinds); durable-record renames a data-less warden row; court touches no idea rows. The build merges master before each wave that touches species-and-names.
 
 ## The surface
@@ -203,8 +203,8 @@ Each recorded in row-composition-slate § *What the idea-rows build left*:
 
   (The wording is the existing rows'; this build adds no reason rows.)
 - **What others see:** a lit liqueur's flame; a shade moving through doors.
-- **Names:** the classes in the taxonomy (`StructuralTissue`, `Lipid`, `Hydrocarbon`, `Finish`, `Alkali`, `LiquidFood`, `HearingModality`); the body plans `caterpillar` and `pupa`; the fields `kingdom`, `adultMass`, `name`, `queue`, `conditional`, `_address`; the gate `lint:material-classes`. Kind names come from the census, each named for what it is: materials by substance family (`wood`, `muscle-cut`, `spirit`, `liqueur`, `dairy`, `fruit`, `glaze`, `fired-ceramic`, `wort`, `wash`, `wine`, `cereal`, `dough`, `bast-fiber`, `cast-iron`, `pigment`, `animal-fat`, `potash`, `water`); species `animal`, `plant`, `fungus`; `toxin`, `infection`; `magic`; `crown-outfit`; `counter`.
-- **Defaults and settings:** no new setting. The realm states its house bank. Class defaults: sexual reproduction, a company's shift on hire, a crossing's conditionality.
+- **Names:** the classes in the taxonomy (`StructuralTissue`, `Lipid`, `Hydrocarbon`, `Finish`, `Alkali`, `LiquidFood`, `HearingModality`); the body plans `caterpillar` and `pupa`; the fields `kingdom`, `adultMass`, `name`, `conditional`, `_address`; the gate `lint:material-classes`. Kind names come from the census, each named for what it is: materials by substance family (`wood`, `muscle-cut`, `spirit`, `liqueur`, `dairy`, `fruit`, `glaze`, `fired-ceramic`, `wort`, `wash`, `wine`, `cereal`, `dough`, `bast-fiber`, `cast-iron`, `pigment`, `animal-fat`, `potash`, `water`); species `animal`, `plant`, `fungus`; `toxin`, `infection`; `magic`; `crown-outfit`.
+- **Defaults and settings:** no new setting. Class defaults: sexual reproduction, a company's shift on hire, a crossing's conditionality.
 - **Costs and who may:** none change.
 - **What happens on its own:** spirits and cheese warm and cool at their own rates; butter melts above its point; bees and silkworms age on their real span; raw skin rots.
 - **The author's surface:**
@@ -230,9 +230,9 @@ Decided by lens, the limb named. ⚖ marks the owner's ruling.
 - **`adultMass`**, not `baseMass`, which is the body plan's word for its default. *Lens 2.*
 - **One hog, in the commons.** One species, one row; the cook and the rancher cite it. *Lens 1.*
 - **`call` stays a house's own.** Employment.md's ruling that a default makes the call optional stands. *Lens 2.*
-- **The realm names its houses' bank.** A business that cannot be paid betrays the fiction. *Lens 3a.* Which bank is the realm's content. *Grain.*
-- **The counter's word is `queue`**, and plumbing keeps its line: a 39-of-40 value is a kind, not a class default. *Lens 2.*
-- **Trade disciplines live with their trade**, except where the platform exercises them. *Lens 2*, bounded by lens 1 (a missing discipline throws).
+- ⚖ **Each house names its bank** (2026-12-05): no realm object can state one today, so the lines stay and the mechanism is a non-goal.
+- ⚖ **The counter's queue order is deleted** (2026-12-05): nothing reads it, and `queue` already names the people waiting.
+- ⚖ **The nine trade disciplines stay in the platform** (2026-12-05): each is exercised or named by the platform's own verbs or rows, and a missing discipline throws. *Lens 1.*
 - **"Kind" is the row's word.** *Lens 2.*
 
 ## For the owner
@@ -248,7 +248,7 @@ Nothing else here is a values call: every other fork above has a derivable answe
 - **3a Immersion.** It removes betrayals: a shade that cannot open a door, whisky twice as strong as gin, butter that never melts, a bee that lives centuries. **3b Participation:** none new.
 - **4 Values.** One: the peoples' sexes (ruled: inherit `xy`). The Condition header stops ranking pregnancy among afflictions.
 - **5 Continuity.** Paths are identities, so no material, species or institution path moves. A class or field rename keeps every saved record readable, and a restart step proves it.
-- **6 Economy.** Two houses gain bank accounts. Lamp oil, whale oil and turpentine keep their uses.
+- **6 Economy.** Lamp oil, whale oil and turpentine keep their uses.
 - **7 Governance.** Who appoints a crown house or a company's officers is now stated once, by kind or class, and the drilling outfit's malformed authority becomes its owner.
 
 ## The drive
@@ -267,17 +267,15 @@ Every step is `instant`, `short` or `staged`, and every step is driven. Steps as
 7. **Butter** (`short`, `staged`): a pat by a hot hearth melts within the hour; a pat in the Hearts Delight creamery stays firm. A cheese there ripens as before.
 8. **A finish burns** (`instant`, `staged`): a pot of varnish set on a lit hearth catches; a pot of glaze slip does not.
 9. **Turpentine vapor** (`instant`, `staged`): spill turpentine in the painter's shut workshop. `analyze air` reads a flammable vapor.
-10. **Whale oil** (`instant`, `staged`): `assay` whale oil reads no toxin; a lamp burns it as before.
+10. **Whale oil** (`instant`, `staged`): a regression step, since it was never toxic: `assay` whale oil reads no toxin before and after; a lamp burns it as before.
 11. **Raw skin rots** (`short`, `staged`): fish skin and hide scraps, advanced a day, read spoiling; leather does not.
 12. **Ash** (`instant`, `staged`): ash on a lit hearth does not burn. At the ashery, the hopper still runs lye from it.
 13. **The hog** (`instant`, `staged`): `butcher` trade-cooking's hanging carcass. The cuts are a pig's, the same as a ranching pig's.
 14. **Real lifespans** (`instant`, `staged`): a silkworm staged at nine weeks and a worker bee staged past a season, `look`ed at, read old; a young queen reads young.
-15. **Disciplines** (`instant`, `player`): `competence` lists every discipline. Exercising carpentry and mixology credits both (the trade disciplines are now in their packs).
-16. **A counter's queue** (`instant`, `player`): `buy` at the general store counter, which serves a scrum as before, and at the plumbing counter, which serves a line.
-17. **A house's bank** (`instant`, `staged`): `pay` the minted market stall. The money lands in its account at the realm's bank.
-18. **A business's name** (`instant`, `player`): a help-wanted sign and a hiring line read the house's name, for a house that used to say `label`.
-19. **Restart** (`instant`, `staged`): restart the world. Then steps 2, 17 and 18 read as before, and a minted warren (a Duncan Hall dorm room, whose zone class moved) reads back.
-20. **The gate** (`instant`, `staged`): a planted material row pasting the wood kind's figures fails `lint:row-repeats` and names `wood`; a planted `requires: []` is reported dead. After `--fix` over the tree, step 15 still holds.
+15. **Disciplines** (`instant`, `player`): `competence` lists every discipline. Exercising carpentry (a trade pack's) and mixology (the platform's) credits both.
+16. **A business's name** (`instant`, `player`): a help-wanted sign and a hiring line read the house's name, for a house that used to say `label`.
+17. **Restart** (`instant`, `staged`): restart the world. Then steps 2 and 16 read as before, and a minted warren (a Duncan Hall dorm room, whose zone class moved) reads back.
+18. **The gate** (`instant`, `staged`): a planted material row pasting the wood kind's figures fails `lint:row-repeats` and names `wood`; a planted `requires: []` is reported dead. After `--fix` over the tree, step 15 still holds.
 
 ### Soak drive
 
@@ -288,10 +286,10 @@ Every step is `instant`, `short` or `staged`, and every step is driven. Steps as
 - Every idea reads and behaves as before, except the B changes and honest figures, each of which a player can see matches what the thing is.
 - A shade, a cat, a wolf, a hog and a fish are animate, and no species that was animate stops being so.
 - Every people's dossier shows its classification, and every people offers male, female and intersex.
-- Whisky and gin at the same strength affect a drinker alike; butter melts above its point; a liqueur catches; whale oil is not toxic; raw skin rots; ash does not burn.
+- Whisky and gin at the same strength affect a drinker alike; butter melts above its point; a liqueur catches; whale oil is not toxic (as before); raw skin rots; ash does not burn.
 - A butchered hog carcass yields a pig's cuts.
 - `competence` lists every discipline, before and after the gate's `--fix`.
-- A paid market stall banks at its realm's bank; a business's name reads from one field.
+- A business's name reads from one field.
 - An author adding a substance, species or institution writes `extends:` and only what makes it this one; an author pasting a family's lines is told which kind to extend.
 - No row, code or doc names a retired class or field name.
 - Nothing about any idea changes after a restart.

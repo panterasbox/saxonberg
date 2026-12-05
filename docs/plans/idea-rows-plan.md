@@ -15,6 +15,9 @@ carries a checked `change:`; renames follow D3 and end at the old-name gate; the
 ## ⛔ Where the code contradicts the requirements — read first
 
 Found by opening the files (2026-12-04, `reqs/idea-rows` merged with `origin/master` `bc9deff307`).
+✅ **All ruled or written into the requirements, 2026-12-05**: X1–X4, X6, X7, X11–X13 and X15 are corrected there;
+X8–X10 are gaps G1 and G2, closed below; X5 and X14 are the plan's own (D13, D12). The table is kept as the record
+of why the plan reads as it does.
 
 | # | the requirements say | the code says |
 |---|---|---|
@@ -23,8 +26,8 @@ Found by opening the files (2026-12-04, `reqs/idea-rows` merged with `origin/mas
 | X3 | concrete moves `Ceramic` → `Plaster` and *keeps its frost damage* | `Plaster` = `MixtureMixin(Stone)` has no `DegradationMixin`; `degradation: { frost: {} }` would be an orphan key (material gate arm b) and an authored frost `decay:` would throw (`Durable.ts` ~376). → D7: `Plaster` composes `DegradationMixin` |
 | X4 | a ford, ferry, snowbound or ice crossing is conditional **and wheel-impassable** because of what it is | Ford, ferry and both ice-crossing rows state `wheelPassable: true`, and the lane spine depends on the ford. Only `SnowboundExit`'s two rows are `false`. → D13: conditionality is the class's; `wheelPassable` stays the row's |
 | X5 | conditionality becomes a class default | `Exit.bind` (`lib/boundary/Exit.ts` ~1423) writes `this._conditional = opts.conditional ?? false`, so an initializer is overwritten; and the `location_graph` projection reads the exit-kind **row** raw and by its standing rule never an instance (`LocationGraphRegistry.edgesOf` ~1188). → D13: a class static, read in three places |
-| X6 | trade disciplines (cooking, butchery, smithing, diving, medicine, mixology, bartending, ropework, retail sales) move to their packs *except any the platform's own verbs or rows exercise* | The platform exercises **seven**: cooking (`DryController` ~173), butchery (`lib/craft/Butcherable.ts`), smithing (three platform joint rows), diving (`Respiration.ts` ~1486), medicine (`Vitals.ts`, `AssessController`, three Condition rows), mixology (`FlourishController` ~57), ropework (five platform joint rows, `Rope.ts`). Bartending and retail-sales have no exerciser, but a platform row names each as an edge (`mixology specializes bartending`, `appraisal specializes retail-sales`), and `lib/advancement/__tests__/seeds.test.ts` fails a dangling edge. **By the requirements' own rule none of the nine moves.** → D15; drive 15's parenthesis is untrue as written |
-| X7 | an organization's saved `label` must read back under `name` | No organization class composes `PersistableMixin`; nothing saves a `label`. The restart step still reads the name (drive 19) |
+| X6 | trade disciplines (cooking, butchery, smithing, diving, medicine, mixology, bartending, ropework, retail sales) move to their packs *except any the platform's own verbs or rows exercise* | The platform exercises **seven**: cooking (`DryController` ~173), butchery (`lib/craft/Butcherable.ts`), smithing (three platform joint rows), diving (`Respiration.ts` ~1486), medicine (`Vitals.ts`, `AssessController`, three Condition rows), mixology (`FlourishController` ~57), ropework (five platform joint rows, `Rope.ts`). Bartending and retail-sales have no exerciser, but a platform row names each as an edge (`mixology specializes bartending`, `appraisal specializes retail-sales`), and `lib/advancement/__tests__/seeds.test.ts` fails a dangling edge. **By the requirements' own rule none of the nine moves.** → D15; |
+| X7 | an organization's saved `label` must read back under `name` | No organization class composes `PersistableMixin`; nothing saves a `label`. The restart step still reads the name (drive 17) |
 | X8 | a counter *serves a scrum as before* / *a line* | `AttendantMixin.discipline` (`lib/attendant/Attendant.ts` ~134) has **no production reader** and no setter; only tests assign it. No row states `line`: the plumbing counter states nothing and takes the initializer. → G1 |
 | X9 | `queue` is the counter's word | `AttendantMixin` already has `getQueue()` returning the runtime `_queue` (the people waiting). A persistent field `queue` beside `_queue` is one name for two things. → **G1** |
 | X10 | the realm names the bank its houses use | No realm object has a bank field (`Locality`, `Government`); organizations have no address or realm link (`operatingLocations` is the only place link, empty on 19 rows); the only default is the global AppSetting `banking.defaultCustodianBank` (`goodkin`), read by `BankingLogic` alone. The minted stall and the drilling outfit already take the renter's or siter's custodian at mint (`MarketStalls.ts` ~221, `Bailer.ts` ~158). → **G2** |
@@ -34,18 +37,17 @@ Found by opening the files (2026-12-04, `reqs/idea-rows` merged with `origin/mas
 | X14 | a zone's saved class must read back | Only `FolderZone`'s path is ever written at runtime (`mkdir` → `TemplateLogic` ~96; `title subdivide` → `TitleSubdivideController` ~85), into `content`. `MintedZone` persists nothing (`ZoneMinting.ts` ~22). `loadClassByPath` has no alias table. → D12 |
 | X15 | alcohol dose: whisky 40, gin 19 | True, and wider: the amount is **grams of ethanol per serving** (`Metabolic.ts` ~1739; `getBAC` is Widmark on grams). Whisky, brandy, grappa and the new-makes carry their ABV *percent* as grams; bitters carries 22 g in a 2 ml dash. → F1 |
 
-## ⛔ Product gaps (P16) — returned to the owner; the plan does not decide them
+## ✅ Product gaps (P16) — RESOLVED 2026-12-05
 
-| # | the gap | what the code offers | what waits on it |
+The four gaps this plan returned are ruled by the owner; the requirements carry each. **Nothing is open. A
+build agent treats this section as settled.**
+
+| # | the gap | the ruling | where the plan applies it |
 |---|---|---|---|
-| **G1** | **The counter's field name.** `queue` collides with `AttendantMixin.getQueue()` / `_queue` (X9); and nothing reads the field today (X8), so *serves a scrum as before* asserts nothing | the field can take any free name; or be deleted with its 41 lines until a reader exists | W7 step 5 and drive 16 |
-| **G2** | **Where the realm states its houses' bank, and under what name** (X10). The surface says *no new setting* and lists no field name | (a) a kind per realm that its houses extend (no mechanism; `crown-outfit` extends it; the pack-agnostic stall and outfit seeds cannot); (b) a field on the realm's `Locality` plus a business→realm resolve that does not exist; (c) the existing global setting, which cannot give the testbed its own bank | W7 step 3 and drive 17 |
-| **G3** | **Which of the nine trade disciplines move** (X6): by the stated rule, none | — | W7 step 7; drive 15's wording |
-| **G4** | **Neutral spirit's dose.** By strength, a 120 ml serving at 95% is 90 g of ethanol (today 45): a serving is near-lethal for a light body. The serving is a recipe charge, not a drink | keep the row's serving and take the honest 90; or the owner restates the serving | F1's one row |
-
-Until G1 and G2 are ruled, W7 runs its other steps and leaves `discipline` and `banksAt` as found; the ceiling
-estimate below shows both cases. Nothing else the plan introduces is perceivable beyond the requirements'
-surface; items the owner may not have registered are under *Risks & opens*.
+| G1 | the counter's field name collides with the waiting line, and nothing reads the field | **Delete it.** `AttendantMixin.discipline` and its 41 row lines go until something reads it. No `counter` kind, no `queue` field, no drive step | D14; W7 step 5 |
+| G2 | nothing in a realm can name its houses' bank | **The bank lines stay as found.** Each house names its bank; the 87 lines stay counted. A realm-level house bank is a non-goal → banking.md | D14; W8's estimate; *Deferred seams* |
+| G3 | by the stated rule no trade discipline can move | **None of the nine moves** | D15 |
+| G4 | neutral spirit's dose on a 120 ml serving | **A dram-sized serving, 30 ml: 22 g of ethanol at 95%.** Recipes measure by volume and are unaffected | F1 |
 
 ## The build-3 dependency — a real stop
 
@@ -175,7 +177,7 @@ that sometimes is not there*, which `Exit`'s own docblock already claims for the
 
 - **Api statics:** none added. `SpeciesApi.getKingdom` keeps its signature (no production caller).
 - **Mixin methods:** `PublisherMixin.getLabel()` answers its host's `getName()` (both hosts are organizations);
-  its `label` field and fallback go. `AttendantMixin`: per G1.
+  its `label` field and fallback go. `AttendantMixin.discipline` and `getDiscipline()` are deleted (G1).
 - **Class methods:** `Species.getKingdom(): string | null` / `setKingdom`; `Species.getThermalStrategy` /
   `setThermalStrategy` (validated `endotherm|ectotherm`); `Company.getAppointingAuthority()` overrides to
   `{ kind: owners }` when the row states none; `Exit.isConditional()` returns
@@ -187,7 +189,8 @@ that sometimes is not there*, which `Exit`'s own docblock already claims for the
   instance field already gives the rest.
 - **Retired:** classes `CoatingOil`, `ToxicMetal`, `ToxicAlloy`; `platform/idea/material/Metal` (moves to
   `lib/material/Metal`); fields `Species._parentCladePath`, `Species.baseMass` + `setBaseMass`,
-  `BodyPlan.thermalStrategy`, `PublisherMixin.label`, the `_conditional` and zone `address` row spellings;
+  `BodyPlan.thermalStrategy`, `PublisherMixin.label`, `AttendantMixin.discipline` + `getDiscipline` (and
+  `SERVICE_DISCIPLINES` if nothing else names it), the `_conditional` and zone `address` row spellings;
   methods `Species.getParentClade` / `setParentClade` and its `onDestruct` override, `Clade.addSpecies` /
   `removeSpecies` / `species` (filled only by tests); the row `/stuff/idea/species/hog`; the
   `refreshCrossing`-shape rule in `lint:location-graph` (replaced, D13); `resolveKingdom`'s duck test.
@@ -195,7 +198,7 @@ that sometimes is not there*, which `Exit`'s own docblock already claims for the
 - **Names** checked against the vocabulary: `Finish` (no class or mixin; `Faced` speaks of *coats*, not
   finishes); `Lipid`, `Hydrocarbon`, `Alkali`, `StructuralTissue`, `LiquidFood`, `HearingModality` — free.
   `caterpillar`, `pupa` — free under `BodyPlan/`. `kingdom` — `Clade.rank`'s value `'kingdom'` is the same
-  idea, not a collision. ⚠ `queue` collides (G1). `lint:material-classes` replaces `lint:material-kinds`.
+  idea, not a collision. `lint:material-classes` replaces `lint:material-kinds`.
 
 ## ⭐⭐ A shared mechanism changed — census its consumers
 
@@ -262,7 +265,7 @@ Every bulk reader of `Template` rows, by grep of `Template.find*` over `server/s
 | scripts that read rows | `check-openings.ts` ~175, ~549 (`appointingAuthority`, `banksAt`), `check-scaling.ts` ~65 (`thermalStrategy` off the plan row), `check-location-graph.ts` ~436, `check-menu-staff.ts`, `check-template-census.ts` | effective rows (`effectiveRow`) | per script | W5–W7 fix each as its field moves |
 | tests that read rows raw | `compact-organizations.test.ts` ~68, `moderators-guild.test.ts` ~52 (`label`), `business-authority.test.ts` ~117 (`banksAt`, `appointingAuthority`), `roster-coverage.test.ts` ~114 (`call`) | raw YAML | — | rewritten with their field |
 
-**The drive touches it:** steps 15 (disciplines, before and after `--fix`), 17–18 (institutions), 9 and the
+**The drive touches it:** steps 15 (disciplines, before and after `--fix`), 16 (institutions), 9 and the
 restart (materials and conditions warm with kinds present).
 
 ### Census 4 — the material merges
@@ -320,7 +323,6 @@ game-code ratchet is the owner's to accept (R2).
 | `progression` | `toxin`, `infection` kinds | `ConditionCatalogue.warm` stands every row up | skips abstract |
 | material family figures | material kinds | `MaterialCatalogue.warm` | skips abstract |
 | `iscedf`, `synergizes` | arcana `magic` kind | `DisciplineCatalogue` | skips abstract explicitly |
-| counter lines | `counter` kind (thing) | `ResidencyLogic` (`censusKey`) skips abstract ✓ | the kind states no `censusKey` |
 
 ## ⭐⭐⭐ Convergence and divergence
 
@@ -345,7 +347,7 @@ game-code ratchet is the owner's to accept (R2).
   converted.
 - **C6 — fault lines for the Api pass** (api-normalization-slate Part 8): raw catalogues restate class
   defaults by hand (a derived defaults table would retire `RAW_READERS`); `SpeciesApi.getKingdom` has no
-  caller; `Clade` is a `Zone` that holds nothing; `AttendantMixin.discipline` has no reader.
+  caller; `Clade` is a `Zone` that holds nothing; the counter's queue order was deleted unread; its return wants a reader first.
 
 ## Plan-level decisions
 
@@ -523,11 +525,19 @@ by hand, an allowance each). `crown-outfit` kind at `/world/terminus/idea/crown-
 (another pack, another class). The drilling outfit's seed takes the stall seed's shape
 (`{ kind: entity, path: "" }`, filled at mint by `Bailer.ts` ~217); W7 confirms `Bailer` writes it, else the
 row stays malformed and is reported. `call` is added to `INDIVIDUAL_FIELDS` (a house's own). `specializes:
-""` → `[]` on three rows (then dead under census 2, and cut). Bank (G2) and counter (G1) wait.
+""` → `[]` on three rows (then dead under census 2, and cut). **The bank lines are untouched (G2).** **The counter (G1):** delete `AttendantMixin.discipline`, its
+`fieldMeta` entry and `getDiscipline()` (`lib/attendant/Attendant.ts` ~126–151); delete the `discipline:` line
+on every row whose class composes the mixin — `Stock` 39, `MarketStalls` 1, `AttendancePoint` 2 (scrum,
+appointment), `DepotCounter` 1 (`fifo`): W7 re-counts, and the commit message carries the count; rewrite
+the eight test files that assign it. ⚠ Only those classes' rows: `discipline` on a `Tool`, `Reading`,
+`Mould`, `Recipe`, plant or fraction schedule is the skill and is not touched (the delete script selects by
+effective class, never by key). A saved `Stock`'s `discipline` key is dropped at restore (`PersistableLogic`
+~848), which is what is wanted. The thing-branch pasted count falls by the cluster (41 of `discipline`'s 68);
+re-pin `PASTED_CEILINGS.thing` in the same commit.
 
 **D15 — Disciplines.** The arcana `magic` kind (`/system/arcana/idea/Discipline/kind/magic`, abstract,
 `iscedf: "0288"`, no `key`); the 18 rows extend it; the five verb rows keep `synergizes` (5 of 18 is not the
-family). `DisciplineCatalogue` skips abstract rows explicitly. **No discipline changes pack** (X6, G3).
+family). `DisciplineCatalogue` skips abstract rows explicitly. **No discipline changes pack** (G3, ruled).
 
 **D16 — Terminus leaves the platform pack.** The two Locality rows, the two Government rows,
 `ShipRegister/terminus-city` and the four `ships/terminus-city/*` rows move to the `terminus` pack. Whether
@@ -590,7 +600,7 @@ alcohol, is the check); conductivity by Filippov's rule `k = w₁k₁ + w₂k₂
 | 40% | gin, vodka, light and dark rum, tequila, whiskey, blended whisky, grain whisky, brandy | 948 | 3,605 | 0.386 | **19 g** (whisky 40 → 19, brandy 38 → 19) |
 | 42% | grappa | 945 | 3,575 | 0.377 | 20 g (was 42) |
 | 63.5% (filling strength, Scotch Whisky Regulations practice) | new-make, grain new-make | 895 | 3,210 | 0.283 | 30 g (was 45) |
-| 95% | neutral spirit | 811 | 2,570 | 0.180 | G4 (120 ml serving → 90 g) |
+| 95% | neutral spirit | 811 | 2,570 | 0.180 | **22 g on a 30 ml serving** (`servingKg: 0.0243`; was 45 on 120 ml), G4. W4 greps every reader of its `servingKg` (`MaterialApi.servingKgOf`, `ManualBuild` ~317, the vermouth and compound-gin recipes) and shows each recipe states its own charge; a recipe that takes *one serving* is a stop |
 | 44% · 25% · 11% · 40% | bitters (2 ml dash) · bitter liqueur (30 ml) · aperitivo (30 ml) · orange liqueur (20 ml) | 941 · 1,060 · 1,040 · 1,040 (sugared) | 3,540 · 3,400 · 3,700 · 3,300 | 0.37 · 0.40 · 0.48 · 0.38 | 0.7 g · 5.9 g · 2.6 g · 6.3 g (were 22 · 12 · 6 · 14) |
 
 Each `servingKg` is restated at the new density so the serving stays its authored volume. The `spirit` kind
@@ -666,8 +676,7 @@ No guard re-narrows a host anywhere in the plan.
 
 - **Path pattern and axes:** kinds at `/stuff/idea/material/<family>`, `/stuff/idea/species/kind/<family>`,
   `/platform/idea/Condition/kind/{toxin,infection}` (all 50 conditions are the platform's),
-  `/system/arcana/idea/Discipline/kind/magic`, `/world/terminus/idea/crown-outfit`; the counter kind is a
-  **thing** row in trade-shopkeeping. Zone classes at `platform/idea/zone/` (a cluster of seven).
+  `/system/arcana/idea/Discipline/kind/magic`, `/world/terminus/idea/crown-outfit`. Zone classes at `platform/idea/zone/` (a cluster of seven).
 - **Module scope, imports, categories:** no new module category, Api, logic singleton or free helper.
   `Metal` in `lib/material/` is substrate that is only inherited (invariant: nothing instances `/lib/`).
 - **American English** in every new name and line (`fiber`, `vapor` in prose; shipped identifiers
@@ -800,18 +809,17 @@ zone classes in one cluster` · `feat(boundary): a crossing is conditional becau
 ### W7 — institutions (B)
 
 *D14–D16.* Merge master first. Steps: (1) `name` absorbs `label`; (2) `Company` defaults, `crown-outfit`,
-the outfit's authority; (3) **the bank — G2**; (4) `specializes`; (5) **the counter — G1** (the `counter`
-kind is made either way for the lines the 39 share that survive G1); (6) the `magic` kind; (7) **discipline
-moves — G3, none**; (8) Terminus (D16).
+the outfit's authority; (3) the bank: nothing (G2); (4) `specializes`; (5) the counter's field deleted (G1, D14); (6) the `magic`
+kind; (7) no discipline moves (G3); (8) Terminus (D16).
 
 **Named tests:** *a help-wanted line and a press byline read a house's `name` for a house that said `label`*;
 *a company with no authority line is appointed by its owners*; *a crown house extending the kind is the
 prime minister's*; `compact-organizations.test`, `moderators-guild.test`, `business-authority.test`
 rewritten to effective rows; *a world without the terminus pack has no Terminus locality or government*.
-**Proof:** generated allow file (17 `label → name`, the deleted authority and shift lines as
+**Proof:** generated allow file (17 `label → name`, the counters' `discipline` *value → absent*, the deleted authority and shift lines as
 *value → absent* with the fold showing the same effective value where a class supplies it, the Terminus
 rows' `(row)` moves if their paths change). **Commits:** `refactor(org): one name; companies and crown houses
-state less` · `refactor(pack): Terminus ships with the terminus pack`.
+state less` · `refactor(retail): the counter's unread queue order is deleted` · `refactor(pack): Terminus ships with the terminus pack`.
 
 ### W8 — arm `idea`
 
@@ -825,12 +833,13 @@ does not count; the other three ceilings asserted.
 (materials 1,789, the rest 1,022). Material kinds take about 620 → **≈1,170** material lines, almost all of
 them the seven counted constants agreeing by measurement across families (the requirements keep them
 visible). Species kinds and the `reproductiveMode` default take about 570; conditions 26; `call` 37
-(individual); companies and crown houses about 50 → **≈250** non-material without G2 (**≈335** with
-`banksAt` 87 left as found). **Estimate: 1,420 (1,505 if G2 is unruled). Stop line: 1,700.** Over it: first
+(individual); companies and crown houses about 50; `banksAt` 87 stays counted (G2) → **≈335** non-material.
+**Estimate: 1,505. Stop line: 1,750.** Over it: first
 make any further kind that passes D17's rule; still over it, do **not** arm — stop and report the measured
 table. What will remain, itemized in the ceiling's comment and the slate:
 `thermalConductivity` / `specificHeat` / `electricalConductivity` / `hardness` / `toughness` /
-`waterAbsorptionCapacity` coincidences outside any kind (≈900); `nutrients`, `tastes`, `tags` (≈120);
+`waterAbsorptionCapacity` coincidences outside any kind (≈900); `banksAt` (87; a realm-level bank is
+banking.md's); `nutrients`, `tastes`, `tags` (≈120);
 animals' `diet` and `circadianBand` (≈100); `spoilActivationEnergy` bands (≈50); exits' `wheelPassable` and
 `media` (≈27); `resolution` on conditions (≈30); `zoneNaming`, `joins`, `horizon`, `visibility`, register
 and warren lines (≈40); the `discipline`/`kind` idea lines D18 could not make individual.
@@ -844,9 +853,9 @@ and warren lines (≈40); the `discipline`/`kind` idea lines D18 could not make 
    race.md (kingdom, kinds, one mass, `thermalStrategy`); mortality.md (the shade is animate by
    inheritance); char-gen.md; metabolism.md (the dose is grams by strength); fire.md, painting.md (`Finish`),
    potash.md (`Alkali`, ash), spoilage.md (salt, raw skin), thermal.md, butchery.md (the one hog);
-   employment.md, banking.md, civics.md (per G1, G2), zone.md, boundary.md and location-graph.md (the static),
-   advancement.md (the `magic` kind; why no discipline moved), content-packs.md (Terminus);
-   row-composition-slate § *What the idea-rows build left* (the ceiling itemized; X1–X15's survivors; the
+   employment.md, civics.md, banking.md (the realm-level house bank as a deferred mechanism), zone.md, boundary.md and location-graph.md (the static),
+   advancement.md (the `magic` kind; why no discipline moved), retail.md and attendant.md (the queue order is gone), content-packs.md (Terminus);
+   row-composition-slate § *What the idea-rows build left* (the ceiling itemized; the realm-level house bank; X1–X15's survivors; the
    non-goals; `RETIRED_CLASS_PATHS`; status-quo rows); api-normalization-slate Part 8 (C6).
 2. The blocking drive and the walk; append the drive record here.
 3. `echo suite > .build-phase`; `lint:family`; the one full `pnpm test`; open the MR. Its description lists
@@ -874,14 +883,13 @@ No new capability has a verb. The links that can fail closed and silent here:
 | every people's classification; male, female, intersex | W5 | char-gen test; drive 3 |
 | whisky = gin; butter melts; a liqueur catches; whale oil not toxic; raw skin rots; ash does not burn | W3, W4 | named tests; drive 4–12 (whale oil: X1) |
 | a hog carcass yields a pig's cuts | W5 | cooking test; drive 13 |
-| `competence` lists every discipline before and after `--fix` | W1 | pinned count; drive 15, 20 |
-| a paid stall banks at the realm's bank; one name field | W7 | **G2**; drive 17, 18 |
-| an author writes `extends:` and what is its own; a paste is named its kind | W4, W5, W7, W8 | gate tests; drive 20 |
+| `competence` lists every discipline before and after `--fix` | W1 | pinned count; drive 15, 18 |
+| a business's name reads from one field | W7 | named test; drive 16 |
+| an author writes `extends:` and what is its own; a paste is named its kind | W4, W5, W7, W8 | gate tests; drive 18 |
 | no row, code or doc names a retired class or field | W2–W7 | the old-name gate per wave; `lint:family` |
-| nothing changes after a restart | W9 | drive 19 |
+| nothing changes after a restart | W9 | drive 17 |
 
-Unmapped: none. Changed in meaning by a contradiction: whale oil (X1), the counter (X8, G1), disciplines in
-their packs (X6, G3), a saved `label` (X7).
+Unmapped: none.
 
 ## Test & gate strategy
 
@@ -910,11 +918,9 @@ database, its own port. Every step is the requirements'; pace and staging:
 | 13 hog | instant | `butcher` the hanging carcass; compare with a ranching pig's cuts |
 | 14 lifespans | instant | staged ages (`testharness` age) — a silkworm at nine weeks, a worker bee, a young queen; ⚠ F9: if no tool stages a colony member's age, the bee half is asserted on the species' dossier (`~5 years`) and recorded |
 | 15 disciplines | instant | `competence`; exercise carpentry and mixology |
-| 16 counter | instant | **G1** |
-| 17 bank | instant | **G2** |
-| 18 name | instant | a help-wanted line and a hiring line of a house that said `label` (the infirmary window; the Gazette) |
-| 19 restart | instant | stop and start; steps 2, 17, 18; a Duncan Hall dorm room; a `mkdir`-made folder zone written under the old class path by a staged raw `content` insert |
-| 20 gate | instant | `--also` planted rows; `--fix` over a copy of the tree; step 15 again |
+| 16 name | instant | a help-wanted line and a hiring line of a house that said `label` (the infirmary window; the Gazette) |
+| 17 restart | instant | stop and start; steps 2 and 16; a Duncan Hall dorm room; a `mkdir`-made folder zone written under the old class path by a staged raw `content` insert |
+| 18 gate | instant | `--also` planted rows; `--fix` over a copy of the tree; step 15 again |
 
 **B2 — each checkpoint fails once on purpose** (`IDEA_ROWS_B2=1`): a shade staged with its species' kingdom
 cleared is refused; whiskey staged at the old 40 g leaves a different band; a liqueur row without its heat
@@ -936,7 +942,7 @@ touched packs' vitest and the lint family.
   accept; if refused, the alternative is arm (d) not counting a field no row of the class's family authors,
   which is a gate change this plan does not make.
 - **R3 — the dose changes more than whisky.** New-make 45 → 30, grappa 42 → 20, bitters 22 → 0.7, the
-  liqueurs fall by half or more, neutral spirit per G4. Every cocktail's blended dose falls with its
+  liqueurs fall by half or more, neutral spirit 45 → 22 on a quarter of the serving. Every cocktail's blended dose falls with its
   liqueur. Dave's Bar's balance was tuned on the old numbers.
 - **R4 — honest spirit heat changes the still.** A wash and a spirit that hold 50% more heat take longer to
   bring to temperature; distilling's unit tests and the fractionation drives may need their times
@@ -957,8 +963,7 @@ touched packs' vitest and the lint family.
   their `/platform/…` paths while shipping from the terminus pack — a platform-rooted path owned by another
   pack, which `lint:pack-roots`-style gates may refuse; then stop and report rather than re-key an account.
 - **Stops:** the !768 check; a `rows:diff` line no generated file predicts; the stop line in W8; R7; R11;
-  any of G1–G4 still open when its step is reached (do the rest of the wave, leave that step, say so in the
-  MR).
+  a recipe that takes one serving of neutral spirit (F1).
 
 ## Deferred seams
 
@@ -969,7 +974,8 @@ touched packs' vitest and the lint family.
   to its named doc via row-composition-slate § *What the idea-rows build left*.
 - **`wheelPassable` as a class fact, water exits' shared lines, `zoneNaming` on the warren classes,
   `HoldingWarren`'s unanimous values** — not in the requirements' defaults; itemized in the ceiling.
-- **`AttendantMixin.discipline` with no reader** (X8) → retail.md, whatever G1 rules.
+- **A realm-level house bank** (G2) → banking.md, and a line in row-composition-slate's *left* list.
+- **A counter's queue order** (G1): deleted unread; it returns with its reader → retail.md.
 
 ## Critical files
 
