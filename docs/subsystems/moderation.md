@@ -370,6 +370,20 @@ log.
 `TokenBucket`, `ModerationEvent`, `AccountAddress` — built with `new`, read by
 instance methods; the Api carries `parseDuration` and `now()`.
 
+## Pitfalls
+
+### New text other players read that never asks moderation
+> **ap** · reach `local:moderation` · guard `judgment` · caught `review` · live
+> **Rule:** Any new place a person's words are stored for others to read asks the speaker `expressionRefusal` before anything is written.
+
+**Don't** add a producer of durable text (a post, a title, a status line, a poll question, a statement) that writes
+the words straight to its record. **Do** ask the speaker's admission question first, at the realm when the text
+lands at no place, as `ForumsLogic.refuseIfModerated` does, and return its refusal. A mute covers every byte a
+person typed that someone else will read (D19), and a producer that forgets is how a muted player keeps talking.
+
+*Evidence:* court !774 shipped `poll ask` writing the question and answers to every reader with no check; a muted
+host could post one. Found in review, fixed before merge (`dcf3d0655a`).
+
 ## Not built
 
 Prison, the moderation ladder and bands, channel moderators by

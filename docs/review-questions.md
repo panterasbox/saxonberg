@@ -41,6 +41,10 @@ something the engine already modelled"* — 20 overlaps in one survey), paint
 !513 (*"no new mixins"*), cleanliness !380, scan-sweep !362, climate !360,
 location-graph !335; paper found harbors' register book and water supply's
 rights on the flats only because the owner asked.
+⭐ **Search by the concept, not the feature's word.** The thing already doing the job is often named for a different
+use: list the concept's synonyms and grep each (a poll is a *vote*: vote · ballot · position · tally · conviction).
+*Evidence:* court !774 built a poll store beside the shipped conviction engine's `positions`, the same per-voter,
+per-question record under a legislative name; review found it (*"I just want one solution for everything"*).
 
 ### R3. Would this make sense if the trade did not exist?
 If yes, it is a cross-cutting capability, and it gets its own build — never
@@ -274,6 +278,11 @@ scoped as the thing was. *Evidence:* moderation go-live !755 emitted `Events.Lin
 never showed, sent the swap to every connected screen, and had moderation emit what the relay owned; the owner: *"a
 lot of times you reach for global events when something more local would work."* Earlier: the NPC-behavior build's
 *witness pattern over global events*.
+⭐ **Justifying the boundary is not the answer; finding the existing channel is.** Before a new event, look for one
+already scoped to the listener (an event keyed to its target, as `StreamShowChanged` is keyed to one streamer) or a
+call on the one object whose state moved, and route through it. *Evidence:* court !774's plan justified three new
+events as "the mud→backend boundary"; two were removed in review because the court and the poll could ask the host's
+body to re-publish its show over the existing per-streamer event (*"anytime you add global events I question it"*).
 
 ### P18. Is a value deleted for "equaling the code's default" really the default, or the row's own fact?
 
