@@ -113,6 +113,9 @@ function seedParcel(entry: {
   feeder?: string;
   powerBand?: string | null;
   waterSource?: string;
+  powerSource?: string;
+  powerOrder?: string[];
+  demandResponse?: boolean;
 }): void {
   col("parcels").push({
     _id: `seed-${++idCounter}`,
@@ -127,6 +130,9 @@ function seedParcel(entry: {
     feeder: entry.feeder ?? "",
     powerBand: entry.powerBand ?? null,
     waterSource: entry.waterSource ?? "",
+    ...(entry.powerSource !== undefined ? { powerSource: entry.powerSource } : {}),
+    ...(entry.powerOrder !== undefined ? { powerOrder: entry.powerOrder } : {}),
+    ...(entry.demandResponse !== undefined ? { demandResponse: entry.demandResponse } : {}),
   });
 }
 
@@ -790,6 +796,91 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
     const p = ParcelApi.powerOf("/world/nowhere");
     expect(p.band).toBe("off-grid");
     expect(p.feeder).toBe("");
+    expect(p.premises).toBeNull(); // no meter: nothing declares
+    expect(p.source).toBeNull();
+  });
+
+  it("⭐ the premises is the first row up the walk that declares a band or a feeder (power-utility)", async () => {
+    // The realm declares the band; the store declares its feeder; a room
+    // inside the store has a row of its own that declares nothing.
+    seedParcel({
+      extent: "/world/terminus",
+      owner: { kind: "group", name: "terminus" },
+      powerBand: "commercial",
+    });
+    seedParcel({
+      extent: "/world/terminus/general-store",
+      owner: { kind: "group", name: "terminus" },
+      parentParcel: "/world/terminus",
+      feeder: "terminus-main:avenue",
+    });
+    seedParcel({
+      extent: "/world/terminus/general-store/back-room",
+      owner: { kind: "group", name: "terminus" },
+      parentParcel: "/world/terminus/general-store",
+    });
+    await boot();
+
+    const room = ParcelApi.powerOf("/world/terminus/general-store/back-room/shelf");
+    expect(room.premises).toBe("/world/terminus/general-store"); // its feeder's row
+    expect(room.band).toBe("commercial"); // inherited from the realm
+    expect(room.feeder).toBe("terminus-main:avenue");
+    expect(room.source).toBeNull(); // nothing on the walk names one
+
+    // The realm root is its own premises where nothing below declares.
+    expect(ParcelApi.powerOf("/world/terminus/square").premises).toBe("/world/terminus");
+  });
+
+  it("⭐ a premises' own power source: alone, or a backup beside its feeder (S11)", async () => {
+    seedParcel({
+      extent: "/world/testbed/cottage",
+      owner: { kind: "group", name: "testbed" },
+      powerBand: "domestic",
+      powerSource: "/world/testbed/thing/cottage-converter",
+    });
+    seedParcel({
+      extent: "/world/testbed/clinic",
+      owner: { kind: "group", name: "testbed" },
+      powerBand: "commercial",
+      feeder: "testbed-line:lane",
+      powerSource: "/world/testbed/thing/generator",
+    });
+    await boot();
+    // Alone: the source is the whole supply, and the claim is the premises.
+    const cottage = ParcelApi.powerOf("/world/testbed/cottage/kitchen");
+    expect(cottage.source).toBe("/world/testbed/thing/cottage-converter");
+    expect(cottage.feeder).toBe("");
+    expect(cottage.premises).toBe("/world/testbed/cottage");
+    // Beside a feeder: a backup.
+    const clinic = ParcelApi.powerOf("/world/testbed/clinic");
+    expect(clinic.source).toBe("/world/testbed/thing/generator");
+    expect(clinic.feeder).toBe("testbed-line:lane");
+    const record = ParcelApi.coveringParcelOfSync("/world/testbed/clinic")!;
+    expect(() => record.setPowerSource("generator")).toThrow(/absolute template path/);
+  });
+
+  it("⭐ a premises' meter seeds: an authored order and enrollment, empty and false by default (S11)", async () => {
+    seedParcel({
+      extent: "/world/terminus/general-store",
+      owner: { kind: "group", name: "terminus" },
+      feeder: "terminus-main:avenue",
+      powerOrder: ["/world/terminus/general-store/thing/shop-light"],
+      demandResponse: true,
+    });
+    seedParcel({
+      extent: "/world/terminus/infirmary",
+      owner: { kind: "group", name: "terminus" },
+      feeder: "terminus-main:avenue",
+    });
+    await boot();
+    const store = ParcelApi.coveringParcelOfSync("/world/terminus/general-store")!;
+    expect(store.getPowerOrder()).toEqual(["/world/terminus/general-store/thing/shop-light"]);
+    expect(store.getDemandResponse()).toBe(true);
+    // A row that says nothing — every shipped claim — is empty and unenrolled.
+    const infirmary = ParcelApi.coveringParcelOfSync("/world/terminus/infirmary")!;
+    expect(infirmary.getPowerOrder()).toEqual([]);
+    expect(infirmary.getDemandResponse()).toBe(false);
+    expect(() => infirmary.setPowerOrder(["shop-light"])).toThrow(/absolute template paths/);
   });
 
   it("off-grid is a first-class declaration, not the absence of one", async () => {

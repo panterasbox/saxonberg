@@ -22,6 +22,7 @@ data:
     rows: []
   positions:
     - key: master
+      hiring: on-the-spot
       noun: master
       label: in command of her
       wageRate: 5

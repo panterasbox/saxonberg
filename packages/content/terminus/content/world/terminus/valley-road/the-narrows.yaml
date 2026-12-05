@@ -9,7 +9,6 @@ data:
   _address: terminus/city/wharfside/narrows
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 550
-  ambientColorTemperature: 5800
   longDescription: |
     The valley closes in and the road is pinned between the water and the rock, climbing steadily. There is exactly one line a cart can take through here, and it is the one the river cut before anybody thought about carts.
 

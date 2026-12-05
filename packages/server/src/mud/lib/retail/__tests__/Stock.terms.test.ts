@@ -119,29 +119,30 @@ describe("a supplied line is bought, never cloned", () => {
 
 describe("⭐ the stocking rule — the ask moves with the shelf (D14)", () => {
   it("an empty shelf asks base × (1 + e); at par, base; over par, less", () => {
-    expect(counter.priceFor(LIMES)).toBe(15); // 10 × 1.5
+    // Authored prices are whole zorkmids; the ask is minor (D14).
+    expect(counter.priceFor(LIMES)).toBe(1500); // 10 × 1.5
     crate(LIMES, "limes");
     crate(LIMES, "limes");
-    expect(counter.priceFor(LIMES)).toBe(13); // 10 × (1 + 0.5 × 0.5) = 12.5 → 13
+    expect(counter.priceFor(LIMES)).toBe(1250); // 10 × (1 + 0.5 × 0.5) = 12.50 — exact to the hundredth now
     crate(LIMES, "limes");
     crate(LIMES, "limes");
-    expect(counter.priceFor(LIMES)).toBe(10); // at par
+    expect(counter.priceFor(LIMES)).toBe(1000); // at par
     for (let i = 0; i < 4; i += 1) crate(LIMES, "limes");
-    expect(counter.priceFor(LIMES)).toBe(5); // 2×par: 10 × (1 − 0.5)
+    expect(counter.priceFor(LIMES)).toBe(500); // 2×par: 10 × (1 − 0.5)
   });
 
   it("a fixed line asks its authored price whatever the shelf holds", () => {
-    expect(counter.priceFor(TORCH)).toBe(2);
+    expect(counter.priceFor(TORCH)).toBe(200);
     crate(TORCH, "torch");
     crate(TORCH, "torch");
     crate(TORCH, "torch");
-    expect(counter.priceFor(TORCH)).toBe(2);
-    expect(counter.basePriceFor(LIMES)).toBe(10);
+    expect(counter.priceFor(TORCH)).toBe(200);
+    expect(counter.basePriceFor(LIMES)).toBe(1000);
   });
 
   it("the elasticity is the Schedule's", () => {
     settings["retail.stockingElasticity"] = "1";
-    expect(counter.priceFor(LIMES)).toBe(20);
+    expect(counter.priceFor(LIMES)).toBe(2000);
   });
 });
 
@@ -162,8 +163,8 @@ describe("a terms good the shop never priced asks the supplier's price plus the 
     const line = counter.termsLineFor(sack);
     expect(line).toMatch(/^Held on .*terms until sold; the shop asks /);
     // Priced by the house, the base wins and the terms price is history.
-    counter.setPrice(COFFEE, 30);
-    expect(counter.priceFor(COFFEE)).toBe(30);
+    counter.setPrice(COFFEE, 30); // whole zorkmids
+    expect(counter.priceFor(COFFEE)).toBe(3000);
   });
 
   it("a good on consignment says its consignor's ask; a stock good says nothing", async () => {

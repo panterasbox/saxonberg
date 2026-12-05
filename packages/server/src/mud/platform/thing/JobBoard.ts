@@ -8,8 +8,8 @@
  * source of one view is a second offer. A gig is posted *to a board* (the board is the pool's
  * visibility surface, not the pool itself); its identity — what gigs key
  * on — is its `templatePath`. Multiple boards can exist in multiple
- * localities (hence `lib/`, not `obj/` — the `lib/retail/Stock` placement
- * precedent).
+ * localities: each is a row naming this class, which is why it lives in
+ * `platform/thing/` (instanceable), not `lib/`.
  *
  * The travel half of the surface (`job fulfill`, the diegetic handoff at
  * the destination) binds no board — the drop is wherever you stand.
@@ -23,6 +23,9 @@ import type { FieldMeta } from "../../lib/mixin";
 const JobBoardBase = Thing;
 
 export default class JobBoard extends JobBoardBase {
+  // Mounted where the gigs are read (thing-rows D10): nobody walks off with it.
+  public override fixedInPlace = true;
+
   static fieldMeta: FieldMeta = {};
 
 

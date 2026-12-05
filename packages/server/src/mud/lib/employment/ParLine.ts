@@ -50,7 +50,7 @@ export interface ParLineData {
   exemplar?: string;
   /**
    * ⭐ What the house pays to have ONE unit of this line delivered — goods
-   * plus carriage, in minor units (sugar W6). Set, it prices the order by
+   * plus carriage, in whole zorkmids, authored (sugar W6; the reader converts). Set, it prices the order by
    * the shortfall, and the keeper orders only what the house can fund at
    * that rate; unset (0), the keeper's brain prices every line alike.
    */

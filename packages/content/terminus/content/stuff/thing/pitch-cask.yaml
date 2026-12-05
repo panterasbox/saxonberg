@@ -12,7 +12,6 @@ data:
     A small cask with its head knocked in, full to within a hand of the rim
     with black pitch gone hard and glossy as it cooled.
   _materialPath: /stuff/idea/material/wood/oak
-  interiorBulk: true
   interiorCapacity: 20
   interiorMaterial: /stuff/idea/material/bulk/pitch
   interiorAmount: 18

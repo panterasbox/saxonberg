@@ -257,6 +257,11 @@ describe("general-store content integrity", () => {
       // ⚠ Bounded props, never a faucet — a starting condition, not a
       // supply. What restocks it is the trade that makes it.
       { template: "/stuff/thing/items/dry-log", count: 2 },
+      // ⭐ The store's loads on its meter (power-utility W6): three shop
+      // lights of one row — one line, *the shop lights* — and a charger
+      // plugged in at the counter.
+      { template: "/world/terminus/general-store/thing/shop-light", count: 3 },
+      "/world/terminus/general-store/thing/charger",
     ]);
     // The troupe is declared, not derived: the NPCs ride `cast:`.
     expect(room.data?.cast).toEqual([
@@ -312,7 +317,7 @@ describe("general-store content integrity", () => {
     // earth or chalk, the hopper, the kettle and the frame.
     "/trade/chandlery/thing/SoapBar",
     "/platform/thing/Receptacle",
-    "/trade/quarrying/thing/Lump",
+    "/platform/thing/Lump",
     "/trade/chandlery/thing/Hopper",
     "/trade/chandlery/thing/SoapKettle",
     "/platform/thing/Mould",
@@ -326,10 +331,16 @@ describe("general-store content integrity", () => {
     // ⭐ Still shipped, and now narrowed to what it is FOR: a light that
     // burns nothing (the glowcap jar and its fixture, which are a
     // fungus). The lantern and the torch moved to `Lamp`.
-    "/platform/thing/equipment/PortableLight",
+    "/platform/thing/ColdLight",
     // ⭐ A light that burns fuel — `BurnerMixin` over a `LightSource`,
     // so it has a reserve, a burn rate and a burnout edge for free.
     "/platform/thing/Lamp",
+    // ⭐ The homebrew kit's small press — a screw press, which every press
+    // a recipe asks for is now (thing-rows D18): a Good underneath.
+    "/platform/thing/ScrewPress",
+    // ⭐ A spare part — the plough share, a sole, a bowstring, a whorl — is a
+    // `Part` (thing-rows D11): made, worn, fitted, and no tool on its own.
+    "/platform/thing/Part",
     "/platform/thing/equipment/Weapon",
     // ⭐ The injury build's armour + arms line (W-A5 / W-C1). A `Garment`
     // is the covering class (padded gambeson → steel breastplate, one
@@ -369,10 +380,10 @@ describe("general-store content integrity", () => {
     // ⚠ The realm's ONLY DisguiseGarment. Until the sweep the whole
     // appearsAs mechanism had no garment anybody could obtain.
     "/platform/thing/equipment/DisguiseGarment",
-    "/trade/cooking/thing/KitchenTool",
+    "/platform/thing/KitchenTool",
     "/trade/textiles/thing/SpinningTool",
     "/trade/dyeing/thing/DyeVat",
-    // ⭐ A `Watch` (the University Avenue locality's class) — a brass
+    // ⭐ A `Watch` (University Avenue's, over the kernel's mechanism) — a brass
     // hunter-cased pocket watch, `Sealable` + `MechanicalMovement` over a
     // `Good`, discrete and no more Stackable than the lantern. It is on
     // the shelf since the reachability sweep because `wind` and `adjust`
@@ -431,12 +442,12 @@ describe("general-store content integrity", () => {
     // (capacity, tare, what pulls it), the way the furnishings line is
     // one `Chair`. All discrete, none Stackable — a cart is a thing you
     // own, not a quantity you carry.
-    "/platform/thing/equipment/Handcart",
+    "/platform/thing/Cart",
     "/system/transport/thing/HaulageRig",
     // The bed and the armchair are `Chair`s made of parts (frame + cushion).
-    "/platform/thing/Chair",
+    "/platform/thing/Furniture",
     // The sleep build's bedroll: a Chair that folds, carried (not fixed).
-    "/platform/thing/FoldingChair",
+    "/platform/thing/FoldingFurniture",
     "/platform/thing/Fitting",
     "/platform/thing/Chest",
     "/generic-objects/thing/SconceLamp",
@@ -461,12 +472,12 @@ describe("general-store content integrity", () => {
     "/trade/sericulture/thing/EggLot",
     "/trade/sericulture/thing/RearingTray",
     "/trade/sericulture/thing/ReelingTool",
-    "/trade/textiles/thing/Copper",
+    "/trade/textiles/thing/ScouringCopper",
     // ⭐ The wear-part line (assembly W6): a pane is the glasshouse's
-    // `Sheet`, and a cushion or a smoker's bellows is an `Assembly` — a
+    // `GlassSheet`, and a cushion or a smoker's bellows is an `Assembly` — a
     // made thing of parts with no other capability. All discrete: you
     // own a cushion, you do not carry cushions as a quantity.
-    "/trade/glass/thing/Sheet",
+    "/trade/glass/thing/GlassSheet",
     "/platform/thing/Assembly",
     // The householder's kit — a `Tool` subclass in the residence
     // pack, because the verb it confers is a static on a class and a
@@ -479,7 +490,7 @@ describe("general-store content integrity", () => {
     // sweep. A `Crate` is a discrete container of produce; the coffee
     // sack is a `Bottle` (a bulk vessel — the cooking trade's sack shape).
     "/platform/thing/Crate",
-    "/platform/thing/Bottle",
+    "/platform/thing/Package",
     // The tackle line (fishing B6): a rod and a pot/net are
     // `Tool` subclasses in the fishing pack (the instrument affords
     // the verb), a worm a bare Detailed Thing, the bowl a `Feeder` and
@@ -489,7 +500,7 @@ describe("general-store content integrity", () => {
     "/trade/medicine/thing/Syringe",
     "/trade/medicine/thing/SutureKit",
     "/trade/fishing/thing/Rod",
-    "/trade/fishing/thing/Trap",
+    "/trade/fishing/thing/FishTrap",
     "/trade/fishing/thing/Bait",
     // ⭐ The carrying line (size and carrying W6): the halter is the one
     // garment a lead is tied to (worn AND Tieable), the headset the aether
@@ -649,9 +660,11 @@ describe("general-store content integrity", () => {
     expect(skin.class).toBe("/platform/thing/Receptacle");
     expect(Number(skin.data?.interiorCapacity)).toBeGreaterThan(0);
     // The knife is a real bladed weapon (delivers an edge, wieldable).
+    // ⭐ A blade weapon (thing-rows W6): its kind states the form and the hand.
     const knife = load(STORE_DIR, "thing/clasp-knife.yaml");
-    expect(knife.class).toBe("/platform/thing/equipment/Weapon");
-    expect(knife.data?.constructionForm).toBe("bladed");
+    expect(classOf(knife, "thing/clasp-knife.yaml")).toBe("/platform/thing/equipment/Weapon");
+    expect((knife as { extends?: string }).extends).toBe("/stuff/thing/blade-weapon");
+    expect(load(OBJ_DIR, "thing/blade-weapon.yaml").data?.constructionForm).toBe("bladed");
   });
 
   it("the Business operates the counter AND its room, and rosters the clerk", () => {
@@ -704,8 +717,17 @@ describe("general-store content integrity", () => {
   });
 
   it("no shelf good uses an off-allowlist (Stackable-risking) class", () => {
-    const goods = readdirSync(`${STORE_DIR}thing/`).filter((f) =>
-      f.endsWith(".yaml"),
+    // ⚠ The store's own fixtures (the shop lights, the counter's charger —
+    // power-utility W6) are props of the shop floor, not shelf goods.
+    const floorProps = new Set(
+      ((load(STORE_DIR, "shop-floor.yaml").data?.props ?? []) as Array<
+        string | { template: string }
+      >).map((p) => (typeof p === "string" ? p : p.template)),
+    );
+    const goods = readdirSync(`${STORE_DIR}thing/`).filter(
+      (f) =>
+        f.endsWith(".yaml") &&
+        !floorProps.has(`/world/terminus/general-store/thing/${f.replace(/\.yaml$/, "")}`),
     );
     expect(goods.length).toBeGreaterThan(0);
     for (const f of goods) {

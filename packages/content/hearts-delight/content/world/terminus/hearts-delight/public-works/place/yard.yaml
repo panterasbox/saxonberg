@@ -13,7 +13,6 @@ data:
   _address: terminus/hearts-delight/public-works
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 40000
-  ambientColorTemperature: 5800
   longDescription: |
     A fenced yard just inside the valley gate. A timber shed along one side holds the town's lamp oil, racked in casks; a plank receiving bench stands by the gate where the carter leaves what has been ordered; and a works board on the fence carries the valley's carriage. This is where the lamps come from — not by magic, but by somebody buying the oil and somebody hauling it.
   exits:

@@ -166,11 +166,14 @@
  *    while still reporting green.
  * 2. **self-placed** — the row declares `seatIn:` (`container:` is
  *    runtime-only since 2026-10-15; `lint:instanceable` refuses it).
- * 3. **census-drawn** — the row declares `censusKey:`, its effective
- *    class composes `CirculatingMixin`, and the target is positive:
- *    its own `regionTarget > 0`, or a zone's `stocks:` map names its key
- *    with a count > 0 (a zone's declared count overrides the item's
- *    baseline — `ResidencyLogic`).
+ * 3. **census-drawn** — the row's EFFECTIVE data (its `extends:` chain
+ *    folded in, as `Template.findWhereDataHas` reads it at runtime)
+ *    carries `censusKey:`, its effective class composes
+ *    `CirculatingMixin`, and the target is positive: the effective
+ *    `regionTarget > 0`, or a zone's `stocks:` map names its key with a
+ *    count > 0 (a zone's declared count overrides the item's baseline —
+ *    `ResidencyLogic`). An `abstract: true` kind is never drawn (it is
+ *    never cloned); it is reached as a parent (4).
  * 4. **parent** — some row `extends:` it, and that child is reachable.
  * 5. **code-named** — a string literal in non-test kernel or pack `src/`
  *    equals the row's path, or equals a **directory prefix** of it.
@@ -566,8 +569,8 @@ function recipeFiles(contentDir: string): string[] {
  * world. Being cited is not reachability.
  *
  * ⭐ The case that forced the split: `Feeder/terminus-main.yaml` names
- * `/world/terminus/wharfside/thing/aqueduct-house` as its `source:`. The
- * feeder reads the house's `isGenerating()` live — but nothing anywhere
+ * `/world/terminus/wharfside/thing/aqueduct-house` among its `sources:`. The
+ * feeder reads the house's output live — but nothing anywhere
  * PLACES the house, so the grid cites a building that is not standing.
  * *Named by a field* is not enough; the field must mint.
  */
@@ -581,6 +584,7 @@ const CITATIONS: Record<string, string> = {
   stamper: "the stamper that feeds a pulp vat — named, not minted: it stands in its own room (paper W2)",
   onto: "a props entry's target — the target is placed by its OWN entry",
   on: "a placement target, as `onto`",
+  from: "a placement target, as `on` — a coat hung from the pegs its own entry stands (thing-rows W4)",
   to: "an exit or travel destination",
   extends: "row inheritance — mechanism 4 reads it from the CHILD's side",
   class: "a class path, not a row",
@@ -594,7 +598,7 @@ const CITATIONS: Record<string, string> = {
   fillsFrom: "the supply a tank or store fills from — loaded on use, never placed (water-supply D5)",
   connectsTo: "the main a plumber's service run connects to — loaded on use, never placed (water-supply D10)",
   gate: "the gate a field's inlet draws on — loaded on use, placed by its own room (water-supply D15)",
-  source: "a feeder's generator — read live, never placed (the case that forced this list)",
+  sources: "a feeder's power sources — read live, never placed (the case that forced this list)",
   shapedTo: "the one kind a holster, quiver or sheath admits — named, never minted (size and carrying D27)",
   supply: "a locality's supply point",
   shelf: "a brain's config — the fixture is propped by its room",
@@ -1044,14 +1048,16 @@ export function run(
           return { path, file, how: "self-placed", detail: `${f}: ${data[f] as string}` };
         }
       }
-      // 3 — census-drawn.
-      const key = data.censusKey;
+      // 3 — census-drawn. ⚠ Read through the chain: the spawn table's
+      // query is inheritance-aware, so a kind's `censusKey`/`regionTarget`
+      // draws every child (thing-rows: the wand kind states both).
+      const eff = effectiveRow(path, idx.rows, idx.rules);
+      const key = raw.abstract === true ? undefined : eff.data.censusKey;
       if (typeof key === "string" && key !== "") {
-        const eff = effectiveRow(path, idx.rows, idx.rules);
         const cls = eff.class;
         const circulating =
           cls !== null && composesMixin(cls, "CirculatingMixin", sources, mixinCache);
-        const own = typeof data.regionTarget === "number" ? data.regionTarget : 0;
+        const own = typeof eff.data.regionTarget === "number" ? eff.data.regionTarget : 0;
         const zoned = stocks.get(key) ?? 0;
         // ⚠ An inert or zeroed key is NOT a separate finding — it is this
         // row's reason for being unreached, carried on the verdict. Pushed

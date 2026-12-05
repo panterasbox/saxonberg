@@ -1,7 +1,7 @@
 # Homo sapiens — the canonical biped, kingdom Animalia. Reference
 # point for human-shaped fantasy variants (dwarf/elf/etc.) which share
 # the body plan but differ on capability fields.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/hominid
 data:
   illustration: species/sapiens.png
   binomial: Homo sapiens

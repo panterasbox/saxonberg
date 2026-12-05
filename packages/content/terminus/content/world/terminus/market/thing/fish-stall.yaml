@@ -15,7 +15,6 @@ data:
   longDescription: |
     A marble slab under a striped awning, wet and cold, with a gutter cut along the front edge and a bucket under it. What is on it came out of the river this morning or it is not on it, and the chalk by each fish is its owner's ask.
   discipline: scrum
-  staffingPolicy: self-service
   serverPositionKeys: [monger]
   businessPath: /world/terminus/market/business
   stockLines: []

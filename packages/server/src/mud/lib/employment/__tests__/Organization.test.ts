@@ -133,8 +133,8 @@ describe('OrganizationMixin', () => {
     expect(ministry.getPosition(POSITION.key)?.wageRate).toBe(0);
 
     const holder = makeStuffAtPath(() => new EmployedHost(), HOLDER);
-    const record = await ministry.appoint(holder as unknown as Stuff, POSITION.key);
-    expect(record?.positionKey).toBe(POSITION.key);
+    const verdict = await ministry.appoint(holder as unknown as Stuff, POSITION.key);
+    expect(verdict.ok && verdict.employment.positionKey).toBe(POSITION.key);
     expect(holder.getEmployment(MINISTRY)?.status).toBe('employed');
   });
 

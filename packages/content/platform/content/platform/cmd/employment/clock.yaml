@@ -11,7 +11,9 @@ help: |
   whether you turned up or not is a rota that pays nobody honestly.
 
   You must be somewhere the house operates — behind its counter, on its
-  floor, in its kitchen. On shift in a seat that does the work, you are
+  floor, in its kitchen — unless it has no premises at all, when you clock
+  on from anywhere (`clock on at <house>` says which, if you work for
+  more than one). On shift in a seat that does the work, you are
   who an `order` at that venue is served by; off shift, you are not.
 
   The wage is the seat's rate times the game-hours you stood. It settles

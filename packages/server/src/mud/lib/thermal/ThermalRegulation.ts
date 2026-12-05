@@ -249,6 +249,13 @@ export interface ThermalRegulation {
    * rest is added.
    */
   absorbHeatLoad(joules: number, overS?: number): void;
+  /**
+   * ⭐ This body's skin against a reference person's (70 kg): area ∝
+   * mass^⅔, the budget's own `A`. What it can sweat off scales by it, and so
+   * does the work a fight asks of it (`Exerting.exertExchange`) — one read,
+   * so every body's heat balance in a fight is a person's.
+   */
+  skinFactor(): number;
 
   setSetpointK(value: number): void;
   setEffectiveAmbientK(value: number): void;
@@ -267,6 +274,9 @@ export interface ThermalRegulation {
    * moving its clock — a restored body's first read (sleep). */
   refreshAmbient(): Promise<void>;
 }
+
+/** A carried load below this, J, warms nothing (≈ 3 nK in a person) and is dropped. */
+const NEGLIGIBLE_LOAD_J = 1e-3;
 
 function assertFiniteNonNeg(value: number, what: string): void {
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
@@ -337,15 +347,31 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       if (kept > 0) this.setCore(this.readCore() + kept / this.bodyHeatCapacityJPerK());
     }
 
+    /**
+     * ⭐ The most this body can sweat off, W, in `clo` of insulation: a
+     * person's `HEAT_SHED_W` scaled by its skin (area ∝ mass^⅔, the budget's
+     * own `A`), then damped by what it wears. Found by the organism-sleep
+     * drive: a draft horse shed a person's 400 W against four times a
+     * person's resting heat, and a mild yard cooked it.
+     */
+    private heatShedCapW(clo: number): number {
+      const D = THERMAL_DEFAULTS;
+      return D.HEAT_SHED_W * this.skinFactor() * (D.SHED_BODY_CLO / (D.SHED_BODY_CLO + Math.max(0, clo)));
+    }
+
+    public skinFactor(): number {
+      const D = THERMAL_DEFAULTS;
+      const mass = this.bodyHeatCapacityJPerK() / D.DEFAULT_SPECIFIC_HEAT;
+      return Math.pow(Math.max(0, mass) / D.HEAT_SHED_REFERENCE_KG, 2 / 3);
+    }
+
     /** What `overS` seconds of sweating sheds of `joules`, paid in water. */
     private shedWhileWorking(joules: number, overS: number): number {
       const host = this.regHost;
       const D = THERMAL_DEFAULTS;
       const wetBulb = this.wetBulbK(this.effectiveAmbientK, this.cachedHumidity);
       if (wetBulb > D.WET_BULB_CEILING_K) return 0;
-      const clo = this.wornClo();
-      const damping = D.SHED_BODY_CLO / (D.SHED_BODY_CLO + Math.max(0, clo));
-      const capacity = D.HEAT_SHED_W * damping * overS;
+      const capacity = this.heatShedCapW(this.wornClo()) * overS;
       // The water it costs, on the slice's scale; a body runs out of sweat.
       const perJ = D.HEAT_SPEND_PER_DEGREE / this.bodyHeatCapacityJPerK();
       const water = this.reserveCurrent("hydration");
@@ -382,8 +408,23 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
     private wornClo(): number {
       if (this._reconcileClo !== null) return this._reconcileClo;
       const host = this.regHost;
-      return (MixinApi.isAttired(host) ? host.bodyInsulation().rawValue() : 0) + this.coatInsulation();
+      // ⭐ Held with the rest read (found by the organism-sleep drive): a
+      // metabolic reconcile holds one rest read for every slice, and every
+      // slice's heat projection read the clothes again — fit, stretch and
+      // wetness, thousands of times for a person woken after a day — and a
+      // jump's drain stalled for half an hour. The clothes do not change
+      // inside one reconcile; the hold's own read object keys the cache.
+      const self = this as unknown as Stuff;
+      const hold = MixinApi.isVitals(self) && self.isRestHeld() ? self.restRead() : null;
+      if (hold !== null && this._heldCloFor === hold && this._heldClo !== null) return this._heldClo;
+      const clo = (MixinApi.isAttired(host) ? host.bodyInsulation().rawValue() : 0) + this.coatInsulation();
+      this._heldCloFor = hold;
+      this._heldClo = hold !== null ? clo : null;
+      return clo;
     }
+    /** The clothes read for one held rest read (runtime cache, keyed by the hold). */
+    private _heldClo: number | null = null;
+    private _heldCloFor: object | null = null;
 
     /**
      * ⭐⭐ **What the body's own coat is worth, in clo** (organism-biology
@@ -889,7 +930,7 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       const gCold = set > airK && needCold > 0 ? needCold / (set - airK) : A / (rCa + rTissueMin);
       const gWarm = A / (rCa + rTissueMin);
       const wetBulb = this.wetBulbK(airK, this.cachedHumidity);
-      const sweatCapW = wetBulb > D.WET_BULB_CEILING_K ? 0 : D.HEAT_SHED_W * (D.SHED_BODY_CLO / (D.SHED_BODY_CLO + clo));
+      const sweatCapW = wetBulb > D.WET_BULB_CEILING_K ? 0 : this.heatShedCapW(clo);
       return {
         A, C, airK, set, passive, M, usable, needCold, needWarm, gCold, gWarm,
         sMaxW: (D.COLD_SPEND_MAX_BASAL_MULT - 1) * metRest,
@@ -938,7 +979,13 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       let t = 0;
       let last: Segment | null = null;
       let firstCrossingS: number | null = null;
+      // ⭐ A load shed to a float's last digits is no load (found by the
+      // organism-sleep drive): a subnormal joule made every segment
+      // `load / rate` long — zero — and the solve never advanced.
+      const settle = (x: BodyState): BodyState =>
+        x.load > 0 && x.load < NEGLIGIBLE_LOAD_J ? { ...x, core: x.core - x.load / b.C, load: 0 } : x;
       for (let n = 0; t < elapsedS; n++) {
+        s = settle(s);
         if (n > 400) {
           throw new Error(
             `ThermalRegulation.solve: ${n} segments for ${elapsedS} s — the solver is not advancing (core ${s.core}, load ${s.load})`,
@@ -958,7 +1005,7 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
           if (stopAtFirstCrossing) break;
         }
       }
-      return { state: s, dwell, last, firstCrossingS };
+      return { state: settle(s), dwell, last, firstCrossingS };
     }
 
     /**

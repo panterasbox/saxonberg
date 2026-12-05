@@ -1,0 +1,3 @@
+# The yard's straw (organism-sleep W2) — the plaza heap's twin, for the
+# horse and the ox. ⚠ TEST-ONLY.
+extends: /world/testbed/thing/straw

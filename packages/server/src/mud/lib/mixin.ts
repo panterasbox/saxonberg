@@ -640,6 +640,9 @@ export const Mixins = {
   Palate: 'PalateMixin',
   Thermal: 'ThermalMixin',
   ThermalRegulation: 'ThermalRegulationMixin',
+  // ⭐ Sleep pressure on the body's own clock (organism-sleep) — the
+  // sibling of ThermalRegulation, composed on every body.
+  SleepRegulation: 'SleepRegulationMixin',
   // ⭐ Active cooling/heating of an Atmospheric interior toward a setpoint
   // while supplied — the one mixin a fridge (Thing) and a walk-in (Location)
   // both compose.
@@ -825,6 +828,11 @@ export const Mixins = {
   // a thing draws, the generator that makes it, who may write a name.
   Powered: 'PoweredMixin',
   WaterPowered: 'WaterPoweredMixin',
+  // ⭐ A source a grid carries, at a posted rate (power-utility D1).
+  PowerSource: 'PowerSourceMixin',
+  // ⭐ Keeps premises' meters for one utility kind — what the platform's
+  // `power` verb asks (power-utility S17, D15).
+  MeterKeeper: 'MeterKeeperMixin',
   NameTaking: 'NameTakingMixin',
   LiftSource: 'LiftSourceMixin',
   PumpSource: 'PumpSourceMixin',
@@ -847,10 +855,6 @@ export const Mixins = {
   // is NOT the episodic `directedBy`: a guard acting for the watch was
   // not ordered by the watch on this occasion.
   Employed: 'EmployedMixin',
-  // ⭐ A player body answers for its account under moderation (moderation-go-live
-  // D2): the one admission question every producer of shared text asks of the
-  // speaker. Composed on `Avatar` only — an NPC has no account.
-  Moderated: 'ModeratedMixin',
   // Cast — the IDENTITY rung. A character who is somebody (a name, or the
   // definite article) rather than a role anybody could fill. Carries
   // `SingletonMixin` (one live instance per row: the throw at the second
@@ -874,6 +878,13 @@ export const Mixins = {
   // Party — "I can belong to a party": the sparse active-party pointer on
   // Avatars + the hireable Mercenary NPC. Combat's friend/foe seam reads it.
   PartyMember: 'PartyMemberMixin',
+  // ⭐ Citizen — a played body is a citizen of the Compact: it answers for
+  // its account under moderation (moderation-go-live D2 — the one admission
+  // question every producer of shared text asks of the speaker) and it has
+  // the realm's verbs (court, office, committee, mod, conduct, government),
+  // wherever it stands. Composed on `Avatar` only — an NPC has no account
+  // (the court build merged `Moderated` into it).
+  Citizen: 'CitizenMixin',
   // Electricity — "I am a source held at a potential": a live wire, a stun
   // baton, the deferred wall socket / Lightning bolt. Read by the
   // conduction walk (ElectricityApi) to impose a potential difference.

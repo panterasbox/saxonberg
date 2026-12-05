@@ -1,0 +1,10 @@
+# One seat's reversal rate, under the public log (`conduct log`) — the
+# requirements' *What others see*: "a constable — 12 acts taken to court ·
+# 3 reversed or changed". The seat's words and two counts, never a person
+# (court D12).
+facts:
+  seat: text
+  taken: number
+  reversed: number
+says: "{{ seat }} — {{ taken }} act{% if taken != 1 %}s{% endif %} taken to court · {{ reversed }} reversed or changed"
+topic: system

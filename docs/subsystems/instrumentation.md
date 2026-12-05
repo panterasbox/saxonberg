@@ -48,6 +48,18 @@ and keeps a row whose class extends `Reading` wherever it lives — never
 an allowlist of roots, which is exactly what lets a pack's own channel
 qualify.
 
+⭐ **It holds a second dictionary: the meter keepers** (power-utility S17,
+2026-12). The same warm reads every row under `/idea/meter/` and indexes its
+path by kind (`/system/energy/idea/meter/power` → `power`), and
+`meterKeeper(kind)` stands the keeper up **on use** and narrows it with
+`MixinApi.isMeterKeeper` — `null` where no installed pack keeps that kind of
+meter, which the `power` verb words as *There's no meter here.* It is the
+same mechanism for the same reason: a platform verb over rows a pack ships.
+`analyze` asks a `Reading`; `power` asks a `MeterKeeper`
+([command-spec.md § A platform verb over a pack's keeper](./command-spec.md),
+[energy.md](./energy.md)). Folded into this catalogue rather than a second
+one, so the template scans did not grow (`lint:template-scans`).
+
 ⚠⚠ **It warms lazily as well as at `onCreate`.** The verbs resolve a
 channel on *every* dispatch, so the dispatch path must not depend on
 boot order. The inert-reference-Idea trap has bitten this repo three

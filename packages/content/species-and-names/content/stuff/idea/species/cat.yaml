@@ -15,8 +15,11 @@
 # ⭐ `senescentAt` (1600d) lands well before `lifespanMax` (15y ≈ 5475d),
 # so an old cat READS old for a long time before anything happens to it.
 # The warning is the point; the death is the consequence of ignoring it.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/mammal
 data:
+  sleepNeed: 14
+  sleepBout: 1.5
+  cover: [basket, straw]
   smells: [{ aroma: /base-library/aromas/animal/cat, strength: 5 }]
   binomial: Felis catus
   commonNames: ["cat", "housecat", "moggy"]

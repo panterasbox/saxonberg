@@ -174,7 +174,7 @@ describe('order repair — the paid mend', () => {
     await order(t, giver, true);
     expect(repair).toHaveBeenCalledWith({ item: pick, hand: berta });
     expect(collect).toHaveBeenCalledTimes(1);
-    expect(collect.mock.calls[0]![0]).toBe(5);
+    expect(collect.mock.calls[0]![0]).toBe(500); // 5 zorkmids, in hundredths
     expect(flat).not.toHaveBeenCalled();
     expect(lines.join(' ')).toMatch(/Berta mends the pick; it is sound/);
   });
@@ -224,8 +224,10 @@ describe('Tariff.quoteFor — a quote by diagnosis', () => {
       { key: 'reforge', label: 'blade', qty: 1 },
       { key: 'wash', label: 'shirt', qty: 1 },
     ]);
-    expect(q.lines.map((l) => l.price)).toEqual([5, 1, 12, null]);
-    expect(q.total).toBe(18);
+    // In hundredths; the derived `tighten` share is exact now (5 × 0.25 = 1.25,
+    // above the one-zorkmid floor), where it used to round to 1.
+    expect(q.lines.map((l) => l.price)).toEqual([500, 125, 1200, null]);
+    expect(q.total).toBe(1825);
   });
 });
 

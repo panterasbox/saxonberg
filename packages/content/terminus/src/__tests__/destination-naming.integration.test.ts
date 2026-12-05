@@ -52,12 +52,18 @@ function loadDir(dir: string, pathPrefixFrom: string): Doc[] {
         path: `/${path}`,
         class: parsed.class as string,
         data,
+        // ⭐ `extends:` + `abstract` pass through (place-rows: rooms extend a
+        // premises row, which extends a construction kind).
+        ...(typeof parsed.extends === "string" ? { extends: parsed.extends } : {}),
+        ...(parsed.abstract === true ? { abstract: true } : {}),
       });
     }
   }
   return out;
 }
 
+// The commons' construction kinds a premises row extends (place-rows).
+const GENERIC = fileURLToPath(new URL("../../../generic-objects/content", import.meta.url));
 const SEEDS = fileURLToPath(new URL("../../../world-seed/content", import.meta.url));
 // The terminus rows are this pack's; the suburb's are hinkley-hills' (residences D18).
 const TERMINUS = fileURLToPath(new URL("../../content", import.meta.url));
@@ -121,12 +127,21 @@ describe("destination naming + crossroads (real seeds)", () => {
     const docs = [
       { path: PH, class: PH, data: {} },
       { path: "/platform/idea/AddressRegistry", class: "/platform/idea/AddressRegistry", data: {} },
+      ...loadDir(join(GENERIC, "stuff/place"), "stuff/place"),
       ...loadDir(join(TERMINUS, "world/terminus"), "world/terminus"),
       ...loadDir(join(HINKLEY, "world/terminus"), "world/terminus"),
       ...loadDir(join(WILDS, "world/newbie-wilds"), "world/newbie-wilds"),
       ...loadDir(join(SEEDS, "stuff/idea/Locality"), "stuff/idea/Locality"),
       ...loadDir(join(PLATFORM, "platform/idea/Locality"), "platform/idea/Locality"),
     ].filter((d) => !stubbed.has(d.path as string));
+    // An `extends:` this suite did not load (an agent's `/stuff/agent/…`
+    // kind) is dropped, as it always was; a room's premises and its
+    // construction kind are loaded above and kept.
+    const loaded = new Set(docs.map((d) => d.path as string));
+    for (const d of docs) {
+      const parent = (d as { extends?: string }).extends;
+      if (parent && !loaded.has(parent)) delete (d as { extends?: string }).extends;
+    }
     installStore([...docs, ...STUBS]);
     await AppSettings.warm();
     // Stand up the AddressRegistry — its onCreate eagerly clones + registers

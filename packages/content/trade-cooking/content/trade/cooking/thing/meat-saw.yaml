@@ -4,7 +4,7 @@
 # cuts and the offal; a saw is what makes a shoulder or a leg possible at
 # all. ⚠ The capability vocabulary is open, so a later pack's band saw
 # authors `saw` and answers the same gate with no kernel edit.
-class: /trade/cooking/thing/KitchenTool
+class: /platform/thing/KitchenTool
 data:
   shortDescription: meat saw
   keywords: [saw, "meat saw", bonesaw]

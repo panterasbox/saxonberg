@@ -31,7 +31,7 @@ import { AccessApi } from "@saxonberg/server/mud/api/access";
 import { AppApi } from "@saxonberg/server/mud/api/app";
 import { AppSettings } from "@saxonberg/server/mud/lib/config/AppSettings";
 import { AppSettingKeys } from "@saxonberg/server/mud/lib/config/AppSettings";
-import { Currency, BankingApi, Money } from "@saxonberg/server/mud/api/banking";
+import { Currency, BankingApi } from "@saxonberg/server/mud/api/banking";
 import { ContainmentApi } from "@saxonberg/server/mud/api/containment";
 import { ExecutionContextApi } from "@saxonberg/server/mud/api/execution-context";
 import { CommandDefinition } from "@saxonberg/server/mud/lib/command/CommandDefinition";
@@ -212,12 +212,12 @@ function walletOf(t: Stuff): CredentialWallet {
   return (t as unknown as HasLine);
 }
 
-/** Link + fund a payment account on the traveller's wallet. */
+/** Link + fund a payment account on the traveller's wallet with `amount` whole zorkmids. */
 async function fundAccount(t: Stuff, acct: string, amount: number): Promise<void> {
   const pay = walletOf(t).getCredential("payment")!;
   pay.linkAccount(acct);
   pay.setActiveAccount(acct);
-  await BankingApi.mint(acct, Money.of(amount, BankingApi.compactCurrency()), "seed", "float");
+  await BankingApi.mint(acct, BankingApi.money(amount), "seed", "float");
 }
 
 describe("TPA fare settlement (integration)", () => {
@@ -268,10 +268,11 @@ describe("TPA fare settlement (integration)", () => {
     const supplyBefore = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
     await ride(t, dRoom);
 
-    // fee 15, rate .15, base 1 → networkFee = min(15, 1+floor(2.25)) = 3
-    expect(await bal("alice-acct")).toBe(85);
-    expect(await bal(cityAccount)).toBe(12);
-    expect(await tpaBal()).toBe(3);
+    // In minor (D14): fee 1500, rate .15, base 100 → networkFee =
+    // min(1500, 100 + floor(225)) = 325 — 3.25 zorkmids, exact.
+    expect(await bal("alice-acct")).toBe(8500);
+    expect(await bal(cityAccount)).toBe(1175);
+    expect(await tpaBal()).toBe(325);
     const rRoom = await StuffApi.singleton<Stuff & Container>(R_ROOM);
     expect(t.getContainer()).toBe(rRoom); // arrived
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supplyBefore); // no mint
@@ -285,9 +286,9 @@ describe("TPA fare settlement (integration)", () => {
     ContainmentApi.move(t, dRoom);
 
     await ride(t, dRoom);
-    // fee 3, rate .15 → floor(0.45)=0; base 1 → networkFee = 1 (not 0)
-    expect(await tpaBal()).toBe(1);
-    expect(await bal(cityAccount)).toBe(2);
+    // fee 300 minor, rate .15 → floor(45)=45; base 100 → networkFee = 145
+    expect(await tpaBal()).toBe(145);
+    expect(await bal(cityAccount)).toBe(155);
   });
 
   it("insufficient funds refuses the ride (no partial charge)", async () => {
@@ -298,7 +299,7 @@ describe("TPA fare settlement (integration)", () => {
 
     const c = await ride(t, dRoom);
     expect(t.getContainer()).toBe(dRoom); // not moved
-    expect(await bal("carol-acct")).toBe(5); // untouched
+    expect(await bal("carol-acct")).toBe(500); // untouched
     expect(await bal(cityAccount)).toBe(0);
     expect(await tpaBal()).toBe(0);
     expect(
@@ -327,15 +328,15 @@ describe("TPA fare settlement (integration)", () => {
     // cash (three crowns) — the coinage make-change path, not just 1s.
     await withRootContext(null, "fund", async () => {
       ExecutionContextApi.tagActingAuthor(t as unknown as Stuff);
-      await BankingApi.issueCash(t as unknown as Stuff & Container, Money.of(20, BankingApi.compactCurrency()));
+      await BankingApi.issueCash(t as unknown as Stuff & Container, BankingApi.money(20));
     });
     const supplyBefore = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
 
     await ride(t, dRoom);
     const rRoom = await StuffApi.singleton<Stuff & Container>(R_ROOM);
     expect(t.getContainer()).toBe(rRoom); // arrived
-    expect(await bal(cityAccount)).toBe(12);
-    expect(await tpaBal()).toBe(3);
+    expect(await bal(cityAccount)).toBe(1175);
+    expect(await tpaBal()).toBe(325);
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supplyBefore); // supply-neutral
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
@@ -351,12 +352,12 @@ describe("TPA fare settlement (integration)", () => {
       "", BankingApi.compactCurrency());
 
     await ride(t, dRoom);
-    // total 17: departure city 12 (15−3), TPA 3 (network fee on the fee only),
-    // destination operator 2 (the surcharge), traveller −17.
-    expect(await bal("frank-acct")).toBe(83);
-    expect(await bal(cityAccount)).toBe(12);
-    expect(await tpaBal()).toBe(3);
-    expect(await bal(destAccount)).toBe(2);
+    // total 17 zorkmids: departure city 11.75 (15−3.25), TPA 3.25 (network
+    // fee on the fee only), destination operator 2 (the surcharge), traveller −17.
+    expect(await bal("frank-acct")).toBe(8300);
+    expect(await bal(cityAccount)).toBe(1175);
+    expect(await tpaBal()).toBe(325);
+    expect(await bal(destAccount)).toBe(200);
     const rRoom = await StuffApi.singleton<Stuff & Container>(R_ROOM);
     expect(t.getContainer()).toBe(rRoom); // arrived
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
@@ -370,7 +371,7 @@ describe("TPA fare settlement (integration)", () => {
 
     const c = await ride(t, dRoom);
     expect(t.getContainer()).toBe(dRoom); // not moved
-    expect(await bal("grace-acct")).toBe(100); // untouched
+    expect(await bal("grace-acct")).toBe(10000); // untouched
     expect(await bal(cityAccount)).toBe(0);
     expect(
       c.getNotes().some((n) => n.kind === "controller-rejected" && n.reason === "no-operator"),
@@ -388,8 +389,8 @@ describe("TPA fare settlement (integration)", () => {
       "", BankingApi.compactCurrency());
 
     await ride(t, dRoom);
-    expect(await bal("heidi-acct")).toBe(98); // −2 (surcharge only)
-    expect(await bal(destAccount)).toBe(2); // the whole surcharge
+    expect(await bal("heidi-acct")).toBe(9800); // −2 zorkmids (surcharge only)
+    expect(await bal(destAccount)).toBe(200); // the whole surcharge
     expect(await bal(cityAccount)).toBe(0); // free route → no departure charge
     expect(await tpaBal()).toBe(0); // no network fee on a free route
     const rRoom = await StuffApi.singleton<Stuff & Container>(R_ROOM);

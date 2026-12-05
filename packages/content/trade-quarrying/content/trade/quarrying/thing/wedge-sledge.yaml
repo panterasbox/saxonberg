@@ -4,7 +4,7 @@
 # carryable pieces off it. ⚠ The pick offers `striking` too, so this is a
 # convenience rather than a requirement — and it is here because a working face
 # has both lying about and because a sledge is genuinely the right tool.
-class: /platform/thing/Tool
+extends: /stuff/thing/sledge
 data:
   keywords: [sledge, hammer, maul, wedge]
   shortDescription: long-hafted sledge
@@ -12,4 +12,3 @@ data:
     A twelve-pound head on a hickory haft as long as your arm, for driving
     wedges into a block until it decides where it wants to break.
   mass: 6
-  capabilities: ["striking"]

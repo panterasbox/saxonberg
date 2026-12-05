@@ -14,7 +14,7 @@ import { MixinApi } from '../../../api/mixin';
 import { SpeciesApi } from '../../../api/species';
 import Species from '../../../platform/idea/species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
-import Thing from '../../../platform/thing/Thing';
+import Good from '../../../platform/thing/Good';
 import Holder from '../../stuff/Holder';
 import { SealableMixin } from '../../spatial/Sealable';
 import { WearableMixin } from '../Wearable';
@@ -35,7 +35,7 @@ import { setFlatGaits, setFlatParts } from '../../species/__tests__/flat-body';
 /** An acting body that carries (Mobile, a Combatant, a Sensor) — what a player's is. */
 export class Body extends CarryingMixin(Actor) {}
 /** A thing a hand takes (a knife, a pole, a compass). */
-export class Tool extends WieldableMixin(SlottableMixin(Thing)) {}
+export class Tool extends WieldableMixin(SlottableMixin(Good)) {}
 /** A worn bag (a satchel on the torso, a rucksack on the back, a pouch). */
 export class Bag extends SealableMixin(WearableMixin(SlottableMixin(Holder))) {}
 

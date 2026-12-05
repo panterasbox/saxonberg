@@ -10,7 +10,7 @@ import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import Place from "../../stuff/Place";
 import Biome from "../../biome/Biome";
-import Chair from "../../../platform/thing/Chair";
+import Furniture from "../../../platform/thing/Furniture";
 import { Creature } from "../../creature/Creature";
 import { Quantity } from "../../quantity";
 import { WorldClockApi } from "../../../api/worldclock";
@@ -69,7 +69,7 @@ describe("ThermalRegulation.refreshAmbient", () => {
 
   it("⭐ a body on a warm bed meets the room plus the quilt, and its clock stays where it was", async () => {
     const r = room();
-    const bed = makeStuff(() => new Chair());
+    const bed = makeStuff(() => new Furniture());
     bed.setWarmth(12);
     const c = makeStuff(() => {
       const b = new Creature();

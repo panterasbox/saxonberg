@@ -4,6 +4,7 @@
 
 import type { CommandContext } from "../../../../api/command";
 import { ContractApi } from "../../../../api/contract";
+import { BankingApi, Money } from "../../../../api/banking";
 import { Mml } from "../../../../api/mml";
 import type { ContractRecord } from "../../../../lib/employment/ContractRecord";
 import { SHORT_ID_LEN } from "./JobControllerBase";
@@ -78,10 +79,10 @@ export default class JobBrowseController extends JobControllerBase {
       // are earning. This line is that somewhere.
       return (
         `  [${short}] ${act} — ${this.watchProgress(gig)} ` +
-        `— ${gig.rewardMinor} credits (${mode}${expiry})`
+        `— ${Money.of(gig.rewardMinor, BankingApi.compactCurrency()).render()} (${mode}${expiry})`
       );
     }
-    return `  [${short}] ${act} — ${gig.rewardMinor} credits (${mode}${expiry})`;
+    return `  [${short}] ${act} — ${Money.of(gig.rewardMinor, BankingApi.compactCurrency()).render()} (${mode}${expiry})`;
   }
 
   /** `3 of 8 hours stood` — game-hours served against the term. */

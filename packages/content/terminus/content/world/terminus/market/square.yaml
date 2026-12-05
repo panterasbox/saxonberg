@@ -30,6 +30,9 @@ data:
     colorTemperature: 2200
     detail: lamps
     seniority: 2
+    # A street is a load on the grid (power-utility): its lamps draw
+    # 100 W while they burn, and shed with the streets, junior first.
+    drawW: 100
   shortDescription: farmers market square
   keywords: [square, farmers, market]
   register: definite

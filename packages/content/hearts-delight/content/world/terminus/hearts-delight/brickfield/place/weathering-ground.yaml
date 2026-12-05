@@ -15,7 +15,6 @@ data:
   _address: terminus/hearts-delight/brickfield
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 40000
-  ambientColorTemperature: 5800
   # ⭐ The ground IS the clay, trodden and never dressed — it soils you.
   floor:
     material: /world/terminus/hearts-delight/idea/material/alluvial-clay

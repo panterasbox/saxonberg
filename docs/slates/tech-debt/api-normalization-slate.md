@@ -725,10 +725,88 @@ Found while building seat duties; logged here for the Api pass, not fixed:
    seam if "change into a set" is ever wanted for both. ⚠ `CostumedMixin` and `WardrobeMixin`
    themselves are NOT duplicates: one is an authoring instruction that mints, the other a player's
    saved keyword lists that mint nothing (Costumed's header records the naming).
-5. **`ModeratedMixin` straddles two tiers**: the admission question belongs wherever speech is
-   produced (`Character`), and the account half on `Avatar`. Slated as
-   [moderation-slate § 27](../society/moderation-slate.md); the split is a host change the pass
-   should not undo.
+5. **`CitizenMixin` (was `ModeratedMixin`; the court build merged in the Compact's verbs) straddles
+   two tiers**: the admission question belongs wherever speech is produced (`Character`), and the
+   account half — with the verbs of membership — on `Avatar`. Slated as
+   [moderation-slate § 27](../society/moderation-slate.md); the split moves the admission question
+   out and leaves `CitizenMixin` the account and the verbs. A host change the pass should not undo.
 6. **`StreamRelay.deliver` and `Events.RelayMessage` are open** — the same hole the retraction pair
    had until D25 gated it to `StreamLogic` and the relay: anyone holding the relay can put a line
    on a channel's tuned screens and overlays as any chatter.
+
+## 8.6 Place rows (2026-12-01) — [light.md](../../subsystems/light.md)
+
+1. **The realm's sky dials are read in three places** — `CelestialLogic` for the curve,
+   module functions in `AmbientLit.ts` for the noon lux and now daylight's color
+   (`light.sky.colorK`), and `PublicLightingMixin` for dusk. Daylight that changes color through
+   the day would move the color read onto `CelestialApi` beside `skyFactorNow`; the pass should
+   decide whether all the sky's dials belong there.
+
+## 8.7 Hiring (plan, 2026-11-30; revised 2026-12-01) — [employment.md](../../subsystems/employment.md)
+
+1. **Nothing answers "every open ad" without loading organizations.** (Revised 2026-12-01: the first cut put three
+   reverse-reference kinds on the location graph — `employer`, `advertiser`, `hires-from` — none of them *attached to
+   a place*; they were removed for authored two-way references followed on use: seat ↔ ad, employer seat ↔ guild
+   seat, each pair agreeing or not counted.) What remains: `job ads` finds read-from-anywhere ads by the `ad` kind's
+   one card key (`realm`), and the front page lists the kind and loads each ad's poster and employers to learn
+   whether it is open. Fine at four ads; an ad that carried its own *open* would let both reads stop at documents.
+2. **`EmploymentLogic` is one singleton for the chart, the roster tick, wages, the house's stock sheet and now
+   applications** (2,544 lines before this build). Applications are a separable concern with their own record.
+3. **Two "told at sign-in" mechanisms** — moderation's `owedNotices` (derived from acts in force, printed every
+   entry) and hiring's (told-once marks on the row) — beside the aether's held lines. One *owed to this person*
+   read on entry would carry all three.
+4. **An organization cannot see its absent player holders** — `holdersOf`, `openingsFor` and `house roster` read
+   live bodies, because the `Employment` record lives on the person. Hiring's roster and the front page's counts read
+   `hires` instead, which now also takes a row for a direct appointment (no application behind it) so
+   every seat a person filled by decision is counted while its holder is away — the record is doing a holder index's
+   job under an application's name, and seats filled on the spot or from an authored roster are still live-only. A
+   durable holder index is the real fix.
+5. **`realm` is the publisher's field and is read as the organization's** (in or out of the fiction), and only when
+   authored — its default also says `ooc`. An ad repeats it (so the document can be found by it), checked against its
+   poster's by `lint:openings`.
+6. **An organization is named three ways**: by path, by `findOrganization` (live ones only, a global name read) and
+   by `organizationNamed` among paths in hand. `treasury appropriate`, `house appoint` and `house roster at` each
+   pick differently ([one-resolution-rule-slate](./one-resolution-rule-slate.md) § 7).
+7. **A private body a player owns has no authority kind** — `entity` needs a path nobody can write for a player. Hiring
+   first added a `founder` kind, then (review, 2026-12-02) replaced it with caretaker offices (`guild-master`,
+   `show-owner`), because nothing but office seating may ask who the founder is. A general *this character owns it*
+   kind is still missing.
+8. **Refusal wording**: `JobApplyController`, `ClockController` and the `house` controllers still word refusals in
+   code (`this.fail`); hiring's new refusals are reason rows, the old ones are not converted.
+
+
+## 8.8 Thing rows (2026-12-03) — [templates.md](../../subsystems/templates.md), [crafting.md](../../subsystems/crafting.md)
+
+1. **`fixedInPlace` carries three meanings under one predicate.** Eleven readers of
+   `isFixedInPlace()` ask three different questions: *can it be taken* (`GetController`,
+   `Carrying`, `Container`'s loose contents, `Bulkable`, mining's `Assaying`, `GotoController`),
+   *is it an anchor* (`Rope`, `BelayEngagement`: a fixed thing is something a rope ties to, so a
+   noticeboard and a byre became anchors when a bare `Thing` turned fixed), and *does it belong to
+   the hull* (`Ship`, `ShipWarren`). `Marked` reads it a fourth way (a fixed surface is written on
+   where it stands). The thing-rows build made more things fixed by a class default and so moved
+   every reader at once; a split (takeable · anchor · structural) would have let it move only the
+   first.
+2. **The recipe gather tells stock from goods by `isCrafted`, with three exceptions.**
+   `CraftingLogic`'s `isItemCandidate` takes a thing as raw stock when it is not a `Tool` and is
+   either not `Crafted` or is edible, a seasoning or meltable; `collectCandidate` puts every `Tool`
+   in the tool pool. So a class's composition decides whether it is a recipe input: a `Lump` (not
+   `Crafted`) is stock, a `Fuel` took `Graded` rather than `Crafted` so coal and logs stay inputs,
+   and a `Part` (`Crafted`, not a `Tool`) is neither stock nor a tool. *What may a recipe consume*
+   wants to be the thing's own answer, not a reading of which mixins it happens to wear.
+
+## 8.9 Court (2026-12-03) — [court.md](../../subsystems/court.md), [votes.md](../../subsystems/votes.md)
+
+1. **Three "owed at entry" calls now** — moderation's standing notices, hiring's told-once marks and the court's
+   told-once marks (`CourtApi.owedNotices`, the same marks-on-the-row shape as hiring's) all run in `Avatar.enter`,
+   and `Login.enter` reads the court's too. § 8.7 item 3's one *owed to this person* read would carry all of them;
+   the second and third already share a shape.
+2. **`Document` has no count.** `CourtApi.reversalRates` reads every case row (the seat's words from the row itself), and a
+   live poll tally reads every ballot row. Fine at launch; a count (or a group-by) on the
+   persistence layer would let both stop loading rows.
+3. **`CourtLogic` calls `ModerationApi` directly** (`holdFacts`, `enterCourt`; and moderation calls `CourtApi.file`
+   and `CourtApi.amendRefusal`) — the shipped `ModerationLogic ↔ StreamLogic` shape, through the Apis. That pair of calls is where
+   a `Matter` protocol cuts when a second matter arrives (the fiction's courts); `Case.matter` is a plain field until
+   then (court C5a).
+4. **A poll's `host` is a playerId**, not an identity path, because `BroadcastFeed` keys its sockets by playerId.
+   Every other person key in the build is an identity path or an account; a feed keyed by identity would let the
+   poll say who it is for the way the rest of the record does.

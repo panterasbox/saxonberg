@@ -1,0 +1,15 @@
+# ⭐ The EDGE-TOOL kind — a tool whose work is its edge: a knife, a
+# billhook, a moulder's trowel (thing-rows W6).
+#
+# ABSTRACT: a kind, not a thing — every edge tool row extends it and
+# nothing clones it (lint:instanceable invariants 17 and 18).
+#
+# It states the two lines the family shares: it offers `cutting`, and it is
+# medieval work (the covenant's epoch stamp). What it does NOT state: a
+# `constructionForm` — a blade with a `bladed` form takes `sharpen`, and
+# the knives do not say they are; that stays each row's.
+abstract: true
+class: /platform/thing/Tool
+data:
+  capabilities: [cutting]
+  epoch: medieval

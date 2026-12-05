@@ -1,6 +1,6 @@
 # A cake of glue — animal glue gone cold and set (its cast). Warm it in a
 # pot and it is glue again.
-class: /trade/quarrying/thing/Lump
+class: /platform/thing/Lump
 data:
   shortDescription: cake of glue
   keywords: [glue, cake, "cake of glue"]

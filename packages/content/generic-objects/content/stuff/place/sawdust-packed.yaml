@@ -1,0 +1,11 @@
+# Sawdust packed — a construction kind: walls and roof packed with
+# sawdust (0.4 m), the icehouse's insulation, which keeps winter's ice
+# into summer. It says only what is over and around a place, never its
+# floor or its words.
+#
+# ABSTRACT: a kind, never a place (place-rows D1/D4).
+abstract: true
+class: /platform/place/Location
+data:
+  enclosure: { material: /stuff/idea/material/wood/sawdust, thicknessM: 0.4 }
+  roof: { material: /stuff/idea/material/wood/sawdust, thicknessM: 0.4 }

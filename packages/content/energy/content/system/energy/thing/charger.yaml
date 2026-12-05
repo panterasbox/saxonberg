@@ -1,7 +1,8 @@
 # A charger — a small powered pad you set a phone on (aether-devices D6).
 # `put phone on charger`: while it sits in a place on a live supply, a
-# battery resting on it fills. Carried, it is not plugged in. Nobody is
-# billed for charging (metered billing is a deferred seam).
+# battery resting on it fills. Carried, it is not plugged in. It draws its
+# ~10 W only while a battery on it is filling, and its premises' meter
+# counts it like any other appliance (power-utility).
 class: /system/energy/thing/Charger
 data:
   shortDescription: phone charger
@@ -13,3 +14,4 @@ data:
   mass: 0.2
   dimensions: { width: 0.1, depth: 0.1, height: 0.012 }
   placements: [/platform/placements/on]
+  drawW: 10

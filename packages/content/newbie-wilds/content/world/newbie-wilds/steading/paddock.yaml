@@ -1,6 +1,7 @@
 # The paddock — north of the yard through a narrow gate (size and
 # carrying W6, drive 18): 0.8 m wide, so a person passes and a mule
 # with panniers does not.
+extends: /stuff/place/open-ground
 class: /platform/place/Locale
 data:
   shortDescription: overgrown paddock
@@ -8,8 +9,6 @@ data:
   _address: last-counted-mile/steading-paddock
   coords: { x: 0, y: 1, z: 0 }
   _biomePath: /stuff/idea/biome/outdoor/baseline
-  enclosure: none
-  roof: none
   longDescription: |
     A small walled paddock gone to rough grass and thistles, with a stone water trough cracked dry in one corner. Stock was kept here once.
 

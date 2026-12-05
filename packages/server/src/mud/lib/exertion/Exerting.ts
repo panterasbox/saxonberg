@@ -429,13 +429,15 @@ export function ExertingMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public sleepinessBand(): SleepinessBand {
-      const self = this as unknown as ExertingHost;
-      const r = self.getReserve(SLEEP_RESERVE_KEY);
-      if (!r) return 'none';
+      // The STORED level (organism-sleep D2): `getReserve` would reconcile
+      // the metabolism, which an animal's read must never do. The stock is
+      // brought current by `SleepRegulation.reconcileSleep` before this runs.
       const me = this as unknown as Stuff;
+      const r = MixinApi.isReserved(me) ? me.reserves[SLEEP_RESERVE_KEY] : undefined;
+      if (!r) return 'none';
       if (MixinApi.isVitals(me) && !me.doesSleep()) return 'none';
-      const cap = r.capacity.rawValue();
-      const pct = cap > 0 ? (r.current.rawValue() / cap) * 100 : 0;
+      const cap = r.capacityValue;
+      const pct = cap > 0 ? (r.currentValue / cap) * 100 : 0;
       if (pct < dial(AppSettingKeys.sleepExhaustedPct, 10)) return 'exhausted';
       if (pct < dial(AppSettingKeys.sleepWearyPct, 40)) return 'weary';
       if (pct < dial(AppSettingKeys.sleepDrowsyPct, 70)) return 'drowsy';
@@ -562,9 +564,14 @@ export function ExertingMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public exertExchange(): void {
+      // ⭐ A fight asks work in proportion to the body's skin — the same read
+      // its sweat is capped by (`ThermalRegulation.skinFactor`) — so a small
+      // body heats in a fight no faster than a person; 70 kg is unchanged.
+      const self = this as unknown as Stuff;
+      const skin = MixinApi.isThermalRegulation(self) ? self.skinFactor() : 1;
       this.exert({
         durationS: dial(AppSettingKeys.exertionCombatExchangeS, 6),
-        powerW: dial(AppSettingKeys.exertionCombatExchangeW, 700),
+        powerW: dial(AppSettingKeys.exertionCombatExchangeW, 700) * skin,
       });
     }
 

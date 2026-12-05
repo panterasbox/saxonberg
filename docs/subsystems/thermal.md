@@ -8,7 +8,7 @@ Option-C thermoregulation that finally **drives** `coreTemperature` on
 the living body.
 
 Source: `lib/thermal/` (`Thermal.ts`, `ThermalRegulation.ts`); content
-in `obj/` (`Flask.ts`, `Campfire.ts`, `Receptacle.ts`). Mirrors
+in `platform/thing/` (`Flask.ts`, `Campfire.ts`, `Receptacle.ts`). Mirrors
 `MetabolicMixin` beat-for-beat — read [metabolism.md](./metabolism.md)
 alongside this.
 
@@ -103,8 +103,9 @@ deferred seam, not an omission.
 
 `Oven` composes **both** `ContainerMixin` and `PlacingMixin` (a range is
 a firebox you put a loaf in *and* a plate you stand a pot on — the
-shipped kitchen-range row's prose already said so); `Campfire` composes
-`PlacingMixin`. `Forge` and `Kiln` compose neither: a forge is not a
+shipped kitchen-range row's prose already said so) — the `Placing` is its
+`Hob`'s, which `Hearth` shares; `Brazier` and `Campfire` compose
+`PlacingMixin`. `Firebox` and `Kiln` compose neither: a forge is not a
 chamber, and its Meltable path is the radiant one.
 
 > ⚠⚠ **A stepped driver is not reconstructible from two endpoint
@@ -379,9 +380,15 @@ that is one mixin lookup answering no.
 - `R` = series resistance: the surrounding medium's conductivity
   (`BiomeApi.conductivityOf`, dominant) + the wall material's (minute)
   + ⭐ **any insulation lent by a shut `Coolbox` holding it**, for the
-  one body that is making the cold. A sealed `Sealable` host switches
-  its barrier to `vacuum` (τ in hours); open collapses to the air term
-  (τ in minutes).
+  one body that is making the cold. ⭐ **Only a flask is
+  vacuum-insulated**: a shut `Flask` switches its barrier to `vacuum` (τ
+  in hours) and opened it collapses to the air term (τ in minutes). Any
+  other shut vessel — a corked bottle, a lidded cask, a culture jar, a
+  tied sack — exchanges through air exactly as it would open: a lid keeps
+  the contents in, not the heat. (Until thing-rows W1 every closed
+  `Sealable` read as vacuum, so a shut cask held its brew's heat for
+  hours and the outside of a corked bottle of hot water felt like the
+  room.)
 
 ⚠ **`R` is geometry and material, not mass** — which is why a bare
 block of ice has a tiny `R` and an enormous leak. A 4 kg block left in
@@ -392,9 +399,12 @@ it in the box.
 
 ## The thermos (`Flask`)
 
-`ThermalMixin(SealableMixin(BulkableMixin(Good)))`. The vessel's Thermal
-temperature IS its contents. Sealing is the barrier switch (vacuum vs
-air); seal toggles re-stamp. The bulk couplings ride a gated thermal tier
+`WaterDrawableMixin(ThermalMixin(SealableMixin(BulkableMixin(Good))))`.
+The vessel's Thermal temperature IS its contents. Shutting it is the
+barrier switch (vacuum vs air) — `Flask` overrides `mediumConductivity`,
+the vacuum is the flask's fact and nobody else's; seal toggles re-stamp.
+Gus's thermos and hospitality's `IceBin` (vacuum open or shut, by its own
+`setBarrier`) are flasks. The bulk couplings ride a gated thermal tier
 on `BulkableApi.transfer`:
 
 - **Fill and mix** → ⭐ one calorimetric blend, `ThermalMixin.mixPour`:
@@ -411,13 +421,15 @@ on `BulkableApi.transfer`:
   (re-anchored at the reduced capacity).
 
 A plain `Receptacle` (`ThermalMixin(BulkableMixin(Good))`) is the
-non-sealable case (a mug): no barrier → it cools in minutes.
+non-sealable case (a mug): no barrier → it cools in minutes. A shut
+`Package` or `Vat` cools exactly like it.
 
 ## Senses (`feel`, burn)
 
 `feel <thermal object>` reports the object's **surface** band
-(`Touch.bandFor`). A sealed thermos reads ~ambient though scalding inside
-— "measuring requires unsealing" is a fact of touch. The general
+(`Touch.bandFor`). A shut flask reads ~ambient though scalding inside
+— "measuring requires unsealing" is a fact of touch. A shut bottle of
+hot water feels hot. The general
 **scalding-band (≥ 345 K) burn hook** afflicts a `burn` trauma on contact
 — wired on `feel` and a bare-handed `get`, gating on `Touch.bandFor`
 (no new verb, no thermal Api). The campfire is one consumer of this
@@ -706,7 +718,8 @@ engine.
 - **`shedAndOffset(slice, ambient)`** runs in **every regulated branch**
   (within-band, cold-stress and heat-stress — a caster working in a cold
   room is still carrying what they absorbed). It sheds up to
-  `HEAT_SHED_W` (400 W), charges the shedding to hydration on the shipped
+  `HEAT_SHED_W` (400 W for a 70 kg body; scaled by its skin, below),
+  charges the shedding to hydration on the shipped
   `HEAT_SPEND_PER_DEGREE` scale, and returns what is left as a real
   temperature: `ΔT = Q / (m·c)`. A 70 kg body is ≈ 293 kJ/K, so 1 MJ
   unshed is **+3.4 K**.
@@ -952,9 +965,20 @@ list: `absorbHeatLoad` is the attach point and nothing calls it from the
 body's own work yet.
 
 ⭐ **Worn insulation damps the shed rate** (injury build): `HEAT_SHED_W ·
-SHED_BODY_CLO / (SHED_BODY_CLO + clo)`, one resistance in series with
-another, so the parka that keeps you warm standing still is what cooks
-you working hard in it.
+skinFactor() · SHED_BODY_CLO / (SHED_BODY_CLO + clo)`, one resistance in
+series with another, so the parka that keeps you warm standing still is
+what cooks you working hard in it.
+
+⭐ **The cap scales by the body's skin** (organism-sleep finalize):
+`skinFactor() = (mass / HEAT_SHED_REFERENCE_KG)^⅔` (70 kg), the budget's
+own surface law, so a 70 kg person sheds exactly the 400 W it always did
+and a 650 kg draft horse about four times that. *Why:* every body used to
+sweat a person's 400 W against its own resting heat, and a coated horse in
+a pinned 20 °C yard cooked over a fortnight of clock jumps. A combat
+exchange's work scales by the same read (exertion.md). ⚠ A carried load
+under a millijoule (`NEGLIGIBLE_LOAD_J`) is dropped into the core: a load
+shed to a float's last digits made every segment `load / rate` zero long,
+and 400 empty segments threw out of the solver.
 
 ⭐⭐ **And that `clo` is now the ONE insulation number.** The covering fold
 used to score a thermal blow by a conductivity heuristic of its own; it

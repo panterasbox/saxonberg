@@ -13,7 +13,6 @@ data:
   ambientSource: sky
   ambientOpening: windows
   ambientIntensity: 6000
-  ambientColorTemperature: 5000
   enclosure: { material: /stuff/idea/material/wood/oak, thicknessM: 0.05 }
   longDescription: |
     A long wet room loud with the stamper — three wooden stocks rising and falling into a trough on the race's shaft. A broad vat of grey stuff steams by the window, a press stands beside it with a felt on its bed, and a tub of warm size smells faintly of glue. A ladder goes up through a hatch to the drying loft.

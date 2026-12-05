@@ -80,6 +80,23 @@ export type SubdivisionRefusal = {
   detail: string;
 };
 
+/**
+ * ⭐ What metering the ground at a path cites (`ParcelApi.powerOf`): the
+ * power band and feeder node — each the first declared up the walk — the
+ * premises' own power source (a template path; alone its whole supply,
+ * beside a feeder its backup — `null` for none), the covering parcel, and
+ * the **premises**: the extent of the first row on the walk that
+ * declares a band, a feeder or a source, which is the meter's own extent
+ * (`null` where nothing declares).
+ */
+export interface PowerCitation {
+  band: PowerBand;
+  feeder: string;
+  source: string | null;
+  parcel: ParcelRecord | null;
+  premises: string | null;
+}
+
 export class ParcelApi {
   /**
    * The total three-rung title chain — explicit parcel title → self-home
@@ -155,10 +172,10 @@ export class ParcelApi {
    * at `path` (longest-prefix, then the inherit walk). `off-grid` / `''` when
    * nothing reaches or declares. A consuming thing resolves this once and asks
    * the energy pack whether the feeder is live. See {@link ParcelApi.landUseOf}.
+   * `premises` is the extent of the first row on the walk that declares a
+   * band, a feeder or a source — the meter's own extent (power-utility).
    */
-  public static powerOf(
-    path: string,
-  ): { band: PowerBand; feeder: string; parcel: ParcelRecord | null } {
+  public static powerOf(path: string): PowerCitation {
     return logic().powerOf(path);
   }
 

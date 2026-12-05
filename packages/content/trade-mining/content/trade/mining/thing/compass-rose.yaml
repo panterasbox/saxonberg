@@ -3,7 +3,7 @@
 # is READ against, so a card that has slipped or stained reads coarser
 # however true the needle is. Named for the rose, not the card — a bill's
 # part is matched by keyword, and a payment card answers to `card`.
-class: /platform/thing/Tool
+class: /platform/thing/Part
 data:
   keywords: [rose, compass-rose, "compass rose", "compass card"]
   shortDescription: compass rose
@@ -11,5 +11,4 @@ data:
     A disc of stiffened rag paper printed with a compass rose and ruled
     round its rim in single degrees, every tenth one numbered.
   mass: 0.005
-  capabilities: []
   _materialPath: /stuff/idea/material/textile/linen

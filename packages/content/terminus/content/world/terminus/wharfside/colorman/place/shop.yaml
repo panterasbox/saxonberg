@@ -1,4 +1,5 @@
 # The colorman's shop (paint D20) — brick, slate-roofed, smelling of oil.
+extends: /stuff/place/brick-and-slate
 class: /platform/place/Hall
 data:
   coords: { x: 0, y: 0, z: 0 }
@@ -6,8 +7,6 @@ data:
   keywords: [shop, colorman, "colorman's", "paint shop"]
   register: definite
   _address: terminus/city/wharfside/colorman
-  enclosure: { material: /stuff/idea/material/ceramic/brick, thicknessM: 0.23 }
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }
   longDescription: |
     A low brick shop that smells of linseed and turpentine, its shelves crowded with jars of earths and papers of pigment in every color a wall can be, brushes hanging by their handles in rows. Behind the counter a slab of stone stands ready for grinding, and a door at the back gives north on to a yard.
   exits:

@@ -9,7 +9,7 @@ import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Creature } from '../creature/Creature';
 import { Quantity } from '../quantity';
-import { BIOLOGICAL_RESERVE_KEYS, Reserve } from '../reserve/Reserved';
+import { BIOLOGICAL_RESERVE_KEYS, Reserve, SLEEP_RESERVE_KEY } from '../reserve/Reserved';
 import { StuffApi } from '../../api/stuff';
 import { makeStuff } from '../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../persistence/__tests__/quantity-marshaller-test-helpers';
@@ -18,11 +18,15 @@ describe('ReservedMixin — biological reserves', () => {
   beforeEach(() => installV1QuantityMarshallers());
   afterEach(() => StuffApi.clearAll());
 
-  it('a living body starts with the four biological reserves installed', () => {
+  it('a living body starts with the biological reserves and sleep installed', () => {
     const c = makeStuff(() => new Creature());
+    // The `sleep` reserve is every body's (organism-sleep D1), installed by
+    // `Creature` itself rather than by `Reserve.defaultBiological`.
     expect([...c.getReserves().keys()].sort()).toEqual(
-      [...BIOLOGICAL_RESERVE_KEYS].sort(),
+      [...BIOLOGICAL_RESERVE_KEYS, SLEEP_RESERVE_KEY].sort(),
     );
+    expect(c.getReserve(SLEEP_RESERVE_KEY)?.current.rawValue()).toBe(100);
+    expect(c.getReserve(SLEEP_RESERVE_KEY)?.theme).toBe('biological');
     expect(c.getReserve('endurance')?.current.rawValue()).toBe(100);
     expect(c.getReserve('endurance')?.theme).toBe('biological');
   });

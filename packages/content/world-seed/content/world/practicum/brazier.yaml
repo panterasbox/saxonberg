@@ -1,6 +1,6 @@
-# The warded cell's brazier — a mundane Campfire (fueled, ignitable):
+# The warded cell's brazier — a mundane Brazier (fueled, ignitable):
 # proof that suppression never touches an impulse-real fire.
-class: /platform/thing/Campfire
+class: /platform/thing/Brazier
 data:
   shortDescription: bronze brazier
   keywords: [bronze, brazier, fire, flames]

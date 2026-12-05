@@ -1,0 +1,5 @@
+# `house appoint` when the hire itself could not be recorded (hiring W3) —
+# the shipped `house appoint` sentence, now a row.
+facts: {}
+says: "That appointment could not be recorded."
+topic: shell.error

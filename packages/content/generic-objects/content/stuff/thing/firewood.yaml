@@ -1,0 +1,29 @@
+# ⭐ The FIREWOOD kind — wood cut to burn: a split log, a length of
+# cordwood, a bundle of brash, a twist of tinder (thing-rows W5).
+#
+# ABSTRACT: a kind, not a thing — every firewood row extends it and nothing
+# clones it (lint:instanceable invariants 17 and 18).
+#
+# It states what every piece of firewood shares: it burns down to CHARCOAL
+# (carbon) and it carries a whole fuel reserve. Its class is `Fuel`, so it
+# holds its own water and has a grade.
+#
+# ⚠ `dryness: 1` — firewood arrives holding none of its own water, which is
+# exactly how it lit before `Fuel` carried a water state (D12: the seed
+# changes nothing; without it every log would read as-cut and refuse the
+# flame). Rain still wets it from outside (`_saturation`, the wet log). A
+# row that arrives otherwise says so: cordwood is seasoned (0.8).
+#
+# What it does NOT state: a wood, a mass or words.
+abstract: true
+class: /platform/thing/Fuel
+data:
+  charMaterialPath: /stuff/idea/material/element/carbon
+  dryness: 1
+  reserves:
+    fuel:
+      capacityValue: 100
+      currentValue: 100
+      unit: "%"
+      theme: combustion
+      floorEffect: null

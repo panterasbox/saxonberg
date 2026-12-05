@@ -1,4 +1,4 @@
-class: /platform/thing/equipment/Garment
+extends: /stuff/thing/top
 data:
   shortDescription: rugged field jacket
   keywords: [jacket, rugged, field]
@@ -6,8 +6,6 @@ data:
     A heavy, many-pocketed field jacket built for weather and work. It
     has the quiet competence of something meant to stand between you and
     trouble.
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [torso, arms]
   # Heavy close-woven duck. The weight IS the weather-proofing — a dense weave is what breaks a wind.
   _materialPath: /stuff/idea/material/textile/linen
   constructionForm: /platform/fabrics/woven

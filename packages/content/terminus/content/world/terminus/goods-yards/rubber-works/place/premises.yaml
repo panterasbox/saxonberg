@@ -1,0 +1,14 @@
+# The rubber works' premises — what every brick room of the works states
+# alike: brick under slate, and the sky let in through a window. A room
+# of the works `extends:` this and states its place, its words and its
+# light; a room whose opening is not a window (the floor's windows, the
+# loft's dormer) says so itself. The glass stove-house and the open
+# terrace are built otherwise and do not extend it.
+#
+# ABSTRACT: a premises row is never a place and never a room (place-rows D5).
+abstract: true
+extends: /stuff/place/brick-and-slate
+class: /platform/place/Hall
+data:
+  ambientSource: sky
+  ambientOpening: window

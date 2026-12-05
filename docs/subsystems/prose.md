@@ -107,6 +107,7 @@ the underlying API supplies a last-stitch fallback):
 | `cap` | any non-null value (coerced to string) |
 | `quantity` | strict — value with a `toMml()` method (`Quantity`); emits `<quantity>` markup, else empty |
 | `quantity_canonical` | strict — value with a `formatMml()` method (`Quantity`); emits canonical `<quantity>` markup, else empty |
+| `money` | strict — an integer amount in minor units (hundredths of a zorkmid); `3 zorkmids`, `2.06 zorkmids`, else empty |
 
 `name` is strict because there's no honest fallback for "this thing's
 proper name" — wrapping an `'a sword'`-style fallback in `<name>`

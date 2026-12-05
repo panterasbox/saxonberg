@@ -10,7 +10,9 @@ description: >-
   through a window, a forge room behind a low door, a climbable shaft,
   and a one-place annex for the drive that must take a title. Every row
   is over a kernel or shopkeeping class. ⚠ TEST-ONLY: refused outside a
-  test world (SAXONBERG_TEST_WORLD=1).
+  test world (SAXONBERG_TEST_WORLD=1). A lane west of the market carries
+  a power line with a windmill, panels and a mana converter on it, a
+  cottage on its own source and a clinic with a backup.
 testOnly: true
 # The testbed group maintains the testbed. A drive that stages asks for a
 # member row on it (`committees: ['/world/testbed']`).
@@ -26,3 +28,7 @@ requires:
     # precedent) — a premises with no citation reads unplumbed for ever.
     - { extent: /world/testbed, holder: { group: testbed }, waterSource: /world/testbed/thing/cistern }
     - { extent: /world/testbed/annex, holder: { group: testbed-annex } }
+    # ⭐ Power (power-utility W5, drive step 21): the cottage runs on its own
+    # source alone; the clinic is on the testbed line with a backup of its own.
+    - { extent: /world/testbed/place/cottage, holder: { group: testbed }, powerBand: domestic, powerSource: /world/testbed/thing/cottage-converter }
+    - { extent: /world/testbed/place/clinic, holder: { group: testbed }, powerBand: commercial, feeder: "testbed-line:lane", powerSource: /world/testbed/thing/generator }

@@ -22,7 +22,6 @@ data:
     caught.
   category: pan
   _materialPath: /stuff/idea/material/alloy/steel
-  interiorBulk: true
   interiorCapacity: 40
   # ⚠⚠ `closure` is LIQUID RETENTION, not the lid — the lid is `open:`
   # below. It said `none` until the fire build (not a rung; it retained by

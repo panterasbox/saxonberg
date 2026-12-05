@@ -8,6 +8,7 @@ data:
     office: prime-minister
   positions:
     - key: plumber
+      hiring: on-the-spot
       noun: plumber
       label: laying pipe for the city
       wageRate: 4

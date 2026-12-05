@@ -15,7 +15,7 @@
 # resolution is the reachability build's own: it goes on a shelf. It is
 # now `par: 6` on Rejection's provisioning counter at 7 zorkmids.
 #
-# A `Bottle` preset (the stock vessel every floor product is a row over — its
+# A `Package` preset (the stock vessel every floor product is a row over — its
 # docstring names `cask` as an example kind): a 40 L liquid-tight oak cask.
 # ⭐ Empty, it counts under its VESSEL KIND (`vessel:oil-cask`), which is what
 # ties it to the filled `lamp-oil-cask` — buy the oil, burn or pour it, and
@@ -23,7 +23,7 @@
 #
 # `_materialPath` is oak (the cask body), stated on the ROW so its mass is
 # honest — a wooden cask, not the glass a bare Bottle defaults to.
-class: /platform/thing/Bottle
+class: /platform/thing/Package
 data:
   shortDescription: oak cask
   # ⚠ `"oak cask"` is the printed name and therefore a keyword: this row
@@ -35,5 +35,4 @@ data:
     still roll. The bung smells of oil even when it is dry.
   category: oil-cask
   _materialPath: /stuff/idea/material/wood/oak
-  interiorBulk: true
   interiorCapacity: 40

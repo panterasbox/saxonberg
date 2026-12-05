@@ -42,7 +42,6 @@ data:
   # already author exactly this.
   # Here: daylight through the open side of the shed.
   ambientIntensity: 45
-  ambientColorTemperature: 5000
   coords:
     x: 0
     y: 0

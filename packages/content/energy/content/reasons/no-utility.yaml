@@ -1,0 +1,6 @@
+# `power enroll` / `withdraw` where no utility serves the premises — it runs
+# on its own source (power-utility S19).
+facts:
+  premises: text
+says: "{{ premises }} isn't served by a utility; it runs on its own source."
+topic: self.holding

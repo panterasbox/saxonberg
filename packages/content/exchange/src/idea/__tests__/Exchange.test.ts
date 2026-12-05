@@ -18,7 +18,6 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { BankingApi } from '@saxonberg/server/mud/api/banking';
 import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
 import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
-import { Money } from '@saxonberg/server/mud/lib/banking/Money';
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import type { Charge } from '@saxonberg/server/mud/lib/banking/Charge';
 import Exchange from '../Exchange';
@@ -82,28 +81,30 @@ describe('the sale', () => {
     ...Object.fromEntries((c.splits ?? []).map((s) => [s.accountId, s.amount.minor])),
   });
 
-  it('10z, one maker: 8 · 1 · 1 — the placeholder Terms', async () => {
-    await works().sell({ listing: 'testbed-notes', price: Money.of(10, 'z'), publisher: PUBLISHER, makers: ['hollis'], reason: 'app: Notes' });
+  it('10z, one maker: 7.50 · 1.25 · 1.25 — the placeholder Terms', async () => {
+    await works().sell({ listing: 'testbed-notes', price: BankingApi.money(10), publisher: PUBLISHER, makers: ['hollis'], reason: 'app: Notes' });
     expect(charged).toHaveLength(1);
     expect(charged[0]!.payeeAccountId).toBe('acct-publisher');
-    expect(legs(charged[0]!)).toEqual({ publisher: 8, 'acct-exchange': 1, 'acct-hollis': 1 });
+    // In minor (D14): cut = 100 + floor(1000 × 0.15) = 250, half of it the
+    // maker's royalty — 7.50 · 1.25 · 1.25, exact where it rounded to 8 · 1 · 1.
+    expect(legs(charged[0]!)).toEqual({ publisher: 750, 'acct-exchange': 125, 'acct-hollis': 125 });
   });
 
   it('100z, two makers: the royalty divides equally', async () => {
-    await works().sell({ listing: 'x', price: Money.of(100, 'z'), publisher: PUBLISHER, makers: ['hollis', 'aevex'], reason: 'r' });
+    await works().sell({ listing: 'x', price: BankingApi.money(100), publisher: PUBLISHER, makers: ['hollis', 'aevex'], reason: 'r' });
     // cut = 1 + 15 = 16; royalty = 8, 4 each; the Exchange keeps 8.
-    expect(legs(charged[0]!)).toEqual({ publisher: 84, 'acct-exchange': 8, 'acct-hollis': 4, 'acct-aevex': 4 });
+    expect(legs(charged[0]!)).toEqual({ publisher: 8400, 'acct-exchange': 800, 'acct-hollis': 400, 'acct-aevex': 400 });
   });
 
   it('a makerless carrier: the royalty stays with the Exchange', async () => {
-    await works().sell({ listing: 'x', price: Money.of(10, 'z'), publisher: PUBLISHER, makers: [], reason: 'r' });
-    expect(legs(charged[0]!)).toEqual({ publisher: 8, 'acct-exchange': 2 });
+    await works().sell({ listing: 'x', price: BankingApi.money(10), publisher: PUBLISHER, makers: [], reason: 'r' });
+    expect(legs(charged[0]!)).toEqual({ publisher: 750, 'acct-exchange': 250 });
   });
 
   it('a publisher with no account refuses before anything settles', async () => {
     vi.spyOn(MixinApi, 'isBusiness').mockReturnValue(false);
     await expect(
-      works().sell({ listing: 'x', price: Money.of(10, 'z'), publisher: PUBLISHER, makers: [], reason: 'r' }),
+      works().sell({ listing: 'x', price: BankingApi.money(10), publisher: PUBLISHER, makers: [], reason: 'r' }),
     ).rejects.toMatchObject({ reason: 'no-exchange' });
     expect(charged).toHaveLength(0);
   });

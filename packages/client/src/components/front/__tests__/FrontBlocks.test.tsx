@@ -7,12 +7,13 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { FrontResponse, FrontShow, PublicReleaseRow } from "@saxonberg/types";
+import type { FrontHiring, FrontResponse, FrontShow, PublicReleaseRow } from "@saxonberg/types";
 import { useStore } from "../../../store";
 import { ComingUp, calendarOf } from "../ComingUp";
 import { Latest } from "../Latest";
 import { ShowTile } from "../ShowTile";
 import { Archive } from "../Archive";
+import { Hiring, adHref } from "../Hiring";
 import { StartScreen } from "../../StartScreen";
 import { formatShowTime } from "../../../lib/stream/showTime";
 
@@ -244,5 +245,94 @@ describe("the page (W6)", () => {
     expect(screen.queryByTestId("chambers")).toBeNull();
     expect(screen.queryByTestId("provider-google")).toBeNull();
     vi.unstubAllGlobals();
+  });
+});
+
+/* ─────────── Make's hiring block (hiring W6 — D16) ─────────── */
+
+const HIRING: FrontHiring = {
+  guilds: [
+    {
+      name: "the Moderators' Guild",
+      description: "a private guild",
+      members: 3,
+      paid: false,
+      ad: "/test/ads/moderators-guild",
+      employers: [
+        { name: "the Constabulary", seat: "constable", filled: 1, of: 5, line: "keeping the peace as a constable", paid: false },
+        { name: "Bobalu Smallberries Productions", seat: "show moderator", filled: 0, of: 3, paid: true },
+      ],
+    },
+  ],
+  also: [
+    { title: "Shop hands", where: "the Wharfside chandlery", path: "/test/ads/shop-hands" },
+    { title: "Readers", path: "/stuff/ads/readers" },
+  ],
+};
+
+describe("Make's hiring block (hiring D16)", () => {
+  it("⭐ the guild box, its employers and ALSO HIRING, from the slice", () => {
+    setFront({ hiring: HIRING });
+    render(<Hiring />);
+    expect(screen.getByTestId("hiring-guild-name").textContent).toBe("the Moderators' Guild");
+    expect(screen.getByTestId("hiring-guild-meta").textContent).toBe(
+      "a private guild · 3 members · membership is unpaid",
+    );
+    const employers = screen.getAllByTestId("hiring-employer").map((e) => e.textContent);
+    expect(employers).toEqual([
+      "hired byThe Constabularyconstable · 1 of 5 seats filledkeeping the peace as a constableunpaid",
+      "hired byBobalu Smallberries Productionsshow moderator · 0 of 3 seats filledpaid by the hour",
+    ]);
+    // No label authored → no line under that employer.
+    expect(screen.getAllByTestId("hiring-employer-line")).toHaveLength(1);
+    expect(screen.getAllByTestId("hiring-also-ad").map((a) => a.textContent)).toEqual([
+      "Shop hands · the Wharfside chandlery",
+      "Readers · out of the fiction",
+    ]);
+  });
+
+  it("⭐ each apply goes to the ad by its path and lands on sign-in — never a provider", () => {
+    setFront({ hiring: HIRING });
+    render(<Hiring />);
+    expect(screen.getByTestId("hiring-apply").getAttribute("href")).toBe(
+      "?ad=%2Ftest%2Fads%2Fmoderators-guild#fp-signin",
+    );
+    expect(screen.getAllByTestId("hiring-also-ad")[0]!.getAttribute("href")).toBe(adHref("/test/ads/shop-hands"));
+    // No native hover text anywhere in the block.
+    expect(screen.getByTestId("hiring").querySelector("[title]")).toBeNull();
+  });
+
+  it("real or absent: no slice → nothing; no guild → no box; no other ad → no line", () => {
+    setFront({});
+    expect(render(<Hiring />).container.innerHTML).toBe("");
+    cleanup();
+    setFront({ hiring: { guilds: [], also: HIRING.also } });
+    render(<Hiring />);
+    expect(screen.queryByTestId("hiring-guild")).toBeNull();
+    expect(screen.getByTestId("hiring-also")).toBeTruthy();
+    cleanup();
+    setFront({ hiring: { guilds: HIRING.guilds, also: [] } });
+    render(<Hiring />);
+    expect(screen.queryByTestId("hiring-also")).toBeNull();
+  });
+
+  it("stacks in order — the guild box, then its employers, then ALSO HIRING", () => {
+    setFront({ hiring: HIRING });
+    render(<Hiring />);
+    const order = Array.from(
+      screen.getByTestId("hiring").querySelectorAll("[data-testid^='hiring-']"),
+    ).map((el) => el.getAttribute("data-testid"));
+    const first = (id: string): number => order.indexOf(id);
+    expect(first("hiring-guild")).toBeLessThan(first("hiring-employer"));
+    expect(first("hiring-employer")).toBeLessThan(first("hiring-also"));
+  });
+
+  it("sits in Make's chamber on the front page, and only there", () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+    setFront({ hiring: HIRING });
+    render(<StartScreen />);
+    const block = screen.getByTestId("hiring");
+    expect(block.closest("li")!.textContent).toContain("Make");
+    expect(screen.getAllByTestId("hiring")).toHaveLength(1);
   });
 });

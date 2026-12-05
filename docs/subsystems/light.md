@@ -74,7 +74,7 @@ Sibling docs cover related ground without overlap:
 | `VisionModality` | `Modality` singleton | `signalAt(loc)` (the walk), `lightAt(loc)`, `bandAt(loc)`, `shadowsAt(loc)`, `perceivedBand(viewer, loc)`, `canSee(viewer, target, detail?)`, `viewerVisionProfile(viewer)`, `singleton()`. Outside callers reach these directly on the singleton (`vision().signalAt(loc)`). |
 | `bandFor(lux)` | helper in `Light.ts` | Map a lux numeric to a `LightBand` via the registered tag-table. Sits next to `LIGHT_BANDS`. |
 | `Adornable` | mixin | Container-side surface for non-portable attached Stuff (sconces, the floor). Composed onto `Location` and `ExitableVessel`. `addFixture` / `removeFixture` / `getFixtures` plus the typed walk `getFixtureLightSources()`. |
-| `Adornment` | mixin | Host-side back-reference (`adornedTo`) and not-portable invariant. Concrete users: content fixtures (the lounge's `NeonSign`), the floor. |
+| `Adornment` | mixin | Host-side back-reference (`adornedTo`) and not-portable invariant. Concrete users: content fixtures (the lounge's `NeonSign`), the floor, the wall sconce (`SconceLamp` = `Adornment(ColdLight)`), and since thing-rows W5 the `Lamp` — a lantern can be hung. |
 | `Boundary` | `lib/boundary/Boundary` + `platform/thing/Boundary` twin | The edge object of a way: two weak sides (the exits), a channel table (`channels: {open, shut}`) read by `transmissivityInto(channel, side)`, and `colourInto(side)` for the light's colour. The twin composes `Sealable`. See [boundary.md § Boundary Substrate](./boundary.md#boundary-substrate). |
 | `Window` | concrete `Boundary` subclass | `SoilableMixin(platform Boundary)`: passes light, sight, sound and smell, never a body. `baseTransmissivity`, one-way overrides, glazing / `colorTint`, grime. Shutters via `Sealable.open`. The glazier's hut's west window is the first row; see [boundary.md § Window](./boundary.md#window). |
 | `Door` | concrete `Boundary` subclass | `LockableMixin(platform Boundary)`: all five channels 1 open, 0 shut by default. A closed door blocks light, not just movement. |
@@ -510,6 +510,18 @@ one:
 | `'glow'` | an inherent, always-on, non-sky ambient — a luminous cave, the holodeck floor. Does **not** follow the sun |
 | `'none'` | a sky-exposed scope that is nonetheless dark — the bottom of a shaft |
 
+- ⭐ **Daylight's color is the sky's** (place-rows build, 2026-12-01).
+  `getAmbientColorTemperature()` answers the realm setting
+  `light.sky.colorK` (5800 K — *cold and blue, the colour of a north
+  window* in `analyze light`) whenever `isSkyLit()`, whatever the row
+  stored, so the window-lit room and the yard outside read the same
+  light. Only a `glow`, an unsourced calibrated interior, or a subclass
+  with its own light (the water pack's `Band`) answers its stored color.
+  `lint:light-sources` clause (i) refuses a sky-lit row that types one
+  (`--fix` deletes it); 107 such lines were deleted. ⚠ A hearth-lit room
+  with a window (the Hearthworks cookhouse and smithy) reads cold by day
+  until its own fire is lit: the warm light is the fire's, not the room's.
+
 ⭐ The read is `isSkyLit()`, and the **weather's cloud dim now follows
 it** rather than following sky *exposure*: a skylight is dimmed by cloud
 exactly as a yard is. ⚠ An enclosed skylit room asks for the *exposed*
@@ -832,7 +844,21 @@ and run out of.
   in the envelope build** — see above.
 - ~~Fire mechanics — `Combustible`, `Lightable`, `Burning` all
   deferred.~~ Shipped (the combustion build); a fuelled light is
-  `platform/thing/Lamp`, a `BurnerMixin` over a `LightSource`.
+  `platform/thing/Lamp`, a `BurnerMixin` over a `LightSource`. ⭐ Since
+  thing-rows W5 a `Lamp` can be HUNG (`Adornment`) and the ten places lit
+  by a hung lantern (the `/stuff/thing/lantern` kind: the warming huts and
+  Hollow Mere's shanties, the creamery floor and cellar, the silk house,
+  the Hesper's hold, the ropewalk, the diving shop, the colorman's, the
+  lavoir) are lit by one that ships full (half a litre) and lit, burns
+  about sixteen game hours at 300 W, and leaves its place dark until
+  somebody fills and lights it. ⚠ A burner spends no fuel across a jump
+  longer than four game hours (`BurnerMixin.reconcileBurnerFuel`'s
+  `MAX_REASONABLE_GAP_SEC`), so a soak run's day-long jumps rarely see a
+  lantern go dark (see [fire.md](./fire.md)). A light that burns nothing
+  is a `ColdLight` (`PortableLight` until thing-rows W2: the glowcap jar
+  and fixture, the testbed lamp, the headlamp); a wall sconce is
+  `SconceLamp` = `Adornment(ColdLight)`, sharing its lit-only flux rule
+  rather than copying it.
 - `Switchable` and other generic state mixins.
 - ~~Light-source archetypes (no canonical `Candle` / `Lamp`).~~ `Lamp`
   and `Hearth` both ship — and `Lamp` is what a candle is, which is why
@@ -848,6 +874,12 @@ and run out of.
   `Window.colorTint` is the only current consumer).
 - Mechanical penalties for fine actions in dim/blinding light
   (controller's call, not Light's concern).
+- **Daylight that changes color through the day** — warm at dawn and
+  dusk, cooler under cloud. Today the sky's color is one constant
+  (`light.sky.colorK`); the attach point is the module function beside
+  `noonLux()` in `AmbientLit.ts`, which becomes a read of `CelestialApi`
+  beside `skyFactorNow` (the sun's altitude and the realm memo are
+  already there).
 
 ## Cross-References
 

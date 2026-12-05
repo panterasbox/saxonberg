@@ -1,5 +1,6 @@
 import "../../../../test-bootstrap";
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { AppApi } from '../../../api/app';
 import { AmbientLitMixin } from '../AmbientLit';
 import { Idea } from '../../stuff/Idea';
 import { MixinApi } from '../../../api/mixin';
@@ -112,6 +113,50 @@ describe('AmbientLitMixin', () => {
           ambientIntensity: -1,
         }, { mode: 'mint' })
       ).rejects.toThrow(TypeError);
+    });
+  });
+
+  describe('⭐ the sky owns daylight\'s color (place-rows D2)', () => {
+    afterEach(() => vi.restoreAllMocks());
+    const hydrate = async (data: Record<string, unknown>) => {
+      const t = makeStuff(() => new TestAmbient());
+      await makeStuff(() => new TemplateApplier()).apply(t, data, { mode: 'mint' });
+      return t;
+    };
+
+    it('a declared sky-lit scope answers the setting, whatever it stored', async () => {
+      const real = AppApi.setting.bind(AppApi);
+      vi.spyOn(AppApi, 'setting').mockImplementation((k: string) =>
+        k === 'light.sky.colorK' ? '6100' : real(k)
+      );
+      const t = await hydrate({ ambientSource: 'sky', ambientOpening: 'window', ambientColorTemperature: 2700 });
+      expect(t.isSkyLit()).toBe(true);
+      expect(t.getAmbientColorTemperature()!.rawValue()).toBe(6100);
+    });
+
+    it('falls back to 5800 when the setting is absent or unreadable', async () => {
+      vi.spyOn(AppApi, 'setting').mockImplementation(() => '');
+      const t = await hydrate({ ambientSource: 'sky', ambientOpening: 'window' });
+      expect(t.getAmbientColorTemperature()!.rawValue()).toBe(5800);
+    });
+
+    it('an inherent glow keeps its own stored color', async () => {
+      const t = await hydrate({ ambientSource: 'glow', ambientColorTemperature: 5000 });
+      expect(t.isSkyLit()).toBe(false);
+      expect(t.getAmbientColorTemperature()!.rawValue()).toBe(5000);
+    });
+
+    it('an unsourced scope the sky does not reach keeps its stored color (or none)', async () => {
+      const t = await hydrate({ ambientColorTemperature: 3000 });
+      expect(t.isSkyLit()).toBe(false);
+      expect(t.getAmbientColorTemperature()!.rawValue()).toBe(3000);
+      expect((await hydrate({})).getAmbientColorTemperature()).toBeNull();
+    });
+
+    it('the stored scalar is still what persistence reads', async () => {
+      const t = await hydrate({ ambientSource: 'sky', ambientOpening: 'window', ambientColorTemperature: 4000 });
+      const raw = t as unknown as { ambientColorTemperature: number | null };
+      expect(raw.ambientColorTemperature).toBe(4000);
     });
   });
 });

@@ -110,7 +110,7 @@ describe('buy smack — the yard\'s hull book', () => {
     expect(commission).toHaveBeenCalledWith(av, 'Tern', QUAY, register);
     expect(book.getSold()).toEqual([expect.objectContaining({ slot: 'the near stocks', ship: `${KIND}/${serial}`, name: 'Tern', buyer: '/platform/agent/Avatar/ann' })]);
     expect(book.onTheStocks().map((h) => h.slot)).toEqual(['the far stocks']);
-    expect(book.getLong()).toMatch(/On the stocks: a smack on the far stocks \(5000\)\. Sold off the near stocks: the smack Tern\./);
+    expect(book.getLong()).toMatch(/On the stocks: a smack on the far stocks \(50 zorkmids\)\. Sold off the near stocks: the smack Tern\./);
   });
 
   it('⭐ two hulls, two sales; then the yard has no hull on the stocks — and nothing moves', async () => {

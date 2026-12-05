@@ -27,7 +27,7 @@ import { WorldClockApi } from '../../../../../api/worldclock';
 import { SchedulerApi } from '../../../../../api/scheduler';
 import { EventApi } from '../../../../../api/event';
 import EventRegistry from '../../../EventRegistry';
-import Forge from '../../../../thing/Forge';
+import Firebox from '../../../../thing/Firebox';
 import { Idea } from '../../../../../lib/stuff/Idea';
 import { CommandGiverMixin } from '../../../../../lib/command/CommandGiver';
 import { EngagedMixin } from '../../../../../lib/activity/Engaged';
@@ -100,7 +100,7 @@ async function stand(kind: 'hearth' | 'forge' | 'cold-hearth'): Promise<Stuff> {
   const f =
     kind === 'forge'
       ? makeStuff(() => {
-          const x = new Forge();
+          const x = new Firebox();
           x.setBurnTemperatureK(900);
           return x;
         })

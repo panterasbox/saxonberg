@@ -9,7 +9,7 @@ data:
   lotPrefix: farmstead-
   # Grain: four times a house lot, for sixteen times the ground — farmland
   # is cheap and a house is not.
-  priceMinor: 16000
+  priceMinor: 1600000
   # 16 000 m²: the yard and barn, and some 15 000 m² of open ground in
   # three tracts.
   areaM2: 16000

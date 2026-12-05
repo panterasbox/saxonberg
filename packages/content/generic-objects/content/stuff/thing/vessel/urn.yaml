@@ -19,5 +19,4 @@ data:
   shortDescription: coffee urn
   keywords: [coffee, urn]
   longDescription: A tall steel coffee urn with a little spigot near its base.
-  interiorBulk: true
   interiorMaterial: /trade/cooking/idea/material/coffee

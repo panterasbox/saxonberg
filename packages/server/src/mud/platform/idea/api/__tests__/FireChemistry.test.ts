@@ -41,6 +41,9 @@ import {
   makeStuffAtPath,
 } from '../../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
+import Lamp from '../../../thing/Lamp';
+import { chargeHot } from '../../../../lib/fire/__tests__/burner-fuel';
+import type { Burner } from '../../../../lib/fire/Burner';
 
 const CO2 = '/stuff/idea/material/gas/carbon-dioxide';
 const SMOKE = '/stuff/idea/material/gas/smoke';
@@ -252,4 +255,43 @@ describe('fire chemistry — the oxygen leg, derived', () => {
     expect(amountOf(r, CO2)).toBe(0);
     expect(zone).toBeDefined();
   });
+});
+
+/**
+ * ⭐ A hung burner breathes the room's air like a standing one (thing-rows
+ * audit). A lantern hung on a wall is a fixture — never in the room's
+ * `getContents()`, and with no container of its own — so the fire tick's
+ * heat/exhaust loop and the smothering pass both passed it by: a lit lamp
+ * hung in a sealed closet put nothing into the air and never went out.
+ */
+describe('fire chemistry — a hung lamp breathes like a standing one', () => {
+  beforeEach(() => installV1QuantityMarshallers());
+  afterEach(() => {
+    ConnectionManager.get().clearAll();
+    StuffApi.clearAll();
+  });
+
+  it.each(['standing', 'hung'] as const)(
+    'a lit lamp %s in a sealed closet fills it with CO₂ and is smothered',
+    async (how) => {
+      const zone = makeStuff(() => new CartesianZone());
+      const r = room(zone, 0);
+      const lamp = makeStuff(() => new Lamp());
+      chargeHot(lamp as unknown as Stuff & Burner, 0.5);
+      if (how === 'hung') expect(r.addFixture(lamp, 'lamp:test')).toBe(true);
+      else await ContainmentApi.move(lamp, r);
+      expect(lamp.ignite().lit).toBe(true);
+      await occupy(r);
+
+      for (let i = 0; i < 5; i++) FireApi.onFireTick();
+      expect(amountOf(r, CO2)).toBeGreaterThan(0);
+      expect(lamp.isLit()).toBe(true);
+
+      // A closet whose air is mostly spent: the lamp goes out on the
+      // next tick, standing or hung.
+      r.addAtmosphereContent(CO2, 8000 * 0.4);
+      FireApi.onFireTick();
+      expect(lamp.isLit()).toBe(false);
+    },
+  );
 });

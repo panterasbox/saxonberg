@@ -1,0 +1,5 @@
+# `poll ask` by anyone but the host of a show (court D10, G2) — the
+# requirements' transcript.
+facts: {}
+says: "Only the host of a show asks a poll."
+topic: shell.error

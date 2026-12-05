@@ -13,12 +13,17 @@
  *   only acceptable number — there is no ceiling constant: any dead line
  *   fails, and `--fix` deletes them.
  * - **Arm P — pasted lines.** One `(field, value)` stated in the OWN data
- *   of three or more rows of one branch: the rows want a parent. The
+ *   of three or more rows of one branch: the rows want a parent. ⭐ When a
+ *   KIND (an abstract row) already states it, two rows are enough — the
+ *   kind and one row restating it — and the finding names the kind to
+ *   extend (place-rows D8). The
  *   fields in {@link INDIVIDUAL_FIELDS} (which one this is: names, species,
- *   words, the dossier) and `inherit: 'never'` fields are skipped. The count is LINES in such
+ *   words, the dossier; a place's coords, address and light calibration;
+ *   what a thing measures, is made of, holds and costs)
+ *   and `inherit: 'never'` fields are skipped. The count is LINES in such
  *   clusters, so a 26th field jacket raises it. A census-then-ratchet per
- *   branch: `agent` is armed; `thing`, `idea` and `place` are measured and
- *   printed until their own pass declares what is per-individual there.
+ *   branch: `agent`, `place` and `thing` are armed; `idea` is measured and
+ *   printed until its own pass declares what is per-individual there.
  *
  * Modes:
  *
@@ -61,9 +66,56 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // where it is off shift (`presence: { offShift: here }`, a sixth row);
   // without it a seatless person is out of the story.
   agent: 68,
-  thing: null,
+  // 993 (thing-rows finalize: −1, an electric light is wired in —
+  // `fixedInPlace` is `ElectricLight`'s initializer, the shop light's line
+  // dead). 994 (thing-rows W9, armed): 3,729 measured before the build. What a
+  // thing measures, is made of, holds and costs became individual (D16,
+  // −2,308); class defaults became initializers the gate reads (W8,
+  // −245 dead lines); kinds took the families (W4–W9, 29 kinds) and the
+  // parts, lumps and fuels moved class (W5–W6). What is left, and why:
+  //   - `interiorBulk` 102 and `fixedInPlace` 71 — classes whose rows do
+  //     not all agree (a `Locker` rack is movable, a `Mould` cone holds no
+  //     bulk), so a class default would change a row nobody listed (C5c);
+  //   - `discipline` 68 — 41 are shopkeeping `Stock`'s `scrum`, with
+  //     `serverPositionKeys` 27 and `businessPath` 10: a counter kind is
+  //     the idea pass's (a counter is staffed by its business);
+  //   - `gradeBand` 52, `open` 52 and `closure` 18, `on` 18 — a lid's
+  //     state, a vessel's make and a grade are this one's, per row;
+  //   - `constructionForm` 65 (woven 19, hide 15, bladed 14, knit 6, …) —
+  //     a second axis across garments and tools that already extend a
+  //     kind; single inheritance chose the slot, so the fabric repeats;
+  //   - `slotClaims` 40 — the hand (15: tools and weapons outside the
+  //     weapon kinds, and each weapon kind's own line), the torso (10:
+  //     breastplates, harness, an air tank — not vests), the head (6);
+  //   - `lifecycleState` 39 (plants), `placements` 28, `capabilities` 19,
+  //     `epoch` 16 (fishing and carpentry tools that are not edge tools),
+  //     `reserves` 15, `seasonedFraction` 14;
+  //   - a trade-field tail of ~349 lines in clusters of 3–11 (`locked`,
+  //     `lockTechnology`, `stampedTemperatureK`, `difficulty`, `onGrade`,
+  //     the mixer bottles' `category`, the plant pots' slot — farming does
+  //     not depend on the commons — and the like).
+  // Itemized in row-composition-slate § What the thing-rows build left.
+  thing: 993,
   idea: null,
-  place: null,
+  // 432 (hiring × place-rows merge): the testbed's three streets extend one
+  // abstract `street` kind, so their shared biome line counts once.
+  // 433 (place-rows W3, armed): 975 measured before the build; coords,
+  // `_address` and `ambientIntensity` became individual (−323), daylight's
+  // color moved to the sky (−97), and construction kinds + premises rows
+  // took the shared walls, roofs and windows (−122). ⭐ The kind rule (D8)
+  // changed the count rule, not a row: a line a kind states counts from
+  // two rows. What is left, and whose it is:
+  //   - `_biomePath` 222 — the biome build's (biome-normalization D2/D13);
+  //   - `ambientSource` 33 + `ambientOpening` 27 — single-room buildings
+  //     with a window: a kind is a way of building and carries no window;
+  //   - `enclosure` 29 + `roof` 28 — one layer shared across different
+  //     buildings (granite walls under another roof), single inheritance
+  //     (rooms already extending a room archetype), and the kinds' own lines
+  //     in a cluster their restaters join;
+  //   - a trade-field tail of ~94 (`fields`, `oreRow`, `legumeFraction`,
+  //     `groundSpot*`, `harbor`, `details`, …) no construction kind owns.
+  // Itemized in row-composition-slate § What the place-rows build left.
+  place: 432,
 };
 
 
@@ -102,6 +154,51 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   "competence",
   "renown",
   "dispositions",
+  // which place this is, and how bright this one is (place-rows D9):
+  // where a place sits in its zone, the address it answers to, and the
+  // noon calibration of its own light — two rooms that agree on any of
+  // these agree by coincidence, not because they share a parent
+  "coords",
+  "_address",
+  "ambientIntensity",
+  // what a thing measures, is made of, holds and costs (thing-rows D16):
+  // two jugs that weigh the same, hold the same pint of the same oil or
+  // sell at the same price agree by measurement, not because they share a
+  // parent — and a plant's growth values are where THIS one is in its life
+  "mass",
+  "dimensions",
+  "shape",
+  "length",
+  "lengthM",
+  "heightM",
+  "diameterMm",
+  "quantity",
+  "interiorCapacity",
+  "interiorAmount",
+  "_materialPath",
+  "interiorMaterial",
+  "_detailMaterialPaths",
+  "emittedIntensity",
+  "emittedColorTemperature",
+  "burnTemperatureK",
+  "maxBurnPowerW",
+  "bellowsMultiplier",
+  "fuelCapacityKg",
+  "prices",
+  // how well THIS one rests you (organism-sleep × thing-rows): the bed kind
+  // states no rest on purpose (a dorm single 1.5, a bed you bought 2.0),
+  // and a bedroll, a tub and a heap of straw at 1.4 agree by measurement
+  "restQuality",
+  // authored on every burner (lint:light-sources (g)): never a missing parent
+  "lit",
+  "growthStage",
+  "nutrientDraw",
+  "_flowering",
+  "_fruitFill",
+  "_seedSet",
+  "_vigor",
+  "_maturity",
+  "profile",
 ]);
 
 /** The three ways a line can be dead. */
@@ -122,6 +219,60 @@ export interface PastedCluster {
   field: string;
   value: string;
   rows: string[];
+  /**
+   * ⭐ The KINDS (abstract rows of this branch) whose effective data states
+   * this value — the parent the pasting rows want (place-rows D8). Empty
+   * when no kind states it yet: then the rows want one made.
+   */
+  kinds: string[];
+}
+
+/**
+ * ⭐ Whom a kind is FOR. A kind in the commons (`/stuff/…`) is anybody's;
+ * any other kind — a building's premises, a venue's staff kind — is for
+ * the rows of its own venue: its path less its leaf and, when that ends in
+ * a branch folder (`place`, `agent`, `thing`, `idea`), less that too. So
+ * the sugar house's premises is offered to the sugar house's rooms and
+ * never to Duncan Hall's (place-rows D8).
+ */
+export function kindIsFor(kind: string, row: string): boolean {
+  if (kind.startsWith("/stuff/")) return true;
+  let scope = kind.slice(0, kind.lastIndexOf("/"));
+  if (/\/(place|agent|thing|idea)$/.test(scope))
+    scope = scope.slice(0, scope.lastIndexOf("/"));
+  return row.startsWith(scope + "/");
+}
+
+/**
+ * ⭐ Every abstract row of `branch` whose EFFECTIVE data states
+ * `field: value` (canonical) and that is for `forRow` ({@link kindIsFor})
+ * — the kinds a row pasting that line could extend instead (place-rows
+ * D8).
+ */
+export function kindsStating(
+  idx: InheritanceIndex,
+  branch: string,
+  field: string,
+  value: string,
+  forRow?: string,
+): string[] {
+  const out: string[] = [];
+  for (const [path, row] of idx.rows) {
+    if (row.raw.abstract !== true) continue;
+    if (forRow !== undefined && (path === forRow || !kindIsFor(path, forRow))) continue;
+    const eff = effectiveRow(path, idx.rows, idx.rules);
+    if (eff.error || branchOf(eff.class) !== branch) continue;
+    if (!(field in eff.data)) continue;
+    if (canon(eff.data[field]) === value) out.push(path);
+  }
+  // Name the kind the value comes FROM, not every kind that inherits it
+  // (the warming hut gets its boards from the timber shed).
+  return out
+    .filter(
+      (k) =>
+        !effectiveRow(k, idx.rows, idx.rules).chain.some((a) => out.includes(a)),
+    )
+    .sort();
 }
 
 /** Key-sorted JSON — the canonical form two values are compared in. */
@@ -231,6 +382,7 @@ export function deadLines(idx: InheritanceIndex): DeadLine[] {
 /** Every arm-P cluster: one own-stated value on 3+ rows of one branch. */
 export function pastedClusters(idx: InheritanceIndex): PastedCluster[] {
   const groups = new Map<string, PastedCluster>();
+
   for (const [path, row] of idx.rows) {
     const eff = effectiveRow(path, idx.rows, idx.rules);
     if (eff.error) continue;
@@ -242,12 +394,29 @@ export function pastedClusters(idx: InheritanceIndex): PastedCluster[] {
       const v = canon(value);
       const id = `${branch}\u0000${field}\u0000${v}`;
       let g = groups.get(id);
-      if (!g) groups.set(id, (g = { branch, field, value: v, rows: [] }));
+      if (!g) groups.set(id, (g = { branch, field, value: v, rows: [], kinds: [] }));
       g.rows.push(path);
     }
   }
-  return [...groups.values()]
-    .filter((g) => g.rows.length >= 3)
+  // ⭐ A line a KIND already states is pasted from the SECOND row (the kind
+  // and one ROW restating it — not another kind, which is single
+  // inheritance choosing its one parent), not the third: the parent
+  // exists, so the first author who copies its walls is told (D8).
+  const isKind = (p: string): boolean => idx.rows.get(p)?.raw.abstract === true;
+  const kindFor = (g: PastedCluster): boolean =>
+    g.rows.some((k) => isKind(k) && g.rows.some((r) => !isKind(r) && kindIsFor(k, r)));
+  const kept = [...groups.values()].filter(
+    (g) => g.rows.length >= 3 || (g.rows.length === 2 && kindFor(g)),
+  );
+  for (const g of kept) {
+    const named = new Set<string>();
+    for (const r of g.rows) {
+      if (isKind(r)) continue;
+      for (const k of kindsStating(idx, g.branch, g.field, g.value, r)) named.add(k);
+    }
+    g.kinds = [...named].sort();
+  }
+  return kept
     .sort(
       (a, b) => b.rows.length - a.rows.length || a.field.localeCompare(b.field),
     );
@@ -486,7 +655,8 @@ export function main(argv: readonly string[] = process.argv.slice(2)): number {
     }
     const findings = mine.map(
       (c) =>
-        `${c.rows.length} rows state ${c.field}: ${c.value.length > 70 ? c.value.slice(0, 67) + "..." : c.value} — ${c.rows.join(", ")}`,
+        `${c.rows.length} rows state ${c.field}: ${c.value.length > 70 ? c.value.slice(0, 67) + "..." : c.value} — ${c.rows.join(", ")}` +
+        (c.kinds.length ? ` — extend ${c.kinds.map((k) => `\`${k}\``).join(" or ")}` : ""),
     );
     ok =
       ratchet(
@@ -495,8 +665,8 @@ export function main(argv: readonly string[] = process.argv.slice(2)): number {
         count,
         ceiling,
         findings,
-        "The same line on three or more rows wants a parent: find the kind these " +
-          "rows share, or make one. If the field is who this one is, it " +
+        "The same line on three or more rows wants a parent — on two, when a " +
+          "kind already states it: extend the kind named, or make one. If the field is who this one is, it " +
           "belongs in INDIVIDUAL_FIELDS (scripts/check-row-repeats.ts). " +
           RULE,
       ) && ok;

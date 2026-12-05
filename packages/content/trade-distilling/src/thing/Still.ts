@@ -2,7 +2,7 @@
  * Still — the distiller's station, and ⭐⭐ **the first thing in the tree
  * that is both a furnace and a vessel.**
  *
- * It was the furnace family's composition alone (`Kiln`/`Forge`'s stack —
+ * It was the furnace family's composition alone (`Firebox`'s stack —
  * a `BurnerMixin` appliance holding a steady heat, lit with `light`) plus
  * the `still` crafting capability. That was honest as far as it went and
  * it could not run: a pot still is a pot with a fire under it, and this
@@ -58,13 +58,14 @@ const StillBase = FractionatingMixin(
 );
 
 export default class Still extends StillBase {
+  // The pot. Authored capacity per row; the flag is the class's,
+  // because a still with no interior is not a still.
+  public override interiorBulk = true;
+
   constructor() {
     super();
     this.capabilities = ['still'];
     this.setKeywords(['still', 'pot-still']);
     this.setPrimaryKeyword('still');
-    // The pot. Authored capacity per row; the flag is the class's,
-    // because a still with no interior is not a still.
-    (this as unknown as { interiorBulk: boolean }).interiorBulk = true;
   }
 }

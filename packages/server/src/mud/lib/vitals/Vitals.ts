@@ -68,6 +68,8 @@ import { Seeded } from '../Seeded';
 import { METABOLIC_DEFAULTS } from '../metabolism/Metabolic';
 import type { MarkupAugmenter } from '../../api/mml';
 import { AppApi } from '../../api/app';
+import { SleepHabit, type SleepStimulus } from '../sleep/SleepHabit';
+import { VOCAL_DB } from '../message/Vocal';
 import { AppSettingKeys } from '../config/AppSettings';
 import { Charge } from '../magic/Charge';
 import type { Energized } from '../electricity/Energized';
@@ -326,7 +328,7 @@ export interface RestRead {
 }
 
 /** What woke a sleeper (sleep D3) — each has its own told line. */
-export type WakeCause = 'self' | 'shaken' | 'name' | 'harm' | 'return';
+export type WakeCause = 'self' | 'shaken' | 'name' | 'harm' | 'return' | 'disturbed';
 
 /** The answer to `fallAsleep` / `wake` (sleep D3): a refusal names its
  * reason row (`reasons/<reason>.yaml`). */
@@ -962,12 +964,23 @@ export interface Vitals {
   isSleeping(): boolean;
   /** Does this body's species sleep at all (`Species.sleeps`, default true)? */
   doesSleep(): boolean;
-  /** Fall asleep where you are — refused standing, mounted, already asleep,
-   * or by a body that does not sleep. Changes no posture. */
+  /** ⭐ Does this body's kind sleep on its feet (organism-sleep D11)? */
+  sleepsStanding(): boolean;
+  /** Fall asleep where you are — refused standing (unless its kind sleeps
+   * on its feet), mounted, already asleep, or by a body that does not
+   * sleep. Changes no posture. */
   fallAsleep(): SleepAnswer;
   /** Wake — yourself, shaken by `by`, by your name, by harm, or at a
    * return. Relieves every affliction declaring `sleep`, and narrates. */
   wake(cause: WakeCause, by?: Stuff): SleepAnswer;
+  /** ⭐ What wakes this sleeper (organism-sleep D9): the sensor delivers a
+   * stimulus — a sound's level and words, or an arrival's pace — and the
+   * body's kind decides. Wakes it (and answers true) when the stimulus does. */
+  rouse(stimulus: SleepStimulus): boolean;
+  /** ⭐ Where this body sleeps, in words (organism-sleep D11/D12) — null
+   * awake: *dozing* on its feet, *asleep on* what it rests on or its
+   * place's floor, else *asleep*. */
+  sleepWhere(): string | null;
 
   // ---------- locomotion coupling (the limp) ----------
   /**
@@ -1517,6 +1530,9 @@ function painAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
+/** The habit a body with no species row sleeps by — a person's (D8). */
+const PERSON_SLEEP_HABIT = new SleepHabit({ needH: 8, boutH: 8, depth: 'deep' });
+
 /** Numeric AppSetting read for the sleep dials, falling back to the seed. */
 function sleepDial(key: string, fallback: number): number {
   try {
@@ -1536,8 +1552,17 @@ function sleepDial(key: string, fallback: number): number {
  */
 function sleepAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   if (host === viewer || !MixinApi.isVitals(host)) return text;
-  if (!host.isSleeping() || host.getConsciousness() !== 'asleep') return text;
-  const line = 'They are asleep.';
+  if (!host.isSleeping() || host.getConsciousness() !== 'asleep') {
+    // ⭐ Awake and visibly tired (organism-sleep requirements step 13: a
+    // watchman kept up past exhaustion — `look` reads it). Weary and worse
+    // show on the body; drowsy is `assess`'s word, not the eye's.
+    const band = MixinApi.isExerting(host) ? host.sleepinessBand() : 'none';
+    if (band !== 'weary' && band !== 'exhausted') return text;
+    const line = `They are ${band}.`;
+    return text && text.length > 0 ? `${text}\n\n${line}` : line;
+  }
+  // A standing sleeper dozes (organism-sleep D11).
+  const line = host.sleepWhere() === 'dozing' ? 'They are dozing.' : 'They are asleep.';
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
@@ -2269,8 +2294,18 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     public doesSleep(): boolean {
       const self = this as unknown as Stuff;
+      // ⭐ Only a living body sleeps (found by the organism-sleep drive): a
+      // shade's species row may not be warm when its body is read, and the
+      // unread default would give the undead a night.
+      if (MixinApi.isOrganism(self) && !self.isLivingBody()) return false;
       const species = MixinApi.isOrganism(self) ? self.getSpecies() : null;
       return species ? species.doesSleep() : true;
+    }
+
+    public sleepsStanding(): boolean {
+      const self = this as unknown as Stuff;
+      const species = MixinApi.isOrganism(self) ? self.getSpecies() : null;
+      return species?.getSleepHabit()?.standing ?? false;
     }
 
     public fallAsleep(): SleepAnswer {
@@ -2284,7 +2319,10 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (this.getConsciousness() === 'asleep') return no('asleep');
       if (MixinApi.isPosed(self)) {
         const posture = self.getPosture();
-        if (posture === Postures.Stand || posture === Postures.Mounted) return no('sleep-standing');
+        // ⭐ A standing kind dozes on its feet (organism-sleep D11).
+        if (posture === Postures.Mounted || (posture === Postures.Stand && !this.sleepsStanding())) {
+          return no('sleep-standing');
+        }
       }
       // ⭐ Settle the clocks up to the moment the rates change (found by the
       // drive): nothing a sleeper does reconciles its metabolism — every body
@@ -2297,6 +2335,13 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         MessageApi.scene(self)
           .topic('self.body')
           .toSelf(Mml.compose`You fall asleep.`)
+          .toPeers(Mml.compose`${Mml.actor(self)} falls asleep.`)
+          .send();
+      } else {
+        // A body with no senses of its own (a head of stock): peers only —
+        // `toSelf` needs a Sensor (organism-sleep R5).
+        MessageApi.scene(self)
+          .topic('self.body')
           .toPeers(Mml.compose`${Mml.actor(self)} falls asleep.`)
           .send();
       }
@@ -2338,14 +2383,53 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
           .toSelf(line)
           .toPeers(Mml.compose`${Mml.actor(self)} wakes.`)
           .send();
+      } else if (cause !== 'return') {
+        MessageApi.scene(self).topic('self.body').toPeers(Mml.compose`${Mml.actor(self)} wakes.`).send();
       }
       this.pokeBodyRow();
       return { ok: true };
     }
 
+    public rouse(stimulus: SleepStimulus): boolean {
+      const self = this as unknown as Stuff;
+      if (this.getConsciousness() !== 'asleep') return false;
+      const species = MixinApi.isOrganism(self) ? self.getSpecies() : null;
+      // No species row: a person's defaults (D8) — deep.
+      const habit = species?.getSleepHabit() ?? PERSON_SLEEP_HABIT;
+      const exposure = stimulus.pace !== undefined ? PerceptionApi.motionExposure(stimulus.pace) : 0;
+      const cause = habit.wakesTo(stimulus, MixinApi.isNamed(self) ? self.getName() : null, {
+        nameDb: sleepDial(AppSettingKeys.sleepWakeNameDb, 60),
+        shoutDb: VOCAL_DB.shout,
+        exposure,
+      });
+      if (cause === null) return false;
+      return this.wake(cause).ok;
+    }
+
+    public sleepWhere(): string | null {
+      const self = this as unknown as Stuff;
+      if (!this.isSleeping() || this.getConsciousness() !== 'asleep') return null;
+      if (!MixinApi.isPosed(self)) return 'asleep';
+      if (self.getPosture() === Postures.Stand) return 'dozing';
+      const rest = self.currentRest();
+      if (rest) return `${rest.phrase} ${rest.host.getPresentation()}`;
+      const place = MixinApi.isContainable(self) ? self.getContainer() : null;
+      const floor = place && MixinApi.isAdornable(place) ? (place.getFloor() as unknown as Stuff | null) : null;
+      return floor ? `asleep on ${floor.getPresentation()}` : 'asleep';
+    }
+
     /** Integrate the body's metabolism up to now, at the old rates (sleep). */
     private settleBeforeSleepChange(): void {
       const self = this as unknown as Stuff;
+      // ⭐ The heat first (found by organism-sleep's slow clock jumps): every
+      // slice of the metabolic settle reads the core for its Q10 factor, and
+      // with the heat's stamp behind, each read PROJECTED the core from that
+      // stamp to now — the same solve, once per game-minute of the gap (470
+      // solves, ~0.5 s, for a person woken after a night unwatched). Brought
+      // current first, the core is stored and each read is the store. The
+      // heat keeps no sleep rate, so its settle here bills exactly what its
+      // next wake would.
+      if (MixinApi.isThermalRegulation(self)) self.reconcileThermalRegulation();
       if (MixinApi.isMetabolic(self)) self.reconcileMetabolism();
     }
 

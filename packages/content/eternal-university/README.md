@@ -13,5 +13,6 @@ their paths when they moved into `src/`).
 - `src/**` — the classes those rows name (`DormWarren`, `DormRoom`,
   `DormDoor`, the provision controllers, Katie, the crossing
   instruments), mirrored on the rows (the lounge convention).
-- `pack.yaml` — the `duncan-hall` group (Katie's conferred membership),
-  the two Duncan Hall title claims, and the dorm-warren boot producer.
+- `pack.yaml` — the `duncan-hall` group (the campus farm and field), the
+  two Duncan Hall title claims (held by the city's `terminus` group since
+  power-utility D21), and the dorm-warren boot producer.

@@ -82,6 +82,13 @@ export const RESET_DISPOSITIONS: Readonly<
       'front door\'s notice on the first run',
   },
   [Collections.AuthoringEvents]: { verb: 'wipe' },
+  [Collections.Ballots]: {
+    verb: 'keep',
+    because:
+      'a nightly reset must never lose the ballots of a vote still open — ' +
+      'an advisory jury may stay open for days, and its ballots are ' +
+      'counted only when it ends',
+  },
   [Collections.BankAccounts]: { verb: 'wipe' },
   [Collections.BankLedger]: { verb: 'wipe' },
   [Collections.BankSupply]: { verb: 'wipe' },
@@ -97,6 +104,12 @@ export const RESET_DISPOSITIONS: Readonly<
   },
   [Collections.ContractEvents]: { verb: 'wipe' },
   [Collections.Contracts]: { verb: 'wipe' },
+  [Collections.CourtCases]: {
+    verb: 'keep',
+    because:
+      'a nightly reset must never lose a case, a plea, a statement, a ' +
+      'verdict or a lapse; the record is the realm\'s, not the day\'s',
+  },
   [Collections.DescriptorBanks]: {
     verb: 'keep',
     because: 'pack-installed unidentified-appearance pools',
@@ -122,6 +135,13 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.ForumVotes]: { verb: 'wipe' },
   [Collections.GoogleProfiles]: { verb: 'wipe' },
   [Collections.Groups]: { verb: 'wipe' },
+  [Collections.Hires]: {
+    verb: 'keep',
+    because:
+      'a nightly reset must never lose an application, an outcome, a ' +
+      'decline\'s note or the record of who was appointed; the record is ' +
+      'the realm\'s, not the day\'s',
+  },
   [Collections.HolderSnapshots]: { verb: 'wipe' },
   [Collections.KickProfiles]: { verb: 'wipe' },
   [Collections.LocationGraph]: {
@@ -144,7 +164,8 @@ export const RESET_DISPOSITIONS: Readonly<
     verb: 'keep',
     because:
       'a nightly reset must never lift a ban, unmute anyone or lose a ' +
-      'report or an appeal; the record is the realm\'s, not the day\'s',
+      'report or a court\'s entry; the record is the realm\'s, not the ' +
+      'day\'s',
   },
   [Collections.OfficeHolders]: { verb: 'wipe' },
   [Collections.PackInstalls]: {
@@ -168,6 +189,13 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.Transcripts]: { verb: 'wipe' },
   [Collections.TwitchProfiles]: { verb: 'wipe' },
   [Collections.Users]: { verb: 'wipe' },
+  [Collections.Votes]: {
+    verb: 'keep',
+    because:
+      'a nightly reset must never lose a vote, its ballots or its totals ' +
+      '— a jury\'s advice stands beside a verdict; the record is the ' +
+      'realm\'s, not the day\'s',
+  },
   [Collections.Wiki]: { verb: 'wipe' },
   [Collections.WikiRevisions]: { verb: 'wipe' },
   [Collections.WorldState]: {

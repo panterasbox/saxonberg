@@ -1,0 +1,7 @@
+# A poll ended (`poll end`) — the requirements' transcript:
+# "Poll 4 is closed: harbor 4 · mill 2 · bridge 1."
+facts:
+  poll: number
+  tally: text
+says: "Poll {{ poll }} is closed: {{ tally }}."
+topic: system

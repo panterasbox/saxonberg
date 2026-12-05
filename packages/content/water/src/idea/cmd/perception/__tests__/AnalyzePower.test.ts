@@ -8,14 +8,19 @@
  * `generates: true` since the water build with no way for anybody to
  * find out what it makes.
  *
- * ⭐⭐ Both arms are **duck-typed**, and that is the design rather than a
- * shortcut. A grist mill lives in `trade-milling`; this pack has never
- * heard of it and must not. The question is *does this thing answer* —
- * the `FordExit` rule, which is how two packs meet over a shape with
- * neither depending on the other.
+ * ⭐⭐ Every arm narrows on a KERNEL protocol (P4), never a probed method.
+ * A grist mill lives in `trade-milling`; this pack has never heard of it
+ * and must not — it is readable because it composes the kernel's
+ * `PoweredMixin` (via `ComminutingMixin`), which is how two packs meet
+ * with neither depending on the other. A source a grid carries
+ * (`PowerSourceMixin`, power-utility W1) words itself.
  */
 
 import { WaterPoweredMixin } from '@saxonberg/server/mud/lib/supply/WaterPowered';
+import { PowerSourceMixin } from '@saxonberg/server/mud/lib/supply/PowerSource';
+import { PoweredMixin } from '@saxonberg/server/mud/lib/supply/Powered';
+import { ComminutingMixin } from '@saxonberg/server/mud/lib/craft/Comminuting';
+import type { SupplyReport } from '@saxonberg/server/mud/lib/supply/SupplyState';
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import PowerReading from '../../../reading/PowerReading';
@@ -75,16 +80,28 @@ class FakeWeir extends WaterPoweredMixin(Good) {
 }
 
 /**
- * ⭐ A mill, over the OTHER shape — and deliberately not a `GristMill`:
- * this pack must be able to read one without importing `trade-milling`,
- * which is the whole reason the reading is duck-typed.
+ * ⭐ A mill, over the kernel's comminuting protocol — and deliberately not a
+ * `GristMill`: this pack must be able to read one without importing
+ * `trade-milling`, which is the whole reason the reading narrows on a
+ * kernel mixin.
  */
-class FakeMill extends Good {
-  availablePowerW(): number {
+class FakeMill extends ComminutingMixin(Good) {
+  public override availablePowerW(): number {
     return 40000;
   }
-  throughputNow(): number {
+  public override throughputNow(): number {
     return 8.5;
+  }
+}
+
+/** A source a grid carries — it words its own reading. */
+class FakeSource extends PowerSourceMixin(Good) {
+  public override async supplyReport(_nowS: number): Promise<SupplyReport> {
+    return {
+      label: 'the tie',
+      state: null,
+      lines: ['The tie: contracted for 5 kW, carrying 0 kW now.', 'A second line.'],
+    };
   }
 }
 
@@ -172,11 +189,11 @@ describe('pointed at a MACHINE that runs on power', () => {
   });
 
   it('a mill with no water says it will not turn, rather than nothing', async () => {
-    class StoppedMill extends Good {
-      availablePowerW(): number {
+    class StoppedMill extends ComminutingMixin(Good) {
+      public override availablePowerW(): number {
         return 0;
       }
-      throughputNow(): number {
+      public override throughputNow(): number {
         return 0;
       }
     }
@@ -186,6 +203,34 @@ describe('pointed at a MACHINE that runs on power', () => {
     await analyze(mill);
     const text = said.join('\n');
     expect(text).toContain('no power reaching it');
+    expect(text).toContain('will not turn');
+  });
+});
+
+describe('pointed at a SOURCE a grid carries', () => {
+  it('⭐ prints the source\'s own report, line for line', async () => {
+    const tie = makeStuff(() => new FakeSource());
+    await ContainmentApi.move(tie as never, room as never);
+    const c = await analyze(tie);
+    expect(refusal(c)).toBeNull();
+    const text = said.join('\n');
+    expect(text).toContain('The tie: contracted for 5 kW, carrying 0 kW now.');
+    expect(text).toContain('A second line.');
+  });
+});
+
+describe('pointed at a machine that runs on power but has no rate', () => {
+  it('says what reaches it, and that it will not turn', async () => {
+    class Saw extends PoweredMixin(Good) {
+      public override availablePowerW(): number {
+        return 2000;
+      }
+    }
+    const saw = makeStuff(() => new Saw());
+    await ContainmentApi.move(saw as never, room as never);
+    await analyze(saw);
+    const text = said.join('\n');
+    expect(text).toContain('2.0 kW reaching it');
     expect(text).toContain('will not turn');
   });
 });

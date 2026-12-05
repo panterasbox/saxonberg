@@ -5,7 +5,7 @@
 # taste: `casing` is cooking's word for a sausage skin and is both a
 # material tag and a thing row there. `liner`, `tube` and `pipe` are
 # unambiguous at a wellhead and nowhere else in the realm.
-class: /platform/thing/Good
+class: /platform/thing/Part
 data:
   # ⚠ The printed name is a phrase, so it is a keyword — see bailer.yaml.
   keywords: [liner, tube, pipe, lining, "well liner", "length of well liner"]

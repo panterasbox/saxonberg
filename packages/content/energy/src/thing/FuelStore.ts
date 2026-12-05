@@ -64,11 +64,8 @@ export default class FuelStore
 
   static fieldMeta: FieldMeta = {};
 
-  public constructor() {
-    super();
-    // A town's oil store is not carried off. A row may still override.
-    this.fixedInPlace = true;
-  }
+  // A town's oil store is not carried off. A row may still override.
+  public override fixedInPlace = true;
 
   public override async onCreate(context?: unknown): Promise<void> {
     await super.onCreate(context);

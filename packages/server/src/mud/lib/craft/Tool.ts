@@ -81,6 +81,13 @@ export interface Tooled {
    * read the cones exactly as the novice did).
    */
   getDiscipline(): string;
+  /**
+   * ⭐ The tool's own act when a working has used it — a craft's used tools,
+   * a manual-build step's instrument. What a use leaves on a tool is the
+   * tool's to say; the default leaves nothing (a hammer keeps nothing of the
+   * work but its wear, which is `DurableMixin`'s).
+   */
+  afterUse(): void;
 }
 
 export function ToolMixin<TBase extends MixinConstructor>(Base: TBase) {
@@ -135,6 +142,12 @@ export function ToolMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /** The craft this tool's finer use draws on; `''` = none. See {@link Tooled.getDiscipline}. */
     public discipline = '';
+
+    /**
+     * @hook The tool's own act when a working has used it. Default: nothing.
+     * A `KitchenTool` overrides it: what it worked on dirties it.
+     */
+    afterUse(): void {}
 
     getDiscipline(): string {
       return this.discipline;

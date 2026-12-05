@@ -15,7 +15,6 @@ data:
   register: definite
   _biomePath: /stuff/idea/biome/outdoor/meadow
   ambientIntensity: 40000
-  ambientColorTemperature: 5800
   legumeFraction: 0.4
   longDescription: |
     Thin stony ground above the yard, open to the wind, the soil a hand's depth over rock.

@@ -24,7 +24,6 @@ data:
   ambientSource: sky
   ambientOpening: windows
   ambientIntensity: 10000
-  ambientColorTemperature: 5000
   longDescription: |
     A long shed with a floor of black, burnt moulding sand, lit by a row of high windows gone grey with dust. Flasks are stacked against the back wall in two-handled pairs, and a low brick core oven stands beside the door to the smelter, its iron door scorched brown.
 

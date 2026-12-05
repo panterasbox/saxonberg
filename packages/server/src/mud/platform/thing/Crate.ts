@@ -7,7 +7,7 @@
  * a crate is open, so the crafting gather walk descends into it and a
  * bartender's `press` finds the limes. `Chattel` rides `Thing`.
  *
- * The discrete sibling of `Bottle`: a bottle is a bulk holder at target,
+ * The discrete sibling of `Package`: a bottle is a bulk holder at target,
  * a crate is a count of things at target.
  */
 

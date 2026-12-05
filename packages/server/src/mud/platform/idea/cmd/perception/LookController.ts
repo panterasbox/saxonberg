@@ -947,7 +947,11 @@ export default class LookController extends CommandController<LookModel> {
       const status = target.getStatus();
       if (status) parts.push(status);
     }
-    if (MixinApi.isPosed(target)) {
+    // ⭐ A sleeper says where it sleeps (organism-sleep D11/D12): on its
+    // bed, on the floor, or dozing on its feet.
+    const where = MixinApi.isVitals(target) ? target.sleepWhere() : null;
+    if (where) parts.push(where);
+    else if (MixinApi.isPosed(target)) {
       const posture = target.getPosture();
       // ⚠ The stored value is the VERB form (`Postures.Stand` = 'stand'):
       // comparing to 'standing' never matched, and every person card said
@@ -955,10 +959,6 @@ export default class LookController extends CommandController<LookModel> {
       const rest = target.currentRest();
       if (rest) parts.push(`${rest.phrase} ${rest.host.getPresentation()}`);
       else if (posture && posture !== Postures.Stand) parts.push(posture);
-    }
-    // ⭐ Asleep where no bed says it (sleep S5) — on the floor, in a chair.
-    if (MixinApi.isVitals(target) && target.isSleeping() && target.getConsciousness() === 'asleep' && !parts.some((p) => p.startsWith('asleep'))) {
-      parts.push('asleep');
     }
     if (MixinApi.isEngaged(target)) {
       // The engagement's type is its activity, written as words.

@@ -893,7 +893,7 @@ suite('3. each protected act refuses another player, with nothing but the object
   it('3e. hiring past the criteria', async () => {
     // The general store's hand wants two settled gigs; a newcomer has none.
     const p = await player('cliq-hire', STORE);
-    const r = await act(p, 'job apply hand');
+    const r = await act(p, 'job apply for hand');
     expect(r.status, notesOf(r)).not.toBe('ok');
     expect(await r.said(), 'the refusal names the number short').toMatch(/gig/i);
   }, 120_000);

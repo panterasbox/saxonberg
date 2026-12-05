@@ -10,7 +10,6 @@ data:
   alternateNames: [road, reach, street]
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 600
-  ambientColorTemperature: 5800
   longDescription: |
     The made road gives out here into graded dirt, and past that the lane peters out into stakes and grass — the survey ran on ahead of the building. Where a lot along this reach has been taken there is a gate and, behind it, somebody's roof; everything else is numbers on stakes and string gone slack between them.
   details:

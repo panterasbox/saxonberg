@@ -6,6 +6,5 @@ data:
   keywords: [tub, gut, guts, offal]
   longDescription: >-
     A half-barrel by the wall, black with old blood, waiting on the cart.
-  fixedInPlace: true
   _materialPath: /world/terminus/wharfside/knackers/idea/material/knackers-muck
   mass: 60

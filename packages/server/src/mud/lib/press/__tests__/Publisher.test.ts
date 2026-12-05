@@ -28,6 +28,7 @@ import { Mixins } from '../../mixin';
 import { RELEASE_VISIBILITIES } from '../Publisher';
 import type { ParcelOwner } from '../../parcel/ParcelRecord';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { installRecordTestDb } from '../../persistence/__tests__/record-test-db';
 import type { Stuff } from '../../stuff/Stuff';
 import type { Employed } from '../../employment/Employed';
 
@@ -79,6 +80,9 @@ describe('the publishing entitlement', () => {
     StuffApi.clearAll();
     ShadowApi._clearAllForTesting();
     CompactApi._resetOfficeRegistryRefForReload();
+    // ⭐ A person appoints to this office, so an appointment keeps a hiring
+    // record (hiring W3, D1) — in memory here.
+    installRecordTestDb();
   });
 
   afterEach(() => {
@@ -106,18 +110,18 @@ describe('the publishing entitlement', () => {
 
     // Once they appoint THEMSELVES, they may publish — as a
     // position-holder, which is how anyone earns it.
-    org.appoint(member as unknown as Stuff, DIRECTOR);
+    await org.appoint(member as unknown as Stuff, DIRECTOR);
     expect(org.allowsPublishingBy(member)).toBe(true);
   });
 
-  it('the entitlement matrix: publishing holder, other holder, stranger', () => {
+  it('the entitlement matrix: publishing holder, other holder, stranger', async () => {
     const org = makePressOffice();
     const director = makeAvatar('director');
     const clerk = makeAvatar('clerk');
     const stranger = makeAvatar('stranger');
 
-    org.appoint(director as unknown as Stuff, DIRECTOR);
-    org.appoint(clerk as unknown as Stuff, CLERK);
+    await org.appoint(director as unknown as Stuff, DIRECTOR);
+    await org.appoint(clerk as unknown as Stuff, CLERK);
 
     expect(org.allowsPublishingBy(director)).toBe(true);
     // A position-holder — just not a publishing one.
@@ -126,22 +130,22 @@ describe('the publishing entitlement', () => {
     expect(org.allowsPublishingBy(null)).toBe(false);
   });
 
-  it('an empty publishingPositions list means ANY position, not anybody', () => {
+  it('an empty publishingPositions list means ANY position, not anybody', async () => {
     const org = makePressOffice();
     org.publishingPositions = [];
     const clerk = makeAvatar('clerk');
     const stranger = makeAvatar('stranger');
-    org.appoint(clerk as unknown as Stuff, CLERK);
+    await org.appoint(clerk as unknown as Stuff, CLERK);
 
     expect(org.allowsPublishingBy(clerk)).toBe(true);
     // You still have to hold a position.
     expect(org.allowsPublishingBy(stranger)).toBe(false);
   });
 
-  it('refuses an organization that does not publish at all', () => {
+  it('refuses an organization that does not publish at all', async () => {
     const org = makePressOffice();
     const director = makeAvatar('director');
-    org.appoint(director as unknown as Stuff, DIRECTOR);
+    await org.appoint(director as unknown as Stuff, DIRECTOR);
     expect(org.allowsPublishingBy(director)).toBe(true);
 
     // A bare organization — no PublisherMixin — refuses everyone (the

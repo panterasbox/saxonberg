@@ -396,19 +396,21 @@ listed and claimable by its id.
 
 > Full treatment: [credit.md](./credit.md).
 
-The `contracts` collection now carries four **kinds** — `gig` (this doc's
-work-contract), `loan`, `note`, `unclaimed` — on one row shape:
+The `contracts` collection now carries five **kinds** — `gig` (this doc's
+work-contract), `loan`, `note`, `unclaimed`, `arrears` (an unpaid power
+bill, power-utility D12 — [credit.md](./credit.md)) — on one row shape:
 `ContractRecord.kind`, `issuer`/`holder` parties, `terms: CreditTermsData`
 (`rung: note|opening|1|2`, `ratePerGameYear`, `share`, `security:
 inventory|account|none`, `principalMinor`, `windowAdvanceMinor`,
 `dischargeOnFirstWage`, `dischargeAfterGameDays`), and stamp-forward
 accrual on `owedMinor/owedStampS` (`(1 + r)^Δyears`, a game-year 360
 game-days). Events: `advanced · repaid · discharged · defaulted ·
-repossessed · recovered · escheated · reclaimed`. The face on
+repossessed · recovered · escheated · reclaimed · unpaid`. The face on
 `ContractApi`: `issueLoan`, `openingAdvance(businessKey)`,
 `issueNote(memberKey)`, `repaymentSplitsFor`, `recordRepayment`,
 `reconcileLoans`, `reconcileNotes`, `onWageLanded`, `recoverNote`,
-`writeUnclaimed`, `reclaimUnclaimed`, `windowDefaultRate`,
+`writeUnclaimed`, `reclaimUnclaimed`, `writeArrears`, `arrearsOwed`,
+`windowDefaultRate`,
 `treasuryPaper`, `instrumentsOf`. Every instrument has a **paper** —
 the `instrument` document kind under the party's own `papers/`
 (`/home/<key>/papers/arrival-note`, `<business>/papers/<id>`), written

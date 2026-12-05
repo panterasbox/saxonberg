@@ -311,3 +311,28 @@ mana charge's rate is **posted by the supply's owner** rather than derived from 
 **paid to that owner** rather than to the departure operator; a supply (bay cell, main, contact) carries
 its owner. AC13's *two gates, two prices* survives in a new form — by who supplies, at their price.
 Code work, unscheduled.
+
+## ⭐⭐ The TPA's words, and knowing a trip's needs before you go (2026-12-03) **[DECIDED — the owner]**
+
+Raised writing the first-hour guide (`guide:getting-around`). The owner: *"I dont really care for the 'register' verb it
+feels very unintuitive. register what? like until you get denied you wouldn't even know you need a credential … we
+dont want people finding about this for the first time when they're denied we want them to know what trips require what
+and plan for it."*
+
+1. **`teleport` stays one verb — the act** (one verb per act; the `scry` precedent). A network, a spell or a wand is a
+   means behind the same word, each resolving the destination its own way.
+2. ⭐ **The Teleport Authority's transactions are subcommands of its noun, `tpa`** (the owner: *"whats wrong with
+   'tpa'"* — it names the institution, as `house`, `job` and `mod` do; *terminal* names only a machine):
+   - **`tpa`** — standing at a terminal: its departures board (what bare `teleport` reads today moves here — the board
+     is the Authority's);
+   - **`tpa register`** — the on-foot case: an explicit act at the machine writes this stop onto your pass (replaces the
+     bare `register`, which said nothing about what was registered).
+3. ⭐ **Arriving by the network registers the stop** — the owner: arriving on foot and being registered *"didn't feel
+   right … but if you're arriving via TPA travel then thats better."* You engaged the terminal to get there.
+4. ⭐ **The board shows what each trip needs, before you go** — for every stop: **the fare**, **whether you can go**
+   (registered ✓ · not yet ✗ — reach it once, on foot or by another route), and **anything else it needs** (a pass, a
+   carrier). Planning a trip is reading the board; nobody learns a requirement by being refused. `route` shows the same
+   for any hop in a plan.
+5. **The born-with floor stands** (the lounge, the city's arrival terminal, the paid starter destination), so a fresh
+   player can get out and home.
+6. **A go-live build item** — the guide's page 4 is written against this.

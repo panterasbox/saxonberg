@@ -1,0 +1,6 @@
+# `power enroll` on a premises already enrolled in its utility's demand
+# response (power-utility S19).
+facts:
+  premises: text
+says: "{{ premises }} is already enrolled."
+topic: self.holding

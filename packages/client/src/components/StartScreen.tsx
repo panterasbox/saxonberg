@@ -94,6 +94,7 @@ import {
 } from "./front/Bands";
 import { Latest } from "./front/Latest";
 import { ComingUp } from "./front/ComingUp";
+import { Hiring } from "./front/Hiring";
 import { Archive } from "./front/Archive";
 import { Conduct } from "./front/Conduct";
 import { ModerationLog } from "./front/ModerationLog";
@@ -470,9 +471,9 @@ export const StartScreen: React.FC = () => {
               <FoldLeft>
                 <section aria-labelledby="fp-asks">
                   <FrontHeading id="fp-asks">What you&apos;re signing up for</FrontHeading>
-                  {/* ⚠ No chamber has a block: Make's and Fund's have no
-                      source yet, and Play's left with demand (demand-slate)
-                      — absent, never a sample. */}
+                  {/* ⭐ Make's block is the hiring hall (hiring D16), real or
+                      absent; Fund's has no source yet, and Play's left with
+                      demand (demand-slate) — absent, never a sample. */}
                   <ChamberList data-testid="chambers">
                     {FRONT_CHAMBERS.map((c) => (
                       <ChamberRow key={c.n}>
@@ -485,9 +486,10 @@ export const StartScreen: React.FC = () => {
                             <strong>{c.lead}</strong>
                             {c.rest}
                           </ChamberText>
-                          {/* ⭐ The chambers' blocks (Make's hiring, Fund's
-                              goals, Play's demand) have no source yet and
-                              stay absent — real or absent. */}
+                          {/* ⭐ Make's block: the hiring hall (hiring D16).
+                              Fund's goals and Play's demand have no source
+                              yet and stay absent — real or absent. */}
+                          {c.name === "Make" ? <Hiring /> : null}
                         </ChamberBody>
                       </ChamberRow>
                     ))}

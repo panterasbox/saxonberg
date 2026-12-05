@@ -52,6 +52,13 @@ settings:
   - key: light.sky.noonLux
     value: "80"
 
+  # ⭐ The color of daylight, Kelvin (place-rows build). One value for the
+  # realm: every place the sky lights — the yard and the window-lit room
+  # beside it — reads this, and no row states its own (`lint:light-sources`
+  # refuses one). 5800 is a bright overcast-to-clear noon sky.
+  - key: light.sky.colorK
+    value: "5800"
+
   # The minimum colour depth (deepest single-channel absorption, 0..1) at
   # which `look` tells you the room's light is tinted. A faint cast is not
   # worth a sentence; a stained pane lands well past 0.25. Playtest dial.

@@ -26,7 +26,7 @@
  * - An assignment she never takes up, and a hail, lapse after twelve hours
  *   (grain).
  *
- * A fixture (its rows author `fixedInPlace: true`): a path-string `props:`
+ * A fixture (fixed in place by the class): a path-string `props:`
  * entry stands it up through `StuffApi.singleton`, the same call its harbor
  * makes (`book:`), and the harbor's first use loads its record. `read book`
  * reads today's page (it bears marks); `look book` shows it too.
@@ -36,6 +36,7 @@
  * the office answers `pay office` with the same bills).
  */
 
+import { BankingApi, Money } from '@saxonberg/server/mud/api/banking';
 import Good from '@saxonberg/server/mud/platform/thing/Good';
 import { PayableMixin, type Bill } from '@saxonberg/server/mud/lib/banking/Payable';
 import { MarkedMixin } from '@saxonberg/server/mud/lib/description/Marked';
@@ -108,6 +109,8 @@ export interface BerthBookRecord {
 }
 
 export default class HarborBook extends MarkedMixin(PayableMixin(Good)) {
+  public override fixedInPlace = true;
+
   /** ⭐ The harbormaster's call is made at the book. */
   static commandContributions: CommandContributions = {
     peers: ['system/transport/cmd/harbor/berth.yaml'],
@@ -317,7 +320,7 @@ export default class HarborBook extends MarkedMixin(PayableMixin(Good)) {
       if (r.sinceS === null) return `${r.name}: given ${quay}, coming in.`;
       if (harbor === null) return `${r.name}: alongside ${quay}.`;
       const owed = harbor.duesOwedIn(this, r.ship, nowS);
-      return owed > 0 ? `${r.name}: alongside ${quay}, ${owed} in dues owing.` : `${r.name}: alongside ${quay}, dues paid.`;
+      return owed > 0 ? `${r.name}: alongside ${quay}, ${Money.of(owed, BankingApi.compactCurrency()).render()} in dues owing.` : `${r.name}: alongside ${quay}, dues paid.`;
     });
     // ⭐ Who was sent to the roads, and why — the harbormaster names them from here.
     for (const h of this.roadsHails(nowS)) lines.push(`${h.name}: sent to the roads — ${h.words}`);

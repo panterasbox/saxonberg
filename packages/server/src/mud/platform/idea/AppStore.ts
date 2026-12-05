@@ -35,7 +35,7 @@ export interface StoreApp {
   key: string;
   /** The `App` row a line installs. */
   path: string;
-  /** The price, in minor units of the compact currency; 0 when free. */
+  /** The price, in whole zorkmids (`z`) of the compact currency; 0 when free. */
   price: number;
   /** How it is sold. */
   license: LicenseKind;

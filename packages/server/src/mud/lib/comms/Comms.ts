@@ -306,7 +306,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       // ⭐ The admission question (moderation-go-live D2): a DM lands at no
       // place and no channel, so only a realm-wide act covers it; one
       // recipient is a private line.
-      if (MixinApi.isModerated(operator)) {
+      if (MixinApi.isCitizen(operator)) {
         const refused = operator.expressionRefusal({
           kind: "speech",
           node: new ModerationNode("realm"),

@@ -1,0 +1,34 @@
+# Terminus Power — the city's utility, a business of the city
+# (power-utility D13).
+#
+# ⭐ It sells what the Terminus main carries. Its rate MOVES: whatever the
+# marginal source on the main costs, plus its margin — so with the aqueduct
+# house carrying the city it is 0.03 + 0.12 = 0.15 zorkmids a kWh, and in a
+# dry week, with the up-country intertie taking up the difference, 0.08 +
+# 0.12 = 0.20. The grid finds this row by its branch, as it finds a feeder,
+# and stands it up as it compiles.
+class: /system/energy/idea/Utility
+data:
+  name: Terminus Power
+  # City-run: the committee over the city's ground.
+  appointingAuthority:
+    kind: committee
+    parcel: /world/terminus
+  # Its rate moves — the class's default pricing, so no line states it.
+  margin: 0.12
+  feeders: [terminus-main]
+  # ⭐ Its shedding order: the default classes (arrears, commercial,
+  # domestic, the street lights, industrial), then the infirmary last —
+  # named, so it leaves its class. Last, never immune: at zero supply it
+  # goes dark with everything else.
+  order: [/world/terminus/infirmary]
+  banksAt: goodkin
+  # ⭐ Where its house is kept: the up-country intertie, where the city's
+  # import is metered — so whoever holds the city's committee keeps the
+  # house there (`house book`: its power lines, its receivables). The harbor
+  # works' precedent (a city department operating from its works). Not the
+  # aqueduct house: it stands on the Wharfside bank, which the harbor works
+  # already operates, and one place keeping two of the city's houses would
+  # make every `house` there ask which.
+  operatingLocations:
+    - /world/terminus/goods-yards/thing/intertie

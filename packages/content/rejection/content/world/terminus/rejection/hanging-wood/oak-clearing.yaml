@@ -12,7 +12,6 @@ data:
   _biomePath: /stuff/idea/biome/outdoor/woodland
   # Lit — a clearing, the canopy open over it. 3500 lm over 100 m² is 35 lux.
   ambientIntensity: 3500
-  ambientColorTemperature: 5800
   longDescription: |
     The ride opens out into a clearing where the canopy has been let go, and the light comes all the way down. The oaks here are the old ones — grey-barked, wide-crowned, the biggest of them with a girth that would take three men to link hands round, and a spread that shades half the clearing by itself. Somebody set out a panel of hazel under it once, in rows, and it has been cut and has come back more times than anybody has counted.
 

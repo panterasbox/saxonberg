@@ -13,5 +13,4 @@ data:
   longDescription: |
     A dented tin can with a long spout and a wire handle, sized for reaching over a windowsill without soaking the sill.
   _materialPath: /stuff/idea/material/alloy/steel
-  interiorBulk: true
   interiorCapacity: 2

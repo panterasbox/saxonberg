@@ -9,6 +9,5 @@ data:
   shortDescription: tin colander
   keywords: [tin, colander, sieve, strainer]
   longDescription: A battered tin colander, its bowl pierced by a hundred little holes.
-  interiorBulk: true
   interiorCapacity: 0.5
   closure: open

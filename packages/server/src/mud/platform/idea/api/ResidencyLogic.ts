@@ -418,9 +418,12 @@ function rollBlessing(
 }
 
 /**
- * The templates the spawn table may draw from — every template row that
- * authors a `regionTarget` beside its `censusKey`: a row saying *I appear
- * from nothing, this many to a region*. (`censusKey` alone is the good's
+ * The templates the spawn table may draw from — every CONCRETE template
+ * row whose effective data (its `extends:` chain folded in, as
+ * `Template.findWhereDataHas` returns it) carries a `regionTarget` beside
+ * its `censusKey`: a row saying *I appear from nothing, this many to a
+ * region*. A kind that states both (the wand kind) is reached through its
+ * children and never drawn itself. (`censusKey` alone is the good's
  * kind bucket — a consign ask reads it — and spawns nothing.)
  *
  * ⚠ Two sources retired in the scan sweep's review (2026-10-15):
@@ -439,6 +442,10 @@ async function collectSpawnCandidates(): Promise<SpawnCandidate[]> {
   const rows = await Template.findWhereDataHas('censusKey');
   const circulatingClass = new Map<string, boolean>();
   for (const tpl of rows) {
+    // A kind is inherited, never cloned (`StuffApi.clone` refuses
+    // `abstract-row`): the query returns it beside the children that
+    // inherit its `censusKey`, and drawing it would stop the region's loop.
+    if (tpl.isAbstract()) continue;
     const data = tpl.data;
     const censusKey = typeof data.censusKey === 'string' ? data.censusKey : '';
     if (censusKey.length === 0 || !tpl.class) continue;

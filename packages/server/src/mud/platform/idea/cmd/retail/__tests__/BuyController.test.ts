@@ -21,7 +21,7 @@ import ChattelRegistry from "../../../ChattelRegistry";
 import { EmploymentApi } from "../../../../../api/employment";
 import BusinessEntity from "../../../Business";
 import { ChattelApi } from "../../../../../api/chattel";
-import { Currency, BankingApi, Money } from "../../../../../api/banking";
+import { Currency, BankingApi } from "../../../../../api/banking";
 import { ContainmentApi } from "../../../../../api/containment";
 import { StuffApi } from "../../../../../api/stuff";
 import { ExecutionContextApi } from "../../../../../api/execution-context";
@@ -236,7 +236,7 @@ describe("BuyController — buy that stamps", () => {
     // Fund the patron.
     await asOwner(giver, () => BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency()));
     const cash = await asOwner(giver, () =>
-      BankingApi.issueCash(giver as never, Money.of(300, BankingApi.compactCurrency())),
+      BankingApi.issueCash(giver as never, BankingApi.money(300)),
     );
     await asOwner(giver, () => bank.deposit(cash as never));
     const storeAcct = await makeStoreBusiness();
@@ -255,7 +255,7 @@ describe("BuyController — buy that stamps", () => {
     expect(torch.getContainer()).toBe(giver);
     const owner = await torch.chattelOwner();
     expect(owner).toEqual({ kind: "player", templatePath: "/platform/agent/Avatar/pat" });
-    expect(BankingApi.balanceOf(storeAcct).minor).toBe(5);
+    expect(BankingApi.balanceOf(storeAcct).minor).toBe(500);
     expect(stock.onHand(TORCH)).toBe(0);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
@@ -273,7 +273,7 @@ describe("BuyController — buy that stamps", () => {
     }, BANK);
     await asOwner(giver, () => BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency()));
     const cash = await asOwner(giver, () =>
-      BankingApi.issueCash(giver as never, Money.of(300, BankingApi.compactCurrency())),
+      BankingApi.issueCash(giver as never, BankingApi.money(300)),
     );
     await asOwner(giver, () => bank.deposit(cash as never));
     const storeAcct = await makeStoreBusiness();
@@ -303,7 +303,7 @@ describe("BuyController — buy that stamps", () => {
     const bought = giver.getContents().filter((c) => c !== card);
     expect(bought).toHaveLength(1);
     expect((bought[0] as unknown as Stave).getQuantity()).toBe(1);
-    expect(BankingApi.balanceOf(storeAcct).minor).toBe(2);
+    expect(BankingApi.balanceOf(storeAcct).minor).toBe(200);
 
     // ⚠ A bought piece is TITLED, and a titled lot does not merge — the
     // second stave arrives as its own piece beside the first.
@@ -338,7 +338,7 @@ describe("BuyController — buy that stamps", () => {
     ContainmentApi.move(heap as never, stock as never);
     // One coin — short of the 2-coin price, so this is "can't cover".
     await asOwner(giver, () =>
-      BankingApi.issueCash(giver as never, Money.of(1, BankingApi.compactCurrency())),
+      BankingApi.issueCash(giver as never, BankingApi.money(1)),
     );
     const ctx = makeContext(giver, loc, stock);
     await asOwner(giver, () =>
@@ -401,7 +401,7 @@ describe("BuyController — buy that stamps", () => {
     ContainmentApi.move(giver as never, loc as never);
     // Coin on hand, no card.
     const coins = await asOwner(giver, () =>
-      BankingApi.issueCash(giver as never, Money.of(20, BankingApi.compactCurrency())),
+      BankingApi.issueCash(giver as never, BankingApi.money(20)),
     );
     void coins;
     const storeAcct = await makeStoreBusiness();
@@ -422,7 +422,7 @@ describe("BuyController — buy that stamps", () => {
       kind: "player",
       templatePath: "/platform/agent/Avatar/cash",
     });
-    expect(BankingApi.balanceOf(storeAcct).minor).toBe(5);
+    expect(BankingApi.balanceOf(storeAcct).minor).toBe(500);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 
@@ -444,7 +444,7 @@ describe("BuyController — buy that stamps", () => {
     }, BANK);
     await asOwner(giver, () => BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency()));
     const cash = await asOwner(giver, () =>
-      BankingApi.issueCash(giver as never, Money.of(300, BankingApi.compactCurrency())),
+      BankingApi.issueCash(giver as never, BankingApi.money(300)),
     );
     await asOwner(giver, () => bank.deposit(cash as never));
     const storeAcct = await makeStoreBusiness();
@@ -461,7 +461,7 @@ describe("BuyController — buy that stamps", () => {
     expect(pot.getContainer()).toBe(giver);
     const owner = await (pot as unknown as Stuff & Chattel).chattelOwner();
     expect(owner).toEqual({ kind: "player", templatePath: "/platform/agent/Avatar/gardener" });
-    expect(BankingApi.balanceOf(storeAcct).minor).toBe(8);
+    expect(BankingApi.balanceOf(storeAcct).minor).toBe(800);
     expect(stock.onHand(POT)).toBe(0);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
     // …and it is a working pot, not a prop: empty of soil, one plant slot.

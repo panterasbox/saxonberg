@@ -11,7 +11,6 @@ data:
   _biomePath: /stuff/idea/biome/outdoor/woodland
   # Lit — the edge of the canopy, half sky.
   ambientIntensity: 5000
-  ambientColorTemperature: 5800
   longDescription: |
     The tussock gives out and the hill goes up into trees — hazel and thorn first, in a scrub you could push through anywhere, and behind it the real wood, oak and ash, standing up the slope in the shade of itself. A ride goes in, wide enough for a sledge, worn to bare earth by everything that has come down it.
 

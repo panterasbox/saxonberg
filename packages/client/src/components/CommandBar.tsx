@@ -699,7 +699,16 @@ export function CommandBar({
     }
     const draft = promptDrafts[activeSlot] ?? '';
     switch (activeEntry.kind) {
-      case 'text':
+      case 'text': {
+        // ⭐ An empty Enter at a text prompt is SENT (hiring W6) and the
+        // server decides what it means: a prompt with a validate gets the
+        // empty string (an optional question's *press enter to skip*, a
+        // required one re-asked), and one without stays open — the bar
+        // never decides for it.
+        onSendPromptResponse(activeEntry.promptId, draft);
+        setDraft(activeSlot, '');
+        return;
+      }
       case 'compose': {
         if (!draft) return;
         onSendPromptResponse(activeEntry.promptId, draft);
@@ -935,7 +944,7 @@ export function CommandBar({
   return (
     <BarContainer $promptMode={promptMode}>
       {promptMode && activeEntry?.label ? (
-        <PromptContext>{activeEntry.label}</PromptContext>
+        <PromptContext data-testid="prompt-question">{activeEntry.label}</PromptContext>
       ) : null}
 
       {hasChips || hasValidationError ? (

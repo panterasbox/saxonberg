@@ -353,7 +353,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     body: string,
     opts?: { anonymous?: boolean },
   ): Promise<void> {
-    if (MixinApi.isModerated(speaker)) {
+    if (MixinApi.isCitizen(speaker)) {
       const refused = speaker.expressionRefusal({
         kind: 'speech',
         node: new ModerationNode(`channel:${channel._id ?? channel.name}`),
@@ -375,7 +375,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
    * realm-wide act covers it; two people alone are a one-to-one DM.
    */
   public postAdHoc(speaker: Stuff, ad: AdHocChannel, body: string): void {
-    if (MixinApi.isModerated(speaker)) {
+    if (MixinApi.isCitizen(speaker)) {
       const refused = speaker.expressionRefusal({
         kind: 'speech',
         node: new ModerationNode('realm'),

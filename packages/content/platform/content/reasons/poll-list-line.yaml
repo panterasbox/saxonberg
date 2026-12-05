@@ -1,0 +1,10 @@
+# One open poll (`poll`) — the requirements' transcript:
+# "  4  What should we build next week?   harbor 4 · mill 2 · bridge 1", and
+# for an advisory jury (no tally — hidden until it closes):
+# "  3  Case 7 — uphold, lift, or vary?   (advisory jury · tallies hidden until close)".
+facts:
+  poll: number
+  question: text
+  tally: text?
+says: "  {{ poll }}  {{ question }}   {% if tally %}{{ tally }}{% else %}(advisory jury · tallies hidden until close){% endif %}"
+topic: system

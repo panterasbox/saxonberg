@@ -1,5 +1,7 @@
 # Go-live slate — what the owner needs to stream from their own platform
 
+> **Maturity:** designed · 2026-12-03 (each topic graded where it is designed; § 6 Court + § 12 Polls built in MR !774 → [court.md](../../subsystems/court.md), [votes.md](../../subsystems/votes.md))
+
 > **Status: DESIGNING** (opened 2026-11-29). The single index for going live: every need, what ships, what is designed
 > elsewhere, what is missing, and the owner's priority. Each topic is designed here one at a time and points out to the
 > slate that owns it. Feeds [demand-slate § 6b](../society/demand-slate.md) (the build order) and the roadmap.
@@ -30,14 +32,14 @@ all."* The reality of launch: **no viewers to start**, so the stream's value is 
 | 2 | **Ticker content** — fresh, varied, never the same lines on repeat; arbitrary lines; presets | ⭐ critical — *"any and all ticker content"* | here; broadcast-ready-slate | to design |
 | 3 | **Alerts** — platform + game events, sounds, the interrupt; Streamlabs assets | for go-live | here; broadcast-ready-slate § Alerts | to design |
 | 4 | **Moderation go-live + automod** — the four tools, and an automod system that includes the slur filter | for go-live | moderation-slate § 19, § 25 | ✅ shipped MR !755 |
-| 5 | **Hiring mods** — review applications, follow-up, hire, onboard, fire | for go-live | moderation-slate § 25c–g | partly designed |
-| 6 | **Court** — the owner as sole judge and clerk: docket, summons, court-day overlay, verdict | for go-live | moderation-slate § 14a | partly designed |
+| 5 | **Hiring mods** — review applications, follow-up, hire, onboard, fire | for go-live | moderation-slate § 25c–g | ✅ SHIPPED (MR !766) — ads, applications, the Moderators' Guild, the constable and show-moderator seats → [employment.md](../../subsystems/employment.md) |
+| 6 | **Court** — the owner as sole judge and clerk: docket, summons, court-day overlay, verdict | for go-live | moderation-slate § 14a | ✅ BUILT (MR !774) — the case filed in the act (`--propose`), plead/contest/decide by the jury pool, lapse, reversal rates, Court Day + the verdict line; `conduct appeal` retired ([court.md](../../subsystems/court.md)) |
 | 7 | **The night before** — the rundown into the game, the chapter button, the MCP as the prep agent's hands | for go-live | shows/README; game-mcp-slate | to design |
 | 8 | **Donations and goals** — the goal bar fed by the offering; the money panel on the real feed | for go-live | giving-slate (build 0b) | designed |
 | 9 | **Giving back** — a show purse, rewards for being in the game, a standing reserve (held) | for go-live | here; standing-mint-slate Open 4 | to design |
 | 10 | **Go-live notifications** (Discord, socials) | soon after go-live | here | to design |
 | 11 | **Title and category sync** to Twitch / YouTube from `program` | soon after go-live | here | to design |
-| 12 | **Polls** (also court day's advisory jury) | soon after go-live | here | to design |
+| 12 | **Polls** (also court day's advisory jury) | soon after go-live | here | ✅ BUILT (MR !774) — one vote substrate (`Vote`/`Ballot`, secret or public) for the show, the jury and the legislature later; `poll ask` host-only until votes become a Subject surface ([votes.md](../../subsystems/votes.md)) |
 | — | **Raids and shoutouts** | later — *"raiding without any viewers is pointless"* | — | parked |
 | — | **Music** | not ours — *"I'll deal with the music on my end"* | — | out |
 
@@ -196,6 +198,25 @@ nothing is built.
    than hides past the slur list · new-account limits for the first hour · a few clip marks per viewer per show · alerts
    the same size whatever the amount · the show purse pays giveaways, small (about 5–10z — the door, not the prize).
 
+8. ⭐ **The channels at launch** (2026-12-03, the owner):
+   - **Gossip is minted before go-live** — *"that's the main chat for the game until things fracture due to volume."*
+     Help stays the channel for questions.
+   - ✅ **The Saxonberg Post owns both standing channels** — `post:gossip` and `post:help` (the owner, 2026-12-03: *"yes
+     to both"*; *"I'm biased towards private control all things equal"*).
+   - ⭐ **Making a channel makes you its moderator** — the owner: *"if you make your own chat channel then you bear
+     the responsibility of moderation."*
+   - ⭐ **Players do not make channels at launch** — *"I dunno if we want to let anyone mint their own chat channels
+     immediately I'd rather develop a culture of self moderation first."* Today anyone can `chat make`; the gate is a
+     go-live item. When and to whom it opens: open.
+   - ⭐ **Channels are pathed by their owner — `owner:name`** (the owner, 2026-12-03: *"owner prefix, colon
+     separator"*). The path says whose rules apply and who moderates — `post:gossip`, a player's later `iffy:raid-night`
+     — with the wiki's `namespace:slug` separator, one convention for *a thing in an owner's space*. `chat list` and
+     every posted line show the full path.
+   - ⭐ **A bare word is an explicit alias, never a resolution** — the owner: *"I'd prefer any bare words be explicit
+     aliases rather than try to decide for the user."* `chat gossip hi` works only because an alias says `gossip` means
+     `post:gossip`; nothing picks a channel for you by a partial name. **[LEAN]** The standing channels ship **default
+     player aliases** (`gossip`, `help`), removable — the precedent of a view's `defaultAliases:`.
+
 ## 5. Hiring moderators (2026-11-29) **[DECIDED — the owner: *"your recommendations here are fine"*]**
 
 Built on [moderation-slate § 25c–g](../society/moderation-slate.md) (the form, the private filing, the group badge,
@@ -216,6 +237,11 @@ deputizing into a body, the ladder, the placement exam).
 6. **A declined applicant may reapply after a month.**
 
 ### 5a. ⭐ The placement exam — small, multiple choice, arranged to place (2026-11-29) **[DECIDED — the owner]**
+
+> ⛔ **Deferred 2026-12-04 — not at go-live.** The owner: *"we're going to skip the exam for now, we'll build it when we
+> start to online the university content."* At go-live a person places a new moderator (moderation-slate § 25e — *the
+> assessment is the promotion*). The design below stands for the university build; the handbook
+> (`guide:moderators-handbook`) is written to be its open book.
 
 The owner: *"we don't want something that's a burden to take. we have no exam support of any kind right now and we'll
 want a basic multiple choice at least. the main thing the exam needs to test is just a basic understanding of the
@@ -436,13 +462,16 @@ What this slate puts on the path, grouped for builds; the order slots into
 
 | group | contents | sections |
 |---|---|---|
-| **Moderation go-live** (build 0) | the four tools, targeting, durations, the record and log, `report`, appeals, personal mute and block, the relay, the conduct code, **automod** with moderator overrides, **emote-only mode** (the expression-policy gate, the `enum` slot) | § 4; moderation-slate § 19 |
-| **Staffing** | `applications`, hire / onboard / fire, probation on the calendar, the **placement exam** (an exam document, the `moderation` Discipline) | § 5, § 5a |
+| **Moderation go-live** (build 0) | the four tools, targeting, durations, the record and log, `report`, appeals, personal mute and block, the relay, the conduct code, **automod** with moderator overrides, **emote-only mode** (the expression-policy gate, the `enum` slot), **flagged material hidden until a moderator opens it** (moderation-slate § 25, protecting moderators' heads — the handbook promises it) | § 4; moderation-slate § 19 |
+| **Staffing** | `applications`, hire / onboard / fire, probation on the calendar; a person places each hire (the placement exam is deferred to the university, § 5a) | § 5, § 5a |
 | **Court** | the `cases` docket, the automatic clerk, written statements, `case decide`, lapsing, **polls** for the jury | § 6, § 12 |
 | **The floor** | one floor of bills, per-house tallies with Speaker certification, the veto rule, the first election (the Speaker of the Capital House) | § 14; separation-of-powers § 7q |
 | **The launch prison** (after Court) | ⭐ imprisonment instead of a ban for an invested character — the owner, 2026-11-29: *"bans are for people without any game time invested so in the short term bans are fine for 99% of cases. but as the game ages we may want imprisonment instead of a ban with some implied rehab to be done there at some point"*. The basic shape is [prison-slate § 6a](../society/prison-slate.md): custody on the spot, the elastic cell block that is never full, the direct move to intake, release at the gate; a sentence, so it waits for the Court docket. ⚠ The custody summons needs the third-party-teleport doctrine (mana-economy-design-pack Part 11a). Rehabilitation content stays its own conversation (moderation-slate § 16c) | moderation-slate § 8, § 16; prison-slate § 6a |
+| **Jurisdictions' moderation seats** (2026-12-03) | every go-live jurisdiction staffed from the Moderators' Guild, each with its **own policy as data** (which acts its seats may take — report only, hold, or more — over the house rules' floor): the **Constabulary** (shipped), **the Saxonberg Post** (`post:gossip`, `post:help`), **the show's crew** (Bobalu Smallberries Productions, stream chat), **the floor's deputies** (with the floor); channels pathed `owner:name` | § 4 item 8; moderation-slate § 25a–g; `guide:keeping-the-peace` |
 | **Capital faucet** (build 0b) | **beta capital standing** — era-stamped mints during broadcasts, the founding-supporter deed, the posted terms page; the platform event subscriptions it needs | § 8; giving-slate |
 | **The broadcast** | `rodney mark`/`cut`, signals, the ranked cut list; the ticker by conversion, `rodney ticker`, presets; alerts by link tier (presets, the interrupt, the queue); goal panels; the money and community panels on the real feed | § 1, § 2, § 3, § 8a |
+| **The TPA's words** | `tpa` (the board, with each stop's fare and whether you can go) and `tpa register`; arriving by the network registers the stop; bare `register` retires | fast-travel-slate § *The TPA's words* |
+| **First-hour gaps** (found writing the guide, 2026-12-03) | ⭐ **`score` at a glance** — the owner: *"a score command that new players can use to see their character at a glance … starting with the basics just so the player has some reference point."* `score` ships as an identity card + a standing digest; the **card stays in the default** (the owner) and the default **adds** the glance: **Body** (the felt-word body line), **Carrying** (a short summary, not `inventory`), **Money** (on hand · in the bank), **Work** (the seats held), the header naming *your Compact character*; more views later as **options** (`score --body` …), never more verbs · ⭐ **`score [who]` — one verb for reading a character, disclosure by relationship** (the owner, 2026-12-03: *"keep score"*): `score` / `score me` → everything (the card, the glance, the digest); `score iffy` → Iffy's public card (what they disclose); `score <npc>` → the public card, **or everything if you hold the extent it is in** (the author's testing case — authorial authority is what grants access). **`profile` folds into `score`** (one act, two verbs today), kept a few months as a removable default alias. `who` stays the online list ·**a Link Twitch (and Kick) button in Settings** — today only YouTube has one, so a Google sign-in cannot link Twitch, which alerts (§ 3) and beta standing (§ 8) both need · **the beta terms published** where a player can read them (the front page, the stream's panels) — today they are a repo doc only · the starter phone able to post on arrival (`chat` needs a phone ready, on, with Messages — to confirm live) · a sign at the city's arrival terminal pointing to Gate A | `guide:new-here` … `guide:you-and-your-character` |
 | **Show night** | the `rundown` document, `rodney agenda load`, `rodney next` as the chapter button, assets in the media store, the Stream Deck page and panic button | § 7 |
 | **The MCP** | personal access tokens → the MCP → prep through it | § 7; game-mcp-slate |
 | **Soon after** | notifications, title sync, (polls if not already), the Twitch extension | § 10, § 11, § 13 |

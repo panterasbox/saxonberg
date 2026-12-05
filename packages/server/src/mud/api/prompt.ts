@@ -120,6 +120,11 @@ export interface ChoicePromptOpts<T extends string = string>
   defaultChoice?: T;
 }
 
+/**
+ * ⚠ An EMPTY answer reaches only a prompt with a `validate`: without one
+ * the prompt stays alive and the await does not resolve, so a bare Enter
+ * never answers a question that cannot judge an empty string.
+ */
 export interface TextPromptOpts extends PromptOpts<string> {
   placeholder?: string;
 }

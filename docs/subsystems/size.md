@@ -77,10 +77,10 @@ word is the platform's (`/platform/shapes/rod`), a path any pack's
 (`shape: /trade/glass/shapes/cone`). ⚠ The field, the kind and the
 directory are `shape`, not `form`: the potter's `form` kind (the words an
 instrument makes — `mug`, `bottle`, `brick`, `lib/craft/FormSpec.ts`)
-owns `form`/`content/forms/`, and the glass pack's `Sheet`/`Gather` and
+owns `form`/`content/forms/`, and the glass pack's `GlassSheet`/`Gather` and
 `Construction` own `form`/`getForm()`. The class default is the
 static `defaultShape` — `block` on `Shaped`, `flexible` on `Garment`,
-`Line`, `Sack` and `Pack`, `sheet` on `Sheet`. A word with numbers behind
+`Line` and `Pack`, `sheet` on `Sheet` (a milling sack states `shape: flexible` on its row). A word with numbers behind
 it is a document, never an enum (`lint:closed-vocabularies`): **a sixth
 shape — a cone, a ring — is one file and no code.**
 

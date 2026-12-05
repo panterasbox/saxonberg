@@ -1,7 +1,7 @@
 # Moulding sand (ceramics W7) — quarry sand with a little clay through it,
 # what a flask is rammed with and what it leaves when it is broken off a
 # cast: a heap to sieve, temper and ram again.
-class: /platform/thing/Thing
+class: /platform/thing/Lump
 data:
   shortDescription: heap of moulding sand
   keywords: [sand, "moulding sand", "molding sand", heap]

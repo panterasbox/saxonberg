@@ -23,6 +23,18 @@ import { setFlatParts } from '../../species/__tests__/flat-body';
 import { NamedMixin } from '../../description/Named';
 import { SensorMixin } from '../../message/Sensor';
 import type { MessageFrame } from '@saxonberg/types';
+import { vi } from 'vitest';
+import { MessageApi } from '../../../api/message';
+import { PerceptionApi } from '../../../api/perception';
+import { ContainmentApi } from '../../../api/containment';
+import { ContainableMixin } from '../../spatial/Containable';
+import { Idea } from '../../stuff/Idea';
+import Location from '../../place/Location';
+import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import { seedKernelContentStore } from '../../security/__tests__/test-setup';
+import { installV1QuantityTagTables } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
+import { buildAllModalities } from '../../perception/modalities/__tests__/test-helpers';
+import { VOCAL_DB } from '../../message/Vocal';
 import requiresAwake from '../../command/validators/requiresAwake';
 import requiresConscious from '../../command/validators/requiresConscious';
 
@@ -46,7 +58,7 @@ class NamedCreature extends SensorMixin(NamedMixin(Creature)) {
 }
 
 let seq = 0;
-function person(opts: { sleeps?: boolean; named?: boolean } = {}): Creature {
+function person(opts: { sleeps?: boolean; named?: boolean; depth?: 'light' | 'deep' } = {}): Creature {
   const id = seq++;
   const plan = makeStuff(() => new BodyPlan());
   plan.setName('sleep-person');
@@ -60,6 +72,7 @@ function person(opts: { sleeps?: boolean; named?: boolean } = {}): Creature {
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
   if (opts.sleeps === false) species.setSleeps(false);
+  if (opts.depth) species.setSleepDepth(opts.depth);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/sleep-${id}`);
   const c = makeStuff(() => (opts.named ? new NamedCreature() : new Creature()));
   c.setSpecies(species);
@@ -113,6 +126,32 @@ describe('asleep — a state of consciousness', () => {
     expect(c.doesSleep()).toBe(false);
     expect(c.fallAsleep()).toMatchObject({ ok: false, reason: 'does-not-sleep' });
     expect(c.getConsciousness()).toBe('conscious');
+  });
+
+  it('only a living body sleeps: a shade whose species row is cold has no night', () => {
+    // Found by the organism-sleep drive: the undead read `exhausted`
+    // because an unread species defaulted to sleeping.
+    const c = makeStuff(() => new Creature());
+    c.setLifecycleState('undead');
+    expect(c.getSpecies()).toBeNull();
+    expect(c.doesSleep()).toBe(false);
+    expect(c.sleepinessBand()).toBe('none');
+  });
+
+  it('awake and weary or worse shows on look; drowsy does not; yourself, nothing (requirements step 13)', () => {
+    const c = person();
+    const eye = person();
+    const set = (pct: number): void => {
+      const r = c.reserves['sleep']!;
+      c.adjustReserve('sleep', Quantity.of(pct - (r.currentValue / r.capacityValue) * 100, '%'));
+    };
+    set(5);
+    expect(c.getMarkupLong(eye)).toMatch(/They are exhausted\./);
+    expect(c.getMarkupLong(c)).not.toMatch(/They are exhausted/);
+    set(30);
+    expect(c.getMarkupLong(eye)).toMatch(/They are weary\./);
+    set(60);
+    expect(c.getMarkupLong(eye)).not.toMatch(/They are (drowsy|weary|exhausted)/);
   });
 
   it('the answer is the deepest true state: sedation and blood loss read under asleep', () => {
@@ -230,5 +269,146 @@ describe("asleep — a sleeper's senses, and the body taken (sleep D4, D5)", () 
     const { c: b } = sleeper();
     expect(b.wake('shaken', a)).toMatchObject({ ok: false, reason: 'shaker-asleep' });
     expect(b.getConsciousness()).toBe('asleep');
+  });
+});
+
+describe('what wakes a sleeper, by its kind (organism-sleep D9, D10)', () => {
+  beforeEach(() => {
+    installV1QuantityMarshallers();
+    standMaterials(TEST_TISSUES);
+    seedRow(TemplatePaths.dormancyAsleep, [{ kind: 'sleep' }]);
+  });
+  afterEach(() => StuffApi.clearAll());
+
+  function sleeper(depth: 'light' | 'deep', name = 'moss'): NamedCreature {
+    const c = person({ named: true, depth }) as NamedCreature;
+    c.setName(name);
+    lieDown(c);
+    c.fallAsleep();
+    c.got.length = 0;
+    return c;
+  }
+  const arrival = (pace?: string): MessageFrame =>
+    ({ id: 'a', topic: 'act.move', body: 'Bo arrives.', meta: { timestamp: 0, ...(pace ? { pace } : {}) } }) as MessageFrame;
+
+  it('a light sleeper wakes to a walk and a run, not to a sneak or a teleport', () => {
+    for (const pace of ['walk', 'run']) {
+      const c = sleeper('light');
+      c.onMessage(arrival(pace));
+      expect(c.getConsciousness()).toBe('conscious');
+      expect(c.got.some((f) => f.id === 'a')).toBe(true);
+    }
+    for (const pace of ['sneak', undefined]) {
+      const c = sleeper('light');
+      c.onMessage(arrival(pace));
+      expect(c.getConsciousness()).toBe('asleep');
+      expect(c.got).toEqual([]);
+    }
+  });
+
+  it('a deep sleeper (a person) is unchanged by footsteps', () => {
+    for (const pace of ['walk', 'run', 'sneak', undefined]) {
+      const c = sleeper('deep');
+      c.onMessage(arrival(pace));
+      expect(c.getConsciousness()).toBe('asleep');
+    }
+  });
+
+  it('a shout wakes both; a say does not', () => {
+    for (const depth of ['light', 'deep'] as const) {
+      const c = sleeper(depth);
+      c.onMessage(said('the kettle is on', 60));
+      expect(c.getConsciousness()).toBe('asleep');
+      c.onMessage(said('FIRE', 90));
+      expect(c.getConsciousness()).toBe('conscious');
+    }
+  });
+
+  it('a named kept animal wakes to its name', () => {
+    const c = sleeper('light', 'moss');
+    c.onMessage(said('here, Moss', 60));
+    expect(c.getConsciousness()).toBe('conscious');
+  });
+
+  it('a sleeper on no floor reads asleep; awake reads nothing', () => {
+    const c = sleeper('deep');
+    expect(c.sleepWhere()).toBe('asleep');
+    c.wake('self');
+    expect(c.sleepWhere()).toBeNull();
+  });
+});
+
+describe('⭐ a sound wakes by the level that REACHED the sleeper (organism-sleep finalize)', () => {
+  class Voice extends ContainableMixin(Idea) {}
+  beforeEach(() => {
+    seedKernelContentStore();
+    installV1QuantityMarshallers();
+    installV1QuantityTagTables();
+    buildAllModalities();
+    standMaterials(TEST_TISSUES);
+    seedRow(TemplatePaths.dormancyAsleep, [{ kind: 'sleep' }]);
+    vi.spyOn(PerceptionApi, 'canPerceive').mockReturnValue(true);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+
+  async function twoRooms(): Promise<{ here: Location; next: Location }> {
+    const zone = makeStuff(() => new CartesianZone());
+    zone.setCellSize(1);
+    const here = makeStuff(() => new Location());
+    zone.addLocation(here, 0, 0, 0);
+    const next = makeStuff(() => new Location());
+    zone.addLocation(next, 0, 1, 0);
+    await here.addBidirectionalExit(next, 'north');
+    return { here, next };
+  }
+  function sleeperIn(room: Location, name: string): NamedCreature {
+    const c = person({ named: true, depth: 'deep' }) as NamedCreature;
+    c.setName(name);
+    ContainmentApi.move(c, room);
+    lieDown(c);
+    c.fallAsleep();
+    c.got.length = 0;
+    return c;
+  }
+  function voiceIn(room: Location): Voice {
+    const v = makeStuff(() => new Voice());
+    ContainmentApi.move(v, room);
+    return v;
+  }
+  function call(voice: Voice, text: string, db: number): void {
+    MessageApi.scene(voice)
+      .topic('speech.vocal')
+      .modality('hearing')
+      .meta({ acousticDb: db })
+      .payload({ text })
+      .toAudible(text, { descriptor: 'a voice' })
+      .send();
+  }
+
+  it('a shout in the same room wakes a sleeper', async () => {
+    const { here } = await twoRooms();
+    const ada = sleeperIn(here, 'ada');
+    call(voiceIn(here), 'FIRE', VOCAL_DB.shout);
+    expect(ada.getConsciousness()).toBe('conscious');
+  });
+
+  it('a shout heard faint from the next room does not', async () => {
+    const { here, next } = await twoRooms();
+    const bo = sleeperIn(next, 'bo');
+    call(voiceIn(here), 'FIRE', VOCAL_DB.shout);
+    expect(bo.getConsciousness()).toBe('asleep');
+  });
+
+  it('a name said at speaking level in the same room still wakes; said so from the next room, it does not', async () => {
+    const { here, next } = await twoRooms();
+    const ada = sleeperIn(here, 'ada');
+    const far = sleeperIn(next, 'cy');
+    call(voiceIn(here), 'Ada, wake up', VOCAL_DB.say);
+    expect(ada.getConsciousness()).toBe('conscious');
+    call(voiceIn(here), 'Cy, wake up', VOCAL_DB.say);
+    expect(far.getConsciousness()).toBe('asleep');
   });
 });

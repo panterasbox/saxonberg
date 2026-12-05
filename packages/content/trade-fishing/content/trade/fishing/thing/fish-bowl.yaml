@@ -14,5 +14,4 @@ data:
     A round glass bowl, a little green at the base, big enough for a
     fish that does not want to go anywhere.
   mass: 1.5
-  interiorBulk: true
   interiorCapacity: 4

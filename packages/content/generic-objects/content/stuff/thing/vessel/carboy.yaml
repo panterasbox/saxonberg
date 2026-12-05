@@ -9,7 +9,5 @@ data:
   keywords: [carboy, demijohn, "glass carboy", glass]
   longDescription: |
     A shouldered glass carboy in a wicker skirt, its neck sized for a thumb-worn bung.
-  category: vat
-  interiorBulk: true
   interiorCapacity: 25
   mass: 6

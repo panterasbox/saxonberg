@@ -8,5 +8,4 @@ data:
   longDescription: |
     A flat, sealed pouch of waxed cloth with a stoppered spout, for holding
     a unit of blood.
-  interiorBulk: true
   interiorCapacity: 0.5

@@ -33,9 +33,10 @@ import DyeVat from './DyeVat';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 
 export default class WoadVat extends DyeVat {
+  public override category = 'woad-vat';
+
   constructor() {
     super();
-    this.category = 'woad-vat';
     this.setInteriorCapacity(Quantity.of(150, 'L'));
     // ⚠ SEALED. Oxygen is what kills a reduction vat, and the seal is
     // the difference between a living vat and a dead one.

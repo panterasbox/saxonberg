@@ -33,6 +33,7 @@ import { DefaultCalendar } from '../time/DefaultCalendar';
 import { Postures } from '../slot/Postured';
 import type { Stuff } from '../stuff/Stuff';
 import type { ShiftEntry } from '../employment/Roster';
+import { ShiftSchedule } from '../employment/ShiftSchedule';
 import type { EngagementSlot } from '../activity/Engaged';
 import type { BrainContext, BrainStatics } from './brain';
 import { Urgency } from './Urgency';
@@ -134,14 +135,9 @@ export const brain = class {
   static inVisit(raw: unknown): boolean {
     if (!Array.isArray(raw)) return false;
     const date = DefaultCalendar.singleton().decompose(WorldClockApi.getNow());
-    return (raw as ShiftEntry[]).some(
-      (e) =>
-        Array.isArray(e.days) &&
-        e.days.includes(date.weekday) &&
-        Array.isArray(e.hours) &&
-        date.hour >= e.hours[0] &&
-        date.hour < e.hours[1],
-    );
+    // The roster's one reading of a window (organism-sleep D17): a night
+    // window `[22, 6)` runs on into the small hours, as a shift's does.
+    return new ShiftSchedule(raw as ShiftEntry[]).covers({ weekday: date.weekday, hour: date.hour });
   }
 
   /** A seat in the host's room answering to `keyword` with a free posture slot. */

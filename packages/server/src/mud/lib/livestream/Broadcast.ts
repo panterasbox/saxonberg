@@ -65,6 +65,18 @@ import { MixinApi } from '../../api/mixin';
 import { ModerationNode } from '../moderation/ModerationNode';
 import { PersistableApi } from '../../api/persistable';
 import type { StandbyReason } from './StandbyReason';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
+
+/**
+ * ⭐ Who may re-publish a host's show for its overlay facts: the logics
+ * whose facts sit beside the show — the court (Court Day) and the votes (a
+ * host's poll). Nobody else pokes a host's feed (P17).
+ */
+const FromOverlayFacts = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/api/CourtLogic#CourtLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#VoteLogic'),
+);
 
 /** The chat services a streamer's channels can name. */
 export type BroadcastService = 'twitch' | 'youtube' | 'kick';
@@ -122,6 +134,8 @@ export interface BroadcastHost {
   setStreamProgram(path: string | null): Promise<void>;
   steerRotation(action: 'pin' | 'skip' | 'clear', key: string | null): BroadcastResult;
   noteVerb(verb: string): void;
+  /** Re-emit the show: what the overlay shows beside it (its polls, the court it holds) moved. */
+  republishShow(): void;
   getStreamTokenHash(scope: BroadcastTokenScope): string | null;
   setStreamTokenHash(scope: BroadcastTokenScope, hash: string | null): void;
   show(): StreamShowCore;
@@ -280,7 +294,7 @@ export function BroadcastMixin<
       // ⭐ The on-air topic is text the audience reads (moderation-go-live
       // D19): asked of the streamer before it shows.
       const self = this as unknown as Stuff;
-      if (t.length > 0 && MixinApi.isModerated(self)) {
+      if (t.length > 0 && MixinApi.isCitizen(self)) {
         const refused = self.expressionRefusal({
           kind: 'speech', node: new ModerationNode('realm'), text: t, freeSlots: [], private: false,
         });
@@ -294,7 +308,7 @@ export function BroadcastMixin<
       // The agenda shows on the overlay too (D19).
       const self = this as unknown as Stuff;
       const text = items.map((i) => i.trim()).filter((i) => i.length > 0).join(', ');
-      if (text.length > 0 && MixinApi.isModerated(self)) {
+      if (text.length > 0 && MixinApi.isCitizen(self)) {
         const refused = self.expressionRefusal({
           kind: 'speech', node: new ModerationNode('realm'), text, freeSlots: [], private: false,
         });
@@ -373,6 +387,22 @@ export function BroadcastMixin<
       if (v.length === 0 || v === this.streamLastVerb) return;
       this.streamLastVerb = v;
       this.changed({ persist: false });
+    }
+
+    /**
+     * ⭐ What this host's overlay shows BESIDE the show moved — a poll this
+     * host asked, or the court this host holds (court D11, G5) — so the show
+     * is re-emitted, unchanged, flagged for the feed to re-read those facts
+     * for this host alone. The local notice in place of a global poke (P17):
+     * the poll and the court tell the body whose overlay shows them.
+     * Called only by `CourtLogic` and `VoteLogic`.
+     */
+    @CallSecurity(FromOverlayFacts)
+    public republishShow(): void {
+      const playerId = (this as unknown as Stuff).getPlayerId();
+      if (playerId) {
+        EventApi.emit(Events.StreamShowChanged, { playerId, show: this.show(), factsMoved: true });
+      }
     }
 
     public getStreamTokenHash(scope: BroadcastTokenScope): string | null {

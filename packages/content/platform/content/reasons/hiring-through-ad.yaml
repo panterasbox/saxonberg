@@ -1,0 +1,9 @@
+# `job apply for <position>` at a seat that is reviewed (hiring W2, D6): no
+# hire on the spot — it points to the ads the seat is applied for through.
+# Modeled on the transcript's guild line (G8).
+facts:
+  position: text
+  organization: text
+  ads: text?
+says: "{{ position | cap }} at {{ organization }} is reviewed{% if ads %} — apply through {{ ads }} (`job ads` shows its number){% endif %}."
+topic: shell.error

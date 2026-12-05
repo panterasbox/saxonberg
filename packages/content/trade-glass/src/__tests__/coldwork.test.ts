@@ -23,7 +23,7 @@ import { makeStuff } from "@saxonberg/server/mud/lib/security/__tests__/test-set
 import { rememberDisciplines } from "@saxonberg/server/mud/lib/advancement/__tests__/discipline-fixtures";
 import type { CommandContext } from "@saxonberg/server/mud/api/command";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
-import Sheet from "../thing/Sheet";
+import GlassSheet from "../thing/GlassSheet";
 import ScribeController from "../idea/cmd/glass/ScribeController";
 import SnapController from "../idea/cmd/glass/SnapController";
 import GrozeController from "../idea/cmd/glass/GrozeController";
@@ -45,8 +45,8 @@ function tool(cap: string): { raw: string; stuff: Stuff } {
   return { raw: cap, stuff: t };
 }
 
-function sheet(form: "cylinder" | "pane", ironFrac = 0.004): Sheet {
-  const s = makeStuff(() => new Sheet());
+function sheet(form: "cylinder" | "pane", ironFrac = 0.004): GlassSheet {
+  const s = makeStuff(() => new GlassSheet());
   s.setForm(form);
   s.setMass(Quantity.of(0.4, "kg"));
   s.setMakeup([{ materialPath: IRON, fraction: ironFrac }]);
@@ -75,7 +75,7 @@ describe("the cold shop", () => {
     // Glass work with a discipline loads the discipline dictionary: stand it up warm.
     await rememberDisciplines();
     vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) => {
-      if (path === PANE_ROW) return makeStuff(() => new Sheet());
+      if (path === PANE_ROW) return makeStuff(() => new GlassSheet());
       throw new Error(`unexpected clone ${path}`);
     }) as never);
     room = makeStuff(() => new TestActor());
@@ -105,7 +105,7 @@ describe("the cold shop", () => {
     // is still in the room — count only the halves).
     const panes = (room as unknown as { getContents(): Stuff[] })
       .getContents()
-      .filter((c) => c instanceof Sheet && Math.abs((c as Sheet).getMass().rawValue() - 0.2) < 0.01) as Sheet[];
+      .filter((c) => c instanceof GlassSheet && Math.abs((c as GlassSheet).getMass().rawValue() - 0.2) < 0.01) as GlassSheet[];
     expect(panes).toHaveLength(2);
     for (const p of panes) {
       expect(p.fractionOf(IRON)).toBeCloseTo(0.004, 6); // colour carried

@@ -176,4 +176,56 @@ describe('PromptApi — validator', () => {
     expect(received).toBe(true);
     expect(typeof received).toBe('boolean');
   });
+
+  describe('⭐ an empty text answer (hiring audit)', () => {
+    it('with no validate the prompt stays alive and nothing is delivered', async () => {
+      await bootRegistry();
+      const { interactive, avatar } = await makeAvatarInteractive();
+      const envelopes = captureEnvelopes(avatar);
+
+      let settled = false;
+      const p = interactive.promptText('Name?');
+      void p.then(() => { settled = true; }, () => { settled = true; });
+      const id = envelopes[0]!.promptId!;
+      envelopes.length = 0;
+
+      interactive.handlePromptResponse({ promptId: id, response: '' });
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(settled).toBe(false);
+      expect(envelopes).toHaveLength(0);
+      expect(PromptApi._getResolverCountForTesting()).toBe(1);
+
+      interactive.handlePromptResponse({ promptId: id, response: 'Alice' });
+      await expect(p).resolves.toBe('Alice');
+    });
+
+    it('with a validate the empty string reaches it, which decides', async () => {
+      await bootRegistry();
+      const { interactive, avatar } = await makeAvatarInteractive();
+      const envelopes = captureEnvelopes(avatar);
+
+      // Required: the validator re-asks with its own message.
+      const required = interactive.promptText('Name?', {
+        validate: (s) => (s ? true : 'An answer is needed.'),
+      });
+      const reqId = envelopes[0]!.promptId!;
+      envelopes.length = 0;
+      interactive.handlePromptResponse({ promptId: reqId, response: '' });
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(envelopes[0]!.outcome!.notes[0]!.kind).toBe('prompt-validation-failed');
+      interactive.handlePromptResponse({ promptId: reqId, response: 'Bea' });
+      await expect(required).resolves.toBe('Bea');
+
+      // Optional: the validator accepts the skip.
+      envelopes.length = 0;
+      const optional = interactive.promptText('Anything else?', {
+        validate: () => true,
+      });
+      const optId = envelopes[0]!.promptId!;
+      interactive.handlePromptResponse({ promptId: optId, response: '' });
+      await expect(optional).resolves.toBe('');
+    });
+  });
 });

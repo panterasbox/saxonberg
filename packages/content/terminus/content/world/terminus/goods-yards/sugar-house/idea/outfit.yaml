@@ -11,6 +11,7 @@ data:
   call: rota
   positions:
     - key: refiner
+      hiring: on-the-spot
       noun: refiner
       label: boiling sugar
       wageRate: 6
@@ -40,6 +41,7 @@ data:
             board: /trade/haulage/thing/works-board
             bench: /trade/haulage/thing/receiving-bench
     - key: hand
+      hiring: on-the-spot
       noun: hand
       label: carrying for the sugar house
       wageRate: 4

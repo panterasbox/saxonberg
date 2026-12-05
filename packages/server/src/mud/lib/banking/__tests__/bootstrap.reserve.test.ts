@@ -21,6 +21,7 @@ import { ExecutionContextApi } from "../../../api/execution-context";
 import { Idea } from "../../stuff/Idea";
 import { StuffApi } from "../../../api/stuff";
 import Coin from "../../../platform/thing/Coin";
+import BusinessEntity from "../../../platform/idea/Business";
 import { ContainerMixin } from "../../spatial/Container";
 import {
   makeStuffAtPath,
@@ -134,15 +135,16 @@ describe("disburse — cash genesis is a withdrawal (D9)", () => {
   afterEach(() => teardownBankingHarness());
 
   it("moves balance into coin without moving supply, and refuses below the floor", async () => {
-    await BankingApi.mint("acct-t", zm(40), "harness");
+    // Coin is whole zorkmids: 40 and 25 zorkmids, in hundredths.
+    await BankingApi.mint("acct-t", zm(4000), "harness");
     const supply = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
     const hands = makeStuffAtPath(() => new Hands(), "/test/hands");
-    const coin = await BankingApi.disburse("acct-t", hands, zm(25), "arrival");
+    const coin = await BankingApi.disburse("acct-t", hands, zm(2500), "arrival");
     expect(coin).toBeDefined();
-    expect(BankingApi.balanceOf("acct-t").minor).toBe(15);
+    expect(BankingApi.balanceOf("acct-t").minor).toBe(1500);
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supply);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
-    await expect(BankingApi.disburse("acct-t", hands, zm(16), "arrival")).rejects.toThrow(/holds less than/);
+    await expect(BankingApi.disburse("acct-t", hands, zm(1600), "arrival")).rejects.toThrow(/holds less than/);
   });
 });
 
@@ -154,10 +156,11 @@ describe("the perpetual rule (D9)", () => {
     withRows({ [AppSettingKeys.reserveMoneyPerActiveMember]: "2000" });
     vi.spyOn(PlayerApi, "activeMemberCount").mockResolvedValue(3);
     const first = await BankingApi.reconcilePerpetual(BankingApi.compactCurrency());
-    expect(first.target).toBe(6000);
-    expect(first.minted).toBe(6000);
+    // The dial is whole zorkmids a member; the target is minor (D14).
+    expect(first.target).toBe(600000);
+    expect(first.minted).toBe(600000);
     const treasury = await BankingApi.treasuryAccountId(BankingApi.compactCurrency());
-    expect(BankingApi.balanceOf(treasury).minor).toBe(6000);
+    expect(BankingApi.balanceOf(treasury).minor).toBe(600000);
     // Idempotent at the same target.
     const again = await BankingApi.reconcilePerpetual(BankingApi.compactCurrency());
     expect(again.minted).toBe(0);
@@ -165,12 +168,12 @@ describe("the perpetual rule (D9)", () => {
     vi.spyOn(PlayerApi, "activeMemberCount").mockResolvedValue(1);
     const fewer = await BankingApi.reconcilePerpetual(BankingApi.compactCurrency());
     expect(fewer.minted).toBe(0);
-    expect(fewer.outstanding).toBe(6000);
+    expect(fewer.outstanding).toBe(600000);
     // More members: buys the difference only.
     vi.spyOn(PlayerApi, "activeMemberCount").mockResolvedValue(4);
     const more = await BankingApi.reconcilePerpetual(BankingApi.compactCurrency());
-    expect(more.minted).toBe(2000);
-    expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(8000);
+    expect(more.minted).toBe(200000);
+    expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(800000);
     // The treasury's own account is at the Central Bank.
     const rows = await BankingApi.accountsOf();
     void rows;
@@ -193,11 +196,42 @@ describe("appropriate (D9)", () => {
     );
     const treasury = await BankingApi.treasuryAccountId(BankingApi.compactCurrency());
     expect(BankingApi.balanceOf(bar).minor).toBe(300);
-    expect(BankingApi.balanceOf(treasury).minor).toBe(700);
-    expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(1000);
+    // The dial buys 1000 zorkmids (100000 minor); 300 minor moved out.
+    expect(BankingApi.balanceOf(treasury).minor).toBe(99700);
+    expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(100000);
     const rows = await BankingApi.entriesFor(bar);
     expect(rows.find((r) => r.kind === "appropriation")?.category).toBe("appropriation");
-    await expect(BankingApi.appropriate(BAR, zm(701), "too much")).rejects.toThrow(/holds less than/);
+    await expect(BankingApi.appropriate(BAR, zm(99701), "too much")).rejects.toThrow(/holds less than/);
+  });
+
+  it("⭐ hiring D12: a business that has never traded has its account opened by the shipped door, then the leg lands", async () => {
+    withRows({ [AppSettingKeys.reserveMoneyPerActiveMember]: "1000" });
+    vi.spyOn(PlayerApi, "activeMemberCount").mockResolvedValue(1);
+    const COMPANY = "/test/business/company";
+    const company = makeStuffAtPath(() => new BusinessEntity(), COMPANY);
+    company.banksAt = BankingApi.defaultCustodianBank();
+    expect(await BankingApi.primaryAccountIdOf(COMPANY)).toBeNull();
+    await asActor("/platform/agent/Avatar/minister", () =>
+      BankingApi.appropriate(COMPANY, zm(300), "founding capital"),
+    );
+    const account = await BankingApi.primaryAccountIdOf(COMPANY);
+    expect(account).not.toBeNull();
+    const rows = await BankingApi.entriesFor(account!);
+    const leg = rows.find((r) => r.kind === "appropriation");
+    expect(leg?.amount).toBe(300);
+    // G5: the opening advance may also land, so the balance is a floor.
+    expect(BankingApi.balanceOf(account!).minor).toBeGreaterThanOrEqual(300);
+  });
+
+  it("…and a payee that is no business still has no account to receive into", async () => {
+    withRows({ [AppSettingKeys.reserveMoneyPerActiveMember]: "1000" });
+    vi.spyOn(PlayerApi, "activeMemberCount").mockResolvedValue(1);
+    makeStuffAtPath(() => new TestOwner(), "/test/owner/nobody");
+    await expect(
+      asActor("/platform/agent/Avatar/minister", () =>
+        BankingApi.appropriate("/test/owner/nobody", zm(10), "a grant"),
+      ),
+    ).rejects.toThrow(/has no account to receive into/);
   });
 });
 

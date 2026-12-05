@@ -277,8 +277,9 @@ data)`, called by the write funnel (below) and by the pack installer's row
 builder; `StoredDocument` stays kind-agnostic. An empty path throws.
 
 Declared today, each with its reader: `release → {date, pinned,
-releaseId}` (the press — [press.md](./press.md)), `recipe → {output}`
-(`recipeFor`), `dyestuff → {material}`, and `word` for every `keyworded`
+releaseId}` (the press — [press.md](./press.md)), `ad → {realm}` (hiring:
+`job ads` finds the ads read from anywhere — [employment.md § Hiring](./employment.md)),
+`recipe → {output}` (`recipeFor`), `dyestuff → {material}`, and `word` for every `keyworded`
 kind (emote, recipe, archetype, operation, help-concept, formation,
 placement, topic, herd, `kind`). ⚠ A key nobody reads is a declaration to
 delete.

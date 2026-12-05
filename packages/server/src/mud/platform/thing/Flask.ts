@@ -1,16 +1,22 @@
 /**
- * Flask — a *sealable* thermal fluid holder: the thermos.
+ * Flask — a vacuum-insulated fluid holder: the thermos, the ice bin.
  *
- * `ThermalMixin(SealableMixin(BulkableMixin(Good)))`. Identical to a
- * {@link Receptacle} (a thermal fluid holder whose heat capacity is its
- * contents) plus the binary open/closed barrier that makes a vacuum
- * flask real thermodynamics:
+ * `WaterDrawable(Thermal(Sealable(Bulkable(Good))))`. A {@link Receptacle}
+ * (a thermal fluid holder whose heat capacity is its contents) plus the
+ * binary open/closed barrier that makes a vacuum flask real
+ * thermodynamics:
  *
- *   - **Sealed** (`!isOpen()`) — `ThermalMixin.mediumConductivity`
- *     resolves the barrier to `vacuum`, so τ = R·C runs to *hours*:
- *     coffee stays hot.
- *   - **Open** — the barrier collapses to the air term, τ to *minutes*:
- *     it cools like an open mug.
+ *   - **Shut** (`!isOpen()`) — {@link Flask.mediumConductivity} resolves
+ *     the barrier to `vacuum`, so τ = R·C runs to *hours*: coffee stays
+ *     hot, and the outside reads ~room.
+ *   - **Open** — the barrier falls back to whatever `ThermalMixin` reads
+ *     (the authored `barrier`, else air), τ to *minutes*: it cools like an
+ *     open mug.
+ *
+ * ⭐ **Only a flask is vacuum-insulated.** Being shut is not insulation:
+ * a corked bottle, a lidded cask or a tied sack exchanges heat through
+ * air exactly as it would open. The vacuum is this class's fact, not
+ * `Sealable`'s (thermal.md).
  *
  * The seal verbs (`open`/`close`/`setOpen`) re-stamp on toggle so the
  * fluid freezes-and-continues at the moment the regime changes — opening
@@ -27,10 +33,17 @@ import { BulkableMixin } from '../../lib/bulk/Bulkable';
 import { SealableMixin } from '../../lib/spatial/Sealable';
 import { ThermalMixin } from '../../lib/thermal/Thermal';
 import { WaterDrawableMixin } from '../../lib/bulk/WaterDrawable';
+import { BiomeApi } from '../../api/biome';
 
 const FlaskBase = WaterDrawableMixin(ThermalMixin(SealableMixin(BulkableMixin(Good))));
 
 export default class Flask extends FlaskBase {
+  /** Shut, the jacket's vacuum is the barrier; open, what any vessel reads. */
+  protected override mediumConductivity(): number {
+    if (!this.isOpen()) return BiomeApi.conductivityOf('vacuum').rawValue();
+    return super.mediumConductivity();
+  }
+
   /**
    * Re-stamp on every seal toggle so the regime change (vacuum ↔ air
    * barrier) takes effect from the current temperature. Fire-and-forget

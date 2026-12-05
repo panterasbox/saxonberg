@@ -12,6 +12,5 @@ data:
   _materialPath: /stuff/idea/material/wood/oak
   mass: 15
   fixedInPlace: true
-  interiorBulk: true
   interiorCapacity: 40
   productMaterial: /stuff/idea/material/glaze/lead

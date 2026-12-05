@@ -1,0 +1,11 @@
+# Timber shed — a construction kind: boards of pine (0.03 m) for walls
+# and roof, tarred against the weather. Not much of a wall, but a wall: a
+# shed, a hut, a lean-to's box. It says only what is over and around a
+# place, never its floor, its window or its words.
+#
+# ABSTRACT: a kind, never a place (place-rows D1/D4).
+abstract: true
+class: /platform/place/Location
+data:
+  enclosure: { material: /stuff/idea/material/wood/pine, thicknessM: 0.03 }
+  roof: { material: /stuff/idea/material/wood/pine, thicknessM: 0.03 }

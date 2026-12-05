@@ -10,7 +10,6 @@ data:
     through the screw, the platen worn bright where it bears.
   _materialPath: /stuff/idea/material/wood/oak
   mass: 120
-  fixedInPlace: true
   placements: [/platform/placements/on]
   newtonsPerTurn: 1500
   maxTurns: 8

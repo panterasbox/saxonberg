@@ -48,7 +48,6 @@ data:
   # overcast day, and comfortably clear of the threshold where a person
   # can pick a spade out of a yard.
   ambientIntensity: 40000
-  ambientColorTemperature: 5800
   groundSpotX: 4
   groundSpotY: 7
   # ⭐ A hectare (cover build R4): enough to sow a crop on part of it and

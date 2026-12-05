@@ -12,6 +12,7 @@ data:
     office: prime-minister
   positions:
     - key: ditch-rider
+      hiring: on-the-spot
       noun: rider
       label: riding the Delight ditch
       wageRate: 3
@@ -20,6 +21,7 @@ data:
         - { keyway: ditch-company, technology: pin-tumbler }
         - { keyway: ditch-junior, technology: pin-tumbler }
     - key: irrigator
+      hiring: on-the-spot
       noun: irrigator
       label: taking a turn on the ditch
       wageRate: 0

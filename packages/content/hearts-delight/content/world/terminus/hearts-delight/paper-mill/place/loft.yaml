@@ -13,7 +13,6 @@ data:
   ambientSource: sky
   ambientOpening: windows
   ambientIntensity: 8000
-  ambientColorTemperature: 5400
   enclosure: { material: /stuff/idea/material/wood/pine, thicknessM: 0.02 }
   longDescription: |
     A long low loft under the slates, its walls all louvers, the air moving through it whatever the weather. Lines of cord run across it from end to end, a few sheets pegged on them like washing.

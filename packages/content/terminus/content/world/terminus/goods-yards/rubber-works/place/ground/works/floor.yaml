@@ -1,16 +1,13 @@
 # The works floor — the vulcanizing oven, the moulds, a stove, and a
 # ladder to the loft. ⭐ It says what it is made of (rubber build): brick
 # walls and a slate roof; the loft standing on it makes its top a ceiling.
-class: /platform/place/Hall
+extends: /world/terminus/goods-yards/rubber-works/place/premises
 data:
   coords: { x: 0, y: 0, z: 0 }
   shortDescription: "works floor"
   keywords: [floor, works, "works floor", oven]
   register: definite
   _biomePath: /stuff/idea/biome/indoor/baseline
-  enclosure: { material: /stuff/idea/material/ceramic/brick, thicknessM: 0.23 }
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }
-  ambientSource: sky
   ambientOpening: windows
   details:
     windows:

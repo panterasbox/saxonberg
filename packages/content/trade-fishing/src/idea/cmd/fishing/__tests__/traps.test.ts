@@ -22,7 +22,7 @@ import { TestActor, makeContext, completeStep, standUpBranchHarness } from '@sax
 import LayController from '../LayController';
 import PullController from '@saxonberg/server/mud/platform/idea/cmd/inventory/PullController';
 import Waters, { WATERS_PATH } from '../../../Waters';
-import Trap from '../../../../thing/Trap';
+import FishTrap from '../../../../thing/FishTrap';
 import Bait from '../../../../thing/Bait';
 import Fish from '../../../../agent/Fish';
 import type { SpeciesStanding } from '../../../../lib/FisheryRead';
@@ -93,8 +93,8 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-function heldPot(): Trap {
-  const t = makeStuff(() => new Trap());
+function heldPot(): FishTrap {
+  const t = makeStuff(() => new FishTrap());
   t.setDrawPerHour(0.4);
   t.setTakesRoles(['bait', 'forage']);
   t.setCapacity(2);
@@ -137,7 +137,7 @@ describe('lay and haul', () => {
   });
 
   it('a pot not held cannot be laid; a pot not set cannot be hauled; laid twice is refused', async () => {
-    const pot = makeStuff(() => new Trap());
+    const pot = makeStuff(() => new FishTrap());
     ContainmentApi.move(pot as never, room as never);
     expect(rejected(await run(LayController as never, { trap: { stuff: pot, raw: 'pot' } }, angler, room, 'lay pot'))).toBe('not-held');
     expect(rejected(await run(PullController as never, { target: { stuff: pot, raw: 'pot' } }, angler, room, 'pull pot'))).toBe('not-set');
@@ -149,8 +149,8 @@ describe('lay and haul', () => {
 });
 
 describe('the keepnet (B8)', () => {
-  function heldKeepnet(): Trap {
-    const k = makeStuff(() => new Trap());
+  function heldKeepnet(): FishTrap {
+    const k = makeStuff(() => new FishTrap());
     k.setDrawPerHour(0);
     k.setTakesRoles([]);
     k.setCapacity(12);

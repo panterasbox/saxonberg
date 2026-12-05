@@ -229,6 +229,7 @@ marked *none* — a category forces the question nobody thought to ask:
 | category | what it holds |
 |---|---|
 | **the command sheet** | every verb, subcommand and option the build adds or changes, with its **exact syntax** — each checked against the command doctrine: *one view, one word* · *verb subcommand target* (an institution transaction is a subcommand of its noun) · an option, never an imposed choice (R9) · predictable from the view and `help` (R7) |
+| **how a person gets the verb** | for each new verb, **what gives it to you**: innate (every person has it), an object you hold or stand by, an app you install (from whom, at what price), a place, a seat. And therefore **where it works** and what someone without it sees. ⚠ Not *where it works* alone: power-utility (2026-12, MR !773) decided *anywhere inside the premises*, put the verb on `Persona` to get it, and the owner moved it to the utility's app in review — *"this doesn't feel like a player-specific concern"* |
 | **the transcript** | what a person types and what they see back, **as sample output** — the success lines, the refusals, the empty case |
 | **what others see** | the room's lines, a channel's, a card's — what a bystander perceives |
 | **names** | every name a player or author reads (R6) |
@@ -316,6 +317,7 @@ already lives there.
 ## The surface
 
 By category (step 6½), each filled or marked *none*: the command sheet ·
+how a person gets the verb ·
 the transcript · what others see · names · defaults and settings ·
 costs and who may · what happens on its own · the author's surface ·
 the screen.

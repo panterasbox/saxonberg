@@ -1210,11 +1210,12 @@ content). Five full-width bands, each with a 1180px inner (`front/Bands.tsx`):
 (`backend/FrontRoutes.ts`), which fans out to its slices — `masthead`
 (the seat holder's face), `show` (with its host's name), `events` (two calendar reads, `PressApi.comingUp` and
 `StreamApi.comingUp`, each absent alone and merged soonest first — W8),
-`links` — each under its own 4000 ms
+`links`, `hiring` (Make's block — `EmploymentApi.frontHiring()`, hiring
+D15) — each under its own 4000 ms
 budget and each **absent alone** when it throws, overruns or is empty
 (front-page-sources D28; 4000 not 1500, D28b — nothing waits on the read,
 and 1500 ms dropped slices thirteen times in one session on a loaded box). Every row is projected onto a frozen wire type
-(`FrontShow`/`FrontHost`/`FrontEvent`/`FrontLinks`, the
+(`FrontShow`/`FrontHost`/`FrontEvent`/`FrontLinks`/`FrontHiring`, the
 `PublicReleaseRow` precedent), so nothing an Api adds later reaches the
 open internet; the non-show slices are memoized 15 s. Sign-in never waits
 on it. What each block shows:
@@ -1224,16 +1225,36 @@ on it. What each block shows:
   account's **Compact character** (governance.md), **the name only**: the
   seat is the masthead's, never a caption under the show (review
   2026-11-29). No credential (email, handle) is ever a label.
+- ⭐ **Make's block — the hiring hall** (`front/Hiring.tsx`, hiring D15,
+  D16): a box per guild with an ad open to apply (open = one of its agreed
+  jobs has an opening, G14) — its name, its own one-line `description`,
+  its member count from the durable appointed record (members signed out
+  count), *membership is unpaid*/*paid*, and *apply to join →*; under it
+  each employer whose seat hires from the guild (both rows agreeing, D8):
+  *hired by* its name, the seat's noun, *n of m seats filled* (the same
+  durable count), the seat's authored `label` when it has one, *paid by
+  the hour*/*unpaid*; then **ALSO HIRING** — the other open ads, the first
+  three by title (B-D2), each *title · the poster's name* or *out of the
+  fiction*. The slice carries counts, authored words, titles and document
+  paths only — no person's name, answer or application number (the frozen
+  `FrontHiring` rows). One column under 640px. **The link:** every *apply*
+  goes to `?ad=<the ad's path>#fp-signin`; `services/arrival.ts` keeps the
+  ad in `sessionStorage` (by pattern — a link can only name an ad path)
+  through the provider's round trip, character select and enrollment, and
+  on the first entry into the world the client sends `job ad <path>` once
+  (G15 — the path form reads an ad from anywhere; applying still needs it
+  on your board). Already signed in, the same code with no round trip. It
+  never starts a provider on its own.
 - **The Play chamber's block** — *The world needs* — is **absent**: demand
   has its own design ([demand-slate](../slates/society/demand-slate.md)),
-  like Make's and Fund's blocks.
+  like Fund's block.
 - **The archive** — `?archive` on the front page's URL renders
   `front/Archive.tsx` in place of the bands, paging the anonymous
   `GET /api/press/public` (press.md).
 
 Every block renders nothing on an empty or absent slice — real or absent.
 ⚠ **Still absent, never sampled**: the chambers' FUNDING NOW (the books)
-and Make's hiring block — later builds. The show band is absent when the
+— a later build. The show band is absent when the
 read carries no `show`.
 
 The providers are **ordered by where the visitor came from** (`?from=` or

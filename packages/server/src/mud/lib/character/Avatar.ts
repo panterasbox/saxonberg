@@ -33,6 +33,8 @@ import { SpeciesApi } from "../../api/species";
 import AetherImplant from "../../platform/thing/AetherImplant";
 import { MessageApi } from "../../api/message";
 import { ModerationApi } from "../../api/moderation";
+import { EmploymentApi } from "../../api/employment";
+import { CourtApi } from "../../api/court";
 import { MagicApi } from "../../api/magic";
 import { Mml } from "../../api/mml";
 import { WorldClockApi } from "../../api/worldclock";
@@ -60,7 +62,7 @@ import { HasLineMixin } from "../augmentation/HasLine";
 import { AetherHostMixin } from "../augmentation/AetherHost";
 import { CredentialWalletMixin } from "../credential/CredentialWallet";
 import { CommsMixin } from "../comms/Comms";
-import { ModeratedMixin } from "../moderation/Moderated";
+import { CitizenMixin } from "../governance/Citizen";
 import { ContactsMixin, IGNORED_LIST } from "../social/Contacts";
 import { WardrobeMixin } from "../slot/Wardrobe";
 import { NotifyPolicyMixin } from "../social/NotifyPolicy";
@@ -194,12 +196,15 @@ const AvatarBase = PersistableMixin(
         BroadcastMixin(
         ClientStateMixin(
           HasInteractiveMixin(
-            // ⭐ A player body answers for its account under moderation
-            // (moderation-go-live D2): the one admission question every
-            // producer asks of the speaker. Holds no state of its own — the
-            // record is the truth and the registry the cache — so its place
-            // in the stack is immaterial; it wraps the comms it gates.
-            ModeratedMixin(
+            // ⭐ A played body is a citizen of the Compact (the court build;
+            // was `ModeratedMixin`): it answers for its account under
+            // moderation (moderation-go-live D2 — the one admission question
+            // every producer asks of the speaker) and has the realm's verbs
+            // (`court`, `office`, `committee`, `mod`, `conduct`, `government`)
+            // wherever it stands. Holds no state of its own — the record is
+            // the truth and the registry the cache — so its place in the
+            // stack is immaterial; it wraps the comms it gates.
+            CitizenMixin(
             // ⭐ A person's comms — `dm`, `reply`, `broadcast`, `chat` and
             // what waits (aether-devices D2). On the person, never on an
             // app: Messages is what it looks for on the host that tunes.
@@ -464,6 +469,20 @@ export default abstract class Avatar extends AvatarBase {
    * night it is not linkdead, or the freeze would hold its own night. */
   public override isLinkdead(): boolean {
     return this._inNight ? false : super.isLinkdead();
+  }
+
+  /**
+   * ⭐ The linkdead freeze for the sleep stock (organism-sleep D2), on the
+   * class that owns linkdead: the body lingers but its clock is paused —
+   * re-stamp so the away-gap never accumulates (the metabolism's rule).
+   */
+  public override reconcileSleep(): void {
+    if (this.isLinkdead()) {
+      const now = this.metabolicNowSeconds();
+      if (now !== null) this.sleepStampS = now;
+      return;
+    }
+    super.reconcileSleep();
   }
 
   /**
@@ -1151,9 +1170,34 @@ export default abstract class Avatar extends AvatarBase {
     if (opts.firstArrival === true) this.announceFirstArrival(interactive);
     // ⭐ The notice at the door (moderation-slate § 12): every act in force
     // on the account says what, which rule, which seat, until when, and how
-    // to appeal — at once, and again at the next login.
+    // to contest it in the court — at once, and again at the next login.
     for (const notice of await this.owedNotices()) {
       MessageApi.scene(this).topic('shell.error').toSelf(notice).send();
+    }
+    // ⭐ Hiring's notices, beside moderation's (hiring D5): a decided job of
+    // yours not yet told, and how many applications wait on jobs you
+    // appoint for — once each, then marked on the record.
+    // A guest has no record; records that cannot be read are logged and
+    // the notices wait for the next sign-in (they are marked only once told).
+    const hiring = this.isGuest
+      ? []
+      : await EmploymentApi.owedHiringNotices(this.getIdentityPath() ?? '').catch((err: unknown) => {
+          console.warn(`Avatar.enter: could not read the hiring notices of ${this.getIdentityPath() ?? '?'}`, err);
+          return [];
+        });
+    for (const notice of hiring) {
+      MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
+    }
+    // ⭐ The court's notices (court D7), hiring's told-once shape: a case
+    // filed against this account and its outcome; the plea, contest,
+    // verdict or lapse of a case this character filed; each contested case
+    // awaiting the court, for the jury pool. Read here, marked told.
+    const court = await CourtApi.owedNotices(this.moderationSubject().key, this.getPlayerId()).catch((err: unknown) => {
+      console.warn(`Avatar.enter: could not read the court's notices for ${this.getIdentityPath() ?? '?'}`, err);
+      return [];
+    });
+    for (const notice of court) {
+      MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
     }
     // Whatever waited while you were gone (aether-devices D8).
     await this.flushHeld();
