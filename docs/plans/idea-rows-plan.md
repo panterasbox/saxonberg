@@ -719,6 +719,65 @@ to add.
 
 **Commit:** `chore(rows): idea-rows census and baselines`.
 
+✅ **W0 done (2026-12-05).** Census, baselines and drive step 0 on merged master `431ff14abe`; the
+defect is confirmed (the shade is refused `open door`). Baselines live in the scratchpad (`w0.json`,
+`w0-row-repeats.txt`, `w0-material-kinds.txt`, `species-table-w0.txt`, `w0-raw-inits.txt`,
+`w0-template-scans.txt`).
+
+#### W0 results
+
+- **Stop check:** `kind/mammal.yaml` present (!768 merged as `66533173f6`). Seven kinds: mammal, hominid,
+  cetacean, bird, fish, amphibian, arthropod.
+- **Gate baselines:** arm D 0/0; arm P agent 68 · thing 993 · place 432; **idea 4,283 lines in 532 clusters**
+  (not 4,249/524: organism-sleep's rows). Material gate: orphans 0, sentinels 0, data gaps 6,170/6,170.
+- **D3 census, exact** (rows · production files naming the path · test files): HideHorn 19·0·6 ·
+  FatOilWax 4·0·2 · Oil 11·0·5 · PigmentPaint 21·0·8 · CoatingOil 3·0·3 · Lye 7·0·5 · Drink 56·1·8 ·
+  ToxicMetal 1·0·2 · ToxicAlloy 1·0·0 · `platform/idea/material/Metal` 0·0·**41** · SoundModality 1·0·3 ·
+  CartesianZone 99·9·128 · MintedZone 9·7·13 · SphericalZone 1·3·8 · FolderZone 9·4·16 · WireZone 1·0·0 ·
+  HomeZone 1·0·0 · WikiNamespaceZone 5·0·2. (Kernel material importers are relative `./X`, not counted.)
+- **Species (88 concrete):** kingdom by folder — animalia **32**, plantae 41, fungi 3, constructa 1,
+  **none 11** (shade, cat, wolf, hog, brown-trout, carp, eel, grey-mullet, shore-crab, sperm-whale,
+  sturgeon). `_parentCladePath` stated (effective) on all 88. Plan `thermalStrategy`: endotherm 72,
+  ectotherm 10, **no plan/none 6** (the six crops with no `_bodyPlanPath` plan figures). Mass:
+  `adultMass` 24, `baseMass` **11 effective** (10 stated + the shade inheriting sapiens' 70), neither 53;
+  ghulius, koboldus, ogrus, satyrus, sensitivus, trollius take the plan's 70. Table:
+  `species-table-w0.txt`.
+- **Census 4 keys lost by a move:** butter authors nothing under Toxicity, Acidity or Tissue (0 orphans).
+  ⚠ **butter's row comment says it deliberately authors no melting point — *"a melting point would have it
+  set out of the crock as a lump"*.** W3/W4 must check the crock (a solid with `meltingPoint` 305 K kept
+  below it reads as set) before giving it F2's figure; the requirements' B (melts above its point) stands,
+  but the crock's behavior is a drive-7 check. Whale oil: no `toxicity` (X1 confirmed). Wood ash
+  (`organic/ash`) and spent ash author no Combustion/Solidity/Mixture key. Salt (`food/salt`) loses
+  `spoilActivationEnergy` + `waterActivity`; **halite** is also `EdibleSalt` and authors neither. Concrete
+  authors `degradation` (D7 needed). Fish skin, hide scraps author `degradation`, no spoil figures.
+- **Status-quo verdicts (D5):** **chalk stays a `Finish`** — it authors `pigment` (paint D19's white;
+  `Paint.pigmentOf` requires `Coating`) and `cleanser`; on `Stone` its pigment would orphan and stop
+  painting. **Bone meal stays `Soil`** — `trade-milling/src/__tests__/grind.test.ts:159` pins its class and
+  the feed path reads it. Both recorded in the slate at W9.
+- **Raw readers (census 3):** `lint:template-scans` **already enumerates every scan site with an allowlist**
+  (25 sites incl. `BootstrapManager`). ⇒ D2.3's census arm should be a verdict column on that gate's
+  `ALLOWLIST`, not a second census in `check-row-repeats` (P12). Non-neutral class initializers a raw
+  catalogue could read: Discipline `channel` (applied, !782); Spell `targeting = 'none'` = its fallback ✓;
+  energy `Utility` `pricing`/`realm`/`visibility` — **not read** by `GridCatalogue`; Corpo, Brand,
+  Government, Feeder, Lane, ServiceRoute, Watercourse — none. So W1 step 3's pin tests: Spell only; the
+  pack catalogues need none.
+- **PublisherMixin hosts:** `platform/idea/Organization`, `platform/idea/Business` only.
+- **Body-plan paths:** no body stores a stage plan's path (only `Species._bodyPlanPath` is written). The two
+  stage rows also state `name: silkworm-larva|pupa` — renamed with the path in W2.
+- **Terminus (D16) → keep paths, change pack.** The register's book is durable stored documents under
+  `registerPrefix: /platform/ships/terminus-city` with `registerOwner: /platform`, and a register's owner
+  must prefix its own path — moving the row to `/stuff/…` moves the filed book. Governments key nothing
+  durable on their path (treasury is a Business path). The four ship entries ship as documents at
+  `/platform/ships/terminus-city/*` (`content/ships/`). R11 applies: the terminus pack would ship
+  `/platform/…`-rooted rows; W7 checks the gates.
+- **D11:** trade-cooking does **not** depend on species-and-names — W5 adds it.
+- **Zone `address` in the dump:** the dump keys by field name and folds the `''` default, so the W6 rename
+  shows on **115 rows** (99 Cartesian, 9 Minted, 1 Spherical, and 6 water zones: 3 ReachZone, 2 SeaZone,
+  1 WaterExpanse — pack classes that also carry `address`); 39 state a non-empty value.
+- **Drive step 0** (requiresAnimate over the shipped paths, staged Clade): shade (`undead`) **refused** —
+  *"not currently animate"*; cat refused; brown trout refused; Homo sapiens animate. `open`, `say`,
+  `drink` all cite `requiresAnimate` (190 platform views).
+
 ### W1 — the gate learns: empty literals, raw readers, kinds unseen
 
 1. `pack-roots.ts`: `Initial` gains the empty array and empty object; `FieldRule.default` and
