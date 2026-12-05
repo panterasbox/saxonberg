@@ -440,3 +440,27 @@ A private owner's court is **this court's process with the owner's settings** �
 own property — and the Compact hears a private case only after the owner's process and only on narrow grounds (beyond
 its reach · broke its own published rules · below the conduct code's floor · the owner is the accused). Arbitration is
 a trade: an owner may hire an arbiter. Full ruling: [moderation-slate § 23 *Private latitude*](./moderation-slate.md).
+
+## The court's independence — a clause, then statute and code (2026-12-04) **[DECIDED — the owner]**
+
+The owner: *"all of this is driven by the code which means its owned by the executive by power of the pen. how do we
+ensure the courts stay independent"* — and: *"what I want is a simple constitution like the federal one, not one with
+thousands of provisions like state constitutions. that's what the code itself is for, along with statutory law written
+by the legislature."*
+
+- **In the constitution — one clause** (draft Art. VI §8, after the federal Article III's *good behaviour* and
+  *compensation not diminished*): *the judiciary keeps its own record and its own rules of procedure, and no other branch
+  may alter either; pay for judicial service may not be diminished while it is being served.*
+- **In statute** (the legislature's; the founder's provisional versions until then): changes to the court's code are
+  **verified before they go live** (Art. VI's verification face — and if self-review proves bad, the legislature
+  changes the statute); the record's **append-only** mechanism ([record-integrity-slate](../platform/record-integrity-slate.md));
+  who holds the **clerk's seat** (the judiciary's, not the executive's); panel sizes, windows, the sealing standard,
+  reasoned votes.
+- **In code** — the court substrate **reads the court's rules as documents titled to the judiciary**, so *its own rules*
+  is literally true: the executive's pen cannot edit a document the judiciary holds title to. A verdict the executive
+  will not enforce shows on the record as **entered and unenforced**.
+- **Before ratification** the founder holds the executive pen and a majority: independence is **a promise kept,
+  made checkable** — the record append-only, the rules the court's documents, every change to court code public (the
+  AGPL) and attested. Ratification turns the promise into structure.
+- ⚠ The draft's Art. VI is already long (seven dense sections, nearer a state constitution than the federal one);
+  trimming it to federal style is its own pass, not started.
