@@ -4,7 +4,7 @@
 **Leads from:** kernel. **First consumers:** the verbs that already promise these audiences (`cat`, `ls`, `bank
 statement`, `standing`, `score`, `chronicle`, `competence`, `poll`, the CMS) and the economic-bootstrap papers (a member's
 Arrival Note at `/home/<key>/papers/…`).
-**Scope estimate:** about 6 waves · 12 blocking-drive steps · platform pack only. One shared mechanism changes: who may
+**Scope estimate:** about 7 waves · 14 blocking-drive steps · platform pack only. One shared mechanism changes: who may
 read a person's data. The plan owes a census of its callers.
 
 Every piece of a person's data already has a promised audience. Today the promise is kept by the **command** that shows
@@ -54,6 +54,10 @@ door that lists and sets them; `settings` reaches the same keys.
 **Therefore what is genuinely new here is:**
 - **readers as a setting** on any titled path, set by its title holder (`title readers`), inherited down the tree;
 - **`privacy.*` player settings** for what others may see about you, and the `privacy` front door over them;
+- **a home is its member's alone.** Holding title over the `/home` root (the executive) confers no read inside a
+  member's home;
+- **screening what is written into homes** (the host filter, flagging for moderators) and **`mod inspect`**, a
+  moderation act that opens one home with a stated cause, on the record;
 - the read-side document rule, applied to every route;
 - the same reader check on the money, standing and history reads;
 - a ballot store that cannot link a voter to an answer;
@@ -131,6 +135,7 @@ and any account or vote, is covered by the same rule.
 | `title readers <path> --inherit` | clears this folder's own setting, so it takes its parent's again |
 | `privacy` | lists what others can see about you, kind by kind, with each setting |
 | `privacy <kind> <public\|contacts\|private\|list:<name>>` | sets who may see that kind (`history`, `competence`, `standing`, `renown`) |
+| `mod inspect <name> "<cause>" [--for <length>] [--report <#>] [--rule <n>]` | **a moderation seat's act:** opens that member's home to the acting seat for a time, with a stated cause; recorded in the moderation record, the member told, contestable in court. `--entry <#> --lift` closes it early |
 | `privacy status <anyone\|contacts+>` | sets the shipped `privacy.showStatus` (engaged or idle, on `who` and your card); its values are unchanged |
 
 Every other verb is unchanged and now answers the same way by every route. Doctrine: one view, one word (`title`); an
@@ -143,6 +148,9 @@ is an option, never an imposed choice.
 a path is not itself secret. **Setting** readers works only where you hold title: a member over their home, a
 proprietor over their business's branch, a group's managers over its branch. Anyone else gets *"You hold no title over
 <path>."* `cat` and `ls` are unchanged; whether a read is allowed is now the data's rule, not the verb's.
+
+`mod inspect` comes with `mod`: only a seat that moderates may use it, and only where its policy grants the act (the
+Constabulary realm-wide at launch, as with `mod mute`). Anyone else is told what `mod mute` tells them.
 
 `privacy` is **innate**: every person has it, from anywhere, as they have `settings`. It sets only your own. A guest has
 nothing to set and is told so.
@@ -277,6 +285,43 @@ Another player reading what you keep private:
 Wren keeps their competence private.
 ```
 
+A constable inspecting a home, with cause:
+
+```
+> mod inspect Wren "reported: a page of threats filed in their home" --report 12
+Opened Wren's home to the Constabulary for 1 day: "reported: a page of threats filed in their home". Entry 41.
+Wren has been told.
+
+> cat /home/71ab-wren/notes/page-3
+…
+```
+
+The member, at once or at their next sign-in:
+
+```
+The Constabulary has opened your home to inspect it, until tomorrow 14:20, because: "reported: a page of threats filed
+in their home". Entry 41. You may contest it: court contest --entry 41 <your statement>.
+```
+
+The public moderation log (`conduct log`), which never names the person:
+
+```
+  41  Constabulary  inspect  1 day  uncited
+```
+
+A write into a home that trips the host's filter lands, and flags for moderators:
+
+```
+> write /home/9f2c-me/notes/draft …
+Saved /home/9f2c-me/notes/draft.
+```
+
+…and in a constable's queue (`mod queue`):
+
+```
+  13  flag   the host filter, in a home (Wren's)   just now
+```
+
 A wizard's code reading another player's money (from `eval`):
 
 ```
@@ -336,6 +381,13 @@ refusal row for documents. The read refusals reuse the "not yours" family
   the ground it stands on, which may be titled to a town.
 - **The changeable ballot's limit** (the host could learn an open vote) is stated in the votes documentation and the
   ballot store's schema doc. No command opens a vote by mode yet.
+- **A home's readers never include whoever holds the `/home` root.** That title (the executive's) is administrative:
+  it mints homes. A home is read by its member, whoever the member allows, and a moderation seat during an inspection.
+- **`mod inspect`'s length** defaults to the setting `moderation.default.inspect` (`1d`), with the same length grammar
+  and two-week hold backstop as `mod mute`. `--lift` closes it early.
+- **Screening** runs the host's filter over what is written into a home. A hit does **not** refuse the write (the
+  filter's own line governs shared spaces). It files an automod flag in the moderation queue naming the home, which is
+  cause for an inspection.
 - **`privacy.*` defaults keep what is shown today:** `privacy.history` private, `privacy.competence` public (the card
   shows bands today), `privacy.standing` private, `privacy.renown` public. `privacy.showStatus` keeps its shipped
   values (`anyone` · `contacts+`). **contacts** means people in your contacts; **list:<name>** means the people on that
@@ -346,6 +398,9 @@ refusal row for documents. The read refusals reuse the "not yours" family
 - **A person** reads what is theirs, what is public, and any path whose readers include them.
 - **A title holder** sets the readers of what they hold. No one else does, and no wizard exemption applies.
 - **Each person** sets their own `privacy.*`. No one sets another's.
+- **A moderation seat** whose policy grants `inspect` may open one home at a time, with a stated cause, for a length.
+  Every inspection is an entry in the moderation record and the public log, and the member is told and may contest it
+  in court. No office, the executive included, reads homes otherwise.
 - **The world's machinery** reads everything it needs, as itself.
 - **An institution's seat** reads its own books and its own record (a house's books (`house book`), the reserve's audit, a court's
   docket).
@@ -391,6 +446,14 @@ None. The CMS already behaves this way.
   `contacts` · `private` · `list:<name>`), and named people are the player's own contact lists, so there is no new
   list mechanism. `privacy` is the front door (owner: *"giving them their own CLI can help with usability"*);
   `settings` reaches the same keys.
+- ⭐⭐ **A home is its member's alone; illegal content is caught by screening and inspection with cause** (owner,
+  2026-12-05: *"someone has to make sure people aren't putting illegal content in their home dir, who does that if not
+  the PM?"*; *"both in build 1"*). No office holds a standing read: holding title over the `/home` root is
+  administrative. **Screening** runs the host filter over home writes and flags rather than refusing, because the
+  filter governs shared spaces and private writing is not policed word by word. **Inspection** is a moderation act
+  with a cause, recorded, noticed and contestable, Art. VII §4's *"access to sealed records is gated by due process"*.
+  It belongs to the moderation seats, not the PM, because policing content is the Constabulary's job. The operator's
+  legal duty sits beneath both: whoever holds the database credentials can comply with a legal demand (the real pen).
 - ⭐ **Every secrecy mode is stored honestly** (owner, 2026-12-05: *"we need to support both secret and public
   balloting … we want to, again, support both"*). The store supports three modes:
   - **public:** voter beside answer, by design;
@@ -466,8 +529,14 @@ no title over either home.
     B's `chronicle A` now reads. A sets it back to `private`, and B is refused with *"A keeps their history private."*
 11. **instant · player.** A sets `privacy competence list:friends` with B on that list: B's `competence A` reads, and a
     third player C's is refused. A's card read by C (`profile A`) no longer shows competence bands.
-12. **restart.** Restart the world. Steps 2, 4, 7, 8, 9, 10 and 11's reads answer the same (readers and privacy
-    settings persist).
+12. **instant · player.** The executive (the founder, holding the `/home` root by default) cannot `cat` A's papers.
+    Constable K: `mod inspect A "<cause>"` gives an entry number. K can now `cat` A's papers, A is told with the entry
+    and the contest line, and `conduct log` shows the inspection without A's name. `mod inspect --entry <#> --lift`
+    ends it, and K is refused again.
+13. **instant · player.** A writes a note into A's home containing a host-filter fixture word. The write lands. K's
+    `mod queue` shows a flag naming A's home.
+14. **restart.** Restart the world. Steps 2, 4, 7, 8, 9, 10, 11 and 12's reads answer the same (readers, privacy
+    settings and the inspection record persist).
 
 ### Soak drive
 
@@ -493,6 +562,10 @@ None. No step is clock-bound.
 - A person's `privacy.*` settings decide who sees their history, competence, standing and renown, through every
   command and every other route. The defaults show exactly what is shown today.
 - A wizard's code cannot reach the database directly.
+- No office reads a member's home by holding the `/home` root, the executive included.
+- A moderation seat can open one home only by `mod inspect`, with a cause. That leaves an entry in the record and the
+  public log, tells the member, and can be contested. When it ends, the seat is refused again.
+- Writing a host-filtered word into a home is never refused, and always flags the home for moderators.
 - After a restart, all of the above holds, readers settings included.
 
 ## Cross-references
