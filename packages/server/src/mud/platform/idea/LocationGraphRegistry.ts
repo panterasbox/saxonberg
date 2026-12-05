@@ -41,6 +41,7 @@ import { KnowledgeGraph } from '../../lib/place/KnowledgeGraph';
 import { PlatPlan } from '../../lib/place/PlatPlan';
 import { CirculationWarren } from '../../lib/place/CirculationWarren';
 import Place from '../../lib/stuff/Place';
+import Exit from '../../lib/boundary/Exit';
 import { type CopyRoom, PlaceNode, type StoredEdge, type NodeTravel } from '../../lib/place/PlaceNode';
 import type { AttachmentKind, SkylineEntry, SkylineQuery } from '../../api/navigation';
 import { AddressApi } from '../../api/address';
@@ -92,6 +93,8 @@ export default class LocationGraphRegistry extends Idea {
 
   /** `classPath → what kind of thing it is`, for one boot. */
   private readonly classKinds = new Map<string, ClassKind>();
+  /** Exit class path → its `static conditional` (idea-rows D13), memoised. */
+  private readonly conditionalClasses = new Map<string, boolean>();
 
   /** Residency veto — a culled registry re-warms nothing. */
   public canEvict(_context: EvictionContext): VetoResult {
@@ -187,6 +190,7 @@ export default class LocationGraphRegistry extends Idea {
      */
     const generation = Math.max(Date.now(), this.generation + 1);
     this.classKinds.clear();
+    this.conditionalClasses.clear();
     let projected = 0;
     try {
       const rows = await this.locationRows();
@@ -1170,7 +1174,8 @@ export default class LocationGraphRegistry extends Idea {
       if (s.blocked === true) continue;
       const dest = typeof s.destination === 'string' ? s.destination : null;
       const kind = typeof s.kind === 'string' ? s.kind : null;
-      const kindData = kind ? await this.kindDataOf(kind) : null;
+      const kindRow = kind ? await this.kindRowOf(kind) : null;
+      const kindData = kindRow?.data ?? null;
       const media = Array.isArray(s.media)
         ? (s.media as unknown[]).filter((m): m is string => typeof m === 'string')
         : Array.isArray(kindData?.media)
@@ -1187,7 +1192,7 @@ export default class LocationGraphRegistry extends Idea {
       const conditional =
         s.conditional === true ||
         kindData?.conditional === true ||
-        kindData?._conditional === true;
+        (kindRow !== null && (await this.conditionalClass(kindRow.class)));
       out.push({
         dir,
         to: dest,
@@ -1206,19 +1211,51 @@ export default class LocationGraphRegistry extends Idea {
   }
 
   /**
-   * The `data:` of an exit-KIND row, or null. ⚠ Reads the row as DATA
-   * and never resolves its `class:` — the projection's standing rule
-   * (it is a projection of authored content, not of live objects).
+   * An exit-KIND row's `data:` and `class:`, or null. ⚠ Reads the row as
+   * DATA — the projection's standing rule (it is a projection of authored
+   * content, not of live objects); the class path is read only for the
+   * class's own static fact (`conditionalClass`), never instanced.
    */
-  private async kindDataOf(
+  private async kindRowOf(
     kind: string,
-  ): Promise<Record<string, unknown> | null> {
+  ): Promise<{ data: Record<string, unknown> | null; class: string | null } | null> {
     const row = await Template.findByPath(kind);
     if (!row) return null;
     const data = row.data;
-    return data && typeof data === 'object' && !Array.isArray(data)
-      ? (data as Record<string, unknown>)
-      : null;
+    return {
+      data:
+        data && typeof data === 'object' && !Array.isArray(data)
+          ? (data as Record<string, unknown>)
+          : null,
+      class: typeof row.class === 'string' && row.class !== '' ? row.class : null,
+    };
+  }
+
+  /**
+   * ⭐ Whether an exit class is the kind of way that sometimes is not
+   * there — its `static conditional` (idea-rows D13: a ford is a ford
+   * because of what it is, so its kind row states nothing). Loaded
+   * through the class loader, as `kindOf` does; a class that is not an
+   * `Exit`, or does not load, is not conditional.
+   */
+  private async conditionalClass(classPath: string | null): Promise<boolean> {
+    if (classPath === null) return false;
+    const cached = this.conditionalClasses.get(classPath);
+    if (cached !== undefined) return cached;
+    let verdict = false;
+    try {
+      const cls = await StuffApi.loadClassByPath(classPath);
+      verdict =
+        typeof cls === 'function' &&
+        (cls === Exit || cls.prototype instanceof Exit) &&
+        (cls as typeof Exit).conditional;
+    } catch {
+      // @quiet a kind row whose class does not load is lint:instanceable's
+      // finding at build time; the projection carries no caveat for it.
+      verdict = false;
+    }
+    this.conditionalClasses.set(classPath, verdict);
+    return verdict;
   }
 
   /**

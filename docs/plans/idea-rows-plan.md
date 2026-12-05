@@ -1064,6 +1064,20 @@ conditional edge*; `check-location-graph` *a class with `refreshCrossing` and no
 **Proof:** the projection's edge dump for the six kinds equals W0's. **Commits:** `refactor(zone): the seven
 zone classes in one cluster` · `feat(boundary): a crossing is conditional because of what it is`.
 
+✅ **W6 done.** Zone move pure (`rows:diff --class-map`, 0 over 3,305 rows); `#RETIRED_CLASS_PATHS` is a private
+static on `StuffApi`, consulted at the top of `resolveClassFile` (the one place a class path becomes a file, so clone
+and `loadClassByPath` both see it). `_address`: 40 zone rows re-keyed (80 generated allowances; W0's "115" was
+folded empties, which diff to nothing), and the location graph's `address` fallback is gone. D13 as planned, plus:
+`FerryExit`'s own `isConditional() { return true }` override is deleted (the static replaces it — one door, not
+two), and the nesbit crossing (extends the ferry kind) lost its inherited line with it (7 allowances, generated from
+the before dump and the four classes). **Edge proof:** W0 saved no edge dump, so it was made at W6 before D13 by a
+scratch script applying the projection's rule over effective rows (577 edges, 18 conditional), re-run after with the
+class static read from source: identical. The gate's rule is per class now (`conditionalClassFinding`, exported for
+its test) and was shown to fail with `SnowboundExit`'s static removed; the registry test fails with the fixture
+ford's static false (B2). `RAW_READERS`' location-graph entry dropped `address` and `_conditional`. A pure-text
+substring in trade-mining's exemplar test (`'/place/CartesianZone'`) needed the new path — the old-name gate's
+string form misses a substring without its root. Idea pasted lines 2,973 → 2,965.
+
 ### W7 — institutions (B)
 
 *D14–D16.* Merge master first. Steps: (1) `name` absorbs `label`; (2) `Company` defaults, `crown-outfit`,

@@ -323,12 +323,12 @@ export const RAW_READERS: readonly RawReader[] = [
     reader: "packages/server/src/mud/platform/idea/LocationGraphRegistry.ts",
     classes: ["*"],
     reads: [
-      "_address", "address", "berth", "boardLabel", "buildings", "coords", "defaultCapacity", "destination",
+      "_address", "berth", "boardLabel", "buildings", "coords", "defaultCapacity", "destination",
       "directionality", "elevation", "entrance", "exits", "expanse", "extent", "focus", "heightM", "institution",
       "landmark", "line", "operatingLocations", "parentExtent", "plan", "position", "rosterSlots", "routes",
-      "seatIn", "showsLight", "warren", "props", "cast", "media", "wheelPassable", "conditional", "_conditional",
+      "seatIn", "showsLight", "warren", "props", "cast", "media", "wheelPassable", "conditional",
     ],
-    applies: ["operatingLocations", "rosterSlots", "buildings", "routes", "props", "cast", "media", "conditional", "_conditional"],
+    applies: ["operatingLocations", "rosterSlots", "buildings", "routes", "props", "cast", "media", "conditional"],
   },
 ];
 

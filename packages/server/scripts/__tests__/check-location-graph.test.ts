@@ -11,7 +11,7 @@
 
 import "../../src/test-bootstrap";
 import { describe, expect, it } from "vitest";
-import { CEILINGS, scanLocationGraph } from "../check-location-graph";
+import { CEILINGS, conditionalClassFinding, scanLocationGraph } from "../check-location-graph";
 import { inheritanceIndex, isAbstractRow } from "../pack-roots";
 import { GRAPH_RULES, type GraphRule } from "../../src/mud/lib/place/GraphInvariants";
 
@@ -137,5 +137,21 @@ describe("the census sits on its ceilings", () => {
 
   it("every ceiling key is a real rule, and every rule has a key", () => {
     expect(Object.keys(CEILINGS).sort()).toEqual([...GRAPH_RULES].sort());
+  });
+});
+
+describe("a way that closes says so on its class (idea-rows D13)", () => {
+  const closes = "class TideExit extends Exit {\n  async refreshCrossing(): Promise<void> {}\n}";
+
+  it("⭐ a class with refreshCrossing and no static conditional fails", () => {
+    expect(conditionalClassFinding("/test/TideExit", closes)).toMatch(
+      /must declare `static readonly conditional = true`/,
+    );
+  });
+
+  it("the static satisfies it; a class that never closes is not asked", () => {
+    const declared = closes.replace("{\n", "{\n  static override readonly conditional = true;\n");
+    expect(conditionalClassFinding("/test/TideExit", declared)).toBeNull();
+    expect(conditionalClassFinding("/test/Stair", "class Stair extends Exit {}")).toBeNull();
   });
 });

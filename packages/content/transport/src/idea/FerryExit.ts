@@ -82,6 +82,14 @@ export interface FerryExitOptions extends ExitOptions {
 }
 
 export default class FerryExit extends Exit {
+  /**
+   * ⭐ A ferry is never always there (D31): the route planner flags the leg
+   * and a plan says so. The class's truth, not a row's flag — the class
+   * static every conditional exit states (idea-rows D13; this class had
+   * its own `isConditional` override until then).
+   */
+  static override readonly conditional = true;
+
   static fieldMeta: FieldMeta = {
     ...Exit.fieldMeta,
     ferry: { persistent: true, authorable: true },
@@ -172,15 +180,6 @@ export default class FerryExit extends Exit {
   private isHouseFerryman(mover: Stuff): boolean {
     if (this.house === '' || !MixinApi.isEmployed(mover)) return false;
     return mover.getEmployment(this.house)?.positionKey === 'ferryman';
-  }
-
-  /**
-   * ⭐ A ferry is never always there (D31): the route planner flags the leg
-   * and a plan says so. The class's truth, not a row's flag (the drive's
-   * route said nothing — the row's key never reached the exit).
-   */
-  public override isConditional(): boolean {
-    return true;
   }
 
   /** The ferry, if she lies at this landing now. */

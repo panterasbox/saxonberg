@@ -1268,8 +1268,20 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
    */
   protected _conditional: boolean = false;
 
+  /**
+   * ⭐ **The class's answer** (idea-rows D13): a ford, a ferry, an ice
+   * crossing or a snowbound pass is the kind that closes because of what
+   * it is, so the class states it once and no row has to. A STATIC, not
+   * an initializer, because two of its readers have no instance — the
+   * `location_graph` projection reads exit-kind rows and resolves their
+   * class, and `lint:location-graph` reads it from source — and because
+   * `bind` writes `_conditional` from the spec. A place-embedded edge
+   * with no kind may still state `conditional: true` on its spec.
+   */
+  static readonly conditional: boolean = false;
+
   public isConditional(): boolean {
-    return this._conditional;
+    return this._conditional || (this.constructor as typeof Exit).conditional;
   }
   public setConditional(value: boolean): void {
     this._conditional = value;
