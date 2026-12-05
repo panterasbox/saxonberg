@@ -526,19 +526,26 @@ The corpse has no `mergeSlice_Equanimity`, so the death fork cannot hand a mind 
 Each ends at a commit, green on `pnpm test:near` + the touched packs' vitest + `lint:family`.
 
 ### W0 — the gate
-1. `./tools/wt-status`. **Stop unless idea-rows has merged** (`…/species/kind/animal.yaml` on `origin/master`). Branch
-   `build/mind` from it.
-2. Re-verify every *Grounding* line whose file idea-rows touched, and run the five *W0 checks*; correct this plan in
-   place.
+1. `./tools/wt-status`. Branch `build/mind` from `origin/master` — **do not wait for idea-rows** (owner, 2026-12-05:
+   it is ~3 hours out). Its kernel overlap with this build is three files (`Species.ts`, `Creature.ts`,
+   `SpeciesLogic.ts`); everything else it does is rows.
+2. Run the five *W0 checks*; correct this plan in place.
 3. Run `Metabolic.coupled.characterization.test.ts`; record it green.
-**Commit:** `plan(mind): W0 — grounded on idea-rows`.
+**Commit:** `plan(mind): W0 — grounded`.
+
+⭐ **The idea-rows split.** W1 lands `Species.mind` (the field, its setter and reads, the class default *no mind*) and
+tests it on fixture species; **D2's row declarations on the kind rows move to the start of W6.** Before W6: idea-rows
+must be on `origin/master` (`…/species/kind/animal.yaml`). Merge master into `build/mind`, resolve
+`Species.ts`/`Creature.ts`, re-verify every Grounding line idea-rows touched, then write D2's rows on its kinds. Until
+then no real species has a mind, so nothing outside the unit tests changes behavior. If idea-rows has still not landed
+when W5 is done, stop there and report — never write the declarations on the pre-idea-rows rows.
 
 ### W1 — the meter, the word, the bodies (D1–D5, D16, D17)
 - `lib/mind/Equanimity.ts`: the reserve, bands with hysteresis, `hasMind`, `equanimityBand`, `bodyState` /
   `noteBodyState` overrides, the fork slices, `onRestored`, the alarm. `Mixins.Equanimity`, `MixinApi.isEquanimity`.
   `AppSettingKeys.mind*`, tiers, `settings/mind.yaml`.
 - Compose at the five sites; each composer's constructor calls `installEquanimityReserve()`.
-- `Species.mind`, `setMind`, `getMindFeeds`, `hasMind`; D2's five row edits.
+- `Species.mind`, `setMind`, `getMindFeeds`, `hasMind` (D2's row edits wait for W6).
 - `FeltLadder`: constructor option `{ everyStep: true }` and the `better` answer; existing ladders unchanged.
 - `PersistableApi.storeField` + `PersistableLogic`; `ShadeAvatar.onDestruct`; `reembodyImpl`'s in-memory handoff. A
   test pins `EPISTEMIC_MERGE_ALLOWLIST`.
@@ -602,6 +609,7 @@ Each ends at a commit, green on `pnpm test:near` + the touched packs' vitest + `
 **Commit:** `feat(mind): the edge dulls, mana slows, a long act runs short`.
 
 ### W6 — content, the drive, the docs
+- **First:** the idea-rows merge and D2's row declarations (§ W0, *The idea-rows split*).
 - **test-fixtures** (`/world/testbed`): a fighting animal and its twin (a `Beast` on a shipped species); a `bowl`
   carving recipe of two game hours; a liked and a disliked drink; a bed and bare ground; a `Cast`, a `Mercenary` and
   an `Extra` witness.
@@ -697,8 +705,8 @@ blocking steps 3 and 9; its arithmetic is a unit test in `Equanimity.recovery.te
 
 ## Risks & opens
 
-- **R1 — the dependency.** idea-rows is unmerged. If its kinds change shape before it lands, D2's table is re-derived
-  in W0. Nothing here can land first.
+- **R1 — the dependency.** idea-rows is unmerged. W1–W5 proceed without it; D2's rows and the drive wait for it (W6).
+  If its kinds change shape before it lands, D2's table is re-derived at W6.
 - **R2 — company depends on a `commandId` on every speech frame** (the first W0 check).
 - **R3 — `jolt` is async under a sync door.** `afflict` is synchronous; the jolt is fired and caught, so its line
   lands a tick after the wound's — the transcript's order, but tests must wait for it.
