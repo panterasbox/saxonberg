@@ -79,8 +79,8 @@ and any account or vote, is covered by the same rule.
 ## Collisions
 
 - **Members' homes** (`/home/<key>/…`): papers, Arrival Notes, instruments, calendars, maps and receipts live there. The
-  economic-bootstrap drive lists `/home` and reads each home's papers until one opens. It must still find the reader's
-  own home.
+  economic-bootstrap drive lists `/home` and tries each home's papers until one opens. It still works: every folder is
+  listed, and only the reader's own opens.
 - **The CMS:** already enforces the documents rule. The shell now agrees with it.
 - **Public trees** (`/wiki`, the law, the press, published releases): must stay readable to everyone.
 - **Institution seats:** a house's books (`house` verbs), the reserve's dashboard and audit, the court clerk, moderators
@@ -104,7 +104,12 @@ Another player tries your papers:
 
 ```
 > ls /home
+/home/71ab-them
 /home/9f2c-me
+…
+
+> ls /home/71ab-them
+You hold no title over /home/71ab-them, and it is not public.
 
 > cat /home/71ab-them/papers/arrival-note
 You hold no title over /home/71ab-them/papers/arrival-note, and it is not public.
@@ -197,8 +202,10 @@ None. The CMS already behaves this way.
   *"ever"* rules out keeping the voter). Totals-only was the alternative, and it would leave a contested verdict
   uncheckable.
 - **Wizards get no read exemption** (lens 7, access.md's wizard-axis doctrine: code trust is not a read grant).
-- **`ls` shows only what you may read.** Listing another member's home would reveal what exists in it. This applies the
-  documents rule to the listing too.
+- **A folder's name is not private; what is inside it is** (owner, 2026-12-05: *"it should show all the folders for
+  the different player ids"*). `ls /home` lists every member's home folder. Listing **inside** another member's home,
+  or reading anything in it, is refused with the documents line. A listing never shows the documents inside a folder
+  you may not read.
 
 ## Lens pass
 
@@ -221,9 +228,10 @@ None. The CMS already behaves this way.
 On a fresh test world. Two players: **A** (who has arrived, so has papers) and **B**. A wizard **W** holds code trust and
 no title over either home.
 
-1. **instant · player.** A: `ls /home` lists A's own home. `cat` of A's Arrival Note reads in full.
-2. **instant · player.** B: `ls /home` does not list A's home. `cat` of A's Arrival Note is refused with the documents
-   line. `cat /wiki/…` (a public page) reads.
+1. **instant · player.** A: `ls /home` lists every member's home folder, A's and B's among them. `ls` of A's own home
+   lists A's papers. `cat` of A's Arrival Note reads in full.
+2. **instant · player.** B: `ls /home` lists A's home folder too. `ls` of A's home is refused with the documents line,
+   and so is `cat` of A's Arrival Note. `cat /wiki/…` (a public page) reads.
 3. **instant · player.** B: `chronicle A` and `competence A` are refused as before. `chronicle` of an authored character
    (Dave) reads.
 4. **instant · staged.** W: from `eval`, reading A's bank entries, A's contracts, A's renown and participation events,
@@ -243,8 +251,9 @@ None. No step is clock-bound.
 
 ## Acceptance criteria
 
-- No player can read another player's documents, by `cat` or `ls` or any other command. Their own and public documents
-  read as before.
+- No player can read another player's documents, or list what is inside another player's home, by `cat` or `ls` or any
+  other command. Every member's home folder is still listed by `ls /home`. Their own and public documents read as
+  before.
 - Code run by a person (a wizard's `eval`, a script) cannot read another player's money, standing logs, chronicle,
   transcript, contracts or stakes. It is refused in words, and its own reads answer.
 - Institutions and the world's machinery read what they read today, through their seats and ticks, unchanged.
