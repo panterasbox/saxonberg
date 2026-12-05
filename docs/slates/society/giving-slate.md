@@ -122,6 +122,27 @@ the login *is* the proof, so no form, no ticket, no matching by name.
   platform handle. Nothing is lost; it counts for nobody.
 - One character may link several platforms; their gifts sum.
 
+### ⭐⭐ Holds never expire, and survive every wipe (2026-12-05) **[DECIDED — the owner: *"yeah okay this sounds good"*]**
+
+The owner: *"do they have to claim during the offering window? … hold claims past their close … I really need to be able
+to wipe most of the database or source code and replace it wholesale … when they sign back in after a wipe, as long as
+its with the same email/identity they'll get their capital standing back."*
+
+1. **No claim deadline.** The gift is made inside the window and its **era stamp is the gift's time**, never the claim's.
+   A claim months later earns the founding-era standing exactly as if the giver had signed up that night. A deadline
+   would punish the people we most want to convert (lens 3b).
+2. **A hold never expires** and sits in the **durable set**
+   ([durable-record](../../requirements/durable-record-requirements.md), build-1): an unclaimed hold survives the nightly
+   reset, a wholesale wipe of the world and a rebuild from git, exactly like claimed standing. Signing up with the
+   matching Twitch, Kick or Google identity attaches it, whenever that is.
+3. **The archive is the long-term record of standing; claims are not.** For everyone with an account, build-1's archive
+   already brings their account, logins, characters and standing back after a wipe, keyed on the same logins. A second
+   record of the same standing would drift. **A claim stays what it is: standing waiting for a person** — and once
+   claimed it is ordinary durable standing.
+4. **Capital standing only, for now.** It is what the first months care about. A stability target for the demo
+   instance (what else survives, once there is content to engage with as consumer or labor) is a later conversation.
+
+
 ## The ledger — the cooperative slate's slice, now
 
 - **An honest counter per identity** — lifetime total and recurring
