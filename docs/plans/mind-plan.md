@@ -533,6 +533,24 @@ Each ends at a commit, green on `pnpm test:near` + the touched packs' vitest + `
 3. Run `Metabolic.coupled.characterization.test.ts`; record it green.
 **Commit:** `plan(mind): W0 — grounded`.
 
+✅ **W0 done (12-05).** Branched `build/mind` from `reqs/mind` (= master + these docs). Characterization 7/7 green.
+The five checks:
+1. **An NPC's speech carries no `commandId`** — a brain's `ctx.say` calls `host.say` outside any command frame, and
+   `Vocal` registers a reactable act only inside one; emote payloads carry no actor at all. **D13 re-planned:** company
+   is noted on the **speaker's** side — the mixin overrides `say`/`whisper`/`shout` (on an ok result) and
+   `emote`/`emoteFree`, and notes company with every conscious mind sharing the place (for a non-sentient listener,
+   only if it `hasChosen` the speaker — the keeper). Symmetric: both sides are stamped. No frame-shape change, no second
+   subject path, and players and NPCs go through the same methods. The `handleMessage` override is dropped.
+2. **`LookController` has one dispatch point** (`execute`): `behold` is called there for a resolved target that is the
+   place or a thing (not `look in`, not a detail).
+3. **Shutdown does not visit a shade** (the sweep skips hosts that opt out of persistence; nothing destructs it).
+   **D4 re-planned:** the shade also hands the meter back **whenever its word changes** (a band crossing — a few writes a
+   session), besides `onDestruct`. A restart while dead loses only drift inside one word.
+4. **`PartyMember.getActivePartyPath()`** is a method — used.
+5. **The registry's `terminate` reads no `interruptibleBy`** — a framework reason ends any engagement. Pass. Note:
+   `terminate` pro-rates exertion only for the own endings; `lost-the-thread` joins that list (you did the work up to
+   the stop), without joining `OWN_ENDINGS`.
+
 ⭐ **The idea-rows split.** W1 lands `Species.mind` (the field, its setter and reads, the class default *no mind*) and
 tests it on fixture species; **D2's row declarations on the kind rows move to the start of W6.** Before W6: idea-rows
 must be on `origin/master` (`…/species/kind/animal.yaml`). Merge master into `build/mind`, resolve
