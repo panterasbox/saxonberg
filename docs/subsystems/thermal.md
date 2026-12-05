@@ -718,7 +718,8 @@ engine.
 - **`shedAndOffset(slice, ambient)`** runs in **every regulated branch**
   (within-band, cold-stress and heat-stress — a caster working in a cold
   room is still carrying what they absorbed). It sheds up to
-  `HEAT_SHED_W` (400 W), charges the shedding to hydration on the shipped
+  `HEAT_SHED_W` (400 W for a 70 kg body; scaled by its skin, below),
+  charges the shedding to hydration on the shipped
   `HEAT_SPEND_PER_DEGREE` scale, and returns what is left as a real
   temperature: `ΔT = Q / (m·c)`. A 70 kg body is ≈ 293 kJ/K, so 1 MJ
   unshed is **+3.4 K**.
@@ -964,9 +965,20 @@ list: `absorbHeatLoad` is the attach point and nothing calls it from the
 body's own work yet.
 
 ⭐ **Worn insulation damps the shed rate** (injury build): `HEAT_SHED_W ·
-SHED_BODY_CLO / (SHED_BODY_CLO + clo)`, one resistance in series with
-another, so the parka that keeps you warm standing still is what cooks
-you working hard in it.
+skinFactor() · SHED_BODY_CLO / (SHED_BODY_CLO + clo)`, one resistance in
+series with another, so the parka that keeps you warm standing still is
+what cooks you working hard in it.
+
+⭐ **The cap scales by the body's skin** (organism-sleep finalize):
+`skinFactor() = (mass / HEAT_SHED_REFERENCE_KG)^⅔` (70 kg), the budget's
+own surface law, so a 70 kg person sheds exactly the 400 W it always did
+and a 650 kg draft horse about four times that. *Why:* every body used to
+sweat a person's 400 W against its own resting heat, and a coated horse in
+a pinned 20 °C yard cooked over a fortnight of clock jumps. A combat
+exchange's work scales by the same read (exertion.md). ⚠ A carried load
+under a millijoule (`NEGLIGIBLE_LOAD_J`) is dropped into the core: a load
+shed to a float's last digits made every segment `load / rate` zero long,
+and 400 empty segments threw out of the solver.
 
 ⭐⭐ **And that `clo` is now the ONE insulation number.** The covering fold
 used to score a thermal blow by a conductivity heuristic of its own; it

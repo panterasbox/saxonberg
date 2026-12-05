@@ -60,7 +60,8 @@ export interface Vocal {
  * than a constant lookup. Until then, the same volume curve applies
  * to everyone.
  */
-const DB = {
+/** A voice's source level by verb, dB (exported for what a sleeper hears, organism-sleep D9). */
+export const VOCAL_DB = {
   whisper: 30,
   say: 60,
   shout: 90,
@@ -119,7 +120,7 @@ export function VocalMixin<TBase extends MixinConstructor>(Base: TBase) {
       return vocalEmit(this as unknown as Stuff, text, {
         topic: 'speech.vocal',
         verb: 'say',
-        acousticDb: DB.say,
+        acousticDb: VOCAL_DB.say,
         target,
       });
     }
@@ -128,7 +129,7 @@ export function VocalMixin<TBase extends MixinConstructor>(Base: TBase) {
       return vocalEmit(this as unknown as Stuff, text, {
         topic: 'speech.vocal',
         verb: 'whisper',
-        acousticDb: DB.whisper,
+        acousticDb: VOCAL_DB.whisper,
         target,
       });
     }
@@ -137,7 +138,7 @@ export function VocalMixin<TBase extends MixinConstructor>(Base: TBase) {
       return vocalEmit(this as unknown as Stuff, text, {
         topic: 'speech.vocal',
         verb: 'shout',
-        acousticDb: DB.shout,
+        acousticDb: VOCAL_DB.shout,
         target,
       });
     }

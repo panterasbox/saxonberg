@@ -640,6 +640,9 @@ export const Mixins = {
   Palate: 'PalateMixin',
   Thermal: 'ThermalMixin',
   ThermalRegulation: 'ThermalRegulationMixin',
+  // ⭐ Sleep pressure on the body's own clock (organism-sleep) — the
+  // sibling of ThermalRegulation, composed on every body.
+  SleepRegulation: 'SleepRegulationMixin',
   // ⭐ Active cooling/heating of an Atmospheric interior toward a setpoint
   // while supplied — the one mixin a fridge (Thing) and a walk-in (Location)
   // both compose.

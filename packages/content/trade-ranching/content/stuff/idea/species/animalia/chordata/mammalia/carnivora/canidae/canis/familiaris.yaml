@@ -16,8 +16,10 @@
 # predators (D50 — a dog in the hen house is why the fox does not come),
 # and it keeps deer off the crop. All three are the same animal being
 # where it is.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/mammal
 data:
+  sleepNeed: 13
+  cover: [straw, basket]
   smells: [{ aroma: /base-library/aromas/animal/dog, strength: 10 }]
   binomial: Canis familiaris
   commonNames: ["dog", "collie", "sheepdog", "hound"]

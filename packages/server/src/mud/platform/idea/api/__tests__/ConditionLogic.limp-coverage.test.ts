@@ -11,7 +11,7 @@
  */
 
 import "../../../../../test-bootstrap";
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { LocomotionApi } from '../../../../api/locomotion';
 import { LocomotionMode } from '../../LocomotionMode';
 import { buildMode } from '../../../../lib/locomotion/__tests__/test-helpers';
@@ -21,6 +21,8 @@ import { MobileMixin } from '../../../../lib/spatial/Mobile';
 import { Creature } from '../../../../lib/creature/Creature';
 import { ContainmentApi } from '../../../../api/containment';
 import { StuffApi } from '../../../../api/stuff';
+import { WorldClockApi } from '../../../../api/worldclock';
+import { Quantity } from '../../../../lib/quantity';
 import {
   makeStuff,
   stampTemplatePathForTest,
@@ -82,6 +84,7 @@ function walker(): MobileCreature {
   stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/limp-${id}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
+  species.setCircadianBand('diurnal');
   stampTemplatePathForTest(species, `/stuff/idea/species/test/limp-${id}`);
   const c = makeStuff(() => new MobileCreature());
   c.setSpecies(species);
@@ -107,8 +110,16 @@ describe('the limp — LocomotionApi.engageAround endurance drain', () => {
     installV1QuantityMarshallers();
     walk = buildMode('walk');
     standMaterials(TEST_TISSUES); // body-plan tissues (load-on-use W8)
+    // ⚠ Midday: a fresh body is placed on its kind's sleep rhythm (organism-sleep
+    // D6), so on the wall clock's hour this fixture was asleep some of the day
+    // and the limp test failed by the time it ran. A diurnal walker at noon is awake.
+    const noon = Math.ceil(WorldClockApi.getNow().rawValue() / 86_400) * 86_400 + 12 * 3600;
+    vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => Quantity.of(noon, 's'));
   });
-  afterEach(() => StuffApi.clearAll());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
 
   function exitBetween(from: Place, to: Place): Exit {
     return makeStuff(
