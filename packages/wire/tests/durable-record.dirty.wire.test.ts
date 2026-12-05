@@ -303,17 +303,23 @@ suite.skipIf(!OWNED)('the durable record — a person outlives the night', () =>
     log('10 log', logged);
     const first = logged.split('\n').find((l) => /^\s+\S/.test(l)) ?? '';
     expect(first).toMatch(/restore +.*users.* · the founder · "the cluster was lost"/);
+    // ⭐ The reset's arming lives in `app_settings`, which is not in the
+    // durable set: after a total loss the reset is OFF until the Archivist
+    // arms it again — the safe side of a lost setting.
+    expect(await say(a, 'archive')).toMatch(/The nightly reset: off\./);
     founder = await Session.open('founder');
   }, 900_000);
 
   it('step 11 [restart] — a restart reads identity, standing, the log and the reset mode back the same', async () => {
     const logBefore = await say(a!, 'archive log');
+    const resetBefore = (await say(a!, 'archive')).split('\n').find((l) => l.includes('The nightly reset:'))?.trim() ?? '';
+    expect(resetBefore).not.toBe('');
     for (const s of [a, founder]) if (s?.isOpen()) s.close();
     await restartWorld();
     a = await signIn(aHandle);
     expect(await say(a, 'score')).toContain(aName);
     expect(bands(await say(a, 'standing'))).toBe(standingBefore);
     expect(await say(a, 'archive log')).toBe(logBefore);
-    expect(await say(a, 'archive')).toMatch(/The nightly reset: armed \(enforce\)/);
+    expect(await say(a, 'archive')).toContain(resetBefore);
   }, 900_000);
 });
