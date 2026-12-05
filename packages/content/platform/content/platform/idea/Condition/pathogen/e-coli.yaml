@@ -4,7 +4,7 @@
 #
 # Like salmonella it makes no spores: heat removes it. Unlike salmonella it
 # is slower to show and worse when it does.
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/infection
 data:
   name: coliform infection
   # ⭐⭐ The hydration drain, MOVED OUT OF CODE. It used to be
@@ -18,9 +18,6 @@ data:
     - { kind: reserve, reserve: hydration, pctPerHour: -4 }
     # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
     - { kind: pain, perSeverity: 1.5, character: a cramping ache, site: body.torso }
-  progression:
-    law: logistic
-    intervalMs: 1800000
   resolution:
     by: rest
   observableSigns: [cramping, pallid, dehydrated]

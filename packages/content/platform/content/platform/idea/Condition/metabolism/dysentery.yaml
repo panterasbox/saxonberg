@@ -7,15 +7,13 @@
 # A burden law on the toxin route — the shipped route fouled water takes —
 # with the fluid loss that makes the flux kill rather than merely sicken.
 # Boiled water and rest are the answer; time clears it.
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/toxin
 data:
   name: dysentery
   signature:
     - { kind: reserve, reserve: hydration, pctPerHour: -4 }
     # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
     - { kind: pain, perSeverity: 0.6, character: a cramping ache, site: body.torso }
-  progression:
-    law: burden
   resolution:
     by: time
   observableSigns: [feverish, cramping, wasted]

@@ -3,14 +3,12 @@
 # (RespirationMixin folds an atmosphere content's `toxicity` into the toxin
 # burden): dizzy, then sick. It clears fast once the air is fresh — open
 # the door.
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/toxin
 data:
   name: turpentine-poisoning
   signature:
     # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
     - { kind: pain, perSeverity: 0.7, character: a burning ache, site: body.torso }
-  progression:
-    law: burden
   resolution:
     by: fresh-air
   observableSigns: [dizzy, confused]

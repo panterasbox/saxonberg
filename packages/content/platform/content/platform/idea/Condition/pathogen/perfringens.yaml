@@ -14,7 +14,7 @@
 # ⚠ Its `minGrowthK: 285` is the counterplay, and it is why a cold cellar
 # earns its keep: below 12 °C the survivors simply sit there. Cool it fast
 # and the whole mechanism never starts.
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/infection
 data:
   name: perfringens poisoning
   # ⭐⭐ The hydration drain, MOVED OUT OF CODE. It used to be
@@ -28,9 +28,6 @@ data:
     - { kind: reserve, reserve: hydration, pctPerHour: -4 }
     # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
     - { kind: pain, perSeverity: 1.5, character: a cramping ache, site: body.torso }
-  progression:
-    law: logistic
-    intervalMs: 1800000
   resolution:
     by: rest
   observableSigns: [cramping, sweating]

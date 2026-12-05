@@ -1,0 +1,11 @@
+# ⭐ The TOXIN kind — a poison a body clears (idea-rows): a dose arrives,
+# accumulates as a burden and clears at the toxin's own rate, so the
+# progression is the burden law for every row. A toxin row extends it and
+# states what is its own: how it is absorbed, its bands, what it does and
+# what resolves it.
+#
+# ABSTRACT: a kind, not a thing. Nothing clones it.
+abstract: true
+class: /platform/idea/Condition
+data:
+  progression: { law: burden }

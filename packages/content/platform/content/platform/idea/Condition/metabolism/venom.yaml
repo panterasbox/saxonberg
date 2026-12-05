@@ -2,7 +2,7 @@
 # potency, fast absorption (short purge window), moderate clearance.
 # Pure poison: the lowest band is already harm. The antidote (antivenin)
 # crashes the burden via the ResolutionSpec seam.
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/toxin
 data:
   name: envenomation
   # ⭐ A fast poison drives the heart and takes the legs out from
@@ -15,8 +15,6 @@ data:
     # No site: the row cannot know where the bite was; the bite's own
     # wound, when there is one, names the place.
     - { kind: pain, perSeverity: 0.5, character: a burning ache }
-  progression:
-    law: burden
   resolution:
     by: antivenin
   observableSigns: [swelling, weakness]

@@ -9,7 +9,7 @@
 # ⭐ It authors NO `labileAtK` on the tag that carries it (see the
 # `staph-aureus` pathogen row). Heat kills the population and leaves this
 # exactly where it was.
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/toxin
 data:
   name: staph toxin
   # Violent, fast, and short — the fluid goes out of you.
@@ -17,8 +17,6 @@ data:
     - { kind: reserve, reserve: hydration, pctPerHour: -4 }
     # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
     - { kind: pain, perSeverity: 0.6, character: a cramping ache, site: body.torso }
-  progression:
-    law: burden
   resolution:
     by: rest
   observableSigns: [nauseous, sweating, pallid]

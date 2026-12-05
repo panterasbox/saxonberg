@@ -1,0 +1,11 @@
+# ⭐ The INFECTION kind — a population growing inside a host (idea-rows): it
+# takes hold and grows logistically, checked every half hour. An infection
+# row extends it and states its own organism — its dose, its growth, what
+# kills it, what resolves it. A row whose population is checked on another
+# schedule states its own progression.
+#
+# ABSTRACT: a kind, not a thing. Nothing clones it.
+abstract: true
+class: /platform/idea/Condition
+data:
+  progression: { law: logistic, intervalMs: 1800000 }
