@@ -301,6 +301,15 @@ export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
     private _groups: ResidentGroup[] = [];
     /** One change subscription per group held. */
     private _groupHandles: GroupChangeHandle[] = [];
+    /**
+     * Set by `onDestruct`. ⚠ A refresh still awaiting when the body goes
+     * would otherwise register listeners AFTER `onDestruct` cancelled the
+     * old ones. Those leak, and they call into a destroyed body whose
+     * methods answer `undefined` (soak lane, 2026-12-05: *"change listener
+     * threw: … reading 'catch'"*). A plain field, because a destroyed host's
+     * methods are inert.
+     */
+    private _groupsClosed = false;
 
     public residentGroups(): readonly ResidentGroup[] {
       return this._groups;
@@ -318,19 +327,27 @@ export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
       for (const h of this._groupHandles) h.cancel();
       // Lazy: the Api reaches this mixin's host; a static import cycles.
       const { GroupApi } = await import('../../api/group');
-      this._groupHandles = await Promise.all(
+      const handles = await Promise.all(
         this._groups.map((g) =>
           GroupApi.onMembershipChange(g.ref as never, () => {
+            if (this._groupsClosed) return;
             void this.refreshGroups().catch((err: unknown) =>
               console.warn(`ContactsMixin: could not re-read groups for ${identity}`, err),
             );
           }),
         ),
       );
+      // The body went while the listeners were being registered.
+      if (this._groupsClosed) {
+        for (const h of handles) h.cancel();
+        return;
+      }
+      this._groupHandles = handles;
     }
 
     /** Stop listening to every group — the body is going. */
     public onDestruct(): void {
+      this._groupsClosed = true;
       for (const h of this._groupHandles) h.cancel();
       this._groupHandles = [];
       super.onDestruct();
