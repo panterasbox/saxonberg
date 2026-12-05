@@ -355,7 +355,10 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐ S2 — a curing house’s season', () 
     }
     note(`  [S2] the passes: ${passes.join(' ‖ ')}`);
     expect(passes.join(' '), 'the molasses never came to blackstrap').toMatch(/thick as tar|blackstrap/i);
-  });
+    // ⚠ (soak lane, 2026-12-05) Its own budget: five working windows of
+    // sixty real minutes each are five hours before a single jump, so the
+    // file's four-hour default timed it out at a77ca595a (soak #173).
+  }, 8 * 3_600_000);
 });
 
 suite.skipIf(!isOwnedTestWorld())('⭐ S3 — green bricks through a wet week', () => {
