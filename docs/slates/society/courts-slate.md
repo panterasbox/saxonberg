@@ -506,3 +506,19 @@ by the legislature."*
   AGPL) and attested. Ratification turns the promise into structure.
 - ⚠ The draft's Art. VI is already long (seven dense sections, nearer a state constitution than the federal one);
   trimming it to federal style is its own pass, not started.
+
+## What the court build shipped, and what it left for the next one (2026-12-04)
+
+**MR !774 (885e06eee0)** — the realm's court for moderation cases (`court`, `court case | plead | contest | decide`,
+lapse-on-read, the reversal rate in the public log); one vote substrate (`Vote`/`Ballot`, `votes.md`, secret or public
+by projection) and `poll`; `CitizenMixin`; the Court Day panel and the verdict ticker line. New slates:
+`locality-app-slate`, separation-of-powers § 7u.
+
+**Not in it — the next courts build:**
+- **names and sealing** (§ *Names, sealing, alts*): it shows *a player* until the accused contests, not the player name
+  with *John/Jane Doe* under seal.
+- **reasoned votes** (§ *Who judges*): grounding · completeness · conformance.
+- ⚠ **A ruling to reconcile:** moderation-slate § 14a (2026-11) kept **holds and pleas unnamed** in the public log —
+  *contesting is the choice that puts a person on the stand* — which is what the build implemented; § *Names, sealing,
+  alts* (2026-12-04) says *the government always uses your player name unless sealed*. Which wins for an uncontested
+  hold or a plea: open, the owner's.
