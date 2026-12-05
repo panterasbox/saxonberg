@@ -303,7 +303,8 @@ These are the grain, and the plan tunes them against the drive:
 
   Your edge in a fight is set by your word when the fight begins; a fright in the middle of a fight does not re-dull it.
 - **A long act** is any act you start that runs more than a few minutes of game time: crafting, building, a long haul,
-  a long cast, tending, a work shift. Walking, talking and fighting are not long acts.
+  a long cast, tending, an operation. Walking, talking and fighting are not long acts, and neither is being on shift
+  itself (the acts done on shift are).
 - **Drink:** each swallow of alcohol gives relief, and the relief shrinks as tolerance grows. A night slept intoxicated
   restores equanimity at half its rest quality (the rest of the body's night is unchanged).
 - **Animals that act** (wild animals, working beasts, kept pets): the body inputs, fear, a liked feed, and their
@@ -444,8 +445,8 @@ How each step is asserted: `player` (player verbs only) or `staged` (wizard setu
 6. **A long act runs short, and starts again.** Frayed, start a two-hour carve. It stops after about an hour with the
    lose-the-thread line, and `carve` again starts it. At steady the same carve runs to the end.
    `short` · `staged`
-7. **The edge in a fight dulls.** Two matched fighters in the gym, one frayed: the frayed one's sharpness, read by
-   `assess` in the fight, is lower. `instant` · `staged`
+7. **The edge in a fight dulls.** Two matched fighters in the gym, one frayed: the frayed one's sharpness, read with the
+   wizard tools, is lower. `instant` · `staged`
 8. **Magic.** A ragged caster's mana comes back more slowly than a steady twin's over an hour (`spells` bands). A
    patterning working lands more easily on the ragged one. `short` · `staged`
 9. **The break.** Ragged, a Cast NPC and a player both see a death in the room. Both faint; the room sees
@@ -465,7 +466,7 @@ How each step is asserted: `player` (player verbs only) or `staged` (wizard setu
     Company with a visitor lifts the word. `short` · `staged`
 15. **The circle.** Enter a circle and take a fright there: the circle body's word drops. Step out: the real word is
     unchanged. `instant` · `staged`
-16. **An animal.** A frightened fighting animal fights at a lower sharpness than a calm twin (`assess` in the fight),
+16. **An animal.** A frightened fighting animal fights at a lower sharpness than a calm twin (read with the wizard tools),
     and it never faints. `instant` · `staged`
 17. **Logout is a night.** Frayed (staged), log out for eight game hours in a bed and log back in: steady. A twin who
     logs out on rough ground comes back less restored. `short` · staged setup, `player` assertion
