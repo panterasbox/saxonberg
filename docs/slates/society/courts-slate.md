@@ -433,3 +433,10 @@ of thing that happens if you're involving yourself in the politics of multiple b
    certain levels of government."* **[LEAN]** The four top seats and small-pool terms list their private employments
    publicly — **derived from the employment record**, no form to file — and recuse from cases touching their employer.
    Which levels: open.
+
+## Private courts (2026-12-04) **[DECIDED — the owner]**
+
+A private owner's court is **this court's process with the owner's settings** — who decides, its rules, final on its
+own property — and the Compact hears a private case only after the owner's process and only on narrow grounds (beyond
+its reach · broke its own published rules · below the conduct code's floor · the owner is the accused). Arbitration is
+a trade: an owner may hire an arbiter. Full ruling: [moderation-slate § 23 *Private latitude*](./moderation-slate.md).
