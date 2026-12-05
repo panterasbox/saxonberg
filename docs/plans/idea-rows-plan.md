@@ -1043,6 +1043,15 @@ organism-biology golden retires the hog's W0 dress-out deliberately and skips ki
 `extends:`. ⚠ Found and left: `EmbodyController.validSexSet` and `Organism`'s `VALID_SEX_BY_SYSTEM` are two tables for
 one vocabulary (pre-existing; for the slate).
 
+**W5 follow-up (W6's first commit).** W5's deleted vision (13) and smell (7) lines were not dead: the species
+dossier read them, so ten peoples, the cat, the wolf and the fish lost their *Vision* / *Smell* rows. The dossier now
+shows the **effective** sense — the row's, else for an animal (kingdom `Animalia`) the modality's default
+(`VisionModality.DEFAULT_PROFILE`, now a class static; Olfactory's `normal`). Those 20 rows read exactly as before;
+the ~50 animal rows that never stated a sense now also show *Vision: baseline* / *Smell: normal acuity* — true
+(perception already gave them that eye) and more consistent, a small perceivable addition recorded for the MR.
+Plants, fungi and the tutor-bot show neither. Test: `api/__tests__/species.test.ts` § *the dossier shows the
+effective sense*.
+
 ### W6 — zones, exits, addresses
 
 *D12, D13.* Zone classes move (pure: `rows:diff --class-map`, zero; old-name gate including `.ts` paths) with

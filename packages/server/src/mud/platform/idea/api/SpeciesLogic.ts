@@ -17,6 +17,7 @@ import { MixinApi } from '../../../api/mixin';
 import type { AnyConstructor } from '../../../api/mixin';
 import { Template } from '../../../lib/stuff/Template';
 import { StuffApi } from '../../../api/stuff';
+import { VisionModality } from '../modalities/VisionModality';
 import { TemplatePathPrefixes } from '../../../lib/paths';
 import type { NamePools } from '../../../lib/species/NameBank';
 import NameBankCatalogue from '../NameBankCatalogue';
@@ -153,10 +154,17 @@ export class SpeciesLogic extends ApiLogic {
     if (circadian) bio.push({ label: 'Active', value: circadian });
     const diet = species.getDiet();
     if (diet) bio.push({ label: 'Diet', value: diet });
-    const vision = species.getVisionProfile();
+    // ⭐ An animal that authors no sense has the modality's default one,
+    // as perception reads it (`VisionModality.viewerVisionProfile`,
+    // Olfactory's `normal` acuity) — so the dossier shows the EFFECTIVE
+    // sense, never only a row that restated the default (idea-rows W6).
+    const perceives = species.getKingdom()?.getName() === 'Animalia';
+    const vision =
+      species.getVisionProfile() ?? (perceives ? VisionModality.DEFAULT_PROFILE : null);
     if (vision) bio.push({ label: 'Vision', value: describeVision(vision) });
-    const olfactory = species.getOlfactoryProfile();
-    if (olfactory) bio.push({ label: 'Smell', value: `${olfactory.acuity} acuity` });
+    const acuity =
+      species.getOlfactoryProfile()?.acuity ?? (perceives ? DEFAULT_OLFACTORY_ACUITY : null);
+    if (acuity) bio.push({ label: 'Smell', value: `${acuity} acuity` });
     const sex = species.getSexDeterminationSystem();
     const repro = species.getReproductiveMode();
     const sexParts = [sex ? sex.toUpperCase() : null, repro].filter(Boolean);
@@ -268,6 +276,9 @@ function resolveKingdom(o: Stuff & Organism): Clade | null {
 }
 
 // --- dossier derivation helpers -------------------------------------------
+
+/** Olfactory's reading of a nose with no profile (`profile?.acuity ?? 'normal'`). */
+const DEFAULT_OLFACTORY_ACUITY = 'normal';
 
 const LINNAEAN_RANKS = ['Kingdom', 'Phylum', 'Class', 'Order', 'Family', 'Genus'];
 

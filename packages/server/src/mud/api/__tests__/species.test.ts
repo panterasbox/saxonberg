@@ -194,3 +194,36 @@ describe('SpeciesLogic singleton encapsulation', () => {
     expect(() => logic!.isAnimate(idea)).toThrow(SecurityError);
   });
 });
+
+describe('the dossier shows the effective sense (idea-rows W6)', () => {
+  beforeEach(() => StuffApi.clearAll());
+  afterEach(() => StuffApi.clearAll());
+
+  /**
+   * ⭐ Homo sapiens' row stated the modality's default eye until W5
+   * deleted it as a dead line; its dossier read
+   * `Vision: baseline (pitch-black–blinding)` before and must still.
+   */
+  it('an animal that authors no eye or nose reads the default ones', async () => {
+    setupAnimaliaOrganism();
+    const sapiens = StuffApi.findByTemplatePath<Species>(
+      '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens'
+    )!;
+    expect(sapiens.getVisionProfile()).toBeNull();
+    const dossier = await SpeciesApi.buildDossier(sapiens, sapiens.getTemplatePath()!);
+    const rows = dossier.sections.flatMap((s) => s.rows);
+    expect(rows).toContainEqual({ label: 'Vision', value: 'baseline (pitch-black–blinding)' });
+    expect(rows).toContainEqual({ label: 'Smell', value: 'normal acuity' });
+  });
+
+  it('a species outside the animals claims no eye it lacks', async () => {
+    setupConstructaOrganism();
+    const robot = StuffApi.findByTemplatePath<Species>(
+      '/stuff/idea/species/constructa/metallica/tutor-bot/mk-iv'
+    )!;
+    const dossier = await SpeciesApi.buildDossier(robot, robot.getTemplatePath()!);
+    const labels = dossier.sections.flatMap((s) => s.rows).map((r) => r.label);
+    expect(labels).not.toContain('Vision');
+    expect(labels).not.toContain('Smell');
+  });
+});
