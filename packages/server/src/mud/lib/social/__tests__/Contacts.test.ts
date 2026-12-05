@@ -3,7 +3,9 @@
  */
 
 import "../../../../test-bootstrap";
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { Group } from '../Group';
+import { GroupApi } from '../../../api/group';
 import { ContactsMixin, type ContactEntry } from '../Contacts';
 import { Idea } from '../../stuff/Idea';
 import { makeStuff } from '../../security/__tests__/test-setup';
@@ -102,5 +104,35 @@ describe('ContactsMixin', () => {
     o.addContact(avatarEntry('iffy', 'friend'));
     o.addContact(npcEntry('/obj/npc/Gus', 'friend'));
     expect(o.contactsByLabel('friend')).toHaveLength(2);
+  });
+});
+
+describe('ContactsMixin — group listeners and the body going', () => {
+  it('a refresh still registering when the body goes leaves no listener behind', async () => {
+    // ⚠ soak lane, 2026-12-05: a body destroyed while its refresh awaited
+    // got listeners AFTER onDestruct cancelled the old ones. They leaked and
+    // called a destroyed (inert) host: "change listener threw: … 'catch'".
+    const o = makeStuff(() => new ContactsOwner());
+    vi.spyOn(o, 'getIdentityPath').mockReturnValue('/platform/agent/Avatar/p1');
+    vi.spyOn(Group, 'find').mockResolvedValue([
+      { _id: 'g1', name: 'crew', memberIds: ['p1'] },
+    ] as never);
+    const cancel = vi.fn();
+    let release!: (h: { cancel: () => void }) => void;
+    let listener: (() => void) | undefined;
+    vi.spyOn(GroupApi, 'onMembershipChange').mockImplementation(((_ref: unknown, cb: () => void) => {
+      listener = cb;
+      return new Promise((r) => (release = r));
+    }) as never);
+
+    const refreshing = o.refreshGroups();
+    await vi.waitFor(() => expect(listener).toBeDefined());
+    o.onDestruct();
+    release({ cancel });
+    await refreshing;
+
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(() => listener!()).not.toThrow();
+    vi.restoreAllMocks();
   });
 });

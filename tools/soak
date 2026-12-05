@@ -123,6 +123,11 @@ main() {
     esac
   done
 
+  # ⚠ A watcher started from a VS Code terminal inherits its debugger hook
+  # (NODE_OPTIONS --require …js-debug… and VSCODE_INSPECTOR_OPTIONS), and
+  # every world boot's dev-preflight then waits on an inspector that never
+  # attaches (build-3, 2026-12-05; the hung preflights watch-me kept killing).
+  unset NODE_OPTIONS VSCODE_INSPECTOR_OPTIONS
   SOAK_WORKTREE=${SOAK_WORKTREE:-$ROOT/soak}
   SOAK_REF=${SOAK_REF:-origin/master}
   SOAK_HOME_REF=${SOAK_HOME_REF:-origin/master}
