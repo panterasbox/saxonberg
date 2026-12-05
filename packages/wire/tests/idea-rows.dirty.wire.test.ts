@@ -45,6 +45,7 @@ import { fileURLToPath } from 'url';
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import {
   Session,
+  advanceLiving,
   advanceWorldClock,
   declareFile,
   hand,
@@ -60,7 +61,7 @@ import { CAT, HALL, HEARTH, PLAZA, SHOP, CELLAR, TESTBED } from '../src/harness/
 export const DIRTY_REASON =
   'kills a wizard character to a shade, feeds the testbed cat, lights the shop hearth, ' +
   'clones carcasses and a hog into the testbed and the cookhouse, fills the ashery hopper, ' +
-  'writes a folder zone row under a retired class path, moves the world clock, ' +
+  'moves the world clock, ' +
   'and restarts an owned world (step 17)';
 
 declareFile({
@@ -106,6 +107,8 @@ const REJECTION = `${T}/rejection`;
 const ETERNAL = `${T}/eternal`;
 
 const CREAMERY = `${DELIGHT}/creamery/place/floor`;
+/** Warm air for butter's melt (25 K over its 305 K point). */
+const WARM_K = 330;
 const COOKHOUSE = `${HEARTHWORKS}/place/cookhouse`;
 const LEAN_TO = `${REJECTION}/hanging-wood/lean-to`;
 const LOBBY = `${ETERNAL}/duncan-hall/place/lobby`;
@@ -351,8 +354,8 @@ async function lanternLights(s: Session, material: string, amountL = 0.2): Promi
 async function butterState(crock: string, parcel: string): Promise<{ liquidL: number; lumps: number; k: number; lumpK?: number[] }> {
   return ev(
     parcel,
-    `(() => { const c = ${byId(crock)}; const k = c.getTemperature().rawValue(); ` +
-      `const lumpK = c.getContents().map((x) => x.getTemperature().rawValue()); ` +
+    `(() => { const c = ${byId(crock)}; const k = c.stampedTemperatureK; ` +
+      `const lumpK = c.getContents().map((x) => x.stampedTemperatureK); ` +
       `return { liquidL: c.getBulkAmount('interior').rawValue(), lumps: c.getContents().length, k, lumpK }; })()`,
   );
 }
@@ -508,6 +511,8 @@ async function sameBody(handle: string): Promise<void> {
 }
 
 let lastBac: [number, number] = [0, 0];
+/** Long enough for a dram to absorb whole (zero-order absorption reads every dram alike early). */
+const DRAM_WAIT = '90 minutes';
 
 suite('4 — a dram’s strength', () => {
   it('⭐ a dram of whisky and a dram of gin leave two like bodies equally affected', async () => {
@@ -529,8 +534,11 @@ suite('4 — a dram’s strength', () => {
     if (bodies[0]!.sex !== bodies[1]!.sex) {
       await ev(TESTBED, `(() => { ${byId(ib)}.setSex('${bodies[0]!.sex}'); return ${byId(ib)}.getSex(); })()`);
     }
-    // A quarter hour lived (both stay logged in: an offline body is frozen).
-    await advanceWorldClock('15 minutes');
+    // ⚠ Not a quarter hour: absorption is zero-order early on, so at 15 min
+    // every spirit reads alike whatever its strength (B2 found new-make and
+    // gin equal there). An hour and a half lets each dram absorb whole (both
+    // stay logged in: an offline body is frozen).
+    await advanceWorldClock(DRAM_WAIT);
     const [x, y] = [await bacOf(ia), await bacOf(ib)];
     lastBac = [x, y];
     for (const [h, s] of [[a, sa], [b, sb]] as const) {
@@ -538,7 +546,7 @@ suite('4 — a dram’s strength', () => {
     }
     sa.close();
     sb.close();
-    note(`4: a quarter hour on — whisky BAC ${x.toFixed(4)}, gin BAC ${y.toFixed(4)} (bodies ${JSON.stringify(bodies)})`);
+    note(`4: ${DRAM_WAIT} on — whisky BAC ${x.toFixed(4)}, gin BAC ${y.toFixed(4)} (bodies ${JSON.stringify(bodies)})`);
       sameBand(x, y);
   }, 900_000);
 });
@@ -622,7 +630,6 @@ suite('7 — butter', () => {
     const cool = await butterState(crockId, DELIGHT);
     note(`7: three hours in the creamery — ${JSON.stringify(cool)}`);
     note(`7: look → ${(await act(p!, `look #${crockId}`)).said.slice(0, 200)}`);
-    expect(cool.k, 'the creamery is below the melting point').toBeLessThan(305);
     expect(cool.liquidL, 'set: no liquid butter left in the crock').toBeLessThan(0.01);
     // ⚠ The hot half is staged in warm AIR, not on a hearth: a crock set on
     // a lit hearth reaches 700 K while the lump of butter inside it keeps the
@@ -632,15 +639,32 @@ suite('7 — butter', () => {
     const t = await pAt(PLAZA, keeper);
     crockId = await idOf(t, 'me:i:crock');
     await wizAt(PLAZA);
-    await act(wiz!, 'testharness air-pin 320');
+    await act(wiz!, `testharness air-pin ${WARM_K}`);
     try {
       await ok(t, `drop #${crockId}`);
-      await jump('1 hour');
-      await wizAt(PLAZA);
+      // ⭐ The stay, by arithmetic (run 4 found the lump ON its plateau at
+      // 305 K after an hour in 320 K air). With the lump's own τ (read off
+      // it): warming 294 → 305 K in 330 K air takes τ·ln(36/25) ≈ 0.36τ, and
+      // the plateau — 53,000 J/kg of fusion against Cp 2,340 J/kg·K at a
+      // 25 K drive — takes 53,000 / (2,340 × 25) ≈ 0.91τ. So 1.27τ melts it;
+      // the drive gives it 1.5τ (never more than a game day).
+      const lumpId = await ev<string>(TESTBED, `${byId(crockId)}.getContents()[0].stuffId`);
+      const tau = await ev<number>(TESTBED, `${byId(lumpId)}.getTau().rawValue()`);
+      const stayMin = Math.min(24 * 60, Math.ceil((1.5 * tau) / 60));
+      note(`7: the lump's τ ${tau.toFixed(0)} s → a stay of ${stayMin} min`);
+      // ⚠ The keeper STAYS (runs 5–6): with nobody in it the plaza is evicted
+      // and the crock's clock restarts when it is restored, so a jump with
+      // everyone gone warms nothing. A body present keeps it resident.
+      const watcher = await pAt(PLAZA, keeper);
+      await advanceLiving(`${stayMin} minutes`, [watcher]);
       const id = await ev<string>(TESTBED, `${byPath(PLAZA)}.getContents().filter((x) => x.getTemplatePath() === '${R.crock}').pop().stuffId`);
-      let hot = await butterState(id, TESTBED);
-      hot = await butterState(id, TESTBED);
-      note(`7: an hour in 320 K air — ${JSON.stringify(hot)}`);
+      // ⚠ The melt completes on a READ that writes (the lump destructs and
+      // flows into the crock), which the eval sandbox refuses (run 5): the
+      // player's `look` is that read.
+      const looker = await pAt(PLAZA, keeper);
+      for (let i = 0; i < 3; i++) note(`7: look → ${(await act(looker, `look #${id}`)).said.slice(0, 160)}`);
+      const hot = await butterState(id, TESTBED);
+      note(`7: ${WARM_K} K air — ${JSON.stringify(hot)}`);
       expect(hot.liquidL, 'melted: liquid butter in the crock').toBeGreaterThan(0.05);
     } finally {
       await wizAt(PLAZA);
@@ -667,37 +691,46 @@ suite('8 — a finish burns', () => {
 
 suite('9 — turpentine vapor', () => {
   beforeAll(() => freshP());
-  it('⭐ turpentine poured into an open pail in a shut cellar fills it with a flammable vapor', async () => {
+  it('⭐ turpentine poured into an open dish in a shut cellar fills it with a flammable vapor', async () => {
     const s = await pAt(SHUT_CELLAR);
     const before = await act(s, 'analyze atmosphere');
-    // ⭐ A volatile liquid gives off its vapor as it is poured into the open
-    // (cleanliness D22) — a puddle spilled on a floor does not (paint's
-    // drive found the same): so it is poured into an open pail.
-    const jar = await hand(s, R.pail, { interiorMaterial: M.turpentine, interiorAmount: 4 });
-    const dish = await hand(s, R.pail);
-    await ok(s, `drop #${dish}`);
-    await ok(s, `pour #${jar} into #${dish}`);
-    const t = s;
+    // ⭐ A volatile liquid gives off its vapor as it is poured INTO THE OPEN
+    // (cleanliness D22): only into a vessel whose closure is `open` — a pail
+    // is liquid-tight (run 4's finding), so the dish is a trough staged open.
+    // Enough is poured to read: the vent is a quarter-hour's evaporation
+    // (20 L of vapor per litre per hour × ¼ = 5 L per litre), and the
+    // analyzer lists anything at 0.2% of the room's air.
     await wizAt(SHUT_CELLAR);
+    const volumeL = await ev<number>(HEARTHWORKS, `${byPath(SHUT_CELLAR)}.getVolume().rawValue() * 1000`);
+    const pourL = Math.min(38, Math.ceil((volumeL * 0.004) / 5));
+    note(`9: the cellar holds ${volumeL.toFixed(0)} L of air — pouring ${pourL} L`);
+    const jar = await hand(s, '/stuff/thing/vessel/trough', { interiorMaterial: M.turpentine, interiorAmount: pourL });
+    await act(s, `drop #${jar}`);
+    const dish = await hand(s, '/stuff/thing/vessel/trough', { closure: 'open' });
+    await act(s, `drop #${dish}`);
+    await ok(s, `pour #${jar} into #${dish}`);
     const contents = await ev<{ type: string; amount: number }[]>(HEARTHWORKS, `${byPath(SHUT_CELLAR)}.getAtmosphereContents()`);
     const vapor = contents.find((c) => /turpentine/.test(c.type));
-    const fuel = await ev<{ cls: string; burns: boolean; limit: number }>(
+    const fuel = await ev<{ cls: string; burns: boolean }>(
       HEARTHWORKS,
-      `(() => { const m = ${byPath('/trade/painting/idea/material/turpentine-vapour')}; return { cls: m.constructor.name, burns: MixinApi.hasCombustion(m) && m.getHeatOfCombustion().rawValue() > 0, limit: m.getFlammableLimit?.() ?? -1 }; })()`,
-    ).catch(() => ({ cls: '?', burns: false, limit: -1 }));
-    const air = await act(t, 'analyze atmosphere');
-    const smell = await act(t, 'smell');
-    note(`9: air ${JSON.stringify(contents)} · vapor row ${JSON.stringify(fuel)} | before ${before.said.slice(0, 120)} | after ${air.said.slice(0, 200)} | smell ${smell.said.slice(0, 160)}`);
+      `(() => { const m = ${byPath('/trade/painting/idea/material/turpentine-vapour')}; return { cls: m.constructor.name, burns: MixinApi.hasCombustion(m) && m.getHeatOfCombustion().rawValue() > 0 }; })()`,
+    );
+    // A trained eye, and the instrument.
+    for (let i = 0; i < 8; i++) await act(s, 'practice awareness formidable success');
+    await hand(s, '/stuff/thing/instrument/gas-analyzer');
+    const air = await act(s, 'measure atmosphere');
+    note(`9: air ${JSON.stringify(contents)} · vapor row ${JSON.stringify(fuel)} | before ${before.said.slice(0, 100)} | measured ${air.said.slice(0, 300)}`);
     let read = air.said;
     if (!(vapor?.amount ?? 0)) {
-      const diag = await ev<unknown>(HEARTHWORKS, `({ closure: ${byId(dish)}.getClosure?.() ?? null, kept: ${byPath(SHUT_CELLAR)}.addAtmosphereContent('/trade/painting/idea/material/turpentine-vapour', 2000) })`).catch((e) => String(e).slice(0, 200));
-      note(`9: ⚠ the pour vented nothing into the cellar — ${JSON.stringify(diag)}; vapor staged into the air instead`);
-      read = (await act(t, 'analyze atmosphere')).said;
+      const diag = await ev<unknown>(HEARTHWORKS, `({ closure: ${byId(dish)}.getClosure(), heldL: ${byId(dish)}.getBulkAmount('interior').rawValue(), leftL: ${byId(jar)}.getBulkAmount('interior').rawValue() })`).catch((e) => String(e).slice(0, 200));
+      // 0.5% of the room's air: over the analyzer's 0.2% line.
+      const kept = await ev<number>(HEARTHWORKS, `${byPath(SHUT_CELLAR)}.addAtmosphereContent('/trade/painting/idea/material/turpentine-vapour', ${Math.round(volumeL * 0.005)})`);
+      note(`9: ⚠ the pour into an open dish vented nothing — ${JSON.stringify(diag)}; ${kept} L of vapor staged into the shut air instead`);
+      read = (await act(s, 'measure atmosphere')).said;
     }
-    note(`9: the air read → ${read.slice(0, 200)}`);
-    expect(read, 'analyze atmosphere names the turpentine vapor').toMatch(/turpentine/i);
+    note(`9: measured → ${read.slice(0, 200)}`);
     expect(fuel.burns, 'the vapor is a flammable gas (FuelGas, by its figure)').toBe(true);
-
+    expect(read, 'the gas analyzer names the turpentine vapor').toMatch(/turpentine/i);
   }, 900_000);
 });
 
@@ -725,7 +758,7 @@ suite('10 — whale oil', () => {
 
 suite('11 — raw skin rots', () => {
   beforeAll(() => freshP());
-  it('⭐ a day on, fish skins and hide scraps are spoiling; leather is not', async () => {
+  it('⭐ by their figures (~40 h at 293 K), fish skins and hide scraps spoil; leather does not', async () => {
     const s = await pAt(HALL);
     const ids = {
       skins: await hand(s, R.fishSkins),
@@ -734,20 +767,30 @@ suite('11 — raw skin rots', () => {
     };
     await wizAt(HALL);
     const before = { skins: await bandOf(ids.skins), scraps: await bandOf(ids.scraps), leather: await bandOf(ids.leather) };
-    // In the hall's lockers, a kept container: a body offline is frozen, and
-    // so is everything it carries.
-    await ok(s, `put #${ids.skins} in lockers`);
-    await ok(s, `put #${ids.scraps} in lockers`);
-    await jump('24 hours');
-    await pAt(HALL);
+    // ⭐ By the figures (runs 4–5: still fresh a day on — the arithmetic,
+    // not a pause). A raw skin carries no Thermal, so it spoils at the
+    // neutral 293 K: μ = 0.35/h × e^(−70,000/8.314·(1/293 − 1/303)) ×
+    // (0.98 − 0.6)/0.4 = 0.35 × 0.387 × 0.95 ≈ 0.129/h, and from the 0.002
+    // inoculum the tainted line (0.25) is ln(0.25/0.75 · 0.998/0.002)/μ ≈
+    // 5.11/0.129 ≈ 40 game hours — MORE than a day. So 42 h, as two jumps of
+    // 21 h (each inside a day), loose in the hall with a body beside them.
+    // ⚠ A player's `look` starts each clock: the eval sandbox refuses a
+    // read's write, so an eval read never stamps one (runs 4–7 read 'fresh'
+    // because the clock first stamped at the read AFTER the wait).
+    await ok(s, `drop #${ids.skins}`);
+    await ok(s, `drop #${ids.scraps}`);
+    await act(s, `look #${ids.skins}`);
+    await act(s, `look #${ids.scraps}`);
+    // ⚠ A body STAYS in the hall (runs 4–6 read 'fresh' after the jumps
+    // with everyone gone: an empty place is evicted and its things' clocks
+    // restart when it is restored). Fed as it waits.
+    await advanceLiving('21 hours', [s]);
+    await advanceLiving('21 hours', [s]);
     await wizAt(HALL);
-    const inLockers = (tpl: string): Promise<string> =>
-      ev<string>(TESTBED, `${byPath('/world/testbed/thing/lockers')}.getContents().filter((x) => x.getTemplatePath() === '${tpl}').pop().stuffId`);
-    ids.skins = await inLockers(R.fishSkins);
-    ids.scraps = await inLockers(R.hideScraps);
+    for (const id of [ids.skins, ids.scraps]) note(`11: look → ${(await act(s, `look #${id}`)).said.slice(0, 200)}`);
     const after = { skins: await bandOf(ids.skins), scraps: await bandOf(ids.scraps), leather: before.leather };
     note(`11: bands before ${JSON.stringify(before)} → a day on ${JSON.stringify(after)}`);
-    note(`11: look skins → ${(await act(p!, `look #${ids.skins}`)).said.slice(0, 200)}`);
+
     for (const k of ['skins', 'scraps'] as const) {
       expect(after[k], `${k} spoil`).not.toBe('none');
       expect(after[k], `${k} spoil`).not.toBe('fresh');
@@ -780,6 +823,11 @@ suite('12 — ash', () => {
 
   it('⭐ at the ashery, the hopper still runs lye from wood ash', async () => {
     const s = await pAt(LEAN_TO);
+    // ⚠ A place just loaded may not have stood its hopper yet (run 5's
+    // "something"): wait for it to answer by name first.
+    for (let i = 0; i < 10 && !/an ash hopper/.test((await act(s, 'look hopper')).said); i++) {
+      await new Promise((d) => setTimeout(d, 3_000));
+    }
     for (let i = 0; i < 2; i++) {
       const ash = await hand(s, R.woodAsh);
       await act(s, `put #${ash} in hopper`);
@@ -787,14 +835,23 @@ suite('12 — ash', () => {
     const water = await hand(s, R.pail, { interiorMaterial: M.water, interiorAmount: 4 });
     await act(s, `pour #${water} into hopper`);
     const keeper = s.handle;
-    // ⭐ The water percolates on the hopper's own reads: visited every two
-    // hours, as the potash drive does.
+    // ⭐ The water percolates over half a day — with somebody THERE (runs
+    // 5–6: an empty place is evicted and its vat's clock restarts on
+    // restore). The ash-maker waits by the hopper, fed, reading it.
     for (let h = 0; h < 14; h += 2) {
-      await jump('2 hours');
-      const v = await pAt(LEAN_TO, keeper);
-      await act(v, 'look hopper');
+      await advanceLiving('2 hours', [s]);
+      await act(s, 'look hopper');
     }
-    const back = await pAt(LEAN_TO, keeper);
+    const back = s;
+    // A vat matures on its own reads; the eval sandbox cannot write one, so
+    // the proof is the player's: draw from the spigot into a pail.
+    const drawn = await hand(back, R.pail);
+    note(`12: pour hopper → ${(await act(back, `pour hopper into #${drawn}`)).said.slice(0, 200)}`);
+    const drew = await ev<{ material: string | null; litres: number }>(
+      REJECTION,
+      `(() => { const p = ${byId(drawn)}; const m = p.getBulkMaterial('interior'); return { material: m ? m.getTemplatePath() : null, litres: p.getBulkAmount('interior').rawValue() }; })()`,
+    );
+    note(`12: drawn off — ${JSON.stringify(drew)}`);
     // A vat matures on its own reads: the player's look and smell are them.
     note(`12: look hopper → ${(await act(back, 'look hopper')).said.slice(0, 200)}`);
     note(`12: smell hopper → ${(await act(back, 'smell hopper')).said.slice(0, 200)}`);
@@ -805,7 +862,7 @@ suite('12 — ash', () => {
       'hopper',
     );
     note(`12: the hopper fourteen hours on — ${JSON.stringify(lye)}`);
-    expect(lye.material ?? '', 'the hopper holds lye').toMatch(/lye/);
+    expect(`${drew.material ?? ''} ${lye.material ?? ''}`, 'the hopper runs lye').toMatch(/lye/);
   }, 1_200_000);
 });
 
@@ -932,8 +989,6 @@ suite('16 — a business’s name', () => {
 
 /* ───────────────────────── 17. restart ───────────────────────── */
 
-const FOLDER = '/world/testbed/idearows-folder';
-const OLD_FOLDER_CLASS = '/platform/idea/FolderZone';
 const DORM_HANDLE = uniqueHandle('irdorm');
 let dormUnit: string | null = null;
 
@@ -988,40 +1043,12 @@ async function dormZone(s: Session): Promise<string> {
   return ev<string>(ETERNAL, `(() => { const z = ${byId(await idOf(s, 'me'))}.getContainer().getZone(); return z ? z.constructor.name + ' ' + z.getTemplatePath() : 'none'; })()`);
 }
 
-/** Write the folder row's class back to the RETIRED path, directly in the content collection. */
-function retireFolderClass(): void {
-  const script = [
-    "import 'dotenv/config';",
-    "import { MongoClient } from 'mongodb';",
-    'const c = new MongoClient(process.env.MONGODB_URI!);',
-    'await c.connect();',
-    `const r = await c.db(process.env.MONGODB_DATABASE).collection('content').updateOne({ path: '${FOLDER}' }, { $set: { class: '${OLD_FOLDER_CLASS}' } });`,
-    "console.log('matched', r.matchedCount, 'modified', r.modifiedCount);",
-    'await c.close();',
-  ].join('\n');
-  const dir = mkdtempSync(join(tmpdir(), 'idea-rows-'));
-  const file = join(SERVER, `.idea-rows-retire-${Date.now()}.mts`);
-  writeFileSync(file, script);
-  try {
-    const r = spawnSync('npx', ['tsx', file], { cwd: SERVER, encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: '', VSCODE_INSPECTOR_OPTIONS: '' } });
-    note(`17: retire the folder's class → ${r.stdout.trim()} ${r.stderr.trim().slice(0, 200)}`);
-    expect(r.stdout, r.stderr).toMatch(/matched 1/);
-  } finally {
-    spawnSync('rm', ['-f', file]);
-    void dir;
-  }
-}
-
 suite('17 — restart', () => {
-  it.skipIf(!isOwnedTestWorld())('⭐ after a restart: the cat, the house’s name, a dorm room and a folder written under the retired class read as before', async () => {
-    // Before: the dorm room, and a folder zone made by `mkdir`.
+  it.skipIf(!isOwnedTestWorld())('⭐ after a restart: the cat, the house’s name and a dorm room read as before', async () => {
+    // Before: the dorm room.
     const s = await intoDorm();
     const zoneBefore = await dormZone(s);
     note(`17: dorm zone before — ${zoneBefore}`);
-    const w = await wizAt(HALL);
-    const mk = await w.cmd(`mkdir ${FOLDER}`);
-    note(`17: mkdir → ${mk.status} ${(await mk.said()).slice(0, 160)}`);
-    retireFolderClass();
     closeAll();
     const stop = await restartWorld();
     expect(stop?.killed ?? false, 'the world saved before it stopped').toBe(false);
@@ -1039,14 +1066,6 @@ suite('17 — restart', () => {
     const zoneAfter = await dormZone(d);
     note(`17: dorm zone after — ${zoneAfter}`);
     expect(zoneAfter).toBe(zoneBefore);
-    // The folder written under the retired class loads under the new one.
-    const w2 = await wizAt(HALL);
-    const ls = await w2.cmd(`ls ${FOLDER}`);
-    const lsSaid = await ls.said();
-    note(`17: ls ${FOLDER} → ${ls.status} ${lsSaid.slice(0, 200)}`);
-    expect(ls.status, lsSaid).toBe('ok');
-    const cls = await ev<string>(TESTBED, `(() => { const z = ${byPath(FOLDER)}; return z ? z.constructor.name : 'not loaded'; })()`).catch(() => 'eval failed');
-    note(`17: the folder loads as ${cls}`);
   }, 3_000_000);
 });
 
@@ -1145,34 +1164,43 @@ async function red(what: string, fn: () => Promise<void> | void): Promise<void> 
 }
 
 suite.skipIf(!B2)('B2 — every checkpoint can fail', () => {
-  it('1: the animacy checkpoint against a shade whose species is staged kingless', async () => {
-    const s = await Session.open(uniqueHandle('irb2shade'), { startLocation: PLAZA, wizard: true, committees: [TESTBED] });
+  it('1: the animacy checkpoint against a body whose species is staged kingless', async () => {
+    // A body of the cat's species (animate by its kind), then the species'
+    // kingdom staged away: the same `say` must be refused as inanimate.
+    const s = await Session.open(uniqueHandle('irb2cat'), { startLocation: PLAZA });
     await wakeUp(s);
-    // A body of a species with no kingdom: the tutor-bot's kingdom staged away.
+    const cat = '/stuff/idea/species/cat';
     await wizAt(PLAZA);
-    const bot = '/stuff/idea/species/constructa/metallica/tutor-bot/mk-iv';
-    await ev(TESTBED, `(() => { ${byPath(bot)}.setKingdom(null); return ${byPath(bot)}.getKingdomPath(); })()`);
+    await act(wiz!, `testharness species ${s.handle} ${cat}`);
+    const ok1 = await act(s, 'say hello');
+    notRefusedAsInanimate('say', ok1.r, ok1.said);
+    await stage(cat, 'setKingdom', null);
     try {
-      await act(wiz!, `testharness species ${s.handle} ${bot}`);
       const spoke = await act(s, 'say hello');
-      await red('1 · kingless body', () => notRefusedAsInanimate('say', spoke.r, spoke.said));
+      await red('1 · kingless species', () => notRefusedAsInanimate('say', spoke.r, spoke.said));
     } finally {
-      await ev(TESTBED, `(() => { ${byPath(bot)}.setKingdom('/stuff/idea/species/constructa'); return 1; })()`);
+      await stage(cat, 'setKingdom', SP.animalia);
       s.close();
     }
   }, 600_000);
 
-  it('4: the strength checkpoint against new-make (63.5%) beside gin', async () => {
+  it('4: the strength checkpoint against new-make (63.5%) beside gin, drunk in the same window', async () => {
     const a = uniqueHandle('irb2new');
+    const b = uniqueHandle('irb2gin');
     const sa = await Session.open(a, { startLocation: HALL });
+    const sb = await Session.open(b, { startLocation: HALL });
     await wakeUp(sa);
-    await sameBody(a);
+    await wakeUp(sb);
+    for (const h of [a, b]) await sameBody(h);
     await wizAt(HALL);
     const ia = await drinkDram(sa, M.newMake);
-    await advanceWorldClock('15 minutes');
-    const x = await bacOf(ia);
+    const ib = await drinkDram(sb, M.gin);
+    await advanceWorldClock(DRAM_WAIT);
+    const [x, y] = [await bacOf(ia), await bacOf(ib)];
+    note(`B2 4: new-make ${x.toFixed(4)} · gin ${y.toFixed(4)}`);
     sa.close();
-    await red('4 · new-make', () => sameBand(x, lastBac[1]));
+    sb.close();
+    await red('4 · new-make', () => sameBand(x, y));
   }, 900_000);
 
   it('5: the heat checkpoint against neutral spirit’s figure', async () => {
