@@ -326,3 +326,110 @@ A scene, because the whole thing is one:
 8. A second, baseless filing by the officer against the showrunner is
    decided `not liable`; the officer's fee is forfeit and the mark lands
    on them.
+
+## ⭐⭐ Names, sealing, alts — and the staffing question it opened (2026-12-04) **[the owner; partly OPEN]**
+
+Raised designing the go-live legal documents (the privacy rungs: the **person** · the **player** · the **character in
+the world**).
+
+1. ✅ **The government uses your player name** — the owner: *"the government will always use your player name unless
+   it's specifically under seal for some reason and then it'll be Jane/John Doe."* The public record names **the
+   character who acted**; enforcement reaches the **account** through the sealed link (`mod ban --account`, conduct rule
+   6), so minting a new character to do the dirty deed is not an escape.
+2. ✅ **Sealing is a human judgment under a standard, never automatic by law** — the owner: *"saying seals happen
+   automatically by law is just begging the question … you've … take[n] human judgement out of it, which I'd say is
+   actually a bad thing."* The standard (US precedent: records presumptively open; closure needs findings that a specific
+   interest outweighs openness, narrowly tailored):
+   - **open is the default**; closing takes a **specific, stated reason** that outweighs the public's right to see;
+   - **as narrow as possible** — *Doe* (name withheld, case public) before a seal; part before whole; for a time before
+     forever;
+   - **the decision and its reason are public** even when the content is not;
+   - anyone with a stake may ask; the other side may appeal.
+   **At go-live** the jury pool is its founding pool of one, the founder, who decides seals with reasons on the record.
+   (Sealing also happens outside the courts in the real world — legislatures' clean-slate laws, agencies' statutory
+   exemptions.)
+3. ⚠ **OPEN — not for go-live: standing panels, tenure and jury selection.** The owner: *"if we have different kinds of
+   juries with different responsibilities and, more importantly, tenures, we have to figure out jury selection … drawing
+   juries from the entire pool only works because most cases are quick and asynchronous … a jury or judge that's just
+   perpetually seated is really a new thing and the game isn't yet built for it. I think building an entire working court
+   system on short term contracts is probably naive. we already saw that we need a court clerk which is a permanent
+   position and we haven't even heard a case yet."* A sealing panel (the grand-jury instinct) is the first body that
+   needs one. ⚠ This reopens the 2026-12-02 ruling (*no seat judges; a `magistrate` office rejected*): which court work
+   is quick sortition, and which needs a standing seat with a tenure — and how a standing seat is selected without
+   becoming a captured judge.
+4. **The alt link** — a player-facing setting (privacy palette): the owner *"would vote"* to mandate transparency
+   (*"that's the deal we make for allowing multiplaying"*) but wants a switch for the cases a player can justify. Default
+   and whether a conviction for evading through a hidden alt makes the link public: open.
+
+## ⭐⭐⭐ Who judges — the pools, the drawn term, and the ladder into them (2026-12-04) **[DECIDED — the owner]**
+
+A lens pass on court staffing, after the owner: *"I think building an entire working court system on short term
+contracts is probably naive."* Keeps the founding rule — *seats for doing, pools for judging; a chosen judge is a
+captured judge* — and adds the continuity it lacked.
+
+### Three primitives
+
+| primitive | filled | lasts | for |
+|---|---|---|---|
+| **a seat** | appointed or elected | ongoing | **doing, never judging** — the clerk (a permanent position: it administers, it does not decide), the docket, notices, the record |
+| **a pool** | drawn by lot | one case | **most judging** — quick asynchronous cases; appeals (a larger pool); long cases (drawn once, serving until the case ends) |
+| ⭐ **a drawn term** | drawn by lot | a fixed term, staggered, no back-to-back | **judging that needs consistency** — the sealing panel first; whatever else the small pool turns out to be for (the owner: *"it'll be interesting to see what we use the small pool for"*) |
+
+Precedent: US grand juries drawn for terms (up to 18 months); Athens' Council of 500 by lot, a year, at most twice;
+citizens' assemblies. **The drawn term is the new engine piece** — an office seat filled by sortition for a term.
+Art. VI's two faces: the spirit face draws from the citizenry; the verification face from those whose transcripts show
+the relevant competence.
+
+### Two tiers, and the way between them
+
+- **The large pool** — everyone but guests and newcomers who **opts in** (interest), is past a **tenure threshold** as an
+  active member of the Compact (standing — Art. VI names one), and has read **the jurors' guide** (readiness; the
+  university's course replaces it later). A drawn juror may decline a case. **Serving here is the probation** — the
+  owner: *"a probationary period it's easy to get into where they can make some rulings and show us their commitment
+  before we cement them into the pool."*
+- **Review** — after **five** pool cases, a person reads your opinions and admits you to the small pool or not, with a
+  reason on the record, appealable. At go-live the reviewer is the founder (as the pool is); later the small pool's
+  own members. The moderation ladder's rule: **the assessment is the promotion**.
+- **The small pool** — sealing, process, appeals; drawn for terms; **the only tier that pays** (zorkmids from the
+  treasury, per term served).
+
+### A vote shows its reasoning — against the rubber stamp
+
+The owner: *"the failure case is juries that handwave or rubber stamp their decisions."* Art. VI §4's rules of sound
+reasoning, made the shape of a vote — a bare *uphold* or *lift* is refused; a vote carries:
+1. **grounding** — the facts in the record it relies on (pointed at: evidence lines, the statement, the act);
+2. **completeness** — the other side's best point, and why it does or does not carry;
+3. **conformance** — the rule that decides it.
+
+Plus: **no vote before the record is opened**, and **the reasons are published with the verdict**, anonymized. At
+go-live the founder is the pool and gives the three answers aloud on Court Day.
+
+### No perverse incentives — numbers are reasons to look, a person decides
+
+| incentive | guard |
+|---|---|
+| pay attracts the wrong people | pay **per term served, never per ruling**; modest; entry by a person's review of real opinions |
+| "justice served quickly" | only **decided within the case's window — yes or no**; faster earns nothing |
+| reversal on appeal as a score | a **reason to look**, never a number in the review (it breeds conformity) |
+| opinion length | a person reads them; nothing counts words |
+| following the crowd | votes secret, tallies hidden until close (the court build) |
+| entrenchment | terms, no back-to-back; losing your place is an assessment too |
+
+### One branch at a time — "two masters" (the owner)
+
+*"We're represented in all three but we should really only be doing regular work in one … there's a 'two masters' sort
+of thing that happens if you're involving yourself in the politics of multiple branches at the same time."*
+
+1. **Regular work — a seat or a term — is in one branch at a time.** Citizenship is open in all three: voting, filing a
+   case, standing for the large pool. Changing branches is easy: leave one seat, take another.
+2. **The large pool recuses by branch:** a person holding an executive seat (a constable) sits on no case about an
+   executive act — and moderation cases are exactly those.
+3. **A small-pool term is judicial:** no executive or legislative seat while it lasts.
+4. **Rank-and-file moderators may serve several bodies *within one branch*** (narrowing separation-of-powers'
+   *"several bodies"* ruling).
+5. ⭐ **Private is private** — the owner: *"you can work privately for whoever you want."* The Post, the show's crew, a
+   business are no branch; the Editor in Chief stays incompatible with state seats (the four-top-seats rule).
+6. **Disclosure at certain levels** — the owner: *"if you do have private interests we may want disclosure policies at
+   certain levels of government."* **[LEAN]** The four top seats and small-pool terms list their private employments
+   publicly — **derived from the employment record**, no form to file — and recuse from cases touching their employer.
+   Which levels: open.
