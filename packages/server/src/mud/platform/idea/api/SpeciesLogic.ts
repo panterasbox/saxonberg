@@ -17,7 +17,7 @@ import { MixinApi } from '../../../api/mixin';
 import type { AnyConstructor } from '../../../api/mixin';
 import { Template } from '../../../lib/stuff/Template';
 import { StuffApi } from '../../../api/stuff';
-import { VisionModality } from '../modalities/VisionModality';
+import { DEFAULT_VISION_PROFILE } from '../../../lib/perception/Light';
 import { TemplatePathPrefixes } from '../../../lib/paths';
 import type { NamePools } from '../../../lib/species/NameBank';
 import NameBankCatalogue from '../NameBankCatalogue';
@@ -160,7 +160,7 @@ export class SpeciesLogic extends ApiLogic {
     // sense, never only a row that restated the default (idea-rows W6).
     const perceives = species.getKingdom()?.getName() === 'Animalia';
     const vision =
-      species.getVisionProfile() ?? (perceives ? VisionModality.DEFAULT_PROFILE : null);
+      species.getVisionProfile() ?? (perceives ? DEFAULT_VISION_PROFILE : null);
     if (vision) bio.push({ label: 'Vision', value: describeVision(vision) });
     const acuity =
       species.getOlfactoryProfile()?.acuity ?? (perceives ? DEFAULT_OLFACTORY_ACUITY : null);
