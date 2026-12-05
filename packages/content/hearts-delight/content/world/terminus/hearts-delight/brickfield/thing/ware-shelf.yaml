@@ -12,7 +12,6 @@ data:
   longDescription: >-
     A long shelf by the door with pots on it in rows by size, each with a
     chalk price on the board behind.
-  discipline: scrum
   mass: 20
   businessPath: /world/terminus/hearts-delight/brickfield/idea/pottery
   prices:

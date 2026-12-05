@@ -10,7 +10,6 @@ data:
   keywords: [counter, "silk house counter", table, board]
   register: definite
   longDescription: "A scrubbed table by the door with a set of scales on it and a slate of prices chalked in a small neat hand."
-  discipline: scrum
   mass: 20
   businessPath: /world/terminus/hearts-delight/silk-house/idea/outfit
   stockLines:

@@ -268,7 +268,6 @@ describe('the farms beat — tend, pick, sell, home', () => {
     stall = makeStuffAtPath(() => {
       const s = new Stock();
       s.stockLines = [];
-      s.discipline = 'scrum';
       s.attendDurationMs = 0;
       s.staffingPolicy = 'self-service';
       s.serverPositionKeys = [];

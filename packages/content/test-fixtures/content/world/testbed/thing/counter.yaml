@@ -10,7 +10,6 @@ data:
   register: definite
   longDescription: |
     A plain plank counter with a till at one end and shelving behind it holding notebooks and coils of rope.
-  discipline: scrum
   serverPositionKeys: [attendant]
   businessPath: /world/testbed/idea/venue
   stockLines:

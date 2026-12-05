@@ -9,7 +9,6 @@ data:
   longDescription: A heavy wooden counter with a ledger open on it and a cane scale by the door.
   _materialPath: /stuff/idea/material/wood/mahogany
   mass: 80
-  discipline: scrum
   businessPath: /world/terminus/waponi-woo/idea/estate
   stockLines:
     - { itemTemplatePath: /trade/sugar/thing/raw-sugar-block, par: 0 }

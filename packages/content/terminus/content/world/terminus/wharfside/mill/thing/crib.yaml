@@ -12,7 +12,6 @@ data:
   keywords: [crib, "cocoon crib", bin, cocoons]
   register: definite
   longDescription: "A slatted bin by the basin, lined with sacking, for cocoons waiting to be reeled."
-  discipline: scrum
   mass: 20
   businessPath: /world/terminus/wharfside/mill/idea/outfit
   stockLines:

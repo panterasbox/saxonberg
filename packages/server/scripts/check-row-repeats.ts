@@ -80,8 +80,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   //   - `interiorBulk` 102 and `fixedInPlace` 71 — classes whose rows do
   //     not all agree (a `Locker` rack is movable, a `Mould` cone holds no
   //     bulk), so a class default would change a row nobody listed (C5c);
-  //   - `discipline` 68 — 41 are shopkeeping `Stock`'s `scrum` (the idea
-  //     pass deletes the unread field, G1), with `businessPath` 10;
+  //   - `discipline` — the counters' 43 queue-order lines are GONE (the
+  //     idea pass deleted the unread field, G1: 965 → 924); what is left is
+  //     the skill a tool or recipe names; `businessPath` 10;
   //   - `gradeBand` 52, `open` 52 and `closure` 18, `on` 18 — a lid's
   //     state, a vessel's make and a grade are this one's, per row;
   //   - `constructionForm` 65 (woven 19, hide 15, bladed 14, knit 6, …) —
@@ -98,7 +99,7 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   //     the mixer bottles' `category`, the plant pots' slot — farming does
   //     not depend on the commons — and the like).
   // Itemized in row-composition-slate § What the thing-rows build left.
-  thing: 965,
+  thing: 924,
   idea: null,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
