@@ -6,7 +6,7 @@ verbs: [rodney]
 category: stream
 controller: /platform/idea/cmd/stream/RodneyController
 opens_card: stream
-description: "Drive Rodney, your broadcast overlay: start, live, away for a reason, back, the agenda, the end"
+description: "Drive Rodney, your broadcast overlay: start, live, away for a reason, back, the agenda, marks and cuts, the end"
 help: |
   Drive Rodney — the overlay your broadcast presents. The stream is yours:
   it lives on your character, survives a server restart, and nothing
@@ -38,6 +38,8 @@ examples:
     note: Away for fifteen minutes (the generic reason)
   - cmd: rodney pin agenda
     note: Hold the agenda panel in the lower third
+  - cmd: rodney mark the kiln cracks
+    note: Mark a clippable moment in the broadcast log, labelled
 validators:
   - /lib/command/validators/requiresProgram
 fallthrough: true
@@ -109,7 +111,50 @@ subcommands:
         greedy: true
   next:
     controller: /platform/idea/cmd/stream/RodneyNextController
-    description: "Tick the current agenda item and move to the next"
+    description: "Tick the current agenda item and move to the next — on air, a chapter in the broadcast log"
+    help: |
+      Tick the current agenda item and move to the next. On air, the
+      broadcast log records a chapter named for the item it moves to, at
+      that moment in the stream and the recording.
+  mark:
+    controller: /platform/idea/cmd/stream/RodneyMarkController
+    description: "Mark a clippable moment, optionally labelled (`rodney mark the kiln cracks`)"
+    help: |
+      Mark a moment worth a clip: a window from 60 seconds before the press
+      to 15 seconds after, timed in the stream and in OBS's local recording.
+      The rest of the line is the label. With no recording time — OBS not
+      recording, or Rodney not connected to OBS — the clip comes from the
+      stream's own VOD.
+    args:
+      # Greedy and optional: a bare `rodney mark` binds.
+      - name: label
+        type: string
+        required: false
+        greedy: true
+  cut:
+    controller: /platform/idea/cmd/stream/RodneyCutController
+    description: "Mark something to remove from the VOD, with the same window (`rodney cut`)"
+    help: |
+      Mark something on screen that should not be: the same window as a
+      mark, and it comes out of the VOD. The rest of the line is the label.
+    args:
+      - name: label
+        type: string
+        required: false
+        greedy: true
+  log:
+    controller: /platform/idea/cmd/stream/RodneyLogController
+    description: "The broadcast log: chapters, marks, cuts and signals, with stream and recording times"
+    help: |
+      Print the broadcast log — every chapter, mark, cut and signal, each
+      with its time in the stream and in the recording, and a mark's
+      window. On air it is tonight's broadcast; `--last` prints the last
+      one once you are off air. Only you can read it.
+    options:
+      last:
+        type: boolean
+        field: last
+        description: "The last broadcast's log, once you are off air"
   token:
     controller: /platform/idea/cmd/stream/RodneyTokenController
     description: "Issue (or rotate) your overlay token, shown once; `--control` for the Stream Deck's"

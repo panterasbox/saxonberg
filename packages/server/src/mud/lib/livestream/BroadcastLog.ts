@@ -206,6 +206,20 @@ export class BroadcastLog {
     return { ...this.data.tally };
   }
 
+  /** OBS's own stream start (D2), or null until Rodney has reported one. */
+  public getStreamEpoch(): number | null {
+    return this.data.streamEpoch;
+  }
+
+  /** A span on either clock as the log tells it: `h:mm:ss` (`0:04:30`, `1:12:40`). */
+  public clock(ms: number): string {
+    const total = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
   /**
    * Set OBS's own stream start (D2) — `receivedAt − streamMs` from a
    * fresh report. Every stream time then reads against it.

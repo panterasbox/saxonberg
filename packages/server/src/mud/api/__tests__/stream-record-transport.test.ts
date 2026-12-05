@@ -4,7 +4,8 @@
  * and an arrival is filed where no player holds the pen. Two rails held
  * here: a direct call from outside `StreamLogic` throws before it is
  * entered, and the plain save refuses both kinds, naming the transport.
- * The admitted half lands with its first caller (`StreamApi`, W1).
+ * The admitted half — the body filing its own log — is
+ * `lib/livestream/__tests__/BroadcastRecord.test.ts`.
  */
 
 import "../../../test-bootstrap";

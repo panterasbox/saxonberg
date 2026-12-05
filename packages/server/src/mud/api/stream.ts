@@ -24,6 +24,10 @@ import type { MessageFrame } from '@saxonberg/types';
 import type { StreamerTarget, ParsedTarget } from '../lib/streaming/StreamerTarget';
 import type { RelayChannelRef } from '../platform/idea/StreamRelay';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import { Mixins } from '../lib/mixin';
+import type { BroadcastLog, BroadcastLogData } from '../lib/livestream/BroadcastLog';
 import type { StandbyReason, StandbyReading } from '../lib/livestream/StandbyReason';
 import type { StreamPanelRow, ProgramListing, FrontShow, FrontEvent } from '@saxonberg/types';
 import type {
@@ -41,6 +45,14 @@ const PROGRAM_CATALOGUE = '/platform/idea/ProgramCatalogue';
 const LOGIC_CLASS_FILE = fileURLToPath(
   new URL('../platform/idea/api/StreamLogic', import.meta.url),
 );
+
+/**
+ * ⭐ Who files a broadcast log: the streamer's OWN body, through its record
+ * mixin, for its own player id (broadcast D1) — nobody files another's.
+ */
+const FromTheRecorderItself = SecurityPolicies.FromMixin(Mixins.BroadcastRecord, {
+  where: (caller, _target, _method, args) => (caller as Stuff).getPlayerId() === args[0],
+});
 
 /** Resolve the HMR-able StreamLogic singleton (sync). */
 function logic(): StreamLogic {
@@ -479,6 +491,25 @@ export class StreamApi {
     raw: string,
   ): Promise<{ playerId: string; scope: BroadcastTokenScope } | null> {
     return logic().resolveToken(raw);
+  }
+
+  /**
+   * File `playerId`'s broadcast log (broadcast D1) at
+   * `/platform/broadcast-logs/<playerId>` — the current broadcast's,
+   * replacing the last. Only the streamer's own body files it.
+   */
+  @CallSecurity(FromTheRecorderItself)
+  static fileBroadcastLog(playerId: string, data: BroadcastLogData): Promise<void> {
+    return logic().fileBroadcastLog(playerId, data);
+  }
+
+  /**
+   * `playerId`'s broadcast log by exact path — the current broadcast's,
+   * else the last one's once closed; null when they never broadcast.
+   * `rodney log` and `GET /api/stream/log` read it.
+   */
+  static broadcastLog(playerId: string): Promise<BroadcastLog | null> {
+    return logic().broadcastLog(playerId);
   }
 }
 

@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { ObsLink } from '../obs';
+
 import type {
   ChatService,
   LineRetractedEnvelope,
+  ObsStatusMessage,
   RelayChatEnvelope,
   StreamEventEnvelope,
   StreamNewPlayerEnvelope,
@@ -220,6 +223,7 @@ export default function useStreamState(): StreamFeed {
 
     let disposed = false;
     let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+    let obsLink: ObsLink | null = null;
 
     const connect = () => {
       if (disposed) return;
@@ -233,7 +237,23 @@ export default function useStreamState(): StreamFeed {
       wsRef.current = ws;
 
       ws.onopen = () => {
-        if (!disposed) setFeed((f) => ({ ...f, connected: true }));
+        if (disposed) return;
+        setFeed((f) => ({ ...f, connected: true }));
+        // ⭐ Report OBS to the server while the feed is open (broadcast D3):
+        // the broadcast log's recording times. No obs-websocket URL, no link.
+        const obsUrl = import.meta.env.VITE_OBS_WS_URL;
+        if (obsUrl && !obsLink) {
+          obsLink = new ObsLink({
+            url: obsUrl,
+            password: import.meta.env.VITE_OBS_WS_PASSWORD ?? '',
+            report: (status) => {
+              if (wsRef.current !== ws || ws.readyState !== WebSocket.OPEN) return;
+              const message: ObsStatusMessage = { type: 'obs-status', ...status };
+              ws.send(JSON.stringify(message));
+            },
+          });
+          obsLink.start();
+        }
       };
 
       ws.onmessage = (ev) => {
@@ -250,6 +270,8 @@ export default function useStreamState(): StreamFeed {
       };
 
       const scheduleReconnect = () => {
+        obsLink?.stop();
+        obsLink = null;
         if (disposed) return;
         // ⭐ Hold the scene: only `connected` changes; `state` stays.
         setFeed((f) => ({ ...f, connected: false }));
@@ -264,6 +286,8 @@ export default function useStreamState(): StreamFeed {
 
     return () => {
       disposed = true;
+      obsLink?.stop();
+      obsLink = null;
       if (reconnectTimer) clearTimeout(reconnectTimer);
       wsRef.current?.close();
       wsRef.current = null;

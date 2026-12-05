@@ -20,6 +20,7 @@ import { Mml } from '../../../../api/mml';
 import { MixinApi } from '../../../../api/mixin';
 import { StreamApi } from '../../../../api/stream';
 import type { BroadcastHost, BroadcastResult } from '../../../../lib/livestream/Broadcast';
+import type { RecordingHost, ChapterFacts } from '../../../../lib/livestream/BroadcastRecord';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 
 export interface StreamModel extends CommandModel {
@@ -32,6 +33,10 @@ export interface StreamModel extends CommandModel {
   service?: string;
   handle?: string;
   control?: boolean;
+  /** `rodney mark|cut [label…]` — the rest of the line. */
+  label?: string;
+  /** `rodney log --last`. */
+  last?: boolean;
 }
 
 /** What each refusal word says to the streamer. */
@@ -51,6 +56,19 @@ export abstract class RodneyControllerBase extends CommandController<StreamModel
     if (MixinApi.isBroadcastHost(giver)) return giver;
     this.fail(context, 'you have no stream to run', 'no-broadcast-host');
     return null;
+  }
+
+  /** The caller's own broadcast record, or a refusal said and `null`. */
+  protected recorder(context: CommandContext): (Stuff & RecordingHost) | null {
+    const giver = context.commandGiver as Stuff;
+    if (MixinApi.isBroadcastRecorder(giver)) return giver;
+    this.fail(context, 'you have no stream to run', 'no-broadcast-host');
+    return null;
+  }
+
+  /** A recorded chapter, as the streamer reads it: `Chapter 3 at 0:41:12 — "paper".` */
+  protected chapterLine(chapter: ChapterFacts): string {
+    return `Chapter ${chapter.n} at ${chapter.at} — "${chapter.label}".`;
   }
 
   /** Render a transition: the success line, or the refusal by name. */

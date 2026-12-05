@@ -1,0 +1,57 @@
+/**
+ * ⚠⚠ **The overlay principal's messages** (broadcast D4).
+ *
+ * A `?broadcast=<token>` socket (Rodney's overlay) has no Interactive: it is
+ * a push target for ONE streamer's feed and, until this build, every
+ * message it sent was dropped. It may now send what the overlay alone
+ * knows, keyed on the player its token names — nothing that runs a
+ * command, and nothing that reads another streamer's state:
+ *
+ * - `obs-status` — Rodney's report of OBS on the streamer's machine (D3):
+ *   whether it is recording and streaming, and how far into each. The
+ *   streamer's body keeps it as the broadcast log's anchors
+ *   (`BroadcastRecordMixin.noteObs`). A malformed report is dropped.
+ *
+ * Anything else from an overlay socket is dropped, as before. (`crawl-next`
+ * joins with the crawl, W2.)
+ */
+
+import type { InboundClientMessage } from './index';
+import { PlayerApi } from '../../mud/api/player';
+import { MixinApi } from '../../mud/api/mixin';
+
+/** Is `v` a time in ms, or null? */
+function isMsOrNull(v: unknown): v is number | null {
+  return v === null || (typeof v === 'number' && Number.isFinite(v) && v >= 0);
+}
+
+/** Handle one message from `playerId`'s overlay socket. */
+export function handleOverlayMessage(
+  socketId: string,
+  playerId: string,
+  message: InboundClientMessage,
+): void {
+  if (message.type !== 'obs-status') {
+    console.warn(`overlay: dropped a '${String(message.type)}' from overlay socket ${socketId}`);
+    return;
+  }
+  const m = message as unknown as Record<string, unknown>;
+  if (
+    typeof m.recording !== 'boolean' ||
+    typeof m.streaming !== 'boolean' ||
+    !isMsOrNull(m.recordMs) ||
+    !isMsOrNull(m.streamMs)
+  ) {
+    console.warn(`overlay: dropped a malformed obs-status from overlay socket ${socketId}`);
+    return;
+  }
+  // The streamer's body, if resident; an offline streamer's report is moot.
+  const avatar = PlayerApi.findAvatarByPlayerId(playerId);
+  if (!avatar || !MixinApi.isBroadcastRecorder(avatar)) return;
+  avatar.noteObs({
+    recording: m.recording,
+    recordMs: m.recordMs,
+    streaming: m.streaming,
+    streamMs: m.streamMs,
+  });
+}

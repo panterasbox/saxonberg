@@ -172,6 +172,11 @@ export class BroadcastFeed {
     return this.controls.get(socketId) ?? null;
   }
 
+  /** The player an overlay socket shows, or null for any other socket (D4). */
+  public overlayPlayerOf(socketId: string): string | null {
+    return this.connections.get(socketId) ?? null;
+  }
+
   /** Is this socket one of the feed's (overlay or control)? */
   public owns(socketId: string): boolean {
     return this.connections.has(socketId) || this.controls.has(socketId);

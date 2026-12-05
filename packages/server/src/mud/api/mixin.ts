@@ -83,6 +83,7 @@ import type { AroundDeleteHook } from '../lib/persistence/AroundDeleteHook';
 import type { HasInteractive } from '../lib/connection/HasInteractive';
 import type { ClientState } from '../lib/connection/ClientState';
 import type { BroadcastHost } from '../lib/livestream/Broadcast';
+import type { RecordingHost } from '../lib/livestream/BroadcastRecord';
 import type { SaxonbergClient } from '../lib/connection/SaxonbergClient';
 import type { Environment } from '../lib/shell/Environment';
 import type { Alias } from '../lib/shell/Alias';
@@ -1417,6 +1418,15 @@ export class MixinApi {
    */
   public static isBroadcastHost(obj: Stuff): obj is Stuff & BroadcastHost {
     return this.hasMixin(obj, Mixins.Broadcast);
+  }
+
+  /**
+   * Narrows to *this body keeps a broadcast's record* (broadcast D1) — the
+   * log of chapters, marks, cuts and signals. Composed wherever
+   * `BroadcastMixin` is; most bodies never broadcast and hold none.
+   */
+  public static isBroadcastRecorder(obj: Stuff): obj is Stuff & RecordingHost {
+    return this.hasMixin(obj, Mixins.BroadcastRecord);
   }
 
   /**

@@ -447,6 +447,25 @@ walk over a body's home moves; the census is the four overridden transitions (`B
   other row carrying either is refused. `stream-arrival` and `broadcast-log` are the first kinds to declare
   `dated: { unit: real-ms }`.
 
+- **D16 — (W1) `BroadcastRecordMixin` composes over `MixinConstructor`, not `NestingConstructor`.** Avatar's base
+  chain carries an abstract constructor (`HasLineMixin`), which the nesting constraint refuses, and the union base
+  hides `BroadcastMixin`'s members from `this` — so the mixin overrides without `override` and reaches the stream
+  through one cast (`stream()`). The narrowed type is `RecordingHost` (`BroadcastHost` with `goLive` and
+  `advanceStreamAgenda` widened to answer the chapter); `MixinApi.isBroadcastRecorder` narrows to it.
+- **D17 — (W1) the mark's words.** The transcript's lines are reproduced literally: a bare mark names its recording
+  time and *the window*; a labelled mark names neither (`Marked 1:31:02 "the kiln cracks" — 1:30:02 to 1:31:17`).
+  `, in "…"` names the `rodney segment` topic when one is set (the transcript's *the glass trade* is a segment, not
+  a chapter). The no-recording sentence rides marks only; a cut's line never states recording time. A mark is
+  legal while the log is open and the phase is not offline (Starting, Live, Away, Ending).
+- **D18 — (W1) `rodney log`'s heading and signal labels.** Wall time (`started 19:02`) is told in the program's
+  calendar zone, else UTC (`getBroadcastZone()` on the mixin — W3's D8 month zone should read the same). A closed
+  log reads `Your last broadcast — <title>, started HH:MM, ran H:MM:SS`. A chat signal against a zero running rate
+  reads `(signal: chat — N lines)`; a reaction signal names the top emote plus `s`. On air, `--last` reads tonight's
+  (one document per streamer, D1). The log's title falls back to the program's short name, then `Broadcast log`
+  (the kind requires a title; unreachable through `rodney`, which needs a program).
+- **D19 — (W1) `ObsLink` reports a round, not an answer.** It reports only once both of a poll's answers are in, so a
+  report never pairs a fresh recording state with a stale stream time.
+
 ## Host placement
 
 | item | host | what it claims of the other hosts | yes-share |
@@ -501,7 +520,15 @@ W2); the four kinds; `stream-record` + `saveStreamRecord`; the eight settings; `
 `lib/config/AppSettings.ts` + its seed, `lib/livestream/*`. *Commit:* `feat(broadcast): W0 — the log, crawl and
 alert shapes`.
 
-**W1 — the broadcast log.** *(D1–D5)* `BroadcastRecordMixin` on Avatar; `mark`, `cut`, `log`, `next`
+**W1 — the broadcast log. ✅ done** — `BroadcastRecordMixin` on Avatar (D16), `rodney mark|cut|log`, `next` and
+`live` naming chapters, the `obs-status` overlay inbound + Rodney's `ObsLink`, the chat and reaction signal watches in
+`StreamLogic`, `GET /api/stream/log`; the wire drive started (1–6, 15's log half, 16 — written, not run). Decided:
+D16–D19. Surprise: the stream-record kind's `titled` trait refuses an empty title — the data-fits-fields test found
+it. ⚠ Two ratchets rise by 2 and are LEFT RED for the owner: `controller-mutations` (`markMoment` matches the
+`mark*` mutator shape though it is the outcome-returning act the gate asks for) and `subcommand-words` (`rodney
+mark`/`rodney cut` beside flat `mark` (farming) and `cut` (crafting) — the requirements' words).
+
+*(D1–D5)* `BroadcastRecordMixin` on Avatar; `mark`, `cut`, `log`, `next`
 widened, the first chapter at `live`; `obs-status` inbound and `ObsLink`; the two signal watches in `StreamLogic`; `GET /api/stream/log`;
 reason rows. *Acceptance:* drive 1–6, 16, and 15's log half. *Commit:* `feat(broadcast): W1 — marks, cuts,
 chapters and signals`.

@@ -56,6 +56,7 @@ import { CartographerMixin } from "../place/Cartographer";
 import { HasInteractiveMixin } from "../connection/HasInteractive";
 import { ClientStateMixin } from "../connection/ClientState";
 import { BroadcastMixin } from "../livestream/Broadcast";
+import { BroadcastRecordMixin } from "../livestream/BroadcastRecord";
 import { SaxonbergClientMixin } from "../connection/SaxonbergClient";
 import { AetherMixin } from "../message/Aether";
 import { HasLineMixin } from "../augmentation/HasLine";
@@ -193,6 +194,10 @@ const AvatarBase = PersistableMixin(
         // the spine, so its phase, reason, timers and agenda ride the
         // snapshot; directly outside ClientStateMixin, because it reads
         // the streamer's own client facts and re-emits when they move.
+        // ⭐ The record a broadcast keeps (broadcast D1) wraps it: it
+        // overrides the stream's transitions to open, chapter and close the
+        // log. It holds no persisted field — the log is a document.
+        BroadcastRecordMixin(
         BroadcastMixin(
         ClientStateMixin(
           HasInteractiveMixin(
@@ -250,6 +255,7 @@ const AvatarBase = PersistableMixin(
         ),
       ),
     ),
+  ),
   ),
   ),
   ),

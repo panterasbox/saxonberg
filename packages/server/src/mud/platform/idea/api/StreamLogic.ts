@@ -37,6 +37,9 @@ import { DocumentApi } from '../../../api/document';
 import { CompactApi } from '../../../api/compact';
 import { StandbyReason } from '../../../lib/livestream/StandbyReason';
 import { LowerThirdPanel } from '../../../lib/livestream/LowerThirdPanel';
+import { BroadcastLog, type BroadcastLogData, type SignalReading } from '../../../lib/livestream/BroadcastLog';
+import { SignalWatch } from '../../../lib/livestream/SignalWatch';
+import { ReactionScopeDeltaEvent, type ReactionScopeDeltaPayload } from '../../../lib/events/ReactionScopeDeltaEvent';
 import type { StandbyReading } from '../../../lib/livestream/StandbyReason';
 import type { StreamPanelRow, ProgramListing, FrontShow, FrontEvent } from '@saxonberg/types';
 import { BROADCAST_TOKEN_SCOPES, BROADCAST_SERVICES } from '../../../lib/livestream/Broadcast';
@@ -407,6 +410,21 @@ export class StreamLogic extends ApiLogic {
     if (typeof playerId !== 'string' || playerId === '') return null;
     if (!(BROADCAST_TOKEN_SCOPES as readonly unknown[]).includes(scope)) return null;
     return { playerId, scope: scope as BroadcastTokenScope };
+  }
+
+  /** See {@link StreamApi.fileBroadcastLog}. */
+  @CallSecurity(StreamApiCallers)
+  public async fileBroadcastLog(playerId: string, data: BroadcastLogData): Promise<void> {
+    await DocumentApi.saveStreamRecord('broadcast-log', playerId, { ...data });
+  }
+
+  /** See {@link StreamApi.broadcastLog}. A malformed log throws naming the field. */
+  @CallSecurity(StreamApiCallers)
+  public async broadcastLog(playerId: string): Promise<BroadcastLog | null> {
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(playerId)) return null;
+    const doc = await DocumentApi.read(`${BROADCAST_LOGS_BRANCH}/${playerId}`);
+    if (!doc || doc.getKind() !== 'broadcast-log') return null;
+    return BroadcastLog.fromData(doc.getData());
   }
 
   /**
@@ -937,6 +955,8 @@ const GENERIC_REASON = 'generic';
 /** Where the platform pack installs the panel rows. */
 const LOWER_THIRD_PREFIX = '/platform/lower-third-panels/';
 const LOWER_THIRD_KIND = 'lower-third-panel';
+/** Where each streamer's broadcast log lives (broadcast D1). */
+const BROADCAST_LOGS_BRANCH = '/platform/broadcast-logs';
 
 /** Milliseconds per duration unit. */
 const UNIT_MS: Readonly<Record<string, number>> = {
@@ -1413,7 +1433,99 @@ function listenForChat(): void {
       const lines = (chatLines.get(playerId) ?? []).filter((t) => t > now - CHAT_WINDOW_MS);
       lines.push(now);
       chatLines.set(playerId, lines);
+      // ⭐ The chat signal (broadcast D5): the same line, against the
+      // broadcast's own running rate.
+      const reading = signalWatches.get(playerId)?.chat.note(now) ?? null;
+      if (reading) markSignal(playerId, reading);
     }
+  });
+}
+
+// ---- the broadcast's signals (broadcast D5) --------------------------------
+// While a streamer is on air (their numbers poll runs), two rate watches:
+// their own chat, and the realm's in-game reactions (reactions are
+// world-public — every overlay already gets them). A spike is written into
+// the broadcast log as a signal mark; the log enforces the gap.
+
+/** Each on-air streamer's two watches, opened with their numbers poll. */
+const signalWatches = new Map<string, { chat: SignalWatch; reactions: SignalWatch }>();
+/** The last count seen per act and emote — what a reaction delta rose by. */
+const reactionCounts = new Map<string, Map<string, number>>();
+/** How many acts' counts are kept (oldest forgotten first). */
+const REACTION_ACTS_KEPT = 2_000;
+let reactionListening = false;
+
+/** A signal tuning setting, or its shipped default when unreadable. */
+function signalSetting(key: string, fallback: number): number {
+  try {
+    const n = Number(AppApi.setting(key));
+    return Number.isFinite(n) && n > 0 ? n : fallback;
+  } catch {
+    // @quiet an unreadable setting falls back to the shipped default
+    return fallback;
+  }
+}
+
+/** Open a streamer's two watches, tuned by the `stream.signal*` settings. */
+function openSignalWatches(playerId: string): void {
+  if (signalWatches.has(playerId)) return;
+  const now = Date.now();
+  const tuning = {
+    factor: signalSetting(AppSettingKeys.streamSignalFactor, 3),
+    floor: signalSetting(AppSettingKeys.streamSignalFloor, 5),
+    windowMs: signalSetting(AppSettingKeys.streamSignalWindowMs, 60_000),
+  };
+  signalWatches.set(playerId, {
+    chat: new SignalWatch('chat', now, tuning),
+    reactions: new SignalWatch('reactions', now, tuning),
+  });
+  listenForReactions();
+}
+
+/**
+ * Sum each act's rise since its last delta, by emote, and note it against
+ * every on-air streamer's reaction watch, labelled by the emote.
+ */
+function listenForReactions(): void {
+  if (reactionListening) return;
+  reactionListening = true;
+  EventApi.on<ReactionScopeDeltaPayload>(ReactionScopeDeltaEvent.KIND, ({ acts }) => {
+    const rises = new Map<string, number>();
+    for (const act of acts) {
+      const seen = reactionCounts.get(act.commandId) ?? new Map<string, number>();
+      for (const bucket of act.buckets) {
+        const rise = bucket.count - (seen.get(bucket.emote) ?? 0);
+        if (rise > 0) rises.set(bucket.emote, (rises.get(bucket.emote) ?? 0) + rise);
+        seen.set(bucket.emote, bucket.count);
+      }
+      reactionCounts.delete(act.commandId);
+      reactionCounts.set(act.commandId, seen);
+    }
+    while (reactionCounts.size > REACTION_ACTS_KEPT) {
+      const oldest = reactionCounts.keys().next().value;
+      if (oldest === undefined) break;
+      reactionCounts.delete(oldest);
+    }
+    if (rises.size === 0) return;
+    const now = Date.now();
+    for (const [playerId, watches] of signalWatches) {
+      let reading: SignalReading | null = null;
+      for (const [emote, rise] of rises) reading = watches.reactions.note(now, rise, emote) ?? reading;
+      if (reading) markSignal(playerId, reading);
+    }
+  });
+}
+
+/**
+ * Write a signal into the streamer's log (skipped inside the gap; refused
+ * off air). A log that cannot be filed is logged — a signal never fails the
+ * relay line or the reaction that raised it.
+ */
+function markSignal(playerId: string, reading: SignalReading): void {
+  const avatar = PlayerApi.findAvatarByPlayerId(playerId);
+  if (!avatar || !MixinApi.isBroadcastRecorder(avatar)) return;
+  avatar.markMoment('signal', null, reading).catch((err: unknown) => {
+    console.warn(`StreamLogic: a ${reading.source} signal for ${playerId} was not filed — ${String(err)}`);
   });
 }
 
@@ -1423,6 +1535,7 @@ function watchNumbersOf(playerId: string): void {
   if (!avatar || !MixinApi.isBroadcastHost(avatar) || !avatar.isOnAir()) return;
   if (numberPolls.has(playerId)) return;
   listenForChat();
+  openSignalWatches(playerId);
   numberPolls.set(
     playerId,
     ScheduleApi.recurring(statsPollMs(), () => {
@@ -1437,6 +1550,7 @@ function stopNumbersOf(playerId: string): void {
   if (handle) ScheduleApi.cancel(handle);
   numberPolls.delete(playerId);
   chatLines.delete(playerId);
+  signalWatches.delete(playerId);
 }
 
 async function pushNumbers(playerId: string): Promise<void> {
