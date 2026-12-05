@@ -368,6 +368,9 @@ The nightly reset stops deleting people. Everything that read the reset, or assu
 - **D24 — a missed night needs an earlier copy** (build, W2): a fresh database copies at its first hour, not at boot.
 - **D25 — the wire world's key pair is generated, never committed** (build, W2).
 - **D26 — a restore reads unique keys from the schema docs** (build, W3): a dropped database has no indexes yet.
+- **D27 — the reset re-warms banking's mirrors** (build, drive): `BankingApi.rewarm`, the reset's alone.
+- **D28 — the copy restores the stored `_id` type** (build, drive): in `RecordCopy`, since `PersistApi.find` returns strings.
+- **D29 — a reduced body arrives at the default start** (build, drive): it kept no place.
 - **D17 — a reduced record arrives as a newcomer.** `reduceRecords` and `projectRecords` mark the record `shed`.
   Materializing a shed record sets a transient flag on the body; `Avatar.enter` on such a body runs
   `issueArrival(cfg)` and tells the arrival as `firstArrival`, and the capture that follows writes a whole record
@@ -520,7 +523,9 @@ No mixin is added, so no host set widens.
   is `by: 'founder'`, `byDefault: true`. (e) The tool's own refusals — no cause, no key file, the world up, a key that
   does not open the copy — exit non-zero with the reason; a failed drill exits 1.
 
-**W4 — the drive, the walk, the docs.**
+**W4 — the drive, the walk, the docs.** ✅ Done — `267e7ed28f`; the drive's fixes in `616f2d5557`, `81500e642f`
+(see the Drive record). The full suite is green twice: the first run found three test-only pins (`b32ead9733`), and the
+second, after the fixes and a master merge, passed all 57 packages.
 - `packages/wire/tests/durable-record.dirty.wire.test.ts` (the twelve steps) and
   `durable-record.soak.dirty.wire.test.ts` (the span step); `e2e/tests/durable-record-walk.spec.ts`.
 - Subsystem docs: record-layer.md § The nightly reset, persistence.md, governance.md, app-settings.md,
@@ -646,4 +651,34 @@ the bare repo, fourteen files on the box, one drill, one staged failed night. It
 
 ## Drive record
 
-*(appended at build time)*
+### Blocking drive — 2026-12-04, `packages/wire/tests/durable-record.dirty.wire.test.ts`, owned world on 2112
+
+**11 of 12 steps driven green. Step 12 (the live world) is the owner's: it needs the standup in deployment.md (key pair,
+private repo plus token, four SSM parameters, a deploy).** The walk (`e2e/tests/durable-record-walk.spec.ts`) is green:
+1 test covering the dashboard, the log, arming, a refusal, and the front door's sentence with the reason.
+
+It took four runs. What the drive found that about 17,600 tests did not:
+
+1. **Run 1: a reduced character could not sign in.** `play` threw (controller-error). The record keeps no place, so
+   the body came back with no container. Fixed: the arrival places it at the default start before the issue
+   (`616f2d5557`).
+2. **Run 1: the box tool dropped the first word of its cause** when `--from` was absent (`616f2d5557`).
+3. **Run 1: `archive-reason-required` printed `"<reason>"` as markup**, and the placeholder vanished. It is an entity now.
+4. **Run 2: no Arrival Note after a reset.** The reset wiped `bank_accounts` and `bank_supply` but left their warmed
+   mirrors (`AccountBalance`, `SupplyAggregate`) holding the old night's money. The perpetual believed it had already
+   bought, and the treasury was short. This was a pre-existing defect of the reset, exposed now that characters
+   survive. Fixed: `RecordApi.wipe` re-warms them through `BankingApi.rewarm` (the reset's alone). These are the only
+   two warmed mirrors over wiped collections (`81500e642f`).
+5. **Run 2: a restored account could not log in.** `PersistApi.find` hands `_id` back as a string, so the copy carried
+   strings and the restore inserted rows that `findById` (ObjectId) could not find. Fixed in `RecordCopy`
+   (`81500e642f`).
+6. **Run 2: `issueArrival` swallowed a refused Note.** It now records the reason to diagnostics.
+7. **Run 3 (the test's expectation, not the build): a total loss leaves the reset OFF.** `app_settings` holds the
+   arming and is not in the durable set, so the Archivist re-arms it after a restore. Step 10 now asserts *off*; step 11
+   asserts *the same across a restart*.
+
+**B2 (each checkpoint can fail):** steps 5, 6, 7, 10 and 11 each went red in an earlier run for a real reason. The copy's
+narrowing and the durable-field keys were each broken by hand once and went red in their unit tests. The standing check
+is the copy's counts after two resets (≥ the first copy's), because the bands read *dormant* either way.
+
+**Soak drive for the soak lane:** `packages/wire/tests/durable-record.soak.dirty.wire.test.ts` (thirty nights).
