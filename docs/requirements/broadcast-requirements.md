@@ -140,7 +140,7 @@ None of it is in-world, so no trade or realm owns it. **A second instance needs 
 - **The `community` panel's goal bar:** it is replaced by goal panels, and community keeps the people.
 - **`rodney next`:** it gains the chapter (a time and a log line). Ticking the agenda is unchanged.
 - **The Away and Starting Soon scenes:** these are scenes, not ticker lines, and they are unchanged. The ticker's presets
-  are *lines*, and a preset can name the scene it suits.
+  are *lines* — words only.
 - **The lounge's screens** show the show (watch). They are unchanged, and they are where the ticker's *"something you
   can do inside"* lines point.
 - **Court day and polls (MR !774):** the verdict line keeps its words. Open court cases and open polls become ticker
@@ -165,7 +165,8 @@ All are subcommands of `rodney` (one view, one word; the stream's acts under its
 | `rodney alert <kind> [--unlinked]` | plays a **rehearsal** alert of a kind (`sub`, `gift`, `bits`, `raid`, `member`, `superchat`, `arrival`, `verdict`, `tip`), named *Rehearsal* |
 | `rodney alert --off` / `rodney alert --on` | holds alerts (they queue) / plays them again. Default **on** |
 
-Settings gains **Link Twitch** and **Link Kick** beside Link YouTube, **shown to everyone**.
+Settings shows **Link YouTube**, **Link Twitch** and **Link Kick** to **everyone** (Link YouTube was streamers-only). For a
+streamer, Link Twitch also asks Twitch for permission to read the channel's followers.
 
 **After the show — the clip tooling** (the owner's machine, run by `/showpost`; not game verbs):
 
@@ -214,14 +215,14 @@ You aren't on air — there's nothing to mark.
 
 > rodney log
 Tonight's broadcast — The Bobalu Show, started 19:02, live 0:41:12 so far
-  0:00:00  chapter   Starting Soon
-  0:04:30  chapter   1 · the week
-  0:19:15  mark      (signal: chat ×3)             0:18:15–0:19:30
-  0:22:01  chapter   2 · glass
-  0:31:02  mark      the kiln cracks               0:30:02–0:31:17
-  0:36:40  mark      (signal: reactions — 41 laughs) 0:35:40–0:36:55
-  0:41:12  chapter   3 · paper
-Recording times are in the second column of `rodney log --wide`.
+  stream   recording
+  0:00:00  0:03:25  chapter   Starting Soon
+  0:04:30  0:07:55  chapter   1 · the week
+  0:19:15  0:22:40  mark      (signal: chat ×3)               0:18:15–0:19:30
+  0:22:01  0:25:26  chapter   2 · glass
+  0:31:02  0:34:27  mark      the kiln cracks                 0:30:02–0:31:17
+  0:36:40  0:40:05  mark      (signal: reactions — 41 laughs) 0:35:40–0:36:55
+  0:41:12  0:44:37  chapter   3 · paper
 
 > rodney ticker
 The crawl now (a line won't come back for 10 minutes):
@@ -253,7 +254,7 @@ Alerts held — they queue until `rodney alert --on`. 0 waiting.
 - **The crawl:**
   - Lines pass in conversion order: people, then things to do inside, with the door line closing every pass.
   - Your own and preset lines lead.
-  - A line that has shown doesn't return for **10 minutes**. The door line is the only line allowed to return.
+  - A line that has shown doesn't return for **10 minutes**. The only lines allowed to return are the door line and your own and preset lines (`rodney ticker`), which ride every pass until cleared.
   - When nothing fresh is left, the crawl carries less. It never pads with repeats or invented lines.
 - **An alert** takes the lower third for its duration (about 6–8 s), then the rotation resumes. The three brands, by
   the act's job (go-live § 3.10):
@@ -324,6 +325,10 @@ verb's subcommand.
 - **The goal count** rises when a new character first arrives from the stream, and starts again at the turn of the
   calendar month. ⚠ The stream lives in real time (the show is outside the fiction), so its month is the real month.
 - **At `rodney end`,** the broadcast log closes, and `--last` reads it afterwards.
+- **A mark whose window overlaps a cut** gets no clip: the tooling lists it as skipped, so removed footage never
+  rides out in a clip. A cut is widened outward to the nearest keyframe, so nothing inside it survives.
+- **An unlinked supporter's platform name** passes the host's chat filter before it goes on screen; a refused name
+  drops the alert (the streamer's log notes it).
 
 ### The author's surface
 
@@ -398,6 +403,84 @@ The owner auditions them in the walk, and swapping one is a content edit.
 
 **Reasoning:** the VODs are the product (§ 1) and *"no one's going to watch a 2 hour vod"*: the work to save is finding
 and trimming, and the moment to save it is the mark. Private drafts keep the owner as the publisher.
+
+### Words and edge cases (closed at planning, 2026-12-05)
+
+The planner found these unworded; each is decided here by the lens named, so the plan maps words it was given.
+
+**`rodney` replies:**
+
+```
+> rodney log                 (off air, no --last)
+You aren't on air. `rodney log --last` reads your last broadcast.
+
+> rodney log --last          (no broadcast yet)
+You haven't broadcast yet — there's no log.
+
+> rodney live                (first time live; the agenda is "the week, glass, paper")
+Live. Chapter 1 at 0:04:30 — "the week".
+
+> rodney next                (on the last item)
+✓ paper. That was the last item — the agenda is done.
+
+> rodney mark                (Rodney isn't reporting OBS at all)
+Marked 0:20:15 — the window 0:19:15 to 0:20:30. Rodney isn't connected to OBS, so this mark has no
+recording time — the clip will have to come from the stream's own VOD.
+
+> rodney ticker --clear
+Your lines are off the crawl.            (or: You have no lines on the crawl.)
+
+> rodney ticker Free pizza   (off air)
+On the crawl from your next broadcast's start until you clear it.
+
+> rodney alert --on
+Alerts on — 2 waiting will play now.
+
+> rodney alert sub
+Rehearsal: the sub alert is queued (Pantera's Box).
+
+> rodney alert hug
+There's no alert "hug". Alerts: sub, gift, bits, raid, member, superchat, arrival, verdict, tip.
+```
+
+- **The first chapter** is recorded at `rodney live`, named for the first agenda item; with no agenda it is "Live".
+  (Lens 2: the chapter list must be complete without an extra press.)
+- **The alert hold** (`--off`) ends at `rodney off`, like a pin. (Grain: a held queue never leaks into the next show.)
+
+**Alert words** — formal, deadpan, the Capital House's voice (§ 3.11). Linked names the **character**; unlinked names
+the platform name, the mark in outline, and ends with the door: *"Link your <platform> at panterasbox.com and the realm
+will know your name."*
+
+| kind | linked | unlinked |
+|---|---|---|
+| sub / resub / member | The Capital House records that **BlueHeron** is entered among the show's subscribers. (resub: *…remains on the rolls, month 6.*) | *blueheron_tv* is entered among the show's subscribers. + door |
+| gift | The Capital House records that **BlueHeron** has entered **5** names on the rolls. | *blueheron_tv* has entered 5 names on the rolls. + door |
+| bits / superchat / Kick gift sub | The Treasury acknowledges a contribution from **BlueHeron**. (one size — no amount shown) | The Treasury acknowledges a contribution from *blueheron_tv*. + door |
+| tip | The Treasury acknowledges a contribution from **Iffy**, in the realm's own coin. | — (always linked) |
+| raid | The Capital House receives a delegation from **<channel>**, **42** strong. | the same words — a raid names its **channel**, which is public; no door |
+| arrival | The Capital House welcomes **Iffy**, arrived from the stream. | — (always a character) |
+| verdict | the verdict line as the court words it | — |
+
+- **The tip alert fires** when a player `tip`s the streamer's character while the streamer is on air. (Lens 3b: the
+  in-game act is the one we most want watchers to see.)
+- **Kick gift** means **gifted subs** (the `gift` kind). Kick's own gifted currency is money → build 0b.
+- **The raid's count** is the raid's viewer number, the one amount shown: it is the delegation's size, not money.
+
+**Crawl lines:**
+
+- **Follows:** *"BlueHeron is following — the lounge is open: panterasbox.com"* (linked: the character; unlinked: the
+  platform name). A run inside one pass collapses: *"BlueHeron and 4 others are following — …"*.
+- **An open poll:** *"Poll 7 is open: «Best trade so far?» — vote inside the game."*
+
+**Clips — the VOD uploads with the cuts applied.** A cut is *"something on screen that should not be"* (§ 1.2), so it
+never leaves the owner's machine, even as a private draft; the chapters are on the cut timeline. (Lens 4: the cut is a
+removal, and a removal that uploads is not one.)
+
+**Link YouTube for everyone** — so a YouTube member can be linked and get the full alert, like Twitch and Kick. (Lens 2:
+one rule for every platform, § 3.1.)
+
+**The welcome is once per account** — the Compact character is one per account, so a person's first-ever arrival is
+the account's. A second character on the same account is not welcomed or counted again.
 
 ### Event intake is this build's
 

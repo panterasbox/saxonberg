@@ -1,0 +1,635 @@
+# The broadcast — implementation plan
+
+Executes [broadcast-requirements](../requirements/broadcast-requirements.md). **Kind:** feature. **Lead end:**
+content-facing kernel work (the platform pack, the server backend, Rodney, the client Settings, owner tooling). It
+builds the broadcast log (chapters, marks, cuts, signals, timed against the stream and the OBS recording), a crawl
+the server chooses and ages, alerts by link tier, intake of platform support events, the conversion goal as a
+rotation panel, Link YouTube, Link Twitch and Link Kick for every account, and `tools/clips`.
+
+**Product gaps:** the first draft of this plan found fourteen; all were closed in the requirements
+(§ *Words and edge cases (closed at planning, 2026-12-05)* and the edited surface). None is open; the plan maps the
+words it was given and introduces no perceivable thing the surface lacks (P16).
+
+## Grounding
+
+Verified by opening each file on `reqs/broadcast` at `757c03f612`.
+
+**The stream on the body**
+- `packages/server/src/mud/lib/livestream/Broadcast.ts` — `BroadcastMixin`, composed on every Avatar
+  (`lib/character/Avatar.ts:196`). Persistent fields `:152-162` ride `holder_snapshots`. Transitions `:222-331`;
+  `advanceStreamAgenda` `:323` records no time; `goOffline` `:279` resets the rotation; `show()` `:431` is the
+  allowlist; `changed()` `:517` emits `Events.StreamShowChanged`, pushes `stream.state`, saves. `setClientState`
+  `:469` is the precedent for a mixin overriding and calling `super`. **No field records when a broadcast began.**
+- `packages/server/src/schema/holder_snapshots.yaml` — `reset: wipe`. `users.yaml`, `twitch_profiles.yaml`,
+  `google_profiles.yaml` — `reset: wipe`. `documents.yaml:46` — `reset: keep`. So anything that must outlive a
+  night lives in `documents`, not on the body.
+- `origin/build/durable-record:docs/plans/durable-record-plan.md` D2–D4, D17 — build-1 makes `users`, the profiles
+  and character records durable, **reduces** each record nightly to nine char-gen fields (the stream fields are
+  shed), and re-tells a shed record's next `Avatar.enter` as `firstArrival`.
+
+**The feed and its wire**
+- `packages/server/src/backend/BroadcastFeed.ts` — per-streamer overlay sockets; `:258-281` fans
+  `Events.PlayerFirstArrival` and `Events.CourtVerdict` to **every** overlay socket as `stream-event`;
+  `:283-293` forwards `reaction-delta`; `pushShowTo` `:384` adds `playersOnline`, `build`, `panels`, `court`,
+  `polls`. Panels, Court Day and polls are read at connect `:144-148`.
+- `packages/server/src/backend/Application.ts:253-264` — a token socket never becomes an Interactive;
+  `processUserMessage` `:371-384` routes a control socket to `handleControlCommand` and **drops any message from an
+  overlay socket** (no Interactive). `backend/inbound/command.ts:140-181` is the control gate.
+- `packages/types/src/index.ts` — `StreamShowCore` `:3459`, `StreamPanelRow` `:3481`, `STREAM_PANEL_WHENS` `:3500`,
+  `StreamShow` `:3719`, `StreamEventEnvelope = StreamNewPlayerEnvelope | StreamVerdictEnvelope` `:3743`,
+  `ReactionDeltaEnvelope` `:3296` (absolute counts per act). `packages/rodney/src/show/wire.ts` is a hand mirror.
+- `packages/server/src/mud/lib/character/Avatar.ts:1269-1279` — `announceFirstArrival` emits
+  `Events.PlayerFirstArrival { playerId, name, arrivedFrom }`; the door is session-only
+  (`platform/idea/Interactive.ts:216`). `BroadcastFeed` is the event's only listener.
+- `packages/server/src/mud/platform/idea/api/CourtLogic.ts:379-388` — the verdict line is worded by
+  `CommandApi.wordReason('court-verdict-ticker', …)` (row at
+  `packages/content/platform/content/reasons/court-verdict-ticker.yaml`) and emitted as `Events.CourtVerdict`.
+
+**Rows and kinds**
+- `packages/content/platform/content/kinds/lower-third-panel.yaml` (`shipped: { dir: lower-third-panels }`), twelve
+  rows in `content/lower-third-panels/`, validated by `lib/livestream/LowerThirdPanel.ts` against
+  `STREAM_PANEL_WHENS`, listed by `StreamLogic.lowerThirdPanels` (`StreamLogic.ts:477`).
+- `docs/subsystems/document-store.md` — kinds are declarations; `filed` names a closed list of write transports
+  (`stream-token` and `program` are `StreamLogic`'s: `DocumentLogic.ts:638-707`); `secret` = never listed, read by
+  exact path; `dated: { unit: real-ms }` exists and no kind uses it; `findByKey(kind, key, { min, max })` ranges
+  over a derived card key; every writer ends in the one `writeDocument` funnel.
+
+**Verbs**
+- `packages/content/platform/content/platform/cmd/stream/rodney.yaml` — thirteen subcommands, one controller each
+  under `mud/platform/idea/cmd/stream/`; `requiresProgram` gates the verb. `RodneyControllerBase.ts` words refusals
+  from a table in the controller (the older shape); `CommandController.refuse` (`lib/command/CommandController.ts:506`)
+  with reason rows is the current one.
+
+**Signals**
+- `StreamLogic.ts:1388-1420` — `chatLines` per streamer (`CHAT_WINDOW_MS` five minutes), filled from
+  `Events.RelayMessage` while a numbers poll runs (`watchNumbersOf`), read only by `pushNumbers` `:1445`.
+- `lib/events/ReactionScopeDeltaEvent.ts` — `{ scope, acts }`; `BroadcastFeed` is its only listener.
+
+**Relays, tokens, linking**
+- Twitch: `backend/TwitchRelayReader.ts:51-54` subscribes three chat types per tuned channel on **one** EventSub
+  session under the reader account (`TWITCH_READER_USER_ID`, `user:read:chat`); `onNotification` `:104` drops any
+  other type; `normalize` `:256` reads no `cheer`. The streamer's **own** Twitch token is held encrypted on
+  `lib/identity/TwitchProfile.ts` (`accessToken`, `refreshToken`, `scopes`), spent through
+  `TwitchClient.tokenFor(profile)`. The reauth allowlist is `services/auth/AuthRoutes.ts:407-412`.
+- Kick: `backend/KickClient.ts:163-196` creates a `chat.message.sent` subscription with the **app** token (no
+  broadcaster grant); `backend/KickWebhookRoutes.ts:54` drops every other event type after verification.
+- YouTube: `backend/YoutubeClient.ts:436-446` keeps only `displayMessage` + author; the item's `snippet.type` is not
+  read. `backend/YoutubeRelayReader.ts:83-104`.
+- `StreamLogic.ts:1492-1507` `linkedAccountOf` answers Twitch and Kick, **null for YouTube**. The YouTube identity
+  is `GoogleProfile.youtubeChannelId`, written only by the streamer step-up (`AuthRoutes.ts:352-388`); Google keeps
+  only a `youtube.readonly` refresh token (`lib/identity/GoogleProfile.ts:36`).
+- `/auth/{twitch,kick}/link` exist for any signed-in account (`AuthRoutes.ts:274-336`). The client shows only
+  *Link YouTube*, to streamers (`packages/client/src/components/settings/SettingsPanel.tsx:196, 264-271`).
+- `CompactApi.publicFaceOf(playerId)` (`mud/api/compact.ts:249`) answers the Compact character's name without
+  loading the body. `User.compactCharacterId()` picks the character.
+- Staging: `backend/TwitchStaging.ts` puts a fake Twitch under the real relay (`POST /auth/test-twitch`). Kick and
+  YouTube have `forTest` clients and **no** drive-reachable staging.
+
+**Rodney**
+- `packages/rodney/src/obs.ts` — one request per connection: `window.obsstudio.setCurrentScene`, else obs-websocket
+  v5 (`VITE_OBS_WS_URL`) `SetCurrentProgramScene`. It reads no status. `GetRecordStatus` / `GetStreamStatus` need
+  the websocket route; the browser-source API has no timecode.
+- `hooks/useStreamState.ts:79-86, 116-140` — arrivals and verdicts kept twenty each, in page memory.
+  `hooks/useShow.ts:279-325` builds the crawl from them and hard-codes `newFollowers: 0`, `subsAndGifts: 0`,
+  `goal: null`. `scenes/live/LowerThird.tsx:93-136` loops one joined string forever. `scenes/live/panels.tsx:624-701`
+  is the dead goal bar; `rowsFor` `:1139` pairs a row with a bespoke renderer **by key**.
+- `public/brand/` holds the seal, rings and hex SVGs; `public/fonts/OFL.txt` is the in-repo license precedent. No
+  audio. Tests: vitest + jsdom (`src/hooks/__tests__/feed.test.ts`).
+
+**Elsewhere**
+- `mud/platform/idea/PressBoard.ts:94-112` — `press.tickerWindow` is a **count** of newest releases on game time.
+- `AppSettingKeys.defaultStartLocation` (`lib/config/AppSettings.ts:48`) is where a newcomer arrives
+  (`cmd/charactergen/EmbodyController.ts:671`). `ContractApi.openGigsOn(boardPath)` (`api/contract.ts:196`) reads a
+  `JobBoard`'s open gigs. `VoteApi.list()` (`api/vote.ts:102`) answers open polls with `jury` and `case`.
+- `lib/media/MediaAsset.ts` — generation provenance (prompt, model, style, hash), written by an offline CLI per
+  database. No license or source field.
+- `tools/` holds shell and Python scripts, no Node. `ffmpeg`, `ffprobe` and `python3` are on the box.
+- `lint:object-verbs` holds Api statics whose first parameter is a world object at zero.
+
+## New substrate
+
+Searched for each: `docs/subsystems/` (livestream, streaming, document-store, press, media, votes, court),
+`lib/livestream/`, `mud/api/stream.ts`, `lib/mixin.ts`.
+
+| # | item | ledger row / genuinely new | P10 · P11 · P12 · P13 (· P17) |
+|---|---|---|---|
+| 1 | `BroadcastRecordMixin` (`lib/livestream/BroadcastRecord.ts`), on Avatar outside `BroadcastMixin` | *the broadcast log* — "the plan decides". Genuinely new: no mixin keeps a record of a broadcast. A mixin by P21 (below). | P10 n/a (behavior). P11 no caller branches. P12 no existing call marks or logs. P13 its sentence: *the record a broadcast keeps*. |
+| 2 | `BroadcastLog` value class (`lib/livestream/BroadcastLog.ts`) over the log document's data | same row. `Program` over `ProgramData` is the shape. | P10 a document with a value class. P12/P13 one concept: entries, anchors, windows, the tally. |
+| 3 | kind `broadcast-log` (`filed: stream-record`, `secret`) | same row — "the document store" | P10 yes. Runtime-written, one per streamer, exact path. |
+| 4 | kind `stream-arrival` (`filed: stream-record`, card key `streamAt`) | *conversion count* — "persist the fact at the first-ever arrival" | P10 yes. One document per account identity; the count is a key range, never a stored counter. |
+| 5 | filing transport `stream-record` + `DocumentApi.saveStreamRecord` | generalizes `saveStreamToken` / `saveProgram` (StreamLogic's two) — one transport for both new kinds | P11 none. P12 not `save`: the writer is not the path's titleholder (a signal has no command frame). |
+| 6 | `SignalWatch` value class (`lib/livestream/SignalWatch.ts`) | *chat-rate signal*, *reaction signal* — reuse `chatLines` and the reaction delta; the spike rule is new | P10 n/a. P13 one concept: a rate against its running rate. |
+| 7 | `Crawl` value class (`lib/livestream/Crawl.ts`) | *the crawl's lines*, *a repeat window* — generalize; `PressBoard` looked at and not shared (C5) | P10 n/a. P12 nothing ages lines today. |
+| 8 | kind `ticker-preset` (`shipped: { dir: ticker-presets }`) | *alert / ticker presets* — "a document kind beside it" | P10 yes; shape is the kind's `fields:`, no class. |
+| 9 | kind `alert-preset` (`shipped: { dir: alert-presets }`) + `AlertPreset` value class | same row | P10 yes. `StandbyReason` is the shape. |
+| 10 | `AlertQueue` value class (`lib/livestream/AlertQueue.ts`): the hold and the burst | *alerts on the overlay* — "the interrupt is a pin that ends by itself" is Rodney's; hold and burst are new | P13 one concept: what leaves for the overlay, and when. |
+| 11 | `Events.StreamAlert { playerId, alert }` | the feed's deferred *fourth envelope kind, same socket* | P17: emitted by the body it plays for, routed to **that streamer's** sockets only. A real boundary (mudlib → `backend/`). |
+| 12 | `StreamApi.dispatchSupport` + `NormalizedSupport` | *platform events* — generalize the relays; beside `dispatchInbound` | P11 the readers never branch on the destination. P12 not chat: a different payload and a different effect. |
+| 12a | `StreamApi.noteTip({ recipientPlayerId, tipperPlayerId })` | genuinely new (the requirements' tip ruling); searched `employment.md § Tips`, `TipController` — nothing tells a tip to anyone but the two parties | P11 the controller calls it for every tip with a player recipient and branches on nothing. P12 no call announces a tip. P17 no event: a direct call that ends on one host. |
+| 13 | wire: `stream-event` kinds `crawl` and `alert`; overlay→server `obs-status`, `crawl-next`; `StreamShowCore.tally`; `StreamShow.metrics`; `StreamPanelRow.metric/target`; `when: goal` | *goal panels* — "one new `when` and renderer"; the feed rows | P17: `crawl` answers the one socket that asked; `alert` as row 11. |
+| 14 | `backend/inbound/overlay.ts` (the overlay socket's two messages) and `backend/StreamRoutes.ts` (`GET /api/stream/log`) | genuinely new; `handleControlCommand` and `FrontRoutes` are the shapes | backend, outside the module table. |
+| 15 | Rodney: `ObsLink` (status over obs-websocket), `useAlerts` + `AlertStage`, `GoalPanel` | *alerts on the overlay*, *goal panels* | client code. |
+| 16 | `tools/clips` (Python) | genuinely new; `tools/slate-index` is the house shape | owner tooling. |
+
+**Ledger rows with no new substrate:** *linked or not* (reuse `linkedAccountOf`; one YouTube branch added) ·
+*chapters* (`rodney next` widened by an override in row 1) · *sounds* — **not** `MediaAsset` (D12) ·
+*marker permission* — **dropped**: the requirements removed Twitch stream markers, so `channel:manage:broadcast`
+is not added.
+
+**P21.** `BroadcastMixin` would have gained about thirteen members for three concerns. The log (its own state, its
+own rules) is a mixin, row 1. What stays on `BroadcastMixin` is steering of the same family as `steerRotation`:
+five thin members and two persisted fields for the ticker's own lines and the alert hold, and three delegating
+members over `Crawl` and `AlertQueue`. If a wave pushes that past ten, split it as a pure move (B1).
+
+## The surface, by kind
+
+### Api statics (all on `StreamApi` → `StreamLogic`; every new static takes ids or data, never a host — `lint:object-verbs`)
+
+| static | does | not P1 / P12 / P13 because |
+|---|---|---|
+| `noteArrival(a: { playerId, userId, name, door: ArrivalDoor \| null }): Promise<void>` | files the first-ever arrival (D7); only then offers the welcome line and the arrival alert to resident hosts and bumps their tally | replaces the event, does not sit beside it |
+| `dispatchSupport(service, n: NormalizedSupport): Promise<void>` | the one intake of platform support events (D10) | `dispatchInbound` is chat: relay, moderation, echo |
+| `noteTip(t: { recipientPlayerId, tipperPlayerId }): Promise<void>` | when the recipient is a resident host on air, raises the `tip` alert naming the tipper's Compact character; otherwise nothing | the tip itself is untouched (`TipController`, both routes) |
+| `nextCrawlPass(playerId): Promise<StreamCrawlLine[]>` | gathers the sources, asks the body's `Crawl` for a pass | the gather needs `SocialApi`, `ContractApi`, `VoteApi` — an orchestration |
+| `tickerListing(playerId): Promise<TickerListing>` | the candidates and the streamer's own lines, unaged (`rodney ticker`) | same gather, no aging |
+| `tickerPresets(): Promise<TickerPresetRow[]>` | lists `/platform/ticker-presets/` (the refusal lists them) | `standbyReasons()` is the sibling |
+| `alertPresets(): Promise<AlertPreset[]>` | lists `/platform/alert-presets/` (the rehearsal picks one; the unknown-kind refusal lists them) | 〃 |
+| `alertPreset(kind): Promise<AlertPreset \| null>` | one preset by exact path (a live alert) | — |
+| `broadcastLog(playerId): Promise<BroadcastLog \| null>` | the log document by exact path (the controller, the REST route) | — |
+| `goalMetrics(playerId): Promise<StreamMetrics>` | the goal metrics for one overlay (D8) | a count over a key range, per the host's month |
+
+`DocumentApi.saveStreamRecord(kind: 'broadcast-log' | 'stream-arrival', key: string, data)` — gated to
+`StreamLogic`, path pinned to `/platform/<kind dir>/<key>`, kind pinned to the two.
+
+`BroadcastRecordMixin` files its log through `StreamApi.fileBroadcastLog(playerId, data)` (gated `FromMixin`).
+
+### Mixin methods
+
+| method | mixin | hosts today |
+|---|---|---|
+| `markMoment(kind: 'mark' \| 'cut' \| 'signal', label, signal?): Promise<MarkAnswer>` — refuses `not-on-air`; a signal inside the gap of another entry is skipped | `BroadcastRecordMixin` | every Avatar (as `BroadcastMixin`) |
+| `noteObs(status: ObsStatus): void` — the recording and stream anchors, transient | `BroadcastRecordMixin` | 〃 |
+| `getBroadcastLog(): Promise<BroadcastLog \| null>` — resident, else loaded by path | `BroadcastRecordMixin` | 〃 |
+| `countForBroadcast(what: 'players' \| 'follows' \| 'subs', n): void` | `BroadcastRecordMixin` | 〃 |
+| overrides of `startStream`, `goLive`, `advanceStreamAgenda`, `goOffline`, `show` — call `super`, then: open the log with the *Starting Soon* chapter / on the log's **first** `live`, record chapter 1 named for the current agenda item, or *Live* with no agenda (`back` from Away records nothing) / record the chapter for the item moved to, or none on the last / close the log / add `tally`. The answer carries the chapter so the controller can word it | `BroadcastRecordMixin` | 〃 |
+| `putTickerLine(text, preset?): void` (asks `expressionRefusal` as `nameTopic` does; legal off air — the line waits for the next broadcast), `clearTickerLines(): number`, `getTickerLines()`; `goOffline` from an on-air phase clears them | `BroadcastMixin` | 〃 |
+| `holdAlerts(on: boolean): number` (the count waiting; `on = false` releases them in order), `areAlertsHeld()`; `goOffline` ends the hold and drops what waited | `BroadcastMixin` | 〃 |
+| `passCrawl(candidates, nowMs)`, `offerCrawlLine(line)`, `raiseAlert(alert)` — delegate to the transient `Crawl` / `AlertQueue`; `raiseAlert` emits `Events.StreamAlert` | `BroadcastMixin` | 〃 |
+
+`MixinApi.isBroadcastRecorder`, `Mixins.BroadcastRecord`.
+
+### Protocols / interfaces
+
+None new. `BroadcastHost` widens; `BroadcastRecorder` is the new mixin's interface. No cross-pack call (P4).
+
+### Value classes
+
+`BroadcastLog` · `SignalWatch` · `Crawl` · `AlertPreset` · `AlertQueue` — each in `lib/livestream/`, `@internal`,
+pure (no Api call, no timer; time is a parameter), built by the mixin or `StreamLogic`.
+
+### Documents, kinds and catalogues
+
+| kind | path | traits / fields | why a document |
+|---|---|---|---|
+| `broadcast-log` | `/platform/broadcast-logs/<playerId>` | `filed: stream-record`, `secret`; `title`, `startedAt`, `endedAt`, `streamEpoch`, `window { backMs, forwardMs }`, `entries[]`, `tally` | must outlive the night (`documents` keeps; the body is wiped or reduced) and is the streamer's alone |
+| `stream-arrival` | `/platform/stream-arrivals/<sha256 of provider:subject>` | `filed: stream-record`; `at` (real ms), `door?`, `streamAt?` (`index: streamAt`, present only when a door was named) | one row per thing (an account identity), read by exact path; the month is a key range |
+| `ticker-preset` | `/platform/ticker-presets/<name>` | `shipped`; `words` (required) | a row an author adds |
+| `alert-preset` | `/platform/alert-presets/<kind>` | `shipped`; `brand`, `animation`, `seconds`, `linked { words, sound, each? }`, `unlinked { words, sound }` | 〃 |
+| `lower-third-panel` (widened) | — | `metric?`, `target?`; `when: goal` | a goal is a panel document |
+
+No catalogue singleton: each is read on use by path or prefix (P7). One `broadcast-log` per streamer — the current
+broadcast, else the last (D1).
+
+### Fields, per host
+
+| field | host | persisted | empty on |
+|---|---|---|---|
+| `streamTicker: { text, preset? }[]` | `BroadcastMixin` | `holder_snapshots` | every body not broadcasting — the mixin's standing shape (P2, below) |
+| `streamAlertsHeld: boolean` | `BroadcastMixin` | `holder_snapshots` | 〃 |
+| `streamCrawl`, `streamAlerts` (transient) | `BroadcastMixin` | no | 〃 |
+| `recordLog`, `recordObs`, `recordWrites` (transient) | `BroadcastRecordMixin` | no | 〃 |
+| `metric`, `target` | `lower-third-panel` rows | pack | absent on every non-goal row (stored only where they mean something) |
+
+### Retired
+
+`StreamNewPlayerEnvelope`, `StreamVerdictEnvelope` and their two `BroadcastFeed` listeners; `Events.PlayerFirstArrival`
+(no listener remains; `EventApi` `emittableBy` entry `api/event.ts:403`); Rodney's `Arrival` / `Verdict` state,
+`ARRIVALS_KEEP`, `VERDICTS_KEEP`, `welcomeLine`, the looping `Crawl`, the goal bar in `CommunityPanel`
+(`panels.tsx:645-701`) and `Community.goal`; the `reaction-delta` forward stays (unchanged, still unread by Rodney).
+
+### The command layer
+
+One view (`rodney.yaml`), one controller per subcommand, every controller on `RodneyControllerBase`. New controllers
+answer refusals through `this.refuse` and reason rows; the base's word table is not grown.
+
+| sheet row | view entry | controller | calls |
+|---|---|---|---|
+| `rodney mark [label…]` | `mark`: arg `label` string, optional, greedy | `RodneyMarkController` | `host.markMoment('mark', label)` |
+| `rodney cut [label…]` | `cut`: same | `RodneyCutController` | `host.markMoment('cut', label)` |
+| `rodney next` (widened) | unchanged | `RodneyNextController` renders the chapter, or *that was the last item*, from the answer | `host.advanceStreamAgenda()` (the override records it) |
+| `rodney live` (first chapter) | unchanged | `RodneyLiveController` renders *Live. Chapter 1 at … — "…"* when the answer carries a chapter | `host.goLive()` |
+| `rodney log [--last]` | `log`: option `last` boolean | `RodneyLogController` | `host.getBroadcastLog()`; renders the two time columns (stream, recording — blank where a mark has none), kind, label, window. Off air without `--last` → `not-on-air-log`; no document → `no-broadcast-log` |
+| `rodney ticker` / `<line…>` / `--preset <name>` / `--clear` | `ticker`: arg `line` string optional greedy; options `preset` string, `clear` boolean | `RodneyTickerController` | `StreamApi.tickerListing` · `host.putTickerLine` · `StreamApi.tickerPresets` then `putTickerLine(words, name)` · `host.clearTickerLines()` |
+| `rodney alert <kind> [--unlinked]` / `--off` / `--on` | `alert`: arg `kind` string optional; options `unlinked`, `off`, `on` boolean | `RodneyAlertController` | `StreamApi.alertPresets` (an unknown kind → `no-such-alert` with the list) then `host.raiseAlert(preset.rehearsal(linked))` · `host.holdAlerts` |
+
+Affordance: none new — the Broadcast app and the broadcast desk already lend `rodney`; the control door already
+admits any `rodney` subcommand but `token`. Settings: three anchors shown to every account — *Link YouTube* (`/auth/google/youtube`, moved out of the
+`isStreamer` branch), *Link Twitch* (`/auth/twitch/link`), *Link Kick* (`/auth/kick/link`). For a streamer
+(`isStreamer`, as today) the Twitch anchor carries `?scope=moderator:read:followers` (D10).
+
+### Names
+
+`BroadcastRecord` (no clash; `Record` in `api/record.ts` is the per-player frame store — different word in context,
+checked) · `Crawl` (Rodney's component of the same name is deleted in the same wave) · `stream-record` (the
+transport; `stream-token` is its sibling) · `stream-arrival` (`ArrivalDoor`, `arrivalWatch` are the session's) ·
+`SignalWatch` (`watch` is a verb; the class is `@internal` and never typed) · reason codes `not-on-air`,
+`not-on-air-log`, `no-broadcast-log`, `no-such-alert`, `no-ticker-preset`, `ticker-follow`, `ticker-follows`, `ticker-poll`, `ticker-welcome`, `ticker-people`, `ticker-work`, `ticker-court`, `ticker-door`.
+
+## A shared mechanism changed — the consumer census
+
+**The overlay feed** (`grep -rl "stream-event\|new-player\|StreamVerdictEnvelope\|PlayerFirstArrival\|CourtVerdict"`):
+
+| reader | what changes for it | drive step |
+|---|---|---|
+| Rodney `useStreamState.feedWith`, `useShow.showFromFeed`, `LowerThird`, `panels` | new kinds in, two kinds out | walk (1–3, 7–8, 10–13) |
+| `packages/rodney/src/hooks/__tests__/feed.test.ts` | rewritten to the new kinds | W2, W4 |
+| `backend/__tests__/BroadcastFeed.test.ts` | the two fan-outs go; alert routing per streamer added | W2, W4 |
+| `packages/wire/tests/court.dirty.wire.test.ts`, `e2e/tests/court-walk.spec.ts` (the verdict on the crawl) | read the line from a crawl pass; the words are unchanged | 7 (court line), re-run both files |
+| `packages/wire/tests/broadcast-ready.wire.test.ts`, `stream-arrival.wire.test.ts` | `stream-state` gains `tally` and `metrics`; assert nothing else moved | 1 |
+| `mud/api/__tests__/court.test.ts` (`Events.CourtVerdict`) | event unchanged; the listener moves into `StreamLogic` | 13 |
+| client `StreamControls` (`stream.state` = `show()` + extras) | gains `tally`; renders nothing new | walk 1 |
+| pblive's Stream Deck (own repo; the control door) | unchanged — `control-result` only | 2 (through a control socket) |
+| `EmbodyController.ts`, `platform/place/Void.ts`, `world/lounge/__tests__/seed-repoint.test.ts`, `content/terminus/src/__tests__/counting-houses.test.ts` | name one of the grep's words; open each in W2 and fix or confirm a comment | — |
+
+**The relays** (`grep -rl "dispatchInbound\|createChatSubscription\|openLiveChatStream\|onNotification\|linkedAccountOf"`):
+
+| reader | what changes | drive step |
+|---|---|---|
+| relay chat into the game (`tune`, the chat card) and onto the overlay | Twitch `normalize` reads `cheer`; a cheer is **also** still a chat line | 11 (a line still relays beside the alert) |
+| moderation's relay half (`retractInbound`, `admitExternal`; `moderation-go-live` drive) | the new subscription type sits beside the three; retraction untouched | re-run `moderation-go-live` wire file |
+| `TwitchStaging` and `TestHooks.stageTwitch` | new ops | 11, 12 |
+| the six relay unit files under `backend/__tests__/` | extended | W5 |
+| `linkedAccountOf` callers (chat speaker resolution, moderation's `subjectKey`) | a YouTube id may now resolve to an account — the chat speaker for a linked YouTube user becomes `external-linked` **only if** `resolveSpeaker`'s YouTube exclusion (`:1518`) is lifted; it is not (C5) | 12 |
+
+**`rodney next` / `advanceStreamAgenda`**: `Broadcast.test.ts`, `RodneyNextController`, the Stream Deck's Next
+button — the tick is unchanged; step 5.
+
+**`lower-third-panel`**: `LowerThirdPanel.fromData`, `StreamLogic.lowerThirdPanels`, Rodney `rowsFor` — a twelfth
+`when`; the `community` row keeps its key; step 8.
+
+**A class gains a mixin:** Avatar gains `BroadcastRecordMixin`. It holds no persisted field and no contents, so no
+walk over a body's home moves; the census is the four overridden transitions (`Broadcast.test.ts` re-run).
+
+## Convergence and divergence
+
+- **C1 — what already does this.** A stream's durable state → `BroadcastMixin` on `holder_snapshots` (wiped
+  nightly: wrong home for the log). Runtime documents written by `StreamLogic` → `stream-token`, `program`. Rows the
+  overlay reads → `lower-third-panel`, `standby-reason`. Server-worded overlay lines → reason rows through
+  `CommandApi.wordReason` (the verdict). A windowed ticker → `PressBoard`. A per-streamer read beside the show →
+  the feed's `court` / `polls`. Linked speakers → `linkedAccountOf`.
+- **C2 — unifying, or adding a head.** The crawl *replaces* the two `stream-event` kinds and Rodney's loop: both
+  deleted in W2, no survivor. The goal panel *replaces* the community goal bar: deleted in W3. `rodney next` is
+  widened, not doubled. `saveStreamRecord` sits beside `saveStreamToken` and `saveProgram` — three transports for
+  one logic; the older two are not folded in this build (they pin different paths and rails). Survivor, logged
+  under C6.
+- **C3 — generic names.** `BroadcastRecord`: the record *of a broadcast* — nothing else carries it (the chronicle
+  is a person's; the program is the show's standing record, public). `stream-record` names the transport only.
+- **C4 — look-alikes.** `alert-preset`, `ticker-preset`, `standby-reason`, `lower-third-panel`: four small row kinds
+  the overlay reads — intended, each a different shape an author edits. `Crawl` and `PressBoard`: see C5.
+  `dispatchInbound` and `dispatchSupport`: two intakes on one relay — intended (chat is moderated and relayed;
+  support is neither).
+- **C5 — deliberate divergence.** (a) `PressBoard`'s window is a count of the newest releases on game time; the
+  crawl's is a wall-clock no-repeat interval over lines from many sources. Nothing is shared. (b) `MediaAsset` is
+  not the sounds' record (D12). (c) `resolveSpeaker` keeps its YouTube exclusion: chat-speaker linking for YouTube
+  is not in this build's surface. (d) The overlay feed stays its own socket and envelopes, not the subscription
+  wire: an overlay is not an Interactive.
+- **C6 — fault lines** (add to api-normalization-slate Part 8 in W6): `StreamLogic` holds the relay, programs, the
+  overlay's reads and now the show's record and intake, at about 2,000 lines; three `StreamLogic`-only filing
+  transports on `DocumentApi`; the hand-mirrored wire types in Rodney.
+
+## Plan-level decisions
+
+- **D1 — the log is a document, one per streamer.** `/platform/broadcast-logs/<playerId>`, replaced when the next
+  broadcast opens; `--last` reads the same path once it is closed. *Why not the body:* `holder_snapshots` is wiped
+  nightly today and reduced nightly after build-1, and `/showpost` runs the next day. *Why one:* the surface needs
+  the current log and the last, by exact path, with no list; `tools/clips` keeps each night's copy beside the
+  clips. **P6:** `documents`, `keep`. It is keyed on a `playerId` that lives in wiped collections today — the same
+  dependency `program` and `stream-token` already carry; a night's reset before build-1 lands orphans it exactly as
+  it orphans the program's pen. Nothing is empty: the document exists only for a body that has broadcast.
+- **D2 — times derive from anchors.** An entry stores `at` (epoch ms) and `rec` (ms into the recording file at that
+  instant, or null). Stream time is `at − (streamEpoch ?? startedAt)`: OBS's own stream start when Rodney has
+  reported one, else the instant the log opened. Windows derive from the log's stored `window`.
+- **D3 — Rodney reports OBS; the server never asks.** OBS is on the streamer's machine. `ObsLink` holds one
+  obs-websocket connection, polls `GetRecordStatus` and `GetStreamStatus` every 5 s, and sends
+  `obs-status { recording, recordMs, streaming, streamMs }` on the overlay socket at open, on change and every
+  10 s. The body turns it into anchors (`receivedAt − recordMs`). A report older than 30 s is no report. The
+  browser-source API has no timecode, so without `VITE_OBS_WS_URL` a mark has no recording time. The body keeps
+  the two cases apart, because the surface words them apart: a fresh report with `recording: false` (*OBS isn't
+  recording*) and no fresh report (*Rodney isn't connected to OBS*).
+- **D4 — the overlay socket accepts two messages** (`obs-status`, `crawl-next`), handled in
+  `backend/inbound/overlay.ts` keyed on the broadcast principal; anything else is dropped as today. Neither can
+  run a command or read another streamer's state.
+- **D5 — signals.** `SignalWatch.note(at)` fires when the last window's count is at least `factor ×` the running
+  per-window rate since the broadcast opened (the current window excluded) and at least `floor`. Chat reuses the
+  `RelayMessage` listener; reactions sum each act's rise in total from `ReactionScopeDeltaEvent` and name the
+  emote that rose most. `BroadcastLog` enforces the gap. Settings (Tier B, beside `stream.outroMs`):
+  `stream.signalFactor` 3, `stream.signalWindowMs` 60000, `stream.signalGapMs` 120000, `stream.signalFloor` 5,
+  `stream.markBackMs` 60000, `stream.markForwardMs` 15000, `stream.tickerWindowMs` 600000,
+  `stream.alertBurstMs` 10000.
+- **D6 — the server chooses and ages the crawl; Rodney asks for each pass.** `crawl-next` → `nextCrawlPass` →
+  `stream-event kind:'crawl' { lines: [{ source, text }] }` to the asking socket. *Why the server:* `rodney ticker`
+  must list what the crawl carries; a reload or a second browser source must not forget; and the wire drive can
+  hold step 9. `Crawl` keeps `shownAt` by line key; a **standing** line (people, work, court) returns after the
+  window while still true; an **event** line (welcome, verdict, follow) shows once and leaves the candidates after
+  one window; own and preset lines lead every pass; the door closes every pass; a pass with nothing fresh is own
+  lines and the door. State is transient — a server restart forgets what was shown (Risks).
+  Sources, in order: own · preset · arrivals · people · follows · work · court · polls · verdict · door. Follows
+  waiting at a pass leave as **one** line (`ticker-follow`, or `ticker-follows` with the first name and the count
+  of the others); a linked follower is named by character, an unlinked one by platform name. An ordinary open
+  poll (`VoteApi.list()`, not a jury) is a standing line (`ticker-poll`). Each line's words
+  are a reason row. *People* and *work* read one authored reference, `defaultStartLocation`: the count of online
+  bodies in its locality, and the open gigs on the `JobBoard`s standing there. A place not resident is skipped,
+  never loaded for the ticker.
+- **D7 — a first-ever arrival is a document keyed on the account's provider identity.** `noteArrival` hashes each
+  identity the account holds (`google:<googleId>`, `twitch:<id>`, `kick:<id>`); if any hash has a `stream-arrival`
+  document it is a re-told arrival and nothing happens; else it writes one per identity and tells the hosts.
+  *Robust to build order:* the provider's subject id is the only key that survives today's nightly wipe **and**
+  build-1's reduce-and-retell; neither `playerId` nor `userId` does today. `Avatar.announceFirstArrival` keeps its
+  name and call site (build-1 calls it for a shed record) and its body becomes this one call. **P6:** `documents`,
+  `keep`; depends on no wiped row; `door` and `streamAt` are stored only on an arrival that named a door.
+- **D8 — the conversion count is a key range, per the show's own month.** `findByKey('stream-arrival', 'streamAt',
+  { min, max })` over the calendar month in the zone of the host's program's calendar entry (UTC when it has
+  none). Nothing resets and last month's rows remain. `StreamLogic` caches the count per month key and bumps it on
+  a new arrival; the feed reads it per streamer beside `court` and `polls`, and sends `metrics:
+  { 'stream-arrivals-month': { value, period } }`. A metric not yet read is absent and its panel does not show.
+- **D9 — alerts are worded by the server and queued by Rodney.** `raiseAlert` → `AlertQueue.admit`: held while
+  `streamAlertsHeld`; a `gift` from one supporter waits `alertBurstMs` from the first and leaves as one alert with
+  a `count`. Released alerts emit `Events.StreamAlert`; the feed sends `stream-event kind:'alert' { id, alert,
+  brand, animation, linked, words, sound, each?, count?, seconds, rehearsal }`. Rodney plays them in order, one at
+  a time, over the rotation. *Why the burst is the server's:* drive step 12 holds it on the wire. The hold ends
+  at `goOffline` (the surface: *like a pin*). In-game sources: the arrival (D7); the verdict (`StreamLogic`
+  listens to `Events.CourtVerdict`, offers the court's line to each on-air host's crawl and raises `verdict` with
+  that line as its words); and the tip — `TipController`, after either route succeeds, calls
+  `StreamApi.noteTip` with the recipient (`EmploymentApi.tipRecipientFor`) and the tipper, and the logic raises
+  `tip` only when that recipient is a resident host on air.
+  **Words** are the presets' (the requirements' table): `linked.words` and `unlinked.words` are Liquid over
+  `name`, `platform`, `count`, `months`; the unlinked form names the platform display name and ends with the
+  door line, except `raid`, whose two forms are the same words (channel and viewer count, no door); `tip`,
+  `arrival` and `verdict` have no unlinked form. A resub is the `sub` preset with `months` set. An unlinked
+  display name is outside text on screen: it is asked of the host's relay filter (`ModerationApi.admitExternal`,
+  the name as the text) and a refused name drops the alert with a warning (skip, P3).
+- **D10 — intake.** Each reader normalizes to `NormalizedSupport { channelKey, kind, supporterId, supporterDisplay,
+  count?, months? }` (`count`: gifts given, or a raid's viewers) and calls `dispatchSupport`. The logic finds the resident hosts whose own channel it is, resolves the
+  link (`linkedAccountOf` → `User.compactCharacterId()` → `CompactApi.publicFaceOf`), counts the tally and raises
+  the alert (a follow: a crawl line and a count). Build 0b adds its call in `dispatchSupport` and widens the type
+  with amounts.
+  - **Twitch:** a fourth chat subscription, `channel.chat.notification` (the reader account's `user:read:chat`
+    reads it — no broadcaster grant): `sub`, `resub` → `sub`; `sub_gift` → `gift`; `community_sub_gift` → `gift`
+    with its `total` (its member `sub_gift` notices, which carry `community_gift_id`, are dropped); `raid` → `raid`.
+    Bits: `channel.chat.message`'s `cheer` → `bits`. Follows: `GET /helix/channels/followers` with the **streamer's
+    own** token inside the existing numbers poll, diffed against the last read; needs `moderator:read:followers`.
+    *The streamer's grant, not the reader account as a channel moderator:* the reader route needs every streamer
+    to make the reader a moderator by hand on Twitch and the operator to re-consent the reader — an out-of-band
+    step per program — while the streamer's token is already held (`TwitchProfile`), the grant is one consent the
+    surface already asks for at Link Twitch, and a second streamer needs nobody else. The scope joins the
+    allowlist (`AuthRoutes.ts:407`); `/auth/twitch/link` accepts an optional `scope` checked against the same
+    allowlist and added to the identity scope, and a link by an already-linked user writes the broadened token
+    back (the reauth route's `already-linked` path — confirm in `Backend.handleProviderLink`). Without the
+    grant, follows are absent.
+    **Verify at build time, and stop if it does not hold:** that `channel.chat.notification` under the reader's
+    `user:read:chat` delivers `sub`, `resub`, `sub_gift`, `community_sub_gift` and `raid` for a channel the reader
+    neither owns nor moderates. If it does not, report — do not add a second EventSub session or a broadcaster
+    scope unasked. Date the comment, as `TwitchRelayReader.ts:36-50` does.
+  - **Kick:** the subscription asks for `channel.followed`, `channel.subscription.new`,
+    `channel.subscription.renewal`, `channel.subscription.gifts` (→ `gift`; Kick's gifted currency is build 0b's and is not subscribed) beside chat (app token); `KickWebhookRoutes`
+    hands every verified type to the reader. Verify the names against Kick's docs at build time.
+  - **YouTube:** `normalizeItem` reads `snippet.type`: `newSponsorEvent`, `memberMilestoneChatEvent` → `member`;
+    `membershipGiftingEvent` → `gift` with its count; `superChatEvent`, `superStickerEvent` → `superchat`.
+    `linkedAccountOf` gains the `GoogleProfile.youtubeChannelId` lookup, which *Link YouTube* for everyone now fills.
+- **D11 — `tools/clips` is Python (stdlib + `ffmpeg`), and holds its own Google grant.** It reads
+  `~/.config/saxonberg/clips.env` (`SAXONBERG_URL`, `SAXONBERG_CONTROL_TOKEN`, `OBS_RECORDINGS_DIR`,
+  `YT_CLIENT_ID`, `YT_CLIENT_SECRET`) and refuses by name when one is missing. The log comes from
+  `GET /api/stream/log` (`Authorization: Bearer <control token>`; `StreamApi.resolveToken`, scope `control`).
+  *Why its own OAuth:* the server keeps only a read-only YouTube token, and handing an upload token to a control
+  socket's bearer would widen that token past *`rodney` and nothing else*. The first `--upload` runs Google's
+  loopback consent for `youtube.upload` alone and caches the refresh token at
+  `~/.config/saxonberg/youtube-upload.json` (mode 600). Uploads set `privacyStatus: private`. Output goes to
+  `<OBS_RECORDINGS_DIR>/<date>-clips/`: `log.json`, one `NN-<label>.mp4` and `NN-<label>.short.mp4` per mark,
+  `edit-list.json`, **`vod.mp4` — the recording with every cut removed** — and `chapters.txt` on the cut
+  timeline (a chapter inside a cut moves to the cut's start; each later time shifts by what was removed). The
+  VOD is cut by stream copy at keyframes, each cut widened outward to the nearest keyframes so nothing inside a
+  cut survives. `--upload` sends `vod.mp4` and the clips; **the uncut recording is never uploaded**. A mark's
+  clip whose window overlaps a cut is not made (it is listed in `edit-list.json` as skipped); `/showpost` writes `upload.json` (titles, descriptions) there before
+  `--upload`. The night's recording is the newest video in the directory whose span covers the log's first and
+  last `rec`.
+- **D12 — sounds are files beside Rodney with a manifest, named by key.** `packages/rodney/public/media/sound/*.ogg`
+  and `SOURCES.yaml` (per file: license, source URL, author, sha256). A preset's `sound` is a media key
+  (`sound/gavel.ogg`); Rodney resolves it against `VITE_MEDIA_BASE_URL`, default its own `/media/`. So the shipped
+  set needs no bucket and a second streamer's sound is an upload and a preset edit. *Why not `MediaAsset`:* it is
+  generation provenance written per database by an offline CLI; a license and a source would be empty on every
+  illustration row (P6), and the suite could not see it. A Rodney test holds the manifest to the files. The build
+  fetches from Kenney (CC0) and Freesound filtered to CC0, records each, and composes the three-note fanfare (a
+  short synthesized phrase, rendered with `ffmpeg`'s `sine` source or equivalent, three variants).
+
+## Host placement
+
+| item | host | what it claims of the other hosts | yes-share |
+|---|---|---|---|
+| `BroadcastRecordMixin` | every Avatar (it overrides `BroadcastMixin`'s transitions, so it composes where that does) | every body *can* keep a broadcast's record; all but a broadcaster's hold nothing — no field, no document | the same quiet "no" `BroadcastMixin` already answers (*"most bodies run none"*, its header). Not narrowed by a guard. **For the owner's eye (P2), not accepted here.** |
+| `streamTicker`, `streamAlertsHeld` | `BroadcastMixin` | 〃 — defaults `[]` and `false` on every non-broadcaster | 〃 |
+| the log, the arrival | documents, not hosts | exist only where the fact does | all |
+| `metric`, `target` | goal panel rows | optional on the kind; absent elsewhere | goal rows only |
+| the hold and burst, the crawl's aging | value objects on the broadcaster's body, built on first use | nothing on a body that never broadcasts | — |
+| goal metrics | read per streamer in `StreamLogic`, added by the feed | not a field on any host (the count is the realm's; the month is the program's) | — |
+
+No guard re-narrows a host set. The alternative host for the mixin — a class only broadcasters are — does not
+exist: nobody is *the* streamer (stream arrival).
+
+## Convention conformance
+
+- **Module categories:** mixin and value classes in `lib/livestream/`; controllers in
+  `platform/idea/cmd/stream/`; no new Api, no logic singleton, no hook, no free helper. `backend/` files are
+  outside the table. Module scope declares only (`StreamLogic`'s per-streamer maps are declarations).
+- **Persistence per content (P6):** stated under D1, D7; the two body fields ride `holder_snapshots` with the rest
+  of the stream's state and die with the broadcast.
+- **P3:** every refusal is a reason row; a missing preset, an unreadable start place, a malformed row and an
+  unlinked supporter are skips with a warning where a row is malformed; a document write that fails throws.
+- **P4:** `MixinApi.isBroadcastHost` / `isBroadcastRecorder`; `instanceof JobBoard` on a kernel class.
+- **P5:** the mixins and value classes decide; controllers parse, call one method, render.
+- **P7:** the log, a preset and an arrival are read by exact path; presets list by prefix when a command asks;
+  nothing joins boot.
+- **P17:** one new event, per streamer; `PlayerFirstArrival` (every listener) retires.
+- **P18–P20:** no value moves off a row or onto a class default.
+- **P19:** `saveStreamRecord` copies `saveProgram`'s shape for its reason (the writer is not the titleholder);
+  `AlertPreset` copies `StandbyReason` for its reason (a validated row resolved once and sent whole).
+- **American English.** `props:`/`cast:`, Locations, the namespace axes: no content rows of those kinds.
+- **Gates:** `lint:family` — in particular `view-keys`, `command-views`, `one-word`, `document-kinds`,
+  `object-verbs`, `mixin-names`, `mixin-clusters`, `module-scope`, `imports`, `data-ideas`, `schema`,
+  `wire-content`, `test-bootstrap`, `row-repeats`. No ceiling rises.
+
+## Waves
+
+Each ends at a commit, green on `test:near`, the touched packages' own vitest (`packages/rodney`, `packages/client`)
+and the gates the wave touches, **each by name** (the hook refuses `lint:family` in the build phase; it runs once at
+code-complete with the phase set to `suite`). The wire drive file grows with each wave.
+
+**W0 — shapes.** *(D1, D2, D5, D6, D9)* Wire types and the Rodney mirror (new kinds added; the old two stay until
+W2); the four kinds; `stream-record` + `saveStreamRecord`; the eight settings; `BroadcastLog`, `SignalWatch`,
+`Crawl`, `AlertQueue`, `AlertPreset` with unit tests (time passed in). Nothing reachable. *Files:*
+`packages/types/src/index.ts`, `packages/rodney/src/show/wire.ts`, `content/platform/content/kinds/`,
+`lib/document/DocumentKind.ts`, `api/document.ts`, `platform/idea/api/DocumentLogic.ts`,
+`lib/config/AppSettings.ts` + its seed, `lib/livestream/*`. *Commit:* `feat(broadcast): W0 — the log, crawl and
+alert shapes`.
+
+**W1 — the broadcast log.** *(D1–D5)* `BroadcastRecordMixin` on Avatar; `mark`, `cut`, `log`, `next`
+widened, the first chapter at `live`; `obs-status` inbound and `ObsLink`; the two signal watches in `StreamLogic`; `GET /api/stream/log`;
+reason rows. *Acceptance:* drive 1–6, 16, and 15's log half. *Commit:* `feat(broadcast): W1 — marks, cuts,
+chapters and signals`.
+
+**W2 — the ticker and the first-ever arrival.** *(D6, D7)* `noteArrival` and
+`announceFirstArrival`; the crawl on the body, the sources, `crawl-next`; `rodney ticker`; the four preset rows
+(`brb`, `soon`, `lounge`, `ending`) and the source reason rows; Rodney's crawl from passes. **Retires** the two
+envelope kinds, the two feed listeners and `Events.PlayerFirstArrival`; updates the court wire file and walk.
+*Acceptance:* drive 7, 9, 10, the welcome half of 8, and 15's arrival half. *Commit:* `feat(broadcast): W2 — the
+crawl chosen and aged by the server`.
+
+**W3 — goals and the community tally.** *(D8)* `when: goal`, `metric`, `target`; the `conversion` panel row
+(target 25); `goalMetrics`; `tally` on the show; Rodney's `GoalPanel` (bespoke by `when`, not by key) and the
+community panel on the tally; the goal bar deleted. *Acceptance:* drive 8, 15's count half; a unit test for the
+month boundary in a zone. *Commit:* `feat(broadcast): W3 — goal panels and this broadcast's tally`.
+
+**W4 — alerts.** *(D9, D12)* The nine preset rows with the requirements' words; `raiseAlert`, the hold, the burst;
+`rodney alert`; the arrival, verdict and tip alerts (`noteTip` from `TipController`); `Events.StreamAlert` and its feed route; Rodney's queue, the three
+brand animations and audio; the sounds and `SOURCES.yaml`. *Acceptance:* drive 13; a unit test that a tip to an on-air host raises `tip` and a tip to anyone else raises nothing; Rodney unit tests (order, no
+overlap, the rotation resumes); the manifest test. *Commit:* `feat(broadcast): W4 — alerts in three brands`.
+
+**W5 — intake and linking.** *(D10)* The three readers; `dispatchSupport`; the follower
+read and the follow lines; `linkedAccountOf` for YouTube; the allowlist entry and the link route's `scope`; `TwitchStaging` ops (`support`, `followers`) and a
+`TestHooks.stageSupport` for Kick and YouTube behind `POST /auth/test-platform`; the three Settings links.
+*Acceptance:* drive 11, 12, 14; the `moderation-go-live` wire file re-run. *Commit:* `feat(broadcast): W5 —
+platform support events and the three links`.
+
+**W6 — clips, the drive, the walk, the docs.** *(D11)* `tools/clips` (clips, the cut VOD, chapters on the cut timeline); `/showpost` and
+`docs/shows/README.md` read the log; drive 17–18; the full blocking drive; `e2e/tests/broadcast-walk.spec.ts`;
+`livestream.md`, `streaming.md`, `document-store.md` (the new transport and kinds); the C6 lines; the owner's
+runbook lines (the OBS websocket URL, the Twitch follower grant URL, `clips.env`, the Google desktop client) in
+`packages/rodney/docs/obs-setup.md`. *Commit:* `feat(broadcast): W6 — clips from the recording, the drive and the
+walk`.
+
+## Reachability wiring
+
+| capability | verb | affordance | data | load | arg gate |
+|---|---|---|---|---|---|
+| mark, cut, log | `rodney.yaml` subcommands | the Broadcast app, the desk, the control door (all shipped) | the `broadcast-log` kind declared in the platform pack | the log by exact path on first use after a restart | `label` optional greedy — a bare `rodney mark` must bind (no required arg) |
+| chapters | `rodney next` (shipped) | 〃 | 〃 | 〃 | none |
+| recording time | — | Rodney's live page with `VITE_OBS_WS_URL` | `obs-status` | — | the overlay handler registered in `Application.processUserMessage` **before** the no-Interactive drop |
+| signals | none | — | the settings seeded | the watches start with `watchNumbersOf` (on air) | — |
+| the crawl | `rodney ticker` | 〃 | `ticker-preset` rows, the source reason rows, `defaultStartLocation` | presets by prefix on use; the start place only if resident | `line` optional greedy; `preset` a string option |
+| welcome, count | none | `Avatar.enter` with `firstArrival` | `stream-arrival` kind | exact path | — |
+| goal panel | none | the rotation | the `conversion` row; `metric` in the closed vocabulary | the feed reads metrics at connect | the row validator knows `goal` |
+| alerts | `rodney alert` | 〃 | `alert-preset` rows; sound files under Rodney's `public/media/` | preset by exact path per alert | `kind` optional (so `--off` binds alone) |
+| intake | none | a tuned overlay read (`setOverlayReading`) opens the subscriptions | the reader account; the streamer's follower grant | — | — |
+| linking | none | Settings, every account (three anchors) | the routes (shipped); the link route's `scope` | — | the scope allowlist |
+| tip alert | `tip` (shipped) | a tip jar where the on-air streamer is the on-shift server | the `tip` preset | preset by exact path | — |
+| clips | `tools/clips` | `/showpost` | `clips.env`; the control token | — | a missing key refuses by name |
+
+## Acceptance-criteria coverage
+
+| criterion | waves |
+|---|---|
+| `rodney log --last` lists every chapter, mark, cut and signal with both times; clips cut and uploaded private | W1, W6 |
+| `/showpost` ranks the cut list, human marks first | W6 |
+| ten minutes, no line repeats but the door; every line real | W2 |
+| `rodney ticker "<line>"` on the crawl within a pass | W2 |
+| each platform event plays one alert in its brand; linked names the character; unlinked carries the door; bursts collapse; no overlap; held alerts play on `--on` | W4, W5 |
+| a Google account links Twitch and Kick from Settings | W5 |
+| the goal panel shows the real number, survives a restart; a re-told arrival neither welcomes nor counts | W2, W3 |
+| every sound has its license and source; none is film audio | W4 |
+
+Unmapped: none. Absent by design: a YouTube follow (no event on the chat read), and Twitch follows for a
+streamer who has not granted follower read.
+
+## Test & gate strategy
+
+**Unit** (arithmetic and rules, time passed in): `BroadcastLog` (windows clamp at zero, the signal gap, both
+clocks, a mark with no recording); `SignalWatch` (3× with a floor; no baseline, no signal); `Crawl` (order, the
+window, event lines once, carries less); `AlertQueue` (hold, release order, the burst); `AlertPreset`; the month
+range across a zone and a year end; `noteArrival` (second call, a second identity of one account, a guest); each
+reader's normalizer; `BroadcastFeed` (an alert reaches one streamer's sockets only). Rodney: `feedWith`, the alert
+queue with fake timers, `ObsLink` against an injected socket, the sounds manifest.
+
+**The wire drive** — `packages/wire/tests/broadcast.dirty.wire.test.ts` (dirty: it files arrivals and a log). It
+stands in for Rodney on a real overlay socket (it sends `obs-status` and `crawl-next`) and for the Stream Deck on
+a control socket. Every checkpoint is made to fail once (B2).
+
+| step | pace | staged by |
+|---|---|---|
+| 1–3, 5 | instant | — (`obs-status` sent by the drive: recording). Step 1 also holds the *Starting Soon* chapter and chapter 1 at `live`; step 5 holds `next` on the last item |
+| 4 | staged | `obs-status { recording: false }` |
+| 6 | staged | `stream.signalWindowMs` and `stream.signalGapMs` lowered by `config`; chat through `test-twitch say`; `react` from two stand-ins |
+| 7, 8, 10 | instant (10 includes a line set off air and `--clear` with none) | a gig posted on the testbed board; a case contested; `?from=stream` on the new player's socket |
+| 9 | **short** — 11 real minutes; the drive sends `crawl-next` every 20 s | — |
+| 11, 12 | staged | `test-twitch` `support` / `followers`; `test-platform` for Kick and YouTube; a linked account from `test-login`'s linked carriers |
+| 13 | instant | — (also: `--on` names the count released, an unknown kind lists the alerts, and `rodney off` ends a hold) |
+| 14 | instant (wire: `/auth/twitch/link` answers for a Google-only account, and with the follower scope for a streamer; the three buttons are the walk's) | — |
+| 15 | staged | `restartWorld()`; then a second login of the same account identity, and the month's twin: an arrival document carrying last month's `at`, written through a `TestHooks` seam (`test-force-document`, `TestAuthRoutes.ts:568`, if it can write a filed kind; else a seam this build owes) |
+| 16 | short — the outro (`stream.outroMs` lowered) | — |
+| 17 | staged | a 3-minute `ffmpeg` `testsrc` recording with a burned-in timecode; the log fetched from the running world; `ffprobe` checks each clip's span, that `vod.mp4` is shorter by the cut and that `chapters.txt` is on the cut timeline |
+| 18 | staged | a stub HTTP server as the YouTube API (`YT_API_BASE` in `clips.env`); it records that `vod.mp4` and the clips arrive `private` and the uncut file never does |
+
+**Blocking drive:** steps 1–18. **Soak drive:** `broadcast.soak.wire.test.ts` — the month turn in real time (its
+staged twin is step 15), and a two-hour broadcast's signal count (recorded, never blocking).
+
+**The walk** — `e2e/tests/broadcast-walk.spec.ts`, once at code-complete: steps 1–3, 7–8, 10–13 with the client in
+one page and Rodney's live page (`RODNEY_URL`, as `court-walk.spec.ts` does) in another; step 14's three buttons.
+The owner auditions the sounds on it.
+
+`pnpm test` runs at code-complete and at `/finalize` only.
+
+## Risks & opens
+
+- **Twitch and Kick event shapes** are from documentation, not from a file in this repo. Verify at build time; if
+  `channel.chat.notification` is not readable under the reader's grant, stop and report rather than add a second
+  EventSub session.
+- **The arrival place.** *People in the lounge* and *the job board in the lounge* assume `defaultStartLocation`
+  resolves to a locality with a name and that the lounge's board stands in a resident place. The lounge is a
+  warren (`world/lounge/idea/LoungeWarren.ts`): read `location.md` and `address.md` first; if the count cannot be
+  derived without naming lounge content, stop and report.
+- **The crawl's memory is the process's.** A server restart mid-show may repeat a standing line inside the window.
+- **Before build-1 lands, a nightly reset orphans the log** (D1). `tools/clips` run the same night is unaffected.
+- **The overlay token gains two inbound messages** and **the control token one read** (its own streamer's log).
+  Both are bounded to that streamer; both change a documented *nothing else*.
+- **The tip alert names the tipper on both routes**, as ruled, though a cash tip is otherwise off every ledger
+  (`employment.md § Tips`). It can fire only where the on-air streamer is the on-shift server at a venue with a
+  jar — narrow today.
+- **An unlinked supporter's platform name is shown on screen.** It passes the host's relay filter first (D9).
+- **The goal is the realm's count** on every streamer's overlay; only the month's zone is the host's.
+- **Two live pages on one token** would split crawl passes between them. One live page per token, as `?switch`.
+- **Merge with build-1:** both touch `Avatar.enter`'s arrival path; this build changes only the body of
+  `announceFirstArrival`.
+
+## Deferred seams
+
+- Money on the same events → build 0b, at `dispatchSupport` ([giving-slate](../slates/society/giving-slate.md)).
+- Viewer marks and hotspots → `markMoment` takes a source; go-live-slate § 1.5–6.
+- More ticker sources → one reason row and one gather in `crawlCandidates`; go-live-slate § 2.3.
+- Sounds in the media store → set `VITE_MEDIA_BASE_URL`; go-live-slate § 7.5.
+- Kick's gifted currency → build 0b, as a new kind at `dispatchSupport`.
+
+## Critical files
+
+`docs/requirements/broadcast-requirements.md` · `docs/subsystems/livestream.md`, `streaming.md`,
+`document-store.md` (§ kinds, § the one write funnel), `app-settings.md`, `mixins.md`, `response-envelope.md`
+(§ refused) · `packages/server/src/mud/lib/livestream/Broadcast.ts` · `mud/api/stream.ts` +
+`platform/idea/api/StreamLogic.ts` (`:300-345`, `:461-489`, `:1186-1201`, `:1384-1460`, `:1492-1535`) ·
+`platform/idea/api/DocumentLogic.ts:630-710` · `backend/BroadcastFeed.ts` · `backend/Application.ts:240-265,
+360-400` · `backend/inbound/command.ts:120-181` · `backend/TwitchRelayReader.ts`, `TwitchStaging.ts`,
+`KickClient.ts`, `KickWebhookRoutes.ts`, `KickRelayReader.ts`, `YoutubeClient.ts` · `services/auth/AuthRoutes.ts:395-455`
+· `lib/character/Avatar.ts:1160-1180, 1262-1280` · `content/platform/content/platform/cmd/stream/rodney.yaml` ·
+`platform/idea/cmd/stream/RodneyControllerBase.ts` · `packages/rodney/src/` (`obs.ts`, `hooks/useStreamState.ts`,
+`hooks/useShow.ts`, `scenes/live/LowerThird.tsx`, `scenes/live/panels.tsx`, `show/wire.ts`) ·
+`packages/wire/tests/broadcast-ready.wire.test.ts`, `court.dirty.wire.test.ts` · `e2e/tests/court-walk.spec.ts`.
+
+## Drive record
+
+*(appended at build time)*
