@@ -15,18 +15,14 @@
 # clamp); `thermalConductivity` / `specificHeat` → thermal.
 # `biologicalSource` names the tree; the species row names its LIVING
 # material (plant tissue) — the wood is what is left when it is felled.
-class: /platform/idea/material/Wood
+extends: /stuff/idea/material/kind/wood
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.08 }, mold: { perYear: 0.07 } }
-  smells: [{ aroma: /base-library/aromas/wood, strength: 1 }]
-  burning: [{ aroma: /base-library/aromas/smoke/wood-smoke, strength: 300 }]
   name: beech
   keywords: [beech]
   density: 720
-  specificHeat: 2000
   thermalConductivity: 0.17
-  electricalConductivity: 1.0e-4
   waterAbsorptionCapacity: 30
   autoignitionTemperature: 570
   heatOfCombustion: 17
@@ -39,7 +35,6 @@ data:
   alkaliShare: 0.18
   hardness: 42
   toughness: 65
-  tags: ["wood", "mixture", "organic", "flammable", "once-living"]
   # ⭐ Seasoning (assembly D2): game-days for a 25 mm board to dry in
   # good air, and how much it shrinks getting there — what makes work
   # done green move. Grain: an author's numbers.

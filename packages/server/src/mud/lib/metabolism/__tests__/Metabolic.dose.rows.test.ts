@@ -31,7 +31,13 @@ const ABV: Readonly<Record<string, number>> = {
 interface Row {
   data: { density: number; servingKg: number; toxicity: { type: string; amount: number }[] };
 }
-const row = (n: string): Row => YAML.parse(readFileSync(join(DIR, `${n}.yaml`), "utf8")) as Row;
+/** A spirit row as the game reads it: under its own lines, the kind it extends (`kind/spirit`, the 40% row — W4). */
+function row(n: string): Row {
+  const own = YAML.parse(readFileSync(join(DIR, `${n}.yaml`), "utf8")) as Row & { extends?: string };
+  const prefix = "/trade/distilling/idea/material/";
+  if (!own.extends?.startsWith(prefix)) return own;
+  return { data: { ...row(own.extends.slice(prefix.length)).data, ...own.data } };
+}
 const grams = (r: Row): number => r.data.toxicity.find((t) => t.type === "alcohol")!.amount;
 
 describe("idea-rows F1 — a serving's ethanol is its strength's", () => {

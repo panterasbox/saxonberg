@@ -18,7 +18,7 @@
  */
 import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeAll } from "vitest";
-import { readFileSync } from "fs";
+import { existsSync, readdirSync, readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { join } from "path";
 import YAML from "yaml";
@@ -67,13 +67,31 @@ const CLASS: Readonly<Record<string, () => Material>> = {
   "/platform/idea/material/Lipid": () => new Lipid(),
 };
 
+/**
+ * A shipped row as the game reads it: a row that extends a kind (idea-rows
+ * W4 — the liqueurs, the animal fats, the glazes …) takes the kind's class and
+ * lines under its own. The kind is found by its path in whichever pack ships it.
+ */
 function parseRow(rel: string): {
   class: string;
   data: Record<string, unknown>;
 } {
-  return YAML.parse(readFileSync(join(CONTENT, rel), "utf8")) as {
-    class: string;
-    data: Record<string, unknown>;
+  const own = YAML.parse(readFileSync(join(CONTENT, rel), "utf8")) as {
+    class?: string;
+    extends?: string;
+    data?: Record<string, unknown>;
+  };
+  if (typeof own.extends !== "string") {
+    return own as { class: string; data: Record<string, unknown> };
+  }
+  const pack = readdirSync(CONTENT).find((p) =>
+    existsSync(join(CONTENT, p, "content", `${own.extends}.yaml`)),
+  );
+  if (!pack) throw new Error(`no row ships ${own.extends}`);
+  const kind = parseRow(join(pack, "content", `${own.extends}.yaml`));
+  return {
+    class: own.class ?? kind.class,
+    data: { ...kind.data, ...(own.data ?? {}) },
   };
 }
 

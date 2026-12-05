@@ -13,18 +13,15 @@
 #
 # ⚠ As with birch, the wood is not the point of the tree: the sap is
 # (`/stuff/idea/material/food/maple-sap`), and that is the species row's.
-class: /platform/idea/material/Wood
+extends: /stuff/idea/material/kind/wood
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.07 }, mold: { perYear: 0.06 } }
-  smells: [{ aroma: /base-library/aromas/wood, strength: 1 }]
-  burning: [{ aroma: /base-library/aromas/smoke/wood-smoke, strength: 300 }]
   name: maple
   keywords: [maple]
   density: 705
   specificHeat: 1900
   thermalConductivity: 0.16
-  electricalConductivity: 1.0e-4
   waterAbsorptionCapacity: 35
   autoignitionTemperature: 560
   heatOfCombustion: 17.5
@@ -37,7 +34,6 @@ data:
   alkaliShare: 0.15
   hardness: 45
   toughness: 70
-  tags: ["wood", "mixture", "organic", "flammable", "once-living"]
   # ⭐ Seasoning (assembly D2): game-days for a 25 mm board to dry in
   # good air, and how much it shrinks getting there — what makes work
   # done green move. Grain: an author's numbers.

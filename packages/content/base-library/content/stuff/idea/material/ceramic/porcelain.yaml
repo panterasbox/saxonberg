@@ -2,10 +2,8 @@
 # all through: hard, dense, translucent where thin. ⭐ An IMPORT here
 # (ceramics S1; porcelain and kaolin are pottery-slate § 9): nothing in the
 # realm digs kaolin, so a porcelain streak plate comes from away.
-class: /platform/idea/material/Ceramic
+extends: /stuff/idea/material/kind/fired-ceramic
 data:
-  # ⭐ Decomposition: frost spalls it — authorable as a state; not derived from a history yet.
-  degradation: { frost: {} }
   name: porcelain
   keywords: [porcelain, china, fired]
   appearance: hard white porcelain, unglazed and faintly rough

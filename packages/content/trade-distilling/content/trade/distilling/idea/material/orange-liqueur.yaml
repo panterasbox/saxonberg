@@ -2,7 +2,7 @@
 # input slot matches (orange-liqueur); the brand is the ROW's
 # (`brand`), never the material's. Distilling's, by the generic drain
 # rule: the trade whose PROCESS makes it ships it.
-class: /platform/idea/material/Spirit
+extends: /trade/distilling/idea/material/kind/liqueur
 data:
   smells: [{ aroma: /base-library/aromas/fruit/citrus/orange, strength: 800 }, { aroma: /base-library/aromas/alcohol/spirit, strength: 300 }]
   tastes: [{ type: sweet, amount: 250 }, { type: bitter, amount: 0.02 }]
@@ -16,6 +16,5 @@ data:
   specificHeat: 2950
   toxicity:
     - { type: alcohol, amount: 6.3 }
-  autoignitionTemperature: 638
   heatOfCombustion: 22
   tags: [liquid, beverage, drinkable, alcoholic, spirit, liqueur, orange-liqueur]

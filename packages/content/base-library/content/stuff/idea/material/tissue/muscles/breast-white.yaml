@@ -10,25 +10,13 @@
 # duck's is not.
 #
 # ⚠ Texture is DERIVED from `work`, never authored on the cut.
-class: /platform/idea/material/Muscle
+extends: /stuff/idea/material/kind/muscle-cut
 data:
-  smells: [{ aroma: /base-library/aromas/flesh/raw-meat, strength: 60 }]
   name: breast-white
   keywords: [breast, white]
   work: 0.1
-  density: 1060
-  specificHeat: 3500
-  thermalConductivity: 0.4
-  hardness: 2
-  toughness: 3
-  electricalConductivity: 0.2
-  waterAbsorptionCapacity: 25
-  tastes: [{ type: umami, amount: 2 }]
-  spoilActivationEnergy: 80000
   waterActivity: 0.99
-  nutrients: [protein, water, fat]
   nutrientAmounts:
     protein: 26000
   composition:
     - { materialPath: /stuff/idea/material/food/animal-fat, fraction: 0.03 }
-  tags: [tissue, animal, muscle, organic, edible, food, meat, raw]

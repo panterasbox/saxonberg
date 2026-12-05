@@ -1,10 +1,8 @@
 # Ceramic — fired clay. The body of a mug; moderate conductivity and
 # heat capacity. A real, tabulated material consumed by the Thermal
 # capability (the open-mug wall term — cools faster than a sealed flask).
-class: /platform/idea/material/Ceramic
+extends: /stuff/idea/material/kind/fired-ceramic
 data:
-  # ⭐ Decomposition: frost spalls it — authorable as a state; not derived from a history yet.
-  degradation: { frost: {} }
   name: ceramic
   keywords: [clay, ceramic]
   appearance: glazed ceramic

@@ -2,10 +2,8 @@
 # slumping. The firebrick a lining is laid of, the crucible a melt is held
 # in (ceramics R4: a commons row, named by every lining bill). Pale and
 # gritty, and it wears — a lining is a part that burns away.
-class: /platform/idea/material/Ceramic
+extends: /stuff/idea/material/kind/fired-ceramic
 data:
-  # ⭐ Decomposition: frost spalls it — authorable as a state; not derived from a history yet.
-  degradation: { frost: {} }
   name: refractory fireclay
   keywords: [refractory, fireclay, firebrick, fired]
   appearance: pale, gritty refractory fireclay

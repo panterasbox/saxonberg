@@ -16,18 +16,14 @@
 # clamp); `thermalConductivity` / `specificHeat` → thermal.
 # `biologicalSource` names the tree; the species row names its LIVING
 # material (plant tissue) — the wood is what is left when it is felled.
-class: /platform/idea/material/Wood
+extends: /stuff/idea/material/kind/wood
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.015 }, mold: { perYear: 0.04 } }
-  smells: [{ aroma: /base-library/aromas/wood, strength: 1 }]
-  burning: [{ aroma: /base-library/aromas/smoke/wood-smoke, strength: 300 }]
   name: yew
   keywords: [yew]
   density: 670
-  specificHeat: 2000
   thermalConductivity: 0.15
-  electricalConductivity: 1.0e-4
   waterAbsorptionCapacity: 25
   autoignitionTemperature: 580
   heatOfCombustion: 16
@@ -40,7 +36,6 @@ data:
   alkaliShare: 0.10
   hardness: 38
   toughness: 110
-  tags: ["wood", "mixture", "organic", "flammable", "once-living"]
   # ⭐ Seasoning (assembly D2): game-days for a 25 mm board to dry in
   # good air, and how much it shrinks getting there — what makes work
   # done green move. Grain: an author's numbers.

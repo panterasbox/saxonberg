@@ -1,24 +1,15 @@
 # Cherry — produce's food material; tag `cherry` is the recipe category (a garnish slot, a press's item slot, the par sheet).
-class: /platform/idea/material/SolidFood
+extends: /trade/farming/idea/material/kind/fruit
 data:
   smells: [{ aroma: /base-library/aromas/fruit/cherry, strength: 100 }]
   name: cherry
   keywords: [cherry]
   appearance: "a dark red cherry, stem on"
   density: 1000
-  thermalConductivity: 0.5
-  specificHeat: 3600
   # ⭐ The basic tastes (closed five-word set). Nothing authors what a
   # DISH tastes like — `taste` derives that from what went in, projected
   # through the taster's own palate. See docs/subsystems/crafting.md.
   tastes: [{ type: sweet, amount: 120 }, { type: sour, amount: 6 }]
-  # ⭐ Spoilage (docs/subsystems/spoilage.md): the microbial growth rate is
-  # `μ_max · f_T(T) · f_aw(a_w)`. `spoilActivationEnergy` (J/mol) is how
-  # steeply this food answers to warmth; `waterActivity` is how much of its
-  # water a microbe can actually use. Under the 0.60 floor nothing grows.
-  spoilActivationEnergy: 65000
   waterActivity: 0.97
-  # mg per kg — real figures; the `vitamin-c` tag fills the body's store.
-  nutrients: ["water", "sugar", "vitamin-c"]
   nutrientAmounts: {water: 820000, sugar: 130000, vitamin-c: 70}
   tags: ["solid", "food", "produce", "cherry", "fruit"]

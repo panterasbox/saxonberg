@@ -1,0 +1,13 @@
+# ⭐ The WOOD kind — a timber: oak, ash, pine … (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 12 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/Wood
+data:
+  burning: [{ aroma: /base-library/aromas/smoke/wood-smoke, strength: 300 }]
+  electricalConductivity: 1.0e-4
+  smells: [{ aroma: /base-library/aromas/wood, strength: 1 }]
+  specificHeat: 2000
+  tags: ["wood", "mixture", "organic", "flammable", "once-living"]

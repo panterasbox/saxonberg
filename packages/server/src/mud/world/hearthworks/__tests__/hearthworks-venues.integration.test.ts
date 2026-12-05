@@ -175,9 +175,22 @@ const ROW_KINDS: Record<string, new () => Food | Flesh | Water | ElementalMetal 
 };
 
 function loadPackMaterial(rel: string, platform = false): Material {
-  const parsed = YAML.parse(
+  const own = YAML.parse(
     readFileSync(`${platform ? PLATFORM_MATERIALS : PACK_MATERIALS}${rel}.yaml`, 'utf-8'),
-  ) as { class: string; data: Record<string, unknown> };
+  ) as { class?: string; extends?: string; data: Record<string, unknown> };
+  // A row that extends a commons kind (idea-rows W4: `kind/cereal`,
+  // `kind/water`, `kind/muscle-cut` …) reads its class and lines through it.
+  const KIND = '/stuff/idea/material/';
+  const kind = own.extends?.startsWith(KIND)
+    ? (YAML.parse(readFileSync(`${PACK_MATERIALS}${own.extends.slice(KIND.length)}.yaml`, 'utf-8')) as {
+        class: string;
+        data: Record<string, unknown>;
+      })
+    : null;
+  const parsed = {
+    class: own.class ?? kind?.class ?? '',
+    data: { ...(kind?.data ?? {}), ...own.data },
+  };
   const d = parsed.data;
   const Kind = ROW_KINDS[parsed.class];
   if (!Kind) throw new Error(`loadPackMaterial: no kind for ${parsed.class}`);

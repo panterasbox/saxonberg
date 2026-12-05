@@ -3,23 +3,18 @@
 # breaks, soft enough to file and machine, and it damps a ring — the stove
 # plate, the pot, the cannon. Brittle still (the flakes are cracks waiting),
 # but nothing like the chilled white.
-class: /platform/idea/material/Alloy
+extends: /stuff/idea/material/kind/cast-iron
 data:
-  # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
-  degradation: { corrosion: { perYear: 0.03, product: rust } }
   name: grey cast iron
   keywords: [grey-iron, "grey iron", "grey cast iron", "gray iron"]
   appearance: dull grey cast iron
   density: 7150
-  specificHeat: 460
   thermalConductivity: 52
-  electricalConductivity: 1.0e6
   hardness: 450
   toughness: 18
   meltingPoint: 1420
   latentHeatOfFusion: 240000
   thermalExpansion: 1.1e-05
-  tags: ["alloy", "metal", "ferrous", "magnetic", "brittle"]
   composition:
     - { materialPath: /stuff/idea/material/element/iron, fraction: 0.96 }
     - { materialPath: /stuff/idea/material/element/carbon, fraction: 0.04 }

@@ -2,25 +2,12 @@
 # input slot matches (whiskey); the brand is the ROW's
 # (`brand`), never the material's. Distilling's, by the generic drain
 # rule: the trade whose PROCESS makes it ships it.
-class: /platform/idea/material/Spirit
+extends: /trade/distilling/idea/material/kind/spirit
 data:
   smells: [{ aroma: /base-library/aromas/alcohol/spirit, strength: 500 }]
-  burning: [{ aroma: /base-library/aromas/smoke, strength: 3 }]
-  tastes: [{ type: bitter, amount: 0.01 }]
   name: whiskey
   keywords: [whiskey]
   appearance: an amber, grain-sweet whiskey
-  density: 948
-  # One serving, kg (the unit of its label and its dose): one 60 ml measure at 948 kg/m³.
-  servingKg: 0.05688
-  thermalConductivity: 0.386
-  specificHeat: 3605
-  # ⭐ The dose is GRAMS of ethanol in one serving (idea-rows F1): 60 ml ×
-  # 40% × 789 g/L = 19 g, the same as every forty-per-cent spirit. It was
-  # 40 — the strength's percent written as grams — which made whiskey
-  # twice as strong as gin.
-  toxicity:
-    - { type: alcohol, amount: 19 }
   # ⭐⭐ `malt-whisky` — the slot constraint that makes a blend require
   # both lines. `grain-whisky.yaml` carries `whiskey` but NOT this, so
   # `vat-whisky`'s malt slot will not accept grain spirit and a blender
@@ -30,4 +17,3 @@ data:
   # Flammable (P10): the combustion substrate reads these off the
   # material — a spilled, ignited spirit burns.
   autoignitionTemperature: 640
-  heatOfCombustion: 24

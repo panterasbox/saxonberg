@@ -20,6 +20,18 @@ import YAML from 'yaml';
 
 const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
 const WOOD_DIR = join(CONTENT, 'base-library', 'content', 'stuff', 'idea', 'material', 'wood');
+/** The `wood` kind every timber extends (idea-rows W4): its lines sit under each wood's own. */
+const WOOD_KIND = '/stuff/idea/material/kind/wood';
+function readWood(file: string): { class?: string; extends?: string; data: Record<string, unknown> } {
+  const doc = YAML.parse(readFileSync(file, 'utf8')) as { class?: string; extends?: string; data: Record<string, unknown> };
+  if (doc.extends !== WOOD_KIND) return doc;
+  const kind = YAML.parse(readFileSync(join(CONTENT, 'base-library', 'content', `${WOOD_KIND}.yaml`), 'utf8')) as {
+    class: string;
+    data: Record<string, unknown>;
+  };
+  const { extends: _e, ...rest } = doc;
+  return { ...rest, class: kind.class, data: { ...kind.data, ...doc.data } };
+}
 
 /**
  * ⭐ TEN since the taps build. Birch and maple joined for their SAP
@@ -80,7 +92,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
       .filter((f) => f.endsWith('.yaml'))
       .map((f) => ({
         name: f.replace(/\.yaml$/, ''),
-        doc: YAML.parse(readFileSync(join(WOOD_DIR, f), 'utf8')) as {
+        doc: readWood(join(WOOD_DIR, f)) as {
           extends?: string;
           data: { biologicalSource?: { speciesPath?: string } | null; tags?: string[] };
         },
@@ -100,7 +112,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
 
   it('every wood material names a species that exists, as wood', () => {
     for (const wood of TEN) {
-      const doc = YAML.parse(readFileSync(join(WOOD_DIR, `${wood}.yaml`), 'utf8')) as {
+      const doc = readWood(join(WOOD_DIR, `${wood}.yaml`)) as {
         data: { biologicalSource: { speciesPath: string; tissueType: string } | null; density: number; tags: string[] };
       };
       const src = doc.data.biologicalSource;
@@ -124,7 +136,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
   it('⭐ every wood states how cleanly it rives — and only elm will not (plan D17)', () => {
     const cleave = new Map<string, number>();
     for (const wood of TEN) {
-      const doc = YAML.parse(readFileSync(join(WOOD_DIR, `${wood}.yaml`), 'utf8')) as {
+      const doc = readWood(join(WOOD_DIR, `${wood}.yaml`)) as {
         data: { cleavability?: number };
       };
       const v = doc.data.cleavability;
@@ -142,7 +154,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
   it('the eight species are distinct trees in this pack', () => {
     const paths = new Set<string>();
     for (const wood of TEN) {
-      const doc = YAML.parse(readFileSync(join(WOOD_DIR, `${wood}.yaml`), 'utf8')) as {
+      const doc = readWood(join(WOOD_DIR, `${wood}.yaml`)) as {
         data: { biologicalSource: { speciesPath: string } };
       };
       const p = doc.data.biologicalSource.speciesPath;
@@ -183,7 +195,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
     expect(recipe.inputSlots[0]).toMatchObject({ category: 'wood', minGrade: 'poor', count: 2 });
     expect(recipe.toolCapabilities).toEqual(['cutting']); // the felling axe offers it
     for (const wood of TEN) {
-      const doc = YAML.parse(readFileSync(join(WOOD_DIR, `${wood}.yaml`), 'utf8')) as { data: { tags: string[] } };
+      const doc = readWood(join(WOOD_DIR, `${wood}.yaml`)) as { data: { tags: string[] } };
       expect(doc.data.tags, wood).toContain('wood');
     }
   });

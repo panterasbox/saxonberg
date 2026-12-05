@@ -1,19 +1,10 @@
 # Brandy — wine through the still: the grape lane's own spirit (W6).
-class: /platform/idea/material/Spirit
+extends: /trade/distilling/idea/material/kind/spirit
 data:
   smells: [{ aroma: /base-library/aromas/alcohol/spirit, strength: 500 }]
-  burning: [{ aroma: /base-library/aromas/smoke, strength: 3 }]
   tastes: [{ type: sweet, amount: 3 }, { type: bitter, amount: 0.01 }]
   name: brandy
   keywords: [brandy]
   appearance: "a warm amber brandy"
-  density: 948
-  # One serving, kg (the unit of its label and its dose): one 60 ml measure at 948 kg/m³.
-  servingKg: 0.05688
-  thermalConductivity: 0.386
-  specificHeat: 3605
-  toxicity:
-    - { type: alcohol, amount: 19 }
   tags: ["liquid", "beverage", "drinkable", "alcoholic", "spirit", "brandy"]
   autoignitionTemperature: 640
-  heatOfCombustion: 24

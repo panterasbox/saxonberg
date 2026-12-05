@@ -1,13 +1,11 @@
 # Olive — produce's food material; tag `olive` is the recipe category (a garnish slot, a press's item slot, the par sheet).
-class: /platform/idea/material/SolidFood
+extends: /trade/farming/idea/material/kind/fruit
 data:
   smells: [{ aroma: /base-library/aromas/oil/olive, strength: 60 }]
   name: olive
   keywords: [olive]
   appearance: "a green olive, brine-wet"
   density: 1050
-  thermalConductivity: 0.5
-  specificHeat: 3600
   # ⭐ The basic tastes (closed five-word set). Nothing authors what a
   # DISH tastes like — `taste` derives that from what went in, projected
   # through the taster's own palate. See docs/subsystems/crafting.md.

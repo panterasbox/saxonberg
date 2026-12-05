@@ -1,0 +1,22 @@
+# ⭐ The SPIRIT kind — a distilled spirit (idea-rows W4, D17). Its figures are a
+# FORTY-PER-CENT spirit's (F1: mass-weighted mixing of ethanol and water at
+# 948 kg/m³, Filippov's conductivity); a stronger one — grappa, the new-makes,
+# neutral spirit — states its own.
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 13 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/Spirit
+data:
+  burning: [{ aroma: /base-library/aromas/smoke, strength: 3 }]
+  density: 948
+  heatOfCombustion: 24
+  # One serving, kg: a 60 ml measure at 948 kg/m³ — and its dose is the grams
+  # of ethanol in it, 60 ml × 40% × 789 g/L = 19 g.
+  servingKg: 0.05688
+  specificHeat: 3605
+  tastes: [{ type: bitter, amount: 0.01 }]
+  thermalConductivity: 0.386
+  toxicity:
+    - { type: alcohol, amount: 19 }

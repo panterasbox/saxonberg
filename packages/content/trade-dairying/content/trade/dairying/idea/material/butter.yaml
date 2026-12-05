@@ -9,7 +9,7 @@
 # the pan, where every `category: fat` recipe takes it as a pool. By a hot
 # hearth it runs. ⚠ Still authors no spoilage constants: a pound of butter
 # goes rancid slowly enough that the game does not model it.
-class: /platform/idea/material/Fat
+extends: /stuff/idea/material/kind/animal-fat
 data:
   smells: [{ aroma: /base-library/aromas/milk/butter, strength: 200 }]
   tastes: [{ type: sweet, amount: 5 }, { type: salty, amount: 1.5 }]

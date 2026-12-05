@@ -1,13 +1,11 @@
 # Cranberry — produce's food material; tag `cranberry` is the recipe category (a garnish slot, a press's item slot, the par sheet).
-class: /platform/idea/material/SolidFood
+extends: /trade/farming/idea/material/kind/fruit
 data:
   smells: [{ aroma: /base-library/aromas/fruit, strength: 30 }]
   name: cranberry
   keywords: [cranberry]
   appearance: "a hard red cranberry"
   density: 950
-  thermalConductivity: 0.5
-  specificHeat: 3600
   # ⭐ The basic tastes (closed five-word set). Nothing authors what a
   # DISH tastes like — `taste` derives that from what went in, projected
   # through the taster's own palate. See docs/subsystems/crafting.md.
@@ -19,7 +17,5 @@ data:
   # Acidic and firm-skinned — cranberries keep notably longer than soft fruit.
   spoilActivationEnergy: 60000
   waterActivity: 0.9
-  # mg per kg — real figures; the `vitamin-c` tag fills the body's store.
-  nutrients: ["water", "sugar", "vitamin-c"]
   nutrientAmounts: {water: 870000, sugar: 40000, vitamin-c: 130}
   tags: ["solid", "food", "produce", "cranberry", "fruit"]

@@ -1,16 +1,12 @@
 # White wine. Category tags `wine`, `white`.
-class: /platform/idea/material/LiquidFood
+extends: /trade/winemaking/idea/material/kind/wine
 data:
-  smells: [{ aroma: /base-library/aromas/alcohol/wine, strength: 300 }]
-  tastes: [{ type: sour, amount: 6 }, { type: sweet, amount: 3 }, { type: bitter, amount: 0.01 }]
   name: white wine
   keywords: [white, wine]
   appearance: "a pale, cold white wine"
   density: 992
   # One serving, kg (the unit of its label and its dose): a 150 ml glass at 992 kg/m³.
   servingKg: 0.1488
-  thermalConductivity: 0.5
-  specificHeat: 3800
   nutrients: ["water", "sugar"]
   # Residual sugar (g/L, demi-sec) — what bottle conditioning converts
   # into the sparkle (fermentation P5).

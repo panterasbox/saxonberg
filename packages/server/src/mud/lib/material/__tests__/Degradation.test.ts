@@ -6,7 +6,7 @@
  */
 import '../../../../test-bootstrap';
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { readFileSync } from 'fs';
+import { existsSync, readdirSync, readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { withSaveMany } from '../../persistence/__tests__/pm-fake';
@@ -37,8 +37,27 @@ function row(key: string): Doc {
   return { ...raw, path: `${ROOT}${key}` };
 }
 
-/** Serve the given rows as the content store, so `Template.findByPath` merges them for real. */
-function install(docs: Doc[]): void {
+const CONTENT = fileURLToPath(new URL('../../../../../../content/', import.meta.url));
+/** A shipped row by its template path, in whichever pack ships it. */
+function shipped(path: string): Doc {
+  for (const pack of readdirSync(CONTENT)) {
+    const file = `${CONTENT}${pack}/content${path}.yaml`;
+    if (existsSync(file)) return { ...(YAML.parse(readFileSync(file, 'utf8')) as Omit<Doc, 'path'>), path };
+  }
+  throw new Error(`no row ships ${path}`);
+}
+
+/**
+ * Serve the given rows as the content store, so `Template.findByPath` merges
+ * them for real — with every kind a row extends (idea-rows W4: the woods, the
+ * bast fibers, the fired ceramics and cast iron extend family kinds).
+ */
+function install(given: Doc[]): void {
+  const docs = [...given];
+  for (let i = 0; i < docs.length; i++) {
+    const parent = docs[i]!.extends;
+    if (parent && !docs.some((d) => d.path === parent)) docs.push(shipped(parent));
+  }
   const store = docs.map((d, i) => ({ ...d, _id: String(i + 1) }));
   vi.spyOn(PersistenceManager, 'get').mockReturnValue(withSaveMany({
     save: vi.fn(async () => '0'),

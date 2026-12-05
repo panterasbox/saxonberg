@@ -1,10 +1,8 @@
 # Grappa — pomace through the still (P11): the historically honest
 # byproduct spirit, a margin lesson for a small house.
-class: /platform/idea/material/Spirit
+extends: /trade/distilling/idea/material/kind/spirit
 data:
   smells: [{ aroma: /base-library/aromas/alcohol/spirit, strength: 800 }]
-  burning: [{ aroma: /base-library/aromas/smoke, strength: 3 }]
-  tastes: [{ type: bitter, amount: 0.01 }]
   name: grappa
   keywords: [grappa]
   appearance: "a sharp, grassy clear spirit"

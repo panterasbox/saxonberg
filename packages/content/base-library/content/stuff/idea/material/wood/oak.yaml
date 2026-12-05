@@ -9,19 +9,15 @@
 # tree (the forestry trade's Quercus robur); the species row names its
 # LIVING material (plant tissue) — the wood is what is left when it is
 # felled, and `density` is what a bole is minted at.
-class: /platform/idea/material/Wood
+extends: /stuff/idea/material/kind/wood
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.02 }, mold: { perYear: 0.04 } }
   smells: [{ aroma: /base-library/aromas/oak, strength: 2 }]
-  burning: [{ aroma: /base-library/aromas/smoke/wood-smoke, strength: 300 }]
   name: oak
   keywords: [oak]
   density: 750
-  specificHeat: 2000
   thermalConductivity: 0.17
-  # Electrical conductivity (S/m) — dry wood is a poor conductor (~1×10⁻⁴).
-  electricalConductivity: 1.0e-4
   # Water absorption capacity (% of dry mass, ASTM D570): wood at its fibre-saturation point.
   waterAbsorptionCapacity: 28
   # Fire (combustion driver): wood ignites at ~570 K and releases ~16 MJ/kg.

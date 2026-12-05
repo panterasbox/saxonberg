@@ -14,7 +14,7 @@ import { chargeHot } from '../../lib/fire/__tests__/burner-fuel';
 import type { Burner } from '../../lib/fire/Burner';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
@@ -52,8 +52,27 @@ function setNow(gameSeconds: number): void {
   now = BASE + gameSeconds;
 }
 
+/**
+ * A row as the game reads it: a row that extends a kind (idea-rows W4 — the
+ * spirit, wash, wort, cereal and wood kinds) takes the kind's class and
+ * lines under its own. The kind is found by its template path in whichever
+ * pack ships it.
+ */
+function effective(raw: { class?: string; extends?: string; data?: Record<string, unknown> }): {
+  class?: string;
+  data?: Record<string, unknown>;
+} {
+  if (typeof raw.extends !== 'string') return raw;
+  for (const p of readdirSync(PACKS)) {
+    const file = join(PACKS, p, 'content', `${raw.extends}.yaml`);
+    if (!existsSync(file)) continue;
+    const kind = effective(parse(readFileSync(file, 'utf8')) as typeof raw);
+    return { class: raw.class ?? kind.class, data: { ...(kind.data ?? {}), ...(raw.data ?? {}) } };
+  }
+  throw new Error(`no row ships ${raw.extends}`);
+}
 function rowData(pack: string, rel: string): Record<string, unknown> {
-  const raw = parse(readFileSync(join(pack, rel), 'utf8')) as {
+  const raw = effective(parse(readFileSync(join(pack, rel), 'utf8'))) as {
     data: Record<string, unknown>;
   };
   // A document (load-on-use W4) has no `data:` wrapper.

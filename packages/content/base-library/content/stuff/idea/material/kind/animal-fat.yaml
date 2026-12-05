@@ -1,0 +1,11 @@
+# ⭐ The ANIMAL-FAT kind — an animal fat: suet, leaf fat, tallow, butter (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 4 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/Fat
+data:
+  nutrients: ["fat"]
+  specificHeat: 2000
+  tastes: [{ type: umami, amount: 0.5 }]

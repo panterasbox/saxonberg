@@ -8,7 +8,7 @@
 # Highly hygroscopic (a damp sack gains real weight and then spoils what
 # it holds); stiffer and far less springy than wool, and a poorer
 # insulator because the weave is open rather than lofted.
-class: /platform/idea/material/Fiber
+extends: /stuff/idea/material/kind/bast-fiber
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.05 }, mold: { perYear: 0.06 } }
@@ -26,9 +26,6 @@ data:
   # stretches, which is why a jute sack fails at the seam.
   hardness: 6
   toughness: 2
-  specificHeat: 1360
-  # Electrical conductivity (S/m) — dry plant fibre insulates.
-  electricalConductivity: 1.0e-11
   # Water absorption capacity (% of dry mass, ASTM D570): jute is
   # notoriously thirsty — a wet sack is a heavy sack.
   waterAbsorptionCapacity: 25

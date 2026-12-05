@@ -167,6 +167,10 @@ export function materialRows(): RowFindings {
       if (key in parentData && !isSentinel(key, parentData[key])) continue;
       sentinel.push(`${path}: '${key}' authored as "not applicable" — leave it out; a capability it lacks is absent`);
     }
+    // ⭐ A kind (an abstract row) is not a material: nothing stands it up, so
+    // what it leaves unauthored is no gap — its members' gaps are counted on
+    // them, through the chain (idea-rows W4).
+    if ((row.raw as { abstract?: unknown }).abstract === true) continue;
     let n = 0;
     for (const [key, cap] of fields) {
       if (cap === 'Radioactivity' || cap === 'Muscle') continue;

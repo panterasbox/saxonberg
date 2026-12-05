@@ -2,7 +2,7 @@
 # standing in buttermilk. The `churning` schedule separates it as it is
 # drawn — the buttermilk comes off, the butter stays. Its residue share
 # (the butter) derives from this fat.
-class: /platform/idea/material/LiquidFood
+extends: /stuff/idea/material/kind/dairy
 data:
   smells: [{ aroma: /base-library/aromas/milk/cream, strength: 100 }]
   tastes: [{ type: sweet, amount: 30 }]
@@ -10,10 +10,6 @@ data:
   keywords: [cream, "churned cream", butter]
   appearance: broken into yellow grains in a thin milk
   density: 1000
-  specificHeat: 3900
-  thermalConductivity: 0.5
-  electricalConductivity: 0.4
-  nutrients: ["fat", "protein", "sugar", "water"]
   nutrientAmounts: { fat: 400000, protein: 20000, sugar: 30000, water: 545000 }
   spoilActivationEnergy: 60000
   waterActivity: 0.98

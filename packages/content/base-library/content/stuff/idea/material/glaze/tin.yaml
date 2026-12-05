@@ -5,20 +5,13 @@
 # ⭐ A coat is not a piece: its fuse reads this row's first kinetics change —
 # `rate.referenceK` fuses a wet coat, `scorchAboveK` runs it. The rung
 # names the glaze itself, so the spec stays valid and changes nothing.
-class: /platform/idea/material/Finish
+extends: /stuff/idea/material/kind/glaze
 data:
   name: tin glaze
   keywords: [glaze, tin]
   appearance: an opaque white tin glaze
-  density: 2500
-  specificHeat: 840
-  thermalConductivity: 1.0
-  electricalConductivity: 1.0e-9
-  hardness: 55
-  toughness: 3
   thermalExpansion: 6.0e-6
   laysCoat: true
-  coatWord: glazed
   kinetics:
     - key: fuse
       rate: { referenceK: 1250, zK: 30, fullDoseS: 1800 }
@@ -28,4 +21,3 @@ data:
         - { atDegree: 1, becomes: /stuff/idea/material/glaze/tin }
   leaches:
     - { toxin: lead, mgPerLPerDay: 2 }
-  tags: ["glaze", "mineral", "vitreous"]
