@@ -5,7 +5,7 @@
 company restore), the Sunken Delve (the dark and its trap frighten), `morality-commons` (a story that writes against
 your lean spends), and every Cast NPC (Liston's spectator: a person who sees a death can faint).
 **Scope estimate:** about 6 waves · 18 blocking-drive steps · packs: platform, species-and-names, arcana,
-morality-commons, trade-hospitality, delve content · ⚠ **shared mechanisms change**: the body's recovery chain (mana
+morality-commons, trade-hospitality, newbie-wilds (the Delve), trade-apiculture and trade-sericulture (one `mind: none` line each), test-fixtures · ⚠ **shared mechanisms change**: the body's recovery chain (mana
 already rides it), combat sharpness, magic composure, how long acts end, and species rows. So the plan owes a consumer
 census, and the drive touches each one.
 **Sequencing:** ⚠ this build waits for **idea-rows** (build-2) to merge. That build moves body facts onto the kind rows,
@@ -39,7 +39,7 @@ the slate (§ *Reuse ledger for the plan*).
   ⚠ The slate's "comfort range on the species row" was retired for a heat budget; cold is read from the body's own
   state, which is the same thing done honestly.
 - **Filth** — body soil by part ([cleanliness.md](../subsystems/cleanliness.md)); no felt word for the owner.
-- **Liking** — a signed, per-person liking of what you eat and drink, scaled by hunger (the smell and taste build).
+- **Liking** — a signed, per-person liking of what you **eat**, scaled by hunger (the smell and taste build). ⚠ `drink` reads no liking today; this build gives drinking the same liking read and the same liking line eating already gives.
 - **Alcohol** — blood alcohol and the banded `intoxicated` condition; an `alcohol-tolerance` stock nothing reads.
 - **Mana** recovers through the body's recovery chain, so hunger and tiredness already slow it.
 - **Magic composure** — a caster's resistance to being patterned (the Reeve Line), from the species faculty band and
@@ -135,7 +135,7 @@ and four readers wired to seams that already exist.
     strain.
   - *"Freezes offline"* is superseded by the shipped rule that absence is sleep: nothing spends while you're away, and
     sleep restores.
-- **The shade** has no body. Its meter moves only on fear, company and the moral pack.
+- **The shade** has no body. Nothing slows its recovery; it moves with fear, company and the moral pack.
 - **The circle.** Nothing that happens to the circle body's meter follows you out (the owner's ruling).
 - **Extras carry no meter.** A role is a mask that never changes; its composure stays as authored.
 - **idea-rows (build-2)** is reshaping the kind rows. The declarations land on its kinds, so this build waits.
@@ -166,18 +166,26 @@ The word ladder, shown on the BODY row only below steady:
 | frayed | `frayed` | `Your nerves are fraying.` | `You feel a little more yourself.` |
 | ragged | `ragged` | `You are ragged, worn down to the last of yourself.` | — |
 
+The three sizes of fright each have a line, spoken as it lands:
+
+| size | line |
+|---|---|
+| a start | `You start.` |
+| a fright | `Your heart is hammering.` |
+| a shock | `A cold shock goes through you.` |
+
 A fright (a dart from the dark in the Delve):
 ```
 > go north
 A dart hisses out of the dark and catches you in the forearm.
 Your heart is hammering.
 You feel unsettled.
-BODY  breathing easy · sore · unsettled
+BODY  fresh · sore · unsettled
 ```
 
 Recovery slowed by the body. Hungry and weary, an hour later:
 ```
-BODY  breathing easy · hungry · weary · unsettled
+BODY  fresh · hungry · weary · unsettled
 ```
 *(It doesn't lift. The same person fed and rested would be steady again within the hour.)*
 
@@ -197,11 +205,13 @@ A long act at *frayed* (a craft that would take two hours):
 > carve bowl
 You set to carving the bowl.
 ...about an hour later...
-You lose the thread and set the bowl down, half-carved.
+You lose the thread and stop.
 > carve bowl
-You take up the bowl again.
+You set to carving the bowl.
 ```
-*(Never a refusal. The act stops and resumes where it was.)*
+*(Never a refusal. Losing the thread is an interruption like any other: the act keeps exactly what it already keeps when
+anything else interrupts it, and you can start it again at once. Nothing new becomes resumable, and the line is the same
+for every long act.)*
 
 The break. Ragged, you see a man killed beside you:
 ```
@@ -209,7 +219,7 @@ Tam falls, and does not move.
 Your nerve goes. The room tips, and the floor comes up to meet you.
 ...under a minute...
 You come round on the floor, shaking.
-BODY  breathing hard · ragged
+BODY  winded · ragged
 ```
 
 A drink's relief, and its cost:
@@ -248,7 +258,8 @@ You feel unsettled.
 These are the grain, and the plan tunes them against the drive:
 - **A fresh mind is steady.** With nothing else happening, a rested, fed mind recovers on its own, from frayed to steady
   in about four game hours.
-- **Body states slow recovery while they last:**
+- **Body states slow recovery while they last** (equanimity's recovery only; endurance and mana recover as they do
+  today):
 
   | body state | slows recovery to |
   |---|---|
@@ -269,7 +280,9 @@ These are the grain, and the plan tunes them against the drive:
   - a liked meal or drink (by the liking and the need, with a short afterglow);
   - company: being in a place with another conscious person you have spoken or emoted with in the last half hour,
     player or NPC alike, weighted by sociability.
-- **Spenders, in three sizes** (*a start · a fright · a shock*), scaled down for the bold and up for the cautious:
+- **Spenders, in three sizes** (*a start · a fright · a shock*), scaled down for the bold and up for the cautious. An
+  authored sight frightens a given person once per game day (habituation), never each time it is entered or looked at.
+  "Your own pet or companion" is an animal bonded to you or a party member, dying where you are:
   - a wound landing on you (by its severity);
   - being ambushed;
   - a trap springing on you;
@@ -287,14 +300,19 @@ These are the grain, and the plan tunes them against the drive:
   | magic composure | 0.95 | 0.85 | 0.7 |
   | mana recovery | ¾ | ¾ | ½ |
   | how long a long act runs | no limit | about an hour | about a quarter hour |
+
+  Your edge in a fight is set by your word when the fight begins; a fright in the middle of a fight does not re-dull it.
 - **A long act** is any act you start that runs more than a few minutes of game time: crafting, building, a long haul,
   a long cast, tending, a work shift. Walking, talking and fighting are not long acts.
-- **Drink:** alcohol restores while it rises, and the relief shrinks as tolerance grows. A night slept intoxicated
-  restores at half its rest quality.
-- **Animals:** the body inputs, fear, a liked feed, and their keeper's company (for a bonded animal). No traits or moral
-  input. Read by fight sharpness only; an animal never faints.
-- **Settings:** none. There is no player setting and no author dial beyond the row declarations and the `frightens:`
-  line.
+- **Drink:** each swallow of alcohol gives relief, and the relief shrinks as tolerance grows. A night slept intoxicated
+  restores equanimity at half its rest quality (the rest of the body's night is unchanged).
+- **Animals that act** (wild animals, working beasts, kept pets): the body inputs, fear, a liked feed, and their
+  keeper's company (for a bonded animal). No traits or moral input. Read by fight sharpness only; an animal never faints.
+  Ranched stock, which does not act, carries no meter until it does.
+- **The shade** has no body, so nothing slows its recovery: it recovers on its own, unthrottled, and moves with fear,
+  company and the moral pack. What changes while you are dead comes back with you, whether you re-embody or disconnect.
+- **Settings:** none for players. Authors have only the row declarations and the `frightens:` line. The numbers above
+  are operator dials in the same way sleep's are.
 
 ### Costs and who may
 
@@ -307,8 +325,8 @@ someone.
   runs on a tick.
 - **The word's cue** is spoken once per change of word, never repeated.
 - **A long act stops on its own** when its span runs out. Nothing else is retargeted or decided for you.
-- **NPCs** carry the meter like anyone; an NPC's brain may read its own word. Cast NPCs can faint at a shock (Liston's
-  spectator). Extras never do.
+- **NPCs** carry the meter like anyone; an NPC's brain may read its own word. Cast NPCs and hired party members
+  (mercenaries) can faint at a shock (Liston's spectator). Extras never do.
 
 ### The author's surface
 
@@ -324,7 +342,7 @@ someone.
 
 The word is added to the BODY row, after sleepiness, only when it shows:
 ```
-BODY  breathing easy · sore · weary · frayed
+BODY  fresh · sore · weary · frayed
 ```
 No new row, card or icon. ⚠ The icons-first doctrine wants an icon for each felt word; this build adds the word in the
 same way pain and sleepiness were added, and the icon set follows them.
@@ -418,12 +436,13 @@ How each step is asserted: `player` (player verbs only) or `staged` (wizard setu
    shows `unsettled`. A bold twin, given the same wound, stays steady. `instant` · `staged`
 3. **The body slows recovery.** Two unsettled people, one fed and rested, the other hungry and weary. An hour later the
    first is steady (`You feel steady again.`) and the second is still unsettled. `short` · `staged`
-4. **Company and a liked drink restore.** At Dave's Bar, frayed: `order` and `drink` a liked drink, talk with Dave.
-   The word lifts within the hour, faster than the same person alone in their room. `short` · `player`
+4. **Company and a liked drink restore.** At Dave's Bar, frayed (staged): `order` and `drink` a liked drink, talk with
+   Dave. The word lifts within the hour, faster than the same person alone in their room. `short` · staged setup,
+   `player` assertion
 5. **A shy person is restored less by company.** The same as step 4 with a shy twin: it lifts more slowly.
    `short` · `staged`
-6. **A long act runs short, and resumes.** Frayed, start a two-hour carve. It stops after about an hour with the
-   lose-the-thread line, and `carve` again resumes where it stopped. At steady the same carve runs to the end.
+6. **A long act runs short, and starts again.** Frayed, start a two-hour carve. It stops after about an hour with the
+   lose-the-thread line, and `carve` again starts it. At steady the same carve runs to the end.
    `short` · `staged`
 7. **The edge in a fight dulls.** Two matched fighters in the gym, one frayed: the frayed one's sharpness, read by
    `assess` in the fight, is lower. `instant` · `staged`
@@ -437,17 +456,19 @@ How each step is asserted: `player` (player verbs only) or `staged` (wizard setu
 11. **A drink's relief and its cost.** Frayed: a drink lifts the word now. Then two twins each sleep a night in a bed,
     one intoxicated and one sober; the drunk one wakes less restored, with the line. `short` · `staged`
 12. **Tolerance.** A person with high alcohol tolerance gets less relief from the same drink. `instant` · `staged`
-13. **Against the grain, with the pack.** With `morality-commons`, a generous person abandons someone in need: the
-    matcher's telling plus `You feel unsettled.` In a world without the pack, the same act changes nothing.
+13. **Against the grain, with the pack.** With `morality-commons`, one of the pack's stories writes against the
+    person's established lean: the matcher's telling plus `You feel unsettled.` In a world without the pack, the same act
+    changes nothing.
     `instant` · `player`
-14. **The shade.** A frayed person dies (staged). As a shade they are still frayed, and hunger and cold slow nothing.
+14. **The shade.** A frayed person dies (staged). As a shade they are still frayed, hunger and cold slow nothing, and a
+    disconnect while dead keeps what changed.
     Company with a visitor lifts the word. `short` · `staged`
 15. **The circle.** Enter a circle and take a fright there: the circle body's word drops. Step out: the real word is
     unchanged. `instant` · `staged`
-16. **An animal.** A frightened hog fights at a lower sharpness than a calm twin (`assess` in the fight), and it never
-    faints. `instant` · `staged`
-17. **Logout is a night.** Frayed, log out for eight game hours in a bed and log back in: steady. A twin who logs out on
-    rough ground comes back less restored. `short` · `player`
+16. **An animal.** A frightened fighting animal fights at a lower sharpness than a calm twin (`assess` in the fight),
+    and it never faints. `instant` · `staged`
+17. **Logout is a night.** Frayed (staged), log out for eight game hours in a bed and log back in: steady. A twin who
+    logs out on rough ground comes back less restored. `short` · staged setup, `player` assertion
 18. **A restart keeps it.** Frayed, restart the world, log in: still frayed. `instant` · `staged`
 
 **Content checks (the browser walk):** step 2 done for real in the Sunken Delve (its dark entrance and its dart, marked
