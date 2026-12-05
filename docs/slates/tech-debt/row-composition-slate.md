@@ -1,6 +1,6 @@
 # Row composition slate — what `extends:` is actually doing, and why the next step is a measurement
 
-> **Maturity:** designed (the rule; the agent and place passes, built; the thing pass, in requirements) · sketched (the idea pass) · 2026-12-02
+> **Maturity:** designed (the rule; the agent, place and thing passes, built) · sketched (the idea pass, in requirements) · 2026-12-04
 
 > **Status: MEASURED, NOT READY — and the measurement says wait.** Items 1–4
 > (the student row, abstract rows, the naming rule, removal) ✅ **BUILT by the
@@ -400,6 +400,23 @@ For the thing-rows build (MR !776; its requirements and plan retired at the swee
 | renaming a class | precedent: `Prop` → `Thing`, `Movable` → `Good` (CLAUDE.md), the place-taxonomy renames | reuse the shape: rename file, class, template path, every row's `class:`, every import; grep content before commit |
 | moving a class into a pack | the capability rung (`classFileOf` by longest prefix); trade-shopkeeping carved out of the kernel | reuse |
 | structural duplicates | `Blueprint.signatureFromParts` + the recorded duplicate groups (studio.md) | reuse as evidence only |
+
+## Reuse ledger for the plan (idea rows, 2026-12-04)
+
+For [idea-rows-requirements](../../requirements/idea-rows-requirements.md). Every row is one the plan accounts for.
+
+| concept the idea pass needs | what already does it | reuse or generalize |
+|---|---|---|
+| a family states its lines once | `abstract: true` kinds + `extends:` (the thing pass: 29 kinds) | reuse; material, species, condition, discipline, business and counter kinds are rows |
+| species families | organism-sleep's (!768) `/stuff/idea/species/kind/*` | reuse and extend (`animal` parent, `plant`, `fungus`); never a parallel set |
+| a species' kingdom | `SpeciesLogic.resolveKingdom` walks folders; `_parentCladePath` is read by nobody | generalize: read the inherited field; retire `_parentCladePath` |
+| a renamed class is a pure rename | `rows:diff --class-map` (thing-rows W0) | reuse |
+| a re-homed row lands on the right class | an allowance's checked `change:` | reuse |
+| a value every row states | the class's property initializer, which arm D reads | reuse |
+| an empty list or map is a default | arm D treats `0`, `false`, `null`, `''` as empty; never an array | generalize to `[]`/`{}` only (non-empty stays never-derivable) |
+| a catalogue reading raw rows | `DisciplineCatalogue` (fixed by !782), `SpellCatalogue`, `CorpoCatalogue`, `GovernmentCatalogue` | generalize the lesson: a catalogue applies class defaults itself, and the gate never cuts a line a raw reader needs |
+| a gate judges a row by inherited data, never an abstract kind | `effectiveDoc` in `scripts/pack-roots.ts` (five gates, issue #213) | reuse |
+| a material's family figures | `lint:material-kinds` (the class tree; renamed `lint:material-classes`) | generalize the word; figures go on kind rows |
 
 ## What the thing-rows build left (2026-12-03)
 
