@@ -704,6 +704,40 @@ space."*
 - ⛔ **Retracted:** *conduct sentences belong only to the Compact's court* (proposed in the
   conversation, never written down).
 
+### ⭐⭐⭐ Private latitude — private courts, and when the Compact hears a private case (2026-12-04) **[DECIDED — the owner: *"yes this is all good"*]**
+
+Refines *"appeal goes up the tree, ultimately the Compact"* above, which read as a full appeal on the merits of every
+private ban. The owner: *"if the saxonberg post bans someone from gossip channel, the first round of appeals shouldn't
+go right to the compact courts. saxonberg post and their own published chat channels and forums are their property,
+and can be moderated however they want. they dont answer to the compact unless they're imposing punishments that are
+outside some sort of agreed upon mandates. private entities should have a lot of latitude to moderate their
+constituents however they see fit, we just need to make sure we give them the tools they need to do this."*
+
+The precedent: **exhaustion** (use an organization's own appeal first); **deference** (courts do not review a club's
+internal decision on its merits — only broken own rules, bad faith, public policy); **arbitration review** (fraud,
+misconduct, exceeding powers — never a re-decision); **state action** (rights bind governments, not private owners).
+
+1. **A private court is the same court process with the owner's settings** — Art. VI: *one process at every scale*;
+   *"a community that already hears appeals adopts no new procedure."* The owner chooses who decides (its editor, a
+   panel of its members, a hired arbiter) and its rules; its decision is **final on its own property**. The court
+   build's substrate is the tool; no new machinery.
+2. **Arbitration can be a trade** — an owner without its own panel hires an **arbiter**, a player paid by the owner to
+   decide its appeals: private work, labor demand, outside the one-branch rule (courts-slate § *Who judges*).
+3. **Exhaustion** — a player reaches the Compact only **after the owner's own process**, or at once if the owner has
+   none or does not decide within its window.
+4. **The Compact hears a private case on narrow grounds only, never the merits:**
+   - **beyond its reach** — a penalty past the owner's property (possessions, money, the realm);
+   - **broke its own published rules or process;**
+   - **below the floor** — a reserved matter, or a local rule that subtracts from the conduct code;
+   - **the owner is the accused** — its own seat abused (the rule above).
+   Otherwise a private ban on private property stands.
+5. **An owner publishes its rules to moderate at all** — its house rules sit on the space's document; an owner with
+   none published enforces only the conduct code. *"Broke its own rules"* means something because the rules are there.
+6. **An owner need not offer an appeal** — that is its latitude; without one, a player goes straight to the Compact, on
+   the narrow grounds only — a reason to offer one.
+7. **Public extents are not private** — a locality's or the realm's own moderation (the Constabulary, Terminus) appeals
+   up the tree on the merits, as above.
+
 ### Globally bad conduct — two ways
 
 1. ⭐ **Harm that spreads goes to the lowest common holder** **[DECIDED — lens 1]** — the narrowest
