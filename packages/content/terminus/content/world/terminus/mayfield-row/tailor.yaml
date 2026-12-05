@@ -10,5 +10,5 @@ data:
   name: The Tailor's Shop
   # Covered by a Locality, so a walk here files claims on your map
   # (navigation card review — a zone with no address wrote nothing).
-  address: terminus/mayfield-row
+  _address: terminus/mayfield-row
   cellSize: 3.0

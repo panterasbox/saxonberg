@@ -5,5 +5,5 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: The Bare Shore
   cellSize: 3.0
-  address: circle/bare
+  _address: circle/bare
   climateOffsetK: -6

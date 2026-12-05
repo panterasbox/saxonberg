@@ -12,7 +12,7 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: The Circle
   cellSize: 3.0
-  address: circle
+  _address: circle
   latitude: -66
   continentality: 1
   elevation: 900

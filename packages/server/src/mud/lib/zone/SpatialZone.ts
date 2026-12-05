@@ -69,7 +69,7 @@ export abstract class SpatialZone extends Zone {
     stocks: { persistent: true, authorable: true },
     favours: { persistent: true, authorable: true },
     blessingOdds: { persistent: true, authorable: true },
-    address: { persistent: true, authorable: true },
+    _address: { persistent: true, authorable: true },
     // ⭐ Two CITATIONS the kernel stores and does not interpret: each
     // names a `/system/ground` model (`Deposit`, `GroundCharacter`) that
     // the kernel cannot import. They are declared here — on a kernel class
@@ -143,10 +143,14 @@ export abstract class SpatialZone extends Zone {
    * 2: walk containment-outward for a place declaring its own address,
    * and failing that ask the zone. ⚠⚠ **Step 2 could never fire.** No
    * zone class declared `address` in `fieldMeta`, so an authored value
-   * was silently discarded by the hydrator and `lookupField('address')`
+   * was silently discarded by the hydrator and `lookupField('_address')`
    * always answered `null` — the documented `source: 'zone'` was an
    * unreachable branch of a shipped enum. Declaring it here is the whole
    * fix; the resolver is unchanged.
+   *
+   * ⭐ Spelled `_address`, the place branch's key (`AddressableMixin`), so
+   * a zone and a room declare an address one way (idea-rows W6; the zone
+   * rows said `address` until then).
    *
    * ⭐ It is the reason the field belongs on a ZONE rather than on each
    * room. A locality is a region, and its rooms are in it — so one
@@ -160,10 +164,10 @@ export abstract class SpatialZone extends Zone {
    * `stocks`/`favours` are: a `FolderZone` is a namespace root, and
    * *"what is the street address of `/wiki`"* is not a question.
    */
-  protected address: string | null = null;
+  protected _address: string | null = null;
 
-  public getAddress(): string | null { return this.address; }
-  public setAddress(value: string | null): void { this.address = value ?? null; }
+  public getAddress(): string | null { return this._address; }
+  public setAddress(value: string | null): void { this._address = value ?? null; }
 
   /**
    * ⭐ **The `Deposit` row governing the ground under this region**, or

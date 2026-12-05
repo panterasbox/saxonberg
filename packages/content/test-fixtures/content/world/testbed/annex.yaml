@@ -4,5 +4,5 @@
 class: /platform/idea/zone/CartesianZone
 data:
   name: testbed annex
-  address: testbed/annex
+  _address: testbed/annex
   cellSize: 4.0

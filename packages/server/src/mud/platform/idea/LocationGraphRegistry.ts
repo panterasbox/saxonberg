@@ -794,11 +794,10 @@ export default class LocationGraphRegistry extends Idea {
     if (this.liveMarks.delete(extent)) this.bumpSkylines();
   }
 
-  /** The nearest row at or above `path` that declares an address — a place's `_address`, a zone's `address`. */
+  /** The nearest row at or above `path` that declares an address (`_address`, a place's or a zone's). */
   private static addressOver(path: string, rows: Map<string, Record<string, unknown>>): string | null {
     for (const data of LocationGraphRegistry.upward(path, rows)) {
       if (typeof data._address === 'string' && data._address !== '') return data._address;
-      if (typeof data.address === 'string' && data.address !== '') return data.address;
     }
     return null;
   }

@@ -41,7 +41,7 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: Rejection
   cellSize: 10.0
-  address: terminus/rejection
+  _address: terminus/rejection
   deposit: /world/terminus/rejection/idea/deposit/ferrow
   # ⭐ Height above sea level (the climate build): the headwaters town sits
   # in its valley 450 m above the city, and the climate reads it — about

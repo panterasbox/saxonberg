@@ -547,7 +547,7 @@ export abstract class Expanse extends SingletonMixin(SpatialZone) implements Fra
     if (pos.frame !== 'chart') return null;
     return {
       elevation: 0,
-      address: this.peekField<string>('address'),
+      address: this.peekField<string>('_address'),
       latitude: pos.at.latDeg,
       continentality: this.peekField<number>('continentality'),
       climateOffsetK: this.peekField<number>('climateOffsetK'),

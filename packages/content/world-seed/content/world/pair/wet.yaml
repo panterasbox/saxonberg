@@ -4,7 +4,7 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: The Wet Coast
   cellSize: 10.0
-  address: pair/wet
+  _address: pair/wet
   latitude: 42
   continentality: 0.1
   elevation: 10

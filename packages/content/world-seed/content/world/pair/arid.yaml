@@ -4,7 +4,7 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: The Dry Basin
   cellSize: 10.0
-  address: pair/arid
+  _address: pair/arid
   latitude: 42
   continentality: 0.9
   elevation: 400

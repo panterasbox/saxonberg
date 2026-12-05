@@ -7,7 +7,7 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: Waponi Woo
   cellSize: 20.0
-  address: terminus/waponi-woo
+  _address: terminus/waponi-woo
   latitude: 30
   continentality: 0
   elevation: 40

@@ -10,5 +10,5 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: The Sand Pit
   cellSize: 10.0
-  address: terminus/rejection/sand-pit
+  _address: terminus/rejection/sand-pit
   deposit: /world/terminus/rejection/idea/deposit/sand-pit

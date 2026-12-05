@@ -16,5 +16,5 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: the Delight brickfield
   cellSize: 20.0
-  address: terminus/hearts-delight/brickfield
+  _address: terminus/hearts-delight/brickfield
   deposit: /world/terminus/hearts-delight/idea/deposit/valley-alluvium

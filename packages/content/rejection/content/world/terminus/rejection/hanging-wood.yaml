@@ -19,4 +19,4 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: the Hanging Wood
   cellSize: 10.0
-  address: terminus/rejection/hanging-wood
+  _address: terminus/rejection/hanging-wood

@@ -6,7 +6,7 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: The South Station
   cellSize: 3.0
-  address: south
+  _address: south
   latitude: -89
   continentality: 0.3
   elevation: 20

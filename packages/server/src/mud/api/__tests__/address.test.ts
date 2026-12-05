@@ -141,7 +141,7 @@ describe('AddressApi — coverage index + resolve chain', () => {
   it('an un-addressed room inherits its zone address (source "zone")', async () => {
     const zone = makeStuff(() => new CartesianZone());
     // Zone.lookupField reads the bare field key when no getter matches.
-    (zone as unknown as Record<string, unknown>)['address'] = 'narnia';
+    (zone as unknown as Record<string, unknown>)['_address'] = 'narnia';
     const room = makeStuff(() => new TestLocation());
     Stuff._stampZone(room, zone);
 

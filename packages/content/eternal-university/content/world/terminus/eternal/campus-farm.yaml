@@ -25,4 +25,4 @@ data:
   #
   # ⭐ It goes on the ZONE rather than room by room because a field
   # PLOTTED here is minted at runtime and can declare nothing for itself.
-  address: terminus/city/campus/farm
+  _address: terminus/city/campus/farm

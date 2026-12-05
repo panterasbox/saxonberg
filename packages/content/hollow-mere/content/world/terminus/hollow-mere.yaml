@@ -10,7 +10,7 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: Hollow Mere
   cellSize: 20.0
-  address: terminus/hollow-mere
+  _address: terminus/hollow-mere
   latitude: -58
   continentality: 1
   elevation: 300
