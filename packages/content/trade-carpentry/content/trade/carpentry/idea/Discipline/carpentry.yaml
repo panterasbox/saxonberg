@@ -18,5 +18,4 @@ data:
     and the edge, and the judgment of which way the grain will go.
   iscedf: "0722"  # ISCED-F 2013: materials (glass, paper, plastic and wood)
   requires: [recipe-knowledge]
-  specializes: ""
   synergizes: [silviculture, smithing]

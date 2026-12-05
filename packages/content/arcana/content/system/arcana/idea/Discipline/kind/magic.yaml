@@ -1,0 +1,11 @@
+# The magic kind — what every grid Discipline (the verb × noun grammar;
+# see docs/subsystems/magic.md) states alike: its ISCED-F field, an
+# invented science filed as inter-disciplinary. A grid Discipline
+# `extends:` this and states its own key, label and description.
+#
+# ABSTRACT: a kind is never a Discipline; it has no `key`, and the
+# DisciplineCatalogue skips abstract rows (idea-rows D15).
+abstract: true
+class: /platform/idea/Discipline
+data:
+  iscedf: "0288"  # ISCED-F 2013 — Inter-disciplinary (an invented science)

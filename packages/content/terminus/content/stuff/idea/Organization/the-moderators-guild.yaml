@@ -23,7 +23,7 @@
 # employment records — moving it later is a data migration.
 class: /platform/idea/Organization
 data:
-  label: "the Moderators' Guild"
+  name: "the Moderators' Guild"
   description: a private guild
   appointingAuthority:
     kind: office

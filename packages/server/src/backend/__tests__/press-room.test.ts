@@ -99,7 +99,7 @@ function publisher(
   label: string,
 ): OrganizationEntity {
   const org = makeStuffAtPath(() => new OrganizationEntity(), path);
-  org.label = label;
+  org.name = label;
   org.realm = realm;
   org.visibility = visibility;
   org.feedPath = feed;

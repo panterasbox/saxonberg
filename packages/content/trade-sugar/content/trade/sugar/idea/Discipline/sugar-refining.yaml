@@ -13,5 +13,4 @@ data:
     grains into loaves while the molasses drains away.
   iscedf: "0721"
   requires: [recipe-knowledge]
-  specializes: ""
   synergizes: [cooking, distilling]

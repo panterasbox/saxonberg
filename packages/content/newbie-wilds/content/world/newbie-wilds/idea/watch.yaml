@@ -42,5 +42,5 @@ data:
       noun: picket
       label: keeping the watchpost at the treeline
       wageRate: 0
-  label: "the Watch of the Last Counted Mile"
+  name: "the Watch of the Last Counted Mile"
   realm: world

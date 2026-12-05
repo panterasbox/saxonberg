@@ -52,5 +52,5 @@ data:
       moderates:
         acts: [delete, mute, eject, ban]
         levels: [character, account, network]
-  label: "the Constabulary"
+  name: "the Constabulary"
   visibility: public

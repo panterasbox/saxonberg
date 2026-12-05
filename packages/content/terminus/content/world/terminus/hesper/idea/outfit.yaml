@@ -10,12 +10,10 @@ data:
   name: "the Hesper's company"
   # ⭐ She is owned by this company, and this company by its cap table
   #: the Greywater Line owns her outright. Whoever holds a MAJORITY of the table
-  # appoints her master (`kind: owners`) — an organization holder through
+  # appoints her master (a company's owners appoint — the class's rule) — an organization holder through
   # its own authority. Her register entry names this company as her owner;
   # `read register` at the harbor office shows the table beside it, and
   # `title transfer <n> shares of <her> …` moves its units.
-  appointingAuthority:
-    kind: owners
   capTable:
     units: 64
     transfer: free
@@ -39,9 +37,6 @@ data:
       label: at the masthead
       wageRate: 3
       headcount: 1
-  # ⭐ A hire starts work at once: appointing somebody lookout puts them
-  # on watch, with no rota to wait for (maritime R7).
-  startsShiftOnHire: true
   banksAt: goodkin
   operatingLocations:
     - /world/terminus/hesper/deck

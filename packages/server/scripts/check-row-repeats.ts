@@ -202,6 +202,10 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   "_vigor",
   "_maturity",
   "profile",
+  // a house's own call (idea-rows D14; employment.md): a default would make
+  // the call optional, and lint:menu-staff exists to force it — two houses
+  // that both call their rota agree by choice, not by family
+  "call",
 ]);
 
 /**

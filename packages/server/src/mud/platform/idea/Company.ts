@@ -16,15 +16,35 @@
  *     ship that owns it, which files its first paper when it founds it.
  *
  * Ships are the first consumer; nothing here is ship-specific.
+ *
+ * ⭐ Two facts are the CLASS's, because they are true of every company
+ * (idea-rows D14): a company's **owners appoint its officers** when the row
+ * names no other authority, and a hand taken on **starts work at once**.
+ * A row states either only to say otherwise.
  */
 
 import BusinessEntity from './Business';
 import { CapTableMixin, type CapTableData } from '../../lib/employment/CapTable';
 import { DocumentApi } from '../../api/document';
 import type { Stuff } from '../../lib/stuff/Stuff';
+import type { PrincipalRef } from '../../lib/employment/Authority';
 import type { HydrationSource, HydrateOutcome } from '../../lib/persistence/PersistenceSlice';
 
 export default class Company extends CapTableMixin(BusinessEntity) {
+  /** A hand a company takes on starts work at once (5 of 5 shipped rows). */
+  public override startsShiftOnHire = true;
+
+  /**
+   * A company is owned through its cap table, so its owners appoint when the
+   * row names no other authority.
+   */
+  public override getAppointingAuthority(): PrincipalRef | null {
+    const stated = super.getAppointingAuthority();
+    if (stated) return stated;
+    const self = this.getOrganizationPath();
+    return self === '' ? null : { kind: 'owners', organization: self };
+  }
+
   /**
    * What the world remembers of who owns it: its filed `cap-table` paper.
    * `required: false` — an unreachable store (early boot, every unit test)
