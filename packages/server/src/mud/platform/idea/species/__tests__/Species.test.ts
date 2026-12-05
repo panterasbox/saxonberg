@@ -186,3 +186,36 @@ describe('Species — vision profile (underwater browser walk)', () => {
     expect(s.getVisionProfile()?.bandShift).toBe(1);
   });
 });
+
+describe('Species — a sleep a body can live (organism-sleep finalize)', () => {
+  afterEach(() => StuffApi.clearAll());
+
+  it('⭐ a row whose bout outruns its need is refused at the read — it does not sleep, and nothing throws', async () => {
+    // `sleepNeed: 1.5` over an inherited bout (the class default 8): each
+    // setter is satisfied, and only the pair is wrong.
+    const bad = await StuffApi.create(() => {
+      const s = new Species();
+      s.setSleepNeed(1.5);
+      return s;
+    });
+    expect(() => bad.getSleepHabit()).not.toThrow();
+    expect(bad.getSleepHabit()).toBeNull();
+  });
+
+  it('a row whose bout fits stands; so does a kind that does not sleep at all', async () => {
+    const ok = await StuffApi.create(() => {
+      const s = new Species();
+      s.setSleepNeed(3);
+      s.setSleepBout(0.25);
+      return s;
+    });
+    expect(ok.getSleepHabit()?.boutH).toBe(0.25);
+    const shade = await StuffApi.create(() => {
+      const s = new Species();
+      s.setSleepNeed(1.5);
+      s.setSleeps(false);
+      return s;
+    });
+    expect(shade.getSleepHabit()).toBeNull();
+  });
+});

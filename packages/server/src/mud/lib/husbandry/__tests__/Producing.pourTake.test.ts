@@ -30,6 +30,7 @@ import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__
 import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
 import { rememberShippedDirt } from '../../cleanliness/__tests__/soil-fixtures';
 import { setFlatTaps } from '../../species/__tests__/flat-body';
+import { standShippedConditions } from '../../vitals/__tests__/conditions';
 
 const DAY = 86_400;
 const SPECIES_PATH = '/stuff/idea/species/_test/pour-cow';
@@ -87,8 +88,12 @@ describe('the hand on the milk', () => {
   const milker = (): Creature =>
     makeStuffAtPath(() => new Creature(), `/platform/agent/Avatar/_milker-${++seq}`) as Creature;
 
-  beforeEach(() => {
+  beforeEach(async () => {
   rememberShippedDirt();
+    // ⭐ A cow in a byre is a body on the sleep clock (organism-sleep): its
+    // first read places it on its rhythm, which reads the dormancy row the
+    // boot stands with ConditionApi's needs.
+    await standShippedConditions();
     installV1QuantityMarshallers();
     makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
     makeStuffAtPath(() => {

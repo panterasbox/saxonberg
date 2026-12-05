@@ -1716,6 +1716,20 @@ Two touches carry the lifecycle:
   suppresses the re-mint. No class resolution: the declaration already
   said what is cast.
 
+⭐ **A cast line that became a kept body is that body** (organism-sleep
+finalize). The staging walk (`Template`'s props/cast applier) stamps each
+persistable `cast:` clone with the line it was minted for
+(`Persistable.setCastLine`, `<host handle>/<part>` — the keyed prop's own
+key shape; transient, since an unkept body is re-minted by its line every
+boot). A body that comes to keep itself (a stray that becomes a kept
+animal, `Bonded.keepSelf`) mints its key under that line
+(`cast:<line>#<uuid>`), so its pinned record says which line it stands in
+for. At staging, a line skips only when a pinned record of the same scope
+carries a key under it — a duplicate line, or the same row cast in another
+place, still mints its own; the pinned set (`PersistableApi.pinned()`) is
+read once per staging pass. *Why:* after a restart the pin roll stood the
+named cat back up and the plaza's `cast:` cloned a fresh stray beside it.
+
 The troupe's durable home is the authored `cast:` data, exactly like the
 born-with seed; only its *liveness* is transient. Proven in
 `lib/persistence/__tests__/CastReseed.test.ts` and the designation gate in

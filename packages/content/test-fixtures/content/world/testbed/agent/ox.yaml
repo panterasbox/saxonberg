@@ -1,0 +1,13 @@
+# An ox in the yard (organism-sleep W2) — a lying kind that may be
+# hitched: in the shafts it stays awake, since it cannot sleep on its feet
+# and may not lie down there (D11). The ranching pack's cattle. ⚠ TEST-ONLY.
+class: /platform/agent/DraftAnimal
+extends: /stuff/agent/animal
+data:
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus
+  shortDescription: red ox
+  primaryKeyword: ox
+  keywords: [ox, red]
+  longDescription: >-
+    A broad red ox, chewing slowly.
+  mass: 720

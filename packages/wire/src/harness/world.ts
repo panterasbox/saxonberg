@@ -236,7 +236,26 @@ async function advanceWorldClockOnce(
   // ⚠ The world holds its clock while a jump settles (river D46): a jump
   // asked for while another is still settling — a drive stopped mid-jump,
   // the next file starting at once (run 35) — finds it paused. Wait it out.
-  let res = await postTestRoute('/auth/test-clock', payload);
+  // ⚠ A jump that settles past undici's five-minute header timeout is
+  // still served (the organism-sleep drive's run 2, a store that lost its
+  // primary mid-settle): never ask twice — that would jump twice — but read
+  // the clock until the jump shows, and let the next request wait out the
+  // settle as a paused clock.
+  const total = durationSecondsOf(duration);
+  const was = total === null ? null : await worldClockNow();
+  let res: Response;
+  try {
+    res = await postTestRoute('/auth/test-clock', payload);
+  } catch (err) {
+    const code = (err as { cause?: { code?: string } }).cause?.code;
+    if (code !== 'UND_ERR_HEADERS_TIMEOUT' || was === null || total === null) throw err;
+    for (let i = 0; i < 60; i++) {
+      const now = await worldClockNow().catch(() => null);
+      if (now !== null && now >= was + total) return { before: was, after: now };
+      await new Promise((r) => setTimeout(r, 10_000));
+    }
+    throw err;
+  }
   let body = (await res.json()) as {
     before?: number;
     after?: number;
@@ -270,6 +289,50 @@ export async function worldClockNow(): Promise<number> {
 }
 
 /**
+ * ⭐ **Advance to an hour of the day** (organism-sleep D19): read the
+ * world's clock and jump forward to the next `hour` (0–23) — a day at
+ * most; already inside that hour, nothing moves. The hour is the calendar's
+ * (`game seconds mod a day`), the read the body's rhythm makes.
+ */
+export async function advanceToHour(hour: number): Promise<{ before: number; after: number }> {
+  if (!(Number.isInteger(hour) && hour >= 0 && hour < 24)) {
+    throw new Error(`advanceToHour(${hour}): an hour is 0–23`);
+  }
+  const now = await worldClockNow();
+  const into = ((now % 86_400) + 86_400) % 86_400;
+  // ⚠ Already inside the hour, nothing moves (found by the organism-sleep
+  // drive): the clock runs while a step works, so "exactly on it" never
+  // happens, and the next 12:00 was a whole day's jump each time — a
+  // drive of eighteen steps jumped eighteen days and timed out settling.
+  // Inside the last ten minutes of the hour it is too late to stay.
+  if (into >= hour * 3600 && into < hour * 3600 + 3000) return { before: now, after: now };
+  const s = (hour * 3600 - into + 86_400) % 86_400;
+  if (s === 0) return { before: now, after: now };
+  return advanceWorldClock(`${s} seconds`);
+}
+
+/**
+ * ⭐ **Tire a body** (organism-sleep D19): set its `sleep` level to `pct`,
+ * brought current at once — a body whose rule is now due settles — and a
+ * beat asked, so a staged sleep step is `short`. `body` is a handle as
+ * `testharness body` takes it: `#<stuffId>`, a template path, or a
+ * resident character's name.
+ *
+ * @throws if the world refuses — a body that does not resolve.
+ */
+export async function tire(
+  body: string,
+  pct: number
+): Promise<{ body: string; sleepPct: number; asleep: boolean }> {
+  const res = await postTestRoute('/auth/test-tire', { body, pct });
+  const out = (await res.json()) as { body?: string; sleepPct?: number; asleep?: boolean; error?: string };
+  if (!res.ok || typeof out.sleepPct !== 'number') {
+    throw new Error(`tire(${body}, ${pct}) failed (${res.status}): ${out.error ?? JSON.stringify(out)}`);
+  }
+  return { body: out.body ?? body, sleepPct: out.sleepPct, asleep: out.asleep === true };
+}
+
+/**
  * ⭐ **Meals between a drive's checkpoints.** A clock jump integrates a
  * body's whole gap at once, and a body integrates honestly: hydration
  * runs out in about two game days (dehydration kills in eight hours
@@ -289,6 +352,15 @@ export async function worldClockNow(): Promise<number> {
  */
 export async function nourish(s: Session): Promise<void> {
   await nourishHandle(s.handle);
+}
+
+/**
+ * {@link nourish} for an NPC the drive watches, by its template path (the
+ * organism-sleep drive): a fortnight of jumped clock outruns the cast's own
+ * meals as it outruns a player's.
+ */
+export async function nourishCast(path: string): Promise<void> {
+  await nourishHandle(path);
 }
 
 /** {@link nourish} by handle — for a character the drive holds no session for. */

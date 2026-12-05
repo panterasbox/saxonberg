@@ -198,6 +198,7 @@ beforeEach(() => {
   vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
     const b: Record<string, unknown> = {};
     b.topic = () => b;
+    b.meta = () => b; // an arrival carries its pace (organism-sleep)
     b.toSelf = () => b;
     b.toPeers = () => b;
     b.send = () => {};
@@ -251,6 +252,7 @@ describe('HazardMixin.resolveTraversal — spring vs avoid', () => {
     vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
       const b: Record<string, unknown> = {};
       b.topic = () => b;
+      b.meta = () => b; // an arrival carries its pace
       b.toSelf = (line: unknown) => {
         selfLines.push(String(line));
         return b;

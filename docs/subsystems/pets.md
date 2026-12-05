@@ -234,6 +234,34 @@ stray is thin because it is hungry; `Bonded.onCreate` seeds an
 **unkept** animal at `BORN_HUNGRY_SATIATION`. A kept one restores its own
 reserves from its record over this.
 
+## A pet asleep (organism-sleep, 2026-12)
+
+A pet sleeps as every body whose species sleeps does
+([sleep.md § The rule](sleep.md)): on its kind's rhythm (the cat is
+crepuscular and naps through the day in bouts of an hour and a half,
+fourteen hours in all; the dog sleeps by night), by its **body's** rule
+rather than any brain, and while it sleeps its brains are silent — it
+neither follows, nor begs, nor walks home. It beds down in its kind's
+**cover** if some is in its own place: a fixture whose keyword its
+species' `cover` names (the cat's `[basket, straw]`, the dog's `[straw,
+basket]`; the farm's `straw-bedding`), else on the ground where it stands.
+
+- **What wakes it.** A cat and a dog are **light** sleepers: someone
+  coming into its place at a walk or a run wakes it, a `sneak` does not; a
+  shout, `wake <pet>`, harm and **its own name said aloud** do
+  (`Vitals.rouse`, the name rule the person's sensor used to hold, now the
+  body's — so a named pet answers to it as a person does).
+- **Its attention lapses.** Falling asleep of itself (by its rule or its
+  placement) clears the status its work set — an old collie asleep no
+  longer reads *"Now: watching the stock"*.
+- **What its keeper sees.** `look` reads *asleep on the straw*; `assess`
+  on a pet gives its tiredness in the BODY row's words (*"Mouse is
+  drowsy."*), and nothing when it is rested.
+- ⚠⚠ **The guard holds.** The sleep stock keeps its own clock off the
+  metabolism and is read from the stored reserve, never through
+  `getReserve` (which reconciles the metabolism): a stray that sleeps a day
+  is not one hour hungrier for it.
+
 ## The verbs — afforded by the animal
 
 `pet · call · stay · name · offer` (`social/` and `inventory/`), conferred
@@ -273,9 +301,13 @@ the feature.
 2026-11-24). `Bonded.isKept()` is derived: the animal has followed
 somebody it is bonded to, or earned a home (`followedKeys.length > 0 ||
 homeEarnedDay >= 0`). At that transition `keepSelf()` mints its explicit
-key (a uuid) and captures it, so from then on it is a **keyed
+key (a uuid, or `cast:<line>#<uuid>` for an animal a `cast:` line staged —
+§ below) and captures it, so from then on it is a **keyed
 `Persistable`** (scope = its template path) writing its own record —
-`KeptAnimal.shouldPersist()` is `isKept()`. Bonding is the animal's own
+`KeptAnimal.shouldPersist()` is `isKept()` **or its key is explicit**: a
+body stood back up by its key at the pin roll is not yet kept until its
+record restores, and asking `isKept` alone opted it out of its own restore
+(it came back a nameless stray standing nowhere — organism-sleep drive). Bonding is the animal's own
 act, not a wand: a named stray keeps nothing, and a kept animal nobody
 named keeps itself. Where it stands is its own `HostPlacement` (anchor +
 `via`; [persistence.md](./persistence.md)); it re-captures when it changes
@@ -305,7 +337,15 @@ key moved to the bond.)
 `KeptAnimal.pinsResidency()` answers true, its record carries `pinned:
 true` (`holder_snapshots`), and `ResidencyWarden` stands every pinned host
 up once at boot (`PersistableApi.pinned()`). Pinning, not swap — no room asks
-for what stands in it. Who may honour a pin is
+for what stands in it. ⭐ A kept animal that began as a room's `cast:` line
+says which line it stands in for: the staging walk stamps each persistable
+cast clone with its line (`Persistable.setCastLine`, `<host handle>/<part>`
+— the keyed prop's own shape), and `keepSelf` mints the key under it
+(`cast:<line>#<uuid>`). So the line mints no second stray beside the pinned
+animal, while a duplicate line, or the same row cast in another place,
+still mints its own; the pinned set is read once per staging pass. ⚠ A
+kept animal keyed before this (a bare uuid) no longer suppresses its line.
+The mechanism is [persistence.md § Props and cast](./persistence.md). Who may honour a pin is
 [eager-residency-slate](../slates/tech-debt/eager-residency-slate.md).
 
 `[mine]` (MQL) is the explicit stamp, or title over an extent — never

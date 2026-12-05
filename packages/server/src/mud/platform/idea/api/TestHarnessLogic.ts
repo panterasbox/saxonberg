@@ -232,6 +232,14 @@ export interface GravityReport {
   readonly now: number;
 }
 
+/** What `testharness tire` left (organism-sleep D19): the body, its sleep
+ * level, and whether it fell asleep on the reconcile. */
+export interface TireReport {
+  readonly body: string;
+  readonly sleepPct: number;
+  readonly asleep: boolean;
+}
+
 /** What `testharness soil` did (sleep D17). */
 export interface SoilReport {
   readonly thing: string;
@@ -615,16 +623,40 @@ export class TestHarnessLogic extends ApiLogic {
             return { quality: Math.round(r.quality * 1000) / 1000, reasons: r.reasons, on: r.host?.getPresentation() ?? null };
           })()
         : null,
-      sleepPct: MixinApi.isReserved(body)
+      // ⭐ Through the body's own sleep read (organism-sleep D19): never
+      // `getReserve`, which reconciles an animal's metabolism (R2).
+      sleepPct: MixinApi.isSleepRegulation(body)
         ? (() => {
-            const r = body.getReserve(SLEEP_RESERVE_KEY);
-            return r ? Math.round(r.current.rawValue() * 10) / 10 : null;
+            const pct = body.sleepLevelPct();
+            return pct === null ? null : Math.round(pct * 10) / 10;
           })()
         : null,
       budget: MixinApi.isThermalRegulation(body) ? body.heatBudget() : null,
     };
     if (other === null) return report;
     return { ...report, perceives: PerceptionApi.perceives(body, other) };
+  }
+
+  /** See {@link TestHarnessApi.tire}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async tire(handle: string, pct: number): Promise<TireReport> {
+    const body = await this.bodyByHandle(handle, 'tire');
+    const living =
+      MixinApi.isSleepRegulation(body) && MixinApi.isOrganism(body) && MixinApi.isReserved(body) && MixinApi.isVitals(body);
+    if (!living) throw new Error(`testharness tire: '${body.getPresentation()}' is not a living body`);
+    if (!(Number.isFinite(pct) && pct >= 0 && pct <= 100)) {
+      throw new Error(`testharness tire: a level is a percent from 0 to 100 (got ${pct})`);
+    }
+    await body.ensureSpecies();
+    const now = body.sleepLevelPct();
+    if (now === null) throw new Error(`testharness tire: '${body.getPresentation()}' carries no sleep reserve`);
+    body.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(pct - now, '%'));
+    // The staged level voids an awake body's alarm, which was foretold from
+    // the level it replaces: the read below settles the rule at once (D5).
+    if (!body.isSleeping()) body.setSleepNextAtS(0);
+    const after = body.sleepLevelPct() ?? pct;
+    if (MixinApi.isBehaved(body)) body.requestBeat();
+    return { body: body.getPresentation(), sleepPct: Math.round(after * 10) / 10, asleep: body.isSleeping() };
   }
 
   /** See {@link TestHarnessApi.woundBody}. */
@@ -1214,6 +1246,15 @@ export class TestHarnessLogic extends ApiLogic {
       path?: string;
       data?: { props?: unknown[]; cast?: unknown[] };
     }>;
+    // ⭐ A testbed PERSON is cast somewhere in the scaffold and walks about
+    // it — to drink at the works, to sleep at the shaft foot — so where
+    // one is found is no test of litter (the organism-sleep drive: a purge
+    // destroyed the three sleepers it found at the works basin).
+    const castAnywhere = new Set(
+      rows.flatMap((r) => (r.data?.cast ?? []).map((e) =>
+        typeof e === 'string' ? e : String((e as { template?: unknown }).template ?? ''),
+      )),
+    );
     for (const row of rows) {
       if (!row.path || !row.path.startsWith(SCAFFOLD_ROOT)) continue;
       await this.retireAccountsOf(row.path, report);
@@ -1233,6 +1274,7 @@ export class TestHarnessLogic extends ApiLogic {
       for (const thing of [...place.getContents()]) {
         if (thing.isDestroyed()) continue;
         if (authored.has(thing.getTemplatePath() ?? '')) continue;
+        if (castAnywhere.has(thing.getTemplatePath() ?? '')) continue;
         if (PlayerApi.isAvatarStuff(thing)) {
           if (!connected.has(thing.getIdentityPath())) report.skipped.push(`${thing.getPresentation()} (a body in ${row.path})`);
           continue;
