@@ -78,6 +78,8 @@ interface EvalRun {
   /** Wall-clock ms past which every facade call refuses. */
   deadline: number;
   budget: number;
+  /** The script the code runs as — a closure it hands out re-enters it. */
+  host: EvalScript;
 }
 
 const STATIC_SKIP = new Set(['length', 'name', 'prototype']);
@@ -90,6 +92,44 @@ const STATIC_SKIP = new Set(['length', 'name', 'prototype']);
  */
 function apiName(cls: object): string {
   return ((cls as { name?: string }).name ?? '').replace(/^_+/, '');
+}
+
+/**
+ * ⭐⭐ **A closure the code hands to an Api still runs as the script**
+ * (privacy-holes W0b). An Api may call a closure later from its OWN root
+ * (`ScheduleApi.schedule`, `WorldClockApi.after`, an event listener,
+ * `SandboxApi.runGoverned`) or now from its own frame (`outsideCloneTree`);
+ * either way the code inside would have that Api — or nobody — as its
+ * caller, and pass `ApiOnly` and `PersistApi`'s policy as the Api tier. So
+ * every function the code passes to a facade static, and every function in
+ * a plain-object argument (an options bag's `filter`), is replaced by one
+ * that runs it inside `host.enterSandbox`. Only the code's own closures
+ * are wrapped; a Stuff it passes is passed as itself.
+ */
+function sandboxedArg(arg: unknown, host: EvalScript): unknown {
+  if (typeof arg === 'function') return sandboxedFn(arg as (...a: unknown[]) => unknown, host);
+  if (arg === null || typeof arg !== 'object' || Array.isArray(arg)) return arg;
+  // A plain object from ANY realm (the vm's own `Object.prototype` is not
+  // this one's): its prototype's prototype is null.
+  const proto = Object.getPrototypeOf(arg) as object | null;
+  if (proto === null || Object.getPrototypeOf(proto) !== null) return arg;
+  const entries = Object.entries(arg as Record<string, unknown>);
+  if (!entries.some(([, v]) => typeof v === 'function')) return arg;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of entries) {
+    out[k] = typeof v === 'function' ? sandboxedFn(v as (...a: unknown[]) => unknown, host) : v;
+  }
+  return out;
+}
+
+/** `fn`, run inside the script's frame whenever and by whomever it is called. */
+function sandboxedFn(
+  fn: (...a: unknown[]) => unknown,
+  host: EvalScript,
+): (...a: unknown[]) => unknown {
+  return function (this: unknown, ...a: unknown[]): unknown {
+    return host.enterSandbox(() => fn.apply(this, a));
+  };
 }
 
 /**
@@ -114,7 +154,7 @@ function observed(
           `${api}.${name} refused past the deadline`,
       );
     }
-    const out = fn(...args);
+    const out = fn(...args.map((a) => sandboxedArg(a, run.host)));
     const then = (out as { then?: unknown } | null)?.then;
     if (out !== null && typeof then === 'function') {
       (out as Promise<unknown>).then(undefined, (err: unknown) => {
@@ -241,8 +281,15 @@ export default class EvalScript extends Idea {
    * `ApiOnly` gate (and `SecurityPolicies.ApiOnly`'s `asWorld`) admitted
    * eval'd code as if it were the Api tier. It only ever DEMOTES: the
    * script's own identity is the least the engine knows.
+   *
+   * ⭐ Callable by whatever runs the code or one of its closures — the
+   * runner, and any Api, registry or root that later calls a closure the
+   * code handed out (W0b; see `sandboxedArg`) — so it refuses only the
+   * script itself (eval'd code gains nothing by calling it). What the
+   * script's identity admits is `ScriptApi.compileSandboxed` /
+   * `runSandboxed`, whose code arrives as the script in turn.
    */
-  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/ScriptLogic#ScriptLogic'))
+  @CallSecurity(SecurityPolicies.Not(SecurityPolicies.FromModule('/platform/idea/EvalScript')))
   public enterSandbox<T>(run: () => T): T {
     return run();
   }
@@ -295,6 +342,7 @@ export default class EvalScript extends Idea {
       label: `eval at ${this.getTemplatePath() ?? '?'}`,
       deadline: Date.now() + budget,
       budget,
+      host: this,
     };
     try {
       const value = await ScriptApi.runSandboxed(

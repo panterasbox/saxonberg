@@ -20,6 +20,8 @@ import type { Stuff } from '../../lib/stuff/Stuff';
 import { OrganizationMixin } from '../../lib/employment/Organization';
 import EvalScript from '../../platform/idea/EvalScript';
 import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
+import { TestHarnessApi } from '../test-harness';
+import { EventApi } from '../event';
 
 class Person extends Idea {}
 class Probe extends Idea {}
@@ -180,5 +182,64 @@ describe('opensBooksTo — exactly what the house verbs admitted', () => {
         vi.restoreAllMocks();
       }
     }
+  });
+});
+
+describe('W0b — a closure eval hands to an Api still runs as the script', () => {
+  class Recorder extends Idea {
+    public seen: string[] = [];
+  }
+
+  /** Run `code` as eval'd code acting for a person, then let timers fire. */
+  async function evalAndSettle(code: string): Promise<string[]> {
+    const script = makeStuff(() => new EvalScript());
+    const receiver = makeStuff(() => new Recorder());
+    script.setCode(code);
+    await TestHarnessApi.actAs(person('wiz'), () => script.run(receiver));
+    await new Promise((r) => setTimeout(r, 30));
+    return [...receiver.seen];
+  }
+
+  const probe = (call: string): string =>
+    `try { ${call}; self.seen.push('admitted') } catch (e) { self.seen.push(String(e.message)) }`;
+
+  it("ScheduleApi.schedule's callback is refused PersistApi", async () => {
+    const seen = await evalAndSettle(
+      `ScheduleApi.schedule(0, () => { ${probe("PersistApi.find('bank_ledger', {})")} }); 1`,
+    );
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toMatch(/denied PersistApi\.find/);
+  });
+
+  it("ScheduleApi.recurring's callback is refused asWorld", async () => {
+    const seen = await evalAndSettle(
+      `const h = ScheduleApi.recurring(5, () => { ScheduleApi.cancel(h); ${probe("AccessApi.asWorld('x', () => 1)")} }); 1`,
+    );
+    expect(seen[0]).toMatch(/Policy ApiOnly denied/);
+  });
+
+  it('a callback run synchronously by an Api is refused too', async () => {
+    const seen = await evalAndSettle(
+      `StuffApi.outsideCloneTree(() => { ${probe("PersistApi.find('bank_ledger', {})")} }); 1`,
+    );
+    expect(seen[0]).toMatch(/denied PersistApi\.find/);
+  });
+
+  it("SandboxApi.runGoverned's fresh root (a null caller) is refused too", async () => {
+    const seen = await evalAndSettle(
+      `SandboxApi.runGoverned('/home/wiz', () => { ${probe("PersistApi.find('bank_ledger', {})")} }); 1`,
+    );
+    expect(seen[0]).toMatch(/denied PersistApi\.find/);
+  });
+
+  it('a function inside an options bag is refused too', async () => {
+    // An Api that invokes `opts.filter` from its own frame (as the event
+    // subscriptions do), staged so the test needs no event registry.
+    vi.spyOn(EventApi, 'on').mockImplementation(((_n: string, _l: unknown, opts: { filter: () => unknown }) =>
+      from(BankingApi, () => opts.filter())) as never);
+    const seen = await evalAndSettle(
+      `EventApi.on('w0b.probe', () => {}, { filter: () => { ${probe("PersistApi.find('bank_ledger', {})")}; return false } }); 1`,
+    );
+    expect(seen[0]).toMatch(/denied PersistApi\.find/);
   });
 });

@@ -712,11 +712,16 @@ the vm runs in — so D1's `Not(FromModule('/platform/idea/EvalScript'))` refuse
 (a proxied method, gated `FromModule('/platform/idea/api/ScriptLogic#ScriptLogic')`, that only calls `run`), so every
 call the code makes — an Api static, a Stuff method, a record's `find`, and every continuation it awaits — has the
 script as its caller. `ScriptApi.runSandboxed` takes the host as its first argument. It only demotes: the script's
-identity admits `ScriptApi.compileSandboxed/runSandboxed` and nothing else. ⚠ **Open (not closed by this build):**
-a closure eval hands to an Api that later invokes it from its OWN root — `ScheduleApi.schedule`'s callback roots as
-`ScheduleApi` — runs with that Api as caller, so `ScheduleApi.schedule(0, () => PersistApi.find(…))` passes both
-`PersistApi`'s policy and `ApiOnly`. Closing it needs deferred work to carry its arming caller, a call-security change
-beyond this build.
+identity admits `ScriptApi.compileSandboxed/runSandboxed` and nothing else. ⭐ **W0b closed the deferred-callback
+hole:** a closure eval hands to an Api ran with that Api (or, under `SandboxApi.runGoverned`'s fresh root, nobody) as
+its caller, so `ScheduleApi.schedule(0, () => PersistApi.find(…))` passed both gates. Census of Api statics that take
+a closure: `ScheduleApi.schedule/recurring`, `WorldClockApi.after/at/every/onDate/cron`, `CelestialApi.atNext*`,
+`EventApi.on/once` (listener, `filter`, `until`), `GroupApi.onMembershipChange`, `SandboxApi.runScoped/runGoverned`,
+`StuffApi.outsideCloneTree`, `CompactApi.readWorldAs`, `ConnectionApi.sequenceInbound`. Rather than patch each, the
+eval facade (the one door every eval Api call passes) wraps every function argument, and every function in a
+plain-object argument, so it runs inside `host.enterSandbox` whenever and by whomever it is called.
+`enterSandbox`'s gate became `Not(FromModule('/platform/idea/EvalScript'))` (any runner may re-enter; it only demotes).
+Residual: a closure passed to a METHOD on a Stuff the code holds (not through a facade static) is not wrapped.
 
 **D15 — `PersistApi`'s private statics became module-private functions** (W0). TypeScript refuses a class decorator
 on a class with `#`-static members, and D1 is a class policy, so `#reach`/`#isOutage`/`#stagedOutages` are now
@@ -796,8 +801,8 @@ Each ends at one commit, `build(privacy-holes W<n>): …`, with `pnpm test:near`
 
 **W0 — the floor and the mechanism.** ✅ **done.** `isReader`/`requireReader`/`asWorld`, `PersistApi`'s eval policy,
 `opensBooksTo` (resolveHouse + the bank book's lender), `eval` worded refusals, `lint:world-reads` at 0. Surprise: eval's
-calls arrived from `ScriptLogic`, so D1 refused nothing and `ApiOnly` admitted eval — fixed by D14 (scheduled-callback
-hole left open, D14). D15–D17 recorded. *D1, D4, D11, N7.* `api/persist.ts` (class policy); `api/access.ts`,
+calls arrived from `ScriptLogic`, so D1 refused nothing and `ApiOnly` admitted eval — fixed by D14; the deferred-callback
+hole closed in **W0b** (the facade wraps eval's closures). D15–D17 recorded. *D1, D4, D11, N7.* `api/persist.ts` (class policy); `api/access.ts`,
 `AccessLogic.ts` (`isReader`, `requireReader`, `asWorld`); `EvalController.ts`; `Organization.ts`
 (`opensBooksTo`), `BankingControllerBase.ts`; `scripts/` + `package.json` (`lint:world-reads`, ceiling 0 here).
 *Tests:* `isReader` (the system; the owner; a stranger; nobody acting — refused); `asWorld` admitted from a logic
