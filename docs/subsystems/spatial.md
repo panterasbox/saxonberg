@@ -1537,6 +1537,21 @@ What is under it — the drip.
 
 Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
 
+### A walk over "what is in this room" that forgets its fixtures
+> **ap** · reach `local:spatial` · guard `judgment` · caught `drive` · live
+> **Rule:** A fixture (an adornment on a place) is not in `getContents()`; every walk over a room's things decides about `getFixtures()` too.
+
+**Don't** walk a room's `getContents()` and assume you have seen everything in it. An adornment (a hung lamp, a sconce,
+a wall screen, the room's own floor) lives in the place's fixtures, not its contents. **Do** decide, for every
+room-wide walk, whether fixtures belong: a fire tick, a light or air computation, the verbs a room offers, a flash's
+victims. And when a class gains `AdornmentMixin`, list the walks that will now miss it.
+
+*Evidence:* thing-rows !776 hung ten lanterns as adornments. Three walks missed them, each found separately: the fire
+tick never burned their oil (drive), the room offered no `light`/`douse` (walk), and the CO₂ and smothering pass
+skipped them (`/finalize` audit). And the fix for the verbs first over-reached: the room's own floor is an
+adornment too, so it began offering `pour` and `fill` in every room; the walk is narrowed to fixtures that are not
+fixed in place.
+
 ### A movement veto where you mean "a person can't pick that up"
 > **ap** · reach `local:spatial` · guard `judgment` · caught `review` · live
 > **Rule:** Don't override canMove to stop carrying — set fixedInPlace and let the taking verb refuse; canMove is for class invariants.
