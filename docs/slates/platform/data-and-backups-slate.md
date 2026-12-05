@@ -181,6 +181,50 @@ safe:
 - An **idle world** runs about 6–7 commands a second (NPC brains, payroll, scoring), about 35–40 ops/second.
 - With **30 bot players acting at once**, connections still waited at a pool of 24.
 
+### ⭐ Measured overnight, 2026-12-05 (the db-performance drive, traced)
+
+**The 30-player crowd** (step 3, in the testbed hall, bank and shop: appointed, paid, banking, consigning, reading their
+standing):
+
+- **330 commands made 2,005 database round trips, 6.1 per command.** That matches the 5.6 measured in November.
+- **Connections waited 78 times** (143 s of waiting in total), with **246 waiting at the peak**, at a pool of 24.
+- **Response times at the 95th percentile:**
+  - `look` 15.6 s
+  - getting paid 4.3 s
+  - `say` 0.6 s
+
+  ⚠ Taken on a box that was not quiet (load average 4–8 from sibling worktrees, so the quiet-box precheck failed). The
+  timings are pessimistic; the counts are not.
+- **The top operations:**
+
+  | operation | count |
+  |---|---|
+  | `find documents` | 323 |
+  | `find transcripts` | 166 |
+  | `save documents` | 154 |
+  | `find moderation_events` | 93 |
+  | `find holder_snapshots` | 90 |
+  | `findById users`, `findById google_profiles`, `find court_cases` | 90 each |
+  | `saveMany player_frames` | 87 |
+
+  Documents, transcripts (competence bands, 0.5 a command) and the per-login account and moderation reads lead.
+- **Simple commands** (step 5): 10 commands made 13 ops and spent about 70 ms each in the database.
+
+**Two findings that matter beyond capacity:**
+
+- ⚠⚠ **The loaded world did not stop cleanly** (step 6). Its shutdown save ran past 30 s, and it was killed with no
+  shutdown report. Under load, a stop can lose what was not yet saved. This is a data-loss risk, on the same footing as
+  backups.
+- ⚠ **Character records grew 3.2 MB with no new rows** in the first run: existing `holder_snapshots` rows were rewritten
+  larger as the world was used. Nobody has measured what is accumulating inside them.
+
+**What it means:** at ~6 round trips a command, 30 active players already saturate a 24-connection pool against a
+~100 ms database. The free tier's 100 ops/second would be the next wall. The levers in order (the database next to the
+box, then caching documents, transcripts and the per-login reads) are confirmed by where the round trips go.
+
+**Still not measured:** KB per player-hour on go-live content (the drive stages 200 past players, so its row growth is
+not organic). That needs the bar and market, not the testbed.
+
 ### Atlas's limits
 
 - **Free tier:** 100 ops/second (reads and writes together; past it, requests queue with one-second cooldowns), 512 MB,
