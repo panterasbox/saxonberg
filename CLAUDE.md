@@ -170,7 +170,7 @@ behavior. Read the relevant doc before editing in its area.
   - [chat.md](./docs/subsystems/chat.md) — Channel Document, three kinds, ChannelCatalogue; rides the forums Subject layer
   - [contacts.md](./docs/subsystems/contacts.md) — per-Avatar named lists, durable identifiers only, owner-only privacy
   - [social-graph.md](./docs/subsystems/social-graph.md) — attention rules (NotifyPolicy), display-lensing, presence relay, the `notify` verb
-  - [moderation.md](./docs/subsystems/moderation.md) — the Constabulary seat and its grant, the append-only `moderation_events` record read three ways, `mod` (mute · eject · ban · delete · the queue), `conduct` (report · appeal · the public log), `contacts ignore|block`, the host's filter + automod, retraction, the relay's moderation half
+  - [moderation.md](./docs/subsystems/moderation.md) — the Constabulary seat and its grant, the append-only `moderation_events` record read three ways, `mod` (mute · eject · ban · delete · the queue), `conduct` (report · the public log + each seat's reversal rate), `contacts ignore|block`, the host's filter + automod, retraction, the relay's moderation half
   - [forums.md](./docs/subsystems/forums.md) — Subject layer, Board→Thread→Post + Entry tree, ordered/open organizers, `forum_events`
   - [press.md](./docs/subsystems/press.md) — publishers, releases, the news ticker: PublisherMixin, appointing-authority-appoints/position-publishes, Release docs, `press` verb, the anonymous press room
   - [shell-environment.md](./docs/subsystems/shell-environment.md) — EnvironmentMixin settings keyspace, lookup chain, `settings`/`var`
@@ -182,6 +182,8 @@ behavior. Read the relevant doc before editing in its area.
   - [sandbox.md](./docs/subsystems/sandbox.md) — the holodeck: circle-scope taint, the PM policy table, the Layer-4 boundary, the wire-body crossing + wardrobe door, the Forkable substrate, jurisdiction-targeted eval
   - [chattel.md](./docs/subsystems/chattel.md) — per-instance ownership of movables: durable `_chattelId`, stamp/transfer/ownerOf, chain-of-title
   - [furnishing.md](./docs/subsystems/furnishing.md) — a good is kept by its container (`isKept`), the `Locker` and lease end; PersistentLocation + the four archetypes; acreage (ground vs floors)
+  - [court.md](./docs/subsystems/court.md) — the realm's court for moderation cases: a case filed in the act that holds (`--propose`), pleaded or contested, decided by the jury pool, lapsed on read; the `court` verb on `CitizenMixin`, the advisory jury, the reversal rate, Court Day and the verdict line
+  - [votes.md](./docs/subsystems/votes.md) — one vote substrate for everything (`Vote` + `Ballot`, secret or public by projection): the show's polls, the court's jury, the legislature's votes later; the `poll` verb
   - [governance.md](./docs/subsystems/governance.md) — the Office substrate: five seats, founder-default holders, the `office` verb, `requiresGovernor`
   - [civics.md](./docs/subsystems/civics.md) — diegetic government: the Government data Idea + catalogue, Locality-declared jurisdiction, derive-on-read residency, seats-as-positions, the `government` verb; the meta committee reads on CompactApi
   - [livestream.md](./docs/subsystems/livestream.md) — the stream a body runs: `BroadcastMixin`'s five phases, the program document (pen + proven feeds), per-streamer feed + control tokens, on-air redaction, `requiresProgram`, the `rodney`/`program` verbs

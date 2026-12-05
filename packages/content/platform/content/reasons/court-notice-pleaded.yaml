@@ -1,0 +1,9 @@
+# Told once to the moderator who filed when the accused pleads (court D7) —
+# the requirements' transcript: "Case 9: Cal accepted the proposed sentence
+# — banned from the plaza for 14 days."
+facts:
+  case: number
+  who: text
+  sentence: text
+says: "Case {{ case }}: {{ who }} accepted the proposed sentence — {{ sentence }}."
+topic: system

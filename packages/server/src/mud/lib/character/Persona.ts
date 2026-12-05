@@ -163,40 +163,15 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
         'platform/cmd/social/who.yaml',
         'platform/cmd/social/profile.yaml',
         'platform/cmd/social/score.yaml',
-        // The `office` verb is afforded universally here — NOT
-        // on AuthorMixin — because its roster is public (governance is
-        // transparent by constitutional design, Art. VII): every player
-        // can see who holds which office. The privileged `assign`/`vacate`
-        // subcommands carry the `requiresFoundingAuthority` subcommand-level
-        // validator (the governance-root gate), leaving the bare/`list`
-        // roster ungated. Homing it on AuthorMixin would wrongly hide the
-        // public roster from non-authors.
-        'platform/cmd/governance/office.yaml',
-        // ⭐ The Record (durable-record): innate, like `office` — every
-        // person may read it, as every member may verify (Art. VII §2).
-        // Its one act, `archive reset`, is the model's to refuse.
-        'platform/cmd/governance/archive.yaml',
-        // The `government` verb (civics — the FICTION's governments,
-        // a different category than the Compact's `governance`) is likewise
-        // universal: the jurisdiction chain over where you stand and your
-        // residency are public reads.
-        'platform/cmd/civics/government.yaml',
-        // The `committee` verb (system — META administration: the group
-        // holding title over a subdivision) — a public read like the two
-        // above; the one mutation (channel ensure) is idempotent.
-        'platform/cmd/system/committee.yaml',
-        // ⭐ The moderation nouns (moderation-go-live; folded under two
-        // nouns at W11) — out of the fiction, like `committee`. `mod` is a
-        // seat's acts and queue (`mod mute`, `mod ban`, `mod entry`, …),
-        // universal for the reason `office` is: the gate is the SEAT, not
-        // the affordance — `ModerationApi` refuses anyone whose seats grant
-        // no moderation act, and every refusal says so. A verb nothing
-        // confers is a verb nobody has. `conduct` is what anyone may do:
-        // read the code, `conduct report`, `conduct appeal`, `conduct log`,
-        // `conduct mine`. (Ignore and block are `contacts` subcommands,
-        // afforded with the lists they keep.)
-        'platform/cmd/system/mod.yaml',
-        'platform/cmd/system/conduct.yaml',
+        // ⛔ The verbs of membership in the Compact — `court`, `office`,
+        // `committee`, `mod`, `conduct`, `government` — are NOT here: they
+        // moved to `CitizenMixin` (lib/governance/Citizen.ts) in the court
+        // build. Persona is the self you author and claim, not what you
+        // belong to; and Persona sits on every Character, NPCs included.
+        // ⭐ Polls (the court build): bare `poll` lists the open ones and
+        // `poll <#>` reads one — open to anyone; `poll vote` is any
+        // account's; who may `poll ask` is the poll's own logic's (D10).
+        'platform/cmd/social/poll.yaml',
         // ⭐⭐ The `house` noun (banking) — the house app's reads and its
         // books' transactions: `house appoint` / `house dismiss` fill and
         // empty a chart, `house draw` takes the proprietor's draw

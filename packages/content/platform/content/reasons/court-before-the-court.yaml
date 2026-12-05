@@ -1,0 +1,10 @@
+# A seat's amendment (`mod … --entry <#>`: a lift, a new end, a late
+# citation) of an entry whose case is still before the court — filed or
+# contested (the finalize audit: a case's act is the court's). The
+# owner's line: "Entry 41 is before the court: case 7." A decided or
+# pleaded case says `court-already-decided` instead (the verdict is final).
+facts:
+  entry: number
+  case: number
+says: "Entry {{ entry }} is before the court: case {{ case }}."
+topic: shell.error

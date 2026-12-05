@@ -1,0 +1,12 @@
+# A step on a closed case — the requirements' transcript: "Case 7 was
+# decided: varied to 7 days." A pleaded case is modeled on it ("Case 9 was
+# pleaded: banned from the plaza for 14 days."), and a lapsed one says the
+# transcript's lapse line ("Case 8 lapsed: the hold ended before the court
+# decided.") — G7: a line the transcript lacks takes its nearest line.
+facts:
+  case: number
+  state: text
+  verdict: text
+  sentence: text
+says: "{% if state == 'lapsed' %}Case {{ case }} lapsed: the hold ended before the court decided.{% elsif state == 'pleaded' %}Case {{ case }} was pleaded: {{ sentence }}.{% else %}Case {{ case }} was decided: {{ verdict }}.{% endif %}"
+topic: shell.error

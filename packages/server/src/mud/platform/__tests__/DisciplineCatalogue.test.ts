@@ -13,6 +13,10 @@ import { StuffApi } from "../../api/stuff";
 import { ShadowApi } from "../../api/shadow";
 import { Template } from "../../lib/stuff/Template";
 import { makeStuff } from "../../lib/security/__tests__/test-setup";
+import { readFileSync, readdirSync } from "fs";
+import { fileURLToPath } from "url";
+import { dirname, join } from "path";
+import YAML from "yaml";
 const DISCIPLINE_PATH_PREFIX = '/system/arcana/idea/Discipline/';
 const DISCIPLINE_CLASS = '/platform/idea/Discipline';
 
@@ -63,6 +67,32 @@ describe("DisciplineCatalogue", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("a row that states no channel is a skill — every shipped Discipline warms", async () => {
+    // The real rows: 87 of them leave `channel` unstated because `skill` is
+    // the class default (agent-rows cut the restated lines), and the
+    // catalogue reads raw rows, so it must apply that default itself.
+    const here = dirname(fileURLToPath(import.meta.url));
+    const dirs = [
+      join(here, "../../../../../content/platform/content/platform/idea/Discipline"),
+      join(here, "../../../../../content/arcana/content/system/arcana/idea/Discipline"),
+    ];
+    const seeds: Loose[] = [];
+    for (const dir of dirs)
+      for (const f of readdirSync(dir))
+        if (f.endsWith(".yaml"))
+          seeds.push((YAML.parse(readFileSync(join(dir, f), "utf8")) as { data: Loose }).data);
+    const unstated = seeds.filter((s) => s.channel === undefined);
+    expect(unstated.length).toBeGreaterThan(0);
+    const cat = await warmCatalogue(seeds);
+    for (const s of seeds) {
+      const d = cat.getDiscipline(String(s.key));
+      expect(d, `${String(s.key)} did not warm`).toBeDefined();
+      if (s.channel === undefined) expect(d?.channel).toBe("skill");
+    }
+    // The catalogue's default is the class's own initializer.
+    expect(makeStuff(() => new Discipline()).getChannel()).toBe("skill");
   });
 
   it("warms an authored descriptor keyed by `key`", async () => {

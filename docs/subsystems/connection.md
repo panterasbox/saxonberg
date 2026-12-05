@@ -1061,10 +1061,13 @@ taxonomy and how `FrameKind`/`runRoot` plant frames.
 account's live Interactives and ends them — used by `mod eject --realm` and by an
 account ban. **The door:** `Login.enter` asks
 `ModerationApi.entryRefusal(subjectKey, playerId)`; a banned account stays at
-the sign-in screen with the notice (what, rule, seat, until, how to appeal),
-**no roster is stood up**, `embody` and `play` are refused, and `conduct appeal` is
-on Login's allowlist (the `conduct` noun rides along; its `report`, `log`
-and `mine` carry `requiresAvatar`, which a Login is not). A sanction still running is printed again at
+the sign-in screen with the notice (what, rule, seat, until, how to contest
+it), **no roster is stood up**, `embody` and `play` are refused, and `court
+plead`/`court contest` run there — `court` is on Login's allowlist with no
+`requiresAvatar` (see [court.md](./court.md)); `conduct` is too, for the bare
+read of the code (its `report`, `log` and `mine` carry `requiresAvatar`,
+which a Login is not). `Login.enter` also prints the court's owed notices in
+this barred branch (`CourtApi.owedNotices`). A sanction still running is printed again at
 `Avatar.enter` (`owedNotices()`). Addresses are noted at sign-up and sign-in
 from the OAuth callback's `clientIp` (the strategies are
 `passReqToCallback`); a sign-up or guest mint from a network-banned address is

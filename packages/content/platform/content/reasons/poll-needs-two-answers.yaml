@@ -1,0 +1,4 @@
+# `poll ask` with fewer than two answers — the requirements' transcript.
+facts: {}
+says: "A poll needs at least two answers."
+topic: shell.error

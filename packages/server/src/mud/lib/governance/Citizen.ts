@@ -1,10 +1,33 @@
 /**
- * ModeratedMixin — **a player body answers for its account under
- * moderation** (moderation-go-live N9, D2).
+ * CitizenMixin — **a played body is a citizen of the Compact**: it answers
+ * for its account under the realm's moderation, and it has the realm's
+ * institutions to use, wherever it stands (the court build merged the two,
+ * 2026-12-04 — one host, one reason: membership).
  *
+ * ⭐ **Membership is the agent's, not the place's.** A jurisdiction you are
+ * IN is derived from where you stand, but the realm's membership holds
+ * everywhere — in a cell, at the sign-in screen, in any epoch — so its verbs
+ * cannot be granted by a place, and the realm's court cannot hang on a device
+ * (an accused is never stranded). The fiction's jurisdictions are another
+ * layer: their verbs come from the app each locality publishes
+ * (docs/slates/society/locality-app-slate.md).
+ *
+ * **The rights: the verbs of membership** ({@link CitizenMixin.commandContributions}):
+ * `court` (the realm's court — the docket, a case, pleading or contesting
+ * your own), `office` (the Compact's seats — a public roster; `assign` and
+ * `vacate` carry their own founding-authority validator), `committee` (who
+ * holds title over a subdivision), `mod` (a seat's moderation acts — the
+ * gate is the SEAT, so the verb is every citizen's and `ModerationApi`
+ * refuses anyone whose seats grant nothing), `conduct` (the code, reports,
+ * the public log) and `government` (the jurisdictions over where you stand
+ * and your residency — until the localities publish their own apps). Each
+ * was on `PersonaMixin` until the court build; Persona is the self you
+ * author and claim, not what you belong to.
+ *
+ * **The duties: answering under moderation** (moderation-go-live N9, D2).
  * The one admission question every producer of text another player reads
  * asks of the speaker, at the moment the expression is composed and before
- * a byte leaves: {@link Moderated.expressionRefusal}. `say`, `shout`,
+ * a byte leaves: {@link Citizen.expressionRefusal}. `say`, `shout`,
  * `whisper`, an emote, a channel post, a group or one-to-one DM, a call, a
  * broadcast, a relayed Twitch line — and the durable text others read
  * (D19): a forum post or reply, a press release, a wiki page, a status line,
@@ -12,9 +35,10 @@
  * P5, and a rule added later would miss one; a scene cannot ask, because a
  * scene does not know which bytes the player typed.
  *
- * ⭐ **Composed on `Avatar` only.** An NPC has no account and is never
- * sanctioned, so a producer's `MixinApi.isModerated(speaker)` is the
- * ordinary mixin narrowing — not a guard — and every host of this mixin
+ * ⭐ **Composed on `Avatar` only.** An NPC has no account, is never
+ * sanctioned and never votes, sits or sues (the Compact is players-only by
+ * arithmetic, identity.md), so a producer's `MixinApi.isCitizen(speaker)` is
+ * the ordinary mixin narrowing — not a guard — and every host of this mixin
  * can be sanctioned.
  *
  * In order, the question asks: the host's filter (W6; a one-to-one DM is
@@ -31,8 +55,8 @@
  * restamp, and a lapsed mute is lapsed because its end passed — nothing
  * lifts it.
  *
- * Module category: a mixin (`lib/moderation/`). See
- * docs/subsystems/moderation.md.
+ * Module category: a mixin (`lib/governance/`). See
+ * docs/subsystems/moderation.md and docs/subsystems/court.md.
  */
 
 import type { MixinConstructor } from '../mixin';
@@ -42,12 +66,12 @@ import type { User } from '../identity/User';
 import type { Container } from '../spatial/Container';
 import type Exit from '../boundary/Exit';
 import type { TraversalGuard } from '../boundary/Exit';
-import { ModerationNode } from './ModerationNode';
-import type { ModerationSubject } from './Sanction';
+import { ModerationNode } from '../moderation/ModerationNode';
+import type { ModerationSubject } from '../moderation/Sanction';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { Mml } from '../../api/mml';
-import { CommandApi } from '../../api/command';
+import { CommandApi, type CommandContributions } from '../../api/command';
 import { ModerationApi } from '../../api/moderation';
 import { MessageApi } from '../../api/message';
 import { CallSecurity } from '../security/decorators';
@@ -86,7 +110,7 @@ export interface Expression {
  * `Avatar` (this mixin composes nowhere else); the inner composition this
  * mixin wraps does not declare them.
  */
-interface ModeratedHost {
+interface CitizenHost {
   getUser(): User | undefined;
   getPlayerId(): string;
   getClientState<T = unknown>(key: string): T;
@@ -94,13 +118,13 @@ interface ModeratedHost {
   pushClientStateUpdate(key: string, value: unknown): void;
 }
 
-export interface Moderated {
+export interface Citizen {
   /** Who this body answers for: its account, else its guest principal. */
   moderationSubject(): ModerationSubject;
   /**
    * ⭐ May this expression leave? `null` means go; otherwise the refusal —
    * the notice of the act in force (what, which rule, which seat, until
-   * when, how to appeal). Asked by the producer before anything is sent;
+   * when, how to contest it in the court). Asked by the producer before anything is sent;
    * the producer throws or returns it, and nothing reaches anyone.
    */
   expressionRefusal(expr: Expression): Refusal | null;
@@ -139,15 +163,33 @@ export interface Moderated {
   refreshModerates(): Promise<void>;
 }
 
-export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
+export function CitizenMixin<TBase extends MixinConstructor>(Base: TBase) {
   // Declared-then-returned (the Posed shape) so `releaseHeld` may carry its
   // gate — a class EXPRESSION cannot carry a method decorator.
-  class ModeratedMixin extends Base implements Moderated {
-    static _mixinName = 'ModeratedMixin';
+  class CitizenMixin extends Base implements Citizen {
+    static _mixinName = 'CitizenMixin';
 
-    /** See {@link Moderated.refreshModerates}. */
+    /** ⭐ The verbs of membership in the Compact — read off a command giver's `self`. */
+    static commandContributions: CommandContributions = {
+      self: [
+        'platform/cmd/civics/court.yaml',
+        'platform/cmd/governance/office.yaml',
+        // ⭐ The Record (durable-record): innate to every citizen, as `office`
+        // is — every member may read it, as every member may verify (Art. VII
+        // §2). Its one act, `archive reset`, is the model's to refuse.
+        'platform/cmd/governance/archive.yaml',
+        'platform/cmd/system/committee.yaml',
+        'platform/cmd/system/mod.yaml',
+        'platform/cmd/system/conduct.yaml',
+        'platform/cmd/civics/government.yaml',
+      ],
+      peers: [],
+      environment: [],
+    };
+
+    /** See {@link Citizen.refreshModerates}. */
     async refreshModerates(): Promise<void> {
-      const host = this as unknown as ModeratedHost;
+      const host = this as unknown as CitizenHost;
       const moderates = await ModerationApi.moderates((this as unknown as Stuff).stuffId);
       if (host.getClientState<boolean>('moderates') === moderates) return;
       host.setClientState('moderates', moderates);
@@ -155,7 +197,7 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     moderationSubject(): ModerationSubject {
-      const host = this as unknown as ModeratedHost & Stuff;
+      const host = this as unknown as CitizenHost & Stuff;
       const user = host.getUser();
       const userId = user ? String((user as { _id?: unknown })._id ?? '') : '';
       const playerId = host.getPlayerId();
@@ -170,7 +212,7 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * See {@link Moderated.expressionRefusal}.
+     * See {@link Citizen.expressionRefusal}.
      *
      * @nothing no act in force covers where the expression lands, and the
      * node's mode admits it: it goes.
@@ -229,7 +271,7 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
       });
     }
 
-    /** See {@link Moderated.releaseHeld}. Run as this body's own command, so nothing compels it. */
+    /** See {@link Citizen.releaseHeld}. Run as this body's own command, so nothing compels it. */
     @CallSecurity(FromModerationLogic)
     async releaseHeld(commandText: string): Promise<void> {
       const self = this as unknown as Stuff;
@@ -246,7 +288,7 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * world's body may have none).
      */
     private accountCreatedAt(): number | null {
-      const user = (this as unknown as ModeratedHost).getUser() as (User & { createdAt?: Date | string }) | undefined;
+      const user = (this as unknown as CitizenHost).getUser() as (User & { createdAt?: Date | string }) | undefined;
       const made = user?.createdAt;
       if (made === undefined || made === null) return null;
       const ms = new Date(made).getTime();
@@ -267,12 +309,12 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * See {@link Moderated.beforeTraverse}. Chains any inner
+     * See {@link Citizen.beforeTraverse}. Chains any inner
      * `beforeTraverse` (combat's flee) AFTER its own say, so a barred door
      * costs no parting shot.
      */
     beforeTraverse(via: Exit): TraversalGuard {
-      const barred = this.placeBanAt(ModeratedMixin.farSideNode(via));
+      const barred = this.placeBanAt(CitizenMixin.farSideNode(via));
       if (barred !== null) {
         // The notice is the `moderation-banned-here` row's; this hook is
         // sync, so the crossing words it (`traverse`, D25).
@@ -288,7 +330,7 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
       return typeof inner === 'function' ? inner.call(this, via) : { ok: true };
     }
 
-    /** See {@link Moderated.onMoved}. Chains any inner `onMoved` witness first. */
+    /** See {@link Citizen.onMoved}. Chains any inner `onMoved` witness first. */
     onMoved(from: (Stuff & Container) | null, to: (Stuff & Container) | null): void {
       const sup = (Base.prototype as {
         onMoved?: (f: (Stuff & Container) | null, t: (Stuff & Container) | null) => void;
@@ -300,7 +342,7 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
       // After the move that brought it here has finished: the walk out is
       // a move of its own.
       void ModerationApi.enforcePlaceBan(bodyId).catch((err: unknown) => {
-        console.warn(`ModeratedMixin: could not put ${bodyId} out of a banned place:`, err);
+        console.warn(`CitizenMixin: could not put ${bodyId} out of a banned place:`, err);
       });
     }
 
@@ -343,5 +385,5 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
       return path && path.startsWith('/') ? new ModerationNode(`place:${path}`) : new ModerationNode('realm');
     }
   }
-  return ModeratedMixin;
+  return CitizenMixin;
 }

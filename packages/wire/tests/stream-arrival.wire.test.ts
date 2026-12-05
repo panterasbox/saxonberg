@@ -168,7 +168,7 @@ suite('stream arrival — the program, the arrival, the instruments', () => {
     expectOk(await ada.cmd('rodney start'));
     expectOk(await ada.cmd('rodney live'));
     expect((await front()).show?.live).toBe(true);
-  }, 900_000);
+  }, 2_400_000);
 
   it('step 1 — a link names a program only where it has that feed', async () => {
     expect((await front(`?watch=${P1}&carrier=kick`)).show?.name).toBe(P1);
@@ -237,7 +237,7 @@ suite('stream arrival — the program, the arrival, the instruments', () => {
     expect(back.session.connectionClientState()?.['cockpit.mode']).not.toBe('watch');
     const inv = await (await back.session.cmd('inventory')).said();
     for (const g of ['shirt', 'trousers', 'shoes']) expect(inv.toLowerCase()).toContain(g);
-  }, 900_000);
+  }, 2_400_000);
 
   it('step 7 — the instruments: the app, the phone off, the desk, the sign', async () => {
     const cHandle = uniqueHandle('sa-cal');

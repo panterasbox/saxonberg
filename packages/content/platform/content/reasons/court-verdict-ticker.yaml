@@ -1,0 +1,12 @@
+# The stream's ticker on each verdict of the realm's court (court D11) —
+# sent to every overlay. The requirements' transcript: "The stream's
+# ticker: `COURT · case 7 · Bea · mute in help varied to 7 days`". `who` is
+# the accused by handle once contested, else *a player* (G3: a case nobody
+# contested never names them).
+facts:
+  case: number
+  who: text
+  what: text
+  verdict: text
+says: "COURT · case {{ case }} · {{ who }} · {{ what }} {{ verdict }}"
+topic: system

@@ -1,0 +1,6 @@
+# Contesting (or pleading) a case already contested — the requirements'
+# transcript: "Case 7 is already contested."
+facts:
+  case: number
+says: "Case {{ case }} is already contested."
+topic: shell.error

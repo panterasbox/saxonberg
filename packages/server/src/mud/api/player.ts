@@ -126,6 +126,15 @@ export class PlayerApi {
     return logic().findAvatarByUserId(userId);
   }
 
+  /**
+   * ⭐ An account's live bodies — every one of its characters in the world
+   * now (moderation's notices and the court's are told to each). Empty
+   * when none of them is.
+   */
+  public static avatarsOfUser(userId: string): Avatar[] {
+    return logic().avatarsOfUser(userId);
+  }
+
   /** The connected, non-destroyed avatars — the `who` roster's source. */
   public static connectedAvatars(): Avatar[] {
     return logic().connectedAvatars();

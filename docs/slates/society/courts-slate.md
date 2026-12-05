@@ -1,5 +1,7 @@
 # Courts slate — the pool, the clerk, the case, and the `court` verb
 
+> **Maturity:** designed · 2026-12-03 (the moderation matter built in MR !774 → [court.md](../../subsystems/court.md); the fiction's courts are route 2)
+
 > **Status: UNBUILT** — no case object, no jury pool, no docket, no
 > courthouse. The substrate it rides ships: the harm-consent ledger with
 > derive-on-read crime ([accountability.md](../../subsystems/accountability.md)),
@@ -326,6 +328,46 @@ A scene, because the whole thing is one:
 8. A second, baseless filing by the officer against the showrunner is
    decided `not liable`; the officer's fee is forfeit and the mark lands
    on them.
+
+---
+
+# Reuse ledger for the plan (court build, 2026-12-03)
+
+For the court build (MR !774; its requirements and plan retired at its sweep, now [court.md](../../subsystems/court.md) and [votes.md](../../subsystems/votes.md)) — the moderation matter, the realm's court, and polls.
+Every row is one the plan must account for: reuse it, generalize it, or say why it is genuinely new.
+
+| concept the build needs | what already does it (shipped or designed) | reuse / generalize |
+|---|---|---|
+| the judge | `CompactApi.inJuryPool` — the founding pool of one (MR !766), asked in one place (`ModerationLogic.mayJudge`) | reuse: `court decide` asks it; nothing else may ask who the founder is (issue #198) |
+| a hold, a sentence, the line between them | `ModerationLogic.classify`, the `moderation.holdBackstop` / `sentenceOver` settings, `--for` / `--extend` / `--entry` amendments | reuse: a verdict amends the act's entry as the judge would; never a second sanction path |
+| the act a case is about | the append-only `moderation_events` record and its entry numbers (`mod entry <#>`) | reuse the entry as the case's subject; whether a case is its own collection or rows in this record is the plan's (P10/the document rubric) |
+| the appeal | `conduct appeal` → an `appeal` row in the `mod` queue, *awaiting a second reviewer*, undecidable (`mod dismiss` refuses it) | retire into `court contest`; open appeals migrate |
+| the evidence | a report's evidence lines (up to 20 from the reporter's record) and the act's cited line | reuse; the case shows what the act already recorded |
+| notices, at once or at sign-in | hiring's told-once rows (`owedHiringNotices`, `Avatar.enter`) and moderation's `owedNotices` (repeated while in force) | reuse hiring's told-once shape; api-normalization § 8.7 item 3 names the three *owed to this person* reads — do not add a fourth shape |
+| the public log and per-seat numbers | `conduct log`, `GET /api/moderation/log`, the web view — a frozen projection that never names the offender | generalize: add the case outcome and the seat's reversal rate to the projection, still nameless |
+| one vote per account | the Compact character / account key (governance.md: *the account's one vote*, a deferred ballot seam); `forum vote` is an up/down reaction, not a ballot | the poll is **genuinely new** (no poll, ballot or tally ships); key it on the account the governance seam names |
+| who may open a poll | the host — the program's pen (`requiresProgram`, livestream.md); a show moderator while clocked on (`clock` state, employment.md) | reuse both reads; no founder check |
+| the overlay | lower-third panels are rows (`content/lower-third-panels/`); the overlay ticker carries `stream-event` kinds (one today: a new player) | reuse: one panel row (Court Day), one event kind (a verdict) |
+| a staged hold end (drive step 9) | the moderation clock / the test world's clock seams | reuse; a tool the build owes if none stages a hold's end |
+| the fiction's court later | Odile and the Magistrate desk at the Terminus Registry; `Government/terminus-city`'s `magistrate` seat | untouched now; the same `court` verb later, with the courthouse's clerk affording `court file` |
+
+
+# Which court, and from where (court build review, 2026-12-04)
+
+The owner asked how jurisdictions play together once a city publishes an app.
+The design this slate's fiction courts build to:
+
+- **One `court` verb, never a jurisdiction prefix.** `terminus court plead 7`
+  would be three words deep. The jurisdiction is an option with a default:
+  `court --at terminus`. Bare `court` reads every court that reaches you,
+  each line labeled with its court; `--at` narrows it. Filing later is
+  `court file … --at <jurisdiction>`, defaulting to where you stand.
+- **Case numbers are unique across courts** (one record, one counter; the
+  case carries its court), so acting on a case never needs a jurisdiction.
+- **Reach:** the realm's court always reaches you (`CitizenMixin`, the
+  person's membership in the Compact; no app, nobody stranded). A fiction
+  court reaches you where you stand in its jurisdiction, or remotely through
+  that locality's app: [locality-app-slate](./locality-app-slate.md).
 
 ## ⭐⭐ Names, sealing, alts — and the staffing question it opened (2026-12-04) **[the owner; partly OPEN]**
 

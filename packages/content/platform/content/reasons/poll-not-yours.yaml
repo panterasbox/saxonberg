@@ -1,0 +1,6 @@
+# `poll end` by anyone but who asked it — the requirements' transcript:
+# "Poll 4 isn't yours to end."
+facts:
+  poll: number
+says: "Poll {{ poll }} isn't yours to end."
+topic: shell.error

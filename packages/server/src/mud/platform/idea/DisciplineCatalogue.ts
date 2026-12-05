@@ -178,6 +178,13 @@ export default class DisciplineCatalogue extends DisciplineCatalogueBase {
   }
 }
 
+/**
+ * The channel a row that states none is on: `Discipline`'s own initializer
+ * (`public channel = "skill"`), restated here because this reader never
+ * hydrates one. `DisciplineCatalogue.test.ts` pins the two equal.
+ */
+const DEFAULT_CHANNEL: DisciplineChannel = "skill";
+
 /** Coerce a string array from loosely-typed template data. */
 function stringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -216,12 +223,18 @@ function buildDescriptor(data: unknown): DisciplineDescriptor | null {
     stock?: unknown;
   };
   if (typeof d.key !== "string" || d.key.length === 0) return null;
-  if (!DISCIPLINE_CHANNELS.includes(d.channel as DisciplineChannel)) {
+  // ⚠ The catalogue reads the RAW row, never a hydrated Discipline, so it
+  // must apply the class's own default itself: a row states `channel` only
+  // when it is not `skill` (`Discipline.channel = "skill"`; arm D of
+  // `lint:row-repeats` cut the 87 restated `channel: skill` lines in
+  // agent-rows, and this read then dropped every one of those Disciplines).
+  const channel = d.channel === undefined ? DEFAULT_CHANNEL : d.channel;
+  if (!DISCIPLINE_CHANNELS.includes(channel as DisciplineChannel)) {
     return null;
   }
   return {
     key: d.key,
-    channel: d.channel as DisciplineChannel,
+    channel: channel as DisciplineChannel,
     label:
       typeof d.label === "string" && d.label.length > 0 ? d.label : d.key,
     description: typeof d.description === "string" ? d.description : "",

@@ -82,7 +82,7 @@ The twelfth seat, `archivist`: executive, founder-established, held by the found
 | `archive log` | every act, newest first, with who and why |
 | `archive reset <off\|dry-run\|enforce> "<reason>" [--at <hour>]` | **the Archivist's only in-game act** |
 
-`archive` is innate (`Persona`'s self contributions, beside `office`) and works while you are asleep. `archive reset` has
+`archive` is innate (`CitizenMixin`'s self contributions, beside `office` — on `Persona` until the court build moved the civic verbs) and works while you are asleep. `archive reset` has
 no validator: the model refuses it (`ArchiveApi.setReset` → `archive-not-archivist`, `archive-reason-required`,
 `archive-bad-hour`). The command writes `world.reset.mode`, `world.resetPolicy` (the reason, which is also the front door's
 notice) and `world.reset.hour`, each as the seat's own Tier C dial (`C:archivist`). It then re-arms the warden and records
