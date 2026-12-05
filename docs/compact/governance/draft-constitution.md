@@ -337,6 +337,9 @@ unamendable except by founding anew (Article X §4).
    for mere unpopularity — only for a named standard it violates, or by
    deliberate legislative sunset.
 
+8. **Independence.** The judiciary keeps its own record and its own rules of procedure, and no other branch may alter
+   either. Pay for judicial service may not be diminished while it is being served.
+
 > ⭐ **Applied to moderation (2026-11-10):** the mod committee is an Art. V §5 enforcement
 > institution that imposes **holds** (interim, reversible, the lightest measure that stops the
 > harm); a lasting deprivation is a **sentence** and needs a case under this article, and a hold
