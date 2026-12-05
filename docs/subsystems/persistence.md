@@ -1757,6 +1757,13 @@ a count) and for a hooked collection. Its consumers: the frame drain
 (record-layer.md), the three scoring passes (participation.md,
 renown.md), and the capture write (below).
 
+## `storeField` — a write with nothing loaded (mind build, 2026-12)
+
+`PersistableApi.storeField(scope, mixin, field, value)` is `storedField`'s write twin: one field of one mixin on a
+record, queued behind any write of that record in flight, with the record read again inside the queue. It throws when
+no record carries the mixin. Gated `FromMixin(Mixins.Equanimity)`: its one caller is a shade handing its person's
+meter back to their stored body ([mind.md](./mind.md)), because a shade persists nothing and the body is not loaded.
+
 ## History — the persistence model (2026-11-24)
 
 `origin/master..HEAD` on `build/persistence-model` (MR !654). The spine

@@ -405,6 +405,13 @@ gate:**
 people: `joules` feeds the object arm only, and the body arm's abstract
 `energy` token did not move.
 
+## The mind (mind build, 2026-12)
+
+`getComposureFactor()` multiplies in the caster's equanimity factor ([mind.md](./mind.md)) — a frayed mind is easier
+to pattern — and mana's coupled consumer carries the mind's mana factor as its `throttle` (¾ unsettled or frayed, ½
+ragged). `CastActivity` and `StudyActivity` declare `ExerciseActivity` (`exercise: null`), so a long cast begun frayed
+can lose the thread.
+
 ## Dials
 
 20 `magic.*` AppSettings: `castSecondsDefault` / `costDefault` /

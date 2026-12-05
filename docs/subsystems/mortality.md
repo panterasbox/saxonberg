@@ -1067,6 +1067,14 @@ nobody is playing that dies of neglect is reported once on its row's
 `content-error` channel (`errors`), naming the place (D16), and that is how
 the next gap in a post's supply is found.
 
+## The shade's mind (mind build, 2026-12)
+
+The shade carries the person's equanimity ([mind.md](./mind.md)): `mintShadeFrom`'s fork brings it in; the shade
+hands it back to the stored body on each change of word and at `onDestruct` (its first `onDestruct` since the reaping
+moved to the family), and `reembodyImpl` applies it in memory before its save. With no body, the shade's meter
+recovers on its own, unthrottled. A death is a shock to every mind in the place when the dead was a person, and to the
+dead's own animal or party companion either way.
+
 ## Pitfalls
 
 Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).

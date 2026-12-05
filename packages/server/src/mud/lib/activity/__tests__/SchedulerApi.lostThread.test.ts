@@ -7,7 +7,7 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { SchedulerApi, type Engagement } from '../../../api/scheduler';
+import { SchedulerApi, type Engagement, type DurativeActivity } from '../../../api/scheduler';
 import { WorldClockApi } from '../../../api/worldclock';
 import { AppApi } from '../../../api/app';
 import { StuffApi } from '../../../api/stuff';
@@ -43,16 +43,17 @@ async function makeRegistry(): Promise<void> {
 }
 
 /** A durative engagement that is NOT work — no `exercise` declared. */
-class Watching implements Engagement {
+class Watching implements DurativeActivity {
   engagementId = '';
   type = 'test-watching';
   startedAt = 0;
   cancelable = true;
   readonly slots: ReadonlySet<EngagementSlot> = new Set<EngagementSlot>(['attention']);
   readonly replaceableBy: readonly string[] = [];
+  readonly interruptibleBy: ReadonlySet<never> = new Set<never>();
   readonly duration = 7_200_000;
-  endedBy?: string;
-  constructor(public readonly actor: never) {}
+  endedBy?: Engagement['endedBy'];
+  constructor(public readonly actor: Engagement['actor']) {}
   onStart(): void {}
   onComplete(): void { this.endedBy = 'completed'; }
   onAbort(): void {}
@@ -97,9 +98,9 @@ describe('SchedulerRegistry — losing the thread', () => {
     const c = carve(2 * HOUR_MS);
     SchedulerApi.start(c.step);
     WorldClockApi._advanceForTesting(HOUR_MS - 1);
-    expect(c.step.endedBy).toBeUndefined();
+    expect((c.step as unknown as Engagement).endedBy).toBeUndefined();
     WorldClockApi._advanceForTesting(1);
-    expect(c.step.endedBy).toBe('lost-the-thread');
+    expect((c.step as unknown as Engagement).endedBy).toBe('lost-the-thread');
     expect(c.done()).toBe(false);
     expect(lines).toContain('You lose the thread and stop.');
   });

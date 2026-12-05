@@ -13,6 +13,8 @@ import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { WorldClockApi } from '../../../api/worldclock';
+import DispositionEntry from '../../../lib/trait/DispositionEntry';
+import { DISPOSITION_AXES } from '../../../lib/trait/Disposition';
 import { PersistApi } from '../../../api/persist';
 import { DocumentApi } from '../../../api/document';
 import { CraftingApi } from '../../../api/crafting';
@@ -264,6 +266,8 @@ export interface AfflictReport {
  */
 export interface BodyReport {
   readonly body: string;
+  /** The body's runtime id — a drive's handle for `#<id>` and an eval (mind W6). */
+  readonly id: string;
   readonly species: string | null;
   readonly stage: string | null;
   readonly sex: string | null;
@@ -306,6 +310,15 @@ export interface ReserveReport {
   readonly body: string;
   readonly key: string;
   readonly pct: number;
+}
+
+/** What `testharness trait` seeded (mind W6). */
+export interface TraitReport {
+  readonly body: string;
+  readonly axis: string;
+  readonly valence: number;
+  /** The lean's band now (`unformed` · `defined` · `entrenched`). */
+  readonly band: string;
 }
 
 /** What a `testharness body-wound` / `body-sever` landed. */
@@ -616,6 +629,7 @@ export class TestHarnessLogic extends ApiLogic {
       .map((t) => ({ type: t.type, site: t.site, severity: t.severity, mechanism: t.mechanism ?? null }));
     const report: BodyReport = {
       body: body.getPresentation(),
+      id: body.stuffId,
       species: organism?.getSpecies()?.getTemplatePath() ?? null,
       stage: organism?.getLifeStage() ?? null,
       sex: organism?.getSex() ?? null,
@@ -704,6 +718,31 @@ export class TestHarnessLogic extends ApiLogic {
       pct: Math.round((body.equanimityLevelPct() ?? 0) * 10) / 10,
       band: body.equanimityBand(),
     };
+  }
+
+  /** See {@link TestHarnessApi.seedTrait}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async seedTrait(handle: string, axis: string, valence: number): Promise<TraitReport> {
+    const body = await this.bodyByHandle(handle, 'trait');
+    if (!MixinApi.isDispositioned(body)) throw new Error(`testharness trait: '${body.getPresentation()}' has no traits`);
+    if (!DISPOSITION_AXES.some((a) => a.key === axis)) {
+      throw new Error(`testharness trait: '${axis}' is not an axis — ${DISPOSITION_AXES.map((a) => a.key).join(', ')}`);
+    }
+    if (!(Number.isFinite(valence) && valence !== 0 && Math.abs(valence) <= 100)) {
+      throw new Error(`testharness trait: a valence is a signed number up to 100 (got ${valence})`);
+    }
+    const owner = body.getIdentityPath();
+    if (!owner) throw new Error(`testharness trait: '${body.getPresentation()}' has no durable identity`);
+    const entry = new DispositionEntry();
+    entry.owner = owner;
+    entry.kind = 'claim';
+    entry.when = WorldClockApi.getNow().rawValue();
+    entry.disposition = axis;
+    entry.valence = valence;
+    entry.archetype = 'test-harness';
+    await entry.save();
+    const est = await body.traitPosition(axis);
+    return { body: body.getPresentation(), axis, valence, band: est.band };
   }
 
   /** See {@link TestHarnessApi.setReserve}. */

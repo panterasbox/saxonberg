@@ -1113,6 +1113,13 @@ AppSettings. Content: the `steel-spear`/`steel-warhammer`/`steel-flail`/
 `steel-sword`/`steel-shield`/`leather-whip` arms (in `/stuff/thing/arms/`) + the
 `sidearm` biped slot.
 
+## The mind's edge (mind build, 2026-12)
+
+`Sharpness`'s `g(composure)` is filled: `CombatLogic.sharpnessFor` passes the fighter's equanimity factor
+([mind.md](./mind.md)) — `0.95 · 0.85 · 0.7` unsettled · frayed · ragged — memoized with the rest, so the word at
+the fight's start sets the edge and a fright mid-fight does not re-dull it. An ambushed defender takes a fright.
+`Morale` does not read the meter (a deferred seam).
+
 ## Deferred
 
 Named at their sites; nothing inherited:

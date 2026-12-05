@@ -212,6 +212,21 @@ subcommands:
       - name: amount
         type: string
         required: false
+  trait:
+    controller: /platform/idea/cmd/system/TestHarnessTraitController
+    description: "Seed a trait lean as authored evidence: `trait <body> <axis> <valence>` (boldness 90, generosity -60) — a claim, as a dossier writes"
+    args:
+      - name: target
+        type: object
+        required: true
+        scope: ["reachable", "online"]
+        requires: VitalsMixin
+      - name: condition
+        type: string
+        required: true
+      - name: amount
+        type: string
+        required: true
   reserve:
     controller: /platform/idea/cmd/system/TestHarnessReserveController
     description: "Set one of a body's reserves to a level: `reserve <body> <key> <0-100>` (satiation, hydration, sleep, mana, alcohol-tolerance, …)"

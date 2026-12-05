@@ -35,6 +35,7 @@ import {
   type PurgeReport,
   type MindReport,
   type ReserveReport,
+  type TraitReport,
 } from '../platform/idea/api/TestHarnessLogic';
 import type { WeatherPinMode } from '../lib/weather/WeatherType';
 import { fileURLToPath } from 'url';
@@ -58,6 +59,7 @@ export type {
   PurgeReport,
   MindReport,
   ReserveReport,
+  TraitReport,
 };
 
 const LOGIC_PATH = '/platform/idea/api/test-harness';
@@ -265,6 +267,19 @@ export class TestHarnessApi {
   public static setMind(body: string, level: string | null): Promise<MindReport> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'setMind', () =>
       logic().setMind(body, level), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * Seed a trait lean as authored evidence (mind W6) — a `claim` row in the
+   * body's disposition ledger, the row a dossier writes at mint. The ledger's
+   * own door (`seedTraitClaims`) is the body's alone; a test world stages
+   * the same evidence here.
+   */
+  @TestOnly('In a test world, seed a lean with `testharness trait <body> <axis> <valence>`.')
+  public static seedTrait(body: string, axis: string, valence: number): Promise<TraitReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'seedTrait', () =>
+      logic().seedTrait(body, axis, valence), { acting: { system: 'test-harness' } },
     );
   }
 

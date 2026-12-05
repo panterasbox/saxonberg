@@ -578,6 +578,15 @@ NPC, which has no spine. `heritage()` is the seam for parents, who do not exist 
 imposes on it until the mind build ([mind-slate](../slates/engine/mind-slate.md)).
 
 
+## The mind (mind build, 2026-12)
+
+`CoupledConsumer` gained `throttle?` — a consumer's own rate, multiplied beside the body-wide throttles. Equanimity
+([mind.md](./mind.md)) rides the chain as a third consumer with no fuel cost and the mind's throttle (hunger, pain,
+cold, filth, a drunk night); mana's consumer carries the mind's mana factor. Endurance's gain is unchanged. The
+mouthful is the palate's: `Palate.takeMouthful(food)` is the one read `eat` and `drink` take (it replaced
+`Eating.readBeforeEating`), and `drink` now words the liking as `eat` does; a mind takes an afterglow from a liked one
+and relief from each swallow of ethanol (`routeIntake`).
+
 ## Lead arrives (paint build, 2026-10-31)
 
 Every lead dose and leach in the shipped rows named the Condition
