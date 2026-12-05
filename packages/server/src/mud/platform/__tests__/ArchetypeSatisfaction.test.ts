@@ -37,7 +37,7 @@ import { Archetype } from '../../lib/archetype/Archetype';
 import Vat from '../thing/Vat';
 import YAML from 'yaml';
 import Locale from '../place/Locale';
-import Chair from '../thing/Chair';
+import Furniture from '../thing/Furniture';
 import Oven from '../thing/Oven';
 import Good from '../thing/Thing';
 import UnboundedReceptacle from '../thing/UnboundedReceptacle';
@@ -143,8 +143,8 @@ function put(item: Stuff, where: Stuff): void {
     where as unknown as Stuff & Container,
   );
 }
-function bed(quality = 2.0): Chair {
-  const b = makeStuff(() => new Chair());
+function bed(quality = 2.0): Furniture {
+  const b = makeStuff(() => new Furniture());
   b.setStaticSlots([
     { name: 'lie:1', accepts: 'SlottableMixin', capacity: 1, postures: ['lie', 'sit'] },
   ]);
@@ -152,8 +152,8 @@ function bed(quality = 2.0): Chair {
   b.setShortDescription('a bed');
   return b;
 }
-function seat(): Chair {
-  const c = makeStuff(() => new Chair());
+function seat(): Furniture {
+  const c = makeStuff(() => new Furniture());
   c.setStaticSlots([
     { name: 'sit:1', accepts: 'SlottableMixin', capacity: 1, postures: ['sit'] },
   ]);

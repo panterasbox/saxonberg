@@ -17,7 +17,6 @@ data:
   shortDescription: salt spring
   keywords: [spring, "salt spring", water, pool, seep, crust]
   register: definite
-  fixedInPlace: true
   # ⚠ `mass: 0` reads to `lint:mass` as UNSTATED, which is the right
   # reading: a matter row that weighs nothing is a row nobody has
   # decided about. A spring is a pool and a crusted rim, and it is what

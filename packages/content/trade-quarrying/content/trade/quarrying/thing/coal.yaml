@@ -1,7 +1,7 @@
 # Coal — ⭐ **a domestic fuel, and a warning about iron.**
 #
-# ⚠⚠ **It is a `Firewood`, not a `Lump`**, and that is the whole point: a
-# `Firewood` is `Combustible(Thermal(Reserved(Thing)))`, so coal **lights**
+# ⚠⚠ **It is a `Fuel`, not a `Lump`**, and that is the whole point: a
+# `Fuel` is `Combustible` over `Thermal` and `Reserved`, so coal **lights**
 # (`light coal`), it holds a fuel reserve that burns down, and it drops into
 # every `category: fuel` recipe slot in the game. The material does the rest
 # of the work: `fuel` gets it into the slot, `carbon` passes the charcoal
@@ -10,7 +10,7 @@
 # ⭐ So coal relieves the hearth and the kiln, iron keeps needing charcoal off
 # a coppice somebody tends, and the energy transition stays available to be
 # told as the epoch step it is. Coal → coke is `metal-chain-slate`'s.
-class: /platform/thing/Firewood
+class: /platform/thing/Fuel
 data:
   keywords: [coal, lump, "sea-coal"]
   shortDescription: lump of coal
@@ -19,3 +19,6 @@ data:
     It smells faintly of the pit.
   _materialPath: /stuff/idea/material/mineral/coal
   mass: 6
+  # ⭐ Bone dry: a mineral holds no water of its own. `Fuel` carries a water
+  # state (thing-rows D12), and with no seed it would read as-cut.
+  dryness: 1

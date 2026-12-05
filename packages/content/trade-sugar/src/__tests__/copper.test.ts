@@ -24,7 +24,7 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import Copper from '../thing/Copper';
+import SugarCopper from '../thing/SugarCopper';
 
 function material<M extends Material>(
   make: () => M,
@@ -44,9 +44,9 @@ let water: Material;
 let rawSugar: Material;
 let quicklime: Material;
 
-function copperOfWater(litres: number): Copper {
+function copperOfWater(litres: number): SugarCopper {
   const room = makeStuff(() => new Place());
-  const c = makeStuff(() => Object.assign(new Copper(), { boilsTo: '/trade/sugar/idea/material/raw-liquor', skimsTo: '/trade/sugar/idea/material/skimmings' }) /* its row's fields (load-on-use W8) */);
+  const c = makeStuff(() => Object.assign(new SugarCopper(), { boilsTo: '/trade/sugar/idea/material/raw-liquor', skimsTo: '/trade/sugar/idea/material/skimmings' }) /* its row's fields (load-on-use W8) */);
   c.setBulkMaterial('interior', water);
   c.setBulkAmount('interior', Quantity.of(litres, 'L'));
   ContainmentApi.move(c, room);
@@ -62,8 +62,8 @@ function lump(mat: Material, kg: number): Provision {
   });
 }
 
-const bandOf = (c: Copper): string => c.getBulkPayload('interior')?.grade ?? '';
-const purityOf = (c: Copper): number => c.getBulkPayload('interior')?.purity ?? NaN;
+const bandOf = (c: SugarCopper): string => c.getBulkPayload('interior')?.grade ?? '';
+const purityOf = (c: SugarCopper): number => c.getBulkPayload('interior')?.purity ?? NaN;
 const flush = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
 describe('the sugar copper', () => {
@@ -102,7 +102,7 @@ describe('the sugar copper', () => {
 
   it('a dry copper refuses the block', () => {
     const room = makeStuff(() => new Place());
-    const c = makeStuff(() => Object.assign(new Copper(), { boilsTo: '/trade/sugar/idea/material/raw-liquor', skimsTo: '/trade/sugar/idea/material/skimmings' }) /* its row's fields (load-on-use W8) */);
+    const c = makeStuff(() => Object.assign(new SugarCopper(), { boilsTo: '/trade/sugar/idea/material/raw-liquor', skimsTo: '/trade/sugar/idea/material/skimmings' }) /* its row's fields (load-on-use W8) */);
     ContainmentApi.move(c, room);
     expect(c.canAddContainable(lump(rawSugar, 20) as never).ok).toBe(false);
     expect(c.canAddContainable(makeStuff(() => new Good()) as never).ok).toBe(false);

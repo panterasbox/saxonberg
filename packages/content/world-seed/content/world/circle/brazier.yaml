@@ -1,4 +1,4 @@
-# The circle brazier — the practicum's banked brazier (a lit Campfire)
+# The circle brazier — the practicum's banked brazier (a lit Brazier)
 # with its own words: authored light, so the place is never pitch dark
 # whatever the sky is doing.
 extends: /world/practicum/brazier

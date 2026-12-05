@@ -1,7 +1,7 @@
 # The kettle arch — an open kettle over its own fire, the old way (sugar
 # D17). ⭐ Only three-tenths of the fire reaches the kettle; the rest goes
 # up the stack. That is why it eats wood, and why the train was built.
-class: /platform/thing/Oven
+class: /platform/thing/Hearth
 data:
   # ⚠ Not "kettle arch": `kettle` must name the KETTLES on this floor —
   # the miller's `pour tub into kettle` bound this arch first and was

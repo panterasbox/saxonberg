@@ -28,6 +28,9 @@ import { WATERCOURSE_CATALOGUE_PATH } from '../idea/WatercourseCatalogue';
 const HydroStationBase = PowerSourceMixin(ControlStructure);
 
 export default class HydroStation extends HydroStationBase {
+  // A works on the line: the turbine house stands where the water drops.
+  public override fixedInPlace = true;
+
   /** The flow passing its reach at `nowS`, m³/s, or `null` when no reach reads. */
   private async flowNow(nowS: number): Promise<number | null> {
     const reach = this.getReachRef();

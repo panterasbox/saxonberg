@@ -2,7 +2,7 @@
 # the back: what is in it is PACKED (take it off to get at it). Its
 # straps take things clipped `from` them. A purchase — nobody starts
 # with one.
-class: /platform/thing/equipment/Pack
+extends: /stuff/thing/pack
 data:
   shortDescription: canvas rucksack
   keywords: [rucksack, pack, canvas, "canvas rucksack"]
@@ -11,7 +11,4 @@ data:
     a drawstring neck under a buckled lid.
   _materialPath: /stuff/idea/material/textile/canvas
   mass: 1.8
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [back]
-  placements: [/platform/placements/from]
   dimensions: { width: 0.4, depth: 0.28, height: 0.6 }

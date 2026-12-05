@@ -3,7 +3,7 @@
 # frame's bill names eight of them, and salvage gets few back (a peg
 # driven out is a peg split). Which is why somebody carves pegs for a
 # living.
-class: /platform/thing/Timber
+extends: /stuff/thing/riven-timber
 data:
   shortDescription: oak peg
   keywords: [peg, pegs, pin, trenail, treenail]
@@ -11,5 +11,4 @@ data:
     A finger-length pin of hard wood, shaved to eight sides and tapered so it draws tighter the further it is driven.
   _materialPath: /stuff/idea/material/wood/oak
   mass: 0.03
-  constructionForm: riven
   quantity: 1

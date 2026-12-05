@@ -1,14 +1,12 @@
 # Mittens — knitted, the fingers together (cast-in-winter W3). Warmer than
 # gloves of the same wool, because one mitten has less skin to lose
 # through than five fingers do.
-class: /platform/thing/equipment/Garment
+extends: /stuff/thing/handwear
 data:
   shortDescription: pair of wool mittens
   keywords: [mittens, "wool mittens", wool, knit]
   longDescription: >
     A pair of thick knitted mittens with long cuffs, joined by a cord.
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [hands]
   _materialPath: /stuff/idea/material/textile/wool
   constructionForm: /platform/fabrics/knit
   mass: 0.1

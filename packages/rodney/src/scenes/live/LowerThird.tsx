@@ -113,6 +113,7 @@ function Crawl({ items }: { items: string[] }) {
       <div
         ref={ref}
         key={text}
+        data-testid="crawl"
         style={{
           position: 'absolute',
           top: 0,

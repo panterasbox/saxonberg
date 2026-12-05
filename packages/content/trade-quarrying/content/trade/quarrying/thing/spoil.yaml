@@ -6,7 +6,7 @@
 # ratio is without anybody printing one.
 #
 # It stacks, so twenty loads read as one heap.
-class: /trade/quarrying/thing/Lump
+class: /platform/thing/Lump
 data:
   keywords: [spoil, drift, waste, muck]
   shortDescription: load of spoil

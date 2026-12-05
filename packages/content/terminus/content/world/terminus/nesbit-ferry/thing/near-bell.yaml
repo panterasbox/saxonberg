@@ -1,6 +1,6 @@
 # The ferry bell on the city side (the river build, D31): ring it and the
 # ferryman, if she is across, brings her over.
-class: /trade/diving/thing/SignalBell
+class: /platform/thing/Bell
 data:
   shortDescription: ferry bell
   keywords: [bell, "ferry bell", post]

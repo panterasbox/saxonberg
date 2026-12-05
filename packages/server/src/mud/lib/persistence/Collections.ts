@@ -45,6 +45,11 @@ export enum Collections {
    * rather than claimed.
    */
   AuthoringEvents = 'authoring_events',
+  /**
+   * The ballots of an open vote: one row per account per vote, deleted when a
+   * vote closed by an act ends.
+   */
+  Ballots = 'ballots',
   /** The materialized account registry and balance — a cache over the ledger. */
   BankAccounts = 'bank_accounts',
   /** The money system of record. Every movement of money, append-only. */
@@ -78,6 +83,11 @@ export enum Collections {
   ContractEvents = 'contract_events',
   /** Work-contract current state: one row per gig, from posting to settlement. */
   Contracts = 'contracts',
+  /**
+   * The realm's court: one row per case — one question put to the court about
+   * one moderation act, and where it stands.
+   */
+  CourtCases = 'court_cases',
   /**
    * The pools an unidentified magic item draws its appearance from — one bank
    * per item class.
@@ -198,6 +208,11 @@ export enum Collections {
   TwitchProfiles = 'twitch_profiles',
   /** One row per human account — the identity every character hangs off. */
   Users = 'users',
+  /**
+   * Votes: one row per question put to a vote — the question, its answers, and
+   * its totals once it ends.
+   */
+  Votes = 'votes',
   /** The encyclopedia's current page state — one row per article. */
   Wiki = 'wiki',
   /**

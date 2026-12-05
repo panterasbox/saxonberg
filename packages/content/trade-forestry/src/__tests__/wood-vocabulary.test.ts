@@ -167,12 +167,14 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
     // The recipe slot says `category: wood, minGrade: poor`; craft-resolve
     // matches a slot's category against the input material's `category`
     // OR its `tags` (CraftingLogic), and an ungraded item reads `fair`.
-    // So a plain Thing made of any wood in this vocabulary satisfies it —
-    // no Crafted stamp, no grade, no forestry-specific rule anywhere.
+    // So a length made of any wood in this vocabulary satisfies it — no
+    // grade on the row, no forestry-specific rule anywhere. ⭐ It is a
+    // `Timber` (thing-rows W6): converted wood is stock to the gather by its
+    // seasoning axis, though it carries a maker's mark.
     const timber = YAML.parse(
       readFileSync(join(CONTENT, 'trade-forestry', 'content', 'trade', 'forestry', 'thing', 'timber.yaml'), 'utf8'),
     ) as { class: string; data: { _materialPath: string; gradeBand?: string } };
-    expect(timber.class).toBe('/platform/thing/Good');
+    expect(timber.class).toBe('/platform/thing/Timber');
     expect(timber.data._materialPath).toMatch(/^\/stuff\/idea\/material\/wood\//);
     expect(timber.data.gradeBand).toBeUndefined();
     const recipe = YAML.parse(

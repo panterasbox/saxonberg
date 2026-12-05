@@ -9,13 +9,13 @@
 # it does.** An earlier cut of this file promised a living fixture on a
 # biological replacement cycle — *"it dies"*, *"somebody has been trimming
 # the dead ones out"* — and none of it was implemented: this is a
-# `PortableLight`, not a `Plant`, and the fungus-farmer that prose implied
+# `ColdLight`, not a `Plant`, and the fungus-farmer that prose implied
 # does not exist. Making it real needs `LightSourceMixin(Plant)` in a
 # fungiculture trade pack, and that is a build (see
 # `docs/slates/world/authored-vs-procedural-slate.md`). Until then the
 # honest thing is a light that works, described as a light that works.
 #
-# ⚠ It is a `PortableLight` and not a `Lamp`: `Lamp` is the street
+# ⚠ It is a `ColdLight` and not a `Lamp`: `Lamp` is the street
 # lamppost with a dusk/dawn schedule, and a mine has no dusk. A niche of
 # fungus is simply a light source that is on — and it is technically
 # carryable, which is correct and funny: you can absolutely pull a bed of
@@ -25,7 +25,7 @@
 # clear the archetype's 20 lux threshold and see what you are doing;
 # ⚠ nowhere near `bright`, which is why you cannot judge grade by eye
 # down here and why the Assay Shed is a surface room.
-class: /platform/thing/equipment/PortableLight
+class: /platform/thing/ColdLight
 data:
   shortDescription: bed of glowcap in a niche
   keywords: [glowcap, niche, fungus, light, bed]

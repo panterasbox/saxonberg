@@ -137,7 +137,7 @@ switch, no closed enum.
 
 `FoldableMixin` (`lib/slot/Foldable.ts`) is a two-state fold/unfold
 capability for collapsible furniture — a folding camp chair, a card
-table, a cot. Composed onto a posture-bearing host (a `Chair`), a
+table, a cot. Composed onto a posture-bearing host (a `Furniture`), a
 **folded host refuses its posture-bearing slots**: you can't sit on a
 folded chair. The gate is **Part 0.5 of `canOccupy`** — it fires only
 when the host `isFoldable`, is currently folded, and the slot is
@@ -174,10 +174,10 @@ makes folding sayable.* The views' own `requires: FoldableMixin` narrows
 the target at the binder, so the affordance claims nothing about chairs
 that do not fold, and `lint:reachability` refuses the old state. `FoldController` additionally refuses to fold a
 host whose slots are occupied — you can't fold a chair someone is
-sitting on. The concrete host is `FoldingChair` (`obj/FoldingChair.ts`
-= `Chair` + `Foldable`, its own file so seeds resolve it by path); it
+sitting on. The concrete host is `FoldingFurniture` (`platform/thing/FoldingFurniture.ts`
+= `Furniture` + `Foldable`, its own file so seeds resolve it by path); it
 seeds **deployed** (`folded: false`). See [posture.md](./posture.md) for
-the `Chair`/`sit` posture-slot side this gates.
+the `Furniture`/`sit` posture-slot side this gates.
 
 ## Capacity
 
@@ -513,7 +513,7 @@ question has no query to fall back on.
 
 **Foldable landed** in the University Avenue crossing build
 (`feature/university-avenue-crossing`, commits `ab0867ba` Phase 1B–1D),
-introducing the two-state fold/unfold capability, the `FoldingChair`
+introducing the two-state fold/unfold capability, the `FoldingFurniture`
 host, and the `device`-category `fold`/`unfold` verbs. The camp chair —
 the crossing guard's relief's chair, seeded deployed and never folded in
 practice ("Gus never folds it" is behavior over a real capability, per

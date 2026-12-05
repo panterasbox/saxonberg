@@ -40,6 +40,12 @@
  * next reader can see the question was actually asked rather than the
  * snapshot blessed.
  *
+ * **Court (2026-12-03).**
+ *   - `Case.*`, `Poll.*` and `Ballot.*` — level 0. Out-of-fiction records
+ *     (`court_cases`, `votes`, `ballots`); nothing in them is discovered
+ *     by playing. Who may READ a case's name or private evidence is the
+ *     court's projection (court.md, G3/G4); a ballot's voter is a salted hash
+ *     no Api returns, and ballots are deleted when the poll ends (D8).
  * **Hiring (2026-12-01).**
  *   - `Hire.*` — level 0. An out-of-fiction record (`hires`: an application
  *     or an appointment); nothing in it is discovered by playing, so there is
@@ -142,6 +148,8 @@
  *     house whose doorman keeps the door, which the doorman says himself;
  *     `Copper.copperLit` / `.heatsToK` — level 0: a copper's steam and the
  *     heat of what you draw from it are what anyone standing there feels.
+ *     (Retired by thing-rows W5: the copper's fire is a `Burner`'s now, and
+ *     its fields are the burner's.)
  *   - Retired: `HygieneMixin.washedAt` — the hands clock, deleted;
  *     `DressingMixin.dressingQuality` — authored, now derived from the
  *     dressing's clean tier (a row could claim a sterile bandage).

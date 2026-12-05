@@ -6,7 +6,7 @@
 # ⚠ The shield's bill wants this line read as a `hide` covering; a leaf
 # part row has no construction axis to carry that (no kernel leaf class
 # composes it), so the line's resistance is the leather's own.
-class: /platform/thing/Tool
+class: /platform/thing/Part
 data:
   keywords: [hide-face, "hide face", "shield face", facing]
   shortDescription: shield face of hide
@@ -14,5 +14,4 @@ data:
     A round of stiff tanned hide a little wider than a shield, its edge
     pierced all round for stitching over the rim.
   mass: 1.0
-  capabilities: []
   _materialPath: /stuff/idea/material/organic/leather

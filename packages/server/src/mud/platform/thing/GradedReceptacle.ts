@@ -59,17 +59,19 @@ function verdictAugmenter(text: string, host: Stuff, viewer: Stuff): string {
 // cooling. What composing it CLAIMS is that a graded receptacle has a
 // temperature, and every one of them should: a bottle in a cellar is
 // cold, and a bottled ale's freshness gauge has been reading a default
-// holder temperature until now. `Bottle` composes `SealableMixin`, so a
+// holder temperature until now. `Package` composes `SealableMixin`, so a
 // corked one also picks up the `vacuum` barrier and its hours-long tau —
 // the Flask rule, and correct.
 //
-// ⚠ `VesselKindMixin` is deliberately NOT added here: `Bottle` already
+// ⚠ `VesselKindMixin` is deliberately NOT added here: `Package` already
 // wraps it, and a double composition is the bug.
 const GradedReceptacleBase = ThermalMixin(
   BrandedMixin(CraftedMixin(BulkableMixin(Good))),
 );
 
 export default class GradedReceptacle extends GradedReceptacleBase {
+  public override interiorBulk = true;
+
   static markupAugmenters: MarkupAugmenter[] = [verdictAugmenter];
 
   // TS re-surface of the inner GradedMixin's members — present at

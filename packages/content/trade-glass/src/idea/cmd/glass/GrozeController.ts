@@ -4,7 +4,7 @@
  * dust (lost below the Scrap floor — not recoverable), and marks the sheet
  * grozed. An easy cold-shop act.
  *
- * ⭐ I/O over the sheet's own cut (`Sheet.grozePlan` — a host
+ * ⭐ I/O over the sheet's own cut (`GlassSheet.grozePlan` — a host
  * method, one host; controller-liquidity D14): the pliers are this verb's to find; how much
  * glass comes off (`glass.cold.grozeKg`) is the sheet's.
  */
@@ -12,7 +12,7 @@
 import { ManualBuildController } from "@saxonberg/server/mud/platform/idea/cmd/crafting/ManualBuildController";
 import type { CommandContext, CommandModel } from "@saxonberg/server/mud/api/command";
 import type { MqlOneResult, MqlManyResult } from "@saxonberg/server/mud/api/mql";
-import Sheet, { type GlassCutRefusal } from "../../../thing/Sheet";
+import GlassSheet, { type GlassCutRefusal } from "../../../thing/GlassSheet";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import { Mml } from "@saxonberg/server/mud/api/mml";
 
@@ -25,7 +25,7 @@ export default class GrozeController extends ManualBuildController<GrozeModel> {
   async execute(model: GrozeModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
     const sheet = model.sheet?.stuff ?? null;
-    if (!(sheet instanceof Sheet)) {
+    if (!(sheet instanceof GlassSheet)) {
       this.declineStep(context, Mml.compose`Groze what? You need a sheet of glass.`, "no-sheet");
       return;
     }

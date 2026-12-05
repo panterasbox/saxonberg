@@ -43,7 +43,7 @@ import { ToolMixin } from '../../../lib/craft/Tool';
 import { ManualBuildMixin } from '../../../lib/craft/ManualBuild';
 import { CraftedMixin } from '../../../lib/craft/Crafted';
 import Ingot from '../../../platform/thing/Ingot';
-import Forge from '../../../platform/thing/Forge';
+import Firebox from '../../../platform/thing/Firebox';
 import Oven from '../../../platform/thing/Oven';
 import Chest from '../../../platform/thing/Chest';
 import WaterFixture from '../../../platform/thing/WaterFixture';
@@ -203,9 +203,9 @@ function loadPackMaterial(rel: string, platform = false): Material {
   }, `${platform ? '/platform' : '/stuff'}/idea/material/${rel}`) as unknown as Material;
 }
 
-function makeForge(lit: boolean, bellows = false): Forge {
+function makeForge(lit: boolean, bellows = false): Firebox {
   return makeStuff(() => {
-    const f = new Forge();
+    const f = new Firebox();
     f.setBurnTemperatureK(1300);
     f.setBellowsMultiplier(1.6);
     // ⭐ A charge in the bed, not a percentage of nothing.
@@ -414,7 +414,7 @@ describe('the venue menus', () => {
     expect(build.peers).not.toContain('trade/hospitality/cmd/crafting/mix.yaml');
 
     // `heat` is the furnace's — the fire is the instrument.
-    expect(Forge.commandContributions.peers).toContain(
+    expect(Firebox.commandContributions.peers).toContain(
       'platform/cmd/crafting/heat.yaml',
     );
 

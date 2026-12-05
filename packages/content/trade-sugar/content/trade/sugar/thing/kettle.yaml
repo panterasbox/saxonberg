@@ -1,7 +1,7 @@
 # A boiling-house kettle — a big open copper the cane juice is boiled down
 # in, set on the train or the kettle arch. The same liquor, curve and
 # arrows as the Terminus copper's (sugar D1), from much further down.
-class: /trade/sugar/thing/Copper
+class: /trade/sugar/thing/SugarCopper
 data:
   # What this vessel makes of its charge (load-on-use W8: content, not code).
   boilsTo: /trade/sugar/idea/material/raw-liquor

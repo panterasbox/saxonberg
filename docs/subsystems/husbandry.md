@@ -472,7 +472,7 @@ the game-day. And **one skipped day is recoverable at every rung above
 > ⚠ **Superseded 2026-11-24 (persistence-model D3): a `Plant` keeps no
 > record of its own** — it rides its container (a pot's or bed's slotted
 > slice, a place's contents), so a plant in a plain bed in a staged park
-> restages, and the same row in a `PermanentBed` or on a kept tract is as
+> restages, and the same row in a `KeptGardenBed` or on a kept tract is as
 > left. The text below describes the shape it had until then.
 >
 > **A `Plant` owned its own persistence record**, keyed per instance, and
@@ -611,11 +611,9 @@ pot` as readily as `water the lily`.
 > transfer into it drains straight through to the floor. Pots and the soil
 > sack use the default `liquidTight`.
 
-> ⚠ **The footlocker is not a dark place.** A `Footlocker` is a plain
-> `Vessel` with no lid to close, so the light sample climbs past it and it
-> reads exactly as bright as the room. **Room-to-room placement carries the
-> light axis** (the dim corridor is the shipped darker place); a closed
-> `Sealable` container would also work, and the model supports it.
+> ⚠ **The footlocker is not where a plant goes.** It is a `Chest` (thing-rows
+> W4) — it has a lid and starts shut. **Room-to-room placement carries the
+> light axis** (the dim corridor is the shipped darker place).
 
 ---
 
@@ -852,7 +850,7 @@ crop's yield was `area × rate × ratio`, so nitrogen, water and manure set
 only the grade, and a field sown twice as thick gave twice the crop.
 
 **Seed.** A crop whose harvest is its planting stock is a
-`PlantableCrop` (`PlantableMixin(Crop)`) that names its `growsIntoPath`:
+`SeedCrop` (`PlantableMixin(Crop)`) that names its `growsIntoPath`:
 threshed wheat and barley, and cut cane. `plant` takes the sack off the
 harvest exactly as it takes a bought sack of seed, so *eat it or sow it*
 is a decision made with one good, and a farm's shelf is a seed seller at

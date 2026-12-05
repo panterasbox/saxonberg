@@ -1,12 +1,9 @@
 # The house barm — the brewer's kept ale culture, alive in its jar
 # (D14): pitched by pour, fed with wort, kept out of the sun.
-class: /platform/thing/Vat
+extends: /stuff/thing/culture-jar
 data:
   shortDescription: jar of barm
   keywords: [jar, barm, culture]
   longDescription: A wired glass jar of tan, bready sediment — the house yeast.
-  category: culture-jar
-  interiorBulk: true
-  interiorCapacity: 2
   interiorMaterial: /trade/brewing/idea/material/ale-lees
   interiorAmount: 1

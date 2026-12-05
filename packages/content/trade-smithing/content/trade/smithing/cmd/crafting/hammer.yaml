@@ -21,7 +21,7 @@ args:
   # `findBuildVessel` instead of this gate. Found by driving it in a
   # browser.
   #
-  # ⭐ What you hammer is METAL STOCK — the smithing pack's `Stock` and the
+  # ⭐ What you hammer is METAL STOCK — the smithing pack's `BarStock` and the
   # smelter's `Bloom`, both `HammerableMixin`. A pig of cast iron is Stock
   # too, so it REACHES the piece's refusal, which is the only way a player
   # ever hears why cast iron cannot be forged.

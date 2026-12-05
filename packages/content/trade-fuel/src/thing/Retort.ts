@@ -17,7 +17,7 @@
  * their line:
  *
  *  - the **Container** is the chamber, which holds the charge — the same
- *    reason an `Oven` is one and a `Forge` is not;
+ *    reason an `Oven` is one and a `Firebox` (a forge) is not;
  *  - the **Placing** is the head, which seats the receiver. A condenser
  *    stands ON the retort; the platform's `fire` verb finds the recipe,
  *    and this class hands it what leaves.

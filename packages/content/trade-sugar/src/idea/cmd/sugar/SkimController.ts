@@ -1,7 +1,7 @@
 /**
  * SkimController — `skim <copper> into <pail>`: the scum lifted off a
  * tempered liquor. The skimmings are kept (they feed a distiller's wash);
- * an unskimmed pan grains dark. ⭐ The copper decides (`Copper.skim`).
+ * an unskimmed pan grains dark. ⭐ The copper decides (`SugarCopper.skim`).
  */
 
 import { CommandController } from '@saxonberg/server/mud/lib/command/CommandController';
@@ -9,7 +9,7 @@ import type { CommandContext, CommandModel } from '@saxonberg/server/mud/api/com
 import type { MqlOneResult } from '@saxonberg/server/mud/api/mql';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
-import Copper, { type SugarRefusalReason } from '../../../thing/Copper';
+import SugarCopper, { type SugarRefusalReason } from '../../../thing/SugarCopper';
 
 const TOPIC = 'act.deed';
 
@@ -18,12 +18,12 @@ interface SkimModel extends CommandModel {
   pail?: MqlOneResult;
 }
 
-/** The scum off the liquor — the copper decides (`Copper.skim`); these are the words. */
+/** The scum off the liquor — the copper decides (`SugarCopper.skim`); these are the words. */
 export default class SkimController extends CommandController<SkimModel> {
   execute(model: SkimModel, context: CommandContext): void {
     const actor = context.commandGiver;
     const copper = model.copper?.stuff ?? null;
-    if (!(copper instanceof Copper)) {
+    if (!(copper instanceof SugarCopper)) {
       return this.refuse(context, TOPIC, 'You can only skim a sugar copper.', 'not-a-copper');
     }
     const pail = model.pail?.stuff ?? null;

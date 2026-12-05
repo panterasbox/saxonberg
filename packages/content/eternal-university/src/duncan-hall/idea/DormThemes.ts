@@ -31,13 +31,20 @@
 import { PersistableApi } from '@saxonberg/server/mud/api/persistable';
 import { Idea } from '@saxonberg/server/mud/lib/stuff/Idea';
 import { SingletonMixin } from '@saxonberg/server/mud/lib/stuff/Singleton';
-import Bed from '../thing/Bed';
 import Desk from '../thing/Desk';
-import Footlocker from '../thing/Footlocker';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 import type { Visible } from '@saxonberg/server/mud/lib/description/Visible';
 import { SourceTreeApi } from '@saxonberg/server/mud/api/source-tree';
+
+/**
+ * The dorm footlocker's row: a `Chest` like any other (thing-rows W4), so
+ * the room's own footlocker is told by its row, not its class.
+ */
+const FOOTLOCKER_ROW = '/world/terminus/eternal/duncan-hall/thing/footlocker';
+
+/** The dorm bed's row: a `Furniture` like any other bed (thing-rows W7). */
+const BED_ROW = '/world/terminus/eternal/duncan-hall/thing/bed';
 
 /** Prose fields a theme may write, mapped to their gated setter. Anything
  *  else is refused — the function-fixed boundary. */
@@ -139,9 +146,9 @@ export default class DormThemes extends DormThemesBase {
 
   /** The theme role a fixture fills, or null (not a themed fixture). */
   private roleOf(item: Stuff): 'bed' | 'desk' | 'footlocker' | null {
-    if (item instanceof Bed) return 'bed';
+    if (item.getTemplatePath() === BED_ROW) return 'bed';
     if (item instanceof Desk) return 'desk';
-    if (item instanceof Footlocker) return 'footlocker';
+    if (item.getTemplatePath() === FOOTLOCKER_ROW) return 'footlocker';
     return null;
   }
 

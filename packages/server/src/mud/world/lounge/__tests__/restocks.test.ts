@@ -41,7 +41,7 @@ import JobBoard from '../../../platform/thing/JobBoard';
 import ShelfConsignController from '../../../platform/idea/cmd/retail/ShelfConsignController';
 import WalletUseController from '../../../platform/idea/cmd/banking/WalletUseController';
 import StockBase from "../../../lib/retail/Stock";
-import Bottle from '../../../platform/thing/Bottle';
+import Package from '../../../platform/thing/Package';
 import CraftVessel from '../../../platform/thing/CraftVessel';
 import Coin from '../../../platform/thing/Coin';
 import BankCounter from '../../../platform/thing/BankCounter';
@@ -215,8 +215,8 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
   let outfitAccount: string;
   let mara: Hand;
 
-  function ginBottle(): Bottle {
-    const b = makeStuffAtPath(() => new Bottle(), `/trade/distilling/thing/gin`);
+  function ginBottle(): Package {
+    const b = makeStuffAtPath(() => new Package(), `/trade/distilling/thing/gin`);
     b.setKeywords(['gin', 'bottle', 'spirit']);
     b.setPrimaryKeyword('gin');
     b.setCensusKey('spirit:gin');
@@ -312,7 +312,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
   });
 
   /** An outfit hand consigns `n` gin bottles at the counter, as the outfit. */
-  async function consignGin(n: number, ask: number): Promise<Bottle[]> {
+  async function consignGin(n: number, ask: number): Promise<Package[]> {
     const hand = makeStuffAtPath(() => new Hand(), `/world/terminus/goods-yards/veshko/agent/hand-${seq++}`);
     hand.setName('Orrin');
     ContainmentApi.move(hand as never, cashAndCarry as never);
@@ -320,7 +320,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     const c = ctx(hand, cashAndCarry, null, 'wallet use house');
     await asPrincipal(hand, () => TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new WalletUseController()).execute({ subcommand: 'use', corpo: 'house' } as never, c)));
     expect(rejections(c)).toEqual([]);
-    const out: Bottle[] = [];
+    const out: Package[] = [];
     for (let i = 0; i < n; i++) {
       const b = ginBottle();
       ContainmentApi.move(b as never, hand as never);

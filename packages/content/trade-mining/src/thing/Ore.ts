@@ -32,23 +32,25 @@
  * an OFFENCE wants an adjudicator, and that is Stage B.
  */
 
-import Good from '@saxonberg/server/mud/lib/stuff/Good';
+import Lump from '@saxonberg/server/mud/platform/thing/Lump';
 import { SampledMixin } from '@saxonberg/server/mud/lib/instrument/Sampled';
-import { StackableMixin } from '@saxonberg/server/mud/lib/stuff/Stackable';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import type Material from '@saxonberg/server/mud/lib/material/Material';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { CommandContributions } from '@saxonberg/server/mud/api/command';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 
-// `Good` already carries Tangible (the material) and Chattel (the
-// per-instance owner a cut lump needs from the face to the scale).
-// ⭐ `SampledMixin` OUTSIDE `StackableMixin`, so the provenance hooks sit
-// between Ore's own split/merge and the stack substrate's: Ore carries
-// the grade across, this carries the stamp, and the stack does the
+// ⭐ Ore IS a lump (thing-rows W6): `Lump` is `Thermal(Stackable(Good))` —
+// `Good` carries Tangible (the material) and Chattel (the per-instance
+// owner a cut lump needs from the face to the scale), and `Thermal` gives
+// ore the temperature a smelt reads. `Sampled` stays HERE and not on
+// `Lump`: field stone and bone are not assayed.
+// ⭐ `SampledMixin` OUTSIDE the lump's `StackableMixin`, so the provenance
+// hooks sit between Ore's own split/merge and the stack substrate's: Ore
+// carries the grade across, this carries the stamp, and the stack does the
 // arithmetic. Inside, the stamp would be copied before the grade and the
 // merge's null-on-disagreement would fire against a half-built lot.
-const OreBase = SampledMixin(StackableMixin(Good));
+const OreBase = SampledMixin(Lump);
 
 export default class Ore extends OreBase {
   /**

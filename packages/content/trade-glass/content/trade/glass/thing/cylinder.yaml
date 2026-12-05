@@ -1,7 +1,7 @@
 # A glass cylinder — what `crack` mints from a formed `cylinder` gather:
 # the medieval broad-glass blank. Scored down its length and opened flat
 # at the furnace, it becomes a pane. Mass and alloying set at crack.
-class: /trade/glass/thing/Sheet
+class: /trade/glass/thing/GlassSheet
 data:
   keywords: [cylinder, "glass cylinder", muff, blank]
   shortDescription: glass cylinder

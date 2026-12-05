@@ -65,6 +65,9 @@ interface SunHere {
 }
 
 export default class SunSource extends SunSourceBase {
+  // A works on the line: the panels are racked where the sun reaches them.
+  public override fixedInPlace = true;
+
   static fieldMeta: FieldMeta = {
     panelAreaM2: { persistent: true, authorable: true },
     efficiency: { persistent: true, authorable: true },

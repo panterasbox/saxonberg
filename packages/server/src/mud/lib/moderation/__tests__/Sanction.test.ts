@@ -102,3 +102,56 @@ describe('Sanction', () => {
     expect(() => new Sanction({ n: 1, at: 0, kind: 'report' })).toThrow();
   });
 });
+
+describe('Sanction — the court\'s entries fold like an amendment (court D2)', () => {
+  function court(n: number, change: ModerationEventFields['change'], outcome: 'pleaded' | 'upheld' | 'lifted' | 'varied' | 'lapsed'): ModerationEventFields {
+    return { n, at: 1_000_000 + n, kind: 'court', refers: 7, seat: { court: '/compact' }, change, court: { case: 3, outcome } };
+  }
+
+  it('⭐ a court entry makes the hold a sentence, with a new end', () => {
+    const s = new Sanction(act(), [court(9, { class: 'sentence', until: 1_000_000 + 30 * 24 * 60 * MIN }, 'pleaded')]);
+    expect(s.classOf()).toBe('sentence');
+    expect(s.until()).toBe(1_000_000 + 30 * 24 * 60 * MIN);
+    expect(s.isActiveAt(1_000_000 + 20 * 24 * 60 * MIN)).toBe(true);
+  });
+
+  it('⭐ a court entry at an account or network level moves the node to the realm', () => {
+    const ban = act({ act: 'ban', level: 'character', node: 'place:/test/place/plaza' });
+    const account = new Sanction(ban, [court(9, { class: 'sentence', level: 'account', until: null }, 'upheld')]);
+    expect(account.level()).toBe('account');
+    expect(account.node().kind()).toBe('realm');
+    expect(account.isPermanent()).toBe(true);
+    // A character ban held one character; an account ban holds every one.
+    expect(new Sanction(ban).holdsCharacter('p2')).toBe(false);
+    expect(account.holdsCharacter('p2')).toBe(true);
+  });
+
+  it('a court lift ends it now', () => {
+    const s = new Sanction(act(), [court(9, { lift: true }, 'lifted')]);
+    expect(s.isLifted()).toBe(true);
+    expect(s.isActiveAt(1_000_000)).toBe(false);
+  });
+
+  it('a lapse entry changes nothing', () => {
+    const plain = new Sanction(act());
+    const lapsed = new Sanction(act(), [court(9, null, 'lapsed')]);
+    expect([lapsed.classOf(), lapsed.until(), lapsed.level(), lapsed.node().key(), lapsed.isLifted()]).toEqual([
+      plain.classOf(),
+      plain.until(),
+      plain.level(),
+      plain.node().key(),
+      plain.isLifted(),
+    ]);
+  });
+
+  it('⛔ a seat\'s amendment never moves the class or the level — only the court\'s entry does', () => {
+    const s = new Sanction(act({ act: 'ban', level: 'character' }), [amend(9, { class: 'sentence', level: 'account' })]);
+    expect(s.classOf()).toBe('hold');
+    expect(s.level()).toBe('character');
+    expect(s.node().kind()).toBe('channel');
+  });
+
+  it('the court\'s own entry is labeled *the court*', () => {
+    expect(new Sanction(act({ seat: { court: '/compact' } })).seatLabel()).toBe('the court');
+  });
+});

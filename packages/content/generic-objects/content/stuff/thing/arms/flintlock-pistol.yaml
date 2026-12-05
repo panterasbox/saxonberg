@@ -2,7 +2,7 @@
 # a pistol from a quick-draw holster with an empty hand takes one beat).
 # One hand: it is held and fired in one, so it claims one; whether a small
 # body needs two is the holder's (`Carrying.wieldPlanFor`).
-class: /platform/thing/equipment/Launcher
+extends: /stuff/thing/firearm
 data:
   shortDescription: flintlock pistol
   keywords: [pistol, flintlock, gun, firearm, "flintlock pistol"]
@@ -11,11 +11,8 @@ data:
     cap, heavy for its size. It fires once, and then it is a club until
     somebody reloads it.
   _materialPath: /stuff/idea/material/wood/oak
-  constructionForm: hafted
   mass: 1.2
-  energySource: chemical
   muzzleSpeed: 250
-  projectileTemplate: /stuff/thing/arms/musket-ball
   readySeconds: 15
   slotClaims:
     "/stuff/idea/species/BodyPlan/biped": ["hand:right"]

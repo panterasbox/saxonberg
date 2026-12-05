@@ -1,0 +1,4 @@
+# `poll ask` with a seventh answer — the requirements' transcript.
+facts: {}
+says: "A poll takes at most six answers."
+topic: shell.error

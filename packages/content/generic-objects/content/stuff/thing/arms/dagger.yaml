@@ -10,7 +10,7 @@
 # metal a particular one is made of, so it does not say — the shape is
 # the row's and the metal is the instance's, and `analyze weapon` is
 # where you find out.
-class: /platform/thing/equipment/Weapon
+extends: /stuff/thing/blade-weapon
 data:
   shortDescription: dagger
   keywords: [dagger]
@@ -18,7 +18,6 @@ data:
     A slim double-edged dagger, a hand-span of blade. It
     delivers a cutting edge, and its point will find a gap in mail.
   _materialPath: /stuff/idea/material/alloy/steel
-  constructionForm: bladed
   gradeBand: fine
   # The authored *shape* — a light, short blade. Playstyle derives: light
   # mass -> fast tempo + an exploiter (cashes openings), short length ->
@@ -26,8 +25,6 @@ data:
   mass: 0.3
   length: 0.25
   # One-handed — claims a single hand slot (wield it in either hand).
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": ["hand:right"]
   # ⭐ A dagger is blades at the clinch.
   exercises: [blades]
   # ⭐ Size and carrying (W6 arms audit): its shape is a ROD and its box

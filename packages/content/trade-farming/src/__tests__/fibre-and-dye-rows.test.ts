@@ -11,11 +11,14 @@
  * hydrator, and what regresses here is the authoring contract.
  */
 
+import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect } from "vitest";
 import { readFileSync, existsSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import YAML from "yaml";
+import GradedReceptacle from "@saxonberg/server/mud/platform/thing/GradedReceptacle";
+import { makeStuff } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FARMING = join(here, "..", "..", "content", "trade", "farming");
@@ -54,8 +57,13 @@ describe("the fibre and dye crops", () => {
     // What comes off the bed is a QUANTITY of straw, and the whole chain
     // downstream is measured in kilos.
     const sheaf = data(join(FARMING, "thing", "crop", "flax-sheaf.yaml"));
-    expect(sheaf.__class).toBe("/platform/thing/GradedReceptacle");
-    expect(sheaf.interiorBulk).toBe(true);
+    // ⭐ A `sheaf` kind row (thing-rows W4): the kind states the class, the
+    // sheaf its straw; the bulk interior is `GradedReceptacle`'s by class
+    // (thing-rows W8), so neither row states it.
+    const kind = data(join(FARMING, "thing", "sheaf.yaml"));
+    expect(kind.__class).toBe("/platform/thing/GradedReceptacle");
+    expect(kind.interiorBulk).toBeUndefined();
+    expect(makeStuff(() => new GradedReceptacle()).hasInteriorBulk()).toBe(true);
     expect(sheaf.interiorMaterial).toBe(
       "/trade/farming/idea/material/flax-straw",
     );
@@ -67,8 +75,8 @@ describe("the fibre and dye crops", () => {
     // the plant's worst stretch. That band IS the staple length, and it
     // rides `CraftedMixin` all the way to the bolt on the shipped
     // weakest-link rule — nothing new carries it.
-    const sheaf = data(join(FARMING, "thing", "crop", "flax-sheaf.yaml"));
-    expect(sheaf.__class).toMatch(/GradedReceptacle$/);
+    const kind = data(join(FARMING, "thing", "sheaf.yaml"));
+    expect(kind.__class).toMatch(/GradedReceptacle$/);
   });
 
   it("⚠ the harvest is STRAW, and straw is not a fibre", () => {

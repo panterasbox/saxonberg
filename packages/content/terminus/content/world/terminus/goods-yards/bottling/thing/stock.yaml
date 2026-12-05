@@ -9,7 +9,6 @@ data:
   register: definite
   longDescription: "Shrink-wrapped pallets of mixers and a chest freezer humming under bags of ice."
   discipline: scrum
-  staffingPolicy: self-service
   serverPositionKeys: []
   businessPath: /world/terminus/goods-yards/bottling/idea/outfit
   # ⭐ The producer names its lines (the scan sweep's review, 2026-10-15):

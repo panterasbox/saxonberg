@@ -1,0 +1,7 @@
+# Told once to each member of the jury pool when a case is contested
+# (court D7) — the requirements' transcript: "Case 7 is contested and
+# awaits the court: `court case 7`."
+facts:
+  case: number
+says: "Case {{ case }} is contested and awaits the court: `court case {{ case }}`."
+topic: system

@@ -14,7 +14,7 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
-import Brick from '../thing/Brick';
+import Brick from '@saxonberg/server/mud/platform/thing/Brick';
 
 const ROW = '/trade/ceramics/thing/_stack-test/brick';
 let clay: Clay;

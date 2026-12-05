@@ -1,7 +1,7 @@
 # A crab pot — wicker, weighted, with a funnel mouth. The pot and the net
 # are one class and two rows: this one is slow, takes only what crawls,
 # and holds two.
-class: /trade/fishing/thing/Trap
+class: /trade/fishing/thing/FishTrap
 data:
   keywords: [pot, crab-pot, trap]
   shortDescription: crab pot

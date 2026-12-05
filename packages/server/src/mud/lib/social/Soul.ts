@@ -258,7 +258,7 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
       // bytes are authored, but a slot filled with the person's own words
       // is not — those are the free slots an emote-only hold refuses.
       const actor = this as unknown as Stuff;
-      if (MixinApi.isModerated(actor)) {
+      if (MixinApi.isCitizen(actor)) {
         // A `free` fill, or an open enum's fill from outside its list
         // (D15) — a manner from the vocabulary is authored bytes.
         const freeSlots = emote.freeSlotsOf(opts?.fills ?? {});
@@ -283,7 +283,7 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
     emoteFree(text: string, target?: Stuff, inReactionTo?: string): void {
       // A free-form emote is every byte typed (D2).
       const actor = this as unknown as Stuff;
-      if (MixinApi.isModerated(actor)) {
+      if (MixinApi.isCitizen(actor)) {
         const refused = actor.expressionRefusal({ kind: 'emote', text, freeSlots: [], private: false });
         if (refused) throw refused;
       }
