@@ -7,7 +7,7 @@
  *
  * A capability of a material, named for the substance's physics, never for
  * a process that reads it (material-decomposition D1). A consumer narrows
- * with `MixinApi.hasSolution(m)` and never on a material's kind.
+ * with `MixinApi.hasSolution(m)` and never on a material's class.
  */
 
 import { Idea } from '../stuff/Idea';
@@ -59,7 +59,7 @@ export interface ConcentrationArrow {
  *
  * ⭐ All on this one record, not loose on the material: they are facts about
  * how it CRYSTALLIZES, and a solution that does not crystallize has none of
- * them (`lint:material-kinds` counts a loose capability field as a gap on
+ * them (`lint:material-classes` counts a loose capability field as a gap on
  * every solution row).
  */
 export interface CrystallizesTo {

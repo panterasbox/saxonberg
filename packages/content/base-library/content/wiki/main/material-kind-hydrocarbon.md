@@ -1,15 +1,15 @@
 ---
-title: Oil
+title: Hydrocarbon
 tags:
 - material
 - kind
 ---
-# Oil {#oil}
+# Hydrocarbon {#hydrocarbon}
 
-Mineral oil and its distillates — they burn, boil and poison.
+Petroleum, coal tar, asphalt and turpentine — they burn, boil and poison.
 
 A kind of [[Organic]]. It adds [[Burning]], [[Melting]], [[Boiling]], [[Poison]] to what its parent has.
 
 ## Its materials {#materials}
 
-<materials kind="Oil"/>
+<materials kind="Hydrocarbon"/>

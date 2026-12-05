@@ -1,5 +1,5 @@
 # madder lake — the madder dye struck onto alum: where a dye becomes a pigment. A glowing rose red that fades in a sunny window — a fugitive.
-class: /platform/idea/material/PigmentPaint
+class: /platform/idea/material/Finish
 data:
   name: madder lake
   keywords: ["madder lake", lake, rose, pigment]

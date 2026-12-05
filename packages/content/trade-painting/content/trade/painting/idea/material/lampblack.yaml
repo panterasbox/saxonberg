@@ -1,5 +1,5 @@
 # lampblack — soot: the black a flue sheds when it is swept, and the blackest, most covering pigment there is.
-class: /platform/idea/material/PigmentPaint
+class: /platform/idea/material/Finish
 data:
   smells: [{ aroma: /base-library/aromas/smoke, strength: 10 }]
   name: lampblack

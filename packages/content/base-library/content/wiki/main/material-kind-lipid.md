@@ -1,10 +1,10 @@
 ---
-title: FatOilWax
+title: Lipid
 tags:
 - material
 - kind
 ---
-# FatOilWax {#fatoilwax}
+# Lipid {#lipid}
 
 Fat, oil and wax — they melt, boil and burn.
 
@@ -13,4 +13,4 @@ Its kinds: [[Fat]].
 
 ## Its materials {#materials}
 
-<materials kind="FatOilWax"/>
+<materials kind="Lipid"/>

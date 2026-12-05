@@ -23,8 +23,8 @@ data:
   # plan, the other two on their own. A worm's stage is its clock's
   # (`Silkworm`), not an age curve.
   development:
-    newborn: { plan: /stuff/idea/species/BodyPlan/silkworm-larva }
-    juvenile: { plan: /stuff/idea/species/BodyPlan/silkworm-pupa }
+    newborn: { plan: /stuff/idea/species/BodyPlan/caterpillar }
+    juvenile: { plan: /stuff/idea/species/BodyPlan/pupa }
   variants:
     stage:
       newborn: { commonNames: [silkworm, larva, caterpillar] }

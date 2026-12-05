@@ -1,5 +1,5 @@
 # Light rum wash — the fermented molasses, ready for the still (sugar D8).
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/sugar/molasses, strength: 300 }, { aroma: /base-library/aromas/alcohol, strength: 100 }]
   tastes: [{ type: sweet, amount: 15 }, { type: sour, amount: 3 }]

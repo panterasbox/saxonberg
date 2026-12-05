@@ -13,7 +13,7 @@ import Material from '../Material';
 import { Construction } from '../Construction';
 import { StuffApi } from '../../../api/stuff';
 import { Quantity } from '../../quantity';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../Metal';
 import {
   makeStuff,
   stampTemplatePathForTest,

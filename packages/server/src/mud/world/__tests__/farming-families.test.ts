@@ -113,7 +113,7 @@ describe('trade-farming — the ten grown families resolve end to end', () => {
       expect(material, `material row ${materialPath}`).toBeDefined();
       // Plain, or with a smell of its own: both are a consumable.
       // Edible matter (the A4 gather predicate): its KIND composes Edibility.
-      expect(material!.class).toMatch(/^\/platform\/idea\/material\/(Food|SolidFood|Syrup|Drink|Spirit|Flesh|Muscle|Fat|EdibleHerb|EdibleSalt|Water)$/);
+      expect(material!.class).toMatch(/^\/platform\/idea\/material\/(Food|SolidFood|Syrup|LiquidFood|Spirit|Flesh|Muscle|Fat|EdibleHerb|EdibleSalt|Water)$/);
       expect(material!.data.tags as string[]).toContain(key);
 
       // The species row exists at the plant's own path.

@@ -1,6 +1,6 @@
 import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach  } from 'vitest';
-import { SoundModality } from '../SoundModality';
+import { HearingModality } from '../HearingModality';
 import { MAX_HOPS } from '../../../../lib/perception/Modality';
 import { Sound } from '../../../../lib/perception/Sound';
 import { SoundSourceMixin } from '../../../../lib/perception/SoundSource';
@@ -20,13 +20,13 @@ import { buildAllModalities } from '../../../../lib/perception/modalities/__test
 import { PerceptionApi } from '../../../../api/perception';
 
 /** The sound modality singleton — `signalAt` is an instance method on it. */
-const soundModality = (): SoundModality =>
-  PerceptionApi.modalityByName('sound') as SoundModality;
+const soundModality = (): HearingModality =>
+  PerceptionApi.modalityByName('sound') as HearingModality;
 
 class Whistle extends SoundSourceMixin(Good) {}
 class AtmosphericLocation extends AtmosphericMixin(Location) {}
 
-describe('SoundModality.signalAt — propagation core', () => {
+describe('HearingModality.signalAt — propagation core', () => {
   beforeEach(() => {
     seedKernelContentStore();
   });

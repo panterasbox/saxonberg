@@ -46,7 +46,7 @@ import type Material from '../../lib/material/Material';
 import { MixinApi } from '../../api/mixin';
 import Food from '../../platform/idea/material/Food';
 import SolidFood from '../../platform/idea/material/SolidFood';
-import Drink from '../../platform/idea/material/Drink';
+import LiquidFood from '../../platform/idea/material/LiquidFood';
 import Spirit from '../../platform/idea/material/Spirit';
 import Residue from '../../platform/idea/material/Residue';
 import { Recipe } from '../../lib/craft/Recipe';
@@ -99,10 +99,10 @@ function recipeOf(pack: string, id: string): Recipe {
 }
 
 /** The kinds the rows this test stands up name as their `class:`. */
-const ROW_KINDS: Record<string, new () => Food | SolidFood | Drink | Spirit | Residue> = {
+const ROW_KINDS: Record<string, new () => Food | SolidFood | LiquidFood | Spirit | Residue> = {
   '/platform/idea/material/Food': Food,
   '/platform/idea/material/SolidFood': SolidFood,
-  '/platform/idea/material/Drink': Drink,
+  '/platform/idea/material/LiquidFood': LiquidFood,
   '/platform/idea/material/Spirit': Spirit,
   '/platform/idea/material/Residue': Residue,
 };

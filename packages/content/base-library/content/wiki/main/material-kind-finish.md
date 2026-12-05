@@ -1,10 +1,10 @@
 ---
-title: PigmentPaint
+title: Finish
 tags:
 - material
 - kind
 ---
-# PigmentPaint {#pigmentpaint}
+# Finish {#finish}
 
 A coat: pigment, paint, glaze, ink — mineral and organic alike, so it
 sits outside that split.
@@ -14,4 +14,4 @@ Its kinds: [[CoatingOil]].
 
 ## Its materials {#materials}
 
-<materials kind="PigmentPaint"/>
+<materials kind="Finish"/>

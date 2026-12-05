@@ -1,7 +1,7 @@
 # The wash — fermented distiller's wort, the still's charge (~8% and
 # rough). Flammable only once distilled; the still concentrates the
 # fire along with the spirit (P10).
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/grain/mash, strength: 200 }, { aroma: /base-library/aromas/alcohol, strength: 60 }]
   tastes: [{ type: sweet, amount: 5 }, { type: sour, amount: 2 }]

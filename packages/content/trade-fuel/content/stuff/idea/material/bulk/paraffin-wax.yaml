@@ -11,7 +11,7 @@
 # candles are brighter than tallow, do not stink, and do not go rancid.
 # The candle trade was transformed by a by-product of the lamp trade,
 # which is joint production paying off rather than costing.
-class: /platform/idea/material/FatOilWax
+class: /platform/idea/material/Lipid
 data:
   smells: [{ aroma: /base-library/aromas/wax/paraffin, strength: 3 }]
   burning: [{ aroma: /base-library/aromas/smoke/wax-smoke, strength: 100 }]

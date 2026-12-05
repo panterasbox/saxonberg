@@ -20,7 +20,7 @@ import { makeStuff } from '../../security/__tests__/test-setup';
 import type { Stuff } from '../../stuff/Stuff';
 import type { Degradation } from '../Degradation';
 import Wood from '../../../platform/idea/material/Wood';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../Metal';
 import Stone from '../../../platform/idea/material/Stone';
 import Glass from '../../../platform/idea/material/Glass';
 import Ceramic from '../../../platform/idea/material/Ceramic';

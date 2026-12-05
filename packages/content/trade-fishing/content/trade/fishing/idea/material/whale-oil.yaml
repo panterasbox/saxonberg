@@ -1,7 +1,7 @@
 # organism-biology D4, D13: oil rendered from blubber. ⭐ It carries the
 # `lamp-oil` tag, so a lamp burns it and the street-lighting store counts
 # it with no code — a second lamp oil, the one that came first.
-class: /platform/idea/material/Oil
+class: /platform/idea/material/Hydrocarbon
 data:
   smells: [{ aroma: /base-library/aromas/oil/olive, strength: 300 }]
   burning: [{ aroma: /base-library/aromas/smoke/oil-smoke, strength: 900 }]

@@ -9,7 +9,7 @@
 # The glassmaker's flux (it drops silica's melting point to what a wood
 # fire can reach) and the soapmaker's alkali. Deliquescent: it pulls water
 # from the air and runs to a syrup if it is left open.
-class: /platform/idea/material/Lye
+class: /platform/idea/material/Alkali
 data:
   smells: [{ aroma: /base-library/aromas/lye, strength: 30 }]
   name: potash

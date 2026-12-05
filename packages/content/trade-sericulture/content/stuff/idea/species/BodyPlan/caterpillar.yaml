@@ -1,9 +1,9 @@
-# The silkworm larva's plan (organism-biology D10) — a caterpillar: a head,
+# A caterpillar's plan — any moth's larva; the silkworm's first (organism-biology D10): a head,
 # a soft body and the silk gland. The same worm is a pupa and a moth on
 # their own plans (`Species.development`).
 class: /platform/idea/species/BodyPlan
 data:
-  name: silkworm-larva
+  name: caterpillar
   thermalStrategy: ectotherm
   defaultLocomotionMode: walk
   modules:

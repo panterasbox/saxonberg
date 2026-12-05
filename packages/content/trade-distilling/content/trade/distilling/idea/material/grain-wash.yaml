@@ -5,7 +5,7 @@
 # grain charge on the malt schedule. Two schedules claiming one matter is
 # the double-match rule's warning case, and the lowest key wins
 # arbitrarily — which is a silent wrong answer rather than an error.
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/grain/mash, strength: 200 }, { aroma: /base-library/aromas/alcohol, strength: 60 }]
   tastes: [{ type: sweet, amount: 5 }, { type: sour, amount: 2 }]

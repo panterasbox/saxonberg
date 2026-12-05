@@ -22,7 +22,7 @@ import { join } from 'path';
 import YAML from 'yaml';
 import Material from '../Material';
 import Acid from '../../../platform/idea/material/Acid';
-import Lye from '../../../platform/idea/material/Lye';
+import Alkali from '../../../platform/idea/material/Alkali';
 import ToxicMetal from '../../../platform/idea/material/ToxicMetal';
 import TemplateApplier from '../../../platform/idea/TemplateApplier';
 import { QuantityMarshaller } from '../../../platform/idea/persistence/QuantityMarshaller';
@@ -69,7 +69,7 @@ const INJURY_MATERIAL_ROWS = [
 /** A row hydrates into its OWN `class:` kind — the kind is the capabilities. */
 const KIND_OF_CLASS: Readonly<Record<string, () => Material>> = {
   '/platform/idea/material/Acid': () => new Acid(),
-  '/platform/idea/material/Lye': () => new Lye(),
+  '/platform/idea/material/Alkali': () => new Alkali(),
   '/platform/idea/material/ToxicMetal': () => new ToxicMetal(),
 };
 

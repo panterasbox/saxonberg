@@ -2,7 +2,7 @@
 # `transforms` target of the soft-curd profile, and the input of the
 # firm-curd one. ⚠ Not tagged `milk` (a profile and a schedule each match
 # one tag).
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/milk, strength: 60 }]
   tastes: [{ type: sweet, amount: 40 }]

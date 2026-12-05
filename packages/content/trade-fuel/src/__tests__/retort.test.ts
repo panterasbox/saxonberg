@@ -23,7 +23,7 @@ import YAML from 'yaml';
 import Retort from '../thing/Retort';
 import Condenser from '../thing/Condenser';
 import Gasometer from '../thing/Gasometer';
-import Oil from '@saxonberg/server/mud/platform/idea/material/Oil';
+import Hydrocarbon from '@saxonberg/server/mud/platform/idea/material/Hydrocarbon';
 import FuelGas from '@saxonberg/server/mud/platform/idea/material/FuelGas';
 import CoatingOil from '@saxonberg/server/mud/platform/idea/material/CoatingOil';
 import CartesianZone from '@saxonberg/server/mud/platform/idea/place/CartesianZone';
@@ -60,9 +60,9 @@ function row(rel: string): Record<string, unknown> {
 }
 
 /** The shipped material row, installed at its real path. */
-type Kind = Oil | FuelGas | CoatingOil;
+type Kind = Hydrocarbon | FuelGas | CoatingOil;
 const KINDS: Record<string, new () => Kind> = {
-  '/platform/idea/material/Oil': Oil,
+  '/platform/idea/material/Hydrocarbon': Hydrocarbon,
   '/platform/idea/material/FuelGas': FuelGas,
   '/platform/idea/material/CoatingOil': CoatingOil,
 };

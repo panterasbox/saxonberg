@@ -27,7 +27,7 @@ import BodyPlan from "../../species/BodyPlan";
 import Weapon from "../../../thing/equipment/Weapon";
 import Garment from "../../../thing/equipment/Garment";
 import Material from "../../../../lib/material/Material";
-import Metal from '../../material/Metal';
+import Metal from '../../../../lib/material/Metal';
 import { Construction } from "../../../../lib/material/Construction";
 import { ContainerMixin } from "../../../../lib/spatial/Container";
 import { ContainmentApi } from "../../../../api/containment";

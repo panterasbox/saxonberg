@@ -1,8 +1,8 @@
 /**
  * EdibleSalt — a salt you season food with (halite, salt).
  *
- * A KIND of material (material decomposition): what the substance is.
- * Composes `Edibility`, `Perishability`. Consumers never narrow on a kind —
+ * A material CLASS (material decomposition): what the substance is.
+ * Composes `Edibility`, `Perishability`. Consumers never narrow on a material class —
  * they ask for a capability (`MixinApi.has<Capability>`).
  */
 import Salt from "./Salt";

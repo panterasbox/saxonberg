@@ -10,7 +10,7 @@ Organic matter from an animal; it carries the species and tissue it came
 from.
 
 A kind of [[Organic]]. It adds [[Living source]] to what its parent has.
-Its kinds: [[Flesh]], [[Blood]], [[HideHorn]].
+Its kinds: [[Flesh]], [[Blood]], [[StructuralTissue]].
 
 ## Its materials {#materials}
 

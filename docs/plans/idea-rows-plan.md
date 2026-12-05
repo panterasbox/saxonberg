@@ -829,6 +829,18 @@ the catalogue over the real rows lists every discipline before and after the fix
 
 ### W2 — renames (pure)
 
+✅ **Done** (2026-12-05). `rows:diff --class-map` (7 entries) over 3,282 rows: **no difference beyond the 5
+predicted allowances** (two `(row)` pairs for the body plans, `mori`'s `development`); the two stage plans
+are byte-identical bar `name`/path. Old-name gate over `packages/ e2e/ tools/ docs/subsystems/` clean. Also
+renamed, because they are per-class pages: the six `material-kind-<class>.md` wiki pages (base-library) and
+their `[[links]]`. `Metal` stays concrete in `lib/material/` (41 tests `new Metal()` it; no row names it,
+so `lint:instanceable` holds) and joins the gate's `ABSTRACT_NODES`. Two script-test fixtures that named
+`/platform/idea/material/Metal` as a row class now name `ElementalMetal`. Data gaps unchanged (6,170).
+Left as found: the wiki component's `kind="…"` attribute (an author-facing attribute name; renaming it is
+not a class rename). ⚠ **`CLAUDE.md` lines the sweep owes:** the race.md map blurb (*"a tree of kinds,
+`lint:material-kinds`"* → material classes, `lint:material-classes`). No field-meta or species golden
+names a renamed class (both checked; nothing to regenerate).
+
 *D3, D4.* `HideHorn`→`StructuralTissue` · `FatOilWax`→`Lipid` · `Oil`→`Hydrocarbon` · `PigmentPaint`→`Finish`
 · `Lye`→`Alkali` · `Drink`→`LiquidFood` · `SoundModality`→`HearingModality` · `platform/idea/material/Metal`
 → `lib/material/Metal`. `lint:material-kinds` → `lint:material-classes` (script file, `package.json`,

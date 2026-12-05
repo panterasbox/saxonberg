@@ -1,7 +1,7 @@
 # Scalded milk — milk taken to near the boil in a pot (dairy D7, the
 # `scald-milk` recipe), which is what a yoghurt maker does first. The
 # `yoghurt` profile keys on it.
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/milk, strength: 60 }]
   tastes: [{ type: sweet, amount: 45 }]

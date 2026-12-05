@@ -1,10 +1,10 @@
 /**
- * PigmentPaint — a coat: pigment, paint, glaze, ink — mineral and organic
+ * Finish — a coat: pigment, paint, glaze, ink — mineral and organic
  * alike, so it sits outside that split.
  *
- * A KIND of material (material decomposition): what the substance is.
+ * A material CLASS (material decomposition): what the substance is.
  * Composes `Coating`, `Odor`, `Kinetic`, `Fusion`, `Solution`, `Solidity`,
- * `Toxicity`, `Acidity`, `Extraction` (a glaze is a wall: lead leaches from it). Consumers never narrow on a kind — they ask for a
+ * `Toxicity`, `Acidity`, `Extraction` (a glaze is a wall: lead leaches from it). Consumers never narrow on a material class — they ask for a
  * capability (`MixinApi.has<Capability>`).
  */
 import Material from "../../../lib/material/Material";
@@ -18,7 +18,7 @@ import { ToxicityMixin } from "../../../lib/material/Toxicity";
 import { AcidityMixin } from "../../../lib/material/Acidity";
 import { ExtractionMixin } from "../../../lib/material/Extraction";
 
-export default class PigmentPaint extends ExtractionMixin(CoatingMixin(
+export default class Finish extends ExtractionMixin(CoatingMixin(
   OdorMixin(
     KineticMixin(
       FusionMixin(

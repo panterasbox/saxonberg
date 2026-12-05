@@ -14,7 +14,7 @@
 # against it and a steel breastplate sheds it entirely, which is the
 # exact inversion of every other channel in the game and the reason
 # corrosion exists as its own fold.
-class: /platform/idea/material/Lye
+class: /platform/idea/material/Alkali
 data:
   smells: [{ aroma: /base-library/aromas/lye/lime, strength: 30 }]
   name: quicklime

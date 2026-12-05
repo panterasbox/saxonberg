@@ -10,7 +10,7 @@ import SizeReading from '../idea/reading/SizeReading';
 import { driveMeasure, instrumentWith } from '@saxonberg/server/mud/platform/idea/reading/__tests__/drive';
 import { applyRowFrom } from '@saxonberg/server/mud/platform/idea/reading/__tests__/row';
 import Good from '@saxonberg/server/mud/lib/stuff/Good';
-import Metal from '@saxonberg/server/mud/platform/idea/material/Metal';
+import Metal from '@saxonberg/server/mud/lib/material/Metal';
 import { Idea } from '@saxonberg/server/mud/lib/stuff/Idea';
 import { ContainerMixin } from '@saxonberg/server/mud/lib/spatial/Container';
 import { ContainableMixin } from '@saxonberg/server/mud/lib/spatial/Containable';

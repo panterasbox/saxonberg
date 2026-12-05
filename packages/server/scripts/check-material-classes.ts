@@ -1,21 +1,21 @@
 /**
- * check-material-kinds — ⭐⭐ **a material has exactly the properties it has,
- * and nothing outside the tree depends on what kind it is** (material
+ * check-material-classes — ⭐⭐ **a material has exactly the properties it has,
+ * and nothing outside the tree depends on what class it is** (material
  * decomposition, D5).
  *
- * A material's CLASS is its KIND (`Metal`, `Food`, `Wood` —
- * `platform/idea/material/`), and a kind composes the capabilities its
+ * A material CLASS (`ElementalMetal`, `Food`, `Wood` —
+ * `platform/idea/material/`) is what the substance is, and it composes the capabilities its
  * members physically share (`CombustionMixin`, `FusionMixin`, … in
  * `lib/material/`). Four arms:
  *
- *   (a) **kind narrowing = 0.** Production code (kernel and every pack's
- *       `src/`, tests excluded) never imports a kind except to `extends` it,
+ *   (a) **class narrowing = 0.** Production code (kernel and every pack's
+ *       `src/`, tests excluded) never imports a material class except to `extends` it,
  *       and never names a `/idea/material/<folder>/` PREFIX to sort materials
  *       by where they sit. A consumer asks `MixinApi.has<Capability>(m)`.
- *       The kinds themselves (and a pack's own kind, which extends one) are
+ *       The material classes themselves (and a pack's own, which extends one) are
  *       the only importers, by construction of the rule.
  *   (b) **orphan key = 0.** Every key a material row authors is a field its
- *       kind declares. The applier reads ONLY declared fields, so an orphan
+ *       class declares. The applier reads ONLY declared fields, so an orphan
  *       key is dropped silently — `chemistry:` sat dead on 43 rows that way.
  *   (c) **sentinel = 0.** No row authors a capability field at "not
  *       applicable" (`0`, `false`, `''`, `null`, `[]`, `{}`, `ph: 7`, a toxin
@@ -23,7 +23,7 @@
  *       A child row may clear a value its parent authored — that override is
  *       the one place a sentinel means something.
  *   (d) **data gaps ≤ ceiling** — composed-but-unauthored capability fields,
- *       per pack. A kind composes what its members physically HAVE, so an
+ *       per pack. A material class composes what its members physically HAVE, so an
  *       unauthored field is a gap in the data, not a wrong placement; the
  *       count may fall and never rise (census, then ratchet —
  *       docs/lint-family.md).
@@ -47,11 +47,11 @@ import {
 // Size and carrying W6: +13 — ONE new row, `textile/oilskin` (`extends:` linen),
 // whose 13 gaps are exactly linen's own unauthored fields less the three the oil
 // changes (smells, wetStrength, ashFraction). A new material, not a regression:
-// no consumer reads a kind, and each gap is one its parent already carries.
+// no consumer reads a material class, and each gap is one its parent already carries.
 // matter-model-overlaps W4: −105 — `leaches` moved off `ToxicityMixin` onto
-// `ExtractionMixin`, which only the four wall kinds compose (Wood, ToxicMetal,
-// ToxicAlloy, PigmentPaint): every food, water, acid, oil, lye and gas row
-// stopped carrying an unauthorable `leaches` gap, and the wall kinds gained
+// `ExtractionMixin`, which only the four wall classes compose (Wood, ToxicMetal,
+// ToxicAlloy, Finish): every food, water, acid, oil, lye and gas row
+// stopped carrying an unauthorable `leaches` gap, and the wall classes gained
 // `imparts`. Then −7 in the wall-exchange commit: the new `charred-oak` coat
 // row (+12, oak's own gaps inherited) and oak's `imparts` were outweighed by
 // three figures oak now authors (`thermalExpansion`, `wetStrength`,
@@ -64,10 +64,10 @@ import {
 // gained a loose gap.
 export const DATA_GAP_CEILING = 6170; // organism-biology review (owner: inherit everywhere): −20 — `tissue/organ` authors tastes and nutrientAmounts ONCE (as food/gut does) for the eight organ rows that extend it, `silk-gland` extends it too, and `keratin` extends `organic/horn`; what stays blank is what no Flesh row authors anywhere. Before that: +11 — ONE new row, `tissue/organ`, the parent the seven organ tissues now `extends:` (they were seven copies of one row); its gaps are exactly the ones each organ row already carried, which they now inherit. organism-biology W5: +22 — the two organ tissues W5 adds (intestine, abomasum), authored as the W1 organ rows are (same audit). organism-biology W1: +207 — the 20 tissue rows of D4 (keratin … swim-bladder, blubber, spermaceti, whale-oil, silk-gland). CALLER AUDIT: each authors every field its nearest shipped kin authors (bone, horn, rawhide, flesh, olive oil, beeswax, lamp oil); what stays unauthored is what no comparable row authors — the template forms (`brokenTemplate`, `soddenTemplate`, `castTemplate`, …), `biologicalSource` (a generic tissue names no one species) and the rare dials (`wetStrength` on 4 rows, `cleavability` on 11). Was 5950; was 5955, 5962, and 6067 before W4 (controller-liquidity W15 merge: −3, re-pinned at the merged floor — sulfurous iron's `castTemplate` among them).
 
-const GATE = 'check-material-kinds';
+const GATE = 'check-material-classes';
 const LIB = join(MUD, 'lib', 'material');
 const KIND_DIR = join(MUD, 'platform', 'idea', 'material');
-const ABSTRACT_NODES = ['Mineral', 'Organic', 'Plant', 'Animal'];
+const ABSTRACT_NODES = ['Mineral', 'Organic', 'Plant', 'Animal', 'Metal'];
 
 /** Every field a capability mixin in `lib/material/` declares, by capability. */
 export function capabilityFields(): Map<string, string> {
@@ -99,7 +99,7 @@ function isSentinel(field: string, v: unknown): boolean {
   return false;
 }
 
-/** Arm (a): imports of a kind used anywhere but an `extends` clause. */
+/** Arm (a): imports of a material class used anywhere but an `extends` clause. */
 export function kindNarrowing(): string[] {
   const findings: string[] = [];
   const kindIds = new Set(
@@ -127,7 +127,7 @@ export function kindNarrowing(): string[] {
           const before = body.slice(Math.max(0, (u.index ?? 0) - 400), u.index);
           return !/\bextends\s+[\w$(,\s]*$/.test(before);
         });
-        if (bad.length > 0) findings.push(`${rel}: uses the kind \`${local}\` outside an extends clause — ask for a capability (MixinApi.has<X>)`);
+        if (bad.length > 0) findings.push(`${rel}: uses the material class \`${local}\` outside an extends clause — ask for a capability (MixinApi.has<X>)`);
       }
     }
     for (const m of src.matchAll(/['"`]([^'"`\n]*\/idea\/material\/[\w-]+\/)['"`]/g)) {
@@ -182,9 +182,9 @@ function main(): void {
   const narrowing = kindNarrowing();
   if (narrowing.length > 0) {
     ok = false;
-    console.error(`${GATE}: ✗ (a) ${narrowing.length} consumer(s) depend on a KIND:`);
+    console.error(`${GATE}: ✗ (a) ${narrowing.length} consumer(s) depend on a material CLASS:`);
     for (const f of narrowing) console.error(`  ✗ ${f}`);
-  } else console.log(`${GATE}: (a) no consumer depends on a kind ✔`);
+  } else console.log(`${GATE}: (a) no consumer depends on a material class ✔`);
 
   const { orphan, sentinel, gaps } = materialRows();
   for (const [arm, list, what] of [
@@ -201,7 +201,7 @@ function main(): void {
   const total = [...gaps.values()].reduce((a, b) => a + b, 0);
   const perPack = [...gaps].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([p, n]) => `${p}: ${n}`);
   if (!ratchet(GATE, '(d) data gaps (composed, unauthored capability fields)', total, DATA_GAP_CEILING, perPack,
-    'A kind composes what its members physically have; author the value on the row (each trade owns its rows), never move the capability off the kind.')) ok = false;
+    'A material class composes what its members physically have; author the value on the row (each trade owns its rows), never move the capability off the class.')) ok = false;
   if (process.argv.includes('--gaps')) for (const line of perPack) console.log(`  ${line}`);
   if (!ok) process.exitCode = 1;
 }

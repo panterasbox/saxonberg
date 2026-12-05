@@ -23,7 +23,7 @@ import GoodClass from '../../thing/Good';
 import { BuoyMixin } from '../../../lib/place/Buoy';
 import { Quantity } from '../../../lib/quantity';
 import { ContainmentApi } from '../../../api/containment';
-import Metal from '../../idea/material/Metal';
+import Metal from '../../../lib/material/Metal';
 
 const SOURCE = '/test/water/source';
 

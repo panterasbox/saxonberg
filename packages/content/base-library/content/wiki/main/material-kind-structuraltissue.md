@@ -1,10 +1,10 @@
 ---
-title: HideHorn
+title: StructuralTissue
 tags:
 - material
 - kind
 ---
-# HideHorn {#hidehorn}
+# StructuralTissue {#structuraltissue}
 
 The hard and fibrous parts of an animal (leather, bone, wool, silk).
 
@@ -13,4 +13,4 @@ Its kinds: [[Hide]], [[Horn]].
 
 ## Its materials {#materials}
 
-<materials kind="HideHorn"/>
+<materials kind="StructuralTissue"/>

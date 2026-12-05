@@ -34,7 +34,7 @@ import Food from '../../../platform/idea/material/Food';
 import Flesh from '../../../platform/idea/material/Flesh';
 import Water from '../../../platform/idea/material/Water';
 import ElementalMetal from '../../../platform/idea/material/ElementalMetal';
-import HideHorn from '../../../platform/idea/material/HideHorn';
+import StructuralTissue from '../../../platform/idea/material/StructuralTissue';
 import type Material from '../../../lib/material/Material';
 import Good from '../../../lib/stuff/Good';
 import { DetailedMixin } from '../../../lib/description/Detailed';
@@ -162,12 +162,12 @@ class TestPatron extends ThermalMixin(
 
 /** Register a Material at its pack path from the REAL pack row. */
 /** The kinds the rows this test stands up name as their `class:`. */
-const ROW_KINDS: Record<string, new () => Food | Flesh | Water | ElementalMetal | HideHorn> = {
+const ROW_KINDS: Record<string, new () => Food | Flesh | Water | ElementalMetal | StructuralTissue> = {
   '/platform/idea/material/Food': Food,
   '/platform/idea/material/Flesh': Flesh,
   '/platform/idea/material/Water': Water,
   '/platform/idea/material/ElementalMetal': ElementalMetal,
-  '/platform/idea/material/HideHorn': HideHorn,
+  '/platform/idea/material/StructuralTissue': StructuralTissue,
 };
 
 function loadPackMaterial(rel: string, platform = false): Material {

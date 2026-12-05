@@ -1,6 +1,6 @@
 # Printing ink — lampblack ground into boiled linseed oil: a
 # stiff black paste the press's balls beat onto the forme.
-class: /platform/idea/material/PigmentPaint
+class: /platform/idea/material/Finish
 data:
   smells: [{ aroma: /base-library/aromas/ink, strength: 300 }]
   name: printing ink

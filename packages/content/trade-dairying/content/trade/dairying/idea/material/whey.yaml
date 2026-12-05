@@ -4,7 +4,7 @@
 # `whey-starter` culture profile keys on this tag), and the milk sugar it
 # holds is what a feed restores. Backslopping: the drained whey into the
 # crock is next time's starter.
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/sour/whey, strength: 100 }]
   name: "whey"

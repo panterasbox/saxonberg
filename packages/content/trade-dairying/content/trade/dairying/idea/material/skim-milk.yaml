@@ -2,7 +2,7 @@
 # a drink and a pig-feed. ⚠ NOT tagged `milk`: a setting pan does not set
 # it again and a vat does not take it for cheese (a skim cheese is real,
 # and is a row for whoever wants one).
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/milk, strength: 30 }]
   name: "skim milk"

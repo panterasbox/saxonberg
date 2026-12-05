@@ -5,7 +5,7 @@
 # ⭐ A coat is not a piece: its fuse reads this row's first kinetics change —
 # `rate.referenceK` fuses a wet coat, `scorchAboveK` runs it. The rung
 # names the glaze itself, so the spec stays valid and changes nothing.
-class: /platform/idea/material/PigmentPaint
+class: /platform/idea/material/Finish
 data:
   smells: [{ aroma: /base-library/aromas/lye, strength: 30 }]
   name: ash glaze

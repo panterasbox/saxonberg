@@ -19,7 +19,7 @@
 # nothing because it is a `Lamp` with a tank. The third route — down a
 # river — is DEFERRED and recorded on the water design pack: nothing
 # shipped turns a poured liquid into a discharge.
-class: /platform/idea/material/Oil
+class: /platform/idea/material/Hydrocarbon
 data:
   smells: [{ aroma: /base-library/aromas/oil/petroleum/naphtha, strength: 3000 }]
   burning: [{ aroma: /base-library/aromas/smoke/oil-smoke, strength: 800 }]

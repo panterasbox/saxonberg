@@ -7,14 +7,14 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect, afterEach } from 'vitest';
-import PigmentPaint from '../../../platform/idea/material/PigmentPaint';
+import Finish from '../../../platform/idea/material/Finish';
 import { Paint } from '../Paint';
 import { StuffApi } from '../../../api/stuff';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 
-function row(path: string, name: string, fill: (m: PigmentPaint) => void = () => undefined): string {
+function row(path: string, name: string, fill: (m: Finish) => void = () => undefined): string {
   makeStuffAtPath(() => {
-    const m = new PigmentPaint();
+    const m = new Finish();
     m.setName(name);
     fill(m);
     return m;

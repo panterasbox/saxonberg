@@ -1,5 +1,5 @@
 # red ochre — yellow ochre burnt: the iron earth with its water driven off, a warm brick red that never fades.
-class: /platform/idea/material/PigmentPaint
+class: /platform/idea/material/Finish
 data:
   name: red ochre
   keywords: ["red ochre", "burnt ochre", ochre, pigment]

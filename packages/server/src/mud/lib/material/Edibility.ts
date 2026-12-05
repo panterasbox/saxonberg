@@ -7,7 +7,7 @@
  *
  * A capability of a material, named for the substance's physics, never for
  * a process that reads it (material-decomposition D1). A consumer narrows
- * with `MixinApi.hasEdibility(m)` and never on a material's kind.
+ * with `MixinApi.hasEdibility(m)` and never on a material's class.
  */
 
 import type { FieldMeta, MixinConstructor } from '../mixin';

@@ -22,7 +22,7 @@ import {
   stampTemplatePathForTest,
 } from '../../security/__tests__/test-setup';
 import type { Trauma } from '../../../platform/idea/Condition';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../Metal';
 import { standMaterials, TEST_TISSUES } from './materials';
 import { setFlatParts } from '../../species/__tests__/flat-body';
 

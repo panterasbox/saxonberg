@@ -1,6 +1,6 @@
 # Chalk — the soft white top of the limestone (cleanliness D25): rubbed on a
 # grease spot it drinks the oil, and it is the cheaper absorbent.
-class: /platform/idea/material/PigmentPaint
+class: /platform/idea/material/Finish
 data:
   name: chalk
   keywords: [chalk]

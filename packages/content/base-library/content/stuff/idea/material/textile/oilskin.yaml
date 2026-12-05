@@ -7,7 +7,7 @@
 # an oilskin pouch with its flap down keeps a letter dry through a swim,
 # where a shut canvas pack (25%) lets the water in. Open, it keeps nothing.
 # (Authored against the parent's 20%, so it is a value, not "not
-# applicable" — `lint:material-kinds` arm (c).)
+# applicable" — `lint:material-classes` arm (c).)
 #
 # It lives with the other textile materials (base-library), not in the
 # textiles trade's tree, because a material row is the commons'.

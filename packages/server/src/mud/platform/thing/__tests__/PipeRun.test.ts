@@ -13,7 +13,7 @@ import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import PipeRun from '../PipeRun';
 import Location from '../../place/Location';
-import Metal from '../../idea/material/Metal';
+import Metal from '../../../lib/material/Metal';
 import ToxicMetal from '../../idea/material/ToxicMetal';
 import Water from '../../idea/material/Water';
 import Fiber from '../../idea/material/Fiber';

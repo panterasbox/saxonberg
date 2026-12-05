@@ -1,7 +1,7 @@
 # Goat's milk — near the cow's in body, a little richer in fat, and with
 # the goaty edge the animal is famous for (dairy D3). The yields derive
 # from the numbers; the goat follows the cow's lactation (`hircus.yaml`).
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/animal/goat, strength: 60 }]
   tastes: [{ type: sweet, amount: 40 }]

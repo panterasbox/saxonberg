@@ -22,7 +22,7 @@ import Location from '../../../lib/place/Location';
 import Good from '../../../lib/stuff/Good';
 import Material from '../../../lib/material/Material';
 import Wood from '../../../platform/idea/material/Wood';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../../../lib/material/Metal';
 import Fuel from '../../../platform/thing/Fuel';
 import Ingot from '../../../platform/thing/Ingot';
 import Firebox from '../../../platform/thing/Firebox';

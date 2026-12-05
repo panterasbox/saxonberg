@@ -1,5 +1,5 @@
 # yellow ochre — an iron earth, dug and ground: the oldest pigment there is, cheap, fast in the sun, and it covers well. Fired, it reddens (the iron gives up its water).
-class: /platform/idea/material/PigmentPaint
+class: /platform/idea/material/Finish
 data:
   name: yellow ochre
   keywords: ["yellow ochre", ochre, pigment]

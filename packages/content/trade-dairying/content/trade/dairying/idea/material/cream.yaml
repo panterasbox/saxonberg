@@ -1,6 +1,6 @@
 # Cream — the fat that rose (dairy D4): the residue a setting pan leaves
 # once the skim is drawn. The `cream` tag is what a churn works.
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/milk/cream, strength: 100 }]
   name: "cream"

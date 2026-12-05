@@ -10,7 +10,7 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Bell from '../Bell';
-import Metal from '../../idea/material/Metal';
+import Metal from '../../../lib/material/Metal';
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';

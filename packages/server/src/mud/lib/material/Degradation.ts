@@ -13,7 +13,7 @@
  *
  * A capability of a material, named for the substance's physics, never for
  * a process that reads it (material-decomposition D1). A consumer narrows
- * with `MixinApi.hasDegradation(m)` and never on a material's kind. Nothing
+ * with `MixinApi.hasDegradation(m)` and never on a material's class. Nothing
  * here reads a clock: the rate is folded over an authored history once, at
  * mint (decomposition D7).
  */

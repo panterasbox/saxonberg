@@ -1,5 +1,5 @@
 # Sweet vermouth. Category tags `vermouth`, `sweet-vermouth`.
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/alcohol/wine, strength: 300 }, { aroma: /base-library/aromas/herbal, strength: 200 }]
   tastes: [{ type: sweet, amount: 150 }, { type: sour, amount: 5 }, { type: bitter, amount: 0.05 }]

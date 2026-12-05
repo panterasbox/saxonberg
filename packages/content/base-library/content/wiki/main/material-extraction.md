@@ -27,7 +27,7 @@ material has it when every member does.
 
 ## Kinds that have it {#kinds}
 
-[[Wood]], [[ToxicMetal]], [[ToxicAlloy]], [[PigmentPaint]]
+[[Wood]], [[ToxicMetal]], [[ToxicAlloy]], [[Finish]]
 
 ## Materials that have it {#materials}
 

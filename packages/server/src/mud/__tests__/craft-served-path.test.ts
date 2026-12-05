@@ -20,7 +20,7 @@ import '../platform/idea/WorldClockRegistry';
 import { PersistenceManager } from '../../backend/PersistenceManager';
 import { Quantity } from '../lib/quantity';
 import Material from '../lib/material/Material';
-import Drink from '../platform/idea/material/Drink';
+import LiquidFood from '../platform/idea/material/LiquidFood';
 import Condition from '../platform/idea/Condition';
 import type { ToxinBehavior } from '../lib/metabolism/Metabolic';
 import { Creature } from '../lib/creature/Creature';
@@ -105,7 +105,7 @@ function registerMaterial(
   alcoholDose?: number,
 ): void {
   makeStuffAtPath(() => {
-    const m = new Drink();
+    const m = new LiquidFood();
     m.setName(name);
     m.setTags(tags);
     if (alcoholDose !== undefined) {

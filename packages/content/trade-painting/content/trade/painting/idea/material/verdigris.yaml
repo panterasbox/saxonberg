@@ -1,5 +1,5 @@
 # verdigris — copper corroded in vinegar: a cold blue-green, cheap and bright, that darkens in an oil and fades in the sun.
-class: /platform/idea/material/PigmentPaint
+class: /platform/idea/material/Finish
 data:
   name: verdigris
   keywords: [verdigris, green, pigment]

@@ -1,5 +1,5 @@
 # Lager — brewing's second line. Category tags `beer`, `lager`.
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/alcohol/beer, strength: 200 }]
   tastes: [{ type: sweet, amount: 5 }, { type: sour, amount: 0.6 }, { type: bitter, amount: 0.05 }]

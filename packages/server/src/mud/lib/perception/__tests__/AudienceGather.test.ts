@@ -1,7 +1,7 @@
 /**
  * AudienceGather — the discrete-event outward sound walk.
  *
- * Fixtures mirror `SoundModality.test.ts`: CartesianZone + Location grid
+ * Fixtures mirror `HearingModality.test.ts`: CartesianZone + Location grid
  * with `addBidirectionalExit` (doorless / doored). Sensors are bare
  * `SensorMixin` ears — the gather is threshold-free and does no modality
  * gating (that is the Scene caller's), so no BodyPlan is needed.

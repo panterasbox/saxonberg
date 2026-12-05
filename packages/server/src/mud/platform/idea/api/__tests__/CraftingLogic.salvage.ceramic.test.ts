@@ -20,7 +20,7 @@ import { Quantity } from '../../../../lib/quantity';
 import Material from '../../../../lib/material/Material';
 import Alloy from '../../material/Alloy';
 import Ceramic from '../../material/Ceramic';
-import Metal from '../../material/Metal';
+import Metal from '../../../../lib/material/Metal';
 import Casting from '../../../thing/Casting';
 import MetalCasting from '../../../thing/MetalCasting';
 import Scrap from '../../../thing/Scrap';

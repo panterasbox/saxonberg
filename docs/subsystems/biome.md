@@ -226,7 +226,7 @@ A leaf `extends Idea`. Nine persistent fields:
 - `_defaultGravity: Quantity<'m/s²'> | null`
 - `_defaultAtmosphere: string | null`
 - `_defaultAmbientSoundLevel: Quantity<'dB'> | null` — universe-root
-  biome's value seeds the sync ambient floor on `SoundModality`'s
+  biome's value seeds the sync ambient floor on `HearingModality`'s
   depth-0 walk (2026-06 perception build). The full async biome-chain
   resolver for ambient sound is deferred; root-only is sufficient for
   v1 because content-room scenes either author explicit sources or

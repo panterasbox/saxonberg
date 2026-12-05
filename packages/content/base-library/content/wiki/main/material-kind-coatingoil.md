@@ -8,7 +8,7 @@ tags:
 
 A coat that burns (pitch, tar, linseed oil).
 
-A kind of [[PigmentPaint]]. It adds [[Burning]], [[Boiling]] to what its parent has.
+A kind of [[Finish]]. It adds [[Burning]], [[Boiling]] to what its parent has.
 
 ## Its materials {#materials}
 

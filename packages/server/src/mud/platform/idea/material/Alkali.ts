@@ -1,9 +1,9 @@
 /**
- * Lye — an alkali — caustic, poisonous, dissolving (lye, potash, quicklime).
+ * Alkali — a caustic base: poisonous, dissolving (lye, potash, quicklime).
  *
- * A KIND of material (material decomposition): what the substance is.
+ * A material CLASS (material decomposition): what the substance is.
  * Composes `Acidity`, `Solution`, `Toxicity`, `Odor`, `Fusion`,
- * `Volatility`, `Porosity`, `Kinetic`. Consumers never narrow on a kind —
+ * `Volatility`, `Porosity`, `Kinetic`. Consumers never narrow on a material class —
  * they ask for a capability (`MixinApi.has<Capability>`).
  */
 import Mineral from "../../../lib/material/Mineral";
@@ -16,7 +16,7 @@ import { VolatilityMixin } from "../../../lib/material/Volatility";
 import { PorosityMixin } from "../../../lib/material/Porosity";
 import { KineticMixin } from "../../../lib/material/Kinetic";
 
-export default class Lye extends AcidityMixin(
+export default class Alkali extends AcidityMixin(
   SolutionMixin(
     ToxicityMixin(
       OdorMixin(

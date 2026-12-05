@@ -1,5 +1,5 @@
 # lead white — lead corroded in vinegar fumes: the whitest, most covering white, and a slow poison to whoever grinds it or wears it on their hands.
-class: /platform/idea/material/PigmentPaint
+class: /platform/idea/material/Finish
 data:
   name: lead white
   keywords: ["lead white", "white lead", flake, pigment]

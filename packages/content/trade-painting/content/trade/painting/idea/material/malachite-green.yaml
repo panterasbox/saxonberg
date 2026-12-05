@@ -1,5 +1,5 @@
 # malachite green — copper ore ground fine: a deep stony green.
-class: /platform/idea/material/PigmentPaint
+class: /platform/idea/material/Finish
 data:
   name: malachite green
   keywords: ["malachite green", malachite, green, pigment]

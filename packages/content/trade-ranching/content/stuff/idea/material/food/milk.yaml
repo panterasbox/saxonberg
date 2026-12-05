@@ -16,7 +16,7 @@
 # `milk` tag is what every dairy process keys on, so a ewe's or a goat's
 # milk is a material row and a tap line, never a new profile; the
 # `cow-milk` tag says which animal.
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/milk, strength: 60 }]
   tastes: [{ type: sweet, amount: 45 }]

@@ -1,5 +1,5 @@
 /**
- * SoundModality — the auditory singleton. Field modality.
+ * HearingModality — the auditory singleton. Field modality.
  *
  * `signalAt(loc)` walks containment + Boundary conduits + exits to
  * accumulate dB sound at the given scope. Walk shape mirrors
@@ -82,7 +82,7 @@ function mergeAttenuated(
  * `AtmosphericMixin.atmosphereBlocks()`. This was a private helper
  * here, in `SmellModality` character-for-character, and in
  * `AudienceGather` — where the v1 limitation was annotated "shared
- * verbatim with `SoundModality.walkAt`", a comment admitting the
+ * verbatim with `HearingModality.walkAt`", a comment admitting the
  * duplication while making another copy of it. The limitation itself
  * (a biome-default vacuum does not block; only an authored one does)
  * is documented at the method.
@@ -260,7 +260,7 @@ function finalize(acc: LinearAccumulator): Sound {
   });
 }
 
-export class SoundModality extends Modality {
+export class HearingModality extends Modality {
   public override signalAt(loc: Stuff & Container): Sound | null {
     // ⭐ The sound gather holds the world still (crowded-rooms D9).
     const release = ExecutionContextApi.holdWorldStill('sound gather');

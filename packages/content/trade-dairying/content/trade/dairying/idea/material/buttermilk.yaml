@@ -1,6 +1,6 @@
 # Buttermilk — what draws off a churn when the butter has come (dairy D5).
 # Sour-sweet, thin, a drink and a baker's liquid.
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/sour/yoghurt, strength: 100 }]
   name: "buttermilk"

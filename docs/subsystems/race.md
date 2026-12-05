@@ -124,7 +124,7 @@ property as a **noun**, with a `MixinApi.has<X>` predicate:
 | `Porosity` | waterAbsorptionCapacity · wetStrength · soddenTemplate (+ the wet law) |
 | `Edibility` | tastes · nutrients · nutrientAmounts · servingKg — composing it IS "edible" |
 | `Toxicity` | toxicity |
-| `Extraction` | leaches · imparts — what a wall of it gives what it holds (a toxin by the contents' acid; aromas, mg/L at full give). Composed by the wall kinds: `Wood`, `ToxicMetal`, `ToxicAlloy`, `PigmentPaint` (matter-model-overlaps D11) |
+| `Extraction` | leaches · imparts — what a wall of it gives what it holds (a toxin by the contents' acid; aromas, mg/L at full give). Composed by the wall classes: `Wood`, `ToxicMetal`, `ToxicAlloy`, `Finish` (matter-model-overlaps D11) |
 | `Perishability` | spoilActivationEnergy · waterActivity |
 | `Acidity` | ph · corrosiveTo (+ acidAttack, corrodeOnContact) |
 | `Solution` | solubility · crystallizesTo · filteredTo · solidsKgPerL · boilingPointElevation · concentratesTo · purifiedByBoiling |
@@ -138,35 +138,35 @@ property as a **noun**, with a `MixinApi.has<X>` predicate:
 
 **Chemical identity** is three exclusive capabilities — `Element` (symbol · atomicNumber ·
 molarMass), `Compound` (formula · molarMass), `Mixture` (composition, and the recursive elemental
-composition `MaterialApi` derives) — and no kind composes two. Iron is an element and bronze a
+composition `MaterialApi` derives) — and no material class composes two. Iron is an element and bronze a
 mixture; both are metals.
 
-⛔ **Consumers depend on capabilities, never on kinds.** Ask `MixinApi.hasFusion(m)` before reading
-a melting point; never whether the material is a `Metal`, and never sort materials by folder.
-`lint:material-kinds` arm (a) holds the count at zero; the wiki's `<materials>` listing is the one
-reader of kinds, by class name.
+⛔ **Consumers depend on capabilities, never on material classes.** Ask `MixinApi.hasFusion(m)` before reading
+a melting point; never whether the material is an `ElementalMetal`, and never sort materials by folder.
+`lint:material-classes` arm (a) holds the count at zero; the wiki's `<materials>` listing is the one
+reader of material classes, by class name.
 
-### Kinds — what the substance is
+### Material classes — what the substance is
 
-A material's **class is its kind** (`platform/idea/material/<Kind>.ts`, over the abstract
-`Mineral` / `Organic` / `Plant` / `Animal` in `lib/material/`). Organic or mineral is the first
-split; `PigmentPaint` and `Glue` sit outside it (ochre and lead white are mineral). Each kind
+A material's **class** is what the substance is (`platform/idea/material/<Class>.ts`, over the abstract
+`Mineral` / `Organic` / `Plant` / `Animal` / `Metal` in `lib/material/`; *kind* means an abstract row). Organic or mineral is the first
+split; `Finish` and `Glue` sit outside it (ochre and lead white are mineral). Each class
 composes what its members **physically share or most use**; an exception is a one-step child
 (`EdibleSalt`, `ToxicAlloy`, `FuelGas`); a capability most members turn out to need moves up a level.
-Every kind file's header names what it composes — that is the table. The rules the tree keeps
+Every material class file's header names what it composes — that is the table. The rules the tree keeps
 (owner, 2026-11-07): capabilities describe the substance, not the game · the tree is chemistry, not
 culture (uses and lore live in rows) · the leaves are the fragile, cheap part.
 
 **Absent is absent.** A material without a capability has no such field: there is no
-`edibility: false`, no `meltingPoint: 0` meaning "does not melt". `lint:material-kinds` refuses an
-authored "not applicable" (arm c) and a key the kind does not declare (arm b — the applier drops
-undeclared keys silently, which is how `chemistry:` sat dead on 43 rows). A capability a kind
+`edibility: false`, no `meltingPoint: 0` meaning "does not melt". `lint:material-classes` refuses an
+authored "not applicable" (arm c) and a key the class does not declare (arm b — the applier drops
+undeclared keys silently, which is how `chemistry:` sat dead on 43 rows). A capability a class
 composes but a row has not authored yet is a **data gap**, counted per pack by arm (d) and
 ratcheted down by the trades that own the rows.
 
-**The test for an author** — does a new material need code? No, if an existing kind fits (one
-row); one class in the author's own pack if it needs a capability its kind lacks (arcana's
-`PotionMaterial extends …(Drink)` is the precedent); a kernel change only for a capability that
+**The test for an author** — does a new material need code? No, if an existing material class fits (one
+row); one class in the author's own pack if it needs a capability its class lacks (arcana's
+`PotionMaterial extends …(LiquidFood)` is the precedent); a kernel change only for a capability that
 does not exist yet.
 
 **Substance identity (Bulk build).** `Material` also composes `PerceptibleMixin` (a keyword pool)
@@ -1166,7 +1166,7 @@ The integument, the teeth and the named organs needed real materials, and
 they are **rows under existing kinds — no new kind class**. In
 `base-library`'s `/stuff/idea/material/tissue/`: `keratin` (`Horn` — hoof,
 claw, beak); `chitin`, `cartilage`, `dentine`, `enamel`, `ivory`, `fur`,
-`feather`, `scale` (`HideHorn`); `skin` (`Hide`); `shell` (`Stone`,
+`feather`, `scale` (`StructuralTissue`); `skin` (`Hide`); `shell` (`Stone`,
 eggshell's kind); and `kidney`, `eye`, `udder`, `gonad`, `swim-bladder`
 (each `extends:` the `organ` row) — named organ tissues, so each can name what it comes off as
 ([butchery.md](./butchery.md)). Pack rows: `blubber`, `spermaceti`,
@@ -1211,14 +1211,14 @@ No tissue row carries a dielectric yet — that is the mana economy's seam.
   and changes in a fire — so Ceramic carries Kinetic too, contrary to "kinetics on the clay, not the
   brick"); Food gains Perishability, Toxicity, Acidity, Tissue (Toxicity on Food replaces a
   per-drink Brew kind: metabolism reads a toxin list on whatever is eaten); Drink gains Solution +
-  Volatility (D11's recorded move-up); Lye, Gas, Water, Salt, Soap, FatOilWax, Polymer, SolidFuel,
-  PigmentPaint gain what most members author. New children: `NonMetal` (carbon, sulfur), `Crystal`
+  Volatility (D11's recorded move-up); Lye, Gas, Water, Salt, Soap, Lipid, Polymer, SolidFuel,
+  Finish gain what most members author. New children: `NonMetal` (carbon, sulfur), `Crystal`
   (quartz), `Soil`, `Plaster`, `Acid` (vitriol), `FuelGas`, `ToxicAlloy` (pewter), `Pulp`,
   `EdibleHerb`, `Hide`, `Horn`, `Blood`, `SolidFood`, `Syrup`, `Fat`, `CoatingOil`, `Resin`.
   `RadioactiveMetal` extends `ToxicMetal`. `Ore` is Stone + Mixture (its composition is what a smelt
   reads; the mineral formula was dropped — exclusive identity). `Soap` is Organic (a salt of a fat)
   and keeps `Shrinkage`: **the "soap borrows wood's seasoning" defect was not one** — `SoapBar`
-  cures by drying over the water model, which is what seasoning is. `PigmentPaint`/`Glue` sit
+  cures by drying over the water model, which is what seasoning is. `Finish`/`Glue` sit
   outside the organic/mineral split (ochre and lead white are mineral). The final table is
   `platform/idea/material/*.ts`, each class's header naming what it composes.
 - **D17 minority values stripped (recorded):** metals' `waterAbsorptionCapacity` (the planned

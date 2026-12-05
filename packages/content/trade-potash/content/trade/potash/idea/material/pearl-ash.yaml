@@ -6,7 +6,7 @@
 # calcined cake is the same cake, made of this now. Its `castTemplate` is the
 # lump a counter lists, so a house that buys pearl ash buys the cake as
 # pearl ash. Its purity is the firing's — the cake's potash, concentrated.
-class: /platform/idea/material/Lye
+class: /platform/idea/material/Alkali
 data:
   smells: [{ aroma: /base-library/aromas/lye, strength: 10 }]
   name: pearl ash
