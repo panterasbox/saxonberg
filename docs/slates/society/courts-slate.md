@@ -374,7 +374,8 @@ The design this slate's fiction courts build to:
 Raised designing the go-live legal documents (the privacy rungs: the **person** · the **player** · the **character in
 the world**).
 
-1. ✅ **The government uses your player name** — the owner: *"the government will always use your player name unless
+1. ✅ **The government uses your player name** (in a **contested** case — holds and pleas stay unnamed, § 14a; reconciled
+   2026-12-05) — the owner: *"the government will always use your player name unless
    it's specifically under seal for some reason and then it'll be Jane/John Doe."* The public record names **the
    character who acted**; enforcement reaches the **account** through the sealed link (`mod ban --account`, conduct rule
    6), so minting a new character to do the dirty deed is not an escape.
@@ -515,10 +516,9 @@ by projection) and `poll`; `CitizenMixin`; the Court Day panel and the verdict t
 `locality-app-slate`, separation-of-powers § 7u.
 
 **Not in it — the next courts build:**
-- **names and sealing** (§ *Names, sealing, alts*): it shows *a player* until the accused contests, not the player name
-  with *John/Jane Doe* under seal.
+- **sealing** (§ *Names, sealing, alts*): a contested case names the player; *John/Jane Doe* when a case is sealed.
 - **reasoned votes** (§ *Who judges*): grounding · completeness · conformance.
-- ⚠ **A ruling to reconcile:** moderation-slate § 14a (2026-11) kept **holds and pleas unnamed** in the public log —
-  *contesting is the choice that puts a person on the stand* — which is what the build implemented; § *Names, sealing,
-  alts* (2026-12-04) says *the government always uses your player name unless sealed*. Which wins for an uncontested
-  hold or a plea: open, the owner's.
+- ✅ **Reconciled (the owner, 2026-12-05: *"a is fine"*): § 14a wins for holds and pleas** — they stay **unnamed** in
+  the public log; *contesting is the choice that puts a person on the stand*, and an anonymous plea is a reason to
+  settle. *The government uses your player name* applies to **contested cases**, unless sealed (*Doe*). What !774
+  built is correct; only Doe-under-seal and reasoned votes remain for the next build.
