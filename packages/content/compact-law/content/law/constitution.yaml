@@ -3,8 +3,11 @@
 # Articles arrive here one at a time, in final language, from the drafting
 # record (docs/compact/governance/draft-constitution.md), which keeps the
 # rationale, the [OPEN] recommendations and every article not yet moved.
-# Moved so far: the Preamble and Article I (2026-12-05, verbatim from the
-# draft; the wording pass is the next step).
+# Moved so far: the Preamble and Article I (2026-12-05). Final-language pass
+# done for both: verbatim from the draft, plus one sentence in I.7 — code
+# that enforces the law cites its authority, publicly (owner, 2026-12-05:
+# Article I, not Article V, because without the citation "enforcement by
+# code" cannot be checked — the same floor as the record's integrity, I.6).
 title: The Constitution of the Compact
 instrument: constitution
 status: draft
@@ -78,4 +81,6 @@ articles:
           enforcement is reserved for matters of judgment and is always subject
           to review. No power of enforcement is arbitrary. Enforcement is
           mechanical; administration — the judgment of how to run the polity —
-          is not, and is never automated (Article V §9).
+          is not, and is never automated (Article V §9). Code that enforces the
+          law cites the provision that authorizes it, and the citation is
+          public.
