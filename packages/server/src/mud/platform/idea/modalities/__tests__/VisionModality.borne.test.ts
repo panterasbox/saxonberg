@@ -17,7 +17,7 @@ import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { VisionModality } from '../VisionModality';
 import Location from '../../../../lib/place/Location';
-import CartesianZone from '../../place/CartesianZone';
+import CartesianZone from '../../zone/CartesianZone';
 import { AmbientLitMixin } from '../../../../lib/perception/AmbientLit';
 import { StuffApi } from '../../../../api/stuff';
 import { makeStuff } from '../../../../lib/security/__tests__/test-setup';

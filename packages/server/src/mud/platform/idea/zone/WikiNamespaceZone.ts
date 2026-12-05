@@ -38,8 +38,8 @@
  */
 
 import FolderZone from './FolderZone';
-import type { FieldMeta } from '../../lib/mixin';
-import { WikiPage, type Protection } from '../../lib/wiki/WikiPage';
+import type { FieldMeta } from '../../../lib/mixin';
+import { WikiPage, type Protection } from '../../../lib/wiki/WikiPage';
 
 export default class WikiNamespaceZone extends FolderZone {
   static fieldMeta: FieldMeta = {

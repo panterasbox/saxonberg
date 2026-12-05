@@ -7,7 +7,7 @@
 # A real Zone seed (not just a path string) is required so the
 # folder/leaf invariant accepts any future descendant template
 # under /home/...
-class: /platform/idea/HomeZone
+class: /platform/idea/zone/HomeZone
 # ⭐ `wire: true` below reaches the instance because the row HAS data —
 # the applier runs on that alone since 2026-10-01. This comment used to
 # warn that a missing `hydratorClass` would leave the flag sitting in the

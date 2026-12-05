@@ -21,7 +21,7 @@ import { ContainmentApi } from '../../../api/containment';
 import { SensorMixin } from '../../../lib/message/Sensor';
 import { ContainableMixin } from '../../../lib/spatial/Containable';
 import Location from '../../../lib/place/Location';
-import CartesianZone from '../../idea/place/CartesianZone';
+import CartesianZone from '../../idea/zone/CartesianZone';
 import { Idea } from '../../../lib/stuff/Idea';
 import { seedKernelContentStore } from '../../../lib/security/__tests__/test-setup';
 import { installV1QuantityTagTables } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';

@@ -12,8 +12,7 @@ never has:
 | class | where it actually lives |
 |---|---|
 | `Zone`, `SpatialZone` | `lib/zone/` (abstract) |
-| `CartesianZone`, `SphericalZone` | `platform/idea/place/` |
-| `FolderZone`, `WikiNamespaceZone`, `HomeZone` | `platform/idea/` |
+| `CartesianZone`, `SphericalZone`, `MintedZone`, `FolderZone`, `WikiNamespaceZone`, `WireZone`, `HomeZone` | `platform/idea/zone/` — one cluster since idea-rows (2026-12); three had sat under `idea/place/`, which read as a place. A row stored under an old path still loads (`StuffApi`'s retired class paths) |
 | `Clade` | `platform/idea/species/` |
 
 ⭐ That is the `<root>/<branch>/` rule working exactly as written — **a
@@ -88,11 +87,11 @@ class that can mean something by it.**
                 /    |    \
                /     |     \
    SpatialZone    FolderZone   non-spatial Zone subclasses:
-   (lib/zone/)    (platform/     - WireZone  (platform/idea/)
-   /     \         idea/)          └ HomeZone  (platform/idea/)
+   (lib/zone/)    (platform/     - WireZone  (platform/idea/zone/)
+   /     \         idea/zone/)     └ HomeZone  (platform/idea/zone/)
   /       \         │            - Clade     (platform/idea/species/)
-CartesianZone  SphericalZone      WikiNamespaceZone (platform/idea/)
-(platform/idea/place/, both)
+CartesianZone  SphericalZone      WikiNamespaceZone (platform/idea/zone/)
+(platform/idea/zone/, both)
 ```
 
 - **`Zone`** — bare scope abstraction. Carries a name and the
@@ -292,7 +291,7 @@ only *which copies exist now* is runtime, and the location graph records
 them as they stand.
 
 **The zone ROW says it is copied, and by whom.** A copied zone's row is a
-`MintedZone` (`platform/idea/place/MintedZone.ts`, or a pack subclass —
+`MintedZone` (`platform/idea/zone/MintedZone.ts`, or a pack subclass —
 `ReachZone`, `SeaZone`) and authors `mintedBy:` naming the warren ROW that
 copies it. **The row's own instance holds no room** (`addLocation` throws
 *"a room joins a copy, never the row"*); a thing or idea filed under the row

@@ -20,8 +20,8 @@
  * the governed path (found live: `eval` inside a circle ran GOVERNED).
  */
 
-import { Zone } from '../../lib/zone/Zone';
-import type { FieldMeta } from '../../lib/mixin';
+import { Zone } from '../../../lib/zone/Zone';
+import type { FieldMeta } from '../../../lib/mixin';
 
 export default class WireZone extends Zone {
   static fieldMeta: FieldMeta = {

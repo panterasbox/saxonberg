@@ -65,7 +65,7 @@ describe('Address roster — slim demonstrative inventory', () => {
     const seed = YAML.parse(
       readFileSync(join(PLATFORM_DIR, '../Locality.yaml'), 'utf-8'),
     ) as AddressSeed;
-    expect(seed.class).toBe('/platform/idea/FolderZone');
+    expect(seed.class).toBe('/platform/idea/zone/FolderZone');
   });
 
   it('narnia is the root Region claiming the shortest prefix', () => {

@@ -4,7 +4,7 @@ import WeighController from '../WeighController';
 import { TangibleMixin } from '../../../../../lib/material/Tangible';
 import { Quantity } from '../../../../../lib/quantity';
 import Good from '../../../../../lib/stuff/Good';
-import CartesianZone from '../../../place/CartesianZone';
+import CartesianZone from '../../../zone/CartesianZone';
 import Location from '../../../../../lib/place/Location';
 import { CommandGiverMixin } from '../../../../../lib/command/CommandGiver';
 import { SensorMixin } from '../../../../../lib/message/Sensor';

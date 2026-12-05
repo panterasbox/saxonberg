@@ -42,7 +42,7 @@ import { CombatApi } from "../../../../api/combat";
 import { CombatTerms, type TermsProposal } from "../../../../lib/combat/CombatTerms";
 import type { CombatSession } from "../../../../lib/combat/CombatSession";
 import Location from "../../../../lib/place/Location";
-import CartesianZone from "../../place/CartesianZone";
+import CartesianZone from "../../zone/CartesianZone";
 import { Stuff } from "../../../../lib/stuff/Stuff";
 import EventRegistry from "../../EventRegistry";
 import { EventApi } from "../../../../api/event";

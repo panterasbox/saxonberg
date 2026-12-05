@@ -28,7 +28,7 @@ import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/_
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Containable } from '@saxonberg/server/mud/lib/spatial/Containable';
 import FordExit from '../idea/FordExit';
-import CartesianZone from '@saxonberg/server/mud/platform/idea/place/CartesianZone';
+import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
 import Locale from '@saxonberg/server/mud/platform/place/Locale';
 import { installModes } from './transport-fixtures';
 import { LineFrameMixin } from '@saxonberg/server/mud/lib/expanse/LineFrame';

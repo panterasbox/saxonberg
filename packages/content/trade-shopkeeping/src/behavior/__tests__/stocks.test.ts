@@ -37,7 +37,7 @@ import BankCounter from '@saxonberg/server/mud/platform/thing/BankCounter';
 import BusinessEntity from '@saxonberg/server/mud/platform/idea/Business';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import Location from '@saxonberg/server/mud/platform/place/Location';
-import CartesianZone from '@saxonberg/server/mud/platform/idea/place/CartesianZone';
+import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { BankingApi } from '@saxonberg/server/mud/api/banking';
 import { EmploymentApi } from '@saxonberg/server/mud/api/employment';

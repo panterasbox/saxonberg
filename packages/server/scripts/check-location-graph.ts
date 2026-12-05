@@ -92,8 +92,8 @@ const LOCATION_ROOTS = [
 
 /** The kernel's spatial-zone roots — derived onward, never listed. */
 const ZONE_ROOTS = [
-  "/platform/idea/place/CartesianZone",
-  "/platform/idea/place/SphericalZone",
+  "/platform/idea/zone/CartesianZone",
+  "/platform/idea/zone/SphericalZone",
 ];
 
 /**

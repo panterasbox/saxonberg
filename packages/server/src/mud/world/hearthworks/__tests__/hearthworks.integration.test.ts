@@ -17,7 +17,7 @@ import "../../../../test-bootstrap";
 import { chargeHot } from '../../../lib/fire/__tests__/burner-fuel';
 import type { Burner } from '../../../lib/fire/Burner';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import Location from '../../../lib/place/Location';
 import Good from '../../../lib/stuff/Good';
 import Material from '../../../lib/material/Material';

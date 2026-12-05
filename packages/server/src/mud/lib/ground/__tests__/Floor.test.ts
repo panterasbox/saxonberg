@@ -23,7 +23,7 @@ import { Mixins } from '../../mixin';
 import { UNBOUNDED_CAPACITY } from '../../slot/Slotted';
 import { CANONICAL_GROUND_SLOT } from '../Floor';
 import { GroundSourceMixin } from '../GroundSource';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import { Idea } from '../../stuff/Idea';
 import { SkyExposedBiome } from '../../../platform/idea/SkyExposedBiome';
 import Biome from '../../../platform/idea/Biome';

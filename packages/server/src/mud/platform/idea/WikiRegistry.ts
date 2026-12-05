@@ -53,7 +53,7 @@ import { Group } from '../../lib/social/Group';
 import { Template } from '../../lib/stuff/Template';
 import { TemplatePaths } from '../../lib/paths';
 import type { Stuff } from '../../lib/stuff/Stuff';
-import WikiNamespaceZone from './WikiNamespaceZone';
+import WikiNamespaceZone from './zone/WikiNamespaceZone';
 import {
   WikiPage,
   type Protection,

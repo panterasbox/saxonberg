@@ -1,6 +1,6 @@
 # /stuff/idea/biome/indoor — FolderZone for the indoor sub-tree.
 # Admin/ownership scope. Shared indoor defaults live on
 # `indoor/baseline`.
-class: /platform/idea/FolderZone
+class: /platform/idea/zone/FolderZone
 data:
   name: indoor

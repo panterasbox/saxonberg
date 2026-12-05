@@ -24,15 +24,15 @@ const PROGRAMME = '/realm/plan/idea/programme';
 function installRows(): void {
   const store: Doc[] = [
     ...(EXIT_KIND_TEST_ROWS as unknown as Doc[]),
-    { path: '/realm', class: '/platform/idea/FolderZone', data: {} },
+    { path: '/realm', class: '/platform/idea/zone/FolderZone', data: {} },
     // Where the copies stand: a plat of lots.
-    { path: '/realm/plat', class: '/platform/idea/place/CartesianZone', data: {} },
+    { path: '/realm/plat', class: '/platform/idea/zone/CartesianZone', data: {} },
     // Where the plan is FILED — its parents must never be inherited by a
     // copy standing in the world.
-    { path: '/realm/plan', class: '/platform/idea/FolderZone', data: {} },
+    { path: '/realm/plan', class: '/platform/idea/zone/FolderZone', data: {} },
     {
       path: '/realm/plan/house',
-      class: '/platform/idea/place/MintedZone',
+      class: '/platform/idea/zone/MintedZone',
       data: { name: 'the house', cellSize: 6, mintedBy: PROGRAMME },
     },
   ].map((d, i) => ({ ...d, _id: String(i + 1) }));

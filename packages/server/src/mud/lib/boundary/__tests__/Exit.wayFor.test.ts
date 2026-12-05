@@ -16,7 +16,7 @@ import { StuffApi } from '../../../api/stuff';
 import { SubscriptionApi } from '../../../api/subscription';
 import { BoundaryApi } from '../../../api/boundary';
 import { ContainmentApi } from '../../../api/containment';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import Location from '../../place/Location';
 import Exit from '../Exit';
 import Door from '../../../platform/thing/Door';

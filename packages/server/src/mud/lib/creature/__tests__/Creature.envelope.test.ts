@@ -12,7 +12,7 @@ import Species from '../../../platform/idea/species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import DraftAnimal from '../../../platform/agent/DraftAnimal';
 import Pack from '../../../platform/thing/equipment/Pack';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import Location from '../../place/Location';
 import { Quantity } from '../../quantity';
 import { StuffApi } from '../../../api/stuff';

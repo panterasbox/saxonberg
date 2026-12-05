@@ -62,7 +62,7 @@ import EventRegistry from "../../EventRegistry";
 import { EventApi } from "../../../../api/event";
 import Exit from "../../../../lib/boundary/Exit";
 import Location from "../../../../lib/place/Location";
-import CartesianZone from "../../place/CartesianZone";
+import CartesianZone from "../../zone/CartesianZone";
 import { Postures } from "../../../../lib/slot/Postured";
 import type { Combatant } from '../../../../lib/combat/Combatant';
 import { standMaterials, TEST_TISSUES } from '../../../../lib/material/__tests__/materials';

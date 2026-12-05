@@ -118,7 +118,7 @@ describe('check-location-classes.classifyMinted (the cross-branch trap)', () => 
  * sort moved its rooms to `place/`.
  */
 describe('check-location-classes.orphanedZones', () => {
-  const ZONE = '/platform/idea/place/CartesianZone';
+  const ZONE = '/platform/idea/zone/CartesianZone';
   const ROOM = '/platform/place/PersistentLocation';
 
   it('a zone with rows under it is fine', () => {
@@ -165,7 +165,7 @@ describe('check-location-classes.orphanedZones', () => {
  *      "no zone anywhere".
  */
 describe('the coords/named-door gates, and the ancestry they derive', () => {
-  const ZONE = { file: 'p/content/test/x.yaml', cls: '/platform/idea/place/CartesianZone', coords: false, exits: [] as Array<[string, string]> };
+  const ZONE = { file: 'p/content/test/x.yaml', cls: '/platform/idea/zone/CartesianZone', coords: false, exits: [] as Array<[string, string]> };
 
   it('⚠ a cartesian row with coords and NO covering zone is caught', () => {
     expect(
@@ -178,7 +178,7 @@ describe('the coords/named-door gates, and the ancestry they derive', () => {
   it('…and the same row IS fine once a zone covers it', () => {
     expect(
       unzonedCoords([
-        { file: 'p/content/trade/t/place.yaml', cls: '/platform/idea/place/CartesianZone', coords: false, exits: [] },
+        { file: 'p/content/trade/t/place.yaml', cls: '/platform/idea/zone/CartesianZone', coords: false, exits: [] },
         { file: 'p/content/trade/t/place/floor.yaml', cls: '/platform/place/Locale', coords: true, exits: [] },
       ]),
     ).toEqual([]);
@@ -234,7 +234,7 @@ describe('the coords/named-door gates, and the ancestry they derive', () => {
      */
     expect(
       sameZoneNamedExits([
-        { file: 'p/content/test/x.yaml', cls: '/platform/idea/place/CartesianZone', coords: false, exits: [] },
+        { file: 'p/content/test/x.yaml', cls: '/platform/idea/zone/CartesianZone', coords: false, exits: [] },
         { file: 'p/content/test/x/a.yaml', cls: '/trade/mining/place/AuthoredWorking', coords: false, exits: [['out', '/test/x/b']] },
         { file: 'p/content/test/x/b.yaml', cls: '/trade/mining/place/MineRoom', coords: false, exits: [] },
       ]),
@@ -249,7 +249,7 @@ describe('the coords/named-door gates, and the ancestry they derive', () => {
 describe('check-location-classes.unplottedLocations', () => {
   const ZONE = {
     file: 'p/content/test/x.yaml',
-    cls: '/platform/idea/place/CartesianZone',
+    cls: '/platform/idea/zone/CartesianZone',
     coords: false,
     exits: [] as Array<[string, string]>,
   };
@@ -317,7 +317,7 @@ describe('check-location-classes.unplottedLocations', () => {
 });
 
 describe('check-location-classes.wayEdges — every way inside a zone is true to the grid', () => {
-  const ZONE: Row = { file: 'p/content/test/x.yaml', cls: '/platform/idea/place/CartesianZone', coords: false, exits: [] };
+  const ZONE: Row = { file: 'p/content/test/x.yaml', cls: '/platform/idea/zone/CartesianZone', coords: false, exits: [] };
   const TRACK = '/platform/idea/exits/track';
   const room = (name: string, xyz: [number, number, number], exits: Row['exits'] = []): Row => ({
     file: `p/content/test/x/${name}.yaml`, cls: '/platform/place/Locale', coords: true, exits, xyz,
@@ -378,7 +378,7 @@ describe('check-location-classes.wayEdges — every way inside a zone is true to
 
 
 describe('check-location-classes.copyDeclarations (zone-instancing D10)', () => {
-  const MZ = '/platform/idea/place/MintedZone';
+  const MZ = '/platform/idea/zone/MintedZone';
   const HW = '/system/residence/idea/HoldingWarren';
   const ROOM = '/platform/place/PersistentLocation';
   const zone = (mintedBy?: string): Row => ({
@@ -433,7 +433,7 @@ describe('check-location-classes.copyDeclarations (zone-instancing D10)', () => 
   });
 
   it('3: a plan whose extent is not a copied zone', () => {
-    const plain: Row = { ...zone(), cls: '/platform/idea/place/CartesianZone' };
+    const plain: Row = { ...zone(), cls: '/platform/idea/zone/CartesianZone' };
     expect(copyDeclarations([plain, prog(ok), room(true)]).join('\n')).toMatch(/not a copied zone/);
   });
 

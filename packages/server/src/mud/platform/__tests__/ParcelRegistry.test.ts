@@ -20,7 +20,7 @@ import ParcelRegistry from "../idea/ParcelRegistry";
 import GroupRegistry from "../idea/GroupRegistry";
 import AccessRegistry from "../idea/AccessRegistry";
 import Avatar from "../agent/PrimaryAvatar";
-import FolderZone from "../idea/FolderZone";
+import FolderZone from "../idea/zone/FolderZone";
 import { ParcelApi } from "../../api/parcel";
 import { AccessApi } from "../../api/access";
 import { GroupApi } from "../../api/group";

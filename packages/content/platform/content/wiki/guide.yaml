@@ -1,6 +1,6 @@
 # guide — how-to pages: playing, working, getting somewhere. Distinct
 # from `main` (which documents what a thing IS) and from `help` (which
 # documents what a verb DOES) by being about what a person should do.
-class: /platform/idea/WikiNamespaceZone
+class: /platform/idea/zone/WikiNamespaceZone
 data:
   name: guide

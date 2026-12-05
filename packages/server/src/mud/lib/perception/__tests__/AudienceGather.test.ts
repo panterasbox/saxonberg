@@ -15,7 +15,7 @@ import { Sound } from '../Sound';
 import { SensorMixin } from '../../message/Sensor';
 import { ContainableMixin } from '../../spatial/Containable';
 import Location from '../../place/Location';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import Door from '../../../platform/thing/Door';
 import { Idea } from '../../stuff/Idea';
 import { StuffApi } from '../../../api/stuff';

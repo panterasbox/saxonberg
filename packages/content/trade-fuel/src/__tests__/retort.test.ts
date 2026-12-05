@@ -26,7 +26,7 @@ import Gasometer from '../thing/Gasometer';
 import Hydrocarbon from '@saxonberg/server/mud/platform/idea/material/Hydrocarbon';
 import FuelGas from '@saxonberg/server/mud/platform/idea/material/FuelGas';
 import Finish from '@saxonberg/server/mud/platform/idea/material/Finish';
-import CartesianZone from '@saxonberg/server/mud/platform/idea/place/CartesianZone';
+import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
 import Location from '@saxonberg/server/mud/lib/place/Location';
 import Good from '@saxonberg/server/mud/lib/stuff/Good';
 import { KineticChange, type KineticSpec } from '@saxonberg/server/mud/lib/material/Kinetics';

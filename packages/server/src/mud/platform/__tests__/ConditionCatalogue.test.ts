@@ -67,7 +67,7 @@ function authoredConditionSeeds(): { path: string; cls: string }[] {
 describe('the roster warm', () => {
   it('the warm stands up Condition rows by infix and skips folder rows', async () => {
     vi.spyOn(Template, 'findByPathInfix').mockResolvedValue([
-      { path: '/platform/idea/Condition/metabolism', class: '/platform/idea/FolderZone' },
+      { path: '/platform/idea/Condition/metabolism', class: '/platform/idea/zone/FolderZone' },
       { path: '/platform/idea/Condition/metabolism/alcohol', class: '/platform/idea/Condition' },
       { path: '/platform/idea/Condition/thermal/hypothermia', class: '/platform/idea/Condition' },
     ] as unknown as Template[]);

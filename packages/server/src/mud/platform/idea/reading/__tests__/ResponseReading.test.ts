@@ -9,7 +9,7 @@ import Material from '../../../../lib/material/Material';
 import Metal from '../../../../lib/material/Metal';
 import Good from '../../../../lib/stuff/Good';
 import { Construction } from '../../../../lib/material/Construction';
-import CartesianZone from '../../place/CartesianZone';
+import CartesianZone from '../../zone/CartesianZone';
 import Location from '../../../../lib/place/Location';
 import { CommandGiverMixin } from '../../../../lib/command/CommandGiver';
 import { SensorMixin } from '../../../../lib/message/Sensor';

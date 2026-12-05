@@ -5,7 +5,7 @@ import { Light } from '../../lib/perception/Light';
 import { Colour } from '../../lib/perception/Colour';
 import { LightSourceMixin } from '../../lib/perception/LightSource';
 import Location from '../../lib/place/Location';
-import CartesianZone from '../idea/place/CartesianZone';
+import CartesianZone from '../idea/zone/CartesianZone';
 import Good from '../../lib/stuff/Good';
 import { ContainmentApi } from '../../api/containment';
 import { VisionModality } from '../idea/modalities/VisionModality';

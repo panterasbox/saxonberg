@@ -16,7 +16,7 @@ import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import type { Stuff } from '../../stuff/Stuff';
 import Location from '../../place/Location';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import Material from '../../material/Material';
 import Biome from '../../biome/Biome';
 import { SkyExposedMixin } from '../../biome/SkyExposed';

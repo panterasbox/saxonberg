@@ -126,7 +126,7 @@ function installStore(): void {
   // Each smack is a copy of her kind's zone, named under its row by her
   // serial (zone-instancing D11).
   add(WARREN, '/platform/idea/ShipWarren', { zoneNaming: 'under-row', joins: 'berth' });
-  add(ROOMS, '/platform/idea/place/MintedZone', { name: 'a smack', cellSize: 3, mintedBy: WARREN });
+  add(ROOMS, '/platform/idea/zone/MintedZone', { name: 'a smack', cellSize: 3, mintedBy: WARREN });
   add(DECK, '/platform/place/Compartment', { coords: { x: 0, y: 0, z: 0 },
     floorM: 1.8, exits: { down: { destination: HOLD } },
     shortDescription: 'smack deck',

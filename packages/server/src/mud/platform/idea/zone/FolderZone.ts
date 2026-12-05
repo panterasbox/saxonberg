@@ -19,14 +19,14 @@
  * zones across tree depths, not just spatial zones. Lives in
  * `lib/zone/` (the Zone-hierarchy subsystem), not `lib/spatial/`.
  *
- * `ZoneApi.isFolderClass('/platform/idea/FolderZone')` returns true, so
+ * `ZoneApi.isFolderClass('/platform/idea/zone/FolderZone')` returns true, so
  * `lookupField`'s ancestry walk treats it as an inheritance
  * node. `ZoneApi.isSpatialZoneClass(...)` returns false, so
  * `Stuff.zone` stamping skips it during the spatial-zone resolution
  * walk (see `ZoneApi.resolveZoneForPath`).
  */
 
-import { Zone } from '../../lib/zone/Zone';
+import { Zone } from '../../../lib/zone/Zone';
 
 export default class FolderZone extends Zone {
   // No fields, no methods v1.

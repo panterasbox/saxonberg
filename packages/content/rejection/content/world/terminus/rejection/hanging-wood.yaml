@@ -15,7 +15,7 @@
 # planting. The wood is their sum; each clearing reads and depletes its
 # own. The rows are all this venue ships: no code, which is the claim a
 # second wood in a second locality rests on.
-class: /platform/idea/place/CartesianZone
+class: /platform/idea/zone/CartesianZone
 data:
   name: the Hanging Wood
   cellSize: 10.0

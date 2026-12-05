@@ -45,7 +45,7 @@ beforeEach(() => {
   graph = [];
 
   seedKernelContentStore([
-    { path: ZONE, class: '/platform/idea/place/CartesianZone', data: {} },
+    { path: ZONE, class: '/platform/idea/zone/CartesianZone', data: {} },
     {
       path: HALL,
       class: '/platform/place/Locale',

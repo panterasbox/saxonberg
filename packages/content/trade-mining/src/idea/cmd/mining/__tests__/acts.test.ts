@@ -33,7 +33,7 @@ import MineWarren from '../../../MineWarren';
 import Deposit from '@saxonberg/content-ground/src/idea/Deposit';
 import MineRoom from '../../../../place/MineRoom';
 import Ore from '../../../../thing/Ore';
-import CartesianZone from '@saxonberg/server/mud/platform/idea/place/CartesianZone';
+import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
 import Stone from '@saxonberg/server/mud/platform/idea/material/Stone';
 import Tool from '@saxonberg/server/mud/platform/thing/Tool';
 import { CommandDefinition } from '@saxonberg/server/mud/lib/command/CommandDefinition';

@@ -84,7 +84,7 @@ function installStore(): void {
   // ⭐ The plan's rows: ordinary places under its extent.
   // The plan itself is the warren's own fields (no blueprint row).
   // The zone a copy's rooms stand in (resolved from their keys).
-  add('/test/fp', '/platform/idea/place/CartesianZone', { name: 'test vessels' });
+  add('/test/fp', '/platform/idea/zone/CartesianZone', { name: 'test vessels' });
   add(DECK, '/platform/place/PersistentLocation', { coords: { x: 0, y: 0, z: 0 },
     shortDescription: 'the deck',
     props: [CLEAT],
@@ -248,7 +248,7 @@ describe('FloorplanWarren (harbors P1)', () => {
   it('⭐ a mirrored copy reflects its ways and its cells; up stays up (review 3)', async () => {
     const row = (path: string, data: Record<string, unknown>, cls = '/platform/place/PersistentLocation') =>
       col('content').push({ _id: `m-${path}`, path, class: cls, data });
-    row('/test/fp2', { name: 'farms' }, '/platform/idea/place/CartesianZone');
+    row('/test/fp2', { name: 'farms' }, '/platform/idea/zone/CartesianZone');
     row('/test/fp2/yard', {
       coords: { x: 0, y: 0, z: 0 },
       exits: { east: { destination: '/test/fp2/meadow' }, up: { destination: '/test/fp2/bench' } },

@@ -319,7 +319,7 @@ describe('the venue itself', () => {
      * region fields, and the subclass is deleted: a region that declares
      * what is under it is just a region.
      */
-    expect(region.class).toBe('/platform/idea/place/CartesianZone');
+    expect(region.class).toBe('/platform/idea/zone/CartesianZone');
     /*
      * ⭐ And the region declares the ADDRESS, which is what lets every
      * room here — including the ones the warren mints at runtime, which
@@ -350,10 +350,10 @@ describe('the venue itself', () => {
     // ⭐ Cartesian workings, spherical cavern: the grid represents what
     // labour cut, and a cavern was not cut.
     expect(row('content/world/terminus/rejection/hush.yaml').class).toBe(
-      '/platform/idea/place/SphericalZone',
+      '/platform/idea/zone/SphericalZone',
     );
     expect(row('content/world/terminus/rejection/ferrow.yaml').class).toBe(
-      '/platform/idea/place/CartesianZone',
+      '/platform/idea/zone/CartesianZone',
     );
     // ⚠ And the deposit's authored pin must sit at the mouth's own cell,
     // in metres. A pin the rooms do not match is a feature nobody can
@@ -374,8 +374,8 @@ describe('the venue itself', () => {
     // discovered chamber would be the rowless mint D17 forbids. Seeded
     // pockets that are not authored stay grid cells with their own prose.
     const zones = files(REJECTION, (f) => f.endsWith('.yaml')).filter((rel) =>
-      (row(rel).class ?? '').includes('/place/CartesianZone') ||
-      (row(rel).class ?? '').includes('/place/SphericalZone'),
+      (row(rel).class ?? '').includes('/zone/CartesianZone') ||
+      (row(rel).class ?? '').includes('/zone/SphericalZone'),
     );
     /*
      * ⭐ FIVE, and the region is one of them. It used to be listed

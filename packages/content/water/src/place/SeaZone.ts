@@ -4,7 +4,7 @@
  * A zone never changes at runtime; a sea room is its zone's only place.
  */
 
-import MintedZone from '@saxonberg/server/mud/platform/idea/place/MintedZone';
+import MintedZone from '@saxonberg/server/mud/platform/idea/zone/MintedZone';
 import { MovingZoneMixin } from '@saxonberg/server/mud/lib/zone/MovingZone';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 

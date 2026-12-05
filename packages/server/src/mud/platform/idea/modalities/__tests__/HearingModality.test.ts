@@ -6,7 +6,7 @@ import { Sound } from '../../../../lib/perception/Sound';
 import { SoundSourceMixin } from '../../../../lib/perception/SoundSource';
 import { AtmosphericMixin } from '../../../../lib/biome/Atmospheric';
 import Location from '../../../../lib/place/Location';
-import CartesianZone from '../../place/CartesianZone';
+import CartesianZone from '../../zone/CartesianZone';
 import Door from '../../../thing/Door';
 import Good from '../../../../lib/stuff/Good';
 import { StuffApi } from '../../../../api/stuff';
