@@ -1,4 +1,4 @@
-# Privacy holes — implementation plan (revision 2)
+# Privacy holes — implementation plan (revision 3)
 
 Moves each promised audience for a person's data from the command that shows it to the read that returns it, so every
 route (a command, `cat`/`ls`, a wizard's `eval`, a pack's code) gets the same answer; makes a path's readers a title
@@ -6,12 +6,12 @@ holder's setting; makes what others see about a person that person's `privacy.*`
 secrecy mode honestly. Executes [privacy-holes-requirements](../requirements/privacy-holes-requirements.md) as reopened
 2026-12-05. **Kind:** refactor/sweep (security). **Lead end:** kernel, platform pack only.
 
-**Revision 2 replaces revision 1 (`096d271f76`) in three places.** (1) The documents rule is no longer hard-coded
-homes: it is the `title readers` setting, with the home rule as its default. (2) The stack-frame "logic tier" leg is
-gone; the few engine reads of another person's data inside someone else's command are **explicitly elevated** and
-counted by a ratchet lint (the owner's ruling: security lives in the low-level code, not in convention). (3) One
-ballot design became three modes. Revision 1's G1 and G2 are answered by the requirements; G3 and G5 are engineering
-consequences here (§ Reason rows; census B).
+**Revision 3** (over revision 2, `79f471458b`): a home is its member's alone — the `/home` root's holder reads
+nothing inside one; **`mod inspect`** opens one home to a moderation seat, with cause, on the record; **screening**
+flags a filtered word written into a home without refusing the write; history is private by default; the drive is
+fourteen steps. Revision 2's gaps are answered by the requirements and their lines are now rows, verbatim. The
+mechanism is revision 2's, unchanged: a two-leg `isReader`, explicit `asWorld` elevation counted by a ratchet lint,
+the readers setting, `PrivacyMixin`, three ballot modes.
 
 The rulings this plan is built on (owner, 2026-12-05), quoted:
 
@@ -23,56 +23,57 @@ The rulings this plan is built on (owner, 2026-12-05), quoted:
 4. *"I don't know why this isn't just a series of player settings."* — `privacy.*`, keyed by the data.
 5. *"we need to support both secret and public balloting."* Three modes, each stored honestly.
 6. Wizards get no read exemption. Raw persistence is closed to `eval`, reads and writes.
+7. *"someone has to make sure people aren't putting illegal content in their home dir, who does that if not the
+   PM?"* — the moderation seats, by **inspection with cause**, and **screening**; *"both in build 1"*. No office
+   holds a standing read of homes.
 
 ---
 
 ## ⛔ Product gaps — for the owner, before `/build`
 
-Things a person perceives that the requirements' surface does not settle. **None is decided here.** Each has a
+The requirements' new moderation transcript was written against a `mod` surface that does not ship in that shape.
+Each item is something a person perceives that the surface does not settle. **None is decided here.** Each has a
 holding position so the rest of the plan is complete.
 
-- **G1. `score A` does not exist.** Drive steps 5 and 11 read another player's card with `score A`. `score` takes no
-  argument (`score.yaml` has no args; `ScoreController.subject()` is the viewer); another person's card is `profile
-  <player>`. The command sheet does not add an argument to `score`. *Holding position:* the drive uses `profile A`.
-- **G2. Which line refuses `chronicle A` and `competence A`.** Step 3 says *"refused as before"* (today: *"…'s story
-  is theirs to tell."* / *"What … can do is theirs to show you."*, inline strings). Step 10 and the transcript say
-  *"A keeps their history private."* / *"Wren keeps their competence private."* One refusal cannot have both.
-  *Holding position:* the transcript's lines, as rows; the inline strings retire. ⚠ And step 3's `competence A`
-  **reads** under the stated default (`privacy.competence` is public), so it is not refused at all.
-- **G3. Lines the transcript does not give.** Listed with the row each needs, wording left blank in § Reason rows:
-  `title readers --deny` (confirmation); setting **private** on a home and on a group's branch (the transcript words
-  only a business); showing a private path that has allowed readers; `--allow` on a public path; a `<who>` that
-  names nobody; `privacy <kind> contacts` and `privacy <kind> private` (confirmations); a list name the player does
-  not have; a guest's `privacy`; a second ballot on a **secret, final** vote (unreachable by a player this build).
-  *Holding position:* each mirrors the nearest transcript line's template and is marked ⚠ in the table.
-- **G4. `privacy status`.** The sheet lists `status` among the kinds with values `public|contacts|private|list:<name>`;
-  the shipped key takes `anyone|contacts+` and its description says *"never a way to vanish"*. *Holding position:*
-  `status` passes its value to `privacy.showStatus` unchanged, so only `anyone` and `contacts+` are accepted there.
-- **G5. Where a changeable vote's limit is "stated".** The requirements say the host-could-learn limit of a secret,
-  changeable vote *"is stated"*; § 7v says *"stated wherever one is opened"*. `poll ask` prints nothing about it today
-  and the transcript says votes are unchanged for players. *Holding position:* stated in votes.md and the schema doc
-  only; no new line.
-- **G6. Who `--allow` can name.** *"a person or a group"*. A person can be named only while in the world (no offline
-  name lookup exists; `title transfer` has the same limit). A group can be a **managed** group by name; a player's own
-  contact list cannot work, because a contact list answers membership only to its owner. *Holding position:* online
-  people and managed groups.
-- **G7. "A group's managers".** Group roles are `owner`, `admin`, `member`; there is no *manager*. *Holding position:*
-  `owner` and `admin` set readers (the roles `group add` already requires).
+- **G1. Two of the transcript's lines are in formats `conduct` and `mod` do not have.**
+  - *The public log.* The transcript shows `41  Constabulary  inspect  1 day  uncited`. `conduct log` prints prose,
+    one line per entry: `#41 · <date> · the Constabulary muted someone in Help, uncited for 10 minutes`
+    (`Sanction.publicLine`, `ConductLogController.ts:48`). An inspection needs its verb phrase in that sentence.
+  - *The queue.* The transcript shows `13  flag   the host filter, in a home (Wren's)   just now`. `mod queue` prints
+    `#13 · 14:05 · flag · about Iffy · in Help · no rule cited` (`ModQueueController.ts:72-77`).
+  - *Holding position:* the shipped formats, with a home worded **"a home"** where a place is named (so the public
+    log never carries the member's key) and the queue's existing `about <name>` naming the member. Changing either
+    format changes every existing line of that command, which the command sheet does not list.
+- **G2. `write <path>` … `Saved <path>.` does not exist.** No shell verb writes a document into a home: `write` marks
+  a thing, `edit` writes templates and source. Home documents are written by the CMS, by a saved script, and by the
+  machine (papers, maps). *Holding position:* no new verb; the drive saves the note through the CMS route, and
+  screening sits in the store's write, so it covers every route.
+- **G3. The court's words for an inspection.** *"Contestable in court"* makes an inspection a case, and a case is
+  worded by its act (`CourtLogic.ts:767, 811` — the docket line, the verdict, the overlay's ticker). The transcript
+  gives none of those for an inspection. *Holding position:* the noun *"inspection of a home"* and the past form
+  *"opened a home to"*, marked ⚠ in § Reason rows.
+- **G4. Smaller lines the transcript does not give.** `mod inspect` with no cause; *"Wren has been told."* when Wren
+  is signed out (told at next sign-in); what `mod entry <#>` shows a moderator for a screening flag. *Holding
+  position:* a refusal row for the first (⚠); the second line is printed only when the member was told at once; the
+  third is the flag's stored note, *"the host's filter matched a document written into their home"* (⚠).
+- **G5. How often screening flags.** *"Always flags the home"*, beside a pointer to
+  `moderation.automod.hostFilterFlags` — a *count of refusals inside a window*, default 3. One filtered write must
+  flag (drive step 13). *Holding position:* one hit files a flag; a home with a host-filter flag still open in the
+  queue files no second one; the count setting is not read by screening.
 
 **For the owner's eye — consequences of the requirements as written, not gaps:**
 
-- **The executive holds `/home`.** The platform pack claims the `/home` extent for `/compact/executive`, and title
-  wins over the self-home rule. *"A home defaults to private: its member, and anyone holding title over it"* therefore
-  admits the executive's staff to every home's documents. That is the CMS's behavior today; this plan keeps it (D3).
-- **A business's branch is the business's, not the ground's.** The general store's ground is titled to the group
-  `terminus`; its papers live under the Business's own path (`/world/terminus/general-store/business/…`, not the
-  transcript's `…/general-store/papers`). For readers, an organization's own path is its branch and its proprietor is
-  its holder (D2) — the `canWriteVenueRecord` precedent. Otherwise only the town's group could close the store's books.
-- **`privacy.*` and contact lists live in `holder_snapshots`, which the nightly wipe empties** — as every player
-  setting does. A choice survives a restart and not the wipe; `privacy.competence` falls back to *public*.
+- **The requirements still carry one stale sentence** (§ Defaults: *"A home defaults to private: its member, and
+  anyone holding title over it"*). The later ruling governs; this plan follows the ruling.
+- **Writing is still title-based, so the `/home` root's holder can still write into and delete from a home.** The
+  ruling is about reads; the write gate (`DocumentLogic.gateMutation`) is untouched, as the non-goals say.
+- **An inspection's notice repeats at every sign-in while it is open**, as a mute's does (`CitizenMixin.owedNotices`).
+- **A business's branch is its own path** (`/world/terminus/general-store/business/…`, not the transcript's
+  `…/general-store/papers`); the drive uses the real path.
+- **`privacy.*` and contact lists live in `holder_snapshots`, which the nightly wipe empties** — a privacy choice
+  survives a restart and not the wipe; `privacy.competence` falls back to *public*.
 - **Private does not hide a catalogued kind** (a recipe, an emote): its service serves it to everyone's game (D3).
-- **Institution balances stay readable by code** (a business's, the treasury's, an escrow's). Only a *person's*
-  balance is closed (D7); every payment and affordability check reads an institution's.
+- **Institution balances stay readable by code**; only a *person's* balance is closed (D7).
 
 ---
 
@@ -107,6 +108,9 @@ Verified this cycle by opening the files (two read-only census agents plus direc
   (`lib/parcel/ParcelRecord.ts:60-63`). `AccessRegistry.canAtPath` (`platform/idea/AccessRegistry.ts:152-176`)
   admits: the home root, an owner's member (`subjectIsOwnerMember` `:428` — a group's any-role member, an
   organization's staff or head), or venue staff under `/records/` (`canWriteVenueRecord` `:190`).
+  ⚠ The platform pack claims the `/home` extent for `/compact/executive` (`packages/content/platform/pack.yaml:14,
+  40`), and a covering parcel wins over the self-home rule — so today `canAtPath` admits the executive's staff to
+  every path inside every home, and the CMS's read rule calls it.
 - **No per-folder setting store exists.** Every parcel setting is on a `ParcelRecord` keyed by exact extent, and
   `parcels` is `reset: wipe`. There is no parcel row for a home or for a folder inside a parcel. A zone field cannot
   carry it (zone.md: *"access-check data must be unspoofable by content edits"*; a `FolderZone` cannot declare a
@@ -161,6 +165,44 @@ Mongo ObjectId (insert second plus counter) and `createdAt`/`updatedAt`; a recor
 dropped or replaced, except the text index (`PersistenceManager.ts:1688-1714, 1753-1800`); the wire world's database
 persists between runs. The secrecy property test is `api/__tests__/vote.test.ts:460-508`.
 
+**Moderation** (moderation.md, court.md; a third census agent).
+- The `mod` view is `packages/content/platform/content/platform/cmd/system/mod.yaml`: `queue`, `entry`, `dismiss`,
+  `dial`, `mute`, `eject`, `ban`, `delete`. `mute` (`:152-333`) takes one positional `who` and options `for`,
+  `report`, `rule`, `entry`, `lift`, `extend`, `msg`, `in`, `at`, `realm`, `propose`, … — **no cause argument**.
+  `ModMuteController` (`platform/idea/cmd/system/`) builds an `ActRequest` and calls `ModerationApi.act(request)`
+  (`api/moderation.ts:537`), or `ModerationApi.amend(entry, change)` (`:545`) with `--entry`. It prints
+  `You mute X. Entry N: <publicLine>.`
+- The act vocabulary is `MODERATION_ACTS` and `GRANTABLE_ACTS` (`lib/moderation/Sanction.ts:37, 44`). A seat's grant
+  is data on its position (`Position.moderates { acts, levels }`); the Constabulary's two rows are
+  `packages/content/platform/content/compact/constabulary.yaml:28-34, 43-54`. `coveringGrant(actor, act, level, node)`
+  (`ModerationLogic.ts:386`) decides; `grantsOf(actor)` (`:292`) lists an actor's grants, ex officio included. Both
+  are module-private.
+- `actImpl` (`:1599-1753`): report link, aim, node, grant, rule, length (`parseDurationImpl` `:181`; else
+  `defaultSpan` `:1575`), `classify` (`:1555` — a non-judge's act is a **hold**, clamped to `moderation.holdBackstop`,
+  14 days), `append` (the record's one writer, `:430`), the warm, `noticeNow` for a restriction, `CourtApi.file`
+  when proposed. `amendImpl` (`:1955`) lifts for any seat whose grant covers the act.
+- The record: `lib/moderation/ModerationEvent.ts` (`note` is stored and never shown publicly; `seat` is
+  `{ organization, position, label }`, an automod check, or a court); `schema/moderation_events.yaml` — append-only,
+  `reset: keep`, the public read omits the subject, the actor, the note and the evidence.
+- A node is `realm`, `place:<path>`, `channel:<id>` or a relay (`lib/moderation/ModerationNode.ts:24-28`);
+  `place:/home/<key>` parses, the realm covers it, and its `label()` is the path's leaf — the member's key.
+- Live sanctions: `ModerationRegistry.sanctionsOf(subjectKey)` (`platform/idea/ModerationRegistry.ts:101`), keyed by
+  **account**, warmed when the subject enters or on use; `Sanction.isActiveAt` (`Sanction.ts:303`) needs the act in
+  `RESTRICTIONS` (`:85`). There is no public *"is an act of kind K by seat S open on X"* read.
+- A case is filed only for `isHold(act)` (`CourtLogic.ts:841`: mute, emote-only, ban); `court contest --entry`
+  (`:275-289`).
+- **The host's filter:** `HostFilter.matchOf(text)` (`lib/moderation/HostFilter.ts:77`); public and pure:
+  `ModerationApi.hostFilterRefusal(text)` (`api/moderation.ts:762`). A flag is written only by the module-private
+  `noteFiltered` (`ModerationLogic.ts:778`), on the N-th refused line inside a window. The wire world's filter words
+  are `packages/wire/fixtures/host-filter.txt` (`zorp`, `blicket`, `quazzle`).
+- Every document write goes through `writeDocument` (`DocumentLogic.ts:322`), `by: 'save'` for a person's own save
+  (`saveImpl` `:889`; callers `ScriptLogic:473`, `CmsLogic:607`, `SoulCatalogue`, `StudioLogic`) or a transport's
+  name (`instrument`, `map`, …). No function renders "all the text" of a document's data.
+- `moderation.default.mute` is `lib/config/AppSettings.ts:2766` (tier `B` at `:3547`), seeded in
+  `packages/content/platform/content/settings/moderation.yaml:28-29`.
+- A drive seats a constable with two `house appoint` commands (`court.dirty.wire.test.ts:349-361`). The founder is
+  operator, Prime Minister, the jury pool and, ex officio, High Constable.
+
 **The seeding slate is a survey with no reuse ledger**; § New substrate builds it from the code above.
 
 ---
@@ -185,8 +227,13 @@ persists between runs. The secrecy property test is `api/__tests__/vote.test.ts:
 | N14 | Index replacement in `PersistenceManager.createIndexes` | **Generalizes `ensureTextIndex`** (replace a same-key index whose options no longer match). |
 | N15 | Reason rows (§ Reason rows) | The `*-not-yours` family and `document-access-denied`'s sibling. |
 | N16 | `lint:world-reads`, `lint:record-reads` | *Genuinely new* gates, census-then-ratchet. |
+| N17 | Moderation act **`inspect`**: a seventh member of `MODERATION_ACTS`, grantable; the `mod inspect` subcommand and `ModInspectController` | **Extends the act vocabulary** — the record, the grant, the length grammar, the backstop, lift, notice and court are `mod mute`'s, reused whole. |
+| N18 | `ModerationApi.inspecting(homeKey): Promise<boolean>` | *Genuinely new* read. Searched `activeSanctions` (the subject asking about itself), `moderates` (any grant): neither answers *is a seat the reader sits in inspecting this home*. |
+| N19 | `ModerationApi.flagHomeWrite(homeKey)` — callers: `DocumentLogic` only | **Reuses the automod flag** (`kind: 'flag'`, seat `{ automod: 'host-filter' }`); the existing writer is private and counts refusals, which a write that is not refused never produces. |
+| N20 | Setting `moderation.default.inspect` (`1d`, tier B) | `moderation.default.mute`'s sibling. |
 
-No new Api, class, hook, collection, event or broadcast. One new mixin, one new document kind.
+No new Api, class, hook, collection, event or broadcast. One new mixin, one new document kind, one new moderation
+act, one new setting.
 
 **P10–P13, per item** (P17 n/a: nothing is emitted):
 
@@ -210,6 +257,13 @@ No new Api, class, hook, collection, event or broadcast. One new mixin, one new 
 - **N9** P12: replaces the module-private copy. P13: `Contacts` owns its lists.
 - **N10** the command layer, below. **N11–N16** P10–P13 n/a (fields, a static beside its sibling, test seams, a boot
   behavior, rows, gates that list their own knowledge).
+- **N17** P10 n/a. P11: the act goes through `ModerationApi.act` like every other; nothing branches on it outside
+  the vocabulary's own exhaustive tables. P12: not `mute` with a flag — it restricts nothing and opens a read.
+  P13: `Sanction`'s sentence is *one moderation act in force*; an open inspection is one.
+- **N18** P11: the document rule asks one question of moderation and does not learn what a seat is. P12: not
+  `activeSanctions` (keyed by the subject's account, answered to the subject). P13: moderation owns who holds an act.
+- **N19** P12: not `automodRefusal` (that refuses and counts). P13: moderation owns its record's one writer.
+- **N20** a setting row beside its sibling.
 
 ---
 
@@ -230,6 +284,8 @@ No new Api, class, hook, collection, event or broadcast. One new mixin, one new 
 | `shownOn(display: Stuff & Display): Promise<{ doc; pages } \| null>` | `DocumentApi` | N6 |
 | `keyedDigest(purpose: string, value: string): string` | `PersistApi` | N12 |
 | `askForTest(question, answers, secrecy)`, `storedBallotsForTest(n)` | `VoteApi` | N13 |
+| `inspecting(homeKey: string): Promise<boolean>` | `ModerationApi` | N18 |
+| `flagHomeWrite(homeKey: string): Promise<void>` — `@CallSecurity(FromModule('/platform/idea/api/DocumentLogic#DocumentLogic'))` | `ModerationApi` | N19 |
 
 `ReadersAnswer = { mode: 'private' | 'public'; from: string | null; allow: readonly string[]; holder: ParcelOwner |
 null }` (`from` null means the default) and `ReadersChange = { mode?: 'private' | 'public'; allow?: string; deny?:
@@ -263,12 +319,13 @@ state in a kept collection, read by a registry; not an Idea.
 | `privacy.history`, `.competence`, `.standing`, `.renown` | setting keys on `PrivacyMixin` | never (a default each) |
 | `shownBy` | `DisplayMixin`, beside `_showing` (not persisted) | screens showing nothing |
 | `secrecy` | `Vote` | never; absent on old rows reads as `secret-changeable` |
+| `note` (existing) | a `moderation_events` act row | now carries an inspection's cause; still empty on every other act |
 | `voter` | `Ballot` | present on a public vote's ballots and an open secret-final vote's roll |
 | `slip` | `Ballot` | present on a secret-changeable vote's ballots |
 | `answer` | `Ballot` | absent on a roll row and an urn row |
 | `urn`, `rev` | `Ballot` | present on **one** row per secret-final vote — none today (P6, § Conformance) |
 
-**Retired:** `Vote.secret`; the deletion of ballots at close; *"Secrecy is the projection's, not the row's"*
+**Retired:** the `/home` root holder's read inside a home (`canAtPath` no longer answers a home read, D3); `Vote.secret`; the deletion of ballots at close; *"Secrecy is the projection's, not the row's"*
 (`Ballot.ts`, `schema/ballots.yaml`, votes.md); `CmsLogic.canRead`; `ProfileLogic.contactEntryFor`;
 `Persona.recordFor`'s `'their-own'` refusal and `ChronicleRefusal`'s reason; the inline refusals in
 `ChronicleController` and `CompetenceController`; `resolveHouse`'s disjunction; *"(ungated read)"* on
@@ -279,11 +336,13 @@ state in a kept collection, read by a registry; not an Idea.
 | command (the sheet) | view | controller | args / options |
 |---|---|---|---|
 | `title readers <path> [private\|public] [--allow <who>] [--deny <who>] [--inherit]` | a `readers` subcommand in `…/cmd/civics/title.yaml` | `platform/idea/cmd/civics/TitleReadersController.ts` on `TitleControllerBase` | `path` (string, required); `setting` (string, optional, `private`\|`public`); options `allow` (string), `deny` (string), `inherit` (boolean) |
-| `privacy` · `privacy <kind> <value>` | `…/cmd/shell/privacy.yaml`, `category: shell` (beside `settings`) | `platform/idea/cmd/shell/PrivacyController.ts` | `kind` (string, optional), `value` (string, optional); validator `requiresEnvironment` |
+| `privacy` · `privacy <kind> <value>` · `privacy status <anyone\|contacts+>` | `…/cmd/shell/privacy.yaml`, `category: shell` (beside `settings`) | `platform/idea/cmd/shell/PrivacyController.ts` | `kind` (string, optional), `value` (string, optional); validator `requiresEnvironment` |
 | `ls` | unchanged | `LsController`: folders from `foldersUnder`; the listing is asked before anything is told | — |
 | `eval` | unchanged | `EvalController`: a caught `Refusal` is told as its row's line | — |
 | `chronicle`, `competence`, `profile`, `score` | unchanged | each renders the subject's answer; the inline player refusals go | — |
 | `house …` | unchanged | `resolveHouse` asks `opensBooksTo` | — |
+| `mod inspect <name> "<cause>" [--for <length>] [--report <#>] [--rule <n>]` · `mod inspect --entry <#> --lift` | an `inspect` subcommand in `…/cmd/system/mod.yaml` | `platform/idea/cmd/system/ModInspectController.ts` on `ModControllerBase` | `who` (string, optional — absent with `--entry`); `cause` (string, optional in the view, required by the act); options `for`, `report`, `rule`, `entry`, `lift` — each `mute`'s own definition, by the same names and fields |
+| `conduct log`, `mod queue`, `mod entry`, `court …` | unchanged | unchanged — each words the new act from the vocabulary's tables | — |
 
 `⚠ path` is a plain string, not greedy, so the setting word can follow it; `title publish`'s `lot` is greedy because
 nothing follows it. Controllers stay IO (P5): `TitleReadersController` passes the typed change to
@@ -298,28 +357,39 @@ contact in the world to an identity path; else a managed group by name to its `G
 
 ### Reason rows (N15)
 
-`packages/content/platform/content/reasons/`. **✔** = the requirements' transcript, verbatim. **⚠** = G3: the row is
-needed, the wording is the owner's (shown is the nearest transcript line's template).
+`packages/content/platform/content/reasons/`. Every `says` is the requirements' transcript, verbatim, except the
+rows marked **⚠**, which are G1, G3 and G4's holding positions.
 
-| row | `says` | |
-|---|---|---|
-| `document-read-denied` | `You hold no title over {{ path }}, and it is not public.` | ✔ |
-| `title-not-held` | `You hold no title over {{ path }}.` | ✔ |
-| `accounts-not-yours` | `You may read only your own accounts.` — also contracts and instruments (the requirements: *the same refusal shape*) | ✔ |
-| `standing-not-yours` | `You may read only your own standing.` — also stakes | ✔ |
-| `history-not-yours` | `You may read only your own history.` — transcript **rows** | ✔ |
-| `history-kept-private` | `{{ subject }} keeps their history private.` | ✔ |
-| `competence-kept-private` | `{{ subject }} keeps their competence private.` | ✔ |
-| `standing-kept-private`, `renown-kept-private` | same template | ⚠ |
-| `readers-shown` (three forms: default, set here, inherited) | `Readers of {{ path }}: …` | ✔ for the three shown; ⚠ with an allow list |
-| `readers-set-public`, `readers-set-private` (business), `readers-inherit`, `readers-allowed` | the transcript's four lines | ✔ |
-| `readers-set-private` for a home, for a group | — | ⚠ |
-| `readers-denied`, `readers-allow-on-public`, `readers-nobody-named` | — | ⚠ |
-| `privacy-list` (header, five rows, footer), `privacy-set-list`, `privacy-set-public` | the transcript's lines | ✔ |
-| `privacy-set-contacts`, `privacy-set-private`, `privacy-no-such-list`, `privacy-guest` | — | ⚠ |
-| `poll-final` | — | ⚠ (unreachable by a player this build) |
+| row | `says` |
+|---|---|
+| `document-read-denied` | `You hold no title over {{ path }}, and it is not public.` |
+| `title-not-held` | `You hold no title over {{ path }}.` |
+| `accounts-not-yours` | `You may read only your own accounts.` (also contracts and instruments — *the same refusal shape*) |
+| `standing-not-yours` | `You may read only your own standing.` (also stakes) |
+| `history-not-yours` | `You may read only your own history.` (transcript **rows**) |
+| `history-kept-private` · `competence-kept-private` · `standing-kept-private` · `renown-kept-private` | `{{ subject }} keeps their <kind> private.` |
+| `readers-shown-default-home` | `Readers of {{ path }}: private — you (the default for a home).` |
+| `readers-shown-default` | `Readers of {{ path }}: public (the default).` |
+| `readers-shown` | `Readers of {{ path }}: private — {{ holders }}, and {{ allowed }}.` (the transcript's *"the general store's proprietor and staff, and Wren"*; an inherited setting names the folder it follows) |
+| `readers-set-public` | `{{ path }} and everything in it can now be read by anyone.` |
+| `readers-set-private` | `{{ path }} and everything in it can now be read only by {{ holders }}.` — `holders` is *you* · *<the business>'s proprietor and staff* · *<the group>'s members* |
+| `readers-inherit` | `{{ path }} now follows {{ parent }}: {{ mode }}.` |
+| `readers-allowed` · `readers-denied` | `{{ who }} can now read {{ path }}.` · `{{ who }} can no longer read {{ path }}.` |
+| `readers-already-public` | `{{ path }} is public, so anyone can already read it.` |
+| `readers-nobody-named` | `There is no person or group called {{ name }} here.` |
+| `privacy-list` | the transcript's header, five rows and footer |
+| `privacy-set-public` · `-contacts` · `-private` · `-list` | `Your {{ kind }} can now be seen by anyone.` · `…only by the people in your contacts.` · `…only by you.` · `…only by the people on your list "{{ list }}".` |
+| `privacy-no-such-list` | `You have no contact list called "{{ list }}".` |
+| `privacy-guest` | `A guest has no privacy settings to keep: nothing about a guest is saved.` |
+| `poll-final` | `Your ballot on this vote is already cast, and a secret, final ballot cannot be changed.` |
+| `moderation-inspect-opened` | `Opened {{ name }}'s home to {{ seat }} for {{ span }}: "{{ cause }}". Entry {{ entry }}.` |
+| `moderation-told` | `{{ name }} has been told.` |
+| `moderation-inspected` (the member's notice) | `{{ seat }} has opened your home to inspect it, {{ until }}, because: "{{ cause }}". Entry {{ entry }}. You may contest it: court contest --entry {{ entry }} <your statement>.` |
+| **⚠** `moderation-inspect-needs-cause` | *An inspection needs its cause: say why, in quotes.* (G4) |
+| **⚠** the log's verb phrase, the court's noun and past form | *opened a home to inspection* · *inspection of a home* · *opened a home to* (G1, G3) |
 
-No refusal names the other person's data.
+Anyone who holds no seat granting the act is told what `mod mute` tells them: `moderation-not-seated` /
+`moderation-out-of-reach`, with the act's word. No refusal names another person's data.
 
 ---
 
@@ -382,13 +452,29 @@ changed in this build · **E** an elevation site (`AccessApi.asWorld`).
 | | `trade-medicine BankReading:97` (`ChronicleEntry.find({ where })`) | `lint:record-reads`, ceiling 1 |
 | `PersistApi.*` | 48 kernel sites, none from an `EvalScript` frame | **U** |
 
+### D. `moderation_events` and the act vocabulary — every reader, for the new kind
+
+| reader | where | for `inspect` |
+|---|---|---|
+| the vocabulary's own tables | `Sanction.ts`: `MODERATION_ACTS` `:37`, `GRANTABLE_ACTS` `:44`, `RESTRICTIONS` `:85`, `DID` `:122` (exhaustive — a compile error until added), `noticeReason` `:132`, `holdsCharacter` `:320`, `noticeFor` `:330`, `publicLine` `:358` | **C** — joins the first four; its notice row; it holds no character; its notice carries the cause |
+| the logic's switches | `ModerationLogic.ts`: `grantedAs` `:372`, `defaultSpan` `:1575`, the propose allowlist `:1604-1612`, `once` `:1642`, needs-a-person `:1644`, per-act side effects `:1717-1724` | **C** — granted as itself; the new default; **not** proposable; not a once-act; needs a person; no side effect but the notice |
+| enforcement | `enforce` `:1299` (eject, ban), `Citizen.expressionRefusal` `Citizen.ts:232-256`, the relay `:2669`, Twitch `:2761, 2803` | **U** — an inspection restricts nothing; each switch must pass it through (a unit test per switch) |
+| the grant | `Position.coerceModerates` `Position.ts:575`; `constabulary.yaml:28-34, 43-54` | **C** — `inspect` added to both Constabulary rows |
+| the live cache | `ModerationRegistry.sanctionsOf` (by account), `warmImpl` `:460`, `Sanction.isActiveAt` | **C** — an inspection is a sanction like any other; `inspecting(homeKey)` reads the cache for the home's account, warming it on use (the subject may be absent) |
+| the member's notice | `noticeNow` `:1142`; `CitizenMixin.owedNotices` `Citizen.ts:294` | **U** — both iterate active sanctions; the new row words it |
+| the public log | `historyImpl` `:2197` (`LOGGED` kinds), `logRowOf` `:2054`, `ConductLogController.ts:48`, `backend/ModerationRoutes.ts:124`, the client's log view | **U** in shape (an inspection is a `kind: 'act'` row; `act` is passed through as a string). ⚠ `publicLine` names the place — the home node must word itself *"a home"* (D12) |
+| the queue | `QUEUED` `:2351`, `queueRowOf` `:2511`, `ModQueueController.ts:72-77` | **U** — a screening flag is a `kind: 'flag'` row; `--report <#>` on `mod inspect` links and clears it as it does for `mute` |
+| the court | `fileCase` `CourtLogic.ts:104`, `isHold` `:841`, `actWords` `:767`, `actNoun` `:811`, decide `:332-355`, the verdict ticker | **C** — `inspect` joins `isHold` (contestable; lift ends it, vary changes its length, uphold lets it run); its words (G3) |
+| reversal rates | `CourtLogic.ts:402` | **U** — counts cases, not kinds |
+| lints | `check-subcommand-words.ts` (`DIFFERENT_ACT_PAIRS_CEILING`) | the build checks `inspect` against it; a rise there is a caller audit, not a doctrine quote |
+
 **Elevation sites: 11** (`appendToPapers`; `operatingAccountOfImpl`; `completedTermsOf`; `recoverNoteImpl`;
 `escheat`; `compactLockOf`; the conviction tally; the combat band read; the tariff's hand; the applicant's band; the
 test harness). That is `lint:world-reads`' opening ceiling; the build corrects it to what it lands and says why.
 
 **The drive touches each changed consumer** (§ Test strategy). Those with no drive step get a named unit test: the
 screen, `appendToPapers`, escheat, the conviction tally, a fight against a player whose competence is private, a
-piecework order filled by one.
+piecework order filled by one, and each enforcement switch passing an inspection through.
 
 ---
 
@@ -401,12 +487,12 @@ piecework order filled by one.
   (→ `keepsContact`); `resolveHouse`'s disjunction (→ `opensBooksTo`); `Vote.secret` (→ `secrecy`); the inline
   chronicle and competence refusals and `recordFor`'s player branch (→ `showsTo`). *Survivors:* (1)
   `privacy.showStatus` stays on `NotifyPolicyMixin` with its own two values and its reader `statusForViewer` — the
-  requirements keep its shipped values; it folds into `PrivacyMixin` when its vocabulary is reconciled (G4). (2) The
+  requirements keep its shipped values; it folds into `PrivacyMixin` if its vocabulary is ever reconciled. (2) The
   CMS's **content** (template) backend keeps a per-path rule the document backend no longer has — templates are not
   this build's subject.
 - **C3 — generic names.** None introduced.
 - **C4 — look-alikes.** `isReader` / `requireActor`; `mayRead` / `mayWrite`; `PrivacyMixin` / `NotifyPolicyMixin`
-  (both hold a `privacy.*` key until G4); `asWorld` / `asAuthorityQuery`. All intended except the third.
+  (both hold a `privacy.*` key); `asWorld` / `asAuthorityQuery`. All intended except the third.
 - **C5 — deliberate divergence.** Documents get a setting; money, the logs and the transcript's rows keep fixed
   audiences (the requirements' non-goal). A person's balance is closed and an institution's is not.
 - **C6 — fault lines** for api-normalization-slate Part 8: `PersistApi`'s policy is a deny-list of one; `BankReading`'s
@@ -437,17 +523,21 @@ shape) and kept current by its own writes and the store's `forget`.
 - **Who holds a path** (computed at `setReaders`, stored on the setting): at or under `/home/<key>`, that member;
   else the nearest ancestor that is an organization's own path (walked up by template, at set time only), that
   organization; else `ParcelApi.ownerOf(path)`.
-- **Who may set:** the member; an organization's proprietor (`hasProprietor`); a group's `owner` or `admin` (G7);
-  and, for a home, whoever `canAtPath` admits (the requirements' *"anyone holding title over it"*). Else
-  `Refusal('title-not-held', { path })`. No wizard leg.
-- `--allow` stores an identity path or a managed `GroupRef`; `--deny` removes the stored entry whose name answers
+- **Who may set:** the member, and for a home nobody else; an organization's proprietor (`hasProprietor`); a
+  group's `owner` or `admin`. Else `Refusal('title-not-held', { path })`. No wizard leg, and no leg for the `/home`
+  root's holder.
+- `--allow` names a person who is in the world, or a group by name, and stores an identity path or the group's
+  `GroupRef`; `--deny` removes the stored entry whose name answers
   the word (the `Group.memberByName` precedent, so an absent person can be removed); `--inherit` deletes the
   document.
 
 **D3 — Who reads a private path** (`mayRead`, the one rule for every document read). In order: the system; the
 holder (the member whose home it is; an organization's people — `opensBooksTo`; a group's members —
 `GroupApi.isMember`; a player owner); an `allow` entry (the actor's identity path, or membership of a listed group);
-for a home, `canAtPath(actor, 'read', path)`. Else refused. A **public** path admits everyone, with no async work —
+for a home, **a moderation seat inspecting it** — `ModerationApi.inspecting(<key>)` (D12). Else refused.
+⭐ **A home is its member's alone:** `canAtPath` is never asked about a path at or under `/home/<key>`, so the
+`/home` root's holder (the executive) reads nothing inside a home by any route — the shell, `eval`, and the CMS,
+whose own `canRead` (the leg that admitted them) is replaced by this rule. A **public** path admits everyone, with no async work —
 the catalogue hot path costs one trie lookup. Two things read regardless of mode, both existing rulings: a
 **catalogued** kind (its service serves it to the game, and a reader-dependent catalogue load would poison a global
 cache), and an **edition by its exact path** (paper.md: *"Access by possession"*).
@@ -532,8 +622,8 @@ the verb is innate.
   renown and (new for a non-self viewer) standing, and leaves the section off when it is no. Recognition still
   gates the name, bio and chronicle as today; the setting is a second condition, not a replacement.
 - **The `privacy` verb** lists the four keys and `status` with each one's value and description, and sets through
-  `setSetting`, so it and `settings set privacy.history public` are one write. `status` maps to `privacy.showStatus`
-  (G4).
+  `setSetting`, so it and `settings set privacy.history public` are one write. `privacy status <anyone|contacts+>`
+  sets the shipped `privacy.showStatus`, its two values unchanged.
 
 **D9 — Three secrecy modes, each stored honestly.** `Vote.secrecy` is `public`, `secret-final` or
 `secret-changeable`; a row without it (every vote today) is `secret-changeable`, and `open()` writes that — today's
@@ -576,6 +666,45 @@ class name from `schema/*.yaml`'s `ownerModule`). Ceiling 1 (`BankReading.ts:97`
 
 **D11 — `eval` words a refusal.** `EvalController`'s per-target catch tells a `Refusal` as its row's line.
 
+**D12 — `mod inspect` is a moderation act like any other.** `inspect` joins `MODERATION_ACTS`, `GRANTABLE_ACTS` and
+`RESTRICTIONS`, and the Constabulary's two position rows grant it. Everything else is the existing act path
+(`ModerationApi.act` → `actImpl`), with these particulars:
+- **Its node is the home**: `place:/home/<playerId>` of the named character. The realm covers it, so the
+  Constabulary's realm-wide reach admits it and a venue's seat does not. `ModerationNode.label()` answers **"a
+  home"** for a home path — the node words itself, so the public log, which prints the node, never carries the
+  member's key, and no caller branches on it (P11).
+- **Its cause is the row's `note`** — required (`moderation-inspect-needs-cause`), stored, never in the public read
+  (the schema's existing invariant), and carried into the member's notice.
+- **Its length** is `--for` by the existing grammar, else `moderation.default.inspect` (`1d`); `classify` makes it a
+  hold and clamps it to the two-week backstop exactly as a mute's. It is not proposable (the sheet gives no
+  `--propose`).
+- **Lift** is `mod inspect --entry <#> --lift` → `ModerationApi.amend(entry, { lift: true })`, unchanged: any seat
+  whose grant covers the act may lift it.
+- **Notice:** being in `RESTRICTIONS`, it is told at once (`noticeNow`) and at each sign-in while open
+  (`owedNotices`), by `moderation-inspected`.
+- **Contest:** it joins `CourtLogic.isHold`, so `court contest --entry <#>` files a case; the court's lift ends it
+  and its vary changes the length, through the same amend rows.
+- **The read it opens** — `ModerationApi.inspecting(homeKey)`: true when a sanction of act `inspect` is active on
+  the home's account, its node is that home, and the **acting** reader holds a moderating grant in the sanction's
+  seat's organization (the transcript: *"to the Constabulary"* — its constables and its ex officio head). The actor
+  is read from context; the grants are `grantsOf(actor)`. It is asked only after every other leg of D3 has failed,
+  so a member's own reads and public reads never touch moderation. When the inspection ends — its time, a lift, a
+  verdict — `isActiveAt` is false and the seat is refused again, with no state to clear.
+- ⚠ **Home key to account.** The cache is keyed by account and the home by `playerId`. The build resolves it with
+  the lookup `resolveSubjectImpl` (`:2239`) already uses for an absent person; if none maps a `playerId` to its
+  account without a live body, `inspecting` instead queries the record for open inspections on that `playerId`
+  (the act row stores it) and folds their amends — say which in the wave's commit.
+
+**D13 — Screening sits in the store's write.** In `writeDocument`, for `by: 'save'` at or under `/home/<key>`,
+after the write succeeds: every string in the document's `data` (walked to a bounded depth) is offered to
+`ModerationApi.hostFilterRefusal`; on a hit, `ModerationApi.flagHomeWrite(<key>)`. The write is **never** refused
+and its caller learns nothing. *Why `by: 'save'` only:* the machine's own filings (papers, maps) are not a person's
+writing. *Why after the write:* a failed flag must not lose the document; the flag is awaited and its failure
+recorded as a diagnostic, never swallowed (P3). `flagHomeWrite` appends a `kind: 'flag'` row — subject the home's
+member, node the home, seat `{ automod: 'host-filter' }`, the note G4's — unless a host-filter flag on that home is
+still open in the queue (G5). The words are never kept, as today. The flag is cause for an inspection: `mod inspect
+<name> "…" --report <#>` links and clears it.
+
 ---
 
 ## ⭐⭐ Host placement
@@ -585,12 +714,15 @@ class name from `schema/*.yaml`'s `ownerModule`). Ceiling 1 (`BankReading.ts:97`
 | `isReader`, `requireReader`, `asWorld`, `readersOf`, `setReaders`, `mayRead` | `AccessApi` ↔ `AccessLogic`; the trie on `AccessRegistry` | nothing about any class | n/a |
 | document gates, `foldersUnder`, `shownOn`, the `readers` transport | `DocumentLogic` | — | n/a |
 | row and balance gates | each read's own logic singleton | — | n/a |
-| `PrivacyMixin` | the player-body stack, beside `ContactsMixin` | *this person chooses what others see of them* — true of every host that has contacts and settings. ⚠ `showsTo` is only ever asked of a subject with a `getPlayerId()`; if the stack it composes on includes bodies no player ever holds, the host is too wide and the build moves it up to the class that is always a player's | the build states the share before W4 lands |
+| `PrivacyMixin` | the player-body stack, beside `ContactsMixin` | *this person chooses what others see of them* — true of every host that has contacts and settings. ⚠ `showsTo` is only ever asked of a subject with a `getPlayerId()`; if the stack it composes on includes bodies no player ever holds, the host is too wide and the build moves it up to the class that is always a player's | the build states the share before W5 lands |
 | `opensBooksTo` | `OrganizationMixin` | every organization has people who may see its books | yes on all |
 | `keepsContact` | `ContactsMixin` | — | yes on all |
 | `shownBy` | `DisplayMixin` | a showing screen was shown by someone | yes whenever `_showing` is set |
 | history and competence gates | `Persona`, `Advancing` | each asks `showsTo` only when `getPlayerId() !== null` — the mixin's own existing discriminator, not a re-narrowing guard: an authored character's record is public by rule | — |
 | `secrecy` | `Vote` | every vote has a mode | all |
+| `inspect` | the moderation act vocabulary (`Sanction`) | an act any seat may be granted; two position rows are granted it | the grant is data — a seat that should not inspect is not given it |
+| `inspecting`, `flagHomeWrite` | `ModerationLogic` | — | n/a |
+| the home node's wording | `ModerationNode.label()` | every node words itself | — |
 | `urn`, `rev` | `Ballot` | ⚠ present on one row of a secret-final vote, and no vote is one today | owner's eye: a field with no row until the legislature build; the alternative is two new collections that would also be empty |
 
 P21: `PrivacyMixin` is the mixin P21 asks for (four keys, a rule, a verb), not members added to `Avatar`.
@@ -618,14 +750,17 @@ P21: `PrivacyMixin` is the mixin P21 asks for (four keys, a rule, a verb), not m
   `privacy.*`: `holder_snapshots`, **wipe** (owner's eye). Ballot fields: `ballots`, **keep**, beside `votes`,
   **keep**; shares in § Fields. `shownBy`: not persisted.
 - **P7:** nothing is added to boot. The readers trie loads on first read; an organization is loaded by its own path.
-- **P16:** § Product gaps. **P17:** no event. **P18, P20:** no value moves off a row. **P19:** D2.
+- **Settings:** `moderation.default.inspect` is declared in `AppSettings` with tier `B` and seeded in
+  `settings/moderation.yaml`, beside its sibling.
+- **P16:** § Product gaps. **P17:** no event — the notice goes to the member's own bodies, as a mute's does. **P18, P20:** no value moves off a row. **P19:** D2.
 - **Gates:** `lint:family`, and by name `lint:schema` (+ `pnpm gen:schema`), `lint:document-kinds`,
   `lint:reason-rows`, `lint:command-views`, `lint:view-keys`, `lint:one-word`, `lint:verb-collisions`,
   `lint:subcommand-words`, `lint:institution-verbs`, `lint:mixin-names`, `lint:mixin-clusters`, `lint:eval-surface`,
   `lint:test-seams`, `lint:actor-claims`, `lint:person-keys`, `lint:lineage-keys`, `lint:wizard-axis`,
   `lint:silent-catch`, `lint:floating-promises`, `lint:thin-forwarder`, `lint:lib-statics`,
   `lint:controller-decisions`, `lint:controller-gates`, `lint:module-scope`, `lint:imports`, `lint:pm`,
-  `lint:test-bootstrap`, `lint:drive-scripts`, and the new `lint:world-reads`, `lint:record-reads`.
+  `lint:test-bootstrap`, `lint:drive-scripts`, `lint:closed-vocabularies`, and the new `lint:world-reads`,
+  `lint:record-reads`.
 
 ---
 
@@ -656,13 +791,26 @@ paper's history; the screen; a cached script; the CMS document backend agrees wi
 *Tests:* every form of the sheet's command against the transcript's lines; the option parse with a path followed
 by a setting word.
 
-**W3 — money, contracts, the logs.** *D6, D7, D10.* The seven logic singletons; `Advancement.ts`
+**W3 — inspection and screening.** *D12, D13, N17–N20.* `lib/moderation/Sanction.ts`, `ModerationNode.ts`;
+`ModerationLogic.ts`, `api/moderation.ts` (`inspect` through every table of census D; `inspecting`;
+`flagHomeWrite`); `lib/employment/Position.ts` (the grantable set); `CourtLogic.ts` (`isHold`, the words);
+`lib/config/AppSettings.ts` and `settings/moderation.yaml`; `compact/constabulary.yaml`; `mod.yaml`,
+`ModInspectController.ts`; `AccessLogic`/`AccessRegistry` (D3's inspection leg); `DocumentLogic.ts` (screening); the
+`moderation-inspect-*` rows.
+*Tests:* a constable inspects and reads by `DocumentApi.read`, `list`, `foldersUnder` and `pagesOf`; a stranger and
+the `/home` root's holder do not; the read ends at the time, at a lift and at a court's lift; an absent member is
+inspected and told at sign-in; no cause, a venue seat and a non-moderator are each refused; the backstop clamps;
+the public read of the row has no subject, no cause and no key; every enforcement switch passes an inspection
+through; a filtered `save` into a home lands and flags once, a second does not flag again while the first is open,
+a clean save flags nothing, a filtered paper filed by the machine flags nothing.
+
+**W4 — money, contracts, the logs.** *D6, D7, D10.* The seven logic singletons; `Advancement.ts`
 (`transcriptEntries`); the elevation sites of census C for these reads (ceiling to 8); `lint:record-reads`.
 *Tests:* per read — own, another player's, a seat, a stranger at a business, the system; `balanceOf` of a person
 and of an institution; escheat and a recovered note inside another's command; the tally; existing tests that read
 with nobody acting move under an owner or the system (test-only churn).
 
-**W4 — privacy.** *D8, N8, N9.* `lib/social/Privacy.ts`, `lib/mixin.ts`, `api/mixin.ts`; `Contacts.ts`
+**W5 — privacy.** *D8, N8, N9.* `lib/social/Privacy.ts`, `lib/mixin.ts`, `api/mixin.ts`; `Contacts.ts`
 (`keepsContact`); `Persona.ts`, `Advancement.ts` (the band reads), `RenownLogic.ts`, the influence logic;
 `ProfileLogic.ts`; `ChronicleController.ts`, `CompetenceController.ts`; `privacy.yaml`, `PrivacyController.ts`; the
 `*-kept-private` and `privacy-*` rows; `EmploymentLogic`/`api/employment.ts` (the two band reads), `CombatLogic`
@@ -673,7 +821,7 @@ subject's by-key figures refuse a stranger; **a fight, a piecework order and a h
 player whose competence is `private`** — the three mechanics the census elevates; the census itself is re-run here
 (every band read whose receiver is not provably the actor is listed in the wave's commit message).
 
-**W5 — ballots.** *D9, N11–N14.* `Vote.ts`, `Ballot.ts`, `VoteLogic.ts`, `api/vote.ts`; `api/persist.ts`
+**W6 — ballots.** *D9, N11–N14.* `Vote.ts`, `Ballot.ts`, `VoteLogic.ts`, `api/vote.ts`; `api/persist.ts`
 (`keyedDigest`); `schema/ballots.yaml`, `schema/votes.yaml`, `pnpm gen:schema`; `PersistenceManager.ts` (N14); row
 `poll-final`.
 *Tests:* the secrecy property test extended to the **stored rows** of each mode, open and closed; changeable —
@@ -682,14 +830,15 @@ order is independent of cast order (a statistical test over many seeded runs), t
 processes racing the urn both land; public — voter beside answer, kept; an old-shape ballot is re-keyed once; a
 stale non-partial index is replaced; `keyedDigest` throws key-free without the secret.
 
-**W6 — the drive and the walk.** `packages/wire/tests/privacy-holes.dirty.wire.test.ts`;
-`e2e/tests/privacy-holes-walk.spec.ts` (in the client's shell: the refused `ls` and `cat`, `title readers` on a
+**W7 — the drive and the walk.** `packages/wire/tests/privacy-holes.dirty.wire.test.ts`;
+`e2e/tests/privacy-holes-walk.spec.ts` (in the client's shell: the refused `ls` and `cat`, a constable's `mod inspect` and the member's notice, `title readers` on a
 folder of one's own home and back, `privacy` listed and one kind set, another's card before and after). Then
 code-complete: push, open the MR ready, the blocking drive once and the full suite alongside review.
 
 **Docs** (at `/finalize`): document-store.md, access.md, parcel.md (`title readers`), call-security.md (`isReader`,
 `asWorld`, `PersistApi`), votes.md and the two schema docs, banking.md, chronicle.md, advancement.md,
-social-graph.md and shell-environment.md (`privacy.*`), contacts.md, display.md, cms.md, shell-author.md,
+moderation.md and court.md (`inspect`, screening), app-settings.md, social-graph.md and shell-environment.md
+(`privacy.*`), contacts.md, display.md, cms.md, shell-author.md,
 command-spec.md, lint-family.md, deployment.md (`SESSION_SECRET` keys ballots).
 
 ---
@@ -706,6 +855,9 @@ command-spec.md, lint-family.md, deployment.md (`SESSION_SECRET` keys ballots).
 | seat leg | `house book/pnl/payroll` | unchanged | the organization at the owner key | ⚠ loaded by its own path when not resident — never answered *no* because it was not loaded | — |
 | `shownOn` | `read`/`look` at a screen | unchanged | `shownBy` | none | — |
 | ballot modes | `poll vote` (today's mode); `askForTest` in a test world | `@TestOnly` | `SESSION_SECRET` | lazy | — |
+| `mod inspect` | the `inspect` subcommand in `mod.yaml` | `mod` is afforded as today; ⚠ the **grant** is the gate — without `inspect` in `constabulary.yaml`'s two rows the verb refuses everyone | the act row; `moderation.default.inspect` seeded | the sanction cache warms on use | ⚠ `cause` is a quoted string after `who`; the wave tests the parse of the transcript's exact line |
+| the read an inspection opens | `cat`, `ls`, every route | — | an active `inspect` sanction | `inspecting` warms the home's account on use — ⚠ never answered *no* because the member was absent | — |
+| screening | every route that saves into a home | — | the host's filter (the wire world's fixture file) | none | — |
 | `lint:world-reads`, `lint:record-reads` | — | derived into `lint:family` by name | — | — | — |
 
 ---
@@ -715,19 +867,22 @@ command-spec.md, lint-family.md, deployment.md (`SESSION_SECRET` keys ballots).
 | criterion | waves |
 |---|---|
 | No player reads another's documents or lists inside another's home; every home folder is listed; own and public read as before | W1 (drive 1, 2) |
-| ⭐ A command that does not check still cannot leak | W0, W1, W3, W4 (drive 4) |
-| Code run by a person cannot read another's money, standing logs, chronicle, transcript, contracts or stakes; refused in words; own reads answer | W0 (D11), W3, W4 (drive 4) |
+| ⭐ A command that does not check still cannot leak | W0, W1, W4, W5 (drive 4) |
+| Code run by a person cannot read another's money, standing logs, chronicle, transcript, contracts or stakes; refused in words; own reads answer | W0 (D11), W4, W5 (drive 4) |
 | Institutions and the world's machinery read as today | W0 (`opensBooksTo`, `asWorld`), the eleven elevation sites (drive 6) |
-| Ballots: closed secret, secret-final even open, public together, closed answers total | W5 (drive 7) |
+| Ballots: closed secret, secret-final even open, public together, closed answers total | W6 (drive 7) |
 | Every refusal is a plain line naming whose data it is, told only to the reader | N15 |
 | A title holder can make any branch private, public, or private plus named people, for every route at once; nobody else can | W1, W2 (drive 8, 9) |
 | Until someone sets readers, every branch reads as today, except homes | W1 (D2 defaults) |
-| `privacy.*` decides who sees history, competence, standing, renown through every command and route; defaults show what is shown today | W4 (drive 10, 11) |
+| `privacy.*` decides who sees history, competence, standing, renown through every command and route; defaults show what is shown today | W5 (drive 10, 11) |
 | A wizard's code cannot reach the database directly | W0 (drive 4) |
-| After a restart, all of the above holds, readers settings included | W6 (drive 12) |
+| No office reads a member's home by holding the `/home` root, the executive included | W1 (D3; drive 12) |
+| A moderation seat opens one home only by `mod inspect`, with a cause; an entry, the public log, the member told, contestable; refused again when it ends | W3 (drive 12) |
+| A host-filtered word written into a home is never refused and always flags the home | W3 (drive 13) |
+| After a restart, all of the above holds, readers settings included | W7 (drive 14) |
 
-Unmapped: none. ⚠ *"The defaults show exactly what is shown today"* has one known difference: today the card shows a
-recognized **player's** prologue and deeds; under the stated default (`privacy.history` private) it stops.
+Unmapped: none. The one default that changes what players see — the card stops showing a recognized player's
+prologue and deeds — is the owner's ruling (*"private by default is fine"*).
 
 ---
 
@@ -736,26 +891,29 @@ recognized **player's** prologue and deeds; under the stated default (`privacy.h
 Unit tests carry every leg (the waves list them). Only the drive proves a real `eval` over the socket, the wage
 tick, the option parse of a real command line, and a restart.
 
-**The blocking drive** — `packages/wire/tests/privacy-holes.dirty.wire.test.ts`, twelve steps, all instant or
+**The blocking drive** — `packages/wire/tests/privacy-holes.dirty.wire.test.ts`, fourteen steps, all instant or
 staged; no soak drive. Setup follows `economic-bootstrap.dirty.wire.test.ts`. People: **A** (arrived), **B**, **C**,
 **W** (`{ wizard: true }`, nothing else; `eval` runs in W's own home parcel), the general store's proprietor **P**
-and a staff member, a house proprietor, the governor (`{ offices: ['central-bank-governor'] }`). ⚠ Step 9 uses the
+and a staff member, a house proprietor, the governor (`{ offices: ['central-bank-governor'] }`), the **founder** (the executive: holder
+of the `/home` root) and a constable **K** (two `house appoint` commands, the court drive's setup). ⚠ Step 9 uses the
 store's real branch (`/world/terminus/general-store/business/…`) and needs a receipt filed there.
 
 | # | pace | does | B2 — it fails when |
 |---|---|---|---|
 | 1 | instant | A: `ls /home`, `ls` own home, `cat` the Arrival Note | asserted on the note's own text |
 | 2 | instant | B: `ls /home` shows A's folder; `ls`/`cat` inside it refused with the exact line and path; `ls -R /home` holds no path under A's home; `cat /wiki/…` reads | step 1's same `cat` passed, so the refusal is the rule and not a bad path |
-| 3 | instant | B: `chronicle A` refused; `chronicle dave` reads; `competence A` per G2 | asserts the row's line, not just a failure |
+| 3 | instant | B: `chronicle A` refused with *"A keeps their history private."*; `competence A` reads; `chronicle dave` reads | asserts the row's line and the bands' own text |
 | 4 | staged | W, `eval`: A's bank entries, balance, instruments, renown and participation events, `chronicleEntries`, `transcriptEntries`, `DocumentApi.read` of A's note, `PersistApi.find('bank_ledger', {})`, `PersistApi.save(…)` — each answers its own line; the same reads with W's keys answer data | each refusal matched to its **own** line and each own-read to a non-error value, so neither a blanket refusal nor a blanket pass survives. ⚠ The cover build: a refused `eval` once answered ok — assert the text |
-| 5 | instant | A: `bank statement`, `standing`, `score`, `chronicle`, `competence`, `wallet`; B: `profile A` shows the renown band (G1) | each asserts a line only the real read prints |
+| 5 | instant | A: `bank statement`, `standing`, `score`, `chronicle`, `competence`, `wallet`; B: `profile A` shows the renown band | each asserts a line only the real read prints |
 | 6 | staged | the house proprietor: `house book`, `house pnl`, `house payroll`; the governor: `reserve`; `testharness clock-advance` past a roster tick, the worker's `bank statement` shows the wage; **a customer's order that settles piecework** | a seat refusal's line asserted absent; the wage and the piecework each assert a new ledger line (the elevation sites, live) |
 | 7 | staged | a secret poll: A, B, C vote, one changes, it ends, `poll` shows totals; `storedBallotsForTest` before and after — three rows, no account id or `account:` in any, slips differ after close, answers total. `askForTest` **secret-final**: three ballots, the stored roll has voters and no answers, the urn has answers and no voters, while open. `askForTest` **public**: voter beside answer | each read asserts the **count** first (an empty store passes any "no voter" check); the public vote is the positive control that the check can see a voter |
 | 8 | instant | A: `title readers` of the home reads *private*; a folder set **public**; B `ls`/`cat`s it and is still refused elsewhere in A's home; `--inherit`; B refused again | B's refusal before, read during, refusal after — three states, so a setting that never applied fails |
 | 9 | instant | P: the store's papers read *public* and B reads a receipt; P sets **private**: B refused, staff read, `--allow B` readmits; B's own `title readers … public` refused *"You hold no title over …"* | same three-state shape; the staff read proves *private* is not *nobody* |
 | 10 | instant | A: `privacy` lists five kinds with the defaults; `privacy history public` → B's `chronicle A` reads; back to `private` → refused with the line | reads, then refuses, on the same subject |
-| 11 | instant | A: `privacy competence list:friends`, B on it: B's `competence A` reads, C's is refused; C's `profile A` (G1) shows no bands; **B then fights or hires A** | the mechanic is the live proof the elevation holds for a player who chose private |
-| 12 | restart | `restartWorld()`; steps 2, 4, 7, 8, 9, 10, 11's reads repeat | re-asserts the lines |
+| 11 | instant | A: `privacy competence list:friends`, B on it: B's `competence A` reads, C's is refused; C's `profile A` shows no bands; **B then fights or hires A** | the mechanic is the live proof the elevation holds for a player who chose private |
+| 12 | instant | the founder `cat`s A's note: refused with the documents line. K the same: refused. K: `mod inspect A "<cause>"` answers the entry; K `cat`s A's note and `ls`es A's home; A reads the notice with the entry and the contest line; `conduct log` shows the entry with no name, key or cause; B is still refused; `mod inspect --entry <#> --lift`; K refused again | four states for K (refused, reads, reads by a second route, refused) so an act that opens nothing or never closes fails; the founder's refusal **before** the inspection is the proof the root's title reads nothing; the log line is checked for A's name **and** A's key |
+| 13 | instant | A saves a clean note into A's home by the CMS route (G2), then one holding a fixture word (`zorp`): both saves answer alike; K's `mod queue` gains one flag, about A, in a home | the clean save must add **no** queue row, so a flag on every write fails; the filtered save's response is compared to the clean one's |
+| 14 | restart | `restartWorld()`; steps 2, 4, 7, 8, 9, 10, 11's reads repeat; a second inspection opened before the restart still admits K after it, and its entry is still in `conduct log` | re-asserts the lines |
 
 `askForTest` and `storedBallotsForTest` are the staging tools this build owes. Suite: `test:near`, the lints and the
 platform pack's vitest per wave; `pnpm test` once at code-complete and once at `/finalize`.
@@ -766,7 +924,7 @@ platform pack's vitest per wave; `pnpm test` once at code-complete and once at `
 
 1. **A private competence breaks a mechanic nobody listed.** The default is `public`, so an unelevated band read of
    another body fails only for a player who chose private — after merge, in play. The census names three such
-   sites among about sixty; W4 re-runs it and tests each, and drive step 11 fights. A missed one is a loud refusal,
+   sites among about sixty; W5 re-runs it and tests each, and drive step 11 fights. A missed one is a loud refusal,
    not a leak. This is the build's largest exposure.
 2. **`PowerLedger` reads a customer's balance at the settle** (`PowerLedger.ts:1469, 1686`), and a pack cannot
    elevate. The build first establishes what root the settle runs under: if the system's (armed at boot, which
@@ -787,9 +945,18 @@ platform pack's vitest per wave; `pnpm test` once at code-complete and once at `
    code-complete against the ±6% floor.
 9. **`ls` output** for a readable path must be byte-identical to today's; W1 pins it on a seeded tree.
 
+10. **`inspect` in a closed vocabulary with a dozen readers** (census D). `DID` is exhaustive, so the compiler finds
+    that one; the switches with a `default` (the notice reason falls back to the mute's row; the court's words fall
+    back to *"muted in"*) will word an inspection as a mute if missed. Each has a named test in W3.
+11. **The inspection read for an absent member** depends on resolving a home key to its account (D12's ⚠). Getting
+    it wrong fails closed: the constable is refused, loudly, in drive step 12.
+12. **Screening reads every string of a saved document.** Bounded depth and size; a script's source is one string.
+    A false positive costs a queue row, never a write.
+
 **Stop and ask rather than guess:** Risk 2's second branch; a person-facing caller of a gated read the census does
 not list; `opensBooksTo` unable to reproduce `resolveHouse` exactly; `PrivacyMixin`'s host turning out wider than
-players' bodies with no narrower class to move to.
+players' bodies with no narrower class to move to; `lint:subcommand-words` or any other ratchet asking to rise for
+`inspect`.
 
 ---
 
@@ -802,9 +969,10 @@ players' bodies with no narrower class to move to.
 | delegating writes | the `readers` document's shape takes a second list | its own build (requirements non-goal) |
 | a feature that requires public books | `AccessApi.readersOf(path).mode` | each feature's build |
 | an absent subject's privacy setting | `PersistableApi.storedField` | the first build whose route reaches an absent person |
-| `privacy.showStatus` under the common vocabulary | `PrivacyMixin` | G4's answer |
+| `privacy.showStatus` under the common vocabulary | `PrivacyMixin` | a later requirements pass, if wanted |
 | presenting a transcript | a presented-to leg in `transcriptEntries` | classroom-and-credential slate |
 | choosing a vote's mode; a recount | `Vote.secrecy`; the kept rows and urn | separation-of-powers-slate § 7v; the court's appeals build |
+| a shell verb that writes a home document (G2) | `DocumentApi.save`; screening already covers it | its own requirements |
 | the blood bank's custody trail; one *working band* read | a kernel read; `lint:record-reads` → 0 | api-normalization-slate Part 8 |
 
 ---
@@ -831,7 +999,11 @@ players' bodies with no narrower class to move to.
 13. `packages/server/src/backend/PersistenceManager.ts:843-868, 1668-1800`
 14. `packages/server/src/mud/lib/display/Display.ts`, `cmd/shell/CatController.ts`, `LsController.ts`,
     `platform/idea/api/CmsLogic.ts:230-330`
-15. `packages/wire/tests/economic-bootstrap.dirty.wire.test.ts`, `court.dirty.wire.test.ts`; `docs/testing.md`
+15. `docs/subsystems/moderation.md`, `court.md`; `lib/moderation/Sanction.ts`, `ModerationNode.ts`, `HostFilter.ts`;
+    `platform/idea/api/ModerationLogic.ts:280-470, 770-800, 1550-1760, 1950-2060`; `api/moderation.ts`;
+    `cmd/system/ModMuteController.ts`, `ModControllerBase.ts`; `…/cmd/system/mod.yaml:152-333`;
+    `compact/constabulary.yaml`; `CourtLogic.ts:100-120, 760-850`
+16. `packages/wire/tests/economic-bootstrap.dirty.wire.test.ts`, `court.dirty.wire.test.ts`; `docs/testing.md`
     § *Staging*; `docs/slates/society/separation-of-powers-slate.md` § 7v
 
 ---
