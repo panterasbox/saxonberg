@@ -93,7 +93,7 @@ describe('the Hanging Wood', () => {
     const zone = row(join(REJECTION, 'hanging-wood.yaml'));
     expect(zone.class).toBe('/platform/idea/zone/CartesianZone');
     expect(zone.data.cellSize).toBe(10);
-    expect(zone.data.address).toBe('terminus/rejection/hanging-wood');
+    expect(zone.data._address).toBe('terminus/rejection/hanging-wood');
   });
 
   it('⭐ three clearings are STANDS on the forestry Wood; the treeline is not', () => {

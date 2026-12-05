@@ -41,27 +41,35 @@ const SEEDS_ROOT = join(
   fileURLToPath(new URL('../../../../../content/platform/content/platform/idea/Condition', import.meta.url)),
 );
 
-/** Every authored condition seed, as `(templatePath, class)`. */
+/**
+ * Every authored condition seed, as `(templatePath, class)` — the
+ * EFFECTIVE class, following `extends:` to the `toxin` / `infection`
+ * kinds (idea-rows W5), and never a kind itself (an abstract row is not a
+ * condition; the warm skips it).
+ */
 function authoredConditionSeeds(): { path: string; cls: string }[] {
-  const out: { path: string; cls: string }[] = [];
+  type Doc = { class?: string; extends?: string; abstract?: boolean };
+  const docs = new Map<string, Doc>();
   const walk = (dir: string, prefix: string): void => {
     for (const entry of readdirSync(dir)) {
       const full = join(dir, entry);
       if (statSync(full).isDirectory()) {
         walk(full, `${prefix}${entry}/`);
       } else if (entry.endsWith('.yaml')) {
-        const doc = YAML.parse(readFileSync(full, 'utf-8')) as {
-          class?: string;
-        };
-        out.push({
-          path: `${prefix}${entry.replace(/\.yaml$/, '')}`,
-          cls: doc?.class ?? '',
-        });
+        const doc = (YAML.parse(readFileSync(full, 'utf-8')) ?? {}) as Doc;
+        docs.set(`${prefix}${entry.replace(/\.yaml$/, '')}`, doc);
       }
     }
   };
   walk(SEEDS_ROOT, TemplatePathPrefixes.condition);
-  return out;
+  const classOf = (path: string, depth = 0): string => {
+    const doc = docs.get(path);
+    if (!doc || depth > 8) return '';
+    return doc.class ?? (doc.extends ? classOf(doc.extends, depth + 1) : '');
+  };
+  return [...docs]
+    .filter(([, doc]) => doc.abstract !== true)
+    .map(([path]) => ({ path, cls: classOf(path) }));
 }
 
 describe('the roster warm', () => {

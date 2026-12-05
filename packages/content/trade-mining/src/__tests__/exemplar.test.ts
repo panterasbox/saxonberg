@@ -327,7 +327,7 @@ describe('the venue itself', () => {
      * it `getGroundSeed()` resolved none and seeded the orebody off the
      * empty string.
      */
-    expect(region.data!.address).toBe('terminus/rejection');
+    expect(region.data!._address).toBe('terminus/rejection');
     // ⚠ It is on the REGION and not on the mine: `lookupField` walks
     // outward, so the pithead inherits it and `measure strike` works
     // standing in the yard. A deposit declared only on the mine zone
