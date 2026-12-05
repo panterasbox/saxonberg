@@ -51,8 +51,6 @@ export const Events = {
   ModuleUnloaded: 'module.unloaded',
   ModuleReloadFailed: 'module.reloadFailed',
   StreamShowChanged: 'stream.showChanged',
-  /** A player's body arrived in the world for the first time (broadcast-ready D7). */
-  PlayerFirstArrival: 'player.firstArrival',
   RelayMessage: 'stream.relayMessage',
   /** Relayed lines the platform removed, retracted by the relay (moderation-go-live D24). */
   RelayRetracted: 'stream.relayRetracted',
@@ -129,13 +127,6 @@ export interface EventPayloads {
    * holds — court D11, G5), so the feed re-reads those for this host alone.
    */
   [Events.StreamShowChanged]: { playerId: string; show: StreamShowCore; factsMoved?: true };
-  /**
-   * A player's body arrived for the first time — character creation's
-   * commit (`Avatar.enter` with `firstArrival`). `arrivedFrom` is the
-   * connection's door (`'stream'` when it came by the show's tagged link).
-   * The feed puts *"Welcome, <name>!"* on every streamer's ticker.
-   */
-  [Events.PlayerFirstArrival]: { playerId: string; name: string; arrivedFrom: string | null };
   /**
    * One relay-chat line delivered by `StreamRelay.deliver` (inbound read or
    * outbound mirror), emitted per delivered line so the backend

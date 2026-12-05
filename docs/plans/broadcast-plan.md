@@ -465,6 +465,26 @@ walk over a body's home moves; the census is the four overridden transitions (`B
   (the kind requires a title; unreachable through `rodney`, which needs a program).
 - **D19 — (W1) `ObsLink` reports a round, not an answer.** It reports only once both of a poll's answers are in, so a
   report never pairs a fresh recording state with a stale stream time.
+- **D20 — (W2) the ticker's own lines steer through ONE method, `steerTicker('put' | 'clear', line?)`, answering
+  `{ onAir, cleared }`** — the `steerRotation` shape on the same mixin, not `putTickerLine` + `clearTickerLines`:
+  `clear*` is mutator-shaped to `lint:controller-mutations`, and the act (asking the line of the streamer, the
+  lifetime) is the body's either way. `BroadcastMixin` gained five members (`steerTicker`, `getTickerLines`,
+  `passCrawl`, `offerCrawlLine`, `crawlWaiting` — the last is `rodney ticker`'s unaged read of waiting events and
+  follows) and one persisted field, `streamTicker`; W4's three alert members bring it to eight. A pass off air
+  carries no own lines (they wait); `goOffline` from any non-offline phase clears them and drops the crawl.
+- **D21 — (W2) the arrival place is read, never landed.** `defaultStartLocation` is looked up resident only
+  (`StuffApi.findByTemplatePath`); a `Warren` answers its resident members, a room itself (the warren/room fork
+  `ContainmentApi.resolveLanding` makes, without its clone). People = online bodies whose covering Locality
+  (`AddressApi.resolveLocalityFor`) is the place's — the lounge warren resolves through its zone's `address:
+  lounge` to *The Lounge*, so no lounge content is named; the name's leading *The* is lowered mid-sentence. No
+  Locality → bodies in its rooms and the row's own presentation. Work = open gigs on the `JobBoard`s in those
+  rooms. ⚠ The lounge has no job board today, so the work line is absent there (real or absent); the drive points
+  `defaultStartLocation` at the testbed plaza by `config`.
+- **D22 — (W2) a ticker preset carries an optional `order`** (the list `no-ticker-preset` names: *brb, soon,
+  lounge, ending*), then its name — rather than the kernel naming the four shipped presets.
+- **D23 — (W2) every first-ever arrival counts on each on-air host's tally (`countForBroadcast('players', 1)`), the
+  door or not;** the welcome is offered to hosts whose phase is not offline. The goal (W3) counts only arrivals
+  that named a door (`streamAt`).
 
 ## Host placement
 
@@ -533,7 +553,14 @@ widened, the first chapter at `live`; `obs-status` inbound and `ObsLink`; the tw
 reason rows. *Acceptance:* drive 1–6, 16, and 15's log half. *Commit:* `feat(broadcast): W1 — marks, cuts,
 chapters and signals`.
 
-**W2 — the ticker and the first-ever arrival.** *(D6, D7)* `noteArrival` and
+**W2 — the ticker and the first-ever arrival. ✅ done** — `noteArrival` (one `stream-arrival` per provider
+identity; re-told and guest do nothing), the crawl on the body (`steerTicker`, `passCrawl`, D20), the gather in
+`StreamLogic` (D21) worded by eight `ticker-*` rows, the verdict on each on-air crawl, `crawl-next`, `rodney ticker`,
+four preset rows (D22), Rodney playing one pass at a time; the two envelopes and `PlayerFirstArrival` retired. Wire
+steps 7, 8 (welcome), 9, 10, 15 (arrival) written, not run; the court wire file and walk now start the host on air.
+⚠ Product gaps: the `soon`/`lounge`/`ending` preset words and the off-air preset reply were unworded (build's words).
+
+*(D6, D7)* `noteArrival` and
 `announceFirstArrival`; the crawl on the body, the sources, `crawl-next`; `rodney ticker`; the four preset rows
 (`brb`, `soon`, `lounge`, `ending`) and the source reason rows; Rodney's crawl from passes. **Retires** the two
 envelope kinds, the two feed listeners and `Events.PlayerFirstArrival`; updates the court wire file and walk.

@@ -7,3 +7,6 @@ traits:
   shipped: { dir: ticker-presets }
 fields:
   words: { type: string, required: true }
+  # Where the preset stands in the list a refusal names (`Presets: brb,
+  # soon, lounge, ending.`); a preset without one follows by name.
+  order: { type: number }

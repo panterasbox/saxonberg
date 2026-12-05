@@ -95,7 +95,7 @@ function GameSummary({ show }: { show: Show }) {
  * here — if this page failed to load, a cover drawn by it would fail too.
  */
 export default function LiveOverlay() {
-  const feed = useStreamState();
+  const feed = useStreamState({ crawl: true });
   const profile = currentProfile();
   const show = useShow(profile, feed);
   const notice = useObsScene(feed);
@@ -139,7 +139,7 @@ export default function LiveOverlay() {
       </div>
 
       <div style={{ position: 'absolute', left: 0, top: CONTENT.height }}>
-        <LowerThird show={show} profile={profile} />
+        <LowerThird show={show} profile={profile} onPassEnd={feed.connected ? feed.nextCrawl : undefined} />
       </div>
 
       {/* The nameplate — who you are watching — on the camera, where the eye

@@ -29,12 +29,13 @@ import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { Mixins } from '../lib/mixin';
 import type { BroadcastLog, BroadcastLogData } from '../lib/livestream/BroadcastLog';
 import type { StandbyReason, StandbyReading } from '../lib/livestream/StandbyReason';
-import type { StreamPanelRow, ProgramListing, FrontShow, FrontEvent } from '@saxonberg/types';
+import type { StreamPanelRow, ProgramListing, FrontShow, FrontEvent, ArrivalDoor, StreamCrawlLine } from '@saxonberg/types';
 import type {
   BroadcastChannels,
   BroadcastHost,
   BroadcastService,
   BroadcastTokenScope,
+  TickerLine,
 } from '../lib/livestream/Broadcast';
 import ProgramCatalogue from '../platform/idea/ProgramCatalogue';
 import type { Program } from '../lib/livestream/Program';
@@ -192,6 +193,37 @@ export type ProgramGate = 'ok' | 'no-program' | 'not-your-program';
 export type ProgramAnswer =
   | { ok: true; program: Program }
   | { ok: false; reason: ProgramReason; facts: Readonly<Record<string, string>> };
+
+/**
+ * A character's first arrival as the session saw it (broadcast D7): who,
+ * on which account, and the stream's door when the connection came in by
+ * one. The account's provider identities decide whether it is the first.
+ */
+export interface ArrivalNote {
+  playerId: string;
+  userId: string | null;
+  /** The character's name — never the person's (broadcast-ready D7). */
+  name: string;
+  door: ArrivalDoor | null;
+}
+
+/** `rodney ticker`'s listing (broadcast D6): what a pass would carry, and the streamer's own lines. */
+export interface TickerListing {
+  /** The no-repeat window, in whole minutes. */
+  windowMinutes: number;
+  /** The gathered and waiting lines, in pass order, the door last. */
+  lines: StreamCrawlLine[];
+  /** The streamer's own and preset lines, in the order set. */
+  own: TickerLine[];
+}
+
+/** One installed ticker preset (`/platform/ticker-presets/<name>`). */
+export interface TickerPresetRow {
+  name: string;
+  words: string;
+  /** Where it stands in the list a refusal names. */
+  order: number;
+}
 
 export class StreamApi {
   /**
@@ -510,6 +542,41 @@ export class StreamApi {
    */
   static broadcastLog(playerId: string): Promise<BroadcastLog | null> {
     return logic().broadcastLog(playerId);
+  }
+
+  /**
+   * ⭐ A character arrived for the first time (broadcast D7) — `Avatar`'s
+   * one call. Files the account's first-ever arrival (one `stream-arrival`
+   * per provider identity) and only then welcomes them on every on-air
+   * host's crawl and counts them on that broadcast's tally. A re-told
+   * arrival (a second character, a return after a wipe or a restore) and a
+   * guest do nothing.
+   */
+  static noteArrival(a: ArrivalNote): Promise<void> {
+    return logic().noteArrival(a);
+  }
+
+  /**
+   * The next pass of `playerId`'s crawl (broadcast D6) — the overlay's
+   * `crawl-next`: the sources gathered now, chosen and aged by their body.
+   */
+  static nextCrawlPass(playerId: string): Promise<StreamCrawlLine[]> {
+    return logic().nextCrawlPass(playerId);
+  }
+
+  /** What `playerId`'s crawl would carry now, unaged, and their own lines — `rodney ticker`. */
+  static tickerListing(playerId: string): Promise<TickerListing> {
+    return logic().tickerListing(playerId);
+  }
+
+  /** One ticker preset by its name (an exact path), or null — `rodney ticker --preset <name>`. */
+  static tickerPreset(name: string): Promise<TickerPresetRow | null> {
+    return logic().tickerPreset(name);
+  }
+
+  /** Every installed ticker preset, in its list order — the unknown-preset refusal lists them. */
+  static tickerPresets(): Promise<TickerPresetRow[]> {
+    return logic().tickerPresets();
   }
 }
 

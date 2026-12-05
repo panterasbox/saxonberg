@@ -134,6 +134,14 @@ class TokenSocket {
     this.ws.send(JSON.stringify({ type: 'command', payload: { command } }));
   }
 
+  /** Ask for the crawl's next pass, as Rodney does (broadcast D6), and read its lines. */
+  async crawl(): Promise<{ source: string; text: string }[]> {
+    const since = this.heard.length;
+    this.ws.send(JSON.stringify({ type: 'crawl-next' }));
+    const e = await this.await((x) => x.type === 'stream-event' && x.kind === 'crawl', since);
+    return e.lines as { source: string; text: string }[];
+  }
+
   close(): void {
     this.ws.close();
   }
@@ -325,14 +333,19 @@ suite('broadcast-ready — the blocking drive (wire)', () => {
   }, 60_000);
 
   it('step 14 — a new player’s first arrival reaches the ticker, “straight from the stream”', async () => {
-    const mark = feed.heard.length;
     // Letters only: a character name keeps no digits.
     const name = `Iffy${Date.now().toString(36).slice(-4).replace(/[^a-z]/g, '')}x`;
     const newcomer = await Session.embody(uniqueHandle('br-new'), { name }, { from: 'stream' });
     try {
-      const ev = await feed.await((e) => e.type === 'stream-event' && e.kind === 'new-player', mark, 30_000);
-      expect(ev).toMatchObject({ kind: 'new-player', fromStream: true });
-      expect(String(ev.name)).toMatch(new RegExp(name, 'i'));
+      // ⭐ The welcome rides the on-air streamer's next crawl pass (broadcast D6, D7).
+      const welcome = new RegExp(`^Welcome, ${name} — straight from the stream!$`, 'i');
+      let lines: { source: string; text: string }[] = [];
+      const deadline = Date.now() + 30_000;
+      while (!lines.some((l) => l.source === 'arrivals' && welcome.test(l.text))) {
+        if (Date.now() > deadline) throw new Error(`no welcome on the crawl: ${JSON.stringify(lines)}`);
+        await new Promise((r) => setTimeout(r, 500));
+        lines = await feed.crawl();
+      }
     } finally {
       newcomer.close();
     }

@@ -65,6 +65,8 @@ import { MixinApi } from '../../api/mixin';
 import { ModerationNode } from '../moderation/ModerationNode';
 import { PersistableApi } from '../../api/persistable';
 import type { StandbyReason } from './StandbyReason';
+import { Crawl, type CrawlCandidate, type CrawlPassInput } from './Crawl';
+import type { StreamCrawlLine } from '@saxonberg/types';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 
@@ -115,6 +117,28 @@ const SHOW_KEYS: ReadonlySet<string> = new Set([
 /** The outro's length when the setting is unreadable. */
 const OUTRO_FALLBACK_MS = 60_000;
 
+/** The crawl's no-repeat window when the setting is unreadable (broadcast D6). */
+const TICKER_WINDOW_FALLBACK_MS = 600_000;
+
+/** One of the streamer's own crawl lines — their words, or a preset's (`preset` names it). */
+export interface TickerLine {
+  text: string;
+  preset?: string;
+}
+
+/**
+ * `rodney ticker`'s answer (broadcast D6, D20): whether the line rides the
+ * crawl now (on air) or waits for the next broadcast, and how many lines a
+ * clear took off.
+ */
+export interface TickerAnswer {
+  onAir: boolean;
+  cleared: number;
+}
+
+/** What one crawl pass is given beyond the streamer's own lines. */
+export type CrawlGather = Omit<CrawlPassInput, 'own'>;
+
 /** The surface other Stuff (and the controller) speak to. */
 export interface BroadcastHost {
   getStreamPhase(): StreamPhase;
@@ -133,6 +157,15 @@ export interface BroadcastHost {
   /** Point the body at a program — the program loads with it; a gone one clears. */
   setStreamProgram(path: string | null): Promise<void>;
   steerRotation(action: 'pin' | 'skip' | 'clear', key: string | null): BroadcastResult;
+  /** `rodney ticker <line>` / `--preset` / `--clear` — the streamer's own crawl lines. */
+  steerTicker(action: 'put' | 'clear', line?: TickerLine): TickerAnswer;
+  getTickerLines(): TickerLine[];
+  /** One crawl pass at `nowMs` (broadcast D6): the own lines lead, the rest aged. */
+  passCrawl(gather: CrawlGather, nowMs: number): StreamCrawlLine[];
+  /** Offer an event line (a welcome, a verdict) to the next pass. */
+  offerCrawlLine(line: CrawlCandidate, nowMs: number): void;
+  /** The event lines and follows waiting for the next pass — unaged (`rodney ticker`). */
+  crawlWaiting(nowMs: number): { events: StreamCrawlLine[]; follows: string[] };
   noteVerb(verb: string): void;
   /** Re-emit the show: what the overlay shows beside it (its polls, the court it holds) moved. */
   republishShow(): void;
@@ -160,6 +193,7 @@ export function BroadcastMixin<
       streamAgendaIndex: { persistent: true, runtimeState: true },
       streamTokenHashes: { persistent: true, runtimeState: true },
       streamProgram: { persistent: true, runtimeState: true },
+      streamTicker: { persistent: true, runtimeState: true },
     };
 
     /**
@@ -196,7 +230,16 @@ export function BroadcastMixin<
      * program, so a restored body's overlay reads it synchronously.
      */
     public streamProgram: string | null = null;
+    /**
+     * ⭐ The streamer's own crawl lines (broadcast D6) — their words and
+     * presets, in the order set. Persisted with the run: they ride every
+     * pass until cleared or the broadcast ends; set off air, they wait for
+     * the next broadcast.
+     */
+    public streamTicker: TickerLine[] = [];
 
+    /** The crawl, chosen and aged — transient, built on first use (a restart forgets what showed). */
+    private streamCrawl: Crawl | null = null;
     /** The outro timer — transient, re-armed from `streamEndsAt`. */
     private streamOutroHandle: ScheduleHandle | null = null;
     /** The verb of the last command run on air — transient, verb only. */
@@ -278,6 +321,12 @@ export function BroadcastMixin<
     /** `rodney off` (and the outro's fire) — nothing on air. */
     public goOffline(): BroadcastResult {
       this.cancelOutro();
+      // The broadcast ends: the own lines leave with it, and the crawl
+      // forgets what it showed. Lines set off air wait on (D6).
+      if (this.streamPhase !== 'offline') {
+        this.streamTicker = [];
+        this.streamCrawl = null;
+      }
       this.streamPhase = 'offline';
       this.streamReason = null;
       this.streamStartsAt = null;
@@ -375,6 +424,61 @@ export function BroadcastMixin<
       }
       this.changed();
       return { ok: true };
+    }
+
+    /**
+     * `rodney ticker <line>` / `--preset <name>` (`put`) and `--clear`
+     * (broadcast D6, D20). A put line is asked of the streamer first —
+     * it is text the audience reads, as the topic is — and rides every
+     * pass until cleared or the broadcast ends; put off air, it waits for
+     * the next broadcast. A clear takes the own and preset lines off.
+     */
+    public steerTicker(action: 'put' | 'clear', line?: TickerLine): TickerAnswer {
+      const onAir = this.streamPhase !== 'offline';
+      if (action === 'clear') {
+        const cleared = this.streamTicker.length;
+        this.streamTicker = [];
+        if (cleared > 0) this.persist();
+        return { onAir, cleared };
+      }
+      const text = line?.text.trim() ?? '';
+      if (text.length === 0) throw new Error('BroadcastMixin.steerTicker: a put needs its line');
+      const self = this as unknown as Stuff;
+      if (MixinApi.isCitizen(self)) {
+        const refused = self.expressionRefusal({
+          kind: 'speech', node: new ModerationNode('realm'), text, freeSlots: [], private: false,
+        });
+        if (refused) throw refused;
+      }
+      this.streamTicker = [...this.streamTicker, line?.preset ? { text, preset: line.preset } : { text }];
+      this.persist();
+      return { onAir, cleared: 0 };
+    }
+
+    public getTickerLines(): TickerLine[] {
+      return this.streamTicker.map((l) => ({ ...l }));
+    }
+
+    /**
+     * ⭐ One pass of the crawl (broadcast D6): the streamer's own and
+     * preset lines lead (on air only — off air they wait), then the
+     * gathered lines aged by the window, the door closing.
+     */
+    public passCrawl(gather: CrawlGather, nowMs: number): StreamCrawlLine[] {
+      const own: StreamCrawlLine[] =
+        this.streamPhase === 'offline'
+          ? []
+          : this.streamTicker.map((l) => ({ source: l.preset ? 'preset' : 'own', text: l.text }));
+      return this.crawl().pass(nowMs, { ...gather, own });
+    }
+
+    public offerCrawlLine(line: CrawlCandidate, nowMs: number): void {
+      this.crawl().offer(line, nowMs);
+    }
+
+    public crawlWaiting(nowMs: number): { events: StreamCrawlLine[]; follows: string[] } {
+      const crawl = this.crawl();
+      return { events: crawl.waiting(nowMs), follows: crawl.waitingFollows(nowMs) };
     }
 
     /**
@@ -487,6 +591,20 @@ export function BroadcastMixin<
         layout: typeof layout === 'string' ? layout : null,
         lastVerb: this.streamLastVerb,
       };
+    }
+
+    /** This broadcast's crawl, built on first use with the `stream.tickerWindowMs` window. */
+    private crawl(): Crawl {
+      if (this.streamCrawl) return this.streamCrawl;
+      let windowMs = TICKER_WINDOW_FALLBACK_MS;
+      try {
+        const n = Number(AppApi.setting(AppSettingKeys.streamTickerWindowMs));
+        if (Number.isFinite(n) && n > 0) windowMs = n;
+      } catch {
+        // @quiet an unreadable setting falls back to the shipped window
+      }
+      this.streamCrawl = new Crawl(windowMs);
+      return this.streamCrawl;
     }
 
     private outroMs(): number {

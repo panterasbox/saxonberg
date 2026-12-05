@@ -3,11 +3,12 @@
  *
  * Two streamers' overlays never move each other; a socket whose streamer
  * is not resident gets NO snapshot (fail closed); chat reaches the overlay
- * of the streamer whose own channel it is; a first arrival reaches every
- * overlay; the build stamp is env-or-null; each streamer's channel reads
+ * of the streamer whose own channel it is; a crawl pass reaches only the
+ * socket that asked (broadcast D6); the build stamp is env-or-null; each streamer's channel reads
  * open on THEIR 0→1 edge. Mocked Backend socket and StreamApi reads.
  *
- * The court (D11, G5): a verdict reaches every overlay's ticker; Court Day
+ * The court (D11, G5): a verdict is no longer fanned out by the feed (it
+ * rides each on-air host's crawl, broadcast D6); Court Day
  * is pulled at connect and re-pulled on its poke; a poll's poke re-pushes
  * only its host's overlays, a jury's only those of hosts in the jury pool.
  */
@@ -241,16 +242,21 @@ describe('BroadcastFeed — one feed per streamer', () => {
     expect(of('b1', 'line-retracted')).toHaveLength(0);
   });
 
-  it('puts a first arrival on every overlay, tagged when it came from the stream', async () => {
+  it('⭐ sends a crawl pass to the ONE socket that asked (broadcast D6), never fanned out', async () => {
     const feed = BroadcastFeed.get();
     await feed.addConnection('a1', 'pa');
+    await feed.addConnection('a2', 'pa');
     await feed.addConnection('b1', 'pb');
-    EventApi.emit(Events.PlayerFirstArrival, { playerId: 'pn', name: 'Iffy', arrivedFrom: 'stream' });
-    await flush();
-    for (const sock of ['a1', 'b1']) {
-      const [ev] = of(sock, 'stream-event');
-      expect(ev?.envelope).toMatchObject({ kind: 'new-player', name: 'Iffy', fromStream: true });
-    }
+    const lines = [{ source: 'door' as const, text: 'panterasbox.com — sign in and you arrive in the lounge' }];
+    feed.sendCrawlPass('a1', lines);
+    expect(of('a1', 'stream-event').map((e) => e.envelope)).toEqual([
+      expect.objectContaining({ type: 'stream-event', kind: 'crawl', lines }),
+    ]);
+    expect(of('a2', 'stream-event')).toHaveLength(0);
+    expect(of('b1', 'stream-event')).toHaveLength(0);
+    // A socket that is not an overlay is sent nothing.
+    feed.sendCrawlPass('nobody', lines);
+    expect(sent.filter((x) => x.socketId === 'nobody')).toHaveLength(0);
   });
 
   it('sends a waiting overlay its snapshot when the streamer logs in', async () => {
@@ -275,18 +281,13 @@ describe('BroadcastFeed — one feed per streamer', () => {
   const lastState = (socketId: string) =>
     (of(socketId, 'stream-state').at(-1)?.envelope as Extract<Envelope, { type: 'stream-state' }> | undefined)?.state;
 
-  it("⭐ a court verdict goes on every overlay's ticker, the line as the court worded it", async () => {
+  it('a court verdict is not fanned out to the overlays — it rides each on-air crawl instead (broadcast D6)', async () => {
     const feed = BroadcastFeed.get();
     await feed.addConnection('a1', 'pa');
-    await feed.addConnection('b1', 'pb');
     const line = 'COURT · case 7 · Bea · mute in help varied to 7 days';
     asLogic(CourtLogic.prototype, () => EventApi.emit(Events.CourtVerdict, { line }));
     await flush();
-    for (const sock of ['a1', 'b1']) {
-      expect(of(sock, 'stream-event').map((e) => e.envelope)).toEqual([
-        expect.objectContaining({ type: 'stream-event', kind: 'verdict', line }),
-      ]);
-    }
+    expect(of('a1', 'stream-event')).toHaveLength(0);
   });
 
   it('⛔ only the court emits a verdict (P17)', () => {

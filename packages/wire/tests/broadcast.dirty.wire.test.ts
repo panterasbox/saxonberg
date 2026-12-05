@@ -23,6 +23,17 @@
  *   `GET /api/stream/log` with the control token — answers it; an overlay
  *   token is refused).
  *   ⚠ Written, NOT run in W1.
+ * - **W2** — step 7 (`rodney ticker` lists the crawl's lines with their
+ *   sources: people, an open job on the plaza's noticeboard, a court case
+ *   once one is contested — absent before — and the door), the welcome half
+ *   of step 8 (a new player arriving by the stream's door is welcomed on the
+ *   next crawl pass), step 10 (an own line, a preset, `--clear`, an unknown
+ *   preset refused with the list; a line set off air waits), step 9 (short:
+ *   11 real minutes of passes every 20 s — no line but the door repeats
+ *   inside 10 minutes, and the crawl carries less rather than pad), and the
+ *   arrival half of step 15 (after the restart, a second character of the
+ *   welcomed account is welcomed nowhere).
+ *   ⚠ Written, NOT run in W2.
  *
  * ⭐ The drive stands in for Rodney on a REAL overlay socket: it sends the
  * `obs-status` reports Rodney's `ObsLink` would (D3, D4), so the recording
@@ -52,6 +63,7 @@ import {
   expectRefused,
   restartWorld,
   standIn,
+  fundedAccount,
   PLAZA,
   SERVER_URL,
   type CapturedEnvelope,
@@ -141,9 +153,36 @@ class TokenSocket {
       this.heard.slice(since).some((e) => e.type === 'stream-state' && (e.state as { phase?: string }).phase === phase), ms);
   }
 
+  /** Stand in for Rodney's crawl (D6): ask for the next pass and read its lines. */
+  async crawl(): Promise<Array<{ source: string; text: string }>> {
+    const since = this.heard.length;
+    this.ws.send(JSON.stringify({ type: 'crawl-next' }));
+    await until('a crawl pass', async () => this.heard.slice(since).some((e) => e.type === 'stream-event' && e.kind === 'crawl'));
+    const e = this.heard.slice(since).find((x) => x.type === 'stream-event' && x.kind === 'crawl')!;
+    return e.lines as Array<{ source: string; text: string }>;
+  }
+
   close(): void {
     this.ws.close();
   }
+}
+
+/** The Moderators' Guild and the Constabulary — a constable files step 7's case. */
+const GUILD = '/stuff/idea/Organization/the-moderators-guild';
+const CONSTABULARY = '/compact/constabulary';
+
+/** The case number a seat's act gives (`Asked the court for 1 day: case 7.`). */
+function caseOf(text: string): number {
+  const n = /Asked the court for [^:]+: case (\d+)\./.exec(text)?.[1];
+  if (!n) throw new Error(`no case number in: ${text}`);
+  return Number(n);
+}
+
+/** The entry number an act's answer gives (`Entry 12: …`). */
+function entryOf(text: string): number {
+  const n = /Entry (\d+):/.exec(text)?.[1];
+  if (!n) throw new Error(`no entry number in: ${text}`);
+  return Number(n);
 }
 
 /** The raw token a `rodney token` line printed (shown once). */
@@ -192,6 +231,12 @@ const expected: RegExp[] = [];
 let obsStreamStart = 0;
 /** When OBS's recording "started" — 65 s after the stream, as a real night might. */
 let obsRecordStart = 0;
+/** Step 7's mute, lifted in afterAll so a rerun starts clean. */
+const liveMutes: number[] = [];
+/** Step 8's newcomer — step 15 brings a second character of the same account. */
+let newcomerHandle = '';
+/** Sessions the W2 steps opened, closed in afterAll. */
+const extras: Session[] = [];
 
 /** Report OBS as recording and streaming, from the two starts. */
 function reportRecording(): void {
@@ -230,6 +275,8 @@ beforeAll(async () => {
 }, 300_000);
 
 afterAll(async () => {
+  for (const n of liveMutes) await founder?.cmd(`mod mute --entry ${n} --lift`).catch(() => undefined);
+  for (const s of extras) if (s.isOpen()) s.close();
   for (const [key, value] of configured) await founder?.cmd(`config ${key} ${value}`).catch(() => undefined);
   feed?.close();
   for (const s of crowd) s.close();
@@ -237,7 +284,7 @@ afterAll(async () => {
   founder?.close();
 });
 
-suite('broadcast — the blocking drive (W1: the log)', () => {
+suite('broadcast — the blocking drive (W1: the log; W2: the crawl)', () => {
   it('step 1 — `rodney start in 1m`, then `rodney live`: Starting Soon, then chapter 1 named for the first item', async () => {
     expectOk(await host.cmd('rodney agenda the week, glass, paper'));
     expectOk(await host.cmd('rodney segment the glass trade'));
@@ -368,6 +415,143 @@ suite('broadcast — the blocking drive (W1: the log)', () => {
     expected.push(new RegExp(`${T} ${T} mark \\(signal: reactions — 3 laughs\\) ${T}–${T}`));
   }, 120_000);
 
+  it('step 7 — `rodney ticker` lists the crawl\'s lines with their sources: people, an open job, a court case once contested, the door', async () => {
+    // The arrival place, for this run, is the testbed plaza: its noticeboard and its Locality.
+    const current = await said(founder, 'config defaultStartLocation');
+    const shipped = /\/[\w/.-]+/.exec(current)?.[0];
+    expect(shipped, current).toBeDefined();
+    await tune('defaultStartLocation', PLAZA, shipped!);
+
+    // An open job on the plaza's noticeboard.
+    const posterHandle = uniqueHandle('bc-poster');
+    await fundedAccount(posterHandle, 20);
+    const poster = await Session.open(posterHandle, { startLocation: PLAZA });
+    extras.push(poster);
+    expectOk(await poster.cmd('job post clean here for 5'));
+
+    // A constable files a case, and the accused contests it: the jury's poll opens.
+    const constHandle = uniqueHandle('bc-const');
+    const accusedHandle = uniqueHandle('bc-accused');
+    const constable = await Session.open(constHandle, { startLocation: PLAZA, accountAgeS: 86_400 });
+    const accused = await Session.open(accusedHandle, { startLocation: PLAZA, accountAgeS: 86_400 });
+    extras.push(constable, accused);
+    for (const s of [constable, accused]) {
+      expectOk(await s.cmd('introduce'));
+      await s.cmd('chat join help');
+    }
+    expectOk(await founder.cmd(`house appoint ${constHandle} to member at ${GUILD}`));
+    expectOk(await founder.cmd(`house appoint ${constHandle} to constable at ${CONSTABULARY}`));
+    const act = await said(constable, `mod mute ${accusedHandle} --in help --for 1h --rule 2 --propose 1d`);
+    const caseN = caseOf(act);
+    liveMutes.push(entryOf(act));
+
+    // ⚠ B2: before the contest, no court line for the case.
+    const before = await said(host, 'rodney ticker');
+    expect(before, before).not.toContain(`Court day: case ${caseN} is open`);
+
+    expectOk(await accused.cmd(`court contest ${caseN} it was a quote`));
+    const view = await said(founder, `court case ${caseN}`);
+    const poll = Number(/Advisory jury: poll (\d+), open/.exec(view)?.[1] ?? 0);
+    expect(poll, view).toBeGreaterThan(0);
+
+    const listing = await said(host, 'rodney ticker');
+    expect(listing, listing).toMatch(/^The crawl now \(a line won't come back for 10 minutes\):/);
+    expect(listing, listing).toMatch(/\bpeople \d+ (person|people) in Saxonberg right now — \d+ in \S/);
+    expect(listing, listing).toMatch(/\bwork clean .+ · pays .+ · .+ in \S/);
+    expect(listing, listing).toContain(`court Court day: case ${caseN} is open — the jury votes inside (poll ${poll})`);
+    expect(listing, listing).toMatch(/\bdoor panterasbox\.com — sign in and you arrive in \S/);
+    expect(listing, listing).toContain('Nothing of yours. `rodney ticker <line>` adds one.');
+    // The door closes the list.
+    const rows = listing.split('\n').map((l) => l.trim()).filter((l) => l !== '');
+    expect(rows[rows.length - 2], listing).toMatch(/^door /);
+  }, 300_000);
+
+  it('step 8, the welcome half — a new player arriving by the stream is welcomed on the next crawl pass', async () => {
+    newcomerHandle = uniqueHandle('bc-new');
+    // Letters only: a character name keeps no digits.
+    const name = `Heron${Date.now().toString(36).slice(-4).replace(/[^a-z]/g, '')}x`;
+    const newcomer = await Session.embody(newcomerHandle, { name }, { from: 'stream' });
+    extras.push(newcomer);
+    const welcome = new RegExp(`^Welcome, ${name} — straight from the stream!$`, 'i');
+    let lines: Array<{ source: string; text: string }> = [];
+    await until('the welcome on the crawl', async () => {
+      lines = await feed.crawl();
+      return lines.some((l) => l.source === 'arrivals' && welcome.test(l.text));
+    }, 30_000);
+    // Shown once: the next pass does not carry it again.
+    const again = await feed.crawl();
+    expect(again.some((l) => welcome.test(l.text)), JSON.stringify(again)).toBe(false);
+    newcomer.close();
+  }, 120_000);
+
+  it('step 10 — an own line, a preset, then `--clear`: each on, then off, the crawl; an unknown preset is refused with the list; off air a line waits', async () => {
+    const own = 'Free pizza in the lounge';
+    expect(await said(host, `rodney ticker ${own}`)).toBe('On the crawl every pass until you clear it or the broadcast ends.');
+    let pass = await feed.crawl();
+    expect(pass[0], JSON.stringify(pass)).toEqual({ source: 'own', text: own });
+    expect(pass[pass.length - 1]?.source).toBe('door');
+
+    const brb = 'Back in a few — the lounge is open: panterasbox.com';
+    expect(await said(host, 'rodney ticker --preset brb')).toBe(`On the crawl: "${brb}"`);
+    pass = await feed.crawl();
+    expect(pass.slice(0, 2), JSON.stringify(pass)).toEqual([
+      { source: 'own', text: own },
+      { source: 'preset', text: brb },
+    ]);
+    const listed = await said(host, 'rodney ticker');
+    expect(listed, listed).toContain(`own ${own}`);
+    expect(listed, listed).not.toContain('Nothing of yours.');
+
+    expect(await refused(host, 'rodney ticker --preset nope')).toBe(
+      'There\'s no ticker preset "nope". Presets: brb, soon, lounge, ending.',
+    );
+
+    expect(await said(host, 'rodney ticker --clear')).toBe('Your lines are off the crawl.');
+    pass = await feed.crawl();
+    expect(pass.map((l) => l.text), JSON.stringify(pass)).not.toContain(own);
+    expect(pass.map((l) => l.text)).not.toContain(brb);
+    expect(await said(host, 'rodney ticker --clear')).toBe('You have no lines on the crawl.');
+
+    // Off air, a line waits for the next broadcast.
+    const fresh = await Session.open(uniqueHandle('bc-offair'), { startLocation: PLAZA });
+    try {
+      expectOk(await fresh.cmd('apps install broadcast'));
+      expectOk(await fresh.cmd(`program create bcoff${RUN}`));
+      expectOk(await fresh.cmd(`program run bcoff${RUN}`));
+      expect(await said(fresh, 'rodney ticker Free pizza')).toBe(
+        "On the crawl from your next broadcast's start until you clear it.",
+      );
+      expect(await said(fresh, 'rodney ticker --clear')).toBe('Your lines are off the crawl.');
+    } finally {
+      fresh.close();
+    }
+  }, 120_000);
+
+  it('step 9 (short) — 11 real minutes of passes: no line but the door repeats inside 10 minutes, and the crawl carries less rather than pad', async () => {
+    const shownAt = new Map<string, number>();
+    const lengths: number[] = [];
+    const end = Date.now() + 11 * 60_000;
+    while (Date.now() < end) {
+      const pass = await feed.crawl();
+      const at = Date.now();
+      expect(pass[pass.length - 1]?.source, JSON.stringify(pass)).toBe('door');
+      lengths.push(pass.length);
+      for (const line of pass) {
+        if (line.source === 'door') continue;
+        // The people line is ONE line whose count moves.
+        const key = line.source === 'people' ? 'people' : `${line.source}:${line.text}`;
+        const last = shownAt.get(key);
+        if (last !== undefined) {
+          expect(at - last, `"${line.text}" came back after ${Math.round((at - last) / 1000)} s`).toBeGreaterThanOrEqual(598_000);
+        }
+        shownAt.set(key, at);
+      }
+      await sleep(20_000);
+    }
+    // Never padded: with nothing fresh, a pass is the door alone.
+    expect(Math.min(...lengths), JSON.stringify(lengths)).toBe(1);
+  }, 900_000);
+
   it('step 15, the log half (staged) — after a restart `rodney log` still holds every entry', async () => {
     feed.close();
     host.close();
@@ -384,6 +568,24 @@ suite('broadcast — the blocking drive (W1: the log)', () => {
     expect(after, after).toMatch(new RegExp(`^Marked ${T} "after the restart"`));
     expected.push(new RegExp(`mark after the restart ${T}–${T}`));
   }, 2_400_000);
+
+  it('step 15, the arrival half (staged) — after the restart, a second character of the welcomed account is welcomed nowhere', async () => {
+    expect(newcomerHandle, 'step 8 ran').not.toBe('');
+    const name = `Egret${Date.now().toString(36).slice(-4).replace(/[^a-z]/g, '')}x`;
+    const second = await Session.embody(newcomerHandle, { name }, { from: 'stream' });
+    extras.push(second);
+    const welcome = new RegExp(`Welcome, ${name}`, 'i');
+    // Two passes and the listing, a few seconds apart: no welcome anywhere.
+    await sleep(3_000);
+    for (let i = 0; i < 2; i++) {
+      const pass = await feed.crawl();
+      expect(pass.some((l) => welcome.test(l.text)), JSON.stringify(pass)).toBe(false);
+      await sleep(2_000);
+    }
+    const listing = await said(host, 'rodney ticker');
+    expect(listing, listing).not.toMatch(welcome);
+    second.close();
+  }, 180_000);
 
   it('step 16 (short) — `rodney end`: the log closes; `rodney log --last` reads it, and so does the clip tooling', async () => {
     const mark = feed.heard.length;

@@ -37,6 +37,12 @@ export interface StreamModel extends CommandModel {
   label?: string;
   /** `rodney log --last`. */
   last?: boolean;
+  /** `rodney ticker [line…]` — the rest of the line. */
+  line?: string;
+  /** `rodney ticker --preset <name>`. */
+  preset?: string;
+  /** `rodney ticker --clear`. */
+  clear?: boolean;
 }
 
 /** What each refusal word says to the streamer. */

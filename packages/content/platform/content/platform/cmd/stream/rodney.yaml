@@ -6,7 +6,7 @@ verbs: [rodney]
 category: stream
 controller: /platform/idea/cmd/stream/RodneyController
 opens_card: stream
-description: "Drive Rodney, your broadcast overlay: start, live, away for a reason, back, the agenda, marks and cuts, the end"
+description: "Drive Rodney, your broadcast overlay: start, live, away for a reason, back, the agenda, marks and cuts, the crawl, the end"
 help: |
   Drive Rodney — the overlay your broadcast presents. The stream is yours:
   it lives on your character, survives a server restart, and nothing
@@ -40,6 +40,8 @@ examples:
     note: Hold the agenda panel in the lower third
   - cmd: rodney mark the kiln cracks
     note: Mark a clippable moment in the broadcast log, labelled
+  - cmd: rodney ticker Free pizza in the lounge until 9
+    note: Put your own line on the crawl
 validators:
   - /lib/command/validators/requiresProgram
 fallthrough: true
@@ -155,6 +157,36 @@ subcommands:
         type: boolean
         field: last
         description: "The last broadcast's log, once you are off air"
+  ticker:
+    controller: /platform/idea/cmd/stream/RodneyTickerController
+    description: "The crawl: list its lines and why, put your own line on it (`rodney ticker Free pizza`), `--preset <name>`, or `--clear`"
+    help: |
+      The crawl along the bottom of the overlay carries what brings a
+      watcher in — the people inside, work to take, the court, open polls
+      — and closes every pass with the door. A line that has shown doesn't
+      come back for ten minutes; the crawl carries less rather than repeat.
+
+      `rodney ticker` lists what it is carrying now and why each line is
+      there. `rodney ticker <line>` puts your own line on it (the rest of
+      the line — no quotes needed); `--preset <name>` puts a preset line
+      on it (brb, soon, lounge, ending). Your lines lead every pass until
+      `--clear` or the broadcast ends; set off air, they wait for your next
+      broadcast.
+    args:
+      # Greedy and optional: a bare `rodney ticker` lists.
+      - name: line
+        type: string
+        required: false
+        greedy: true
+    options:
+      preset:
+        type: string
+        field: preset
+        description: "Put a preset line on the crawl (brb, soon, lounge, ending)"
+      clear:
+        type: boolean
+        field: clear
+        description: "Take your own and preset lines off the crawl"
   token:
     controller: /platform/idea/cmd/stream/RodneyTokenController
     description: "Issue (or rotate) your overlay token, shown once; `--control` for the Stream Deck's"

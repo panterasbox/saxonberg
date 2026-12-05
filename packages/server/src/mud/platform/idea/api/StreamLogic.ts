@@ -19,7 +19,17 @@ import { GoogleProfile } from '../../../lib/identity/GoogleProfile';
 import { YoutubeClient } from '../../../../backend/YoutubeClient';
 import { EventApi } from '../../../api/event';
 import { Events } from '../../../lib/events';
-import type { RelayMessageEvent } from '../../../lib/events';
+import type { CourtVerdictEvent, RelayMessageEvent } from '../../../lib/events';
+import { CommandApi } from '../../../api/command';
+import { ContractApi } from '../../../api/contract';
+import { VoteApi } from '../../../api/vote';
+import { AddressApi } from '../../../api/address';
+import { TemplateApi } from '../../../api/template';
+import { BankingApi, Money } from '../../../api/banking';
+import type Locality from '../Locality';
+import type { CrawlCandidate } from '../../../lib/livestream/Crawl';
+import type { StreamCrawlLine } from '@saxonberg/types';
+import { STREAM_CRAWL_SOURCES } from '@saxonberg/types';
 import { SocialApi } from '../../../api/social';
 import { TwitchProfile } from '../../../lib/identity/TwitchProfile';
 import { KickProfile } from '../../../lib/identity/KickProfile';
@@ -76,6 +86,9 @@ import type {
   NormalizedInbound,
   InboundRetraction,
   YoutubeChannelResult,
+  ArrivalNote,
+  TickerListing,
+  TickerPresetRow,
 } from '../../../api/stream';
 
 type Service = 'twitch' | 'youtube' | 'kick';
@@ -425,6 +438,111 @@ export class StreamLogic extends ApiLogic {
     const doc = await DocumentApi.read(`${BROADCAST_LOGS_BRANCH}/${playerId}`);
     if (!doc || doc.getKind() !== 'broadcast-log') return null;
     return BroadcastLog.fromData(doc.getData());
+  }
+
+  /**
+   * ⭐ See {@link StreamApi.noteArrival} (broadcast D7). Each provider
+   * identity the account holds is hashed; a `stream-arrival` under any of
+   * them means this arrival is RE-TOLD (a second character, a returning
+   * player after a wipe or a restore) and nothing happens. Otherwise one is
+   * filed per identity and every resident host on air hears it: the
+   * welcome on their crawl, a new player on this broadcast's tally. No
+   * identity (a guest) is nobody's news.
+   */
+  @CallSecurity(StreamApiCallers)
+  public async noteArrival(a: ArrivalNote): Promise<void> {
+    const keys = await arrivalKeysOf(a.userId);
+    if (keys.length === 0) return;
+    for (const key of keys) {
+      const doc = await DocumentApi.read(`${STREAM_ARRIVALS_BRANCH}/${key}`);
+      if (doc && doc.getKind() === STREAM_ARRIVAL_KIND) return;
+    }
+    const at = Date.now();
+    const data: Record<string, unknown> = a.door ? { at, door: a.door, streamAt: at } : { at };
+    for (const key of keys) await DocumentApi.saveStreamRecord(STREAM_ARRIVAL_KIND, key, data);
+    const text = await wordLine('ticker-welcome', { name: a.name, ...(a.door ? { stream: a.door } : {}) });
+    for (const host of onAirHosts()) {
+      if (text !== null) host.offerCrawlLine({ key: `arrival:${a.playerId}`, source: 'arrivals', text }, at);
+      if (MixinApi.isBroadcastRecorder(host)) host.countForBroadcast('players', 1);
+    }
+  }
+
+  /**
+   * ⭐ See {@link StreamApi.nextCrawlPass} (broadcast D6): the sources
+   * gathered now, and the streamer's own crawl asked for a pass — the
+   * lines it carries, in order, aged by the window. A streamer not
+   * resident gets nothing (fail closed — the overlay holds its crawl).
+   */
+  @CallSecurity(StreamApiCallers)
+  public async nextCrawlPass(playerId: string): Promise<StreamCrawlLine[]> {
+    listenForVerdicts();
+    const host = residentHost(playerId);
+    if (!host) return [];
+    const gather = await gatherCrawl();
+    const now = Date.now();
+    // ⚠ The follows line is worded ahead of the pass (the row is read
+    // async; the pass is sync): a follow landing in between rides the next.
+    const names = host.crawlWaiting(now).follows;
+    const follows = names.length > 0 ? await wordFollows(names, gather.place) : null;
+    return host.passCrawl(
+      { standing: gather.standing, door: gather.door, wordFollows: (n) => follows ?? n.join(', ') },
+      Date.now(),
+    );
+  }
+
+  /**
+   * See {@link StreamApi.tickerListing} — `rodney ticker`: what a pass
+   * would carry, unaged (the gathered lines, the events and follows
+   * waiting, the door), and the streamer's own lines.
+   */
+  @CallSecurity(StreamApiCallers)
+  public async tickerListing(playerId: string): Promise<TickerListing> {
+    listenForVerdicts();
+    const windowMinutes = Math.round(tickerWindowMs() / 60_000);
+    const host = residentHost(playerId);
+    if (!host) return { windowMinutes, lines: [], own: [] };
+    const gather = await gatherCrawl();
+    const waiting = host.crawlWaiting(Date.now());
+    const lines: StreamCrawlLine[] = [...waiting.events, ...gather.standing.map((c) => ({ source: c.source, text: c.text }))];
+    if (waiting.follows.length > 0) {
+      const follows = await wordFollows(waiting.follows, gather.place);
+      if (follows !== null) lines.push({ source: 'follows', text: follows });
+    }
+    lines.sort((x, y) => CRAWL_ORDER.indexOf(x.source) - CRAWL_ORDER.indexOf(y.source));
+    if (gather.door !== null) lines.push({ source: 'door', text: gather.door });
+    return { windowMinutes, lines, own: host.getTickerLines() };
+  }
+
+  /** See {@link StreamApi.tickerPreset} — one preset by exact path, or null. */
+  @CallSecurity(StreamApiCallers)
+  public async tickerPreset(name: string): Promise<TickerPresetRow | null> {
+    const key = name.trim().toLowerCase();
+    if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(key)) return null;
+    const doc = await DocumentApi.read(`${TICKER_PRESETS_PREFIX}${key}`);
+    if (!doc || doc.getKind() !== TICKER_PRESET_KIND) return null;
+    const { words, order } = doc.getData();
+    if (typeof words !== 'string' || words.trim() === '') return null;
+    return { name: key, words: words.trim(), order: typeof order === 'number' ? order : Number.MAX_SAFE_INTEGER };
+  }
+
+  /** See {@link StreamApi.tickerPresets} — every installed ticker preset, by name; malformed rows skipped. */
+  @CallSecurity(StreamApiCallers)
+  public async tickerPresets(): Promise<TickerPresetRow[]> {
+    const docs = await DocumentApi.list(TICKER_PRESETS_PREFIX);
+    const rows: TickerPresetRow[] = [];
+    for (const doc of docs) {
+      if (doc.getKind() !== TICKER_PRESET_KIND) continue;
+      const words = doc.getData().words;
+      const name = doc.getPath().slice(TICKER_PRESETS_PREFIX.length);
+      if (typeof words !== 'string' || words.trim() === '') {
+        console.warn(`StreamApi.tickerPresets: skipping '${name}' — it has no words`);
+        continue;
+      }
+      const order = doc.getData().order;
+      rows.push({ name, words: words.trim(), order: typeof order === 'number' ? order : Number.MAX_SAFE_INTEGER });
+    }
+    // The row's own `order` (the list a refusal names), then the name.
+    return rows.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
   }
 
   /**
@@ -957,6 +1075,11 @@ const LOWER_THIRD_PREFIX = '/platform/lower-third-panels/';
 const LOWER_THIRD_KIND = 'lower-third-panel';
 /** Where each streamer's broadcast log lives (broadcast D1). */
 const BROADCAST_LOGS_BRANCH = '/platform/broadcast-logs';
+
+const STREAM_ARRIVALS_BRANCH = '/platform/stream-arrivals';
+const STREAM_ARRIVAL_KIND = 'stream-arrival';
+const TICKER_PRESETS_PREFIX = '/platform/ticker-presets/';
+const TICKER_PRESET_KIND = 'ticker-preset';
 
 /** Milliseconds per duration unit. */
 const UNIT_MS: Readonly<Record<string, number>> = {
@@ -1535,6 +1658,7 @@ function watchNumbersOf(playerId: string): void {
   if (!avatar || !MixinApi.isBroadcastHost(avatar) || !avatar.isOnAir()) return;
   if (numberPolls.has(playerId)) return;
   listenForChat();
+  listenForVerdicts();
   openSignalWatches(playerId);
   numberPolls.set(
     playerId,
@@ -1646,4 +1770,168 @@ function linkedOnlineAvatar(userId: string | undefined) {
   if (!userId) return null;
   const avatar = PlayerApi.findAvatarByUserId(userId);
   return avatar ? MessageApi.refOf(avatar) : null;
+}
+
+// ---- the crawl and the first-ever arrival (broadcast D6, D7) ---------------
+// The server chooses the crawl's lines and the streamer's body ages them
+// (`BroadcastMixin.passCrawl` over a transient `Crawl`). Every line's words
+// are a reason row (`ticker-*`). People and work read ONE authored
+// reference, `defaultStartLocation` — the place a newcomer arrives — and a
+// place not resident is skipped, never loaded for the ticker.
+
+/** The order a pass carries its sources in. */
+const CRAWL_ORDER: readonly string[] = STREAM_CRAWL_SOURCES;
+
+
+/** The crawl's no-repeat window (`stream.tickerWindowMs`), else the shipped ten minutes. */
+function tickerWindowMs(): number {
+  return signalSetting(AppSettingKeys.streamTickerWindowMs, 600_000);
+}
+
+/** The arrival-key hashes of every provider identity `userId`'s account holds (D7); [] for none. */
+async function arrivalKeysOf(userId: string | null): Promise<string[]> {
+  if (!userId) return [];
+  const user = await User.findById<User>(userId);
+  if (!user) return [];
+  const subjects: string[] = [];
+  if (user.googleProfileId) {
+    const p = await GoogleProfile.findById<GoogleProfile>(user.googleProfileId);
+    if (p?.googleId) subjects.push(`google:${p.googleId}`);
+  }
+  if (user.twitchProfileId) {
+    const p = await TwitchProfile.findById<TwitchProfile>(user.twitchProfileId);
+    if (p?.twitchUserId) subjects.push(`twitch:${p.twitchUserId}`);
+  }
+  if (user.kickProfileId) {
+    const p = await KickProfile.findById<KickProfile>(user.kickProfileId);
+    if (p?.kickUserId) subjects.push(`kick:${p.kickUserId}`);
+  }
+  return subjects.map((s) => createHash('sha256').update(s).digest('hex'));
+}
+
+/** A ticker row worded as plain words, or null (logged) when the row is missing. */
+async function wordLine(code: string, facts: Readonly<Record<string, unknown>>): Promise<string | null> {
+  const worded = await CommandApi.wordReason(code, facts);
+  if (!worded) {
+    console.warn(`StreamLogic: the row '${code}' did not word — the crawl line is skipped`);
+    return null;
+  }
+  return Mml.stripTags(worded.line.toString()).trim();
+}
+
+/** The follows waiting at a pass as ONE line: the first name and, past one, the count of the others. */
+async function wordFollows(names: string[], place: string | null): Promise<string | null> {
+  const first = names[0];
+  if (first === undefined || place === null) return null;
+  return names.length === 1
+    ? wordLine('ticker-follow', { name: first, place })
+    : wordLine('ticker-follows', { name: first, others: names.length - 1, place });
+}
+
+/** A streamer's body, resident, or null. */
+function residentHost(playerId: string): (Stuff & BroadcastHost) | null {
+  const avatar = PlayerApi.findAvatarByPlayerId(playerId);
+  return avatar && MixinApi.isBroadcastHost(avatar) ? avatar : null;
+}
+
+/** Every resident host with a broadcast up — whose crawls an event line is offered to. */
+function onAirHosts(): Array<Stuff & BroadcastHost> {
+  const hosts: Array<Stuff & BroadcastHost> = [];
+  for (const avatar of SocialApi.online()) {
+    if (MixinApi.isBroadcastHost(avatar) && avatar.getStreamPhase() !== 'offline') hosts.push(avatar);
+  }
+  return hosts;
+}
+
+let verdictListening = false;
+
+/** ⭐ A verdict of the realm's court goes on every on-air host's crawl, as the court worded it (court D11, broadcast D9). */
+function listenForVerdicts(): void {
+  if (verdictListening) return;
+  EventApi.on<CourtVerdictEvent>(Events.CourtVerdict, ({ line }) => {
+    const now = Date.now();
+    for (const host of onAirHosts()) host.offerCrawlLine({ key: `verdict:${line}`, source: 'verdict', text: line }, now);
+  });
+  verdictListening = true;
+}
+
+/** The arrival place, as the crawl names it and reads it. */
+interface ArrivalPlace {
+  /** How a line names it mid-sentence — *the lounge*. */
+  name: string;
+  /** The Locality covering it, or null — whose online bodies are "in" it. */
+  locality: Locality | null;
+  /** Its resident rooms — where its job boards stand. */
+  rooms: Stuff[];
+}
+
+/**
+ * ⭐ `defaultStartLocation`, read for the crawl: a Warren's resident
+ * member rooms, or the one room — never loaded, never cloned (a landing
+ * would bud a host; the crawl only looks). Named by its covering Locality
+ * (the article lowered mid-sentence), else its own row's presentation.
+ */
+async function arrivalPlace(): Promise<ArrivalPlace | null> {
+  let ref = '';
+  try {
+    ref = String(AppApi.setting(AppSettingKeys.defaultStartLocation) ?? '').trim();
+  } catch {
+    // @quiet no start place configured — the people, work and door lines sit out
+    return null;
+  }
+  if (ref === '') return null;
+  const at = StuffApi.findByTemplatePath(ref);
+  if (!at) return null;
+  const { Warren } = await import('../../../lib/place/Warren');
+  const rooms: Stuff[] = at instanceof Warren ? (at.getMembers() as Stuff[]) : MixinApi.isContainer(at) ? [at] : [];
+  const locality = await AddressApi.resolveLocalityFor(at);
+  const own = locality ? locality.getName().replace(/^The /, 'the ') : ((await TemplateApi.presentationOf(ref))?.definite() ?? null);
+  if (!own) return null;
+  return { name: own, locality, rooms };
+}
+
+/** The standing lines true now, the door, and the arrival place's name (for the follows). */
+async function gatherCrawl(): Promise<{ standing: CrawlCandidate[]; door: string | null; place: string | null }> {
+  const standing: CrawlCandidate[] = [];
+  const place = await arrivalPlace();
+  if (place) {
+    const online = SocialApi.online();
+    let here = 0;
+    for (const body of online) {
+      const inPlace = place.locality
+        ? (await AddressApi.resolveLocalityFor(body)) === place.locality
+        : place.rooms.includes(body.getContainer() as Stuff);
+      if (inPlace) here += 1;
+    }
+    const people = await wordLine('ticker-people', { total: online.length, here, place: place.name });
+    if (people !== null) standing.push({ key: 'people', source: 'people', text: people });
+    const { default: JobBoard } = await import('../../thing/JobBoard');
+    for (const room of place.rooms) {
+      if (!MixinApi.isContainer(room)) continue;
+      for (const board of room.getContents()) {
+        if (!(board instanceof JobBoard)) continue;
+        const boardPath = board.getTemplatePath();
+        if (!boardPath) continue;
+        const boardName = (await TemplateApi.presentationOf(boardPath))?.definite() ?? board.getPresentation();
+        for (const gig of await ContractApi.openGigsOn(boardPath)) {
+          const act = (await gig.namedActPhrase()) ?? gig.actPhrase();
+          const pay = Money.of(gig.rewardMinor, BankingApi.compactCurrency()).render();
+          const text = await wordLine('ticker-work', { act, pay, board: boardName, place: place.name });
+          if (text !== null) standing.push({ key: `work:${gig.contractId}`, source: 'work', text });
+        }
+      }
+    }
+  }
+  for (const poll of await VoteApi.list()) {
+    if (poll.state !== 'open') continue;
+    if (poll.jury && poll.case !== null) {
+      const text = await wordLine('ticker-court', { case: poll.case, poll: poll.poll });
+      if (text !== null) standing.push({ key: `court:${poll.poll}`, source: 'court', text });
+    } else if (!poll.jury) {
+      const text = await wordLine('ticker-poll', { poll: poll.poll, question: poll.question });
+      if (text !== null) standing.push({ key: `poll:${poll.poll}`, source: 'polls', text });
+    }
+  }
+  const door = place ? await wordLine('ticker-door', { place: place.name }) : null;
+  return { standing, door, place: place?.name ?? null };
 }

@@ -18,7 +18,8 @@
  * the panel rows, and — read per streamer — the court's contested cases
  * (Court Day, on the overlay of a host who holds the court) and the polls
  * this overlay shows (court D11, G5). Nothing of another player, no frame,
- * no card. The court's verdicts go on every overlay's ticker.
+ * no card. The crawl is not pushed: each overlay asks for its next pass
+ * (`crawl-next`, broadcast D6) and the pass goes to that socket alone.
  *
  * ⭐ **Fail closed.** A socket whose streamer is not resident gets NO
  * snapshot — it waits (holding its last scene) until the streamer's body
@@ -32,8 +33,8 @@ import type {
   StreamShow,
   StreamShowCore,
   StreamStateEnvelope,
-  StreamNewPlayerEnvelope,
-  StreamVerdictEnvelope,
+  StreamCrawlEnvelope,
+  StreamCrawlLine,
   StreamCourtDay,
   StreamPoll,
   ControlResultEnvelope,
@@ -49,7 +50,6 @@ import { Backend } from './Backend';
 import { EventApi } from '../mud/api/event';
 import { Events } from '../mud/lib/events';
 import type {
-  CourtVerdictEvent,
   RelayMessageEvent,
   RelayRetractedEvent,
 } from '../mud/lib/events';
@@ -199,6 +199,17 @@ export class BroadcastFeed {
   }
 
   /**
+   * ⭐ One pass of the crawl (broadcast D6), to the ONE overlay socket that
+   * asked (`crawl-next`) — never fanned out. ⚠ Two live pages on one token
+   * split the passes between them: one live page per token.
+   */
+  public sendCrawlPass(socketId: string, lines: StreamCrawlLine[]): void {
+    if (!this.connections.has(socketId)) return;
+    const envelope: Omit<StreamCrawlEnvelope, 'frameId'> = { type: 'stream-event', kind: 'crawl', lines };
+    this.send(socketId, envelope);
+  }
+
+  /**
    * Drop a token socket. No-op (cheap) for any other socket —
    * Application calls this for every disconnect.
    */
@@ -259,31 +270,6 @@ export class BroadcastFeed {
     });
     EventApi.on<{ playerId: string }>(Events.PlayerLoggedOut, () => {
       this.repushAll();
-    });
-    // A first arrival goes on every streamer's ticker (D7).
-    EventApi.on<{ playerId: string; name: string; arrivedFrom: string | null }>(
-      Events.PlayerFirstArrival,
-      ({ name, arrivedFrom }) => {
-        const envelope: Omit<StreamNewPlayerEnvelope, 'frameId'> = {
-          type: 'stream-event',
-          kind: 'new-player',
-          name,
-          // Any door — a carrier's tagged link or Rodney's (stream arrival D7).
-          fromStream: arrivedFrom !== null,
-        };
-        for (const socketId of this.connections.keys()) this.send(socketId, envelope);
-      },
-    );
-    // ⭐ A verdict of the realm's court goes on every streamer's ticker,
-    // exactly as a first arrival (court D11, P17) — the line worded by the
-    // court; no game client, room or channel is sent anything.
-    EventApi.on<CourtVerdictEvent>(Events.CourtVerdict, ({ line }) => {
-      const envelope: Omit<StreamVerdictEnvelope, 'frameId'> = {
-        type: 'stream-event',
-        kind: 'verdict',
-        line,
-      };
-      for (const socketId of this.connections.keys()) this.send(socketId, envelope);
     });
     // Reactions are world-public already: every overlay gets them.
     EventApi.on<ReactionScopeDeltaPayload>(

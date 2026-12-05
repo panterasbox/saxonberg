@@ -12,13 +12,18 @@
  *   streamer's body keeps it as the broadcast log's anchors
  *   (`BroadcastRecordMixin.noteObs`). A malformed report is dropped.
  *
- * Anything else from an overlay socket is dropped, as before. (`crawl-next`
- * joins with the crawl, W2.)
+ * - `crawl-next` — Rodney asks for the crawl's next pass (D6): the server
+ *   chooses and ages it from the streamer's own crawl
+ *   (`StreamApi.nextCrawlPass`) and sends it to THIS socket only.
+ *
+ * Anything else from an overlay socket is dropped, as before.
  */
 
 import type { InboundClientMessage } from './index';
 import { PlayerApi } from '../../mud/api/player';
 import { MixinApi } from '../../mud/api/mixin';
+import { StreamApi } from '../../mud/api/stream';
+import { BroadcastFeed } from '../BroadcastFeed';
 
 /** Is `v` a time in ms, or null? */
 function isMsOrNull(v: unknown): v is number | null {
@@ -31,6 +36,13 @@ export function handleOverlayMessage(
   playerId: string,
   message: InboundClientMessage,
 ): void {
+  if (message.type === 'crawl-next') {
+    StreamApi.nextCrawlPass(playerId).then(
+      (lines) => BroadcastFeed.get().sendCrawlPass(socketId, lines),
+      (err: unknown) => console.warn(`overlay: the crawl pass for ${playerId} could not be gathered`, err),
+    );
+    return;
+  }
   if (message.type !== 'obs-status') {
     console.warn(`overlay: dropped a '${String(message.type)}' from overlay socket ${socketId}`);
     return;

@@ -90,16 +90,25 @@ function Rotation({
   );
 }
 
-function Crawl({ items }: { items: string[] }) {
+/** How long an empty pass waits before asking again — nothing fresh, and no door to close it. */
+const EMPTY_PASS_RETRY_MS = 20_000;
+
+/**
+ * ⭐ The crawl (broadcast D6). With a feed, it plays ONE pass — the
+ * server's lines, chosen and aged there — from the right edge until it has
+ * fully left on the left, then asks for the next (`onPassEnd`). With no
+ * feed (the mock), the one set loops.
+ */
+function Crawl({ items, pass, onPassEnd }: { items: string[]; pass: number | null; onPassEnd?: () => void }) {
   const text = useMemo(() => items.join('     ◆     '), [items]);
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
     setWidth(ref.current?.scrollWidth ?? 0);
-  }, [text]);
+  }, [text, pass]);
 
-  // One copy scrolls from the right edge until it has fully left on the left.
   const distance = LOWER_THIRD.width + width;
+  const once = onPassEnd !== undefined;
   return (
     <div
       style={{
@@ -112,8 +121,9 @@ function Crawl({ items }: { items: string[] }) {
     >
       <div
         ref={ref}
-        key={text}
+        key={once ? `pass-${pass}` : text}
         data-testid="crawl"
+        onAnimationEnd={once ? onPassEnd : undefined}
         style={{
           position: 'absolute',
           top: 0,
@@ -126,7 +136,7 @@ function Crawl({ items }: { items: string[] }) {
           fontSize: 26,
           color: palette.text.fg,
           animation: width
-            ? `rodney-crawl ${distance / CRAWL_SPEED}s linear infinite`
+            ? `rodney-crawl ${distance / CRAWL_SPEED}s linear ${once ? '1 forwards' : 'infinite'}`
             : undefined,
           ['--crawl-distance' as string]: `-${distance}px`,
         }}
@@ -142,8 +152,24 @@ function Crawl({ items }: { items: string[] }) {
  * squeeze — the crawl hides when it has nothing to say and the rotation grows
  * back to the full 225.
  */
-export default function LowerThird({ show, profile }: { show: Show; profile: ShowProfile }) {
+export default function LowerThird({
+  show,
+  profile,
+  onPassEnd,
+}: {
+  show: Show;
+  profile: ShowProfile;
+  /** Ask for the crawl's next pass — absent with no feed (the mock loops). */
+  onPassEnd?: () => void;
+}) {
   const crawling = show.crawl.length > 0;
+  const feedCrawl = onPassEnd !== undefined && show.crawlPass !== null;
+  // An empty pass has nothing to scroll off: ask again after a while.
+  useEffect(() => {
+    if (!feedCrawl || crawling || !profile.crawl) return;
+    const id = setTimeout(() => onPassEnd?.(), EMPTY_PASS_RETRY_MS);
+    return () => clearTimeout(id);
+  }, [feedCrawl, crawling, show.crawlPass, onPassEnd, profile.crawl]);
   return (
     <div
       style={{
@@ -165,7 +191,9 @@ export default function LowerThird({ show, profile }: { show: Show; profile: Sho
         profile={profile}
         height={crawling ? LOWER_THIRD.height - LOWER_THIRD.crawl : LOWER_THIRD.height}
       />
-      {crawling && <Crawl items={show.crawl} />}
+      {crawling && (
+        <Crawl items={show.crawl} pass={show.crawlPass} onPassEnd={feedCrawl ? onPassEnd : undefined} />
+      )}
     </div>
   );
 }

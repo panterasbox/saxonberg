@@ -136,28 +136,10 @@ export interface StreamStateEnvelope {
   state: StreamShow;
 }
 
-/** A world event worth a ticker line, by `kind`. */
+/** A stream event, by `kind`: a crawl pass (to the socket that asked) or an alert. */
 export type StreamEventEnvelope =
-  | StreamNewPlayerEnvelope
-  | StreamVerdictEnvelope
   | StreamCrawlEnvelope
   | StreamAlertEnvelope;
-
-export interface StreamNewPlayerEnvelope {
-  type: 'stream-event';
-  frameId: number;
-  kind: 'new-player';
-  name: string;
-  fromStream: boolean;
-}
-
-/** ⭐ A verdict of the realm's court: the ticker's line, worded by the server (plain words). */
-export interface StreamVerdictEnvelope {
-  type: 'stream-event';
-  frameId: number;
-  kind: 'verdict';
-  line: string;
-}
 
 /** Where a crawl line came from, in the order a pass carries them. */
 export type StreamCrawlSource =

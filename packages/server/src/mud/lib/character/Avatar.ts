@@ -1266,22 +1266,23 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
-   * ⭐ A new player arrived (broadcast-ready D7): every streamer's ticker
-   * says *"Welcome, <name>!"*, and *"straight from the stream"* when this
-   * connection came in by the show's tagged link. The character's name
-   * only — the owner: *"it's not their real name."* A guest is nobody's
-   * news.
+   * ⭐ A character arrived for the first time (broadcast-ready D7,
+   * broadcast D7): the stream decides whether it is the ACCOUNT's
+   * first-ever arrival — filed by provider identity, so a second
+   * character, a return after a wipe or a restore, and a guest are nobody's
+   * news — and only then welcomes them on every on-air host's crawl. The
+   * character's name only (*"it's not their real name"*).
    */
   private announceFirstArrival(interactive: Interactive): void {
-    if (this.isGuest) return;
-    const playerId = this.getPlayerId();
-    const name = this.getName();
-    if (!playerId || !name) return;
-    EventApi.emit(Events.PlayerFirstArrival, {
-      playerId,
-      name,
-      arrivedFrom: interactive.getArrivedFrom(),
-    });
+    const note = {
+      playerId: this.getPlayerId() ?? '',
+      userId: this.isGuest ? null : (interactive.getUserId() ?? null),
+      name: this.getName(),
+      door: interactive.getArrivedFrom(),
+    };
+    void import('../../api/stream')
+      .then(({ StreamApi }) => StreamApi.noteArrival(note))
+      .catch((err: unknown) => console.warn('Avatar.enter: the first arrival was not filed:', err));
   }
 
   /**

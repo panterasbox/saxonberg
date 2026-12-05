@@ -253,4 +253,59 @@ describe('BroadcastMixin', () => {
     s.steerRotation('clear', null);
     expect(s.show().rotation).toEqual({ pinned: null, skip: [] });
   });
+
+  describe('the ticker and the crawl (broadcast D6, D20)', () => {
+    const DOOR = 'panterasbox.com — sign in and you arrive in the lounge';
+    const gather = (standing: Array<{ key: string; source: 'people' | 'work'; text: string }> = []) => ({
+      standing,
+      door: DOOR,
+      wordFollows: (names: string[]) => names.join(' and '),
+    });
+
+    it('⭐ own and preset lines lead every pass on air; the door closes it', () => {
+      s.startStream(null);
+      expect(s.steerTicker('put', { text: '  Free pizza  ' })).toEqual({ onAir: true, cleared: 0 });
+      s.steerTicker('put', { text: 'Back in a few', preset: 'brb' });
+      const t0 = Date.now();
+      const people = { key: 'people', source: 'people' as const, text: '7 people' };
+      expect(s.passCrawl(gather([people]), t0)).toEqual([
+        { source: 'own', text: 'Free pizza' },
+        { source: 'preset', text: 'Back in a few' },
+        { source: 'people', text: '7 people' },
+        { source: 'door', text: DOOR },
+      ]);
+      // The people line sits out the window; the own lines and the door ride on.
+      expect(s.passCrawl(gather([people]), t0 + 1_000).map((l) => l.source)).toEqual(['own', 'preset', 'door']);
+    });
+
+    it('a line put off air waits for the next broadcast, and survives an off from offline', () => {
+      expect(s.steerTicker('put', { text: 'Free pizza' }).onAir).toBe(false);
+      expect(s.passCrawl(gather(), Date.now()).map((l) => l.source)).toEqual(['door']);
+      s.goOffline();
+      expect(s.getTickerLines()).toEqual([{ text: 'Free pizza' }]);
+      s.startStream(null);
+      expect(s.passCrawl(gather(), Date.now()).map((l) => l.text)).toEqual(['Free pizza', DOOR]);
+    });
+
+    it('the broadcast ending takes the own lines off; a clear counts what it took', () => {
+      s.startStream(null);
+      s.steerTicker('put', { text: 'a' });
+      s.steerTicker('put', { text: 'b' });
+      expect(s.steerTicker('clear')).toEqual({ onAir: true, cleared: 2 });
+      expect(s.steerTicker('clear').cleared).toBe(0);
+      s.steerTicker('put', { text: 'c' });
+      s.goOffline();
+      expect(s.getTickerLines()).toEqual([]);
+    });
+
+    it('an event line offered shows once, and waits (unaged) until a pass takes it', () => {
+      s.startStream(null);
+      const t0 = Date.now();
+      s.offerCrawlLine({ key: 'arrival:p1', source: 'arrivals', text: 'Welcome, Iffy!' }, t0);
+      expect(s.crawlWaiting(t0).events).toEqual([{ source: 'arrivals', text: 'Welcome, Iffy!' }]);
+      expect(s.passCrawl(gather(), t0).map((l) => l.text)).toEqual(['Welcome, Iffy!', DOOR]);
+      expect(s.passCrawl(gather(), t0 + 1).map((l) => l.text)).toEqual([DOOR]);
+      expect(s.crawlWaiting(t0 + 1).events).toEqual([]);
+    });
+  });
 });

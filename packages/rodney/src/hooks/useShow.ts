@@ -138,8 +138,13 @@ export interface Show {
   world: WorldNow | null;
   /** How many players are in the world now. */
   playersOnline: number | null;
-  /** In-world news and world firsts for the crawl, oldest first. */
+  /** The crawl's current pass — the server's lines in order (broadcast D6); the mock's loop. */
   crawl: string[];
+  /**
+   * Which pass `crawl` is — a new number replays even an identical pass;
+   * null for the mock's loop (no feed to ask).
+   */
+  crawlPass: number | null;
   /**
    * ⚠ Not exposed by the server at all yet — the deploy has to stamp its
    * commit and date and the feed carry them.
@@ -169,6 +174,7 @@ const EMPTY: Show = {
   world: null,
   playersOnline: null,
   crawl: [],
+  crawlPass: null,
   build: null,
   money: null,
   community: null,
@@ -233,6 +239,7 @@ const MOCK_SAXONBERG: Show = {
     'World first — the first silk reeled at the Hearts Delight silk house',
     'COURT · case 6 · Odo · ban from the plaza lifted',
   ],
+  crawlPass: null,
   build: { at: Date.now() - 1.3 * 86_400_000 },
   money: MOCK_MONEY,
   community: MOCK_COMMUNITY,
@@ -267,11 +274,6 @@ const MOCK_SAXONBERG: Show = {
   ],
 };
 
-/** The ticker's welcome for a first arrival. */
-export function welcomeLine(name: string, fromStream: boolean): string {
-  return fromStream ? `Welcome, ${name} — straight from the stream!` : `Welcome, ${name}!`;
-}
-
 /**
  * The feed's show on Rodney's `Show` shape: the allowlist only — nothing
  * here can show what the feed did not send.
@@ -280,7 +282,6 @@ export function showFromFeed(feed: StreamFeed, profile: ShowProfile): Show | nul
   const s = feed.state;
   if (!s) return null;
   const at = s.build ? Date.parse(s.build.at) : NaN;
-  const arrivals = feed.arrivals;
   return {
     ...EMPTY,
     topic: s.topic,
@@ -295,28 +296,20 @@ export function showFromFeed(feed: StreamFeed, profile: ShowProfile): Show | nul
           lastVerb: s.client.lastVerb,
         }
       : null,
-    // ⭐ The crawl in the order things happened: arrivals and the court's
-    // verdicts share the ticker's ids.
-    crawl: profile.crawl
-      ? [
-          ...arrivals.map((a) => ({ id: a.id, line: welcomeLine(a.name, a.fromStream) })),
-          ...feed.verdicts.map((v) => ({ id: v.id, line: v.line })),
-        ]
-          .sort((a, b) => a.id - b.id)
-          .map((t) => t.line)
-      : [],
-    // New Saxonberg players are people the community card can name; the
-    // platform tallies wait on the giving build's intake.
-    community:
-      arrivals.length > 0
-        ? {
-            newPlayers: arrivals.length,
-            newFollowers: 0,
-            subsAndGifts: 0,
-            goal: null,
-            recent: [...arrivals].reverse().map((a) => ({ who: a.name, kind: 'player' as const })),
-          }
-        : null,
+    // ⭐ The crawl is the server's pass, as sent (D6) — chosen and aged
+    // there; the overlay plays it once and asks for the next.
+    crawl: profile.crawl && feed.crawl ? feed.crawl.lines.map((l) => l.text) : [],
+    crawlPass: profile.crawl && feed.crawl ? feed.crawl.pass : null,
+    // This broadcast's tally — the people the community card counts.
+    community: s.tally
+      ? {
+          newPlayers: s.tally.players,
+          newFollowers: s.tally.follows,
+          subsAndGifts: s.tally.subs,
+          goal: null,
+          recent: [],
+        }
+      : null,
     panels: s.panels,
     rotation: s.rotation,
     court: s.court ?? null,

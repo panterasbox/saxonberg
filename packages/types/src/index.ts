@@ -3780,38 +3780,12 @@ export interface StreamStateEnvelope {
 }
 
 /**
- * Server→broadcast push of a world event worth a ticker line, by `kind`.
- * To every streamer's feed.
+ * Server→broadcast push of a stream event, by `kind`: a crawl pass (to the
+ * one socket that asked) or an alert (to the streamer it plays for).
  */
 export type StreamEventEnvelope =
-  | StreamNewPlayerEnvelope
-  | StreamVerdictEnvelope
   | StreamCrawlEnvelope
   | StreamAlertEnvelope;
-
-/**
- * A new player's first arrival (`fromStream` when their connection came in
- * by the Saxonberg card's tagged link).
- */
-export interface StreamNewPlayerEnvelope {
-  type: "stream-event";
-  frameId: number;
-  kind: "new-player";
-  name: string;
-  fromStream: boolean;
-}
-
-/**
- * ⭐ A verdict of the realm's court (the court build, D11): the ticker's
- * line, worded by the server from a reason row —
- * `COURT · case 7 · Bea · mute in help varied to 7 days`. Plain words.
- */
-export interface StreamVerdictEnvelope {
-  type: "stream-event";
-  frameId: number;
-  kind: "verdict";
-  line: string;
-}
 
 /**
  * Where a crawl line came from (broadcast D6), in the order a pass carries
@@ -4061,8 +4035,6 @@ export type EnvelopeTemplate =
   | Omit<WikiExcerptResultEnvelope, 'frameId'>
   | Omit<LocalityFactsResultEnvelope, 'frameId'>
   | Omit<StreamStateEnvelope, 'frameId'>
-  | Omit<StreamNewPlayerEnvelope, 'frameId'>
-  | Omit<StreamVerdictEnvelope, 'frameId'>
   | Omit<StreamCrawlEnvelope, 'frameId'>
   | Omit<StreamAlertEnvelope, 'frameId'>
   | Omit<ControlResultEnvelope, 'frameId'>

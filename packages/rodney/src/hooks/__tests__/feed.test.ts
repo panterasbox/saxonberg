@@ -1,8 +1,9 @@
 /**
- * The broadcast feed, as Rodney folds it (the court build, D11): a court
- * verdict reaches the ticker's crawl as the server worded it, in the order
- * it happened beside the arrivals; a kind the overlay does not know changes
- * nothing; Court Day and the polls ride the show.
+ * The broadcast feed, as Rodney folds it: the crawl is the server's pass,
+ * played as sent (broadcast D6 — chosen and aged on the server, the court's
+ * verdict and a welcome among its lines); a kind the overlay does not know
+ * changes nothing; Court Day, the polls and this broadcast's tally ride the
+ * show.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -30,28 +31,41 @@ const STATE: StreamShow = {
   polls: [],
 };
 
-const empty = (): StreamFeed => ({ connected: true, state: null, chat: [], arrivals: [], verdicts: [] });
+const empty = (): StreamFeed => ({ connected: true, state: null, chat: [], crawl: null });
 
 const LINE = 'COURT · case 7 · Bea · mute in help varied to 7 days';
 
 describe('the feed, folded', () => {
-  it('⭐ a verdict goes on the crawl as the server worded it', () => {
+  it('⭐ the crawl is the server\'s pass, as sent — the verdict and the welcome among its lines', () => {
     let f = feedWith(empty(), { type: 'stream-state', frameId: 1, state: STATE }, 1);
-    f = feedWith(f, { type: 'stream-event', frameId: 2, kind: 'verdict', line: LINE }, 2);
-    expect(f.verdicts).toEqual([{ id: 2, line: LINE }]);
-    expect(showFromFeed(f, PROFILES.saxonberg!)?.crawl).toEqual([LINE]);
+    const lines = [
+      { source: 'arrivals' as const, text: 'Welcome, Odo — straight from the stream!' },
+      { source: 'verdict' as const, text: LINE },
+      { source: 'door' as const, text: 'panterasbox.com — sign in and you arrive in the lounge' },
+    ];
+    f = feedWith(f, { type: 'stream-event', frameId: 2, kind: 'crawl', lines }, 7);
+    expect(f.crawl).toEqual({ pass: 7, lines });
+    const show = showFromFeed(f, PROFILES.saxonberg!)!;
+    expect(show.crawl).toEqual(lines.map((l) => l.text));
+    expect(show.crawlPass).toBe(7);
   });
 
-  it('the crawl runs in the order things happened — arrivals and verdicts share it', () => {
+  it('a second pass replaces the first, even with the same lines (a new pass number)', () => {
+    const door = [{ source: 'door' as const, text: 'panterasbox.com — sign in and you arrive in the lounge' }];
     let f = feedWith(empty(), { type: 'stream-state', frameId: 1, state: STATE }, 1);
-    f = feedWith(f, { type: 'stream-event', frameId: 2, kind: 'new-player', name: 'Iffy', fromStream: false }, 2);
-    f = feedWith(f, { type: 'stream-event', frameId: 3, kind: 'verdict', line: LINE }, 3);
-    f = feedWith(f, { type: 'stream-event', frameId: 4, kind: 'new-player', name: 'Odo', fromStream: true }, 4);
-    expect(showFromFeed(f, PROFILES.saxonberg!)?.crawl).toEqual([
-      'Welcome, Iffy!',
-      LINE,
-      'Welcome, Odo — straight from the stream!',
-    ]);
+    f = feedWith(f, { type: 'stream-event', frameId: 2, kind: 'crawl', lines: door }, 2);
+    f = feedWith(f, { type: 'stream-event', frameId: 3, kind: 'crawl', lines: door }, 3);
+    expect(showFromFeed(f, PROFILES.saxonberg!)?.crawlPass).toBe(3);
+  });
+
+  it('no pass yet, no crawl — the overlay never invents a line', () => {
+    const f = feedWith(empty(), { type: 'stream-state', frameId: 1, state: STATE }, 1);
+    expect(showFromFeed(f, PROFILES.saxonberg!)?.crawl).toEqual([]);
+  });
+
+  it('the community card counts this broadcast\'s tally', () => {
+    const f = feedWith(empty(), { type: 'stream-state', frameId: 1, state: { ...STATE, tally: { players: 2, follows: 3, subs: 1 } } }, 1);
+    expect(showFromFeed(f, PROFILES.saxonberg!)?.community).toMatchObject({ newPlayers: 2, newFollowers: 3, subsAndGifts: 1 });
   });
 
   it('a stream-event of a kind the overlay does not know changes nothing', () => {
