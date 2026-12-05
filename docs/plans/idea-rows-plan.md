@@ -1356,6 +1356,13 @@ touched packs' vitest and the lint family.
 port 2013; eight full runs and one focused run. The last full run, run 7, is the record below. Run 8 was stopped
 partway, and its steps 1–10 match run 7.)*
 
+**Final run (run 13, after both master merges `a0c5749658` and `ae4eba76bb`): 31.6 min wall (1,898 s).** Same as run 7 except
+step 17 failed once. The dorm corridor printed no unit numbers this time; it passed in run 7, so it is recorded as flaky.
+B2 is 5/5 red, as it must be. Earlier full runs took 32–37 min (run 7: 2,244 s), plus about 10 min of world boot each.
+**The walk** (`e2e/tests/idea-rows-walk.spec.ts`, run once against server :2013 and vite :5183): **0 of 4 stations; 38 min wall
+(2,273 s).** Char-gen's `chargen-stage` never appeared, and stations 2 and 3 timed out at 15 min each. The client never reached
+the world, which points at a walk setup fault rather than a product one; it is still open.
+
 **Steps driven green: 15 of 19** (0 at W0; run 7 passed 1–6, 8–10, 12a and 13–18). **Not green: 7 (its warm half), 11, 12b.**
 `.suite/drive-green` is **not** written.
 
