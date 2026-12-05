@@ -731,7 +731,9 @@ suite('the court — the blocking drive, steps 1–17', () => {
     cal.close();
     // The session ends a moment after the socket closes.
     await new Promise((res) => setTimeout(res, 2_000));
-    const act = await say(iffy, `mod ban ${calName} --at here --for 1d --rule 2 --propose 14d`, 1_000);
+    // The building, not the plaza: the steps after this one need Cal at the plaza, and a pleaded
+    // sentence is the court's — nobody lifts it (the audit fix, asserted below).
+    const act = await say(iffy, `mod ban ${calName} --at /world/testbed/building --for 1d --rule 2 --propose 14d`, 1_000);
     expectOk(act.r);
     expect(act.text, act.text).toMatch(/Asked the court for 14 days: case \d+\./);
     const pleaCase = caseOf(act.text);
@@ -771,8 +773,11 @@ suite('the court — the blocking drive, steps 1–17', () => {
     cal = await Session.open(calName, { accountAgeS: 86_400 });
     await cal.listen(1_500).catch(() => '');
     expect(heard(cal), 'told once').not.toContain(filed);
-    // The steps after this one need Cal free of the plaza.
-    expectOk(await founder.cmd(`mod ban --entry ${liveBans.pop()} --lift`));
+    // ⭐ The verdict is final: a pleaded sentence is the court's, and no seat amends it — not
+    // even the High Constable's (finalize audit, finding 1).
+    const lift = await say(founder, `mod ban --entry ${liveBans.pop()} --lift`);
+    expect(reasonOf(lift.r), JSON.stringify(lift.r.notes)).toBe('court-already-decided');
+    expect(lift.text, lift.text).toContain(`Case ${pleaCase} was pleaded:`);
     note(`7 green: case ${pleaCase} told at Cal's sign-in once, pleaded — 14 days entered, no poll, Cal unnamed to Bea; Iffy told`);
   }, 180_000);
 
