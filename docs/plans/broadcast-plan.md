@@ -513,7 +513,13 @@ platform support events and the three links`.
 `docs/shows/README.md` read the log; drive 17–18; the full blocking drive; `e2e/tests/broadcast-walk.spec.ts`;
 `livestream.md`, `streaming.md`, `document-store.md` (the new transport and kinds); the C6 lines; the owner's
 runbook lines (the OBS websocket URL, the Twitch follower grant URL, `clips.env`, the Google desktop client) in
-`packages/rodney/docs/obs-setup.md`. *Commit:* `feat(broadcast): W6 — clips from the recording, the drive and the
+`packages/rodney/docs/obs-setup.md`. ⭐ **The owner drives the demo instance on AWS** (the owner, 2026-12-05): write the
+runbook for that topology and check it in the rehearsal — Rodney's pages run on the owner's machine as OBS browser
+sources and dial **out** to the AWS server (`VITE_SAXONBERG_WS` = the demo's `wss://` URL, the overlay token); `ObsLink`
+talks to OBS on the same machine (`ws://localhost:4455`); `tools/clips` reads the local recording and calls **out** to
+the demo (`GET /api/stream/log`, HTTPS) and to YouTube. No inbound port on the owner's machine. Server side, confirm
+the demo's public HTTPS already admits Kick's webhooks and the Twitch EventSub socket is outbound; name any security-group
+change in the runbook rather than assuming none. *Commit:* `feat(broadcast): W6 — clips from the recording, the drive and the
 walk`.
 
 ## Reachability wiring
