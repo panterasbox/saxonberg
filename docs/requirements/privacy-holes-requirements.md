@@ -303,23 +303,29 @@ The Constabulary has opened your home to inspect it, until tomorrow 14:20, becau
 in their home". Entry 41. You may contest it: court contest --entry 41 <your statement>.
 ```
 
-The public moderation log (`conduct log`), which never names the person:
+If Wren is signed out, the constable is told *"Wren will be told at their next sign-in."* With no cause:
 
 ```
-  41  Constabulary  inspect  1 day  uncited
+> mod inspect Wren
+Say why: mod inspect Wren "<cause>".
 ```
 
-A write into a home that trips the host's filter lands, and flags for moderators:
+The public moderation log (`conduct log`), in its shipped sentence form. It never names the person, and says "a home",
+never whose:
 
 ```
-> write /home/9f2c-me/notes/draft …
-Saved /home/9f2c-me/notes/draft.
+#41 · 5 Dec · the Constabulary opened a home to inspection, uncited for 1 day
 ```
 
-…and in a constable's queue (`mod queue`):
+In the court, an inspection reads as an **inspection of a home** (its docket line and verdict use those words, as a mute
+reads as a mute).
+
+A document saved into a home (through any route that writes documents, such as the CMS) that trips the host's filter
+saves normally, and files one flag for moderators. A home with a filter flag still open files no second flag. In a
+constable's queue (`mod queue`), in its shipped form:
 
 ```
-  13  flag   the host filter, in a home (Wren's)   just now
+#13 · 14:05 · flag · about a home (Wren's) · the host filter · no rule cited
 ```
 
 A wizard's code reading another player's money (from `eval`):
@@ -369,7 +375,7 @@ refusal row for documents. The read refusals reuse the "not yours" family
 
 ### Defaults and settings
 
-- **A home** (`/home/<key>`) defaults to **private**: its member, and anyone holding title over it.
+- **A home** (`/home/<key>`) defaults to **private**: its member, and whoever the member allows.
 - **Every other titled branch** defaults to **public**, which is how it reads today.
 - **Private** means the title holder plus those who hold the branch with them: a business's proprietor and staff (its
   employees), a group's members, plus anyone named with `--allow`.
@@ -536,8 +542,9 @@ no title over either home.
     Constable K: `mod inspect A "<cause>"` gives an entry number. K can now `cat` A's papers, A is told with the entry
     and the contest line, and `conduct log` shows the inspection without A's name. `mod inspect --entry <#> --lift`
     ends it, and K is refused again.
-13. **instant · player.** A writes a note into A's home containing a host-filter fixture word. The write lands. K's
-    `mod queue` shows a flag naming A's home.
+13. **instant · staged.** A saves a document into A's home (through the CMS route) containing a host-filter fixture word.
+    It saves. K's `mod queue` shows one flag about A's home. A second such save files no second flag while the first is
+    open.
 14. **restart.** Restart the world. Steps 2, 4, 7, 8, 9, 10, 11 and 12's reads answer the same (readers, privacy
     settings and the inspection record persist).
 
@@ -568,7 +575,7 @@ None. No step is clock-bound.
 - No office reads a member's home by holding the `/home` root, the executive included.
 - A moderation seat can open one home only by `mod inspect`, with a cause. That leaves an entry in the record and the
   public log, tells the member, and can be contested. When it ends, the seat is refused again.
-- Writing a host-filtered word into a home is never refused, and always flags the home for moderators.
+- Saving a host-filtered word into a home is never refused, and flags the home for moderators: one open flag per home.
 - After a restart, all of the above holds, readers settings included.
 
 ## Cross-references
