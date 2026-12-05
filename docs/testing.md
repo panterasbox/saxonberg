@@ -1390,6 +1390,30 @@ There is no test-environment branch in the check. A test that spies
 `getActor` alike. Staging through `TestHarnessApi.stage` runs as the
 system (`test-stage`) and may set state on anybody's behalf.
 
+## ⚠ Races a drive must wait out (the sleep finalize, 2026-11-30)
+
+Each of these failed a green-in-unit build's drive or walk, and each was found
+only by reading the ORDER of `packages/wire/.wire/server.log` — never guess:
+
+- **`Session.close()` only sends the frame.** A clock jump sent straight after
+  it can reach the server first, so the body signs out after the jump with its
+  leaving stamped past the gap. Wait for the sign-out to land (the sleep drive's
+  `signOut` waits 8 s, the logout-save settle other drives use).
+- **Dressing is an engagement.** `wear` answers `ok` at once and the garment
+  goes on later; `lie` (or any act) straight after interrupts it. Await the
+  *"You put on"* frame.
+- **Closing a browser page is a DROP, not a sign-out** (held two hours, sleep
+  D13). An e2e station that means *sign out* signs out from the account menu.
+- **Playwright runs a spec's tests in parallel** (`fullyParallel`): a station
+  that jumps the clock lands on its neighbor's world. Such a spec is
+  `test.describe.configure({ mode: 'serial' })`.
+- **A fresh account's third line in a minute** meets moderation's first-hour
+  bucket: a drive about something else widens the two `newAccount` dials for its
+  run and puts them back (the sleep drive's `AUTOMOD`).
+- **Never edit source while a drive runs**: the world hot-reloads mid-run and
+  the result is garbage. Probe a kept world instead (`WIRE_KEEP_WORLD=1`, then
+  `WIRE_REUSE=1` with a throwaway test file) — seconds, not a re-drive.
+
 ## Open: test seams a drive would want
 
 - ~~**A runtime weather pin for drives**~~ — shipped by the soak-harness build:
