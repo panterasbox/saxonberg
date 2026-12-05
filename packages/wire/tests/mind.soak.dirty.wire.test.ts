@@ -53,7 +53,7 @@ suite('mind soak — a week in the field', () => {
       for (let h = 0; h < 8; h++) {
         await advanceWorldClock('3 hours');
         // Field rations: barely fed. The hall: fed, and spoken to.
-        await wiz.cmd(`testharness reserve ${rough.handle} satiation 15`);
+        await wiz.cmd(`testharness pool ${rough.handle} satiation 15`);
         await nourish(kept);
         if (h % 4 === 0) await wiz.cmd(`testharness mind ${rough.handle} ${Math.max(0, (await mindOf(rough.handle)).pct - 10)}`);
         await kept.cmd('say Morning.');

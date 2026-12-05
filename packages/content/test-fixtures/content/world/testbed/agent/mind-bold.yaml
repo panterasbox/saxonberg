@@ -1,14 +1,10 @@
-# A bold person (mind drive step 2) — the same wound frightens him less.
+# A bold hand (mind drive step 2) — the same fright moves him less.
 # ⚠ TEST-ONLY.
 extends: /world/testbed/agent/mind-witness
 data:
-  name: Bram
-  pronouns: he
-  keywords: [bram, bold, person]
-  shortDescription: bold man
+  keywords: [bold, hand, person]
+  shortDescription: bold hand
   longDescription: |
-    A broad man who looks at trouble as if it owed him money.
+    A broad hired hand who looks at trouble as if it owed him money.
   dispositions:
     - { disposition: boldness, valence: 90 }
-  prologue:
-    - "Has never once in his life been the first to step back."

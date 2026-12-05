@@ -44,6 +44,8 @@ import type { Attired } from '../slot/Attired';
 import type { Exerting, BodyState } from '../exertion/Exerting';
 import type { ThermalRegulation } from '../thermal/ThermalRegulation';
 import type { Respiration } from '../respiration/Respiration';
+import type { Combatant } from '../combat/Combatant';
+import type { CombatHookContext } from '../combat/CombatHookContext';
 import type { Hygiene } from '../cleanliness/Hygiene';
 import type { Palate } from '../metabolism/Palate';
 import type { Savor } from '../perception/Flavor';
@@ -132,7 +134,8 @@ type MetabolicBody = InstanceType<ReturnType<typeof MetabolicMixin>>;
 
 /** What equanimity composes over: an acting body (inner → its base constraint). */
 export type EquanimityHost = Stuff &
-  Respiration & { onRestored(): Promise<void> } &
+  Respiration &
+  Combatant & { onRestored(): Promise<void> } &
   MetabolicBody &
   Vitals &
   Reserved &
@@ -290,6 +293,7 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
     public setEquanimityPct(pct: number): void {
       this.installEquanimityReserve();
       if (!this.hasReserve(EQUANIMITY_RESERVE_KEY)) return;
+      this.seedMindLadder();
       const level = this.equanimityLevelPct() ?? 100;
       const target = Math.max(0, Math.min(100, pct));
       this.adjustReserve(EQUANIMITY_RESERVE_KEY, Quantity.of(target - level, '%'));
@@ -460,7 +464,20 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       }
     }
 
+    /**
+     * ⭐ Seed the word's ladder from the level as it stands, BEFORE a change
+     * (pain's `seedPainBeforeChange` shape): a ladder's first note is silent,
+     * so a fright that is the session's first change would otherwise seed
+     * `unsettled` and never say it.
+     */
+    private seedMindLadder(): void {
+      if (this._mindLadder.last() !== null || !this.isPersonMind()) return;
+      const pct = this.equanimityLevelPct();
+      if (pct !== null) this._mindLadder.note(this.mindBandOf(pct));
+    }
+
     private gainEquanimity(pct: number): void {
+      this.seedMindLadder();
       const level = this.equanimityLevelPct();
       if (level === null) return;
       const room = 100 - level;
@@ -681,6 +698,7 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
     }
 
     private spendEquanimity(pct: number): void {
+      this.seedMindLadder();
       const level = this.equanimityLevelPct();
       if (level === null) return;
       this.adjustReserve(EQUANIMITY_RESERVE_KEY, Quantity.of(-Math.min(level, pct), '%'));
@@ -806,6 +824,17 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       if (band === 'ragged') return dial(AppSettingKeys.mindSpanRaggedSec, 900);
       if (band === 'frayed') return dial(AppSettingKeys.mindSpanFrayedSec, 3600);
       return null;
+    }
+
+    /** The fight's edge is the mind's (D15). Chains `super`. */
+    public override fightComposure(): number {
+      return super.fightComposure() * this.equanimityFactor('sharpness');
+    }
+
+    /** Caught unawares at the opening is a fright (D9). Chains `super`. */
+    public override onSessionEntered(ctx: CombatHookContext): void {
+      super.onSessionEntered(ctx);
+      if (ctx.actorState?.flags.has('ambushed')) this.joltSoon('fright', 'ambush');
     }
 
     // ───────── the word (D16) ─────────

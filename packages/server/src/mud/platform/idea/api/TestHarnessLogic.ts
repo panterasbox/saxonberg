@@ -305,7 +305,7 @@ export interface MindReport {
   readonly band: string;
 }
 
-/** What `testharness reserve` set (mind W1). */
+/** What `testharness pool` set (mind W1). */
 export interface ReserveReport {
   readonly body: string;
   readonly key: string;
@@ -749,12 +749,12 @@ export class TestHarnessLogic extends ApiLogic {
   @CallSecurity(TestHarnessApiCallers)
   public async setReserve(handle: string, key: string, pct: number): Promise<ReserveReport> {
     const body = await this.bodyByHandle(handle, 'reserve');
-    if (!MixinApi.isReserved(body)) throw new Error(`testharness reserve: '${body.getPresentation()}' carries no reserves`);
+    if (!MixinApi.isReserved(body)) throw new Error(`testharness pool: '${body.getPresentation()}' carries no reserves`);
     if (!(Number.isFinite(pct) && pct >= 0 && pct <= 100)) {
-      throw new Error(`testharness reserve: a level is a percent from 0 to 100 (got ${pct})`);
+      throw new Error(`testharness pool: a level is a percent from 0 to 100 (got ${pct})`);
     }
     const r = body.getReserve(key);
-    if (!r) throw new Error(`testharness reserve: '${body.getPresentation()}' carries no '${key}' reserve`);
+    if (!r) throw new Error(`testharness pool: '${body.getPresentation()}' carries no '${key}' reserve`);
     const cap = r.capacity.rawValue();
     const target = (cap * pct) / 100;
     body.adjustReserve(key, Quantity.of(target - r.current.rawValue(), r.current.unit));

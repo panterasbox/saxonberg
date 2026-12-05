@@ -1,5 +1,5 @@
 /**
- * TestHarnessReserveController — `testharness reserve <body> <key> <0–100>` — set one
+ * TestHarnessReserveController — `testharness pool <body> <key> <0–100>` — set one
  * of a body's reserves (mind W1: a hungry twin, a tolerant drinker, a caster
  * low on mana). IO only; the logic judges the body and
  * the level (over {@link TestHarnessControllerBase}).

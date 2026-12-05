@@ -1,14 +1,10 @@
-# A shy person (mind drive step 5) — company restores her more slowly.
+# A shy hand (mind drive step 5) — company restores her more slowly.
 # ⚠ TEST-ONLY.
 extends: /world/testbed/agent/mind-witness
 data:
-  name: Wren
-  pronouns: she
-  keywords: [wren, shy, person]
-  shortDescription: shy woman
+  keywords: [shy, hand, person]
+  shortDescription: shy hand
   longDescription: |
-    A slight woman who keeps to the edge of any room.
+    A slight hired hand who keeps to the edge of any room.
   dispositions:
     - { disposition: sociability, valence: -90 }
-  prologue:
-    - "Would rather listen to a room than be part of it."

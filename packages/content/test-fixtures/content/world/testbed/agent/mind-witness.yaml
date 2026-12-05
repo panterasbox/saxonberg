@@ -1,9 +1,8 @@
-# mind-witness — the mind drive's people (mind W6), a KIND (`abstract: true`): an
-# unrostered person placed nowhere, cloned by the drive (`clone … --here`)
-# to frighten, sit with, faint and kill, so the rostered NPCs never are.
-# Each child states only the trait under test. ⚠ TEST-ONLY.
+# mind-witness — the mind drive's people (mind W6), a KIND (`abstract: true`):
+# hired hands, unrostered and placed nowhere, cloned by the drive (`clone …
+# --here`) to frighten, sit with and faint, so the rostered NPCs never are.
+# A hired party member is a person with a mind, and cloneable — a Cast row
+# is a singleton. Each child states only the trait under test. ⚠ TEST-ONLY.
 abstract: true
-class: /platform/agent/Cast
+class: /platform/agent/Mercenary
 extends: /world/testbed/agent/stand-in
-data:
-  archetype: hand

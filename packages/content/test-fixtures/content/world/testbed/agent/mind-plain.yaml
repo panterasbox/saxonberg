@@ -1,12 +1,8 @@
-# A person with no lean at all (mind drive steps 2, 5, 9) — the twin the
-# bold and the shy are measured against. ⚠ TEST-ONLY.
+# A hand with no lean at all (mind drive steps 2, 4) — the twin the bold and
+# the shy are measured against. ⚠ TEST-ONLY.
 extends: /world/testbed/agent/mind-witness
 data:
-  name: Pell
-  pronouns: she
-  keywords: [pell, plain, person]
-  shortDescription: plain woman
+  keywords: [plain, hand, person]
+  shortDescription: plain hand
   longDescription: |
-    A woman in plain clothes, unremarkable in every way a drive could want.
-  prologue:
-    - "Came to the testbed to be the person nothing happens to."
+    A hired hand in plain clothes, unremarkable in every way a drive could want.

@@ -116,7 +116,7 @@ keeps for any interruption, and starting it again starts it. Declared work: `Man
 
 ## Staging
 
-`testharness mind <body> [<word>|<0–100>]` (a word stages its middle) and `testharness reserve <body> <key> <pct>`;
+`testharness mind <body> [<word>|<0–100>]` (a word stages its middle) and `testharness pool <body> <key> <pct>`;
 `testharness body` reports `mind` (level, word, edge, mana factor, span, fainted).
 
 ## Deferred

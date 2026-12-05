@@ -227,9 +227,9 @@ subcommands:
       - name: amount
         type: string
         required: true
-  reserve:
+  pool:
     controller: /platform/idea/cmd/system/TestHarnessReserveController
-    description: "Set one of a body's reserves to a level: `reserve <body> <key> <0-100>` (satiation, hydration, sleep, mana, alcohol-tolerance, …)"
+    description: "Set one of a body's reserves to a level: `pool <body> <key> <0-100>` (satiation, hydration, sleep, mana, alcohol-tolerance, …)"
     args:
       - name: target
         type: object

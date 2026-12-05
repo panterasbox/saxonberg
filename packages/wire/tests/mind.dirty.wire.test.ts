@@ -10,7 +10,7 @@
  * span. A shock on a ragged mind is the break, a faint.
  *
  * ⭐ Staged, never waited for: `testharness mind <body> <word>` sets a mind,
- * `testharness reserve` a body's reserve, `advanceWorldClock` the hour. No
+ * `testharness pool` a body's reserve, `advanceWorldClock` the hour. No
  * step is a span (the week in the field is mind.soak.dirty.wire.test.ts).
  * Each checkpoint asserts the positive state it depends on.
  *
@@ -52,7 +52,7 @@ declareFile({
 const PLAIN = '/world/testbed/agent/mind-plain';
 const BOLD = '/world/testbed/agent/mind-bold';
 const SHY = '/world/testbed/agent/mind-shy';
-const HIRELING = '/world/testbed/agent/mind-hireling';
+const PORTER = '/world/testbed/agent/porter';
 const STAND_IN = '/world/testbed/agent/stand-in';
 const WOLF = '/world/testbed/agent/wolf';
 const GIN = '/trade/distilling/thing/gin';
@@ -138,7 +138,7 @@ async function openBottle(): Promise<string> {
 const hear = (s: Session, ms = 2_500): Promise<string> => s.listen(ms, { sinceDrain: true }).then(plain);
 
 beforeAll(async () => {
-  wiz = await standIn(HALL, 'mind-wiz', { wizard: true, committees: [TESTBED] });
+  wiz = await standIn(HALL, 'mind-wiz', { wizard: true, committees: [TESTBED, '/trade/distilling'] });
   opened.push(wiz);
   await wiz.drainProse();
   expectOk(await wiz.cmd('settings set eval.timeoutMs 60000'));
@@ -189,10 +189,10 @@ suite('mind — one meter on every mind', () => {
     const lean = await player('lean', HALL);
     for (const s of [fed, lean]) {
       await say(s, 'sit');
-      await stageMind(s.handle, '67');
+      await stageMind(s.handle, '68');
     }
-    await say(wiz, `testharness reserve ${lean.handle} satiation 10`);
-    await say(wiz, `testharness reserve ${lean.handle} sleep 30`);
+    await say(wiz, `testharness pool ${lean.handle} satiation 10`);
+    await say(wiz, `testharness pool ${lean.handle} sleep 30`);
     await fed.drainProse();
     await advanceWorldClock('1 hour');
     await nourish(fed);
@@ -268,8 +268,9 @@ suite('mind — one meter on every mind', () => {
   it('9 · the break: ragged, a player, a Cast and a hireling faint at a death; the room sees it; they come round ragged; a steady witness only frays', async () => {
     await wizTo(SHAFT_HEAD);
     const pl = await player('faint', SHAFT_HEAD);
-    const pell = await cloneHere(PLAIN);
-    const hire = await cloneHere(HIRELING);
+    // The Cast NPC is the testbed's rostered porter, Hobb, who stands here.
+    const pell = `#${await ev<string>(`StuffApi.findByTemplatePath('${PORTER}').stuffId`)}`;
+    const hire = await cloneHere(PLAIN);
     const extra = await cloneHere(STAND_IN);
     const victim = await cloneHere(STAND_IN);
     const witness = await player('witness', SHAFT_HEAD);
@@ -319,7 +320,7 @@ suite('mind — one meter on every mind', () => {
     const sober = await player('gin', HALL);
     const old = await player('old', HALL);
     for (const s of [sober, old]) await stageMind(s.handle, '40');
-    await say(wiz, `testharness reserve ${old.handle} alcohol-tolerance 80`);
+    await say(wiz, `testharness pool ${old.handle} alcohol-tolerance 80`);
     await sober.drainProse();
     const g1 = await openBottle();
     const g2 = await openBottle();
@@ -386,7 +387,9 @@ suite('mind — one meter on every mind', () => {
     const inside = await mindOf(c.handle);
     log('inside the circle', JSON.stringify(inside));
     expect(inside!.pct).toBeLessThan(100);
-    expectOk(await c.cmd('go out'));
+    const out = await c.cmd('go out');
+    log('go out', `${out.status} ${JSON.stringify(out.notes)} ${plain(await out.said())}`);
+    expectOk(out);
     await pause(1_000);
     const outside = await mindOf(c.handle);
     log('outside again', JSON.stringify(outside));
@@ -433,7 +436,7 @@ suite('mind — one meter on every mind', () => {
     opened.push(inBed, onGround);
     await say(inBed, `lie ${BED.split('/').pop()}`);
     await say(onGround, 'lie');
-    for (const s of [inBed, onGround]) await stageMind(s.handle, '5');
+    for (const s of [inBed, onGround]) await stageMind(s.handle, '40');
     inBed.close();
     onGround.close();
     await pause(3_000);

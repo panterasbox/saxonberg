@@ -3,14 +3,14 @@
  * felt as a word, spent by fright, slowed by the body, restored by company
  * and a liked mouthful, and broken only by a shock on a mind already ragged.
  *
- * The host is `EquanimityMixin(Creature)` — the mixin over the body it
+ * The host is `EquanimityMixin(Actor)` — the mixin over the acting body it
  * composes on in every shipped host — with a species the test builds, so
  * each rule is read against one fact at a time.
  */
 
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { Creature } from '../../creature/Creature';
+import { Actor } from '../../creature/Actor';
 import { EquanimityMixin, EQUANIMITY_RESERVE_KEY } from '../Equanimity';
 import Species from '../../../platform/idea/species/Species';
 import { StuffApi } from '../../../api/stuff';
@@ -23,7 +23,7 @@ import Thing from '../../../platform/thing/Thing';
 import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
-class Mind extends EquanimityMixin(Creature) {}
+class Mind extends EquanimityMixin(Actor) {}
 
 let now = 1_000_000;
 let seq = 0;

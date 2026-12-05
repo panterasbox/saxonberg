@@ -613,7 +613,7 @@ nearest shipped act over an hour), the wire drive + no-roster half + soak file, 
 - `PersistableApi.storeField` + `PersistableLogic`; `ShadeAvatar.onDestruct`; `reembodyImpl`'s in-memory handoff. A
   test pins `EPISTEMIC_MERGE_ALLOWLIST`.
 - `packages/types` `bodyState.mind?`; `Shelf.tsx` pushes it after sleepiness.
-- `testharness mind <body> [<word>|<0–100>]`, `testharness reserve <body> <key> <pct>`; `body` reports `mind`.
+- `testharness mind <body> [<word>|<0–100>]`, `testharness pool <body> <key> <pct>`; `body` reports `mind`.
 - Tests: `Equanimity.test.ts` (bands, hysteresis, each cue once), `Equanimity.hosts.test.ts`,
   `Species.mind.rows.test.ts`, `FeltLadder.test.ts`, the fork (shade in; back at re-embody, at sign-out, at shutdown;
   circle in and not back), `storeField` (round trip with `storedField`; throws with no record), a capture/materialize
@@ -742,16 +742,16 @@ resets its database every run (the organism-sleep retro's rule). `mind-no-roster
 |---|---|---|---|
 | 1 fresh is steady | instant | player | — |
 | 2 a fright unsettles; the bold twin does not | instant | staged | `testharness trait <twin> boldness <+>`; `testharness body-wound` |
-| 3 the body slows recovery | short | staged | `testharness mind … unsettled`; `testharness reserve <b> satiation 10`, `… sleep 30`; `testharness clock-advance 1h`. Also: both twins' breath recovers alike |
+| 3 the body slows recovery | short | staged | `testharness mind … unsettled`; `testharness pool <b> satiation 10`, `… sleep 30`; `testharness clock-advance 1h`. Also: both twins' breath recovers alike |
 | 4 company and a liked drink | short | staged · player | `testharness mind … frayed`; then `order`, `drink`, `say` at Dave's Bar; a twin alone |
 | 5 the shy twin | short | staged | `testharness trait <twin> sociability <−>` |
 | 6 a long act runs short and starts again | short | staged | `testharness mind … frayed`; the testbed bowl; `clock-advance`. `carve` again begins it from the start |
 | 7 the edge dulls | instant | staged | `testharness mind` before the fight; read with `testharness body` (`sharpness`) — see finding F1 |
-| 8 magic | short | staged | `testharness mind … ragged`; `testharness reserve <b> mana 10`; `clock-advance`; `spells` |
+| 8 magic | short | staged | `testharness mind … ragged`; `testharness pool <b> mana 10`; `clock-advance`; `spells` |
 | 9 the break | instant | staged | `testharness mind … ragged` on a player, a Cast and a mercenary; `testharness body-kill` a fourth; an Extra stands by |
 | 10 never while dying | instant | staged | `testharness afflict` to dying + `mind ragged` + `body-kill` another |
 | 11 relief and its cost | short | staged | `testharness mind … frayed`; `drink`; twins `sleep` a night (`clock-advance 8h`), one after drinking |
-| 12 tolerance | instant | staged | `testharness reserve <twin> alcohol-tolerance 80` |
+| 12 tolerance | instant | staged | `testharness pool <twin> alcohol-tolerance 80` |
 | 13 against the grain | instant | player | the lean is built in the test by play with shipped tropes, then crossed (for instance `seeing-it-through`, then `walking-off-the-job`) |
 | 14 the shade | short | staged | `mind frayed`, `body-kill` self; a visitor speaks; `clock-advance`; **sign out and in while dead** and read the word |
 | 15 the circle | instant | staged | enter a circle, `body-wound` there, step out |

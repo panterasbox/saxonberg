@@ -284,7 +284,7 @@ export class TestHarnessApi {
   }
 
   /** Set one of a body's reserves to a level, % (mind W1). */
-  @TestOnly('In a test world, set a reserve with `testharness reserve <body> <key> <pct>`.')
+  @TestOnly('In a test world, set a reserve with `testharness pool <body> <key> <pct>`.')
   public static setReserve(body: string, key: string, pct: number): Promise<ReserveReport> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'setReserve', () =>
       logic().setReserve(body, key, pct), { acting: { system: 'test-harness' } },
