@@ -13,7 +13,6 @@ data:
   _materialPath: /stuff/idea/material/glass/glass
   mass: 0.4
   category: bottle
-  interiorBulk: true
   interiorCapacity: 0.75
   closure: sealed
   open: true

@@ -15,7 +15,6 @@ data:
     A heavy pot glazed a deep bottle green, handsome on a sill and sealed all the way round: no hole in the base, no saucer, nowhere for the water to go but the soil.
   _materialPath: /stuff/idea/material/ceramic/stoneware
   drained: false
-  interiorBulk: true
   interiorCapacity: 0.8
   interiorMaterial: /stuff/idea/material/bulk/potting-soil
   interiorAmount: 0.8

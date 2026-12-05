@@ -420,7 +420,9 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
     // what the pack ships, so it moves when the pack does.
     const arcane = results.find((r) => r.packId === 'arcane-library');
     // 43 → 46: breathe-water, keep-warm and the wand of glowlight (underwater D18).
-    expect(arcane!.inserted).toHaveLength(46);
+    // 46 → 47: the wand kind (thing-rows W7), the abstract row six wands extend.
+    expect(arcane!.inserted).toHaveLength(47);
+    expect(arcane!.inserted).toContain('/stuff/thing/wand');
     expect(arcane!.inserted).toContain('/stuff/idea/magic/Spell/glowlight');
     expect(arcane!.inserted).toContain('/stuff/thing/magic/glowlight-mote');
     expect(arcane!.inserted).toContain('/stuff/thing/magic/ring-of-veil');

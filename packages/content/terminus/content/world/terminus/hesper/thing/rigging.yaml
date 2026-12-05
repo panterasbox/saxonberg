@@ -1,6 +1,6 @@
 # The rigging — standing and running, and what an unwatched deck wears
 # out first in a hard sea.
-class: /platform/thing/Tool
+class: /platform/thing/Assembly
 data:
   shortDescription: rigging
   keywords: [rigging, lines, sheets, halyards, rope]

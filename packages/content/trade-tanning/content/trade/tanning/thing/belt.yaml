@@ -2,7 +2,7 @@
 # `from` it, each taking its own width, and its length is its wearer's
 # waist (a gnome's holds fewer pouches than an ogre's). It bears what its
 # leather bears. Room is said in words (`i`, beside what hangs from it).
-class: /platform/thing/equipment/Garment
+extends: /stuff/thing/belt
 data:
   shortDescription: leather belt
   keywords: [belt, leather, strap, "leather belt"]
@@ -11,8 +11,6 @@ data:
     where it bends and punched with more holes than anyone needs.
   _materialPath: /stuff/idea/material/organic/leather
   mass: 0.3
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [waist]
   placements: [/platform/placements/from]
   dimensions: { width: 0.04, depth: 0.005, height: 1.1 }
   constructionForm: hide

@@ -39,6 +39,9 @@ const SECONDS_PER_HOUR = 3600;
 const ManaConverterBase = PowerSourceMixin(Thing);
 
 export default class ManaConverter extends ManaConverterBase {
+  // A works on the line: it is wired to its feed and its meter where it stands.
+  public override fixedInPlace = true;
+
   static fieldMeta: FieldMeta = {
     fedTauPerHour: { persistent: true, authorable: true },
     ratedW: { persistent: true, authorable: true },

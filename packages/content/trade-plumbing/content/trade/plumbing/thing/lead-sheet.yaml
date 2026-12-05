@@ -1,6 +1,6 @@
 # Sheet lead (water-supply W5) — cast on a sand bed, rolled thin enough to
 # line a cistern or flash a roof.
-class: /platform/thing/Good
+class: /platform/thing/MetalCasting
 data:
   shortDescription: sheet of lead
   keywords: ["lead sheet", "sheet lead", "sheet of lead", sheet, lead]

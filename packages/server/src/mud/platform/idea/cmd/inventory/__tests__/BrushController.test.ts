@@ -15,7 +15,7 @@ import BrushController from '../BrushController';
 import { ManualBuildController } from '../../crafting/ManualBuildController';
 import Place from '../../../../../lib/stuff/Place';
 import Tool from '../../../../thing/Tool';
-import Chair from '../../../../thing/Chair';
+import Furniture from '../../../../thing/Furniture';
 import Assembly from '../../../../thing/Assembly';
 import Metal from '../../../material/Metal';
 import TemplateApplier from '../../../TemplateApplier';
@@ -160,7 +160,7 @@ describe('brush — the controller asks each facet the target has', () => {
   });
 
   it('⭐ a chair gets both acts; under a soft brush the dust comes off and it is told about the rust', async () => {
-    const chair = makeStuff(() => new Chair());
+    const chair = makeStuff(() => new Furniture());
     chair.setMaterial(StuffApi.findByTemplatePath(IRON) as never);
     await makeStuff(() => new TemplateApplier()).apply(chair, { decay: { whole: { corrosion: 'bloom' } } }, { mode: 'mint' });
     ContainmentApi.move(chair, room);

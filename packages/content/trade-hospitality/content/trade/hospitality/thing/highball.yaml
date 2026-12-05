@@ -6,5 +6,4 @@ data:
   keywords: [highball, glass, tall]
   longDescription: A tall straight-sided glass.
   category: highball
-  interiorBulk: true
   interiorCapacity: 0.35

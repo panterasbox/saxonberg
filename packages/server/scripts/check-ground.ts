@@ -651,6 +651,9 @@ function lint(): void {
   // (d) every floor row says `ground` and `floor` out loud
   for (const row of rows.values()) {
     if (!isFloorRow(row, sources)) continue;
+    // ⭐ The `floor` kind is no floor anybody sits on: every floor ROW
+    // extending it says the words (thing-rows W9).
+    if (row.abstract) continue;
     const kw = Array.isArray(row.data.keywords)
       ? (row.data.keywords as unknown[]).map((k) => String(k).toLowerCase())
       : [];

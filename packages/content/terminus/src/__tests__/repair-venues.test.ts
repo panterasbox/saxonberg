@@ -68,7 +68,7 @@ describe('the tinker\'s round (D15)', () => {
 
   it('the notice at the crossroads reads the round', () => {
     const notice = row(TERMINUS, 'world/terminus/delight-road/thing/tinkers-notice.yaml');
-    expect(notice.class).toBe('/platform/thing/Signpost');
+    expect(notice.class).toBe('/platform/thing/Signboard');
     expect(String(notice.data!.markText)).toMatch(/six.*eight.*ten.*noon.*two/s);
     const props = JSON.stringify(row(TERMINUS, 'world/terminus/delight-road/crossroads.yaml').data!.props);
     expect(props).toMatch(/tinkers-notice/);

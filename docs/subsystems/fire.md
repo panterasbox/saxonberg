@@ -180,11 +180,13 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
   are dials and other mixins.
 - ⭐⭐ **`lib/fire/Firebox` — a BUILT-IN fire**, and the class the six
   hand-written copies of one chain turned out to be:
-  `Burner(LightSource(Reserved(Thermal(Thing))))`. `Forge` IS that chain
-  and nothing else; `Oven` adds `Container` + `Placing` (it encloses what
-  it heats); `Hearth` adds `SpaceHeating` + `Placing` (it warms the air,
-  which a forge does not); `Campfire` adds `Postured` + `Slotted` (it
-  seats you); `SmeltingFurnace` is `Container(Forge)`; `CharcoalPit` is
+  `Burner(LightSource(Reserved(Thermal(Thing))))`. `Firebox` IS that chain
+  and nothing else; ⭐ `lib/fire/Hob` is `Flued(Placing(Firebox))` — a flued
+  fire you set a pot on (thing-rows D7) — and `Oven` adds `Container` to it
+  (it encloses what it heats) while `Hearth` adds `SpaceHeating` (it warms
+  the air, which a forge does not); `Brazier` is the flueless
+  `SpaceHeating(Placing(Firebox))` and `Campfire` adds `Postured` +
+  `Slotted` to it (it seats you); smelting's `SmeltingFurnace` is `Container(Firebox)` (the `Firebox` twin took the retired `Forge` class's rows in thing-rows W2); `CharcoalPit` is
   `Container(Firebox)`. ⚠ The composition ORDER is load-bearing and the
   suites know it: `Burner` outermost so ignite/douse see the composed
   answers through `super`, `Thermal` innermost because the fuel's heat is
@@ -200,7 +202,7 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
   temperature while lit + fuelled, releasing to embers on burnout, and
   **heating the Meltables in its scope** (`heatContents`) toward that
   temperature. **`Campfire` is refactored onto it byte-identically** (pin 800
-  K, guarded by its own suite). `Forge`/`Kiln`/`Oven` compose it with different
+  K, guarded by its own suite). `Firebox`/`Kiln`/`Oven` compose it with different
   fuel + bellows dials — **smelting heat (iron's 1811 K) reachable only with the
   bellows**. `ignite()`/`douse()` light/extinguish a furnace (the same face rides
   `BurnerMixin`).
@@ -280,10 +282,10 @@ only to tell its heat scope that its lit state changed — from
 The **Hearthworks** (`domain/hearthworks/`, `world-seed/content/world/terminus/hearthworks*`) — a
 self-contained fire zone (teleport-reachable, the substation precedent) with a
 **woodshed** (spread + wet-resist), a **sealed cellar** (`SealedCellar` — the
-CO/ventilation lesson), and a **smithy** (a bellows-fed `Forge` melting an
-`Ingot` to a molten pool). `obj/Firewood` (a Combustible log), `obj/Ingot` (a
+CO/ventilation lesson), and a **smithy** (a bellows-fed `Firebox` melting an
+`Ingot` to a molten pool). `platform/thing/Fuel` (a Combustible log — and since thing-rows W5 turf, bagasse, charcoal, cordwood and brash, each holding its own water), `obj/Ingot` (a
 Meltable metal bar), `obj/Casting` (the re-meltable frozen-pool cast),
-`obj/Forge`/`Kiln`/`Oven`. ⚠ The list used to end `obj/Candle`; there was
+`Firebox`/`Kiln`/`Oven`. ⚠ The list used to end `obj/Candle`; there was
 never a candle row, and the class is retired — see the bullet above.
 
 ## Deferred
@@ -318,21 +320,78 @@ fuel, and it is composed **outermost** so it can read the furnace face.
 ⚠ **Never on `BurnerMixin`.** That would claim it of the forge, the
 oven and the kiln, and the only way back would be a guard asking *is
 this a forge* — the tell of a mixin on the wrong host. `Hearth` and
-`Campfire` compose it; `Forge`, `Oven` and `Kiln` do not; the envelope
+`Campfire` compose it; `Firebox`, `Oven` and `Kiln` do not; the envelope
 narrows a room's contents with `MixinApi.isSpaceHeating` and nothing
 anywhere names a class.
 
-`platform/thing/Hearth` is the commons object — `SpaceHeating + Furnace
-+ LightSource + Reserved + Thermal + **Placing**`. ⚠ Placing and not
+`platform/thing/Hearth` is the commons object — `SpaceHeating` over a
+`Hob` (the flued firebox chain + **Placing**). ⚠ Placing and not
 Container: you put a thing *into* an oven and stand a thing *on* a
-hearth, which is the whole difference. `stove.yaml` and `brazier.yaml`
-are ROWS on the same class.
+hearth, which is the whole difference. `stove.yaml` is a ROW on the same
+class; the brine hearth, the sugar arches, the Jamaica train and the
+forestry evaporator are hearths too since thing-rows W5 (each was an `Oven`
+nothing went in). `brazier.yaml` is a `Brazier` (no flue).
+
+⚠ **The creamery's low hearth stays an `Oven`, on purpose** (thing-rows G3,
+dairy D6): a lit `Hearth` warms the ROOM, and the creamery read 301 K with
+the fire in, too warm for butter to come or a curd to keep. It is a closed
+firebox — a hob with a door — and nothing goes in it; no row class says
+*closed firebox* yet, so it borrows the oven's (row-composition-slate).
+
+### ⭐ `Fuel` — what you burn, and its two wetness states
+
+`platform/thing/Fuel` (it was `Firewood` until thing-rows W2) is
+`Graded(Moisture(Combustible(Thermal(Reserved(Good)))))`. Every log, turf,
+heap of bagasse, basket of charcoal, length of cordwood and bundle of
+brash is one; the quarrying `Turf` and sugar `Bagasse` classes, which were
+exactly `MoistureMixin(Fuel)`, are retired (W5), and charcoal and cordwood
+left `Provision` and `Crop` — fuel burns and does not spoil.
+
+A fuel is wet in **two ways**, and `Combustible.wetPenaltyK()` reads both
+as terms of one formula: **on the outside** (`WetMixin`'s `_saturation`,
+which rain and `douse` write — the wet log) and **in the matter**
+(`MoistureMixin`, the water the piece itself holds). ⚠ `MoistureMixin`'s
+sparse default is *as harvested*, so a fuel that arrives dry says so with a
+`dryness` seed (applier phase 3). The commons `firewood` kind
+(`/stuff/thing/firewood`) seeds `dryness: 1` with the carbon char and the
+fuel reserve — the no-water state every log lit from before `Fuel` carried
+water (D12: the seed changes nothing); cordwood states it is seasoned
+(0.8); turf and bagasse seed nothing, so fresh-cut turf refuses the flame
+until it dries.
+
+`GradedMixin` and not `CraftedMixin`: the recipe gather refuses a `Crafted`
+non-food that neither melts nor seasons as an input, which would take
+every log and lump of coal out of every recipe (thing-rows X8).
+
+### ⭐ The laundry copper burns fuel
+
+The kernel `Copper` (a wash boiler set in brick, cleanliness D28) is a
+`WaterFixture` with a fire composed onto it —
+`SpaceHeating(Flued(Burner(LightSource(WaterFixture))))`, the shape of
+`Still`'s `Burner` over the vessel it heats (thing-rows D13, G4). ⚠ It is
+not a `Hearth`: it cannot be both a plumbed fixture and a hob. The old
+`copperLit` switch is gone; the water's heat is the burner's held
+temperature while lit and fueled. The commons row
+(`/stuff/thing/fixture/copper`, placed in the Wharfside lavoir, the market
+bathhouse and the Hinkley house bathroom) ships **lit, with 20 kg of oak on
+a 3 kW fire** that holds the water wash-hot at 330 K — and then it burns
+down and goes cold. Nobody stokes it: the laundress and the attendant work
+with cold water (`wash` tiers down; it does not refuse) until somebody
+does. Who keeps the fire is a job ([vocations.md](../vocations.md)).
+
+⚠⚠ **A burner spends no fuel across a jump longer than four hours.**
+`BurnerMixin.reconcileBurnerFuel` restamps its clock and burns nothing when
+the gap since its last read exceeds `MAX_REASONABLE_GAP_SEC` (4 game hours,
+the far-past guard). A copper or a lantern read through ordinary play
+burns down on time; one read only across a soak drive's day-long jumps
+barely burns at all, so **the soak lane rarely sees a lantern or a copper
+go dark** — a lit fire there is evidence of the guard, not of fuel.
 
 ### A lamp is a small furnace with a light on it
 
 `platform/thing/Lamp` — `Burner + LightSource + Bulkable + Thermal`
 over `Good`. The lantern and the torch moved onto it from
-`PortableLight`, which is a `Switchable` and therefore **burned
+`ColdLight`, which is a `Switchable` and therefore **burned
 forever**. The class writes almost nothing: the fuel bed, the drain
 against game time, reconcile-on-read, the burnout edge and
 `light`/`douse` are all the mixin's.
@@ -354,14 +413,26 @@ lantern do not burn a hand. ⚠ The consequence to know: the fire tick
 deposits toward 330 K into any `Meltable` beside a lit lamp, which is
 honest at that temperature (wax softens, ice melts).
 
-`PortableLight` survives, narrowed to what it is for: a light that burns
+`ColdLight` survives, narrowed to what it is for: a light that burns
 **nothing** — the glowcap jar and its fixture, which are a fungus.
+
+⭐ **A lantern is hung** (thing-rows D14): `Lamp` composes `AdornmentMixin`
+outermost of its non-fire mixins, so a row placed with `slot:` lives in the
+room's fixtures and lights it fixture-side, as a wall sconce does. The ten
+place lanterns (the warming huts, Hollow Mere, the creamery floor and
+cellar, the silk house, the Hesper's hold, the ropewalk, the diving shop,
+the colorman's, the lavoir) were sconce rows that burned nothing; they
+extend the commons `lantern` kind and ship **full (half a litre) and lit**,
+burning about a pint a night at the class's 300 W, and go dark when the oil
+is gone — and the place stays dark until somebody refills and lights it
+(G2: no bigger tank, no stopgap). ⚠ The four-hour guard above means a soak
+run rarely sees one go out.
 
 ### ⚠⚠ A fuelled appliance now casts light only while it burns
 
 `LightSourceMixin` emits its authored flux unconditionally, and
-lit-gating was done per class — `isOn()` on `PortableLight`, and
-`isBurning()` on the since-retired `Candle`. **`Campfire`, `Forge`, `Oven` and `Kiln` have
+lit-gating was done per class — `isOn()` on `ColdLight`, and
+`isBurning()` on the since-retired `Candle`. **`Campfire`, `Firebox`, `Oven` and `Kiln` have
 empty class bodies and therefore no gate at all**, so a campfire that
 burnt out an hour ago went on casting its full 120 lumens. Nobody caught
 it because until this build nowhere was dark enough for it to matter.
@@ -507,7 +578,7 @@ inputs from the actor's reach; a firing reads what is in the chamber.
 
 ### `platform/thing/Kiln.ts` is deleted
 
-It was byte-identical to `Forge`, and `Oven`'s own comment gives the only real
+It was byte-identical to `Firebox`, and `Oven`'s own comment gives the only real
 distinction — *a chamber you load* versus *a fire you bring work to* — which
 puts a kiln on the **oven** side. The generic row is retargeted onto `Oven` and
 says why in its own header: **a kiln that cannot hold a charge cannot be fired,
@@ -630,7 +701,8 @@ cracks it at broken (a `crack` flaw — it holds nothing).
 
 ## ⭐⭐ An oven on a pipe (the drilling build, 2026-10)
 
-`Oven.fuelSlot()` answers with the interior of a **sealed vessel of
+`Hob.fuelSlot()` (`Oven`'s until thing-rows W5 moved it to the rung under
+both an oven and a hearth) answers with the interior of a **sealed vessel of
 something that burns, standing ON it**. Everything else follows from the
 burner substrate with no further code: fuel mass off the slot's litres
 and the material's density, energy off its heat of combustion,
@@ -638,13 +710,14 @@ and the material's density, energy off its heat of combustion,
 tank is coupled — *the fire is on the pipe; take the bladder off to burn
 wood.* A row opts in with `placements: [on]`.
 
-⚠⚠ **Why `Oven` and not `Firebox`.** A `Retort` is a Firebox that is
+⚠⚠ **Why `Hob` and not `Firebox`.** A `Retort` is a Firebox that is
 also a `Placing` host, and what is placed on a retort is its **product**
 — the condenser, the gasometer the volatiles run into. On `Firebox` the
 hook would need a guard to tell a fuel vessel from a product vessel, and
 **a guard that re-narrows the host set is the tell that the host is
-wrong.** On `Oven` it needs none: a sealed vessel of something flammable
-standing on a cooking fire is fuel, which is true of every oven.
+wrong.** On `Hob` it needs none: a sealed vessel of something flammable
+standing on a cooking fire is fuel, which is true of every oven and
+hearth.
 
 ⭐ A **drained** coupled tank is a fire with **no fuel**, not a fire that
 falls back to the bed. Silently reverting to the cordwood would make
@@ -666,7 +739,7 @@ PROTOCOL; it is not a pump. See [pump.md](./pump.md).
 
 ## Cleanliness: the flue, the products, the limits (2026-10-17)
 
-- `FluedMixin` on `Hearth` and `Oven` (⛔ not `Firebox`; the `Brazier` is
+- `FluedMixin` on `Hob`, under `Hearth` and `Oven` (⛔ not `Firebox`; the `Brazier` is
   its own flueless class): soot by kg burnt × incompleteness; a foul flue
   under a roaring fire catches. `sweep hearth with flue brush` clears it;
   `rake hearth` rakes the grate's ash (`Burner.rakePlan` → `rakeGrate` —

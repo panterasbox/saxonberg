@@ -8,7 +8,6 @@ data:
   longDescription: >-
     A tall tank on a brick stand in the corner, with a pipe out of its foot
     that runs to the basin.
-  interiorBulk: true
   interiorMaterial: /stuff/idea/material/bulk/water
   interiorCapacity: 4000
   initialLevelL: 3800

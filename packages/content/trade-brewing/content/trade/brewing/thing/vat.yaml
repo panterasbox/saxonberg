@@ -6,7 +6,5 @@ data:
   keywords: [vat, "fermenting vat", tun, oak, fermenting]
   longDescription: |
     A waist-high oak vat, staves dark with old wort, a bung at the shoulder and chalk tallies on the head.
-  category: vat
-  interiorBulk: true
   interiorCapacity: 100
   mass: 80

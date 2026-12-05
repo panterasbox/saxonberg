@@ -2,7 +2,7 @@
 # soft enough to dress round a bend by hand. What a plumber lays a run
 # with, one length at a time (`fit lead pipe to run`). ⚠ In soft, acid water
 # it leaches: the lead law reads the WATER's pH and softness.
-class: /platform/thing/Good
+class: /platform/thing/Part
 data:
   shortDescription: length of lead pipe
   keywords: ["lead pipe", pipe, length, lead]

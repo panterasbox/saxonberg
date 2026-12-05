@@ -1,7 +1,7 @@
 # A tallow crock — the vessel rendering FILLS from the pool (a `bulk`
 # output claims a clean, empty CraftVessel; nothing is cloned). Fat sets
 # solid in it and is scooped out warm.
-class: /platform/thing/CraftVessel
+extends: /stuff/thing/glazed-ware
 data:
   shortDescription: tallow crock
   keywords: [crock, tallow-crock, tallow]
@@ -11,10 +11,3 @@ data:
   interiorCapacity: 1
   _materialPath: /stuff/idea/material/ceramic/earthenware
   mass: 1.2
-  # ⭐ (ceramics S1, M6) A fused lead glaze — glossy, and (M7) it gives
-  # lead to anything acid kept in it, which nothing about it says.
-  coats:
-    inside:
-      - { material: /stuff/idea/material/glaze/lead, thicknessM: 0.0003, state: set }
-    outside:
-      - { material: /stuff/idea/material/glaze/lead, thicknessM: 0.0003, state: set }

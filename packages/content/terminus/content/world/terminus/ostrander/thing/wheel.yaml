@@ -5,7 +5,6 @@ data:
   shortDescription: wheel
   keywords: [wheel, helm, wheelhouse]
   register: definite
-  fixedInPlace: true
   longDescription: |
     A spoked wheel taller than a man in the wheelhouse window, and beside it the brass handle of the engine telegraph: AHEAD, STOP, ASTERN.
   _materialPath: /stuff/idea/material/wood/oak

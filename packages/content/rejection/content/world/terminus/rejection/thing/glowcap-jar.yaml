@@ -6,7 +6,7 @@
 # with the safety model — ground cannot kill, air can — and it is why the
 # jar is a purchase rather than a life-or-death dependency.
 #
-# ⚠ It does not go out at all. `PortableLight` defers fuel economy to the
+# ⚠ It does not go out at all. `ColdLight` defers fuel economy to the
 # combustion build, and Rejection needs no flame — which is precisely the
 # divergence the archetype's defaultless slot exists to permit.
 #
@@ -15,7 +15,7 @@
 # claim about a system nobody had written. The biological consumable is a
 # fungiculture build, not a line of prose — see
 # `docs/slates/world/authored-vs-procedural-slate.md`.
-class: /platform/thing/equipment/PortableLight
+class: /platform/thing/ColdLight
 data:
   shortDescription: stoppered jar of glowcap
   keywords: [jar, glowcap, lamp, light, stoppered]

@@ -9,7 +9,7 @@ import { ManualBuildController } from "@saxonberg/server/mud/platform/idea/cmd/c
 import type { CommandContext, CommandModel } from "@saxonberg/server/mud/api/command";
 import type { MqlManyResult, MqlOneResult } from "@saxonberg/server/mud/api/mql";
 import { Mml } from "@saxonberg/server/mud/api/mml";
-import Sheet, { type FlattenRefusal } from "../../../thing/Sheet";
+import GlassSheet, { type FlattenRefusal } from "../../../thing/GlassSheet";
 
 interface FlattenModel extends CommandModel {
   cylinder?: MqlOneResult;
@@ -20,7 +20,7 @@ export default class FlattenController extends ManualBuildController<FlattenMode
   async execute(model: FlattenModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
     const cyl = model.cylinder?.stuff ?? null;
-    if (!(cyl instanceof Sheet)) {
+    if (!(cyl instanceof GlassSheet)) {
       this.declineStep(context, FlattenController.refusalWords({ ok: false, reason: "not-a-cylinder" }), "no-cylinder");
       return;
     }

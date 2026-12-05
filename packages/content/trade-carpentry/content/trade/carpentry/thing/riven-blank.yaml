@@ -9,6 +9,7 @@
 # The row's own seasoning is the timber yard's: a blank bought off the
 # yard has stood a season. One a player rives off a fresh billet carries
 # the billet's greenness instead (the craft mint takes the greenest input).
+extends: /stuff/thing/riven-timber
 class: /trade/carpentry/thing/Blank
 data:
   shortDescription: riven blank
@@ -17,6 +18,5 @@ data:
     A split length of wood a little longer than a forearm, roughly squared by the froe, the grain running straight from one end to the other.
   _materialPath: /stuff/idea/material/wood/ash
   mass: 1.2
-  constructionForm: riven
   seasonedFraction: 1
   quantity: 1

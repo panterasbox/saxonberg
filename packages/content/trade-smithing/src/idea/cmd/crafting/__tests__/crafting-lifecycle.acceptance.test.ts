@@ -26,7 +26,7 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { RecipeKnowledge } from '@saxonberg/server/mud/lib/craft/RecipeKnowledge';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import Material from '@saxonberg/server/mud/lib/material/Material';
-import Stock from '../../../../thing/Stock';
+import BarStock from '../../../../thing/BarStock';
 import Casting from '@saxonberg/server/mud/platform/thing/MetalCasting';
 import Scrap from '@saxonberg/server/mud/platform/thing/Scrap';
 import Weapon from '@saxonberg/server/mud/platform/thing/equipment/Weapon';
@@ -103,7 +103,7 @@ describe('the crafting lifecycle — craft → wield → wear → sharpen → re
     ContainmentApi.move(makeTool('striking'), room);
     const anvil = makeTool('anvil');
     ContainmentApi.move(anvil, room);
-    const ingot = makeStuff(() => new Stock());
+    const ingot = makeStuff(() => new BarStock());
     ingot.setMass(Quantity.of(0.5, 'kg'));
     ingot.setMaterial(
       StuffApi.findByTemplatePath<Material>(IRON) as unknown as Material,

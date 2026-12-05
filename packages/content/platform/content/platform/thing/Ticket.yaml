@@ -8,6 +8,7 @@
 #
 # ⭐ Paper (paper build): a ticket is a sheet — it pulps in the wet and burns.
 # The rack reclaims by the owner stamp, never by the ticket.
+extends: /platform/thing/paper
 class: /platform/thing/Ticket
 data:
   shortDescription: coat-check ticket
@@ -17,11 +18,3 @@ data:
   mass: 0.001
   sized: true
   dryness: 0.95
-  charMaterialPath: /stuff/idea/material/organic/ash
-  reserves:
-    fuel:
-      capacityValue: 100
-      currentValue: 100
-      unit: "%"
-      theme: combustion
-      floorEffect: null

@@ -2,7 +2,7 @@
 # alkali out of the ash (potash D6). Heavier and darker than it went in,
 # and worthless to a soapmaker; a farmer would spread it (soil's missing
 # potassium reserve is that seam).
-class: /platform/thing/Good
+class: /trade/fuel/thing/Ash
 data:
   shortDescription: heap of spent ash
   keywords: ["spent ash", "spent ashes", heap, "heap of spent ash"]

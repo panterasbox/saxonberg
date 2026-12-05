@@ -4,6 +4,7 @@
 # left open ferments by itself (AC 15), and a sealed jar keeps forever.
 # That is one object and one mechanism, and the jar's lid is the whole of
 # the difference.
+extends: /stuff/thing/glazed-ware
 class: /platform/thing/Vat
 data:
   keywords: [jar, honey, pot]
@@ -15,10 +16,3 @@ data:
   interiorCapacity: 1
   mass: 0.8
   open: false
-  # ⭐ (ceramics S1, M6) A fused lead glaze — glossy, and (M7) it gives
-  # lead to anything acid kept in it, which nothing about it says.
-  coats:
-    inside:
-      - { material: /stuff/idea/material/glaze/lead, thicknessM: 0.0003, state: set }
-    outside:
-      - { material: /stuff/idea/material/glaze/lead, thicknessM: 0.0003, state: set }

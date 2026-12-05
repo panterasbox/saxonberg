@@ -1,6 +1,6 @@
 # The works' forge (test-world-lifecycle D2; the commons forge is the
 # exemplar). Cold until somebody lights it. ⚠ TEST-ONLY.
-class: /platform/thing/Forge
+class: /platform/thing/Firebox
 data:
   shortDescription: stone forge
   keywords: [stone, forge, hearth, furnace, bellows]

@@ -15,5 +15,4 @@ data:
     a great many animals have leaned into it.
   mass: 14
   feederKind: trough
-  interiorBulk: true
   interiorCapacity: 40

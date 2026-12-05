@@ -3,7 +3,7 @@
 # and a FLYWHEEL rather than an ornament: its mass and its width are what
 # decide how long a spin lasts. Friction-fitted on its shaft — no glue,
 # no peg — so it comes off in your hand.
-class: /platform/thing/Tool
+class: /platform/thing/Part
 data:
   keywords: [whorl, whorls, spindle-whorl, "spindle whorl"]
   shortDescription: slate spindle whorl
@@ -11,5 +11,4 @@ data:
     A disc of grey slate the width of a palm, ground round at the rim and
     bored through the centre, one face scratched with a ring of notches.
   mass: 0.15
-  capabilities: []
   _materialPath: /stuff/idea/material/rock/slate

@@ -8,13 +8,15 @@
  * not, and decides nothing about whose program you may run: the program's
  * pen does (`requiresProgram`), wherever you stand.
  *
- * A fixture: authored `fixedInPlace` on its row, propped by the room.
+ * A fixture: fixed in place by the class, propped by the room.
  */
 
 import Thing from '../../lib/stuff/Thing';
 import type { CommandContributions } from '../../api/command';
 
 export default class BroadcastDesk extends Thing {
+  public override fixedInPlace = true;
+
   /** The two views, to whoever is at the desk (D18). */
   static commandContributions: CommandContributions = {
     self: [],

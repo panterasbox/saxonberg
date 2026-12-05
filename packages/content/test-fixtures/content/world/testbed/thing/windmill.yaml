@@ -14,5 +14,4 @@ data:
   cutInMs: 3
   cutOutMs: 25
   rate: 0.04
-  fixedInPlace: true
   mass: 1200

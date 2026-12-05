@@ -8,17 +8,18 @@
 # they use. The fuel competition was already designed as part of the wood
 # contest: the charcoal burner and the smelter want the same cordwood.
 #
-# ⚠⚠ **An `Oven` row, and that is not laziness — it is the whole mechanism.**
-# `Oven` already composes `ContainerMixin`, so the pan goes **in** the hearth,
-# and `ThermalMixin.heatSourceK()` already reads a thing's container for a lit
-# furnace. So the brine in the pan reads the fire's temperature with no new
-# class, no new coupling and no new verb: `Evaporation` caps its heat term at
-# 373 K, which is why a hotter hearth boils faster and never faster than
-# boiling.
+# ⚠⚠ **A `Hearth` row, and that is the whole mechanism.** The pan stands
+# **on** the hearth (a hob's top), and `ThermalMixin.heatSourceK()` already
+# reads a thing's support for a lit furnace. So the brine in the pan reads the
+# fire's temperature with no new class, no new coupling and no new verb:
+# `Evaporation` caps its heat term at 373 K, which is why a hotter hearth
+# boils faster and never faster than boiling. A sealed bladder of bore gas
+# set on it is its fuel (the hob's rule).
+# (It was an `Oven` — a chamber the pan went in — until thing-rows W5.)
 #
 # ⭐ 450 K is deliberately modest — hot enough to boil hard, nowhere near a
 # kiln. A brine hearth cannot burn lime, and saying so costs one number.
-class: /platform/thing/Oven
+class: /platform/thing/Hearth
 data:
   shortDescription: brine hearth
   keywords: [hearth, "brine hearth", fire, furnace]

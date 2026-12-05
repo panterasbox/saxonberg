@@ -415,7 +415,7 @@ suite('⭐⭐ the room holds a state different from outside, at a cost', () => {
   });
 
   it('⭐ step 12 — a FORGE does not warm the works', async () => {
-    // The shipped rule, kept by composition: `Forge` does not compose
+    // The shipped rule, kept by composition: `Firebox` does not compose
     // `SpaceHeatingMixin`, and nothing anywhere asks "is this a forge".
     const said = await say(smith, 'feel here');
     expect(said).not.toMatch(/warm from .*forge/i);

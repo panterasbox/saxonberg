@@ -4,7 +4,7 @@
 # square into the streets round about. It was cast in the Rejection
 # foundry's pit, the founder says, and it shows: a crisp moulding round its
 # shoulder, and the town's arms a little soft where the loam slumped.
-class: /trade/smelting/thing/Bell
+class: /platform/thing/Bell
 data:
   shortDescription: curfew bell
   keywords: [bell, "curfew bell", "market bell"]

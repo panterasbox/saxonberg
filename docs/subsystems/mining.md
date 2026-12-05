@@ -557,7 +557,7 @@ lamps. `bulkSource: lamp-oil` would bind the oil and refuse the fungus;
 
 ⚠⚠ **The glowcap is a light, not a crop, and the word *cultivated* has
 been removed everywhere it appeared.** The fixture and the jar are
-`PortableLight`s: they do not grow, do not die and do not compose
+`ColdLight`s: they do not grow, do not die and do not compose
 `GrowingMixin`, and the fungus-farmer that earlier prose implied does not
 exist. The `light` slot is genuinely satisfied — 40 lux clears the
 archetype's 20 — so the divergence demonstration holds; what was fiction

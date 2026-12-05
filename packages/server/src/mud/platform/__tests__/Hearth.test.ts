@@ -10,7 +10,7 @@
  *
  * ⭐ And the difference is carried by **composition**, never by a guard.
  * Nothing anywhere asks *is this a forge*: `Hearth` and `Campfire`
- * compose `SpaceHeatingMixin`, `Forge`/`Oven`/`Kiln` do not, and the
+ * compose `SpaceHeatingMixin`, `Firebox`/`Oven`/`Kiln` do not, and the
  * envelope narrows a room's contents with `MixinApi.isSpaceHeating`.
  * The test that matters most in this file is the one that proves a lit
  * forge still changes nothing.
@@ -19,7 +19,7 @@
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import Hearth from '../thing/Hearth';
-import Forge from '../thing/Forge';
+import Firebox from '../thing/Firebox';
 import Oven from '../thing/Oven';
 import Campfire from '../thing/Campfire';
 import { MixinApi } from '../../api/mixin';
@@ -58,7 +58,7 @@ describe('⭐⭐ which fires warm a room, and which do not', () => {
   });
 
   it('⭐ a FORGE, an OVEN and a KILN do NOT — and no code asks which is which', () => {
-    const forge = makeStuff(() => fuelled(new Forge()));
+    const forge = makeStuff(() => fuelled(new Firebox()));
     const oven = makeStuff(() => fuelled(new Oven()));
     expect(MixinApi.isSpaceHeating(forge)).toBe(false);
     expect(MixinApi.isSpaceHeating(oven)).toBe(false);
@@ -118,7 +118,7 @@ describe('what a hearth IS, structurally', () => {
   it('burns like a domestic fire, not like a forge', () => {
     const h = hearth();
     h.ignite();
-    const forge = makeStuff(() => fuelled(new Forge()));
+    const forge = makeStuff(() => fuelled(new Firebox()));
     expect(h.getHeldTemperatureK()).toBeLessThan(
       forge.getHeldTemperatureK(),
     );

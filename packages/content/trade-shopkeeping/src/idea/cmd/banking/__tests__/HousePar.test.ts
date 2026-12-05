@@ -17,7 +17,7 @@ import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context
 import { CommandApi, type CommandContext } from '@saxonberg/server/mud/api/command';
 import { CommandDefinition } from '@saxonberg/server/mud/lib/command/CommandDefinition';
 import BusinessEntity from '@saxonberg/server/mud/platform/idea/Business';
-import Tablet from '@saxonberg/server/mud/platform/thing/Tablet';
+import Screen from '@saxonberg/server/mud/platform/thing/Screen';
 import { EmployedMixin } from '@saxonberg/server/mud/lib/employment/Employed';
 import { CommandGiverMixin } from '@saxonberg/server/mud/lib/command/CommandGiver';
 import { SensorMixin } from '@saxonberg/server/mud/lib/message/Sensor';
@@ -85,7 +85,7 @@ describe('`house par` — the shop keeps the sheet', () => {
     const dave = makeStuffAtPath(() => new Keeper(), DAVE);
     ContainmentApi.move(dave as never, loc as never);
     // The house app runs on a screen (display.md): the tablet in hand.
-    const tablet = makeStuff(() => new Tablet());
+    const tablet = makeStuff(() => new Screen());
     tablet.setPairing('held');
     ContainmentApi.move(tablet, dave as never);
     const run = (level: string, extra: Record<string, string> = {}) =>

@@ -773,3 +773,22 @@ Found while building seat duties; logged here for the Api pass, not fixed:
 8. **Refusal wording**: `JobApplyController`, `ClockController` and the `house` controllers still word refusals in
    code (`this.fail`); hiring's new refusals are reason rows, the old ones are not converted.
 
+
+## 8.8 Thing rows (2026-12-03) — [templates.md](../../subsystems/templates.md), [crafting.md](../../subsystems/crafting.md)
+
+1. **`fixedInPlace` carries three meanings under one predicate.** Eleven readers of
+   `isFixedInPlace()` ask three different questions: *can it be taken* (`GetController`,
+   `Carrying`, `Container`'s loose contents, `Bulkable`, mining's `Assaying`, `GotoController`),
+   *is it an anchor* (`Rope`, `BelayEngagement`: a fixed thing is something a rope ties to, so a
+   noticeboard and a byre became anchors when a bare `Thing` turned fixed), and *does it belong to
+   the hull* (`Ship`, `ShipWarren`). `Marked` reads it a fourth way (a fixed surface is written on
+   where it stands). The thing-rows build made more things fixed by a class default and so moved
+   every reader at once; a split (takeable · anchor · structural) would have let it move only the
+   first.
+2. **The recipe gather tells stock from goods by `isCrafted`, with three exceptions.**
+   `CraftingLogic`'s `isItemCandidate` takes a thing as raw stock when it is not a `Tool` and is
+   either not `Crafted` or is edible, a seasoning or meltable; `collectCandidate` puts every `Tool`
+   in the tool pool. So a class's composition decides whether it is a recipe input: a `Lump` (not
+   `Crafted`) is stock, a `Fuel` took `Graded` rather than `Crafted` so coal and logs stay inputs,
+   and a `Part` (`Crafted`, not a `Tool`) is neither stock nor a tool. *What may a recipe consume*
+   wants to be the thing's own answer, not a reading of which mixins it happens to wear.

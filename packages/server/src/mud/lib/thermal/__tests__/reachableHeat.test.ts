@@ -11,7 +11,7 @@ import { ThermalMixin } from '../Thermal';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import Good from '../../stuff/Good';
 import Place from '../../stuff/Place';
-import Forge from '../../../platform/thing/Forge';
+import Firebox from '../../../platform/thing/Firebox';
 import { FireApi } from '../../../api/fire';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
@@ -31,9 +31,9 @@ describe('reachableHeatK — the inert crafting seam', () => {
   beforeEach(() => installV1QuantityMarshallers());
   afterEach(() => StuffApi.clearAll());
 
-  function forge(heldK: number): Forge {
+  function forge(heldK: number): Firebox {
     return makeStuff(() => {
-      const f = new Forge();
+      const f = new Firebox();
       f.setBurnTemperatureK(heldK);
       chargeHot(f as unknown as Stuff & Burner, 40);
       return f;

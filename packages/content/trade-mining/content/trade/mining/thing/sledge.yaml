@@ -1,6 +1,6 @@
 # A sledge — two hands and a long swing, for breaking what the pick will
 # not.
-class: /platform/thing/Tool
+extends: /stuff/thing/sledge
 data:
   keywords: [sledge, sledgehammer, maul, long-hafted]
   shortDescription: long-hafted sledge
@@ -8,5 +8,4 @@ data:
     A heavy square head on a haft long enough to need both hands and
     most of the room.
   mass: 6.0
-  capabilities: ["striking"]
   _materialPath: /stuff/idea/material/element/iron

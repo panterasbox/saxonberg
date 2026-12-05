@@ -14,7 +14,6 @@ data:
   # dish in reach lands here instead of nowhere. Kind-matching is also
   # what stops it ever being claimed as a drink glass.
   category: pot
-  interiorBulk: true
   interiorCapacity: 4
   _materialPath: /stuff/idea/material/element/iron
   mass: 2.5

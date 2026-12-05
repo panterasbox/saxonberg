@@ -232,7 +232,7 @@ narrowings, zero affordance statics): put it on `Actor` and the binder
 accepts `hitch cart to canary`, moving the refusal from an honest arg
 gate to breakaway physics on a hill.
 
-The cart side is `Handcart = HaulableMixin(Vessel)` (`lib/equipment/`).
+The cart side is the kernel `Cart` (`platform/thing/Cart`, `Haulable(Postured(Slotted(Sealable(Vessel))))`); transport's `HaulageRig` extends it (thing-rows W7), so a wagon is a cart the road and a bulk hold were added to.
 
 ⚠ Draft beasts used **`HaulingCreature`** =
 `MountableMixin(PostRegistration(Character))` — *"a rideable creature
@@ -295,7 +295,7 @@ surfaces at move time. Validators `mustBeHaulable` / `mustBeHauler`.
   2 — reins; a tiller 1); `driveRefusal` gates the drive in
   `LocomotionLogic.canTraverseExit` after enablement.
 - **Riding in a cart is sitting in it** (D38): a `bed` posture slot on
-  `Handcart` and `HaulageRig` rows (`sit in cart`, `lie in cart`);
+  `Cart` and `HaulageRig` rows (`sit in cart`, `lie in cart`);
   the rider is in the cart's contents, fits by the cart's tape measure,
   adds to the draft, and is carried by the tow. See
   [posture.md](./posture.md).

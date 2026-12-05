@@ -10,7 +10,6 @@ data:
   keywords: [vial, antivenin, antivenom, stoppered, small]
   longDescription: >
     A small stoppered glass vial, its pale amber contents catching the light. A paper label reads ANTIVENIN in a careful hand.
-  interiorBulk: true
   interiorCapacity: 0.25
   interiorMaterial: /trade/medicine/idea/material/antivenin
   interiorAmount: 0.25

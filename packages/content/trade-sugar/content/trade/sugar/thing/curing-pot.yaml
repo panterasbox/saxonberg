@@ -1,6 +1,6 @@
 # A curing pot — a sugar cone stands on it point-down and its molasses
 # runs into it as the loaf sets (sugar D16).
-class: /trade/sugar/thing/CuringPot
+class: /platform/thing/Vat
 data:
   shortDescription: curing pot
   keywords: [pot, "curing pot", "molasses pot"]
@@ -9,3 +9,8 @@ data:
     cone, its inside black with molasses.
   _materialPath: /stuff/idea/material/ceramic/ceramic
   mass: 5
+  # What the retired `CuringPot` class set: a ten-litre pot that holds its
+  # molasses (a vat's top is what the cone stands on).
+  category: pot
+  interiorCapacity: 10
+  closure: liquidTight

@@ -40,7 +40,8 @@ inherits it visibly and one who must not says `{ remove:
   parched, drowsy hand drinks first.
 - `NPC.seeTo(kind)` dresses first (`dress()`: shivering → the warmest piece
   off the pegs the hand's SEAT names, `positions[].pegs`; sweating in a
-  borrowed piece → hang it back), then goes where the discomfort is
+  borrowed piece → hang it back — the pegs are a `Fitting` the pieces hang
+  `from`, read by `getPlaced()`, since thing-rows W4), then goes where the discomfort is
   answered and uses it **by the verbs a player uses** (`drink from`, `buy`,
   `eat`, `get`/`wear`/`remove`/`put`), so every record is the ordinary one.
   Answered nowhere: the discomfort stands.

@@ -3,7 +3,7 @@
 # ⭐ A cleaver without a block is a refusal that teaches: you cannot chop
 # through a backbone against nothing. The block is a separate argument and
 # the controller says which one is missing.
-class: /trade/cooking/thing/KitchenTool
+class: /platform/thing/KitchenTool
 data:
   shortDescription: cleaver
   keywords: [cleaver, chopper]
