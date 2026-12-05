@@ -53,7 +53,9 @@ Stuff
 
 `Creature` (`lib/creature/Creature.ts`) is **concrete** — a bare Creature
 is a valid non-agent body (a frog, a corpse, a simple animal). It
-composes `VitalsMixin` + `ReservedMixin` + the body mixins; `Character`
+composes `VitalsMixin` + `ReservedMixin` + the body mixins — among them
+`SleepRegulationMixin` (`lib/sleep/SleepRegulation.ts`, the `sleep` stock
+on its own clock; [sleep.md](./sleep.md)) beside `ThermalRegulationMixin`; `Character`
 extends it with the agency stack. The body/agency split is **sex (body)
 vs. gender/persona (social)**: `SexedMixin` (reads species biology) is on
 Creature; `GenderedMixin` (pronouns) + `PersonaMixin` are on Character.
@@ -92,6 +94,14 @@ interface Vitals {
   // Derived readouts — computed every call, NEVER stored/cached
   getConditionBand(): ConditionBand;             // healthy…critical…dead
   getConsciousness(): Consciousness;             // conscious/asleep/unconscious/dead (sleep.md)
+
+  // Sleep — the state and what wakes it (sleep.md)
+  doesSleep(): boolean;                          // the species' `sleeps`, and only a LIVING body
+  fallAsleep(): SleepAnswer;                     // refuses Stand unless sleepsStanding()
+  wake(cause: WakeCause, by?: Stuff): SleepAnswer;
+  rouse(s: SleepStimulus): boolean;              // does this stimulus wake it? then wakes
+  sleepsStanding(): boolean;                     // the species' habit, like doesSleep()
+  sleepWhere(): string | null;                   // 'asleep on the straw' · 'dozing'
 
   // Anatomy — resolves instance-delta → BodyPlan structure
   getParts(): ResolvedBodyPart[];
@@ -430,6 +440,25 @@ reconcile tail, beside `noticeGripLost`) speaks the cue and pokes the BODY
 row; `nextInterestingAt()` books NOW on an unnoted pain change and a
 `PAIN_REREAD_SEC` re-read while hurt or medicated. `operable()` answers the
 conscious `strain`. Full rules: [harm.md § Pain](./harm.md).
+
+### ⭐ `rouse` — the body decides what wakes it (organism-sleep D9)
+
+`wake(cause)` does it; **`rouse(stimulus)` asks whether a stimulus
+should**, and calls `wake` when it does. The sensor's sleeper branch
+(`Sensor.filterMessage`) only builds the `SleepStimulus` (`{ db, text,
+pace }`) from the frame it was about to drop; the species' habit
+(`SleepHabit.wakesTo`) answers: its own name (whole-word, at speaking
+volume) → `name`; a sound at a shout's source level → `disturbed`; an
+arrival at a walk or a run (`meta.pace`) → `disturbed`, but only for a
+**light** sleeper. A deep sleeper (every person, the wolf) wakes only to a
+name, a shout, a shake or harm. The name rule moved here from the sensor,
+generalized: a named pet answers to its name as a person does. Table:
+[sleep.md § Asleep](./sleep.md).
+
+⭐ **Only a living body sleeps** (organism-sleep, found by the drive):
+`doesSleep()` answers false for a body that `isLivingBody()` says is not,
+before it reads the species — a shade's species row may not be warm when
+its body is read, and the unread default gave the undead a night.
 
 ## Reserves
 

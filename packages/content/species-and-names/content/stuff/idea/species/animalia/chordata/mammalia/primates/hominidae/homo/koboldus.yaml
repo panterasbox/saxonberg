@@ -2,7 +2,7 @@
 # scaled; a draconic-kin warren-dweller, nocturnal and sharp-eyed in the
 # dark, runs a touch cool. NPC-first. See
 # docs/slates/world/species-expansion-slate.md.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/hominid
 data:
   illustration: species/koboldus.png
   binomial: Homo koboldus

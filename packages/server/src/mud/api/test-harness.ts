@@ -26,6 +26,7 @@ import {
   type GravityReport,
   type AfflictReport,
   type SoilReport,
+  type TireReport,
   type BodyReport,
   type BodyWoundReport,
   type DaylightPinReport,
@@ -46,6 +47,7 @@ export type {
   GravityReport,
   AfflictReport,
   SoilReport,
+  TireReport,
   BodyReport,
   BodyWoundReport,
   DaylightPinReport,
@@ -235,6 +237,19 @@ export class TestHarnessApi {
   public static soil(thing: string, kind: string, amount: number): Promise<SoilReport> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'soil', () =>
       logic().soil(thing, kind, amount), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ Tire a body (organism-sleep D19): set its `sleep` level to `pct`,
+   * bring its sleep current — so a body whose rule is now due settles at
+   * once — and ask a brained body for a beat. The `nourish` shape: one
+   * staged state, no wizard verb. `body` is named as {@link bodyReport}'s.
+   */
+  @TestOnly('In a test world, tire a body with the wire harness\u2019s tire() (POST /auth/test-tire).')
+  public static tire(body: string, pct: number): Promise<TireReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'tire', () =>
+      logic().tire(body, pct), { acting: { system: 'test-harness' } },
     );
   }
 

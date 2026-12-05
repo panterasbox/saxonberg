@@ -228,6 +228,19 @@ export interface Persistable {
    *   a holding's furnished room) answers `false`, and is refused there.
    */
   standsUpAlone(): boolean;
+
+  /**
+   * ⭐ The `cast:` line this body was minted for — `<host handle>/<part>`,
+   * the keyed prop's own key shape — stamped by the staging walk on a
+   * persistable cast clone. Transient: an unkept body is re-minted by its
+   * line at every boot. A body that comes to keep itself (a stray that
+   * becomes a kept animal) mints its key under it (`cast:<line>#<uuid>`),
+   * so the pinned record says which line it stands in for, and that line
+   * mints no second body beside it (organism-sleep finalize).
+   */
+  setCastLine(line: string): void;
+  /** See {@link setCastLine}; `null` when it was minted by no cast line. */
+  getCastLine(): string | null;
 }
 
 export function PersistableMixin<
@@ -340,6 +353,19 @@ export function PersistableMixin<
     /** See {@link Persistable.standsUpAlone}. Default: yes. */
     standsUpAlone(): boolean {
       return true;
+    }
+
+    /** Transient — the cast line this body was minted for (see {@link Persistable.setCastLine}). */
+    protected _castLine: string | null = null;
+
+    /** See {@link Persistable.setCastLine}. */
+    setCastLine(line: string): void {
+      this._castLine = line;
+    }
+
+    /** See {@link Persistable.getCastLine}. */
+    getCastLine(): string | null {
+      return this._castLine;
     }
 
     /**

@@ -86,8 +86,13 @@ describe('logout is a night', () => {
     n(a).wakeFromAbsence();
     expect(a.getPosture()).toBe('lie');
     expect(a.isSleeping()).toBe(false); // woken at the return
-    expect(pct(a, SLEEP_RESERVE_KEY)).toBeGreaterThan(60); // the floor rests at quality 1
-    expect(n(a)._nightLine).toMatch(/You slept badly — on the ground/);
+    // ⭐ The floor (1) at the night's heat: a unit world's air is the body's
+    // own 310 K, so the sleeper sweats — *too warm*, × 0.8 — and 8 h refill
+    // 12.5 %/h × 0.8 / 2 (the shipped bed) = 40 points: 20 → 60. (This read
+    // `> 60` and passed by the float noise of 480 sliced steps; organism-sleep
+    // integrates the night in one closed step, which lands on 60 exactly.)
+    expect(pct(a, SLEEP_RESERVE_KEY)).toBeCloseTo(60, 6);
+    expect(n(a)._nightLine).toMatch(/You slept badly — on the ground, too warm/);
     expect(n(a)._leftAtS).toBe(now);
   });
 
@@ -133,8 +138,9 @@ describe('logout is a night', () => {
     n(a).settleToLeaving();
     now += 10 * 60; // back ten minutes after the retire
     n(a).wakeFromAbsence();
-    // A full night's refill (8 h at the floor's quality), not ten minutes'.
-    expect(pct(a, SLEEP_RESERVE_KEY)).toBeGreaterThan(60);
+    // A full night's refill (8 h at the floor's quality, × 0.8 too warm, as
+    // above: 20 → 60), not ten minutes' (≈ 20.8).
+    expect(pct(a, SLEEP_RESERVE_KEY)).toBeCloseTo(60, 6);
   });
 
   it("⭐ off stage is a night too (an NPC's return): slept elsewhere in a bed, woken where it stands", () => {

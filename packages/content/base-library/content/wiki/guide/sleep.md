@@ -35,9 +35,12 @@ you wake.
 
 - when someone shakes you (`wake <you>`);
 - when someone says your name aloud (a whisper won't do it);
+- when someone shouts nearby — a shout from the next room carries less,
+  and may not;
 - when you're hurt.
 
-A quiet room won't wake you, and neither will a poison working slowly.
+A quiet room won't wake you, and neither will ordinary talk, footsteps,
+or a poison working slowly. See `help sleep` and `help wake`.
 
 ## A good night {#rest}
 
@@ -75,5 +78,42 @@ from the moment you dropped.
 
 ## Not everyone sleeps {#others}
 
-Some bodies don't sleep at all, a construct for one. They are never
-tired, and `sleep` just tells them so.
+Some bodies don't sleep at all: a construct, and a shade (the dead
+walking on without a living body). They are never tired, and `sleep`
+just tells them so.
+
+## Animals sleep too {#animals}
+
+Every animal that sleeps does it on its own kind's clock, without
+anyone telling it to. A dog or a horse is up by day and sleeps at night;
+a frog is the other way round; a cat or a wolf is about at dawn and dusk
+and naps through the rest; a whale keeps no daily rhythm at all and
+sleeps when it is tired. How much a kind sleeps is its own: a cat sleeps
+most of the day in short naps, a horse only a few short hours. An animal
+lies down where its kind beds — a cat or a dog in straw or a basket if
+there is some where it is, a wolf in bracken — and otherwise where it
+stands. `look` shows it: *asleep on the straw*.
+
+**What wakes it** depends on how lightly its kind sleeps:
+
+- a **light sleeper** (most animals, a dog, a cat) wakes when someone
+  walks or runs into its place. `sneak` in and it sleeps on (see
+  `help sneak`);
+- a **deep sleeper** (a wolf, a whale, and every person) sleeps through
+  footsteps. It takes a shout, a shake (`wake <animal>`) or a hurt;
+- a **pet** you have named wakes to its name said aloud, as you do.
+
+An animal asleep doesn't see you, follow you or beg, and it wakes by
+itself when it has slept enough.
+
+**Working animals.** A horse, a mule or a pit pony can doze on its feet,
+so in the shafts or with a rider it dozes standing rather than lying
+down — and it wakes the moment it is driven, ridden or led on. Out of
+harness and properly tired, it lies down. An ox can't sleep standing, so
+hitched it stays awake.
+
+**People in town** sleep too. Someone whose work sends them home at the
+end of a shift sleeps there, out of sight; someone who never leaves —
+a lookout, a porter with nowhere else — goes to a bed they may use, or
+lies down where they are, and you can see them asleep. A watchman on
+watch stays up through it, and looks it.

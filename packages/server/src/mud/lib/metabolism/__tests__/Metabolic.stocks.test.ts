@@ -23,7 +23,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Creature } from '../../creature/Creature';
 import Material from '../../material/Material';
 import Food from '../../../platform/idea/material/Food';
-import { BIOLOGICAL_RESERVE_KEYS, Reserve } from '../../reserve/Reserved';
+import { BIOLOGICAL_RESERVE_KEYS, Reserve, SLEEP_RESERVE_KEY } from '../../reserve/Reserved';
 import { METABOLIC_DEFAULTS } from '../Metabolic';
 import { StuffApi } from '../../../api/stuff';
 import { AppApi } from '../../../api/app';
@@ -97,8 +97,9 @@ describe('the slow stocks — five more reserves on the metabolism clock', () =>
 
   it('⭐ every living body installs all nine, biological, at their seeds', () => {
     const c = makeStuff(() => new Creature());
+    // …and the `sleep` reserve every body carries (organism-sleep D1).
     expect([...c.getReserves().keys()].sort()).toEqual(
-      [...BIOLOGICAL_RESERVE_KEYS].sort(),
+      [...BIOLOGICAL_RESERVE_KEYS, SLEEP_RESERVE_KEY].sort(),
     );
     expect(c.getLean().current.rawValue()).toBe(50);
     expect(c.getProtein().current.rawValue()).toBe(50);

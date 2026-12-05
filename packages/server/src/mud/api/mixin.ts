@@ -137,6 +137,7 @@ import type { Exerting } from '../lib/exertion/Exerting';
 import type { Thermal } from '../lib/thermal/Thermal';
 import type { Launcher } from '../lib/combat/Launcher';
 import type { ThermalRegulation } from '../lib/thermal/ThermalRegulation';
+import type { SleepRegulation } from '../lib/sleep/SleepRegulation';
 import type { Wet } from '../lib/wetness/Wet';
 import type { Fresh } from '../lib/material/Freshness';
 import type { Dosed } from '../lib/thermal/ThermalDose';
@@ -1701,6 +1702,16 @@ export class MixinApi {
     obj: Stuff,
   ): obj is Stuff & ThermalRegulation {
     return this.hasMixin(obj, Mixins.ThermalRegulation);
+  }
+
+  /**
+   * A body that carries sleep pressure on its own clock (organism-sleep) —
+   * the `sleep` stock's level, its alarm and its rule.
+   */
+  public static isSleepRegulation(
+    obj: Stuff,
+  ): obj is Stuff & SleepRegulation {
+    return this.hasMixin(obj, Mixins.SleepRegulation);
   }
 
   public static isWet(obj: Stuff): obj is Stuff & Wet {

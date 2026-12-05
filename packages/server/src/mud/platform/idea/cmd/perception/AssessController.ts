@@ -113,13 +113,20 @@ export default class AssessController extends CommandController<AssessModel> {
     // a novice sees the body-condition line above and nothing more. The
     // BMI itself is derived on the body (`Creature.bodyMassIndexBand`)
     // and rendered nowhere.
-    if ((medBand === 'competent' || precise) && target instanceof Creature) {
-      const who = isSelf ? 'You are' : `${target.getPresentation()} is`;
-      blocks.push(
-        Mml.fromMarkup(
-          `${Mml.escape(who)} ${Mml.escape(BMI_PHRASE[target.bodyMassIndexBand()])}.`
-        ).toString(),
-      );
+    if (target instanceof Creature) {
+      if (medBand === 'competent' || precise) {
+        const who = isSelf ? 'You are' : `${target.getPresentation()} is`;
+        blocks.push(
+          Mml.fromMarkup(
+            `${Mml.escape(who)} ${Mml.escape(BMI_PHRASE[target.bodyMassIndexBand()])}.`
+          ).toString(),
+        );
+      }
+      // ⭐ How tired another body looks (organism-sleep G2): the word alone,
+      // for any assessor. `SleepRegulation.sleepinessBand` reads the sleep stock
+      // and never an animal's metabolism. Yourself: the BODY row says it.
+      const tired = isSelf ? 'none' : target.sleepinessBand();
+      if (tired !== 'none') blocks.push(Mml.escape(`${target.getPresentation()} is ${tired}.`));
     }
 
     // The dying readout. Competence buys INFORMATION, never outcomes: a

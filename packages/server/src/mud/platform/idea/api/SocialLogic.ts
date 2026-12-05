@@ -522,7 +522,12 @@ function nameMml(_viewer: Stuff, occ: Stuff, color?: PaletteToken): Mml {
   const name = Mml.actor(occ, { form: 'presence', ...(color ? { color } : {}) });
   // ⭐ "Mara, seated on a bar stool" — the seat is its own link (owner,
   // 2026-11-01). Read from the body's real posture, never authored.
-  const rest = MixinApi.isPosed(occ) ? occ.currentRest() : null;
+  //
+  // ⚠ A SLEEPER's rest is the presence form's to say (organism-sleep W3:
+  // `RecognitionLogic.decorate` appends `sleepWhere()` — *asleep on the
+  // straw*, *dozing*). Saying it here too read every sleeper twice.
+  const asleep = MixinApi.isVitals(occ) && occ.sleepWhere() !== null;
+  const rest = !asleep && MixinApi.isPosed(occ) ? occ.currentRest() : null;
   return rest ? Mml.compose`${name}, ${rest.phrase} ${Mml.thing(rest.host)}` : name;
 }
 
