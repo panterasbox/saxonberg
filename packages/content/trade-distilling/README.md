@@ -2,7 +2,7 @@
 
 The distilling trade — a **capability** pack (it ships `src/`).
 
-- `src/thing/SpiritBottle.ts` — `/platform/thing/Bottle` with the spirits
+- `src/thing/SpiritBottle.ts` — `/platform/thing/Package` with the spirits
   preset (0.75 L, sealed, `spirit` keyword). Every floor row is a row over
   it.
 - `src/thing/Still.ts` — the distiller's station: the furnace family's

@@ -31,7 +31,7 @@ import { ToolMixin } from '@saxonberg/server/mud/lib/craft/Tool';
 import MillController from '../idea/cmd/milling/MillController';
 import Material from '@saxonberg/server/mud/lib/material/Material';
 import Food from '@saxonberg/server/mud/platform/idea/material/Food';
-import Sack from '@saxonberg/server/mud/platform/thing/Sack';
+import Package from '@saxonberg/server/mud/platform/thing/Package';
 import Crop from '@saxonberg/server/mud/platform/thing/Crop';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import Good from '@saxonberg/server/mud/lib/stuff/Good';
@@ -238,10 +238,22 @@ function refusal(c: CommandContext): string | null {
   return found?.reason ?? null;
 }
 
-function sacksIn(where: Stuff): Sack[] {
+function sacksIn(where: Stuff): Package[] {
   return (where as unknown as { getContents(): Stuff[] })
     .getContents()
-    .filter((s): s is Sack => s instanceof Sack);
+    .filter((s): s is Package => s instanceof Package);
+}
+
+/**
+ * A sack as the milling rows author one: a `Package` of the `sack` kind,
+ * twenty-five litres (thing-rows W4 — it was the retired `Sack` class).
+ */
+function sackRow(): Package {
+  const s = new Package();
+  s.setCategory('sack');
+  s.setInteriorCapacity(Quantity.of(25, 'L'));
+  s.setMass(Quantity.of(0.4, 'kg'));
+  return s;
 }
 
 /**
@@ -285,15 +297,10 @@ beforeEach(async () => {
     [FLOUR_SACK, FLOUR],
     [BRAN_SACK, BRAN],
   ] as const) {
-    makeStuffAtPath(() => {
-      const s = new Sack();
-      s.setMass(Quantity.of(0.4, 'kg'));
-      return s;
-    }, path);
+    makeStuffAtPath(() => sackRow(), path);
   }
   vi.spyOn(StuffApi, 'clone').mockImplementation(async (path: string) => {
-    const s = makeStuff(() => new Sack());
-    s.setMass(Quantity.of(0.4, 'kg'));
+    const s = makeStuff(() => sackRow());
     (s as unknown as { __rowPath: string }).__rowPath = path;
     return s as never;
   });
@@ -333,12 +340,18 @@ describe('the rows author what the trade needs', () => {
     expect(JSON.stringify(m.capabilities)).toContain('fine');
   });
 
-  it('the sacks are `Sack`s — grade on the holder, not the matter', () => {
-    for (const f of ['flour-sack', 'bran-sack', 'grist-sack', 'toll-bin']) {
-      expect(row(join(ROWS, 'thing', `${f}.yaml`)).__class).toBe(
-        '/platform/thing/Sack',
-      );
+  it('the sacks are sacks — packages of the `sack` kind; the toll bin is a bin', () => {
+    for (const f of ['flour-sack', 'bran-sack', 'grist-sack']) {
+      const doc = YAML.parse(readFileSync(join(ROWS, 'thing', `${f}.yaml`), 'utf-8')) as {
+        extends?: string;
+        data?: Record<string, unknown>;
+      };
+      expect(doc.extends).toBe('/stuff/thing/sack');
+      expect(doc.data?.shape).toBe('flexible');
+      expect(doc.data?.interiorCapacity).toBe(25);
     }
+    // ⭐ The toll bin is an open oak bin by the stairs, not a sack.
+    expect(row(join(ROWS, 'thing', 'toll-bin.yaml')).__class).toBe('/platform/thing/Receptacle');
   });
 
   it('⭐ four materials: one flour per CEREAL, none per band', () => {
@@ -465,6 +478,48 @@ describe('the grind itself', () => {
     }
     // The input is gone — conservation, not duplication.
     expect(sack.isDestroyed()).toBe(true);
+  });
+
+  // ⭐ (thing-rows W4, D6) The product vessel is a `Package` now, and a
+  // package starts SHUT. The stones fill it anyway: a bulk transfer does
+  // not read the lid (G1 — closed means sealed to look, smell and gas).
+  it('⭐ the quern fills a flour sack that starts shut', async () => {
+    const q = quern();
+    await ContainmentApi.move(q as never, room as never);
+    const sack = cropSack(WHEAT, 5, 'fine');
+    await ContainmentApi.move(sack as never, room as never);
+    await mill(sack, 0.72, q);
+    SchedulerApi.complete(actor.getEngagements()[0]!);
+    await new Promise((r) => setTimeout(r, 0));
+
+    const flour = sacksIn(room).find(
+      (s) => BulkableApi.slotFor(s, undefined)!.getMaterial()?.getTemplatePath() === FLOUR,
+    )!;
+    expect(flour.isOpen()).toBe(false);
+    expect(BulkableApi.slotFor(flour, undefined)!.getAmount().rawValue()).toBeGreaterThan(0);
+  });
+
+  it('⭐ the grist mill fills a flour sack that starts shut', async () => {
+    const m = waterMill();
+    await ContainmentApi.move(m as never, room as never);
+    const wheel = makeStuff(() => new FakeWheel());
+    await ContainmentApi.move(wheel as never, room as never);
+    m._setCachedPowerW(40000);
+    const sack = cropSack(WHEAT, 5, 'fine');
+    await ContainmentApi.move(sack as never, room as never);
+    expect(refusal(await mill(sack, 0.75, m))).toBeNull();
+    // The river grinds on its own clock: run the clock past the landing.
+    const due = m.getPendingGrind()!.dueAtS;
+    WorldClockApi._advanceForTesting((due - WorldClockApi.getNow().rawValue() + 1) * 1000);
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+
+    const flour = sacksIn(room).find(
+      (s) => BulkableApi.slotFor(s, undefined)!.getMaterial()?.getTemplatePath() === FLOUR,
+    )!;
+    expect(flour).toBeDefined();
+    expect(flour.isOpen()).toBe(false);
+    expect(BulkableApi.slotFor(flour, undefined)!.getAmount().rawValue()).toBeGreaterThan(0);
   });
 
   it('poor grain makes poor flour — the quern floors nothing', async () => {
@@ -667,7 +722,7 @@ describe('⭐⭐⭐ the extraction is continuous, and that is the whole design',
   });
 });
 
-function payloadOf(s: Sack): string {
+function payloadOf(s: Package): string {
   const slot = BulkableApi.slotFor(s, undefined)!;
   const p = slot.getPayload();
   return JSON.stringify({

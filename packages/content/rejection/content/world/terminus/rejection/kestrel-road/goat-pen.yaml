@@ -20,7 +20,6 @@ data:
   _address: terminus/rejection/road/goat-pen
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 24000
-  ambientColorTemperature: 5700
   longDescription: |
     A rough fold of hurdles and spoil-stone against the outside of the yard wall, with a lean-to roof of corrugated iron at one end. The ground inside is bare and trodden and smells of goat. Whatever grew here has been eaten, and so has most of the hurdle nearest the gate.
 

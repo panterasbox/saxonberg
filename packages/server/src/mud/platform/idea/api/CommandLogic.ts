@@ -5071,6 +5071,23 @@ function applyContainmentDeltaImpl(
         for (const inner of direct.getContents()) siblings.push(inner);
       }
     }
+    // ⭐ What hangs in the room you stand in, too (the thing-rows walk): a
+    // fixture is not in `getContents()`, so a lantern on its hook afforded
+    // nothing — and once a lantern burns out (G2) the dive shop's could not
+    // be lit again, `light lantern` answering *I don't understand*, where
+    // the parser could name it all along. Not across an exit: a lamp next
+    // door is not an agent.
+    //
+    // ⚠ Only a fixture somebody OPERATES — never the room's own fabric
+    // (`isFixedInPlace`): every room's minted floor is a Bulkable and a pipe
+    // run an assembly, and through this walk they offered `fill`, `pour`,
+    // `drink`, `repair` … in every room in the realm, to a hand holding
+    // nothing those verbs could use. See {@link offersPeers}.
+    if (!remote && MixinApi.isAdornable(scope)) {
+      for (const fixture of scope.getFixtures()) {
+        if (offersPeers(fixture)) siblings.push(fixture);
+      }
+    }
     for (const sibling of siblings) {
       if (moved.includes(sibling)) continue;
 
@@ -5084,12 +5101,26 @@ function applyContainmentDeltaImpl(
       if (!MixinApi.isCommandGiver(sibling)) continue;
       for (const m of moved) {
         if (remote && !m.isAgent()) continue;
+        if (!offersPeers(m)) continue;
         const mine = collectBucketDefs(m.constructor, 'peers');
         if (mine.length === 0) continue;
         (sibling as Stuff & CommandGiver).pushCommandSource(m, 'peers', mine);
       }
     }
   }
+}
+
+/**
+ * Does `s` offer its `peers` verbs sideways? Everything does except a
+ * HUNG fixture that is fixed in place — the room's own fabric (its floor,
+ * a pipe run), as against a lantern or a sconce somebody hung and lights.
+ * A fixture reaches its room's people only through the fixture arm of the
+ * peers walk (it is not in `getContents()`), and fabric is not something
+ * a person operates.
+ */
+function offersPeers(s: Stuff): boolean {
+  if (!MixinApi.isAdornment(s) || s.getAdornedTo() === null) return true;
+  return !(MixinApi.isContainable(s) && s.isFixedInPlace());
 }
 
 function applyShadowDeltaImpl(

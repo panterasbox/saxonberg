@@ -74,6 +74,8 @@ import type {
   HydrateOutcome,
 } from '../../lib/persistence/PersistenceSlice';
 import type { Stuff } from '../../lib/stuff/Stuff';
+import type Exit from '../../lib/boundary/Exit';
+import type { TraversalGuard } from '../../lib/boundary/Exit';
 
 // ⭐ It carries (size and carrying W8): no hands, a pack saddle with
 // `from` — panniers hang, and tack handed to it is put on.
@@ -101,6 +103,29 @@ export class DraftAnimal extends DraftAnimalBase {
       // ⚠ Never throw: a throw unregisters the half-built beast.
       return { status: 'unreachable', reason: String(err) };
     }
+  }
+
+  /**
+   * ⭐ Never lies down in harness (organism-sleep D11): not while hitched
+   * to a cart or with somebody on its back. A standing kind dozes in the
+   * shafts; a lying kind stays awake.
+   */
+  public override mayLieDown(): boolean {
+    if (this.isHitched() || this.getMountOccupant() !== null) return false;
+    return super.mayLieDown();
+  }
+
+  /**
+   * @hook ⭐ **Made to go, it wakes first** (organism-sleep finalize). It
+   * may doze on its feet in the shafts or under a rider (D11), but nothing
+   * pulls or carries asleep: when it is made to cross — ridden, driven, led
+   * — it wakes (`disturbed`: *"the horse wakes"*), then goes. Here, on the
+   * class that owns the harness, so no caller asks what it is moving. Its
+   * balk at a floor that will not bear it (`Beast`) still has its say.
+   */
+  public override beforeTraverse(via: Exit): TraversalGuard {
+    if (this.isSleeping() && this.getConsciousness() === 'asleep') this.wake('disturbed');
+    return super.beforeTraverse(via);
   }
 }
 

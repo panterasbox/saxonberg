@@ -7,6 +7,5 @@ data:
   longDescription: >-
     A brick channel along the foot of the stalls, swilled twice a day and never
     quite clean.
-  fixedInPlace: true
   _materialPath: /world/terminus/hearts-delight/idea/material/byre-muck
   mass: 200

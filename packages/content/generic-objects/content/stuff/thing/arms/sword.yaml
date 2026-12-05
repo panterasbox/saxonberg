@@ -10,7 +10,7 @@
 # metal a particular one is made of, so it does not say — the shape is
 # the row's and the metal is the instance's, and `analyze weapon` is
 # where you find out.
-class: /platform/thing/equipment/Weapon
+extends: /stuff/thing/blade-weapon
 data:
   shortDescription: arming sword
   keywords: [sword, arming]
@@ -20,15 +20,12 @@ data:
     breaks a guard like a hammer — it parries, ripostes, and rewards a
     fighter who reads the exchange.
   _materialPath: /stuff/idea/material/alloy/steel
-  constructionForm: bladed
   gradeBand: fine
   # The balanced generalist — near-neutral mass (medium tempo/poise), medium
   # reach, and a good crossguard (parries + ripostes). One-handed, so it
   # pairs with a shield, a sidearm, or an off-hand dagger.
   mass: 1.0
   length: 0.9
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": ["hand:right"]
   # ⭐ An arming sword is the blades practice itself.
   exercises: [blades]
   # ⭐ A sword is FOUR parts (repair D17): the blade (where a name lives),

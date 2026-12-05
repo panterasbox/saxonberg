@@ -54,7 +54,7 @@ import { MixinApi } from "../../../../api/mixin";
 import { StuffApi } from "../../../../api/stuff";
 import type { Stuff } from "../../../../lib/stuff/Stuff";
 import { GovernmentApi } from "../../../../api/government";
-import { BankingApi, Money } from "../../../../api/banking";
+import { BankingApi } from "../../../../api/banking";
 import { ExpanseApi } from "../../../../api/expanse";
 import Ship from "../../Ship";
 import ShipRegister, { type ShipEntry } from "../../ShipRegister";
@@ -333,23 +333,24 @@ export default class TitleTransferController extends TitleControllerBase<Transfe
           "not-a-holder",
         );
       }
-      const accepted = await this.ask(holder, `Sell ${n} of your shares in the ${entry.name} to ${giver.getPresentation()} for ${price}?`);
+      const priceWords = BankingApi.money(price).render();
+      const accepted = await this.ask(holder, `Sell ${n} of your shares in the ${entry.name} to ${giver.getPresentation()} for ${priceWords}?`);
       if (accepted === null) return this.fail(context, `${holder.getPresentation()} must be online to sell shares.`, "holder-offline");
       if (!accepted) return this.fail(context, `${holder.getPresentation()} will not sell.`, "declined");
-      const consented = await this.consents(context, table, seller, `${seller.name} sells ${n} shares in the ${entry.name} to ${buyer.name} for ${price}. Do you consent?`);
+      const consented = await this.consents(context, table, seller, `${seller.name} sells ${n} shares in the ${entry.name} to ${buyer.name} for ${priceWords}. Do you consent?`);
       if (consented === null) return;
       const moved = await table.sellUnits({
         seller,
         buyer,
         units: n,
-        priceMinor: price,
+        priceMinor: BankingApi.money(price).minor,
         reason: `${n} shares of the ${entry.name}`,
         consentedBy: consented,
       });
       if (!moved.ok) return this.refused(context, moved);
       await ship?.refreshOwners();
-      this.send(context, Mml.compose`\nYou buy ${String(n)} of the ${entry.name}'s shares from ${Mml.actor(holder)} for ${Money.of(price, BankingApi.compactCurrency()).render()}. ${this.ownersWords(moved)}\n`);
-      this.tellOther(holder, `${giver.getPresentation()} buys ${n} of your shares in the ${entry.name} for ${price}.`);
+      this.send(context, Mml.compose`\nYou buy ${String(n)} of the ${entry.name}'s shares from ${Mml.actor(holder)} for ${priceWords}. ${this.ownersWords(moved)}\n`);
+      this.tellOther(holder, `${giver.getPresentation()} buys ${n} of your shares in the ${entry.name} for ${priceWords}.`);
       return;
     }
 

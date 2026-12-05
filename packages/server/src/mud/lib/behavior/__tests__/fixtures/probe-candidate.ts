@@ -23,6 +23,8 @@ export interface CandidateDial {
   ran: string[];
   /** every free-form emote the host emitted, in order. */
   said: string[];
+  /** the reason per brain label, when a test changes it; absent ⇒ the stock line. */
+  because?: Record<string, string>;
 }
 
 const g = globalThis as unknown as { __candidateDial?: CandidateDial };
@@ -53,7 +55,7 @@ function make(
 
     static urgency(_ctx: BrainContext): Urgency {
       const band = dial().bands[label] ?? 'idle';
-      return new Urgency(band, `is minded to ${label}`);
+      return new Urgency(band, dial().because?.[label] ?? `is minded to ${label}`);
     }
 
     static act(_ctx: BrainContext): void {

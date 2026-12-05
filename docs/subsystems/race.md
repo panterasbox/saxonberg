@@ -87,8 +87,9 @@ follow-on builds:
   composition (muscle / bone / flesh masses), the model layer for
   anatomy and the deferred strength substrate. See
   [vitals.md § Anatomy](./vitals.md). Genetics, per-individual feature
-  mixins, polymorph, sleep/circadian, aging, character-creation UI
-  remain deferred.
+  mixins, polymorph, aging, character-creation UI remain deferred
+  (sleep and the circadian rhythm shipped — § the species fields below,
+  [sleep.md](./sleep.md)).
 
 `OrganismMixin` (and Vitals / Reserved / anatomy) now compose at the
 **`Creature`** layer — the body class between `Agent` and `Character`
@@ -547,7 +548,24 @@ sessile plan is the stand-in for organisms with no agency anatomy
   report about a body that weighed nothing. `Species.authoredMass.test.ts`
   now reads it from the reader's end — every shipped animal species must
   arrive at a real mass by some route.
-- `circadianBand`
+- `circadianBand` — `diurnal · nocturnal · crepuscular · cathemeral ·
+  aperiodic`: when the kind is active, read by the sleep pressure's drain
+  and by the rule that puts a body to sleep (`SleepHabit.phaseAt`).
+- ⭐ **How a kind sleeps** (organism-sleep, 2026-12) — `sleeps` (default
+  true; the construct and the shade say false), `sleepNeed` (hours a day),
+  `sleepBout` (hours one sleep lasts), `sleepsStanding`, `sleepDepth`
+  (`light` · `deep`) and `cover` (the words of what it beds down in),
+  read together through `Species.getSleepHabit()` → a `SleepHabit` value
+  (null when it does not sleep). Every one is optional and inherited: an
+  animal species row `extends:` one of seven abstract **kind** rows,
+  `/stuff/idea/species/kind/{mammal, hominid, bird, fish, amphibian,
+  arthropod, cetacean}`, which state the class defaults (`abstract: true`
+  rows of the `Species` class — no new class, no clade tier: a kind is
+  not under a kingdom, so the clade path-walk finds none there and no
+  body's `_speciesPath` names one). A species then states only what is
+  its own (the wolf: `sleepDepth: deep`, `cover: [bracken, den]`). A typo
+  throws at the setter. What the values mean, and the rule they feed:
+  [sleep.md § How a kind sleeps](./sleep.md).
 - `diet` (DietApi-deferred)
 - `visionProfile` — flat 3-scalar record consumed by `VisionModality`
 - **the combat vocabulary** (`@authorable`, the combat-hooks build):
@@ -1125,7 +1143,7 @@ replacement of singletons.
   `Material.density` (`Quantity<'kg/m³'>`), `Material.molarMass`
   (`Quantity<'g/mol'>`), `TangibleMixin.mass` (`Quantity<'kg'>`).
 - [roadmap.md](../roadmap.md) — v1-deferred work (death/resurrection
-  flow, DietApi, tissue authoring at the Detail level, sleep,
+  flow, DietApi, tissue authoring at the Detail level,
   polymorph, genetics, character-creation UI). Each will land with
   its own fresh slate when the build starts.
 

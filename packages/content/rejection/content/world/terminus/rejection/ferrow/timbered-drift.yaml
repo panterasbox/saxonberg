@@ -42,6 +42,9 @@ data:
     # ⭐ It ships UNLIT and there is one. It is not sold anywhere this
     # build; a lamp room with a rack of them is the mining trade's.
     - /trade/mining/thing/safety-lamp
+    # ⭐ the pit pony's bedding (organism-sleep W5): an animal beds down in its
+    # kind's cover, and `straw` is a cover word its species names.
+    - /stuff/thing/fixture/straw-bedding
   # ⭐ The archetype's `haulage` and `air` slots, BOUND — and both are
   # `presence` needs, so what satisfies them is simply a thing of that
   # kind standing here. The bird's silence is the only free reading of

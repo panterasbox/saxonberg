@@ -6,14 +6,14 @@
  *   Placing → Detailed → Thing
  */
 
-import Good from '@saxonberg/server/mud/lib/stuff/Good';
-import { PlacingMixin } from '@saxonberg/server/mud/lib/spatial/Placing';
+import Fitting from '@saxonberg/server/mud/platform/thing/Fitting';
 import type { CommandContributions } from '@saxonberg/server/mud/api/command';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 
-const DeskBase = PlacingMixin(Good);
-
-export default class Desk extends DeskBase {
+// ⭐ A `Fitting` (thing-rows W7): a work surface that is part of the room —
+// fixed in place, as every fitting is. Same composition as before
+// (`PlacingMixin(Good)`), so a live dorm record restores unchanged (D4).
+export default class Desk extends Fitting {
   static fieldMeta: FieldMeta = {};
 
   /**

@@ -1,5 +1,8 @@
 # The hayloft — up the barn's turning stair (size and carrying W6, drive
 # 11). Open to the sky where the roof has gone.
+# Stone walls still standing; the roof is gone, so the sky looks in
+# (construction.md: the place says what it is made of).
+extends: /stuff/place/stone-steading
 class: /platform/place/Locale
 data:
   shortDescription: hayloft
@@ -8,10 +11,6 @@ data:
   _address: last-counted-mile/steading-loft
   coords: { x: 0, y: -1, z: 1 }
   _biomePath: /stuff/idea/biome/outdoor/baseline
-  # Stone walls still standing; the roof is gone, so the sky looks in
-  # (construction.md: the place says what it is made of).
-  enclosure: { material: /stuff/idea/material/rock/granite, thicknessM: 0.45 }
-  roof: none
   longDescription: |
     A floor of wide boards under rafters with the sky between them. Some of the boards are sound and some are not, and the old hay has gone grey and flat.
 

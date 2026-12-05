@@ -15,8 +15,8 @@
 class: /world/lounge/place/Lounge
 data:
   warren: /world/lounge/idea/warren
-  shortDescription: lounge
-  keywords: [lounge]
+  shortDescription: Pantera's Box Lounge
+  keywords: [lounge, pantera's, box]
   register: definite
   illustration: location/lounge.png
   longDescription: |

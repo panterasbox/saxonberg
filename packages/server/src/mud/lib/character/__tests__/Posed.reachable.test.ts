@@ -25,15 +25,15 @@ import { MixinApi } from "../../../api/mixin";
 import { Mixins } from "../../mixin";
 import Good from "../../stuff/Good";
 import { StuffApi } from "../../../api/stuff";
-import PosturedChair from "../../../platform/thing/Chair";
+import PosturedFurniture from "../../../platform/thing/Furniture";
 import { makeStuffAtPath } from "../../security/__tests__/test-setup";
 import type { Stuff } from "../../stuff/Stuff";
 import type { Slotted } from "../../slot/Slotted";
 import type { Slottable } from "../../slot/Slottable";
 
 const BED_PATH = "/stuff/thing/fixture/bed";
-function makeBed(): PosturedChair {
-  const bed = makeStuffAtPath(() => new PosturedChair(), BED_PATH);
+function makeBed(): PosturedFurniture {
+  const bed = makeStuffAtPath(() => new PosturedFurniture(), BED_PATH);
   bed.setStaticSlots([
     { name: "lie:1", accepts: "SlottableMixin", capacity: 1, postures: ["lie", "sit"] },
   ]);

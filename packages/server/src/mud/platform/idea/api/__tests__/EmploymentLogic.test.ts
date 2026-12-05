@@ -52,7 +52,8 @@ describe('EmploymentApi / EmploymentLogic', () => {
   it('hires an actor into a position (record materializes)', async () => {
     const biz = seedBusiness();
     const mara = seedWorker(MARA);
-    const emp = await biz.appoint(mara, 'bartender');
+    const verdict = await biz.appoint(mara, 'bartender');
+    const emp = verdict.ok ? verdict.employment : null;
     expect(emp?.positionKey).toBe('bartender');
     expect(emp?.status).toBe('employed');
     const stored = mara.getEmployment(BUSINESS);

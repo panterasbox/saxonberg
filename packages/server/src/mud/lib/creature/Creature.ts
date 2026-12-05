@@ -63,6 +63,7 @@ import { ThermalMixin } from '../thermal/Thermal';
 import { AttendedMixin } from './Attended';
 import { ThermalRegulationMixin } from '../thermal/ThermalRegulation';
 import { ExertingMixin } from '../exertion/Exerting';
+import { SleepRegulationMixin } from '../sleep/SleepRegulation';
 import { RespirationMixin } from '../respiration/Respiration';
 import { DisguisableMixin } from '../disguise/Disguisable';
 import { ConcealableMixin } from '../concealment/Concealable';
@@ -196,6 +197,12 @@ const CreatureBase = PalateMixin(OlfactoryMixin(HygieneMixin(PostmortemMixin(
         // Metabolic (its reserve reads go through the reconciling
         // override, so a debit lands on a fresh value); inner of
         // LoadBearing (which reads its lean margin).
+        // ⭐ Sleep pressure on the body's own clock (organism-sleep D1–D7;
+        // carved out of `Creature` on review of !768): the sibling of the
+        // heat. Outer of every layer it reads or brings current first —
+        // Exerting's tiredness word, the heat, the metabolism's clock,
+        // Vitals' asleep, the reserve, the posture, who is watching.
+        SleepRegulationMixin(
         ExertingMixin(
           ThermalRegulationMixin(
             // ⭐ Is anybody watching (cast-in-winter D9): inner of the heat
@@ -250,7 +257,7 @@ const CreatureBase = PalateMixin(OlfactoryMixin(HygieneMixin(PostmortemMixin(
             )
           )
         )
-        )
+        ))
         )
       )
     ))
@@ -426,6 +433,7 @@ export class Creature extends CreatureBase {
     // satiation / hydration) at full. Idempotent — hydration overwrites
     // from stored values afterward.
     this.installBiologicalReserves();
+    this.installSleepReserve();
   }
 
   // ── dirt on the body (cleanliness D4) ──
@@ -799,8 +807,10 @@ export class Creature extends CreatureBase {
    * cut). It is said loudly to the author (an `error` diagnostic) and left
    * exactly where the record put it; nothing guesses a place for it.
    */
-  public async onRestored(): Promise<void> {
+  public override async onRestored(): Promise<void> {
     await this.ensureSpecies();
+    // The sleep stock's own restore (SleepRegulation, organism-sleep D1).
+    await super.onRestored();
     const loose = this.getContents().filter(
       (c) => !c.isAgent() && c.getPlacement() === null && !this.isSlotOccupant(c),
     );

@@ -35,7 +35,7 @@ import {
 } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import Hearth from '../../../platform/thing/Hearth';
-import Forge from '../../../platform/thing/Forge';
+import Firebox from '../../../platform/thing/Firebox';
 import { Reserve } from '../../reserve/Reserved';
 import { chargeWood } from '../../fire/__tests__/burner-fuel';
 import type { Burner } from '../../fire/Burner';
@@ -220,7 +220,7 @@ describe('⭐⭐ the enclosure decides, and it is a CAUSE', () => {
 
 describe('⭐⭐ a hearth warms its room; a forge does not', () => {
   /** A fuelled fire, lit, standing in the room. */
-  type Fire = Hearth | Forge;
+  type Fire = Hearth | Firebox;
 
   function lightFireIn(r: Location, fire: Fire): Fire {
     chargeWood(fire as unknown as Stuff & Burner, 40);
@@ -270,11 +270,11 @@ describe('⭐⭐ a hearth warms its room; a forge does not', () => {
   });
 
   it('⭐ a lit FORGE does not move the room at all — the shipped rule, kept', () => {
-    // Not by a guard. `Forge` does not compose `SpaceHeatingMixin`, so
+    // Not by a guard. `Firebox` does not compose `SpaceHeatingMixin`, so
     // the envelope's contents walk never counts it, and nothing
     // anywhere asks whether something is a forge.
     const r = room({ material: GRANITE, thicknessM: 0.3 }, 275);
-    const forge = lightFireIn(r, makeStuff(() => new Forge()) as Forge);
+    const forge = lightFireIn(r, makeStuff(() => new Firebox()) as Firebox);
     expect(forge.isLit()).toBe(true);
     env(r).reconcileEnvelope();
     for (let m = 0; m < 180; m += 10) {

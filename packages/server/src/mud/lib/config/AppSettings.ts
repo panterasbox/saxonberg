@@ -309,7 +309,7 @@ export const AppSettingKeys = {
    */
   bankingWithdrawalDailyCap: "banking.withdrawalDailyCap",
   /**
-   * Banking — the raised withdrawal cap (minor units) for a **Circle** member
+   * Banking — the raised withdrawal cap (whole zorkmids; the reader converts to minor) for a **Circle** member
    * (recognized standing → higher cash quota; the status perk that ties
    * Relationship to the common-pool guard).
    */
@@ -332,7 +332,7 @@ export const AppSettingKeys = {
   bankingDefaultCustodianBank: "banking.defaultCustodianBank",
   /**
    * Banking — the round sum a branch orders into its till from its own
-   * reserves when a withdrawal finds the till short (minor units). The
+   * reserves when a withdrawal finds the till short (whole zorkmids; the reader converts to minor). The
    * float is supply-neutral (a `disburse` from the branch's or its corpo's
    * own balance); this is only its grain.
    */
@@ -342,7 +342,7 @@ export const AppSettingKeys = {
   // `reserve set`) and the treasury's (economic bootstrap D4). ──
   /**
    * Reserve — the perpetual rule's denominator: **money per active member**
-   * (minor units). The reserve buys the state's perpetual up to this ×
+   * (whole zorkmids; the reader converts to minor). The reserve buys the state's perpetual up to this ×
    * the active member count and never redeems. See docs/subsystems/banking.md.
    */
   reserveMoneyPerActiveMember: "reserve.moneyPerActiveMember",
@@ -358,7 +358,7 @@ export const AppSettingKeys = {
   reserveLadderTermsRequired: "reserve.ladder.termsRequired",
   /** Reserve — the ladder's rung-2 gate: inventory loans repaid required (M). */
   reserveLadderLoansRequired: "reserve.ladder.loansRequired",
-  /** Reserve — the rung-2 working-capital line's cap (minor units) per borrower. */
+  /** Reserve — the rung-2 working-capital line's cap (whole zorkmids; the reader converts to minor) per borrower. */
   reserveLadderWorkingCapitalCap: "reserve.ladder.workingCapitalCap",
   /** Reserve — the lower bound on a bank's posted repayment share (a fraction of each inflow). */
   reserveRepaymentShareMin: "reserve.repaymentShareMin",
@@ -390,11 +390,11 @@ export const AppSettingKeys = {
    * good it has not priced itself (a fraction).
    */
   retailTermsMargin: "retail.termsMargin",
-  /** Treasury — the Arrival Note's principal (minor units): what a newcomer is advanced against their note. */
+  /** Treasury — the Arrival Note's principal (whole zorkmids; the reader converts to minor): what a newcomer is advanced against their note. */
   treasuryArrivalPrincipal: "treasury.arrivalPrincipal",
   /** Treasury — the Note's discharge without a wage, in game-days active. */
   treasuryNoteDischargeGameDays: "treasury.noteDischargeGameDays",
-  /** Treasury — the standing facility: a business's opening advance (minor units), a 0% loan from the treasury. */
+  /** Treasury — the standing facility: a business's opening advance (whole zorkmids; the reader converts to minor), a 0% loan from the treasury. */
   treasuryOpeningAdvance: "treasury.openingAdvance",
   /** Press — game hours between two printings of the price index (the Gazette's edition window). */
   pressIndexEditionGameHours: "press.indexEditionGameHours",
@@ -487,7 +487,7 @@ export const AppSettingKeys = {
    */
   fasttravelNetworkFeeRate: "fasttravel.networkFeeRate",
   /**
-   * Fast-travel — the **flat base** component (minor units) of the TPA
+   * Fast-travel — the **flat base** component (whole zorkmids; the reader converts to minor) of the TPA
    * network fee, guaranteeing non-zero TPA income on any paid ride (a pure
    * percentage floors to zero on micro-fares). `min(fee, base + floor(fee ×
    * rate))`.
@@ -507,7 +507,7 @@ export const AppSettingKeys = {
    * exchange pack): the free apps still install and nothing is sold.
    */
   exchangeWorksPath: "exchange.worksPath",
-  /** The flat base (minor units) of the Exchange's cut of a paid app: `min(price, base + floor(price × rate))`. */
+  /** The flat base (whole zorkmids; the reader converts to minor) of the Exchange's cut of a paid app: `min(price, base + floor(price × rate))`. */
   exchangeCutBase: "exchange.cutBase",
   /** The percentage of the Exchange's cut of a paid app. */
   exchangeCutRate: "exchange.cutRate",
@@ -1752,6 +1752,11 @@ export const AppSettingKeys = {
    * room's noon flux is this times its own floor area, so a row that
    * authors nothing is lit correctly for its size. */
   lightSkyNoonLux: "light.sky.noonLux",
+  /** Light — the color of daylight, Kelvin (place-rows build). ONE value
+   * for the realm: every place lit by the sky — a yard, a window-lit
+   * room — answers this, and no row states its own. 5800 reads "cold and
+   * blue, the colour of a north window" in `analyze light`. */
+  lightSkyColorK: "light.sky.colorK",
   /** Light — the minimum colour DEPTH (0..1) at which `look` says a room's
    * light is tinted. Below this a faint cast is not worth a sentence; a
    * stained pane clears it easily. Read by `LookController`. */
@@ -3228,6 +3233,7 @@ export const AppSettingTiers: Readonly<
   lightSkyStarlight: "B",
   lightSkyLampDuskFactor: "B",
   lightSkyNoonLux: "B",
+  lightSkyColorK: "B",
   lightTintLegibleAt: "B",
   weatherCloudDimFactor: "B",
   weatherSkyForecastSegments: "B",

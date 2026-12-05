@@ -1,0 +1,26 @@
+# The lane — a short street west of the market that the testbed line runs
+# down (power-utility W5, drive step 21). A windmill and a bank of panels
+# stand on it, open to the wind and the sky, and a pole carries the line,
+# where a drive severs and splices it. The cottage is west, the clinic
+# north. ⚠ TEST-ONLY.
+extends: /world/testbed/place/street
+data:
+  shortDescription: testbed lane
+  keywords: [lane, testbed]
+  register: definite
+  longDescription: |
+    A short lane west of the market. A windmill turns over a bank of panels, and a pole carries a line down the lane. A cottage stands to the west and a clinic to the north.
+  coords: { x: -3, y: -1, z: 0 }
+  exits:
+    east:
+      destination: /world/testbed/place/market
+    west:
+      destination: /world/testbed/place/cottage
+    north:
+      destination: /world/testbed/place/clinic
+  props:
+    - /world/testbed/thing/windmill
+    - /world/testbed/thing/panels
+    - /world/testbed/thing/pole
+    # Lit at night too, so a drive can read the panels in the dark (R5).
+    - /world/testbed/thing/lamp

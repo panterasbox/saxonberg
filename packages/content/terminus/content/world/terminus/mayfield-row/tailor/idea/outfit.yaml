@@ -23,6 +23,7 @@ data:
     # a gate — a bare COUNT nothing can move is the harshest rule with no
     # author.
     - key: tailor
+      hiring: on-the-spot
       noun: tailor
       label: at the bench
       wageRate: 6

@@ -21,19 +21,22 @@
  * | `entity` | templatePath match — the shipped proprietor edge | no |
  * | `office` | `CompactApi.holdsOffice` | **yes — founder default** |
  * | `seat` | `GovernmentApi.holdsSeat` | no |
- * | `committee` | `CompactApi.isCommitteeMember` | **yes — pool-of-one** |
+ * | `committee` | `CompactApi.isCommitteeMember` | no — the founder sits on no committee (wizard-axis D18) |
  * | `owners` | the majority holder of an organization's cap table (`CapTableMixin`) | only if the majority holder's own authority does |
  *
- * ⚠ The *founder passes* column is load-bearing, not trivia. Only `office`
- * and `committee` carry the Art. XI default, so **an authority the founder
- * cannot satisfy is one nobody can satisfy on a cold box** until a human
- * edits a group by hand. That is why the Compact's own press office names
- * a committee rather than a group that could seed empty.
+ * ⚠ The *founder passes* column is load-bearing, not trivia. Only
+ * `office` carries the founder default, so **an authority
+ * the founder cannot satisfy is one nobody can satisfy on a cold box**
+ * until a human edits a group by hand. That is why the Compact's own press office names a committee rather
+ * than a group that could seed empty.
  *
- * ⚠ **There is deliberately no `author` kind.** The operator override is
- * the Prime Minister's SEAT (`isProprietorOf`'s `holdsOffice` arm — the
- * accountable person, never an "author tier"), never an appointing
- * authority in its own right. Five kinds, each with a consumer.
+ * ⭐ **There is no `founder` kind** (hiring review, 2026-12-02, the
+ * owner: *"things should only check real offices and institutions and
+ * those get filled by the founder tentatively until there's a userbase"*).
+ * An organization the founder runs before there is anyone to hand it to
+ * names a caretaker OFFICE — the Moderators' Guild `guild-master`, the
+ * show's company `show-owner` — which the founder holds by default and
+ * hands off with `office assign`, like every other seat.
  *
  * ⭐ `owners` (the institutions slate's cap table) is
  * *whoever holds a majority of this organization's table appoints*: a
@@ -52,7 +55,12 @@
  */
 
 /** The discriminator of a {@link PrincipalRef}. */
-export type PrincipalRefKind = 'entity' | 'office' | 'seat' | 'committee' | 'owners';
+export type PrincipalRefKind =
+  | 'entity'
+  | 'office'
+  | 'seat'
+  | 'committee'
+  | 'owners';
 
 /** The blessed kind vocabulary (validation array). */
 export const PRINCIPAL_REF_KINDS: readonly PrincipalRefKind[] = [

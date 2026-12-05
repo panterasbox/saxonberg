@@ -118,7 +118,7 @@ export interface Satisfaction {
  *   air, not a thermal body — so a 279 K brewing cold store authored
  *   for exactly this satisfied nothing, forever. The holder rung asked
  *   only *insulated and closable*, with **no temperature test at all**,
- *   so every `Bottle`, `Flask` and `Thermos` in the game was "cold
+ *   so every bottle, flask and thermos in the game was "cold
  *   storage" and Dave's Bar reported its cold capability MET on the
  *   strength of an EMPTY ice bin at room temperature. A capability that
  *   answers wrongly is worse than one that is missing: a missing check

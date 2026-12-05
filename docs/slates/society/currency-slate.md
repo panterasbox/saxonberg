@@ -276,7 +276,7 @@ retired `sovereign`/`crown` names had never been seen by a player"*).
   stocktake), claims kept in the sealed `bank_ledger`, never in receipt
   documents.
 
-## ⭐⭐ The hundredth — the zorkmid's scale (2026-11-29) **[DECIDED — the owner]**
+## ⭐⭐ The hundredth — the zorkmid's scale (2026-11-29) **[DECIDED — the owner]** ✅ **SHIPPED** (MR !773, 2026-12-03 — see [banking.md](../../subsystems/banking.md))
 
 Held in the Eternal City design ([eternal-city-slate](../world/eternal-city-slate.md)), while pricing
 the bar at 3z a drink. The owner: *"I'm trying to work with like 1z = $1 abouts if I can and nothing

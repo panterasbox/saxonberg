@@ -14,7 +14,7 @@
 import { PerceptionApi } from '../../../../api/perception';
 import { CommandController } from '../../../../lib/command/CommandController';
 import type { CommandContext, CommandModel } from '../../../../api/command';
-import { BankingApi, Money } from '../../../../api/banking';
+import { BankingApi } from '../../../../api/banking';
 import { Refusal } from '../../../../lib/errors';
 import type { Charge } from '../../../../api/banking';
 import { EmploymentApi } from '../../../../api/employment';
@@ -35,8 +35,8 @@ export default class TipController extends CommandController<TipModel> {
   async execute(model: TipModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
 
-    const minor = Number(model.amount);
-    if (!Number.isInteger(minor) || minor <= 0) {
+    const units = Number(model.amount);
+    if (!Number.isInteger(units) || units <= 0) {
       MessageApi.scene(giver)
         .topic(TOPIC)
         .toSelf(Mml.compose`Tip how much? Name a whole amount.`)
@@ -66,7 +66,7 @@ export default class TipController extends CommandController<TipModel> {
     // Cash route (default): drop coin in the jar — off the books.
     if (!model.eft && jar) {
       const charge: Charge = {
-        amount: Money.of(minor, BankingApi.compactCurrency()),
+        amount: BankingApi.money(units),
         reason: 'a tip',
         presented: false,
         payeeAccountId: '',
@@ -76,7 +76,7 @@ export default class TipController extends CommandController<TipModel> {
         await BankingApi.settle(charge, { kind: 'cash' });
         MessageApi.scene(giver)
           .topic(TOPIC)
-          .toSelf(Mml.compose`You drop ${Money.of(minor, BankingApi.compactCurrency()).render()} into the tip jar.`)
+          .toSelf(Mml.compose`You drop ${BankingApi.money(units).render()} into the tip jar.`)
           .toPeers(Mml.compose`${Mml.actor(giver)} drops a tip in the jar.`)
           .send();
         return;
@@ -141,12 +141,12 @@ export default class TipController extends CommandController<TipModel> {
       await BankingApi.transfer(
         patronAccount,
         recipientAccount,
-        Money.of(minor, BankingApi.compactCurrency()),
+        BankingApi.money(units),
         'a tip',
       );
       MessageApi.scene(giver)
         .topic(TOPIC)
-        .toSelf(Mml.compose`You tip ${Money.of(minor, BankingApi.compactCurrency()).render()} to ${Mml.actor(recipient)}.`)
+        .toSelf(Mml.compose`You tip ${BankingApi.money(units).render()} to ${Mml.actor(recipient)}.`)
         .toPeers(Mml.compose`${Mml.actor(giver)} tips ${Mml.actor(recipient)}.`)
         .send();
     } catch (err) {

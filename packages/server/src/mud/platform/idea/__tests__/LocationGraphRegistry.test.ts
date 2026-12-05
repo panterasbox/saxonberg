@@ -28,6 +28,7 @@ const ZONE = '/test/graph/zone';
 const HALL = '/test/graph/zone/hall';
 const YARD = '/test/graph/zone/yard';
 const KIND = '/test/graph/zone/dormroom';
+const PREMISES = '/test/graph/zone/premises';
 const STAIR_KIND = '/test/graph/exits/stair';
 const FORD_KIND = '/test/graph/exits/ford';
 const BANK = '/test/graph/zone/bank';
@@ -60,6 +61,15 @@ beforeEach(() => {
     },
     // A KIND: a plain Location, minted many times.
     { path: KIND, class: '/platform/place/Location', data: {} },
+    // ⭐ A PARENT row of a singleton place class — a building's premises
+    // (place-rows D1). Its class would make it a place; `abstract` says it
+    // is a kind rows extend, never a place.
+    {
+      path: PREMISES,
+      class: '/platform/place/Locale',
+      abstract: true,
+      data: { enclosure: 'none', roof: 'none' },
+    },
     /*
      * ⭐ Two exit KINDS and a place that names them. The kind rows are
      * what carry `media` / `wheelPassable` / `conditional` in real
@@ -201,6 +211,18 @@ describe('what becomes a node', () => {
     // perceived live and never stored.
     await standRegistry();
     expect(nodeRows().map((n) => n.identity)).not.toContain(KIND);
+  });
+
+  it('⭐⭐ an ABSTRACT row of a place class is a kind, never a node (place-rows D1)', async () => {
+    await standRegistry();
+    expect(nodeRows().map((n) => n.identity)).not.toContain(PREMISES);
+  });
+
+  it('re-projecting an abstract row removes a node it had', async () => {
+    await standRegistry();
+    graph.push({ _id: 'stale', identity: PREMISES, template: PREMISES, edges: [] });
+    await NavigationApi.projectRow(PREMISES);
+    expect(nodeRows().map((n) => n.identity)).not.toContain(PREMISES);
   });
 
   it('a zone row is not a node either', async () => {

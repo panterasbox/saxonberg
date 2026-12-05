@@ -2,13 +2,11 @@
 # Goodkin banking hall is the exemplar). The counter is a branch of the
 # independent testbed bank; the teller is on the bank's roster around the
 # clock. ⚠ TEST-ONLY.
-class: /platform/place/Hall
+extends: /world/testbed/building/place/premises
 data:
   shortDescription: testbed bank
   keywords: [bank, hall, testbed]
   register: definite
-  enclosure: { material: /stuff/idea/material/ceramic/brick, thicknessM: 0.35 }
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.02 }
   longDescription: |
     A plain banking room with a teller counter along one side, lit by a lamp. The plaza is to the east.
   coords: { x: -1, y: 0, z: 0 }

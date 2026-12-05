@@ -1,0 +1,10 @@
+# `court contest <#>` with no statement — the requirements' transcript:
+# "Say why: `court contest 7 &lt;your statement&gt;`." By entry
+# (`court contest --entry <#>`, asked before anything is filed, so there is
+# no case yet) it names the entry as the hold's standing notice does:
+# "To contest, type `court contest --entry 41 <your statement>`."
+facts:
+  case: number?
+  entry: number?
+says: "Say why: `court contest {% if case %}{{ case }}{% else %}--entry {{ entry }}{% endif %} &lt;your statement&gt;`."
+topic: shell.error

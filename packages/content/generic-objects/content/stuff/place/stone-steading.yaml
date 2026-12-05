@@ -1,0 +1,11 @@
+# Stone steading — a construction kind: dry granite walls (0.45 m) with
+# NO roof — the steading's barn, cottage and hayloft as they were found,
+# open to the sky above their walls. A roofed stone building is not this
+# kind; nobody invented a roof for these.
+#
+# ABSTRACT: a kind, never a place (place-rows D1/D4).
+abstract: true
+class: /platform/place/Location
+data:
+  enclosure: { material: /stuff/idea/material/rock/granite, thicknessM: 0.45 }
+  roof: none

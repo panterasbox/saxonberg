@@ -29,7 +29,7 @@ unreachable: exemplar
 # exclusive one (a cipher you don't) are the same field pointed in
 # opposite directions, and the seam is now visible in content rather
 # than only in a docstring.
-class: /platform/thing/Signpost
+class: /platform/thing/Signboard
 data:
   shortDescription: small dotted slate
   keywords: [slate, tablet, dots, small, dotted]

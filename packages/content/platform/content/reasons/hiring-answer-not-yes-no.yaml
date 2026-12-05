@@ -1,0 +1,5 @@
+# A yes/no application question answered otherwise (hiring W2).
+facts:
+  question: text
+says: "Answer yes or no."
+topic: shell.error

@@ -79,6 +79,8 @@ export interface HullSale {
 }
 
 export default class HullBook extends ForSaleMixin(Good) {
+  public override fixedInPlace = true;
+
   /** ⭐ A ship is bought at the book. */
   static commandContributions: CommandContributions = {
     peers: ['platform/cmd/retail/buy.yaml'],
@@ -275,7 +277,7 @@ export default class HullBook extends ForSaleMixin(Good) {
     parts.push(
       left.length === 0
         ? 'Every hull in it is sold.'
-        : `On the stocks: ${left.map((h) => `a ${leafOf(h.kind)} on ${h.slot} (${h.priceMinor})`).join(', ')}.`,
+        : `On the stocks: ${left.map((h) => `a ${leafOf(h.kind)} on ${h.slot} (${Money.of(h.priceMinor, BankingApi.compactCurrency()).render()})`).join(', ')}.`,
     );
     for (const s of this.sold) {
       const kind = this.hulls.find((h) => h.slot === s.slot)?.kind ?? '';

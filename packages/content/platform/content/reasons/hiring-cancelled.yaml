@@ -1,0 +1,5 @@
+# The applicant cancelled a question mid-application (hiring W2): nothing
+# is filed, and they are told so (P3).
+facts: {}
+says: "Nothing was filed — the application was cancelled."
+topic: shell.error

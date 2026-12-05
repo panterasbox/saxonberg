@@ -21,7 +21,6 @@ data:
   _biomePath: /stuff/idea/biome/outdoor/woodland
   # Half-lit: a hollow, but the canopy here is thin and the arch is open.
   ambientIntensity: 3000
-  ambientColorTemperature: 5600
   longDescription: |
     A shallow hollow off the east side of the ride where the oak gives out and something lighter has come in: birch first, white-barked and thin, and behind them three maples with trunks you could get both arms round. The ground between is open, trodden, and littered with the ends of old brash.
 

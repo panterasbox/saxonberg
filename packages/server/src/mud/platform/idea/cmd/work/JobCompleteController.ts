@@ -4,6 +4,7 @@
 
 import type { CommandContext } from "../../../../api/command";
 import { ContractApi } from "../../../../api/contract";
+import { BankingApi, Money } from "../../../../api/banking";
 import { Mml } from "../../../../api/mml";
 import { MessageApi } from "../../../../api/message";
 import { TOPIC } from "./JobControllerBase";
@@ -28,7 +29,7 @@ export default class JobCompleteController extends JobControllerBase {
     MessageApi.scene(giver)
       .topic(TOPIC)
       .toSelf(
-        Mml.compose`The board verifies the work and pays out — ${result.paidMinor} credits, released from escrow to your account.`,
+        Mml.compose`The board verifies the work and pays out — ${Money.of(result.paidMinor, BankingApi.compactCurrency()).render()}, released from escrow to your account.`,
       )
       .toPeers(
         Mml.compose`${Mml.actor(giver)} turns a job in at the board and gets paid.`,

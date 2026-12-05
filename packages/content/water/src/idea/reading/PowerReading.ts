@@ -10,19 +10,22 @@
  * has carried `generates: true` since the water build with no way for
  * anybody to find out what it makes.
  *
- * Two readings, by whether the target generates power or consumes it:
+ * Three readings, by what the target is:
  *
- *  - a **generator** (anything answering `generationW`) — the reach it
- *    sits on, the flow passing now, its head, and the watts that makes;
- *  - a **consumer** (anything answering `availablePowerW`) — the watts
- *    reaching it and what that buys in throughput.
+ *  - a **power source** (`PowerSourceMixin` — the aqueduct house, an
+ *    intertie, anything a grid carries) words itself through
+ *    `supplyReport`, so this reading never learns what kind of source it is
+ *    (power-utility D1);
+ *  - a **water-powered take** (`WaterPoweredMixin` — a mill race) — the
+ *    reach it sits on, the flow passing now, its head, and the watts that
+ *    makes;
+ *  - a **consumer** (`PoweredMixin`) — the watts reaching it and, for a
+ *    machine with a rate (`Comminuting`, `Pumping`), what that buys.
  *
- * ⭐ Both are duck-typed, deliberately. A grist mill lives in
- * `trade-milling` and this pack has never heard of it; a stamp mill will
- * live somewhere else again. The reading is *"does this thing answer the
- * question"*, not *"is this thing one of the classes I know about"* —
- * the `FordExit` rule, which is what lets two packs meet over a shape
- * with neither depending on the other.
+ * ⭐ Every arm narrows on a kernel protocol, never a probed method (P4). A
+ * grist mill lives in `trade-milling` and this pack has never heard of it;
+ * it is readable because it composes the kernel's `PoweredMixin`, which is
+ * what lets two packs meet with neither depending on the other.
  *
  * ⚠ The stanza is on the platform's shipped `analyze` view and the
  * controller is here: the instrumentation split, exactly as
@@ -44,35 +47,20 @@ import type { MqlOneResult } from '@saxonberg/server/mud/api/mql';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import type { WaterPowered } from '@saxonberg/server/mud/lib/supply/WaterPowered';
+import type { PowerSource } from '@saxonberg/server/mud/lib/supply/PowerSource';
+import type { Powered } from '@saxonberg/server/mud/lib/supply/Powered';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { AddressApi } from '@saxonberg/server/mud/api/address';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { Mml } from '@saxonberg/server/mud/api/mml';
-import WatercourseCatalogue from '../WatercourseCatalogue';
+import type WatercourseCatalogue from '../WatercourseCatalogue';
+import { WATERCOURSE_CATALOGUE_PATH } from '../WatercourseCatalogue';
 
 const TOPIC = 'sense.reading';
-const CATALOGUE_PATH = '/system/water/idea/WatercourseCatalogue';
 
 interface AnalyzePowerModel extends CommandModel {
   target?: MqlOneResult;
-}
-
-/** Anything that mechanical power drives. */
-interface Driven {
-  availablePowerW(): number;
-  throughputNow(): number;
-}
-
-function asGenerator(target: Stuff): WaterPowered | null {
-  return MixinApi.isWaterPowered(target) ? target : null;
-}
-
-function asDriven(target: Stuff): Driven | null {
-  const duck = target as unknown as Partial<Driven>;
-  return typeof duck.availablePowerW === 'function'
-    ? (duck as Driven)
-    : null;
 }
 
 /** Watts, in the unit a person would actually say. */
@@ -110,15 +98,18 @@ export default class PowerReading extends Reading {
       return;
     }
 
-    const generator = asGenerator(target);
-    if (generator !== null) {
-      await this.reportGenerator(target, generator, ctx);
+    if (MixinApi.isPowerSource(target)) {
+      await this.reportSource(target, ctx);
       return;
     }
 
-    const driven = asDriven(target);
-    if (driven !== null) {
-      this.reportDriven(target, driven, ctx);
+    if (MixinApi.isWaterPowered(target)) {
+      await this.reportGenerator(target, target, ctx);
+      return;
+    }
+
+    if (MixinApi.isPowered(target)) {
+      this.reportDriven(target, ctx);
       return;
     }
 
@@ -197,7 +188,22 @@ export default class PowerReading extends Reading {
       .send();
   }
 
-  /** A weir, a dam, an aqueduct house: what it is making right now. */
+  /**
+   * ⭐ A source a grid carries: it words itself (`supplyReport`) — the dam
+   * its reach and head, an intertie its contract and import price.
+   */
+  private async reportSource(
+    source: Stuff & PowerSource,
+    ctx: CommandContext,
+  ): Promise<void> {
+    const report = await source.supplyReport(WorldClockApi.getNow().rawValue());
+    MessageApi.scene(ctx.commandGiver)
+      .topic(TOPIC)
+      .toSelf(Mml.compose`${report.lines.join('\n')}\n`)
+      .send();
+  }
+
+  /** A weir, a mill race: what it is making right now. */
   private async reportGenerator(
     target: Stuff,
     generator: WaterPowered,
@@ -233,15 +239,15 @@ export default class PowerReading extends Reading {
   }
 
   /** A mill, a hammer, a pump: what reaches it and what that buys. */
-  private reportDriven(
-    target: Stuff,
-    driven: Driven,
-    ctx: CommandContext,
-  ): void {
+  private reportDriven(driven: Stuff & Powered, ctx: CommandContext): void {
     const giver = ctx.commandGiver;
     const w = driven.availablePowerW();
+    // Only a machine with a rate says what the power buys; anything else
+    // that runs on power (a saw, a lamp) has no kilograms a minute.
     const rate =
-      typeof driven.throughputNow === 'function' ? driven.throughputNow() : 0;
+      MixinApi.isComminuting(driven) || MixinApi.isPumping(driven)
+        ? driven.throughputNow()
+        : 0;
     MessageApi.scene(giver)
       .topic(TOPIC)
       .toSelf(
@@ -272,15 +278,12 @@ export default class PowerReading extends Reading {
   private async flowAt(
     reach: string,
   ): Promise<{ m3s: number } | null> {
-    try {
-      const cat = await StuffApi.singleton<WatercourseCatalogue>(CATALOGUE_PATH);
-      const duck = cat as unknown as {
-        flowAt?: (r: string, nowS: number) => Promise<{ m3s: number } | null>;
-      };
-      if (typeof duck.flowAt !== 'function') return null;
-      return await duck.flowAt(reach, WorldClockApi.getNow().rawValue());
-    } catch {
-      return null;
-    }
+    // ⚠ Not standing is a real answer (the caller says nothing knows the
+    // flow); a failure inside the read is not, and propagates.
+    const cat = await StuffApi.singleton<WatercourseCatalogue>(
+      WATERCOURSE_CATALOGUE_PATH,
+    ).catch(() => null);
+    if (cat === null) return null;
+    return cat.flowAt(reach, WorldClockApi.getNow().rawValue());
   }
 }

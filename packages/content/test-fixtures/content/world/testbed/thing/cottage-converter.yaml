@@ -1,0 +1,7 @@
+# The cottage's own mana converter — the converter on the line, standing in
+# the cottage as that premises' whole supply (power-utility W5, S11).
+# ⚠ TEST-ONLY.
+extends: /world/testbed/thing/converter
+data:
+  longDescription: >-
+    A squat brass drum wound with copper in the corner, wired to the cottage alone.

@@ -12,6 +12,5 @@ data:
   _materialPath: /stuff/idea/material/wood/oak
   mass: 18
   fixedInPlace: true
-  interiorBulk: true
   interiorCapacity: 20
   productMaterial: /trade/ceramics/idea/material/slip

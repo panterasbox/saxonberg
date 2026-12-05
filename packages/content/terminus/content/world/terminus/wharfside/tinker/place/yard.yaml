@@ -11,7 +11,6 @@ data:
   register: definite
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 600
-  ambientColorTemperature: 5800
   longDescription: |
     A cobbled slot between two warehouse walls, just wide enough for a handcart. The cart is here when he is: a grinding wheel on a frame, a box of odd iron, a rack of handles in every length, and a slate hung off the back.
 

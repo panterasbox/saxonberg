@@ -65,6 +65,20 @@ class Occupant extends Idea {
   }
 }
 
+/** An occupant resting on a host — seated awake, or asleep on it. */
+class RestingOccupant extends Occupant {
+  asleep = false;
+  restingOn: Occupant | null = null;
+
+  sleepWhere(): string | null {
+    return this.asleep ? `asleep on ${this.restingOn?.display ?? "the floor"}` : null;
+  }
+  currentRest(): { phrase: string; host: Occupant } | null {
+    if (!this.restingOn) return null;
+    return { phrase: this.asleep ? "asleep on" : "seated on", host: this.restingOn };
+  }
+}
+
 let occCounter = 0;
 function makeOccupant(init: Partial<Occupant>): Occupant {
   const path = `/platform/agent/Avatar/occ-${occCounter++}`;
@@ -123,6 +137,11 @@ beforeEach(() => {
       if (form === "distinguishing") {
         const stem = t.speciesName ? `a ${t.speciesName}` : "someone";
         return t.feature ? `${stem} wearing ${t.feature}` : stem;
+      }
+      // The presence form carries a sleeper's place, as
+      // `RecognitionLogic.decorate` does (organism-sleep W3).
+      if (form === "presence" && t instanceof RestingOccupant && t.asleep) {
+        return `${t.display}, asleep on ${t.restingOn?.display ?? "the floor"}`;
       }
       return t.display;
     },
@@ -286,5 +305,41 @@ describe("composeOccupants — aggregate stays targetable", () => {
     // A <link href="mudq:..."> handle, not a dead string.
     expect(out).toMatch(/<link href="mudq:dwarves in red robes">/);
     expect(out).toContain("8 dwarves in red robes");
+  });
+});
+
+describe("composeOccupants — a sleeper says where it sleeps ONCE", () => {
+  function resting(display: string, asleep: boolean): RestingOccupant {
+    const host = makeOccupant({ display: "a cot" });
+    const o = makeStuffAtPath(
+      () => new RestingOccupant(),
+      `/platform/agent/Avatar/occ-${occCounter++}`
+    );
+    Object.assign(o, { display, asleep, restingOn: host });
+    return o;
+  }
+
+  beforeEach(() => {
+    vi.spyOn(MixinApi, "isVitals").mockImplementation(
+      (o: unknown): o is never => o instanceof RestingOccupant,
+    );
+    vi.spyOn(MixinApi, "isPosed").mockImplementation(
+      (o: unknown): o is never => o instanceof RestingOccupant,
+    );
+  });
+
+  it("asleep on a cot reads once — the presence form owns it, not the roll-call", async () => {
+    const v = makeViewer();
+    const out = (await v.composeOccupants([resting("a human", true)], 1)).toString();
+    expect(out.match(/asleep on/g)?.length ?? 0).toBe(1);
+    expect(out).toContain("a human, asleep on a cot");
+  });
+
+  it("an awake body resting on a seat still names the seat in the roll-call", async () => {
+    const v = makeViewer();
+    const out = (await v.composeOccupants([resting("Mara", false)], 1)).toString();
+    expect(out).toContain("Mara");
+    expect(out).toContain("seated on");
+    expect(out.match(/seated on/g)?.length ?? 0).toBe(1);
   });
 });

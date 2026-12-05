@@ -13,6 +13,7 @@ data:
     office: prime-minister
   positions:
     - key: clerk
+      hiring: on-the-spot
       noun: clerk
       label: working the cash-and-carry counter
       wageRate: 5

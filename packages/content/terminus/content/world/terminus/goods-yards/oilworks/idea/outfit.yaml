@@ -13,6 +13,7 @@ data:
     office: minister-of-trade
   positions:
     - key: hand
+      hiring: on-the-spot
       noun: hand
       label: running the oil works' floor
       wageRate: 3

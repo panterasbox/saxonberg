@@ -17,6 +17,7 @@ data:
   call: rota
   positions:
     - key: smith
+      hiring: on-the-spot
       noun: smith
       label: working the forge
       wageRate: 5

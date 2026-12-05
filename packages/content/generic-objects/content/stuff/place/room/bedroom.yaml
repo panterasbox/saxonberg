@@ -26,7 +26,6 @@ data:
   # (36 m²) 900 reads the 25 lux this row was tuned to (B54). The row names
   # no locality: an archetype is tier-generic (room-archetypes.test D15).
   ambientIntensity: 900
-  ambientColorTemperature: 5000
   # ⭐⭐ **The sandbox's door, and it is in your BEDROOM because a
   # sandbox belongs to your home.** `linkForEnterer`'s *owned* case: a
   # crossing standing in a space you hold links YOUR circle, and a guest

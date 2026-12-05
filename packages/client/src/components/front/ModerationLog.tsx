@@ -12,11 +12,17 @@
  * Real or absent: while loading or on a failure there is the heading and
  * the way back; an empty log says so, because *nobody has been sanctioned*
  * is itself the record.
+ *
+ * The court (court W3, D12): its outcomes are rows of the log like any
+ * other (*case 7 · rule 1 · a constable · varied*), and under the log each
+ * seat's reversal rate from the anonymous `GET /api/moderation/rates` —
+ * *a constable — 12 acts taken to court · 3 reversed or changed*. A seat
+ * nobody has taken to court has no line; a failed read shows none.
  */
 
 import React from "react";
 import styled from "styled-components";
-import type { PublicModerationRow } from "@saxonberg/types";
+import type { PublicModerationRow, PublicSeatRate } from "@saxonberg/types";
 import { SERVER_URL } from "../../config";
 import { tokens } from "../ui";
 import { FrontHeading } from "./Bands";
@@ -98,11 +104,33 @@ async function readPage(before: number | null, signal: AbortSignal): Promise<Pub
   }
 }
 
+/** Each seat's reversal rate; `[]` on any failure (the log stands without it). */
+async function readRates(signal: AbortSignal): Promise<PublicSeatRate[]> {
+  try {
+    const res = await fetch(`${SERVER_URL}/api/moderation/rates`, { credentials: "omit", signal });
+    if (!res.ok) {
+      console.warn(`[ModerationLog] /api/moderation/rates answered ${res.status}`);
+      return [];
+    }
+    const rates = (await res.json()) as unknown;
+    return Array.isArray(rates) ? (rates as PublicSeatRate[]) : [];
+  } catch (err) {
+    if (!signal.aborted) console.warn("[ModerationLog] the rates read failed:", err);
+    return [];
+  }
+}
+
+/** A seat's rate in the log's words (the `court-seat-rate` row's). */
+function rateLine(rate: PublicSeatRate): string {
+  return `${rate.seat} — ${rate.taken} act${rate.taken === 1 ? "" : "s"} taken to court · ${rate.reversed} reversed or changed`;
+}
+
 export function ModerationLog(): JSX.Element {
   const [rows, setRows] = React.useState<PublicModerationRow[]>([]);
   const [more, setMore] = React.useState(false);
   const [busy, setBusy] = React.useState(true);
   const [read, setRead] = React.useState(false);
+  const [rates, setRates] = React.useState<PublicSeatRate[]>([]);
   const abort = React.useRef<AbortController | null>(null);
 
   const load = React.useCallback(async (before: number | null): Promise<void> => {
@@ -125,6 +153,14 @@ export function ModerationLog(): JSX.Element {
     void load(null);
     return () => abort.current?.abort();
   }, [load]);
+
+  React.useEffect(() => {
+    const controller = new AbortController();
+    void readRates(controller.signal).then((r) => {
+      if (!controller.signal.aborted) setRates(r);
+    });
+    return () => controller.abort();
+  }, []);
 
   const last = rows[rows.length - 1];
   return (
@@ -151,6 +187,15 @@ export function ModerationLog(): JSX.Element {
         <More type="button" disabled={busy} onClick={() => void load(last.entry)} data-testid="moderation-older">
           Older entries →
         </More>
+      ) : null}
+      {rates.length > 0 ? (
+        <List data-testid="moderation-rates">
+          {rates.map((rate) => (
+            <Item key={rate.seat} data-testid="moderation-rate">
+              {rateLine(rate)}
+            </Item>
+          ))}
+        </List>
       ) : null}
       <Nav href="/?conduct">The conduct code →</Nav>
     </section>

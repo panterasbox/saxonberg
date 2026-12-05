@@ -1,5 +1,5 @@
 # a citrus press — a bar tool offering the `juicer` capability.
-class: /platform/thing/Tool
+class: /platform/thing/KitchenTool
 data:
   shortDescription: citrus press
   keywords: [juicer, press, citrus-press, citrus]

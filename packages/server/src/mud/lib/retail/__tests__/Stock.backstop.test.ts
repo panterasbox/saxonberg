@@ -111,15 +111,15 @@ describe("⭐ buy local first; import dearer only when local is out", () => {
 
   it("⭐ an import asks the backstop's multiple; a local piece asks the base", async () => {
     await stall.reset();
-    // Every pot on the shelf is an import (no maker): 4 × 1.5.
-    expect(stall.priceFor(POT)).toBe(6);
+    // Every pot on the shelf is an import (no maker): 4 × 1.5 (asks are minor — the hundredth).
+    expect(stall.priceFor(POT)).toBe(600);
     // A pot somebody here made goes up beside them: the line asks the base.
     put(stall, pot("/platform/agent/Avatar/potter"));
-    expect(stall.priceFor(POT)).toBe(4);
+    expect(stall.priceFor(POT)).toBe(400);
   });
 
   it("an empty shelf asks the base — there is nothing on it to be an import", () => {
-    expect(stall.priceFor(POT)).toBe(4);
+    expect(stall.priceFor(POT)).toBe(400);
   });
 
   it("a supplied line with NO backstop is bought, never cloned", async () => {

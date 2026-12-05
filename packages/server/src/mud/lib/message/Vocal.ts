@@ -60,7 +60,8 @@ export interface Vocal {
  * than a constant lookup. Until then, the same volume curve applies
  * to everyone.
  */
-const DB = {
+/** A voice's source level by verb, dB (exported for what a sleeper hears, organism-sleep D9). */
+export const VOCAL_DB = {
   whisper: 30,
   say: 60,
   shout: 90,
@@ -119,7 +120,7 @@ export function VocalMixin<TBase extends MixinConstructor>(Base: TBase) {
       return vocalEmit(this as unknown as Stuff, text, {
         topic: 'speech.vocal',
         verb: 'say',
-        acousticDb: DB.say,
+        acousticDb: VOCAL_DB.say,
         target,
       });
     }
@@ -128,7 +129,7 @@ export function VocalMixin<TBase extends MixinConstructor>(Base: TBase) {
       return vocalEmit(this as unknown as Stuff, text, {
         topic: 'speech.vocal',
         verb: 'whisper',
-        acousticDb: DB.whisper,
+        acousticDb: VOCAL_DB.whisper,
         target,
       });
     }
@@ -137,7 +138,7 @@ export function VocalMixin<TBase extends MixinConstructor>(Base: TBase) {
       return vocalEmit(this as unknown as Stuff, text, {
         topic: 'speech.vocal',
         verb: 'shout',
-        acousticDb: DB.shout,
+        acousticDb: VOCAL_DB.shout,
         target,
       });
     }
@@ -164,7 +165,7 @@ function vocalEmit(
   // ⭐ The admission question (moderation-go-live D2), before a sound is
   // made: a muted speaker's line reaches nobody, and the refusal is the
   // notice. Thrown — the command's root words it from its row.
-  if (MixinApi.isModerated(speaker)) {
+  if (MixinApi.isCitizen(speaker)) {
     const refused = speaker.expressionRefusal({ kind: 'speech', text, freeSlots: [], private: false });
     if (refused) throw refused;
   }

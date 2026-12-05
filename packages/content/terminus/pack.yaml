@@ -20,13 +20,6 @@ requires:
   groups:
     - name: terminus
       purpose: the Terminus municipality
-    # The landlord — the group that HOLDS Seznick House. Players only
-    # (economic bootstrap D8): Walter used to be enrolled here, and an
-    # NPC on a committee is doctrine 2 broken. He is staff of the
-    # `mayfield-row/idea/agency` Organization now; this group is empty at
-    # boot and falls to the founder until the Compact seats it.
-    - name: mayfield-holdings
-      purpose: the landlord of Seznick House
   title:
     # ⭐ The REALM root (economic bootstrap D5): Terminus the realm holds
     # every piece of 1.0 content — the city's districts below, and the
@@ -52,10 +45,12 @@ requires:
     # University Avenue — the city street the campus gate fronts. Civic
     # like every other public street the municipality keeps.
     - { extent: /world/terminus/university-avenue, parentParcel: /world/terminus, holder: { group: terminus }, landUse: civic, feeder: terminus-main:crossing, waterSource: /world/terminus/wharfside/thing/city-intake }
-    # Mayfield Row (residences D9): the municipality holds the street;
-    # the private landlord holds the building the units subdivide under.
+    # Mayfield Row (residences D9): the municipality holds the street, and
+    # (power-utility D21) the building the units subdivide under — one pen
+    # with Terminus Power, so its power posts nothing. The land agency's
+    # committee authority follows the title.
     - { extent: /world/terminus/mayfield-row, parentParcel: /world/terminus, holder: { group: terminus }, landUse: residential, powerBand: domestic, feeder: terminus-mayfield:mayfield, waterSource: /world/terminus/wharfside/thing/city-intake }
-    - { extent: /world/terminus/mayfield-row/seznick-house, parentParcel: /world/terminus/mayfield-row, holder: { group: mayfield-holdings }, landUse: residential, powerBand: domestic, feeder: terminus-mayfield:mayfield }
+    - { extent: /world/terminus/mayfield-row/seznick-house, parentParcel: /world/terminus/mayfield-row, holder: { group: terminus }, landUse: residential, powerBand: domestic, feeder: terminus-mayfield:mayfield }
     # The land agents' shopfront (residences D14). Commercial, and the
     # municipality's like the rest of the built city — the office SELLS
     # ground, it does not own the ground it sells.

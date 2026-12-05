@@ -32,10 +32,22 @@ data:
       moderates:
         acts: [delete, mute, eject, ban]
         levels: [character, account, network]
+    # ⭐ Hired from the Moderators' Guild (hiring W4, D3): five seats, and
+    # only a member may be appointed — the guild's `member` seat names this
+    # one back in its `hiredBy` (D8; `lint:openings` holds the pair). The
+    # guild is the realm's row (the `terminus` pack, plan D10): a data
+    # reference followed at the act, as `Government/terminus-city` names
+    # its treasury — the platform imports nothing from terminus. A world
+    # without the guild row appoints no constable (fail closed: a guild that
+    # will not stand is a membership nobody can show).
     - key: constable
       noun: constable
       label: keeping the peace as a constable
       wageRate: 0
+      headcount: 5
+      hiring: members
+      requires:
+        member: /stuff/idea/Organization/the-moderators-guild
       reportsTo: high-constable
       moderates:
         acts: [delete, mute, eject, ban]

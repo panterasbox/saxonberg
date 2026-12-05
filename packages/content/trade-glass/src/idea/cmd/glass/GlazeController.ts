@@ -1,6 +1,6 @@
 /**
  * GlazeController — `glaze <pane> in <window>`: set a blown pane in a
- * window. The pane sets itself (`Sheet.glazeInto`): the window takes its
+ * window. The pane sets itself (`GlassSheet.glazeInto`): the window takes its
  * derived transmittance — a green pane colours the room green — and the
  * pane is consumed. A window already glazed refuses (C14).
  */
@@ -11,7 +11,7 @@ import type { MqlOneResult } from "@saxonberg/server/mud/api/mql";
 import { MessageApi } from "@saxonberg/server/mud/api/message";
 import { Mml } from "@saxonberg/server/mud/api/mml";
 import Window from "@saxonberg/server/mud/platform/thing/Window";
-import Sheet, { type GlazeRefusal } from "../../../thing/Sheet";
+import GlassSheet, { type GlazeRefusal } from "../../../thing/GlassSheet";
 import { GLASSWORK_TOPIC } from "../../../thing/Gather";
 
 interface GlazeModel extends CommandModel {
@@ -24,7 +24,7 @@ export default class GlazeController extends ManualBuildController<GlazeModel> {
     const giver = context.commandGiver;
     const pane = model.pane?.stuff ?? null;
     const window = model.window?.stuff ?? null;
-    if (!(pane instanceof Sheet)) {
+    if (!(pane instanceof GlassSheet)) {
       this.declineStep(context, GlazeController.refusalWords({ ok: false, reason: "not-a-pane" }), "no-pane");
       return;
     }

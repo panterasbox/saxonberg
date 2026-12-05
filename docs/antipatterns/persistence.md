@@ -804,3 +804,37 @@ landed as a ratchet at zero.
 See [persistence.md](../subsystems/persistence.md),
 [lint-family.md](../lint-family.md) and
 `lib/persistence/Marshaller.ts`.
+
+## A feature-specific persistence path for a character's state
+> **ap** · reach `layer:persistence` · guard `judgment` · caught `review` · live
+> **Rule:** Don't give one feature its own record, register or carrier object for state that belongs to the character. It rides the body's snapshot and crosses bodies by a fork slice. A game rule about who may use it is a check where it is presented, not an object layout.
+
+Some state belongs to the *character*: what they know, whom they keep, what they own on the aether. The
+persistence spine already carries that across a restart (the body's snapshot in `holder_snapshots`) and across
+bodies (a `forkSlice_<Name>` / `mergeSlice_<Name>` pair: the shade, a circle's wire body). A feature that needs
+"this state survives the body changing" has a general problem that is already solved. A record of its own, filed
+under the feature, is a second persistence path to keep in step with the first, and it usually arrives with a
+second mistake: enforcing a rule (*only through a carrier*) by where objects sit rather than by asking at the moment
+of use.
+
+### BAD (the Exchange build's W1–W7)
+
+```ts
+// A separate line object, filed as the Exchange's `line` document under a register,
+// reached only while a carrier sits in the person's reach pool.
+class AetherLine extends CredentialWalletMixin(AetherHostMixin(Idea)) { /* … */ }
+```
+
+### GOOD (W9)
+
+```ts
+// The character holds it; the snapshot keeps it; the fork slice carries it.
+class Avatar extends HasLineMixin(/* … */ AetherHostMixin(CredentialWalletMixin(ShelledCharacter))) {}
+// The rule is a check where a credential is presented:
+presentCredential(kind, reader) { return this.lineReach(reader).ok() ? this.getCredential(kind) : undefined; }
+```
+
+*Evidence:* the Exchange build !742. Review retired the separate object (W9). The owner: *"the account means the
+character"*, and gating by object layout is *"working around UX issues with architectural solutions."* See
+[exchange.md § History](../subsystems/exchange.md).
+

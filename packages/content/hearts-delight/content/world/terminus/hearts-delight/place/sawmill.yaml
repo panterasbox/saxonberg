@@ -20,7 +20,6 @@ data:
   _address: terminus/hearts-delight/sawmill
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 20000
-  ambientColorTemperature: 5400
   longDescription: |
     Below the mill the Delight runs fast and shallow over a stony bed for a hundred yards before it slackens, and a second race has been taken off it to a lower, rougher building with its doors open at both ends. Inside, a frame saw stands upright over a long carriage, its blades strung in it like a harp, and the floor is ankle deep in sawdust.
 

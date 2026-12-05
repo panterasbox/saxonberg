@@ -17,6 +17,7 @@ data:
   call: rota
   positions:
     - key: hand
+      hiring: on-the-spot
       noun: hand
       label: running the brewery outfit's floor
       wageRate: 3

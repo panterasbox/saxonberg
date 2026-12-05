@@ -1,0 +1,5 @@
+# `power` outside any premises on a meter — or where no pack keeps power
+# meters at all (power-utility S19). A platform row, because the platform's
+# `power` verb must word it with no meter keeper installed.
+says: "There's no meter here."
+topic: self.holding

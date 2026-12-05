@@ -1,0 +1,7 @@
+title: Power ledger
+# ⭐ The grid's history (power-utility S8): one document per subject — a
+# premises' book (its appliances' posted draws, today's kWh and what they
+# came to), a trunk's supply book, and the roll of premises with a live
+# book — filed by the PowerLedger register.
+traits:
+  filed: register

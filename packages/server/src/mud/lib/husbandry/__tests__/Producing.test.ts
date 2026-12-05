@@ -553,7 +553,10 @@ describe('⭐ MILK: no judgment at the act, and the loss visible coming', () => 
     clock.mockReturnValue(Quantity.of(T0 + d * DAY, 's'));
   };
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    // A cow's body sleeps by its kind's rule (organism-sleep): the asleep
+    // row stands, as it does in every world.
+    await standShippedConditions();
     installV1QuantityMarshallers();
     makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
     clock = vi.spyOn(WorldClockApi, 'getNow');

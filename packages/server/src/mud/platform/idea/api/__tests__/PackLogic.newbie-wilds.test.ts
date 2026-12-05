@@ -80,6 +80,19 @@ describe('the newbie-wilds pack (real root, real class resolution)', () => {
         class: '/platform/agent/Beast',
         data: {},
       },
+      // …and the steading's places extend two construction kinds
+      // (place-rows W2): its open places `open-ground`, its roofless stone
+      // buildings `stone-steading`.
+      {
+        rel: 'stuff/place/open-ground.yaml',
+        class: '/platform/place/Location',
+        data: { enclosure: 'none', roof: 'none' },
+      },
+      {
+        rel: 'stuff/place/stone-steading.yaml',
+        class: '/platform/place/Location',
+        data: { roof: 'none' },
+      },
     ]);
     // ⭐ The steading pond's watercourse (size and carrying W6) is a COMMONS
     // row (`/stuff/idea/Watercourse/steading`), covered at boot by the

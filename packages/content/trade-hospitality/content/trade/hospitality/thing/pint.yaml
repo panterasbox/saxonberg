@@ -6,5 +6,4 @@ data:
   keywords: [pint, glass, pint-glass]
   longDescription: A nonic pint glass with the bulge below the rim.
   category: pint
-  interiorBulk: true
   interiorCapacity: 0.57

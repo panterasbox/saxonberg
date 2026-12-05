@@ -1,5 +1,5 @@
 # One of the four coppers set in a Jamaica train — a part.
-class: /platform/thing/Thing
+class: /platform/thing/Part
 data:
   shortDescription: train copper
   keywords: [copper, kettle, "train copper"]

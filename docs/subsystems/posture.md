@@ -173,7 +173,7 @@ stay down. Open sky has no ceiling. The read is on `Creature`, not
 held · posture allowed here); `Posed` keeps only the `getStature()` hook.
 See [size.md](./size.md).
 
-⭐ **A cart's bed is a seat** (size and carrying D38): `Handcart` and the
+⭐ **A cart's bed is a seat** (size and carrying D38): `Cart` and the
 transport pack's `HaulageRig` compose `Postured(Slotted(Sealable(…)))`
 and their rows declare a `bed` slot with `postures: [sit, lie]` and a
 capacity (wagon 4, dray 3, sledge 2, ore tram 1, handcart 1, travois 1 —

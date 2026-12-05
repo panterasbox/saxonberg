@@ -638,7 +638,12 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
     public keepSelf(): void {
       const self = this as unknown as Stuff;
       if (!this.isKept() || !MixinApi.isPersistable(self) || self.isPersistenceKeyExplicit()) return;
-      self.setPersistenceKey(SecurityApi.uuid(), true);
+      // ⭐ Minted under the cast line it was staged for, when it has one, so
+      // its pinned record says which line it stands in for and that line
+      // mints no second stray (`Persistable.setCastLine`; matched by the
+      // staging walk, `Template._stageEntries`).
+      const line = self.getCastLine();
+      self.setPersistenceKey(line ? `cast:${line}#${SecurityApi.uuid()}` : SecurityApi.uuid(), true);
       void PersistableApi.capture(self).catch((err: unknown) =>
         console.warn('Bonded: the first capture of a kept animal failed:', err),
       );

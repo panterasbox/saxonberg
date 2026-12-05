@@ -104,7 +104,7 @@ describe('rent — a boat by the day (harbors B3)', () => {
     expect(rejection(ctx)).toBeNull();
     expect(settle).toHaveBeenCalledTimes(1);
     expect(settle.mock.calls[0]![0]).toBe(BOOK);
-    expect(settle.mock.calls[0]![1]).toBe(6);
+    expect(settle.mock.calls[0]![1]).toBe(600); // 3 zorkmids a day × 2, in hundredths
     expect(canoe.hiredBy()).toBe('/platform/agent/Avatar/ann');
     expect(canoe.hiredUntilS()).toBe(NOW_S + 2 * DAY_S);
     expect(canoe.home()).toBe(LANDING);
@@ -116,16 +116,16 @@ describe('rent — a boat by the day (harbors B3)', () => {
   it('without `for`, a day; in words, as many', async () => {
     const { book, canoe } = shed();
     await rent(hirer(), book, canoe);
-    expect(settle.mock.calls[0]![1]).toBe(3);
+    expect(settle.mock.calls[0]![1]).toBe(300);
     canoe.endHire();
     await rent(hirer(), book, canoe, 'three days');
-    expect(settle.mock.calls[1]![1]).toBe(9);
+    expect(settle.mock.calls[1]![1]).toBe(900);
   });
 
   it('⭐ the hire book\'s page names what it lets, and a boat out past her day — and forgets her when she is home', async () => {
     const { book, canoe } = shed();
     await rent(hirer(), book, canoe, '1 day');
-    expect(book.getLong()).toMatch(/For hire: canoe \(3 a day\)\./);
+    expect(book.getLong()).toMatch(/For hire: canoe \(3 zorkmids a day\)\./);
     expect(book.getLong()).not.toMatch(/past its day/);
     vi.mocked(WorldClockApi.getNow).mockReturnValue({ rawValue: () => NOW_S + 4 * DAY_S } as never);
     expect(book.getLong()).toMatch(/a canoe out with .*, 3 days past its day/);

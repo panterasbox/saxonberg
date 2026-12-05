@@ -139,7 +139,7 @@ describe('a rate card is visible', () => {
 
     await asClerk(() =>
       registry.publish(carrier, [
-        { from: TERMINUS, to: YARD, commodity: 'ore', perKgMinor: 3, minimumMinor: 20 },
+        { from: TERMINUS, to: YARD, commodity: 'ore', perKgMinor: 300, minimumMinor: 2000 },
       ]),
     );
 
@@ -153,8 +153,8 @@ describe('a rate card is visible', () => {
     // with no employment, no membership and no business of their own
     // can price a route by standing in front of it.
     expect(shown).toMatch(/RATES/);
-    expect(shown).toMatch(/3\/kg/);
-    expect(shown).toMatch(/minimum 20/);
+    expect(shown).toMatch(/3 zorkmids\/kg/); // the rows hold minor; the board says money
+    expect(shown).toMatch(/minimum 20 zorkmids/);
     // And the shipped `read` verb has text to show, from the LIVE card.
     expect(board.getMarkText()).toBe(shown);
   });

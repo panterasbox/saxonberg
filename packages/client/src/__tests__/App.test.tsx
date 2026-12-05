@@ -1,6 +1,8 @@
-import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+import { act, render, screen } from "@testing-library/react";
 import App from "../App";
+import { useStore } from "../store";
+import { websocketClient } from "../services/websocket";
 
 describe("App", () => {
   /**
@@ -45,5 +47,25 @@ describe("App", () => {
     expect(screen.queryByTestId("reset-notice")).toBeNull();
     expect(document.body.textContent).not.toMatch(/resets nightly/i);
     expect(document.body.textContent).not.toMatch(/survives to tomorrow/i);
+  });
+});
+
+describe("App — the ad a front-page link named (hiring D16)", () => {
+  it("⭐ asks the game `job ad <path>` once, on the first entry into the world", () => {
+    const sent = vi.spyOn(websocketClient, "sendCommand").mockImplementation(() => undefined as never);
+    window.sessionStorage.clear();
+    window.history.replaceState({}, "", "/?ad=%2Ftest%2Fads%2Fmoderators-guild");
+    render(<App />);
+    expect(sent).not.toHaveBeenCalled();
+    act(() => useStore.setState({ connectionPhase: "character-select" }));
+    expect(sent).not.toHaveBeenCalled();
+    act(() => useStore.setState({ connectionPhase: "in-world" }));
+    act(() => useStore.setState({ connectionPhase: "character-select" }));
+    act(() => useStore.setState({ connectionPhase: "in-world" }));
+    expect(sent.mock.calls.filter((c) => String(c[0]).startsWith("job ad"))).toEqual([
+      ["job ad /test/ads/moderators-guild"],
+    ]);
+    sent.mockRestore();
+    act(() => useStore.setState({ connectionPhase: "unauthenticated" }));
   });
 });

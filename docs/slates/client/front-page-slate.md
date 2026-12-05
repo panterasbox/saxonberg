@@ -13,9 +13,8 @@
 > voice with an anonymous archive, *Coming up* from calendars (the one calendar), the footer's
 > operator-set destinations → [client-shell.md § The front door](../../subsystems/client-shell.md),
 > [governance.md § The Compact character](../../subsystems/governance.md)
-> **Left:** Make's hiring block (the three offices, the Saxonberg Post organization with its
-> stakeholders authority, position-level appointment and appointment-mode openings, the moderator
-> pool) · Fund's goals (the books — budget-slate) · Play's demand line (→
+> **Left:** Make's hiring block's later rows — the Post and the floor hang off the guild when their bodies exist (the
+> block itself shipped in MR !766) · Fund's goals (the books — budget-slate) · Play's demand line (→
 > [demand-slate](../society/demand-slate.md)) · elections on *Coming up* (their record —
 > separation-of-powers-slate § 7q) · the show tile's stream still and viewer count (§ 6 item 8;
 > answer open 2 first — Twitch's terms for preview images off-platform).
@@ -135,6 +134,19 @@ demand becomes labor demand. Two lines change:
   members, x standing.*), **open** (*Voting now — N candidates — closes on a date*), **closed** (*Speaker
   of the Capital House: name*). An open spending proposal from the books (§ 6, 3a) sits beside it.
   Before capital standing exists (the legal gate), the election line does not render.
+
+### ⭐⭐ Revised 2026-11-30 — the hiring block is the hiring hall **[DECIDED — the owner]**
+
+Hiring (MR !766, [employment.md](../../subsystems/employment.md)) replaced the pool this section assumed:
+moderators **apply to join the Moderators' Guild** through its ad (a private institution, unpaid membership), and
+**employers choose to hire from it** (the Constabulary, Bobalu Smallberries Productions; the Post and the floor when
+they exist). So: the `profile submit` pool is superseded; the High Constable row is not *open* (the founder holds it
+ex officio); the Sergeant at Arms and Editor in Chief rows are absent until their bodies exist; and the explaining line
+(*"Three separate authorities…"*) goes — the owner: *"not tell them, show them."* The block now draws the guild, the
+bodies hanging off it (*hired by*), seats filled of total, and where pay comes from, live. ✅ **Built** by the hiring
+build (W6, 2026-12-01): the `hiring` slice on `GET /api/front`, `front/Hiring.tsx` in Make's chamber, *apply to
+join →* → `job ad <path>` after sign-in — see [client-shell.md § The front door](../../subsystems/client-shell.md).
+ALSO HIRING lists the first three open ads **by title**, not the newest (an ad carries no date — B-D2).
 
 ## 4c. Fund's goals, and a calendar **[DECIDED — the owner, 2026-11-20]**
 

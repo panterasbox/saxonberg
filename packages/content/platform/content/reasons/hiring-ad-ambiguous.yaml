@@ -1,0 +1,10 @@
+# `job apply <title>` where two ads share the title (hiring W2): an ad's
+# title is never a reserved word, so they are told apart by number and by
+# who posted each. Modeled on the transcript (G8). `job withdraw <title>`
+# over two of your applications through ads of that title refuses the same
+# way, numbered by application (the hiring audit) — never both withdrawn.
+facts:
+  what: text
+  ads: text
+says: "More than one ad is called {{ what }}: {{ ads }}. Name it by its number."
+topic: shell.error

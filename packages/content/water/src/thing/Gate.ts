@@ -107,10 +107,7 @@ export default class Gate extends GateBase implements Ledgered {
   /** When the roster's turns were last reconciled into the log. */
   public turnStamp: number | null = null;
 
-  constructor() {
-    super();
-    this.fixedInPlace = true;
-  }
+  public override fixedInPlace = true;
 
   /**
    * ⭐ What the commons remembers of this gate: its history on the water

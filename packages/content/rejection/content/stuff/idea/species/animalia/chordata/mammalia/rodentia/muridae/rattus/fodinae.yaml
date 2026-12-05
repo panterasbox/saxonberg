@@ -5,8 +5,10 @@
 # ⚠ It is CHARACTER, not function — so it ships in the venue rather than
 # in the trade. A second mine is free to have something else in its
 # corners, and nothing in the machinery notices.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/mammal
 data:
+  sleepNeed: 12
+  sleepBout: 1
   smells: [{ aroma: /base-library/aromas/animal/rat, strength: 30 }]
   binomial: Rattus fodinae
   commonNames: ["delve rat", "rat"]

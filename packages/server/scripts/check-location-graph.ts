@@ -54,6 +54,7 @@ import {
   classFileOf,
   composesMixin,
   effectiveRow,
+  isAbstractRow,
   extendsAny,
   inheritanceIndex,
   packSources,
@@ -331,6 +332,10 @@ export function scanLocationGraph(idx: InheritanceIndex = inheritanceIndex()): G
       continue;
     }
     if (!isLocationClass(eff.class)) continue;
+    // ⭐ An abstract row is a KIND of place a row extends — a construction
+    // kind, a building's premises — never a node; an exit naming one is
+    // dangling (place-rows D1, the runtime registry's rule).
+    if (isAbstractRow(row.path, rows)) continue;
     // ⭐ An OFFSTAGE is not a place in the walkable graph: it is a holding
     // room a roster parks off-shift cast in, and its one invariant is that
     // NOTHING leads there (`OffstageMixin` — never `Exitable`). Counting

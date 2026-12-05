@@ -1,0 +1,15 @@
+# The testbed line — a feeder for the power drive (power-utility W5, drive
+# step 21): the market and the lane, carrying a windmill, a bank of panels
+# and a mana converter, so each kind of source is read on a live line. The
+# lane's pole is where a drive severs it. ⚠ TEST-ONLY.
+class: /system/energy/idea/Feeder
+data:
+  key: testbed-line
+  name: the testbed line
+  sources:
+    - /world/testbed/thing/windmill
+    - /world/testbed/thing/panels
+    - /world/testbed/thing/converter
+  nodes:
+    - { name: market, at: /world/testbed/place/market }
+    - { name: lane, at: /world/testbed/place/lane }

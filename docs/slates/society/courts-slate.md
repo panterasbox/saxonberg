@@ -1,5 +1,7 @@
 # Courts slate — the pool, the clerk, the case, and the `court` verb
 
+> **Maturity:** designed · 2026-12-03 (the moderation matter built in MR !774 → [court.md](../../subsystems/court.md); the fiction's courts are route 2)
+
 > **Status: UNBUILT** — no case object, no jury pool, no docket, no
 > courthouse. The substrate it rides ships: the harm-consent ledger with
 > derive-on-read crime ([accountability.md](../../subsystems/accountability.md)),
@@ -25,6 +27,9 @@
 > filing fee and the baseless-filing rule · the courthouse in Terminus ·
 > appeal to the parent jurisdiction
 > **Size:** a build
+> **2026-12-02 (hiring review):** `CompactApi.inJuryPool` exists as the
+> founding pool of one and moderation's judge asks it — the Courts build
+> replaces its body.
 
 > **Captured 2026-09-18**, out of the institutions conversation. It
 > re-grounds the 2026-07-11 judiciary design (the pool as the anti-office;
@@ -323,3 +328,150 @@ A scene, because the whole thing is one:
 8. A second, baseless filing by the officer against the showrunner is
    decided `not liable`; the officer's fee is forfeit and the mark lands
    on them.
+
+---
+
+# Reuse ledger for the plan (court build, 2026-12-03)
+
+For the court build (MR !774; its requirements and plan retired at its sweep, now [court.md](../../subsystems/court.md) and [votes.md](../../subsystems/votes.md)) — the moderation matter, the realm's court, and polls.
+Every row is one the plan must account for: reuse it, generalize it, or say why it is genuinely new.
+
+| concept the build needs | what already does it (shipped or designed) | reuse / generalize |
+|---|---|---|
+| the judge | `CompactApi.inJuryPool` — the founding pool of one (MR !766), asked in one place (`ModerationLogic.mayJudge`) | reuse: `court decide` asks it; nothing else may ask who the founder is (issue #198) |
+| a hold, a sentence, the line between them | `ModerationLogic.classify`, the `moderation.holdBackstop` / `sentenceOver` settings, `--for` / `--extend` / `--entry` amendments | reuse: a verdict amends the act's entry as the judge would; never a second sanction path |
+| the act a case is about | the append-only `moderation_events` record and its entry numbers (`mod entry <#>`) | reuse the entry as the case's subject; whether a case is its own collection or rows in this record is the plan's (P10/the document rubric) |
+| the appeal | `conduct appeal` → an `appeal` row in the `mod` queue, *awaiting a second reviewer*, undecidable (`mod dismiss` refuses it) | retire into `court contest`; open appeals migrate |
+| the evidence | a report's evidence lines (up to 20 from the reporter's record) and the act's cited line | reuse; the case shows what the act already recorded |
+| notices, at once or at sign-in | hiring's told-once rows (`owedHiringNotices`, `Avatar.enter`) and moderation's `owedNotices` (repeated while in force) | reuse hiring's told-once shape; api-normalization § 8.7 item 3 names the three *owed to this person* reads — do not add a fourth shape |
+| the public log and per-seat numbers | `conduct log`, `GET /api/moderation/log`, the web view — a frozen projection that never names the offender | generalize: add the case outcome and the seat's reversal rate to the projection, still nameless |
+| one vote per account | the Compact character / account key (governance.md: *the account's one vote*, a deferred ballot seam); `forum vote` is an up/down reaction, not a ballot | the poll is **genuinely new** (no poll, ballot or tally ships); key it on the account the governance seam names |
+| who may open a poll | the host — the program's pen (`requiresProgram`, livestream.md); a show moderator while clocked on (`clock` state, employment.md) | reuse both reads; no founder check |
+| the overlay | lower-third panels are rows (`content/lower-third-panels/`); the overlay ticker carries `stream-event` kinds (one today: a new player) | reuse: one panel row (Court Day), one event kind (a verdict) |
+| a staged hold end (drive step 9) | the moderation clock / the test world's clock seams | reuse; a tool the build owes if none stages a hold's end |
+| the fiction's court later | Odile and the Magistrate desk at the Terminus Registry; `Government/terminus-city`'s `magistrate` seat | untouched now; the same `court` verb later, with the courthouse's clerk affording `court file` |
+
+
+# Which court, and from where (court build review, 2026-12-04)
+
+The owner asked how jurisdictions play together once a city publishes an app.
+The design this slate's fiction courts build to:
+
+- **One `court` verb, never a jurisdiction prefix.** `terminus court plead 7`
+  would be three words deep. The jurisdiction is an option with a default:
+  `court --at terminus`. Bare `court` reads every court that reaches you,
+  each line labeled with its court; `--at` narrows it. Filing later is
+  `court file … --at <jurisdiction>`, defaulting to where you stand.
+- **Case numbers are unique across courts** (one record, one counter; the
+  case carries its court), so acting on a case never needs a jurisdiction.
+- **Reach:** the realm's court always reaches you (`CitizenMixin`, the
+  person's membership in the Compact; no app, nobody stranded). A fiction
+  court reaches you where you stand in its jurisdiction, or remotely through
+  that locality's app: [locality-app-slate](./locality-app-slate.md).
+
+## ⭐⭐ Names, sealing, alts — and the staffing question it opened (2026-12-04) **[the owner; partly OPEN]**
+
+Raised designing the go-live legal documents (the privacy rungs: the **person** · the **player** · the **character in
+the world**).
+
+1. ✅ **The government uses your player name** — the owner: *"the government will always use your player name unless
+   it's specifically under seal for some reason and then it'll be Jane/John Doe."* The public record names **the
+   character who acted**; enforcement reaches the **account** through the sealed link (`mod ban --account`, conduct rule
+   6), so minting a new character to do the dirty deed is not an escape.
+2. ✅ **Sealing is a human judgment under a standard, never automatic by law** — the owner: *"saying seals happen
+   automatically by law is just begging the question … you've … take[n] human judgement out of it, which I'd say is
+   actually a bad thing."* The standard (US precedent: records presumptively open; closure needs findings that a specific
+   interest outweighs openness, narrowly tailored):
+   - **open is the default**; closing takes a **specific, stated reason** that outweighs the public's right to see;
+   - **as narrow as possible** — *Doe* (name withheld, case public) before a seal; part before whole; for a time before
+     forever;
+   - **the decision and its reason are public** even when the content is not;
+   - anyone with a stake may ask; the other side may appeal.
+   **At go-live** the jury pool is its founding pool of one, the founder, who decides seals with reasons on the record.
+   (Sealing also happens outside the courts in the real world — legislatures' clean-slate laws, agencies' statutory
+   exemptions.)
+3. ⚠ **OPEN — not for go-live: standing panels, tenure and jury selection.** The owner: *"if we have different kinds of
+   juries with different responsibilities and, more importantly, tenures, we have to figure out jury selection … drawing
+   juries from the entire pool only works because most cases are quick and asynchronous … a jury or judge that's just
+   perpetually seated is really a new thing and the game isn't yet built for it. I think building an entire working court
+   system on short term contracts is probably naive. we already saw that we need a court clerk which is a permanent
+   position and we haven't even heard a case yet."* A sealing panel (the grand-jury instinct) is the first body that
+   needs one. ⚠ This reopens the 2026-12-02 ruling (*no seat judges; a `magistrate` office rejected*): which court work
+   is quick sortition, and which needs a standing seat with a tenure — and how a standing seat is selected without
+   becoming a captured judge.
+4. **The alt link** — a player-facing setting (privacy palette): the owner *"would vote"* to mandate transparency
+   (*"that's the deal we make for allowing multiplaying"*) but wants a switch for the cases a player can justify. Default
+   and whether a conviction for evading through a hidden alt makes the link public: open.
+
+## ⭐⭐⭐ Who judges — the pools, the drawn term, and the ladder into them (2026-12-04) **[DECIDED — the owner]**
+
+A lens pass on court staffing, after the owner: *"I think building an entire working court system on short term
+contracts is probably naive."* Keeps the founding rule — *seats for doing, pools for judging; a chosen judge is a
+captured judge* — and adds the continuity it lacked.
+
+### Three primitives
+
+| primitive | filled | lasts | for |
+|---|---|---|---|
+| **a seat** | appointed or elected | ongoing | **doing, never judging** — the clerk (a permanent position: it administers, it does not decide), the docket, notices, the record |
+| **a pool** | drawn by lot | one case | **most judging** — quick asynchronous cases; appeals (a larger pool); long cases (drawn once, serving until the case ends) |
+| ⭐ **a drawn term** | drawn by lot | a fixed term, staggered, no back-to-back | **judging that needs consistency** — the sealing panel first; whatever else the small pool turns out to be for (the owner: *"it'll be interesting to see what we use the small pool for"*) |
+
+Precedent: US grand juries drawn for terms (up to 18 months); Athens' Council of 500 by lot, a year, at most twice;
+citizens' assemblies. **The drawn term is the new engine piece** — an office seat filled by sortition for a term.
+Art. VI's two faces: the spirit face draws from the citizenry; the verification face from those whose transcripts show
+the relevant competence.
+
+### Two tiers, and the way between them
+
+- **The large pool** — everyone but guests and newcomers who **opts in** (interest), is past a **tenure threshold** as an
+  active member of the Compact (standing — Art. VI names one), and has read **the jurors' guide** (readiness; the
+  university's course replaces it later). A drawn juror may decline a case. **Serving here is the probation** — the
+  owner: *"a probationary period it's easy to get into where they can make some rulings and show us their commitment
+  before we cement them into the pool."*
+- **Review** — after **five** pool cases, a person reads your opinions and admits you to the small pool or not, with a
+  reason on the record, appealable. At go-live the reviewer is the founder (as the pool is); later the small pool's
+  own members. The moderation ladder's rule: **the assessment is the promotion**.
+- **The small pool** — sealing, process, appeals; drawn for terms; **the only tier that pays** (zorkmids from the
+  treasury, per term served).
+
+### A vote shows its reasoning — against the rubber stamp
+
+The owner: *"the failure case is juries that handwave or rubber stamp their decisions."* Art. VI §4's rules of sound
+reasoning, made the shape of a vote — a bare *uphold* or *lift* is refused; a vote carries:
+1. **grounding** — the facts in the record it relies on (pointed at: evidence lines, the statement, the act);
+2. **completeness** — the other side's best point, and why it does or does not carry;
+3. **conformance** — the rule that decides it.
+
+Plus: **no vote before the record is opened**, and **the reasons are published with the verdict**, anonymized. At
+go-live the founder is the pool and gives the three answers aloud on Court Day.
+
+### No perverse incentives — numbers are reasons to look, a person decides
+
+| incentive | guard |
+|---|---|
+| pay attracts the wrong people | pay **per term served, never per ruling**; modest; entry by a person's review of real opinions |
+| "justice served quickly" | only **decided within the case's window — yes or no**; faster earns nothing |
+| reversal on appeal as a score | a **reason to look**, never a number in the review (it breeds conformity) |
+| opinion length | a person reads them; nothing counts words |
+| following the crowd | votes secret, tallies hidden until close (the court build) |
+| entrenchment | terms, no back-to-back; losing your place is an assessment too |
+
+### One branch at a time — "two masters" (the owner)
+
+*"We're represented in all three but we should really only be doing regular work in one … there's a 'two masters' sort
+of thing that happens if you're involving yourself in the politics of multiple branches at the same time."*
+
+1. **Regular work — a seat or a term — is in one branch at a time.** Citizenship is open in all three: voting, filing a
+   case, standing for the large pool. Changing branches is easy: leave one seat, take another.
+2. **The large pool recuses by branch:** a person holding an executive seat (a constable) sits on no case about an
+   executive act — and moderation cases are exactly those.
+3. **A small-pool term is judicial:** no executive or legislative seat while it lasts.
+4. **Rank-and-file moderators may serve several bodies *within one branch*** (narrowing separation-of-powers'
+   *"several bodies"* ruling).
+5. ⭐ **Private is private** — the owner: *"you can work privately for whoever you want."* The Post, the show's crew, a
+   business are no branch; the Editor in Chief stays incompatible with state seats (the four-top-seats rule).
+6. **Disclosure at certain levels** — the owner: *"if you do have private interests we may want disclosure policies at
+   certain levels of government."* **[LEAN]** The four top seats and small-pool terms list their private employments
+   publicly — **derived from the employment record**, no form to file — and recuse from cases touching their employer.
+   Which levels: open.

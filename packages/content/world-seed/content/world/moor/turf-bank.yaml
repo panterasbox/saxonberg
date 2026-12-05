@@ -31,7 +31,6 @@ data:
   # ⚠ The moor's cells are 3 m, so the lux figure is far lower than the
   # quarry's for the same brightness: lumens over the cell's AREA.
   ambientIntensity: 700
-  ambientColorTemperature: 5900
   longDescription: |
     A bank of cut peat standing about chest high where somebody has been working back into the moss, black and fibrous, with the water standing in the bottom of the cut. The heather is undercut at the lip and hangs over it in a fringe.
 

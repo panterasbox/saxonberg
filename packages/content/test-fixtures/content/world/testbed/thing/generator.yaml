@@ -1,0 +1,11 @@
+# The clinic's generator — a mana converter kept as the clinic's backup
+# (power-utility W5, S11), fed enough to make its whole rating.
+# ⚠ TEST-ONLY.
+extends: /world/testbed/thing/converter
+data:
+  shortDescription: generator
+  keywords: [generator, converter, backup]
+  longDescription: >-
+    A brass mana converter in a cupboard by the door, kept for when the line fails.
+  fedTauPerHour: 18000
+  ratedW: 2000

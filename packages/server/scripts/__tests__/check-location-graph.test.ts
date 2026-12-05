@@ -12,6 +12,7 @@
 import "../../src/test-bootstrap";
 import { describe, expect, it } from "vitest";
 import { CEILINGS, scanLocationGraph } from "../check-location-graph";
+import { inheritanceIndex, isAbstractRow } from "../pack-roots";
 import { GRAPH_RULES, type GraphRule } from "../../src/mud/lib/place/GraphInvariants";
 
 const scan = scanLocationGraph();
@@ -48,6 +49,14 @@ describe("the derivation — a place, a kind, a zone", () => {
     for (const node of scan.nodes) {
       expect(scan.kinds.has(node.identity), node.identity).toBe(false);
     }
+  });
+
+  it("⭐⭐ an ABSTRACT row is never a node — a parent rows extend is no place (place-rows D1)", () => {
+    const { rows } = inheritanceIndex();
+    const abstract = [...rows.keys()].filter((p) => isAbstractRow(p, rows));
+    expect(abstract.length).toBeGreaterThan(0);
+    const identities = new Set(scan.nodes.map((n) => n.identity));
+    for (const p of abstract) expect(identities.has(p), p).toBe(false);
   });
 
   it("a zone is neither a place nor a kind", () => {

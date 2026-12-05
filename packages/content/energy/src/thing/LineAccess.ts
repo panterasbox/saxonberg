@@ -64,10 +64,7 @@ export default class LineAccess
 
   private _catalogue: GridCatalogue | null = null;
 
-  public constructor() {
-    super();
-    this.fixedInPlace = true;
-  }
+  public override fixedInPlace = true;
 
   public override async onCreate(context?: unknown): Promise<void> {
     await super.onCreate(context);

@@ -72,7 +72,7 @@ describe("Law 1 — count, don't price (no worth on goods)", () => {
     // good is the denomination's STRUCTURAL KEY: the currency validates and
     // prices it, and a pair that does not resolve throws rather than being
     // worth what it says.
-    expect(Currency.faceValueOf("zorkmid", 1)).toBe(1);
+    expect(Currency.faceValueOf("zorkmid", 1)).toBe(100); // a face of 1 zorkmid is 100 minor (the hundredth)
     expect(() => Currency.faceValueOf("zorkmid", 7)).toThrow();
   });
 });

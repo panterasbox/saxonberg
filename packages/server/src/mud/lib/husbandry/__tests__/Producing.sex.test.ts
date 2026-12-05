@@ -16,6 +16,7 @@ import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
 import { setFlatTaps } from '../../species/__tests__/flat-body';
+import { standShippedConditions } from '../../vitals/__tests__/conditions';
 
 const DAY = 86_400;
 const SPECIES_PATH = '/stuff/idea/species/_test/milker';
@@ -54,7 +55,9 @@ describe('a tap has a sex and a rest', () => {
     clock.mockReturnValue(Quantity.of(base + gameDays * DAY, 's'));
   };
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    // A body sleeps by its kind's rule (organism-sleep): the asleep row stands.
+    await standShippedConditions();
     installV1QuantityMarshallers();
     makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
     makeStuffAtPath(() => {

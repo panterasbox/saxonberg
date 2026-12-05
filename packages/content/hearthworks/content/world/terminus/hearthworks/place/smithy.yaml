@@ -19,7 +19,7 @@ data:
   # physics decides how fast the place loses its heat.
   # A smithy is built heavy and thick, because a forge lives in it. ⚠ It
   # is still not WARM: a forge heats what you put in it, never the room
-  # (thermal.md's rule, kept by composition — `Forge` does not compose
+  # (thermal.md's rule, kept by composition — `Firebox` does not compose
   # `SpaceHeatingMixin`). The mass is why it does not swing.
   enclosure:
     material: /stuff/idea/material/rock/granite
@@ -46,7 +46,6 @@ data:
   # already author exactly this.
   # Here: forge-light and a high window: enough to judge steel by.
   ambientIntensity: 40
-  ambientColorTemperature: 3000
   coords:
     x: 1
     y: 0

@@ -20,6 +20,10 @@
  *
  * The remembered sign-in method (`via=` on a successful return) only ORDERS
  * the buttons; the carrier both starts the video and orders them.
+ *
+ * `?ad=<path>` (hiring D16) is a separate fact, kept on ANY load that names
+ * a well-formed ad path — not only the first — and taken once on entering
+ * the world, where the game is asked `job ad <path>`.
  */
 
 import type { ArrivalDoor, ProgramCarrier, ProgramListing, WatchTarget } from "@saxonberg/types";
@@ -190,4 +194,55 @@ export function withGuestWatch(url: string, w: { program: string; carrier: Progr
   if (!w) return url;
   const sep = url.includes("?") ? "&" : "?";
   return `${url}${sep}watch=${encodeURIComponent(w.program)}&carrier=${w.carrier}`;
+}
+
+/* ─────────── the ad a link named (hiring D16) ─────────── */
+
+const AD_KEY = "saxonberg.adIntent";
+/**
+ * An ad's document path, by pattern: `<root>/ads/<leaf>` (hiring D2). A
+ * link can only ever name an ad path; a well-formed path naming nothing is
+ * the game's to refuse (`hiring-no-such-ad`), never the page's to guess.
+ */
+const AD_PATH_RE = /^(?:\/[a-z0-9][a-z0-9-]*)+\/ads\/[a-z0-9][a-z0-9-]*$/;
+
+/** The ad a load names (`?ad=<path>`), by pattern — pure. Null when none or malformed. */
+export function readAdIntent(search: string): string | null {
+  const raw = (new URLSearchParams(search).get("ad") ?? "").trim();
+  return AD_PATH_RE.test(raw) ? raw : null;
+}
+
+/**
+ * ⭐ Keep the ad a load names (the front page's *apply* links) in
+ * `sessionStorage`, so it survives the provider's round trip (which drops
+ * the query), character select and enrollment; the `ad` key then leaves
+ * the address bar, so a reload does not ask twice. A load naming none
+ * leaves a kept one alone (a sign-in's return names none).
+ */
+export function captureAdIntent(): void {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has("ad")) return;
+    const ad = readAdIntent(window.location.search);
+    if (ad) window.sessionStorage.setItem(AD_KEY, ad);
+    params.delete("ad");
+    const rest = params.toString();
+    window.history.replaceState({}, "", `${window.location.pathname}${rest ? `?${rest}` : ""}${window.location.hash}`);
+  } catch {
+    // Storage blocked: the link opens the page and nothing more.
+  }
+}
+
+/**
+ * The kept ad, taken — returned once and forgotten, so the game asks for
+ * it exactly once (`job ad <path>` on the first entry into the world).
+ */
+export function takeAdIntent(): string | null {
+  try {
+    const ad = window.sessionStorage.getItem(AD_KEY);
+    window.sessionStorage.removeItem(AD_KEY);
+    return ad && AD_PATH_RE.test(ad) ? ad : null;
+  } catch {
+    return null;
+  }
 }

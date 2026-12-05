@@ -24,7 +24,7 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { ActOutcome, ActRefusal } from '@saxonberg/server/mud/lib/craft/ActPlan';
 import type { Charge } from '@saxonberg/server/mud/lib/banking/Charge';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
-import { BankingApi, Money } from '@saxonberg/server/mud/api/banking';
+import { BankingApi } from '@saxonberg/server/mud/api/banking';
 
 /** Why a pilot will not sell you the water — worded by `pilot`. */
 export type PilotRefusal =
@@ -46,7 +46,7 @@ export default class Pilot extends ChartedMixin(Cast) {
     fee: { persistent: true, authorable: true },
   };
 
-  /** What the pilot charges to tell you the water, in minor units. */
+  /** What the pilot charges to tell you the water, in whole zorkmids (authored; settled in minor). */
   protected fee = 0;
 
   public getFee(): number { return this.fee; }
@@ -67,7 +67,7 @@ export default class Pilot extends ChartedMixin(Cast) {
     if (!MixinApi.isCartographer(buyer) || !buyer.keepsMaps()) return { ok: false, reason: 'nothing-to-tell' };
     if (this.getOf() === '' || this.getEntries().length === 0) return { ok: false, reason: 'nothing-to-tell' };
     if (this.fee > 0) {
-      const amount = Money.of(this.fee, BankingApi.compactCurrency());
+      const amount = BankingApi.money(this.fee);
       const charge: Charge = {
         amount,
         reason: "a pilot's fee",

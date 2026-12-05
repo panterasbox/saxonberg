@@ -1,0 +1,7 @@
+# `court decide <#> vary` with no duration (or one that is not a length) —
+# the requirements' transcript: "Vary to what? `court decide 7 vary
+# &lt;duration&gt;`."
+facts:
+  case: number
+says: "Vary to what? `court decide {{ case }} vary &lt;duration&gt;`."
+topic: shell.error

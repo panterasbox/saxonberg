@@ -47,7 +47,7 @@ import { CommandLineApi } from '@saxonberg/server/mud/api/command-line';
 
 /** Cuts per beat — a bound, like every loop here. */
 const DEFAULT_BATCH = 4;
-/** The default ask per lot, in minor units. */
+/** The default ask per lot, in whole zorkmids (typed into `shelf consign --ask`). */
 const DEFAULT_ASK = 8;
 /** Faces considered per beat — a second bound, on the read as well as the act. */
 const FACES_CAP = 10;

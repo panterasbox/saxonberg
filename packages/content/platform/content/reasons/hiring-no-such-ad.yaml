@@ -1,0 +1,6 @@
+# `job ad` / `job apply` naming no ad you can apply to from here (hiring
+# W2). Modeled on the transcript (G8).
+facts:
+  what: text
+says: "There is no ad '{{ what }}' you can apply to from here — `job ads` lists them."
+topic: shell.error

@@ -34,7 +34,6 @@ data:
     it from a pole by the gate.
   mass: 1200
   _materialPath: /stuff/idea/material/alloy/cast-iron
-  fixedInPlace: true
   mechanism: /platform/pump-mechanisms/force
   liftM: 30
   # The intake's own capacity, in litres a second — and more than the

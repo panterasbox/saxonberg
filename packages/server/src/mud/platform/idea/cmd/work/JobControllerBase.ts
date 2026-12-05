@@ -37,7 +37,7 @@ export interface JobModel extends CommandModel {
    * against the closed template vocabulary.
    */
   condition?: string;
-  /** `post`: the reward, minor units (a string arg; coerced here). */
+  /** `post`: the reward, whole zorkmids (a string arg; coerced and converted here). */
   reward?: string;
   /** `post`: where the work STARTS (name reachable-first, else a path). */
   from?: string;

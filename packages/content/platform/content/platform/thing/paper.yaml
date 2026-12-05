@@ -1,0 +1,20 @@
+# ⭐ The PAPER kind — a thing made of paper or paperboard: a sheet, a
+# ticket, an envelope, a book, a paper bag, a carton (thing-rows W9).
+#
+# ABSTRACT: a kind, not a thing — every paper row extends it and nothing
+# clones it (lint:instanceable invariants 17 and 18).
+#
+# It states the two lines the family shares, both about fire: paper burns
+# through a full fuel reserve, and what it leaves is ash. What it does NOT
+# state: its class (a book is not a sheet), its size, its text or its words.
+abstract: true
+class: /platform/thing/Sheet
+data:
+  charMaterialPath: /stuff/idea/material/organic/ash
+  reserves:
+    fuel:
+      capacityValue: 100
+      currentValue: 100
+      unit: "%"
+      theme: combustion
+      floorEffect: null

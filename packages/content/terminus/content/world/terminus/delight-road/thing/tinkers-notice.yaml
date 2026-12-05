@@ -1,6 +1,6 @@
 # The tinker's notice (repair D15, AC 8) — the round, readable at the
 # crossroads: where he will be, and when. `read notice`.
-class: /platform/thing/Signpost
+class: /platform/thing/Signboard
 data:
   shortDescription: tinker's notice
   keywords: [notice, tinker, "tinker's", round, board]

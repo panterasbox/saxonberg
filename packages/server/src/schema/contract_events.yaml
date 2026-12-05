@@ -20,7 +20,8 @@ invariants:
     The credit events (economic bootstrap D1) ride the same chain:
     `advanced`, `repaid`, `discharged`, `defaulted`, `repossessed`,
     `recovered`, `escheated`, `reclaimed` — each linked to its ledger
-    transaction where money moved.
+    transaction where money moved. A utility bill that went unpaid is
+    `unpaid` (power-utility D12) and collected by `repaid`.
   - >-
     REFUSE under the sandbox.
   - >-

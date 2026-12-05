@@ -11,7 +11,7 @@
 
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { Currency, BankingApi, Money } from "@saxonberg/server/mud/api/banking";
+import { Currency, BankingApi } from "@saxonberg/server/mud/api/banking";
 import { EmploymentApi } from "@saxonberg/server/mud/api/employment";
 import { Employment } from "@saxonberg/server/mud/lib/employment/Employment";
 import BusinessEntity from "@saxonberg/server/mud/platform/idea/Business";
@@ -80,7 +80,7 @@ describe("Terminus city-budget wage loop", () => {
       BUDGET,
       BankingApi.defaultCustodianBank(),
       "", BankingApi.compactCurrency());
-    await BankingApi.mint(cityAccount, Money.of(1000, BankingApi.compactCurrency()), "fare income (seed)", "fare");
+    await BankingApi.mint(cityAccount, BankingApi.money(1000), "fare income (seed)", "fare");
 
     const supplyBefore = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
     const cityBefore = BankingApi.balanceOf(cityAccount).minor;
@@ -88,11 +88,11 @@ describe("Terminus city-budget wage loop", () => {
     // The clerk has NO account — the worker-account guard must provision one.
     expect(await BankingApi.primaryAccountIdOf(CLERK)).toBeNull();
 
-    // onShiftSince = 0, now = 8h → 8 game-hours × 4 = 32.
+    // onShiftSince = 0, now = 8h → 8 game-hours × 4 = 32 zorkmids (3200 minor).
     await EmploymentApi.settleShiftWage(biz, CLERK, shift(0));
 
-    expect(await balanceOf(CLERK)).toBe(32); // paid (account auto-provisioned)
-    expect(BankingApi.balanceOf(cityAccount).minor).toBe(cityBefore - 32);
+    expect(await balanceOf(CLERK)).toBe(3200); // paid (account auto-provisioned)
+    expect(BankingApi.balanceOf(cityAccount).minor).toBe(cityBefore - 3200);
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supplyBefore); // no mint on wage
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });

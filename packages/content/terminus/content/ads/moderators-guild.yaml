@@ -1,0 +1,29 @@
+# ⭐ The Moderators' Guild's ad (hiring W4) — how a person applies to join.
+# Read from anywhere (`realm: ooc`, agreeing with its poster's row — G13):
+# a guild has no place to walk to. Its one job is the guild's `member`
+# seat, which names this ad back (D8).
+#
+# The questions are moderation-slate § 25c's, in order: the form asks
+# nothing root can see. *What would you like to do?* is a choose-any-of — a
+# stated interest, not a job: the guild's roster shows it to the employers
+# who hire from it. The handles are the one optional question.
+title: Moderators' Guild
+lines:
+  - Moderators keep conversations usable; they report, they don't punish — a constable acts on reports.
+  - Members are hired from the guild's roster by the bodies that need moderators. The guild itself pays nothing.
+postedBy: /stuff/idea/Organization/the-moderators-guild
+realm: ooc
+jobs:
+  - { organization: /stuff/idea/Organization/the-moderators-guild, position: member }
+questions:
+  - ask: What would you like to do?
+    kind: any-of
+    choices: [constable, show moderator, the Post, the floor]
+  - ask: Have you moderated anywhere before? Where, and for how long — "never" is fine.
+  - ask: Why do you want to?
+  - ask: Two people are arguing in a public channel and it is turning personal. What do you do first?
+  - ask: Anything else we should know?
+  - ask: Are you 18 or over?
+    kind: yes-no
+  - ask: Off-platform handles (Twitch, Discord, YouTube)
+    optional: true

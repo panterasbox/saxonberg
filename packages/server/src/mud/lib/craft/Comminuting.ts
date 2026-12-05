@@ -678,7 +678,7 @@ export function ComminutingMixin<TBase extends MixinConstructor<Stuff>>(
 
     /** What is going in, when it is a feed: a tangible sack or a bulk holder's matter. */
     private chargeFrom(source: Stuff): MillCharge | null {
-      // Bulk first — a Sack of malt is also Tangible, and its interior is
+      // Bulk first — a sack of malt is also Tangible, and its interior is
       // what we want rather than its tare.
       if (MixinApi.isBulkable(source) && source.hasInteriorBulk()) {
         const slot = BulkableApi.slotFor(source, undefined);

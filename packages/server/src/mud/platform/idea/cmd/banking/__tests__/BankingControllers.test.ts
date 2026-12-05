@@ -155,8 +155,9 @@ describe("Banking controllers — verb wiring", () => {
       { subcommand: "deposit", coins: { stuff: coins, raw: "coins" } as MqlOneResult },
       "bank"
     );
-    expect(BankingApi.balanceOf(accountId!).minor).toBe(100);
-    expect(bank.getTillLiquidity().minor).toBe(100);
+    // 100 one-zorkmid coins = 10000 minor (the hundredth); `withdraw 100` types zorkmids.
+    expect(BankingApi.balanceOf(accountId!).minor).toBe(10000);
+    expect(bank.getTillLiquidity().minor).toBe(10000);
 
     // withdraw the whole stack back
     await runBank({ subcommand: "withdraw", amount: "100" }, "bank");

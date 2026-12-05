@@ -14,7 +14,7 @@
 
 ## What this is
 
-Saxonberg is governed by the Compact, a legislature with three houses. The **Capital House** is the one money speaks
+Pantera's Box is governed by the Compact, a legislature with three houses. The **Capital House** is the one money speaks
 in. During the beta, money given to support the stream **while it is live** earns **capital standing** — your weight
 in the Capital House. Standing is a vote, not money: you cannot spend it, sell it, or cash it out.
 
@@ -35,7 +35,7 @@ in the Capital House. Standing is a vote, not money: you cannot spend it, sell i
 | your founding-supporter mark is permanent | that the rate will stay the same for future gifts |
 | these terms are posted, and any change is posted before it applies | |
 
-**About 1.0.** Saxonberg's beta ends when a constitution is ratified. At ratification, the ratifying body decides how
+**About 1.0.** Pantera's Box's beta ends when a constitution is ratified. At ratification, the ratifying body decides how
 much beta standing counts from then on — **all of it, some fraction of it, or none of it**. That decision is not made
 yet and we cannot promise which it will be. If it is *none*, your standing stops counting for votes; your record and
 your founding-supporter mark stay.
@@ -54,8 +54,8 @@ your founding-supporter mark stay.
    **[The curve is published here when set.]**
 5. **Standing fades while you are away.** Capital standing decays when you are not taking part, so the people who are
    present carry the floor. **[The decay rate is published here when set.]**
-6. **It needs a Saxonberg account.** Support from a Twitch, YouTube, Kick or Patreon account is held under that account
-   until you link it to a Saxonberg character. Once linked, it counts — including for the broadcast it was given in.
+6. **It needs a Pantera's Box account.** Support from a Twitch, YouTube, Kick or Patreon account is held under that account
+   until you link it to a Pantera's Box character. Once linked, it counts — including for the broadcast it was given in.
    Support that is never linked is still recorded, and counts for nobody.
 7. **Reversals reverse.** A refund, chargeback or platform reversal removes the standing it earned, as a new entry on
    your ledger; nothing is erased.
@@ -72,7 +72,7 @@ beta it cannot outvote the founder. That majority ends at ratification (term 4).
 - **Not an investment.** Capital standing pays no money, no interest, no dividends and no share of anything.
 - **Not property.** You cannot sell, transfer, gift or inherit standing. It belongs to the character that earned it.
 - **Not refundable as standing.** A gift is a gift. Standing cannot be exchanged back for money.
-- **Not a promise about the future.** Nothing here promises that standing, the Compact, or Saxonberg will continue in
+- **Not a promise about the future.** Nothing here promises that standing, the Compact, or Pantera's Box will continue in
   any particular form.
 
 ## Changes to these terms

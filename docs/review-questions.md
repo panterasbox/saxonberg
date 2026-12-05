@@ -188,6 +188,15 @@ everything it hosts. An identity key must survive a restart; a bare `Map`
 field is not persistent. *Evidence:* cover (`PersistentLocation` copied from
 Hinkley rows), paint (`persistsWhenStaged`), scan-sweep (`container:`).
 
+⭐ **For every new persisted field, say four things** (power-utility, 2026-12): **which collection** it lands in;
+**that collection's reset rule** (`reset:` in `packages/server/src/schema/<collection>.yaml` — kept or wiped); **whether it depends on a collection
+with a different rule** (state in a kept collection that mirrors or owes against a wiped one goes stale the first
+night); and **the share of rows it is empty on** (a field written as `''` on every row for one kind's sake is noise
+— derive it, or store it only where it exists). *Evidence:* MR !773 shipped a payee memo on every ledger leg, a
+contract `memo` duplicating `origin`, and an arrears flag and a carried credit in `power-ledger` documents (kept)
+that mirrored `contracts` and `bank_ledger` (wiped); the owner caught it in review (*"I wanna make sure we're not
+just putting noise in the db or mixing data concerns"*).
+
 ### P7. Load on use — never search, never boot
 Follow authored references; a question that needs a reverse search means
 the reference points the wrong way. A roster nothing warms is fixed by
@@ -277,6 +286,37 @@ Deleting any of them ties the row to code that may later change, silently. *Evid
 defaults from every literal initializer and cut the valley-gold silkworm's `meanShellMg`, Ferrow's `waterTable: -45`,
 the `kg` marshaller row's `unit` and a trap kit's `trapTemplate` — found by the tests that read them and the finalize
 audit; `lint:row-repeats` now excludes all four kinds.
+
+### P19. When a new piece copies a precedent's shape, does the precedent's reason for that shape hold here?
+
+Copying the nearest pattern is right (consistency beats cleverness), but a shape was chosen for a reason, and a
+copy without the reason can be a split that buys nothing. For each piece shaped "like X", name the reason X has that
+shape and show it holds here; if it doesn't, the copy is an extra object, a pointer field and a lookup. *Evidence:* the
+Exchange build !742 copied the TPA's split into a `Business` plus a works object. The TPA's nodes really are separate
+things placed in the world; the Exchange's works were its own state, so the works object held one field pointing back
+at the Business, and review merged them. The owner: *"why not just one object for all of it?"*
+
+### P20. When a value moves off a row (onto a class default or a kind), what queries rows for it?
+
+A class default is invisible to anything that queries **rows** by a data field, and an abstract kind that states the
+field is **visible** to it. So moving a value up can break a reader that never touches the class: it either loses every
+row, or starts finding a row that may not be cloned. Before moving a field to a class initializer or a kind, grep for
+row-level queries of it (`Template.findWhereDataHas('<field>')`, a template scan in a gate) and make each one resolve
+`extends:` and skip `abstract: true` rows. *Evidence:* thing-rows !776. W8 moved the wands' `censusKey` onto the
+`Wand` class, `--fix` cut the row lines as dead, and the spawn query lost the wands (`rows:diff --fold-defaults`
+folded the default in and hid it; `lint:reachability` caught it). Moved onto the abstract wand kind instead, the query
+found the kind too, and cloning it threw and stopped that region's spawn sweep (found by the `/finalize` audit).
+
+### P21. Does one class gain a cluster of members for one concern?
+
+A concern with its own state, its own clock and its own rules is a **mixin**, even when it has one host. "No new mixin"
+is not a saving when the alternative hides a subsystem inside a composition class. P13 doesn't catch this: every
+member passes the host's sentence ("a living body"), and only the cluster says it is a subsystem. Count it: if a wave
+puts a dozen-plus members and a persisted field or two for one concern onto `Creature`, `Character`, `NPC` or any
+class that is mostly a stack of mixins, plan the mixin. `ThermalRegulationMixin` is the shape. *Evidence:* organism
+sleep !768. The plan put about 500 lines of sleep regulation (22 members and 2 persisted fields: integration, the rule,
+bouts, bedding down, an alarm) on `Creature` and listed "no new mixin" as a virtue. The owner, in review: *"we try to
+put complexity in mixins so whats going on"*. It moved to `SleepRegulationMixin` as a pure move.
 
 ## B — build
 

@@ -12,7 +12,7 @@ import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
 import { Quantity } from '../../quantity';
 import Good from '../../../platform/thing/Good';
-import Handcart from '../../../platform/thing/equipment/Handcart';
+import Cart from '../../../platform/thing/Cart';
 import Location from '../../place/Location';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { installShapes } from '../../spatial/__tests__/size-fixture';
@@ -28,7 +28,7 @@ describe('a posture-bearing slot is for a body, never for a put thing', () => {
 
   function scene() {
     const room = makeStuff(() => new Location());
-    const cart = makeStuff(() => new Handcart());
+    const cart = makeStuff(() => new Cart());
     cart.setShortDescription('wooden handcart');
     cart.setKeywords(['handcart']);
     cart.setMass(Quantity.of(25, 'kg'));

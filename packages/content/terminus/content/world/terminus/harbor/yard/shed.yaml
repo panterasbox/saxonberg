@@ -3,6 +3,7 @@
 # once — `buy smack`, name her as she is entered in the city's register,
 # and she is brought round to the yard's quay with her gangway locked and
 # the key in your hand.
+extends: /stuff/place/timber-shed
 class: /platform/place/Hall
 data:
   shortDescription: boat shed
@@ -15,8 +16,6 @@ data:
 
     A hull book lies open on a trestle by the door. The quay is north.
   coords: { x: -2, y: -1, z: 0 }
-  enclosure: { material: /stuff/idea/material/wood/pine, thicknessM: 0.03 }
-  roof: { material: /stuff/idea/material/wood/pine, thicknessM: 0.03 }
   props:
     - /world/terminus/harbor/yard/thing/hull-book
   cast:

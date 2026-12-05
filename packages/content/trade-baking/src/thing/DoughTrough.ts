@@ -59,9 +59,10 @@ export default class DoughTrough extends KneadVesselMixin(ManualBuildMixin(Vat))
     peers: BAKING,
   };
 
+  public override category = 'trough';
+
   constructor() {
     super();
-    this.category = 'trough';
     this.setInteriorCapacity(Quantity.of(20, 'L'));
   }
 

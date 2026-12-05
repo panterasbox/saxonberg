@@ -4,7 +4,7 @@
 # member is attuned with NO cranial implant. Purely a fixture to
 # exercise the intrinsic-conferral path; the rich attuned-species
 # content pass will rename/replace it.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/hominid
 data:
   illustration: species/sapiens.png
   binomial: Homo sensitivus
