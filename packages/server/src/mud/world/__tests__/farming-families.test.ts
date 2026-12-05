@@ -168,7 +168,7 @@ describe('trade-farming — the ten grown families resolve end to end', () => {
     expect(stalls).toBeDefined();
     // Re-classed by the economic bootstrap: a Stock that lets stalls.
     expect(stalls!.class).toBe('/world/terminus/market/thing/MarketStalls');
-    expect(stalls!.data.stockLines).toEqual([]); // consignment-only, no par
+    expect(stalls!.data.stockLines ?? []).toEqual([]); // consignment-only, no par
     expect(Number(stalls!.data.listingCapOverride)).toBeGreaterThan(24);
     expect((square!.data.props as string[])).toContain(
       '/world/terminus/market/stalls',

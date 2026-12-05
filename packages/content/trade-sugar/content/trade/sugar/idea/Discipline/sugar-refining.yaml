@@ -15,4 +15,3 @@ data:
   requires: [recipe-knowledge]
   specializes: ""
   synergizes: [cooking, distilling]
-  conferrals: []

@@ -36,6 +36,4 @@ data:
   discipline: scrum
   serverPositionKeys: [clerk]
   businessPath: /world/terminus/market/business
-  stockLines: []
-  prices: {}
   listingCapOverride: 200

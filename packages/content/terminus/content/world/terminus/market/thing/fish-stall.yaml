@@ -17,6 +17,4 @@ data:
   discipline: scrum
   serverPositionKeys: [monger]
   businessPath: /world/terminus/market/business
-  stockLines: []
-  prices: {}
   listingCapOverride: 40

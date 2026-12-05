@@ -67,6 +67,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // where it is off shift (`presence: { offShift: here }`, a sixth row);
   // without it a seatless person is out of the story.
   agent: 68,
+  // 965 (idea-rows W1: −28): an empty list or map is a default now, so
+  // the counters' `serverPositionKeys: []` and `stockLines: []` and the
+  // like are dead lines, cut by --fix, and no longer count as pasted.
   // 993 (thing-rows finalize: −1, an electric light is wired in —
   // `fixedInPlace` is `ElectricLight`'s initializer, the shop light's line
   // dead). 994 (thing-rows W9, armed): 3,729 measured before the build. What a
@@ -77,9 +80,8 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   //   - `interiorBulk` 102 and `fixedInPlace` 71 — classes whose rows do
   //     not all agree (a `Locker` rack is movable, a `Mould` cone holds no
   //     bulk), so a class default would change a row nobody listed (C5c);
-  //   - `discipline` 68 — 41 are shopkeeping `Stock`'s `scrum`, with
-  //     `serverPositionKeys` 27 and `businessPath` 10: a counter kind is
-  //     the idea pass's (a counter is staffed by its business);
+  //   - `discipline` 68 — 41 are shopkeeping `Stock`'s `scrum` (the idea
+  //     pass deletes the unread field, G1), with `businessPath` 10;
   //   - `gradeBand` 52, `open` 52 and `closure` 18, `on` 18 — a lid's
   //     state, a vessel's make and a grade are this one's, per row;
   //   - `constructionForm` 65 (woven 19, hide 15, bladed 14, knit 6, …) —
@@ -96,7 +98,7 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   //     the mixer bottles' `category`, the plant pots' slot — farming does
   //     not depend on the commons — and the like).
   // Itemized in row-composition-slate § What the thing-rows build left.
-  thing: 993,
+  thing: 965,
   idea: null,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.

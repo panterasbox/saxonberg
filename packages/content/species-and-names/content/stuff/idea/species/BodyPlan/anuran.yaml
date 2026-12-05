@@ -7,7 +7,6 @@ class: /platform/idea/species/BodyPlan
 data:
   name: anuran
   thermalStrategy: ectotherm
-  slots: []
   defaultLocomotionMode: walk
   modules:
     - { module: /species-and-names/body-modules/torso-anuran, as: [body.torso] }

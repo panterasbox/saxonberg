@@ -5,7 +5,6 @@ class: /platform/idea/species/BodyPlan
 data:
   name: silkworm-larva
   thermalStrategy: ectotherm
-  slots: []
   defaultLocomotionMode: walk
   modules:
     - { module: /trade/sericulture/body-modules/torso-larva, as: [body.torso] }

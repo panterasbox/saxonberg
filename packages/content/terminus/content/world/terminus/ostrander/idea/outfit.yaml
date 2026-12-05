@@ -37,7 +37,6 @@ data:
       label: on deck
       wageRate: 2
       headcount: 2
-  rosterSlots: []
   startsShiftOnHire: true
   banksAt: goodkin
   operatingLocations:

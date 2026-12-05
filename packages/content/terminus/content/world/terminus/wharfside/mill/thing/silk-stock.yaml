@@ -8,8 +8,5 @@ data:
   register: definite
   longDescription: "A cupboard shelf with a cloth hung over it to keep the dust off, and under the cloth, folded bolts that catch the light."
   discipline: scrum
-  serverPositionKeys: []
   mass: 20
   businessPath: /world/terminus/wharfside/mill/idea/outfit
-  stockLines: []
-  prices: {}

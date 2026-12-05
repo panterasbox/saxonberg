@@ -16,7 +16,6 @@ data:
   mass: 1.2
   capabilities: [trapping]
   epoch: medieval
-  takesRoles: []
   capacity: 12
   interiorBulk: true
   interiorCapacity: 60

@@ -17,5 +17,3 @@ data:
       label: keeping a market stall
       wageRate: 0
       purchases: true
-  rosterSlots: []
-  operatingLocations: []

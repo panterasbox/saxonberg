@@ -9,11 +9,9 @@ data:
   register: definite
   longDescription: "Kegs stacked three high on a wet floor, chalk-marked and waiting for the dray."
   discipline: scrum
-  serverPositionKeys: []
   businessPath: /world/terminus/goods-yards/brewing/idea/outfit
   # ⭐ The producer names its lines (the scan sweep's review, 2026-10-15):
   # the reset sweep makes each one up to par here. The goods say nothing
   # about where they are made.
   stockLines:
     - { itemTemplatePath: /trade/brewing/thing/keg, par: 8 }
-  prices: {}

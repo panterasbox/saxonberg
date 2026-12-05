@@ -140,7 +140,7 @@ describe('the five corpo organizations, as authored', () => {
       const positions = org.data?.positions as Array<{ key: string }>;
       expect(positions.map((p) => p.key), key).toEqual(['chief-executive']);
       // Nobody runs it yet. That is a fact about the company, not a gap.
-      expect(org.data?.rosterSlots, key).toEqual([]);
+      expect(org.data?.rosterSlots ?? [], key).toEqual([]); // the class's empty list
     }
   });
 

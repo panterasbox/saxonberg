@@ -73,7 +73,7 @@ describe('the Compact press office', () => {
   });
 
   it('⚠ ships UNFILLED — an organization with no comms director publishes nothing', () => {
-    expect(press.data?.rosterSlots).toEqual([]);
+    expect(press.data?.rosterSlots ?? []).toEqual([]); // the class's empty list (idea-rows W1)
   });
 
   it('⚠ mints no communications-director OFFICE — it is a position', () => {
@@ -117,7 +117,7 @@ describe('the Office of the Prime Minister', () => {
   });
 
   it('⚠ ships unfilled AND with nothing to announce — cold start is content', () => {
-    expect(executive.data?.rosterSlots).toEqual([]);
+    expect(executive.data?.rosterSlots ?? []).toEqual([]); // the class's empty list
   });
 });
 

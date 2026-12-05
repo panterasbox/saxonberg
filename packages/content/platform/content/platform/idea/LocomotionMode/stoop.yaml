@@ -10,7 +10,6 @@ data:
   speed: 0.8
   bodyProfile: crouched
   requiresBodyPlanMode: [stoop]
-  requiresPosture: []
   # Bent over, a body works a little harder than walking upright.
   costMultiplier: 1.1
   medium: ground

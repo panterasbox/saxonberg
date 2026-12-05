@@ -20,4 +20,3 @@ data:
   requires: [recipe-knowledge]
   specializes: ""
   synergizes: [silviculture, smithing]
-  conferrals: []

@@ -9,7 +9,6 @@ data:
   register: definite
   longDescription: "Crates stacked under a wet sack, the smell of citrus and cut mint."
   discipline: scrum
-  serverPositionKeys: []
   businessPath: /world/terminus/goods-yards/farm/idea/outfit
   # ⭐ The producer names its lines (the scan sweep's review, 2026-10-15):
   # the reset sweep makes each one up to par here. The goods say nothing
@@ -25,4 +24,3 @@ data:
     - { itemTemplatePath: /trade/farming/thing/crate-of-mint, par: 4 }
     - { itemTemplatePath: /trade/farming/thing/crate-of-olives, par: 4 }
     - { itemTemplatePath: /trade/farming/thing/crate-of-oranges, par: 4 }
-  prices: {}

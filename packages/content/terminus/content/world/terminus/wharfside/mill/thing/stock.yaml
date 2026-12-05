@@ -8,7 +8,4 @@ data:
   register: definite
   longDescription: "Bolts stacked on their ends against the wall, each with a chalked mark on the cut edge."
   discipline: scrum
-  serverPositionKeys: []
   businessPath: /world/terminus/wharfside/mill/idea/outfit
-  stockLines: []
-  prices: {}

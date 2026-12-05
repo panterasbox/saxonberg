@@ -243,6 +243,6 @@ describe('⭐ the corpo case, resolved', () => {
     // so an authority would be structure without a consumer.
     const wilds = byPath('newbie-wilds');
     expect(wilds.data.appointingAuthority).toBeUndefined();
-    expect(wilds.data.positions).toEqual([]);
+    expect(wilds.data.positions ?? []).toEqual([]); // the class's empty list (idea-rows W1)
   });
 });

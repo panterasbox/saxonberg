@@ -9,7 +9,6 @@ data:
   register: definite
   longDescription: "Shrink-wrapped pallets of mixers and a chest freezer humming under bags of ice."
   discipline: scrum
-  serverPositionKeys: []
   businessPath: /world/terminus/goods-yards/bottling/idea/outfit
   # ⭐ The producer names its lines (the scan sweep's review, 2026-10-15):
   # the reset sweep makes each one up to par here. The goods say nothing
@@ -25,4 +24,3 @@ data:
     - { itemTemplatePath: /trade/bottling/thing/orange-juice, par: 8 }
     - { itemTemplatePath: /trade/bottling/thing/soda-water, par: 8 }
     - { itemTemplatePath: /trade/bottling/thing/tonic, par: 8 }
-  prices: {}

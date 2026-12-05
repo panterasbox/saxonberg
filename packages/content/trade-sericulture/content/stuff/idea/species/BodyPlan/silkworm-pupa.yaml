@@ -4,6 +4,5 @@ class: /platform/idea/species/BodyPlan
 data:
   name: silkworm-pupa
   thermalStrategy: ectotherm
-  slots: []
   modules:
     - { module: /trade/sericulture/body-modules/torso-pupa, as: [body.torso] }

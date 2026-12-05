@@ -52,6 +52,5 @@ data:
       moderates:
         acts: [delete, mute, eject, ban]
         levels: [character, account, network]
-  rosterSlots: []
   label: "the Constabulary"
   visibility: public

@@ -26,7 +26,6 @@ data:
       noun: communications-director
       label: speaking for the Compact
       wageRate: 0
-  rosterSlots: []
   label: "the Compact"
   visibility: public
   feedPath: /compact/press/feed

@@ -33,10 +33,8 @@ data:
   # is meant to be filling.
   longDescription: "Bales of retted flax stacked against the river end of the shed, still smelling of the pond they came out of. The cord bindings are somebody else's knots."
   discipline: scrum
-  serverPositionKeys: []
   businessPath: /world/terminus/wharfside/mill/idea/outfit
   # Two bales standing — a working day's worth, not a warehouse.
   stockLines:
     - { itemTemplatePath: /trade/textiles/thing/flax-bale, par: 2 }
-  # Nothing is SOLD here; the mill works it.
-  prices: {}
+  # Nothing is SOLD here (no prices); the mill works it.

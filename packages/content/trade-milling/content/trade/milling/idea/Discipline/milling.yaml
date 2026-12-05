@@ -19,4 +19,3 @@ data:
   requires: [recipe-knowledge]
   specializes: ""
   synergizes: [agriculture, baking]
-  conferrals: []

@@ -6,7 +6,6 @@ class: /platform/idea/species/BodyPlan
 data:
   name: tadpole
   thermalStrategy: ectotherm
-  slots: []
   defaultLocomotionMode: swim
   modules:
     - { module: /species-and-names/body-modules/torso-tadpole, as: [body.torso] }

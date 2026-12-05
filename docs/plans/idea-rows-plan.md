@@ -378,6 +378,26 @@ Merge `origin/master` before W0 and before W5 (species-and-names) and W7.
    Why not a derived defaults table the runtime reads (the general answer): it is a generated artifact and a
    new Api for four catalogues; the ledger chose *the catalogue applies defaults itself*. Logged as C6.
 
+**D2 as built (W1, 2026-12-05).**
+- **D2.3's census arm is a verdict column on `lint:template-scans`**, not a second census in row-repeats
+  (W0 found that gate already lists every scan site): each `ALLOWLIST` entry says `reads: raw | hydrated |
+  tooling`, and a `raw` entry `RAW_READERS` does not name fails. One source of truth: `check-template-scans`
+  imports `RAW_READERS` from `check-row-repeats`.
+- **`RAW_READERS` is per reader, not per class**: `{ reader, classes, reads: "all" | fields, applies }`. A
+  catalogue reads its class's data wholesale (`"all"`); the location graph and the watercourse catalogue read
+  a named handful of fields off **any** row (`classes: ["*"]`). Arm D reports `default` on a row only for a
+  field every one of its readers either does not read or applies. Kept out on purpose: a lane's and a
+  feeder's `name` (an empty name stays `''`, an absent one is the key) and a feeder's `nodes` (absent = not a
+  feeder).
+- **Pin tests: Spell only** (`targeting`), as W0 found; Discipline's !782 pin exists, and a whole-roster test
+  now warms all 99 shipped disciplines from every pack.
+- **The abstract skip is `tpl.abstract === true`, not `tpl.isAbstract()`**: about forty tests stub
+  `Template.find*` with plain `{ path, data }` objects, and the field reads `undefined` → not a kind on every
+  one of them, where the method would throw. `Template.abstract` is a public field on a `Document`, not a
+  Stuff, so the inter-Stuff methods rule does not reach it.
+- **An empty literal cast to its element type (`[] as Foo[]`) is still the empty default**; a cast keeps
+  every other literal a typed placeholder, as before.
+
 **D3 — Rename mechanics** are thing-rows D3, unchanged: `git mv` file and test; rename class and `Base`
 alias; rewrite imports (kernel relative, pack by `@saxonberg/server/mud/…` specifier; no `exports` edit —
 the wildcard covers `platform/idea/**`); `sed` every row's `class:` anchored `^class: <old>$`; grep
@@ -779,6 +799,17 @@ defect is confirmed (the shade is refused `open door`). Baselines live in the sc
   `drink` all cite `requiresAnimate` (190 platform views).
 
 ### W1 — the gate learns: empty literals, raw readers, kinds unseen
+
+✅ **Done** (`fab06837c9`, and the content commit after it). `--fix` cut **203 lines in 154 files**: `nameBanks`
+24, `requires` 22, `serverPositionKeys` 21, `rosterSlots` 21, `prices` 17, `specializes` 15,
+`requiresPosture` 13, `conferrals` 12, `slots` 10, `signature` 10, `stockLines` 7, `requiresBodyPlanMode` 5,
+and a tail of 1–4 (`stops`, `operatingLocations`, `positions`, `pins`, `edges`, `rivals`, `seeds`, `seats`,
+`departments`, `bands`, `takesRoles`, `products`, `entries`). Every cut field is one its raw reader applies,
+so `RAW_READERS` held none back. Arm P: agent 68 and place 432 unchanged; **thing 993 → 965** (re-pinned);
+idea 4,283 → **4,134 in 518 clusters**. `rows:diff` of the tree before and after `--fix`, both dumped with the
+new fold: **zero differences over 3,282 rows** (the W0 dump folds no empties, so the before was re-dumped).
+Eleven tests read a raw row's empty list (`toEqual([])`) and now read `?? []`. ⚠ Surprise: the location graph
+reads about thirty fields off every row raw, so it is a `raw` reader over `"*"`.
 
 1. `pack-roots.ts`: `Initial` gains the empty array and empty object; `FieldRule.default` and
    `rows:dump --fold-defaults` carry them. Tests: an `= []` initializer makes a row's `[]` dead; `[x]` never;

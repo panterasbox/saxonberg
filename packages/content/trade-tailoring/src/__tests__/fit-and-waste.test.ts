@@ -98,7 +98,7 @@ describe("⭐⭐ the measurement book", () => {
 
   it("⚠ the shipped row carries no timestamp field either", () => {
     const book = row("thing", "measure-book");
-    expect(book.entries).toEqual([]);
+    expect(book.entries ?? []).toEqual([]); // the class's empty list
     expect(JSON.stringify(book)).not.toMatch(/stamp|timestamp|recordedAt/i);
   });
 

@@ -26,7 +26,6 @@ data:
       noun: clerk
       label: keeping the Ministry of Trade's register
       wageRate: 0
-  rosterSlots: []
   label: "the Ministry of Trade"
   feedPath: /compact/trade/feed
   publishingPositions:

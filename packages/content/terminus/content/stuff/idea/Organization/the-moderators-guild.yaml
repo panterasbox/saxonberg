@@ -39,5 +39,4 @@ data:
       hiredBy:
         - { organization: /compact/constabulary, position: constable }
         - { organization: /stuff/idea/Business/bobalu-smallberries-productions, position: show-moderator }
-  rosterSlots: []
   visibility: public

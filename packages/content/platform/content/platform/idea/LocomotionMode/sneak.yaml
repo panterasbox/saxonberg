@@ -14,7 +14,6 @@ data:
   noiseLevel: quiet
   bodyProfile: crouched
   requiresBodyPlanMode: [walk]
-  requiresPosture: []
   # ⚠ 1.0, not more: `costMultiplier` scales the WALK'S metabolic watts
   # (`ExertingMixin.traversePowerW`), and a crouch at half speed over the
   # nominal traverse is walking's power, not more. The 1.5 that used to

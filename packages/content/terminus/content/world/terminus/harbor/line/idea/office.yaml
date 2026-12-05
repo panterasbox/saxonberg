@@ -16,7 +16,6 @@ data:
       label: at the line's desk
       wageRate: 3
       headcount: 1
-  rosterSlots: []
   banksAt: goodkin
   operatingLocations:
     - /world/terminus/harbor/line-desk

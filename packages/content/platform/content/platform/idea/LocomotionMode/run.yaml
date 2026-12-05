@@ -13,6 +13,5 @@ data:
   speed: 2.0
   noiseLevel: loud
   requiresBodyPlanMode: [walk]
-  requiresPosture: []
   costMultiplier: 2.0
   medium: ground

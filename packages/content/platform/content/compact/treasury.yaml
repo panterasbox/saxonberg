@@ -27,7 +27,6 @@ data:
       noun: clerk
       label: keeping the Treasury's book
       wageRate: 0
-  rosterSlots: []
   label: "the Treasury"
   feedPath: /compact/treasury/feed
   publishingPositions:

@@ -9,7 +9,6 @@ data:
   register: definite
   longDescription: "Sacks on a pallet under a tarp: salt, coffee."
   discipline: scrum
-  serverPositionKeys: []
   businessPath: /world/terminus/goods-yards/pantry/idea/outfit
   # ⭐ The producer names its lines (the scan sweep's review, 2026-10-15):
   # the reset sweep makes each one up to par here. The goods say nothing
@@ -20,4 +19,3 @@ data:
     # ⭐ (sugar D9) No sugar line: sugar comes from the Sugar House now,
     # pounded off a loaf — the pantry stopped conjuring it.
     - { itemTemplatePath: /trade/cooking/thing/syrup, par: 6 }
-  prices: {}

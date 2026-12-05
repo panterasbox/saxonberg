@@ -34,7 +34,6 @@ data:
       label: speaking for the Prime Minister
       wageRate: 0
       reportsTo: communications-director
-  rosterSlots: []
   label: "the Office of the Prime Minister"
   realm: world
   visibility: public

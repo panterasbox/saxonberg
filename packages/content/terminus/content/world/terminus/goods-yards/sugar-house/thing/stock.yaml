@@ -9,7 +9,6 @@ data:
   _materialPath: /stuff/idea/material/wood/pine
   mass: 60
   discipline: scrum
-  serverPositionKeys: []
   businessPath: /world/terminus/goods-yards/sugar-house/idea/outfit
   stockLines:
     - { itemTemplatePath: /trade/sugar/thing/raw-sugar-block, par: 6 }

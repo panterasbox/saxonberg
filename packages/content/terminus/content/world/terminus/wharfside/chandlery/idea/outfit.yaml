@@ -29,7 +29,6 @@ data:
       label: at the dip-pot
       wageRate: 4
       purchases: true
-  rosterSlots: []
   banksAt: goodkin
   operatingLocations:
     - /world/terminus/wharfside/chandlery/place/floor

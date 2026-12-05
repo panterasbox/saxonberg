@@ -60,7 +60,7 @@ describe('three premises, and all three are VACANT', () => {
     for (const p of PREMISES) {
       const o = outfit(p);
       expect(o.class, p).toBe('/platform/idea/Business');
-      expect(o.data.rosterSlots, p).toEqual([]);
+      expect(o.data.rosterSlots ?? [], p).toEqual([]); // the class's empty list
       expect(o.data.positions.length, p).toBe(1);
     }
   });

@@ -13,10 +13,8 @@ data:
     A long shelf by the door with pots on it in rows by size, each with a
     chalk price on the board behind.
   discipline: scrum
-  serverPositionKeys: []
   mass: 20
   businessPath: /world/terminus/hearts-delight/brickfield/idea/pottery
-  stockLines: []
   prices:
     /trade/ceramics/thing/mug: 2
     /trade/ceramics/thing/jug: 3

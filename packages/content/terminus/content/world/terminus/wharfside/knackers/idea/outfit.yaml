@@ -27,7 +27,6 @@ data:
       wageRate: 6
       purchases: true
       requires: { discipline: butchery, band: novice }
-  rosterSlots: []
   banksAt: goodkin
   operatingLocations:
     - /world/terminus/wharfside/knackers/place/yard

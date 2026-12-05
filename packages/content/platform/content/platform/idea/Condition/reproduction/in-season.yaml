@@ -4,7 +4,6 @@
 class: /platform/idea/Condition
 data:
   name: in season
-  signature: []
   resolution:
     by: season
   observableSigns: [restless, bellowing, seeking-the-male]

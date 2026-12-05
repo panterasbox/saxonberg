@@ -3,8 +3,6 @@
 class: /platform/idea/LocomotionMode
 data:
   name: drive
-  requiresBodyPlanMode: []
-  requiresPosture: []
   costMultiplier: 1.0
   passthrough: true
   conveyanceMixin: DrivableMixin
