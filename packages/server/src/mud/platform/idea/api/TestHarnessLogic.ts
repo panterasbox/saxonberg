@@ -281,10 +281,31 @@ export interface BodyReport {
   readonly rest: { quality: number; reasons: readonly string[]; on: string | null } | null;
   /** The `sleep` reserve, % (sleep D7) — null on a body that carries none. */
   readonly sleepPct: number | null;
+  /**
+   * ⭐ The mind (mind W1): its level and word, and what its readers read —
+   * the fight's edge (the `composure` input to sharpness), mana's recovery
+   * factor and a long act's span. Null on a body with no mind.
+   */
+  readonly mind?: { pct: number; band: string; edge: number; mana: number; spanS: number | null; fainted: boolean } | null;
   /** ⭐ The heat budget as it stands (cast-in-winter W1): air, clo, watts made and lost, regime. */
   readonly budget?: HeatBudgetReport | null;
   /** Present iff `perceiving` was named: does this body perceive it? */
   readonly perceives?: boolean;
+}
+
+/** What `testharness mind` staged or read (mind W1). */
+export interface MindReport {
+  readonly body: string;
+  /** The level, % — null on a body with no mind. */
+  readonly pct: number | null;
+  readonly band: string;
+}
+
+/** What `testharness reserve` set (mind W1). */
+export interface ReserveReport {
+  readonly body: string;
+  readonly key: string;
+  readonly pct: number;
 }
 
 /** What a `testharness body-wound` / `body-sever` landed. */
@@ -622,6 +643,19 @@ export class TestHarnessLogic extends ApiLogic {
           })()
         : null,
       budget: MixinApi.isThermalRegulation(body) ? body.heatBudget() : null,
+      mind: MixinApi.isEquanimity(body) && body.hasMind()
+        ? (() => {
+            const band = body.equanimityBand();
+            return {
+              pct: Math.round((body.equanimityLevelPct() ?? 0) * 10) / 10,
+              band,
+              edge: body.equanimityFactor('sharpness'),
+              mana: body.equanimityFactor('mana'),
+              spanS: body.longActSpanS(),
+              fainted: body.isFainted(),
+            };
+          })()
+        : null,
     };
     if (other === null) return report;
     return { ...report, perceives: PerceptionApi.perceives(body, other) };
@@ -647,6 +681,46 @@ export class TestHarnessLogic extends ApiLogic {
     const after = body.sleepLevelPct() ?? pct;
     if (MixinApi.isBehaved(body)) body.requestBeat();
     return { body: body.getPresentation(), sleepPct: Math.round(after * 10) / 10, asleep: body.isSleeping() };
+  }
+
+  /** See {@link TestHarnessApi.setMind}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async setMind(handle: string, level: string | null): Promise<MindReport> {
+    const body = await this.bodyByHandle(handle, 'mind');
+    if (!MixinApi.isEquanimity(body)) throw new Error(`testharness mind: '${body.getPresentation()}' is not a mind`);
+    if (MixinApi.isOrganism(body)) await body.ensureSpecies();
+    if (!body.hasMind()) return { body: body.getPresentation(), pct: null, band: 'steady' };
+    if (level !== null && level !== '') {
+      // A word stages its middle; a number is the level itself.
+      const WORD_PCT: Record<string, number> = { steady: 100, unsettled: 62, frayed: 37, ragged: 12 };
+      const pct = level in WORD_PCT ? WORD_PCT[level]! : Number(level);
+      if (!(Number.isFinite(pct) && pct >= 0 && pct <= 100)) {
+        throw new Error(`testharness mind: a level is steady, unsettled, frayed, ragged or 0–100 (got '${level}')`);
+      }
+      body.setEquanimityPct(pct);
+    }
+    return {
+      body: body.getPresentation(),
+      pct: Math.round((body.equanimityLevelPct() ?? 0) * 10) / 10,
+      band: body.equanimityBand(),
+    };
+  }
+
+  /** See {@link TestHarnessApi.setReserve}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async setReserve(handle: string, key: string, pct: number): Promise<ReserveReport> {
+    const body = await this.bodyByHandle(handle, 'reserve');
+    if (!MixinApi.isReserved(body)) throw new Error(`testharness reserve: '${body.getPresentation()}' carries no reserves`);
+    if (!(Number.isFinite(pct) && pct >= 0 && pct <= 100)) {
+      throw new Error(`testharness reserve: a level is a percent from 0 to 100 (got ${pct})`);
+    }
+    const r = body.getReserve(key);
+    if (!r) throw new Error(`testharness reserve: '${body.getPresentation()}' carries no '${key}' reserve`);
+    const cap = r.capacity.rawValue();
+    const target = (cap * pct) / 100;
+    body.adjustReserve(key, Quantity.of(target - r.current.rawValue(), r.current.unit));
+    if (MixinApi.isExerting(body)) body.noteBodyState();
+    return { body: body.getPresentation(), key, pct };
   }
 
   /** See {@link TestHarnessApi.woundBody}. */

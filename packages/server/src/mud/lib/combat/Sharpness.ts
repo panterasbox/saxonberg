@@ -10,11 +10,10 @@
  *     better. Mapped from the competence *band* (never a raw number — the
  *     bands-not-numbers doctrine), from `min` at `untrained` to `max` at
  *     `expert`.
- *   - `g(composure)` — the deferred `traits-stress` seam. A bidirectional
- *     emotional axis (stress ↔ inspiration) that later multiplies sharpness
- *     up or down. It defaults to `1` (absent), so it is **present but
- *     inert** this build — the whole point is that `traits-stress` can fill
- *     it WITHOUT touching the exchange engine.
+ *   - `g(composure)` — the mind's edge (mind D15): the fighter's
+ *     equanimity word at the fight's start — `0.95 · 0.85 · 0.7` for
+ *     unsettled · frayed · ragged, `1` steady or with no mind. It was filled
+ *     WITHOUT touching the exchange engine, which was the point of the seam.
  *
  * Pure and tunable: the caller (the session, from `combat.*` AppSettings)
  * supplies the `min`/`max` curve; sane literal defaults keep the class
@@ -49,7 +48,7 @@ export interface SharpnessInputs {
   /** The fighter's competence band in this fight's discipline. */
   competenceBand: CompetenceBandName;
   /**
-   * The composure multiplier in `(0, 1+]` — the `traits-stress` seam.
+   * The composure multiplier in `(0, 1+]` — the mind's edge (mind D15).
    * Absent/`undefined` today, so `g ≡ 1`. When it lands it multiplies the
    * competence base up (inspired) or down (stressed).
    */

@@ -61,6 +61,7 @@ import type {
   SustainedEngagement,
   ScheduledEmission,
 } from '@saxonberg/server/mud/api/scheduler';
+import type { ExerciseActivity } from '@saxonberg/server/mud/lib/activity/Engaged';
 import { SchedulerApi } from '@saxonberg/server/mud/api/scheduler';
 import { LocomotionApi } from '@saxonberg/server/mud/api/locomotion';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
@@ -105,7 +106,14 @@ export interface JourneySpec {
   catalogue: LaneCatalogue;
 }
 
-export class Journey implements SustainedEngagement {
+export class Journey implements SustainedEngagement, ExerciseActivity {
+  /**
+   * ⭐ This is WORK (mind D11): a long act a frayed mind may lose the thread
+   * of. A pure declaration — `null` names no Discipline, so it records no
+   * exercise and no abandoned work.
+   */
+  readonly exercise = null;
+
   engagementId = '';
   readonly type = JOURNEY_TYPE;
   readonly actor: Stuff & Engaged;

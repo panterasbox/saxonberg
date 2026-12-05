@@ -274,6 +274,22 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
     }
   }
 
+  if (trope.telling) await tell(trope, binding, close, perOther, againstGrain);
+  // ⭐ Acting against your own lean sits badly (mind D9): a fright, felt as
+  // the word moving and nothing more — the telling above is its line.
+  if (againstGrain && MixinApi.isEquanimity(againstGrain)) {
+    await againstGrain.jolt('fright', 'against-the-grain', { silent: true });
+  }
+}
+
+/** The trope's telling: recorded on each person bound, said aloud only against the grain. */
+async function tell(
+  trope: Trope,
+  binding: Binding,
+  close: BeatOccurrence,
+  perOther: string,
+  againstGrain: Stuff | null,
+): Promise<void> {
   if (!trope.telling) return;
   const vars = tellingVars(binding);
   for (const [role, id] of Object.entries(binding)) {

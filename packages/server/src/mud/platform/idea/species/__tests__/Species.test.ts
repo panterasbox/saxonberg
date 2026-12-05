@@ -219,3 +219,21 @@ describe('Species — a sleep a body can live (organism-sleep finalize)', () => 
     expect(shade.getSleepHabit()).toBeNull();
   });
 });
+
+describe('Species — a mind (mind D2)', () => {
+  afterEach(() => StuffApi.clearAll());
+
+  it('no mind by default; a list, [] and none round-trip; an unknown feed throws', () => {
+    const s = makeStuff(() => new Species());
+    expect(s.hasMind()).toBe(false);
+    s.setMind(['hunger', 'pain']);
+    expect(s.hasMind()).toBe(true);
+    expect(s.getMindFeeds()).toEqual(['hunger', 'pain']);
+    s.setMind([]);
+    expect(s.hasMind()).toBe(true);
+    expect(s.getMindFeeds()).toEqual([]);
+    s.setMind('none');
+    expect(s.hasMind()).toBe(false);
+    expect(() => s.setMind(['dread'])).toThrow(/unknown feed 'dread'/);
+  });
+});

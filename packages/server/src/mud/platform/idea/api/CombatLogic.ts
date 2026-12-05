@@ -1090,8 +1090,12 @@ function resetReachOnDefend(
  */
 function sharpnessFor(state: CombatantState): number {
   if (state.sharpness !== null) return state.sharpness;
+  // ⭐ The mind's edge (mind D15): the word at the fight's start sets it,
+  // memoized with the rest — a fright mid-fight does not re-dull it.
+  const who = state.combatant;
+  const composure = MixinApi.isEquanimity(who) ? who.equanimityFactor('sharpness') : 1;
   const s = Sharpness.resolve(
-    { competenceBand: state.competenceBand },
+    { competenceBand: state.competenceBand, composure },
     sharpnessConfig(),
   );
   state.sharpness = s;
@@ -1166,6 +1170,8 @@ function openSessionImpl(
   // damage multiplier — the exchange still routes through inflict.
   if (opts?.ambush) {
     bState.poise.erode(dial(AppSettingKeys.combatAmbushPoisePenalty, 0.85), 0);
+    // ⭐ Being ambushed frightens (mind D9).
+    if (MixinApi.isEquanimity(defender)) defender.joltSoon('fright', 'ambush');
   }
   const holdA = session.addParticipant(aState);
   const holdB = session.addParticipant(bState);

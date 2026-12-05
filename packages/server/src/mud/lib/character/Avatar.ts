@@ -10,6 +10,7 @@
  * connection drops.
  */
 
+import { EquanimityMixin } from '../mind/Equanimity';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
 import { Quantity } from '../quantity';
@@ -237,7 +238,7 @@ const AvatarBase = PersistableMixin(
                           // ⭐ A person hosts their apps and holds their aether
                           // credentials (the Exchange build): their line,
                           // `HasLineMixin` above, is built on these two.
-                          NamedMixin(AetherHostMixin(CredentialWalletMixin(ShelledCharacter))),
+                          NamedMixin(AetherHostMixin(CredentialWalletMixin(EquanimityMixin(ShelledCharacter)))),
                         ),
                       ),
                       ),

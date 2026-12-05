@@ -33,7 +33,8 @@ import {
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
 import { ExecutionContextApi } from './execution-context';
-import { TestOnly } from '../lib/security/decorators';
+import { CallSecurity, TestOnly } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { MixinSlice } from "../lib/persistence/PersistenceSlice";
 
 const LOGIC_PATH = "/platform/idea/api/persistable";
@@ -228,6 +229,18 @@ export class PersistableApi {
    */
   static storedField(scope: string, mixin: string, field: string): Promise<unknown> {
     return logic().storedField(scope, mixin, field);
+  }
+
+  /**
+   * ⭐ The write twin of {@link storedField} (mind D4): set one field of one
+   * mixin on `scope`'s record, with nothing loaded. A shade persists nothing
+   * and stands for a person whose body is not loaded while they are dead, so
+   * the meter it carried goes home this way. Queued behind any write of the
+   * same record already in flight. Throws when no record carries the mixin.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/lib/mind/Equanimity'))
+  static storeField(scope: string, mixin: string, field: string, value: unknown): Promise<void> {
+    return logic().storeField(scope, mixin, field, value);
   }
 
   /**

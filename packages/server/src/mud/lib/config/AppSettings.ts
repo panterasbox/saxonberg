@@ -2678,6 +2678,74 @@ export const AppSettingKeys = {
   sleepWearyRecovery: "sleep.wearyRecovery",
   /** Sleep — the coupled-recovery multiplier while *exhausted*. */
   sleepExhaustedRecovery: "sleep.exhaustedRecovery",
+  /** Mind — equanimity `%` regained per game hour seated at rest quality 1 with nothing slowing it (frayed's middle to steady in about four hours). */
+  mindRecoveryPctPerH: "mind.recoveryPctPerH",
+  /** Mind — under this `%` a mind is *unsettled*. */
+  mindUnsettledPct: "mind.unsettledPct",
+  /** Mind — under this `%` a mind is *frayed*. */
+  mindFrayedPct: "mind.frayedPct",
+  /** Mind — under this `%` a mind is *ragged*. */
+  mindRaggedPct: "mind.raggedPct",
+  /** Mind — points past a band's line a mind must climb before it leaves the band upward (one word, spoken once). */
+  mindBandHysteresisPct: "mind.bandHysteresisPct",
+  /** Mind — equanimity `%` a start spends, before boldness. */
+  mindJoltStartPct: "mind.joltStartPct",
+  /** Mind — equanimity `%` a fright spends, before boldness. */
+  mindJoltFrightPct: "mind.joltFrightPct",
+  /** Mind — equanimity `%` a shock spends, before boldness. */
+  mindJoltShockPct: "mind.joltShockPct",
+  /** Mind — how far boldness moves a fright's spend: ×(1 − spread) for the boldest, ×(1 + spread) for the most cautious. */
+  mindBoldSpread: "mind.boldSpread",
+  /** Mind — equanimity `%` per game hour of company, at sociability weight 1. */
+  mindCompanyPctPerH: "mind.companyPctPerH",
+  /** Mind — game seconds an exchange keeps someone company. */
+  mindCompanySec: "mind.companySec",
+  /** Mind — how far sociability moves company: ×(1 − spread) for the shyest, ×(1 + spread) for the most gregarious. */
+  mindSociabilitySpread: "mind.sociabilitySpread",
+  /** Mind — equanimity `%` per game hour a liked mouthful's afterglow gives at strength 1. */
+  mindAfterglowPctPerH: "mind.afterglowPctPerH",
+  /** Mind — game seconds a liked mouthful's afterglow lasts. */
+  mindAfterglowSec: "mind.afterglowSec",
+  /** Mind — equanimity `%` a gram of ethanol swallowed gives, before tolerance. */
+  mindReliefPerGram: "mind.reliefPerGram",
+  /** Mind — blood alcohol (g/dL) at or above which a night's sleep restores the mind at the drunk rate. */
+  mindDrunkBac: "mind.drunkBac",
+  /** Mind — the mind's recovery factor while asleep drunk. */
+  mindDrunkRecovery: "mind.drunkRecovery",
+  /** Mind — the mind's recovery factor while *hungry*. */
+  mindHungryRecovery: "mind.hungryRecovery",
+  /** Mind — the mind's recovery factor while *starving*. */
+  mindStarvingRecovery: "mind.starvingRecovery",
+  /** Mind — the mind's recovery factor while *sore*. */
+  mindSoreRecovery: "mind.soreRecovery",
+  /** Mind — the mind's recovery factor while *hurting*. */
+  mindHurtingRecovery: "mind.hurtingRecovery",
+  /** Mind — the mind's recovery factor while *in agony*. */
+  mindAgonyRecovery: "mind.agonyRecovery",
+  /** Mind — the mind's recovery factor while shivering. */
+  mindShiverRecovery: "mind.shiverRecovery",
+  /** Mind — the mind's recovery factor while filthy all over. */
+  mindFilthRecovery: "mind.filthRecovery",
+  /** Mind — fight sharpness and magic composure while *unsettled*. */
+  mindEdgeUnsettled: "mind.edgeUnsettled",
+  /** Mind — fight sharpness and magic composure while *frayed*. */
+  mindEdgeFrayed: "mind.edgeFrayed",
+  /** Mind — fight sharpness and magic composure while *ragged*. */
+  mindEdgeRagged: "mind.edgeRagged",
+  /** Mind — mana's recovery factor while *unsettled*. */
+  mindManaUnsettled: "mind.manaUnsettled",
+  /** Mind — mana's recovery factor while *frayed*. */
+  mindManaFrayed: "mind.manaFrayed",
+  /** Mind — mana's recovery factor while *ragged*. */
+  mindManaRagged: "mind.manaRagged",
+  /** Mind — game seconds over which a work act is a long act (a shorter one is never cut). */
+  mindLongActSec: "mind.longActSec",
+  /** Mind — game seconds a long act runs, begun *frayed*, before the thread is lost. */
+  mindSpanFrayedSec: "mind.spanFrayedSec",
+  /** Mind — game seconds a long act runs, begun *ragged*, before the thread is lost. */
+  mindSpanRaggedSec: "mind.spanRaggedSec",
+  /** Mind — game seconds the break's faint lasts. */
+  mindFaintSec: "mind.faintSec",
   /** Exertion — endurance `%` a projected step may not leave the body
    * under; the double-shift refusal. */
   exertionExhaustionFloorPct: "exertion.exhaustionFloorPct",
@@ -3502,6 +3570,40 @@ export const AppSettingTiers: Readonly<
   sleepExhaustedPct: "B",
   sleepWearyRecovery: "B",
   sleepExhaustedRecovery: "B",
+  mindRecoveryPctPerH: "B",
+  mindUnsettledPct: "B",
+  mindFrayedPct: "B",
+  mindRaggedPct: "B",
+  mindBandHysteresisPct: "B",
+  mindJoltStartPct: "B",
+  mindJoltFrightPct: "B",
+  mindJoltShockPct: "B",
+  mindBoldSpread: "B",
+  mindCompanyPctPerH: "B",
+  mindCompanySec: "B",
+  mindSociabilitySpread: "B",
+  mindAfterglowPctPerH: "B",
+  mindAfterglowSec: "B",
+  mindReliefPerGram: "B",
+  mindDrunkBac: "B",
+  mindDrunkRecovery: "B",
+  mindHungryRecovery: "B",
+  mindStarvingRecovery: "B",
+  mindSoreRecovery: "B",
+  mindHurtingRecovery: "B",
+  mindAgonyRecovery: "B",
+  mindShiverRecovery: "B",
+  mindFilthRecovery: "B",
+  mindEdgeUnsettled: "B",
+  mindEdgeFrayed: "B",
+  mindEdgeRagged: "B",
+  mindManaUnsettled: "B",
+  mindManaFrayed: "B",
+  mindManaRagged: "B",
+  mindLongActSec: "B",
+  mindSpanFrayedSec: "B",
+  mindSpanRaggedSec: "B",
+  mindFaintSec: "B",
   exertionExhaustionFloorPct: "B",
   exertionEfficiency: "B",
   exertionCombatExchangeW: "B",

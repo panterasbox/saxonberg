@@ -46,6 +46,7 @@
  * means **authoring a `Cast` row** — an authoring act, not a mechanic.
  */
 
+import { EquanimityMixin, type EquanimityHost } from '../mind/Equanimity';
 import type { FieldMeta, MixinConstructor } from '../mixin';
 import { SingletonMixin } from '../stuff/Singleton';
 import { NamedMixin, type Named } from '../description/Named';
@@ -108,7 +109,7 @@ export interface Cast extends Named {
   seedCompetence(claims: readonly CompetenceClaim[]): Promise<void>;
 }
 
-export function CastMixin<TBase extends MixinConstructor>(Base: TBase) {
+export function CastMixin<TBase extends MixinConstructor<EquanimityHost>>(Base: TBase) {
   // ⭐⭐ **NamedMixin is composed HERE, on the rung that means somebody.**
   // A proper name belongs to a person, not to every body: it was on the
   // creature base, so a wolf, a corpse and a head of stock all carried
@@ -124,7 +125,7 @@ export function CastMixin<TBase extends MixinConstructor>(Base: TBase) {
   // clause cannot see through a generic `Base`. `MixinApi.isCast` is
   // what threads the contract (`obj is Stuff & Cast`), and it is the
   // surface every caller actually narrows through.
-  return class CastMixin extends SingletonMixin(NamedMixin(Base)) {
+  return class CastMixin extends SingletonMixin(NamedMixin(EquanimityMixin(Base))) {
     static _mixinName = 'CastMixin';
 
     static fieldMeta: FieldMeta = {

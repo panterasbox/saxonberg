@@ -368,6 +368,12 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
         )
         .toPeers(Mml.compose`${Mml.actor(victim)} springs a hidden trap.`)
         .send();
+      // ⭐ A trap springing on you frightens (mind D9) — by its own row's
+      // `frightens:`, a fright when it says nothing.
+      const self = this as unknown as Stuff;
+      if (MixinApi.isEquanimity(victim)) {
+        victim.joltSoon((MixinApi.isVisible(self) ? self.getFrightens() : null) ?? 'fright', 'trap');
+      }
     }
 
     /**

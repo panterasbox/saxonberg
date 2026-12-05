@@ -74,6 +74,7 @@
  * on `Character`.
  */
 
+import { EquanimityMixin } from '../mind/Equanimity';
 import { Actor } from './Actor';
 import { NamedMixin } from '../description/Named';
 import { HandlingMixin } from '../husbandry/Handling';
@@ -92,7 +93,7 @@ import type { Container } from '../spatial/Container';
 // inference does not collapse across this many nested factories in one
 // expression (the PlantPot lesson).
 const KeptAnimalBody = HandlingMixin(
-  BeliefStoreMixin(NamedMixin(Actor)),
+  BeliefStoreMixin(NamedMixin(EquanimityMixin(Actor))),
 );
 
 // ⭐ `BrandedMixin` INSIDE `Persistable`, for the reason above it: the

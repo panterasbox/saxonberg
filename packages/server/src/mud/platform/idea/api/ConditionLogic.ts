@@ -365,6 +365,27 @@ export class ConditionLogic extends ApiLogic {
   // `.getConditions()` directly. `inflict` (the producer above) stays.
 }
 
+/**
+ * ⭐ **A death seen** (mind D9): every mind in the place takes a shock when
+ * the dead was a person; and a mind whose own animal (one that chose it) or
+ * party companion died takes one either way — one jolt, never two. Each
+ * mind decides the rest (it must be conscious; a shock on the ragged breaks).
+ */
+function shockWitnesses(dead: Stuff): void {
+  if (!MixinApi.isContainable(dead)) return;
+  const place = dead.getContainer();
+  if (!place || !MixinApi.isContainer(place)) return;
+  const person = MixinApi.isOrganism(dead) && (dead.getSpecies()?.isSentient() ?? false);
+  const party = MixinApi.isPartyMember(dead) ? dead.getActivePartyPath() : '';
+  for (const w of place.getContents()) {
+    if (w === dead || !MixinApi.isEquanimity(w)) continue;
+    const companion =
+      (MixinApi.isBonded(dead) && dead.hasChosen(w)) ||
+      (party !== '' && MixinApi.isPartyMember(w) && w.getActivePartyPath() === party);
+    if (person || companion) w.joltSoon('shock', companion ? 'companion-death' : 'death-seen');
+  }
+}
+
 /** The deaths that are neglect's: what the world did not supply (cast-in-winter D16). */
 const NEGLECT_CAUSES = new Set(['hypothermia', 'hyperthermia', 'starvation', 'dehydration']);
 
@@ -462,6 +483,10 @@ async function dieImpl(
       spec?.accountability ??
       (record?.kind === 'dying' ? record.accountability : undefined);
     if (record) host.relieve(record);
+
+    // ⭐ A death is a shock to the minds that see it (mind D9) — before the
+    // split, while the body is still where it fell.
+    shockWitnesses(host);
 
     // ── the split ───────────────────────────────────────────────────
     // ⭐⭐ **ONE BODY, TWO CHOREOGRAPHIES**, and the axis is whether an
@@ -1236,6 +1261,11 @@ async function reembodyImpl(shade: Stuff): Promise<Stuff> {
   const user = ghost.getUser?.();
   const held = [...ghost.getInteractives()];
 
+  // ⭐ The meter is the person's (mind D4): what changed while dead comes
+  // back with them. Read before the shade goes; applied to the restored body
+  // before its save, so this write and the shade's own handback agree.
+  const mind = MixinApi.isEquanimity(shade) ? shade.forkSlice_Equanimity() : null;
+
   // Free the identity path and the registry slot first.
   PlayerApi.unregisterAvatar(shade as unknown as never);
   await StuffApi.destruct(shade);
@@ -1257,6 +1287,7 @@ async function reembodyImpl(shade: Stuff): Promise<Stuff> {
   // The arc is cleared HERE and only here — the identity is alive and
   // unmarked again, and the next login gets an ordinary body.
   body.setMortalArc(null);
+  if (mind !== null && MixinApi.isEquanimity(stuff)) stuff.mergeSlice_Equanimity(mind);
   try {
     await body.save();
   } catch {

@@ -241,5 +241,8 @@ function vocalEmit(
   }
 
   scene.send();
+  // ⭐ Speaking with someone keeps them company (mind D13) — noted by the
+  // speaker, for every mind here, NPC or player alike.
+  if (MixinApi.isEquanimity(speaker)) speaker.noteExchange();
   return { ok: true };
 }

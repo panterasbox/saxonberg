@@ -62,6 +62,10 @@ import { ModuleApi } from '../../api/module';
 import { WorldClockApi, type ClockHandle } from '../../api/worldclock';
 import { Quantity } from '../../lib/quantity';
 import { SchedulerApi } from '../../api/scheduler';
+import { MessageApi } from '../../api/message';
+import { Mml } from '../../api/mml';
+import { AppApi } from '../../api/app';
+import { AppSettingKeys } from '../../lib/config/AppSettings';
 import type { BoundaryRole } from '../../lib/security/BoundaryRole';
 import type {
   ActivityClass,
@@ -92,6 +96,11 @@ function isDurativeActivity(e: Engagement): e is DurativeActivity {
 /** ⭐ Is this engagement WORK that names its exercise (tropes D10)? */
 function isExerciseActivity(e: Engagement): e is Engagement & ExerciseActivity & { exercise: Exercise } {
   return (e as Partial<ExerciseActivity>).exercise instanceof Exercise;
+}
+
+/** Is this engagement WORK at all (it declares `ExerciseActivity`, even with no Discipline)? */
+function isWorkEngagement(e: Engagement): e is Engagement & ExerciseActivity {
+  return 'exercise' in e;
 }
 
 /** Reasons a worker can end their own work with (D10); the rest are fortune. */
@@ -517,6 +526,55 @@ export default class SchedulerRegistry extends Idea {
       );
       this.completionTimers.set(e.engagementId, h);
     }
+
+    // ⭐ A long act runs its mind's span (mind D11) — decided once, here, by
+    // the word at the start: a deterministic tilt, never a refusal.
+    const span = this.threadSpanS(e);
+    if (span !== null) {
+      const id = e.engagementId;
+      const h = WorldClockApi.after(Quantity.of(span, 's'), () => {
+        ExecutionContextApi.runRoot(
+          SchedulerApi,
+          'lostThread',
+          () => {
+            const live = this.engagementsById.get(id);
+            if (!live) return;
+            this.terminate(live, 'lost-the-thread');
+            if (MixinApi.isSensor(live.actor)) {
+              MessageApi.scene(live.actor).topic('self.body').toSelf(Mml.compose`You lose the thread and stop.`).send();
+            }
+          },
+          this.continuationOpts(id, e.actor.getCircleScope()),
+        );
+      });
+      this.emissionTimers.set(id, [...(this.emissionTimers.get(id) ?? []), h]);
+    }
+  }
+
+  /**
+   * How long this engagement may run before its actor loses the thread —
+   * `null` for no limit. Only WORK (an `ExerciseActivity`), only a mind with
+   * a span (frayed or ragged), and only a long act: a durative one longer
+   * than `mind.longActSec` and than the span, or a sustained one.
+   */
+  private threadSpanS(e: Engagement): number | null {
+    if (!isWorkEngagement(e)) return null;
+    const actor = e.actor as unknown as Stuff;
+    if (!MixinApi.isEquanimity(actor)) return null;
+    const span = actor.longActSpanS();
+    if (span === null) return null;
+    if (isDurativeActivity(e)) {
+      const durS = e.duration / 1000;
+      let longS = 300;
+      try {
+        const raw = Number.parseFloat(AppApi.setting(AppSettingKeys.mindLongActSec) ?? '');
+        if (Number.isFinite(raw)) longS = raw;
+      } catch {
+        // @quiet a world with no AppSettings singleton (a bare test) reads the seed.
+      }
+      if (durS <= longS || durS <= span) return null;
+    }
+    return span;
   }
 
   /**
@@ -594,7 +652,7 @@ export default class SchedulerRegistry extends Idea {
     // A step you were barged out of still cost you the part you did.
     if (
       isDurativeActivity(e) &&
-      (reason === 'cancelled' || reason === 'replaced' || reason === 'preconditions-changed')
+      (reason === 'cancelled' || reason === 'replaced' || reason === 'preconditions-changed' || reason === 'lost-the-thread')
     ) {
       this.emitExertion(e, this.elapsedFraction(e));
     }

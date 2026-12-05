@@ -359,6 +359,8 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
         noteEmoteReactable(actor);
       }
       scene.send();
+      // ⭐ An emote in the room keeps company too (mind D13).
+      if (MixinApi.isEquanimity(actor)) actor.noteExchange();
 
       if (target && !inRoom && bodies.target) {
         // The sender's half of "a tuner at both ends". Skip, not refuse:

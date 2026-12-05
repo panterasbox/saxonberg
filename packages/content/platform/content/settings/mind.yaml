@@ -1,0 +1,143 @@
+# mind — application settings shipped by the platform pack (the `settings`
+# kind: merge-missing — a key the app_settings singleton lacks is merged in;
+# a value the operator changed via `config` is never touched).
+#
+# ⭐ Equanimity (mind D17): the rates a mind recovers, spends and is read at.
+# Operator dials exactly as sleep's are; every key is read per use. See
+# docs/subsystems/mind.md.
+settings:
+  # Equanimity `%` regained per game hour seated at rest quality 1 with nothing slowing it (frayed's middle to steady in about four hours).
+  - key: mind.recoveryPctPerH
+    value: "9.4"
+
+  # Under this `%` a mind is *unsettled*.
+  - key: mind.unsettledPct
+    value: "75"
+
+  # Under this `%` a mind is *frayed*.
+  - key: mind.frayedPct
+    value: "50"
+
+  # Under this `%` a mind is *ragged*.
+  - key: mind.raggedPct
+    value: "25"
+
+  # Points past a band's line a mind must climb before it leaves the band upward (one word, spoken once).
+  - key: mind.bandHysteresisPct
+    value: "2"
+
+  # Equanimity `%` a start spends, before boldness.
+  - key: mind.joltStartPct
+    value: "10"
+
+  # Equanimity `%` a fright spends, before boldness.
+  - key: mind.joltFrightPct
+    value: "30"
+
+  # Equanimity `%` a shock spends, before boldness.
+  - key: mind.joltShockPct
+    value: "60"
+
+  # How far boldness moves a fright's spend: ×(1 − spread) for the boldest, ×(1 + spread) for the most cautious.
+  - key: mind.boldSpread
+    value: "0.4"
+
+  # Equanimity `%` per game hour of company, at sociability weight 1.
+  - key: mind.companyPctPerH
+    value: "12"
+
+  # Game seconds an exchange keeps someone company.
+  - key: mind.companySec
+    value: "1800"
+
+  # How far sociability moves company: ×(1 − spread) for the shyest, ×(1 + spread) for the most gregarious.
+  - key: mind.sociabilitySpread
+    value: "0.5"
+
+  # Equanimity `%` per game hour a liked mouthful's afterglow gives at strength 1.
+  - key: mind.afterglowPctPerH
+    value: "12"
+
+  # Game seconds a liked mouthful's afterglow lasts.
+  - key: mind.afterglowSec
+    value: "1800"
+
+  # Equanimity `%` a gram of ethanol swallowed gives, before tolerance.
+  - key: mind.reliefPerGram
+    value: "0.5"
+
+  # Blood alcohol (g/dL) at or above which a night's sleep restores the mind at the drunk rate.
+  - key: mind.drunkBac
+    value: "0.03"
+
+  # The mind's recovery factor while asleep drunk.
+  - key: mind.drunkRecovery
+    value: "0.5"
+
+  # The mind's recovery factor while *hungry*.
+  - key: mind.hungryRecovery
+    value: "0.75"
+
+  # The mind's recovery factor while *starving*.
+  - key: mind.starvingRecovery
+    value: "0.5"
+
+  # The mind's recovery factor while *sore*.
+  - key: mind.soreRecovery
+    value: "0.9"
+
+  # The mind's recovery factor while *hurting*.
+  - key: mind.hurtingRecovery
+    value: "0.75"
+
+  # The mind's recovery factor while *in agony*.
+  - key: mind.agonyRecovery
+    value: "0.5"
+
+  # The mind's recovery factor while shivering.
+  - key: mind.shiverRecovery
+    value: "0.75"
+
+  # The mind's recovery factor while filthy all over.
+  - key: mind.filthRecovery
+    value: "0.9"
+
+  # Fight sharpness and magic composure while *unsettled*.
+  - key: mind.edgeUnsettled
+    value: "0.95"
+
+  # Fight sharpness and magic composure while *frayed*.
+  - key: mind.edgeFrayed
+    value: "0.85"
+
+  # Fight sharpness and magic composure while *ragged*.
+  - key: mind.edgeRagged
+    value: "0.7"
+
+  # Mana's recovery factor while *unsettled*.
+  - key: mind.manaUnsettled
+    value: "0.75"
+
+  # Mana's recovery factor while *frayed*.
+  - key: mind.manaFrayed
+    value: "0.75"
+
+  # Mana's recovery factor while *ragged*.
+  - key: mind.manaRagged
+    value: "0.5"
+
+  # Game seconds over which a work act is a long act (a shorter one is never cut).
+  - key: mind.longActSec
+    value: "300"
+
+  # Game seconds a long act runs, begun *frayed*, before the thread is lost.
+  - key: mind.spanFrayedSec
+    value: "3600"
+
+  # Game seconds a long act runs, begun *ragged*, before the thread is lost.
+  - key: mind.spanRaggedSec
+    value: "900"
+
+  # Game seconds the break's faint lasts.
+  - key: mind.faintSec
+    value: "45"

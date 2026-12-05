@@ -80,6 +80,9 @@ export type TasteOutcome =
     };
 
 /** A species' reach over its people's palates (`Species.palate`). */
+/** Where the taste modality stands (it loads with the senses). */
+const TASTE_MODALITY_PATH = '/platform/idea/modalities/taste';
+
 export interface PalateProfile {
   /** Multiplies how far apart its people are born. */
   spread?: number;
@@ -90,6 +93,12 @@ export interface PalateProfile {
 export interface Palate {
   /** What this mouth makes of a flavor. */
   tongue(flavor: Flavor, opts?: { foodKey?: string; food?: Stuff }): Savor;
+  /**
+   * ⭐ A mouthful of `food` (mind D14): how it reads before it is gone, and
+   * what swallowing it teaches the palate. `eat` and `drink` both take one;
+   * `null` where no taste modality is loaded. A mind reads the liking.
+   */
+  takeMouthful(food: Stuff): Savor | null;
   /** How this person takes to these notes, right now. */
   liking(
     notes: readonly TasteNote[],
@@ -175,6 +184,21 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
           .forEach((k) => delete next[k]);
       }
       this.aversions = next;
+    }
+
+    public takeMouthful(food: Stuff): Savor | null {
+      // Degrades where no modality is loaded (a unit fixture).
+      const modality = StuffApi.findByTemplatePath<TasteModality>(TASTE_MODALITY_PATH);
+      if (!modality) return null;
+      const flavor = modality.flavorOf(food);
+      const payload = MixinApi.isBulkable(food) && food.hasInteriorBulk()
+        ? food.getBulkPayload('interior')
+        : null;
+      const material = MixinApi.isTangible(food) ? food.getMaterial() : null;
+      const foodKey = payload?.recipeId ?? material?.getTemplatePath() ?? undefined;
+      const savor = this.tongue(flavor, { foodKey });
+      this.recordExposure(savor.tastes);
+      return savor;
     }
 
     public tongue(flavor: Flavor, opts: { foodKey?: string; food?: Stuff } = {}): Savor {

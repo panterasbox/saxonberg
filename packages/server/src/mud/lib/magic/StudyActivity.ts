@@ -28,6 +28,7 @@ import type { AbortReason } from '@saxonberg/types';
 import type { Stuff } from '../stuff/Stuff';
 import type { EngagementSlot, Engaged } from '../activity/Engaged';
 import type { DurativeActivity } from '../../api/scheduler';
+import type { ExerciseActivity } from '../activity/Engaged';
 
 export const STUDY_ACTIVITY_TYPE = 'study-activity' as const;
 
@@ -51,7 +52,14 @@ export interface StudyActivityOptions {
   effortW?: number;
 }
 
-export class StudyActivity implements DurativeActivity {
+export class StudyActivity implements DurativeActivity, ExerciseActivity {
+  /**
+   * ⭐ This is WORK (mind D11): a long act a frayed mind may lose the thread
+   * of. A pure declaration — `null` names no Discipline, so it records no
+   * exercise and no abandoned work.
+   */
+  readonly exercise = null;
+
   engagementId = '';
   readonly type: string;
   readonly actor: Stuff & Engaged;

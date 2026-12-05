@@ -1713,6 +1713,29 @@ export class PersistableLogic extends ApiLogic {
     return undefined;
   }
 
+  /** See {@link PersistableApi.storeField}. */
+  @CallSecurity(PersistableApiCallers)
+  public async storeField(scope: string, mixin: string, field: string, value: unknown): Promise<void> {
+    const rows = await PersistedRecord.findByScope(scope);
+    if (rows.length === 0) {
+      throw new Error(`PersistableApi.storeField: no record for '${scope}'`);
+    }
+    for (const row of rows) {
+      const owner = row.getOwner();
+      await serialRecordWrite(`${scope}\u0000${owner}`, async () => {
+        // Read again inside the queue: a capture that landed first is the base.
+        const fresh = await PersistedRecord.findByScopeAndOwner(scope, owner);
+        if (!fresh) return;
+        const slice = fresh.getState()[mixin];
+        if (slice === undefined || !isFieldsSlice(slice)) {
+          throw new Error(`PersistableApi.storeField: '${scope}' carries no ${mixin} fields`);
+        }
+        slice.fields[field] = value;
+        await PersistApi.saveMany(PersistedRecord.collectionName, [await fresh.toBatchWrite({ key: RECORD_KEY })]);
+      });
+    }
+  }
+
   /** See {@link PersistableApi.hasRecord}. */
   @CallSecurity(PersistableApiCallers)
   public async hasRecord(scope: string, key?: string): Promise<boolean> {

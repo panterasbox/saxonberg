@@ -98,6 +98,9 @@ export default class LookController extends CommandController<LookModel> {
     }
     // Render the room (with exits) when the resolved target IS the
     // current location — bare `look` on arrival, `look here`.
+    // ⭐ A sight may frighten (mind D9a): the mind decides, once a game day.
+    const giver = context.commandGiver;
+    if (MixinApi.isEquanimity(giver)) void giver.behold(one);
     if (one === context.location) {
       return this.lookAtLocation(context);
     }
