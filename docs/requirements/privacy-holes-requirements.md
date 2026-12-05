@@ -130,7 +130,8 @@ and any account or vote, is covered by the same rule.
 | `title readers <path> --deny <who>` | removes them |
 | `title readers <path> --inherit` | clears this folder's own setting, so it takes its parent's again |
 | `privacy` | lists what others can see about you, kind by kind, with each setting |
-| `privacy <kind> <public\|contacts\|private\|list:<name>>` | sets who may see that kind (`history`, `competence`, `standing`, `renown`, `status`) |
+| `privacy <kind> <public\|contacts\|private\|list:<name>>` | sets who may see that kind (`history`, `competence`, `standing`, `renown`) |
+| `privacy status <anyone\|contacts+>` | sets the shipped `privacy.showStatus` (engaged or idle, on `who` and your card); its values are unchanged |
 
 Every other verb is unchanged and now answers the same way by every route. Doctrine: one view, one word (`title`); an
 institution's act is a subcommand of its noun (`title readers`, beside `title publish` and `title transfer`); a fork
@@ -205,6 +206,28 @@ Readers of /world/terminus/general-store/papers: public (the default).
 Wren can now read /world/terminus/general-store/papers.
 ```
 
+Taking a reader back off, and the other settings' lines:
+
+```
+> title readers /world/terminus/general-store/papers --deny Wren
+Wren can no longer read /world/terminus/general-store/papers.
+
+> title readers /home/9f2c-me private
+/home/9f2c-me and everything in it can now be read only by you.
+
+> title readers /guilds/lantern/records private
+/guilds/lantern/records and everything in it can now be read only by the Lantern Guild's members.
+
+> title readers /world/terminus/general-store/papers
+Readers of /world/terminus/general-store/papers: private — the general store's proprietor and staff, and Wren.
+
+> title readers /home/9f2c-me/journal --allow Wren
+/home/9f2c-me/journal is public, so anyone can already read it.
+
+> title readers /home/9f2c-me/journal --allow Nobodyhere
+There is no person or group called Nobodyhere here.
+```
+
 Someone who holds no title there:
 
 ```
@@ -229,6 +252,22 @@ Your competence can now be seen only by the people on your list "employers".
 
 > privacy history public
 Your history can now be seen by anyone.
+
+> privacy standing contacts
+Your standing can now be seen only by the people in your contacts.
+
+> privacy renown private
+Your renown can now be seen only by you.
+
+> privacy competence list:rivals
+You have no contact list called "rivals".
+```
+
+A guest:
+
+```
+> privacy
+A guest has no privacy settings to keep: nothing about a guest is saved.
 ```
 
 Another player reading what you keep private:
@@ -256,7 +295,15 @@ You may read only your own history.
 (The exact phrasing is set per row in the plan's reason-row table. Each says *whose* it is and never names the other
 person's data.)
 
-Votes, unchanged for players:
+Votes, unchanged for players. Except that on a **secret, final** vote (none exist yet; the legislature opens them), a
+second ballot is refused:
+
+```
+> poll vote 7 2
+Your ballot on this vote is already cast, and a secret, final ballot cannot be changed.
+```
+
+Today's votes:
 
 ```
 > poll 3
@@ -283,6 +330,12 @@ refusal row for documents. The read refusals reuse the "not yours" family
   employees), a group's members, plus anyone named with `--allow`.
 - A folder's setting covers everything beneath it until a deeper folder sets its own. `--inherit` clears it.
 - **Folder names are never private.** A listing shows the folders, and their contents follow their readers.
+- **`--allow` names** a person who is in the world, or a group by name. Naming someone offline waits for an offline
+  name lookup, which nothing has today. A group's branch is set by its owner and admins.
+- **A business's branch** is its own path (its papers under the business's record), held by its proprietor. That is not
+  the ground it stands on, which may be titled to a town.
+- **The changeable ballot's limit** (the host could learn an open vote) is stated in the votes documentation and the
+  ballot store's schema doc. No command opens a vote by mode yet.
 - **`privacy.*` defaults keep what is shown today:** `privacy.history` private, `privacy.competence` public (the card
   shows bands today), `privacy.standing` private, `privacy.renown` public. `privacy.showStatus` keeps its shipped
   values (`anyone` · `contacts+`). **contacts** means people in your contacts; **list:<name>** means the people on that
@@ -389,12 +442,12 @@ no title over either home.
    lists A's papers. `cat` of A's Arrival Note reads in full.
 2. **instant · player.** B: `ls /home` lists A's home folder too. `ls` of A's home is refused with the documents line,
    and so is `cat` of A's Arrival Note. `cat /wiki/…` (a public page) reads.
-3. **instant · player.** B: `chronicle A` and `competence A` are refused as before. `chronicle` of an authored character
-   (Dave) reads.
+3. **instant · player.** B: `chronicle A` is refused with *"A keeps their history private."* (the default).
+   `competence A` reads, since competence defaults to public. `chronicle` of an authored character (Dave) reads.
 4. **instant · staged.** W: from `eval`, reading A's bank entries, A's contracts, A's renown and participation events,
    A's chronicle and A's transcript is each refused. The same calls for W's own records answer.
 5. **instant · player.** A: `bank statement`, `standing`, `score`, `chronicle`, `competence` and `wallet` all read A's
-   own as before. B sees A's public card (renown band) through `score A`.
+   own as before. B sees A's public card (renown band) through `profile A`.
 6. **instant · player.** The house's proprietor reads its books (`house book`, `house pnl`, `house payroll`). The reserve's dashboard and audit
    read. The world pays wages at its tick. None is refused.
 7. **instant · staged.** A, B and a third player cast a secret `poll` vote. One changes their answer before close, and
@@ -412,7 +465,7 @@ no title over either home.
 10. **instant · player.** A: `privacy` lists the five kinds with today's defaults. A sets `privacy history public`, and
     B's `chronicle A` now reads. A sets it back to `private`, and B is refused with *"A keeps their history private."*
 11. **instant · player.** A sets `privacy competence list:friends` with B on that list: B's `competence A` reads, and a
-    third player C's is refused. A's card read by C (`score A`) no longer shows competence bands.
+    third player C's is refused. A's card read by C (`profile A`) no longer shows competence bands.
 12. **restart.** Restart the world. Steps 2, 4, 7, 8, 9, 10 and 11's reads answer the same (readers and privacy
     settings persist).
 
