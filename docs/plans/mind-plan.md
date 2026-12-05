@@ -540,6 +540,13 @@ must be on `origin/master` (`…/species/kind/animal.yaml`). Merge master into `
 then no real species has a mind, so nothing outside the unit tests changes behavior. If idea-rows has still not landed
 when W5 is done, stop there and report — never write the declarations on the pre-idea-rows rows.
 
+What idea-rows changes, from build-2 (12-05, !785), to grep for at that merge: the kinds are at
+`/stuff/idea/species/kind/{animal,plant,fungus}`, with `kind/fungus` in base-library rather than species-and-names.
+The bee and the silkworm **extend `kind/animal`**, so their `mind: none` overrides an inherited list rather than
+stating a default. `_parentCladePath` is deleted, and kingdom is `Species.kingdom` on the kinds. `adultMass` absorbs
+`baseMass`, and `thermalStrategy` is on Species. The hog is one row, the commons' `Sus domesticus`. Re-check any W1–W5
+code or fixture that reads one of these.
+
 ### W1 — the meter, the word, the bodies (D1–D5, D16, D17)
 - `lib/mind/Equanimity.ts`: the reserve, bands with hysteresis, `hasMind`, `equanimityBand`, `bodyState` /
   `noteBodyState` overrides, the fork slices, `onRestored`, the alarm. `Mixins.Equanimity`, `MixinApi.isEquanimity`.
