@@ -430,6 +430,22 @@ walk over a body's home moves; the census is the four overridden transitions (`B
   illustration row (P6), and the suite could not see it. A Rodney test holds the manifest to the files. The build
   fetches from Kenney (CC0) and Freesound filtered to CC0, records each, and composes the three-note fanfare (a
   short synthesized phrase, rendered with `ffmpeg`'s `sine` source or equivalent, three variants).
+- **D13 — (W0) the two new show fields are optional on the wire.** `StreamShowCore.tally?` (absent on a body that
+  keeps no record) and `StreamShow.metrics?` (absent until read), so W0 changed no producer; W1's `show` override
+  fills `tally`, W3's feed fills `metrics`.
+- **D14 — (W0) an alert is worded when it LEAVES the queue.** A burst's words name its count, so `AlertQueue<T>` is
+  generic over an unworded payload and returns `{ payload, count }`; `AlertPreset` holds the Liquid forms and
+  `toAlert({ id, linked, words, count?, rehearsal })` takes words the caller rendered (ProseApi is an Api call, so not
+  in the value class). The command table's `preset.rehearsal(linked)` is therefore StreamLogic rendering + `toAlert`
+  (W4). Brand keys `saxonberg` · `panteras-box` · `bobalu`; animations closed as `STREAM_ALERT_ANIMATIONS` (`seal`,
+  `hex`, `seal-coin`, `hex-coin`, `nameplate`). `tip`, `arrival`, `verdict` presets refuse an unlinked form; every
+  other kind requires one.
+- **D15 — (W0) the value classes take their words from the caller.** `BroadcastLog.open` takes the opening chapter's
+  label (*Starting Soon* is W1's to word) and stores chapters with `n` (0 = the opening one); `Crawl.pass` takes a
+  `wordFollows(names)` function so the follow lines stay reason rows. `SignalWatch` has *no baseline* until one full
+  window of history precedes the current window. A goal row (`when: goal`) must carry `metric` + `target`, and any
+  other row carrying either is refused. `stream-arrival` and `broadcast-log` are the first kinds to declare
+  `dated: { unit: real-ms }`.
 
 ## Host placement
 
@@ -473,7 +489,11 @@ Each ends at a commit, green on `test:near`, the touched packages' own vitest (`
 and the gates the wave touches, **each by name** (the hook refuses `lint:family` in the build phase; it runs once at
 code-complete with the phase set to `suite`). The wire drive file grows with each wave.
 
-**W0 — shapes.** *(D1, D2, D5, D6, D9)* Wire types and the Rodney mirror (new kinds added; the old two stay until
+**W0 — shapes. ✅ done** — wire types + Rodney mirror, the four kinds (`stream-record` filed), `saveStreamRecord`,
+the eight settings, the five value classes with unit tests, `LowerThirdPanel` validating goals (D13–D15). Rodney's
+`WHEN.goal` is `() => false` until W3 renders it. The transport's admitted half is untested until W1 gives it a caller.
+
+*(D1, D2, D5, D6, D9)* Wire types and the Rodney mirror (new kinds added; the old two stay until
 W2); the four kinds; `stream-record` + `saveStreamRecord`; the eight settings; `BroadcastLog`, `SignalWatch`,
 `Crawl`, `AlertQueue`, `AlertPreset` with unit tests (time passed in). Nothing reachable. *Files:*
 `packages/types/src/index.ts`, `packages/rodney/src/show/wire.ts`, `content/platform/content/kinds/`,

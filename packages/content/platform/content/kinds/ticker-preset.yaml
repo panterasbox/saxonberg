@@ -1,0 +1,9 @@
+# A ticker preset (broadcast D6) — `rodney ticker --preset <name>` puts its
+# words on the crawl, riding every pass until cleared or the broadcast
+# ends. One row per preset at `/platform/ticker-presets/<name>`; a new
+# preset is a new file.
+title: Ticker preset
+traits:
+  shipped: { dir: ticker-presets }
+fields:
+  words: { type: string, required: true }

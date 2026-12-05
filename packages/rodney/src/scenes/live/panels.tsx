@@ -1122,6 +1122,9 @@ export const WHEN: Readonly<Record<StreamPanelWhen, (show: Show) => boolean>> = 
   client: (show) => show.client !== null,
   court: (show) => show.court !== null,
   poll: (show) => show.polls.length > 0,
+  // ⚠ Broadcast W0 added `goal` to the vocabulary; its metric reaches the
+  // show and its panel renders in W3. No goal row ships before then.
+  goal: () => false,
 };
 
 /** A game row with no bespoke renderer: its title and body. */
