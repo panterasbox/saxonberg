@@ -1,0 +1,7 @@
+# Told once to the accused and to the moderator who filed when a case's
+# hold ends before the court decides it (court D6, D7) — the requirements'
+# transcript: "Case 8 lapsed: the hold ended before the court decided."
+facts:
+  case: number
+says: "Case {{ case }} lapsed: the hold ended before the court decided."
+topic: system

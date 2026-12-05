@@ -474,7 +474,7 @@ export class Session {
    * ⭐ STOP AT THE DOOR — sign in and connect, and wait for nothing: no
    * roster is required. For a login the world holds at the door (an
    * account ban shows its notice and stands up no roster — moderation-go-live
-   * D8); `cmd` reaches whatever the door affords (`appeal`). Read what it
+   * D8); `cmd` reaches whatever the door affords (`court contest`). Read what it
    * said with `listen` / `allFrames`.
    */
   static async openAtDoor(handle: string, opts: SessionOptions = {}): Promise<Session> {

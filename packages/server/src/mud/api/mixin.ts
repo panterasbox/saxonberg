@@ -336,7 +336,7 @@ import type { Registrar } from '../lib/document/Registrar';
 import type { Relating } from '../lib/relation/Relating';
 import type { Attendant } from '../lib/attendant/Attendant';
 import type { Employed } from '../lib/employment/Employed';
-import type { Moderated } from '../lib/moderation/Moderated';
+import type { Citizen } from '../lib/governance/Citizen';
 import type { Cast } from '../lib/npc/Cast';
 import type { Combatant } from '../lib/combat/Combatant';
 import type { CombatReactive } from '../lib/combat/CombatReactive';
@@ -2788,11 +2788,11 @@ export class MixinApi {
 
   /**
    * A player body that answers for its account under moderation
-   * (`ModeratedMixin`) — the speaker every producer of shared text asks
+   * (`CitizenMixin`) — the speaker every producer of shared text asks
    * `expressionRefusal` of. Every `Avatar`; never an NPC.
    */
-  public static isModerated(obj: Stuff): obj is Stuff & Moderated {
-    return this.hasMixin(obj, Mixins.Moderated);
+  public static isCitizen(obj: Stuff): obj is Stuff & Citizen {
+    return this.hasMixin(obj, Mixins.Citizen);
   }
 
   /**

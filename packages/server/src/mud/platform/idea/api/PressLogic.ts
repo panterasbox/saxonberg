@@ -208,7 +208,7 @@ function holdsAnyPublishingPositionImpl(principal: Stuff | null): boolean {
  */
 function refuseIfModerated(text: string): void {
   const actor = ExecutionContextApi.getActor() as Stuff | null;
-  if (actor === null || !MixinApi.isModerated(actor)) return;
+  if (actor === null || !MixinApi.isCitizen(actor)) return;
   const refused = actor.expressionRefusal({
     kind: 'speech',
     node: new ModerationNode('realm'),
