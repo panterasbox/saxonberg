@@ -388,7 +388,10 @@ refusal row for documents. The read refusals reuse the "not yours" family
 - **Screening** runs the host's filter over what is written into a home. A hit does **not** refuse the write (the
   filter's own line governs shared spaces). It files an automod flag in the moderation queue naming the home, which is
   cause for an inspection.
-- **`privacy.*` defaults keep what is shown today:** `privacy.history` private, `privacy.competence` public (the card
+- **One default changes what players see:** the profile card today shows a recognized player's prologue and latest
+  deeds. Under `privacy.history` private, it stops until the player sets `privacy history public` (owner, 2026-12-05:
+  *"private by default is fine"*).
+- **`privacy.*` defaults otherwise keep what is shown today:** `privacy.history` private, `privacy.competence` public (the card
   shows bands today), `privacy.standing` private, `privacy.renown` public. `privacy.showStatus` keeps its shipped
   values (`anyone` · `contacts+`). **contacts** means people in your contacts; **list:<name>** means the people on that
   named contact list (`contacts`).
