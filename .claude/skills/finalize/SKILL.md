@@ -208,7 +208,7 @@ rules): review rounds prove each fix in an isolated window and never
 drive, so the second and last run of this build's blocking drive — and
 the sibling drives its changes touched — is owed at the sweep. Nothing
 here is clock-hungry: span steps are the soak lane's, after merge. Merge master in FIRST (a sibling's merge can change
-what the drive meets), drop the worktree's own database, boot ONE world
+what the drive meets), drop the worktree's own database (`pnpm --filter @saxonberg/server reset:db` — before EVERY full run of a `.dirty.` drive, re-runs included), boot ONE world
 on a worktree-unique `WIRE_PORT`, and run them against it.
 
 ⭐⭐ **The drive and the walk are the LAST things the sweep runs** — after
