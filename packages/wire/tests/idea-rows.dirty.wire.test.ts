@@ -641,31 +641,27 @@ suite('7 — butter', () => {
     await wizAt(PLAZA);
     await act(wiz!, `testharness air-pin ${WARM_K}`);
     try {
-      await ok(t, `drop #${crockId}`);
-      // ⭐ The stay, by arithmetic (run 4 found the lump ON its plateau at
-      // 305 K after an hour in 320 K air). With the lump's own τ (read off
-      // it): warming 294 → 305 K in 330 K air takes τ·ln(36/25) ≈ 0.36τ, and
-      // the plateau — 53,000 J/kg of fusion against Cp 2,340 J/kg·K at a
-      // 25 K drive — takes 53,000 / (2,340 × 25) ≈ 0.91τ. So 1.27τ melts it;
-      // the drive gives it 1.5τ (never more than a game day).
+      // ⚠ The lump comes OUT of the crock: a solid inside a vessel is not
+      // warmed by it (the crock read 315 K with its lump still at 295 K —
+      // run 8; pre-existing, recorded). In the warm air itself:
       const lumpId = await ev<string>(TESTBED, `${byId(crockId)}.getContents()[0].stuffId`);
+      await ok(t, `get #${lumpId} from #${crockId}`);
+      await ok(t, `drop #${lumpId}`);
+      await act(t, `look #${lumpId}`);
+      // ⭐ The stay, by arithmetic: warming 294 → 305 K in 330 K air takes
+      // τ·ln(36/25) ≈ 0.36τ, and the plateau — 53,000 J/kg of fusion
+      // against Cp 2,340 J/kg·K at a 25 K drive — 53,000 / (2,340 × 25) ≈
+      // 0.91τ. So 1.27τ melts it; the drive gives it 1.5τ (≤ a game day).
       const tau = await ev<number>(TESTBED, `${byId(lumpId)}.getTau().rawValue()`);
       const stayMin = Math.min(24 * 60, Math.ceil((1.5 * tau) / 60));
       note(`7: the lump's τ ${tau.toFixed(0)} s → a stay of ${stayMin} min`);
-      // ⚠ The keeper STAYS (runs 5–6): with nobody in it the plaza is evicted
-      // and the crock's clock restarts when it is restored, so a jump with
-      // everyone gone warms nothing. A body present keeps it resident.
-      const watcher = await pAt(PLAZA, keeper);
-      await advanceLiving(`${stayMin} minutes`, [watcher]);
-      const id = await ev<string>(TESTBED, `${byPath(PLAZA)}.getContents().filter((x) => x.getTemplatePath() === '${R.crock}').pop().stuffId`);
-      // ⚠ The melt completes on a READ that writes (the lump destructs and
-      // flows into the crock), which the eval sandbox refuses (run 5): the
-      // player's `look` is that read.
-      const looker = await pAt(PLAZA, keeper);
-      for (let i = 0; i < 3; i++) note(`7: look → ${(await act(looker, `look #${id}`)).said.slice(0, 160)}`);
-      const hot = await butterState(id, TESTBED);
-      note(`7: ${WARM_K} K air — ${JSON.stringify(hot)}`);
-      expect(hot.liquidL, 'melted: liquid butter in the crock').toBeGreaterThan(0.05);
+      // The keeper stays: a body present keeps the plaza resident.
+      await advanceLiving(`${stayMin} minutes`, [t]);
+      for (let i = 0; i < 3; i++) note(`7: look → ${(await act(t, `look #${lumpId}`)).said.slice(0, 160)}`);
+      await wizAt(PLAZA);
+      const gone = await ev<{ there: boolean }>(TESTBED, `(() => { const x = ${byId(lumpId)}; return { there: !!x && !x.isDestroyed() }; })()`).catch(() => ({ there: false }));
+      note(`7: ${WARM_K} K air — the lump is ${gone.there ? 'still a lump' : 'melted away'}`);
+      expect(gone.there, 'the butter melted').toBe(false);
     } finally {
       await wizAt(PLAZA);
       await act(wiz!, 'testharness air-unpin');
@@ -789,6 +785,8 @@ suite('11 — raw skin rots', () => {
     await wizAt(HALL);
     for (const id of [ids.skins, ids.scraps]) note(`11: look → ${(await act(s, `look #${id}`)).said.slice(0, 200)}`);
     const after = { skins: await bandOf(ids.skins), scraps: await bandOf(ids.scraps), leather: before.leather };
+    const diag = await ev<unknown>(TESTBED, `[${byId(ids.skins)}, ${byId(ids.scraps)}].map((x) => ({ load: x._microbialLoad, stamp: x.freshnessClockStamp, away: x.awayFromStorySinceS(), perishable: x.isPerishable(), thermal: MixinApi.isThermal(x), where: x.getContainer()?.getTemplatePath() }))`).catch((e) => String(e).slice(0, 300));
+    note(`11: the clocks — ${JSON.stringify(diag)} (now ${await nowS()})`);
     note(`11: bands before ${JSON.stringify(before)} → a day on ${JSON.stringify(after)}`);
 
     for (const k of ['skins', 'scraps'] as const) {

@@ -1330,4 +1330,47 @@ touched packs' vitest and the lint family.
 
 ## Drive record
 
-*(appended at build time)*
+*(2026-12-05/06 — `packages/wire/tests/idea-rows.dirty.wire.test.ts`, an owned world on a fresh `saxonberg_build2`,
+port 2013; eight full runs and one focused run. The last full run, run 7, is the record below. Run 8 was stopped
+partway, and its steps 1–10 match run 7.)*
+
+**Steps driven green: 15 of 19** (0 at W0; run 7 passed 1–6, 8–10, 12a and 13–18). **Not green: 7 (its warm half), 11, 12b.**
+`.suite/drive-green` is **not** written.
+
+| step | result | how |
+|---|---|---|
+| 0 | refused on master (W0) | staged |
+| 1 | ✔ **for the owner to rule** | the shade speaks and walks through the hall doors. `open` and `get` are refused for having **no body** (`requiresEmbodied`, mortality.md), never as inanimate. The requirements' "open a door" conflicts with the embodiment design |
+| 2 | ✔ | the testbed cat eats from a saucer in the plaza by itself (the feeds beat) |
+| 3 | ✔ | `embody species` for all ten peoples: each card shows Animalia and offers male · female · intersex |
+| 4 | ✔ | whisky and gin give BAC 0.0193 each at **90 min**. At 15 min absorption is zero-order, so every spirit reads the same; B2 found new-make equal to gin there |
+| 5 | ✔ | the dram reads the game's own Newton figure for **its glass**, using the glass's τ and clock stamps, and is warmer than neutral spirit (τ 61 s vs 37 s) |
+| 6, 8 | ✔ | the game has no flambé, so each liquid is lit in a lantern's tank. Orange liqueur, brandy and varnish light; glaze slip is refused **after the fix below** |
+| 7 | ✖ warm half | the creamery half ✔ (butter sets to a lump at about 302 K). The melt half is not green. ⚠ **Found:** a crock on a lit hearth reaches 700 K while the lump inside stays at room temperature (a vessel does not warm a solid it holds). A lump dropped in 330 K pinned air still reads its old 295 K stamp after 1.5τ. Pre-existing thermal coupling, recorded |
+| 9 | ✔ staged | pouring into an open trough vents nothing: an open vessel does not hold the liquid, so `applied` is 0 at the vent. The vapor is staged (0.5 % of the cellar's 27 m³), and the gas analyzer at a trained band reads "a trace of turpentine vapor"; the vapor row is a FuelGas that burns. ⚠ The pour leg is recorded as not reproducible |
+| 10 | ✔ | `analyze chemistry` reads no toxin in whale oil; a lamp burns it |
+| 11 | ✖ | honest, not paused: the skins carry Thermal and the testbed hall is about 278 K. At μ ≈ 0.027/h the tainted line (0.25) is about 190 h away, which is a span (42 h read load 0.002 → 0.005). The staged twin (warm air, a body present) did not hold the skins warm. See step 7 |
+| 12 | ✔ ash · ✖ hopper | ash on a lit hearth stays a heap and never goes onto the bed. The hopper made lye in run 4 but not in runs 5–7, which used eval reads (the eval sandbox refuses a read's write). The player's draw-off is in the file and was not reached in a complete run |
+| 13 | ✔ | the cookhouse carcass (90 kg, **after the fix below**) and a pig of the testbed break into the same cuts |
+| 14 | ✔ **for the owner to rule** | figures only: silkworm 0.16 y, queen 5 y. Neither species authors an age curve, so a staged body never reads a life stage and old age never bites |
+| 15 | ✔ staged | `practice carpentry`, `practice mixology` → `competence` lists both. Real acts need a trade's whole kit |
+| 16 | ✔ | the job board names "the Moderators' Guild" and "the Constabulary", two houses that said `label` |
+| 17 | ✔ | restart: the cat is alive, its kingdom is animalia, step 16 holds, and the Duncan Hall dorm room reads back as the same MintedZone. The retired-class-path insert was dropped with the shim |
+| 18 | ✔ | planted woods fail, naming `/stuff/idea/material/kind/wood`; a planted `requires: []` is dead; `--fix` changes nothing and step 15 holds |
+
+**B2 (`IDEA_ROWS_B2=1`, run 7): 5 of 5 red as they must be.**
+- 1: a body of the cat's species with the kingdom staged away is refused as inanimate.
+- 4: new-make 0.0454 against gin 0.0193.
+- 5: the placeholder figure.
+- 6/8: a lamp of water.
+- 18: the woods extending the kind pass.
+
+**Defects the drive found and fixed:**
+- `d14f46dcf0`: a lamp's tank now burns by its liquid's figure.
+- `d14f46dcf0`: the cookhouse carcass weighed 0 kg and now states 90 kg.
+- `lint:idle-cadence`: reads discipline rows effective.
+
+**Found and not fixed** (pre-existing, for the owner):
+- a vessel does not warm a solid it holds;
+- a pour into the open vents nothing;
+- the drives' reads through `eval` cannot write a clock stamp.
