@@ -44,6 +44,7 @@ import { pathToFileURL } from "url";
 import YAML from "yaml";
 import {
   effectiveRow,
+  extendsAny,
   inheritanceIndex,
   ratchet,
   walkYamlFiles,
@@ -200,6 +201,152 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   "_maturity",
   "profile",
 ]);
+
+/**
+ * ⭐⭐ Who reads rows RAW (idea-rows D2.3). A catalogue that reads a row's
+ * `data:` straight off the template table never sees a class initializer,
+ * so a line arm D calls an "engine default" is NOT dead for it unless the
+ * reader applies that default itself — the discipline catalogue lost 87
+ * of 100 disciplines that way (!782).
+ *
+ * One entry per raw reader: the classes whose rows it reads (a row whose
+ * effective class is, or extends, one of them), the fields it reads
+ * (`"all"`: it reads its class's data wholesale, so a field added later is
+ * read too) and the fields it is PINNED to answer the same for absent and
+ * for the default (a test beside the reader, or a guard that treats the
+ * two alike). Arm D reports reason `default` on such a row only for a
+ * field every one of its readers either does not read or applies.
+ *
+ * ⚠ The gate carries this knowledge; no kernel declaration feeds it (a
+ * linter carries its own knowledge). `lint:template-scans` gives every
+ * table scan a verdict, and every `raw` verdict must name a reader here —
+ * so a new raw catalogue cannot land without saying what it applies.
+ */
+export interface RawReader {
+  /** Repo-relative source file of the reader. */
+  reader: string;
+  /** Class paths whose rows it reads raw; `"*"` = any row it meets. */
+  classes: readonly string[];
+  /** The fields it reads, or `"all"` (its class's data wholesale). */
+  reads: "all" | readonly string[];
+  /** The fields for which it answers absent exactly as the default. */
+  applies: readonly string[];
+}
+
+export const RAW_READERS: readonly RawReader[] = [
+  {
+    // !782: `channel` defaults to skill; lists go through `stringArray`; an
+    // empty `label` falls back to the key exactly as an absent one.
+    reader: "packages/server/src/mud/platform/idea/DisciplineCatalogue.ts",
+    classes: ["/platform/idea/Discipline"],
+    reads: "all",
+    applies: ["key", "channel", "label", "description", "iscedf", "requires", "specializes", "synergizes", "conferrals", "stock"],
+  },
+  {
+    // `targeting` falls back to `none`, the class's initializer (pinned by
+    // SpellCatalogue.defaults.test.ts).
+    reader: "packages/server/src/mud/platform/idea/SpellCatalogue.ts",
+    classes: ["/platform/idea/magic/Spell"],
+    reads: "all",
+    applies: ["targeting", "keywords", "description", "name"],
+  },
+  {
+    reader: "packages/server/src/mud/platform/idea/CorpoCatalogue.ts",
+    classes: ["/platform/idea/corpo/Corpo"],
+    reads: "all",
+    applies: ["key", "label", "sector", "ethos", "aesthetic", "temperament", "description", "rivals"],
+  },
+  {
+    reader: "packages/server/src/mud/platform/idea/CorpoCatalogue.ts",
+    classes: ["/platform/idea/corpo/Brand"],
+    reads: "all",
+    applies: ["key", "name", "owner", "government", "category", "positioning", "descriptor"],
+  },
+  {
+    reader: "packages/server/src/mud/platform/idea/GovernmentCatalogue.ts",
+    classes: ["/platform/idea/Government"],
+    reads: "all",
+    applies: ["key", "name", "description", "charter", "treasury", "departments", "seats", "shipRegister", "standards"],
+  },
+  {
+    // ⚠ Not `name`: an empty name is kept as '' where an absent one is the key.
+    reader: "packages/content/transport/src/idea/LaneCatalogue.ts",
+    classes: ["/system/transport/idea/Lane"],
+    reads: "all",
+    applies: ["key", "mode", "edges", "stops", "seeds", "operator"],
+  },
+  {
+    // An empty or absent stop list both mean "stops everywhere it passes".
+    reader: "packages/content/transport/src/idea/LaneCatalogue.ts",
+    classes: ["/system/transport/idea/ServiceRoute"],
+    reads: "all",
+    applies: ["key", "laneKey", "nodes", "stops"],
+  },
+  {
+    // ⚠ Not `nodes` (absent = not a feeder at all) nor `name`.
+    reader: "packages/content/energy/src/idea/GridCatalogue.ts",
+    classes: ["/system/energy/idea/Feeder"],
+    reads: "all",
+    applies: ["key", "sources", "branchesFrom"],
+  },
+  {
+    reader: "packages/content/water/src/idea/WatercourseCatalogue.ts",
+    classes: ["/system/water/idea/Watercourse"],
+    reads: "all",
+    applies: [],
+  },
+  {
+    reader: "packages/content/water/src/idea/WatercourseCatalogue.ts",
+    classes: ["/platform/idea/Locality"],
+    reads: ["_reach", "_catchmentKm2"],
+    applies: ["_reach", "_catchmentKm2"],
+  },
+  {
+    reader: "packages/content/water/src/idea/WatercourseCatalogue.ts",
+    classes: ["/system/water/thing/Conduit", "/system/water/thing/Gate"],
+    reads: ["at", "capacityM3S", "controlKind", "cut", "direction", "dischargeKind", "dischargeLoadPerSecond", "headM", "on", "open", "opening", "passFraction", "reachRef"],
+    applies: [],
+  },
+  {
+    reader: "packages/content/water/src/idea/WatercourseCatalogue.ts",
+    classes: ["*"],
+    reads: ["ends", "frameSite", "river"],
+    applies: [],
+  },
+  {
+    // The projection reads authored content, never live objects: every row
+    // for its attachments, each exit KIND row by path for its edge facts.
+    // Its list reads are `Array.isArray`-guarded and its exit flags read
+    // `=== true`, so absent and empty answer alike for those.
+    reader: "packages/server/src/mud/platform/idea/LocationGraphRegistry.ts",
+    classes: ["*"],
+    reads: [
+      "_address", "address", "berth", "boardLabel", "buildings", "coords", "defaultCapacity", "destination",
+      "directionality", "elevation", "entrance", "exits", "expanse", "extent", "focus", "heightM", "institution",
+      "landmark", "line", "operatingLocations", "parentExtent", "plan", "position", "rosterSlots", "routes",
+      "seatIn", "showsLight", "warren", "props", "cast", "media", "wheelPassable", "conditional", "_conditional",
+    ],
+    applies: ["operatingLocations", "rosterSlots", "buildings", "routes", "props", "cast", "media", "conditional", "_conditional"],
+  },
+];
+
+/**
+ * Whether a raw reader would read `field` off a row of `classPath` as
+ * something other than the default — so the line stating the default is
+ * not dead.
+ */
+export function rawReaderNeeds(
+  classPath: string,
+  field: string,
+  readers: readonly RawReader[] = RAW_READERS,
+): RawReader | null {
+  for (const r of readers) {
+    const reads = r.reads === "all" || r.reads.includes(field);
+    if (!reads || r.applies.includes(field)) continue;
+    if (r.classes.includes("*") || extendsAny(classPath, r.classes)) return r;
+  }
+  return null;
+}
 
 /** The three ways a line can be dead. */
 export type DeadReason = "class" | "inherited" | "default";
@@ -364,7 +511,9 @@ export function deadLines(idx: InheritanceIndex): DeadLine[] {
       if (
         rule?.default !== undefined &&
         !(key in without) &&
-        canon(own[key]) === canon(rule.default)
+        canon(own[key]) === canon(rule.default) &&
+        // …unless a raw reader reads the line and does not apply the default.
+        !(eff.class && rawReaderNeeds(eff.class, key))
       ) {
         out.push({
           row: path,

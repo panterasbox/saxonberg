@@ -22,6 +22,8 @@ import {
   main,
   plant,
   PASTED_CEILINGS,
+  rawReaderNeeds,
+  RAW_READERS,
 } from "../check-row-repeats";
 import {
   inheritanceIndex,
@@ -463,6 +465,99 @@ describe("the readers", () => {
     expect(r.get("register")?.default).toBe("indefinite");
     // A runtime-state field has no dead default.
     expect(r.get("lifecycleState")?.default).toBeUndefined();
+  });
+});
+
+
+describe("⭐ an empty list or map is a default (idea-rows census 2)", () => {
+  const LIST_RULES = new Map<string, FieldRule>([
+    ["requires", { default: [] as never[] }],
+    ["pins", { default: {} }],
+  ]);
+  function listIndex(raws: Record<string, Record<string, unknown>>): InheritanceIndex {
+    const rows = new Map<string, TemplateRow>();
+    for (const [path, raw] of Object.entries(raws)) {
+      rows.set(path, { file: `${path}.yaml`, path, pack: "fixture", raw });
+    }
+    return { rows, byFile: new Map(), rules: () => LIST_RULES };
+  }
+
+  it("fileInitializers reads `= []` and `= {}` — cast or not — and nothing non-empty", () => {
+    const m = fileInitializers(`class X {
+      requires: string[] = [];
+      typed = [] as string[];
+      pins: Record<string, number> = {};
+      full = ['a'];
+      map = { a: 1 };
+    }`);
+    expect(m.get("requires")).toEqual([]);
+    expect(m.get("typed")).toEqual([]);
+    expect(m.get("pins")).toEqual({});
+    expect(typeof m.get("full")).toBe("symbol");
+    expect(typeof m.get("map")).toBe("symbol");
+  });
+
+  it("a row stating `[]` or `{}` is dead; `[x]` never is", () => {
+    const dead = deadLines(
+      listIndex({
+        "/w/idea/a": { class: "/platform/idea/X", data: { requires: [], pins: {} } },
+        "/w/idea/b": { class: "/platform/idea/X", data: { requires: ["cooking"] } },
+      }),
+    );
+    expect(dead.map((d) => `${d.row} ${d.key} ${d.reason}`).sort()).toEqual([
+      "/w/idea/a pins default",
+      "/w/idea/a requires default",
+    ]);
+  });
+
+  it("a child clearing its parent's list is kept (absent would inherit)", () => {
+    const dead = deadLines(
+      listIndex({
+        "/w/idea/parent": { abstract: true, class: "/platform/idea/X", data: { requires: ["cooking"] } },
+        "/w/idea/child": { extends: "/w/idea/parent", data: { requires: [] } },
+      }),
+    );
+    expect(dead).toEqual([]);
+  });
+
+  it("the live tree: a Discipline row's `requires` default is read by a defaults-pinned reader", () => {
+    const r = fieldRulesWithDefaults("/platform/idea/Discipline", packSources());
+    expect(r.get("requires")?.default).toEqual([]);
+  });
+});
+
+describe("⭐⭐ raw readers (idea-rows D2.3, the !782 lesson)", () => {
+  it("a default a raw catalogue does NOT apply is not dead on its rows", () => {
+    // The lane catalogue keeps an empty `name` as '' where an absent one
+    // is the key, so `name: ''` on a lane is the row's, not dead.
+    expect(rawReaderNeeds("/system/transport/idea/Lane", "name")?.reader).toMatch(/LaneCatalogue/);
+    // …and a field it is pinned to apply is cuttable.
+    expect(rawReaderNeeds("/system/transport/idea/Lane", "stops")).toBeNull();
+  });
+
+  it("Discipline: `channel` is applied (!782); a field nobody listed is not dead", () => {
+    expect(rawReaderNeeds("/platform/idea/Discipline", "channel")).toBeNull();
+    expect(rawReaderNeeds("/platform/idea/Discipline", "plantedField")?.reader).toMatch(/DisciplineCatalogue/);
+  });
+
+  it("a class no raw reader reads is untouched", () => {
+    expect(rawReaderNeeds("/platform/idea/species/BodyPlan", "slots")).toBeNull();
+  });
+
+  it("arm D leaves a planted default-equal line the reader would read differently", () => {
+    const rules = new Map<string, FieldRule>([["plantedField", { default: "" }], ["channel", { default: "skill" }]]);
+    const rows = new Map<string, TemplateRow>([
+      ["/w/idea/d", { file: "/w/idea/d.yaml", path: "/w/idea/d", pack: "fixture", raw: { class: "/platform/idea/Discipline", data: { plantedField: "", channel: "skill" } } }],
+    ]);
+    const dead = deadLines({ rows, byFile: new Map(), rules: () => rules });
+    expect(dead.map((d) => d.key)).toEqual(["channel"]);
+  });
+
+  it("every raw reader names its classes, and applies only what it reads", () => {
+    for (const r of RAW_READERS) {
+      expect(r.classes.length, r.reader).toBeGreaterThan(0);
+      for (const f of r.applies) if (r.reads !== "all") expect(r.reads).toContain(f);
+    }
   });
 });
 

@@ -164,6 +164,7 @@ export default class CorpoCatalogue extends CorpoCatalogueBase {
     );
     const corpos = new Map<string, CorpoDescriptor>();
     for (const tpl of corpoTemplates) {
+      if (tpl.abstract === true) continue; // a kind (idea-rows D2.1)
       const descriptor = buildCorpoDescriptor(tpl.data);
       if (descriptor) corpos.set(descriptor.key, descriptor);
     }
@@ -174,6 +175,7 @@ export default class CorpoCatalogue extends CorpoCatalogueBase {
     const brands = new Map<string, BrandDescriptor>();
     const portfolio = new Map<string, string[]>();
     for (const tpl of brandTemplates) {
+      if (tpl.abstract === true) continue; // a kind (idea-rows D2.1)
       const descriptor = buildBrandDescriptor(tpl.data);
       if (!descriptor) continue;
       brands.set(descriptor.key, descriptor);

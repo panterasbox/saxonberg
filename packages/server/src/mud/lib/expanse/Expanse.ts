@@ -862,6 +862,7 @@ export abstract class Expanse extends SingletonMixin(SpatialZone) implements Fra
     const bands: Band[] = [];
     if (!base) return { nodes, bands };
     for (const tpl of await Template.findDescendants(base)) {
+      if (tpl.abstract === true) continue; // a kind is never stood up (idea-rows D2.1)
       let s: Stuff;
       try {
         s = await StuffApi.singleton<Stuff>(tpl.path);
