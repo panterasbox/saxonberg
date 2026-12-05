@@ -212,6 +212,16 @@ as `{kind: 'entity', path}` — the legacy shape, same value under the new
 type — and the mixin keeps `proprietorPath` as a legacy hydration slot
 that `appointingAuthority` overrides when both are present.
 
+⭐ **The crown houses state their authority once.** The twenty Terminus
+businesses whose officers the realm's prime minister appoints extend the
+`crown-outfit` kind (`/world/terminus/idea/crown-outfit`, the terminus
+pack's), which carries `{kind: office, office: prime-minister}`; a new
+crown house is one `extends:` line (idea-rows D14). Each house still
+names its own bank (`banksAt`): a realm-level house bank is undesigned
+(banking.md). An organization has **one** name field, `name` — the old
+`label` (16 rows) folded into it, and a publisher's byline reads the
+house's name.
+
 ### ⭐ The owners authority — a cap table (harbors review 1, 2026-11-02, MR !511, `362ec52aa`)
 
 The first slice of the [institutions slate](../slates/society/institutions-slate.md)'s
@@ -358,7 +368,12 @@ default `false` (every house shipped before this date, unchanged). A bore
 crew is hired at the beam and starts at the beam, because the wage runs
 from the moment they take hold of it — that is what makes a dry hole
 expensive. A press office's appointee starts nothing by being appointed.
-Both are true and they are not the same claim.
+Both are true and they are not the same claim. ⭐ A **`Company`** starts
+a shift on hire by default (its class initializer, idea-rows D14 — all
+five companies said so), and a company whose row names no appointing
+authority is appointed by **its owners** through its cap table
+(`Company.getAppointingAuthority()`); a non-company house still states
+both itself.
 
 It lives on the **chart**, beside `positions` / `rosterSlots`,
 because it is a claim about *this house's hiring* — not a trade

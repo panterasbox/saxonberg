@@ -421,7 +421,8 @@ deferred until a sub-clade lands and earns the inheritance machinery.
 > `lungVolumeL` are no longer authored on the plan — parts carry their
 > tissues, senses and breathing. Read body.md first; what follows is the
 > history of the authored-plan era and the parts of it still true
-> (`slots`, `thermalStrategy`, `voice`, `defaultLocomotionMode`).
+> (`slots`, `voice`, `defaultLocomotionMode`; `thermalStrategy` moved to
+> the species in the idea-rows build).
 
 `BodyPlan` is a singleton `Idea` declaring the physical anatomy:
 
@@ -474,8 +475,11 @@ deferred until a sub-clade lands and earns the inheritance machinery.
   [augmentation.md](./augmentation.md)). A future telepath species
   (magical empath, alien biological aether receiver) MAY declare an
   ESP modality on its BodyPlan; the substrate handles it.
-- `thermalStrategy: 'endotherm' | 'ectotherm'` — added by the thermal
-  build (default `'endotherm'`). Read by `ThermalRegulationMixin` (an
+- ~~`thermalStrategy`~~ — **moved to `Species`** (idea-rows D10:
+  physiology lives on the species, and a frog's tadpole and froglet plans
+  must not each restate it). The fish, amphibian and arthropod kinds state
+  `ectotherm`. It was added by the thermal build (default `'endotherm'`),
+  read by `ThermalRegulationMixin` (an
   endotherm defends its setpoint; an ectotherm floats to ambient) and
   by metabolism's Q10 basal scaling. See [thermal.md](./thermal.md).
 - `breathableMedia` — the atmosphere tags an organism of this body plan
@@ -688,9 +692,9 @@ refuse.
 
 ---
 
-### ⭐⭐ Size — `baseMass` + `stature`, and why it is one accessor
+### ⭐⭐ Size — `adultMass` + `stature`, and why it is one accessor
 
-`Species` carries **`baseMass` (kg)** and **`stature` (m)**, both
+`Species` carries **`adultMass` (kg)** and **`stature` (m)**, both
 defaulting to `0` = *inherit the body plan*, and both read through
 **`Species.getBaseMass()` / `getStature()`** which resolve *own → plan →
 0*. `BodyPlan` carries the plan-level defaults (`baseMass`,
@@ -717,6 +721,10 @@ first and is correct for **animals** (every ranched species authors
 `adultMass`) while no playable hominid does, so `massAt` returns `0` for
 exactly the rows whose `baseMass` the next line then failed to read. The
 only instrument that saw it is `test:gym`, which is outside `pnpm test`.
+⭐ Since idea-rows (D9) a species has ONE mass field: `adultMass`
+absorbed the species' old `baseMass` (10 peoples stated one, 24 animals
+the other, never both), so `massAt` and `getBaseMass()` read the same
+number and a people no longer depends on the fallback line.
 ⭐ **The rule the relapse teaches: read `Species.getBaseMass()`, never
 `getBodyPlan().getBaseMass()`** — the species accessor IS the own→plan→0
 resolution, and going around it is going around the species.

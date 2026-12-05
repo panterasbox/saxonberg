@@ -519,11 +519,8 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
     · `place` segment), skipping the gate's `INDIVIDUAL_FIELDS`
     (name, pronouns, species, the words, the dossier) and
     `inherit: 'never'` fields. Counted in **lines**, so a 26th field jacket
-    raises it. ⚠ Armed for `agent`, `place` and `thing`; `idea`
-    prints *measured, not armed* (4,666 lines at the census) because its
-    per-individual fields are not in the list yet, and armed it would
-    fail an author for a coincidence. Each later pass adds its fields to
-    the list and replaces its `null`.
+    raises it. Armed on all four branches since the idea-rows build; a
+    branch whose ceiling is `null` would print *measured, not armed*.
     ⭐ **`place` armed at 433** (the place-rows build, 2026-12-01): 975 at
     its census; `coords`, `_address` and `ambientIntensity` joined the
     list (−323), daylight's color moved to the sky (−97), construction
@@ -556,6 +553,33 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
     is not named beside the one it comes from. So the first author who
     pastes a neighbor's walls is told which kind to extend — not the
     second. The rule changed the count rule, not a row: `agent` stayed 68.
+    ⭐ **`idea` armed at 1,735** (the idea-rows build, 2026-12-05): 4,283
+    at its census. What an idea **measures and links to** joined the list
+    (state points, density, latent heats, nutrient amounts, pH, water
+    activity; a species' binomial, mass, lifespan, habitat and senses; a
+    discipline's code and edges; a zone's grid scale and geography; a
+    house's shares, seats, owner and call; −1,024); readings, spells,
+    locomotion modes and modalities are skipped whole as their own
+    definitions (`DEFINITION_CLASSES`, −44), because their family-looking
+    fields (`discipline`, `scope`, `medium`) are real families on the
+    thing branch and a global individual field would hide them; an empty
+    list became a default (arm D); and about 35 kinds took the families
+    (materials, species, conditions, disciplines, crown houses). The
+    plan's 1,750 stop line was met by W8's last kinds (1,844 → 1,735).
+    ⚠ **The seven physical constants stay counted on purpose** — 1,025 of
+    the 1,735 — so a placeholder figure pasted onto a new substance is
+    caught; `banksAt` (87) stays by the owner's ruling. Itemized in the
+    constant's comment and row-composition-slate § *What the idea-rows
+    build left*.
+  - ⭐ **Arm D never cuts a line a raw reader needs** (idea-rows, after
+    !782: the agent-rows `--fix` cut `channel: skill` from 87 disciplines
+    as the class default, and the catalogue — reading `tpl.data`, not an
+    instance — lost them all). `RAW_READERS` lists each catalogue that
+    reads raw rows, the classes it reads, and the defaults it is pinned to
+    apply; on a row a raw reader reads, a default-equal line is reported
+    only for a field every such reader applies. And an **empty list or
+    map** initializer (`= []`, `= {}`) is a default: a row stating exactly
+    it is dead, a child clearing its parent's list is not.
 
   Modes: `--fix` (whole-line text edits, each file re-parsed and required
   to equal the old parse minus the cut keys, or it throws and writes
@@ -2422,7 +2446,11 @@ written down and holds.** Two gates hold the two ways round it.
   the installer, a dictionary's own lazy warm, a system compiling its
   own index); a new one fails, and an allowance above what a file holds
   is stale. 43 at landing, 39 when the sweep shipped, every one with its
-  reason.
+  reason. ⭐ Each entry also carries its **verdict** — `reads: raw`
+  (it reads `tpl.data` itself, so it must apply its class's defaults and
+  skip kinds), `hydrated` (it stands the row up) or `tooling` — and a
+  `raw` site that `lint:row-repeats`' `RAW_READERS` does not name fails
+  (idea-rows W1): the table of who reads raw lives in one place.
 
 ⭐ **The lesson both encode: a search, or a boot entry, is what a
 reference pointing the WRONG WAY forces.** *Which business operates this

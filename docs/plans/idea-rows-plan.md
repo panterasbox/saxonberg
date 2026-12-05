@@ -1142,6 +1142,33 @@ and warren lines (≈40); the `discipline`/`kind` idea lines D18 could not make 
 
 **Commit:** `feat(lint): arm idea rows`.
 
+✅ **W8 done** — armed at **1,735**. D18's fields (all but `category`, whose thing-branch `mixer-bottle` cluster is a
+real family; `cellSize` taken — a grid scale is a measurement, and the three water patch places it hides on the
+place branch are coincidence, so `place` 432 → **429**) took idea from 2,868 to **1,844**, over the 1,750 stop line.
+Two more steps, each `rows:diff`-zero on every member: (1) **`DEFINITION_CLASSES`** — the requirements rule that
+readings, spells, locomotion modes and modalities are each their own definition, so arm P skips those rows whole
+(−44); a class list rather than fields, because their `discipline`, `scope` and `medium` are real families on the
+thing branch; (2) **kinds that passed D17**, by `--fix` after each kind gained a line every direct child already
+states (the members that differ keep theirs): fish `olfactoryProfile: dull` + `circadianBand: crepuscular`;
+infection `resolution: rest`, toxin `resolution: time`; spirit `autoignitionTemperature: 640`; wood
+`heatOfCombustion: 16` + `autoignitionTemperature: 570`; bast-fiber `degradation` + `thermalConductivity: 0.05`;
+fired-ceramic `specificHeat: 880`, `toughness: 6`, `thermalConductivity: 1.5`; and a new
+**`/platform/idea/Discipline/kind/knowledge`** (`channel: knowledge`, the 11 ISCED-F field rows). `--fix` cut 82
+lines; `rows:diff` shows only the 13 kind lines and the new kind. Not taken: `crown-outfit`'s `banksAt: goodkin`
+(20/20 — G2 keeps the bank lines), and majority values that are not family facts (the peoples' rhythm, 9 of 16).
+`agent` 68 and `thing` 924 did not move. What is left is itemized in the constant's comment and
+row-composition-slate § *What the idea-rows build left*. Tests: five new in `check-row-repeats.test.ts` (the
+planted larch names `kind/wood`; extending it counts nothing; a planted `requires: []` is dead; three planted
+readings sharing `discipline` are not pasted; the four ceilings), and the ratchet asserts `idea > 0`.
+**W9 step 1 (docs)** done in the same pass — templates.md rules 10–12, lint-family.md, race, mortality, char-gen,
+metabolism, fire, painting, potash, spoilage, thermal, butchery, dairying, employment, civics, banking, location-graph,
+advancement, retail, content-packs, the slate's *left* section, api-normalization Part 8.10 (zone, boundary,
+attendant and press were already current from W6/W7).
+⚠ **`CLAUDE.md` lines the sweep owes:** the race.md map blurb (*"a tree of kinds, `lint:material-kinds`"* →
+material classes, `lint:material-classes`, the kingdom inherited from a kind); the cluster list under *Placement
+within `platform/<branch>/`* gains `zone/`; the templates.md map blurb could name idea's rule (kinds in `kind/`,
+raw readers apply their defaults).
+
 ### W9 — docs, the drive, the walk, the suite
 
 1. Docs (index files are the sweep's): templates.md § *A row states only what is its own* (idea's fields,
