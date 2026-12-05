@@ -476,7 +476,6 @@ function landmarkPointFindings(idx: InheritanceIndex): string[] {
     for (let p = path; p.length > 0; p = p.slice(0, Math.max(0, p.lastIndexOf("/")))) {
       const d = data(p);
       if (typeof d?._address === "string" && d._address !== "") return d._address;
-      if (typeof d?.address === "string" && d.address !== "") return d.address;
       if (p.lastIndexOf("/") <= 0) break;
     }
     return null;

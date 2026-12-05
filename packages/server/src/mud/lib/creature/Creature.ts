@@ -1019,8 +1019,9 @@ export class Creature extends CreatureBase {
     //
     // It went unseen because `massAt` (the husbandry build's maturation
     // curve) answers first and is right for ANIMALS — every ranched
-    // species authors `adultMass` — while no playable hominid does, so
-    // `massAt` returns 0 for exactly the rows whose `baseMass` this then
+    // species authors `adultMass` — while no playable hominid did then
+    // (they stated `baseMass`; idea-rows folded it into `adultMass`), so
+    // `massAt` returned 0 for exactly the rows whose mass this then
     // failed to read. The bench that catches it lives in `test:gym`,
     // outside `pnpm test`, which is how it stayed red.
     const baseMass = species?.getBaseMass();

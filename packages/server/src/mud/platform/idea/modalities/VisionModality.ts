@@ -69,14 +69,6 @@ export interface VisionPercept {
 
 export class VisionModality extends Modality {
   /**
-   * The eye a species that authors no `visionProfile` has: it perceives
-   * light as it is and does not see in the dark. Read by perception
-   * (`viewerVisionProfile`) and by the species dossier, so a row that
-   * states nothing reads the same in both (idea-rows W6).
-   */
-  public static readonly DEFAULT_PROFILE: VisionProfile = DEFAULT_VISION_PROFILE;
-
-  /**
    * Total light at `loc`. Walks ambient (a), contents-side emitters
    * (b), fixture-side emitters (c), cross-boundary propagation (d),
    * and cross-exit propagation (e). Bounded by `MAX_HOPS`; defended
