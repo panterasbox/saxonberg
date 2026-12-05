@@ -1030,7 +1030,7 @@ species-and-names. **Dependencies** added: trade-farming, -forestry, -medicine, 
 all 87, baseMass → adultMass on 10, thermalStrategy = the old plan's, the ten peoples' `dioecious` → `xy`, the six crops'
 diet/plan/rhythm/sex, mahogany's rhythm/sex, the fungi's diet and sex system, the 20 vision/olfactory lines, the
 lifespans, the hog, the two carcass citers, the five new kinds and the seven kinds' new facts). `--fix` cut **525** member
-lines. **Decided in the wave:** (1) the six crops and the mahogany inherit the plant kind's `monoecious` (they said
+lines. Arm P idea: **3,614 → 2,973 in 472 clusters**. **Decided in the wave:** (1) the six crops and the mahogany inherit the plant kind's `monoecious` (they said
 nothing; lens 1, a crop is the plant kind's — a species whose flowers differ states its own); (2) deleting the 13 + 7
 default vision/olfactory lines also drops the dossier's *Vision* / *Smell* row for those species, as for every species
 that states none — perception is unchanged (the defaults are what an absent row reads); (3) **F9's worker half is not
