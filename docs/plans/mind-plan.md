@@ -593,6 +593,16 @@ mixin, so splitting the commit bought nothing. Decisions the build made (each al
 - Surprise: inserting the new import at the TOP of `Avatar`/`Cast`/`KeptAnimal`'s import lists changed module
   evaluation order and broke `lint:does-nothing` with tsx's `__name` (a cycle through `Vitals`); imports go last.
 
+### ⏸ Stopped at W5 (12-05), as § W0 says — idea-rows (!785) open and mergeable, not on master
+
+Done ahead of it, none of it on the rows: the Delve mouth's `frightens: start`; the testbed's mind fixtures
+(`agent/mind-witness` kind — Cast over the stand-in — with `mind-plain` Pell, `mind-bold` Bram, `mind-shy` Wren, and
+`mind-hireling` a Mercenary); the player guide `base-library … wiki/guide/equanimity.md` (the help topics' home — the
+sleep build's precedent is a guide page, so the plan's two help topics are its sections); `docs/subsystems/mind.md`.
+**Next, once idea-rows lands:** merge master, re-check the grep list above, write D2's rows, the bowl recipe (or the
+nearest shipped act over an hour), the wire drive + no-roster half + soak file, the walk, the doc paragraphs, then
+`lint:family`, the MR, the suite.
+
 ### W1 — the meter, the word, the bodies (D1–D5, D16, D17)
 - `lib/mind/Equanimity.ts`: the reserve, bands with hysteresis, `hasMind`, `equanimityBand`, `bodyState` /
   `noteBodyState` overrides, the fork slices, `onRestored`, the alarm. `Mixins.Equanimity`, `MixinApi.isEquanimity`.

@@ -1,0 +1,9 @@
+# A hired hand (mind drive step 9) — a mercenary is a person, so a shock on
+# a ragged one faints them. Unrostered; cloned by the drive. ⚠ TEST-ONLY.
+class: /platform/agent/Mercenary
+extends: /world/testbed/agent/stand-in
+data:
+  shortDescription: hired hand with a cudgel
+  keywords: [hireling, hand, cudgel]
+  longDescription: |
+    A hired hand with a cudgel, paid by the day and not asking questions.
