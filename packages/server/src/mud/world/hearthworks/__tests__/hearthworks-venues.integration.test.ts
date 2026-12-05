@@ -31,6 +31,8 @@ import { BulkableApi } from '../../../api/bulk';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { Quantity } from '../../../lib/quantity';
 import Food from '../../../platform/idea/material/Food';
+import SolidFood from '../../../platform/idea/material/SolidFood';
+import LiquidFood from '../../../platform/idea/material/LiquidFood';
 import Flesh from '../../../platform/idea/material/Flesh';
 import Water from '../../../platform/idea/material/Water';
 import ElementalMetal from '../../../platform/idea/material/ElementalMetal';
@@ -164,6 +166,8 @@ class TestPatron extends ThermalMixin(
 /** The kinds the rows this test stands up name as their `class:`. */
 const ROW_KINDS: Record<string, new () => Food | Flesh | Water | ElementalMetal | StructuralTissue> = {
   '/platform/idea/material/Food': Food,
+  '/platform/idea/material/SolidFood': SolidFood,
+  '/platform/idea/material/LiquidFood': LiquidFood,
   '/platform/idea/material/Flesh': Flesh,
   '/platform/idea/material/Water': Water,
   '/platform/idea/material/ElementalMetal': ElementalMetal,

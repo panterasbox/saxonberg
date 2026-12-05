@@ -1,6 +1,6 @@
 # Grape — produce's food material; tag `grape` is the recipe category (a
 # future press's item slot; the par sheet).
-class: /platform/idea/material/Food
+class: /platform/idea/material/SolidFood
 data:
   smells: [{ aroma: /base-library/aromas/fruit/grape, strength: 60 }]
   name: grape

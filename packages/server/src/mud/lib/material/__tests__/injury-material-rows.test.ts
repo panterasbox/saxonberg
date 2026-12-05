@@ -23,7 +23,7 @@ import YAML from 'yaml';
 import Material from '../Material';
 import Acid from '../../../platform/idea/material/Acid';
 import Alkali from '../../../platform/idea/material/Alkali';
-import ToxicMetal from '../../../platform/idea/material/ToxicMetal';
+import ElementalMetal from '../../../platform/idea/material/ElementalMetal';
 import TemplateApplier from '../../../platform/idea/TemplateApplier';
 import { QuantityMarshaller } from '../../../platform/idea/persistence/QuantityMarshaller';
 import type { Unit } from '../../quantity';
@@ -70,7 +70,7 @@ const INJURY_MATERIAL_ROWS = [
 const KIND_OF_CLASS: Readonly<Record<string, () => Material>> = {
   '/platform/idea/material/Acid': () => new Acid(),
   '/platform/idea/material/Alkali': () => new Alkali(),
-  '/platform/idea/material/ToxicMetal': () => new ToxicMetal(),
+  '/platform/idea/material/ElementalMetal': () => new ElementalMetal(),
 };
 
 function parseRow(rel: string): { class?: string; data?: Record<string, unknown> } {
@@ -114,7 +114,7 @@ describe("the injury MR's material rows hydrate cleanly", () => {
     // A zero-amount toxicity entry (`[{ type: lead, amount: 0 }]`) was a
     // sentinel every reader skipped; the material decomposition retired it.
     // What lead gives a body is what its face gives the contents it holds.
-    const lead = await hydrate<ToxicMetal>(
+    const lead = await hydrate<ElementalMetal>(
       'base-library/content/stuff/idea/material/element/lead.yaml',
     );
     expect(lead.getLeaches()[0]).toMatchObject({

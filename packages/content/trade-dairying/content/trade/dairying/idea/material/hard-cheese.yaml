@@ -3,7 +3,7 @@
 # never goes over. The press left it at about half its water, salt
 # (`cure wheel`) binds more, and a ripening rind holds spoilage off — so it
 # keeps for a season, which is why every dairying culture made it.
-class: /platform/idea/material/Food
+class: /platform/idea/material/SolidFood
 data:
   smells: [{ aroma: /base-library/aromas/sour/cheese, strength: 1500 }]
   tastes: [{ type: salty, amount: 20 }, { type: umami, amount: 6 }]

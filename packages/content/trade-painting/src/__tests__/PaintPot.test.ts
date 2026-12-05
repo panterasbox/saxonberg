@@ -15,7 +15,6 @@ import PaintPot from '../thing/PaintPot';
 import Material from '@saxonberg/server/mud/lib/material/Material';
 import Food from '@saxonberg/server/mud/platform/idea/material/Food';
 import Hydrocarbon from '@saxonberg/server/mud/platform/idea/material/Hydrocarbon';
-import CoatingOil from '@saxonberg/server/mud/platform/idea/material/CoatingOil';
 import Finish from '@saxonberg/server/mud/platform/idea/material/Finish';
 import { Paint } from '@saxonberg/server/mud/lib/material/Paint';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -32,11 +31,6 @@ function rowData(rel: string): Record<string, unknown> {
   return (parse(readFileSync(fileURLToPath(url), 'utf8')) as { data: Record<string, unknown> }).data;
 }
 
-function rowClass(rel: string): string {
-  const url = new URL(`../../content/trade/painting/idea/material/${rel}.yaml`, import.meta.url);
-  return (parse(readFileSync(fileURLToPath(url), 'utf8')) as { class: string }).class;
-}
-
 function material<M extends Material>(path: string, make: () => M, fill: (m: M) => void): void {
   makeStuffAtPath(() => {
     const m = make();
@@ -47,7 +41,7 @@ function material<M extends Material>(path: string, make: () => M, fill: (m: M) 
 
 function fromRow(path: string, rel: string): void {
   const d = rowData(rel);
-  const make = rowClass(rel).endsWith('/CoatingOil') ? () => new CoatingOil() : () => new Finish();
+  const make = () => new Finish();
   material(path, make, (m) => {
     m.setName(String(d.name));
     if (d.laysCoat) m.setLaysCoat(true);
@@ -113,7 +107,7 @@ describe('the paint pot', () => {
 describe('the binders, as shipped', () => {
   it('linseed oil sets by oxidation and warms as it does', () => {
     fromRow(OIL, 'linseed-oil');
-    const set = StuffApi.findByTemplatePath<CoatingOil>(OIL)!.getKinetics()!.airSet()!;
+    const set = StuffApi.findByTemplatePath<Finish>(OIL)!.getKinetics()!.airSet()!;
     expect(set.getSets()).toBe('oxidation');
     expect(set.getExothermicJPerKg()).toBeGreaterThan(0);
   });

@@ -2,7 +2,7 @@
 # and dried takes ink on its face instead of drinking it. ⭐ A COAT on the
 # sheet (`laysCoat`), set by drying like any glue, and the coat is what
 # makes the sheet sized — `write` reads it.
-class: /platform/idea/material/Finish
+class: /platform/idea/material/Glue
 data:
   smells: [{ aroma: /base-library/aromas/hide/glue, strength: 300 }]
   name: size

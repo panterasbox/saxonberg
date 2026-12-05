@@ -24,7 +24,7 @@
  * as a subclass declaration:
  *
  * ```typescript
- * export default class RadioactiveMetal extends RadioactivityMixin(ToxicMetal) {}
+ * export default class RadioactiveMetal extends RadioactivityMixin(ElementalMetal) {}
  * ```
  *
  * Templates that need the capability use `class:

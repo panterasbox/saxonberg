@@ -124,7 +124,7 @@ property as a **noun**, with a `MixinApi.has<X>` predicate:
 | `Porosity` | waterAbsorptionCapacity · wetStrength · soddenTemplate (+ the wet law) |
 | `Edibility` | tastes · nutrients · nutrientAmounts · servingKg — composing it IS "edible" |
 | `Toxicity` | toxicity |
-| `Extraction` | leaches · imparts — what a wall of it gives what it holds (a toxin by the contents' acid; aromas, mg/L at full give). Composed by the wall classes: `Wood`, `ToxicMetal`, `ToxicAlloy`, `Finish` (matter-model-overlaps D11) |
+| `Extraction` | leaches · imparts — what a wall of it gives what it holds (a toxin by the contents' acid; aromas, mg/L at full give). Composed by the wall classes: `Wood`, every metal (`Metal`), `Finish` (matter-model-overlaps D11; whether a metal leaches is its figure since idea-rows W3) |
 | `Perishability` | spoilActivationEnergy · waterActivity |
 | `Acidity` | ph · corrosiveTo (+ acidAttack, corrodeOnContact) |
 | `Solution` | solubility · crystallizesTo · filteredTo · solidsKgPerL · boilingPointElevation · concentratesTo · purifiedByBoiling |
@@ -152,7 +152,7 @@ A material's **class** is what the substance is (`platform/idea/material/<Class>
 `Mineral` / `Organic` / `Plant` / `Animal` / `Metal` in `lib/material/`; *kind* means an abstract row). Organic or mineral is the first
 split; `Finish` and `Glue` sit outside it (ochre and lead white are mineral). Each class
 composes what its members **physically share or most use**; an exception is a one-step child
-(`EdibleSalt`, `ToxicAlloy`, `FuelGas`); a capability most members turn out to need moves up a level.
+(`EdibleSalt`, `FuelGas`, `Spirit`); a capability most members turn out to need moves up a level.
 Every material class file's header names what it composes — that is the table. The rules the tree keeps
 (owner, 2026-11-07): capabilities describe the substance, not the game · the tree is chemistry, not
 culture (uses and lore live in rows) · the leaves are the fragile, cheap part.
@@ -1215,7 +1215,7 @@ No tissue row carries a dielectric yet — that is the mana economy's seam.
   Finish gain what most members author. New children: `NonMetal` (carbon, sulfur), `Crystal`
   (quartz), `Soil`, `Plaster`, `Acid` (vitriol), `FuelGas`, `ToxicAlloy` (pewter), `Pulp`,
   `EdibleHerb`, `Hide`, `Horn`, `Blood`, `SolidFood`, `Syrup`, `Fat`, `CoatingOil`, `Resin`.
-  `RadioactiveMetal` extends `ToxicMetal`. `Ore` is Stone + Mixture (its composition is what a smelt
+  `RadioactiveMetal` extends `ToxicMetal`. (⚠ idea-rows W3 retired `ToxicMetal`, `ToxicAlloy` and `CoatingOil`: whether a metal poisons or a finish burns is its figure, so `Metal` composes Toxicity + Extraction, `Finish` composes Combustion + Volatility, and `RadioactiveMetal` extends `ElementalMetal`.) `Ore` is Stone + Mixture (its composition is what a smelt
   reads; the mineral formula was dropped — exclusive identity). `Soap` is Organic (a salt of a fat)
   and keeps `Shrinkage`: **the "soap borrows wood's seasoning" defect was not one** — `SoapBar`
   cures by drying over the water model, which is what seasoning is. `Finish`/`Glue` sit

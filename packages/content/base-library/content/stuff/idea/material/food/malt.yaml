@@ -5,7 +5,7 @@
 # its pack (the vocations demand test), the material moves out with it.
 # The mash recipes match the `malt` tag; the sack that carries it at
 # the distributor is `/trade/distribution/thing/malt-sack`.
-class: /platform/idea/material/Food
+class: /platform/idea/material/SolidFood
 data:
   smells: [{ aroma: /base-library/aromas/grain/malt, strength: 200 }]
   name: malt

@@ -17,7 +17,7 @@
 # flashes a liquid to vapour the instant it reaches its boiling point and
 # there would be no tar left to become pitch. The volume does reduce
 # while it boils, which is what boiling tar down IS.
-class: /platform/idea/material/CoatingOil
+class: /platform/idea/material/Finish
 data:
   smells: [{ aroma: /base-library/aromas/tar/pine-tar, strength: 4000 }]
   burning: [{ aroma: /base-library/aromas/smoke/oil-smoke, strength: 1500 }]

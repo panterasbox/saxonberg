@@ -8,7 +8,7 @@ tags:
 
 Petroleum, coal tar, asphalt and turpentine — they burn, boil and poison.
 
-A kind of [[Organic]]. It adds [[Burning]], [[Melting]], [[Boiling]], [[Poison]] to what its parent has.
+A kind of [[Organic]]. It adds [[Burning]], [[Melting]], [[Boiling]], [[Hardness and toughness]], [[Poison]] to what its parent has.
 
 ## Its materials {#materials}
 

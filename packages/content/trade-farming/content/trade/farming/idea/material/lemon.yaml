@@ -1,5 +1,5 @@
 # Lemon — produce's food material; tag `lemon` is the recipe category (a garnish slot, a press's item slot, the par sheet).
-class: /platform/idea/material/Food
+class: /platform/idea/material/SolidFood
 data:
   smells: [{ aroma: /base-library/aromas/fruit/citrus/lemon, strength: 100 }]
   name: lemon

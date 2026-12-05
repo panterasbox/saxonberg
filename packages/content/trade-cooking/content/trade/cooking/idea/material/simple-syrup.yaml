@@ -1,5 +1,5 @@
 # Simple syrup — the syrup recipe's output material (1:1 sugar and water, brought to heat). Tag `syrup`.
-class: /platform/idea/material/LiquidFood
+class: /platform/idea/material/Syrup
 data:
   smells: [{ aroma: /base-library/aromas/sugar, strength: 3 }]
   name: simple syrup

@@ -1,6 +1,6 @@
 # Hide scraps — the fleshings and trimmings the tannery throws out: what a
 # glue pot boils hide glue from (paint D19).
-class: /platform/idea/material/StructuralTissue
+class: /platform/idea/material/Hide
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.2 }, mold: { perYear: 0.12 } }

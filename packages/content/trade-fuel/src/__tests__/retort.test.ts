@@ -25,7 +25,7 @@ import Condenser from '../thing/Condenser';
 import Gasometer from '../thing/Gasometer';
 import Hydrocarbon from '@saxonberg/server/mud/platform/idea/material/Hydrocarbon';
 import FuelGas from '@saxonberg/server/mud/platform/idea/material/FuelGas';
-import CoatingOil from '@saxonberg/server/mud/platform/idea/material/CoatingOil';
+import Finish from '@saxonberg/server/mud/platform/idea/material/Finish';
 import CartesianZone from '@saxonberg/server/mud/platform/idea/place/CartesianZone';
 import Location from '@saxonberg/server/mud/lib/place/Location';
 import Good from '@saxonberg/server/mud/lib/stuff/Good';
@@ -60,11 +60,11 @@ function row(rel: string): Record<string, unknown> {
 }
 
 /** The shipped material row, installed at its real path. */
-type Kind = Hydrocarbon | FuelGas | CoatingOil;
+type Kind = Hydrocarbon | FuelGas | Finish;
 const KINDS: Record<string, new () => Kind> = {
   '/platform/idea/material/Hydrocarbon': Hydrocarbon,
   '/platform/idea/material/FuelGas': FuelGas,
-  '/platform/idea/material/CoatingOil': CoatingOil,
+  '/platform/idea/material/Finish': Finish,
 };
 
 function installMaterial(rel: string, path: string): Kind {

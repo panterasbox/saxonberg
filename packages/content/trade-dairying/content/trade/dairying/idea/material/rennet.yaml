@@ -5,7 +5,7 @@
 # `transforms`), whatever the order of rennet and starter.
 #
 # Authors no spoilage constants: a salt extract keeps.
-class: /platform/idea/material/Food
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/sour, strength: 300 }]
   name: rennet

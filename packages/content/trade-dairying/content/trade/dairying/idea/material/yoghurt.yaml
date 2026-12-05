@@ -1,6 +1,6 @@
 # Yoghurt — scalded milk a lactic culture has soured warm (dairy D7). The
 # acid is a hurdle: it keeps days where milk keeps a day.
-class: /platform/idea/material/Food
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/sour/yoghurt, strength: 60 }]
   name: "yoghurt"

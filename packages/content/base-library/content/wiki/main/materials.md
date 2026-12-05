@@ -42,19 +42,17 @@ that anyone has measured.
 ## Kinds {#kinds}
 
 - [[Mineral]] — what was never alive: metal, stone, salt, alkali, water, gas
-  - [[Metal]] — a metal — it has a mechanical response, melts and boils
+  - [[Metal]] — a metal — it has a mechanical response, melts and boils; whether it poisons is its figure
     - [[ElementalMetal]] — a metal that is one element (iron, copper, gold)
-      - [[ToxicMetal]] — an elemental metal that poisons (lead)
-        - [[RadioactiveMetal]] — a toxic elemental metal whose nuclei decay (uranium)
+      - [[RadioactiveMetal]] — an elemental metal whose nuclei decay (uranium)
     - [[Alloy]] — a metal that is a mixture of metals (bronze, steel)
-      - [[ToxicAlloy]] — an alloy that poisons — what its face gives its contents (pewter)
   - [[NonMetal]] — a solid element that is not a metal; it burns (carbon, sulfur)
   - [[Stone]] — rock and earth — solid, porous, melts at a forge heat and changes in a kiln
     - [[Crystal]] — a stone that is one compound (quartz)
     - [[Ore]] — a stone worth smelting: a mixture whose composition names the metal in it
     - [[Clay]] — a plastic earth — a mixture with the smell of wet ground, which fires
     - [[Soil]] — earth you grow in; it smells
-    - [[Plaster]] — a set mixture of gypsum and water
+    - [[Plaster]] — a mixture that sets: plaster, lime, concrete
     - [[Ceramic]] — a fired body (brick, stoneware, porcelain)
     - [[Glass]] — a stone that light passes through
   - [[Salt]] — an ionic compound — it dissolves, has a pH, crystallizes, melts and boils
@@ -90,7 +88,6 @@ that anyone has measured.
   - [[Hydrocarbon]] — petroleum, coal tar, asphalt and turpentine — they burn, boil and poison
   - [[Soap]] — a salt of a fat — it cures by drying
   - [[Residue]] — what is left over from a process (lees, manure, sweepings); it rots
-- [[Finish]] — a coat: pigment, paint, glaze, ink — mineral and organic alike, so it sits outside that split
-  - [[CoatingOil]] — a coat that burns (pitch, tar, linseed oil)
+- [[Finish]] — what is laid on a surface: paint, glaze, ink, varnish, the drying oils and tars, pigments — mineral and organic alike; whether it burns is its figure
 - [[Glue]] — a coat that holds two things together; it sets and melts
   - [[Resin]] — a glue that burns (rosin)
