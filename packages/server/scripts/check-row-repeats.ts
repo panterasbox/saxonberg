@@ -185,6 +185,10 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   "bellowsMultiplier",
   "fuelCapacityKg",
   "prices",
+  // how well THIS one rests you (organism-sleep × thing-rows): the bed kind
+  // states no rest on purpose (a dorm single 1.5, a bed you bought 2.0),
+  // and a bedroll, a tub and a heap of straw at 1.4 agree by measurement
+  "restQuality",
   // authored on every burner (lint:light-sources (g)): never a missing parent
   "lit",
   "growthStage",

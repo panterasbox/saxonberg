@@ -316,6 +316,17 @@ row-level queries of it (`Template.findWhereDataHas('<field>')`, a template scan
 folded the default in and hid it; `lint:reachability` caught it). Moved onto the abstract wand kind instead, the query
 found the kind too, and cloning it threw and stopped that region's spawn sweep (found by the `/finalize` audit).
 
+### P21. Does one class gain a cluster of members for one concern?
+
+A concern with its own state, its own clock and its own rules is a **mixin**, even when it has one host. "No new mixin"
+is not a saving when the alternative hides a subsystem inside a composition class. P13 doesn't catch this: every
+member passes the host's sentence ("a living body"), and only the cluster says it is a subsystem. Count it: if a wave
+puts a dozen-plus members and a persisted field or two for one concern onto `Creature`, `Character`, `NPC` or any
+class that is mostly a stack of mixins, plan the mixin. `ThermalRegulationMixin` is the shape. *Evidence:* organism
+sleep !768. The plan put about 500 lines of sleep regulation (22 members and 2 persisted fields: integration, the rule,
+bouts, bedding down, an alarm) on `Creature` and listed "no new mixin" as a virtue. The owner, in review: *"we try to
+put complexity in mixins so whats going on"*. It moved to `SleepRegulationMixin` as a pure move.
+
 ## B — build
 
 ### B1. Did this wave add substrate the plan's ledger does not list?

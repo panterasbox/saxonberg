@@ -477,7 +477,13 @@ and, per roster assignment:
   into the next day's small hours (a night turn `[22, 4)`), an equal-hours
   entry covers nothing, and a season-bound window is off without the
   house's season. The ditch gate integrates the same entries over a span
-  (`windowsBetween`), so the roster and the gate agree;
+  (`windowsBetween`), so the roster and the gate agree. ⭐ Two more readers
+  share it since organism-sleep: `frequents.inVisit` (so a regular's
+  night window `[22, 6)` now runs into the small hours — it read nothing
+  past midnight before) and `NPC.onWatch`, a person row's declared
+  **`watch:`** (`ShiftEntry[]`, the same `{ days, hours }` shape, parsed by
+  the setter — a malformed window throws), the hours that person stays up
+  through tired ([sleep.md § The rule](./sleep.md));
 - a `quit`/`fired` record is left alone (an explicit exit is never
   resurrected by the seed roster).
 

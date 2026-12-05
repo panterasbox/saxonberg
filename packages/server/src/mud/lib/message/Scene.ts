@@ -395,6 +395,10 @@ export class Scene {
             // Same-room (direction null) → the full body via buildFrame;
             // a reached farther room → a faint directional line.
             const frame = buildFrame(arrival.sensor);
+            // ⭐ Each hearer's frame carries the level that ARRIVED at it, not
+            // the source's: a sleeper two rooms off hears a shout faint, and
+            // what wakes it reads this (organism-sleep finalize).
+            frame.meta!.acousticDb = arrival.db;
             if (arrival.direction !== null) {
               frame.body = composeFaint(
                 af.descriptor,

@@ -917,6 +917,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
+      '@saxonberg/content-species-and-names':
+        specifier: workspace:*
+        version: link:../species-and-names
       '@saxonberg/content-trade-ceramics':
         specifier: workspace:*
         version: link:../trade-ceramics
@@ -1237,9 +1240,15 @@ importers:
       '@saxonberg/content-species-and-names':
         specifier: workspace:*
         version: link:../species-and-names
+      '@saxonberg/content-trade-ranching':
+        specifier: workspace:*
+        version: link:../trade-ranching
       '@saxonberg/content-trade-shopkeeping':
         specifier: workspace:*
         version: link:../trade-shopkeeping
+      '@saxonberg/content-transport':
+        specifier: workspace:*
+        version: link:../transport
       '@saxonberg/server':
         specifier: workspace:*
         version: link:../../server
@@ -2742,6 +2751,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
+      '@saxonberg/content-species-and-names':
+        specifier: workspace:*
+        version: link:../species-and-names
       '@saxonberg/content-water':
         specifier: workspace:*
         version: link:../water

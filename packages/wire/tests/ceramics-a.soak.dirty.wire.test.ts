@@ -290,7 +290,10 @@ beforeAll(async () => {
   // and the founder died of one winter night at the brickfield).
   await dress(digger);
   await dressFounder();
-}, 3_600_000);
+  // ⚠ Three hours (soak lane, 2026-12-02): the walk to day 230 is ~230
+  // settled day-steps, and on a box shared with four builds it ran past one
+  // hour at !669 and !673 — the hook timed out and all 20 steps skipped.
+}, 10_800_000);
 
 afterAll(() => {
   for (const s of open) s?.close();

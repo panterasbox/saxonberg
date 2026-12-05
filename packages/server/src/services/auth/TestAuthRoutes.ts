@@ -442,6 +442,26 @@ export class TestAuthRoutes {
       }
     });
 
+    // ⭐ A body tired to a level (organism-sleep D19): the sleep stock set,
+    // brought current, a beat asked — every staged sleep step is `short`.
+    app.post('/auth/test-tire', (req: Request, res: Response) => {
+      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+        res.status(403).json({ error: 'forbidden' });
+        return;
+      }
+      const body = req.body as { body?: unknown; pct?: unknown } | undefined;
+      if (typeof body?.body !== 'string' || body.body === '' || typeof body.pct !== 'number') {
+        res.status(400).json({ error: 'test-tire wants {body: handle, pct: 0–100}' });
+        return;
+      }
+      void TestHooks.tireBody(body.body, body.pct)
+        .then((report) => res.json(report))
+        .catch((err: unknown) => {
+          console.error('TestAuthRoutes: test-tire failed:', err);
+          res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+        });
+    });
+
     // ⭐ Staging (water-supply): one authored mutator on one Stuff, by
     // path — the state a drive cannot reach by playing (an aquifer drawn
     // low, an outfall loaded). A parcel-bound `eval` may not reach a
@@ -611,7 +631,7 @@ export class TestAuthRoutes {
 
     console.warn(
       'TestAuthRoutes: ⚠  /auth/test-login, /auth/test-clock, /auth/test-weather, ' +
-        '/auth/test-ship, /auth/test-stage, /auth/test-nourish, /auth/test-arrive and /auth/test-hand are MOUNTED (test seams). Never in production.'
+        '/auth/test-ship, /auth/test-stage, /auth/test-nourish, /auth/test-tire, /auth/test-arrive and /auth/test-hand are MOUNTED (test seams). Never in production.'
     );
   }
 }

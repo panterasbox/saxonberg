@@ -1,6 +1,6 @@
 /**
- * ⭐ Sleep pressure (sleep D7, D8) — the played body's `sleep` reserve on
- * the metabolism clock. The constraints the dials are FOR, pinned:
+ * ⭐ Sleep pressure (sleep D7, D8) — the played body's `sleep` reserve on its
+ * own clock (organism-sleep D2, `SleepRegulation.reconcileSleep`). The constraints the dials are FOR, pinned:
  *
  * - a diurnal body awake from dawn reads `weary` at dusk-plus (16 h) and
  *   is at 0 by the next dawn (24 h), where it reads `exhausted`;
@@ -8,7 +8,7 @@
  *   from 0 to full; the same eight hours on the bare floor refill less;
  * - a nocturnal body mirrors a diurnal one;
  * - exhaustion slows coupled recovery and nothing else (S7);
- * - a body without the reserve (the Cast, every animal) has no word and
+ * - a body without the reserve has no word and
  *   an unthrottled recovery; a species that does not sleep, no word.
  */
 
@@ -17,7 +17,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Creature } from '../../creature/Creature';
 import Species from '../../../platform/idea/species/Species';
 import Condition from '../../../platform/idea/Condition';
-import { Reserve, SLEEP_RESERVE_KEY } from '../../reserve/Reserved';
+import { SLEEP_RESERVE_KEY } from '../../reserve/Reserved';
 import { StuffApi } from '../../../api/stuff';
 import { AppApi } from '../../../api/app';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -34,6 +34,10 @@ const HOUR = 3600;
 /** A fed, watered body that integrates every gap; rest quality pinned. */
 class Sleeper extends Creature {
   public rest = 1;
+  /** A person's pins: its sleep is chosen, never its body's rule (organism-sleep D4). */
+  public override sleepsOfItself(): boolean {
+    return false;
+  }
   protected override currentRestQuality(): number {
     return this.rest;
   }
@@ -85,10 +89,10 @@ describe('sleep pressure — the played body asks for sleep', () => {
     const c = makeStuff(() => new Sleeper());
     c.setSpecies(species);
     c.setLifecycleState('alive');
-    if (opts.reserve !== false) {
-      c.setReserve(new Reserve(SLEEP_RESERVE_KEY, Quantity.of(100, '%'), Quantity.of(100, '%'), 'biological', null));
-    }
-    c.reconcileMetabolism(); // first touch seeds the stamp
+    // Every body carries the reserve (organism-sleep D1); the no-reserve
+    // case removes it.
+    if (opts.reserve === false) c.removeReserve(SLEEP_RESERVE_KEY);
+    c.reconcileSleep(); // first touch seeds the stamp
     return c;
   }
 
@@ -96,7 +100,7 @@ describe('sleep pressure — the played body asks for sleep', () => {
   function pass(c: Sleeper, h: number): void {
     for (let i = 0; i < h; i++) {
       now += HOUR;
-      c.reconcileMetabolism();
+      c.reconcileSleep();
     }
   }
 

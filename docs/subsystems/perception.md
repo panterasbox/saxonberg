@@ -312,7 +312,11 @@ rooms, attenuated and directional, blocked by closed doors.
   gets a per-recipient **directional** line ("From the north, a faint
   whistle."), the adjective fading with lost level. Each arrival below
   `Sound.DEFAULT_HEARING_THRESHOLD_DB` is dropped — the same floor the
-  `listen` field read gates at.
+  `listen` field read gates at. ⭐ Each delivered frame's
+  `meta.acousticDb` is re-stamped with **that hearer's arrival level**
+  (organism-sleep finalize), so a per-recipient consumer — `Vitals.rouse`
+  waking a sleeper by a shout or its name ([sleep.md](./sleep.md)) —
+  reads the level that reached it.
 - **`AudienceGather.gather(sourceLoc, sourceDb)`**
   (`lib/perception/AudienceGather.ts`) is the walk — the push-side fork
   of `SoundModality.walkAt`. It reuses the shipped acoustic graph

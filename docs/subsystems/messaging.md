@@ -792,7 +792,13 @@ per-class when content requires it. See
 backbone: `say(text, target?)`, `whisper(text, target?)`,
 `shout(text, target?)`. Each stamps `meta.modality = 'hearing'` and
 a per-verb `meta.acousticDb` source amplitude (30 / 60 / 90 dB
-respectively) for the sound-propagation walk's reach computation.
+respectively, exported as `VOCAL_DB` from `lib/message/Vocal.ts`) for the
+sound-propagation walk's reach computation. ⭐ `acousticDb` is a SOURCE
+level on the composed scene, but the cross-room walk (`toAudible`)
+re-stamps each hearer's frame with the level that ARRIVED there
+(organism-sleep finalize), so a per-recipient reader — a sleeper deciding
+whether a shout wakes it ([sleep.md § Asleep](./sleep.md)) — reads what
+reached it, not what was shouted.
 With `--to <target>` (a flag on `say.yaml` / `shout.yaml`), the
 room still hears, but the target gets a marked target-frame
 ("Bobalu says to you, …"); whisper is implicitly directed so its

@@ -30,11 +30,16 @@ import { BulkableApi } from '../../../api/bulk';
 import { StuffApi as StuffApiForDestruct } from '../../../api/stuff';
 import type { Stuff } from '../../stuff/Stuff';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { PersistableMixin } from '../../persistence/Persistable';
+import { PersistableApi } from '../../../api/persistable';
 
 /** The kept-animal shape, in the composition order `KeptAnimal` uses. */
 class Animal extends BondedMixin(
   HandlingMixin(BeliefStoreMixin(OrganismMixin(Good))),
 ) {}
+
+/** A stray that keeps itself once kept — a kept animal's shape. */
+class KeepingAnimal extends PersistableMixin(Animal) {}
 
 let seq = 0;
 function species(dials: {
@@ -207,6 +212,21 @@ describe('⭐ eviction follows keeping, never a name (persistence-model D8)', ()
     a.rememberFollowed(person('/platform/agent/Avatar/me'));
     expect(a.isKept()).toBe(true);
     expect(a.canEvict()).toBe(false);
+  });
+
+  it('⭐ kept, it mints its key under the cast line it was staged for — the line its pin stands in for (organism-sleep finalize)', () => {
+    vi.spyOn(PersistableApi, 'capture').mockResolvedValue(undefined);
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    const staged = makeStuff(() => new KeepingAnimal());
+    staged.setCastLine('/test/plaza/stuff/agent/cat');
+    staged.rememberFollowed(person('/platform/agent/Avatar/me'));
+    expect(staged.isPersistenceKeyExplicit()).toBe(true);
+    expect(staged.getPersistenceKey()).toMatch(/^cast:\/test\/plaza\/stuff\/agent\/cat#./);
+    // Minted by no line, its key is a bare uuid, as shipped.
+    const loose = makeStuff(() => new KeepingAnimal());
+    loose.rememberFollowed(person('/platform/agent/Avatar/me'));
+    expect(loose.getPersistenceKey()).not.toMatch(/^cast:/);
+    vi.restoreAllMocks();
   });
 });
 

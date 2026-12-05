@@ -22,3 +22,10 @@ data:
     # ⭐ The annex's bare field (cast-in-winter step 9) — test-only.
     south:
       destination: /world/testbed/place/bare-field
+  # ⭐ The yard's animals and their bedding (organism-sleep W2) — test-only.
+  props:
+    - /world/testbed/thing/straw-yard
+    - /world/testbed/thing/cart
+  cast:
+    - /world/testbed/agent/horse
+    - /world/testbed/agent/ox

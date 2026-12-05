@@ -2,8 +2,12 @@
 # the pack animal. It carries only in what it WEARS (a pack saddle, two
 # panniers), bears what its own body bears (the burden model, never an
 # authored load), and is LED on a rope tied to its halter.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/mammal
 data:
+  sleepNeed: 3
+  sleepBout: 0.25
+  sleepsStanding: true
+  cover: [straw]
   smells: [{ aroma: /base-library/aromas/animal/horse, strength: 12 }]
   binomial: Equus asinus mulus
   commonNames: ["mule", "pack mule"]
