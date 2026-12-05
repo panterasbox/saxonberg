@@ -61,8 +61,6 @@ broadcast*. The chapter button (§ 7.3, `rodney next` widened) joins from *Show 
   the rundown's planned times. It reads no marks, signals or chapter log.
 - **Brand marks** ship in Rodney: the Saxonberg seal and rings, and the Pantera's Box hex and seal. **No sounds ship.**
 - **Builds in flight:**
-  - **durable-record** (build-1) re-announces a returning player as a first arrival after a reset or a restore. See
-    *Collisions*.
   - **giving / build 0b** (not started) is designed to own the money: the offering, standing for support, holding
     unlinked gifts, the ledger.
 
@@ -131,10 +129,9 @@ None of it is in-world, so no trade or realm owns it. **A second instance needs 
 
 ## Collisions
 
-- **durable-record (build-1):** after every nightly reset or restore, returning players come back as first arrivals.
-  This build requires that **the welcome line, the first-arrival alert and the conversion count fire only on a
-  character's first-ever arrival**, never after a reset or a restore. The plan settles it with build-1, whichever lands
-  first.
+- **The nightly wipe and restores:** **the welcome line, the first-arrival alert and the conversion count fire only on
+  an account's first-ever arrival**, never after a wipe or a restore brings a returning player back. (Durable-record
+  !778, which re-told arrivals, was stopped on 12-05; nothing re-tells one now, and the wipe ends with the livestream.)
 - **build 0b:** both builds want the platform event subscriptions. **This build owns the intake** of every event kind
   above, and 0b hangs standing and the ledger on the same events. Patreon goes with 0b.
 - **The `community` panel's goal bar:** it is replaced by goal panels, and community keeps the people.
@@ -606,4 +603,4 @@ auditions the sounds.
   [media.md](../subsystems/media.md) (asset provenance), [court.md](../subsystems/court.md),
   [votes.md](../subsystems/votes.md).
 - [shows/README](../shows/README.md) (the chapter command) and the `/showpost` skill.
-- In flight: durable-record (build-1) and the re-told first arrival.
+- In flight: data-and-backups (`design/2026-12-05-data-and-backups`); the nightly wipe is unchanged and temporary.

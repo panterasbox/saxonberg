@@ -23,9 +23,9 @@ Verified by opening each file on `reqs/broadcast` at `757c03f612`.
 - `packages/server/src/schema/holder_snapshots.yaml` — `reset: wipe`. `users.yaml`, `twitch_profiles.yaml`,
   `google_profiles.yaml` — `reset: wipe`. `documents.yaml:46` — `reset: keep`. So anything that must outlive a
   night lives in `documents`, not on the body.
-- `origin/build/durable-record:docs/plans/durable-record-plan.md` D2–D4, D17 — build-1 makes `users`, the profiles
-  and character records durable, **reduces** each record nightly to nine char-gen fields (the stream fields are
-  shed), and re-tells a shed record's next `Avatar.enter` as `firstArrival`.
+- Durable-record (!778) was **stopped** on 12-05 and replaced by data-and-backups-slate
+  (`origin/design/2026-12-05-data-and-backups`): backups copy everything and never read the wipe; the nightly wipe is
+  unchanged (`documents` keeps, the rest wipes) and ends with the livestream. Nothing re-tells a first arrival.
 
 **The feed and its wire**
 - `packages/server/src/backend/BroadcastFeed.ts` — per-streamer overlay sockets; `:258-281` fans
@@ -311,11 +311,11 @@ walk over a body's home moves; the census is the four overridden transitions (`B
 
 - **D1 — the log is a document, one per streamer.** `/platform/broadcast-logs/<playerId>`, replaced when the next
   broadcast opens; `--last` reads the same path once it is closed. *Why not the body:* `holder_snapshots` is wiped
-  nightly today and reduced nightly after build-1, and `/showpost` runs the next day. *Why one:* the surface needs
+  nightly while the wipe lasts, and `/showpost` runs the next day. *Why one:* the surface needs
   the current log and the last, by exact path, with no list; `tools/clips` keeps each night's copy beside the
   clips. **P6:** `documents`, `keep`. It is keyed on a `playerId` that lives in wiped collections today — the same
-  dependency `program` and `stream-token` already carry; a night's reset before build-1 lands orphans it exactly as
-  it orphans the program's pen. Nothing is empty: the document exists only for a body that has broadcast.
+  dependency `program` and `stream-token` already carry; while the nightly wipe lasts, a night's reset orphans it
+  exactly as it orphans the program's pen. Nothing is empty: the document exists only for a body that has broadcast.
 - **D2 — times derive from anchors.** An entry stores `at` (epoch ms) and `rec` (ms into the recording file at that
   instant, or null). Stream time is `at − (streamEpoch ?? startedAt)`: OBS's own stream start when Rodney has
   reported one, else the instant the log opened. Windows derive from the log's stored `window`.
@@ -353,9 +353,9 @@ walk over a body's home moves; the census is the four overridden transitions (`B
 - **D7 — a first-ever arrival is a document keyed on the account's provider identity.** `noteArrival` hashes each
   identity the account holds (`google:<googleId>`, `twitch:<id>`, `kick:<id>`); if any hash has a `stream-arrival`
   document it is a re-told arrival and nothing happens; else it writes one per identity and tells the hosts.
-  *Robust to build order:* the provider's subject id is the only key that survives today's nightly wipe **and**
-  build-1's reduce-and-retell; neither `playerId` nor `userId` does today. `Avatar.announceFirstArrival` keeps its
-  name and call site (build-1 calls it for a shed record) and its body becomes this one call. **P6:** `documents`,
+  *Why the identity:* the provider's subject id is the only key that survives the nightly wipe and a restore;
+  neither `playerId` nor `userId` does. `Avatar.announceFirstArrival` keeps its name and call site and its body
+  becomes this one call. **P6:** `documents`,
   `keep`; depends on no wiped row; `door` and `streamAt` are stored only on an arrival that named a door.
 - **D8 — the conversion count is a key range, per the show's own month.** `findByKey('stream-arrival', 'streamAt',
   { min, max })` over the calendar month in the zone of the host's program's calendar entry (UTC when it has
@@ -602,7 +602,7 @@ The owner auditions the sounds on it.
   warren (`world/lounge/idea/LoungeWarren.ts`): read `location.md` and `address.md` first; if the count cannot be
   derived without naming lounge content, stop and report.
 - **The crawl's memory is the process's.** A server restart mid-show may repeat a standing line inside the window.
-- **Before build-1 lands, a nightly reset orphans the log** (D1). `tools/clips` run the same night is unaffected.
+- **While the nightly wipe lasts, a reset orphans the log** (D1). `tools/clips` run the same night is unaffected.
 - **The overlay token gains two inbound messages** and **the control token one read** (its own streamer's log).
   Both are bounded to that streamer; both change a documented *nothing else*.
 - **The tip alert names the tipper on both routes**, as ruled, though a cash tip is otherwise off every ledger
@@ -611,8 +611,6 @@ The owner auditions the sounds on it.
 - **An unlinked supporter's platform name is shown on screen.** It passes the host's relay filter first (D9).
 - **The goal is the realm's count** on every streamer's overlay; only the month's zone is the host's.
 - **Two live pages on one token** would split crawl passes between them. One live page per token, as `?switch`.
-- **Merge with build-1:** both touch `Avatar.enter`'s arrival path; this build changes only the body of
-  `announceFirstArrival`.
 
 ## Deferred seams
 

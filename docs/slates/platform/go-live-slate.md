@@ -474,7 +474,7 @@ account for.
 | reaction signal | `reaction-delta` on the feed | reuse |
 | the broadcast log | the program document / the stream on the body (`BroadcastMixin`), the document store | the plan decides; persisted, survives restart |
 | chapters | `rodney next` (`RodneyNextController`) | widen, never a second verb |
-| conversion count | `Events.PlayerFirstArrival` + `arrivedFrom` (session only) | persist the fact at the first-ever arrival; ⚠ build-1 re-tells arrivals after resets |
+| conversion count | `Events.PlayerFirstArrival` + `arrivedFrom` (session only) | persist the fact at the first-ever arrival |
 | sounds | `MediaAsset` provenance ([media.md](../../subsystems/media.md)) | reuse — license + source per asset |
 
 ## The go-live build list (2026-11-29)
