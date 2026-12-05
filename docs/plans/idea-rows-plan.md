@@ -1064,7 +1064,7 @@ conditional edge*; `check-location-graph` *a class with `refreshCrossing` and no
 **Proof:** the projection's edge dump for the six kinds equals W0's. **Commits:** `refactor(zone): the seven
 zone classes in one cluster` · `feat(boundary): a crossing is conditional because of what it is`.
 
-⛔ **Review, 2026-12-05:** `RETIRED_CLASS_PATHS` and its test are deleted — the owner: *"it's a pre-alpha app … why do we have any legacy code"*. A row saved under an old zone class path is wiped nightly, like the hog's carcasses (D11).
+⛔ **Review, 2026-12-05:** `RETIRED_CLASS_PATHS` and its test are deleted — the owner: *"it's a pre-alpha app … why do we have any legacy code"*. ⚠ Correction (the /finalize audit): `content` is `reset: keep`, not wiped nightly — so a runtime-made folder zone or a CMS-edited row naming an old class would not load. **Owner, 2026-12-05: reset `content` at deploy** (drop and re-seed; no code).
 
 ✅ **W6 done.** Zone move pure (`rows:diff --class-map`, 0 over 3,305 rows); `#RETIRED_CLASS_PATHS` is a private
 static on `StuffApi`, consulted at the top of `resolveClassFile` (the one place a class path becomes a file, so clone
