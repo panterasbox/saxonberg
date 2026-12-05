@@ -809,15 +809,22 @@ export function CarryingMixin<TBase extends MixinConstructor<Creature>>(Base: TB
           worn.push(o);
           // A worn host's pockets — the regions whose way of sitting encloses
           // (a host offering one is a Container: refusal 3, W9).
+          let pocketed = false;
           if (MixinApi.isPlacing(o) && MixinApi.isContainer(o)) {
             for (const name of o.getPlacements()) {
               const member = o.placementOf(name);
-              if (member.getEncloses() && !member.getHangs()) pockets.push({ host: o, region: name });
+              if (member.getEncloses() && !member.getHangs()) {
+                pockets.push({ host: o, region: name });
+                pocketed = true;
+              }
             }
           }
           // A worn container with an inside of its own — a satchel, the pack;
-          // never a coat, whose insides are the pockets above (W9).
-          if (MixinApi.isContainer(o) && !o.isAgent() && o.hasInterior()) (slot === PACKED_SLOT ? packed : ready).push({ host: o });
+          // never a coat, whose insides are the pockets above (W9). ⚠ (soak
+          // lane, 2026-12-02) A host with pockets is never ALSO a bag: a
+          // greatcoat with an interior was, and a move into it with no pocket
+          // named threw the player's "which pocket?" at a purchase.
+          if (MixinApi.isContainer(o) && !o.isAgent() && o.hasInterior() && !pocketed) (slot === PACKED_SLOT ? packed : ready).push({ host: o });
         }
       }
       // What hangs from (or is pocketed on) a worn host and holds things: a

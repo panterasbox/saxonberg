@@ -6,7 +6,7 @@
  * moves, it stays in the hand. Never the floor; no homes.
  */
 import '../../../../test-bootstrap';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
@@ -33,7 +33,10 @@ describe('Carrying.stow — off the hands, by the one order (D-W10-2)', () => {
     installV1QuantityMarshallers();
     installShapes();
   });
-  afterEach(() => StuffApi.clearAll());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
 
   it('a held mug with no pocket that fits and no bag: refused `nowhere-to-carry`, the mug stays in the hand', async () => {
     const room = makeStuff(() => new Location());
@@ -101,5 +104,29 @@ describe('Carrying.stow — off the hands, by the one order (D-W10-2)', () => {
     expect(me.tierOf(key)).toBe('hand');
     expect(me.stow(key)).toBeNull();
     expect(key.getPlacement()).toEqual({ host: trousers, name: 'left pocket' });
+  });
+
+  it('⚠ soak lane 12-02: hands full and a pocketed coat on — a lump too big for any pocket is set down, never a "which pocket?" throw', async () => {
+    const room = makeStuff(() => new Location());
+    const { me, plan } = makeBody();
+    ContainmentApi.move(me, room);
+    const coat = await wornGarment(me, plan, 'greatcoat', 'torso', [
+      { ...POCKET, name: 'left pocket' },
+      { ...POCKET, name: 'inner pocket', volumeM3: 0.0003 },
+    ]);
+    // In a running world the coat read as having an interior of its own:
+    // `hasInterior` peeks the `in` placement row, and a row not yet loaded
+    // answers nothing (the live failure, ceramics-b step 13).
+    vi.spyOn(coat, 'hasInterior').mockReturnValue(true);
+    for (const n of ['ore-a', 'ore-b']) {
+      const held = good(n, 2, [0.15, 0.12, 0.1]);
+      ContainmentApi.move(held, room);
+      ContainmentApi.move(held, me);
+    }
+    const lump = good('ore', 2, [0.15, 0.12, 0.1]);
+    ContainmentApi.move(lump, room);
+    expect(() => ContainmentApi.move(lump, me)).not.toThrow();
+    expect(lump.getContainer()).toBe(room);
+    expect(lump.getContainer()).not.toBe(coat);
   });
 });
