@@ -31,7 +31,7 @@ fox.
 
 A horse sleeps on its feet, so in the shafts or under a rider it dozes
 standing, and wakes the moment it is made to go; out of harness and
-tired, it lies down (see [[guide:sleep|Sleep]]).
+tired, it lies down (the sleep guide tells the rest).
 
 ## What a draft horse is made of {#composition}
 
