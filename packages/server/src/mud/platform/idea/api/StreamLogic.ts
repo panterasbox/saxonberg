@@ -1007,7 +1007,7 @@ function refused(
  * the speaker before anything leaves. Thrown; the command's root words it.
  */
 function refuseIfModerated(speaker: Stuff, text: string, node: ModerationNode, where?: string): void {
-  if (!MixinApi.isModerated(speaker)) return;
+  if (!MixinApi.isCitizen(speaker)) return;
   const refused = speaker.expressionRefusal({ kind: 'speech', node, ...(where ? { where } : {}), text, freeSlots: [], private: false });
   if (refused) throw refused;
 }

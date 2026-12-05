@@ -245,7 +245,7 @@ backfilled tell redacts too.
 ## Moderation — asked by the speaker, before the send
 
 Every send here asks the speaker's own admission question first
-(`ModeratedMixin`; see [moderation.md](./moderation.md)): the host's filter
+(`CitizenMixin`, was `ModeratedMixin`; see [moderation.md](./moderation.md)): the host's filter
 (a **1:1 `dm` is exempt**; a group DM is not), any act covering the speaker
 at the node (a `dm` lands at `realm`), node modes, automod. The refusal is
 thrown before anything is delivered or held.

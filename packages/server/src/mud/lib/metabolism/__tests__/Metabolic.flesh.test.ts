@@ -30,7 +30,7 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Creature } from '../../creature/Creature';
-import { BIOLOGICAL_RESERVE_KEYS } from '../../reserve/Reserved';
+import { BIOLOGICAL_RESERVE_KEYS, SLEEP_RESERVE_KEY } from '../../reserve/Reserved';
 import { METABOLIC_DEFAULTS } from '../Metabolic';
 import { StuffApi } from '../../../api/stuff';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -111,8 +111,9 @@ describe('flesh — the stock the flow deposits into', () => {
 
   it('⭐ every living body installs it, and it is BIOLOGICAL', () => {
     const c = makeStuff(() => new Creature());
+    // …and the `sleep` reserve every body carries (organism-sleep D1).
     expect([...c.getReserves().keys()].sort()).toEqual(
-      [...BIOLOGICAL_RESERVE_KEYS].sort(),
+      [...BIOLOGICAL_RESERVE_KEYS, SLEEP_RESERVE_KEY].sort(),
     );
     expect(c.getFlesh().theme).toBe('biological');
     expect(c.getFlesh().floorEffect).toBe('emaciation');

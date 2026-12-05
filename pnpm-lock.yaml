@@ -917,6 +917,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
+      '@saxonberg/content-species-and-names':
+        specifier: workspace:*
+        version: link:../species-and-names
       '@saxonberg/content-trade-ceramics':
         specifier: workspace:*
         version: link:../trade-ceramics
@@ -1237,9 +1240,15 @@ importers:
       '@saxonberg/content-species-and-names':
         specifier: workspace:*
         version: link:../species-and-names
+      '@saxonberg/content-trade-ranching':
+        specifier: workspace:*
+        version: link:../trade-ranching
       '@saxonberg/content-trade-shopkeeping':
         specifier: workspace:*
         version: link:../trade-shopkeeping
+      '@saxonberg/content-transport':
+        specifier: workspace:*
+        version: link:../transport
       '@saxonberg/server':
         specifier: workspace:*
         version: link:../../server
@@ -2742,6 +2751,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
+      '@saxonberg/content-species-and-names':
+        specifier: workspace:*
+        version: link:../species-and-names
       '@saxonberg/content-water':
         specifier: workspace:*
         version: link:../water
@@ -2929,12 +2941,18 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^4.3.3
         version: 4.7.0(vite@5.4.21(@types/node@20.19.28))
+      jsdom:
+        specifier: ^25.0.0
+        version: 25.0.1
       typescript:
         specifier: ^5.6.3
         version: 5.9.3
       vite:
         specifier: ^5.4.10
         version: 5.4.21(@types/node@20.19.28)
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(@types/node@20.19.28)(jsdom@25.0.1)
 
   packages/server:
     dependencies:

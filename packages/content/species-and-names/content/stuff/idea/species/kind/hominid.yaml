@@ -1,0 +1,12 @@
+# ⭐ The HOMINID kind — how a person sleeps (organism-sleep D8, D13, D21):
+# eight hours a day in one bout, deeply — a person wakes only as the shipped
+# build wakes them (their name, a shake, harm, a shout). Every homo row
+# extends it.
+#
+# ABSTRACT: a kind, not a thing. Nothing clones it. Sleep fields only.
+abstract: true
+extends: /stuff/idea/species/kind/mammal
+data:
+  sleepNeed: 8
+  sleepBout: 8
+  sleepDepth: deep

@@ -1,0 +1,9 @@
+# A bed of bracken (organism-sleep W5) — wild COVER, for the wolf-kind beast
+# at the shaft head: the wolf's species names `bracken` among its `cover`
+# words, so it beds down here rather than on the bare ground (drive step 2,
+# G3). The straw bedding's slot and rest, under another word. ⚠ TEST-ONLY.
+extends: /stuff/thing/fixture/straw-bedding
+data:
+  shortDescription: bed of dead bracken
+  keywords: [bracken, fern]
+  longDescription: A drift of dead bracken, brown and dry, pressed into a hollow.

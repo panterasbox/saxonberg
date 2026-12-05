@@ -1,0 +1,7 @@
+# A case number that names no case (`court case 9`, `court plead 9`, …) —
+# modeled on the transcript's "There is no poll 12." (G7 ruling: a line the
+# transcript lacks is modeled on its nearest line).
+facts:
+  case: text
+says: "There is no case {{ case }}."
+topic: shell.error

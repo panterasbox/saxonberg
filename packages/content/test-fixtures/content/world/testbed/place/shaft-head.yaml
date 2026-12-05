@@ -18,6 +18,17 @@ data:
       media: [vertical]
   props:
     - /world/testbed/thing/ladder
+    # ⭐ The wolf's cover (organism-sleep W5) — test-only.
+    - /world/testbed/thing/bracken
+  # ⭐ The organism-sleep drive's sleepers (W5): a wolf and a frog, and
+  # three people with no seat — one with a night routine, one with
+  # nothing, one on a watch — test-only.
+  cast:
+    - /world/testbed/agent/wolf
+    - /world/testbed/agent/frog
+    - /world/testbed/agent/sleeper
+    - /world/testbed/agent/porter
+    - /world/testbed/agent/watchman
   details:
     shaft:
       keywords: [shaft, hole, drop]

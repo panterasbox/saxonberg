@@ -206,7 +206,20 @@ with a price, and the freeze is bounded rather than gone.
   the night bounds the gap. A present body lives every gap it is in.
 
 Recovery accrues while present and at rest, and across the night a return
-bills (`restSleep`, the eleventh slice step, refills the `sleep` reserve).
+bills (the `sleep` reserve keeps its own clock, `SleepRegulation.reconcileSleep` —
+organism-sleep D2 — brought current before each metabolic reconcile).
+`restSleep` and `circadianDrain` are gone from the slice; a slice counts
+toward the night's sweat when the body `isSleeping()`.
+
+⭐ **A sleep change settles at the old rates, the heat first**
+(`Vitals.settleBeforeSleepChange`, at `fallAsleep` and `wake`): the heat
+budget is reconciled, then the metabolism. Every slice reads the core for
+its Q10 factor, and with the heat's stamp behind, each read projected the
+core afresh — one thermal solve per game-minute of the gap, ~470 for a
+person woken after an unwatched night. ⚠⚠ A self-sleeper (an animal) holds
+both settles to its sleep stock alone (`_sleepChangeOnly` in
+`SleepRegulationMixin`): an unkept stray's metabolism and heat must not be
+read, or a day of bouts starves it (pets.md § the guard).
 
 ## Rates — what the shipped defaults actually mean
 

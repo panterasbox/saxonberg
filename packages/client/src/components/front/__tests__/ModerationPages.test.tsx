@@ -3,12 +3,13 @@
  * (moderation-go-live W5): the footer links to both; `?conduct` and
  * `?moderation` render them in place of the bands; the log pages by entry
  * number and says so when nothing has been done; the code shows every rule
- * by its number.
+ * by its number. The court (W3): its outcomes are rows like any other,
+ * and each seat's reversal rate reads under the log — never the accused.
  */
 
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { cleanup, render, screen, waitFor, fireEvent } from "@testing-library/react";
-import type { PublicConductCode, PublicModerationRow } from "@saxonberg/types";
+import type { PublicConductCode, PublicModerationRow, PublicSeatRate } from "@saxonberg/types";
 import { StartScreen } from "../../StartScreen";
 import { useStore } from "../../../store";
 
@@ -38,17 +39,31 @@ function row(entry: number): PublicModerationRow {
     class: "hold",
     lifted: false,
     line: `the High Constable muted someone in Help under rule 2 (#${entry})`,
+    court: null,
+  };
+}
+
+/** The court's entry on an act, as the route serves it. */
+function courtRow(entry: number): PublicModerationRow {
+  return {
+    ...row(entry),
+    act: "court",
+    seat: "a constable",
+    rule: 1,
+    line: "case 7 · rule 1 · a constable · varied",
+    court: { case: 7, outcome: "varied" },
   };
 }
 
 /** Answer each route; record the log URLs asked. */
-function load(search: string, pages: PublicModerationRow[][]): string[] {
+function load(search: string, pages: PublicModerationRow[][], rates: PublicSeatRate[] = []): string[] {
   const asked: string[] = [];
   window.sessionStorage.clear();
   window.history.replaceState({}, "", `/${search}`);
   let page = 0;
   vi.spyOn(globalThis, "fetch").mockImplementation((async (input: RequestInfo | URL) => {
     const url = String(input);
+    if (url.includes("/api/moderation/rates")) return { ok: true, json: async () => rates } as unknown as Response;
     if (url.includes("/api/moderation/log")) {
       asked.push(url);
       return { ok: true, json: async () => pages[page++] ?? [] } as unknown as Response;
@@ -94,5 +109,26 @@ describe("the conduct code and the public log", () => {
     fireEvent.click(screen.getByTestId("moderation-older"));
     await waitFor(() => expect(screen.getAllByTestId("moderation-entry")).toHaveLength(26));
     expect(asked[1]).toContain("before=16");
+  });
+
+  it("⭐ the court's outcomes are rows, and each seat's reversal rate reads under the log", async () => {
+    load("?moderation", [[courtRow(41), row(40)]], [
+      { seat: "a constable", taken: 12, reversed: 3 },
+      { seat: "the High Constable", taken: 1, reversed: 0 },
+    ]);
+    render(<StartScreen />);
+    await waitFor(() => expect(screen.getAllByTestId("moderation-rate")).toHaveLength(2));
+    expect(screen.getAllByTestId("moderation-entry")[0]!.textContent).toContain("#41 · case 7 · rule 1 · a constable · varied");
+    expect(screen.getAllByTestId("moderation-rate").map((r) => r.textContent)).toEqual([
+      "a constable — 12 acts taken to court · 3 reversed or changed",
+      "the High Constable — 1 act taken to court · 0 reversed or changed",
+    ]);
+  });
+
+  it("no seat taken to court, no rates", async () => {
+    load("?moderation", [[row(40)]]);
+    render(<StartScreen />);
+    await waitFor(() => expect(screen.getAllByTestId("moderation-entry")).toHaveLength(1));
+    expect(screen.queryByTestId("moderation-rates")).toBeNull();
   });
 });

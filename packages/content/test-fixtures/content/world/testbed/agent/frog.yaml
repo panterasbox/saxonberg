@@ -1,0 +1,16 @@
+# A bullfrog at the shaft head (organism-sleep step 3) — a NOCTURNAL kind:
+# equally tired, it sleeps at noon and stays up at midnight until
+# exhausted. No brain. ⚠ TEST-ONLY.
+extends: /stuff/agent/animal
+data:
+  _speciesPath: /stuff/idea/species/animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus
+  shortDescription: bullfrog
+  primaryKeyword: frog
+  keywords: [frog, bullfrog]
+  longDescription: >-
+    A big olive bullfrog with gold-ringed eyes.
+  mass: 0.5
+  # ⭐ A grown frog: a body with no birthday reads day 0 — a TADPOLE on
+  # gills — and the first drive found it dead of asphyxiation on the dry
+  # shaft head. Born before the world's clock began (a negative stamp).
+  bornAt: -40000000

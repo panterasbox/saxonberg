@@ -191,6 +191,10 @@ class Delver extends AdvancementMixin(
   BeliefStoreMixin(MobileMixin(SensorMixin(Creature))),
 ) {
   static _mixinName = 'TrapDelver';
+  // A delver stands in for a person (its path is an Avatar's): its sleep is
+  // chosen, not its body's rule — so it is never placed asleep on a rhythm
+  // the moment it stands somewhere (organism-sleep; `Character` says the same).
+  public override sleepsOfItself(): boolean { return false; }
   protected override handleMessage(): void {}
   protected override handleEnvelope(): void {}
 }
@@ -327,7 +331,7 @@ beforeEach(async () => {
   installStore(trapsStore());
   vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
     const b: Record<string, unknown> = {};
-    for (const m of ['topic', 'toSelf', 'toPeers', 'to', 'send']) {
+    for (const m of ['topic', 'meta', 'toSelf', 'toPeers', 'to', 'send']) {
       b[m] = () => b;
     }
     return b as never;

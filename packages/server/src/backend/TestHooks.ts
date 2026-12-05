@@ -89,6 +89,7 @@ import {
   type ClockJump,
   type StageReport,
   type WeatherPinReport,
+  type TireReport,
   type ShipStageSpec,
   type ShipStageReport,
   type PurgeReport,
@@ -740,6 +741,18 @@ export class TestHooks {
   }
 
   /**
+   * TEST-ONLY: tire a body (organism-sleep D19) — `TestHarnessApi.tire`,
+   * the one implementation. `body` is a handle as `testharness body` takes
+   * it: `#<stuffId>`, a template path, or a resident character's name.
+   */
+  public static async tireBody(body: string, pct: number): Promise<TireReport> {
+    TestHooks.#assertTestMode('tireBody');
+    return ExecutionContextApi.runRoot(TestHooks, 'tireBody', () =>
+      TestHarnessApi.tire(body, pct), { acting: { system: 'test-harness' } }
+    );
+  }
+
+  /**
    * TEST-ONLY: top a test character's `satiation`, `hydration` and
    * `vitamin-c` up to capacity — the meals a person eats between a drive's
    * checkpoints.
@@ -753,12 +766,16 @@ export class TestHooks {
    * A root frame carries no sandbox scope, which is what scaffolding needs
    * and what an in-world act never gets.
    *
-   * @throws when no resident character answers to `handle`.
+   * @throws when no resident character answers to `handle` (a name, or a
+   *   live NPC's template path).
    */
   public static nourishCharacter(handle: string): { satiation: number; hydration: number; 'vitamin-c': number } {
     TestHooks.#assertTestMode('nourishCharacter');
     return ExecutionContextApi.runRoot(TestHooks, 'nourishCharacter', () => {
-      const avatar = PlayerApi.findAvatarByName(handle);
+      // ⭐ A template path names a live NPC (organism-sleep): a drive that
+      // jumps a fortnight to watch the cast sleep feeds the cast it watches,
+      // as it feeds its players — a jump outruns any body's own meals.
+      const avatar = handle.startsWith('/') ? StuffApi.findByTemplatePath(handle) : PlayerApi.findAvatarByName(handle);
       if (!avatar) throw new Error(`no resident character named '${handle}'`);
       const body = avatar as unknown as Stuff;
       if (!MixinApi.isReserved(body)) throw new Error(`'${handle}' keeps no reserves`);
@@ -887,7 +904,10 @@ export class TestHooks {
   ): Promise<string> {
     TestHooks.#assertTestMode('handCharacter');
     return ExecutionContextApi.runRoot(TestHooks, 'handCharacter', async () => {
-      const avatar = PlayerApi.findAvatarByName(handle);
+      // ⭐ A template path names a live NPC (organism-sleep): a drive hands a
+      // thing to a member of the cast it watches, by its row, exactly as it
+      // hands one to a player by name.
+      const avatar = handle.startsWith('/') ? StuffApi.findByTemplatePath(handle) : PlayerApi.findAvatarByName(handle);
       if (!avatar) throw new Error(`no resident character named '${handle}'`);
       const body = avatar as unknown as Stuff;
       if (!MixinApi.isContainer(body)) throw new Error(`'${handle}' cannot hold anything`);

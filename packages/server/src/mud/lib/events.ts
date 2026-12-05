@@ -57,6 +57,8 @@ export const Events = {
   /** Relayed lines the platform removed, retracted by the relay (moderation-go-live D24). */
   RelayRetracted: 'stream.relayRetracted',
   Diagnostic: 'diagnostic.recorded',
+  /** A verdict of the realm's court — the ticker's line (court D11). */
+  CourtVerdict: 'court.verdict',
 } as const;
 
 export type EventName = (typeof Events)[keyof typeof Events];
@@ -122,8 +124,11 @@ export interface EventPayloads {
    * `BroadcastMixin` transition and by a show-relevant client fact. The
    * `BroadcastFeed` routes it to the sockets opened with THIS player's
    * token only. Carries the allowlisted projection, never a frame.
+   * `factsMoved` — set only by `BroadcastMixin.republishShow`: what this
+   * host's overlay shows BESIDE the show moved (its polls, the court it
+   * holds — court D11, G5), so the feed re-reads those for this host alone.
    */
-  [Events.StreamShowChanged]: { playerId: string; show: StreamShowCore };
+  [Events.StreamShowChanged]: { playerId: string; show: StreamShowCore; factsMoved?: true };
   /**
    * A player's body arrived for the first time — character creation's
    * commit (`Avatar.enter` with `firstArrival`). `arrivedFrom` is the
@@ -157,6 +162,20 @@ export interface EventPayloads {
    * forwards it only to the overlays whose own channel it is.
    */
   [Events.RelayRetracted]: RelayRetractedEvent;
+  /**
+   * ⭐ A verdict of the realm's court (court D11, P17), emitted only by
+   * `CourtLogic.decide`. `line` is the ticker's line, worded server-side by
+   * the `court-verdict-ticker` row — the accused by handle once contested,
+   * *a player* otherwise (G3). The backend `BroadcastFeed` puts it on every
+   * overlay, exactly as a first arrival; nothing else is sent anything.
+   */
+  [Events.CourtVerdict]: CourtVerdictEvent;
+}
+
+/** Payload of {@link Events.CourtVerdict}. */
+export interface CourtVerdictEvent {
+  /** The ticker's line, in plain words. */
+  line: string;
 }
 
 /** Payload of {@link Events.RelayRetracted}. */

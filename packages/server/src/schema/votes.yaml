@@ -1,0 +1,62 @@
+collection: votes
+owner: Vote
+ownerModule: /lib/vote/Vote
+subsystem: votes.md
+summary: >-
+  Votes: one row per question put to a vote — the question, its answers,
+  and its totals once it ends.
+purpose: |
+  One row per **vote** — one substrate for every vote (court plan D29): a
+  show's **poll** (the player's word for an advisory vote — the host asks
+  it with `poll ask` and ends it with `poll end`, its tallies live while
+  it is open) and the court's **advisory jury** (the clerk asks it when a
+  case is contested and ends it when the case is decided or lapses, its
+  tallies hidden until it closes). The legislature's votes are to be
+  built on it.
+
+  `about` is the key of the thing a vote belongs to (`court:case:7`;
+  null on an ordinary poll) — non-null, its owner ends it.
+  `tallyWhileOpen` says whether its tallies are read while it is open;
+  `secret` whether a voter may ever be named (true on every row today).
+
+  A vote closed by an act keeps **only its totals**: while it is open its
+  votes are rows of `ballots`; when it ends they are counted into
+  `totals` and deleted.
+
+  ⚠ Out of the fiction: nothing in the world reads it.
+invariants:
+  - >-
+    `n` is unique and increases with every vote; it is the number people
+    type (`poll vote 4 2`).
+  - >-
+    `closedAt` is null exactly while the vote is open; `totals` is null
+    exactly while it is open, and one count per answer once it has ended.
+  - >-
+    `answers` holds 2–6 answers.
+  - >-
+    `about` non-null means only its owner's logic ends it (`poll end`
+    refuses).
+  - >-
+    Written only by `VoteLogic`.
+  - >-
+    REFUSE under the sandbox: a circle may not ask, vote in or end a vote.
+sandbox: refuse
+reset:
+  verb: keep
+  because: |
+    a nightly reset must never lose a vote, its ballots or its totals — a
+    jury's advice stands beside a verdict; the record is the realm's, not
+    the day's
+indexes:
+  - keys: { n: 1 }
+    unique: true
+    why: |
+      The number people type — `poll 4`, `poll vote 4 2` — read one row at
+      a time, and the top row the counter seeds from.
+  - keys: { closedAt: 1 }
+    why: |
+      The open votes — `poll` lists every row whose `closedAt` is null.
+  - keys: { about: 1 }
+    why: |
+      The vote a thing owns — the court's jury for a case, closed at the
+      verdict or the lapse.
