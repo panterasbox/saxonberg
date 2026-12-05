@@ -3,11 +3,11 @@
 # Articles arrive here one at a time, in final language, from the drafting
 # record (docs/compact/governance/draft-constitution.md), which keeps the
 # rationale, the [OPEN] recommendations and every article not yet moved.
-# Moved so far: the Preamble and Article I (2026-12-05). Final-language pass
-# done for both: verbatim from the draft, plus one sentence in I.7 — code
-# that enforces the law cites its authority, publicly (owner, 2026-12-05:
-# Article I, not Article V, because without the citation "enforcement by
-# code" cannot be checked — the same floor as the record's integrity, I.6).
+# Moved so far: the Preamble and Article I (2026-12-05), verbatim from the
+# draft plus one proposed sentence at the end of I.7 (code cites its
+# authority). ⚠ NOT REVIEWED: nothing here is final language until the owner
+# has gone through it word by word (owner, 2026-12-05: "I want to be very
+# very particular about the language").
 title: The Constitution of the Compact
 instrument: constitution
 status: draft
