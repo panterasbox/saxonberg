@@ -1,6 +1,6 @@
 # Data, backups and capacity — what we keep, how we protect it, and what it costs
 
-> **Maturity:** sketched · 2026-12-05. A design conversation with the owner after MR !778 (durable record) was stopped in
+> **Maturity:** designed in part · 2026-12-05 (hosting decided; the federated Record a direction). A design conversation with the owner after MR !778 (durable record) was stopped in
 > review; the decisions below are recorded with the owner's words. Not yet a requirements doc.
 > **Go-live:** ⭐⭐ a **must-have** for go-live (the owner, 2026-12-05). It gates build 0b's first live mint
 > ([go-live-slate § 8](./go-live-slate.md)).
@@ -40,6 +40,13 @@ is that conversation, written down.
    mirrors, *"and anything else I haven't thought of."*
 6. **Capacity and hosting are a must-have for go-live**, sequenced with the backups (§ 6).
 7. **The Archivist office stands**: *"we still need all the Archivist office shit, none of that's changed."*
+8. **Atlas operates the database** (§ 5a): *"I feel safer with Atlas."* We stay portable, and the Record's integrity is
+   ours by construction, never by trusting Atlas.
+9. **The federated Record is a direction worth designing** (§ 8): *"I also wouldn't mind exploring some concept of
+   federalizing backups beyond just the Compact's copies … a personalized 'keep your data safe' service that can be p2p
+   or however you want to do it would be interesting."*
+10. **The collections get revisited** (§ 9): *"some of this means going back into collections we've had a long time and
+    maybe rethinking some things."*
 
 ## 1. The shape of the data
 
@@ -211,6 +218,46 @@ safe:
 
 **Self-hosting makes backups the only safety net.** That is why hosting is decided before the backups ship (§ 6).
 
+### 5a. Three questions, decided (2026-12-05)
+
+The hosting conversation separated into three questions.
+
+**A. Who holds the Record? Always us, by construction.** *"The record is reality"* (the manifesto) is why the Record
+cannot depend on anyone's goodwill: not Atlas's, and not the founder's. The constitution already says how: integrity by
+**construction, not custody**. That means chained ledgers, published heads, the Archivist's own copies, and a drill
+anyone can watch. Built that way, the database's operator is just another party nobody has to trust. An edit is
+detectable whoever made it. The other direction holds too: to a member, *the founder self-hosting* is still a single
+operator to trust, so self-hosting does not make the Record more trustworthy. Tamper-evidence and independent copies do.
+
+⚠ **Backups are ours on any host.** Atlas's free tier has **no backups**, Flex has thin ones, and provider-run backups
+start at the dedicated tier (M10). So no host takes this responsibility away from us.
+
+**B. Who operates the live database? Atlas.** The owner: *"I feel safer with Atlas."* The reasons are the owner's:
+
+- **Security** is professional work: authentication, TLS, firewalling, patching, encryption at rest, monitoring. A
+  database left open to the internet is among the most common real breaches.
+- **Ours is a community of amateurs.** *"Some things are best left to professionals."*
+
+The conditions:
+
+- **Stay portable.** Plain MongoDB through the driver. **No Atlas-only feature in the core** (Atlas Search, triggers,
+  the data API), so the database can move with one dump and restore whenever we, or the legislature, decide. This is
+  what answers *"what if the legislature wants a feature Atlas doesn't support?"*: everything the legislature could ask
+  of the Record (chains, anchoring, copies, retention, verification) lives in our code, on any host.
+- **The database moves into the box's AWS region** (~1–2 ms a round trip instead of ~100 ms).
+- **The tier follows the bench:** free, then Flex (~$8–30/mo), then dedicated if the numbers demand it.
+
+On a liability shield (the owner, deferring incorporation until he knows what he is setting up): Atlas reduces the
+*surface*, but obligations about personal data (answering a request to see or delete it) attach to whoever runs the
+service, company or not. A conversation for someone qualified, before incorporating. Not a build item.
+
+**C. Where does dev run? Support both.** A connection string decides. CI's e2e already runs a local `mongo:7`. Dev must
+match prod's **MongoDB version and feature set** (portability guarantees it), not prod's host.
+
+- **Upsides of local Mongo per worktree:** no 500-collection cluster cap (the cap that caused the 2026-08-25 incident),
+  faster test worlds, working offline.
+- **Cost:** memory on the dev machine, which already limits the suite. Each worktree chooses.
+
 ### The bench, before deciding anything
 
 Run the existing bot-crowd harness (`packages/wire/src/harness/crowd.ts`) through the lounge, the bar and the market
@@ -224,11 +271,13 @@ loud.
 | order | build | why here |
 |---|---|---|
 | 1 | **The bench** (measure) | every later choice turns on its numbers; small |
-| 2 | **Hosting** (decide and move) | the backup strategy depends on the host; self-hosting makes backups the only safety net |
+| 2 | **Hosting**: Atlas, moved into the box's region; portability made a rule | decided (§ 5a); the move removes most of the latency, and the tier follows the bench |
 | 3 | **The archive**: full nightly copies, the Archivist, `archive` / `archive log`, restore and drill, the runbooks | salvaged from !778; protects everything, standing included |
 | — | **Build 0b's first live mint** | gated on 2 and 3, and on a passed drill (go-live § 8) |
 | later | **Integrity**: ledger chains, published heads, the constitution's invariant, the derivability audit | its own uniform plan (§ 4) |
 | later | **Carry-over**: close and reopen | built when the first fresh start is called (§ 3) |
+| later | **The federated Record**: public witnesses, personal vaults, signed receipts | on top of integrity (§ 8) |
+| with the builds above | **Collections revisited** (§ 9) | each item lands with the build that needs it |
 | — | **The nightly wipe** | unchanged; temporary; ends with the livestream (ruling 2) |
 
 **Each schema doc's shape declaration (§ 1)** lands with whichever of builds 3 or "integrity" comes first. Build 3 can
@@ -258,11 +307,69 @@ ship without it, because a full copy needs no declaration.
 **Then !778 is closed.** A half-done strip of it was set aside as a patch, not committed. Its requirements and plan
 docs are retired with it; this slate replaces them as the design of record.
 
+## 8. The federated Record — a direction for after go-live
+
+*"The record is reality"* is safest when the Record lives in many hands, not one. The direction has three rings, each
+with a different privacy cost.
+
+1. **The Compact's copies.** The Archivist's encrypted copies of everything (§ 2): private, complete, institutional.
+2. **Public witnesses.** Anyone may mirror the **public** parts of the Record: the ledgers public by law (office acts,
+   standing, the court's record, the moderation log's public read), plus every ledger's chain head. There is no privacy
+   cost, since it is already public. The value is that the Record survives, and can be checked, in hands the Compact
+   does not control.
+3. **Personal vaults.** Opt-in, per member. A member keeps a copy of **their own** record (identity, standing, their
+   chronicle, their transcripts), encrypted to their own key, wherever they choose: their machine, their cloud, peer to
+   peer. Each person sets the trade between privacy and security (the owner: *"some users may want to opt into more
+   security at the cost of privacy"*):
+   - keep it alone (most private, least redundant);
+   - let other members hold the encrypted vault (more redundant; the cost is metadata, who holds what);
+   - publish more of your record, so the witnesses carry it (most redundant, least private).
+
+⭐ **Signed receipts are what make a personal copy count.** The Record signs each ledger entry, or each chain head. A
+member holding the signature can prove an entry existed and was never altered, even if the Compact's copy is lost or
+edited.
+
+- After a total loss, **standing can be rebuilt from its members**: each presents their receipts, and the restore accepts
+  what verifies. *The record survives in the people it records.*
+- Receipts are the same machinery as § 4's chains and heads, seen from a member's side. So this direction makes the
+  integrity build foundational.
+
+**Hard parts, recorded now:**
+
+- **The signing key.** Who holds it, how it rotates, what a leak does. An Archivist-held key fits the independence
+  ruling.
+- **Erasure versus permanence.** A request to be forgotten pulls against immutable chains and copies held by witnesses.
+  The usual answer: chains hold only hashes, and personal data lives only where it can be erased.
+- **Nothing private may reach a witness.** That needs the public/private line **declared per field and enforced** (§ 9).
+
+## 9. Collections to revisit
+
+This design sends us back into collections that have been around a long time (the owner: *"maybe rethinking some
+things"*). The list for requirements to work through:
+
+1. **Every collection states its shape** (§ 1) in its schema doc, with the generated table total. The `?` rows of § 1
+   are decided one by one.
+2. **Public and private, declared per field.** What a witness may mirror and what a vault holds. Today privacy lives in
+   prose and in each Api's read path: "transcripts are private unless presented", the moderation log's public read
+   omitting the person. Federation needs it as data the copy can enforce.
+3. **Derivability gaps** (§ 4's invariant). State the polity relies on that no ledgered act explains: a seat handoff
+   writing `office_holders` directly, title and parcel changes, settings that are political dials. Each needs its act
+   recorded, or the invariant is not true.
+4. **Ledgers the nightly wipe empties** (`bank_ledger`, `chronicles`, the standing logs). That is fine while the wipe
+   lasts. But a chained ledger can only be **closed and reopened**, so chaining and the wipe meet here. The wipe is
+   temporary (ruling 2), so this ordering decides itself when chaining is built.
+5. **Folds kept as if they were records** (`renown`, `participation`, `producer`, the balances). Treat them as rebuilt
+   caches: never backed up, verified by refolding. Check each one really can be rebuilt from its ledger alone.
+6. **Which ledgers may write behind** (§ 5 lever 3). Money never does. The rest is a per-ledger decision.
+7. **Content edited live** (§ 1). Rows with no `sourcePack` stamp are state until write-back exists.
+8. **Retention of what grows** (§ 5 lever 5): transcripts, chain-of-title. Decided against the bench's numbers.
+
 ## Open questions for the owner
 
 1. **The constitution:** add the invariant *"any state the polity relies on is derivable from the record"* to Art. VII?
 2. **Off-box backups:** a few cents a month in object storage, or weekly copies in the free repo?
 3. **The shape table:** confirm the `?` rows in requirements (transcripts, court cases, ballots and votes, forum
    documents, blueprints, wiki).
-4. **Hosting** after the bench: Atlas in the box's region (free, then Flex) or self-hosted on the box.
+4. ~~**Hosting**~~ — **decided: Atlas**, portable, in the box's region (§ 5a). The tier follows the bench.
 5. **Carry-over terms:** not now. Recorded so the first fresh start does not have to rediscover the shape.
+6. **The federated Record** (§ 8): the signing key's holder, and how vaults are offered. After go-live.
