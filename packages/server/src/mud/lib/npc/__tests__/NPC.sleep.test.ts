@@ -19,7 +19,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { NPC } from '../NPC';
 import Species from '../../../platform/idea/species/Species';
 import Condition from '../../../platform/idea/Condition';
-import Chair from '../../../platform/thing/Chair';
+import Furniture from '../../../platform/thing/Furniture';
 import { SLEEP_RESERVE_KEY } from '../../reserve/Reserved';
 import { StuffApi } from '../../../api/stuff';
 import { AppApi } from '../../../api/app';
@@ -102,8 +102,8 @@ describe('a person on stage answers tiredness', () => {
     p.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(pct - level(p), '%'));
   };
 
-  function bed(room: Stuff, quality = 2): Chair {
-    const b = makeStuff(() => new Chair());
+  function bed(room: Stuff, quality = 2): Furniture {
+    const b = makeStuff(() => new Furniture());
     b.setFixedInPlace(false);
     b.setKeywords(['bed']);
     b.setRestQuality(quality);

@@ -27,7 +27,7 @@ import { Quantity } from '../../quantity';
 import { TemplatePaths } from '../../paths';
 import { Postures } from '../../slot/Postured';
 import { SHIPPED_SLEEP_DIALS } from '../SleepHabit';
-import Chair from '../../../platform/thing/Chair';
+import Furniture from '../../../platform/thing/Furniture';
 import { Idea } from '../../stuff/Idea';
 import { ContainerMixin } from '../../spatial/Container';
 import { ContainmentApi } from '../../../api/containment';
@@ -290,7 +290,7 @@ describe('an animal sleeps by its body’s rule', () => {
   it('free, it beds down in the cover its kind names, in its own place (D12)', () => {
     at(22);
     const room = makeStuff(() => new TestRoom());
-    const straw = makeStuff(() => new Chair());
+    const straw = makeStuff(() => new Furniture());
     straw.setFixedInPlace(false);
     straw.setKeywords(['straw', 'heap']);
     straw.setStaticSlots([{ name: 'lie:1', accepts: 'SlottableMixin', capacity: 1, postures: ['lie'] }] as never);
@@ -311,7 +311,7 @@ describe('an animal sleeps by its body’s rule', () => {
   it('placed asleep at an hour nobody watched, a lying kind lies in its cover, not beside it (D6, D12 — found by the walk)', () => {
     at(0);
     const room = makeStuff(() => new TestRoom());
-    const straw = makeStuff(() => new Chair());
+    const straw = makeStuff(() => new Furniture());
     straw.setFixedInPlace(false);
     straw.setKeywords(['straw', 'heap']);
     straw.setStaticSlots([{ name: 'lie:1', accepts: 'SlottableMixin', capacity: 1, postures: ['lie'] }] as never);
@@ -367,7 +367,7 @@ describe('an animal sleeps by its body’s rule', () => {
   it('woken in its cover and tired again, it stays in the cover — its own place there is not “full” (D12)', () => {
     at(22);
     const room = makeStuff(() => new TestRoom());
-    const straw = makeStuff(() => new Chair());
+    const straw = makeStuff(() => new Furniture());
     straw.setFixedInPlace(false);
     straw.setKeywords(['straw', 'heap']);
     straw.setStaticSlots([{ name: 'lie:1', accepts: 'SlottableMixin', capacity: 1, postures: ['lie'] }] as never);
