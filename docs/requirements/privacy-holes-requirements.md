@@ -4,7 +4,7 @@
 **Leads from:** kernel. **First consumers:** the verbs that already promise these audiences (`cat`, `ls`, `bank
 statement`, `standing`, `score`, `chronicle`, `competence`, `poll`, the CMS) and the economic-bootstrap papers (a member's
 Arrival Note at `/home/<key>/papers/…`).
-**Scope estimate:** about 5 waves · 10 blocking-drive steps · platform pack only. One shared mechanism changes: who may
+**Scope estimate:** about 6 waves · 12 blocking-drive steps · platform pack only. One shared mechanism changes: who may
 read a person's data. The plan owes a census of its callers.
 
 Every piece of a person's data already has a promised audience. Today the promise is kept by the **command** that shows
@@ -23,6 +23,12 @@ branch of the tree however they see fit."* So the documents half is not a hard-c
 path sets who may read it**, inherited down the tree and overridable per folder. The defaults change nothing but the
 homes. This is the "audience declared as data" that data-and-backups § 9 item 2 deferred, arriving here because it is
 needed now (owner: *"if it fits into the build do it now"*).
+
+⭐ **And privacy as player settings.** The owner: *"I definitely don't want to marry privacy settings to the profile
+command … privacy settings should be their own thing"*; *"I don't know why this isn't just a series of player
+settings."* What others may see **about you** (history, competence, standing, renown) is a set of `privacy.*` player
+settings, keyed by the data and not the command. The precedent `privacy.showStatus` ships today. `privacy` is a front
+door that lists and sets them; `settings` reaches the same keys.
 
 ## What already exists
 
@@ -47,12 +53,14 @@ needed now (owner: *"if it fits into the build do it now"*).
 
 **Therefore what is genuinely new here is:**
 - **readers as a setting** on any titled path, set by its title holder (`title readers`), inherited down the tree;
+- **`privacy.*` player settings** for what others may see about you, and the `privacy` front door over them;
 - the read-side document rule, applied to every route;
 - the same reader check on the money, standing and history reads;
 - a ballot store that cannot link a voter to an answer;
 - one new refusal line for reading a document that is not yours.
 
-One new subcommand, `title readers`, on an existing noun. No new verb and no setting.
+One new subcommand, `title readers`, on an existing noun; one new verb, `privacy`; a family of player settings,
+`privacy.*`, beside the shipped `privacy.showStatus`.
 
 ## Goals
 
@@ -66,6 +74,8 @@ One new subcommand, `title readers`, on an existing noun. No new verb and no set
 - Your own reads are unchanged.
 - **A title holder decides who reads their branch:** private, public, or private plus named people and groups. Set on
   any folder they hold, it covers everything beneath until a deeper folder sets its own.
+- **A person decides what others see about them:** history, competence, standing and renown, each public, contacts,
+  private or a named contact list, read by every command that shows it.
 - **Nothing changes until someone changes it.** Homes default to private, and every other titled branch (a business's
   books, a guild's records) defaults to public, as it reads today.
 
@@ -119,6 +129,8 @@ and any account or vote, is covered by the same rule.
 | `title readers <path> --allow <who>` | adds a person or a group to a private path's readers |
 | `title readers <path> --deny <who>` | removes them |
 | `title readers <path> --inherit` | clears this folder's own setting, so it takes its parent's again |
+| `privacy` | lists what others can see about you, kind by kind, with each setting |
+| `privacy <kind> <public\|contacts\|private\|list:<name>>` | sets who may see that kind (`history`, `competence`, `standing`, `renown`, `status`) |
 
 Every other verb is unchanged and now answers the same way by every route. Doctrine: one view, one word (`title`); an
 institution's act is a subcommand of its noun (`title readers`, beside `title publish` and `title transfer`); a fork
@@ -130,6 +142,9 @@ is an option, never an imposed choice.
 a path is not itself secret. **Setting** readers works only where you hold title: a member over their home, a
 proprietor over their business's branch, a group's managers over its branch. Anyone else gets *"You hold no title over
 <path>."* `cat` and `ls` are unchanged; whether a read is allowed is now the data's rule, not the verb's.
+
+`privacy` is **innate**: every person has it, from anywhere, as they have `settings`. It sets only your own. A guest has
+nothing to set and is told so.
 
 ### The transcript
 
@@ -197,6 +212,32 @@ Someone who holds no title there:
 You hold no title over /world/terminus/general-store/papers.
 ```
 
+Your privacy settings:
+
+```
+> privacy
+What others can see about you:
+  history      private    your deeds (chronicle)
+  competence   public     your competence bands (competence, your card)
+  standing     private    Play, Make and Fund
+  renown       public     your renown band (your card)
+  status       anyone     engaged or idle (who, your card)
+Set one with: privacy <kind> <public|contacts|private|list:<name>>
+
+> privacy competence list:employers
+Your competence can now be seen only by the people on your list "employers".
+
+> privacy history public
+Your history can now be seen by anyone.
+```
+
+Another player reading what you keep private:
+
+```
+> competence Wren
+Wren keeps their competence private.
+```
+
 A wizard's code reading another player's money (from `eval`):
 
 ```
@@ -228,7 +269,9 @@ Nothing. A refused read is told only to the reader.
 
 ### Names
 
-**readers** (a path's readers: who may read it) and its three settings, **private**, **public** and **inherit**. One new
+**readers** (a path's readers: who may read it) and its three settings, **private**, **public** and **inherit**.
+**privacy** (the verb and the `privacy.*` settings), with the kinds **history**, **competence**, **standing**,
+**renown** and **status**, and the values **public**, **contacts**, **private** and **list:<name>**. One new
 refusal row for documents. The read refusals reuse the "not yours" family
 (`calendar-not-yours`, `court-case-evidence-private`).
 
@@ -240,11 +283,16 @@ refusal row for documents. The read refusals reuse the "not yours" family
   employees), a group's members, plus anyone named with `--allow`.
 - A folder's setting covers everything beneath it until a deeper folder sets its own. `--inherit` clears it.
 - **Folder names are never private.** A listing shows the folders, and their contents follow their readers.
+- **`privacy.*` defaults keep what is shown today:** `privacy.history` private, `privacy.competence` public (the card
+  shows bands today), `privacy.standing` private, `privacy.renown` public. `privacy.showStatus` keeps its shipped
+  values (`anyone` · `contacts+`). **contacts** means people in your contacts; **list:<name>** means the people on that
+  named contact list (`contacts`).
 
 ### Costs and who may
 
 - **A person** reads what is theirs, what is public, and any path whose readers include them.
 - **A title holder** sets the readers of what they hold. No one else does, and no wizard exemption applies.
+- **Each person** sets their own `privacy.*`. No one sets another's.
 - **The world's machinery** reads everything it needs, as itself.
 - **An institution's seat** reads its own books and its own record (a house's books (`house book`), the reserve's audit, a court's
   docket).
@@ -256,6 +304,10 @@ refusal row for documents. The read refusals reuse the "not yours" family
 Nothing new. The nightly wipe, scoring passes and payroll keep reading as the world.
 
 ### The author's surface
+
+- ⭐ **Raw persistence is closed to `eval`.** Today `eval PersistApi.find('bank_ledger', {})` answers and walks around
+  every gate. A wizard's code can no longer reach the database directly, for reads **or writes**; it goes through the
+  Apis, which apply the rules. Found by the plan; the owner was told it also closes raw writes.
 
 - An author's code that reads another player's data now gets a refusal it can catch, instead of the data.
 - A pack's own machinery reads as the world only where it already runs as the world, at its own establishment and
@@ -279,6 +331,13 @@ None. The CMS already behaves this way.
   when it is built, and the readers setting answers it. *Rejected:* a full per-action ACL (read, list, write, delegate
   per entry). Writing stays title-based, and delegating writes is its own later build; read audiences are what is
   needed now.
+- ⭐⭐ **What others see about you is your own player settings** (owner, 2026-12-05: *"I definitely don't want to
+  marry privacy settings to the profile command … they should be their own thing"*; *"why this isn't just a series of
+  player settings"*; *"alright this is good"*). `privacy.*` keys, keyed by the data (`privacy.history`, not
+  `score.history`), so they outlive any command. The values extend the shipped `privacy.showStatus` (`public` ·
+  `contacts` · `private` · `list:<name>`), and named people are the player's own contact lists, so there is no new
+  list mechanism. `privacy` is the front door (owner: *"giving them their own CLI can help with usability"*);
+  `settings` reaches the same keys.
 - ⭐ **Every secrecy mode is stored honestly** (owner, 2026-12-05: *"we need to support both secret and public
   balloting … we want to, again, support both"*). The store supports three modes:
   - **public:** voter beside answer, by design;
@@ -350,7 +409,12 @@ no title over either home.
    can read a receipt there. P sets them **private**: B is refused, P's staff member can still read them, and
    `--allow B` lets B back in. B trying `title readers … public` on the store is refused with *"You hold no title over
    …"*.
-10. **restart.** Restart the world. Steps 2, 4, 7, 8 and 9's reads answer the same (readers settings persist).
+10. **instant · player.** A: `privacy` lists the five kinds with today's defaults. A sets `privacy history public`, and
+    B's `chronicle A` now reads. A sets it back to `private`, and B is refused with *"A keeps their history private."*
+11. **instant · player.** A sets `privacy competence list:friends` with B on that list: B's `competence A` reads, and a
+    third player C's is refused. A's card read by C (`score A`) no longer shows competence bands.
+12. **restart.** Restart the world. Steps 2, 4, 7, 8, 9, 10 and 11's reads answer the same (readers and privacy
+    settings persist).
 
 ### Soak drive
 
@@ -373,6 +437,9 @@ None. No step is clock-bound.
 - A title holder can make any branch they hold private, public, or private plus named people, and it takes effect for
   every route at once. Nobody else can change it.
 - Until someone sets readers, every branch reads as it does today, except homes, which are private.
+- A person's `privacy.*` settings decide who sees their history, competence, standing and renown, through every
+  command and every other route. The defaults show exactly what is shown today.
+- A wizard's code cannot reach the database directly.
 - After a restart, all of the above holds, readers settings included.
 
 ## Cross-references
