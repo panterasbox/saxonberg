@@ -28,8 +28,15 @@
  * outside `src/mud/`, and `EncryptedStringMarshaller` is the field-level
  * adapter over these two.
  *
- * Caller policy starts permissive — the value is the *single decorated
- * chokepoint* plus the lint, both tightenable later.
+ * ⭐⭐ **Closed to `eval`** (privacy-holes D1): the class policy refuses a
+ * call whose caller is an `EvalScript` — eval'd code, reads and writes
+ * alike, including `row.constructor.find(…)` on a record an Api handed
+ * back. Every kernel caller arrives from another frame (an Api, a logic
+ * singleton, a Stuff's method), so nothing else is refused. The caller is
+ * the script because the sandbox runs inside `EvalScript.enterSandbox`.
+ * Pack code is held by a census gate instead (`lint:record-reads`), since
+ * a caller policy cannot tell a pack class inheriting a kernel read from
+ * the kernel.
  */
 
 import * as crypto from 'crypto';
@@ -40,7 +47,8 @@ import type {
   PersistStats,
 } from '../../backend/PersistenceManager';
 import { SecurityApi } from './security';
-import { TestOnly } from '../lib/security/decorators';
+import { CallSecurity, TestOnly } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { Unavailable } from '../lib/errors';
 
 export type { BatchWrite, FindOptions, PersistStats };
@@ -112,6 +120,40 @@ const OUTAGE_ERRORS: ReadonlySet<string> = new Set([
   'MongoTopologyClosedError',
 ]);
 
+/** Staged outages left (`failNext`) — a test world's seam, never the game's. */
+let stagedOutages = 0;
+
+/**
+ * ⭐⭐ Every read and write goes through here (failure-model D8): a lost
+ * connection to the records is converted to {@link Unavailable} — *not
+ * now, try again*, a refusal the player is told and a script may handle
+ * — with the driver's error as its cause. Nothing else is converted: a
+ * write conflict or a bad query stays a bug. Module-private (not a
+ * `#`-static) so the class can carry its eval policy as a class decorator.
+ */
+async function reach<T>(run: () => Promise<T>): Promise<T> {
+  if (stagedOutages > 0) {
+    stagedOutages--;
+    throw new Unavailable('the records', { cause: new Error('a staged outage (PersistApi.failNext)') });
+  }
+  try {
+    return await run();
+  } catch (err) {
+    if (isOutage(err)) {
+      throw new Unavailable('the records', { cause: err, message: err instanceof Error ? err.message : String(err) });
+    }
+    throw err;
+  }
+}
+
+/** The driver's connectivity failures, by name — and the manager's own "not connected". */
+function isOutage(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  if (OUTAGE_ERRORS.has(err.name)) return true;
+  return err.message.startsWith('PersistenceManager: Not connected');
+}
+
+@CallSecurity(SecurityPolicies.Not(SecurityPolicies.FromModule('/platform/idea/EvalScript')))
 export class PersistApi {
   /**
    * Drop the memoised `TOKEN_ENC_KEY`, forcing the next seal/unseal to
@@ -187,9 +229,6 @@ export class PersistApi {
     }
   }
 
-  /** Staged outages left (`failNext`) — a test world's seam, never the game's. */
-  static #stagedOutages = 0;
-
   /**
    * ⭐ Make the next `calls` reads or writes through this door fail as an
    * outage would (failure-model D8) — what a test world stages to see the
@@ -197,37 +236,9 @@ export class PersistApi {
    */
   @TestOnly('Nothing in the game takes the records offline.')
   static failNext(calls = 1): void {
-    PersistApi.#stagedOutages = Math.max(0, Math.trunc(calls));
+    stagedOutages = Math.max(0, Math.trunc(calls));
   }
 
-  /**
-   * ⭐⭐ Every read and write goes through here (failure-model D8): a lost
-   * connection to the records is converted to {@link Unavailable} — *not
-   * now, try again*, a refusal the player is told and a script may handle
-   * — with the driver's error as its cause. Nothing else is converted: a
-   * write conflict or a bad query stays a bug.
-   */
-  static async #reach<T>(run: () => Promise<T>): Promise<T> {
-    if (PersistApi.#stagedOutages > 0) {
-      PersistApi.#stagedOutages--;
-      throw new Unavailable('the records', { cause: new Error('a staged outage (PersistApi.failNext)') });
-    }
-    try {
-      return await run();
-    } catch (err) {
-      if (PersistApi.#isOutage(err)) {
-        throw new Unavailable('the records', { cause: err, message: err instanceof Error ? err.message : String(err) });
-      }
-      throw err;
-    }
-  }
-
-  /** The driver's connectivity failures, by name — and the manager's own "not connected". */
-  static #isOutage(err: unknown): boolean {
-    if (!(err instanceof Error)) return false;
-    if (OUTAGE_ERRORS.has(err.name)) return true;
-    return err.message.startsWith('PersistenceManager: Not connected');
-  }
 
   /** Whether the Mongo connection is live (the no-op-when-offline guard). */
   static isConnected(): boolean {
@@ -261,12 +272,12 @@ export class PersistApi {
     query: Record<string, unknown>,
     options?: FindOptions
   ): Promise<Record<string, unknown>[]> {
-    return PersistApi.#reach(() => PersistenceManager.get().find(collection, query, options));
+    return reach(() => PersistenceManager.get().find(collection, query, options));
   }
 
   /** The distinct values of `field` across `collection`. */
   static async distinct(collection: string, field: string): Promise<unknown[]> {
-    return PersistApi.#reach(() => PersistenceManager.get().distinct(collection, field));
+    return reach(() => PersistenceManager.get().distinct(collection, field));
   }
 
   /** One document by Mongo `_id`, or `null`. */
@@ -274,7 +285,7 @@ export class PersistApi {
     collection: string,
     id: string
   ): Promise<Record<string, unknown> | null> {
-    return PersistApi.#reach(() => PersistenceManager.get().findById(collection, id));
+    return reach(() => PersistenceManager.get().findById(collection, id));
   }
 
   /** Upsert `doc` into `collection`; returns its id. */
@@ -282,7 +293,7 @@ export class PersistApi {
     collection: string,
     doc: Record<string, unknown>
   ): Promise<string> {
-    return PersistApi.#reach(() => PersistenceManager.get().save(collection, doc));
+    return reach(() => PersistenceManager.get().save(collection, doc));
   }
 
   /**
@@ -303,7 +314,7 @@ export class PersistApi {
 
   /** Delete the document with `id` from `collection`. */
   static async delete(collection: string, id: string): Promise<void> {
-    return PersistApi.#reach(() => PersistenceManager.get().delete(collection, id));
+    return reach(() => PersistenceManager.get().delete(collection, id));
   }
 
   /**
@@ -315,7 +326,7 @@ export class PersistApi {
     collection: string,
     filter: Record<string, unknown>
   ): Promise<number> {
-    return PersistApi.#reach(() => PersistenceManager.get().deleteMany(collection, filter));
+    return reach(() => PersistenceManager.get().deleteMany(collection, filter));
   }
 }
 

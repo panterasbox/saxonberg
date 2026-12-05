@@ -705,6 +705,32 @@ member, node the home, seat `{ automod: 'host-filter' }`, the note G4's — unle
 still open in the queue (G5). The words are never kept, as today. The flag is cause for an inspection: `mod inspect
 <name> "…" --report <#>` links and clears it.
 
+**D14 — eval'd code runs as its `EvalScript`** (W0; corrects D1's premise). Measured: a call from eval'd code arrived
+with the sandbox runner, `ScriptLogic` (a logic singleton), as its caller — `ScriptLogic.runSandboxed` is the frame
+the vm runs in — so D1's `Not(FromModule('/platform/idea/EvalScript'))` refused nothing, and every `ApiOnly` gate,
+`asWorld` included, admitted eval as the Api tier. The runner now runs the vm inside `EvalScript.enterSandbox(run)`
+(a proxied method, gated `FromModule('/platform/idea/api/ScriptLogic#ScriptLogic')`, that only calls `run`), so every
+call the code makes — an Api static, a Stuff method, a record's `find`, and every continuation it awaits — has the
+script as its caller. `ScriptApi.runSandboxed` takes the host as its first argument. It only demotes: the script's
+identity admits `ScriptApi.compileSandboxed/runSandboxed` and nothing else. ⚠ **Open (not closed by this build):**
+a closure eval hands to an Api that later invokes it from its OWN root — `ScheduleApi.schedule`'s callback roots as
+`ScheduleApi` — runs with that Api as caller, so `ScheduleApi.schedule(0, () => PersistApi.find(…))` passes both
+`PersistApi`'s policy and `ApiOnly`. Closing it needs deferred work to carry its arming caller, a call-security change
+beyond this build.
+
+**D15 — `PersistApi`'s private statics became module-private functions** (W0). TypeScript refuses a class decorator
+on a class with `#`-static members, and D1 is a class policy, so `#reach`/`#isOutage`/`#stagedOutages` are now
+module-private `reach`/`isOutage`/`stagedOutages` — unreachable from outside the module, as before.
+
+**D16 — `opensBooksTo` has two legs** (W0). A purchasing seat is a seat: `buysFor` admits a non-exited position with
+`purchases` (or the proprietor), which `employs` already admits, so `employs || hasProprietor` is the whole of what
+`resolveHouse` admitted. The third copy of the disjunction was `BankBookController`'s lender check; it asks
+`opensBooksTo` too.
+
+**D17 — `eval` words a refusal from its row, else keeps the code** (W0, D11). The per-target catch keeps the `Refusal`;
+the line is `CommandApi.wordReason(reason, facts)` rendered for the giver, worded outside the jurisdiction root. A
+code no row words prints `error: refused: <code>` as before — honest, never silent.
+
 ---
 
 ## ⭐⭐ Host placement
@@ -768,7 +794,10 @@ P21: `PrivacyMixin` is the mixin P21 asks for (four keys, a rule, a verb), not m
 
 Each ends at one commit, `build(privacy-holes W<n>): …`, with `pnpm test:near` and `lint:family` green.
 
-**W0 — the floor and the mechanism.** *D1, D4, D11, N7.* `api/persist.ts` (class policy); `api/access.ts`,
+**W0 — the floor and the mechanism.** ✅ **done.** `isReader`/`requireReader`/`asWorld`, `PersistApi`'s eval policy,
+`opensBooksTo` (resolveHouse + the bank book's lender), `eval` worded refusals, `lint:world-reads` at 0. Surprise: eval's
+calls arrived from `ScriptLogic`, so D1 refused nothing and `ApiOnly` admitted eval — fixed by D14 (scheduled-callback
+hole left open, D14). D15–D17 recorded. *D1, D4, D11, N7.* `api/persist.ts` (class policy); `api/access.ts`,
 `AccessLogic.ts` (`isReader`, `requireReader`, `asWorld`); `EvalController.ts`; `Organization.ts`
 (`opensBooksTo`), `BankingControllerBase.ts`; `scripts/` + `package.json` (`lint:world-reads`, ceiling 0 here).
 *Tests:* `isReader` (the system; the owner; a stranger; nobody acting — refused); `asWorld` admitted from a logic

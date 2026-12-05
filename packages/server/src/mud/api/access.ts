@@ -27,6 +27,7 @@ import { HotReloadApi } from './hot-reload';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { Stuff } from '../lib/stuff/Stuff';
+import type { RefusalFacts } from '../lib/errors';
 import { AccessLogic } from '../platform/idea/api/AccessLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
@@ -141,6 +142,54 @@ export class AccessApi {
     const cls = (asker?.target as { constructor?: { name?: string } } | null)?.constructor?.name;
     const act = asker ? `${cls ?? '?'}.${asker.method}` : 'requireActor';
     logic().requireActor(claimed, act);
+  }
+
+  /**
+   * ⭐⭐ **Is whoever is acting a reader of data these owners own?**
+   * (privacy-holes D4.) True when the named system is acting, or the
+   * actor's `getIdentityPath()` is one of `owners` — and nothing else: no
+   * caller module, no frame walk, no seat. Nobody acting is not the
+   * system, so it is false. The reader comes from the execution context,
+   * never a parameter. Synchronous. Institution seats are each
+   * subsystem's own leg, asked beside this one.
+   */
+  public static isReader(owners: readonly string[]): boolean {
+    return logic().isReader(owners);
+  }
+
+  /**
+   * {@link isReader}, or a worded refusal: throws `Refusal(reason, facts)`
+   * when whoever is acting does not own the data. The `requireActor`
+   * shape, for ownership of data rather than a claimed actor. Synchronous.
+   */
+  public static requireReader(
+    owners: readonly string[],
+    reason: string,
+    facts?: RefusalFacts
+  ): void {
+    logic().requireReader(owners, reason, facts);
+  }
+
+  /**
+   * ⭐⭐ **The world's own read, said out loud** (privacy-holes D4). Runs
+   * `read` as the named system (`ExecutionContextApi.runAsSystem`), so a
+   * gated read inside it admits the engine's machinery — a payroll, a
+   * tally, a contest — when no person who owns the data is acting.
+   *
+   * Callable only from the Api tier and the logic singletons
+   * (`SecurityPolicies.ApiOnly`): a pack, a controller, a thing and
+   * `eval` are refused. ⚠ The rule for a site: the closure is the read
+   * and nothing else, and what leaves it is a derived fact (a count, a
+   * boolean, a band used in a contest) — never the rows handed back to
+   * the caller's caller. Every call site is counted by `lint:world-reads`
+   * against a ceiling, so each new one is a reviewed change.
+   *
+   * It lives on the Api itself, not the logic singleton, because the
+   * frame push is the Api tier's to make (the frame-mutator allowlist).
+   */
+  @CallSecurity(SecurityPolicies.ApiOnly)
+  public static asWorld<T>(system: string, read: () => T): T {
+    return ExecutionContextApi.runAsSystem(system, read);
   }
 
   /**

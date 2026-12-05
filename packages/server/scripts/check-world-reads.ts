@@ -1,0 +1,78 @@
+/**
+ * check-world-reads — ⭐ **every elevation is a reviewed change**
+ * (privacy-holes D4).
+ *
+ * `AccessApi.asWorld(system, read)` runs a read as the named system, so a
+ * gated read inside it admits the engine's machinery when no owner of the
+ * data is acting. It is the one door the logic tier has for that, and a
+ * door that is cheap to walk through is how a private read quietly becomes
+ * a public one. So every call site is counted against a ceiling: a new one
+ * fails here until its wave raises the ceiling and says why (the closure is
+ * the read and nothing else; what leaves it is a derived fact, never the
+ * rows).
+ *
+ * Counted: every call expression `AccessApi.asWorld(…)` in the kernel and
+ * in every pack `src/` (tests excluded — a test may elevate freely).
+ *
+ * Census, then ratchet: the ceiling may fall and may only rise with a
+ * reviewed site.
+ *
+ *   tsx scripts/check-world-reads.ts --lint     # CI gate
+ *   tsx scripts/check-world-reads.ts --report   # the roster
+ */
+
+import { join, relative } from "path";
+import ts from "typescript";
+import { MUD, mudSourceFiles, parseTs, ratchet } from "./pack-roots";
+
+const REPO_ROOT = join(MUD, "../../../..");
+
+/** `AccessApi.asWorld(` call sites — opened at 0 (privacy-holes W0). */
+export const WORLD_READS_CEILING = 0;
+
+function census(): string[] {
+  const rows: string[] = [];
+  for (const { file } of mudSourceFiles()) {
+    if (file.includes("__tests__")) continue;
+    const sf = parseTs(file);
+    const visit = (node: ts.Node): void => {
+      if (
+        ts.isCallExpression(node) &&
+        ts.isPropertyAccessExpression(node.expression) &&
+        node.expression.name.text === "asWorld" &&
+        ts.isIdentifier(node.expression.expression) &&
+        node.expression.expression.text === "AccessApi"
+      ) {
+        const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
+        rows.push(`${relative(REPO_ROOT, file)}:${line}`);
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(sf);
+  }
+  return rows;
+}
+
+function main(): void {
+  const mode = process.argv.find((a) => a.startsWith("--")) ?? "--lint";
+  const rows = census();
+  if (mode === "--report") {
+    console.log(`${rows.length} world read(s)`);
+    for (const r of rows) console.log(`  ${r}`);
+    return;
+  }
+  const ok = ratchet(
+    "lint:world-reads",
+    "AccessApi.asWorld call sites",
+    rows.length,
+    WORLD_READS_CEILING,
+    rows,
+    "Each elevation is a reviewed change: the closure must be the read and nothing else, and " +
+      "only a derived fact may leave it. Raise WORLD_READS_CEILING with the site named in the wave.",
+  );
+  if (!ok) process.exit(1);
+}
+
+if (process.argv[1] && /check-world-reads\.ts$/.test(process.argv[1])) {
+  main();
+}

@@ -13,7 +13,7 @@ import type AccessRegistry from '../AccessRegistry';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ProxyApi } from '../../../api/proxy';
 import { DiagnosticApi } from '../../../api/diagnostics';
-import { Refusal } from '../../../lib/errors';
+import { Refusal, type RefusalFacts } from '../../../lib/errors';
 
 const REGISTRY_PATH = TemplatePaths.accessRegistry;
 
@@ -39,6 +39,19 @@ function nameFor(who: unknown): string {
   }
   return (who as { constructor?: { name?: string } } | null)?.constructor?.name ?? 'something';
 }
+/**
+ * The two legs of a data read (privacy-holes D4): the named system, or an
+ * actor whose identity path is one of the owners. Nobody acting is
+ * neither. Module-private so both statics share it without a self-call.
+ */
+function isReaderOf(owners: readonly string[]): boolean {
+  if (ExecutionContextApi.actingSystem() !== null) return true;
+  const actor = ExecutionContextApi.getActor();
+  if (!(actor instanceof Stuff)) return false;
+  const id = actor.getIdentityPath();
+  return id !== null && owners.includes(id);
+}
+
 function lookupRegistry(): AccessRegistry | null {
   if (registryRef) return registryRef;
   const reg = StuffApi.findByTemplatePath<AccessRegistry>(REGISTRY_PATH);
@@ -105,6 +118,18 @@ export class AccessLogic extends ApiLogic {
       message: `${act}: ${by} claimed to act for ${nameFor(claimed)}`,
     }).catch(() => undefined);
     throw new Refusal('not-acting-for', { claimed });
+  }
+
+  /** See {@link AccessApi.isReader}. */
+  @CallSecurity(AccessApiCallers)
+  public isReader(owners: readonly string[]): boolean {
+    return isReaderOf(owners);
+  }
+
+  /** See {@link AccessApi.requireReader}. */
+  @CallSecurity(AccessApiCallers)
+  public requireReader(owners: readonly string[], reason: string, facts: RefusalFacts = {}): void {
+    if (!isReaderOf(owners)) throw new Refusal(reason, facts);
   }
 
   /** See {@link AccessApi.can}. */

@@ -1681,6 +1681,13 @@ that needs types, and a typed lint is a deferred seam.
   at **49**, driven to **0** in one build, held at 0; the output also
   publishes how many protective methods check their actor. ⚠ Blind to a
   hand-rolled comparison no predicate names — name the predicate.
+- **`lint:world-reads`** — every call site of `AccessApi.asWorld(system,
+  read)` (privacy-holes D4), the logic tier's one door for running a gated
+  read as the named system. Each is a reviewed change: the closure is the
+  read and nothing else, and only a derived fact (a count, a boolean, a
+  band in a contest) leaves it, never the rows. Kernel and pack `src/`,
+  tests excluded. Opened at **0** (W0); each later site raises the ceiling
+  in the wave that adds it, by name.
 - **`lint:compellable`** — both keys of a command another body's code may
   ask a body to run: every `compellable: consent` view names a controller
   that declares `static compellable = true`, and every such class is named;

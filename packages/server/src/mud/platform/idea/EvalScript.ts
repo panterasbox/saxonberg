@@ -53,6 +53,8 @@ import { SecurityApi } from '../../api/security';
 import { MudlogApi } from '../../api/mudlog';
 import { Mml } from '../../api/mml';
 import type { FieldMeta } from '../../lib/mixin';
+import { CallSecurity } from '../../lib/security/decorators';
+import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 
 /** A rejection the eval'd code did not hold, caught by the net. */
 export interface EvalLateError {
@@ -231,6 +233,21 @@ export default class EvalScript extends Idea {
   }
 
   /**
+   * ⭐⭐ **The eval'd code runs as THIS script** (privacy-holes D14). The
+   * sandbox runner calls this around the vm run, so every call the code
+   * makes — an Api static, a method on a Stuff it holds, a record's own
+   * `find` — arrives with this `EvalScript` as its caller. Without it the
+   * caller was the runner, `ScriptLogic`, a logic singleton, and every
+   * `ApiOnly` gate (and `SecurityPolicies.ApiOnly`'s `asWorld`) admitted
+   * eval'd code as if it were the Api tier. It only ever DEMOTES: the
+   * script's own identity is the least the engine knows.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/ScriptLogic#ScriptLogic'))
+  public enterSandbox<T>(run: () => T): T {
+    return run();
+  }
+
+  /**
    * Run the eval'd code with `this` bound to `receiver`; the value.
    * See {@link runReporting}.
    */
@@ -281,6 +298,7 @@ export default class EvalScript extends Idea {
     };
     try {
       const value = await ScriptApi.runSandboxed(
+        this,
         this._compiled,
         buildSandbox(receiver, run),
         { timeoutMs: budget },

@@ -615,6 +615,7 @@ export class ScriptLogic extends ApiLogic {
   /** See {@link ScriptApi.runSandboxed}. */
   @CallSecurity(ScriptApiCallers)
   public async runSandboxed(
+    host: EvalScript,
     compiled: CompiledSandbox,
     sandbox: Record<string, unknown>,
     opts?: { timeoutMs?: number },
@@ -631,9 +632,14 @@ export class ScriptLogic extends ApiLogic {
     let result: unknown;
     try {
       // Unbox — see `compileSandboxed`; nothing else mints a CompiledSandbox.
-      result = (compiled as unknown as VmScript).runInContext(
-        createContext(sandbox),
-        { timeout: budget },
+      // ⭐ Inside the script's own frame (privacy-holes D14): every call
+      // the code makes — and every continuation it awaits — has the
+      // EvalScript as its caller, never this singleton.
+      result = host.enterSandbox(() =>
+        (compiled as unknown as VmScript).runInContext(
+          createContext(sandbox),
+          { timeout: budget },
+        ),
       );
     } catch (err) {
       throw timedOut(err, budget) ?? err;
