@@ -71,7 +71,6 @@ import type {
   ConductCode,
   CourtEntered,
   CourtEntry,
-  AppealRow,
   FileAnswer,
   HoldFacts,
   FileRequest,
@@ -2346,8 +2345,8 @@ async function storedSubjectNamed(typed: string): Promise<ModerationSubject | Re
 
 /**
  * The kinds of entry the queue holds. ⚠ An `appeal` row is no longer
- * queued: the appeal retired into the court (court C2) — its open rows are
- * adopted as cases ({@link appealsImpl}), and nothing writes one.
+ * queued: the appeal retired into the court (court C2) — nothing writes
+ * one, and its old rows stay in the record, unread.
  */
 const QUEUED: ReadonlySet<string> = new Set(['report', 'flag']);
 
@@ -2480,20 +2479,6 @@ async function reportImpl(request: FileRequest): Promise<FileAnswer> {
     line: commandId !== null ? { commandId } : null,
   });
   return { ok: true, entry: row.n, evidence: evidence.length };
-}
-
-/**
- * ⭐ The appeals the record still holds (court D9): each `appeal` row —
- * the act it asked about, and the note it gave. Nothing writes one now
- * (the appeal retired into the court, C2); the court adopts these as
- * cases on its first use.
- */
-async function appealsImpl(): Promise<AppealRow[]> {
-  requireRecord('appeals');
-  const rows = await ModerationEvent.find<ModerationEvent>({ kind: 'appeal' }, { sort: { n: 1 } });
-  return rows
-    .filter((r): r is ModerationEvent & { refers: number } => typeof r.refers === 'number')
-    .map((r) => ({ entry: r.n, refers: r.refers, note: r.note, at: r.at }));
 }
 
 /** Every reach of the acting seat's grants (empty: no seat that moderates). */
@@ -2864,12 +2849,6 @@ export class ModerationLogic extends ApiLogic {
   @CallSecurity(ModerationApiCallers)
   public report(request: FileRequest): Promise<FileAnswer> {
     return reportImpl(request);
-  }
-
-  /** See {@link ModerationApi.appeals}. */
-  @CallSecurity(ModerationApiCallers)
-  public appeals(): Promise<AppealRow[]> {
-    return appealsImpl();
   }
 
   /** See {@link ModerationApi.queue}. */

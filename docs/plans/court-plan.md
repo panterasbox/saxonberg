@@ -326,6 +326,8 @@ subcommand, Api, class or collection exists (`Collections.ts`, `ls packages/serv
   with the appeal's note as the statement when the act is still in force (a judge's own sentence included: the person
   asked before the door changed), `lapsed` when it is not. Idempotent by the `(matter, entry)` index. No boot entry, no
   deploy script to forget.
+  ⚠ Withdrawn at finalize (with D20, D21): dropped at finalize: the platform was not live; adopting appeals as contested cases would have published people who filed under the seats-only appeal. `adoptAppeals`, `ModerationApi.appeals` and `Case.fromAppeal` are
+  deleted; old appeal rows stay in the record, unread.
 - **D10 — Who may open a poll is decided in `PollLogic`**, never by a validator on the view: the sheet admits two kinds
   of opener and a validator can state only one. The host is `StreamApi.programGate(actor) === 'ok'`, and at launch nobody else asks
   (G2); the gate stays in the logic so the later seat is one more leg there, not a second validator.

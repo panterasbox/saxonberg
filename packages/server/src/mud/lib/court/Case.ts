@@ -22,7 +22,6 @@
  * | `statement` · `contestedAt` · `poll` | the accused's statement, when, and the advisory jury's poll |
  * | `verdict` · `closedAt` | how the court decided; when the case closed |
  * | `evidence` | the lines the act cited, copied at filing (G4) |
- * | `fromAppeal` | the old appeal entry it was adopted from, else null (D9) |
  * | `toldFiled` · `toldOutcome` · `toldModerator` · `toldJury` | the once-each notices (D7) |
  *
  * ⚠ Written only by `CourtLogic`. Times are moderation-clock ms.
@@ -87,7 +86,6 @@ export default class Case extends Document {
     verdict: { persistent: true },
     closedAt: { persistent: true },
     evidence: { persistent: true },
-    fromAppeal: { persistent: true },
     toldFiled: { persistent: true },
     toldOutcome: { persistent: true },
     toldModerator: { persistent: true },
@@ -114,7 +112,6 @@ export default class Case extends Document {
   verdict: CaseVerdict | null = null;
   closedAt: number | null = null;
   evidence: ModerationEvidence[] = [];
-  fromAppeal: number | null = null;
   toldFiled = false;
   toldOutcome = false;
   toldModerator: string[] = [];

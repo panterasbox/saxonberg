@@ -10,8 +10,8 @@ purpose: |
   an eject, a ban or a deleted line is an `act` row; a lift, a new end or a
   late citation is an `amend` row that `refers` to it; a report and an
   automod flag are entries too (and an `appeal`, which nothing writes now:
-  the appeal retired into the court, whose first use adopts each old one
-  as a case), and so is the handling of
+  the appeal retired into the court, and its old rows stay in the record,
+  unread), and so is the handling of
   one (`resolve` — dismissed, a false positive, a held line released) and a
   node's slow or emote-only mode (`mode`), and a seat moving one of
   automod's dials inside its bounds (`tune`), and the court's entry on an
@@ -65,8 +65,8 @@ indexes:
       The history inside a seat's reach, newest first.
   - keys: { kind: 1, at: -1 }
     why: |
-      The queue (open reports and flags), the public log and the appeals
-      the court adopts, by kind of entry.
+      The queue (open reports and flags) and the public log, by kind of
+      entry.
   - keys: { refers: 1 }
     why: |
       An entry's amendments, its reports' handling and the court's entries

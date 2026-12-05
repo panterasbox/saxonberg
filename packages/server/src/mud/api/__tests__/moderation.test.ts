@@ -1061,7 +1061,7 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
     expect(((await as(founder, () => ModerationApi.resolve(filed.entry, 'dismiss'))) as Refusal).reason).toBe('moderation-no-such-entry');
   });
 
-  it('⭐ the appeal retired into the court (C2): an old appeal row is never queued, and only the court reads it', async () => {
+  it('⭐ the appeal retired into the court (C2): an old appeal row is never queued, and nothing reads it', async () => {
     const act = (await as(founder, () =>
       ModerationApi.act({ act: 'mute', subject, node: 'realm', duration: '1h', rule: 2 }),
     )) as ActDone;
@@ -1070,7 +1070,6 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
     expect(await as(founder, () => ModerationApi.queue())).toEqual([]);
     expect(((await as(founder, () => ModerationApi.queue({ entry: 9000 }))) as Refusal).reason).toBe('moderation-no-such-entry');
     expect(((await as(founder, () => ModerationApi.resolve(9000, 'dismiss'))) as Refusal).reason).toBe('moderation-no-such-entry');
-    await expect(as(founder, async () => ModerationApi.appeals())).rejects.toThrow();
   });
 
   it('the public log pages by entry number, newest first', async () => {

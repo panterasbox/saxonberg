@@ -258,7 +258,6 @@ Case.entry = 0
 Case.evidence = 0
 Case.filedAt = 0
 Case.filedBy = 0
-Case.fromAppeal = 0
 Case.handle = 0
 Case.matter = 0
 Case.moderator = 0

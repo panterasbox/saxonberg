@@ -21,7 +21,6 @@
  *     closed and its totals recorded as advice;
  *   - a no-show decided on the record; `--entry` files and contests (D5);
  *   - the told-once marks: online at once, offline at entry, at the door;
- *   - the open appeals adopted once (D9).
  *
  * W4 — the overlay (D11): Court Day is the contested cases only, read with
  * nobody acting, null when none is; a contest, a verdict and a lapse of a
@@ -901,31 +900,6 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
   });
 });
 
-describe('W2 — the appeals adopted (D9)', () => {
-  it('⭐ an appeal of an act in force becomes a contested case; one of an act that ended, a lapsed one — once', async () => {
-    const live = (await as(constable, () => ModerationApi.act({ act: 'mute', subject: beaSubject, node: 'realm', duration: '3d' }))) as ActDone;
-    const short = (await as(constable, () => ModerationApi.act({ act: 'mute', subject: beaSubject, node: 'realm', duration: '1h' }))) as ActDone;
-    for (const [n, refers] of [[900, live.entry], [901, short.entry]] as const) {
-      col('moderation_events').push({ n, at: Date.now(), kind: 'appeal', refers, subjectKey: 'account:bea', node: 'realm', note: 'a quote' });
-    }
-    // A fresh logic singleton is a fresh process: adoption runs on first use.
-    StuffApi.clearAll();
-    await ModerationApi.setClockOffsetForTest(2 * 60 * MIN);
-    expect((await as(cal, () => CourtApi.docket())).map((r) => [r.case, r.state])).toEqual([[1, 'contested']]);
-    const cases = col('court_cases');
-    expect(cases.map((c) => [c.entry, c.state, c.fromAppeal, c.statement])).toEqual([
-      [live.entry, 'contested', 900, 'a quote'],
-      [short.entry, 'lapsed', 901, null],
-    ]);
-    expect(col('votes')).toHaveLength(1);
-    await as(cal, () => CourtApi.docket());
-    StuffApi.clearAll();
-    await ModerationApi.setClockOffsetForTest(2 * 60 * MIN);
-    await as(cal, () => CourtApi.docket());
-    expect(col('court_cases')).toHaveLength(2);
-  });
-});
-
 /** ⭐ A shipped reason row, worded as the game words it — so a test asserts the transcript's words. */
 function wordRow(code: string, facts: Readonly<Record<string, unknown>>): string {
   const file = fileURLToPath(new URL(`../../../../../content/platform/content/reasons/${code}.yaml`, import.meta.url));
@@ -1002,16 +976,13 @@ describe('W3 — the public log: outcomes and reversal rates (D12)', () => {
     for (const leak of [...leaks, '/test/agent/juror-body', '/test/agent/constable']) expect(text).not.toContain(leak);
   });
 
-  it('⭐ the rate writes nothing and reads no act: each seat from the seat its case stored, no appeal adopted', async () => {
+  it('⭐ the rate writes nothing and reads no act: each seat from the seat its case stored', async () => {
     await fourOutcomes();
-    col('moderation_events').push({ n: 900, at: Date.now(), kind: 'appeal', refers: 1, subjectKey: 'account:bea', node: 'realm', note: 'old' });
     StuffApi.clearAll();
     const holdFacts = vi.spyOn(ModerationApi, 'holdFacts');
-    const appeals = vi.spyOn(ModerationApi, 'appeals');
     const before = JSON.stringify([...store.entries()]);
     expect(await CourtApi.reversalRates()).toEqual([{ seat: 'a constable', taken: 4, reversed: 2 }]);
     expect(holdFacts).not.toHaveBeenCalled();
-    expect(appeals).not.toHaveBeenCalled();
     expect(JSON.stringify([...store.entries()])).toBe(before);
   });
 

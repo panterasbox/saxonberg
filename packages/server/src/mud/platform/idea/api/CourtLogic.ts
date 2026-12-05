@@ -87,12 +87,6 @@ export class CourtLogic extends ApiLogic {
    */
   private turn: Promise<unknown> | null = null;
 
-  /**
-   * ⭐ D9: the record's open appeals are adopted as cases once per process,
-   * on the court's first use — never at boot. The promise is the
-   * once-guard; a failed adoption is thrown and tried again at the next use.
-   */
-  private adopting: Promise<void> | null = null;
 
   /** See {@link CourtApi.file}. */
   @CallSecurity(CourtApiCallers)
@@ -229,7 +223,6 @@ export class CourtLogic extends ApiLogic {
   @CallSecurity(CourtApiCallers)
   public async plead(which: string): Promise<PleaAnswer> {
     this.requireRecord('plead');
-    await this.adoptAppeals();
     return this.inCourt(() => this.pleadInTurn(String(which ?? '').trim()));
   }
 
@@ -269,7 +262,6 @@ export class CourtLogic extends ApiLogic {
   @CallSecurity(CourtApiCallers)
   public async contest(ask: { words: string; entry?: number }): Promise<ContestAnswer> {
     this.requireRecord('contest');
-    await this.adoptAppeals();
     return this.inCourt(() => this.contestInTurn(ask));
   }
 
@@ -310,7 +302,7 @@ export class CourtLogic extends ApiLogic {
     if (c.state === 'contested') return new Refusal('court-already-contested', { case: c.n });
     if (statement === '') return new Refusal('court-needs-statement', { case: c.n });
 
-    await this.contestCase(c, statement, ModerationApi.now(), true);
+    await this.contestCase(c, statement);
     return { case: c.n, entry: byEntry };
   }
 
@@ -322,7 +314,6 @@ export class CourtLogic extends ApiLogic {
     const actor: unknown = ExecutionContextApi.getActor();
     const judge = actor instanceof Stuff ? actor : null;
     if (judge === null || !(await CompactApi.inJuryPool(judge))) return new Refusal('court-only-jury', {});
-    await this.adoptAppeals();
     return this.inCourt(() => this.decideInTurn(judge, String(which ?? '').trim(), verdict, duration));
   }
 
@@ -404,8 +395,7 @@ export class CourtLogic extends ApiLogic {
   /**
    * See {@link CourtApi.reversalRates}. A pure read — it writes nothing
    * (the web reads it anonymously): nothing is lapsed (a lapse moves no
-   * count — every case is *taken to court*, in any state) and nothing is
-   * adopted. Each case's seat is worded from the seat the case stored at
+   * count — every case is *taken to court*, in any state). Each case's seat is worded from the seat the case stored at
    * filing, in the log's words ({@link Case.seatWords}) — never a read of
    * the act per case.
    */
@@ -562,7 +552,6 @@ export class CourtLogic extends ApiLogic {
    */
   private async reconcile(): Promise<void> {
     if (!PersistApi.isConnected()) return;
-    await this.adoptAppeals();
     await this.inCourt(() => this.lapseEnded());
   }
 
@@ -600,7 +589,6 @@ export class CourtLogic extends ApiLogic {
   @CallSecurity(CourtApiCallers)
   public async amendRefusal(entry: number): Promise<Refusal | null> {
     this.requireRecord('amendRefusal');
-    await this.adoptAppeals();
     return this.inCourt(async () => {
       // A hold that has ended lapses its case first: a lapsed case's act is
       // the seats' again (its hold is over; the court never decided it).
@@ -631,52 +619,9 @@ export class CourtLogic extends ApiLogic {
     }
   }
 
-  /* ─────────────────────────── the appeals adopted (D9) ─────────────── */
-
-  /**
-   * ⭐ D9: every appeal the record still holds becomes a case on its act,
-   * once — `contested` with the appeal's note as the statement while the
-   * act is in force (the person asked before the door changed), `lapsed`
-   * when it is not. Idempotent by one case per entry: an act that already
-   * has a case is left alone. No evidence is cut: an adoption runs as
-   * whoever first read the court, whose own lines are not the case's.
-   */
-  private async adoptAppeals(): Promise<void> {
-    if (this.adopting === null) {
-      this.adopting = this.adoptOpenAppeals().catch((err: unknown) => {
-        this.adopting = null;
-        throw err;
-      });
-    }
-    await this.adopting;
-  }
-
-  private async adoptOpenAppeals(): Promise<void> {
-    for (const appeal of await ModerationApi.appeals()) {
-      const earlier = await Case.find<Case>({ matter: 'moderation', entry: appeal.refers });
-      if (earlier[0]) continue;
-      const facts = await ModerationApi.holdFacts(appeal.refers);
-      if (facts instanceof Refusal || facts.kind !== 'act' || !this.isHold(facts.act)) continue;
-      const c = await this.openCase(facts, null, 'accused');
-      c.fromAppeal = appeal.entry;
-      c.toldFiled = true;
-      if (facts.inForce) {
-        await this.contestCase(c, appeal.note ?? '', appeal.at, false);
-        continue;
-      }
-      await ModerationApi.enterCourt(c.entry, { case: c.n, court: c.court, outcome: 'lapsed', by: null });
-      c.state = 'lapsed';
-      c.closedAt = facts.until ?? ModerationApi.now();
-      // ⭐ An old appeal's lapse is history, not news: nobody is owed it.
-      c.toldOutcome = true;
-      c.toldModerator = ['lapse'];
-      await c.save();
-    }
-  }
-
   /* ─────────────────────────── the case's steps ─────────────────────── */
 
-  /** Write a new case on a hold (`file`, and an adopted appeal). */
+  /** Write a new case on a hold (`file`, and an `--entry` contest). */
   private async openCase(facts: HoldFacts, proposal: Proposal | null, by: 'moderator' | 'accused'): Promise<Case> {
     const row = new Case();
     row.n = await this.claimCase();
@@ -701,19 +646,17 @@ export class CourtLogic extends ApiLogic {
   /**
    * ⭐ Contest a case: the statement on the record, the advisory jury's
    * poll opened (requirements § What happens on its own), and the moderator
-   * and the jury pool told at once when `tellNow` (D7) — else owed.
+   * and the jury pool told at once (D7) — else owed.
    */
-  private async contestCase(c: Case, statement: string, at: number, tellNow: boolean): Promise<void> {
+  private async contestCase(c: Case, statement: string): Promise<void> {
     c.state = 'contested';
-    // An adopted appeal that gave no note has no statement — never an empty one.
-    c.statement = statement === '' ? null : statement;
-    c.contestedAt = at;
+    c.statement = statement;
+    c.contestedAt = ModerationApi.now();
     c.toldFiled = true;
     c.poll = await VoteApi.askFor(`Case ${c.n} — uphold, lift, or vary?`, JURY_ANSWERS, `court:case:${c.n}`);
     await c.save();
     // ⭐ D11: a contested case is on Court Day from now.
     await this.courtDayMoved();
-    if (!tellNow) return;
     if (await this.tell(this.moderatorBodies(c), 'court-notice-contested', { case: c.n, who: c.handle })) {
       c.toldModerator = [...c.toldModerator, 'contest'];
     }

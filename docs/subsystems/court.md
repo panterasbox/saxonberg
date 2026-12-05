@@ -31,7 +31,7 @@ fiction's courts) and [moderation-slate](../slates/society/moderation-slate.md)
 |---|---|---|
 | `Case` | `lib/court/Case.ts`, collection `court_cases` | The record: one row per case (below). A record class, the `Hire` category. |
 | `CourtApi` ↔ `CourtLogic` | `api/court.ts`, `platform/idea/api/CourtLogic.ts` (`/platform/idea/api/court`) | `file`, `docket`, `caseOf`, `plead`, `contest`, `decide`, `owedNotices`, `courtDay`, `reversalRates`, `amendRefusal` (moderation asks it before a seat amends). Writes take one court-wide turn (§ The clerk). Statics take numbers and words; the reader is the execution context's actor (`lint:object-verbs`). |
-| `ModerationApi.holdFacts` · `.enterCourt` · `.appeals` | `api/moderation.ts`, gated to `CourtLogic` | The act as the court reads it, and the one writer of the court's outcome on the act (a `court` row — [moderation.md](./moderation.md) § The record). |
+| `ModerationApi.holdFacts` · `.enterCourt` | `api/moderation.ts`, gated to `CourtLogic` | The act as the court reads it, and the one writer of the court's outcome on the act (a `court` row — [moderation.md](./moderation.md) § The record). |
 | `court` view | `content/platform/cmd/civics/court.yaml` | Bare (the docket) + `case`, `plead`, `contest`, `decide`; five controllers in `platform/idea/cmd/civics/`. Afforded on `CitizenMixin` (every played body — a citizen of the Compact; moved off `Persona` at review, 2026-12-04, with `office`, `committee`, `mod`, `conduct` and `government`) **and on `Login`'s allowlist** (an account ban pleads or contests from the sign-in screen — no subcommand carries `requiresAvatar`). |
 | `--propose <duration>` | `mod.yaml` § `mute`, `ban` | Files a case in the act that holds (`ActRequest.propose`). Not on `eject` (an eject lasts no time — not a hold). |
 | reason rows | `content/reasons/court-*.yaml` | Every line the court says, verbatim from the requirements' transcript. |
@@ -57,7 +57,6 @@ written on every row:
 | `statement` · `contestedAt` · `poll` | the accused's statement, when, the advisory jury's poll number |
 | `verdict` · `closedAt` | `{ outcome: upheld \| lifted \| varied, span, by, at, advice }`; when the case closed |
 | `evidence` | the lines the act cited, **copied at filing** (the act row stores only a line's id) |
-| `fromAppeal` | the retired appeal entry it was adopted from, else null |
 | `toldFiled` · `toldOutcome` · `toldModerator[]` · `toldJury[]` | the once-each notices (§ Told once) |
 
 Indexes: `n` (unique), `(matter, entry)` (unique), `state` (the docket and
@@ -161,8 +160,7 @@ Decided in `CourtLogic`, never by the row (G3, G4):
   (`holdFacts(entry, { evidence })`): an act
   that answered a report copies the report's evidence; one by `--msg` cuts
   from the filer's delivered lines (`evidenceFrom`). A plain hold contested
-  by `--entry`, and an adopted appeal (D20), cut none — the reader of that
-  moment is not the filer.
+  by `--entry` cuts none — the reader of that moment is not the filer.
 
 ## The clerk — what happens on its own
 
@@ -188,13 +186,10 @@ open) and closes at the verdict or the lapse (`VoteApi.endFor`);
 its totals are the **advice** recorded beside the verdict. It advises; it does
 not bind (a binding jury waits on Art. VI §5).
 
-**The retired appeals are adopted on first use** (D9, D20) — not at boot.
-Once per process, before any read, every `appeal` row with no case becomes
-one: `contested` with the appeal's note as the statement when the act is
-still in force, `lapsed` with its marks set (history, not news) when it is
-not. Idempotent by the `(matter, entry)` index. `reversalRates` does **not**
-adopt (the finalize audit — it is read anonymously and writes nothing; D21
-withdrawn).
+**The retired appeals are not adopted.** An `appeal` row an earlier build
+wrote stays in moderation's record, unread: the person filed it under the
+seats-only appeal, and a case would make them public without their consent
+(D9, D20, D21 withdrawn at finalize — see § History).
 
 ## Told once
 
@@ -229,7 +224,7 @@ and *reversed or changed* (decided `lifted` or `varied`).
 first; `conduct log` words it under the log (`court-seat-rate`), and the web
 reads `GET /api/moderation/rates` (anonymous; any query key a 400) — the web
 words the line itself (D22). It writes nothing — no lapse (a lapse moves no
-count), no adoption — and words each case's seat from the seat the case
+count) — and words each case's seat from the seat the case
 stored at filing, in the log's words (`Case.seatWords`, the rule of
 `Sanction.seatLabel`), never a read of the act per case.
 See [moderation.md](./moderation.md) § The conduct code and the public log.
@@ -269,9 +264,8 @@ closed. The panel shows at most three rows (D25).
   **D5** one case per entry, `--entry` on a filed one contests it.
 - **D6** lapse on read, nothing scheduled; **D7/D16/D17** told once,
   hiring's marks, signed-in bodies only, keyed `(accountKey, playerId)`.
-- **D9/D20** appeals adopted on first use, with no evidence and no news
-  for an old lapse (D21, *the rate adopts too*, withdrawn at the finalize
-  audit — the rate writes nothing).
+- ~~**D9/D20/D21**~~ the old appeals adopted as cases — withdrawn at
+  finalize (§ History).
 - **D18/D19** days at most; every court-entered length is a sentence.
 - **D23/D24/D25** the ticker never names an uncontested accused; the
   statement uncut; three rows a panel.
@@ -306,3 +300,5 @@ closed. The panel shows at most three rows (D25).
   before filing; one court-wide turn for every court write; Unicode name
   masking; the rate a pure read off the stored seat (`Case.seatWords`);
   `republishShow` gated to `CourtLogic` and `VoteLogic`.
+- **D9, D20, D21 withdrawn** — the old appeals' adoption, `ModerationApi.appeals`
+  and `Case.fromAppeal`, dropped at finalize: the platform was not live; adopting appeals as contested cases would have published people who filed under the seats-only appeal.

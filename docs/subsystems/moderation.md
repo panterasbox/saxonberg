@@ -62,8 +62,8 @@ replaces `inJuryPool`'s body with the venire; nothing here changes.
 the court's `court` rows. Entries are numbered (`Entry 12: …`) and the number
 is how every verb refers to one (`--entry`, `--report`, `mod entry <#>`,
 `court contest --entry <#>`). The `appeal` kind stays in the type — old rows
-are in an append-only record — and nothing writes it any more (the appeal
-retired into the court; § The court).
+are in an append-only record — and nothing writes or reads it any more (the
+appeal retired into the court; § The court).
 
 A **`Sanction`** is an act folded with its amendments (`--extend`, `--for`,
 `--rule`, `--lift`) and the court's entries, evaluated against the **moderation clock** at every read —
@@ -337,14 +337,15 @@ is where its outcome lands. Since the court build (2026-12):
   the court reads it — act, where, rule, seat, the moderator, subject key,
   character and handle, `at`/`until`, in force, class, level, evidence (cut
   only at filing) and `mine` (is the acting person its subject, a body or a
-  `Login`). `ModerationApi.appeals()` (gated the same) is the read the court's
-  one-time adoption of the retired appeals needs.
+  `Login`).
 - **`PlayerApi.avatarsOfUser(userId)`** answers an account's live bodies
   (`liveBodiesOf`'s account leg; the court's notices are its second consumer).
 - **The appeal retired** (court C2): `conduct appeal`, `ConductAppealController`,
   `appealImpl`, the queue's appeal rows and the reason rows `appeal-filed`,
   `appeal-already-filed`, `appeal-not-yours`, `moderation-appeal-awaits-review`
-  are gone. Open appeals become cases on the court's first use (court D9).
+  are gone. Old appeal rows stay in the record, unread — they are never
+  adopted as cases (court D9 withdrawn at finalize: a case would make public
+  someone who filed under the seats-only appeal).
   The hold notices and the conduct code say *contest it in the court*.
 
 ## Settings

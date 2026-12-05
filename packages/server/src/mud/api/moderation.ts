@@ -240,20 +240,6 @@ export interface FileDone {
   evidence: number;
 }
 
-/**
- * ⭐ An appeal the record still holds (court D9): the appeal retired into
- * the court, and nothing writes one now; the court adopts each as a case.
- */
-export interface AppealRow {
-  /** The appeal's own entry. */
-  entry: number;
-  /** The act it asked about. */
-  refers: number;
-  /** What the appellant said, or null. */
-  note: string | null;
-  at: number;
-}
-
 export type FileAnswer = FileDone | Refusal;
 
 /**
@@ -580,15 +566,6 @@ export class ModerationApi {
    */
   public static report(request: FileRequest): Promise<FileAnswer> {
     return logic().report(request);
-  }
-
-  /**
-   * ⭐ The appeals the record still holds (court D9), oldest first — read
-   * by the court once, to adopt each as a case. Nothing writes one now.
-   */
-  @CallSecurity(FromCourtLogic)
-  public static appeals(): Promise<AppealRow[]> {
-    return logic().appeals();
   }
 
   /**
