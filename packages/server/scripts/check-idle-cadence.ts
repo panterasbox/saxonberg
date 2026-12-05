@@ -42,6 +42,7 @@ import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import {
   classFileOf,
+  effectiveRow,
   effectiveDoc,
   inheritanceIndex,
   packSources,
@@ -332,23 +333,18 @@ function brainDecl(brainPath: string): BrainDecl {
 let _disciplines: Set<string> | null = null;
 function disciplines(): Set<string> {
   if (_disciplines) return _disciplines;
+  // ⚠ EFFECTIVE rows, never raw: a discipline that extends a kind
+  // (`Discipline/kind/knowledge`, arcana's `magic`) states no `class:` of
+  // its own, so a raw `class ===` read loses it (idea-rows W8). Kinds are
+  // abstract and carry no `key`, so they are skipped.
+  const idx = inheritanceIndex();
   const out = new Set<string>();
-  if (!existsSync(CONTENT)) return (_disciplines = out);
-  for (const pack of readdirSync(CONTENT)) {
-    const root = join(CONTENT, pack, 'content');
-    if (!existsSync(root) || !statSync(root).isDirectory()) continue;
-    for (const abs of yamlFiles(root)) {
-      let doc: unknown;
-      try {
-        doc = YAML.parse(readFileSync(abs, 'utf8'));
-      } catch {
-        continue;
-      }
-      const row = doc as Record<string, unknown> | null;
-      if (!row || row.class !== '/platform/idea/Discipline') continue;
-      const key = (row.data as Record<string, unknown> | undefined)?.key;
-      if (typeof key === 'string') out.add(key);
-    }
+  for (const [path, row] of idx.rows) {
+    if (row.raw.abstract === true) continue;
+    const eff = effectiveRow(path, idx.rows, idx.rules);
+    if (eff.class !== '/platform/idea/Discipline') continue;
+    const key = eff.data.key;
+    if (typeof key === 'string') out.add(key);
   }
   return (_disciplines = out);
 }
