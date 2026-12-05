@@ -10,7 +10,6 @@
  * connection drops.
  */
 
-import { EquanimityMixin } from '../mind/Equanimity';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
 import { Quantity } from '../quantity';
@@ -91,6 +90,7 @@ import type { FieldMeta } from "../mixin";
 import type { SubscribableFieldDescriptor } from '../../api/subscription';
 import { InfluenceApi } from '../../api/influence';
 import { RenownApi } from '../../api/renown';
+import { EquanimityMixin } from '../mind/Equanimity';
 
 /** Where the per-player routing table lives on `clientState`. */
 const ROUTING_STATE_KEY = "console.routing";

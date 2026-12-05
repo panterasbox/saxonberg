@@ -100,7 +100,8 @@ function isExerciseActivity(e: Engagement): e is Engagement & ExerciseActivity &
 
 /** Is this engagement WORK at all (it declares `ExerciseActivity`, even with no Discipline)? */
 function isWorkEngagement(e: Engagement): e is Engagement & ExerciseActivity {
-  return 'exercise' in e;
+  // A declared field, read: `null` (work naming no Discipline) or an Exercise.
+  return (e as Partial<ExerciseActivity>).exercise !== undefined;
 }
 
 /** Reasons a worker can end their own work with (D10); the rest are fortune. */

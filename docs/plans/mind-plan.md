@@ -565,6 +565,34 @@ stating a default. `_parentCladePath` is deleted, and kingdom is `Species.kingdo
 `baseMass`, and `thermalStrategy` is on Species. The hog is one row, the commons' `Sus domesticus`. Re-check any W1–W5
 code or fixture that reads one of these.
 
+### ✅ W1–W5 done (12-05) — build notes
+
+Landed as one commit (`feat(mind): equanimity — one meter on every mind (W1–W5)`) plus lint fixes; the waves share one
+mixin, so splitting the commit bought nothing. Decisions the build made (each also in the MR):
+- **B1 — the mixin's constraint is abstract-capable** (`abstract new (...) => EquanimityHost`, the returned class
+  `abstract`): two hosts compose it over abstract classes (`ShelledCharacter`, `NPC`), and `NestingConstructor` refuses
+  an abstract base. `CastMixin`'s constraint narrowed to `MixinConstructor<EquanimityHost>` so it can nest it.
+- **B2 — the reserve is installed lazily, not in a constructor:** a body's species is not known at construction (the
+  applier sets it after), so `installEquanimityReserve()` runs at the first read and in `onRestored`. No composer
+  changed its constructor.
+- **B3 — company is noted by the speaker** (W0 check 1): `Vocal`'s emit and `Soul`'s room emote call
+  `speaker.noteExchange()`; no `handleMessage` override.
+- **B4 — the shade hands the meter back on each word change and at `onDestruct`** (W0 check 3); `storeField` is gated
+  `FromMixin(Mixins.Equanimity)`.
+- **B5 — no `testharness trait`:** `seedTraitClaims` is self-only, the one honest door. The drive's bold and shy twins
+  are fixture Cast rows with authored dispositions (W6).
+- **B6 — against the grain spends silently** (`jolt(…, { silent: true })`): the transcript's line is the trope's
+  telling, and *Your heart is hammering.* would be a second, wrong line. It now spends whether or not the trope has a
+  telling.
+- **B7 — `taste` takes no mouthful:** only `eat` and `drink` call `takeMouthful`; a taste is a sample, and an afterglow
+  from licking a spoon is not in the surface.
+- **B8 — a drink's relief line is queued a microtask** so it follows the verb's own *You drink the gin.*
+- **B9 — `mind.*` dials** are 34 keys, tier B, in `settings/mind.yaml`; `isFilthy` is the area-weighted skin soil at the
+  `soiled` line.
+- **B10 — a lost thread pro-rates exertion** like the own endings, without joining `OWN_ENDINGS`.
+- Surprise: inserting the new import at the TOP of `Avatar`/`Cast`/`KeptAnimal`'s import lists changed module
+  evaluation order and broke `lint:does-nothing` with tsx's `__name` (a cycle through `Vitals`); imports go last.
+
 ### W1 — the meter, the word, the bodies (D1–D5, D16, D17)
 - `lib/mind/Equanimity.ts`: the reserve, bands with hysteresis, `hasMind`, `equanimityBand`, `bodyState` /
   `noteBodyState` overrides, the fork slices, `onRestored`, the alarm. `Mixins.Equanimity`, `MixinApi.isEquanimity`.

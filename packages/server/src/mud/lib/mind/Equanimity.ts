@@ -530,7 +530,7 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       if (!this.hasMind()) return;
       this.reconcileEquanimity();
       this._mindCompany.set(other.stuffId, this.mindNowS());
-      void this.refreshMindTemper();
+      void this.refreshMindTemper().catch((err: unknown) => this.reportMindError('temper', err));
       this.armMindAlarm();
     }
 
@@ -561,7 +561,7 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       if (!this.hasMind()) return;
       this.reconcileEquanimity();
       this._mindCompany.clear();
-      if (to) void this.behold(to);
+      if (to) void this.behold(to).catch((err: unknown) => this.reportMindError('behold', err));
     }
 
     /**

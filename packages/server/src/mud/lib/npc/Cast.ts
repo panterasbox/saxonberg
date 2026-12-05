@@ -46,7 +46,6 @@
  * means **authoring a `Cast` row** — an authoring act, not a mechanic.
  */
 
-import { EquanimityMixin, type EquanimityHost } from '../mind/Equanimity';
 import type { FieldMeta, MixinConstructor } from '../mixin';
 import { SingletonMixin } from '../stuff/Singleton';
 import { NamedMixin, type Named } from '../description/Named';
@@ -56,6 +55,7 @@ import type { CompetenceBandName } from '../advancement/CompetenceBand';
 import type { Stuff } from '../stuff/Stuff';
 import { RenownApi } from '../../api/renown';
 import type { BandName } from '../standing/Band';
+import { EquanimityMixin, type EquanimityHost } from '../mind/Equanimity';
 
 /** One asserted competence: a Discipline and the band it should read as. */
 export interface CompetenceClaim {

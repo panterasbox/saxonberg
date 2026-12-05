@@ -74,7 +74,6 @@
  * on `Character`.
  */
 
-import { EquanimityMixin } from '../mind/Equanimity';
 import { Actor } from './Actor';
 import { NamedMixin } from '../description/Named';
 import { HandlingMixin } from '../husbandry/Handling';
@@ -88,6 +87,7 @@ import { BrandedMixin } from '../corpo/Branded';
 import { PersistableApi } from '../../api/persistable';
 import type { Stuff } from '../stuff/Stuff';
 import type { Container } from '../spatial/Container';
+import { EquanimityMixin } from '../mind/Equanimity';
 
 // Named beneath the agency layers so the stack reads outermost-first and
 // inference does not collapse across this many nested factories in one

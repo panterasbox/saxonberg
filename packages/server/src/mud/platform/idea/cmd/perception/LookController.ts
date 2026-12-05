@@ -29,6 +29,7 @@ import type {
   CommandContext,
   CommandModel,
   } from '../../../../api/command';
+import { CommandApi } from '../../../../api/command';
 import type { MqlOneResult } from '../../../../api/mql';
 import QueryController from './QueryController';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
@@ -100,7 +101,7 @@ export default class LookController extends CommandController<LookModel> {
     // current location — bare `look` on arrival, `look here`.
     // ⭐ A sight may frighten (mind D9a): the mind decides, once a game day.
     const giver = context.commandGiver;
-    if (MixinApi.isEquanimity(giver)) void giver.behold(one);
+    if (MixinApi.isEquanimity(giver)) void giver.behold(one).catch((err: unknown) => CommandApi.reportFailure(err, context));
     if (one === context.location) {
       return this.lookAtLocation(context);
     }
