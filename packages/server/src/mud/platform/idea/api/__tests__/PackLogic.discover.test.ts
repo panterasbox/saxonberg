@@ -131,7 +131,8 @@ describe('the shipped packs (real discovery, no install)', () => {
     // discovered here because a unit test is a test environment).
     // ⭐ 76 → 77: tropes adds `morality-commons` (the optional roster — content only).
     // ⭐ 77 → 78: the Exchange build adds `exchange` (the register of lines and the works).
-    expect(ids).toHaveLength(78);
+    // ⭐ 78 → 79: the Compact's law adds `compact-law` (the law kind + the constitution — content only).
+    expect(ids).toHaveLength(79);
     // A house's plumbing names the trade's runs and lengths.
     expect(ids.indexOf('hinkley-hills')).toBeGreaterThan(ids.indexOf('trade-plumbing'));
     // The colorman's trade orders after the trades whose oil, lime and

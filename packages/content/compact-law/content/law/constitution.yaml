@@ -1,0 +1,81 @@
+# The Constitution of the Compact — the provisions as they move into force.
+#
+# Articles arrive here one at a time, in final language, from the drafting
+# record (docs/compact/governance/draft-constitution.md), which keeps the
+# rationale, the [OPEN] recommendations and every article not yet moved.
+# Moved so far: the Preamble and Article I (2026-12-05, verbatim from the
+# draft; the wording pass is the next step).
+title: The Constitution of the Compact
+instrument: constitution
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: /compact
+  when: ""
+preamble: >-
+  We, the members of this world — its makers, its funders, and its players —
+  establish this constitution to govern ourselves as the Compact: a polity in
+  which those who fund the world are those who govern it, and in which the act
+  of governing is itself part of the world. We take our name from what we hold
+  to be the whole of the thing: not the apparatus but the agreement, engaged in
+  good faith — for a right that lives only on paper is no right at all. We hold
+  that a digital polity, freed of the distances and frictions of physical
+  assembly, can govern better than its forebears — keeping what those systems
+  protected and discarding only what they merely endured. We bind ourselves to
+  honest measure over hidden authority, to power that is earned and spent
+  rather than owned, to a record that cannot be falsified, and to a structure
+  that outlasts any of us — including its author.
+articles:
+  - id: I
+    title: Foundational Principles
+    entrenchment: eternity
+    text: >-
+      These are the foundations of the polity. They are eternity clauses,
+      unamendable except by founding anew (Article X §4).
+    provisions:
+      - id: I.1
+        title: Stake is not stock.
+        text: >-
+          Membership confers governance and recognition; it never confers
+          financial ownership, profit, or any redeemable claim on money. No
+          stake is bought, sold, or cashed out.
+      - id: I.2
+        title: No money buys advantage.
+        text: >-
+          Real money may fund the world and earn a voice in its governance; it
+          may never purchase in-world currency, property, or any gameplay
+          advantage.
+      - id: I.3
+        title: Power is earned and spent, never owned.
+        text: >-
+          Influence is acquired through contribution, exercised through
+          participation, and replenished only by continued contribution. It is
+          never a fixed, transferable holding.
+      - id: I.4
+        title: No number is an authority.
+        text: >-
+          No tally — of coin, of quality, of votes, of regard — shall stand as
+          an authoritative verdict on worth, truth, or merit. Tallies may be
+          counted; they never rule.
+      - id: I.5
+        title: Co-equality.
+        text: >-
+          No chamber of the legislature is supreme over another, and no class
+          of contribution may be disenfranchised.
+      - id: I.6
+        title: The integrity of the record is independent of its keeper.
+        text: >-
+          The archive of governance shall be tamper-evident and universally
+          verifiable, so that no operator — not even the branch that runs it —
+          can falsify it undetectably. Every member may verify; no act may rest
+          on a falsified record.
+      - id: I.7
+        title: Enforcement is by code, not discretion.
+        text: >-
+          Where the law is mechanically applicable it shall be enforced by code
+          — uniformly, automatically, and without selective discretion. Human
+          enforcement is reserved for matters of judgment and is always subject
+          to review. No power of enforcement is arbitrary. Enforcement is
+          mechanical; administration — the judgment of how to run the polity —
+          is not, and is never automated (Article V §9).

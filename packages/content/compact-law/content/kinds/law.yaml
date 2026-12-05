@@ -1,0 +1,48 @@
+title: Law
+# ⭐ An instrument of the Compact's own law (legal-code-slate): the
+# constitution, an act, a charter. One document per instrument, at
+# /compact/law/<leaf>; the leaf is the instrument's citation key.
+#
+# What is here and what is not (owner, 2026-12-05):
+#   - Compact law is tiers A and C — what nobody may amend (the eternity
+#     clauses) and what the polity amends. Tier B, the rules whoever ships the
+#     code changes (physics, conservation of money, the substrates), is NOT law
+#     here: it is the tech tree's `Principle` record, kept outside the Compact
+#     and any curriculum (tech-tree-slate). A provision may CITE a principle.
+#   - A realm's own law lives at <extent>/law/ and cites down into this.
+#
+# ⛔ Provision ids are NEVER reused (the conduct code's rule). A repealed
+# provision keeps its id and is marked, so every citation — from a ruling, a
+# log line, later from code (`@clause`) — always points at the text it meant.
+# A provision's full citation is `<leaf>/<id>`: `constitution/I.7`.
+#
+# The provisions only. Rationale lives in the slates and the drafting record
+# (docs/compact/governance/draft-constitution.md), never in the law.
+#
+# ⚠ Not yet here, named so nobody invents it: typed clauses (the closed
+# clause-`kind` vocabulary — legal-code-slate § A law is prose plus typed
+# clauses) arrive with the first statute that needs one, and with the
+# clerk's check that a clause matches the code citing it.
+traits:
+  shipped: { dir: law }
+  titled: { field: title }
+fields:
+  title: { type: string, required: true }
+  # The instrument type, from legal-code-slate § The instrument taxonomy:
+  # constitution · directive · parameter · prohibition · structural ·
+  # appropriation · charter · declaratory.
+  instrument: { type: string, required: true }
+  # draft · in-force · repealed · superseded · suspended
+  status: { type: string, required: true }
+  version: { type: string, required: true }
+  # { process, body, when } — `process: founding` is received law, honest
+  # and with the same force as any enacted law (legal-code-slate § received
+  # law). `when` is empty until the instrument takes force.
+  enactment: { type: map, required: true }
+  preamble: { type: string }
+  # Articles, each { id, title, entrenchment?, text?, provisions: [ { id,
+  # title?, text, entrenchment?, cites? } ] }. `entrenchment` is Art. X's
+  # ladder — eternity · constitutional · organic · ordinary — set on the
+  # article and overridden on a provision. `cites` names other provisions
+  # (`<leaf>/<id>`) or principles (`principle:<key>`).
+  articles: { type: list, required: true }

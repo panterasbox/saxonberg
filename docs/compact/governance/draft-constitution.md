@@ -1,6 +1,6 @@
 # Draft Constitution of the Compact
 
-> **Status: DRAFT — not ratified.** A formal consolidation of the design in
+> **Status: DRAFT — not ratified.** ⭐ **Articles move into the law one at a time** — the Preamble and Article I are in [`compact-law`](../../../packages/content/compact-law/content/law/constitution.yaml) (2026-12-05); the rest are still drafted here. A formal consolidation of the design in
 > [cooperative-slate.md](../../slates/society/cooperative-slate.md) into normative articles. The
 > slate carries the *rationale*; this document carries the *provisions*. Five
 > genuinely-undecided points are marked **[OPEN]** with a recommended
@@ -61,52 +61,15 @@
 
 ## Preamble
 
-We, the members of this world — its makers, its funders, and its players —
-establish this constitution to govern ourselves as **the Compact**: a
-polity in which those who fund the world are those who govern it, and in
-which the act of governing is itself part of the world. We take our name
-from what we hold to be the whole of the thing: not the apparatus but the
-agreement, engaged in good faith — for a right that lives only on paper
-is no right at all. We hold that a
-digital polity, freed of the distances and frictions of physical assembly,
-can govern *better* than its forebears — keeping what those systems protected
-and discarding only what they merely endured. We bind ourselves to honest
-measure over hidden authority, to power that is earned and spent rather than
-owned, to a record that cannot be falsified, and to a structure that outlasts
-any of us — including its author.
-
----
-
 ## Article I — Foundational Principles
 
-These are the foundations of the polity. They are eternity clauses,
-unamendable except by founding anew (Article X §4).
-
-1. **Stake is not stock.** Membership confers governance and recognition; it
-   never confers financial ownership, profit, or any redeemable claim on
-   money. No stake is bought, sold, or cashed out.
-2. **No money buys advantage.** Real money may fund the world and earn a
-   *voice* in its governance; it may never purchase in-world currency,
-   property, or any gameplay advantage.
-3. **Power is earned and spent, never owned.** Influence is acquired through
-   contribution, exercised through participation, and replenished only by
-   continued contribution. It is never a fixed, transferable holding.
-4. **No number is an authority.** No tally — of coin, of quality, of votes,
-   of regard — shall stand as an authoritative verdict on worth, truth, or
-   merit. Tallies may be counted; they never rule.
-5. **Co-equality.** No chamber of the legislature is supreme over another,
-   and no class of contribution may be disenfranchised.
-6. **The integrity of the record is independent of its keeper.** The archive
-   of governance shall be **tamper-evident and universally verifiable**, so
-   that no operator — not even the branch that runs it — can falsify it
-   undetectably. Every member may verify; no act may rest on a falsified
-   record.
-7. **Enforcement is by code, not discretion.** Where the law is mechanically
-   applicable it shall be enforced by code — uniformly, automatically, and
-   without selective discretion. Human enforcement is reserved for matters of
-   judgment and is always subject to review. No power of enforcement is
-   arbitrary. Enforcement is mechanical; **administration — the judgment of how
-   to run the polity — is not, and is never automated** (Art. V §9).
+> ⭐ **Moved into the law (2026-12-05).** The Preamble and Article I now live,
+> as provisions, in the Compact's law pack:
+> [`packages/content/compact-law/content/law/constitution.yaml`](../../../packages/content/compact-law/content/law/constitution.yaml)
+> (installed at `/compact/law/constitution`; cite a provision as
+> `constitution/I.7`). That file is the text; this document keeps the
+> rationale and the articles not yet moved. Each article moves the same way,
+> one at a time, in final language.
 
 ## Article II — Membership & Citizenship  **[OPEN]**
 

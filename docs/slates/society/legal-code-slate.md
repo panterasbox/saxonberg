@@ -6,6 +6,14 @@
 > press releases, and conviction hold/flip/tally
 > ([influence.md](../../subsystems/influence.md)). ⚠ civics.md states the
 > doctrine plainly — **no legal machinery, no statute engine**.
+> ⭐ **2026-12-05 — the Compact's law has a home:** the `compact-law` pack (root
+> `/compact`) declares the `law` document kind and ships the constitution's
+> Preamble and Article I at `/compact/law/constitution` (`process: founding`,
+> provision ids never reused, entrenchment on Art. X's ladder). That settles
+> the Compact exception (§ Storage) as a fixed document root. Tier B (physics,
+> the game's own rules) is NOT Compact law: it is the tech tree's `Principle`
+> record ([tech-tree-slate](./tech-tree-slate.md) § 2a). Typed clauses are
+> still left.
 > **Left:** the extent-rooted placement (`<extent>/law/`) + re-deriving the
 > realm/city tier against the address model · the instrument taxonomy + the
 > closed clause-`kind` vocabulary · received law (`process: founding`) ·

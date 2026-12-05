@@ -1641,7 +1641,7 @@ terms anyone gets, on the record**, never special ones.
 
 ### The statute book — start it now **[DECIDED]**
 
-`docs/compact/law/`, beside the draft constitution and the founding charter. Three statutes, **received
+~~`docs/compact/law/`~~ → **the `compact-law` pack at `/compact/law/` (2026-12-05)**, beside the constitution as it moves in. Three statutes, **received
 law** the founder enacts under Art. XI and the legislature may amend:
 
 1. **The Procedure Act** — § 6 as statute text; every merge carries its class and authority; its first
