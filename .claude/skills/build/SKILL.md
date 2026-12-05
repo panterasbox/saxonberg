@@ -270,6 +270,15 @@ when it consumes something the world does not regenerate), import the
 harness rather than re-deriving login/socket/roster, and declare the
 packs the flow needs. Its first run output is the drive record.
 
+⛔ **A `.dirty.` drive gets a fresh database before EVERY full run**: run
+`pnpm --filter @saxonberg/server reset:db`, which drops only this worktree's
+own database. That covers every re-run while fixing, not just the first. A
+re-run on the database an earlier run consumed meets the animals and goods
+that run killed or used up, and fails for reasons that aren't the build's.
+Organism sleep (!768) lost about ten hours that way. Unset `NODE_OPTIONS`
+and `VSCODE_INSPECTOR_OPTIONS` too: a debugger hook in them hangs the
+preflight, `test:near` and the lints.
+
 Do NOT write `packages/server/scripts/drive-<feature>.ts` — that shape
 is retired and `lint:drive-scripts` fails on it. Five of them
 accumulated, each with its own copy of the same harness, and each was
