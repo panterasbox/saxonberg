@@ -61,6 +61,8 @@
 
 ## Preamble
 
+> Final — see the note under Article I below, and the law pack.
+
 ## ~~Article I — Foundational Principles~~ — DELETED (owner, 2026-12-05)
 
 > ⭐ **Deleted.** Its seven principles were restated in their home articles
@@ -74,7 +76,18 @@
 > (owner): it leaves the constitution for the Capital Standing Act when Art.
 > VIII is taken up.
 >
-> The Preamble is in the law pack:
+> ⭐ **The Preamble is FINAL (owner, 2026-12-05)** — rewritten as one sentence
+> on the US pattern: *"We, the players, makers, and funders of this world, in
+> order to govern it together, to make governing part of the world itself,
+> and to hold all power, its author's included, to account on a public
+> record, do establish this Constitution of the Compact."* Players first (the
+> thesis: the consumer is the third body); "together" carries co-equality,
+> deliberately open; dropped: "those who fund govern" (false — three bodies),
+> "earned and spent" (capital is bought), the name's explanation, "better
+> than its forebears", and "cannot be falsified" (Art. VII: detectable, not
+> impossible).
+>
+> It is in the law pack:
 > [`packages/content/compact-law/content/law/constitution.yaml`](../../../packages/content/compact-law/content/law/constitution.yaml)
 > (unreviewed). Articles move there one at a time, each in final language
 > after a word-by-word pass.

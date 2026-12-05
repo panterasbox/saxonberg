@@ -3,10 +3,11 @@
 # Articles arrive here one at a time, in final language, from the drafting
 # record (docs/compact/governance/draft-constitution.md), which keeps the
 # rationale, the [OPEN] recommendations and every article not yet moved.
-# Moved so far: the Preamble (2026-12-05), verbatim from the draft.
-# ⚠ NOT REVIEWED: nothing here is final language until the owner has gone
-# through it word by word (owner, 2026-12-05: "I want to be very very
-# particular about the language"). Article I was deleted (see the draft).
+# Final language (owner, word by word):
+#   - the Preamble (2026-12-05) — one sentence on the US pattern: who acts
+#     (the three bodies, players first), what for, and the act.
+# Every other article is still in the drafting record, unreviewed.
+# Article I was deleted (see the draft).
 title: The Constitution of the Compact
 instrument: constitution
 status: draft
@@ -16,16 +17,8 @@ enactment:
   body: /compact
   when: ""
 preamble: >-
-  We, the members of this world — its makers, its funders, and its players —
-  establish this constitution to govern ourselves as the Compact: a polity in
-  which those who fund the world are those who govern it, and in which the act
-  of governing is itself part of the world. We take our name from what we hold
-  to be the whole of the thing: not the apparatus but the agreement, engaged in
-  good faith — for a right that lives only on paper is no right at all. We hold
-  that a digital polity, freed of the distances and frictions of physical
-  assembly, can govern better than its forebears — keeping what those systems
-  protected and discarding only what they merely endured. We bind ourselves to
-  honest measure over hidden authority, to power that is earned and spent
-  rather than owned, to a record that cannot be falsified, and to a structure
-  that outlasts any of us — including its author.
+  We, the players, makers, and funders of this world, in order to govern it
+  together, to make governing part of the world itself, and to hold all power,
+  its author's included, to account on a public record, do establish this
+  Constitution of the Compact.
 articles: []
