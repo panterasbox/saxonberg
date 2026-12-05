@@ -37,26 +37,51 @@ const SERVER_DIR = join(REPO_ROOT, 'packages', 'server');
 const LIVE_DATABASE = 'saxonberg_demo';
 
 /**
- * ⛔ Refuse the live database. The worktree's `packages/server/.env` (or the
- * environment) names the database every owned world and every purge acts on;
- * when it is the live one, a wire run would boot a test world over it and
- * purge from it. Returns the refusal, or null. Reads the name only — never
- * prints the file.
+ * The database the worktree's own `packages/server/.env` names, or null when
+ * there is no `.env` (CI: a throwaway mongo container, named by the job).
+ * Reads the name only — never prints the file.
  */
-export function liveDatabaseRefusal(): string | null {
-  let name = process.env.MONGODB_DATABASE ?? null;
-  if (!name) {
-    try {
-      const env = readFileSync(join(SERVER_DIR, '.env'), 'utf8');
-      name = /^\s*MONGODB_DATABASE\s*=\s*["']?([^"'\s#]+)/m.exec(env)?.[1] ?? null;
-    } catch {
-      name = null; // no .env: the server's own default, which is not the live one
-    }
+function worktreeDatabase(): string | null {
+  try {
+    const env = readFileSync(join(SERVER_DIR, '.env'), 'utf8');
+    return /^\s*MONGODB_DATABASE\s*=\s*["']?([^"'\s#]+)/m.exec(env)?.[1] ?? null;
+  } catch {
+    return null;
   }
-  return name === LIVE_DATABASE
-    ? `wire: refusing — the database is '${LIVE_DATABASE}', which backs the live box. ` +
-        `A wire run boots and purges test worlds; point MONGODB_DATABASE at the worktree's own.`
-    : null;
+}
+
+/**
+ * ⛔ Refuse a database the run may not use. Returns the refusal, or null.
+ *
+ * 1. **The live one.** The database every owned world and every purge acts
+ *    on: when it is `saxonberg_demo`, a wire run would boot a test world over
+ *    the live box and purge from it.
+ * 2. **One the worktree does not name.** One worktree, one database
+ *    (owner, 2026-12-05). A `MONGODB_DATABASE=…` on the command line wins over
+ *    the `.env` (dotenv never overrides), and that is how ad hoc databases
+ *    were minted. Each costs ~50 collections, Atlas caps the cluster at 500,
+ *    and nothing ever dropped them; build-1's boot failed on the cap. With no
+ *    `.env` (CI) the environment's name stands.
+ */
+export function databaseRefusal(): string | null {
+  const own = worktreeDatabase();
+  const asked = process.env.MONGODB_DATABASE || null;
+  const name = asked ?? own;
+  if (name === LIVE_DATABASE) {
+    return (
+      `wire: refusing — the database is '${LIVE_DATABASE}', which backs the live box. ` +
+      `A wire run boots and purges test worlds; point MONGODB_DATABASE at the worktree's own.`
+    );
+  }
+  if (own !== null && asked !== null && asked !== own) {
+    return (
+      `wire: refusing — MONGODB_DATABASE='${asked}', but this worktree's packages/server/.env ` +
+      `names '${own}'. One worktree, one database: a database no worktree claims is never ` +
+      `dropped and counts against the cluster's 500-collection cap. Unset it, or run from ` +
+      `the worktree that owns '${asked}'.`
+    );
+  }
+  return null;
 }
 
 /** Wire's own port. 2010 = dev, 2011 = platform e2e, 2012 = here. */
@@ -193,7 +218,7 @@ async function answering(url: string): Promise<boolean> {
  * (`lint:wire-content` refuses a test file that imports it).
  */
 export async function bootOwnedWorld(): Promise<string> {
-  const refusal = liveDatabaseRefusal();
+  const refusal = databaseRefusal();
   if (refusal) throw new Error(refusal);
   const url = `http://localhost:${WIRE_PORT}`;
   mkdirSync(dirname(WIRE_LOG), { recursive: true });
