@@ -12,8 +12,8 @@ data:
   name: lead glaze
   keywords: [glaze, lead]
   appearance: a glossy, honey-amber lead glaze
-  density: 2500
-  specificHeat: 840
+  density: 4500
+  specificHeat: 500
   thermalConductivity: 1.0
   electricalConductivity: 1.0e-9
   hardness: 55

@@ -33,7 +33,7 @@ data:
   density: 1330
   specificHeat: 2800
   thermalConductivity: 0.40
-  electricalConductivity: 0.2
+  electricalConductivity: 0.01
   tastes: [{ type: sweet, amount: 600 }]
   # Steeply answering to warmth, and it barely matters: the water
   # activity sits low enough that the rate is multiplied by almost

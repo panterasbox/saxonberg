@@ -619,15 +619,18 @@ alcohol, is the check); conductivity by Filippov's rule `k = w₁k₁ + w₂k₂
 |---|---|---|---|---|---|
 | 40% | gin, vodka, light and dark rum, tequila, whiskey, blended whisky, grain whisky, brandy | 948 | 3,605 | 0.386 | **19 g** (whisky 40 → 19, brandy 38 → 19) |
 | 42% | grappa | 945 | 3,575 | 0.377 | 20 g (was 42) |
-| 63.5% (filling strength, Scotch Whisky Regulations practice) | new-make, grain new-make | 895 | 3,210 | 0.283 | 30 g (was 45) |
-| 95% | neutral spirit | 811 | 2,570 | 0.180 | **22 g on a 30 ml serving** (`servingKg: 0.0243`; was 45 on 120 ml), G4. W4 greps every reader of its `servingKg` (`MaterialApi.servingKgOf`, `ManualBuild` ~317, the vermouth and compound-gin recipes) and shows each recipe states its own charge; a recipe that takes *one serving* is a stop |
-| 44% · 25% · 11% · 40% | bitters (2 ml dash) · bitter liqueur (30 ml) · aperitivo (30 ml) · orange liqueur (20 ml) | 941 · 1,060 · 1,040 · 1,040 (sugared) | 3,540 · 3,400 · 3,700 · 3,300 | 0.37 · 0.40 · 0.48 · 0.38 | 0.7 g · 5.9 g · 2.6 g · 6.3 g (were 22 · 12 · 6 · 14) |
+| 63.5% (filling strength, Scotch Whisky Regulations practice) | new-make, grain new-make | **903** (W4: 895 corrected — OIML R 22 interpolates 910.9 at 60% and 889.9 at 70%) | 3,215 | 0.282 | 30 g (was 45) |
+| 95% | neutral spirit | 811 | 2,570 | 0.178 | **22 g on a 30 ml serving** (`servingKg: 0.0243`; was 45 on 120 ml), G4. W4 greps every reader of its `servingKg` (`MaterialApi.servingKgOf`, `ManualBuild` ~317, the vermouth and compound-gin recipes) and shows each recipe states its own charge; a recipe that takes *one serving* is a stop |
+| 44% · 25% · 11% · 40% | bitters (2 ml dash) · bitter liqueur (30 ml) · aperitivo (30 ml) · orange liqueur (20 ml) | 941 · 1,060 · 1,040 · 1,040 (sugared) | 3,540 · **3,300** · 3,700 · **2,950** | 0.367 · 0.40 · 0.48 · **0.34** | 0.7 g · 5.9 g · 2.6 g · 6.3 g (were 22 · 12 · 6 · 14) |
 
 Each `servingKg` is restated at the new density so the serving stays its authored volume. The `spirit` kind
 (trade-distilling) carries the 40% row; the `liqueur` kind carries what the four share (the burn, the tags).
 Liqueurs gain `autoignitionTemperature` and `heatOfCombustion` on the shipped spirits' own convention
-(gin 22 MJ/kg at 40%): pro rata to strength, so orange liqueur and bitters take 22, bitter liqueur 14,
-aperitivo 6. ⚠ The shipped spirits' heats are **not** restated: they decide whether a dram lights, and
+(gin 22 MJ/kg at 40%): pro rata to strength, so orange liqueur takes 22, **bitters 24** (44%; W4 corrected the
+22), bitter liqueur 14, aperitivo 6; autoignition is gin's 638 K. ⚠ W4: the liqueurs' heat capacity is by
+mass-weighted mixing of ethanol 2,440, sucrose 1,250 and water 4,186 J/kg·K at their sugar (orange liqueur
+≈ 24% sucrose by mass → 2,950, not 3,300; bitter liqueur ≈ 20% → 3,300); sugar lowers conductivity (orange
+liqueur 0.34). ⚠ The shipped spirits' heats are **not** restated: they decide whether a dram lights, and
 changing them is a B nobody listed. If the aperitivo at 6 does not catch at the hearth's temperature, that
 is honest (an 11% drink does not flame) and drive 6 uses the orange liqueur, as the requirements do.
 
@@ -635,6 +638,13 @@ is honest (an 11% drink does not flame) and drive 6 uses the orange liqueur, as 
 staged dram (mass, vessel, ice mass, room 293 K) under Cp 3,605 and k 0.386, in a unit test
 (`Thermal.spirit.test.ts`), and writes the temperature here; the drive asserts that number ± the test's
 tolerance, and the test also asserts it differs from the Cp 2,400 answer by more than the tolerance (B2).
+✅ **W4: 280.4 K, one minute in** (`Thermal.spirit.test.ts`, ±0.3 K). Model: the dram alone, 60 ml at
+948 kg/m³ = 0.05688 kg, walled by glass (k 1.0, the same in both runs, so heat capacity is the only
+difference), from 293 K into a 273 K ambient — a glass standing in ice. Its τ is about 61 s (Cp 2,400 gives
+40 s), so the read is taken at one minute: **280.4 K** honest against 277.5 K on the placeholder. ⚠ Not an
+hour: at a dram's τ both read 273 K by then, and a glass that **holds ice** (`CraftVessel.iceKg`) sits at the
+ice's melting point while any is left whatever the spirit's Cp — so the drive stages this model (a dram whose
+ambient is 273 K) and reads at one minute; a real tumbler's body adds its own capacity and its own number.
 
 **F2 — dairy** (Choi & Okos 1986 composition model, as ASHRAE *Handbook—Refrigeration*, "Thermal Properties
 of Foods", uses; composition from USDA FoodData Central): butter (16% water, 81% fat) Cp 2,340, k 0.20,
@@ -642,14 +652,27 @@ of Foods", uses; composition from USDA FoodData Central): butter (16% water, 81%
 its electrical figure; hard cheese (37% water, 25% protein, 33% fat) Cp 2,780, k 0.31, ρ 1,090; soft cheese
 (52% water) Cp 3,110, k 0.38, ρ 1,050; firm curd (58% water) Cp 3,250, k 0.42. The `dairy` kind carries only
 what the dairy **liquids** share.
+✅ **W4, butter and the crock.** Butter takes 305 K and a latent heat of fusion of 53 kJ/kg (ASHRAE's butter
+figure). So below 32 °C it is a SOLID: in the cool creamery a pat holds its shape (drive 7), and butter left
+standing in its crock sets **in** it — the crock is a `CraftVessel`, a container, and the freeze keeps the lump
+in a vessel that holds things — as tallow (320 K) already does. A cook melts it in the pan, where every
+`category: fat` recipe takes it as a pool; by a hot hearth it runs. W0's warning (*"a melting point would have
+it set out of the crock as a lump"*) was a lump IN the crock, not out of it; the one cost is that a bulk
+recipe cannot ladle set butter cold — honest (nobody ladles cold butter), and recorded for the drive: step 7
+and the dairy drive's `pour churn into butter-crock` run while the fresh butter is still on its freezing
+plateau (it banks 53 kJ/kg before it sets, about an hour and a half for the churn's charge in the creamery).
+The dairy harness (`trade-dairying/src/__tests__/rows.ts`) strips `latentHeatOfFusion` (its `J/kg` marshaller
+is not a v1 test unit; no dairy test melts butter).
 
 **F3 — salts and extracts:** alum, copperas — electrical conductivity of a dry ionic crystal, 1e-10 S/m; Cp
-1,400 (hydrated sulfates, CRC). Tannin — its own row: Cp 1,500, k 0.2, 1e-10 S/m (a dry organic powder).
+from the CRC molar heat capacities (alum 693 J/mol·K ÷ 474 g/mol = **1,460**; copperas 394 ÷ 278 = **1,420**);
+densities their own (alum 1,725, copperas 1,895 — copperas carried alum's 1,750). Tannin — its own row: Cp 1,500, k 0.2, 1e-10 S/m (a dry organic powder).
 
 **F4 — rock:** gypsum k 1.3 W/m·K (dense gypsum rock; CRC / Clauser & Huenges 1995); shell (calcite) k 2.2
 (aragonite–calcite range 2–3, the low end for a layered shell).
 
-**F5 — lead finishes:** lead white (basic lead carbonate) ρ 6,700, Cp 320; lead glaze (a lead silicate glass)
+**F5 — lead finishes:** lead white (basic lead carbonate, 2PbCO₃·Pb(OH)₂) ρ **6,140** (CRC; W4 corrected the
+6,700, which is nearer cerussite), Cp 320 — on both `lead-white` and `lead-white-flake`; lead glaze (a lead silicate glass)
 ρ 4,500, Cp 500 (CRC; Scholze, *Glass*).
 
 **F6 — the hardness and toughness floor of 1** (58 rows). Mohs for minerals, a Mohs-equivalent for soft
@@ -659,6 +682,16 @@ beeswax 1 → 0.5 hardness; enamel 5; sand 7 (quartz) with toughness 1 as loose 
 dough, flour < 1. ⚠ If `Solidity`'s scale has no value below 1 or `isSentinel` bans a fraction, the soft rows
 keep 1 and are listed in the slate as *soft matter the scale cannot say* — a recorded limit, not a silent
 stand-in.
+✅ **W4 — the premise was wrong, re-planned in place.** `Solidity.hardness` is indentation hardness in **MPa**
+and toughness **MJ/m³** (shipped anchors: muscle 2 / 3, oak 40 / 60, bone 100 / 6, enamel 300, granite 200,
+glass 550, iron 350), not Mohs, and `isSentinel` bans only 0 — fractions are legal. So: beeswax (3) and
+enamel (300) were never on the floor; and **sand stays 1 / 1** — the readers (`Deposit.hardnessOf` prices a
+heading's carve cost, `OpenWorking`, the weapon response) read the **bulk** aggregate, which a spade meets as
+loose grain, and quartz's grain hardness would price sand above granite. Written: the eleven muscle cuts and
+`tissue/flesh` take the muscle anchor, 2 / 3 (flesh is the same tissue). **Kept at 1, for the slate** (no
+sourced figure on the game's MPa scale; each wants a measured indentation value): peat, loam, tidal mud, the
+flours, the doughs, saffron, woad, paper, sawdust, the retted fibers, black pudding, sausage, cane stalk, the
+kok-saghyz root, animal fat, leaf fat, organ, raw sugar.
 
 **F7 — finishes that burn** (X2): varnish (a drying oil and resin in turpentine), oil paint and printing ink
 (linseed vehicles) take linseed oil's shipped `heatOfCombustion` and `autoignitionTemperature` scaled by

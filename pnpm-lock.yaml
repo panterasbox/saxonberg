@@ -1820,6 +1820,9 @@ importers:
       '@saxonberg/content-species-and-names':
         specifier: workspace:*
         version: link:../species-and-names
+      '@saxonberg/content-trade-tanning':
+        specifier: workspace:*
+        version: link:../trade-tanning
       '@saxonberg/content-water':
         specifier: workspace:*
         version: link:../water

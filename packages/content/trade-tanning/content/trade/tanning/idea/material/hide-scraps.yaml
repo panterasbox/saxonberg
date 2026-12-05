@@ -11,4 +11,6 @@ data:
   density: 1100
   specificHeat: 3200
   thermalConductivity: 0.4
+  spoilActivationEnergy: 70000
+  waterActivity: 0.98
   tags: [tissue, animal, collagen, hide-scraps, organic, once-living]

@@ -23,17 +23,17 @@ data:
   name: new-make spirit
   keywords: [new-make, "new make", spirit, newmake]
   appearance: "a raw, water-clear spirit, hot and grain-sweet"
-  density: 935
-  # One serving, kg (the unit of its label and its dose): one 60 ml measure at 935 kg/m³.
-  servingKg: 0.0561
-  thermalConductivity: 0.17
-  specificHeat: 2400
+  density: 903
+  # One serving, kg (the unit of its label and its dose): one 60 ml measure at 903 kg/m³.
+  servingKg: 0.05418
+  thermalConductivity: 0.282
+  specificHeat: 3215
   # ⚠ The alcohol dose is the MATERIAL's and names nobody in the harm
   # ledger: being strong is what new-make IS. The methanol a bad cut
   # carries is per-instance, on the payload, and that one does name the
   # hand that kept it.
   toxicity:
-    - { type: alcohol, amount: 45 }
+    - { type: alcohol, amount: 30 }
   tags: ["liquid", "beverage", "drinkable", "alcoholic", "spirit", "new-make"]
   autoignitionTemperature: 636
   heatOfCombustion: 27

@@ -9,9 +9,9 @@ data:
   name: "soft cheese"
   keywords: [cheese, "soft cheese"]
   appearance: pale, with a bloomed rind
-  density: 1030
-  specificHeat: 3900
-  thermalConductivity: 0.5
+  density: 1050
+  specificHeat: 3110
+  thermalConductivity: 0.38
   electricalConductivity: 0.4
   nutrients: ["fat", "protein", "sugar", "water"]
   nutrientAmounts: { fat: 240000, protein: 200000, sugar: 10000, water: 500000 }

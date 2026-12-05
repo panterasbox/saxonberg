@@ -31,4 +31,5 @@ data:
   nutrientAmounts:
     sugar: 16000
     water: 3500
+  electricalConductivity: 0.05
   tags: ["honey", "sweetener", "food", "edible"]

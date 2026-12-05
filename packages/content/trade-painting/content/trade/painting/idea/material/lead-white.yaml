@@ -4,8 +4,8 @@ data:
   name: lead white
   keywords: ["lead white", "white lead", flake, pigment]
   appearance: a heavy, brilliant white powder
-  density: 6500
-  specificHeat: 800
+  density: 6140
+  specificHeat: 320
   thermalConductivity: 0.3
 
   tags: [granular, solid, pigment, lead, toxic]

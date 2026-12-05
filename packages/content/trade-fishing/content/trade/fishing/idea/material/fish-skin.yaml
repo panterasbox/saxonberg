@@ -11,4 +11,6 @@ data:
   density: 1050
   specificHeat: 3300
   thermalConductivity: 0.4
+  spoilActivationEnergy: 70000
+  waterActivity: 0.98
   tags: [tissue, animal, collagen, fish-skin, organic, once-living]

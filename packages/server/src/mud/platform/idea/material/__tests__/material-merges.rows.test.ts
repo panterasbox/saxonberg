@@ -109,7 +109,7 @@ const M = "/platform/idea/material/";
 describe("idea-rows W3: rows on the class that is true of them", () => {
   beforeAll(() => {
     installV1QuantityMarshallers();
-    for (const unit of ["J/kg", "MJ/kg", "S/m", "J/mol"] as Unit[]) {
+    for (const unit of ["J/kg", "MJ/kg", "S/m"] as Unit[]) {
       registerMarshallerForTest(() => {
         const q = new QuantityMarshaller<typeof unit>();
         (q as unknown as { unit: Unit }).unit = unit;
@@ -168,7 +168,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
     expect(uranium).toBeInstanceOf(ElementalMetal);
   });
 
-  it("⭐ butter is a Fat: it can melt, burn and go rancid (its melting point is W4's figure)", async () => {
+  it("⭐ butter is a Fat: it melts at its own point (F2: milk fat's final melt, 305 K), burns and can go rancid", async () => {
     const butter = await row(
       "trade-dairying/content/trade/dairying/idea/material/butter.yaml",
       M + "Fat",
@@ -177,10 +177,10 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
     expect(MixinApi.hasCombustion(butter)).toBe(true);
     expect(MixinApi.hasPerishability(butter)).toBe(true);
     expect(MixinApi.hasEdibility(butter)).toBe(true);
-    // Fusion answers by its figure: a melting point set, read back.
+    // Fusion answers by its figure — the row's own (idea-rows W4, F2).
     if (MixinApi.hasFusion(butter)) {
-      butter.setMeltingPoint(Quantity.of(305, "K"));
       expect(butter.getMeltingPoint().rawValue()).toBe(305);
+      expect(butter.getLatentHeatOfFusion().rawValue()).toBeGreaterThan(0);
     }
   });
 
@@ -223,7 +223,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
     );
   });
 
-  it("⭐ a liqueur is a Spirit (its heat of combustion is W4's figure, F1)", async () => {
+  it("⭐ a liqueur is a Spirit and burns by its figure (F1: heat pro rata to strength)", async () => {
     for (const name of [
       "orange-liqueur",
       "bitters",
@@ -235,15 +235,35 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
         M + "Spirit",
       );
       expect(MixinApi.hasCombustion(l)).toBe(true);
+      expect(isFuel(l)).toBe(true);
     }
   });
 
-  it("⭐ raw skin is a Hide and can spoil (its spoil figures are W4's, F8); leather cannot", async () => {
+  it("⭐ varnish, oil paint and printing ink burn by their oil's share (F7); glaze slip and gesso do not", async () => {
+    for (const rel of [
+      "trade-painting/content/trade/painting/idea/material/varnish.yaml",
+      "trade-painting/content/trade/painting/idea/material/paint.yaml",
+      "trade-printing/content/trade/printing/idea/material/printing-ink.yaml",
+    ]) {
+      expect(isFuel(await row(rel, M + "Finish"))).toBe(true);
+    }
+    for (const rel of [
+      "base-library/content/stuff/idea/material/glaze/lead.yaml",
+      "trade-painting/content/trade/painting/idea/material/gesso.yaml",
+    ]) {
+      expect(isFuel(await row(rel, M + "Finish"))).toBe(false);
+    }
+  });
+
+  it("⭐ raw skin is a Hide and spoils by rawhide's figures (F8); leather cannot", async () => {
     for (const rel of [
       "trade-fishing/content/trade/fishing/idea/material/fish-skin.yaml",
       "trade-tanning/content/trade/tanning/idea/material/hide-scraps.yaml",
     ]) {
       expect(MixinApi.hasPerishability(await row(rel, M + "Hide"))).toBe(true);
+      // `Freshness.isPerishable` = the capability and an activation energy above 0.
+      expect(parseRow(rel).data.spoilActivationEnergy).toBe(70000);
+      expect(parseRow(rel).data.waterActivity).toBe(0.98);
     }
     const leather = await row(
       "base-library/content/stuff/idea/material/organic/leather.yaml",

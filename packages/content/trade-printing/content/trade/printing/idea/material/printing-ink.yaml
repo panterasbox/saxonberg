@@ -10,4 +10,6 @@ data:
   specificHeat: 2000
   thermalConductivity: 0.2
   meltingPoint: 250
+  heatOfCombustion: 23.4
+  autoignitionTemperature: 616
   tags: [liquid, ink, oil]

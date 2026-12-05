@@ -10,9 +10,9 @@ data:
   name: "hard cheese"
   keywords: [cheese, "hard cheese"]
   appearance: pale gold, close-textured
-  density: 1030
-  specificHeat: 3900
-  thermalConductivity: 0.5
+  density: 1090
+  specificHeat: 2780
+  thermalConductivity: 0.31
   electricalConductivity: 0.4
   nutrients: ["fat", "protein", "sugar", "water"]
   nutrientAmounts: { fat: 330000, protein: 250000, sugar: 5000, water: 380000 }

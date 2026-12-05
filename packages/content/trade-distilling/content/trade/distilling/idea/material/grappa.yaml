@@ -11,10 +11,10 @@ data:
   density: 945
   # One serving, kg (the unit of its label and its dose): one 60 ml measure at 945 kg/m³.
   servingKg: 0.0567
-  thermalConductivity: 0.17
-  specificHeat: 2450
+  thermalConductivity: 0.377
+  specificHeat: 3575
   toxicity:
-    - { type: alcohol, amount: 42 }
+    - { type: alcohol, amount: 20 }
   tags: ["liquid", "beverage", "drinkable", "alcoholic", "spirit", "grappa"]
   autoignitionTemperature: 638
   heatOfCombustion: 26

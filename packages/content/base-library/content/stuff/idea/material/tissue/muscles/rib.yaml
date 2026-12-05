@@ -14,8 +14,8 @@ data:
   density: 1060
   specificHeat: 3500
   thermalConductivity: 0.4
-  hardness: 1
-  toughness: 1
+  hardness: 2
+  toughness: 3
   electricalConductivity: 0.2
   waterAbsorptionCapacity: 25
   tastes: [{ type: umami, amount: 2 }]

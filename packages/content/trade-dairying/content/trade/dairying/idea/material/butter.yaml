@@ -2,10 +2,13 @@
 # the `fat` tag, so every recipe that takes `category: fat` fries in it
 # with nothing edited (the kitchen takes dairy by category — D15).
 #
-# ⚠ Authors no spoilage constants and no melting point. A pound of butter
-# goes rancid slowly enough that the game does not model it, and butter is
-# kept as soft stock in a crock — a melting point would have it set out of
-# the crock as a lump.
+# ⭐ Its own figures (idea-rows F2; Choi & Okos composition model, 16%
+# water, 81% fat): it melts at milk fat's final melt, 305 K (32 °C). Below
+# that it is a solid — a pat holds its shape in the cool creamery, and what
+# is left standing in a crock sets in it, as tallow does; a cook melts it in
+# the pan, where every `category: fat` recipe takes it as a pool. By a hot
+# hearth it runs. ⚠ Still authors no spoilage constants: a pound of butter
+# goes rancid slowly enough that the game does not model it.
 class: /platform/idea/material/Fat
 data:
   smells: [{ aroma: /base-library/aromas/milk/butter, strength: 200 }]
@@ -14,9 +17,11 @@ data:
   keywords: [butter]
   appearance: pale gold and close-grained
   density: 911
-  specificHeat: 2000
-  thermalConductivity: 0.5
+  specificHeat: 2340
+  thermalConductivity: 0.2
   electricalConductivity: 0.4
   nutrients: ["fat", "protein", "water"]
   nutrientAmounts: { fat: 820000, protein: 8000, water: 160000 }
+  meltingPoint: 305
+  latentHeatOfFusion: 53000
   tags: ["food", "dairy", "fat", "cooking-fat", "butter"]
