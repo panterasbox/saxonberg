@@ -18,3 +18,5 @@ data:
   longDescription: >-
     A grey, unsteady likeness of a person, thin as breath on glass — the
     shape of somebody who has not yet found their way back.
+  # ⭐ A mind with no body to feed it (mind D2): nothing slows its recovery.
+  mind: []

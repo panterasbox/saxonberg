@@ -3,9 +3,9 @@
 # lightly — a footstep wakes it. Every mammal species row extends it and
 # states only what differs.
 #
-# ABSTRACT: a kind, not a thing. Nothing clones it. Sleep fields only.
+# ABSTRACT: a kind, not a thing. Nothing clones it. Sleep fields only; its mind is the animal kind's.
 abstract: true
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/animal
 data:
   sleepNeed: 10
   sleepBout: 2

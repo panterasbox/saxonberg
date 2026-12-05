@@ -2,9 +2,9 @@
 # hours a day in half-hour rests, holding station rather than lying down,
 # lightly.
 #
-# ABSTRACT: a kind, not a thing. Nothing clones it. Sleep fields only.
+# ABSTRACT: a kind, not a thing. Nothing clones it. Sleep fields only; its mind is the animal kind's.
 abstract: true
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/animal
 data:
   sleepBout: 0.5
   sleepsStanding: true

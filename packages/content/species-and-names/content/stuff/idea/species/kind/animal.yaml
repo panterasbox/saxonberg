@@ -1,0 +1,11 @@
+# ⭐ The ANIMAL kind — what every animal and every person shares (mind D2):
+# a mind, fed by the body. The five root kinds (mammal, bird, fish,
+# amphibian, arthropod) extend it, so every animal and people inherits it;
+# a plant or a fungus states nothing and has no mind.
+#
+# ABSTRACT: a kind, not a thing. Nothing clones it.
+abstract: true
+class: /platform/idea/species/Species
+data:
+  # The body states that slow equanimity's recovery while they last.
+  mind: [hunger, thirst, tiredness, pain, cold, filth]

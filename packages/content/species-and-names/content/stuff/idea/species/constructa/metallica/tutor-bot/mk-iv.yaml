@@ -18,3 +18,5 @@ data:
   reproductiveMode: manufactured
   lifespanMax: 100
   circadianBand: aperiodic
+  # ⭐ A mind with no body to feed it (mind D2): nothing slows its recovery.
+  mind: []
