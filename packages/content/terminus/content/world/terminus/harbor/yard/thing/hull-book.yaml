@@ -20,7 +20,6 @@ data:
     pages down, a page for each hull on the stocks with her price written
     at the head of it and a space below for her name and her owner's.
   _materialPath: /stuff/idea/material/organic/leather
-  fixedInPlace: true
   mass: 3
   quay: /world/terminus/harbor/yard/quay
   hulls:

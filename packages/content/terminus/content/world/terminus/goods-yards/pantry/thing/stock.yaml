@@ -9,7 +9,6 @@ data:
   register: definite
   longDescription: "Sacks on a pallet under a tarp: salt, coffee."
   discipline: scrum
-  staffingPolicy: self-service
   serverPositionKeys: []
   businessPath: /world/terminus/goods-yards/pantry/idea/outfit
   # ⭐ The producer names its lines (the scan sweep's review, 2026-10-15):

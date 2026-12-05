@@ -345,10 +345,15 @@ The gated forwarding pair (the `ProvenanceApi`↔`ProvenanceLogic` shape):
    a craft; open-ness is the switch (the pantry-chest pull, honestly);
    a non-Sealable room container counts always-open; containers
    carried by *other* agents are never descended into. Partition into
-   tools / graded bulk bottles / **item candidates** (Material-bearing
-   Tangibles that are raw matter — never a tool, crafted gear, a
-   container, a bottle, or anything living: the anvil never feeds the
-   forge).
+   tools / graded bulk bottles / **parts** (a made, non-bulk good — a
+   `Part` such as an axe head, the pool a billed slot draws from) /
+   **item candidates** (Material-bearing Tangibles that are raw matter —
+   never a tool, crafted gear, a container, a bottle, or anything living:
+   the anvil never feeds the forge). ⭐ Since thing-rows a part is a
+   `Part`, not a `Tool` stating `capabilities: []`: it is gathered as a
+   part, never into the tool pool and never as stock. A `Lump` (field
+   stone, slag, bone, marl) is not `Crafted`, so it is stock; a `Fuel` is
+   `Graded`, not `Crafted`, so it is stock as before.
 4. **Match input slots** — dispatched per slot on `kind`. Bulk: a
    bottle whose `Material` carries the `category` tag, `grade ≥
    minGrade`, available litres ≥ `measureL`, per-bottle claims
@@ -396,7 +401,10 @@ The gated forwarding pair (the `ProvenanceApi`↔`ProvenanceLogic` shape):
     matched units, destructed when fully drawn; a discrete Tangible
     destructed whole — its chattel id released by the shipped
     `onDestruct` path). Short debits throw (conservation breach).
-12. **Wear tools** — each matched tool `.wear()` (Law 2).
+12. **Wear tools** — each matched tool `.wear()` (Law 2), then takes
+    its own act of the use, `Tooled.afterUse()` (a `ToolMixin` `@hook`,
+    default nothing). `KitchenTool` answers it with a film of grease: a
+    used kitchen tool is a dirty one (thing-rows).
 13. **The evidence tail** — `recordCraftEvidence` (see the knowledge
     ladder): an advancement deed for the maker + the known-of claim
     for watching agents, iff the recipe authors a `discipline`.
@@ -442,7 +450,7 @@ still deferred — not faked.
 > `AssembledWeapon`, `AssembledLauncher`, `AssembledGarment`, `Cask`
 > (a `Vat` of staves), `Lantern` (a `Lamp` with panes), `AssembledChair`,
 > the generic `Assembly`, and two pack ones — and the broad family
-> (`Tool`, `Vat`, `Lamp`, `Chair`, `Receptacle`) stays as it was. The
+> (`Tool`, `Vat`, `Lamp`, `Furniture`, `Receptacle`) stays as it was. The
 > first cut put it on the families as "vacuous for a one-input thing",
 > and every caller grew an `isAssembly()` guard to re-narrow the host
 > set: the tell that the host is wrong ([antipatterns.md § a mixin composed on a
@@ -587,7 +595,7 @@ narrow on; a verb string on a request is a dispatch nobody can see. Now:
 | rive | `RivableMixin.rivePlanFor({actor, froe, into})` | `Bole`, `Billet` | forestry `rive` (`requires: RivableMixin`) |
 | butcher | `ButcherableMixin.butcherPlanFor(actor, lines)` — the carcass ledger; the default is the body with no ledger, spent at once | `Corpse` | cooking `butcher` |
 | groove · scrape |X (methods — one host) | water `IceSheet` | trade-ice |
-| scribe · snap · groze | `Sheet.scribePlan` · `snapPlan` · `grozePlan` (methods — one host) | glass `Sheet` | trade-glass |
+| scribe · snap · groze | `GlassSheet.scribePlan` · `snapPlan` · `grozePlan` (methods — one host) | glass `GlassSheet` | trade-glass |
 
 `CutRequest` carries `part` (a word naming part of the target — `cut hole`,
 `cut marked` on the ice underfoot), never the raw typed text. **The line:**
@@ -1012,6 +1020,10 @@ barge-in `cancel` mid-step leaves partial matter standing.
   form is deleted: one view, one word.)
 - **`stir <vessel>`** — record the mix method on the build (the vessel
   names it: a shaker shakes).
+- ⭐ **A step's instrument takes the use too.** A controller passes the
+  tool it worked with as `BuildStepOptions.instrument`; `ManualBuildStep`
+  calls its `afterUse()` at completion, so `muddle` leaves the muddler
+  greasy (thing-rows). A cancelled step dirties nothing.
 - **`strain [<vessel>] into <glass>`** — the **terminal mint**.
 - **`garnish <glass> with <garnish>`** — the finishing flourish.
 
@@ -1212,10 +1224,10 @@ homed by what they *are*:
   (`Crafted(Thermal(Bulkable(Container(Good))))` since
   libations, `getLong()` appends the verdict), `Menu`, `GradedReceptacle`
   (`BrandedMixin(GradedMixin(BulkableMixin(Good)))`) and over it
-  `Bottle` (the stock vessel — [retail.md](./retail.md)), `Crate`,
-  `CocktailShaker` (the build vessel), `NeonSign`, `TipJar`. ⭐ A class
+  `Package` (the stock vessel — [retail.md](./retail.md)), `Crate`,
+  `NeonSign`, `TipJar`. ⭐ A class
   named for ONE trade's fixture ships in that trade's pack, not here —
-  `GlassRack` is hospitality's, `CookPot` cooking's, `SpiritBottle`
+  `GlassRack` and `CocktailShaker` (the build vessel) are hospitality's, `CookPot` cooking's, `SpiritBottle`
   and `Still` distilling's. See [content-packs.md](./content-packs.md) § *Where a class lives*.
 - **Singleton** → `obj/`: `RecipeCatalogue`.
 - **Recipes** live where the trade that introduces them lives (content

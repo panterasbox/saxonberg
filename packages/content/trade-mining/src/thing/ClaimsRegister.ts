@@ -52,6 +52,9 @@ export type StakeDone =
 export type StakePlan = ActPlan<undefined, StakeDone, StakeRefusal>;
 
 export default class ClaimsRegister extends Thing {
+  // The counter the claims are kept at (thing-rows D10).
+  public override fixedInPlace = true;
+
   /**
    * ⭐ The counter affords `stake` to whoever is in the room — the
    * content-affords-the-verb rule. A mine's acts are conferred by the

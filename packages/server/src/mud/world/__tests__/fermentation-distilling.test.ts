@@ -175,7 +175,9 @@ describe('the still recipes (real rows)', () => {
       expect(data.fuelCapacityKg, row).toBeGreaterThan(0);
       expect(data.maxBurnPowerW, row).toBeGreaterThan(0);
       expect(data.burnTemperatureK, row).toBeGreaterThan(351);
-      expect(data.interiorBulk, row).toBe(true);
+      // A still holds bulk by its class default (thing-rows W8), so the
+      // row states no `interiorBulk` line, and must not turn it off.
+      expect(data.interiorBulk, row).not.toBe(false);
     }
   });
 

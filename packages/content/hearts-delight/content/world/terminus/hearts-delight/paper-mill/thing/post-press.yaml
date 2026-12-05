@@ -11,7 +11,6 @@ data:
     thick woollen felt laid on its bed for the wet sheets.
   _materialPath: /stuff/idea/material/wood/oak
   mass: 200
-  fixedInPlace: true
   placements: [/platform/placements/on]
   newtonsPerTurn: 2000
   maxTurns: 6

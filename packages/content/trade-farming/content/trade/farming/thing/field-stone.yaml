@@ -6,7 +6,7 @@
 # stacked at the edge because there was nowhere else to put them. Zero
 # waste, and the fencing a holding needs anyway comes out of the job it
 # already had to do.
-class: /platform/thing/Provision
+class: /platform/thing/Lump
 data:
   shortDescription: heap of field stone
   keywords: [stone, stones, field-stone, rubble, heap, field]

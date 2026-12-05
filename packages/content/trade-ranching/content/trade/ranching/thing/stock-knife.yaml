@@ -2,13 +2,11 @@
 # herdsman keeps for the jobs a farm does with its own hands: cutting the
 # bull calves, trimming a hoof, opening a sack. What `operate <calf> for
 # castration with knife` asks for: a `cutting` tool, nothing a surgeon has.
-class: /platform/thing/Tool
+extends: /stuff/thing/edge-tool
 data:
   shortDescription: stockman's knife
   keywords: [knife, "stock knife", "stockman's knife", blade]
   longDescription: |
     A short, hooked blade in a horn handle worn smooth, its edge kept keen and its point kept clean. It has cut more bull calves than bread.
   _materialPath: /stuff/idea/material/alloy/steel
-  capabilities: ["cutting"]
-  epoch: medieval
   mass: 0.15

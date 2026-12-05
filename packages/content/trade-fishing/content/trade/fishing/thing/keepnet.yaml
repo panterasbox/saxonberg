@@ -4,7 +4,7 @@
 # lies in and respiration reads the vessel a body is inside. `pull` it
 # and take them home — or open it and let them go. Keep or kill is
 # yours now, not the clock's.
-class: /trade/fishing/thing/Trap
+class: /trade/fishing/thing/FishTrap
 data:
   keywords: [keepnet, keep-net, net-bag]
   primaryKeyword: keepnet

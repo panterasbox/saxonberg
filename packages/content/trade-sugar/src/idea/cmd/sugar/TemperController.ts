@@ -1,6 +1,6 @@
 /**
  * TemperController — `temper <copper> with <lime>`: one lump of lime into
- * the liquor. ⭐ The copper decides (`Copper.temper`); this verb only binds
+ * the liquor. ⭐ The copper decides (`SugarCopper.temper`); this verb only binds
  * the two things and says what happened. Tempered once and skimmed, the
  * liquor grains clean; never tempered, it will not grain at all.
  */
@@ -10,7 +10,7 @@ import type { CommandContext, CommandModel } from '@saxonberg/server/mud/api/com
 import type { MqlOneResult } from '@saxonberg/server/mud/api/mql';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
-import Copper, { type SugarRefusalReason } from '../../../thing/Copper';
+import SugarCopper, { type SugarRefusalReason } from '../../../thing/SugarCopper';
 
 const TOPIC = 'act.deed';
 
@@ -19,12 +19,12 @@ interface TemperModel extends CommandModel {
   lime?: MqlOneResult;
 }
 
-/** Lime into the liquor — the copper decides (`Copper.temper`); these are the words. */
+/** Lime into the liquor — the copper decides (`SugarCopper.temper`); these are the words. */
 export default class TemperController extends CommandController<TemperModel> {
   execute(model: TemperModel, context: CommandContext): void {
     const actor = context.commandGiver;
     const copper = model.copper?.stuff ?? null;
-    if (!(copper instanceof Copper)) {
+    if (!(copper instanceof SugarCopper)) {
       return this.refuse(context, TOPIC, 'You can only temper a sugar copper.', 'not-a-copper');
     }
     const lime = model.lime?.stuff ?? null;

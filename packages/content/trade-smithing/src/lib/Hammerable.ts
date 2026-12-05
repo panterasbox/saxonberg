@@ -22,7 +22,7 @@
  * A protocol mixin (controller-liquidity Appendix B): `HammerController`
  * hands the bound striker and anvil to {@link Hammerable.hammerPlanFor} and
  * words the plan; it no longer asks what kind of thing it is holding. The
- * hosts are the smithing pack's `Stock` (every ingot, bar, pig and blank the
+ * hosts are the smithing pack's `BarStock` (every ingot, bar, pig and blank the
  * metal chain ships) and the smelting pack's `Bloom`.
  */
 

@@ -17,7 +17,6 @@
     "@saxonberg/content-trade-fishing": "workspace:*",
     "@saxonberg/content-trade-forestry": "workspace:*",
     "@saxonberg/content-trade-milling": "workspace:*",
-    "@saxonberg/content-trade-quarrying": "workspace:*",
     "@saxonberg/content-trade-ranching": "workspace:*",
     "@saxonberg/content-trade-rubber": "workspace:*",
     "@saxonberg/content-trade-smelting": "workspace:*",

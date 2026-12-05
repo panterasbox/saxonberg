@@ -39,7 +39,7 @@ import { MaterialApi } from '@saxonberg/server/mud/api/material';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
-import Lump from './Lump';
+import Lump from '@saxonberg/server/mud/platform/thing/Lump';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { PersistableApi } from '@saxonberg/server/mud/api/persistable';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';

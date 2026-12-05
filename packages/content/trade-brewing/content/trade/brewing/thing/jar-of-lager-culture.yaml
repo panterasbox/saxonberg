@@ -1,12 +1,9 @@
 # The lager culture jar — the cold strain, kept in the cold store
 # (D14): the lager line exists exactly as long as this stays alive.
-class: /platform/thing/Vat
+extends: /stuff/thing/culture-jar
 data:
   shortDescription: jar of lager culture
   keywords: [jar, culture, "lager culture", lager]
   longDescription: A wired glass jar of pale sediment, beaded with cellar damp.
-  category: culture-jar
-  interiorBulk: true
-  interiorCapacity: 2
   interiorMaterial: /trade/brewing/idea/material/lager-lees
   interiorAmount: 1

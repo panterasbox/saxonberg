@@ -159,4 +159,45 @@ describe('rows:diff', () => {
     const y = { '/r': { class: 'c', data: {}, chain: [], abstract: true as const } };
     expect(diffDumps(x, y).failures).toEqual(['/r · (abstract): false → true']);
   });
+  it('⭐ a stated change must equal the reported detail', () => {
+    const x = { '/r': { class: '/old/A', data: {}, chain: [] } };
+    const y = { '/r': { class: '/new/B', data: {}, chain: [] } };
+    expect(
+      diffDumps(x, y, [{ row: '/r', field: '(class)', change: '/old/A → /new/B' }]).failures,
+    ).toEqual([]);
+    expect(
+      diffDumps(x, y, [{ row: '/r', field: '(class)', change: '/old/A → /new/C' }]).failures,
+    ).toEqual([
+      '/r · (class): /old/A → /new/B',
+      'allowed but did not occur: /r · (class) (change: /old/A → /new/C)',
+    ]);
+  });
+});
+
+describe('rows:diff --class-map', () => {
+  const x = {
+    '/r': { class: '/old/A', data: { n: 1 }, chain: [] },
+    '/s': { class: '/kept/K', data: {}, chain: [] },
+  };
+  const y = {
+    '/r': { class: '/new/B', data: { n: 1 }, chain: [] },
+    '/s': { class: '/kept/K', data: {}, chain: [] },
+  };
+
+  it('⭐ a mapped class is no difference', () => {
+    expect(diffDumps(x, y).failures).toEqual(['/r · (class): /old/A → /new/B']);
+    expect(diffDumps(x, y, [], { '/old/A': '/new/B' }).failures).toEqual([]);
+  });
+
+  it('a row mapped to the wrong class still differs, from the mapped class', () => {
+    expect(diffDumps(x, y, [], { '/old/A': '/new/C' }).failures).toEqual([
+      '/r · (class): /new/C → /new/B',
+    ]);
+  });
+
+  it('⚠ a map entry no row uses fails, so the map cannot rot', () => {
+    expect(diffDumps(x, y, [], { '/old/A': '/new/B', '/gone/G': '/new/H' }).failures).toEqual([
+      'class map entry no row uses: /gone/G → /new/H',
+    ]);
+  });
 });

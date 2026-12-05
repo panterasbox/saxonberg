@@ -6,9 +6,9 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { brain } from '../behavior/refines';
-import type Copper from '../thing/Copper';
+import type SugarCopper from '../thing/SugarCopper';
 
-const copper = {} as Copper;
+const copper = {} as SugarCopper;
 const base = {
   copper,
   onFire: false,

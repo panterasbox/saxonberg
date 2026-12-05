@@ -35,6 +35,5 @@ data:
   # trade does, and inventing a material row to satisfy a field would be
   # worse than omitting it.
   mass: 900
-  interiorBulk: true
   interiorCapacity: 60
   open: true

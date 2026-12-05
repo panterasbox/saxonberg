@@ -44,6 +44,7 @@ import { PersistableMixin } from '../../../lib/persistence/Persistable';
 import { ContainableMixin } from '../../../lib/spatial/Containable';
 import { Idea } from '../../../lib/stuff/Idea';
 import { makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
+import { Quantity } from '../../../lib/quantity';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 
 /** The warren row every authored ship names (zone-instancing D12). */
@@ -125,12 +126,12 @@ function installStore(): void {
     props: [GEAR, TENDER],
     details: { sea: { keywords: ['sea'], description: 'Below the rail, the water.' } },
   });
-  add(GEAR, '/platform/thing/Thing', { shortDescription: 'a coil of gear' });
+  add(GEAR, '/platform/thing/Good', { shortDescription: 'a coil of gear' });
   // A piece of her gear that holds gear of its own (a dinghy and its oars).
   add(TENDER, '/platform/thing/Icebox', { shortDescription: 'a tender', props: [OAR] });
-  add(OAR, '/platform/thing/Thing', { shortDescription: 'an oar' });
+  add(OAR, '/platform/thing/Good', { shortDescription: 'an oar' });
   add(HOLD, '/platform/place/Hold', { coords: { x: 0, y: 0, z: -1 }, shortDescription: 'fish hold', floorM: 0.3, exits: { up: { destination: DECK } } });
-  add(CRATE, '/platform/thing/Thing', { shortDescription: 'a crate' });
+  add(CRATE, '/platform/thing/Good', { shortDescription: 'a crate' });
   add(LANDING, '/platform/place/Locale', { shortDescription: 'a landing', props: [BOLLARD] });
   add(BOLLARD, '/platform/thing/Bollard', { shortDescription: 'a bollard', fixedInPlace: true });
   // An authored ship: one row, her rooms rows of their own under her extent,
@@ -372,6 +373,20 @@ describe('ShipWarren — ships from a kind (harbors B1)', () => {
     back = (await ExpanseApi.standUpCraft(`${KIND}/g1`)) as unknown as Ship;
     deck2 = await deckOf(back);
     expect(gearOf(deck2)).toHaveLength(0);
+  });
+
+  it('⭐ thing-rows D10: a bare Thing on her deck is part of her, never cargo; a crate is', async () => {
+    const ship = await mint('c1');
+    const deck = await deckOf(ship);
+    const before = await ship.cargoKg();
+    const cleat = makeStuffAtPath(() => new Thing(), '/test/ship/cleat');
+    cleat.setMass(Quantity.of(50, 'kg'));
+    ContainmentApi.move(cleat, deck);
+    expect(await ship.cargoKg()).toBe(before);
+    const crate = await StuffApi.clone<Stuff & Containable>(CRATE);
+    (crate as unknown as Thing).setMass(Quantity.of(50, 'kg'));
+    ContainmentApi.move(crate, deck);
+    expect(await ship.cargoKg()).toBe(before + 50);
   });
 
   it('⭐ what her gear holds is gear: the tender\'s oar is never stowed below (drive, 2026-11-04)', async () => {

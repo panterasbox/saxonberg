@@ -49,6 +49,7 @@ import type { Slottable } from '../slot/Slottable';
 import type { Slotted, SlotSpec } from '../slot/Slotted';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
+import { CommandApi } from '../../api/command';
 import { SlottedMixin } from '../slot/Slotted';
 
 import type {
@@ -311,6 +312,10 @@ export function AdornableMixin<TBase extends MixinConstructor<Stuff & Container>
       }
       this.fixtureSlots.set(name, f);
       f.setAdornedTo(this as unknown as Stuff & Adornable);
+      // ⭐ Hanging is the other way a thing comes to stand in a room, so the
+      // room's people gain its verbs as a containment move would give them
+      // (a lamp hung where they stand: `light`, `douse`).
+      CommandApi.applyContainmentDelta(f, null, this as unknown as Stuff & Container);
       // ⭐ Mounting is the other way a thing comes to be somewhere, so it
       // derives custody as `ContainmentApi.move` does: an owned good hung
       // here records where it hangs. Nobody calls this by hand.
@@ -332,6 +337,8 @@ export function AdornableMixin<TBase extends MixinConstructor<Stuff & Container>
       }
       if (foundKey === null) return false;
       this.fixtureSlots.delete(foundKey);
+      // …and taking it down takes its verbs away from them again.
+      CommandApi.applyContainmentDelta(f, this as unknown as Stuff & Container, null);
       // Only clear the back-reference if it still points at us.
       if (f.getAdornedTo() === (this as unknown as Stuff & Adornable)) {
         f.setAdornedTo(null);

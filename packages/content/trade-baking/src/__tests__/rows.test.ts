@@ -268,9 +268,15 @@ describe('the rows', () => {
     expect(row(join(BAKING, 'thing', 'dough-trough.yaml')).__class).toBe(
       '/trade/baking/thing/DoughTrough',
     );
-    expect(row(join(BAKING, 'thing', 'starter-crock.yaml')).__class).toBe(
-      '/platform/thing/Vat',
-    );
+    // ⭐ The crock is a `culture-jar` kind row (thing-rows W4); the kind is a `Vat`.
+    const crock = YAML.parse(readFileSync(join(BAKING, 'thing', 'starter-crock.yaml'), 'utf-8')) as {
+      extends?: string;
+    };
+    expect(crock.extends).toBe('/stuff/thing/culture-jar');
+    const kind = YAML.parse(
+      readFileSync(join(PACK, '..', 'generic-objects', 'content', 'stuff', 'thing', 'culture-jar.yaml'), 'utf-8'),
+    ) as { class?: string };
+    expect(kind.class).toBe('/platform/thing/Vat');
   });
 });
 

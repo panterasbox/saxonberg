@@ -15,26 +15,16 @@
 # bottom rung.
 #
 # The slot spec is DATA, not code — the class supplies the capability and the
-# seed supplies the shape, which is why this retrofit needed no `class:`
-# change and therefore no migration of the live per-unit records.
-class: /world/terminus/eternal/duncan-hall/thing/Bed
+# bed kind supplies the shape. ⭐ Its class is `Furniture` since thing-rows
+# W7 (Duncan Hall's own `Bed` folded in): `Furniture` composes every mixin
+# the old class did, so a live per-unit record restores unchanged (D4).
+extends: /stuff/thing/bed
 data:
   shortDescription: narrow bed
   keywords: [bed, narrow]
   longDescription: |
     A university-issue single bed — a steel frame, a thin mattress, a folded blanket squared off at the foot.
   restQuality: 1.5
-  # ⭐ The blankets (sleep D9): kelvin added to the air a body lying here
-  # reads — a quilt is the night's heat. 12, so a sleeper in a shirt sleeps
-  # warm in a room above ~15 °C: a body shivers below ~300 K of air at
-  # 0.5 clo (found by the finalize drive: at 5 a 21 °C room was a cold night).
-  warmth: 12
-  staticSlots:
-    - name: 'lie:1'
-      accepts: SlottableMixin
-      capacity: 1
-      postures: [lie, sit]
-      userFacingDetail: mattress
   details:
     mattress:
       keywords: [mattress, blanket, sheets, bedding]
@@ -42,3 +32,6 @@ data:
     frame:
       keywords: [frame, steel, springs]
       description: A steel frame with a wire base that complains if you move.
+  # ⭐ Loose, as the dorm bed has always been (D8): `Furniture` is fixed in
+  # place, and the taxonomy did not ask for this one to be.
+  fixedInPlace: false

@@ -10,6 +10,5 @@ data:
     A broad desk of scarred oak facing the window, a microphone on a swing
     arm, a worn cue sheet pinned under glass. Whoever sits here sits on the
     avenue.
-  fixedInPlace: true
   _materialPath: /stuff/idea/material/wood/oak
   mass: 60

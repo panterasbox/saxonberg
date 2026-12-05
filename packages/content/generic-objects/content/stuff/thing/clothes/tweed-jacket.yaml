@@ -1,12 +1,10 @@
-class: /platform/thing/equipment/Garment
+extends: /stuff/thing/top
 data:
   shortDescription: worn tweed jacket
   keywords: [jacket, worn, tweed]
   longDescription: >
     A patched tweed jacket with elbow reinforcements, smelling faintly
     of chalk and old books. It wants to stand at the front of a room.
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [torso, arms]
   # Tweed is wool woven heavy — warm because wool conducts badly, not because it is thick.
   _materialPath: /stuff/idea/material/textile/wool
   constructionForm: /platform/fabrics/woven

@@ -29,6 +29,7 @@ import { AddressApi } from '../../api/address';
 import { BankingApi } from '../../api/banking';
 import { CommandLineApi } from '../../api/command-line';
 import type { Container } from '../spatial/Container';
+import type { Placing } from '../spatial/Placing';
 import { Quantity } from '../quantity';
 import type { OffShiftPlacement } from '../employment/Employed';
 import type { LentBehavior } from '../behavior/brain';
@@ -452,7 +453,7 @@ export class NPC extends NPCBase {
     const self = this as unknown as Stuff;
     if (!MixinApi.isThermalRegulation(self) || !MixinApi.isCommandGiver(self) || !MixinApi.isContainer(self)) return false;
     const pegs = this.seatPegs();
-    if (!pegs || !MixinApi.isContainer(pegs)) return false;
+    if (!pegs) return false;
     const pegWord = keywordOf(pegs);
     if (!pegWord) return false;
     const source = `pegs:${pegs.getTemplatePath() ?? ''}`;
@@ -460,7 +461,7 @@ export class NPC extends NPCBase {
     if (budget.shiverW > 0) {
       let best: Stuff | null = null;
       let bestClo = 0;
-      for (const g of pegs.getContents()) {
+      for (const g of pegs.getPlaced()) {
         if (!MixinApi.isWearable(g)) continue;
         const clo = g.getClo().rawValue();
         if (clo > bestClo) {
@@ -483,7 +484,7 @@ export class NPC extends NPCBase {
       const word = piece ? keywordOf(piece) : null;
       if (!piece || !word) return false;
       await self.forceCommand(`remove ${word}`);
-      await self.forceCommand(`put ${word} in ${pegWord}`);
+      await self.forceCommand(`put ${word} from ${pegWord}`);
       this.forgetBorrowed(source, piece);
       return true;
     }
@@ -508,7 +509,7 @@ export class NPC extends NPCBase {
         const word = keywordOf(piece);
         if (!word || !pegWord) continue;
         await self.forceCommand(`remove ${word}`);
-        await self.forceCommand(`put ${word} in ${pegWord}`);
+        await self.forceCommand(`put ${word} from ${pegWord}`);
       }
       const record = { ...(this.seatKit ?? {}) };
       delete record[source];
@@ -612,8 +613,12 @@ export class NPC extends NPCBase {
     return null;
   }
 
-  /** The house's coat pegs for a seat this hand holds (D14), standing in its premises, or null. */
-  private seatPegs(): Stuff | null {
+  /**
+   * The house's coat pegs for a seat this hand holds (D14), standing in its
+   * premises, or null. ⭐ Pegs are a thing coats hang FROM (thing-rows W4),
+   * not a chest they go in: what is on them is what is placed on them.
+   */
+  private seatPegs(): (Stuff & Placing) | null {
     for (const e of this.getActiveEmployments()) {
       const house = StuffApi.findByTemplatePath(e.organizationPath);
       if (!house || !MixinApi.isOrganization(house)) continue;
@@ -621,7 +626,7 @@ export class NPC extends NPCBase {
         if (!seat.pegs) continue;
         try {
           const pegs = StuffApi.findByTemplatePath(seat.pegs);
-          if (pegs && MixinApi.isContainer(pegs)) return pegs;
+          if (pegs && MixinApi.isPlacing(pegs)) return pegs;
         } catch {
           // @quiet the pegs row standing twice is no one peg board — none
         }

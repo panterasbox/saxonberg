@@ -1,0 +1,14 @@
+# ⭐ The PICK kind — a pointed head on a haft that wins ground off a face
+# and strikes a block apart (thing-rows W6): the miner's and the
+# quarryman's.
+#
+# ABSTRACT: a kind, not a thing — every pick row extends it and nothing
+# clones it (lint:instanceable invariants 17 and 18).
+#
+# It states the one line every pick shares: the two capabilities, `winning`
+# (what the ground asks for) and `striking` (what a block asks for). Its
+# make (`bill`), weight and words are each pick's own.
+abstract: true
+class: /platform/thing/Tool
+data:
+  capabilities: [winning, striking]

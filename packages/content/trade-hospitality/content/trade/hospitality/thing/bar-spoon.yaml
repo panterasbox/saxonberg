@@ -1,5 +1,5 @@
 # a bar spoon — a bar tool offering the `bar-spoon` capability.
-class: /platform/thing/Tool
+class: /platform/thing/KitchenTool
 data:
   shortDescription: bar spoon
   keywords: [bar-spoon, spoon, bar]

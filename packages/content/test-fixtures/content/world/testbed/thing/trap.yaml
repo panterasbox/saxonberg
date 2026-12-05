@@ -2,7 +2,7 @@
 # (test-world-lifecycle D2; the commons pressure blade is the exemplar). It
 # trips, it does not kill. A drive re-arms it with the trap's own setter
 # before use. ⚠ TEST-ONLY.
-class: /platform/thing/Trap
+class: /platform/thing/Hazard
 data:
   shortDescription: pressure-plate sweep blade
   keywords: [blade, pressure-plate, sweep, trap]

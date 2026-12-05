@@ -1,6 +1,6 @@
 # A lump of gypsum — the soft white rock under the chalk. Burnt gently it is
 # plaster (ceramics W7); here it is what the hill gives up at −6.5 m.
-class: /trade/quarrying/thing/Lump
+class: /platform/thing/Lump
 data:
   keywords: [gypsum, alabaster, lump, stone]
   shortDescription: lump of gypsum

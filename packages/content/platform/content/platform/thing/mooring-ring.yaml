@@ -9,7 +9,6 @@ data:
     A ring of iron as broad as two hands, leaded into the rock, the stone
     around it scored by years of lines.
   _materialPath: /stuff/idea/material/element/iron
-  fixedInPlace: true
   mass: 20
   # ⭐ Rusted in FACT (decomposition D12): a bloom of rust on the whole —
   # `look` says it, and a wire brush takes it off.

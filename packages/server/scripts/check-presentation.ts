@@ -38,7 +38,18 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'fs';
 import { dirname, join, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import { composesMixin, packSources } from './pack-roots';
+import {
+  composesMixin,
+  effectiveDoc,
+  inheritanceIndex,
+  packSources,
+  type InheritanceIndex,
+} from './pack-roots';
+
+let _inheritIdx: InheritanceIndex | null = null;
+function inheritIdx(): InheritanceIndex {
+  return (_inheritIdx ??= inheritanceIndex());
+}
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SERVER_ROOT, '../..');
@@ -248,10 +259,22 @@ function lint(rows: Row[]): string[] {
     //   longer "catches up" from a description: a pinned word that is
     //   not in the list is a click affordance sending `look <word>` at
     //   nothing. The runtime setter warns; this refuses.
-    const pinned = str(row.data.primaryKeyword);
-    if (pinned) {
-      const pool = Array.isArray(row.data.keywords)
-        ? row.data.keywords.map((k) => str(k).toLowerCase())
+    //   ⭐ Judged on the row's EFFECTIVE data (thing-rows): a kind
+    //   (`abstract: true`) pins the family's click word and each child
+    //   authors the keywords, so the kind is never judged alone — every
+    //   child is, with the kind's pin handed down by `effectiveDoc`.
+    const eff =
+      row.raw.abstract === true
+        ? null
+        : ((
+            effectiveDoc(resolve(REPO_ROOT, row.file), row.raw, inheritIdx()) as {
+              data?: unknown;
+            }
+          ).data ?? {}) as Record<string, unknown>;
+    const pinned = eff ? str(eff.primaryKeyword) : '';
+    if (eff && pinned) {
+      const pool = Array.isArray(eff.keywords)
+        ? eff.keywords.map((k) => str(k).toLowerCase())
         : [];
       if (!pool.includes(pinned.toLowerCase())) {
         failures.push(

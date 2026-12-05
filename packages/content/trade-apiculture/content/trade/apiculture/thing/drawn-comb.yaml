@@ -5,7 +5,7 @@
 # a hive and they have somewhere to put the next flow instead of spending
 # it on wax — which is what `combDrawn` is, and the hive reads it when
 # this arrives (`Hive.onContainableAdded`).
-class: /platform/thing/Thing
+class: /platform/thing/Good
 data:
   keywords: [comb, "drawn comb", frame, wax]
   shortDescription: frame of drawn comb

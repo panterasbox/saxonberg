@@ -1,10 +1,9 @@
 # A flail head — a ball and chain, the ring for the swivel on the haft.
-class: /platform/thing/Tool
+class: /platform/thing/Part
 data:
   keywords: [head, flail-head]
   shortDescription: flail head
   longDescription: >-
     A studded iron ball on a short length of forged chain ending in a ring.
   mass: 0.55
-  capabilities: []
   _materialPath: /stuff/idea/material/element/iron

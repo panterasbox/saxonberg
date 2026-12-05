@@ -31,7 +31,6 @@ data:
   # several at a time. The charge is what makes the arithmetic of the cut
   # visible: at this size the gasoline fraction alone is nearly sixty
   # litres of something nobody will buy.
-  interiorBulk: true
   interiorCapacity: 320
   # ⚠ The column's working heat, and it has to clear the TOP fraction's
   # own gate (the wax comes over at 620 K) or the heavy ends never come

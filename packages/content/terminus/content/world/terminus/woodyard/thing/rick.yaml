@@ -9,7 +9,6 @@ data:
   _materialPath: /stuff/idea/material/wood/pine
   mass: 200
   discipline: scrum
-  staffingPolicy: self-service
   serverPositionKeys: [woodhawk]
   businessPath: /world/terminus/woodyard/idea/yard
   stockLines:

@@ -40,7 +40,6 @@ data:
   # knife").
   _materialPath: /stuff/idea/material/textile/linen
   mass: 6
-  interiorBulk: true
   interiorCapacity: 14
   interiorMaterial: /stuff/idea/material/textile/linen
   interiorAmount: 12

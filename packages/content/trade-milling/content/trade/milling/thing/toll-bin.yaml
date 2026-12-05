@@ -10,7 +10,7 @@
 # kernel's closed service vocabulary would be a kernel edit for one
 # venue, and payment in kind is both the historical answer and the one
 # that needs no banking code at all.
-class: /platform/thing/Sack
+class: /platform/thing/Receptacle
 data:
   shortDescription: toll bin
   keywords: [bin, toll, multure, chest]
@@ -18,8 +18,5 @@ data:
   longDescription: |
     A deep oak bin by the stairs with a worn scoop hanging on a nail beside it. The miller's tenth goes in here, and the level in it is the most closely watched thing in the valley.
   mass: 30
-  interiorBulk: true
   interiorMaterial: /stuff/idea/material/food/wheat-flour
-  interiorCapacityValue: 200
-  interiorCapacityUnit: L
-  category: bin
+  interiorCapacity: 200

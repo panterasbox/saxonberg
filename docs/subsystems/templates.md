@@ -309,6 +309,52 @@ difference and nothing else.
    (`ambientIntensity`) are the place branch's per-individual fields. A
    place lit by the sky states no color: daylight's is the realm's
    (`light.sky.colorK`; [light.md](light.md)).
+7. **A thing starts from its family, on the class that is true of it.**
+   A thing row names the class its rows *are* (a sack is a `Package`, a
+   stool is `Furniture`, an axe head is a `Part`, field stone is a
+   `Lump`) and extends a **family kind** when one fits: an abstract row
+   that states only the lines the family shares. The commons kinds sit at
+   `/stuff/thing/<family>` — the garments (`top`, `vest`, `long-coat`,
+   `legwear`, `footwear`, `handwear`, `headwear`, `belt`, `apron`), `pack`,
+   the tools and weapons (`edge-tool`, `pick`, `sledge`, `blade-weapon`,
+   `bludgeon`, `firearm`), `wand`, `lantern`, `firewood`, `sack`,
+   `culture-jar`, `seat`, `bed`, `floor`, `riven-timber`, `glazed-ware` —
+   and a family one trade uses sits in that trade's root
+   (`/trade/distilling/thing/spirit-bottle`, `/trade/farming/thing/sheaf`,
+   `/platform/thing/paper`). A kind exists when three or more rows in two
+   or more directories state its lines (or the family is named and two rows
+   extend it), and a row extends it only when the kind's name is true of the
+   row. A kind may name a class its rows override (`paper`, `glazed-ware`).
+   Which one this thing is — what it **measures, is made of, holds and
+   costs** (`mass`, `dimensions`, `shape`, `length`, `quantity`,
+   `interiorCapacity`/`Amount`/`Material`, `_materialPath`,
+   `_detailMaterialPaths`, the light it emits, a burner's `lit`, power,
+   temperature and fuel bed, `prices`, and a plant's growth values) — is
+   the thing branch's per-individual set: two jugs that hold the same pint
+   agree by measurement, not because they share a parent.
+8. **A value every row of a class states is the class's own.** Write it
+   as a **property initializer** in the class body
+   (`public override fixedInPlace = true;`), never a constructor line:
+   arm D derives a field's default from the nearest literal initializer
+   in the class chain, and a constructor, `onCreate` or `postRegister`
+   assignment is invisible to it, so the row lines it makes dead are never
+   found. Mechanics only, on classes of three or more rows, and only when
+   the class's whole **subtree** agrees — an initializer reaches every
+   subclass, so `Locker` (whose `CheckRack` is movable) and `Mould` (whose
+   ceramics cone holds no bulk) keep their row lines. An array or object
+   is never a derivable default; it goes on a kind. ⭐ A bare
+   `platform/thing/Thing` is **fixed in place** by its initializer: a
+   thing with no more specific class is part of its place, and a made
+   good moves to `Good` (or the class it is) first.
+9. **Two class-naming rules.** **`Singleton<Base>`** is a variant of
+   `<Base>` with one instance, cited by its path (`SingletonWaterStore`).
+   **`Kept<Base>`** is a singleton that also keeps what is inside it
+   across a restart, in the player's own word (*"Kept:"* in `look`):
+   `KeptGardenBed`, `KeptRearingTray`, `KeptDoor`. A class name that is an
+   adjective (`PlantableCrop`, `PermanentBed`) is a mixin's name and
+   is renamed (`SeedCrop`, `KeptGardenBed`). ⚠ `KeptAnimal` predates
+   the rule and means the other *kept* — an animal kept for itself
+   ([pets.md](pets.md)).
 
 The gate's two arms: **D** — a dead line, at zero with no ceiling (the
 agent-rows build deleted 2,287 across the tree); **P** — one
@@ -318,9 +364,12 @@ in lines. ⭐ When a **kind** (an abstract row) already states the value,
 **two** rows are enough — the kind and one row restating it — and the
 finding ends *"— extend `<kind>`"*. A commons kind is offered to anyone;
 a venue's kind (its premises) only to that venue's rows.
-Arm P is armed for `agent` and `place` (433 at the place-rows build,
-itemized in the constant's comment) and measured for `thing` and `idea`
-until each of those passes declares its per-individual fields. See
+Arm P is armed for `agent`, `place` (432, from the place-rows build) and
+`thing` (**994** at the thing-rows build, from 3,729; each ceiling is
+itemized in the constant's comment and in
+[row-composition-slate](../slates/tech-debt/row-composition-slate.md)),
+and measured for `idea` until its pass declares its per-individual
+fields. See
 [lint-family.md](../lint-family.md).
 
 ### Zone field lookup is a different mechanism

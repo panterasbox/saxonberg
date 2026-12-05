@@ -11,7 +11,7 @@
  * Sizes and shapes are authored DATA: a carboy is a small vat row, a
  * conditioning bottle/cask is a row over this same class with a
  * `sealedOnly` profile (sparkling wine, real ale — P5/P9). No second
- * mechanism, no mixin on `Bottle`.
+ * mechanism, no mixin on `Package`.
  *
  * The seal verbs are the shipped `open`/`close` (Sealable — the vat's
  * bung); racking is `pour`; bottling is `fill`. Zero new verbs (P4):
@@ -47,6 +47,7 @@ import { AppSettingKeys } from '../../lib/config/AppSettings';
 import { DurableMixin } from '../../lib/material/Durable';
 import { AssembledMixin, type JointState } from '../../lib/craft/Assembled';
 import { SoilableMixin } from '../../lib/cleanliness/Soilable';
+import { PlacingMixin } from '../../lib/spatial/Placing';
 import type { MarkupAugmenter } from '../../api/mml';
 import { MixinApi } from '../../api/mixin';
 
@@ -83,16 +84,22 @@ function caskDial(key: string, fallback: number): number {
 // ferment — see maturation.md). Both apply.
 // Durable beneath Assembled (assembly D8): an assembly's wear has to have
 // somewhere to go, and `repair <cask>` gates on `DurableMixin`.
-// ⭐ Soilable outermost (matter-model-overlaps D11): a working vessel gets
-// dirty and is washed — and `wash <cask>` binds, which is how a cask's wall
-// gives up what it has soaked up.
-const VatBase = SoilableMixin(
-  AssembledMixin(
-    DurableMixin(
-      VesselKindMixin(
-        MaturingMixin(
-          CraftedMixin(
-            SealableMixin(ThermalMixin(BulkableMixin(Good))),
+// ⭐ Soilable outside the vessel (matter-model-overlaps D11): a working
+// vessel gets dirty and is washed — and `wash <cask>` binds, which is how a
+// cask's wall gives up what it has soaked up.
+// ⭐ Placing outermost (thing-rows W4): every vat has a top a thing can be
+// set on — a sugar cone point-down on a curing pot, a salt pan on its
+// bittern tub. The curing pot and the tub were `PlacingMixin(Vat)` classes
+// of their own for that alone.
+const VatBase = PlacingMixin(
+  SoilableMixin(
+    AssembledMixin(
+      DurableMixin(
+        VesselKindMixin(
+          MaturingMixin(
+            CraftedMixin(
+              SealableMixin(ThermalMixin(BulkableMixin(Good))),
+            ),
           ),
         ),
       ),
@@ -110,14 +117,15 @@ export default class Vat extends VatBase {
     emptySince: { persistent: true, runtimeState: true, clock: 's' },
   };
 
+  public override interiorBulk = true;
+  public override category = 'vat'; // the vessel KIND; rows depart (carboy, cask)
+
   constructor() {
     super();
     // Host-internal writes (the constructor IS the class body — the
-    // Bottle precedent). A row's `data:` overrides any of these through
+    // Package precedent). A row's `data:` overrides any of these through
     // the hydrator: a carboy authors a smaller capacity, a conditioning
     // cask its own closure.
-    this.interiorBulk = true;
-    this.category = 'vat'; // the vessel KIND; rows depart (carboy, cask)
     this.setInteriorCapacity(Quantity.of(100, 'L'));
     this.setClosure('liquidTight');
     this.setKeywords(['vat']);

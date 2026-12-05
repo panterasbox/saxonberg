@@ -159,7 +159,7 @@ export function CirculatingMixin<TBase extends MixinConstructor>(Base: TBase) {
      *
      * ⚠ This lives HERE, on the mixin that owns `censusKey`, rather than
      * on any one holder class — it was first written as an override on
-     * `Bottle`, which left `Crate` (a Container, not a Bulkable) with the
+     * `Bottle` (now `Package`), which left `Crate` (a Container, not a Bulkable) with the
      * original bug. One rule, every circulating holder.
      *
      * An empty's own key is `vessel:<kind>` — **derived, never

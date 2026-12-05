@@ -40,7 +40,7 @@ import Material from '../../material/Material';
 import SolidFuel from '../../../platform/idea/material/SolidFuel';
 import { Quantity } from '../../quantity';
 import Provision from '../../../platform/thing/Provision';
-import Forge from '../../../platform/thing/Forge';
+import Firebox from '../../../platform/thing/Firebox';
 import type { Stuff } from '../../stuff/Stuff';
 
 let seq = 0;
@@ -58,10 +58,10 @@ function thirstyFuel(): Material {
   }, `/stuff/idea/material/_test/dryness-fuel-${seq}`) as unknown as Material;
 }
 
-function coldForge(): Forge {
-  const f = makeStuff(() => new Forge()) as Forge;
+function coldForge(): Firebox {
+  const f = makeStuff(() => new Firebox()) as Firebox;
   // ⚠ `BurnerMixin.lit` defaults TRUE — right for the Campfire seed it
-  // was written for, wrong for a bare `new Forge()`.
+  // was written for, wrong for a bare `new Firebox()`.
   (f as unknown as { lit: boolean }).lit = false;
   f.setFuelCapacityKg(30);
   return f;

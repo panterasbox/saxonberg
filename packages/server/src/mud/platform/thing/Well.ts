@@ -109,11 +109,8 @@ export default class Well extends WellBase implements LiftSource, PumpSource {
     peers: ['platform/cmd/device/pump.yaml'],
   };
 
-  constructor() {
-    super();
-    // Masonry round a hole in the ground. Nobody walks off with it.
-    this.fixedInPlace = true;
-  }
+  // Masonry round a hole in the ground. Nobody walks off with it.
+  public override fixedInPlace = true;
 
   public getDepthM(): number {
     return this.depthM;

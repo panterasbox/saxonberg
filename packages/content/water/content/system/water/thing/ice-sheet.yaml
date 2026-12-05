@@ -7,6 +7,7 @@
 # log is the sheet's history — scraped, marked, cut, broken, holed — and
 # each patch's ice is the reach's own ice walk run with that history. The
 # thaw wipes it.
+extends: /stuff/thing/floor
 class: /system/water/thing/IceSheet
 data:
   shortDescription: sheet of ice
@@ -17,9 +18,3 @@ data:
   onGrade: false
   areaM2: 4000
   patchFootprintM2: 1
-  staticSlots:
-    - name: 'ground:1'
-      accepts: SlottableMixin
-      capacity: 9007199254740991
-      postures: [sit, lie, kneel, stand]
-      userFacingDetail: floor
