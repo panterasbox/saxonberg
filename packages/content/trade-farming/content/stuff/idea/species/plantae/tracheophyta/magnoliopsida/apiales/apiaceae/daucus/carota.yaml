@@ -10,16 +10,8 @@
 # It is a biennial grown as an annual — you take the root in its first
 # year and never see it flower — which is why its `daysToStage` is short
 # next to a peace lily's and why the harvest simply ends it.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/plant
 data:
   binomial: Daucus carota
   commonNames: ["carrot", "carrots"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
-  _parentCladePath: /stuff/idea/species/plantae
-  _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: monoecious
-  reproductiveMode: sexual
   lifespanMax: 2
-  circadianBand: aperiodic
-  diet: photosynthesis

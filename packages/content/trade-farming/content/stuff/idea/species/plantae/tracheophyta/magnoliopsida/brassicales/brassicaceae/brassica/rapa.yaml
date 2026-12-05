@@ -16,16 +16,11 @@
 # ⚠ Author it honestly: the four-course was developed more gradually and
 # by more hands than the "Turnip Townshend" story suggests. The mechanism
 # is real; the great-man framing is not.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/plant
 data:
   binomial: Brassica rapa
   commonNames: ["turnip", "turnips", "neeps", "roots"]
-  _parentCladePath: /stuff/idea/species/plantae
-  _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleStates: ["alive", "dead"]
-  reproductiveMode: sexual
   lifespanMax: 2
-  diet: none
   longDescription: >-
     Turnips standing shoulder-high in leaf, the roots half out of the
     ground and purple where the sun has got at them.

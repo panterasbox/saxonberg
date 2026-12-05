@@ -1005,6 +1005,44 @@ on 86; nothing else. **Commits:** `feat(species): the kingdom is inherited — e
 `refactor(species): family facts on the kinds; one mass, one hog` · `refactor(condition): toxin and infection
 kinds`.
 
+✅ **Done** (2026-12-05; three commits). Master had not moved since W4, so nothing merged. **Code:** `Species.kingdom`
+(`ref: identity:constituent`) with `getKingdomPath()` / `getKingdom()` (a typed `instanceof Clade`; `Species` value-imports
+`Clade`, no cycle) / `setKingdom`; `resolveKingdom` is `species.getKingdom()`; `preloadAnatomy` ensures the kingdom and
+plan paths, not every ancestor. Retired: `_parentCladePath`, `get/setParentClade`, the `onDestruct` override,
+`Clade.addSpecies/removeSpecies/getSpecies/species`, `Species.baseMass` + `setBaseMass` (`getBaseMass()` = `adultMass`
+else the plan's), `BodyPlan.thermalStrategy` (now `Species.thermalStrategy`, validated; `ThermalRegulation` and
+`check-scaling` read the species). `reproductiveMode` defaults to `sexual`. `lint:duck-typing` 450 → **449** (the
+`typeof getRank` probe). **Kinds:** `kind/animal` (kingdom, `[alive, dead]`, flesh, `xy`) parents build-3's mammal, bird
+(`zw`), fish (fish plan, fish flesh, ectotherm), amphibian and arthropod (ectotherm); hominid states the biped plan,
+`sentient`, the fist, `CasterMixin`, `[alive, dead, undead]`, omnivore; `kind/plant` (plantae, sessile, plant tissue,
+photosynthesis, aperiodic, monoecious); `kind/fungus` (fungi, sessile, asexual, sex system `none`, saprotrophy,
+aperiodic) — ⚠ **shipped from base-library**, not species-and-names, because the two yeasts are base-library's and
+species-and-names already depends on base-library (a cycle otherwise). The bee and the silkworm extend `kind/animal`, not
+`kind/arthropod` (they do not rest standing in half-hour torpors), and state `ectotherm` themselves. Condition kinds
+`toxin` (`{law: burden}`, 16 rows) and `infection` (`{law: logistic, intervalMs: 1800000}`, 4 of 6 — botulinum and staph
+keep their own progression); the `Condition` header names a condition *a state a body is in* and stops calling pregnancy
+and sleep afflictions. `fowl` extends `avian` (unchanged effective row, R9 resolved). **The hog (D11):** trade-ranching's
+Sus domesticus moved to species-and-names at the same path (the swine plan was already there); `/stuff/idea/species/hog`
+deleted; the hanging carcass and the testbed's `kind-only-animal` cite the commons pig; trade-cooking depends on
+species-and-names. **Dependencies** added: trade-farming, -forestry, -medicine, -rubber, -sericulture, -sugar,
+-apiculture, -cooking, waponi-woo → species-and-names. **Proof:** `rows:diff` over 3,305 rows — **no difference beyond
+502 allowances** (`w5-allow.py`, generated from the W5-start dump and the listed changes: kingdom = the old clade path on
+all 87, baseMass → adultMass on 10, thermalStrategy = the old plan's, the ten peoples' `dioecious` → `xy`, the six crops'
+diet/plan/rhythm/sex, mahogany's rhythm/sex, the fungi's diet and sex system, the 20 vision/olfactory lines, the
+lifespans, the hog, the two carcass citers, the five new kinds and the seven kinds' new facts). `--fix` cut **525** member
+lines. **Decided in the wave:** (1) the six crops and the mahogany inherit the plant kind's `monoecious` (they said
+nothing; lens 1, a crop is the plant kind's — a species whose flowers differ states its own); (2) deleting the 13 + 7
+default vision/olfactory lines also drops the dossier's *Vision* / *Smell* row for those species, as for every species
+that states none — perception is unchanged (the defaults are what an absent row reads); (3) **F9's worker half is not
+drivable**: no bee is a body (the colony is the organism, `ColonyMixin`) and no variant carries a worker's span, so drive
+14 asserts the queen (`~5 years` on the dossier) and the silkworm, and records the worker as a non-body. **Tests:**
+`Species.kingdom.rows.test` (census 1 + D10's ectotherms), `command-animacy` (the shipped shade is animate; B2 with its
+kingdom cleared), `Creature.mass.rows.test` (17 peoples at their W0 mass), `EmbodyController.peoples.rows.test` (every
+people `xy` → male, female, intersex), trade-cooking *the hanging carcass is a pig on the swine plan*; the
+organism-biology golden retires the hog's W0 dress-out deliberately and skips kinds; trade-fishing's rows test folds
+`extends:`. ⚠ Found and left: `EmbodyController.validSexSet` and `Organism`'s `VALID_SEX_BY_SYSTEM` are two tables for
+one vocabulary (pre-existing; for the slate).
+
 ### W6 — zones, exits, addresses
 
 *D12, D13.* Zone classes move (pure: `rows:diff --class-map`, zero; old-name gate including `.ts` paths) with

@@ -6,9 +6,7 @@
 class: /platform/idea/species/BodyPlan
 data:
   name: insect
-  # ⭐ An ectotherm (organism-biology W10 — the square-cube check found it):
-  # an insect is too small to keep its own heat, and does not try.
-  thermalStrategy: ectotherm
+  # (An insect's ectothermy is the species' — idea-rows D10.)
   defaultLocomotionMode: walk
   modules:
     - { module: /species-and-names/body-modules/torso-insect, as: [body.torso] }

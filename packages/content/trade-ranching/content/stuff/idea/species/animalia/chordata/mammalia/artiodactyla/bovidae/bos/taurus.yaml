@@ -49,8 +49,6 @@ data:
           add: [{ module: /trade/ranching/body-modules/abomasum, as: [body.torso.abomasum], at: body.torso }]
           scale: { body.head: 1.6, body.leg.frontLeft: 1.25, body.leg.frontRight: 1.25, body.leg.rearLeft: 1.25, body.leg.rearRight: 1.25 }
   _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
   vitalProfile:
     coreTemperature: { baseline: 311, survivableMin: 302, survivableMax: 316 }
     heartRate: { baseline: 65, survivableMin: 35, survivableMax: 160 }
@@ -59,9 +57,6 @@ data:
     bloodPressureDiastolic: { baseline: 85, survivableMin: 45, survivableMax: 140 }
     spo2: { baseline: 97, survivableMin: 68, survivableMax: 100 }
     bloodVolume: { baseline: 40, survivableMin: 30, survivableMax: 48 }
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: xy
-  reproductiveMode: sexual
   lifespanMax: 22
   circadianBand: diurnal
   diet: herbivore

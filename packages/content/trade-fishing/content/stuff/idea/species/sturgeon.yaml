@@ -11,9 +11,6 @@ data:
   smells: [{ aroma: /base-library/aromas/flesh/fish, strength: 30 }]
   binomial: Acipenser sturio
   commonNames: ["sturgeon", "royal fish"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/fish
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/food/fish-flesh
   vitalProfile:
     coreTemperature: { baseline: 285, survivableMin: 274, survivableMax: 303 }
     heartRate: { baseline: 40, survivableMin: 10, survivableMax: 120 }
@@ -22,19 +19,12 @@ data:
     bloodPressureDiastolic: { baseline: 25, survivableMin: 10, survivableMax: 60 }
     spo2: { baseline: 97, survivableMin: 68, survivableMax: 100 }
     bloodVolume: { baseline: 1.5, survivableMin: 1.0, survivableMax: 1.5 }
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: xy
-  reproductiveMode: sexual
   adultMass: 40
   stature: 2.0
   lifespanMax: 60
   ageCurve: { weanedAt: 60, matureAt: 5000, agedAt: 15000, senescentAt: 20000 }
   circadianBand: crepuscular
   diet: carnivore
-  visionProfile:
-    scotopicMin: pitch-black
-    photopicMax: blinding
-    bandShift: 0
   olfactoryProfile:
     acuity: dull
   handlingRange: { floor: 0, ceiling: 0.15 }

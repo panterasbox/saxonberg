@@ -9,16 +9,11 @@
 #
 # ⚠ It was implicit in three decisions and unstated in all of them.
 # Naming it was a correction, not an addition.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/plant
 data:
   binomial: Trifolium repens
   commonNames: ["clover", "white clover", "trefoil"]
-  _parentCladePath: /stuff/idea/species/plantae
-  _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleStates: ["alive", "dead"]
-  reproductiveMode: sexual
   lifespanMax: 5
-  diet: none
   longDescription: >-
     White clover threading through the grass, its heads working with
     bees and its leaves marked with a pale crescent.

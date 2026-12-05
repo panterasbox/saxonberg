@@ -13,9 +13,8 @@
 class: /platform/idea/species/BodyPlan
 data:
   name: fish
-  # ⭐ An ectotherm (organism-biology W7): its core is the water's —
-  # sluggish when chilled, torpid past its floor, never hypothermic.
-  thermalStrategy: ectotherm
+  # (Its ectothermy is the species' — the fish and arthropod kinds state it,
+  # idea-rows D10.)
   defaultLocomotionMode: swim
   # ⭐ Composed from body modules (organism-biology D1): each entry names
   # a module document, the absolute key of each instance (`as`) and the

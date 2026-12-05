@@ -393,13 +393,13 @@ Species singletons load.
 **Sub-clade hierarchy is encoded in the template path itself**
 (`/stuff/idea/species/animalia/chordata/mammalia/.../sapiens`). Each path
 segment between the kingdom and the species leaf is a candidate
-sub-clade; v1 ships only the four kingdom-rank Clades because that's
-all `SpeciesApi.getKingdom` actually consults today, but any of the
-intermediate path segments can hold a `/platform/idea/species/Clade` template
-the moment a content reason arrives — Phylum, Class, Order, Family,
-Genus all plug in without a schema change. `SpeciesApi`'s walk
-already iterates every ancestor segment looking for Clade
-singletons; populating intermediate Clades is purely additive.
+sub-clade; v1 ships only the four kingdom-rank Clades. ⭐ Since idea-rows
+(2026-12) the folder **decides nothing**: a species' kingdom is its
+`kingdom` field, stated by its family kind (`kind/animal`, `kind/plant`,
+`kind/fungus`) and inherited, so a species filed outside the folders (the
+shade, the cat, the seven fish) is an animal all the same. The folders stay
+as the classification's names (the dossier's Classification row reads
+them).
 
 The four v1 kingdoms:
 
@@ -523,10 +523,15 @@ sessile plan is the stand-in for organisms with no agency anatomy
   `defaultDescription`
 - `nameBanks` — the paths of `name-bank` documents that feed the char-gen name suggester
   (`suggestName`/`rerollName`). See [char-gen.md](./char-gen.md).
-- `_bodyPlanPath`, `_parentCladePath`, `_defaultMaterialPath` —
-  cross-references to BodyPlan, Clade, Material
-- **`baseMass` (kg) + `stature` (m)** — the size pair, each `0` =
-  *inherit the plan*. See § *Size* below.
+- `_bodyPlanPath`, `kingdom`, `_defaultMaterialPath` — cross-references to
+  BodyPlan, the kingdom Clade, Material. ⭐ `kingdom` is stated by the family
+  kinds (`kind/animal` · `kind/plant` · `kind/fungus`), never by a species
+  row; `isAnimate` reads it (idea-rows D8)
+- **`adultMass` (kg) + `stature` (m)** — the size pair, each `0` =
+  *inherit the plan*. See § *Size* below. (`adultMass` absorbed the species'
+  old `baseMass`, idea-rows D9; `baseMass` is the body plan's word.)
+- `thermalStrategy` — `endotherm` (default) or `ectotherm`; physiology, so
+  the species' (it was the body plan's — idea-rows D10)
 - `lifecycleStates` — the species' valid set
   (e.g. `['alive', 'dead', 'undead']`)
 - `sexDeterminationSystem`, `reproductiveMode`
@@ -561,8 +566,10 @@ sessile plan is the stand-in for organisms with no agency anatomy
   `/stuff/idea/species/kind/{mammal, hominid, bird, fish, amphibian,
   arthropod, cetacean}`, which state the class defaults (`abstract: true`
   rows of the `Species` class — no new class, no clade tier: a kind is
-  not under a kingdom, so the clade path-walk finds none there and no
-  body's `_speciesPath` names one). A species then states only what is
+  not under a kingdom folder and no body's `_speciesPath` names one). ⭐
+  Since idea-rows, mammal, bird, fish, amphibian and arthropod extend
+  `kind/animal`, which states the **kingdom**, the lifecycle, flesh and the
+  XY sex system; `kind/plant` and `kind/fungus` state theirs (D8). A species then states only what is
   its own (the wolf: `sleepDepth: deep`, `cover: [bracken, den]`). A typo
   throws at the setter. What the values mean, and the rule they feed:
   [sleep.md § How a kind sleeps](./sleep.md).
@@ -714,7 +721,7 @@ only instrument that saw it is `test:gym`, which is outside `pnpm test`.
 `getBodyPlan().getBaseMass()`** — the species accessor IS the own→plan→0
 resolution, and going around it is going around the species.
 
-| species | fiction | stature (m) | baseMass (kg) | girth |
+| species | fiction | stature (m) | adultMass (kg) | girth |
 |---|---|---|---|---|
 | gnome | *small, wiry* | 1.00 | 30 | **5.48** |
 | halfling | *small… fond of a good meal* | 1.05 | 38 | 6.02 |
@@ -787,7 +794,7 @@ Species, with biological state." The mixin carries:
 ### ⭐⭐ The species loads WITH the body (the scan sweep, 2026-10-14)
 
 `_speciesPath` is declared `ref: 'identity:constituent'`, and so are a
-species' own `_bodyPlanPath`, `_parentCladePath` and `_defaultMaterialPath`:
+species' own `_bodyPlanPath`, `kingdom` and `_defaultMaterialPath`:
 the `TemplateApplier` loads each before the field is set — on mint,
 go-live and restore — so `getSpecies()` (a synchronous registry read)
 never meets a cold row and no species is booted. ⚠ The belt:
@@ -935,19 +942,13 @@ needs the succession answer first. The mechanism is ready — `ageCurve` +
 ### ⚠ Two more authored-but-unconsumed `Species` fields
 
 Found by the consequence build's `lint:unconsumed-seams` census (MR!254,
-2026-09-10), alongside `lifespanMin`/`Max` above: `_parentCladePath` and
-`lifecycleStates` (plural) are both authored on every species row and
-both have live getters, but nothing outside `Species.ts` itself calls
-either. `SpeciesApi.getKingdom` derives an organism's kingdom by walking
-the *template path* instead of reading `getParentClade()`, which makes
-the field a fully redundant cross-reference today; `lifecycleStates`
-declares the valid-state set per species, but nothing validates
-`OrganismMixin.setLifecycleState()` against it — any string is accepted
-regardless of what a species' `lifecycleStates` says is legal. Neither
-is broken; both are declared and inert, same as the lifespan pair. Leave
-them — they are a seam for a later species-differentiation build to wire
-(validating transitions, or retiring the field if the path-walk stays
-the only source of truth), not something to quietly finish now.
+2026-09-10): `lifecycleStates` (plural) is authored on every species (now
+through the kinds) and has a live getter, but nothing validates
+`OrganismMixin.setLifecycleState()` against it. ✅ The other one,
+`_parentCladePath`, is resolved: idea-rows (2026-12) retired it for
+`kingdom`, stated on the family kinds and READ — `getKingdom` used to walk
+the template path, which left eleven species filed outside the taxonomy
+folders (the shade, the cat, the fish) with no kingdom and not animate.
 
 `OrganismMixin` is composed:
 
@@ -1000,8 +1001,8 @@ clears the value.
 
 The single entry point for "what is this Organism, biologically?":
 
-- `getKingdom(o)` — walks the species' templatePath ancestors to
-  find the rank-`'kingdom'` Clade.
+- `getKingdom(o)` — the Clade the species' `kingdom` names (inherited from
+  its family kind; idea-rows D8), or `null`.
 - `isAnimate(o)` — the load-bearing predicate. Composes kingdom +
   lifecycle state per the slate's table:
 
@@ -1053,12 +1054,10 @@ before the sync validator phase. The preload reads the giver's
 cited path (`getSpeciesPath()`, not `getSpecies()`, since that uses
 `findByTemplatePath` which would return null for the very
 singleton we're about to ensure) and calls `StuffApi.singleton(...)`
-for the species template AND every ancestor in the kingdom walk.
-Ancestor segments without a seeded template (e.g.
-`/stuff/idea/species/animalia/chordata/mammalia` is a folder rather than
-a Clade leaf) are tolerated — the singleton-not-found error is
-swallowed, and `SpeciesApi.getKingdom`'s null-tolerant ancestor
-walk takes it from there.
+for the species template, then for the kingdom and body plan it names.
+A cited row that is not there is tolerated — the singleton-not-found error
+is swallowed, and `SpeciesApi.getKingdom`'s null answer makes the body not
+animate.
 
 This is what lets Clade singletons NOT be bootstrapped: the verb
 dispatch that actually needs them ensures them on-demand, and
@@ -1094,7 +1093,7 @@ Future verb-level validators (`requires-mobile`, `requires-vocal`,
 ## Cross-references
 
 Race-build cross-references (`OrganismMixin._speciesPath`,
-`Species._bodyPlanPath`, `Species._parentCladePath`,
+`Species._bodyPlanPath`, `Species.kingdom`,
 `Species._defaultMaterialPath`, `TangibleMixin._materialPath`) all
 follow the same locked shape:
 

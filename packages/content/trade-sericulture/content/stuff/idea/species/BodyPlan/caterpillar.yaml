@@ -4,7 +4,6 @@
 class: /platform/idea/species/BodyPlan
 data:
   name: caterpillar
-  thermalStrategy: ectotherm
   defaultLocomotionMode: walk
   modules:
     - { module: /trade/sericulture/body-modules/torso-larva, as: [body.torso] }

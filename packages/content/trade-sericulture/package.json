@@ -3,11 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "The sericulture trade — a tray of worms on a leaf crop, the cocoon you must kill to keep, and the thread you reel off it.",
+  "description": "The sericulture trade \u2014 a tray of worms on a leaf crop, the cocoon you must kill to keep, and the thread you reel off it.",
   "dependencies": {
     "@saxonberg/content-base-library": "workspace:*",
     "@saxonberg/content-generic-objects": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
+    "@saxonberg/content-species-and-names": "workspace:*",
     "@saxonberg/content-trade-farming": "workspace:*",
     "@saxonberg/content-trade-shopkeeping": "workspace:*",
     "@saxonberg/content-trade-textiles": "workspace:*",

@@ -20,8 +20,6 @@ data:
   binomial: Canis lupus
   commonNames: ["wolf", "grey wolf", "wolfshead", "beast"]
   _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
   vitalProfile:
     coreTemperature: { baseline: 311, survivableMin: 302, survivableMax: 316 }
     heartRate: { baseline: 90, survivableMin: 40, survivableMax: 240 }
@@ -41,18 +39,11 @@ data:
     - key: worry
       channel: edge
       massScaled: true
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: xy
-  reproductiveMode: sexual
   lifespanMax: 15
   # ⭐ Crepuscular (organism-sleep D21): a wolf hunts at dusk and dawn and
   # lies up through the day and the dead of night, not the whole dark.
   circadianBand: crepuscular
   diet: carnivore
-  visionProfile:
-    scotopicMin: pitch-black
-    photopicMax: blinding
-    bandShift: 0
   longDescription: >-
     A rangy grey wolf, all wire and hunger, its coat matted with the burrs
     of the deep wood. It moves low and certain, the way a thing moves when

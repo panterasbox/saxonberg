@@ -4,14 +4,8 @@
 # gates the lager ferment, and warmth it never adapted to shuts it
 # down. Same embodiment contract as cerevisiae (D13): the living thing
 # in the world is the lees material; this row is the classification.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/fungus
 data:
   binomial: Saccharomyces pastorianus
   commonNames: ["lager yeast", "cold yeast"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
-  _parentCladePath: /stuff/idea/species/fungi
-  lifecycleStates: ["alive", "dead"]
-  reproductiveMode: asexual
   lifespanMax: 1
-  circadianBand: aperiodic
-  diet: saprotrophy

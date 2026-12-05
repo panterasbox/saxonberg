@@ -4,16 +4,8 @@
 # engine, many plants" is visible side by side rather than asserted. The
 # taxonomy row is identical in shape to wallisii.yaml; the divergence is
 # entirely in the growth profile on the plant template.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/plant
 data:
   binomial: Dracaena trifasciata
   commonNames: ["snake plant", "mother-in-law's tongue", "houseplant"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
-  _parentCladePath: /stuff/idea/species/plantae
-  _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: monoecious
-  reproductiveMode: sexual
   lifespanMax: 25
-  circadianBand: aperiodic
-  diet: photosynthesis

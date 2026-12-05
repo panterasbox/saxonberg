@@ -3,7 +3,6 @@
 class: /platform/idea/species/BodyPlan
 data:
   name: froglet
-  thermalStrategy: ectotherm
   defaultLocomotionMode: swim
   modules:
     - { module: /species-and-names/body-modules/torso-froglet, as: [body.torso] }

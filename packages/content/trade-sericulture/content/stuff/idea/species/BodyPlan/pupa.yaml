@@ -3,6 +3,5 @@
 class: /platform/idea/species/BodyPlan
 data:
   name: pupa
-  thermalStrategy: ectotherm
   modules:
     - { module: /trade/sericulture/body-modules/torso-pupa, as: [body.torso] }

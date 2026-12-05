@@ -137,7 +137,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
   // path strings, and censusing them is the whole point of clause (b).
   for (const f of [
     '_biomePath', '_speciesPath', '_bodyPlanPath',
-    '_parentCladePath', '_materialPath', '_defaultMaterialPath',
+    'kingdom', '_materialPath', '_defaultMaterialPath',
     // ⭐ `_familyPath` (sugar D5) — the ingredient family a material
     // cites, followed by a refusal to say "honey is a different
     // sweetener". A rowless one silently loses the sentence.

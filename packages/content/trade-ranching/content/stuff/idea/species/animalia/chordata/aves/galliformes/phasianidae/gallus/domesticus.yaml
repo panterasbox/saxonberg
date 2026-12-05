@@ -35,8 +35,6 @@ data:
   # `breast-red`, which is how white meat and dark meat are one law about
   # muscle work rather than two authored facts.
   _bodyPlanPath: /stuff/idea/species/BodyPlan/fowl
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
   vitalProfile:
     coreTemperature: { baseline: 314, survivableMin: 305, survivableMax: 320 }
     heartRate: { baseline: 275, survivableMin: 120, survivableMax: 450 }
@@ -45,9 +43,6 @@ data:
     bloodPressureDiastolic: { baseline: 90, survivableMin: 45, survivableMax: 150 }
     spo2: { baseline: 97, survivableMin: 68, survivableMax: 100 }
     bloodVolume: { baseline: 0.2, survivableMin: 0.15, survivableMax: 0.3 }
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: zw
-  reproductiveMode: sexual
   lifespanMax: 8
   circadianBand: diurnal
   diet: omnivore

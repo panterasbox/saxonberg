@@ -121,10 +121,11 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
       const file = fileFor(src!.speciesPath);
       expect(file, `${wood} → ${src!.speciesPath}`).not.toBeNull();
       const species = YAML.parse(readFileSync(file!, 'utf8')) as {
-        class: string;
+        extends?: string;
         data: { commonNames: string[] };
       };
-      expect(species.class).toBe('/platform/idea/species/Species');
+      // ⭐ A tree is a plant by its kind (idea-rows D8), which carries the class.
+      expect(species.extends).toBe('/stuff/idea/species/kind/plant');
       // The tree is called what the wood is called.
       expect(species.data.commonNames, wood).toContain(wood);
       // A number a substrate reads: the mass a bole is minted at.

@@ -32,8 +32,6 @@ data:
   stature: 1.2
   # ⭐ Adult liveweight in kg. A grown pit pony — small enough for a drift, strong enough for the tubs.
   adultMass: 250
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
   vitalProfile:
     coreTemperature: { baseline: 310, survivableMin: 300, survivableMax: 316 }
     heartRate: { baseline: 40, survivableMin: 18, survivableMax: 120 }
@@ -42,9 +40,6 @@ data:
     bloodPressureDiastolic: { baseline: 75, survivableMin: 40, survivableMax: 120 }
     spo2: { baseline: 97, survivableMin: 50, survivableMax: 100 }
     bloodVolume: { baseline: 26, survivableMin: 16, survivableMax: 26 }
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: xy
-  reproductiveMode: sexual
   lifespanMax: 30
   circadianBand: diurnal
   diet: herbivore

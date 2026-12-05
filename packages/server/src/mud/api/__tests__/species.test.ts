@@ -38,6 +38,7 @@ function setupAnimaliaOrganism(): {
     makeStuff(() => new Species()),
     '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens'
   );
+  sapiens.setKingdom('/stuff/idea/species/animalia');
 
   const organism = makeStuff(() => new OrganismThing());
   organism.setSpecies(sapiens);
@@ -56,6 +57,7 @@ function setupConstructaOrganism(): InstanceType<typeof OrganismThing> {
     makeStuff(() => new Species()),
     '/stuff/idea/species/constructa/metallica/tutor-bot/mk-iv'
   );
+  robot.setKingdom('/stuff/idea/species/constructa');
 
   const organism = makeStuff(() => new OrganismThing());
   organism.setSpecies(robot);
@@ -72,7 +74,7 @@ describe('SpeciesApi', () => {
   });
 
   describe('getKingdom', () => {
-    it('walks the species template path to find the kingdom Clade', () => {
+    it("reads the species' kingdom — the Clade its kind names (idea-rows D8)", () => {
       const { organism, animalia } = setupAnimaliaOrganism();
       expect(SpeciesApi.getKingdom(organism)).toBe(animalia);
       expect(SpeciesApi.getKingdom(organism)?.getName()).toBe('Animalia');
@@ -140,6 +142,7 @@ describe('SpeciesApi', () => {
         makeStuff(() => new Species()),
         '/stuff/idea/species/plantae/.../wallisii'
       );
+      peace.setKingdom('/stuff/idea/species/plantae');
       const plant = makeStuff(() => new OrganismThing());
       plant.setSpecies(peace);
       plant.setLifecycleState('alive');

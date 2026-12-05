@@ -51,10 +51,10 @@ function ectotherm(row: Row): Creature {
   const id = seq++;
   const plan = makeStuffAtPath(() => new BodyPlan(), `/stuff/idea/species/BodyPlan/_test-ecto-${id}`);
   setFlatParts(plan, [{ key: 'body.torso', parent: null, tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 1 }] }]);
-  plan.setThermalStrategy('ectotherm');
   const species = makeStuffAtPath(() => {
     const s = new Species();
     s.setBodyPlan(plan);
+    s.setThermalStrategy('ectotherm');
     s.setVitalProfile(row.vitalProfile as never);
     return s;
   }, `/stuff/idea/species/_test/ecto-${id}`);

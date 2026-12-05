@@ -70,6 +70,7 @@ function animalSpecies(): Species {
   plan.setSlots([{ name: 'cranial', accepts: 'SlottableMixin' }]);
   const s = makeStuff(() => new Species());
   stampTemplatePathForTest(s, `/stuff/idea/species/animalia/aff-${seq}`);
+  s.setKingdom('/stuff/idea/species/animalia');
   s.setBodyPlan(plan);
   return s;
 }
