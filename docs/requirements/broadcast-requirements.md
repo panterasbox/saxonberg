@@ -1,0 +1,484 @@
+# The broadcast — requirements
+
+**Kind:** feature
+**Leads from:** content-facing kernel work. The first consumer is the owner's weekly show, which goes live from this build.
+**Scope estimate:** about 6 waves and a 16-step blocking drive. The shared mechanisms that change are the overlay feed
+(a new alert kind and a reworked crawl), `rodney next`, the platform relays (new event subscriptions) and account linking.
+Touched: the platform pack, Rodney and the client Settings. The plan owes a consumer census of the overlay feed and the
+relays.
+
+This build covers everything on screen during a show that the owner doesn't do by hand, and the controls that steer it.
+Its jobs, in the go-live slate's order:
+
+- **The VOD is the product** (§ 1). Marks made live, plus signals nobody pressed for, turn a two-hour VOD into a ranked
+  cut list.
+- **The ticker is the door** (§ 2). Lines are chosen by whether they bring a watcher in, and none repeats inside a
+  window.
+- **The fancy alert is for a linked account** (§ 3). Alerts come in tiers by link, wear one of three brands, interrupt
+  the lower third and wait in one queue.
+- **Goals are rotation panels** (§ 8a). The first is the conversion goal.
+
+Seeded by [go-live-slate](../slates/platform/go-live-slate.md) § 1, § 2, § 3, § 8a and its build-list row *The
+broadcast*. The chapter button (§ 7.3, `rodney next` widened) joins from *Show night* because it shares the marker and
+the log. The engineering reuse ledger is at go-live-slate § *Reuse ledger for the broadcast*.
+
+## What already exists
+
+- **Rodney's live overlay** has these parts:
+  - a sidebar with topic, agenda and unified chat;
+  - a lower third that rotates panel documents (`about`, `community`, `compact`, `court-day`, `fact`, `gitlab`,
+    `join`, `money`, `poll`, `what`, `wiki`, `world`);
+  - a crawl under the lower third.
+
+  `rodney pin`, `rodney skip` and `rodney unpin` steer the rotation. A copy-only panel needs no code.
+- **The crawl** carries only two kinds of line:
+  - *"Welcome, X — straight from the stream!"* on a first arrival;
+  - the court's verdict line (MR !774).
+
+  It keeps the last 20 of each, loops them forever and loses them on reload. It has **no repeat window, no
+  `rodney ticker` and no presets**. The slate's *"unchanged … stay"* (§ 2.4) describes things that were never built.
+- **Panels that never show on the real feed:**
+  - `world`, `money` and `wiki` are null on the real feed, so those panels never show.
+  - `community` counts only the arrivals this page has seen.
+  - Followers and subs are hard-coded to zero.
+  - A goal bar exists inside `community` with nothing feeding it. No goal panel exists.
+- **`rodney`** has `start`, `live`, `away`, `back`, `end`, `off`, `segment`, `agenda`, `next`, `token`, `pin`, `skip`
+  and `unpin`. **`program`** names the show and its channels. `rodney next` ticks the agenda and records no time.
+  **Nothing drops a Twitch stream marker.**
+- **The platform relays:**
+  - Twitch subscribes to chat only (message, delete, clear), so there are no follows, subs, bits or raids.
+  - Kick subscribes to chat messages only.
+  - YouTube polls live chat only.
+  - Patreon has no code.
+- **Linking:** an external chat speaker shows as *linked* when their identity maps to a Saxonberg account. Settings
+  shows only **Link YouTube**, and only to streamers. A Google sign-in cannot link Twitch or Kick.
+- **Signals the server already computes and discards:**
+  - a 5-minute chat-rate window per streamer, shown on the streamer's controls only;
+  - reaction deltas on the overlay feed, which Rodney ignores.
+- **Arrival from the stream** is known only for the session. Nothing durable records *"a new character, from the stream,
+  in December"*.
+- **`/showpost`** writes chapters, the Descript cut list, clip copy and Shorts candidates, from the owner's timestamps or
+  the rundown's planned times. It reads no marks, signals or chapter log.
+- **Brand marks** ship in Rodney: the Saxonberg seal and rings, and the Pantera's Box hex and seal. **No sounds ship.**
+- **Builds in flight:**
+  - **durable-record** (build-1) re-announces a returning player as a first arrival after a reset or a restore. See
+    *Collisions*.
+  - **giving / build 0b** (not started) is designed to own the money: the offering, standing for support, holding
+    unlinked gifts, the ledger.
+
+Therefore what is genuinely new here is:
+
+- live marks, cuts and chapters, with Twitch stream markers and a broadcast log;
+- signals recorded as marks;
+- a ticker that chooses lines by conversion, never repeats inside a window, and takes the owner's own lines and presets;
+- alerts in link tiers, with brand presets, sounds, the interrupt and the queue;
+- intake of platform support events;
+- Link Twitch and Link Kick for everyone;
+- a durable count of characters who arrived from the stream, behind the first goal panel.
+
+## Goals
+
+- The owner leaves every show with a **broadcast log** listing every chapter, mark, cut and signal. Each entry has its
+  VOD time and recording time, and `/showpost` turns the log into a ranked cut list.
+- Every mark and chapter appears **on the Twitch VOD** as a stream marker.
+- The **crawl is fresh**. No line repeats inside its window, and every line is real.
+- The crawl is **led by the lines that bring people in**. The owner can put a line of their own on it in one command.
+- A follow, sub, gift sub, bits, raid, YouTube membership or Super Chat, or Kick follow, sub or gift **plays an alert**:
+  - The **full** alert names the character when the supporter's account is linked.
+  - The **basic** alert carries the door when it isn't.
+  - Alerts never play on top of each other, and a burst plays as one alert.
+- **Anyone can link Twitch and Kick** from Settings.
+- **The conversion goal is real**: new characters from the stream this month, counted durably, shown as a rotation
+  panel. A new goal is a document, not code.
+- The community panel shows **real follower and sub numbers for this broadcast**.
+
+## Non-goals
+
+- **Money:** standing for support, holding unlinked gifts, the offering, its goal and the money panel, and Patreon.
+  → build 0b ([giving-slate](../slates/society/giving-slate.md)). Until then they stay absent (*real or absent*).
+  0b attaches to the events this build takes in.
+- **Viewer marks** (`clip` in the game or in chat), hotspots and standing for harvested clips → go-live § 1.5–6, after
+  capital (§ 14).
+- **The claim word** → go-live § 9, riding the Twitch extension (watch-slate).
+- **Clipper and editor jobs** → go-live § 1.7. That needs a media-production trade, which is its own conversation.
+- **The rest of Show night:** the rundown document, `rodney agenda load`, the Stream Deck page and the panic button →
+  go-live § 7, the Show night build.
+- **Ticker sources beyond the first set** (world news, the press, releases, the build) → go-live § 2.3. Each joins when
+  it earns its place by the conversion lens. The press feed is in gazette-slate.
+- **Outgoing raids and shoutouts** → parked (go-live).
+- **Scaling an alert with the amount** → nowhere, deliberately. One alert per act, the same size: *the act, not the
+  amount*.
+- **Music** → the owner's own (go-live).
+- **Title and category sync** → go-live § 11.
+
+## Placement
+
+- **The verbs and controllers:** the platform pack (`stream` category, under `rodney`).
+- **The overlay:** Rodney (`packages/rodney`).
+- **Alert presets, ticker presets and goal panels:** the platform pack's content.
+- **The relays and linking:** the server backend and the client Settings.
+
+None of it is in-world, so no trade or realm owns it. **A second instance needs no code:**
+
+- a second streamer gets all of it with their own program;
+- a new alert look or sound is a preset document;
+- a new goal is a panel document;
+- a new preset line is a row.
+
+## Collisions
+
+- **durable-record (build-1):** after every nightly reset or restore, returning players come back as first arrivals.
+  This build requires that **the welcome line, the first-arrival alert and the conversion count fire only on a
+  character's first-ever arrival**, never after a reset or a restore. The plan settles it with build-1, whichever lands
+  first.
+- **build 0b:** both builds want the platform event subscriptions. **This build owns the intake** of every event kind
+  above, and 0b hangs standing and the ledger on the same events. Patreon goes with 0b.
+- **The `community` panel's goal bar:** it is replaced by goal panels, and community keeps the people.
+- **`rodney next`:** it gains the chapter (a time, a marker, a log line). Ticking the agenda is unchanged.
+- **The Away and Starting Soon scenes:** these are scenes, not ticker lines, and they are unchanged. The ticker's presets
+  are *lines*, and a preset can name the scene it suits.
+- **The lounge's screens** show the show (watch). They are unchanged, and they are where the ticker's *"something you
+  can do inside"* lines point.
+- **Court day and polls (MR !774):** the verdict line keeps its words. Open court cases and open polls become ticker
+  sources.
+
+## The surface
+
+### The command sheet
+
+All are subcommands of `rodney` (one view, one word; the stream's acts under its noun).
+
+| syntax | does |
+|---|---|
+| `rodney mark [label…]` | marks a clippable moment: a window from **60 s before** the press to **15 s after**, plus a Twitch stream marker |
+| `rodney cut [label…]` | marks something to **remove** from the VOD, with the same window and a marker |
+| `rodney next` | *(widened)* ticks the agenda item **and** records a chapter (time, marker, log line) named for the item it moves to |
+| `rodney log [--last]` | prints the broadcast log: chapters, marks, cuts and signals, each with its VOD and recording time. `--last` prints the previous broadcast's log while off air |
+| `rodney ticker` | lists what the crawl is carrying now, and why each line is there |
+| `rodney ticker "<line…>"` | puts your own line on the crawl. It rides every pass until cleared or the broadcast ends |
+| `rodney ticker --preset <name>` | puts a preset line on the crawl (`brb`, `soon`, `lounge`, `ending`, …), with the same lifetime as your own line |
+| `rodney ticker --clear` | takes your own and preset lines off |
+| `rodney alert <kind> [--unlinked]` | plays a **rehearsal** alert of a kind (`follow`, `sub`, `gift`, `bits`, `raid`, `member`, `superchat`, `arrival`, `verdict`, `tip`), named *Rehearsal* |
+| `rodney alert --off` / `rodney alert --on` | holds alerts (they queue) / plays them again. Default **on** |
+
+Settings gains **Link Twitch** and **Link Kick** beside Link YouTube, **shown to everyone**.
+
+Doctrine check:
+
+- These are subcommands of the noun, not new verbs, and every fork is an option (R9).
+- `alert <kind>` is a target, not a nested subcommand.
+- `log` reads, and the rest act.
+- Each one is predictable from its view and from `help rodney` (R7).
+
+### How a person gets the verb
+
+Exactly as `rodney` today: the **Broadcast app** on a phone you carry (`apps install broadcast`) or a broadcast desk.
+`rodney` also requires a program you run, and the Stream Deck's control token runs these as you.
+
+- Someone without the app has no `rodney`.
+- A person with the app and no program is refused by the existing `requiresProgram`.
+- **Link Twitch and Link Kick** are in every account's Settings.
+
+### The transcript
+
+```
+> rodney mark
+Marked 1:12:40 — the window 1:11:40 to 1:12:55, in "the glass trade". Twitch marker dropped.
+
+> rodney mark the kiln cracks
+Marked 1:31:02 "the kiln cracks" — 1:30:02 to 1:31:17, in "the glass trade". Twitch marker dropped.
+
+> rodney cut
+Cut 1:44:10 — 1:43:10 to 1:44:25 comes out of the VOD. Twitch marker dropped.
+
+> rodney mark          (live on YouTube only, or Twitch not linked with marker permission)
+Marked 0:20:15 — the window 0:19:15 to 0:20:30. No Twitch marker: link Twitch with broadcast
+permission in Settings to drop one.
+
+> rodney mark          (offline)
+You aren't on air — there's nothing to mark.
+
+> rodney next
+✓ glass. Chapter 3 at 0:41:12 — "paper". Twitch marker dropped.
+
+> rodney log
+Tonight's broadcast — The Bobalu Show, started 19:02, live 0:41:12 so far
+  0:00:00  chapter   Starting Soon
+  0:04:30  chapter   1 · the week
+  0:19:15  mark      (signal: chat ×3)             0:18:15–0:19:30
+  0:22:01  chapter   2 · glass
+  0:31:02  mark      the kiln cracks               0:30:02–0:31:17
+  0:36:40  mark      (signal: reactions — 41 laughs) 0:35:40–0:36:55
+  0:41:12  chapter   3 · paper
+Recording times are in the second column of `rodney log --wide`.
+
+> rodney ticker
+The crawl now (a line won't come back for 10 minutes):
+  arrivals     Welcome, BlueHeron — straight from the stream!
+  people       7 people in Saxonberg right now — 3 in the lounge
+  work         Market run for Dave's Bar · pays 3z · the job board in the lounge
+  court        Court day: case 4 is open — the jury votes inside (poll 7)
+  door         panterasbox.com — sign in and you arrive in the lounge
+Nothing of yours. `rodney ticker "<line>"` adds one.
+
+> rodney ticker "Free pizza in the lounge until 9"
+On the crawl every pass until you clear it or the broadcast ends.
+
+> rodney ticker --preset brb
+On the crawl: "Back in a few — the lounge is open: panterasbox.com"
+
+> rodney ticker --preset nope
+There's no ticker preset "nope". Presets: brb, soon, lounge, ending.
+
+> rodney alert sub --unlinked
+Rehearsal: the basic sub alert is queued (Pantera's Box, outline).
+
+> rodney alert --off
+Alerts held — they queue until `rodney alert --on`. 0 waiting.
+```
+
+### What others see (the overlay)
+
+- **The crawl:**
+  - Lines pass in conversion order: people, then things to do inside, with the door line closing every pass.
+  - Your own and preset lines lead.
+  - A line that has shown doesn't return for **10 minutes**. The door line is the only line allowed to return.
+  - When nothing fresh is left, the crawl carries less. It never pads with repeats or invented lines.
+- **An alert** takes the lower third for its duration (about 6–8 s), then the rotation resumes. The three brands, by
+  the act's job (go-live § 3.10):
+
+  | brand | acts | the look | the sound |
+  |---|---|---|---|
+  | **Saxonberg** (the world) | first arrival, a tip in the game, a court verdict | the **seal stamps** onto the lower third; the name in engraved capitals; formal words | a stamp's thud and one **civic bell**; a verdict gets the **gavel**; a first arrival gets the **TPA arrival chime** (they came in by the network) |
+  | **Pantera's Box** (the community) | follow, sub, resub, gift sub, membership, bits, Super Chat, Kick follow, sub or gift | the **hex opens** and the name comes out | a **latch click** and a rising **chime**; a gift burst gets a cascade of chimes |
+  | **Bobalu** (the person) | an incoming raid | the **nameplate** slides out and makes room for the raider's name | the **three-note fanfare**, the show's sonic logo, played in full |
+
+  - **The words, linked:** *"The Capital House records that BlueHeron is entered among the show's subscribers."*
+    Deadpan civic pomp (§ 3.11), with the **character's name**.
+  - **The words, unlinked:** the mark in outline, the platform name, and *"Link your Twitch at panterasbox.com and the
+    realm will know your name."*
+  - **The sound, unlinked:** the motif's first note only.
+  - **A burst:** gift subs from one gifter inside 10 s, or a run of follows, play as **one** alert (*"…and 9 more"*).
+  - **The queue:** alerts play in order and never overlap.
+- **Rehearsal alerts** say *Rehearsal* where the name goes.
+- **The conversion goal panel:** *"New characters from the stream — December: 12 of 25"*, with a bar.
+- **The community panel:** this broadcast's new players, follows and subs.
+- **On the VOD:** Twitch shows a marker at each mark, cut and chapter, labeled `mark: <label>`, `cut` or
+  `chapter: <item>`.
+
+### Names
+
+- `rodney mark` / `cut` / `log` / `ticker` / `alert`.
+- **The broadcast log.**
+- **Chapter, mark, cut, signal** (the log's kinds).
+- **Ticker presets:** `brb`, `soon`, `lounge`, `ending`.
+- **Alert kinds:** `follow`, `sub`, `gift`, `bits`, `raid`, `member`, `superchat`, `arrival`, `verdict`, `tip`.
+- **The conversion goal.**
+- **Link Twitch**, **Link Kick**.
+
+None collides with an existing `rodney` or `program` subcommand. `log` is unrelated to `conduct log`, which is another
+verb's subcommand.
+
+### Defaults and settings
+
+- **The mark window:** 60 s back and 15 s forward.
+- **The ticker:** a 10-minute window; the door line on every pass.
+- **Alerts:** on. A burst is 10 s. An alert lasts 6–8 s.
+- **The goal:** 25 a month. A goal's target and metric live in its panel document, and changing one is a content edit.
+- **Signals:**
+  - A **chat** signal is chat at 3× the broadcast's running rate over a minute.
+  - A **reaction** signal is a spike of in-game reactions of the same size.
+  - A signal is never closer than 2 minutes to another signal or to a human mark.
+  - These are grain values: the plan may tune them, and the drive pins them.
+
+### Costs and who may
+
+- **Nothing costs money.**
+- **The `rodney` subcommands:** only the streamer, through the app, the desk or the control token. `rodney alert`
+  rehearsals are theirs alone.
+- **Linking:** any account holder, for their own account.
+- **Twitch markers** need the streamer's Twitch login to carry marker permission. Without it, the mark is still
+  recorded and says why no marker was dropped.
+- **The broadcast log** is the streamer's: readable by them and by `/showpost` through them, never public.
+
+### What happens on its own
+
+- **Signals** are written into the broadcast log as marks while the broadcast is live.
+- **The ticker** chooses and ages its lines.
+- **Platform events** turn into alerts, held while alerts are off.
+- **The goal count** rises when a new character first arrives from the stream, and starts again at the turn of the
+  calendar month. ⚠ The stream lives in real time (the show is outside the fiction), so its month is the real month.
+- **At `rodney end`,** the broadcast log closes, and `--last` reads it afterwards.
+
+### The author's surface
+
+- **An alert preset** is one document per alert kind. Each holds its brand, words, sound, animation and duration, in a
+  linked and an unlinked form.
+- **A ticker preset** is one row with its words.
+- **A goal** is a lower-third panel document naming its metric and target. The first metric is *new characters from
+  the stream this month*.
+- **A sound** is a media asset with its **license and source recorded**.
+
+### The screen
+
+The overlay only. During an alert, the lower third looks like this:
+
+```
+┌──────────────────────────────── lower third ────────────────────────────────┐
+│   (seal stamps in)   THE CAPITAL HOUSE RECORDS                              │
+│        ◉            that BLUEHERON is entered among the show's subscribers  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Welcome, Iffy — straight from the stream!  ·  7 people in Saxonberg — 3 in… │ ← crawl
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+Settings gains two buttons. No other client screen changes.
+
+## Surface decisions
+
+### The sounds — where they come from
+
+**Question:** the owner has no sounds and wants cool ones (§ 3.9 open, § 3.12 leaned).
+
+**Answer:**
+
+- A **sound palette of the world** (the table above): the stamp, the civic bell, the gavel, the TPA chime, the latch and
+  chime, and a three-note fanfare as the show's sonic logo.
+- All of it is **CC0 or royalty-free with no attribution owed**, from:
+  - Kenney's audio packs (CC0);
+  - the Sonniss GDC game-audio bundles (royalty-free);
+  - Freesound filtered to CC0.
+- The **fanfare is composed for us**: three notes, varied per brand (low brass for the seal, celesta for the hex, the
+  full phrase for the nameplate).
+- **No film audio.**
+- Each asset's license and source are recorded.
+
+**Reasoning:**
+
+- The VODs are the product (§ 1). Claim-free audio keeps the clips we most want to spread safe on Twitch and YouTube.
+- Sounds of places you could go (the TPA chime, the gavel of the court you can sit on) are the conversion lens again.
+- Pomp played straight is the joke (§ 3.11).
+
+The owner auditions them in the walk, and swapping one is a content edit.
+
+### Event intake is this build's
+
+Alerts cannot be driven without events, so the build whose drive exercises intake owns it (scope by verification). 0b
+adds money to the same events.
+
+### The chapter button joins this build
+
+It is the same marker, the same log and the same `/showpost` input as `mark`. Splitting them would pay the verification
+twice.
+
+### The count is characters, not arrivals
+
+The goal counts **new characters whose first-ever arrival came from the stream**: one per account (the Compact
+character), never a re-told arrival.
+
+### The act, not the amount
+
+Every alert is the same size whatever the amount. The project's standing value decides it, so the § 3.7 lean is now
+ruled.
+
+## Lens pass
+
+1. **Pedagogy** — *invariant:* none of this exercises a Discipline, which is correct for the non-diegetic shell. The
+   lesson it teaches is the world's own: the ticker shows what the world offers and the alerts show the realm keeping
+   its records. Nothing is invented (*real or absent*).
+2. **Expression** — *grain:* an alert look, a sound, a ticker preset or a goal is a document or row, so a second
+   streamer or a new look needs no code. The bespoke case (a show's own alert) is a new preset.
+3a. **Immersion** — the overlay is outside the fiction and says so. Its words borrow the Capital House's voice
+   deliberately and never claim something happened in the world that didn't.
+3b. **Participation** — the whole build is about the door: watchers become players. Watchers' own marks are deferred
+   to after capital. *Can the polity do something we didn't want?* Not yet, because only the streamer acts.
+4. **Values** — *invariant:* the act, not the amount; no line invented; the broadcast log private to the streamer. The
+   ticker shows **counts, never names**, for who is in the lounge (presence on stream is not consent). A named welcome
+   is the one exception, as shipped. *Grain:* window lengths and thresholds.
+5. **Continuity** — the same in every epoch: the stream is the shell's, not the world's.
+6. **Economy** — it produces attention and arrivals, consumes the owner's two hours a week, and costs nothing in
+   zorkmids. The demand was there first: there are no viewers, so the clips carry the show. Money is 0b's.
+7. **Governance** — it judges no person. A moderator's tools are unchanged. An alert name comes from a linked
+   account's own character, and chat moderation already covers what the overlay shows of chat.
+
+## The drive
+
+Every step is `instant` unless marked otherwise. Platform events and Twitch's API are **staged**: a test identity
+injects a signed platform notification, and a stand-in Twitch API records marker calls. Everything else is `player`.
+
+### Blocking drive
+
+1. *(player)* The streamer runs `rodney start in 1m`, then `rodney live`. The broadcast log opens with a Starting Soon
+   chapter.
+2. *(player)* `rodney mark` → the reply names the time and window, and the stand-in Twitch API received one marker.
+3. *(player)* `rodney mark the kiln cracks` and `rodney cut` → both appear in the log with their labels and windows,
+   and each dropped a marker.
+4. *(staged)* With the streamer's Twitch link lacking marker permission, `rodney mark` → recorded, and the reply says
+   why no marker was dropped.
+5. *(player)* `rodney agenda glass, paper` then `rodney next` → glass ticked, a chapter "paper" in the log, and a marker.
+6. *(staged)* A chat burst at 3× the running rate is injected → a `signal: chat` mark appears in `rodney log`. A
+   reaction spike from players in the lounge (`react`) → a `signal: reactions` mark.
+7. *(player)* `rodney ticker` lists the crawl's lines with their sources: the people line and the door line, an open job
+   from the job board, and a court case after a case is opened.
+8. *(player)* A new player enrolls arriving from the stream → the crawl carries the welcome, and **the conversion goal
+   panel reads one higher**.
+9. *(short)* The crawl runs for 11 minutes of real time with no new sources → no line other than the door line repeats
+   inside 10 minutes, and the crawl shortens rather than pads.
+10. *(player)* `rodney ticker "Free pizza in the lounge"`, then `--preset brb`, then `--clear` → each shows on, then
+    leaves, the crawl. An unknown preset is refused with the list.
+11. *(staged)* An unlinked Twitch follow, then a linked Twitch sub → a basic Pantera's Box alert with the door words,
+    then a full alert naming the **character**.
+12. *(staged)* Eight gift subs from one gifter inside 10 s, and a raid → one collapsed gift alert (*"…and 7 more"*), then
+    the Bobalu raid alert, in order and never overlapping. A YouTube membership and a Kick sub play too.
+13. *(player)* `rodney alert --off`, then an event arrives → nothing plays and one alert is waiting. `--on` → it plays.
+    `rodney alert verdict` plays a *Rehearsal* Saxonberg alert.
+14. *(player)* A player who signed in with Google opens Settings → **Link Twitch** is there. Linking it makes their next
+    Twitch event (staged) a full alert.
+15. *(staged)* After a server **restart**:
+    - `rodney log` still holds every entry;
+    - the goal panel shows the same count;
+    - a returning player's arrival after the restart gives **no** welcome and **no** count.
+16. *(player)* `rodney end` → the log closes. `rodney log --last` reads it. The `/showpost` skill, given that log,
+    writes a ranked cut list in this order: human marks first, then signals, then chapters as YouTube chapters, with
+    cuts listed for removal.
+
+**Light:** no new places. **The walk:** steps 1–3, 7–8, 10–13 in a browser on the real overlay, where the owner
+auditions the sounds.
+
+### Soak drive
+
+1. *(span — real time)* The month turns at midnight on the last day: the conversion goal starts again at zero for the
+   new month, and last month's count is kept. **Its staged twin** is in the blocking drive's restart step, with the
+   month date set.
+2. *(span)* A full two-hour broadcast with real chat: the signal thresholds are judged by how many signals fire.
+   Signal tuning is a grain value, recorded and never blocking.
+
+## Acceptance criteria
+
+- At the end of a show, `rodney log --last` lists every chapter, mark, cut and signal with VOD and recording times. The
+  Twitch VOD shows a marker at each mark, cut and chapter.
+- Given the log, `/showpost` produces a ranked cut list with human marks first.
+- Watching the overlay for 10 minutes, no crawl line repeats except the door line, and every line names something real.
+- `rodney ticker "<line>"` puts the line on the crawl within one pass.
+- Each supported platform event plays one alert in its brand:
+  - **linked** events name the character;
+  - **unlinked** events carry the door;
+  - bursts collapse;
+  - alerts never overlap;
+  - alerts held with `--off` play on `--on`.
+- An account that signed in with Google can link Twitch and Kick from Settings.
+- The conversion goal panel shows the real number of new characters from the stream this month, and survives a
+  restart. A returning player's re-told arrival neither welcomes nor counts.
+- Every sound that ships has its license and source recorded, and none is film audio.
+
+## Cross-references
+
+- [go-live-slate](../slates/platform/go-live-slate.md): § 1, § 2, § 3, § 7.3, § 8a, the build list, and *Reuse ledger
+  for the broadcast*.
+- [broadcast-ready-slate](../slates/platform/broadcast-ready-slate.md): § Alerts and the deferred seams.
+- [giving-slate](../slates/society/giving-slate.md): build 0b, the money side of the same events.
+- [livestream.md](../subsystems/livestream.md), [streaming.md](../subsystems/streaming.md),
+  [media.md](../subsystems/media.md) (asset provenance), [court.md](../subsystems/court.md),
+  [votes.md](../subsystems/votes.md).
+- [shows/README](../shows/README.md) (the chapter command) and the `/showpost` skill.
+- In flight: durable-record (build-1) and the re-told first arrival.
