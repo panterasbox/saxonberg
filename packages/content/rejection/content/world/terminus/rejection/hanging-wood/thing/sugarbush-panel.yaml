@@ -28,7 +28,6 @@ data:
   mass: 2400
   fixedGround: true
   landRequirementM2: 140
-  interiorBulk: true
   interiorCapacity: 180
   interiorMaterial: /stuff/idea/material/bulk/potting-soil
   interiorAmount: 180

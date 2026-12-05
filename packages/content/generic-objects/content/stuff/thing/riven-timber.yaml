@@ -1,0 +1,15 @@
+# ⭐ The RIVEN-TIMBER kind — timber split along its grain with a froe or
+# wedges rather than sawn across it: a haft, a stave, a peg, a billet
+# (thing-rows W9). Riven wood keeps its fibers whole end to end, which is
+# why a handle or a cask stave is riven and a board is sawn.
+#
+# ABSTRACT: a kind, not a thing — every riven timber row extends it and
+# nothing clones it (lint:instanceable invariants 17 and 18).
+#
+# It states the one line the family shares: how it was made
+# (`constructionForm: riven`). What it does NOT state: how seasoned it is
+# (a billet is green, a haft is dry), its species, its size or its words.
+abstract: true
+class: /platform/thing/Timber
+data:
+  constructionForm: riven

@@ -8,7 +8,7 @@
  * whether the weather ruins it — rain SLUMPS a soft piece, frost BURSTS a
  * wet one, drying too fast CRACKS a fat clay. Green ware re-wets the way
  * turf does: `MoistureMixin` is the water, and every composer composes
- * it itself (Turf's dries-but-does-not-rot shape — nothing here tabulates a
+ * it itself (cut turf's dries-but-does-not-rot shape — nothing here tabulates a
  * spoil activation energy, so `lint:perishable` has nothing to ask).
  *
  * ⭐ **The state is DRYNESS, read against the air**: `d = (1 − moisture) ÷

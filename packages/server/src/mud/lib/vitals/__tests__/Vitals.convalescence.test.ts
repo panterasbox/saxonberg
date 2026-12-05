@@ -17,7 +17,7 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Creature } from '../../creature/Creature';
-import Chair from '../../../platform/thing/Chair';
+import Furniture from '../../../platform/thing/Furniture';
 import { Postures } from '../../slot/Postured';
 import { StuffApi } from '../../../api/stuff';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -36,9 +36,9 @@ import type { Slottable } from '../../slot/Slottable';
 let bedSeq = 0;
 
 /** A posture-bearing rest surface with the two rest axes authored. */
-function makeSurface(restQuality: number, convalescence?: number): Chair {
+function makeSurface(restQuality: number, convalescence?: number): Furniture {
   const surface = makeStuffAtPath(
-    () => new Chair(),
+    () => new Furniture(),
     `/stuff/thing/fixture/rest-${bedSeq++}`,
   );
   surface.setStaticSlots([
@@ -55,7 +55,7 @@ function makeSurface(restQuality: number, convalescence?: number): Chair {
 }
 
 /** Lay a body down on a surface's posture slot and set its posture. */
-function lieOn(body: Creature, surface: Chair): void {
+function lieOn(body: Creature, surface: Furniture): void {
   (surface as unknown as Stuff & Slotted).occupyAll(
     body as unknown as Stuff & Slottable,
     ['lie:1'],

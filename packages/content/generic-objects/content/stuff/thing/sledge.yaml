@@ -1,0 +1,13 @@
+# ⭐ The SLEDGE kind — a heavy head on a long haft, swung with both hands to
+# break or split what a pick will not (thing-rows W6).
+#
+# ABSTRACT: a kind, not a thing — every sledge row extends it and nothing
+# clones it (lint:instanceable invariants 17 and 18).
+#
+# It states the one line every sledge shares: it offers `striking`. A
+# smith's hammer strikes too and is not a sledge, so it does not extend
+# this.
+abstract: true
+class: /platform/thing/Tool
+data:
+  capabilities: [striking]

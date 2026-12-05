@@ -10,7 +10,7 @@
 # metal a particular one is made of, so it does not say — the shape is
 # the row's and the metal is the instance's, and `analyze weapon` is
 # where you find out.
-class: /platform/thing/equipment/Weapon
+extends: /stuff/thing/bludgeon
 data:
   shortDescription: mace
   keywords: [mace]
@@ -20,17 +20,13 @@ data:
   _materialPath: /stuff/idea/material/alloy/steel
   _detailMaterialPaths:
     haft: /stuff/idea/material/wood/oak
-  constructionForm: hafted
   gradeBand: fine
   # A heavy, medium-length bar of metal — playstyle derives: heavy mass ->
   # a guard-breaker (high poise damage, slow tempo, costly to commit).
   mass: 1.6
   length: 0.7
   # One-handed — claims a single hand slot.
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": ["hand:right"]
   # ⭐ Mass at the end of a haft — the guard-breaking practice.
-  exercises: [bludgeons]
   # ⭐ What it is MADE OF (assembly D3): a smith's head on a woodworker's
   # haft. The smith forges the head (`forge mace-head`); the whole is `fit
   # mace`. The part names are the specific words because a bill's part is

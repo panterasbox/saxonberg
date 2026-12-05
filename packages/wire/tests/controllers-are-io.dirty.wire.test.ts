@@ -896,7 +896,7 @@ suite('13. treat a wound with a dressing, an affliction with a remedy', () => {
   const traumas = `self.conditions.filter(c => c.kind === 'trauma').map(c => ({ type: c.type, dressed: !!c.dressed, bleeding: !!c.bleeding }))`;
 
   it('13a. a laceration, dressed with a bandage', async () => {
-    const bandage = await hand(s, '/world/lounge/thing/bandage');
+    const bandage = await hand(s, '/stuff/thing/bandage');
     await ev(s, `ConditionApi.inflict(self, { mechanism: 'edge', site: 'body.arm.right', energy: 10 }).afflicted`);
     const { r } = await act(s, `treat --with #${bandage}`);
     check('13a.treat-wound', r, {

@@ -35,7 +35,7 @@ import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { AppApi } from '@saxonberg/server/mud/api/app';
-import Brick, { type ClampPosition } from './Brick';
+import Brick, { type ClampPosition } from '@saxonberg/server/mud/platform/thing/Brick';
 
 /** Where a piece sat in the clamp. */
 type Position = Exclude<ClampPosition, ''>;

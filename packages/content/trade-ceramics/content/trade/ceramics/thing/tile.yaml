@@ -1,5 +1,5 @@
 # green tile (ceramics W4).
-class: /trade/ceramics/thing/Brick
+class: /platform/thing/Brick
 data:
   shortDescription: green tile
   keywords: [tile, tiles]

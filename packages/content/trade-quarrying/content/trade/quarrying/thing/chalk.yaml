@@ -1,6 +1,6 @@
 # Chalk — the soft white top of the limestone at Hill Quarry (cleanliness
 # D25): ground and rubbed on a grease spot, it drinks the oil.
-class: /trade/quarrying/thing/Lump
+class: /platform/thing/Lump
 data:
   keywords: [chalk, lump, "lump of chalk"]
   shortDescription: lump of chalk

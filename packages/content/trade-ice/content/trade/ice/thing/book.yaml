@@ -9,6 +9,5 @@ data:
   longDescription: >-
     A damp-swollen ledger on a shelf by the door, ruled for date, depositor,
     grade and weight.
-  fixedInPlace: true
   mass: 2
   _materialPath: /stuff/idea/material/textile/linen

@@ -16,13 +16,16 @@ holds-as-attribute reframe, the per-affordance model, the deferred
 tails). This doc is the operational reference for what shipped — the
 thermos slice.
 
-## `Sack` — a graded bulk holder for dry goods (the grain chain)
+## A sack — a `Package` of dry goods (the grain chain)
 
-`VesselKindMixin(DetailedMixin(GradedReceptacle))`. Four things and where
-each comes from: **bulk** (`BulkableMixin`), **a grade and a maker's
-mark** (`CraftedMixin`), **a kind** (so an empty one says *"an empty
-flour sack"* rather than reciting its description — the defect the
-shipped malt sack still has), and **a temperature**.
+A sack is a `Package` row extending the commons `sack` kind
+(`/stuff/thing/sack`, which states `category: sack`); the `Sack` class it
+was until thing-rows W4 is retired. Five things and where each comes
+from: **bulk** (`BulkableMixin`), **a grade and a maker's mark**
+(`CraftedMixin`), **a kind** (so an empty one says *"an empty flour
+sack"* rather than reciting its description), **a temperature**, and ⭐ a
+**lid** — a sack starts shut and counts in the census like any package.
+Shut does not stop a pour (G1): closed means sealed to look, smell and gas.
 
 ⭐⭐ **The grade rides the PAYLOAD, never the holder** (matter-model-overlaps
 D2, reversing the grain chain's rule). A batch's grade and miller are facts
@@ -31,11 +34,12 @@ is just a sack, with a making of its own. Same convention a bottle of
 graded gin follows.
 
 ⭐ `GradedReceptacle` gained `ThermalMixin` (outer of Bulkable, the
-`Receptacle` rule) in the same build — which reaches **every `Bottle`**.
+`Receptacle` rule) in the same build — which reaches **every `Package`**.
 That is the point rather than a side effect: a bottled ale's freshness
 gauge had been reading a default holder temperature, so a cellar and a
-hearth kept identically. A corked bottle also picks up the `vacuum`
-barrier and its hours-long τ, which is the Flask rule and correct.
+hearth kept identically. A corked bottle cools exactly as an open one:
+only a flask is vacuum-insulated (thermal.md; a corked bottle read as a
+vacuum flask until thing-rows W1).
 
 ⚠ Granular bulk still does not exist — `requiredClosureFor` answers
 `liquidTight` for everything, and a sack of flour is nominal litres. See
@@ -118,7 +122,7 @@ in it — a coupe is a coupe whether it holds a martini or nothing.
 `BulkableMixin`.** It rode the volume mixin until the bulk decomposition,
 which handed a par key to every floor puddle, garden bed, plant pot, air
 tank and watering can in the game. It is composed by the classes that
-actually have a kind — `Bottle`, `Vat`, `CraftVessel` and everything
+actually have a kind — `Package`, `Vat`, `CraftVessel` and everything
 below them — and `MixinApi.isVesselKind` is how a reader asks.
 
 It exists because the empty vessel row (`/trade/bottling/thing/can`)
@@ -182,7 +186,7 @@ about the holder, and parking it there because the three classes happen
 to share it would be an accident of composition, not a design.
 
 The real candidates, for whoever picks this up:
-- **A small dedicated mixin** composed by `Bottle`, `CraftVessel` and
+- **A small dedicated mixin** composed by `Package`, `CraftVessel` and
   `Crate`. A mixin for one field is heavy, but the field *is* the
   concept, which is the bar this codebase sets.
 - **Reconsider whether the pool-claim needs `category` on non-Circulating

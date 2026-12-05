@@ -1,6 +1,6 @@
 # The wagon — the four-wheeled road rig, and the rung above a barrow.
 #
-# ⭐ **A rig is DATA, not a subclass.** The shipped `Handcart` note said
+# ⭐ **A rig is DATA, not a subclass.** The shipped `Cart` note said
 # it first — *"variety (a heavy wagon, a light barrow, a dragged sledge)
 # is content + data, not subclassing"* — and this file, `dray.yaml` and
 # `sledge.yaml` are that claim honoured: one class, three rigs, and the

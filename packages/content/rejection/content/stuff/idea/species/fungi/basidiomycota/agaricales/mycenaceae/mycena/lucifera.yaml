@@ -8,7 +8,7 @@
 # whole trade/locality split exists to make.
 #
 # ⚠⚠ **This row is the taxonomy only — nothing grows it, and nothing
-# cultivates it.** The shipped fixture and jar are `PortableLight`s with
+# cultivates it.** The shipped fixture and jar are `ColdLight`s with
 # mushrooms in the description; they do not compose `GrowingMixin`, they
 # carry no `_speciesPath` back to here, and the fungus-farmer an earlier
 # comment promised does not exist. The row still earns its place: it is

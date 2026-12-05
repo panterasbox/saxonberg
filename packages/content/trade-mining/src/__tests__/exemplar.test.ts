@@ -176,7 +176,7 @@ describe('⭐⭐ a second mining town needs zero pack code', () => {
     // refused this; `tool: lamp` would have made a bed of mushrooms a
     // tool, which it is not.
     const fixture = row('content/world/terminus/rejection/thing/glowcap-fixture.yaml');
-    expect(fixture.class).toBe('/platform/thing/equipment/PortableLight');
+    expect(fixture.class).toBe('/platform/thing/ColdLight');
     expect((fixture.data!.emittedIntensity as number)).toBeGreaterThan(0);
     const species = row(
       'content/stuff/idea/species/fungi/basidiomycota/agaricales/mycenaceae/mycena/lucifera.yaml',

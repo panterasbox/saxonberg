@@ -3,7 +3,7 @@
 # populate this shape with fruit).
 #
 # Not a vessel: a crate holds discrete things, so it is a `Crate`
-# (Container), never a `Bottle`. It has no `closure` — that scale is
+# (Container), never a `Package`. It has no `closure` — that scale is
 # the bulk domain's.
 class: /platform/thing/Crate
 data:

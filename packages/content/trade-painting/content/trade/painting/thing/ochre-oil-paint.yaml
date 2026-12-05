@@ -10,7 +10,6 @@ data:
     standing in it.
   _materialPath: /stuff/idea/material/element/iron
   mass: 0.8
-  interiorBulk: true
   interiorCapacity: 6
   productMaterial: /trade/painting/idea/material/paint
   interiorMaterial: /trade/painting/idea/material/paint

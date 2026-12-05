@@ -670,7 +670,7 @@ the verdict's advice after the restart. B2 tightening: Dee linked; step 7's *no 
 lift arriving on the ticker; `mod eject --propose` must be refused as an unknown option; the no-statement,
 vary-with-no-duration and court's-poll lines driven on open cases. The walk (`e2e/tests/court-walk.spec.ts`) needs
 Rodney started with a broadcast token the founder issued (D26). Docs: `court.md`, `polls.md` (now `votes.md`), moderation, connection,
-governance, livestream, api-normalization § 8.8; `streaming.md` untouched (it owns watch/tune, not panels).
+governance, livestream, api-normalization § 8.9; `streaming.md` untouched (it owns watch/tune, not panels).
 
 ---
 

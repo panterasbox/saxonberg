@@ -70,10 +70,17 @@ export default class StrainController extends ManualBuildController<StrainModel>
       "";
     const built: Stuff & Builds = vessel;
     const into = glass;
+    // ⭐ The strainer is what afforded `strain` (`Strainer`'s contributions),
+    // so it arrives as the command's source — the instrument the step
+    // dirties and wears. On a programmatic dispatch the source is the giver
+    // and no tool was used.
+    const source = context.commandSource;
+    const strainer = MixinApi.isTool(source) ? source : null;
 
     this.engageStep(context, {
       durationMs: this.paceMs(STRAIN_MS, vessel, ["shaker", "mixing-glass"]),
       effortW: 150,
+      instrument: strainer,
       beginSelf: Mml.compose`You begin straining ${Mml.thing(vessel)} into ${Mml.thing(glass)}.`,
       onComplete: () => {
         void (async (): Promise<void> => {

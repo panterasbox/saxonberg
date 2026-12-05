@@ -18,6 +18,7 @@ const PACK = fileURLToPath(
 
 interface Seed {
   class?: string;
+  extends?: string;
   data?: Record<string, unknown>;
 }
 
@@ -69,7 +70,11 @@ describe('The Weeping Moor — content integrity', () => {
   it('both floors are surface-bulk Floors (the rain-fillable puddle sink)', () => {
     for (const p of ['world/moor/heath-floor', 'world/moor/weeping-floor']) {
       const floor = seed(p);
-      expect(floor.class).toBe('/platform/thing/Floor');
+      // A Floor by its own class line, or by the floor kind it extends
+      // (thing-rows W9).
+      expect(floor.class ?? floor.extends).toMatch(
+        /^(\/platform\/thing\/Floor|\/stuff\/thing\/floor)$/,
+      );
       expect(floor.data?.surfaceBulk).toBe(true);
       // Authored empty — no standing water; the rain fills it.
       expect(floor.data?.surfaceAmount).toBeUndefined();

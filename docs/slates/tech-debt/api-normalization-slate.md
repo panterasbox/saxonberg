@@ -775,17 +775,36 @@ Found while building seat duties; logged here for the Api pass, not fixed:
    code (`this.fail`); hiring's new refusals are reason rows, the old ones are not converted.
 
 
-## 8.8 Court (2026-12-03) — [court.md](../../subsystems/court.md), [votes.md](../../subsystems/votes.md)
+## 8.8 Thing rows (2026-12-03) — [templates.md](../../subsystems/templates.md), [crafting.md](../../subsystems/crafting.md)
+
+1. **`fixedInPlace` carries three meanings under one predicate.** Eleven readers of
+   `isFixedInPlace()` ask three different questions: *can it be taken* (`GetController`,
+   `Carrying`, `Container`'s loose contents, `Bulkable`, mining's `Assaying`, `GotoController`),
+   *is it an anchor* (`Rope`, `BelayEngagement`: a fixed thing is something a rope ties to, so a
+   noticeboard and a byre became anchors when a bare `Thing` turned fixed), and *does it belong to
+   the hull* (`Ship`, `ShipWarren`). `Marked` reads it a fourth way (a fixed surface is written on
+   where it stands). The thing-rows build made more things fixed by a class default and so moved
+   every reader at once; a split (takeable · anchor · structural) would have let it move only the
+   first.
+2. **The recipe gather tells stock from goods by `isCrafted`, with three exceptions.**
+   `CraftingLogic`'s `isItemCandidate` takes a thing as raw stock when it is not a `Tool` and is
+   either not `Crafted` or is edible, a seasoning or meltable; `collectCandidate` puts every `Tool`
+   in the tool pool. So a class's composition decides whether it is a recipe input: a `Lump` (not
+   `Crafted`) is stock, a `Fuel` took `Graded` rather than `Crafted` so coal and logs stay inputs,
+   and a `Part` (`Crafted`, not a `Tool`) is neither stock nor a tool. *What may a recipe consume*
+   wants to be the thing's own answer, not a reading of which mixins it happens to wear.
+
+## 8.9 Court (2026-12-03) — [court.md](../../subsystems/court.md), [votes.md](../../subsystems/votes.md)
 
 1. **Three "owed at entry" calls now** — moderation's standing notices, hiring's told-once marks and the court's
    told-once marks (`CourtApi.owedNotices`, the same marks-on-the-row shape as hiring's) all run in `Avatar.enter`,
    and `Login.enter` reads the court's too. § 8.7 item 3's one *owed to this person* read would carry all of them;
    the second and third already share a shape.
-2. **`Document` has no count.** `CourtApi.reversalRates` reads every case row (and one `holdFacts` per case for its
-   seat's words), and a live poll tally reads every ballot row. Fine at launch; a count (or a group-by) on the
+2. **`Document` has no count.** `CourtApi.reversalRates` reads every case row (the seat's words from the row itself), and a
+   live poll tally reads every ballot row. Fine at launch; a count (or a group-by) on the
    persistence layer would let both stop loading rows.
-3. **`CourtLogic` calls `ModerationApi` directly** (`holdFacts`, `enterCourt`, `appeals`; and moderation calls
-   `CourtApi.file`) — the shipped `ModerationLogic ↔ StreamLogic` shape, through the Apis. That pair of calls is where
+3. **`CourtLogic` calls `ModerationApi` directly** (`holdFacts`, `enterCourt`; and moderation calls `CourtApi.file`
+   and `CourtApi.amendRefusal`) — the shipped `ModerationLogic ↔ StreamLogic` shape, through the Apis. That pair of calls is where
    a `Matter` protocol cuts when a second matter arrives (the fiction's courts); `Case.matter` is a plain field until
    then (court C5a).
 4. **A poll's `host` is a playerId**, not an identity path, because `BroadcastFeed` keys its sockets by playerId.

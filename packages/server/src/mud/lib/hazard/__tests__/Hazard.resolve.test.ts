@@ -21,7 +21,7 @@ import "../../../../test-bootstrap";
 import { spySaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { buildAllModes } from '../../locomotion/__tests__/test-helpers';
-import Trap from '../../../platform/thing/Trap';
+import Hazard from '../../../platform/thing/Hazard';
 import { HazardDelivery, type HazardDeliveryOptions } from '../HazardDelivery';
 import DisarmController from '../../../platform/idea/cmd/device/DisarmController';
 import { MobileMixin } from '../../spatial/Mobile';
@@ -146,8 +146,8 @@ interface TrapOpts {
   dropDestination?: string;
   groundTriggered?: boolean;
 }
-function makeTrap(delivery: HazardDeliveryOptions, opts: TrapOpts = {}): Trap {
-  const t = makeStuff(() => new Trap());
+function makeTrap(delivery: HazardDeliveryOptions, opts: TrapOpts = {}): Hazard {
+  const t = makeStuff(() => new Hazard());
   t.setDelivery(new HazardDelivery(delivery));
   t.setConcealment(opts.concealment ?? 'hidden');
   if (opts.trigger) t.setTrigger(opts.trigger);
@@ -162,7 +162,7 @@ let trapCounter = 0;
 /** Walk the mover from a fresh street into a room holding `trap`. */
 async function walkInto(
   m: PlainMover | RichMover,
-  trap: Trap | null,
+  trap: Hazard | null,
 ): Promise<Place> {
   const street = makeStuff(() => new Place());
   const room = makeStuff(() => new Place());
@@ -416,7 +416,7 @@ describe('HazardMixin — interact trigger + toxin dart', () => {
 });
 
 describe('disarm — found-gated', () => {
-  function target(t: Trap): MqlOneResult {
+  function target(t: Hazard): MqlOneResult {
     return { stuff: t as unknown as Good, raw: 'trap' } as unknown as MqlOneResult;
   }
 

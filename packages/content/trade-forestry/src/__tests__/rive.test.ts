@@ -93,10 +93,12 @@ describe('the billet row', () => {
   it('is riven, green Timber, and weighs what the arithmetic divides by', () => {
     const row = YAML.parse(readFileSync(BILLET_ROW, 'utf8')) as {
       class: string;
+      extends?: string;
       data: Record<string, unknown>;
     };
     expect(row.class).toBe('/trade/forestry/thing/Billet');
-    expect(row.data.constructionForm).toBe('riven');
+    // riven by the `riven-timber` kind it extends (thing-rows W9)
+    expect(row.extends).toBe('/stuff/thing/riven-timber');
     expect(row.data.seasonedFraction).toBe(0);
     expect(row.data.mass).toBe(BILLET_KG);
     // One length off a bole is eight billets.

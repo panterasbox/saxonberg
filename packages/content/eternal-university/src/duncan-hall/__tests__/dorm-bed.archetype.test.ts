@@ -2,7 +2,7 @@
  * The Duncan Hall dorm bed against the bedroom archetype — beside its
  * content: the dorm bed is lieable (the mechanic reaches the room
  * players actually have), sits at the BOTTOM rung of the bed ladder, and
- * the retrofit changed no `class:` (no live-record migration).
+ * a live record survives its move onto `Furniture` (D4, thing-rows W7).
  */
 
 import { describe, it, expect } from "vitest";
@@ -30,7 +30,9 @@ describe("the dorm bed against the bedroom archetype", () => {
     // prop you cannot lie on would have shipped the mechanic somewhere
     // nobody could reach it.
     const dorm = read("world/terminus/eternal/duncan-hall/thing/bed.yaml");
-    const slots = dorm.data?.staticSlots as Array<{ postures?: string[] }>;
+    // The slot is the bed kind's, which the dorm bed extends.
+    const kind = parse(readFileSync(join(OBJECTS, "stuff/thing/bed.yaml"), "utf8")) as Seed;
+    const slots = kind.data?.staticSlots as Array<{ postures?: string[] }>;
     expect(slots?.[0]?.postures).toContain("lie");
     expect(dorm.data?.restQuality).toBeGreaterThan(1);
   });
@@ -45,11 +47,14 @@ describe("the dorm bed against the bedroom archetype", () => {
     );
   });
 
-  it("the dorm retrofit changed NO class: path — no live-record migration", () => {
-    // Every live dorm room holds a record keyed by its unit parcel. The
-    // capability landed on the class and the slot spec landed as DATA, so
-    // the template row still names the same class it always did.
-    const dorm = read("world/terminus/eternal/duncan-hall/thing/bed.yaml");
-    expect(dorm.class).toBe("/world/terminus/eternal/duncan-hall/thing/Bed");
+  it("⭐ the dorm bed is a bed: the bed kind, loose (D8)", () => {
+    // Every live dorm room holds a record keyed by its unit parcel, and a
+    // record restores by mixin name into whatever class the row names. The
+    // row moved onto `Furniture` (thing-rows W7), which composes every mixin
+    // Duncan Hall's `Bed` did — DormResidence.test restores one captured
+    // under the old shape. Its slot and blankets are the bed kind's.
+    const dorm = read("world/terminus/eternal/duncan-hall/thing/bed.yaml") as Seed & { extends?: string };
+    expect(dorm.extends).toBe("/stuff/thing/bed");
+    expect(dorm.data?.fixedInPlace).toBe(false);
   });
 });

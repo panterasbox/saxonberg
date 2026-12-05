@@ -1,7 +1,7 @@
 # A rubber sheet — cured rubber pressed flat in a sheet mould (rubber
 # build): the stuff of gaskets, mats, a waterproof cover, the inner layer
 # of a rubberized coat.
-class: /platform/thing/Thing
+class: /platform/thing/Casting
 data:
   shortDescription: sheet of rubber
   keywords: [sheet, "rubber sheet", rubber, mat]

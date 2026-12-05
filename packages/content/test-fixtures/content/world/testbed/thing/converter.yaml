@@ -11,5 +11,4 @@ data:
   fedTauPerHour: 3400
   ratedW: 400
   rate: 0.1
-  fixedInPlace: true
   mass: 90
