@@ -49,6 +49,28 @@ build agent treats this section as settled.**
 | G3 | by the stated rule no trade discipline can move | **None of the nine moves** | D15 |
 | G4 | neutral spirit's dose on a 120 ml serving | **A dram-sized serving, 30 ml: 22 g of ethanol at 95%.** Recipes measure by volume and are unaffected | F1 |
 
+## Time to merge (updated 2026-12-05, /finalize)
+
+| remaining step | depends on | est. | basis |
+|---|---|---|---|
+| drive run 5 (steps 7, 9, 11 + B2 checks 1, 4 re-fixed) | the drive agent's fixes | 35–45 min | run 4's wall time |
+| walk | drive green | 15–20 min | no prior run — guess |
+| `lint:family` | — | 10 min | code-complete run |
+| full suite | — | 40–55 min | this build's run: 36 min to its failures; thing-rows 55 |
+| retire requirements + plan, nine-check table | all green | 10 min | — |
+
+→ **≈ 1h50–2h20 to /merge-ready.** Risks: a defect in run 5 (+30 min: fix + one re-run); steps 1 and 14
+need the owner's ruling (no time cost).
+
+**Master merges, judged (impact lines):**
+- `a0c5749658` (master → !786 soak fixes): brings `lib/slot/Carrying.ts` (full-handed `get` falls through to
+  pockets), `lib/social/Contacts.ts` (listener leak), four soak drives, `tools/soak`. · drive/walk: **untouched** —
+  no step fills both hands or reads contacts. · suite: re-runs at the next suite moment.
+- `ae4eba76bb` (master → !788 one database per worktree): brings `packages/wire/src/runner/boot.ts`,
+  `harness/world.ts`, `tools/db-orphans`. · drive/walk: **untouched** — harness boot only (re-boot, don't re-drive).
+  · suite: as above.
+- ⚠ Both were first treated as "re-drive after the merge" without this look; the owner caught it (2026-12-05).
+
 ## The build-3 dependency — a real stop
 
 Organism-sleep (**MR !768**, `origin/build/organism-sleep`, `258fd30215`, not merged at plan time) adds
