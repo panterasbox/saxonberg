@@ -14,8 +14,6 @@ data:
     - { kind: reserve, reserve: hydration, pctPerHour: -4 }
     # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
     - { kind: pain, perSeverity: 0.6, character: a cramping ache, site: body.torso }
-  resolution:
-    by: time
   observableSigns: [feverish, cramping, wasted]
   # ⭐ The rates are the disease's, not placeholders (the water-supply
   # browser walk: at 2 / 0.01 / 1 a draught of fouled water left a burden

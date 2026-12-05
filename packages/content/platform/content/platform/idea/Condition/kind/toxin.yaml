@@ -9,3 +9,4 @@ abstract: true
 class: /platform/idea/Condition
 data:
   progression: { law: burden }
+  resolution: {"by": "time"}

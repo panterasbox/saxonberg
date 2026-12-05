@@ -12,7 +12,6 @@ data:
   electricalConductivity: 1.0e-6
   waterAbsorptionCapacity: 5
   hardness: 70
-  toughness: 6
   # ⭐ Linear expansion, 1/K (ceramics M6): a glaze that shrinks more
   # than this on cooling crazes.
   thermalExpansion: 6.0e-06

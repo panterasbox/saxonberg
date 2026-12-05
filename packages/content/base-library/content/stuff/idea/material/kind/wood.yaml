@@ -11,3 +11,5 @@ data:
   smells: [{ aroma: /base-library/aromas/wood, strength: 1 }]
   specificHeat: 2000
   tags: ["wood", "mixture", "organic", "flammable", "once-living"]
+  heatOfCombustion: 16
+  autoignitionTemperature: 570

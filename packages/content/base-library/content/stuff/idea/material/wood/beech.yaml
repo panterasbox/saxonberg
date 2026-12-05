@@ -24,7 +24,6 @@ data:
   density: 720
   thermalConductivity: 0.17
   waterAbsorptionCapacity: 30
-  autoignitionTemperature: 570
   heatOfCombustion: 17
   # ⭐ What burning it leaves in the grate (cleanliness D24) — the
   # lye-maker's ash.

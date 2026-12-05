@@ -21,10 +21,7 @@ data:
   stature: 0.5
   lifespanMax: 30
   ageCurve: { weanedAt: 30, matureAt: 1200, agedAt: 8000, senescentAt: 10000 }
-  circadianBand: crepuscular
   diet: omnivore
-  olfactoryProfile:
-    acuity: dull
   feedingStyle: [surface]
   # ⭐ The ceiling is what lets a carp be NAMED at all: the bond is regard
   # × handling and naming wants 0.6 of it, so a ceiling of 0.6 needed a

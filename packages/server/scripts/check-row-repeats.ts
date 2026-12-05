@@ -22,8 +22,9 @@
  *   what a thing measures, is made of, holds and costs)
  *   and `inherit: 'never'` fields are skipped. The count is LINES in such
  *   clusters, so a 26th field jacket raises it. A census-then-ratchet per
- *   branch: `agent`, `place` and `thing` are armed; `idea` is measured and
- *   printed until its own pass declares what is per-individual there.
+ *   branch: all four — `agent`, `place`, `thing` and `idea` — are armed
+ *   (idea-rows W8). A branch whose ceiling is `null` is measured and
+ *   printed only. Rows of {@link DEFINITION_CLASSES} are skipped whole.
  *
  * Modes:
  *
@@ -100,7 +101,45 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   //     not depend on the commons — and the like).
   // Itemized in row-composition-slate § What the thing-rows build left.
   thing: 924,
-  idea: null,
+  // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
+  // list became a default (W1, −149 with the thing branch's); the material
+  // and species classes took their true rows; kinds took the families
+  // (W4: 19 material kinds; W5: animal · plant · fungus and the species
+  // facts, toxin · infection; W7: crown-outfit, magic; W8: knowledge, and
+  // the family figures a kind's members mostly share — the wood's heat and
+  // ignition, a 40% spirit's ignition, the fired ceramic's figures, the bast
+  // fibers' decay, the fish's dull nose and dusk rhythm, how a toxin and an
+  // infection resolve); what an idea measures and links to became
+  // individual (D18, −1,024); readings, spells, locomotion modes and
+  // modalities are their own definitions (DEFINITION_CLASSES, −44). What
+  // is left, and why:
+  //   - the seven COUNTED constants, 1,025 — thermalConductivity 250,
+  //     specificHeat 227, electricalConductivity 138, toughness 126,
+  //     hardness 120, waterAbsorptionCapacity 93, spoilActivationEnergy 71:
+  //     substances that agree by measurement outside any family. Counted on
+  //     purpose (the requirements' ruling), so a placeholder pasted onto a
+  //     new substance is caught;
+  //   - `banksAt` 87 — each house names its bank (⚖ G2, 2026-12-05); a
+  //     realm-level house bank is banking.md's undesigned mechanism;
+  //   - `nutrients` 73 and `tastes` 30 — a food's makeup across families
+  //     (a juice, a soda and a syrup all `[water, sugar]`);
+  //   - animals' `circadianBand` 41, `diet` 25, `_bodyPlanPath` 15,
+  //     `sleepBout` 11, `olfactoryProfile` 9, `visionProfile` 8 — values that
+  //     cut ACROSS the kinds (a diurnal hog, a crepuscular orc), single
+  //     inheritance having chosen the kingdom-and-sleep family;
+  //   - combustion and decay figures outside a family (`autoignition` 24,
+  //     `heatOfCombustion` 24, `burning` 22, `degradation` 17,
+  //     `thermalExpansion` 17, `ashFraction` 15, `kinetics` 10);
+  //   - conditions' `resolution` 26 the kinds do not carry; exits'
+  //     `wheelPassable` 17 and `media` 10 (each way's own, X4);
+  //     `appointingAuthority` 16 (the testbed's committee houses);
+  //     `brokenTemplate` 12 (a path — never a default, P18);
+  //   - a tail of ~200 in clusters of 3–11 (`laysCoat`, `horizon`,
+  //     `zoneNaming`, `visibility`, `realm`, `shipRegister`, register and
+  //     warren lines, the `discipline`/`category` idea lines a global
+  //     individual field would hide on the thing branch).
+  // Itemized in row-composition-slate § What the idea-rows build left.
+  idea: 1735,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,
@@ -119,7 +158,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   //   - a trade-field tail of ~94 (`fields`, `oreRow`, `legumeFraction`,
   //     `groundSpot*`, `harbor`, `details`, …) no construction kind owns.
   // Itemized in row-composition-slate § What the place-rows build left.
-  place: 432,
+  // 429 (idea-rows W8: −3): `cellSize` is a zone's grid scale, a
+  // measurement (D18), and three water patch places state it.
+  place: 429,
 };
 
 
@@ -207,6 +248,116 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   // the call optional, and lint:menu-staff exists to force it — two houses
   // that both call their rota agree by choice, not by family
   "call",
+  // ⭐ the idea branch (idea-rows D18): what makes ONE idea this idea is its
+  // measurements and its links — two substances at the same density, two
+  // species that both live sixty years, two readings at the same eye
+  // ceiling agree by measurement, not because they share a parent.
+  // ⚠ The seven constants a placeholder gets copied in (specificHeat,
+  // thermalConductivity, electricalConductivity, hardness, toughness,
+  // waterAbsorptionCapacity, spoilActivationEnergy) are COUNTED on purpose
+  // (the requirements' ruling): a pasted figure stays visible. `category`
+  // is left out — the mixer bottles' `category` is a real thing family.
+  // materials — measured state points, amounts, pH, water activity
+  "appearance",
+  "formula",
+  "molarMass",
+  "composition",
+  "biologicalSource",
+  "density",
+  "meltingPoint",
+  "boilingPoint",
+  "latentHeatOfFusion",
+  "latentHeatOfVaporization",
+  "nutrientAmounts",
+  "toxicity",
+  "ph",
+  "waterActivity",
+  "servingKg",
+  "work",
+  "chillsTo",
+  "castTemplate",
+  "vapourMaterial",
+  // species — who this one is, how big, how long it lives, where
+  "binomial",
+  "commonNames",
+  "lifespanMin",
+  "lifespanMax",
+  "adultMass",
+  "stature",
+  "ageCurve",
+  "vitalProfile",
+  "habitat",
+  "habitatByStage",
+  "facultyProfile",
+  "handlingRange",
+  "biddability",
+  "smells",
+  "variants",
+  "development",
+  "body",
+  "phenology",
+  "breeding",
+  // conditions and body plans
+  "observableSigns",
+  "toxinBehavior",
+  "pathogenBehavior",
+  "modules",
+  "slots",
+  "baseMass",
+  "baseStature",
+  // the row-is-the-definition classes: readings, spells, locomotion modes,
+  // modalities — each row is its own definition, nothing is inherited
+  "speed",
+  "costMultiplier",
+  "noiseLevel",
+  "medium",
+  "bodyProfile",
+  "groundContact",
+  "refusals",
+  "modality",
+  "verb",
+  "noun",
+  "cost",
+  "castingProfile",
+  "targeting",
+  "durationSeconds",
+  "scope",
+  "eyeCeiling",
+  "instrument",
+  "instrumentNoun",
+  "subjectRequires",
+  // disciplines — the classification code and the graph's edges
+  "iscedf",
+  "specializes",
+  "requires",
+  "synergizes",
+  "conferrals",
+  // zones and localities — a grid's scale and a realm's geography are
+  // measurements (also the water pack's three patch places: −3 place lines,
+  // a measurement, not a family hidden)
+  "cellSize",
+  "elevation",
+  "latitude",
+  "continentality",
+  "climateOffsetK",
+  "_reach",
+  "_catchmentKm2",
+  "_position",
+  "_radiusM",
+  "_governmentKey",
+  // institutions and waters — a house's shares, seats and owner; where a
+  // water sits; a ship's speed; an exit's own lines
+  "capTable",
+  "positions",
+  "rosterSlots",
+  "owner",
+  "site",
+  "water",
+  "bed",
+  "basin",
+  "speedKn",
+  "messageIn",
+  "messageOut",
 ]);
 
 /**
@@ -535,6 +686,35 @@ export function deadLines(idx: InheritanceIndex): DeadLine[] {
   return out;
 }
 
+/**
+ * ⭐ The classes whose every row IS its own definition (idea-rows D18; the
+ * requirements: *"readings, spells, locomotion modes, modalities — each row
+ * is its own definition; their fields are per-individual, and nothing is
+ * inherited"*). Two readings that both exercise `awareness`, two modes at
+ * the same noise level, agree because each was defined that way — never
+ * because a parent is missing — so arm P skips their rows entirely. Arm D
+ * still reads them (a restated default is still dead). A class list, not a
+ * field list: `discipline`, `scope` and `medium` name family fields on
+ * other branches, so naming them individual would hide those families.
+ */
+export const DEFINITION_CLASSES: readonly string[] = [
+  "/lib/instrument/Reading",
+  "/platform/idea/magic/Spell",
+  "/platform/idea/LocomotionMode",
+  "/lib/perception/Modality",
+];
+
+const definitionCache = new Map<string, boolean>();
+function isDefinitionClass(cls: string | null): boolean {
+  if (!cls) return false;
+  let hit = definitionCache.get(cls);
+  if (hit === undefined) {
+    hit = extendsAny(cls, DEFINITION_CLASSES);
+    definitionCache.set(cls, hit);
+  }
+  return hit;
+}
+
 /** Every arm-P cluster: one own-stated value on 3+ rows of one branch. */
 export function pastedClusters(idx: InheritanceIndex): PastedCluster[] {
   const groups = new Map<string, PastedCluster>();
@@ -542,6 +722,7 @@ export function pastedClusters(idx: InheritanceIndex): PastedCluster[] {
   for (const [path, row] of idx.rows) {
     const eff = effectiveRow(path, idx.rows, idx.rules);
     if (eff.error) continue;
+    if (isDefinitionClass(eff.class)) continue;
     const branch = branchOf(eff.class);
     const rules = eff.class ? idx.rules(eff.class) : new Map();
     for (const [field, value] of Object.entries(ownData(row.raw))) {

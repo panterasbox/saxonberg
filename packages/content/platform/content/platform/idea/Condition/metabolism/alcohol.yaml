@@ -14,8 +14,6 @@ data:
     - { kind: analgesia, relief: 0.3, atStage: 2 }
     - { kind: analgesia, relief: 0.5, atStage: 3 }
     - { kind: analgesia, relief: 0.7, atStage: 4 }
-  resolution:
-    by: time
   observableSigns: [flushed, unsteady, slurring]
   toxinBehavior:
     toxinType: alcohol

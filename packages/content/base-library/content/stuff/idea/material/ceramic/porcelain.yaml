@@ -9,7 +9,6 @@ data:
   appearance: hard white porcelain, unglazed and faintly rough
   density: 2400
   specificHeat: 850
-  thermalConductivity: 1.5
   electricalConductivity: 1.0e-10
   waterAbsorptionCapacity: 0.5
   hardness: 110

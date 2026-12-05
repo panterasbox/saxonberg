@@ -7,3 +7,6 @@ abstract: true
 class: /platform/idea/material/Ceramic
 data:
   degradation: { frost: {} }
+  specificHeat: 880
+  toughness: 6
+  thermalConductivity: 1.5

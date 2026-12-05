@@ -20,10 +20,9 @@ data:
   thermalConductivity: 0.17
   # Water absorption capacity (% of dry mass, ASTM D570): wood at its fibre-saturation point.
   waterAbsorptionCapacity: 28
-  # Fire (combustion driver): wood ignites at ~570 K and releases ~16 MJ/kg.
+  # Fire (combustion driver): wood ignites at ~570 K and releases ~16 MJ/kg
+  # — the wood kind's figures, which oak shares.
   # Wood chars rather than melts — no melting/boiling point.
-  autoignitionTemperature: 570
-  heatOfCombustion: 16
   # ⭐ What burning it leaves in the grate (cleanliness D24) — the
   # lye-maker's ash.
   ashFraction: 0.01

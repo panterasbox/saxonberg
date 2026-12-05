@@ -6,8 +6,6 @@ data:
   keywords: [stoneware, celadon, grey, reduced, fired]
   appearance: grey-green celadon stoneware, fired starved of air
   density: 2300
-  specificHeat: 880
-  thermalConductivity: 1.5
   electricalConductivity: 1.0e-7
   waterAbsorptionCapacity: 1.2
   hardness: 92

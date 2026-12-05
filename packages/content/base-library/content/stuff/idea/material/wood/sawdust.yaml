@@ -21,7 +21,6 @@ data:
   thermalConductivity: 0.06
   waterAbsorptionCapacity: 100
   autoignitionTemperature: 520
-  heatOfCombustion: 16
   hardness: 1
   toughness: 1
   tags: ["wood", "organic", "once-living", "granular", "flammable", "absorbent", "sawdust"]

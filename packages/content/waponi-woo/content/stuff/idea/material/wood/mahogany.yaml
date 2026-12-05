@@ -8,7 +8,6 @@ data:
   density: 600
   thermalConductivity: 0.15
   waterAbsorptionCapacity: 25
-  autoignitionTemperature: 570
   heatOfCombustion: 17
   ashFraction: 0.01
   hardness: 35

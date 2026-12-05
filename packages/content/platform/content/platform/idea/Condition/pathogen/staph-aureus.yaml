@@ -26,8 +26,6 @@ data:
     - { kind: reserve, reserve: hydration, pctPerHour: -4 }
   progression:
     law: logistic
-  resolution:
-    by: rest
   observableSigns: [nauseous, pallid, sweating]
   pathogenBehavior:
     reach: intoxicate

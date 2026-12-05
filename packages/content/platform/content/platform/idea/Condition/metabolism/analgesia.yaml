@@ -6,8 +6,6 @@ data:
   name: analgesia
   signature:
     - { kind: analgesia, relief: 0.6 }
-  resolution:
-    by: time
   observableSigns: [easy, dull-eyed]
   toxinBehavior:
     toxinType: analgesia

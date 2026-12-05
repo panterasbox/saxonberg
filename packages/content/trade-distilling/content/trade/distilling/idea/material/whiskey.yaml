@@ -15,5 +15,5 @@ data:
   # the MARKET; the distinct one is the process.
   tags: [liquid, beverage, drinkable, alcoholic, spirit, whiskey, malt-whisky]
   # Flammable (P10): the combustion substrate reads these off the
-  # material — a spilled, ignited spirit burns.
-  autoignitionTemperature: 640
+  # material — a spilled, ignited spirit burns (it ignites at the spirit
+  # kind's 640 K).

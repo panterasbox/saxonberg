@@ -18,10 +18,7 @@ data:
   stature: 0.6
   lifespanMax: 20
   ageCurve: { weanedAt: 60, matureAt: 1500, agedAt: 5000, senescentAt: 6500 }
-  circadianBand: crepuscular
   diet: carnivore
-  olfactoryProfile:
-    acuity: dull
   handlingRange: { floor: 0, ceiling: 0.15 }
   # ⚠ `lint:kept-animals`: a Bonded class's species must declare one.
   # A fish is not askable at all.

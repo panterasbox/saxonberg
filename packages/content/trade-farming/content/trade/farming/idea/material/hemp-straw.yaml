@@ -11,7 +11,6 @@ data:
   keywords: [hemp, straw, hemp-straw, stalks, hurds]
   appearance: tall grey-green hemp stalks
   density: 380
-  thermalConductivity: 0.05
   hardness: 4
   toughness: 3
   waterAbsorptionCapacity: 60

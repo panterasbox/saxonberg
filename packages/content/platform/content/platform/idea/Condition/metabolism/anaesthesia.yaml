@@ -13,8 +13,6 @@ data:
   signature:
     - { kind: sedation, atStage: 2 }
     - { kind: expression, bands: 2 }
-  resolution:
-    by: time
   observableSigns: [drowsy, slack, unrousable]
   prescriptionOnly: true
   toxinBehavior:

@@ -8,3 +8,5 @@ class: /platform/idea/material/Fiber
 data:
   electricalConductivity: 1.0e-11
   specificHeat: 1360
+  degradation: {"rot": {"perYear": 0.05}, "mold": {"perYear": 0.06}}
+  thermalConductivity: 0.05

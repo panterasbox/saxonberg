@@ -319,11 +319,118 @@ describe("⭐ thing armed (thing-rows W9)", () => {
     expect(pastedLines(idx).get("thing") ?? 0).toBe(base);
   }, 120_000);
 
-  it("the thing fields are global, and move no other branch: agent 68, place 432", () => {
+  it("the thing fields are global, and move no other branch: agent 68, place 429", () => {
     const counts = pastedLines(inheritanceIndex());
     expect(counts.get("agent")).toBe(68);
-    expect(counts.get("place")).toBe(432);
+    // 429, not 432: the idea pass made `cellSize` individual (D18), and
+    // three water patch places state it — a measurement, not a family.
+    expect(counts.get("place")).toBe(429);
     expect(counts.get("thing")).toBeLessThanOrEqual(PASTED_CEILINGS.thing!);
+  }, 120_000);
+});
+
+describe("⭐ idea armed (idea-rows W8)", () => {
+  /** Planted rows under `/test/planted/idea/…`, in a fresh dir. */
+  function plantRows(files: Record<string, string[]>): string {
+    const dir = mkdtempSync(join(tmpdir(), "row-repeats-idea-"));
+    for (const [rel, lines] of Object.entries(files)) {
+      const file = join(dir, "test/planted/idea", rel);
+      mkdirSync(join(file, ".."), { recursive: true });
+      writeFileSync(file, [...lines, ""].join("\n"));
+    }
+    return dir;
+  }
+  function run(dir: string): { code: number; out: string } {
+    const lines: string[] = [];
+    const grab = (...a: unknown[]) => void lines.push(a.map(String).join(" "));
+    const e = vi.spyOn(console, "error").mockImplementation(grab);
+    const l = vi.spyOn(console, "log").mockImplementation(grab);
+    try {
+      const code = main(["--also", dir]);
+      return { code, out: lines.join("\n") };
+    } finally {
+      e.mockRestore();
+      l.mockRestore();
+    }
+  }
+  const timber = (head: string[], figures = true): string[] => [
+    ...head,
+    "data:",
+    "  name: larch",
+    "  density: 590",
+    ...(figures ? ["  specificHeat: 2000", "  heatOfCombustion: 16"] : []),
+  ];
+
+  it("a planted timber pasting the wood kind's figures fails and names the kind", () => {
+    const { code, out } = run(
+      plantRows({ "material/larch.yaml": timber(["class: /platform/idea/material/Wood"]) }),
+    );
+    expect(code).toBe(1);
+    expect(out).toMatch(/idea pasted lines/);
+    expect(out).toMatch(
+      /\/test\/planted\/idea\/material\/larch.*extend `\/stuff\/idea\/material\/kind\/wood`/,
+    );
+  }, 120_000);
+
+  it("the same timber extending the kind states nothing and counts nothing", () => {
+    const base = pastedLines(inheritanceIndex()).get("idea") ?? 0;
+    const idx = inheritanceIndex();
+    plant(
+      idx,
+      plantRows({
+        "material/larch.yaml": timber(["extends: /stuff/idea/material/kind/wood"], false),
+      }),
+    );
+    const larch = "/test/planted/idea/material/larch";
+    expect(pastedClusters(idx).some((c) => c.rows.includes(larch))).toBe(false);
+    expect(pastedLines(idx).get("idea") ?? 0).toBe(base);
+  }, 120_000);
+
+  it("a planted `requires: []` is a dead line (an empty list is the default)", () => {
+    const idx = inheritanceIndex();
+    plant(
+      idx,
+      plantRows({
+        "Discipline/whittling.yaml": [
+          "class: /platform/idea/Discipline",
+          "data:",
+          "  key: whittling",
+          "  label: Whittling",
+          "  requires: []",
+        ],
+      }),
+    );
+    const dead = deadLines(idx).filter((d) => d.row === "/test/planted/idea/Discipline/whittling");
+    expect(dead.map((d) => [d.key, d.reason])).toEqual([["requires", "default"]]);
+  }, 120_000);
+
+  it("a reading's lines are its own definition: arm P skips the class", () => {
+    const idx = inheritanceIndex();
+    const reading = (n: string): string[] => [
+      "class: /platform/idea/reading/HumidityReading",
+      "data:",
+      `  verb: test-${n}`,
+      "  discipline: awareness",
+    ];
+    plant(
+      idx,
+      plantRows({
+        "reading/a.yaml": reading("a"),
+        "reading/b.yaml": reading("b"),
+        "reading/c.yaml": reading("c"),
+      }),
+    );
+    expect(pastedClusters(idx).some((c) => c.rows.some((r) => r.includes("/test/planted/")))).toBe(
+      false,
+    );
+  }, 120_000);
+
+  it("the idea fields move no other branch: agent 68, place 429, thing 924", () => {
+    const counts = pastedLines(inheritanceIndex());
+    expect(counts.get("agent")).toBe(68);
+    expect(counts.get("place")).toBe(429);
+    expect(counts.get("thing")).toBe(924);
+    expect(counts.get("idea")).toBeLessThanOrEqual(PASTED_CEILINGS.idea!);
   }, 120_000);
 });
 
@@ -333,6 +440,7 @@ describe("the ratchet", () => {
     expect(PASTED_CEILINGS.agent).toBeGreaterThan(0);
     expect(PASTED_CEILINGS.place).toBeGreaterThan(0);
     expect(PASTED_CEILINGS.thing).toBeGreaterThan(0);
+    expect(PASTED_CEILINGS.idea).toBeGreaterThan(0);
     expect(main([])).toBe(0);
   }, 120_000);
 });

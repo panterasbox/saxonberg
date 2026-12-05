@@ -25,8 +25,6 @@ data:
     - { kind: reserve, reserve: hydration, pctPerHour: -4 }
     # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
     - { kind: pain, perSeverity: 1.5, character: a cramping ache, site: body.torso }
-  resolution:
-    by: rest
   observableSigns: [feverish, cramping, dehydrated]
   pathogenBehavior:
     reach: infect

@@ -8,8 +8,6 @@ data:
   name: antibiosis
   signature:
     - { kind: clearance, factor: 4 }
-  resolution:
-    by: time
   observableSigns: [bitter-breathed]
   prescriptionOnly: true
   toxinBehavior:

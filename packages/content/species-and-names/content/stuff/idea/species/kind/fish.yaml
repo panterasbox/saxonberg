@@ -12,3 +12,5 @@ data:
   _bodyPlanPath: /stuff/idea/species/BodyPlan/fish
   _defaultMaterialPath: /stuff/idea/material/food/fish-flesh
   thermalStrategy: ectotherm
+  olfactoryProfile: {"acuity": "dull"}
+  circadianBand: "crepuscular"
