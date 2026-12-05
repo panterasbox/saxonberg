@@ -277,7 +277,16 @@ export default class PrimaryAvatar extends Avatar {
     // member's own papers; no character in the fiction hands it over.
     if (this.getIsGuest()) return null;
     const issued = await ContractApi.issueNote(this.getIdentityPath() ?? '');
-    if (!issued.ok) return null;
+    if (!issued.ok) {
+      // Said, never swallowed (P3): a newcomer with no Note and no word is
+      // the defect the drive found when the treasury could not pay.
+      void DiagnosticApi.record({
+        path: '/platform/agent/PrimaryAvatar',
+        severity: 'warning',
+        message: `no Arrival Note for ${this.getIdentityPath()}: ${issued.reason}${issued.detail ? ` (${issued.detail})` : ''}`,
+      }).catch(() => undefined);
+      return null;
+    }
     await this.recordChronicleOnce('economy:note:signed', {
       template: 'Signed the Arrival Note: {{ principal }} from the Treasury, against a promise.',
       vars: { principal: Money.of(issued.principal, BankingApi.compactCurrency()).render() },

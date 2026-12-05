@@ -21,6 +21,7 @@ import { PersistableApi } from '../../../api/persistable';
 import { RecordApi } from '../../../api/record';
 import { AccessApi } from '../../../api/access';
 import { PackApi } from '../../../api/pack';
+import { BankingApi } from '../../../api/banking';
 import { StuffApi } from '../../../api/stuff';
 import { ParcelApi } from '../../../api/parcel';
 import {
@@ -62,6 +63,7 @@ describe('⭐⭐ a character outlives the night, reduced to what char-gen chose'
     vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', name: 'lounge' });
     vi.spyOn(AccessApi, 'reseedSystemGroups').mockResolvedValue(undefined);
     vi.spyOn(PackApi, 'reprovision').mockResolvedValue([]);
+    vi.spyOn(BankingApi, 'rewarm').mockResolvedValue(undefined);
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
   });

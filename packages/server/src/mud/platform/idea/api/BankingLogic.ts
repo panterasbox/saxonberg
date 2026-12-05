@@ -2926,6 +2926,13 @@ export class BankingLogic extends ApiLogic {
     return recomputeSupplyImpl();
   }
 
+  /** See {@link BankingApi.rewarm}. */
+  @CallSecurity(BankingApiCallers)
+  public async rewarm(): Promise<void> {
+    await AccountBalance.warm();
+    await SupplyAggregate.warm();
+  }
+
   /* ───────────────────────── custodial bank ops ───────────────────────── */
 
   /** See {@link BankingApi.openAccount}. */

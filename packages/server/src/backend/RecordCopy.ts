@@ -26,7 +26,7 @@
 
 import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
-import { BSON } from 'mongodb';
+import { BSON, ObjectId } from 'mongodb';
 import { Decrypter, Encrypter } from 'age-encryption';
 
 /** The rows of each collection in a copy. */
@@ -99,7 +99,13 @@ export class RecordCopy {
   private static ordered(collections: CopiedCollections): CopiedCollections {
     const out: CopiedCollections = {};
     for (const name of Object.keys(collections).sort()) {
-      const rows = collections[name] ?? [];
+      // ⚠ `PersistApi.find` hands `_id` back as a STRING, while the database
+      // holds an ObjectId (the persistence manager converts on every write).
+      // A copy that kept the string restored rows `findById` could not find
+      // — the drive's step 10 found it — so the copy carries the stored type.
+      const rows = (collections[name] ?? []).map((r) =>
+        typeof r._id === 'string' && /^[0-9a-f]{24}$/.test(r._id) ? { ...r, _id: new ObjectId(r._id) } : r,
+      );
       out[name] = [...rows].sort((a, b) => {
         // A narrowed record carries no `_id`: the whole row is its key.
         const ka = RecordCopy.canonical(a._id ?? a);

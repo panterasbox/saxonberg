@@ -12,6 +12,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, renameSync, writeFi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { generateX25519Identity, identityToRecipient } from 'age-encryption';
+import { ObjectId } from 'mongodb';
 import ArchiveWarden from '../../platform/idea/ArchiveWarden';
 import { TestHarnessApi } from '../test-harness';
 import { ArchiveApi } from '../archive';
@@ -51,7 +52,10 @@ beforeEach(async () => {
   const find = StuffApi.findByTemplatePath.bind(StuffApi);
   vi.spyOn(StuffApi, 'findByTemplatePath').mockImplementation(((p: string) =>
     p === '/platform/idea/ArchiveWarden' ? warden : find(p)) as never);
-  db.seed(Collections.Users, [{ playerIds: ['p-1'], compactPlayerId: 'p-1' }, { playerIds: ['p-2'] }]);
+  db.seed(Collections.Users, [
+    { _id: '64b0000000000000000000aa', playerIds: ['p-1'], compactPlayerId: 'p-1' },
+    { playerIds: ['p-2'] },
+  ]);
   db.seed(Collections.RenownEvents, [{ subject: '/platform/agent/Avatar/p-1', weight: 2 }]);
   db.seed(Collections.HolderSnapshots, [
     { scope: '/platform/agent/Avatar/p-1', owner: '/platform/agent/Avatar/p-1', writtenAt: 9,
@@ -91,6 +95,9 @@ describe('the nightly copy', () => {
     expect(records).toHaveLength(1);
     expect(records[0]!.state).toEqual({ NamedMixin: { fields: { name: 'Wren' } } });
     expect(opened.collections).toHaveProperty(Collections.ArchiveEvents);
+    // ⭐ The stored _id type, not the string `PersistApi.find` hands back.
+    const ids = opened.collections[Collections.Users]!.map((u) => u._id);
+    expect(ids.some((id) => id instanceof ObjectId && id.toHexString() === '64b0000000000000000000aa')).toBe(true);
   });
 
   it('a push the repo cannot take is said; the box copy stands', async () => {

@@ -246,6 +246,7 @@ async function readDurableSet(): Promise<{ collections: CopiedCollections; ident
       const { AVATAR_DURABLE_FIELDS } = await import('../../../lib/character/Avatar');
       rows = (await PersistableApi.projectRecords(AVATAR_IDENTITY_PREFIX, AVATAR_DURABLE_FIELDS)).map((r) => ({ ...r }));
     } else {
+      // `_id` comes back a string; `RecordCopy` restores its stored type.
       rows = await PersistApi.find(name, {});
     }
     collections[name] = rows;

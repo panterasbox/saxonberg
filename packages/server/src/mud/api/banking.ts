@@ -55,6 +55,8 @@ import { StuffApi } from "./stuff";
 import { HotReloadApi } from "./hot-reload";
 import { BankingLogic } from "../platform/idea/api/BankingLogic";
 import type { PerpetualReconcile, ReserveDashboard, PriceIndex } from "../platform/idea/api/BankingLogic";
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
 import { AppApi } from './app';
@@ -444,6 +446,18 @@ export class BankingApi {
   /** Rebuild the supply aggregate from a full ledger scan — the audit/repair. */
   public static async recomputeSupply(): Promise<void> {
     return logic().recomputeSupply();
+  }
+
+  /**
+   * ⭐ Re-load the balance and supply mirrors from their rows — after the
+   * nightly reset emptied `bank_accounts` and `bank_supply` (durable-record:
+   * the drive found the mirrors still holding the wiped night's money, so
+   * the perpetual believed it had already bought and the treasury could not
+   * pay a returning character's Arrival Note). The reset's alone.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/record#RecordApi'))
+  public static async rewarm(): Promise<void> {
+    return logic().rewarm();
   }
 
   /* ───────────────────────── custodial bank ops ───────────────────────── */

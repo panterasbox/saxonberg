@@ -50,6 +50,7 @@ import { ExecutionContextApi } from './execution-context';
 import { SecurityApi } from './security';
 import { PackApi } from './pack';
 import { AccessApi } from './access';
+import { BankingApi } from './banking';
 import {
   RecordLogic,
   type RetractKey,
@@ -244,6 +245,11 @@ export class RecordApi {
     const report = await logic().wipe({ dryRun });
     if (!dryRun) {
       try {
+        // ⭐ The money's warmed mirrors go with the rows they mirror (as the
+        // frame buffer does), or the reserve reads last night's supply and
+        // the treasury cannot pay a returning character's Arrival Note
+        // (durable-record — the drive found it).
+        await BankingApi.rewarm();
         await AccessApi.reseedSystemGroups();
         // The wipe took `parcels` and `groups`: re-grant every applied
         // pack's `requires` (content-packs wave 3 — with no state default,
