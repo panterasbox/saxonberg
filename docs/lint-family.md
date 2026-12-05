@@ -502,6 +502,16 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
     so a pure rename diffs to zero with no allow file; and an allowance
     that states `change:` must equal the reported `old → new`, so a
     re-homed row cannot land on the wrong class (thing-rows W0).
+  - ⭐ **A gate that reads rows judges a row by its EFFECTIVE data, and
+    never judges an abstract kind as a thing** (thing-rows, 2026-12-04).
+    The family kinds the thing pass added (`abstract: true`, each child
+    `extends:` one) tripped five gates one at a time, each patched the
+    same way: `lint:light-sources`, `lint:ground`, `lint:mass`,
+    `lint:reachability` and `lint:presentation` (d). The rule each now
+    follows: read every row through `effectiveDoc` (`scripts/pack-roots.ts`),
+    skip an `abstract: true` row, and judge its children with the kind's
+    lines handed down. A new gate over rows starts there; giving the gates
+    one shared row reader is tracked as an issue.
   - **Arm P — pasted lines, a ratchet per branch.** One
     `(field, canonical value)` stated in the OWN data of three or more
     rows of one branch (the effective class's `agent` · `thing` · `idea`
