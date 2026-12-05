@@ -1,5 +1,7 @@
 # Mind slate — the equilibrium, and what disturbs it
 
+> **Maturity:** designed · 2026-12-05 (tier 1 scoped and decided 11-28, M1–M5; M6's construct rulings open)
+
 > **Status: UNBUILT** — the trait substrate it builds on shipped, but
 > nothing of the equilibrium has: `Sharpness`'s `g(composure)` is still the
 > inert `traits-stress` seam (`≡ 1`, [combat.md](../../subsystems/combat.md)
@@ -1126,3 +1128,27 @@ The first robot carve ([daves-bar-slate](../world/daves-bar-slate.md) § *Stew's
 7. ✅ **Magic items in a construct's hands — through a mana-cell module** (the owner chose (c) over (a) never and
    (b) its electric charge standing in, which would make charge mana). ⚠ The trickle itself is the owner's direction
    for held items; confirm before the magic-items build makes it law.
+
+## Reuse ledger for the plan (mind requirements, 2026-12-05)
+
+What already does each job the [mind requirements](../../requirements/mind-requirements.md) need, from the 12-05 survey.
+Every row is one the plan must account for: reuse, generalize, or say why it is genuinely new.
+
+| need | what already does it | reuse / generalize / new |
+|---|---|---|
+| the meter's stock | `ReservedMixin` reserves — `sleep` (`SLEEP_RESERVE_KEY`, `lib/reserve/Reserved.ts:91`) and `mana` (`CasterMixin`) are the precedents | reuse: a reserve key |
+| its recovery | `Metabolic.coupledRecovery()` over `coupledConsumers()` (`lib/metabolism/Metabolic.ts:1355`); `CasterMixin.coupledConsumers()` appends mana (`lib/magic/Caster.ts:330`) | reuse: one more consumer, after mana |
+| body throttles | `sleepThrottle()` (`Metabolic.ts:894`), the hydration throttle; `NPC.discomfort(kind)` bundles cold/thirst/hunger/sleep urgencies (`lib/npc/NPC.ts`) | generalize: add hunger, pain (`Vitals.feltPain`), cold (`ThermalRegulation.isShivering`), filth (Soilable body soil) |
+| the felt word | `Exerting.bodyState()` (`lib/exertion/Exerting.ts:447`) + Creature's `bodyState` field (`lib/creature/Creature.ts:401`) + the BODY row (`client …/frame/Shelf.tsx:352`) + `FeltLadder` + `noteBodyState()` on `self.body` | reuse: one more key and ladder |
+| combat edge | `Sharpness.ts` `composure` input, read `?? 1` (`lib/combat/Sharpness.ts:52`) | reuse: fill the seam; ⚠ `Morale` stays a separate read (its header forbids filling `g`) |
+| magic | `Caster.getComposureFactor()` (`Caster.ts:391`, read by `MagicLogic` as the mental-axis resist); `Faculty.recoveryPerMinFor` | reuse: one more factor; mana recovery already rides the recovery chain |
+| the long act's span | `AbortReasonRegistry` (`lib/activity/Engaged.ts:60`); exertion's reach (`canSustainPace`, `canExert`) is the deterministic-limit pattern | reuse: one new abort reason + a span |
+| against the grain | `NarrativeLogic` `againstGrain` (`platform/idea/api/NarrativeLogic.ts:243`), told on `self.standing` | reuse: spend at the telling |
+| fear events | the producers exist — wounds (`ConditionApi.inflict`), ambush (stealth), a hazard springing (`HazardMixin`), a death (`ConditionApi.die`), a pet's death | ⚠ genuinely new: the spend, and an authored `frightens:` |
+| company | `Morale.onlookers` (combat only, `lib/combat/Morale.ts:149`); speech and emotes in a room | ⚠ genuinely new: a "with someone" read |
+| liking | `Palate.liking()` (`lib/metabolism/Palate.ts:94`) | reuse |
+| alcohol | `Metabolic.getBAC()`; the `intoxicated` condition; `alcohol-tolerance` stock (unread); sleep's rest quality | reuse: relief by BAC, scaled by tolerance; rest quality halved |
+| the break | `consciousnessRead()` (`lib/vitals/Vitals.ts:2812`) + a condition with the `sedation` effect (`Condition/metabolism/anaesthesia.yaml`) | reuse: a short faint condition row |
+| has a mind | `Species.sleeps` (the organism-sleep precedent for a declaration apart from the band); idea-rows' kind rows | new field, on idea-rows' kinds |
+| one meter per person | identity-keyed state (`getIdentityPath()` shared by all three bodies); `ForkableMixin` slices for the circle | the shade shares; the circle forks a copy not on the merge allowlist |
+| absence | `Character.sleepThroughAbsence(gapS)` | reuse |
