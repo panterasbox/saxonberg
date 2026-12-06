@@ -392,6 +392,47 @@ same way pain and sleepiness were added, and the icon set follows them.
 ### The two readers that wait (the owner)
 Emotes as evidence and the baseline read need stored history that does not exist, so they are the follow-on build.
 
+## Content review — each example, through the lenses (owner, 2026-12-05)
+
+The build's inputs and readers are the examples every later agent will copy, so each was walked through the lenses as
+content, one at a time, after the MR opened. These rulings supersede anything above that they contradict.
+
+1. **A wound frightens by surprise as well as severity.** Harm you consented to (a consented bout, an operation): none.
+   A wound in a fight you are already in: one size smaller. Harm you did not see coming: as before. *(3a, 1)*
+2. **A trap you had found, or set yourself, frightens one size smaller.** An unknown trap: its authored size. *(3a, 1)*
+3. **An ambush startles the bystanders who did not see it coming** (did not perceive the attacker): a start. The target
+   still takes a fright. *(3a)*
+4. **A death shocks only those who perceive it** (sight or hearing, the room's own test). **The killer takes a fright**,
+   not a shock. *(3a; the surprise rule)*
+5. **Your companion is the animal that chose you, or anyone you hold in high regard** — party membership alone no
+   longer counts — and you must perceive the death. *(3a)*
+6. **An authored sight's fright wears off with exposure** — each later meeting one size smaller, down to nothing — and
+   comes back one size after a week away. `frightens:` is for the rare, genuinely unsettling sight; the author docs
+   say so. *(3a, 1; the copying risk)*
+7. **Acting against your lean is sized by how settled the lean is** — a defined lean crossed is a start, an entrenched
+   one a fright — and stays **symmetric** by design (the kernel holds no moral opinion: the story is "this isn't like
+   you", not guilt). *(3a, 4)*
+8. **A `heat` feed** — overheating slows recovery like shivering (¾). **Filth is a person's** — on the hominid kind, not
+   every animal. *(3a)*
+9. **Sleep doubles the mind's recovery** over resting awake; resting awake still counts. Sleeping somewhere frightening
+   is a gap, named for later. *(3a, 1)*
+10. **A liked mouthful** — kept as built. *(3a, 1, 6)*
+11. **Company is a two-way exchange** — each has spoken or emoted while the other was there, within the half hour —
+    **never from someone you hold in negative regard**, and **role NPCs (Extras) count** toward your company though
+    they carry no meter. *(3b, 3a)*
+12. **A drink's relief tapers with blood alcohol** — full sober, none by the second intoxication band — and its line is
+    said **once per drinking bout**. Tolerance and the worse night as before. *(3a, 1)*
+13. **The fight's edge** — kept as built. *(3a, 1)*
+14. **The mind enters magic composure's slope, never its floor** (the Reeve Line: `C = C_band · (f + (1 − f) · m · e)`);
+    the floor holds. *(1, arcane-science's binding rules)*
+15. **Mana's recovery factor graduates**: 0.9 unsettled · 0.75 frayed · 0.5 ragged. *(1)*
+16. **A long act started frayed takes longer instead of stopping** — ×1.5 frayed, ×2 ragged, set at the start. Nothing is
+    lost, refused or endangered. The act says so as it begins: `You can't settle to it; this will take longer.`
+    "Losing the thread" is withdrawn. *(3a, 1)*
+17. **No faint where going down would itself kill you** — immersed past your depth, or on a climb or a rope: the shock
+    spends and says its line, and that is all. **In a fight the faint is honest**; the fight's own rules decide what a
+    downed person's foe may do. *(4 — the owner's ruling)*
+
 ## Lens pass
 
 1. **Pedagogy.**
