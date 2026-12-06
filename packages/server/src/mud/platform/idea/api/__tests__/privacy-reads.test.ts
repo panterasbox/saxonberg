@@ -223,11 +223,12 @@ describe("the standing logs (D6)", () => {
   });
 
   it("renown, participation and producer events: the subject and the system read; anyone else is refused", async () => {
-    for (const read of [
+    const reads: Array<() => Promise<readonly unknown[]>> = [
       () => RenownApi.eventsFor(ANN),
       () => ConsumerApi.eventsFor(ANN),
       () => ProducerApi.eventsFor(ANN),
-    ]) {
+    ];
+    for (const read of reads) {
       expect((await as(ann, read)).length).toBe(1);
       expect((await asSystem(read)).length).toBe(1);
       await expect(as(bob, read)).rejects.toEqual(refused("standing-not-yours"));

@@ -14,6 +14,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { PrivacyMixin, type PrivacyKind } from '../Privacy';
 import { ContactsMixin, type ContactEntry } from '../Contacts';
 import { EnvironmentMixin } from '../../shell/Environment';
+import { NotifyPolicyMixin } from '../NotifyPolicy';
 import { PersonaMixin } from '../../character/Persona';
 import { AdvancementMixin } from '../../advancement/Advancement';
 import { Idea } from '../../stuff/Idea';
@@ -23,7 +24,7 @@ import { AccessApi } from '../../../api/access';
 import { TestHarnessApi } from '../../../api/test-harness';
 import { asSystem, makeStuffAtPath } from '../../security/__tests__/test-setup';
 
-class Person extends PrivacyMixin(ContactsMixin(EnvironmentMixin(AdvancementMixin(PersonaMixin(Idea))))) {}
+class Person extends PrivacyMixin(NotifyPolicyMixin(ContactsMixin(EnvironmentMixin(AdvancementMixin(PersonaMixin(Idea)))))) {}
 
 const KINDS: PrivacyKind[] = ['history', 'competence', 'standing', 'renown'];
 

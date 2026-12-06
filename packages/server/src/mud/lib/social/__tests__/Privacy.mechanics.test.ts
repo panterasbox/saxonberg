@@ -21,6 +21,7 @@ import { StuffApi } from '../../../api/stuff';
 import { EmploymentApi } from '../../../api/employment';
 import { TestHarnessApi } from '../../../api/test-harness';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { rememberDisciplines } from '../../advancement/__tests__/discipline-fixtures';
 
 class Person extends PrivacyMixin(
   ContactsMixin(EnvironmentMixin(EmployedMixin(AdvancementMixin(PersonaMixin(Idea))))),
@@ -41,6 +42,7 @@ afterEach(() => {
 
 describe('a hiring decision against a player whose competence is private', () => {
   it('the employer reads the band; a stranger asking directly is refused', async () => {
+    await rememberDisciplines([{ key: 'mixology', name: 'mixology' }]);
     const applicant = player('a');
     const stranger = player('s');
     applicant.setSetting('privacy.competence', 'private', applicant);
@@ -61,6 +63,8 @@ describe('a hiring decision against a player whose competence is private', () =>
 
   it('the working band answers only the tariff and an organization', async () => {
     const applicant = player('a');
-    await expect(EmploymentApi.workingBand(applicant, 'mixology')).rejects.toThrow();
+    await expect((async () => EmploymentApi.workingBand(applicant, 'mixology'))()).rejects.toThrow(
+      /denied EmploymentApi\.workingBand/,
+    );
   });
 });
