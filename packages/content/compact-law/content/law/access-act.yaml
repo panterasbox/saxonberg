@@ -1,0 +1,124 @@
+# The Access Act — the law of the pen: who may write what. Received law
+# written by the founder, in force since the code implemented it
+# (AccessLogic, AccessRegistry, ParcelApi.ownerOf, the wizard axis, the
+# code-trust lockdown, lint:compellable, lint:committees-are-players).
+# Class form, codified only. Census: § K (and § A for committees).
+title: The Access Act
+instrument: structural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/access.md
+    - docs/subsystems/call-security.md § Participant contracts
+    - owner, 2026-11-05 — the wizard axis is TypeScript only
+articles:
+  - id: "1"
+    title: Definitions
+    provisions:
+      - id: "1.1"
+        text: >-
+          A pen is the power to write something: a place, a document, a record,
+          a setting, or the platform's code. A wizard is a member who may write
+          the platform's code. An archwizard is a member who may make wizards.
+      - id: "1.2"
+        text: >-
+          A committee is whoever holds title to a part of the world: the
+          members of a group, or the staff and appointing authority of an
+          organization.
+        deliberation: [CompactLogic.committeeOfImpl]
+  - id: "2"
+    title: Who holds a pen
+    provisions:
+      - id: "2.1"
+        text: >-
+          Every pen over a part of the world is its holder's, as the Title Act
+          provides. Where there is no holder, or the one asking is not a member,
+          the answer is no.
+        enforcement: wall
+        cites: [title-act/2.1]
+        deliberation: [AccessLogic.can / canAtPath fail closed; isAvatarStuff]
+      - id: "2.2"
+        text: >-
+          A character the polity plays never holds a member's pen. No committee
+          has such a character as a member, and no one sits on every committee.
+        enforcement: wall
+        deliberation: [lint:committees-are-players (0); owner, 2026-11-05 — "not even the founder"]
+      - id: "2.3"
+        text: >-
+          Use of an extent is not a pen over it.
+        enforcement: wall
+        cites: [title-act/1.2]
+        deliberation: [heldExtents reads the owner, never grants; TPA reform D11]
+  - id: "3"
+    title: The platform's code
+    provisions:
+      - id: "3.1"
+        text: >-
+          Writing the platform's code takes a wizard who also holds title to
+          where the code is written. Every other write takes title alone.
+          Running code in the world takes a wizard, inside a parcel the wizard
+          holds.
+        enforcement: wall
+        deliberation: [AccessApi.sourceWriteRefusal; EvalController → canAtPath(eval)]
+      - id: "3.2"
+        text: >-
+          Being a wizard is asked nowhere else, and grants nothing else: no
+          title, no seat, no movement.
+        enforcement: wall
+        deliberation: [lint:wizard-axis; access.md]
+      - id: "3.3"
+        text: >-
+          Only an archwizard may make or unmake a wizard. Whoever holds the
+          Prime Minister's seat is an archwizard while seated; the world begins
+          with no other wizard.
+        enforcement: wall
+        cites: [offices-act/S.1]
+        deliberation: [AccessApi.setWizardMembership; AccessRegistry.holdsPrimeMinister]
+      - id: "3.4"
+        text: >-
+          Writing content never confers the power to run code. Naming code in
+          content is content; publishing code is a wizard's act.
+        enforcement: wall
+        deliberation: [lint:instanceable; reviewer, 2026-10-02 — "naming a class isn't code trust; publishing a class is"]
+      - id: "3.5"
+        text: >-
+          Installing a content pack takes title to the executive's root, held by
+          the Prime Minister's seat.
+        enforcement: wall
+        deliberation: [requiresPackInstaller]
+  - id: "4"
+    title: Reading
+    provisions:
+      - id: "4.1"
+        text: >-
+          Any member may read the platform's code and content. Running a query
+          is not a pen.
+        enforcement: wall
+        deliberation: [CatController / LsController / GrepController ungated; the author tier retired]
+      - id: "4.2"
+        text: >-
+          The raw record of errors is readable only by the Prime Minister,
+          because it carries other members' commands.
+        enforcement: wall
+        deliberation: [ErrorsRawController — pm-only]
+  - id: "5"
+    title: Compulsion and movement
+    provisions:
+      - id: "5.1"
+        text: >-
+          One body may make another act only where the act allows it, and only
+          with the consent of the other body's own player, asked every time.
+          No one may be made to speak, confer, join, give away money, or work
+          the platform itself.
+        enforcement: wall
+        judges: { criterion: the other player's consent, appeal: none }
+        deliberation: [lint:compellable — NEVER_CATEGORIES; call-security pass D8–D12]
+      - id: "5.2"
+        text: >-
+          A member may move freely only within a single extent they hold.
+        enforcement: wall
+        deliberation: [TeleportController via heldExtents (TPA reform D11)]
