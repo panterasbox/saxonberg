@@ -217,6 +217,21 @@ may alter or erase it alone"*; integrity rests on construction, never on a keepe
 - **`archive` and `archive log` are read by everyone** (the owner, 2026-12-06), and the nightly copy runs at **04:00**,
   on its own setting, independent of the wipe. In game they are read-only; every act on the key or the copies happens
   at the box tool.
+- ⭐⭐ **Every pen outside the game is an extent: the `/ops` tree** (the owner, 2026-12-06: *"if package.json has a
+  representation on our own parcel taxonomy as its own extent then we can treat it like anything else … we can fake it
+  for the purposes of accountability and division of labor"*; *"build the model here, rest later as content"*).
+  - A new written-down root, `/ops`, **titled to the PM's seat**. Each pen outside the game is a document under it: the
+    repo's files outside `/src` (`/ops/repo/…`), the accounts (`/ops/gitlab/…`, `/ops/aws/…`, `/ops/atlas/…`, DNS, the
+    OAuth and streaming apps), and the archive's own: **`/ops/archive/bucket`, `/ops/archive/share-pm`,
+    `/ops/archive/share-archivist`**.
+  - **Holding the pen is holding title**: handing ops to an office later is a `title transfer`, on the chain of title;
+    `title readers` keeps them private to the holder.
+  - **The document is the official claim, never the secret**: what the pen unlocks, which office holds it, where the
+    secret actually lives, and what checks it. The real grant still happens out of band (the GitLab or AWS console),
+    so record and reality can drift; keeping them matched is the holder's duty, on the record, until a later reconcile
+    reads GitLab's and AWS's own member lists.
+  - **This build** builds the model as far as the archive needs (the root, its title, the archive's three documents).
+    The other accounts and the repo files come later **as content**, rows in that tree with no new code.
 
 ## 3. A fresh start with carry-over: close the books, open new ones
 
