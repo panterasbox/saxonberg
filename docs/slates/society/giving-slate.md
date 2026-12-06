@@ -174,7 +174,7 @@ held claims, reversing entries, the wording rules and the firewall all stand.
      Pool units ÷ net money in is the round's **discovered price**.
 - **The next round's posted price is set from the last discovered price**, within a
   bounded step. Demand reads off the bits pool; recurring patrons are insulated from it.
-- **The concave curve applies per patron per month**: $50 a month earns meaningfully less
+- ⛔ **SUPERSEDED 2026-12-06 (owner): capital launches 1 for 1, linear** — *"I need the money and I don't want to discourage large donos"*; a curve favoring many small gifts is a later change the community may agree to (draft constitution Art. IV §4 leaves the method to law). The original line: **The concave curve applies per patron per month**: $50 a month earns meaningfully less
   than 10× $5 a month, but the same every month.
 - **Bounded issuance.** New rate locks open only in windows. Supply = the recurring rates
   × their months, plus one fixed pool per round, so issuance is predictable.

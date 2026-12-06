@@ -11,6 +11,9 @@
 #   - Article III, Influence (2026-12-05) — three kinds, each in its own
 #     chamber; labor and consumer influence never transfer; one voice in
 #     deliberation.
+#   - Article IV, The Legislature (2026-12-06) — three co-equal chambers; two
+#     of three; the Prime Minister's veto raises the bar to three; each
+#     chamber's method set by law with that chamber's assent.
 # Every other article is still in the drafting record, unreviewed.
 # Article I was deleted (see the draft).
 title: The Constitution of the Compact
@@ -61,3 +64,29 @@ articles:
         text: >-
           Influence weights the vote, never the argument. In deliberation every
           member speaks with one voice.
+  - id: IV
+    title: The Legislature
+    provisions:
+      - id: IV.1
+        text: >-
+          The legislature has three co-equal chambers: the Labor House, the
+          Capital House, and the Consumer House.
+      - id: IV.2
+        text: >-
+          A bill becomes law when two of the three chambers pass it. A chamber
+          without a quorum passes nothing.
+      - id: IV.3
+        text: >-
+          Within a time the law sets, the Prime Minister may veto a bill that
+          only two chambers have passed. A vetoed bill becomes law when the
+          third chamber also passes it.
+      - id: IV.4
+        text: >-
+          Each chamber decides by its members' influence, by a method the law
+          sets for it. No law changes a chamber's method unless that chamber
+          passes it. Each chamber chooses its own officers and makes its own
+          rules, but no rule of a chamber binds a member's vote.
+      - id: IV.5
+        text: >-
+          The legislature states what the law requires and why; the executive
+          decides how it is carried out.

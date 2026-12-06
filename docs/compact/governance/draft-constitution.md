@@ -159,11 +159,45 @@
 > - ⚠ Art. IV and later still cite the old "Art. III §n" and "Art. I §n";
 >   fixed as each is taken up, and in the final renumbering.
 
-## Article IV — The Legislature
+## Article IV — The Legislature — **FINAL (owner, 2026-12-06)**
 
-1. The legislature comprises **three co-equal chambers**: the Labor House,
-   the Capital House, and the Consumer House.
-
+> The text is in the law pack (`constitution/IV.1`–`IV.5`), drafted fresh from
+> a five-point skeleton (the old seven sections were ~900 words). What it
+> decided:
+>
+> - **IV.2 "two of the three"** — an exact number, so an abstaining chamber
+>   cannot shrink the count and single-house rule is impossible; a chamber
+>   below quorum neither helps nor blocks. Two chambers out of quorum → nothing
+>   passes; the fallback is Art. XI's.
+> - **IV.3, the veto** (separation-of-powers § 4): silence enacts (the veto
+>   exists only inside the window the law sets); a bill all three passed is
+>   veto-proof; the override needs no fresh vote — the veto raises the bar
+>   from two to three.
+> - **IV.4, the method is LAW, not constitution.** Conviction voting stays our
+>   choice (received law at the founding — the bootstrap, so there is a prior
+>   method from day one), but another community may want plain weighted
+>   majority, quadratic voting, delegation, representation or sortition, and
+>   ⭐ a Capital House whose stake becomes equity will want linear share voting
+>   with proxies — so the method is set **per chamber**, not "alike for all
+>   three". The guard is consent, not uniformity: a method changes by ordinary
+>   law (two of three) that **must include the affected chamber** — no chamber
+>   reformed against its will, none reforming itself alone (the second
+>   chamber's assent guards its minority). "Chooses its own officers" is where
+>   the Speakers come from; "no rule of a chamber binds a member's vote" is
+>   the caucus protection.
+> - **IV.5** — requirements and intent, not implementation; "why" because the
+>   court reviews code against purpose (Art. VI's spirit face). "May supply
+>   code for invariants" dropped.
+> - **Gone, and where:** the reservoir/conviction mechanism (§2), bill life
+>   (§4), and the structure-vs-constants tiers (§7) → the founding voting law;
+>   caretaker governance → Art. XI; how hard the method is to change → Art. X.
+> - ⚠ **Open, not solved** — the tobacco finding, kept verbatim below.
+> - **Launch note (owner, 2026-12-06):** capital launches **1 for 1** (linear),
+>   not concave — *"I need the money and I don't want to discourage large
+>   donos"*; moving toward something that favors many small gifts is a later
+>   change the community may agree to. That is law (the Capital Standing Act /
+>   the beta terms), and IV.4 lets it happen with no amendment.
+>
    > ⚠⚠ **A known limit of two-of-three, recorded 2026-09-29** —
    > [lenses/110-transformation.md](../../lenses/110-transformation.md). The
    > three-house requirement filters harm that falls **outside** the
@@ -174,67 +208,6 @@
    > is the Feed's exact shape, so **the one harm this structure cannot
    > filter is the one the project was built against.** Nothing
    > currently addresses it.
-2. **How influence is held and spent.** Influence is not a one-time grant but
-   a **stock**: each kind sits in a **reservoir** whose ceiling is set by the
-   member's *lifetime* contribution and which **regenerates** with continued
-   contribution up to that ceiling — absence stops the regeneration, it never
-   confiscates the reservoir. A member governs by **allocating** influence onto
-   the bills before the floor, and allocation is **time-weighted**
-   (conviction-style): the weight an allocation carries **builds the longer it
-   rests on a position and decays when moved**, so influence is spent as
-   *sustained commitment*, not a momentary dump. Each house tallies its **own
-   kind** of allocated weight, by **count, not price** (Art. I §4) and by no
-   gameable ranking; a member allocates each kind independently and may back a
-   bill differently across houses. This system is **kernel-fixed and uniform**,
-   not chosen chamber-by-chamber — a chamber being its whole membership, with no
-   prior method to choose one, and the rule engineered for stability. Its
-   **constants** (reservoir ceiling and shape, regeneration and decay rates, the
-   thresholds below) are organic law (§7), and the precise reconciliation of a
-   capped, regenerating reservoir with continuous allocation **remains to be
-   specified**; the engineered design is in
-   [cooperative-slate.md](../../slates/society/cooperative-slate.md) §§ *Influence* and *The
-   legislature*.
-3. **Bills are global and concurrent.** There is one central floor of bills;
-   every bill is deliberated globally and weighed by all houses at once, with
-   **no originating house** — membership being shared, which house raised a bill
-   carries no weight. A bill **carries in a house** when its allocated weight
-   crosses that house's **passage threshold** and holds there through the
-   conviction build; it **becomes law** on a **majority of houses** (both of
-   two; two of three). Higher tiers raise the bar (Art. X). A house below a
-   **quorum** of active members cannot legitimately decide: it **abstains** —
-   counting toward neither passage nor blocking. Passage is always measured
-   against the **full** count of houses, never a shrunken one — so an abstaining
-   house must be made up by those present (one sparse house → the other two must
-   both assent), and the polity can **never collapse to single-house rule.**
-   Should too few houses remain quorate to reach a majority, ordinary law cannot
-   pass until the constituencies recover; sustained sub-viability falls back to
-   **caretaker governance** — the operator/root-power floor, as below
-   ratification (Art. XI) — the population ladder run in reverse.
-4. **A bill's life on the floor is finite.** A member **tables** a bill by
-   committing a minimal **sponsoring allocation**; without a sponsor it never
-   reaches the floor. A tabled bill **lives** while its support holds above a
-   **survival floor** and is deliberated; it **lapses** — dying on the floor —
-   if support falls below that floor (abandonment) or it reaches a **maximum
-   lifespan** without carrying. To persist past the maximum, its supporters must
-   pass a **continuing resolution** — a deliberate renewal carrying its own
-   sustained support; otherwise the bill must be re-tabled afresh. The survival
-   floor, the maximum lifespan, and the renewal bar are organic law (§7).
-5. The legislature enacts law as **requirements** — what the rule is and the
-   intent it serves — not as implementation; it may fix specific
-   **invariants** to be guaranteed (and may supply code for those). The
-   implementation of law — the voting system included — is an executive
-   function (Art. V).
-6. A chamber governs only its **internal organization** — representation
-   (direct or representational), officers, rules committee, deliberation norms;
-   such bylaws are not constitutional law and never reach the **voting method**,
-   which §2 fixes. Constituencies may **caucus** to form an opt-in position, but
-   no caucus binds a member's vote.
-7. The **structure** of the voting system (§§2–4) changes only by
-   **constitutional amendment** (Art. X); its **tuning constants** — reservoir
-   caps, regeneration and decay rates, passage thresholds, bill lifespan — are
-   **organic law** (collected, with every other tunable value, in the
-   *Schedule of Parameters*), so the game stays balanceable without the
-   structure being touched.
 
 ## Article V — The Executive
 
