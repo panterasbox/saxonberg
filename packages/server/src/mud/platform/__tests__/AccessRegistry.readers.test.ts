@@ -197,6 +197,27 @@ describe("who may set", () => {
     });
   });
 
+  it("⭐ /home itself is nobody's to set — its title holder cannot open every home (D89)", async () => {
+    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "player", templatePath: ben.getIdentityPath()! });
+    expectRefusal(await as(ben, () => AccessApi.setReaders("/home", { mode: "public" })), "title-not-held");
+    expectRefusal(await as(ben, () => AccessApi.setReaders("/home/", { mode: "private", allow: "ben" })), "title-not-held");
+    expect(await as(ben, () => AccessApi.mayRead("/home/ana/papers/note"))).toBe(false);
+  });
+
+  it("⭐ a stale setting filed above a home never governs inside it (D89)", async () => {
+    await as(ana, () => AccessApi.setReaders("/home/ana/journal", { mode: "public" }));
+    const row = rowsOf("documents").find((d) => d.path === "/platform/readers/home/ana/journal")!;
+    row.path = "/platform/readers/home";
+    AccessApi._resetRegistryRefForReload();
+    StuffApi.clearAll();
+    await bootRegistry();
+    ana = makeAvatar("ana");
+    ben = makeAvatar("ben");
+    expect(await AccessApi.readersOf("/home/ana/journal")).toMatchObject({ mode: "private", from: null });
+    expect(await as(ben, () => AccessApi.mayRead("/home/ana/journal"))).toBe(false);
+    expect(await as(ana, () => AccessApi.mayRead("/home/ana/journal"))).toBe(true);
+  });
+
   it("an organization's proprietor sets; its staff and an outsider do not; staff and allowed read", async () => {
     const proprietor = makeAvatar("pat");
     const staff = makeAvatar("sam");

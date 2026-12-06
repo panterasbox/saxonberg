@@ -106,11 +106,13 @@ async function settingFor(path: string): Promise<ReadersSetting | null> {
  * everywhere else, `/home` itself included.
  */
 async function readersOfImpl(path: string): Promise<ReadersRule> {
+  const home = homeKeyOf(path);
   const setting = await settingFor(path);
-  if (setting !== null) {
+  // ⭐ A home is its member's alone (D89): a setting filed ABOVE
+  // `/home/<key>` (a stale `/home` row) never governs inside a home.
+  if (setting !== null && (home === null || homeKeyOf(setting.path) === home)) {
     return { mode: setting.mode, from: setting.path, allow: setting.allow, holder: setting.holder };
   }
-  const home = homeKeyOf(path);
   if (home !== null) {
     return { mode: 'private', from: null, allow: [], holder: { kind: 'player', templatePath: `/home/${home}` } };
   }
@@ -289,8 +291,9 @@ interface ReadersSet {
  */
 async function setReadersImpl(rawPath: string, change: ReadersChange): Promise<ReadersSet | Refusal> {
   const path = normalBranch(rawPath, 'setReaders');
-  // Nobody holds the root of the tree: its readers are nobody's to set.
-  if (path === '/') return new Refusal('title-not-held', { path });
+  // Nobody holds the root of the tree, nor `/home` above every home: their
+  // readers are nobody's to set (D89) — a setting there would open homes.
+  if (path === '/' || path === '/home') return new Refusal('title-not-held', { path });
   const reg = lookupRegistry();
   if (!reg) throw new Error('AccessApi.setReaders: the access registry is not standing');
   const actor = ExecutionContextApi.getActor();
