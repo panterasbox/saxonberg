@@ -35,7 +35,12 @@ fields:
   # draft · in-force · repealed · superseded · suspended
   status: { type: string, required: true }
   version: { type: string, required: true }
-  # { process, body, when } — `process: founding` is received law, honest
+  # { process, body, when, deliberation? } — `deliberation` lists where the
+  # law was actually decided (a slate section and its ruling, a requirements
+  # doc, an MR, a commit, a forum thread): its legislative history. Received
+  # law points at the development record that already exists (owner,
+  # 2026-12-06); every pre-ratification change is a new version with its MR.
+  # `process: founding` is received law, honest
   # and with the same force as any enacted law (legal-code-slate § received
   # law). `when` is empty until the instrument takes force.
   enactment: { type: map, required: true }

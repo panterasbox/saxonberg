@@ -578,6 +578,17 @@
 >   members vote on carry the carry-over rule, and the founding majority's
 >   end falls under it. Agrees with the beta terms (*"It may not count after
 >   1.0 — that is decided at ratification"*).
+> - ⭐ **IX.4 (new numbering) — reception** (owner, 2026-12-06): *"The law in
+>   force when this Constitution is ratified remains in force until changed by
+>   law."* Every statute is drafted as **received law** — in force since the
+>   code implemented it, `process: founding`, carrying **deliberation
+>   pointers** to where it was really decided (the slate ruling and quote, the
+>   requirements, the MR, the commit) — so it has an honest legislative history
+>   before ratification, and every pre-ratification change is a new version
+>   with its MR as the deliberation. Ratification carries the corpus forward
+>   in one act; a law the members dislike is repealed by the ordinary floor —
+>   no gap, no crisis (the owner's worry: a law rejected with no machinery to
+>   reject it).
 > - **Open, for later:** the reverse ladder — whether a ratified polity that
 >   shrinks below viability falls back to the operator (old Art. IV §3's
 >   "caretaker governance … the population ladder run in reverse"); without
