@@ -895,6 +895,14 @@ This closes the open P2 row of the Host placement table above. No guard re-narro
   `noteClientFact(key)` (the body's `setClientState` override calls it); `forgetTokens()` is the third. `issueToken`
   takes the app (it is what `RodneyControllerBase.host()` returns), not the body. The `wiki-spoiler-fields` snapshot
   did NOT move: it keys fields by their declaring class (`BroadcastMixin.*`), which did not change.
+- **D58 — the drive's overlay socket listens before `open` resolves (W7 fix, 2026-12-06).** Drive6 failed step 8's
+  fresh-overlay goal (and step 15's count half by cascade). Cause: the harness's `TokenSocket.open` attached its
+  `message` listener after `await`ing `open`; the server sends the snapshot in the 101's tick, both land in one TCP
+  read, and `ws` emits that frame before the await's continuation — lost. Reproduced off-world: 24/40 first frames
+  lost cross-process, 0/40 with a 3 ms server gap, 0/40 listening first. W7 made the snapshot path faster (`show()`
+  on the small app, not the Avatar), closing the gap that had hidden the race in drives 1–5. The server is right — a
+  second overlay's first and only frame carries the goal (`BroadcastFeed.test.ts` D58) — and a browser overlay
+  cannot lose a frame this way. Fixed in both `TokenSocket` classes (dirty drive and broadcast-ready); drive7: 22/22, all 18 steps green.
 
 **P answers not above.** P4: `MixinApi` narrowing and typed `getHost()`, no `?.()`. P5: unchanged — the mixins
 decide. P7: a body's app is read off its own hosted list; `onAirHosts` walks `SocialApi.online()` as today.
