@@ -1,0 +1,72 @@
+# The Moderation Act — received law: in force since the code implemented it
+# (constitution IX.4), drafted part by part in final language (owner, word by
+# word). A statute is a specification for the executive: every provision says
+# who holds which pen, within what limits; values are interpolated from the
+# law's parameters, never restated. Structure (owner, 2026-12-06): 1 the tools ·
+# 2 private moderation · 3 public moderation · 4 the floor (the Conduct Code,
+# its own law) · 5 pens outside the polity. Status stays `draft` until every
+# part is final. Census: docs/compact/governance/legal-census.md § B.
+title: The Moderation Act
+instrument: structural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: /compact
+  when: ""
+  deliberation:
+    - docs/slates/society/moderation-slate.md
+    - docs/subsystems/moderation.md
+    - MR !755 (moderation go-live)
+articles:
+  - id: "1"
+    title: The tools
+    provisions:
+      - id: "1.1"
+        text: >-
+          The executive maintains the moderation tools, and they work alike for
+          every holder of title.
+        enforcement: duty
+        deliberation: [constitution IV.5]
+      - id: "1.2"
+        text: >-
+          A holder of title may grant a position the pen to moderate within the
+          extent it holds, and no further.
+        enforcement: wall
+        deliberation: [docs/subsystems/moderation.md § The seat (reachOf)]
+      - id: "1.3"
+        text: >-
+          A seat holding that pen may, within its reach, suspend a person's pen
+          in one of these ways: silence what the person writes for others, or
+          limit them to emotes or to a slow pace; bar them from a place; or put
+          them out of a place. It may also replace a line written within its
+          reach with "removed by a moderator."
+        enforcement: wall
+        judges:
+          criterion: >-
+            the holder's published house rules, or the Conduct Code where the
+            holder has none (private); the Conduct Code (public)
+          appeal: >-
+            the holder's own process, then the Compact's court on narrow grounds
+            (Part 2); the Compact's court in full (Part 3)
+        deliberation: [docs/subsystems/moderation.md § The verbs, § Delete is a retraction]
+      - id: "1.4"
+        text: >-
+          Every act is recorded under the seat that took it, never the name of
+          the person holding it. No one may alter or delete the record.
+        enforcement: wall
+        deliberation: [docs/subsystems/moderation.md § The record]
+      - id: "1.5"
+        text: >-
+          The person acted against is told at once, and at each sign-in while
+          the act stands: what was done, under which rule, by which seat, until
+          when, and how to contest it.
+        enforcement: wall
+        deliberation: [docs/subsystems/moderation.md § The admission question]
+      - id: "1.6"
+        text: >-
+          Any member may report a person to the seats whose reach covers the
+          report, citing a rule. A report carries only lines that were delivered
+          to the reporter, and no one is ever told who reported.
+        enforcement: wall
+        deliberation: [docs/subsystems/moderation.md § Reports; moderation-slate D14, D25]
