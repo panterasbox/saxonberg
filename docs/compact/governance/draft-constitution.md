@@ -263,8 +263,15 @@
 >   sets. "Acts as", never "holds" — the Speaker keeps their chair, so V.6 is
 >   not breached. No deputy: the PM's own deputy would carry a refusal on.
 >   Left to law: who is next if the Capital House has no Speaker.
-> - **V.5** — the deliberation place, ordered by the argument, never by
->   ranking persons: the attention-company refusal, kept.
+> - **V.5 — the executive maintains the constitution's controls** (owner,
+>   2026-12-06: *"the executive has to at bare minimum support the controls
+>   afforded by the constitution … a little circular but I think that's
+>   okay"*): the means by which the members and every branch exercise their
+>   powers — the floor, the courts' dockets and lot, the record, elections —
+>   with the deliberation place (ordered by the argument, never by ranking
+>   persons) as its one named minimum. Letting a branch's machinery rot is
+>   "refusing to carry out the law" (V.3). Pairs with VI §8: the pen
+>   maintains the court's means; the court owns its rules and record.
 > - **V.6 — one branch at a time, "once the law so provides"**: a one-person
 >   community runs every branch legitimately (Art. VI's pool of one) until
 >   its law switches the separation on — gradually, before full ratification
