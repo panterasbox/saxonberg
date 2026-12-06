@@ -1,0 +1,442 @@
+/**
+ * lint:folders — ⭐ **every folder holds one family, and no more than a
+ * person can read** (row-folders, 2026-12).
+ *
+ * Content packs merge into one path tree, and a pack shows only its own
+ * few files in a folder — so nobody sees the merged folder fill
+ * (`/platform/reasons` held 255 files). This gate reads the MERGED tree:
+ *
+ * - **What a folder is.** (a) template rows, merged across packs by
+ *   template path, plus controller rows (`<root>/idea/cmd/**`); (b) shipped
+ *   documents, each at `<pack root>/<kind dir>/<rel>` (two packs' recipes
+ *   are two folders); (c) command views, merged by content-relative path;
+ *   (d) a pack's settings (and its other non-document dirs), per pack.
+ *   ⚠ Wiki pages are NOT counted — the owner ruled the wiki out of the
+ *   folder pass (G1, 2026-12-06): a page is addressed by `{namespace,
+ *   slug}`, which is what a person types in a link. The count is files
+ *   DIRECTLY in the folder.
+ * - **Arm C — the cap (25).** Census, then ratchet: the number of folders
+ *   over the cap may fall, never rise; the folder pass drives it to 0.
+ *   A finding names the folder, its count and its largest families.
+ * - **Arm F — one family (rows).** A folder whose leaf is the kebab-case
+ *   name of a class or of a kind (an `abstract: true` row's leaf) is a
+ *   FAMILY folder; `kind/` holds the enclosing family's abstract rows; a
+ *   folder under `<root>/idea/cmd/<category>/` is a verb's; a folder
+ *   under `/platform/idea` named for a role holds rows whose class name
+ *   ends in that word. Two checks: (1) every row under a family folder IS
+ *   that family; (2) a row whose nearest family has a folder inside the
+ *   row's own `<root>/<branch>` sits under it. Folders that name no family
+ *   are SUBJECT folders: counted, never judged. ⚠ Reported, not failing,
+ *   until the folder pass has moved the tree (`ARM_F_HARD`).
+ * - **Arm S — settings basenames.** Within one pack no two settings files
+ *   share a basename (the record key is the basename, so a subsystem
+ *   folder may not change it).
+ *
+ * The gate's knowledge is its own: the folder tree and the class tree are
+ * the declaration, and the role words are listed here. Nothing in the
+ * kernel exists for it.
+ */
+
+import { existsSync, readFileSync, readdirSync, statSync } from "fs";
+import { basename, join, relative, sep } from "path";
+import { pathToFileURL } from "url";
+import {
+  CONTENT,
+  MUD,
+  SERVER_SRC,
+  classFileOf,
+  classPathOfFile,
+  commandViewFiles,
+  effectiveRow,
+  inheritanceIndex,
+  mudSourceFiles,
+  packManifests,
+  packSources,
+  ratchet,
+  shippedKindDirs,
+  type InheritanceIndex,
+  type PackSource,
+} from "./pack-roots";
+
+const GATE = "lint:folders";
+
+/** The most files a folder may hold directly. */
+export const CAP = 25;
+
+/**
+ * ⭐ Folders over the cap today — census, then ratchet (row-folders W0).
+ * It may fall, never rise; the folder pass drives it to zero.
+ */
+export const OVER_CAP_CEILING = 37;
+
+/** Arm F fails only once the folder pass has moved the tree (W9). */
+export const ARM_F_HARD = false;
+
+/** The role words a `/platform/idea` singleton folder may be named for. */
+const ROLES = new Set(["registry", "catalogue", "source", "warden", "standings"]);
+
+/** A pack's non-document dirs, counted per pack (never merged). */
+const PACK_LOCAL_DIRS = ["settings", "subjects", "descriptor-banks", "quantity"];
+
+/** What a counted file is. */
+export type FileSource = "row" | "controller" | "document" | "view" | "pack-local";
+
+export interface FolderFile {
+  /** The file's leaf (no extension). */
+  name: string;
+  source: FileSource;
+  /** Template or document path (rows, controllers, documents, views); the rel path otherwise. */
+  path: string;
+  pack: string;
+  file: string;
+}
+
+export interface FolderReport {
+  /** Folder → the files directly in it. */
+  folders: Map<string, FolderFile[]>;
+  overCap: string[];
+  familyFindings: string[];
+  settingsFindings: string[];
+  subjectFolders: string[];
+  familyFolders: number;
+}
+
+const kebab = (name: string): string =>
+  name
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replace(/([A-Z])([A-Z][a-z])/g, "$1-$2")
+    .toLowerCase();
+
+const leafOf = (p: string): string => p.slice(p.lastIndexOf("/") + 1);
+const dirOf = (p: string): string => p.slice(0, p.lastIndexOf("/")) || "/";
+
+function walkFiles(dir: string, out: string[] = []): string[] {
+  let entries: string[];
+  try {
+    entries = readdirSync(dir);
+  } catch {
+    return out;
+  }
+  for (const e of entries) {
+    if (e.startsWith(".") || e === "node_modules") continue;
+    const p = join(dir, e);
+    if (statSync(p).isDirectory()) walkFiles(p, out);
+    else out.push(p);
+  }
+  return out;
+}
+
+/** Every counted file, by folder. */
+export function folderCensus(
+  contentDir: string = CONTENT,
+  idx: InheritanceIndex = inheritanceIndex(SERVER_SRC, contentDir),
+): Map<string, FolderFile[]> {
+  const folders = new Map<string, FolderFile[]>();
+  const add = (folder: string, f: FolderFile): void => {
+    const list = folders.get(folder) ?? [];
+    if (!list.some((x) => x.path === f.path && x.source === f.source)) list.push(f);
+    folders.set(folder, list);
+  };
+  for (const [path, row] of idx.rows) {
+    add(dirOf(path), { name: leafOf(path), source: "row", path, pack: row.pack, file: row.file });
+  }
+  const kindDirs = shippedKindDirs(contentDir);
+  for (const m of packManifests(contentDir)) {
+    const content = join(m.dir, "content");
+    if (!existsSync(content)) continue;
+    // Controller rows: `<root>/idea/cmd/**`, which the row reader skips.
+    for (const file of walkFiles(content)) {
+      const rel = relative(content, file).split(sep).join("/");
+      if (!rel.endsWith(".yaml") || !/(^|\/)idea\/cmd\//.test(rel)) continue;
+      const path = "/" + rel.replace(/\.yaml$/, "");
+      add(dirOf(path), { name: leafOf(path), source: "controller", path, pack: m.id, file });
+    }
+    for (const dir of readdirSync(content)) {
+      const full = join(content, dir);
+      if (!statSync(full).isDirectory() || dir === "wiki") continue;
+      if (dir === "kinds" || kindDirs.has(dir)) {
+        for (const file of walkFiles(full)) {
+          const rel = relative(full, file).split(sep).join("/").replace(/\.[^./]+$/, "");
+          const path = `${m.root}/${dir}/${rel}`;
+          add(dirOf(path), { name: leafOf(path), source: "document", path, pack: m.id, file });
+        }
+      } else if (PACK_LOCAL_DIRS.includes(dir)) {
+        for (const file of walkFiles(full)) {
+          const rel = relative(content, file).split(sep).join("/");
+          add(`${m.id}: content/${dirOf(rel)}`, {
+            name: basename(file).replace(/\.[^.]+$/, ""),
+            source: "pack-local",
+            path: rel,
+            pack: m.id,
+            file,
+          });
+        }
+      }
+    }
+  }
+  for (const file of commandViewFiles(contentDir)) {
+    const fromPack = relative(contentDir, file).split(sep);
+    const rel = fromPack.slice(2).join("/").replace(/\.yaml$/, "");
+    const path = "/" + rel;
+    add(dirOf(path), { name: leafOf(path), source: "view", path, pack: fromPack[0]!, file });
+  }
+  return folders;
+}
+
+/** A class's name and its ancestors' names, nearest first (mixin factories skipped). */
+function classAncestry(
+  classPath: string,
+  sources: readonly PackSource[],
+  mudDir: string,
+  cache: Map<string, string[]>,
+  depth = 0,
+): string[] {
+  const hit = cache.get(classPath);
+  if (hit) return hit;
+  const own = leafOf(classPath);
+  const out = [own];
+  cache.set(classPath, out);
+  if (depth > 12) return out;
+  const file = classFileOf(classPath, sources, mudDir);
+  let src: string;
+  try {
+    src = readFileSync(file, "utf8");
+  } catch {
+    return out;
+  }
+  const clauses = [...src.matchAll(/class\s+\w+\s+extends\s+([^{]+?)\s*\{/g)];
+  const clause = clauses[clauses.length - 1]?.[1];
+  if (!clause) return out;
+  const consts = [...src.matchAll(/const\s+(\w+)\s*=\s*([^;]+);/g)];
+  const ids: string[] = [];
+  const collect = (text: string, seen: Set<string>): void => {
+    for (const id of text.match(/[A-Za-z_$][\w$]*/g) ?? []) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const local = consts.find((c) => c[1] === id);
+      if (local) collect(local[2]!, seen);
+      else if (!id.endsWith("Mixin")) ids.push(id);
+    }
+  };
+  collect(clause, new Set());
+  for (const id of ids) {
+    const imp = new RegExp(
+      `import\\s+(?:type\\s+)?(?:${id}\\b|\\{[^}]*\\b${id}\\b[^}]*\\})[^;]*?from\\s+['"]([^'"]+)['"]`,
+    ).exec(src);
+    if (!imp) continue;
+    const spec = imp[1]!;
+    let parent: string | null = null;
+    if (spec.startsWith("@saxonberg/server/mud/")) {
+      parent = "/" + spec.slice("@saxonberg/server/mud/".length);
+    } else if (spec.startsWith(".")) {
+      parent = classPathOfFile(join(file, "..", spec) + ".ts", sources, mudDir);
+    }
+    if (!parent) continue;
+    for (const name of classAncestry(parent, sources, mudDir, cache, depth + 1)) {
+      if (!out.includes(name)) out.push(name);
+    }
+  }
+  return out;
+}
+
+/** The Stuff branches a row path's folder may name. */
+const BRANCHES = new Set(["thing", "idea", "agent", "place", "location", "shadow"]);
+
+/** A row path up to and including its first branch segment (`/world/x/place`), else null. */
+function rootBranchOf(path: string): string | null {
+  const parts = path.split("/");
+  for (let i = 1; i < parts.length - 1; i++) {
+    if (BRANCHES.has(parts[i]!)) return parts.slice(0, i + 1).join("/");
+  }
+  return null;
+}
+
+/** Run every arm over a content tree. */
+export function checkFolders(
+  contentDir: string = CONTENT,
+  mudDir: string = MUD,
+  serverSrc: string = SERVER_SRC,
+): FolderReport {
+  const idx = inheritanceIndex(serverSrc, contentDir);
+  const folders = folderCensus(contentDir, idx);
+  const sources = packSources(contentDir);
+
+  // ── arm C ──
+  const overCap: string[] = [];
+  for (const [folder, files] of [...folders].sort(([a], [b]) => a.localeCompare(b))) {
+    if (files.length <= CAP) continue;
+    const fam = new Map<string, number>();
+    for (const f of files) {
+      let key = f.name.split("-")[0]!;
+      if (f.source === "row") {
+        const row = idx.rows.get(f.path);
+        const eff = effectiveRow(f.path, idx.rows, idx.rules);
+        if (row?.raw.abstract === true) key = "kind";
+        else if (eff.chain[0]) key = leafOf(eff.chain[0]);
+        else if (eff.class) key = leafOf(eff.class);
+      } else if (f.source === "controller") {
+        key = kebab(f.name).split("-")[0]!;
+      }
+      fam.set(key, (fam.get(key) ?? 0) + 1);
+    }
+    const top = [...fam]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([k, n]) => `${k} ${n}`)
+      .join(", ");
+    overCap.push(`${folder}: ${files.length} files (cap ${CAP}) — split by: ${top}`);
+  }
+
+  // ── arm F ──
+  const familyNames = new Set<string>(["kind"]);
+  for (const { file } of mudSourceFiles(contentDir, mudDir)) {
+    const name = basename(file, ".ts");
+    if (/^[A-Z]/.test(name)) familyNames.add(kebab(name));
+  }
+  const ancestry = new Map<string, string[]>();
+  const rowInfo = new Map<string, { chain: string[]; names: string[]; abstract: boolean }>();
+  for (const [path, row] of idx.rows) {
+    const eff = effectiveRow(path, idx.rows, idx.rules);
+    if (row.raw.abstract === true) familyNames.add(leafOf(path));
+    const classNames = eff.class ? classAncestry(eff.class, sources, mudDir, ancestry) : [];
+    rowInfo.set(path, {
+      chain: eff.chain.map(leafOf),
+      names: classNames.map(kebab),
+      abstract: row.raw.abstract === true,
+    });
+  }
+  const rowFolders = new Set<string>();
+  for (const path of idx.rows.keys()) {
+    for (let d = dirOf(path); d !== "/" && d.length > 0; d = dirOf(d)) rowFolders.add(d);
+  }
+  const familyOf = (folder: string): string | null => {
+    const leaf = leafOf(folder);
+    // A branch folder (`/stuff/thing`, `/world/x/agent`) is the branch, not a family.
+    if (rootBranchOf(folder + "/x") === folder) return null;
+    // A zone's folder (a row of its own name beside it) is a place's address, not a family.
+    if (idx.rows.has(folder)) return null;
+    if (dirOf(folder) === "/platform/idea" && ROLES.has(leaf)) return leaf;
+    if (/\/idea\/cmd\/[^/]+\/[^/]+$/.test(folder)) return leaf;
+    return familyNames.has(leaf) ? leaf : null;
+  };
+  const familyFindings: string[] = [];
+  const subjectFolders: string[] = [];
+  let familyFolders = 0;
+  const foldersByFamily = new Map<string, string[]>();
+  for (const folder of [...rowFolders].sort()) {
+    const fam = familyOf(folder);
+    if (!fam) {
+      subjectFolders.push(folder);
+      continue;
+    }
+    familyFolders++;
+    const list = foldersByFamily.get(fam) ?? [];
+    list.push(folder);
+    foldersByFamily.set(fam, list);
+  }
+  const isFamily = (path: string, fam: string): boolean => {
+    const info = rowInfo.get(path);
+    if (!info) return true;
+    if (fam === "kind") return info.abstract;
+    if (leafOf(path) === fam) return true;
+    if (info.chain.includes(fam) || info.names.includes(fam)) return true;
+    const own = info.names[0];
+    return own !== undefined && own.split("-").pop() === fam;
+  };
+  // (1) every row directly in a family folder is that family
+  for (const [fam, list] of foldersByFamily) {
+    for (const folder of list) {
+      for (const f of folders.get(folder) ?? []) {
+        if (f.source !== "row") continue;
+        if (!isFamily(f.path, fam)) {
+          familyFindings.push(`${f.path} sits in ${folder}, but is not a ${fam}`);
+        }
+      }
+    }
+  }
+  // (2) a row whose nearest family has a folder in its own root/branch sits under it
+  for (const [path, info] of rowInfo) {
+    if (info.abstract) continue;
+    const rb = rootBranchOf(path);
+    if (rb === null) continue;
+    for (const fam of [...info.chain, ...info.names]) {
+      if (fam === "kind") continue;
+      const homes = (foldersByFamily.get(fam) ?? []).filter(
+        (f) => f !== rb && f.startsWith(rb + "/"),
+      );
+      if (homes.length === 0) continue;
+      if (!homes.some((h) => path.startsWith(h + "/"))) {
+        const deepest = homes.sort((a, b) => b.length - a.length)[0]!;
+        familyFindings.push(`${path} is a ${fam}; its family's folder is ${deepest}`);
+      }
+      break;
+    }
+  }
+
+  // ── arm S ──
+  const settingsFindings: string[] = [];
+  const byPack = new Map<string, Map<string, string[]>>();
+  for (const files of folders.values()) {
+    for (const f of files) {
+      if (f.source !== "pack-local" || !f.path.startsWith("settings/")) continue;
+      const m = byPack.get(f.pack) ?? new Map<string, string[]>();
+      m.set(f.name, [...(m.get(f.name) ?? []), f.path]);
+      byPack.set(f.pack, m);
+    }
+  }
+  for (const [pack, m] of byPack) {
+    for (const [name, paths] of m) {
+      if (paths.length > 1) {
+        settingsFindings.push(`${pack}: settings '${name}' is in ${paths.sort().join(" and ")}`);
+      }
+    }
+  }
+
+  return {
+    folders,
+    overCap,
+    familyFindings: familyFindings.sort(),
+    settingsFindings,
+    subjectFolders,
+    familyFolders,
+  };
+}
+
+function main(): void {
+  const r = checkFolders();
+  let ok = true;
+  ok =
+    ratchet(
+      GATE,
+      `folders over ${CAP} files`,
+      r.overCap.length,
+      OVER_CAP_CEILING,
+      r.overCap,
+      "Split the folder by the family its files share — a kind's kinds, a subsystem's areas, " +
+        "a role — never alphabetically. A new file goes in its family's folder.",
+    ) && ok;
+  if (process.argv.includes("--list")) for (const f of r.overCap) console.log(`  · ${f}`);
+  const famLabel = `${r.familyFindings.length} row(s) outside their family's folder or in another's`;
+  if (r.familyFindings.length > 0) {
+    if (ARM_F_HARD) {
+      console.error(`${GATE}: ✗ ${famLabel}:`);
+      for (const f of r.familyFindings) console.error(`  ✗ ${f}`);
+      ok = false;
+    } else {
+      console.log(`${GATE}: arm F (reported, not yet failing) — ${famLabel}.`);
+      if (process.argv.includes("--families")) for (const f of r.familyFindings) console.log(`  · ${f}`);
+    }
+  } else console.log(`${GATE}: every row is in its family's folder ✔`);
+  console.log(
+    `${GATE}: ${r.familyFolders} family folder(s), ${r.subjectFolders.length} subject folder(s).`,
+  );
+  if (r.settingsFindings.length > 0) {
+    console.error(`${GATE}: ✗ settings basenames repeat within a pack (the record key is the basename):`);
+    for (const f of r.settingsFindings) console.error(`  ✗ ${f}`);
+    ok = false;
+  }
+  console.log(`${GATE}: wiki namespaces are not counted (owner, 2026-12-06: the wiki is out).`);
+  process.exit(ok ? 0 : 1);
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

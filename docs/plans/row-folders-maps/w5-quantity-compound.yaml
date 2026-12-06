@@ -1,0 +1,14 @@
+# W5 · QuantityMarshaller.pathFor puts a compound unit under compound/
+# old path: new path (12 entries). Generated at W0 from merged master; correct in place if a later census differs.
+"/platform/idea/persistence/QuantityMarshaller/1-per-m": "/platform/idea/persistence/QuantityMarshaller/compound/1-per-m"
+"/platform/idea/persistence/QuantityMarshaller/J-per-kg": "/platform/idea/persistence/QuantityMarshaller/compound/J-per-kg"
+"/platform/idea/persistence/QuantityMarshaller/J-per-kg-K": "/platform/idea/persistence/QuantityMarshaller/compound/J-per-kg-K"
+"/platform/idea/persistence/QuantityMarshaller/J-per-mol": "/platform/idea/persistence/QuantityMarshaller/compound/J-per-mol"
+"/platform/idea/persistence/QuantityMarshaller/MJ-per-kg": "/platform/idea/persistence/QuantityMarshaller/compound/MJ-per-kg"
+"/platform/idea/persistence/QuantityMarshaller/MJ-per-m3": "/platform/idea/persistence/QuantityMarshaller/compound/MJ-per-m3"
+"/platform/idea/persistence/QuantityMarshaller/S-per-m": "/platform/idea/persistence/QuantityMarshaller/compound/S-per-m"
+"/platform/idea/persistence/QuantityMarshaller/W-per-m-K": "/platform/idea/persistence/QuantityMarshaller/compound/W-per-m-K"
+"/platform/idea/persistence/QuantityMarshaller/g-per-mol": "/platform/idea/persistence/QuantityMarshaller/compound/g-per-mol"
+"/platform/idea/persistence/QuantityMarshaller/kg-per-m3": "/platform/idea/persistence/QuantityMarshaller/compound/kg-per-m3"
+"/platform/idea/persistence/QuantityMarshaller/m-per-s": "/platform/idea/persistence/QuantityMarshaller/compound/m-per-s"
+"/platform/idea/persistence/QuantityMarshaller/m-per-s2": "/platform/idea/persistence/QuantityMarshaller/compound/m-per-s2"

@@ -20,7 +20,7 @@
  *   `while` / `as` are stripped from behavior entries. So a row before a
  *   job's work moved to its seat, and the row plus its seat after, compare
  *   equal.
- * - `rows:diff <before.json> <after.json> [--allow <file.yaml>] [--class-map <file.yaml>]` reports
+ * - `rows:diff <before.json> <after.json> [--allow …] [--class-map …] [--path-map …]` reports
  *   every row whose effective class or data differs, field by field. A
  *   top-level list compares as a multiset of entries; an order change is a
  *   NOTE, not a failure. `--allow` lists the `{ row, field, change }`
@@ -32,6 +32,11 @@
  *   `{ <old class path>: <new class path> }` map applied to the BEFORE
  *   dump's classes before comparing, so a pure rename diffs to nothing; a
  *   map entry no before-row uses fails, as an unused allowance does.
+ *   ⭐ `--path-map` is a `{ <old row path>: <new row path> }` map (the
+ *   folder pass): it rewrites the BEFORE dump's row keys, its `chain`
+ *   entries, its class and every string anywhere in its `data` that is a
+ *   mapped path, so a pure move diffs to nothing. A map entry nothing in
+ *   the before dump uses fails.
  *
  * ⚠ Deliberately NOT a `lint:*` script: `lint:family` runs every `lint:*`,
  * and a diff only means something against a baseline taken during a pass.
@@ -267,9 +272,12 @@ export function diffDumps(
   after: RowDump,
   allow: readonly Allowance[] = [],
   classMap: Readonly<Record<string, string>> = {},
+  pathMap: Readonly<Record<string, string>> = {},
 ): DiffResult {
   const failures: string[] = [];
   const notes: string[] = [];
+  const movedPaths = new Set<string>();
+  if (Object.keys(pathMap).length > 0) before = applyPathMap(before, pathMap, movedPaths);
   const used = new Set<number>();
   const allowed = (row: string, field: string, detail: string): boolean => {
     const i = allow.findIndex(
@@ -324,7 +332,45 @@ export function diffDumps(
   for (const from of Object.keys(classMap).sort()) {
     if (!mapped.has(from)) failures.push(`class map entry no row uses: ${from} → ${classMap[from]}`);
   }
+  for (const from of Object.keys(pathMap).sort()) {
+    if (!movedPaths.has(from)) failures.push(`path map entry nothing uses: ${from} → ${pathMap[from]}`);
+  }
   return { failures, notes };
+}
+
+/** A dump with every mapped path rewritten (keys, chains, class, any string in data). */
+function applyPathMap(
+  dump: RowDump,
+  pathMap: Readonly<Record<string, string>>,
+  used: Set<string>,
+): RowDump {
+  const map = (p: string): string => {
+    if (!Object.hasOwn(pathMap, p)) return p;
+    used.add(p);
+    return pathMap[p]!;
+  };
+  const deep = (v: unknown): unknown => {
+    if (typeof v === "string") return map(v);
+    if (Array.isArray(v)) return v.map(deep);
+    if (v && typeof v === "object") {
+      const out: Record<string, unknown> = {};
+      for (const [k, x] of Object.entries(v as Record<string, unknown>)) out[k] = deep(x);
+      return out;
+    }
+    return v;
+  };
+  const out: RowDump = {};
+  for (const [path, row] of Object.entries(dump)) {
+    const next: ResolvedRow = {
+      ...row,
+      class: row.class === null ? null : map(row.class),
+      chain: row.chain.map(map),
+      data: deep(row.data) as Record<string, unknown>,
+    };
+    if (row.removed) next.removed = deep(row.removed) as Record<string, unknown>;
+    out[map(path)] = next;
+  }
+  return out;
 }
 
 // ── the CLI ─────────────────────────────────────────────────────────────
@@ -350,11 +396,15 @@ function mainDump(argv: readonly string[]): void {
 
 function mainDiff(argv: readonly string[]): void {
   const files = argv.filter(
-    (a, i) => !a.startsWith("--") && argv[i - 1] !== "--allow" && argv[i - 1] !== "--class-map",
+    (a, i) =>
+      !a.startsWith("--") &&
+      argv[i - 1] !== "--allow" &&
+      argv[i - 1] !== "--class-map" &&
+      argv[i - 1] !== "--path-map",
   );
   if (files.length !== 2) {
     console.error(
-      "usage: rows:diff <before.json> <after.json> [--allow <file.yaml>] [--class-map <file.yaml>]",
+      "usage: rows:diff <before.json> <after.json> [--allow <file.yaml>] [--class-map <file.yaml>] [--path-map <file.yaml>]",
     );
     process.exit(2);
   }
@@ -368,7 +418,11 @@ function mainDiff(argv: readonly string[]): void {
   const classMap = mapFile
     ? ((YAML.parse(readFileSync(mapFile, "utf8")) as Record<string, string> | null) ?? {})
     : {};
-  const { failures, notes } = diffDumps(before, after, allow, classMap);
+  const pathFile = flagValues(argv, "--path-map")[0];
+  const pathMap = pathFile
+    ? ((YAML.parse(readFileSync(pathFile, "utf8")) as Record<string, string> | null) ?? {})
+    : {};
+  const { failures, notes } = diffDumps(before, after, allow, classMap, pathMap);
   for (const n of notes) console.log(`  note  ${n}`);
   if (failures.length > 0) {
     console.error(`\n✖ rows:diff — ${failures.length} difference(s):\n`);
@@ -379,6 +433,7 @@ function mainDiff(argv: readonly string[]): void {
     `✔ rows:diff — ${Object.keys(after).length} row(s), no difference beyond ` +
       `${allow.length} allowance(s)` +
       (mapFile ? ` and ${Object.keys(classMap).length} class map entr(ies)` : "") +
+      (pathFile ? ` and ${Object.keys(pathMap).length} moved path(s)` : "") +
       (notes.length ? `; ${notes.length} order note(s)` : "") +
       ".",
   );

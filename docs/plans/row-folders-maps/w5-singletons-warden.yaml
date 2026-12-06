@@ -1,0 +1,7 @@
+# W5 · /platform/idea *Warden rows (their .ts and tests move with them; all *Warden class files join the folder)
+# old path: new path (5 entries). Generated at W0 from merged master; correct in place if a later census differs.
+"/platform/idea/AttendantWarden": "/platform/idea/warden/AttendantWarden"
+"/platform/idea/ResetWarden": "/platform/idea/warden/ResetWarden"
+"/platform/idea/ResidencyWarden": "/platform/idea/warden/ResidencyWarden"
+"/platform/idea/SandboxWarden": "/platform/idea/warden/SandboxWarden"
+"/platform/idea/WatchWarden": "/platform/idea/warden/WatchWarden"

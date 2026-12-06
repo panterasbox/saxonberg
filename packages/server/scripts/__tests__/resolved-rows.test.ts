@@ -201,3 +201,46 @@ describe('rows:diff --class-map', () => {
     ]);
   });
 });
+
+describe('rows:diff --path-map (the folder pass)', () => {
+  const kind = { class: '/k/Thing', data: { weight: 1 }, chain: [], abstract: true as const };
+  const before = {
+    '/s/thing/top': kind,
+    '/s/thing/smock': { class: '/k/Thing', data: { weight: 1 }, chain: ['/s/thing/top'] },
+    '/s/thing/rack': { class: '/k/Thing', data: { holds: ['/s/thing/smock'] }, chain: [] },
+  };
+  const map = { '/s/thing/top': '/s/thing/kind/top', '/s/thing/smock': '/s/thing/clothes/smock' };
+  const after = {
+    '/s/thing/kind/top': kind,
+    '/s/thing/clothes/smock': {
+      class: '/k/Thing',
+      data: { weight: 1 },
+      chain: ['/s/thing/kind/top'],
+    },
+    '/s/thing/rack': { class: '/k/Thing', data: { holds: ['/s/thing/clothes/smock'] }, chain: [] },
+  };
+
+  it('a moved row, and a row whose data cites it, diff to nothing', () => {
+    expect(diffDumps(before, after, [], {}, map).failures).toEqual([]);
+  });
+
+  it('without the map the move is a difference', () => {
+    expect(diffDumps(before, after).failures.length).toBeGreaterThan(0);
+  });
+
+  it('a map entry nothing uses fails', () => {
+    expect(
+      diffDumps(before, after, [], {}, { ...map, '/s/thing/ghost': '/s/thing/x/ghost' }).failures,
+    ).toEqual(['path map entry nothing uses: /s/thing/ghost → /s/thing/x/ghost']);
+  });
+
+  it('a moved row whose data also changed is reported', () => {
+    const changed = {
+      ...after,
+      '/s/thing/clothes/smock': { ...after['/s/thing/clothes/smock'], data: { weight: 2 } },
+    };
+    expect(diffDumps(before, changed, [], {}, map).failures).toEqual([
+      '/s/thing/clothes/smock · weight: 1 → 2',
+    ]);
+  });
+});

@@ -1,0 +1,9 @@
+# W4 · /trade/painting/thing: 7 move, 19 stay
+# old path: new path (7 entries). Generated at W0 from merged master; correct in place if a later census differs.
+"/trade/painting/thing/lampblack": "/trade/painting/thing/pigment/lampblack"
+"/trade/painting/thing/lead-white": "/trade/painting/thing/pigment/lead-white"
+"/trade/painting/thing/madder-lake": "/trade/painting/thing/pigment/madder-lake"
+"/trade/painting/thing/malachite-green": "/trade/painting/thing/pigment/malachite-green"
+"/trade/painting/thing/red-ochre": "/trade/painting/thing/pigment/red-ochre"
+"/trade/painting/thing/verdigris": "/trade/painting/thing/pigment/verdigris"
+"/trade/painting/thing/yellow-ochre": "/trade/painting/thing/pigment/yellow-ochre"

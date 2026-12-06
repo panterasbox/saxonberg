@@ -1,0 +1,5 @@
+# W3 · by discipline: butchery
+# old path: new path (3 entries). Generated at W0 from merged master; correct in place if a later census differs.
+"/trade/cooking/recipes/black-pudding": "/trade/cooking/recipes/butchery/black-pudding"
+"/trade/cooking/recipes/sausage": "/trade/cooking/recipes/butchery/sausage"
+"/trade/cooking/recipes/scrape-casing": "/trade/cooking/recipes/butchery/scrape-casing"

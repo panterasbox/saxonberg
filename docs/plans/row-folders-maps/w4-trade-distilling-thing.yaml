@@ -1,0 +1,17 @@
+# W4 · /trade/distilling/thing: 15 move, 13 stay
+# old path: new path (15 entries). Generated at W0 from merged master; correct in place if a later census differs.
+"/trade/distilling/thing/aperitivo": "/trade/distilling/thing/spirit-bottle/aperitivo"
+"/trade/distilling/thing/bitter-liqueur": "/trade/distilling/thing/spirit-bottle/bitter-liqueur"
+"/trade/distilling/thing/bitters": "/trade/distilling/thing/spirit-bottle/bitters"
+"/trade/distilling/thing/crowsfoot-gin": "/trade/distilling/thing/spirit-bottle/crowsfoot-gin"
+"/trade/distilling/thing/empty-spirit-bottle": "/trade/distilling/thing/spirit-bottle/empty-spirit-bottle"
+"/trade/distilling/thing/gin": "/trade/distilling/thing/spirit-bottle/gin"
+"/trade/distilling/thing/hollis-cane": "/trade/distilling/thing/spirit-bottle/hollis-cane"
+"/trade/distilling/thing/old-hollis": "/trade/distilling/thing/spirit-bottle/old-hollis"
+"/trade/distilling/thing/orange-liqueur": "/trade/distilling/thing/spirit-bottle/orange-liqueur"
+"/trade/distilling/thing/rum-dark": "/trade/distilling/thing/spirit-bottle/rum-dark"
+"/trade/distilling/thing/rum-light": "/trade/distilling/thing/spirit-bottle/rum-light"
+"/trade/distilling/thing/spirit-bottle": "/trade/distilling/thing/kind/spirit-bottle"
+"/trade/distilling/thing/tequila": "/trade/distilling/thing/spirit-bottle/tequila"
+"/trade/distilling/thing/vodka": "/trade/distilling/thing/spirit-bottle/vodka"
+"/trade/distilling/thing/whiskey": "/trade/distilling/thing/spirit-bottle/whiskey"

@@ -1,0 +1,13 @@
+# W4 · /stuff/thing/fixture: 11 move, 16 stay
+# old path: new path (11 entries). Generated at W0 from merged master; correct in place if a later census differs.
+"/stuff/thing/fixture/armchair": "/stuff/thing/fixture/furniture/armchair"
+"/stuff/thing/fixture/basin": "/stuff/thing/fixture/water-fixture/basin"
+"/stuff/thing/fixture/bath-tap": "/stuff/thing/fixture/water-fixture/bath-tap"
+"/stuff/thing/fixture/bed": "/stuff/thing/fixture/furniture/bed"
+"/stuff/thing/fixture/coat-pegs": "/stuff/thing/fixture/fitting/coat-pegs"
+"/stuff/thing/fixture/counter": "/stuff/thing/fixture/fitting/counter"
+"/stuff/thing/fixture/pegboard": "/stuff/thing/fixture/fitting/pegboard"
+"/stuff/thing/fixture/straw-bedding": "/stuff/thing/fixture/furniture/straw-bedding"
+"/stuff/thing/fixture/table": "/stuff/thing/fixture/fitting/table"
+"/stuff/thing/fixture/tool-rail": "/stuff/thing/fixture/fitting/tool-rail"
+"/stuff/thing/fixture/trough": "/stuff/thing/fixture/water-fixture/trough"

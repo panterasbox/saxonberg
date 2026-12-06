@@ -308,7 +308,7 @@ a stop for that kind.
   plus controller rows (any `content/**/idea/cmd/**.yaml`, which `templateRows` skips). (b) Shipped documents,
   each at `<pack root>/<kind dir>/<rel>`, so two packs' recipes are two folders. (c) Command views, merged by
   content-relative path. (d) Settings files, per pack, by their folder under `content/settings`. Wiki pages are
-  not counted until G1 is ruled. The count is **files directly in the folder**.
+  not counted (G1). The count is **files directly in the folder**.
 - **Arm C — the cap (hard, 25).** It starts in W0 as a census with today's count of over-cap folders as its
   ceiling (census, then ratchet: it may fall, never rise) and flips to zero in W9. A finding names the folder,
   its count and its largest families (*split by: Garment 9, Tool 3 …*), computed as in arm F.
@@ -328,8 +328,8 @@ a stop for that kind.
   declaration (memory: *a linter carries its own knowledge*).
 - **Arm S — settings basenames (hard).** Within one pack, no two files under `content/settings/**` share a
   basename (the record key).
-- **Arm U — the unruled list.** Folders the owner has not ruled, each with its gap id; printed on every run.
-  It holds `/world/terminus` (G2) and the wiki note (G1). Empty is the goal.
+- **Arm U — dropped at W0.** Both gaps are ruled (G1: the wiki is not counted, and the gate prints that line;
+  G2: Terminus regroups in W4), so there is no unruled list.
 - **Bare words are not this gate's.** `lint:document-kinds` already fails a unique kind's repeated word; W2
   makes `reason` (and, by G3, `recipe`) unique, and the drive's planted repeated reason code fails there.
 
@@ -358,6 +358,33 @@ two titles repeat; otherwise `lint:document-kinds` gets a leaf-only arm for `rec
 and writes the file-by-file map**; a row or file the table did not predict goes where the rule sends it, and
 the table here is corrected in place. Target after a split: 20 or fewer in what remains, to leave room for the
 builds in flight.
+
+⭐ **W0 census (2026-12-06, merged master `ac20e7c6b8`+).** `lint:folders` counts **37 folders over 25** (its
+arm C ceiling); every one is covered by a map. **The file-by-file maps are
+[`row-folders-maps/`](row-folders-maps/README.md)**, one per planned move commit; they supersede the counts below where
+they differ. What W0 corrected:
+
+- **Folder/leaf:** a non-abstract row named like its new family folder moves *inside* it (`farming/thing/crate/crate`,
+  `ceramics/thing/brick/brick`, `testbed/thing/mana-converter/converter`, `cooking/thing/package/sack`,
+  `material/food/dough/dough`); an abstract one goes to `kind/` (`distilling/thing/kind/spirit-bottle`).
+- **`/stuff/thing/fixture`:** `furniture/` is 3 (not 4); `water-fixture/` 3 added; 16 stay.
+- **`/world/testbed/thing`:** no fourth family of 3 or more; 23 stay (under the cap).
+- **`Discipline`:** `knowledge/` 11, `combat/` 6, `health/` 3 (medicine, nursing, forensics); 22 stay.
+- **Terminus (G2):** five districts — `city/` (16 zones, the gazette with its rows), `ships/` (hesper, ostrander),
+  `coast/` (estuary, gannet-rock, nesbit-ferry), `country/` (delight-road, hearts-delight, valley-road, waponi-woo,
+  woodyard), `hills/` (hinkley-hills, hollow-mere, rejection) — 830 rows move with their zones; `budget` →
+  `/world/terminus/idea/`. Districts are row-less folders, so every place's zone (nearest zone row) is unchanged.
+  `city` is from goods-yards' own address (`terminus/city/wharfside/goods-yards`).
+- **Reasons:** 25 folders, the largest `hiring/apply` 21; the unprefixed ones are assigned by emitter in the map and W3
+  confirms each by grep (`command/` 18, `holding/` 7, `decay/` 5 hold the leftovers).
+- **Emotes:** `face/` 12 · `voice/` 8 · `body/` 14 (W3 checks against tags).
+- **Controllers:** counts include the `*ControllerBase` modules; `system`'s `config` is three distinct verbs
+  (`config`, `config-set`, `config-show`), so no `config/` folder; `committee/` 3 added.
+- **G3:** no two recipes share a title (196 recipes) → `recipe` can be unique.
+- **Baselines** (scratchpad `row-folders-baselines/`): `rows-before.json` (3,308 rows, `--fold-defaults`), the four
+  ceilings (agent 68 · thing 924 · idea 1,735 · place 429), the five #213 gates' reports, 134 aromas' ancestry, G3.
+  ⚠ The live `help <category>` and refusal-line baselines are **not** taken at W0 (they need a server); the drive
+  compares against master by its own wire steps.
 
 *Rows (things and ideas)* — the rule: abstract kinds go to the family's `kind/` folder; then each family of
 three or more rows (a kind's members, else the rows of one class or common ancestor class) moves to a folder
@@ -553,7 +580,14 @@ Every wave: merge `origin/master` (read it; rebuild `packages/types` if it chang
 proof (D5) → the named gates → `pnpm test:near` → each touched pack's vitest → commit (stage by name, never
 `-A`) → push. A proof line the wave's map does not predict is a stop, not an allowance to add.
 
-### W0 — tools, census, baselines
+### W0 — tools, census, baselines ✅ (2026-12-06)
+
+> **Done.** `rows:diff --path-map` and `lint:folders` (arm C ceiling 37; arm F reports 246, not failing; arm S clean)
+> landed with tests; maps in `row-folders-maps/`; D4's corrections and R6a above. Surprise: arm F's subject folders
+> named like classes (`fixture`, `magic`, `vessel`, `tissue`, `food`, `element`) and the chemistry-vs-form clash
+> (`material/organic`, `mineral` claim rows in `bulk/`) are R7 in practice — the moves must name folders for the
+> narrower family or arm F cannot go hard in W9.
+
 
 1. `rows:diff --path-map` with tests in `scripts/__tests__/resolved-rows.test.ts` (a moved row diffs to
    nothing; a moved row cited by another row's data diffs to nothing; an unused entry fails; a moved row whose
@@ -652,9 +686,8 @@ falling or flat. **Commit:** `refactor(content): another kind pass; the ceilings
 
 ### W9 — arm the gate, docs, the drive, the walk, the suite
 
-1. `lint:folders`: arm C hard at zero outside the unruled list; arm F's two checks hard; the subject-folder
-   ratchet set. If G1 or G2 is ruled by now, apply the ruling here (a wiki split or a district is one more
-   move by D5; an exemption is a named entry with the owner's words beside it).
+1. `lint:folders`: arm C hard at zero; arm F's two checks hard; the subject-folder ratchet set. G1 and G2 are
+   ruled: the wiki is not counted (the gate says so), and Terminus' districts move in W4.
 2. Docs (index files are the sweep's): `templates.md` (the folder rule beside the folder/leaf rule),
    `lint-family.md` (`lint:folders`, the one reader, the census arm), `content-packs.md`, `document-store.md`
    (a unique kind's word; reasons), `response-envelope.md` (a reason's code is its word), `topics.md`,
@@ -737,6 +770,14 @@ The goals *every gate and test reads rows the way the game does* → W1; *the ce
   deploy note covers the live one (D11).
 - **R5 — The aroma climb hides a missing parent.** Mitigated statically (`lint:aromas`), and the ancestry test
   compares every shipped aroma to W0's.
+- ⛔ **R6a — W0 found kept collections keyed by moved row paths (owner's call before W4's Terminus move).**
+  `hires.organization` is a Business identity path (a filing's job), so moving the budget office and every
+  Business under a Terminus zone leaves their hire records naming paths that no longer exist. `moderation_events.node`
+  may be a **place** (`ModerationNodeKind 'place'`): an active ban or slow mode on a moved place stops covering it.
+  Players' own **map documents** (`/home/<key>/map/<locality>`, kept, no `sourcePack`) cite place identities by row
+  path, so their Terminus claims go stale. `parcels` is `wipe`. P22 says no alias; the choice is the owner's: add
+  `hires` (and `moderation_events` place nodes, the players' Terminus maps) to the deploy reset, or accept the loss.
+  No other move wave touches a Business or a place.
 - **R6 — A kept collection cites a moved path that the note misses.** W0's census of path-typed fields.
   `media_assets` is the one that must not be dropped: if its rows are keyed by a moved row path, **stop and
   ask** (regenerating images costs money).

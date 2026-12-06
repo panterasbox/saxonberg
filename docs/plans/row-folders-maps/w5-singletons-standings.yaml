@@ -1,0 +1,5 @@
+# W5 · /platform/idea *Standings rows (their .ts and tests move with them; all *Standings class files join the folder)
+# old path: new path (3 entries). Generated at W0 from merged master; correct in place if a later census differs.
+"/platform/idea/ParticipationStandings": "/platform/idea/standings/ParticipationStandings"
+"/platform/idea/ProducerStandings": "/platform/idea/standings/ProducerStandings"
+"/platform/idea/RenownStandings": "/platform/idea/standings/RenownStandings"

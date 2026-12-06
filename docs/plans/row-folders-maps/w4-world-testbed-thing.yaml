@@ -1,0 +1,14 @@
+# W4 · /world/testbed/thing: 12 move, 23 stay
+# old path: new path (12 entries). Generated at W0 from merged master; correct in place if a later census differs.
+"/world/testbed/thing/bed": "/world/testbed/thing/furniture/bed"
+"/world/testbed/thing/bracken": "/world/testbed/thing/furniture/bracken"
+"/world/testbed/thing/cellar-door": "/world/testbed/thing/door/cellar-door"
+"/world/testbed/thing/chair": "/world/testbed/thing/furniture/chair"
+"/world/testbed/thing/converter": "/world/testbed/thing/mana-converter/converter"
+"/world/testbed/thing/cot": "/world/testbed/thing/furniture/cot"
+"/world/testbed/thing/cottage-converter": "/world/testbed/thing/mana-converter/cottage-converter"
+"/world/testbed/thing/gate": "/world/testbed/thing/door/gate"
+"/world/testbed/thing/generator": "/world/testbed/thing/mana-converter/generator"
+"/world/testbed/thing/hall-doors": "/world/testbed/thing/door/hall-doors"
+"/world/testbed/thing/straw": "/world/testbed/thing/furniture/straw"
+"/world/testbed/thing/straw-yard": "/world/testbed/thing/furniture/straw-yard"

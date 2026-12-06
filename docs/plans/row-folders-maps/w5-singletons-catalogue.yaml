@@ -1,0 +1,14 @@
+# W5 · /platform/idea *Catalogue rows (their .ts and tests move with them; all *Catalogue class files join the folder)
+# old path: new path (12 entries). Generated at W0 from merged master; correct in place if a later census differs.
+"/platform/idea/ArchetypeCatalogue": "/platform/idea/catalogue/ArchetypeCatalogue"
+"/platform/idea/BlueprintCatalogue": "/platform/idea/catalogue/BlueprintCatalogue"
+"/platform/idea/ChannelCatalogue": "/platform/idea/catalogue/ChannelCatalogue"
+"/platform/idea/CorpoCatalogue": "/platform/idea/catalogue/CorpoCatalogue"
+"/platform/idea/DisciplineCatalogue": "/platform/idea/catalogue/DisciplineCatalogue"
+"/platform/idea/GovernmentCatalogue": "/platform/idea/catalogue/GovernmentCatalogue"
+"/platform/idea/HelpCatalogue": "/platform/idea/catalogue/HelpCatalogue"
+"/platform/idea/ReadingCatalogue": "/platform/idea/catalogue/ReadingCatalogue"
+"/platform/idea/RecipeCatalogue": "/platform/idea/catalogue/RecipeCatalogue"
+"/platform/idea/SoulCatalogue": "/platform/idea/catalogue/SoulCatalogue"
+"/platform/idea/SpellCatalogue": "/platform/idea/catalogue/SpellCatalogue"
+"/platform/idea/SubjectCatalogue": "/platform/idea/catalogue/SubjectCatalogue"
