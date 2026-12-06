@@ -151,3 +151,36 @@ All six contradictions fixed from a code census, plus each reader's top fix:
 - **Harm:** the default (a fight may start anywhere not a sanctuary); the holder's declaration as an owed
   institution (1.3); a stop-condition mismatch takes the milder stop; "a body of people" defined.
 - **Repossession reduces the debt** (owner, 2026-12-06): stated in Treasury 4.3/4.4 — by what the sale of the goods fetches, any surplus back to the borrower; the code fix is owed.
+
+---
+
+# Round 5 — the laws of nature and the game's own rules (2026-12-06)
+
+About 150 laws drafted by ten agents (one per census group), then cold-read by group.
+
+| Group | Files | Yes / Mostly / No | The reader's single most important fix |
+|---|---|---|---|
+| Arcane | 15 | 2 / 11 / 2 | one energy-balance provision (cost·k = delivered + waste, where each joule lands), cited by Halloway, casting losses, heat pump, teleport |
+| Game rules | 15 | 3 / 9 / 3 | scope wear-by-use to durable condition; no `wall` provision whose own `state` or a sibling says it is not kept |
+| Heat | 12 | 1 / 9 / 2 | one law tying food drained to heat made, with one mass exponent |
+| Light + electricity | 4 | 0 / 3 / 1 | move operative rules out of `departs`; give every constant a value or a settings key — Ohm first |
+| Body | 15 | 2 / 8 / 5 | put constants and functional forms into the provision text |
+| Food + fire | 15 | 1 / 12 / 2 | rewrite decay-by-surroundings (scope "no clock", thresholds, fade) and move it out of food |
+| Materials | 17 | 1 / 12 / 4 | move every normative number into a provision — material-response and trauma first |
+| Water + weather | 16 | 2 / 13 / 1 | every operative constant in a provision; settle whether runoff's rain is liquid only |
+| Earth | 9 | 0 / 7 / 2 | put mine air on breathable air's share scale — one quantity, one threshold |
+| Life + time | 14 | 2 / 10 / 2 | every constant and unit in the provision text |
+
+## The pattern
+
+1. **The constants are missing.** Every reader's top complaint. The drafters kept settings dials out of the text on
+   purpose, because the `law` kind says a key a law names becomes a legal parameter that `config` refuses. So the
+   laws say "a set level" and name the key only in `deliberation`, and cannot be tested. This needs one ruling:
+   whether a law of nature's constants are legal parameters (the law holds the number) like a statute's.
+2. **Operative rules hide in `departs`.** Several laws put real behavior in their departures list.
+3. **The code is inconsistent with itself in places**, and honest laws expose it:
+   - resting metabolism uses three mass exponents (drain ∝ m, heat ∝ m^(2/3), a herd's heat ∝ m^0.75);
+   - mine air (foul below 0.34) and breathable air (0.76) are two scales for one quantity;
+   - the arcane laws imply different energy ledgers (Halloway's η = 1 for heat vs 10% of casting lost as heat).
+4. **The code contradicts the docs** (reported by the drafters, not written as law): conjuring creates matter;
+   mana is restored from food and water; spell potency can exceed 1.
