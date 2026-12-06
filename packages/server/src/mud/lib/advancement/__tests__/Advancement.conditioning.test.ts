@@ -63,7 +63,7 @@ async function warmCatalogue(): Promise<void> {
     if (basePath !== "/platform/idea/Discipline") return [];
     return [
       { path: "/platform/idea/Discipline/wind", data: { key: "wind", channel: "conditioning", label: "Wind", stock: "wind" } },
-      { path: "/platform/idea/Discipline/blades", data: { key: "blades", channel: "skill", label: "Blades" } },
+      { path: "/platform/idea/Discipline/combat/blades", data: { key: "blades", channel: "skill", label: "Blades" } },
     ] as unknown as Template[];
   });
   const cat = makeStuffAtPath(() => new DisciplineCatalogue(), TemplatePaths.disciplineCatalogue);
