@@ -26,7 +26,12 @@
  */
 
 import type { NameAnswer } from './grammar';
+import { Stuff as StuffBase } from '../lib/stuff/Stuff';
 import type { Stuff } from '../lib/stuff/Stuff';
+import Hire from '../lib/employment/Hire';
+import { MixinApi } from './mixin';
+import { ExecutionContextApi } from './execution-context';
+import { ProxyApi } from './proxy';
 import type { Business } from '../platform/idea/Business';
 import type { Organization } from '../lib/employment/Organization';
 import type { Opening } from '../lib/employment/Opening';
@@ -138,6 +143,55 @@ function logic(): EmploymentLogic {
 const FromTheBodyItself = SecurityPolicies.FromMixin(Mixins.Employed, {
   where: (caller, _target, _method, args) => (caller as Stuff).getIdentityPath() === args[0],
 });
+
+/** Is `person` whoever is acting — the same object, or the same person by identity? */
+function isActing(person: Stuff): boolean {
+  const actor = ExecutionContextApi.getActor();
+  if (!(actor instanceof StuffBase)) return false;
+  if (ProxyApi.identityOf(actor) === ProxyApi.identityOf(person)) return true;
+  const id = person.getIdentityPath();
+  return id !== null && actor.getIdentityPath() === id;
+}
+
+/**
+ * ⭐ Whose working band an ORGANIZATION may read (privacy-holes D95): a
+ * person it is deciding on — the system deciding, the person themselves
+ * asking (they apply, they tick a job), someone holding a seat here, someone with an
+ * application waiting here, or anyone its proprietor is appointing (the
+ * employer judges). Never a stranger it merely names.
+ */
+const OrganizationDecidingOn = SecurityPolicies.FromMixin(Mixins.Organization, {
+  where: async (caller, _target, _method, args) => {
+    const person = args[0];
+    if (!(person instanceof StuffBase) || !(caller instanceof StuffBase) || !MixinApi.isOrganization(caller)) return false;
+    // The world deciding (a roster tick, a standup) decides as the system.
+    if (ExecutionContextApi.actingSystem() !== null || isActing(person)) return true;
+    if (MixinApi.isEmployed(person) && caller.seatsOf(person).length > 0) return true;
+    const who = person.getIdentityPath();
+    if (who && (await Hire.find<Hire>({ applicant: who, organization: caller.getOrganizationPath(), state: 'waiting' })).length > 0) {
+      return true;
+    }
+    const actor = ExecutionContextApi.getActor();
+    return actor instanceof StuffBase && (await caller.hasProprietor(actor));
+  },
+});
+
+/**
+ * ⭐ Whose working band a TARIFF may read (D95): the hand filling its
+ * order — someone on the active roster of the house that posts it.
+ */
+const TariffsOwnHand = SecurityPolicies.AllOf(
+  SecurityPolicies.FromModule('/platform/thing/Tariff'),
+  SecurityPolicies.Custom(async (caller, _target, _method, args) => {
+    const person = args?.[0];
+    if (!(person instanceof StuffBase) || !MixinApi.isEmployed(person)) return false;
+    if (!(caller instanceof StuffBase) || !MixinApi.isPricedOffer(caller)) return false;
+    const house = await caller.house();
+    if (house === null) return false;
+    const path = house.getOrganizationPath();
+    return person.getActiveEmployments().some((e) => e.organizationPath === path);
+  }, 'TariffsOwnHand'),
+);
 
 export class EmploymentApi {
   /**
@@ -442,16 +496,12 @@ export class EmploymentApi {
    * order's fulfilling hand and an employer's decision on an applicant. A
    * band that decides work, never one shown: a player who keeps their
    * competence private still fills an order at their own band and is still
-   * hired on it. Callable only by the tariff and an organization (a thing
-   * and a mixin, which cannot elevate themselves); the floor for a body with
-   * no transcript.
+   * hired on it. Callable only by the tariff, of its own order's hand, and
+   * an organization, of a person it is deciding on (D95) — a thing and a
+   * mixin, which cannot elevate themselves; the floor for a body with no
+   * transcript.
    */
-  @CallSecurity(
-    SecurityPolicies.AnyOf(
-      SecurityPolicies.FromModule('/platform/thing/Tariff'),
-      SecurityPolicies.FromMixin(Mixins.Organization),
-    ),
-  )
+  @CallSecurity(SecurityPolicies.AnyOf(TariffsOwnHand, OrganizationDecidingOn))
   public static async workingBand(person: Stuff, discipline: string): Promise<CompetenceBandName> {
     return logic().workingBand(person, discipline);
   }

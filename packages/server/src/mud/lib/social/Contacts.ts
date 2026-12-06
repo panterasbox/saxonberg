@@ -164,7 +164,7 @@ const RESERVED_LISTS: ReadonlySet<string> = new Set(['friends', 'foes', IGNORED_
  */
 const KeepsContactCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.SelfOnly,
-  SecurityPolicies.FromModule('/platform/idea/api/ProfileLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/ProfileLogic#ProfileLogic'),
   SecurityPolicies.Custom((_caller, target) => {
     if (ExecutionContextApi.actingSystem() !== null) return true;
     const actor = ExecutionContextApi.getActor();

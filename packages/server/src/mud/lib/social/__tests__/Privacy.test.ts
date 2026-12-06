@@ -22,7 +22,9 @@ import type { Stuff } from '../../stuff/Stuff';
 import { StuffApi } from '../../../api/stuff';
 import { AccessApi } from '../../../api/access';
 import { TestHarnessApi } from '../../../api/test-harness';
-import { asSystem, makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { asSystem, makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { ProfileLogic } from '../../../platform/idea/api/ProfileLogic';
+import { ExecutionContextApi } from '../../../api/execution-context';
 
 class Person extends PrivacyMixin(NotifyPolicyMixin(ContactsMixin(EnvironmentMixin(AdvancementMixin(PersonaMixin(Idea)))))) {}
 
@@ -201,6 +203,11 @@ describe('keepsContact', () => {
     expect(() => TestHarnessApi.actAs(c, () => a.keepsContact(c, 'friends'))).toThrow(/denied keepsContact/);
     expect(() => a.keepsContact(c)).toThrow(/denied keepsContact/);
     expect(asSystem(() => a.keepsContact(c))).toBe(true);
+    // The profile reads (a status, a list label) ask it.
+    const profile = makeStuff(() => new ProfileLogic());
+    expect(TestHarnessApi.actAs(c, () => ExecutionContextApi.run(null, profile, 'probe', undefined, () => a.keepsContact(c)))).toBe(
+      true,
+    );
     // Their own privacy read still asks it, as a self-call.
     TestHarnessApi.actAs(a, () => a.setSetting('privacy.history', 'contacts', a));
     expect(TestHarnessApi.actAs(c, () => a.showsTo('history'))).toBe(true);

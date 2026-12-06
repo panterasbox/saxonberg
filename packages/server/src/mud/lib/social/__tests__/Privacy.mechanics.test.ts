@@ -20,7 +20,10 @@ import OrganizationRow from '../../../platform/idea/Organization';
 import { StuffApi } from '../../../api/stuff';
 import { EmploymentApi } from '../../../api/employment';
 import { TestHarnessApi } from '../../../api/test-harness';
-import { makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { asSystem, makeStuffAtPath } from '../../security/__tests__/test-setup';
+import Hire from '../../employment/Hire';
+import Tariff from '../../../platform/thing/Tariff';
+import { ExecutionContextApi } from '../../../api/execution-context';
 import { rememberDisciplines } from '../../advancement/__tests__/discipline-fixtures';
 
 class Person extends PrivacyMixin(
@@ -51,14 +54,62 @@ describe('a hiring decision against a player whose competence is private', () =>
       { key: 'hand', label: 'mixing', wageRate: 0, requires: { discipline: 'mixology', band: 'competent' } },
     ] as unknown as PositionData[];
 
-    // Asked inside the stranger's command: the decision still runs on the
-    // band (the floor here — no transcript), never a refusal of the read.
+    // ⭐ Asked by the applicant (they apply), the shop's proprietor
+    // (appointing) or the world: the decision runs on the band (the floor
+    // here — no transcript), never a refusal of the read.
     await expect(
-      TestHarnessApi.actAs(stranger, () => shop.requirementRefusal(applicant, 'hand')),
+      TestHarnessApi.actAs(applicant, () => shop.requirementRefusal(applicant, 'hand')),
     ).resolves.toMatchObject({ ok: false, kind: 'band' });
+    await expect(asSystem(() => shop.requirementRefusal(applicant, 'hand'))).resolves.toMatchObject({
+      ok: false,
+      kind: 'band',
+    });
     await expect(
       TestHarnessApi.actAs(stranger, () => applicant.competenceBandFor('mixology')),
     ).rejects.toMatchObject({ reason: 'competence-kept-private' });
+  });
+
+  it("⭐ an organization reads only the band of someone it is deciding on — never a stranger's (D95)", async () => {
+    await rememberDisciplines([{ key: 'mixology', name: 'mixology' }]);
+    const applicant = player('a');
+    const stranger = player('s');
+    const owner = player('o');
+    const shop = makeStuffAtPath(() => new OrganizationRow(), '/stuff/idea/Business/privacy-shop');
+    shop.positions = [
+      { key: 'hand', label: 'mixing', wageRate: 0, requires: { discipline: 'mixology', band: 'competent' } },
+    ] as unknown as PositionData[];
+    const find = vi.spyOn(Hire, 'find').mockResolvedValue([] as never);
+    // A stranger's act cannot make the shop read an applicant it has no tie to.
+    await expect(TestHarnessApi.actAs(stranger, () => shop.requirementRefusal(applicant, 'hand'))).rejects.toThrow(
+      /denied EmploymentApi\.workingBand/,
+    );
+    // The proprietor appointing reads it.
+    vi.spyOn(shop, 'hasProprietor').mockImplementation(async (s) => s === owner);
+    await expect(TestHarnessApi.actAs(owner, () => shop.requirementRefusal(applicant, 'hand'))).resolves.toMatchObject({
+      kind: 'band',
+    });
+    // An application waiting here is a tie too.
+    find.mockResolvedValue([new Hire()] as never);
+    await expect(TestHarnessApi.actAs(stranger, () => shop.requirementRefusal(applicant, 'hand'))).resolves.toMatchObject({
+      kind: 'band',
+    });
+    expect(find).toHaveBeenCalledWith(
+      expect.objectContaining({ applicant: '/platform/agent/Avatar/a', organization: shop.getOrganizationPath(), state: 'waiting' }),
+    );
+  });
+
+  it("⭐ a tariff reads only its own house's hand (D95)", async () => {
+    await rememberDisciplines([{ key: 'textiles', name: 'textiles' }]);
+    const hand = player('h');
+    const stranger = player('s');
+    const tariff = makeStuffAtPath(() => new Tariff(), '/platform/thing/Tariff/privacy-laundry');
+    vi.spyOn(tariff, 'house').mockResolvedValue({ getOrganizationPath: () => '/stuff/idea/Business/laundry' } as never);
+    vi.spyOn(hand, 'getActiveEmployments').mockReturnValue([{ organizationPath: '/stuff/idea/Business/laundry' }] as never);
+    const asTariff = <T>(fn: () => T): T => ExecutionContextApi.run(null, tariff, 'probe', undefined, fn);
+    await expect(asTariff(() => EmploymentApi.workingBand(hand, 'textiles'))).resolves.toBe('untrained');
+    await expect(asTariff(() => EmploymentApi.workingBand(stranger, 'textiles'))).rejects.toThrow(
+      /denied EmploymentApi\.workingBand/,
+    );
   });
 
   it('the working band answers only the tariff and an organization', async () => {
