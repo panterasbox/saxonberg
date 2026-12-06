@@ -115,13 +115,15 @@ the legislature build gives it a second value.
 | mode | while open | at close |
 |---|---|---|
 | **public** | one row per ballot `{ vote, voter, answer }`; voting again replaces | kept as is |
-| **secret, changeable** | one row per ballot `{ vote, slip, answer }`, `slip = PersistApi.keyedDigest('ballot', vote:account)`; voting again replaces | each `slip` replaced by `randomBytes(32)` — not even the key's holder can pair them; rows kept |
+| **secret, changeable** | one row per ballot `{ vote, slip, answer }`, `slip = PersistApi.keyedDigest('ballot', vote:account)`; voting again replaces | each answer re-inserted as `{ vote, answer }` in a shuffled order under a fresh id, the slip rows deleted — not even the key's holder can pair them, nor the ids say who voted first (D92) |
 | **secret, final** | a **roll** row `{ vote, voter }` per voter (a second ballot refused, `poll-final`) and **one urn row** `{ vote, urn: number[], rev }`, each answer inserted at a `randomInt` position | the roll deleted (*the voter is never kept*); the urn kept |
 
 - *Why an urn.* Two rows written in the same moment correlate by ObjectId,
   `createdAt` and position in a raw copy, and a record cannot choose its
-  `_id`. An array with random insertion has no order, and its one row
-  carries only the time of the **last** ballot, which the roll shows anyway.
+  `_id`. An array with random insertion has no order. ⭐ **No secret row
+  carries a time** (D92): `Ballot` drops `createdAt`/`updatedAt` from every
+  row but a public ballot, because when a row was written is when somebody
+  voted.
 - **The urn is a compare-and-set**: made empty at revision 0 when the vote
   opens (no race on creation); a ballot writes the roll first (its unique
   index refuses a second ballot), then updates the urn `key: ['vote']`,

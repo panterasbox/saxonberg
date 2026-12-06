@@ -391,7 +391,8 @@ describe('poll end — who asked it; only totals are recorded (D8)', () => {
     expect(totals).toEqual({ poll: n, answers: ['harbor', 'mill', 'bridge'], counts: [2, 1, 0], words: 'harbor 2 · mill 1 · bridge 0' });
     expect(polls()[0]).toMatchObject({ totals: [2, 1, 0] });
     expect(polls()[0]!.closedAt).not.toBeNull();
-    expect(ballots().map((b) => b.answer)).toEqual([1, 2, 1]);
+    // Kept shuffled (D92): the order says nothing of who voted first.
+    expect(ballots().map((b) => b.answer).sort()).toEqual([1, 1, 2]);
     expect(await as(bea, () => VoteApi.one(String(n)))).toMatchObject({ state: 'closed', tally: 'harbor 2 · mill 1 · bridge 0' });
     expect(await as(bea, () => VoteApi.list())).toEqual([]);
   });
@@ -692,7 +693,7 @@ describe('⭐⭐ W6 — each secrecy mode is stored honestly (D9)', () => {
     );
   });
 
-  it('⭐ secret, changeable: voting again replaces the slip row; at close every slip is replaced by a random one and the rows kept', async () => {
+  it('⭐ secret, changeable: voting again replaces the slip row; at close each answer is re-inserted with no slip under a fresh id (D92)', async () => {
     const n = await askIn('secret-changeable');
     await as(dee, () => VoteApi.vote(String(n), '1'));
     await as(cal, () => VoteApi.vote(String(n), '2'));
@@ -702,16 +703,52 @@ describe('⭐⭐ W6 — each secrecy mode is stored honestly (D9)', () => {
       [slipOf(n, 'dee'), 3],
       [slipOf(n, 'cal'), 2],
     ]);
+    // ⭐ A secret row carries no time: when it was written is when somebody voted.
+    for (const r of open) {
+      expect(r).not.toHaveProperty('createdAt');
+      expect(r).not.toHaveProperty('updatedAt');
+    }
     await as(host, () => VoteApi.end(String(n)));
     const closed = await stored(n);
-    expect(closed.map((r) => r.answer)).toEqual([3, 2]);
-    expect(closed.map((r) => r._id)).toEqual(open.map((r) => r._id));
+    expect(closed.map((r) => r.answer).sort()).toEqual([2, 3]);
     for (const r of closed) {
-      expect(r.slip).toMatch(/^[0-9a-f]{64}$/);
-      expect([slipOf(n, 'dee'), slipOf(n, 'cal')]).not.toContain(r.slip);
+      expect(Object.keys(r).sort()).toEqual(['_id', 'answer', 'vote']);
+      expect(open.map((o) => o._id)).not.toContain(r._id);
     }
-    expect(closed[0]!.slip).not.toBe(closed[1]!.slip);
   });
+
+  it('⭐ secret, final: neither the roll nor the urn carries a time (D92)', async () => {
+    const n = await askIn('secret-final');
+    await as(dee, () => VoteApi.vote(String(n), '1'));
+    for (const r of await stored(n)) {
+      expect(r).not.toHaveProperty('createdAt');
+      expect(r).not.toHaveProperty('updatedAt');
+    }
+  });
+
+  it('a public ballot keeps its time — nothing about it is hidden', async () => {
+    const n = await askIn('public');
+    await as(dee, () => VoteApi.vote(String(n), '1'));
+    expect((await stored(n))[0]).toHaveProperty('createdAt');
+  });
+
+  it('⭐ secret, changeable: after close the id order is independent of the cast order (statistical, D92)', async () => {
+    const voters = ['o1', 'o2', 'o3'].map((acct) => voter(`/test/agent/ord-${acct}`, acct));
+    const RUNS = 150;
+    // Where the FIRST ballot cast (answer 1) lands in id order, over many runs.
+    const firstAt = [0, 0, 0];
+    for (let run = 0; run < RUNS; run++) {
+      const n = await askIn('secret-changeable');
+      for (const [i, v] of voters.entries()) await as(v, () => VoteApi.vote(String(n), String(i + 1)));
+      await as(host, () => VoteApi.end(String(n)));
+      const byId = (await stored(n)).sort((a, b) => Number(a._id) - Number(b._id)).map((r) => r.answer);
+      expect([...byId].sort()).toEqual([1, 2, 3]);
+      firstAt[byId.indexOf(1)]! += 1;
+    }
+    // Uniform: 50 each, σ ≈ 5.8; a band of ±30 is ~5σ.
+    for (const count of firstAt) expect(count).toBeGreaterThan(20);
+    for (const count of firstAt) expect(count).toBeLessThan(80);
+  }, 60_000);
 
   it('⭐ secret, final: a second ballot from the account is refused (`poll-final`) and changes nothing; the roll goes at close, the urn stays', async () => {
     const n = await askIn('secret-final');

@@ -62,6 +62,11 @@ export default class Ballot extends Document {
     return Array.isArray(this.urn);
   }
 
+  /** A public ballot: the voter beside the answer. */
+  public isPublic(): boolean {
+    return this.voter !== null && this.answer !== null;
+  }
+
   /** A secret, final vote's roll row: who has voted, and no answer. */
   public isRoll(): boolean {
     return this.voter !== null && this.answer === null && !this.isUrn();
@@ -75,6 +80,13 @@ export default class Ballot extends Document {
     const doc = super.toDocument();
     for (const field of ['voter', 'slip', 'answer', 'urn', 'rev'] as const) {
       if (doc[field] === null || doc[field] === undefined) delete doc[field];
+    }
+    // ⭐ A secret row carries no time (D92): when a slip, a roll row or an
+    // urn was written is when somebody voted. Only a public ballot — the
+    // voter beside the answer, nothing hidden — keeps its timestamps.
+    if (!this.isPublic()) {
+      delete doc.createdAt;
+      delete doc.updatedAt;
     }
     return doc;
   }

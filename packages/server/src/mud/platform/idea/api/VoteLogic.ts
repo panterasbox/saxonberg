@@ -1,7 +1,7 @@
 // VoteLogic — the hot-reloadable logic singleton behind VoteApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
-import { randomBytes, randomInt } from 'crypto';
+import { randomInt } from 'crypto';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
@@ -52,8 +52,8 @@ const COURT_CASE = /^court:case:(\d+)$/;
  * ⭐ A secret vote never names a voter: no method here returns a ballot
  * but the test world's {@link storedBallotsForTest}, and the only game read
  * of the ballots is {@link countOf}. ⭐⭐ And the store does not name one
- * either: a secret, changeable ballot carries a keyed slip (random once
- * closed), a secret, final vote keeps who voted apart from the answers.
+ * either: a secret, changeable ballot carries a keyed slip (none once
+ * closed, re-inserted shuffled), a secret, final vote keeps who voted apart from the answers.
  *
  * ⭐ A vote that is not `tallyWhileOpen` (a jury) keeps its tallies in
  * here while it is open: `list` and `one` give null for them, `totalsOf`
@@ -378,10 +378,11 @@ export class VoteLogic extends ApiLogic {
    * ⭐ A closed vote's ballots, put in the form its mode keeps (D9):
    *
    * - **public** — kept as they are;
-   * - **secret, changeable** — each row's slip replaced by a random value,
-   *   so not even the key's holder can pair an account with an answer
-   *   (any row still in the shape before the modes is re-keyed first, so
-   *   it carries a slip to replace and no voter);
+   * - **secret, changeable** — each answer re-inserted as `{ vote, answer }`
+   *   in a shuffled order under a fresh id and the slip rows deleted, so not
+   *   even the key's holder can pair an account with an answer, nor the
+   *   ids say who voted first (any row still in the shape before the modes
+   *   is re-keyed first, so it carries a slip and no voter);
    * - **secret, final** — the roll deleted: the voter is never kept; the
    *   urn stays.
    */
@@ -393,13 +394,30 @@ export class VoteLogic extends ApiLogic {
       return;
     }
     await this.rekeyVote(vote.n);
-    const rows = (await Ballot.find<Ballot>({ vote: vote.n })).filter((b) => b.slip !== null);
-    const writes = [];
-    for (const row of rows) {
-      row.slip = randomBytes(32).toString('hex');
-      writes.push(await row.toBatchWrite());
+    const rows = await Ballot.find<Ballot>({ vote: vote.n });
+    const slipped = rows.filter((b) => b.slip !== null);
+    // ⭐ Re-inserted, not rewritten in place (D92): the slip rows' ids are
+    // in cast order, so each answer goes back as a fresh `{ vote, answer }`
+    // row, in a shuffled order under new ids, and the slip rows are deleted.
+    // Inserted FIRST, so a crash between leaves both — and a second seal
+    // sees sealed rows already standing and only deletes.
+    const sealedAlready = rows.some((b) => b.slip === null && b.voter === null && b.answer !== null);
+    if (!sealedAlready && slipped.length > 0) {
+      const answers = slipped.map((b) => b.answer);
+      for (let i = answers.length - 1; i > 0; i--) {
+        const j = randomInt(i + 1);
+        [answers[i], answers[j]] = [answers[j]!, answers[i]!];
+      }
+      const writes = [];
+      for (const answer of answers) {
+        const sealed = new Ballot();
+        sealed.vote = vote.n;
+        sealed.answer = answer;
+        writes.push(await sealed.toBatchWrite());
+      }
+      await PersistApi.saveMany(Collections.Ballots, writes);
     }
-    await PersistApi.saveMany(Collections.Ballots, writes);
+    await PersistApi.deleteMany(Collections.Ballots, { vote: vote.n, slip: { $type: 'string' } });
   }
 
   /**
