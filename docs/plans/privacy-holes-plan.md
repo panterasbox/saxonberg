@@ -736,6 +736,46 @@ module-private `reach`/`isOutage`/`stagedOutages` — unreachable from outside t
 the line is `CommandApi.wordReason(reason, facts)` rendered for the giver, worded outside the jurisdiction root. A
 code no row words prints `error: refused: <code>` as before — honest, never silent.
 
+**D18 — The read rule is the logic's; the registry keeps the settings** (W1). `AccessLogic` holds `readersOf`,
+`mayRead` and `setReaders` as module-private functions; `AccessRegistry` holds only the trie and its one writer
+(`readersSettingFor`, `storeReadersSetting`). With no registry standing (early boot, a unit test) no setting is known
+and every path answers its **default** — the rule, not a grant — so the kernel's ~40 document test suites need no
+registry; `setReaders` throws without one.
+
+**D19 — A home's member is an Avatar identity whose leaf is the key** (W1). Stricter than the write gate's
+leaf-only match (`isOwnHomePath`), so an object whose path happens to end in a member's key reads nothing; tests whose
+actor stood at `/home/test` moved to `/platform/agent/Avatar/test` or to the system (test-only churn).
+
+**D20 — A folder's first setting starts from what it followed** (W1): its mode and allow list are copied from the
+nearest setting above (or the default), then the change applies — so `--allow` on a folder of an already-allowing
+branch keeps the readers it inherited.
+
+**D21 — `readers-already-public` and `readers-nobody-named` land in W1** (W1): `setReaders` answers them, and
+`lint:reason-rows` wants a row for every literal refusal code. Their `says` are § Reason rows', verbatim. W2 adds the
+rest of the `readers-*` rows.
+
+**D22 — A screen's read runs as its shower** (W1, D5). `DocumentApi.shownOn` (the Api face) roots the read with the
+shower's body as actor when they are in the world, else a `screen` boundary (nobody); the logic admits the shower's
+own home without a body. A source the shower may not read shows the existing line, *"…: withdrawn; there is nothing
+to show."* — P16: the requirements give no line for it, so none was invented.
+
+**D23 — Folder names come from `foldersUnder`, full paths** (W1, N5): a skip-scan whose one indexed query per folder
+is `path ≥ cursor, < end, ~ ^<prefix>/[^/]+/` minus the secret kinds, `limit 1`; the cursor jumps past the folder.
+`FindOptions` has no projection, so it reads one document per folder. `ls` keeps the old algorithm over `list` and
+adds only folders none of whose documents the reader may see, re-sorted by the first document each entry stands for —
+so a readable path's listing is the old one byte for byte (pinned in `DocumentLogic.readers.test.ts`). `ls -R` names
+such a folder too. The CMS's document tree takes its folders from the same call.
+
+**D24 — Reads over many filter after the query** (W1): `listOfKind`/`findByKey` drop what the reader may not read
+after the store answers, so a capped `findByKey` can return fewer than its `limit`. A catalogued kind skips the check
+entirely (the hot path costs nothing).
+
+**D25 — Open edges left by W1.** (a) A `readers` document deleted by a plain `DocumentApi.delete` (a `/platform` title
+holder) leaves the trie stale until restart; the kind is filed, so a plain save already refuses. (b) The CMS asks
+`mayRead`, which knows no kinds, so a catalogued document inside a private branch reads by `cat` and is refused by the
+CMS. (c) `Store.allClaims` and `Company.hydrateFromSource` rethrow a `Refusal` and still swallow anything else, as
+before.
+
 **D30 — The urn's compare-and-set is `BatchWrite.where`** (W6; numbered from 30 because W1 ran in parallel). A keyed
 write's filter is its key fields' values and its `$set` carries the same fields, so *filter `rev = n`, set `rev = n+1`*
 was not expressible. `BatchWrite` gained `where` — values ANDed onto the key filter, never written, refused without
@@ -841,7 +881,10 @@ hole closed in **W0b** (the facade wraps eval's closures). D15–D17 recorded. *
 singleton and refused from a controller, a thing, a pack class and an `EvalScript` frame; `PersistApi` refused from
 an `EvalScript` frame, reads and writes, and admitted through an Api; `opensBooksTo` equals the old admission.
 
-**W1 — readers and the document reads.** *D2, D3, D5, N4, N5.* `AccessRegistry.ts`, `AccessLogic.ts`, `api/access.ts`
+**W1 — readers and the document reads.** ✅ **done** (run beside W6). The trie, `readersOf`/`setReaders`/`mayRead`,
+the five reads gated, `foldersUnder`, `shownOn`, the `readers` transport; `ls`, the CMS, the screen and the script
+cache read by the rule; `appendToPapers` elevates (ceiling 1). Surprise: the rule wanted no registry for its defaults,
+so it moved to the logic (D18); D18–D25 recorded. *D2, D3, D5, N4, N5.* `AccessRegistry.ts`, `AccessLogic.ts`, `api/access.ts`
 (the trie, `readersOf`, `setReaders`, `mayRead`); `DocumentLogic.ts`, `api/document.ts` (the gates over
 module-private cores, `foldersUnder`, `shownOn`, the `readers` transport); `lib/document/DocumentKind.ts` (the
 transport's name); `packages/content/platform/content/kinds/readers.yaml`; `LsController.ts`; `CmsLogic.ts`

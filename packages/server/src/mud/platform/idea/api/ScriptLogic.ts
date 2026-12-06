@@ -17,6 +17,7 @@ import { AppSettingKeys } from "../../../lib/config/AppSettings";
 import { StuffApi } from "../../../api/stuff";
 import EvalScript from "../EvalScript";
 import { Interpreter } from "../../../lib/script/Interpreter";
+import { AccessApi } from "../../../api/access";
 import { Refusal } from "../../../lib/errors";
 import type {
   ResourceLimits,
@@ -452,6 +453,9 @@ async function resolveScriptImpl(
   path: string,
   actor: Stuff & CommandGiver,
 ): Promise<Script | null> {
+  // ⭐ The cache is shared across readers, so the read rule is asked BEFORE
+  // it (privacy-holes D3): a script somebody else cached is still theirs.
+  if (!(await AccessApi.mayRead(path))) throw new Refusal('document-read-denied', { path });
   const cached = RESOLVE_CACHE.get(path);
   if (cached) return cached;
   const source = await readScriptSource(path);

@@ -182,7 +182,7 @@ describe("the Arrival Note and the standing facility", () => {
     expect(row?.owedMinor).toBe(2000);
     // The paper, in the member's own record store, in words with NO digits
     // in the face (the no-gauge rule), and no recourse.
-    const paper = await DocumentApi.read("/home/newbie/papers/arrival-note");
+    const paper = await as(newbie, () => DocumentApi.read("/home/newbie/papers/arrival-note")); // the member reads their own (privacy-holes D3)
     expect(paper?.kind).toBe("instrument");
     expect(paper?.owner).toBe("/home/newbie");
     const face = String((paper?.data as { face?: string }).face);
@@ -210,11 +210,35 @@ describe("the Arrival Note and the standing facility", () => {
     expect(row?.state).toBe("settled");
     expect(row?.owedMinor).toBe(0);
     expect((await ContractApi.eventsFor(issued.contractId)).map((e) => e.event)).toEqual(["advanced", "discharged"]);
-    const paper = await DocumentApi.read("/home/newbie/papers/arrival-note");
+    const paper = await as(newbie, () => DocumentApi.read("/home/newbie/papers/arrival-note")); // the member reads their own (privacy-holes D3)
     expect(String((paper?.data as { history?: string[] }).history?.[0])).toMatch(/Discharged: the first wage was earned/);
     expect(await ContractApi.instrumentsOf(NEWCOMER)).toEqual([]);
     // A second wage discharges nothing.
     expect(await ContractApi.onWageLanded(NEWCOMER)).toEqual([]);
+  });
+
+  it("⭐ an append inside ANOTHER party's command reads the paper as the world and keeps its history (privacy-holes W1)", async () => {
+    const newbie = makeStuffAtPath(() => new Hands(), NEWCOMER);
+    const stranger = makeStuffAtPath(() => new Hands(), "/platform/agent/Avatar/stranger");
+    const issued = await as(newbie, () => ContractApi.issueNote(NEWCOMER));
+    if (!issued.ok) throw new Error("no note");
+    // The stranger may not read the member's papers themselves…
+    await expect(as(stranger, () => DocumentApi.read("/home/newbie/papers/arrival-note"))).rejects.toMatchObject({
+      reason: "document-read-denied",
+    });
+    // …but the machine appending to them inside the stranger's command does,
+    // as the world, and the discharge line lands on the member's paper.
+    const original = DocumentApi.read.bind(DocumentApi);
+    const systems: Array<string | null> = [];
+    const spied = vi.spyOn(DocumentApi, "read").mockImplementation(async (path: string) => {
+      systems.push(ExecutionContextApi.actingSystem());
+      return original(path);
+    });
+    expect(await as(stranger, () => ContractApi.onWageLanded(NEWCOMER))).toEqual([issued.contractId]);
+    spied.mockRestore();
+    expect(systems).toContain("papers");
+    const paper = await as(newbie, () => DocumentApi.read("/home/newbie/papers/arrival-note"));
+    expect(String((paper?.data as { history?: string[] }).history?.[0])).toMatch(/Discharged: the first wage was earned/);
   });
 
   it("the lazy discharge: past the Schedule's game-days active, the note is forgiven on any read", async () => {

@@ -48,7 +48,7 @@
  */
 
 import type { MixinConstructor, FieldMeta } from '../mixin';
-import type { Stuff } from '../stuff/Stuff';
+import { Stuff } from '../stuff/Stuff';
 import type { WatchTarget, CardId } from '@saxonberg/types';
 import type { SaxonbergClient } from '../connection/SaxonbergClient';
 import type { ClientState } from '../connection/ClientState';
@@ -60,6 +60,7 @@ import { CardApi } from '../../api/card';
 import { PerceptionApi } from '../../api/perception';
 import { EmploymentApi } from '../../api/employment';
 import { DocumentApi } from '../../api/document';
+import { ExecutionContextApi } from '../../api/execution-context';
 import type { CommandContributions } from '../../api/command';
 import { ReadableMixin, type Readable, type ReadDone, type ReadRefusal } from '../description/Readable';
 
@@ -127,6 +128,12 @@ export interface Display {
   getRemote(): string;
   setRemote(path: string): void;
   getShowing(): DisplaySource | null;
+  /**
+   * ⭐ Who showed what it shows — their identity path, stamped at `show`
+   * from whoever was acting; `null` when dark or shown by no one
+   * (privacy-holes D5). A document source reads for them.
+   */
+  getShownBy(): string | null;
   /** Whether the policy admits this source kind. */
   acceptsSource(source: DisplaySource): boolean;
   /**
@@ -201,6 +208,8 @@ export function DisplayMixin<TBase extends MixinConstructor<Stuff>>(
 
     /** Runtime only — a screen is dark on boot. */
     private _showing: DisplaySource | null = null;
+    /** Who showed `_showing` (their identity path) — runtime only, beside it. */
+    private shownBy: string | null = null;
 
     getPairing(): DisplayPairing {
       return this.pairing;
@@ -237,6 +246,9 @@ export function DisplayMixin<TBase extends MixinConstructor<Stuff>>(
     getShowing(): DisplaySource | null {
       return this._showing;
     }
+    getShownBy(): string | null {
+      return this.shownBy;
+    }
     acceptsSource(source: DisplaySource): boolean {
       return this.shows.includes(source.kind);
     }
@@ -262,12 +274,14 @@ export function DisplayMixin<TBase extends MixinConstructor<Stuff>>(
         case 'document': {
           // ⚠ Coverage (whether a handset can fetch it HERE) is the
           // off-grid build's; every screen fetches today (paper R1).
-          const doc = await DocumentApi.read(source.path);
-          if (doc === null) return Mml.compose`${source.title}: withdrawn; there is nothing to show.`;
-          if (doc.getData().retracted === true) {
+          // ⭐ Read for whoever SHOWED it (privacy-holes D5), never for the
+          // viewer — and nothing the shower may not read.
+          const shown = await DocumentApi.shownOn(this as unknown as Stuff & Display);
+          if (shown === null) return Mml.compose`${source.title}: withdrawn; there is nothing to show.`;
+          if (shown.doc.getData().retracted === true) {
             return Mml.compose`${source.title}: withdrawn by its publisher.`;
           }
-          const pages = await DocumentApi.pagesOf(source.path);
+          const pages = shown.pages;
           if (pages === null) return Mml.compose`${source.title}: that does not read as a page.`;
           return Mml.text(pages.pages.join('\n\n'));
         }
@@ -320,6 +334,8 @@ export function DisplayMixin<TBase extends MixinConstructor<Stuff>>(
       }
       const previous = this._showing;
       this._showing = source;
+      const by = ExecutionContextApi.getActor();
+      this.shownBy = by instanceof Stuff ? by.getIdentityPath() || null : null;
       for (const viewer of this.viewersOf()) {
         if (previous?.kind === 'video' && source.kind !== 'video') {
           this.clearWatch(viewer);
@@ -330,6 +346,7 @@ export function DisplayMixin<TBase extends MixinConstructor<Stuff>>(
 
     clear(): void {
       this._showing = null;
+      this.shownBy = null;
       for (const viewer of this.viewersOf()) this.clearWatch(viewer);
     }
 

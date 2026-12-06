@@ -55,6 +55,7 @@ import type { Stuff } from "../../../lib/stuff/Stuff";
 import { CategoryMeasure } from '../../../lib/employment/CategoryMeasure';
 import { ContainmentApi } from "../../../api/containment";
 import { DocumentApi } from "../../../api/document";
+import { AccessApi } from "../../../api/access";
 import { GrammarApi } from "../../../api/grammar";
 import type { Bank } from "../../../lib/banking/Bank";
 import type { Container } from "../../../lib/spatial/Container";
@@ -1185,7 +1186,13 @@ async function appendToPapers(record: ContractRecord, line: string): Promise<voi
   const history: string[] = [];
   const first = record.holder ?? record.issuer;
   const leaf = record.kind === "note" && record.issuer.kind === "player" ? "arrival-note" : record.contractId;
-  const existing = await DocumentApi.read(paperPathFor(record.issuer, record.contractId, leaf)).catch(() => null);
+  // ⭐ The machine reads the paper it is appending to (privacy-holes W1): an
+  // append lands inside ANOTHER party's command (a lender discharging, a
+  // wage landing), and a refused read would silently drop the history. What
+  // leaves the closure is only the prior lines, written straight back.
+  const existing = await AccessApi.asWorld('papers', () =>
+    DocumentApi.read(paperPathFor(record.issuer, record.contractId, leaf)),
+  ).catch(() => null);
   const prior = (existing?.data as { history?: unknown } | undefined)?.history;
   if (Array.isArray(prior)) history.push(...prior.filter((x): x is string => typeof x === "string"));
   void first;

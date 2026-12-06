@@ -28,7 +28,7 @@ import { MUD, mudSourceFiles, parseTs, ratchet } from "./pack-roots";
 const REPO_ROOT = join(MUD, "../../../..");
 
 /** `AccessApi.asWorld(` call sites — opened at 0 (privacy-holes W0). */
-export const WORLD_READS_CEILING = 0;
+export const WORLD_READS_CEILING = 1; // privacy-holes W1: +1 — ContractLogic.appendToPapers reads the paper it appends to (an append lands inside another party's command; what leaves is the prior lines, written straight back).
 
 function census(): string[] {
   const rows: string[] = [];

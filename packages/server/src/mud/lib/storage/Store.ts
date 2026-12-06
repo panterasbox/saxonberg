@@ -48,7 +48,7 @@ import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { Containable } from '../spatial/Containable';
 import type { Container } from '../spatial/Container';
-import type { VetoResult } from '../errors';
+import { Refusal, type VetoResult } from '../errors';
 import type { Atmospheric } from '../biome/Atmospheric';
 import type { RoomHeatExchange } from '../thermal/RoomHeatExchange';
 import type { Poolable, StoreConditions } from './Poolable';
@@ -1111,7 +1111,10 @@ export function StoreMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       let docs: { getData(): Record<string, unknown> }[] = [];
       try {
         docs = await DocumentApi.list(`${this.businessPath}/${RECEIPTS_DIR}/`);
-      } catch {
+      } catch (err) {
+        // ⭐ A book its holder closed SAYS so (privacy-holes W1) — never an
+        // empty answer that reads like nobody has a claim.
+        if (err instanceof Refusal) throw err;
         return [];
       }
       const claims = docs
