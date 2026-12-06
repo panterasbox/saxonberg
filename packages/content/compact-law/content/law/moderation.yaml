@@ -15,7 +15,7 @@ status: draft
 version: v0
 enactment:
   process: founding
-  body: /compact
+  body: the founder
   when: ""
   deliberation:
     - docs/slates/society/moderation-slate.md

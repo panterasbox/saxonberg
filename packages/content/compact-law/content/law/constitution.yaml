@@ -11,7 +11,7 @@ status: draft
 version: v0
 enactment:
   process: founding
-  body: /compact
+  body: the founder
   when: ""
 preamble: >-
   We, the players, makers, and funders of this world, in order to govern it

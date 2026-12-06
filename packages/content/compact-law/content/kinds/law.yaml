@@ -40,6 +40,14 @@ fields:
   # doc, an MR, a commit, a forum thread): its legislative history. Received
   # law points at the development record that already exists (owner,
   # 2026-12-06); every pre-ratification change is a new version with its MR.
+  # `process: founding` + `body: the founder` = received law: WRITTEN BY THE
+  # FOUNDER before ratification (constitution IX.1), with no seat's pen — the
+  # PM's included; the executive does not write law, and this pack claims no
+  # title, so only the pack (the founder's MRs, in git) writes /compact/law. It
+  # takes force at ratification by IX.4. After ratification no one holds a
+  # law's pen: only the enactment process writes it, each house's Speaker
+  # certifying its count (owner, 2026-12-06; a legislative Clerk is left to the
+  # floor build).
   # `process: founding` is received law, honest
   # and with the same force as any enacted law (legal-code-slate § received
   # law). `when` is empty until the instrument takes force.
