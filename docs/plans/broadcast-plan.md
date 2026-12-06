@@ -520,6 +520,30 @@ walk over a body's home moves; the census is the four overridden transitions (`B
   `SOURCES.yaml`. Keys: `verdict` (gavel + bell), `arrival` (TPA chime + bell), `enrolled` (stamp + flourish), `stamp`,
   `flourish`, `strongbox` (coins + till bell), `coin`, `fanfare-seal|hex|nameplate`. The unlinked form plays the
   motif's first note: `stamp` (community), `coin` (money); a raid plays the full fanfare in both forms.
+- **D31 — (W5) support reaches the hosts ON AIR whose own channel it came in on.** `dispatchSupport` finds the relay
+  channel by key (only an overlay read tunes it) and the resident hosts whose phase is not offline and whose program
+  feed names that handle — the arrival's and the tip's notion of on air. Off air, support is nobody's news (no alert,
+  no count). A support event with no supporter id or name (Twitch's anonymous gifter, Kick's anonymous gifts or
+  follows) is dropped with a warning — no words exist for it (product gap, W5 report).
+- **D32 — (W5) every unlinked name that goes on screen asks the filter, follows included.** A follow's platform name is
+  asked of `admitExternal` as an alert's is; a refused one drops the crawl line but still counts on the tally. A raid
+  always names its channel (never resolved to a character) and so is filtered as an unlinked name. A resub's months
+  show only past month 1. The tally counts subs, memberships and each gift (`count`), and follows.
+- **D33 — (W5) the Twitch follower diff.** Read inside the numbers poll with the streamer's own token, only while
+  their profile holds `moderator:read:followers`; the FIRST read with the grant is the baseline (existing followers
+  are nobody's news), later reads tell ids not yet seen, oldest first; the seen set is the broadcast's (cleared when
+  the poll stops); one page of 100. `/auth/twitch/link?scope=` is additive over the scopes the profile already holds
+  (Twitch grants exactly the set asked), shares the reauth allowlist (`AuthRoutes.TWITCH_EXTRA_SCOPES`), and an
+  off-list scope redirects `?link=failure`. `Application.linkProvider` → `findOrCreateProfile` writes the broadened
+  token back on `already-linked` (confirmed).
+- **D34 — (W5) Kick and YouTube staging is `backend/PlatformStaging.ts`** (B1: test scaffolding beside
+  `TwitchStaging`, not substrate), installed through new `KickClient`/`YoutubeClient.setTransportForTest` seams
+  (test worlds only; they also give the singleton staged credentials). A staged Kick event enters as a VERIFIED
+  delivery (`KickRelayReader.handleWebhook`; the signature is the route's and is not staged); YouTube has ONE staged
+  live broadcast, since every test-linked YouTube account shares a refresh token. Kick's subscription create now
+  asks for all five events in one call and keeps every id (`createChatSubscription` → `createSubscriptions`).
+- **D35 — (W5) `BroadcastMixin` gains `offerCrawlFollow`** (nine members). YouTube support items still relay their
+  `displayMessage` as chat, as they did before (a cheer's line relays too); Twitch notices do not.
 
 ## Host placement
 
@@ -624,7 +648,15 @@ test; wire step 13 written, not run. Decided D27–D30. Surprise: no CC0 source 
 brand animations and audio; the sounds and `SOURCES.yaml`. *Acceptance:* drive 13; a unit test that a tip to an on-air host raises `tip` and a tip to anyone else raises nothing; Rodney unit tests (order, no
 overlap, the rotation resumes); the manifest test. *Commit:* `feat(broadcast): W4 — alerts in three brands`.
 
-**W5 — intake and linking.** *(D10)* The three readers; `dispatchSupport`; the follower
+**W5 — intake and linking. ✅ done** — the three readers normalize to `NormalizedSupport` (Twitch's fourth
+subscription `channel.chat.notification` + cheers; Kick's four support events through `handleWebhook`; YouTube's
+`snippet.type`), `StreamApi.dispatchSupport` → `deliverSupport` (linked → Compact character, unlinked → filtered
+platform name + door, gift burst key, follows to the crawl), the follower poll, YouTube in `linkedAccountOf`, the link
+route's `scope`, the three Settings links, `TwitchStaging` `support`/`followers`, `PlatformStaging` +
+`/auth/test-platform`; wire 11, 12, 14 written, not run. Decided D31–D35. Surprise: Kick/YouTube had no way to tune a
+channel in a test world, so staging needed transport seams on both clients. ⚠ Not tested against live Twitch/Kick/YouTube.
+
+*(D10)* The three readers; `dispatchSupport`; the follower
 read and the follow lines; `linkedAccountOf` for YouTube; the allowlist entry and the link route's `scope`; `TwitchStaging` ops (`support`, `followers`) and a
 `TestHooks.stageSupport` for Kick and YouTube behind `POST /auth/test-platform`; the three Settings links.
 *Acceptance:* drive 11, 12, 14; the `moderation-go-live` wire file re-run. *Commit:* `feat(broadcast): W5 —

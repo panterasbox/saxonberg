@@ -151,6 +151,29 @@ export interface NormalizedInbound {
 }
 
 /**
+ * What a platform support event was (broadcast D10): an alert kind, or a
+ * follow — which never interrupts (a crawl line and a count, no alert).
+ */
+export type SupportKind = 'sub' | 'gift' | 'bits' | 'raid' | 'member' | 'superchat' | 'follow';
+
+/**
+ * ⭐ A platform support event normalized by a backend reader (broadcast
+ * D10): a sub, a gift, bits, a raid, a membership, a Super Chat or a
+ * follow, on the channel `channelKey` (the transport key the chat read
+ * uses — a broadcaster id, a liveChatId), by the supporter's platform id
+ * and display name. `count` is the gifts given or a raid's viewers;
+ * `months` a resub's. Build 0b widens this with amounts.
+ */
+export interface NormalizedSupport {
+  channelKey: string;
+  kind: SupportKind;
+  supporterId: string;
+  supporterDisplay: string;
+  count?: number;
+  months?: number;
+}
+
+/**
  * ⭐ A platform's own removal of relayed lines (moderation-go-live D10):
  * one line by its id (a Twitch *message delete*), or every line one
  * chatter said in the channel (a Twitch *clear user messages* — a ban or
@@ -418,6 +441,22 @@ export class StreamApi {
     n: NormalizedInbound,
   ): Promise<void> {
     return logic().dispatchInbound(service, n);
+  }
+
+  /**
+   * ⭐ A platform support event — a backend reader's down-call beside
+   * {@link dispatchInbound} (broadcast D10). Every resident host on air
+   * whose own channel it is hears it: an alert naming the supporter's
+   * Compact character when their platform account is linked, else their
+   * platform name (asked of the host's relay filter first) and the door;
+   * a follow is a crawl line instead. This broadcast's tally counts subs
+   * and follows. A channel nobody is broadcasting on is nobody's news.
+   */
+  static dispatchSupport(
+    service: 'twitch' | 'youtube' | 'kick',
+    n: NormalizedSupport,
+  ): Promise<void> {
+    return logic().dispatchSupport(service, n);
   }
 
   /**

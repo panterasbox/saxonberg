@@ -74,7 +74,42 @@ describe('TwitchRelayReader — the three chat notifications', () => {
     expect(retract).not.toHaveBeenCalled();
   });
 
-  it('⭐ a tuned channel subscribes a line, a delete and a cleared chatter', async () => {
+  it('⭐ the chat notices normalize to support; a community gift counts once (broadcast D10)', async () => {
+    const support = vi.spyOn(StreamApi, 'dispatchSupport').mockResolvedValue();
+    const reader = TwitchRelayReader.get();
+    const chatter = { broadcaster_user_id: 'b-1', chatter_user_id: 'c-1', chatter_user_login: 'heron', chatter_user_name: 'Heron', chatter_is_anonymous: false };
+    const notice = (notice_type: string, body: Record<string, unknown>) =>
+      reader.onNotification({ subscriptionType: 'channel.chat.notification', event: { ...chatter, notice_type, [notice_type]: body } });
+    notice('sub', { sub_tier: '1000', is_prime: false, duration_months: 1 });
+    notice('resub', { cumulative_months: 6, duration_months: 1, sub_tier: '1000' });
+    notice('sub_gift', { duration_months: 1, recipient_user_id: 'r-1', community_gift_id: null });
+    notice('community_sub_gift', { id: 'cg-1', total: 8, sub_tier: '1000' });
+    notice('sub_gift', { duration_months: 1, recipient_user_id: 'r-2', community_gift_id: 'cg-1' });
+    notice('raid', { user_id: 'r-9', user_name: 'OtherShow', user_login: 'othershow', viewer_count: 42 });
+    notice('announcement', { color: 'BLUE' });
+    await settle();
+    expect(support.mock.calls.map((c) => c[1])).toEqual([
+      { channelKey: 'b-1', kind: 'sub', supporterId: 'c-1', supporterDisplay: 'Heron' },
+      { channelKey: 'b-1', kind: 'sub', supporterId: 'c-1', supporterDisplay: 'Heron', months: 6 },
+      { channelKey: 'b-1', kind: 'gift', supporterId: 'c-1', supporterDisplay: 'Heron', count: 1 },
+      { channelKey: 'b-1', kind: 'gift', supporterId: 'c-1', supporterDisplay: 'Heron', count: 8 },
+      { channelKey: 'b-1', kind: 'raid', supporterId: 'r-9', supporterDisplay: 'OtherShow', count: 42 },
+    ]);
+  });
+
+  it('⭐ a cheer is bits support AND still a relayed line; a line with no cheer is only a line', async () => {
+    const inbound = vi.spyOn(StreamApi, 'dispatchInbound').mockResolvedValue();
+    const support = vi.spyOn(StreamApi, 'dispatchSupport').mockResolvedValue();
+    const line = { broadcaster_user_id: 'b-1', chatter_user_id: 'c-1', chatter_user_login: 'heron', chatter_user_name: 'Heron', message_id: 'm-1', message: { text: 'Cheer100 great show' } };
+    TwitchRelayReader.get().onNotification({ subscriptionType: 'channel.chat.message', event: { ...line, cheer: { bits: 100 } } });
+    TwitchRelayReader.get().onNotification({ subscriptionType: 'channel.chat.message', event: { ...line, message_id: 'm-2', cheer: null } });
+    await settle();
+    expect(inbound).toHaveBeenCalledTimes(2);
+    expect(support).toHaveBeenCalledTimes(1);
+    expect(support).toHaveBeenCalledWith('twitch', { channelKey: 'b-1', kind: 'bits', supporterId: 'c-1', supporterDisplay: 'Heron', count: 100 });
+  });
+
+  it('⭐ a tuned channel subscribes a line, a delete, a cleared chatter and the chat\'s notices', async () => {
     vi.useFakeTimers();
     const was = process.env.TWITCH_READER_USER_ID;
     process.env.TWITCH_READER_USER_ID = 'reader-1';
@@ -94,6 +129,7 @@ describe('TwitchRelayReader — the three chat notifications', () => {
         'channel.chat.message',
         'channel.chat.message_delete',
         'channel.chat.clear_user_messages',
+        'channel.chat.notification',
       ]);
     } finally {
       if (was === undefined) delete process.env.TWITCH_READER_USER_ID;

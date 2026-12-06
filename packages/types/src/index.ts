@@ -6616,6 +6616,16 @@ export const TWITCH_SCOPE_READ_MODERATED = 'user:read:moderated_channels';
 export const TWITCH_SCOPE_BAN = 'moderator:manage:banned_users';
 
 /**
+ * ⭐ The follower read (broadcast D10, verified against dev.twitch.tv
+ * 2026-12-05): Helix *Get Channel Followers* (`GET /helix/channels/
+ * followers`) names each follower only to the broadcaster or a moderator
+ * holding `moderator:read:followers`; without it the answer is a bare
+ * `total`. A streamer grants it on their own token at Link Twitch, so the
+ * game can tell a new follow without anyone moderating anyone.
+ */
+export const TWITCH_SCOPE_READ_FOLLOWERS = 'moderator:read:followers';
+
+/**
  * Kick OAuth scopes the provider spends: both the login and link flows
  * request identity + own-channel read (the owner-channel fetch needs
  * `channel:read`; it feeds the relay's character-form resolve). The

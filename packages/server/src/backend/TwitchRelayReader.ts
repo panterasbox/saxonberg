@@ -2,7 +2,8 @@
  * TwitchRelayReader — the presence-gated inbound worker + the backend half
  * of the relay. Backend infrastructure, modeled on `BroadcastFeed`
  * (singleton, lazy boot). It owns the set of active EventSub chat
- * subscriptions (a line, a delete, a cleared chatter) and exposes the backend operations
+ * subscriptions (a line, a delete, a cleared chatter, the chat's support
+ * notices) and exposes the backend operations
  * the Api bridge (`StreamLogic`) calls **directly** (no DI port):
  *
  *  - `resolveLogin` — Helix login→broadcaster-id (tune by handle).
@@ -12,7 +13,8 @@
  *  - `isConfigured` — whether a reader account is set.
  *
  * Inbound notifications are normalized and handed to
- * `StreamApi.dispatchInbound('twitch', …)` (a down-call into mudlib). On
+ * `StreamApi.dispatchInbound('twitch', …)` (a down-call into mudlib); a
+ * sub, gift, raid or cheer to `StreamApi.dispatchSupport` (broadcast D10). On
  * logout it observes `PlayerLoggedOut` (a real lifecycle broadcast) and
  * unsubscribes any Twitch channels that emptied.
  *
@@ -30,7 +32,7 @@ import {
   OMNI_SCOPE,
 } from '../mud/api/execution-context';
 import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
-import type { NormalizedInbound } from '../mud/api/stream';
+import type { NormalizedInbound, NormalizedSupport } from '../mud/api/stream';
 
 const DEBOUNCE_MS = 1500;
 
@@ -50,7 +52,19 @@ const DEBOUNCE_MS = 1500;
 const CHAT_MESSAGE = 'channel.chat.message';
 const CHAT_MESSAGE_DELETE = 'channel.chat.message_delete';
 const CHAT_CLEAR_USER = 'channel.chat.clear_user_messages';
-const CHAT_SUBSCRIPTIONS = [CHAT_MESSAGE, CHAT_MESSAGE_DELETE, CHAT_CLEAR_USER] as const;
+/**
+ * ⭐ The fourth (broadcast D10): `channel.chat.notification` — a sub, a
+ * resub, a gift sub, a community gift and a raid, as the chat's own notices.
+ * Verified against dev.twitch.tv/docs/eventsub/reference/chat on
+ * 2026-12-05: version `1`, the same `{broadcaster_user_id, user_id}`
+ * condition, and *"a user access token that includes the user:read:chat
+ * scope"* whose user is the condition's `user_id` — the reader's grant, no
+ * broadcaster or moderator requirement on the user-token path. ⚠ Read from
+ * the documentation only: it has not been exercised against live Twitch.
+ * Bits ride `channel.chat.message`'s `cheer` (the line still relays).
+ */
+const CHAT_NOTIFICATION = 'channel.chat.notification';
+const CHAT_SUBSCRIPTIONS = [CHAT_MESSAGE, CHAT_MESSAGE_DELETE, CHAT_CLEAR_USER, CHAT_NOTIFICATION] as const;
 
 export class TwitchRelayReader {
   private static instance: TwitchRelayReader;
@@ -105,7 +119,17 @@ export class TwitchRelayReader {
     let run: (() => Promise<unknown>) | null = null;
     if (n.subscriptionType === CHAT_MESSAGE) {
       const norm = normalize(n.event);
-      if (norm) run = () => StreamApi.dispatchInbound('twitch', norm);
+      // A cheer is support AND a line: the bits alert, and the line relays.
+      const bits = normalizeCheer(n.event);
+      if (norm || bits) {
+        run = async () => {
+          if (norm) await StreamApi.dispatchInbound('twitch', norm);
+          if (bits) await StreamApi.dispatchSupport('twitch', bits);
+        };
+      }
+    } else if (n.subscriptionType === CHAT_NOTIFICATION) {
+      const support = normalizeNotice(n.event);
+      if (support) run = () => StreamApi.dispatchSupport('twitch', support);
     } else if (n.subscriptionType === CHAT_MESSAGE_DELETE) {
       const channelKey = String(n.event.broadcaster_user_id ?? '');
       const messageId = String(n.event.message_id ?? '');
@@ -150,6 +174,24 @@ export class TwitchRelayReader {
     const token = await this.readerToken();
     if (!token) return null;
     return TwitchClient.get().streamOf(login, token);
+  }
+
+  /**
+   * A channel's newest followers through the STREAMER'S own token
+   * (`moderator:read:followers`, broadcast D10), or null when Twitch
+   * would not name them.
+   */
+  public async followersOf(
+    broadcasterId: string,
+    profile: TwitchProfile
+  ): Promise<Array<{ id: string; login: string; name: string }> | null> {
+    try {
+      const token = await TwitchClient.get().tokenFor(profile);
+      return await TwitchClient.get().followersOf(broadcasterId, token);
+    } catch (err) {
+      console.warn(`TwitchRelayReader: the follower read for ${broadcasterId} failed — ${String(err)}`);
+      return null;
+    }
   }
 
   /** Stateless Helix Send Chat Message as the poster. */
@@ -272,4 +314,72 @@ function normalize(ev: Record<string, unknown>): NormalizedInbound | null {
     // Kept (D10): a later delete event names the line by it.
     ...(messageId ? { messageId } : {}),
   };
+}
+
+/** A `channel.chat.message` carrying a cheer, as bits support; null for any other line. */
+function normalizeCheer(ev: Record<string, unknown>): NormalizedSupport | null {
+  const cheer = ev.cheer as { bits?: unknown } | null | undefined;
+  const bits = typeof cheer?.bits === 'number' ? cheer.bits : 0;
+  if (!(bits > 0)) return null;
+  const channelKey = String(ev.broadcaster_user_id ?? '');
+  const supporterId = String(ev.chatter_user_id ?? '');
+  if (!channelKey || !supporterId) return null;
+  return {
+    channelKey,
+    kind: 'bits',
+    supporterId,
+    supporterDisplay: String(ev.chatter_user_name ?? ev.chatter_user_login ?? ''),
+    count: bits,
+  };
+}
+
+/** A whole number from a notice field, or undefined. */
+function wholeOf(v: unknown): number | undefined {
+  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : undefined;
+}
+
+/**
+ * Normalize a `channel.chat.notification` (broadcast D10): `sub` and
+ * `resub` → a sub (a resub with its cumulative months); `sub_gift` → one
+ * gift; `community_sub_gift` → one gift of its `total` — and the single
+ * `sub_gift` notices Twitch sends for each of its members, which carry the
+ * `community_gift_id`, are dropped so a community gift counts once; `raid`
+ * → a raid with its viewers, named by the raiding channel. Every other
+ * notice (announcements, pay-it-forward, bits badge tiers…) is not
+ * support this build tells. An anonymous gifter has no name and no id.
+ */
+function normalizeNotice(ev: Record<string, unknown>): NormalizedSupport | null {
+  const channelKey = String(ev.broadcaster_user_id ?? '');
+  if (!channelKey) return null;
+  const type = String(ev.notice_type ?? '');
+  const chatter = {
+    supporterId: ev.chatter_is_anonymous === true ? '' : String(ev.chatter_user_id ?? ''),
+    supporterDisplay: ev.chatter_is_anonymous === true ? '' : String(ev.chatter_user_name ?? ev.chatter_user_login ?? ''),
+  };
+  const body = (ev[type] ?? {}) as Record<string, unknown>;
+  switch (type) {
+    case 'sub':
+      return { channelKey, kind: 'sub', ...chatter };
+    case 'resub': {
+      const months = wholeOf(body.cumulative_months);
+      return { channelKey, kind: 'sub', ...chatter, ...(months !== undefined ? { months } : {}) };
+    }
+    case 'sub_gift':
+      if (body.community_gift_id) return null;
+      return { channelKey, kind: 'gift', ...chatter, count: 1 };
+    case 'community_sub_gift':
+      return { channelKey, kind: 'gift', ...chatter, count: wholeOf(body.total) ?? 1 };
+    case 'raid': {
+      const viewers = wholeOf(body.viewer_count);
+      return {
+        channelKey,
+        kind: 'raid',
+        supporterId: String(body.user_id ?? ''),
+        supporterDisplay: String(body.user_name ?? body.user_login ?? ''),
+        ...(viewers !== undefined ? { count: viewers } : {}),
+      };
+    }
+    default:
+      return null;
+  }
 }

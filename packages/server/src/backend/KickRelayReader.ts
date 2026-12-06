@@ -7,7 +7,9 @@
  * which verifies and hands the parsed event to `handleInbound` here.
  * This reader owns only the subscription lifecycle (create on the
  * relay's 0→1 tuned-player edge, delete on 1→0, via `KickClient`) and
- * inbound normalization → `StreamApi.dispatchInbound('kick', …)`.
+ * inbound normalization → `StreamApi.dispatchInbound('kick', …)` for a
+ * chat line, `StreamApi.dispatchSupport('kick', …)` for a follow, sub or
+ * gifted subs (broadcast D10).
  *
  * Binding is persistent (Twitch-style): no live-only bind, no
  * stream-end auto-untune — Kick chatrooms outlive broadcasts and the
@@ -24,7 +26,7 @@
 
 import { KickClient } from './KickClient';
 import { StreamApi } from '../mud/api/stream';
-import type { NormalizedInbound } from '../mud/api/stream';
+import type { NormalizedInbound, NormalizedSupport } from '../mud/api/stream';
 import { AppApi } from '../mud/api/app';
 import { AppSettingKeys } from '../mud/lib/config/AppSettings';
 import {
@@ -38,8 +40,8 @@ export class KickRelayReader {
   private booted = false;
   private readonly client: KickClient;
 
-  /** broadcasterId → subscriptionId (the DELETE key). Memory-only. */
-  private readonly subs = new Map<string, string>();
+  /** broadcasterId → its subscription ids (the DELETE keys). Memory-only. */
+  private readonly subs = new Map<string, string[]>();
 
   private constructor(client?: KickClient) {
     this.client = client ?? KickClient.get();
@@ -78,15 +80,15 @@ export class KickRelayReader {
   }
 
   /**
-   * Create the `chat.message.sent` subscription (the 0→1 edge).
-   * Idempotent per broadcaster; failures are logged, not thrown (the
-   * `TwitchRelayReader.doSubscribe` posture).
+   * Create the channel's subscriptions — its chat and its support events
+   * (the 0→1 edge). Idempotent per broadcaster; failures are logged, not
+   * thrown (the `TwitchRelayReader.doSubscribe` posture).
    */
   public async subscribe(broadcasterId: string): Promise<void> {
     if (this.subs.has(broadcasterId)) return;
     try {
-      const created = await this.client.createChatSubscription(broadcasterId);
-      this.subs.set(broadcasterId, created.id);
+      const created = await this.client.createSubscriptions(broadcasterId);
+      this.subs.set(broadcasterId, created.ids);
     } catch (err) {
       console.error(
         `KickRelayReader: subscribe ${broadcasterId} failed:`,
@@ -95,17 +97,38 @@ export class KickRelayReader {
     }
   }
 
-  /** Delete the subscription (the 1→0 edge). No-op when not held. */
+  /** Delete the subscriptions (the 1→0 edge). No-op when not held. */
   public unsubscribe(broadcasterId: string): void {
-    const id = this.subs.get(broadcasterId);
-    if (!id) return;
+    const ids = this.subs.get(broadcasterId);
+    if (!ids) return;
     this.subs.delete(broadcasterId);
-    void this.client.deleteSubscriptions([id]).catch((err) => {
+    void this.client.deleteSubscriptions(ids).catch((err) => {
       console.error(
         `KickRelayReader: unsubscribe ${broadcasterId} failed:`,
         err
       );
     });
+  }
+
+  /**
+   * A verified, parsed webhook event of `eventType` from the route: a
+   * chat line goes to the relay's intake, a follow, sub, renewal or gifted
+   * subs to the support intake (broadcast D10). Malformed events and
+   * every other type drop.
+   */
+  public handleWebhook(eventType: string, event: unknown): void {
+    if (eventType === 'chat.message.sent') {
+      this.handleInbound(event);
+      return;
+    }
+    const support = normalizeKickSupport(eventType, event);
+    if (!support) return;
+    void ExecutionContextApi.runRoot(
+      null,
+      'kick.support',
+      () => StreamApi.dispatchSupport('kick', support),
+      { acting: { system: 'kick-relay' }, circleScope: OMNI_SCOPE }
+    );
   }
 
   /**
@@ -121,6 +144,47 @@ export class KickRelayReader {
       () => StreamApi.dispatchInbound('kick', norm),
       { acting: { system: 'kick-relay' }, circleScope: OMNI_SCOPE }
     );
+  }
+}
+
+/** A Kick id (number or string) as a string; '' when absent. */
+function kickId(v: unknown): string {
+  return typeof v === 'string' || typeof v === 'number' ? String(v) : '';
+}
+
+/**
+ * Normalize a Kick support webhook (broadcast D10, the payloads per
+ * docs.kick.com/events/event-types, read 2026-12-05): `channel.followed`
+ * → a follow; `channel.subscription.new` → a sub; `.renewal` → a sub with
+ * its `duration` as months; `channel.subscription.gifts` → a gift of as
+ * many subs as `giftees`. An anonymous follower or gifter has no name.
+ */
+function normalizeKickSupport(eventType: string, ev: unknown): NormalizedSupport | null {
+  if (typeof ev !== 'object' || ev === null) return null;
+  const o = ev as Record<string, unknown>;
+  const channelKey = kickId((o.broadcaster as Record<string, unknown> | undefined)?.user_id);
+  if (!channelKey) return null;
+  const person = (key: string): { supporterId: string; supporterDisplay: string } => {
+    const p = o[key] as Record<string, unknown> | null | undefined;
+    if (!p || p.is_anonymous === true) return { supporterId: '', supporterDisplay: '' };
+    const name = typeof p.username === 'string' ? p.username : typeof p.channel_slug === 'string' ? p.channel_slug : '';
+    return { supporterId: kickId(p.user_id), supporterDisplay: name };
+  };
+  switch (eventType) {
+    case 'channel.followed':
+      return { channelKey, kind: 'follow', ...person('follower') };
+    case 'channel.subscription.new':
+      return { channelKey, kind: 'sub', ...person('subscriber') };
+    case 'channel.subscription.renewal': {
+      const months = typeof o.duration === 'number' && o.duration > 0 ? Math.floor(o.duration) : undefined;
+      return { channelKey, kind: 'sub', ...person('subscriber'), ...(months !== undefined ? { months } : {}) };
+    }
+    case 'channel.subscription.gifts': {
+      const giftees = Array.isArray(o.giftees) ? o.giftees.length : 0;
+      return { channelKey, kind: 'gift', ...person('gifter'), count: Math.max(1, giftees) };
+    }
+    default:
+      return null;
   }
 }
 

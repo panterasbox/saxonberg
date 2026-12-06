@@ -47,6 +47,16 @@
  *   plays, worded; `rodney alert verdict` is a *Rehearsal* in the Saxonberg
  *   brand; an unknown kind lists the alerts; `rodney off` ends a hold and
  *   drops what waited). ⚠ Written, NOT run in W4.
+ * - **W5** — step 11 (an unlinked Twitch sub plays the basic alert with the
+ *   door; a linked one the full alert naming the character; three follows —
+ *   read with the streamer's staged follower grant, after a baseline read —
+ *   are one crawl line, no alert, and the tally three higher), step 12 (eight
+ *   gift subs from one gifter are ONE alert with the table's words, then the
+ *   raid's nameplate, in order; a Kick sub and a YouTube membership through
+ *   the staged platforms play too), and step 14 (`/auth/twitch/link`
+ *   answers a Google account — with the follower scope for the streamer
+ *   when the world has Twitch configured — and once the account links
+ *   Twitch, its next cheer is the full alert). ⚠ Written, NOT run in W5.
  *
  * ⭐ The drive stands in for Rodney on a REAL overlay socket: it sends the
  * `obs-status` reports Rodney's `ObsLink` would (D3, D4), so the recording
@@ -127,6 +137,21 @@ async function twitch(op: string, spec: Record<string, unknown> = {}): Promise<R
   if (!res.ok) throw new Error(`test-twitch ${op} failed (${res.status}): ${JSON.stringify(out)}`);
   return out;
 }
+
+/** Drive Kick's or YouTube's side of the wire (`TestHooks.stageSupport`, broadcast W5). */
+async function platform(service: 'kick' | 'youtube', op: string, spec: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+  const res = await fetch(`${SERVER_URL()}/auth/test-platform`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ service, op, ...spec }),
+  });
+  const out = (await res.json()) as Record<string, unknown>;
+  if (!res.ok) throw new Error(`test-platform ${service} ${op} failed (${res.status}): ${JSON.stringify(out)}`);
+  return out;
+}
+
+/** The staged twitch user id test-login gives a handle's linked Twitch account. */
+const linkedTwitchId = (handle: string): string => `e2e:${handle.replace(/[^a-z0-9_-]/gi, '').toLowerCase() || 'default'}`;
 
 /** Poll until `ok` answers true, or fail after `ms`. */
 async function until(what: string, ok: () => Promise<boolean>, ms = 15_000): Promise<void> {
@@ -238,6 +263,11 @@ let founder: Session;
 let host: Session;
 let hostHandle = '';
 let hostLogin = '';
+/** The host's program, and the YouTube channel its linked Google identity stepped up with (W5). */
+let showName = '';
+let hostYoutube = '';
+/** The host's linked carriers — the same on every login (the restart re-opens with them). */
+const hostLinks = (): { twitch: string; kick: string; youtube: string } => ({ twitch: hostLogin, kick: hostLogin, youtube: hostYoutube });
 let feed: TokenSocket;
 let overlayToken = '';
 let controlToken = '';
@@ -297,8 +327,10 @@ beforeAll(async () => {
   await twitch('install');
   hostLogin = `bchost${RUN}`;
   hostHandle = uniqueHandle('bc-host');
-  host = await Session.open(hostHandle, { startLocation: PLAZA, linked: { twitch: hostLogin } });
+  hostYoutube = `UCbchost${RUN}`;
+  host = await Session.open(hostHandle, { startLocation: PLAZA, linked: hostLinks() });
   const show = `bcshow${RUN}`;
+  showName = show;
   expectOk(await host.cmd('apps install broadcast'));
   expectOk(await host.cmd(`program create ${show}`));
   expectOk(await host.cmd(`program channel ${show} twitch`));
@@ -314,6 +346,8 @@ beforeAll(async () => {
   await tune('stream.signalGapMs', '15000', '120000');
   await tune('stream.signalFloor', '3', '5');
   await tune('stream.outroMs', '5000', '60000');
+  // W5: the numbers poll (which reads the Twitch followers) every 3 s, not every minute.
+  await tune('stream.statsPollMs', '3000', '60000');
   for (const n of ['a', 'b', 'c', 'd']) crowd.push(await standIn(PLAZA, `bc-${n}`));
 }, 300_000);
 
@@ -327,7 +361,7 @@ afterAll(async () => {
   founder?.close();
 });
 
-suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goal; W4: alerts)', () => {
+suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goal; W4: alerts; W5: intake)', () => {
   it('step 1 — `rodney start in 1m`, then `rodney live`: Starting Soon, then chapter 1 named for the first item', async () => {
     expectOk(await host.cmd('rodney agenda the week, glass, paper'));
     expectOk(await host.cmd('rodney segment the glass trade'));
@@ -695,13 +729,170 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     }
   }, 120_000);
 
+  it('step 11 (staged) — an unlinked Twitch sub, then a linked one: the basic alert with the door, then the full one naming the character; three follows are one crawl line, no alert, and the tally +3', async () => {
+    // A linked Twitch account whose character the drive names.
+    const fanName = `Heron${Date.now().toString(36).slice(-4).replace(/[^a-z]/g, '')}x`;
+    const fanHandle = uniqueHandle('bc-fan');
+    const fanLogin = `bcfan${RUN}`;
+    const fan = await Session.embody(fanHandle, { name: fanName }, { linked: { twitch: fanLogin } });
+    extras.push(fan);
+    const subsOf = (since: number) => feed.alertsSince(since).filter((a) => a.alert === 'sub');
+
+    const unlinkedAt = feed.heard.length;
+    const stranger = `bcsub${RUN}`;
+    await twitch('support', { channel: hostLogin, notice: 'sub', chatter: { id: `e2e:${stranger}`, login: stranger, name: stranger } });
+    await until('the unlinked sub alert', async () => subsOf(unlinkedAt).length >= 1);
+    expect(subsOf(unlinkedAt)[0]).toMatchObject({
+      brand: 'panteras-box',
+      animation: 'hex',
+      linked: false,
+      rehearsal: false,
+      words: `${stranger} is entered among the show's subscribers. Link your Twitch at panterasbox.com and the realm will know your name.`,
+      sound: 'sound/stamp.ogg',
+    });
+
+    const linkedAt = feed.heard.length;
+    await twitch('support', { channel: hostLogin, notice: 'sub', chatter: { id: linkedTwitchId(fanHandle), login: fanLogin, name: fanLogin } });
+    await until('the linked sub alert', async () => subsOf(linkedAt).length >= 1);
+    expect(subsOf(linkedAt)[0]).toMatchObject({
+      linked: true,
+      words: `The Capital House records that ${fanName} is entered among the show's subscribers.`,
+      sound: 'sound/enrolled.ogg',
+    });
+    // ⚠ B2: the character is named, never the platform login.
+    expect(String(subsOf(linkedAt)[0]!.words)).not.toContain(fanLogin);
+
+    // Follows: the streamer's staged consent and one existing follower, a
+    // poll to take the baseline (the existing follower is nobody's news),
+    // then three new follows.
+    const tallyFollows = (): number =>
+      ((feed.heard.filter((e) => e.type === 'stream-state').pop()?.state as { tally?: { follows?: number } } | undefined)?.tally?.follows ?? 0);
+    const old = `bcold${RUN}`;
+    await twitch('followers', { channel: hostLogin, grant: linkedTwitchId(hostHandle), followers: [{ id: `e2e:${old}`, login: old, name: old }] });
+    await sleep(8_000);
+    const before = tallyFollows();
+    const followAt = feed.heard.length;
+    const names = ['a', 'b', 'c'].map((n) => `bcfol${n}${RUN}`);
+    await twitch('followers', { channel: hostLogin, followers: names.map((n) => ({ id: `e2e:${n}`, login: n, name: n })) });
+    await until('the tally three higher', async () => tallyFollows() === before + 3, 20_000);
+    const pass = await feed.crawl();
+    const follows = pass.filter((l) => l.source === 'follows');
+    expect(follows, JSON.stringify(pass)).toHaveLength(1);
+    expect(follows[0]!.text).toMatch(/^bcfol[abc]\d+ and 2 others are following — .+ is open: panterasbox\.com$/);
+    expect(follows[0]!.text).not.toContain(old);
+    expect(feed.alertsSince(followAt), 'a follow never interrupts').toEqual([]);
+    fan.close();
+  }, 180_000);
+
+  it('step 12 (staged) — eight gift subs from one gifter inside 10 s, then a raid: ONE gift alert with the count, then the Bobalu raid alert, in order; a YouTube membership and a Kick sub play too', async () => {
+    const at = feed.heard.length;
+    const giver = `bcgiver${RUN}`;
+    for (let i = 0; i < 8; i++) {
+      await twitch('support', { channel: hostLogin, notice: 'sub_gift', chatter: { id: `e2e:${giver}`, login: giver, name: giver } });
+    }
+    await sleep(500);
+    const raider = `bcraider${RUN}`;
+    await twitch('support', { channel: hostLogin, notice: 'raid', chatter: { id: `e2e:${raider}`, login: raider, name: raider }, viewers: 42 });
+    await until('the gift and the raid', async () => feed.alertsSince(at).length >= 2, 30_000);
+    await sleep(1_000);
+    const played = feed.alertsSince(at);
+    // ⭐ The burst is ONE alert, worded by the requirements' table, and the raid waits behind it.
+    expect(played.map((a) => a.alert), JSON.stringify(played)).toEqual(['gift', 'raid']);
+    expect(played[0]).toMatchObject({
+      brand: 'panteras-box',
+      linked: false,
+      count: 8,
+      words: `${giver} has entered 8 names on the rolls. Link your Twitch at panterasbox.com and the realm will know your name.`,
+    });
+    expect(played[1]).toMatchObject({
+      brand: 'bobalu',
+      animation: 'nameplate',
+      words: `The Capital House receives a delegation from ${raider}, 42 strong.`,
+      sound: 'sound/fanfare-nameplate.ogg',
+    });
+
+    // Kick and YouTube: the staged platforms under the real readers, the feeds attached (the reads re-open).
+    await platform('kick', 'install');
+    await platform('youtube', 'install');
+    expectOk(await host.cmd(`program channel ${showName} kick`));
+    expectOk(await host.cmd(`program channel ${showName} youtube`));
+    await until('the Kick subscriptions and the YouTube read', async () => {
+      const st = await platform('kick', 'state');
+      const kick = st.kick as Array<{ events: string[] }>;
+      return kick.some((k) => k.events.includes('channel.subscription.new')) && (st.youtubeReads as number) >= 1;
+    }, 30_000);
+    const elsewhere = feed.heard.length;
+    const kfan = `bckick${RUN}`;
+    await platform('kick', 'event', { channel: hostLogin, type: 'channel.subscription.new', payload: { subscriber: { user_id: `kick-${RUN}`, username: kfan }, duration: 1 } });
+    await until('the Kick sub', async () => feed.alertsSince(elsewhere).some((a) => a.alert === 'sub'));
+    await platform('youtube', 'event', { item: { snippet: { type: 'newSponsorEvent', displayMessage: 'Welcome!' }, authorDetails: { channelId: `UCytfan${RUN}`, displayName: `YtFan${RUN}` } } });
+    await until('the YouTube membership', async () => feed.alertsSince(elsewhere).some((a) => a.alert === 'member'));
+    const two = feed.alertsSince(elsewhere);
+    expect(two.find((a) => a.alert === 'sub')?.words).toBe(
+      `${kfan} is entered among the show's subscribers. Link your Kick at panterasbox.com and the realm will know your name.`,
+    );
+    expect(two.find((a) => a.alert === 'member')?.words).toBe(
+      `YtFan${RUN} is entered among the show's subscribers. Link your YouTube at panterasbox.com and the realm will know your name.`,
+    );
+  }, 180_000);
+
+  it('step 14 — a Google player can link Twitch (the streamer\'s link asks for the follower read); once linked, their next Twitch event is a full alert', async () => {
+    const handle = uniqueHandle('bc-google');
+    const name = `Wren${Date.now().toString(36).slice(-4).replace(/[^a-z]/g, '')}x`;
+    const player = await Session.embody(handle, { name });
+    extras.push(player);
+
+    // The link route answers a Google-only account; Twitch's own consent is not reachable from a drive.
+    const link = async (s: Session, query = ''): Promise<string> => {
+      const res = await fetch(`${SERVER_URL()}/auth/twitch/link${query}`, { headers: { cookie: s.cookie }, redirect: 'manual' });
+      expect(res.status, `link answered ${res.status}`).toBe(302);
+      return res.headers.get('location') ?? '';
+    };
+    const plainLink = await link(player);
+    if (/link=unavailable/.test(plainLink)) {
+      // This world has no Twitch app configured: the route is reachable and says so.
+      console.log('wire: step 14 — Twitch is not configured in this world; the consent redirect is unchecked');
+    } else {
+      expect(plainLink).toMatch(/^https:\/\/id\.twitch\.tv\//);
+      expect(decodeURIComponent(plainLink)).not.toContain('moderator:read:followers');
+      const streamerLink = await link(host, '?scope=moderator:read:followers');
+      expect(decodeURIComponent(streamerLink)).toContain('moderator:read:followers');
+      expect(await link(host, '?scope=channel:manage:broadcast')).toMatch(/link=failure/);
+    }
+
+    // Before linking: their Twitch event is the basic alert. After: the full one, naming the character.
+    const login = `bcgoog${RUN}`;
+    const chatter = { id: linkedTwitchId(handle), login, name: login };
+    const before = feed.heard.length;
+    await twitch('support', { channel: hostLogin, notice: 'cheer', chatter, bits: 100, messageId: `bc${RUN}-cheer1`, text: 'Cheer100 love it' });
+    await until('the basic bits alert', async () => feed.alertsSince(before).some((a) => a.alert === 'bits'));
+    expect(feed.alertsSince(before).find((a) => a.alert === 'bits')).toMatchObject({
+      linked: false,
+      words: `The Treasury acknowledges a contribution from ${login}. Link your Twitch at panterasbox.com and the realm will know your name.`,
+    });
+
+    player.close();
+    const linked = await Session.open(handle, { startLocation: PLAZA, linked: { twitch: login } });
+    extras.push(linked);
+    const after = feed.heard.length;
+    await twitch('support', { channel: hostLogin, notice: 'cheer', chatter, bits: 5000, messageId: `bc${RUN}-cheer2`, text: 'Cheer5000 again' });
+    await until('the full bits alert', async () => feed.alertsSince(after).some((a) => a.alert === 'bits'));
+    // The act, not the amount: no number on the alert.
+    expect(feed.alertsSince(after).find((a) => a.alert === 'bits')).toMatchObject({
+      linked: true,
+      words: `The Treasury acknowledges a contribution from ${name}.`,
+      sound: 'sound/strongbox.ogg',
+    });
+    linked.close();
+  }, 180_000);
+
   it('step 15, the log half (staged) — after a restart `rodney log` still holds every entry', async () => {
     feed.close();
     host.close();
     const stop = await restartWorld();
     expect(stop, 'the world restarts (an owned world)').not.toBeNull();
     founder = await Session.open('founder', { startLocation: PLAZA });
-    host = await Session.open(hostHandle, { startLocation: PLAZA, linked: { twitch: hostLogin } });
+    host = await Session.open(hostHandle, { startLocation: PLAZA, linked: hostLinks() });
     feed = await TokenSocket.open('broadcast', overlayToken);
     const log = await said(host, 'rodney log');
     expect(log, log).toMatch(/^Tonight's broadcast — /);

@@ -331,13 +331,34 @@ export class TestAuthRoutes {
       }
       const body = (req.body ?? {}) as Record<string, unknown>;
       if (typeof body.op !== 'string') {
-        res.status(400).json({ error: "test-twitch wants {op: 'install' | 'say' | 'delete' | 'clear' | 'mods' | 'calls' | 'state', ...}" });
+        res.status(400).json({ error: "test-twitch wants {op: 'install' | 'say' | 'delete' | 'clear' | 'support' | 'followers' | 'mods' | 'calls' | 'state', ...}" });
         return;
       }
       void TestHooks.stageTwitch(body.op, body)
         .then((report) => res.json(report))
         .catch((err: unknown) => {
           console.error('TestAuthRoutes: test-twitch failed:', err);
+          res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+        });
+    });
+
+    // ⭐ The staged Kick and YouTube (broadcast W5): `{service, op, ...spec}`
+    // — see `TestHooks.stageSupport`. The running readers talk to fakes over
+    // their clients' injected transports; this drives the platforms' side.
+    app.post('/auth/test-platform', (req: Request, res: Response) => {
+      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+        res.status(403).json({ error: 'forbidden' });
+        return;
+      }
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      if (typeof body.service !== 'string' || typeof body.op !== 'string') {
+        res.status(400).json({ error: "test-platform wants {service: 'kick' | 'youtube', op: 'install' | 'event' | 'state', ...}" });
+        return;
+      }
+      void TestHooks.stageSupport(body.service, body.op, body)
+        .then((report) => res.json(report))
+        .catch((err: unknown) => {
+          console.error('TestAuthRoutes: test-platform failed:', err);
           res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
         });
     });

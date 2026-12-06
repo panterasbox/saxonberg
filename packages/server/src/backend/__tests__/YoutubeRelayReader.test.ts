@@ -16,7 +16,7 @@ import {
   type MockInstance,
 } from 'vitest';
 import { YoutubeRelayReader } from '../YoutubeRelayReader';
-import type { YoutubeClient, YoutubeInboundMessage } from '../YoutubeClient';
+import { YoutubeClient, type YoutubeInboundMessage } from '../YoutubeClient';
 import { StreamApi } from '../../mud/api/stream';
 
 interface OpenCapture {
@@ -114,5 +114,48 @@ describe('YoutubeRelayReader', () => {
     const reader = YoutubeRelayReader.forTest(client);
     reader.unsubscribe('lc-1');
     expect(closed).toContain('lc-1');
+  });
+  describe('⭐ support items (broadcast D10)', () => {
+    const settle = () => new Promise((r) => setTimeout(r, 0));
+    const author = { channelId: 'UC-fan', displayName: 'Fan' };
+
+    it('snippet.type names the support: membership, milestone, gifting, Super Chat and Super Sticker', () => {
+      const items = [
+        { snippet: { type: 'newSponsorEvent', displayMessage: 'Welcome!' }, authorDetails: author },
+        { snippet: { type: 'memberMilestoneChatEvent', memberMilestoneChatDetails: { memberMonth: 6 } }, authorDetails: author },
+        { snippet: { type: 'membershipGiftingEvent', membershipGiftingDetails: { giftMembershipsCount: 5 } }, authorDetails: author },
+        { snippet: { type: 'superChatEvent', displayMessage: '$5.00 from Fan: hi' }, authorDetails: author },
+        { snippet: { type: 'superStickerEvent' }, authorDetails: author },
+      ];
+      expect(items.map((i) => YoutubeClient.normalizeItem(i)?.support)).toEqual([
+        { kind: 'member' },
+        { kind: 'member', months: 6 },
+        { kind: 'gift', count: 5 },
+        { kind: 'superchat' },
+        { kind: 'superchat' },
+      ]);
+    });
+
+    it('an ordinary line carries no support; an item with neither text nor support is nothing', () => {
+      expect(YoutubeClient.normalizeItem({ snippet: { type: 'textMessageEvent', displayMessage: 'hi' }, authorDetails: author }))
+        .toEqual({ authorChannelId: 'UC-fan', authorName: 'Fan', text: 'hi' });
+      expect(YoutubeClient.normalizeItem({ snippet: { type: 'giftMembershipReceivedEvent' }, authorDetails: author })).toBeNull();
+      expect(YoutubeClient.normalizeItem(null)).toBeNull();
+    });
+
+    it('a support item down-calls dispatchSupport; its text, when it has one, still relays', async () => {
+      const support = vi.spyOn(StreamApi, 'dispatchSupport').mockResolvedValue(undefined);
+      const { client, opened } = makeMockClient();
+      const reader = YoutubeRelayReader.forTest(client);
+      await reader.subscribe('lc-1');
+      opened[0]!.onMessage({ authorChannelId: 'UC-fan', authorName: 'Fan', text: '', support: { kind: 'gift', count: 5 } });
+      opened[0]!.onMessage({ authorChannelId: 'UC-fan', authorName: 'Fan', text: '$5 hi', support: { kind: 'superchat' } });
+      await settle();
+      expect(support.mock.calls).toEqual([
+        ['youtube', { channelKey: 'lc-1', kind: 'gift', supporterId: 'UC-fan', supporterDisplay: 'Fan', count: 5 }],
+        ['youtube', { channelKey: 'lc-1', kind: 'superchat', supporterId: 'UC-fan', supporterDisplay: 'Fan' }],
+      ]);
+      expect(dispatch).toHaveBeenCalledTimes(1);
+    });
   });
 });

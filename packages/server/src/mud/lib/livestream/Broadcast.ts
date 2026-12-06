@@ -65,7 +65,7 @@ import { MixinApi } from '../../api/mixin';
 import { ModerationNode } from '../moderation/ModerationNode';
 import { PersistableApi } from '../../api/persistable';
 import type { StandbyReason } from './StandbyReason';
-import { Crawl, type CrawlCandidate, type CrawlPassInput } from './Crawl';
+import { Crawl, type CrawlCandidate, type CrawlFollow, type CrawlPassInput } from './Crawl';
 import { AlertQueue, type ReleasedAlert } from './AlertQueue';
 import type { AlertDraft } from './AlertPreset';
 import type { StreamCrawlLine } from '@saxonberg/types';
@@ -171,6 +171,8 @@ export interface BroadcastHost {
   passCrawl(gather: CrawlGather, nowMs: number): StreamCrawlLine[];
   /** Offer an event line (a welcome, a verdict) to the next pass. */
   offerCrawlLine(line: CrawlCandidate, nowMs: number): void;
+  /** Offer a follow (broadcast D10): it rides the next pass, collapsed with the others. */
+  offerCrawlFollow(follow: CrawlFollow, nowMs: number): void;
   /** The event lines and follows waiting for the next pass — unaged (`rodney ticker`). */
   crawlWaiting(nowMs: number): { events: StreamCrawlLine[]; follows: string[] };
   /**
@@ -511,6 +513,10 @@ export function BroadcastMixin<
 
     public offerCrawlLine(line: CrawlCandidate, nowMs: number): void {
       this.crawl().offer(line, nowMs);
+    }
+
+    public offerCrawlFollow(follow: CrawlFollow, nowMs: number): void {
+      this.crawl().offerFollow(follow, nowMs);
     }
 
     public crawlWaiting(nowMs: number): { events: StreamCrawlLine[]; follows: string[] } {

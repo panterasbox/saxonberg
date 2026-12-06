@@ -40,7 +40,7 @@ import type Avatar from '../../../lib/character/Avatar';
 import type StreamRelay from '../StreamRelay';
 import type { RelayChannelRef } from '../StreamRelay';
 import type { MessageFrame, RelaySpeaker } from '@saxonberg/types';
-import { TWITCH_SCOPE_WRITE_CHAT } from '@saxonberg/types';
+import { TWITCH_SCOPE_WRITE_CHAT, TWITCH_SCOPE_READ_FOLLOWERS } from '@saxonberg/types';
 import { TwitchRelayReader } from '../../../../backend/TwitchRelayReader';
 import { createHash, randomBytes } from 'node:crypto';
 import { DocumentApi } from '../../../api/document';
@@ -88,6 +88,7 @@ import type {
   TuneResult,
   UntuneResult,
   NormalizedInbound,
+  NormalizedSupport,
   InboundRetraction,
   YoutubeChannelResult,
   ArrivalNote,
@@ -362,6 +363,22 @@ export class StreamLogic extends ApiLogic {
     const speaker = await resolveSpeaker(service, n.senderUserId, n.senderDisplay, linked);
     const relayId = n.messageId ? `${service}:${n.messageId}` : undefined;
     relay.deliver(service, n.channelKey, channel.handle, speaker, n.text, false, relayId);
+  }
+
+  /**
+   * ⭐ See {@link StreamApi.dispatchSupport} (broadcast D10): the channel
+   * the event came in on, the resident hosts on air whose own channel it
+   * is, and the support delivered to each — an alert, or a follow's crawl
+   * line. A channel no overlay reads, or nobody on air owns, drops it.
+   */
+  @CallSecurity(StreamApiCallers)
+  public async dispatchSupport(service: Service, n: NormalizedSupport): Promise<void> {
+    const relay = await requireRelay();
+    const channel = relay.channelByKey(service, n.channelKey);
+    if (!channel) return;
+    const hosts = channelHosts(service, channel.handle);
+    if (hosts.length === 0) return;
+    await deliverSupport(hosts, service, channel.handle, n);
   }
 
   /** See {@link StreamApi.retractInbound}. */
@@ -1796,6 +1813,7 @@ function stopNumbersOf(playerId: string): void {
   numberPolls.delete(playerId);
   chatLines.delete(playerId);
   signalWatches.delete(playerId);
+  followerReads.delete(playerId);
 }
 
 async function pushNumbers(playerId: string): Promise<void> {
@@ -1813,6 +1831,7 @@ async function pushNumbers(playerId: string): Promise<void> {
   const starts = [twitch?.startedAt, youtube?.startedAt].filter(
     (t): t is number => typeof t === 'number',
   );
+  await pollTwitchFollows(playerId, avatar);
   avatar.loadControls({
     viewers: { twitch: twitch?.viewers ?? null, youtube: youtube?.viewers ?? null },
     startedAt: starts.length > 0 ? Math.min(...starts) : null,
@@ -1862,7 +1881,13 @@ async function linkedAccountOf(service: Service, senderUserId: string): Promise<
     const users = await User.find({ kickProfileId: profile._id });
     return users[0]?._id ?? null;
   }
-  return null;
+  // ⭐ YouTube (broadcast D10): the channel a Google identity stepped up
+  // with — *Link YouTube*, now in every account's Settings, fills it.
+  const profiles = await GoogleProfile.find({ youtubeChannelId: senderUserId });
+  const profile = profiles[0];
+  if (!profile?._id) return null;
+  const users = await User.find({ googleProfileId: profile._id });
+  return users[0]?._id ?? null;
 }
 
 async function resolveSpeaker(
@@ -1891,6 +1916,133 @@ function linkedOnlineAvatar(userId: string | undefined) {
   if (!userId) return null;
   const avatar = PlayerApi.findAvatarByUserId(userId);
   return avatar ? MessageApi.refOf(avatar) : null;
+}
+
+// ---- platform support events (broadcast D10) --------------------------------
+// The three readers normalize subs, gifts, bits, raids, memberships, Super
+// Chats and follows to one shape and hand them to `dispatchSupport`. Twitch
+// follows have no notification on the reader's grant: they are read with the
+// STREAMER'S own token inside the numbers poll and diffed against the last
+// read. Build 0b adds money at `deliverSupport`.
+
+/** Each on-air streamer's Twitch followers seen so far (ids); absent until the first read, which is the baseline. */
+const followerReads = new Map<string, Set<string>>();
+
+/** The resident hosts on air whose own channel on `service` is `handle`. */
+function channelHosts(service: Service, handle: string): Array<Stuff & BroadcastHost> {
+  const want = handle.trim().toLowerCase();
+  return onAirHosts().filter((host) => {
+    const playerId = host.getPlayerId();
+    const own = playerId ? channelsOf(playerId)[service] : undefined;
+    return own !== undefined && own.trim().toLowerCase() === want;
+  });
+}
+
+/** The Compact character's name of the account a platform id is linked to, or null. */
+async function linkedFaceOf(service: Service, supporterId: string): Promise<string | null> {
+  const userId = await linkedAccountOf(service, supporterId);
+  if (!userId) return null;
+  const user = await User.findById<User>(userId);
+  const playerId = user?.compactCharacterId() ?? null;
+  if (!playerId) return null;
+  return (await CompactApi.publicFaceOf(playerId))?.name ?? null;
+}
+
+/**
+ * ⭐ Deliver one support event to the hosts whose channel it came in on
+ * (broadcast D9, D10). A LINKED supporter is named by their Compact
+ * character; an unlinked one by their platform name, which is outside text
+ * going on screen and so is asked of the host's relay filter first (a
+ * refused name drops the alert or the follow line, with a warning). A raid
+ * names its channel, which is public — the same words either way. A follow
+ * is a crawl line and a count, never an alert; gifts from one gifter
+ * collapse into one alert inside the burst window. ⭐ The seam build 0b
+ * widens: money rides the same event here.
+ */
+async function deliverSupport(
+  hosts: Array<Stuff & BroadcastHost>,
+  service: Service,
+  handle: string,
+  n: NormalizedSupport,
+): Promise<void> {
+  if (!n.supporterId || !n.supporterDisplay) {
+    console.warn(`StreamLogic: a ${service} ${n.kind} with no supporter to name was dropped`);
+    return;
+  }
+  const face = n.kind === 'raid' ? null : await linkedFaceOf(service, n.supporterId);
+  const linked = face !== null;
+  const name = face ?? n.supporterDisplay;
+  const external: Omit<ExternalAsk, 'text'> = {
+    service,
+    externalId: n.supporterId,
+    login: n.supporterDisplay,
+    display: n.supporterDisplay,
+    subjectKey: `${service}:${n.supporterId}`,
+    node: `relay:${service}:${n.channelKey}`,
+    where: `${handle}'s ${SERVICE_WORDS[service]} chat`,
+  };
+  const now = Date.now();
+  if (n.kind === 'follow') {
+    const shown = linked || (await ModerationApi.admitExternal({ ...external, text: name })) === null;
+    if (!shown) console.warn(`StreamLogic: a ${service} follow line was dropped — the host's filter refused the follower's name`);
+    for (const host of hosts) {
+      if (shown) host.offerCrawlFollow({ key: `${service}:${n.supporterId}`, name }, now);
+      if (MixinApi.isBroadcastRecorder(host)) host.countForBroadcast('follows', 1);
+    }
+    return;
+  }
+  const count = n.kind === 'gift' ? Math.max(1, n.count ?? 1) : n.kind === 'raid' ? n.count : undefined;
+  const draft: AlertDraft = {
+    kind: n.kind,
+    linked,
+    rehearsal: false,
+    vars: {
+      name,
+      ...(linked ? {} : { platform: SERVICE_WORDS[service] }),
+      ...(n.months !== undefined && n.months > 1 ? { months: n.months } : {}),
+    },
+    ...(count !== undefined ? { count } : {}),
+  };
+  const burstKey = n.kind === 'gift' ? `gift:${service}:${n.supporterId}` : null;
+  for (const host of hosts) {
+    if (MixinApi.isBroadcastRecorder(host) && (n.kind === 'sub' || n.kind === 'member' || n.kind === 'gift')) {
+      host.countForBroadcast('subs', n.kind === 'gift' ? (count ?? 1) : 1);
+    }
+    await offerAlert(host, draft, burstKey, external);
+  }
+}
+
+/** The streamer's own Twitch profile when it has granted the follower read, else null. */
+async function followerGrantOf(playerId: string): Promise<TwitchProfile | null> {
+  const user = PlayerApi.findAvatarByPlayerId(playerId)?.getUser();
+  if (!user?.twitchProfileId) return null;
+  const profile = await TwitchProfile.findById<TwitchProfile>(user.twitchProfileId);
+  return profile && profile.scopes.includes(TWITCH_SCOPE_READ_FOLLOWERS) ? profile : null;
+}
+
+/**
+ * ⭐ The Twitch follows since the last read (broadcast D10): the channel's
+ * newest followers through the streamer's own token, diffed against what
+ * this broadcast has seen. The first read is the baseline — the channel's
+ * existing followers are nobody's news. Without the grant, follows are
+ * absent.
+ */
+async function pollTwitchFollows(playerId: string, host: Stuff & BroadcastHost): Promise<void> {
+  const login = channelsOf(playerId).twitch?.trim().toLowerCase();
+  if (!login) return;
+  const key = (await requireRelay()).resolveByHandle('twitch', login)?.key;
+  if (!key) return;
+  const profile = await followerGrantOf(playerId);
+  if (!profile) return;
+  const read = await TwitchRelayReader.get().followersOf(key, profile);
+  if (!read) return;
+  const seen = followerReads.get(playerId);
+  followerReads.set(playerId, new Set([...(seen ?? []), ...read.map((f) => f.id)]));
+  if (!seen) return;
+  // Newest first from Twitch; told oldest first.
+  for (const f of read.filter((x) => !seen.has(x.id)).reverse()) {
+    await deliverSupport([host], 'twitch', login, { channelKey: key, kind: 'follow', supporterId: f.id, supporterDisplay: f.name });
+  }
 }
 
 // ---- the crawl and the first-ever arrival (broadcast D6, D7) ---------------
