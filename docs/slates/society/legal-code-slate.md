@@ -558,6 +558,27 @@ law enacted itself.*
 - **Build owed:** the projection, `config`'s refusal, range-checked delegated orders, and the lint — paired with
   the `Principle` build. Docs-now: each statute's clauses cite their keys as received law.
 
+## ⭐⭐⭐ Three layers: law bounds, requirements design, plans build (owner, 2026-12-06) **[DECIDED]**
+
+The owner asked whether a planner could build the product from a statute. It cannot, and should not:
+
+| layer | says | read by | real-world analog |
+|---|---|---|---|
+| **law** | who may do what (pens), invariants, parameters | the executive, as constraints it must never violate | a regulation |
+| **requirements** | what a person does — verbs, cards, flows, the drive | the planner | the product spec |
+| **plan, code** | how | the builder | the implementation |
+
+- **Requirements cite law.** `/requirements` asks *which clauses does this build implement or touch?*; those clauses
+  become acceptance criteria observable from outside; the planner derives tests and refusals from them; the code
+  carries `@clause` citations; the clerk's check and the court verify. Law never becomes pseudocode or a template
+  language — the executive's code stays firm.
+- **Function as data is mathematics.** Where law must express a function, it states a formula over named
+  measurements ("play standing is renown, never below zero, multiplied by participation") — a parameter with
+  structure, implemented by the executive and checked by tests; never code (constitution II.1, *as the law measures
+  it*).
+- **The test for a statute:** a planner reading it cold can check its own work against every clause; what it cannot
+  decide should be the product surface only, never who may do what.
+
 ## Prose ⊗ clause authority — **RESOLVED**: they cover different ground
 
 **(User, 2026-07-31.)** The question dissolves once you see that
