@@ -197,6 +197,17 @@ may alter or erase it alone"*; integrity rests on construction, never on a keepe
   S.1) starts as "as old as the oldest account"**, which grows with that account, so no one else can reach it; player
   #1 is the only juror by the rule itself (*"no one can be as old as my character is … that's what makes the founder
   the only juror"*). **The legislature lowers it to a number of days when it's ready**, probably step by step.
+- **Offices are of two kinds, and a vacancy means different things** (the owner, 2026-12-06):
+  - **Executive offices** (the Governor, the ministers, the Registrar, the High Constable, the Archivist, …): the PM
+    appoints, and a vacant seat's duties rest with the PM. *"the rest is executive offices so defaulting that to the
+    PM is fine."*
+  - **Elected seats** (the three Speakers): no one appoints them, and **a vacant Speaker's seat has no duties to
+    fill**, not the PM's. *"the speaker of the capital house has no duties to fill … until there's capital and then
+    we can elect a speaker."* `office assign` cannot seat one.
+  - **Seating an elected office is certifying its vote**, by the Clerk of the Courts (or a high-court judge, if one is
+    ever made): the PM's seat, and probably the Speakers' unless a chamber appoints its own clerk. The owner on who
+    seats the Clerk: *"the PM i guess. creates some bad incentives possibly I dunno"*. Elections and certification are
+    a later build (separation-of-powers-slate); this build only stops anyone appointing to an elected seat.
 
 ## 3. A fresh start with carry-over: close the books, open new ones
 
