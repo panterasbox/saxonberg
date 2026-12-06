@@ -57,6 +57,21 @@
  *   answers a Google account — with the follower scope for the streamer
  *   when the world has Twitch configured — and once the account links
  *   Twitch, its next cheer is the full alert). ⚠ Written, NOT run in W5.
+ * - **W6** — step 17's footage (after step 6, a mark pressed clear of every
+ *   cut's window, so one clip is owed), step 17 (staged: a recording made
+ *   with `ffmpeg testsrc` — its running timestamp the burned-in timecode, a
+ *   hue that turns 36° a second so a frame one second off is a different
+ *   picture — sized to the log fetched from the running world; `tools/clips
+ *   --recording` cuts each clean mark into a horizontal and a 9:16 clip of
+ *   exactly its window, skips every mark with no recording time or inside a
+ *   cut, ranks human marks before signals, writes `vod.mp4` shorter by the
+ *   widened cut with the join landing on the first frame after it, and
+ *   `chapters.txt` on the cut timeline), and step 18 (staged: a stand-in
+ *   YouTube API on a local port; `tools/clips --upload` refuses by name
+ *   without `YT_CLIENT_SECRET`, then sends the VOD — `upload.json`'s title,
+ *   the chapters in its description — and every clip, all `private`, and
+ *   never the recording). ⚠ Needs `ffmpeg`, `ffprobe` and `python3` on PATH;
+ *   the steps throw, naming the missing one, rather than skip.
  *
  * ⭐ The drive stands in for Rodney on a REAL overlay socket: it sends the
  * `obs-status` reports Rodney's `ObsLink` would (D3, D4), so the recording
@@ -77,6 +92,14 @@
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import WebSocket from 'ws';
+import { spawn, spawnSync } from 'child_process';
+import { createHash } from 'crypto';
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'fs';
+import { createServer, type IncomingMessage } from 'http';
+import type { AddressInfo } from 'net';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { fileURLToPath } from 'url';
 import {
   Session,
   declareFile,
@@ -289,6 +312,112 @@ const extras: Session[] = [];
 /** Step 8's goal count after the newcomer — step 15 reads it again after the restart. */
 let goalAfter = -1;
 
+// ── Steps 17–18: the clip tooling on the owner's machine (broadcast D11) ──
+
+/** `tools/clips`, from this file. */
+const CLIPS = fileURLToPath(new URL('../../../tools/clips', import.meta.url));
+
+/** The log as `GET /api/stream/log` answers it (the fields steps 17–18 read). */
+interface RestLog {
+  title: string;
+  startedAt: number;
+  window: { backMs: number; forwardMs: number };
+  entries: Array<{ kind: string; at: number; rec: number | null; label: string | null; n?: number }>;
+}
+
+/** What `tools/clips` writes into `edit-list.json` (the fields the steps read). */
+interface EditList {
+  recording: string;
+  duration: number;
+  removed: Array<{ from: number; to: number }>;
+  removedSeconds: number;
+  cuts: Array<{ from: number; to: number; removed: { from: number; to: number } | null }>;
+  marks: Array<{ n: number; kind: string; label: string | null; rec: number | null; from?: number; to?: number; clip?: string; short?: string; skipped?: string }>;
+  chapters: Array<{ label: string; vod: number }>;
+}
+
+/** Step 17's scratch: a fake home (clips.env, the grant) and a fake OBS folder. */
+let clipsRoot = '';
+let clipsHome = '';
+let obsDir = '';
+let recordingFile = '';
+let clipsDir = '';
+
+/** Throw, naming it, when a tool the steps need is not on PATH (never a silent skip). */
+function needOnPath(...tools: string[]): void {
+  for (const tool of tools) {
+    const probe = spawnSync(tool, tool === 'python3' ? ['--version'] : ['-version'], { encoding: 'utf8' });
+    if (probe.error || probe.status !== 0) throw new Error(`steps 17–18 need ${tool} on PATH`);
+  }
+}
+
+/** Run a command to completion; throw with its stderr on failure. */
+function sh(cmd: string, args: string[]): Buffer {
+  const r = spawnSync(cmd, args, { maxBuffer: 64 * 1024 * 1024 });
+  if (r.status !== 0) throw new Error(`${cmd} ${args.join(' ')} failed: ${String(r.stderr)}`);
+  return r.stdout;
+}
+
+/** Run `tools/clips` with the fake home — ASYNC, so step 18's stand-in YouTube (in this process) can answer it. */
+function clipsTool(args: string[]): Promise<{ code: number | null; out: string; err: string }> {
+  return new Promise((resolve) => {
+    const p = spawn('python3', [CLIPS, ...args], { env: { ...process.env, HOME: clipsHome } });
+    let out = '';
+    let err = '';
+    p.stdout.on('data', (d) => (out += String(d)));
+    p.stderr.on('data', (d) => (err += String(d)));
+    p.on('close', (code) => resolve({ code, out, err }));
+  });
+}
+
+/** Write the fake home's `clips.env`. */
+function writeClipsEnv(extra: Record<string, string> = {}): void {
+  const env = { SAXONBERG_URL: SERVER_URL(), SAXONBERG_CONTROL_TOKEN: controlToken, OBS_RECORDINGS_DIR: obsDir, ...extra };
+  const dir = join(clipsHome, '.config', 'saxonberg');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'clips.env'), Object.entries(env).map(([k, v]) => `${k}=${v}`).join('\n') + '\n');
+}
+
+/** A file's duration in seconds. */
+function durationOf(file: string): number {
+  return Number(JSON.parse(String(sh('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'json', file]))).format.duration);
+}
+
+/** A file's first video stream's size. */
+function sizeOf(file: string): { width: number; height: number } {
+  const out = JSON.parse(String(sh('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'json', file])));
+  return out.streams[0] as { width: number; height: number };
+}
+
+/** One frame at `t` seconds, as small RGB bytes. */
+function frameAt(file: string, t: number): Buffer {
+  return sh('ffmpeg', ['-v', 'error', '-ss', Math.max(0, t).toFixed(3), '-i', file, '-frames:v', '1', '-vf', 'scale=64:36,format=rgb24', '-f', 'rawvideo', '-']);
+}
+
+/** The mean absolute difference of two frames (0 = the same picture). */
+function frameDiff(a: Buffer, b: Buffer): number {
+  expect(a.length, 'two frames of one size').toBe(b.length);
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) sum += Math.abs(a[i]! - b[i]!);
+  return sum / a.length;
+}
+
+/** A recording time on the cut timeline — the rule restated, so the tool is checked against it rather than itself. */
+function onVod(t: number, removed: Array<{ from: number; to: number }>): number {
+  let shift = 0;
+  for (const r of removed) {
+    if (t >= r.to) shift += r.to - r.from;
+    else if (t > r.from) return r.from - shift;
+    else break;
+  }
+  return t - shift;
+}
+
+/** `m:ss` / `h:mm:ss` in seconds. */
+const chapterSecs = (clock: string): number => clock.split(':').map(Number).reduce((acc, n) => acc * 60 + n, 0);
+
+const sha256 = (buf: Buffer): string => createHash('sha256').update(buf).digest('hex');
+
 /** The goal count and the tally on the overlay's latest show, or null before the feed has read them. */
 function onOverlay(sock: TokenSocket): { goal: number | null; period: string | null; players: number | null } {
   const states = sock.heard.filter((e) => e.type === 'stream-state');
@@ -356,12 +485,13 @@ afterAll(async () => {
   for (const s of extras) if (s.isOpen()) s.close();
   for (const [key, value] of configured) await founder?.cmd(`config ${key} ${value}`).catch(() => undefined);
   feed?.close();
+  if (clipsRoot) rmSync(clipsRoot, { recursive: true, force: true });
   for (const s of crowd) s.close();
   host?.close();
   founder?.close();
 });
 
-suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goal; W4: alerts; W5: intake)', () => {
+suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goal; W4: alerts; W5: intake; W6: clips)', () => {
   it('step 1 — `rodney start in 1m`, then `rodney live`: Starting Soon, then chapter 1 named for the first item', async () => {
     expectOk(await host.cmd('rodney agenda the week, glass, paper'));
     expectOk(await host.cmd('rodney segment the glass trade'));
@@ -491,6 +621,25 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     }, 20_000);
     expected.push(new RegExp(`${T} ${T} mark \\(signal: reactions — 3 laughs\\) ${T}–${T}`));
   }, 120_000);
+
+  it('step 17\'s footage — a mark pressed clear of every cut\'s window, so the night owes one clip', async () => {
+    // Step 3's cut and its marks overlap (they were pressed together), and so
+    // may step 6's signals: without this mark the clip tooling would owe no
+    // clip at all and step 17 would hold nothing.
+    const log = (await logOverRest(controlToken)).body as unknown as RestLog;
+    const cutRecs = log.entries.filter((e) => e.kind === 'cut' && e.rec !== null).map((e) => e.rec!);
+    expect(cutRecs.length, 'step 3 cut with a recording time').toBeGreaterThanOrEqual(1);
+    // Clear of the cut's forward reach, a keyframe's widening (2 s in step
+    // 17's recording) and this mark's own back reach, with a margin.
+    const clearAt = Math.max(...cutRecs) + log.window.forwardMs + log.window.backMs + 5_000;
+    const wait = clearAt - (Date.now() - obsRecordStart);
+    if (wait > 0) await sleep(wait);
+    reportRecording();
+    await sleep(300);
+    const line = await said(host, 'rodney mark the clean take');
+    expect(line, line).toMatch(new RegExp(`^Marked ${T} "the clean take" — ${T} to ${T}, in "the glass trade"\\.$`));
+    expected.push(new RegExp(`${T} ${T} mark the clean take ${T}–${T}`));
+  }, 180_000);
 
   it('step 7 — `rodney ticker` lists the crawl\'s lines with their sources: people, an open job, a court case once contested, the door', async () => {
     // The arrival place, for this run, is the testbed plaza: its noticeboard and its Locality.
@@ -972,4 +1121,209 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
       fresh.close();
     }
   }, 120_000);
+
+  it('step 17 (staged) — `tools/clips --recording`: one horizontal and one 9:16 clip per clean mark, each its window; the VOD drops the widened cut; chapters on the cut timeline; human marks ranked first', async () => {
+    needOnPath('python3', 'ffmpeg', 'ffprobe');
+    const log = (await logOverRest(controlToken)).body as unknown as RestLog;
+    expect(typeof log.startedAt).toBe('number');
+    const recs = log.entries.filter((e) => e.rec !== null).map((e) => e.rec!);
+    expect(recs.length).toBeGreaterThan(0);
+
+    // The night's recording, sized to the log (a testsrc — its own running
+    // timestamp burned in — with a hue that turns 36° a second; a keyframe
+    // every 2 s; a tone), as OBS's .mkv.
+    clipsRoot = mkdtempSync(join(tmpdir(), 'bc-clips-'));
+    clipsHome = join(clipsRoot, 'home');
+    obsDir = join(clipsRoot, 'obs');
+    mkdirSync(obsDir, { recursive: true });
+    const seconds = Math.ceil((Math.max(...recs) + log.window.forwardMs) / 1000) + 10;
+    recordingFile = join(obsDir, 'night.mkv');
+    sh('ffmpeg', [
+      '-y', '-v', 'error',
+      '-f', 'lavfi', '-i', `testsrc=size=320x180:rate=25,hue=H=2*PI*t/10`,
+      '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000',
+      '-t', String(seconds),
+      '-c:v', 'libx264', '-preset', 'ultrafast', '-g', '50', '-keyint_min', '50', '-sc_threshold', '0', '-pix_fmt', 'yuv420p',
+      '-c:a', 'aac', recordingFile,
+    ]);
+    writeClipsEnv();
+
+    const ran = await clipsTool(['--recording', recordingFile]);
+    expect(ran.code, ran.err).toBe(0);
+    const dirs = readdirSync(obsDir).filter((d) => d.endsWith('-clips'));
+    expect(dirs, 'one clips folder for the night').toHaveLength(1);
+    clipsDir = join(obsDir, dirs[0]!);
+    const edit = JSON.parse(readFileSync(join(clipsDir, 'edit-list.json'), 'utf8')) as EditList;
+    expect(JSON.parse(readFileSync(join(clipsDir, 'log.json'), 'utf8')).entries).toHaveLength(log.entries.length);
+    const recDur = durationOf(recordingFile);
+
+    // ⭐ The cut, widened outward: it covers the whole window, by at most a keyframe each side.
+    expect(edit.cuts.length).toBe(log.entries.filter((e) => e.kind === 'cut').length);
+    for (const c of edit.cuts) {
+      expect(c.removed, JSON.stringify(c)).not.toBeNull();
+      expect(c.removed!.from).toBeLessThanOrEqual(c.from);
+      expect(c.removed!.to).toBeGreaterThanOrEqual(c.to);
+      expect(c.from - c.removed!.from).toBeLessThan(2.05);
+      expect(c.removed!.to - c.to).toBeLessThan(2.05);
+    }
+    expect(edit.removedSeconds).toBeGreaterThanOrEqual((log.window.backMs + log.window.forwardMs) / 1000);
+
+    // ⭐ Ranked: every human mark before every signal (the /showpost cut list keeps this order).
+    const ranked = edit.marks.map((m) => m.kind);
+    expect(ranked.length).toBe(log.entries.filter((e) => e.kind === 'mark' || e.kind === 'signal').length);
+    expect(ranked.lastIndexOf('mark'), JSON.stringify(ranked)).toBeLessThan(ranked.indexOf('signal') === -1 ? Infinity : ranked.indexOf('signal'));
+
+    // Each mark: no recording time → skipped; inside a cut → skipped; else its clip and its Short.
+    const back = log.window.backMs / 1000;
+    const fwd = log.window.forwardMs / 1000;
+    let clipped = 0;
+    for (const m of edit.marks) {
+      if (m.rec === null) {
+        expect(m.skipped, JSON.stringify(m)).toBe('no recording time');
+        continue;
+      }
+      const from = Math.max(0, m.rec - back);
+      const to = Math.min(recDur, m.rec + fwd);
+      if (edit.removed.some((r) => from < r.to && to > r.from)) {
+        expect(m.skipped, JSON.stringify(m)).toBe('overlaps a cut');
+        expect(m.clip).toBeUndefined();
+        continue;
+      }
+      expect(m.skipped, JSON.stringify(m)).toBeUndefined();
+      clipped++;
+      const clip = join(clipsDir, m.clip!);
+      const short = join(clipsDir, m.short!);
+      // The window, exactly: its length, and its first frame is the recording's at the window's start.
+      expect(Math.abs(durationOf(clip) - (to - from)), m.clip).toBeLessThan(0.15);
+      const first = frameAt(clip, 0);
+      const same = frameDiff(first, frameAt(recordingFile, from));
+      const offByOne = frameDiff(first, frameAt(recordingFile, from + 1));
+      expect(same, `${m.clip} starts at ${from}`).toBeLessThan(offByOne / 3);
+      // The Short: the same window, 9:16.
+      expect(Math.abs(durationOf(short) - (to - from)), m.short).toBeLessThan(0.15);
+      const { width, height } = sizeOf(short);
+      expect(Math.abs(width / height - 9 / 16), `${m.short} is ${width}×${height}`).toBeLessThan(0.02);
+    }
+    expect(edit.marks.find((m) => m.label === 'the kiln cracks')?.skipped, 'pressed beside the cut').toBe('overlaps a cut');
+    expect(edit.marks.find((m) => m.label === 'the clean take')?.clip, 'the clean take is clipped').toBe(
+      `${String(edit.marks.find((m) => m.label === 'the clean take')!.n).padStart(2, '0')}-the-clean-take.mp4`,
+    );
+    expect(clipped).toBeGreaterThanOrEqual(1);
+    // Nothing but what was owed: two files per clip.
+    expect(readdirSync(clipsDir).filter((f) => /^\d\d-.+\.mp4$/.test(f))).toHaveLength(clipped * 2);
+
+    // ⭐ The VOD: shorter by exactly what was removed, and the join lands on the first frame after the cut.
+    const vod = join(clipsDir, 'vod.mp4');
+    expect(Math.abs(durationOf(vod) - (recDur - edit.removedSeconds)), 'vod.mp4 is shorter by the cut').toBeLessThan(0.5);
+    const join0 = edit.removed[0]!;
+    const atJoin = frameAt(vod, join0.from + 0.02);
+    expect(frameDiff(atJoin, frameAt(recordingFile, join0.to + 0.02)), 'after the join: the first frame after the cut').toBeLessThan(
+      frameDiff(atJoin, frameAt(recordingFile, join0.from + 0.02)) / 3,
+    );
+
+    // ⭐ The chapters, on the cut timeline: 0:00 first; each later one where the rule puts it.
+    const lines = readFileSync(join(clipsDir, 'chapters.txt'), 'utf8').trim().split('\n');
+    const told = lines.map((l) => /^(\d+(?::\d\d){1,2}) (.+)$/.exec(l)).map((m) => ({ at: chapterSecs(m![1]!), label: m![2]! }));
+    expect(told.map((c) => c.label)).toEqual(['Starting Soon', 'the week', 'paper']);
+    expect(told[0]!.at).toBe(0);
+    for (const c of told.slice(1)) {
+      const entry = log.entries.find((e) => e.kind === 'chapter' && e.label === c.label)!;
+      expect(entry.rec, `${c.label} has a recording time`).not.toBeNull();
+      expect(Math.abs(c.at - Math.floor(onVod(entry.rec! / 1000, edit.removed))), `${c.label} on the cut timeline`).toBeLessThanOrEqual(1);
+    }
+    // "the week" was named inside the cut's window (step 1, pressed beside step 3's cut): it moves to the cut's start.
+    const week = log.entries.find((e) => e.kind === 'chapter' && e.label === 'the week')!;
+    if (edit.removed.some((r) => week.rec! / 1000 > r.from && week.rec! / 1000 < r.to)) {
+      expect(told[1]!.at).toBe(Math.floor(onVod(join0.from, edit.removed)));
+    }
+  }, 600_000);
+
+  it('step 18 (staged) — `tools/clips --upload` against a stand-in YouTube: the VOD with its chapters and every clip, all private; the uncut recording never', async () => {
+    expect(clipsDir, 'step 17 ran').not.toBe('');
+    // A missing key is refused by name.
+    writeClipsEnv({ YT_CLIENT_ID: 'stand-in-client' });
+    const missing = await clipsTool(['--upload']);
+    expect(missing.code).toBe(2);
+    expect(missing.err).toContain('has no YT_CLIENT_SECRET');
+
+    // The stand-in: Google's token endpoint and YouTube's resumable upload.
+    const grants: Array<Record<string, string>> = [];
+    const uploads: Array<{ meta: { snippet: { title: string; description: string }; status: { privacyStatus: string } }; size: number; sha: string }> = [];
+    const bearers: string[] = [];
+    const pending = new Map<string, (typeof uploads)[number]['meta']>();
+    const body = (req: IncomingMessage): Promise<Buffer> =>
+      new Promise((resolve) => {
+        const parts: Buffer[] = [];
+        req.on('data', (d: Buffer) => parts.push(d));
+        req.on('end', () => resolve(Buffer.concat(parts)));
+      });
+    const stub = createServer((req, res) => {
+      void (async () => {
+        const raw = await body(req);
+        const url = new URL(req.url ?? '/', 'http://stub');
+        if (req.method === 'POST' && url.pathname === '/token') {
+          grants.push(Object.fromEntries(new URLSearchParams(raw.toString())));
+          res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ access_token: 'stand-in-access', expires_in: 3600 }));
+        } else if (req.method === 'POST' && url.pathname === '/upload/youtube/v3/videos') {
+          bearers.push(req.headers.authorization ?? '');
+          const id = `s${pending.size + uploads.length + 1}`;
+          pending.set(id, JSON.parse(raw.toString()));
+          res.writeHead(200, { location: `http://127.0.0.1:${(stub.address() as AddressInfo).port}/session/${id}` }).end();
+        } else if (req.method === 'PUT' && url.pathname.startsWith('/session/')) {
+          const id = url.pathname.slice('/session/'.length);
+          uploads.push({ meta: pending.get(id)!, size: raw.length, sha: sha256(raw) });
+          pending.delete(id);
+          res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ id: `vid-${id}` }));
+        } else {
+          res.writeHead(404).end();
+        }
+      })();
+    });
+    await new Promise<void>((resolve) => stub.listen(0, '127.0.0.1', () => resolve()));
+    try {
+      writeClipsEnv({ YT_CLIENT_ID: 'stand-in-client', YT_CLIENT_SECRET: 'stand-in-secret', YT_API_BASE: `http://127.0.0.1:${(stub.address() as AddressInfo).port}` });
+      // The grant a first --upload's consent would have kept (mode 600).
+      const grantFile = join(clipsHome, '.config', 'saxonberg', 'youtube-upload.json');
+      writeFileSync(grantFile, JSON.stringify({ refresh_token: 'stand-in-refresh' }));
+      chmodSync(grantFile, 0o600);
+      // /showpost's words.
+      const edit = JSON.parse(readFileSync(join(clipsDir, 'edit-list.json'), 'utf8')) as EditList;
+      const clean = edit.marks.find((m) => m.label === 'the clean take')!;
+      writeFileSync(join(clipsDir, 'upload.json'), JSON.stringify({
+        vod: { title: 'The broadcast drive — the VOD', description: 'The whole night, cuts removed.' },
+        clips: { [clean.clip!]: { title: 'The clean take', description: 'A mark clear of the cut.' } },
+      }));
+
+      const sent = await clipsTool(['--upload']);
+      expect(sent.code, sent.err).toBe(0);
+      expect(grants, 'the cached refresh token is spent; no consent').toEqual([
+        expect.objectContaining({ grant_type: 'refresh_token', refresh_token: 'stand-in-refresh', client_id: 'stand-in-client' }),
+      ]);
+
+      const clips = edit.marks.filter((m) => m.clip);
+      const owed = new Map<string, string>([['vod.mp4', sha256(readFileSync(join(clipsDir, 'vod.mp4')))]]);
+      for (const m of clips) {
+        owed.set(m.clip!, sha256(readFileSync(join(clipsDir, m.clip!))));
+        owed.set(m.short!, sha256(readFileSync(join(clipsDir, m.short!))));
+      }
+      expect(uploads).toHaveLength(owed.size);
+      expect(new Set(bearers), 'every upload carries the access token').toEqual(new Set(['Bearer stand-in-access']));
+      expect(new Set(uploads.map((u) => u.sha))).toEqual(new Set(owed.values()));
+      // ⭐ Nothing public.
+      for (const u of uploads) expect(u.meta.status.privacyStatus).toBe('private');
+      // ⛔ The uncut recording never leaves the machine.
+      const recSha = sha256(readFileSync(recordingFile));
+      expect(uploads.some((u) => u.sha === recSha || u.size === statSync(recordingFile).size)).toBe(false);
+      // The VOD carries upload.json's title and the chapters in its description.
+      const vodUp = uploads.find((u) => u.sha === owed.get('vod.mp4'))!;
+      expect(vodUp.meta.snippet.title).toBe('The broadcast drive — the VOD');
+      const chapters = readFileSync(join(clipsDir, 'chapters.txt'), 'utf8').trim();
+      expect(vodUp.meta.snippet.description).toBe(`The whole night, cuts removed.\n\n${chapters}`);
+      expect(uploads.find((u) => u.sha === owed.get(clean.clip!))!.meta.snippet.title).toBe('The clean take');
+      // A Short with no words of its own takes its clip's.
+      expect(uploads.find((u) => u.sha === owed.get(clean.short!))!.meta.snippet.title).toBe('The clean take');
+    } finally {
+      await new Promise<void>((resolve) => stub.close(() => resolve()));
+    }
+  }, 300_000);
 });

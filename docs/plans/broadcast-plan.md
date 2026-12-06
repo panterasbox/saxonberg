@@ -544,6 +544,22 @@ walk over a body's home moves; the census is the four overridden transitions (`B
   asks for all five events in one call and keeps every id (`createChatSubscription` → `createSubscriptions`).
 - **D35 — (W5) `BroadcastMixin` gains `offerCrawlFollow`** (nine members). YouTube support items still relay their
   `displayMessage` as chat, as they did before (a cheer's line relays too); Twitch notices do not.
+- **D36 — (W6) `tools/clips` is tested by the wire drive, which shells out to it.** No Python test runner exists in
+  the repo or CI, and the wire job is what runs a drive on every MR — so steps 17–18 run `tools/clips` against the
+  running world's log (a stand-in YouTube on a local port for 18), the CI `wire` job installs `ffmpeg` (node:22 carries
+  `python3`), and the steps throw naming a missing tool rather than skip. The recording is **sized to the log**, not
+  three minutes (the drive's recording times reach about five): `testsrc` (its running timestamp the burned-in
+  timecode) with a hue that turns 36° a second, so a clip's first frame is checked against the recording's at its
+  window start and one second off is a different picture. A mark *the clean take* is pressed after step 6 clear of the
+  cut — step 3's marks sit inside the cut's window, so otherwise the night owes no clip. Tool rules the plan did not
+  state: the `YT_` keys are required only by `--upload`; a cut or chapter with no `rec` is placed by the clock (its
+  instant less the recording's start, read off the entries that have one — a removal not applied is not one), while a
+  mark with none is skipped (the surface's words); the first chapter moves to 0:00 before chapters a cut puts at one
+  time collapse to the later; `--upload` sends every clip AND its Short; marks are numbered human marks first, then
+  signals, which is the ranking `/showpost` keeps.
+- **D37 — (W6) the arrival alert fires only for an arrival by the stream's door.** Its words say *arrived from the
+  stream*; W4 raised it for every first-ever arrival. The welcome line and the tally still take every first-ever
+  arrival (D23). Found while documenting.
 
 ## Host placement
 
@@ -662,7 +678,15 @@ read and the follow lines; `linkedAccountOf` for YouTube; the allowlist entry an
 *Acceptance:* drive 11, 12, 14; the `moderation-go-live` wire file re-run. *Commit:* `feat(broadcast): W5 —
 platform support events and the three links`.
 
-**W6 — clips, the drive, the walk, the docs.** *(D11)* `tools/clips` (clips, the cut VOD, chapters on the cut timeline); `/showpost` and
+**W6 — clips, the drive, the walk, the docs. ✅ done** — `tools/clips` (clips + Shorts, the cut VOD by stream copy with
+cuts widened to keyframes, chapters on the cut timeline, `--upload` private with its own loopback grant), wire steps
+17's footage + 17 + 18, the walk, `/showpost` + `docs/shows/README.md`, the three subsystem docs, Part 8 § 8.10, the
+owner's runbook (OBS websocket, recording, follower grant, `clips.env`, the Google desktop client, the AWS topology —
+no security-group change; Kick needs `KICK_WEBHOOK_URL`), a player wiki page `guide/linking-your-accounts`. Decided
+D36–D37. Surprise: every mark the drive pressed sat inside the cut's window, so the night owed no clip until one was
+pressed clear of it.
+
+*(D11)* `tools/clips` (clips, the cut VOD, chapters on the cut timeline); `/showpost` and
 `docs/shows/README.md` read the log; drive 17–18; the full blocking drive; `e2e/tests/broadcast-walk.spec.ts`;
 `livestream.md`, `streaming.md`, `document-store.md` (the new transport and kinds); the C6 lines; the owner's
 runbook lines (the OBS websocket URL, the Twitch follower grant URL, `clips.env`, the Google desktop client) in

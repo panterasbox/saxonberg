@@ -636,7 +636,7 @@ function CommunityPanel({ community }: { community: Community }) {
     color: palette.text.dim,
   } as const;
   return (
-    <div style={{ display: 'flex', alignItems: 'center', height: '100%', gap: 48 }}>
+    <div data-testid="community-panel" style={{ display: 'flex', alignItems: 'center', height: '100%', gap: 48 }}>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
           <span style={label}>Latest</span>
@@ -1062,7 +1062,7 @@ function monthOf(period: string): string {
 export function GoalPanel({ title, target, metric }: { title: string; target: number; metric: StreamMetric }) {
   const share = target > 0 ? Math.min(1, metric.value / target) : 0;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%' }}>
+    <div data-testid="goal-panel" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%' }}>
       <div
         style={{
           fontFamily: FACE_STACKS.display,

@@ -182,9 +182,11 @@ describe('StreamApi.goalMetrics (broadcast D8)', () => {
     expect(find, 'the bumped count is the cache, not a re-read').not.toHaveBeenCalled();
   });
 
-  it('a doorless arrival neither bumps nor re-publishes; a host not resident reads nothing', async () => {
+  it('a doorless arrival neither bumps nor re-publishes nor raises the arrival alert; a host not resident reads nothing', async () => {
     await StreamApi.noteArrival({ playerId: 'p4', userId: 'u4', name: 'Cal', door: null });
     expect(republished).toBe(0);
+    // ⚠ The alert says "arrived from the stream" — never for an arrival that did not.
+    expect(raised).toEqual([]);
     expect(await StreamApi.goalMetrics('elsewhere')).toEqual({});
   });
 });

@@ -493,8 +493,11 @@ export class StreamLogic extends ApiLogic {
     for (const host of onAirHosts()) {
       if (text !== null) host.offerCrawlLine({ key: `arrival:${a.playerId}`, source: 'arrivals', text }, at);
       if (MixinApi.isBroadcastRecorder(host)) host.countForBroadcast('players', 1);
-      // The Saxonberg brand's arrival alert (D9) — always a character.
-      await offerAlert(host, { kind: 'arrival', linked: true, rehearsal: false, vars: { name: a.name } }, null, null);
+      // The Saxonberg brand's arrival alert (D9) — always a character, and
+      // only for an arrival by the stream's door: its words say so (W6).
+      if (a.door) {
+        await offerAlert(host, { kind: 'arrival', linked: true, rehearsal: false, vars: { name: a.name } }, null, null);
+      }
     }
     if (a.door) {
       // The goal moved (D8, D23 — only an arrival by the door counts): the

@@ -810,3 +810,18 @@ Found while building seat duties; logged here for the Api pass, not fixed:
 4. **A poll's `host` is a playerId**, not an identity path, because `BroadcastFeed` keys its sockets by playerId.
    Every other person key in the build is an identity path or an account; a feed keyed by identity would let the
    poll say who it is for the way the rest of the record does.
+
+## 8.10 The broadcast (2026-12-06) — [livestream.md](../../subsystems/livestream.md), [streaming.md](../../subsystems/streaming.md)
+
+1. **`StreamLogic` is five concerns at 2,292 lines** — the chat relay (tune, deliver, moderation's relay half), the
+   program and its calendar, the overlay's reads (panels, the court's two facts, the goal metrics), and now the show's
+   record (the log's filing, the signal watches) and its announcements (the crawl's gather, the alert preset reads and
+   `playAlert`, support intake, the first-ever arrival, the tip). Each concern is cohesive on its own and they share
+   only the per-streamer maps; the split, when it comes, follows those lines (relay · program · show), not the file's.
+2. **Three `StreamLogic`-only filing transports on `DocumentApi`** — `saveStreamToken`, `saveProgram`, and now
+   `saveStreamRecord` (`broadcast-log`, `stream-arrival`). Each pins its own path and key shape for its kind, all three
+   share one caller gate. One transport parameterized by a kind→rail table (the shape `saveStreamRecord` already has
+   for its two) would take the other two; broadcast C2 left them standing.
+3. **Rodney's wire types are a hand mirror** (`packages/rodney/src/show/wire.ts`, 265 lines) of
+   `@saxonberg/types`' stream envelopes. Every wave of the broadcast build edited both; nothing checks they agree but
+   Rodney's own tests. Rodney importing `@saxonberg/types` (or a generated mirror) closes it.
