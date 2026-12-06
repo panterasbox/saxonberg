@@ -45,6 +45,7 @@ import { AppApi } from '../../api/app';
 import { StuffApi } from '../../api/stuff';
 import { ShellApi } from '../../api/shell';
 import { ScheduleApi, type ScheduleHandle } from '../../api/schedule';
+import { SecurityApi } from '../../api/security';
 import { AppSettingKeys } from '../../lib/config/AppSettings';
 import { ReactionFiredEvent } from '../../lib/events/ReactionFiredEvent';
 import { ReactionScopeDeltaEvent } from '../../lib/events/ReactionScopeDeltaEvent';
@@ -470,7 +471,10 @@ export default class ReactionRegistry extends Idea {
     // Never auto-arm the live flush interval under the test runner —
     // unrelated emote/speech/chat tests trigger `noteReactableAct` and
     // would otherwise leak a recurring timer. Tests drive `_flushNow`.
-    if (process.env.NODE_ENV === 'test' || process.env.VITEST) return;
+    // ⚠ The RUNNER, not `NODE_ENV=test`: a wire world inherits that from
+    // the vitest process that boots it, so no reaction ever flushed in one
+    // (the broadcast drive's reaction signal never fired — D43).
+    if (SecurityApi.isTestRunner()) return;
     this.flushHandle = ScheduleApi.recurring(
       this.config().cadenceMs,
       () => this.flush(),
