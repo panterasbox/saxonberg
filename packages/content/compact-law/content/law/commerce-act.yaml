@@ -48,6 +48,15 @@ articles:
       text: Banks are as the Money Act provides.
       cites:
       - money-act/1.3
+    - id: '0.5'
+      text: A house's roster is read by its proprietor and its seat-holders, and by the appointing
+        authority of an employer that hires from it; its wage arrears by its proprietor and staff.
+        A breach is recorded and read by no member. A tip jar is read by anyone who looks into
+        it; a hire book by anyone who reads it, and it shows only hires that are overdue.
+      enforcement: wall
+      state: 'a gap, not a design: a worker cannot read what they are owed'
+      deliberation:
+      - readers — code census 2026-12-06 (Interpretation 5.1)
   - id: "1"
     title: Gigs
     provisions:
@@ -65,8 +74,9 @@ articles:
           poster's bank, until it is paid or returned: an open bounty's from the
           moment it is posted, an exclusive gig's from the moment it is
           claimed. While it is held, the reward exists and no one may spend it,
-          the poster included. A poster who cannot fund the reward cannot post
-          the gig.
+          the poster included. A poster who cannot fund an open bounty cannot
+          post it; an exclusive gig is funded when it is claimed, as 1.4
+          provides.
         enforcement: wall
         deliberation: [Account.escrowAccountFor; escrowClose asserts zero; contract.md § Escrow — "no credit is given"]
       - id: "1.3"

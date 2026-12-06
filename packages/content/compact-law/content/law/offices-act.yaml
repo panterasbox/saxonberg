@@ -39,6 +39,11 @@ articles:
       - constitution/V.5
       state: uncodified — the law for filling the Schedule's offices after ratification
         is not yet written; today only the founder seats them
+    - id: '0.3'
+      text: The roll shows who holds each office now. It keeps no record of who held one before.
+      enforcement: wall
+      deliberation:
+      - readers — code census 2026-12-06 (Interpretation 5.1)
   - id: "1"
     title: Definitions
     provisions:

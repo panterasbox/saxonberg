@@ -93,3 +93,13 @@
 - **Title 1.1 vs Interpretation 2.1** — a holder is "a person" in one, "a member" in the other.
 - **Moderation 2.8 vs 1.3** — a mode "may be a sentence", but a sentence falls only on a person or account.
 - **Court S.1** — the jury tenure is an intent, not a quantity with a unit.
+
+## Follow-up (2026-12-06)
+
+- **Readers, record by record:** every statute's Article 0 now names who may read the records it creates, taken from
+  a code census (who can read each record in shipped code). Interpretation Act 5.1: a record whose act names no reader
+  is read by no member; 5.2: a record kept from the person it is about says so and why (the owner's example: traits,
+  hidden by design). A blanket "you may read what is about you" default was considered and dropped on that example.
+- **Gaps the census found, marked in `state`:** a worker cannot read what they are owed; a member cannot read back
+  their named beneficiary; wizard makings and unmakings leave no record; any account can cast on a jury poll.
+- **All six contradictions above fixed.**

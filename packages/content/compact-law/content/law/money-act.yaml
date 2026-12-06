@@ -22,6 +22,8 @@ articles:
     provisions:
     - id: '0.1'
       text: The executive keeps the ledger, which only the movements of this Act write.
+        The Central Bank is an institution of the executive, and its Governor an
+        office under the Offices Act.
       enforcement: wall
       deliberation:
       - postTransaction the sole writer
@@ -45,6 +47,13 @@ articles:
       enforcement: wall
       deliberation:
       - banking.md — custodial banks
+    - id: '0.5'
+      text: The total money in the world and the count of active members are read by the Governor
+        alone. The reason for a creation or a retirement is read by the holder of the account
+        it touched.
+      enforcement: wall
+      deliberation:
+      - readers — code census 2026-12-06 (Interpretation 5.1)
   - id: "1"
     title: The institutions
     provisions:

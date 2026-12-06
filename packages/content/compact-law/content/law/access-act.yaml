@@ -42,7 +42,8 @@ articles:
       - PromptApi consent
     - id: '0.4'
       text: The platform's repository is kept outside the polity, on its host; the
-        founder grants write access to it. A member who contributes to it links
+        founder grants write access to it. It is a pen outside the polity, as the
+        founder's credential is, and 3.3 governs only the polity's own pens. A member who contributes to it links
         their repository account to their account here, so that every contribution
         is credited to a member.
       state: uncodified — the link is not built; the founder grants access by hand
@@ -50,6 +51,13 @@ articles:
       deliberation:
       - owner, 2026-12-06 — access granted in GitLab, the rest flowing from there;
         a layer of our own over git, tracking members in the runtime, later
+    - id: '0.5'
+      text: No record is kept of who made or unmade a wizard, or when. The record of authorship
+        is read by no member; the repository's history is read by any signed-in member.
+      enforcement: wall
+      state: 'a gap: the makings and unmakings 6.3 relies on leave no record'
+      deliberation:
+      - readers — code census 2026-12-06 (Interpretation 5.1)
   - id: "1"
     title: Definitions
     provisions:

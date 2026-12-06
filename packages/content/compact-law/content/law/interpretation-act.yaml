@@ -98,3 +98,17 @@ articles:
           A game-hour and a game-day are hours and days of the world's own
           clock. A day, unqualified, is a day of the real world.
         deliberation: [WorldClockApi; estate clocks in real days]
+  - id: "5"
+    title: Records
+    provisions:
+      - id: "5.1"
+        text: >-
+          Each act names who may read the records it creates. A record whose
+          act names no reader is read by no member until the law names one.
+        enforcement: wall
+        deliberation: ['owner, 2026-12-06 — readers are decided record by record, never by a blanket default']
+      - id: "5.2"
+        text: >-
+          A record kept from the person it is about says so, and the act that
+          keeps it states why.
+        deliberation: ['owner, 2026-12-06 — traits are hidden from the person they describe by design (the mirror, the therapy design); hiding is allowed, hiding silently is not']

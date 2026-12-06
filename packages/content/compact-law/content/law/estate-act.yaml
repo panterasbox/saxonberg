@@ -37,6 +37,14 @@ articles:
       enforcement: wall
       deliberation:
       - touchEstate returning scenes; no warning in code
+    - id: '0.4'
+      text: A member reads their own unclaimed sums; the treasury's total of them is read by the
+        Minister of Finance. The absence record and the beneficiary a member names are read by
+        no member.
+      enforcement: wall
+      state: 'a gap, not a design: a member cannot yet read back the beneficiary they named'
+      deliberation:
+      - readers — code census 2026-12-06 (Interpretation 5.1)
   - id: "1"
     title: Absence
     provisions:
@@ -103,8 +111,8 @@ articles:
     provisions:
       - id: "4.1"
         text: >-
-          A seat whose holder has been absent longer than the vacancy period is
-          vacated, and does not return to them, whether or not they are yet
+          A position in an organization whose holder has been absent longer
+          than the vacancy period is vacated, and does not return to them, whether or not they are yet
           dormant. Membership in a guild never
           lapses through absence.
         enforcement: wall

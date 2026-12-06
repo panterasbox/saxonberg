@@ -55,6 +55,14 @@ articles:
       text: The Conduct Code is law, written as law is written.
       cites:
       - conduct
+    - id: '0.6'
+      text: Any member may read the public log, which shows every act without naming whom it fell
+        on or who took it. A member reads every act taken against them. A seat reads the acts
+        within its reach and the reports and flags in its queue, including whom they are about,
+        but never who filed a report. A moderator's note on an act is read by no member.
+      enforcement: wall
+      deliberation:
+      - readers — code census 2026-12-06 (Interpretation 5.1)
   - id: "1"
     title: Definitions
     provisions:
@@ -152,7 +160,8 @@ articles:
           A mode — emotes only, or a slow pace of one line per a number of
           seconds the moderator sets — binds everyone at the node, moderators
           included. Set by a moderator in reach whose grant names silence. A
-          hold, or a sentence where 1.3 makes it one. Default: the silencing
+          hold; a sentence when it is permanent or the jury pool sets it past
+          the limit, as 1.3 provides. Default: the silencing
           default.
         enforcement: wall
       - id: "2.9"

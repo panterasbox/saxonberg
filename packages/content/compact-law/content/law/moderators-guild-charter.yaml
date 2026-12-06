@@ -40,6 +40,12 @@ articles:
       enforcement: wall
       deliberation:
       - owner, 2026-12-06 — "the guild leaking members is how a new guild starts"
+    - id: '0.4'
+      text: The roll is read by the guild's members, its Guild Master, and the appointing authority
+        of each employer that hires from it. Anyone may read how many members it has.
+      enforcement: wall
+      deliberation:
+      - readers — code census 2026-12-06 (Interpretation 5.1)
   - id: "1"
     title: The guild
     provisions:

@@ -31,6 +31,13 @@ articles:
       enforcement: wall
       deliberation:
       - poll <#> — VoteApi.one
+    - id: '0.3'
+      text: While a poll is open its totals may be read live; a jury poll's totals are hidden
+        until it closes. No one reads a ballot, the voter included.
+      enforcement: wall
+      state: uncodified in part — any account can cast on a jury poll; nothing checks the electorate
+      deliberation:
+      - readers — code census 2026-12-06 (Interpretation 5.1)
   - id: "1"
     title: Definitions
     provisions:

@@ -39,6 +39,13 @@ articles:
       enforcement: wall
       deliberation:
       - requirementRefusal is checked only at appointment
+    - id: '0.3'
+      text: Each seat's count of acts taken and acts reversed is public, by seat and never by
+        person. Who holds a seat is read by the Constabulary's own seat-holders and its appointing
+        authority.
+      enforcement: wall
+      deliberation:
+      - readers — code census 2026-12-06 (Interpretation 5.1)
   - id: "1"
     title: The Constabulary
     provisions:
