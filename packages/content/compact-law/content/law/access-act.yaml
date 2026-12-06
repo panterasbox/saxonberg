@@ -114,8 +114,7 @@ articles:
         enforcement: wall
         cites: [offices-act/S.1]
         state: "uncodified — the server seeds archwizards from its configuration at boot (ARCHWIZARD_PLAYER_IDS), a pen outside the polity; the seed must go, and the PM's act to make or unmake one is owed"
-        deliberation: [owner, 2026-12-06 — "no other archwizards besides the PM until the PM decides otherwise"]
-        deliberation: [AccessApi.setWizardMembership; AccessRegistry.holdsPrimeMinister; owner, 2026-12-06]
+        deliberation: ['owner, 2026-12-06 — "no other archwizards besides the PM until the PM decides otherwise"', AccessApi.setWizardMembership, AccessRegistry.holdsPrimeMinister]
       - id: "3.4"
         text: >-
           Writing content never confers the power to run code. Naming code in

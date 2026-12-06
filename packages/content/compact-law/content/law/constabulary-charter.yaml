@@ -34,8 +34,8 @@ articles:
       deliberation:
       - 'constabulary.yaml moderates: delete, mute, eject, ban at every level'
     - id: '0.2'
-      text: A constable who leaves the guild they were appointed from keeps the seat
-        until dismissed.
+      text: A constable's seat never depends on membership in a guild; leaving one
+        never vacates it.
       enforcement: wall
       deliberation:
       - requirementRefusal is checked only at appointment

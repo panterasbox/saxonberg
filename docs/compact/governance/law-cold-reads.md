@@ -47,3 +47,49 @@
 - **Moderation 2.5** — "as barring an account" (length must be stated) against an address default.
 - **Access 3.3 vs 6.3** — a disbarred member who takes the Prime Minister's seat becomes an archwizard "while seated".
 - **Constabulary 1.6** — "nothing in the world reads them" against a zorkmid wage.
+
+---
+
+# Round 3 — after the Interpretation Act and the institutions articles (2026-12-06)
+
+> Same eleven readers, same bar, each reading its instrument plus the Interpretation Act only.
+
+| Instrument | R2 | R3 | The reader's single most important fix |
+|---|---|---|---|
+| Moderation Act | mostly | mostly | an Article 0 entry for each unowned pen: the filter list, automod, disposing of a report |
+| Court Act | mostly | mostly | who may read each part of the court record; the advisory poll's electorate and closing rule |
+| Votes Act | mostly | mostly | who opens, closes and certifies a Compact vote, who sets eligibility, the decision rule (electorate, quorum, threshold, tie) |
+| Offices Act | no | **mostly** | one uniform Schedule entry per office: pen (keys, ranges), record, reader, how filled and vacated |
+| Title Act | mostly | mostly | name who keeps the registries, who may read titles and chains, a restoration process with an appeal |
+| Estate Act | mostly | mostly | the absence registry and the unclaimed-property ledger (keeper, reader, account or character); define "keeper" |
+| Access Act | mostly | mostly | a member-readable register of every wizard making, unmaking and bar; resolve the founder's repository pen (0.4) against 3.3 |
+| Commerce Act | mostly | mostly | a keeper, writer and reader for every record the rules rely on: breaches, arrears, shifts, the tip jar, the hire book |
+| Money Act | mostly | mostly | the Central Bank's creation pen: who counts active members, what the perpetual is, who reads the Governor's reasons and total supply |
+| Constabulary charter | no | no | state the Constabulary's own pens, records and readers instead of citing the Moderation Act for all three |
+| Moderators' Guild charter | mostly | mostly | election, rule-publishing and appeal: who holds each pen, what record, who reads it |
+
+## The pattern
+
+1. **The institutions gap moved down a level.** Round 2 asked *who provides each service*; round 3 asks *who keeps each
+   record and who may read it*. Nine of eleven fixes are a keeper/reader line for a named record. Article 0 says the
+   executive keeps things; the readers want the record named, and its readers.
+2. **Readers are the systematic hole.** Almost no record states who may read it: court record, title chains, wizard
+   makings, breaches, arrears, total money supply, the Governor's reasons. That is one decision repeated, and the
+   owner has already called one instance of it (title chains) an open question for the polity.
+3. **Guarantees to persons still recur:** no deadline on a decision (court, guild admission), no correction path for a
+   wrong record (estate absence, money entries), no notice before a person-judging act (estate, wizard unmaking).
+4. **Decision rules for Compact votes are absent** — honestly so: the floor is not built (the code-first rule).
+
+## Real contradictions this round found
+
+- **Fixed:** Access 3.3 carried two `deliberation` keys (one was silently lost); Constabulary 0.2 still presumed the
+  guild requirement the owner abolished.
+- **Access 0.4 vs 3.3** — the founder grants repository write, a pen outside the polity, beside "only the PM".
+- **Estate 4.1** — "seat" reads as including Compact offices (Interpretation 2.3), so 14 days' absence would vacate an
+  office; its source covers employment positions only.
+- **Commerce 1.2 vs 1.4** — escrow "guarantees the reward exists", yet an exclusive gig is funded only at claim.
+- **Money 0.1 vs 3.1** — the executive keeps the ledger, the Governor writes creation; whether the Central Bank is in
+  the executive is unstated.
+- **Title 1.1 vs Interpretation 2.1** — a holder is "a person" in one, "a member" in the other.
+- **Moderation 2.8 vs 1.3** — a mode "may be a sentence", but a sentence falls only on a person or account.
+- **Court S.1** — the jury tenure is an intent, not a quantity with a unit.
