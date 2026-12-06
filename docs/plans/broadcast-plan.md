@@ -791,7 +791,7 @@ unchanged. This section supersedes the Host placement rows for the two mixins an
 | # | item | ledger / genuinely new | P10 · P11 · P12 · P13 (· P17) |
 |---|---|---|---|
 | 17 | **an app's state on the line**: `AetherHostMixin.captureSlice` / `hydrateSlice` nest each hosted app's persistent fields under `apps: { <app row path>: fields }`, beside `installedApps` | generalizes `FixturesSlice.fixtures`. Searched exchange.md, aether-devices.md, `AetherHost*.ts`, `HasLine.ts`, the seven App classes: nothing keeps per-person app state — `CalendarMixin` on the body is the same mistake (deferred seam) | P10 n/a (state, not metadata). P11 the host never asks which app. P12 the spine's own capture, no second path. P13 *"the apps it runs, and what is installed"* — what they keep is that sentence |
-| 18 | `AetherHosted.witnessHost(notice)` (`@hook`, no-op terminal) and `AetherHost.noticeApps(notice)`; `HostNotice` = `restored` · `verb` · `client-state` | genuinely new. Searched `AetherHosted.ts`, `CommandLogic.lendHostedApps`, behavior.md § witness: a host tells its apps nothing today. One implementer now (Rodney); the calendar's re-booked ping is the second | P11 the body never names an app. P12 no call tells an app. P13 *"hosts software"*. **P17:** a direct call to the host's own apps — no event |
+| ~~18~~ | **not built (D53)** — `AetherHosted.witnessHost(notice)` (`@hook`, no-op terminal) and `AetherHost.noticeApps(notice)`; `HostNotice` = `restored` · `verb` · `client-state` | genuinely new. Searched `AetherHosted.ts`, `CommandLogic.lendHostedApps`, behavior.md § witness: a host tells its apps nothing today. One implementer now (Rodney); the calendar's re-booked ping is the second | P11 the body never names an app. P12 no call tells an app. P13 *"hosts software"*. **P17:** a direct call to the host's own apps — no event |
 | 19 | `RodneyApp` (`platform/idea/RodneyApp.ts`) = `BroadcastRecordMixin(BroadcastMixin(App))`, row `/platform/idea/app/rodney`, listing `content/apps/rodney.yaml` | the rename of `BroadcastApp`; no new class | P13 the app is the stream's one host |
 
 No new mixin, Api, logic singleton, kind, event or free helper. `MixinApi.isBroadcastHost` / `isBroadcastRecorder`
@@ -851,6 +851,23 @@ This closes the open P2 row of the Host placement table above. No guard re-narro
   `/platform/apps/broadcast`) live in kept collections: confirm the pack reconcile retires rows that left the pack
   (content-packs.md); if it does not, a **content reset at deploy**, noted on the MR with the `holder_snapshots`
   wipe the demo needs (a body's `installedApps` naming the old row).
+- **D53 — row 18 is NOT built: the body calls its Rodney directly (W7b, 2026-12-06).** The three feeding sites
+  already name the livestream predicate on the body today (`CommandGiver.ts` narrows `MixinApi.isBroadcastHost`);
+  after W7c that predicate narrows an app, so each site finds its app with a compiler-checked guard —
+  `MixinApi.isAetherHost(body) && body.getHostedApps().find((a): a is … => MixinApi.isBroadcastHost(a))` — and calls
+  `noteVerb` / the client-fact re-emit / `rearmBroadcast` on it. No duck typing, no kernel→app class import (the
+  predicate is kernel `MixinApi`), no new kernel edge (the body names the same predicate it names now). A hook told
+  to seven app classes with one listener is P1 (a method in the wrong place); `witnessHost`/`noticeApps`/`HostNotice`
+  are therefore dropped from the New substrate table, and the calendar's move (deferred seam) is where a second
+  listener would earn the hook. W7c owns the three re-pointed call sites: `CommandGiver` (verb), Avatar's
+  `setClientState` override (calls `super`, then the app's re-emit), and the two restore sites
+  (`Avatar.ts` / `PrimaryAvatar.ts`, after materialize — the app's fields are already applied by then, D46).
+- **D54 — the runtime-fields read is the capture seam's (W7b).** `CaptureContext.runtimeFields(item)` (implemented in
+  `PersistableLogic`, moved out of `Adornable`'s module-private helper) is what both the fixtures slice and the
+  apps slice nest; `AppsSlice` (beside `FixturesSlice` in `PersistenceSlice.ts`) is the slice type. Owning a
+  `captureSlice` means owning the layer's own `fields`, so `AetherHostMixin` writes `installedApps` itself; the
+  field pass applies it (re-cloning the apps through the awaited `setInstalledApps`) BEFORE step 4 runs
+  `hydrateSlice` — the hydrate-order risk holds by the spine's own order, and the round-trip test proves it.
 
 **P answers not above.** P4: `MixinApi` narrowing and typed `getHost()`, no `?.()`. P5: unchanged — the mixins
 decide. P7: a body's app is read off its own hosted list; `onAirHosts` walks `SocialApi.online()` as today.
@@ -868,12 +885,21 @@ Each ends at a commit, green on `test:near` and the gates named.
   walks; B4 grep of `packages/content`. *Accept:* the census greps answer nothing outside `docs/plans`. *Gates:*
   `instanceable`, `command-views`, `row-repeats`, `data-ideas`, `wire-content`. *Commit:* `refactor(broadcast): W7a
   — the app is Rodney`.
+  **✅ done (d4772dd6c2).** Also caught: the store-listing assertions (`/rodney \(free\)/`, `/rodney/i`) and the
+  subsystem docs' and aether-devices slate's mentions (the census needed them). The Exchange's lapse steps type
+  `power` in both the blocking and soak files. Step 0 (the idea-rows merge) typechecked clean in all five
+  packages — nothing to catch up. D52's reconcile question is still open for W7d's MR note.
 - **W7b — an app keeps state on the line.** Rows 17–18 on `AetherHost.ts` / `AetherHosted.ts`; `App.ts`'s header.
   *Accept (unit, a test-local app class with one persistent field):* capture → materialize returns it; a stateless
   app writes no entry; uninstall then reinstall starts empty; an entry for an app not installed is skipped and
   warned; the `Line` fork carries no app state; each notice kind reaches every hosted app. *Gates:*
   `mixin-clusters`, `module-scope`, `lib-statics`, `test-bootstrap`. *Commit:* `feat(exchange): W7b — an app keeps
   its state on the line`.
+  **✅ done.** Row 17 only — row 18 is not built (D53: direct calls through `MixinApi.isBroadcastHost`), so the
+  "each notice kind" acceptance line is void. `AetherHost.state.test.ts` (a test-local `TallyApp`): round trip,
+  stateless writes nothing, no-stateful-app writes no map, uninstall→reinstall empty, stale entry skipped + warned,
+  fork carries none; the round trip was broken once and went red. D54: the runtime-fields read moved onto the
+  capture seam (duck-typing ceiling −1, 448).
 - **W7c — the move.** `RodneyApp` composes the two mixins; Avatar and `PrimaryAvatar` lose them (D48–D50); every
   reader in Grounding re-pointed, with the consumer table below; the mixins' headers, `App.ts`, `BroadcastDesk.ts`
   and `Author.ts` comments; the unit fixtures (`Broadcast.test.ts`, `BroadcastRecord.test.ts`, the four

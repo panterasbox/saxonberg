@@ -698,6 +698,7 @@ function captureState(host: Stuff): Record<string, MixinSlice> {
       captureItem(item as Stuff, placement),
     captureState: (item) => captureState(item as Stuff),
     indexOf: (item) => indexMap.get(item as Stuff) ?? -1,
+    runtimeFields: (item) => runtimeFields(item as Stuff),
   };
 
   const state: Record<string, MixinSlice> = {};
@@ -786,6 +787,30 @@ async function captureAtShutdownImpl(): Promise<ShutdownCaptureReport> {
   flush();
   await Promise.all(writes);
   return { captured, failed, ms: Date.now() - t0 };
+}
+
+/**
+ * An owned child's RUNTIME state — its persistent fields marked
+ * `runtimeState`, marshalled by the field pass's own capture. Authored
+ * fields are left to the row. (Moved here from `Adornable` when the apps
+ * slice became its second reader, broadcast W7b.)
+ */
+function runtimeFields(target: Stuff): Record<string, unknown> {
+  const meta = MixinApi.getAllFieldMeta(target.constructor as AnyConstructor);
+  const wanted = new Set(
+    Object.entries(meta)
+      .filter(([, m]) => m.persistent === true && m.runtimeState === true)
+      .map(([name]) => name),
+  );
+  if (wanted.size === 0) return {};
+  const out: Record<string, unknown> = {};
+  for (const slice of Object.values(captureState(target))) {
+    if (!isFieldsSlice(slice)) continue;
+    for (const [f, v] of Object.entries(slice.fields)) {
+      if (wanted.has(f)) out[f] = v;
+    }
+  }
+  return out;
 }
 
 /**

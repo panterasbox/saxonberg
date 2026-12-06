@@ -26,6 +26,15 @@
  * the ONE app store (stream arrival D21: the apps packs PUBLISHED with an
  * `app-listing` document, `TemplateApi.appStore()`), read by the line.
  *
+ * ⭐ **What an app keeps rides this host's record** (broadcast D45–D46):
+ * an app that keeps something declares persistent `runtimeState` fields,
+ * as any Stuff does, and `captureSlice` nests them under `apps`, keyed by
+ * the app's row path, beside `installedApps`. The field pass re-clones the
+ * installed apps first; `hydrateSlice` then gives each its fields back. So
+ * an app's state lives only while it is installed: uninstalling destructs
+ * the instance and a reinstall starts empty. The fork slice (`Line`)
+ * carries the installed list only, never what an app keeps.
+ *
  * Finding an app is not a bespoke method: it rides the MQL `reachable`
  * seed (self + own hosted apps). Identity-bound reads scan
  * `getHostedApps()` directly. Composed by `Avatar` only: a person's apps
@@ -34,6 +43,12 @@
 
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
+import type {
+  AppsSlice,
+  CaptureContext,
+  HydrateContext,
+  MixinSlice,
+} from '../persistence/PersistenceSlice';
 import { CommandApi } from '../../api/command';
 import { StuffApi } from '../../api/stuff';
 import { Final, Unshadowable } from '../security/decorators';
@@ -108,6 +123,52 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
     };
 
     private _hostedApps: (Stuff & AetherHosted)[] = [];
+
+    /**
+     * ⭐ The installed list, and what each installed app keeps (broadcast
+     * D46). Owning a `captureSlice` means owning this layer's own `fields`
+     * too, so `installedApps` is written here; an app with no `runtimeState`
+     * field writes no entry.
+     */
+    static captureSlice(host: Stuff, ctx: CaptureContext): AppsSlice {
+      const me = host as Stuff & AetherHost;
+      const out: AppsSlice = { fields: { installedApps: [...me.getInstalledApps()] } };
+      const apps: Record<string, Record<string, unknown>> = {};
+      for (const app of me.getHostedApps()) {
+        const at = app.getTemplatePath();
+        if (!at) continue;
+        const fields = ctx.runtimeFields(app);
+        if (Object.keys(fields).length > 0) apps[at] = fields;
+      }
+      if (Object.keys(apps).length > 0) out.apps = apps;
+      return out;
+    }
+
+    /**
+     * Give each re-cloned app back what it kept. Runs after the field pass,
+     * whose `setInstalledApps` has already stood the apps up; an entry whose
+     * app is no longer installed is skipped and said (P3).
+     */
+    static async hydrateSlice(
+      host: Stuff,
+      slice: MixinSlice,
+      ctx: HydrateContext,
+    ): Promise<void> {
+      const apps = (slice as AppsSlice).apps;
+      if (!apps) return;
+      const me = host as Stuff & AetherHost;
+      for (const [path, fields] of Object.entries(apps)) {
+        const app = me.getHostedApps().find((a) => a.getTemplatePath() === path);
+        if (!app) {
+          console.warn(
+            `AetherHost: skipped the kept state of ${path} restoring ` +
+              `${host.getTemplatePath() ?? host.stuffId} — it is not installed.`,
+          );
+          continue;
+        }
+        await ctx.applyFields(app, fields);
+      }
+    }
 
 
     /** Persisted: the app row paths installed on this host. */
