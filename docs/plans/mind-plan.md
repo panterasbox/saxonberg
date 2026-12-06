@@ -870,4 +870,19 @@ Read first, in this order:
 
 ## Drive record
 
-*(appended at build time)*
+**Run 9 (12-06, after idea-rows and the content review), fresh database, owned world on 2033:** 16 of 17 tests green —
+requirement steps 1–14 and 16–18 driven green (13's with-pack half). Open: **step 15** (the circle) — its read of the
+parked field body was refused at the sandbox boundary; now read through the harness by id, to re-run alone on a fresh
+world; **step 13's no-roster half** (`mind-no-roster.dirty.wire.test.ts`, its own world without `morality-commons`).
+
+What the drive found, across nine runs:
+- the cue's first change was silent (a ladder seeds on its first note) → seeded from the stored level before a change;
+- a `Cast` row is a singleton, so `clone` refuses it → the twins are mercenaries, the Cast witness the porter;
+- drink and study rows lie outside a test login's extent → testbed `dram` (an opened gin, `liquidTight` — `open` drains)
+  and `primer` fixtures; `test-fixtures` depends on trade-distilling and arcane-library;
+- a wounded drive body bled to death in a later clock jump and its death (honestly) shocked the hall → the drive signs
+  wounded bodies out (an offline body is frozen);
+- the faint is under a minute of GAME time — seconds of wire time — so the room's lines are its record;
+- the world clock does not run while the server is down: a restart costs a mind nothing;
+- **pre-existing, filed #219**: walking out of a circle (`go out`) errors at a sandbox boundary in
+  `NavigationLogic.innermostNow`, and the standing circle body then breaks the shutdown sweep.
