@@ -1,6 +1,6 @@
 # Data, backups and capacity — what we keep, how we protect it, and what it costs
 
-> **Maturity:** designed in part · 2026-12-05 (hosting decided; the federated Record a direction). A design conversation with the owner after MR !778 (durable record) was stopped in
+> **Maturity:** designed · 2026-12-06 (the archive build's requirements are written from §§ 2, 7) · first designed 2026-12-05 (hosting decided; the federated Record a direction). A design conversation with the owner after MR !778 (durable record) was stopped in
 > review; the decisions below are recorded with the owner's words. Not yet a requirements doc.
 > **Go-live:** ⭐⭐ a **must-have** for go-live (the owner, 2026-12-05). It gates build 0b's first live mint
 > ([go-live-slate § 8](./go-live-slate.md)).
@@ -515,6 +515,29 @@ things"*). The list for requirements to work through:
 6. **Which ledgers may write behind** (§ 5 lever 3). Money never does. The rest is a per-ledger decision.
 7. **Content edited live** (§ 1). Rows with no `sourcePack` stamp are state until write-back exists.
 8. **Retention of what grows** (§ 5 lever 5): transcripts, chain-of-title. Decided against the bench's numbers.
+
+## Reuse ledger for the plan (the archive build, 2026-12-06)
+
+Every concept the archive build needs, what already does it, and whether the build reuses or generalizes it. Survey of
+`origin/build/durable-record` (MR !778, closed) and master, 2026-12-06.
+
+| concept | already doing it | this build |
+|---|---|---|
+| the encrypted copy (EJSON, gzip, age, sealed digest, fingerprint, `_id` restore fix) | `RecordCopy.ts` on !778 | **reuse**, generalized from the durable set to every collection |
+| the nightly copy warden | `ArchiveWarden.ts` on !778 (replaced `ResetWarden`, copied before the wipe) | **reuse, re-cast**: its own hour (04:00), independent of the wipe; `ResetWarden` stays the wipe's |
+| the archive's log | `archive_events` + `ArchiveEvent` on !778 | **reuse**, minus `byDefault` and the reset kind; plus re-key, re-split, the off-box landing |
+| `archive` / `archive log` | `archive.yaml` + controllers on !778 (innate via `CitizenMixin`, beside `office`) | **reuse**, re-worded (no reset line, no founder); the dashboard words computed by the model |
+| the box tool (`restore`, `drill`) | `scripts/archive.ts` on !778 (single private key file) | **generalize**: two shares; add `keygen`, `resplit`, `rekey` |
+| the harness night | `testharness archive-night` on !778 | **reuse** |
+| the Archivist seat | `OFFICE_APPARATUS` entry on !778 (`Office.ts`, founder-established) | **reuse, re-cast**: statute origin, appointed by the PM |
+| office holders, the roster, `office assign/vacate` | `OfficeRegistry` (`holderOf`'s founder fallback), `requiresFoundingAuthority`, the three `Office*Controller`s | **generalize**: a per-office appointing authority, a real vacant state (executive → duties with the PM; elected → no duties), the PM seats |
+| the founder default everywhere | ~25–30 code sites (`holdsOffice` readers, `inJuryPool`, `isFounderDefault`, `publicFaceOfOffice.acting`, the front page's "Acting"), ~10 help texts | **retired**; one rule (the founder holds the PM's seat) |
+| the jury pool | `CompactApi.inJuryPool` (= is the founder) | **replaced**: account-days tenure ≥ `court.juryTenure` (unset → the oldest account's age) |
+| a world-wide announcement | `EventApi` (global bus) + the press ticker | **reuse** — one new event for an office changing hands |
+| title, extents, readers, chain of title | `ParcelRegistry`, `title transfer`, `title readers` (privacy-holes !792) | **reuse** for the `/ops` root and its documents |
+| a document kind for a pen | the document store's kinds | **new kind**, or an existing one; the plan decides |
+| off-box storage | nothing (no bucket, the box holds no AWS credentials) | **genuinely new**: S3 with Object Lock, write-only credentials on the box |
+| the banking re-warm after the wipe | `BankingApi.rewarm` on !778 (D27) | **carried** as the separate wipe fix |
 
 ## Open questions for the owner
 
