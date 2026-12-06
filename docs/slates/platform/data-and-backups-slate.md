@@ -232,6 +232,11 @@ may alter or erase it alone"*; integrity rests on construction, never on a keepe
     reads GitLab's and AWS's own member lists.
   - **This build** builds the model as far as the archive needs (the root, its title, the archive's three documents).
     The other accounts and the repo files come later **as content**, rows in that tree with no new code.
+- **The game shows the gap between title and the real share** (the owner: *"yeah show the gap"*). Appointing an
+  Archivist moves the share's title at once, but the real share moves only at `archive resplit`; until then `archive`
+  says the key has not been re-split since the appointment and the PM still holds both. The same after a dismissal or
+  a lost share until `archive rekey`. Shown to everyone; nothing is blocked.
+- **The drill runs on demand** in this build; its cadence is decided later (the owner: *"we'll figure it out"*).
 
 ## 3. A fresh start with carry-over: close the books, open new ones
 
