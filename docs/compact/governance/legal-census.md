@@ -165,6 +165,12 @@ Today both sit in one extent, `/world/lounge`, titled to the `lounge` group by t
   the escheat rule that already ships (§ H.3). ⚠ Gap to build: a pack title claim naming a person absent from the
   instance must fall to the parent parcel's holder rather than fail or vanish.
 
+### The Offices Act drafted (2026-12-06)
+
+`law/offices-act.yaml`. ⚠ Owed to the code: `speaker-producer-house` → the **Labor House** (owner) and the standing
+verb's "Make"; the **Guild Master and the Show Owner leave the office list** (private bodies' own heads); the Clerk of
+the Courts is a constitutional office not yet in code.
+
 ### Charters drafted (2026-12-06)
 
 - **The Charter of the Constabulary** (`law/constabulary-charter.yaml`) — its Schedule's three values live in the
@@ -210,7 +216,7 @@ Today both sit in one extent, `/world/lounge`, titled to the `lounge` group by t
 
 ### Code against the constitution (decide before the statutes)
 
-1. **The Labor House is `speaker-producer-house` in code** (and "Make" in the standing verb). The constitution names it the Labor House. One name must win.
+1. ✅ *Decided: Labor (owner, 2026-12-06).* **The Labor House is `speaker-producer-house` in code** (and "Make" in the standing verb). The constitution names it the Labor House. One name must win.
 2. **Taxes and appropriation are ministers' acts in code.** The Minister of Finance sets the sales-tax rate and appropriates from the treasury; the Governor mints by override. III.7: *only the legislature may levy the polity's taxes or appropriate its money.* Pre-ratification this is fiat; at ratification these become either delegated discretion within a range the legislature grants (the deferred executive question) or legislative acts.
 3. **The founder is the whole jury pool and the default High Constable** — files holds, enters sentences directly, decides contests of his own constables' acts, no recusal, no appeal. Legitimate below ratification (V.8 *pool of one*, IV.6 *once the law so provides*); the Court Act should say so plainly rather than leave it implied.
 4. **The host filter refuses words** on every shared surface. VII.1: *no member may be sanctioned for the content of political expression.* A refusal is arguably not a sanction (no penalty; the flag after three is); the slur list is the manner of speech, not its politics. Worth a line in the Moderation Act.
