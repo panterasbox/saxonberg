@@ -1,0 +1,66 @@
+# The Votes Act — received law written by the founder, in force since the
+# code implemented it (the court build, MR !774: Vote, Ballot, VoteLogic; one
+# vote substrate for every vote — the owner, 2026-12-04). Class form, codified
+# only. The legislature's votes, secrecy options chosen per kind of vote, and
+# polls on a forum subject are later builds (separation-of-powers § 7u, § 7v).
+title: The Votes Act
+instrument: structural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/votes.md
+    - docs/slates/society/separation-of-powers-slate.md § 7u, § 7v
+    - MR !774
+articles:
+  - id: "1"
+    title: Definitions
+    provisions:
+      - id: "1.1"
+        text: >-
+          A vote is a question put to the members with two to six answers. A
+          ballot is one account's answer. A poll is a vote a host asks; a jury
+          poll is a vote the court asks.
+        cites: [court-act/4.5]
+        deliberation: [Vote.ts VOTE_MIN_ANSWERS / VOTE_MAX_ANSWERS]
+  - id: "2"
+    title: Ballots
+    provisions:
+      - id: "2.1"
+        text: >-
+          Each account casts one ballot on a vote, from whichever of its
+          characters it chooses, and may change it until the vote closes. A
+          guest casts none.
+        enforcement: wall
+        deliberation: [VoteLogic.vote — poll-needs-account; Ballot unique (vote, voter); D29]
+      - id: "2.2"
+        text: >-
+          Every vote is secret: nothing shows who voted how. When a vote is
+          closed, only its totals are kept, and the ballots are destroyed.
+        enforcement: wall
+        deliberation: [VoteLogic.open vote.secret; end / endFor; votes.md § Retention]
+  - id: "3"
+    title: Asking and ending
+    provisions:
+      - id: "3.1"
+        text: >-
+          Only the host of a show on the air may ask a poll, and not while
+          silenced. Only the one who asked a poll may end it.
+        enforcement: wall
+        deliberation: [VoteLogic.ask — poll-not-host, expressionRefusal; end — poll-not-yours]
+      - id: "3.2"
+        text: >-
+          The court asks a jury poll when a case is contested, and it ends only
+          with its case.
+        enforcement: wall
+        cites: [court-act/4.5]
+        deliberation: [VoteLogic.end — poll-the-courts]
+      - id: "3.3"
+        text: >-
+          A poll's totals are shown while it is open. A jury poll's are hidden
+          until it closes.
+        enforcement: wall
+        deliberation: [tallyWhileOpen]
