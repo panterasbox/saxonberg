@@ -51,6 +51,22 @@ A `Discipline` (`lib/advancement/Discipline.ts`) is a **pure-data leaf
 (`skill | knowledge | conditioning` — the procedural / conceptual / bodily
 split), the three typed edge lists, and `conferrals`.
 
+⭐ **Read raw, so the catalogue applies the class's defaults itself.** A
+row with no `channel` is a skill (`DEFAULT_CHANNEL`, !782 — the agent-rows
+`--fix` had cut `channel: skill` from 87 rows as the class default, and
+every one vanished from `competence`), empty edge lists read as `[]`, and
+**abstract rows are skipped**: two kinds carry family lines —
+`/platform/idea/Discipline/kind/knowledge` (`channel: knowledge`, the
+ISCED-F fields the practised skills hang under) and arcana's
+`/system/arcana/idea/Discipline/kind/magic` (`iscedf: "0288"`, the 18 grid
+disciplines). A kind has no `key`. `lint:row-repeats` lists this
+catalogue in `RAW_READERS`, so `--fix` cannot cut a line it does not
+default (templates.md rule 11). ⚖ **No discipline changed pack** in the
+idea-rows build (2026-12-05): the platform's own verbs or rows exercise
+cooking, butchery, smithing, diving, medicine, mixology and ropework, and
+platform rows name bartending and retail sales as edges, and a missing
+discipline throws.
+
 **`key`, not templatePath, is the durable join.** Edges and Transcript rows
 reference a Discipline by its `key` (`'mixology'`), distinct from its
 templatePath — so re-pathing / re-parenting the Catalog (additive
@@ -684,6 +700,8 @@ read a ledger missing the row it was just told about.
 
 ## History
 
+- 2026-12-05 — idea rows: the catalogue skips kinds and applies its
+  defaults; the `knowledge` and `magic` kinds; no discipline moved pack.
 - 2026-11-09 — documents path identity: the discipline dictionary left
   the boot list; it loads on a character's first band read and a cold
   read throws. See git log for the `reqs/documents-path-identity` branch.

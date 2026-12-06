@@ -370,7 +370,13 @@ that is one mixin lookup answering no.
 ### τ = R·C
 
 - `C = mass × specificHeat` — `Tangible.getMass()` × the host's
-  `Material.getSpecificHeat()` (falling back to a dial). A `Bulkable`
+  `Material.getSpecificHeat()` (falling back to a dial). ⭐ A spirit's
+  figures are its STRENGTH's (idea-rows F1): a 40% spirit is ρ 948,
+  Cp 3,605 J/kg·K (mass-weighted mixing of ethanol 2,440 and water 4,186),
+  k 0.386 W/m·K (Filippov's rule), where every spirit used to carry pure
+  ethanol's — so a dram warms in the hand and chills on ice about half as
+  fast again. Cheese and butter carry their own composition's figures
+  (Choi & Okos), not milk's. A `Bulkable`
   vessel's `C` is its **contents plus its own body** (more fluid → larger
   C → slower cooling). ⚠ Until the matter-model-overlaps drive it was the
   contents ALONE whenever there were any: a curing pot holding the first

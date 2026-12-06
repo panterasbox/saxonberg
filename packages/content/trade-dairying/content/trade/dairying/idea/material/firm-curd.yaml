@@ -11,8 +11,8 @@ data:
   keywords: [curd, "firm curd"]
   appearance: white, springy and close
   density: 1030
-  specificHeat: 3900
-  thermalConductivity: 0.5
+  specificHeat: 3250
+  thermalConductivity: 0.42
   electricalConductivity: 0.4
   nutrients: ["fat", "protein", "sugar", "water"]
   nutrientAmounts: { fat: 120000, protein: 110000, sugar: 15000, water: 700000 }

@@ -6,9 +6,9 @@
 # glass build's whole lesson, and it is pinned on the deposit, not prose.
 #
 # `cellSize: 10` matches the region so a cell means the same everywhere.
-class: /platform/idea/place/CartesianZone
+class: /platform/idea/zone/CartesianZone
 data:
   name: The Sand Pit
   cellSize: 10.0
-  address: terminus/rejection/sand-pit
+  _address: terminus/rejection/sand-pit
   deposit: /world/terminus/rejection/idea/deposit/sand-pit

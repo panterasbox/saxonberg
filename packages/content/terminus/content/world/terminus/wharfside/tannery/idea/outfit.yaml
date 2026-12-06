@@ -17,12 +17,9 @@
 # The chandler's seat two doors down has no requirement at all, which is
 # what makes the pair legible: one trade you can walk into and one you
 # have to have done.
-class: /platform/idea/Business
+extends: /world/terminus/idea/crown-outfit
 data:
   name: "the Wharfside tannery"
-  appointingAuthority:
-    kind: office
-    office: prime-minister
   call: rota
   positions:
     - key: tanner
@@ -33,7 +30,6 @@ data:
       # ⭐ A novice's hand. Not expertise — the trade's own Discipline at
       # its lowest real band, which is what *has done this before* means.
       requires: { discipline: leatherwork, band: novice }
-  rosterSlots: []
   banksAt: goodkin
   operatingLocations:
     - /world/terminus/wharfside/tannery/place/yard

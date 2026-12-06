@@ -31,7 +31,7 @@ import Casting from '../Casting';
 import Brick from '../Brick';
 import Floor from '../Floor';
 import Place from '../../../lib/stuff/Place';
-import FatOilWax from '../../idea/material/FatOilWax';
+import Lipid from '../../idea/material/Lipid';
 import type Material from '../../../lib/material/Material';
 import { Quantity } from '../../../lib/quantity';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
@@ -99,7 +99,7 @@ describe('a beeswax cake is a Casting, and melts', () => {
 
   it('⭐ held at the melting point and heated, the cake flows onto the floor', () => {
     const wax = makeStuffAtPath(() => {
-      const m = new FatOilWax();
+      const m = new Lipid();
       m.setName('beeswax');
       m.setDensity(Quantity.of(960, 'kg/m³'));
       m.setSpecificHeat(Quantity.of(3400, 'J/(kg·K)'));

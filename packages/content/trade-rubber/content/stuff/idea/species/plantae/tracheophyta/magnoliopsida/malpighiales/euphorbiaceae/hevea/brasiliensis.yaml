@@ -13,7 +13,7 @@
 # ⚠ Grain, not law: an author who plants a Hevea outdoors in a warm
 # realm gets a tree that runs whenever the weather is warm — the same
 # row, no code.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/plant
 data:
   binomial: Hevea brasiliensis
   commonNames: ["rubber tree", "hevea", "para rubber tree"]
@@ -22,15 +22,7 @@ data:
   body:
     add:
       - { module: /trade/rubber/body-modules/sapwood-hevea, as: [body.sapwood] }
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
-  _parentCladePath: /stuff/idea/species/plantae
-  _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: monoecious
-  reproductiveMode: sexual
   lifespanMax: 100
-  circadianBand: aperiodic
-  diet: photosynthesis
   longDescription: >-
     A slender, smooth-barked tree with glossy three-lobed leaves. Where the
     bark has been cut in a sloping line, a white milk wells up and runs.

@@ -402,9 +402,14 @@ exit.resolveDestination()` first.
 
 ### ⭐⭐ `conditional` — is this the KIND of way that closes?
 
-`Exit.isConditional()`, authored as `conditional: true` on the exit
-**kind** row (a ford is a ford wherever it is laid), projected onto
-`StoredEdge.conditional` and read by the router and the Cartographer.
+`Exit.isConditional()`, ⭐ **the class's fact** since idea-rows (D13):
+`static readonly conditional = true` on `FordExit`, `FerryExit`,
+`IceCrossingExit` and `SnowboundExit` (a ford is a ford wherever it is
+laid, so no kind row states it). `isConditional()` answers the instance's
+`_conditional` (a place-embedded edge may still state `conditional: true`
+on its spec) **or** the class static; the projection reads the static
+through the kind row's class, projects it onto `StoredEdge.conditional`,
+and the router and the Cartographer read that.
 
 ⚠ It does **not** say the way is shut right now — `isBlocked()` says
 that, and a conditional exit refreshes it at the traverse, which is
@@ -420,9 +425,9 @@ through the base shape, and **a second conditional class — a tidal
 causeway — then needs no kernel edit**. Every exit can answer *am I the
 kind that closes*; the honest answer for almost all of them is no.
 
-⚠ `lint:location-graph` enforces it **by shape**: a kind row whose
-class defines `refreshCrossing` (the conditional exits' shared protocol,
-called from their async `canTraverse`) must declare it.
+⚠ `lint:location-graph` enforces it **by shape**: a class that defines
+`refreshCrossing` (the conditional exits' shared protocol, called from
+their async `canTraverse`) must declare the static.
 Deliberately not *"extends `FordExit`"* — a kernel gate must not
 enumerate a pack's classes. The honest residue: a conditional class
 that closes by some other means plans with no caveat until the shape

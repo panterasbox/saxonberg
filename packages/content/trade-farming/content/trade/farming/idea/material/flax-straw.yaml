@@ -10,7 +10,7 @@
 # than by naming this row. ⭐ Which is what lets wool's scouring and
 # cotton's ginning arrive later as their own profiles over their own
 # materials, with the textile trade unchanged.
-class: /platform/idea/material/Fiber
+extends: /stuff/idea/material/kind/bast-fiber
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.1 }, mold: { perYear: 0.08 } }
@@ -19,11 +19,8 @@ data:
   keywords: [flax, straw, flax-straw, stems, haulm]
   appearance: stiff pale flax straw
   density: 400
-  thermalConductivity: 0.05
   hardness: 4
   toughness: 2
-  specificHeat: 1360
-  electricalConductivity: 1.0e-11
   # Very thirsty, which is exactly what makes retting work: the pit soaks
   # it and the water does the rest.
   waterAbsorptionCapacity: 60

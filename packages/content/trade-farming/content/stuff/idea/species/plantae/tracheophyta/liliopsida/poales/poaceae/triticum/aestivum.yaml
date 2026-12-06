@@ -15,17 +15,11 @@
 # where wheat struggles — which is why the poor ground on Heart's
 # Delight's upper bench grows one of them and the flats grow fruit.
 # Nobody authors that comparison; it falls out of three numbers.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/plant
 data:
   binomial: Triticum aestivum
   commonNames: ["wheat", "bread wheat", "corn"]
-  _parentCladePath: /stuff/idea/species/plantae
-  _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleStates: ["alive", "dead"]
-  reproductiveMode: sexual
   lifespanMax: 1
-  diet: none
   longDescription: >-
     Wheat in the ear, beardless and squarer than barley, standing stiff
     and going from green to gold from the bottom of the stem upward.
-  nameBanks: []

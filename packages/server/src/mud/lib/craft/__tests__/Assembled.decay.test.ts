@@ -11,7 +11,7 @@ import { withSaveMany } from '../../persistence/__tests__/pm-fake';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import Tool from '../../../platform/thing/Tool';
 import Assembly from '../../../platform/thing/Assembly';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../../material/Metal';
 import Wood from '../../../platform/idea/material/Wood';
 import TemplateApplier from '../../../platform/idea/TemplateApplier';
 import { Idea } from '../../stuff/Idea';

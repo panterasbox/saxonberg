@@ -604,7 +604,11 @@ ceiling. From those three everything else derives —
 
 - **heat** from the fuel's `heatOfCombustion` (a number authored on 26
   material rows and read by **nothing** before this) against the
-  vessel's ceiling;
+  vessel's ceiling; ⭐ whether a material is fuel at all is that figure,
+  never its class — a `Finish` with no heat is not fuel, a liqueur with
+  one is (idea-rows: varnish, oil paint, ink and the liqueurs gained
+  honest heats; ash moved off the fuel class to `Alkali` and does not
+  burn);
 - **duration** from the mass in the bed;
 - **completeness** as `clamp01(draught × airShare / completeAirShare)`,
   which is what makes the draught and the room's air *one lever seen from

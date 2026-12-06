@@ -198,10 +198,13 @@ archetype (counter · shelf · light · keeper) whose defaults
 `lib/retail/Stock.ts` (the mechanism; the instanceable twin is
 `/trade/shopkeeping/thing/Stock`) — one fixture that is the whole counter: a `Vessel`
 (container, holds the shelf goods) that composes `PricedOfferMixin`
-(prices), `AttendantMixin` (the storefront lease — instant/scrum for the
+(prices), `AttendantMixin` (the storefront lease — instant for the
 newcomer path, a closed counter refuses), and `ResettableMixin` (topped to
 par on the reset sweep). The `BankCounter` precedent (a Vessel that
-composes its capability).
+composes its capability). ⚠ A counter authors **no queue order**: the
+`discipline: scrum` line 41 counters carried was read by nothing and was
+deleted with its field in the idea-rows build (attendant.md); the queue is
+FIFO and presence-held.
 
 - **`stockLines`** — authored `{ itemTemplatePath, par, brandKey?, from?,
   pricing?, buys? }`; the offer key is the item template path.

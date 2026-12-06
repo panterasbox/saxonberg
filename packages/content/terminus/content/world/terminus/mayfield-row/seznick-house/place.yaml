@@ -13,11 +13,11 @@
 # ⚠ The filename is load-bearing: a zone row zones the directory that
 # shares its name, so this file zones `location/`, where the plan's rows
 # are. `pnpm lint:locations` refuses a zone row with nothing under it.
-class: /platform/idea/place/MintedZone
+class: /platform/idea/zone/MintedZone
 data:
   name: Seznick House units
   # Covered by a Locality, so a walk here files claims on your map
   # (navigation card review — a zone with no address wrote nothing).
-  address: terminus/mayfield-row/seznick-house
+  _address: terminus/mayfield-row/seznick-house
   cellSize: 3.0
   mintedBy: /world/terminus/mayfield-row/seznick-house/unit-programme

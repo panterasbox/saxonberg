@@ -163,7 +163,7 @@ beforeEach(() => {
   // Every dial falls back to its literal: the test pins the physics, not a
   // seeded settings row.
   vi.spyOn(AppApi, 'setting').mockReturnValue('');
-  installInMemoryStore([{ path: '/hill', class: '/platform/idea/place/CartesianZone', data: {} }]);
+  installInMemoryStore([{ path: '/hill', class: '/platform/idea/zone/CartesianZone', data: {} }]);
   installRootBiome();
   material(WATER, 'water', 1000);
 });

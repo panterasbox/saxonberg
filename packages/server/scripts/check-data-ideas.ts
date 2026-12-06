@@ -87,7 +87,7 @@ import {
  * 2026-11-17: Condition, CredentialWalletUpdate (WalletApp since aether-devices), Discipline, LocomotionMode,
  * Corpo, Spell, Modality, QuantityMarshaller, BodyPlan (kernel); Deposit
  * (ground), Lane and ServiceRoute (transport). `--report` lists them.
- * (SoundModality left the census in crowded-rooms W1: its gather now holds
+ * (HearingModality left the census in crowded-rooms W1: its gather now holds
  * the world still, an Api call.)
  */
 // aether-devices: +1, a STATED rise for the owner's eye — `App` (D2, D2a).

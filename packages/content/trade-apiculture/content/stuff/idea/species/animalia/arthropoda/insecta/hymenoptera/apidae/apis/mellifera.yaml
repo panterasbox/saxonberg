@@ -15,8 +15,12 @@
 # because a honeybee is a fact about the world and belongs in the commons;
 # (quarrying once shipped a clay pot the same way; since the ceramics
 # build a fired pot is the potter's, made by `shape`.)
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/animal
 data:
+  # An insect holds no body heat of its own (idea-rows D10: physiology is
+  # the species'). It extends the animal kind, not the arthropod one,
+  # because it does not rest standing in half-hour torpors.
+  thermalStrategy: ectotherm
   smells: [{ aroma: /base-library/aromas/animal/bee, strength: 3 }]
   binomial: Apis mellifera
   commonNames: ["bee", "honeybee", "bees"]
@@ -26,18 +30,16 @@ data:
     add:
       - { module: /trade/apiculture/body-modules/crop-bee, as: [body.torso.crop], at: body.torso }
   _bodyPlanPath: /stuff/idea/species/BodyPlan/insect
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
-  lifecycleStates: ["alive", "dead"]
   sexDeterminationSystem: haplodiploid
-  reproductiveMode: sexual
   # ⭐ **The QUEEN's lifespan**, because she is the one individual a
   # colony has. The row said 0–1 days, which is nothing's lifespan; a
   # worker lives about six weeks and is below the resolution anything in
   # this game acts at. Two to five years is the queen, and the colony's
-  # own continuity is the population record, not a lifespan.
-  lifespanMin: 720
-  lifespanMax: 1800
+  # own continuity is the population record, not a lifespan. ⚠ In YEARS,
+  # as every lifespan is (idea-rows F9): this said 720–1,800, the queen's
+  # span in days, so read as years she outlived the colony by centuries.
+  lifespanMin: 2
+  lifespanMax: 5
   # ⭐ How a colony takes being worked, floor to ceiling. A hive is never
   # as biddable as a dog and never as wild as an unhandled bull: worked
   # regularly and with smoke it settles, and left alone it goes back to
@@ -59,4 +61,3 @@ data:
   longDescription: >-
     A honeybee, furred and unbothered, working over a clover head with
     its back legs already loaded orange.
-  nameBanks: []

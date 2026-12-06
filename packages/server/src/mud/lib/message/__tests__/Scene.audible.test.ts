@@ -17,7 +17,7 @@ import { SensorMixin } from '../Sensor';
 import { ContainableMixin } from '../../spatial/Containable';
 import { ContainerMixin } from '../../spatial/Container';
 import Location from '../../place/Location';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import { Idea } from '../../stuff/Idea';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';

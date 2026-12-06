@@ -13,7 +13,7 @@
 # Slow, fussy and rare: it wants a wet, still, long-neglected food
 # (`awFloor: 0.95`, `muMaxPerHour: 0.35`, a high `infectiousDose`). When it
 # does arrive it is the worst thing in the roster.
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/infection
 data:
   name: botulism
   # ⭐⭐ The hydration drain, MOVED OUT OF CODE. It used to be

@@ -88,6 +88,13 @@ export interface HiringOrgRow {
   file: string;
   /** The row's effective `data`. */
   data: Record<string, unknown>;
+  /**
+   * ⭐ Is the house owned through a cap table (its class composes
+   * `CapTableMixin` — a `Company`)? Then its owners appoint when the row
+   * names no authority, which is the class's answer, not the row's
+   * (idea-rows D14: `Company.getAppointingAuthority`).
+   */
+  ownedByCapTable?: boolean;
 }
 
 /** One `ad` document, as shipped. */
@@ -172,7 +179,9 @@ export function hiringFindings(orgRows: readonly HiringOrgRow[], adRows: readonl
     if (members.length > 1) {
       say(row.file, `has ${String(members.length)} membership seats (${members.map((m) => m.key).join(', ')}) — a guild has one`);
     }
-    const authority = Authority.fromData(row.data.appointingAuthority ?? row.data.proprietorPath);
+    const authority =
+      Authority.fromData(row.data.appointingAuthority ?? row.data.proprietorPath) ??
+      (row.ownedByCapTable ? Authority.fromData({ kind: 'owners' }) : null);
     const personRun = authority !== null && authority.kind !== 'entity';
     const roster = Array.isArray(row.data.rosterSlots) ? (row.data.rosterSlots as Array<Record<string, unknown>>) : [];
     for (const seat of seats.values()) {
@@ -772,7 +781,13 @@ for (const row of parRows) {
 // 6/7 — hiring's agreements and stated modes.
 findings.push(
   ...hiringFindings(
-    rows.map((r) => ({ path: r.path, file: r.file, data: r.doc.data as Record<string, unknown> })),
+    rows.map((r) => ({
+      path: r.path,
+      file: r.file,
+      data: r.doc.data as Record<string, unknown>,
+      ownedByCapTable:
+        typeof r.doc.class === 'string' && composesMixin(r.doc.class, 'CapTableMixin', sources()),
+    })),
     shippedAds(),
   ),
 );

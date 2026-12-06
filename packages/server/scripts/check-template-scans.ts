@@ -34,6 +34,7 @@
 import { readFileSync } from "fs";
 import { relative, resolve } from "path";
 import { MUD, packSources, packSrcFiles } from "./pack-roots";
+import { RAW_READERS } from "./check-row-repeats";
 
 /** The table-enumerating reads. */
 export const SCAN =
@@ -46,6 +47,15 @@ export interface AllowEntry {
   count: number;
   /** Why a search is right here. */
   reason: string;
+  /**
+   * ⭐ What the site does with the rows it finds (idea-rows D2.3):
+   * `raw` — reads their `data:` straight off the table, so it never sees a
+   * class initializer (its classes and the defaults it applies are listed
+   * in `lint:row-repeats`' RAW_READERS, which must name this file);
+   * `hydrated` — stands each row up as a Stuff, which applies them;
+   * `tooling` — lists or installs rows and reads no field as a fact.
+   */
+  reads: "raw" | "hydrated" | "tooling";
 }
 
 const LAZY_DICT =
@@ -57,33 +67,33 @@ const TOOL = "author tooling — a scan is a tool's job";
  */
 export const ALLOWLIST: AllowEntry[] = [
   // ── the sanctioned index ──
-  { file: "packages/server/src/mud/platform/idea/LocationGraphRegistry.ts", count: 1, reason: "the location graph — the one index the world keeps of its own shape" },
+  { file: "packages/server/src/mud/platform/idea/LocationGraphRegistry.ts", count: 1, reads: "raw", reason: "the location graph — the one index the world keeps of its own shape" },
   // ── author tooling ──
-  { file: "packages/server/src/mud/platform/idea/cmd/shell/LsController.ts", count: 2, reason: TOOL },
-  { file: "packages/server/src/mud/platform/idea/cmd/shell/GrepController.ts", count: 1, reason: TOOL },
-  { file: "packages/server/src/mud/platform/idea/api/CmsLogic.ts", count: 1, reason: TOOL },
-  { file: "packages/server/src/mud/platform/idea/api/SandboxLogic.ts", count: 1, reason: TOOL },
-  { file: "packages/server/src/mud/lib/wiki/components/composition.ts", count: 1, reason: "the wiki composition page — " + TOOL },
+  { file: "packages/server/src/mud/platform/idea/cmd/shell/LsController.ts", count: 2, reads: "tooling", reason: TOOL },
+  { file: "packages/server/src/mud/platform/idea/cmd/shell/GrepController.ts", count: 1, reads: "tooling", reason: TOOL },
+  { file: "packages/server/src/mud/platform/idea/api/CmsLogic.ts", count: 1, reads: "tooling", reason: TOOL },
+  { file: "packages/server/src/mud/platform/idea/api/SandboxLogic.ts", count: 1, reads: "tooling", reason: TOOL },
+  { file: "packages/server/src/mud/lib/wiki/components/composition.ts", count: 1, reads: "tooling", reason: "the wiki composition page — " + TOOL },
   // ── the installer ──
-  { file: "packages/server/src/mud/platform/idea/api/TemplateLogic.ts", count: 1, reason: "the template installer — its one descendant read (`_descendantsOf`), shared by the folder/leaf validators and the mv/rm writes that moved here from the shell (controller-liquidity W3)" },
-  { file: "packages/server/src/backend/BootstrapManager.ts", count: 1, reason: "the boot sequencer expanding a prefix entry — boot itself, which lint:boot-entries holds" },
+  { file: "packages/server/src/mud/platform/idea/api/TemplateLogic.ts", count: 1, reads: "tooling", reason: "the template installer — its one descendant read (`_descendantsOf`), shared by the folder/leaf validators and the mv/rm writes that moved here from the shell (controller-liquidity W3)" },
+  { file: "packages/server/src/backend/BootstrapManager.ts", count: 1, reads: "tooling", reason: "the boot sequencer expanding a prefix entry — boot itself, which lint:boot-entries holds" },
   // ── lazy dictionaries ──
-  { file: "packages/server/src/mud/platform/idea/ReadingCatalogue.ts", count: 1, reason: LAZY_DICT },
-  { file: "packages/server/src/mud/platform/idea/SpellCatalogue.ts", count: 1, reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
-  { file: "packages/server/src/mud/platform/idea/DisciplineCatalogue.ts", count: 1, reason: LAZY_DICT },
-  { file: "packages/server/src/mud/platform/idea/CorpoCatalogue.ts", count: 2, reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
-  { file: "packages/server/src/mud/platform/idea/GovernmentCatalogue.ts", count: 1, reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
-  { file: "packages/server/src/mud/platform/idea/AddressRegistry.ts", count: 1, reason: LAZY_DICT },
-  { file: "packages/server/src/mud/platform/idea/MaterialCatalogue.ts", count: 1, reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
-  { file: "packages/server/src/mud/platform/idea/ConditionCatalogue.ts", count: 1, reason: "the roster warm a body awaits in onCreate (load-on-use W6) — every condition read on a body is sync" },
+  { file: "packages/server/src/mud/platform/idea/ReadingCatalogue.ts", count: 1, reads: "hydrated", reason: LAZY_DICT },
+  { file: "packages/server/src/mud/platform/idea/SpellCatalogue.ts", count: 1, reads: "raw", reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
+  { file: "packages/server/src/mud/platform/idea/DisciplineCatalogue.ts", count: 1, reads: "raw", reason: LAZY_DICT },
+  { file: "packages/server/src/mud/platform/idea/CorpoCatalogue.ts", count: 2, reads: "raw", reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
+  { file: "packages/server/src/mud/platform/idea/GovernmentCatalogue.ts", count: 1, reads: "raw", reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
+  { file: "packages/server/src/mud/platform/idea/AddressRegistry.ts", count: 1, reads: "hydrated", reason: LAZY_DICT },
+  { file: "packages/server/src/mud/platform/idea/MaterialCatalogue.ts", count: 1, reads: "hydrated", reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
+  { file: "packages/server/src/mud/platform/idea/ConditionCatalogue.ts", count: 1, reads: "hydrated", reason: "the roster warm a body awaits in onCreate (load-on-use W6) — every condition read on a body is sync" },
   // ── systems compiling their own index ──
-  { file: "packages/content/water/src/idea/WatercourseCatalogue.ts", count: 2, reason: "the water system compiling its own keyed index of its courses (and the localities draining to them) — once, lazily, never booted" },
-  { file: "packages/content/transport/src/idea/LaneCatalogue.ts", count: 2, reason: "the transport system compiling its own index of its lanes and service routes, under its own namespace — once, lazily" },
-  { file: "packages/content/energy/src/idea/GridCatalogue.ts", count: 1, reason: "the energy system compiling its own feeder reachability, under its own namespace — once, lazily" },
-  { file: "packages/server/src/mud/lib/expanse/Expanse.ts", count: 1, reason: "a sea compiling its own nodes and bands — the rows under its own extent, which it owns (Expanse.compile)" },
+  { file: "packages/content/water/src/idea/WatercourseCatalogue.ts", count: 2, reads: "raw", reason: "the water system compiling its own keyed index of its courses (and the localities draining to them) — once, lazily, never booted" },
+  { file: "packages/content/transport/src/idea/LaneCatalogue.ts", count: 2, reads: "raw", reason: "the transport system compiling its own index of its lanes and service routes, under its own namespace — once, lazily" },
+  { file: "packages/content/energy/src/idea/GridCatalogue.ts", count: 1, reads: "raw", reason: "the energy system compiling its own feeder reachability, under its own namespace — once, lazily" },
+  { file: "packages/server/src/mud/lib/expanse/Expanse.ts", count: 1, reads: "hydrated", reason: "a sea compiling its own nodes and bands — the rows under its own extent, which it owns (Expanse.compile)" },
   // ── the wrong-way references the sweep flips ── (none left: controller-liquidity W9 — the smelt asks `Material.getCastTemplate()`)
   // ── the unobserved economy ──
-  { file: "packages/server/src/mud/platform/idea/api/ResidencyLogic.ts", count: 1, reason: "the residency spawn sweep's censusKey read — the unobserved economy's faucet, kept by the scan sweep (→ unobserved-economy-slate)" },
+  { file: "packages/server/src/mud/platform/idea/api/ResidencyLogic.ts", count: 1, reads: "hydrated", reason: "the residency spawn sweep's censusKey read — the unobserved economy's faucet, kept by the scan sweep (→ unobserved-economy-slate)" },
 ];
 
 /** ⚠ A fact about the past: the census the day the gate landed. */
@@ -151,6 +161,13 @@ export function check(sites: ScanSite[], allow: AllowEntry[] = ALLOWLIST): strin
     }
   }
   for (const e of allow) {
+    if (e.reads === "raw" && !RAW_READERS.some((r) => r.reader === e.file)) {
+      problems.push(
+        `${e.file}  reads rows raw, and lint:row-repeats' RAW_READERS does not ` +
+          `name it — say whose rows it reads and which class defaults it ` +
+          `applies itself, or the gate's --fix can cut a line it needs (!782)`,
+      );
+    }
     const n = byFile.get(e.file)?.length ?? 0;
     if (n < e.count) {
       problems.push(
@@ -166,7 +183,8 @@ function main(): void {
   const repoRoot = resolve(MUD, "../../../..");
   const sites = census(repoRoot);
   if (process.argv.includes("--report")) {
-    for (const s of sites) console.log(`${s.file}:${s.line}  ${s.method}`);
+    const verdict = new Map(ALLOWLIST.map((e) => [e.file, e.reads]));
+    for (const s of sites) console.log(`${s.file}:${s.line}  ${s.method}  ${verdict.get(s.file) ?? "?"}`);
     return;
   }
   const problems = check(sites);

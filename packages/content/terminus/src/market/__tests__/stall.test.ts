@@ -158,7 +158,6 @@ function stubSeeds(): void {
         const s = new Stock();
         s.stockLines = [];
         s.prices = {};
-        s.discipline = 'scrum';
         s.attendDurationMs = 0;
         s.staffingPolicy = 'self-service';
         s.serverPositionKeys = [];
@@ -223,7 +222,6 @@ describe('a player shop is a rented market stall', () => {
       const s = new MarketStalls();
       s.stockLines = [];
       s.prices = {};
-      s.discipline = 'scrum';
       s.attendDurationMs = 0;
       s.staffingPolicy = 'self-service';
       s.serverPositionKeys = [];

@@ -2,7 +2,7 @@
 # potash is gone into the lye. ⚠ No `potash` tag, so a hopper will not
 # leach it twice. `liming` because it is mostly lime, for the day a field
 # reads it.
-class: /platform/idea/material/SolidFuel
+class: /platform/idea/material/Alkali
 data:
   smells: [{ aroma: /base-library/aromas/smoke, strength: 3 }]
   name: spent ash

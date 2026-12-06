@@ -310,7 +310,7 @@ holds in the meantime.
 ### Deliberate v1 boundaries
 
 - **Acoustic / olfactory propagation is not concealment-gated.** The
-  `SoundModality` / `SmellModality` / `AudienceGather` walks still iterate
+  `HearingModality` / `SmellModality` / `AudienceGather` walks still iterate
   the viewer-blind physics seams — a concealed thing that makes a noise is
   a *hint channel*, not a leak. Cross-modal concealment (a silence
   discipline) is the reserved actor-face stealth consumer.

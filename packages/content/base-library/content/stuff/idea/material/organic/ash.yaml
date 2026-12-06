@@ -1,6 +1,6 @@
 # Wood ash — the mineral residue when a burn goes all the way through.
 # Worth something to a farmer (potash) and nothing to a smelter.
-class: /platform/idea/material/SolidFuel
+class: /platform/idea/material/Alkali
 data:
   smells: [{ aroma: /base-library/aromas/smoke, strength: 3 }]
   name: ash

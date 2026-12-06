@@ -16,12 +16,9 @@
 # ⚠ Wage 4 — under the tanner's 5 and the knacker's 6. Less unpleasant
 # work for less money, which is the market saying the same thing three
 # times in one district.
-class: /platform/idea/Business
+extends: /world/terminus/idea/crown-outfit
 data:
   name: "the Wharfside chandlery"
-  appointingAuthority:
-    kind: office
-    office: prime-minister
   call: rota
   positions:
     - key: chandler
@@ -29,7 +26,6 @@ data:
       label: at the dip-pot
       wageRate: 4
       purchases: true
-  rosterSlots: []
   banksAt: goodkin
   operatingLocations:
     - /world/terminus/wharfside/chandlery/place/floor

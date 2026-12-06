@@ -7,7 +7,5 @@ data:
   noiseLevel: loud
   bodyProfile: varied
   groundContact: none
-  requiresBodyPlanMode: []
-  requiresPosture: []
   costMultiplier: 0.4
   medium: air

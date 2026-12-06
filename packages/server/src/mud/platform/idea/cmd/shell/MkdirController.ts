@@ -3,7 +3,7 @@
  * or a source-tree directory.
  *
  * Templates: creates a `ZoneTemplate` at the resolved path via
- * `TemplateApi.saveTemplate` with class `/platform/idea/FolderZone`. The
+ * `TemplateApi.saveTemplate` with class `/platform/idea/zone/FolderZone`. The
  * folder/leaf invariant fires through the persistence chokepoint.
  * `FolderZone` is the generic Zone subclass for organizational tree
  * folders without spatial topology; sub-folders that need a

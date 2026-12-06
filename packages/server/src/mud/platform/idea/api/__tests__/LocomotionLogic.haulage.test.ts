@@ -11,7 +11,7 @@ import { MobileMixin } from '../../../../lib/spatial/Mobile';
 import { ContainableMixin } from '../../../../lib/spatial/Containable';
 import { HaulerMixin } from '../../../../lib/slot/Hauler';
 import { Idea } from '../../../../lib/stuff/Idea';
-import CartesianZone from '../../place/CartesianZone';
+import CartesianZone from '../../zone/CartesianZone';
 import Location from '../../../../lib/place/Location';
 import Exit from '../../../../lib/boundary/Exit';
 import { StuffApi } from '../../../../api/stuff';

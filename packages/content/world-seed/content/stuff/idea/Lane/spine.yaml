@@ -28,5 +28,3 @@ data:
   mode: wheeled
   seeds:
     - /world/terminus/wharfside/bank
-  edges: []
-  stops: []

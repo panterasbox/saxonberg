@@ -54,8 +54,8 @@ const MINTED = "/platform/place/Location";
 const MINTED_ROOM = "/platform/place/Room";
 /** The kernel's own spatial-zone classes — the roots of the walk below. */
 const ZONE_ROOTS = [
-  "/platform/idea/place/CartesianZone",
-  "/platform/idea/place/SphericalZone",
+  "/platform/idea/zone/CartesianZone",
+  "/platform/idea/zone/SphericalZone",
 ];
 
 /**
@@ -541,7 +541,7 @@ export function unplottedLocations(rows: readonly Row[]): string[] {
 /* ── zone-instancing D10: what content says about copies ─────────── */
 
 /** The kernel class every copied zone row's class is (or extends). */
-const MINTED_ZONE = "/platform/idea/place/MintedZone";
+const MINTED_ZONE = "/platform/idea/zone/MintedZone";
 /** The capability a warren composes to mint copies. */
 const ZONE_MINTING = "ZoneMintingMixin";
 

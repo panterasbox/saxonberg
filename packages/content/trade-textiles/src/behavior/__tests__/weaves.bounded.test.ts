@@ -181,7 +181,7 @@ describe('the mill has an input, and it is at the RAW end', () => {
       '/trade/textiles/thing/flax-bale',
     );
     expect(lines[0]!.par).toBeGreaterThan(0);
-    expect(STORE.data.prices).toEqual({}); // nothing is SOLD here
+    expect(STORE.data.prices ?? {}).toEqual({}); // nothing is SOLD here (the class's empty map)
     // ⚠ And it must not answer to `stock`, or a hand told to draw from
     // the input shelf finds the one it is meant to be filling.
     expect(STORE.data.primaryKeyword).not.toBe('stock');

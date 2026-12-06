@@ -12,8 +12,6 @@ data:
   keywords: [crib, "cocoon crib", bin, cocoons]
   register: definite
   longDescription: "A slatted bin by the basin, lined with sacking, for cocoons waiting to be reeled."
-  discipline: scrum
-  serverPositionKeys: []
   mass: 20
   businessPath: /world/terminus/wharfside/mill/idea/outfit
   stockLines:
@@ -21,4 +19,3 @@ data:
       # A bolt's worth (see the reeler's `stocks` batch).
       par: 160
       from: { supplier: /world/terminus/hearts-delight/silk-house/idea/outfit }
-  prices: {}

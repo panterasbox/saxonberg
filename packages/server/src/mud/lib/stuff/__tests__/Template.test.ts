@@ -80,7 +80,7 @@ describe('Template subclass dispatch (Phase Z2)', () => {
     installInMemoryStore([
       {
         path: '/narnia',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: { name: 'Narnia' },
       },
     ]);
@@ -89,7 +89,7 @@ describe('Template subclass dispatch (Phase Z2)', () => {
     expect(tpl).toBeInstanceOf(ZoneTemplate);
     expect(tpl).toBeInstanceOf(Template);
     expect(tpl).not.toBeInstanceOf(LeafTemplate);
-    expect(tpl!.class).toBe('/platform/idea/place/CartesianZone');
+    expect(tpl!.class).toBe('/platform/idea/zone/CartesianZone');
   });
 
   it('findByPath returns a LeafTemplate for non-folder-class docs', async () => {
@@ -118,7 +118,7 @@ describe('Template subclass dispatch (Phase Z2)', () => {
     const store = installInMemoryStore([
       {
         path: '/narnia',
-        class: '/platform/idea/place/SphericalZone',
+        class: '/platform/idea/zone/SphericalZone',
         data: {},
       },
       {
@@ -139,12 +139,12 @@ describe('Template subclass dispatch (Phase Z2)', () => {
     installInMemoryStore([
       {
         path: '/narnia',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: {},
       },
       {
         path: '/narnia/castle',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: {},
       },
       {

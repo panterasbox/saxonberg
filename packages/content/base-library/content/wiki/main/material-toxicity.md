@@ -19,7 +19,7 @@ material has it when every member does.
 
 ## Kinds that have it {#kinds}
 
-[[ToxicMetal]], [[ToxicAlloy]], [[Acid]], [[Lye]], [[Water]], [[Gas]], [[Food]], [[Oil]], [[PigmentPaint]]
+[[Metal]], [[Acid]], [[Alkali]], [[Water]], [[Gas]], [[Food]], [[Hydrocarbon]], [[Finish]]
 
 ## Materials that have it {#materials}
 

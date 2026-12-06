@@ -18,7 +18,7 @@ import Exit from '../Exit';
 import { ParcelApi } from '../../../api/parcel';
 import { StuffApi } from '../../../api/stuff';
 import { BoundaryApi } from '../../../api/boundary';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import Location from '../../place/Location';
 import Door from '../../../platform/thing/Door';
 import {

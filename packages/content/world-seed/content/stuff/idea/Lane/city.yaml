@@ -19,5 +19,3 @@ data:
   mode: walk
   seeds:
     - /world/terminus/goods-yards/yard
-  edges: []
-  stops: []

@@ -231,7 +231,7 @@ describe("general-store content integrity", () => {
       fileURLToPath(new URL("../../../terminus/content/world/terminus/", import.meta.url)),
       "general-store.yaml",
     );
-    expect(zone.class).toBe("/platform/idea/place/CartesianZone");
+    expect(zone.class).toBe("/platform/idea/zone/CartesianZone");
 
     const room = load(STORE_DIR, "shop-floor.yaml");
     // ⭐ Persistent (cleanliness D31): a kept place's floor outlives a restart;

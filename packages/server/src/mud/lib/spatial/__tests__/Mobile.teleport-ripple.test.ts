@@ -16,7 +16,7 @@ import { SlottedMixin } from '../../slot/Slotted';
 import { SlottableMixin } from '../../slot/Slottable';
 import { HaulerMixin } from '../../slot/Hauler';
 import { Idea } from '../../stuff/Idea';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import Location from '../../place/Location';
 import Exit from '../../boundary/Exit';
 import { StuffApi } from '../../../api/stuff';

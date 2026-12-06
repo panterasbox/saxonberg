@@ -1,7 +1,7 @@
 # Goat's milk — near the cow's in body, a little richer in fat, and with
 # the goaty edge the animal is famous for (dairy D3). The yields derive
 # from the numbers; the goat follows the cow's lactation (`hircus.yaml`).
-class: /platform/idea/material/Drink
+extends: /stuff/idea/material/kind/dairy
 data:
   smells: [{ aroma: /base-library/aromas/animal/goat, strength: 60 }]
   tastes: [{ type: sweet, amount: 40 }]
@@ -9,10 +9,8 @@ data:
   keywords: [milk, "goat's milk", goat-milk]
   appearance: white, thin, and faintly animal
   density: 1035
-  specificHeat: 3900
   thermalConductivity: 0.53
   electricalConductivity: 0.5
-  nutrients: ["fat", "protein", "sugar", "water"]
   nutrientAmounts: { fat: 41000, protein: 33000, sugar: 44000, water: 870000 }
   spoilActivationEnergy: 60000
   waterActivity: 0.99

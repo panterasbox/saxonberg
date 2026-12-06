@@ -12,7 +12,7 @@ import { installDirtKinds } from './soil-fixtures';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Garment from '../../../platform/thing/equipment/Garment';
 import Material from '../../material/Material';
-import Lye from '../../../platform/idea/material/Lye';
+import Alkali from '../../../platform/idea/material/Alkali';
 import Fiber from '../../../platform/idea/material/Fiber';
 import { Construction } from '../../material/Construction';
 import type { CleanserDescriptor } from '../Cleanser';
@@ -58,9 +58,9 @@ const spec = (over: Partial<WashSpec> = {}): WashSpec => ({
 
 let seq = 0;
 function material(name: string, tags: string[], corrosiveTo: string[] = []): Material {
-  // A caustic is a `Lye` (it has a corrosion list); cloth is a `Fiber`.
+  // A caustic is an `Alkali` (it has a corrosion list); cloth is a `Fiber`.
   const m: Material = corrosiveTo.length > 0
-    ? (() => { const l = makeStuff(() => new Lye()); l.setCorrosiveTo(corrosiveTo); return l; })()
+    ? (() => { const l = makeStuff(() => new Alkali()); l.setCorrosiveTo(corrosiveTo); return l; })()
     : makeStuff(() => new Fiber());
   m.setName(name);
   m.setTags(tags);

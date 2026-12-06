@@ -208,6 +208,20 @@ describe('PublisherMixin', () => {
     expect(org.getRealm()).toBe('ooc');
   });
 
+  it('⭐ the masthead and the help-wanted line both read the house’s one `name` (idea-rows D14)', () => {
+    // A house that used to say `label` says `name` now; there is no second
+    // field, so the byline and the hiring line can never disagree.
+    const org = makePressOffice();
+    org.setName('the Compact');
+    expect(org.getLabel()).toBe('the Compact');
+    expect(EmploymentApi.organizationLabel(org as unknown as Stuff)).toBe('the Compact');
+  });
+
+  it('an unnamed publisher’s masthead falls back to its path, never blank', () => {
+    const org = makePressOffice();
+    expect(org.getLabel()).toBe(PRESS);
+  });
+
   it('orders the visibility vocabulary most-public-first', () => {
     // Load-bearing: the narrowing clamp is a `max` over this ordinal, so
     // an inverted list would serve members-only releases publicly.

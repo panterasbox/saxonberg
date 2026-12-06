@@ -9,21 +9,19 @@
 # ⚠ Tagged `grain-new-make`, NOT `new-make` — the whiskey-aging profile
 # keys on `new-make`, and the grain line has its own aging profile. Share
 # the tag and a cask of grain spirit would mature into malt whisky.
-class: /platform/idea/material/Spirit
+extends: /trade/distilling/idea/material/kind/spirit
 data:
   smells: [{ aroma: /base-library/aromas/alcohol/spirit, strength: 800 }]
-  burning: [{ aroma: /base-library/aromas/smoke, strength: 3 }]
-  tastes: [{ type: bitter, amount: 0.01 }]
   name: grain spirit
   keywords: ["grain spirit", "grain new-make", grain, spirit]
   appearance: "a thin, water-clear spirit with little smell to it"
-  density: 930
-  # One serving, kg (the unit of its label and its dose): one 60 ml measure at 930 kg/m³.
-  servingKg: 0.0558
-  thermalConductivity: 0.17
-  specificHeat: 2400
+  density: 903
+  # One serving, kg (the unit of its label and its dose): one 60 ml measure at 903 kg/m³.
+  servingKg: 0.05418
+  thermalConductivity: 0.282
+  specificHeat: 3215
   toxicity:
-    - { type: alcohol, amount: 45 }
+    - { type: alcohol, amount: 30 }
   tags:
     ["liquid", "beverage", "drinkable", "alcoholic", "spirit", "grain-new-make"]
   autoignitionTemperature: 636

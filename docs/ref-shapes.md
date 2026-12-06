@@ -341,7 +341,7 @@ instrument read it — a claim about a thing that may since have broken).
 | `Tangible` | `_materialPath` (+ per-Detail `_detailMaterialPaths` map) | `getMaterial(detailKey?)` / `setMaterial(value, detailKey?)` |
 | `Organism` | `_speciesPath` | `getSpecies()` / `setSpecies(value)` |
 | `Species` | `_bodyPlanPath` | `getBodyPlan()` / `setBodyPlan(value)` / `getBodyPlanPath()` (raw — consumed by slot claims) |
-| `Species` | `_parentCladePath` | `getParentClade()` / `setParentClade(value)` |
+| `Species` | `kingdom` (stated on the species kinds; idea-rows retired `_parentCladePath`) | `getKingdom()` / `setKingdom(value)` / `getKingdomPath()` (raw) |
 | `Species` | `_defaultMaterialPath` | `getDefaultMaterial()` / `setDefaultMaterial(value)` |
 | `Mobile` | `_engagedModePath` (runtime-only) | `getEngagedMode()` / `setEngagedMode(value)` / `isEngagedIn(value)` |
 | `Drivable` | `_vehicularModePath` | `getVehicularMode()` / `setVehicularMode(value)` |

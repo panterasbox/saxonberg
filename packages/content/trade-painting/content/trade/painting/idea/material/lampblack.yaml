@@ -1,12 +1,10 @@
 # lampblack — soot: the black a flue sheds when it is swept, and the blackest, most covering pigment there is.
-class: /platform/idea/material/PigmentPaint
+extends: /trade/painting/idea/material/kind/pigment
 data:
   smells: [{ aroma: /base-library/aromas/smoke, strength: 10 }]
   name: lampblack
   keywords: [lampblack, soot, black, pigment]
   appearance: a soft, greasy black powder, light as smoke
   density: 1800
-  specificHeat: 800
-  thermalConductivity: 0.3
   tags: [granular, solid, pigment, black-pigment]
   pigment: { transmitR: 0.08, transmitG: 0.08, transmitB: 0.09, hidingPower: 1, lightfastness: 1 }

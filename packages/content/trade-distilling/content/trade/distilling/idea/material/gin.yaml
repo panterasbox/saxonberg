@@ -2,21 +2,12 @@
 # input slot matches (gin); the brand is the ROW's
 # (`brand`), never the material's. Distilling's, by the generic drain
 # rule: the trade whose PROCESS makes it ships it.
-class: /platform/idea/material/Spirit
+extends: /trade/distilling/idea/material/kind/spirit
 data:
   smells: [{ aroma: /base-library/aromas/wood/resin/juniper, strength: 800 }]
-  burning: [{ aroma: /base-library/aromas/smoke, strength: 3 }]
-  tastes: [{ type: bitter, amount: 0.01 }]
   name: house gin
   keywords: [house, gin]
   appearance: clear, juniper-scented gin
-  density: 940
-  # One serving, kg (the unit of its label and its dose): one 60 ml measure at 940 kg/m³.
-  servingKg: 0.0564
-  thermalConductivity: 0.17
-  specificHeat: 2400
-  toxicity:
-    - { type: alcohol, amount: 19 }
   tags: [liquid, beverage, drinkable, alcoholic, spirit, gin]
   # Flammable (P10): the combustion substrate reads these off the
   # material — a spilled, ignited spirit burns.

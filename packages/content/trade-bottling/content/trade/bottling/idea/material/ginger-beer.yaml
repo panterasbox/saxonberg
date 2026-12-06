@@ -1,5 +1,5 @@
 # Ginger beer — bottling's. `carbonated`: a drink built on it fizzes (the derived payload carries the tag).
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/spice/ginger, strength: 200 }]
   tastes: [{ type: sweet, amount: 90 }]

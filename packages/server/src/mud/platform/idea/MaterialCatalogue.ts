@@ -191,6 +191,7 @@ export default class MaterialCatalogue extends MaterialCatalogueBase {
     let stood = 0;
     const isMaterial = new Map<string, boolean>();
     for (const tpl of templates) {
+      if (tpl.abstract === true) continue; // a kind: never stood up (idea-rows D2.1)
       if (!isMaterial.has(tpl.class)) {
         isMaterial.set(tpl.class, await isMaterialClass(tpl.class));
       }

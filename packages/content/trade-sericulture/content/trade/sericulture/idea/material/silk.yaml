@@ -1,7 +1,7 @@
 # Silk — ⭐ degummed: the fibre itself, soft, white and lustrous, a protein
 # that takes a metal mordant directly and drinks a dye deeper than any
 # other fibre. What boiling raw silk in the piece leaves behind.
-class: /platform/idea/material/HideHorn
+class: /platform/idea/material/StructuralTissue
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.04 }, mold: { perYear: 0.05 } }

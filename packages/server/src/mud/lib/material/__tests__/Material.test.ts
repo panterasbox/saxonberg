@@ -2,8 +2,8 @@ import "../../../../test-bootstrap";
 import { describe, it, expect } from 'vitest';
 import Material from '../Material';
 import Food from '../../../platform/idea/material/Food';
-import FatOilWax from '../../../platform/idea/material/FatOilWax';
-import Metal from '../../../platform/idea/material/Metal';
+import Lipid from '../../../platform/idea/material/Lipid';
+import Metal from '../Metal';
 import { MixinApi } from '../../../api/mixin';
 import { Mixins } from '../../mixin';
 import { Quantity } from '../../quantity';
@@ -60,7 +60,7 @@ describe('Material', () => {
   });
 
   it('round-trips hardness and is strict on the MPa unit', () => {
-    const m = makeStuff(() => new FatOilWax());
+    const m = makeStuff(() => new Lipid());
     m.setHardness(Quantity.of(600, 'MPa'));
     expect(m.getHardness().rawValue()).toBe(600);
     expect(m.getHardness().unit).toBe('MPa');
@@ -70,7 +70,7 @@ describe('Material', () => {
   });
 
   it('round-trips toughness and is strict on the MJ/m³ unit', () => {
-    const m = makeStuff(() => new FatOilWax());
+    const m = makeStuff(() => new Lipid());
     m.setToughness(Quantity.of(200, 'MJ/m³'));
     expect(m.getToughness().rawValue()).toBe(200);
     expect(m.getToughness().unit).toBe('MJ/m³');
@@ -105,7 +105,7 @@ describe('Material', () => {
   });
 
   it('defaults hardness and toughness to zero Quantities', () => {
-    const m = makeStuff(() => new FatOilWax());
+    const m = makeStuff(() => new Lipid());
     expect(m.getHardness().rawValue()).toBe(0);
     expect(m.getHardness().unit).toBe('MPa');
     expect(m.getToughness().rawValue()).toBe(0);
@@ -116,15 +116,15 @@ describe('Material', () => {
     // Declarative marshaller binding (the density/specificHeat precedent);
     // the per-unit marshaller absorbs authoring shapes at the persistence
     // boundary. Assert the field→marshaller path is wired for both units.
-    expect(MixinApi.getAllFieldMarshallers(FatOilWax).hardness).toBeDefined();
-    expect(MixinApi.getAllFieldMarshallers(FatOilWax).toughness).toBeDefined();
-    expect(MixinApi.getAllFieldMarshallers(FatOilWax).hardness).not.toBe(
-      MixinApi.getAllFieldMarshallers(FatOilWax).toughness,
+    expect(MixinApi.getAllFieldMarshallers(Lipid).hardness).toBeDefined();
+    expect(MixinApi.getAllFieldMarshallers(Lipid).toughness).toBeDefined();
+    expect(MixinApi.getAllFieldMarshallers(Lipid).hardness).not.toBe(
+      MixinApi.getAllFieldMarshallers(Lipid).toughness,
     );
   });
 
   it('round-trips the fire / phase-change properties, strict on units', () => {
-    const m = makeStuff(() => new FatOilWax());
+    const m = makeStuff(() => new Lipid());
     m.setAutoignitionTemperature(Quantity.of(570, 'K'));
     m.setHeatOfCombustion(Quantity.of(16, 'MJ/kg'));
     m.setMeltingPoint(Quantity.of(1811, 'K'));
@@ -155,7 +155,7 @@ describe('Material', () => {
   });
 
   it('defaults the fire / phase-change properties to zero Quantities', () => {
-    const m = makeStuff(() => new FatOilWax());
+    const m = makeStuff(() => new Lipid());
     // An unauthored material never ignites, never melts.
     expect(m.getAutoignitionTemperature().rawValue()).toBe(0);
     expect(m.getAutoignitionTemperature().unit).toBe('K');
@@ -167,12 +167,12 @@ describe('Material', () => {
   });
 
   it('binds QuantityMarshaller paths for the fire / phase-change props', () => {
-    expect(MixinApi.getAllFieldMarshallers(FatOilWax).autoignitionTemperature).toBeDefined();
-    expect(MixinApi.getAllFieldMarshallers(FatOilWax).heatOfCombustion).toBeDefined();
-    expect(MixinApi.getAllFieldMarshallers(FatOilWax).meltingPoint).toBeDefined();
-    expect(MixinApi.getAllFieldMarshallers(FatOilWax).latentHeatOfFusion).toBeDefined();
-    expect(MixinApi.getAllFieldMarshallers(FatOilWax).boilingPoint).toBeDefined();
-    expect(MixinApi.getAllFieldMarshallers(FatOilWax).latentHeatOfVaporization).toBeDefined();
+    expect(MixinApi.getAllFieldMarshallers(Lipid).autoignitionTemperature).toBeDefined();
+    expect(MixinApi.getAllFieldMarshallers(Lipid).heatOfCombustion).toBeDefined();
+    expect(MixinApi.getAllFieldMarshallers(Lipid).meltingPoint).toBeDefined();
+    expect(MixinApi.getAllFieldMarshallers(Lipid).latentHeatOfFusion).toBeDefined();
+    expect(MixinApi.getAllFieldMarshallers(Lipid).boilingPoint).toBeDefined();
+    expect(MixinApi.getAllFieldMarshallers(Lipid).latentHeatOfVaporization).toBeDefined();
   });
 
   it('⭐ composes SingletonMixin and is NOT Propertied', () => {

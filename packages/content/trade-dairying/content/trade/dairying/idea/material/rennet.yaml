@@ -5,15 +5,13 @@
 # `transforms`), whatever the order of rennet and starter.
 #
 # Authors no spoilage constants: a salt extract keeps.
-class: /platform/idea/material/Food
+extends: /stuff/idea/material/kind/dairy
 data:
   smells: [{ aroma: /base-library/aromas/sour, strength: 300 }]
   name: rennet
   keywords: [rennet]
   appearance: clear and faintly brown
   density: 1050
-  specificHeat: 3900
-  thermalConductivity: 0.5
   electricalConductivity: 1.5
   nutrients: ["water"]
   nutrientAmounts: { water: 900000 }

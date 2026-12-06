@@ -1,0 +1,12 @@
+# ⭐ The DAIRY kind — a dairy liquid: milk, cream, whey and what a dairy pours (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 12 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/LiquidFood
+data:
+  electricalConductivity: 0.4
+  nutrients: ["fat", "protein", "sugar", "water"]
+  specificHeat: 3900
+  thermalConductivity: 0.5

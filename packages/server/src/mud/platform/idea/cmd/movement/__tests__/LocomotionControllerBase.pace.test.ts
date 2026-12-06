@@ -10,7 +10,7 @@ import "../../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import RunController from '../RunController';
 import GoController from '../GoController';
-import CartesianZone from '../../../place/CartesianZone';
+import CartesianZone from '../../../zone/CartesianZone';
 import Location from '../../../../../lib/place/Location';
 import Exit from '../../../../../lib/boundary/Exit';
 import { CommandGiverMixin } from '../../../../../lib/command/CommandGiver';

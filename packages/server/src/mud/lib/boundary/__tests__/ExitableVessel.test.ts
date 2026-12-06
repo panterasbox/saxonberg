@@ -3,7 +3,7 @@ import { StuffApi } from '../../../api/stuff';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import ExitableVessel from '../ExitableVessel';
 import Location from '../../place/Location';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import { ContainmentApi, ContainmentError } from '../../../api/containment';
 import { ContainerMixin } from '../../spatial/Container';
 import { ContainableMixin } from '../../spatial/Containable';

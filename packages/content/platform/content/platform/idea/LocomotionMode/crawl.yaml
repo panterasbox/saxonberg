@@ -10,6 +10,5 @@ data:
   noiseLevel: quiet
   bodyProfile: prone
   requiresBodyPlanMode: [crawl]
-  requiresPosture: []
   costMultiplier: 1.5
   medium: ground

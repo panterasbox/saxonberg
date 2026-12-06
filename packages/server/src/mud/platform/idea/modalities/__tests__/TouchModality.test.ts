@@ -4,7 +4,7 @@ import { TouchModality } from '../TouchModality';
 import { Touch } from '../../../../lib/perception/Touch';
 import { AtmosphericMixin } from '../../../../lib/biome/Atmospheric';
 import Location from '../../../../lib/place/Location';
-import CartesianZone from '../../place/CartesianZone';
+import CartesianZone from '../../zone/CartesianZone';
 import { StuffApi } from '../../../../api/stuff';
 import { PerceptionApi } from '../../../../api/perception';
 import { makeStuff } from '../../../../lib/security/__tests__/test-setup';

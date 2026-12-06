@@ -24,6 +24,4 @@ data:
     dyestuff is — what it buys is whether the colour is still there
     after four washes, and whether the next batch matches this one.
   requires: [recipe-knowledge]
-  specializes: []
   synergizes: [apothecary, appraisal]
-  conferrals: []

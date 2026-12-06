@@ -111,7 +111,7 @@ suite('the yard outfits you', () => {
   }, 60_000);
 
   it('⭐ and the farm knows WHERE it is', async () => {
-    // Without a zone `address:` this answers nothing — the address walk
+    // Without a zone `_address:` this answers nothing — the address walk
     // is what puts the campus on the map.
     //
     // ⚠ It was `analyze address` and is `trace address` now. The

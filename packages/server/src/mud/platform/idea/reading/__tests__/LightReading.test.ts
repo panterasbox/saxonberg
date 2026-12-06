@@ -1,7 +1,7 @@
 import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import LightReading from '../LightReading';
-import CartesianZone from '../../place/CartesianZone';
+import CartesianZone from '../../zone/CartesianZone';
 import Location from '../../../../lib/place/Location';
 import { AmbientLitMixin } from '../../../../lib/perception/AmbientLit';
 import { CommandGiverMixin } from '../../../../lib/command/CommandGiver';

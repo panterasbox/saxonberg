@@ -4,7 +4,6 @@
 class: /platform/idea/species/BodyPlan
 data:
   name: cetacean
-  slots: []
   defaultLocomotionMode: swim
   modules:
     - { module: /trade/fishing/body-modules/torso-cetacean, as: [body.torso] }

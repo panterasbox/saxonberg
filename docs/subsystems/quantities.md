@@ -309,7 +309,7 @@ implement decibel arithmetic correctly:
   corresponds to adding `10 * log10(factor)` to the dB value;
   `factor === 0` resolves to a practical -120 dB floor.
 
-The sound propagation walk in `SoundModality.signalAt` uses LINEAR
+The sound propagation walk in `HearingModality.signalAt` uses LINEAR
 amplitude internally (sums `10^(dB/10)` terms across contributing
 sources, applies the conduit transmissivity as a multiplier on the
 linear scale) and converts back to dB at the wrap step — the

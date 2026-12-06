@@ -5,21 +5,14 @@
 # ⭐ A coat is not a piece: its fuse reads this row's first kinetics change —
 # `rate.referenceK` fuses a wet coat, `scorchAboveK` runs it. The rung
 # names the glaze itself, so the spec stays valid and changes nothing.
-class: /platform/idea/material/PigmentPaint
+extends: /stuff/idea/material/kind/glaze
 data:
   smells: [{ aroma: /base-library/aromas/lye, strength: 30 }]
   name: ash glaze
   keywords: [glaze, ash]
   appearance: a runny green-brown ash glaze
-  density: 2500
-  specificHeat: 840
-  thermalConductivity: 1.0
-  electricalConductivity: 1.0e-9
-  hardness: 55
-  toughness: 3
   thermalExpansion: 5.0e-6
   laysCoat: true
-  coatWord: glazed
   kinetics:
     - key: fuse
       rate: { referenceK: 1500, zK: 30, fullDoseS: 1800 }
@@ -27,4 +20,3 @@ data:
       scorched: /stuff/idea/material/glaze/ash
       ladder:
         - { atDegree: 1, becomes: /stuff/idea/material/glaze/ash }
-  tags: ["glaze", "mineral", "vitreous"]

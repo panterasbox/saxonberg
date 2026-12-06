@@ -5,7 +5,7 @@
 # lets `measure strike` work standing in the yard. Its cells are 10 m,
 # the same grid the workings are cut on, so a bearing taken at the surface
 # and a heading driven below are in one coordinate system.
-class: /platform/idea/place/CartesianZone
+class: /platform/idea/zone/CartesianZone
 data:
   name: the pithead
   cellSize: 10.0

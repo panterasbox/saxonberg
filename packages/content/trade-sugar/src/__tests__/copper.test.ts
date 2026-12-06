@@ -10,7 +10,7 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach } from 'vitest';
 import Material from '@saxonberg/server/mud/lib/material/Material';
-import Lye from '@saxonberg/server/mud/platform/idea/material/Lye';
+import Alkali from '@saxonberg/server/mud/platform/idea/material/Alkali';
 import SolidFood from '@saxonberg/server/mud/platform/idea/material/SolidFood';
 import Syrup from '@saxonberg/server/mud/platform/idea/material/Syrup';
 import Water from '@saxonberg/server/mud/platform/idea/material/Water';
@@ -83,7 +83,7 @@ describe('the sugar copper', () => {
       });
     });
     material(() => new Syrup(), '/trade/sugar/idea/material/skimmings', () => undefined);
-    quicklime = material(() => new Lye(), '/stuff/idea/material/caustic/quicklime', () => undefined);
+    quicklime = material(() => new Alkali(), '/stuff/idea/material/caustic/quicklime', () => undefined);
   });
 
   it('⭐ a block dissolves into the water: raw liquor, of the strength you made it', async () => {

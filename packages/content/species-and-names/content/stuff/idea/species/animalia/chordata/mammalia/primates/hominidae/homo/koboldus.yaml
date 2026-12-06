@@ -6,20 +6,7 @@ extends: /stuff/idea/species/kind/hominid
 data:
   illustration: species/koboldus.png
   binomial: Homo koboldus
-  sentient: true
   commonNames: ["kobold"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/biped
-  # Fisticuffs (the bar-fight build): the humanoid innate — a
-  # mass-scaled blunt fist, so a disarmed or unarmed person can still
-  # brawl and a heavier build hits harder. Rides the same
-  # materials-response funnel as any blunt blow.
-  naturalAttacks:
-    - key: fist
-      channel: blunt
-      massScaled: true
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
-  innateMixins: ["CasterMixin"]
   vitalProfile:
     coreTemperature: { baseline: 306, survivableMin: 297, survivableMax: 314 }
     heartRate: { baseline: 90, survivableMin: 40, survivableMax: 240 }
@@ -31,12 +18,8 @@ data:
   # ABO allele frequencies (blood build D2) — fiction; the PATTERN is the lesson.
   bloodGroups:
     alleles: { A: 0.3, B: 0.4, O: 0.3 }
-  lifecycleStates: ["alive", "dead", "undead"]
-  sexDeterminationSystem: dioecious
-  reproductiveMode: sexual
   lifespanMax: 135
   circadianBand: nocturnal
-  diet: omnivore
   # ⭐ A nocturnal species that reads the dark ONE BAND BRIGHTER than a
   # human does: starlight alone is `pitch-black` to homo sapiens and
   # `very-dim` to a kobold, which is the difference between needing a

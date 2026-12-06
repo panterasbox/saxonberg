@@ -33,7 +33,7 @@ import { WearableMixin } from '../../slot/Wearable';
 import { SlottableMixin } from '../../slot/Slottable';
 import { ConstructedMixin } from '../../material/Constructed';
 import { Construction } from '../../material/Construction';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../../material/Metal';
 import { Quantity } from '../../quantity';
 import { Creature } from '../../creature/Creature';
 import Species from '../../../platform/idea/species/Species';

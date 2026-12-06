@@ -3,11 +3,10 @@
 # DisciplineCatalogue on first reach. No `conferrals`: the cast/spells verbs ride
 # CasterMixin; per-spell access is a band gate at cast time on BOTH of a
 # cell's axes (competence IS access).
-class: /platform/idea/Discipline
+extends: /system/arcana/idea/Discipline/kind/magic
 data:
   key: magic-destroy
   label: Destroy
-  iscedf: "0288"  # ISCED-F 2013 — Inter-disciplinary (an invented science)
   synergizes:
     - magic-fire
     - magic-water

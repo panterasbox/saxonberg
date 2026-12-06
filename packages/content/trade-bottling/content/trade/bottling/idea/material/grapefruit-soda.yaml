@@ -1,5 +1,5 @@
 # Grapefruit soda — bottling's. `carbonated`: a drink built on it fizzes (the derived payload carries the tag).
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/fruit/citrus, strength: 100 }]
   tastes: [{ type: sweet, amount: 90 }, { type: sour, amount: 3 }, { type: bitter, amount: 0.02 }]

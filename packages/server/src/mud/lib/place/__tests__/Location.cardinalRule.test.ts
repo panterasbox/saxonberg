@@ -78,7 +78,7 @@ describe('Location.addExit cardinal rule', () => {
     installInMemoryStore([
       {
         path: '/zone/a',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: {},
       },
     ]);
@@ -100,12 +100,12 @@ describe('Location.addExit cardinal rule', () => {
     installInMemoryStore([
       {
         path: '/zoneA',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: {},
       },
       {
         path: '/zoneB',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: {},
       },
     ]);
@@ -127,7 +127,7 @@ describe('Location.addExit cardinal rule', () => {
     installInMemoryStore([
       {
         path: '/zone/a',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: {},
       },
     ]);
@@ -149,12 +149,12 @@ describe('Location.addExit cardinal rule', () => {
     installInMemoryStore([
       {
         path: '/zoneA',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: {},
       },
       {
         path: '/zoneB',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: {},
       },
     ]);

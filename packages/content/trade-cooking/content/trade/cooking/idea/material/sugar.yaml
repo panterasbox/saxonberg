@@ -1,5 +1,5 @@
 # Sugar — the pantry's; the syrup's input (tag `sugar`).
-class: /platform/idea/material/Food
+class: /platform/idea/material/SolidFood
 data:
   name: sugar
   keywords: [sugar]

@@ -16,7 +16,7 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach } from 'vitest';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../Metal';
 import Food from '../../../platform/idea/material/Food';
 import type Material from '../Material';
 import Casting from '../../../platform/thing/Casting';

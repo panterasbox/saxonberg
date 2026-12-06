@@ -8,7 +8,6 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Organism } from '../../../lib/species/Organism';
 import type Clade from '../species/Clade';
-import type { CladeRank } from '../species/Clade';
 import type Species from '../species/Species';
 import type BodyPlan from '../species/BodyPlan';
 import type Material from '../../../lib/material/Material';
@@ -18,14 +17,10 @@ import { MixinApi } from '../../../api/mixin';
 import type { AnyConstructor } from '../../../api/mixin';
 import { Template } from '../../../lib/stuff/Template';
 import { StuffApi } from '../../../api/stuff';
+import { DEFAULT_VISION_PROFILE } from '../../../lib/perception/Light';
 import { TemplatePathPrefixes } from '../../../lib/paths';
 import type { NamePools } from '../../../lib/species/NameBank';
 import NameBankCatalogue from '../NameBankCatalogue';
-
-interface CladeShape {
-  getRank?(): CladeRank;
-  getName?(): string;
-}
 
 const SpeciesApiCallers = SecurityPolicies.FromModule('/api/species#SpeciesApi'
 );
@@ -106,25 +101,27 @@ export class SpeciesLogic extends ApiLogic {
     if (!MixinApi.isOrganism(actor)) return;
     const speciesPath = (actor as Stuff & Organism).getSpeciesPath();
     if (!speciesPath) return;
-    // Tolerant ensure: ancestor path segments without a seeded
-    // template (e.g. `/stuff/idea/species/animalia/chordata/mammalia` —
-    // folders without a Clade record) throw `singleton`; we
-    // continue so the kingdom walk's `findByTemplatePath`-null
-    // branch can surface the gap downstream when needed.
+    // Tolerant ensure: a cited row that is not there is skipped, so the
+    // `findByTemplatePath`-null branch downstream surfaces the gap (a
+    // species with no kingdom is not animate) rather than this throwing.
     const ensure = async (path: string): Promise<void> => {
       try {
         await StuffApi.singleton(path);
       } catch {
-        /* missing ancestor — skip */
+        /* missing row — skip */
       }
     };
     await ensure(speciesPath);
-    await Promise.all(Template.ancestorPaths(speciesPath).map(ensure));
 
     const species = StuffApi.findByTemplatePath<Species>(speciesPath);
     if (!species) return;
+    // ⭐ The kingdom is the species' constituent (D8), not an ancestor
+    // folder: ensure the path it names.
+    const kingdomPath = species.getKingdomPath();
     const bodyPlanPath = species.getBodyPlanPath();
-    if (bodyPlanPath) await ensure(bodyPlanPath);
+    await Promise.all(
+      [kingdomPath, bodyPlanPath].filter((p): p is string => !!p).map(ensure),
+    );
   }
 
   /** See {@link SpeciesApi.buildDossier}. */
@@ -157,10 +154,17 @@ export class SpeciesLogic extends ApiLogic {
     if (circadian) bio.push({ label: 'Active', value: circadian });
     const diet = species.getDiet();
     if (diet) bio.push({ label: 'Diet', value: diet });
-    const vision = species.getVisionProfile();
+    // ⭐ An animal that authors no sense has the modality's default one,
+    // as perception reads it (`VisionModality.viewerVisionProfile`,
+    // Olfactory's `normal` acuity) — so the dossier shows the EFFECTIVE
+    // sense, never only a row that restated the default (idea-rows W6).
+    const perceives = species.getKingdom()?.getName() === 'Animalia';
+    const vision =
+      species.getVisionProfile() ?? (perceives ? DEFAULT_VISION_PROFILE : null);
     if (vision) bio.push({ label: 'Vision', value: describeVision(vision) });
-    const olfactory = species.getOlfactoryProfile();
-    if (olfactory) bio.push({ label: 'Smell', value: `${olfactory.acuity} acuity` });
+    const acuity =
+      species.getOlfactoryProfile()?.acuity ?? (perceives ? DEFAULT_OLFACTORY_ACUITY : null);
+    if (acuity) bio.push({ label: 'Smell', value: `${acuity} acuity` });
     const sex = species.getSexDeterminationSystem();
     const repro = species.getReproductiveMode();
     const sexParts = [sex ? sex.toUpperCase() : null, repro].filter(Boolean);
@@ -262,30 +266,19 @@ export class SpeciesLogic extends ApiLogic {
 }
 
 /**
- * Walk the species' template-path ancestors and return the first Clade
- * whose `rank === 'kingdom'`. Returns `null` if no kingdom Clade is
- * found in the chain. Module-private — shared by `getKingdom`,
- * and `isAnimate` so there are no intra-singleton self-calls.
+ * The kingdom Clade a body's species names (`Species.kingdom`, inherited
+ * from its family kind — idea-rows D8). `null` when the body has no species
+ * or the species names none. Module-private — shared by `getKingdom` and
+ * `isAnimate` so there are no intra-singleton self-calls.
  */
 function resolveKingdom(o: Stuff & Organism): Clade | null {
-  const species = o.getSpecies();
-  if (!species) return null;
-  const speciesPath = species.getTemplatePath();
-  if (!speciesPath) return null;
-  for (const ancestor of Template.ancestorPaths(speciesPath)) {
-    const stuff = StuffApi.findByTemplatePath<Stuff>(ancestor);
-    if (!stuff) continue;
-    // Duck-type: the ancestor at this path is only a Clade if the
-    // singleton at that path actually carries `getRank()`. Avoids
-    // an `instanceof` import cycle.
-    const candidate = stuff as unknown as CladeShape;
-    if (typeof candidate.getRank !== 'function') continue;
-    if (candidate.getRank() === 'kingdom') return stuff as unknown as Clade;
-  }
-  return null;
+  return o.getSpecies()?.getKingdom() ?? null;
 }
 
 // --- dossier derivation helpers -------------------------------------------
+
+/** Olfactory's reading of a nose with no profile (`profile?.acuity ?? 'normal'`). */
+const DEFAULT_OLFACTORY_ACUITY = 'normal';
 
 const LINNAEAN_RANKS = ['Kingdom', 'Phylum', 'Class', 'Order', 'Family', 'Genus'];
 

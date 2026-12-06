@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach  } from 'vitest';
 import OpenController from '../OpenController';
 import CloseController from '../CloseController';
 import GoController from '../../movement/GoController';
-import CartesianZone from '../../../place/CartesianZone';
+import CartesianZone from '../../../zone/CartesianZone';
 import Location from '../../../../../lib/place/Location';
 import Door from '../../../../thing/Door';
 import { ContainmentApi } from '../../../../../api/containment';

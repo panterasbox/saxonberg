@@ -13,7 +13,6 @@ data:
     A long counter worn pale in the middle, a beam scale at one end and a ledger at the other, with a chalked board of prices on the wall behind it.
   _materialPath: /stuff/idea/material/wood/oak
   mass: 70
-  discipline: scrum
   serverPositionKeys: [chandler]
   businessPath: /world/terminus/harbor/chandler/idea/business
   stockLines:

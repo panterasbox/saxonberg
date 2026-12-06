@@ -294,7 +294,7 @@ error messages, stamina deduction, billing-style accounting.
 The multi-perceiver harness (layer 2) has a **push** variant for
 one-shot sounds. Steady-state object sound already shipped —
 `SoundSourceMixin` carries a stored dB level and the
-`SoundModality.walkAt` field read gathers it *into* a scope on `listen`
+`HearingModality.walkAt` field read gathers it *into* a scope on `listen`
 (a pull). The discrete-event seam is the inversion: a whistle blast, a
 bell, an alarm arrives **unbidden** in the source room and adjacent
 rooms, attenuated and directional, blocked by closed doors.
@@ -319,7 +319,7 @@ rooms, attenuated and directional, blocked by closed doors.
   reads the level that reached it.
 - **`AudienceGather.gather(sourceLoc, sourceDb)`**
   (`lib/perception/AudienceGather.ts`) is the walk — the push-side fork
-  of `SoundModality.walkAt`. It reuses the shipped acoustic graph
+  of `HearingModality.walkAt`. It reuses the shipped acoustic graph
   verbatim: `MAX_HOPS` + cycle guard, vacuum block, the doored-boundary
   `SoundConduit.transmissivity` branch (a closed `Door` returns 0 and
   short-circuits), doorless-exit traversal, and linear-dB attenuation
@@ -563,7 +563,7 @@ What the room reads for everyone may never change the world, or the world
 comes to depend on who looked. Four walks open
 `ExecutionContextApi.holdWorldStill(walk)` for their own synchronous duration:
 the light walk (`VisionModality.walkLight`), the sound gather
-(`SoundModality.signalAt`), the smell fold (`SmellModality.signalAt`) and
+(`HearingModality.signalAt`), the smell fold (`SmellModality.signalAt`) and
 a live card's projection (`projectStuffInto`). A deliberate act — `look`
 at a thing, `get … from` — is NOT inside a hold and may still bring what it
 reads up to date.

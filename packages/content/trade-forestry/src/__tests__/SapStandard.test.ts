@@ -447,7 +447,7 @@ describe('⭐⭐ a maple on freeze–thaw (the climate build)', () => {
   /** A mature maple standing in a place at `latitude` and `elevationM`. */
   async function mapleAt(latitude: number, elevationM: number): Promise<SapStandard> {
     const { default: CartesianZone } = await import(
-      '@saxonberg/server/mud/platform/idea/place/CartesianZone'
+      '@saxonberg/server/mud/platform/idea/zone/CartesianZone'
     );
     const { default: Location } = await import(
       '@saxonberg/server/mud/lib/place/Location'

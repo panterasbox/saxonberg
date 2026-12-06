@@ -2,10 +2,8 @@
 # to vitrify. Still porous unless glazed; the body of most of a household's
 # crocks, jugs and bowls (ceramics S1). The second rung of a common clay's
 # heat history.
-class: /platform/idea/material/Ceramic
+extends: /stuff/idea/material/kind/fired-ceramic
 data:
-  # ⭐ Decomposition: frost spalls it — authorable as a state; not derived from a history yet.
-  degradation: { frost: {} }
   name: earthenware
   keywords: [earthenware, pottery, clay, fired]
   appearance: hard-fired buff-red earthenware
@@ -15,7 +13,6 @@ data:
   electricalConductivity: 1.0e-6
   waterAbsorptionCapacity: 8
   hardness: 60
-  toughness: 6
   # ⭐ Linear expansion, 1/K (ceramics M6): a glaze that shrinks more
   # than this on cooling crazes.
   thermalExpansion: 6.0e-06

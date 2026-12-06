@@ -3,15 +3,12 @@
 # channels, which is the worst brick for a wall and (roads-slate § 4) the
 # best for a road: the Dutch *klinker*. ⭐ A common clay's `scorched`
 # outcome — a peak too hot for the body (ceramics M1).
-class: /platform/idea/material/Ceramic
+extends: /stuff/idea/material/kind/fired-ceramic
 data:
-  # ⭐ Decomposition: frost spalls it — authorable as a state; not derived from a history yet.
-  degradation: { frost: {} }
   name: clinker
   keywords: [clinker, klinker, brick, vitrified, burnt]
   appearance: fused, blistered clinker, burnt nearly black at the edges
   density: 2350
-  specificHeat: 880
   thermalConductivity: 1.4
   electricalConductivity: 1.0e-7
   waterAbsorptionCapacity: 0.5

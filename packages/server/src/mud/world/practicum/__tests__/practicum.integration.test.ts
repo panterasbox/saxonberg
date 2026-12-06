@@ -22,7 +22,7 @@ import { readFileSync, readdirSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import YAML from "yaml";
-import CartesianZone from "../../../platform/idea/place/CartesianZone";
+import CartesianZone from "../../../platform/idea/zone/CartesianZone";
 import Location from "../../../lib/place/Location";
 import Wood from "../../../platform/idea/material/Wood";
 import Water from "../../../platform/idea/material/Water";

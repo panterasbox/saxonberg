@@ -5,7 +5,7 @@
 # bands — the painter's colic, which comes on under repeated small doses
 # (grinding white lead, painting with it bare-handed), then the acute
 # poisoning — on the one burden scalar. Pure poison.
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/toxin
 data:
   name: lead-poisoning
   # ⭐⭐ The cognitive tax, and it is the honest one: chronic lead
@@ -16,8 +16,6 @@ data:
     - { kind: expression, bands: 1 }
     # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
     - { kind: pain, perSeverity: 0.6, character: a griping ache, site: body.torso }
-  progression:
-    law: burden
   resolution:
     by: chelation
   observableSigns: [pallid, confused, aching]

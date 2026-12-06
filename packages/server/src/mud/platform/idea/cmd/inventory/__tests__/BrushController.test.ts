@@ -17,7 +17,7 @@ import Place from '../../../../../lib/stuff/Place';
 import Tool from '../../../../thing/Tool';
 import Furniture from '../../../../thing/Furniture';
 import Assembly from '../../../../thing/Assembly';
-import Metal from '../../../material/Metal';
+import Metal from '../../../../../lib/material/Metal';
 import TemplateApplier from '../../../TemplateApplier';
 import { CommandGiverMixin } from '../../../../../lib/command/CommandGiver';
 import { SensorMixin } from '../../../../../lib/message/Sensor';

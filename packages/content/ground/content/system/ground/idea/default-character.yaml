@@ -21,5 +21,3 @@
 class: /system/ground/idea/GroundCharacter
 data:
   name: the ordinary ground
-  pins: {}
-  bands: []

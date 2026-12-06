@@ -13,6 +13,7 @@ import {
   stampTemplatePathForTest,
 } from '../../lib/security/__tests__/test-setup';
 import type { Stuff } from '../../lib/stuff/Stuff';
+import { effectiveRow, inheritanceIndex } from '../../../../scripts/pack-roots';
 
 class TestCharacter extends Character {}
 
@@ -51,6 +52,7 @@ function setupAnimaliaCharacter(): TestCharacter {
     makeStuff(() => new Species()),
     '/stuff/idea/species/animalia/.../sapiens'
   );
+  sapiens.setKingdom('/stuff/idea/species/animalia');
   const character = makeStuff(() => new TestCharacter());
   character.setSpecies(sapiens);
   character.setLifecycleState('alive');
@@ -98,5 +100,34 @@ describe('requiresAnimate validator', () => {
     // No species set — getKingdom returns null → isAnimate false.
     const err = requiresAnimate(makeContext(character));
     expect(err).toBeDefined();
+  });
+
+  // ⭐⭐ idea-rows drive 0–1: the shipped shade sits at `/stuff/idea/species/
+  // shade`, outside every taxonomy folder, so the old folder walk found no
+  // kingdom and refused a dead player's shade `open`, `say` and `drink`.
+  // Its kingdom is now inherited (sapiens → hominid → mammal → animal).
+  function shippedShade(kingdom: string | null): TestCharacter {
+    const animalia = withTemplatePath(makeStuff(() => new Clade()), '/stuff/idea/species/animalia');
+    animalia.setName('Animalia');
+    animalia.setRank('kingdom');
+    const shade = withTemplatePath(makeStuff(() => new Species()), '/stuff/idea/species/shade');
+    shade.setKingdom(kingdom);
+    const character = makeStuff(() => new TestCharacter());
+    character.setSpecies(shade);
+    character.setLifecycleState('undead');
+    return character;
+  }
+
+  it('⭐⭐ a shade at its shipped path is animate — it may open a door', () => {
+    const idx = inheritanceIndex();
+    const row = effectiveRow('/stuff/idea/species/shade', idx.rows, idx.rules);
+    const kingdom = (row.data as { kingdom?: string }).kingdom ?? null;
+    expect(kingdom).toBe('/stuff/idea/species/animalia');
+    expect(requiresAnimate(makeContext(shippedShade(kingdom)))).toBeUndefined();
+  });
+
+  it('⭐ (B2) the same shade with its kingdom cleared is refused', () => {
+    const err = requiresAnimate(makeContext(shippedShade(null)));
+    expect(err).toMatch(/not currently animate/);
   });
 });

@@ -29,17 +29,48 @@ const SEEDS_DIRS = [
 const CMD_DIR = join(dirname(__filename), "../../../../../../content/platform/content/platform/cmd");
 
 interface DisciplineSeed {
-  class: string;
+  class?: string;
+  extends?: string;
+  abstract?: boolean;
   data?: Record<string, unknown>;
+}
+
+// A row's `extends:` path → its file. The members extend a kind
+// (`Discipline/kind/knowledge`, arcana's `Discipline/kind/magic` — idea-rows
+// W7/W8) and state no `class:` of their own, so the seed under test is the
+// EFFECTIVE row: the nearest stated class, the kind's data under the row's.
+const PACK_ROOTS: Array<[prefix: string, dir: string]> = [
+  ["/platform/", join(dirname(__filename), "../../../../../../content/platform/content/platform/")],
+  ["/system/arcana/", join(dirname(__filename), "../../../../../../content/arcana/content/system/arcana/")],
+];
+
+function rowAt(path: string): DisciplineSeed {
+  for (const [prefix, dir] of PACK_ROOTS) {
+    if (path.startsWith(prefix)) {
+      return YAML.parse(
+        readFileSync(join(dir, path.slice(prefix.length) + ".yaml"), "utf-8")
+      ) as DisciplineSeed;
+    }
+  }
+  throw new Error(`no pack root ships ${path}`);
+}
+
+function effective(seed: DisciplineSeed): DisciplineSeed {
+  if (!seed.extends) return seed;
+  const parent = effective(rowAt(seed.extends));
+  return {
+    class: seed.class ?? parent.class,
+    data: { ...(parent.data ?? {}), ...(seed.data ?? {}) },
+  };
 }
 
 function loadAll(): Map<string, DisciplineSeed["data"]> {
   const byKey = new Map<string, DisciplineSeed["data"]>();
   for (const dir of SEEDS_DIRS) for (const file of readdirSync(dir)) {
     if (!file.endsWith(".yaml")) continue;
-    const seed = YAML.parse(
-      readFileSync(join(dir, file), "utf-8")
-    ) as DisciplineSeed;
+    const seed = effective(
+      YAML.parse(readFileSync(join(dir, file), "utf-8")) as DisciplineSeed
+    );
     expect(seed.class, `${file} wrong class`).toBe("/platform/idea/Discipline");
     const key = seed.data?.key as string | undefined;
     expect(key, `${file} missing key`).toBeTruthy();

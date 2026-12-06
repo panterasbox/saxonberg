@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Rag from '@saxonberg/server/mud/platform/thing/Rag';
 import Material from '@saxonberg/server/mud/lib/material/Material';
 import Fiber from '@saxonberg/server/mud/platform/idea/material/Fiber';
-import CoatingOil from '@saxonberg/server/mud/platform/idea/material/CoatingOil';
+import Finish from '@saxonberg/server/mud/platform/idea/material/Finish';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
@@ -43,7 +43,7 @@ beforeEach(() => {
   now = WorldClockApi.getNow().rawValue();
   vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => Quantity.of(now, 's'));
   makeStuffAtPath(() => {
-    const m = new CoatingOil();
+    const m = new Finish();
     m.setName('linseed oil');
     m.setLaysCoat(true);
     m.setKinetics([{ key: 'set', sets: 'oxidation', order: 0, rate: [[293, 0.055]], exothermicJPerKg: 2.5e6 }]);

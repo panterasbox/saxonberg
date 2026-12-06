@@ -21,7 +21,7 @@
 # season, so a warm spell in November runs a maple too (it does). A sugar
 # build that wants only the spring run adds `daylightFrom`/`daylightTo` and
 # `rising: true`, which the kind still accepts.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/plant
 data:
   binomial: Acer saccharum
   commonNames: ["maple", "sugar maple", "hard maple"]
@@ -30,15 +30,7 @@ data:
   body:
     add:
       - { module: /trade/forestry/body-modules/sapwood-maple, as: [body.sapwood] }
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
-  _parentCladePath: /stuff/idea/species/plantae
-  _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: monoecious
-  reproductiveMode: sexual
   lifespanMax: 300
-  circadianBand: aperiodic
-  diet: photosynthesis
   longDescription: >-
     A broad-crowned maple with grey furrowed bark and big five-lobed
     leaves that go the colour of a fire in autumn.

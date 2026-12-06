@@ -68,8 +68,9 @@ const SEEDS = fileURLToPath(new URL("../../../world-seed/content", import.meta.u
 // The terminus rows are this pack's; the suburb's are hinkley-hills' (residences D18).
 const TERMINUS = fileURLToPath(new URL("../../content", import.meta.url));
 const HINKLEY = fileURLToPath(new URL("../../../hinkley-hills/content", import.meta.url));
-// The realm + city Locality rows are the platform pack's (content-packs wave 3).
-const PLATFORM = fileURLToPath(new URL("../../../platform/content", import.meta.url));
+// The realm + city Locality rows are this pack's, at their /platform paths
+// (idea-rows D16: a world without the terminus pack has no Terminus).
+const PLATFORM = fileURLToPath(new URL("../../content", import.meta.url));
 
 // The newbie-wilds content ships as a pack now; resolve its root as the
 // installer does (module resolution of the workspace package).

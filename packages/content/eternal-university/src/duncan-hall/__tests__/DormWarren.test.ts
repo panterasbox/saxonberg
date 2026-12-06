@@ -97,7 +97,7 @@ function seedDomain(): void {
   // row): its extent is the room's row.
   // ⭐ Each let unit is a copy of the unit's zone (zone-instancing D5),
   // named by the unit extent; its one room is keyed `<extent>/room`.
-  add(UNIT_ZONE, '/platform/idea/place/MintedZone', {
+  add(UNIT_ZONE, '/platform/idea/zone/MintedZone', {
     name: 'a dorm unit',
     cellSize: 3,
     mintedBy: DormWarren.PROGRAMME_PATH,

@@ -34,7 +34,7 @@
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import { Mixins } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
-import type MintedZone from '../../platform/idea/place/MintedZone';
+import type MintedZone from '../../platform/idea/zone/MintedZone';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
 import { ParcelApi } from '../../api/parcel';
@@ -44,7 +44,7 @@ import { DiagnosticApi } from '../../api/diagnostics';
 import type { CopyRoom } from './PlaceNode';
 
 /** The class every copied zone row's class is (or extends). */
-const MINTED_ZONE_CLASS = '/platform/idea/place/MintedZone';
+const MINTED_ZONE_CLASS = '/platform/idea/zone/MintedZone';
 
 /** How a warren names its copies (D1). Closed; read by `lint:locations`. */
 export const ZONE_NAMINGS = ['key', 'under-row'] as const;

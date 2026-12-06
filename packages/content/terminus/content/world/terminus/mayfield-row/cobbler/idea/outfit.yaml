@@ -5,12 +5,9 @@
 # mend is paid for (`compensation: per-settlement`, `order repair` pays
 # the hand one piece out of the house). Two places; the second is open,
 # and it asks for a novice's hand at leatherwork — practise, and apply.
-class: /platform/idea/Business
+extends: /world/terminus/idea/crown-outfit
 data:
   name: "the cobbler's"
-  appointingAuthority:
-    kind: office
-    office: prime-minister
   # Several hands may be on shift; the house takes turns.
   call: rota
   positions:

@@ -16,8 +16,9 @@
  * instead of pointing at its kingdom.
  *
  * v1 ships kingdom-rank Clades only (Animalia, Plantae, Fungi,
- * Constructa). Sub-clades, family ranks, and per-Clade defaults
- * (inheritable body plan) are deferred to follow-on builds.
+ * Constructa). A species names its kingdom by path (`Species.kingdom`,
+ * stated on the family kinds — idea-rows D8); the folder a species row
+ * sits in decides nothing. Sub-clades and family ranks are deferred.
  *
  * Singleton-by-templatePath: every `/stuff/idea/species/<kingdom>` template
  * resolves to the same instance via `StuffApi.singleton(path)`.
@@ -25,7 +26,6 @@
 
 import { Zone } from '../../../lib/zone/Zone';
 import { SingletonMixin } from '../../../lib/stuff/Singleton';
-import type Species from './Species';
 import type { VetoResult } from '../../../lib/errors';
 import type { FieldMeta } from '../../../lib/mixin';
 
@@ -77,14 +77,6 @@ export default class Clade extends SingletonMixin(Zone) {
    */
   protected rank: CladeRank = 'kingdom';
 
-  /**
-   * Runtime-only members: Species singletons that name this Clade as
-   * an ancestor in their template path. Populated as Species templates
-   * load and call `addSpecies`. Not persisted (the template tree is
-   * authoritative).
-   */
-  protected species: Set<Species> = new Set();
-
   static fieldMeta: FieldMeta = {
     name: { persistent: true },
     rank: { persistent: true },
@@ -93,18 +85,10 @@ export default class Clade extends SingletonMixin(Zone) {
   public getRank(): CladeRank { return this.rank; }
   public setRank(value: CladeRank): void { this.rank = value; }
 
-  public getSpecies(): ReadonlySet<Species> { return this.species; }
-
-  public addSpecies(s: Species): void { this.species.add(s); }
-
-  public removeSpecies(s: Species): boolean {
-    return this.species.delete(s);
-  }
-
   /**
-   * Clades are bootstrap-pinned singletons. `SpeciesApi.isAnimate` /
-   * `getKingdom` walk ancestor template paths via sync
-   * `findByTemplatePath` and assume the clade singletons stay live —
+   * Clades are pinned singletons. `SpeciesApi.isAnimate` / `getKingdom`
+   * resolve a species' `kingdom` path via sync `findByTemplatePath` and
+   * assume the clade singletons stay live —
    * destroying one mid-session would silently break every
    * `requiresAnimate`-gated verb. Refuse destruct unconditionally;
    * `forceDestruct` (admin-gated) is the escape hatch.

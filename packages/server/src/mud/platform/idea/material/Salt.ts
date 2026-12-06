@@ -2,9 +2,9 @@
  * Salt — an ionic compound — it dissolves, has a pH, crystallizes, melts and
  * boils.
  *
- * A KIND of material (material decomposition): what the substance is.
+ * A material CLASS (material decomposition): what the substance is.
  * Composes `Compound`, `Solution`, `Acidity`, `Solidity`, `Fusion`,
- * `Porosity`, `Volatility`. Consumers never narrow on a kind — they ask for
+ * `Porosity`, `Volatility`. Consumers never narrow on a material class — they ask for
  * a capability (`MixinApi.has<Capability>`).
  */
 import Mineral from "../../../lib/material/Mineral";

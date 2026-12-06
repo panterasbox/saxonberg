@@ -493,7 +493,7 @@ player sees what is there now. See
 [light.md § Two questions](./light.md).
 
 Seven concrete subclasses under `lib/perception/modalities/`:
-`VisionModality`, `SmellModality`, `SoundModality`, `TouchModality`,
+`VisionModality`, `SmellModality`, `HearingModality`, `TouchModality`,
 `TasteModality`, `VerbalESPModality`, `EmotiveESPModality`. Each
 has a row at `platform/content/platform/idea/modalities/<name>.yaml`;
 `PerceptionLogic.preloadModalities` walks the seven by name
@@ -785,7 +785,7 @@ The four contact-family verbs upgrade their bare forms:
   `Species.olfactoryProfile.acuity` threshold (keen:1 / normal:10
   / dull:100 / none:Infinity ppm), renders prose with source
   attribution.
-- Bare `listen` reads `SoundModality.soundAt`, gates on a default
+- Bare `listen` reads `HearingModality.soundAt`, gates on a default
   10 dB hearing threshold, renders prose with source attribution.
 - Bare `feel` prepends an ambient-temperature band line; targeted
   `feel <target>` with detailPath prepends per-detail temperature.
@@ -818,7 +818,7 @@ lib/perception/
 ├── modalities/
 │   ├── VisionModality.ts          Walk + static helpers (lightAt, bandAt, perceivedBand, canSee, shadowsAt)
 │   ├── SmellModality.ts           Walk + smellAt static
-│   ├── SoundModality.ts           Walk + soundAt static (dB arithmetic)
+│   ├── HearingModality.ts           Walk + soundAt static (dB arithmetic)
 │   ├── TouchModality.ts           signalAt (sync inline) + touchAt (async biome chain)
 │   ├── TasteModality.ts           (taste is contact authoring only)
 │   ├── VerbalESPModality.ts       (signalAt null v1)

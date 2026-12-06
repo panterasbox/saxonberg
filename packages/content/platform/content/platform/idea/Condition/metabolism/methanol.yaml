@@ -28,7 +28,7 @@
 # which this world already sells on every counter, and a medic prescribing
 # whiskey for a whiskey poisoning is a joke the fiction has not earned
 # yet. Deferred to the medical slate.
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/toxin
 data:
   name: methanol poisoning
   # Fluid loss, and the sight that goes first — the clinical signature
@@ -38,10 +38,6 @@ data:
     - { kind: expression, bands: 1 }
     # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
     - { kind: pain, perSeverity: 0.5, character: a pounding headache, site: body.head }
-  progression:
-    law: burden
-  resolution:
-    by: time
   observableSigns: [nauseous, dizzy, blurred-sighted]
   toxinBehavior:
     toxinType: methanol

@@ -744,7 +744,12 @@ Routing from the index was impossible until the stored edge carried
 `media`, `wheelPassable` and `conditional` (§ The collection): the
 projection could **cost** a wagon's route but not say whether a wagon
 may *take* it, which is why a lane used to be compiled by walking live
-exits one at a time.
+exits one at a time. ⭐ `conditional` is read off the exit kind's
+**class** (`static conditional`, true on the ford, ferry, ice and
+snowbound classes — boundary.md) as well as a place-embedded edge's own
+spec, because the projection has no instance to ask; the kind rows stopped
+stating it (idea-rows D13), and the stored edges are identical (577, 18
+conditional).
 
 ⚠⚠ **A flooded ford is now in the lane, and that is the design.** The
 old lane compile called `refreshCrossing()` by shape and skipped a

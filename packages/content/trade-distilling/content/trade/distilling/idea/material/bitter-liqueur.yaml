@@ -2,18 +2,17 @@
 # input slot matches (bitter-liqueur, amaro); the brand is the ROW's
 # (`brand`), never the material's. Distilling's, by the generic drain
 # rule: the trade whose PROCESS makes it ships it.
-class: /platform/idea/material/Drink
+extends: /trade/distilling/idea/material/kind/liqueur
 data:
-  smells: [{ aroma: /base-library/aromas/alcohol/spirit, strength: 300 }, { aroma: /base-library/aromas/herbal, strength: 300 }]
-  tastes: [{ type: sweet, amount: 100 }, { type: bitter, amount: 1 }]
   name: bitter liqueur
   keywords: [liqueur, bitter-liqueur, bitter]
   appearance: a dark, herbal bitter liqueur
-  density: 940
-  # One serving, kg (the unit of its label and its dose): one 30 ml measure at 940 kg/m³.
-  servingKg: 0.0282
-  thermalConductivity: 0.17
-  specificHeat: 2400
+  density: 1060
+  # One serving, kg (the unit of its label and its dose): one 30 ml measure at 1060 kg/m³.
+  servingKg: 0.0318
+  thermalConductivity: 0.4
+  specificHeat: 3300
   toxicity:
-    - { type: alcohol, amount: 12 }
+    - { type: alcohol, amount: 5.9 }
+  heatOfCombustion: 14
   tags: [liquid, beverage, drinkable, alcoholic, spirit, liqueur, bitter-liqueur, amaro]

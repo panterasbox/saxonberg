@@ -13,10 +13,9 @@
 # veterinary") is deliberately absent — advancement.md files the full
 # broad→narrow→detailed spine as deferred content, and `medicine` sets the
 # precedent of a leaf anchoring its own detailed code without one.
-class: /platform/idea/Discipline
+extends: /platform/idea/Discipline/kind/knowledge
 data:
   key: agriculture
-  channel: knowledge
   label: Agriculture
   iscedf: "081"  # ISCED-F 2013 narrow field, under 08
   description: ISCED-F narrow field. The impersonal taxonomy the growing and rearing trades hang under — soil, crop, herd and orchard.

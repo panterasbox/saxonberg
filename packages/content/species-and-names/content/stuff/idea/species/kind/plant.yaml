@@ -1,0 +1,18 @@
+# ⭐ The PLANT kind — what every plant is (idea-rows D8): of the kingdom
+# Plantae, alive or dead, rooted on the sessile plan, made of plant tissue,
+# fed by photosynthesis, with no daily rhythm, and bearing both sexes'
+# flowers on one plant unless its own row says otherwise (an ash, a willow,
+# hemp and yew are dioecious; a moss is hermaphroditic). A crop or a tree
+# extends it and states only what is its own.
+#
+# ABSTRACT: a kind, not a thing. Nothing clones it.
+abstract: true
+class: /platform/idea/species/Species
+data:
+  kingdom: /stuff/idea/species/plantae
+  lifecycleStates: ["alive", "dead"]
+  _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
+  _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
+  diet: photosynthesis
+  circadianBand: aperiodic
+  sexDeterminationSystem: monoecious

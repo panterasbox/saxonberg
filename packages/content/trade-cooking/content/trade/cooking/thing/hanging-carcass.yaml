@@ -18,8 +18,12 @@ data:
   # See `/stuff/thing/Corpse` — a body states what it is made of, since
   # its mass is stamped per-instance by the mint.
   _materialPath: /stuff/idea/material/tissue/flesh
-  _speciesPath: /stuff/idea/species/hog
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus
   lifecycleState: dead
+  # ⭐ Its own weight: a dressed hog hangs at about three quarters of its live
+  # 120 kg. A corpse seeds no mass from its species, and a carcass of 0 kg
+  # dresses out to nothing (found by the idea-rows drive, step 13).
+  mass: 90
   shortDescription: hog carcass on a hook
   keywords: [carcass, hog, pig, body, hook]
   longDescription: >-

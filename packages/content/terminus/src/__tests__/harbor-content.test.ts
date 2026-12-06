@@ -20,13 +20,24 @@ import YAML from 'yaml';
 
 const PACKS = fileURLToPath(new URL('../../../', import.meta.url));
 
-function rowAt(path: string): Record<string, unknown> {
+function rawRowAt(path: string): Record<string, unknown> {
   const rel = `${path.replace(/^\//, '')}.yaml`;
   for (const pack of readdirSync(PACKS)) {
     const file = join(PACKS, pack, 'content', rel);
     if (existsSync(file) && statSync(file).isFile()) return YAML.parse(readFileSync(file, 'utf8'));
   }
   throw new Error(`no row at ${path}`);
+}
+/** A row as the world reads it: its `extends:` chain merged (a crown house's authority is its kind's). */
+function rowAt(path: string): Record<string, unknown> {
+  const own = rawRowAt(path);
+  if (typeof own.extends !== 'string') return own;
+  const parent = rowAt(own.extends);
+  return {
+    ...parent,
+    ...own,
+    data: { ...((parent.data as object | undefined) ?? {}), ...((own.data as object | undefined) ?? {}) },
+  };
 }
 const data = (path: string) => rowAt(path).data as Record<string, unknown>;
 
@@ -121,7 +132,7 @@ describe('the line’s regulars (harbors A2)', () => {
       expect(d.extent).toBe(`${SHIPS}/${kind}`);
       expect(d.expanse).toBe('/stuff/idea/WaterExpanse/greywater');
       // ⭐ Her rooms are a copy her warren stands (zone-instancing D12).
-      expect(rowAt(`${SHIPS}/${kind}`).class).toBe('/platform/idea/place/MintedZone');
+      expect(rowAt(`${SHIPS}/${kind}`).class).toBe('/platform/idea/zone/MintedZone');
       expect((row.data as { warren?: string }).warren).toBe('/platform/idea/ShipWarren/authored');
       const deck = data(d.entrance) as { props: Array<string | { template: string; count?: number; as?: string; on?: string }>; exits: Record<string, { kind?: string }> };
       expect(deck.props).toContain(`${SHIPS}/${kind}/thing/helm`);
@@ -133,14 +144,16 @@ describe('the line’s regulars (harbors A2)', () => {
         positions: Array<{ key: string }>;
         rosterSlots: Array<{ positionKey: string; assignee: string; station: string }>;
         operatingLocations: string[];
-        startsShiftOnHire: boolean;
+        startsShiftOnHire?: boolean;
       };
       expect(company.positions.map((p) => p.key)).toContain('master');
       const slot = company.rosterSlots.find((s) => s.positionKey === 'master')!;
       expect(rowAt(slot.assignee).class).toBe('/platform/agent/Cast');
       expect(slot.station).toBe(d.entrance);
       expect(company.operatingLocations).toContain(d.entrance);
-      expect(company.startsShiftOnHire).toBe(true);
+      // A hire starts at once: every Company's, by its class (idea-rows D14).
+      expect(rowAt(d.house).class).toBe('/platform/idea/Company');
+      expect(company.startsShiftOnHire).toBeUndefined();
     }
   });
 
@@ -183,8 +196,9 @@ describe('the line’s regulars (harbors A2)', () => {
     // its sixty-four units, and held by nobody until a buyer founds it
     //; she flies the city's colors.
     expect(rowAt('/stuff/idea/Business/ship-company').class).toBe('/platform/idea/Company');
+    // Its owners appoint — every Company's rule, so the row states no authority (idea-rows D14).
+    expect(data('/stuff/idea/Business/ship-company').appointingAuthority).toBeUndefined();
     expect(data('/stuff/idea/Business/ship-company')).toMatchObject({
-      appointingAuthority: { kind: 'owners' },
       capTable: { units: 64, transfer: 'free', rows: [] },
     });
     const deck = data('/stuff/place/ship/smack/deck') as { props: Array<string | Record<string, string>> };
@@ -210,8 +224,8 @@ describe('the line’s regulars (harbors A2)', () => {
       expect(e).not.toHaveProperty('shares');
       expect(rowAt(e.owner).class).toBe('/platform/idea/Company');
       // Her company's table is the line's, whole; whoever holds a majority appoints her master.
+      expect(data(e.owner).appointingAuthority).toBeUndefined(); // the class's: its owners
       expect(data(e.owner)).toMatchObject({
-        appointingAuthority: { kind: 'owners' },
         capTable: { units: 64, transfer: 'free', rows: [{ holder: LINE, units: 64 }] },
       });
     }

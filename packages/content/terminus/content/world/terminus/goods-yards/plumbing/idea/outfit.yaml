@@ -1,11 +1,8 @@
 # The plumber's yard as a business (water-supply W5). The seat is open: a
 # player who can wipe a joint takes it. The counter sells to anybody.
-class: /platform/idea/Business
+extends: /world/terminus/idea/crown-outfit
 data:
   name: "the plumber's yard"
-  appointingAuthority:
-    kind: office
-    office: prime-minister
   positions:
     - key: plumber
       hiring: on-the-spot

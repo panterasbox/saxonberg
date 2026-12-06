@@ -1028,7 +1028,7 @@ export function AtmosphericMixin<
      * which is a shared change across all three modalities and is
      * deferred. What is NOT deferred is having one copy of it: this
      * method replaces three identical private `inlineAtmosphere`
-     * helpers (`SoundModality`, `SmellModality`, `AudienceGather`),
+     * helpers (`HearingModality`, `SmellModality`, `AudienceGather`),
      * where the v1 limitation was annotated "shared verbatim" in two
      * of them — a comment admitting the duplication while making
      * another copy of it.

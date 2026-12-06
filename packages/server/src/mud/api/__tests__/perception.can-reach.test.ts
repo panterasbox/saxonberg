@@ -24,7 +24,7 @@ import { ShadowApi } from '../shadow';
 import { MixinApi } from '../mixin';
 import Good from '../../lib/stuff/Good';
 import Door from '../../platform/thing/Door';
-import CartesianZone from '../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../platform/idea/zone/CartesianZone';
 import Location from '../../lib/place/Location';
 import { Idea } from '../../lib/stuff/Idea';
 import { Agent } from '../../lib/stuff/Agent';

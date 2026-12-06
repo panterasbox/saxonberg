@@ -49,7 +49,7 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     const row = yamlAt('terminus/content/stuff/idea/Business/bobalu-smallberries-productions.yaml');
     expect(row.class).toBe('/platform/idea/Business');
     const data = row.data as Record<string, unknown>;
-    expect(data.label).toBe('Bobalu Smallberries Productions');
+    expect(data.name).toBe('Bobalu Smallberries Productions');
     expect(data.appointingAuthority).toEqual({ kind: 'office', office: 'show-owner' });
     expect(data.realm ?? 'ooc').toBe('ooc');
     // No premises: a show moderator clocks on from anywhere (D11).

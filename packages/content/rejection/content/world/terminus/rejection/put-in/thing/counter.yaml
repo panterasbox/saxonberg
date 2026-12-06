@@ -22,7 +22,6 @@ data:
     A plank across two barrels in the mouth of the shed, with a price list chalked on the door behind it and paddles racked on the wall.
   _materialPath: /stuff/idea/material/wood/pine
   mass: 40
-  discipline: scrum
   serverPositionKeys: [keeper]
   businessPath: /world/terminus/rejection/put-in/idea/outfit
   stockLines:

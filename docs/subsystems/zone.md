@@ -12,8 +12,7 @@ never has:
 | class | where it actually lives |
 |---|---|
 | `Zone`, `SpatialZone` | `lib/zone/` (abstract) |
-| `CartesianZone`, `SphericalZone` | `platform/idea/place/` |
-| `FolderZone`, `WikiNamespaceZone`, `HomeZone` | `platform/idea/` |
+| `CartesianZone`, `SphericalZone`, `MintedZone`, `FolderZone`, `WikiNamespaceZone`, `WireZone`, `HomeZone` | `platform/idea/zone/` — one cluster since idea-rows (2026-12); three had sat under `idea/place/`, which read as a place. |
 | `Clade` | `platform/idea/species/` |
 
 ⭐ That is the `<root>/<branch>/` rule working exactly as written — **a
@@ -49,7 +48,7 @@ walk.** Every zone flavour inherits it: a `FolderZone` (`/wiki`), a
 |---|---|---|
 | `elevation`, `latitude`, `continentality`, `climateOffsetK` (+ `climateSite()`) | `SpatialZone` | geography is a fact about a **region in space**; a folder, a clade and a namespace root have no height and no latitude |
 | `wire` | `WireZone` (`/studio`; `HomeZone` → `/home`) | only the wire's namespace roots classify a path as wire |
-| `stocks`, `address`, `deposit`, … | `SpatialZone` | as below |
+| `stocks`, `_address`, `deposit`, … | `SpatialZone` | as below |
 
 ⚠ **Reversed in the climate build's review (2026-10-11).** `elevation`
 sat on `Zone` "deliberately", because `/world/terminus` — the city's
@@ -88,11 +87,11 @@ class that can mean something by it.**
                 /    |    \
                /     |     \
    SpatialZone    FolderZone   non-spatial Zone subclasses:
-   (lib/zone/)    (platform/     - WireZone  (platform/idea/)
-   /     \         idea/)          └ HomeZone  (platform/idea/)
+   (lib/zone/)    (platform/     - WireZone  (platform/idea/zone/)
+   /     \         idea/zone/)     └ HomeZone  (platform/idea/zone/)
   /       \         │            - Clade     (platform/idea/species/)
-CartesianZone  SphericalZone      WikiNamespaceZone (platform/idea/)
-(platform/idea/place/, both)
+CartesianZone  SphericalZone      WikiNamespaceZone (platform/idea/zone/)
+(platform/idea/zone/, both)
 ```
 
 - **`Zone`** — bare scope abstraction. Carries a name and the
@@ -100,7 +99,7 @@ CartesianZone  SphericalZone      WikiNamespaceZone (platform/idea/)
   `prototype instanceof Zone`). Subclasses participate
   automatically without editing a central allow-list.
 - **`SpatialZone`** — abstract intermediate: a REGION in space (the
-  region fields below, `address`, `horizon`). ⭐ Since the
+  region fields below, `_address`, `horizon`). ⭐ Since the
   maritime build it does **not** hold rooms: the location-aware surface
   (`addLocation`, `getLocations`, `removeLocation`, `contains`, the
   `canDestruct` veto) is **`LocationZoneMixin`** (`lib/zone/LocationZone.ts`),
@@ -292,7 +291,7 @@ only *which copies exist now* is runtime, and the location graph records
 them as they stand.
 
 **The zone ROW says it is copied, and by whom.** A copied zone's row is a
-`MintedZone` (`platform/idea/place/MintedZone.ts`, or a pack subclass —
+`MintedZone` (`platform/idea/zone/MintedZone.ts`, or a pack subclass —
 `ReachZone`, `SeaZone`) and authors `mintedBy:` naming the warren ROW that
 copies it. **The row's own instance holds no room** (`addLocation` throws
 *"a room joins a copy, never the row"*); a thing or idea filed under the row
@@ -439,13 +438,14 @@ forever and looks finished. It has now happened five times:
 | field | reader | how long it was dead |
 |---|---|---|
 | `stocks` / `favours` | the residency spawn sweep | until libations |
-| `address` | `AddressLogic`'s documented step 2 | never worked |
+| `address` (now `_address`) | `AddressLogic`'s documented step 2 | never worked |
 | `deposit` | `Working.getDeposit` | found by a live drive |
 | `groundCharacter` | `Field` + three farming verbs | found by a cold boot |
 | `celestialProfile`, `suppressesMagic` | `CelestialLogic`, `MagicLogic` | never worked |
 
 `SpatialZone`'s spatial fields (`stocks`, `favours`, `blessingOdds`,
-`address`, `deposit`, `groundCharacter`, `celestialProfile`,
+`_address` — the place branch's spelling since idea-rows, so a zone and a
+room declare an address one way — `deposit`, `groundCharacter`, `celestialProfile`,
 `suppressesMagic`) are declared **there** rather than on `Zone` for the
 reason the first two were: a `FolderZone` is a namespace root, and *"the
 street address of `/wiki`"* is not a question.

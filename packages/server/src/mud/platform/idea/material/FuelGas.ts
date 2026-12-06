@@ -2,8 +2,8 @@
  * FuelGas — a gas, or an airborne dust, that burns (coal gas, firedamp,
  * flour dust).
  *
- * A KIND of material (material decomposition): what the substance is.
- * Composes `Combustion`. Consumers never narrow on a kind — they ask for a
+ * A material CLASS (material decomposition): what the substance is.
+ * Composes `Combustion`. Consumers never narrow on a material class — they ask for a
  * capability (`MixinApi.has<Capability>`).
  */
 import Gas from "./Gas";

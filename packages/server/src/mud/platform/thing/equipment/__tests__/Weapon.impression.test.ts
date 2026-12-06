@@ -10,7 +10,7 @@ import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../../.
 import { installV1QuantityMarshallers } from '../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { Quantity } from '../../../../lib/quantity';
 import Weapon from '../Weapon';
-import Metal from '../../../idea/material/Metal';
+import Metal from '../../../../lib/material/Metal';
 
 describe('a weapon leaves a long impression', () => {
   it('carries its length; an unmeasured one reads as compact', () => {

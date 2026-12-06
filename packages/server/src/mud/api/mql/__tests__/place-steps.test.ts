@@ -10,7 +10,7 @@ import { StuffApi } from '../../stuff';
 import { MqlApi } from '../../mql';
 import { ContainmentApi } from '../../containment';
 import Location from '../../../lib/place/Location';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import { SensorMixin } from '../../../lib/message/Sensor';
 import { ContainableMixin } from '../../../lib/spatial/Containable';
 import { MobileMixin } from '../../../lib/spatial/Mobile';

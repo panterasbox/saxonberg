@@ -7,15 +7,12 @@
 #
 # Doulton's candle of the cholera years. ⚠ Unglazed by definition — a
 # glaze closes the pores, and a filter that holds water is a jar.
-class: /platform/idea/material/Ceramic
+extends: /stuff/idea/material/kind/fired-ceramic
 data:
-  # ⭐ Decomposition: frost spalls it — authorable as a state; not derived from a history yet.
-  degradation: { frost: {} }
   name: filter stoneware
   keywords: [stoneware, "filter stoneware", pottery, fired]
   appearance: fine, chalky buff stoneware, dry to the touch and faintly absorbent
   density: 1900
-  specificHeat: 880
   thermalConductivity: 0.9
   electricalConductivity: 1.0e-7
   # ⭐ The open porosity a filter needs: well over the 3 % at which a body
