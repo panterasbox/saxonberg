@@ -1,11 +1,13 @@
 /**
- * BroadcastMixin — the stream a played body is running (broadcast-ready D1).
+ * BroadcastMixin — the stream a person is running (broadcast-ready D1),
+ * kept by their Rodney app (broadcast W7, D45–D50).
  *
  * ⭐⭐ **The stream belongs to the streamer.** What used to be one
  * server-wide, in-memory `StreamState` singleton is now state on each
- * player's own character, saved by the persistence spine that already
- * saves them: five phases, a standby reason, three deadlines, a topic and
- * an agenda, the program the body runs (its pointer; the program holds the
+ * streamer's own installed Rodney (`RodneyApp`), saved on their line by the
+ * persistence spine that already saves them (the host's apps slice,
+ * `AetherHostMixin.captureSlice`): five phases, a standby reason, three deadlines, a topic and
+ * an agenda, the program the stream runs (its pointer; the program holds the
  * channels) and the hashes of the tokens they issued. A restart restores all of it; two streamers never move each
  * other.
  *
@@ -34,18 +36,19 @@
  * Away or Starting countdown that runs out changes nothing (fail closed —
  * only the streamer returns the desktop to the air).
  *
- * Composed on every `Avatar`. Nobody is *the* streamer (stream arrival):
- * `rodney` comes from an instrument (the Rodney app, a broadcast desk)
- * and is gated by the PROGRAM the body runs and its pen, not a role —
- * most bodies run none and read `offline` forever, as most never fill a
- * calendar.
+ * ⭐ **Composed on `RodneyApp` only** (the owner, 2026-12-06: *"at least
+ * the phone I can opt in and everyone else can ignore all this"*): a
+ * person who never installed Rodney composes none of this and stores no
+ * field of it. The app reaches its person through `getHost()` — the player
+ * id, the identity path it is saved under, the citizen's filter, the
+ * client facts and the `stream.state` push are all the HOST's. Nobody is
+ * *the* streamer (stream arrival): who may run `rodney` is the PROGRAM the
+ * stream runs and its pen, not a role. Uninstalling forgets all of it.
  */
 
-import type { MixinConstructor, FieldMeta } from '../mixin';
+import type { NestingConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
-import type { HasInteractive } from '../connection/HasInteractive';
-import type { ClientState } from '../connection/ClientState';
-import type { CommandContributions } from '../../api/command';
+import type { AetherHosted } from '../augmentation/AetherHosted';
 import type {
   StreamPhase,
   StreamReason,
@@ -159,9 +162,9 @@ export interface BroadcastHost {
   nameTopic(topic: string | null): void;
   planAgenda(items: string[]): void;
   advanceStreamAgenda(): BroadcastResult;
-  /** The path of the program this body runs (stream arrival D12), or null. */
+  /** The path of the program this stream runs (stream arrival D12), or null. */
   getStreamProgram(): string | null;
-  /** Point the body at a program — the program loads with it; a gone one clears. */
+  /** Point the stream at a program — the program loads with it; a gone one clears. */
   setStreamProgram(path: string | null): Promise<void>;
   steerRotation(action: 'pin' | 'skip' | 'clear', key: string | null): BroadcastResult;
   /** `rodney ticker <line>` / `--preset` / `--clear` — the streamer's own crawl lines. */
@@ -188,6 +191,19 @@ export interface BroadcastHost {
   holdAlerts(on: boolean): number;
   areAlertsHeld(): boolean;
   noteVerb(verb: string): void;
+  /**
+   * A client fact of the host moved (`setClientState` on the person): a
+   * show-relevant one (the foreground, the cockpit mode or layout)
+   * re-emits the show while a stream is up.
+   */
+  noteClientFact(key: string): void;
+  /** The streamer — the player id of the person whose line runs this. */
+  getStreamerId(): string | null;
+  /**
+   * Revoke both tokens (the OBS URL and the Stream Deck's) — at uninstall,
+   * when the app forgets everything it kept (broadcast G3).
+   */
+  forgetTokens(): Promise<void>;
   /** Re-emit the show: what the overlay shows beside it (its polls, the court it holds) moved. */
   republishShow(): void;
   getStreamTokenHash(scope: BroadcastTokenScope): string | null;
@@ -198,7 +214,7 @@ export interface BroadcastHost {
 }
 
 export function BroadcastMixin<
-  TBase extends MixinConstructor<HasInteractive & ClientState>,
+  TBase extends NestingConstructor<Stuff & AetherHosted>,
 >(Base: TBase) {
   class BroadcastMixin extends Base implements BroadcastHost {
     static _mixinName = 'BroadcastMixin';
@@ -218,19 +234,6 @@ export function BroadcastMixin<
       streamAlertsHeld: { persistent: true, runtimeState: true },
     };
 
-    /**
-     * ⭐ The body affords NOTHING (stream arrival D17): `rodney` and
-     * `program` come from instruments — the Rodney app on a phone you
-     * carry (`RodneyApp`), or a broadcast desk you stand at
-     * (`BroadcastDesk`). The body keeps the RUN, which is state; who may
-     * run it is the program's pen (`requiresProgram`).
-     */
-    static commandContributions: CommandContributions = {
-      self: [],
-      peers: [],
-      environment: [],
-    };
-
     /** The phase. Persisted. */
     public streamPhase: StreamPhase = 'offline';
     /** The standby reason as resolved at `rodney away` — persisted whole,
@@ -246,10 +249,10 @@ export function BroadcastMixin<
     /** sha256 hex of the live token per scope — what `rodney token` rotates. */
     public streamTokenHashes: Partial<Record<BroadcastTokenScope, string>> = {};
     /**
-     * ⭐ The program this body runs (stream arrival D12) — the path of a
+     * ⭐ The program this stream runs (stream arrival D12) — the path of a
      * `program` document, or null. The program holds the standing facts
      * (title, owner, feeds); the RUN stays here. Its setter loads the
-     * program, so a restored body's overlay reads it synchronously.
+     * program, so a restored Rodney's overlay reads it synchronously.
      */
     public streamProgram: string | null = null;
     /**
@@ -381,8 +384,8 @@ export function BroadcastMixin<
       const t = topic?.trim() ?? '';
       // ⭐ The on-air topic is text the audience reads (moderation-go-live
       // D19): asked of the streamer before it shows.
-      const self = this as unknown as Stuff;
-      if (t.length > 0 && MixinApi.isCitizen(self)) {
+      const self = this.getHost();
+      if (t.length > 0 && self && MixinApi.isCitizen(self)) {
         const refused = self.expressionRefusal({
           kind: 'speech', node: new ModerationNode('realm'), text: t, freeSlots: [], private: false,
         });
@@ -394,9 +397,9 @@ export function BroadcastMixin<
 
     public planAgenda(items: string[]): void {
       // The agenda shows on the overlay too (D19).
-      const self = this as unknown as Stuff;
+      const self = this.getHost();
       const text = items.map((i) => i.trim()).filter((i) => i.length > 0).join(', ');
-      if (text.length > 0 && MixinApi.isCitizen(self)) {
+      if (text.length > 0 && self && MixinApi.isCitizen(self)) {
         const refused = self.expressionRefusal({
           kind: 'speech', node: new ModerationNode('realm'), text, freeSlots: [], private: false,
         });
@@ -424,7 +427,7 @@ export function BroadcastMixin<
 
     /**
      * The restore door and `program run`'s write: the program loads with
-     * the body (the applier awaits this). ⚠ A program whose document is
+     * the app (the applier awaits this). ⚠ A program whose document is
      * gone is CLEARED with a logged reason — never a throw at login.
      */
     public async setStreamProgram(path: string | null): Promise<void> {
@@ -438,9 +441,9 @@ export function BroadcastMixin<
         await StreamApi.programs().ensure(p);
         this.streamProgram = p;
       } catch (err) {
-        // @quiet logged below; a body citing a gone program runs none —
+        // @quiet logged below; a Rodney citing a gone program runs none —
         // never a throw at login (stream arrival A2).
-        console.warn(`BroadcastMixin: the program '${p}' could not be read; the body runs none:`, err);
+        console.warn(`BroadcastMixin: the program '${p}' could not be read; the stream runs none:`, err);
         this.streamProgram = null;
       }
     }
@@ -482,11 +485,11 @@ export function BroadcastMixin<
       }
       const text = line?.text.trim() ?? '';
       if (text.length === 0) throw new Error('BroadcastMixin.steerTicker: a put needs its line');
-      const self = this as unknown as Stuff;
+      const self = this.getHost();
       // A preset's words are a pack-authored row, not the streamer's
       // expression: only a typed line is asked of the filter (D40). The
       // door URL in `brb` would otherwise trip a new account's link rule.
-      if (!line?.preset && MixinApi.isCitizen(self)) {
+      if (!line?.preset && self && MixinApi.isCitizen(self)) {
         const refused = self.expressionRefusal({
           kind: 'speech', node: new ModerationNode('realm'), text, freeSlots: [], private: false,
         });
@@ -559,18 +562,37 @@ export function BroadcastMixin<
       this.changed({ persist: false });
     }
 
+    public noteClientFact(key: string): void {
+      if (SHOW_KEYS.has(key) && this.streamPhase !== 'offline') {
+        this.changed({ persist: false });
+      }
+    }
+
+    public getStreamerId(): string | null {
+      return this.getHost()?.getPlayerId() ?? null;
+    }
+
+    public async forgetTokens(): Promise<void> {
+      const playerId = this.getStreamerId();
+      const hashes = Object.values(this.streamTokenHashes).filter((h): h is string => typeof h === 'string');
+      this.streamTokenHashes = {};
+      if (!playerId || hashes.length === 0) return;
+      const { StreamApi } = await import('../../api/stream');
+      for (const hash of hashes) await StreamApi.revokeToken(playerId, hash);
+    }
+
     /**
      * ⭐ What this host's overlay shows BESIDE the show moved — a poll this
      * host asked, the court this host holds (court D11, G5), or a goal's
      * count (broadcast D8) — so the show
      * is re-emitted, unchanged, flagged for the feed to re-read those facts
      * for this host alone. The local notice in place of a global poke (P17):
-     * the poll and the court tell the body whose overlay shows them.
+     * the poll and the court tell the Rodney whose overlay shows them.
      * Called only by `CourtLogic`, `VoteLogic` and `StreamLogic` (a goal moved).
      */
     @CallSecurity(FromOverlayFacts)
     public republishShow(): void {
-      const playerId = (this as unknown as Stuff).getPlayerId();
+      const playerId = this.getStreamerId();
       if (playerId) {
         EventApi.emit(Events.StreamShowChanged, { playerId, show: this.show(), factsMoved: true });
       }
@@ -634,27 +656,28 @@ export function BroadcastMixin<
     }
 
     /**
-     * ⭐ A show-relevant client fact (the foreground, the cockpit mode or
-     * layout) moves the overlay — re-emit while a stream is up.
+     * ⭐ Timers die with the instance (broadcast D47): an uninstall — or
+     * the person's body leaving the world, which takes its apps with it —
+     * books nothing more. The state itself is the record's, already saved.
      */
-    public setClientState(key: string, value: unknown): void {
-      super.setClientState(key, value);
-      if (SHOW_KEYS.has(key) && this.streamPhase !== 'offline') {
-        this.changed({ persist: false });
-      }
+    public onDestruct(): void {
+      this.cancelOutro();
+      this.cancelAlertTimer();
+      super.onDestruct();
     }
 
     /** The streamer's own client facts, read off their client state. */
     private clientFacts(): StreamClientFacts {
-      const self = this as unknown as Stuff & ClientState;
-      const fg = self.getClientState<unknown>('stream.foreground');
+      const self = this.getHost();
+      const known = self !== null && MixinApi.isClientState(self);
+      const fg = known ? self.getClientState<unknown>('stream.foreground') : null;
       const foreground = (STREAM_FOREGROUNDS as readonly unknown[]).includes(fg)
         ? (fg as StreamForeground)
         : null;
-      const layout = self.getClientState<unknown>('cockpit.layout');
+      const layout = known ? self.getClientState<unknown>('cockpit.layout') : null;
       return {
         foreground,
-        mode: MixinApi.isSaxonbergClient(self) ? self.getCockpitMode() : null,
+        mode: self && MixinApi.isSaxonbergClient(self) ? self.getCockpitMode() : null,
         layout: typeof layout === 'string' ? layout : null,
         lastVerb: this.streamLastVerb,
       };
@@ -674,7 +697,7 @@ export function BroadcastMixin<
       return this.streamCrawl;
     }
 
-    /** This body's alert queue, built on first use with the burst window and the persisted hold. */
+    /** This stream's alert queue, built on first use with the burst window and the persisted hold. */
     private alerts(): AlertQueue<AlertDraft> {
       if (this.streamAlerts) return this.streamAlerts;
       let burstMs = ALERT_BURST_FALLBACK_MS;
@@ -696,7 +719,7 @@ export function BroadcastMixin<
      * left. A failure is logged and the next still plays.
      */
     private releaseAlerts(released: Array<ReleasedAlert<AlertDraft>>): void {
-      const playerId = (this as unknown as Stuff).getPlayerId();
+      const playerId = this.getStreamerId();
       if (!playerId || released.length === 0) return;
       for (const r of released) {
         this.streamAlertChain = this.streamAlertChain
@@ -754,8 +777,7 @@ export function BroadcastMixin<
 
     /** Emit the show to the feed, push it to the streamer, save it. */
     private changed(opts: { persist?: boolean } = {}): void {
-      const self = this as unknown as Stuff;
-      const playerId = self.getPlayerId();
+      const playerId = this.getStreamerId();
       if (playerId) {
         EventApi.emit(Events.StreamShowChanged, { playerId, show: this.show() });
       }
@@ -766,17 +788,20 @@ export function BroadcastMixin<
     /** The controls card's state: the show plus the streamer-only extras. */
     private pushStreamState(): void {
       const value = { ...this.show(), ...this.streamExtras };
-      super.setClientState('stream.state', value);
-      (this as unknown as ClientState).pushClientStateUpdate('stream.state', value);
+      const host = this.getHost();
+      if (!host || !MixinApi.isClientState(host)) return;
+      host.setClientState('stream.state', value);
+      host.pushClientStateUpdate('stream.state', value);
     }
 
     /**
      * ⭐ Save now: the overlay must find this state after a restart, and
-     * the periodic autosave is minutes away. Guests persist nothing.
+     * the periodic autosave is minutes away. The app is saved by saving its
+     * HOST, whose record nests what it keeps (D46). Guests persist nothing.
      */
     private persist(): void {
-      const self = this as unknown as Stuff;
-      if (!MixinApi.isPersistable(self) || !self.shouldPersist()) return;
+      const self = this.getHost();
+      if (!self || !MixinApi.isPersistable(self) || !self.shouldPersist()) return;
       const key = self.getIdentityPath();
       if (!key) return;
       void PersistableApi.capture(self, key).catch((err: unknown) => {

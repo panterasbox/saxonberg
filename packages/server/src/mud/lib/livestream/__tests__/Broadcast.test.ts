@@ -1,13 +1,15 @@
 /**
- * BroadcastMixin — the stream a played body runs (broadcast-ready D1, D3,
- * D5, D10): every legal and illegal transition, the timers (only the
- * outro moves the phase), the allowlisted projection, and the change
- * event the feed routes by player.
+ * BroadcastMixin — the stream a person runs on their Rodney (broadcast-ready
+ * D1, D3, D5, D10; broadcast W7): every legal and illegal transition, the
+ * timers (only the outro moves the phase), the allowlisted projection, and
+ * the change event the feed routes by player. The app is hosted on a person
+ * whose client state, player id and filter it reads through `getHost()`.
  */
 
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { BroadcastMixin } from '../Broadcast';
+import RodneyApp from '../../../platform/idea/RodneyApp';
+import { AetherHostMixin } from '../../augmentation/AetherHost';
 import { StandbyReason } from '../StandbyReason';
 import { HasInteractiveMixin } from '../../connection/HasInteractive';
 import { ClientStateMixin } from '../../connection/ClientState';
@@ -34,10 +36,11 @@ import { SourceTreeApi } from '../../../api/source-tree';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 
-class TestStreamer extends SaxonbergClientMixin(
-  BroadcastMixin(ClientStateMixin(HasInteractiveMixin(Idea))),
+/** The person whose line runs the Rodney under test. */
+class TestPerson extends SaxonbergClientMixin(
+  ClientStateMixin(HasInteractiveMixin(AetherHostMixin(Idea))),
 ) {
-  static _mixinName = 'TestStreamer';
+  static _mixinName = 'TestPerson';
   public override getPlayerId(): string {
     return 'p-test';
   }
@@ -66,7 +69,8 @@ async function makeRegistry(): Promise<void> {
 }
 
 describe('BroadcastMixin', () => {
-  let s: TestStreamer;
+  let s: RodneyApp;
+  let person: TestPerson;
   let shows: Array<{ playerId: string; show: StreamShowCore }>;
 
   beforeEach(async () => {
@@ -78,8 +82,10 @@ describe('BroadcastMixin', () => {
     EventApi.on<{ playerId: string; show: StreamShowCore }>(Events.StreamShowChanged, (p) => {
       shows.push(p);
     });
-    s = makeStuff(() => new TestStreamer());
-    vi.spyOn(s, 'pushClientStateUpdate').mockImplementation(() => {});
+    person = makeStuff(() => new TestPerson());
+    s = makeStuff(() => new RodneyApp());
+    person.hostApp(s);
+    vi.spyOn(person, 'pushClientStateUpdate').mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -92,8 +98,9 @@ describe('BroadcastMixin', () => {
     await Promise.resolve();
   };
 
-  it('is a broadcast host that starts offline and off the air', () => {
+  it('is a broadcast host that starts offline and off the air — the app, never the person', () => {
     expect(MixinApi.isBroadcastHost(s)).toBe(true);
+    expect(MixinApi.isBroadcastHost(person)).toBe(false);
     expect(s.getStreamPhase()).toBe('offline');
     expect(s.isOnAir()).toBe(false);
     expect(s.show().client).toBeNull();
@@ -204,17 +211,22 @@ describe('BroadcastMixin', () => {
   });
 
   it('re-emits when a show-relevant client fact moves, and only while streaming', async () => {
-    s.setClientState('stream.foreground', 'other-tab');
+    // The person's `setClientState` tells their Rodney (Avatar's override, D53).
+    const fact = (key: string, value: unknown) => {
+      person.setClientState(key, value);
+      s.noteClientFact(key);
+    };
+    fact('stream.foreground', 'other-tab');
     await flush();
     expect(shows).toHaveLength(0);
     s.startStream(null);
     await flush();
     const before = shows.length;
-    s.setClientState('stream.foreground', 'other-app');
+    fact('stream.foreground', 'other-app');
     await flush();
     expect(shows.length).toBe(before + 1);
     expect(shows.at(-1)!.show.client?.foreground).toBe('other-app');
-    expect(() => s.setClientState('stream.foreground', 'my-desktop')).toThrow();
+    expect(() => person.setClientState('stream.foreground', 'my-desktop')).toThrow();
   });
 
   it('emits the show with its player on every transition', async () => {
@@ -237,7 +249,8 @@ describe('BroadcastMixin', () => {
   it('projects an allowlist — exactly the declared keys', () => {
     s.startStream(null);
     expect(Object.keys(s.show()).sort()).toEqual(
-      ['agenda', 'awayUntil', 'client', 'current', 'endsAt', 'phase', 'reason', 'rotation', 'startsAt', 'topic'].sort(),
+      // `tally` is the record's (Rodney composes both mixins): the open log's counts.
+      ['agenda', 'awayUntil', 'client', 'current', 'endsAt', 'phase', 'reason', 'rotation', 'startsAt', 'tally', 'topic'].sort(),
     );
     expect(Object.keys(s.show().client!).sort()).toEqual(['foreground', 'lastVerb', 'layout', 'mode']);
   });
@@ -246,7 +259,7 @@ describe('BroadcastMixin', () => {
     s.loadControls({ reasons: [{ key: 'bathroom' }] });
     s.startStream(null);
     await flush();
-    const state = s.getClientState<Record<string, unknown>>('stream.state');
+    const state = person.getClientState<Record<string, unknown>>('stream.state');
     expect(state.phase).toBe('starting');
     expect(state.reasons).toEqual([{ key: 'bathroom' }]);
     expect(shows.at(-1)!.show).not.toHaveProperty('reasons');
@@ -289,7 +302,7 @@ describe('BroadcastMixin', () => {
       // A new account's link rule refuses any line carrying a URL.
       const asked: string[] = [];
       vi.spyOn(MixinApi, 'isCitizen').mockReturnValue(true);
-      Object.defineProperty(s, 'expressionRefusal', {
+      Object.defineProperty(person, 'expressionRefusal', {
         configurable: true,
         value: (e: { text: string }) => {
           asked.push(e.text);

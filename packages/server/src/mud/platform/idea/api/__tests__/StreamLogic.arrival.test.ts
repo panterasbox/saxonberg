@@ -87,9 +87,12 @@ beforeEach(() => {
     republishShow: () => {
       republished += 1;
     },
+    // The stream is the person's Rodney's (broadcast W7): this fake is both.
+    getHostedApps: () => [host],
   };
   vi.spyOn(SocialApi, 'online').mockReturnValue([host] as never);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) => (pid === 'host' ? host : undefined) as never);
+  vi.spyOn(MixinApi, 'isAetherHost').mockReturnValue(true);
   vi.spyOn(MixinApi, 'isBroadcastHost').mockReturnValue(true);
   vi.spyOn(MixinApi, 'isBroadcastRecorder').mockReturnValue(true);
 });

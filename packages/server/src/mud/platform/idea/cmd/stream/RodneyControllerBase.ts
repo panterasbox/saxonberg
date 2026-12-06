@@ -4,13 +4,14 @@
  * controller-liquidity D13 at the merge).
  *
  * ⭐ Controllers are IO: each subcommand's controller parses its line,
- * calls ONE method on the caller's own `BroadcastMixin`, and renders the
+ * calls ONE method on the caller's own Rodney (`BroadcastMixin`), and renders the
  * answer — including a refusal BY NAME when the mixin says the move is
  * illegal. It decides nothing about a stream; the mixin does (P5).
  *
- * Gated to the program declaratively — `rodney.yaml` carries
- * `requiresProgram` (the body runs a program whose pen it holds), so the
- * dispatcher refuses before a controller runs.
+ * Gated declaratively — `rodney.yaml` carries `requiresRodney` (the app is
+ * installed: a desk only reaches it, the owner's G1) then `requiresProgram`
+ * (the stream runs a program whose pen the person holds), so the dispatcher
+ * refuses before a controller runs.
  */
 
 import { CommandController } from '../../../../lib/command/CommandController';
@@ -64,18 +65,26 @@ const REFUSALS: Readonly<Record<string, string>> = {
 };
 
 export abstract class RodneyControllerBase extends CommandController<StreamModel> {
-  /** The caller's own stream, or a refusal said and `null`. */
+  /**
+   * The caller's own stream — their installed Rodney (broadcast W7, D53) —
+   * or a refusal said and `null`. `requiresRodney` refuses first, so the
+   * refusal here is a backstop for a dispatch that skipped the view.
+   */
   protected host(context: CommandContext): (Stuff & BroadcastHost) | null {
     const giver = context.commandGiver as Stuff;
-    if (MixinApi.isBroadcastHost(giver)) return giver;
+    if (MixinApi.isAetherHost(giver)) {
+      for (const app of giver.getHostedApps()) if (MixinApi.isBroadcastHost(app)) return app;
+    }
     this.fail(context, 'you have no stream to run', 'no-broadcast-host');
     return null;
   }
 
-  /** The caller's own broadcast record, or a refusal said and `null`. */
+  /** The caller's own broadcast record (their Rodney), or a refusal said and `null`. */
   protected recorder(context: CommandContext): (Stuff & RecordingHost) | null {
     const giver = context.commandGiver as Stuff;
-    if (MixinApi.isBroadcastRecorder(giver)) return giver;
+    if (MixinApi.isAetherHost(giver)) {
+      for (const app of giver.getHostedApps()) if (MixinApi.isBroadcastRecorder(app)) return app;
+    }
     this.fail(context, 'you have no stream to run', 'no-broadcast-host');
     return null;
   }

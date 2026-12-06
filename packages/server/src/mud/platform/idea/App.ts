@@ -17,13 +17,22 @@
  * persistent `runtimeState` fields as any Stuff does: the host's record
  * nests them under its row path (`AetherHostMixin.captureSlice`) and gives
  * them back after the re-clone. Kept only while installed — uninstalling
- * destructs the instance, and a reinstall starts empty.
+ * destructs the instance, and a reinstall starts empty. An app may refuse
+ * its own uninstall, or let go of what it keeps outside the instance first
+ * ({@link App.releaseForUninstall}).
  */
 
 import { Idea } from "../../lib/stuff/Idea";
 import { AetherHostedMixin } from "../../lib/augmentation/AetherHosted";
 import { TemplatePaths } from "../../lib/paths";
 import type { FieldMeta } from "../../lib/mixin";
+import type { RefusalFacts } from "../../lib/errors";
+
+/** Why an app will not leave a line — its reason row words it. */
+export interface UninstallRefusal {
+  reason: string;
+  facts: RefusalFacts;
+}
 
 export default class App extends AetherHostedMixin(Idea) {
   /** The Messages row (`MessagesApp`). */
@@ -56,5 +65,18 @@ export default class App extends AetherHostedMixin(Idea) {
 
   isFloorApp(): boolean {
     return this.floor === true;
+  }
+
+  /**
+   * Asked by `HasLineMixin.uninstall` before this instance is destructed:
+   * refuse (its reason row words it), or let go of whatever this app keeps
+   * OUTSIDE its instance — the instance's own fields die with it. Default:
+   * nothing to refuse, nothing outside.
+   *
+   * @hook Override to refuse an uninstall or release external records;
+   *   return `null` to let the uninstall proceed.
+   */
+  async releaseForUninstall(): Promise<UninstallRefusal | null> {
+    return null;
   }
 }

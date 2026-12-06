@@ -1054,6 +1054,12 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     founder = await Session.open('founder', { startLocation: PLAZA });
     host = await Session.open(hostHandle, { startLocation: PLAZA, linked: hostLinks() });
     feed = await TokenSocket.open('broadcast', overlayToken);
+    // ⭐ The stream is Rodney's (broadcast W7): after the restart the host's
+    // Rodney still carries its phase and the program it runs — the app's
+    // state rode the host's record, beside the installed list.
+    const status = await said(host, 'rodney');
+    expect(status, status).toMatch(new RegExp(`^stream: live — program ${showName}`));
+    await feed.phase('live');
     const log = await said(host, 'rodney log');
     expect(log, log).toMatch(/^Tonight's broadcast — /);
     for (const line of expected) expect(log, log).toMatch(line);

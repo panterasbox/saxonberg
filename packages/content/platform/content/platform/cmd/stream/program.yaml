@@ -23,8 +23,9 @@ help: |
   channel you linked in your settings) and attaches that channel. A
   program with no channel is still a program.
 
-  You get this verb from the Rodney app on a phone you carry (`apps
-  install rodney`), or at a broadcast desk.
+  You get this verb from the Rodney app (`apps install rodney`), on a
+  phone you carry, or at a broadcast desk when your phone is dead — a
+  desk reaches the Rodney you installed, never one you have not.
 
   `program run <name>` puts your stream in a program's chair — then
   `rodney` drives it. `program` on its own shows the program your stream
@@ -39,6 +40,8 @@ examples:
   - cmd: program about cafe-hour
     note: What anyone can read about it
 fallthrough: true
+validators:
+  - /lib/command/validators/requiresRodney
 args:
   - name: rest
     type: string

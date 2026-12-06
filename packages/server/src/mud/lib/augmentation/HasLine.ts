@@ -580,7 +580,16 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       const name = this.nameOf(path);
       const running = this.getHostedApps().find((a) => a.getTemplatePath() === path);
       if (running instanceof App && running.isFloorApp()) return refused('app-floor', { app: name });
+      // ⭐ The app is asked first (broadcast G2/G3): it may refuse — Rodney
+      // on air — or let go of what it keeps outside its instance.
+      if (running instanceof App) {
+        const refusal = await running.releaseForUninstall();
+        if (refusal) return refused(refusal.reason, refusal.facts);
+      }
       this.uninstallApp(key);
+      // What the app kept rode this person's record: save now, so a restart
+      // does not hand the uninstalled app back.
+      await PersistableApi.captureHostOf(this as unknown as Stuff);
       return { ok: true, name };
     }
 

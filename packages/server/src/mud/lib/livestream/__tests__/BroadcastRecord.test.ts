@@ -5,15 +5,15 @@
  * marks and cuts on both clocks with the three OBS cases told apart, a
  * signal inside the gap skipped, the log closed at offline and read back
  * by exact path — and the stream-record transport's ADMITTED half: the
- * body files its own log at its own path, the kind and branch pinned, the
+ * person's Rodney (broadcast W7) files its own person's log at its own path, the kind and branch pinned, the
  * data fitting the kind's fields; anyone else, or a malformed key, throws.
  */
 
 import "../../../../test-bootstrap";
 import { spySaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { BroadcastMixin } from '../Broadcast';
-import { BroadcastRecordMixin } from '../BroadcastRecord';
+import RodneyApp from '../../../platform/idea/RodneyApp';
+import { AetherHostMixin } from '../../augmentation/AetherHost';
 import { BroadcastLog } from '../BroadcastLog';
 import { StandbyReason } from '../StandbyReason';
 import { HasInteractiveMixin } from '../../connection/HasInteractive';
@@ -33,10 +33,11 @@ import { findDocuments } from '../../document/__tests__/document-query';
 
 let playerId = 'p-test';
 
-class TestRecorder extends SaxonbergClientMixin(
-  BroadcastRecordMixin(BroadcastMixin(ClientStateMixin(HasInteractiveMixin(Idea)))),
+/** The person whose line runs the Rodney under test. */
+class TestPerson extends SaxonbergClientMixin(
+  ClientStateMixin(HasInteractiveMixin(AetherHostMixin(Idea))),
 ) {
-  static _mixinName = 'TestRecorder';
+  static _mixinName = 'TestPerson';
   public override getPlayerId(): string {
     return playerId;
   }
@@ -57,6 +58,15 @@ function stored(): Record<string, unknown> | undefined {
 }
 
 /** Let the queued writes land. */
+/** A fresh person running a fresh Rodney — the same player, as after a restart. */
+function freshRodney(): RodneyApp {
+  const person = makeStuff(() => new TestPerson());
+  vi.spyOn(person, 'pushClientStateUpdate').mockImplementation(() => {});
+  const app = makeStuff(() => new RodneyApp());
+  person.hostApp(app);
+  return app;
+}
+
 async function settle(): Promise<void> {
   for (let i = 0; i < 20; i++) await Promise.resolve();
   await new Promise((r) => setImmediate(r));
@@ -67,7 +77,7 @@ function at(ms: number): void {
 }
 
 describe('BroadcastRecordMixin', () => {
-  let s: TestRecorder;
+  let s: RodneyApp;
 
   beforeEach(() => {
     StuffApi.clearAll();
@@ -89,8 +99,7 @@ describe('BroadcastRecordMixin', () => {
     });
     spySaveMany(pm);
     vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(true);
-    s = makeStuff(() => new TestRecorder());
-    vi.spyOn(s, 'pushClientStateUpdate').mockImplementation(() => {});
+    s = freshRodney();
   });
 
   afterEach(() => {
@@ -217,7 +226,7 @@ describe('BroadcastRecordMixin', () => {
     s.goOffline();
     await settle();
     expect(await s.markMoment('mark', null)).toEqual({ ok: false, reason: 'not-on-air' });
-    const fresh = makeStuff(() => new TestRecorder());
+    const fresh = freshRodney();
     const read = await fresh.getBroadcastLog();
     expect(read?.isOpen()).toBe(false);
     expect(read?.getEndedAt()).toBe(T0 + 120_000);
@@ -230,8 +239,7 @@ describe('BroadcastRecordMixin', () => {
   it('reads the open log back after a restart and keeps marking into it', async () => {
     s.startStream(null);
     await settle();
-    const restored = makeStuff(() => new TestRecorder());
-    vi.spyOn(restored, 'pushClientStateUpdate').mockImplementation(() => {});
+    const restored = freshRodney();
     restored.streamPhase = 'live';
     at(30_000);
     const answer = await restored.markMoment('mark', 'after');

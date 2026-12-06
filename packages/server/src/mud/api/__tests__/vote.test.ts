@@ -70,6 +70,10 @@ class Voter extends Idea {
   public republishShow(): void {
     republished.push(this.getPlayerId());
   }
+  /** The stream is the person's Rodney's (broadcast W7): this fake is both. */
+  public getHostedApps(): Stuff[] {
+    return [this];
+  }
 }
 
 /** Every host that re-published its show, in order. */
@@ -540,6 +544,7 @@ describe('W4 — on the overlay (D11, G5)', () => {
   it('⭐ P17: told locally — ask, vote and end re-publish ONLY the host\'s show; a jury\'s poll tells nothing of its own (the court does)', async () => {
     republished = [];
     vi.spyOn(MixinApi, 'isBroadcastHost').mockImplementation(((s: unknown) => hosts.has(s as Voter)) as never);
+    vi.spyOn(MixinApi, 'isAetherHost').mockImplementation(((s: unknown) => hosts.has(s as Voter)) as never);
     const n = await askHarbor(host);
     await as(dee, () => VoteApi.vote(String(n), '1'));
     await as(host, () => VoteApi.end(String(n)));

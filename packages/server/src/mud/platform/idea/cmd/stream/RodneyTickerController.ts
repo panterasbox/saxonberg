@@ -42,7 +42,7 @@ export default class RodneyTickerController extends RodneyControllerBase {
       const answer = giver.steerTicker('put', { text: line });
       return this.tell(context, answer.onAir ? 'On the crawl every pass until you clear it or the broadcast ends.' : WAITING);
     }
-    const playerId = giver.getPlayerId();
+    const playerId = giver.getStreamerId();
     if (!playerId) return;
     const listing = await StreamApi.tickerListing(playerId);
     const minutes = `${listing.windowMinutes} minute${listing.windowMinutes === 1 ? '' : 's'}`;

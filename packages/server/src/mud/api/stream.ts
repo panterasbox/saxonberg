@@ -27,6 +27,7 @@ import { SecurityApi } from './security';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { Mixins } from '../lib/mixin';
+import { MixinApi } from './mixin';
 import type { BroadcastLog, BroadcastLogData } from '../lib/livestream/BroadcastLog';
 import type { AlertDraft, AlertPreset } from '../lib/livestream/AlertPreset';
 import type { StandbyReason, StandbyReading } from '../lib/livestream/StandbyReason';
@@ -49,16 +50,27 @@ const LOGIC_CLASS_FILE = fileURLToPath(
 );
 
 /**
- * ⭐ Who files a broadcast log: the streamer's OWN body, through its record
- * mixin, for its own player id (broadcast D1) — nobody files another's.
+ * The player whose line runs the calling app — the streamer a Rodney acts
+ * for (broadcast D50: the stream is the app's, so the gates key on its
+ * HOST's player, never the app's own, which has none).
+ */
+function streamerOf(caller: unknown): string | null {
+  const app = caller as Stuff;
+  return MixinApi.isAetherHosted(app) ? (app.getHost()?.getPlayerId() ?? null) : null;
+}
+
+/**
+ * ⭐ Who files a broadcast log: the streamer's OWN Rodney, through its
+ * record mixin, for its own person's player id (broadcast D1) — nobody
+ * files another's.
  */
 const FromTheRecorderItself = SecurityPolicies.FromMixin(Mixins.BroadcastRecord, {
-  where: (caller, _target, _method, args) => (caller as Stuff).getPlayerId() === args[0],
+  where: (caller, _target, _method, args) => streamerOf(caller) === args[0],
 });
 
-/** A body playing its OWN alert — its queue released it (broadcast D9). */
+/** A Rodney playing its OWN person's alert, or revoking their token — its own act (broadcast D9, G3). */
 const FromTheBroadcasterItself = SecurityPolicies.FromMixin(Mixins.Broadcast, {
-  where: (caller, _target, _method, args) => (caller as Stuff).getPlayerId() === args[0],
+  where: (caller, _target, _method, args) => streamerOf(caller) === args[0],
 });
 
 /** Only `tip` tells the stream a tip was given — an alert is never forged. */
@@ -198,6 +210,7 @@ export type ProgramReason =
   | 'not-your-channel'
   | 'program-in-use'
   | 'program-on-air'
+  | 'app-not-installed'
   | 'no-program'
   | 'bad-time'
   | 'bad-time-zone'
@@ -570,6 +583,17 @@ export class StreamApi {
   }
 
   /**
+   * Revoke `playerId`'s stream token by its hash (broadcast G3): an
+   * uninstalled Rodney forgets its tokens, so the OBS URL and the Stream
+   * Deck stop working until `rodney token` again. A hash naming another
+   * player is left alone. Only that player's own Rodney revokes.
+   */
+  @CallSecurity(FromTheBroadcasterItself)
+  static revokeToken(playerId: string, hash: string): Promise<void> {
+    return logic().revokeToken(playerId, hash);
+  }
+
+  /**
    * The player and scope a raw stream token names, or null — the WS
    * upgrade's lookup (a hash and a path read).
    */
@@ -582,7 +606,7 @@ export class StreamApi {
   /**
    * File `playerId`'s broadcast log (broadcast D1) at
    * `/platform/broadcast-logs/<playerId>` — the current broadcast's,
-   * replacing the last. Only the streamer's own body files it.
+   * replacing the last. Only the streamer's own Rodney files it.
    */
   @CallSecurity(FromTheRecorderItself)
   static fileBroadcastLog(playerId: string, data: BroadcastLogData): Promise<void> {
@@ -663,7 +687,7 @@ export class StreamApi {
    * ⭐ An alert left `playerId`'s queue (broadcast D9, D14): its words are
    * rendered now from its preset (`count` is the burst's), and it is sent
    * to that streamer's overlay alone (`Events.StreamAlert`). Only the
-   * streamer's own body plays its alerts.
+   * streamer's own Rodney plays its alerts.
    */
   @CallSecurity(FromTheBroadcasterItself)
   static playAlert(playerId: string, draft: AlertDraft, count: number): Promise<void> {

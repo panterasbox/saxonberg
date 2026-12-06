@@ -395,9 +395,9 @@ export class EventApi {
       [Events.ModuleRolledBack]: EventApi.emittableBy(HotReloadApi),
       [Events.ModuleUnloaded]: EventApi.emittableBy(HotReloadApi),
       [Events.ModuleReloadFailed]: EventApi.emittableBy(HotReloadApi),
-      // Open emit — every `BroadcastMixin` (one per played body) is an
-      // emitter; the feed routes by the payload's `playerId`, and a body
-      // can only describe its own show.
+      // Open emit — every `BroadcastMixin` (one per installed Rodney) is
+      // an emitter; the feed routes by the payload's `playerId`, and a
+      // Rodney can only describe its own person's show.
       [Events.StreamShowChanged]: EventApi.emittableBy(),
       // An alert is worded and released only by the stream's own logic
       // (broadcast D9, P17) — never forged onto a streamer's overlay. By

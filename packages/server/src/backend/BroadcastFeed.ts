@@ -416,9 +416,11 @@ export class BroadcastFeed {
 
   /** The resident streamer's show, or null — never a synthesized one. */
   private residentShow(playerId: string): StreamShowCore | null {
+    // The stream is the streamer's Rodney's (broadcast W7), on their line.
     const avatar = PlayerApi.findAvatarByPlayerId(playerId);
-    if (!avatar || !MixinApi.isBroadcastHost(avatar)) return null;
-    return avatar.show();
+    if (!avatar || !MixinApi.isAetherHost(avatar)) return null;
+    for (const app of avatar.getHostedApps()) if (MixinApi.isBroadcastHost(app)) return app.show();
+    return null;
   }
 
   private repushAll(): void {

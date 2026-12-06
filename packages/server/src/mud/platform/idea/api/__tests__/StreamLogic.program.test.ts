@@ -72,6 +72,10 @@ function avatarOf(p: FakePlayer): unknown {
     },
     isOnAir: () => p.onAir === true,
     _key: p.key,
+    // The stream is the person's Rodney's (broadcast W7): this fake is both.
+    getHostedApps(): unknown[] {
+      return [this];
+    },
   };
 }
 
@@ -126,6 +130,8 @@ beforeEach(() => {
   vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: unknown) =>
     !!s && typeof (s as { _key?: unknown })._key === 'string') as never);
   vi.spyOn(MixinApi, 'isBroadcastHost').mockImplementation(((s: unknown) =>
+    !!s && typeof (s as { _key?: unknown })._key === 'string') as never);
+  vi.spyOn(MixinApi, 'isAetherHost').mockImplementation(((s: unknown) =>
     !!s && typeof (s as { _key?: unknown })._key === 'string') as never);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation(((id: string) => {
     const p = [ada, bo].find((x) => x.key === id && x.resident !== false);

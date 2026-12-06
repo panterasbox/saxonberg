@@ -23,10 +23,12 @@ describe('handleOverlayMessage', () => {
     ran = [];
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(MixinApi, 'isBroadcastRecorder').mockReturnValue(true);
+    // The OBS report goes to the person's Rodney (broadcast W7), on their line.
+    vi.spyOn(MixinApi, 'isAetherHost').mockReturnValue(true);
     vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) =>
       pid === 'pa' || pid === 'pb'
         ? ({
-            noteObs: (status: unknown) => noted.push({ who: pid, status }),
+            getHostedApps: () => [{ noteObs: (status: unknown) => noted.push({ who: pid, status }) }],
             executeCommand: async (text: string) => {
               ran.push(text);
             },

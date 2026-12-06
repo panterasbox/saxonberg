@@ -1,0 +1,6 @@
+# `apps uninstall rodney` while a broadcast is up — any phase but offline
+# (broadcast G2, the owner 2026-12-06): uninstalling would forget the stream
+# the overlay is showing.
+facts: {}
+says: "You're on air — `rodney end` first."
+topic: act.deed

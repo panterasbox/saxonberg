@@ -20,25 +20,25 @@
  * - `show` adds this broadcast's `tally`.
  *
  * ⭐ **The log is a document, not a field (D1).** `holder_snapshots` is
- * wiped nightly and `/showpost` runs the next day, so the body holds the log
+ * wiped nightly and `/showpost` runs the next day, so the app holds the log
  * only transiently (`recordLog`) and files every change through
  * `StreamApi.fileBroadcastLog`. After a restart the open log is read back
  * by exact path on first use.
  *
  * ⭐ **OBS is reported, never asked (D3).** Rodney sends `obs-status`; the
- * body keeps the last report (`recordObs`) and turns it into anchors. A
+ * app keeps the last report (`recordObs`) and turns it into anchors. A
  * report older than {@link OBS_FRESH_MS} is no report, and the two absences
  * stay apart because the streamer is told them apart: a fresh report that
  * is not recording, and no fresh report at all.
  *
- * Composed on every Avatar, as `BroadcastMixin` is: most bodies never
- * broadcast and hold nothing — no field, no document.
+ * Composed on `RodneyApp`, over `BroadcastMixin` (broadcast W7): a person
+ * without Rodney holds nothing of it; one with Rodney who never broadcasts
+ * holds no field and no document.
  */
 
-import type { MixinConstructor } from '../mixin';
+import type { NestingConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
-import type { HasInteractive } from '../connection/HasInteractive';
-import type { ClientState } from '../connection/ClientState';
+import type { AetherHosted } from '../augmentation/AetherHosted';
 import type { ObsStatus, StreamShowCore, StreamTally } from '@saxonberg/types';
 import type { ActRefusal } from '../craft/ActPlan';
 import { AppApi } from '../../api/app';
@@ -55,13 +55,13 @@ const OBS_FRESH_MS = 30_000;
 /** The opening chapter's name — the Starting Soon scene. */
 const OPENING_CHAPTER = 'Starting Soon';
 
-/** A log's title when the body runs no program — the kind's own title. */
+/** A log's title when the stream runs no program — the kind's own title. */
 const UNTITLED_LOG = 'Broadcast log';
 
 /** Chapter 1's name when the broadcast has no agenda. */
 const NO_AGENDA_CHAPTER = 'Live';
 
-/** What the body knows of OBS at an instant: the three cases the streamer is told apart. */
+/** What Rodney knows of OBS at an instant: the three cases the streamer is told apart. */
 export type ObsReading = 'recording' | 'not-recording' | 'not-connected';
 
 /** A recorded chapter, in the words the controller needs. */
@@ -116,7 +116,7 @@ export interface BroadcastRecorder {
 }
 
 /**
- * A body that runs a stream AND keeps its record — the stream's surface
+ * A Rodney that runs a stream AND keeps its record — the stream's surface
  * with the two transitions whose answers the record widens.
  */
 export type RecordingHost = Omit<BroadcastHost, 'goLive' | 'advanceStreamAgenda'> & BroadcastRecorder;
@@ -133,7 +133,7 @@ function settingMs(key: string, fallback: number): number {
 }
 
 export function BroadcastRecordMixin<
-  TBase extends MixinConstructor<BroadcastHost & HasInteractive & ClientState>,
+  TBase extends NestingConstructor<Stuff & AetherHosted & BroadcastHost>,
 >(Base: TBase) {
   class BroadcastRecordMixin extends Base implements BroadcastRecorder {
     static _mixinName = 'BroadcastRecordMixin';
@@ -149,7 +149,7 @@ export function BroadcastRecordMixin<
 
     /** `rodney start` — from offline, a new log opens with *Starting Soon*. */
     public startStream(atMs: number | null): BroadcastResult {
-      const opening = this.stream().getStreamPhase() === 'offline';
+      const opening = this.getStreamPhase() === 'offline';
       if (opening) {
         // Opened before the transition so its show carries the new tally.
         const at = Date.now();
@@ -194,7 +194,7 @@ export function BroadcastRecordMixin<
       const next = after.current >= 0 ? after.agenda[after.current]?.title ?? null : null;
       if (next === null) return { ok: true, ticked, chapter: null, last: true };
       const log = this.recordLog;
-      const chapter = log && log.isOpen() && this.stream().getStreamPhase() !== 'offline' ? this.recordChapter(log, next) : null;
+      const chapter = log && log.isOpen() && this.getStreamPhase() !== 'offline' ? this.recordChapter(log, next) : null;
       return { ok: true, ticked, chapter, last: false };
     }
 
@@ -298,13 +298,13 @@ export function BroadcastRecordMixin<
       if (!log || !log.isOpen() || !(n > 0)) return;
       log.count(what, n);
       this.fileQuietly();
-      const playerId = (this as unknown as Stuff).getPlayerId();
+      const playerId = this.getStreamerId();
       if (playerId) EventApi.emit(Events.StreamShowChanged, { playerId, show: this.show() });
     }
 
     /** The zone the program's calendar tells its show in, else UTC. */
     public getBroadcastZone(): string {
-      const path = this.stream().getStreamProgram();
+      const path = this.getStreamProgram();
       const program = path ? StreamApi.programs().peek(path) : null;
       for (const entry of program?.getCalendar().getEntries() ?? []) {
         const zone = entry.getWallTime()?.zone;
@@ -315,23 +315,18 @@ export function BroadcastRecordMixin<
 
     // ---- internals --------------------------------------------------------
 
-    /** This body's stream — `BroadcastMixin`, beneath (the union base hides its members from `this`). */
-    private stream(): BroadcastHost {
-      return this as unknown as BroadcastHost;
-    }
-
     /** The open log: resident, or read back after a restart while the stream runs. */
     private async openLog(): Promise<BroadcastLog | null> {
-      if (this.stream().getStreamPhase() === 'offline') return null;
+      if (this.getStreamPhase() === 'offline') return null;
       if (this.recordLog?.isOpen()) return this.recordLog;
       const read = await this.readLog();
-      if (!read || !read.isOpen() || this.stream().getStreamPhase() === 'offline') return null;
+      if (!read || !read.isOpen() || this.getStreamPhase() === 'offline') return null;
       this.recordLog ??= read;
       return this.recordLog.isOpen() ? this.recordLog : null;
     }
 
     private async readLog(): Promise<BroadcastLog | null> {
-      const playerId = (this as unknown as Stuff).getPlayerId();
+      const playerId = this.getStreamerId();
       return playerId ? StreamApi.broadcastLog(playerId) : null;
     }
 
@@ -342,7 +337,7 @@ export function BroadcastRecordMixin<
       return { n: entry.n ?? 0, at: log.clock(log.streamTime(entry.at)), label };
     }
 
-    /** What the body knows of OBS at `at`. */
+    /** What Rodney knows of OBS at `at`. */
     private obsAt(at: number): ObsReading {
       const obs = this.recordObs;
       if (!obs || at - obs.at > OBS_FRESH_MS) return 'not-connected';
@@ -377,10 +372,10 @@ export function BroadcastRecordMixin<
     /**
      * The log's title: the program's (the kind requires one). `rodney`
      * runs only with a program, so the fallbacks — its short name, then the
-     * kind's own title — are for a body that broadcasts without one.
+     * kind's own title — are for a stream with none.
      */
     private programTitle(): string {
-      const path = this.stream().getStreamProgram();
+      const path = this.getStreamProgram();
       const program = path ? StreamApi.programs().peek(path) : null;
       return program?.getTitle() || program?.getName() || UNTITLED_LOG;
     }
@@ -388,7 +383,7 @@ export function BroadcastRecordMixin<
     /** File the log now, after any write already under way. Throws when it cannot be filed. */
     private fileLog(): Promise<void> {
       const log = this.recordLog;
-      const playerId = (this as unknown as Stuff).getPlayerId();
+      const playerId = this.getStreamerId();
       if (!log || !playerId) return Promise.resolve();
       const data = log.toData();
       const next = this.recordWrites.then(() => StreamApi.fileBroadcastLog(playerId, data));

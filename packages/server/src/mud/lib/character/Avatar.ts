@@ -55,8 +55,6 @@ import { PersistableApi } from "../../api/persistable";
 import { CartographerMixin } from "../place/Cartographer";
 import { HasInteractiveMixin } from "../connection/HasInteractive";
 import { ClientStateMixin } from "../connection/ClientState";
-import { BroadcastMixin } from "../livestream/Broadcast";
-import { BroadcastRecordMixin } from "../livestream/BroadcastRecord";
 import { SaxonbergClientMixin } from "../connection/SaxonbergClient";
 import { AetherMixin } from "../message/Aether";
 import { HasLineMixin } from "../augmentation/HasLine";
@@ -190,15 +188,6 @@ const AvatarBase = PersistableMixin(
   EstateMixin(
     ForkableMixin(
       SaxonbergClientMixin(
-        // ⭐ The stream this body is running (broadcast-ready D1): inside
-        // the spine, so its phase, reason, timers and agenda ride the
-        // snapshot; directly outside ClientStateMixin, because it reads
-        // the streamer's own client facts and re-emits when they move.
-        // ⭐ The record a broadcast keeps (broadcast D1) wraps it: it
-        // overrides the stream's transitions to open, chapter and close the
-        // log. It holds no persisted field — the log is a document.
-        BroadcastRecordMixin(
-        BroadcastMixin(
         ClientStateMixin(
           HasInteractiveMixin(
             // ⭐ A played body is a citizen of the Compact (the court build;
@@ -255,8 +244,6 @@ const AvatarBase = PersistableMixin(
         ),
       ),
     ),
-  ),
-  ),
   ),
   ),
   ),
@@ -1031,8 +1018,32 @@ export default abstract class Avatar extends AvatarBase {
     // Schedules are never persisted, so a body re-books its reminders.
     // A no-op for a body with no entries, which is every vessel today.
     this.rescheduleCalendarPing();
-    // …and its stream's outro, the one deadline that moves the phase.
-    this.rearmBroadcast();
+    // …and its Rodney's outro, the one deadline that moves the phase.
+    this.rearmRodney();
+  }
+
+  /**
+   * ⭐ Re-arm this person's stream after a materialize (broadcast-ready D3,
+   * W7 D53): the stream is their Rodney's, whose kept fields the apps slice
+   * has already given back, so an `ending` past its deadline goes offline
+   * now and one still running is re-booked. No Rodney, nothing to do.
+   */
+  protected rearmRodney(): void {
+    for (const app of this.getHostedApps()) {
+      if (MixinApi.isBroadcastHost(app)) app.rearmBroadcast();
+    }
+  }
+
+  /**
+   * ⭐ A client fact moved: the person's Rodney hears it, so a show-relevant
+   * one (the foreground, the cockpit mode or layout) moves the overlay while
+   * a stream is up (broadcast W7 D53 — the override the stream mixin had).
+   */
+  public override setClientState(key: string, value: unknown): void {
+    super.setClientState(key, value);
+    for (const app of this.getHostedApps()) {
+      if (MixinApi.isBroadcastHost(app)) app.noteClientFact(key);
+    }
   }
 
   /**

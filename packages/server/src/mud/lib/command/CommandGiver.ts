@@ -1179,7 +1179,13 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
           // refused or not — and never its arguments (broadcast-ready D6).
           // A forced command (the arrival `look`) is the runtime's, not
           // the streamer's, so it does not count.
-          if (!opts.forced && MixinApi.isBroadcastHost(giver)) giver.noteVerb(parsed.verb);
+          // The stream is the person's Rodney's (broadcast D53): found on
+          // their own hosted list, by the kernel predicate.
+          if (!opts.forced && MixinApi.isAetherHost(giver)) {
+            for (const app of giver.getHostedApps()) {
+              if (MixinApi.isBroadcastHost(app)) app.noteVerb(parsed.verb);
+            }
+          }
           claimingCtx = await this._runChain(parsed, outer);
         } else if (parseResult.bound) {
           // Parser already chose the command and built the model;

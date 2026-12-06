@@ -932,8 +932,14 @@ export default class LookController extends CommandController<LookModel> {
    */
   private anyoneOnAir(location: Stuff): boolean {
     return SocialApi.online().some(
-      (a) => a.getContainer() === location && MixinApi.isBroadcastHost(a) && a.isOnAir(),
+      (a) => a.getContainer() === location && this.isOnAir(a),
     );
+  }
+
+  /** Is this person on air? Their Rodney's phase (broadcast W7) — the stream is the app's. */
+  private isOnAir(person: Stuff): boolean {
+    if (!MixinApi.isAetherHost(person)) return false;
+    return person.getHostedApps().some((a) => MixinApi.isBroadcastHost(a) && a.isOnAir());
   }
 
   /**
@@ -969,7 +975,7 @@ export default class LookController extends CommandController<LookModel> {
     }
     if (MixinApi.isHasInteractive(target) && target.isLinkdead()) parts.push('away');
     // ⭐ On air (broadcast-ready D9) — beside `away`, in the same voice.
-    if (MixinApi.isBroadcastHost(target) && target.isOnAir()) parts.push('broadcasting');
+    if (this.isOnAir(target)) parts.push('broadcasting');
     if (parts.length === 0) return null;
     return `Now: ${parts.join(', ')}.`;
   }

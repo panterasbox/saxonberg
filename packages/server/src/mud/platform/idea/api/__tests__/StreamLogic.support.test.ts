@@ -67,7 +67,7 @@ beforeEach(() => {
   asked = [];
   phase = 'live';
   const host = {
-    getPlayerId: () => 'host',
+    getStreamerId: () => 'host',
     getStreamPhase: () => phase,
     getStreamProgram: () => PROGRAM,
     raiseAlert: (draft: AlertDraft, burstKey: string | null = null) => raised.push({ draft, burstKey }),
@@ -75,9 +75,12 @@ beforeEach(() => {
     countForBroadcast: (what: string, n: number) => {
       counts[what] = (counts[what] ?? 0) + n;
     },
+    // The stream is the person's Rodney's (broadcast W7): this fake is both.
+    getHostedApps: () => [host],
   };
   vi.spyOn(SocialApi, 'online').mockReturnValue([host] as never);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) => (pid === 'host' ? host : undefined) as never);
+  vi.spyOn(MixinApi, 'isAetherHost').mockReturnValue(true);
   vi.spyOn(MixinApi, 'isBroadcastHost').mockReturnValue(true);
   vi.spyOn(MixinApi, 'isBroadcastRecorder').mockReturnValue(true);
   // One linked supporter on each platform; everyone else is unlinked.

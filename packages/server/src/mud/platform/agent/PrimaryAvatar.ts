@@ -166,8 +166,9 @@ export default class PrimaryAvatar extends Avatar {
     // ⭐ Re-arm the stream's outro (broadcast-ready D3): an `ending` whose
     // deadline passed while the world was down goes offline now; the
     // restored phase, reason and timers are otherwise left exactly as
-    // they were, so the overlay finds what it was showing.
-    this.rearmBroadcast();
+    // they were, so the overlay finds what it was showing. The stream is
+    // the person's Rodney's, its fields already restored by the apps slice.
+    this.rearmRodney();
   }
 
   /**

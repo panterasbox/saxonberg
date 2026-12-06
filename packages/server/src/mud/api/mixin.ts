@@ -1410,9 +1410,9 @@ export class MixinApi {
   }
 
   /**
-   * Narrows to *this body carries a stream* (broadcast-ready D1, D17).
-   * ⚠ Composition, not permission — every Avatar is a broadcast host;
-   * the verb comes from an instrument (stream arrival D17), and whether
+   * Narrows to *this app carries a stream* (broadcast-ready D1; broadcast
+   * W7): an installed Rodney (`RodneyApp`), never a body — find a person's
+   * on their own `getHostedApps()`. ⚠ Composition, not permission: whether
    * one may RUN `rodney` is the program it runs and that program's pen
    * (`requiresProgram`, D12).
    */
@@ -1421,9 +1421,9 @@ export class MixinApi {
   }
 
   /**
-   * Narrows to *this body keeps a broadcast's record* (broadcast D1) — the
-   * log of chapters, marks, cuts and signals. Composed wherever
-   * `BroadcastMixin` is; most bodies never broadcast and hold none.
+   * Narrows to *this app keeps a broadcast's record* (broadcast D1) — the
+   * log of chapters, marks, cuts and signals. Composed on `RodneyApp`,
+   * wherever `BroadcastMixin` is.
    */
   public static isBroadcastRecorder(obj: Stuff): obj is Stuff & RecordingHost {
     return this.hasMixin(obj, Mixins.BroadcastRecord);

@@ -99,6 +99,13 @@ describe('BroadcastFeed — one feed per streamer', () => {
   const channels: Record<string, Record<string, string>> = {};
   const resident: Record<string, StreamShowCore> = {};
 
+  /** A resident person whose line runs a Rodney showing `resident[pid]` (broadcast W7). */
+  function residentBody(pid: string): never {
+    if (!resident[pid]) return undefined as never;
+    const rodney = { show: () => resident[pid] };
+    return { pid, getHostedApps: () => [rodney] } as never;
+  }
+
   beforeEach(async () => {
     StuffApi.clearAll();
     ShadowApi._clearAllForTesting();
@@ -120,9 +127,9 @@ describe('BroadcastFeed — one feed per streamer', () => {
     vi.spyOn(StreamApi, 'lowerThirdPanels').mockResolvedValue([
       { key: 'join', weight: 3, seconds: 20, when: 'always' },
     ]);
-    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) =>
-      resident[pid] ? ({ show: () => resident[pid] } as never) : undefined,
-    );
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) => residentBody(pid));
+    // The stream is the person's Rodney's (broadcast W7): the body hosts it.
+    vi.spyOn(MixinApi, 'isAetherHost').mockReturnValue(true);
     vi.spyOn(MixinApi, 'isBroadcastHost').mockReturnValue(true);
     courtDay = null;
     onAir = {};
@@ -132,9 +139,7 @@ describe('BroadcastFeed — one feed per streamer', () => {
     goals = {};
     vi.spyOn(StreamApi, 'goalMetrics').mockImplementation(async (pid) => goals[pid] ?? {});
     vi.spyOn(CompactApi, 'inJuryPool').mockImplementation(async (body) => jury.has((body as unknown as { pid: string }).pid));
-    vi.mocked(PlayerApi.findAvatarByPlayerId).mockImplementation((pid: string) =>
-      resident[pid] ? ({ pid, show: () => resident[pid] } as never) : undefined,
-    );
+    vi.mocked(PlayerApi.findAvatarByPlayerId).mockImplementation((pid: string) => residentBody(pid));
   });
 
   afterEach(() => {

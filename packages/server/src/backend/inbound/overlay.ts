@@ -57,13 +57,17 @@ export function handleOverlayMessage(
     console.warn(`overlay: dropped a malformed obs-status from overlay socket ${socketId}`);
     return;
   }
-  // The streamer's body, if resident; an offline streamer's report is moot.
+  // The streamer's Rodney, their body resident; an offline streamer's
+  // report is moot. The stream is the app's (broadcast W7).
   const avatar = PlayerApi.findAvatarByPlayerId(playerId);
-  if (!avatar || !MixinApi.isBroadcastRecorder(avatar)) return;
-  avatar.noteObs({
-    recording: m.recording,
-    recordMs: m.recordMs,
-    streaming: m.streaming,
-    streamMs: m.streamMs,
-  });
+  if (!avatar || !MixinApi.isAetherHost(avatar)) return;
+  for (const app of avatar.getHostedApps()) {
+    if (!MixinApi.isBroadcastRecorder(app)) continue;
+    app.noteObs({
+      recording: m.recording,
+      recordMs: m.recordMs,
+      streaming: m.streaming,
+      streamMs: m.streamMs,
+    });
+  }
 }

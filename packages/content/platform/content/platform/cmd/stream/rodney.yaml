@@ -27,8 +27,9 @@ help: |
 
   It changes only your overlay, never anything in the world.
 
-  You get this verb from the Rodney app on a phone you carry (`apps
-  install rodney`), or at a broadcast desk.
+  You get this verb from the Rodney app (`apps install rodney`), on a
+  phone you carry, or at a broadcast desk when your phone is dead — a
+  desk reaches the Rodney you installed, never one you have not.
 examples:
   - cmd: rodney start in 10m
     note: Starting Soon, counting down ten minutes
@@ -45,6 +46,7 @@ examples:
   - cmd: rodney alert sub --unlinked
     note: Play a rehearsal of the basic sub alert
 validators:
+  - /lib/command/validators/requiresRodney
   - /lib/command/validators/requiresProgram
 fallthrough: true
 # Bare `rodney` falls through here → the status line and the controls card.

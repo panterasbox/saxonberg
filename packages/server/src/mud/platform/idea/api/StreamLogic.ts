@@ -418,7 +418,7 @@ export class StreamLogic extends ApiLogic {
     host: Stuff & BroadcastHost,
     scope: BroadcastTokenScope,
   ): Promise<string> {
-    const playerId = host.getPlayerId();
+    const playerId = host.getStreamerId();
     if (!playerId) throw new Error('StreamApi.issueToken: the host has no player');
     const previous = host.getStreamTokenHash(scope);
     if (previous) await DocumentApi.deleteStreamToken(previous);
@@ -445,6 +445,15 @@ export class StreamLogic extends ApiLogic {
     if (typeof playerId !== 'string' || playerId === '') return null;
     if (!(BROADCAST_TOKEN_SCOPES as readonly unknown[]).includes(scope)) return null;
     return { playerId, scope: scope as BroadcastTokenScope };
+  }
+
+  /** See {@link StreamApi.revokeToken}. */
+  @CallSecurity(StreamApiCallers)
+  public async revokeToken(playerId: string, hash: string): Promise<void> {
+    if (!/^[0-9a-f]{64}$/.test(hash)) return;
+    const doc = await DocumentApi.read(`/platform/stream-tokens/${hash}`);
+    if (!doc || doc.getKind() !== 'stream-token' || doc.getData().playerId !== playerId) return;
+    await DocumentApi.deleteStreamToken(hash);
   }
 
   /** See {@link StreamApi.fileBroadcastLog}. */
@@ -980,8 +989,11 @@ export class StreamLogic extends ApiLogic {
   public async runProgram(name: string): Promise<ProgramAnswer> {
     const held = await this.heldProgram(name);
     if (!held.ok) return held;
-    const { actor, program } = held;
-    const playerId = actor.getPlayerId() ?? '';
+    const { actor: body, program } = held;
+    // The chair is taken by the person's Rodney — the stream is the app's (W7).
+    const actor = rodneyOf(body);
+    if (!actor) return refused('app-not-installed', { app: 'Rodney', listing: 'rodney' });
+    const playerId = body.getPlayerId() ?? '';
     const current = actor.getStreamProgram();
     if (actor.isOnAir() && current !== program.getPath()) {
       const now = current ? current.slice(current.lastIndexOf('/') + 1) : name;
@@ -991,8 +1003,8 @@ export class StreamLogic extends ApiLogic {
     // the air with it; otherwise they are replaced.
     const runner = program.getRunner();
     if (runner && runner !== playerId) {
-      const other = PlayerApi.findAvatarByPlayerId(runner);
-      if (other && MixinApi.isBroadcastHost(other) && other.getStreamProgram() === program.getPath()) {
+      const other = rodneyOf(PlayerApi.findAvatarByPlayerId(runner));
+      if (other && other.getStreamProgram() === program.getPath()) {
         if (other.isOnAir()) return refused('program-in-use', { name });
         await other.setStreamProgram(null);
       }
@@ -1012,8 +1024,9 @@ export class StreamLogic extends ApiLogic {
   /** See {@link StreamApi.programGate}. */
   @CallSecurity(StreamApiCallers)
   public async programGate(host: Stuff): Promise<ProgramGate> {
-    if (!MixinApi.isBroadcastHost(host) || !PlayerApi.isAvatarStuff(host)) return 'no-program';
-    const path = host.getStreamProgram();
+    const rodney = rodneyOf(host);
+    if (!rodney || !PlayerApi.isAvatarStuff(host)) return 'no-program';
+    const path = rodney.getStreamProgram();
     if (!path) return 'no-program';
     const name = path.slice(path.lastIndexOf('/') + 1);
     const program = await readProgram(name);
@@ -1393,9 +1406,9 @@ async function provenChannel(actor: Avatar, carrier: BroadcastService): Promise<
 function programIsOnAir(program: Program): boolean {
   const runner = program.getRunner();
   if (!runner) return false;
-  const body = PlayerApi.findAvatarByPlayerId(runner);
-  if (!body || !MixinApi.isBroadcastHost(body)) return false;
-  return body.getStreamProgram() === program.getPath() && body.isOnAir();
+  const rodney = residentHost(runner);
+  if (!rodney) return false;
+  return rodney.getStreamProgram() === program.getPath() && rodney.isOnAir();
 }
 
 /** The named program's listing — with `carrier`, only one fed there. */
@@ -1471,8 +1484,7 @@ function channelsOf(playerId: string): BroadcastChannels {
   // found through the streamer's own login (D12) rather than named.
   const open = overlayReads.get(playerId);
   if (open) return { ...open.channels };
-  const avatar = PlayerApi.findAvatarByPlayerId(playerId);
-  const path = avatar && MixinApi.isBroadcastHost(avatar) ? avatar.getStreamProgram() : null;
+  const path = residentHost(playerId)?.getStreamProgram() ?? null;
   const program = path ? programCatalogue().peek(path) : null;
   const out: BroadcastChannels = {};
   if (!program) return out;
@@ -1785,7 +1797,7 @@ function listenForReactions(): void {
  * relay line or the reaction that raised it.
  */
 function markSignal(playerId: string, reading: SignalReading): void {
-  const avatar = PlayerApi.findAvatarByPlayerId(playerId);
+  const avatar = residentHost(playerId);
   if (!avatar || !MixinApi.isBroadcastRecorder(avatar)) return;
   avatar.markMoment('signal', null, reading).catch((err: unknown) => {
     console.warn(`StreamLogic: a ${reading.source} signal for ${playerId} was not filed — ${String(err)}`);
@@ -1794,8 +1806,8 @@ function markSignal(playerId: string, reading: SignalReading): void {
 
 /** Start a streamer's numbers poll if they are on air and none runs. */
 function watchNumbersOf(playerId: string): void {
-  const avatar = PlayerApi.findAvatarByPlayerId(playerId);
-  if (!avatar || !MixinApi.isBroadcastHost(avatar) || !avatar.isOnAir()) return;
+  const avatar = residentHost(playerId);
+  if (!avatar || !avatar.isOnAir()) return;
   if (numberPolls.has(playerId)) return;
   listenForChat();
   listenForVerdicts();
@@ -1824,8 +1836,8 @@ function stopNumbersOf(playerId: string): void {
 }
 
 async function pushNumbers(playerId: string): Promise<void> {
-  const avatar = PlayerApi.findAvatarByPlayerId(playerId);
-  if (!avatar || !MixinApi.isBroadcastHost(avatar) || !avatar.isOnAir()) {
+  const avatar = residentHost(playerId);
+  if (!avatar || !avatar.isOnAir()) {
     stopNumbersOf(playerId);
     return;
   }
@@ -1939,7 +1951,7 @@ const followerReads = new Map<string, Set<string>>();
 function channelHosts(service: Service, handle: string): Array<Stuff & BroadcastHost> {
   const want = handle.trim().toLowerCase();
   return onAirHosts().filter((host) => {
-    const playerId = host.getPlayerId();
+    const playerId = host.getStreamerId();
     const own = playerId ? channelsOf(playerId)[service] : undefined;
     return own !== undefined && own.trim().toLowerCase() === want;
   });
@@ -2145,10 +2157,20 @@ async function wordFollows(names: string[], place: string | null): Promise<strin
     : wordLine('ticker-follows', { name: first, others: names.length - 1, place });
 }
 
-/** A streamer's body, resident, or null. */
+/**
+ * ⭐ A person's installed Rodney, or null (broadcast W7, D53): the stream is
+ * the app's, found on the person's own hosted list by the kernel predicate —
+ * never a search, never a class import.
+ */
+function rodneyOf(body: Stuff | null | undefined): (Stuff & BroadcastHost) | null {
+  if (!body || !MixinApi.isAetherHost(body)) return null;
+  for (const app of body.getHostedApps()) if (MixinApi.isBroadcastHost(app)) return app;
+  return null;
+}
+
+/** A streamer's Rodney, their body resident, or null. */
 function residentHost(playerId: string): (Stuff & BroadcastHost) | null {
-  const avatar = PlayerApi.findAvatarByPlayerId(playerId);
-  return avatar && MixinApi.isBroadcastHost(avatar) ? avatar : null;
+  return rodneyOf(PlayerApi.findAvatarByPlayerId(playerId));
 }
 
 /**
@@ -2158,7 +2180,8 @@ function residentHost(playerId: string): (Stuff & BroadcastHost) | null {
 function programHosts(): Array<Stuff & BroadcastHost> {
   const hosts: Array<Stuff & BroadcastHost> = [];
   for (const avatar of SocialApi.online()) {
-    if (MixinApi.isBroadcastHost(avatar) && avatar.getStreamProgram() !== null) hosts.push(avatar);
+    const rodney = rodneyOf(avatar);
+    if (rodney && rodney.getStreamProgram() !== null) hosts.push(rodney);
   }
   return hosts;
 }
@@ -2203,7 +2226,8 @@ function monthIn(nowMs: number, zone: string): { zone: string; period: string; s
 function onAirHosts(): Array<Stuff & BroadcastHost> {
   const hosts: Array<Stuff & BroadcastHost> = [];
   for (const avatar of SocialApi.online()) {
-    if (MixinApi.isBroadcastHost(avatar) && avatar.getStreamPhase() !== 'offline') hosts.push(avatar);
+    const rodney = rodneyOf(avatar);
+    if (rodney && rodney.getStreamPhase() !== 'offline') hosts.push(rodney);
   }
   return hosts;
 }

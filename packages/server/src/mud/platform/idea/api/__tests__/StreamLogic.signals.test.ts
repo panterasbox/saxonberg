@@ -76,10 +76,13 @@ describe('StreamLogic — the reaction signal', () => {
         marks.push({ kind, signal });
         return { ok: true, facts: null };
       },
+      // The stream is the person's Rodney's (broadcast W7): this fake is both.
+      getHostedApps: () => [body],
     };
     vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) =>
       (pid === player ? body : undefined) as never,
     );
+    vi.spyOn(MixinApi, 'isAetherHost').mockReturnValue(true);
     vi.spyOn(MixinApi, 'isBroadcastHost').mockReturnValue(true);
     vi.spyOn(MixinApi, 'isBroadcastRecorder').mockReturnValue(true);
     vi.spyOn(SocialApi, 'online').mockReturnValue([]);
