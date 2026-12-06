@@ -408,7 +408,7 @@ Emote frames stamp `topic = 'act.emote'`, a single
 leaf for both catalog and free-form emotes; payload distinguishes
 (`{ verb, emoji, tags }` for catalog, `{ freeForm: true, text }` for
 free-form). The leaf is authored as a `topic` document at the platform
-pack's `content/topics/act.emote.yaml` (an excerpt):
+pack's `content/topics/act/act.emote.yaml` (an excerpt):
 
 ```yaml
 family: "act"

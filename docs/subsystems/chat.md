@@ -597,7 +597,7 @@ into this doc as they ship.
   consumes for channel-membership reads via the Subject's `groupRef`.
 - [topics.md](./topics.md) — the `topic` documents, the source of truth
   for player-facing topic descriptors; `speech.channel` is
-  authored as `content/topics/speech.channel.yaml` in the platform pack.
+  authored as `content/topics/speech/speech.channel.yaml` in the platform pack.
 - [command-routing.md](./command-routing.md) — Phase 3a and the
   `fallthrough: true` verb-level flag the chat verb relies on.
 - [command-spec.md](./command-spec.md) — the author guide for the

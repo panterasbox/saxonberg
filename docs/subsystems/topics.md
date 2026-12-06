@@ -181,7 +181,7 @@ A topic is a `topic` document ([document-store.md](./document-store.md))
 (2026-11); both are gone.
 
 ```yaml
-# packages/content/platform/content/topics/act.combat.yaml
+# packages/content/platform/content/topics/act/act.combat.yaml
 family: "act"
 label: "Fighting"
 description: "Blows, gambits, and the turns of a fight."
