@@ -56,7 +56,7 @@ import { ThermalMixin } from '@saxonberg/server/mud/lib/thermal/Thermal';
 import { EmployedMixin } from '@saxonberg/server/mud/lib/employment/Employed';
 import Material from '@saxonberg/server/mud/lib/material/Material';
 import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
-import RecipeCatalogue from '@saxonberg/server/mud/platform/idea/RecipeCatalogue';
+import RecipeCatalogue from '@saxonberg/server/mud/platform/idea/catalogue/RecipeCatalogue';
 import Oven from '@saxonberg/server/mud/platform/thing/Oven';
 import CookPot from '../thing/CookPot';
 import { BlendIdentity } from '@saxonberg/server/mud/lib/craft/BlendIdentity';
@@ -292,7 +292,7 @@ beforeAll(async () => {
   }
   await makeStuffAtPath(
     () => new RecipeCatalogue(),
-    '/platform/idea/RecipeCatalogue',
+    '/platform/idea/catalogue/RecipeCatalogue',
   ).warm();
   // What the MaterialCatalogue warm does live: every material row resident.
   // (A kind is never stood up — the catalogue skips abstract rows.)
@@ -374,7 +374,7 @@ describe('trade-cooking — the class', () => {
 describe('trade-cooking — the roster resolves (AC12)', () => {
   it('the catalogue knows every shipped recipe', () => {
     const cat = StuffApi.findByTemplatePath<RecipeCatalogue>(
-      '/platform/idea/RecipeCatalogue',
+      '/platform/idea/catalogue/RecipeCatalogue',
     )!;
     for (const id of ROSTER) expect(cat.knows(id), id).toBe(true);
     expect(ROSTER.length).toBe(16);
@@ -402,7 +402,7 @@ describe('trade-cooking — the roster resolves (AC12)', () => {
 describe('⭐⭐ requirement 19 — the unauthored hold, and what the grain chain changed about it', () => {
   it('all but ONE of the pre-hold recipes still author no hold', () => {
     const cat = StuffApi.findByTemplatePath<RecipeCatalogue>(
-      '/platform/idea/RecipeCatalogue',
+      '/platform/idea/catalogue/RecipeCatalogue',
     )!;
     const preExisting = ROSTER.filter(
       (id) => id !== 'seared-cut' && id !== 'warmed-through',
@@ -430,7 +430,7 @@ describe('⭐⭐ requirement 19 — the unauthored hold, and what the grain chai
 
   it('⭐⭐ …but an unauthored hold is now the DIAL, not zero (grain-chain D3)', () => {
     const cat = StuffApi.findByTemplatePath<RecipeCatalogue>(
-      '/platform/idea/RecipeCatalogue',
+      '/platform/idea/catalogue/RecipeCatalogue',
     )!;
     // ⚠⚠ **This test's old claim was retired deliberately.** It asserted
     // `getHoldS() === 0` and called that "behaves as it always did" — but
@@ -456,7 +456,7 @@ describe('⭐⭐ requirement 19 — the unauthored hold, and what the grain chai
 
   it('⭐ …and the two that DO author a hold author the pair `(heat, hold)`', () => {
     const cat = StuffApi.findByTemplatePath<RecipeCatalogue>(
-      '/platform/idea/RecipeCatalogue',
+      '/platform/idea/catalogue/RecipeCatalogue',
     )!;
     const sear = cat.allRecipes().find((r) => r.getRecipeId() === 'seared-cut')!;
     const warm = cat
@@ -557,7 +557,7 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
 
   it('the catalogue knows the two preserving rows — and NOT `air-dry`', () => {
     const cat = StuffApi.findByTemplatePath<RecipeCatalogue>(
-      '/platform/idea/RecipeCatalogue',
+      '/platform/idea/catalogue/RecipeCatalogue',
     )!;
     for (const id of ['salt-cure', 'smoke-cure']) {
       expect(cat.knows(id), id).toBe(true);
@@ -634,7 +634,7 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
 
   it('⚠ smoking preserves WITHOUT sterilising — its fire is under the kill', async () => {
     const cat = StuffApi.findByTemplatePath<RecipeCatalogue>(
-      '/platform/idea/RecipeCatalogue',
+      '/platform/idea/catalogue/RecipeCatalogue',
     )!;
     const smoke = cat.allRecipes().find((r) => r.getRecipeId() === 'smoke-cure')!;
     expect(smoke.getRequiresHeatK()).toBeLessThan(Freshness.killTemperatureK());

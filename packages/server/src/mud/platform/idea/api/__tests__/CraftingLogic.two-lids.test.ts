@@ -38,7 +38,7 @@ import CraftVessel from '../../../thing/CraftVessel';
 import Chest from '../../../thing/Chest';
 import Icebox from '../../../thing/Icebox';
 import { PerceptionApi } from '../../../../api/perception';
-import RecipeCatalogue from '../../RecipeCatalogue';
+import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { ContainerMixin } from '../../../../lib/spatial/Container';
 import { ContainableMixin } from '../../../../lib/spatial/Containable';
@@ -186,7 +186,7 @@ beforeEach(async () => {
   );
   const catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    '/platform/idea/RecipeCatalogue',
+    '/platform/idea/catalogue/RecipeCatalogue',
   );
   await catalogue.warm();
 

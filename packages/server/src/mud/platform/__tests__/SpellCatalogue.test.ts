@@ -12,7 +12,7 @@ import { readFileSync, readdirSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import YAML from "yaml";
-import SpellCatalogue from "../idea/SpellCatalogue";
+import SpellCatalogue from "../idea/catalogue/SpellCatalogue";
 import Spell from "../idea/magic/Spell";
 import { MagicEffects } from "../../lib/magic/Effect";
 import { MagicGrid } from "../../lib/magic/Grid";

@@ -19,7 +19,7 @@ import { Quantity } from "../../../../lib/quantity";
 import Material from "../../../../lib/material/Material";
 import CompoundingVessel from "../../../thing/CompoundingVessel";
 import Provision from "../../../thing/Provision";
-import RecipeCatalogue from "../../RecipeCatalogue";
+import RecipeCatalogue from "../../catalogue/RecipeCatalogue";
 import { Idea } from "../../../../lib/stuff/Idea";
 import { NamedMixin } from "../../../../lib/description/Named";
 import { ContainableMixin } from "../../../../lib/spatial/Containable";
@@ -96,7 +96,7 @@ beforeEach(async () => {
     if (path === PRODUCT_ROW) return makeStuff(() => new Provision());
     return (realClone as (...a: unknown[]) => Promise<Stuff>).call(StuffApi, path, ...rest);
   }) as never);
-  const catalogue = makeStuffAtPath(() => new RecipeCatalogue(), "/platform/idea/RecipeCatalogue");
+  const catalogue = makeStuffAtPath(() => new RecipeCatalogue(), "/platform/idea/catalogue/RecipeCatalogue");
   await catalogue.warm();
 });
 

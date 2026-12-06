@@ -106,10 +106,10 @@ describe("an edit goes live through the kind's service (defect 1)", () => {
   });
 
   for (const [kind, by] of [
-    ['recipe', '/platform/idea/RecipeCatalogue'],
-    ['archetype', '/platform/idea/ArchetypeCatalogue'],
-    ['help-concept', '/platform/idea/HelpCatalogue'],
-    ['blueprint', '/platform/idea/BlueprintCatalogue'],
+    ['recipe', '/platform/idea/catalogue/RecipeCatalogue'],
+    ['archetype', '/platform/idea/catalogue/ArchetypeCatalogue'],
+    ['help-concept', '/platform/idea/catalogue/HelpCatalogue'],
+    ['blueprint', '/platform/idea/catalogue/BlueprintCatalogue'],
   ] as const) {
     it(`a ${kind} save calls its resident catalogue's forget`, async () => {
       const forget = vi.fn(async () => undefined);

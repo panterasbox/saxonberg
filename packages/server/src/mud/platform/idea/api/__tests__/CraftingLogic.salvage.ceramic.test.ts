@@ -24,7 +24,7 @@ import Metal from '../../../../lib/material/Metal';
 import Casting from '../../../thing/Casting';
 import MetalCasting from '../../../thing/MetalCasting';
 import Scrap from '../../../thing/Scrap';
-import RecipeCatalogue from '../../RecipeCatalogue';
+import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { ContainerMixin } from '../../../../lib/spatial/Container';
 import { ContainableMixin } from '../../../../lib/spatial/Containable';
@@ -102,7 +102,7 @@ beforeEach(async () => {
     if (path === SHERDS || path === '/stuff/thing/Scrap') return makeStuff(() => new Scrap()) as never;
     throw new Error(`unexpected clone ${path}`);
   });
-  const catalogue = makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/RecipeCatalogue');
+  const catalogue = makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue');
   await catalogue.warm();
   const room = makeStuff(() => new TestRoom());
   wrecker = makeStuff(() => new TestWrecker());

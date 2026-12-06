@@ -29,7 +29,7 @@ import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Archetype, Satisfaction } from '../../../lib/archetype/Archetype';
 import type { OutsideRead } from '../../../lib/structure/Structure';
 import type { Container } from '../../../lib/spatial/Container';
-import type ArchetypeCatalogue from '../ArchetypeCatalogue';
+import type ArchetypeCatalogue from '../catalogue/ArchetypeCatalogue';
 import Place from '../../../lib/stuff/Place';
 import { Mml } from '../../../api/mml';
 import { MixinApi } from '../../../api/mixin';
@@ -123,7 +123,7 @@ export default class RoomsReading extends Reading {
   /** The room archetypes — the ones that derive nothing from an industry (a bedroom has no trade; a bar does). */
   protected static async roomArchetypes(): Promise<Archetype[]> {
     // The archetype dictionary loads on first use (never at boot).
-    const catalogue = await StuffApi.singleton<ArchetypeCatalogue>('/platform/idea/ArchetypeCatalogue');
+    const catalogue = await StuffApi.singleton<ArchetypeCatalogue>('/platform/idea/catalogue/ArchetypeCatalogue');
     return catalogue
       .allArchetypes()
       .filter((a) => a.getIndustry() === null)

@@ -7,7 +7,7 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import type TopicCatalogue from '../../../platform/idea/TopicCatalogue';
+import type TopicCatalogue from '../../../platform/idea/catalogue/TopicCatalogue';
 import { DocumentApi } from '../../../api/document';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { MessageApi } from '../../../api/message';

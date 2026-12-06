@@ -20,7 +20,7 @@ import { Quantity } from "../../quantity";
 import { TemplatePaths } from "../../paths";
 import { PersistenceManager } from "../../../../backend/PersistenceManager";
 import { Template } from "../../stuff/Template";
-import DisciplineCatalogue from "../../../platform/idea/DisciplineCatalogue";
+import DisciplineCatalogue from "../../../platform/idea/catalogue/DisciplineCatalogue";
 import {
   makeStuff,
   makeStuffAtPath,

@@ -74,7 +74,7 @@ ref:
   is what a buyer, a builder or a magistrate takes, and a second polity
   declares its own by rows alone.
 
-`GovernmentCatalogue` (`/platform/idea/GovernmentCatalogue`) is
+`GovernmentCatalogue` (`/platform/idea/catalogue/GovernmentCatalogue`) is
 the corpo-recipe data-cache — a **lazy dictionary**: one query on first
 use, sync reads, defensive copies, singleton destruct/evict refusals.
 ⭐ **Stood at boot as `GovernmentApi`'s declared `needs`** (with the
@@ -85,7 +85,7 @@ throw `DocumentNotResidentError` if it is ever cold.
 `GovernmentApi.governmentAt` / `governmentChainAt` are async. Like the
 corpo catalogue it has **no auto-invalidate** on template churn beyond
 HMR re-clone — a CMS edit to a Government template needs
-`dest /platform/idea/GovernmentCatalogue`.
+`dest /platform/idea/catalogue/GovernmentCatalogue`.
 
 ## Jurisdiction on the Locality (consent-by-construction)
 

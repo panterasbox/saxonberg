@@ -4,6 +4,6 @@
 title: Trope
 traits:
   shipped: { dir: tropes }
-  catalogued: { by: /platform/idea/TropeCatalogue, load: whole }
+  catalogued: { by: /platform/idea/catalogue/TropeCatalogue, load: whole }
   keyworded: { unique: true }
   titled: { field: title }

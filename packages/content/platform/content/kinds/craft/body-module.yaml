@@ -5,4 +5,4 @@
 title: Body module
 traits:
   shipped: { dir: body-modules }
-  catalogued: { by: /platform/idea/BodyModuleCatalogue, load: per-path }
+  catalogued: { by: /platform/idea/catalogue/BodyModuleCatalogue, load: per-path }

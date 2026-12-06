@@ -7,5 +7,5 @@
 title: Program
 traits:
   filed: program
-  catalogued: { by: /platform/idea/ProgramCatalogue, load: per-path }
+  catalogued: { by: /platform/idea/catalogue/ProgramCatalogue, load: per-path }
   titled: { field: title }

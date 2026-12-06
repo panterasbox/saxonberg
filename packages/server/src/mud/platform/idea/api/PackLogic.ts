@@ -22,7 +22,7 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { Collections } from '../../../lib/persistence/Collections';
 import { DocumentKind, type DocumentVanishPolicy } from '../../../lib/document/DocumentKind';
-import type DocumentKindCatalogue from '../DocumentKindCatalogue';
+import type DocumentKindCatalogue from '../catalogue/DocumentKindCatalogue';
 import { StoredDocument } from '../../../lib/document/StoredDocument';
 import { TOPIC_ROOTS } from '@saxonberg/types';
 import { PersistApi } from '../../../api/persist';
@@ -51,14 +51,14 @@ import { LandUses } from '../../../lib/parcel/LandUse';
 import { POWER_BANDS } from '../../../lib/parcel/PowerBand';
 import type { ParcelOwner, TitleClaim } from '../../../lib/parcel/ParcelRecord';
 import type { GroupRole } from '../../../lib/social/Group';
-import type RecipeCatalogue from '../RecipeCatalogue';
-import type ArchetypeCatalogue from '../ArchetypeCatalogue';
+import type RecipeCatalogue from '../catalogue/RecipeCatalogue';
+import type ArchetypeCatalogue from '../catalogue/ArchetypeCatalogue';
 import { Archetype } from '../../../lib/archetype/Archetype';
-import type BlueprintCatalogue from '../BlueprintCatalogue';
+import type BlueprintCatalogue from '../catalogue/BlueprintCatalogue';
 import WikiRegistry, { WikiConflict } from '../registry/WikiRegistry';
 import type { WikiPage, WikiSubject } from '../../../lib/wiki/WikiPage';
-import type SubjectCatalogue from '../SubjectCatalogue';
-import type ChannelCatalogue from '../ChannelCatalogue';
+import type SubjectCatalogue from '../catalogue/SubjectCatalogue';
+import type ChannelCatalogue from '../catalogue/ChannelCatalogue';
 import type {
   PackManifest,
   PackReconcileResult,
@@ -209,7 +209,7 @@ function activeDocumentKinds(): DocumentKind[] {
 }
 
 /** Where the kind declarations are served. */
-const KIND_CATALOGUE = '/platform/idea/DocumentKindCatalogue';
+const KIND_CATALOGUE = '/platform/idea/catalogue/DocumentKindCatalogue';
 
 /** The shipped declarations, read once per installer run (`beginKindRun`). */
 let declaredKindsCache: DocumentKind[] | null = null;

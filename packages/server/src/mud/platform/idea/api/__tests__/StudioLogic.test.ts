@@ -34,7 +34,7 @@ import { HotReloadApi } from '../../../../api/hot-reload';
 import { TemplateApi, TemplateError } from '../../../../api/template';
 import { Template } from '../../../../lib/stuff/Template';
 import { Blueprint } from '../../../../lib/studio/Blueprint';
-import type BlueprintCatalogue from '../../BlueprintCatalogue';
+import type BlueprintCatalogue from '../../catalogue/BlueprintCatalogue';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { NamedMixin } from '../../../../lib/description/Named';
 import { VisibleMixin } from '../../../../lib/description/Visible';

@@ -35,7 +35,7 @@ import { HasInteractiveMixin } from "../../../lib/connection/HasInteractive";
 import { LightSourceMixin } from "../../../lib/perception/LightSource";
 import { EnergizedMixin } from "../../../lib/electricity/Energized";
 import Good from "../../../lib/stuff/Good";
-import SpellCatalogue from "../../../platform/idea/SpellCatalogue";
+import SpellCatalogue from "../../../platform/idea/catalogue/SpellCatalogue";
 import Spell from "../../../platform/idea/magic/Spell";
 import { Template } from "../../../lib/stuff/Template";
 import { MagicApi } from "../../../api/magic";
@@ -101,7 +101,7 @@ async function installCatalogue(): Promise<void> {
     });
   if (!catalogueSingleton) {
     catalogueSingleton = makeStuff(() => new SpellCatalogue());
-    stampTemplatePathForTest(catalogueSingleton, "/platform/idea/SpellCatalogue");
+    stampTemplatePathForTest(catalogueSingleton, "/platform/idea/catalogue/SpellCatalogue");
   }
   catalogueSingleton.invalidateCache();
   await catalogueSingleton.onCreate();

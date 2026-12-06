@@ -44,14 +44,14 @@ import { SecurityApi } from './security';
 import type { ServesDocuments } from '../lib/document/DocumentCatalogue';
 import type { ProgramData } from '../lib/livestream/Program';
 import type { ApiNeed } from './security';
-import DocumentKindCatalogue from '../platform/idea/DocumentKindCatalogue';
+import DocumentKindCatalogue from '../platform/idea/catalogue/DocumentKindCatalogue';
 import type { DocumentKind } from '../lib/document/DocumentKind';
 
 /** The installer — the one caller of the meaning check outside the store. */
 const INSTALLER_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic');
 
 /** Where the kind catalogue stands. */
-const KIND_CATALOGUE = '/platform/idea/DocumentKindCatalogue';
+const KIND_CATALOGUE = '/platform/idea/catalogue/DocumentKindCatalogue';
 
 /**
  * ⚠⚠ **The release write transport's whole blast radius.** The transport

@@ -54,10 +54,10 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
-import RecipeCatalogue from '@saxonberg/server/mud/platform/idea/RecipeCatalogue';
+import RecipeCatalogue from '@saxonberg/server/mud/platform/idea/catalogue/RecipeCatalogue';
 
 const TOPIC = 'act.deed';
-const RECIPE_CATALOGUE = '/platform/idea/RecipeCatalogue';
+const RECIPE_CATALOGUE = '/platform/idea/catalogue/RecipeCatalogue';
 
 export interface PreserveModel extends CommandModel {
   target?: MqlOneResult;

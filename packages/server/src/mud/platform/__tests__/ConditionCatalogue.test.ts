@@ -24,7 +24,7 @@ import { readFileSync, readdirSync, statSync } from 'fs';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import ConditionCatalogue from '../idea/ConditionCatalogue';
+import ConditionCatalogue from '../idea/catalogue/ConditionCatalogue';
 import { ConditionApi } from '../../api/condition';
 import { StuffApi } from '../../api/stuff';
 import { Template } from '../../lib/stuff/Template';

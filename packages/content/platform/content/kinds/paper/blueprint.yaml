@@ -1,5 +1,5 @@
 title: Blueprint
 traits:
-  catalogued: { by: /platform/idea/BlueprintCatalogue, load: whole }
+  catalogued: { by: /platform/idea/catalogue/BlueprintCatalogue, load: whole }
   shipped: { dir: blueprints }
   titled: { field: name }

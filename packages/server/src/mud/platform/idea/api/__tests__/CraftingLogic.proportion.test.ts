@@ -20,7 +20,7 @@ import { PersistenceManager } from "../../../../../backend/PersistenceManager";
 import { Quantity } from "../../../../lib/quantity";
 import Material from "../../../../lib/material/Material";
 import CraftVessel from "../../../thing/CraftVessel";
-import RecipeCatalogue from "../../RecipeCatalogue";
+import RecipeCatalogue from "../../catalogue/RecipeCatalogue";
 import { Idea } from "../../../../lib/stuff/Idea";
 import type { Stuff } from "../../../../lib/stuff/Stuff";
 import { NamedMixin } from "../../../../lib/description/Named";
@@ -113,7 +113,7 @@ beforeEach(async () => {
   });
   const catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    "/platform/idea/RecipeCatalogue",
+    "/platform/idea/catalogue/RecipeCatalogue",
   );
   await catalogue.warm();
 });
@@ -222,7 +222,7 @@ describe("matching by proportion", () => {
       outputMaterial: MARTINI_MAT,
       baseGradeBand: "",
     });
-    await StuffApi.findByTemplatePath<RecipeCatalogue>("/platform/idea/RecipeCatalogue")!.warm();
+    await StuffApi.findByTemplatePath<RecipeCatalogue>("/platform/idea/catalogue/RecipeCatalogue")!.warm();
     const steeped = await build([pour("water", 0.25), pour("leaf", 0.5)]);
     expect(steeped.ok && steeped.recipeId).toBe("steep");
     const bare = await build([pour("water", 0.25)]);
@@ -243,7 +243,7 @@ describe("matching by proportion", () => {
       outputMaterial: MARTINI_MAT,
       baseGradeBand: "",
     });
-    await StuffApi.findByTemplatePath<RecipeCatalogue>("/platform/idea/RecipeCatalogue")!.warm();
+    await StuffApi.findByTemplatePath<RecipeCatalogue>("/platform/idea/catalogue/RecipeCatalogue")!.warm();
     const wet = await build([pour("gin", 0.06), pour("vermouth", 0.02)]);
     expect(wet.ok && wet.recipeId).toBe("wet-martini");
     expect(wet.ok && wet.grade.getBand()).toBe("exceptional");

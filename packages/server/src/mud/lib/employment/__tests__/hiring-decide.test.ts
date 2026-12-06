@@ -38,7 +38,7 @@ import type { AnyActRefusal } from '../../craft/ActPlan';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { CommandApi } from '../../../api/command';
 import { Mml } from '../../../api/mml';
-import ReasonCatalogue from '../../../platform/idea/ReasonCatalogue';
+import ReasonCatalogue from '../../../platform/idea/catalogue/ReasonCatalogue';
 import { readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';

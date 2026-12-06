@@ -13,7 +13,7 @@ import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import AromaCatalogue from '../idea/AromaCatalogue';
+import AromaCatalogue from '../idea/catalogue/AromaCatalogue';
 import { DocumentApi } from '../../api/document';
 import { StoredDocument } from '../../lib/document/StoredDocument';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
@@ -36,7 +36,7 @@ let catalogue: AromaCatalogue;
 const docs = shipped();
 
 beforeEach(() => {
-  catalogue = makeStuffAtPath(() => new AromaCatalogue(), '/platform/idea/AromaCatalogue');
+  catalogue = makeStuffAtPath(() => new AromaCatalogue(), '/platform/idea/catalogue/AromaCatalogue');
   catalogue.forgetAll();
   vi.spyOn(DocumentApi, 'read').mockImplementation(async (path: string) => {
     const data = docs.get(path);

@@ -32,7 +32,7 @@ import { ContainmentApi } from '../../../api/containment';
 import { StuffApi } from '../../../api/stuff';
 import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
-import SpellCatalogue from '../../../platform/idea/SpellCatalogue';
+import SpellCatalogue from '../../../platform/idea/catalogue/SpellCatalogue';
 import Spell from '../../../platform/idea/magic/Spell';
 import Wand from '../../../../../../content/arcana/src/thing/Wand';
 import { Template } from '../../stuff/Template';
@@ -92,7 +92,7 @@ async function installCatalogue(): Promise<void> {
     });
   if (!catalogueSingleton) {
     catalogueSingleton = makeStuff(() => new SpellCatalogue());
-    stampTemplatePathForTest(catalogueSingleton, '/platform/idea/SpellCatalogue');
+    stampTemplatePathForTest(catalogueSingleton, '/platform/idea/catalogue/SpellCatalogue');
   }
   catalogueSingleton.invalidateCache();
   await catalogueSingleton.onCreate();

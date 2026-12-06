@@ -4,6 +4,6 @@
 title: Asserted beat
 traits:
   shipped: { dir: beats }
-  catalogued: { by: /platform/idea/BeatCatalogue, load: per-path }
+  catalogued: { by: /platform/idea/catalogue/BeatCatalogue, load: per-path }
   keyworded: { unique: true }
   titled: { field: title }

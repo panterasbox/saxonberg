@@ -43,7 +43,7 @@ import { SensorMixin } from '../../../../../lib/message/Sensor';
 import { ContainerMixin } from '../../../../../lib/spatial/Container';
 import { ContainableMixin } from '../../../../../lib/spatial/Containable';
 import { CraftedMixin } from '../../../../../lib/craft/Crafted';
-import RecipeCatalogue from '../../../RecipeCatalogue';
+import RecipeCatalogue from '../../../catalogue/RecipeCatalogue';
 import { Stuff } from '../../../../../lib/stuff/Stuff';
 import {
   makeStuff,
@@ -409,7 +409,7 @@ export async function standUpBranchHarness(): Promise<BranchHarness> {
 
   const catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    '/platform/idea/RecipeCatalogue',
+    '/platform/idea/catalogue/RecipeCatalogue',
   );
   await catalogue.warm();
   return { store };

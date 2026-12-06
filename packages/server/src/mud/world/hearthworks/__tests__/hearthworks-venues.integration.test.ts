@@ -54,7 +54,7 @@ import Weapon from '../../../platform/thing/equipment/Weapon';
 import Tool from '../../../platform/thing/Tool';
 import CommerceMenu from '../../../lib/commerce/Menu';
 import Menu from '../../../platform/thing/Menu';
-import RecipeCatalogue from '../../../platform/idea/RecipeCatalogue';
+import RecipeCatalogue from '../../../platform/idea/catalogue/RecipeCatalogue';
 import { Reserve } from '../../../lib/reserve/Reserved';
 import { Creature } from '../../../lib/creature/Creature';
 import { Idea } from '../../../lib/stuff/Idea';
@@ -385,7 +385,7 @@ beforeEach(async () => {
 
   const catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    '/platform/idea/RecipeCatalogue',
+    '/platform/idea/catalogue/RecipeCatalogue',
   );
   await catalogue.warm();
 });

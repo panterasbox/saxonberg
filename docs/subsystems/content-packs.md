@@ -1208,8 +1208,8 @@ a cache, installs a stair, rebuilds a floor — or that nothing else would
 ever instantiate: `/platform/place/void`, the TPA network's eager root);
 `reason` mandatory prose (refused when blank — the manifest is where the
 *why* lives, next to the row, readable in `git blame`); `dependsOn`
-other boot templates that must clone first (`/platform/idea/ChannelCatalogue`
-after `/platform/idea/SubjectCatalogue`, `/platform/idea/PressBoard` after both
+other boot templates that must clone first (`/platform/idea/catalogue/ChannelCatalogue`
+after `/platform/idea/catalogue/SubjectCatalogue`, `/platform/idea/PressBoard` after both
 organizations).
 
 `BootstrapManager.run()` with no argument reads **`PackApi.bootManifest()`**:
@@ -1320,7 +1320,7 @@ defined who reviews packs would review itself.
 
 | Pack | `dependsOn` | Maintainers | Claims (`requires.title`) | Groups | `boot` |
 |---|---|---|---|---|---|
-| **platform** | — | organization `/compact/executive` | `/platform`, `/stuff`, `/blueprints`, `/compact`, `/studio`, `/home`, `/world`; `/wiki` → group `wiki-editors` | `wiki-editors`; `soul` (PM-owned — the soul committee) | 30 entries: the registries + catalogues (sync-read), the two organizations, `/platform/idea/PressBoard`, `/platform/place/void`, `/platform/idea/BlueprintCatalogue`, `/platform/idea/HelpCatalogue` (the address index, the material/biome/condition rosters and the profile/schedule catalogues load on use since load-on-use round two) |
+| **platform** | — | organization `/compact/executive` | `/platform`, `/stuff`, `/blueprints`, `/compact`, `/studio`, `/home`, `/world`; `/wiki` → group `wiki-editors` | `wiki-editors`; `soul` (PM-owned — the soul committee) | 30 entries: the registries + catalogues (sync-read), the two organizations, `/platform/idea/PressBoard`, `/platform/place/void`, `/platform/idea/catalogue/BlueprintCatalogue`, `/platform/idea/catalogue/HelpCatalogue` (the address index, the material/biome/condition rosters and the profile/schedule catalogues load on use since load-on-use round two) |
 | **test-fixtures** (⚠ TEST-ONLY — `testOnly: true`; the wire suite's scaffold, test-world-lifecycle 2026-11) | platform, trade-shopkeeping | `testbed` | `/world/testbed` → group `testbed`; `/world/testbed/annex` → group `testbed-annex` (the one title a drive may take; the purge hands it back) | `testbed`, `testbed-annex` | — (both Businesses stand up on use off `operatingLocations`) |
 | **base-library** | platform | `base-library-maintainers` (default) | — (rides `/obj`) | — | — |
 | **species-and-names** | platform | default | — (rides `/obj`) | — | — |

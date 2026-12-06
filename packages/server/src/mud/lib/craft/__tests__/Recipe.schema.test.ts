@@ -12,7 +12,7 @@ import { StuffApi } from '../../../api/stuff';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { Recipe } from '../Recipe';
 import { ContentError } from '../../errors';
-import RecipeCatalogue from '../../../platform/idea/RecipeCatalogue';
+import RecipeCatalogue from '../../../platform/idea/catalogue/RecipeCatalogue';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 
 let store: Record<string, Record<string, unknown>[]>;
@@ -97,7 +97,7 @@ beforeEach(async () => {
   );
   catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    '/platform/idea/RecipeCatalogue',
+    '/platform/idea/catalogue/RecipeCatalogue',
   );
   await catalogue.warm();
 });

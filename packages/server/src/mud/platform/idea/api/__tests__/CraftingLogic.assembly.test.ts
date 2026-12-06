@@ -30,7 +30,7 @@ import Scrap from '../../../thing/Scrap';
 import Casting from '../../../thing/Casting';
 import Tool from '../../../thing/Tool';
 import Timber from '../../../thing/Timber';
-import RecipeCatalogue from '../../RecipeCatalogue';
+import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
 import { Template } from '../../../../lib/stuff/Template';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { ContainerMixin } from '../../../../lib/spatial/Container';
@@ -181,7 +181,7 @@ beforeEach(async () => {
     outputMaterial: '',
     outputApplication: 'tangible',
   });
-  await makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/RecipeCatalogue').warm();
+  await makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue').warm();
 
   room = makeStuff(() => new TestRoom());
   smith = makeStuff(() => new TestSmith());
@@ -321,7 +321,7 @@ describe('⭐ the grain rides the carve — no act raises integrity', () => {
         outputApplication: 'tangible',
       });
     }
-    await StuffApi.findByTemplatePath<RecipeCatalogue>('/platform/idea/RecipeCatalogue')!.warm();
+    await StuffApi.findByTemplatePath<RecipeCatalogue>('/platform/idea/catalogue/RecipeCatalogue')!.warm();
   });
 
   async function carve(recipe: string, stockForm: string): Promise<Timber> {

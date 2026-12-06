@@ -28,7 +28,7 @@ import GradedReceptacle from '../platform/thing/GradedReceptacle';
 import Tool from '../platform/thing/Tool';
 import CraftVessel from '../platform/thing/CraftVessel';
 import Menu from '../platform/thing/Menu';
-import RecipeCatalogue from '../platform/idea/RecipeCatalogue';
+import RecipeCatalogue from '../platform/idea/catalogue/RecipeCatalogue';
 import { Idea } from '../lib/stuff/Idea';
 import { ContainerMixin } from '../lib/spatial/Container';
 import { ContainableMixin } from '../lib/spatial/Containable';
@@ -185,7 +185,7 @@ beforeEach(async () => {
 
   const catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    '/platform/idea/RecipeCatalogue',
+    '/platform/idea/catalogue/RecipeCatalogue',
   );
   await catalogue.warm();
 

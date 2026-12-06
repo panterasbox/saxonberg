@@ -401,7 +401,7 @@ cold one throws `DocumentNotResidentError` rather than answering empty.
 
 ⭐ **Two Idea families serve the same doors by hand** (load-on-use round
 two): `MaterialApi.materials()` and `ConditionApi.conditions()` reach
-`platform/idea/MaterialCatalogue` / `ConditionCatalogue` by `singletonSync`
+`platform/idea/catalogue/MaterialCatalogue` / `ConditionCatalogue` by `singletonSync`
 — no `onCreate`, no yaml row, no boot line — and answer `ensure` · `need` ·
 `peek` over **live Stuff** (the rows stay Ideas: query links, class-varying
 behavior). A cold `need` throws `DocumentNotResidentError('material' |

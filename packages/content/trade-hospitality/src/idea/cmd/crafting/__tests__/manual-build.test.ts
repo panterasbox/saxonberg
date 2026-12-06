@@ -41,7 +41,7 @@ import { ContainableMixin } from "@saxonberg/server/mud/lib/spatial/Containable"
 import GradedReceptacle from "@saxonberg/server/mud/platform/thing/GradedReceptacle";
 import CraftVessel from "@saxonberg/server/mud/platform/thing/CraftVessel";
 import CocktailShaker from "../../../../thing/CocktailShaker";
-import RecipeCatalogue from "@saxonberg/server/mud/platform/idea/RecipeCatalogue";
+import RecipeCatalogue from "@saxonberg/server/mud/platform/idea/catalogue/RecipeCatalogue";
 import { rememberDisciplines } from "@saxonberg/server/mud/lib/advancement/__tests__/discipline-fixtures";
 import { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import {
@@ -167,7 +167,7 @@ beforeEach(async () => {
   });
   const catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    "/platform/idea/RecipeCatalogue",
+    "/platform/idea/catalogue/RecipeCatalogue",
   );
   await catalogue.warm();
   // CraftingApi's other need, the discipline dictionary — stood at boot

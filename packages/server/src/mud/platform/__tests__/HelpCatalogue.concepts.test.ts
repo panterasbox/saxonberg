@@ -15,13 +15,13 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, afterEach } from 'vitest';
-import HelpCatalogue from '../idea/HelpCatalogue';
+import HelpCatalogue from '../idea/catalogue/HelpCatalogue';
 import { StuffApi } from '../../api/stuff';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import type { HelpTopic } from '@saxonberg/types';
 import { HelpApi } from '../../api/help';
 
-const CATALOGUE = '/platform/idea/HelpCatalogue';
+const CATALOGUE = '/platform/idea/catalogue/HelpCatalogue';
 
 function concept(over: Partial<HelpTopic> = {}): HelpTopic {
   return {

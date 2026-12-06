@@ -1,4 +1,4 @@
 title: Cleanser
 traits:
   shipped: { dir: cleansers }
-  catalogued: { by: /platform/idea/CleanserCatalogue, load: per-path }
+  catalogued: { by: /platform/idea/catalogue/CleanserCatalogue, load: per-path }

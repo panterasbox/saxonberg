@@ -48,8 +48,8 @@ import { ContainableMixin } from '@saxonberg/server/mud/lib/spatial/Containable'
 import { EmployedMixin } from '@saxonberg/server/mud/lib/employment/Employed';
 import Material from '@saxonberg/server/mud/lib/material/Material';
 import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
-import RecipeCatalogue from '@saxonberg/server/mud/platform/idea/RecipeCatalogue';
-import ArchetypeCatalogue from '@saxonberg/server/mud/platform/idea/ArchetypeCatalogue';
+import RecipeCatalogue from '@saxonberg/server/mud/platform/idea/catalogue/RecipeCatalogue';
+import ArchetypeCatalogue from '@saxonberg/server/mud/platform/idea/catalogue/ArchetypeCatalogue';
 import CraftVessel from '@saxonberg/server/mud/platform/thing/CraftVessel';
 import IceBin from '../thing/IceBin';
 import Tap from '../thing/Tap';
@@ -261,8 +261,8 @@ beforeAll(async () => {
   if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
     makeStuffAtPath(() => new WorldClockRegistry(), TemplatePaths.worldClockRegistry);
   }
-  await makeStuffAtPath(() => new ArchetypeCatalogue(), '/platform/idea/ArchetypeCatalogue').warm();
-  await makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/RecipeCatalogue').warm();
+  await makeStuffAtPath(() => new ArchetypeCatalogue(), '/platform/idea/catalogue/ArchetypeCatalogue').warm();
+  await makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue').warm();
 
   // What the MaterialCatalogue warm does live: every material row resident, so a
   // Provision's `getMaterial()` (a sync read) resolves its singleton.
@@ -271,7 +271,7 @@ beforeAll(async () => {
     await StuffApi.singleton(r.path);
   }
   venue = await StuffApi.findByTemplatePath<ArchetypeCatalogue>(
-    '/platform/idea/ArchetypeCatalogue',
+    '/platform/idea/catalogue/ArchetypeCatalogue',
   )!.getArchetype('hospitality')!.materialize();
   maker = makeStuff(() => new TestBartender());
   ContainmentApi.move(maker as never, venue as never);
@@ -341,7 +341,7 @@ describe('trade-hospitality — the venue from the archetype', () => {
   it('materialize stands every authored default up, and the effective floor derives the recipes\' tools', () => {
     // Every authored slot that HAS a default is standing in the venue.
     const a = StuffApi.findByTemplatePath<ArchetypeCatalogue>(
-      '/platform/idea/ArchetypeCatalogue',
+      '/platform/idea/catalogue/ArchetypeCatalogue',
     )!.getArchetype('hospitality')!;
     const defaults = a.getCapabilities().filter((c) => c.default).length;
     expect(venue.getContents().length).toBeGreaterThanOrEqual(defaults);
@@ -354,7 +354,7 @@ describe('trade-hospitality — the venue from the archetype', () => {
   });
 
   it('the catalogue knows every menu line and every press', () => {
-    const cat = StuffApi.findByTemplatePath<RecipeCatalogue>('/platform/idea/RecipeCatalogue')!;
+    const cat = StuffApi.findByTemplatePath<RecipeCatalogue>('/platform/idea/catalogue/RecipeCatalogue')!;
     for (const id of [...MENU, ...PRESSES]) expect(cat.knows(id), id).toBe(true);
     expect(MENU.length).toBe(26);
   });

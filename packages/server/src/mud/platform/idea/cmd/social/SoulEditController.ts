@@ -7,7 +7,7 @@ import { Mml } from '../../../../api/mml';
 import { SoulApi } from '../../../../api/soul';
 import { SoulControllerBase, type SoulModel } from './SoulControllerBase';
 import { SourceTreeApi } from '../../../../api/source-tree';
-import type { EmotePatch } from '../../SoulCatalogue';
+import type { EmotePatch } from '../../catalogue/SoulCatalogue';
 
 export default class SoulEditController extends SoulControllerBase {
   async execute(model: SoulModel, context: CommandContext): Promise<void> {

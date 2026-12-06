@@ -41,7 +41,7 @@ import Material from '../../../../lib/material/Material';
 import LiquidFood from '../../material/LiquidFood';
 import Tool from '../../../thing/Tool';
 import CraftVessel from '../../../thing/CraftVessel';
-import RecipeCatalogue from '../../RecipeCatalogue';
+import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { ContainerMixin } from '../../../../lib/spatial/Container';
 import { ContainableMixin } from '../../../../lib/spatial/Containable';
@@ -178,7 +178,7 @@ beforeEach(async () => {
   });
   catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    '/platform/idea/RecipeCatalogue',
+    '/platform/idea/catalogue/RecipeCatalogue',
   );
   await catalogue.warm();
 

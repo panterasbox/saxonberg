@@ -395,7 +395,7 @@ export const RAW_READERS: readonly RawReader[] = [
   {
     // !782: `channel` defaults to skill; lists go through `stringArray`; an
     // empty `label` falls back to the key exactly as an absent one.
-    reader: "packages/server/src/mud/platform/idea/DisciplineCatalogue.ts",
+    reader: "packages/server/src/mud/platform/idea/catalogue/DisciplineCatalogue.ts",
     classes: ["/platform/idea/Discipline"],
     reads: "all",
     applies: ["key", "channel", "label", "description", "iscedf", "requires", "specializes", "synergizes", "conferrals", "stock"],
@@ -403,25 +403,25 @@ export const RAW_READERS: readonly RawReader[] = [
   {
     // `targeting` falls back to `none`, the class's initializer (pinned by
     // SpellCatalogue.defaults.test.ts).
-    reader: "packages/server/src/mud/platform/idea/SpellCatalogue.ts",
+    reader: "packages/server/src/mud/platform/idea/catalogue/SpellCatalogue.ts",
     classes: ["/platform/idea/magic/Spell"],
     reads: "all",
     applies: ["targeting", "keywords", "description", "name"],
   },
   {
-    reader: "packages/server/src/mud/platform/idea/CorpoCatalogue.ts",
+    reader: "packages/server/src/mud/platform/idea/catalogue/CorpoCatalogue.ts",
     classes: ["/platform/idea/corpo/Corpo"],
     reads: "all",
     applies: ["key", "label", "sector", "ethos", "aesthetic", "temperament", "description", "rivals"],
   },
   {
-    reader: "packages/server/src/mud/platform/idea/CorpoCatalogue.ts",
+    reader: "packages/server/src/mud/platform/idea/catalogue/CorpoCatalogue.ts",
     classes: ["/platform/idea/corpo/Brand"],
     reads: "all",
     applies: ["key", "name", "owner", "government", "category", "positioning", "descriptor"],
   },
   {
-    reader: "packages/server/src/mud/platform/idea/GovernmentCatalogue.ts",
+    reader: "packages/server/src/mud/platform/idea/catalogue/GovernmentCatalogue.ts",
     classes: ["/platform/idea/Government"],
     reads: "all",
     applies: ["key", "name", "description", "charter", "treasury", "departments", "seats", "shipRegister", "standards"],

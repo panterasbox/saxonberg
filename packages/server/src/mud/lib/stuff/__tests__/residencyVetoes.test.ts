@@ -21,7 +21,7 @@ import { Shadowing } from '../../security/decorators';
 import { ContainmentApi } from '../../../api/containment';
 import { StuffApi } from '../../../api/stuff';
 import { ShadowApi } from '../../../api/shadow';
-import RecipeCatalogue from '../../../platform/idea/RecipeCatalogue';
+import RecipeCatalogue from '../../../platform/idea/catalogue/RecipeCatalogue';
 import { makeStuff } from '../../security/__tests__/test-setup';
 
 const IDLE: EvictionContext = { idleMs: 9_000_000_000, reason: 'idle' };

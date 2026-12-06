@@ -17,9 +17,9 @@ import { StuffApi } from '../../api/stuff';
 import { ContainmentApi } from '../../api/containment';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import ArchetypeCatalogue from '../idea/ArchetypeCatalogue';
+import ArchetypeCatalogue from '../idea/catalogue/ArchetypeCatalogue';
 import { Archetype } from '../../lib/archetype/Archetype';
-import RecipeCatalogue from '../idea/RecipeCatalogue';
+import RecipeCatalogue from '../idea/catalogue/RecipeCatalogue';
 import Locale from '../place/Locale';
 import Good from '../../lib/stuff/Good';
 import { ToolMixin } from '../../lib/craft/Tool';
@@ -79,9 +79,9 @@ describe('the venue archetype', () => {
         ? [doc('/trade/fx/archetypes/hospitality', BAR), doc('/trade/fx/archetypes/broken', BROKEN)]
         : RECIPES.map((r) => doc(`/trade/fx/recipes/${r.recipeId}`, r)),
     );
-    catalogue = makeStuffAtPath(() => new ArchetypeCatalogue(), '/platform/idea/ArchetypeCatalogue');
+    catalogue = makeStuffAtPath(() => new ArchetypeCatalogue(), '/platform/idea/catalogue/ArchetypeCatalogue');
     await catalogue.warm();
-    const rec = makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/RecipeCatalogue');
+    const rec = makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue');
     await rec.warm();
   });
   afterEach(() => {

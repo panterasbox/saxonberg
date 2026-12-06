@@ -90,28 +90,28 @@ export const KERNEL_CONTENT_ROWS: ReadonlyArray<{
   // first reach (`StuffApi.ready`) — a harness's fake store answers the
   // clone and the warm reads its (empty) rows.
   {
-    path: "/platform/idea/CorpoCatalogue",
-    class: "/platform/idea/CorpoCatalogue",
+    path: "/platform/idea/catalogue/CorpoCatalogue",
+    class: "/platform/idea/catalogue/CorpoCatalogue",
     data: {},
   },
   {
-    path: "/platform/idea/GovernmentCatalogue",
-    class: "/platform/idea/GovernmentCatalogue",
+    path: "/platform/idea/catalogue/GovernmentCatalogue",
+    class: "/platform/idea/catalogue/GovernmentCatalogue",
     data: {},
   },
   {
-    path: "/platform/idea/SpellCatalogue",
-    class: "/platform/idea/SpellCatalogue",
+    path: "/platform/idea/catalogue/SpellCatalogue",
+    class: "/platform/idea/catalogue/SpellCatalogue",
     data: {},
   },
   {
-    path: "/platform/idea/DisciplineCatalogue",
-    class: "/platform/idea/DisciplineCatalogue",
+    path: "/platform/idea/catalogue/DisciplineCatalogue",
+    class: "/platform/idea/catalogue/DisciplineCatalogue",
     data: {},
   },
   {
-    path: "/platform/idea/RecipeCatalogue",
-    class: "/platform/idea/RecipeCatalogue",
+    path: "/platform/idea/catalogue/RecipeCatalogue",
+    class: "/platform/idea/catalogue/RecipeCatalogue",
     data: {},
   },
   {

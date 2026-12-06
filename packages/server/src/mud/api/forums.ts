@@ -22,7 +22,7 @@ import type Entry from '../lib/forum/Entry';
 import type Subject from '../lib/forum/Subject';
 import type { BoardOrganizer } from '../lib/forum/Board';
 import type { VoteValue } from '../lib/forum/Vote';
-import type { MakeSubjectOptions } from '../platform/idea/SubjectCatalogue';
+import type { MakeSubjectOptions } from '../platform/idea/catalogue/SubjectCatalogue';
 import { ForumsLogic } from '../platform/idea/api/ForumsLogic';
 
 /** Sort orders for the popularity organizer. */

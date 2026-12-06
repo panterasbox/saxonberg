@@ -40,11 +40,11 @@ import { MaterialLogic } from '../platform/idea/api/MaterialLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 import { TestOnly } from '../lib/security/decorators';
-import DirtCatalogue from '../platform/idea/DirtCatalogue';
-import DecayEnvironmentCatalogue from '../platform/idea/DecayEnvironmentCatalogue';
-import MaterialCatalogue from '../platform/idea/MaterialCatalogue';
-import CleanserCatalogue from '../platform/idea/CleanserCatalogue';
-import FabricCatalogue from '../platform/idea/FabricCatalogue';
+import DirtCatalogue from '../platform/idea/catalogue/DirtCatalogue';
+import DecayEnvironmentCatalogue from '../platform/idea/catalogue/DecayEnvironmentCatalogue';
+import MaterialCatalogue from '../platform/idea/catalogue/MaterialCatalogue';
+import CleanserCatalogue from '../platform/idea/catalogue/CleanserCatalogue';
+import FabricCatalogue from '../platform/idea/catalogue/FabricCatalogue';
 import { TemplatePaths } from '../lib/paths';
 
 // kg + kg/m³ tag tables live in `mud/config/quantity-tags.yaml`
@@ -168,7 +168,7 @@ export class MaterialApi {
    * the kernel's kinds, a pack's own is loaded by the act that lands it.
    */
   public static dirtKinds(): DirtCatalogue {
-    return StuffApi.singletonSync('/platform/idea/DirtCatalogue', () => new DirtCatalogue());
+    return StuffApi.singletonSync('/platform/idea/catalogue/DirtCatalogue', () => new DirtCatalogue());
   }
 
   /**
@@ -178,7 +178,7 @@ export class MaterialApi {
    * stay's environment on use.
    */
   public static decayEnvironments(): DecayEnvironmentCatalogue {
-    return StuffApi.singletonSync('/platform/idea/DecayEnvironmentCatalogue', () => new DecayEnvironmentCatalogue());
+    return StuffApi.singletonSync('/platform/idea/catalogue/DecayEnvironmentCatalogue', () => new DecayEnvironmentCatalogue());
   }
 
   /**
@@ -207,7 +207,7 @@ export class MaterialApi {
    * Named by the material that is one (`Material.setCleanser` loads it).
    */
   public static cleansers(): CleanserCatalogue {
-    return StuffApi.singletonSync('/platform/idea/CleanserCatalogue', () => new CleanserCatalogue());
+    return StuffApi.singletonSync('/platform/idea/catalogue/CleanserCatalogue', () => new CleanserCatalogue());
   }
 
   /**
@@ -217,7 +217,7 @@ export class MaterialApi {
    * `constructionForm`, which loads it.
    */
   public static fabrics(): FabricCatalogue {
-    return StuffApi.singletonSync('/platform/idea/FabricCatalogue', () => new FabricCatalogue());
+    return StuffApi.singletonSync('/platform/idea/catalogue/FabricCatalogue', () => new FabricCatalogue());
   }
 
   // The `materialOf` read-wrapper was removed: the read lives on the

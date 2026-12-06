@@ -1,5 +1,5 @@
 title: Refusal reason
 traits:
   shipped: { dir: reasons }
-  catalogued: { by: /platform/idea/ReasonCatalogue, load: per-path }
+  catalogued: { by: /platform/idea/catalogue/ReasonCatalogue, load: per-path }
   keyworded: { unique: true }

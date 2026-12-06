@@ -21,7 +21,7 @@ import type { ReadCommandModel } from './MeasureController';
 import { StuffApi } from '../../../../api/stuff';
 import ReadingCatalogue, {
   READING_CATALOGUE_PATH,
-} from '../../ReadingCatalogue';
+} from '../../catalogue/ReadingCatalogue';
 
 export default class AnalyzeController extends CommandController<ReadCommandModel> {
   async execute(model: ReadCommandModel, context: CommandContext): Promise<void> {

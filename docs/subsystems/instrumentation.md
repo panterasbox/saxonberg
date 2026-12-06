@@ -41,7 +41,7 @@ brings `strike`, `dip`, `ground`, `grade`; `trade-farming` brings
 `texture`, `acidity`, `soil`; `water` brings `power` and `water`.
 31 channels ship today across the platform and seven packs.
 
-`ReadingCatalogue` (`platform/idea/ReadingCatalogue.ts`) stands every row
+`ReadingCatalogue` (`platform/idea/catalogue/ReadingCatalogue.ts`) stands every row
 up as a live singleton and indexes it by the token a player types. It
 selects by **template-path infix** (`/idea/reading/`) across every root
 and keeps a row whose class extends `Reading` wherever it lives — never

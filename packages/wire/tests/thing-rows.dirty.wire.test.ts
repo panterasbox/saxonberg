@@ -841,7 +841,7 @@ suite('11 — a part', () => {
 async function fitTheAxe(s: Session): Promise<boolean> {
   const made = await act(s, 'fit felling-axe');
   if (made.r.status === 'error') {
-    const known = await ev<boolean>(TESTBED, `!StuffApi.findByTemplatePath('/platform/idea/DisciplineCatalogue').has('carpentry')`);
+    const known = await ev<boolean>(TESTBED, `!StuffApi.findByTemplatePath('/platform/idea/catalogue/DisciplineCatalogue').has('carpentry')`);
     expect(known, `fit felling-axe failed, and not on the known dictionary defect: ${made.said}`).toBe(true);
     note('11: `fit felling-axe` threw — the Discipline dictionary has no carpentry row (pre-existing); re-driven after the restart');
     return false;

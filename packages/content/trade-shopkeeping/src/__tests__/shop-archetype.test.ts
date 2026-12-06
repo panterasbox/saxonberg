@@ -31,7 +31,7 @@ import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { StoredDocument } from '@saxonberg/server/mud/lib/document/StoredDocument';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
-import ArchetypeCatalogue from '@saxonberg/server/mud/platform/idea/ArchetypeCatalogue';
+import ArchetypeCatalogue from '@saxonberg/server/mud/platform/idea/catalogue/ArchetypeCatalogue';
 import Thing from '@saxonberg/server/mud/platform/thing/Thing';
 
 const ROOT = '/trade/shopkeeping';
@@ -116,10 +116,10 @@ beforeAll(async () => {
   );
   await makeStuffAtPath(
     () => new ArchetypeCatalogue(),
-    '/platform/idea/ArchetypeCatalogue',
+    '/platform/idea/catalogue/ArchetypeCatalogue',
   ).warm();
   venue = (await StuffApi.findByTemplatePath<ArchetypeCatalogue>(
-    '/platform/idea/ArchetypeCatalogue',
+    '/platform/idea/catalogue/ArchetypeCatalogue',
   )!.getArchetype('shop')!.materialize()) as Stuff & Container;
 });
 

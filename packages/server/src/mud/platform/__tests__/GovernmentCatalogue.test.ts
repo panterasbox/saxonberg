@@ -6,7 +6,7 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import GovernmentCatalogue from "../idea/GovernmentCatalogue";
+import GovernmentCatalogue from "../idea/catalogue/GovernmentCatalogue";
 import Government from "../idea/Government";
 import { StuffApi } from "../../api/stuff";
 import { ShadowApi } from "../../api/shadow";

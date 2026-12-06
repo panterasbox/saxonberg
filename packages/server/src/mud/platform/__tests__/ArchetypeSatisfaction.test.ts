@@ -32,7 +32,7 @@ import {
 } from '../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { standMaterials } from '../../lib/material/__tests__/materials';
-import ArchetypeCatalogue from '../idea/ArchetypeCatalogue';
+import ArchetypeCatalogue from '../idea/catalogue/ArchetypeCatalogue';
 import { Archetype } from '../../lib/archetype/Archetype';
 import Vat from '../thing/Vat';
 import YAML from 'yaml';
@@ -206,7 +206,7 @@ describe('archetype satisfaction', () => {
     );
     catalogue = makeStuffAtPath(
       () => new ArchetypeCatalogue(),
-      '/platform/idea/ArchetypeCatalogue',
+      '/platform/idea/catalogue/ArchetypeCatalogue',
     );
     await catalogue.warm();
   });

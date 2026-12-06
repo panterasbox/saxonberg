@@ -30,7 +30,7 @@ import Good from "@saxonberg/server/mud/lib/stuff/Good";
 import Garment from "@saxonberg/server/mud/platform/thing/equipment/Garment";
 import MendingTool from "@saxonberg/server/mud/platform/thing/MendingTool";
 import TemplateApplier from "@saxonberg/server/mud/platform/idea/TemplateApplier";
-import RecipeCatalogue from "@saxonberg/server/mud/platform/idea/RecipeCatalogue";
+import RecipeCatalogue from "@saxonberg/server/mud/platform/idea/catalogue/RecipeCatalogue";
 import { Idea } from "@saxonberg/server/mud/lib/stuff/Idea";
 import { ContainerMixin } from "@saxonberg/server/mud/lib/spatial/Container";
 import { ContainableMixin } from "@saxonberg/server/mud/lib/spatial/Containable";
@@ -130,7 +130,7 @@ describe("the sewing machine (a MendingTool row)", () => {
     }, LEATHER);
     const catalogue = makeStuffAtPath(
       () => new RecipeCatalogue(),
-      "/platform/idea/RecipeCatalogue",
+      "/platform/idea/catalogue/RecipeCatalogue",
     );
     await catalogue.warm();
 

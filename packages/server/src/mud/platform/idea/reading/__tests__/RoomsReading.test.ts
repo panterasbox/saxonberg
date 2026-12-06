@@ -26,7 +26,7 @@ import { fileURLToPath } from 'url';
 import RoomsReading from '../RoomsReading';
 import { withRow } from './row';
 import { driveAnalyze } from './drive';
-import ArchetypeCatalogue from '../../ArchetypeCatalogue';
+import ArchetypeCatalogue from '../../catalogue/ArchetypeCatalogue';
 import Locale from '../../../place/Locale';
 import { BiomeApi } from '../../../../api/biome';
 import PersistentLocation from '../../../place/PersistentLocation';
@@ -252,7 +252,7 @@ describe('analyze rooms', () => {
     );
     const catalogue = makeStuffAtPath(
       () => new ArchetypeCatalogue(),
-      '/platform/idea/ArchetypeCatalogue',
+      '/platform/idea/catalogue/ArchetypeCatalogue',
     );
     await catalogue.warm();
   });
@@ -330,7 +330,7 @@ describe('analyze rooms', () => {
       kind === 'archetype' ? [...roomArchetypeDocs(), ...extra] : [],
     );
     const catalogue = StuffApi.findByTemplatePath<ArchetypeCatalogue>(
-      '/platform/idea/ArchetypeCatalogue',
+      '/platform/idea/catalogue/ArchetypeCatalogue',
     )!;
     await catalogue.warm();
   };

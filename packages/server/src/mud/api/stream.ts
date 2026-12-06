@@ -32,12 +32,12 @@ import type {
   BroadcastService,
   BroadcastTokenScope,
 } from '../lib/livestream/Broadcast';
-import ProgramCatalogue from '../platform/idea/ProgramCatalogue';
+import ProgramCatalogue from '../platform/idea/catalogue/ProgramCatalogue';
 import type { Program } from '../lib/livestream/Program';
 import type { Agenda, CalendarChange } from '../lib/calendar/Agenda';
 
 const LOGIC_PATH = '/platform/idea/api/stream';
-const PROGRAM_CATALOGUE = '/platform/idea/ProgramCatalogue';
+const PROGRAM_CATALOGUE = '/platform/idea/catalogue/ProgramCatalogue';
 const LOGIC_CLASS_FILE = fileURLToPath(
   new URL('../platform/idea/api/StreamLogic', import.meta.url),
 );

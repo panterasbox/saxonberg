@@ -34,7 +34,7 @@ import Species from "@saxonberg/server/mud/platform/idea/species/Species";
 import { Idea } from "@saxonberg/server/mud/lib/stuff/Idea";
 import { ContainerMixin } from "@saxonberg/server/mud/lib/spatial/Container";
 import { ContainableMixin } from "@saxonberg/server/mud/lib/spatial/Containable";
-import SpellCatalogue from "@saxonberg/server/mud/platform/idea/SpellCatalogue";
+import SpellCatalogue from "@saxonberg/server/mud/platform/idea/catalogue/SpellCatalogue";
 import Spell from "@saxonberg/server/mud/platform/idea/magic/Spell";
 import { LightSourceMixin } from "@saxonberg/server/mud/lib/perception/LightSource";
 import Good from "@saxonberg/server/mud/lib/stuff/Good";
@@ -92,7 +92,7 @@ async function installCatalogue(): Promise<void> {
     });
   const cat = makeStuff(() => new SpellCatalogue());
   await cat.onCreate();
-  stampTemplatePathForTest(cat, "/platform/idea/SpellCatalogue");
+  stampTemplatePathForTest(cat, "/platform/idea/catalogue/SpellCatalogue");
   spy.mockRestore();
 }
 

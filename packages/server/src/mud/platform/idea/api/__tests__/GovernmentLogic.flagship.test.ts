@@ -17,7 +17,7 @@ import { fileURLToPath } from "url";
 import { parse } from "yaml";
 import { GovernmentApi } from "../../../../api/government";
 import { AddressApi } from "../../../../api/address";
-import GovernmentCatalogue from "../../GovernmentCatalogue";
+import GovernmentCatalogue from "../../catalogue/GovernmentCatalogue";
 import Government from "../../Government";
 import AddressRegistry from "../../registry/AddressRegistry";
 import Locality from "../../Locality";
@@ -89,7 +89,7 @@ async function wireFromSeeds(): Promise<void> {
 
   const cat = makeStuffAtPath(
     () => new GovernmentCatalogue(),
-    "/platform/idea/GovernmentCatalogue"
+    "/platform/idea/catalogue/GovernmentCatalogue"
   );
   await cat.onCreate();
   // After the dictionary: a locality's government setter loads it

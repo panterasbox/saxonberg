@@ -28,7 +28,7 @@ import { CommandApi } from "../../../api/command";
 import type { Registrar } from '../../../lib/document/Registrar';
 import type { Berthed } from '../BerthExit';
 import { DocumentKind, type FilingTransport } from '../../../lib/document/DocumentKind';
-import DocumentKindCatalogue from '../DocumentKindCatalogue';
+import DocumentKindCatalogue from '../catalogue/DocumentKindCatalogue';
 import { createHash } from 'node:crypto';
 import { Release } from '../../../lib/press/Release';
 import {
@@ -201,7 +201,7 @@ async function findByKeyImpl(
 /* ───────────────────────── the write funnel ───────────────────────── */
 
 /** Where the kind declarations are served. */
-const KIND_CATALOGUE = '/platform/idea/DocumentKindCatalogue';
+const KIND_CATALOGUE = '/platform/idea/catalogue/DocumentKindCatalogue';
 
 /** The kind catalogue (resident — `DocumentApi`'s need stands it at boot). */
 function kinds(): DocumentKindCatalogue {

@@ -1,4 +1,4 @@
 title: Fabric
 traits:
   shipped: { dir: fabrics }
-  catalogued: { by: /platform/idea/FabricCatalogue, load: per-path }
+  catalogued: { by: /platform/idea/catalogue/FabricCatalogue, load: per-path }

@@ -296,7 +296,7 @@ setting (default off) that opts a player into introducing on arrival. See
 ## `SoulCatalogue` + `SoulApi`
 
 The verb→Emote runtime cache lives on a Stuff singleton,
-`/platform/idea/SoulCatalogue`, sibling to
+`/platform/idea/catalogue/SoulCatalogue`, sibling to
 `/platform/idea/registry/EventRegistry` per the singleton-in-`obj/` convention. The
 catalogue extends `Idea` composed with `onCreate` —
 the `onCreate` hook warms `cache: Map<string, Emote>` from

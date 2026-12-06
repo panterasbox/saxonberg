@@ -62,7 +62,7 @@ export const OVERCHANNEL_STRAIN_PATH =
   TemplatePathPrefixes.magicCondition + 'overchannel-strain';
 
 /** The affording source for the dynamic `cast`/`spells` self-push. */
-const SPELL_CATALOGUE_PATH = '/platform/idea/SpellCatalogue';
+const SPELL_CATALOGUE_PATH = '/platform/idea/catalogue/SpellCatalogue';
 
 /** The casting verb views the affordance push resolves. */
 // The casting verbs' VIEWS live in the arcana pack (D8), and this kernel

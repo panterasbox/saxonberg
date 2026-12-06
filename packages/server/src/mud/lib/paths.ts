@@ -60,17 +60,17 @@ export const TemplatePaths = {
   wikiRenderer: "/platform/idea/WikiRenderer",
 
   // Singleton catalogues.
-  channelCatalogue: "/platform/idea/ChannelCatalogue",
-  subjectCatalogue: "/platform/idea/SubjectCatalogue",
-  soulCatalogue: "/platform/idea/SoulCatalogue",
-  disciplineCatalogue: "/platform/idea/DisciplineCatalogue",
-  corpoCatalogue: "/platform/idea/CorpoCatalogue",
-  conditionCatalogue: "/platform/idea/ConditionCatalogue",
-  materialCatalogue: "/platform/idea/MaterialCatalogue",
-  governmentCatalogue: "/platform/idea/GovernmentCatalogue",
-  spellCatalogue: "/platform/idea/SpellCatalogue",
-  recipeCatalogue: "/platform/idea/RecipeCatalogue",
-  helpCatalogue: "/platform/idea/HelpCatalogue",
+  channelCatalogue: "/platform/idea/catalogue/ChannelCatalogue",
+  subjectCatalogue: "/platform/idea/catalogue/SubjectCatalogue",
+  soulCatalogue: "/platform/idea/catalogue/SoulCatalogue",
+  disciplineCatalogue: "/platform/idea/catalogue/DisciplineCatalogue",
+  corpoCatalogue: "/platform/idea/catalogue/CorpoCatalogue",
+  conditionCatalogue: "/platform/idea/catalogue/ConditionCatalogue",
+  materialCatalogue: "/platform/idea/catalogue/MaterialCatalogue",
+  governmentCatalogue: "/platform/idea/catalogue/GovernmentCatalogue",
+  spellCatalogue: "/platform/idea/catalogue/SpellCatalogue",
+  recipeCatalogue: "/platform/idea/catalogue/RecipeCatalogue",
+  helpCatalogue: "/platform/idea/catalogue/HelpCatalogue",
   pressBoard: "/platform/idea/PressBoard",
 
   /**

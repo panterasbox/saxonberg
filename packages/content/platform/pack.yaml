@@ -57,8 +57,8 @@ boot:
   - { template: /platform/idea/PressBoard, role: producer, reason: the news-ticker window warms from the release documents at postRegister }
   - { template: /platform/idea/registry/GroupRegistry, role: sync-read, reason: the provider table every GroupApi read resolves }
   - { template: /platform/idea/CentralBank, role: sync-read, reason: "the monetary mint/sink anchor BankingApi resolves; postRegister warms the balance + supply caches and runs the custodian restamp (self-warming — no Api.boot)" }
-  - { template: /platform/idea/SubjectCatalogue, role: sync-read, reason: the Subject-layer runtime view ChannelCatalogue resolves synchronously }
-  - { template: /platform/idea/ChannelCatalogue, role: sync-read, reason: the chat substrate's byName/byHandle maps, dependsOn: [/platform/idea/SubjectCatalogue] }
+  - { template: /platform/idea/catalogue/SubjectCatalogue, role: sync-read, reason: the Subject-layer runtime view ChannelCatalogue resolves synchronously }
+  - { template: /platform/idea/catalogue/ChannelCatalogue, role: sync-read, reason: the chat substrate's byName/byHandle maps, dependsOn: [/platform/idea/catalogue/SubjectCatalogue] }
   - { template: /platform/idea/registry/AccessRegistry, role: sync-read, reason: every access predicate resolves it; seeds the axis groups at postRegister, dependsOn: [/platform/idea/registry/GroupRegistry] }
   - { template: /platform/idea/registry/ParcelRegistry, role: sync-read, reason: the title coverage trie every ownerOf read walks, dependsOn: [/platform/idea/registry/GroupRegistry] }
   - { template: /platform/idea/registry/ChattelRegistry, role: sync-read, reason: the chattelId→owner index ChattelApi reads }

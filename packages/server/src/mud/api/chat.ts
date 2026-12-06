@@ -18,12 +18,12 @@ import type { Channel } from '../lib/social/Channel';
 import type { ChannelAnonymity } from '../lib/social/Channel';
 import type Subject from '../lib/forum/Subject';
 import type { AdHocChannel } from '../lib/social/AdHocChannel';
-import type ChannelCatalogue from '../platform/idea/ChannelCatalogue';
+import type ChannelCatalogue from '../platform/idea/catalogue/ChannelCatalogue';
 import type {
   ChannelActResult,
   ChannelHistoryResult,
   ChannelSubscription,
-} from '../platform/idea/ChannelCatalogue';
+} from '../platform/idea/catalogue/ChannelCatalogue';
 import { ChatLogic } from '../platform/idea/api/ChatLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';

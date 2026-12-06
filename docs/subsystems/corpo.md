@@ -94,7 +94,7 @@ precedent.
 
 The advancement-precedent three singletons:
 
-- **`CorpoCatalogue`** (`obj/CorpoCatalogue.ts`, `/platform/idea/CorpoCatalogue`) — the
+- **`CorpoCatalogue`** (`obj/CorpoCatalogue.ts`, `/platform/idea/catalogue/CorpoCatalogue`) — the
   read-only **data-cache** singleton (`Idea`), a **lazy dictionary**. Its
   `onCreate` scans the `Corpo` and `Brand` leaf templates from the
   `domain` collection into two descriptor maps keyed by `key`, then builds a

@@ -45,7 +45,7 @@ import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-se
 import { CourtLogic } from '../../platform/idea/api/CourtLogic';
 import { Stuff } from '../../lib/stuff/Stuff';
 import type { User } from '../../lib/identity/User';
-import ReasonCatalogue from '../../platform/idea/ReasonCatalogue';
+import ReasonCatalogue from '../../platform/idea/catalogue/ReasonCatalogue';
 import { Mml } from '../mml';
 import { readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';

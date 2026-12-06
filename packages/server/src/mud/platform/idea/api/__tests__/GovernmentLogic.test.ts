@@ -10,7 +10,7 @@ import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { GovernmentApi } from "../../../../api/government";
 import { AddressApi } from "../../../../api/address";
-import GovernmentCatalogue from "../../GovernmentCatalogue";
+import GovernmentCatalogue from "../../catalogue/GovernmentCatalogue";
 import Government from "../../Government";
 import AddressRegistry from "../../registry/AddressRegistry";
 import Locality from "../../Locality";
@@ -59,7 +59,7 @@ async function warmCatalogue(): Promise<void> {
   );
   const cat = makeStuffAtPath(
     () => new GovernmentCatalogue(),
-    "/platform/idea/GovernmentCatalogue"
+    "/platform/idea/catalogue/GovernmentCatalogue"
   );
   await cat.onCreate();
 }

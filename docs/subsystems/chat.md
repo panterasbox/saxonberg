@@ -250,7 +250,7 @@ ad-hoc subscriptions die with the channel.
 ## `ChannelCatalogue` — the chat runtime chokepoint
 
 Every persistent and runtime piece of chat state lives on a single
-singleton Stuff at `/platform/idea/ChannelCatalogue`. It holds three maps:
+singleton Stuff at `/platform/idea/catalogue/ChannelCatalogue`. It holds three maps:
 
 - `byName: Map<string, Channel>` — persistent-channel cache, keyed
   on lowercased name. Warmed at `onCreate` via `Channel.find({})`

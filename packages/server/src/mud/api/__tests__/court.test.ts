@@ -79,7 +79,7 @@ import { ContainableMixin } from '../../lib/spatial/Containable';
 import { NamedMixin } from '../../lib/description/Named';
 import type { User } from '../../lib/identity/User';
 import type { MessageFrame } from '@saxonberg/types';
-import ReasonCatalogue from '../../platform/idea/ReasonCatalogue';
+import ReasonCatalogue from '../../platform/idea/catalogue/ReasonCatalogue';
 import { readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';

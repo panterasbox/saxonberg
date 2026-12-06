@@ -33,7 +33,7 @@ import { DurableMixin } from '../../../../lib/material/Durable';
 import { BulkableMixin } from '../../../../lib/bulk/Bulkable';
 import { ScheduleApi } from '../../../../api/schedule';
 import { PerceptionApi } from '../../../../api/perception';
-import RecipeCatalogue from '../../RecipeCatalogue';
+import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
 import { Reserve } from '../../../../lib/reserve/Reserved';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { ContainerMixin } from '../../../../lib/spatial/Container';
@@ -124,7 +124,7 @@ beforeEach(async () => {
   registerMaterial(LEATHER, 'leather', ['organic', 'leather', 'hide']);
   const catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    '/platform/idea/RecipeCatalogue',
+    '/platform/idea/catalogue/RecipeCatalogue',
   );
   await catalogue.warm();
   room = makeStuff(() => new TestRoom());

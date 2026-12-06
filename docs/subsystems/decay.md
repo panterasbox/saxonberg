@@ -79,7 +79,7 @@ become kinetics' third rate law (decomposition-slate).
 ## Where it happened — `decay-environment` documents
 
 `lib/material/DecayEnvironment.ts` (value class) +
-`platform/idea/DecayEnvironmentCatalogue.ts`, reached as
+`platform/idea/catalogue/DecayEnvironmentCatalogue.ts`, reached as
 `MaterialApi.decayEnvironments()`; kind row `kinds/craft/decay-environment.yaml`;
 rows at `<root>/decay-environments/<key>` (platform ships six: peat bog,
 salt water, fresh-water silt, damp ground, open air, dry shelter). An

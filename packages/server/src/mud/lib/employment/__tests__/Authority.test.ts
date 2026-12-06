@@ -22,7 +22,7 @@ import OrganizationRow from '../../../platform/idea/Organization';
 import { EmployedMixin } from '../Employed';
 import { Idea } from '../../stuff/Idea';
 import Avatar from '../../../platform/agent/PrimaryAvatar';
-import GovernmentCatalogue from '../../../platform/idea/GovernmentCatalogue';
+import GovernmentCatalogue from '../../../platform/idea/catalogue/GovernmentCatalogue';
 import Government from '../../../platform/idea/Government';
 import OfficeRegistry from '../../../platform/idea/registry/OfficeRegistry';
 import { EmploymentApi } from '../../../api/employment';
@@ -192,7 +192,7 @@ async function warmGovernment(): Promise<void> {
   );
   const cat = makeStuffAtPath(
     () => new GovernmentCatalogue(),
-    '/platform/idea/GovernmentCatalogue',
+    '/platform/idea/catalogue/GovernmentCatalogue',
   );
   await cat.onCreate();
 }

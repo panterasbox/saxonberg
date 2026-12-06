@@ -250,7 +250,7 @@ a **`Document`** managed by a catalogue singleton — the
     the craft-resolve evidence records (see the knowledge ladder below);
     absent ⇒ no advancement row (every bar row).
 - **`RecipeCatalogue`** (`obj/RecipeCatalogue.ts`, singleton
-  `Idea` at `/platform/idea/RecipeCatalogue`) — caches
+  `Idea` at `/platform/idea/catalogue/RecipeCatalogue`) — caches
   `DocumentApi.listOfKind('recipe')`, resolves by word + keyword (`order
   martini` → one recipe) and by path (`getRecipeAt` — an authored
   citation such as a menu's `offeredRecipes:` names a path), `warm()` on

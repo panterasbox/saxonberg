@@ -10,7 +10,7 @@
  * Mirrors {@link Topic}'s shape: a pure-data leaf template authored under
  * `/platform/idea/Discipline/<key>`, read by the catalogue directly from
  * `template.data` (never cloned as live Stuff). The catalogue
- * (`/platform/idea/DisciplineCatalogue`) scans these templates at boot to build its
+ * (`/platform/idea/catalogue/DisciplineCatalogue`) scans these templates at boot to build its
  * descriptor cache.
  *
  * **`key`, not templatePath, is the durable join.** Edges and Transcript

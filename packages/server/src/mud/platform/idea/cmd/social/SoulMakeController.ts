@@ -7,7 +7,7 @@ import { Mml } from '../../../../api/mml';
 import { SoulApi } from '../../../../api/soul';
 import { SoulControllerBase, type SoulModel } from './SoulControllerBase';
 import { SourceTreeApi } from '../../../../api/source-tree';
-import type { EmoteSpec } from '../../SoulCatalogue';
+import type { EmoteSpec } from '../../catalogue/SoulCatalogue';
 
 interface CoerceOk { value: EmoteSpec; }
 interface CoerceErr { error: string; }

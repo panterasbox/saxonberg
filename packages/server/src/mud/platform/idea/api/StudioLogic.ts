@@ -39,7 +39,7 @@ import { Agent } from '../../../lib/stuff/Agent';
 import { Creature } from '../../../lib/creature/Creature';
 import { Character } from '../../../lib/character/Character';
 import { Shadow } from '../../../lib/stuff/Shadow';
-import type BlueprintCatalogue from '../BlueprintCatalogue';
+import type BlueprintCatalogue from '../catalogue/BlueprintCatalogue';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type {
   AuthorableFieldDescriptor,
@@ -111,7 +111,7 @@ const PALETTE_BASE_CLASSES = Object.keys(
 ) as ReadonlyArray<string>;
 
 /** The runtime blueprint index singleton — ungated reference reads. */
-const CATALOGUE_PATH = '/platform/idea/BlueprintCatalogue';
+const CATALOGUE_PATH = '/platform/idea/catalogue/BlueprintCatalogue';
 
 /**
  * Where a published curated blueprint's document lands — the platform's
