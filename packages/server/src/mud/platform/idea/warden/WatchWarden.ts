@@ -32,14 +32,14 @@
  * Eager via the platform pack's `boot:` manifest (role `producer`).
  */
 
-import { Idea } from "../../lib/stuff/Idea";
-import { ContractApi } from "../../api/contract";
-import { ScheduleApi } from "../../api/schedule";
-import { AppApi } from "../../api/app";
-import { AppSettingKeys } from "../../lib/config/AppSettings";
-import type { ScheduleHandle } from "../../api/schedule";
-import type { VetoResult } from "../../lib/errors";
-import type { EvictionContext } from "../../lib/stuff/Stuff";
+import { Idea } from "../../../lib/stuff/Idea";
+import { ContractApi } from "../../../api/contract";
+import { ScheduleApi } from "../../../api/schedule";
+import { AppApi } from "../../../api/app";
+import { AppSettingKeys } from "../../../lib/config/AppSettings";
+import type { ScheduleHandle } from "../../../api/schedule";
+import type { VetoResult } from "../../../lib/errors";
+import type { EvictionContext } from "../../../lib/stuff/Stuff";
 
 /** How often the reconcile samples, in REAL ms. */
 const DEFAULT_SWEEP_MS = 30_000;

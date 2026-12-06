@@ -61,7 +61,7 @@ const ResidencyApiCallers = SecurityPolicies.FromModule(
  */
 const ResidencyBootCallers = SecurityPolicies.AnyOf(
   ResidencyApiCallers,
-  SecurityPolicies.FromTemplate('/platform/idea/ResidencyWarden'),
+  SecurityPolicies.FromTemplate('/platform/idea/warden/ResidencyWarden'),
 );
 
 /** Fallbacks used when AppSettings isn't warmed yet (tests / pre-boot). */

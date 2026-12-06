@@ -13,7 +13,7 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { AttendantApi } from "../../../api/attendant";
-import AttendantWarden from "../../../platform/idea/AttendantWarden";
+import AttendantWarden from "../../../platform/idea/warden/AttendantWarden";
 import AttendancePoint from "../../../platform/thing/AttendancePoint";
 import Ticket from "../../../platform/thing/Ticket";
 import { AppApi } from "../../../api/app";
@@ -88,11 +88,11 @@ describe("Attendant — instant vs durative service", () => {
     // retirement shape). Must succeed and be idempotent.
     const warden =
       StuffApi.findByTemplatePath<AttendantWarden>(
-        "/platform/idea/AttendantWarden",
+        "/platform/idea/warden/AttendantWarden",
       ) ??
       makeStuffAtPath(
         () => new AttendantWarden(),
-        "/platform/idea/AttendantWarden",
+        "/platform/idea/warden/AttendantWarden",
       );
     await act(async () => {
       await warden.warm();

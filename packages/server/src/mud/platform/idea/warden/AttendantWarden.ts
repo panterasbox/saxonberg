@@ -1,9 +1,9 @@
 /**
- * ResidencyWarden — the self-warming home of the residency sweeps — cold-tail self-eviction, the game-time reset (repop) sweep, the census spawn sweep, and the boot-time pin roll (the load half)
+ * AttendantWarden — the self-warming home of the storefront-attention anti-grief guards — the lease idle-eviction sweep + the linkdead release
  * (the MaturationProfileCatalogue shape; the boot()-retirement direction:
  * an operator-shaped sweep install does not belong on a consumer Api).
  *
- * `onCreate` arms the sweep(s) on the {@link ResidencyLogic}
+ * `onCreate` arms the sweep(s) on the {@link AttendantLogic}
  * singleton. The handle state stays on the Logic — it is entangled
  * with the Logic's module internals and hot-reload re-assertion — so
  * the install methods live there, their gates widened to admit this
@@ -13,15 +13,15 @@
  * NOT an AppBootstrap sequencer line.
  */
 
-import { Idea } from '../../lib/stuff/Idea';
-import { ResidencyLogic } from './api/ResidencyLogic';
-import { StuffApi } from '../../api/stuff';
-import type { VetoResult } from '../../lib/errors';
-import type { EvictionContext } from '../../lib/stuff/Stuff';
+import { Idea } from '../../../lib/stuff/Idea';
+import { AttendantLogic } from '../api/AttendantLogic';
+import { StuffApi } from '../../../api/stuff';
+import type { VetoResult } from '../../../lib/errors';
+import type { EvictionContext } from '../../../lib/stuff/Stuff';
 
-const ResidencyWardenBase = Idea;
+const AttendantWardenBase = Idea;
 
-export default class ResidencyWarden extends ResidencyWardenBase {
+export default class AttendantWarden extends AttendantWardenBase {
   /** Residency veto — the armed sweeps; a culled singleton re-arms nothing. */
   public canEvict(_context: EvictionContext): VetoResult {
     return { ok: false, reason: 'system singleton; never culled' };
@@ -30,7 +30,7 @@ export default class ResidencyWarden extends ResidencyWardenBase {
   public canDestruct(): VetoResult {
     return {
       ok: false,
-      reason: 'ResidencyWarden is a system singleton; never destructed',
+      reason: 'AttendantWarden is a system singleton; never destructed',
     };
   }
 
@@ -44,15 +44,9 @@ export default class ResidencyWarden extends ResidencyWardenBase {
     // wrapper) is authoritative; at boot the statically-imported class
     // is identical, and singletonSync returns any already-live one.
     const logic = StuffApi.singletonSync(
-      '/platform/idea/api/residency',
-      () => new ResidencyLogic(),
+      '/platform/idea/api/attendant',
+      () => new AttendantLogic(),
     );
-    logic.installEvictionSweep();
-    logic.installResetSweep();
-    logic.installSpawnSweep();
-    // The load half, once: every pinned good back on its feet. After the
-    // chattel + parcel registries (the manifest's dependsOn), because
-    // standing a good up resolves its place, which reads title.
-    await logic.pinNow();
+    logic.installGuards();
   }
 }

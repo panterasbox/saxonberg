@@ -1,9 +1,9 @@
 /**
- * AttendantWarden — the self-warming home of the storefront-attention anti-grief guards — the lease idle-eviction sweep + the linkdead release
+ * SandboxWarden — the self-warming home of the sandbox orphan sweeper — after a restart every circle scope is sessionless and the first sweep discards all scoped rows (the discard doctrine)
  * (the MaturationProfileCatalogue shape; the boot()-retirement direction:
  * an operator-shaped sweep install does not belong on a consumer Api).
  *
- * `onCreate` arms the sweep(s) on the {@link AttendantLogic}
+ * `onCreate` arms the sweep(s) on the {@link SandboxLogic}
  * singleton. The handle state stays on the Logic — it is entangled
  * with the Logic's module internals and hot-reload re-assertion — so
  * the install methods live there, their gates widened to admit this
@@ -13,15 +13,15 @@
  * NOT an AppBootstrap sequencer line.
  */
 
-import { Idea } from '../../lib/stuff/Idea';
-import { AttendantLogic } from './api/AttendantLogic';
-import { StuffApi } from '../../api/stuff';
-import type { VetoResult } from '../../lib/errors';
-import type { EvictionContext } from '../../lib/stuff/Stuff';
+import { Idea } from '../../../lib/stuff/Idea';
+import { SandboxLogic } from '../api/SandboxLogic';
+import { StuffApi } from '../../../api/stuff';
+import type { VetoResult } from '../../../lib/errors';
+import type { EvictionContext } from '../../../lib/stuff/Stuff';
 
-const AttendantWardenBase = Idea;
+const SandboxWardenBase = Idea;
 
-export default class AttendantWarden extends AttendantWardenBase {
+export default class SandboxWarden extends SandboxWardenBase {
   /** Residency veto — the armed sweeps; a culled singleton re-arms nothing. */
   public canEvict(_context: EvictionContext): VetoResult {
     return { ok: false, reason: 'system singleton; never culled' };
@@ -30,7 +30,7 @@ export default class AttendantWarden extends AttendantWardenBase {
   public canDestruct(): VetoResult {
     return {
       ok: false,
-      reason: 'AttendantWarden is a system singleton; never destructed',
+      reason: 'SandboxWarden is a system singleton; never destructed',
     };
   }
 
@@ -44,9 +44,9 @@ export default class AttendantWarden extends AttendantWardenBase {
     // wrapper) is authoritative; at boot the statically-imported class
     // is identical, and singletonSync returns any already-live one.
     const logic = StuffApi.singletonSync(
-      '/platform/idea/api/attendant',
-      () => new AttendantLogic(),
+      '/platform/idea/api/sandbox',
+      () => new SandboxLogic(),
     );
-    logic.installGuards();
+    logic.installSweeper();
   }
 }

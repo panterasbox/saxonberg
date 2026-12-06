@@ -5,5 +5,5 @@
 #
 # ⭐ It exists because standing a watch has NO VERB. Typing a word never
 # made anybody keep watch, so the engine looks instead of asking.
-class: /platform/idea/WatchWarden
+class: /platform/idea/warden/WatchWarden
 data: {}

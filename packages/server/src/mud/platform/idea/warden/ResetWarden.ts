@@ -23,13 +23,13 @@
  * runs before the world opens.
  */
 
-import { Idea } from '../../lib/stuff/Idea';
-import { RecordApi } from '../../api/record';
-import { AppApi } from '../../api/app';
-import { AppSettingKeys } from '../../lib/config/AppSettings';
-import { ScheduleApi, type ScheduleHandle } from '../../api/schedule';
-import type { VetoResult } from '../../lib/errors';
-import type { EvictionContext } from '../../lib/stuff/Stuff';
+import { Idea } from '../../../lib/stuff/Idea';
+import { RecordApi } from '../../../api/record';
+import { AppApi } from '../../../api/app';
+import { AppSettingKeys } from '../../../lib/config/AppSettings';
+import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
+import type { VetoResult } from '../../../lib/errors';
+import type { EvictionContext } from '../../../lib/stuff/Stuff';
 
 /** The default reset cadence when armed with no interval dial: daily. */
 const DEFAULT_RESET_MS = 24 * 60 * 60 * 1000;
