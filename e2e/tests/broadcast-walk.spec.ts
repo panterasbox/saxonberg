@@ -40,6 +40,8 @@ import { mintSession, enterWorld, runCommand, uniqueHandle } from './helpers';
  *   VITE_SAXONBERG_WS=ws://localhost:2019 VITE_BROADCAST_TOKEN=<founder's> pnpm -C packages/rodney dev
  *   E2E_SERVER_URL=http://localhost:2019 E2E_CLIENT_URL=http://localhost:5173 RODNEY_URL=http://localhost:<rodney> \
  *     pnpm --filter @saxonberg/e2e exec playwright test broadcast-walk
+ *
+ * `WALK_SHOTS=<dir>` saves the goal panel and two alerts as PNGs there.
  */
 
 const PLAZA = '/world/testbed/place/plaza';
@@ -78,6 +80,12 @@ async function stage(path: 'test-twitch' | 'test-platform', body: Record<string,
     body: JSON.stringify(body),
   });
   if (!res.ok) throw new Error(`${path} ${JSON.stringify(body)} answered ${res.status}: ${await res.text()}`);
+}
+
+/** With `WALK_SHOTS` set, save a PNG of `page` there (the owner's look at the overlay). */
+async function shot(page: Page, name: string): Promise<void> {
+  const dir = process.env.WALK_SHOTS;
+  if (dir) await page.screenshot({ path: `${dir}/${name}.png` });
 }
 
 /** Wait for an alert of `kind` to take the lower third, and read its words. */
@@ -155,14 +163,16 @@ test.describe('the broadcast — the walk', () => {
       if (live) await expect(live.getByTestId('crawl')).toContainText('panterasbox.com', { timeout: 60_000 });
 
       // 8 — a newcomer from the stream: welcomed on the crawl, the goal one higher.
+      // ⚠ ONE overlay page: the crawl is the streamer's (D6), so a second
+      // crawling page (a `?pin=` preview) would take the welcome's pass. The
+      // streamer holds the goal in the lower third, as on the night.
       let goalBefore = -1;
-      let goalPage: Page | null = null;
-      if (overlay) {
-        goalPage = await overlay.newPage();
-        await goalPage.goto(`${rodney}/live.html?pin=conversion`);
-        await expect(goalPage.getByTestId('goal-panel')).toBeVisible({ timeout: 60_000 });
-        goalBefore = Number(/: (\d+) of 25/.exec(await goalPage.getByTestId('goal-panel').innerText())?.[1] ?? -1);
+      if (live) {
+        await runCommand(f, 'rodney pin conversion');
+        await expect(live.getByTestId('goal-panel')).toBeVisible({ timeout: 60_000 });
+        goalBefore = Number(/: (\d+) of 25/.exec(await live.getByTestId('goal-panel').innerText())?.[1] ?? -1);
         expect(goalBefore).toBeGreaterThanOrEqual(0);
+        await shot(live, 'goal-panel');
       }
       visitorCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       await visitorCtx.route(/player\.twitch\.tv|player\.kick\.com|youtube\.com\/embed/, (route) =>
@@ -194,10 +204,10 @@ test.describe('the broadcast — the walk', () => {
       await expect(confirm).toBeEnabled({ timeout: 30_000 });
       await confirm.click();
       await expect(v.getByPlaceholder('Enter command...')).toBeVisible({ timeout: 60_000 });
-      if (live && goalPage) {
+      if (live) {
         await expect(live.getByTestId('crawl')).toContainText(/Welcome, .+ — straight from the stream!/, { timeout: 120_000 });
-        await expect(goalPage.getByTestId('goal-panel')).toContainText(`: ${goalBefore + 1} of 25`, { timeout: 60_000 });
-        await goalPage.close();
+        await expect(live.getByTestId('goal-panel')).toContainText(`: ${goalBefore + 1} of 25`, { timeout: 60_000 });
+        await runCommand(f, 'rodney unpin');
       }
 
       // 10 — an own line, a preset, then --clear; an unknown preset refused with the list.
@@ -234,12 +244,11 @@ test.describe('the broadcast — the walk', () => {
       await f.waitForTimeout(8_000); // the baseline read (the existing follower is nobody's news)
       const followers = ['a', 'b', 'c'].map((n) => `bwfol${n}${tag}`);
       await stage('test-twitch', { op: 'followers', channel: FOUNDER_TWITCH, followers: followers.map((n) => ({ id: `e2e:${n}`, login: n, name: n })) });
-      if (live && overlay) {
+      if (live) {
         await expect(live.getByTestId('crawl')).toContainText(/and 2 others are following — .+ is open: panterasbox\.com/, { timeout: 120_000 });
-        const community = await overlay.newPage();
-        await community.goto(`${rodney}/live.html?pin=community`);
-        await expect(community.getByTestId('community-panel')).toContainText('+3 followers', { timeout: 60_000 });
-        await community.close();
+        await runCommand(f, 'rodney pin community');
+        await expect(live.getByTestId('community-panel')).toContainText('+3 followers', { timeout: 60_000 });
+        await runCommand(f, 'rodney unpin');
       }
 
       // 12 — eight gift subs from one gifter: one alert; then the raid's nameplate; Kick and YouTube too.
@@ -254,6 +263,7 @@ test.describe('the broadcast — the walk', () => {
         const raid = await alertPlays(live, 'raid');
         expect(raid).toContain(`The Capital House receives a delegation from ${raider}, 42 strong.`);
         await expect(live.locator('[data-testid="alert-stage"][data-brand="bobalu"]')).toBeVisible();
+        await shot(live, 'alert-raid');
         await expect(live.getByTestId('alert-stage')).toHaveCount(0, { timeout: 30_000 });
       }
       const kfan = `bwkick${tag}`;
@@ -263,6 +273,15 @@ test.describe('the broadcast — the walk', () => {
         await expect(live.getByTestId('alert-stage')).toHaveCount(0, { timeout: 30_000 });
       }
       const ytfan = `YtFan${tag}`;
+      // The member arrives down the streamer's open YouTube read — wait for it, as the wire drive does.
+      await expect.poll(async () => {
+        const res = await fetch(`${SERVER_URL}/auth/test-platform`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ service: 'youtube', op: 'state' }),
+        });
+        return ((await res.json()) as { youtubeReads?: number }).youtubeReads ?? 0;
+      }, { timeout: 30_000 }).toBeGreaterThanOrEqual(1);
       await stage('test-platform', { service: 'youtube', op: 'event', item: { snippet: { type: 'newSponsorEvent', displayMessage: 'Welcome!' }, authorDetails: { channelId: `UCbwfan${tag}`, displayName: ytfan } } });
       if (live) {
         expect(await alertPlays(live, 'member')).toContain(`${ytfan} is entered among the show's subscribers. Link your YouTube at panterasbox.com`);
@@ -289,6 +308,7 @@ test.describe('the broadcast — the walk', () => {
       if (live) {
         expect(await alertPlays(live, 'verdict')).toContain('Rehearsal');
         await expect(live.locator('[data-testid="alert-stage"][data-brand="saxonberg"]')).toBeVisible();
+        await shot(live, 'alert-verdict');
       }
 
       // 14 — Settings shows the three links to a player; the streamer's Twitch link asks for the follower read.
