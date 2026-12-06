@@ -10,7 +10,7 @@ rotation panel, Link YouTube, Link Twitch and Link Kick for every account, and `
 (§ *Words and edge cases (closed at planning, 2026-12-05)* and the edited surface). None is open; the plan maps the
 words it was given and introduces no perceivable thing the surface lacks (P16).
 
-⚠ **W7 (re-plan, 2026-12-06) opens three** — G1–G3, listed at the top of § *W7 — Rodney is an app*, for the owner.
+⚠ **W7 (re-plan, 2026-12-06) opened three** — G1–G3 — **all ruled by the owner as recommended (2026-12-06):** G1 the desk only reaches an installed Rodney; G2 uninstall on air is refused (*"You're on air — `rodney end` first."*, a reason row; the refusal is one method on `App` asked by `HasLineMixin.uninstall`); G3 uninstall discards everything the app kept (stream state, the program it runs, both tokens). See requirements § *How a person gets the verb*.
 
 ## Grounding
 

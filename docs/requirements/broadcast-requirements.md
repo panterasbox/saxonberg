@@ -192,6 +192,11 @@ reach a desk. `rodney` also requires a program you run, and the Stream Deck's co
 - Someone without the app has no `rodney`.
 - A person with the app and no program is refused by the existing program check.
 - The transcript's lines are unchanged; only the app's name in `apps` listings, the store and `help` changes.
+- ⭐ **Rulings (the owner, 2026-12-06):** (1) **a broadcast desk only reaches an installed Rodney** — it is where you
+  steer when your phone is dead; a person without the app has no `rodney` at a desk either. (2) **`apps uninstall
+  rodney` while on air is refused:** *"You're on air — `rodney end` first."* (3) **Uninstalling forgets everything the
+  app kept** — your stream state, which program you run, and both tokens (the OBS URL and the Stream Deck stop working
+  until you reinstall and `rodney token` again). The program document itself is not the app's and survives.
 - **Link Twitch and Link Kick** are in every account's Settings.
 
 ### The transcript
