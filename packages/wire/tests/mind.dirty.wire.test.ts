@@ -394,6 +394,8 @@ suite('mind — one meter on every mind', () => {
   it('15 · the circle: a fright there does not follow you out', async () => {
     const DORM = '/stuff/place/room/bedroom';
     const c = await player('circle', DORM);
+    // The person's own body, before the crossing parks it.
+    const fieldId = await idOfPlayer(c.handle);
     const crossed = await c.cmd('go wardrobe');
     expect(crossed.status, `the crossing: ${JSON.stringify(crossed.notes)}`).toBe('ok');
     await say(wiz, `testharness mind ${c.handle} steady`);
@@ -405,10 +407,7 @@ suite('mind — one meter on every mind', () => {
     // The person's own body waits outside, parked — and is untouched by what
     // happened to the circle body (the exit discards the circle's copy; its
     // allowlist is pinned by a unit test). Walking out is #219.
-    const circleId = await idOfPlayer(c.handle);
-    const field = await ev<number | null>(
-      `PlayerApi.findAvatarByPlayerId(StuffApi.findById('${circleId}').getPlayerId())?.equanimityLevelPct() ?? null`,
-    );
+    const field = await ev<number | null>(`StuffApi.findById('${fieldId}')?.equanimityLevelPct() ?? null`);
     log('the body outside', String(field));
     expect(field).toBe(100);
     c.close();
