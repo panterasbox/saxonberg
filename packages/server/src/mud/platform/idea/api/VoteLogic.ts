@@ -1,6 +1,7 @@
 // VoteLogic — the hot-reloadable logic singleton behind VoteApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
+import { randomBytes, randomInt } from 'crypto';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
@@ -16,7 +17,7 @@ import { CommandLineApi } from '../../../api/command-line';
 import { CompactApi } from '../../../api/compact';
 import type { StreamPoll } from '@saxonberg/types';
 import { Collections } from '../../../lib/persistence/Collections';
-import Vote, { VOTE_MAX_ANSWERS, VOTE_MIN_ANSWERS } from '../../../lib/vote/Vote';
+import Vote, { VOTE_MAX_ANSWERS, VOTE_MIN_ANSWERS, type VoteSecrecy } from '../../../lib/vote/Vote';
 import Ballot from '../../../lib/vote/Ballot';
 import type { PollAsked, PollDone, PollRow, PollTotals } from '../../../api/vote';
 
@@ -24,6 +25,13 @@ const VoteApiCallers = SecurityPolicies.FromModule('/api/vote#VoteApi');
 
 /** The duplicate-key error code a unique index raises (the `(vote, voter)` index on a racing first vote). */
 const DUPLICATE_KEY = 11000;
+
+/**
+ * How many times a ballot re-reads a secret, final vote's urn when another
+ * process wrote it first. Each retry means someone else's ballot landed,
+ * so running out is a defect worth hearing, never a quiet loss.
+ */
+const URN_TRIES = 50;
 
 /**
  * The `about` key of a court case — `court:case:<n>`, the shape the court's
@@ -35,12 +43,17 @@ const COURT_CASE = /^court:case:(\d+)$/;
 /**
  * Votes — one substrate for every vote (court plan D29): asks one (the
  * host's gate, D10 — the logic decides, never a validator), takes one vote
- * per account as a ballot keyed by the account, counts the ballots into the
- * vote's totals when it ends and deletes them, and asks and ends the votes
- * the court's clerk owns. Reached only through `VoteApi`.
+ * per account as a ballot stored in the vote's secrecy mode (privacy-holes
+ * D9, `Ballot`), counts the ballots into the vote's totals when it ends and
+ * seals them in the mode's closed form (kept, so a recount can be made),
+ * and asks and ends the votes the court's clerk owns. Reached only through
+ * `VoteApi`.
  *
- * ⭐ A secret vote never names a voter: no method here returns a ballot,
- * and the only read of the ballots is {@link countOf}.
+ * ⭐ A secret vote never names a voter: no method here returns a ballot
+ * but the test world's {@link storedBallotsForTest}, and the only game read
+ * of the ballots is {@link countOf}. ⭐⭐ And the store does not name one
+ * either: a secret, changeable ballot carries a keyed slip (random once
+ * closed), a secret, final vote keeps who voted apart from the answers.
  *
  * ⭐ A vote that is not `tallyWhileOpen` (a jury) keeps its tallies in
  * here while it is open: `list` and `one` give null for them, `totalsOf`
@@ -65,6 +78,14 @@ export class VoteLogic extends ApiLogic {
    * vote's chain, deleted when the vote is idle.
    */
   private turns = new Map<number, Promise<unknown>>();
+
+  /**
+   * ⭐ The open secret, changeable votes whose ballots have been checked for
+   * the shape before the modes (`{ voter, answer }` together) since boot —
+   * each re-keyed to its slip once, at the vote's first cast here
+   * ({@link rekeyOld}). A memo, never a warm: a reload checks again.
+   */
+  private rekeyed = new Set<number>();
 
   /** See {@link VoteApi.list}. */
   @CallSecurity(VoteApiCallers)
@@ -145,6 +166,7 @@ export class VoteLogic extends ApiLogic {
       tallyWhileOpen: true,
       opener: actor.getIdentityPath(),
       host: actor.getPlayerId(),
+      secrecy: 'secret-changeable',
     });
     return { poll: vote.n, question: vote.question, choices: this.choicesOf(vote) };
   }
@@ -168,11 +190,8 @@ export class VoteLogic extends ApiLogic {
         return new Refusal('poll-no-such-answer', { poll: vote.n, answer: typed });
       }
 
-      const ballot = new Ballot();
-      ballot.vote = vote.n;
-      ballot.voter = voter;
-      ballot.answer = choice;
-      await this.cast(ballot);
+      const refused = await this.castIn(vote, voter, choice);
+      if (refused) return refused;
       // A live tally moved; a hidden one (a jury's) moves nothing anyone sees.
       if (vote.tallyWhileOpen) this.voteMoved(vote);
       return { poll: vote.n };
@@ -205,8 +224,53 @@ export class VoteLogic extends ApiLogic {
       throw new Error(`VoteApi.askFor: a vote takes ${VOTE_MIN_ANSWERS}–${VOTE_MAX_ANSWERS} answers, not ${answers.length}`);
     }
     if (String(about ?? '').trim() === '') throw new Error('VoteApi.askFor: a vote its owner asks names what it is about');
-    const vote = await this.open(question, [...answers], { about, tallyWhileOpen: false, opener: null, host: null });
+    const vote = await this.open(question, [...answers], {
+      about,
+      tallyWhileOpen: false,
+      opener: null,
+      host: null,
+      secrecy: 'secret-changeable',
+    });
     return vote.n;
+  }
+
+  /**
+   * See {@link VoteApi.askForTest}: an ordinary poll in a named secrecy
+   * mode, asked as the acting body (its opener, so `poll end` ends it) —
+   * with no host gate, because it is the test world's staging.
+   */
+  @CallSecurity(VoteApiCallers)
+  public async askForTest(question: string, answers: readonly string[], secrecy: VoteSecrecy): Promise<number> {
+    this.requireRecord('askForTest');
+    if (answers.length < VOTE_MIN_ANSWERS || answers.length > VOTE_MAX_ANSWERS) {
+      throw new Error(`VoteApi.askForTest: a vote takes ${VOTE_MIN_ANSWERS}–${VOTE_MAX_ANSWERS} answers, not ${answers.length}`);
+    }
+    const probe = new Vote();
+    probe.secrecy = secrecy;
+    if (probe.getSecrecy() !== secrecy) {
+      throw new Error(`VoteApi.askForTest: "${String(secrecy)}" is not a secrecy mode (public, secret-final, secret-changeable)`);
+    }
+    const actor: unknown = ExecutionContextApi.getActor();
+    const asker = actor instanceof Stuff ? actor : null;
+    const vote = await this.open(String(question ?? '').trim(), [...answers], {
+      about: null,
+      tallyWhileOpen: true,
+      opener: asker?.getIdentityPath() ?? null,
+      host: asker !== null && PlayerApi.isAvatarStuff(asker) ? asker.getPlayerId() : null,
+      secrecy,
+    });
+    return vote.n;
+  }
+
+  /**
+   * See {@link VoteApi.storedBallotsForTest}: every row the store holds for
+   * vote `n`, exactly as stored — the drive's read that the store keeps the
+   * mode's promise.
+   */
+  @CallSecurity(VoteApiCallers)
+  public async storedBallotsForTest(n: number): Promise<Record<string, unknown>[]> {
+    this.requireRecord('storedBallotsForTest');
+    return PersistApi.find(Collections.Ballots, { vote: n });
   }
 
   /** See {@link VoteApi.endFor}. */
@@ -233,14 +297,22 @@ export class VoteLogic extends ApiLogic {
   /* ─────────────────────────── the record ───────────────────────────── */
 
   /**
-   * Open a vote: its number claimed, saved. ⭐ Every vote is `secret` today
-   * — a show's poll and a jury alike (D29); a public vote is the
-   * legislature's to ask.
+   * Open a vote: its number claimed, saved. ⭐ Every vote the game asks is
+   * `secret-changeable` today — a show's poll and a jury alike (D29); the
+   * other modes are the legislature's to ask (only the test world's
+   * {@link askForTest} opens one now). A secret, final vote gets its one
+   * urn row here, empty at revision 0, so every ballot only ever updates it.
    */
   private async open(
     question: string,
     answers: string[],
-    how: { about: string | null; tallyWhileOpen: boolean; opener: string | null; host: string | null },
+    how: {
+      about: string | null;
+      tallyWhileOpen: boolean;
+      opener: string | null;
+      host: string | null;
+      secrecy: VoteSecrecy;
+    },
   ): Promise<Vote> {
     const vote = new Vote();
     vote.n = await this.claimVote();
@@ -248,13 +320,20 @@ export class VoteLogic extends ApiLogic {
     vote.answers = answers;
     vote.about = how.about;
     vote.tallyWhileOpen = how.tallyWhileOpen;
-    vote.secret = true;
+    vote.secrecy = how.secrecy;
     vote.opener = how.opener;
     vote.host = how.host;
     vote.openedAt = Date.now();
     vote.closedAt = null;
     vote.totals = null;
     await vote.save();
+    if (vote.getSecrecy() === 'secret-final') {
+      const urn = new Ballot();
+      urn.vote = vote.n;
+      urn.urn = [];
+      urn.rev = 0;
+      await PersistApi.saveMany(Collections.Ballots, [await urn.toBatchWrite()]);
+    }
     this.voteMoved(vote);
     return vote;
   }
@@ -275,32 +354,163 @@ export class VoteLogic extends ApiLogic {
 
   /**
    * ⭐ End a vote closed by an act (D8, D29), inside its turn: the ballots
-   * are counted into `totals` and deleted — only totals are kept. A vote
-   * already closed returns its stored totals and touches nothing.
+   * are counted, sealed in the mode's closed form ({@link seal}) and KEPT
+   * (privacy-holes D9 — a recount can be made), and the totals written
+   * last. A vote already closed with its totals returns them and touches
+   * nothing; one stamped closed whose totals were never written (a crash
+   * between the two) is finished.
    */
   private async close(vote: Vote): Promise<PollTotals> {
-    if (!vote.isOpen()) return this.totalsFrom(vote, vote.totals ?? vote.answers.map(() => 0));
-    vote.closedAt = Date.now();
-    await vote.save();
+    if (!vote.isOpen() && vote.totals !== null) return this.totalsFrom(vote, vote.totals);
+    if (vote.isOpen()) {
+      vote.closedAt = Date.now();
+      await vote.save();
+    }
     const counts = await this.countOf(vote);
+    await this.seal(vote);
     vote.totals = counts;
     await vote.save();
-    await PersistApi.deleteMany(Collections.Ballots, { vote: vote.n });
     this.voteMoved(vote);
     return this.totalsFrom(vote, counts);
   }
 
   /**
-   * ⭐ Write one ballot: keyed by `(vote, voter)`, so a second vote from the
-   * account updates its row. Two FIRST votes racing both try to insert
-   * (another process — this one serializes them in the vote's turn), and
-   * the unique index refuses the second with a duplicate key — which is the
-   * race resolving to one row; the loser writes again and updates the
-   * winner's row. Anything else, or a second failure, is thrown —
-   * sanitized ({@link ballotWriteFailed}).
+   * ⭐ A closed vote's ballots, put in the form its mode keeps (D9):
+   *
+   * - **public** — kept as they are;
+   * - **secret, changeable** — each row's slip replaced by a random value,
+   *   so not even the key's holder can pair an account with an answer
+   *   (any row still in the shape before the modes is re-keyed first, so
+   *   it carries a slip to replace and no voter);
+   * - **secret, final** — the roll deleted: the voter is never kept; the
+   *   urn stays.
    */
-  private async cast(ballot: Ballot): Promise<void> {
-    const write = await ballot.toBatchWrite({ key: ['vote', 'voter'] });
+  private async seal(vote: Vote): Promise<void> {
+    const secrecy = vote.getSecrecy();
+    if (secrecy === 'public') return;
+    if (secrecy === 'secret-final') {
+      await PersistApi.deleteMany(Collections.Ballots, { vote: vote.n, voter: { $type: 'string' } });
+      return;
+    }
+    await this.rekeyVote(vote.n);
+    const rows = (await Ballot.find<Ballot>({ vote: vote.n })).filter((b) => b.slip !== null);
+    const writes = [];
+    for (const row of rows) {
+      row.slip = randomBytes(32).toString('hex');
+      writes.push(await row.toBatchWrite());
+    }
+    await PersistApi.saveMany(Collections.Ballots, writes);
+  }
+
+  /**
+   * ⭐ Store one ballot in the vote's mode (D9), in the vote's turn — or the
+   * refusal (`poll-final`: a secret, final vote takes one ballot):
+   *
+   * - **public** — `{ vote, voter, answer }`, keyed `(vote, voter)`;
+   * - **secret, changeable** — `{ vote, slip, answer }`, keyed `(vote, slip)`,
+   *   the slip a keyed digest of the vote and the account
+   *   (`PersistApi.keyedDigest`), so voting again finds and replaces it;
+   * - **secret, final** — the roll row first (its unique index is what
+   *   refuses a second ballot across processes), then the answer into the
+   *   urn ({@link dropIntoUrn}).
+   */
+  private async castIn(vote: Vote, voter: string, choice: number): Promise<Refusal | null> {
+    const secrecy = vote.getSecrecy();
+    const ballot = new Ballot();
+    ballot.vote = vote.n;
+    if (secrecy === 'public') {
+      ballot.voter = voter;
+      ballot.answer = choice;
+      await this.cast(ballot, ['vote', 'voter']);
+      return null;
+    }
+    if (secrecy === 'secret-changeable') {
+      if (!this.rekeyed.has(vote.n)) {
+        await this.rekeyVote(vote.n);
+        this.rekeyed.add(vote.n);
+      }
+      ballot.slip = this.slipOf(vote.n, voter);
+      ballot.answer = choice;
+      await this.cast(ballot, ['vote', 'slip']);
+      return null;
+    }
+    const roll = await Ballot.find<Ballot>({ vote: vote.n, voter });
+    if (roll.length > 0) return new Refusal('poll-final', { poll: vote.n });
+    ballot.voter = voter;
+    try {
+      await PersistApi.saveMany(Collections.Ballots, [await ballot.toBatchWrite()]);
+    } catch (err) {
+      // Another process's ballot from this account reached the roll first.
+      if (this.isDuplicateKey(err)) return new Refusal('poll-final', { poll: vote.n });
+      throw this.ballotWriteFailed(err);
+    }
+    await this.dropIntoUrn(vote.n, choice);
+    return null;
+  }
+
+  /**
+   * ⭐ Insert one answer at a random position in a secret, final vote's urn:
+   * an optimistic keyed update over the revision it was read at, setting
+   * the next one (`where: { rev }`, `insert: false` — zero rows matched
+   * means another process wrote first: re-read and retry). An array with
+   * random insertion has no order to correlate with who voted when, and its
+   * one row carries only the time of the last ballot, which the roll shows
+   * anyway.
+   */
+  private async dropIntoUrn(n: number, choice: number): Promise<void> {
+    for (let tries = 0; tries < URN_TRIES; tries++) {
+      const urn = (await Ballot.find<Ballot>({ vote: n })).find((b) => b.isUrn());
+      if (!urn || urn.urn === null || urn.rev === null) {
+        throw new Error(`VoteLogic: secret, final vote ${n} has no urn — every one is made when its vote opens`);
+      }
+      const read = urn.rev;
+      const answers = [...urn.urn];
+      answers.splice(randomInt(answers.length + 1), 0, choice);
+      urn.urn = answers;
+      urn.rev = read + 1;
+      const write = await urn.toBatchWrite({ key: ['vote'], fields: ['urn', 'rev'], insert: false });
+      if ((await PersistApi.saveMany(Collections.Ballots, [{ ...write, where: { rev: read } }])) === 1) return;
+    }
+    throw new Error(`VoteLogic: the urn of vote ${n} was written by someone else ${URN_TRIES} times running — the ballot is on the roll and not in the urn`);
+  }
+
+  /** A secret, changeable ballot's slip while its vote is open: the keyed digest of the vote and the account. */
+  private slipOf(n: number, voter: string): string {
+    return PersistApi.keyedDigest('ballot', `${n}:${voter}`);
+  }
+
+  /**
+   * ⭐ Re-key vote `n`'s ballots still in the shape before the modes —
+   * `voter` and `answer` together — to their slips (D9; no shim: the stored
+   * rows themselves are converted). The slip row is written keyed by its
+   * slip, then the old row deleted by its key, so a crash between the two
+   * leaves a row the next re-key writes over again with the same answer.
+   * Only ever asked of a secret, changeable vote.
+   */
+  private async rekeyVote(n: number): Promise<void> {
+    const old = (await Ballot.find<Ballot>({ vote: n })).filter((b) => b.voter !== null && b.answer !== null);
+    for (const row of old) {
+      const voter = row.voter as string;
+      const slipped = new Ballot();
+      slipped.vote = n;
+      slipped.slip = this.slipOf(n, voter);
+      slipped.answer = row.answer;
+      await this.cast(slipped, ['vote', 'slip']);
+      await PersistApi.deleteMany(Collections.Ballots, { vote: n, voter });
+    }
+  }
+
+  /**
+   * ⭐ Write one changeable ballot: keyed by `(vote, voter)` or
+   * `(vote, slip)`, so a second vote from the account updates its row. Two
+   * FIRST votes racing both try to insert (another process — this one
+   * serializes them in the vote's turn), and the unique index refuses the
+   * second with a duplicate key — which is the race resolving to one row;
+   * the loser writes again and updates the winner's row. Anything else, or
+   * a second failure, is thrown — sanitized ({@link ballotWriteFailed}).
+   */
+  private async cast(ballot: Ballot, key: readonly ['vote', 'voter' | 'slip']): Promise<void> {
+    const write = await ballot.toBatchWrite({ key });
     try {
       await PersistApi.saveMany(Collections.Ballots, [write]);
     } catch (err) {
@@ -355,14 +565,20 @@ export class VoteLogic extends ApiLogic {
   }
 
   /**
-   * The count per answer, from the ballots (answer 1 first). ⭐ The only
-   * read of the ballots: it keeps the answers and drops the voters.
+   * The count per answer (answer 1 first), per mode: a secret, final vote's
+   * from its urn; any other's from its rows' answers (a roll row and an urn
+   * row carry none). ⭐ The only game read of the ballots: it keeps the
+   * answers and drops everything else.
    */
   private async countOf(vote: Vote): Promise<number[]> {
     const ballots = await Ballot.find<Ballot>({ vote: vote.n });
+    const answers =
+      vote.getSecrecy() === 'secret-final'
+        ? ballots.flatMap((b) => b.urn ?? [])
+        : ballots.flatMap((b) => (b.answer === null ? [] : [b.answer]));
     const counts = vote.answers.map(() => 0);
-    for (const b of ballots) {
-      if (b.answer >= 1 && b.answer <= counts.length) counts[b.answer - 1]! += 1;
+    for (const a of answers) {
+      if (a >= 1 && a <= counts.length) counts[a - 1]! += 1;
     }
     return counts;
   }

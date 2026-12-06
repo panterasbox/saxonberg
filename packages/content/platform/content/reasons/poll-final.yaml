@@ -1,0 +1,7 @@
+# `poll vote` a second time on a secret, final vote — who has voted is kept
+# apart from the answers, so a ballot cast cannot be found to change
+# (privacy-holes D9; the requirements' transcript).
+facts:
+  poll: number
+says: "Your ballot on this vote is already cast, and a secret, final ballot cannot be changed."
+topic: shell.error

@@ -736,6 +736,38 @@ module-private `reach`/`isOutage`/`stagedOutages` — unreachable from outside t
 the line is `CommandApi.wordReason(reason, facts)` rendered for the giver, worded outside the jurisdiction root. A
 code no row words prints `error: refused: <code>` as before — honest, never silent.
 
+**D30 — The urn's compare-and-set is `BatchWrite.where`** (W6; numbered from 30 because W1 ran in parallel). A keyed
+write's filter is its key fields' values and its `$set` carries the same fields, so *filter `rev = n`, set `rev = n+1`*
+was not expressible. `BatchWrite` gained `where` — values ANDed onto the key filter, never written, refused without
+`insert: false` — and `withSaveMany` (the test fake) honors it. The urn write is `key: ['vote']`, `where: { rev }`,
+`insert: false`; zero matched means another process wrote first.
+
+**D31 — A secret, final vote's urn row is made when the vote opens** (W6), empty at revision 0, so a ballot only ever
+updates it: no race on its creation and no third unique index. A vote with no urn row is a thrown defect.
+
+**D32 — Close counts, seals, then writes the totals** (W6). A vote stamped closed whose totals were never written (a
+crash between) is finished on the next close instead of answering zeros; one with totals touches nothing.
+
+**D33 — The re-key is per vote** (W6): at a secret, changeable vote's first cast in this process (a memo per vote, not
+a scan of every open vote) and again at its close, before the slips are replaced, so no closed secret row can keep a
+`voter`. Each old row is written keyed by its slip, then deleted by `(vote, voter)` — a crash between leaves a row the
+next re-key overwrites with the same answer.
+
+**D34 — Randomness is node `crypto`'s** (W6): `randomInt` for the urn position and `randomBytes(32)` for a closed
+slip, imported by `VoteLogic` (`platform/idea/api/` may import outside the mudlib; `lint:imports` agrees), never
+`Math.random`. The urn-order test is statistical over 150 real-random runs with a ±5σ band, not seeded.
+
+**D35 — A mode's absent field is absent** (W6): `Ballot.toDocument` drops null fields, so a stored row shows only what
+its mode keeps. `VoteSecrecy` is a union with a private check, not an exported list (`lint:closed-vocabularies` refused
+the list as a new kernel vocabulary); `Vote.getSecrecy()` reads an absent or stale value as `secret-changeable`.
+
+**D36 — The seams and the key** (W6): `askForTest` opens an ordinary poll as the acting body (its opener, so `poll end`
+ends it; its host when a player's body), with no host gate and live tallies; `storedBallotsForTest` is the raw rows
+(`PersistApi.find`). `keyedDigest`'s key is HKDF-SHA256 over `SESSION_SECRET` (info `saxonberg keyed digest v1`), the
+message `purpose ␀ value`; the existing `_resetEncryptionKeyForTest` clears both cached keys. N14 is `ensureIndex`,
+which every planned index now goes through: on 85/86 (and 67 for text) it drops the predecessor with the planned
+index's exact key pattern, logs, and recreates — and rethrows when there is nothing of that shape to drop.
+
 ---
 
 ## ⭐⭐ Host placement
@@ -855,7 +887,10 @@ subject's by-key figures refuse a stranger; **a fight, a piecework order and a h
 player whose competence is `private`** — the three mechanics the census elevates; the census itself is re-run here
 (every band read whose receiver is not provably the actor is listed in the wave's commit message).
 
-**W6 — ballots.** *D9, N11–N14.* `Vote.ts`, `Ballot.ts`, `VoteLogic.ts`, `api/vote.ts`; `api/persist.ts`
+**W6 — ballots.** ✅ **done** (run beside W1). Three modes stored honestly; ballots kept at close; the urn by a
+compare-and-set (`BatchWrite.where`, D30); `ensureIndex` replaces the stale `(vote, voter)` index. Surprise: the plan's
+CAS was not expressible on a keyed write, and a vocabulary list tripped `lint:closed-vocabularies` (D30–D36).
+*D9, N11–N14.* `Vote.ts`, `Ballot.ts`, `VoteLogic.ts`, `api/vote.ts`; `api/persist.ts`
 (`keyedDigest`); `schema/ballots.yaml`, `schema/votes.yaml`, `pnpm gen:schema`; `PersistenceManager.ts` (N14); row
 `poll-final`.
 *Tests:* the secrecy property test extended to the **stored rows** of each mode, open and closed; changeable —

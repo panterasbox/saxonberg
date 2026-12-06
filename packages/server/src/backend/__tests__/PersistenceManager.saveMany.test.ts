@@ -82,6 +82,15 @@ describe('PersistenceManager.saveMany', () => {
     expect(calls[0]![0]!.updateOne!.update).toEqual({ $set: { chattelId: 'c1', place: '/p' } });
   });
 
+  it('⭐ `where` is a compare-and-set: ANDed onto the key filter, never written; refused without `insert: false`', async () => {
+    const { calls } = installFake(pm);
+    await pm.saveMany('probe', [{ doc: { vote: 7, urn: [2, 1], rev: 3 }, key: ['vote'], insert: false, where: { rev: 2 } }]);
+    expect(calls[0]![0]!.updateOne!.filter).toEqual({ vote: 7, rev: 2 });
+    expect(calls[0]![0]!.updateOne!.update).toEqual({ $set: { vote: 7, urn: [2, 1], rev: 3 } });
+    expect(calls[0]![0]!.updateOne!.upsert).toBe(false);
+    await expect(pm.saveMany('probe', [{ doc: { vote: 7, rev: 3 }, key: ['vote'], where: { rev: 2 } }])).rejects.toThrow(/needs `insert: false`/);
+  });
+
   it('an empty batch sends nothing', async () => {
     const { calls } = installFake(pm);
     expect(await pm.saveMany('probe', [])).toBe(0);

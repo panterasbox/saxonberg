@@ -87,7 +87,8 @@ export const RESET_DISPOSITIONS: Readonly<
     because:
       'a nightly reset must never lose the ballots of a vote still open — ' +
       'an advisory jury may stay open for days, and its ballots are ' +
-      'counted only when it ends',
+      'counted only when it ends — nor a closed vote\'s kept ballots, ' +
+      'which a recount reads',
   },
   [Collections.BankAccounts]: { verb: 'wipe' },
   [Collections.BankLedger]: { verb: 'wipe' },

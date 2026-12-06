@@ -26,7 +26,9 @@
  * This face also owns **encrypt-at-rest** ({@link PersistApi.sealString} /
  * {@link PersistApi.unsealString}), for the same reason: `crypto` is
  * outside `src/mud/`, and `EncryptedStringMarshaller` is the field-level
- * adapter over these two.
+ * adapter over these two — and the **keyed digest** a stored key is made
+ * with when the row must not name what it keys ({@link PersistApi.keyedDigest},
+ * a secret, changeable ballot's slip — privacy-holes D9).
  *
  * ⭐⭐ **Closed to `eval`** (privacy-holes D1): the class policy refuses a
  * call whose caller is an `EvalScript` — eval'd code, reads and writes
@@ -110,6 +112,33 @@ function encryptionKey(): Buffer {
   return key;
 }
 
+/**
+ * The keyed-digest key, derived from `SESSION_SECRET` on first use and
+ * cached (module scope holds only the `null` initialiser). `SESSION_SECRET`
+ * because it is the one secret every boot requires (`index.ts`);
+ * `TOKEN_ENC_KEY` is absent from dev, CI and test worlds.
+ */
+let cachedDigestKey: Buffer | null = null;
+
+/**
+ * Derive the keyed-digest key once, lazily: HKDF-SHA256 over
+ * `SESSION_SECRET`, so the digest key is never the session secret itself.
+ * Throws a clear, key-free error when the secret is absent (P3).
+ */
+function digestKey(): Buffer {
+  if (cachedDigestKey) return cachedDigestKey;
+  const raw = process.env.SESSION_SECRET;
+  if (!raw) {
+    throw new Error(
+      'PersistApi: SESSION_SECRET is not set — cannot make a keyed digest.'
+    );
+  }
+  cachedDigestKey = Buffer.from(
+    crypto.hkdfSync('sha256', raw, '', 'saxonberg keyed digest v1', KEY_BYTES)
+  );
+  return cachedDigestKey;
+}
+
 /** The Mongo driver's errors that mean the records cannot be reached. */
 const OUTAGE_ERRORS: ReadonlySet<string> = new Set([
   'MongoNetworkError',
@@ -156,15 +185,42 @@ function isOutage(err: unknown): boolean {
 @CallSecurity(SecurityPolicies.Not(SecurityPolicies.FromModule('/platform/idea/EvalScript')))
 export class PersistApi {
   /**
-   * Drop the memoised `TOKEN_ENC_KEY`, forcing the next seal/unseal to
-   * re-read `process.env`. Test-only seam: the key is process-wide
-   * config, so the cache is process-wide too, and a suite that mutates
-   * the env between cases has to invalidate it.
+   * Drop the memoised keys — `TOKEN_ENC_KEY`'s and the keyed digest's —
+   * forcing the next seal, unseal or digest to re-read `process.env`.
+   * Test-only seam: the keys are process-wide config, so the caches are
+   * process-wide too, and a suite that mutates the env between cases has
+   * to invalidate them.
    *
    * @internal
    */
   static _resetEncryptionKeyForTest(): void {
     cachedKey = null;
+    cachedDigestKey = null;
+  }
+
+  /**
+   * ⭐ A keyed digest of `value` for `purpose` — HMAC-SHA256, hex, under a
+   * key derived from `SESSION_SECRET` (privacy-holes D9). The same purpose
+   * and value always give the same digest, so a row can be found again by
+   * it; without the server's secret nobody can compute it, so the row does
+   * not name what it keys. `purpose` separates uses: one value digested for
+   * two purposes gives two unrelated digests.
+   *
+   * ⚠ Rotating `SESSION_SECRET` changes every digest — a key made before
+   * no longer finds its row. Throws, naming no key material, when the
+   * secret is not set; throws on an empty purpose.
+   */
+  static keyedDigest(purpose: string, value: string): string {
+    if (typeof purpose !== 'string' || purpose === '') {
+      throw new TypeError('PersistApi.keyedDigest expects a purpose');
+    }
+    if (typeof value !== 'string') {
+      throw new TypeError('PersistApi.keyedDigest expects a string value');
+    }
+    return crypto
+      .createHmac('sha256', digestKey())
+      .update(`${purpose}\u0000${value}`, 'utf8')
+      .digest('hex');
   }
 
   /**

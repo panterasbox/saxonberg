@@ -5,10 +5,14 @@
  *   - the host asks (`StreamApi.programGate` — the logic's gate, D10); two
  *     to six answers; a quoted phrase is one answer;
  *   - one vote per account across two characters of one account; a changed
- *     vote replaces it; a guest is refused; the ballot stores the account
- *     (`account:<userId>`, D29) and nothing read out names it;
+ *     vote replaces it; a guest is refused; nothing read out names a voter;
  *   - `end`: only who asked it; the totals are recorded and the ballots
- *     deleted; a jury's poll is the court's;
+ *     kept, sealed in the vote's mode; a jury's poll is the court's;
+ *   - ⭐ privacy-holes W6 (D9): each secrecy mode is stored honestly — the
+ *     STORED rows, open and closed (a property test), the changeable slip
+ *     and its re-key, the final vote's roll and urn (a second ballot
+ *     refused, the urn's order independent of the cast order, racing urn
+ *     writes both landing), the public vote's voter kept;
  *   - ⭐ an open advisory jury's tallies never leave `VoteLogic` through
  *     `list`, `one` or `totalsOf` (a property test);
  *   - ⭐ a secret vote never names a voter — not through `list`, `one`,
@@ -47,6 +51,7 @@ import { Stuff } from '../../lib/stuff/Stuff';
 import type { User } from '../../lib/identity/User';
 import ReasonCatalogue from '../../platform/idea/ReasonCatalogue';
 import { Mml } from '../mml';
+import { PersistApi } from '../persist';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
@@ -92,7 +97,11 @@ function col(name: string): Doc[] {
 }
 
 function matches(doc: Doc, query: Record<string, unknown>): boolean {
-  return Object.entries(query).every(([k, v]) => (v === null ? doc[k] === null || doc[k] === undefined : doc[k] === v));
+  return Object.entries(query).every(([k, v]) => {
+    if (v === null) return doc[k] === null || doc[k] === undefined;
+    if (v && typeof v === 'object' && '$type' in v) return typeof doc[k] === (v as { $type: string }).$type;
+    return doc[k] === v;
+  });
 }
 
 /** A tick, so two calls in flight interleave at every await as two requests would. */
@@ -105,9 +114,10 @@ function installStore(): void {
   const save = vi.fn(async (collection: string, doc: Doc) => {
     await tick();
     const arr = col(collection);
-    // ⭐ The unique `(vote, voter)` index, as Mongo keeps it: a second
-    // INSERT of one pair is a duplicate key.
-    if (collection === 'ballots' && !doc._id && arr.some((d) => d.vote === doc.vote && d.voter === doc.voter)) {
+    // ⭐ The two partial unique indexes, as Mongo keeps them: a second
+    // INSERT of one `(vote, voter)` or one `(vote, slip)` is a duplicate key.
+    const clashes = (d: Doc, field: 'voter' | 'slip'): boolean => typeof doc[field] === 'string' && d[field] === doc[field];
+    if (collection === 'ballots' && !doc._id && arr.some((d) => d.vote === doc.vote && (clashes(d, 'voter') || clashes(d, 'slip')))) {
       duplicateKeys += 1;
       throw Object.assign(new Error('E11000 duplicate key error collection: ballots'), { code: 11000 });
     }
@@ -178,6 +188,9 @@ const CASE_7 = 'court:case:7';
 
 beforeEach(() => {
   installStore();
+  // A secret, changeable ballot's slip is a keyed digest under SESSION_SECRET (D9).
+  vi.stubEnv('SESSION_SECRET', 'vote-test-secret');
+  PersistApi._resetEncryptionKeyForTest();
   host = voter('/test/agent/founder', 'founder');
   otherHost = voter('/test/agent/other-host', 'other');
   dee = voter('/test/agent/dee', 'dee');
@@ -197,8 +210,13 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+  PersistApi._resetEncryptionKeyForTest();
   StuffApi.clearAll();
 });
+
+/** A secret, changeable ballot's slip while its vote is open, as the logic keys it. */
+const slipOf = (n: number, account: string): string => PersistApi.keyedDigest('ballot', `${n}:account:${account}`);
 
 async function askHarbor(by: Stuff = host): Promise<number> {
   const asked = await as(by, () => VoteApi.ask('What should we build next week?', 'harbor mill bridge'));
@@ -216,7 +234,7 @@ describe('poll ask — the host asks (D10, G2)', () => {
       n: 1,
       about: null,
       tallyWhileOpen: true,
-      secret: true,
+      secrecy: 'secret-changeable',
       opener: host.getIdentityPath(),
       host: host.getPlayerId(),
       closedAt: null,
@@ -264,8 +282,9 @@ describe('poll vote — one vote per account (D8)', () => {
     expect(await as(dee, () => VoteApi.vote(String(n), '1'))).toEqual({ poll: n });
     expect(await as(deeAlt, () => VoteApi.vote(String(n), '3'))).toEqual({ poll: n });
     expect(ballots()).toHaveLength(1);
-    // ⭐ D29: the row stores the account (as moderation writes it); secrecy is the projection's.
-    expect(ballots()[0]).toMatchObject({ vote: n, voter: 'account:dee', answer: 3 });
+    // ⭐ D9: the row stores the account's slip, never the account.
+    expect(ballots()[0]).toMatchObject({ vote: n, slip: slipOf(n, 'dee'), answer: 3 });
+    expect(ballots()[0]).not.toHaveProperty('voter');
     const row = (await as(cal, () => VoteApi.one(String(n)))) as PollRow;
     expect(row.tally).toBe('harbor 0 · mill 0 · bridge 1');
   });
@@ -279,15 +298,16 @@ describe('poll vote — one vote per account (D8)', () => {
     expect(row).toMatchObject({ poll: n, state: 'open', tally: 'harbor 1 · mill 1 · bridge 0', numbered: '1 harbor 1 · 2 mill 1 · 3 bridge 0' });
   });
 
-  it('one account votes once on each vote — the ballot is keyed by (vote, voter)', async () => {
+  it('one account votes once on each vote — the ballot is keyed by (vote, slip), a different slip on each vote', async () => {
     const a = await askHarbor();
     const b = await askHarbor();
     await as(dee, () => VoteApi.vote(String(a), '1'));
     await as(dee, () => VoteApi.vote(String(b), '1'));
-    expect(ballots().map((d) => [d.vote, d.voter])).toEqual([
-      [a, 'account:dee'],
-      [b, 'account:dee'],
+    expect(ballots().map((d) => [d.vote, d.slip])).toEqual([
+      [a, slipOf(a, 'dee')],
+      [b, slipOf(b, 'dee')],
     ]);
+    expect(slipOf(a, 'dee')).not.toBe(slipOf(b, 'dee'));
   });
 
   it('a guest is refused; so are a missing answer, a missing poll and a closed one', async () => {
@@ -320,13 +340,13 @@ describe('poll vote — one vote per account (D8)', () => {
     // and its insert: the index refuses the insert with a duplicate key.
     const pm = PersistenceManager.get() as unknown as { saveMany: (...a: unknown[]) => Promise<number> };
     const write = vi.spyOn(pm, 'saveMany').mockImplementationOnce(async () => {
-      ballots().push({ _id: 'other', vote: n, voter: 'account:dee', answer: 3 });
+      ballots().push({ _id: 'other', vote: n, slip: slipOf(n, 'dee'), answer: 3 });
       throw Object.assign(new Error('E11000 duplicate key error collection: ballots'), { code: 11000 });
     });
     expect(await as(dee, () => VoteApi.vote(String(n), '1'))).toEqual({ poll: n });
     expect(write).toHaveBeenCalledTimes(2);
     expect(ballots()).toHaveLength(1);
-    expect(ballots()[0]).toMatchObject({ voter: 'account:dee', answer: 1 });
+    expect(ballots()[0]).toMatchObject({ slip: slipOf(n, 'dee'), answer: 1 });
   });
 
   it('⭐ any other error from the write is thrown, sanitized — its class and code, never the driver\'s message (it names the voter)', async () => {
@@ -353,15 +373,16 @@ describe('poll vote — one vote per account (D8)', () => {
     ]);
     expect(voted).toEqual({ poll: n });
     expect((totals as PollTotals).counts).toEqual([1, 0, 0]);
-    // After the close: refused, and nothing written.
+    // After the close: refused, and nothing written (dee's ballot is kept, sealed).
     expect(reasonOf(await as(cal, () => VoteApi.vote(String(n), '2')))).toBe('poll-closed');
-    expect(ballots()).toHaveLength(0);
+    expect(ballots()).toHaveLength(1);
+    expect(ballots()[0]).toMatchObject({ answer: 1 });
     expect(polls()[0]).toMatchObject({ totals: [1, 0, 0] });
   });
 });
 
 describe('poll end — who asked it; only totals are recorded (D8)', () => {
-  it('⭐ the totals are written to the poll and the ballots deleted; `poll <#>` reads them closed', async () => {
+  it('⭐ the totals are written to the poll and the ballots kept, sealed; `poll <#>` reads them closed', async () => {
     const n = await askHarbor();
     await as(dee, () => VoteApi.vote(String(n), '1'));
     await as(cal, () => VoteApi.vote(String(n), '2'));
@@ -370,7 +391,7 @@ describe('poll end — who asked it; only totals are recorded (D8)', () => {
     expect(totals).toEqual({ poll: n, answers: ['harbor', 'mill', 'bridge'], counts: [2, 1, 0], words: 'harbor 2 · mill 1 · bridge 0' });
     expect(polls()[0]).toMatchObject({ totals: [2, 1, 0] });
     expect(polls()[0]!.closedAt).not.toBeNull();
-    expect(ballots()).toHaveLength(0);
+    expect(ballots().map((b) => b.answer)).toEqual([1, 2, 1]);
     expect(await as(bea, () => VoteApi.one(String(n)))).toMatchObject({ state: 'closed', tally: 'harbor 2 · mill 1 · bridge 0' });
     expect(await as(bea, () => VoteApi.list())).toEqual([]);
   });
@@ -399,7 +420,7 @@ describe("the clerk's advisory jury", () => {
 
   it('⭐ the jury closes with its totals recorded; any account votes in it meanwhile', async () => {
     const n = await asCourt(() => VoteApi.askFor('Case 7 — uphold, lift, or vary?', ['uphold', 'lift', 'vary'], CASE_7));
-    expect(polls()[0]).toMatchObject({ about: CASE_7, tallyWhileOpen: false, secret: true, opener: null, host: null });
+    expect(polls()[0]).toMatchObject({ about: CASE_7, tallyWhileOpen: false, secrecy: 'secret-changeable', opener: null, host: null });
     await as(dee, () => VoteApi.vote(String(n), '2'));
     await as(cal, () => VoteApi.vote(String(n), '2'));
     await as(bea, () => VoteApi.vote(String(n), '1'));
@@ -408,7 +429,7 @@ describe("the clerk's advisory jury", () => {
     expect(totals).toMatchObject({ counts: [1, 2, 0], words: 'uphold 1 · lift 2 · vary 0' });
     expect(await asCourt(() => VoteApi.totalsOf(n))).toEqual(totals);
     expect(await asCourt(() => VoteApi.endFor(n))).toEqual(totals);
-    expect(ballots()).toHaveLength(0);
+    expect(ballots()).toHaveLength(3);
     expect(await as(bea, () => VoteApi.one(String(n)))).toMatchObject({ state: 'closed', tally: 'uphold 1 · lift 2 · vary 0' });
   });
 
@@ -498,8 +519,8 @@ describe('⭐ a secret vote never names a voter (D29)', () => {
           outs.push(await as(voters[0]!, () => VoteApi.vote(String(show), '1')));
           outs.push(await as(host, () => VoteApi.end(String(show))));
           for (const out of outs) expect(named(out)).toEqual([]);
-          // The ballots that did store the accounts are gone at close.
-          expect(ballots()).toHaveLength(0);
+          // ⭐ D9: and the store names nobody either, open or closed.
+          expect(named(ballots())).toEqual([]);
         },
       ),
       { numRuns: 25 },
@@ -585,5 +606,227 @@ describe("the rows say the requirements' transcript", () => {
     ['poll-none-open', {}, 'No polls are open.'],
   ])('%s', (code, facts, line) => {
     expect(wordRow(code, facts)).toBe(line);
+  });
+});
+
+/* ─── privacy-holes W6 — each secrecy mode stored honestly (D9) ─── */
+
+describe('⭐⭐ W6 — each secrecy mode is stored honestly (D9)', () => {
+  const ANSWERS = ['harbor', 'mill', 'bridge'];
+  const askIn = (secrecy: 'public' | 'secret-final' | 'secret-changeable'): Promise<number> =>
+    as(host, () => VoteApi.askForTest('What should we build next week?', ANSWERS, secrecy));
+  const stored = (n: number): Promise<Record<string, unknown>[]> => as(host, () => VoteApi.storedBallotsForTest(n));
+  const rollOf = (rows: Record<string, unknown>[]): Record<string, unknown>[] => rows.filter((r) => typeof r.voter === 'string' && r.answer === undefined);
+  const urnOf = (rows: Record<string, unknown>[]): number[] => {
+    const urns = rows.filter((r) => Array.isArray(r.urn));
+    expect(urns).toHaveLength(1);
+    return urns[0]!.urn as number[];
+  };
+
+  it('⭐⭐ property: the STORED rows of every mode, open and closed — no secret row names a voter beside an answer; rows total to the totals', async () => {
+    const accounts = ['zq-w6-1', 'zq-w6-2', 'zq-w6-3', 'zq-w6-4'];
+    const voters = accounts.map((acct) => voter(`/test/agent/w6-${acct}`, acct));
+    const named = (out: unknown): string[] => ['account:', ...accounts].filter((needle) => (JSON.stringify(out) ?? '').includes(needle));
+    await fc.assert(
+      fc.asyncProperty(
+        fc.constantFrom('public' as const, 'secret-final' as const, 'secret-changeable' as const),
+        fc.array(fc.tuple(fc.integer({ min: 0, max: 3 }), fc.integer({ min: 1, max: 3 })), { maxLength: 10 }),
+        async (secrecy, acts) => {
+          const n = await askIn(secrecy);
+          const expected = new Map<number, number>();
+          for (const [who, answer] of acts) {
+            const out = await as(voters[who]!, () => VoteApi.vote(String(n), String(answer)));
+            if (secrecy === 'secret-final' && expected.has(who)) {
+              expect(reasonOf(out)).toBe('poll-final');
+              continue;
+            }
+            expect(out).toEqual({ poll: n });
+            expected.set(who, answer);
+          }
+          const totals = ANSWERS.map((_, i) => [...expected.values()].filter((a) => a === i + 1).length);
+          const open = await stored(n);
+          // ⭐ The count first — an empty store passes any "names nobody" check.
+          if (secrecy === 'secret-final') {
+            expect(rollOf(open)).toHaveLength(expected.size);
+            expect(open).toHaveLength(expected.size + 1);
+            for (const r of open) expect(typeof r.voter === 'string' && (r.answer !== undefined || r.urn !== undefined)).toBe(false);
+            expect([...urnOf(open)].sort()).toEqual([...expected.values()].sort());
+          } else {
+            expect(open).toHaveLength(expected.size);
+          }
+          if (secrecy === 'secret-changeable') {
+            expect(named(open)).toEqual([]);
+            for (const r of open) expect(Object.keys(r).filter((k) => ['voter', 'slip', 'answer', 'urn', 'rev'].includes(k)).sort()).toEqual(['answer', 'slip']);
+          }
+          if (secrecy === 'public') {
+            // ⭐ The positive control: the check sees a voter where the mode keeps one.
+            expect(named(open).length > 0).toBe(expected.size > 0);
+            for (const r of open) expect(typeof r.voter === 'string' && typeof r.answer === 'number').toBe(true);
+          }
+
+          const ended = (await as(host, () => VoteApi.end(String(n)))) as PollTotals;
+          expect(ended.counts).toEqual(totals);
+          const closed = await stored(n);
+          if (secrecy === 'public') {
+            expect(closed).toEqual(open);
+          } else {
+            // A closed secret vote names nobody, by any key.
+            expect(named(closed)).toEqual([]);
+            for (const r of closed) expect(r).not.toHaveProperty('voter');
+          }
+          if (secrecy === 'secret-final') {
+            expect(closed).toHaveLength(1);
+            expect([...urnOf(closed)].sort()).toEqual([...urnOf(open)].sort());
+          }
+          if (secrecy === 'secret-changeable') {
+            expect(closed).toHaveLength(open.length);
+            const keyed = new Set([...expected.keys()].map((who) => slipOf(n, accounts[who]!)));
+            for (const r of closed) expect(keyed.has(r.slip as string)).toBe(false);
+          }
+          // Rows total to the totals, in every mode.
+          const answers = secrecy === 'secret-final' ? urnOf(closed) : closed.map((r) => r.answer as number);
+          expect(ANSWERS.map((_, i) => answers.filter((a) => a === i + 1).length)).toEqual(totals);
+        },
+      ),
+      { numRuns: 30 },
+    );
+  });
+
+  it('⭐ secret, changeable: voting again replaces the slip row; at close every slip is replaced by a random one and the rows kept', async () => {
+    const n = await askIn('secret-changeable');
+    await as(dee, () => VoteApi.vote(String(n), '1'));
+    await as(cal, () => VoteApi.vote(String(n), '2'));
+    await as(deeAlt, () => VoteApi.vote(String(n), '3'));
+    const open = await stored(n);
+    expect(open.map((r) => [r.slip, r.answer])).toEqual([
+      [slipOf(n, 'dee'), 3],
+      [slipOf(n, 'cal'), 2],
+    ]);
+    await as(host, () => VoteApi.end(String(n)));
+    const closed = await stored(n);
+    expect(closed.map((r) => r.answer)).toEqual([3, 2]);
+    expect(closed.map((r) => r._id)).toEqual(open.map((r) => r._id));
+    for (const r of closed) {
+      expect(r.slip).toMatch(/^[0-9a-f]{64}$/);
+      expect([slipOf(n, 'dee'), slipOf(n, 'cal')]).not.toContain(r.slip);
+    }
+    expect(closed[0]!.slip).not.toBe(closed[1]!.slip);
+  });
+
+  it('⭐ secret, final: a second ballot from the account is refused (`poll-final`) and changes nothing; the roll goes at close, the urn stays', async () => {
+    const n = await askIn('secret-final');
+    expect(await as(dee, () => VoteApi.vote(String(n), '1'))).toEqual({ poll: n });
+    expect(await as(deeAlt, () => VoteApi.vote(String(n), '2'))).toMatchObject({ reason: 'poll-final', facts: { poll: n } });
+    expect(await as(cal, () => VoteApi.vote(String(n), '3'))).toEqual({ poll: n });
+    const open = await stored(n);
+    expect(rollOf(open).map((r) => r.voter).sort()).toEqual(['account:cal', 'account:dee']);
+    expect([...urnOf(open)].sort()).toEqual([1, 3]);
+    expect(open.find((r) => Array.isArray(r.urn))).toMatchObject({ rev: 2 });
+    expect(open.find((r) => Array.isArray(r.urn))).not.toHaveProperty('voter');
+    expect(((await as(host, () => VoteApi.end(String(n)))) as PollTotals).counts).toEqual([1, 0, 1]);
+    const closed = await stored(n);
+    expect(rollOf(closed)).toEqual([]);
+    expect([...urnOf(closed)].sort()).toEqual([1, 3]);
+    expect(wordRow('poll-final', { poll: n })).toBe('Your ballot on this vote is already cast, and a secret, final ballot cannot be changed.');
+  });
+
+  it('⭐ secret, final: the urn’s order is independent of the cast order (statistical, over many runs)', async () => {
+    const voters = ['u1', 'u2', 'u3'].map((acct) => voter(`/test/agent/urn-${acct}`, acct));
+    const RUNS = 150;
+    // Where the FIRST ballot cast (answer 1) lands, over many runs.
+    const firstAt = [0, 0, 0];
+    for (let run = 0; run < RUNS; run++) {
+      const n = await askIn('secret-final');
+      for (const [i, v] of voters.entries()) await as(v, () => VoteApi.vote(String(n), String(i + 1)));
+      const urn = urnOf(await stored(n));
+      expect([...urn].sort()).toEqual([1, 2, 3]);
+      firstAt[urn.indexOf(1)]! += 1;
+    }
+    // Uniform: 50 each, σ ≈ 5.8; a band of ±30 is ~5σ.
+    for (const count of firstAt) expect(count).toBeGreaterThan(20);
+    for (const count of firstAt) expect(count).toBeLessThan(80);
+  }, 60_000);
+
+  it('⭐ secret, final: two processes racing the urn both land — the loser re-reads and retries over the new revision', async () => {
+    const n = await askIn('secret-final');
+    const pm = PersistenceManager.get() as unknown as { saveMany: (c: string, w: Array<{ where?: unknown }>) => Promise<number> };
+    const real = pm.saveMany.bind(pm);
+    let raced = false;
+    const write = vi.spyOn(pm, 'saveMany').mockImplementation(async (c, writes) => {
+      if (!raced && writes[0]?.where !== undefined) {
+        raced = true;
+        // Another process drops its ballot in first: the urn moves on a revision.
+        const urn = ballots().find((b) => Array.isArray(b.urn))!;
+        urn.urn = [...(urn.urn as number[]), 2];
+        urn.rev = (urn.rev as number) + 1;
+      }
+      return real(c, writes);
+    });
+    expect(await as(dee, () => VoteApi.vote(String(n), '3'))).toEqual({ poll: n });
+    expect(raced).toBe(true);
+    // Two urn writes: the first matched nothing, the retry landed.
+    expect(write.mock.calls.filter(([, w]) => w[0]?.where !== undefined)).toHaveLength(2);
+    const urn = ballots().find((b) => Array.isArray(b.urn))!;
+    expect([...(urn.urn as number[])].sort()).toEqual([2, 3]);
+    expect(urn.rev).toBe(2);
+  });
+
+  it('⭐ public: the voter is stored beside the answer, voting again replaces it, and the rows are kept at close', async () => {
+    const n = await askIn('public');
+    await as(dee, () => VoteApi.vote(String(n), '1'));
+    await as(deeAlt, () => VoteApi.vote(String(n), '2'));
+    await as(cal, () => VoteApi.vote(String(n), '3'));
+    const open = await stored(n);
+    expect(open.map((r) => [r.voter, r.answer])).toEqual([
+      ['account:dee', 2],
+      ['account:cal', 3],
+    ]);
+    for (const r of open) expect(r).not.toHaveProperty('slip');
+    await as(host, () => VoteApi.end(String(n)));
+    expect(await stored(n)).toEqual(open);
+  });
+
+  it('⭐ an old-shape ballot (voter and answer together, before the modes) is re-keyed to its slip once, at the vote\'s first cast — and any left at close', async () => {
+    const n = await askHarbor();
+    ballots().push({ _id: 'old-1', vote: n, voter: 'account:cal', answer: 2 });
+    await as(dee, () => VoteApi.vote(String(n), '1'));
+    expect(ballots().map((b) => [b.voter, b.slip, b.answer])).toEqual([
+      [undefined, slipOf(n, 'cal'), 2],
+      [undefined, slipOf(n, 'dee'), 1],
+    ]);
+    // Cal voting again now replaces the re-keyed row — one ballot, not two.
+    await as(cal, () => VoteApi.vote(String(n), '3'));
+    expect(ballots()).toHaveLength(2);
+    // Once: a later cast does not look again.
+    ballots().push({ _id: 'old-2', vote: n, voter: 'account:bea', answer: 1 });
+    await as(dee, () => VoteApi.vote(String(n), '2'));
+    expect(ballots().find((b) => b._id === 'old-2')).toMatchObject({ voter: 'account:bea' });
+    // The close re-keys what is left before it seals: nobody is named after it.
+    expect(((await as(host, () => VoteApi.end(String(n)))) as PollTotals).counts).toEqual([1, 1, 1]);
+    expect(ballots()).toHaveLength(3);
+    for (const b of ballots()) expect(b).not.toHaveProperty('voter');
+  });
+
+  it('askForTest refuses what is not a mode; keyedDigest throws, naming no key material, when SESSION_SECRET is not set', async () => {
+    await expect(as(host, () => VoteApi.askForTest('q', ANSWERS, 'secretish' as never))).rejects.toThrow('is not a secrecy mode');
+    const a = PersistApi.keyedDigest('ballot', '1:account:dee');
+    expect(a).toMatch(/^[0-9a-f]{64}$/);
+    expect(PersistApi.keyedDigest('ballot', '1:account:dee')).toBe(a);
+    expect(PersistApi.keyedDigest('other', '1:account:dee')).not.toBe(a);
+    vi.stubEnv('SESSION_SECRET', '');
+    PersistApi._resetEncryptionKeyForTest();
+    let thrown: unknown = null;
+    try {
+      PersistApi.keyedDigest('ballot', '1:account:dee');
+    } catch (err) {
+      thrown = err;
+    }
+    expect(thrown).toBeInstanceOf(Error);
+    expect((thrown as Error).message).toBe('PersistApi: SESSION_SECRET is not set — cannot make a keyed digest.');
+    expect((thrown as Error).message).not.toContain('vote-test-secret');
+    // A changeable vote cast without it fails loudly — never a ballot stored unkeyed.
+    const n = await askHarbor();
+    await expect(as(dee, () => VoteApi.vote(String(n), '1'))).rejects.toThrow('SESSION_SECRET is not set');
+    expect(ballots()).toHaveLength(0);
   });
 });
