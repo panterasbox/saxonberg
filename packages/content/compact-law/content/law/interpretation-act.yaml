@@ -1,0 +1,100 @@
+# The Interpretation Act — the words every statute shares, defined once.
+# Real legal systems keep one (the UK's Interpretation Act 1978; the US
+# Dictionary Act, 1 U.S.C. §1). Written after the cold reads (2026-12-06):
+# every reader found shared words used across acts and defined in none.
+# Received law written by the founder; each definition states what the code
+# treats the word as. A statute may define a word for itself; where it does
+# not, this Act's meaning governs.
+title: The Interpretation Act
+instrument: structural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/compact/governance/law-cold-reads.md
+articles:
+  - id: "1"
+    title: Persons
+    provisions:
+      - id: "1.1"
+        text: >-
+          A member is a person who holds an account, as the Constitution's
+          Article I describes. A member acts through the characters of their
+          account.
+        cites: [constitution/I.1]
+      - id: "1.2"
+        text: >-
+          An account is a member's standing in the polity: it is what is
+          bound, banned, paid, and counted once. A guest plays without an
+          account, and is no member.
+        deliberation: [User; one ballot, one sanction per account]
+      - id: "1.3"
+        text: >-
+          A character is a body a member plays. An account's Compact character
+          is the one through which it takes part in the Compact; it is the
+          account's public face, and which of an account's other characters
+          belong to it is never revealed.
+        cites: [offices-act/2]
+        deliberation: [User.compactCharacterId; CompactApi.publicFaceOf (D11)]
+      - id: "1.4"
+        text: >-
+          A character the polity plays is one no member plays. It holds no
+          account, earns no standing, and holds no member's pen.
+        deliberation: [identity.md — players-only by arithmetic]
+  - id: "2"
+    title: Holders and seats
+    provisions:
+      - id: "2.1"
+        text: >-
+          A holder is whoever holds title: a member, a group, an organization,
+          or an office.
+        cites: [title-act/1.1]
+      - id: "2.2"
+        text: >-
+          A group is a set of members. An organization is a body with seats and
+          an appointing authority. A house is an organization that trades: it
+          keeps an account and premises, and its proprietor is the member who
+          owns it.
+        deliberation: [GroupApi; Organization; Business]
+      - id: "2.3"
+        text: >-
+          A seat is a place one holder fills: an office of the Compact, or a
+          position in an organization. The appointing authority of an
+          organization is the seat or member that fills its other seats.
+        deliberation: [Office; Position; appointingAuthority]
+      - id: "2.4"
+        text: >-
+          A committee is whoever holds title to a part of the world: the
+          members of a group, or the staff and appointing authority of an
+          organization.
+        cites: [access-act/1.2]
+  - id: "3"
+    title: The polity
+    provisions:
+      - id: "3.1"
+        text: >-
+          The executive is the branch the Constitution's Article IV creates; it
+          keeps the polity's records and tools. A registry is a record the
+          executive keeps, written only as the law that creates it allows.
+        cites: [constitution/IV.1, constitution/IV.5]
+      - id: "3.2"
+        text: >-
+          The treasury is the polity's own account, held at the Central Bank.
+        cites: [money-act/1.2]
+      - id: "3.3"
+        text: >-
+          The realm is the whole world of this polity. An extent is a part of
+          it held under title; a place is one location in it; a node is where a
+          moderation act falls.
+        cites: [title-act/1.1, moderation/1.2]
+  - id: "4"
+    title: Time
+    provisions:
+      - id: "4.1"
+        text: >-
+          A game-hour and a game-day are hours and days of the world's own
+          clock. A day, unqualified, is a day of the real world.
+        deliberation: [WorldClockApi; estate clocks in real days]
