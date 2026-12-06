@@ -21,6 +21,9 @@
 #   - Article VI, The Judiciary (2026-12-06) — courts the law establishes, on
 #     letter and purpose; judicial review; judges by law with good-behaviour
 #     tenure; reasoned verdicts; the Clerk; independence; the refusal finding.
+#   - Article VII, The Record (2026-12-06) — every official act recorded and
+#     every relied-on state derivable; integrity by construction; never
+#     erased, only closed; public unless sealed, the seal's reason public.
 # Every other article is still in the drafting record, unreviewed.
 # Article I was deleted (see the draft).
 title: The Constitution of the Compact
@@ -176,3 +179,22 @@ articles:
       - id: VI.8
         text: >-
           A verdict binds the operator once the law so provides.
+  - id: VII
+    title: The Record
+    provisions:
+      - id: VII.1
+        text: >-
+          Every act of an office, a chamber, or a court is recorded, and any
+          state the polity relies on can be derived from the record.
+      - id: VII.2
+        text: >-
+          The record's integrity rests on how it is built, not on who keeps it.
+          No one may alter it undetectably, and no one may erase it; it may
+          only be closed, and a new one opened.
+      - id: VII.3
+        text: >-
+          The record is public, and any member may verify it, except what the
+          law or a court seals. A seal and its reason are always public.
+      - id: VII.4
+        text: >-
+          No act may rest on a falsified or unverifiable record.

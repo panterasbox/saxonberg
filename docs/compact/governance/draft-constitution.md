@@ -359,27 +359,46 @@
 >   holds and sentences, private courts (moderation-slate § 23), and
 >   **appeal to the Compact** (owner, 2026-12-06: law).
 
-## Article VII — The Record & Its Integrity
+## Article VII — The Record — **FINAL (owner, 2026-12-06)**
 
-1. The **archive** records all governance. It is **operated by the executive**
-   (Art. V) — but its **integrity is independent of its operator**, guaranteed
-   not by organization but by construction: the record is **tamper-evident**
-   (hash-chained, signed, externally anchored, and replicated), so that no
-   operator — the executive included — can alter or destroy it *undetectably*.
-2. Every integrity output is **universally verifiable** — the record, the
-   verifiable random draws, the vote and confidence counts, and the canonical
-   text of the law are each independently re-derivable by any member, so that
-   *no party need be trusted*. Every member has the **right to verify**.
-3. **No act may rest on a falsified or unverifiable record.** The judiciary
-   shall void any such act, and any failure of the archive to remain
-   tamper-evident, anchored, replicated, and verifiable is itself a justiciable
-   violation.
-4. Recording is mechanical and complete; access to sealed records is gated by
-   due process, yet their integrity is provable without disclosure.
-5. Tamper-evidence makes falsification **detectable, not impossible.** Against
-   an operator who deletes, withholds, or forks the record in the open, the
-   final guarantee is **transparency and exit** (Art. X §4) — a tampering operator
-   is seen, and members may fork away.
+> The text is in the law pack (`constitution/VII.1`–`VII.4`), drafted after
+> reading the newer record design: data-and-backups-slate (build-1's branch,
+> 2026-12-05) §§ 3, 4, 8, 9, record-integrity-slate, and separation-of-powers
+> § 7v (how a vote may run). What it decided:
+>
+> - **VII.1 — whose acts, and the derivability invariant.** "Every act of an
+>   office, a chamber, or a court": members are not offices, so caucuses,
+>   factions and private organizing stay private BY STRUCTURE (the owner's
+>   question at Art. IV) — a Speaker acting as Speaker is recorded, a Speaker
+>   caucusing is not. ⭐ **"Any state the polity relies on can be derived from
+>   the record"** — data-and-backups § 4's proposed invariant, open question
+>   1, **adopted (owner)**: a seat, a title, a standing figure is trustworthy
+>   because the act behind it is in a ledger, which is what makes "not every
+>   collection is chained" safe. Known gaps (a seat handoff writing
+>   `office_holders` directly) are the requirements audit's list.
+> - **VII.2 — construction, never the keeper; closed, never erased.** "How it
+>   is built" covers today's per-ledger hash chains with published heads and
+>   the federated Record after go-live (witnesses, personal vaults, signed
+>   receipts) without naming a mechanism. ⭐ **"No one may erase it; it may
+>   only be closed, and a new one opened"** (owner): a chained ledger cannot
+>   be wiped honestly — it is how a fresh start already works (back up the
+>   epoch whole, close, open with carry-over entries) and how the 1.0 total
+>   wipe keeps the old epoch. Today's nightly wipe empties ledgers; it is
+>   temporary, ends with the livestream, and predates ratification.
+> - **VII.3 — public unless sealed; the seal public.** "Except what the law
+>   … seals" covers secret ballots (the procedure law picks a vote's secrecy,
+>   § 7v; a secret ballot is unlinkable even by the host); "or a court seals"
+>   covers sealed cases. "A seal and its reason are always public" is the
+>   courts' sealing ruling (open by default, a human judgment under a
+>   standard, Doe before a seal).
+> - **VII.4** — the guard; VI.2 lets a court void what breaks it.
+> - **Left to law:** the Archivist office and its key (executive or
+>   independent is the legislature's question), the chaining plan, witnesses,
+>   vaults, signed receipts, privacy per folder (build-1) and per field,
+>   erasure (hashes in the chains, personal data where it can be erased),
+>   retention. The old § 5 note — tamper-evidence makes falsification
+>   detectable, not impossible; the final guarantee is transparency and exit —
+>   is for the papers, and "exit" for Art. X.
 
 ## Article VIII — The Treasury & the Economic Firewall
 
