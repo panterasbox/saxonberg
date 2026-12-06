@@ -1435,4 +1435,47 @@ players' bodies with no narrower class to move to; `lint:subcommand-words` or an
 
 ## Drive record
 
-*(appended at build time)*
+**Blocking drive — 14/14 green (requirement steps 1–14), 2026-12-06,** on a fresh world (`reset:db`, an owned world
+on the worktree's `WIRE_PORT`, `WIRE_FRAME_TIMEOUT=180000`), at `d934135b7b` (the audit fixes D89–D103 included).
+Three runs; every red was the drive's, and **no product bug was found**:
+
+- *Run 1 (before the audit fixes): 8/14* (1, 2, 5, 8, 9, 10, 11, 13).
+  - Step 3: an authored character's empty chronicle reads *"about a teller"*.
+  - Step 4: eval renders `"` as `&#34;` (decoded).
+  - Steps 7/14: the drive reached `VoteApi.askForTest` / `storedBallotsForTest` through `eval`, which never binds a
+    `@TestOnly` static. They now go through the harness's door: `/auth/test-vote` (asked by a named character
+    acting, so its `poll end` closes it) and `/auth/test-ballots` (read as the harness), over two `TestHooks`
+    methods.
+  - Step 12: the founder reads *during* an inspection because the founder is ex officio High Constable, and an
+    inspection opens the home to the Constabulary, its constables and its head (D12, D61). That is the rule. The
+    during-check is now C, and the founder's refusal is asserted before **and after** the lift.
+- *Run 2: 11/14.*
+  - Step 4: eval shows a returned string with its quotes backslashed, so an object's JSON arrives escaped.
+  - Step 6: a wage settles in fractions (`15.03`).
+  - Step 14: the founder again, during the second inspection held across the restart.
+- *Run 3: 14/14.*
+
+Seen, not a defect of this build: `reserve supply` (step 6) took **44.9 s** (load ~22). The conservation audit
+scans every holder snapshot, so it is slow, not hung, and past the harness's 30 s frame timeout. The run carries
+`WIRE_FRAME_TIMEOUT=180000`, and the step records the time.
+
+Not driven (D84, unchanged): step 6's piecework order and step 11's fight or hire; both elevations are unit-proved.
+
+**B2 — every named checkpoint can fail.** One world with five deliberate breaks, each in the model (steps 1–13; the
+restart step skipped), then restored from `HEAD`. Each step went red at its own assertion, and the eight unbroken
+steps stayed green:
+
+| step | break | red at |
+|---|---|---|
+| 2 | the `list` gate dropped | `ls -R /home` held A's two paths |
+| 4 | `entriesFor`'s books check dropped | *"A's bank entries — must not answer"* (`EXV[1]EXV`) |
+| 8 | a `public` setting inside a home ignored | B's `ls` of the opened folder refused |
+| 12 | `inspecting` always false | K's `cat` during the inspection refused |
+| 13 | screening skipped | *"one flag about A's home: expected +0 to be 1"* |
+
+**Browser walk — 4/4 stations green** (`e2e/tests/privacy-holes-walk.spec.ts`, against the drive's kept world, vite
+pointed at it). The first pass was flaky at station 4: K's `mod inspect` landed before K's appointment had reached
+K (*"You hold no seat that may inspect anyone."*, then *"You've been appointed constable"*). The walk now acts once
+K's own line says so. It passed twice with `--retries=0`. It also asserts that `privacy`'s footer renders its
+placeholders as text (D86, fixed in the audit).
+

@@ -12,7 +12,9 @@
  * cause, a secret ballot is secret where it is stored, and a restart keeps
  * all of it.*
  *
- * ⚠ WRITTEN, NOT YET RUN (W7: the box was held by a sibling). Every
+ * Driven 2026-12-06: 14/14 on a fresh world (the plan's § Drive record),
+ * and B2 — steps 2, 4, 8, 12 and 13 each went red against a deliberate
+ * break of the rule it asserts. Every
  * checkpoint asserts the SENTENCE the requirements' transcript gives (or the
  * shipped line a verb already prints), never only "not refused" (B2): each
  * refusal is matched to its own row's words, each own-read to a value, and
@@ -57,8 +59,11 @@
  * - step 13 saves through the CMS's REST route as A (G2: no shell verb
  *   writes a document into a home).
  *
- * Run: `WIRE_BOOT=1 WIRE_PORT=<port> WIRE_BOOT_TIMEOUT=2400000 npx vitest run
- * tests/privacy-holes.dirty.wire.test.ts`.
+ * Run (after `reset:db`): `WIRE_BOOT=1 WIRE_PORT=<port>
+ * WIRE_FRAME_TIMEOUT=180000 WIRE_BOOT_TIMEOUT=2400000 npx vitest run
+ * tests/privacy-holes.dirty.wire.test.ts` — the frame timeout because
+ * `reserve supply` (step 6) scans every holder snapshot and took 45 s on a
+ * loaded box.
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';

@@ -18,17 +18,18 @@ import { mintSession, enterWorld, runCommand, uniqueHandle } from './helpers';
  *      on K's screen, the notice with the contest line on A's, and K reads
  *      the note; then lifted
  *
- * ⚠ WRITTEN, NOT YET RUN (privacy-holes W7: the box was held). It runs once,
- * at code-complete, beside the blocking drive.
+ * Walked 2026-12-06 at code-complete, beside the blocking drive: four
+ * stations of four green (the plan's § Drive record).
  *
  * Every wait is a polled transcript — no fixed pause.
  *
  * Run: a test-world server and vite pointed at it (the moderation walk's
  * recipe):
  *
- *   AUTH_MODE=test SAXONBERG_TEST_WORLD=1 … server on :2019
- *   VITE_SERVER_URL=http://localhost:2019 VITE_WS_URL=ws://localhost:2019 vite --port 5173
- *   E2E_SERVER_URL=http://localhost:2019 E2E_CLIENT_URL=http://localhost:5173 \
+ *   AUTH_MODE=test SAXONBERG_TEST_WORLD=1 … server on the worktree's port (a
+ *   kept wire world serves: WIRE_KEEP_WORLD=1)
+ *   VITE_SERVER_URL=http://localhost:<port> VITE_WS_URL=ws://localhost:<port> vite --port 5173
+ *   E2E_SERVER_URL=http://localhost:<port> E2E_CLIENT_URL=http://localhost:5173 \
  *     pnpm --filter @saxonberg/e2e exec playwright test privacy-holes-walk
  */
 
@@ -115,6 +116,8 @@ test.describe('privacy holes — the walk', () => {
       const listed = await sayAwaiting(a.page, 'privacy', /What others can see about you:/);
       expect(listed).toMatch(/renown\s+public/);
       expect(listed).toMatch(/history\s+private/);
+      // The footer renders its placeholders as text, not swallowed as markup (plan D86).
+      expect(listed).toContain('Set one with: privacy <kind> <public|contacts|private|list:<name>>');
       await sayAwaiting(b.page, `profile ${aHandle}`, /renown: \w+/);
       await sayAwaiting(a.page, 'privacy renown private', /Your renown can now be seen only by you\./);
       const after = await sayAwaiting(b.page, `profile ${aHandle}`, /human|female|they/i);
@@ -125,6 +128,8 @@ test.describe('privacy holes — the walk', () => {
       await waitFor(founder.page, /is now a member of the Moderators' Guild/i);
       await runCommand(founder.page, `house appoint ${kHandle} to constable at ${CONSTABULARY}`);
       await waitFor(founder.page, /is now constable at the Constabulary\./i);
+      // K acts once K has been told — the seat is K's when K's own line says so.
+      await waitFor(k.page, /You've been appointed constable at the Constabulary/i);
       await sayAwaiting(k.page, `cat ${note}`, refusal(note));
       const cause = `reported: a page of threats filed in their home (${tag})`;
       const opened = await sayAwaiting(
