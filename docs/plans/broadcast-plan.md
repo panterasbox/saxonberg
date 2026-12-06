@@ -868,6 +868,29 @@ This closes the open P2 row of the Host placement table above. No guard re-narro
   `captureSlice` means owning the layer's own `fields`, so `AetherHostMixin` writes `installedApps` itself; the
   field pass applies it (re-cloning the apps through the awaited `setInstalledApps`) BEFORE step 4 runs
   `hydrateSlice` — the hydrate-order risk holds by the spine's own order, and the round-trip test proves it.
+- **D55 — G1 is a validator, worded by the line (W7c).** `requiresRodney` (a new file in the existing
+  `lib/command/validators/` category) sits first on `rodney.yaml` and on `program.yaml`: a person with no installed
+  Rodney is refused with the `app-not-installed` row's own words (*Rodney isn't on your line — `apps install rodney`
+  puts it there.*), the line a person meets typing any app's verb that is not on their line. Through the app it always
+  passes; it answers the desk's `peers` lending. `runProgram` refuses `app-not-installed` too (a backstop for a
+  caller that skipped the view). Filtering the desk's contributions per giver in `CommandLogic` was the alternative —
+  more machinery in the peer walk for the same answer.
+- **D56 — G2/G3 are one method on `App` (W7c).** `App.releaseForUninstall(): Promise<UninstallRefusal | null>`
+  (`@hook`, default null) is asked by `HasLineMixin.uninstall` before the instance is destructed: refuse (Rodney in
+  any phase but offline → `app-on-air`, *You're on air — `rodney end` first.*), or let go of what the app keeps
+  OUTSIDE its instance — Rodney revokes both tokens through the new `StreamApi.revokeToken(playerId, hash)` (gated
+  `FromTheBroadcasterItself`; a hash naming another player is left alone). ⚠ Not `onDestruct`: a body leaving the
+  world destructs its apps too, and a logout must not revoke tokens. `onDestruct` (on `BroadcastMixin`, where the
+  timers are private) only cancels the outro and alert timers. `uninstall` now captures the host, so a restart never
+  hands an uninstalled app back. The program document is untouched (the stale `runner` is harmless: the chair reads
+  the runner's Rodney, and finds none).
+- **D57 — the mixins narrow on `NestingConstructor<Stuff & AetherHosted>` (W7c).** The union `MixinConstructor` hid
+  `getHost()` from the class body (the documented W7c-Creature trap); with the single construct signature D16's
+  `stream()` cast in `BroadcastRecordMixin` is gone too. Two members joined `BroadcastHost`: `getStreamerId()` (the
+  host's player id — every former `(this as Stuff).getPlayerId()`, the gates' re-key and `issueToken`) and
+  `noteClientFact(key)` (the body's `setClientState` override calls it); `forgetTokens()` is the third. `issueToken`
+  takes the app (it is what `RodneyControllerBase.host()` returns), not the body. The `wiki-spoiler-fields` snapshot
+  did NOT move: it keys fields by their declaring class (`BroadcastMixin.*`), which did not change.
 
 **P answers not above.** P4: `MixinApi` narrowing and typed `getHost()`, no `?.()`. P5: unchanged — the mixins
 decide. P7: a body's app is read off its own hosted list; `onAirHosts` walks `SocialApi.online()` as today.
@@ -912,6 +935,14 @@ Each ends at a commit, green on `test:near` and the gates named.
   regenerated and read (the fields leave the body's list). *Gates:* `mixin-names`, `mixin-clusters`,
   `object-verbs`, `controller-mutations`, `imports`, `schema`. *Commit:* `refactor(broadcast): W7c — the stream is
   Rodney's, not the body's`.
+  **✅ done.** `RodneyApp = BroadcastRecordMixin(BroadcastMixin(App))`; Avatar/PrimaryAvatar lost both mixins
+  (`rearmRodney()` + a `setClientState` override on Avatar call the app, D53); every reader finds the person's app by
+  `MixinApi.isAetherHost` + `getHostedApps()` + the kernel predicate (StreamLogic's `rodneyOf`/`residentHost`, the
+  controllers' `host()`/`recorder()`, the feed, the overlay inbound, Court/Vote, `Stuff`, `look`, the sign). The owner's
+  G1–G3 landed as D55–D56 with `RodneyApp.test.ts` (round trip of phase/program/ticker/hold, an `ending` past its
+  deadline, a no-Rodney body storing nothing, G1, G2 in every phase, G3's revocation and fresh reinstall; the round trip
+  broken once went red). The drive's step 15 gained the read (`rodney` → `stream: live — program …`, the overlay hears
+  `live`), typechecked, not run. Surprise: the spoiler snapshot keys by declaring class, so it did not change (D57).
 - **W7d — docs and re-verification.** `livestream.md`, `exchange.md` (§ The pieces, § Persistence),
   `aether-devices.md`, `persistence.md` (the slice), `architecture.md`, Part 8 § 8.11 (C6), the MR note (D52).
   Then, once: the blocking drive (`broadcast.dirty`, 1–18) with **one added read** — after step 15's restart the
