@@ -42,6 +42,11 @@
  *   before it, one dated last month that never counts and one this month as
  *   the positive control — and the re-told arrival bumped nothing).
  *   ⚠ Written, NOT run in W3.
+ * - **W4** — step 13 (`rodney alert --off`, a rehearsal raised while held:
+ *   nothing plays and one waits; `--on` names the count released and it
+ *   plays, worded; `rodney alert verdict` is a *Rehearsal* in the Saxonberg
+ *   brand; an unknown kind lists the alerts; `rodney off` ends a hold and
+ *   drops what waited). ⚠ Written, NOT run in W4.
  *
  * ⭐ The drive stands in for Rodney on a REAL overlay socket: it sends the
  * `obs-status` reports Rodney's `ObsLink` would (D3, D4), so the recording
@@ -169,6 +174,11 @@ class TokenSocket {
     await until('a crawl pass', async () => this.heard.slice(since).some((e) => e.type === 'stream-event' && e.kind === 'crawl'));
     const e = this.heard.slice(since).find((x) => x.type === 'stream-event' && x.kind === 'crawl')!;
     return e.lines as Array<{ source: string; text: string }>;
+  }
+
+  /** The alerts heard after `since` (broadcast D9), in the order they came. */
+  alertsSince(since: number): Array<Record<string, unknown>> {
+    return this.heard.slice(since).filter((e) => e.type === 'stream-event' && e.kind === 'alert') as Array<Record<string, unknown>>;
   }
 
   close(): void {
@@ -317,7 +327,7 @@ afterAll(async () => {
   founder?.close();
 });
 
-suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goal)', () => {
+suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goal; W4: alerts)', () => {
   it('step 1 — `rodney start in 1m`, then `rodney live`: Starting Soon, then chapter 1 named for the first item', async () => {
     expectOk(await host.cmd('rodney agenda the week, glass, paper'));
     expectOk(await host.cmd('rodney segment the glass trade'));
@@ -626,6 +636,64 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     // Never padded: with nothing fresh, a pass is the door alone.
     expect(Math.min(...lengths), JSON.stringify(lengths)).toBe(1);
   }, 900_000);
+
+  it('step 13 — `rodney alert --off`, then an alert is raised: nothing plays, one waits; `--on` plays it; `rodney alert verdict` plays a Rehearsal in the Saxonberg brand', async () => {
+    expect(await said(host, 'rodney alert --off')).toBe('Alerts held — they queue until `rodney alert --on`. 0 waiting.');
+    const held = feed.heard.length;
+    expect(await said(host, 'rodney alert sub --unlinked')).toBe(
+      "Rehearsal: the basic sub alert is queued (Pantera's Box, outline).",
+    );
+    await sleep(2_000);
+    expect(feed.alertsSince(held), 'nothing plays while held').toEqual([]);
+    expect(await said(host, 'rodney alert --off')).toBe('Alerts held — they queue until `rodney alert --on`. 1 waiting.');
+
+    expect(await said(host, 'rodney alert --on')).toBe('Alerts on — 1 waiting will play now.');
+    await until('the held alert', async () => feed.alertsSince(held).length >= 1);
+    expect(feed.alertsSince(held)[0]).toMatchObject({
+      alert: 'sub',
+      brand: 'panteras-box',
+      animation: 'hex',
+      linked: false,
+      rehearsal: true,
+      words: "Rehearsal is entered among the show's subscribers. Link your Twitch at panterasbox.com and the realm will know your name.",
+      sound: 'sound/stamp.ogg',
+    });
+
+    const verdictAt = feed.heard.length;
+    expect(await said(host, 'rodney alert verdict')).toBe('Rehearsal: the verdict alert is queued (Saxonberg).');
+    await until('the verdict rehearsal', async () => feed.alertsSince(verdictAt).length >= 1);
+    expect(feed.alertsSince(verdictAt)[0]).toMatchObject({
+      alert: 'verdict', brand: 'saxonberg', animation: 'seal', linked: true, rehearsal: true, words: 'Rehearsal', sound: 'sound/verdict.ogg',
+    });
+
+    const subAt = feed.heard.length;
+    expect(await said(host, 'rodney alert sub')).toBe("Rehearsal: the sub alert is queued (Pantera's Box).");
+    await until('the linked sub rehearsal', async () => feed.alertsSince(subAt).length >= 1);
+    expect(feed.alertsSince(subAt)[0]).toMatchObject({
+      linked: true, words: "The Capital House records that Rehearsal is entered among the show's subscribers.",
+    });
+
+    // An unknown kind is refused with the list.
+    expect(await refused(host, 'rodney alert hug')).toBe(
+      'There\'s no alert "hug". Alerts: sub, gift, bits, raid, member, superchat, arrival, verdict, tip.',
+    );
+
+    // `rodney off` ends a hold and drops what waited (a streamer of their own, so this broadcast runs on).
+    const other = await Session.open(uniqueHandle('bc-hold'), { startLocation: PLAZA });
+    try {
+      expectOk(await other.cmd('apps install broadcast'));
+      expectOk(await other.cmd(`program create bchold${RUN}`));
+      expectOk(await other.cmd(`program run bchold${RUN}`));
+      expectOk(await other.cmd('rodney start'));
+      expect(await said(other, 'rodney alert --off')).toBe('Alerts held — they queue until `rodney alert --on`. 0 waiting.');
+      expectOk(await other.cmd('rodney alert raid'));
+      expect(await said(other, 'rodney alert --off')).toBe('Alerts held — they queue until `rodney alert --on`. 1 waiting.');
+      expectOk(await other.cmd('rodney off'));
+      expect(await said(other, 'rodney alert --on')).toBe('Alerts on — 0 waiting will play now.');
+    } finally {
+      other.close();
+    }
+  }, 120_000);
 
   it('step 15, the log half (staged) — after a restart `rodney log` still holds every entry', async () => {
     feed.close();

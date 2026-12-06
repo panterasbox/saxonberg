@@ -42,7 +42,7 @@ const STATE: StreamShow = {
   polls: [],
 };
 
-const empty = (): StreamFeed => ({ connected: true, state: null, chat: [], crawl: null });
+const empty = (): StreamFeed => ({ connected: true, state: null, chat: [], crawl: null, alerts: [] });
 const showOf = (state: StreamShow) =>
   showFromFeed(feedWith(empty(), { type: 'stream-state', frameId: 1, state }, 1), PROFILES.saxonberg!)!;
 

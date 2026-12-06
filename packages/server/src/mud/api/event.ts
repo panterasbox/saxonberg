@@ -399,6 +399,10 @@ export class EventApi {
       // emitter; the feed routes by the payload's `playerId`, and a body
       // can only describe its own show.
       [Events.StreamShowChanged]: EventApi.emittableBy(),
+      // An alert is worded and released only by the stream's own logic
+      // (broadcast D9, P17) — never forged onto a streamer's overlay. By
+      // module id: importing the logic here would close a load cycle.
+      [Events.StreamAlert]: EventApi.#emittableByModule('/platform/idea/api/StreamLogic#StreamLogic'),
       // Open emit — `StreamRelay.deliver` emits one per relayed line; the
       // backend BroadcastFeed filters to the OVERLAY_* channels.
       [Events.RelayMessage]: EventApi.emittableBy(),

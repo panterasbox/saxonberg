@@ -23,6 +23,8 @@ import { Mml } from '../../../../api/mml';
 import TipJar from '../../../thing/TipJar';
 import { Currency } from "../../../../lib/banking/Currency";
 import { MqlApi } from '../../../../api/mql';
+import { StreamApi } from '../../../../api/stream';
+import type { Stuff } from '../../../../lib/stuff/Stuff';
 
 const TOPIC = 'act.deed';
 
@@ -72,6 +74,7 @@ export default class TipController extends CommandController<TipModel> {
         payeeAccountId: '',
         payeeContainer: jar,
       };
+      let dropped = false;
       try {
         await BankingApi.settle(charge, { kind: 'cash' });
         MessageApi.scene(giver)
@@ -79,7 +82,7 @@ export default class TipController extends CommandController<TipModel> {
           .toSelf(Mml.compose`You drop ${BankingApi.money(units).render()} into the tip jar.`)
           .toPeers(Mml.compose`${Mml.actor(giver)} drops a tip in the jar.`)
           .send();
-        return;
+        dropped = true;
       } catch (err) {
         // ⭐ Short of coin — and only that — falls through to the EFT tip
         // (the auto-fallback; C46: any failure used to). Anything else the
@@ -87,6 +90,8 @@ export default class TipController extends CommandController<TipModel> {
         if (!(err instanceof Refusal)) throw err;
         if (err.reason !== 'insufficient-coin') return this.refuse(context, err);
       }
+      // The jar's tip goes to whoever is on shift (the bartender collects it).
+      if (dropped) return this.tellTheStream(giver, EmploymentApi.tipRecipientFor(giver));
     }
 
     // EFT route: transfer to the on-shift server's account directly — the
@@ -160,5 +165,18 @@ export default class TipController extends CommandController<TipModel> {
         err instanceof Error ? err.message : String(err),
       );
     }
+    return this.tellTheStream(giver, recipient);
+  }
+
+  /**
+   * ⭐ Tell the stream a tip was given (broadcast — the tip ruling), after
+   * either route: when the one tipped is a host on air, their overlay plays
+   * the `tip` alert naming the tipper's character. Anyone else: nothing.
+   */
+  private async tellTheStream(giver: Stuff, recipient: Stuff | null): Promise<void> {
+    const recipientPlayerId = recipient?.getPlayerId() ?? null;
+    const tipperPlayerId = giver.getPlayerId();
+    if (!recipientPlayerId || !tipperPlayerId) return;
+    await StreamApi.noteTip({ recipientPlayerId, tipperPlayerId });
   }
 }

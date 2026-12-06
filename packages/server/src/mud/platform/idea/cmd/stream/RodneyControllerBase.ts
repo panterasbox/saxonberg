@@ -43,6 +43,14 @@ export interface StreamModel extends CommandModel {
   preset?: string;
   /** `rodney ticker --clear`. */
   clear?: boolean;
+  /** `rodney alert <kind>`. */
+  kind?: string;
+  /** `rodney alert <kind> --unlinked`. */
+  unlinked?: boolean;
+  /** `rodney alert --off` — hold alerts. */
+  hold?: boolean;
+  /** `rodney alert --on` — play them again. */
+  resume?: boolean;
 }
 
 /** What each refusal word says to the streamer. */

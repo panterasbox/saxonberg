@@ -28,6 +28,7 @@ import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { Mixins } from '../lib/mixin';
 import type { BroadcastLog, BroadcastLogData } from '../lib/livestream/BroadcastLog';
+import type { AlertDraft, AlertPreset } from '../lib/livestream/AlertPreset';
 import type { StandbyReason, StandbyReading } from '../lib/livestream/StandbyReason';
 import type { StreamPanelRow, ProgramListing, FrontShow, FrontEvent, ArrivalDoor, StreamCrawlLine, StreamMetrics } from '@saxonberg/types';
 import type {
@@ -54,6 +55,14 @@ const LOGIC_CLASS_FILE = fileURLToPath(
 const FromTheRecorderItself = SecurityPolicies.FromMixin(Mixins.BroadcastRecord, {
   where: (caller, _target, _method, args) => (caller as Stuff).getPlayerId() === args[0],
 });
+
+/** A body playing its OWN alert — its queue released it (broadcast D9). */
+const FromTheBroadcasterItself = SecurityPolicies.FromMixin(Mixins.Broadcast, {
+  where: (caller, _target, _method, args) => (caller as Stuff).getPlayerId() === args[0],
+});
+
+/** Only `tip` tells the stream a tip was given — an alert is never forged. */
+const FromTheTipVerb = SecurityPolicies.FromModule('/platform/idea/cmd/employment/TipController');
 
 /** Resolve the HMR-able StreamLogic singleton (sync). */
 function logic(): StreamLogic {
@@ -215,6 +224,12 @@ export interface TickerListing {
   lines: StreamCrawlLine[];
   /** The streamer's own and preset lines, in the order set. */
   own: TickerLine[];
+}
+
+/** A tip just given (broadcast — the tip ruling): who received it, and who gave it. */
+export interface TipNote {
+  recipientPlayerId: string;
+  tipperPlayerId: string;
 }
 
 /** One installed ticker preset (`/platform/ticker-presets/<name>`). */
@@ -589,6 +604,42 @@ export class StreamApi {
   /** Every installed ticker preset, in its list order — the unknown-preset refusal lists them. */
   static tickerPresets(): Promise<TickerPresetRow[]> {
     return logic().tickerPresets();
+  }
+
+  /**
+   * One alert preset by its kind (an exact path,
+   * `/platform/alert-presets/<kind>`), or null when none is installed. A
+   * malformed row throws naming the kind.
+   */
+  static alertPreset(kind: string): Promise<AlertPreset | null> {
+    return logic().alertPreset(kind);
+  }
+
+  /** Every installed alert preset, in the kinds' order — the unknown-kind refusal lists them. */
+  static alertPresets(): Promise<AlertPreset[]> {
+    return logic().alertPresets();
+  }
+
+  /**
+   * ⭐ An alert left `playerId`'s queue (broadcast D9, D14): its words are
+   * rendered now from its preset (`count` is the burst's), and it is sent
+   * to that streamer's overlay alone (`Events.StreamAlert`). Only the
+   * streamer's own body plays its alerts.
+   */
+  @CallSecurity(FromTheBroadcasterItself)
+  static playAlert(playerId: string, draft: AlertDraft, count: number): Promise<void> {
+    return logic().playAlert(playerId, draft, count);
+  }
+
+  /**
+   * ⭐ A tip was given (the requirements' tip ruling): when the recipient
+   * is a resident host on air, the `tip` alert plays on their overlay,
+   * naming the tipper's Compact character; to anyone else, nothing. Called
+   * by `tip` after either route succeeds; the tip itself is untouched.
+   */
+  @CallSecurity(FromTheTipVerb)
+  static noteTip(t: TipNote): Promise<void> {
+    return logic().noteTip(t);
   }
 }
 

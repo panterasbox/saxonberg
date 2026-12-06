@@ -19,6 +19,7 @@
 import type {
   RelaySpeaker,
   StreamShowCore,
+  StreamAlert,
   DiagnosticEvent,
 } from '@saxonberg/types';
 
@@ -51,6 +52,8 @@ export const Events = {
   ModuleUnloaded: 'module.unloaded',
   ModuleReloadFailed: 'module.reloadFailed',
   StreamShowChanged: 'stream.showChanged',
+  /** An alert left one streamer's queue, worded (broadcast D9). */
+  StreamAlert: 'stream.alert',
   RelayMessage: 'stream.relayMessage',
   /** Relayed lines the platform removed, retracted by the relay (moderation-go-live D24). */
   RelayRetracted: 'stream.relayRetracted',
@@ -128,6 +131,12 @@ export interface EventPayloads {
    */
   [Events.StreamShowChanged]: { playerId: string; show: StreamShowCore; factsMoved?: true };
   /**
+   * ⭐ An alert left ONE streamer's queue (broadcast D9, P17), worded by
+   * `StreamLogic` from its preset. The backend `BroadcastFeed` sends it to
+   * the overlay sockets opened with THIS player's token and no other.
+   */
+  [Events.StreamAlert]: StreamAlertEvent;
+  /**
    * One relay-chat line delivered by `StreamRelay.deliver` (inbound read or
    * outbound mirror), emitted per delivered line so the backend
    * `BroadcastFeed` can forward the overlay owner's OWN channels onto the
@@ -161,6 +170,12 @@ export interface EventPayloads {
    * overlay, exactly as a first arrival; nothing else is sent anything.
    */
   [Events.CourtVerdict]: CourtVerdictEvent;
+}
+
+/** Payload of {@link Events.StreamAlert}. */
+export interface StreamAlertEvent {
+  playerId: string;
+  alert: StreamAlert;
 }
 
 /** Payload of {@link Events.CourtVerdict}. */

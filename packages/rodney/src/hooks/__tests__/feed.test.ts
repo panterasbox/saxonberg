@@ -31,7 +31,7 @@ const STATE: StreamShow = {
   polls: [],
 };
 
-const empty = (): StreamFeed => ({ connected: true, state: null, chat: [], crawl: null });
+const empty = (): StreamFeed => ({ connected: true, state: null, chat: [], crawl: null, alerts: [] });
 
 const LINE = 'COURT · case 7 · Bea · mute in help varied to 7 days';
 

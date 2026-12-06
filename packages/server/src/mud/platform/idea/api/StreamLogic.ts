@@ -29,7 +29,7 @@ import { BankingApi, Money } from '../../../api/banking';
 import type Locality from '../Locality';
 import type { CrawlCandidate } from '../../../lib/livestream/Crawl';
 import type { StreamCrawlLine } from '@saxonberg/types';
-import { STREAM_CRAWL_SOURCES } from '@saxonberg/types';
+import { STREAM_CRAWL_SOURCES, STREAM_ALERT_KINDS } from '@saxonberg/types';
 import { SocialApi } from '../../../api/social';
 import { TwitchProfile } from '../../../lib/identity/TwitchProfile';
 import { KickProfile } from '../../../lib/identity/KickProfile';
@@ -47,6 +47,9 @@ import { DocumentApi } from '../../../api/document';
 import { CompactApi } from '../../../api/compact';
 import { StandbyReason } from '../../../lib/livestream/StandbyReason';
 import { LowerThirdPanel } from '../../../lib/livestream/LowerThirdPanel';
+import { AlertPreset, type AlertDraft } from '../../../lib/livestream/AlertPreset';
+import { ProseApi } from '../../../api/prose';
+import type { ExternalAsk } from '../../../api/moderation';
 import { BroadcastLog, type BroadcastLogData, type SignalReading } from '../../../lib/livestream/BroadcastLog';
 import { SignalWatch } from '../../../lib/livestream/SignalWatch';
 import { ReactionScopeDeltaEvent, type ReactionScopeDeltaPayload } from '../../../lib/events/ReactionScopeDeltaEvent';
@@ -90,6 +93,7 @@ import type {
   ArrivalNote,
   TickerListing,
   TickerPresetRow,
+  TipNote,
 } from '../../../api/stream';
 
 type Service = 'twitch' | 'youtube' | 'kick';
@@ -472,6 +476,8 @@ export class StreamLogic extends ApiLogic {
     for (const host of onAirHosts()) {
       if (text !== null) host.offerCrawlLine({ key: `arrival:${a.playerId}`, source: 'arrivals', text }, at);
       if (MixinApi.isBroadcastRecorder(host)) host.countForBroadcast('players', 1);
+      // The Saxonberg brand's arrival alert (D9) — always a character.
+      await offerAlert(host, { kind: 'arrival', linked: true, rehearsal: false, vars: { name: a.name } }, null, null);
     }
     if (a.door) {
       // The goal moved (D8, D23 — only an arrival by the door counts): the
@@ -586,6 +592,78 @@ export class StreamLogic extends ApiLogic {
     }
     // The row's own `order` (the list a refusal names), then the name.
     return rows.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
+  }
+
+  /** See {@link StreamApi.alertPreset}. */
+  @CallSecurity(StreamApiCallers)
+  public async alertPreset(kind: string): Promise<AlertPreset | null> {
+    const key = kind.trim().toLowerCase();
+    if (!(STREAM_ALERT_KINDS as readonly string[]).includes(key)) return null;
+    const doc = await DocumentApi.read(`${ALERT_PRESETS_PREFIX}${key}`);
+    if (!doc || doc.getKind() !== ALERT_PRESET_KIND) return null;
+    return AlertPreset.fromData(key, doc.getData());
+  }
+
+  /** See {@link StreamApi.alertPresets} — a malformed row is skipped with a warning. */
+  @CallSecurity(StreamApiCallers)
+  public async alertPresets(): Promise<AlertPreset[]> {
+    const presets: AlertPreset[] = [];
+    for (const doc of await DocumentApi.list(ALERT_PRESETS_PREFIX)) {
+      if (doc.getKind() !== ALERT_PRESET_KIND) continue;
+      const kind = doc.getPath().slice(ALERT_PRESETS_PREFIX.length);
+      try {
+        presets.push(AlertPreset.fromData(kind, doc.getData()));
+      } catch (err) {
+        // @quiet a malformed row is skipped and named; the rest still list
+        console.warn(`StreamApi.alertPresets: skipping '${kind}' — ${String(err)}`);
+      }
+    }
+    const order = STREAM_ALERT_KINDS as readonly string[];
+    return presets.sort((a, b) => order.indexOf(a.getKind()) - order.indexOf(b.getKind()));
+  }
+
+  /**
+   * ⭐ See {@link StreamApi.playAlert} (D14): the preset read by path, its
+   * form's words rendered as plain text with the burst's count, and the
+   * alert emitted for this streamer alone. A kind with no preset installed
+   * is skipped with a warning.
+   */
+  @CallSecurity(StreamApiCallers)
+  public async playAlert(playerId: string, draft: AlertDraft, count: number): Promise<void> {
+    const preset = await this.alertPreset(draft.kind);
+    if (!preset) {
+      console.warn(`StreamApi.playAlert: no '${draft.kind}' alert preset is installed — the alert is skipped`);
+      return;
+    }
+    const linked = draft.linked || !preset.hasUnlinked();
+    const form = preset.form(linked);
+    if (!form) return;
+    // A gift names the burst's count; a raid its viewers; nothing else counts.
+    const shown = draft.kind === 'gift' ? count : draft.count;
+    const vars: Record<string, unknown> = { ...draft.vars };
+    if (shown !== undefined) vars.count = shown;
+    const words = Mml.stripTags(ProseApi.format(form.words, vars).toString()).replace(/\s+/g, ' ').trim();
+    const alert = preset.toAlert({
+      id: randomBytes(8).toString('hex'),
+      linked,
+      words,
+      ...(shown !== undefined ? { count: shown } : {}),
+      rehearsal: draft.rehearsal,
+    });
+    EventApi.emit(Events.StreamAlert, { playerId, alert });
+  }
+
+  /** See {@link StreamApi.noteTip}. */
+  @CallSecurity(StreamApiCallers)
+  public async noteTip(t: TipNote): Promise<void> {
+    const host = residentHost(t.recipientPlayerId);
+    if (!host || host.getStreamPhase() === 'offline') return;
+    const face = await CompactApi.publicFaceOf(t.tipperPlayerId);
+    if (!face) {
+      console.warn('StreamApi.noteTip: the tipper has no Compact character to name — no tip alert');
+      return;
+    }
+    await offerAlert(host, { kind: 'tip', linked: true, rehearsal: false, vars: { name: face.name } }, null, null);
   }
 
   /**
@@ -1934,6 +2012,35 @@ function onAirHosts(): Array<Stuff & BroadcastHost> {
   return hosts;
 }
 
+/** Where the alert presets live (broadcast D9) — read by path, listed by prefix on use. */
+const ALERT_PRESETS_PREFIX = '/platform/alert-presets/';
+const ALERT_PRESET_KIND = 'alert-preset';
+
+/**
+ * ⭐ Raise an alert on one host's queue (broadcast D9). An UNLINKED
+ * supporter's platform name is outside text going on screen, so it is asked
+ * of the host's relay filter first (`external` — the chatter's ask, without
+ * the text: the name is the text); a refused name drops the alert with a
+ * warning (skip, P3). A linked or in-game alert names a character and is
+ * raised as is. Platform intake (W5's `dispatchSupport`) calls this with
+ * the ask; the in-game sources pass none.
+ */
+async function offerAlert(
+  host: Stuff & BroadcastHost,
+  draft: AlertDraft,
+  burstKey: string | null,
+  external: Omit<ExternalAsk, 'text'> | null,
+): Promise<void> {
+  if (!draft.linked && external !== null) {
+    const refused = await ModerationApi.admitExternal({ ...external, text: draft.vars.name });
+    if (refused !== null) {
+      console.warn(`StreamLogic: a ${draft.kind} alert was dropped — the host's filter refused the supporter's name`);
+      return;
+    }
+  }
+  host.raiseAlert(draft, burstKey);
+}
+
 let verdictListening = false;
 
 /** ⭐ A verdict of the realm's court goes on every on-air host's crawl, as the court worded it (court D11, broadcast D9). */
@@ -1941,7 +2048,12 @@ function listenForVerdicts(): void {
   if (verdictListening) return;
   EventApi.on<CourtVerdictEvent>(Events.CourtVerdict, ({ line }) => {
     const now = Date.now();
-    for (const host of onAirHosts()) host.offerCrawlLine({ key: `verdict:${line}`, source: 'verdict', text: line }, now);
+    for (const host of onAirHosts()) {
+      host.offerCrawlLine({ key: `verdict:${line}`, source: 'verdict', text: line }, now);
+      // The Saxonberg brand's verdict alert (D9): its words are the court's line.
+      void offerAlert(host, { kind: 'verdict', linked: true, rehearsal: false, vars: { name: line, line } }, null, null)
+        .catch((err: unknown) => console.warn(`StreamLogic: the verdict alert did not raise — ${String(err)}`));
+    }
   });
   verdictListening = true;
 }

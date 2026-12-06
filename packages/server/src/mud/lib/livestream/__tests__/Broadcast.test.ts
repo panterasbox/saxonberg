@@ -26,6 +26,8 @@ import { SecurityError } from '../../security/errors';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { CourtLogic } from '../../../platform/idea/api/CourtLogic';
 import { VoteLogic } from '../../../platform/idea/api/VoteLogic';
+import { StreamApi } from '../../../api/stream';
+import type { AlertDraft } from '../AlertPreset';
 
 class TestStreamer extends SaxonbergClientMixin(
   BroadcastMixin(ClientStateMixin(HasInteractiveMixin(Idea))),
@@ -306,6 +308,70 @@ describe('BroadcastMixin', () => {
       expect(s.passCrawl(gather(), t0).map((l) => l.text)).toEqual(['Welcome, Iffy!', DOOR]);
       expect(s.passCrawl(gather(), t0 + 1).map((l) => l.text)).toEqual([DOOR]);
       expect(s.crawlWaiting(t0 + 1).events).toEqual([]);
+    });
+  });
+
+  describe('alerts — the hold and the burst (broadcast D9)', () => {
+    let played: Array<{ playerId: string; kind: string; name: string; count: number }>;
+    const draft = (kind: AlertDraft['kind'], name: string, count?: number): AlertDraft => ({
+      kind, linked: true, rehearsal: false, vars: { name }, ...(count !== undefined ? { count } : {}),
+    });
+    const settle = async () => {
+      for (let i = 0; i < 20; i++) await Promise.resolve();
+    };
+
+    beforeEach(() => {
+      played = [];
+      vi.spyOn(StreamApi, 'playAlert').mockImplementation(async (playerId, d, count) => {
+        played.push({ playerId, kind: d.kind, name: d.vars.name, count });
+      });
+    });
+
+    it('plays an alert at once, for its own streamer, in the order raised', async () => {
+      s.raiseAlert(draft('sub', 'BlueHeron'));
+      s.raiseAlert(draft('raid', 'somechannel', 42));
+      await settle();
+      expect(played).toEqual([
+        { playerId: 'p-test', kind: 'sub', name: 'BlueHeron', count: 1 },
+        { playerId: 'p-test', kind: 'raid', name: 'somechannel', count: 1 },
+      ]);
+    });
+
+    it('⭐ held alerts queue (0 waiting, then 1) and play on resume, which counts them', async () => {
+      expect(s.holdAlerts(true)).toBe(0);
+      expect(s.areAlertsHeld()).toBe(true);
+      s.raiseAlert(draft('sub', 'BlueHeron'));
+      await settle();
+      expect(played).toEqual([]);
+      expect(s.holdAlerts(true)).toBe(1);
+      expect(s.holdAlerts(false)).toBe(1);
+      await settle();
+      expect(played.map((p) => p.name)).toEqual(['BlueHeron']);
+      expect(s.areAlertsHeld()).toBe(false);
+    });
+
+    it('the broadcast going off ends the hold and drops what waited', async () => {
+      s.startStream(null);
+      s.holdAlerts(true);
+      s.raiseAlert(draft('sub', 'BlueHeron'));
+      s.goOffline();
+      expect(s.areAlertsHeld()).toBe(false);
+      expect(s.holdAlerts(false)).toBe(0);
+      await settle();
+      expect(played).toEqual([]);
+    });
+
+    it('⭐ gifts from one gifter inside the burst leave as ONE alert with their count, on the schedule', async () => {
+      vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+      s.raiseAlert(draft('gift', 'BlueHeron', 1), 'gift:twitch:1');
+      s.raiseAlert(draft('gift', 'BlueHeron', 1), 'gift:twitch:1');
+      s.raiseAlert(draft('raid', 'somechannel', 42));
+      await settle();
+      // The raid waits behind the open burst: the overlay hears them in order.
+      expect(played).toEqual([]);
+      vi.advanceTimersByTime(10_000);
+      await settle();
+      expect(played.map((p) => [p.kind, p.count])).toEqual([['gift', 2], ['raid', 1]]);
     });
   });
 });

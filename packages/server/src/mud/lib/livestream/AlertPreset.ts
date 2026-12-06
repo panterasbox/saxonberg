@@ -37,6 +37,33 @@ export interface AlertForm {
   each?: string;
 }
 
+/**
+ * ⭐ An alert as raised, before it is worded (broadcast D14): which preset,
+ * which form, and the Liquid variables its words read. It waits unworded in
+ * the queue (a burst's words name its count) and is worded as it leaves.
+ */
+export interface AlertDraft {
+  kind: StreamAlertKind;
+  /** The linked form (the character named) or the unlinked one (the door). */
+  linked: boolean;
+  rehearsal: boolean;
+  /**
+   * The words' variables: `name` (the character, the platform display name,
+   * a raid's channel — *Rehearsal* on a rehearsal), `platform` (the
+   * unlinked door's), `months` (a resub), `line` (a verdict, as the court
+   * worded it).
+   */
+  vars: { name: string; platform?: string; months?: number; line?: string };
+  /** A raid's viewers, or the gifts one support event carried. */
+  count?: number;
+}
+
+/** The platform an unlinked rehearsal names — YouTube's kinds, else Twitch. */
+const REHEARSAL_PLATFORM: Partial<Record<StreamAlertKind, string>> = {
+  member: 'YouTube',
+  superchat: 'YouTube',
+};
+
 /** The kinds that are always a character's act — no unlinked form. */
 const ALWAYS_LINKED: readonly StreamAlertKind[] = ['tip', 'arrival', 'verdict'];
 
@@ -107,6 +134,25 @@ export class AlertPreset {
   public form(linked: boolean): AlertForm | null {
     const f = linked ? this.linked : this.unlinked;
     return f ? { ...f } : null;
+  }
+
+  /**
+   * ⭐ A rehearsal of this kind (`rodney alert <kind> [--unlinked]`): named
+   * *Rehearsal* where the name goes. A kind that is always a character's
+   * act (`tip`, `arrival`, `verdict`) rehearses its one, linked, form.
+   */
+  public rehearsal(unlinked: boolean): AlertDraft {
+    const linked = !unlinked || this.unlinked === null;
+    return {
+      kind: this.kind,
+      linked,
+      rehearsal: true,
+      vars: {
+        name: 'Rehearsal',
+        line: 'Rehearsal',
+        ...(linked ? {} : { platform: REHEARSAL_PLATFORM[this.kind] ?? 'Twitch' }),
+      },
+    };
   }
 
   /**

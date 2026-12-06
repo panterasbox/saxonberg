@@ -1,0 +1,10 @@
+# The `verdict` alert (broadcast D9) — a verdict of the realm's court,
+# while the streamer is on air. Saxonberg: the seal stamps; the gavel and
+# one civic bell. The words are the verdict line as the court words it
+# (`court-verdict-ticker`). No unlinked form.
+brand: saxonberg
+animation: seal
+seconds: 8
+linked:
+  words: "{{ line }}"
+  sound: sound/verdict.ogg

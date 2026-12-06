@@ -499,6 +499,27 @@ walk over a body's home moves; the census is the four overridden transitions (`B
   someone"*), and its line names subs beside players and followers (the surface: *new players, follows and subs*).
   `test-force-document` now writes a declared kind's catalogue card, so a forced `stream-arrival` is found by the
   key range (the seam step 15's month twin needed; it still skips validation).
+- **D27 — (W4) the release path: the body's queue, `StreamApi.playAlert`, the logic's event.** `raiseAlert(draft,
+  burstKey?)` admits an unworded `AlertDraft` (`kind`, `linked`, `rehearsal`, `vars { name, platform?, months?, line? }`,
+  `count?`) to the transient `AlertQueue`; what leaves is chained in order through `StreamApi.playAlert(playerId, draft,
+  count)` — gated `FromMixin(Broadcast)` to the body's own player — where `StreamLogic` reads the preset by path,
+  renders the form's Liquid to plain text and emits `Events.StreamAlert`, whose emitter is `StreamLogic` alone (an alert
+  is never forged onto an overlay). A burst's close is booked with `ScheduleApi` at `nextDueAt()`. The plan's
+  `preset.rehearsal(linked)` is `AlertPreset.rehearsal(unlinked)` answering a draft (*Rehearsal* as `name` and `line`;
+  an unlinked rehearsal names YouTube for `member`/`superchat`, else Twitch). Words gain one variable, `line` (the
+  verdict's). `holdAlerts(on)` answers the count waiting (hold) or released (resume); `goOffline` from ANY phase ends the
+  hold and drops what waited.
+- **D28 — (W4) `noteTip` is gated to the tip verb** (`FromModule(TipController)`), and fires on a host whose phase is
+  not offline (the arrival's and verdict's notion of on air). The cash route tells the stream the on-shift recipient
+  (`tipRecipientFor`), the EFT route the one it paid; a tipper with no Compact character raises nothing (warned).
+- **D29 — (W4) the unlinked-name filter is `offerAlert(host, draft, burstKey, external)` in `StreamLogic`** — every
+  alert raised by the logic goes through it; with an `ExternalAsk` (W5's intake) an unlinked draft's name is asked of
+  `ModerationApi.admitExternal` first and a refused one is dropped with a warning.
+- **D30 — (W4) the shipped sounds are all synthesized in-repo** (kenney.nl answered HTTP 403 to an automated fetch;
+  Freesound needs a login): ten Ogg files, each `CC0-1.0 (original, this repo)` with its exact ffmpeg commands in
+  `SOURCES.yaml`. Keys: `verdict` (gavel + bell), `arrival` (TPA chime + bell), `enrolled` (stamp + flourish), `stamp`,
+  `flourish`, `strongbox` (coins + till bell), `coin`, `fanfare-seal|hex|nameplate`. The unlinked form plays the
+  motif's first note: `stamp` (community), `coin` (money); a raid plays the full fanfare in both forms.
 
 ## Host placement
 
@@ -592,7 +613,13 @@ Surprise: D7's one-document-per-identity would have double-counted a two-identit
 community panel on the tally; the goal bar deleted. *Acceptance:* drive 8, 15's count half; a unit test for the
 month boundary in a zone. *Commit:* `feat(broadcast): W3 — goal panels and this broadcast's tally`.
 
-**W4 — alerts.** *(D9, D12)* The nine preset rows with the requirements' words; `raiseAlert`, the hold, the burst;
+**W4 — alerts. ✅ done** — nine `alert-preset` rows (words verbatim, held by a rows test), `raiseAlert`/`holdAlerts`/
+`areAlertsHeld` + persisted `streamAlertsHeld` on `BroadcastMixin` (eight members now), `StreamApi.playAlert` /
+`alertPreset(s)` / `noteTip`, `Events.StreamAlert` routed to one streamer's overlays, `rodney alert`, the arrival,
+verdict and tip alerts; Rodney's `useAlerts` + `AlertStage` + audio; ten synthesized sounds + `SOURCES.yaml` + manifest
+test; wire step 13 written, not run. Decided D27–D30. Surprise: no CC0 source was reachable without a browser.
+
+*(D9, D12)* The nine preset rows with the requirements' words; `raiseAlert`, the hold, the burst;
 `rodney alert`; the arrival, verdict and tip alerts (`noteTip` from `TipController`); `Events.StreamAlert` and its feed route; Rodney's queue, the three
 brand animations and audio; the sounds and `SOURCES.yaml`. *Acceptance:* drive 13; a unit test that a tip to an on-air host raises `tip` and a tip to anyone else raises nothing; Rodney unit tests (order, no
 overlap, the rotation resumes); the manifest test. *Commit:* `feat(broadcast): W4 — alerts in three brands`.

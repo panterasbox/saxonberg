@@ -24,11 +24,17 @@ import { KickProfile } from '../../../../lib/identity/KickProfile';
 import { PlayerApi } from '../../../../api/player';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
 import { findDocuments } from '../../../../lib/document/__tests__/document-query';
+import { CompactApi } from '../../../../api/compact';
+import { ExecutionContextApi } from '../../../../api/execution-context';
+import TipController from '../../cmd/employment/TipController';
+import type { AlertDraft } from '../../../../lib/livestream/AlertPreset';
 
 let store: Map<string, Record<string, unknown>>;
 let offered: Array<{ key: string; source: string; text: string }>;
 let counted: number;
 let republished: number;
+let raised: AlertDraft[];
+let phase: string;
 /** The host's show zone. ⚠ The goal cache is the process's, keyed by zone and month: each test reads its own zone. */
 let showZone: string;
 let users: Record<string, { googleProfileId?: string; twitchProfileId?: string; kickProfileId?: string }>;
@@ -41,6 +47,8 @@ beforeEach(() => {
   offered = [];
   counted = 0;
   republished = 0;
+  raised = [];
+  phase = 'live';
   showZone = 'America/Los_Angeles';
   users = {
     u1: { googleProfileId: 'g1' },
@@ -68,7 +76,8 @@ beforeEach(() => {
     ({ line: { toString: () => `${code}:${String(facts.name)}${facts.stream ? ' (stream)' : ''}` }, topic: 'system' }) as never,
   );
   const host = {
-    getStreamPhase: () => 'live',
+    getStreamPhase: () => phase,
+    raiseAlert: (draft: AlertDraft) => raised.push(draft),
     offerCrawlLine: (line: { key: string; source: string; text: string }) => offered.push(line),
     countForBroadcast: (_what: string, n: number) => {
       counted += n;
@@ -98,12 +107,15 @@ describe('StreamApi.noteArrival', () => {
     expect((arrivals()[0]!.data as Record<string, unknown>).streamAt).toEqual(expect.any(Number));
     expect(offered).toEqual([{ key: 'arrival:p1', source: 'arrivals', text: 'ticker-welcome:Iffy (stream)' }]);
     expect(counted).toBe(1);
+    // …and the Saxonberg arrival alert, always a character (D9).
+    expect(raised).toEqual([{ kind: 'arrival', linked: true, rehearsal: false, vars: { name: 'Iffy' } }]);
 
     // ⚠ The second call — a returning player after a restart: no welcome, no count.
     await StreamApi.noteArrival({ playerId: 'p1', userId: 'u1', name: 'Iffy', door: 'stream' });
     expect(arrivals()).toHaveLength(1);
     expect(offered).toHaveLength(1);
     expect(counted).toBe(1);
+    expect(raised).toHaveLength(1);
   });
 
   it('a second character of the same account is not welcomed again — nor is an identity added later', async () => {
@@ -189,5 +201,38 @@ describe('StreamApi.tickerPreset / tickerPresets', () => {
     expect(await StreamApi.tickerPreset('nope')).toBeNull();
     expect(await StreamApi.tickerPreset('../brb')).toBeNull();
     expect((await StreamApi.tickerPresets()).map((p) => p.name)).toEqual(['brb', 'ending', 'zany']);
+  });
+});
+
+/** Only `tip` tells the stream a tip was given: call as the tip controller. */
+function asTipVerb<T>(fn: () => T): T {
+  const verb = Object.create(TipController.prototype) as object;
+  return ExecutionContextApi.runRoot(verb, 'execute', fn, { acting: { system: 'test' } });
+}
+
+describe('StreamApi.noteTip (the tip ruling)', () => {
+  beforeEach(() => {
+    vi.spyOn(CompactApi, 'publicFaceOf').mockImplementation(async (pid: string) => (pid === 'tipper' ? { name: 'Iffy' } : null));
+  });
+
+  it('⭐ a tip to a host on air raises the tip alert, naming the tipper\'s Compact character', async () => {
+    await asTipVerb(() => StreamApi.noteTip({ recipientPlayerId: 'host', tipperPlayerId: 'tipper' }));
+    expect(raised).toEqual([{ kind: 'tip', linked: true, rehearsal: false, vars: { name: 'Iffy' } }]);
+  });
+
+  it('a tip to anyone else — or to a host off air — raises nothing', async () => {
+    await asTipVerb(() => StreamApi.noteTip({ recipientPlayerId: 'barkeep', tipperPlayerId: 'tipper' }));
+    phase = 'offline';
+    await asTipVerb(() => StreamApi.noteTip({ recipientPlayerId: 'host', tipperPlayerId: 'tipper' }));
+    expect(raised).toEqual([]);
+  });
+
+  it('a tipper with no Compact character is named by nobody — no alert', async () => {
+    await asTipVerb(() => StreamApi.noteTip({ recipientPlayerId: 'host', tipperPlayerId: 'guest' }));
+    expect(raised).toEqual([]);
+  });
+
+  it('⛔ nothing but the tip verb tells the stream a tip was given', () => {
+    expect(() => StreamApi.noteTip({ recipientPlayerId: 'host', tipperPlayerId: 'tipper' })).toThrow();
   });
 });

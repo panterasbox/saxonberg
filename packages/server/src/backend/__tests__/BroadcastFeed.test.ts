@@ -41,6 +41,7 @@ import { VoteApi } from '../../mud/api/vote';
 import { CompactApi } from '../../mud/api/compact';
 import { CourtLogic } from '../../mud/platform/idea/api/CourtLogic';
 import { VoteLogic } from '../../mud/platform/idea/api/VoteLogic';
+import { StreamLogic } from '../../mud/platform/idea/api/StreamLogic';
 import type { Envelope, RelaySpeaker, StreamCourtDay, StreamMetrics, StreamPoll, StreamShowCore } from '@saxonberg/types';
 
 async function makeRegistry(): Promise<void> {
@@ -291,6 +292,34 @@ describe('BroadcastFeed — one feed per streamer', () => {
     asLogic(CourtLogic.prototype, () => EventApi.emit(Events.CourtVerdict, { line }));
     await flush();
     expect(of('a1', 'stream-event')).toHaveLength(0);
+  });
+
+  it("⭐ an alert reaches its own streamer's overlay sockets only — another streamer's get nothing (broadcast D9, P17)", async () => {
+    const feed = BroadcastFeed.get();
+    await feed.addConnection('a1', 'pa');
+    await feed.addConnection('a2', 'pa');
+    await feed.addConnection('b1', 'pb');
+    feed.addControl('ac', 'pa');
+    sent = [];
+    const alert = {
+      id: 'x1', alert: 'sub' as const, brand: 'panteras-box' as const, animation: 'hex' as const, linked: true,
+      words: 'The Capital House records that Rehearsal is entered among the show\'s subscribers.',
+      sound: 'sound/enrolled.ogg', seconds: 7, rehearsal: true,
+    };
+    asLogic(StreamLogic.prototype, () => EventApi.emit(Events.StreamAlert, { playerId: 'pa', alert }));
+    await flush();
+    expect(of('a1', 'stream-event').map((s) => s.envelope)).toEqual([
+      expect.objectContaining({ type: 'stream-event', kind: 'alert', id: 'x1', words: alert.words }),
+    ]);
+    expect(of('a2', 'stream-event')).toHaveLength(1);
+    expect(of('b1', 'stream-event')).toHaveLength(0);
+    expect(of('ac', 'stream-event')).toHaveLength(0);
+  });
+
+  it('⛔ only the stream logic emits an alert (P17)', () => {
+    const alert = { id: 'f', alert: 'sub', brand: 'saxonberg', animation: 'seal', linked: true, words: 'forged', sound: 's', seconds: 7, rehearsal: false } as const;
+    expect(() => EventApi.emit(Events.StreamAlert, { playerId: 'pa', alert })).toThrow();
+    expect(() => asLogic(CourtLogic.prototype, () => EventApi.emit(Events.StreamAlert, { playerId: 'pa', alert }))).toThrow();
   });
 
   it('⛔ only the court emits a verdict (P17)', () => {

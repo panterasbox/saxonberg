@@ -66,6 +66,8 @@ import { ModerationNode } from '../moderation/ModerationNode';
 import { PersistableApi } from '../../api/persistable';
 import type { StandbyReason } from './StandbyReason';
 import { Crawl, type CrawlCandidate, type CrawlPassInput } from './Crawl';
+import { AlertQueue, type ReleasedAlert } from './AlertQueue';
+import type { AlertDraft } from './AlertPreset';
 import type { StreamCrawlLine } from '@saxonberg/types';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
@@ -122,6 +124,9 @@ const OUTRO_FALLBACK_MS = 60_000;
 /** The crawl's no-repeat window when the setting is unreadable (broadcast D6). */
 const TICKER_WINDOW_FALLBACK_MS = 600_000;
 
+/** The alert burst window when the setting is unreadable (broadcast D9). */
+const ALERT_BURST_FALLBACK_MS = 10_000;
+
 /** One of the streamer's own crawl lines — their words, or a preset's (`preset` names it). */
 export interface TickerLine {
   text: string;
@@ -168,6 +173,18 @@ export interface BroadcastHost {
   offerCrawlLine(line: CrawlCandidate, nowMs: number): void;
   /** The event lines and follows waiting for the next pass — unaged (`rodney ticker`). */
   crawlWaiting(nowMs: number): { events: StreamCrawlLine[]; follows: string[] };
+  /**
+   * Raise an alert (broadcast D9): it leaves for this streamer's overlay
+   * now, or after its burst closes, or — held — when alerts are on again.
+   * `burstKey` collapses gifts from one supporter inside the burst window.
+   */
+  raiseAlert(draft: AlertDraft, burstKey?: string | null): void;
+  /**
+   * `rodney alert --off` (`true`) / `--on` (`false`): answers how many are
+   * waiting (held), or how many the release sent on (resumed).
+   */
+  holdAlerts(on: boolean): number;
+  areAlertsHeld(): boolean;
   noteVerb(verb: string): void;
   /** Re-emit the show: what the overlay shows beside it (its polls, the court it holds) moved. */
   republishShow(): void;
@@ -196,6 +213,7 @@ export function BroadcastMixin<
       streamTokenHashes: { persistent: true, runtimeState: true },
       streamProgram: { persistent: true, runtimeState: true },
       streamTicker: { persistent: true, runtimeState: true },
+      streamAlertsHeld: { persistent: true, runtimeState: true },
     };
 
     /**
@@ -240,6 +258,18 @@ export function BroadcastMixin<
      */
     public streamTicker: TickerLine[] = [];
 
+    /**
+     * ⭐ Alerts held (`rodney alert --off`, broadcast D9) — persisted with
+     * the run, so a restart keeps the hold; `rodney off` ends it.
+     */
+    public streamAlertsHeld = false;
+
+    /** What leaves for the overlay, and when — transient (a restart drops what waited). */
+    private streamAlerts: AlertQueue<AlertDraft> | null = null;
+    /** The timer for the next open burst to close — transient. */
+    private streamAlertTimer: ScheduleHandle | null = null;
+    /** Orders the alerts' wording, so they leave in the order released. */
+    private streamAlertChain: Promise<void> = Promise.resolve();
     /** The crawl, chosen and aged — transient, built on first use (a restart forgets what showed). */
     private streamCrawl: Crawl | null = null;
     /** The outro timer — transient, re-armed from `streamEndsAt`. */
@@ -329,6 +359,11 @@ export function BroadcastMixin<
         this.streamTicker = [];
         this.streamCrawl = null;
       }
+      // The hold ends with the broadcast, like a pin, and what waited is
+      // dropped — a held queue never leaks into the next show (D9).
+      this.cancelAlertTimer();
+      this.streamAlerts?.clear();
+      this.streamAlertsHeld = false;
       this.streamPhase = 'offline';
       this.streamReason = null;
       this.streamStartsAt = null;
@@ -483,6 +518,26 @@ export function BroadcastMixin<
       return { events: crawl.waiting(nowMs), follows: crawl.waitingFollows(nowMs) };
     }
 
+    public raiseAlert(draft: AlertDraft, burstKey: string | null = null): void {
+      const count = burstKey !== null ? Math.max(1, draft.count ?? 1) : 1;
+      this.releaseAlerts(this.alerts().admit({ payload: draft, burstKey, count }, Date.now()));
+      this.armAlertTimer();
+    }
+
+    public holdAlerts(on: boolean): number {
+      const released = this.alerts().setHeld(on, Date.now());
+      this.streamAlertsHeld = on;
+      this.persist();
+      if (on) return this.alerts().waiting();
+      this.releaseAlerts(released);
+      this.armAlertTimer();
+      return released.length;
+    }
+
+    public areAlertsHeld(): boolean {
+      return this.streamAlertsHeld;
+    }
+
     /**
      * Remember the VERB of a command run on air (D6) — the verb only; the
      * caller never hands the arguments. Re-emits only when it changed.
@@ -608,6 +663,60 @@ export function BroadcastMixin<
       }
       this.streamCrawl = new Crawl(windowMs);
       return this.streamCrawl;
+    }
+
+    /** This body's alert queue, built on first use with the burst window and the persisted hold. */
+    private alerts(): AlertQueue<AlertDraft> {
+      if (this.streamAlerts) return this.streamAlerts;
+      let burstMs = ALERT_BURST_FALLBACK_MS;
+      try {
+        const v = AppApi.setting(AppSettingKeys.streamAlertBurstMs);
+        const n = v === null || v === undefined || v === '' ? NaN : Number(v);
+        if (Number.isFinite(n) && n >= 0) burstMs = n;
+      } catch {
+        // @quiet an unreadable setting falls back to the shipped burst
+      }
+      this.streamAlerts = new AlertQueue<AlertDraft>(burstMs);
+      if (this.streamAlertsHeld) this.streamAlerts.setHeld(true, Date.now());
+      return this.streamAlerts;
+    }
+
+    /**
+     * ⭐ Alerts leaving the queue are worded by the stream's logic (D14),
+     * one after another, so the overlay receives them in the order they
+     * left. A failure is logged and the next still plays.
+     */
+    private releaseAlerts(released: Array<ReleasedAlert<AlertDraft>>): void {
+      const playerId = (this as unknown as Stuff).getPlayerId();
+      if (!playerId || released.length === 0) return;
+      for (const r of released) {
+        this.streamAlertChain = this.streamAlertChain
+          .then(async () => {
+            const { StreamApi } = await import('../../api/stream');
+            await StreamApi.playAlert(playerId, r.payload, r.count);
+          })
+          .catch((err: unknown) => {
+            console.warn(`BroadcastMixin: the ${r.payload.kind} alert did not play — ${String(err)}`);
+          });
+      }
+    }
+
+    /** Book the next open burst's close (ScheduleApi, never a bare timer). */
+    private armAlertTimer(): void {
+      this.cancelAlertTimer();
+      const next = this.streamAlerts?.nextDueAt() ?? null;
+      if (next === null) return;
+      this.streamAlertTimer = ScheduleApi.schedule(Math.max(0, next - Date.now()), () => {
+        this.streamAlertTimer = null;
+        if (!this.streamAlerts) return;
+        this.releaseAlerts(this.streamAlerts.due(Date.now()));
+        this.armAlertTimer();
+      });
+    }
+
+    private cancelAlertTimer(): void {
+      if (this.streamAlertTimer) ScheduleApi.cancel(this.streamAlertTimer);
+      this.streamAlertTimer = null;
     }
 
     private outroMs(): number {

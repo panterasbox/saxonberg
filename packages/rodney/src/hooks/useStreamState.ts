@@ -8,6 +8,7 @@ import type {
   LineRetractedEnvelope,
   ObsStatusMessage,
   RelayChatEnvelope,
+  StreamAlert,
   StreamCrawlLine,
   StreamEventEnvelope,
   StreamShow,
@@ -63,6 +64,11 @@ export interface StreamFeed {
   chat: ChatLine[];
   /** The crawl's latest pass, or null before the first arrives. */
   crawl: CrawlPass | null;
+  /**
+   * The alerts received, oldest first (broadcast D9) — worded by the
+   * server; `useAlerts` plays each once, in order, one at a time.
+   */
+  alerts: StreamAlert[];
 }
 
 /** The feed, and how the crawl asks for its next pass. */
@@ -76,6 +82,9 @@ const REMOVED_TEXT = 'removed by a moderator';
 
 /** How many chat lines the overlay keeps. */
 const CHAT_KEEP = 40;
+
+/** How many received alerts the feed remembers — far more than ever wait at once. */
+const ALERTS_KEEP = 50;
 
 function toChatLine(env: RelayChatEnvelope): Omit<ChatLine, 'id'> {
   const s = env.speaker;
@@ -122,6 +131,13 @@ export function feedWith(f: StreamFeed, msg: FeedMessage, id: number): StreamFee
   if (msg?.type === 'stream-event' && 'kind' in msg && msg.kind === 'crawl' && 'lines' in msg && Array.isArray(msg.lines)) {
     // The server's pass, as sent — chosen and aged there (D6).
     return { ...f, crawl: { pass: id, lines: msg.lines } };
+  }
+  if (msg?.type === 'stream-event' && 'kind' in msg && msg.kind === 'alert' && 'id' in msg && typeof msg.id === 'string') {
+    // An alert for this streamer, as worded (D9). The envelope's own
+    // fields are dropped; a repeat of an id is the same alert.
+    const { type: _t, frameId: _f, kind: _k, ...alert } = msg as StreamAlert & { type: string; frameId: number; kind: string };
+    if (f.alerts.some((a) => a.id === alert.id)) return f;
+    return { ...f, alerts: [...f.alerts, alert].slice(-ALERTS_KEEP) };
   }
   return f;
 }
@@ -186,6 +202,7 @@ export default function useStreamState(opts: { crawl?: boolean } = {}): StreamFe
     state: null,
     chat: [],
     crawl: null,
+    alerts: [],
   });
   const wsRef = useRef<WebSocket | null>(null);
   const nextChatId = useRef(1);

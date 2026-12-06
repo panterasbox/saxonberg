@@ -35,6 +35,7 @@ import type {
   StreamShowCore,
   StreamStateEnvelope,
   StreamCrawlEnvelope,
+  StreamAlertEnvelope,
   StreamCrawlLine,
   StreamCourtDay,
   StreamPoll,
@@ -54,6 +55,7 @@ import { Events } from '../mud/lib/events';
 import type {
   RelayMessageEvent,
   RelayRetractedEvent,
+  StreamAlertEvent,
 } from '../mud/lib/events';
 import { StreamApi } from '../mud/api/stream';
 import { CourtApi } from '../mud/api/court';
@@ -271,6 +273,15 @@ export class BroadcastFeed {
         }
       },
     );
+    // ⭐ An alert plays for ONE streamer (broadcast D9, P17): it goes to
+    // the overlay sockets opened with that streamer's token, never a
+    // control socket and never another streamer's overlay.
+    EventApi.on<StreamAlertEvent>(Events.StreamAlert, ({ playerId, alert }) => {
+      const envelope: Omit<StreamAlertEnvelope, 'frameId'> = { type: 'stream-event', kind: 'alert', ...alert };
+      for (const [socketId, pid] of this.connections) {
+        if (pid === playerId) this.send(socketId, envelope);
+      }
+    });
     // The player count is on every feed: re-send each open show. A
     // streamer whose overlay is waiting gets their snapshot on login.
     EventApi.on<{ playerId: string }>(Events.PlayerLoggedIn, ({ playerId }) => {

@@ -4,6 +4,8 @@ import { palette } from '../../tokens/palette';
 import { FACE_STACKS } from '../../tokens/faces';
 import { rowsFor, type PanelRow } from './panels';
 import type { ShowProfile } from '../../show/profiles';
+import type { StreamAlert } from '../../show/wire';
+import AlertStage from './AlertStage';
 
 /** The lower third's box: 1520 × 225 under the content area. */
 export const LOWER_THIRD = { width: 1520, height: 225, crawl: 48 } as const;
@@ -156,11 +158,14 @@ export default function LowerThird({
   show,
   profile,
   onPassEnd,
+  alert = null,
 }: {
   show: Show;
   profile: ShowProfile;
   /** Ask for the crawl's next pass — absent with no feed (the mock loops). */
   onPassEnd?: () => void;
+  /** The alert playing now (broadcast D9), over the rotation — null while the rotation shows. */
+  alert?: StreamAlert | null;
 }) {
   const crawling = show.crawl.length > 0;
   const feedCrawl = onPassEnd !== undefined && show.crawlPass !== null;
@@ -186,11 +191,23 @@ export default function LowerThird({
         @keyframes rodney-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
         @keyframes rodney-crawl { from { transform: translateX(0); } to { transform: translateX(var(--crawl-distance)); } }
       `}</style>
-      <Rotation
-        show={show}
-        profile={profile}
-        height={crawling ? LOWER_THIRD.height - LOWER_THIRD.crawl : LOWER_THIRD.height}
-      />
+      {/* ⭐ An alert takes the rotation's place for its duration; the
+          rotation keeps its turns underneath and shows again after. */}
+      <div style={{ position: 'relative' }}>
+        <div style={{ visibility: alert ? 'hidden' : 'visible' }} data-testid="rotation">
+          <Rotation
+            show={show}
+            profile={profile}
+            height={crawling ? LOWER_THIRD.height - LOWER_THIRD.crawl : LOWER_THIRD.height}
+          />
+        </div>
+        {alert && (
+          <AlertStage
+            alert={alert}
+            height={crawling ? LOWER_THIRD.height - LOWER_THIRD.crawl : LOWER_THIRD.height}
+          />
+        )}
+      </div>
       {crawling && (
         <Crawl items={show.crawl} pass={show.crawlPass} onPassEnd={feedCrawl ? onPassEnd : undefined} />
       )}

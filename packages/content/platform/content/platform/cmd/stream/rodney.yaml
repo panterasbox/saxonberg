@@ -6,7 +6,7 @@ verbs: [rodney]
 category: stream
 controller: /platform/idea/cmd/stream/RodneyController
 opens_card: stream
-description: "Drive Rodney, your broadcast overlay: start, live, away for a reason, back, the agenda, marks and cuts, the crawl, the end"
+description: "Drive Rodney, your broadcast overlay: start, live, away for a reason, back, the agenda, marks and cuts, the crawl, alerts, the end"
 help: |
   Drive Rodney — the overlay your broadcast presents. The stream is yours:
   it lives on your character, survives a server restart, and nothing
@@ -42,6 +42,8 @@ examples:
     note: Mark a clippable moment in the broadcast log, labelled
   - cmd: rodney ticker Free pizza in the lounge until 9
     note: Put your own line on the crawl
+  - cmd: rodney alert sub --unlinked
+    note: Play a rehearsal of the basic sub alert
 validators:
   - /lib/command/validators/requiresProgram
 fallthrough: true
@@ -187,6 +189,41 @@ subcommands:
         type: boolean
         field: clear
         description: "Take your own and preset lines off the crawl"
+  alert:
+    controller: /platform/idea/cmd/stream/RodneyAlertController
+    description: "Play a rehearsal alert (`rodney alert sub`, `--unlinked` for the basic one), or hold alerts (`--off`) and play them again (`--on`)"
+    help: |
+      Platform events — a sub, a gift, bits, a raid, a membership, a
+      Super Chat — and the game's own news — a first arrival, a court
+      verdict, a tip to you — play as alerts in the lower third, one at a
+      time and in order, then the rotation resumes.
+
+      `rodney alert <kind>` plays a rehearsal of one, named *Rehearsal*
+      where the name goes: sub, gift, bits, raid, member, superchat,
+      arrival, verdict, tip. `--unlinked` plays the basic alert an
+      unlinked supporter gets — the mark in outline and the door.
+
+      `rodney alert --off` holds alerts: they queue and nothing plays.
+      `rodney alert --on` plays what waited and lets the rest through.
+      Alerts are on by default, and a hold ends at `rodney off`.
+    args:
+      # Optional, so `--off` and `--on` bind alone.
+      - name: kind
+        type: string
+        required: false
+    options:
+      unlinked:
+        type: boolean
+        field: unlinked
+        description: "Rehearse the basic alert an unlinked supporter gets"
+      "off":
+        type: boolean
+        field: hold
+        description: "Hold alerts — they queue until `rodney alert --on`"
+      "on":
+        type: boolean
+        field: resume
+        description: "Play held alerts, and let the rest through"
   token:
     controller: /platform/idea/cmd/stream/RodneyTokenController
     description: "Issue (or rotate) your overlay token, shown once; `--control` for the Stream Deck's"
