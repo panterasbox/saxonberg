@@ -10,7 +10,21 @@ dose, one sex vocabulary, another kind pass on the four ceilings. The reuse ledg
 Run scripts from `packages/server` with `env -u NODE_OPTIONS -u VSCODE_INSPECTOR_OPTIONS`. The shell is zsh:
 wrap multi-word greps in `bash -c '…'` (an unquoted `$list` does not word-split).
 
-## ⛔ Product gaps (P16) — for the owner before `/build`
+## ✅ Product gaps (P16) — RULED 2026-12-06
+
+- **G1 → the wiki is out.** Wiki namespaces stay flat. `lint:folders` does not count `content/wiki/`, and says so in its
+  report line. A wiki-organization pass → wiki-content-slate.
+- **G2 → Terminus is placeholder: the build decides.** The owner: *"terminus is all placeholder content so do whatever
+  you want with it."* So there is **no exemption rule**. W4 groups the 28 zone rows into districts named from the
+  zones' own addresses or roles: the two ships' zones under one folder, the rest by street or quarter. It moves each
+  place with its zone. Every citer is rewritten, the paths reset at deploy (D11), and the cap arm is hard everywhere.
+- **G3** stands as written: W2 measures, and no ruling is needed unless titles repeat.
+- **`media_assets`** (R-risk resolved at plan time): its `sourcePath` is provenance only. The illustration joins on
+  `key`, the S3 key on the row's `illustration`, so a moved row keeps its picture. The stale `sourcePath` on old asset
+  rows is recorded, not rewritten (no migration code, P22); nothing in `src/` or `scripts/` reads `MediaAsset.sourcePath`
+  (grep, 2026-12-06).
+
+## (as returned by the planner)
 
 Three things the requirements' surface does not decide. The plan does not decide them; each has a marked place
 in the waves where its ruling lands, and the rest of the build does not wait on them.
