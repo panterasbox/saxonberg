@@ -133,6 +133,33 @@ dangles, nothing needs declaring, and adding a collection needs no change.
   - the nightly wipe left banking's in-memory balances stale, so after any wipe the treasury could not pay a newcomer's
     Arrival Note. That is a bug in the wipe, independent of backups.
 
+### The Archivist and the key (the owner, 2026-12-06)
+
+The constitution (law pack, MR !789: VI.2, VI.5) sets the frame. The record is *"kept in more hands than one, and no one
+may alter or erase it alone"*; integrity rests on construction, never on a keeper. The office lives in statute
+(docs/compact/governance/draft-constitution.md; docs/compact/papers/record.md).
+
+- **The Archivist is a statute office** (the Archive statute), **appointed by the PM**. Custody only: it keeps the
+  copies and its share of the key, makes the nightly copy, runs the drills and publishes `archive log`. It never
+  authors and **never restores**. A restore is an executive act, on the record.
+- **Two hands, both prescribed by law: the PM and the Archivist.** No other holder exists; there is no "operator"
+  office. *"Theres the PM via the constitution and now the Archivist via statute but tahts it."*
+- **The copy key is split in two, PM and Archivist**, and opening a copy takes both shares. So every restore has two
+  hands: the PM acts, with the Archivist's share.
+- **The two seats are held by different people** once the Archivist seat is filled; the PM may not also hold it.
+- **A vacant seat's duties rest with its appointing authority.** While the Archivist seat is vacant, the PM holds its
+  duties and its share. `archive log` shows the seat as **vacant** and both shares with one office, in plain sight,
+  until the PM appoints. Appointing moves the share; the copies, the key and the code don't change.
+- ⭐⭐ **The founder is the PM, and that is the only rule that touches the founder.** No founder default, interim or
+  carve-out anywhere. The owner: *"I dont want you writing in anything for the founder. the foudner is the PM that's
+  the only rule the founder should touch anywhere."* (Standing earned in the houses comes later, on terms with the
+  legislature.)
+- ⭐ **This removes the shipped founder default from every office** (owner: *"yes fix the founder default
+  everywhere"*). Today governance.md says *"a vacated seat reverts to the founder"*, and the appointing-authority check
+  (employment.md) passes the founder for every `office` principal. Both become the general rule: **the founder holds
+  the PM's seat; every other vacant seat's duties rest with its appointing authority.** This lands in the archive build
+  and is a shared mechanism, so the plan owes a census of every office check and every reader of "the founder default".
+
 ## 3. A fresh start with carry-over: close the books, open new ones
 
 The owner's *"wipe everything else but don't rob people of their capital or labor"*, and later the 1.0 *"total wipe with
