@@ -39,7 +39,7 @@ import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import FolderZone from '@saxonberg/server/mud/platform/idea/zone/FolderZone';
 import type { ParcelOwner } from '@saxonberg/server/mud/lib/parcel/ParcelRecord';
-import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
+import { makeStuffAtPath, asSystem } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import {
   installBankingHarness,
   teardownBankingHarness,
@@ -158,11 +158,11 @@ async function mint(account: string, units: number): Promise<void> {
  */
 async function memos(account: string): Promise<string[]> {
   const reader = account === POWER_ACCT ? 'book' : 'statement';
-  const rows = (await BankingApi.entriesFor(account)).filter((e) => e.kind !== 'mint');
+  const rows = (await asSystem(() => BankingApi.entriesFor(account))).filter((e) => e.kind !== 'mint');
   return Promise.all(rows.map((e) => e.memoFor(account, reader)));
 }
 
-const balance = (account: string): number => BankingApi.balanceOf(account).minor;
+const balance = (account: string): number => asSystem(() => BankingApi.balanceOf(account)).minor;
 
 function reading(path: string, rate: number, payee: 'pen' | 'beyond', label: string): SourceReading {
   return { path, outputW: 0, rate, payee: { kind: payee }, capacityW: null, label, handle: label };
@@ -284,7 +284,7 @@ describe('⭐ arrears (D11, D12) — nothing is ever taken', () => {
     expect(await memos(POWER_ACCT)).toEqual([]);
     expect(await ContractApi.arrearsOwed(ALICE, STORE)).toMatchObject({ contractId: expect.any(String), owedMinor: 6 });
     expect(l.premisesLoads()[0]!.arrears).toBe(true);
-    const owed = (await ContractApi.instrumentsOf(ALICE)).filter((i) => i.role === 'owes');
+    const owed = (await asSystem(() => ContractApi.instrumentsOf(ALICE))).filter((i) => i.role === 'owes');
     expect(owed.map((i) => i.words)).toEqual(['arrears: the general store, 0.06']);
   });
 
@@ -295,7 +295,7 @@ describe('⭐ arrears (D11, D12) — nothing is ever taken', () => {
     await l.settleIfDue(MIDNIGHT);
     expect(l.premisesLoads()[0]!.arrears).toBe(true);
     // The receivable on the utility's side, in the same words.
-    const held = (await ContractApi.instrumentsOf(u.getAccountPath())).filter((i) => i.role === 'holds');
+    const held = (await asSystem(() => ContractApi.instrumentsOf(u.getAccountPath()))).filter((i) => i.role === 'holds');
     expect(held.map((i) => i.words)).toEqual(['arrears: the general store, 0.06']);
 
     await mint(ALICE_ACCT, 10);
@@ -348,7 +348,7 @@ describe('⭐ a credit the utility cannot cover — arrears the other way', () =
       owedMinor: 4,
     });
     // The holder holds the paper, in the same words.
-    const held = (await ContractApi.instrumentsOf(ALICE)).filter((i) => i.role === 'holds');
+    const held = (await asSystem(() => ContractApi.instrumentsOf(ALICE))).filter((i) => i.role === 'holds');
     expect(held.map((i) => i.words)).toEqual(['arrears: the general store, 0.04']);
     // ⭐ Nothing money-shaped is on the book.
     expect(Object.keys(l.bookOf(STORE)!.toData())).not.toContain('creditCarriedMinor');
@@ -400,7 +400,7 @@ describe('⭐ per trunk: sources and the intertie', () => {
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supplyBefore - 88);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
     // The import and the source's pay read as the utility's line on its P&L.
-    expect((await BankingApi.profitAndLoss(POWER_ACCT)).lines.utility).toBe(-88 - 30);
+    expect((await asSystem(() => BankingApi.profitAndLoss(POWER_ACCT))).lines.utility).toBe(-88 - 30);
   });
 });
 

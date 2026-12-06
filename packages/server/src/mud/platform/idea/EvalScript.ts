@@ -18,7 +18,15 @@
  * Not the security boundary — that is `@CallSecurity` on whatever the
  * eval'd code touches, so binding an Api exposes exactly what its own
  * per-static gates allow and nothing more — but the moat that keeps
- * `process` / `require` / `globalThis` unreachable.
+ * `process` / `require` / `globalThis` out of the code's own scope.
+ *
+ * ⚠⚠ **The moat is not a wall (privacy-holes D90).** Every host function
+ * the sandbox binds (a facade static, a method on `self`) has this realm's
+ * `Function` as its constructor, and `Function('return process')()` from
+ * there reaches the host — the documented weakness of Node's `vm`. So the
+ * caller-identity gates (D14, W0b) hold against eval'd code that plays by
+ * the surface, and eval stays a code-trusted verb, open only to those who
+ * already author the TypeScript. `isolated-vm` (below) is what closes it.
  *
  * ⛔ **`@TestOnly` statics are bound as STUBS that name their door.**
  * `WorldClockApi.advance` and every `TestHarnessApi` static throw, from
@@ -51,8 +59,12 @@ import { ScriptApi, type CompiledSandbox } from '../../api/script';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { SecurityApi } from '../../api/security';
 import { MudlogApi } from '../../api/mudlog';
+import { ProxyApi } from '../../api/proxy';
+import { ExecutionContextApi } from '../../api/execution-context';
 import { Mml } from '../../api/mml';
 import type { FieldMeta } from '../../lib/mixin';
+import { CallSecurity } from '../../lib/security/decorators';
+import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 
 /** A rejection the eval'd code did not hold, caught by the net. */
 export interface EvalLateError {
@@ -76,6 +88,12 @@ interface EvalRun {
   /** Wall-clock ms past which every facade call refuses. */
   deadline: number;
   budget: number;
+  /** The script the code runs as — a closure it hands out re-enters it. */
+  host: EvalScript;
+  /** Each function the code handed out → its one wrapper. */
+  wrapped: WeakMap<(...a: unknown[]) => unknown, (...a: unknown[]) => unknown>;
+  /** The facades this run built — passed back as themselves. */
+  facades: WeakSet<object>;
 }
 
 const STATIC_SKIP = new Set(['length', 'name', 'prototype']);
@@ -88,6 +106,131 @@ const STATIC_SKIP = new Set(['length', 'name', 'prototype']);
  */
 function apiName(cls: object): string {
   return ((cls as { name?: string }).name ?? '').replace(/^_+/, '');
+}
+
+/**
+ * ⭐⭐ **A closure the code hands to an Api still runs as the script**
+ * (privacy-holes W0b, D90). An Api may call a closure later from its OWN
+ * root (`ScheduleApi.schedule`, `WorldClockApi.after`, an event listener,
+ * `SandboxApi.runGoverned`) or now from its own frame (`outsideCloneTree`);
+ * either way the code inside would have that Api — or nobody — as its
+ * caller, and pass `ApiOnly` and `PersistApi`'s policy as the Api tier. So
+ * EVERY function the code can hand over is replaced by one that runs it
+ * inside `host.enterSandbox`: an argument that is one, and every function
+ * reachable from an argument the code built — in an array, nested at any
+ * depth, under a non-enumerable or symbol key, on its prototype chain, or
+ * behind a getter (read NOW, inside the script's frame). Such a value
+ * reaches the Api as a fresh host copy, so nothing the code keeps a hand
+ * on can swap a function in later; a thenable reaches it as a host promise
+ * whose `then` runs as the script. What passes as ITSELF: a Stuff (a proxy
+ * `ProxyApi` made — unforgeable), the run's own facades, and an engine
+ * object (a host class instance) holding no function of the script's.
+ * `Proxy` is not bound in the sandbox (`buildSandbox`), so the code cannot
+ * build an object that lies about its keys or prototype.
+ */
+function sandboxedArg(arg: unknown, run: EvalRun, depth = 0, seen = new Map<object, unknown>()): unknown {
+  if (typeof arg === 'function') return sandboxedFn(arg as (...a: unknown[]) => unknown, run);
+  if (arg === null || typeof arg !== 'object') return arg;
+  if (ProxyApi.identityOf(arg) !== arg || run.facades.has(arg)) return arg;
+  const done = seen.get(arg);
+  if (done !== undefined) return done;
+  if (depth > MAX_ARG_DEPTH) {
+    throw new TypeError(`eval: an argument nested deeper than ${MAX_ARG_DEPTH} levels cannot be passed to the world`);
+  }
+  if (typeof (arg as { then?: unknown }).then === 'function') {
+    // A thenable — the code's or a host promise it gave an own `then`:
+    // the Api awaits a host promise. Resolving it with the thenable queues
+    // the `then` call NOW, so it runs in the script's frame.
+    const held = new Promise<unknown>((resolve) => resolve(arg));
+    seen.set(arg, held);
+    return held;
+  }
+  if (isEngineObject(arg)) {
+    for (const key of Reflect.ownKeys(arg)) {
+      const d = Object.getOwnPropertyDescriptor(arg, key);
+      if (d !== undefined && (isScriptFunction(d.get) || isScriptFunction(d.set) || isScriptFunction(d.value))) {
+        throw new TypeError('eval: an engine object carrying a function of the script cannot be passed to the world');
+      }
+    }
+    return arg;
+  }
+  const tag = Object.prototype.toString.call(arg);
+  if (tag === '[object Date]') return new Date(Date.prototype.getTime.call(arg));
+  if (tag === '[object RegExp]') return new RegExp((arg as RegExp).source, (arg as RegExp).flags);
+  if (tag === '[object Map]') {
+    const out = new Map<unknown, unknown>();
+    seen.set(arg, out);
+    Map.prototype.forEach.call(arg, (v: unknown, k: unknown) => {
+      out.set(sandboxedArg(k, run, depth + 1, seen), sandboxedArg(v, run, depth + 1, seen));
+    });
+    return out;
+  }
+  if (tag === '[object Set]') {
+    const out = new Set<unknown>();
+    seen.set(arg, out);
+    Set.prototype.forEach.call(arg, (v: unknown) => out.add(sandboxedArg(v, run, depth + 1, seen)));
+    return out;
+  }
+  if (ArrayBuffer.isView(arg) || arg instanceof ArrayBuffer) return arg;
+  const out = (Array.isArray(arg) ? [] : {}) as Record<PropertyKey, unknown>;
+  seen.set(arg, out);
+  // Own keys first, then each prototype the code built (never a realm's
+  // `Object.prototype` / `Array.prototype`, whose members are native).
+  for (let level: object | null = arg; level !== null; level = Object.getPrototypeOf(level) as object | null) {
+    if (level !== arg && (Object.getPrototypeOf(level) === null || Array.isArray(level))) break;
+    for (const key of Reflect.ownKeys(level)) {
+      if (Object.prototype.hasOwnProperty.call(out, key)) continue;
+      if (Array.isArray(out) && key === 'length') continue;
+      out[key] = sandboxedArg(Reflect.get(arg, key), run, depth + 1, seen);
+    }
+  }
+  return out;
+}
+
+/** How deep an argument the code built may nest before it is refused. */
+const MAX_ARG_DEPTH = 8;
+
+/**
+ * An object the ENGINE made — a host class instance (a record, a value
+ * object, a host promise or collection): its chain ends at this realm's
+ * `Object.prototype` and it is not a plain object or array.
+ */
+function isEngineObject(o: object): boolean {
+  const proto = Object.getPrototypeOf(o) as object | null;
+  if (proto === null || proto === Object.prototype || proto === Array.prototype) return false;
+  let end: object = proto;
+  for (let next = Object.getPrototypeOf(end) as object | null; next !== null; next = Object.getPrototypeOf(end) as object | null) {
+    end = next;
+  }
+  return end === Object.prototype;
+}
+
+/** A function compiled inside the sandbox — its realm's `Function.prototype` is not this one's. */
+function isScriptFunction(v: unknown): boolean {
+  return typeof v === 'function' && !(v instanceof Function);
+}
+
+/**
+ * `fn`, run inside the script's frame whenever and by whomever it is
+ * called. One wrapper per function per run, so a listener handed to `on`
+ * is the same one handed to `off`.
+ */
+function sandboxedFn(
+  fn: (...a: unknown[]) => unknown,
+  run: EvalRun,
+): (...a: unknown[]) => unknown {
+  const known = run.wrapped.get(fn);
+  if (known !== undefined) return known;
+  const host = run.host;
+  const self = ProxyApi.identityOf(host);
+  const wrapper = function (this: unknown, ...a: unknown[]): unknown {
+    // Already the script's own frame (the code called a wrapper it was
+    // handed back): run it as is — the script may not enter itself.
+    if (ProxyApi.identityOf(ExecutionContextApi.getCurrentTarget()) === self) return fn.apply(this, a);
+    return host.enterSandbox(() => fn.apply(this, a));
+  };
+  run.wrapped.set(fn, wrapper);
+  return wrapper;
 }
 
 /**
@@ -112,7 +255,7 @@ function observed(
           `${api}.${name} refused past the deadline`,
       );
     }
-    const out = fn(...args);
+    const out = fn(...args.map((a) => sandboxedArg(a, run)));
     const then = (out as { then?: unknown } | null)?.then;
     if (out !== null && typeof then === 'function') {
       (out as Promise<unknown>).then(undefined, (err: unknown) => {
@@ -171,7 +314,9 @@ function facadeOf(cls: object, run: EvalRun): Readonly<Record<string, unknown>> 
       out[name] = d.value;
     }
   }
-  return Object.freeze(out);
+  const facade = Object.freeze(out);
+  run.facades.add(facade);
+  return facade;
 }
 
 /**
@@ -188,6 +333,9 @@ function buildSandbox(receiver: Stuff, run: EvalRun): Record<string, unknown> {
     if (name) sandbox[name] = facadeOf(cls, run);
   }
   sandbox.console = console;
+  // ⭐ No `Proxy` (D90): an object that lies about its keys or prototype
+  // could hand the world a function `sandboxedArg` never saw.
+  sandbox.Proxy = undefined;
   // The eval'd script's `this` binding — the `--on` target (or the
   // avatar by default). Exposed both as a bare `this` (via the outer
   // wrapper's `.call`) and as a named binding.
@@ -228,6 +376,28 @@ export default class EvalScript extends Idea {
 
   public getCode(): string {
     return this.code;
+  }
+
+  /**
+   * ⭐⭐ **The eval'd code runs as THIS script** (privacy-holes D14). The
+   * sandbox runner calls this around the vm run, so every call the code
+   * makes — an Api static, a method on a Stuff it holds, a record's own
+   * `find` — arrives with this `EvalScript` as its caller. Without it the
+   * caller was the runner, `ScriptLogic`, a logic singleton, and every
+   * `ApiOnly` gate (and `SecurityPolicies.ApiOnly`'s `asWorld`) admitted
+   * eval'd code as if it were the Api tier. It only ever DEMOTES: the
+   * script's own identity is the least the engine knows.
+   *
+   * ⭐ Callable by whatever runs the code or one of its closures — the
+   * runner, and any Api, registry or root that later calls a closure the
+   * code handed out (W0b; see `sandboxedArg`) — so it refuses only the
+   * script itself (eval'd code gains nothing by calling it). What the
+   * script's identity admits is `ScriptApi.compileSandboxed` /
+   * `runSandboxed`, whose code arrives as the script in turn.
+   */
+  @CallSecurity(SecurityPolicies.Not(SecurityPolicies.FromModule('/platform/idea/EvalScript')))
+  public enterSandbox<T>(run: () => T): T {
+    return run();
   }
 
   /**
@@ -278,9 +448,13 @@ export default class EvalScript extends Idea {
       label: `eval at ${this.getTemplatePath() ?? '?'}`,
       deadline: Date.now() + budget,
       budget,
+      host: this,
+      wrapped: new WeakMap(),
+      facades: new WeakSet(),
     };
     try {
       const value = await ScriptApi.runSandboxed(
+        this,
         this._compiled,
         buildSandbox(receiver, run),
         { timeoutMs: budget },

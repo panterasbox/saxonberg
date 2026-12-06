@@ -17,6 +17,7 @@ import { AppSettingKeys } from "../../../lib/config/AppSettings";
 import { StuffApi } from "../../../api/stuff";
 import EvalScript from "../EvalScript";
 import { Interpreter } from "../../../lib/script/Interpreter";
+import { AccessApi } from "../../../api/access";
 import { Refusal } from "../../../lib/errors";
 import type {
   ResourceLimits,
@@ -452,6 +453,9 @@ async function resolveScriptImpl(
   path: string,
   actor: Stuff & CommandGiver,
 ): Promise<Script | null> {
+  // ⭐ The cache is shared across readers, so the read rule is asked BEFORE
+  // it (privacy-holes D3): a script somebody else cached is still theirs.
+  if (!(await AccessApi.mayRead(path))) throw new Refusal('document-read-denied', { path });
   const cached = RESOLVE_CACHE.get(path);
   if (cached) return cached;
   const source = await readScriptSource(path);
@@ -615,6 +619,7 @@ export class ScriptLogic extends ApiLogic {
   /** See {@link ScriptApi.runSandboxed}. */
   @CallSecurity(ScriptApiCallers)
   public async runSandboxed(
+    host: EvalScript,
     compiled: CompiledSandbox,
     sandbox: Record<string, unknown>,
     opts?: { timeoutMs?: number },
@@ -631,9 +636,14 @@ export class ScriptLogic extends ApiLogic {
     let result: unknown;
     try {
       // Unbox — see `compileSandboxed`; nothing else mints a CompiledSandbox.
-      result = (compiled as unknown as VmScript).runInContext(
-        createContext(sandbox),
-        { timeout: budget },
+      // ⭐ Inside the script's own frame (privacy-holes D14): every call
+      // the code makes — and every continuation it awaits — has the
+      // EvalScript as its caller, never this singleton.
+      result = host.enterSandbox(() =>
+        (compiled as unknown as VmScript).runInContext(
+          createContext(sandbox),
+          { timeout: budget },
+        ),
       );
     } catch (err) {
       throw timedOut(err, budget) ?? err;

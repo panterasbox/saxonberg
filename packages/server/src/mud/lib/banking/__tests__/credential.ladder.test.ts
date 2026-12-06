@@ -26,6 +26,7 @@ import type { Stuff } from "../../stuff/Stuff";
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import {
@@ -93,12 +94,12 @@ describe("Credential risk ladder", () => {
     await asOwner(alice, () =>
       BankingApi.settle(charge(50), { kind: "credential" })
     );
-    expect(BankingApi.balanceOf(accountId).minor).toBe(950);
+    expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(950);
 
     await expect(
       asOwner(alice, () => BankingApi.settle(charge(150), { kind: "credential" }))
     ).rejects.toThrow(/cap|declined/);
-    expect(BankingApi.balanceOf(accountId).minor).toBe(950); // unchanged
+    expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(950); // unchanged
   });
 
   it("freeze revokes the card without touching the balance; reissue works", async () => {
@@ -107,18 +108,18 @@ describe("Credential risk ladder", () => {
     await asOwner(alice, () =>
       BankingApi.settle(charge(100), { kind: "credential" })
     );
-    expect(BankingApi.balanceOf(accountId).minor).toBe(900);
+    expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(900);
 
     // report-lost → frozen; the account/balance are untouched
     card.getCredential("payment")!.setFrozen(true);
     expect(card.getCredential("payment")!.isFrozen()).toBe(true);
-    expect(BankingApi.balanceOf(accountId).minor).toBe(900);
+    expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(900);
 
     // a frozen card can no longer spend (no usable credential reachable)
     await expect(
       asOwner(alice, () => BankingApi.settle(charge(50), { kind: "credential" }))
     ).rejects.toThrow();
-    expect(BankingApi.balanceOf(accountId).minor).toBe(900);
+    expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(900);
 
     // reissue a fresh card for the same account → spends again
     vi.spyOn(StuffApi, "clone").mockImplementation((async () => {
@@ -128,7 +129,7 @@ describe("Credential risk ladder", () => {
     await asOwner(alice, () =>
       BankingApi.settle(charge(50), { kind: "credential" })
     );
-    expect(BankingApi.balanceOf(accountId).minor).toBe(850);
+    expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(850);
   });
 
   it("the person holds the payment link as their own state; a card is the carryable one (the Exchange build)", () => {

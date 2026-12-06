@@ -9,6 +9,7 @@
  */
 
 import "../../../../../test-bootstrap";
+import { asSystem } from '../../../../lib/security/__tests__/test-setup';
 import { spySaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ConsumerApi } from '../../../../api/consumer';
@@ -64,7 +65,7 @@ describe('ConsumerApi.standingOf (the projection)', () => {
   it('multiplies positive renown by participation', async () => {
     vi.spyOn(RenownApi, 'renownOf').mockReturnValue(2);
     await seedParticipation(S, 10);
-    const st = ConsumerApi.standingOf(S);
+    const st = asSystem(() => ConsumerApi.standingOf(S));
     expect(st.scalar).toBe(20);
     expect(st.stock).toBe('consumer');
     expect(st.band.name).toBe('established'); // 20 ≥ established(20)
@@ -73,14 +74,14 @@ describe('ConsumerApi.standingOf (the projection)', () => {
   it('clamps net-negative renown to the participation-independent floor', async () => {
     vi.spyOn(RenownApi, 'renownOf').mockReturnValue(-5);
     await seedParticipation(S, 1000); // lots of participation...
-    const st = ConsumerApi.standingOf(S);
+    const st = asSystem(() => ConsumerApi.standingOf(S));
     expect(st.scalar).toBe(0); // ...but max(0, -5) × 1000 = 0
     expect(st.band.name).toBe('dormant');
   });
 
   it('is zero with no participation regardless of renown', async () => {
     vi.spyOn(RenownApi, 'renownOf').mockReturnValue(50);
-    const st = ConsumerApi.standingOf(S); // no participation seeded → 0
+    const st = asSystem(() => ConsumerApi.standingOf(S)); // no participation seeded → 0
     expect(st.scalar).toBe(0);
     expect(st.stock).toBe('consumer');
   });

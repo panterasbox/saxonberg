@@ -23,6 +23,7 @@ import type { Stuff } from "../../stuff/Stuff";
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import {
@@ -133,12 +134,12 @@ describe("Custodial ops — open / deposit / withdraw (AC#4, AC#5)", () => {
 
     // After deposit: vault 100, balance 100 — 1:1.
     expect(bank.getTillLiquidity().minor).toBe(10000); // 100 one-zorkmid coins, in hundredths
-    expect(BankingApi.balanceOf(accountId).minor).toBe(10000); // 100 one-zorkmid coins, in hundredths
+    expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(10000); // 100 one-zorkmid coins, in hundredths
 
     await asOwner(alice, () => bank.withdraw(BankingApi.money(100)));
     // After withdraw: vault 0, balance 0 — 1:1, coin back with alice.
     expect(bank.getTillLiquidity().minor).toBe(0);
-    expect(BankingApi.balanceOf(accountId).minor).toBe(0);
+    expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(0);
     const aliceCoins = (alice as Stuff & Container).getContents().filter(
       (s) => s instanceof Coin
     );
@@ -168,7 +169,7 @@ describe("Custodial ops — open / deposit / withdraw (AC#4, AC#5)", () => {
       return id;
     });
 
-    expect(BankingApi.balanceOf(accountId).minor).toBe(7000);
+    expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(7000);
     expect(bank.getTillLiquidity().minor).toBe(7000); // 1:1 preserved
   });
 });

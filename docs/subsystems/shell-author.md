@@ -115,6 +115,22 @@ trivially escaping below the api layer.
   `isolated-vm` migration (or Node's AsyncContextFrame) is what would.
 - **The output cap** — each result line, error lines included, is cut
   at 16,384 characters with the true length named.
+- ⭐⭐ **The code runs as its script, and the gates see it** (privacy-holes,
+  2026-12). The runner runs the vm inside `EvalScript.enterSandbox`, and
+  the facade wraps every closure the code passes so it re-enters the
+  script whenever it is called — until then eval arrived as `ScriptLogic`
+  and passed every `ApiOnly` gate as the Api tier
+  ([call-security.md § `eval` runs as its script](./call-security.md)).
+  A wizard has **no read exemption**: another person's documents, money,
+  standing logs, chronicle, transcript, contracts and stakes refuse eval
+  exactly as they refuse a command; own reads answer.
+- ⛔ **`PersistApi` is closed to eval, reads and writes** (its class policy
+  refuses the `EvalScript` frame), and so is `row.constructor.find(…)` on a
+  record an Api handed back. No raw query reaches the database from eval.
+- ⭐ **A refusal is told in its row's words.** The per-target catch keeps a
+  `Refusal` and prints `CommandApi.wordReason(reason, facts)` for the giver
+  (*"You may read only your own accounts."*); a code no row words prints
+  `error: refused: <code>` as before — never silent.
 
 ### Singleton placement
 
@@ -167,3 +183,9 @@ cancellable, and stop a pure CPU loop after an `await`.
   `forceDestruct`
 - [call-security.md](./call-security.md) — `AdminOnly` policy stub
   and the force-bypass shape
+
+## History
+
+- **Privacy holes** (`6a8386634f..HEAD`, 2026-12) — eval runs as its
+  script (closures included), `PersistApi` closed to it, refusals worded
+  by their rows.

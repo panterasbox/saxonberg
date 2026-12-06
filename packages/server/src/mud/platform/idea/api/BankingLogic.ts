@@ -55,10 +55,11 @@ import { MixinApi } from "../../../api/mixin";
 import { MqlApi } from "../../../api/mql";
 import { StuffApi } from "../../../api/stuff";
 import { PlayerApi } from "../../../api/player";
+import { AccessApi } from "../../../api/access";
 import { ContractApi } from "../../../api/contract";
 import { TemplatePaths } from "../../../lib/paths";
 import { Property } from "../../../lib/stuff/Propertied";
-import type { Stuff } from "../../../lib/stuff/Stuff";
+import { Stuff } from "../../../lib/stuff/Stuff";
 import type { CommandGiver } from "../../../lib/command/CommandGiver";
 import type { Container } from "../../../lib/spatial/Container";
 import type { Containable } from "../../../lib/spatial/Containable";
@@ -168,6 +169,32 @@ function actingActorKey(): string {
 function partyOf(accountId: string): string {
   if (Account.isSentinel(accountId)) return "";
   return AccountBalance.cached().get(accountId)?.row?.owner ?? "";
+}
+
+/**
+ * ⭐⭐ **May whoever is acting read the books of `owners`?** (privacy-holes
+ * D6.) The owner themselves or the system (`AccessApi.isReader`), else —
+ * when an owner is a live organization — one of its people
+ * (`opensBooksTo`: a seat or the proprietor). Anyone else is refused
+ * `accounts-not-yours`, a line that never names whose account it is. An
+ * owner the index does not know (`''`) admits only the system.
+ */
+async function requireBooksReader(owners: readonly string[]): Promise<void> {
+  const known = owners.filter((o) => o !== "");
+  if (AccessApi.isReader(known)) return;
+  const actor = ExecutionContextApi.getActor();
+  if (actor instanceof Stuff) {
+    for (const owner of known) {
+      const live = StuffApi.findByIdentityPath(owner)[0];
+      if (live && MixinApi.isOrganization(live) && (await live.opensBooksTo(actor))) return;
+    }
+  }
+  throw new Refusal("accounts-not-yours");
+}
+
+/** The owner of `accountId` — the warmed index first, else its stored row. */
+async function ownerOfAccount(accountId: string): Promise<string> {
+  return partyOf(accountId) || ((await accountByIdImpl(accountId))?.owner ?? "");
 }
 
 /** Coin-shaped duck type — avoids importing the Coin class here. */
@@ -1143,10 +1170,10 @@ async function payTermsImpl(
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.payTerms: amount must be positive");
   }
+  // ⭐ The world's no, worded (privacy-holes Risk 2): a caller that may not
+  // read the payer's balance attempts the charge and is answered here.
   if (balanceMinor(shopAccountId) < amount.minor) {
-    throw new Error(
-      `BankingLogic.payTerms: the shop holds less than ${amount.render()}`,
-    );
+    throw new Refusal("insufficient-funds", { amount: amount.render() });
   }
   return postTransaction("payment", [
     {
@@ -2887,6 +2914,13 @@ export class BankingLogic extends ApiLogic {
   /** See {@link BankingApi.balanceOf}. Sync warm read. */
   @CallSecurity(BankingApiCallers)
   public balanceOf(accountId: string): Money {
+    // ⭐ A PERSON's balance is theirs (privacy-holes D7): stays sync, so it
+    // asks only the two sync legs. An institution's reads as before, and the
+    // account lookups (which account to pay) are untouched.
+    const owner = partyOf(accountId);
+    if (PlayerApi.isAvatarIdentityPath(owner)) {
+      AccessApi.requireReader([owner], "accounts-not-yours");
+    }
     return Money.of(balanceMinor(accountId), BankingApi.compactCurrency());
   }
 
@@ -2905,12 +2939,14 @@ export class BankingLogic extends ApiLogic {
   /** See {@link BankingApi.entriesFor}. */
   @CallSecurity(BankingApiCallers)
   public async entriesFor(accountId: string): Promise<LedgerEntry[]> {
+    await requireBooksReader([await ownerOfAccount(accountId)]);
     return entriesForImpl(accountId);
   }
 
   /** See {@link BankingApi.latestDayOf}. */
   @CallSecurity(BankingApiCallers)
   public async latestDayOf(accountId: string, category: PnlCategory): Promise<LedgerEntry[]> {
+    await requireBooksReader([await ownerOfAccount(accountId)]);
     return latestDayOfImpl(accountId, category);
   }
 
@@ -3327,6 +3363,7 @@ export class BankingLogic extends ApiLogic {
   /** See {@link BankingApi.profitAndLoss}. Categorized ledger read. */
   @CallSecurity(BankingApiCallers)
   public async profitAndLoss(accountId: string): Promise<ProfitAndLoss> {
+    await requireBooksReader([await ownerOfAccount(accountId)]);
     return profitAndLossImpl(accountId);
   }
 

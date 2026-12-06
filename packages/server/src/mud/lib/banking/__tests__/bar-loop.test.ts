@@ -25,6 +25,7 @@ import type { Stackable } from "../../stuff/Stackable";
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import {
@@ -100,7 +101,7 @@ describe("The bar money loop (end to end)", () => {
       BankingApi.issueCash(patron as never, Money.of(300, BankingApi.compactCurrency()))
     )) as Stuff & Stackable;
     await asOwner(patron, () => bank.deposit(cash));
-    expect(BankingApi.balanceOf(patronAcct).minor).toBe(300);
+    expect(asSystem(() => BankingApi.balanceOf(patronAcct)).minor).toBe(300);
 
     // 2. buy a drink — a presented Charge settled from the implant/card
     const drink: Charge = {
@@ -111,8 +112,8 @@ describe("The bar money loop (end to end)", () => {
       category: "sales",
     };
     await asOwner(patron, () => BankingApi.settle(drink, { kind: "credential" }));
-    expect(BankingApi.balanceOf(patronAcct).minor).toBe(240);
-    expect(BankingApi.balanceOf(barAcct).minor).toBe(60);
+    expect(asSystem(() => BankingApi.balanceOf(patronAcct)).minor).toBe(240);
+    expect(asSystem(() => BankingApi.balanceOf(barAcct)).minor).toBe(60);
 
     // 3. a wage that exceeds the takings is REFUSED (economic bootstrap D3:
     //    the floor) — the house borrows or the proprietor reads why; it
@@ -121,12 +122,12 @@ describe("The bar money loop (end to end)", () => {
     await expect(
       BankingApi.payWage(barAcct, "/platform/agent/Avatar/wenna", Money.of(150, BankingApi.compactCurrency())),
     ).rejects.toThrow(/holds less than/);
-    expect(BankingApi.balanceOf(barAcct).minor).toBe(60);
+    expect(asSystem(() => BankingApi.balanceOf(barAcct)).minor).toBe(60);
     // …a wage within the takings posts.
     await BankingApi.payWage(barAcct, "/platform/agent/Avatar/wenna", Money.of(50, BankingApi.compactCurrency()));
 
     // 4. the P&L shows the lines
-    const pnl = await BankingApi.profitAndLoss(barAcct);
+    const pnl = await asSystem(() => BankingApi.profitAndLoss(barAcct));
     expect(pnl.lines.sales).toBe(60);
     expect(pnl.lines.wages).toBe(-50);
     expect(pnl.balance).toBe(10);

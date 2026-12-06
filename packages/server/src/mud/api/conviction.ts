@@ -132,7 +132,9 @@ export class ConvictionApi {
    * with its derived conviction at `now` — empty when it holds none. A
    * held position is an open vote (conviction voting is continuous: a
    * stake stands until it is dropped), so this is the read that says
-   * whether a person has one open (front-page-sources D4/D5).
+   * whether a person has one open (front-page-sources D4/D5). ⚠ Answers
+   * only the holder and the system; anyone else is refused
+   * `standing-not-yours` (privacy-holes D6).
    */
   public static async positionsOf(
     subject: string,

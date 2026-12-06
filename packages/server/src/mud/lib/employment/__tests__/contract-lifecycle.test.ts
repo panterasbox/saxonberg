@@ -27,6 +27,7 @@ import type { Stuff } from "../../stuff/Stuff";
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import {
@@ -92,7 +93,7 @@ async function as<T>(who: Stuff, fn: () => Promise<T>): Promise<T> {
 
 async function balanceOfKey(key: string): Promise<number> {
   const acct = await BankingApi.primaryAccountIdOf(key);
-  return acct ? BankingApi.balanceOf(acct).minor : 0;
+  return acct ? asSystem(() => BankingApi.balanceOf(acct)).minor : 0;
 }
 
 describe("contract lifecycle", () => {
@@ -172,13 +173,13 @@ describe("contract lifecycle", () => {
   it("happy path: post → claim → deliver → complete settles (never ambiently)", async () => {
     const id = await postAndClaim();
     // Exclusive: escrow held at claim.
-    expect(BankingApi.balanceOf(issuerAcct).minor).toBe(100 - REWARD);
+    expect(asSystem(() => BankingApi.balanceOf(issuerAcct)).minor).toBe(100 - REWARD);
     expect(BankingApi.escrowBalanceOf(id).minor).toBe(REWARD);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
 
     deliver();
     // NOTHING settles on the move itself — no ambient detection.
-    const mid = await ContractApi.contractById(id);
+    const mid = await asSystem(() => ContractApi.contractById(id));
     expect(mid?.state).toBe("claimed");
     expect(await balanceOfKey(COURIER)).toBe(0);
 
@@ -193,10 +194,10 @@ describe("contract lifecycle", () => {
     expect(escrowRow).toBeUndefined();
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
 
-    const record = await ContractApi.contractById(id);
+    const record = await asSystem(() => ContractApi.contractById(id));
     expect(record?.state).toBe("settled");
     expect(record?.settledBy).toBe(COURIER);
-    const events = await ContractApi.eventsFor(id);
+    const events = await asSystem(() => ContractApi.eventsFor(id));
     const settled = events.find((e) => e.event === "settled");
     expect(settled?.actor).toBe(COURIER);
     expect(settled?.txId).toMatch(/^tx-/);
@@ -210,7 +211,7 @@ describe("contract lifecycle", () => {
     expect(sealed).toEqual({ ok: true });
     // No money moved, no state transition at the capture beat.
     expect(BankingApi.escrowBalanceOf(id).minor).toBe(REWARD);
-    expect((await ContractApi.contractById(id))?.state).toBe("claimed");
+    expect((await asSystem(() => ContractApi.contractById(id)))?.state).toBe("claimed");
 
     // State drifts: the recipient takes the crate inside.
     ContainmentApi.move(crate, warehouse);
@@ -309,9 +310,9 @@ describe("contract lifecycle", () => {
     expect(open).toHaveLength(1);
     expect(open[0]?.state).toBe("open");
     expect(open[0]?.claimant).toBe("");
-    expect(BankingApi.balanceOf(issuerAcct).minor).toBe(100);
+    expect(asSystem(() => BankingApi.balanceOf(issuerAcct)).minor).toBe(100);
     expect(BankingApi.escrowBalanceOf(id).minor).toBe(0);
-    const events = (await ContractApi.eventsFor(id)).map((e) => e.event);
+    const events = (await asSystem(() => ContractApi.eventsFor(id))).map((e) => e.event);
     expect(events).toContain("breached");
     expect(events).toContain("released-back");
     // What the issuer thinks is *The Broken Promise*'s reading — a roster's, not this code's.
@@ -324,8 +325,8 @@ describe("contract lifecycle", () => {
     expect(await as(courier, () => ContractApi.abandon(id))).toEqual({
       ok: true,
     });
-    expect(BankingApi.balanceOf(issuerAcct).minor).toBe(100);
-    expect((await ContractApi.contractById(id))?.state).toBe("open");
+    expect(asSystem(() => BankingApi.balanceOf(issuerAcct)).minor).toBe(100);
+    expect((await asSystem(() => ContractApi.contractById(id)))?.state).toBe("open");
     expect(issuer.regardFor(courier)).toBe(0);
     // The gig reopened — another courier can claim it (escrow re-held).
     expect(await as(rival, () => ContractApi.claim(id))).toEqual({ ok: true });
@@ -337,14 +338,14 @@ describe("contract lifecycle", () => {
       ContractApi.post(spec({ claimMode: "open-bounty", expiresGameHours: 2 })),
     );
     const id = posted.ok ? posted.contractId : "";
-    expect(BankingApi.balanceOf(issuerAcct).minor).toBe(100 - REWARD);
+    expect(asSystem(() => BankingApi.balanceOf(issuerAcct)).minor).toBe(100 - REWARD);
     gameNow += 3 * HOUR;
     expect(await ContractApi.openGigsOn(BOARD)).toHaveLength(0);
-    const record = await ContractApi.contractById(id);
+    const record = await asSystem(() => ContractApi.contractById(id));
     expect(record?.state).toBe("expired");
-    expect(BankingApi.balanceOf(issuerAcct).minor).toBe(100);
+    expect(asSystem(() => BankingApi.balanceOf(issuerAcct)).minor).toBe(100);
     expect(
-      (await ContractApi.eventsFor(id)).map((e) => e.event),
+      (await asSystem(() => ContractApi.eventsFor(id))).map((e) => e.event),
     ).toContain("reverted");
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
@@ -361,7 +362,7 @@ describe("contract lifecycle", () => {
     });
     deliver();
     // The delivering move alone settles nothing.
-    expect((await ContractApi.contractById(id))?.state).toBe("open");
+    expect((await asSystem(() => ContractApi.contractById(id)))?.state).toBe("open");
     // A third party who delivers and completes is the payee.
     expect(await as(rival, () => ContractApi.complete(id))).toEqual({
       ok: true,
@@ -440,10 +441,10 @@ describe("contract lifecycle", () => {
       ok: false,
       reason: expect.stringMatching(/no longer fund/),
     });
-    const record = await ContractApi.contractById(id);
+    const record = await asSystem(() => ContractApi.contractById(id));
     expect(record?.state).toBe("expired");
     expect(
-      (await ContractApi.eventsFor(id)).find((e) => e.event === "reverted")
+      (await asSystem(() => ContractApi.eventsFor(id))).find((e) => e.event === "reverted")
         ?.memo,
     ).toBe("unfundable");
   });
@@ -468,8 +469,8 @@ describe("contract lifecycle", () => {
     expect(posted.ok).toBe(true);
     const id = posted.ok ? posted.contractId : "";
     // Escrow came from the Business account, not any personal one.
-    expect(BankingApi.balanceOf(bizAcct).minor).toBe(100 - REWARD);
-    expect(BankingApi.balanceOf(issuerAcct).minor).toBe(100);
+    expect(asSystem(() => BankingApi.balanceOf(bizAcct)).minor).toBe(100 - REWARD);
+    expect(asSystem(() => BankingApi.balanceOf(issuerAcct)).minor).toBe(100);
     // A non-proprietor can't post as a business.
     expect(
       await as(courier, () => ContractApi.post(spec({ asBusiness: true }))),
@@ -502,7 +503,7 @@ describe("contract lifecycle", () => {
       ok: false,
       reason: expect.stringMatching(/no account/),
     });
-    expect((await ContractApi.contractById(id))?.state).toBe("open");
+    expect((await asSystem(() => ContractApi.contractById(id)))?.state).toBe("open");
     expect(BankingApi.escrowBalanceOf(id).minor).toBe(REWARD);
     await BankingApi.ensureVenueAccount(
       "/platform/agent/Avatar/walkin",

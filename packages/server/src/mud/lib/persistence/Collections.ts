@@ -46,8 +46,9 @@ export enum Collections {
    */
   AuthoringEvents = 'authoring_events',
   /**
-   * The ballots of an open vote: one row per account per vote, deleted when a
-   * vote closed by an act ends.
+   * The ballots of every vote, each stored in its vote's secrecy mode —
+   * public, secret and changeable, or secret and final — and kept after the
+   * vote closes.
    */
   Ballots = 'ballots',
   /** The materialized account registry and balance — a cache over the ledger. */

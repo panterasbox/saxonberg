@@ -1,0 +1,8 @@
+# A folder's own setting cleared (`title readers <path> --inherit`,
+# privacy-holes W2): "/home/9f2c-me/journal now follows /home/9f2c-me:
+# private."
+facts:
+  path: text
+  parent: text
+  mode: text
+says: "{{ path }} now follows {{ parent }}: {{ mode }}."

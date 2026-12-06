@@ -23,7 +23,10 @@ import { PersistenceManager } from "../../../../backend/PersistenceManager";
 import {
   makeStuff,
   makeStuffAtPath,
+  asSystem,
+  withRootContext,
 } from "../../security/__tests__/test-setup";
+import { ExecutionContextApi } from "../../../api/execution-context";
 
 let store: Map<string, Record<string, unknown>>;
 let idCounter = 0;
@@ -76,7 +79,7 @@ describe("the transcript owner face — append + read", () => {
       ],
     };
     await owner.creditSignature(sig);
-    const rows = await owner.transcriptEntries();
+    const rows = await asSystem(() => owner.transcriptEntries());
     expect(rows).toHaveLength(2);
     const byDisc = new Map(rows.map((r) => [r.discipline, r]));
     expect(byDisc.get("appraisal")!.outcome).toBe("success");
@@ -92,7 +95,7 @@ describe("the transcript owner face — append + read", () => {
       ],
     };
     await owner.creditSignature(sig, { when: 999 });
-    const rows = await owner.transcriptEntries();
+    const rows = await asSystem(() => owner.transcriptEntries());
     expect(rows.map((r) => r.when)).toEqual([999, 999]);
   });
 
@@ -104,7 +107,7 @@ describe("the transcript owner face — append + read", () => {
       ],
     };
     await owner.creditSignature(sig);
-    const rows = await owner.transcriptEntries();
+    const rows = await asSystem(() => owner.transcriptEntries());
     expect(rows).toHaveLength(1);
     expect(rows[0]!.discipline).toBe("mixology");
     // No disposition leaked into the persisted row shape.
@@ -118,7 +121,7 @@ describe("the transcript owner face — append + read", () => {
       difficulty: "standard",
       outcome: "critical",
     });
-    const [row] = await owner.transcriptEntries();
+    const [row] = await asSystem(() => owner.transcriptEntries());
     expect(row!.kind).toBe("deed");
     expect(row!.discipline).toBe("darts");
     expect(row!.outcome).toBe("critical");
@@ -138,8 +141,8 @@ describe("the transcript owner face — append + read", () => {
       difficulty: "easy",
       outcome: "failure",
     });
-    expect(await owner.transcriptEntries()).toHaveLength(2);
-    const mix = await owner.transcriptEntries("mixology");
+    expect(await asSystem(() => owner.transcriptEntries())).toHaveLength(2);
+    const mix = await asSystem(() => owner.transcriptEntries("mixology"));
     expect(mix).toHaveLength(1);
     expect(mix[0]!.discipline).toBe("mixology");
   });
@@ -153,7 +156,7 @@ describe("the transcript owner face — append + read", () => {
       },
       { kind: "claim" }
     );
-    const [row] = await owner.transcriptEntries();
+    const [row] = await asSystem(() => owner.transcriptEntries());
     expect(row!.kind).toBe("claim");
   });
 
@@ -165,8 +168,8 @@ describe("the transcript owner face — append + read", () => {
       difficulty: "standard",
       outcome: "success",
     });
-    expect(await a.transcriptEntries()).toHaveLength(1);
-    expect(await b.transcriptEntries()).toHaveLength(0);
+    expect(await asSystem(() => a.transcriptEntries())).toHaveLength(1);
+    expect(await asSystem(() => b.transcriptEntries())).toHaveLength(0);
   });
 
   it("no-ops without a durable owner key", async () => {
@@ -177,7 +180,7 @@ describe("the transcript owner face — append + read", () => {
       outcome: "success",
     });
     expect(store.size).toBe(0);
-    expect(await keyless.transcriptEntries()).toEqual([]);
+    expect(await asSystem(() => keyless.transcriptEntries())).toEqual([]);
   });
 
   it("no-ops when disconnected", async () => {
@@ -256,5 +259,32 @@ describe("Competence derive-on-read", () => {
   it("bandsFor is empty for a character with no evidence", async () => {
     const owner = makeOwnerAt();
     expect(await owner.competenceBands()).toEqual([]);
+  });
+});
+
+describe("a player's transcript rows are theirs (privacy-holes D6)", () => {
+  const as = <T>(who: AdvancingIdea, fn: () => T): T =>
+    withRootContext(null, "transcript-face.test", () => {
+      ExecutionContextApi.tagActingAuthor(who);
+      return fn();
+    });
+
+  it("the player and the system read; another player and nobody are refused `history-not-yours`", async () => {
+    const owner = makeOwnerAt();
+    const other = makeOwnerAt();
+    await owner.creditDeed({ discipline: "darts", difficulty: "easy", outcome: "success" });
+    expect((await as(owner, () => owner.transcriptEntries())).length).toBe(1);
+    expect((await asSystem(() => owner.transcriptEntries())).length).toBe(1);
+    await expect(as(other, () => owner.transcriptEntries())).rejects.toMatchObject({ reason: "history-not-yours" });
+    await expect(withRootContext(null, "t", () => owner.transcriptEntries())).rejects.toMatchObject({
+      reason: "history-not-yours",
+    });
+  });
+
+  it("an authored character's transcript is public", async () => {
+    const authored = makeStuffAtPath(() => new AdvancingIdea(), "/test/transcript/agent/dave");
+    const other = makeOwnerAt();
+    await authored.creditDeed({ discipline: "darts", difficulty: "easy", outcome: "success" });
+    expect((await as(other, () => authored.transcriptEntries())).length).toBe(1);
   });
 });

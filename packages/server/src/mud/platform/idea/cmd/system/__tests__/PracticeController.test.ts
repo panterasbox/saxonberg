@@ -25,6 +25,7 @@ import { PersistenceManager } from "../../../../../../backend/PersistenceManager
 import {
   makeStuff,
   makeStuffAtPath,
+  asSystem,
 } from "../../../../../lib/security/__tests__/test-setup";
 import type { CommandContext, CommandModel } from "../../../../../api/command";
 import { readFileSync } from "fs";
@@ -103,7 +104,7 @@ describe("PracticeController", () => {
     const ctrl = makeStuff(() => new PracticeController());
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({ discipline: "mixology", difficulty: "hard", outcome: "critical" } as PracticeArgs, ctx$)))(ctxFor(actor));
 
-    const rows = await actor.transcriptEntries("mixology");
+    const rows = await asSystem(() => actor.transcriptEntries("mixology"));
     expect(rows).toHaveLength(1);
     expect(rows[0]!.kind).toBe("deed");
     expect(rows[0]!.difficulty).toBe("hard");
@@ -115,7 +116,7 @@ describe("PracticeController", () => {
     const ctrl = makeStuff(() => new PracticeController());
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({ discipline: "darts" } as PracticeArgs, ctx$)))(ctxFor(actor));
 
-    const [row] = await actor.transcriptEntries("darts");
+    const [row] = await asSystem(() => actor.transcriptEntries("darts"));
     expect(row!.difficulty).toBe("standard");
     expect(row!.outcome).toBe("success");
   });

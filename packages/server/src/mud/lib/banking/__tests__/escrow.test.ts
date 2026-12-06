@@ -14,7 +14,7 @@ import { Money } from "../Money";
 import { Account } from "../Account";
 import AccountBalance from "../AccountBalance";
 import BankCounter from "../../../platform/thing/BankCounter";
-import { makeStuffAtPath } from "../../security/__tests__/test-setup";
+import { makeStuffAtPath, asSystem } from "../../security/__tests__/test-setup";
 import {
   installBankingHarness,
   teardownBankingHarness,
@@ -40,22 +40,22 @@ describe("BankingApi escrow — hold / release / revert / close", () => {
     expect(held.ok).toBe(true);
     if (held.ok) expect(held.txId).toMatch(/^tx-/);
 
-    expect(BankingApi.balanceOf(ISSUER).minor).toBe(40);
+    expect(asSystem(() => BankingApi.balanceOf(ISSUER)).minor).toBe(40);
     expect(BankingApi.escrowBalanceOf(CONTRACT).minor).toBe(60);
     // In flight: the held funds sit in a REAL row, so the audit stays green.
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(100);
 
     await BankingApi.escrowRelease(CONTRACT, CONTRACTOR, Money.of(60, BankingApi.compactCurrency()));
-    expect(BankingApi.balanceOf(CONTRACTOR).minor).toBe(60);
+    expect(asSystem(() => BankingApi.balanceOf(CONTRACTOR)).minor).toBe(60);
     expect(BankingApi.escrowBalanceOf(CONTRACT).minor).toBe(0);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(100);
 
     // The ledger rows carry the distinct kinds + the escrow category.
-    const legs = await BankingApi.entriesFor(
+    const legs = await asSystem(() => BankingApi.entriesFor(
       Account.escrowAccountFor(CONTRACT),
-    );
+    ));
     expect(legs.map((l) => l.kind).sort()).toEqual([
       "escrow-hold",
       "escrow-release",
@@ -67,7 +67,7 @@ describe("BankingApi escrow — hold / release / revert / close", () => {
     await fund(ISSUER, 100);
     await BankingApi.escrowHold(ISSUER, CONTRACT, Money.of(60, BankingApi.compactCurrency()));
     await BankingApi.escrowRevert(CONTRACT, ISSUER, Money.of(60, BankingApi.compactCurrency()));
-    expect(BankingApi.balanceOf(ISSUER).minor).toBe(100);
+    expect(asSystem(() => BankingApi.balanceOf(ISSUER)).minor).toBe(100);
     expect(BankingApi.escrowBalanceOf(CONTRACT).minor).toBe(0);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
@@ -76,7 +76,7 @@ describe("BankingApi escrow — hold / release / revert / close", () => {
     await fund(ISSUER, 10);
     const result = await BankingApi.escrowHold(ISSUER, CONTRACT, Money.of(60, BankingApi.compactCurrency()));
     expect(result).toEqual({ ok: false, reason: "insufficient-funds" });
-    expect(BankingApi.balanceOf(ISSUER).minor).toBe(10);
+    expect(asSystem(() => BankingApi.balanceOf(ISSUER)).minor).toBe(10);
     // No escrow account row was minted for the refused hold.
     const row = [...col(Collections.BankAccounts).values()].find(
       (d) => d.accountId === Account.escrowAccountFor(CONTRACT),

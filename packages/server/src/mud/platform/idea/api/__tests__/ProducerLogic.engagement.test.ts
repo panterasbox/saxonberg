@@ -26,7 +26,7 @@ import EventRegistry from '../../EventRegistry';
 import { StuffApi } from '../../../../api/stuff';
 import ParticipationStandings from '../../ParticipationStandings';
 import ProducerStandings from '../../ProducerStandings';
-import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { makeStuffAtPath, asSystem } from '../../../../lib/security/__tests__/test-setup';
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { ZoneApi } from '../../../../api/zone';
@@ -191,13 +191,13 @@ describe('ProducerLogic engagement tap (shared signal)', () => {
     await flush();
 
     // Producer: the author earned an attributed-engagement bucket.
-    const prod = await ProducerApi.eventsFor(AUTHOR);
+    const prod = await asSystem(() => ProducerApi.eventsFor(AUTHOR));
     expect(prod).toHaveLength(1);
     expect(prod[0]!.actor).toBe(PLAYER);
     expect(prod[0]!.zonePath).toBe(LOC);
 
     // Consumer: the giver earned a participation bucket on the SAME signal.
-    expect(await ConsumerApi.eventsFor(PLAYER)).toHaveLength(1);
+    expect(await asSystem(() => ConsumerApi.eventsFor(PLAYER))).toHaveLength(1);
   });
 
   it('A≠P: engaging your OWN content earns the author no producer credit', async () => {
@@ -207,9 +207,9 @@ describe('ProducerLogic engagement tap (shared signal)', () => {
     fireDispatch({ actorIdentityPath: AUTHOR, subjectId: bodies.get(AUTHOR) });
     await flush();
 
-    expect(await ProducerApi.eventsFor(AUTHOR)).toHaveLength(0);
+    expect(await asSystem(() => ProducerApi.eventsFor(AUTHOR))).toHaveLength(0);
     // …but the author still earns consumer participation for showing up.
-    expect(await ConsumerApi.eventsFor(AUTHOR)).toHaveLength(1);
+    expect(await asSystem(() => ConsumerApi.eventsFor(AUTHOR))).toHaveLength(1);
   });
 
   it('⭐ two players engaging in one bucket are two credits — the actor is a person (D2)', async () => {
@@ -218,7 +218,7 @@ describe('ProducerLogic engagement tap (shared signal)', () => {
     fireDispatch();
     fireDispatch({ subjectId: bodies.get(OTHER), actorIdentityPath: OTHER, commandId: 'cmd-2' });
     await flush();
-    const prod = await ProducerApi.eventsFor(AUTHOR);
+    const prod = await asSystem(() => ProducerApi.eventsFor(AUTHOR));
     expect(prod.map((e) => e.actor).sort()).toEqual([OTHER, PLAYER]);
   });
 
@@ -231,8 +231,8 @@ describe('ProducerLogic engagement tap (shared signal)', () => {
     fireDispatch({ locationTemplatePath: '/home/maker/studio/room' });
     await flush();
 
-    expect(await ProducerApi.eventsFor(AUTHOR)).toHaveLength(0);
-    expect(await ConsumerApi.eventsFor(PLAYER)).toHaveLength(1); // consumer unaffected
+    expect(await asSystem(() => ProducerApi.eventsFor(AUTHOR))).toHaveLength(0);
+    expect(await asSystem(() => ConsumerApi.eventsFor(PLAYER))).toHaveLength(1); // consumer unaffected
   });
 
   it('credits nothing to producer when the signal carries no location', async () => {
@@ -240,7 +240,7 @@ describe('ProducerLogic engagement tap (shared signal)', () => {
     await bootProducer();
     fireDispatch({ locationTemplatePath: undefined });
     await flush();
-    expect(await ProducerApi.eventsFor(AUTHOR)).toHaveLength(0);
+    expect(await asSystem(() => ProducerApi.eventsFor(AUTHOR))).toHaveLength(0);
   });
 
   it('consumer participation row is byte-identical with/without the optional fields', async () => {
@@ -249,7 +249,7 @@ describe('ProducerLogic engagement tap (shared signal)', () => {
 
     fireDispatch(); // with location + actor
     await flush();
-    const withFields = await ConsumerApi.eventsFor(PLAYER);
+    const withFields = await asSystem(() => ConsumerApi.eventsFor(PLAYER));
 
     // A second player, same bucket, WITHOUT the producer fields.
     EventApi.fire(
@@ -261,7 +261,7 @@ describe('ProducerLogic engagement tap (shared signal)', () => {
       })
     );
     await flush();
-    const without = await ConsumerApi.eventsFor(OTHER);
+    const without = await asSystem(() => ConsumerApi.eventsFor(OTHER));
 
     expect(withFields).toHaveLength(1);
     expect(without).toHaveLength(1);

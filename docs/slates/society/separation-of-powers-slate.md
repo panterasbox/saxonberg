@@ -1830,6 +1830,52 @@ build's G2) until this lands — opening it before polls have an audience floods
 own, or the legislature's first wave: it changes the Subject's surfaces, a shared mechanism, so it owes a census
 of the subject readers and its own drive.
 
+## 7v. ⭐ How a vote may run — options, and who may choose them (2026-12-05)
+
+The owner, at the privacy build's requirements: *"this is basically direct democracy, anyone can put a bill on the
+floor, and when they do, people are going to have different ideas about how they want the vote to run … I want to
+support as many different models as we think people might want to leverage. It's an experimental political model so
+trying things out is the point."* And: *"I dunno if anyone can apply any balloting scheme to any bill they introduce —
+that probably wouldn't be appropriate."*
+
+**The model: every way a vote runs is an option on the vote, and which options a vote may use is a rule of
+procedure the legislature sets for itself.** Real chambers work the same way:
+
+- The US Congress picks the form of each vote under rules each chamber adopts at the start of a session. Voice,
+  division and recorded vote are all public. **One fifth of those present may demand a recorded vote**, so names go
+  on the record whenever a sizable minority wants it (Constitution Art. I §5).
+- Congress has **no secret floor ballots**: accountability to voters is the point. Secret ballots appear where
+  protecting the voter matters more: some parliaments' elections of officers (the UK Commons elects its Speaker by
+  secret ballot), party leadership elections, juries, union and corporate elections.
+- A chamber also configures **thresholds** (simple majority; three fifths to end Senate debate; two thirds for a veto
+  override or a constitutional amendment), **quorum**, an **amendment process** before final passage (committee
+  markup, floor amendments, each voted), **timing**, and **proxy voting** (usually banned).
+
+**The menu to support** (attach points on `Vote`, votes.md § The four settings, grown):
+
+| option | values |
+|---|---|
+| **secrecy** | **public** (who voted how is on the record) · **secret, final** (who has voted and the answers stored apart, never joined, unlinkable even by the host) · **secret, changeable** (a voter may change their ballot until close; the server keeps a key-protected link, so the host could learn an open vote; stated wherever one is opened) |
+| **method** | an **instant** vote (one ballot each, counted at close) · **conviction** (standing × conviction, continuous, the `positions` fold, § 7u) · others the polity may want (ranked or approval voting) |
+| **electorate** | from the vote's subject (§ 7u): every account · a guild · the Compact's members, weighted |
+| **threshold and quorum** | simple majority · a supermajority · a quorum of the electorate |
+| **how it ends** | by an act · at a time · continuous |
+| **demanding a recorded vote** | whether a share of the electorate may force a public tally, and what share |
+| **amendments** | whether a bill's text is amended (each amendment its own vote) before the final vote |
+
+**Who may choose which options** is the **procedure law's** (§ 7b): which secrecy a kind of vote may use, which
+votes may be conviction, when a supermajority is required. Defaults ship with the legislature build; the polity
+amends them. A bill's introducer picks only what the procedure law allows for that kind of bill.
+
+**Today:**
+- every vote is **secret**: the show's polls and the court's jury;
+- a ballot can be changed until close (votes.md § One ballot per account);
+- the privacy build (data-and-backups § 6, build 1) makes each secrecy mode **stored honestly**, which is the storage
+  half of the menu's first row. Nothing more.
+
+The rest of the menu, and the procedure law's rules over it, are the legislature build's, with the floor (go-live
+build list).
+
 ## 8. Lens pass
 
 1. **Pedagogy** — the government is legible as a system a student can derive: three outputs, one

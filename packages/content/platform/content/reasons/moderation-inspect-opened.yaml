@@ -1,0 +1,10 @@
+# `mod inspect`'s answer to the seat (privacy-holes D12): whose home, to
+# which organization, for how long, the cause, the entry.
+facts:
+  name: text
+  seat: text
+  span: text
+  cause: text
+  entry: number
+says: "Opened {{ name }}'s home to {{ seat }} for {{ span }}: \"{{ cause }}\". Entry {{ entry }}."
+topic: shell.result

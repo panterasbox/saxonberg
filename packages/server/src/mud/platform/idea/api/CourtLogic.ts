@@ -763,13 +763,20 @@ export class CourtLogic extends ApiLogic {
     return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
-  /** The act and where, as the court says it: *muted in help*, *banned from the plaza*. */
+  /**
+   * The act and where, as the court says it: *muted in help*, *banned from
+   * the plaza* — and an inspection reads as an **inspection of a home**
+   * (the requirements: its docket line and verdict use those words, as a
+   * mute reads as a mute).
+   */
   private actWords(act: ModerationAct | null, where: string): string {
     switch (act) {
       case 'ban':
         return `banned from ${where}`;
       case 'emote-only':
         return `held to emotes in ${where}`;
+      case 'inspect':
+        return `inspection of ${where}`;
       default:
         return `muted in ${where}`;
     }
@@ -814,6 +821,8 @@ export class CourtLogic extends ApiLogic {
         return `ban from ${where}`;
       case 'emote-only':
         return `hold to emotes in ${where}`;
+      case 'inspect':
+        return `inspection of ${where}`;
       default:
         return `mute in ${where}`;
     }
@@ -837,9 +846,14 @@ export class CourtLogic extends ApiLogic {
     return span === 'permanent' ? 'upheld as a permanent sentence' : `upheld at ${this.spanWords(span)}`;
   }
 
-  /** A hold on one person: a mute, an emote-only hold or a ban (G1 — never an eject or a delete). */
+  /**
+   * A hold on one person: a mute, an emote-only hold, a ban, or an
+   * inspection of their home (privacy-holes D12 — contestable: the court's
+   * lift ends it, its vary changes the length). Never an eject or a delete
+   * (G1).
+   */
   private isHold(act: ModerationAct | null): boolean {
-    return act === 'mute' || act === 'emote-only' || act === 'ban';
+    return act === 'mute' || act === 'emote-only' || act === 'ban' || act === 'inspect';
   }
 
   /* ─────────────────────────── telling ──────────────────────────────── */

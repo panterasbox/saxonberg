@@ -58,6 +58,7 @@ import ExpanseNode from '../ExpanseNode';
 import { Expanse } from '../../../lib/expanse/Expanse';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { FramePos } from '../../../lib/expanse/Frame';
+import { AccessApi } from '../../../api/access';
 import {
   WEATHER_PROFILES,
   type WeatherPinMode,
@@ -517,7 +518,11 @@ export class TestHarnessLogic extends ApiLogic {
         await ConsumerApi.append({ subject, kind: 'command', realAt, at: gameNow - d * 2 * 86_400 });
         rows++;
       }
-      const have = (await RenownApi.eventsFor(subject)).filter((e) => e.kind === 'reception').length;
+      // A test world's staging reads a past player's log (privacy-holes W4):
+      // the world's read, and only the count leaves.
+      const have = await AccessApi.asWorld('test-harness', async () =>
+        (await RenownApi.eventsFor(subject)).filter((e) => e.kind === 'reception').length,
+      );
       for (let d = have + 1; d <= 3; d++) {
         await RenownApi.append({
           subject,

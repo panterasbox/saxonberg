@@ -22,6 +22,7 @@ import type { Stuff } from "../../stuff/Stuff";
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import {
@@ -102,13 +103,13 @@ describe("Law 2 — never tax absence (no idle fee / decay)", () => {
     // building a starting stack writes the field, it does not mint.
     coin.quantity = 50;
 
-    expect(BankingApi.balanceOf(acct).minor).toBe(1000);
+    expect(asSystem(() => BankingApi.balanceOf(acct)).minor).toBe(1000);
 
     // advance the game clock far into the future — banking has NO scheduled
     // recompute that touches balances or coin (unlike renown); nothing decays.
     WorldClockApi._setNowProviderForTesting(() => 4242 + 86_400 * 365);
 
-    expect(BankingApi.balanceOf(acct).minor).toBe(1000); // no idle fee/decay
+    expect(asSystem(() => BankingApi.balanceOf(acct)).minor).toBe(1000); // no idle fee/decay
     expect(coin.getQuantity()).toBe(50); // coin stack unchanged
   });
 });

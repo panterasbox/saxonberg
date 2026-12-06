@@ -13,6 +13,7 @@ import { ZoneApi } from '../../../api/zone';
 import type { CelestialProfile, Season } from '../../../lib/time/CelestialProfile';
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
+import { CompetenceBand, type CompetenceBandName } from '../../../lib/advancement/CompetenceBand';
 import { Opening } from '../../../lib/employment/Opening';
 import { Ad } from '../../../lib/employment/Ad';
 import Hire from '../../../lib/employment/Hire';
@@ -77,6 +78,7 @@ import {
 } from '../../../lib/employment/Employment';
 import { Currency } from "../../../lib/banking/Currency";
 import { UNCAPPED } from '../../../lib/credential/Credential';
+import { AccessApi } from '../../../api/access';
 
 /** One game-hour in game-seconds — the roster tick cadence. */
 const ONE_GAME_HOUR_S = 3_600;
@@ -1680,7 +1682,13 @@ async function operatingAccountOfImpl(
     '',
     BankingApi.compactCurrency(),
   );
-  if (!hasLedgerRows.has(account) && (await BankingApi.entriesFor(account)).length > 0) {
+  // ⭐ The house's own ledger, asked inside a customer's or a worker's
+  // command (privacy-holes W4): the world's read, and only "has it any
+  // rows" leaves the closure.
+  if (
+    !hasLedgerRows.has(account) &&
+    (await AccessApi.asWorld('payroll', async () => (await BankingApi.entriesFor(account)).length > 0))
+  ) {
     hasLedgerRows.add(account);
   }
   if (!hasLedgerRows.has(account)) {
@@ -2169,6 +2177,15 @@ export class EmploymentLogic extends ApiLogic {
         return { value: path, keywords: [label, key, key.replace(/-/g, ' ')].filter((k) => k !== '').map((k) => k.toLowerCase()), title: label };
       }),
     );
+  }
+
+  /** See {@link EmploymentApi.workingBand}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async workingBand(person: Stuff, discipline: string): Promise<CompetenceBandName> {
+    if (!MixinApi.isAdvancing(person)) return CompetenceBand.FLOOR;
+    // ⭐ A band that decides work, read as the world: what leaves is the band
+    // the order or the hiring decision runs on, never the transcript.
+    return AccessApi.asWorld('work', () => person.competenceBandFor(discipline));
   }
 
   /** See {@link EmploymentApi.organizationLabel}. */

@@ -1,0 +1,6 @@
+# Setting a path's readers, refused (privacy-holes D2): only the path's
+# holder sets them — the member of a home, an organization's proprietor, a
+# group's owner or admins, a player who holds the title.
+facts:
+  path: text
+says: "You hold no title over {{ path }}."

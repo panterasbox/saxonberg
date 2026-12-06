@@ -1,0 +1,6 @@
+# A document read refused (privacy-holes D3): the path's readers do not
+# include whoever is acting. `document-access-denied`'s sibling — that one
+# refuses a write. Never names whose path it is.
+facts:
+  path: text
+says: "You hold no title over {{ path }}, and it is not public."

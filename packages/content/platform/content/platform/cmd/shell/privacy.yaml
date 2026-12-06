@@ -1,0 +1,39 @@
+verbs: [privacy]
+category: shell
+controller: /platform/idea/cmd/shell/PrivacyController
+description: "What others can see about you, and who may see it"
+help: |
+  Bare `privacy` lists what others can see about you, kind by kind, with
+  who may see each: your **history** (your deeds — `chronicle`), your
+  **competence** bands, your **standing** (Play, Make and Fund), your
+  **renown** band, and your **status** (engaged or idle, on `who` and your
+  card).
+
+  `privacy <kind> <who>` sets one. For history, competence, standing and
+  renown, `<who>` is `public` (anyone), `contacts` (the people in your
+  contacts), `private` (only you) or `list:<name>` (the people on one of
+  your contact lists). Status keeps its own two values: `anyone`, or
+  `contacts+` (strangers see only that you are online).
+
+  These are ordinary settings — `settings set privacy.history public` is
+  the same write. Whoever reads it, by any command or route, gets the same
+  answer.
+validators:
+  - /lib/command/validators/requiresEnvironment
+args:
+  - name: kind
+    type: enum
+    values: [history, competence, standing, renown, status]
+    required: false
+  - name: value
+    type: string
+    required: false
+examples:
+  - cmd: privacy
+    note: List what others can see about you
+  - cmd: privacy history public
+    note: Let anyone read your deeds
+  - cmd: privacy competence list:employers
+    note: Show your competence only to the people on your list "employers"
+  - cmd: privacy status contacts+
+    note: Show whether you are engaged or idle only to your contacts

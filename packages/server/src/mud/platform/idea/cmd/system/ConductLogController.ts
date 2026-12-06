@@ -45,7 +45,7 @@ export default class ConductLogController extends CommandController<LogModel> {
           : 'The moderation log, newest first — `--before <#>` for older:',
       );
       for (const r of rows) {
-        lines.push(`#${r.entry} · ${new Date(r.at).toISOString().slice(0, 16).replace('T', ' ')} · ${r.line}`);
+        lines.push(`#${r.entry} · ${r.day} · ${r.line}`);
       }
     }
     const rates: ReasonLine[] = (await this.rates()).map((r) => ({

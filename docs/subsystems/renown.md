@@ -342,3 +342,12 @@ participation`, participation is earned by turning up, and nobody turns
 up on an NPC's behalf. The product is exactly zero. **The Compact stays
 players-only by arithmetic.**
 
+## Who may read it (privacy-holes, 2026-12)
+
+`renownOf` and `measuredRenownOf` are gated by `AccessApi.requireShown(subject,
+'renown')`: the subject, the system, and whoever the subject's
+`privacy.renown` admits (`public` by default); an authored key is public; a
+player not in the world answers only to themselves and the system.
+`eventsFor` — the raw log — is fixed to the subject or the system
+(`standing-not-yours`). The scoring pass runs as the system and is
+unaffected. See [access.md § `isReader`](./access.md). `6a8386634f..HEAD`.

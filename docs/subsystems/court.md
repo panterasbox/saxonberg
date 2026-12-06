@@ -33,7 +33,8 @@ fiction's courts) and [moderation-slate](../slates/society/moderation-slate.md)
 | `CourtApi` ↔ `CourtLogic` | `api/court.ts`, `platform/idea/api/CourtLogic.ts` (`/platform/idea/api/court`) | `file`, `docket`, `caseOf`, `plead`, `contest`, `decide`, `owedNotices`, `courtDay`, `reversalRates`, `amendRefusal` (moderation asks it before a seat amends). Writes take one court-wide turn (§ The clerk). Statics take numbers and words; the reader is the execution context's actor (`lint:object-verbs`). |
 | `ModerationApi.holdFacts` · `.enterCourt` | `api/moderation.ts`, gated to `CourtLogic` | The act as the court reads it, and the one writer of the court's outcome on the act (a `court` row — [moderation.md](./moderation.md) § The record). |
 | `court` view | `content/platform/cmd/civics/court.yaml` | Bare (the docket) + `case`, `plead`, `contest`, `decide`; five controllers in `platform/idea/cmd/civics/`. Afforded on `CitizenMixin` (every played body — a citizen of the Compact; moved off `Persona` at review, 2026-12-04, with `office`, `committee`, `mod`, `conduct` and `government`) **and on `Login`'s allowlist** (an account ban pleads or contests from the sign-in screen — no subcommand carries `requiresAvatar`). |
-| `--propose <duration>` | `mod.yaml` § `mute`, `ban` | Files a case in the act that holds (`ActRequest.propose`). Not on `eject` (an eject lasts no time — not a hold). |
+| `--propose <duration>` | `mod.yaml` § `mute`, `ban` | Files a case in the act that holds (`ActRequest.propose`). Not on `eject` (an eject lasts no time — not a hold), nor on `inspect` (not proposable). |
+| **an inspection** | `mod inspect` ([moderation.md § Homes](./moderation.md)) | A hold too (`CourtLogic.isHold`: mute, emote-only, ban, **inspect**), so the member may `court contest --entry <#>`: the court's lift ends it, its vary changes the length, uphold lets it run. Worded *inspection of a home* on the docket, the verdict and the ticker (`actWords`, `actNoun`). ⚠ Filed under *the Constabulary* — an inspection is entered as the seat's organization, so the reversal rate counts it there, not under *a constable*. |
 | reason rows | `content/reasons/court-*.yaml` | Every line the court says, verbatim from the requirements' transcript. |
 | `court-day` panel | `content/lower-third-panels/court-day.yaml` | `when: court`, weight 2, 20 s — the overlay's Court Day. |
 | `Events.CourtVerdict` | `lib/events.ts` | Emitted only by `CourtLogic` (§ The overlay). |
@@ -302,3 +303,6 @@ closed. The panel shows at most three rows (D25).
   `republishShow` gated to `CourtLogic` and `VoteLogic`.
 - **D9, D20, D21 withdrawn** — the old appeals' adoption, `ModerationApi.appeals`
   and `Case.fromAppeal`, dropped at finalize: the platform was not live; adopting appeals as contested cases would have published people who filed under the seats-only appeal.
+- **Privacy holes (2026-12, `6a8386634f..HEAD`, W3)** — `inspect` joined
+  `isHold`, worded *inspection of a home* in both of the court's places
+  (the plan's *"opened a home to"* had no line and is unused).

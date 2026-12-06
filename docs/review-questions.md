@@ -327,6 +327,27 @@ sleep !768. The plan put about 500 lines of sleep regulation (22 members and 2 p
 bouts, bedding down, an alarm) on `Creature` and listed "no new mixin" as a virtue. The owner, in review: *"we try to
 put complexity in mixins so whats going on"*. It moved to `SleepRegulationMixin` as a pure move.
 
+### P22. Does anything here keep old stored data loadable after a rename, move or retirement?
+
+Pre-alpha keeps **no legacy shims**: no alias table from an old class path to a new one, no read-back of a retired field
+name, no migration code. A rename just renames, and stale stored data is cleared by a **data reset**, not by code.
+`holder_snapshots` wipes nightly. Check the collection's `reset:` in `packages/server/src/schema/<collection>.yaml`
+before claiming a wipe: `content` is `keep`, so a stale `content` row is cleared by **resetting `content` at deploy**,
+noted on the MR. *Evidence:* idea-rows !785. The plan made `RETIRED_CLASS_PATHS` (old → new zone class paths in the
+class resolver) "genuinely new" substrate, and the build built it. The owner, in review: *"it's a pre-alpha app what why
+do we have any legacy code"*. It was deleted. The `/finalize` audit then found that the deletion's own reasoning
+("wiped nightly") was false for `content`, and the owner ruled a content reset at deploy.
+
+### P23. When a rule exempts a subtree, can whoever holds an ancestor change the rule above it?
+
+A carve-out that protects a subtree (a home is its member's alone, a venue's `records/`, a sealed branch) holds only if
+nothing above it can re-govern it. List who holds each **ancestor** of the protected subtree, then ask two things.
+Can that holder set the rule at the ancestor, so it inherits down? Can a setting filed at the ancestor govern the
+subtree anyway, through inheritance, an allow list or a stale row? Both must answer no, at the setter and again at the
+read. *Evidence:* privacy-holes !792. The plan made a home "its member's alone": the `/home` root's holder (the
+executive) reads nothing inside one. But `title readers /home public` was accepted, and the nearest setting above
+`/home/<key>` opened every home that had none of its own. Found only by the `/finalize` audit, after a green build.
+
 ## B — build
 
 ### B1. Did this wave add substrate the plan's ledger does not list?

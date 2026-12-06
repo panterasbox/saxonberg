@@ -40,6 +40,13 @@
  * next reader can see the question was actually asked rather than the
  * snapshot blessed.
  *
+ * **Privacy holes W6 (2026-12-05).**
+ *   - `Ballot.slip` · `Ballot.urn` · `Ballot.rev` and `Vote.secrecy` (which
+ *     replaces `Vote.secret`) — level 0, their record's level: out-of-fiction
+ *     rows (`ballots`, `votes`) nothing in play discovers. Whether a ballot
+ *     names its voter is the STORE's promise now (each secrecy mode stored
+ *     honestly, votes.md), a privacy question and not a spoiler one.
+ *
  * **Organism sleep (2026-12-04).**
  *   - `Species.sleepNeed` · `sleepBout` · `sleepsStanding` · `sleepDepth` ·
  *     `cover` — level 0, their siblings' level (`sleeps`, `circadianBand`):

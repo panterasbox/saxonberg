@@ -1,0 +1,13 @@
+# `privacy` with nothing to set (privacy-holes D8) — the requirements'
+# transcript: the header, one row per kind with its current value and what
+# it covers, and how to set one. Each value is padded to its column (eleven
+# wide); a longer one (`list:<name>`) keeps one space. The footer's angle
+# brackets are escaped (`&lt;…&gt;`), as every row's are: raw, MML reads
+# them as markup and the line loses its words (D86).
+facts:
+  history: text
+  competence: text
+  standing: text
+  renown: text
+  status: text
+says: "What others can see about you:\n  history      {% if history.size > 10 %}{{ history }} {% else %}{{ history | append: \"           \" | slice: 0, 11 }}{% endif %}your deeds (chronicle)\n  competence   {% if competence.size > 10 %}{{ competence }} {% else %}{{ competence | append: \"           \" | slice: 0, 11 }}{% endif %}your competence bands (competence, your card)\n  standing     {% if standing.size > 10 %}{{ standing }} {% else %}{{ standing | append: \"           \" | slice: 0, 11 }}{% endif %}Play, Make and Fund\n  renown       {% if renown.size > 10 %}{{ renown }} {% else %}{{ renown | append: \"           \" | slice: 0, 11 }}{% endif %}your renown band (your card)\n  status       {% if status.size > 10 %}{{ status }} {% else %}{{ status | append: \"           \" | slice: 0, 11 }}{% endif %}engaged or idle (who, your card)\nSet one with: privacy &lt;kind&gt; &lt;public|contacts|private|list:&lt;name&gt;&gt;"

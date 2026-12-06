@@ -1,0 +1,10 @@
+# ⭐ The member's notice (privacy-holes D12): at once, and at every sign-in
+# while the inspection is open — who opened their home, until when, the
+# cause, and how to contest it.
+facts:
+  entry: number
+  seat: text
+  until: text
+  cause: text
+says: "{{ seat | cap }} has opened your home to inspect it, {{ until }}, because: \"{{ cause }}\". Entry {{ entry }}. You may contest it: court contest --entry {{ entry }} &lt;your statement&gt;."
+topic: session.notice
