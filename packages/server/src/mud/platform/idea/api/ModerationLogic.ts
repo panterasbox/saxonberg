@@ -2175,13 +2175,16 @@ async function amendImpl(entry: number, change: AmendChange): Promise<ActAnswer>
 
 /* ─────────────────────────── history ──────────────────────────────── */
 
+/** A log row before its day is worded (`historyImpl` adds it). */
+type BareRow = Omit<LogRow, 'day'>;
+
 /**
  * ⭐ The projection every read goes through: seat, rule, node, act and
  * duration — and NEVER `subjectKey`, `playerId`, `actorPlayerId`, `note`,
  * `evidence` or an address. A view that may show more (none, today) adds
  * it explicitly.
  */
-async function logRowOf(sanction: Sanction): Promise<LogRow> {
+async function logRowOf(sanction: Sanction): Promise<BareRow> {
   const where = await whereOf(sanction.node());
   return {
     entry: sanction.entry(),
@@ -2198,7 +2201,7 @@ async function logRowOf(sanction: Sanction): Promise<LogRow> {
   };
 }
 
-async function logRowsOf(sanctions: readonly Sanction[]): Promise<LogRow[]> {
+async function logRowsOf(sanctions: readonly Sanction[]): Promise<BareRow[]> {
   return Promise.all(sanctions.map(logRowOf));
 }
 
@@ -2237,7 +2240,7 @@ const FLAG_WORDS: Readonly<Record<string, string>> = {
  *
  * @nothing the row is the handling of a report, not of automod.
  */
-async function overrideRowOf(row: ModerationEvent, flags: ReadonlyMap<number, ModerationEvent>): Promise<LogRow | null> {
+async function overrideRowOf(row: ModerationEvent, flags: ReadonlyMap<number, ModerationEvent>): Promise<BareRow | null> {
   const seat = seatWords(row.seat);
   const base = { entry: row.n, at: row.at, seat, rule: null, until: null, class: 'hold' as const, lifted: false, court: null };
   if (row.kind === 'tune' && row.setting) {
@@ -2263,7 +2266,7 @@ async function overrideRowOf(row: ModerationEvent, flags: ReadonlyMap<number, Mo
  * Rows of the record as the log reads them: acts and modes folded with
  * their amendments, overrides of automod in their own words, newest first.
  */
-async function logOf(rows: readonly ModerationEvent[]): Promise<LogRow[]> {
+async function logOf(rows: readonly ModerationEvent[]): Promise<BareRow[]> {
   const acts = rows.filter((r) => r.kind === 'act' || r.kind === 'mode');
   const folded = new Map((await logRowsOf(await foldActs(acts))).map((r) => [r.entry, r]));
   const refersTo = [...new Set(rows.filter((r) => r.kind === 'resolve' && r.refers !== null).map((r) => r.refers!))];
@@ -2272,7 +2275,7 @@ async function logOf(rows: readonly ModerationEvent[]): Promise<LogRow[]> {
     for (const f of await ModerationEvent.find<ModerationEvent>({ n: { $in: refersTo }, kind: 'flag' })) flags.set(f.n, f);
   }
   const courtActs = await courtActsOf(rows);
-  const out: LogRow[] = [];
+  const out: BareRow[] = [];
   for (const r of rows) {
     const shown =
       folded.get(r.n) ??
@@ -2302,7 +2305,7 @@ async function courtActsOf(rows: readonly ModerationEvent[]): Promise<Map<number
  *
  * @nothing the act it refers to is not in the record.
  */
-async function courtRowOf(row: ModerationEvent, acts: ReadonlyMap<number, Sanction>): Promise<LogRow | null> {
+async function courtRowOf(row: ModerationEvent, acts: ReadonlyMap<number, Sanction>): Promise<BareRow | null> {
   const act = row.refers !== null ? acts.get(row.refers) : undefined;
   if (!act || row.court === null) return null;
   const rule = act.rule() === null ? 'uncited' : `rule ${act.rule()}`;
@@ -2324,7 +2327,18 @@ async function courtRowOf(row: ModerationEvent, acts: ReadonlyMap<number, Sancti
 /** The kinds of entry a log reads: acts, modes, the overrides of automod, and the court's entries. */
 const LOGGED: readonly string[] = ['act', 'mode', 'resolve', 'tune', 'court'];
 
+/** The day an entry was made, as the log's sentence form says it: `5 Dec` (UTC). */
+function dayWords(at: number): string {
+  const day = new Date(at);
+  return `${day.getUTCDate()} ${day.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })}`;
+}
+
+/** ⭐ A read of the record, each row carrying its day in the log's words. */
 async function historyImpl(view: HistoryView, page: number, before?: number): Promise<LogRow[]> {
+  return (await historyRowsOf(view, page, before)).map((row) => ({ ...row, day: dayWords(row.at) }));
+}
+
+async function historyRowsOf(view: HistoryView, page: number, before?: number): Promise<Omit<LogRow, 'day'>[]> {
   if (!PersistApi.isConnected()) return [];
   const skip = Math.max(0, Math.trunc(page)) * PAGE_SIZE;
   const opts = { sort: { at: -1 as const }, limit: PAGE_SIZE, skip };

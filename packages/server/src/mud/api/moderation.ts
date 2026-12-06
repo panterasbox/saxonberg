@@ -357,6 +357,8 @@ export interface LogRow {
   class: SanctionClass;
   lifted: boolean;
   line: string;
+  /** The day it was entered, as the log's sentence form says it (`5 Dec`, UTC). */
+  day: string;
   /**
    * The court's entry (`act: 'court'`): the case and how it ended — a
    * number and a word, never the person (conduct rule 4); null on every

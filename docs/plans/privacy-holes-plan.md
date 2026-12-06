@@ -926,6 +926,10 @@ failure's diagnostic carries no path, so it never routes to the member. `ActDone
 it; every reader of the acts in force already switches by act (`expressionRefusal`, the relay, the place ban, the
 door, automod's slow hold, `enforce`) and passes it through — each pinned by a test (owed, see W3).
 
+**D70 — The log's day is the model's** (W3 tests, P5). `LogRow` gained `day` (`5 Dec`, UTC), worded by
+`ModerationLogic.historyImpl`; `ConductLogController` prints it and words nothing. With `QueueRow.whence` (D63) both
+of the requirements' lines are composed by the model. The W3 tests are `api/__tests__/moderation.inspect.test.ts`.
+
 ---
 
 ## ⭐⭐ Host placement

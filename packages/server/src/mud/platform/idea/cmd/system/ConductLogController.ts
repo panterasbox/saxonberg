@@ -45,10 +45,7 @@ export default class ConductLogController extends CommandController<LogModel> {
           : 'The moderation log, newest first — `--before <#>` for older:',
       );
       for (const r of rows) {
-        // The day as the log's sentence form says it (`5 Dec`, UTC — privacy-holes requirements' transcript).
-        const day = new Date(r.at);
-        const month = day.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
-        lines.push(`#${r.entry} · ${day.getUTCDate()} ${month} · ${r.line}`);
+        lines.push(`#${r.entry} · ${r.day} · ${r.line}`);
       }
     }
     const rates: ReasonLine[] = (await this.rates()).map((r) => ({

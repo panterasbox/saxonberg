@@ -33,6 +33,7 @@ const ROW: LogRow = {
   class: "hold",
   lifted: false,
   line: "the High Constable muted someone in Help under rule 2 for 10 minutes",
+  day: "30 Nov",
   court: null,
 };
 
