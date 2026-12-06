@@ -875,6 +875,15 @@ requirement steps 1–14 and 16–18 driven green (13's with-pack half). Open: *
 parked field body was refused at the sandbox boundary; now read through the harness by id, to re-run alone on a fresh
 world; **step 13's no-roster half** (`mind-no-roster.dirty.wire.test.ts`, its own world without `morality-commons`).
 
+**Step 15 re-run alone (12-06), fresh world: green.** Inside the circle the mind fell to 40; the person's parked body
+outside stayed at 100. (The harness names a handle's OWN body and is field-scoped, and an MQL `me` from inside a circle
+trips #219 — so the circle player is a wizard and stages and reads its circle body through its own `eval`.)
+
+**Master merged again (12-06): privacy-holes (!792)** — clean; type check clean, the mind and stretch tests green.
+
+**Still owed:** step 13's no-roster half; the browser walk (needs the box to itself); `lint:family`; the full suite;
+then the drive record line (`.suite/drive-green`) — steps 1–18 driven green across run 9 + the step-15 re-run.
+
 What the drive found, across nine runs:
 - the cue's first change was silent (a ladder seeds on its first note) → seeded from the stored level before a change;
 - a `Cast` row is a singleton, so `clone` refuses it → the twins are mercenaries, the Cast witness the porter;
