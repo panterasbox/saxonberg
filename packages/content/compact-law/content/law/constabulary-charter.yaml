@@ -35,7 +35,7 @@ articles:
         text: >-
           Its seats are the moderators of the Compact; its reach is the whole
           realm.
-        cites: [moderation/3.1]
+        cites: [moderation/4.7]
         enforcement: wall
         deliberation: [setting moderation.realmOrganization (D5)]
       - id: "3"
