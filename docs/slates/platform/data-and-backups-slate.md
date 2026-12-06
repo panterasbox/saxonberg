@@ -170,8 +170,10 @@ may alter or erase it alone"*; integrity rests on construction, never on a keepe
   holders supply their shares; the act lands on `archive log` when the world is back.
 - **The public key** (encryption needs only that) lives in SSM Parameter Store with the box's other config.
 - **The copies:** S3 with **Object Lock** in compliance mode (write-once; nobody, the account's root included, deletes
-  or overwrites a copy inside its retention), the box holding write-only credentials. *Open: S3 (cents a month) or
-  the free GitLab repo while small; money, so the owner's call.*
+  or overwrites a copy inside its retention), the box holding write-only credentials. **Decided: S3** (the owner,
+  2026-12-06: *"yeah s3 for the copies, git mirror later"*). Retention: 30 days of nightly copies in S3, the newest 14
+  on the box. Git's diffs can't apply to encrypted copies; the owner's interest in *"a git history with diffs"* goes to
+  § 8's first public witness: a public git mirror of the public record.
 - **Appointing an Archivist re-splits the key** at the box tool (the PM's two shares recombined, split afresh), a
   ceremony the appointment triggers. **Dismissing one re-keys**: new pair, new split, copies from the next night on
   the new key; old copies stay behind the old shares, the PM's among them.
@@ -437,7 +439,8 @@ docs are retired with it; this slate replaces them as the design of record.
 with a different privacy cost.
 
 1. **The Compact's copies.** The Archivist's encrypted copies of everything (§ 2): private, complete, institutional.
-2. **Public witnesses.** Anyone may mirror the **public** parts of the Record: the ledgers public by law (office acts,
+2. **Public witnesses.** ⭐ The first one is a **public git repo mirroring the public record**, with real diffs over time
+   (the owner, 2026-12-06: *"git mirror later"*). Anyone may mirror the **public** parts of the Record: the ledgers public by law (office acts,
    standing, the court's record, the moderation log's public read), plus every ledger's chain head. There is no privacy
    cost, since it is already public. The value is that the Record survives, and can be checked, in hands the Compact
    does not control.
