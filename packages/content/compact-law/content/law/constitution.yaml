@@ -18,7 +18,8 @@
 #     Article VIII, 2026-12-06).
 #   - Article V, The Executive (2026-12-06) — carries out the law by code and
 #     by people alike; code cites its authority; the members seat the PM;
-#     removal for refusing; the Capital Speaker as caretaker.
+#     removal for refusing; the Capital Speaker as caretaker; emergency
+#     action (V.7, folded in from Article XII, 2026-12-06).
 #   - Article VI, The Judiciary (2026-12-06) — courts the law establishes, on
 #     letter and purpose; judicial review; judges by law with good-behaviour
 #     tenure; reasoned verdicts; the Clerk; independence; the refusal finding.
@@ -34,7 +35,7 @@
 #     ratification by two thirds of the members voting; pre-ratification
 #     influence provisional.
 # Every other article is still in the drafting record, unreviewed.
-# Articles I and VIII were deleted (see the draft).
+# Articles I, VIII and XII were deleted or folded in (see the draft).
 title: The Constitution of the Compact
 instrument: constitution
 status: draft
@@ -154,6 +155,13 @@ articles:
         text: >-
           Once the law so provides, no one holds office in more than one branch
           at once.
+      - id: V.7
+        text: >-
+          In an emergency, the executive may act without the law's prior grant
+          to protect or restore the polity, but only as far as the emergency
+          requires. Such an act ends after a time the law sets unless the
+          legislature renews it. No emergency act may amend this Constitution,
+          extend a term of office, or delay an election.
   - id: VI
     title: The Judiciary
     provisions:

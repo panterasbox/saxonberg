@@ -392,6 +392,8 @@
 >   courts' sealing ruling (open by default, a human judgment under a
 >   standard, Doe before a seal).
 > - **VII.4** — the guard; VI.2 lets a court void what breaks it.
+> - **VII.5 also forbids a one-hand restore** — a restore alters the record;
+>   keeper ≠ restorer is the Archive statute's rule (see Art. XII's note).
 > - ⭐⭐ **VII.5 — many hands, and the first duty** (owner, 2026-12-06: *"it's
 >   probably the one thing that could destroy the whole concept if it doesn't
 >   work out"*). **No constitutional Archivist:** VII.2 trusts construction,
@@ -590,19 +592,27 @@
 > > exactly this — code, publication, and exit — the same floor that disciplines
 > > every operator.
 
-## Article XII — Emergency Powers  **[OPEN]**
+## ~~Article XII — Emergency Powers~~ — folded into Art. V as V.7 (owner, 2026-12-06)
 
-> **Recommendation.** In a genuine crisis (security breach, raid, technical
-> failure) the executive may take **narrow, protective, restorative** actions
-> without prior authorization — never policy, never against political
-> opponents. Every emergency act is **logged to the archive**, **auto-sunsets**
-> after a short fixed period unless re-authorized by the legislature, and is
-> **judicially reviewable after the fact**. Emergency powers may not amend the
-> constitution, suspend rights beyond what protection requires, nor extend an
-> officeholder's term. The root-power floor (the operator's unremovable
-> capacity) is the final backstop, disciplined as ever by transparency and
-> exit. Prefer auto-sunset + post-hoc review over pre-authorization — speed in
-> the crisis, accountability after it.
+> - **V.7:** *"In an emergency, the executive may act without the law's prior
+>   grant to protect or restore the polity, but only as far as the emergency
+>   requires. Such an act ends after a time the law sets unless the
+>   legislature renews it. No emergency act may amend this Constitution,
+>   extend a term of office, or delay an election."* Folded beside V.2
+>   because it is V.2's one exception. The owner's cases: **data breaches,
+>   DDoS and harassment**.
+> - Logging and review are not restated (VII.1, VI.1–2); "never against
+>   political opponents" follows from IX.1 and II.2; ⭐ **"delay an election"**
+>   was added to the old limits — the commonest historical abuse, and the PM
+>   is elected. The operator's root cannot be stopped by text, only recorded
+>   and reviewed like any act.
+> - ⭐ **Keeping and restoring are separate hands** (owner, 2026-12-06: *"the
+>   person who keeps the backups shouldn't really be the same person that
+>   restores them … all the executive branch, just a matter of process"*):
+>   separation of duties. VII.5 already forbids a one-hand restore (a restore
+>   alters the record, and *"no one may alter or erase it alone"*); the
+>   specific rule — keeper and restorer different, independent people — is
+>   the Archive statute's. An emergency (V.7) does not override VII.5.
 
 ## Article XIII — Interpretation  **[OPEN]**
 
