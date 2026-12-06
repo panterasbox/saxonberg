@@ -41,6 +41,4 @@ data:
   appointingAuthority:
     kind: committee
     parcel: /system/tpa
-  positions: []
-  operatingLocations: []
   banksAt: goodkin

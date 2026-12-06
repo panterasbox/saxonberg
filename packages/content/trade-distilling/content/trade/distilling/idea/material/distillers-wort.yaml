@@ -1,17 +1,12 @@
 # Distiller's wort — the still-house's own rough grist, mashed from
 # bought malt (D7: gin opens at the process tier over bought malt).
 # Its own category so the wash profile, not the ale's, takes it.
-class: /platform/idea/material/Drink
+extends: /stuff/idea/material/kind/wort
 data:
-  smells: [{ aroma: /base-library/aromas/grain/mash, strength: 300 }]
-  tastes: [{ type: sweet, amount: 90 }]
   name: distiller's wort
   keywords: [wort, "distiller's", distiller]
   appearance: "a rough, grey-amber wort"
   density: 1042
-  thermalConductivity: 0.5
-  specificHeat: 3900
-  nutrients: ["water", "sugar"]
   nutrientAmounts:
     sugar: 95
   tags: ["liquid", "distillers-wort"]

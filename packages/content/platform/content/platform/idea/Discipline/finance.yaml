@@ -4,10 +4,9 @@
 # lesson), reading a book, naming a beneficiary. Credited on the giver,
 # never conferred: a shop borrowing on its purchase history is doing
 # finance whether or not anyone has told it so.
-class: /platform/idea/Discipline
+extends: /platform/idea/Discipline/kind/knowledge
 data:
   key: finance
-  channel: knowledge
   label: Finance, banking and insurance
   iscedf: "0412"  # ISCED-F 2013 field-of-education code
   specializes:

@@ -19,7 +19,6 @@ data:
   register: definite
   longDescription: |
     A narrow counter with a tape measure hanging off the end of it and the book strapped shut beside the till. The price card is written small, which is its own kind of statement.
-  discipline: appointment
   attendDurationMs: 12000
   businessPath: /world/terminus/mayfield-row/tailor/idea/outfit
   serverPositionKeys: [tailor]

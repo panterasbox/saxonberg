@@ -1,7 +1,7 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, afterEach } from 'vitest';
 import Location from '../Location';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import { Stuff } from '../../stuff/Stuff';
 import { StuffApi } from '../../../api/stuff';
 import { makeStuff } from '../../security/__tests__/test-setup';

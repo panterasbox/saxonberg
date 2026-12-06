@@ -29,7 +29,7 @@ import type MaturationProfile from '@saxonberg/server/mud/lib/maturation/Maturat
 import { forgetProfiles, rememberShipped } from '@saxonberg/server/mud/lib/maturation/__tests__/profiles';
 import Material from '@saxonberg/server/mud/lib/material/Material';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
-import Drink from '@saxonberg/server/mud/platform/idea/material/Drink';
+import LiquidFood from '@saxonberg/server/mud/platform/idea/material/LiquidFood';
 import Food from '@saxonberg/server/mud/platform/idea/material/Food';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -74,7 +74,7 @@ function material(file: string, path: string): Material {
   const data = rowData(file);
   return singleton(path, () => {
     const cls = (YAML.parse(readFileSync(file, 'utf-8')) as { class: string }).class;
-    const m: Material = cls.endsWith('/Drink') ? new Drink() : new Food();
+    const m: Material = cls.endsWith('/LiquidFood') ? new LiquidFood() : new Food();
     m.setName(String(data.name ?? 'thing'));
     m.setTags((data.tags as string[]) ?? []);
     const amounts = data.nutrientAmounts as Record<string, number> | undefined;

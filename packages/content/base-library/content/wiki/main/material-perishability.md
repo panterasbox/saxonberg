@@ -18,7 +18,7 @@ material has it when every member does.
 
 ## Kinds that have it {#kinds}
 
-[[EdibleSalt]], [[Herb]], [[Flesh]], [[Blood]], [[Hide]], [[Food]], [[Fat]], [[Residue]]
+[[Herb]], [[Flesh]], [[Blood]], [[Hide]], [[Food]], [[Fat]], [[Residue]]
 
 ## Materials that have it {#materials}
 

@@ -17,8 +17,6 @@ data:
   _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped
   # ⭐ Adult liveweight in kg. A grown pale grazer — a cavy, built like a big guinea pig.
   adultMass: 1.2
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
   vitalProfile:
     coreTemperature: { baseline: 309, survivableMin: 296, survivableMax: 314 }
     heartRate: { baseline: 250, survivableMin: 90, survivableMax: 400 }
@@ -27,9 +25,6 @@ data:
     bloodPressureDiastolic: { baseline: 70, survivableMin: 35, survivableMax: 110 }
     spo2: { baseline: 96, survivableMin: 52, survivableMax: 100 }
     bloodVolume: { baseline: 0.06, survivableMin: 0.036, survivableMax: 0.06 }
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: xy
-  reproductiveMode: sexual
   lifespanMax: 6
   circadianBand: cathemeral
   diet: herbivore

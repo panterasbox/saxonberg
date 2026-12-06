@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach  } from 'vitest';
 import Door from '../thing/Door';
 import { Boundary } from '../../lib/boundary/Boundary';
 import Location from '../../lib/place/Location';
-import CartesianZone from '../idea/place/CartesianZone';
+import CartesianZone from '../idea/zone/CartesianZone';
 import { VisionModality } from '../idea/modalities/VisionModality';
 import { buildAllModalities } from '../../lib/perception/modalities/__tests__/test-helpers';
 import { Light } from '../../lib/perception/Light';

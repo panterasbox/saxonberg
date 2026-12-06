@@ -34,6 +34,32 @@ function rowExists(path: string): boolean {
   return false;
 }
 
+/** A shipped row by template path, from whichever pack ships it. */
+function rowAt(path: string): { class?: string; extends?: string; data?: Record<string, unknown> } | null {
+  const rel = `${path.replace(/^\//, '')}.yaml`;
+  for (const pack of readdirSync(PACKS)) {
+    try {
+      return YAML.parse(readFileSync(join(PACKS, pack, 'content', rel), 'utf8'));
+    } catch {
+      /* not this pack */
+    }
+  }
+  return null;
+}
+
+/**
+ * ⭐ A row as it clones — its own data over its kind's, the `extends:` chain
+ * folded (idea-rows: a fish states no plan, flesh or kingdom; `kind/fish`
+ * and `kind/animal` do).
+ */
+function effective(row: { class?: string; extends?: string; data?: Record<string, unknown> }): { class: string; data: Record<string, unknown> } {
+  const own = row.data ?? {};
+  const parent = typeof row.extends === 'string' ? rowAt(row.extends) : null;
+  if (!parent) return { class: row.class as string, data: own };
+  const up = effective(parent);
+  return { class: row.class ?? up.class, data: { ...up.data, ...own } };
+}
+
 function rowsUnder(dir: string): Array<{ file: string; row: { class: string; data: Record<string, unknown> } }> {
   const out: Array<{ file: string; row: { class: string; data: Record<string, unknown> } }> = [];
   for (const name of readdirSync(dir)) {
@@ -56,10 +82,10 @@ const SPECIES_DIR = join(CONTENT, 'stuff', 'idea', 'species');
  */
 const GILLED = new Set(['/stuff/idea/species/BodyPlan/fish', '/stuff/idea/species/BodyPlan/crustacean']);
 const species = () =>
-  rowsUnder(SPECIES_DIR).filter(
+  rowsUnder(SPECIES_DIR).map((r) => ({ file: r.file, row: effective(r.row) })).filter(
     (r) =>
-      // A species row inherits its class from its sleep kind (organism-sleep D13).
-      (r.row.class === '/platform/idea/species/Species' || String((r.row as { extends?: unknown }).extends).startsWith('/stuff/idea/species/kind/')) &&
+      // Read through its kinds (organism-sleep D13, idea-rows D8).
+      r.row.class === '/platform/idea/species/Species' &&
       GILLED.has(r.row.data._bodyPlanPath as string),
   );
 
@@ -71,7 +97,7 @@ describe('the species rows', () => {
       const d = row.data;
       expect(rowExists(d._bodyPlanPath as string), `${file}: body plan`).toBe(true);
       expect(rowExists(d._defaultMaterialPath as string), `${file}: material`).toBe(true);
-      expect(rowExists(d._parentCladePath as string), `${file}: clade`).toBe(true);
+      expect(rowExists(d.kingdom as string), `${file}: kingdom`).toBe(true);
       // ⭐ organism-biology W5: no yield list — what comes off derives from the body.
       expect(d.butcheryYield, `${file}: no yield list`).toBeUndefined();
     }

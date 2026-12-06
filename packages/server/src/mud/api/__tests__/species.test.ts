@@ -38,6 +38,7 @@ function setupAnimaliaOrganism(): {
     makeStuff(() => new Species()),
     '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens'
   );
+  sapiens.setKingdom('/stuff/idea/species/animalia');
 
   const organism = makeStuff(() => new OrganismThing());
   organism.setSpecies(sapiens);
@@ -56,6 +57,7 @@ function setupConstructaOrganism(): InstanceType<typeof OrganismThing> {
     makeStuff(() => new Species()),
     '/stuff/idea/species/constructa/metallica/tutor-bot/mk-iv'
   );
+  robot.setKingdom('/stuff/idea/species/constructa');
 
   const organism = makeStuff(() => new OrganismThing());
   organism.setSpecies(robot);
@@ -72,7 +74,7 @@ describe('SpeciesApi', () => {
   });
 
   describe('getKingdom', () => {
-    it('walks the species template path to find the kingdom Clade', () => {
+    it("reads the species' kingdom — the Clade its kind names (idea-rows D8)", () => {
       const { organism, animalia } = setupAnimaliaOrganism();
       expect(SpeciesApi.getKingdom(organism)).toBe(animalia);
       expect(SpeciesApi.getKingdom(organism)?.getName()).toBe('Animalia');
@@ -140,6 +142,7 @@ describe('SpeciesApi', () => {
         makeStuff(() => new Species()),
         '/stuff/idea/species/plantae/.../wallisii'
       );
+      peace.setKingdom('/stuff/idea/species/plantae');
       const plant = makeStuff(() => new OrganismThing());
       plant.setSpecies(peace);
       plant.setLifecycleState('alive');
@@ -189,5 +192,38 @@ describe('SpeciesLogic singleton encapsulation', () => {
     // The test module is not `mud/api/species#SpeciesApi`, so the
     // FromModule gate on the logic's own methods denies the call.
     expect(() => logic!.isAnimate(idea)).toThrow(SecurityError);
+  });
+});
+
+describe('the dossier shows the effective sense (idea-rows W6)', () => {
+  beforeEach(() => StuffApi.clearAll());
+  afterEach(() => StuffApi.clearAll());
+
+  /**
+   * ⭐ Homo sapiens' row stated the modality's default eye until W5
+   * deleted it as a dead line; its dossier read
+   * `Vision: baseline (pitch-black–blinding)` before and must still.
+   */
+  it('an animal that authors no eye or nose reads the default ones', async () => {
+    setupAnimaliaOrganism();
+    const sapiens = StuffApi.findByTemplatePath<Species>(
+      '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens'
+    )!;
+    expect(sapiens.getVisionProfile()).toBeNull();
+    const dossier = await SpeciesApi.buildDossier(sapiens, sapiens.getTemplatePath()!);
+    const rows = dossier.sections.flatMap((s) => s.rows);
+    expect(rows).toContainEqual({ label: 'Vision', value: 'baseline (pitch-black–blinding)' });
+    expect(rows).toContainEqual({ label: 'Smell', value: 'normal acuity' });
+  });
+
+  it('a species outside the animals claims no eye it lacks', async () => {
+    setupConstructaOrganism();
+    const robot = StuffApi.findByTemplatePath<Species>(
+      '/stuff/idea/species/constructa/metallica/tutor-bot/mk-iv'
+    )!;
+    const dossier = await SpeciesApi.buildDossier(robot, robot.getTemplatePath()!);
+    const labels = dossier.sections.flatMap((s) => s.rows).map((r) => r.label);
+    expect(labels).not.toContain('Vision');
+    expect(labels).not.toContain('Smell');
   });
 });

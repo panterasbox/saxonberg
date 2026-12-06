@@ -1,6 +1,6 @@
 # Fish skin — what the fishmonger strips and throws away, and what a glue
 # pot boils the clearest glue from (paint D19).
-class: /platform/idea/material/HideHorn
+class: /platform/idea/material/Hide
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.25 }, mold: { perYear: 0.15 } }
@@ -11,4 +11,6 @@ data:
   density: 1050
   specificHeat: 3300
   thermalConductivity: 0.4
+  spoilActivationEnergy: 70000
+  waterActivity: 0.98
   tags: [tissue, animal, collagen, fish-skin, organic, once-living]

@@ -39,7 +39,7 @@ import { applyRowFrom } from '@saxonberg/server/mud/platform/idea/reading/__test
 import SurveyInstrument from '../../../../thing/instrument/SurveyInstrument';
 import Deposit from '@saxonberg/content-ground/src/idea/Deposit';
 import MineRoom from '../../../../place/MineRoom';
-import CartesianZone from '@saxonberg/server/mud/platform/idea/place/CartesianZone';
+import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
 import Stone from '@saxonberg/server/mud/platform/idea/material/Stone';
 import { CommandDefinition } from '@saxonberg/server/mud/lib/command/CommandDefinition';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';

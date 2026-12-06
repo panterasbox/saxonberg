@@ -15,8 +15,6 @@ data:
   _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped
   # ⭐ Adult liveweight in kg. A grown delve rat.
   adultMass: 0.4
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
   vitalProfile:
     coreTemperature: { baseline: 310, survivableMin: 297, survivableMax: 315 }
     heartRate: { baseline: 350, survivableMin: 120, survivableMax: 550 }
@@ -25,9 +23,6 @@ data:
     bloodPressureDiastolic: { baseline: 80, survivableMin: 40, survivableMax: 120 }
     spo2: { baseline: 96, survivableMin: 55, survivableMax: 100 }
     bloodVolume: { baseline: 0.02, survivableMin: 0.012, survivableMax: 0.02 }
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: xy
-  reproductiveMode: sexual
   lifespanMax: 3
   circadianBand: nocturnal
   diet: omnivore

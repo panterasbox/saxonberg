@@ -10,7 +10,6 @@ data:
     A plank counter at the end of the platform, wet at one end where a block has been standing, a pair of tongs hung on a nail.
   _materialPath: /stuff/idea/material/wood/pine
   mass: 60
-  discipline: scrum
   serverPositionKeys: [keeper]
   businessPath: /world/terminus/hollow-mere/idea/ice-company
   stockLines:

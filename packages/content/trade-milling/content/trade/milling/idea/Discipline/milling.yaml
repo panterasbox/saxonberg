@@ -17,6 +17,4 @@ data:
     is worth keeping for the flour you want.
   iscedf: "0721"
   requires: [recipe-knowledge]
-  specializes: ""
   synergizes: [agriculture, baking]
-  conferrals: []

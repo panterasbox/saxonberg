@@ -11,16 +11,8 @@
 # its colour as it dries, which is why it was grown near where it was
 # used and why the pastel trade made towns rich in a way madder never
 # did.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/plant
 data:
   binomial: Isatis tinctoria
   commonNames: ["woad", "dyer's woad", "pastel"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
-  _parentCladePath: /stuff/idea/species/plantae
-  _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: monoecious
-  reproductiveMode: sexual
   lifespanMax: 2
-  circadianBand: aperiodic
-  diet: photosynthesis

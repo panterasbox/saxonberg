@@ -147,6 +147,17 @@ its coat word the binder's. The makeup rides the liquid's payload
 coat's MATERIAL is its binder, so the binder sets and weathers it. There is
 no paint table: a second paint is a pigment row.
 
+⭐ **Every finish is one material class, `Finish`, and burns by its
+figure** (idea-rows, 2026-12; it was `PigmentPaint`, with the drying oils
+on a `CoatingOil` subclass that alone composed combustion). `Finish`
+composes combustion and volatility, and whether a finish is fuel is its
+own `heatOfCombustion`: linseed oil, pitch and wood tar as authored;
+varnish, oil paint and printing ink take linseed's heat scaled by their
+oil share (0.9 · 0.4 · 0.6; NFPA 325), so they catch on a hearth; glaze
+slip, whitewash, gesso and the pigments author none and never burn.
+Chalk stays a `Finish` (paint's white reads a pigment off a coating
+material); papermaking size is a `Glue`, pine gum a `Resin`.
+
 **Pigments are items** (a paper of yellow ochre), because a pot's liquid is
 one slot: the binder is poured, the pigment put in, the pot stirred (`stir pot`;
 a paint is runny, so `knead` refuses it — W19) (`PaintPot.payloadFor`). An egg in the pot binds as tempera.

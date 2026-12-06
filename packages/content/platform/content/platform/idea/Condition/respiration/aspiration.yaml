@@ -10,7 +10,6 @@
 class: /platform/idea/Condition
 data:
   name: aspiration
-  signature: []
   progression:
     law: stage
     intervalMs: 3600000

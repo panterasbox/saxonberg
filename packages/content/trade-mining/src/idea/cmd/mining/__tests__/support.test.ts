@@ -26,7 +26,7 @@ import MineWarren from '../../../MineWarren';
 import Deposit from '@saxonberg/content-ground/src/idea/Deposit';
 import MineRoom from '../../../../place/MineRoom';
 import Ore from '../../../../thing/Ore';
-import CartesianZone from '@saxonberg/server/mud/platform/idea/place/CartesianZone';
+import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
 import Stone from '@saxonberg/server/mud/platform/idea/material/Stone';
 import TemplateApplier from '@saxonberg/server/mud/platform/idea/TemplateApplier';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';

@@ -1,7 +1,7 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, afterEach } from 'vitest';
 import SphericalLocation from '../SphericalLocation';
-import SphericalZone from '../../idea/place/SphericalZone';
+import SphericalZone from '../../idea/zone/SphericalZone';
 import TemplateApplier from '../../idea/TemplateApplier';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import { StuffApi } from '../../../api/stuff';

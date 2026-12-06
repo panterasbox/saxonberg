@@ -13,7 +13,7 @@ import Place from '../../lib/stuff/Place';
 import { SphericalCoordinatesMixin } from '../../lib/place/SphericalCoordinates';
 import { ExitableMixin } from '../../lib/boundary/Exitable';
 import { Quantity } from '../../lib/quantity';
-import type SphericalZone from '../idea/place/SphericalZone';
+import type SphericalZone from '../idea/zone/SphericalZone';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { FieldMeta } from '../../lib/mixin';
 

@@ -9,7 +9,7 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Good from '../../../platform/thing/Good';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../../material/Metal';
 import TemplateApplier from '../../../platform/idea/TemplateApplier';
 import { SoilableMixin } from '../Soilable';
 import { DurableMixin } from '../../material/Durable';

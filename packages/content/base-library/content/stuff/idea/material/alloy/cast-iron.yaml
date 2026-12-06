@@ -22,17 +22,13 @@
 #
 # `brittle` is the tag the refusals read, and it is honest about more
 # than iron: anything that shatters rather than spreading wants it.
-class: /platform/idea/material/Alloy
+extends: /stuff/idea/material/kind/cast-iron
 data:
-  # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
-  degradation: { corrosion: { perYear: 0.03, product: rust } }
   name: cast iron
   keywords: [cast-iron, "cast iron", pig, pig-iron]
   appearance: hard grey cast iron
   density: 7200
-  specificHeat: 460
   thermalConductivity: 55
-  electricalConductivity: 1.0e6
   # Mechanical response: HARDER than steel and barely tough at all, which
   # is the shape of brittleness in two numbers. A cast-iron edge would
   # take a keen edge and then chip out of it on the first parry.
@@ -51,7 +47,6 @@ data:
   chillsTo:
     - { mouldConductivityAbove: 20, becomes: /stuff/idea/material/alloy/white-cast-iron }
     - { mouldConductivityAbove: 0, becomes: /stuff/idea/material/alloy/grey-cast-iron }
-  tags: ["alloy", "metal", "ferrous", "magnetic", "brittle"]
   composition:
     - { materialPath: /stuff/idea/material/element/iron, fraction: 0.96 }
     - { materialPath: /stuff/idea/material/element/carbon, fraction: 0.04 }

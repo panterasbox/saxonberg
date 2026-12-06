@@ -95,7 +95,14 @@ precision the tabulated `a_w` values do not have.)
 Salt, sugar, drying and candying are not four mechanisms; they are one —
 take the water away and the population cannot start. Nothing in the
 library carries a `shelfStable: true`, and the reason a sack of salt
-keeps forever is legible from its own row.
+keeps forever is legible from its own row. ⭐ Since idea-rows (2026-12)
+salt is not perishable at all: `EdibleSalt` no longer composes
+`PerishabilityMixin`, and salt's 0.15 water activity (which never let it
+grow) went with it — a mineral never spoils, and the freshness clock no
+longer runs on one. The other way round, raw skin is a `Hide` and spoils
+until tanned: fish skins and hide scraps moved from `StructuralTissue`
+(the durable parts — bone, horn, wool, leather) and carry rawhide's spoil
+figures.
 
 Three regimes fall out of the same law, with no branches beyond the two
 temperature bounds:

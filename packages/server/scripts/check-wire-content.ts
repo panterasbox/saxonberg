@@ -101,7 +101,10 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // stand in for (the flask, the fuel, the trap, the part, raw matter,
 // garments) stands in the testbed.
 // → 126 when the two met (122 + power-utility 3 + thing-rows 1).
-export const WIRE_CONTENT_CEILING = 126;
+// → 127 with idea-rows (2026-12-05): its drive plays the idea rows where
+// they ship — the creamery's butter, the cookhouse carcass, the ashery's
+// hopper, a Duncan Hall dorm room — and stands in the testbed for the rest.
+export const WIRE_CONTENT_CEILING = 127;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

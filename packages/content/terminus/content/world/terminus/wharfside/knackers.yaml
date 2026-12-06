@@ -20,10 +20,10 @@
 # somebody brings it. The works-board is how that is said, and droving
 # live animals through streets is not expressible yet — recorded in the
 # plan, and the shambles waits on it.
-class: /platform/idea/place/CartesianZone
+class: /platform/idea/zone/CartesianZone
 data:
   name: The Knacker's Yard
   # Covered by a Locality, so a walk here files claims on your map
   # (navigation card review — a zone with no address wrote nothing).
-  address: terminus/city/wharfside
+  _address: terminus/city/wharfside
   cellSize: 4.0

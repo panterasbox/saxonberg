@@ -24,4 +24,3 @@ data:
   label: Wind
   stock: wind
   description: The body's capacity for sustained effort — what lets you hold a run, take a ladder without stopping for breath, and work a second shift. Earned by hours at a pace you can hold; fades while you play and never while you are away. Bounded and bidirectional, like every conditioning channel.
-  conferrals: []

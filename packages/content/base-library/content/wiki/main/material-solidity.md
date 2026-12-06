@@ -19,7 +19,7 @@ material has it when every member does.
 
 ## Kinds that have it {#kinds}
 
-[[Metal]], [[NonMetal]], [[Stone]], [[Salt]], [[Wood]], [[Fiber]], [[Herb]], [[Flesh]], [[HideHorn]], [[SolidFood]], [[FatOilWax]], [[Polymer]], [[SolidFuel]], [[Soap]], [[PigmentPaint]]
+[[Metal]], [[NonMetal]], [[Stone]], [[Salt]], [[Wood]], [[Fiber]], [[Herb]], [[Flesh]], [[StructuralTissue]], [[SolidFood]], [[Lipid]], [[Polymer]], [[SolidFuel]], [[Hydrocarbon]], [[Soap]], [[Finish]]
 
 ## Materials that have it {#materials}
 

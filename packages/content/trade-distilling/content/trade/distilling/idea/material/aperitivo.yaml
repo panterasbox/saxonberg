@@ -2,18 +2,17 @@
 # input slot matches (aperitivo); the brand is the ROW's
 # (`brand`), never the material's. Distilling's, by the generic drain
 # rule: the trade whose PROCESS makes it ships it.
-class: /platform/idea/material/Drink
+extends: /trade/distilling/idea/material/kind/liqueur
 data:
-  smells: [{ aroma: /base-library/aromas/alcohol/spirit, strength: 300 }, { aroma: /base-library/aromas/herbal, strength: 300 }]
-  tastes: [{ type: sweet, amount: 100 }, { type: bitter, amount: 1 }]
   name: aperitivo
   keywords: [aperitivo]
   appearance: a bright red, bittersweet aperitivo
-  density: 940
-  # One serving, kg (the unit of its label and its dose): one 30 ml measure at 940 kg/m³.
-  servingKg: 0.0282
-  thermalConductivity: 0.17
-  specificHeat: 2400
+  density: 1040
+  # One serving, kg (the unit of its label and its dose): one 30 ml measure at 1040 kg/m³.
+  servingKg: 0.0312
+  thermalConductivity: 0.48
+  specificHeat: 3700
   toxicity:
-    - { type: alcohol, amount: 6 }
+    - { type: alcohol, amount: 2.6 }
+  heatOfCombustion: 6
   tags: [liquid, beverage, drinkable, alcoholic, spirit, liqueur, aperitivo]

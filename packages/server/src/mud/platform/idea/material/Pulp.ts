@@ -1,8 +1,8 @@
 /**
  * Pulp — fiber beaten into water: a slurry that freezes.
  *
- * A KIND of material (material decomposition): what the substance is.
- * Composes `Fusion`. Consumers never narrow on a kind — they ask for a
+ * A material CLASS (material decomposition): what the substance is.
+ * Composes `Fusion`. Consumers never narrow on a material class — they ask for a
  * capability (`MixinApi.has<Capability>`).
  */
 import Fiber from "./Fiber";

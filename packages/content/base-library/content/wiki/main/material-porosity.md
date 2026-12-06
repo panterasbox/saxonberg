@@ -18,7 +18,7 @@ material has it when every member does.
 
 ## Kinds that have it {#kinds}
 
-[[Stone]], [[Salt]], [[Lye]], [[Wood]], [[Fiber]], [[Herb]], [[Flesh]], [[HideHorn]], [[SolidFood]], [[Polymer]], [[SolidFuel]], [[Soap]]
+[[Stone]], [[Salt]], [[Alkali]], [[Wood]], [[Fiber]], [[Herb]], [[Flesh]], [[StructuralTissue]], [[SolidFood]], [[Polymer]], [[SolidFuel]], [[Soap]]
 
 ## Materials that have it {#materials}
 

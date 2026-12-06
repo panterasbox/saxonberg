@@ -20,7 +20,7 @@ const T = '/test/att';
 beforeEach(() => {
   StuffApi.clearAll();
   seedKernelContentStore([
-    { path: T, class: '/platform/idea/place/CartesianZone', data: {} },
+    { path: T, class: '/platform/idea/zone/CartesianZone', data: {} },
     // A shop: the house names its COUNTER; the room props the counter.
     { path: `${T}/shop`, class: '/platform/place/Locale', data: { props: [`${T}/counter`] } },
     { path: `${T}/counter`, class: '/platform/thing/Thing', data: {} },

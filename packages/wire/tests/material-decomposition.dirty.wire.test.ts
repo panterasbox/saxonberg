@@ -14,7 +14,7 @@
  * Steps 3–6 (fire, smelt, kiln, bake) are the sibling drives' — fire,
  * metal chain, ceramics and cooking read the same capabilities through the
  * same verbs, and are re-run beside this file for the drive record. Step 10
- * (a new row, no code) is proved by `lint:material-kinds` + the installer
+ * (a new row, no code) is proved by `lint:material-classes` + the installer
  * test, not here: it is an authoring act, not a player's.
  */
 

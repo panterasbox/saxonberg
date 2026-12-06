@@ -31,7 +31,7 @@ function templateExists(path: string): boolean {
 
 describe('The Weeping Moor — content integrity', () => {
   it('the zone is a CartesianZone', () => {
-    expect(seed('world/moor').class).toBe('/platform/idea/place/CartesianZone');
+    expect(seed('world/moor').class).toBe('/platform/idea/zone/CartesianZone');
   });
 
   it('the Locality carries an alive storm pin over the `moor` prefix', () => {

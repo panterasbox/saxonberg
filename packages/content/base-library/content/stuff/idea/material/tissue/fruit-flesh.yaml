@@ -1,7 +1,7 @@
 # Fruit flesh — sugary-water plant tissue. The substance an apple is
 # made of. Edible by default; the carrying detached tissue is NOT an
 # Organism even though its parent tree is.
-class: /platform/idea/material/Food
+class: /platform/idea/material/SolidFood
 data:
   smells: [{ aroma: /base-library/aromas/fruit, strength: 100 }]
   name: fruit-flesh

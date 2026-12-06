@@ -184,7 +184,7 @@ function installEmptyCoreTitle(): void {
 function installPressOffice(): OrganizationEntity {
   const org = makeStuffAtPath(() => new OrganizationEntity(), PRESS);
   org.appointingAuthority = { kind: 'committee', parcel: '/compact' };
-  org.label = 'the Compact';
+  org.name = 'the Compact';
   org.realm = 'ooc';
   org.visibility = 'public';
   org.feedPath = PRESS_FEED;

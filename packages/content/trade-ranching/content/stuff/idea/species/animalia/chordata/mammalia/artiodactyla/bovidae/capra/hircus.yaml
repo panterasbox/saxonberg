@@ -31,8 +31,6 @@ data:
       # ⭐ A young one has a fourth stomach worth taking: the vell (D5).
       newborn: { commonNames: [kid], body: { add: [{ module: /trade/ranching/body-modules/abomasum, as: [body.torso.abomasum], at: body.torso }] } }
   _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
   vitalProfile:
     coreTemperature: { baseline: 312, survivableMin: 303, survivableMax: 317 }
     heartRate: { baseline: 80, survivableMin: 40, survivableMax: 200 }
@@ -41,9 +39,6 @@ data:
     bloodPressureDiastolic: { baseline: 80, survivableMin: 40, survivableMax: 135 }
     spo2: { baseline: 97, survivableMin: 68, survivableMax: 100 }
     bloodVolume: { baseline: 4, survivableMin: 3, survivableMax: 5 }
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: xy
-  reproductiveMode: sexual
   lifespanMax: 15
   circadianBand: diurnal
   diet: herbivore
@@ -68,4 +63,3 @@ data:
   longDescription: >-
     A rangy brown nanny with a beard, a slot-eyed stare and a working jaw.
     She has already eaten something you were going to need.
-  nameBanks: []

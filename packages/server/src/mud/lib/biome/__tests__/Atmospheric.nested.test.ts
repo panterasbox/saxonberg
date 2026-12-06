@@ -22,7 +22,7 @@ import Good from "../../stuff/Good";
 import Biome from "../Biome";
 import Material from "../../material/Material";
 import Location from "../../place/Location";
-import CartesianZone from "../../../platform/idea/place/CartesianZone";
+import CartesianZone from "../../../platform/idea/zone/CartesianZone";
 import { AtmosphericMixin } from "../Atmospheric";
 import { ContainerMixin } from "../../spatial/Container";
 import { Quantity } from "../../quantity";

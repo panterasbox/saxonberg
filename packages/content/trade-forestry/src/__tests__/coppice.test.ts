@@ -16,8 +16,12 @@ import YAML from 'yaml';
 
 const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
 
+/** A row as the game reads it: a wood extends the `wood` kind (idea-rows W4), whose lines sit under its own. */
 function row(rel: string): Record<string, unknown> {
-  return YAML.parse(readFileSync(`${CONTENT}${rel}`, 'utf8')) as Record<string, unknown>;
+  const own = YAML.parse(readFileSync(`${CONTENT}${rel}`, 'utf8')) as Record<string, unknown>;
+  if (own.extends !== '/stuff/idea/material/kind/wood') return own;
+  const kind = row('base-library/content/stuff/idea/material/kind/wood.yaml');
+  return { ...own, data: { ...(kind.data as object), ...(own.data as object) } };
 }
 
 const STOOL = 'trade-forestry/content/trade/forestry/thing/hazel-stool.yaml';

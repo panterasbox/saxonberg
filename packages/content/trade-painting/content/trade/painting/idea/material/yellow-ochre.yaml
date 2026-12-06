@@ -1,12 +1,10 @@
 # yellow ochre — an iron earth, dug and ground: the oldest pigment there is, cheap, fast in the sun, and it covers well. Fired, it reddens (the iron gives up its water).
-class: /platform/idea/material/PigmentPaint
+extends: /trade/painting/idea/material/kind/pigment
 data:
   name: yellow ochre
   keywords: ["yellow ochre", ochre, pigment]
   appearance: a soft dull yellow powder that stains the fingers
   density: 1300
-  specificHeat: 800
-  thermalConductivity: 0.3
   tags: [granular, solid, pigment, earth-pigment, ochre]
   pigment: { transmitR: 0.86, transmitG: 0.72, transmitB: 0.28, hidingPower: 0.85, lightfastness: 1 }
   # ⭐ Burnt ochre: heated in a pan on a hearth, the iron hydrate gives up

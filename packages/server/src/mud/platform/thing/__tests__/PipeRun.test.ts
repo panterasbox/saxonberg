@@ -13,8 +13,7 @@ import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import PipeRun from '../PipeRun';
 import Location from '../../place/Location';
-import Metal from '../../idea/material/Metal';
-import ToxicMetal from '../../idea/material/ToxicMetal';
+import Metal from '../../../lib/material/Metal';
 import Water from '../../idea/material/Water';
 import Fiber from '../../idea/material/Fiber';
 import { StuffApi } from '../../../api/stuff';
@@ -35,11 +34,11 @@ let now = 50 * DAY;
 
 function mat(path: string, tags: string[], leachMg = 0): Metal {
   return makeStuffAtPath(() => {
-    // Only a toxic metal leaches; the capability is the kind's.
-    const m = leachMg > 0 ? new ToxicMetal() : new Metal();
+    // Every metal may leach; whether one does is its figure (lead's).
+    const m = new Metal();
     m.setName(path.split('/').pop()!);
     m.setTags(tags);
-    if (leachMg > 0) (m as ToxicMetal).setLeaches([{ toxin: 'lead', mgPerLPerDay: leachMg }]);
+    if (leachMg > 0) m.setLeaches([{ toxin: 'lead', mgPerLPerDay: leachMg }]);
     return m;
   }, path) as unknown as Metal;
 }

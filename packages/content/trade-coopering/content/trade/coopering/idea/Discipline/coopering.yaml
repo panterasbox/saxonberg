@@ -14,4 +14,3 @@ data:
   requires: [recipe-knowledge]
   specializes: carpentry
   synergizes: [brewing, distilling]
-  conferrals: []

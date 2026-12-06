@@ -2,16 +2,8 @@
 # hot dry hillsides, grown for what LIVES on it: the kermes scale insect,
 # whose females swell into round red "grains" on the twigs each spring and
 # were the crimson of every Mediterranean court before cochineal.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/plant
 data:
   binomial: Quercus coccifera
   commonNames: ["kermes oak", "kermes", "scrub oak"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
-  _parentCladePath: /stuff/idea/species/plantae
-  _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: monoecious
-  reproductiveMode: sexual
   lifespanMax: 300
-  circadianBand: aperiodic
-  diet: photosynthesis

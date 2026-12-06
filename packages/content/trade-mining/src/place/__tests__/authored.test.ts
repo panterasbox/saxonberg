@@ -22,7 +22,7 @@ import AuthoredWorking from '../AuthoredWorking';
 import MineRoom from '../MineRoom';
 import { WORKING_MIXIN } from '../../lib/Working';
 import Deposit from '@saxonberg/content-ground/src/idea/Deposit';
-import CartesianZone from '@saxonberg/server/mud/platform/idea/place/CartesianZone';
+import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
 import Stone from '@saxonberg/server/mud/platform/idea/material/Stone';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';

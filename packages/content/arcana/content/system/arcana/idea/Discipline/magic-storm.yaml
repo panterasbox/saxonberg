@@ -3,10 +3,9 @@
 # DisciplineCatalogue on first reach. No `conferrals`: the cast/spells verbs ride
 # CasterMixin; per-spell access is a band gate at cast time on BOTH of a
 # cell's axes (competence IS access).
-class: /platform/idea/Discipline
+extends: /system/arcana/idea/Discipline/kind/magic
 data:
   key: magic-storm
   label: Storm
-  iscedf: "0288"  # ISCED-F 2013 — Inter-disciplinary (an invented science)
   description: >-
     The domain of weather and the sky's moods — a domain whose deeper workings remain at the frontier of practice.

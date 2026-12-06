@@ -14,10 +14,8 @@
 # was historically worn undyed or bleached and wool was the coloured
 # cloth. The dyeing trade reads this tag; nothing else distinguishes a
 # plant fibre from a protein one.
-class: /platform/idea/material/Fiber
+extends: /stuff/idea/material/kind/bast-fiber
 data:
-  # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
-  degradation: { rot: { perYear: 0.05 }, mold: { perYear: 0.06 } }
   burning: [{ aroma: /base-library/aromas/smoke/paper-smoke, strength: 300 }]
   name: linen
   keywords: [flax, linen]
@@ -26,16 +24,13 @@ data:
   # substance is.
   appearance: cool smooth linen
   density: 1500
-  # Higher than wool's 0.04 — the whole reason a wool coat beats a linen
-  # one of equal mass, with nothing special-cased.
-  thermalConductivity: 0.05
+  # Conductivity is the bast-fiber kind's 0.05, higher than wool's 0.04 —
+  # the whole reason a wool coat beats a linen one of equal mass, with
+  # nothing special-cased.
   # Mechanical response (materials-response): MPa / MJ·m⁻³, marshalled.
   # Stiffer than wool and less springy; it creases rather than recovers.
   hardness: 5
   toughness: 3
-  specificHeat: 1360
-  # Electrical conductivity (S/m) — dry plant fibre insulates.
-  electricalConductivity: 1.0e-11
   # Water absorption capacity (% of dry mass, ASTM D570). ⭐ Lower than
   # wool's 33: linen wets through faster and, once wet, has less lofted
   # air left to lose — which is why wet wool still beats wet linen.

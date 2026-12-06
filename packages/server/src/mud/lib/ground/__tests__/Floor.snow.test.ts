@@ -74,7 +74,7 @@ async function floorAt(
 ): Promise<{ room: Location; floor: Floor }> {
   seq += 1;
   const zonePath = `/test/zone-${seq}`;
-  rows.push({ path: zonePath, class: '/platform/idea/place/CartesianZone', data: {} });
+  rows.push({ path: zonePath, class: '/platform/idea/zone/CartesianZone', data: {} });
   installStore();
   const zone = await StuffApi.singleton<SpatialZone>(zonePath);
   zone.setLatitude(levers.latitude);

@@ -1,7 +1,7 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach } from 'vitest';
 import Exit from '../Exit';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import Location from '../../place/Location';
 import { MixinApi } from '../../../api/mixin';
 import { Mixins } from '../../mixin';

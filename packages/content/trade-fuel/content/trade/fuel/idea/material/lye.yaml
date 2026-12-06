@@ -2,7 +2,7 @@
 # grease, fat and protein, and it rots wool and burns skin: its
 # `corrosiveTo` names what (never `organic` or `textile` — rubber gloves
 # stay outside it). In the eyes it blinds until rinsed.
-class: /platform/idea/material/Lye
+class: /platform/idea/material/Alkali
 data:
   smells: [{ aroma: /base-library/aromas/lye, strength: 300 }]
   name: lye

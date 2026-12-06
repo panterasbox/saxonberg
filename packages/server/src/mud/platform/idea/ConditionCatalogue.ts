@@ -134,6 +134,7 @@ export default class ConditionCatalogue extends ConditionCatalogueBase {
     let stood = 0;
     const isCondition = new Map<string, boolean>();
     for (const tpl of templates) {
+      if (tpl.abstract === true) continue; // a kind: never stood up (idea-rows D2.1)
       if (!isCondition.has(tpl.class)) isCondition.set(tpl.class, await isConditionClass(tpl.class));
       // Leaf rows only — a folder row under the tree belongs to the zone
       // substrate, not to us.

@@ -53,7 +53,7 @@ function material(name: string, elasticityPct: number): Material {
 function wearer(massKg: number, statureM: number): Creature {
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  species.setBaseMass(massKg);
+  species.setAdultMass(massKg);
   species.setStature(statureM);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/stretch-${seq++}`);
   const c = makeStuff(() => new Creature());

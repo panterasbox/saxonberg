@@ -1199,17 +1199,27 @@ export interface FieldRule {
    * nearest initializer is not a plain literal, or a constructor assigns
    * it. A row stating it is a dead line (`lint:row-repeats` arm D).
    */
-  default?: string | number | boolean | null;
+  default?: string | number | boolean | null | EmptyLiteral;
 }
+
+/**
+ * ⭐ An EMPTY list or map initializer (`= []`, `= {}`) is a default like
+ * `0` or `''` (idea-rows census 2): a row stating exactly it is dead. A
+ * non-empty literal never is. One frozen instance each, so two classes of
+ * a file that agree compare equal by identity.
+ */
+export type EmptyLiteral = readonly never[] | Readonly<Record<string, never>>;
+const EMPTY_ARRAY: readonly never[] = Object.freeze([]);
+const EMPTY_OBJECT: Readonly<Record<string, never>> = Object.freeze({});
 
 /** A property whose initial value is not a plain literal (or a constructor sets it). */
 const UNKNOWN_DEFAULT = Symbol("unknown-default");
-type Initial = string | number | boolean | null | typeof UNKNOWN_DEFAULT;
+type Initial = string | number | boolean | null | EmptyLiteral | typeof UNKNOWN_DEFAULT;
 
 /**
  * Every instance property a source file initializes, with its literal value
  * — or {@link UNKNOWN_DEFAULT} when the initializer is not a string, number,
- * boolean or `null` literal, when two classes in the file disagree, or when
+ * boolean, `null`, empty-array or empty-object literal, when two classes in the file disagree, or when
  * a constructor assigns `this.<name>`. ⭐ The ONE reader of an engine default.
  */
 export function fileInitializers(source: string): Map<string, Initial> {
@@ -1242,7 +1252,12 @@ export function fileInitializers(source: string): Map<string, Initial> {
       else if (v.kind === ts.SyntaxKind.TrueKeyword) lit = true;
       else if (v.kind === ts.SyntaxKind.FalseKeyword) lit = false;
       else if (v.kind === ts.SyntaxKind.NullKeyword) lit = null;
-      put(node.name.text, cast ? UNKNOWN_DEFAULT : lit);
+      else if (ts.isArrayLiteralExpression(v) && v.elements.length === 0) lit = EMPTY_ARRAY;
+      else if (ts.isObjectLiteralExpression(v) && v.properties.length === 0) lit = EMPTY_OBJECT;
+      // An empty list or map cast to its element type (`[] as Foo[]`) is
+      // only typing: it is still the empty default.
+      const empty = lit === EMPTY_ARRAY || lit === EMPTY_OBJECT;
+      put(node.name.text, cast && !empty ? UNKNOWN_DEFAULT : lit);
     }
     // A value set at construction or mint is not the initializer's: a
     // constructor, `onCreate` or `postRegister` that assigns `this.foo` or

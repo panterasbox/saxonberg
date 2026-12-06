@@ -4,6 +4,6 @@
 # mud/config/parcels.yaml), never on this editable `domain` zone template —
 # the governing security invariant. The retired `ownerGroupName` stamp moved
 # to the parcel row.
-class: /platform/idea/FolderZone
+class: /platform/idea/zone/FolderZone
 data:
   name: lounge

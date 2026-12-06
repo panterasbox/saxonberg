@@ -1,7 +1,6 @@
-class: /platform/idea/Discipline
+extends: /platform/idea/Discipline/kind/knowledge
 data:
   key: hospitality-catering
-  channel: knowledge
   label: Hotel, restaurants and catering
   iscedf: "1013"  # ISCED-F 2013 field-of-education code
   specializes:

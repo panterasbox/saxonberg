@@ -9,7 +9,7 @@
 # The glassmaker's flux (it drops silica's melting point to what a wood
 # fire can reach) and the soapmaker's alkali. Deliquescent: it pulls water
 # from the air and runs to a syrup if it is left open.
-class: /platform/idea/material/Lye
+extends: /stuff/idea/material/kind/potash
 data:
   smells: [{ aroma: /base-library/aromas/lye, strength: 30 }]
   name: potash
@@ -17,11 +17,7 @@ data:
   appearance: a white, slightly damp alkaline salt
   density: 2430
   specificHeat: 830
-  thermalConductivity: 0.5
   meltingPoint: 1164
-  electricalConductivity: 1.0e-6
   waterAbsorptionCapacity: 60
   # ⭐ `flux`: the glassmaker's (potash D13). `alkali`: the cleansing family.
   tags: [solid, mineral, alkali, potash, flux]
-  # What it washes as — softens hard water and cuts grease (potash D15).
-  cleanser: /trade/potash/cleansers/potash

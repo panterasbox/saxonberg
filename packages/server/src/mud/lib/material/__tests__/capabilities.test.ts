@@ -9,7 +9,7 @@ import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach } from 'vitest';
 import Material from '../Material';
 import Wood from '../../../platform/idea/material/Wood';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../Metal';
 import ElementalMetal from '../../../platform/idea/material/ElementalMetal';
 import Alloy from '../../../platform/idea/material/Alloy';
 import { Idea } from '../../stuff/Idea';

@@ -115,11 +115,11 @@ describe('a zone row cannot author a field the hydrator will discard', () => {
   });
 
   it('⚠ the two that were silently discarded are declared now', async () => {
-    const declared = (await fieldsOf('/platform/idea/place/CartesianZone'))!;
+    const declared = (await fieldsOf('/platform/idea/zone/CartesianZone'))!;
     // `deposit` — vanished off a plain CartesianZone; cost a live drive.
     expect(declared.has('deposit')).toBe(true);
-    // `address` — AddressLogic's documented step 2, unreachable until now.
-    expect(declared.has('address')).toBe(true);
+    // `_address` (was `address`) — AddressLogic's documented step 2, unreachable until now.
+    expect(declared.has('_address')).toBe(true);
     // `groundCharacter` — the third. `trade-farming` shipped three
     // controllers reading it and no zone class declaring it, so the
     // authored half of the soil field was unreachable. Found the same
@@ -197,11 +197,11 @@ describe('a zone row cannot author a field the hydrator will discard', () => {
     // On SpatialZone rather than Zone, for the reason stocks/favours are:
     // a FolderZone is a namespace root, and "the street address of /wiki"
     // is not a question.
-    expect(meta.address).toBeDefined();
+    expect(meta._address).toBeDefined();
     expect(meta.deposit).toBeDefined();
     expect(meta.groundCharacter).toBeDefined();
     const base = (Zone as unknown as { fieldMeta: Record<string, unknown> }).fieldMeta;
-    expect(base.address).toBeUndefined();
+    expect(base._address).toBeUndefined();
     expect(base.deposit).toBeUndefined();
     expect(base.groundCharacter).toBeUndefined();
   });

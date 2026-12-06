@@ -2,9 +2,15 @@
 # hours a day in half-hour rests, holding station rather than lying down,
 # lightly.
 #
-# ABSTRACT: a kind, not a thing. Nothing clones it. Sleep fields only.
+# ABSTRACT: a kind, not a thing. Nothing clones it. It extends the animal kind
+# (idea-rows D8), which states the kingdom.
 abstract: true
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/animal
 data:
   sleepBout: 0.5
   sleepsStanding: true
+  _bodyPlanPath: /stuff/idea/species/BodyPlan/fish
+  _defaultMaterialPath: /stuff/idea/material/food/fish-flesh
+  thermalStrategy: ectotherm
+  olfactoryProfile: {"acuity": "dull"}
+  circadianBand: "crepuscular"

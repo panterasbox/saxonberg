@@ -8,7 +8,6 @@ data:
   bodyProfile: horizontal
   groundContact: none
   requiresBodyPlanMode: [fly]
-  requiresPosture: []
   costMultiplier: 0.7
   enablementMixin: FlyableMixin
   medium: air

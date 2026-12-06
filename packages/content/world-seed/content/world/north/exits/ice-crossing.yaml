@@ -8,7 +8,6 @@ data:
   # ⚠ Required by lint:location-graph by shape: a kind whose class
   # overrides applyTraversal and names `blocked` declares it. (The
   # declared field's own name, so the row adds no orphan key.)
-  _conditional: true
   _crossesReach: blackmere:mere
   messageOut: "{{ mover }} goes out across the ice."
   messageIn: "{{ mover }} comes in off the ice."

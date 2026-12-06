@@ -560,7 +560,7 @@ declared arg rather than hunting for it.
 - **`title subdivide <name>`** — carves a titled child out of the parcel governing
   the giver's current location: resolve the governing parcel → gate to its
   owner via `AccessApi.canMutateZone` → mint the child zone via
-  `TemplateApi.saveTemplate(childPath, '/platform/idea/FolderZone', …)` (the
+  `TemplateApi.saveTemplate(childPath, '/platform/idea/zone/FolderZone', …)` (the
   `MkdirController` precedent) → `ParcelApi.subdivide` writes the child row
   (owner inherited, `parentParcel` set) + a genesis event. **FolderZone-
   first** — spatial (grid sub-region) carve-outs are a deferred non-goal.

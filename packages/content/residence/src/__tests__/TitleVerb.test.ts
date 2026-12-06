@@ -202,7 +202,7 @@ function installStore(): void {
     zoneNaming: 'key',
     joins: 'parcel',
   });
-  add(HOUSE_ZONE, '/platform/idea/place/MintedZone', {
+  add(HOUSE_ZONE, '/platform/idea/zone/MintedZone', {
     name: 'the house',
     cellSize: 6,
     mintedBy: PROGRAMME,

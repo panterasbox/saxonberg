@@ -9,9 +9,6 @@ data:
   smells: [{ aroma: /base-library/aromas/flesh/fish, strength: 30 }]
   binomial: Cyprinus carpio
   commonNames: ["carp"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/fish
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/food/fish-flesh
   vitalProfile:
     coreTemperature: { baseline: 285, survivableMin: 274, survivableMax: 303 }
     heartRate: { baseline: 40, survivableMin: 10, survivableMax: 120 }
@@ -20,21 +17,11 @@ data:
     bloodPressureDiastolic: { baseline: 25, survivableMin: 10, survivableMax: 60 }
     spo2: { baseline: 97, survivableMin: 68, survivableMax: 100 }
     bloodVolume: { baseline: 0.08, survivableMin: 0.05, survivableMax: 0.08 }
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: xy
-  reproductiveMode: sexual
   adultMass: 2.5
   stature: 0.5
   lifespanMax: 30
   ageCurve: { weanedAt: 30, matureAt: 1200, agedAt: 8000, senescentAt: 10000 }
-  circadianBand: crepuscular
   diet: omnivore
-  visionProfile:
-    scotopicMin: pitch-black
-    photopicMax: blinding
-    bandShift: 0
-  olfactoryProfile:
-    acuity: dull
   feedingStyle: [surface]
   # ⭐ The ceiling is what lets a carp be NAMED at all: the bond is regard
   # × handling and naming wants 0.6 of it, so a ceiling of 0.6 needed a
@@ -67,4 +54,3 @@ data:
     feedsAt: bottom
   longDescription: >-
     A carp, deep-bodied and bronze-scaled, with a soft mouth that works at the surface when it thinks something is coming.
-  nameBanks: []

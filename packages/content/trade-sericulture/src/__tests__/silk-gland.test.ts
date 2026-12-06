@@ -20,7 +20,7 @@ const mod = (name: string): BodyModule => {
 
 describe('the silk gland', () => {
   it('⭐ the shipped larva\'s gland share IS the calibration reference', () => {
-    const plan = YAML.parse(readFileSync(new URL('../../content/stuff/idea/species/BodyPlan/silkworm-larva.yaml', import.meta.url), 'utf8')) as { data: { modules: never[] } };
+    const plan = YAML.parse(readFileSync(new URL('../../content/stuff/idea/species/BodyPlan/caterpillar.yaml', import.meta.url), 'utf8')) as { data: { modules: never[] } };
     const mods: Record<string, BodyModule> = { 'torso-larva': mod('torso-larva'), 'head-larva': mod('head-larva') };
     const body = new Body({ modules: plan.data.modules }, (p) => mods[p.split('/').pop()!]!);
     const share = body.resolvedTissues().filter((t) => t.partKey.endsWith('.silk-gland')).reduce((a, t) => a + t.share, 0);

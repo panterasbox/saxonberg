@@ -1,14 +1,13 @@
 /**
  * The Attendant substrate + its exclusive-lease anti-grief guard. Demo/test
- * vehicles for the model (no v1 content venue exercises every discipline):
- *   - instant (scrum) vs durative service;
+ * vehicles for the model:
+ *   - instant vs durative service;
  *   - serialization — one server can't attend two (falls out of the slot);
  *   - release → the next in line is pulled up;
  *   - the lease idle-eviction sweep (default-evict);
  *   - linkdead release;
- *   - the staffing states (closed / self-service when unstaffed);
- *   - the config-label disciplines with no v1 content venue (reception /
- *     appointment) — pinned to their current FIFO fall-through behavior.
+ *   - the staffing states (closed / self-service when unstaffed).
+ * (The queue-order label `discipline` was deleted unread — idea-rows G1.)
  */
 
 import "../../../../test-bootstrap";
@@ -101,8 +100,8 @@ describe("Attendant — instant vs durative service", () => {
     });
   });
 
-  it("instant (scrum, attendDurationMs 0) holds no slot", () => {
-    const point = makePoint({ discipline: "scrum", attendDurationMs: 0 });
+  it("instant (attendDurationMs 0) holds no slot", () => {
+    const point = makePoint({ attendDurationMs: 0 });
     customer(ALICE);
     const server = makeStuff(() => new TestServer());
     const r = act(() => point.requestAttention(ALICE, server));
@@ -114,7 +113,7 @@ describe("Attendant — instant vs durative service", () => {
   });
 
   it("durative service leases the server's attention (one at a time)", () => {
-    const point = makePoint({ discipline: "line", attendDurationMs: 5000 });
+    const point = makePoint({ attendDurationMs: 5000 });
     customer(ALICE);
     customer(BOB);
     const server = makeStuff(() => new TestServer());
@@ -132,7 +131,7 @@ describe("Attendant — instant vs durative service", () => {
   });
 
   it("release pulls up the next in line", () => {
-    const point = makePoint({ discipline: "line", attendDurationMs: 5000 });
+    const point = makePoint({ attendDurationMs: 5000 });
     customer(ALICE);
     customer(BOB);
     const server = makeStuff(() => new TestServer());
@@ -165,7 +164,7 @@ describe("Attendant — the lease idle-eviction sweep (anti-grief)", () => {
   });
 
   it("revokes an idle lease and pulls the next up (default-evict)", () => {
-    const point = makePoint({ discipline: "line", attendDurationMs: 5000 });
+    const point = makePoint({ attendDurationMs: 5000 });
     customer(ALICE);
     customer(BOB);
     const server = makeStuff(() => new TestServer());
@@ -197,7 +196,7 @@ describe("Attendant — linkdead release", () => {
   });
 
   it("drops a linkdead customer's lease and queue place instantly", () => {
-    const point = makePoint({ discipline: "line", attendDurationMs: 5000 });
+    const point = makePoint({ attendDurationMs: 5000 });
     customer(ALICE);
     customer(BOB);
     const server = makeStuff(() => new TestServer());
@@ -221,7 +220,6 @@ describe("Attendant — staffing states", () => {
 
   it("closed when unstaffed under the 'close' policy", () => {
     const point = makePoint({
-      discipline: "line",
       attendDurationMs: 5000,
       staffingPolicy: "close",
     });
@@ -233,7 +231,6 @@ describe("Attendant — staffing states", () => {
 
   it("self-service when unstaffed under the 'self-service' policy", () => {
     const point = makePoint({
-      discipline: "line",
       attendDurationMs: 5000,
       staffingPolicy: "self-service",
     });
@@ -246,13 +243,11 @@ describe("Attendant — staffing states", () => {
 describe("Attendant — config + take-a-number ticket", () => {
   afterEach(() => StuffApi.clearAll());
 
-  it("carries its authored discipline/staffing/skin config", () => {
+  it("carries its authored staffing/skin config", () => {
     const point = makePoint({
-      discipline: "take-a-number",
       staffingPolicy: "self-service",
       skin: { poke: "Now serving your number." },
     });
-    expect(point.getDiscipline()).toBe("take-a-number");
     expect(point.getStaffingPolicy()).toBe("self-service");
     expect(point.getSkin("poke")).toBe("Now serving your number.");
     // A default skin fills in for an unauthored key.
@@ -269,41 +264,6 @@ describe("Attendant — config + take-a-number ticket", () => {
     expect(t.getPointPath()).toBe(POINT);
     expect(t.getNumber()).toBe(42);
   });
-});
-
-// The two disciplines with no v1 content venue — their demo vehicles. Both are
-// authored config labels today; the queue engine branches on attendDurationMs +
-// staffingPolicy, not on `discipline`, so a durative reception/appointment point
-// currently falls through to the FIFO + server-resolve path (the recognition
-// priority-skip and true scheduled slots are the named Deferred seams — see
-// docs/subsystems/attendant.md). These tests pin that current behavior so the
-// shipped vocabulary members are exercised, not merely stubbed.
-describe("Attendant — reception + appointment (config-label disciplines)", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-    StuffApi.clearAll();
-  });
-
-  for (const discipline of ["reception", "appointment"] as const) {
-    it(`${discipline} round-trips its config and attends FIFO (skip/scheduling deferred)`, () => {
-      const point = makePoint({ discipline, attendDurationMs: 5000 });
-      expect(point.getDiscipline()).toBe(discipline);
-      customer(ALICE);
-      customer(BOB);
-      const server = makeStuff(() => new TestServer());
-
-      // First customer is attended; the server's attention slot is held.
-      const r1 = act(() => point.requestAttention(ALICE, server));
-      expect(r1.status).toBe("attending");
-      expect(point.isAttending(ALICE)).toBe(true);
-
-      // Second customer waits in FIFO order — no priority skip / scheduled slot
-      // in v1 (the deferred seams); the queue is the plain line.
-      const r2 = act(() => point.requestAttention(BOB, server));
-      expect(r2).toMatchObject({ status: "queued", position: 1 });
-      expect(point.getQueue()).toEqual([BOB]);
-    });
-  }
 });
 
 // Keep the scheduler registry clean between files.

@@ -42,8 +42,21 @@ const BASE = fileURLToPath(new URL('../../../base-library/content/', import.meta
 function row(rel: string): Record<string, unknown> {
   return YAML.parse(readFileSync(`${PACK}content/${rel}`, 'utf8')) as Record<string, unknown>;
 }
+/**
+ * A base-library row, EFFECTIVE: a wood states its own figures and
+ * `extends:` the wood kind for its family's heat and ignition (idea-rows
+ * W8), so the kind's data sits under the row's.
+ */
 function baseRow(rel: string): Record<string, unknown> {
-  return YAML.parse(readFileSync(`${BASE}${rel}`, 'utf8')) as Record<string, unknown>;
+  const raw = YAML.parse(readFileSync(`${BASE}${rel}`, 'utf8')) as Record<string, unknown>;
+  const parent = raw.extends;
+  if (typeof parent !== 'string' || !parent.startsWith('/stuff/')) return raw;
+  const up = baseRow(`${parent.slice(1)}.yaml`);
+  return {
+    ...raw,
+    class: raw.class ?? up.class,
+    data: { ...((up.data ?? {}) as object), ...((raw.data ?? {}) as object) },
+  };
 }
 
 const HAZEL = '/stuff/idea/material/wood/hazel';

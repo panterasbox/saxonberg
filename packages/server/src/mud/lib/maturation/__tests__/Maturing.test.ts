@@ -17,7 +17,7 @@ import {
   MATURATION_MECHANISMS,
 } from '../MaturationProfile';
 import Material from '../../material/Material';
-import Drink from '../../../platform/idea/material/Drink';
+import LiquidFood from '../../../platform/idea/material/LiquidFood';
 import type { Crafted } from '../../craft/Crafted';
 import { WorldClockApi } from '../../../api/worldclock';
 import { ExecutionContextApi } from '../../../api/execution-context';
@@ -51,7 +51,7 @@ function standFixtures(): void {
   if (stood) return;
   stood = true;
   makeStuffAtPath(() => {
-    const m = new Drink();
+    const m = new LiquidFood();
     m.setName('test must');
     m.setTags(['liquid', 'must', 'test-must']);
     m.setNutrients(['water', 'sugar']);
@@ -59,13 +59,13 @@ function standFixtures(): void {
     return m;
   }, MUST);
   makeStuffAtPath(() => {
-    const m = new Drink();
+    const m = new LiquidFood();
     m.setName('test wine');
     m.setTags(['liquid', 'wine']);
     return m;
   }, WINE);
   makeStuffAtPath(() => {
-    const m = new Drink();
+    const m = new LiquidFood();
     m.setName('test vinegar');
     m.setTags(['liquid', 'vinegar']);
     return m;

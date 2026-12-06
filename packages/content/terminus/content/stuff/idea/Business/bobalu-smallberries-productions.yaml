@@ -22,7 +22,7 @@
 # data migration.
 class: /platform/idea/Business
 data:
-  label: Bobalu Smallberries Productions
+  name: Bobalu Smallberries Productions
   appointingAuthority:
     kind: office
     office: show-owner
@@ -36,7 +36,6 @@ data:
       hiring: members
       requires:
         member: /stuff/idea/Organization/the-moderators-guild
-  rosterSlots: []
   # Where the company banks — a commercial bank like any private account
   # (the city budget's `banksAt`).
   banksAt: goodkin

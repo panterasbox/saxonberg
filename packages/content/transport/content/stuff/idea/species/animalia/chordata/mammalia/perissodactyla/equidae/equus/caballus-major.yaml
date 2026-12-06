@@ -27,8 +27,6 @@ data:
   # ⭐ Adult liveweight in kg. A shire, and the weight IS the animal:
   # a heavy horse pulls by leaning its own mass into the collar.
   adultMass: 900
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
   vitalProfile:
     coreTemperature: { baseline: 310, survivableMin: 300, survivableMax: 316 }
     heartRate: { baseline: 34, survivableMin: 16, survivableMax: 110 }
@@ -37,9 +35,6 @@ data:
     bloodPressureDiastolic: { baseline: 75, survivableMin: 40, survivableMax: 120 }
     spo2: { baseline: 97, survivableMin: 50, survivableMax: 100 }
     bloodVolume: { baseline: 55, survivableMin: 34, survivableMax: 55 }
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: xy
-  reproductiveMode: sexual
   lifespanMax: 28
   circadianBand: diurnal
   diet: herbivore

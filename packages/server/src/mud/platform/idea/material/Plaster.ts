@@ -1,11 +1,14 @@
 /**
- * Plaster — a set mixture of gypsum and water.
+ * Plaster — a mixture that sets: gypsum plaster, lime, concrete (cast, not
+ * fired).
  *
- * A KIND of material (material decomposition): what the substance is.
- * Composes `Mixture`. Consumers never narrow on a kind — they ask for a
+ * A material CLASS (material decomposition): what the substance is.
+ * Composes `Mixture`, `Degradation` (set plaster and concrete spall in damp
+ * and frost). Consumers never narrow on a material class — they ask for a
  * capability (`MixinApi.has<Capability>`).
  */
 import Stone from "./Stone";
 import { MixtureMixin } from "../../../lib/material/Mixture";
+import { DegradationMixin } from "../../../lib/material/Degradation";
 
-export default class Plaster extends MixtureMixin(Stone) {}
+export default class Plaster extends DegradationMixin(MixtureMixin(Stone)) {}

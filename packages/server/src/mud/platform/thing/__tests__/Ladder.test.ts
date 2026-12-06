@@ -10,7 +10,7 @@ import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Ladder from '../Ladder';
 import ClimbController from '../../idea/cmd/movement/ClimbController';
-import CartesianZone from '../../idea/place/CartesianZone';
+import CartesianZone from '../../idea/zone/CartesianZone';
 import Location from '../../../lib/place/Location';
 import Exit from '../../../lib/boundary/Exit';
 import { CommandGiverMixin } from '../../../lib/command/CommandGiver';

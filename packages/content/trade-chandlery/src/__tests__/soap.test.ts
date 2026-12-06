@@ -16,6 +16,7 @@ import Hopper from '../thing/Hopper';
 import SoapKettle from '../thing/SoapKettle';
 import SoapBar from '../thing/SoapBar';
 import Material from '@saxonberg/server/mud/lib/material/Material';
+import Alkali from '@saxonberg/server/mud/platform/idea/material/Alkali';
 import Good from '@saxonberg/server/mud/lib/stuff/Good';
 import { BulkableApi } from '@saxonberg/server/mud/api/bulk';
 import { rememberShipped } from '@saxonberg/server/mud/lib/maturation/__tests__/profiles';
@@ -118,6 +119,37 @@ describe('the hopper (lye from ash)', () => {
     await new Promise((r) => setTimeout(r, 0));
     await new Promise((r) => setTimeout(r, 0));
     expect(destruct).toHaveBeenCalledWith(ash);
+  });
+});
+
+describe('⭐ idea-rows W3: the shipped wood ash is an Alkali, and the hopper still leaches it', () => {
+  it('a heap of the real ash row runs the lye-leach — the hopper reads the potash tag, never the class', () => {
+    const need = vi.spyOn(BulkableApi.maturationProfiles(), 'need').mockReturnValue(null as never);
+    installV1QuantityMarshallers();
+    clock();
+    const ashRow = YAML.parse(
+      readFileSync(join(HERE, '..', '..', '..', 'base-library', 'content', 'stuff', 'idea', 'material', 'organic', 'ash.yaml'), 'utf8'),
+    ) as { class: string; data: { tags: string[] } };
+    expect(ashRow.class).toBe('/platform/idea/material/Alkali');
+    const h = makeStuff(() => new Hopper());
+    h.setInteriorCapacity(Quantity.of(20, 'L'));
+    const heap = makeStuff(() => new Ash());
+    heap.setMaterial(
+      makeStuffAtPath(() => {
+        const m = new Alkali();
+        m.setName('ash');
+        m.setTags(ashRow.data.tags);
+        return m;
+      }, '/stuff/idea/material/organic/ash'),
+    );
+    heap.setMass(Quantity.of(2, 'kg'));
+    ContainmentApi.move(heap, h);
+    const water = material(['liquid', 'water']);
+    h.setBulkMaterial('interior', water);
+    h.setBulkAmount('interior', Quantity.of(10, 'L'));
+    vi.spyOn(StuffApi, 'clone').mockImplementation(async () => makeStuff(() => new Good()) as never);
+    h.matchProfile(water);
+    expect(need).toHaveBeenCalledWith('/trade/chandlery/maturation-profiles/lye-leach');
   });
 });
 

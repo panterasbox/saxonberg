@@ -8,10 +8,10 @@
 #
 # So: one room behind Wharfside, and one door from each mainland floor
 # onto it. The hands never use those doors. The haulers do.
-class: /platform/idea/place/CartesianZone
+class: /platform/idea/zone/CartesianZone
 data:
   name: The Goods Yards
   # Covered by a Locality, so a walk here files claims on your map
   # (navigation card review — a zone with no address wrote nothing).
-  address: terminus/city/wharfside/goods-yards
+  _address: terminus/city/wharfside/goods-yards
   cellSize: 12.0

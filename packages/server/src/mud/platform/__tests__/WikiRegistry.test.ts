@@ -26,7 +26,7 @@ import { fileURLToPath } from 'url';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import WikiRegistry, { WikiConflict } from '../idea/WikiRegistry';
 import { Refusal } from '../../lib/errors';
-import WikiNamespaceZone from '../idea/WikiNamespaceZone';
+import WikiNamespaceZone from '../idea/zone/WikiNamespaceZone';
 import { Idea } from '../../lib/stuff/Idea';
 import { AccessApi } from '../../api/access';
 import { GroupApi } from '../../api/group';

@@ -20,7 +20,7 @@ import { MqlApi } from '../../../../api/mql';
 import Exit from '../../../../lib/boundary/Exit';
 import Door from '../../../thing/Door';
 import Location from '../../../../lib/place/Location';
-import CartesianZone from '../../place/CartesianZone';
+import CartesianZone from '../../zone/CartesianZone';
 import { ContainmentApi } from '../../../../api/containment';
 import { SensorMixin } from '../../../../lib/message/Sensor';
 import { ContainableMixin } from '../../../../lib/spatial/Containable';

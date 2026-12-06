@@ -19,9 +19,9 @@ import Tool from '../../platform/thing/Tool';
 import Assembly from '../../platform/thing/Assembly';
 import Bollard from '../../platform/thing/Bollard';
 import Weapon from '../../platform/thing/equipment/Weapon';
-import Metal from '../../platform/idea/material/Metal';
+import Metal from '../../lib/material/Metal';
 import Wood from '../../platform/idea/material/Wood';
-import HideHorn from '../../platform/idea/material/HideHorn';
+import StructuralTissue from '../../platform/idea/material/StructuralTissue';
 import Ceramic from '../../platform/idea/material/Ceramic';
 import TemplateApplier from '../../platform/idea/TemplateApplier';
 import { StuffApi } from '../../api/stuff';
@@ -51,11 +51,10 @@ const CLASSES: Record<string, () => Stuff> = {
  * what is under test is the row's `degradation`).
  */
 const KINDS: Record<string, () => Stuff> = {
-  '/platform/idea/material/Metal': () => new Metal(),
   '/platform/idea/material/ElementalMetal': () => new Metal(),
   '/platform/idea/material/Alloy': () => new Metal(),
   '/platform/idea/material/Wood': () => new Wood(),
-  '/platform/idea/material/HideHorn': () => new HideHorn(),
+  '/platform/idea/material/StructuralTissue': () => new StructuralTissue(),
   '/platform/idea/material/Ceramic': () => new Ceramic(),
 };
 

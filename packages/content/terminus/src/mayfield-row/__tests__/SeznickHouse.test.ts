@@ -151,7 +151,7 @@ function seedDomain(): void {
     zoneNaming: 'key',
     joins: 'parcel',
   });
-  add(`${HOUSE}/place`, '/platform/idea/place/MintedZone', {
+  add(`${HOUSE}/place`, '/platform/idea/zone/MintedZone', {
     name: 'Seznick House units',
     cellSize: 3,
     mintedBy: PROGRAMME,

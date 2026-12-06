@@ -85,15 +85,17 @@ const applier = (): TemplateApplier => makeStuff(() => new TemplateApplier());
  */
 async function standMaterial(path: string): Promise<void> {
   if (StuffApi.findByTemplatePath(path) !== undefined) return;
-  const r = row(path);
-  let data = r.data ?? {};
-  let cls = r.class;
-  if (r.extends) {
-    const parent = row(r.extends);
-    data = { ...(parent.data ?? {}), ...data };
-    cls ??= parent.class;
+  // The whole chain, nearest last (a brash extends its wood, which extends
+  // the `wood` kind — idea-rows W4).
+  const chain = [row(path)];
+  while (chain[0]!.extends) chain.unshift(row(chain[0]!.extends));
+  let data: Record<string, unknown> = {};
+  let cls: string | undefined;
+  for (const r of chain) {
+    data = { ...data, ...(r.data ?? {}) };
+    cls = r.class ?? cls;
   }
-  const make = MATERIALS[cls];
+  const make = cls === undefined ? undefined : MATERIALS[cls];
   if (!make) throw new Error(`no material class for ${cls}`);
   makeStuffAtPath(() => {
     const m = make();

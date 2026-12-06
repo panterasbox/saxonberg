@@ -19,20 +19,15 @@
 # clamp); `thermalConductivity` / `specificHeat` → thermal.
 # `biologicalSource` names the tree; the species row names its LIVING
 # material (plant tissue) — the wood is what is left when it is felled.
-class: /platform/idea/material/Wood
+extends: /stuff/idea/material/kind/wood
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.03 }, mold: { perYear: 0.05 } }
-  smells: [{ aroma: /base-library/aromas/wood, strength: 1 }]
-  burning: [{ aroma: /base-library/aromas/smoke/wood-smoke, strength: 300 }]
   name: elm
   keywords: [elm]
   density: 560
-  specificHeat: 2000
   thermalConductivity: 0.14
-  electricalConductivity: 1.0e-4
   waterAbsorptionCapacity: 35
-  autoignitionTemperature: 570
   heatOfCombustion: 15
   # ⭐ What burning it leaves in the grate (cleanliness D24) — the
   # lye-maker's ash.
@@ -43,7 +38,6 @@ data:
   alkaliShare: 0.17
   hardness: 30
   toughness: 70
-  tags: ["wood", "mixture", "organic", "flammable", "once-living"]
   # ⭐ Seasoning (assembly D2): game-days for a 25 mm board to dry in
   # good air, and how much it shrinks getting there — what makes work
   # done green move. Grain: an author's numbers.

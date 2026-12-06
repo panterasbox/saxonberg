@@ -33,7 +33,7 @@
  *
  * A class that DERIVES one of the two is not a gap. Exactly one does:
  * `Creature.getMass()` (`lib/creature/Creature.ts:549`) seeds from
- * `species → baseMass` when the instance authored none, so a body's mass
+ * `species.getBaseMass()` when the instance authored none, so a body's mass
  * is honest without a row stating it.
  *
  * ⚠⚠ **The clusters plan named `OrganismMixin` for this exemption and

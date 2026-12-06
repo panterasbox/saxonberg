@@ -2,7 +2,7 @@
 # map has no pleasant low rung (the first meaningful rung is already
 # harm). Burden = dose × potency / bodyMass; moderate absorption (a real
 # vomit window), slow clearance. Acute content.
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/toxin
 data:
   name: food-poisoning
   # The fluid loss that makes food poisoning dangerous rather than
@@ -11,8 +11,6 @@ data:
     - { kind: reserve, reserve: hydration, pctPerHour: -3 }
     # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
     - { kind: pain, perSeverity: 0.6, character: a cramping ache, site: body.torso }
-  progression:
-    law: burden
   resolution:
     by: antitoxin
   observableSigns: [nauseous, cramping, sweating]

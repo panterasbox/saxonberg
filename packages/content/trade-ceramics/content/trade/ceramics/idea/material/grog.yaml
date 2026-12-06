@@ -2,10 +2,8 @@
 # clay it opens the body: it dries without cracking and stands a sudden
 # heat, which is why a cooking pot is grogged. The wasters of the last
 # firing are the temper of the next.
-class: /platform/idea/material/Ceramic
+extends: /stuff/idea/material/kind/fired-ceramic
 data:
-  # ⭐ Decomposition: frost spalls it — authorable as a state; not derived from a history yet.
-  degradation: { frost: {} }
   name: grog
   keywords: [grog, grit, chamotte]
   appearance: coarse reddish grit of crushed fired clay

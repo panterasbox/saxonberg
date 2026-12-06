@@ -3,10 +3,22 @@
 # build wakes them (their name, a shake, harm, a shout). Every homo row
 # extends it.
 #
-# ABSTRACT: a kind, not a thing. Nothing clones it. Sleep fields only.
+# ABSTRACT: a kind, not a thing. Nothing clones it.
 abstract: true
 extends: /stuff/idea/species/kind/mammal
 data:
   sleepNeed: 8
   sleepBout: 8
   sleepDepth: deep
+  # ── What every people shares (idea-rows D8): a biped who can be named,
+  # brawls with a mass-scaled fist, can cast, eats anything, and can walk
+  # on as undead. A people whose fiction differs states its own line.
+  _bodyPlanPath: /stuff/idea/species/BodyPlan/biped
+  sentient: true
+  naturalAttacks:
+    - key: fist
+      channel: blunt
+      massScaled: true
+  innateMixins: ["CasterMixin"]
+  lifecycleStates: ["alive", "dead", "undead"]
+  diet: omnivore

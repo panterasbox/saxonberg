@@ -1,6 +1,6 @@
 # Willow-tea — the analgesic (D10), folk medicine anyone can brew. NOT
 # prescription-only.
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/herbal, strength: 60 }]
   tastes: [{ type: bitter, amount: 0.2 }]

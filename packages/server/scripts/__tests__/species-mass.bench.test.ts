@@ -103,7 +103,7 @@ function bipedPlan(suffix: string): BodyPlan {
 function speciesOf(row: Authored, suffix: string): Species {
   const s = makeStuff(() => new Species());
   s.setBodyPlan(bipedPlan(suffix));
-  if (row.baseMass > 0) s.setBaseMass(row.baseMass);
+  if (row.baseMass > 0) s.setAdultMass(row.baseMass);
   if (row.stature > 0) s.setStature(row.stature);
   stampTemplatePathForTest(s, `/stuff/idea/species/bench/${row.key}${suffix}`);
   return s;

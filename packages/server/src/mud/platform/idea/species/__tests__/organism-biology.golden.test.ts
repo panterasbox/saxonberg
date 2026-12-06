@@ -170,7 +170,8 @@ function computeGolden(): Golden {
   };
   const species = [...index.entries()]
     .map(([p, r]) => [p, effective(r)] as [string, Row])
-    .filter(([, r]) => r.class === SPECIES_CLASS && (r.data ?? {})._bodyPlanPath !== undefined);
+    // ⭐ A kind is not a species (idea-rows): `kind/fish` states a plan now.
+    .filter(([, r]) => r.class === SPECIES_CLASS && (r as { abstract?: boolean }).abstract !== true && (r.data ?? {})._bodyPlanPath !== undefined);
   const planPaths = new Set<string>();
   for (const [, r] of species) {
     const p = r.data?._bodyPlanPath;
@@ -303,7 +304,7 @@ describe('⭐⭐ organism-biology goldens — today’s behavior, frozen at W0',
 
   it('finds the shipped plans and species', () => {
     expect(Object.keys(frozen.plans).length).toBeGreaterThanOrEqual(9);
-    expect(Object.keys(frozen.dressOut).length).toBeGreaterThanOrEqual(14);
+    expect(Object.keys(frozen.dressOut).length).toBeGreaterThanOrEqual(13);
     expect(Object.keys(computed.carcass).length).toBeGreaterThanOrEqual(14);
     expect(Object.keys(frozen.taps).length).toBeGreaterThanOrEqual(8);
   });

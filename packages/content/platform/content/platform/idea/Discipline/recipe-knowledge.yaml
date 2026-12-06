@@ -1,7 +1,6 @@
-class: /platform/idea/Discipline
+extends: /platform/idea/Discipline/kind/knowledge
 data:
   key: recipe-knowledge
-  channel: knowledge
   label: Recipe Knowledge
   iscedf: "1013"  # ISCED-F 2013 field-of-education code
   specializes:

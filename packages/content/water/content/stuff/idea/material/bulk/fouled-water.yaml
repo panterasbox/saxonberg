@@ -23,7 +23,7 @@
 # contamination.
 #
 # Everything else is water's own row: it is the same substance, dirtier.
-class: /platform/idea/material/Water
+extends: /stuff/idea/material/kind/water
 data:
   name: fouled-water
   # ⭐ Nothing about fouled water announces itself (watershed.md § W8):
@@ -35,15 +35,11 @@ data:
   # shore build, where the river first delivers this water to a pail.
   keywords: [water]
   appearance: clear water
-  density: 1000
-  thermalConductivity: 0.6
-  specificHeat: 4186
   electricalConductivity: 0.02
   meltingPoint: 273
   latentHeatOfFusion: 334000
   boilingPoint: 373
   latentHeatOfVaporization: 2260000
-  nutrients: [water]
   # The shipped toxin route, keyed on the `dysentery` Condition. It is
   # ORGANIC contamination — which is why boiling answers it, and why the
   # river below the town recovers on its own over a few reaches.

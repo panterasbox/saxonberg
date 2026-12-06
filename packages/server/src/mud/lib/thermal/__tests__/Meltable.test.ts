@@ -12,7 +12,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Good from '../../stuff/Good';
 import Place from '../../stuff/Place';
 import Material from '../../material/Material';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../../material/Metal';
 import Water from '../../../platform/idea/material/Water';
 import Floor from '../../../platform/thing/Floor';
 import Flask from '../../../platform/thing/Flask';

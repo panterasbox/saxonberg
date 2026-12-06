@@ -9,8 +9,6 @@ data:
   _bodyPlanPath: /stuff/idea/species/BodyPlan/anuran
   # ⭐ Adult liveweight in kg. A grown bullfrog, which is a heavy frog and still half a kilo.
   adultMass: 0.5
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
   vitalProfile:
     coreTemperature: { baseline: 293, survivableMin: 278, survivableMax: 305 }
     heartRate: { baseline: 50, survivableMin: 5, survivableMax: 120 }
@@ -45,9 +43,6 @@ data:
       tolerances:
         salinityPpt: { max: 2, margin: 3 }
         oxygenMgL: { min: 4, margin: 2 }
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: xy
-  reproductiveMode: sexual
   lifespanMax: 8
   # ⭐ The winter sleep (organism-biology D9): short days and a cold core
   # put a frog under in the pond mud until spring — a condition on its

@@ -1,0 +1,20 @@
+# ⭐ The MUSCLE-CUT kind — the flesh of one working muscle, as a butcher cuts it: belly, loin, shank … (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 11 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/Muscle
+data:
+  density: 1060
+  electricalConductivity: 0.2
+  hardness: 2
+  nutrients: [protein, water, fat]
+  smells: [{ aroma: /base-library/aromas/flesh/raw-meat, strength: 60 }]
+  specificHeat: 3500
+  spoilActivationEnergy: 80000
+  tags: [tissue, animal, muscle, organic, edible, food, meat, raw]
+  tastes: [{ type: umami, amount: 2 }]
+  thermalConductivity: 0.4
+  toughness: 3
+  waterAbsorptionCapacity: 25

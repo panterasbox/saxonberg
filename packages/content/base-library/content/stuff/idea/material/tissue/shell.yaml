@@ -7,7 +7,7 @@ data:
   appearance: a chalky shell, rough to the touch
   density: 2700
   specificHeat: 880
-  thermalConductivity: 0.5
+  thermalConductivity: 2.2
   hardness: 30
   toughness: 2
   electricalConductivity: 1.0e-10

@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach  } from 'vitest';
 import ExitableVessel from '../ExitableVessel';
 import { SealableMixin } from '../../spatial/Sealable';
 import Location from '../../place/Location';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import { VisionModality } from '../../../platform/idea/modalities/VisionModality';
 import { buildAllModalities } from '../../perception/modalities/__tests__/test-helpers';
 import { Light } from '../../perception/Light';

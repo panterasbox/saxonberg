@@ -128,6 +128,20 @@ describe('butchery — the act, over the shipped rows', () => {
     expect(shippedWolfYield()).toEqual([]);
   });
 
+  it('⭐⭐ idea-rows D11: the hanging carcass is a pig — it cites the one Sus domesticus, on the swine plan', () => {
+    // The cookhouse carcass cited a second hog species on the generic
+    // quadruped plan, so its cuts were a sheep-shaped beast's. There is one
+    // Sus domesticus now (the commons'), and its plan is the swine's: a third
+    // fat, twice a sheep's belly — whose dress-out the organism-biology
+    // golden pins.
+    const carcass = YAML.parse(readFileSync(join(CONTENT, 'trade-cooking/content/trade/cooking/thing/hanging-carcass.yaml'), 'utf8')) as { data: { _speciesPath: string } };
+    const SUS = '/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus';
+    expect(carcass.data._speciesPath).toBe(SUS);
+    const pig = YAML.parse(readFileSync(join(CONTENT, 'species-and-names/content' + SUS + '.yaml'), 'utf8')) as { data: { _bodyPlanPath: string } };
+    expect(pig.data._bodyPlanPath).toBe('/stuff/idea/species/BodyPlan/swine');
+    expect(() => readFileSync(join(CONTENT, 'species-and-names/content/stuff/idea/species/hog.yaml'))).toThrow();
+  });
+
   // ---- D14: the gate ----
 
   it('⭐⭐ the sentient gate is a FLAG, not a clade walk', () => {
@@ -136,13 +150,13 @@ describe('butchery — the act, over the shipped rows', () => {
     const bot = makeStuffAtPath(() => {
       const sp = new Species();
       sp.setSentient(true);
-      sp._parentCladePath = '/stuff/idea/species/constructa/metallica';
+      sp.setKingdom('/stuff/idea/species/constructa');
       return sp;
     }, '/stuff/idea/species/_test/tutorbot');
     const beast = makeStuffAtPath(() => {
       const sp = new Species();
       sp.setSentient(false);
-      sp._parentCladePath = '/stuff/idea/species/animalia';
+      sp.setKingdom('/stuff/idea/species/animalia');
       return sp;
     }, '/stuff/idea/species/_test/beast');
     expect(bot.isSentient()).toBe(true);

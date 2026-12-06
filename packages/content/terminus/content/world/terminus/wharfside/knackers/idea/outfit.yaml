@@ -13,12 +13,9 @@
 # `butcher` credits it, so anybody who has ever dressed a rabbit has
 # begun — which makes this the first of the two gated seats a player can
 # actually reach.
-class: /platform/idea/Business
+extends: /world/terminus/idea/crown-outfit
 data:
   name: "the knacker's yard"
-  appointingAuthority:
-    kind: office
-    office: prime-minister
   call: rota
   positions:
     - key: knacker
@@ -27,7 +24,6 @@ data:
       wageRate: 6
       purchases: true
       requires: { discipline: butchery, band: novice }
-  rosterSlots: []
   banksAt: goodkin
   operatingLocations:
     - /world/terminus/wharfside/knackers/place/yard

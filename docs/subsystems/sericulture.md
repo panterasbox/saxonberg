@@ -76,8 +76,8 @@ an hour apart while the rearing lives) and the staging setter
 - **Its stage is its clock's**: on a live tray, the tray's (a larva, or a
   pupa while spinning); off it, its own form — `larva`, `pupa`, `moth`.
   Larva → `newborn`, pupa → `juvenile`, moth → `adult`; the species'
-  `development` gives each its own plan (`silkworm-larva`,
-  `silkworm-pupa`; the moth on `insect`), and `variants.stage` names it.
+  `development` gives each its own plan (`caterpillar`,
+  `pupa`; the moth on `insect`), and `variants.stage` names it.
 - ⭐ **The cocoon is spun from the worm's own gland**: the shell mass
   multiplies by the larva's `silk-gland` share over the shipped reference
   (`GLAND_SHARE_REFERENCE`, 0.25, pinned to the modules) — 1 for the

@@ -15,7 +15,7 @@
 # `FractionSchedule` — is the distiller's, and refining coal tar is the
 # same mechanism with a different feedstock. Said here so the gap is a
 # recorded seam and not a silence.
-class: /platform/idea/material/Oil
+class: /platform/idea/material/Hydrocarbon
 data:
   smells: [{ aroma: /base-library/aromas/tar/coal-tar, strength: 4000 }]
   burning: [{ aroma: /base-library/aromas/smoke/oil-smoke, strength: 1500 }]

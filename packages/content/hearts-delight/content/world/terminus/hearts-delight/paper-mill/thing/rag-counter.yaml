@@ -7,8 +7,6 @@ data:
   keywords: [counter, "rag counter", door, scales]
   register: definite
   longDescription: "A half-door with a shelf across it and a hanging scale, a bale of sorted rags stacked behind."
-  discipline: scrum
-  serverPositionKeys: []
   mass: 20
   businessPath: /world/terminus/hearts-delight/paper-mill/idea/business
   stockLines:

@@ -23,7 +23,7 @@ import { BulkableMixin } from '@saxonberg/server/mud/lib/bulk/Bulkable';
 import { ThermalMixin } from '@saxonberg/server/mud/lib/thermal/Thermal';
 import Casting from '@saxonberg/server/mud/platform/thing/Casting';
 import Location from '@saxonberg/server/mud/lib/place/Location';
-import CartesianZone from '@saxonberg/server/mud/platform/idea/place/CartesianZone';
+import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';

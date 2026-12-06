@@ -1,10 +1,10 @@
 /**
  * Wood — wood — it burns, seasons and shrinks, and changes in the fire.
  *
- * A KIND of material (material decomposition): what the substance is.
+ * A material CLASS (material decomposition): what the substance is.
  * Composes `Degradation`, `Solidity`, `Porosity`, `Combustion`, `Shrinkage`, `Kinetic`,
  * `Extraction` (a wooden wall gives what it holds its own aromas).
- * Consumers never narrow on a kind — they ask for a capability
+ * Consumers never narrow on a material class — they ask for a capability
  * (`MixinApi.has<Capability>`).
  */
 import Plant from "../../../lib/material/Plant";

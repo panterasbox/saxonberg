@@ -30,11 +30,14 @@ import { dirname, join, relative } from 'path';
 import YAML from 'yaml';
 
 const __filename = fileURLToPath(import.meta.url);
-// The Locality rows: the realm + city are the platform pack's, the rest
-// world-seed's (content-packs wave 3). Both roots are searched.
+// The Locality rows: the realm + city are the terminus pack's (at their
+// /platform paths — idea-rows D16: a world without the pack has no
+// Terminus), the rest world-seed's. Both roots are searched; the
+// /platform/idea/Locality folder row itself stays the platform pack's.
 const PLATFORM_DIR = join(dirname(__filename), '../../../../../../content/platform/content/platform/idea/Locality');
+const TERMINUS_DIR = join(dirname(__filename), '../../../../../../content/terminus/content/platform/idea/Locality');
 const SEEDS_DIR = join(dirname(__filename), '../../../../../../content/world-seed/content/stuff/idea/Locality');
-const ROOTS = [SEEDS_DIR, PLATFORM_DIR];
+const ROOTS = [SEEDS_DIR, TERMINUS_DIR];
 
 interface AddressSeed {
   class: string;
@@ -54,7 +57,7 @@ function listYamlsRelative(dir: string): string[] {
     if (statSync(full).isDirectory()) {
       out.push(...listYamlsRelative(full));
     } else if (entry.endsWith('.yaml')) {
-      out.push(relative(dir.includes('platform') ? PLATFORM_DIR : SEEDS_DIR, full));
+      out.push(relative(full.startsWith(TERMINUS_DIR) ? TERMINUS_DIR : SEEDS_DIR, full));
     }
   }
   return out;
@@ -65,7 +68,7 @@ describe('Address roster — slim demonstrative inventory', () => {
     const seed = YAML.parse(
       readFileSync(join(PLATFORM_DIR, '../Locality.yaml'), 'utf-8'),
     ) as AddressSeed;
-    expect(seed.class).toBe('/platform/idea/FolderZone');
+    expect(seed.class).toBe('/platform/idea/zone/FolderZone');
   });
 
   it('narnia is the root Region claiming the shortest prefix', () => {

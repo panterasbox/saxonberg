@@ -1,6 +1,6 @@
-# SoundModality — the auditory singleton. Modality name is 'sound';
+# HearingModality — the auditory singleton. Modality name is 'sound';
 # the BodyPlan organ key it indexes against is 'hearing'.
-class: /platform/idea/modalities/SoundModality
+class: /platform/idea/modalities/HearingModality
 data:
   name: sound
   modality: hearing

@@ -13,7 +13,7 @@
 # (`inputCategory: crude`). The tag is the whole wiring: pour crude into
 # a column and the run starts, because the column was authored to look
 # for that word and the material was authored to carry it.
-class: /platform/idea/material/Oil
+class: /platform/idea/material/Hydrocarbon
 data:
   smells: [{ aroma: /base-library/aromas/oil/petroleum, strength: 300 }]
   burning: [{ aroma: /base-library/aromas/smoke/oil-smoke, strength: 800 }]

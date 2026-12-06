@@ -16,7 +16,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/WorldClockRegistry';
 import Species from '../../../platform/idea/species/Species';
-import Drink from '../../../platform/idea/material/Drink';
+import LiquidFood from '../../../platform/idea/material/LiquidFood';
 import { Character } from '../../character/Character';
 import { Quantity } from '../../quantity';
 import { Postures } from '../../slot/Postured';
@@ -48,8 +48,8 @@ function makeCaster(caster = true): TestCharacter {
 }
 
 /** The mana draught's chemistry: water + sugar + carb, no spell. */
-function manaDraught(): Drink {
-  const m = makeStuff(() => new Drink());
+function manaDraught(): LiquidFood {
+  const m = makeStuff(() => new LiquidFood());
   stampTemplatePathForTest(m, `/obj/test/mana-draught-${seq++}`);
   m.setName('mana draught');
   m.setNutrients(['water', 'sugar', 'carb']);

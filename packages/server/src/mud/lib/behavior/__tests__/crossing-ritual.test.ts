@@ -41,7 +41,7 @@ import { SensorMixin } from '../../message/Sensor';
 import { HasInteractiveMixin } from '../../connection/HasInteractive';
 import { EngagedMixin } from '../../activity/Engaged';
 import Location from '../../place/Location';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
 import { PerceptionApi } from '../../../api/perception';

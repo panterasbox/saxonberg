@@ -11,7 +11,7 @@
 # deposits: a freshly contaminated cut is already dangerous. That is honest
 # (salmonella's real infectious dose is famously low) and it is what makes
 # the raw-meat lesson land on the first try instead of the fourth.
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/infection
 data:
   name: salmonellosis
   # ⭐⭐ The hydration drain, MOVED OUT OF CODE. It used to be
@@ -25,11 +25,6 @@ data:
     - { kind: reserve, reserve: hydration, pctPerHour: -4 }
     # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
     - { kind: pain, perSeverity: 1.5, character: a cramping ache, site: body.torso }
-  progression:
-    law: logistic
-    intervalMs: 1800000
-  resolution:
-    by: rest
   observableSigns: [feverish, cramping, dehydrated]
   pathogenBehavior:
     reach: infect

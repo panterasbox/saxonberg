@@ -1,0 +1,13 @@
+# The crown outfit — what every house the realm runs states alike: the
+# realm's prime minister appoints its hands. A Terminus house the crown
+# runs (the goods-yard outfits, the cash-and-carry, the campus farm, the
+# market's bathhouse) `extends:` this and states its own name, positions
+# and bank; a house the crown does not run states nothing of the kind.
+#
+# ABSTRACT: a kind is never an organization (idea-rows D14).
+abstract: true
+class: /platform/idea/Business
+data:
+  appointingAuthority:
+    kind: office
+    office: prime-minister

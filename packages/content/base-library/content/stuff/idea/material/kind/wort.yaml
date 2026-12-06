@@ -1,0 +1,13 @@
+# ⭐ The WORT kind — a sweet grain liquor before it ferments (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 6 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/LiquidFood
+data:
+  nutrients: ["water", "sugar"]
+  smells: [{ aroma: /base-library/aromas/grain/mash, strength: 300 }]
+  specificHeat: 3900
+  tastes: [{ type: sweet, amount: 90 }]
+  thermalConductivity: 0.5

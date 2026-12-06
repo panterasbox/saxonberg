@@ -7,7 +7,7 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import Metal from '@saxonberg/server/mud/platform/idea/material/Metal';
+import Metal from '@saxonberg/server/mud/lib/material/Metal';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import { type FormClass } from '@saxonberg/server/mud/lib/craft/FormSpec';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';

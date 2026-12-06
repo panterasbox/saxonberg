@@ -65,7 +65,7 @@ describe('the Compact press office', () => {
   });
 
   it('speaks out of character, publicly, on its own feed branch', () => {
-    expect(press.data?.label).toBe('the Compact');
+    expect(press.data?.name).toBe('the Compact');
     // `ooc` is the engine default, so the row no longer states it (agent-rows).
     expect(press.data?.realm ?? 'ooc').toBe('ooc');
     expect(press.data?.visibility).toBe('public');
@@ -73,7 +73,7 @@ describe('the Compact press office', () => {
   });
 
   it('⚠ ships UNFILLED — an organization with no comms director publishes nothing', () => {
-    expect(press.data?.rosterSlots).toEqual([]);
+    expect(press.data?.rosterSlots ?? []).toEqual([]); // the class's empty list (idea-rows W1)
   });
 
   it('⚠ mints no communications-director OFFICE — it is a position', () => {
@@ -105,7 +105,7 @@ describe('the Office of the Prime Minister', () => {
   });
 
   it('speaks in the fiction, in public (the front page\'s one voice), and both positions may publish', () => {
-    expect(executive.data?.label).toBe('the Office of the Prime Minister');
+    expect(executive.data?.name).toBe('the Office of the Prime Minister');
     expect(executive.data?.realm).toBe('world');
     // front-page-sources D14: the Office is the front page's voice.
     expect(executive.data?.visibility).toBe('public');
@@ -117,7 +117,7 @@ describe('the Office of the Prime Minister', () => {
   });
 
   it('⚠ ships unfilled AND with nothing to announce — cold start is content', () => {
-    expect(executive.data?.rosterSlots).toEqual([]);
+    expect(executive.data?.rosterSlots ?? []).toEqual([]); // the class's empty list
   });
 });
 

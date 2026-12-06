@@ -22,7 +22,7 @@ import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import WorkedFlame from '../thing/WorkedFlame';
 import GlowlightMote from '../thing/GlowlightMote';
-import CartesianZone from '@saxonberg/server/mud/platform/idea/place/CartesianZone';
+import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
 import Location from '@saxonberg/server/mud/lib/place/Location';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { BiomeApi } from '@saxonberg/server/mud/api/biome';

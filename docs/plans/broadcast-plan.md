@@ -717,7 +717,7 @@ platform support events and the three links`.
 
 **W6 — clips, the drive, the walk, the docs. ✅ done** — `tools/clips` (clips + Shorts, the cut VOD by stream copy with
 cuts widened to keyframes, chapters on the cut timeline, `--upload` private with its own loopback grant), wire steps
-17's footage + 17 + 18, the walk, `/showpost` + `docs/shows/README.md`, the three subsystem docs, Part 8 § 8.10, the
+17's footage + 17 + 18, the walk, `/showpost` + `docs/shows/README.md`, the three subsystem docs, Part 8 § 8.11, the
 owner's runbook (OBS websocket, recording, follower grant, `clips.env`, the Google desktop client, the AWS topology —
 no security-group change; Kick needs `KICK_WEBHOOK_URL`), a player wiki page `guide/linking-your-accounts`. Decided
 D36–D37. Surprise: every mark the drive pressed sat inside the cut's window, so the night owed no clip until one was

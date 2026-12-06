@@ -1,7 +1,7 @@
 # Pine gum — oleoresin: the sticky resin a pine bleeds where its bark is cut
 # (paint D17), gathered in a cup on the face through warm weather. Cut in a
 # still it gives turpentine and leaves rosin.
-class: /platform/idea/material/Oil
+class: /platform/idea/material/Resin
 data:
   smells: [{ aroma: /base-library/aromas/wood/resin/pine, strength: 800 }]
   burning: [{ aroma: /base-library/aromas/smoke/oil-smoke, strength: 1000 }]

@@ -15,9 +15,8 @@
 # Its figures follow `base-library`'s malt row rather than the cereals'
 # (the two packs disagree on the unit — a finding for whoever owns
 # base-library, not this build's to fix).
-class: /platform/idea/material/SolidFood
+extends: /stuff/idea/material/kind/cereal
 data:
-  smells: [{ aroma: /base-library/aromas/grain, strength: 15 }]
   tastes: [{ type: sweet, amount: 10 }]
   name: grist
   keywords: [grist, grits, malt]
@@ -27,10 +26,8 @@ data:
   servingKg: 0.1
   specificHeat: 1850
   thermalConductivity: 0.15
-  electricalConductivity: 1.0e-9
   waterAbsorptionCapacity: 50
   hardness: 5
-  toughness: 1
   # Drier than flour: malt is kilned before it is ground, which is what
   # makes it keep in a sack at all.
   waterActivity: 0.45

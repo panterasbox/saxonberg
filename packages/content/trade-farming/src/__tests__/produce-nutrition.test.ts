@@ -15,11 +15,16 @@ import YAML from "yaml";
 const here = dirname(fileURLToPath(import.meta.url));
 const MATERIAL = join(here, "..", "..", "content", "trade", "farming", "idea", "material");
 
+/** A produce row as the game reads it: a fruit extends the `fruit` kind (idea-rows W4), whose lines sit under its own. */
 function data(name: string): Record<string, unknown> {
   const doc = YAML.parse(readFileSync(join(MATERIAL, `${name}.yaml`), "utf-8")) as {
+    extends?: string;
     data?: Record<string, unknown>;
   };
-  return doc.data ?? {};
+  const kind = doc.extends?.startsWith("/trade/farming/idea/material/")
+    ? data(doc.extends.slice("/trade/farming/idea/material/".length))
+    : {};
+  return { ...kind, ...(doc.data ?? {}) };
 }
 
 const CITRUS = ["orange", "lemon", "lime", "grapefruit"] as const;

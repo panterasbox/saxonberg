@@ -5,12 +5,9 @@
 # the house with `wallet use house`). The Prime Minister's office appoints
 # until the trade has a seat of its own. Operates the counter (where `buy`
 # settles) and the showroom (where `wallet use house` resolves the house).
-class: /platform/idea/Business
+extends: /world/terminus/idea/crown-outfit
 data:
   name: "the cash-and-carry"
-  appointingAuthority:
-    kind: office
-    office: prime-minister
   positions:
     - key: clerk
       hiring: on-the-spot

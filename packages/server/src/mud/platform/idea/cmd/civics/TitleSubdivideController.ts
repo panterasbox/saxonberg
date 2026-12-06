@@ -8,7 +8,7 @@
  * extents, from the giver's zone path) → gate to the parent-parcel owner
  * via `AccessApi.canMutateZone` (the covering parcel's owner; group →
  * `'owner'` role, player → identity) → mint the child zone via
- * `TemplateApi.saveTemplate(childPath, { class: '/platform/idea/FolderZone', data: … })` (the
+ * `TemplateApi.saveTemplate(childPath, { class: '/platform/idea/zone/FolderZone', data: … })` (the
  * `MkdirController` precedent) → write the child parcel row + genesis
  * chain-of-title event via `ParcelApi.subdivide` (owner inherited from the
  * parent). FolderZone-first — spatial (grid sub-region) carve-outs are a
@@ -82,7 +82,7 @@ export default class TitleSubdivideController extends TitleControllerBase<Subdiv
 
     // Mint the backing zone (FolderZone-first; spatial carve-out deferred).
     try {
-      await TemplateApi.saveTemplate(childPath, { class: "/platform/idea/FolderZone", data: {
+      await TemplateApi.saveTemplate(childPath, { class: "/platform/idea/zone/FolderZone", data: {
         name,
       } });
     } catch (err) {

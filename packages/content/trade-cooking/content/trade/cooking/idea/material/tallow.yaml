@@ -3,7 +3,7 @@
 # recipe declaring `medium: fat` matches its fat slot against this tag,
 # and the `smokePoint` below is the ceiling that recipe's heat is capped
 # at. That is the whole of "you can fry hotter than you can boil".
-class: /platform/idea/material/Fat
+extends: /stuff/idea/material/kind/animal-fat
 data:
   smells: [{ aroma: /base-library/aromas/fat/tallow, strength: 60 }]
   burning: [{ aroma: /base-library/aromas/smoke/tallow-smoke, strength: 400 }]
@@ -12,7 +12,6 @@ data:
   appearance: pale, waxy rendered tallow
   density: 900
   thermalConductivity: 0.17
-  specificHeat: 2000
   # Phase change: tallow is solid at room temperature and melts in the pan
   # (beef tallow ≈ 320 K). It has no useful boiling point — long before it
   # would boil it passes its smoke point and breaks down, which is exactly
@@ -37,12 +36,6 @@ data:
   # floor. Rendering is a preservation technique, not only a cooking one.
   spoilActivationEnergy: 45000
   waterActivity: 0.2
-  # ⭐ The basic tastes (closed five-word set). Nothing authors what a
-  # DISH tastes like — `taste` derives that from what went in, projected
-  # through the taster's own palate. See docs/subsystems/crafting.md.
-  # Rendered fat carries flavour more than it has one; umami is the nearest honest word.
-  tastes: [{ type: umami, amount: 0.5 }]
-  nutrients: [fat]
   nutrientAmounts:
     fat: 90000
   # ⭐ `candle-stock` beside `cooking-fat`: rendered tallow is BOTH, and

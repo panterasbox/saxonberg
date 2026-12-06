@@ -1,16 +1,12 @@
 # Red wine — winemaking's. Category tags `wine`, `red`.
-class: /platform/idea/material/Drink
+extends: /trade/winemaking/idea/material/kind/wine
 data:
-  smells: [{ aroma: /base-library/aromas/alcohol/wine, strength: 300 }]
-  tastes: [{ type: sour, amount: 6 }, { type: sweet, amount: 3 }, { type: bitter, amount: 0.01 }]
   name: red wine
   keywords: [red, wine]
   appearance: "a dark, full red wine"
   density: 995
   # One serving, kg (the unit of its label and its dose): a 150 ml glass at 995 kg/m³.
   servingKg: 0.14925
-  thermalConductivity: 0.5
-  specificHeat: 3800
   nutrients: ["water"]
   toxicity:
     - { type: alcohol, amount: 14 }

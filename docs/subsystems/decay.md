@@ -49,8 +49,8 @@ haft does not break). The table is grain; the unit tests pin the outcomes.
 ## What a material suffers — `DegradationMixin` (`lib/material/Degradation.ts`)
 
 A material **capability** (material-decomposition D1), composed on the
-kinds whose members break down in their surroundings: `Metal`, `Wood`,
-`Fiber`, `HideHorn`, `Ceramic`. ⚠ Not `Stone` (glass, sand, clay and ore
+material classes whose members break down in their surroundings: `ElementalMetal`, `Alloy`, `Wood`,
+`Fiber`, `StructuralTissue`, `Ceramic`. ⚠ Not `Stone` (glass, sand, clay and ore
 descend from it), not `Material` (gases, water and foods would answer
 "inert" on hundreds of rows). One authored field, `inherit: by-key`:
 
@@ -66,7 +66,7 @@ A key PRESENT means the material suffers the mechanism — the legality an
 authored state is checked against (*iron does not rot*: `marksFrom`
 throws). `perYear` is progress per game year at a driver of 1. `product`
 is the material's own word on `look` (rust · verdigris · tarnish). Every
-row of the five kinds authors the field (`lint:material-kinds` arm (d));
+row of the five kinds authors the field (`lint:material-classes` arm (d));
 `fade` is refused here (it is the dye's).
 
 ⚠ **`degradation:` sits beside `kinetics:`** on the wood rows — two
@@ -220,7 +220,7 @@ the walk `e2e/tests/decomposition-walk.spec.ts`. No soak drive.
   its own `WikiRegistry` row and the pack install cascades. → content
   packs.
 - The vitrified bodies (porcelain, stoneware, clinker) author `frost: {}`
-  — false — because `lint:material-kinds` arm (c) refuses an empty
+  — false — because `lint:material-classes` arm (c) refuses an empty
   `degradation` and arm (d) counts its absence. → that gate's owner.
 
 ## History

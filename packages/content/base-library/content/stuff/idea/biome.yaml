@@ -6,6 +6,6 @@
 # root of the *atmospheric inheritance* hierarchy is the universe
 # Biome at `/stuff/idea/biome/universe`, which other biomes extend via
 # their `extends` ref.
-class: /platform/idea/FolderZone
+class: /platform/idea/zone/FolderZone
 data:
   name: biome

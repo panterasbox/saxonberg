@@ -26,7 +26,7 @@ import { MixinApi } from '../mixin';
 import { StuffApi } from '../stuff';
 import { ShadowApi } from '../shadow';
 import Location from '../../lib/place/Location';
-import CartesianZone from '../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../platform/idea/zone/CartesianZone';
 import Door from '../../platform/thing/Door';
 import { PerceptionMixin } from '../../lib/perception/Perception';
 import { SensorMixin } from '../../lib/message/Sensor';
