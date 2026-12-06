@@ -208,6 +208,10 @@ may alter or erase it alone"*; integrity rests on construction, never on a keepe
     ever made): the PM's seat, and probably the Speakers' unless a chamber appoints its own clerk. The owner on who
     seats the Clerk: *"the PM i guess. creates some bad incentives possibly I dunno"*. Elections and certification are
     a later build (separation-of-powers-slate); this build only stops anyone appointing to an elected seat.
+  - **An office changing hands is announced far and wide**: seating or vacating an office goes out on the world-wide
+    event bus, so the press ticker (and anything else that listens) tells everyone, e.g. *"The Prime Minister
+    appointed Wren as Archivist."* The owner: *"this is something I actually dont mind using our global Event Api for
+    … this is something that should go out far and wide."* (A deliberate exception to local observers.)
 
 ## 3. A fresh start with carry-over: close the books, open new ones
 
