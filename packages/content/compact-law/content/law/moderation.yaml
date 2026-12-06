@@ -1,11 +1,14 @@
 # The Moderation Act — received law: in force since the code implemented it
-# (constitution IX.4), drafted part by part in final language (owner, word by
-# word). A statute is a specification for the executive: every provision says
-# who holds which pen, within what limits; values are interpolated from the
-# law's parameters, never restated. Structure (owner, 2026-12-06): 1 the tools ·
-# 2 private moderation · 3 public moderation · 4 the floor (the Conduct Code,
-# its own law) · 5 pens outside the polity. Status stays `draft` until every
-# part is final. Census: docs/compact/governance/legal-census.md § B.
+# (constitution IX.4). A statute is a specification for the executive, and it
+# reasons about CLASSES (holders, moderators, the moderators of the Compact,
+# acts without a moderator; exclusion and confinement; holds and sentences);
+# the numbers live in the Schedule, interpolated from the law's parameters,
+# never restated (owner, 2026-12-06). Codified rules only, except where marked
+# `state: uncodified` (a decided rule the executive owes — confinement, before
+# go-live). The institutions are their own charters: the Constabulary and the
+# Moderators' Guild. The floor is the Conduct Code, its own law.
+# Census: docs/compact/governance/legal-census.md § B. Status stays `draft`
+# until the owner calls it final.
 title: The Moderation Act
 instrument: structural
 status: draft
@@ -20,53 +23,179 @@ enactment:
     - MR !755 (moderation go-live)
 articles:
   - id: "1"
-    title: The tools
+    title: Definitions
     provisions:
       - id: "1.1"
         text: >-
-          The executive maintains the moderation tools, and they work alike for
-          every holder of title.
-        enforcement: duty
-        deliberation: [constitution IV.5]
-      - id: "1.2"
-        text: >-
-          A holder of title may grant a position the pen to moderate within the
-          extent it holds, and no further.
+          A holder is whoever holds title to an extent. A moderator is a seat to
+          which a holder has granted the pen to moderate; its reach is the
+          holder's extent. The moderators of the Compact reach the whole realm.
         enforcement: wall
         deliberation: [docs/subsystems/moderation.md § The seat (reachOf)]
+      - id: "1.2"
+        text: >-
+          An act of exclusion suspends one of a person's pens: to write for
+          others, to enter a place, or to play. An act of confinement holds a
+          person in a place.
       - id: "1.3"
         text: >-
-          A seat holding that pen may, within its reach, suspend a person's pen
-          in one of these ways: silence what the person writes for others, or
-          limit them to emotes or to a slow pace; bar them from a place; or put
-          them out of a place. It may also replace a line written within its
-          reach with "removed by a moderator."
+          A hold is an act a moderator takes on its own judgment. A sentence is
+          an act taken only by the jury pool.
+        deliberation: [moderation-slate § 14a]
+
+  - id: "2"
+    title: Exclusion and confinement
+    provisions:
+      - id: "2.1"
+        text: >-
+          Any moderator may exclude a person within its reach, by hold:
+          silencing what the person writes for others, or limiting them to
+          emotes or a slow pace; barring them from a place; or putting them out
+          of one. It may also replace a line written within its reach with
+          "removed by a moderator."
         enforcement: wall
         judges:
-          criterion: >-
-            the holder's published house rules, or the Conduct Code where the
-            holder has none (private); the Conduct Code (public)
-          appeal: >-
-            the holder's own process, then the Compact's court on narrow grounds
-            (Part 2); the Compact's court in full (Part 3)
+          criterion: the Conduct Code
+          appeal: the court
         deliberation: [docs/subsystems/moderation.md § The verbs, § Delete is a retraction]
-      - id: "1.4"
+      - id: "2.2"
         text: >-
-          Every act is recorded under the seat that took it, never the name of
-          the person holding it. No one may alter or delete the record.
+          Only the moderators of the Compact may confine a person. Another
+          holder may confine a person on its own property for no longer than
+          the limit in the Schedule.
+        enforcement: wall
+        state: uncodified
+        judges:
+          criterion: the Conduct Code
+          appeal: the court
+        deliberation: [owner, 2026-12-06 — exile versus imprisonment; prisons before go-live]
+      - id: "2.3"
+        text: >-
+          A hold lasts no longer than the limit in the Schedule; a longer one is
+          cut to it, and the record says so. A hold ends when its time runs out.
+        enforcement: wall
+        deliberation: [moderation-slate § 14a; ModerationLogic.classify]
+      - id: "2.4"
+        text: >-
+          An act that is permanent, that excludes a person from the whole realm,
+          or that bars new accounts from a person's addresses is a sentence; so
+          is any act of the jury pool longer than the limit in the Schedule.
+          Until the law provides another, the jury pool is the founder alone.
+        enforcement: wall
+        judges:
+          criterion: the Conduct Code
+          appeal: none yet — a verdict is final (the Court Act)
+        deliberation: [courts-slate; docs/subsystems/court.md]
+      - id: "2.5"
+        text: >-
+          An exclusion falls on the account and binds every character it has.
+          Exclusion by address never locks out an existing account in good
+          standing.
+        enforcement: wall
+        deliberation: [docs/subsystems/moderation.md § Subjects and nodes, § Addresses]
+
+  - id: "3"
+    title: Moderators
+    provisions:
+      - id: "3.1"
+        text: >-
+          The moderators of the Compact are the seats of the Constabulary.
+        cites: [constabulary-charter]
+      - id: "3.2"
+        text: >-
+          Every moderator records each act under its seat, never under the name
+          of the person holding it, and no one may alter or delete the record.
         enforcement: wall
         deliberation: [docs/subsystems/moderation.md § The record]
-      - id: "1.5"
+      - id: "3.3"
         text: >-
-          The person acted against is told at once, and at each sign-in while
-          the act stands: what was done, under which rule, by which seat, until
-          when, and how to contest it.
+          Every moderator tells the person acted against at once, and at each
+          sign-in while the act stands: what was done, under which rule, by
+          which seat, until when, and how to contest it.
         enforcement: wall
-        deliberation: [docs/subsystems/moderation.md § The admission question]
-      - id: "1.6"
+      - id: "3.4"
         text: >-
-          Any member may report a person to the seats whose reach covers the
-          report, citing a rule. A report carries only lines that were delivered
-          to the reporter, and no one is ever told who reported.
+          A moderator may act first and cite the rule within the time in the
+          Schedule. A rule it cites must exist.
         enforcement: wall
-        deliberation: [docs/subsystems/moderation.md § Reports; moderation-slate D14, D25]
+      - id: "3.5"
+        text: >-
+          Any member may report a person to the moderators whose reach covers
+          the report, citing a rule. A report carries only lines delivered to
+          the reporter, and no one is told who reported. A report waits until a
+          moderator acts on it, dismisses it, or marks it false.
+        enforcement: wall
+        deliberation: [moderation-slate D14, D25]
+      - id: "3.6"
+        text: >-
+          A mode set on a place binds everyone in it, moderators included.
+        enforcement: wall
+      - id: "3.7"
+        text: >-
+          The moderators of the Compact also publish every act and mode in the
+          public log, with its seat, place and rule, never with the person acted
+          against, the reporter, notes, evidence or an address; each person may
+          read their own record; and each seat's reversal rate is public.
+        enforcement: wall
+        deliberation: [docs/subsystems/moderation.md § The public log; D12]
+      - id: "3.8"
+        text: >-
+          Before a sentence that bars an account or an address, the jury pool is
+          shown the evidence and asked to confirm. Evidence never includes an
+          address or a reporter, and no tool shows an address to anyone.
+        enforcement: wall
+        deliberation: [D7, D20, D25]
+      - id: "3.9"
+        text: >-
+          An act is mirrored to Twitch only when Twitch recognizes the seat's
+          holder as a moderator of that channel.
+        enforcement: wall
+        deliberation: [D10]
+
+  - id: "4"
+    title: Acts without a moderator
+    provisions:
+      - id: "4.1"
+        text: >-
+          Code may act without a moderator only to refuse a word on the filter
+          list, or to slow a person or a place — never to exclude or confine.
+          Every such act raises a flag for a moderator and is published.
+        enforcement: wall
+        deliberation: [moderation-slate D16 ("never the realm"); the speed-camera doctrine]
+      - id: "4.2"
+        text: >-
+          A person who writes past the flood limits in the Schedule is slowed in
+          that place, and a place that passes the breaker limits is slowed until
+          a moderator lifts it, never longer than a hold, and never the whole
+          realm. A new account is held to the new-account limits and may post
+          no links.
+        enforcement: wall
+      - id: "4.3"
+        text: >-
+          Words on the filter list are refused on every shared surface and in
+          every name, matched as whole words including look-alike and split
+          spellings; messages between two people are exempt; refused words are
+          never kept. No seat may read or change the list: it is kept outside
+          the polity, in the server's own configuration.
+        enforcement: wall
+        deliberation: [D12; legal census — a pen outside the polity]
+      - id: "4.4"
+        text: >-
+          A moderator of the Compact may move the limits within the bounds in
+          the Schedule.
+        enforcement: wall
+
+  - id: S
+    title: Schedule — the limits
+    provisions:
+      - { id: S.1, text: "The longest hold: {moderation.holdBackstop}.", parameter: { key: moderation.holdBackstop, value: 14d } }
+      - { id: S.2, text: "A jury-pool act longer than {moderation.sentenceOver} is a sentence.", parameter: { key: moderation.sentenceOver, value: 1d } }
+      - { id: S.3, text: "The longest private confinement: {moderation.privateConfinementLimit}.", parameter: { key: moderation.privateConfinementLimit, value: TBD }, state: uncodified }
+      - { id: S.4, text: "Unless stated, a silencing lasts {moderation.default.mute}, a bar from a place {moderation.default.ban}, a bar by address {moderation.default.network}; a bar from the realm must state its length.", parameter: { key: moderation.default.*, value: { mute: 10m, ban: 1d, network: 7d } } }
+      - { id: S.5, text: "A rule may be cited within {moderation.citeWindow} of the act.", parameter: { key: moderation.citeWindow, value: 10m } }
+      - { id: S.6, text: "A report carries the reporter's last {moderation.report.evidenceLines} delivered lines.", parameter: { key: moderation.report.evidenceLines, value: 20 } }
+      - { id: S.7, text: "Flood: more than {moderation.automod.flood.burst} lines at once, {moderation.automod.flood.perMinute} a minute, or the same line {moderation.automod.repeats} times in {moderation.automod.window}; slowed for {moderation.automod.slowHold}.", parameter: { key: moderation.automod.flood.*, value: { burst: 5, perMinute: 12, repeats: 3, window: 1m, slowHold: 1m } } }
+      - { id: S.8, text: "A new account, for its first {moderation.automod.newAccount.window}: {moderation.automod.newAccount.burst} lines at once, {moderation.automod.newAccount.perMinute} a minute.", parameter: { key: moderation.automod.newAccount.*, value: { window: 1h, burst: 3, perMinute: 4 } } }
+      - { id: S.9, text: "Breaker: {moderation.automod.breaker.nodePerMinute} lines or {moderation.automod.breaker.newAccountsPerMinute} new accounts a minute; the place goes to {moderation.automod.breaker.mode} mode.", parameter: { key: moderation.automod.breaker.*, value: { nodePerMinute: 60, newAccountsPerMinute: 20, mode: slow } } }
+      - { id: S.10, text: "The filter flags after {moderation.automod.hostFilterFlags} refusals within {moderation.automod.window}.", parameter: { key: moderation.automod.hostFilterFlags, value: 3 } }
+      - { id: S.11, text: "The bounds within which a moderator of the Compact may move S.7–S.10: {moderation.automod.bounds}.", parameter: { key: moderation.automod.bounds, setBy: moderators of the Compact } }

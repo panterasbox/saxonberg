@@ -19,7 +19,7 @@
 | # | Statute | Covers | Rules |
 |---|---|---|---|
 | 1 | **Offices Act** | the eleven offices, founder default, seating, seat-held title, appointing authorities | §A |
-| 2 | **Moderation Act** (+ the Conduct Code as its schedule) | the Constabulary, holds and sentences, sanctions, notice, reports, the public log, the host filter, automod | §B |
+| 2 | **Moderation Act** — drafted in class form (`law/moderation.yaml`); the Conduct Code is its own law; the Constabulary and the Moderators' Guild get their own **charters** (both built) | the Constabulary, holds and sentences, sanctions, notice, reports, the public log, the host filter, automod | §B |
 | 3 | **Court Act** | moderation cases: filing, plea, contest, decision, lapse | §C |
 | 4 | **Votes Act** | one ballot per account, secrecy, polls | §D |
 | 5 | **Standing Act** | how influence is measured (II.1 *"as the law measures it"*) | §E |
