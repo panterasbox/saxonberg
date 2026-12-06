@@ -189,8 +189,9 @@ is no author tier (content-packs wave 3; [access.md](./access.md)):
 | Op | Gate (subject = `getActingAuthor()`) |
 |---|---|
 | Source read / list / stat | **open** — any signed-in avatar (reading code is not authoring it; the backend is sandboxed to the mud root) |
-| Content read / stat | **`canRead(actor, path)`** — the actor's own `/home/<key>` subtree, **or** `AccessApi.canAtPath(actor, 'read', path)` (title over the covering extent — a held parcel, or the seat-held platform for the executive's head and staff), **or** a path whose covering zone's `protection` field is `anyone` (the wiki floor) |
-| Content list | the listing is **pruned** to the entries `canRead` admits — a child the actor cannot read is not shown, so a non-holder's tree is `/wiki` and their home, the founder's is `/obj`, `/cmd`, … |
+| Document read / list | ⭐ **`AccessApi.mayRead(path)`** — the document store's one read rule, the same `cat` and `ls` meet (privacy-holes; [document-store.md § The read gate](./document-store.md)). A null actor reads nothing. The listing is `DocumentApi.list` (already the reader's) plus every folder from `foldersUnder` — folder names are never private. ⚠ `mayRead` knows no kinds, so a catalogued document inside a private branch reads by `cat` and is refused here |
+| Template read / stat | **`canRead(actor, path)`** (module-private; the template backend only) — the actor's own `/home/<key>` subtree, **or** `AccessApi.canAtPath(actor, 'read', path)` (title over the covering extent — a held parcel, or the seat-held platform for the executive's head and staff), **or** a path whose covering zone's `protection` field is `anyone` (the wiki floor) |
+| Template list | the listing is **pruned** to the entries `canRead` admits — a child the actor cannot read is not shown, so a non-holder's tree is `/wiki` and their home, the founder's is `/obj`, `/cmd`, … |
 | Source write | `AccessApi.sourceWriteRefusal(actor, path)` — a code file (`.ts`, `.js`, …): `isWizard` **and** `can('write', resolveSourceFolderZone(path))`; anything else (a pack's content YAML): title only |
 | Content write | live Zone → `canMutateZone(zone)`; else `can('write', liveAtPath)` |
 
@@ -302,6 +303,11 @@ not entangle the review model with a specific store.
 - **Monaco is bundled locally, not from its default CDN** — so the editor
   chunk is self-contained and Vite-code-split, with the language workers
   imported Vite-natively.
+
+- **Privacy holes** (`6a8386634f..HEAD`, 2026-12) — the document backend
+  reads by `AccessApi.mayRead`; `canRead` (which admitted the executive's
+  staff to every home through the `/home` extent's title) now serves only
+  the template backend.
 
 ## "Test in holodeck"
 

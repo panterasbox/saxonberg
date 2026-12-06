@@ -89,7 +89,11 @@ export class ConsumerApi {
     return logic().standingOf(subjectId);
   }
 
-  /** The raw, per-subject bucket-log reader — the unscored substrate seam. */
+  /**
+   * The raw, per-subject bucket-log reader — the unscored substrate seam.
+   * ⚠ Answers only the subject and the system; anyone else is refused
+   * `standing-not-yours` (privacy-holes D6).
+   */
   public static async eventsFor(
     subjectId: string
   ): Promise<ParticipationEvent[]> {

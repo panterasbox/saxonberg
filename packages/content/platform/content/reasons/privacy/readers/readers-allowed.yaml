@@ -1,0 +1,6 @@
+# `title readers <path> --allow <who>` (privacy-holes W2): "Wren can now
+# read /world/terminus/general-store/papers."
+facts:
+  who: text
+  path: text
+says: "{{ who }} can now read {{ path }}."

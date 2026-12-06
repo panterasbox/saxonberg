@@ -7,6 +7,7 @@ import { Mml } from '../../../api/mml';
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
+import { AccessApi } from "../../../api/access";
 import type { Stuff } from "../../../lib/stuff/Stuff";
 import type { HandActDestination } from "../../../lib/combat/Combatant";
 import { Creature } from "../../../lib/creature/Creature";
@@ -4630,11 +4631,17 @@ async function snapshotBandsImpl(
       // separate `melee-combat` record used to read `untrained` here and
       // fight with a novice's sharpness — the specialization existed and
       // the fight could not see it.
-      let band = await c.competenceBandFor(MELEE_DISCIPLINE);
+      // ⭐ Every combatant's band, read as the world (privacy-holes D4): a
+      // band used in the contest, never shown — so a player who keeps their
+      // competence private still fights at their own sharpness.
       const held = wieldedWeapon(c);
-      for (const d of (held as Partial<Weapon> | null)?.getExercises?.() ?? []) {
-        band = CompetenceBand.higher(band, await c.competenceBandFor(d));
-      }
+      const band = await AccessApi.asWorld('contest', async () => {
+        let best = await c.competenceBandFor(MELEE_DISCIPLINE);
+        for (const d of held instanceof Weapon ? held.getExercises() : []) {
+          best = CompetenceBand.higher(best, await c.competenceBandFor(d));
+        }
+        return best;
+      });
       competenceBands.set(key, band);
     } catch {
       // Unresolved → the combatant defaults to `untrained` sharpness.
@@ -5618,9 +5625,8 @@ function noteExercise(actorState: CombatantState): void {
   // bare `Stuff` (an instrument can be any wielded thing), and a torch or
   // a chair leg has no `exercises` and should contribute nothing rather
   // than throw. Not a `MixinApi.isX` — `exercises` is a field on the
-  // `Weapon` CLASS, not a mixin, so there is no predicate to narrow with
-  // and `lint:combat-dynamics` has nothing to say about it.
-  const declared = (instr.weapon as Partial<Weapon>).getExercises?.() ?? [];
+  // `Weapon` CLASS, not a mixin — so the class narrows it (D100).
+  const declared = instr.weapon instanceof Weapon ? instr.weapon.getExercises() : [];
   for (const d of declared) actorState.exercised.add(d);
 }
 

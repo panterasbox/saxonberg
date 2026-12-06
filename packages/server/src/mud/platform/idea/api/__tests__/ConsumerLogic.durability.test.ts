@@ -21,7 +21,7 @@ import { EventApi } from '../../../../api/event';
 import EventRegistry from '../../registry/EventRegistry';
 import { StuffApi } from '../../../../api/stuff';
 import ParticipationStandings from '../../standings/ParticipationStandings';
-import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { makeStuffAtPath, asSystem } from '../../../../lib/security/__tests__/test-setup';
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { AppSettings } from '../../../../lib/config/AppSettings';
@@ -145,9 +145,9 @@ describe('ConsumerLogic keys participation on the person', () => {
     fireDispatch(giver.stuffId, 'cmd-1');
     await flush();
 
-    expect(await ConsumerApi.eventsFor(giver.stuffId)).toHaveLength(0);
-    expect(await ConsumerApi.eventsFor(PRIMARY)).toHaveLength(0);
-    const rows = await ConsumerApi.eventsFor('/platform/agent/Avatar/p1');
+    expect(await asSystem(() => ConsumerApi.eventsFor(giver.stuffId))).toHaveLength(0);
+    expect(await asSystem(() => ConsumerApi.eventsFor(PRIMARY))).toHaveLength(0);
+    const rows = await asSystem(() => ConsumerApi.eventsFor('/platform/agent/Avatar/p1'));
     expect(rows).toHaveLength(1);
     expect(rows[0]!.subject).toBe('/platform/agent/Avatar/p1');
   });
@@ -160,9 +160,9 @@ describe('ConsumerLogic keys participation on the person', () => {
     fireDispatch(b.stuffId, 'cmd-b');
     await flush();
 
-    expect(await ConsumerApi.eventsFor('/platform/agent/Avatar/p1')).toHaveLength(1);
-    expect(await ConsumerApi.eventsFor('/platform/agent/Avatar/p2')).toHaveLength(1);
-    expect(await ConsumerApi.eventsFor(PRIMARY)).toHaveLength(0);
+    expect(await asSystem(() => ConsumerApi.eventsFor('/platform/agent/Avatar/p1'))).toHaveLength(1);
+    expect(await asSystem(() => ConsumerApi.eventsFor('/platform/agent/Avatar/p2'))).toHaveLength(1);
+    expect(await asSystem(() => ConsumerApi.eventsFor(PRIMARY))).toHaveLength(0);
   });
 
   it('⭐ a shade continues its person — one log across bodies', async () => {
@@ -186,8 +186,8 @@ describe('ConsumerLogic keys participation on the person', () => {
     );
     await flush();
 
-    expect(await ConsumerApi.eventsFor('/platform/agent/Avatar/p1')).toHaveLength(2);
-    expect(await ConsumerApi.eventsFor(SHADE)).toHaveLength(0);
+    expect(await asSystem(() => ConsumerApi.eventsFor('/platform/agent/Avatar/p1'))).toHaveLength(2);
+    expect(await asSystem(() => ConsumerApi.eventsFor(SHADE))).toHaveLength(0);
   });
 
   it('an NPC (no minted identity) keys on its own row — identity falls back to it', async () => {
@@ -195,7 +195,7 @@ describe('ConsumerLogic keys participation on the person', () => {
     const npc = await mint('/test/agent/bartender');
     fireDispatch(npc.stuffId, 'cmd-n');
     await flush();
-    expect(await ConsumerApi.eventsFor('/test/agent/bartender')).toHaveLength(1);
+    expect(await asSystem(() => ConsumerApi.eventsFor('/test/agent/bartender'))).toHaveLength(1);
   });
 
   it('⭐ a giver with no identity at all — a login screen — earns nothing (D3)', async () => {
@@ -203,7 +203,7 @@ describe('ConsumerLogic keys participation on the person', () => {
     const login = await mint(null);
     fireDispatch(login.stuffId, 'cmd-l');
     await flush();
-    expect(await ConsumerApi.eventsFor(login.stuffId)).toHaveLength(0);
+    expect(await asSystem(() => ConsumerApi.eventsFor(login.stuffId))).toHaveLength(0);
     // Nothing in the ledger (the store also holds the seeded settings row).
     expect([...store.values()].filter((d) => 'bucket' in d)).toHaveLength(0);
   });
@@ -223,11 +223,11 @@ describe('a burst of commands in one bucket reads the ledger once (db-performanc
     fireDispatch(giver.stuffId, 'cmd-3');
     await flush();
     expect(dedup() - before).toBe(1);
-    expect(await ConsumerApi.eventsFor('/platform/agent/Avatar/p7')).toHaveLength(1);
+    expect(await asSystem(() => ConsumerApi.eventsFor('/platform/agent/Avatar/p7'))).toHaveLength(1);
     EventApi.fire(new CommandDispatchedEvent({ subjectId: giver.stuffId, commandId: 'cmd-4', at: 4242, realAt: 9_000_000 }));
     await flush();
     expect(dedup() - before).toBe(2);
-    expect(await ConsumerApi.eventsFor('/platform/agent/Avatar/p7')).toHaveLength(2);
+    expect(await asSystem(() => ConsumerApi.eventsFor('/platform/agent/Avatar/p7'))).toHaveLength(2);
   });
 });
 

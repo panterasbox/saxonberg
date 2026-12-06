@@ -123,6 +123,7 @@ function contentRows(): Row[] {
       (r) => r.path === '/platform/idea/TemplateApplier',
     ),
     ...yamlDir('platform', 'platform/idea/persistence/QuantityMarshaller', '/platform/idea/persistence/QuantityMarshaller'),
+    ...yamlDir('platform', 'platform/idea/persistence/QuantityMarshaller/compound', '/platform/idea/persistence/QuantityMarshaller/compound'),
     ...yamlDir('platform', 'platform/idea/material', '/platform/idea/material'),
     ...yamlDir('platform', 'platform/place', '/platform/place'),
     ...yamlDir('base-library', 'stuff/idea/material/wood', '/stuff/idea/material/wood'),

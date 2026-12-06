@@ -32,6 +32,7 @@ import { PersistenceManager } from '../../../../../../backend/PersistenceManager
 import {
   makeStuff,
   stampTemplatePathForTest,
+  asSystem,
 } from '../../../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { Quantity } from '../../../../../lib/quantity';
@@ -169,7 +170,7 @@ describe('TreatController', () => {
     // The dressing was consumed.
     expect(StuffApi.findById(rag.stuffId)).toBeFalsy();
     // A nursing deed was written.
-    const rows = await medic.transcriptEntries('nursing');
+    const rows = await asSystem(() => medic.transcriptEntries('nursing'));
     expect(rows.length).toBeGreaterThanOrEqual(1);
     expect(rows.every((r) => r.kind === 'deed')).toBe(true);
   });
@@ -204,7 +205,7 @@ describe('TreatController', () => {
     // Low: an untrained treater.
     const low = medicWith(makeStuff(() => new Bandage()), '/platform/agent/Avatar/low');
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new TreatController()).execute({}, ctx$)))(ctxFor(low.medic, low.room));
-    const lowRows = await low.medic.transcriptEntries('nursing');
+    const lowRows = await asSystem(() => low.medic.transcriptEntries('nursing'));
     const lowOutcome = standardOutcome(lowRows);
 
     // High: seed nursing competence with hard/critical deeds (difficulty
@@ -221,7 +222,7 @@ describe('TreatController', () => {
       'untrained'
     );
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new TreatController()).execute({}, ctx$)))(ctxFor(high.medic, high.room));
-    const highRows = await high.medic.transcriptEntries('nursing');
+    const highRows = await asSystem(() => high.medic.transcriptEntries('nursing'));
     const highOutcome = standardOutcome(highRows);
 
     expect(OUTCOMES.indexOf(highOutcome)).toBeGreaterThan(
@@ -367,7 +368,7 @@ describe('TreatController — stabilization', () => {
     const ctrl = makeStuff(() => new TreatController());
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({ target: { stuff: patient } } as never, ctx$)))(ctxFor(medic, room));
 
-    const rows = await medic.transcriptEntries('nursing');
+    const rows = await asSystem(() => medic.transcriptEntries('nursing'));
     expect(rows.length).toBeGreaterThanOrEqual(1);
     expect(rows.every((r) => r.kind === 'deed')).toBe(true);
   });

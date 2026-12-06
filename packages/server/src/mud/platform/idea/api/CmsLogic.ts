@@ -239,17 +239,27 @@ async function gateRead(backend: CmsBackend, path?: string): Promise<void> {
     }
     return;
   }
+  if (backend === 'document') {
+    // ⭐ The document store's one read rule (privacy-holes D3), the same the
+    // shell's `cat` and `ls` meet. A null actor still reads nothing here.
+    if (actor === null) throw new CmsError('denied', 'sign in to browse documents');
+    if (path !== undefined && !(await AccessApi.mayRead(path))) {
+      throw new CmsError('denied', `you do not hold ${path}, and it is not public`);
+    }
+    return;
+  }
   if (path !== undefined && !(await canRead(actor, path))) {
     throw new CmsError('denied', `you do not hold ${path}, and it is not public`);
   }
 }
 
 /**
- * What is readable at `path` for `actor` (content-packs wave 3): their
- * own home, anything they hold (`canAtPath(actor, 'read', path)`), or a
- * path whose covering zone's `protection` field is `anyone` — the wiki
- * floor, read exactly as `WikiNamespaceZone` reads it. A null actor
- * reads nothing.
+ * What is readable at `path` in the CONTENT (template) tree for `actor`
+ * (content-packs wave 3): their own home, anything they hold
+ * (`canAtPath(actor, 'read', path)`), or a path whose covering zone's
+ * `protection` field is `anyone` — the wiki floor, read exactly as
+ * `WikiNamespaceZone` reads it. A null actor reads nothing. The document
+ * backend asks `AccessApi.mayRead` instead (privacy-holes D3).
  */
 async function canRead(actor: Stuff | null, path: string): Promise<boolean> {
   if (actor === null) return false;
@@ -311,9 +321,11 @@ export class CmsLogic extends ApiLogic {
     backend: CmsBackend,
     path: string
   ): Promise<CmsTreeListing> {
-    await gateRead(backend);
+    await gateRead(backend, backend === 'document' ? path : undefined);
     const listing = await this.listTreeImpl(backend, path);
-    if (backend === 'source') return listing;
+    // The document listing is already the reader's: `list` omits what they
+    // may not read, and folder names are never private.
+    if (backend === 'source' || backend === 'document') return listing;
     // Per-path pruning: a child the actor cannot read is not shown.
     const actor = actingActor();
     const kept: CmsTreeEntry[] = [];
@@ -382,7 +394,8 @@ export class CmsLogic extends ApiLogic {
       const docs = await DocumentApi.list(path);
       const prefix = path === '/' ? '/' : path + '/';
       const leafAtChild = new Set<string>();
-      const folders = new Set<string>();
+      // ⭐ Every folder is named, whoever may read inside it (D3).
+      const folders = new Set<string>(await DocumentApi.foldersUnder(path));
       for (const doc of docs) {
         if (!doc.getPath().startsWith(prefix)) continue;
         const remainder = doc.getPath().slice(prefix.length);

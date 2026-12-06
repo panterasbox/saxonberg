@@ -22,6 +22,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import Avatar from '../agent/PrimaryAvatar';
 import { SubscriptionApi, collectSubscribableFields } from '../../api/subscription';
 import { StuffApi } from '../../api/stuff';
+import { ExecutionContextApi } from '../../api/execution-context';
 import { User } from '../../lib/identity/User';
 import { ShadowApi } from '../../api/shadow';
 import type { Stuff } from '../../lib/stuff/Stuff';
@@ -55,6 +56,16 @@ const FIGURES = [
  */
 function makeAvatar(playerId: string): Avatar {
   return makeStuffAtPath(() => new Avatar(), `/platform/agent/Avatar/${playerId}`);
+}
+
+/**
+ * Run `fn` as `body` — the dashboard subscription opens and re-resolves as
+ * its holder, so the body reads its own figures (privacy-holes D71). With
+ * nobody acting, a private standing is refused.
+ */
+function as<T>(body: Avatar, fn: () => T): T {
+  const actor = body as unknown as Stuff;
+  return ExecutionContextApi.runRoot(actor, 'test', fn, { acting: { actor } });
 }
 
 /**
@@ -162,10 +173,12 @@ describe('Avatar standing figures — projection', () => {
       RenownStanding.key('/platform/agent/Avatar/tester', COMPACT_WIDE),
       3
     );
-    const out = SubscriptionApi.projectFields(
-      avatar as unknown as Stuff,
-      ['playStanding', 'makeStanding', 'renown'],
-      avatar as unknown as Stuff & Sensor
+    const out = as(avatar, () =>
+      SubscriptionApi.projectFields(
+        avatar as unknown as Stuff,
+        ['playStanding', 'makeStanding', 'renown'],
+        avatar as unknown as Stuff & Sensor
+      )
     );
     for (const f of ['playStanding', 'makeStanding', 'renown']) {
       expect(out[f], `${f} missing`).toBeDefined();
@@ -229,10 +242,12 @@ describe('Avatar standing figures — projection', () => {
 
   it('always carries the stuffId, whatever else resolves', () => {
     const avatar = makeAvatar('tester');
-    const out = SubscriptionApi.projectFields(
-      avatar as unknown as Stuff,
-      FIGURES,
-      avatar as unknown as Stuff & Sensor
+    const out = as(avatar, () =>
+      SubscriptionApi.projectFields(
+        avatar as unknown as Stuff,
+        FIGURES,
+        avatar as unknown as Stuff & Sensor
+      )
     );
     expect(out.stuffId).toBe(avatar.stuffId);
   });

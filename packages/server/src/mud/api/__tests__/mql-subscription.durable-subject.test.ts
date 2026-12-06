@@ -24,6 +24,7 @@ import { MqlApi } from '../mql';
 import { EventApi } from '../event';
 import { StuffApi } from '../stuff';
 import { ShadowApi } from '../shadow';
+import { ExecutionContextApi } from '../execution-context';
 import { Stuff } from '../../lib/stuff/Stuff';
 import EventRegistry from '../../platform/idea/registry/EventRegistry';
 import Interactive from '../../platform/idea/Interactive';
@@ -62,12 +63,17 @@ async function subscribedInteractive(
     () => new Interactive('sock-1', 'sess-1', { _id: 'u1' } as never)
   );
   interactive.transferTo(avatar);
-  interactive.subscribe('s1', SUBSCRIPTION_SOURCES.mql, {
-    query: 'me',
-    cardinality: 'one',
-    // The standing figures — the fields that carry a durableKey.
-    fields: ['renown', 'playStanding', 'practisingCompetence'],
-  });
+  // ⭐ Opened as the body the socket drives — the inbound boundary's frame
+  // (`Backend.actingFor`). The standing figures are the person's OWN reads;
+  // opened with nobody acting, the privacy gate refuses them (D71).
+  const opened = ExecutionContextApi.runRoot(avatar, 'test', () =>
+    interactive.subscribe('s1', SUBSCRIPTION_SOURCES.mql, {
+      query: 'me',
+      cardinality: 'one',
+      // The standing figures — the fields that carry a durableKey.
+      fields: ['renown', 'playStanding', 'practisingCompetence'],
+    }), { acting: { actor: avatar } });
+  expect(opened, 'the subscription was refused at open').not.toBeNull();
   return interactive;
 }
 

@@ -92,6 +92,11 @@ function contentRows(): Row[] {
       'platform/idea/persistence/QuantityMarshaller',
       '/platform/idea/persistence/QuantityMarshaller',
     ),
+    ...yamlDir(
+      'platform',
+      'platform/idea/persistence/QuantityMarshaller/compound',
+      '/platform/idea/persistence/QuantityMarshaller/compound',
+    ),
     ...yamlDir('platform', 'platform/place', '/platform/place'),
     ...yamlDir('trade-shopkeeping', 'trade/shopkeeping/thing', `${ROOT}/thing`),
   ];

@@ -1,0 +1,6 @@
+# `privacy <kind> list:<name>` (privacy-holes D8): the people on one of your
+# contact lists.
+facts:
+  kind: text
+  list: text
+says: "Your {{ kind }} can now be seen only by the people on your list \"{{ list }}\"."

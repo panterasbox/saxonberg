@@ -17,11 +17,14 @@ purpose: |
   `about` is the key of the thing a vote belongs to (`court:case:7`;
   null on an ordinary poll) — non-null, its owner ends it.
   `tallyWhileOpen` says whether its tallies are read while it is open;
-  `secret` whether a voter may ever be named (true on every row today).
+  `secrecy` how its ballots are stored — `public`, `secret-final` or
+  `secret-changeable` (privacy-holes D9; a row without it, every vote
+  before the modes, reads as `secret-changeable`, and every vote the game
+  asks today is one).
 
-  A vote closed by an act keeps **only its totals**: while it is open its
-  votes are rows of `ballots`; when it ends they are counted into
-  `totals` and deleted.
+  While a vote is open its ballots are rows of `ballots`; when it ends
+  they are counted into `totals` and kept in the mode's closed form (see
+  `ballots` — including the limits each mode states).
 
   ⚠ Out of the fiction: nothing in the world reads it.
 invariants:
@@ -33,6 +36,9 @@ invariants:
     exactly while it is open, and one count per answer once it has ended.
   - >-
     `answers` holds 2–6 answers.
+  - >-
+    `secrecy` is one of `public`, `secret-final`, `secret-changeable`, or
+    absent (read as `secret-changeable`).
   - >-
     `about` non-null means only its owner's logic ends it (`poll end`
     refuses).

@@ -118,19 +118,23 @@ describe('ChronicleController render', () => {
   });
 });
 
-describe('the chronicle says who may read it (W8)', () => {
-  it("a player's record refuses another reader; an authored one reads to anyone", async () => {
+describe('the chronicle says who may read it (W8, privacy-holes D8)', () => {
+  it("a player's record answers by their setting; an authored one reads to anyone", async () => {
     const player = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/pc');
     const reader = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/reader');
     vi.spyOn(player, 'getPlayerId').mockReturnValue('pc' as never);
-    expect(await player.recordFor(reader)).toEqual({ ok: false, reason: 'their-own' });
-    const own = await player.recordFor(player);
-    expect(own.ok && own.facts.self).toBe(true);
+    // A player body that keeps no privacy settings fails closed — even to a
+    // reader; the full kind × value matrix is privacy.test.ts's.
+    await expect(TestHarnessApi.actAs(reader, () => player.chronicleRecord())).rejects.toMatchObject({
+      reason: 'history-kept-private',
+    });
+    const own = await TestHarnessApi.actAs(player, () => player.chronicleRecord());
+    expect(own.facts.self).toBe(true);
 
     const npc = makeStuffAtPath(() => new Actor(), '/test/agent/dave');
     await npc.recordDeed({ text: 'poured a pint', when: 1 });
-    const read = await npc.recordFor(reader);
-    expect(read.ok && read.facts.deeds.map((d) => d.text)).toEqual(['poured a pint']);
-    expect(read.ok && read.facts.self).toBe(false);
+    const read = await TestHarnessApi.actAs(reader, () => npc.chronicleRecord());
+    expect(read.facts.deeds.map((d) => d.text)).toEqual(['poured a pint']);
+    expect(read.facts.self).toBe(false);
   });
 });

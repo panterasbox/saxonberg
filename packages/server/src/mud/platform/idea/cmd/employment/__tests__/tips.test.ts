@@ -33,6 +33,7 @@ import {
   makeStuff,
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from '../../../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import {
@@ -273,7 +274,7 @@ describe('tips — the tip jar', () => {
 
     const maraAcct = await BankingApi.primaryAccountIdOf(MARA);
     expect(maraAcct).not.toBeNull();
-    expect(BankingApi.balanceOf(maraAcct!).minor).toBe(900);
+    expect(asSystem(() => BankingApi.balanceOf(maraAcct!)).minor).toBe(900);
   });
 
   it('⭐ C46: short of coin, and only then, the tip falls through to the account transfer', async () => {
@@ -292,6 +293,6 @@ describe('tips — the tip jar', () => {
     expect(coinIn(jar)).toBe(0);
     expect(coinIn(patron)).toBe(2);
     const maraAcct = await BankingApi.primaryAccountIdOf(MARA);
-    expect(BankingApi.balanceOf(maraAcct!).minor).toBe(700);
+    expect(asSystem(() => BankingApi.balanceOf(maraAcct!)).minor).toBe(700);
   });
 });

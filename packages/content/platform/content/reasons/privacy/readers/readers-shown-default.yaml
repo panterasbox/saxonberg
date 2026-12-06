@@ -1,0 +1,6 @@
+# `title readers` of a path outside a home that nobody has set
+# (privacy-holes W2) — the transcript's "Readers of
+# /world/terminus/general-store/papers: public (the default)."
+facts:
+  path: text
+says: "Readers of {{ path }}: public (the default)."

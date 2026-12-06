@@ -146,6 +146,11 @@ function contentRows(): Row[] {
       'platform/idea/persistence/QuantityMarshaller',
       '/platform/idea/persistence/QuantityMarshaller',
     ),
+    ...yamlDir(
+      'platform',
+      'platform/idea/persistence/QuantityMarshaller/compound',
+      '/platform/idea/persistence/QuantityMarshaller/compound',
+    ),
     ...yamlDir('platform', 'platform/idea/material', '/platform/idea/material'),
     ...yamlDir('base-library', 'stuff/idea/material/bulk', '/stuff/idea/material/bulk'),
     ...yamlDir('base-library', 'stuff/idea/material/food', '/stuff/idea/material/food'),

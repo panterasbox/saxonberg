@@ -1,0 +1,13 @@
+# `title readers` of a path with a setting (privacy-holes W2). The
+# transcript's "Readers of /world/terminus/general-store/papers: private —
+# the general store's proprietor and staff, and Wren." The holder is "you",
+# a business's proprietor and staff, a group's members, or a person by name;
+# `follows` is set when the setting is inherited from a folder above (D44).
+facts:
+  path: text
+  mode: text
+  holderKind: text?
+  holder: text?
+  allowed: text?
+  follows: text?
+says: "Readers of {{ path }}: {% if mode == 'public' %}public{% else %}private — {% if holderKind == 'you' %}you{% elsif holderKind == 'organization' %}{{ holder }}'s proprietor and staff{% elsif holderKind == 'group' %}the {{ holder }}'s members{% else %}{{ holder }}{% endif %}{% if allowed %}, and {{ allowed }}{% endif %}{% endif %}{% if follows %} (following {{ follows }}){% endif %}."

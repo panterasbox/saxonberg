@@ -191,7 +191,10 @@ describe('every document prints (A3)', () => {
       _id: 'i', path: '/home/ann/papers/c1', kind: 'instrument', owner: '/home/ann',
       data: { face: 'A NOTE of 10 crowns.', history: ['Day 1: issued.', 'Day 2: paid 2.'] },
     });
-    const pages = await DocumentApi.pagesOf('/home/ann/papers/c1');
+    // A member's paper reads for the machine (privacy-holes D3: a home is private).
+    const pages = await ExecutionContextApi.runRoot(Stuff, 'test', () => DocumentApi.pagesOf('/home/ann/papers/c1'), {
+      acting: { system: 'test' },
+    });
     expect(pages?.pages[0]).toContain('A NOTE of 10 crowns.');
     expect(pages?.pages[0]).toContain('Day 2: paid 2.');
   });

@@ -43,6 +43,7 @@ import {
   makeStuff,
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../../../../lib/security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import type { Chattel } from '../../../../../lib/chattel/Chattel';
@@ -253,7 +254,7 @@ describe("BuyController — buy that stamps", () => {
     expect(torch.getContainer()).toBe(giver);
     const owner = await torch.chattelOwner();
     expect(owner).toEqual({ kind: "player", templatePath: "/platform/agent/Avatar/pat" });
-    expect(BankingApi.balanceOf(storeAcct).minor).toBe(500);
+    expect(asSystem(() => BankingApi.balanceOf(storeAcct)).minor).toBe(500);
     expect(stock.onHand(TORCH)).toBe(0);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
@@ -300,7 +301,7 @@ describe("BuyController — buy that stamps", () => {
     const bought = giver.getContents().filter((c) => c !== card);
     expect(bought).toHaveLength(1);
     expect((bought[0] as unknown as Stave).getQuantity()).toBe(1);
-    expect(BankingApi.balanceOf(storeAcct).minor).toBe(200);
+    expect(asSystem(() => BankingApi.balanceOf(storeAcct)).minor).toBe(200);
 
     // ⚠ A bought piece is TITLED, and a titled lot does not merge — the
     // second stave arrives as its own piece beside the first.
@@ -417,7 +418,7 @@ describe("BuyController — buy that stamps", () => {
       kind: "player",
       templatePath: "/platform/agent/Avatar/cash",
     });
-    expect(BankingApi.balanceOf(storeAcct).minor).toBe(500);
+    expect(asSystem(() => BankingApi.balanceOf(storeAcct)).minor).toBe(500);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 
@@ -456,7 +457,7 @@ describe("BuyController — buy that stamps", () => {
     expect(pot.getContainer()).toBe(giver);
     const owner = await (pot as unknown as Stuff & Chattel).chattelOwner();
     expect(owner).toEqual({ kind: "player", templatePath: "/platform/agent/Avatar/gardener" });
-    expect(BankingApi.balanceOf(storeAcct).minor).toBe(800);
+    expect(asSystem(() => BankingApi.balanceOf(storeAcct)).minor).toBe(800);
     expect(stock.onHand(POT)).toBe(0);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
     // …and it is a working pot, not a prop: empty of soil, one plant slot.

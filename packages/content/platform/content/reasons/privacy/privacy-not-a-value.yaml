@@ -1,0 +1,7 @@
+# `privacy <kind> <value>` with a value that is none of the kind's words
+# (privacy-holes W5, D73 — a holding position: the requirements give no
+# line, so it reads as the view's own enum refusal does).
+facts:
+  given: text
+  values: text
+says: "'{{ given }}' is not one of {{ values }}."

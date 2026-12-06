@@ -12,6 +12,7 @@ import {
   installBankingHarness,
   teardownBankingHarness,
 } from "../../banking/__tests__/banking-test-harness";
+import { asSystem } from '../../security/__tests__/test-setup';
 
 beforeEach(() => {
   installV1QuantityMarshallers();
@@ -26,9 +27,9 @@ describe("⭐ payTerms carries a P&L category (S12)", () => {
     await BankingApi.mint("acct:shop", BankingApi.money(10));
     await BankingApi.payTerms("acct:shop", "acct:supplier", BankingApi.money(1), "a crate sold");
     await BankingApi.payTerms("acct:shop", "acct:power", BankingApi.money(2.06), "12.4 kWh at the general store", "utility");
-    const pnl = await BankingApi.profitAndLoss("acct:shop");
+    const pnl = await asSystem(() => BankingApi.profitAndLoss("acct:shop"));
     expect(pnl.lines.utility).toBe(-206);
-    expect((await BankingApi.entriesFor("acct:power"))[0]!.category).toBe("utility");
-    expect((await BankingApi.entriesFor("acct:supplier"))[0]!.category).toBe("terms");
+    expect((await asSystem(() => BankingApi.entriesFor("acct:power")))[0]!.category).toBe("utility");
+    expect((await asSystem(() => BankingApi.entriesFor("acct:supplier")))[0]!.category).toBe("terms");
   });
 });

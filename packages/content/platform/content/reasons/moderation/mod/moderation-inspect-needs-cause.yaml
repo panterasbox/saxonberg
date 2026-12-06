@@ -1,0 +1,5 @@
+# `mod inspect` with no cause (D12): an inspection states why, in quotes.
+facts:
+  name: text
+says: "Say why: mod inspect {{ name }} \"&lt;cause&gt;\"."
+topic: shell.error

@@ -34,6 +34,7 @@ import { ProducerLogic } from './ProducerLogic';
 import { SubscriptionApi } from '../../../api/subscription';
 import { Decay } from '../../../lib/Decay';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
+import { AccessApi } from '../../../api/access';
 
 const ConsumerApiCallers = SecurityPolicies.FromModule('/api/consumer#ConsumerApi'
 );
@@ -311,7 +312,11 @@ function participationOfImpl(subjectId: string): number {
  * derive-on-read with no third stored source of truth.
  */
 function standingOfImpl(subjectId: string): InfluenceStanding {
-  const quality = Math.max(0, RenownApi.renownOf(subjectId));
+  // ⭐ Renown is read as the world here (D98): standing is gated by its own
+  // `privacy.standing` (the caller asked `requireShown`), and a person who
+  // shows standing but keeps renown private must not have the standing read
+  // refused through its input. Only the scalar leaves the closure.
+  const quality = Math.max(0, AccessApi.asWorld('standing', () => RenownApi.renownOf(subjectId)));
   const quantity = participationOfImpl(subjectId);
   const scalar = quality * quantity;
   return new InfluenceStanding(
@@ -448,6 +453,8 @@ export class ConsumerLogic extends ApiLogic {
   /** See {@link ConsumerApi.standingOf}. */
   @CallSecurity(ConsumerApiCallers)
   public standingOf(subjectId: string): InfluenceStanding {
+    // A person's standing is shown by their `privacy.standing` (D8).
+    AccessApi.requireShown(subjectId, 'standing');
     return standingOfImpl(subjectId);
   }
 
@@ -455,6 +462,8 @@ export class ConsumerLogic extends ApiLogic {
   @CallSecurity(ConsumerApiCallers)
   public async eventsFor(subjectId: string): Promise<ParticipationEvent[]> {
     if (!active()) return [];
+    // A subject's log is theirs (privacy-holes D6); `score` reads the digest.
+    AccessApi.requireReader([subjectId], 'standing-not-yours');
     return ParticipationEvent.find({ subject: subjectId });
   }
 }

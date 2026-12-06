@@ -32,6 +32,10 @@ import { HotReloadApi } from './hot-reload';
 import { LocomotionLogic } from '../platform/idea/api/LocomotionLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import { Mixins } from '../lib/mixin';
+import type { CompetenceBandName } from '../lib/advancement/CompetenceBand';
 
 // Author-surface types ride this face (type-only re-exports — weightless).
 export type {
@@ -72,6 +76,14 @@ function logic(): LocomotionLogic {
       ) as typeof LocomotionLogic | null) ?? LocomotionLogic)()
   );
 }
+
+/**
+ * A body asks about ITSELF: the caller composes `RespirationMixin` and the
+ * body it names is its own — never another's band.
+ */
+const FromTheSwimmerItself = SecurityPolicies.FromMixin(Mixins.Respiration, {
+  where: (caller, _target, _method, args) => (caller as Stuff).stuffId === (args[0] as Stuff | undefined)?.stuffId,
+});
 
 export class LocomotionApi {
   // ── enablement validators ────────────────────────────────────────
@@ -365,6 +377,23 @@ export class LocomotionApi {
     exit: Exit,
   ): Promise<TraversalGuard> {
     return logic().traverseWithDefault(actor, exit);
+  }
+
+  // ── the body's own water bands ───────────────────────────────────
+
+  /**
+   * ⭐ **A body's own swimming or diving band, read as the world**
+   * (privacy-holes D87). Whether a body floats, how fast it swims and how
+   * long it treads water are its physics, not a disclosure: a player who
+   * keeps their competence private still swims at their own band when the
+   * read lands inside someone else's act (led into the water, pushed, a
+   * tick a stranger's command started). Callable only by the body itself
+   * (its `RespirationMixin`, naming its own host); the floor for a body
+   * with no transcript.
+   */
+  @CallSecurity(FromTheSwimmerItself)
+  public static async waterBand(body: Stuff, discipline: 'swimming' | 'diving'): Promise<CompetenceBandName> {
+    return logic().waterBand(body, discipline);
   }
 }
 

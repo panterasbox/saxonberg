@@ -56,6 +56,8 @@ export {
   failSavesOf,
   saveBatch,
   forceDocument,
+  askVoteForTest,
+  storedBallotsForTest,
   stageShip,
   restartWorld,
   stopWorld,

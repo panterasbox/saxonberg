@@ -62,6 +62,7 @@ import { Mml } from '../mml';
 import { Refusal } from '../../lib/errors';
 import { PersistenceManager } from '../../../backend/PersistenceManager';
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
+import { PersistApi } from '../persist';
 import { Document } from '../../lib/persistence/Document';
 import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import type Interactive from '../../platform/idea/Interactive';
@@ -224,6 +225,9 @@ const heard = (b: Body): string => Mml.flatten(b.received.map((f) => String(f.bo
 
 beforeEach(async () => {
   installStore();
+  // A jury's ballots are secret and changeable: their slips are keyed digests (privacy-holes D9).
+  vi.stubEnv('SESSION_SECRET', 'court-test-secret');
+  PersistApi._resetEncryptionKeyForTest();
   const org = makeStuffAtPath(() => new Organization(), REALM_ORG);
   org.appointingAuthority = { kind: 'office', office: 'high-constable' };
   org.positions = [
@@ -265,6 +269,8 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+  PersistApi._resetEncryptionKeyForTest();
   StuffApi.clearAll();
 });
 

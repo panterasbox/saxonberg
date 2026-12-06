@@ -1,7 +1,7 @@
 /**
  * Test-only: the slice of Mongo query semantics the document store issues
  * — equality on dotted paths, the inclusive/exclusive ranges a path
- * subtree and a catalogue-card key use, `$exists`, `$in`, `$or` — plus the
+ * subtree and a catalogue-card key use, `$exists`, `$in`, `$nin`, `$regex`, `$or` — plus the
  * `sort`/`limit` options `findByKey` passes. An in-memory store fake
  * filters with {@link matchesDocumentQuery} and orders with
  * {@link applyFindOptions}, so a fake answers the store's real queries
@@ -64,6 +64,12 @@ function matchOne(have: unknown, want: unknown): boolean {
         break;
       case '$ne':
         if (have === arg) return false;
+        break;
+      case '$nin':
+        if ((arg as unknown[]).some((x) => matchOne(have, x))) return false;
+        break;
+      case '$regex':
+        if (typeof have !== 'string' || !new RegExp(String(arg)).test(have)) return false;
         break;
       default:
         throw new Error(`document-query: unsupported operator ${op}`);

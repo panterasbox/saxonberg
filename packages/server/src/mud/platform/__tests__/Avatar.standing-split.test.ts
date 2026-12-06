@@ -36,10 +36,12 @@ import { StuffApi } from '../../api/stuff';
 import { ShadowApi } from '../../api/shadow';
 import { Stuff } from '../../lib/stuff/Stuff';
 import {
+  asSystem,
   makeStuff,
   stampTemplatePathForTest,
 } from '../../lib/security/__tests__/test-setup';
 import { collectSubscribableFields } from '../../api/subscription';
+import { ExecutionContextApi } from '../../api/execution-context';
 import Extra from '../agent/Extra';
 import { InfluenceApi, STOCK_LEVEL } from '../../api/influence';
 import RenownStanding, {
@@ -64,6 +66,16 @@ function here(host: Avatar, stock: 'producer' | 'consumer' = 'producer') {
   const answer = InfluenceApi.standingForHost(host as unknown as Stuff, stock);
   expect(answer.at).toBe('here');
   return answer.at === 'here' ? answer.standing : undefined;
+}
+
+/**
+ * Run `fn` as `body` — how production reads these figures: the verbs run as
+ * the giver, the dashboard subscription as its holder (privacy-holes D71).
+ * A standing is the subject's own, so a read with nobody acting is refused.
+ */
+function as<T>(body: Avatar, fn: () => T): T {
+  const actor = body as unknown as Stuff;
+  return ExecutionContextApi.runRoot(actor, 'test', fn, { acting: { actor } });
 }
 
 function readField(name: string, host: Stuff, viewer: Stuff = host): unknown {
@@ -126,13 +138,13 @@ describe('standing splits by level', () => {
     seedProducer(alice, 3);
     seedProducer(bob, 4);
 
-    const viaSeam = here(alice);
+    const viaSeam = as(alice, () => here(alice));
     expect(viaSeam?.scalar).toBe(7);
 
     // ⭐ And it is genuinely the ACCOUNT's figure, SHOWN on one body: bob
     // is not the account's Compact character, so his read names where
     // the figure lives and carries no number (front-page-sources D12).
-    expect(InfluenceApi.standingForHost(bob as unknown as Stuff, 'producer')).toEqual({
+    expect(as(bob, () => InfluenceApi.standingForHost(bob as unknown as Stuff, 'producer'))).toEqual({
       at: 'compact-character',
       subject: Avatar.getTemplatePath('alice'),
       playerId: 'alice',
@@ -143,18 +155,20 @@ describe('standing splits by level', () => {
     seedProducer(alice, 3);
     seedProducer(bob, 4);
     alice.getUser()!.setCompactCharacter('bob');
-    expect(here(bob)?.scalar).toBe(7);
-    expect(InfluenceApi.standingForHost(alice as unknown as Stuff, 'producer').at).toBe(
+    expect(as(bob, () => here(bob))?.scalar).toBe(7);
+    expect(as(alice, () => InfluenceApi.standingForHost(alice as unknown as Stuff, 'producer')).at).toBe(
       'compact-character',
     );
-    expect(readField('makeStanding', alice as unknown as Stuff)).toEqual({ elsewhere: true });
-    expect(readField('makeStanding', bob as unknown as Stuff)).toEqual({
-      band: here(bob)!.band.name,
-    });
+    expect(as(alice, () => readField('makeStanding', alice as unknown as Stuff))).toEqual({ elsewhere: true });
+    as(bob, () =>
+      expect(readField('makeStanding', bob as unknown as Stuff)).toEqual({
+        band: here(bob)!.band.name,
+      }),
+    );
   });
 
   it('a character-level stock is always shown here, on any body', () => {
-    expect(InfluenceApi.standingForHost(bob as unknown as Stuff, 'consumer').at).toBe('here');
+    expect(as(bob, () => InfluenceApi.standingForHost(bob as unknown as Stuff, 'consumer')).at).toBe('here');
   });
 
   /*
@@ -177,15 +191,14 @@ describe('standing splits by level', () => {
     seedProducer(bob, 4);
 
     // What the roster computes: no host, only the account's subjects —
-    // exactly what `Login.accountFigures` has in hand.
+    // exactly what `Login.accountFigures` has in hand. The roster is
+    // presented at connect, inside the connection's system root (D87).
     const subjects = alice.getAccountSubjects();
-    const viaAccount = InfluenceApi.standingForAccount(
-      subjects!.subject,
-      subjects!.members,
-      'producer',
+    const viaAccount = asSystem(() =>
+      InfluenceApi.standingForAccount(subjects!.subject, subjects!.members, 'producer'),
     );
     // What every in-world surface computes, from a body.
-    const viaHost = here(alice);
+    const viaHost = as(alice, () => here(alice));
 
     expect(viaAccount.scalar).toBe(viaHost?.scalar);
     expect(viaAccount.band.name).toBe(viaHost?.band.name);
@@ -197,6 +210,29 @@ describe('standing splits by level', () => {
   });
 
   /*
+   * ⭐ The roll-up is the ACCOUNT's, so any of its characters reads it —
+   * not only the one it is shown on — and a character of another account
+   * is refused (privacy-holes D71: `requireReader` over the members).
+   */
+  it("reads the account's roll-up from any of its characters, never another account's", () => {
+    seedProducer(alice, 3);
+    seedProducer(bob, 4);
+    const subjects = alice.getAccountSubjects()!;
+    const roll = () =>
+      InfluenceApi.standingForAccount(subjects.subject, subjects.members, 'producer');
+
+    expect(as(bob, roll).scalar).toBe(7);
+
+    const carol = makeStuff(() => new Avatar()) as Avatar;
+    stampTemplatePathForTest(carol, Avatar.getTemplatePath('carol'));
+    carol.setPlayerId('carol');
+    const other = new User();
+    other.playerIds = ['carol'];
+    carol.setUser(other);
+    expect(() => as(carol, roll)).toThrow('standing-not-yours');
+  });
+
+  /*
    * ⭐⭐ The property that decides SUM over max or mean: the account is
    * the subject, so how a person spreads their work across bodies must
    * not move their figure. Max and mean both penalise minting a second
@@ -205,11 +241,11 @@ describe('standing splits by level', () => {
   it('is unchanged by how the work is split across characters', () => {
     seedProducer(alice, 7);
     seedProducer(bob, 0);
-    const together = here(alice)!.scalar;
+    const together = as(alice, () => here(alice))!.scalar;
 
     seedProducer(alice, 3);
     seedProducer(bob, 4);
-    const split = here(alice)!.scalar;
+    const split = as(alice, () => here(alice))!.scalar;
 
     expect(split).toBe(together);
   });
@@ -224,10 +260,9 @@ describe('standing splits by level', () => {
   it('bands the sum through the same cutoffs a single read uses', () => {
     seedProducer(alice, 5);
     seedProducer(bob, 0);
-    const rolled = here(alice);
-    const single = InfluenceApi.standingOf(
-      alice.getTemplatePath()!,
-      'producer',
+    const rolled = as(alice, () => here(alice));
+    const single = as(alice, () =>
+      InfluenceApi.standingOf(alice.getTemplatePath()!, 'producer'),
     );
     // Same scalar (bob contributes nothing) ⇒ same band, or the two
     // paths are using different threshold tables.
@@ -244,10 +279,10 @@ describe('standing splits by level', () => {
     // ⚠ The wire carries the band NAME, not a serialized `Band` value
     // object — `{band: 'nascent'}`, matching `practisingCompetence`'s
     // already-plain band. The assertion is exactly as strong either way.
-    const viaField = readField('makeStanding', alice as unknown as Stuff) as {
+    const viaField = as(alice, () => readField('makeStanding', alice as unknown as Stuff)) as {
       band: string;
     };
-    const viaSeam = here(alice);
+    const viaSeam = as(alice, () => here(alice));
     expect(viaField.band).toBe(viaSeam!.band.name);
   });
 
@@ -263,8 +298,8 @@ describe('standing splits by level', () => {
     // derivable figures, which is exactly what make standing gave up.
     expect(alice.getTemplatePath()).not.toBe(bob.getTemplatePath());
 
-    const aPlay = readField('playStanding', alice as unknown as Stuff);
-    const bPlay = readField('playStanding', bob as unknown as Stuff);
+    const aPlay = as(alice, () => readField('playStanding', alice as unknown as Stuff));
+    const bPlay = as(bob, () => readField('playStanding', bob as unknown as Stuff));
     expect(aPlay).toBeDefined();
     expect(bPlay).toBeDefined();
 
@@ -277,10 +312,10 @@ describe('standing splits by level', () => {
       RenownStanding.key(alice.getTemplatePath()!, COMPACT_WIDE),
       5
     );
-    expect(readField('renown', alice as unknown as Stuff)).toEqual({
+    expect(as(alice, () => readField('renown', alice as unknown as Stuff))).toEqual({
       value: 5,
     });
-    expect(readField('renown', bob as unknown as Stuff)).toBeUndefined();
+    expect(as(bob, () => readField('renown', bob as unknown as Stuff))).toBeUndefined();
   });
 
   /*
@@ -318,7 +353,7 @@ describe('standing splits by level', () => {
     stampTemplatePathForTest(loner, Avatar.getTemplatePath('loner2'));
     loner.setPlayerId('loner2');
     expect(
-      InfluenceApi.standingForHost(loner as unknown as Stuff, 'consumer').at,
+      as(loner, () => InfluenceApi.standingForHost(loner as unknown as Stuff, 'consumer')).at,
     ).toBe('here');
   });
 

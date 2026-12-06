@@ -20,13 +20,14 @@ import { MessageApi } from "../../../../../api/message";
 import { WorldClockApi } from "../../../../../api/worldclock";
 import type { CommandContext } from "../../../../../api/command";
 import type { Stuff } from "../../../../../lib/stuff/Stuff";
-import { makeStuff, makeStuffAtPath, withRootContext } from "../../../../../lib/security/__tests__/test-setup";
+import { makeStuff, makeStuffAtPath, withRootContext, asSystem } from "../../../../../lib/security/__tests__/test-setup";
 import AccountBalance from "../../../../../lib/banking/AccountBalance";
 import { ExecutionContextApi } from "../../../../../api/execution-context";
 import { TestHarnessApi } from "../../../../../api/test-harness";
 import { CommandGiverMixin } from "../../../../../lib/command/CommandGiver";
 import { NamedMixin } from "../../../../../lib/description/Named";
 import { Idea } from "../../../../../lib/stuff/Idea";
+import { OrganizationMixin } from "../../../../../lib/employment/Organization";
 import { installV1QuantityMarshallers } from "../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import {
   installBankingHarness,
@@ -50,6 +51,17 @@ const house = {
 };
 
 class Operator extends CommandGiverMixin(NamedMixin(Idea)) {}
+
+/**
+ * The utility, standing at its key. `houseKept` is stubbed (the giver's
+ * seat is its question, answered yes), so the house's own answer to *who
+ * reads my books* is yes too (privacy-holes D6's seat leg).
+ */
+class Utility extends OrganizationMixin(NamedMixin(Idea)) {
+  public override async opensBooksTo(): Promise<boolean> {
+    return true;
+  }
+}
 
 async function run(): Promise<string> {
   const giver = makeStuff(() => new Operator()) as unknown as Stuff;
@@ -108,7 +120,7 @@ beforeEach(async () => {
   row.currency = BankingApi.compactCurrency();
   await row.save();
   await AccountBalance.warm();
-  (makeStuffAtPath(() => new Operator(), HOUSE_KEY) as unknown as Operator).setName("Terminus Power");
+  makeStuffAtPath(() => new Utility(), HOUSE_KEY).setName("Terminus Power");
   captured = [];
   now = 5 * DAY + 10;
   vi.spyOn(WorldClockApi, "getNow").mockImplementation(() => ({ rawValue: () => now }) as never);
@@ -172,7 +184,7 @@ describe("⭐ house book — the utility's power legs", () => {
     await BankingApi.mint(TREASURY, BankingApi.money(10));
     await settle();
     const memos = await Promise.all(
-      (await BankingApi.entriesFor(ALICE)).filter((e) => e.kind !== "mint").map((e) => e.memoFor(ALICE)),
+      (await asSystem(() => BankingApi.entriesFor(ALICE))).filter((e) => e.kind !== "mint").map((e) => e.memoFor(ALICE)),
     );
     // ⭐ One neutral body per leg, the counterparty's name before it on this side.
     expect(memos.sort()).toEqual([

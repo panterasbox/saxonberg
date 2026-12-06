@@ -56,6 +56,7 @@ import {
   makeStuff,
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../../../../lib/security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import {
@@ -326,8 +327,8 @@ describe("the house account in the wallet (D6)", () => {
       kind: "organization",
       templatePath: BAR_BIZ,
     });
-    expect(BankingApi.balanceOf(account).minor).toBe(9500);
-    expect(BankingApi.balanceOf(storeAcct).minor).toBe(500);
+    expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(9500);
+    expect(asSystem(() => BankingApi.balanceOf(storeAcct)).minor).toBe(500);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 
@@ -347,7 +348,7 @@ describe("the house account in the wallet (D6)", () => {
       kind: "player",
       templatePath: "/platform/agent/Avatar/mara",
     });
-    expect(BankingApi.balanceOf(account).minor).toBe(10000);
+    expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(10000);
   });
 
   it("quit unlinks the house account; the next buy settles personally", async () => {
@@ -372,7 +373,7 @@ describe("the house account in the wallet (D6)", () => {
       kind: "player",
       templatePath: "/platform/agent/Avatar/mara",
     });
-    expect(BankingApi.balanceOf(account).minor).toBe(10000);
+    expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(10000);
     // …and a second wallet use house is refused: the seat is gone.
     expect(rejections(await walletUse(mara, loc, "house"))).toEqual(["not-staff"]);
   });
@@ -415,8 +416,8 @@ describe("the house account in the wallet (D6)", () => {
       )));
     expect(rejections(b)).toEqual([]);
     expect(await torch.chattelOwner()).toEqual({ kind: "player", templatePath: "/platform/agent/Avatar/pat" });
-    expect(BankingApi.balanceOf(account).minor).toBe(1700); // 20 − 15% commission
-    expect(BankingApi.balanceOf(storeAcct).minor).toBe(300);
+    expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(1700); // 20 − 15% commission
+    expect(asSystem(() => BankingApi.balanceOf(storeAcct)).minor).toBe(300);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 

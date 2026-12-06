@@ -396,7 +396,8 @@ function installStore(): void {
   // template the test store doesn't hold. The shared
   // `installV1QuantityMarshallers` helper's hand-kept unit list has fallen
   // behind the `Unit` union, so the seed directory is the honest source.
-  for (const file of readdirSync(`${PLATFORM}platform/idea/persistence/QuantityMarshaller/`)) {
+  // A compound unit's row sits in `compound/` (row-folders W5), so the walk recurses.
+  for (const file of readdirSync(`${PLATFORM}platform/idea/persistence/QuantityMarshaller/`, { recursive: true }) as string[]) {
     if (!file.endsWith('.yaml')) continue;
     const unit = (
       YAML.parse(

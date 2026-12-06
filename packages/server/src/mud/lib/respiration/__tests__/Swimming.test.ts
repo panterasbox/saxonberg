@@ -32,7 +32,10 @@ import { StuffApi } from '../../../api/stuff';
 import { TemplatePaths } from '../../paths';
 import { RESPIRATION_DEFAULTS } from '../Respiration';
 import { Quantity } from '../../quantity';
-import { makeStuff } from '../../security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { TestHarnessApi } from '../../../api/test-harness';
+import { LocomotionApi } from '../../../api/locomotion';
+import { rememberDisciplines } from '../../advancement/__tests__/discipline-fixtures';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { installCorpseMintStub } from '../../mortality/__tests__/corpse-mint-test-helpers';
 import { standShippedConditions } from '../../vitals/__tests__/conditions';
@@ -261,3 +264,66 @@ describe('the weight of the water (underwater A4)', () => {
   });
 });
 
+
+/**
+ * ⭐ A body's own water bands are its physics, never a disclosure
+ * (privacy-holes D87). A player's competence answers others by their
+ * privacy setting, but whether they float, and how fast they swim, is read
+ * as the world — so a body warmed inside someone else's act (led, pushed,
+ * a scheduled tick a stranger started) swims at its own band, while the
+ * stranger asking for that band directly is still refused.
+ */
+describe('a private swimmer in a stranger\'s act', () => {
+  beforeEach(async () => {
+    await standShippedConditions();
+    installV1QuantityMarshallers();
+    installCorpseMintStub();
+    WorldClockApi._resetForTesting();
+    WorldClockApi.setScale(1);
+    SchedulerApi._clearAllForTesting();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    SchedulerApi._clearAllForTesting();
+    WorldClockApi._resetForTesting();
+    StuffApi.clearAll();
+  });
+
+  function player(key: string): TestCharacter {
+    const c = withHands(
+      makeStuffAtPath(() => new TestCharacter(), `/test/agent/swimmer-${key}`, `/platform/agent/Avatar/${key}`),
+    );
+    c.setMass(Quantity.of(70, 'kg'));
+    vi.spyOn(c, 'getPlayerId').mockReturnValue(key as never);
+    return c;
+  }
+
+  it('floats at its own band; the stranger asking for the band is refused', async () => {
+    await rememberDisciplines([{ key: 'swimming', name: 'swimming' }]);
+    const swimmer = player('swimmer');
+    const stranger = player('stranger');
+    ContainmentApi.move(swimmer, airRoom());
+    await settle();
+    await swimmer.inhale();
+    // The gate is the real one; past it the transcript is stood in for — a
+    // swimmer who can float.
+    const gated = swimmer.competenceBandFor;
+    vi.spyOn(swimmer, 'competenceBandFor').mockImplementation(async (d: string) => {
+      await gated.call(swimmer, d);
+      return 'competent';
+    });
+    vi.spyOn(BiomeApi, 'mediumFor').mockReturnValue(water(0, true));
+
+    await expect(TestHarnessApi.actAs(stranger, () => swimmer.float())).resolves.toMatchObject({ ok: true });
+    await expect(
+      TestHarnessApi.actAs(stranger, () => swimmer.competenceBandFor('swimming')),
+    ).rejects.toMatchObject({ reason: 'competence-kept-private' });
+  });
+
+  it('the water band answers only the body itself', async () => {
+    const swimmer = player('swimmer');
+    await expect((async () => LocomotionApi.waterBand(swimmer, 'swimming'))()).rejects.toThrow(
+      /denied LocomotionApi\.waterBand/,
+    );
+  });
+});

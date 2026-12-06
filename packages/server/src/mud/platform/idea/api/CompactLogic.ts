@@ -29,6 +29,7 @@ import type {
   OfficeAssignResult,
 } from "../../../lib/governance/Office";
 import type OfficeRegistry from "../registry/OfficeRegistry";
+import { AccessApi } from "../../../api/access";
 import type {
   CommitteeView,
   CommitteeChannelView,
@@ -160,8 +161,10 @@ async function compactLockOf(playerId: string): Promise<Refusal | null> {
       }
     }
   }
-  const open = await ConvictionApi.positionsOf(identityPathOf(playerId));
-  if (open.length > 0) return new Refusal("compact-vote-open", { name });
+  // ⭐ The account's Compact character may not be the body acting
+  // (privacy-holes W4): the world's read, and only "has it open stakes" leaves.
+  const open = await AccessApi.asWorld('compact', async () => (await ConvictionApi.positionsOf(identityPathOf(playerId))).length > 0);
+  if (open) return new Refusal("compact-vote-open", { name });
   return null;
 }
 

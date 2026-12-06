@@ -334,7 +334,11 @@ Per trunk: a source in another pen is paid its rate × the kWh it supplied
 (a `utility` leg); an intertie's kWh × `importPrice` is `BankingApi.drain`
 — the **sink** — pen or no pen. A book with nothing accrued posts nothing
 and leaves the roll; an empty premises gets no bill line. A `free` utility
-posts nothing. The payer resolves by holder kind: a person's primary
+posts nothing. ⭐ *"Covers"* is learned by **attempting** the charge, never
+by peeking (privacy-holes, 2026-12): a person's balance is theirs, and the
+settle runs as no one (a `cron` with no `system:` — a pack may not name
+one, nor elevate), so `payIfCovered` calls `payTerms` and maps the bank's
+`insufficient-funds` refusal to *did not cover*. The payer resolves by holder kind: a person's primary
 account, a Business's operating account, a locality's treasury (street
 lighting). ⚠ A holder with **no account** (a group) across a pen is a
 recorded authoring diagnostic at every settle — never a silent skip.
@@ -477,3 +481,6 @@ another pen and gets a real bill.
   every Terminus appliance's draw and the general store's loads (W6). Before
   it the grid read one on/off flag per source, nothing declared a draw, and
   nobody was billed.
+- **Privacy holes (2026-12)** — `6a8386634f..HEAD` (W4): the settle stopped
+  reading a customer's `balanceOf`; it attempts `payTerms` and reads its
+  `insufficient-funds` refusal.

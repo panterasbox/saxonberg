@@ -26,6 +26,7 @@ import { ContainerMixin } from "../../spatial/Container";
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../security/__tests__/test-setup";
 import {
   installBankingHarness,
@@ -70,11 +71,11 @@ describe("the floor (D3)", () => {
     await expect(
       BankingApi.remitDemoTax("acct-seller", zm(40)),
     ).rejects.toThrow(/below zero/);
-    expect(BankingApi.balanceOf("acct-seller").minor).toBe(10);
+    expect(asSystem(() => BankingApi.balanceOf("acct-seller")).minor).toBe(10);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
     // Within its means, it posts.
     await BankingApi.remitDemoTax("acct-seller", zm(20));
-    expect(BankingApi.balanceOf("acct-seller").minor).toBe(0);
+    expect(asSystem(() => BankingApi.balanceOf("acct-seller")).minor).toBe(0);
   });
 
   it("an account the ledger has never seen holds nothing — it cannot pay", async () => {
@@ -90,9 +91,9 @@ describe("the floor (D3)", () => {
       BankingApi.ensureVenueAccount(DAVE, BankingApi.defaultCustodianBank(), "", BankingApi.compactCurrency()),
     );
     await expect(BankingApi.payWage("acct-bar", DAVE, zm(20))).rejects.toThrow(/holds less than/);
-    expect(BankingApi.balanceOf("acct-bar").minor).toBe(10);
+    expect(asSystem(() => BankingApi.balanceOf("acct-bar")).minor).toBe(10);
     await BankingApi.payWage("acct-bar", DAVE, zm(10));
-    expect(BankingApi.balanceOf("acct-bar").minor).toBe(0);
+    expect(asSystem(() => BankingApi.balanceOf("acct-bar")).minor).toBe(0);
   });
 });
 
@@ -141,7 +142,7 @@ describe("disburse — cash genesis is a withdrawal (D9)", () => {
     const hands = makeStuffAtPath(() => new Hands(), "/test/hands");
     const coin = await BankingApi.disburse("acct-t", hands, zm(2500), "arrival");
     expect(coin).toBeDefined();
-    expect(BankingApi.balanceOf("acct-t").minor).toBe(1500);
+    expect(asSystem(() => BankingApi.balanceOf("acct-t")).minor).toBe(1500);
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supply);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
     await expect(BankingApi.disburse("acct-t", hands, zm(1600), "arrival")).rejects.toThrow(/holds less than/);
@@ -160,7 +161,7 @@ describe("the perpetual rule (D9)", () => {
     expect(first.target).toBe(600000);
     expect(first.minted).toBe(600000);
     const treasury = await BankingApi.treasuryAccountId(BankingApi.compactCurrency());
-    expect(BankingApi.balanceOf(treasury).minor).toBe(600000);
+    expect(asSystem(() => BankingApi.balanceOf(treasury)).minor).toBe(600000);
     // Idempotent at the same target.
     const again = await BankingApi.reconcilePerpetual(BankingApi.compactCurrency());
     expect(again.minted).toBe(0);
@@ -195,11 +196,11 @@ describe("appropriate (D9)", () => {
       BankingApi.appropriate(BAR, zm(300), "a grant"),
     );
     const treasury = await BankingApi.treasuryAccountId(BankingApi.compactCurrency());
-    expect(BankingApi.balanceOf(bar).minor).toBe(300);
+    expect(asSystem(() => BankingApi.balanceOf(bar)).minor).toBe(300);
     // The dial buys 1000 zorkmids (100000 minor); 300 minor moved out.
-    expect(BankingApi.balanceOf(treasury).minor).toBe(99700);
+    expect(asSystem(() => BankingApi.balanceOf(treasury)).minor).toBe(99700);
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(100000);
-    const rows = await BankingApi.entriesFor(bar);
+    const rows = await asSystem(() => BankingApi.entriesFor(bar));
     expect(rows.find((r) => r.kind === "appropriation")?.category).toBe("appropriation");
     await expect(BankingApi.appropriate(BAR, zm(99701), "too much")).rejects.toThrow(/holds less than/);
   });
@@ -216,11 +217,11 @@ describe("appropriate (D9)", () => {
     );
     const account = await BankingApi.primaryAccountIdOf(COMPANY);
     expect(account).not.toBeNull();
-    const rows = await BankingApi.entriesFor(account!);
+    const rows = await asSystem(() => BankingApi.entriesFor(account!));
     const leg = rows.find((r) => r.kind === "appropriation");
     expect(leg?.amount).toBe(300);
     // G5: the opening advance may also land, so the balance is a floor.
-    expect(BankingApi.balanceOf(account!).minor).toBeGreaterThanOrEqual(300);
+    expect(asSystem(() => BankingApi.balanceOf(account!)).minor).toBeGreaterThanOrEqual(300);
   });
 
   it("…and a payee that is no business still has no account to receive into", async () => {
@@ -242,7 +243,7 @@ describe("the override (D9)", () => {
   it("mints on the record with a reason; refuses without one", async () => {
     await expect(BankingApi.override("acct-x", zm(5), "   ")).rejects.toThrow(/reason/);
     await BankingApi.override("acct-x", zm(5), "the bar froze on a bug");
-    const rows = await BankingApi.entriesFor("acct-x");
+    const rows = await asSystem(() => BankingApi.entriesFor("acct-x"));
     const row = rows.find((r) => r.kind === "mint");
     expect(row?.category).toBe("override");
     expect(row?.memo).toBe("the bar froze on a bug");
@@ -259,11 +260,11 @@ describe("the retirement — the override's inverse (test-world-lifecycle D10)",
     const currency = BankingApi.compactCurrency();
     await BankingApi.override("acct-x", zm(50), "staging");
     const before = BankingApi.moneySupply(currency).minor;
-    const rowsBefore = (await BankingApi.entriesFor("acct-x")).length;
+    const rowsBefore = (await asSystem(() => BankingApi.entriesFor("acct-x"))).length;
     await BankingApi.retire("acct-x", zm(20), "a test run's mint, returned");
-    expect(BankingApi.balanceOf("acct-x").minor).toBe(30);
+    expect(asSystem(() => BankingApi.balanceOf("acct-x")).minor).toBe(30);
     expect(BankingApi.moneySupply(currency).minor).toBe(before - 20);
-    const rows = await BankingApi.entriesFor("acct-x");
+    const rows = await asSystem(() => BankingApi.entriesFor("acct-x"));
     expect(rows.length).toBe(rowsBefore + 1);
     const row = rows.find((r) => r.kind === "drain");
     expect(row?.category).toBe("retire");
@@ -276,14 +277,14 @@ describe("the retirement — the override's inverse (test-world-lifecycle D10)",
   it("⛔ refuses more than the account holds, and posts nothing", async () => {
     await BankingApi.override("acct-x", zm(5), "staging");
     const supply = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
-    const rows = (await BankingApi.entriesFor("acct-x")).length;
+    const rows = (await asSystem(() => BankingApi.entriesFor("acct-x"))).length;
     await expect(BankingApi.retire("acct-x", zm(6), "too much")).rejects.toMatchObject({
       name: "Refusal",
       reason: "retire-over-balance",
     });
-    expect(BankingApi.balanceOf("acct-x").minor).toBe(5);
+    expect(asSystem(() => BankingApi.balanceOf("acct-x")).minor).toBe(5);
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supply);
-    expect((await BankingApi.entriesFor("acct-x")).length).toBe(rows);
+    expect((await asSystem(() => BankingApi.entriesFor("acct-x"))).length).toBe(rows);
   });
 
   it("refuses an account that holds nothing, and an empty reason", async () => {

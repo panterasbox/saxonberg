@@ -177,7 +177,7 @@ export abstract class BankingControllerBase<
     if (active) {
       const ownerKey = await BankingApi.ownerKeyOf(active);
       const live = ownerKey && ownerKey !== giver.getIdentityPath() ? StuffApi.findByTemplatePath(ownerKey) : null;
-      if (live && MixinApi.isBusiness(live) && (live.employs(giver) || (await live.hasProprietor(giver)))) {
+      if (live && MixinApi.isBusiness(live) && (await live.opensBooksTo(giver))) {
         return live;
       }
     }
@@ -186,7 +186,7 @@ export abstract class BankingControllerBase<
     // counter, not the hall the counter stands in). ⭐ One walk, two
     // consumers: this, and the help-wanted sign (`EmploymentApi.noticesAt`).
     for (const here of EmploymentApi.operatorsAt(context.location ?? null)) {
-      if (here.employs(giver) || (await here.hasProprietor(giver))) {
+      if (await here.opensBooksTo(giver)) {
         return here;
       }
     }

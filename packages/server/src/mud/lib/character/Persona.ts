@@ -20,7 +20,10 @@
 
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { CommandContributions } from '../../api/command';
+import { Stuff as StuffBase } from '../stuff/Stuff';
 import type { Stuff } from '../stuff/Stuff';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { ProxyApi } from '../../api/proxy';
 import { SettingTypes, type SettingsSchemaEntry } from '../shell/Environment';
 import ChronicleEntry from '../chronicle/ChronicleEntry';
 import type {
@@ -33,6 +36,8 @@ import { PersistApi } from '../../api/persist';
 import { Final, Unshadowable } from '../security/decorators';
 import type { ActDone, ActOutcome, ActRefusal } from '../craft/ActPlan';
 import { Refusal } from '../errors';
+import { MixinApi } from '../../api/mixin';
+import { AccessApi } from '../../api/access';
 
 /**
  * ⭐ A chronicle as `viewer` may read it (controller-liquidity W8): the bio,
@@ -45,12 +50,6 @@ export type ChronicleRecord = ActOutcome<{
   deeds: readonly ChronicleEntry[];
   self: boolean;
 }>;
-/**
- * `their-own`: a PLAYER's history is theirs to tell — the same rule the
- * competence subscription gate keeps (`getPlayerId()`: player-controlled is
- * self-only; an authored character's history is a fact about the world).
- */
-export type ChronicleRefusal = ActRefusal<'their-own'>;
 
 /** A media key: plain path segments ending in an image extension. */
 const AVATAR_KEY_RE = /^[a-z0-9][a-z0-9._-]*(\/[a-z0-9][a-z0-9._-]*)*\.(png|jpe?g|webp|gif|svg)$/i;
@@ -70,9 +69,20 @@ export interface Persona {
     key: string,
     fields: ChronicleEntryFields,
   ): Promise<void>;
+  /**
+   * The owner's full ledger. ⚠ A PLAYER's answers by their
+   * `privacy.history` (privacy-holes D8): to themselves, the system, and
+   * whoever the setting admits; anyone else is refused
+   * `history-kept-private`. An authored character's is public.
+   */
   chronicleEntries(): Promise<ChronicleEntry[]>;
-  /** ⭐ The chronicle as `viewer` may read it — `chronicle`'s read. */
-  recordFor(viewer: Stuff): Promise<ChronicleRecord | ChronicleRefusal>;
+  /**
+   * ⭐ The chronicle as whoever is acting may read it — `chronicle`'s read
+   * (refused as {@link Persona.chronicleEntries} is). `self` is whether the
+   * one acting is this person, read from the execution context like the
+   * gate itself, never from a parameter (D102).
+   */
+  chronicleRecord(): Promise<ChronicleRecord>;
   hasClaimed(key: string): Promise<boolean>;
   hasDone(key: string): Promise<boolean>;
   seedChronicleClaims(seeds: ChronicleClaimSeed[]): Promise<void>;
@@ -91,6 +101,21 @@ function chronicleActive(): boolean {
 /** The durable owner key, or `null` for a session-ephemeral owner. */
 function ownerKey(owner: Stuff): string | null {
   return owner.getIdentityPath();
+}
+
+/**
+ * ⭐ A player's history answers by their `privacy.history` (privacy-holes
+ * D8): the read asks its subject, so every route gets the same answer. An
+ * authored character (`getPlayerId() === null`) is public and unasked —
+ * chronicle.md's discriminator. A player body that keeps no privacy
+ * settings fails closed.
+ */
+function requireHistoryShown(owner: Stuff): void {
+  if (owner.getPlayerId() === null) return;
+  const key = owner.getIdentityPath();
+  if (key !== null && AccessApi.isReader([key])) return;
+  if (MixinApi.isPrivacy(owner) && owner.showsTo('history')) return;
+  throw new Refusal('history-kept-private', { subject: owner.getPresentation() });
 }
 
 /**
@@ -372,19 +397,29 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
       await buildAndSave(ownerId, { ...fields, key });
     }
 
-    /** The owner's full ledger — the public, contestable record (ungated read). */
+    /** See {@link Persona.chronicleEntries}. */
     public async chronicleEntries(): Promise<ChronicleEntry[]> {
+      requireHistoryShown(this as unknown as Stuff);
+      return this.ledger();
+    }
+
+    /**
+     * The ledger unasked — for the owner's own key checks
+     * ({@link hasClaimed}, {@link hasDone}), which answer one yes/no about
+     * a key the mechanic names and never hand the rows out.
+     */
+    private async ledger(): Promise<ChronicleEntry[]> {
       if (!chronicleActive()) return [];
       const ownerId = ownerKey(this as unknown as Stuff);
       if (!ownerId) return [];
       return ChronicleEntry.find({ owner: ownerId });
     }
 
-    /** See {@link Persona.recordFor}. */
-    public async recordFor(viewer: Stuff): Promise<ChronicleRecord | ChronicleRefusal> {
+    /** See {@link Persona.chronicleRecord}. */
+    public async chronicleRecord(): Promise<ChronicleRecord> {
       const self = this as unknown as Stuff;
-      const own = viewer.stuffId === self.stuffId;
-      if (!own && self.getPlayerId() !== null) return { ok: false, reason: 'their-own' };
+      const actor = ExecutionContextApi.getActor();
+      const own = actor instanceof StuffBase && ProxyApi.identityOf(actor) === ProxyApi.identityOf(self);
       const entries = await this.chronicleEntries();
       const claims = entries
         .filter((e) => e.kind === 'claim')
@@ -406,13 +441,13 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
      * own subsystems own.
      */
     public async hasClaimed(key: string): Promise<boolean> {
-      const entries = await this.chronicleEntries();
+      const entries = await this.ledger();
       return entries.some((e) => e.kind === 'claim' && e.key === key);
     }
 
     /** Has the owner filed a **deed** under `key`? {@link recordDeed}'s read half. */
     public async hasDone(key: string): Promise<boolean> {
-      const entries = await this.chronicleEntries();
+      const entries = await this.ledger();
       return entries.some((e) => e.kind === 'deed' && e.key === key);
     }
 

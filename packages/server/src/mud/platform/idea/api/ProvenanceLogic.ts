@@ -9,6 +9,8 @@ import type { AuthoringEventFields } from '../../../lib/standing/AuthoringEvent'
 import { WorldClockApi } from '../../../api/worldclock';
 import { PersistApi } from '../../../api/persist';
 import { ExecutionContextApi } from '../../../api/execution-context';
+import { AccessApi } from '../../../api/access';
+import { Refusal } from '../../../lib/errors';
 
 const ProvenanceApiCallers = SecurityPolicies.FromModule('/api/provenance#ProvenanceApi'
 );
@@ -122,6 +124,8 @@ export class ProvenanceLogic extends ApiLogic {
   @CallSecurity(ProvenanceApiCallers)
   public async eventsFor(path: string): Promise<AuthoringEvent[]> {
     if (!active()) return [];
+    // Who wrote a document is read with the document (privacy-holes D6).
+    if (!(await AccessApi.mayRead(path))) throw new Refusal('document-read-denied', { path });
     return AuthoringEvent.find({ path });
   }
 }

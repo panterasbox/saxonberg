@@ -613,6 +613,8 @@ export const Mixins = {
   Soul: 'SoulMixin',
   Contacts: 'ContactsMixin',
   NotifyPolicy: 'NotifyPolicyMixin',
+  // What others may see about a person (privacy-holes D8).
+  Privacy: 'PrivacyMixin',
   SubjectSubscriber: 'SubjectSubscriberMixin',
   WarrenMember: 'WarrenMemberMixin',
   // A warren that makes copies of a zone (zone-instancing D3).

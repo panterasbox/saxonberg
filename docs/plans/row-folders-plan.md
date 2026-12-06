@@ -586,6 +586,7 @@ No new field, mixin or class goes on a host. Two placements to say out loud:
 master: no lead at W3 start (`git rev-list` 0 left) — nothing to merge · drive/walk: not yet run · suite: at code-complete.
 master at W4 start (11:33): no lead (0 left) — nothing to merge.
 master at W5 start (13:20): no lead (0 left) — nothing to merge.
+master 3366c98018..(merge) at W6 start (14:14): brings **privacy-holes !792** (`33f4a772e2`, 254 files: reads gated on readers, `privacy`/`title readers`/`mod inspect` verbs, 33 reasons, the `readers` kind, `lint:world-reads`/`lint:record-reads`) · 7 conflicts, all imports of moved singletons (taken from master, repointed at `registry/`/`standings/`); its 33 reasons re-homed (`privacy/` 14 · `privacy/readers/` 11 · `moderation/mod/` +3 · `moderation/standing/` +2 · `banking/`, `document/`, `poll/` +1); `kinds/readers.yaml` left at the kinds top (it serves access, no group fits); two tests' `wordRow` and three template literals fixed · also fixed five W5 leftovers the merge's wide test:near exposed (the reading tests' row helper, the marshaller-seed coverage test, three pack tests loading the marshaller dir flat) · drive/walk: not yet run · suite: re-runs at code-complete · cost: ~45 min (a 25-min test:near).
 
 | remaining step | depends on | est. | basis |
 |---|---|---|---|

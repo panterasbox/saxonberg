@@ -66,6 +66,7 @@ import { CitizenMixin } from "../governance/Citizen";
 import { ContactsMixin, IGNORED_LIST } from "../social/Contacts";
 import { WardrobeMixin } from "../slot/Wardrobe";
 import { NotifyPolicyMixin } from "../social/NotifyPolicy";
+import { PrivacyMixin } from "../social/Privacy";
 import { CalendarMixin } from "../calendar/Calendar";
 import { SubjectSubscriberMixin } from "../forum/SubjectSubscriber";
 import { PartyMemberMixin } from "../party/PartyMember";
@@ -216,6 +217,11 @@ const AvatarBase = PersistableMixin(
               // entries ride the Avatar snapshot; the ping re-arms at login.
               CalendarMixin(
                 NotifyPolicyMixin(
+                  // ⭐ What others may see about this person — the four
+                  // `privacy.*` settings and the `privacy` verb (privacy-holes
+                  // D8). On Avatar because Avatar is always a player's; beside
+                  // the contact lists its `contacts` / `list:` audiences read.
+                  PrivacyMixin(
                   ContactsMixin(
                     // ⭐ The wardrobe rides the `holder_snapshots` capture
                     // this composition already performs — named outfits are
@@ -242,6 +248,7 @@ const AvatarBase = PersistableMixin(
                       ),
                       ),
                     ),
+                  ),
                   ),
                 ),
               ),

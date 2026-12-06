@@ -930,6 +930,50 @@ bound as a stub naming its door, and
 mutator eval could reach without its Api — refuses under any
 `EvalScript` frame, naming the door, and is silent everywhere else.
 
+### ⭐⭐ `eval` runs as its script — and so do its closures (privacy-holes, 2026-12)
+
+⚠ **The hole that existed.** Until privacy-holes W0, a call from eval'd
+code arrived with the sandbox **runner** as its caller —
+`ScriptLogic.runSandboxed`, a logic singleton, is the frame the vm ran in —
+so every `ApiOnly` gate (Api tier **or** `/platform/idea/api/**`, above)
+admitted `eval` as if it were the Api tier, and a class policy naming the
+script refused nothing. Measured, not reasoned.
+
+- **The runner runs the vm inside `EvalScript.enterSandbox(run)`** — a
+  proxied method that only calls `run` — so every call the code makes (an
+  Api static, a method on a Stuff it holds, a record's own `find`, and
+  every continuation it awaits) has the **script** as its caller.
+  `ScriptApi.runSandboxed` takes the host as its first argument. It only
+  ever demotes: the script's identity admits `ScriptApi.compileSandboxed`
+  / `runSandboxed` and nothing else. `enterSandbox` is gated
+  `Not(FromModule('/platform/idea/EvalScript'))` — any runner may
+  re-enter; the script itself gains nothing by calling it.
+- **Closures re-enter it (W0b).** A closure eval hands to an Api ran with
+  that Api — or, under `SandboxApi.runGoverned`'s fresh root, nobody — as
+  its caller, so `ScheduleApi.schedule(0, () => PersistApi.find(…))` passed
+  both gates. Rather than patch each Api that takes a closure (the census:
+  `ScheduleApi`, `WorldClockApi`, `CelestialApi.atNext*`, `EventApi`,
+  `GroupApi.onMembershipChange`, `SandboxApi.runScoped/runGoverned`,
+  `StuffApi.outsideCloneTree`, `CompactApi.readWorldAs`,
+  `ConnectionApi.sequenceInbound`), the eval **facade** — the one door every
+  eval Api call passes — wraps every function argument, and every function
+  in a plain-object argument, to run inside `host.enterSandbox` whenever
+  and by whomever it is called. ⚠ Residual: a closure passed to a
+  **method** on a Stuff the code holds (not through a facade static) is not
+  wrapped.
+- **`PersistApi` is closed to eval, reads and writes.** Its class policy
+  is `Not(FromModule('/platform/idea/EvalScript'))`: every kernel caller
+  arrives from another frame, eval'd code from the script's. It also stops
+  `row.constructor.find(…)` on a record an Api handed back. A deny-list of
+  one, not an allow-list — a caller is identified by its receiver's class,
+  and a pack class inheriting a kernel mixin's read would be refused. Pack
+  code is held by `lint:record-reads` instead. (Its `#`-static members
+  became module-private functions: TypeScript refuses a class decorator on
+  a class with `#` statics.)
+- **`AccessApi.asWorld`** — the logic tier's explicit elevation — is
+  `ApiOnly`, so the fix above is what makes it refuse eval
+  ([access.md § `isReader`](./access.md)).
+
 ### ⭐⭐ `@TestOnly` — the other question entirely
 
 `assertTestOnly` asks **who is calling**. There is a second question,
@@ -2529,3 +2573,11 @@ collaborators (`_withDispatch`, `_invokeOnShadow` — only when a shadow
 is actually attached) stay gated: they are the ones a frame is worth
 having. And never expose the unwrapped original *on the wrapper* — that
 would un-gate every Api in the engine, not just these two.
+
+## History — eval runs as its script (privacy-holes, 2026-12)
+
+`6a8386634f..HEAD` on `build/privacy-holes` (W0, W0b): the sandbox runner
+enters `EvalScript.enterSandbox`, the eval facade wraps closures,
+`PersistApi` took its class policy, `AccessApi.asWorld` landed `ApiOnly`.
+The plan's premise (a class policy on `PersistApi` alone) refused nothing
+until the caller was fixed — see § `eval` runs as its script.

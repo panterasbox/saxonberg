@@ -12,11 +12,13 @@ import { MixinApi } from '../../../api/mixin';
 import { ConnectionApi } from '../../../api/connection';
 import { RenownApi } from '../../../api/renown';
 import { InfluenceApi } from '../../../api/influence';
+import { AccessApi } from '../../../api/access';
 import { CompactApi } from '../../../api/compact';
 import { ShellApi } from '../../../api/shell';
 import { SocialApi } from '../../../api/social';
 import type { PresenceStatus } from '@saxonberg/types';
 import { Band } from '../../../lib/standing/Band';
+import type { PrivacyKind } from '../../../lib/social/Privacy';
 import { SecurityApi } from '../../../api/security';
 import type {
   ProfileCard,
@@ -78,32 +80,22 @@ function regardWord(regard: number): string | undefined {
   return undefined;
 }
 
-/** Does `holder` carry `person` (avatar or npc) in its contacts? */
-function contactEntryFor(
-  holder: Stuff,
-  person: Stuff
-): { label: string } | undefined {
+/** The label of the first of `holder`'s lists that keeps `person`, if any. */
+function contactLabelFor(holder: Stuff, person: Stuff): string | undefined {
   if (!MixinApi.isContacts(holder)) return undefined;
-  const isAvatar = PlayerApi.isAvatarStuff(person);
-  const personPlayerId = isAvatar ? person.getPlayerId() : undefined;
-  const personTemplate = person.getIdentityPath() ?? undefined;
-  for (const entry of holder.allContacts()) {
-    if (
-      isAvatar &&
-      entry.kind === 'avatar' &&
-      entry.playerId === personPlayerId
-    ) {
-      return { label: entry.label };
-    }
-    if (
-      !isAvatar &&
-      entry.kind === 'npc' &&
-      entry.templatePath === personTemplate
-    ) {
-      return { label: entry.label };
-    }
-  }
-  return undefined;
+  return holder.contactLabels().find((label) => holder.keepsContact(person, label));
+}
+
+/**
+ * Does `target` show `kind` to whoever is reading now (privacy-holes D8)? An
+ * authored character is public; a player answers by their setting; a player
+ * body that keeps no settings shows nothing.
+ */
+function shows(target: Stuff, kind: PrivacyKind): boolean {
+  if (target.getPlayerId() === null) return true;
+  const key = target.getIdentityPath();
+  if (key !== null && AccessApi.isReader([key])) return true;
+  return MixinApi.isPrivacy(target) && target.showsTo(kind);
 }
 
 /**
@@ -240,16 +232,23 @@ export class ProfileLogic extends ApiLogic {
         const bio = target.getBio();
         if (bio) card.bio = bio;
       }
-      const chronicle = await this.chronicleFor(target);
-      if (chronicle) card.chronicle = chronicle;
+      // ⭐ The prologue and deeds are the subject's history: a second
+      // condition beside recognition, never a replacement (D8).
+      if (shows(target, 'history')) {
+        const chronicle = await this.chronicleFor(target);
+        if (chronicle) card.chronicle = chronicle;
+      }
     }
 
-    // --- Always-outward standing (renown + competence) ---
+    // --- Renown + competence: each shown by the subject's own setting (D8) ---
     const subjectId = subjectIdOf(target);
-    card.renownBand = Band.fromScalar(RenownApi.renownOf(subjectId)).name;
-    const competence = MixinApi.isAdvancing(target)
-      ? await target.competenceBands()
-      : [];
+    if (shows(target, 'renown')) {
+      card.renownBand = Band.fromScalar(RenownApi.renownOf(subjectId)).name;
+    }
+    const competence =
+      MixinApi.isAdvancing(target) && shows(target, 'competence')
+        ? await target.competenceBands()
+        : [];
     if (competence.length) {
       card.competenceBands = competence.map((b) => ({
         discipline: b.discipline,
@@ -261,8 +260,8 @@ export class ProfileLogic extends ApiLogic {
     if (self) {
       card.digest = await this.selfDigest(target, subjectId);
     } else {
-      const contact = contactEntryFor(viewer, target);
-      if (contact) card.yourLabel = contact.label;
+      const label = contactLabelFor(viewer, target);
+      if (label) card.yourLabel = label;
       const word = regardWord(
         MixinApi.isBeliefStore(viewer) ? viewer.regardFor(target) : 0,
       );
@@ -288,7 +287,7 @@ export class ProfileLogic extends ApiLogic {
       ShellApi.resolveSetting<string>(target, 'privacy.showStatus') ?? 'anyone';
     if (pref === 'anyone') return status;
     // `contacts+`: only viewers the target keeps as a contact see the word.
-    if (contactEntryFor(target, viewer)) return status;
+    if (MixinApi.isContacts(target) && target.keepsContact(viewer)) return status;
     return undefined;
   }
 

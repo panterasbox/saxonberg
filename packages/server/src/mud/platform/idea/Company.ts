@@ -26,6 +26,7 @@
 import BusinessEntity from './Business';
 import { CapTableMixin, type CapTableData } from '../../lib/employment/CapTable';
 import { DocumentApi } from '../../api/document';
+import { Refusal } from '../../lib/errors';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { PrincipalRef } from '../../lib/employment/Authority';
 import type { HydrationSource, HydrateOutcome } from '../../lib/persistence/PersistenceSlice';
@@ -60,7 +61,10 @@ export default class Company extends CapTableMixin(BusinessEntity) {
       if (table !== undefined) host.capTable = table;
       return { status: 'hydrated' };
     } catch (err) {
-      // ⚠ Never throw: a throw unregisters the half-built company.
+      // ⭐ A cap table its holder closed SAYS so (privacy-holes W1): the
+      // refusal is the answer, not an unreachable store.
+      if (err instanceof Refusal) throw err;
+      // ⚠ Otherwise never throw: a throw unregisters the half-built company.
       return { status: 'unreachable', reason: String(err) };
     }
   }

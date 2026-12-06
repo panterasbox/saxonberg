@@ -2769,6 +2769,8 @@ export const AppSettingKeys = {
   moderationDefaultBan: "moderation.default.ban",
   /** Moderation — a network ban's length when `--for` is not given (`7d`). */
   moderationDefaultNetwork: "moderation.default.network",
+  /** Moderation — an inspection's length when `--for` is not given (`1d`; privacy-holes N20). */
+  moderationDefaultInspect: "moderation.default.inspect",
   /** Moderation — how many of the reporter's delivered lines a report copies (D14). */
   moderationReportEvidenceLines: "moderation.report.evidenceLines",
   /** Automod — lines one person may send to one node in a burst. */
@@ -3547,6 +3549,7 @@ export const AppSettingTiers: Readonly<
   moderationDefaultMute: "B",
   moderationDefaultBan: "B",
   moderationDefaultNetwork: "B",
+  moderationDefaultInspect: "B",
   moderationReportEvidenceLines: "B",
   moderationAutomodFloodBurst: "B",
   moderationAutomodFloodPerMinute: "B",

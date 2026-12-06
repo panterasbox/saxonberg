@@ -27,6 +27,9 @@ import { HotReloadApi } from './hot-reload';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { Stuff } from '../lib/stuff/Stuff';
+import type { Refusal, RefusalFacts } from '../lib/errors';
+import type { ParcelOwner } from '../lib/parcel/ParcelRecord';
+import type { PrivacyKind } from '../lib/social/Privacy';
 import { AccessLogic } from '../platform/idea/api/AccessLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
@@ -119,6 +122,55 @@ export type SourceWriteAction = 'write' | 'rm' | 'mkdir';
  */
 const CODE_FILE_RE = /\.(ts|tsx|mts|cts|js|mjs|cjs)$/;
 
+/**
+ * ⭐ Who may read a path (privacy-holes D2) — the answer
+ * {@link AccessApi.readersOf} gives. `from` is the folder whose setting
+ * applies (`null`: the default — private at or under `/home/<key>`, public
+ * everywhere else); `allow` the identity paths and group refs admitted
+ * beside the holder; `holder` who holds the path (stored on a setting when
+ * it was set; a home's member for a home's default; `null` otherwise).
+ */
+export interface ReadersAnswer {
+  mode: 'private' | 'public';
+  from: string | null;
+  allow: readonly string[];
+  holder: ParcelOwner | null;
+  /** The same answer by name, as whoever asked is told it (W2's `title readers`). */
+  told: ReadersTold;
+}
+
+/**
+ * ⭐ A path's readers by NAME (privacy-holes W2) — what `title readers`
+ * words, resolved in the model so the controller only picks rows. `holder`
+ * is `you` when the asker holds it, else the person's, organization's or
+ * group's own name (an organization's carries its article: *the general
+ * store*); `allowed` names each allow entry; `followed` is set by an
+ * `inherit` — the folder whose setting the path took once its own was
+ * cleared (its nearest setting above, else the home it lies in, else its
+ * parent folder) and that setting's mode; `allowedName` / `deniedName`
+ * name whom this change's `--allow` / `--deny` resolved to.
+ */
+export interface ReadersTold {
+  holder: { kind: 'you' | 'person' | 'organization' | 'group'; name: string } | null;
+  allowed: readonly string[];
+  followed: { folder: string; mode: 'private' | 'public' } | null;
+  allowedName: string | null;
+  deniedName: string | null;
+}
+
+/**
+ * ⭐ One change to a path's readers (privacy-holes D2) — what
+ * {@link AccessApi.setReaders} takes: a mode, a person or group named to
+ * allow or to deny (a word, resolved in the model), or `inherit` (clear the
+ * folder's own setting, so it follows its parent again).
+ */
+export interface ReadersChange {
+  mode?: 'private' | 'public';
+  allow?: string;
+  deny?: string;
+  inherit?: true;
+}
+
 export class AccessApi {
   /**
    * ⭐⭐ **Is `claimed` who is acting?** (call-security pass D4.) The first
@@ -141,6 +193,107 @@ export class AccessApi {
     const cls = (asker?.target as { constructor?: { name?: string } } | null)?.constructor?.name;
     const act = asker ? `${cls ?? '?'}.${asker.method}` : 'requireActor';
     logic().requireActor(claimed, act);
+  }
+
+  /**
+   * ⭐⭐ **Is whoever is acting a reader of data these owners own?**
+   * (privacy-holes D4.) True when the named system is acting, or the
+   * actor's `getIdentityPath()` is one of `owners` — and nothing else: no
+   * caller module, no frame walk, no seat. Nobody acting is not the
+   * system, so it is false. The reader comes from the execution context,
+   * never a parameter. Synchronous. Institution seats are each
+   * subsystem's own leg, asked beside this one.
+   */
+  public static isReader(owners: readonly string[]): boolean {
+    return logic().isReader(owners);
+  }
+
+  /**
+   * {@link isReader}, or a worded refusal: throws `Refusal(reason, facts)`
+   * when whoever is acting does not own the data. The `requireActor`
+   * shape, for ownership of data rather than a claimed actor. Synchronous.
+   */
+  public static requireReader(
+    owners: readonly string[],
+    reason: string,
+    facts?: RefusalFacts
+  ): void {
+    logic().requireReader(owners, reason, facts);
+  }
+
+  /**
+   * ⭐ **What others see about a person, asked by their key** (privacy-holes
+   * D8) — the gate of the by-key figure reads (standing, renown). Passes for
+   * the system and for the subject themselves; for a person in the world,
+   * by their `privacy.<kind>` (`showsTo`); an authored character's key (no
+   * player) is public. A **player not in the world** answers only to
+   * themselves and the system: their setting cannot be read synchronously,
+   * so the read fails closed (`standing-not-yours`). Throws the kind's
+   * `<kind>-kept-private` refusal naming them otherwise. Synchronous.
+   */
+  public static requireShown(subject: string, kind: PrivacyKind): void {
+    logic().requireShown(subject, kind);
+  }
+
+  /**
+   * ⭐⭐ **The world's own read, said out loud** (privacy-holes D4). Runs
+   * `read` as the named system (`ExecutionContextApi.runAsSystem`), so a
+   * gated read inside it admits the engine's machinery — a payroll, a
+   * tally, a contest — when no person who owns the data is acting.
+   *
+   * Callable only from the Api tier and the logic singletons
+   * (`SecurityPolicies.ApiOnly`): a pack, a controller, a thing and
+   * `eval` are refused. ⚠ The rule for a site: the closure is the read
+   * and nothing else, and what leaves it is a derived fact (a count, a
+   * boolean, a band used in a contest) — never the rows handed back to
+   * the caller's caller. Every call site is counted by `lint:world-reads`
+   * against a ceiling, so each new one is a reviewed change.
+   *
+   * It lives on the Api itself, not the logic singleton, because the
+   * frame push is the Api tier's to make (the frame-mutator allowlist).
+   */
+  @CallSecurity(SecurityPolicies.ApiOnly)
+  public static asWorld<T>(system: string, read: () => T): T {
+    return ExecutionContextApi.runAsSystem(system, read);
+  }
+
+  /**
+   * ⭐⭐ **Who may read `path`** (privacy-holes D2): the nearest folder
+   * setting at or above it, else the default — **private** at or under
+   * `/home/<key>`, **public** everywhere else (`/home` itself is public).
+   * The settings load whole on first use.
+   */
+  public static async readersOf(path: string): Promise<ReadersAnswer> {
+    return asAuthorityQuery(() => logic().readersOf(path));
+  }
+
+  /**
+   * ⭐⭐ **Set the readers of `path`** (privacy-holes D2) — only its holder
+   * may: the member, for a home (and nobody else); an organization's
+   * proprietor; a group's owner or admins; a player who holds its title.
+   * Whoever is acting is the setter (never a parameter). Answers the
+   * readers after the change, or the world's refusal: `title-not-held`,
+   * `readers-already-public` (an allow on a public path),
+   * `readers-nobody-named` (an allow or deny that names nobody).
+   */
+  public static async setReaders(
+    path: string,
+    change: ReadersChange
+  ): Promise<ReadersAnswer | Refusal> {
+    return asAuthorityQuery(() => logic().setReaders(path, change));
+  }
+
+  /**
+   * ⭐⭐ **May whoever is acting read `path`?** (privacy-holes D3) — the one
+   * rule for every document read. A public path admits everyone. A private
+   * one admits, in order: the system; its holder (a home's member — and
+   * ⚠ never the `/home` root's holder, so a home is its member's alone; an
+   * organization's people; a group's members; a player owner); an `allow`
+   * entry. The settings' own branch, `/platform/readers/…`, is always
+   * public. The reader comes from the execution context, never a parameter.
+   */
+  public static async mayRead(path: string): Promise<boolean> {
+    return asAuthorityQuery(() => logic().mayRead(path));
   }
 
   /**

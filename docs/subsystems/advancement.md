@@ -322,6 +322,31 @@ controller and engagement, kernel and packs alike — an honest ungated
 seal beats a FromModule glob) and end with `refreshConferrals()`.
 Callers narrow with `MixinApi.isAdvancing`.
 
+⭐ **The reads are gated in the read** (privacy-holes, 2026-12), so every
+route — `competence`, the card, `eval`, a pack — gets one answer:
+
+- **The band reads** (`competenceBands`, `competenceBandFor`,
+  `bestBandFor`, the `*Cached` reads) answer a player's bands to the
+  owner, the system, and whoever their **`privacy.competence`** admits
+  (`public` by default); else `competence-kept-private`. An authored
+  character's are public.
+- **`transcriptEntries()`** — a player's **rows** are fixed-audience: the
+  owner or the system, else `history-not-yours` (*"You may read only your
+  own history."*). No setting widens them. A player is told by the owner
+  key (`PlayerApi.isAvatarIdentityPath`), so an authored character's rows
+  stay public.
+- **A mechanic reading another body's band reads as the world**
+  (`AccessApi.asWorld` in the logic tier): the combat snapshot of every
+  combatant; **`EmploymentApi.workingBand(person, discipline)`** — one read
+  for the tariff's fulfilling hand and an organization's applicant (a thing
+  and a mixin cannot elevate, so they ask `EmploymentLogic`); and
+  **`LocomotionApi.waterBand(body, discipline)`** — a body's own
+  swimming/diving band, which `Respiration.warmWaterBands` warms inside
+  whatever act moved it (led, pushed, a stranger's tick). Without it a
+  private swimmer was floored to *untrained* — privacy changing physics.
+  ⚠ The census's lesson: a band read whose receiver is not provably the
+  actor is a site to audit.
+
 ### The retired split (historical)
 
 The gated `Api` ↔ HMR logic-singleton split (the `ChronicleApi` /
@@ -358,7 +383,7 @@ The read gate is deliberately **asymmetric**:
 
 | Host | Who may read |
 |---|---|
-| player-controlled (`getPlayerId() !== null`) | **self only** |
+| player-controlled (`getPlayerId() !== null`) | **self only** — the live fields keep their own gate (`competenceSubject`) and do not widen with `privacy.competence public`; the band *reads* follow the setting (above) |
 | anyone else (an NPC, a fixture) | **any viewer** |
 
 A player's competence is their own. An NPC's is a fact about the world —
@@ -410,10 +435,10 @@ exercisable standalone:
 - **`competence [<subject>]`** (`cmd/charactergen/`, the `chronicle`-verb
   shape) — the **bands-only** view; afforded by `AdvancementMixin`'s
   static `commandContributions.self`. ⭐ **It takes a subject since the
-  identity build**, honouring the asymmetric read gate this doc already
-  specified: an authored character's competence is a fact about the world
-  any viewer may learn, a **player's** is their own and asking is
-  refused. ⚠⚠ It was zero-arg and self-only before, so *the gate was open
+  identity build**: an authored character's competence is a fact about
+  the world any viewer may learn; a **player's** answers by their
+  `privacy.competence` (privacy-holes — the inline refusal went; the read
+  refuses `competence-kept-private` and `reportFailure` words it). ⚠⚠ It was zero-arg and self-only before, so *the gate was open
   and there was no door* — nobody could ask what Dave is good at, and the
   permission model was describing a capability that had never run.
   Subject resolution is shared with `chronicle`
@@ -700,6 +725,10 @@ read a ledger missing the row it was just told about.
 
 ## History
 
+- 2026-12 — privacy holes (`6a8386634f..HEAD`, W4 + W5): band reads by
+  `privacy.competence`; transcript rows fixed to their owner
+  (`history-not-yours`); `workingBand` and `waterBand` elevate inside
+  their logic; the combat snapshot elevates.
 - 2026-12-05 — idea rows: the catalogue skips kinds and applies its
   defaults; the `knowledge` and `magic` kinds; no discipline moved pack.
 - 2026-11-09 — documents path identity: the discipline dictionary left

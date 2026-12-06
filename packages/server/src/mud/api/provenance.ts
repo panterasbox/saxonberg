@@ -112,7 +112,11 @@ export class ProvenanceApi {
     return logic().authorOf(path);
   }
 
-  /** The raw, per-path authoring-log reader — the unscored substrate seam. */
+  /**
+   * The raw, per-path authoring-log reader — the unscored substrate seam.
+   * ⚠ Read with the document: refused `document-read-denied` when whoever
+   * is acting may not read `path` (privacy-holes D6).
+   */
   public static async eventsFor(path: string): Promise<AuthoringEvent[]> {
     return logic().eventsFor(path);
   }

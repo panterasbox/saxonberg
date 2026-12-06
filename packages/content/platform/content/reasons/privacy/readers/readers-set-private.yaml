@@ -1,0 +1,10 @@
+# A holder closed a path (`title readers <path> private`, privacy-holes W2):
+# "…can now be read only by you" · "…by the general store's proprietor and
+# staff" · "…by the Lantern Guild's members". Readers it already allowed
+# are named after the holder (D44).
+facts:
+  path: text
+  holderKind: text?
+  holder: text?
+  allowed: text?
+says: "{{ path }} and everything in it can now be read only by {% if holderKind == 'you' %}you{% elsif holderKind == 'organization' %}{{ holder }}'s proprietor and staff{% elsif holderKind == 'group' %}the {{ holder }}'s members{% else %}{{ holder }}{% endif %}{% if allowed %}, and {{ allowed }}{% endif %}."

@@ -27,6 +27,7 @@ import type { Stuff } from "../../stuff/Stuff";
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import {
@@ -170,14 +171,14 @@ describe("Withdrawal quota — the common-pool till guard", () => {
     });
     // First 50 is under the 60 cap.
     await asOwner(alice, () => bank.withdraw(BankingApi.money(50)));
-    expect(BankingApi.balanceOf(acct).minor).toBe(5000);
+    expect(asSystem(() => BankingApi.balanceOf(acct)).minor).toBe(5000);
     // A further 25 would breach the cap (50 already drawn + 25 > 60) → refused
     // (the quota derives the day's withdrawals over the ledger).
     await expect(
       asOwner(alice, () => bank.withdraw(BankingApi.money(25))),
     ).rejects.toThrow(/limit/);
     // The balance is untouched by the refusal.
-    expect(BankingApi.balanceOf(acct).minor).toBe(5000);
+    expect(asSystem(() => BankingApi.balanceOf(acct)).minor).toBe(5000);
   });
 
   it("a Circle member gets the raised cap", async () => {
@@ -198,7 +199,7 @@ describe("Withdrawal quota — the common-pool till guard", () => {
     expect(await BankingApi.enrollCircle(ALICE, "goodkin")).toBe(true);
     // 90 would breach the stranger cap (60) but is under the Circle cap (500).
     await asOwner(alice, () => bank.withdraw(BankingApi.money(90)));
-    expect(BankingApi.balanceOf(acct).minor).toBe(1000);
+    expect(asSystem(() => BankingApi.balanceOf(acct)).minor).toBe(1000);
   });
 });
 
@@ -223,17 +224,17 @@ describe("Fees + corpo royalty — conserved, split to the treasury", () => {
       return id;
     });
     // Customer paid the 10 fee out of the 100 deposited.
-    expect(BankingApi.balanceOf(acct).minor).toBe(9000);
+    expect(asSystem(() => BankingApi.balanceOf(acct)).minor).toBe(9000);
     // 50% royalty → the Goodkin treasury; the rest → the branch account.
     const treasury = await BankingApi.ensureCorpoTreasury("goodkin", "goodkin", BankingApi.compactCurrency());
     const branch = await BankingApi.ensureVenueAccount(BANK_PATH, "goodkin", "goodkin", BankingApi.compactCurrency());
-    expect(BankingApi.balanceOf(treasury).minor).toBe(500);
-    expect(BankingApi.balanceOf(branch).minor).toBe(500);
+    expect(asSystem(() => BankingApi.balanceOf(treasury)).minor).toBe(500);
+    expect(asSystem(() => BankingApi.balanceOf(branch)).minor).toBe(500);
     // The fee split conserves: customer −10, branch +5, treasury +5.
     expect(
-      BankingApi.balanceOf(acct).minor +
-        BankingApi.balanceOf(treasury).minor +
-        BankingApi.balanceOf(branch).minor,
+      asSystem(() => BankingApi.balanceOf(acct)).minor +
+        asSystem(() => BankingApi.balanceOf(treasury)).minor +
+        asSystem(() => BankingApi.balanceOf(branch)).minor,
     ).toBe(10000);
   });
 });
