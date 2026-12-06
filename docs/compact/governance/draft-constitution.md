@@ -228,36 +228,67 @@
    > filter is the one the project was built against.** Nothing
    > currently addresses it.
 
-## Article V — The Executive
+## Article V — The Executive — **FINAL (owner, 2026-12-06)**
 
-1. Executive power is held by a **Prime Minister**, who holds office by
-   commanding the **confidence of a majority of chambers**.
-2. The Prime Minister is installed by investiture (a bill) and removed only
-   by **constructive no-confidence** (a majority of chambers naming a
-   successor). The office **may** be term-limited by law, but need not be —
-   confidence is the standing accountability.
-3. The executive **executes only what the legislature has authorized**; it
-   sets no policy of its own and commands no power the law has not granted.
-4. The administration is a **civil service of chartered institutions**, each
-   with a bounded mandate, its own staffing, judicial oversight, and
-   durability beyond any officeholder — institutions, not hierarchies.
-   *Which* institutions exist is established by legislation.
-5. Any **enforcement institution** is chartered by the legislature and
-   reviewable by the judiciary; it is never the personal instrument of the
-   Prime Minister.
-6. The executive **implements** the legislature's requirements and **enforces
-   the law by code** wherever the law is mechanically applicable — uniformly
-   and without discretion. Programming the machine is an executive function,
-   requiring specialized knowledge; that the implementation conforms to the
-   requirements is verified by the judiciary (Art. VI).
-
-   > ⭐ **PROPOSED (owner, 2026-12-05), from deleted I.7, to settle in the
-   > Art. V pass:** *"Code that enforces the law cites the provision that
-   > authorizes it, and the citation is public."*
-7. **Human enforcement** is reserved for matters of judgment that code cannot
-   decide; it is bounded, recorded, recusal-gated, and subject to review. No
-   enforcement is arbitrary or selective.
-
+> The text is in the law pack (`constitution/V.1`–`V.6`), drafted fresh from a
+> skeleton (the old nine sections were ~750 words). What it decided:
+>
+> - ⭐ **V.1 — the mandate (owner: "the most important idea"):** laws coming
+>   out of the legislature are enforced by people or by code, and the
+>   executive satisfies both — one mandate, two means, neither the fallback.
+>   The citation sentence (from deleted I.7) lands here. "Judgment … is a
+>   person's" carries both human enforcement and "administration is human"
+>   (old §§7, 9) — and is why every chamber has a Speaker (IV.5).
+> - **V.2** — no ungranted power; institutions the law charters. "Never the
+>   personal instrument of the PM" was CUT: the PM leads the executive, so it
+>   was not a promise the text could keep; what is checkable is that the PM
+>   invents no institution and no power.
+> - **V.3 — seating by headcount** (separation-of-powers § 7e): the members,
+>   one vote each (II.1's one membership); a standing floor, if any, is law
+>   under II.2; constructive replacement; no investiture bill; term limits
+>   left to law. ⭐ **The chambers' removal is FOR CAUSE — "refusing to carry
+>   out the law"** — not at will: at will, the 3-of-3 override doubled as a
+>   veiled threat (override my veto or I remove you) and invited a loop (the
+>   chambers remove a PM the members reseat the next day). "Refusing", not
+>   "failing": a PM who reports *unfunded* or *infeasible* is not refusing
+>   (the Hollowtown case). ⚠ **Who finds the refusal** — the chambers or the
+>   court — is decided at Art. VI.
+> - ⭐ **V.4 — succession: the Capital Speaker as caretaker** (owner: *"the
+>   most important thing for a game without an executive is that the lights
+>   stay on"*; *"I don't think the game can run without capital"*). The danger
+>   lives in the powers, not the person, so the caretaker convention is
+>   written in: carry out the law, spend what is appropriated, **nothing
+>   else** — no veto (silence enacts in a vacancy), no new institutions, no
+>   new spending; the members MUST seat a successor within a time the law
+>   sets. "Acts as", never "holds" — the Speaker keeps their chair, so V.6 is
+>   not breached. No deputy: the PM's own deputy would carry a refusal on.
+>   Left to law: who is next if the Capital House has no Speaker.
+> - **V.5** — the deliberation place, ordered by the argument, never by
+>   ranking persons: the attention-company refusal, kept.
+> - **V.6 — one branch at a time, "once the law so provides"**: a one-person
+>   community runs every branch legitimately (Art. VI's pool of one) until
+>   its law switches the separation on — gradually, before full ratification
+>   if it likes.
+> - **Moved to law (the procedure act):** return for cause (the feasibility
+>   objection, a lower bar than the veto, declared on the record —
+>   amendment-library § The executive veto) and the executive's answers to a
+>   directive: a plan, *unfunded*, *infeasible here*. Cost cannot be voted
+>   away — the override of "too expensive" is an appropriation.
+>
+> **⭐ The Hollowtown play-through (owner, 2026-12-06)** — forty members, a PM
+> who cloned the repo and runs the server, no engineers, a budget for AI
+> agents. It held because: most law is parameters, human enforcement, or law
+> adopted from the shared catalog (no code); a directive needing code gets a
+> plan or *unfunded*, and the lag is honest; the kernel's limits become
+> *infeasible here* and a petition upstream; the clerk's mechanical checks
+> (citations match clauses) cost nothing, and a person merges what an agent
+> proposes. It found three changes (V.6 scales; removal is for *refusing*;
+> cut the personal-instrument clause) and one platform obligation:
+> ⚠ **the platform owes voting-method presets** — IV.4 lets law choose a
+> chamber's method, which is empty for a community that cannot code one.
+>
+> The old §§6–7 note on the moving code/human boundary, kept for the papers:
+>
    > ⚠⚠ **§6–7 describe a boundary that MOVES, and that is deliberate**
    > (noted 2026-09-29 from [lens #33 · Rules](../../lenses/33-rules.md)).
    > *Mechanically applicable* is bounded by what has been built and paid
@@ -272,21 +303,6 @@
    > as a ceiling rather than a floor for rules that protect **a norm the
    > polity holds** — where the enforcement *mode* is itself the
    > legislature's choice ([enforcement-slate](../../slates/society/enforcement-slate.md)).
-8. The executive shall **provide and maintain a structured deliberation
-   surface** for bills before the legislature — one whose organization is the
-   argument's own structure, not a ranking of persons or contributions by user
-   signal — open to every member. It need not be the only venue for
-   discussion, and no member is compelled to use it; but the ungameable
-   surface shall always exist and be available to all.
-9. **The executive *administers* — and administration is human.** Code
-   *enforces* the law (§6); it does not *administer* it. The judgment of how to
-   run the instance is irreducibly human — the polity will never code its way
-   out of it. The operating staff exercise that judgment under **bounded
-   mandate**, **confidence** (§1), and **judicial review**; the polity shapes it
-   only by **tuning the levers** — the values in the *Schedule of Parameters* —
-   and by oversight, never by replacing the judgment with code. Automation
-   reaches the **mechanical**; the administrative hand stays a person's.
-
 ## Article VI — The Judiciary
 
 1. The judiciary runs **one process at every scale**, which the executive

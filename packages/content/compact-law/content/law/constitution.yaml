@@ -15,6 +15,9 @@
 #     counts; two of three; the Prime Minister's veto raises the bar to three;
 #     each chamber's method set by law with its assent; each chamber alone
 #     chooses (and may remove) its Speaker.
+#   - Article V, The Executive (2026-12-06) — carries out the law by code and
+#     by people alike; code cites its authority; the members seat the PM;
+#     removal for refusing; the Capital Speaker as caretaker.
 # Every other article is still in the drafting record, unreviewed.
 # Article I was deleted (see the draft).
 title: The Constitution of the Compact
@@ -96,3 +99,37 @@ articles:
         text: >-
           The legislature states what the law requires and why; the executive
           decides how it is carried out.
+  - id: V
+    title: The Executive
+    provisions:
+      - id: V.1
+        text: >-
+          The executive carries out the law, by code and by people alike. Code
+          that enforces the law cites the provision that authorizes it, and the
+          citation is public. Judgment, wherever the law requires it, is a
+          person's, exercised on the record and subject to review.
+      - id: V.2
+        text: >-
+          The executive has no power the law has not granted, and acts through
+          institutions the law charters.
+      - id: V.3
+        text: >-
+          The Prime Minister leads the executive. The members seat the Prime
+          Minister by vote, one vote each, and may replace the Prime Minister by
+          seating a successor the same way. All three chambers together may
+          remove the Prime Minister for refusing to carry out the law.
+      - id: V.4
+        text: >-
+          If the office of Prime Minister is vacant, the Speaker of the Capital
+          House acts as caretaker until the members seat a successor, which
+          they shall do within a time the law sets. A caretaker carries out the
+          law and spends what has been appropriated, and may do nothing else.
+      - id: V.5
+        text: >-
+          The executive keeps a place, open to every member, where bills are
+          deliberated in the order of the argument, never by any ranking of
+          persons.
+      - id: V.6
+        text: >-
+          Once the law so provides, no one holds office in more than one branch
+          at once.

@@ -33,6 +33,7 @@ record, with every decision's reasoning:
 | paper | article | its seed |
 |---|---|---|
 | [One body, three counts](./legislature.md) | IV, the Legislature | the novel arrangement; why the Speaker is in the text |
+| *(to write)* | V, the Executive | the mandate: law enforced by people or by code, and the executive satisfies both; the Hollowtown play-through (a community with no engineers still governs); removal for refusing, never for vetoing; why capital keeps the lights on in a vacancy |
 | *(to write)* | Preamble | players first: the consumer is the third body that balances capital and labor — the thesis in one word order |
 | *(to write)* | II, Membership | a closed list of the grounds the law may treat members differently by — equal protection from the other side, and why residence is not on it |
 | *(to write)* | III, Influence | why capital may one day trade like voting stock while labor and consumer influence never move: the protection against capital is the other two chambers, so capital must never be able to buy them |
