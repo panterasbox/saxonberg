@@ -393,10 +393,23 @@ succeeds, calls `StreamApi.noteTip` (gated to the tip verb), which raises
 `tip` when the recipient is a resident host whose phase is not offline,
 naming the tipper's Compact character (D28). `rodney alert <kind>
 [--unlinked]` raises a **rehearsal** (*Rehearsal* where the name goes).
-⭐ An unlinked name is outside text on screen: every alert the logic
-raises goes through `offerAlert`, which asks an unlinked name of the
-host's relay filter (`ModerationApi.admitExternal`) and drops a refused
-one with a warning (D29).
+⭐ An unlinked name is outside text on screen: platform intake asks it of
+the host's relay filter (`ModerationApi.admitExternal`) **once per event**,
+never once per host, and one answer serves the burst window — the filter
+counts each ask against the supporter's chat allowance, so eight gifts
+asking the same name tripped its repeat rule (D41). A refused name drops
+the alert with a warning (D29). ⚠ `playAlert` reads its preset through a
+module-private read, never `this.alertPreset` — that member is gated to
+`StreamApi`, and the logic calling its own gated sibling is refused (D41).
+
+**The log's recording times** (D39): the opening chapter is recorded at
+`rodney start`, usually before Rodney has reported the recording; the first
+fresh report naming one gives every chapter without a recording time that
+fell inside it its time. A mark or a cut keeps what it was told at the press.
+
+**Ticker presets** are pack-authored rows: only a typed `rodney ticker
+<line>` is asked of the streamer's expression filter, never a preset's words
+(D40).
 
 **Sounds** (D12, D30) are files beside Rodney,
 `packages/rodney/public/media/sound/*.ogg`, with `SOURCES.yaml` recording

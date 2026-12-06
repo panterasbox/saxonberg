@@ -565,6 +565,24 @@ walk over a body's home moves; the census is the four overridden transitions (`B
   `crawl-next` answer re-reads `goalMetrics` (cached per zone and month, so cheap) and re-pushes the show only when
   its period or value moved: the new month shows within one pass.
 
+- **D39 — (drive 1) a chapter takes its recording time from the first report that names the recording.** The opening
+  chapter is recorded at `rodney start`, before Rodney's first `obs-status` has named a recording, so it logged with
+  stream time only (the first drive's `0:04:29  chapter Starting Soon` against the transcript's two columns). As the
+  stream epoch is adopted from the first report (D2), `noteObs` now gives every chapter with no `rec` whose instant is
+  at or after the reported recording start (`receivedAt − recordMs`) its recording time (`BroadcastLog.anchorChapters`).
+  Marks and cuts are never back-filled: a mark's reply already said it had no recording time.
+- **D40 — (drive 1) a ticker preset is not asked of the expression filter.** Its words are a pack-authored row; the
+  `brb` preset's door URL tripped `automod-new-account-link` for a streamer with a young account. Only a typed line is
+  the streamer's expression (`steerTicker` asks the filter only without `preset`).
+- **D41 — (drive 1) the alert release path, and the name asked once.** Every alert of the first drive died in
+  `StreamLogic.playAlert` calling `this.alertPreset` — a member gated to `StreamApi`, so the logic calling its own
+  gated sibling was refused (the unit tests mocked `playAlert`; a whole-path test now runs body → `StreamApi.playAlert`
+  → `Events.StreamAlert` with nothing mocked between). The read is module-private (`readAlertPreset`); a census found
+  no other self-call to a gated member in `StreamLogic`. And `deliverSupport` asks an unlinked name ONCE per event (not
+  per host) through `nameAdmitted`, whose answer serves the burst window: the filter counts each ask against the
+  supporter's chat allowance, so eight gifts asking the same name tripped its repeat rule and dropped five (and spent
+  the gifter's own chat allowance). `offerAlert` (D29) folded away — the in-game sources raise directly.
+
 ## Host placement
 
 | item | host | what it claims of the other hosts | yes-share |
