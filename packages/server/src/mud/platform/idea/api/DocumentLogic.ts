@@ -1249,7 +1249,9 @@ async function freezeEditionImpl(req: EditionRequest): Promise<string> {
  * standing release whose headline or publisher answers to it (an in-game
  * reader is a member — `members` and `public` both read; the press room's
  * `public` filter is the anonymous web's), else a paper of the reader's own
- * whose title does. Never a search of anyone else's papers.
+ * whose title does. Never a search of anyone else's papers. `reader` is
+ * whoever is acting (the Api face asserts it, `requireActor`), and every
+ * candidate passes the read rule for them (D94).
  */
 /** How many of the newest releases `callUp` searches by word. */
 const CALL_UP_RELEASE_WINDOW = 200;
@@ -1267,11 +1269,15 @@ async function callUpImpl(reader: Stuff, word: string): Promise<{ path: string; 
     .map((d) => Release.fromDocument(d))
     .filter((r) => !r.isRetracted() && Release.publishedByOwner(r))
     .sort((a, b) => b.getPublishedAt() - a.getPublishedAt());
+  // ⭐ Only what whoever is acting may read (D94) — the one read rule,
+  // asked of each candidate, never assumed of a kind or a branch.
+  const readable: Release[] = [];
+  for (const r of releases) if (await AccessApi.mayRead(r.getPath())) readable.push(r);
   const firstOf = <T>(a: NameAnswer<T>): T | null => (a.kind === 'one' ? a.one : a.kind === 'tie' ? a.tie[0]! : null);
   const release = firstOf(
     GrammarApi.nameAmong(
       word,
-      releases.map((r) => ({
+      readable.map((r) => ({
         value: r,
         keywords: [r.getHeadline().toLowerCase(), r.owner.toLowerCase()],
         title: r.getHeadline(),
@@ -1283,6 +1289,7 @@ async function callUpImpl(reader: Stuff, word: string): Promise<{ path: string; 
   if (key === '') return null;
   const mine: Array<{ path: string; title: string }> = [];
   for (const d of await documentsUnder(`/home/${key}/`)) {
+    if (!(await AccessApi.mayRead(d.getPath()))) continue;
     const pages = await pagesOfImpl(d.getPath());
     if (pages !== null) mine.push({ path: d.getPath(), title: pages.title });
   }
