@@ -614,7 +614,7 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     const [speaker, ...laughers] = crowd;
     expectOk(await speaker!.cmd('say the kiln is cracking'));
     await sleep(500);
-    for (const s of laughers) expectOk(await s.cmd('react ;laugh'));
+    for (const s of laughers) expectOk(await s.cmd('react laugh'));
     await until('a reaction signal in the log', async () => {
       log = await said(host, 'rodney log');
       return /\(signal: reactions — 3 laughs\)/.test(log);
@@ -648,12 +648,14 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     expect(shipped, current).toBeDefined();
     await tune('defaultStartLocation', PLAZA, shipped!);
 
-    // An open job on the plaza's noticeboard.
+    // An open job on the plaza's noticeboard — a watch: `clean here` is
+    // refused on a plaza whose floor is already clean (*that condition
+    // already holds*), and a watch can never hold before it is worked.
     const posterHandle = uniqueHandle('bc-poster');
     await fundedAccount(posterHandle, 20);
     const poster = await Session.open(posterHandle, { startLocation: PLAZA });
     extras.push(poster);
-    expectOk(await poster.cmd('job post clean here for 5'));
+    expectOk(await poster.cmd('job post watch here for 2 hours for 5'));
 
     // A constable files a case, and the accused contests it: the jury's poll opens.
     const constHandle = uniqueHandle('bc-const');
@@ -683,7 +685,7 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     const listing = await said(host, 'rodney ticker');
     expect(listing, listing).toMatch(/^The crawl now \(a line won't come back for 10 minutes\):/);
     expect(listing, listing).toMatch(/\bpeople \d+ (person|people) in Saxonberg right now — \d+ in \S/);
-    expect(listing, listing).toMatch(/\bwork clean .+ · pays .+ · .+ in \S/);
+    expect(listing, listing).toMatch(/\bwork watch .+ · pays .+ · .+ in \S/);
     expect(listing, listing).toContain(`court Court day: case ${caseN} is open — the jury votes inside (poll ${poll})`);
     expect(listing, listing).toMatch(/\bdoor panterasbox\.com — sign in and you arrive in \S/);
     expect(listing, listing).toContain('Nothing of yours. `rodney ticker <line>` adds one.');
@@ -805,7 +807,9 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
       expect(pass[pass.length - 1]?.source, JSON.stringify(pass)).toBe('door');
       lengths.push(pass.length);
       for (const line of pass) {
-        if (line.source === 'door') continue;
+        // The surface: the door, and your own and preset lines, ride every
+        // pass — the only lines allowed to return (step 10 clears its own).
+        if (line.source === 'door' || line.source === 'own' || line.source === 'preset') continue;
         // The people line is ONE line whose count moves.
         const key = line.source === 'people' ? 'people' : `${line.source}:${line.text}`;
         const last = shownAt.get(key);

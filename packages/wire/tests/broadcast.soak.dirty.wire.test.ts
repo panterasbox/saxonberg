@@ -342,7 +342,7 @@ suite.skipIf(!isOwnedTestWorld())('broadcast — the soak drive', () => {
         spikes++;
         expectOk(await speaker!.cmd(`say the kiln is cracking, round ${spikes}`));
         await sleep(500);
-        for (const s of laughers) expectOk(await s.cmd('react ;laugh'));
+        for (const s of laughers) expectOk(await s.cmd('react laugh'));
         nextSpike += 30 * MINUTE;
       }
       await sleep(30_000);
