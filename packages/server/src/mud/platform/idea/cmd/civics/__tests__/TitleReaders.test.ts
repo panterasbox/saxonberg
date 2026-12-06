@@ -317,3 +317,28 @@ describe('a home asked about by someone else', () => {
     );
   });
 });
+
+describe("the help's examples name a path where they work", () => {
+  it("⭐ the store's papers sit under the business's OWN path, so its people hold them (D103)", () => {
+    const view = parseYaml(
+      readFileSync(
+        fileURLToPath(new URL('../../../../../../../../content/platform/content/platform/cmd/civics/title.yaml', import.meta.url)),
+        'utf8',
+      ),
+    ) as { subcommands: { readers: { examples: Array<{ cmd: string }> } } };
+    const business = parseYaml(
+      readFileSync(
+        fileURLToPath(
+          new URL('../../../../../../../../content/terminus/content/world/terminus/general-store/business.yaml', import.meta.url),
+        ),
+        'utf8',
+      ),
+    ) as { class: string };
+    // The holder of a path is the nearest ancestor that is an organization's
+    // own row (AccessLogic.holderAt) — the store's room is the town's title.
+    expect(business.class).toBe('/platform/idea/Business');
+    const paths = view.subcommands.readers.examples.map((e) => e.cmd.split(' ')[2]);
+    expect(paths.length).toBeGreaterThan(0);
+    for (const path of paths) expect(path).toMatch(/^\/world\/terminus\/general-store\/business\//);
+  });
+});

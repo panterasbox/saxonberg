@@ -22,6 +22,11 @@ import type { Stuff } from '../../stuff/Stuff';
 import { StuffApi } from '../../../api/stuff';
 import { AccessApi } from '../../../api/access';
 import { RenownApi } from '../../../api/renown';
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import { parse as parseYaml } from 'yaml';
+import { Mml } from '../../../api/mml';
+import ReasonCatalogue from '../../../platform/idea/ReasonCatalogue';
 import { ConsumerApi } from '../../../api/consumer';
 import { TestHarnessApi } from '../../../api/test-harness';
 import { asSystem, makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
@@ -242,5 +247,19 @@ describe('choices are the person\'s own (D91)', () => {
     );
     expect(TestHarnessApi.actAs(s, () => a.showsTo('standing'))).toBe(false);
     expect(TestHarnessApi.actAs(a, () => a.choosePrivacy('standing', 'public'))).toMatchObject({ ok: true });
+  });
+});
+
+describe("`privacy`'s listing row, as the requirements' transcript has it", () => {
+  it('⭐ the footer reads exactly the set line — its angle brackets survive the markup (D86)', () => {
+    const file = fileURLToPath(new URL('../../../../../../content/platform/content/reasons/privacy-list.yaml', import.meta.url));
+    const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
+    const said = Mml.flatten(
+      makeStuff(() => new ReasonCatalogue())
+        .parse(data, '/platform/reasons/privacy-list')
+        .say({ history: 'private', competence: 'public', standing: 'private', renown: 'public', status: 'anyone' })
+        .toString(),
+    );
+    expect(said.split('\n').pop()).toBe('Set one with: privacy <kind> <public|contacts|private|list:<name>>');
   });
 });

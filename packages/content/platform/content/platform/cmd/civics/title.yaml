@@ -259,13 +259,13 @@ subcommands:
         type: boolean
         description: "Clear this folder's own setting, so it follows its parent again"
     examples:
-      - cmd: title readers /world/terminus/general-store/papers
+      - cmd: title readers /world/terminus/general-store/business/papers
         note: Who may read the store's papers, and where that comes from
-      - cmd: title readers /world/terminus/general-store/papers private
-        note: Close them to the business's own people (you must hold the store)
-      - cmd: title readers /world/terminus/general-store/papers --allow Wren
+      - cmd: title readers /world/terminus/general-store/business/papers private
+        note: Close them to the business's own people (its proprietor only)
+      - cmd: title readers /world/terminus/general-store/business/papers --allow Wren
         note: Let one outsider read them
-      - cmd: title readers /world/terminus/general-store/papers --inherit
+      - cmd: title readers /world/terminus/general-store/business/papers --inherit
         note: Clear that folder's own setting
   subdivide:
     controller: /platform/idea/cmd/civics/TitleSubdivideController
