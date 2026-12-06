@@ -284,6 +284,10 @@ tenure**; **`/ops`** (the platform's operations: every pen outside the game).
 - Kept: the newest **14** on the box; **30 days** in off-box storage (Object Lock retention).
 - `court.juryTenure`: **unset**, which means *as old as the oldest account*. Set, it is a number of days.
 - The drill runs on demand.
+- **While the nightly wipe runs, accounts and seats are wiped with everything else** (the owner, 2026-12-06: *"yeah
+  accept it, the wipe is temporary anyway"*): "the oldest account" is whoever signed in first that day, and an
+  appointed Archivist is unseated nightly (the gap line says so each morning). The PM's seat is held by rule and the
+  shares live off the game, so neither is touched. Nothing here changes the wipe.
 - A server with no archive key configured says so and makes no copies.
 
 ### Costs and who may
