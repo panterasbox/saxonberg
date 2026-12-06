@@ -406,6 +406,23 @@ describe('BroadcastFeed — one feed per streamer', () => {
     expect(lastState('b1')?.metrics?.['stream-arrivals-month']?.value).toBe(13);
   });
 
+  it('⭐ D58: a second overlay on the same token gets the goal in its FIRST frame — the snapshot, with nothing moved after it', async () => {
+    resident.pb = show('live');
+    const feed = BroadcastFeed.get();
+    goals.pb = { 'stream-arrivals-month': { value: 3, period: '2026-12' } };
+    await feed.addConnection('b1', 'pb');
+    goals.pb = { 'stream-arrivals-month': { value: 4, period: '2026-12' } };
+    republish('pb');
+    await flush();
+    await feed.addConnection('b2', 'pb');
+    // Nothing moved since the first overlay's read, so the snapshot is the
+    // ONLY frame: a client that drops its first frame never sees the goal.
+    const states = of('b2', 'stream-state');
+    expect(states.length).toBe(1);
+    const first = (states[0]!.envelope as Extract<Envelope, { type: 'stream-state' }>).state;
+    expect(first.metrics).toEqual({ 'stream-arrivals-month': { value: 4, period: '2026-12' } });
+  });
+
   it('⭐ D38: an overlay open across the month turn shows the new month on its next crawl pass', async () => {
     resident.pb = show('live');
     const feed = BroadcastFeed.get();

@@ -194,14 +194,21 @@ class TokenSocket {
     ws.on('message', (data) => this.heard.push(JSON.parse(String(data)) as CapturedEnvelope));
   }
 
+  /**
+   * ⚠ Listen BEFORE `open` resolves (broadcast D58): the server sends the
+   * snapshot in the same tick as the 101, so the two often land in one TCP
+   * read, and `ws` emits that first frame before an `await`'s continuation
+   * runs — a listener attached after the await never hears it.
+   */
   static async open(door: 'broadcast' | 'control', token: string): Promise<TokenSocket> {
     const ws = new WebSocket(`${SERVER_URL().replace(/^http/, 'ws')}/?${door}=${encodeURIComponent(token)}`);
+    const socket = new TokenSocket(ws);
     await new Promise<void>((resolve, reject) => {
       ws.once('open', () => resolve());
       ws.once('error', reject);
       ws.once('unexpected-response', (_req, res) => reject(new Error(`${door} upgrade: ${res.statusCode}`)));
     });
-    return new TokenSocket(ws);
+    return socket;
   }
 
   /** Stand in for Rodney's `ObsLink` (D3): one `obs-status` report. */

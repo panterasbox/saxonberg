@@ -80,12 +80,14 @@ class TokenSocket {
   static async open(door: 'broadcast' | 'control', token: string): Promise<TokenSocket> {
     const url = `${SERVER_URL().replace(/^http/, 'ws')}/?${door}=${encodeURIComponent(token)}`;
     const ws = new WebSocket(url);
+    // ⚠ Listen before `open` resolves: the snapshot can share the 101's TCP read (broadcast D58).
+    const socket = new TokenSocket(ws);
     await new Promise<void>((resolve, reject) => {
       ws.once('open', () => resolve());
       ws.once('error', reject);
       ws.once('unexpected-response', (_req, res) => reject(new Error(`${door} upgrade: ${res.statusCode}`)));
     });
-    return new TokenSocket(ws);
+    return socket;
   }
 
   /** Every `stream-state` show heard so far. */
