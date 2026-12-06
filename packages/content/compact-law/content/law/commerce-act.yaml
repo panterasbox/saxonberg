@@ -21,6 +21,33 @@ enactment:
     - docs/subsystems/retail.md
     - docs/subsystems/credit.md § A wage is a loan or a refusal
 articles:
+  - id: '0'
+    title: Institutions
+    provisions:
+    - id: '0.1'
+      text: The executive keeps the contract registry, which alone writes gigs and
+        claims, and checks a gig's condition when its claimant asks.
+      enforcement: wall
+      deliberation:
+      - ContractLogic — the custodian rule; fulfill
+    - id: '0.2'
+      text: 'A house is run by its proprietor and its appointing authority: they create
+        its seats, set their wages, and read its books.'
+      enforcement: wall
+      cites:
+      - interpretation-act/2.2
+      deliberation:
+      - house verbs; HouseControllerBase
+    - id: '0.3'
+      text: A shop holds consigned goods in custody and keeps their listing; a hire
+        house keeps its hire book.
+      enforcement: wall
+      deliberation:
+      - ConsignmentShelf; HireBook
+    - id: '0.4'
+      text: Banks are as the Money Act provides.
+      cites:
+      - money-act/1.3
   - id: "1"
     title: Gigs
     provisions:
@@ -35,10 +62,11 @@ articles:
       - id: "1.2"
         text: >-
           A gig's reward is held in escrow, in an account of its own at the
-          poster's bank, from the moment the gig is posted until it is paid or
-          returned. While it is held, the reward exists and no one may spend
-          it, the poster included. A poster who cannot fund the reward cannot
-          post the gig.
+          poster's bank, until it is paid or returned: an open bounty's from the
+          moment it is posted, an exclusive gig's from the moment it is
+          claimed. While it is held, the reward exists and no one may spend it,
+          the poster included. A poster who cannot fund the reward cannot post
+          the gig.
         enforcement: wall
         deliberation: [Account.escrowAccountFor; escrowClose asserts zero; contract.md § Escrow — "no credit is given"]
       - id: "1.3"
@@ -50,7 +78,8 @@ articles:
       - id: "1.4"
         text: >-
           No one may claim their own gig. A claim lapses after the claim period,
-          and the gig opens again. A gig whose poster can no longer pay closes.
+          and the gig opens again. An exclusive gig whose poster can no longer
+          fund it when it is claimed closes.
         enforcement: wall
         deliberation: [ContractLogic claim; expireStale]
       - id: "1.5"

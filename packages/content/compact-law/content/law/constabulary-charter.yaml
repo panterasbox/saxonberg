@@ -19,6 +19,26 @@ enactment:
     - docs/slates/society/moderation-slate.md § 25g (the Constabulary at launch)
     - packages/content/platform/content/compact/constabulary.yaml
 articles:
+  - id: '0'
+    title: Powers
+    provisions:
+    - id: '0.1'
+      text: 'A constable may take every act of the Moderation Act''s act table, with
+        the reach of the whole realm, except those only the jury pool takes; the High
+        Constable likewise. Every person they act on has the Moderation Act''s guarantees:
+        notice, an unalterable record, and the court.'
+      enforcement: wall
+      cites:
+      - moderation/2
+      - moderation/4
+      deliberation:
+      - 'constabulary.yaml moderates: delete, mute, eject, ban at every level'
+    - id: '0.2'
+      text: A constable who leaves the guild they were appointed from keeps the seat
+        until dismissed.
+      enforcement: wall
+      deliberation:
+      - requirementRefusal is checked only at appointment
   - id: "1"
     title: The Constabulary
     provisions:
@@ -59,7 +79,8 @@ articles:
         deliberation: [owner, 2026-12-06 — pay is a parameter, never a rule]
       - id: "6"
         text: >-
-          Its acts are out of the fiction, and nothing in the world reads them.
+          Its record is out of the fiction: no place, character or thing in the
+          world reads it.
         enforcement: wall
   - id: S
     title: Schedule

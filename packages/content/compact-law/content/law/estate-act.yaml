@@ -17,6 +17,26 @@ enactment:
     - docs/subsystems/parcel.md § Escheat walks the title tree
     - docs/subsystems/employment.md § Hiring (D14)
 articles:
+  - id: '0'
+    title: Institutions
+    provisions:
+    - id: '0.1'
+      text: The executive reckons a member's absence whenever the member or their
+        estate is next touched; nothing runs on a schedule.
+      enforcement: wall
+      deliberation:
+      - PlayerLogic.estateStateOf / touchEstate
+    - id: '0.2'
+      text: The treasury holds what escheats and pays back what a returning member
+        is owed.
+      cites:
+      - money-act/1.2
+    - id: '0.3'
+      text: A returning member is told what passed while they were away and which
+        of their seats were vacated. No notice is given before.
+      enforcement: wall
+      deliberation:
+      - touchEstate returning scenes; no warning in code
   - id: "1"
     title: Absence
     provisions:
@@ -39,14 +59,6 @@ articles:
           land.
         enforcement: wall
         deliberation: [BankingLogic.frozenReasonOf — withdraw, transfer, draw, settle]
-      - id: "2.2"
-        text: >-
-          A seat whose holder has been absent longer than the vacancy period is
-          vacated, and does not return to them. Membership in a guild never
-          lapses through absence.
-        enforcement: wall
-        judges: { criterion: days absent, appeal: none }
-        deliberation: [EmploymentLogic.vacateImpl — membership seats skipped]
       - id: "2.3"
         text: >-
           A house whose every keeper is dormant closes, unless a character the
@@ -86,6 +98,18 @@ articles:
           return.
         enforcement: wall
         deliberation: [touchEstate(returning) → reclaimUnclaimed]
+  - id: "4"
+    title: Seats
+    provisions:
+      - id: "4.1"
+        text: >-
+          A seat whose holder has been absent longer than the vacancy period is
+          vacated, and does not return to them, whether or not they are yet
+          dormant. Membership in a guild never
+          lapses through absence.
+        enforcement: wall
+        judges: { criterion: days absent, appeal: none }
+        deliberation: [EmploymentLogic.vacateImpl — membership seats skipped]
   - id: S
     title: Schedule
     provisions:

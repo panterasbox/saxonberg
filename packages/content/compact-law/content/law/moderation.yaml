@@ -21,6 +21,40 @@ enactment:
     - docs/subsystems/moderation.md
     - MR !755 (moderation go-live)
 articles:
+  - id: '0'
+    title: Institutions
+    provisions:
+    - id: '0.1'
+      text: The executive keeps the moderation record. Only the acts of this Act write
+        it, and the public log, each person's own record, and the reversal rates are
+        read from it.
+      enforcement: wall
+      deliberation:
+      - moderation_events; ModerationLogic
+    - id: '0.2'
+      text: A holder makes a seat a moderator by writing, on the seat, which acts
+        it may take; the holder's title over the seat's organization is that pen.
+      enforcement: wall
+      deliberation:
+      - Position.moderates; Organization row
+    - id: '0.3'
+      text: Reports and flags wait in the queue of every moderator whose reach covers
+        them; a moderator reads the queue, and nothing is sent to it.
+      enforcement: wall
+      deliberation:
+      - queueImpl; flags are ModerationEvent rows
+    - id: '0.4'
+      text: The jury pool takes an act through a seat of the Compact's moderators
+        that one of its members holds.
+      enforcement: wall
+      cites:
+      - court-act/1.1
+      deliberation:
+      - actImpl — mayJudge + a covering realm grant
+    - id: '0.5'
+      text: The Conduct Code is law, written as law is written.
+      cites:
+      - conduct
   - id: "1"
     title: Definitions
     provisions:
@@ -57,8 +91,8 @@ articles:
     text: >-
       The act table. "In reach" means a moderator whose grant names the act and
       whose reach covers the node. A hold's default and limit are in the
-      Schedule; the jury pool's own holds have no limit, and it alone may take
-      a permanent act.
+      Schedule; the hold limit does not bind the jury pool, and it alone may
+      take a permanent act.
     provisions:
       - id: "2.1"
         text: >-
@@ -93,7 +127,9 @@ articles:
         text: >-
           Bar by address: keeps new accounts and guests from being made from
           the account's known addresses; it never locks out an existing
-          account. As barring an account, with the address default.
+          account. Taken only by the jury pool, through a moderator of the
+          Compact. Always a sentence. Default: the address default. Contested
+          in court.
         enforcement: wall
         judges: { criterion: the Conduct Code, appeal: the court }
       - id: "2.6"

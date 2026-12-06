@@ -16,6 +16,21 @@ enactment:
     - docs/slates/society/separation-of-powers-slate.md § 7u, § 7v
     - MR !774
 articles:
+  - id: '0'
+    title: Institutions
+    provisions:
+    - id: '0.1'
+      text: The executive keeps every vote and its ballots. It opens a vote when it
+        is asked, closes it when it is ended, counts it at the close, and then destroys
+        the ballots.
+      enforcement: wall
+      deliberation:
+      - VoteLogic; votes / ballots
+    - id: '0.2'
+      text: Once a vote closes, anyone may read its totals.
+      enforcement: wall
+      deliberation:
+      - poll <#> — VoteApi.one
   - id: "1"
     title: Definitions
     provisions:

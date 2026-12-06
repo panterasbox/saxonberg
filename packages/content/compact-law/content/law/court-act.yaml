@@ -17,6 +17,33 @@ enactment:
     - docs/slates/society/moderation-slate.md § 14a
     - MR !774 (the court build)
 articles:
+  - id: '0'
+    title: Institutions
+    provisions:
+    - id: '0.1'
+      text: 'The executive keeps the court''s record. Until the Clerk of the Courts
+        is seated, the record keeps itself: it serves each case, copies its evidence,
+        opens and closes the jury poll, enters each plea and verdict, lapses each
+        case whose hold has ended, and gives every notice, each on the record.'
+      enforcement: wall
+      cites:
+      - constitution/V.5
+      deliberation:
+      - court.md — the clerk is automatic
+    - id: '0.2'
+      text: A single member of the jury pool decides a case, and the first decision
+        binds.
+      enforcement: wall
+      deliberation:
+      - CourtLogic.decide — no panel or quorum; closedRefusal
+    - id: '0.3'
+      text: A verdict takes effect in the moderation record at once; the executive
+        applies it.
+      enforcement: wall
+      cites:
+      - moderation/1.3
+      deliberation:
+      - entryFor writes the court row
   - id: "1"
     title: Definitions
     provisions:

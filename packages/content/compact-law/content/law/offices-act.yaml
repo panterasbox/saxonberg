@@ -20,6 +20,25 @@ enactment:
     - docs/subsystems/governance.md
     - front-page-sources D1–D11 (the Compact character)
 articles:
+  - id: '0'
+    title: Institutions
+    provisions:
+    - id: '0.1'
+      text: The executive keeps the roll of offices and their holders, and anyone
+        may read it.
+      enforcement: wall
+      deliberation:
+      - OfficeRegistry; office list
+    - id: '0.2'
+      text: Once the Constitution takes effect, the offices it creates are filled
+        and vacated as it provides, and every other office as the law provides.
+      cites:
+      - constitution/III.5
+      - constitution/IV.3
+      - constitution/IV.4
+      - constitution/V.5
+      state: uncodified — the law for filling the Schedule's offices after ratification
+        is not yet written; today only the founder seats them
   - id: "1"
     title: Definitions
     provisions:
@@ -36,8 +55,8 @@ articles:
       - id: "2"
         text: >-
           Only an account's Compact character may hold an office. A refusal to
-          seat another character never reveals which character is the
-          account's.
+          seat another character never reveals which characters belong to the
+          account.
         enforcement: wall
         deliberation: [CompactLogic.assignOfficeImpl — office-needs-compact-character; D10a]
       - id: "3"

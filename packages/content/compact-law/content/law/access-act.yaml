@@ -16,6 +16,30 @@ enactment:
     - docs/subsystems/call-security.md § Participant contracts
     - owner, 2026-11-05 — the wizard axis is TypeScript only
 articles:
+  - id: '0'
+    title: Institutions
+    provisions:
+    - id: '0.1'
+      text: The executive keeps the roll of wizards and of archwizards, and any member
+        may read it.
+      enforcement: wall
+      deliberation:
+      - wizards / archwizards groups; group show
+    - id: '0.2'
+      text: The executive records who wrote each piece of content and each saved template.
+        Code written straight to the source tree, and the author of each commit, are
+        not yet reliably recorded.
+      state: uncodified in part — write -s and CMS source writes record no author;
+        git publish credits the publisher
+      deliberation:
+      - authoring_events; GitLogic --author
+    - id: '0.3'
+      text: When one body would make another act, the other body's player is asked;
+        no answer is no.
+      cites:
+      - access-act/5.1
+      deliberation:
+      - PromptApi consent
   - id: "1"
     title: Definitions
     provisions:
@@ -78,7 +102,7 @@ articles:
           no other wizard.
         enforcement: wall
         cites: [offices-act/S.1]
-        state: "uncodified in part — an 'archwizards' group exists beside the PM's seat; who may write that group is unconfirmed"
+        state: "uncodified — archwizards other than the PM come only from the server's configuration at boot, a pen outside the polity; no act makes or unmakes one"
         deliberation: [AccessApi.setWizardMembership; AccessRegistry.holdsPrimeMinister; owner, 2026-12-06]
       - id: "3.4"
         text: >-
@@ -151,7 +175,8 @@ articles:
           A wizard whom a court finds to have written code to get around a pen
           they do not hold is unmade, may never be made a wizard again, and the
           code is struck. The court may also sentence them as the Moderation Act
-          allows.
+          allows. No unmade wizard may be a wizard or an archwizard again, by
+          any seat they hold.
         enforcement: witness
         judges: { criterion: the court's finding under 6.1, appeal: the court's own process }
         cites: [constitution/V.1, moderation/1.3]

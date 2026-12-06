@@ -17,6 +17,34 @@ enactment:
     - docs/subsystems/banking.md
     - docs/subsystems/credit.md § The one sentence, § The two lanes
 articles:
+  - id: '0'
+    title: Institutions
+    provisions:
+    - id: '0.1'
+      text: The executive keeps the ledger, which only the movements of this Act write.
+      enforcement: wall
+      deliberation:
+      - postTransaction the sole writer
+    - id: '0.2'
+      text: A member may read only their own accounts. A house's books are read by
+        its proprietor and appointing authority; the treasury's by the Minister of
+        Finance; the reserve's by the Governor.
+      enforcement: wall
+      deliberation:
+      - bank / bank statement via myAccountAt; house book; requiresFinanceMinister;
+        requiresGovernor
+    - id: '0.3'
+      text: A business is chartered to bank by whoever holds title to it; no office
+        charters banks.
+      enforcement: wall
+      deliberation:
+      - Business.charter — written with the business row
+    - id: '0.4'
+      text: A bank holds each depositor's money in the depositor's own account; it
+        is never the bank's, and a bank cannot spend it.
+      enforcement: wall
+      deliberation:
+      - banking.md — custodial banks
   - id: "1"
     title: The institutions
     provisions:
@@ -77,13 +105,17 @@ articles:
         text: >-
           Opening an account, depositing, and withdrawing your own money are
           free; a bank charges only for moving money and for conveniences, as
-          its Terms post. Money left alone never shrinks.
+          its Terms post. Money left alone never shrinks; a minimum balance
+          only limits what may be withdrawn, and never takes money.
         enforcement: wall
         deliberation: [Terms.ts fees default to 0; banking.md § Law compliance (Law 2)]
       - id: "2.5"
         text: >-
-          Coin passed from hand to hand is off every ledger and names no one.
-          A payment by card or transfer is recorded.
+          Coin is money held in hand. A withdrawal pays out a branch's coin
+          against the account, and a deposit turns coin back into a balance;
+          only the Central Bank's issue brings new coin into the world. Coin
+          passed from hand to hand is off every ledger and names no one; a
+          payment by card or transfer is recorded.
         enforcement: wall
         deliberation: [BankingApi.settle — cash arm vs credential arm]
   - id: "3"

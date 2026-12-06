@@ -18,6 +18,35 @@ enactment:
     - docs/subsystems/access.md § Nearest title decides
     - docs/slates/society/separation-of-powers-slate.md § 7l
 articles:
+  - id: '0'
+    title: Institutions
+    provisions:
+    - id: '0.1'
+      text: The executive keeps the parcel registry and the chattel registry, and
+        the chain of title of each. Only this Act's acts write them.
+      enforcement: wall
+      deliberation:
+      - ParcelRegistry; ChattelRegistry
+    - id: '0.2'
+      text: Title enters the world only through a pack's claim when it is installed,
+        or down from a holder who divides or conveys what it holds. An extent no one
+        has claimed stays held by no one.
+      enforcement: wall
+      deliberation:
+      - ParcelApi.grant at pack install; subdivide; transfer
+    - id: '0.3'
+      text: 'A parcel''s use is set when it is made: by the claim that grants it,
+        by the plat that divides it, or else taken from its parent. No office zones,
+        and no act yet changes the use of a parcel that exists.'
+      enforcement: wall
+      deliberation:
+      - ParcelRegistry.subdivide / grant; landUseOf
+    - id: '0.4'
+      text: A member may read the titles they hold. No act yet lets a member read
+        who holds another parcel, or a chain of title.
+      enforcement: wall
+      deliberation:
+      - title (own holdings); ParcelEvent.findByExtent has no reader
   - id: "1"
     title: Definitions
     provisions:
