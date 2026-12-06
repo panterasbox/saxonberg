@@ -32,7 +32,7 @@ import { readFileSync, existsSync } from 'fs';
 import {
   bootOwnedWorld,
   describeStop,
-  liveDatabaseRefusal,
+  databaseRefusal,
   listenerPid,
   stopWorldWithin,
   WIRE_PORT,
@@ -745,7 +745,7 @@ export async function purgeLitter(): Promise<PurgeReport | null> {
     console.log(`wire: purge skipped — ${SERVER_URL()} is not a test world this run owns`);
     return null;
   }
-  const refusal = liveDatabaseRefusal();
+  const refusal = databaseRefusal();
   if (refusal) throw new Error(refusal);
   const res = await postTestRoute('/auth/test-purge', {});
   const out = (await res.json()) as Partial<PurgeReport> & { error?: string };

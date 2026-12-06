@@ -1764,6 +1764,23 @@ record, queued behind any write of that record in flight, with the record read a
 no record carries the mixin. Gated `FromMixin(Mixins.Equanimity)`: its one caller is a shade handing its person's
 meter back to their stored body ([mind.md](./mind.md)), because a shade persists nothing and the body is not loaded.
 
+## Pitfalls
+
+### Read, modify and save one row from concurrent player acts with no lock
+> **ap** · reach `local:persistence` · guard `judgment` · caught `review` · live
+> **Rule:** When two player acts can read and rewrite the same Document row, serialize them (one in-process lock per row or per institution) or write atomically; never a bare read → await → save.
+
+**Don't** load a row, await other work (another Api, another row's write), then `save()` the whole row: the last
+save wins and the other act's change is silently lost, or two acts both see the old state and both write a
+consequence. **Do** run every act that rewrites the row through one lock on the logic singleton (a promise chain
+in a private field, re-reading the row inside the lock), or use an atomic keyed write (`saveMany` with a key) for
+append-shaped rows. Closing something twice must be a no-op that returns what the first close recorded.
+
+*Evidence:* court !774's finalize audit: a plea racing a verdict wrote two court rows on one act; a contest racing
+a verdict left the jury's vote open forever; two closes of a vote overwrote its totals with zeros, and a ballot
+cast as the vote closed was counted while the voter was told it was not. Fixed with a court-wide lock and a
+per-vote lock (`9ec680cd1a`).
+
 ## History — the persistence model (2026-11-24)
 
 `origin/master..HEAD` on `build/persistence-model` (MR !654). The spine
