@@ -1,9 +1,16 @@
-# The Harm Act — consent and the derivation of crime. Received law written by
-# the founder, in force since the code implemented it (AccountabilityEvent /
-# deriveBlame, AccountabilityLogic, CombatTerms + AttackController, the trap's
-# and the meal's producers, CombatLogic.mayDeliverToImpl). The platform
-# records harm; it does not forbid it. What a crime costs — a sentence, a
-# bounty, a dent in renown — is not built, and is not here. Census: § M.
+# The Harm Act — legibility of violence. Received law written by the founder,
+# in force since the code implemented it (CombatSanctuary + CombatVenue hooks,
+# CombatTerms + AttackController, AccountabilityEvent / deriveBlame, the
+# trap's and the meal's producers, CombatLogic.mayDeliverToImpl).
+#
+# ⭐ The owner, 2026-12-06: the platform stays as hands-off of player-versus-
+# player as it can. Whoever holds a place decides how violence goes there,
+# if at all; the platform offers a menu of reasonable options; and this Act
+# exists so that a player can always know what is allowed, and where, and
+# what was done. "A fight isn't just a fight": a hunt and a grudge are
+# different acts, and the record keeps them apart. (And see the 2026-11-17
+# stance: venues state their rules in content so everyone knows what to
+# expect where.) Census: § M.
 title: The Harm Act
 instrument: structural
 status: draft
@@ -15,106 +22,123 @@ enactment:
   deliberation:
     - docs/subsystems/accountability.md
     - docs/subsystems/combat.md § Terms & consent
+    - docs/subsystems/combat-hooks.md
     - docs/subsystems/ranged.md § The consent gate
+    - 'owner, 2026-12-06 — "this harm law is really just about making sure it''s all legible enough for players to know what''s allowed and where"'
 articles:
   - id: "0"
     title: Institutions
     provisions:
       - id: "0.1"
         text: >-
-          The executive keeps the record of harm: who harmed whom, on what
-          terms, and whether the one harmed consented. It records harm rather
-          than forbidding it. Whether a harm was a crime is decided from the
-          record each time it is read, never stored.
-        enforcement: wall
-        deliberation: [accountability_events — append-only; deriveBlame on read]
+          Whoever holds a place decides how violence goes there: whether a
+          fight may start, and what follows one. This Act sets no rule of its
+          own about fighting between members.
+        cites: [title-act/1.1]
+        deliberation: [owner, 2026-12-06 — creators decide PvP for themselves, if at all; owner, 2026-11-17 — venues state their rules in content]
       - id: "0.2"
         text: >-
-          A harm is recorded by what delivered it and knows its terms: a fight,
-          a trap a member set, or food a member made and another ate. Harm from
-          the world itself — weather, a hazard no member placed, a member's own
-          food — names no one and is no one's crime.
+          The platform offers every holder the same tools for it: a place that
+          refuses any fight from starting; a place that answers a fight — by
+          witnessing it, by its people stepping in, or by consequence; and the
+          terms on which a fight is fought.
         enforcement: wall
-        deliberation: [producers — combat, HazardMixin.noteHarmAccountability (placedBy only), Metabolic.noteMealAccountability (maker is somebody else)]
+        deliberation: [CombatSanctuary.combatSanctuaryRefusal (the lounge); CombatVenue hooks — onCombatOpened, first blood, resolved; CombatTerms]
       - id: "0.3"
         text: >-
-          Any member may read a body of people's record: the harms it has lost,
-          and the crimes it answers for. A member's own record of harm is read
-          by no member.
+          The executive keeps the record of harm: who harmed whom, on what
+          terms, and whether the one harmed consented. It records harm; it does
+          not forbid it.
+        enforcement: wall
+        deliberation: [accountability_events — append-only]
+      - id: "0.4"
+        text: >-
+          Any member may read a body of people's record: what it has lost, and
+          what it answers for. A member's own record of harm is read by no
+          member.
         enforcement: wall
         cites: [interpretation-act/5.1]
         state: "a gap: no reader shows a person the harms done to them or by them"
         deliberation: [AccountabilityApi.institutionRecordFor; chronicle <a body of people>]
   - id: "1"
-    title: Consent
+    title: Knowing the rules
     provisions:
       - id: "1.1"
         text: >-
-          A fight has terms: lethal or not, and when it stops — at first blood,
-          a yield, incapacitation, or death. Both sides agree to the terms
-          before it begins. A member's standing settings may agree for them in
-          advance; where the two sides' settings differ on whether it is lethal,
-          the one attacked is asked.
-        enforcement: wall
-        deliberation: [CombatTerms.reconcile; AttackController — conflict is only a lethality mismatch]
+          A place's rules on violence are knowable before a member acts there:
+          whether a fight may start, and what the place does about one.
+        state: "uncodified — a sanctuary says so only when a fight is refused, and a venue's answer is known only when it fires; no reading shows a place's rules beforehand"
+        deliberation: [owner, 2026-11-17 — "so everyone knows what to expect where"; owner, 2026-12-06 — legibility is the purpose of this Act]
       - id: "1.2"
         text: >-
-          Terms imposed on someone who could not or did not agree are recorded
-          as not consented.
+          A place that refuses a fight says why, in words, to the one who tried
+          to start it.
         enforcement: wall
-        deliberation: [AttackController — an NPC with no session: imposed, consented false; the ambush kill]
-      - id: "1.3"
+        deliberation: [combatSanctuaryRefusal returns player-readable prose]
+  - id: "2"
+    title: Terms and consent
+    provisions:
+      - id: "2.1"
         text: >-
-          No one consents to a trap. A harm from food is not consented to by
-          the one who ate it unless they made it.
+          A fight has terms: lethal or not, and when it stops — at first blood,
+          a yield, incapacitation, or death. A member's standing settings may
+          agree to terms in advance; where the two sides differ on whether it
+          is lethal, the one attacked is asked.
         enforcement: wall
-        deliberation: [a snare is never agreed to; the bad meal]
-      - id: "1.4"
+        deliberation: [CombatTerms.reconcile; AttackController — conflict is only a lethality mismatch]
+      - id: "2.2"
+        text: >-
+          Terms imposed on someone who could not or did not agree are recorded
+          as not consented. No one consents to a trap, or to food someone else
+          made.
+        enforcement: wall
+        deliberation: [AttackController — imposed on a session-less defender; the ambush kill; a snare is never agreed to; the bad meal]
+      - id: "2.3"
         text: >-
           A blow that would spread to others is refused before it lands unless
           every other sentient it would reach already stands under terms they
           consented to with the one striking.
         enforcement: wall
         judges: { criterion: consented terms with every sentient in the spread, appeal: none }
-        deliberation: [CombatLogic.mayDeliverToImpl — the splash consent gate]
-  - id: "2"
-    title: Crime
-    provisions:
-      - id: "2.1"
-        text: >-
-          A death is a crime when a sentient was killed under lethal terms they
-          did not consent to. Any other harm is a crime when the sentient
-          harmed did not consent to it. Harm to what is not sentient is no
-          crime.
-        enforcement: witness
-        judges: { criterion: the earliest death or harm on the record, its terms and consent, appeal: none — no sanction yet follows }
-        deliberation: [deriveBlame — earliest terminal row; death → lethal ∧ ¬consented ∧ sentient; harm → ¬consented ∧ sentient]
-      - id: "2.2"
-        text: >-
-          Because crime is decided on reading, a change to this Article
-          re-judges every harm already recorded, and rewrites none.
-        enforcement: wall
-        deliberation: ["re-legislating what counts as a crime re-scores history without rewriting a single row"]
+        deliberation: [CombatLogic.mayDeliverToImpl — a bystander never agreed to the fight]
   - id: "3"
-    title: Who answers
+    title: Reading the record
     provisions:
       - id: "3.1"
         text: >-
-          Every recorded harm names the person who did it and the person
-          harmed. It also names the body each was fielded by: the body of the
-          one harmed always, as its loss; the body of the one who did it only
-          when the harm was a crime.
+          A harm is recorded by what delivered it and knows its terms: a fight,
+          a trap a member set, or food a member made and another ate. Harm from
+          the world itself, or from a member's own food, names no one.
         enforcement: wall
-        deliberation: [killerFor crime-gated; victimFor never gated — blame vs loss]
+        deliberation: [producers — combat; HazardMixin (placedBy only); Metabolic (maker is somebody else)]
       - id: "3.2"
         text: >-
-          A crime done at another's recorded direction names the one who
-          directed it as well as the one who did it.
-        enforcement: wall
-        deliberation: [directedBy → commandResponsible]
+          The record reads a harm as a crime when the sentient harmed did not
+          consent — for a death, when they were killed under lethal terms they
+          did not consent to. This is how the record tells a hunt from a
+          grudge; what follows from it is for the place, and for the law that
+          later attaches a consequence.
+        enforcement: witness
+        judges: { criterion: the earliest death or harm on the record, its terms and consent, appeal: none — no consequence yet follows }
+        deliberation: [deriveBlame — death → lethal ∧ ¬consented ∧ sentient; harm → ¬consented ∧ sentient]
       - id: "3.3"
         text: >-
-          Harm inside a sandbox convicts no one and counts against no body.
+          The reading is made each time the record is read, so a change to it
+          re-reads every harm already recorded and rewrites none.
+        enforcement: wall
+        deliberation: ["re-legislating what counts as a crime re-scores history without rewriting a single row"]
+      - id: "3.4"
+        text: >-
+          Every recorded harm names the person who did it and the person
+          harmed, and the body each was fielded by: the body of the one harmed
+          always, as its loss; the body of the one who did it only when the
+          harm reads as a crime. A crime done at another's recorded direction
+          names the one who directed it too.
+        enforcement: wall
+        deliberation: [killerFor crime-gated; victimFor never gated; directedBy → commandResponsible]
+      - id: "3.5"
+        text: >-
+          Harm inside a sandbox reads as no one's crime and no body's loss.
         enforcement: wall
         cites: [record-act/4.1]
         deliberation: [circle-marked rows dropped]
