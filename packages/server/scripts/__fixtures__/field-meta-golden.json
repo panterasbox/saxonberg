@@ -3695,7 +3695,7 @@
     "stackIdentityFields": []
   },
   {
-    "file": "packages/server/src/mud/platform/idea/WikiNamespaceZone.ts",
+    "file": "packages/server/src/mud/platform/idea/zone/WikiNamespaceZone.ts",
     "index": 0,
     "className": "WikiNamespaceZone",
     "persistentFields": [
@@ -3902,7 +3902,7 @@
     "stackIdentityFields": []
   },
   {
-    "file": "packages/server/src/mud/platform/idea/place/CartesianZone.ts",
+    "file": "packages/server/src/mud/platform/idea/zone/CartesianZone.ts",
     "index": 0,
     "className": "CartesianZone",
     "persistentFields": [
@@ -3914,7 +3914,7 @@
     "stackIdentityFields": []
   },
   {
-    "file": "packages/server/src/mud/platform/idea/place/SphericalZone.ts",
+    "file": "packages/server/src/mud/platform/idea/zone/SphericalZone.ts",
     "index": 0,
     "className": "SphericalZone",
     "persistentFields": [

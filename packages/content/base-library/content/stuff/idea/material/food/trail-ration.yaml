@@ -3,7 +3,7 @@
 # burden. Eating a ration routes its carbs to satiation via the digestion
 # pool. The per-serving amount is declared here; the metabolism rates live on
 # the driver, not the food.
-class: /platform/idea/material/Food
+class: /platform/idea/material/SolidFood
 data:
   smells: [{ aroma: /base-library/aromas/smoke, strength: 30 }]
   name: trail ration

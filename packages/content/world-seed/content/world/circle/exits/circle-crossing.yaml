@@ -4,7 +4,6 @@ class: /system/transport/idea/IceCrossingExit
 data:
   media: [ground]
   wheelPassable: true
-  _conditional: true
   _crossesReach: circlemere:mere
   # A hand's margin over the mover: the young snow-ice bears
   # ~72 kg at noon on day 0 and ~93 kg on day 1, so a person is refused

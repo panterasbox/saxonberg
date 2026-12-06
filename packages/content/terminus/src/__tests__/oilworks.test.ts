@@ -69,7 +69,7 @@ describe('the oil works outfit', () => {
     expect(stock.data.stockLines).toEqual([
       { itemTemplatePath: '/trade/fuel/thing/lamp-oil-cask', par: 4 },
     ]);
-    expect(stock.data.prices).toEqual({});
+    expect(stock.data.prices ?? {}).toEqual({}); // the class's empty map
     expect(stock.data._materialPath).toBeTruthy(); // lint:mass
   });
 

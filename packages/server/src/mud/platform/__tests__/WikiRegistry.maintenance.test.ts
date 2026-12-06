@@ -12,7 +12,7 @@
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import WikiRegistry from '../idea/WikiRegistry';
-import WikiNamespaceZone from '../idea/WikiNamespaceZone';
+import WikiNamespaceZone from '../idea/zone/WikiNamespaceZone';
 import { PackApi } from '../../api/pack';
 import { TemplatePaths } from '../../lib/paths';
 import { Idea } from '../../lib/stuff/Idea';

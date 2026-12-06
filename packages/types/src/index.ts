@@ -66,7 +66,7 @@ export interface MessageFrame<T = unknown> {
     /**
      * Source amplitude in decibels for acoustic frames. Stamped by
      * `VocalMixin.{say,whisper,shout}` (60 / 30 / 90 by default) so
-     * the sound-propagation walk in `SoundModality.signalAt` can
+     * the sound-propagation walk in `HearingModality.signalAt` can
      * compute multi-room reach. Frames without `acousticDb` don't
      * propagate as sound; the senses substrate decides the reach
      * curve from the source level. ⭐ On a frame delivered by the

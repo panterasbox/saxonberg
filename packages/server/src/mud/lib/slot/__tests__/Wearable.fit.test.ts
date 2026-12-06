@@ -73,7 +73,7 @@ function body(opts: {
 
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  species.setBaseMass(opts.massKg);
+  species.setAdultMass(opts.massKg);
   species.setStature(opts.statureM);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/fit-${n}`);
 

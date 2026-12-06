@@ -11,7 +11,7 @@ data:
   appearance: soft, white, faintly glittering gypsum
   density: 2300
   specificHeat: 1090
-  thermalConductivity: 0.5
+  thermalConductivity: 1.3
   electricalConductivity: 1.0e-6
   waterAbsorptionCapacity: 3
   hardness: 20

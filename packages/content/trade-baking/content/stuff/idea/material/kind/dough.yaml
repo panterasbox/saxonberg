@@ -1,0 +1,14 @@
+# ⭐ The DOUGH kind — a bread dough, from levain to the proofed loaf (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 4 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/SolidFood
+data:
+  electricalConductivity: 0.01
+  nutrients: ["carb", "protein"]
+  smells: [{ aroma: /base-library/aromas/yeast/dough, strength: 100 }]
+  specificHeat: 2800
+  spoilActivationEnergy: 55000
+  waterAbsorptionCapacity: 5

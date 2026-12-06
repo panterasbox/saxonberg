@@ -20,7 +20,6 @@ data:
   # counter is deal and it weighs what a counter weighs.
   _materialPath: /stuff/idea/material/wood/pine
   mass: 60
-  discipline: scrum
   serverPositionKeys: [chandler]
   businessPath: /world/terminus/wharfside/chandlery/idea/outfit
   stockLines:

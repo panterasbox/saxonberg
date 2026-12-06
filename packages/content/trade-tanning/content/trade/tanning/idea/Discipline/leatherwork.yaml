@@ -27,8 +27,6 @@ data:
     pit will carry. It makes no more leather than the animal had; what it
     buys is leather that is worth cutting.
   requires: [recipe-knowledge]
-  specializes: []
   # ⭐ It sits beside the cloth trades rather than beneath them: a tanner
   # supplies a tailor, and both of them are reading a material by hand.
   synergizes: [textiles, tailoring]
-  conferrals: []

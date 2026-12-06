@@ -4,7 +4,7 @@
 # seed. Eating it routes the carbs to satiation AND the ptomaine dose
 # into the digestion pool, which absorbs into the burden over time —
 # leaving a window to `vomit` it before it absorbs.
-class: /platform/idea/material/Food
+class: /platform/idea/material/SolidFood
 data:
   smells: [{ aroma: /base-library/aromas/rot, strength: 100 }]
   name: spoiled ration

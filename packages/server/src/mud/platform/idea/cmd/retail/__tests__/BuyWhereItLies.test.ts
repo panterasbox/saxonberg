@@ -37,7 +37,6 @@ function putIn(): { stock: Stock; landing: Place; boat: Rowboat } {
   const stock = makeStuffAtPath(() => {
     const s = new Stock();
     s.setPrice(ROWBOAT, 160);
-    s.discipline = 'scrum';
     s.attendDurationMs = 0;
     s.staffingPolicy = 'self-service';
     s.serverPositionKeys = ['keeper'];

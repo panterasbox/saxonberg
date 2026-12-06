@@ -47,7 +47,6 @@ export interface ScalingRead {
 
 export function readScaling(): ScalingRead[] {
   const plans = new Map(bodyPlanRows().map((r) => [r.path, r]));
-  const planData = new Map(allRows().filter((r) => r.cls === '/platform/idea/species/BodyPlan').map((r) => [rowPathOf(r.file) ?? '', r.doc as Record<string, unknown>]));
   const out: ScalingRead[] = [];
   for (const row of allRows()) {
     if (row.cls !== '/platform/idea/species/Species') continue;
@@ -62,7 +61,8 @@ export function readScaling(): ScalingRead[] {
     const gaits = body.gaits();
     const inWater = d.habitat !== undefined || (gaits.length > 0 && gaits.every((g) => g === 'swim'));
     const air = body.breathing().filter((b) => b.medium === 'air');
-    const ecto = planData.get(planPath)?.thermalStrategy === 'ectotherm';
+    // ⭐ Physiology is the species' (idea-rows D10), inherited from its kind.
+    const ecto = d.thermalStrategy === 'ectotherm';
     const bone = boneShare > 0 ? Math.cbrt(mass) / boneShare : Infinity;
     const over: ScalingLimit[] = [];
     if (!inWater && bone > BONE_INDEX_MAX) over.push('bone');

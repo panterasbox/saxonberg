@@ -233,6 +233,47 @@ read it off this table and **say the cost in minutes before choosing**:
 4. **Write the call down in one line** — *"pre-existing, outside scope; fixing it costs a 15-min suite and a re-drive of
    steps 4–6 (~40 min) → deferred as #NNN."*
 
+### ⭐⭐ Merging master: an impact line, every time (2026-12-05)
+
+The owner: *"you say a master merge 'means x' but does it? are you even looking at the content that's being merged
+in? or what the tests being run actually do? and then how long it all takes on top of that?"* A merge of master is
+never a reflex re-run. At the moment you merge it (any phase), **look and write one line in the plan's ledger**:
+
+```
+master <old>..<new>: brings <files/areas, from `git diff --stat <merge>^1 <merge> -- . ':(exclude)docs' ':(exclude)*.md'`>
+  · drive/walk: <touched — which steps, why | untouched — the drive's flows don't go through it>
+  · suite: re-runs (fingerprinted) at the next suite moment, not now · cost: <min>
+```
+
+- **Read what the drive, walk and named tests actually exercise** — their verbs, the subsystems their steps read, the
+  harness — and compare. Untouched → the drive record stands (`/merge` § 1b makes the same call later; you have made it
+  first). Touched → re-drive **only the steps it touches**, once, batched with any pending fix.
+- **A harness-only change** (`packages/wire/src/**`, `tools/`) changes how a drive runs, not what it proves: re-boot,
+  don't re-drive.
+- **Merging master does not by itself mean waiting.** If the merge stales nothing, the next step proceeds.
+- Example (idea-rows): !786 brought `Carrying` full-hands and a `Contacts` leak; !788 the harness's database guard.
+  Neither touched a step of that drive. Both were treated as "re-drive after", which cost the wait the owner asked about.
+
+### ⭐⭐ The time ledger — in the plan, all the time (2026-12-05)
+
+The plan carries a **time-to-merge ledger**, kept current at every event (a wave lands, a check finishes, master
+moves, a defect is found), not when the owner asks:
+
+```
+## Time to merge (updated <time>)
+| remaining step | depends on | est. | basis |
+| drive run 5 (steps 7, 9, 11 + B2 1,4) | fixes in hand | 35 min | run 4 took 33 min |
+| walk | drive green | 15 min | … |
+| lint:family · suite | — | 10 · 45 min | this build's last runs |
+→ ≈ 1h45 to /merge-ready · risks: <what would add time, and how much>
+```
+
+- **Basis is measured, not guessed**: this build's own previous runs (the suite log's `NNm`, a drive's wall time), else
+  the table in *Fix, fix, fix*. An estimate with no basis says so.
+- **A delegated agent reports its timings**; when an agent overruns its estimate by half, say so and re-estimate then —
+  never let the owner discover it by asking twice.
+- Quote the ledger's bottom line whenever you report progress or the owner asks for an ETA.
+
 ### 4. The full suite — once
 
 `echo suite > .build-phase` first (the guard refuses it otherwise).

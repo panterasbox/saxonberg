@@ -1,15 +1,11 @@
 # Analgesia — pain dulled (clinical-medicine D10). Folk medicine anyone
 # can brew (willow tea), so NOT prescription-only. Scales the felt pain
 # and a conscious patient's strain on the table by 1 − relief.
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/toxin
 data:
   name: analgesia
   signature:
     - { kind: analgesia, relief: 0.6 }
-  progression:
-    law: burden
-  resolution:
-    by: time
   observableSigns: [easy, dull-eyed]
   toxinBehavior:
     toxinType: analgesia

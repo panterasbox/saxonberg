@@ -29,10 +29,18 @@ const CONDITION_CLASS = '/platform/idea/Condition';
 
 let shipped: Array<{ path: string; data: Record<string, unknown> }> | null = null;
 
-/** Every shipped platform condition row, read once per suite file. */
+type ConditionDoc = { abstract?: boolean; class?: string; extends?: string; data?: Record<string, unknown> };
+
+/**
+ * Every shipped platform condition row, read once per suite file — a row
+ * that names the class, or extends a kind that does (idea-rows: the
+ * `toxin` and `infection` kinds carry the progression and resolution their
+ * members no longer restate), with the kind's data handed down. Kinds
+ * themselves are skipped: nothing stands a kind up.
+ */
 function rows(): Array<{ path: string; data: Record<string, unknown> }> {
   if (shipped) return shipped;
-  const out: Array<{ path: string; data: Record<string, unknown> }> = [];
+  const docs = new Map<string, ConditionDoc>();
   const walk = (dir: string, prefix: string): void => {
     for (const entry of readdirSync(dir)) {
       const full = join(dir, entry);
@@ -41,12 +49,24 @@ function rows(): Array<{ path: string; data: Record<string, unknown> }> {
         continue;
       }
       if (!entry.endsWith('.yaml')) continue;
-      const doc = YAML.parse(readFileSync(full, 'utf8')) as { class?: string; data?: Record<string, unknown> };
-      if (doc?.class !== CONDITION_CLASS) continue;
-      out.push({ path: `/platform/idea/Condition/${prefix}${entry.slice(0, -'.yaml'.length)}`, data: doc.data ?? {} });
+      const doc = YAML.parse(readFileSync(full, 'utf8')) as ConditionDoc | null;
+      if (doc) docs.set(`/platform/idea/Condition/${prefix}${entry.slice(0, -'.yaml'.length)}`, doc);
     }
   };
   walk(ROOT, '');
+  const effective = (path: string): { cls?: string; data: Record<string, unknown> } => {
+    const doc = docs.get(path);
+    if (!doc) return { data: {} };
+    const parent = doc.extends ? effective(doc.extends) : { data: {} };
+    return { cls: doc.class ?? parent.cls, data: { ...parent.data, ...(doc.data ?? {}) } };
+  };
+  const out: Array<{ path: string; data: Record<string, unknown> }> = [];
+  for (const [path, doc] of docs) {
+    if (doc.abstract === true) continue;
+    const eff = effective(path);
+    if (eff.cls !== CONDITION_CLASS) continue;
+    out.push({ path, data: eff.data });
+  }
   shipped = out;
   return out;
 }

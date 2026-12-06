@@ -42,7 +42,7 @@ import Deposit, {
   type StructureReading,
 } from '../idea/Deposit';
 import type { MixinCtor } from './Strata';
-import CartesianZone from '@saxonberg/server/mud/platform/idea/place/CartesianZone';
+import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
 
 /** The mixin's marker, and the string `MixinApi.isActive` narrows on. */
 export const GROUND_QUERY_MIXIN = 'GroundQueryMixin';

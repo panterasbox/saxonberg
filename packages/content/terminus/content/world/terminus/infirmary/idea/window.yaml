@@ -12,7 +12,6 @@
 class: /platform/idea/Business
 data:
   name: "the blood window"
-  label: "the Goodkin window"
   appointingAuthority:
     kind: entity
     path: /world/terminus/infirmary/agent/registrar

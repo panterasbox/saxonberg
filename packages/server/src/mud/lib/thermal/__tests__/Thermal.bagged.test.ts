@@ -41,7 +41,7 @@ import Material from "../../material/Material";
 import Biome from "../../biome/Biome";
 import Icebox from "../../../platform/thing/Icebox";
 import Location from "../../place/Location";
-import CartesianZone from "../../../platform/idea/place/CartesianZone";
+import CartesianZone from "../../../platform/idea/zone/CartesianZone";
 import { Vessel } from "../../stuff/Vessel";
 import { Creature } from "../../creature/Creature";
 import { ThermalMixin } from "../Thermal";

@@ -329,7 +329,7 @@ describe('the impossible fit', () => {
 
     const species = makeStuff(() => new Species());
     species.setBodyPlan(plan);
-    species.setBaseMass(125);
+    species.setAdultMass(125);
     species.setStature(2.0);
     stampTemplatePathForTest(species, `/stuff/idea/species/test/refuse-${n}`);
 

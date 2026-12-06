@@ -45,7 +45,7 @@ import type { GroupRef } from '../../lib/social/GroupProvider';
 import type { ParcelOwner } from '../../lib/parcel/ParcelRecord';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { Zone } from '../../lib/zone/Zone';
-import FolderZone from './FolderZone';
+import FolderZone from './zone/FolderZone';
 import Avatar from '../../lib/character/Avatar';
 import { PlayerApi } from '../../api/player';
 

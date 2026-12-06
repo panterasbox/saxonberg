@@ -1,6 +1,6 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach } from 'vitest';
-import SphericalZone from '../../idea/place/SphericalZone';
+import SphericalZone from '../../idea/zone/SphericalZone';
 import SphericalLocation from '../SphericalLocation';
 import Exit from '../../../lib/boundary/Exit';
 import { makeStuff } from '../../../lib/security/__tests__/test-setup';

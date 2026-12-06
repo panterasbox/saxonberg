@@ -22,8 +22,9 @@
  *   what a thing measures, is made of, holds and costs)
  *   and `inherit: 'never'` fields are skipped. The count is LINES in such
  *   clusters, so a 26th field jacket raises it. A census-then-ratchet per
- *   branch: `agent`, `place` and `thing` are armed; `idea` is measured and
- *   printed until its own pass declares what is per-individual there.
+ *   branch: all four — `agent`, `place`, `thing` and `idea` — are armed
+ *   (idea-rows W8). A branch whose ceiling is `null` is measured and
+ *   printed only. Rows of {@link DEFINITION_CLASSES} are skipped whole.
  *
  * Modes:
  *
@@ -44,6 +45,7 @@ import { pathToFileURL } from "url";
 import YAML from "yaml";
 import {
   effectiveRow,
+  extendsAny,
   inheritanceIndex,
   ratchet,
   walkYamlFiles,
@@ -66,6 +68,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // where it is off shift (`presence: { offShift: here }`, a sixth row);
   // without it a seatless person is out of the story.
   agent: 68,
+  // 965 (idea-rows W1: −28): an empty list or map is a default now, so
+  // the counters' `serverPositionKeys: []` and `stockLines: []` and the
+  // like are dead lines, cut by --fix, and no longer count as pasted.
   // 993 (thing-rows finalize: −1, an electric light is wired in —
   // `fixedInPlace` is `ElectricLight`'s initializer, the shop light's line
   // dead). 994 (thing-rows W9, armed): 3,729 measured before the build. What a
@@ -76,9 +81,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   //   - `interiorBulk` 102 and `fixedInPlace` 71 — classes whose rows do
   //     not all agree (a `Locker` rack is movable, a `Mould` cone holds no
   //     bulk), so a class default would change a row nobody listed (C5c);
-  //   - `discipline` 68 — 41 are shopkeeping `Stock`'s `scrum`, with
-  //     `serverPositionKeys` 27 and `businessPath` 10: a counter kind is
-  //     the idea pass's (a counter is staffed by its business);
+  //   - `discipline` — the counters' 43 queue-order lines are GONE (the
+  //     idea pass deleted the unread field, G1: 965 → 924); what is left is
+  //     the skill a tool or recipe names; `businessPath` 10;
   //   - `gradeBand` 52, `open` 52 and `closure` 18, `on` 18 — a lid's
   //     state, a vessel's make and a grade are this one's, per row;
   //   - `constructionForm` 65 (woven 19, hide 15, bladed 14, knit 6, …) —
@@ -95,8 +100,46 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   //     the mixer bottles' `category`, the plant pots' slot — farming does
   //     not depend on the commons — and the like).
   // Itemized in row-composition-slate § What the thing-rows build left.
-  thing: 993,
-  idea: null,
+  thing: 924,
+  // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
+  // list became a default (W1, −149 with the thing branch's); the material
+  // and species classes took their true rows; kinds took the families
+  // (W4: 19 material kinds; W5: animal · plant · fungus and the species
+  // facts, toxin · infection; W7: crown-outfit, magic; W8: knowledge, and
+  // the family figures a kind's members mostly share — the wood's heat and
+  // ignition, a 40% spirit's ignition, the fired ceramic's figures, the bast
+  // fibers' decay, the fish's dull nose and dusk rhythm, how a toxin and an
+  // infection resolve); what an idea measures and links to became
+  // individual (D18, −1,024); readings, spells, locomotion modes and
+  // modalities are their own definitions (DEFINITION_CLASSES, −44). What
+  // is left, and why:
+  //   - the seven COUNTED constants, 1,025 — thermalConductivity 250,
+  //     specificHeat 227, electricalConductivity 138, toughness 126,
+  //     hardness 120, waterAbsorptionCapacity 93, spoilActivationEnergy 71:
+  //     substances that agree by measurement outside any family. Counted on
+  //     purpose (the requirements' ruling), so a placeholder pasted onto a
+  //     new substance is caught;
+  //   - `banksAt` 87 — each house names its bank (⚖ G2, 2026-12-05); a
+  //     realm-level house bank is banking.md's undesigned mechanism;
+  //   - `nutrients` 73 and `tastes` 30 — a food's makeup across families
+  //     (a juice, a soda and a syrup all `[water, sugar]`);
+  //   - animals' `circadianBand` 41, `diet` 25, `_bodyPlanPath` 15,
+  //     `sleepBout` 11, `olfactoryProfile` 9, `visionProfile` 8 — values that
+  //     cut ACROSS the kinds (a diurnal hog, a crepuscular orc), single
+  //     inheritance having chosen the kingdom-and-sleep family;
+  //   - combustion and decay figures outside a family (`autoignition` 24,
+  //     `heatOfCombustion` 24, `burning` 22, `degradation` 17,
+  //     `thermalExpansion` 17, `ashFraction` 15, `kinetics` 10);
+  //   - conditions' `resolution` 26 the kinds do not carry; exits'
+  //     `wheelPassable` 17 and `media` 10 (each way's own, X4);
+  //     `appointingAuthority` 16 (the testbed's committee houses);
+  //     `brokenTemplate` 12 (a path — never a default, P18);
+  //   - a tail of ~200 in clusters of 3–11 (`laysCoat`, `horizon`,
+  //     `zoneNaming`, `visibility`, `realm`, `shipRegister`, register and
+  //     warren lines, the `discipline`/`category` idea lines a global
+  //     individual field would hide on the thing branch).
+  // Itemized in row-composition-slate § What the idea-rows build left.
+  idea: 1735,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,
@@ -115,7 +158,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   //   - a trade-field tail of ~94 (`fields`, `oreRow`, `legumeFraction`,
   //     `groundSpot*`, `harbor`, `details`, …) no construction kind owns.
   // Itemized in row-composition-slate § What the place-rows build left.
-  place: 432,
+  // 429 (idea-rows W8: −3): `cellSize` is a zone's grid scale, a
+  // measurement (D18), and three water patch places state it.
+  place: 429,
 };
 
 
@@ -199,7 +244,267 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   "_vigor",
   "_maturity",
   "profile",
+  // a house's own call (idea-rows D14; employment.md): a default would make
+  // the call optional, and lint:menu-staff exists to force it — two houses
+  // that both call their rota agree by choice, not by family
+  "call",
+  // ⭐ the idea branch (idea-rows D18): what makes ONE idea this idea is its
+  // measurements and its links — two substances at the same density, two
+  // species that both live sixty years, two readings at the same eye
+  // ceiling agree by measurement, not because they share a parent.
+  // ⚠ The seven constants a placeholder gets copied in (specificHeat,
+  // thermalConductivity, electricalConductivity, hardness, toughness,
+  // waterAbsorptionCapacity, spoilActivationEnergy) are COUNTED on purpose
+  // (the requirements' ruling): a pasted figure stays visible. `category`
+  // is left out — the mixer bottles' `category` is a real thing family.
+  // materials — measured state points, amounts, pH, water activity
+  "appearance",
+  "formula",
+  "molarMass",
+  "composition",
+  "biologicalSource",
+  "density",
+  "meltingPoint",
+  "boilingPoint",
+  "latentHeatOfFusion",
+  "latentHeatOfVaporization",
+  "nutrientAmounts",
+  "toxicity",
+  "ph",
+  "waterActivity",
+  "servingKg",
+  "work",
+  "chillsTo",
+  "castTemplate",
+  "vapourMaterial",
+  // species — who this one is, how big, how long it lives, where
+  "binomial",
+  "commonNames",
+  "lifespanMin",
+  "lifespanMax",
+  "adultMass",
+  "stature",
+  "ageCurve",
+  "vitalProfile",
+  "habitat",
+  "habitatByStage",
+  "facultyProfile",
+  "handlingRange",
+  "biddability",
+  "smells",
+  "variants",
+  "development",
+  "body",
+  "phenology",
+  "breeding",
+  // conditions and body plans
+  "observableSigns",
+  "toxinBehavior",
+  "pathogenBehavior",
+  "modules",
+  "slots",
+  "baseMass",
+  "baseStature",
+  // the row-is-the-definition classes: readings, spells, locomotion modes,
+  // modalities — each row is its own definition, nothing is inherited
+  "speed",
+  "costMultiplier",
+  "noiseLevel",
+  "medium",
+  "bodyProfile",
+  "groundContact",
+  "refusals",
+  "modality",
+  "verb",
+  "noun",
+  "cost",
+  "castingProfile",
+  "targeting",
+  "durationSeconds",
+  "scope",
+  "eyeCeiling",
+  "instrument",
+  "instrumentNoun",
+  "subjectRequires",
+  // disciplines — the classification code and the graph's edges
+  "iscedf",
+  "specializes",
+  "requires",
+  "synergizes",
+  "conferrals",
+  // zones and localities — a grid's scale and a realm's geography are
+  // measurements (also the water pack's three patch places: −3 place lines,
+  // a measurement, not a family hidden)
+  "cellSize",
+  "elevation",
+  "latitude",
+  "continentality",
+  "climateOffsetK",
+  "_reach",
+  "_catchmentKm2",
+  "_position",
+  "_radiusM",
+  "_governmentKey",
+  // institutions and waters — a house's shares, seats and owner; where a
+  // water sits; a ship's speed; an exit's own lines
+  "capTable",
+  "positions",
+  "rosterSlots",
+  "owner",
+  "site",
+  "water",
+  "bed",
+  "basin",
+  "speedKn",
+  "messageIn",
+  "messageOut",
 ]);
+
+/**
+ * ⭐⭐ Who reads rows RAW (idea-rows D2.3). A catalogue that reads a row's
+ * `data:` straight off the template table never sees a class initializer,
+ * so a line arm D calls an "engine default" is NOT dead for it unless the
+ * reader applies that default itself — the discipline catalogue lost 87
+ * of 100 disciplines that way (!782).
+ *
+ * One entry per raw reader: the classes whose rows it reads (a row whose
+ * effective class is, or extends, one of them), the fields it reads
+ * (`"all"`: it reads its class's data wholesale, so a field added later is
+ * read too) and the fields it is PINNED to answer the same for absent and
+ * for the default (a test beside the reader, or a guard that treats the
+ * two alike). Arm D reports reason `default` on such a row only for a
+ * field every one of its readers either does not read or applies.
+ *
+ * ⚠ The gate carries this knowledge; no kernel declaration feeds it (a
+ * linter carries its own knowledge). `lint:template-scans` gives every
+ * table scan a verdict, and every `raw` verdict must name a reader here —
+ * so a new raw catalogue cannot land without saying what it applies.
+ */
+export interface RawReader {
+  /** Repo-relative source file of the reader. */
+  reader: string;
+  /** Class paths whose rows it reads raw; `"*"` = any row it meets. */
+  classes: readonly string[];
+  /** The fields it reads, or `"all"` (its class's data wholesale). */
+  reads: "all" | readonly string[];
+  /** The fields for which it answers absent exactly as the default. */
+  applies: readonly string[];
+}
+
+export const RAW_READERS: readonly RawReader[] = [
+  {
+    // !782: `channel` defaults to skill; lists go through `stringArray`; an
+    // empty `label` falls back to the key exactly as an absent one.
+    reader: "packages/server/src/mud/platform/idea/DisciplineCatalogue.ts",
+    classes: ["/platform/idea/Discipline"],
+    reads: "all",
+    applies: ["key", "channel", "label", "description", "iscedf", "requires", "specializes", "synergizes", "conferrals", "stock"],
+  },
+  {
+    // `targeting` falls back to `none`, the class's initializer (pinned by
+    // SpellCatalogue.defaults.test.ts).
+    reader: "packages/server/src/mud/platform/idea/SpellCatalogue.ts",
+    classes: ["/platform/idea/magic/Spell"],
+    reads: "all",
+    applies: ["targeting", "keywords", "description", "name"],
+  },
+  {
+    reader: "packages/server/src/mud/platform/idea/CorpoCatalogue.ts",
+    classes: ["/platform/idea/corpo/Corpo"],
+    reads: "all",
+    applies: ["key", "label", "sector", "ethos", "aesthetic", "temperament", "description", "rivals"],
+  },
+  {
+    reader: "packages/server/src/mud/platform/idea/CorpoCatalogue.ts",
+    classes: ["/platform/idea/corpo/Brand"],
+    reads: "all",
+    applies: ["key", "name", "owner", "government", "category", "positioning", "descriptor"],
+  },
+  {
+    reader: "packages/server/src/mud/platform/idea/GovernmentCatalogue.ts",
+    classes: ["/platform/idea/Government"],
+    reads: "all",
+    applies: ["key", "name", "description", "charter", "treasury", "departments", "seats", "shipRegister", "standards"],
+  },
+  {
+    // ⚠ Not `name`: an empty name is kept as '' where an absent one is the key.
+    reader: "packages/content/transport/src/idea/LaneCatalogue.ts",
+    classes: ["/system/transport/idea/Lane"],
+    reads: "all",
+    applies: ["key", "mode", "edges", "stops", "seeds", "operator"],
+  },
+  {
+    // An empty or absent stop list both mean "stops everywhere it passes".
+    reader: "packages/content/transport/src/idea/LaneCatalogue.ts",
+    classes: ["/system/transport/idea/ServiceRoute"],
+    reads: "all",
+    applies: ["key", "laneKey", "nodes", "stops"],
+  },
+  {
+    // ⚠ Not `nodes` (absent = not a feeder at all) nor `name`.
+    reader: "packages/content/energy/src/idea/GridCatalogue.ts",
+    classes: ["/system/energy/idea/Feeder"],
+    reads: "all",
+    applies: ["key", "sources", "branchesFrom"],
+  },
+  {
+    reader: "packages/content/water/src/idea/WatercourseCatalogue.ts",
+    classes: ["/system/water/idea/Watercourse"],
+    reads: "all",
+    applies: [],
+  },
+  {
+    reader: "packages/content/water/src/idea/WatercourseCatalogue.ts",
+    classes: ["/platform/idea/Locality"],
+    reads: ["_reach", "_catchmentKm2"],
+    applies: ["_reach", "_catchmentKm2"],
+  },
+  {
+    reader: "packages/content/water/src/idea/WatercourseCatalogue.ts",
+    classes: ["/system/water/thing/Conduit", "/system/water/thing/Gate"],
+    reads: ["at", "capacityM3S", "controlKind", "cut", "direction", "dischargeKind", "dischargeLoadPerSecond", "headM", "on", "open", "opening", "passFraction", "reachRef"],
+    applies: [],
+  },
+  {
+    reader: "packages/content/water/src/idea/WatercourseCatalogue.ts",
+    classes: ["*"],
+    reads: ["ends", "frameSite", "river"],
+    applies: [],
+  },
+  {
+    // The projection reads authored content, never live objects: every row
+    // for its attachments, each exit KIND row by path for its edge facts.
+    // Its list reads are `Array.isArray`-guarded and its exit flags read
+    // `=== true`, so absent and empty answer alike for those.
+    reader: "packages/server/src/mud/platform/idea/LocationGraphRegistry.ts",
+    classes: ["*"],
+    reads: [
+      "_address", "berth", "boardLabel", "buildings", "coords", "defaultCapacity", "destination",
+      "directionality", "elevation", "entrance", "exits", "expanse", "extent", "focus", "heightM", "institution",
+      "landmark", "line", "operatingLocations", "parentExtent", "plan", "position", "rosterSlots", "routes",
+      "seatIn", "showsLight", "warren", "props", "cast", "media", "wheelPassable", "conditional",
+    ],
+    applies: ["operatingLocations", "rosterSlots", "buildings", "routes", "props", "cast", "media", "conditional"],
+  },
+];
+
+/**
+ * Whether a raw reader would read `field` off a row of `classPath` as
+ * something other than the default — so the line stating the default is
+ * not dead.
+ */
+export function rawReaderNeeds(
+  classPath: string,
+  field: string,
+  readers: readonly RawReader[] = RAW_READERS,
+): RawReader | null {
+  for (const r of readers) {
+    const reads = r.reads === "all" || r.reads.includes(field);
+    if (!reads || r.applies.includes(field)) continue;
+    if (r.classes.includes("*") || extendsAny(classPath, r.classes)) return r;
+  }
+  return null;
+}
 
 /** The three ways a line can be dead. */
 export type DeadReason = "class" | "inherited" | "default";
@@ -364,7 +669,9 @@ export function deadLines(idx: InheritanceIndex): DeadLine[] {
       if (
         rule?.default !== undefined &&
         !(key in without) &&
-        canon(own[key]) === canon(rule.default)
+        canon(own[key]) === canon(rule.default) &&
+        // …unless a raw reader reads the line and does not apply the default.
+        !(eff.class && rawReaderNeeds(eff.class, key))
       ) {
         out.push({
           row: path,
@@ -379,6 +686,35 @@ export function deadLines(idx: InheritanceIndex): DeadLine[] {
   return out;
 }
 
+/**
+ * ⭐ The classes whose every row IS its own definition (idea-rows D18; the
+ * requirements: *"readings, spells, locomotion modes, modalities — each row
+ * is its own definition; their fields are per-individual, and nothing is
+ * inherited"*). Two readings that both exercise `awareness`, two modes at
+ * the same noise level, agree because each was defined that way — never
+ * because a parent is missing — so arm P skips their rows entirely. Arm D
+ * still reads them (a restated default is still dead). A class list, not a
+ * field list: `discipline`, `scope` and `medium` name family fields on
+ * other branches, so naming them individual would hide those families.
+ */
+export const DEFINITION_CLASSES: readonly string[] = [
+  "/lib/instrument/Reading",
+  "/platform/idea/magic/Spell",
+  "/platform/idea/LocomotionMode",
+  "/lib/perception/Modality",
+];
+
+const definitionCache = new Map<string, boolean>();
+function isDefinitionClass(cls: string | null): boolean {
+  if (!cls) return false;
+  let hit = definitionCache.get(cls);
+  if (hit === undefined) {
+    hit = extendsAny(cls, DEFINITION_CLASSES);
+    definitionCache.set(cls, hit);
+  }
+  return hit;
+}
+
 /** Every arm-P cluster: one own-stated value on 3+ rows of one branch. */
 export function pastedClusters(idx: InheritanceIndex): PastedCluster[] {
   const groups = new Map<string, PastedCluster>();
@@ -386,6 +722,7 @@ export function pastedClusters(idx: InheritanceIndex): PastedCluster[] {
   for (const [path, row] of idx.rows) {
     const eff = effectiveRow(path, idx.rows, idx.rules);
     if (eff.error) continue;
+    if (isDefinitionClass(eff.class)) continue;
     const branch = branchOf(eff.class);
     const rules = eff.class ? idx.rules(eff.class) : new Map();
     for (const [field, value] of Object.entries(ownData(row.raw))) {

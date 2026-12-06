@@ -126,7 +126,7 @@ describe('Species size — own, else the plan, else zero', () => {
 
     const species = makeStuff(() => new Species());
     species.setBodyPlan(bodyPlan);
-    if (own.baseMass !== undefined) species.setBaseMass(own.baseMass);
+    if (own.baseMass !== undefined) species.setAdultMass(own.baseMass);
     if (own.stature !== undefined) species.setStature(own.stature);
     stampTemplatePathForTest(species, `/stuff/idea/species/test/sized-${n}`);
 
@@ -157,7 +157,7 @@ describe('Species size — own, else the plan, else zero', () => {
     expect(creature.getMass().rawValue()).toBe(125);
   });
 
-  it("⚠⚠ Species.baseMass drives mass again when no adultMass is authored", () => {
+  it("⚠⚠ the species' mass drives the body, never the plan's, when the species states one", () => {
     /*
      * ⚠⚠ **This assertion was inverted, and the inversion shipped a real
      * bug for every player character in the game.**
@@ -184,8 +184,8 @@ describe('Species size — own, else the plan, else zero', () => {
      * now `Species.getBaseMass()` — *own, else the plan's* — instead of
      * reaching past the species straight to the plan.
      *
-     * ⓘ Two fields still describe one fact. Collapsing them is the
-     * follow-up; this restores the behaviour in the meantime.
+     * ⓘ idea-rows D9 collapsed the two fields: `adultMass` is the one
+     * species figure, and `getBaseMass()` reads it before the plan.
      */
     const { species, creature } = sized(
       { baseMass: 125, stature: 2.0 },
@@ -222,7 +222,6 @@ describe('Species size — own, else the plan, else zero', () => {
 
   it("both setters refuse negative / non-finite values", () => {
     const { species } = sized({});
-    expect(() => species.setBaseMass(-1)).toThrow(RangeError);
     expect(() => species.setStature(Number.NaN)).toThrow(RangeError);
     const plan = makeStuff(() => new BodyPlan());
     expect(() => plan.setBaseStature(-0.5)).toThrow(RangeError);

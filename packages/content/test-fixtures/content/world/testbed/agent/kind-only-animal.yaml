@@ -4,7 +4,7 @@
 # Placed nowhere; a drive clones it. ⚠ TEST-ONLY.
 extends: /stuff/agent/animal
 data:
-  _speciesPath: /stuff/idea/species/hog
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus
   keywords: [hog, boar, animal]
   shortDescription: bristly hog
   longDescription: >-

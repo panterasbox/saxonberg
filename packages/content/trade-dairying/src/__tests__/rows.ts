@@ -42,11 +42,19 @@ export function rowFile(path: string): string | null {
   return null;
 }
 
-/** A row's parsed `{ class, data }`. */
+/**
+ * A row's parsed `{ class, data }`, as the game reads it: a row that
+ * `extends:` a kind (the `dairy` and `animal-fat` kinds — idea-rows W4)
+ * takes the kind's class and lines under its own (a shallow merge; no dairy
+ * field merges by key).
+ */
 export function readRow(path: string): { class: string; data: Record<string, unknown> } {
   const f = rowFile(path);
   if (!f) throw new Error(`no row on disk for ${path}`);
-  return YAML.parse(readFileSync(f, 'utf8'));
+  const own = YAML.parse(readFileSync(f, 'utf8')) as { class?: string; extends?: string; data?: Record<string, unknown> };
+  if (typeof own.extends !== 'string') return own as { class: string; data: Record<string, unknown> };
+  const parent = readRow(own.extends);
+  return { class: own.class ?? parent.class, data: { ...parent.data, ...(own.data ?? {}) } };
 }
 
 /** Hydrate an idea row (material / profile / schedule) at its path. */
@@ -70,7 +78,10 @@ export async function hydrate<T extends Stuff>(path: string): Promise<T> {
   // the setter reads from the store, and since the material decomposition
   // every dairy row's kind composes Odor (a ConsumableMaterial row's smell
   // used to be dropped silently). The smell is the senses suite's to prove.
-  const { composition: _c, electricalConductivity: _e, smells: _s, burning: _b, ...data } = row.data;
+  // Nor is butter's `latentHeatOfFusion` (idea-rows F2): its `J/kg`
+  // marshaller is not among the v1 units this harness installs, and no
+  // dairy test here sets or melts butter.
+  const { composition: _c, electricalConductivity: _e, smells: _s, burning: _b, latentHeatOfFusion: _l, ...data } = row.data;
   await makeStuff(() => new TemplateApplier()).apply(s, data, { mode: 'mint' });
   return s;
 }

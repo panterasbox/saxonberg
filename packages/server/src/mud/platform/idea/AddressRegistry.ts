@@ -200,7 +200,7 @@ export default class AddressRegistry extends AddressRegistryBase {
     this.named.clear();
     const templates = (await Promise.all(ADDRESS_ROSTER.map((p) => Template.findDescendants(p)))).flat();
     for (const t of templates) {
-      if (t.class !== LOCALITY_CLASS) continue;
+      if (t.abstract === true || t.class !== LOCALITY_CLASS) continue; // a kind is never stood up (idea-rows D2.1)
       const loc = await StuffApi.singleton<Locality>(t.path);
       const addr = loc.getAddress();
       if (addr.length > 0) this.coverage.insert(addr, loc);

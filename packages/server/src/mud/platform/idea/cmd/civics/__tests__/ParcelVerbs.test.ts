@@ -26,7 +26,7 @@ import {
 import type { MqlOneResult } from "../../../../../api/mql";
 import { CommandDefinition } from "../../../../../lib/command/CommandDefinition";
 import Place from "../../../../../lib/stuff/Place";
-import FolderZone from "../../../FolderZone";
+import FolderZone from "../../../zone/FolderZone";
 import { ParcelRecord, type ParcelOwner } from "../../../../../lib/parcel/ParcelRecord";
 import { Stuff } from "../../../../../lib/stuff/Stuff";
 import { ExecutionContextApi } from "../../../../../api/execution-context";
@@ -143,7 +143,7 @@ describe("TitleSubdivideController", () => {
 
     expect(TemplateApi.saveTemplate).toHaveBeenCalledWith(
       "/world/lounge/east-wing",
-      { class: "/platform/idea/FolderZone", data: { name: "East Wing" } },
+      { class: "/platform/idea/zone/FolderZone", data: { name: "East Wing" } },
     );
     expect(subdivide).toHaveBeenCalledWith(
       "/world/lounge/east-wing",

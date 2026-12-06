@@ -6,7 +6,7 @@
 # government of the water she lies in — is read where she lies.
 # ⭐ A ship's rooms are never the quay's zone: her way aboard crosses into
 # somewhere else. Nothing stands in this row's own instance.
-class: /platform/idea/place/MintedZone
+class: /platform/idea/zone/MintedZone
 data:
   name: a smack
   cellSize: 3.0

@@ -11,12 +11,12 @@ data:
   name: alum
   keywords: [alum]
   appearance: clear white alum crystals
-  density: 1750
+  density: 1725
   thermalConductivity: 0.3
   hardness: 2
   toughness: 1
-  specificHeat: 900
-  electricalConductivity: 1.0e-4
+  specificHeat: 1460
+  electricalConductivity: 1.0e-10
   waterAbsorptionCapacity: 5
   tags: ['mordant', 'mineral', 'brightening']
   formula: "KAl(SO4)2"

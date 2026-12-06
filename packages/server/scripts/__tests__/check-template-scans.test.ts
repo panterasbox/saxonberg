@@ -25,6 +25,20 @@ describe('the ratchet', () => {
   it('every allowance carries a reason', () => {
     for (const e of ALLOWLIST) expect(e.reason.length).toBeGreaterThan(0);
   });
+
+  it('⭐ a raw reader the row gate does not know fails (idea-rows D2.3)', () => {
+    const file = 'packages/server/src/mud/platform/idea/NewCatalogue.ts';
+    const problems = check(
+      [{ file, line: 1, method: 'findByClass' }],
+      [{ file, count: 1, reads: 'raw', reason: 'a dictionary' }],
+    );
+    expect(problems.some((p) => /RAW_READERS does not name it/.test(p))).toBe(true);
+    const ok = check(
+      [{ file, line: 1, method: 'findByClass' }],
+      [{ file, count: 1, reads: 'hydrated', reason: 'a dictionary' }],
+    );
+    expect(ok).toEqual([]);
+  });
 });
 
 describe('a positive fixture', () => {
@@ -53,7 +67,7 @@ describe('a positive fixture', () => {
   });
 
   it('refuses a stale allowance', () => {
-    const problems = check(sitesIn([file], dir), [{ file: 'Asker.ts', count: 3, reason: 'r' }]);
+    const problems = check(sitesIn([file], dir), [{ file: 'Asker.ts', count: 3, reads: 'tooling', reason: 'r' }]);
     expect(problems[0]).toContain('lower the ALLOWLIST entry');
   });
 });

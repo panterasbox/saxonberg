@@ -3,7 +3,7 @@ import { describe, it, expect, afterEach , beforeEach } from 'vitest';
 import Window from '../thing/Window';
 import { Boundary } from '../../lib/boundary/Boundary';
 import Location from '../../lib/place/Location';
-import CartesianZone from '../idea/place/CartesianZone';
+import CartesianZone from '../idea/zone/CartesianZone';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
 import { ProxyApi } from '../../api/proxy';

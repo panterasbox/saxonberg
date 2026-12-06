@@ -14,17 +14,16 @@
  * ⭐⭐ **Material decomposition (2026-11).** This class holds only what
  * every material has. Everything else is a CAPABILITY — a mixin named for
  * the substance's physics (`CombustionMixin`, `FusionMixin`,
- * `EdibilityMixin`, … in this folder) — and a material's CLASS is its KIND,
- * what the substance is: `Metal`, `Stone`, `Food`, `Wood`
+ * `EdibilityMixin`, … in this folder) — and a material's CLASS is what the substance is: `ElementalMetal`, `Stone`, `Food`, `Wood`
  * (`platform/idea/material/`, above the abstract `Mineral`/`Organic`/
- * `Plant`/`Animal` here). A kind composes the capabilities its members
+ * `Plant`/`Animal`/`Metal` here). A material class composes the capabilities its members
  * physically share; an exception is a one-step child. Chemical identity
  * (`ElementMixin` · `CompoundMixin` · `MixtureMixin`) is exclusive and
- * rides the kind too.
+ * rides the class too.
  *
- * ⛔ **Consumers depend on capabilities, never on kinds**: ask
+ * ⛔ **Consumers depend on capabilities, never on material classes**: ask
  * `MixinApi.hasFusion(m)` before reading a melting point, never whether it
- * is a `Metal` (`lint:material-kinds`). A material that lacks a capability
+ * is an `ElementalMetal` (`lint:material-classes`). A material that lacks a capability
  * simply does not have it — there is no "not applicable" value.
  *
   * Singleton-by-templatePath: every `/stuff/idea/material/<...>` template resolves
@@ -60,8 +59,8 @@ export type { ElementChemistry } from './Compound';
  * ⭐⭐ The base keeps only what EVERY material has (material decomposition
  * W2b): name, appearance, tags, density, the thermal and electrical
  * constants, and what it washes as. Every other property is a capability a
- * kind composes; nothing may be "just a material", so no row names this
- * class — it names its kind.
+ * material class composes; nothing may be "just a material", so no row names this
+ * class — it names its material class.
  */
 export default class Material extends SingletonMixin(
 // ⭐⭐ **NOT `PropertiedMixin`, and it was here until the base-class

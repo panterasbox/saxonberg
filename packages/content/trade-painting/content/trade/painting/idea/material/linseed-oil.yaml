@@ -2,7 +2,7 @@
 # an oil that, spread thin, takes the AIR into itself and sets to a tough
 # skin over a day or so (paint D4). It warms as it does — the heat that
 # sets a heap of oily rags alight. The binder of every oil paint.
-class: /platform/idea/material/CoatingOil
+class: /platform/idea/material/Finish
 data:
   smells: [{ aroma: /base-library/aromas/oil/linseed, strength: 200 }]
   burning: [{ aroma: /base-library/aromas/smoke/oil-smoke, strength: 800 }]

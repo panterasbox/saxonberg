@@ -22,7 +22,7 @@ import { ExecutionContextApi } from '../../../../api/execution-context';
 import { WorldClockApi } from '../../../../api/worldclock';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
 import { Quantity } from '../../../../lib/quantity';
-import Metal from '../../material/Metal';
+import Metal from '../../../../lib/material/Metal';
 import Scrap from '../../../thing/Scrap';
 import Firebox from '../../../thing/Firebox';
 import Tool from '../../../thing/Tool';

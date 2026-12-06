@@ -88,7 +88,7 @@ function addNote(into: Notes, aroma: string, ou: number, maker?: string): void {
  */
 /**
  * ⭐ One copy, on `AtmosphericMixin`. This helper was
- * character-for-character identical in `SoundModality` and
+ * character-for-character identical in `HearingModality` and
  * `AudienceGather`; see the method for the v1 limitation it carries
  * (an inherited vacuum does not block — only an authored one does).
  */
@@ -101,7 +101,7 @@ function atmosphereBlocks(loc: Stuff & Container): boolean {
  * them: ways with a boundary (d), then open ways (e).
  *
  * ⚠⚠ This leg list was **character-for-character identical** to
- * `SoundModality`'s, and the two walks STILL differ — smell's
+ * `HearingModality`'s, and the two walks STILL differ — smell's
  * `finalize` picks a dominant identity by argmax with a strict `>`,
  * so ties go to **walk order**. That is exactly why the skeleton is
  * shared and the accumulators are not: the duplication was in the

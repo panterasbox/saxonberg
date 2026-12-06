@@ -4,7 +4,7 @@
 # leaf-habit axis (`coldStopK`) is where that becomes a number. In the
 # vocabulary for the wood it yields (the garden bed is made of it); no
 # venue stands it yet.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/plant
 data:
   binomial: Pinus sylvestris
   commonNames: ["pine", "Scots pine"]
@@ -16,14 +16,4 @@ data:
   body:
     add:
       - { module: /trade/forestry/body-modules/sapwood-pine, as: [body.sapwood] }
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
-  _parentCladePath: /stuff/idea/species/plantae
-  # The LIVING organism's material; the wood is the material row's fact
-  # (`/stuff/idea/material/wood/pine` → `biologicalSource` → this row).
-  _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: monoecious
-  reproductiveMode: sexual
   lifespanMax: 300
-  circadianBand: aperiodic
-  diet: photosynthesis

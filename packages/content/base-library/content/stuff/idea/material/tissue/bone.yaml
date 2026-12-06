@@ -3,7 +3,7 @@
 # real Quantity fields, authored bare + marshalled. (The combat
 # material-response — `resistance.<type>` — is deferred until the
 # mechanism-of-injury system lands and can model it honestly.)
-class: /platform/idea/material/HideHorn
+class: /platform/idea/material/StructuralTissue
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.01 }, mold: { perYear: 0.02 } }

@@ -17,7 +17,7 @@
  *
  * The exchange that reads both is the wall's (`FacedMixin.exchangeWith`):
  * the outermost layer of the inside face decides what meets the contents.
- * A consumer narrows with `MixinApi.hasExtraction(m)` and never on a kind.
+ * A consumer narrows with `MixinApi.hasExtraction(m)` and never on a material class.
  */
 
 import type { FieldMeta, MixinConstructor } from '../mixin';

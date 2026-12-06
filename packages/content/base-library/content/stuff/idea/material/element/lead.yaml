@@ -13,7 +13,7 @@
 # people casting shot in a closed room has the machinery to make that
 # matter. Soft (hardness 38) and not much use for anything you would hit
 # with.
-class: /platform/idea/material/ToxicMetal
+class: /platform/idea/material/ElementalMetal
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { corrosion: { perYear: 0.004, product: white crust } }

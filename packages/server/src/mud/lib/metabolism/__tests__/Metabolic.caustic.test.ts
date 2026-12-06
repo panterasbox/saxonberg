@@ -1,6 +1,6 @@
 /**
  * ⭐ A caustic burns on the way down — and is never a meal (material
- * decomposition, requirements drive step 7). Lye is a `Lye`: it composes
+ * decomposition, requirements drive step 7). Lye is an `Alkali`: it composes
  * Acidity (a corrosion list) and no Edibility, so swallowing it reaches the
  * corrosion seam and feeds nothing.
  */
@@ -8,20 +8,20 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { Creature } from "../../creature/Creature";
-import Lye from "../../../platform/idea/material/Lye";
+import Alkali from "../../../platform/idea/material/Alkali";
 import Food from "../../../platform/idea/material/Food";
 import { Quantity } from "../../quantity";
 import { StuffApi } from "../../../api/stuff";
 import { MixinApi } from "../../../api/mixin";
 import { makeStuff } from "../../security/__tests__/test-setup";
 
-function lye(): Lye {
+function lye(): Alkali {
   return makeStuff(() => {
-    const m = new Lye();
+    const m = new Alkali();
     m.setName("lye");
     m.setCorrosiveTo(["protein", "tissue"]);
     return m;
-  }) as unknown as Lye;
+  }) as unknown as Alkali;
 }
 
 describe("swallowing lye", () => {

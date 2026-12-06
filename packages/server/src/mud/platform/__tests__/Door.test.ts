@@ -2,7 +2,7 @@ import "../../../test-bootstrap";
 import { describe, it, expect, afterEach , beforeEach } from 'vitest';
 import Door from '../thing/Door';
 import Exit from '../../lib/boundary/Exit';
-import CartesianZone from '../idea/place/CartesianZone';
+import CartesianZone from '../idea/zone/CartesianZone';
 import Location from '../../lib/place/Location';
 import { MixinApi } from '../../api/mixin';
 import { Mixins } from '../../lib/mixin';

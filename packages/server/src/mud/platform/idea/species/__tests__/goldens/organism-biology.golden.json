@@ -4562,26 +4562,6 @@
         }
       ]
     },
-    "/stuff/idea/species/hog": {
-      "liveKg": 100,
-      "lines": [
-        {
-          "row": "/stuff/thing/items/stew-meat",
-          "units": 6,
-          "kgEach": null
-        },
-        {
-          "row": "/stuff/thing/items/prime-cut",
-          "units": 2,
-          "kgEach": null
-        },
-        {
-          "row": "/stuff/thing/items/offal",
-          "units": 2,
-          "kgEach": null
-        }
-      ]
-    },
     "/stuff/idea/species/shore-crab": {
       "liveKg": 0.1,
       "lines": [
@@ -5908,108 +5888,6 @@
         "/trade/fishing/thing/fillet",
         "/stuff/thing/items/offal",
         "/trade/fishing/thing/roe"
-      ]
-    },
-    "/stuff/idea/species/hog": {
-      "adult": [
-        {
-          "row": "/trade/ranching/thing/hide",
-          "units": 1,
-          "kgEach": 6.18
-        },
-        {
-          "row": "/trade/ranching/thing/bone",
-          "units": 1,
-          "kgEach": 10.82
-        },
-        {
-          "row": "/trade/cooking/thing/cut-neck",
-          "units": 1,
-          "kgEach": 2.89
-        },
-        {
-          "row": "/trade/cooking/thing/cut-rib",
-          "units": 1,
-          "kgEach": 4.13
-        },
-        {
-          "row": "/trade/cooking/thing/cut-loin",
-          "units": 1,
-          "kgEach": 4.13
-        },
-        {
-          "row": "/trade/cooking/thing/cut-chop",
-          "units": 1,
-          "kgEach": 8.26
-        },
-        {
-          "row": "/trade/cooking/thing/cut-tenderloin",
-          "units": 1,
-          "kgEach": 0.91
-        },
-        {
-          "row": "/stuff/thing/items/prime-cut",
-          "units": 1,
-          "kgEach": 0.91
-        },
-        {
-          "row": "/trade/cooking/thing/cut-belly",
-          "units": 1,
-          "kgEach": 4.13
-        },
-        {
-          "row": "/trade/ranching/thing/suet",
-          "units": 1,
-          "kgEach": 4.95
-        },
-        {
-          "row": "/stuff/thing/items/offal",
-          "units": 1,
-          "kgEach": 26.88
-        },
-        {
-          "row": "/trade/cooking/thing/gut",
-          "units": 1,
-          "kgEach": 1.65
-        },
-        {
-          "row": "/stuff/thing/items/stew-meat",
-          "units": 1,
-          "kgEach": 0.17
-        },
-        {
-          "row": "/trade/cooking/thing/cut-shoulder",
-          "units": 2,
-          "kgEach": 2.89
-        },
-        {
-          "row": "/trade/cooking/thing/cut-shank",
-          "units": 4,
-          "kgEach": 1.03
-        },
-        {
-          "row": "/trade/cooking/thing/cut-leg",
-          "units": 2,
-          "kgEach": 3.47
-        }
-      ],
-      "newborn": [
-        "/trade/ranching/thing/hide",
-        "/trade/ranching/thing/bone",
-        "/trade/cooking/thing/cut-neck",
-        "/trade/cooking/thing/cut-rib",
-        "/trade/cooking/thing/cut-loin",
-        "/trade/cooking/thing/cut-chop",
-        "/trade/cooking/thing/cut-tenderloin",
-        "/stuff/thing/items/prime-cut",
-        "/trade/cooking/thing/cut-belly",
-        "/trade/ranching/thing/suet",
-        "/stuff/thing/items/offal",
-        "/trade/cooking/thing/gut",
-        "/stuff/thing/items/stew-meat",
-        "/trade/cooking/thing/cut-shoulder",
-        "/trade/cooking/thing/cut-shank",
-        "/trade/cooking/thing/cut-leg"
       ]
     },
     "/stuff/idea/species/shore-crab": {

@@ -44,10 +44,13 @@ same wrapping around different payloads.
 
 Authored on the seed, read by the substrate:
 
-- **discipline** — `reception` (recognized/newcomers received, priority skip;
-  the bank) / `line` (FIFO, presence holds your place) / `take-a-number` (a
-  Ticket holds it) / `scrum` (no order, the server gets to you; the bar) /
-  `appointment`.
+- ⚠ **No queue order is authored.** A `discipline` field (`reception` / `line`
+  / `take-a-number` / `scrum` / `appointment`) named one here until
+  idea-rows (2026-12-05, G1): nothing ever read it — the queue is FIFO and
+  presence-held, and the engine branches on `attendDurationMs` and
+  `staffingPolicy` — and *discipline* is the skill word everywhere else.
+  It and its 43 row lines were deleted; an order returns with its reader
+  (a priority skip, a ticket, a scheduled slot).
 - **serverPositionKeys** — which employment `Position`s attend (servers =
   on-shift employees, resolved via the employment roster — reuse).
 - **staffingPolicy** — `close` (shuttered when unstaffed; the card still works
@@ -104,7 +107,7 @@ shape: the engine drives cadence and **informs** each point (`point.evictIdleLea
 
 ## Instances
 
-- **The bar** (`/world/lounge/thing/bar-counter`) — scrum / zero-wait: you don't queue
+- **The bar** (`/world/lounge/thing/bar-counter`) — zero-wait: you don't queue
   at a bar, the bartender gets to you. `OrderController` consults the point
   before serving; instant, so behaviorally unchanged — it runs the substrate and
   earns the lease.

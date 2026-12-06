@@ -2,9 +2,9 @@
  * Syrup — a food that is a solution boiled down — maple syrup, molasses,
  * caramel.
  *
- * A KIND of material (material decomposition): what the substance is.
+ * A material CLASS (material decomposition): what the substance is.
  * Composes `Solution`, `Volatility`, `Fusion`, `Kinetic`. Consumers never
- * narrow on a kind — they ask for a capability (`MixinApi.has<Capability>`).
+ * narrow on a material class — they ask for a capability (`MixinApi.has<Capability>`).
  */
 import Food from "./Food";
 import { SolutionMixin } from "../../../lib/material/Solution";

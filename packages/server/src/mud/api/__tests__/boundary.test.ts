@@ -15,7 +15,7 @@ import { StuffApi } from '../stuff';
 import { Boundary } from '../../lib/boundary/Boundary';
 import Exit from '../../lib/boundary/Exit';
 import Location from '../../lib/place/Location';
-import CartesianZone from '../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../platform/idea/zone/CartesianZone';
 import {
   makeStuff,
   seedKernelContentStore,

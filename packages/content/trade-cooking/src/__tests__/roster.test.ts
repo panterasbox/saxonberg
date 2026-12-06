@@ -153,6 +153,10 @@ function contentRows(): Row[] {
     ...yamlDir('base-library', 'stuff/idea/material/element', '/stuff/idea/material/element'),
     ...yamlDir('base-library', 'stuff/idea/material/organic', '/stuff/idea/material/organic'),
     ...yamlDir('base-library', 'stuff/idea/material/wood', '/stuff/idea/material/wood'),
+    // ⭐ The material kinds those rows extend (idea-rows W4: the water, the
+    // cereal, the dairy, the animal fat, the wood …) — a row's chain loads
+    // from the same store, so the store carries every kind.
+    ...yamlDir('base-library', 'stuff/idea/material/kind', '/stuff/idea/material/kind'),
     // The sacks' jute — a constituent, loaded with the sack from the
     // content store (load-on-use door a), so the store carries the row.
     ...yamlDir('base-library', 'stuff/idea/material/textile', '/stuff/idea/material/textile'),
@@ -165,6 +169,7 @@ function contentRows(): Row[] {
     ...yamlDir('generic-objects', 'stuff/thing/cutlery', '/stuff/thing/cutlery'),
     ...yamlDir('generic-objects', 'stuff/thing/fixture', '/stuff/thing/fixture'),
     ...yamlDir('trade-farming', 'trade/farming/idea/material', '/trade/farming/idea/material'),
+    ...yamlDir('trade-farming', 'trade/farming/idea/material/kind', '/trade/farming/idea/material/kind'),
     ...yamlDir('trade-farming', 'trade/farming/thing', '/trade/farming/thing'),
     // ⭐ The ranching rows the fat chain starts from. `render-tallow`
     // takes SUET now (carcass chain D3) — it used to take `category: meat`
@@ -279,7 +284,8 @@ beforeAll(async () => {
     '/platform/idea/RecipeCatalogue',
   ).warm();
   // What the MaterialCatalogue warm does live: every material row resident.
-  for (const r of contentRows().filter((r) => r.path.includes('/idea/material/'))) {
+  // (A kind is never stood up — the catalogue skips abstract rows.)
+  for (const r of contentRows().filter((r) => r.path.includes('/idea/material/') && !(r as { abstract?: boolean }).abstract)) {
     await StuffApi.singleton(r.path);
   }
 

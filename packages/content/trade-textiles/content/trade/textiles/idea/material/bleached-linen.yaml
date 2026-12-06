@@ -12,20 +12,15 @@
 # ⚠⚠ It is still CELLULOSE, so bleaching buys a white ground and buys
 # nothing whatever against the mordant problem. A bleached linen still
 # needs its tannin.
-class: /platform/idea/material/Fiber
+extends: /stuff/idea/material/kind/bast-fiber
 data:
-  # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
-  degradation: { rot: { perYear: 0.05 }, mold: { perYear: 0.06 } }
   name: bleached linen
   keywords: [linen, bleached, white, "bleached linen"]
   appearance: bright bleached linen
   density: 1500
-  thermalConductivity: 0.05
   # ⚠ A shade weaker than greige: the lye and the months take something.
   hardness: 5
   toughness: 2
-  specificHeat: 1360
-  electricalConductivity: 1.0e-11
   waterAbsorptionCapacity: 20
   tags: ["textile", "fibre", "organic", "plant", "cellulose", "bleached", "once-living"]
   formula: C6H10O5

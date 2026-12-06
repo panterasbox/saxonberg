@@ -18,8 +18,7 @@
  * (the ResidencyLogic shape): the engine drives the cadence and *informs* each
  * point, the point *decides* (`evictIdleLeases` / `dropCustomer`).
  *
- * Config axes (authored on the seed): **discipline** (reception / line /
- * take-a-number / scrum / appointment), **serverPositionKeys** (which
+ * Config axes (authored on the seed): **serverPositionKeys** (which
  * employment positions attend), **staffingPolicy** (close / self-service when
  * unstaffed), **attendDurationMs** (0 = instant), and the diegetic **skin**.
  */
@@ -36,21 +35,9 @@ import { AttendanceEngagement } from "./AttendanceEngagement";
 import type { Engaged } from "../activity/Engaged";
 import type { Business } from "../../platform/idea/Business";
 
-/** The queue disciplines — how the order is decided + what forfeits a place. */
-export type ServiceDiscipline =
-  | "reception" // recognized/newcomers received (priority skip); the bank
-  | "line" // FIFO; presence holds your place
-  | "take-a-number" // a Ticket holds your place; wander off, come back
-  | "scrum" // no real order; the server gets to you (the bar)
-  | "appointment"; // by scheduled slot
-
-export const SERVICE_DISCIPLINES: readonly ServiceDiscipline[] = [
-  "reception",
-  "line",
-  "take-a-number",
-  "scrum",
-  "appointment",
-];
+// ⚠ The queue ORDER (`discipline`: line / scrum / take-a-number / …) was
+// deleted unread (idea-rows G1, 2026-12-05): nothing read it, and `queue`
+// already names the people waiting. It returns with its reader (retail.md).
 
 /** What the point does when no server is on shift. */
 export type StaffingPolicy = "close" | "self-service";
@@ -63,7 +50,6 @@ export type AttendResult =
 
 /** The public shape added by AttendantMixin. */
 export interface Attendant {
-  getDiscipline(): ServiceDiscipline;
   getStaffingPolicy(): StaffingPolicy;
   getAttendDurationMs(): number;
   getServerPositionKeys(): readonly string[];
@@ -123,7 +109,6 @@ export function AttendantMixin<TBase extends MixinConstructor<Stuff>>(
     static _mixinName = "AttendantMixin";
 
     static fieldMeta: FieldMeta = {
-      discipline: { persistent: true, authorable: true },
       serverPositionKeys: { persistent: true, authorable: true },
       staffingPolicy: { persistent: true, authorable: true },
       attendDurationMs: { persistent: true, authorable: true },
@@ -131,7 +116,6 @@ export function AttendantMixin<TBase extends MixinConstructor<Stuff>>(
       businessPath: { persistent: true, authorable: true, authorPicker: 'Business', ref: 'identity:relation' },
     };
 
-    public discipline: ServiceDiscipline = "line";
     public serverPositionKeys: string[] = [];
     public staffingPolicy: StaffingPolicy = "close";
     public attendDurationMs = 0;
@@ -148,9 +132,6 @@ export function AttendantMixin<TBase extends MixinConstructor<Stuff>>(
      */
     private _leases = new Map<string, AttendanceEngagement>();
 
-    public getDiscipline(): ServiceDiscipline {
-      return this.discipline;
-    }
     public getStaffingPolicy(): StaffingPolicy {
       return this.staffingPolicy;
     }

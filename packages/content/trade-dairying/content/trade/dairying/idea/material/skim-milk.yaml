@@ -2,18 +2,14 @@
 # a drink and a pig-feed. ⚠ NOT tagged `milk`: a setting pan does not set
 # it again and a vat does not take it for cheese (a skim cheese is real,
 # and is a row for whoever wants one).
-class: /platform/idea/material/Drink
+extends: /stuff/idea/material/kind/dairy
 data:
   smells: [{ aroma: /base-library/aromas/milk, strength: 30 }]
   name: "skim milk"
   keywords: [skim, "skim milk", skim-milk, milk]
   appearance: thin and faintly blue
   density: 1030
-  specificHeat: 3900
-  thermalConductivity: 0.5
-  electricalConductivity: 0.4
   tastes: [{ type: sweet, amount: 45 }]
-  nutrients: ["fat", "protein", "sugar", "water"]
   nutrientAmounts: { fat: 3000, protein: 34000, sugar: 49000, water: 905000 }
   spoilActivationEnergy: 60000
   waterActivity: 0.99

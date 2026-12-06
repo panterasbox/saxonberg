@@ -84,7 +84,7 @@ describe('lint:aromas', () => {
     pack('trade-x', ['base-library']);
     write(
       'trade-x/content/stuff/idea/material/x.yaml',
-      material(`  smells: [{ aroma: ${TAR}, strength: 10 }]`, '/platform/idea/material/Metal'),
+      material(`  smells: [{ aroma: ${TAR}, strength: 10 }]`, '/platform/idea/material/ElementalMetal'),
     );
     expect(checkAromas(root).join()).toMatch(/cannot hold one/);
   });
@@ -138,7 +138,7 @@ describe('lint:aromas', () => {
     expect(checkAromas(root).join()).toMatch(/medium 'brine'/);
     write(
       'trade-x/content/stuff/idea/material/salt-water.yaml',
-      'class: /platform/idea/material/Metal\ndata:\n  tags: [brine]\n',
+      'class: /platform/idea/material/ElementalMetal\ndata:\n  tags: [brine]\n',
     );
     expect(checkAromas(root)).toEqual([]);
   });
@@ -147,7 +147,7 @@ describe('lint:aromas', () => {
     pack('trade-x', ['base-library']);
     write(
       'trade-x/content/stuff/idea/material/x.yaml',
-      'class: /platform/idea/material/Metal\ndata:\n  tastes: [sweet]\n',
+      'class: /platform/idea/material/ElementalMetal\ndata:\n  tastes: [sweet]\n',
     );
     expect(checkAromas(root).join()).toMatch(/no amount/);
   });

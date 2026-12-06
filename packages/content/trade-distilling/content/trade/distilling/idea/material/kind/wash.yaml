@@ -1,0 +1,13 @@
+# ⭐ The WASH kind — a fermented wash before the still (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 4 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/LiquidFood
+data:
+  density: 1010
+  nutrients: ["water"]
+  servingKg: 1.01
+  specificHeat: 3900
+  thermalConductivity: 0.5

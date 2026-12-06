@@ -4,7 +4,7 @@ import { StuffApi } from '../../../api/stuff';
 import Garment from '../../../platform/thing/equipment/Garment';
 import Weapon from '../../../platform/thing/equipment/Weapon';
 import Material from '../../material/Material';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../../material/Metal';
 import Good from '../../stuff/Good';
 import Species from '../../../platform/idea/species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';

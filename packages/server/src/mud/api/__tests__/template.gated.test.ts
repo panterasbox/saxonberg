@@ -137,7 +137,7 @@ describe('TemplateApi.makeFolder — what a folder is, gated (W8)', () => {
     expect(r.ok).toBe(true);
     expect(saved).toEqual(['/home/alice/dir']);
     const doc = vi.mocked(pm.save).mock.calls[0]![1] as { class?: string };
-    expect(doc.class).toBe('/platform/idea/FolderZone');
+    expect(doc.class).toBe('/platform/idea/zone/FolderZone');
   });
 });
 

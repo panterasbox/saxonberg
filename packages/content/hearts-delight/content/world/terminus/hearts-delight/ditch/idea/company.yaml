@@ -4,12 +4,9 @@
 # its own record whether anybody was there or not. The rider's seat is
 # open: whoever takes it is handed the company's key and the junior
 # padlocks' (D19), and rides the ditch in a dry year.
-class: /platform/idea/Business
+extends: /world/terminus/idea/crown-outfit
 data:
   name: "the Delight Ditch Company"
-  appointingAuthority:
-    kind: office
-    office: prime-minister
   positions:
     - key: ditch-rider
       hiring: on-the-spot

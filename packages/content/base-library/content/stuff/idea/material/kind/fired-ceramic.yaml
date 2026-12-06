@@ -1,0 +1,12 @@
+# ⭐ The FIRED-CERAMIC kind — clay fired to stone: brick, earthenware, stoneware, porcelain … (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 13 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/Ceramic
+data:
+  degradation: { frost: {} }
+  specificHeat: 880
+  toughness: 6
+  thermalConductivity: 1.5

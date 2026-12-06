@@ -18,7 +18,7 @@ import type { ModalityFamily } from '../../Modality';
 import { Modality } from '../../Modality';
 import { VisionModality } from '../../../../platform/idea/modalities/VisionModality';
 import { SmellModality } from '../../../../platform/idea/modalities/SmellModality';
-import { SoundModality } from '../../../../platform/idea/modalities/SoundModality';
+import { HearingModality } from '../../../../platform/idea/modalities/HearingModality';
 import { TouchModality } from '../../../../platform/idea/modalities/TouchModality';
 // ⭐ One twin for the three that add no behaviour — taste, verbal-ESP
 // and emotive-ESP were each an empty `extends Modality {}` in a file of
@@ -45,7 +45,7 @@ interface ModalitySpec {
 const MODALITY_SPECS: readonly ModalitySpec[] = [
   { name: 'vision', family: 'field', modality: 'vision', factory: () => new VisionModality() },
   { name: 'smell', family: 'field', modality: 'smell', factory: () => new SmellModality() },
-  { name: 'sound', family: 'field', modality: 'hearing', factory: () => new SoundModality() },
+  { name: 'sound', family: 'field', modality: 'hearing', factory: () => new HearingModality() },
   { name: 'touch', family: 'contact', modality: 'touch', factory: () => new TouchModality() },
   { name: 'taste', family: 'contact', modality: 'taste', factory: () => new PlainModality() },
   { name: 'verbal-esp', family: 'field', modality: 'verbal-esp', factory: () => new PlainModality() },

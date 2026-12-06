@@ -641,6 +641,17 @@ player-run banks; the corpo faction-approval consequence of an account's
 affiliation; the grey market; a full reporting/analytics surface (v1 ships
 only the P&L + supply/reconcile consumers).
 
+⭐ **A realm-level house bank** (deferred by the idea-rows build, ⚖ the
+owner 2026-12-05). Every business row names its own bank (`banksAt`, 87
+lines — 20 crown houses all say `goodkin`), and nothing in a realm can
+say *the houses here bank with X*: no `Locality` or `Government` carries a
+bank field, and an organization has no link to its realm
+(`operatingLocations` is its only place link). The only default is the
+global `banking.defaultCustodianBankPath`, read by `BankingLogic` alone;
+the minted stall and the drilling outfit take the renter's or siter's
+custodian at mint. The mechanism is undesigned, so the lines stay and
+`lint:row-repeats` keeps counting them.
+
 ---
 
 ## The Attendant + Goodkin cycle (Terms · quota · royalty · coinage · re-home)

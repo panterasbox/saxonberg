@@ -3,15 +3,11 @@
 # fast the body clears a wound infection (progressInfection folds it into
 # the clearance term). Fiction is ours (wardmoss, steeped); the mechanism
 # a player touches is honest. Controlled.
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/toxin
 data:
   name: antibiosis
   signature:
     - { kind: clearance, factor: 4 }
-  progression:
-    law: burden
-  resolution:
-    by: time
   observableSigns: [bitter-breathed]
   prescriptionOnly: true
   toxinBehavior:

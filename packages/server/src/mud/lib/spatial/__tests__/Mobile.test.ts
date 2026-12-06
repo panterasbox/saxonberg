@@ -144,7 +144,7 @@ import { buildMode } from '../../locomotion/__tests__/test-helpers';
 import { SlottedMixin } from '../../slot/Slotted';
 import { SlottableMixin } from '../../slot/Slottable';
 import { MountableMixin } from '../../slot/Mountable';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import Location from '../../place/Location';
 import Exit from '../../boundary/Exit';
 import { ContainmentApi } from '../../../api/containment';

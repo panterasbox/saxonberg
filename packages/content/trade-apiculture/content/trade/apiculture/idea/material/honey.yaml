@@ -13,7 +13,7 @@
 # are ONE mechanism (`docs/subsystems/spoilage.md`), and honey is the
 # limiting case — food that preserves itself. Dilute it and the hurdle
 # comes down, which is exactly what mead is.
-class: /platform/idea/material/Food
+class: /platform/idea/material/Syrup
 data:
   smells: [{ aroma: /base-library/aromas/honey, strength: 200 }]
   name: honey
@@ -31,4 +31,5 @@ data:
   nutrientAmounts:
     sugar: 16000
     water: 3500
+  electricalConductivity: 0.05
   tags: ["honey", "sweetener", "food", "edible"]

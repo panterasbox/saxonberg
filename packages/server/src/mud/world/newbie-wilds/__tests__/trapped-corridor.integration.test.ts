@@ -49,7 +49,7 @@ import { WearableMixin } from '../../../lib/slot/Wearable';
 import { SlottableMixin } from '../../../lib/slot/Slottable';
 import { ConstructedMixin } from '../../../lib/material/Constructed';
 import { Construction } from '../../../lib/material/Construction';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../../../lib/material/Metal';
 import { Quantity } from '../../../lib/quantity';
 import { Postures } from '../../../lib/slot/Postured';
 import { Stuff } from '../../../lib/stuff/Stuff';

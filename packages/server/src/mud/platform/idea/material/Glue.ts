@@ -1,9 +1,9 @@
 /**
  * Glue — a coat that holds two things together; it sets and melts.
  *
- * A KIND of material (material decomposition): what the substance is.
+ * A material CLASS (material decomposition): what the substance is.
  * Composes `Coating`, `Odor`, `Fusion`, `Kinetic`. Consumers never narrow on
- * a kind — they ask for a capability (`MixinApi.has<Capability>`).
+ * a material class — they ask for a capability (`MixinApi.has<Capability>`).
  */
 import Material from "../../../lib/material/Material";
 import { CoatingMixin } from "../../../lib/material/Coating";

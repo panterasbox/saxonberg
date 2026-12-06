@@ -24,7 +24,7 @@ import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { MaterialApi } from '../material';
 import { StuffApi } from '../stuff';
-import Metal from '../../platform/idea/material/Metal';
+import Metal from '../../lib/material/Metal';
 import { Quantity } from '../../lib/quantity';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import type { Channel } from '../../lib/material/Channel';

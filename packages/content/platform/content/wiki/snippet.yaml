@@ -12,7 +12,7 @@
 # This is not a capability boundary — snippets cannot reach live game
 # state at all; only a component a developer wrote can, which is the
 # real line. It is a blast-radius boundary.
-class: /platform/idea/WikiNamespaceZone
+class: /platform/idea/zone/WikiNamespaceZone
 data:
   name: snippet
   protection: editors

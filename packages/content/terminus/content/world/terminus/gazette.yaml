@@ -25,7 +25,7 @@ data:
         # shift when it does is an editor who misses it. Everywhere else
         # shuts, the staff go, and the street empties.
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 24] }
-  label: "the Terminus Gazette"
+  name: "the Terminus Gazette"
   realm: world
   visibility: public
   feedPath: /world/terminus/gazette/feed

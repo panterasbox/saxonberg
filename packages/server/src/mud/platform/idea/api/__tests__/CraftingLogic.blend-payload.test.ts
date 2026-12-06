@@ -38,7 +38,7 @@ import { WorldClockApi } from '../../../../api/worldclock';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
 import { Quantity } from '../../../../lib/quantity';
 import Material from '../../../../lib/material/Material';
-import Drink from '../../material/Drink';
+import LiquidFood from '../../material/LiquidFood';
 import Tool from '../../../thing/Tool';
 import CraftVessel from '../../../thing/CraftVessel';
 import RecipeCatalogue from '../../RecipeCatalogue';
@@ -80,7 +80,7 @@ let catalogue: RecipeCatalogue;
 
 function registerMaterial(path: string, name: string, tags: string[]): void {
   makeStuffAtPath(() => {
-    const m = new Drink();
+    const m = new LiquidFood();
     m.setName(name);
     m.setTags(tags);
     m.setAppearance(`${name}, as the material row describes it`);

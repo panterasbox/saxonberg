@@ -26,7 +26,7 @@ afterEach(() => {
 describe("the roster warm", () => {
   it("the warm stands up Material rows and skips the FolderZone folders", async () => {
     vi.spyOn(Template, "findByPathInfix").mockResolvedValue([
-      { path: "/stuff/idea/material/wood", class: "/platform/idea/FolderZone" },
+      { path: "/stuff/idea/material/wood", class: "/platform/idea/zone/FolderZone" },
       { path: "/stuff/idea/material/wood/oak", class: "/platform/idea/material/Wood" },
       { path: "/stuff/idea/material/element/uranium", class: "/platform/idea/material/RadioactiveMetal" },
       // ⭐ A `Muscle` row warms for the same reason uranium does: the

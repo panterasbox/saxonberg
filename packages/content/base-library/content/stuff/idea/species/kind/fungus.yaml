@@ -1,0 +1,19 @@
+# ⭐ The FUNGUS kind — what every fungus is (idea-rows D8): of the kingdom
+# Fungi, alive or dead, sessile, fed by saprotrophy (it digests what is dead),
+# with no daily rhythm, reproducing asexually, with no sexes this game models.
+#
+# ⚠ It ships from base-library, not species-and-names, because the two
+# brewing yeasts that extend it are base-library's and species-and-names
+# already depends on base-library; rejection's glowcap depends on both.
+#
+# ABSTRACT: a kind, not a thing. Nothing clones it.
+abstract: true
+class: /platform/idea/species/Species
+data:
+  kingdom: /stuff/idea/species/fungi
+  lifecycleStates: ["alive", "dead"]
+  _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
+  reproductiveMode: asexual
+  sexDeterminationSystem: none
+  diet: saprotrophy
+  circadianBand: aperiodic

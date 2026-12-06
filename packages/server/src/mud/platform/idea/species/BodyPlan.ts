@@ -396,8 +396,8 @@ export default class BodyPlan extends SingletonMixin(Idea) {
    * **Shared body-size signal, not capacity-private.** Encumbrance
    * reads it for carry capacity; the metabolism build reads it for
    * basal drain (Kleiber `mass^0.75`) and thermal for thermal mass —
-   * so author it as a general body property and expect sibling body
-   * fields (e.g. `thermalStrategy`) here later.
+   * so author it as a general body property. (Physiology such as
+   * `thermalStrategy` is the species', not the shape's — idea-rows D10.)
    */
   protected baseMass: number = 0;
 
@@ -421,17 +421,6 @@ export default class BodyPlan extends SingletonMixin(Idea) {
   protected baseStature: number = 0;
 
   /**
-   * Thermoregulatory strategy. `endotherm` (the default) defends a
-   * setpoint by spending metabolism's reserves (the mammal/bird path);
-   * `ectotherm` lets its core float to the effective ambient (the
-   * reptile/amphibian path — cold → torpor, hot → critical-thermal-max
-   * death). Read by the Phase-2 `ThermalRegulationMixin` strategy branch
-   * and by metabolism's Q10 `thermalMultiplier`. A robot / construct /
-   * unset body is a passive drifter regardless.
-   */
-  protected thermalStrategy: 'endotherm' | 'ectotherm' = 'endotherm';
-
-  /**
    * ⭐ The media a voice from this body carries in (underwater D21) —
    * `['air']` unless authored (merfolk: `['air', 'water']`).
    */
@@ -444,25 +433,11 @@ export default class BodyPlan extends SingletonMixin(Idea) {
     modules: { persistent: true },
     baseMass: { persistent: true },
     baseStature: { persistent: true },
-    thermalStrategy: { persistent: true },
     voice: { persistent: true },
   };
 
   public getName(): string { return this.name; }
   public setName(value: string): void { this.name = value; }
-
-  public getThermalStrategy(): 'endotherm' | 'ectotherm' {
-    return this.thermalStrategy;
-  }
-  public setThermalStrategy(value: 'endotherm' | 'ectotherm'): void {
-    if (value !== 'endotherm' && value !== 'ectotherm') {
-      throw new RangeError(
-        `BodyPlan.setThermalStrategy: expected 'endotherm' | 'ectotherm', ` +
-          `got ${String(value)}`,
-      );
-    }
-    this.thermalStrategy = value;
-  }
 
   public getBaseMass(): number { return this.baseMass; }
   public setBaseMass(value: number): void {

@@ -17,7 +17,7 @@ import Good from '@saxonberg/server/mud/platform/thing/Good';
 import Oven from '@saxonberg/server/mud/platform/thing/Oven';
 import Tool from '@saxonberg/server/mud/platform/thing/Tool';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
-import HideHorn from '@saxonberg/server/mud/platform/idea/material/HideHorn';
+import StructuralTissue from '@saxonberg/server/mud/platform/idea/material/StructuralTissue';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
@@ -51,7 +51,7 @@ let reeler: Reeler;
 function fixtures(): void {
   if (!StuffApi.findByTemplatePath(SHELL)) {
     makeStuffAtPath(() => {
-      const m = new HideHorn();
+      const m = new StructuralTissue();
       m.setName('spun silk');
       m.setTags(['fibre', 'protein', 'gummed']);
       return m;
@@ -75,7 +75,7 @@ class Pocket extends ContainerMixin(ContainableMixin(Idea)) {
 function stack(count: number, opts: { stifled?: boolean; pierced?: boolean } = {}): Cocoons {
   const c = makeStuff(() => new Cocoons());
   stampTemplatePathForTest(c as unknown as Stuff, '/trade/sericulture/thing/cocoons');
-  c.setMaterial(StuffApi.findByTemplatePath<HideHorn>(SHELL)!);
+  c.setMaterial(StuffApi.findByTemplatePath<StructuralTissue>(SHELL)!);
   c.setMass(Quantity.of(0.1, 'kg'));
   c.seedFromTray({
     strainPath: STRAIN,

@@ -6,9 +6,6 @@ data:
   smells: [{ aroma: /base-library/aromas/flesh/fish, strength: 30 }]
   binomial: Anguilla anguilla
   commonNames: ["eel"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/fish
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/food/fish-flesh
   vitalProfile:
     coreTemperature: { baseline: 285, survivableMin: 274, survivableMax: 303 }
     heartRate: { baseline: 40, survivableMin: 10, survivableMax: 120 }
@@ -17,21 +14,11 @@ data:
     bloodPressureDiastolic: { baseline: 25, survivableMin: 10, survivableMax: 60 }
     spo2: { baseline: 97, survivableMin: 68, survivableMax: 100 }
     bloodVolume: { baseline: 0.04, survivableMin: 0.025, survivableMax: 0.04 }
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: xy
-  reproductiveMode: sexual
   adultMass: 0.8
   stature: 0.6
   lifespanMax: 20
   ageCurve: { weanedAt: 60, matureAt: 1500, agedAt: 5000, senescentAt: 6500 }
-  circadianBand: crepuscular
   diet: carnivore
-  visionProfile:
-    scotopicMin: pitch-black
-    photopicMax: blinding
-    bandShift: 0
-  olfactoryProfile:
-    acuity: dull
   handlingRange: { floor: 0, ceiling: 0.15 }
   # ⚠ `lint:kept-animals`: a Bonded class's species must declare one.
   # A fish is not askable at all.
@@ -59,4 +46,3 @@ data:
     feedsAt: bottom
   longDescription: >-
     An eel, dark above and pale beneath, all muscle and no obvious beginning or end.
-  nameBanks: []

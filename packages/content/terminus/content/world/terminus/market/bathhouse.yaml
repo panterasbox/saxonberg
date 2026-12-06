@@ -2,12 +2,12 @@
 # a vestibule, the baths with their copper and tubs, and a gym sharing the
 # door. Hot baths for a fee; the attendant washes your clothes too, at her
 # own (untrained) hand. A second bathhouse is these rows again (AC 23).
-class: /platform/idea/place/CartesianZone
+class: /platform/idea/zone/CartesianZone
 data:
   name: The Bathhouse
   # Covered by a Locality, so a walk here files claims on your map
   # (navigation card review — a zone with no address wrote nothing).
-  address: terminus/city/market
+  _address: terminus/city/market
   cellSize: 4.0
   # Nothing beyond the walls is seen from in here (geography D5).
   horizon:

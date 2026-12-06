@@ -12,8 +12,12 @@
 #
 # The path is the commons' because a silkworm is a fact about the world;
 # the file ships with the trade that rears it (the honeybee's precedent).
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/animal
 data:
+  # An insect holds no body heat of its own (idea-rows D10: physiology is
+  # the species'). It extends the animal kind, not the arthropod one,
+  # because it does not rest standing in half-hour torpors.
+  thermalStrategy: ectotherm
   smells: [{ aroma: /base-library/aromas/animal/silkworm, strength: 10 }]
   binomial: Bombyx mori
   commonNames: ["silkworm", "silkworms", "silk moth"]
@@ -23,21 +27,19 @@ data:
   # plan, the other two on their own. A worm's stage is its clock's
   # (`Silkworm`), not an age curve.
   development:
-    newborn: { plan: /stuff/idea/species/BodyPlan/silkworm-larva }
-    juvenile: { plan: /stuff/idea/species/BodyPlan/silkworm-pupa }
+    newborn: { plan: /stuff/idea/species/BodyPlan/caterpillar }
+    juvenile: { plan: /stuff/idea/species/BodyPlan/pupa }
   variants:
     stage:
       newborn: { commonNames: [silkworm, larva, caterpillar] }
       juvenile: { commonNames: [pupa, chrysalis] }
       adult: { commonNames: [silk moth, moth] }
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
-  lifecycleStates: ["alive", "dead"]
   sexDeterminationSystem: zw
-  reproductiveMode: sexual
-  # From hatch to the moth's death — about eight weeks in a warm loft.
-  lifespanMin: 40
-  lifespanMax: 60
+  # From hatch to the moth's death — about eight weeks in a warm loft. ⚠ In
+  # YEARS, as every lifespan is (idea-rows F9): 40–60 days is 0.11–0.16
+  # years; read as years, a worm outlived its keeper.
+  lifespanMin: 0.11
+  lifespanMax: 0.16
   # A fifth-age worm, the heaviest it is ever going to be.
   adultMass: 0.005
   circadianBand: aperiodic
@@ -45,4 +47,6 @@ data:
   longDescription: >-
     A fat, pale grey caterpillar as long as a finger, its head rising and
     falling over a mulberry leaf with a sound like a page turning.
-  nameBanks: []
+  # ⭐ No mind (mind D2): a colony's worker and a reared silkworm feel no
+  # equanimity of their own, though they inherit the animal kind.
+  mind: none

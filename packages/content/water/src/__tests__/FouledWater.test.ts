@@ -13,17 +13,37 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
+import { existsSync, readdirSync, readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 
-const packRow = (pack: string, rel: string): Record<string, unknown> =>
-  YAML.parse(
+const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
+/** A shipped row by its template path, in whichever pack ships it. */
+const rowAt = (path: string): Record<string, unknown> => {
+  for (const pack of readdirSync(CONTENT)) {
+    const f = `${CONTENT}${pack}/content${path}.yaml`;
+    if (existsSync(f)) return YAML.parse(readFileSync(f, 'utf8')) as Record<string, unknown>;
+  }
+  throw new Error(`no row ships ${path}`);
+};
+/**
+ * A row as the game reads it: the waters extend the `water` kind (idea-rows
+ * W4), whose class and lines sit under the row's own.
+ */
+const packRow = (pack: string, rel: string): Record<string, unknown> => {
+  const own = YAML.parse(
     readFileSync(
       fileURLToPath(new URL(`../../../${pack}/content/${rel}`, import.meta.url)),
       'utf8',
     ),
   ) as Record<string, unknown>;
+  if (typeof own.extends !== 'string') return own;
+  const kind = rowAt(own.extends);
+  return {
+    class: own.class ?? kind.class,
+    data: { ...(kind.data as object), ...(own.data as object) },
+  };
+};
 
 const FOULED = packRow('water', 'stuff/idea/material/bulk/fouled-water.yaml');
 const CLEAN = packRow('base-library', 'stuff/idea/material/bulk/water.yaml');

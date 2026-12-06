@@ -119,7 +119,7 @@ describe('the market', () => {
     const stall = rowAt('/world/terminus/market/thing/fish-stall');
     expect(stall.class).toBe('/trade/shopkeeping/thing/Stock');
     const d = stall.data as { stockLines: unknown[]; staffingPolicy: string; businessPath: string; serverPositionKeys: string[] };
-    expect(d.stockLines).toEqual([]);
+    expect(d.stockLines ?? []).toEqual([]); // the class's empty list (idea-rows W1)
     // Self-service is the shopkeeper's counter's by class (thing-rows W8 —
     // trade-shopkeeping's `Stock.staffing.test`), so the row states no line.
     expect(d.staffingPolicy).toBeUndefined();

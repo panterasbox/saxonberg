@@ -15,7 +15,7 @@
 # Its own generic classes only (CartesianZone / Location / Trap /
 # Thing) — zero new code; every trap "kind" is a Trap field combination.
 # See docs/subsystems/concealment.md.
-class: /platform/idea/place/CartesianZone
+class: /platform/idea/zone/CartesianZone
 data:
   name: The Sunken Delve
   cellSize: 3.0
@@ -23,4 +23,4 @@ data:
   # (navigation card): a place no Locality covers files no claim on your
   # map, so before this a walk through the Delve drew nothing. No
   # government is declared under it, so jurisdiction is unchanged.
-  address: last-counted-mile/delve
+  _address: last-counted-mile/delve

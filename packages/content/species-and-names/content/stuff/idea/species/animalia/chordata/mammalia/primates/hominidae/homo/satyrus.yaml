@@ -6,20 +6,7 @@ extends: /stuff/idea/species/kind/hominid
 data:
   illustration: species/satyrus.png
   binomial: Homo satyrus
-  sentient: true
   commonNames: ["satyr"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/biped
-  # Fisticuffs (the bar-fight build): the humanoid innate — a
-  # mass-scaled blunt fist, so a disarmed or unarmed person can still
-  # brawl and a heavier build hits harder. Rides the same
-  # materials-response funnel as any blunt blow.
-  naturalAttacks:
-    - key: fist
-      channel: blunt
-      massScaled: true
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
-  innateMixins: ["CasterMixin"]
   vitalProfile:
     coreTemperature: { baseline: 310, survivableMin: 301, survivableMax: 315 }
     heartRate: { baseline: 72, survivableMin: 30, survivableMax: 220 }
@@ -32,12 +19,8 @@ data:
   bloodGroups:
     alleles: { A: 0.4, B: 0.2, O: 0.4 }
     system: fae
-  lifecycleStates: ["alive", "dead", "undead"]
-  sexDeterminationSystem: dioecious
-  reproductiveMode: sexual
   lifespanMax: 200
   circadianBand: crepuscular
-  diet: omnivore
   visionProfile:
     scotopicMin: dim
     photopicMax: bright

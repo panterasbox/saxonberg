@@ -5,8 +5,6 @@
 class: /platform/idea/LocomotionMode
 data:
   name: ride
-  requiresBodyPlanMode: []
-  requiresPosture: []
   costMultiplier: 1.0
   passthrough: true
   conveyanceMixin: MountableMixin

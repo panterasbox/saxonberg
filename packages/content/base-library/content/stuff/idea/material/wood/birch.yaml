@@ -15,18 +15,15 @@
 # ⚠ The WOOD is not what a birch is for. Its sap is
 # (`/stuff/idea/material/food/birch-sap`), which is a fact about the
 # living tree and lives on the species row.
-class: /platform/idea/material/Wood
+extends: /stuff/idea/material/kind/wood
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.09 }, mold: { perYear: 0.07 } }
-  smells: [{ aroma: /base-library/aromas/wood, strength: 1 }]
-  burning: [{ aroma: /base-library/aromas/smoke/wood-smoke, strength: 300 }]
   name: birch
   keywords: [birch]
   density: 640
   specificHeat: 1900
   thermalConductivity: 0.14
-  electricalConductivity: 1.0e-4
   waterAbsorptionCapacity: 45
   autoignitionTemperature: 550
   heatOfCombustion: 18
@@ -39,7 +36,6 @@ data:
   alkaliShare: 0.12
   hardness: 30
   toughness: 60
-  tags: ["wood", "mixture", "organic", "flammable", "once-living"]
   # ⭐ Seasoning (assembly D2): game-days for a 25 mm board to dry in
   # good air, and how much it shrinks getting there — what makes work
   # done green move. Grain: an author's numbers.

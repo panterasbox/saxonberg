@@ -54,7 +54,7 @@ import { rememberProfile } from './profiles';
 import Wood from '../../../platform/idea/material/Wood';
 import Water from '../../../platform/idea/material/Water';
 import Acid from '../../../platform/idea/material/Acid';
-import PigmentPaint from '../../../platform/idea/material/PigmentPaint';
+import Finish from '../../../platform/idea/material/Finish';
 import { PerceptionApi } from '../../../api/perception';
 import { AppApi } from '../../../api/app';
 import { MixinApi } from '../../../api/mixin';
@@ -577,7 +577,7 @@ describe('⭐⭐ an absorbent wall REMEMBERS — learn, give back, run out, wash
 
   it('⭐ a pitch coat seals the wall — neither the oak nor its memory reaches the ale', async () => {
     const pitch = makeStuffAtPath(() => {
-      const m = new PigmentPaint();
+      const m = new Finish();
       m.setName('test-pitch');
       m.setTags(['waterproofing']);
       return m;
@@ -593,7 +593,7 @@ describe('⭐⭐ an absorbent wall REMEMBERS — learn, give back, run out, wash
 
   it('⭐ the leach still runs under a sealed glaze — the coat\'s own', () => {
     const glaze = makeStuffAtPath(() => {
-      const m = new PigmentPaint();
+      const m = new Finish();
       m.setName('test-lead-glaze');
       m.setTags(['glaze']);
       m.setLeaches([{ toxin: 'lead', mgPerLPerDay: 4 }]);

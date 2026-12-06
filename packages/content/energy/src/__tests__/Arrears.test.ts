@@ -43,7 +43,7 @@ beforeEach(() => {
   installBankingHarness();
   // ⭐ The premises is a zone with a name: the row's lines name it from its
   // origin when read (nothing about it is stored on the row).
-  seedRow({ path: STORE, class: '/platform/idea/FolderZone', data: { name: 'The General Store' } });
+  seedRow({ path: STORE, class: '/platform/idea/zone/FolderZone', data: { name: 'The General Store' } });
 });
 afterEach(() => {
   teardownBankingHarness();

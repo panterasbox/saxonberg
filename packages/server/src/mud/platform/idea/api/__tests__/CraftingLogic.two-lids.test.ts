@@ -29,7 +29,7 @@ import { PersistenceManager } from '../../../../../backend/PersistenceManager';
 import { Quantity } from '../../../../lib/quantity';
 import Material from '../../../../lib/material/Material';
 import Food from '../../material/Food';
-import Metal from '../../material/Metal';
+import Metal from '../../../../lib/material/Metal';
 import Good from '../../../../lib/stuff/Good';
 import { CraftedMixin } from '../../../../lib/craft/Crafted';
 import Provision from '../../../thing/Provision';

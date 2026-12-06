@@ -67,9 +67,11 @@ describe('the farm animals yield named joints, from their bodies', () => {
     for (const rel of [
       'mammalia/artiodactyla/bovidae/bos/taurus.yaml',
       'mammalia/artiodactyla/bovidae/ovis/aries.yaml',
-      'mammalia/artiodactyla/suidae/sus/domesticus.yaml',
+      // ⭐ The one Sus domesticus is the commons' (idea-rows D11).
+      'species-and-names:mammalia/artiodactyla/suidae/sus/domesticus.yaml',
     ]) {
-      const file = `${CONTENT}trade-ranching/content/stuff/idea/species/animalia/chordata/${rel}`;
+      const [pack, path] = rel.includes(':') ? rel.split(':') : ['trade-ranching', rel];
+      const file = `${CONTENT}${pack}/content/stuff/idea/species/animalia/chordata/${path}`;
       expect(existsSync(file)).toBe(true);
       expect((yaml<{ data: Record<string, unknown> }>(file).data).butcheryYield, rel).toBeUndefined();
     }

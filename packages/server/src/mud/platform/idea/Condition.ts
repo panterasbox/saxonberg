@@ -1,12 +1,17 @@
 /**
  * Conditions — the two-kind condition type system and the Kind-A
- * `Condition` Idea template. A condition is a discrete affliction
- * overlaid on a body; the two kinds differ only in where their
- * *behavior* lives, not in storage. Both present behind one
- * `ActiveCondition` collection on `VitalsMixin`.
+ * `Condition` Idea template. ⭐ A condition is **a state a body is in** —
+ * an affliction (a poison, a wound's sequel), an infection, or a
+ * physiological state that is nobody's misfortune (pregnancy, lactation,
+ * sleep, torpor, the rut). The kernel holds no moral opinion: a state is
+ * not ranked by whether anyone would want it (idea-rows). The two kinds
+ * differ only in where their *behavior* lives, not in storage. Both present
+ * behind one `ActiveCondition` collection on `VitalsMixin`. (The record's
+ * `kind: 'affliction'` discriminant is the storage word for Kind A, kept
+ * as shipped; it is not a judgement of the state.)
  *
- * - **Kind A — afflictions** (diseases, poisons): identity-bearing
- *   authored content. The instance record holds a `templatePath` +
+ * - **Kind A — named states** (diseases, poisons, infections,
+ *   pregnancy, sleep): identity-bearing authored content. The instance record holds a `templatePath` +
  *   runtime state; behavior lives on the `Condition` Idea (below),
  *   resolved by `findByTemplatePath` like Materials / Species.
  * - **Kind B — trauma** (laceration, fracture, …): a parameterized
@@ -1745,12 +1750,14 @@ export interface ConditionTemplate {
 }
 
 /**
- * The Kind-A affliction template (disease / poison / toxin / infection).
- * An identity-bearing authored Idea resolved by `findByTemplatePath`
- * like Materials / Species. ⚠ This said *"ZERO content ships"* until
- * the base-class narrowing (2026-09-30); the catalogue is **31 rows**
- * under `platform/content/platform/idea/Condition/`. The class + field shape
- * only; the catalog is a later wave.
+ * The Kind-A condition template — a named state a body can be in: a
+ * toxin, an infection, a disease, or a physiological state (pregnancy,
+ * sleep, torpor). An identity-bearing authored Idea resolved by
+ * `findByTemplatePath` like Materials / Species. The catalogue is the rows
+ * under `platform/content/platform/idea/Condition/`; two kinds carry their
+ * families' progressions — `Condition/kind/toxin` (a dose cleared as a
+ * burden) and `Condition/kind/infection` (an in-host population that grows
+ * logistically) — idea-rows.
  */
 export default class Condition extends SingletonMixin(
 // ⭐⭐ **NOT `PropertiedMixin`, and it was here until the base-class

@@ -22,8 +22,6 @@ data:
   _bodyPlanPath: /stuff/idea/species/BodyPlan/avian
   # ⭐ Adult liveweight in kg. A grown canary. ⚠ Twenty grams, and the reason it answers the damps before a man does.
   adultMass: 0.02
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
   vitalProfile:
     coreTemperature: { baseline: 314, survivableMin: 305, survivableMax: 320 }
     heartRate: { baseline: 800, survivableMin: 200, survivableMax: 1100 }
@@ -34,9 +32,6 @@ data:
     # below 50; the bird is already dead there.
     spo2: { baseline: 97, survivableMin: 82, survivableMax: 100 }
     bloodVolume: { baseline: 0.002, survivableMin: 0.0012, survivableMax: 0.002 }
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: zw
-  reproductiveMode: sexual
   lifespanMax: 10
   # ⭐ A canary can be got used to you a fair way, and it slides back
   # further than a mammal does. ⚠⚠ `biddability: 0` is a DECLARATION, not

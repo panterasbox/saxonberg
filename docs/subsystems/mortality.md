@@ -548,7 +548,14 @@ immediately. **Activations differ; composition does not.**
 | species | chosen at char-gen | **the shade species**, for every shade |
 
 **`undead` is animate without being alive.** `SpeciesLogic.isAnimate`
-already admits it, so a shade walks and speaks; `isLivingBody()` excludes
+already admits it, so a shade walks and speaks — ⚠ provided its species
+resolves a kingdom. Until the idea-rows build (2026-12) the kingdom was
+found by the species row's folder, and the shade row sits outside the
+taxonomy folders, so a shade read as *not animate* and every
+`requiresAnimate` verb (`open`, `drink`, `say`) refused it; the shade test
+stamped its species under `animalia/` and hid the defect. Now the kingdom
+is inherited: the shade extends Homo sapiens, whose kind states
+`animalia` (race.md); `isLivingBody()` excludes
 it, so it does not starve, suffocate, freeze, or die again. race.md shipped
 the state unused; this is its first consumer.
 

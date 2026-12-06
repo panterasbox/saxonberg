@@ -20,6 +20,7 @@ import Place from '../../../lib/stuff/Place';
 import type { Sensor } from '../../../lib/message/Sensor';
 import type { Perception } from '../../../lib/perception/Perception';
 import {
+  DEFAULT_VISION_PROFILE,
   Light,
   LIGHT_BANDS,
   REQUIRED_BAND_FOR_DETAIL,
@@ -41,11 +42,6 @@ import { CelestialApi } from '../../../api/celestial';
 import { Traversal } from '../../../lib/place/Traversal';
 import type { Leg } from '../../../lib/place/Traversal';
 
-const DEFAULT_VISION_PROFILE: VisionProfile = {
-  scotopicMin: 'pitch-black',
-  photopicMax: 'blinding',
-  bandShift: 0,
-};
 
 /** Internal accumulator the walk passes around — flux-shaped. */
 interface FluxAccumulator {

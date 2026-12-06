@@ -13,7 +13,7 @@ import { readFileSync } from 'fs';
 import { createRequire } from 'module';
 import { dirname, join } from 'path';
 import YAML from 'yaml';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import Location from '../../../lib/place/Location';
 import Exit from '../../../lib/boundary/Exit';
 import { StuffApi } from '../../../api/stuff';

@@ -1,8 +1,8 @@
 /**
  * Blood — blood — it spoils, and freezing ruins it.
  *
- * A KIND of material (material decomposition): what the substance is.
- * Composes `Perishability`, `Fusion`. Consumers never narrow on a kind —
+ * A material CLASS (material decomposition): what the substance is.
+ * Composes `Perishability`, `Fusion`. Consumers never narrow on a material class —
  * they ask for a capability (`MixinApi.has<Capability>`).
  */
 import Animal from "../../../lib/material/Animal";

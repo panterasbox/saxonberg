@@ -23,16 +23,9 @@ data:
   # through the taster's own palate. See docs/subsystems/crafting.md.
   # ⭐ The ur-taste, and the one every cook reaches for first.
   tastes: [{ type: salty, amount: 1000 }]
-  # ⭐ Spoilage (docs/subsystems/spoilage.md): the microbial growth rate is
-  # `μ_max · f_T(T) · f_aw(a_w)`. `spoilActivationEnergy` (J/mol) is how
-  # steeply this food answers to warmth; `waterActivity` is how much of its
-  # water a microbe can actually use. Under the 0.60 floor nothing grows.
-  # ⭐ Salt is the ur-preservative and it is one number: a_w 0.15, far under
-  # the 0.60 growth floor. It does not keep because it is salt; it keeps
-  # because there is no available water in it — and that is exactly why
-  # salting other food works too.
-  spoilActivationEnergy: 60000
-  waterActivity: 0.15
+  # ⭐ No spoilage figures: `EdibleSalt` is not perishable. A dry salt has no
+  # water a microbe can use (a_w ≈ 0.15, far under the 0.60 growth floor) —
+  # which is exactly why salting other food works.
   tags: ["solid", "food", "salt", "seasoning"]
   # ⭐ Thrown into a kiln at its peak, salt becomes VAPOR in the chamber's
   # air (ceramics ruling B) — and a stoneware body reaching its rung under

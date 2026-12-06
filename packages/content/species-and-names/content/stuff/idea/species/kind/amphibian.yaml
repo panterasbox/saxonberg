@@ -1,8 +1,10 @@
 # ⭐ The AMPHIBIAN kind — how an amphibian sleeps (organism-sleep D13,
 # D21): eight hours a day in hour-long rests, lightly.
 #
-# ABSTRACT: a kind, not a thing. Nothing clones it. Sleep fields only; its mind is the animal kind's.
+# ABSTRACT: a kind, not a thing. Nothing clones it. It extends the animal kind
+# (idea-rows D8), which states the kingdom.
 abstract: true
 extends: /stuff/idea/species/kind/animal
 data:
   sleepBout: 1
+  thermalStrategy: ectotherm

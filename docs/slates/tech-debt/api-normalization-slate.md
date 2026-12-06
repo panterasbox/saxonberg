@@ -810,3 +810,14 @@ Found while building seat duties; logged here for the Api pass, not fixed:
 4. **A poll's `host` is a playerId**, not an identity path, because `BroadcastFeed` keys its sockets by playerId.
    Every other person key in the build is an identity path or an account; a feed keyed by identity would let the
    poll say who it is for the way the rest of the record does.
+## 8.10 Idea rows (2026-12-05) — [templates.md](../../subsystems/templates.md) § A row states only what is its own
+
+1. **Raw catalogues restate class defaults by hand.** `DisciplineCatalogue`'s `DEFAULT_CHANNEL`, `SpellCatalogue`'s
+   `targeting`, and the gate's `RAW_READERS` table that knows which reader applies which default. A derived
+   class-defaults table the runtime reads (the same derivation arm D does from source) would let a raw reader apply
+   every default and retire `RAW_READERS`; declined in the build as a generated artifact and a new Api for four
+   catalogues.
+2. **`SpeciesApi.getKingdom` has no production caller** — `isAnimate` reads the kingdom through `SpeciesLogic`.
+3. **`Clade` is a `Zone` that holds nothing.** Its species list (`addSpecies` / `removeSpecies`) was filled only by
+   tests and was deleted; what a Clade is now is a name and a rank a species' `kingdom` points at.
+4. **A counter's queue order was deleted unread** (`AttendantMixin.discipline`); its return wants a reader first.

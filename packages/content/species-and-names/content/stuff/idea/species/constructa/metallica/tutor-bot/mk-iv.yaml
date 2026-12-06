@@ -4,6 +4,9 @@
 # is 'none'). Default material is steel.
 class: /platform/idea/species/Species
 data:
+  # ⭐ The one Constructa species: no family kind fits one row (idea-rows
+  # X12), so it states its own kingdom.
+  kingdom: /stuff/idea/species/constructa
   binomial: Constructa metallica
   sentient: true
   # A construct does not sleep (sleep S12): no sleepiness, `sleep` refuses,
@@ -11,7 +14,6 @@ data:
   sleeps: false
   commonNames: ["tutor-bot", "robot"]
   _bodyPlanPath: /stuff/idea/species/BodyPlan/biped
-  _parentCladePath: /stuff/idea/species/constructa
   _defaultMaterialPath: /stuff/idea/material/alloy/steel
   lifecycleStates: ["powered", "unpowered", "destroyed"]
   sexDeterminationSystem: none

@@ -72,13 +72,13 @@ describe('Species', () => {
 
     const sapiens = makeStuff(() => new Species());
     sapiens.setBodyPlan(biped);
-    sapiens.setParentClade(animalia);
+    sapiens.setKingdom('/stuff/idea/species/animalia');
     sapiens.setDefaultMaterial(flesh);
     expect(sapiens._bodyPlanPath).toBe('/stuff/idea/species/BodyPlan/biped');
-    expect(sapiens._parentCladePath).toBe('/stuff/idea/species/animalia');
+    expect(sapiens.getKingdomPath()).toBe('/stuff/idea/species/animalia');
     expect(sapiens._defaultMaterialPath).toBe('/stuff/idea/material/tissue/flesh');
     expect(sapiens.getBodyPlan()).toBe(biped);
-    expect(sapiens.getParentClade()).toBe(animalia);
+    expect(sapiens.getKingdom()).toBe(animalia);
     expect(sapiens.getDefaultMaterial()).toBe(flesh);
   });
 
@@ -152,28 +152,17 @@ describe('Species', () => {
 
   // ────────────────────────────────────────────────────────────
   // R2.4 cleanup on destruct (OPEN-4 resolution).
-  // ────────────────────────────────────────────────────────────
-  //
-  // Species is a concrete leaf class (no `_mixinName`), so the
-  // mixin-registry cleanup dispatcher doesn't reach it. Instead
-  // `Species.onDestruct` chains via `super.onDestruct()` and
-  // unhooks from its parent Clade's `species` set. The
-  // production wire-up (Clade.addSpecies at template hydrate) is
-  // pending; the test seeds the relationship explicitly.
-  it('destruct unhooks Species from its parent Clade.species set', () => {
-    const animalia = withTemplatePath(
-      makeStuff(() => new Clade()),
-      '/stuff/idea/species/animalia'
+
+  it('⭐ a path that names no Clade is no kingdom (a typed check, not a probe)', () => {
+    const plan = withTemplatePath(
+      makeStuff(() => new BodyPlan()),
+      '/stuff/idea/species/BodyPlan/_not-a-clade'
     );
-    const sapiens = makeStuff(() => new Species());
-    sapiens.setParentClade(animalia);
-    animalia.addSpecies(sapiens);
-    expect(animalia.getSpecies().has(sapiens)).toBe(true);
-
-    StuffApi.destruct(sapiens);
-
-    expect(animalia.getSpecies().has(sapiens)).toBe(false);
-    expect(sapiens.isDestroyed()).toBe(true);
+    const s = makeStuff(() => new Species());
+    s.setKingdom(plan.getTemplatePath());
+    expect(s.getKingdom()).toBeNull();
+    s.setKingdom('');
+    expect(s.getKingdomPath()).toBeNull();
   });
 });
 

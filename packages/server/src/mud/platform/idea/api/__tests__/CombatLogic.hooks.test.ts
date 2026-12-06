@@ -25,7 +25,7 @@ import Weapon from "../../../thing/equipment/Weapon";
 import Garment from "../../../thing/equipment/Garment";
 import Shield from "../../../thing/equipment/Shield";
 import type { Stuff } from "../../../../lib/stuff/Stuff";
-import Metal from "../../material/Metal";
+import Metal from "../../../../lib/material/Metal";
 import { Construction } from "../../../../lib/material/Construction";
 import { ContainerMixin } from "../../../../lib/spatial/Container";
 import { ContainmentApi } from "../../../../api/containment";

@@ -1,12 +1,22 @@
-# ⭐ The ANIMAL kind — what every animal and every person shares (mind D2):
-# a mind, fed by the body. The five root kinds (mammal, bird, fish,
-# amphibian, arthropod) extend it, so every animal and people inherits it;
-# a plant or a fungus states nothing and has no mind.
+# ⭐ The ANIMAL kind — what every animal is before it is any animal in
+# particular (idea-rows D8): of the kingdom Animalia, alive or dead, made of
+# flesh, and sexed by an X and a Y unless its own kind says otherwise (a
+# bird's ZW, a bee's haplodiploidy). ⭐⭐ The KINGDOM is stated here and
+# nowhere else, so a species is an animal because of what it inherits — a
+# shade, a cat or a trout filed outside the taxonomy folders is animate all
+# the same. The folders stay as the classification's names and decide
+# nothing. build-3's mammal, bird, fish, amphibian and arthropod kinds extend
+# it.
 #
 # ABSTRACT: a kind, not a thing. Nothing clones it.
 abstract: true
 class: /platform/idea/species/Species
 data:
-  # The body states that slow equanimity's recovery while they last. Filth
-  # is a person's discomfort, not an animal's (it is on the hominid kind).
+  kingdom: /stuff/idea/species/animalia
+  lifecycleStates: ["alive", "dead"]
+  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
+  sexDeterminationSystem: xy
+  # ⭐ A mind, fed by the body (mind D2): the body states that slow its
+  # equanimity's recovery while they last. Filth is a person's discomfort,
+  # not an animal's (it is on the hominid kind).
   mind: [hunger, thirst, tiredness, pain, cold, heat]

@@ -19,16 +19,13 @@
 # would be re-pinned to nothing each reconcile. `assess`/`analyze` read
 # `feverish` from `observableSigns` — the salmonella pattern (hydration is
 # the only mechanism; the signs carry the fever).
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/infection
 data:
   name: wound sepsis
   signature:
     - { kind: reserve, reserve: hydration, pctPerHour: -4 }
     # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
     - { kind: pain, perSeverity: 1.2, character: "a hot, throbbing ache" }
-  progression:
-    law: logistic
-    intervalMs: 1800000
   resolution:
     by: medicine
   observableSigns: [feverish, swollen, foul-smelling]

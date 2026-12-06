@@ -32,7 +32,7 @@ import {
   seedKernelContentStore,
 } from '../../../../../lib/security/__tests__/test-setup';
 import Location from '../../../../../lib/place/Location';
-import CartesianZone from '../../../place/CartesianZone';
+import CartesianZone from '../../../zone/CartesianZone';
 import { Idea } from '../../../../../lib/stuff/Idea';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 

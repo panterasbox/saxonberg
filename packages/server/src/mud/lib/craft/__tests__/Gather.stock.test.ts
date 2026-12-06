@@ -23,7 +23,7 @@ import { MixinApi } from '../../../api/mixin';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { Quantity } from '../../quantity';
 import Food from '../../../platform/idea/material/Food';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../../material/Metal';
 import Part from '../../../platform/thing/Part';
 import Tool from '../../../platform/thing/Tool';
 import Lump from '../../../platform/thing/Lump';

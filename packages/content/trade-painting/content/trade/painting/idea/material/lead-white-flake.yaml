@@ -1,11 +1,11 @@
 # Lead white flake — the corroded crust before it is ground (paint D14).
-class: /platform/idea/material/PigmentPaint
+class: /platform/idea/material/Finish
 data:
   name: lead white flake
   keywords: ["lead white", "white lead", flake]
   appearance: a heavy chalky-white crust
-  density: 6000
-  specificHeat: 300
+  density: 6140
+  specificHeat: 320
   thermalConductivity: 0.5
   toxicity:
     - type: lead

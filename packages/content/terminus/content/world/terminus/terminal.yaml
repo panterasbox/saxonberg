@@ -9,7 +9,7 @@
 # editable zone template (the governing security invariant). This is the first
 # spatial-zone (CartesianZone) ownership stamp. The retired `ownerGroupName`
 # moved to the parcel row.
-class: /platform/idea/place/CartesianZone
+class: /platform/idea/zone/CartesianZone
 data:
   name: Terminus Terminal
   cellSize: 3.0

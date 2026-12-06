@@ -18,7 +18,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { withRow } from './row';
 import { driveMeasure, driveAnalyze, instrumentWith } from './drive';
 import AtmosphereReading from '../AtmosphereReading';
-import CartesianZone from '../../place/CartesianZone';
+import CartesianZone from '../../zone/CartesianZone';
 import Location from '../../../../lib/place/Location';
 import Biome from '../../../../lib/biome/Biome';
 import { BiomeApi } from '../../../../api/biome';

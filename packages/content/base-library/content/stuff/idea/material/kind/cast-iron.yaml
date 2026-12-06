@@ -1,0 +1,12 @@
+# ⭐ The CAST-IRON kind — an iron cast high in carbon (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 3 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/Alloy
+data:
+  degradation: { corrosion: { perYear: 0.03, product: rust } }
+  electricalConductivity: 1.0e6
+  specificHeat: 460
+  tags: ["alloy", "metal", "ferrous", "magnetic", "brittle"]

@@ -16,8 +16,6 @@ data:
   # laden mule is measured at every way; it cannot stoop or crawl.
   stature: 1.5
   adultMass: 400
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
   vitalProfile:
     coreTemperature: { baseline: 310, survivableMin: 300, survivableMax: 316 }
     heartRate: { baseline: 40, survivableMin: 18, survivableMax: 120 }
@@ -26,9 +24,6 @@ data:
     bloodPressureDiastolic: { baseline: 75, survivableMin: 40, survivableMax: 120 }
     spo2: { baseline: 97, survivableMin: 50, survivableMax: 100 }
     bloodVolume: { baseline: 26, survivableMin: 16, survivableMax: 26 }
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: xy
-  reproductiveMode: sexual
   lifespanMax: 35
   circadianBand: diurnal
   diet: herbivore

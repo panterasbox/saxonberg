@@ -19,7 +19,7 @@ material has it when every member does.
 
 ## Kinds that have it {#kinds}
 
-[[Metal]], [[Salt]], [[Lye]], [[Water]], [[Gas]], [[Syrup]], [[Drink]], [[FatOilWax]], [[Oil]], [[Soap]], [[CoatingOil]], [[Resin]]
+[[Metal]], [[Salt]], [[Alkali]], [[Water]], [[Gas]], [[Syrup]], [[LiquidFood]], [[Lipid]], [[Hydrocarbon]], [[Soap]], [[Finish]], [[Resin]]
 
 ## Materials that have it {#materials}
 

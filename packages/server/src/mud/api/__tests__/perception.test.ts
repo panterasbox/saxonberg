@@ -31,7 +31,7 @@ import {
   buildModality,
 } from '../../lib/perception/modalities/__tests__/test-helpers';
 import { VisionModality } from '../../platform/idea/modalities/VisionModality';
-import { SoundModality } from '../../platform/idea/modalities/SoundModality';
+import { HearingModality } from '../../platform/idea/modalities/HearingModality';
 import { SmellModality } from '../../platform/idea/modalities/SmellModality';
 
 const OrganismThingBase = OrganismMixin(Good);
@@ -110,7 +110,7 @@ describe('PerceptionApi', () => {
         VisionModality,
       );
       expect(PerceptionApi.modalityByName('sound')).toBeInstanceOf(
-        SoundModality,
+        HearingModality,
       );
       expect(PerceptionApi.modalityByName('smell')).toBeInstanceOf(
         SmellModality,

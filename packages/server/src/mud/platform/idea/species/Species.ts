@@ -9,7 +9,9 @@
  *
  * **Cross-references** (LOCKED — see implementation plan):
  *   - `_bodyPlanPath` → BodyPlan singleton
- *   - `_parentCladePath` → immediate parent Clade (kingdom or sub-clade)
+ *   - `kingdom` → the kingdom Clade — stated by the family kinds
+ *     (`/stuff/idea/species/kind/animal` · `plant` · `fungus`), so a species
+ *     inherits it and its folder decides nothing (idea-rows D8)
  *   - `_defaultMaterialPath` → bulk Material for a default member
  *
  * Each persists as a path string; the getter resolves on each call via
@@ -29,7 +31,8 @@ import { VisibleMixin } from '../../../lib/description/Visible';
 import { StuffApi } from '../../../api/stuff';
 import type BodyPlan from './BodyPlan';
 import type { BreathingSpec } from './BodyPlan';
-import type Clade from './Clade';
+import Clade from './Clade';
+import type { Stuff } from '../../../lib/stuff/Stuff';
 import type Material from '../../../lib/material/Material';
 import type { VisionProfile } from '../../../lib/perception/Light';
 import type { FacultyProfile } from '../../../lib/magic/Faculty';
@@ -760,8 +763,16 @@ export default class Species extends SingletonMixin(
   /** Path to the BodyPlan singleton. */
   public _bodyPlanPath: string | null = null;
 
-  /** Path to the parent Clade singleton (kingdom or sub-clade). */
-  public _parentCladePath: string | null = null;
+  /**
+   * ⭐ The path of this species' **kingdom** Clade
+   * (`/stuff/idea/species/animalia`) — stated by the family kind every
+   * species extends (`kind/animal`, `kind/plant`, `kind/fungus`), so a row
+   * states none and its folder decides nothing (idea-rows D8). A path, not a
+   * word: the Clade is a constituent and loads with the species, loud when
+   * cold. `isAnimate` reads it; a shade, a cat or a trout outside the
+   * taxonomy folders is an animal because of what it inherits.
+   */
+  protected kingdom: string | null = null;
 
   /**
    * Path to the default bulk Material for a member of this species.
@@ -794,11 +805,22 @@ export default class Species extends SingletonMixin(
    * v1 has no consumer; the field is authored for completeness so
    * future breeding/genetics work has data to draw on.
    */
-  protected reproductiveMode: string = '';
+  protected reproductiveMode: string = 'sexual';
 
   /** Lifespan band (years). v1 is descriptive only. */
   protected lifespanMin: number = 0;
   protected lifespanMax: number = 0;
+
+  /**
+   * Thermoregulatory strategy — physiology, so the species' (idea-rows D10;
+   * it was the body plan's). `endotherm` (the default) defends a setpoint by
+   * spending metabolism's reserves (the mammal/bird path); `ectotherm` lets
+   * its core float to the effective ambient (the reptile/amphibian path —
+   * cold → torpor, hot → critical-thermal-max death). The fish, amphibian
+   * and arthropod kinds state `ectotherm`. Read by `ThermalRegulationMixin`'s
+   * strategy branch and metabolism's Q10 `thermalMultiplier`.
+   */
+  protected thermalStrategy: 'endotherm' | 'ectotherm' = 'endotherm';
 
   /**
    * ⭐⭐ **What a grown one of these weighs, in kg** — the species'
@@ -1102,24 +1124,6 @@ export default class Species extends SingletonMixin(
    * nothing about what there is to learn.
    */
   /**
-   * This species' typical adult mass in kg, overriding the body plan's
-   * {@link BodyPlan.baseMass}. `0` = **inherit the plan** (the default,
-   * and what every non-playable row keeps).
-   *
-   * ⚠ Before this existed, every playable species inherited `biped`'s
-   * 70 kg — so a halfling and a dragonborn carried the same weight,
-   * punched with the same energy, ate the same and cooled at the same
-   * rate. Fit cannot key on a constant, which is what forced the fix.
-   *
-   * ⭐ **Three production reads change and only three**
-   * (`Creature.seedMassFromBodyPlan`, combat's mass-scaled fist, and
-   * the natural-attack largeBody threshold) because everything else —
-   * encumbrance, metabolism, thermal mass, `Thermal.getTau` — reads
-   * `Creature.getMass()` and inherits this for free. That is the point.
-   */
-  protected baseMass: number = 0;
-
-  /**
    * This species' typical adult **stature** in metres, overriding the
    * plan's {@link BodyPlan.baseStature}. `0` = inherit the plan.
    *
@@ -1138,17 +1142,17 @@ export default class Species extends SingletonMixin(
   static fieldMeta: FieldMeta = {
     // ── What a field guide prints ──
     binomial: { persistent: true },
-    baseMass: { persistent: true, authorable: true },
     stature: { persistent: true, authorable: true },
     commonNames: { persistent: true },
     variants: { persistent: true },
     _bodyPlanPath: { persistent: true, ref: 'identity:constituent' },
     development: { persistent: true, authorable: true },
-    _parentCladePath: { persistent: true, ref: 'identity:constituent' },
+    kingdom: { persistent: true, ref: 'identity:constituent' },
     _defaultMaterialPath: { persistent: true, ref: 'identity:constituent' },
     lifecycleStates: { persistent: true },
     sexDeterminationSystem: { persistent: true },
     reproductiveMode: { persistent: true },
+    thermalStrategy: { persistent: true, authorable: true },
     // ⚠ Rows have always authored these and the applier has always
     // written them — `authorable` gates the STUDIO schema, not YAML
     // hydration. Declaring it only makes the schema honest.
@@ -1231,21 +1235,16 @@ export default class Species extends SingletonMixin(
   public setBinomial(value: string): void { this.binomial = value; }
 
   /**
-   * Typical adult mass in kg — **own, else the plan's, else 0**. The
-   * one accessor every reader goes through, so lineage can later
-   * override on the individual without touching either layer.
+   * Typical adult mass in kg — **the species' `adultMass`, else the plan's,
+   * else 0**. The one accessor every reader goes through, so lineage can
+   * later override on the individual without touching either layer.
+   * ⭐ `adultMass` absorbed the old species `baseMass` (idea-rows D9): one
+   * field for *what a grown one weighs*; `baseMass` is the body plan's word
+   * for its shape's default.
    */
   public getBaseMass(): number {
-    if (this.baseMass > 0) return this.baseMass;
+    if (this.adultMass > 0) return this.adultMass;
     return this.getBodyPlan()?.getBaseMass() ?? 0;
-  }
-  public setBaseMass(value: number): void {
-    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
-      throw new RangeError(
-        `Species.setBaseMass: must be a finite, non-negative number, got ${value}`,
-      );
-    }
-    this.baseMass = value;
   }
 
   /** Typical adult stature in metres — own, else the plan's, else 0. */
@@ -1747,13 +1746,37 @@ export default class Species extends SingletonMixin(
     return this._bodyPlanPath;
   }
 
-  public getParentClade(): Clade | null {
-    if (!this._parentCladePath) return null;
-    return StuffApi.findByTemplatePath<Clade>(this._parentCladePath) ?? null;
+  /** The kingdom Clade's template path, without resolving it. */
+  public getKingdomPath(): string | null {
+    return this.kingdom;
   }
 
-  public setParentClade(value: Clade | null): void {
-    this._parentCladePath = value?.getTemplatePath() ?? null;
+  /**
+   * ⭐ This species' kingdom Clade — the one its family kind states (D8), or
+   * `null` when the path is unset or its row is not resident. A typed check,
+   * never a probe: anything at the path that is not a `Clade` is no kingdom.
+   */
+  public getKingdom(): Clade | null {
+    if (!this.kingdom) return null;
+    const found = StuffApi.findByTemplatePath<Stuff>(this.kingdom);
+    return found instanceof Clade ? found : null;
+  }
+
+  public setKingdom(value: string | null): void {
+    this.kingdom = value && value.length > 0 ? value : null;
+  }
+
+  public getThermalStrategy(): 'endotherm' | 'ectotherm' {
+    return this.thermalStrategy;
+  }
+  public setThermalStrategy(value: 'endotherm' | 'ectotherm'): void {
+    if (value !== 'endotherm' && value !== 'ectotherm') {
+      throw new RangeError(
+        `Species.setThermalStrategy: expected 'endotherm' | 'ectotherm', ` +
+          `got ${String(value)}`,
+      );
+    }
+    this.thermalStrategy = value;
   }
 
   public getDefaultMaterial(): Material | null {
@@ -2168,29 +2191,5 @@ export default class Species extends SingletonMixin(
     const out: SuggestedName = { name: given };
     if (surname) out.surname = surname;
     return out;
-  }
-
-  /**
-   * R2.4 cleanup on the held side of `Clade.species`.
-   *
-   * Species is a concrete leaf class, not a mixin (no
-   * `_mixinName`), so the framework `cleanupOnDestruct` dispatch
-   * — which walks `MixinApi.queryMixins` — wouldn't discover a
-   * static here. Use the `onDestruct` witness instead, chaining
-   * `super.onDestruct()` so SingletonMixin / PropertiedMixin
-   * layers further up the chain still run.
-   *
-   * TODO: production wire-up is pending. `Clade.addSpecies` is
-   * called only by tests today; once Species template hydration
-   * registers itself with its parent Clade, this handler is
-   * automatically correct. Until then it's a no-op for
-   * production but exercised by the OPEN-4 regression test.
-   */
-  public override onDestruct(): void {
-    const clade = this.getParentClade();
-    if (clade) {
-      clade.removeSpecies(this);
-    }
-    super.onDestruct();
   }
 }

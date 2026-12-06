@@ -21,7 +21,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import { MixinApi } from '../../../api/mixin';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { Quantity } from '../../../lib/quantity';
-import Metal from '../../idea/material/Metal';
+import Metal from '../../../lib/material/Metal';
 import Part from '../Part';
 import Tool from '../Tool';
 import RecipeCatalogue from '../../idea/RecipeCatalogue';

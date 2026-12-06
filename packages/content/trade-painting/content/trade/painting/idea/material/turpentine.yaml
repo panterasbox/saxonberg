@@ -1,7 +1,7 @@
 # Turpentine — the spirit cut from pine gum in a still (paint D17): a thin,
 # sharp-smelling solvent that thins an oil paint and dissolves a resin, and
 # gives off a vapor that dizzies anyone shut in a room with it.
-class: /platform/idea/material/Oil
+class: /platform/idea/material/Hydrocarbon
 data:
   smells: [{ aroma: /base-library/aromas/wood/resin/turpentine, strength: 600 }]
   burning: [{ aroma: /base-library/aromas/smoke/oil-smoke, strength: 1000 }]

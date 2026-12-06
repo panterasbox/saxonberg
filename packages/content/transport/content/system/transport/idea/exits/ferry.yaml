@@ -5,7 +5,6 @@
 # ferry, whose house, what fare and where it crosses.
 class: /system/transport/idea/FerryExit
 data:
-  _conditional: true
   media: [ground]
   wheelPassable: true
   messageOut: "{{ mover }} goes aboard the ferry."

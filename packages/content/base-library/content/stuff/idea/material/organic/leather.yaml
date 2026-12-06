@@ -1,7 +1,7 @@
 # Leather — tanned hide. A tough, flexible worked-organic sheet: soft
 # (low hardness — an edge bites it) but tough for its softness (it
 # spreads and absorbs a blow). The material a hide jerkin is cut from.
-class: /platform/idea/material/HideHorn
+class: /platform/idea/material/StructuralTissue
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.07 }, mold: { perYear: 0.08 } }

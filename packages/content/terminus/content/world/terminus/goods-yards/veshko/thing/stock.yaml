@@ -6,8 +6,6 @@ data:
   keywords: [stock, pallet, cases, "veshko's", veshko]
   register: proper
   longDescription: Pallets of Volk shrink-wrapped by the hundred, and the unbranded cases behind them.
-  discipline: scrum
-  serverPositionKeys: []
   businessPath: /world/terminus/goods-yards/veshko/idea/outfit
   # ⭐ The producer names its lines (the scan sweep's review, 2026-10-15):
   # the reset sweep makes each one up to par here. The goods say nothing
@@ -23,4 +21,3 @@ data:
     - { itemTemplatePath: /trade/distilling/thing/vodka, par: 18 }
     - { itemTemplatePath: /trade/distilling/thing/whiskey, par: 18 }
     - { itemTemplatePath: /world/terminus/goods-yards/veshko/thing/volk, par: 24 }
-  prices: {}

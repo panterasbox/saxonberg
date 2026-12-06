@@ -1,9 +1,9 @@
 /**
  * Herb — leaf, root and bark gathered for what is in them; it wilts.
  *
- * A KIND of material (material decomposition): what the substance is.
+ * A material CLASS (material decomposition): what the substance is.
  * Composes `Perishability`, `Solidity`, `Porosity`. Consumers never narrow
- * on a kind — they ask for a capability (`MixinApi.has<Capability>`).
+ * on a material class — they ask for a capability (`MixinApi.has<Capability>`).
  */
 import Plant from "../../../lib/material/Plant";
 import { PerishabilityMixin } from "../../../lib/material/Perishability";

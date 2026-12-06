@@ -24,7 +24,7 @@ import { StackableMixin } from '../../stuff/Stackable';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import '../../../platform/idea/WorldClockRegistry';
 import Ceramic from '../../../platform/idea/material/Ceramic';
-import PigmentPaint from '../../../platform/idea/material/PigmentPaint';
+import Finish from '../../../platform/idea/material/Finish';
 import Acid from '../../../platform/idea/material/Acid';
 import Water from '../../../platform/idea/material/Water';
 
@@ -102,7 +102,7 @@ beforeEach(() => {
     m.setThermalExpansion(6e-6);
   });
   const glaze = (name: string, refK: number, runK: number, alpha: number, leaches: boolean): Material =>
-    mat(() => new PigmentPaint(), name, (m) => {
+    mat(() => new Finish(), name, (m) => {
       m.setLaysCoat(true);
       m.setCoatWord('glazed');
       m.setThermalExpansion(alpha);

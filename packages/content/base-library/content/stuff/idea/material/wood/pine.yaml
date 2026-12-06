@@ -17,7 +17,7 @@
 # clamp); `thermalConductivity` / `specificHeat` → thermal.
 # `biologicalSource` names the tree; the species row names its LIVING
 # material (plant tissue) — the wood is what is left when it is felled.
-class: /platform/idea/material/Wood
+extends: /stuff/idea/material/kind/wood
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.05 }, mold: { perYear: 0.06 } }
@@ -26,9 +26,7 @@ data:
   name: pine
   keywords: [pine, deal, softwood]
   density: 510
-  specificHeat: 2000
   thermalConductivity: 0.12
-  electricalConductivity: 1.0e-4
   waterAbsorptionCapacity: 35
   autoignitionTemperature: 540
   heatOfCombustion: 18
@@ -41,7 +39,6 @@ data:
   alkaliShare: 0.08
   hardness: 22
   toughness: 30
-  tags: ["wood", "mixture", "organic", "flammable", "once-living"]
   # ⭐ Seasoning (assembly D2): game-days for a 25 mm board to dry in
   # good air, and how much it shrinks getting there — what makes work
   # done green move. Grain: an author's numbers.

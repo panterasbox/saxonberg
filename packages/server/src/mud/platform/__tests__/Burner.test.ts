@@ -10,7 +10,7 @@ import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import Good from '../../lib/stuff/Good';
 import Place from '../../lib/stuff/Place';
-import Metal from '../idea/material/Metal';
+import Metal from '../../lib/material/Metal';
 import Floor from '../thing/Floor';
 import Firebox from '../thing/Firebox';
 import { ThermalMixin } from '../../lib/thermal/Thermal';

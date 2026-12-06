@@ -6,7 +6,7 @@
 # it yet, which is said plainly rather than hidden — the demand is the
 # cooperage and shipbuilding builds', and this is the supply waiting for
 # it.
-class: /platform/idea/material/CoatingOil
+class: /platform/idea/material/Finish
 data:
   smells: [{ aroma: /base-library/aromas/tar/pitch, strength: 300 }]
   burning: [{ aroma: /base-library/aromas/smoke/oil-smoke, strength: 1500 }]

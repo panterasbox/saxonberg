@@ -2,7 +2,7 @@
 # glued to the hurd. Tagged `retting-hemp`, not `retting`, so the pit
 # runs the hemp profile on it and never the flax one (two profiles matching
 # one material is an authoring error).
-class: /platform/idea/material/Fiber
+extends: /stuff/idea/material/kind/bast-fiber
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.1 }, mold: { perYear: 0.08 } }
@@ -11,11 +11,8 @@ data:
   keywords: [hemp, straw, hemp-straw, stalks, hurds]
   appearance: tall grey-green hemp stalks
   density: 380
-  thermalConductivity: 0.05
   hardness: 4
   toughness: 3
-  specificHeat: 1360
-  electricalConductivity: 1.0e-11
   waterAbsorptionCapacity: 60
   tags: ["plant", "organic", "once-living", "fibre-stock", "retting-hemp"]
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/cannabis/sativa, tissueType: stem }

@@ -4,7 +4,6 @@
 class: /platform/idea/Condition
 data:
   name: with young
-  signature: []
   resolution:
     by: weaning
   observableSigns: [young-at-foot, watchful]

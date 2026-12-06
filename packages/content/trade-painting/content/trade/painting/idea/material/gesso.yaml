@@ -1,6 +1,6 @@
 # Gesso — chalk bound in glue, laid on a panel in thin coats and scraped
 # smooth: the white ground a tempera is painted on.
-class: /platform/idea/material/PigmentPaint
+class: /platform/idea/material/Finish
 data:
   name: gesso
   keywords: [gesso, ground]

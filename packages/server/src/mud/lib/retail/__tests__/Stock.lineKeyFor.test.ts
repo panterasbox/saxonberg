@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import StockBase from "../Stock";
 import Good from "../../stuff/Good";
 import Material from "../../material/Material";
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../../material/Metal';
 import { StuffApi } from "../../../api/stuff";
 import { AppApi } from "../../../api/app";
 import type { Stuff } from "../../stuff/Stuff";

@@ -37,7 +37,7 @@ import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import YAML from "yaml";
 import Location from "../../lib/place/Location";
-import Oil from "../idea/material/Oil";
+import Hydrocarbon from "../idea/material/Hydrocarbon";
 import Good from "../../lib/stuff/Good";
 import { HasInteractiveMixin } from "../../lib/connection/HasInteractive";
 import type { HasInteractive } from "../../lib/connection/HasInteractive";
@@ -259,7 +259,7 @@ describe("a hung lantern burns oil", () => {
       readFileSync(fileURLToPath(new URL("../../../../../content/trade-fuel/content/stuff/idea/material/bulk/lamp-oil.yaml", import.meta.url)), "utf8"),
     ) as { data: Record<string, number> };
     const oil = makeStuffAtPath(() => {
-      const m = new Oil();
+      const m = new Hydrocarbon();
       m.setName("lamp-oil");
       m.setDensity(Quantity.of(oilRow.data.density!, "kg/m³"));
       m.setSpecificHeat(Quantity.of(oilRow.data.specificHeat!, "J/(kg·K)"));
@@ -267,7 +267,7 @@ describe("a hung lantern burns oil", () => {
       m.setHeatOfCombustion(Quantity.of(oilRow.data.heatOfCombustion!, "MJ/kg"));
       m.setAutoignitionTemperature(Quantity.of(oilRow.data.autoignitionTemperature!, "K"));
       return m;
-    }, String(d.interiorMaterial)) as unknown as Oil;
+    }, String(d.interiorMaterial)) as unknown as Hydrocarbon;
     const l = makeStuff(() => {
       const x = new Lamp();
       x.setEmittedFlux(Number(d.emittedIntensity));
@@ -324,7 +324,7 @@ describe("a hung lantern burns oil", () => {
     l.ignite();
     expect(l.isLit()).toBe(false);
     // Filled and lit, it lights its place again.
-    const oil = StuffApi.findByTemplatePath(String(row().interiorMaterial)) as unknown as Oil;
+    const oil = StuffApi.findByTemplatePath(String(row().interiorMaterial)) as unknown as Hydrocarbon;
     l.getBulk("interior").setMaterial(oil);
     l.getBulk("interior").setAmount(Quantity.of(0.5, "L"));
     const relit = l.ignite();

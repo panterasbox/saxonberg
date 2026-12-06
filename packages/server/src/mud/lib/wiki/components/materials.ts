@@ -1,6 +1,6 @@
 /**
  * `<materials>` — **what in this world is made of what**: the live listing
- * under a capability or a kind (material decomposition W3).
+ * under a capability or a material class (material decomposition W3).
  *
  * ```
  * <materials capability="Combustion"/>   every material that burns
@@ -8,15 +8,15 @@
  * ```
  *
  * A capability page explains the physics once, and this lists the
- * materials that have it; a kind page says what the substance is, and this
+ * materials that have it; a material-class page says what the substance is, and this
  * lists its members. Both are DERIVED from the warmed material index at
  * read time, so a pack that adds a row adds it to the page with no edit
  * anywhere (criterion 12).
  *
- * ⭐ The wiki is the one place allowed to ask what KIND a material is
- * (`lint:material-kinds`); it asks by the class chain's NAMES, so it imports
- * no kind module and a pack's own kind (arcana's `PotionMaterial`) lists
- * under `Drink` like any other.
+ * ⭐ The wiki is the one place allowed to ask what CLASS a material is
+ * (`lint:material-classes`); it asks by the class chain's NAMES, so it imports
+ * no material class module and a pack's own class (arcana's `PotionMaterial`) lists
+ * under `LiquidFood` like any other.
  *
  * ## It annotates; it never gates
  *

@@ -28,7 +28,7 @@
 # AT the branch directory is illegal, and the industry root is where a
 # zone covering the whole trade belongs anyway. `/world/terminus/rejection.yaml`
 # is the same shape: the region zone one level above its rooms.
-class: /platform/idea/place/CartesianZone
+class: /platform/idea/zone/CartesianZone
 data:
   name: The Hearth Kitchens
   cellSize: 3.0

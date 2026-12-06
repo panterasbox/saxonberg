@@ -161,6 +161,18 @@ re-rooted address chain, jurisdictions never fused:
 | city | `terminus/city` | `terminus-city` | **wired**: Registry department, Magistrate seat, treasury = the municipal budget |
 | campus | `terminus/city/campus` | `eternal-university` | thin (the town-gown layer) |
 
+⭐ **The Terminus rows ship with the `terminus` pack** (idea-rows D16,
+2026-12): both localities (`terminus`, `terminus-city`) and both
+governments moved out of the platform pack, **keeping their
+`/platform/idea/…` paths** — a government's treasury and a register's book
+are keyed by those paths, and a path is an identity. A world without the
+terminus pack has no Terminus locality or government. Left in the
+platform, recorded: the `terminus-city` ship register and its four filed
+entries (a pack installs documents at `root + recordKey`, so the terminus
+pack cannot ship `/platform/ships/…`; content-packs.md), the reserve's
+Terminus counters, the constabulary's Terminus lines, and two kernel
+defaults that name Terminus (`DEFAULT_STAGE_FLAG`, `Gus`).
+
 A dorm room (`terminus/city/campus/duncan-hall`) resolves
 **[university, city, realm]**; the terminal (`terminus/city/…`)
 resolves **[city, realm]** — sparse inheritance on real content. The
