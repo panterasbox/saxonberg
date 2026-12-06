@@ -150,5 +150,4 @@ All six contradictions fixed from a code census, plus each reader's top fix:
   credits the author of the place; the Compact character's consumer standing counts in a vote (uncodified).
 - **Harm:** the default (a fight may start anywhere not a sanctuary); the holder's declaration as an owed
   institution (1.3); a stop-condition mismatch takes the milder stop; "a body of people" defined.
-- ⚠ **For the owner:** repossession does not reduce a defaulted loan's debt — the goods move and the balance stays.
-  Stated as the code does it; possibly a bug.
+- **Repossession reduces the debt** (owner, 2026-12-06): stated in Treasury 4.3/4.4 — by what the sale of the goods fetches, any surplus back to the borrower; the code fix is owed.

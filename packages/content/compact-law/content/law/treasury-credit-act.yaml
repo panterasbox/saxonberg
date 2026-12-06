@@ -141,16 +141,19 @@ articles:
           A borrower who owes and has taken in nothing for the default horizon
           in the Schedule is in default when next read; interest stops. The
           bank then takes every good the borrower holds on the counter pledged
-          for the loan, except goods whose title is bound. Taking them does not
-          reduce what is owed.
+          for the loan, except goods whose title is bound. What the bank
+          receives when it sells them reduces what is owed; anything beyond
+          what is owed goes back to the borrower.
         enforcement: wall
+        state: "uncodified — repossess moves the goods and leaves owedMinor untouched; the code fix is owed (owner, 2026-12-06: taking goods should reduce the debt)"
         judges: { criterion: game-days without inflow while owing, appeal: none }
         deliberation: [reconcileLoansImpl; repossess]
       - id: "4.4"
         text: >-
           A default stays on the borrower's record forever. While anything is
-          owed it bars every further loan. It is satisfied only when what is
-          owed is repaid to nothing; then the bar lifts.
+          owed it bars every further loan. It is satisfied when what is owed
+          reaches nothing, by repayment or by the sale of what was taken; then
+          the bar lifts.
         enforcement: wall
         deliberation: [owed default bars both rungs]
   - id: "5"
