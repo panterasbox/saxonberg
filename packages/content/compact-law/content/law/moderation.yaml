@@ -100,7 +100,7 @@ articles:
       - id: "3.1"
         text: >-
           The moderators of the Compact are the seats of the Constabulary.
-        cites: [constabulary-charter]
+        cites: [constabulary-charter/2]
       - id: "3.2"
         text: >-
           Every moderator records each act under its seat, never under the name

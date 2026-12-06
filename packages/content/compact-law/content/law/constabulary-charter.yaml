@@ -1,0 +1,69 @@
+# The Charter of the Constabulary — a charter instrument (legal-code-slate's
+# instrument taxonomy: creates an institution), received law written by the
+# founder, in force since the code implemented it (`/compact/constabulary`,
+# the High Constable office). Framed by pen and class; codified rules only.
+# Left out until their code exists: the four incompatible top seats, the
+# floor's confirmation of the High Constable, and the High Constable's tenure
+# protections (separation-of-powers § 7r). Labor standing for constables is
+# pending design (owner, 2026-12-06).
+title: The Charter of the Constabulary
+instrument: charter
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/slates/society/separation-of-powers-slate.md § 7r (the High Constable — keeping the peace, never content)
+    - docs/slates/society/moderation-slate.md § 25g (the Constabulary at launch)
+    - packages/content/platform/content/compact/constabulary.yaml
+articles:
+  - id: "1"
+    title: The Constabulary
+    provisions:
+      - id: "1"
+        text: >-
+          The Constabulary is the Compact's institution for keeping the peace
+          between members. It concerns how people treat each other, never what
+          anyone says or makes.
+        judges:
+          criterion: the scope a court reads to decide whether a constable's act was within this charter
+          appeal: the court
+        deliberation: [owner, 2026-11-20 — "keeping the peace, never content"]
+      - id: "2"
+        text: >-
+          Its seats are the moderators of the Compact; its reach is the whole
+          realm.
+        cites: [moderation/3.1]
+        enforcement: wall
+        deliberation: [setting moderation.realmOrganization (D5)]
+      - id: "3"
+        text: >-
+          Its head is the High Constable, who holds the head seat by virtue of
+          that office, and appoints and dismisses the constables. The High
+          Constable is seated as the Offices Act provides.
+        enforcement: wall
+        deliberation: [constabulary.yaml exOfficio + appointingAuthority (D5)]
+      - id: "4"
+        text: >-
+          It has the number of constable seats in the Schedule. A constable is
+          appointed from the members of a guild named in the Schedule.
+        enforcement: wall
+        deliberation: [owner, 2026-12-06 — no guild monopoly; the list is law, amended by enactment, never a seat's pen]
+      - id: "5"
+        text: >-
+          A constable is paid the wage in the Schedule, from what the law
+          appropriates to the Constabulary.
+        cites: [constitution/III.7]
+        deliberation: [owner, 2026-12-06 — pay is a parameter, never a rule]
+      - id: "6"
+        text: >-
+          Its acts are out of the fiction, and nothing in the world reads them.
+        enforcement: wall
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "Constable seats: {constabulary.constableSeats}.", parameter: { key: constabulary.constableSeats, value: 5 } }
+      - { id: S.2, text: "Guilds a constable may come from: {constabulary.guilds}.", parameter: { key: constabulary.guilds, value: [/stuff/idea/Organization/the-moderators-guild] }, state: "uncodified as a list — the code takes one guild" }
+      - { id: S.3, text: "A constable's wage: {constabulary.constableWage} zorkmids a game-hour.", parameter: { key: constabulary.constableWage, value: 0 } }
