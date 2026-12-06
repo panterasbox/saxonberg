@@ -268,7 +268,7 @@ beforeAll(async () => {
     'gin', 'vodka', 'whiskey', 'rum-light', 'rum-dark', 'tequila',
     'orange-liqueur', 'bitter-liqueur', 'aperitivo', 'bitters',
   ]) await stock(`/trade/distilling/thing/${p}`);
-  await stock('/trade/distilling/thing/gin'); // the well's second gin
+  await stock('/trade/distilling/thing/spirit-bottle/gin'); // the well's second gin
   /*
    * ⚠⚠ **Filled vessels, not product rows.** Fermentation's W8 retired
    * `keg-ale`, `keg-lager` and the five wine rows: a wine is now a
@@ -296,8 +296,8 @@ beforeAll(async () => {
   for (const p of ['limes', 'lemons', 'oranges', 'grapefruits', 'mint', 'cherries', 'olives', 'cranberries']) {
     await stock(`/trade/farming/thing/crate-of-${p}`);
   }
-  await stock('/trade/cooking/thing/sugar-sack');
-  await stock('/trade/cooking/thing/coffee-sack');
+  await stock('/trade/cooking/thing/package/sugar-sack');
+  await stock('/trade/cooking/thing/package/coffee-sack');
   await fill('/trade/cooking/thing/syrup-bottle', '/trade/cooking/idea/material/simple-syrup', 0.5);
   await stock(`${ROOT}/thing/glass-rack`);
 }, 120_000);
@@ -373,7 +373,7 @@ describe('trade-hospitality — the menu, every line', () => {
   it('every one of the 24 lines is orderable and consumes real matter', async () => {
     const gin = (venue as unknown as { getContents(): Stuff[] })
       .getContents()
-      .find((c) => c.getTemplatePath() === '/trade/distilling/thing/gin')!;
+      .find((c) => c.getTemplatePath() === '/trade/distilling/thing/spirit-bottle/gin')!;
     const ginBefore = litres(gin);
     const served: Record<string, CraftVessel> = {};
     for (const id of MENU) {

@@ -7,7 +7,7 @@ keywords: [warhammer-head]
 inputSlots:
   - { slot: stock, category: forgeable, minGrade: fair, kind: item, count: 2 }
 toolCapabilities: [striking, anvil]
-outputTemplate: /trade/smithing/thing/warhammer-head
+outputTemplate: /trade/smithing/thing/part/warhammer-head
 outputMaterial: ''
 outputApplication: tangible
 requiresHeatK: 1150

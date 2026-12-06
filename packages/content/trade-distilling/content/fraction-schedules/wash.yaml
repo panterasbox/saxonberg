@@ -35,7 +35,7 @@ discipline: distilling
 # still in the world authored a fuel reserve, so 351 K was never in
 # reach and `order distil` declined `insufficient-heat` every time.
 requiresHeatK: 351
-productMaterial: /trade/distilling/idea/material/new-make
+productMaterial: /trade/distilling/idea/material/spirit/new-make
 residueMaterial: /trade/distilling/idea/material/stillage
 # A fiftieth of the charge — on the house pot, about a litre and a
 # fifth of lag for an untrained nose. The foreshots are three tenths of

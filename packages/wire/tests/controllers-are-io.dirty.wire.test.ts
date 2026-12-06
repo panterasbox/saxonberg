@@ -357,7 +357,7 @@ suite('1–5. `source::verb`', () => {
     const bare = await s.cmd('wind');
     expect(reasonOf(bare)).toBe('shape-fall-through');
     // Tidy: neither watch rides into step 2's "two carried".
-    expectOk(await s.cmd(`put #${mine} in #${await hand(s, '/trade/farming/thing/crate')}`));
+    expectOk(await s.cmd(`put #${mine} in #${await hand(s, '/trade/farming/thing/crate/crate')}`));
     await s.drainProse();
   }, 120_000);
 
@@ -456,7 +456,7 @@ suite('6. `pour` is one act, unscoped', () => {
       interiorMaterial: '/stuff/idea/material/bulk/water',
       interiorAmount: 1,
     });
-    const glass = await hand(s, '/trade/hospitality/thing/rocks');
+    const glass = await hand(s, '/trade/hospitality/thing/serving-vessel/rocks');
     const { r } = await act(s, `pour #${jug} into #${glass} --amount 100ml`);
     expectOk(r);
     const held = await ev<number>(
@@ -469,7 +469,7 @@ suite('6. `pour` is one act, unscoped', () => {
 
   it('6b. an ingredient at a build', async () => {
     const s = await stager(uniqueHandle('caio-pourer'), BAR);
-    const gin = await hand(s, '/trade/distilling/thing/gin');
+    const gin = await hand(s, '/trade/distilling/thing/spirit-bottle/gin');
     const shaker = await ev<string>(
       s,
       `self.getContainer().getContents().find(c => /hospitality\\/thing\\/shaker/.test(c.getTemplatePath())).stuffId`,
@@ -615,16 +615,16 @@ suite('9. the options read as the chain did', () => {
   it('9. `carve peg from X --with Y` makes the peg; the bare chain no longer parses', async () => {
     const s = await stager(uniqueHandle('caio-carver'), SQUARE);
     const hook = await hand(s, '/trade/forestry/thing/billhook');
-    const blank = await hand(s, '/trade/carpentry/thing/riven-blank');
+    const blank = await hand(s, '/trade/carpentry/thing/timber/riven-blank');
     const old = await s.cmd(`carve peg from #${blank} with #${hook}`);
     expect(old.status, 'the old chain is gone').not.toBe('ok');
     const { r } = await act(s, `carve peg from #${blank} --with #${hook}`);
     expectOk(r);
     const made = await ev<string[]>(s, `self.getContents().map(c => c.getTemplatePath())`);
-    expect(made).toContain('/trade/carpentry/thing/peg');
+    expect(made).toContain('/trade/carpentry/thing/timber/peg');
     expect(await ev(s, goneExpr(blank)), 'the blank went into it').toBe(true);
     // `--of`/`--for`: the founder's pattern starts, with both options read.
-    const board = await hand(s, '/trade/carpentry/thing/riven-blank');
+    const board = await hand(s, '/trade/carpentry/thing/timber/riven-blank');
     const p = await act(s, `carve pattern from #${board} --with #${hook} --of #${hook} --for bronze`);
     expectOk(p.r);
     expect(await p.r.said()).toMatch(/shrink rule for bronze/);
@@ -694,7 +694,7 @@ suite('11. put into a container, onto a surface, into a slot, into a feeder', ()
   beforeAll(async () => {
     s = await stager(uniqueHandle('caio-putter'), SQUARE);
     const fixtures: [string, string, Record<string, unknown>?][] = [
-      ['crate', '/trade/farming/thing/crate'],
+      ['crate', '/trade/farming/thing/crate/crate'],
       ['table', '/stuff/thing/fixture/fitting/table'],
       // ⭐ With soil: a plant fits a slot by the root room it would get, and
       // an empty pot has none (11c's first record, an unclaimed slot).
@@ -1106,12 +1106,12 @@ suite('19. `do martini`', () => {
   afterAll(parkAll);
   it('19. a script you wrote runs its steps over their real time; `make martini` is no such command', async () => {
     const s = await stager(uniqueHandle('caio-keep'), BAR);
-    await hand(s, '/trade/distilling/thing/gin');
-    await hand(s, '/trade/distilling/thing/empty-spirit-bottle', {
+    await hand(s, '/trade/distilling/thing/spirit-bottle/gin');
+    await hand(s, '/trade/distilling/thing/spirit-bottle/empty-spirit-bottle', {
       interiorMaterial: '/trade/winemaking/idea/material/dry-vermouth',
       interiorAmount: 0.7,
     });
-    const coupe = await hand(s, '/trade/hospitality/thing/coupe');
+    const coupe = await hand(s, '/trade/hospitality/thing/serving-vessel/coupe');
     const gone = await s.cmd('make martini');
     expect(reasonOf(gone), notesOf(gone)).toBe('unknown-verb');
     // ⚠ Words, not `#id`: in a script `#` opens a comment, so a body of ids is
@@ -1298,7 +1298,7 @@ suite('24. a script has nobody to ask; `--async` frees the line', () => {
     // `wait` would not tell the two apart, since a wait detaches of its own accord
     // (B2 found this checkpoint blind).
     const s = await stager(uniqueHandle('caio-scripter'), BAR);
-    await hand(s, '/trade/distilling/thing/gin');
+    await hand(s, '/trade/distilling/thing/spirit-bottle/gin');
     const t0 = Date.now();
     const line = await s.cmd('--async pour gin into shaker; pour gin into shaker; say done now');
     expectOk(line);
@@ -1379,7 +1379,7 @@ suite.skipIf(!isOwnedTestWorld())('17–18. what survives a restart', () => {
     open.push(s);
     await s.drainProse();
     const hook = await hand(s, '/trade/forestry/thing/billhook');
-    const blank = await hand(s, '/trade/carpentry/thing/riven-blank');
+    const blank = await hand(s, '/trade/carpentry/thing/timber/riven-blank');
     expectOk((await act(s, `carve peg from #${blank} --with #${hook}`)).r);
     const rations = await hand(s, '/world/terminus/general-store/thing/rations');
     const ate = await s.cmd(`eat #${rations}`);

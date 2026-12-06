@@ -59,7 +59,7 @@ const TURF = '/world/moor/turf-bank';
 const GANNET = '/world/terminus/gannet-rock/landing';
 const ANCHOR = '/world/terminus/wharfside/water/thing/lost-anchor';
 const KNIFE = '/trade/cordage/thing/rigging-knife';
-const HAFT = '/trade/carpentry/thing/pick-haft';
+const HAFT = '/trade/carpentry/thing/timber/pick-haft';
 const RING = '/stuff/thing/magic/ring-of-veil';
 const YARD = '/world/terminus/rejection/place/pithead-yard';
 

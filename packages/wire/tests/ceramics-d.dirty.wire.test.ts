@@ -98,11 +98,11 @@ const T = {
   crucible: '/trade/smelting/thing/crucible',
   sword: '/stuff/thing/arms/sword',
   key: '/stuff/thing/Key',
-  board: '/trade/carpentry/thing/board',
-  pommel: '/trade/smithing/thing/pommel',
+  board: '/trade/carpentry/thing/timber/board',
+  pommel: '/trade/smithing/thing/part/pommel',
   gypsum: '/trade/quarrying/thing/gypsum',
   clay: '/trade/quarrying/thing/clay',
-  mug: '/trade/ceramics/thing/mug',
+  mug: '/trade/ceramics/thing/clay-vessel/mug',
   soapFrame: '/trade/chandlery/thing/soap-frame',
   tinCup: '/trade/rubber/thing/latex-cup',
   hoop: '/trade/dairying/thing/hoop',
@@ -1127,7 +1127,7 @@ suite('⭐⭐⭐ 35 — restart the server', () => {
     await founderEval(
       FOUNDRY,
       `return (() => { const here = self.getContainer().getContents();` +
-        ` const c = here.find(o => o.getTemplatePath() === '/trade/ceramics/thing/plaster-case');` +
+        ` const c = here.find(o => o.getTemplatePath() === '/trade/ceramics/thing/mould/plaster-case');` +
         ` if (!c) return 'no case';` +
         ` c.setBulkMaterial('interior', StuffApi.findByTemplatePath('/trade/ceramics/idea/material/plaster-slurry'));` +
         ` c.setBulkAmount('interior', c.getBulkAmount('interior').constructor.of(1, 'L'));` +

@@ -21,7 +21,7 @@ function ctxOf(host: unknown, config: Record<string, unknown>): BrainContext {
 }
 
 const CLAY = '/trade/quarrying/thing/clay';
-const BRICK = '/trade/ceramics/thing/brick';
+const BRICK = '/trade/ceramics/thing/brick/brick';
 
 /** A fake good: the fields the brains read, and nothing else. */
 interface Fake {

@@ -59,7 +59,7 @@ player who reads `interiorMaterial` finds the same liquid at two prices —
 the Kirkland structure, and the point of the whole exercise.
 
 ⭐ **The rail carries no mark, so it lives at the TRADE's paths**
-(`/trade/distilling/thing/gin`), not under Veshko's yard; only its
+(`/trade/distilling/thing/spirit-bottle/gin`), not under Veshko's yard; only its
 `container:` says who makes it. That gap is deliberate: **the corpo is in
 your glass even when there is no mark on the bottle.**
 

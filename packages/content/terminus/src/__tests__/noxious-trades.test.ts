@@ -254,8 +254,8 @@ describe('the premises have what the trades need', () => {
       '/trade/chandlery/thing/lye-flask',
       // ⭐ (ceramics W6) the empty pots to carry them home in — the Delight
       // pottery's, local first.
-      '/trade/ceramics/thing/jar',
-      '/trade/ceramics/thing/flask',
+      '/trade/ceramics/thing/clay-vessel/jar',
+      '/trade/ceramics/thing/clay-vessel/flask',
       '/trade/chandlery/thing/glycerin-jar',
       '/trade/quarrying/thing/sulfur',
       '/trade/fuel/thing/wood-ash',

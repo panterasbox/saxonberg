@@ -85,8 +85,8 @@ const DYEHOUSE = '/world/terminus/wharfside/dyehouse/place/floor';
 const T = {
   bowl: '/stuff/thing/items/bowl',
   brine: '/stuff/idea/material/bulk/salt-water',
-  jug: '/trade/ceramics/thing/jug',
-  whiskey: '/trade/distilling/thing/whiskey',
+  jug: '/trade/ceramics/thing/clay-vessel/jug',
+  whiskey: '/trade/distilling/thing/spirit-bottle/whiskey',
   washBucket: '/trade/distilling/thing/wash-bucket',
   wash: '/trade/distilling/idea/material/wash',
   vat: '/trade/distilling/thing/vat',

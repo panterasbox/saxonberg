@@ -64,7 +64,7 @@ data:
     - { template: /trade/distilling/thing/vat, count: 2 }
     - /trade/distilling/thing/slop-bucket
     - /trade/distilling/thing/wash-bucket
-    - { template: /trade/distilling/thing/empty-spirit-bottle, count: 6 }
+    - { template: /trade/distilling/thing/spirit-bottle/empty-spirit-bottle, count: 6 }
     - { template: /stuff/thing/items/dry-log, count: 6 }
   cast:
     - /world/terminus/goods-yards/veshko/agent/hand

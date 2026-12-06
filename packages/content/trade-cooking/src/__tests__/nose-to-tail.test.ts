@@ -57,7 +57,7 @@ describe('⭐⭐ the chain closes: gut → casing → sausage', () => {
     const r = recipe('scrape-casing');
     expect(cats(r)).toContain('offal');
     expect(cats(r)).toContain('water');
-    expect(r.outputTemplate).toBe('/trade/cooking/thing/casing');
+    expect(r.outputTemplate).toBe('/trade/cooking/thing/provision/casing');
   });
 
   it('⭐⭐⭐ a sausage asks for MEAT, FAT and a CASING — and nothing else', () => {
@@ -126,7 +126,7 @@ describe('⭐⭐ a joint costs more than trim', () => {
       '../../../terminus/content/world/terminus/general-store/counter.yaml',
     );
     const prices = counter.data.prices as Record<string, number>;
-    const joint = prices['/trade/cooking/thing/cut-loin'];
+    const joint = prices['/trade/cooking/thing/cut/cut-loin'];
     const trim = prices['/stuff/thing/items/stew-meat'];
     // ⚠ Asserted present before compared: a missing price would otherwise
     // read as `undefined > undefined` and pass as a nothing.

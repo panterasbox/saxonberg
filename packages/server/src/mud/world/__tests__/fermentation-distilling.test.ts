@@ -248,7 +248,7 @@ describe('the still recipes (real rows)', () => {
     // wash's 8 — a 40 % spirit at half the dose of an 8 % wash.
     const whiskey = rowData(
       DISTILLING,
-      'content/trade/distilling/idea/material/whiskey.yaml',
+      'content/trade/distilling/idea/material/spirit/whiskey.yaml',
     );
     const wash = rowData(
       DISTILLING,
@@ -264,7 +264,7 @@ describe('the still recipes (real rows)', () => {
   it("compounding and fortification consume the SAME neutral spirit (the B2B, D7)", () => {
     const spirit = rowData(
       DISTILLING,
-      'content/trade/distilling/idea/material/neutral-spirit.yaml',
+      'content/trade/distilling/idea/material/spirit/neutral-spirit.yaml',
     );
     const tags = spirit.tags as string[];
     const gin = recipeOf(DISTILLING, 'compound-gin');
@@ -283,7 +283,7 @@ describe('the still recipes (real rows)', () => {
     // The martini's base: compound-gin outputs the shipped gin material
     // the bar's recipe already pours by category.
     expect(gin.getOutputMaterial()).toBe(
-      '/trade/distilling/idea/material/gin',
+      '/trade/distilling/idea/material/spirit/gin',
     );
   });
 });
@@ -314,7 +314,7 @@ describe('the spirit burns (P10)', () => {
     // heated past the authored autoignition — it catches.
     const spiritData = rowData(
       DISTILLING,
-      'content/trade/distilling/idea/material/neutral-spirit.yaml',
+      'content/trade/distilling/idea/material/spirit/neutral-spirit.yaml',
     );
     const material = makeStuffAtPath(() => {
       const m = new Spirit();

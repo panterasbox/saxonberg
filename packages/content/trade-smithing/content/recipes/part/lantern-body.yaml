@@ -7,7 +7,7 @@ keywords: [lantern-body]
 inputSlots:
   - { slot: stock, category: metal, minGrade: fair, kind: item, count: 1 }
 toolCapabilities: [striking]
-outputTemplate: /trade/smithing/thing/lantern-body
+outputTemplate: /trade/smithing/thing/part/lantern-body
 outputMaterial: ''
 outputApplication: tangible
 requiresHeatK: 520

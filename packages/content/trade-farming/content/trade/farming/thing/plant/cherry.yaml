@@ -11,7 +11,7 @@ data:
   _materialPath: /stuff/idea/material/tissue/plant-tissue
   lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/cherry
-  harvestTemplatePath: /trade/farming/thing/cherry
+  harvestTemplatePath: /trade/farming/thing/provision/cherry
   nutrientDraw: 10
   profile:
     moistureHappyAt: 0.35

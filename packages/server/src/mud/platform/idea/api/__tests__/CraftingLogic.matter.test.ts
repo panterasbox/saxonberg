@@ -69,7 +69,7 @@ const LIME_MAT = '/trade/farming/idea/material/lime';
 const MEAT_MAT = '/stuff/idea/material/food/roast';
 const STEEL_MAT = '/stuff/idea/material/metal/steel';
 const JUICE_MAT = '/stuff/idea/material/juice/lime-juice';
-const GLASS = '/trade/hospitality/thing/juice-bottle';
+const GLASS = '/trade/hospitality/thing/serving-vessel/juice-bottle';
 const COOK = '/test/cook-matter';
 
 let store: Record<string, Record<string, unknown>[]>;
@@ -212,7 +212,7 @@ describe('matter, not mark — the gather predicate', () => {
     lime.stamp({
       maker: '/platform/agent/Avatar/somebody',
       grade: (await import('../../../../lib/craft/Grade')).Grade.of('fine'),
-      recipe: '/trade/farming/thing/lime',
+      recipe: '/trade/farming/thing/provision/lime',
       craftedAt: 1,
     });
     ContainmentApi.move(lime, room);

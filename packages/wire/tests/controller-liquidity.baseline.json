@@ -170,7 +170,7 @@
           "/stuff/thing/clothes/canvas-shoes",
           "/stuff/thing/clothes/student-shirt",
           "/stuff/thing/clothes/student-trousers",
-          "/trade/carpentry/thing/peg",
+          "/trade/carpentry/thing/timber/peg",
           "/trade/forestry/thing/billhook"
         ],
         "newMine": [],
@@ -755,7 +755,7 @@
           "/stuff/thing/clothes/canvas-shoes",
           "/stuff/thing/clothes/student-shirt",
           "/stuff/thing/clothes/student-trousers",
-          "/trade/farming/thing/crate"
+          "/trade/farming/thing/crate/crate"
         ],
         "newMine": [],
         "completion": null
@@ -948,7 +948,7 @@
           "/stuff/thing/clothes/canvas-shoes",
           "/stuff/thing/clothes/student-shirt",
           "/stuff/thing/clothes/student-trousers",
-          "/trade/ceramics/thing/jug"
+          "/trade/ceramics/thing/clay-vessel/jug"
         ],
         "newMine": [],
         "completion": null

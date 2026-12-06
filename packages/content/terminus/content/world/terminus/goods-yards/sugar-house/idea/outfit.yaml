@@ -64,7 +64,7 @@ data:
             # Only what the house MAKES — the raw sugar and lime on the floor
             # are its feedstock, bought in to refine.
             carries:
-              - /trade/cooking/thing/sugar-sack
+              - /trade/cooking/thing/package/sugar-sack
               - /trade/sugar/thing/molasses-cask
             ask:
               sugar:loose: 8

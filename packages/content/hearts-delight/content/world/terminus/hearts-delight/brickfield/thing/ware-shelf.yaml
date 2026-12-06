@@ -15,13 +15,13 @@ data:
   mass: 20
   businessPath: /world/terminus/hearts-delight/brickfield/idea/pottery
   prices:
-    /trade/ceramics/thing/mug: 2
-    /trade/ceramics/thing/jug: 3
-    /trade/ceramics/thing/jar: 3
-    /trade/ceramics/thing/crock: 4
-    /trade/ceramics/thing/bowl: 2
-    /trade/ceramics/thing/flask: 2
+    /trade/ceramics/thing/clay-vessel/mug: 2
+    /trade/ceramics/thing/clay-vessel/jug: 3
+    /trade/ceramics/thing/clay-vessel/jar: 3
+    /trade/ceramics/thing/clay-vessel/crock: 4
+    /trade/ceramics/thing/clay-vessel/bowl: 2
+    /trade/ceramics/thing/clay-vessel/flask: 2
     /trade/ceramics/thing/plant-pot-small: 3
     /trade/ceramics/thing/plant-pot-large: 8
-    /trade/ceramics/thing/crucible: 12
-    /trade/ceramics/thing/water-filter: 6
+    /trade/ceramics/thing/clay-vessel/crucible: 12
+    /trade/ceramics/thing/clay-vessel/water-filter: 6

@@ -1,0 +1,16 @@
+# Crowsfoot Gin — the small-batch independent Dave's rail pours. ⚠ FLAGGED:
+# consigned by the "small outfit" consignor (the Crowsfoot floor, below)
+# until the distillery build gives it a still of its own; the brand row is
+# generic-objects' until the generic drain (phase 5) moves it here.
+extends: /trade/distilling/thing/kind/spirit-bottle
+data:
+  censusKey: spirit:crowsfoot-gin
+  shortDescription: bottle of Crowsfoot gin
+  keywords: [crowsfoot, gin, bottle, spirit, "bottle of crowsfoot gin"]
+  longDescription: A bottle of Crowsfoot gin — a hand-numbered label, a crow's foot pressed into the wax.
+  interiorCapacity: 0.75
+  interiorMaterial: /trade/distilling/idea/material/spirit/gin
+  interiorAmount: 0.75
+  gradeBand: fine
+  brand: crowsfoot-gin
+  materialTags: [spirit, gin, small-batch]

@@ -367,7 +367,7 @@ suite('⭐ 10 — make firebrick', () => {
     // Its read is done — the lump is set down where it was won.
     await say('drop clay');
     await goTo(SHOP);
-    await hand(k, '/trade/ceramics/thing/firebrick', {
+    await hand(k, '/trade/ceramics/thing/brick/firebrick', {
       _materialPath: '/world/terminus/rejection/idea/material/fireclay',
       dryness: 1,
       quantity: 6,

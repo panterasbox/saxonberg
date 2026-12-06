@@ -39,7 +39,7 @@ declareFile({
   packs: ["platform", "test-fixtures", "trade-ceramics"],
 });
 
-const JUG = "/trade/ceramics/thing/jug";
+const JUG = "/trade/ceramics/thing/clay-vessel/jug";
 const NAME_VIEW = "/platform/cmd/social/name";
 const NAME_SHIPPED = "/platform/idea/cmd/social/NameController";
 const NAME_LIAR = "/platform/idea/cmd/system/ClaimProbeController";

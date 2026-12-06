@@ -146,10 +146,10 @@ const T = {
   stave: '/trade/coopering/thing/stave',
   driver: '/trade/coopering/thing/driver',
   wineBottle: '/trade/winemaking/thing/wine-bottle',
-  crock: '/trade/ceramics/thing/crock',
-  ceramicJug: '/trade/ceramics/thing/jug',
+  crock: '/trade/ceramics/thing/clay-vessel/crock',
+  ceramicJug: '/trade/ceramics/thing/clay-vessel/jug',
   plantPot: '/trade/ceramics/thing/plant-pot-small',
-  brick: '/trade/ceramics/thing/brick',
+  brick: '/trade/ceramics/thing/brick/brick',
   dairyJug: '/trade/dairying/thing/jug',
   rowboat: '/system/transport/thing/rowboat',
   billet: '/trade/forestry/thing/billet',
@@ -167,7 +167,7 @@ const T = {
 const M = {
   strike: '/trade/sugar/idea/material/strike',
   mapleStrike: '/trade/forestry/idea/material/maple-strike',
-  whiskey: '/trade/distilling/idea/material/whiskey',
+  whiskey: '/trade/distilling/idea/material/spirit/whiskey',
   water: '/stuff/idea/material/bulk/water',
   saltWater: '/stuff/idea/material/bulk/salt-water',
   redWine: '/trade/winemaking/idea/material/red',
@@ -895,7 +895,7 @@ suite('⭐⭐ one leak — pores, flaws, joints (AC 1, 2)', () => {
       parts: [
         { part: 'stave', template: T.stave, count: 30, role: 'structural', material: '/stuff/idea/material/wood/oak', grade: 'fair', condition: 1, failed: 1, makers: [], plural: 'staves' },
         { part: 'head', template: '/trade/coopering/thing/cask-head', count: 2, role: 'structural', material: '/stuff/idea/material/wood/oak', grade: 'fair', condition: 1, failed: 0, makers: [] },
-        { part: 'hoop', template: '/trade/smithing/thing/hoop', count: 6, role: 'fastener', material: '/stuff/idea/material/element/iron', grade: 'fair', condition: 1, failed: 0, makers: [] },
+        { part: 'hoop', template: '/trade/smithing/thing/part/hoop', count: 6, role: 'fastener', material: '/stuff/idea/material/element/iron', grade: 'fair', condition: 1, failed: 0, makers: [] },
       ],
       joints: [
         { key: 'hooping', method: '/trade/coopering/joints/tight-hooped', members: ['stave', 'head'], fastener: 'hoop', tension: 1, maker: '' },

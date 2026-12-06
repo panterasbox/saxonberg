@@ -79,7 +79,7 @@ const HACKS = `${B}/hacks`;
 const CLAMP_GROUND = `${B}/clamp-ground`;
 const TEMPER = `${B}/temper-pit`;
 const ALLUVIAL = '/world/terminus/hearts-delight/idea/material/alluvial-clay';
-const BRICK = '/trade/ceramics/thing/brick';
+const BRICK = '/trade/ceramics/thing/brick/brick';
 const CLAY = '/trade/quarrying/thing/clay';
 
 const squash = (s: string): string => s.replace(/\s+/g, ' ').trim();

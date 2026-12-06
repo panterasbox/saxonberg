@@ -121,7 +121,7 @@ data:
     # farming convention) and `buy` takes the FIRST match — the drive
     # found `buy orange` handing over a packet of seed. The bare noun is
     # the fruit; the packet still answers to `orange seed`.
-    - { itemTemplatePath: /trade/farming/thing/orange, par: 6 }
+    - { itemTemplatePath: /trade/farming/thing/provision/orange, par: 6 }
     # The produce seeds (farming A5) — one packet per bar fruit, so the
     # suburban-garden path (D0) starts here: buy a seed, grow the tree,
     # pick the fruit. Trees are dearer than the herb; all reachable on
@@ -163,7 +163,7 @@ data:
     - { itemTemplatePath: /trade/apiculture/thing/extractor, par: 1 }
     # ⭐ (ceramics W6, D28) The JAR, not the honey: the honey is the
     # beekeeper's to put in it. The pottery's jar, local first.
-    - { itemTemplatePath: /trade/ceramics/thing/jar, par: 4, from: { supplier: /world/terminus/hearts-delight/brickfield/idea/pottery, importBackstop: 1.5 }, pricing: stocking }
+    - { itemTemplatePath: /trade/ceramics/thing/clay-vessel/jar, par: 4, from: { supplier: /world/terminus/hearts-delight/brickfield/idea/pottery, importBackstop: 1.5 }, pricing: stocking }
     - { itemTemplatePath: /stuff/thing/clothes/bee-veil, par: 2 }
     - { itemTemplatePath: /stuff/thing/clothes/work-gloves, par: 3 }
     # ⭐ A wool jumper (cleanliness D26) — what the wash teaches with.
@@ -327,7 +327,7 @@ data:
     - { itemTemplatePath: /stuff/thing/fixture/fitting/clothes-line, par: 2 }
     - { itemTemplatePath: /stuff/thing/vessel/colander, par: 2 }
     - { itemTemplatePath: /stuff/thing/vessel/thermos, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/basket, par: 4 }
+    - { itemTemplatePath: /trade/farming/thing/crate/basket, par: 4 }
     - { itemTemplatePath: /trade/haulage/thing/supply-crate, par: 4 }
     - { itemTemplatePath: /stuff/thing/cutlery/table-fork, par: 6 }
     # ⭐ The two trades you can practise at home, and both were unbuyable.
@@ -379,8 +379,8 @@ data:
     # `stocking`: the ask is the market-maker's — an empty shelf asks
     # half again the base, a full one the base — an offer, never an
     # oracle, and the Reserve's price index reads it.
-    - { itemTemplatePath: /trade/farming/thing/crate-of-limes, par: 3, from: { supplier: /world/terminus/counting-houses/distributor/idea/business }, pricing: stocking }
-    - { itemTemplatePath: /trade/cooking/thing/coffee-sack, par: 2, from: { supplier: /world/terminus/counting-houses/distributor/idea/business }, pricing: stocking }
+    - { itemTemplatePath: /trade/farming/thing/crate/crate-of-limes, par: 3, from: { supplier: /world/terminus/counting-houses/distributor/idea/business }, pricing: stocking }
+    - { itemTemplatePath: /trade/cooking/thing/package/coffee-sack, par: 2, from: { supplier: /world/terminus/counting-houses/distributor/idea/business }, pricing: stocking }
     # ⭐ The tackle line (fishing B6): a rod, a worm, a pot, a net, a bowl
     # and a twist of fish food — inputs, which is what a
     # general store sells. What comes out of the river is consigned at
@@ -403,7 +403,7 @@ data:
     # one at the face buys another rather than a whole pick. The haft is a
     # woodworker's make (`/trade/carpentry`); the shop sells it the way it
     # sells a lantern — somebody hauled it here.
-    - { itemTemplatePath: /trade/carpentry/thing/pick-haft, par: 3 }
+    - { itemTemplatePath: /trade/carpentry/thing/timber/pick-haft, par: 3 }
     # ⭐⭐⭐ The WEAR-PART line (assembly AC 13) — and the reason each is
     # here is the same as the haft's: the whole outlives a dozen of them,
     # so the part is what people come back for. A pane for the lantern on
@@ -415,7 +415,7 @@ data:
     # smith, the stringmaker, the horner, the tanner — and this comment is
     # the record that it is one: somebody hauled them here.
     - { itemTemplatePath: /trade/glass/thing/pane, par: 3 }
-    - { itemTemplatePath: /trade/smithing/thing/plough-share, par: 2 }
+    - { itemTemplatePath: /trade/smithing/thing/part/plough-share, par: 2 }
     - { itemTemplatePath: /trade/textiles/thing/bowstring, par: 4 }
     - { itemTemplatePath: /stuff/thing/arms/nock, par: 4 }
     - { itemTemplatePath: /trade/tanning/thing/sole, par: 4 }
@@ -426,33 +426,33 @@ data:
     # ⭐ Size and carrying (W6): the carrying gear a player can buy — a belt
     # and a pouch to hang from it, a satchel, an oilskin pouch that keeps a
     # letter dry under water, and a headlamp that leaves both hands free.
-    - { itemTemplatePath: /trade/tanning/thing/belt, par: 2 }
-    - { itemTemplatePath: /trade/tanning/thing/belt-pouch, par: 3 }
-    - { itemTemplatePath: /trade/tanning/thing/satchel, par: 2 }
-    - { itemTemplatePath: /trade/tanning/thing/oilskin-pouch, par: 2 }
+    - { itemTemplatePath: /trade/tanning/thing/garment/belt, par: 2 }
+    - { itemTemplatePath: /trade/tanning/thing/pack/belt-pouch, par: 3 }
+    - { itemTemplatePath: /trade/tanning/thing/pack/satchel, par: 2 }
+    - { itemTemplatePath: /trade/tanning/thing/pack/oilskin-pouch, par: 2 }
     - { itemTemplatePath: /trade/smithing/thing/headlamp, par: 2 }
     # The rest of the leatherworker's, smith's and roper's carrying gear, tack
     # for a pack animal, a tarpaulin for a cart, and the drive's arms.
-    - { itemTemplatePath: /trade/tanning/thing/utility-belt, par: 1 }
-    - { itemTemplatePath: /trade/tanning/thing/bandolier, par: 1 }
-    - { itemTemplatePath: /trade/tanning/thing/chest-harness, par: 1 }
-    - { itemTemplatePath: /trade/tanning/thing/vest, par: 1 }
-    - { itemTemplatePath: /trade/tanning/thing/medics-pouch, par: 2 }
-    - { itemTemplatePath: /trade/tanning/thing/bumbag, par: 2 }
-    - { itemTemplatePath: /trade/tanning/thing/purse, par: 3 }
-    - { itemTemplatePath: /trade/tanning/thing/canteen-clip, par: 2 }
-    - { itemTemplatePath: /trade/tanning/thing/holster, par: 1 }
-    - { itemTemplatePath: /trade/tanning/thing/sheath, par: 2 }
-    - { itemTemplatePath: /trade/tanning/thing/scabbard, par: 1 }
-    - { itemTemplatePath: /trade/tanning/thing/quiver, par: 2 }
-    - { itemTemplatePath: /trade/tanning/thing/haversack, par: 2 }
-    - { itemTemplatePath: /trade/tanning/thing/rucksack, par: 2 }
-    - { itemTemplatePath: /trade/tanning/thing/frame-pack, par: 1 }
-    - { itemTemplatePath: /trade/tanning/thing/saddle, par: 1 }
-    - { itemTemplatePath: /trade/tanning/thing/pack-saddle, par: 1 }
-    - { itemTemplatePath: /trade/tanning/thing/halter, par: 2 }
-    - { itemTemplatePath: /trade/tanning/thing/saddlebags, par: 1 }
-    - { itemTemplatePath: /trade/tanning/thing/pannier, par: 2 }
+    - { itemTemplatePath: /trade/tanning/thing/garment/utility-belt, par: 1 }
+    - { itemTemplatePath: /trade/tanning/thing/garment/bandolier, par: 1 }
+    - { itemTemplatePath: /trade/tanning/thing/garment/chest-harness, par: 1 }
+    - { itemTemplatePath: /trade/tanning/thing/garment/vest, par: 1 }
+    - { itemTemplatePath: /trade/tanning/thing/pack/medics-pouch, par: 2 }
+    - { itemTemplatePath: /trade/tanning/thing/pack/bumbag, par: 2 }
+    - { itemTemplatePath: /trade/tanning/thing/pack/purse, par: 3 }
+    - { itemTemplatePath: /trade/tanning/thing/pack/canteen-clip, par: 2 }
+    - { itemTemplatePath: /trade/tanning/thing/pack/holster, par: 1 }
+    - { itemTemplatePath: /trade/tanning/thing/pack/sheath, par: 2 }
+    - { itemTemplatePath: /trade/tanning/thing/pack/scabbard, par: 1 }
+    - { itemTemplatePath: /trade/tanning/thing/pack/quiver, par: 2 }
+    - { itemTemplatePath: /trade/tanning/thing/pack/haversack, par: 2 }
+    - { itemTemplatePath: /trade/tanning/thing/pack/rucksack, par: 2 }
+    - { itemTemplatePath: /trade/tanning/thing/pack/frame-pack, par: 1 }
+    - { itemTemplatePath: /trade/tanning/thing/garment/saddle, par: 1 }
+    - { itemTemplatePath: /trade/tanning/thing/garment/pack-saddle, par: 1 }
+    - { itemTemplatePath: /trade/tanning/thing/garment/halter, par: 2 }
+    - { itemTemplatePath: /trade/tanning/thing/pack/saddlebags, par: 1 }
+    - { itemTemplatePath: /trade/tanning/thing/pack/pannier, par: 2 }
     - { itemTemplatePath: /trade/smithing/thing/key-ring, par: 4 }
     - { itemTemplatePath: /trade/cordage/thing/lanyard, par: 4 }
     - { itemTemplatePath: /trade/textiles/thing/tarpaulin, par: 2 }
@@ -499,7 +499,7 @@ data:
     # ladder below. Trim at 3 sits where rations do, because that is what
     # it is: the cheap protein a poor household eats. A loin at 12 sits
     # with a hide jerkin, because a prime cut is a luxury.
-    /trade/cooking/thing/cut-loin: 12
+    /trade/cooking/thing/cut/cut-loin: 12
     /stuff/thing/items/stew-meat: 3
     # ⭐ And the tools the depth needs, so a knife-only butcher has
     # somewhere to go: a saw is most of a day's wage and a cleaver more,
@@ -579,7 +579,7 @@ data:
     /trade/farming/thing/seed/cranberry: 5
     /trade/farming/thing/seed/grape: 6
     /trade/farming/thing/seed/juniper: 5
-    /trade/farming/thing/orange: 1
+    /trade/farming/thing/provision/orange: 1
     # The homebrew kit: all of it reachable on the stipend across a
     # week's wages (D15) — the still the dearest thing on the shelf.
     /stuff/thing/vessel/carboy: 7
@@ -633,7 +633,7 @@ data:
     /stuff/thing/vessel/compost-sack: 1
     /stuff/thing/vessel/colander: 2
     /stuff/thing/vessel/thermos: 5
-    /trade/farming/thing/basket: 2
+    /trade/farming/thing/crate/basket: 2
     /trade/haulage/thing/supply-crate: 3
     /stuff/thing/cutlery/table-fork: 1
     # The two hand trades, both deliberately under a day's wage: a
@@ -641,11 +641,11 @@ data:
     # trade is that the tool is not the obstacle.
     # A haft is a stick somebody carved: under an hour's wage, so re-hafting
     # a pick is always cheaper than buying one.
-    /trade/carpentry/thing/pick-haft: 3
+    /trade/carpentry/thing/timber/pick-haft: 3
     # The wear parts, each a fraction of the whole it keeps going — which
     # is the arithmetic that makes mending cheaper than replacing (AC 9).
     /trade/glass/thing/pane: 3
-    /trade/smithing/thing/plough-share: 6
+    /trade/smithing/thing/part/plough-share: 6
     /trade/textiles/thing/bowstring: 2
     /stuff/thing/arms/nock: 1
     /trade/tanning/thing/sole: 2
@@ -653,31 +653,31 @@ data:
     /trade/textiles/thing/whorl: 1
     /trade/apiculture/thing/bellows: 3
     /trade/tailoring/thing/cushion: 4
-    /trade/tanning/thing/belt: 4
-    /trade/tanning/thing/belt-pouch: 3
-    /trade/tanning/thing/satchel: 7
-    /trade/tanning/thing/oilskin-pouch: 5
+    /trade/tanning/thing/garment/belt: 4
+    /trade/tanning/thing/pack/belt-pouch: 3
+    /trade/tanning/thing/pack/satchel: 7
+    /trade/tanning/thing/pack/oilskin-pouch: 5
     /trade/smithing/thing/headlamp: 12
-    /trade/tanning/thing/utility-belt: 7
-    /trade/tanning/thing/bandolier: 6
-    /trade/tanning/thing/chest-harness: 8
-    /trade/tanning/thing/vest: 12
-    /trade/tanning/thing/medics-pouch: 4
-    /trade/tanning/thing/bumbag: 4
-    /trade/tanning/thing/purse: 2
-    /trade/tanning/thing/canteen-clip: 2
-    /trade/tanning/thing/holster: 6
-    /trade/tanning/thing/sheath: 3
-    /trade/tanning/thing/scabbard: 8
-    /trade/tanning/thing/quiver: 5
-    /trade/tanning/thing/haversack: 4
-    /trade/tanning/thing/rucksack: 12
-    /trade/tanning/thing/frame-pack: 22
-    /trade/tanning/thing/saddle: 40
-    /trade/tanning/thing/pack-saddle: 28
-    /trade/tanning/thing/halter: 4
-    /trade/tanning/thing/saddlebags: 14
-    /trade/tanning/thing/pannier: 9
+    /trade/tanning/thing/garment/utility-belt: 7
+    /trade/tanning/thing/garment/bandolier: 6
+    /trade/tanning/thing/garment/chest-harness: 8
+    /trade/tanning/thing/garment/vest: 12
+    /trade/tanning/thing/pack/medics-pouch: 4
+    /trade/tanning/thing/pack/bumbag: 4
+    /trade/tanning/thing/pack/purse: 2
+    /trade/tanning/thing/pack/canteen-clip: 2
+    /trade/tanning/thing/pack/holster: 6
+    /trade/tanning/thing/pack/sheath: 3
+    /trade/tanning/thing/pack/scabbard: 8
+    /trade/tanning/thing/pack/quiver: 5
+    /trade/tanning/thing/pack/haversack: 4
+    /trade/tanning/thing/pack/rucksack: 12
+    /trade/tanning/thing/pack/frame-pack: 22
+    /trade/tanning/thing/garment/saddle: 40
+    /trade/tanning/thing/garment/pack-saddle: 28
+    /trade/tanning/thing/garment/halter: 4
+    /trade/tanning/thing/pack/saddlebags: 14
+    /trade/tanning/thing/pack/pannier: 9
     /trade/smithing/thing/key-ring: 1
     /trade/cordage/thing/lanyard: 1
     /trade/textiles/thing/tarpaulin: 9
@@ -716,8 +716,8 @@ data:
     # the supplier's price (the farm's lime at 6 through the distributor's
     # margin; coffee at 22) with a retail margin over it, so the sale
     # repays the terms and leaves the house something.
-    /trade/farming/thing/crate-of-limes: 10
-    /trade/cooking/thing/coffee-sack: 32
+    /trade/farming/thing/crate/crate-of-limes: 10
+    /trade/cooking/thing/package/coffee-sack: 32
     # ⭐ The tackle ladder, against the same anchors: a rod and a worm
     # inside a stipend with change for rations, a net the dear one —
     # because a net is a business and a rod is an afternoon.
@@ -755,7 +755,7 @@ data:
     /trade/apiculture/thing/frame: 1
     /trade/apiculture/thing/smoker: 6
     /trade/apiculture/thing/extractor: 55
-    /trade/ceramics/thing/jar: 3
+    /trade/ceramics/thing/clay-vessel/jar: 3
     /stuff/thing/clothes/bee-veil: 5
     /stuff/thing/clothes/work-gloves: 4
     /stuff/thing/clothes/jumper: 6

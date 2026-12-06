@@ -133,7 +133,7 @@ const GARDEN_LINES = [
   // ⭐ An orange you can EAT (nutrition-and-fitness D25) — the years
   // clock needs something a person can buy that is not bread, and the
   // distributor gets the farm's citrus by consignment, not by par.
-  "/trade/farming/thing/orange",
+  "/trade/farming/thing/provision/orange",
   // ⭐ The fibre and dye packets (textiles B1) — the chain's left edge
   // on the same counter as the pots and the soil, because the
   // suburban-garden path already starts here.
@@ -179,7 +179,7 @@ const APIARY_LINES = [
   "/trade/apiculture/thing/sacking",
   "/trade/apiculture/thing/extractor",
   // ⭐ (ceramics W6) The pottery's empty jar, where the jar of honey was.
-  "/trade/ceramics/thing/jar",
+  "/trade/ceramics/thing/clay-vessel/jar",
   "/stuff/thing/clothes/bee-veil",
   "/stuff/thing/clothes/work-gloves",
   "/trade/apiculture/thing/nuc",

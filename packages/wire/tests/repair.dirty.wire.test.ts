@@ -76,8 +76,8 @@ const T = {
   // ⚠ Steel, not the smithy's iron: `clone` asks title over where a LIVE
   // instance stands, and an iron ingot stands in the smithy already.
   ingot: '/trade/smelting/thing/steel-ingot',
-  handle: '/trade/carpentry/thing/handle',
-  pommel: '/trade/smithing/thing/pommel',
+  handle: '/trade/carpentry/thing/timber/handle',
+  pommel: '/trade/smithing/thing/part/pommel',
 };
 
 /** The verb was understood — not the parser's "I don't understand". */

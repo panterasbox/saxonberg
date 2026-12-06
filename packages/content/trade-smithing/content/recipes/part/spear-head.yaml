@@ -7,7 +7,7 @@ keywords: [spear-head]
 inputSlots:
   - { slot: stock, category: forgeable, minGrade: fine, kind: item, count: 1 }
 toolCapabilities: [striking, anvil]
-outputTemplate: /trade/smithing/thing/spear-head
+outputTemplate: /trade/smithing/thing/part/spear-head
 outputMaterial: ''
 outputApplication: tangible
 requiresHeatK: 1450

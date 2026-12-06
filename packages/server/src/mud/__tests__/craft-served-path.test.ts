@@ -76,7 +76,7 @@ function ensureAlcoholCondition(): void {
 const GIN = '/stuff/idea/material/spirit/gin';
 const VERMOUTH = '/stuff/idea/material/spirit/vermouth';
 const MARTINI_MAT = '/stuff/idea/material/cocktail/martini';
-const GLASS = '/trade/hospitality/thing/coupe';
+const GLASS = '/trade/hospitality/thing/serving-vessel/coupe';
 const DAVE = '/world/lounge/dave-test';
 const SELF = '/world/lounge/self-test';
 

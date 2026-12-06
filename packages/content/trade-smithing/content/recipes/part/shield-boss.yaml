@@ -7,7 +7,7 @@ keywords: [shield-boss]
 inputSlots:
   - { slot: stock, category: forgeable, minGrade: poor, kind: item, count: 1 }
 toolCapabilities: [striking, anvil]
-outputTemplate: /trade/smithing/thing/shield-boss
+outputTemplate: /trade/smithing/thing/part/shield-boss
 outputMaterial: ''
 outputApplication: tangible
 requiresHeatK: 1200

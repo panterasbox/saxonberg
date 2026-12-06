@@ -13,7 +13,7 @@ data:
   _materialPath: /stuff/idea/material/tissue/plant-tissue
   lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/mint
-  harvestTemplatePath: /trade/farming/thing/mint
+  harvestTemplatePath: /trade/farming/thing/provision/mint
   nutrientDraw: 5
   profile:
     moistureHappyAt: 0.4

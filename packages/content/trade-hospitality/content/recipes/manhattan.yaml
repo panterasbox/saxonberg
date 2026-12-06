@@ -9,6 +9,6 @@ inputSlots:
 - { slot: dash, category: bitters, minGrade: fair, measureL: 0.002 }
 toolCapabilities: [mixing-glass]
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/coupe
+outputTemplate: /trade/hospitality/thing/serving-vessel/coupe
 outputAppearance: a manhattan, dark red, a cherry at the bottom
 garnish: { category: cherry, count: 1 }

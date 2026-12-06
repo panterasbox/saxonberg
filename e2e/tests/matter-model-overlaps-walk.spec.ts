@@ -61,8 +61,8 @@ const T = {
   waterskin: '/world/terminus/general-store/thing/waterskin',
   distillingCask: '/trade/distilling/thing/cask',
   brewingCask: '/trade/brewing/thing/cask',
-  crock: '/trade/ceramics/thing/crock',
-  ceramicJug: '/trade/ceramics/thing/jug',
+  crock: '/trade/ceramics/thing/clay-vessel/crock',
+  ceramicJug: '/trade/ceramics/thing/clay-vessel/jug',
   dairyJug: '/trade/dairying/thing/jug',
   retort: '/trade/fuel/thing/retort',
   charcoal: '/trade/fuel/thing/charcoal',
@@ -74,7 +74,7 @@ const T = {
 
 const M = {
   strike: '/trade/sugar/idea/material/strike',
-  whiskey: '/trade/distilling/idea/material/whiskey',
+  whiskey: '/trade/distilling/idea/material/spirit/whiskey',
   water: '/stuff/idea/material/bulk/water',
   saltWater: '/stuff/idea/material/bulk/salt-water',
   cream: '/trade/dairying/idea/material/cream',

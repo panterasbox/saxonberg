@@ -12,7 +12,7 @@ data:
   _materialPath: /stuff/idea/material/tissue/plant-tissue
   lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/grape
-  harvestTemplatePath: /trade/farming/thing/grape
+  harvestTemplatePath: /trade/farming/thing/provision/grape
   nutrientDraw: 10
   profile:
     moistureHappyAt: 0.25

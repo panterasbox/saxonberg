@@ -54,7 +54,7 @@ data:
     # milk rather than setting it, so without a vat the pen could make
     # cream and no cheese (found by writing the drive).
     - /trade/dairying/thing/cheese-vat
-    - /trade/cooking/thing/salt-sack
+    - /trade/cooking/thing/package/salt-sack
     # ⭐ Water to wash the pail in — `wash` wants a source, and without
     # one the milker cannot keep a clean pail here (found by the drive).
     - /stuff/thing/fixture/water-butt

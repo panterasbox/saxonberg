@@ -159,7 +159,7 @@ data:
     # this: the pantry outfit stocks its sacks in its own storeroom, which
     # is not in reach of the hearth, so `cure` declined with "there isn't
     # enough salt" in the one room the whole build is proven at.
-    - /trade/cooking/thing/kitchen-salt
+    - /trade/cooking/thing/package/kitchen-salt
     # ⚠ The carcass is a PROP, not cast, and the live drive is what said
     # so: `applyCast` refuses anything that is not `Behaved`, and a corpse
     # has no brain by construction. `cast:` is for things that ACT.

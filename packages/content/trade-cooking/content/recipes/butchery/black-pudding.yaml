@@ -38,4 +38,4 @@ requiresHeatK: 360
 holdS: 5400
 toolCapabilities: [pot]
 outputApplication: tangible
-outputTemplate: /trade/cooking/thing/black-pudding
+outputTemplate: /trade/cooking/thing/provision/black-pudding

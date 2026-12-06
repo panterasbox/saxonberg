@@ -18,4 +18,4 @@ data:
   forms:
     - /world/terminus/hearts-delight/forms/old-brick
   formTemplates:
-    block: /trade/ceramics/thing/block
+    block: /trade/ceramics/thing/brick/block

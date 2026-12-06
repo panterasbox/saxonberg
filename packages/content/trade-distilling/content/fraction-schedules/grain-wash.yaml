@@ -28,7 +28,7 @@
 inputCategory: grain-wash
 discipline: distilling
 requiresHeatK: 351
-productMaterial: /trade/distilling/idea/material/grain-new-make
+productMaterial: /trade/distilling/idea/material/spirit/grain-new-make
 residueMaterial: /trade/distilling/idea/material/stillage
 readBlur: 0.02
 gradeStretch: 0.0075

@@ -79,19 +79,19 @@ const TREELINE = '/world/newbie-wilds/crossroads/treeline';
 const HALL_LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
 
 const T = {
-  mug: '/trade/hospitality/thing/mug',
+  mug: '/trade/hospitality/thing/serving-vessel/mug',
   bowl: '/stuff/thing/items/bowl',
   key: '/stuff/thing/Key',
   lantern: '/world/terminus/general-store/thing/lantern',
   coat: '/trade/tailoring/thing/coat',
-  belt: '/trade/tanning/thing/belt',
-  pouch: '/trade/tanning/thing/belt-pouch',
-  holster: '/trade/tanning/thing/holster',
-  scabbard: '/trade/tanning/thing/scabbard',
-  sheath: '/trade/tanning/thing/sheath',
-  canteenClip: '/trade/tanning/thing/canteen-clip',
-  oilskin: '/trade/tanning/thing/oilskin-pouch',
-  saddlebags: '/trade/tanning/thing/saddlebags',
+  belt: '/trade/tanning/thing/garment/belt',
+  pouch: '/trade/tanning/thing/pack/belt-pouch',
+  holster: '/trade/tanning/thing/pack/holster',
+  scabbard: '/trade/tanning/thing/pack/scabbard',
+  sheath: '/trade/tanning/thing/pack/sheath',
+  canteenClip: '/trade/tanning/thing/pack/canteen-clip',
+  oilskin: '/trade/tanning/thing/pack/oilskin-pouch',
+  saddlebags: '/trade/tanning/thing/pack/saddlebags',
   backpack: '/stuff/thing/gear/backpack',
   hauberk: '/stuff/thing/armor/mail-hauberk',
   sword: '/stuff/thing/arms/sword',
@@ -843,7 +843,7 @@ suite.skipIf(!isOwnedTestWorld())('size and carrying — the blocking drive', ()
 
   it('17. [short · staged] four hours on the body\'s own clock: what it ate and drank is gone from its pack, and the burden line is lighter', async () => {
     const h = await person('schungry', YARD);
-    const satchel = await give(h, '/trade/tanning/thing/satchel');
+    const satchel = await give(h, '/trade/tanning/thing/pack/satchel');
     const w = await say(h, `wear #${satchel}`);
     await finish(h, w.r);
     for (let i = 0; i < 4; i++) await give(h, T.rations);

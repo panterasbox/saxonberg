@@ -292,12 +292,12 @@ beforeEach(() => {
 
   material('content/trade/distilling/idea/material/wash.yaml',
     '/trade/distilling/idea/material/wash');
-  material('content/trade/distilling/idea/material/new-make.yaml',
-    '/trade/distilling/idea/material/new-make');
+  material('content/trade/distilling/idea/material/spirit/new-make.yaml',
+    '/trade/distilling/idea/material/spirit/new-make');
   material('content/trade/distilling/idea/material/stillage.yaml',
     '/trade/distilling/idea/material/stillage');
-  material('content/trade/distilling/idea/material/whiskey.yaml',
-    '/trade/distilling/idea/material/whiskey');
+  material('content/trade/distilling/idea/material/spirit/whiskey.yaml',
+    '/trade/distilling/idea/material/spirit/whiskey');
   washSchedule();
   methanolRow();
 });
@@ -322,7 +322,7 @@ describe('⭐⭐ the run, on the shipped rows', () => {
     still.testHeatK = 358;
     expect(still.getRunPhase()).toBe('running');
     expect(slotOf(still).getMaterialPath()).toBe(
-      '/trade/distilling/idea/material/new-make',
+      '/trade/distilling/idea/material/spirit/new-make',
     );
   });
 
@@ -371,7 +371,7 @@ describe('⭐⭐ the run, on the shipped rows', () => {
 
     const drinker = makeStuffAtPath(() => new Creature(), DRINKER);
     const newMake = StuffApi.findByTemplatePath<Material>(
-      '/trade/distilling/idea/material/new-make',
+      '/trade/distilling/idea/material/spirit/new-make',
     )!;
     // A WHOLE BOTTLE of it, which is the requirements' own wording.
     drinker.ingest(
@@ -419,7 +419,7 @@ describe('⭐⭐ the run, on the shipped rows', () => {
 
     const drinker = makeStuffAtPath(() => new Creature(), DRINKER);
     const newMake = StuffApi.findByTemplatePath<Material>(
-      '/trade/distilling/idea/material/new-make',
+      '/trade/distilling/idea/material/spirit/new-make',
     )!;
     drinker.ingest(
       newMake,
@@ -563,7 +563,7 @@ describe('⭐⭐ the cask — time improves whiskey; it does not absolve a disti
     expect(barrel.getMaturationPhase()).toBe('finished');
     // ⭐ It IS whiskey now — the material swapped.
     expect(slotOf(barrel).getMaterialPath()).toBe(
-      '/trade/distilling/idea/material/whiskey',
+      '/trade/distilling/idea/material/spirit/whiskey',
     );
     // ⭐⭐ And it is POOR whiskey, however perfect the warehouse: the cut's
     // grade is the ceiling. No amount of oak launders a bad cut.
@@ -608,14 +608,14 @@ describe('⭐⭐ the cask — time improves whiskey; it does not absolve a disti
     age(barrel, 100);
 
     expect(slotOf(barrel).getMaterialPath()).toBe(
-      '/trade/distilling/idea/material/whiskey',
+      '/trade/distilling/idea/material/spirit/whiskey',
     );
     expect(slotOf(barrel).getPayload()?.grade).toBe('fine');
     // ⭐ And the interior answers to the tag the Lounge's par line wants,
     // which is what closes the sale with no new code: the bar asks for
     // `category: whiskey` and a material tag is what that means.
     const whiskey = StuffApi.findByTemplatePath<Material>(
-      '/trade/distilling/idea/material/whiskey',
+      '/trade/distilling/idea/material/spirit/whiskey',
     )!;
     expect(whiskey.hasTag('whiskey')).toBe(true);
   });
@@ -630,7 +630,7 @@ describe('⭐⭐ the cask — time improves whiskey; it does not absolve a disti
     // Left open on purpose.
     age(barrel, 100);
     expect(slotOf(barrel).getMaterialPath()).toBe(
-      '/trade/distilling/idea/material/new-make',
+      '/trade/distilling/idea/material/spirit/new-make',
     );
   });
 });
@@ -705,7 +705,7 @@ describe('⭐ grain whisky — a second line, in rows only', () => {
     still.testHeatK = 358;
     expect(still.getRunPhase()).toBe('running');
     expect(slotOf(still).getMaterialPath()).toBe(
-      '/trade/distilling/idea/material/grain-new-make',
+      '/trade/distilling/idea/material/spirit/grain-new-make',
     );
   });
 

@@ -225,9 +225,9 @@ const P = {
   grist: '/stuff/idea/material/food/cereal/grist',
   wort: '/trade/distilling/idea/material/distillers-wort',
   wash: '/trade/distilling/idea/material/wash',
-  newMake: '/trade/distilling/idea/material/new-make',
+  newMake: '/trade/distilling/idea/material/spirit/new-make',
   stillage: '/trade/distilling/idea/material/stillage',
-  whiskey: '/trade/distilling/idea/material/whiskey',
+  whiskey: '/trade/distilling/idea/material/spirit/whiskey',
 };
 
 let tags: Record<string, string[]>;
@@ -250,9 +250,9 @@ beforeEach(() => {
     grist: material(MILLING, 'content/stuff/idea/material/food/cereal/grist.yaml', P.grist),
     wort: material(DISTILLING, 'content/trade/distilling/idea/material/distillers-wort.yaml', P.wort),
     wash: material(DISTILLING, 'content/trade/distilling/idea/material/wash.yaml', P.wash),
-    newMake: material(DISTILLING, 'content/trade/distilling/idea/material/new-make.yaml', P.newMake),
+    newMake: material(DISTILLING, 'content/trade/distilling/idea/material/spirit/new-make.yaml', P.newMake),
     stillage: material(DISTILLING, 'content/trade/distilling/idea/material/stillage.yaml', P.stillage),
-    whiskey: material(DISTILLING, 'content/trade/distilling/idea/material/whiskey.yaml', P.whiskey),
+    whiskey: material(DISTILLING, 'content/trade/distilling/idea/material/spirit/whiskey.yaml', P.whiskey),
   };
 });
 

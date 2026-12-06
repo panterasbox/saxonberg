@@ -19,9 +19,9 @@ data:
     one blade, and the blade is the one with the name.
   bill:
     parts:
-      - { part: blade, template: /trade/smithing/thing/sword-blade, count: 1, role: structural, material: /stuff/idea/material/alloy/steel, form: bladed, name: Hollin }
-      - { part: guard, template: /trade/smithing/thing/crossguard, count: 1, role: structural, material: /stuff/idea/material/alloy/steel }
-      - { part: grip, template: /trade/carpentry/thing/handle, count: 1, role: structural, material: /stuff/idea/material/wood/ash }
-      - { part: pommel, template: /trade/smithing/thing/pommel, count: 1, role: fastener, material: /stuff/idea/material/element/iron }
+      - { part: blade, template: /trade/smithing/thing/part/sword-blade, count: 1, role: structural, material: /stuff/idea/material/alloy/steel, form: bladed, name: Hollin }
+      - { part: guard, template: /trade/smithing/thing/part/crossguard, count: 1, role: structural, material: /stuff/idea/material/alloy/steel }
+      - { part: grip, template: /trade/carpentry/thing/timber/handle, count: 1, role: structural, material: /stuff/idea/material/wood/ash }
+      - { part: pommel, template: /trade/smithing/thing/part/pommel, count: 1, role: fastener, material: /stuff/idea/material/element/iron }
     joints:
       - { key: hilting, method: /platform/joints/peened, members: [blade, guard, grip], fastener: pommel }

@@ -42,7 +42,7 @@ integument:
   under: {material: /stuff/idea/material/textile/down, depthM: 0.01, loft: 0.97}
   coat: {material: /stuff/idea/material/tissue/feather, depthM: 0.015, loft: 0.9}
 comesOffAs:
-- {tissue: /stuff/idea/material/tissue/muscles/breast-white, cut: /trade/cooking/thing/cut-breast}
+- {tissue: /stuff/idea/material/tissue/muscles/breast-white, cut: /trade/cooking/thing/cut/cut-breast}
 - {tissue: /stuff/idea/material/tissue/flesh, cut: /stuff/thing/items/offal}
 - {tissue: /stuff/idea/material/tissue/kidney, cut: /stuff/thing/items/offal}
 - {tissue: /stuff/idea/material/tissue/feather, cut: /trade/ranching/thing/feathers}

@@ -620,7 +620,7 @@ A SUPPLIED line may name a dearer fallback:
   as one local piece is up beside them (`backstopFactor`). No flag on the
   good, no second line.
 - **The row a supplied line names is the FIRED, finished good.** A bare
-  clone of `/trade/ceramics/thing/jar` is an earthenware jar (the row's
+  clone of `/trade/ceramics/thing/clay-vessel/jar` is an earthenware jar (the row's
   material); the potter's `shape` restamps the clay, its water and its
   maker onto the same row, so her piece is born green and the import is
   born finished. The firebrick row inherits the commons firebrick's

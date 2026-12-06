@@ -22,8 +22,8 @@ data:
   # by form class — the wheel and the brick table name their own; the clay
   # names the fallback for coiling and pinching.
   formTemplates:
-    open: /trade/ceramics/thing/vessel
-    closed: /trade/ceramics/thing/jar
-    flat: /trade/ceramics/thing/dish
-    block: /trade/ceramics/thing/block
-    cone: /trade/ceramics/thing/cone
+    open: /trade/ceramics/thing/clay-vessel/vessel
+    closed: /trade/ceramics/thing/clay-vessel/jar
+    flat: /trade/ceramics/thing/clay-vessel/dish
+    block: /trade/ceramics/thing/brick/block
+    cone: /trade/ceramics/thing/mould/cone

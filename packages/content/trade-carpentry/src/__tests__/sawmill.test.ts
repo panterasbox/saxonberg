@@ -174,7 +174,7 @@ describe('the cut — how many boards a log gives', () => {
     // it where a board was) and overrides only what quartering changes:
     // its look, and the authored field that makes it a different stack.
     const q = row('quartered-board') as { extends?: string; class?: string; data?: Record<string, unknown> };
-    expect(q.extends).toBe('/trade/carpentry/thing/board');
+    expect(q.extends).toBe('/trade/carpentry/thing/timber/board');
     expect(q.class).toBeUndefined();
     expect(q.data!.mass).toBeUndefined();
     expect(q.data!.quarterSawn).toBe(true);
@@ -306,8 +306,8 @@ describe('the rows the verbs lean on', () => {
       joints: Array<{ method: string }>;
     };
     expect(bill.parts.map((p) => p.template).sort()).toEqual([
-      '/trade/carpentry/thing/handle',
-      '/trade/smithing/thing/froe-blade',
+      '/trade/carpentry/thing/timber/handle',
+      '/trade/smithing/thing/part/froe-blade',
     ]);
     expect(bill.joints[0]!.method).toBe('/platform/joints/wedged');
     // No tool: wedged is the by-hand joint.

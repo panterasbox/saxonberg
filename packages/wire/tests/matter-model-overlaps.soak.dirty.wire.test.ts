@@ -103,9 +103,9 @@ const T = {
   pail: '/stuff/thing/vessel/pail',
   gasAnalyzer: '/stuff/thing/instrument/gas-analyzer',
   inshave: '/trade/coopering/thing/inshave',
-  brick: '/trade/ceramics/thing/brick',
+  brick: '/trade/ceramics/thing/brick/brick',
 };
-const NEW_MAKE = '/trade/distilling/idea/material/new-make';
+const NEW_MAKE = '/trade/distilling/idea/material/spirit/new-make';
 const ALLUVIAL = '/world/terminus/hearts-delight/idea/material/alluvial-clay';
 const TAG = { cask: 'mmosoakcask', exposed: 'mmosoakbrickx', covered: 'mmosoakbrickc' };
 

@@ -20,7 +20,7 @@ data:
   stockLines:
     - { itemTemplatePath: /trade/ceramics/thing/breeze, par: 6 }
   prices:
-    /trade/ceramics/thing/brick: 1
-    /trade/ceramics/thing/firebrick: 2
-    /trade/ceramics/thing/tile: 1
+    /trade/ceramics/thing/brick/brick: 1
+    /trade/ceramics/thing/brick/firebrick: 2
+    /trade/ceramics/thing/brick/tile: 1
     /trade/ceramics/thing/breeze: 1

@@ -25,7 +25,7 @@ data:
   # forges and carves them under those trades' disciplines — and fits them.
   bill:
     parts:
-      - { part: head, template: /trade/smithing/thing/pick-head, count: 1, role: structural, material: /stuff/idea/material/element/iron }
-      - { part: haft, template: /trade/carpentry/thing/pick-haft, count: 1, role: structural, material: /stuff/idea/material/wood/ash }
+      - { part: head, template: /trade/smithing/thing/part/pick-head, count: 1, role: structural, material: /stuff/idea/material/element/iron }
+      - { part: haft, template: /trade/carpentry/thing/timber/pick-haft, count: 1, role: structural, material: /stuff/idea/material/wood/ash }
     joints:
       - { key: hafting, method: /platform/joints/wedged, members: [head, haft] }

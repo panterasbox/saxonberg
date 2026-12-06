@@ -5,7 +5,7 @@ keywords: [billhook-blade, "billhook blade"]
 inputSlots:
   - { slot: stock, category: forgeable, minGrade: fair, kind: item, count: 1 }
 toolCapabilities: [striking, anvil]
-outputTemplate: /trade/smithing/thing/billhook-blade
+outputTemplate: /trade/smithing/thing/part/billhook-blade
 outputMaterial: ''
 outputApplication: tangible
 requiresHeatK: 1225

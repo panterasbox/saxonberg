@@ -76,7 +76,7 @@ const STORE = '/world/terminus/general-store/shop-floor';
 const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
 const HALL_LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
 const ANAESTHESIA = '/platform/idea/Condition/metabolism/anaesthesia';
-const RUCKSACK = '/trade/tanning/thing/rucksack';
+const RUCKSACK = '/trade/tanning/thing/pack/rucksack';
 // The Exchange build's content steps.
 const GATE_A = '/world/terminus/terminal/place/departure-gate-a';
 const TICKET_OFFICE = '/world/terminus/terminal/place/office';

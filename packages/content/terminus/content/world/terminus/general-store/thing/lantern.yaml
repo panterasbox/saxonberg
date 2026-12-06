@@ -25,7 +25,7 @@ data:
   # chandler sells it by the length.
   bill:
     parts:
-      - { part: lantern-body, template: /trade/smithing/thing/lantern-body, count: 1, role: structural, material: /stuff/idea/material/element/tin }
+      - { part: lantern-body, template: /trade/smithing/thing/part/lantern-body, count: 1, role: structural, material: /stuff/idea/material/element/tin }
       - { part: pane, template: /trade/glass/thing/pane, count: 1, role: facing, material: /stuff/idea/material/glass/glass }
       - { part: wick, template: /trade/chandlery/thing/wick, count: 1, role: wear, material: /stuff/idea/material/textile/linen }
     joints:

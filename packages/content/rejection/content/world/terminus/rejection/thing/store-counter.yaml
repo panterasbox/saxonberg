@@ -66,7 +66,7 @@ data:
     # maker on it — only when the brick stack holds none. The row is the
     # pack's firebrick, which `extends:` the commons one every lining bill
     # names (so it fits the same line), and whose bare clone arrives FIRED.
-    - { itemTemplatePath: /trade/ceramics/thing/firebrick, par: 40, from: { supplier: /world/terminus/hearts-delight/brickfield/idea/brickmaster, importBackstop: 1.5 } }
+    - { itemTemplatePath: /trade/ceramics/thing/brick/firebrick, par: 40, from: { supplier: /world/terminus/hearts-delight/brickfield/idea/brickmaster, importBackstop: 1.5 } }
     - { itemTemplatePath: /trade/smelting/thing/crucible, par: 2 }
     - { itemTemplatePath: /stuff/thing/lead-pig, par: 2 }
     - { itemTemplatePath: /stuff/thing/tin-bar, par: 2 }
@@ -113,7 +113,7 @@ data:
     /trade/fuel/thing/gas-bladder: 11
     # A firebrick is cheap and a lining is forty of them; a crucible is
     # dear and wears with every melt; lead and tin are imports.
-    /trade/ceramics/thing/firebrick: 2
+    /trade/ceramics/thing/brick/firebrick: 2
     /trade/smelting/thing/crucible: 15
     /stuff/thing/lead-pig: 20
     /stuff/thing/tin-bar: 25

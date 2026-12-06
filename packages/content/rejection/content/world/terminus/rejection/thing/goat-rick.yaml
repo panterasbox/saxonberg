@@ -7,4 +7,4 @@ data:
     Hay stacked against the back wall under the iron, roped down, its
     near face pulled ragged where the armfuls come out.
   props:
-    - { template: /trade/farming/thing/hay-stack, count: 2 }
+    - { template: /trade/farming/thing/provision/hay-stack, count: 2 }

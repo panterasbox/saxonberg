@@ -12,7 +12,7 @@ data:
   _materialPath: /stuff/idea/material/tissue/plant-tissue
   lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/olive
-  harvestTemplatePath: /trade/farming/thing/olive
+  harvestTemplatePath: /trade/farming/thing/provision/olive
   nutrientDraw: 8
   profile:
     moistureHappyAt: 0.15

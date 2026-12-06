@@ -130,7 +130,7 @@ test.describe('the decomposition build, in a browser', () => {
       await sayAwaiting(page, 'drop me:i:knife', /drop/i);
 
       // ── Rot is cut out: a new haft fitted ──
-      await hand(handle, '/trade/carpentry/thing/pick-haft');
+      await hand(handle, '/trade/carpentry/thing/timber/pick-haft');
       expect(await sayAwaiting(page, 'fit me:i:haft to me:i:pick', /fit|haft|cannot|refus/i, 90_000)).not.toMatch(NOT_UNDERSTOOD);
       // `old`: the haft the fit handed back is a "pick haft" too.
       const refit = await lookFor(page, 'me:i:old', /made of/);

@@ -4,7 +4,7 @@ keywords: [rail]
 inputSlots:
   - { slot: stock, category: wood, minGrade: poor, kind: item, count: 1 }
 toolCapabilities: [cutting]
-outputTemplate: /trade/carpentry/thing/rail
+outputTemplate: /trade/carpentry/thing/timber/rail
 outputMaterial: ''
 outputApplication: tangible
 difficulty: easy

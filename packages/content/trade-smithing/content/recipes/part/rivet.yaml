@@ -7,7 +7,7 @@ keywords: [rivet]
 inputSlots:
   - { slot: stock, category: forgeable, minGrade: poor, kind: item, count: 1 }
 toolCapabilities: [striking, anvil]
-outputTemplate: /trade/smithing/thing/rivet
+outputTemplate: /trade/smithing/thing/part/rivet
 outputMaterial: ''
 outputApplication: tangible
 requiresHeatK: 1050

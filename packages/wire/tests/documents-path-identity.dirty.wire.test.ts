@@ -95,10 +95,10 @@ const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
 
 const T = {
   billhook: '/trade/forestry/thing/billhook',
-  board: '/trade/carpentry/thing/board',
+  board: '/trade/carpentry/thing/timber/board',
   clay: '/trade/quarrying/thing/clay',
   alluvial: '/world/terminus/hearts-delight/idea/material/alluvial-clay',
-  gin: '/trade/distilling/thing/crowsfoot-gin',
+  gin: '/trade/distilling/thing/spirit-bottle/crowsfoot-gin',
   primer: '/stuff/thing/magic/primer-of-glowlight',
 };
 

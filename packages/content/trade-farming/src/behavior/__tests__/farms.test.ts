@@ -99,7 +99,7 @@ const MARKET = '/test/farm/market/square';
 const FARM_BIZ = '/trade/farming/idea/test-farm-biz';
 const BANK = '/stuff/test/farm/bank-counter';
 const CARD = '/stuff/thing/PaymentCard';
-const CROP = '/trade/farming/thing/cherry';
+const CROP = '/trade/farming/thing/provision/cherry';
 const WATER_MAT = '/stuff/idea/material/bulk/water';
 
 class Farmer extends EmployedMixin(

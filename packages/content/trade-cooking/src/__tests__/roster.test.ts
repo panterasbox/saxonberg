@@ -333,8 +333,8 @@ async function stockKitchen(): Promise<void> {
   for (let i = 0; i < 3; i++) await stock('/trade/ranching/thing/suet');
   await stock('/stuff/thing/items/prime-cut');
   await stock('/stuff/thing/items/ration-stock');
-  for (let i = 0; i < 3; i++) await stock('/trade/farming/thing/cherry');
-  for (let i = 0; i < 4; i++) await stock('/trade/farming/thing/olive');
+  for (let i = 0; i < 3; i++) await stock('/trade/farming/thing/provision/cherry');
+  for (let i = 0; i < 4; i++) await stock('/trade/farming/thing/provision/olive');
   await stock(`${ROOT}/thing/sugar-sack`);
   // Crockery: one of each kind the roster's output rows name, plus the
   // vessels the fat chain fills.

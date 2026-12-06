@@ -130,9 +130,9 @@ async function beat(keyword: string, brain: string): Promise<void> {
  */
 async function stockTheRail(): Promise<void> {
   for (const path of [
-    '/trade/distilling/thing/gin',
+    '/trade/distilling/thing/spirit-bottle/gin',
     '/trade/bottling/thing/tonic',
-    '/trade/farming/thing/lime',
+    '/trade/farming/thing/provision/lime',
     '/trade/bottling/thing/ice-bag',
   ]) {
     await founder.prose(`clone ${path} --here`);

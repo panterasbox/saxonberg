@@ -34,7 +34,7 @@ const TOWPATH = `${T}/valley-road/towpath`;
 const QUAY = `${T}/wharfside/bank`;
 const TERMINAL = `${T}/terminal/place/hall`;
 
-const MUG = '/trade/hospitality/thing/mug';
+const MUG = '/trade/hospitality/thing/serving-vessel/mug';
 const PAIL = '/stuff/thing/vessel/pail';
 const FLOUR_SACK = '/trade/milling/thing/flour-sack';
 const LAMP_OIL = '/stuff/idea/material/bulk/lamp-oil';

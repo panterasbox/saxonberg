@@ -7,7 +7,7 @@ keywords: [mace-head]
 inputSlots:
   - { slot: stock, category: forgeable, minGrade: fair, kind: item, count: 2 }
 toolCapabilities: [striking, anvil]
-outputTemplate: /trade/smithing/thing/mace-head
+outputTemplate: /trade/smithing/thing/part/mace-head
 outputMaterial: ''
 outputApplication: tangible
 requiresHeatK: 1400

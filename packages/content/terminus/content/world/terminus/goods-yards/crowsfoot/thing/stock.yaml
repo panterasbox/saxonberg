@@ -14,9 +14,9 @@ data:
   # the reset sweep makes each one up to par here. The goods say nothing
   # about where they are made.
   stockLines:
-    - { itemTemplatePath: /trade/distilling/thing/aperitivo, par: 12 }
-    - { itemTemplatePath: /trade/distilling/thing/bitter-liqueur, par: 12 }
-    - { itemTemplatePath: /trade/distilling/thing/bitters, par: 12 }
-    - { itemTemplatePath: /trade/distilling/thing/crowsfoot-gin, par: 3 }
-    - { itemTemplatePath: /trade/distilling/thing/empty-spirit-bottle, par: 10 }
-    - { itemTemplatePath: /trade/distilling/thing/orange-liqueur, par: 12 }
+    - { itemTemplatePath: /trade/distilling/thing/spirit-bottle/aperitivo, par: 12 }
+    - { itemTemplatePath: /trade/distilling/thing/spirit-bottle/bitter-liqueur, par: 12 }
+    - { itemTemplatePath: /trade/distilling/thing/spirit-bottle/bitters, par: 12 }
+    - { itemTemplatePath: /trade/distilling/thing/spirit-bottle/crowsfoot-gin, par: 3 }
+    - { itemTemplatePath: /trade/distilling/thing/spirit-bottle/empty-spirit-bottle, par: 10 }
+    - { itemTemplatePath: /trade/distilling/thing/spirit-bottle/orange-liqueur, par: 12 }

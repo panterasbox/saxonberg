@@ -320,7 +320,7 @@ difference and nothing else.
    `bludgeon`, `firearm`), `wand`, `lantern`, `firewood`, `sack`,
    `culture-jar`, `seat`, `bed`, `floor`, `riven-timber`, `glazed-ware` —
    and a family one trade uses sits in that trade's root
-   (`/trade/distilling/thing/spirit-bottle`, `/trade/farming/thing/sheaf`,
+   (`/trade/distilling/thing/kind/spirit-bottle`, `/trade/farming/thing/sheaf`,
    `/platform/thing/paper`). A kind exists when three or more rows in two
    or more directories state its lines (or the family is named and two rows
    extend it), and a row extends it only when the kind's name is true of the
@@ -569,7 +569,7 @@ A `props:` entry is a bare path or an object:
 props:
   - /trade/hospitality/thing/back-bar
   - { template: …/house-tablet, as: tablet, onto: …/back-bar }
-  - { template: /trade/farming/thing/lime, count: 12 }
+  - { template: /trade/farming/thing/provision/lime, count: 12 }
 ```
 
 - **`as`** — the entry's IDENTITY, on all four designation lists

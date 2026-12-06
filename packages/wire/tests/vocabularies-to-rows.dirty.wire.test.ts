@@ -163,7 +163,7 @@ suite('smell and taste', () => {
       // the body pointed at it.
       await evalOn(keen, 'me', `return (await StuffApi.singleton("${ORCUS}"), this._speciesPath = "${ORCUS}")`);
       // A faint smell, staged at the distance a person loses it.
-      await hand(person, '/trade/distilling/thing/whiskey');
+      await hand(person, '/trade/distilling/thing/spirit-bottle/whiskey');
       expect(await evalOn(keen, 'me', 'return this.getSpecies().getOlfactoryProfile().acuity')).toMatch(/keen/);
       // ⚠ The strength is the word BEFORE "of oak": compare that, or the check
       // compares a phrase with itself (it once did, and passed by luck).
@@ -195,7 +195,7 @@ suite('smell and taste', () => {
     });
 
     it('7. closing a lid holds the smell in', async () => {
-      await hand(wiz, '/trade/distilling/thing/whiskey', { interiorMaterial: '/stuff/idea/material/bulk/coal-tar' });
+      await hand(wiz, '/trade/distilling/thing/spirit-bottle/whiskey', { interiorMaterial: '/stuff/idea/material/bulk/coal-tar' });
       expectOk(await wiz.cmd('open me:i:whiskey'));
       expect(await say(wiz, 'analyze aroma me')).toMatch(/of tar/);
       expectOk(await wiz.cmd('close me:i:whiskey'));
@@ -359,7 +359,7 @@ suite('smell and taste', () => {
     });
 
     it('22. a peated whisky gives tongue and nose; a nose finds no salt; fouled water is silent', async () => {
-      await hand(taster, '/trade/distilling/thing/whiskey');
+      await hand(taster, '/trade/distilling/thing/spirit-bottle/whiskey');
       expectOk(await taster.cmd('open me:i:whiskey'));
       await evalOn(taster, 'me:i:whiskey', 'this.getBulk("interior").setPayload({ dissolvedAromatics: [{ type: "/base-library/aromas/works/smoke/peat-smoke", amount: 30 }] })');
       const whisky = await say(taster, 'taste me:i:whiskey');

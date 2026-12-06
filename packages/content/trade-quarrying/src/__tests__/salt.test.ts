@@ -120,7 +120,7 @@ describe('⭐⭐ all three sources end in the SAME salt', () => {
     // Salt moved to the commons because a quarry wins it and the sea makes it.
     // The sack in a kitchen names the commons path now.
     const sack = data(
-      `${fileURLToPath(new URL('../../../trade-cooking/', import.meta.url))}content/trade/cooking/thing/salt-sack.yaml`,
+      `${fileURLToPath(new URL('../../../trade-cooking/', import.meta.url))}content/trade/cooking/thing/package/salt-sack.yaml`,
     );
     expect(sack.interiorMaterial).toBe(SALT_MATERIAL);
   });

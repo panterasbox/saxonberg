@@ -81,23 +81,23 @@ const GLOWCAP = '/world/terminus/rejection/thing/glowcap-jar';
 const FUEL_YARD = '/world/terminus/rejection/place/fuel-yard';
 
 const T = {
-  pickHead: '/trade/smithing/thing/pick-head',
+  pickHead: '/trade/smithing/thing/part/pick-head',
   bole: '/trade/forestry/thing/bole',
   froe: '/trade/carpentry/thing/froe',
   billhook: '/trade/forestry/thing/billhook',
   head: '/trade/coopering/thing/cask-head',
-  hoop: '/trade/smithing/thing/hoop',
+  hoop: '/trade/smithing/thing/part/hoop',
   driver: '/trade/coopering/thing/driver',
   croze: '/trade/coopering/thing/croze',
   inshave: '/trade/coopering/thing/inshave',
   rod: '/trade/coopering/thing/gauging-rod',
-  peg: '/trade/carpentry/thing/peg',
+  peg: '/trade/carpentry/thing/timber/peg',
   brewCask: '/trade/brewing/thing/cask',
   frame: '/trade/carpentry/thing/frame',
   plough: '/trade/farming/thing/plough',
   hideFace: '/trade/tanning/thing/hide-face',
-  boss: '/trade/smithing/thing/shield-boss',
-  rivet: '/trade/smithing/thing/rivet',
+  boss: '/trade/smithing/thing/part/shield-boss',
+  rivet: '/trade/smithing/thing/part/rivet',
 };
 
 /** The verb was understood — not the parser's "I don't understand". */

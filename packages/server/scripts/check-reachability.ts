@@ -546,7 +546,7 @@ const FAUCETS: Record<string, string> = {
 /**
  * ⭐⭐ The faucets a RECIPE mints through — every one must name an AUTHORED
  * row. A faucet only proves the row it names is reachable; it never proved
- * the row EXISTS, and `/trade/distilling/thing/spirit-bottle` shipped in
+ * the row EXISTS, and `/trade/distilling/thing/kind/spirit-bottle` shipped in
  * two recipes naming a row nobody wrote (the authored one is
  * `empty-spirit-bottle`) — a whisky that could never be minted, in a gate
  * that counted it as a faucet. The assembly build made the check.

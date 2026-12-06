@@ -24,4 +24,4 @@ inputSlots:
   measureL: 0.5
 toolCapabilities: []
 outputApplication: tangible
-outputTemplate: /trade/cooking/thing/casing
+outputTemplate: /trade/cooking/thing/provision/casing

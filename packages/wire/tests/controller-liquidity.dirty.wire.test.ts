@@ -399,7 +399,7 @@ const ACTS: Act[] = [
     at: SQUARE,
     hand: [
       ['hook', '/trade/forestry/thing/billhook'],
-      ['blank', '/trade/carpentry/thing/riven-blank'],
+      ['blank', '/trade/carpentry/thing/timber/riven-blank'],
     ],
     cmd: (id) => `carve peg from #${id.blank} --with #${id.hook}`,
   },
@@ -465,7 +465,7 @@ const ACTS: Act[] = [
   // the shape it is compared against (ok, no notes, nothing moved) is too.
   { key: 'survey', at: P.drift, cmd: () => 'analyze rooms' },
   { key: 'sweep', at: P.cookhouse, hand: [['broom', '/stuff/thing/gear/broom']], cmd: (id) => `sweep with #${id.broom}` },
-  { key: 'label', at: SQUARE, hand: [['crate', '/trade/farming/thing/crate']], cmd: (id) => `label #${id.crate} trial` },
+  { key: 'label', at: SQUARE, hand: [['crate', '/trade/farming/thing/crate/crate']], cmd: (id) => `label #${id.crate} trial` },
   { key: 'dose', at: P.ward, cmd: () => 'dose me with vial' },
   { key: 'cool', at: P.ward, cmd: () => 'cool' },
   { key: 'warm', at: P.ward, cmd: () => 'warm by brazier' },
@@ -492,7 +492,7 @@ const ACTS: Act[] = [
     key: 'put',
     at: SQUARE,
     hand: [
-      ['crate', '/trade/farming/thing/crate', undefined, true],
+      ['crate', '/trade/farming/thing/crate/crate', undefined, true],
       ['rag', '/stuff/thing/rag'],
     ],
     cmd: (id) => `put #${id.rag} in #${id.crate}`,
@@ -503,7 +503,7 @@ const ACTS: Act[] = [
     key: 'tie',
     at: SQUARE,
     hand: [
-      ['crate', '/trade/farming/thing/crate', undefined, true],
+      ['crate', '/trade/farming/thing/crate/crate', undefined, true],
       ['rope', '/trade/cordage/thing/rope'],
     ],
     cmd: (id) => `tie #${id.rope} to #${id.crate} with bowline`,
@@ -552,7 +552,7 @@ const ACTS: Act[] = [
   { key: 'assess.self', at: SQUARE, cmd: () => 'assess' },
   { key: 'assess.ward', at: P.ward, cmd: () => 'assess me' },
   { key: 'ring', at: SQUARE, cmd: () => 'ring "curfew bell"' },
-  { key: 'name', at: SQUARE, hand: [['jug', '/trade/ceramics/thing/jug']], cmd: (id) => `name #${id.jug} Mother` },
+  { key: 'name', at: SQUARE, hand: [['jug', '/trade/ceramics/thing/clay-vessel/jug']], cmd: (id) => `name #${id.jug} Mother` },
   { key: 'chronicle', at: SQUARE, cmd: () => 'chronicle' },
   /* ── the shell's file verbs (the tree is not a Stuff; state is the answer) ── */
   { key: 'cat', at: SQUARE, cmd: () => 'cat /stuff/thing/rag' },
@@ -923,7 +923,7 @@ suite('4–9. the player-facing forms', () => {
   it('4. `eat orange` finds it in the open bag you carry; a shut chest says so; `me:I:` finds it anywhere', async () => {
     const s = await stager(uniqueHandle('cliq-eat'), SQUARE);
     const bag = await hand(s, '/trade/papermaking/thing/bag');
-    const orange = await hand(s, '/trade/farming/thing/orange');
+    const orange = await hand(s, '/trade/farming/thing/provision/orange');
     expect((await s.cmd(`put #${orange} in #${bag}`)).status).toBe('ok');
     // (`--top` retired with the reach rungs — size and carrying W3: reach
     // is one rule, and the open bag you carry is in it.)
@@ -933,7 +933,7 @@ suite('4–9. the player-facing forms', () => {
     expect(ate.status, `in the open bag: ${notesOf(ate)}`).toBe('ok');
     const chest = await hand(s, '/world/terminus/hesper/thing/sea-chest', undefined);
     expect((await s.cmd(`drop #${chest}`)).status).toBe('ok');
-    const second = await hand(s, '/trade/farming/thing/orange');
+    const second = await hand(s, '/trade/farming/thing/provision/orange');
     expect((await s.cmd(`put #${second} in #${chest}`)).status).toBe('ok');
     expect((await s.cmd(`close #${chest}`)).status).toBe('ok');
     const shut = await s.cmd('eat orange');

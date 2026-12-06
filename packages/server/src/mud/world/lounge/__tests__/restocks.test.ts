@@ -121,7 +121,7 @@ const COUNTER = '/world/terminus/counting-houses/distributor/thing/counter';
 const DISTRIBUTION = '/world/terminus/counting-houses/distributor/idea/business';
 const OUTFIT = '/world/terminus/goods-yards/veshko/idea/outfit';
 const FLOOR = '/world/terminus/goods-yards/veshko/place/distillery';
-const GIN = '/trade/distilling/idea/material/gin';
+const GIN = '/trade/distilling/idea/material/spirit/gin';
 const CARD = '/stuff/thing/PaymentCard';
 // The two logistics fixtures the D11 keeper works off, at the paths the
 // shipped lounge row names.
@@ -215,7 +215,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
   let mara: Hand;
 
   function ginBottle(): Package {
-    const b = makeStuffAtPath(() => new Package(), `/trade/distilling/thing/gin`);
+    const b = makeStuffAtPath(() => new Package(), `/trade/distilling/thing/spirit-bottle/gin`);
     b.setKeywords(['gin', 'bottle', 'spirit']);
     b.setPrimaryKeyword('gin');
     b.setCensusKey('spirit:gin');
@@ -536,7 +536,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
       level: 1.5,
       unit: 'L',
       supplier: DISTRIBUTION,
-      exemplar: '/trade/distilling/thing/gin',
+      exemplar: '/trade/distilling/thing/spirit-bottle/gin',
     });
     // The kind has to BE something — a live one at that path is proof.
     ginBottle();
@@ -607,7 +607,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
       level: 1.5,
       unit: 'L',
       supplier: DISTRIBUTION,
-      exemplar: '/trade/distilling/thing/gin',
+      exemplar: '/trade/distilling/thing/spirit-bottle/gin',
       rewardPerUnit: 10,
     });
     ginBottle();
@@ -632,7 +632,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
       level: 1.5,
       unit: 'L',
       supplier: DISTRIBUTION,
-      exemplar: '/trade/distilling/thing/gin',
+      exemplar: '/trade/distilling/thing/spirit-bottle/gin',
       rewardPerUnit: 10,
     });
     ginBottle();
@@ -674,14 +674,14 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
 
   it('the bussing beat: a soiled, empty glass loose in the bar is collected, washed and racked', async () => {
     barBiz.removeParLine('gin'); // nothing to order this beat — only the glass line
-    const dirty = makeStuffAtPath(() => new CraftVessel(), '/trade/hospitality/thing/coupe');
+    const dirty = makeStuffAtPath(() => new CraftVessel(), '/trade/hospitality/thing/serving-vessel/coupe');
     dirty.interiorBulk = true;
     dirty.setKeywords(['coupe', 'glass']);
     dirty.setPrimaryKeyword('coupe');
     dirty.setCategory('coupe');
     (dirty as unknown as { soiled: boolean }).soiled = true;
     ContainmentApi.move(dirty as never, bar as never);
-    const clean = makeStuffAtPath(() => new CraftVessel(), '/trade/hospitality/thing/coupe');
+    const clean = makeStuffAtPath(() => new CraftVessel(), '/trade/hospitality/thing/serving-vessel/coupe');
     clean.interiorBulk = true;
     clean.setKeywords(['coupe', 'glass']);
     clean.setCategory('coupe');

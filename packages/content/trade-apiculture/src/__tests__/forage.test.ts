@@ -191,7 +191,7 @@ function cherry(): TestPlant {
   };
   const p = makeStuff(() => new TestPlant());
   p.setProfile(profile);
-  p.setHarvestTemplatePath('/trade/farming/thing/cherry');
+  p.setHarvestTemplatePath('/trade/farming/thing/provision/cherry');
   return p;
 }
 

@@ -23,9 +23,9 @@ data:
   serverPositionKeys: [sawyer]
   businessPath: /world/terminus/hearts-delight/idea/sawmill-business
   stockLines:
-    - { itemTemplatePath: /trade/carpentry/thing/board, par: 12 }
-    - { itemTemplatePath: /trade/carpentry/thing/quartered-board, par: 6 }
-    - { itemTemplatePath: /trade/carpentry/thing/riven-blank, par: 8 }
+    - { itemTemplatePath: /trade/carpentry/thing/timber/board, par: 12 }
+    - { itemTemplatePath: /trade/carpentry/thing/timber/quartered-board, par: 6 }
+    - { itemTemplatePath: /trade/carpentry/thing/timber/riven-blank, par: 8 }
     - { itemTemplatePath: /trade/forestry/thing/billet, par: 8 }
     # ⭐ Staves, riven and seasoned — the cooper's raw part, sold by a yard
     # that makes nothing else of them (drive 16).
@@ -37,9 +37,9 @@ data:
     # a board is an hour's wage, a quartered one half again — two boards
     # in three, and they stay flat. A billet is the cheapest thing here
     # because it is the least work and still green.
-    /trade/carpentry/thing/board: 4
-    /trade/carpentry/thing/quartered-board: 6
-    /trade/carpentry/thing/riven-blank: 2
+    /trade/carpentry/thing/timber/board: 4
+    /trade/carpentry/thing/timber/quartered-board: 6
+    /trade/carpentry/thing/timber/riven-blank: 2
     /trade/forestry/thing/billet: 1
     # A stave is a billet split and shaved — riven work, a little dearer.
     /trade/coopering/thing/stave: 2

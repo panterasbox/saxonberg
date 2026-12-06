@@ -43,7 +43,7 @@ test.describe('the material decomposition, in a browser', () => {
     const { page, handle } = w;
     try {
       for (const t of [
-        '/trade/distilling/thing/gin',
+        '/trade/distilling/thing/spirit-bottle/gin',
         '/trade/chandlery/thing/lye-flask',
         '/stuff/thing/salt-crystals',
         '/stuff/thing/cutlery/table-fork',

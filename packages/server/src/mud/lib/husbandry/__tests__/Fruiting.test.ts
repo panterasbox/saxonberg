@@ -73,7 +73,7 @@ function polycarp(over: Partial<GrowthProfileData> = {}): GrowthProfileData {
 function fixture(p: GrowthProfileData): FruitFixture {
   const f = makeStuff(() => new FruitFixture());
   f.setProfile(p);
-  f.setHarvestTemplatePath('/trade/farming/thing/cherry');
+  f.setHarvestTemplatePath('/trade/farming/thing/provision/cherry');
   f.getVigor(); // seed the stamp at t=0
   return f;
 }

@@ -7,7 +7,7 @@ keywords: [flail-head]
 inputSlots:
   - { slot: stock, category: forgeable, minGrade: poor, kind: item, count: 2 }
 toolCapabilities: [striking, anvil]
-outputTemplate: /trade/smithing/thing/flail-head
+outputTemplate: /trade/smithing/thing/part/flail-head
 outputMaterial: ''
 outputApplication: tangible
 requiresHeatK: 1250

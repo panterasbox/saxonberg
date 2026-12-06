@@ -1,5 +1,6 @@
 # W4 · /trade/farming/thing: 22 move, 13 stay
 # old path: new path (22 entries). Generated at W0 from merged master; correct in place if a later census differs.
+# W4 correction (arm F): added 2 row(s) the gate places in a family folder.
 "/trade/farming/thing/basket": "/trade/farming/thing/crate/basket"
 "/trade/farming/thing/cherry": "/trade/farming/thing/provision/cherry"
 "/trade/farming/thing/cranberry": "/trade/farming/thing/provision/cranberry"
@@ -16,6 +17,8 @@
 "/trade/farming/thing/crate-of-oranges": "/trade/farming/thing/crate/crate-of-oranges"
 "/trade/farming/thing/grape": "/trade/farming/thing/provision/grape"
 "/trade/farming/thing/grapefruit": "/trade/farming/thing/provision/grapefruit"
+"/trade/farming/thing/hay": "/trade/farming/thing/provision/hay"
+"/trade/farming/thing/hay-stack": "/trade/farming/thing/provision/hay-stack"
 "/trade/farming/thing/juniper-berries": "/trade/farming/thing/provision/juniper-berries"
 "/trade/farming/thing/lemon": "/trade/farming/thing/provision/lemon"
 "/trade/farming/thing/lime": "/trade/farming/thing/provision/lime"

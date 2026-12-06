@@ -67,7 +67,7 @@ export const CAP = 25;
  * ⭐ Folders over the cap today — census, then ratchet (row-folders W0).
  * It may fall, never rise; the folder pass drives it to zero.
  */
-export const OVER_CAP_CEILING = 24;
+export const OVER_CAP_CEILING = 14;
 
 /** Arm F fails only once the folder pass has moved the tree (W9). */
 export const ARM_F_HARD = false;

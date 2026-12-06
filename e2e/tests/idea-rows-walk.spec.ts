@@ -28,7 +28,7 @@ const HALL = '/world/testbed/building/place/hall';
 const BAR = '/world/lounge/place/bar';
 
 const LANTERN = '/world/terminus/general-store/thing/lantern';
-const ORANGE_LIQUEUR = '/trade/distilling/idea/material/orange-liqueur';
+const ORANGE_LIQUEUR = '/trade/distilling/idea/material/spirit/orange-liqueur';
 
 const PEOPLES = ['human', 'elf', 'dwarf', 'halfling', 'half-orc', 'tiefling', 'dragonborn', 'gnome', 'half-elf', 'orc'];
 

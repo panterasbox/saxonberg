@@ -56,7 +56,7 @@ function polycarp(over: Partial<GrowthProfileData> = {}): GrowthProfileData {
 function fixture(p: GrowthProfileData): SetFixture {
   const f = makeStuff(() => new SetFixture());
   f.setProfile(p);
-  f.setHarvestTemplatePath('/trade/farming/thing/cherry');
+  f.setHarvestTemplatePath('/trade/farming/thing/provision/cherry');
   f.getVigor();
   return f;
 }

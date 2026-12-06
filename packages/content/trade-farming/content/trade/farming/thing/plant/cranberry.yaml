@@ -12,7 +12,7 @@ data:
   _materialPath: /stuff/idea/material/tissue/plant-tissue
   lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/cranberry
-  harvestTemplatePath: /trade/farming/thing/cranberry
+  harvestTemplatePath: /trade/farming/thing/provision/cranberry
   nutrientDraw: 8
   profile:
     moistureHappyAt: 0.55

@@ -5,7 +5,7 @@ keywords: [frame-bar, lath]
 inputSlots:
   - { slot: stock, category: wood, minGrade: poor, kind: item, count: 1 }
 toolCapabilities: [cutting]
-outputTemplate: /trade/carpentry/thing/frame-bar
+outputTemplate: /trade/carpentry/thing/timber/frame-bar
 outputMaterial: ''
 outputApplication: tangible
 difficulty: easy

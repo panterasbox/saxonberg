@@ -65,8 +65,8 @@ data:
     - /trade/smelting/thing/crucible
     - /trade/ceramics/thing/plaster-tub
     - /trade/ceramics/thing/slip-tub
-    - /trade/ceramics/thing/plaster-case
-    - /trade/ceramics/thing/tile-mould
+    - /trade/ceramics/thing/mould/plaster-case
+    - /trade/ceramics/thing/mould/tile-mould
     - /trade/ceramics/thing/tile-press
     - /stuff/thing/fixture/water-butt
     # Fuel for the core oven, in reach of it (the fire build's rule: every

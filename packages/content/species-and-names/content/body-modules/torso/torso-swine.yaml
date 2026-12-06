@@ -54,16 +54,16 @@ integument:
   skin: {material: /stuff/idea/material/organic/rawhide, weight: 0.04, form: hide}
 comesOffAs:
 - {tissue: /stuff/idea/material/tissue/bone, cut: /trade/ranching/thing/bone}
-- {tissue: /stuff/idea/material/tissue/muscles/neck, cut: /trade/cooking/thing/cut-neck}
-- {tissue: /stuff/idea/material/tissue/muscles/rib, cut: /trade/cooking/thing/cut-rib}
-- {tissue: /stuff/idea/material/tissue/muscles/loin, cut: /trade/cooking/thing/cut-loin}
-- {tissue: /stuff/idea/material/tissue/muscles/loin, cut: /trade/cooking/thing/cut-chop}
-- {tissue: /stuff/idea/material/tissue/muscles/tenderloin, cut: /trade/cooking/thing/cut-tenderloin}
+- {tissue: /stuff/idea/material/tissue/muscles/neck, cut: /trade/cooking/thing/cut/cut-neck}
+- {tissue: /stuff/idea/material/tissue/muscles/rib, cut: /trade/cooking/thing/cut/cut-rib}
+- {tissue: /stuff/idea/material/tissue/muscles/loin, cut: /trade/cooking/thing/cut/cut-loin}
+- {tissue: /stuff/idea/material/tissue/muscles/loin, cut: /trade/cooking/thing/cut/cut-chop}
+- {tissue: /stuff/idea/material/tissue/muscles/tenderloin, cut: /trade/cooking/thing/cut/cut-tenderloin}
 - {tissue: /stuff/idea/material/tissue/muscles/tenderloin, cut: /stuff/thing/items/prime-cut}
-- {tissue: /stuff/idea/material/tissue/muscles/belly, cut: /trade/cooking/thing/cut-belly}
+- {tissue: /stuff/idea/material/tissue/muscles/belly, cut: /trade/cooking/thing/cut/cut-belly}
 - {tissue: /stuff/idea/material/tissue/muscle, cut: /stuff/thing/items/stew-meat}
 - {tissue: /stuff/idea/material/tissue/flesh, cut: /stuff/thing/items/offal}
 - {tissue: /stuff/idea/material/tissue/kidney, cut: /stuff/thing/items/offal}
-- {tissue: /stuff/idea/material/tissue/intestine, cut: /trade/cooking/thing/gut}
+- {tissue: /stuff/idea/material/tissue/intestine, cut: /trade/cooking/thing/provision/gut}
 - {tissue: /stuff/idea/material/organic/rawhide, cut: /trade/ranching/thing/hide}
 - {tissue: /stuff/idea/material/food/animal-fat, cut: /trade/ranching/thing/leaf-fat}

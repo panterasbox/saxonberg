@@ -12,5 +12,5 @@ parts:
 integument:
   skin: {material: /stuff/idea/material/tissue/skin, weight: 0.004, form: skin}
 comesOffAs:
-- {tissue: /stuff/idea/material/tissue/muscles/leg, cut: /trade/cooking/thing/cut-leg}
+- {tissue: /stuff/idea/material/tissue/muscles/leg, cut: /trade/cooking/thing/cut/cut-leg}
 - {tissue: /stuff/idea/material/tissue/flesh, cut: /stuff/thing/items/offal}

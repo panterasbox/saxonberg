@@ -107,7 +107,7 @@ beforeEach(async () => {
       { slot: "mod", category: "vermouth", minGrade: "fair", measureL: 0.01 },
     ],
     toolCapabilities: ["mixing-glass"],
-    outputTemplate: "/trade/hospitality/thing/coupe",
+    outputTemplate: "/trade/hospitality/thing/serving-vessel/coupe",
     outputMaterial: MARTINI_MAT,
     baseGradeBand: "",
   });
@@ -218,7 +218,7 @@ describe("matching by proportion", () => {
         { slot: "water", category: "water", minGrade: "poor", measureL: 0.25 },
       ],
       toolCapabilities: [],
-      outputTemplate: "/trade/hospitality/thing/coupe",
+      outputTemplate: "/trade/hospitality/thing/serving-vessel/coupe",
       outputMaterial: MARTINI_MAT,
       baseGradeBand: "",
     });
@@ -239,7 +239,7 @@ describe("matching by proportion", () => {
         { slot: "mod", category: "vermouth", minGrade: "fair", measureL: 0.02 },
       ],
       toolCapabilities: ["mixing-glass"],
-      outputTemplate: "/trade/hospitality/thing/coupe",
+      outputTemplate: "/trade/hospitality/thing/serving-vessel/coupe",
       outputMaterial: MARTINI_MAT,
       baseGradeBand: "",
     });

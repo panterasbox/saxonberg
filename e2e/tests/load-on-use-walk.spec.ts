@@ -96,7 +96,7 @@ test('a person reaches every roster this build stopped booting', async ({ browse
   try {
     for (let i = 0; i < 4; i++) {
       // By id: `me:i:whiskey` would bind the first (emptied) bottle again.
-      const bottle = await hand(ward.handle, '/trade/distilling/thing/whiskey');
+      const bottle = await hand(ward.handle, '/trade/distilling/thing/spirit-bottle/whiskey');
       await sayAwaiting(ward.page, `open #${bottle}`, /You open/);
       await sayAwaiting(ward.page, `drink #${bottle}`, /You drink/);
     }

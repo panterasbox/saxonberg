@@ -37,4 +37,4 @@ inputSlots:
   count: 1
 toolCapabilities: []
 outputApplication: tangible
-outputTemplate: /trade/cooking/thing/sausage
+outputTemplate: /trade/cooking/thing/provision/sausage

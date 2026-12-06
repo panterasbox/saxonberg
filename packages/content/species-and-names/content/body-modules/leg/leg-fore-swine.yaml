@@ -15,7 +15,7 @@ integument:
   skin: {material: /stuff/idea/material/organic/rawhide, weight: 0.004, form: hide}
 comesOffAs:
 - {tissue: /stuff/idea/material/tissue/bone, cut: /trade/ranching/thing/bone}
-- {tissue: /stuff/idea/material/tissue/muscles/shoulder, cut: /trade/cooking/thing/cut-shoulder}
-- {tissue: /stuff/idea/material/tissue/muscles/shank, cut: /trade/cooking/thing/cut-shank}
+- {tissue: /stuff/idea/material/tissue/muscles/shoulder, cut: /trade/cooking/thing/cut/cut-shoulder}
+- {tissue: /stuff/idea/material/tissue/muscles/shank, cut: /trade/cooking/thing/cut/cut-shank}
 - {tissue: /stuff/idea/material/tissue/flesh, cut: /stuff/thing/items/offal}
 - {tissue: /stuff/idea/material/organic/rawhide, cut: /trade/ranching/thing/hide}

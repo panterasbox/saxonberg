@@ -12,7 +12,7 @@ data:
   _materialPath: /stuff/idea/material/tissue/plant-tissue
   lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/juniper
-  harvestTemplatePath: /trade/farming/thing/juniper-berries
+  harvestTemplatePath: /trade/farming/thing/provision/juniper-berries
   nutrientDraw: 6
   profile:
     moistureHappyAt: 0.12

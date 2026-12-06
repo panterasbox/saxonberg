@@ -1,8 +1,10 @@
 # W4 · /trade/ceramics/thing: 17 move, 18 stay
 # old path: new path (17 entries). Generated at W0 from merged master; correct in place if a later census differs.
+# W4 correction (arm F): added 1 row(s) the gate places in a family folder.
 "/trade/ceramics/thing/block": "/trade/ceramics/thing/brick/block"
 "/trade/ceramics/thing/bowl": "/trade/ceramics/thing/clay-vessel/bowl"
 "/trade/ceramics/thing/brick": "/trade/ceramics/thing/brick/brick"
+"/trade/ceramics/thing/cone": "/trade/ceramics/thing/mould/cone"
 "/trade/ceramics/thing/crock": "/trade/ceramics/thing/clay-vessel/crock"
 "/trade/ceramics/thing/crucible": "/trade/ceramics/thing/clay-vessel/crucible"
 "/trade/ceramics/thing/dish": "/trade/ceramics/thing/clay-vessel/dish"

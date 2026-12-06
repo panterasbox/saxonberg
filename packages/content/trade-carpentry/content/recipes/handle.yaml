@@ -5,7 +5,7 @@ keywords: [handle, grip]
 inputSlots:
   - { slot: stock, category: wood, minGrade: poor, kind: item, count: 1 }
 toolCapabilities: [cutting]
-outputTemplate: /trade/carpentry/thing/handle
+outputTemplate: /trade/carpentry/thing/timber/handle
 outputMaterial: ''
 outputApplication: tangible
 difficulty: easy

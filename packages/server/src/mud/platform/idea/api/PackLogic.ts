@@ -110,7 +110,7 @@ interface ResolvedPack {
 
 /** A parsed `domain`-kind content file. */
 interface DomainFile {
-  /** Derived template path (`/trade/distilling/idea/material/gin`). */
+  /** Derived template path (`/trade/distilling/idea/material/spirit/gin`). */
   path: string;
   /**
    * Backing class path — ABSENT on a child row, which takes its parent's.

@@ -3,4 +3,4 @@
 extends: /trade/farming/thing/rick
 data:
   props:
-    - { template: /trade/farming/thing/hay-stack, count: 8 }
+    - { template: /trade/farming/thing/provision/hay-stack, count: 8 }
