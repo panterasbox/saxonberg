@@ -14,7 +14,7 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 
@@ -35,9 +35,11 @@ interface RecipeRow {
 }
 
 function recipe(id: string): RecipeRow {
-  const file = fileURLToPath(
-    new URL(`../../content/recipes/${id}.yaml`, import.meta.url),
-  );
+  // A recipe may sit in a discipline folder (row-folders W3): find it by its word.
+  const dir = fileURLToPath(new URL('../../content/recipes/', import.meta.url));
+  const rel = (readdirSync(dir, { recursive: true }) as string[]).find((f) => f === `${id}.yaml` || f.endsWith(`/${id}.yaml`));
+  if (!rel) throw new Error(`no recipe '${id}'`);
+  const file = `${dir}${rel}`;
   return YAML.parse(readFileSync(file, 'utf8')) as RecipeRow;
 }
 

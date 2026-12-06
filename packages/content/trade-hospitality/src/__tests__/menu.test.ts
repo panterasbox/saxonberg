@@ -88,7 +88,8 @@ function yamlDir(pack: string, dir: string, prefix: string): Row[] {
 function docsOf(pack: string, dir: string): StoredDocument[] {
   const abs = join(CONTENT, pack, 'content', dir);
   if (!existsSync(abs)) return [];
-  return readdirSync(abs)
+  // Recursive: a pack may group its recipes in folders (row-folders W3).
+  return (readdirSync(abs, { recursive: true }) as string[])
     .filter((f) => f.endsWith('.yaml'))
     .map((f) => {
       const data = YAML.parse(readFileSync(join(abs, f), 'utf8')) as Record<string, unknown>;

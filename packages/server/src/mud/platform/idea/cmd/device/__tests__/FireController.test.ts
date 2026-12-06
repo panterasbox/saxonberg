@@ -216,7 +216,7 @@ describe('⭐ the census — the firing rows are gone', () => {
     for (const pack of readdirSync(contentRoot)) {
       const dir = join(contentRoot, pack, 'content', 'recipes');
       if (!existsSync(dir)) continue;
-      for (const f of readdirSync(dir)) {
+      for (const f of readdirSync(dir, { recursive: true }) as string[]) {
         if (!f.endsWith('.yaml')) continue;
         const row = parse(readFileSync(join(dir, f), 'utf8')) as { recipeId?: string } | null;
         if (row?.recipeId && RETIRED.includes(row.recipeId)) found.push(`${pack}/${f}`);

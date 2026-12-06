@@ -111,7 +111,8 @@ function yamlDir(pack: string, dir: string, prefix: string): Row[] {
 
 function recipeDocs(): StoredDocument[] {
   const abs = join(CONTENT, 'trade-cooking', 'content', 'recipes');
-  return readdirSync(abs)
+  // Recursive: butchery's recipes sit in their discipline folder (row-folders W3).
+  return (readdirSync(abs, { recursive: true }) as string[])
     .filter((f) => f.endsWith('.yaml'))
     .map((f) => {
       const data = YAML.parse(readFileSync(join(abs, f), 'utf8')) as Record<
