@@ -984,6 +984,31 @@ evade).
 **D81 — `Persona.recordFor` lost its refusal arm** (W5): `ChronicleRefusal` and `'their-own'` are deleted; the read
 throws `history-kept-private` and the controllers let it reach `reportFailure`, which words it by its row.
 
+**D82 — The drive stands in the testbed** (W7). `lint:wire-content` refuses a new drive that names a placeholder
+locality, so the plan's general store is the **testbed hall** (`/world/testbed/idea/venue`, a Business whose appointing
+authority is the testbed committee — its proprietor P is a player seated there; its host S is the staff) and step 6's
+house is the **testbed bank**. Its papers are `<venue>/papers`, the business's own branch, as the plan's ⚠ wanted of
+the store; the receipt is filed there by `forceDocument` (kind `instrument`, which is not catalogued, so D3's catalogue
+leg does not admit it). The Moderators' Guild (a `/stuff/` path, `terminus` pack) is the court drive's precedent.
+
+**D83 — Step 2's public read is `/platform/conduct/current`** (W7). A wiki article lives in the wiki collection, not
+the document store, so `cat /wiki/…` is no document read; the conduct code is a public, uncatalogued document.
+
+**D84 — Two plan additions are not driven** (W7): step 6's piecework order (no `fulfills` seat or order chain in the
+scaffold) and step 11's fight or hire. Both elevations are unit-proved (W4/W5). Step 6's wage is a real shift (`clock
+on`, two game-hours, `clock off`) beside a seat's `house payroll`; A, B and W arrive by `arrive()` (the Note filed as
+`embody confirm` files it) rather than walking char-gen, so B's home folder is listed and W's own reads have rows.
+
+**D85 — `the-exchange`'s ledger helpers read as the BUYER** (W7, D57). Every leg of a sale is the buyer's row —
+`settle` posts the payee's leg and every split from the buyer's routing account — so `legs` sums the buyer's own
+`app:` rows by the owner of each `toAccount` (the account lookup, untouched by D7) and `creditorsPaidBy` the buyer's
+`repayment`/`interest` riders, from the buyer's own `eval` (a second socket with the wizard axis, the buyer's own
+circle). No other party's book is opened; the rule is not weakened.
+
+**D86 — Seen while writing, not fixed** (W7): `privacy-list`'s footer writes a raw `<kind>` and
+`<public|contacts|private|list:<name>>` where the moderation rows escape `&lt;…&gt;`; the drive asserts only up to
+*"Set one with: privacy"* and the walk will show whether the footer renders.
+
 ---
 
 ## ⭐⭐ Host placement
@@ -1132,7 +1157,7 @@ order is independent of cast order (a statistical test over many seeded runs), t
 processes racing the urn both land; public — voter beside answer, kept; an old-shape ballot is re-keyed once; a
 stale non-partial index is replaced; `keyedDigest` throws key-free without the secret.
 
-**W7 — the drive and the walk.** `packages/wire/tests/privacy-holes.dirty.wire.test.ts`;
+**W7 — the drive and the walk.** ✍ **written, NOT run** (the box was held: no vitest, tsc, server or wire run; the light gates `lint:test-content`/`wire-content`/`drive-scripts`/`test-bootstrap`/`test-seams` are green). The drive's fourteen steps and the walk's four stations are written; `the-exchange`'s two ledger helpers re-plumbed (D85); `TitleReaders.test.ts` on a `/test/` fixture path. Run both at code-complete. D82–D86 recorded. `packages/wire/tests/privacy-holes.dirty.wire.test.ts`;
 `e2e/tests/privacy-holes-walk.spec.ts` (in the client's shell: the refused `ls` and `cat`, a constable's `mod inspect` and the member's notice, `title readers` on a
 folder of one's own home and back, `privacy` listed and one kind set, another's card before and after). Then
 code-complete: push, open the MR ready, the blocking drive once and the full suite alongside review.

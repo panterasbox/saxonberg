@@ -71,7 +71,7 @@ describe('the view binds the sheet', () => {
     const m = bind('title readers /home/9f2c-me/journal public');
     expect(m.path).toBe('/home/9f2c-me/journal');
     expect(m.setting).toBe('public');
-    expect(bind('title readers /world/terminus/general-store/papers PRIVATE').setting).toBe('private');
+    expect(bind('title readers /test/general-store/papers PRIVATE').setting).toBe('private');
   });
 
   it('the three options', () => {
@@ -178,15 +178,15 @@ beforeEach(async () => {
     opensBooksTo: async (a: Stuff) => a === pat,
   };
   vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(async (path: string): Promise<ParcelOwner | null> =>
-    path.startsWith('/world/terminus/general-store')
-      ? { kind: 'organization', templatePath: '/world/terminus/general-store/business' }
+    path.startsWith('/test/general-store')
+      ? { kind: 'organization', templatePath: '/test/general-store/business' }
       : path.startsWith('/guilds/lantern')
         ? { kind: 'group', name: 'lantern' }
         : null,
   );
   const singleton = StuffApi.singleton.bind(StuffApi);
   vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string) =>
-    path === '/world/terminus/general-store/business' ? org : singleton(path)) as never);
+    path === '/test/general-store/business' ? org : singleton(path)) as never);
   const isOrganization = MixinApi.isOrganization.bind(MixinApi);
   vi.spyOn(MixinApi, 'isOrganization').mockImplementation(((s: unknown) => s === org || isOrganization(s as never)) as never);
   vi.spyOn(ParcelApi, 'resolveOwnerRef').mockImplementation(async (o) =>
@@ -229,7 +229,7 @@ describe("the transcript — setting readers on your own branch", () => {
 });
 
 describe('the transcript — a proprietor closing their books, and letting one outsider in', () => {
-  const papers = '/world/terminus/general-store/papers';
+  const papers = '/test/general-store/papers';
 
   it('public by default; private; --allow Wren; shown; --deny Wren', async () => {
     expect(await title(pat, `title readers ${papers}`)).toBe(`Readers of ${papers}: public (the default).`);
@@ -271,7 +271,7 @@ describe("the transcript — a group's branch", () => {
 });
 
 describe('the forms the transcript does not show', () => {
-  const papers = '/world/terminus/general-store/papers';
+  const papers = '/test/general-store/papers';
 
   it('⭐ a relative path resolves against the content cwd, as `ls` and `cat` resolve it (D40)', async () => {
     me.setCwd('content', '/home/9f2c-me');
