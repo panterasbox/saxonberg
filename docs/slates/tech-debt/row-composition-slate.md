@@ -403,7 +403,7 @@ For the thing-rows build (MR !776; its requirements and plan retired at the swee
 
 ## Reuse ledger for the plan (idea rows, 2026-12-04)
 
-For [idea-rows-requirements](../../requirements/idea-rows-requirements.md). Every row is one the plan accounts for.
+For idea-rows (!785; requirements and plan retired at its sweep — `git log --all -- docs/plans/idea-rows-plan.md`). Every row was accounted for there.
 
 | concept the idea pass needs | what already does it | reuse or generalize |
 |---|---|---|
