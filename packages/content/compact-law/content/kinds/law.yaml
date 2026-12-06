@@ -3,14 +3,19 @@ title: Law
 # constitution, an act, a charter. One document per instrument, at
 # /compact/law/<leaf>; the leaf is the instrument's citation key.
 #
-# What is here and what is not (owner, 2026-12-05):
-#   - Compact law is tiers A and C — what nobody may amend (the eternity
-#     clauses) and what the polity amends. Tier B, the rules whoever ships the
-#     code changes (physics, conservation of money, the substrates), is NOT law
-#     here: it is the tech tree's `Principle` record, kept outside the Compact
-#     and any curriculum (tech-tree-slate). A provision may CITE a principle.
-#   - A realm's own law lives at <extent>/law/ and cites down into this.
-#
+# ⭐⭐ The Compact owns ALL of it (owner, 2026-12-06): "the compact does own
+# the laws of nature. they own all of it. if they say up is down then up is
+# down." A law of nature is a law like any statute — same kind, same shape —
+# received from whichever code implements it and amendable by the polity; an
+# amendment to one is work for the executive (the code must change to match).
+# Laws differ in what inspired them, never in kind: some have a real-world
+# anchor (a Wikipedia/Wikidata entry, a real statute) and some do not, and
+# that is fine. (This supersedes the 2026-12-05 separate `Principle` record
+# and the "tier B is not law" line.)
+#   - Natural laws and the game's own rules live at /compact/law/nature/<key>
+#     and /compact/law/rules/<key>; a realm's own law lives at <extent>/law/
+#     and cites down into this.
+
 # ⛔ Provision ids are NEVER reused (the conduct code's rule). A repealed
 # provision keeps its id and is marked, so every citation — from a ruling, a
 # log line, later from code (`@clause`) — always points at the text it meant.
@@ -30,7 +35,8 @@ fields:
   title: { type: string, required: true }
   # The instrument type, from legal-code-slate § The instrument taxonomy:
   # constitution · directive · parameter · prohibition · structural ·
-  # appropriation · charter · declaratory.
+  # appropriation · charter · declaratory · natural (a law of how the world
+  # works, read by the code that implements it).
   instrument: { type: string, required: true }
   # draft · in-force · repealed · superseded · suspended
   status: { type: string, required: true }
@@ -53,6 +59,12 @@ fields:
   # law). `when` is empty until the instrument takes force.
   enactment: { type: map, required: true }
   preamble: { type: string }
+  # ⭐ Any law may name what inspired it and where it departs (owner,
+  # 2026-12-06): `anchor` — its real-world counterpart (a Wikidata id or URL,
+  # a real statute), absent when there is none; `departs` — where our world
+  # differs from the real one, simplifications included.
+  anchor: { type: string }
+  departs: { type: list }
   # Articles, each { id, title, text?, provisions: [ provision ] }.
   #
   # ⭐ A STATUTE IS A SPECIFICATION FOR THE EXECUTIVE (owner, 2026-12-06): its

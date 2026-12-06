@@ -1,7 +1,9 @@
 # Principle census — the natural laws the code already obeys (2026-12-06)
 
-> Working file for the `Principle` record (tech-tree-slate § 2a): every law the docs say the code implements,
-> to become a `Principle` row shipped by the pack that owns its code. Swept from arcane-science.md,
+> Working file for the laws of nature and the game's own rules (tech-tree-slate § 2a, as decided 2026-12-06):
+> every law the docs say the code implements, each to become a Compact `law` document (`instrument: natural`)
+> at `/compact/law/nature/<key>` or `/compact/law/rules/<key>` — the Compact owns all of it; the pack named is
+> the code that implements it. Swept from arcane-science.md,
 > uncertainty.md, measurement.md and docs/subsystems/. One line each: **name** — real-world anchor (or *ours*)
 > — owning pack — source. "platform" = the kernel. The full sentence and formula for each come from its source
 > doc when its row is drafted. The first row drafted is Newton's law of cooling.

@@ -96,7 +96,27 @@ content that applies it.
 **Every law is a node; the tree shows the ones content depends on** **[LEAN]**. A parking ordinance
 is a law nobody climbs. The frontier is visible without anyone curating it.
 
-## 2a. ⭐⭐⭐ Two records: the `Principle` and the Compact's law **[DECIDED — the owner, 2026-12-05]**
+## 2a. ⭐⭐⭐ One record: a law is a law **[DECIDED — the owner, 2026-12-06; supersedes the 2026-12-05 two-record ruling below]**
+
+The owner: *"I thought the whole point was that laws are laws regardless of whether they're natural or
+statutory … anything can be a law because it's all just 1s and 0s."* And: *"the compact does own the laws of
+nature. they own all of it. if they say up is down then up is down … laws are [not] always inspired by the
+same thing. some of these will have wikipedia articles and some won't and that's just fine."*
+
+- ⭐⭐⭐ **A law of nature is Compact law**, in the same `law` kind as any statute: `instrument: natural`,
+  received from the code that implements it, at `/compact/law/nature/<key>` (the game's own rules at
+  `/compact/law/rules/<key>`). The polity may amend it; an amendment is work for the executive, which must
+  change the code to match. There is no `Principle` class and no `lint:data-ideas` rise.
+- **Every law may carry an `anchor`** (its real-world counterpart — a Wikidata entry, a real statute) and
+  **`departs`** (where our world differs from the real one, simplifications included). Neither is required.
+- **The tiers collapse.** "Tier B — whoever ships the code" was a fact about *who implements*, not *who
+  decides*: the polity decides everything; the shipper implements. The table in § 5 reads that way now.
+- **The tech tree is the citation graph** of every law, natural and statutory alike. Curricula are laid over
+  it; the decorators take law keys.
+- First row: `/compact/law/nature/newton-cooling` (drafted 2026-12-06). The census of the rest:
+  [principle-census.md](./principle-census.md).
+
+### (Superseded) Two records: the `Principle` and the Compact's law — the owner, 2026-12-05
 
 The owner: *"the tech tree itself we want represented by some other record not controlled by the
 compact but external, the way biomes or materials or disciplines work now … the point is it's managed
