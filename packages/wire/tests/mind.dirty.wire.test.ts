@@ -45,7 +45,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'mind.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'species-and-names', 'base-library', 'arcana', 'trade-distilling', 'morality-commons'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'species-and-names', 'base-library', 'arcana', 'trade-distilling', 'morality-commons', 'arcane-library'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -56,6 +56,7 @@ const PORTER = '/world/testbed/agent/porter';
 const STAND_IN = '/world/testbed/agent/stand-in';
 const WOLF = '/world/testbed/agent/wolf';
 const GIN = '/trade/distilling/thing/gin';
+const PRIMER = '/stuff/thing/magic/primer-of-glowlight';
 
 let wiz: Session;
 const opened: Session[] = [];
@@ -80,7 +81,7 @@ async function ev<T = unknown>(expr: string): Promise<T> {
   return JSON.parse(JSON.parse(m![1]!) as string) as T;
 }
 
-interface Mind { pct: number; band: string; edge: number; mana: number; spanS: number | null; fainted: boolean }
+interface Mind { pct: number; band: string; edge: number; mana: number; stretch: number; fainted: boolean }
 
 /** The mind as `testharness body` reports it — the wizard's read, never the player's. */
 async function mindOf(handle: string): Promise<Mind | null> {
@@ -130,7 +131,7 @@ async function idOfPlayer(handle: string): Promise<string> {
 /** A bottle of gin, unsealed, in the wizard's room — `#<id>` (a spirit comes sealed). */
 async function openBottle(): Promise<string> {
   const id = await cloneHere(GIN);
-  await ev(`StuffApi.findById('${id.slice(1)}').setClosure('open')`);
+  await ev(`(StuffApi.findById('${id.slice(1)}').setClosure('open'), true)`);
   return id;
 }
 
@@ -138,7 +139,7 @@ async function openBottle(): Promise<string> {
 const hear = (s: Session, ms = 2_500): Promise<string> => s.listen(ms, { sinceDrain: true }).then(plain);
 
 beforeAll(async () => {
-  wiz = await standIn(HALL, 'mind-wiz', { wizard: true, committees: [TESTBED, '/trade/distilling'] });
+  wiz = await standIn(HALL, 'mind-wiz', { wizard: true, committees: [TESTBED, '/trade/distilling', '/stuff/thing/magic'] });
   opened.push(wiz);
   await wiz.drainProse();
   expectOk(await wiz.cmd('settings set eval.timeoutMs 60000'));
@@ -204,49 +205,47 @@ suite('mind — one meter on every mind', () => {
     expect(await hear(fed, 3_000)).toMatch(/You feel steady again\./);
   });
 
-  it('4, 5 · company restores — less for the shy', async () => {
+  it('4, 5 · company — a two-way exchange — restores, less for the shy', async () => {
     await wizTo(HALL);
     const pell = await cloneHere(PLAIN);
     const wren = await cloneHere(SHY);
-    const alone = await cloneHere(PLAIN);
-    await stageMind(pell, 'frayed');
-    await stageMind(wren, 'frayed');
-    await say(wiz, `goto ${SHAFT_HEAD}`);
-    await say(wiz, `eval --parcel ${TESTBED} StuffApi.findById('${alone.slice(1)}').setEquanimityPct(37)`);
-    await wizTo(HALL);
+    for (const h of [pell, wren]) await stageMind(h, '37');
     const talker = await player('talk', HALL);
-    await say(talker, 'say Long day, isn\'t it.');
-    await pause(1_500);
+    // One-way first: the talker speaks, the hands only listen — no company yet.
+    await say(talker, "say Long day, isn't it.");
+    await advanceWorldClock('15 minutes');
+    const p0 = await mindOf(pell);
+    log('pell after one-way', JSON.stringify(p0));
+    // Now they answer: an exchange.
+    for (const h of [pell, wren]) await say(wiz, `force ${h} say It is.`);
+    await pause(1_000);
     await advanceWorldClock('30 minutes');
     const p = await mindOf(pell);
     const w = await mindOf(wren);
-    const a = await mindOf(alone);
-    log('pell / wren / alone', `${JSON.stringify(p)} / ${JSON.stringify(w)} / ${JSON.stringify(a)}`);
+    log('pell / wren', `${JSON.stringify(p)} / ${JSON.stringify(w)}`);
     expect(p!.pct).toBeGreaterThan(w!.pct);
-    expect(w!.pct).toBeGreaterThan(37);
+    expect(w!.pct).toBeGreaterThan(p0!.pct - 1);
   });
 
-  it('6 · a long act runs short at frayed, and starts again; at steady it does not stop', async () => {
+  it('6 · a long act begun frayed takes longer, and says so; at steady it takes its own time', async () => {
     await wizTo(HALL);
-    const patient = await cloneHere(STAND_IN);
-    await say(wiz, `testharness body-wound ${patient} body.arm.left edge 3`);
-    const nurse = await player('nurse', HALL);
-    await stageMind(nurse.handle, 'frayed');
-    const tend = await say(nurse, `tend stand-in`);
-    log('tend', tend);
-    await nurse.drainProse();
-    await advanceWorldClock('70 minutes');
-    const heard = await hear(nurse, 3_000);
-    log('nurse heard', heard);
-    expect(heard).toMatch(/You lose the thread and stop\./);
-    const again = await say(nurse, `tend stand-in`);
-    expect(again).not.toMatch(/can't|cannot/i);
-
-    const steady = await player('steady', HALL);
-    await say(steady, `tend stand-in`);
-    await steady.drainProse();
-    await advanceWorldClock('70 minutes');
-    expect(await hear(steady, 2_000)).not.toMatch(/lose the thread/);
+    const reader = await player('reader', HALL);
+    const calm = await player('calm', HALL);
+    await stageMind(reader.handle, 'frayed');
+    const lengths: number[] = [];
+    for (const s of [reader, calm]) {
+      const book = await cloneHere(PRIMER);
+      expectOk(await s.cmd(`get ${book}`));
+      await s.drainProse();
+      const r = await s.cmd(`study ${book}`);
+      const started = r.notes.find((n) => n.kind === 'engagement-started') as { duration?: number } | undefined;
+      log(`study ${s.handle}`, `${r.status} ${JSON.stringify(started)} ${plain(await r.said())}`);
+      lengths.push(started?.duration ?? 0);
+    }
+    expect(await hear(reader, 1_500)).toMatch(/You can't settle to it; this will take longer\./);
+    expect(await hear(calm, 500)).not.toMatch(/can't settle/);
+    expect(lengths[1]).toBeGreaterThan(0);
+    expect(lengths[0]).toBeCloseTo(lengths[1]! * 1.5, -2);
   });
 
   it('7 · the edge dulls: a frayed fighter reads a lower edge than a matched steady one', async () => {
@@ -305,7 +304,7 @@ suite('mind — one meter on every mind', () => {
     const d = await player('dying', SHAFT_HEAD);
     await stageMind(d.handle, 'ragged');
     const dId = await idOfPlayer(d.handle);
-    await ev(`StuffApi.findById('${dId}').beginDying('drive', 600)`);
+    await ev(`(StuffApi.findById('${dId}').beginDying('drive', 600), true)`);
     expect(await ev<boolean>(`StuffApi.findById('${dId}').isDying()`)).toBe(true);
     const victim = await cloneHere(STAND_IN);
     await say(wiz, `testharness body-kill ${victim}`);
@@ -324,8 +323,8 @@ suite('mind — one meter on every mind', () => {
     await sober.drainProse();
     const g1 = await openBottle();
     const g2 = await openBottle();
-    log('drink', await say(sober, `drink ${g1}`));
-    await say(old, `drink ${g2}`);
+    log('drink', await say(sober, `drink ${g1} --amount 50ml`));
+    await say(old, `drink ${g2} --amount 50ml`);
     const heard = await hear(sober, 2_000);
     log('drinker heard', heard);
     expect(heard).toMatch(/takes the edge off/);
@@ -340,7 +339,7 @@ suite('mind — one meter on every mind', () => {
     const drunk = await player('drunk', HALL);
     const dry = await player('dry', HALL);
     for (const s of [drunk, dry]) await stageMind(s.handle, '20');
-    for (let i = 0; i < 2; i++) log('drunk drinks', await say(drunk, `drink ${await openBottle()}`));
+    for (let i = 0; i < 2; i++) log('drunk drinks', await say(drunk, `drink ${await openBottle()} --amount 50ml`));
     for (const s of [drunk, dry]) {
       await say(s, 'lie');
       await say(s, 'sleep');
@@ -359,9 +358,9 @@ suite('mind — one meter on every mind', () => {
     await wizTo(HALL);
     const miser = await player('miser', HALL);
     const friend = await player('friend', HALL);
-    const lean = await say(wiz, `testharness trait ${miser.handle} generosity -40`);
+    const lean = await say(wiz, `testharness trait ${miser.handle} generosity -70`);
     log('lean', lean);
-    expect(lean).toMatch(/defined|entrenched/);
+    expect(lean).toMatch(/entrenched/);
     const me = await friend.query('me', { fields: 'ref' });
     const friendId = `#${String((me[0] as { stuffId?: unknown } | undefined)?.stuffId ?? '')}`;
     const lamp = await hand(miser, '/world/testbed/thing/lamp');
@@ -436,11 +435,11 @@ suite('mind — one meter on every mind', () => {
     opened.push(inBed, onGround);
     await say(inBed, `lie ${BED.split('/').pop()}`);
     await say(onGround, 'lie');
-    for (const s of [inBed, onGround]) await stageMind(s.handle, '40');
+    for (const s of [inBed, onGround]) await stageMind(s.handle, '5');
     inBed.close();
     onGround.close();
     await pause(3_000);
-    await advanceWorldClock('3 hours');
+    await advanceWorldClock('2 hours');
     const a = await Session.open(bedH, { startLocation: HALL });
     const b = await Session.open(groundH, { startLocation: SHAFT_HEAD });
     opened.push(a, b);

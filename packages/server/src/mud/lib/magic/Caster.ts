@@ -394,10 +394,11 @@ export function CasterMixin<TBase extends MixinConstructor>(Base: TBase) {
     public getComposureFactor(): number {
       const profile = this.getCasterProfile();
       const band = profile?.composure ?? Faculty.defaultComposureBand();
-      // ⭐ A frayed mind is easier to pattern (mind D15).
+      // ⭐ A frayed mind is easier to pattern (mind D15) — in the Reeve Line's
+      // SLOPE, never its floor (review 14): `C = C_band · (f + (1 − f) · m · e)`.
       const self = this as unknown as Stuff;
       const mind = MixinApi.isEquanimity(self) ? self.equanimityFactor('composure') : 1;
-      return Faculty.composureFactor(band, this.getManaFraction()) * mind;
+      return Faculty.composureFactor(band, this.getManaFraction() * mind);
     }
 
     public isOverchannelStrained(): boolean {

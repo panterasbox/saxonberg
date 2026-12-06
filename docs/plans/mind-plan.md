@@ -593,6 +593,31 @@ mixin, so splitting the commit bought nothing. Decisions the build made (each al
 - Surprise: inserting the new import at the TOP of `Avatar`/`Cast`/`KeptAnimal`'s import lists changed module
   evaluation order and broke `lint:does-nothing` with tsx's `__name` (a cycle through `Vitals`); imports go last.
 
+### ✅ The content review, built (12-05, after the MR opened)
+
+The owner walked all seventeen examples through the lenses (requirements § *Content review*) and they were rebuilt:
+- **Surprise sizes fear.** A wound: none for consent (an operation hold; a non-lethal bout you opened — `terms.consented
+  && non-lethal && initiator === you`), one size smaller in any other fight, full otherwise and when ambushed. A trap you
+  perceived or placed: one smaller (read before the spring). The ambush: a start for every mind in the place that does
+  not perceive the attacker (in the mind's `onSessionEntered`). A death: perceived only; the killer (the attribution's
+  `killer`) a fright; a companion = the bond or regard ≥ `mind.companionRegard`.
+- **Habituation**: `frightSeen` holds `{ steps, at }`; a day's meeting takes a size off, capped where the sight reaches
+  nothing; a week away gives one back.
+- **Against the grain** by band (defined start, entrenched fright), symmetric — the reason in mind.md.
+- **Feeds**: `heat` (overheating regime) added; `filth` moved to `kind/hominid`.
+- **Sleep** ×`mind.sleepFactor` on the consumer's `maxPerMin` (the throttle clamps to 1, so the factor rides the rate).
+- **Company**: `noteUtterance(speaker)` on every mind in the place, called by the speaking verbs whoever spoke (Extras
+  included); two-way (heard ∧ spoke-among within the window); a negative-regard speaker is not heard as company.
+- **Drink**: relief integrated over the dose against the Widmark BAC it brings (taper to 0 at `mind.reliefNoneBac`);
+  the line once a bout.
+- **Composure** in the Reeve Line's slope (`m · e`), floor kept; a line in arcane-science.md.
+- **Mana** 0.9 / 0.75 / 0.5.
+- **The long act** is a stretch (×1.5 / ×2) on durative work longer than `mind.longActSec`, applied by the registry to
+  the completion clock, the progress fraction and the started note; `lost-the-thread` and the span are removed; the
+  three sustained engagements' `ExerciseActivity` declarations are reverted (they cannot stretch). Drive step 6 drives
+  `study` (a 20-minute act).
+- **No faint immersed past the surface**; a climb holds no state to test (recorded); fights honest.
+
 ### ⏸ Stopped at W5 (12-05), as § W0 says — idea-rows (!785) open and mergeable, not on master
 
 Done ahead of it, none of it on the rows: the Delve mouth's `frightens: start`; the testbed's mind fixtures

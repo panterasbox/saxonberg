@@ -1,6 +1,7 @@
 /**
  * ⭐ The shipped species rows say which kinds have a mind (mind D2): every
- * row under the animal kind inherits the six feeds; the shade and the
+ * row under the animal kind inherits its six feeds, and a person adds filth
+ * (content review 8); the shade and the
  * tutor-bot are minds with no body to feed them; anything else — a plant,
  * a fungus, a colony — states nothing and has none. Every feed word is in
  * the vocabulary.
@@ -11,6 +12,8 @@ import { MIND_FEEDS } from '../MindFeed';
 
 const SPECIES = '/platform/idea/species/Species';
 const ANIMAL = '/stuff/idea/species/kind/animal';
+const HOMINID = '/stuff/idea/species/kind/hominid';
+const ANIMAL_FEEDS = ['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'heat'];
 const NO_BODY = new Set([
   '/stuff/idea/species/shade',
   '/stuff/idea/species/constructa/metallica/tutor-bot/mk-iv',
@@ -40,12 +43,13 @@ describe('species rows — a mind (mind D2)', () => {
     expect(rows.length).toBeGreaterThan(20);
   });
 
-  it('⭐ every row under the animal kind inherits all six feeds', () => {
+  it('⭐ every animal row inherits the animal feeds; every person adds filth', () => {
     const animals = rows.filter((r) => r.chain.includes(ANIMAL) && !NO_BODY.has(r.path));
     expect(animals.length).toBeGreaterThan(20);
     for (const r of animals) {
       if (r.data.mind === 'none') continue;
-      expect(r.data.mind, r.path).toEqual([...MIND_FEEDS]);
+      const expected = r.chain.includes(HOMINID) ? [...ANIMAL_FEEDS, 'filth'] : ANIMAL_FEEDS;
+      expect(r.data.mind, r.path).toEqual(expected);
     }
   });
 

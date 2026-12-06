@@ -783,14 +783,15 @@ nothing. Walking off ends the walker's work: a successful self-powered
 crossing cancels their `ExerciseActivity` engagements
 (`preconditions-changed`, in their own act). See [narrative.md](./narrative.md).
 
-## The mind build (2026-12) — losing the thread
+## The mind build (2026-12) — a long act begun rattled takes longer
 
-A framework abort reason, **`lost-the-thread`**: at `start` the registry asks a work engagement's actor for its span
-(`longActSpanS()`, [mind.md](./mind.md)) and, for a sustained engagement or a durative one longer than
-`mind.longActSec` and the span, arms a second clock that terminates it and says *You lose the thread and stop.*
-"Work" is any engagement declaring `ExerciseActivity` — `exercise: null` included (`CastActivity`, `StudyActivity`,
-`OperationEngagement`, `TendingEngagement`, transport's `Journey`, trade-cordage's `WheelEngagement` joined
-`ManualBuildStep`). Not an own ending (no abandoned work recorded); exertion is pro-rated as for a cancel.
+At `start` the registry asks a work engagement's actor for its stretch (`longActStretch()`, [mind.md](./mind.md)):
+a durative engagement longer than `mind.longActSec`, begun frayed or ragged, runs ×1.5 or ×2 — the completion clock,
+the progress fraction and the started note's `duration` all read the stretched length — and says *You can't settle
+to it; this will take longer.* "Work" is any engagement declaring `ExerciseActivity` — `exercise: null` included
+(`CastActivity`, `StudyActivity`, `OperationEngagement` joined `ManualBuildStep`). Nothing is cut, refused or lost.
+(The first cut ended such an act with a `lost-the-thread` abort; the content review withdrew it — lost work, and an
+operation abandoned mid-way.)
 
 ## Pitfalls
 

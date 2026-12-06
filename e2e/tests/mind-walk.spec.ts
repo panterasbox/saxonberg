@@ -13,8 +13,8 @@ import { openWorldAs, runCommand } from './helpers';
  *    again, the step-dart in the first corridor springs: *Your heart is
  *    hammering.*, and the BODY row on the shelf says *unsettled*. Back out
  *    and in again the same day: the mouth says nothing (once a game day).
- * 2. **Dave's Bar.** Frayed (staged — the only wizard act), talk with Dave and
- *    sit an hour: the word lifts.
+ * 2. **Dave's Bar.** Frayed (staged — the only wizard act), talk with Dave (he answers —
+ *    company is a two-way exchange) and sit an hour: the word lifts.
  */
 
 const TREELINE = '/world/newbie-wilds/crossroads/treeline';
@@ -67,6 +67,8 @@ test.describe('mind — the word, felt', () => {
       await expect.poll(() => bodyRow(page), { timeout: 15_000 }).toMatch(/frayed/);
       await sayThen(page, 'sit');
       await sayThen(page, 'say Long day, Dave.');
+      // A two-way exchange (mind review 11): Dave answers.
+      await sayThen(page, 'force dave say They all are.');
       await sayThen(page, 'testharness clock-advance 1h', 5_000);
       await sayThen(page, 'look', 2_000);
       await expect.poll(() => bodyRow(page), { timeout: 20_000 }).not.toMatch(/frayed/);

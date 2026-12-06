@@ -288,9 +288,9 @@ export interface BodyReport {
   /**
    * ⭐ The mind (mind W1): its level and word, and what its readers read —
    * the fight's edge (the `composure` input to sharpness), mana's recovery
-   * factor and a long act's span. Null on a body with no mind.
+   * factor and how much longer a long act takes. Null on a body with no mind.
    */
-  readonly mind?: { pct: number; band: string; edge: number; mana: number; spanS: number | null; fainted: boolean } | null;
+  readonly mind?: { pct: number; band: string; edge: number; mana: number; stretch: number; fainted: boolean } | null;
   /** ⭐ The heat budget as it stands (cast-in-winter W1): air, clo, watts made and lost, regime. */
   readonly budget?: HeatBudgetReport | null;
   /** Present iff `perceiving` was named: does this body perceive it? */
@@ -665,7 +665,7 @@ export class TestHarnessLogic extends ApiLogic {
               band,
               edge: body.equanimityFactor('sharpness'),
               mana: body.equanimityFactor('mana'),
-              spanS: body.longActSpanS(),
+              stretch: body.longActStretch(),
               fainted: body.isFainted(),
             };
           })()

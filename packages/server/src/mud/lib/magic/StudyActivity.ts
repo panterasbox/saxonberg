@@ -54,8 +54,8 @@ export interface StudyActivityOptions {
 
 export class StudyActivity implements DurativeActivity, ExerciseActivity {
   /**
-   * ⭐ This is WORK (mind D11): a long act a frayed mind may lose the thread
-   * of. A pure declaration — `null` names no Discipline, so it records no
+   * ⭐ This is WORK (mind review 16): a long act a rattled mind takes longer
+   * over. A pure declaration — `null` names no Discipline, so it records no
    * exercise and no abandoned work.
    */
   readonly exercise = null;

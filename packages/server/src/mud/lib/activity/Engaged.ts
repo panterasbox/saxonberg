@@ -63,12 +63,6 @@ declare module '@saxonberg/types' {
     'preconditions-changed': true;
     'host-destroyed': true;
     thrown: true;
-    /**
-     * ⭐ A long act ran its mind's span (mind D11): begun frayed or ragged,
-     * a work engagement stops after the span. Not the actor's choice, so it
-     * records no abandoned work; an interruption like any other.
-     */
-    'lost-the-thread': true;
   }
 }
 

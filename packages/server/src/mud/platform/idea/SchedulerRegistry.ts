@@ -157,6 +157,8 @@ export default class SchedulerRegistry extends Idea {
     return { ok: false, reason: 'system singleton; never culled' };
   }
   private engagementsById: Map<string, Engagement> = new Map();
+/** Long acts begun rattled, by engagement id: how many times longer they take (mind review 16). */
+  private stretches = new Map<string, number>();
   private completionTimers: Map<string, ClockHandle> = new Map();
   private emissionTimers: Map<string, ClockHandle[]> = new Map();
   /**
@@ -309,6 +311,9 @@ export default class SchedulerRegistry extends Idea {
     this.register(engagement);
 
     const note = buildEngagementStartedNote(engagement);
+    // The client's progress reads the stretched length (mind review 16).
+    const stretch = this.stretches.get(engagement.engagementId);
+    if (stretch !== undefined && note.duration !== undefined) note.duration *= stretch;
     if (conflicts.length > 0) {
       return {
         ok: true,
@@ -509,8 +514,16 @@ export default class SchedulerRegistry extends Idea {
 
     if (isDurativeActivity(e)) {
       const id = e.engagementId;
+      // ⭐ Begun rattled, a long act takes longer (mind review 16).
+      const stretch = this.stretchFor(e);
+      if (stretch > 1) {
+        this.stretches.set(id, stretch);
+        if (MixinApi.isSensor(e.actor)) {
+          MessageApi.scene(e.actor).topic('self.body').toSelf(Mml.compose`You can't settle to it; this will take longer.`).send();
+        }
+      }
       const h = WorldClockApi.after(
-        Quantity.of(e.duration / 1000, 's'),
+        Quantity.of((e.duration * stretch) / 1000, 's'),
         () => {
           const actorScope = e.actor.getCircleScope();
           ExecutionContextApi.runRoot(
@@ -528,54 +541,28 @@ export default class SchedulerRegistry extends Idea {
       this.completionTimers.set(e.engagementId, h);
     }
 
-    // ⭐ A long act runs its mind's span (mind D11) — decided once, here, by
-    // the word at the start: a deterministic tilt, never a refusal.
-    const span = this.threadSpanS(e);
-    if (span !== null) {
-      const id = e.engagementId;
-      const h = WorldClockApi.after(Quantity.of(span, 's'), () => {
-        ExecutionContextApi.runRoot(
-          SchedulerApi,
-          'lostThread',
-          () => {
-            const live = this.engagementsById.get(id);
-            if (!live) return;
-            this.terminate(live, 'lost-the-thread');
-            if (MixinApi.isSensor(live.actor)) {
-              MessageApi.scene(live.actor).topic('self.body').toSelf(Mml.compose`You lose the thread and stop.`).send();
-            }
-          },
-          this.continuationOpts(id, e.actor.getCircleScope()),
-        );
-      });
-      this.emissionTimers.set(id, [...(this.emissionTimers.get(id) ?? []), h]);
-    }
   }
 
   /**
-   * How long this engagement may run before its actor loses the thread —
-   * `null` for no limit. Only WORK (an `ExerciseActivity`), only a mind with
-   * a span (frayed or ragged), and only a long act: a durative one longer
-   * than `mind.longActSec` and than the span, or a sustained one.
+   * ⭐ How much longer this engagement takes, begun now (mind review 16): a
+   * long act of WORK (an `ExerciseActivity`, durative and longer than
+   * `mind.longActSec`) started frayed or ragged runs its actor's stretch —
+   * set at the start, deterministic, never a refusal. `1` for anything else.
    */
-  private threadSpanS(e: Engagement): number | null {
-    if (!isWorkEngagement(e)) return null;
+  private stretchFor(e: Engagement): number {
+    if (!isWorkEngagement(e) || !isDurativeActivity(e)) return 1;
     const actor = e.actor as unknown as Stuff;
-    if (!MixinApi.isEquanimity(actor)) return null;
-    const span = actor.longActSpanS();
-    if (span === null) return null;
-    if (isDurativeActivity(e)) {
-      const durS = e.duration / 1000;
-      let longS = 300;
-      try {
-        const raw = Number.parseFloat(AppApi.setting(AppSettingKeys.mindLongActSec) ?? '');
-        if (Number.isFinite(raw)) longS = raw;
-      } catch {
-        // @quiet a world with no AppSettings singleton (a bare test) reads the seed.
-      }
-      if (durS <= longS || durS <= span) return null;
+    if (!MixinApi.isEquanimity(actor)) return 1;
+    let longS = 300;
+    try {
+      const raw = Number.parseFloat(AppApi.setting(AppSettingKeys.mindLongActSec) ?? '');
+      if (Number.isFinite(raw)) longS = raw;
+    } catch {
+      // @quiet a world with no AppSettings singleton (a bare test) reads the seed.
     }
-    return span;
+    if (e.duration / 1000 <= longS) return 1;
+    const stretch = actor.longActStretch();
+    return Number.isFinite(stretch) && stretch > 1 ? stretch : 1;
   }
 
   /**
@@ -609,7 +596,7 @@ export default class SchedulerRegistry extends Idea {
   private elapsedFraction(e: DurativeActivity): number {
     if (e.duration <= 0 || !e.startedAt) return 0;
     const gameMs = (Date.now() - e.startedAt) * WorldClockApi.getScale();
-    return gameMs / e.duration;
+    return gameMs / (e.duration * (this.stretches.get(e.engagementId) ?? 1));
   }
 
   private runOnCompleteInPlace(e: DurativeActivity): void {
@@ -653,7 +640,7 @@ export default class SchedulerRegistry extends Idea {
     // A step you were barged out of still cost you the part you did.
     if (
       isDurativeActivity(e) &&
-      (reason === 'cancelled' || reason === 'replaced' || reason === 'preconditions-changed' || reason === 'lost-the-thread')
+      (reason === 'cancelled' || reason === 'replaced' || reason === 'preconditions-changed')
     ) {
       this.emitExertion(e, this.elapsedFraction(e));
     }
@@ -801,6 +788,7 @@ export default class SchedulerRegistry extends Idea {
 
   private clearTimersAndSubs(id: string): void {
     this.continuations.delete(id);
+    this.stretches.delete(id);
     const timer = this.completionTimers.get(id);
     if (timer) {
       timer.cancel();

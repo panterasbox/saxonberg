@@ -5,20 +5,26 @@ body slows its recovery, sleep, company and a liked mouthful restore it, and fou
 a word; nobody else ever sees it, and nothing shows a number. Built by the mind build (2026-12); its design is
 [mind-slate](../slates/engine/mind-slate.md) (tier 1), and tiers 2–3 (conditions) are content on this later.
 
+⭐ **Every input and reader below was walked through the lenses as content, one at a time, with the owner (the content
+review, 2026-12-05).** They are the examples later work will copy, so each says *why* it is shaped the way it is. The
+rule that runs through the fear inputs is **surprise**: what you did not see coming frightens; what you chose or
+expected frightens less, or not at all.
+
 ## Who has a mind
 
 `EquanimityMixin` (`lib/mind/Equanimity.ts`) composes on exactly the classes whose instances are a mind: `Avatar`
 (all three bodies), inside `CastMixin`, `Mercenary`, `Beast` (so `DraftAnimal`) and `KeptAnimal`. Never `Creature`
-(corpses, silkworms, ranched stock) and never `NPC` (every `Extra` — a role is a mask that never changes).
-`Equanimity.hosts.test.ts` pins the set.
+(corpses, silkworms, ranched stock) and never `NPC` (every `Extra` — a role is a mask that never changes; an Extra's
+words still count toward somebody else's company). `Equanimity.hosts.test.ts` pins the set.
 
 Whether a body **has** a mind is its species' answer — `mind:` on the row (`Species.mind`), the body states that feed
-it: `hunger · thirst · tiredness · pain · cold · filth` (`MIND_FEEDS`, `lib/mind/MindFeed.ts`). The class default is
-no mind (plants, fungi); `kind/animal` states the six and every animal and people inherits them; `[]` is a mind with
-no body to feed it (the shade, a construct before the construct build); `none` turns off an inherited list (the bee,
-the silkworm). An unknown word throws at apply.
+it, from `hunger · thirst · tiredness · pain · cold · heat · filth` (`MIND_FEEDS`, `lib/mind/MindFeed.ts`). The class
+default is no mind (plants, fungi); `kind/animal` states `hunger, thirst, tiredness, pain, cold, heat` and every animal
+inherits it; `kind/hominid` adds `filth` (a person minds being filthy; a pig in mud does not); `[]` is a mind with no
+body to feed it (the shade, a construct before the construct build); `none` turns off an inherited list (the bee, the
+silkworm). An unknown word throws at apply.
 
-**The person half** — the word, the break, the span, the trait weights — applies only where the species is
+**The person half** — the word, the break, the stretch, the trait weights — applies only where the species is
 `sentient`. An animal carries the body half (inputs, fear, a liked feed, its keeper's company) and is read only by its
 edge in a fight; it never faints and has no word.
 
@@ -29,10 +35,10 @@ body's species is not known at construction). Read **stored**. Bands: steady ≥
 ragged; a band is left upward only `mind.bandHysteresisPct` (2) past its line.
 
 The word rides `bodyState().mind` onto the BODY row (after sleepiness, only below steady) and speaks on `self.body`
-through a `FeltLadder` built `{ everyStep: true }`: each worsening once (*You feel unsettled.* · *Your nerves are
-fraying.* · *You are ragged, worn down to the last of yourself.*), each step back (*You feel a little more yourself.*
-· *You feel less on edge.*), and *You feel steady again.* at the top. While watched and below steady, a game-clock
-alarm reads the mind inside the hour so an idle person hears it lift.
+through a `FeltLadder` built `{ everyStep: true }`, seeded from the stored level before any change: each worsening
+once (*You feel unsettled.* · *Your nerves are fraying.* · *You are ragged, worn down to the last of yourself.*), each
+step back (*You feel a little more yourself.* · *You feel less on edge.*), and *You feel steady again.* at the top.
+While watched and below steady, a game-clock alarm reads the mind inside the hour so an idle person hears it lift.
 
 ## What spends it — `jolt(size, cause)`
 
@@ -42,18 +48,27 @@ nothing more (a dart is a trap and a wound). Each says its line (*You start.* ·
 shock goes through you.*). Producers narrow (`MixinApi.isEquanimity`) and call `jolt` or `joltSoon` (fire-and-forget,
 reported, never thrown):
 
-| producer | where | size |
-|---|---|---|
-| a wound | the mixin's `afflict` override, a `trauma` record | severity < 0.2 start · < 0.5 fright · else shock |
-| a trap | `HazardMixin.narrateSpring` | the hazard's `frightens`, else fright |
-| an ambush | `CombatLogic`, where the ambushed defender's poise erodes | fright |
-| a death seen | `ConditionLogic`'s die, before the split | shock, when the dead was a person |
-| your animal or companion dying | the same | shock (once) |
-| an authored sight | `behold(sight)` — arriving (`onMoved`), `look` | the row's `frightens:` |
-| against the grain | `NarrativeLogic`, after the telling | fright, silent (the telling is the line) |
+| producer | where | size | why (the content review) |
+|---|---|---|---|
+| a wound | the mixin's `afflict` override, a `trauma` record | by severity (< 0.2 start · < 0.5 fright · else shock), then by **surprise**: none for harm you consented to (held for an operation; a non-lethal bout you opened), one size smaller in any other fight you are in, full otherwise and for a defender caught unawares | what rattles people is harm they did not see coming |
+| a trap | `HazardMixin`'s resolvers, beside the spring | the hazard's `frightens`, else fright; **one size smaller if you had found it or set it** (read before the spring reveals it) | searching first makes the Delve less frightening as well as less painful |
+| an ambush | the combatant's `onSessionEntered`, reading the fight's `ambushed` flag | fright to the target; **a start to every mind in the place that did not perceive the attacker** | being jumped startles the whole camp; whoever saw it coming is not startled |
+| a death seen | `ConditionLogic`'s die, before the split | shock, when the dead was a person — **only for those who perceive it**; **the killer takes a fright** | witnessing death is the worst ordinary shock; the killer knew it was coming |
+| your companion dying | the same | shock (one jolt), for the animal that chose you or **anyone you hold in high regard** (`mind.companionRegard`) — never party membership alone; must perceive it | grief scales with closeness, and regard is the honest measure of it |
+| an authored sight | `behold(sight)` — arriving (`onMoved`), `look` | the row's `frightens:`, **worn down by exposure** | familiarity calms |
+| against the grain | `NarrativeLogic`, after the telling | silent; **a start for a defined lean crossed, a fright for an entrenched one** | character has inertia |
 
-**`frightens: start | fright | shock`** is a `VisibleMixin` field — a property of a sight. A mind is frightened by one
-sight at most once a game day: `frightSeen` (persisted, on the body's record, pruned at each write).
+**`frightens: start | fright | shock`** is a `VisibleMixin` field — a property of a sight. A meeting counts at most
+once a game day; each day's meeting takes a size off (`frightSeen`, persisted on the body's record: `steps` and the
+last meeting), down to nothing, and `mind.habituationRecoverySec` (a week) away gives one size back.
+
+⭐⭐ **Authors: `frightens:` is for the rare, genuinely unsettling sight** — a gallows, a bone pit, the Delve's black
+doorway — never atmosphere. A fright everywhere is a fright nowhere, and keeps every visitor frayed. A dungeon is not
+twenty marked rooms; it is one, at the threshold.
+
+⭐ **Against the grain is SYMMETRIC by design.** A greedy person acting generously is as unsettled as a generous one
+acting greedily: the story is *this isn't like you*, not guilt. The kernel holds no moral opinion; a reading that only
+"bad" acts cost belongs in a moral pack, never here. It fires only where a pack writes traits.
 
 ## The break
 
@@ -62,28 +77,38 @@ A **shock** on a mind already **ragged**, sentient, conscious and not dying: the
 nerve goes. The room tips, and the floor comes up to meet you.* — the room sees *Ana's eyes roll back and she drops to
 the floor.* After `mind.faintSec` (45) game seconds the mixin's alarm (or the first read past `faintUntilS`, so a
 restart mid-faint comes round) relieves it: *You come round on the floor, shaking.* / *Ana comes round, shaking.* The
-spend still lands; they come round ragged. Never lethal. Ordinary strain bottoms out at ragged.
+spend still lands; they come round ragged. Ordinary strain bottoms out at ragged.
+
+**Never where going down would itself kill** (the owner's ruling): immersed past the surface, the shock spends and
+says its line and nobody faints. (A climb is a crossing, not a held state, so no body is mid-climb when a shock
+lands.) **In a fight the faint is honest** — the fight's own rules (subdue or lethal, mercy) decide what a downed
+person's foe may do.
 
 ## What restores it
 
 - **The recovery chain.** Equanimity is one more `CoupledConsumer` (metabolism.md): the chain supplies posture, the
   rest read (a bed beats rough ground), thirst and tiredness; the consumer's own `throttle` carries the mind's feeds —
-  hungry ¾ · starving ½ · sore 0.9 · hurting ¾ · agony ½ · shivering ¾ · filthy all over 0.9 (multiplied) — and a
-  night asleep drunk (×½, *You wake, but the sleep did you less good than it should have.*). It costs no satiation or
-  hydration: starving halves recovery, never stops it. Seeded at 9.4 %/h seated at rest quality 1.
+  hungry ¾ · starving ½ · sore 0.9 · hurting ¾ · agony ½ · shivering ¾ · overheating ¾ · filthy all over 0.9
+  (multiplied) — and a night asleep drunk (×½, *You wake, but the sleep did you less good than it should have.*). It
+  costs no satiation or hydration: starving halves recovery, never stops it. Seeded at 9.4 %/h seated at rest quality
+  1, and **asleep at `mind.sleepFactor` (2) times that** — sleep is what resets you; lying awake still counts, less.
 - **A bodiless mind** (the shade — `!isLivingBody()`, so the chain never runs) recovers on the mixin's own clock at the
   reference rate, unthrottled.
-- **Company.** Whoever speaks or emotes in a place (`Vocal`'s emit, `Soul`'s room emote) calls `noteExchange()`, which
-  stamps both sides with every conscious mind there; an animal counts only the keeper it chose. For `mind.companySec`
-  (30 game minutes) after an exchange, while both are still here and conscious, it credits `mind.companyPctPerH` ×
-  the sociability weight (shy ×0.5 … gregarious ×1.5). Runtime only; moving clears it.
+- **Company — a two-way exchange.** Whoever speaks or emotes in a place (`Vocal`'s emit, `Soul`'s room emote) — a
+  player, a Cast member, an Extra with no meter — calls `noteUtterance(speaker)` on every mind there. A mind that speaks
+  marks who was there to hear it; a mind that hears marks who spoke, **unless it holds the speaker in negative regard**
+  (an argument does not comfort). Someone is company once each has spoken while the other was there, within
+  `mind.companySec` (30 game minutes), both still here and awake; it credits `mind.companyPctPerH` × sociability (shy
+  ×0.5 … gregarious ×1.5), never stacked. Sitting silent among chatter is not company — you have to engage. An animal's
+  company is its chosen keeper speaking. Runtime only; moving clears it.
 - **A liked mouthful.** `Palate.takeMouthful` (the read `eat` and `drink` share) — a positive liking sets an afterglow
-  of the liking × need (×1.5 hungry) for 30 minutes, never stacked.
-- **A drink's relief.** Each swallow of ethanol credits `mind.reliefPerGram` × (1 − tolerance) and says *The gin takes
-  the edge off.* (after the verb's own line).
+  of the liking × need (×1.5 hungry) for 30 minutes, never stacked. A disliked one costs nothing: disgust is not fear.
+- **A drink's relief.** Each swallow of ethanol credits `mind.reliefPerGram` × (1 − tolerance), **tapered by the blood
+  alcohol it brings you to** — full sober, nothing by `mind.reliefNoneBac` (0.08 g/dL), integrated over the dose — so a
+  drink or two helps and a bottle is just drunk. *The gin takes the edge off.* is said **once a bout**, until sober.
 
 Absence is a night (sleep.md): `equanimityStampS` is a `clock: 's'` field, and the night's chain restores at the
-place's rest quality.
+place's rest quality, asleep.
 
 ## The readers
 
@@ -91,18 +116,15 @@ place's rest quality.
 
 | | unsettled | frayed | ragged |
 |---|---|---|---|
-| fight sharpness (`Sharpness`'s `g(composure)`, memoized per fight) | 0.95 | 0.85 | 0.7 |
-| magic composure (`Caster.getComposureFactor`) | 0.95 | 0.85 | 0.7 |
-| mana recovery (mana's consumer `throttle`) | ¾ | ¾ | ½ |
+| fight sharpness (`Combatant.fightComposure()`, `Sharpness`'s `g(composure)`, set at the fight's start) | 0.95 | 0.85 | 0.7 |
+| magic composure — **in the Reeve Line's slope, never its floor**: `C = C_band · (f + (1 − f) · m · e)` | 0.95 | 0.85 | 0.7 |
+| mana recovery (mana's consumer `throttle`; the field calls the rate *Serenity*) | 0.9 | 0.75 | 0.5 |
 
-**The long act.** `longActSpanS()` — none at steady and unsettled, an hour frayed, a quarter hour ragged (a person
-only). At `start`, the scheduler gives a **work** engagement (one that declares `ExerciseActivity`, even with
-`exercise: null`) a second clock at the span when it is sustained, or durative and longer than `mind.longActSec` and
-the span; it ends with the framework reason **`lost-the-thread`** and *You lose the thread and stop.* Not in
-`OWN_ENDINGS`, so no abandoned work is recorded; exertion is pro-rated. Nothing is resumable — the act keeps what it
-keeps for any interruption, and starting it again starts it. Declared work: `ManualBuildStep` (every planned act),
-`CastActivity`, `StudyActivity`, `OperationEngagement`, `TendingEngagement`, transport's `Journey`, trade-cordage's
-`WheelEngagement`. A fight, a conversation, walking, belaying and a shift are not work.
+**The long act.** `longActStretch()` — 1 at steady and unsettled, ×1.5 frayed, ×2 ragged (a person only). At
+`start` the scheduler stretches a **work** engagement (declares `ExerciseActivity`, even with `exercise: null`) that is
+durative and longer than `mind.longActSec`: its completion clock, its progress and the client's duration all read the
+stretched length, and it says *You can't settle to it; this will take longer.* Nothing is lost, refused or endangered;
+exertion is the act's own. Declared work: `ManualBuildStep`, `CastActivity`, `StudyActivity`, `OperationEngagement`.
 
 ## One meter per person
 
@@ -116,11 +138,15 @@ keeps for any interruption, and starting it again starts it. Declared work: `Man
 
 ## Staging
 
-`testharness mind <body> [<word>|<0–100>]` (a word stages its middle) and `testharness pool <body> <key> <pct>`;
-`testharness body` reports `mind` (level, word, edge, mana factor, span, fainted).
+`testharness mind <body> [<word>|<0–100>]` (a word stages its middle), `testharness pool <body> <key> <pct>` (any
+reserve) and `testharness trait <body> <axis> <valence>` (a lean, as a `claim`); `testharness body` reports `mind`
+(level, word, edge, mana factor, stretch, fainted) and the body's `id`.
 
-## Deferred
+## Deferred and open
 
 Emotes as evidence and the baseline read (*mind-is-read*); morale reading the meter; constructs' feeds; how a frightened
-animal breaks (pets-slate); dependence and withdrawal (intoxication-slate); work done well as a restorer; a resilience
-stock; a shared "body states as bands" read for `NPC.discomfort` and the mind's throttle (api-normalization Part 8).
+animal breaks (pets-slate); dependence, withdrawal and the hangover (intoxication-slate); work done well as a restorer;
+a resilience stock (the veteran who stops flinching); sleeping somewhere frightening; a sight that frightens only in
+the dark; NPC brains that read their own word; a shared "body states as bands" read for `NPC.discomfort` and the mind's
+throttle (api-normalization Part 8). ⚠ Mana rides the body's recovery chain (food, water, hunger) while arcane-science
+says refilling mana costs the body nothing — pre-existing, a magic-slate item.

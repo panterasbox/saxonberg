@@ -116,7 +116,7 @@ settings:
 
   # Mana's recovery factor while *unsettled*.
   - key: mind.manaUnsettled
-    value: "0.75"
+    value: "0.9"
 
   # Mana's recovery factor while *frayed*.
   - key: mind.manaFrayed
@@ -126,18 +126,38 @@ settings:
   - key: mind.manaRagged
     value: "0.5"
 
-  # Game seconds over which a work act is a long act (a shorter one is never cut).
+  # Game seconds over which a work act is a long act (a shorter one is never slowed).
   - key: mind.longActSec
     value: "300"
-
-  # Game seconds a long act runs, begun *frayed*, before the thread is lost.
-  - key: mind.spanFrayedSec
-    value: "3600"
-
-  # Game seconds a long act runs, begun *ragged*, before the thread is lost.
-  - key: mind.spanRaggedSec
-    value: "900"
 
   # Game seconds the break's faint lasts.
   - key: mind.faintSec
     value: "45"
+
+  # How many times the waking rate a mind recovers asleep (sleep is what resets you).
+  - key: mind.sleepFactor
+    value: "2"
+
+  # The mind's recovery factor while overheating.
+  - key: mind.overheatRecovery
+    value: "0.75"
+
+  # Blood alcohol (g/dL) by which a drink's relief has tapered to nothing — a bottle is not a cure.
+  - key: mind.reliefNoneBac
+    value: "0.08"
+
+  # Game seconds away from a frightening sight that give back one size of its fright.
+  - key: mind.habituationRecoverySec
+    value: "604800"
+
+  # Regard at or above which a death you see is a companion's (the shock comes whatever the dead was).
+  - key: mind.companionRegard
+    value: "50"
+
+  # How many times longer a long act takes, begun frayed.
+  - key: mind.stretchFrayed
+    value: "1.5"
+
+  # How many times longer a long act takes, begun ragged.
+  - key: mind.stretchRagged
+    value: "2"

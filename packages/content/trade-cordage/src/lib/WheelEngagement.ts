@@ -11,7 +11,6 @@
  */
 
 import type { SustainedEngagement } from '@saxonberg/server/mud/api/scheduler';
-import type { ExerciseActivity } from '@saxonberg/server/mud/lib/activity/Engaged';
 import type { EngagementSlot, Engaged } from '@saxonberg/server/mud/lib/activity/Engaged';
 import type { AbortReason } from '@saxonberg/types';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
@@ -29,14 +28,7 @@ export const WHEEL_TYPE = 'cordage-wheel';
 
 const WHEEL_SLOTS: readonly EngagementSlot[] = ['hands'];
 
-export class WheelEngagement implements SustainedEngagement, ExerciseActivity {
-  /**
-   * ⭐ This is WORK (mind D11): a long act a frayed mind may lose the thread
-   * of. A pure declaration — `null` names no Discipline, so it records no
-   * exercise and no abandoned work.
-   */
-  readonly exercise = null;
-
+export class WheelEngagement implements SustainedEngagement {
   engagementId = '';
   readonly type = WHEEL_TYPE;
   readonly actor: Stuff & Engaged;

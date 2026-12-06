@@ -14,7 +14,6 @@
  */
 
 import type { SustainedEngagement } from '../../api/scheduler';
-import type { ExerciseActivity } from '../activity/Engaged';
 import type { EngagementSlot } from '../activity/Engaged';
 import type { Engaged } from '../activity/Engaged';
 import type { AbortReason } from '@saxonberg/types';
@@ -33,14 +32,7 @@ export const TENDING_TYPE = 'medical-tending';
 
 const TENDING_SLOTS: readonly EngagementSlot[] = ['attention'];
 
-export class TendingEngagement implements SustainedEngagement, ExerciseActivity {
-  /**
-   * ⭐ This is WORK (mind D11): a long act a frayed mind may lose the thread
-   * of. A pure declaration — `null` names no Discipline, so it records no
-   * exercise and no abandoned work.
-   */
-  readonly exercise = null;
-
+export class TendingEngagement implements SustainedEngagement {
   engagementId = '';
   readonly type = TENDING_TYPE;
   readonly actor: Stuff & Engaged;

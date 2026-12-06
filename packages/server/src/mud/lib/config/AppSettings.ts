@@ -2738,14 +2738,24 @@ export const AppSettingKeys = {
   mindManaFrayed: "mind.manaFrayed",
   /** Mind — mana's recovery factor while *ragged*. */
   mindManaRagged: "mind.manaRagged",
-  /** Mind — game seconds over which a work act is a long act (a shorter one is never cut). */
+  /** Mind — game seconds over which a work act is a long act (a shorter one is never slowed). */
   mindLongActSec: "mind.longActSec",
-  /** Mind — game seconds a long act runs, begun *frayed*, before the thread is lost. */
-  mindSpanFrayedSec: "mind.spanFrayedSec",
-  /** Mind — game seconds a long act runs, begun *ragged*, before the thread is lost. */
-  mindSpanRaggedSec: "mind.spanRaggedSec",
   /** Mind — game seconds the break's faint lasts. */
   mindFaintSec: "mind.faintSec",
+  /** Mind — how many times the waking rate a mind recovers asleep (sleep is what resets you). */
+  mindSleepFactor: "mind.sleepFactor",
+  /** Mind — the mind's recovery factor while overheating. */
+  mindOverheatRecovery: "mind.overheatRecovery",
+  /** Mind — blood alcohol (g/dL) by which a drink's relief has tapered to nothing — a bottle is not a cure. */
+  mindReliefNoneBac: "mind.reliefNoneBac",
+  /** Mind — game seconds away from a frightening sight that give back one size of its fright. */
+  mindHabituationRecoverySec: "mind.habituationRecoverySec",
+  /** Mind — regard at or above which a death you see is a companion's (the shock comes whatever the dead was). */
+  mindCompanionRegard: "mind.companionRegard",
+  /** Mind — how many times longer a long act takes, begun frayed. */
+  mindStretchFrayed: "mind.stretchFrayed",
+  /** Mind — how many times longer a long act takes, begun ragged. */
+  mindStretchRagged: "mind.stretchRagged",
   /** Exertion — endurance `%` a projected step may not leave the body
    * under; the double-shift refusal. */
   exertionExhaustionFloorPct: "exertion.exhaustionFloorPct",
@@ -3601,9 +3611,14 @@ export const AppSettingTiers: Readonly<
   mindManaFrayed: "B",
   mindManaRagged: "B",
   mindLongActSec: "B",
-  mindSpanFrayedSec: "B",
-  mindSpanRaggedSec: "B",
   mindFaintSec: "B",
+  mindSleepFactor: "B",
+  mindOverheatRecovery: "B",
+  mindReliefNoneBac: "B",
+  mindHabituationRecoverySec: "B",
+  mindCompanionRegard: "B",
+  mindStretchFrayed: "B",
+  mindStretchRagged: "B",
   exertionExhaustionFloorPct: "B",
   exertionEfficiency: "B",
   exertionCombatExchangeW: "B",

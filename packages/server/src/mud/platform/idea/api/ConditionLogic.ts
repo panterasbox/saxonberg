@@ -14,6 +14,7 @@ import { StuffApi } from '../../../api/stuff';
 import { TemplatePaths } from '../../../lib/paths';
 import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
+import { PerceptionApi } from '../../../api/perception';
 import { HARM_DEFAULTS, TRAUMA_BEHAVIOR } from '../Condition';
 import { MATERIAL_FORK_SLICES } from '../../../lib/vitals/Vitals';
 import type { Vitals } from '../../../lib/vitals/Vitals';
@@ -366,22 +367,36 @@ export class ConditionLogic extends ApiLogic {
 }
 
 /**
- * ⭐ **A death seen** (mind D9): every mind in the place takes a shock when
- * the dead was a person; and a mind whose own animal (one that chose it) or
- * party companion died takes one either way — one jolt, never two. Each
- * mind decides the rest (it must be conscious; a shock on the ragged breaks).
+ * ⭐ **A death seen** (mind D9, content review 4–5): a mind in the place that
+ * PERCEIVES the death takes a shock when the dead was a person, or was its
+ * companion — the animal that chose it, or one it holds in high regard
+ * (`mind.companionRegard`). The killer, who knew it was coming, takes a
+ * fright instead. One jolt each; each mind decides the rest (conscious; a
+ * shock on the ragged breaks).
  */
-function shockWitnesses(dead: Stuff): void {
+/** The killer named on a death's attribution, if any — a dying record carries it opaque. */
+function killerOf(attribution: unknown): string | null {
+  if (attribution === null || typeof attribution !== 'object') return null;
+  const killer = (attribution as { killer?: unknown }).killer;
+  return typeof killer === 'string' && killer !== '' ? killer : null;
+}
+
+function shockWitnesses(dead: Stuff, killer: string | null): void {
   if (!MixinApi.isContainable(dead)) return;
   const place = dead.getContainer();
   if (!place || !MixinApi.isContainer(place)) return;
   const person = MixinApi.isOrganism(dead) && (dead.getSpecies()?.isSentient() ?? false);
-  const party = MixinApi.isPartyMember(dead) ? dead.getActivePartyPath() : '';
+  const closeAt = dial(AppSettingKeys.mindCompanionRegard, 50);
   for (const w of place.getContents()) {
     if (w === dead || !MixinApi.isEquanimity(w)) continue;
+    if (!PerceptionApi.perceives(w, dead)) continue;
+    if (killer !== null && w.getIdentityPath() === killer) {
+      w.joltSoon('fright', 'death-seen');
+      continue;
+    }
     const companion =
       (MixinApi.isBonded(dead) && dead.hasChosen(w)) ||
-      (party !== '' && MixinApi.isPartyMember(w) && w.getActivePartyPath() === party);
+      (MixinApi.isBeliefStore(w) && w.regardFor(dead) >= closeAt);
     if (person || companion) w.joltSoon('shock', companion ? 'companion-death' : 'death-seen');
   }
 }
@@ -486,7 +501,7 @@ async function dieImpl(
 
     // ⭐ A death is a shock to the minds that see it (mind D9) — before the
     // split, while the body is still where it fell.
-    shockWitnesses(host);
+    shockWitnesses(host, killerOf(attribution));
 
     // ── the split ───────────────────────────────────────────────────
     // ⭐⭐ **ONE BODY, TWO CHOREOGRAPHIES**, and the axis is whether an

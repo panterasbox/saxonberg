@@ -1072,8 +1072,9 @@ the next gap in a post's supply is found.
 The shade carries the person's equanimity ([mind.md](./mind.md)): `mintShadeFrom`'s fork brings it in; the shade
 hands it back to the stored body on each change of word and at `onDestruct` (its first `onDestruct` since the reaping
 moved to the family), and `reembodyImpl` applies it in memory before its save. With no body, the shade's meter
-recovers on its own, unthrottled. A death is a shock to every mind in the place when the dead was a person, and to the
-dead's own animal or party companion either way.
+recovers on its own, unthrottled. A death is a shock to every mind in the place that PERCEIVES it when the dead was a
+person, and to whoever the dead was close to (the animal that chose them, or high regard) either way; the killer takes
+a fright.
 
 ## Pitfalls
 

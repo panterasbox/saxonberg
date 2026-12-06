@@ -13,7 +13,7 @@
  * row). Each slows equanimity's recovery while it lasts; `thirst` and
  * `tiredness` are the recovery chain's own throttles, the rest the mind's.
  */
-export const MIND_FEEDS = ['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'filth'] as const;
+export const MIND_FEEDS = ['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'heat', 'filth'] as const;
 export type MindFeed = (typeof MIND_FEEDS)[number];
 
 /** The felt words, steadiest first (D3). Only a sentient mind feels them. */

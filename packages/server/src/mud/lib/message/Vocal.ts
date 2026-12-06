@@ -241,8 +241,11 @@ function vocalEmit(
   }
 
   scene.send();
-  // ⭐ Speaking with someone keeps them company (mind D13) — noted by the
-  // speaker, for every mind here, NPC or player alike.
-  if (MixinApi.isEquanimity(speaker)) speaker.noteExchange();
+  // ⭐ Every mind in the place notes it — the speaker too — whoever spoke:
+  // a player, a Cast member, an Extra with no meter of its own (mind review 11).
+  const place = MixinApi.isContainable(speaker) ? speaker.getContainer() : null;
+  if (place && MixinApi.isContainer(place)) {
+    for (const mind of place.getContents()) if (MixinApi.isEquanimity(mind)) mind.noteUtterance(speaker);
+  }
   return { ok: true };
 }

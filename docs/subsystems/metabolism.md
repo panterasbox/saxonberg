@@ -585,7 +585,7 @@ imposes on it until the mind build ([mind-slate](../slates/engine/mind-slate.md)
 cold, filth, a drunk night); mana's consumer carries the mind's mana factor. Endurance's gain is unchanged. The
 mouthful is the palate's: `Palate.takeMouthful(food)` is the one read `eat` and `drink` take (it replaced
 `Eating.readBeforeEating`), and `drink` now words the liking as `eat` does; a mind takes an afterglow from a liked one
-and relief from each swallow of ethanol (`routeIntake`).
+and relief from each swallow of ethanol (`routeIntake`), tapered by the blood alcohol the dose brings it to.
 
 ## Lead arrives (paint build, 2026-10-31)
 

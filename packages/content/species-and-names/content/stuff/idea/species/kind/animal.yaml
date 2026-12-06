@@ -7,5 +7,6 @@
 abstract: true
 class: /platform/idea/species/Species
 data:
-  # The body states that slow equanimity's recovery while they last.
-  mind: [hunger, thirst, tiredness, pain, cold, filth]
+  # The body states that slow equanimity's recovery while they last. Filth
+  # is a person's discomfort, not an animal's (it is on the hominid kind).
+  mind: [hunger, thirst, tiredness, pain, cold, heat]

@@ -16,14 +16,27 @@ import Species from '../../../platform/idea/species/Species';
 import { StuffApi } from '../../../api/stuff';
 import { AppApi } from '../../../api/app';
 import { MessageApi } from '../../../api/message';
+import { MixinApi } from '../../../api/mixin';
 import { ConditionApi } from '../../../api/condition';
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../quantity';
 import Thing from '../../../platform/thing/Thing';
+import { CombatApi } from '../../../api/combat';
+import { BiomeApi } from '../../../api/biome';
+import { ContainmentApi } from '../../../api/containment';
+import { Idea } from '../../stuff/Idea';
+import { ContainerMixin } from '../../spatial/Container';
 import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
 class Mind extends EquanimityMixin(Actor) {}
+class Room extends ContainerMixin(Idea) {}
+/** A mind that thinks badly of everyone (the regard gate). */
+class Sour extends Mind {
+  public regardFor(): number {
+    return -20;
+  }
+}
 
 let now = 1_000_000;
 let seq = 0;
@@ -32,7 +45,7 @@ let lines: string[] = [];
 function species(o: { mind?: string[] | 'none' | null; sentient?: boolean } = {}): Species {
   const s = makeStuff(() => new Species());
   if (o.mind !== undefined) s.setMind(o.mind);
-  else s.setMind(['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'filth']);
+  else s.setMind(['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'heat', 'filth']);
   s.setSentient(o.sentient ?? true);
   stampTemplatePathForTest(s, `/stuff/idea/species/test/mind-${(seq += 1)}`);
   return s;
@@ -76,7 +89,7 @@ describe('equanimity — one meter on every mind', () => {
       expect(m.hasReserve(EQUANIMITY_RESERVE_KEY)).toBe(false);
       expect(m.equanimityBand()).toBe('steady');
       expect(m.equanimityFactor('sharpness')).toBe(1);
-      expect(m.longActSpanS()).toBeNull();
+      expect(m.longActStretch()).toBe(1);
     });
 
     it('`none` over a list is no mind; `[]` is a mind with no body to feed it', () => {
@@ -181,18 +194,24 @@ describe('equanimity — one meter on every mind', () => {
   });
 
   describe('a sight (D9a)', () => {
-    it('frightens once a game day, and again after one', async () => {
+    it('wears off with exposure — a size off each day it is met — and a week away gives one back', async () => {
       const m = mind();
       const door = makeStuff(() => new Thing());
-      door.setFrightens('start');
+      door.setFrightens('fright');
       await m.behold(door);
-      expect(m.equanimityLevelPct()).toBe(90);
+      expect(m.equanimityLevelPct()).toBe(70);
       now += 3600;
-      await m.behold(door);
-      expect(m.equanimityLevelPct()).toBe(90);
+      await m.behold(door); // the same day: not met again
+      expect(m.equanimityLevelPct()).toBe(70);
       now += 86_400;
-      await m.behold(door);
-      expect(m.equanimityLevelPct()).toBe(80);
+      await m.behold(door); // used to it: a start
+      expect(m.equanimityLevelPct()).toBe(60);
+      now += 86_400;
+      await m.behold(door); // nothing now
+      expect(m.equanimityLevelPct()).toBe(60);
+      now += 8 * 86_400;
+      await m.behold(door); // a week away: one size back
+      expect(m.equanimityLevelPct()).toBe(50);
     });
 
     it('an unknown fright word is a row error', () => {
@@ -294,22 +313,105 @@ describe('equanimity — one meter on every mind', () => {
   });
 
   describe('readers (D11, D15)', () => {
-    it('the bite by word, and the span only for a person below unsettled', () => {
+    it('the bite by word, and the stretch only for a person below unsettled', () => {
       const m = mind();
       m.setEquanimityPct(60);
       expect(m.equanimityFactor('sharpness')).toBe(0.95);
-      expect(m.equanimityFactor('mana')).toBe(0.75);
-      expect(m.longActSpanS()).toBeNull();
+      expect(m.equanimityFactor('mana')).toBe(0.9);
+      expect(m.longActStretch()).toBe(1);
       m.setEquanimityPct(40);
       expect(m.equanimityFactor('composure')).toBe(0.85);
-      expect(m.longActSpanS()).toBe(3600);
+      expect(m.equanimityFactor('mana')).toBe(0.75);
+      expect(m.longActStretch()).toBe(1.5);
       m.setEquanimityPct(10);
       expect(m.equanimityFactor('mana')).toBe(0.5);
-      expect(m.longActSpanS()).toBe(900);
+      expect(m.longActStretch()).toBe(2);
       const animal = mind({ sentient: false });
       animal.setEquanimityPct(10);
       expect(animal.equanimityFactor('sharpness')).toBe(0.7);
-      expect(animal.longActSpanS()).toBeNull();
+      expect(animal.longActStretch()).toBe(1);
+    });
+  });
+
+  describe('the content review (owner, 12-05)', () => {
+    const settle = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
+    const wound = (m: Mind, severity: number): void => {
+      m.afflict({ kind: 'trauma', type: 'cut', site: 'body', severity, elapsed: 0 } as never);
+    };
+
+    it('1 · a wound from nowhere frightens by its severity; in a fight one size smaller; a bout you opened, not at all', async () => {
+      const a = mind();
+      wound(a, 0.3);
+      await settle();
+      expect(a.equanimityLevelPct()).toBe(70);
+      const b = mind();
+      const terms = { consented: true, lethality: 'lethal', initiator: 'someone-else' };
+      vi.spyOn(CombatApi, 'sessionFor').mockReturnValue({ getState: () => null, getTerms: () => terms } as never);
+      wound(b, 0.3);
+      await settle();
+      expect(b.equanimityLevelPct()).toBe(90);
+      const c = mind();
+      vi.spyOn(c, 'getIdentityPath').mockReturnValue('/me');
+      const bout = { consented: true, lethality: 'non-lethal', initiator: '/me' };
+      vi.spyOn(CombatApi, 'sessionFor').mockReturnValue({ getState: () => null, getTerms: () => bout } as never);
+      wound(c, 0.9);
+      await settle();
+      expect(c.equanimityLevelPct()).toBe(100);
+    });
+
+    it('8 · overheating slows recovery like shivering, where the species lists heat', () => {
+      const m = mind();
+      vi.spyOn(m, 'heatBudget').mockReturnValue({ regime: 'overheating' } as never);
+      expect(m.coupledConsumers().find((x) => x.key === EQUANIMITY_RESERVE_KEY)!.throttle).toBeCloseTo(0.75);
+    });
+
+    it('9 · asleep, the mind recovers at twice the waking rate', () => {
+      const m = mind();
+      const awake = m.coupledConsumers().find((x) => x.key === EQUANIMITY_RESERVE_KEY)!.maxPerMin;
+      vi.spyOn(m, 'isSleeping').mockReturnValue(true);
+      expect(m.coupledConsumers().find((x) => x.key === EQUANIMITY_RESERVE_KEY)!.maxPerMin).toBeCloseTo(awake * 2);
+    });
+
+    it('11 · company is a two-way exchange, never from someone held in contempt', () => {
+      const room = makeStuff(() => new Room());
+      const a = mind();
+      const b = mind();
+      const sour = mind();
+      for (const x of [a, b, sour]) ContainmentApi.move(x as never, room as never);
+      a.setEquanimityPct(40);
+      // b speaks: a hears — but has not spoken while b was here.
+      a.noteUtterance(b);
+      now += 1800;
+      a.reconcileEquanimity();
+      expect(a.equanimityLevelPct()).toBeCloseTo(40, 0);
+      // a speaks, b hears: now it is an exchange.
+      a.noteUtterance(a);
+      a.noteUtterance(b);
+      now += 1800;
+      a.reconcileEquanimity();
+      expect(a.equanimityLevelPct()!).toBeGreaterThan(44);
+      // someone a thinks badly of is no company.
+      const c = makeStuff(() => new Sour());
+      c.setSpecies(species());
+      c.installEquanimityReserve();
+      const isBelief = MixinApi.isBeliefStore.bind(MixinApi);
+      vi.spyOn(MixinApi, 'isBeliefStore').mockImplementation(((o: never) => o === (c as never) || isBelief(o)) as never);
+      ContainmentApi.move(c as never, room as never);
+      c.setEquanimityPct(40);
+      c.noteUtterance(c);
+      c.noteUtterance(sour);
+      now += 1800;
+      c.reconcileEquanimity();
+      expect(c.equanimityLevelPct()).toBeCloseTo(40, 0);
+    });
+
+    it('17 · no faint where going down would itself kill: immersed past the surface', async () => {
+      const m = mind();
+      m.setEquanimityPct(10);
+      vi.spyOn(BiomeApi, 'mediumFor').mockReturnValue({ immersed: true, atSurface: false } as never);
+      await m.jolt('shock', 'death-seen');
+      expect(m.isFainted()).toBe(false);
+      expect(m.equanimityLevelPct()).toBe(0);
     });
   });
 

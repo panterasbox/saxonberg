@@ -1,8 +1,8 @@
 /**
- * ⭐ A long act runs its mind's span (mind D11): a work engagement begun
- * frayed or ragged ends at the span with `lost-the-thread` — never refused,
- * never cut when short, never cut at steady, and never cut when it is not
- * work at all (a fight, a conversation). The span is set at the start.
+ * ⭐ A long act begun rattled takes longer (mind content review 16): a work
+ * engagement longer than `mind.longActSec`, begun frayed or ragged, runs its
+ * actor's stretch — set at the start, never refused, never cut, nothing lost.
+ * A short act, an act at steady, and what is not work are never stretched.
  */
 
 import '../../../../test-bootstrap';
@@ -22,12 +22,12 @@ import { EventApi } from '../../../api/event';
 import EventRegistry from '../../../platform/idea/EventRegistry';
 import { Stuff } from '../../stuff/Stuff';
 
-let span: number | null = null;
+let stretch = 1;
 
 class Worker extends SensorMixin(EngagedMixin(Idea)) {
   protected override handleEnvelope(): void {}
-  public longActSpanS(): number | null {
-    return span;
+  public longActStretch(): number {
+    return stretch;
   }
 }
 
@@ -61,7 +61,7 @@ class Watching implements DurativeActivity {
 
 const HOUR_MS = 3_600_000;
 
-describe('SchedulerRegistry — losing the thread', () => {
+describe('SchedulerRegistry — a long act begun rattled', () => {
   let actor: Worker;
   let lines: string[];
   beforeEach(async () => {
@@ -93,56 +93,46 @@ describe('SchedulerRegistry — losing the thread', () => {
     return { step, done: () => done };
   };
 
-  it('⭐ frayed, a two-hour work act stops at the hour, with the line, and nothing completes', () => {
-    span = 3600;
+  it('⭐ frayed, a two-hour work act takes three, says so at the start, and completes', () => {
+    stretch = 1.5;
     const c = carve(2 * HOUR_MS);
     SchedulerApi.start(c.step);
-    WorldClockApi._advanceForTesting(HOUR_MS - 1);
-    expect((c.step as unknown as Engagement).endedBy).toBeUndefined();
-    WorldClockApi._advanceForTesting(1);
-    expect((c.step as unknown as Engagement).endedBy).toBe('lost-the-thread');
+    expect(lines).toContain("You can't settle to it; this will take longer.");
+    WorldClockApi._advanceForTesting(3 * HOUR_MS - 1);
     expect(c.done()).toBe(false);
-    expect(lines).toContain('You lose the thread and stop.');
+    WorldClockApi._advanceForTesting(1);
+    expect(c.done()).toBe(true);
   });
 
-  it('starting it again starts it again — the whole act', () => {
-    span = 3600;
-    const first = carve(2 * HOUR_MS);
-    SchedulerApi.start(first.step);
-    WorldClockApi._advanceForTesting(HOUR_MS);
-    span = null;
-    const again = carve(2 * HOUR_MS);
-    SchedulerApi.start(again.step);
-    WorldClockApi._advanceForTesting(2 * HOUR_MS);
-    expect(again.done()).toBe(true);
+  it('ragged, twice as long', () => {
+    stretch = 2;
+    const c = carve(HOUR_MS);
+    SchedulerApi.start(c.step);
+    WorldClockApi._advanceForTesting(2 * HOUR_MS - 1);
+    expect(c.done()).toBe(false);
+    WorldClockApi._advanceForTesting(1);
+    expect(c.done()).toBe(true);
   });
 
-  it('a short work act is never cut, even ragged', () => {
-    span = 900;
+  it('a short work act is never stretched, even ragged', () => {
+    stretch = 2;
     const c = carve(4 * 60_000);
     SchedulerApi.start(c.step);
     WorldClockApi._advanceForTesting(4 * 60_000);
     expect(c.done()).toBe(true);
+    expect(lines).toEqual([]);
   });
 
-  it('an act shorter than the span runs to its end', () => {
-    span = 3600;
-    const c = carve(HOUR_MS / 2);
-    SchedulerApi.start(c.step);
-    WorldClockApi._advanceForTesting(HOUR_MS / 2);
-    expect(c.done()).toBe(true);
-  });
-
-  it('at steady there is no limit', () => {
-    span = null;
+  it('at steady it takes its own time', () => {
+    stretch = 1;
     const c = carve(2 * HOUR_MS);
     SchedulerApi.start(c.step);
     WorldClockApi._advanceForTesting(2 * HOUR_MS);
     expect(c.done()).toBe(true);
   });
 
-  it('what is not work is never cut', () => {
-    span = 900;
+  it('what is not work is never stretched', () => {
+    stretch = 2;
     const w = new Watching(actor as never);
     SchedulerApi.start(w);
     WorldClockApi._advanceForTesting(2 * HOUR_MS);

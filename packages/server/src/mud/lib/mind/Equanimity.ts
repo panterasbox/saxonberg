@@ -10,14 +10,15 @@
  *   companion's death, an authored sight ({@link behold}), and acting
  *   against your own lean (only where a moral pack writes traits).
  * - **What restores it** is the body's recovery chain (one more coupled
- *   consumer, with a throttle of its own for hunger, pain, cold and filth),
- *   sleep through that chain's rest read, company ({@link noteExchange}),
+ *   consumer, with a throttle of its own for hunger, pain, cold, heat and filth),
+ *   sleep through that chain's rest read (doubled asleep), company — a
+ *   two-way exchange ({@link noteUtterance}),
  *   a liked mouthful's afterglow, and a drink's relief.
  * - **What reads it** is {@link equanimityFactor} (a fight's edge, magic's
- *   composure, mana's recovery) and {@link longActSpanS} (how long a work
- *   act runs before the thread is lost).
+ *   composure, mana's recovery) and {@link longActStretch} (how much longer a
+ *   long act takes, begun rattled).
  * - **The bottom** is the break: a shock on a mind already ragged — a faint
- *   of under a minute, never lethal, never while dying.
+ *   of under a minute, never lethal, never while dying, never in deep water.
  *
  * ⭐ The sibling of {@link SleepRegulationMixin} (P21): a concern with its own
  * state, clock and rules. Composed on exactly the classes whose instances are
@@ -45,6 +46,11 @@ import type { Exerting, BodyState } from '../exertion/Exerting';
 import type { ThermalRegulation } from '../thermal/ThermalRegulation';
 import type { Respiration } from '../respiration/Respiration';
 import type { Combatant } from '../combat/Combatant';
+import type { Engaged } from '../activity/Engaged';
+import { OPERATION_HOLD_TYPE } from '../vitals/OperationEngagement';
+import { CombatApi } from '../../api/combat';
+import { PerceptionApi } from '../../api/perception';
+import { BiomeApi } from '../../api/biome';
 import type { CombatHookContext } from '../combat/CombatHookContext';
 import type { Hygiene } from '../cleanliness/Hygiene';
 import type { Palate } from '../metabolism/Palate';
@@ -90,6 +96,15 @@ export type JoltCause =
   | 'against-the-grain'
   | 'staged';
 
+/**
+ * How used to a frightening sight a mind is (content review 6): `steps` sizes
+ * taken off its authored fright, and the game second it was last met.
+ */
+export interface FrightSeen {
+  steps: number;
+  at: number;
+}
+
 /** Which reader asks {@link Equanimity.equanimityFactor} (D15). */
 export type EquanimityReader = 'sharpness' | 'composure' | 'mana';
 
@@ -126,6 +141,12 @@ const JOLT_LINE: Record<Jolt, string> = {
   shock: 'A cold shock goes through you.',
 };
 
+/** One size smaller — a start becomes nothing (the content review's surprise rule). */
+function smaller(size: Jolt): Jolt | null {
+  const i = JOLTS.indexOf(size);
+  return i <= 0 ? null : JOLTS[i - 1]!;
+}
+
 /** One game day (D9a). */
 const DAY_S = 86_400;
 
@@ -135,7 +156,8 @@ type MetabolicBody = InstanceType<ReturnType<typeof MetabolicMixin>>;
 /** What equanimity composes over: an acting body (inner → its base constraint). */
 export type EquanimityHost = Stuff &
   Respiration &
-  Combatant & { onRestored(): Promise<void> } &
+  Combatant &
+  Engaged & { onRestored(): Promise<void> } &
   MetabolicBody &
   Vitals &
   Reserved &
@@ -155,8 +177,8 @@ export interface Equanimity {
   equanimityStampS: number;
   /** While fainted, the game second the mind comes round (`0` otherwise). */
   faintUntilS: number;
-  /** Sights that frightened this mind, by identity, with the game second (D9a). */
-  frightSeen: Record<string, number>;
+  /** Sights met, by identity: how used to each this mind is (review 6). */
+  frightSeen: Record<string, FrightSeen>;
   /** Does this body have a mind at all (its species says)? */
   hasMind(): boolean;
   /** Install the `equanimity` reserve, full, if this kind has a mind and it is absent. */
@@ -175,12 +197,10 @@ export interface Equanimity {
   behold(sight: Stuff): Promise<void>;
   /** The bite, by word (D15): 1 at steady and for a body with no mind. */
   equanimityFactor(reader: EquanimityReader): number;
-  /** How long a long act runs now, game seconds — `null` for no limit (D11). */
-  longActSpanS(): number | null;
-  /** This mind spoke or emoted: note company with every mind here (D13). */
-  noteExchange(): void;
-  /** An exchange with `other`, here and now (D13). */
-  noteCompany(other: Stuff): void;
+  /** How much longer a long act takes, begun now — `1` steady or unsettled (review 16). */
+  longActStretch(): number;
+  /** Someone (this mind included) spoke or emoted in its place (review 11). */
+  noteUtterance(speaker: Stuff): void;
   /** A liked mouthful (D14): an afterglow of the liking's strength. */
   noteRelish(score: number, needed: boolean): void;
   /** Is the break holding this mind under? */
@@ -223,10 +243,14 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
 
     public equanimityStampS = 0;
     public faintUntilS = 0;
-    public frightSeen: Record<string, number> = {};
+    public frightSeen: Record<string, FrightSeen> = {};
 
-    /** Who kept this mind company, by stuffId, with the game second of the exchange (runtime). */
-    private _mindCompany = new Map<string, number>();
+    /** Who this mind heard speak while here, by stuffId, with the game second (runtime, review 11). */
+    private _mindHeard = new Map<string, number>();
+    /** Who was here when this mind spoke, by stuffId, with the game second (runtime, review 11). */
+    private _mindSpokeAmong = new Map<string, number>();
+    /** The first relieving swallow of this bout has been told (review 12, runtime). */
+    private _mindReliefTold = false;
     /** A liked mouthful's afterglow: until when, and how strong (runtime). */
     private _afterglowUntilS = 0;
     private _afterglowStrength = 0;
@@ -384,7 +408,9 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
         {
           key: EQUANIMITY_RESERVE_KEY,
           unit: '%',
-          maxPerMin: dial(AppSettingKeys.mindRecoveryPctPerH, 9.4) / 60 / sit,
+          // ⭐ Asleep, the mind recovers at `mind.sleepFactor` the waking rate (review 9).
+          maxPerMin: (dial(AppSettingKeys.mindRecoveryPctPerH, 9.4) / 60 / sit) *
+            (this.isSleeping() ? dial(AppSettingKeys.mindSleepFactor, 2) : 1),
           satiationCost: 0,
           hydrationCost: 0,
           throttle: this.mindThrottle(),
@@ -413,12 +439,22 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
         else if (band === 'sore') t *= dial(AppSettingKeys.mindSoreRecovery, 0.9);
       }
       if (feeds.includes('cold') && this.isShivering()) t *= dial(AppSettingKeys.mindShiverRecovery, 0.75);
+      if (feeds.includes('heat') && this.heatBudget().regime === 'overheating') {
+        t *= dial(AppSettingKeys.mindOverheatRecovery, 0.75);
+      }
       if (feeds.includes('filth') && this.isFilthy()) t *= dial(AppSettingKeys.mindFilthRecovery, 0.9);
       if (this.isSleeping() && this.mindIsDrunk()) {
         t *= dial(AppSettingKeys.mindDrunkRecovery, 0.5);
         this._sleptDrunk = true;
       }
       return t;
+    }
+
+    /** Sober again: the next bout's first relieving swallow may say so (review 12). */
+    private mindSoberCheck(): void {
+      if (this._mindReliefTold && this.getBAC().rawValue() < dial(AppSettingKeys.mindDrunkBac, 0.03)) {
+        this._mindReliefTold = false;
+      }
     }
 
     private mindIsDrunk(): boolean {
@@ -429,6 +465,7 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
     public override reconcileMetabolism(): void {
       this.reconcileEquanimity();
       super.reconcileMetabolism();
+      this.mindSoberCheck();
     }
 
     public reconcileEquanimity(): void {
@@ -491,19 +528,29 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
      * and conscious now. The union of those spans, never their sum.
      */
     private companySecondsIn(from: number, to: number): number {
-      if (this._mindCompany.size === 0) return 0;
+      if (this._mindHeard.size === 0) return 0;
       const window = dial(AppSettingKeys.mindCompanySec, 1800);
       const spans: Array<[number, number]> = [];
-      for (const [id, at] of [...this._mindCompany]) {
+      const animal = !this.isPersonMind();
+      for (const [id, heardAt] of [...this._mindHeard]) {
         const other = StuffApi.findById(id);
         if (!other || other.isDestroyed() || !this.mindSharesPlace(other) || !this.isAwakeMind(other)) {
-          this._mindCompany.delete(id);
+          this._mindHeard.delete(id);
+          this._mindSpokeAmong.delete(id);
           continue;
         }
-        const a = Math.max(from, at);
+        // ⭐ A two-way exchange (review 11): each has spoken or emoted while
+        // the other was here. An animal's company is its keeper speaking.
+        const spokeAt = animal ? heardAt : this._mindSpokeAmong.get(id);
+        if (spokeAt === undefined) continue;
+        const at = Math.min(heardAt, spokeAt);
+        const a = Math.max(from, Math.max(heardAt, spokeAt));
         const b = Math.min(to, at + window);
         if (b > a) spans.push([a, b]);
-        if (at + window <= to) this._mindCompany.delete(id);
+        if (at + window <= to) {
+          this._mindHeard.delete(id);
+          this._mindSpokeAmong.delete(id);
+        }
       }
       spans.sort((x, y) => x[0] - y[0]);
       let total = 0;
@@ -526,27 +573,34 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       return MixinApi.isVitals(other) && other.getConsciousness() === 'conscious';
     }
 
-    public noteExchange(): void {
+    /**
+     * ⭐ Someone spoke or emoted in this mind's place (review 11) — called on
+     * every mind there by the speaking verbs, whoever spoke: a player, a
+     * Cast member, an Extra with no meter of its own. Speaking yourself marks
+     * who was here to hear it; hearing marks who spoke — unless you hold the
+     * speaker in negative regard (an argument does not comfort). An animal
+     * hears only the keeper it chose.
+     */
+    public noteUtterance(speaker: Stuff): void {
       if (!this.hasMind() || this.getConsciousness() !== 'conscious') return;
-      if (!MixinApi.isContainable(this)) return;
-      const here = this.getContainer();
-      if (!here || !MixinApi.isContainer(here)) return;
       const self = this as unknown as Stuff;
-      for (const other of here.getContents()) {
-        if (other === self || !MixinApi.isEquanimity(other) || !other.hasMind()) continue;
-        if (!this.isAwakeMind(other)) continue;
-        // An animal's company is its keeper's (D13): it counts the one it chose.
-        const otherIsPerson = MixinApi.isOrganism(other) && (other.getSpecies()?.isSentient() ?? false);
-        if (!otherIsPerson && !(MixinApi.isBonded(other) && other.hasChosen(self))) continue;
-        this.noteCompany(other);
-        other.noteCompany(self);
-      }
-    }
-
-    public noteCompany(other: Stuff): void {
-      if (!this.hasMind()) return;
       this.reconcileEquanimity();
-      this._mindCompany.set(other.stuffId, this.mindNowS());
+      const now = this.mindNowS();
+      if (speaker === self) {
+        if (!MixinApi.isContainable(self)) return;
+        const here = self.getContainer();
+        if (!here || !MixinApi.isContainer(here)) return;
+        for (const other of here.getContents()) {
+          if (other !== self && this.isAwakeMind(other)) this._mindSpokeAmong.set(other.stuffId, now);
+        }
+      } else {
+        if (!this.isPersonMind()) {
+          if (!(MixinApi.isBonded(self) && self.hasChosen(speaker))) return;
+        } else if (MixinApi.isBeliefStore(self) && self.regardFor(speaker) < 0) {
+          return;
+        }
+        this._mindHeard.set(speaker.stuffId, now);
+      }
       void this.refreshMindTemper().catch((err: unknown) => this.reportMindError('temper', err));
       this.armMindAlarm();
     }
@@ -577,7 +631,8 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       super.onMoved(from, to);
       if (!this.hasMind()) return;
       this.reconcileEquanimity();
-      this._mindCompany.clear();
+      this._mindHeard.clear();
+      this._mindSpokeAmong.clear();
       if (to) void this.behold(to).catch((err: unknown) => this.reportMindError('behold', err));
     }
 
@@ -592,20 +647,43 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       if (!(grams > 0) || !this.isPersonMind()) return;
       const tol = this.reserves['alcohol-tolerance'];
       const tolerance = tol && tol.capacityValue > 0 ? Math.min(1, tol.currentValue / tol.capacityValue) : 0;
-      const relief = dial(AppSettingKeys.mindReliefPerGram, 0.5) * grams * (1 - tolerance);
+      // ⭐ The relief tapers with blood alcohol (review 12): full sober, none
+      // by `mind.reliefNoneBac` — a drink or two helps; a bottle is just drunk.
+      // Integrated over THIS dose, from the blood alcohol already coming (in
+      // the blood and still in the gut), so one big swallow tapers too.
+      const relief = dial(AppSettingKeys.mindReliefPerGram, 0.5) * this.reliefGrams(before, grams) * (1 - tolerance);
       if (!(relief > 0)) return;
       this.reconcileEquanimity();
       const level = this.equanimityLevelPct();
       if (level === null || level >= 100) return;
       this.gainEquanimity(relief);
+      const tell = !this._mindReliefTold;
+      this._mindReliefTold = true;
       const what = material.getPresentation() || 'drink';
       // Said after the act's own line (`You drink the gin.`), which the verb
-      // sends in the same synchronous block as this swallow.
+      // sends in the same synchronous block as this swallow — once a bout.
       queueMicrotask(() => {
         if ((this as unknown as Stuff).isDestroyed()) return;
-        this.mindTell(`The ${what} takes the edge off.`);
+        if (tell) this.mindTell(`The ${what} takes the edge off.`);
         this.noteBodyState();
       });
+    }
+
+    /**
+     * The grams of a dose that bring relief: each gram counts by the taper at
+     * the blood alcohol it brings the body to (Widmark, r = 0.68 — the
+     * population mean), `1 − bac / none`, so the dose's share past `none`
+     * brings nothing. Closed form of that linear taper's integral.
+     */
+    private reliefGrams(pendingGrams: number, grams: number): number {
+      const none = dial(AppSettingKeys.mindReliefNoneBac, 0.08);
+      if (!(none > 0)) return 0;
+      const self = this as unknown as Stuff;
+      const kg = (MixinApi.isTangible(self) ? self.getMass().rawValue() : 0) || 70;
+      const perGram = 1 / (0.68 * kg * 10); // g/dL each gram brings
+      const b0 = this.getBAC().rawValue() + pendingGrams * perGram;
+      const g = Math.max(0, Math.min(grams, (none - b0) / perGram));
+      return g * (1 - b0 / none) - (perGram * g * g) / (2 * none);
     }
 
     /** A night slept drunk says so once, at the waking (D8). */
@@ -629,10 +707,30 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       const ok = super.afflict(condition);
       if (ok && condition.kind === 'trauma' && this.hasMind()) {
         const sev = condition.severity;
-        const size: Jolt = sev < 0.2 ? 'start' : sev < 0.5 ? 'fright' : 'shock';
-        this.joltSoon(size, 'wound');
+        const bySeverity: Jolt = sev < 0.2 ? 'start' : sev < 0.5 ? 'fright' : 'shock';
+        // ⭐ Sized by surprise as well as severity (review 1).
+        const surprise = this.woundSurprise();
+        const size = surprise === 'none' ? null : surprise === 'smaller' ? smaller(bySeverity) : bySeverity;
+        if (size) this.joltSoon(size, 'wound');
       }
       return ok;
+    }
+
+    /**
+     * How much a wound landing now surprises this mind (review 1): `none` for
+     * harm it consented to — held for an operation, or a non-lethal bout it
+     * opened itself; `smaller` inside any other fight it is in; `full`
+     * otherwise, and for a defender caught unawares.
+     */
+    private woundSurprise(): 'none' | 'smaller' | 'full' {
+      const self = this as unknown as Stuff;
+      if (this.getEngagementBySlot('body')?.type === OPERATION_HOLD_TYPE) return 'none';
+      const session = CombatApi.sessionFor(self);
+      if (!session) return 'full';
+      if (session.getState(self)?.flags.has('ambushed')) return 'full';
+      const terms = session.getTerms();
+      if (terms.consented && terms.lethality === 'non-lethal' && terms.initiator === self.getIdentityPath()) return 'none';
+      return 'smaller';
     }
 
     /**
@@ -689,12 +787,22 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       this._mindLastJolt = { atS: now, amount };
       const wasRagged = this.mindFreshBand() === 'ragged';
       this.spendEquanimity(amount);
-      if (size === 'shock' && wasRagged && this.isPersonMind() && !this.isDying() && this.faintUntilS === 0) {
+      if (size === 'shock' && wasRagged && this.isPersonMind() && !this.isDying() && this.faintUntilS === 0 && this.maySafelyFaint()) {
         this.mindBreak();
         return;
       }
       if (!opts.silent) this.mindTell(JOLT_LINE[size]);
       this.noteBodyState();
+    }
+
+    /**
+     * ⭐ Never where going down would itself kill (review 17): immersed past
+     * the surface. (A climb is a crossing, not a held state, so no body is
+     * mid-climb when a shock lands.) In a fight the faint is honest.
+     */
+    private maySafelyFaint(): boolean {
+      const medium = BiomeApi.mediumFor(this as unknown as Stuff);
+      return !(medium.immersed && !medium.atSurface);
     }
 
     private spendEquanimity(pct: number): void {
@@ -711,13 +819,24 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       const key = sight.getIdentityPath() ?? sight.getTemplatePath() ?? sight.stuffId;
       const now = this.mindNowS();
       const seen = this.frightSeen[key];
-      if (seen !== undefined && now - seen < DAY_S) return;
-      // Pruned at each write: at most the marked sights met today.
-      const next: Record<string, number> = {};
-      for (const [k, at] of Object.entries(this.frightSeen)) if (now - at < DAY_S) next[k] = at;
-      next[key] = now;
+      // A meeting counts at most once a game day — the grain of exposure.
+      if (seen !== undefined && now - seen.at < DAY_S) return;
+      // ⭐ Used to it (review 6): each day's meeting takes a size off; a week
+      // away (`mind.habituationRecoverySec`) gives one back.
+      const week = dial(AppSettingKeys.mindHabituationRecoverySec, 7 * DAY_S);
+      const recovered = seen === undefined ? 0 : Math.floor((now - seen.at) / (week > 0 ? week : 7 * DAY_S));
+      const steps = Math.max(0, (seen?.steps ?? 0) - recovered);
+      let felt: Jolt | null = size;
+      for (let i = 0; i < steps && felt; i++) felt = smaller(felt);
+      // Pruned at each write: a sight forgotten entirely needs no record.
+      const next: Record<string, FrightSeen> = {};
+      for (const [k, v] of Object.entries(this.frightSeen)) {
+        if (now - v.at < (week > 0 ? week : 7 * DAY_S) * (JOLTS.length + 1)) next[k] = v;
+      }
+      // Capped where the sight reaches nothing, so a week away gives back exactly one size.
+      next[key] = { steps: Math.min(JOLTS.indexOf(size) + 1, steps + 1), at: now };
       this.frightSeen = next;
-      await this.jolt(size, 'sight');
+      if (felt) await this.jolt(felt, 'sight');
     }
 
     public isFainted(): boolean {
@@ -811,19 +930,19 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       if (reader === 'mana') {
         return band === 'ragged' ? dial(AppSettingKeys.mindManaRagged, 0.5)
           : band === 'frayed' ? dial(AppSettingKeys.mindManaFrayed, 0.75)
-          : dial(AppSettingKeys.mindManaUnsettled, 0.75);
+          : dial(AppSettingKeys.mindManaUnsettled, 0.9);
       }
       return band === 'ragged' ? dial(AppSettingKeys.mindEdgeRagged, 0.7)
         : band === 'frayed' ? dial(AppSettingKeys.mindEdgeFrayed, 0.85)
         : dial(AppSettingKeys.mindEdgeUnsettled, 0.95);
     }
 
-    public longActSpanS(): number | null {
-      if (!this.isPersonMind()) return null;
+    public longActStretch(): number {
+      if (!this.isPersonMind()) return 1;
       const band = this.mindFreshBand();
-      if (band === 'ragged') return dial(AppSettingKeys.mindSpanRaggedSec, 900);
-      if (band === 'frayed') return dial(AppSettingKeys.mindSpanFrayedSec, 3600);
-      return null;
+      if (band === 'ragged') return dial(AppSettingKeys.mindStretchRagged, 2);
+      if (band === 'frayed') return dial(AppSettingKeys.mindStretchFrayed, 1.5);
+      return 1;
     }
 
     /** The fight's edge is the mind's (D15). Chains `super`. */
@@ -834,7 +953,19 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
     /** Caught unawares at the opening is a fright (D9). Chains `super`. */
     public override onSessionEntered(ctx: CombatHookContext): void {
       super.onSessionEntered(ctx);
-      if (ctx.actorState?.flags.has('ambushed')) this.joltSoon('fright', 'ambush');
+      if (!ctx.actorState?.flags.has('ambushed')) return;
+      this.joltSoon('fright', 'ambush');
+      // ⭐ The place startles too (review 3): a start for each mind here that
+      // did not see the attacker coming.
+      const self = this as unknown as Stuff;
+      const attacker = ctx.target;
+      if (!attacker || !MixinApi.isContainable(self)) return;
+      const here = self.getContainer();
+      if (!here || !MixinApi.isContainer(here)) return;
+      for (const other of here.getContents()) {
+        if (other === self || other === attacker || !MixinApi.isEquanimity(other)) continue;
+        if (!PerceptionApi.perceives(other, attacker)) other.joltSoon('start', 'ambush');
+      }
     }
 
     // ───────── the word (D16) ─────────
