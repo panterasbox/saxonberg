@@ -25,7 +25,7 @@ import { readdirSync, readFileSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { join } from 'path';
 import YAML from 'yaml';
-import { makeStuff, makeStuffAtPath, stampTemplatePathForTest, withRootContext } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath, stampTemplatePathForTest, withRootContext, asSystem } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { installBankingHarness, teardownBankingHarness } from '@saxonberg/server/mud/lib/banking/__tests__/banking-test-harness';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
@@ -799,7 +799,7 @@ describe('trade-distilling — the outfit consigns as itself, and the house card
     const cash = await asPrincipal(buyer, () => BankingApi.issueCash(buyer as never, BankingApi.money(50)));
     await asPrincipal(buyer, () => bank.deposit(cash as never));
 
-    const before = BankingApi.balanceOf(outfitAccount).minor;
+    const before = asSystem(() => BankingApi.balanceOf(outfitAccount)).minor;
     const c = ctx(buyer, counterRoom, counter, 'buy gin');
     await asPrincipal(buyer, () => TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new BuyController()).execute(
       // ⚠ Skips the BINDER: the counter is a declared arg in `buy.yaml`.
@@ -811,8 +811,8 @@ describe('trade-distilling — the outfit consigns as itself, and the house card
     expect(await gin.chattelOwner()).toEqual({ kind: 'player', templatePath: '/platform/agent/Avatar/pat' });
     // In minor (D14): a 14-zorkmid ask, the commission exact at 2.10.
     const commission = Math.round(1400 * 0.15);
-    expect(BankingApi.balanceOf(outfitAccount).minor - before).toBe(1400 - commission);
-    expect(BankingApi.balanceOf(hostAccount).minor).toBeGreaterThan(0);
+    expect(asSystem(() => BankingApi.balanceOf(outfitAccount)).minor - before).toBe(1400 - commission);
+    expect(asSystem(() => BankingApi.balanceOf(hostAccount)).minor).toBeGreaterThan(0);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 });

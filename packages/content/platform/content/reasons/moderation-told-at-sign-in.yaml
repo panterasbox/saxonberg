@@ -1,0 +1,6 @@
+# The member is signed out: the notice is owed at their next sign-in
+# (`owedNotices`, D12).
+facts:
+  name: text
+says: "{{ name }} will be told at their next sign-in."
+topic: shell.result

@@ -294,7 +294,7 @@ export interface PlannedIndex {
   collection: string;
   keys: Record<string, 1 | -1 | 'text'>;
   options: CreateIndexesOptions;
-  /** Routed through `ensureTextIndex` rather than a bare `createIndex`. */
+  /** A text index — {@link PersistenceManager.ensureIndex} replaces any other text index on a conflict. */
   text: boolean;
   /**
    * `authored` — an `indexes[]` entry in a schema doc.
@@ -367,6 +367,14 @@ export interface BatchWrite {
   key?: readonly string[];
   /** With `key`: insert when no row matches (default true). */
   insert?: boolean;
+  /**
+   * With `key` and `insert: false`: values the row must ALSO hold, beside
+   * its key, for the write to land — a compare-and-set (privacy-holes D9:
+   * a secret, final vote's urn is written only over the revision it was
+   * read at). A row that no longer holds them is not matched, and the
+   * returned count says so. Never part of what is written.
+   */
+  where?: Readonly<Record<string, unknown>>;
 }
 
 /**
@@ -851,6 +859,12 @@ export class PersistenceManager {
     if (w.key && w.key.length > 0) {
       const filter: Record<string, unknown> = {};
       for (const k of w.key) filter[k] = doc[k];
+      if (w.where) {
+        if (w.insert !== false) {
+          throw new Error('PersistenceManager.saveMany: `where` is a compare-and-set — it needs `insert: false`');
+        }
+        Object.assign(filter, w.where);
+      }
       if (confine !== null) filter.circleScope = confine;
       const createdAt = doc.createdAt;
       delete doc._id;
@@ -1666,7 +1680,7 @@ export class PersistenceManager {
   }
 
   /**
-   * Create ONE text index, replacing a differently-shaped one.
+   * Create ONE planned index, replacing the predecessor it conflicts with.
    *
    * ⚠⚠ **Mongo allows exactly one text index per collection**, and
    * `createIndex` on a second SHAPE does not merge or no-op — it throws
@@ -1680,37 +1694,73 @@ export class PersistenceManager {
    * that silently stops using its index is exactly the kind of
    * degradation nothing complains about.
    *
-   * ⭐ Dropping and recreating is safe here in a way it would not be for
-   * a unique or a TTL index: a text index is a pure derived structure
-   * over data that is still there, so the rebuild costs time and
-   * nothing else.
+   * ⭐ **The same for a same-KEY index whose options changed**
+   * (privacy-holes N14): a `(vote, voter)` index made unique on every row
+   * and now planned partial — the database keeps the old one, `createIndex`
+   * refuses the new one with an options conflict, and the stale index goes
+   * on refusing what the plan allows (a vote's second slip row). The
+   * predecessor with the planned index's exact key pattern is dropped,
+   * logged, and the planned one built.
+   *
+   * ⭐ Dropping and recreating a text index is safe: a pure derived
+   * structure over data still there. Replacing a unique index with the
+   * plan's is safe for the same reason in the one direction a conflict
+   * arises here — the plan's index is the one the code writes against;
+   * the rebuild costs time, and a row the new index refuses fails the
+   * create, which is reported, never swallowed.
    */
-  private async ensureTextIndex(
-    collection: string,
-    spec: Record<string, 1 | -1 | 'text'>
-  ): Promise<void> {
-    const coll = this.getCollection(collection);
+  private async ensureIndex(index: PlannedIndex): Promise<void> {
+    const coll = this.getCollection(index.collection);
+    const create = (): Promise<string> =>
+      index.text
+        ? coll.createIndex(index.keys)
+        : coll.createIndex(index.keys as IndexSpecification, index.options);
+    let conflict: unknown;
     try {
-      await coll.createIndex(spec);
+      await create();
       return;
     } catch (error) {
       const code = (error as { code?: number }).code;
-      // 67 CannotCreateIndex (a second text index) / 85
-      // IndexOptionsConflict (same name, different shape).
-      if (code !== 67 && code !== 85) throw error;
+      // 67 CannotCreateIndex (a second text index) · 85
+      // IndexOptionsConflict · 86 IndexKeySpecsConflict (same name or
+      // same keys, different shape).
+      const replaceable = code === 85 || code === 86 || (index.text && code === 67);
+      if (!replaceable) throw error;
+      conflict = error;
     }
     const existing = await coll.indexes();
-    for (const index of existing) {
-      const isText = Object.values(index.key ?? {}).includes('text');
-      if (!isText || !index.name) continue;
+    let dropped = 0;
+    for (const found of existing) {
+      if (!found.name || found.name === '_id_') continue;
+      const stale = index.text
+        ? Object.values(found.key ?? {}).includes('text')
+        : PersistenceManager.sameKeyPattern(found.key ?? {}, index.keys);
+      if (!stale) continue;
       console.warn(
-        `PersistenceManager: replacing text index '${index.name}' on ` +
-          `${collection} — its shape no longer matches what the code asks ` +
-          `for, and a stale one makes every text query silently fall back.`
+        `PersistenceManager: replacing index '${found.name}' on ` +
+          `${index.collection} — its shape no longer matches what the code ` +
+          `asks for, and a stale one ${index.text ? 'makes every text query silently fall back' : 'keeps refusing or missing what the plan declares'}.`
       );
-      await coll.dropIndex(index.name);
+      await coll.dropIndex(found.name);
+      dropped += 1;
     }
-    await coll.createIndex(spec);
+    // A conflict with nothing of the planned index's shape to replace is
+    // not ours to guess at: the driver's own error, as raised.
+    if (dropped === 0) throw conflict;
+    await create();
+  }
+
+  /** Do two index key patterns name the same fields, in the same order, the same way? */
+  private static sameKeyPattern(
+    a: Readonly<Record<string, unknown>>,
+    b: Readonly<Record<string, unknown>>
+  ): boolean {
+    const ea = Object.entries(a);
+    const eb = Object.entries(b);
+    return (
+      ea.length === eb.length &&
+      ea.every(([k, v], i) => eb[i]?.[0] === k && String(eb[i]?.[1]) === String(v))
+    );
   }
 
   /**
@@ -1724,9 +1774,10 @@ export class PersistenceManager {
    *      key spec and its options are data; the reason it exists is prose
    *      beside them, which is the half that used to live only in a
    *      comment nobody could read from in-game.
-   *   2. **Text** — an authored index with `text: true`, routed through
-   *      {@link ensureTextIndex}, whose drop-and-recreate-on-conflict
-   *      recovery is BEHAVIOUR and stays here.
+   *   2. **Text** — an authored index with `text: true`; it and every
+   *      other index go through {@link ensureIndex}, whose
+   *      drop-and-recreate-on-conflict recovery is BEHAVIOUR and stays
+   *      here.
    *   3. **Derived** — the loop over another vocabulary: the
    *      `circleScope` partial index on every STAMP collection. It is a
    *      consequence of another declaration, not an authored fact; writing
@@ -1773,18 +1824,7 @@ export class PersistenceManager {
 
     for (const index of this.plannedIndexes()) {
       const label = `${index.collection} ${JSON.stringify(index.keys)}`;
-      if (index.text) {
-        await attempt(label, () =>
-          this.ensureTextIndex(index.collection, index.keys)
-        );
-        continue;
-      }
-      await attempt(label, () =>
-        this.getCollection(index.collection).createIndex(
-          index.keys as IndexSpecification,
-          index.options
-        )
-      );
+      await attempt(label, () => this.ensureIndex(index));
     }
 
     if (failures.length === 0) {

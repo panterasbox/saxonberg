@@ -338,6 +338,16 @@ class resolver) "genuinely new" substrate, and the build built it. The owner, in
 do we have any legacy code"*. It was deleted. The `/finalize` audit then found that the deletion's own reasoning
 ("wiped nightly") was false for `content`, and the owner ruled a content reset at deploy.
 
+### P23. When a rule exempts a subtree, can whoever holds an ancestor change the rule above it?
+
+A carve-out that protects a subtree (a home is its member's alone, a venue's `records/`, a sealed branch) holds only if
+nothing above it can re-govern it. List who holds each **ancestor** of the protected subtree, then ask two things.
+Can that holder set the rule at the ancestor, so it inherits down? Can a setting filed at the ancestor govern the
+subtree anyway, through inheritance, an allow list or a stale row? Both must answer no, at the setter and again at the
+read. *Evidence:* privacy-holes !792. The plan made a home "its member's alone": the `/home` root's holder (the
+executive) reads nothing inside one. But `title readers /home public` was accepted, and the nearest setting above
+`/home/<key>` opened every home that had none of its own. Found only by the `/finalize` audit, after a green build.
+
 ## B — build
 
 ### B1. Did this wave add substrate the plan's ledger does not list?

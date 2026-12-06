@@ -18,6 +18,7 @@ import { AppSettings } from '../../../../lib/config/AppSettings';
 import { WorldClockApi } from '../../../../api/worldclock';
 import { StuffApi } from '../../../../api/stuff';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
+import { asSystem } from '../../../../lib/security/__tests__/test-setup';
 
 let store: Map<string, Record<string, unknown>>;
 let idCounter = 0;
@@ -68,7 +69,7 @@ describe('ProducerApi.append ({author, actor, bucket} dedup)', () => {
     await ProducerApi.append({ author: A, actor: P1, realAt: 1_000_000 });
     await ProducerApi.append({ author: A, actor: P1, realAt: 1_100_000 }); // same bucket
     await ProducerApi.append({ author: A, actor: P1, realAt: 1_500_000 }); // same bucket
-    const rows = await ProducerApi.eventsFor(A);
+    const rows = await asSystem(() => ProducerApi.eventsFor(A));
     // 1_000_000 & 1_100_000 → bucket 1; 1_500_000 → bucket 2.
     expect(rows.length).toBe(2);
   });
@@ -76,7 +77,7 @@ describe('ProducerApi.append ({author, actor, bucket} dedup)', () => {
   it('credits a separate row for a different actor in the same bucket', async () => {
     await ProducerApi.append({ author: A, actor: P1, realAt: 1_000_000 });
     await ProducerApi.append({ author: A, actor: P2, realAt: 1_000_000 }); // same bucket, diff actor
-    const rows = await ProducerApi.eventsFor(A);
+    const rows = await asSystem(() => ProducerApi.eventsFor(A));
     expect(rows.length).toBe(2);
     expect(new Set(rows.map((r) => r.actor)).size).toBe(2);
   });
@@ -88,7 +89,7 @@ describe('ProducerApi.append ({author, actor, bucket} dedup)', () => {
       zonePath: '/world/lounge',
       realAt: 600_000,
     });
-    const [row] = await ProducerApi.eventsFor(A);
+    const [row] = await asSystem(() => ProducerApi.eventsFor(A));
     expect(row).toBeDefined();
     expect(row!.weight).toBe(1);
     expect(row!.zonePath).toBe('/world/lounge');
@@ -99,6 +100,6 @@ describe('ProducerApi.append ({author, actor, bucket} dedup)', () => {
     const pm = PersistenceManager.get();
     vi.spyOn(pm, 'isConnected').mockReturnValue(false);
     await ProducerApi.append({ author: A, actor: P1, realAt: 600_000 });
-    expect((await ProducerApi.eventsFor(A)).length).toBe(0);
+    expect((await asSystem(() => ProducerApi.eventsFor(A))).length).toBe(0);
   });
 });

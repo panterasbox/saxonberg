@@ -24,6 +24,7 @@ import type { Stackable } from "../../stuff/Stackable";
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import {
@@ -103,7 +104,7 @@ describe("Reconciliation invariant", () => {
       BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency())
     );
     await asOwner(alice, () => bank.deposit(cash));
-    expect(BankingApi.balanceOf(aliceAcct).minor).toBe(50000);
+    expect(asSystem(() => BankingApi.balanceOf(aliceAcct)).minor).toBe(50000);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).circulatingCoin).toBe(0); // all in the vault
     expectBalanced(50000);
 

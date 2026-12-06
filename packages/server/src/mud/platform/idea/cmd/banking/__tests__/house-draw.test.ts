@@ -19,6 +19,7 @@ import {
   makeStuff,
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../../../../lib/security/__tests__/test-setup";
 import {
   installBankingHarness,
@@ -96,9 +97,9 @@ describe("house draw", () => {
     const c = ctx(dave);
     await asGiver(dave, () => TestHarnessApi.actAs(c.commandGiver, () => draw().execute({ amount: 80 } as never, c)));
     expect(c.note).not.toHaveBeenCalled();
-    expect(BankingApi.balanceOf(bizAcct).minor).toBe(12000);
-    expect(BankingApi.balanceOf(daveAcct).minor).toBe(8000);
-    const rows = await BankingApi.entriesFor(daveAcct);
+    expect(asSystem(() => BankingApi.balanceOf(bizAcct)).minor).toBe(12000);
+    expect(asSystem(() => BankingApi.balanceOf(daveAcct)).minor).toBe(8000);
+    const rows = await asSystem(() => BankingApi.entriesFor(daveAcct));
     const leg = rows.find((r) => r.kind === "draw");
     expect(leg?.category).toBe("draw");
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
@@ -110,7 +111,7 @@ describe("house draw", () => {
     expect(c.note).toHaveBeenCalledWith(
       expect.objectContaining({ reason: "not-proprietor" }),
     );
-    expect(BankingApi.balanceOf(bizAcct).minor).toBe(20000);
+    expect(asSystem(() => BankingApi.balanceOf(bizAcct)).minor).toBe(20000);
   });
 
   it("short funds refused (solvency-checked, unlike the wage)", async () => {
@@ -119,7 +120,7 @@ describe("house draw", () => {
     expect(c.note).toHaveBeenCalledWith(
       expect.objectContaining({ reason: "draw-refused" }),
     );
-    expect(BankingApi.balanceOf(bizAcct).minor).toBe(20000);
-    expect(BankingApi.balanceOf(daveAcct).minor).toBe(0);
+    expect(asSystem(() => BankingApi.balanceOf(bizAcct)).minor).toBe(20000);
+    expect(asSystem(() => BankingApi.balanceOf(daveAcct)).minor).toBe(0);
   });
 });

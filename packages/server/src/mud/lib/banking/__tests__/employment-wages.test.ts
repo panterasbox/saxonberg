@@ -20,6 +20,7 @@ import type { Stuff } from '../../stuff/Stuff';
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from '../../security/__tests__/test-setup';
 import {
   installBankingHarness,
@@ -84,7 +85,7 @@ async function fundHouse(biz: BusinessEntity, units: number): Promise<void> {
 
 async function balanceOf(ownerKey: string): Promise<number> {
   const acct = await BankingApi.primaryAccountIdOf(ownerKey);
-  return acct ? BankingApi.balanceOf(acct).minor : 0;
+  return acct ? asSystem(() => BankingApi.balanceOf(acct)).minor : 0;
 }
 
 describe('employment shift-wage settlement', () => {
@@ -108,7 +109,7 @@ describe('employment shift-wage settlement', () => {
 
     expect(await balanceOf(MARA)).toBe(9600); // 8h × 12 z, in minor
     const acct = await BankingApi.primaryAccountIdOf(biz.getAccountPath());
-    const pnl = await BankingApi.profitAndLoss(acct!);
+    const pnl = await asSystem(() => BankingApi.profitAndLoss(acct!));
     expect(pnl.lines.wages).toBe(-9600);
   });
 

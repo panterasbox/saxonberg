@@ -3,38 +3,72 @@ owner: Ballot
 ownerModule: /lib/vote/Ballot
 subsystem: votes.md
 summary: >-
-  The ballots of an open vote: one row per account per vote, deleted when
-  a vote closed by an act ends.
+  The ballots of every vote, each stored in its vote's secrecy mode —
+  public, secret and changeable, or secret and final — and kept after the
+  vote closes.
 purpose: |
-  One row per **ballot** on an open vote (court plan D29, superseding D8's
-  salted hash): the vote's number, the voter, and the answer's number.
-  The voter is the **account**, as moderation writes it
-  (`account:<userId>`) — one vote per account, whichever character casts
-  it.
+  The ballots of a vote, stored so that the store itself keeps the vote's
+  secrecy promise (privacy-holes D9, superseding court plan D29's "secrecy
+  is the projection's"). The voter is the **account**, as moderation
+  writes it (`account:<userId>`) — one vote per account, whichever
+  character casts it. Every row carries the vote's number; what else it
+  carries is the mode's:
 
-  **Secrecy is the projection's, not the row's**: on a `secret` vote
-  (every vote today) no static, return value, log line or projection
-  names a voter — the rows are only counted. Who voted how on a vote that
-  is not secret may be read; no read path for it exists yet.
+  - **public** — one row per ballot `{ vote, voter, answer }`; voting again
+    replaces it; kept as it is at close.
+  - **secret, changeable** (every vote today) — one row per ballot
+    `{ vote, slip, answer }`, the slip a keyed digest of the vote and the
+    account (HMAC-SHA256 under a key derived from `SESSION_SECRET`), so
+    voting again finds and replaces it; at close each answer is re-inserted
+    as `{ vote, answer }` in a shuffled order under a fresh id and the slip
+    rows deleted, so neither a slip nor the ids' order says who voted when.
+  - **secret, final** — a **roll** row `{ vote, voter }` per voter (a
+    second ballot is refused) and **one urn row** `{ vote, urn, rev }`,
+    each answer inserted at a random position in `urn` by an optimistic
+    update over `rev`; at close the roll is deleted and the urn kept.
 
-  Voting again writes the same row (the unique `(vote, voter)` index); a
-  row per ballot rather than a list on the vote, because concurrent
-  appends to one row fork it.
+  A field the mode does not keep is left off the row, never stored null.
+  ⭐ A secret row (a slip, a roll row, the urn, a sealed answer) carries no
+  `createdAt` / `updatedAt`: when it was written is when somebody voted.
+  Only a public ballot keeps its timestamps.
+  Rows written before the modes (`voter` and `answer` together on a
+  secret vote still open) are re-keyed to their slips at the vote's first
+  use after boot, and at its close.
 
-  A vote closed by an act keeps only its totals: when it ends its ballots
-  are counted into `votes.totals` and **deleted**. A continuous vote
-  (later, the legislature's) keeps its ballots.
+  ⚠ **Stated limits.** (1) Secret, changeable: whoever holds the server's
+  secret and a copy taken while the vote is open can recompute a slip and
+  pair an account with an answer — the link is dropped at close; rotating
+  `SESSION_SECRET` during an open vote lets each account cast once more;
+  while the vote is open the rows' ids are in first-cast order (two copies
+  taken apart show which slips are new); and a crash during the close
+  between the re-insert and the delete leaves both, which a recount would
+  count twice and which nothing repairs yet (a second seal would only
+  delete).
+  (2) Secret, final: two copies taken one ballot apart show that ballot
+  (true of any store that records votes as they are cast); and a crash
+  between the roll and the urn leaves a voter on the roll with no answer,
+  which the count shows (the roll longer than the urn) and which nothing
+  repairs yet.
 
   ⚠ Out of the fiction: nothing in the world reads it.
 invariants:
   - >-
-    `(vote, voter)` is unique: one ballot per account per vote.
+    `(vote, voter)` is unique where `voter` is present: one public ballot,
+    or one roll row, per account per vote.
   - >-
-    A vote closed by an act has no rows once it has ended.
+    `(vote, slip)` is unique where `slip` is present: one secret,
+    changeable ballot per account per vote.
+  - >-
+    No row of a closed secret vote carries `voter`, nor (secret,
+    changeable) a slip; no row of a secret, final vote ever carries
+    `voter` and an answer together; no secret row carries a timestamp.
+  - >-
+    A secret, final vote has exactly one urn row, made when it opens.
   - >-
     `voter` is an account key (`account:<userId>`), never a guest's.
   - >-
-    Written only by `VoteLogic`; read only to be counted.
+    Written only by `VoteLogic`; read only to be counted (and, in a test
+    world, by `VoteApi.storedBallotsForTest`).
   - >-
     REFUSE under the sandbox: a circle may not vote.
 sandbox: refuse
@@ -43,11 +77,21 @@ reset:
   because: |
     a nightly reset must never lose the ballots of a vote still open — an
     advisory jury may stay open for days, and its ballots are counted only
-    when it ends
+    when it ends — nor a closed vote's kept ballots, which a recount reads
 indexes:
   - keys: { vote: 1, voter: 1 }
     unique: true
+    partialFilterExpression: { voter: { $type: string } }
     why: |
-      The guarantee of one ballot per account per vote: a second vote is an
+      One public ballot, or one roll row of a secret, final vote, per
+      account per vote: a second public vote is an update of this row, and
+      a second final ballot is refused by it, across processes. Partial on
+      `voter` being present, because the other modes' rows carry none.
+  - keys: { vote: 1, slip: 1 }
+    unique: true
+    partialFilterExpression: { slip: { $type: string } }
+    why: |
+      One secret, changeable ballot per account per vote: voting again is an
       update of this row, and two racing first votes resolve to one row.
-      Also the read that counts a vote's ballots (its `vote` prefix).
+      Partial on `slip` being present. Its `vote` prefix is also the read
+      that counts a vote's ballots.

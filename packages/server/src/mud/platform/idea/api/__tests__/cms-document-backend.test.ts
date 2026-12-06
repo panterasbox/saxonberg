@@ -24,7 +24,8 @@ import { Stuff } from "../../../../lib/stuff/Stuff";
 import { makeStuffAtPath } from "../../../../lib/security/__tests__/test-setup";
 import { matchesDocumentQuery } from '../../../../lib/document/__tests__/document-query';
 
-const OWNER = "/home/test";
+// The member of `/home/test` — a player identity (privacy-holes D19: a home reads for its member alone).
+const OWNER = "/platform/agent/Avatar/test";
 const SCRIPT_PATH = "/home/test/scripts/greet";
 
 let scripts: Record<string, unknown>[];

@@ -50,8 +50,11 @@ suite('asking about another player', () => {
       expect(said, 'until they introduce there is no name to ask about').toMatch(
         /introduce yourself as/i
       );
+      // ⭐ Competence shows by default (privacy-holes D8) — so the player
+      // keeps it private first, and the read itself refuses.
+      expect(await bystander.prose('privacy competence private')).toMatch(/can now be seen only by you/i);
       const refusal = await b.prose(`competence ${handle}`);
-      expect(refusal).toMatch(/theirs to show you/i);
+      expect(refusal).toMatch(/keeps their competence private/i);
     } finally {
       bystander.close();
     }

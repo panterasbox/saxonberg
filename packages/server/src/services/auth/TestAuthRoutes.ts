@@ -40,6 +40,7 @@ import { TestHooks, type TestLinkedAccounts, type TestCast } from '../../backend
 import { AuthRoutes } from './AuthRoutes';
 import { PassportConfig } from './PassportConfig';
 import { Refusal } from '../../mud/lib/errors';
+import type { VoteSecrecy } from '../../mud/lib/vote/Vote';
 import { FrontRoutes } from '../../backend/FrontRoutes';
 
 const TEST_AUTH_TOKEN = process.env.TEST_AUTH_TOKEN;
@@ -600,6 +601,50 @@ export class TestAuthRoutes {
         .then((result) => res.json(result))
         .catch((err: unknown) => {
           console.error('TestAuthRoutes: test-arrive failed:', err);
+          res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+        });
+    });
+
+    // ⭐ A poll opened in a named secrecy mode, asked by a test character
+    // (privacy-holes: the modes no command offers yet), and a vote's stored
+    // ballot rows read back exactly as stored — the drive's staging of
+    // `VoteApi.askForTest` / `storedBallotsForTest`, which eval never binds.
+    app.post('/auth/test-vote', (req: Request, res: Response) => {
+      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+        res.status(403).json({ error: 'forbidden' });
+        return;
+      }
+      const body = req.body as { handle?: unknown; question?: unknown; answers?: unknown; secrecy?: unknown } | undefined;
+      const answers = body?.answers;
+      if (
+        typeof body?.handle !== 'string' || typeof body.question !== 'string' || typeof body.secrecy !== 'string' ||
+        !Array.isArray(answers) || !answers.every((x) => typeof x === 'string')
+      ) {
+        res.status(400).json({ error: 'test-vote wants {handle, question, answers: [string], secrecy}' });
+        return;
+      }
+      TestHooks.askVoteForTest(body.handle, body.question, answers as string[], body.secrecy as VoteSecrecy)
+        .then((result) => res.json(result))
+        .catch((err: unknown) => {
+          console.error('TestAuthRoutes: test-vote failed:', err);
+          res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+        });
+    });
+
+    app.post('/auth/test-ballots', (req: Request, res: Response) => {
+      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+        res.status(403).json({ error: 'forbidden' });
+        return;
+      }
+      const vote = (req.body as { vote?: unknown } | undefined)?.vote;
+      if (typeof vote !== 'number' || !Number.isInteger(vote)) {
+        res.status(400).json({ error: 'test-ballots wants {vote: <integer>}' });
+        return;
+      }
+      TestHooks.storedBallotsForTest(vote)
+        .then((result) => res.json(result))
+        .catch((err: unknown) => {
+          console.error('TestAuthRoutes: test-ballots failed:', err);
           res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
         });
     });

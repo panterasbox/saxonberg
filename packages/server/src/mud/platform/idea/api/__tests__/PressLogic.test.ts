@@ -24,6 +24,7 @@ import {
   RELEASE_DOCUMENT_KIND,
   type ReleaseData,
 } from '../../../../lib/press/Release';
+import { AccessApi } from '../../../../api/access';
 import { DocumentApi } from '../../../../api/document';
 import PressBoard from '../../PressBoard';
 import OrganizationEntity from '../../Organization';
@@ -176,6 +177,20 @@ describe('DocumentApi.callUp — a release by the words of its headline (naming 
     const found = await publishAs(author, () => DocumentApi.callUp(author, 'harbor dues'));
     expect(found?.title).toBe('"Harbor dues rise"');
     expect(await publishAs(author, () => DocumentApi.callUp(author, 'nothing like it'))).toBeNull();
+  });
+
+  it('⭐ calls up only what the one acting may read — every candidate asks the read rule (D94)', async () => {
+    const author = makeStuffAtPath(() => new TestAuthor(), '/platform/agent/Avatar/p1');
+    await publishAs(author, () => PressApi.publish({ publisher: PUBLISHER, headline: 'Harbor dues rise', body: 'x', kind: 'changelog' }));
+    const mayRead = vi.spyOn(AccessApi, 'mayRead').mockResolvedValue(false);
+    expect(await publishAs(author, () => DocumentApi.callUp(author, 'harbor dues'))).toBeNull();
+    expect(mayRead).toHaveBeenCalled();
+  });
+
+  it('names whoever is acting — another reader is refused (call-security D5)', async () => {
+    const author = makeStuffAtPath(() => new TestAuthor(), '/platform/agent/Avatar/p1');
+    const other = makeStuffAtPath(() => new TestAuthor(), '/platform/agent/Avatar/p2');
+    await expect(publishAs(author, () => DocumentApi.callUp(other, 'harbor dues'))).rejects.toThrow();
   });
 });
 

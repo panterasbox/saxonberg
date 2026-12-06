@@ -31,6 +31,10 @@ settings:
     value: 1d
   - key: moderation.default.network
     value: 7d
+  # `mod inspect`'s length (privacy-holes N20): a home opened to a seat,
+  # with cause, for a day unless the seat says otherwise.
+  - key: moderation.default.inspect
+    value: 1d
 
   # A report copies this many of the reporter's own delivered lines (D14).
   - key: moderation.report.evidenceLines

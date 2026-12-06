@@ -1,0 +1,4 @@
+# A holder opened a path (`title readers <path> public`, privacy-holes W2).
+facts:
+  path: text
+says: "{{ path }} and everything in it can now be read by anyone."

@@ -1,0 +1,5 @@
+# The member was told at once — a body of theirs is in the world (D12).
+facts:
+  name: text
+says: "{{ name }} has been told."
+topic: shell.result

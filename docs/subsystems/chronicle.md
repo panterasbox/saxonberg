@@ -84,7 +84,9 @@ word). Every method no-ops without a durable owner key
 | `recordClaim(fields)` | mint a claim (`when = null`, `order` kept) |
 | `recordDeed(fields)` | mint a deed: `text` renders from `template` via `ProseApi` and `when` defaults to `WorldClockApi.getNow()` when omitted |
 | `recordChronicleOnce(key, fields)` | category-first idempotent: the first entry under `key` (for this owner) wins; later calls no-op |
-| `chronicleEntries()` | the owner-scoped reader — **the only reader v1 ships** (no MQL provider); `[]` when keyless/disconnected |
+| `chronicleEntries()` | the owner-scoped reader — **the only reader v1 ships** (no MQL provider); `[]` when keyless/disconnected. ⭐ **Gated** (privacy-holes): a player's entries answer the owner, the system, and whoever their `privacy.history` admits; else `Refusal('history-kept-private')`. An authored character's (`getPlayerId() === null`) are public and unasked. A player body without `PrivacyMixin` fails closed |
+| `chronicleRecord()` | the `chronicle` verb's read — bio, prologue, deeds, `self` (is the one ACTING this person, from the execution context — D102) — refused exactly as `chronicleEntries` is |
+| `hasClaimed(key)` / `hasDone(key)` | one yes/no about a key a mechanic names (a recipe made, a spell known), read from the ledger **unasked** — often inside another's act; never hands rows out. ⚠ `eval` can probe one key at a time |
 | `seedChronicleClaims(seeds)` | char-gen helper: mint `kind: 'claim'` prologue entries with `order` + authored `text` |
 
 The mutators are sealed `@Final @Unshadowable` (the append-only
@@ -202,7 +204,7 @@ the answer's shape follows the subject rather than the command:
 | subject | reading |
 |---|---|
 | none | your own: bio → prologue → deeds |
-| **a person in reach** | theirs, with one refusal |
+| **a person in reach** | theirs, as their `privacy.history` allows |
 | ⭐ **a body of people** | its accountability record — what it has lost, and what it answers for ([accountability.md](./accountability.md)) |
 
 ⚠⚠ **It was zero-arg and self-only until the identity build, and so was
@@ -213,11 +215,17 @@ Dave is good at or what the collier has been through, so seeding authored
 history would have shipped unreachable — the `feel` / `taste` shape
 exactly, a capability that ships and has never run.
 
-**The refusal is the feature.** Asking about another **player** is
-declined — a person's own history is theirs to tell; an authored
-character's is a fact about the world. `getPlayerId()` is the
-discriminator, structurally, so a future player-bearing class behaves the
-same without being enumerated.
+**A person's own history is theirs to tell; an authored character's is a
+fact about the world.** `getPlayerId()` is the discriminator,
+structurally, so a future player-bearing class behaves the same without
+being enumerated. ⭐ Since privacy-holes the decision is the **subject's
+setting**, `privacy.history` — `private` by default, else `public`,
+`contacts` or `list:<name>` ([shell-environment.md § `privacy.*`](./shell-environment.md))
+— and it lives in the read, not the controller: `ChronicleRefusal` and
+the `'their-own'` arm are gone, and `chronicleEntries` throws
+`history-kept-private` (*"A keeps their history private."*), which
+`reportFailure` words by its row. The card's prologue and deeds follow the
+same setting.
 
 ### ⭐ Resolving the subject — `RecordControllerBase`
 
@@ -342,3 +350,12 @@ A death inside a sandbox circle still writes (the collection is PASS(mark),
 so the row persists carrying its circle stamp): "you died in a holodeck" is
 a true thing about you, and readers may lens the mark. Only the *crime*
 derivation declines to convict on it.
+
+## Privacy holes (2026-12)
+
+`6a8386634f..HEAD` (W5): `chronicleEntries` gated on the subject's
+`privacy.history` (private by default) — every route, `eval` included,
+gets one answer; `recordFor`'s refusal arm and `ChronicleRefusal` deleted.
+⭐ The one default that changed what players see: a recognized player's
+card stops showing their prologue and deeds until they open them (the
+owner: *"private by default is fine"*).

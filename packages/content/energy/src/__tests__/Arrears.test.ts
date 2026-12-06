@@ -23,6 +23,7 @@ import {
   teardownBankingHarness,
 } from '@saxonberg/server/mud/lib/banking/__tests__/banking-test-harness';
 import PowerLedger from '../idea/PowerLedger';
+import { asSystem } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
 
 const ALICE = '/platform/agent/Avatar/alice';
@@ -55,9 +56,9 @@ describe('⭐ arrears — a contracts instrument (D12)', () => {
     expect(id).toEqual(expect.any(String));
     expect(await ContractApi.arrearsOwed(ALICE, STORE)).toMatchObject({ contractId: id, owedMinor: 206 });
     expect(await ContractApi.arrearsOwed(ALICE, MILL)).toBeNull();
-    const owes = (await ContractApi.instrumentsOf(ALICE)).filter((l) => l.role === 'owes');
+    const owes = (await asSystem(() => ContractApi.instrumentsOf(ALICE))).filter((l) => l.role === 'owes');
     expect(owes.map((l) => [l.kind, l.words])).toEqual([['arrears', 'arrears: the general store, 2.06']]);
-    const holds = (await ContractApi.instrumentsOf(UTILITY)).filter((l) => l.role === 'holds');
+    const holds = (await asSystem(() => ContractApi.instrumentsOf(UTILITY))).filter((l) => l.role === 'holds');
     expect(holds.map((l) => l.words)).toEqual(['arrears: the general store, 2.06']);
   });
 
@@ -72,13 +73,13 @@ describe('⭐ arrears — a contracts instrument (D12)', () => {
     });
     expect(await ContractApi.arrearsOwed(UTILITY, STORE)).toMatchObject({ contractId: id, owedMinor: 6 });
     expect(await ContractApi.arrearsOwed(ALICE, STORE)).toBeNull();
-    const holds = (await ContractApi.instrumentsOf(ALICE)).filter((l) => l.role === 'holds');
+    const holds = (await asSystem(() => ContractApi.instrumentsOf(ALICE))).filter((l) => l.role === 'holds');
     expect(holds.map((l) => l.words)).toEqual(['arrears: the general store, 0.06']);
   });
 
   it('an origin nothing stands at is named by its leaf', async () => {
     await ContractApi.writeArrears(spec(100, MILL));
-    const owes = (await ContractApi.instrumentsOf(ALICE)).filter((l) => l.role === 'owes');
+    const owes = (await asSystem(() => ContractApi.instrumentsOf(ALICE))).filter((l) => l.role === 'owes');
     expect(owes.map((l) => l.words)).toEqual(['arrears: mill, 1.00']);
   });
 
@@ -96,7 +97,7 @@ describe('⭐ arrears — a contracts instrument (D12)', () => {
     const id = (await ContractApi.writeArrears(spec(206)))!;
     await ContractApi.recordRepayment(id, 206, 'tx:paid');
     expect(await ContractApi.arrearsOwed(ALICE, STORE)).toBeNull();
-    expect(await ContractApi.instrumentsOf(ALICE)).toEqual([]);
+    expect(await asSystem(() => ContractApi.instrumentsOf(ALICE))).toEqual([]);
   });
 
   it('⚠ never a repayment share of an inflow — collected whole, by its creditor, or not at all', async () => {

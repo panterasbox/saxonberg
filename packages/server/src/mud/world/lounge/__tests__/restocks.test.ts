@@ -78,6 +78,7 @@ import {
   makeStuff,
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from '../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { EmploymentLogic } from '../../../platform/idea/api/EmploymentLogic';
@@ -479,7 +480,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     expect(open[0]!.origin).toBe(CASH_AND_CARRY);
     // A bounty escrows at post, out of the HOUSE's account.
     expect(BankingApi.escrowBalanceOf(open[0]!.contractId).minor).toBe(REWARD * 100);
-    expect(BankingApi.balanceOf(barAccount).minor).toBe((200 - REWARD) * 100);
+    expect(asSystem(() => BankingApi.balanceOf(barAccount)).minor).toBe((200 - REWARD) * 100);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
 
     // ⚠⚠ The second beat posts NOTHING. The line is still short (nobody
@@ -490,7 +491,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     await restocks.act(brainCtx());
     expect(lines).toEqual([]);
     expect(await gigs()).toHaveLength(1);
-    expect(BankingApi.balanceOf(barAccount).minor).toBe((200 - REWARD) * 100);
+    expect(asSystem(() => BankingApi.balanceOf(barAccount)).minor).toBe((200 - REWARD) * 100);
   });
 
   it('⭐ a supplier nobody has loaded is FOLLOWED, not skipped (sugar W6 — load on use)', async () => {
@@ -622,7 +623,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     );
     const open = await gigs();
     expect(open).toHaveLength(1);
-    expect(BankingApi.balanceOf(barAccount).minor).toBe(200);
+    expect(asSystem(() => BankingApi.balanceOf(barAccount)).minor).toBe(200);
   });
 
   it('⭐ a house that cannot fund ONE unit posts nothing rather than a refused order', async () => {

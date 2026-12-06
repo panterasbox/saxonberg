@@ -23,8 +23,10 @@ import { AdvancementMixin } from '../../advancement/Advancement';
 import BusinessEntity from '../../../platform/idea/Business';
 import { ContractApi } from '../../../api/contract';
 import { StuffApi } from '../../../api/stuff';
+import { TestHarnessApi } from '../../../api/test-harness';
 import type { CompetenceBandName } from '../../advancement/CompetenceBand';
 import {
+  asSystem,
   makeStuff,
   makeStuffAtPath,
 } from '../../security/__tests__/test-setup';
@@ -205,7 +207,8 @@ describe('⭐⭐ considerApplicant — every refusal names a number', () => {
       },
     ]);
     const alice = applicant(ALICE);
-    expect(await biz.considerApplicant(alice, 'tailor')).toEqual({
+    // The applicant asks (they apply): the house reads their band (D95).
+    expect(await TestHarnessApi.actAs(alice, () => biz.considerApplicant(alice, 'tailor'))).toEqual({
       ok: false,
       kind: 'band',
       discipline: 'tailoring',
@@ -214,7 +217,7 @@ describe('⭐⭐ considerApplicant — every refusal names a number', () => {
     });
     // …and practising lifts it. At or above, never equal-only.
     alice.setBand('proficient');
-    expect(await biz.considerApplicant(alice, 'tailor')).toEqual({ ok: true });
+    expect(await TestHarnessApi.actAs(alice, () => biz.considerApplicant(alice, 'tailor'))).toEqual({ ok: true });
   });
 
   it('⭐ gigs before band — one refusal, the CHEAPER lift first', async () => {
@@ -228,7 +231,7 @@ describe('⭐⭐ considerApplicant — every refusal names a number', () => {
       },
     ]);
     vi.spyOn(ContractApi, 'settledGigsBy').mockResolvedValue(0);
-    const verdict = await biz.considerApplicant(applicant(ALICE), 'tailor');
+    const verdict = await asSystem(() => biz.considerApplicant(applicant(ALICE), 'tailor'));
     expect(verdict).toMatchObject({ kind: 'gigs' });
   });
 

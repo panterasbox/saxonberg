@@ -550,7 +550,8 @@ empty otherwise) before the grant. Idempotent — a second boot is all
 (controllers-are-io D9), and the parcel registry's noun is `title`. Each
 subcommand is its own controller over `TitleControllerBase` (`civics`
 category): `TitlePublishController`, `TitleOfflineController`,
-`TitleSubdivideController`, `TitleTransferController`. ⭐ Bare `title`,
+`TitleSubdivideController`, `TitleTransferController`,
+`TitleReadersController`. ⭐ Bare `title`,
 `title list` and `title buy` read a plat book and a deed desk, which are the
 **residence pack's** classes, so their controllers ship in that pack over
 the same base (`/system/residence/idea/cmd/civics/`, see
@@ -574,8 +575,28 @@ declared arg rather than hunting for it.
   register, so `title transfer <n> shares of <ship> …` is the same subcommand
   (see [ship.md](./ship.md)).
 
-Both derive the acting principal from execution context, never a parameter;
-both funnel through `ParcelApi`, the only legitimate caller of the Registry.
+- **`title readers <path> [private|public] [--allow <who>] [--deny <who>]
+  [--inherit]`** (privacy-holes, 2026-12) — who may read the documents at a
+  path and everything under it, and where that comes from (set on that
+  folder, *following* a folder above, or *the default*: a home private to
+  its member, everything else public). Anyone may ask — who may read a
+  path is not secret. Only its holder may set it: a home's member (nobody
+  else), a business's proprietor, a group's owner or admins, a player who
+  holds the title; else *"You hold no title over <path>."* `path` is not
+  greedy so the setting word can follow it, and resolves against the
+  giver's content cwd as `cat` and `ls` do; `setting` is an `enum`.
+  `--inherit` beside another change clears first, then applies the rest.
+  The controller passes the change to `AccessApi.setReaders` and picks the
+  `readers-*` row; the names come from the model (`ReadersAnswer.told`).
+  The setting is a `readers` document, not a parcel field — `parcels` is
+  wiped nightly and a home or a folder has no parcel row. See
+  [access.md § Readers](./access.md) and
+  [document-store.md § The read gate](./document-store.md).
+
+`subdivide` and `transfer` derive the acting principal from execution
+context, never a parameter, and funnel through `ParcelApi`, the only
+legitimate caller of the Registry; `readers` derives its setter the same
+way and goes through `AccessApi`.
 
 ## Boot
 
@@ -694,6 +715,12 @@ manifest (`/expression` by the `soul` group, `/platform` by the
 executive); a player's `/home/<self>/` is rung 2; an unclaimed path is
 `null` and the write is refused. See
 [document-store.md](./document-store.md) and [access.md](./access.md).
+
+⚠ **Reading is not title.** Since privacy-holes (`6a8386634f..HEAD`) a
+document read asks `AccessApi.mayRead` — the holder's `title readers`
+setting — and `canAtPath` is never asked about a path inside a home, so
+the executive's claim of the `/home` extent writes but reads nothing
+there.
 
 
 ## ⭐⭐ `published` — is the content on this ground ready to be walked into? (2026-10)

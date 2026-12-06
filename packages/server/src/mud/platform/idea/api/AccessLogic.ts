@@ -2,7 +2,8 @@
 // (Doc comment on the class below so @internal lands on the reflection.)
 
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
-import type { TreeAction } from '../../../api/access';
+import type { ReadersAnswer, ReadersChange, ReadersTold, TreeAction } from '../../../api/access';
+import type { PrivacyKind } from '../../../lib/social/Privacy';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
@@ -10,10 +11,21 @@ import { PlayerApi } from '../../../api/player';
 import { TemplatePaths } from '../../../lib/paths';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import type AccessRegistry from '../AccessRegistry';
+import type { ReadersSetting } from '../AccessRegistry';
+import type { ParcelOwner } from '../../../lib/parcel/ParcelRecord';
+import type { Organization } from '../../../lib/employment/Organization';
+import { ParcelApi } from '../../../api/parcel';
+import { GroupApi } from '../../../api/group';
+import { MixinApi } from '../../../api/mixin';
+import { GrammarApi } from '../../../api/grammar';
+import { Mixins } from '../../../lib/mixin';
+import { Template } from '../../../lib/stuff/Template';
+import { Group } from '../../../lib/social/Group';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ProxyApi } from '../../../api/proxy';
 import { DiagnosticApi } from '../../../api/diagnostics';
-import { Refusal } from '../../../lib/errors';
+import { ModerationApi } from '../../../api/moderation';
+import { Refusal, type RefusalFacts } from '../../../lib/errors';
 
 const REGISTRY_PATH = TemplatePaths.accessRegistry;
 
@@ -39,6 +51,374 @@ function nameFor(who: unknown): string {
   }
   return (who as { constructor?: { name?: string } } | null)?.constructor?.name ?? 'something';
 }
+/**
+ * The two legs of a data read (privacy-holes D4): the named system, or an
+ * actor whose identity path is one of the owners. Nobody acting is
+ * neither. Module-private so both statics share it without a self-call.
+ */
+function isReaderOf(owners: readonly string[]): boolean {
+  if (ExecutionContextApi.actingSystem() !== null) return true;
+  const actor = ExecutionContextApi.getActor();
+  if (!(actor instanceof Stuff)) return false;
+  const id = actor.getIdentityPath();
+  return id !== null && owners.includes(id);
+}
+
+/* ───────────────────── readers (privacy-holes D2, D3) ───────────────────── */
+
+/** Where the readers settings are filed — always public: who may read a path is not secret. */
+const READERS_BRANCH = '/platform/readers';
+
+/** The member key of the home `path` lies at or under (`/home/<key>[/…]`), else null. */
+function homeKeyOf(path: string): string | null {
+  return /^\/home\/([^/]+)(?:\/|$)/.exec(path)?.[1] ?? null;
+}
+
+/** The last segment of an identity path — a player's home key. */
+function leafOf(identityPath: string): string {
+  return identityPath.split('/').filter(Boolean).pop() ?? '';
+}
+
+/** Is `identityPath` the member whose home is `/home/<key>`? */
+function isHomeMember(identityPath: string, key: string): boolean {
+  return PlayerApi.isAvatarIdentityPath(identityPath) && leafOf(identityPath) === key;
+}
+
+/** Identity match for a player owner, in either stored form (identity path or self-home). */
+function ownsAsPlayer(identityPath: string, owner: ParcelOwner & { kind: 'player' }): boolean {
+  if (owner.templatePath === identityPath) return true;
+  const key = homeKeyOf(owner.templatePath);
+  return key !== null && isHomeMember(identityPath, key);
+}
+
+/** A path's readers as the rule reads them — the answer before it is put into names. */
+type ReadersRule = Omit<ReadersAnswer, 'told'>;
+
+/** The setting that governs `path`, or null — none filed, or no registry standing. */
+async function settingFor(path: string): Promise<ReadersSetting | null> {
+  const reg = lookupRegistry();
+  return reg ? reg.readersSettingFor(path) : null;
+}
+
+/**
+ * ⭐ A path's readers (D2): the nearest setting, else the default —
+ * private at or under `/home/<key>` (held by that member), public
+ * everywhere else, `/home` itself included.
+ */
+async function readersOfImpl(path: string): Promise<ReadersRule> {
+  const home = homeKeyOf(path);
+  const setting = await settingFor(path);
+  // ⭐ A home is its member's alone (D89): a setting filed ABOVE
+  // `/home/<key>` (a stale `/home` row) never governs inside a home.
+  if (setting !== null && (home === null || homeKeyOf(setting.path) === home)) {
+    return { mode: setting.mode, from: setting.path, allow: setting.allow, holder: setting.holder };
+  }
+  if (home !== null) {
+    return { mode: 'private', from: null, allow: [], holder: { kind: 'player', templatePath: `/home/${home}` } };
+  }
+  return { mode: 'public', from: null, allow: [], holder: null };
+}
+
+/** The organization standing at `templatePath` — stood up by its own path (D2). */
+async function organizationAt(templatePath: string): Promise<(Stuff & Organization) | null> {
+  const org = await StuffApi.singleton<Stuff>(templatePath);
+  return MixinApi.isOrganization(org) ? org : null;
+}
+
+/** Does the holder of a private path read it (D3)? Its people, by kind. */
+async function holderReads(actor: Stuff, identityPath: string, holder: ParcelOwner): Promise<boolean> {
+  if (holder.kind === 'player') return ownsAsPlayer(identityPath, holder);
+  if (holder.kind === 'organization') {
+    const org = await organizationAt(holder.templatePath);
+    return org !== null && (await org.opensBooksTo(actor));
+  }
+  const ref = await ParcelApi.resolveOwnerRef(holder);
+  return ref !== null && (await GroupApi.isMember(identityPath, ref));
+}
+
+/** Is `identityPath` named by an `allow` entry — itself, or a group it belongs to? */
+async function allowAdmits(identityPath: string, allow: readonly string[]): Promise<boolean> {
+  for (const entry of allow) {
+    if (entry.startsWith('/')) {
+      if (entry === identityPath) return true;
+    } else if (await GroupApi.isMember(identityPath, entry)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * ⭐⭐ The one read rule (D3). The settings' branch first (so loading the
+ * settings cannot recurse), then the system, then the mode; a private path
+ * admits its holder, an allow entry, and — for a home — an inspecting seat.
+ * ⭐ **A home is its member's alone:** under `/home/<key>` the holder is the
+ * member and title (`canAtPath`) is never asked, so the `/home` root's
+ * holder reads nothing inside a home.
+ */
+async function mayReadImpl(path: string): Promise<boolean> {
+  if (path === READERS_BRANCH || path.startsWith(`${READERS_BRANCH}/`)) return true;
+  if (ExecutionContextApi.actingSystem() !== null) return true;
+  const readers = await readersOfImpl(path);
+  if (readers.mode === 'public') return true;
+  const actor = ExecutionContextApi.getActor();
+  if (!(actor instanceof Stuff)) return false;
+  const id = actor.getIdentityPath();
+  if (!id) return false;
+  const home = homeKeyOf(path);
+  if (home !== null) {
+    if (isHomeMember(id, home)) return true;
+  } else if (readers.holder !== null && (await holderReads(actor, id, readers.holder))) {
+    return true;
+  }
+  if (await allowAdmits(id, readers.allow)) return true;
+  // ⭐ The inspection leg (D12): a seat inspecting this home, asked only
+  // once every other leg has failed — a member's own reads and public reads
+  // never touch moderation.
+  return home !== null && (await ModerationApi.inspecting(home));
+}
+
+/**
+ * Who holds `path`, computed when its readers are set (D2): at or under
+ * `/home/<key>` that member; else the nearest ancestor that is an
+ * organization's own path; else the title (`ParcelApi.ownerOf`).
+ */
+async function holderAt(path: string): Promise<ParcelOwner | null> {
+  const home = homeKeyOf(path);
+  if (home !== null) return { kind: 'player', templatePath: `/home/${home}` };
+  for (let at = path; at.length > 1; at = at.slice(0, at.lastIndexOf('/')) || '/') {
+    if ((await Template.findByPath(at)) === null) continue;
+    if (MixinApi.hasMixin(await StuffApi.classForRef(at), Mixins.Organization)) {
+      return { kind: 'organization', templatePath: at };
+    }
+  }
+  return ParcelApi.ownerOf(path);
+}
+
+/**
+ * Who holds `path` — or, when the lookup itself fails (a row whose class
+ * will not resolve, a title read that throws), the asker's plain refusal:
+ * a path whose holder cannot be found is held by nobody they can show. The
+ * failure is the code's, so it goes to the diagnostics store, never
+ * swallowed (P3).
+ */
+async function holderOrRefusal(path: string): Promise<ParcelOwner | null | Refusal> {
+  try {
+    return await holderAt(path);
+  } catch (err) {
+    await DiagnosticApi.record({
+      path: null,
+      severity: 'error',
+      message: `AccessApi.setReaders: the holder of ${path} could not be found: ${err instanceof Error ? err.message : String(err)}`,
+      stack: err instanceof Error ? (err.stack ?? null) : null,
+    });
+    return new Refusal('title-not-held', { path });
+  }
+}
+
+/**
+ * May `actor` set the readers `holder` holds (D2)? The member (for a home,
+ * nobody else); an organization's proprietor; a group's owner or admins; a
+ * player who holds it. No wizard leg, and no leg for the `/home` root.
+ */
+async function maySetReaders(actor: Stuff, identityPath: string, holder: ParcelOwner | null): Promise<boolean> {
+  if (holder === null) return false;
+  if (holder.kind === 'player') return ownsAsPlayer(identityPath, holder);
+  if (holder.kind === 'organization') {
+    const org = await organizationAt(holder.templatePath);
+    return org !== null && (await org.hasProprietor(actor));
+  }
+  const ref = await ParcelApi.resolveOwnerRef(holder);
+  if (ref === null) return false;
+  const role = await GroupApi.roleOf(identityPath, ref);
+  return role === 'owner' || role === 'admin';
+}
+
+/** A managed group by name, as its ref — or null. */
+async function groupRefNamed(word: string): Promise<string | null> {
+  const group = await (await GroupApi.registry()).managed().findByName(word);
+  return group?._id ? `managed:${group._id}` : null;
+}
+
+/**
+ * What `--allow <word>` stores (D2): a person in the world, by their identity
+ * path; else a group by name, by its ref; else null (nobody by that name).
+ */
+async function allowEntryFor(word: string): Promise<string | null> {
+  const person = PlayerApi.findAvatarByName(word);
+  const id = person?.getIdentityPath();
+  if (id) return id;
+  return groupRefNamed(word);
+}
+
+/**
+ * The index of the `allow` entry whose name answers `word` (D2, the
+ * `Group.memberByName` precedent): a person in the world, a group by name,
+ * or an absent person by their last recorded name — so an absent person can
+ * still be taken off. -1 when nothing answers.
+ */
+async function deniedIndex(allow: readonly string[], word: string): Promise<number> {
+  const online = PlayerApi.findAvatarByName(word)?.getIdentityPath();
+  if (online && allow.includes(online)) return allow.indexOf(online);
+  const group = await groupRefNamed(word);
+  if (group !== null && allow.includes(group)) return allow.indexOf(group);
+  // An absent person by their last recorded name, through the one rule (D-C5 rule 6).
+  const entries: Array<{ value: number; keywords: string[]; title: string }> = [];
+  for (let i = 0; i < allow.length; i++) {
+    const entry = allow[i]!;
+    if (!PlayerApi.isAvatarIdentityPath(entry)) continue;
+    const name = await PlayerApi.storedNameOf(leafOf(entry));
+    if (name !== null) entries.push({ value: i, keywords: [name.toLowerCase()], title: name });
+  }
+  const answer = GrammarApi.nameAmong(word.trim(), entries);
+  return answer.kind === 'one' ? answer.one : -1;
+}
+
+/** What a setting change did: the readers after it, and the entries its allow and deny named. */
+interface ReadersSet {
+  rule: ReadersRule;
+  /** What the path followed once an `inherit` cleared its own setting; null without one. */
+  followed: ReadersRule | null;
+  allowed: string | null;
+  denied: string | null;
+}
+
+/**
+ * ⭐ Set a path's readers (D2). Whoever is acting is the setter; only the
+ * holder may. A world refusal is ANSWERED (the caller words it), a path that
+ * is not one is thrown. `inherit` beside another change clears the folder's
+ * own setting first, then files the rest over what it now follows (D42).
+ */
+async function setReadersImpl(rawPath: string, change: ReadersChange): Promise<ReadersSet | Refusal> {
+  const path = normalBranch(rawPath, 'setReaders');
+  // Nobody holds the root of the tree, nor `/home` above every home: their
+  // readers are nobody's to set (D89) — a setting there would open homes.
+  if (path === '/' || path === '/home') return new Refusal('title-not-held', { path });
+  const reg = lookupRegistry();
+  if (!reg) throw new Error('AccessApi.setReaders: the access registry is not standing');
+  const actor = ExecutionContextApi.getActor();
+  const id = actor instanceof Stuff ? actor.getIdentityPath() : null;
+  const holder = await holderOrRefusal(path);
+  if (holder instanceof Refusal) return holder;
+  if (!(actor instanceof Stuff) || !id || !(await maySetReaders(actor, id, holder))) {
+    return new Refusal('title-not-held', { path });
+  }
+  let followed: ReadersRule | null = null;
+  if (change.inherit === true) {
+    await reg.storeReadersSetting(path, null);
+    followed = await readersOfImpl(path);
+    if (change.mode === undefined && change.allow === undefined && change.deny === undefined) {
+      return { rule: followed, followed, allowed: null, denied: null };
+    }
+  }
+  // A folder's first setting starts from what it followed, so allowing one
+  // more reader keeps the ones its parent already let in.
+  const current = await readersOfImpl(path);
+  const mode = change.mode ?? current.mode;
+  const allow = [...current.allow];
+  let allowed: string | null = null;
+  let denied: string | null = null;
+  if (change.allow !== undefined) {
+    if (mode === 'public') return new Refusal('readers-already-public', { path });
+    allowed = await allowEntryFor(change.allow);
+    if (allowed === null) return new Refusal('readers-nobody-named', { name: change.allow });
+    if (!allow.includes(allowed)) allow.push(allowed);
+  }
+  if (change.deny !== undefined) {
+    const at = await deniedIndex(allow, change.deny);
+    if (at < 0) return new Refusal('readers-nobody-named', { name: change.deny });
+    denied = allow[at]!;
+    allow.splice(at, 1);
+  }
+  await reg.storeReadersSetting(path, { mode, allow, holder });
+  return { rule: await readersOfImpl(path), followed, allowed, denied };
+}
+
+/**
+ * A branch of the tree as typed, without its trailing slash — or a thrown
+ * defect: the command layer resolves a relative path before it asks (D40).
+ */
+function normalBranch(rawPath: string, act: string): string {
+  if (!rawPath.startsWith('/')) {
+    throw new TypeError(`AccessApi.${act}: '${rawPath}' is not a branch of the tree`);
+  }
+  return rawPath.length > 1 ? rawPath.replace(/\/+$/, '') || '/' : rawPath;
+}
+
+/* ───────────────── readers, by name (privacy-holes W2) ───────────────── */
+
+/** A person by identity path: their body's name when here, else their last record's; null for neither. */
+async function personNamed(identityPath: string): Promise<string | null> {
+  const key = leafOf(identityPath);
+  const here = PlayerApi.findAvatarByPlayerId(key);
+  if (here) return here.getName() || here.getPresentation();
+  return PlayerApi.storedNameOf(key);
+}
+
+/** A group by its ref: a managed group's own name, else null. */
+async function groupNamed(ref: string): Promise<string | null> {
+  const { source, id } = GroupApi.parseRef(ref);
+  if (source !== 'managed') return null;
+  const group = await Group.findById<Group>(id);
+  return group?.name || null;
+}
+
+/** One allow entry by name — a person's or a group's; `someone` for one whose record is gone (D43). */
+async function entryNamed(entry: string): Promise<string> {
+  const name = entry.startsWith('/') ? await personNamed(entry) : await groupNamed(entry);
+  return name ?? 'someone';
+}
+
+/** Who holds the path, as the asker is told: themselves, or the holder by kind and name (D43). */
+async function holderTold(holder: ParcelOwner | null): Promise<ReadersTold['holder']> {
+  if (holder === null) return null;
+  if (holder.kind === 'player') {
+    const actor = ExecutionContextApi.getActor();
+    const id = actor instanceof Stuff ? actor.getIdentityPath() : null;
+    if (id && ownsAsPlayer(id, holder)) return { kind: 'you', name: '' };
+    // ⭐ A home's holder is never named to anyone else (D97): the answer
+    // would map a home's key to a person. A player holding title elsewhere
+    // (the identity-path form) is named, as a title holder is.
+    if (homeKeyOf(holder.templatePath) !== null) return { kind: 'person', name: 'its member' };
+    return { kind: 'person', name: (await personNamed(holder.templatePath)) ?? 'someone' };
+  }
+  if (holder.kind === 'organization') {
+    const org = await organizationAt(holder.templatePath);
+    return { kind: 'organization', name: org === null ? holder.templatePath : org.getName() || org.getPresentation() };
+  }
+  const ref = holder.ref ?? (await ParcelApi.resolveOwnerRef(holder));
+  const name = (ref !== null ? await groupNamed(ref) : null) ?? holder.name ?? '';
+  return { kind: 'group', name: name || 'its group' };
+}
+
+/** The folder a path's readers come from once its own setting is gone: its nearest setting, else its home, else its parent. */
+function followedBy(path: string, from: string | null): string {
+  if (from !== null) return from;
+  const home = homeKeyOf(path);
+  if (home !== null) return `/home/${home}`;
+  return path.slice(0, path.lastIndexOf('/')) || '/';
+}
+
+/** Put a rule's answer into names, for whoever is asking. */
+async function toldOf(
+  path: string,
+  rule: ReadersRule,
+  followed: ReadersRule | null,
+  allowed: string | null,
+  denied: string | null,
+): Promise<ReadersAnswer> {
+  return {
+    ...rule,
+    told: {
+      holder: await holderTold(rule.holder),
+      allowed: await Promise.all(rule.allow.map(entryNamed)),
+      followed: followed === null ? null : { folder: followedBy(path, followed.from), mode: followed.mode },
+      allowedName: allowed === null ? null : await entryNamed(allowed),
+      deniedName: denied === null ? null : await entryNamed(denied),
+    },
+  };
+}
+
 function lookupRegistry(): AccessRegistry | null {
   if (registryRef) return registryRef;
   const reg = StuffApi.findByTemplatePath<AccessRegistry>(REGISTRY_PATH);
@@ -105,6 +485,57 @@ export class AccessLogic extends ApiLogic {
       message: `${act}: ${by} claimed to act for ${nameFor(claimed)}`,
     }).catch(() => undefined);
     throw new Refusal('not-acting-for', { claimed });
+  }
+
+  /** See {@link AccessApi.isReader}. */
+  @CallSecurity(AccessApiCallers)
+  public isReader(owners: readonly string[]): boolean {
+    return isReaderOf(owners);
+  }
+
+  /** See {@link AccessApi.requireReader}. */
+  @CallSecurity(AccessApiCallers)
+  public requireReader(owners: readonly string[], reason: string, facts: RefusalFacts = {}): void {
+    if (!isReaderOf(owners)) throw new Refusal(reason, facts);
+  }
+
+  /** See {@link AccessApi.requireShown}. */
+  @CallSecurity(AccessApiCallers)
+  public requireShown(subject: string, kind: PrivacyKind): void {
+    if (isReaderOf([subject])) return;
+    const live = StuffApi.findByIdentityPath(subject)[0];
+    if (live === undefined) {
+      // A player away: no live setting to ask, so only they and the system read.
+      if (PlayerApi.isAvatarIdentityPath(subject)) throw new Refusal('standing-not-yours', {});
+      return;
+    }
+    if (live.getPlayerId() === null) return;
+    if (MixinApi.isPrivacy(live) && live.showsTo(kind)) return;
+    throw new Refusal(`${kind}-kept-private`, { subject: live.getPresentation() });
+  }
+
+  /**
+   * See {@link AccessApi.readersOf}. With no registry standing (early boot,
+   * a unit test) no setting is known and every path answers its default.
+   */
+  @CallSecurity(AccessApiCallers)
+  public async readersOf(path: string): Promise<ReadersAnswer> {
+    const branch = normalBranch(path, 'readersOf');
+    return toldOf(branch, await readersOfImpl(branch), null, null, null);
+  }
+
+  /** See {@link AccessApi.setReaders}. */
+  @CallSecurity(AccessApiCallers)
+  public async setReaders(path: string, change: ReadersChange): Promise<ReadersAnswer | Refusal> {
+    const set = await setReadersImpl(path, change);
+    if (set instanceof Refusal) return set;
+    return toldOf(normalBranch(path, 'setReaders'), set.rule, set.followed, set.allowed, set.denied);
+  }
+
+  /** See {@link AccessApi.mayRead}. */
+  @CallSecurity(AccessApiCallers)
+  public async mayRead(path: string): Promise<boolean> {
+    return mayReadImpl(path);
   }
 
   /** See {@link AccessApi.can}. */

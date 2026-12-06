@@ -37,6 +37,7 @@ import type { Stuff } from "../../stuff/Stuff";
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import {
@@ -170,10 +171,10 @@ describe("the Arrival Note and the standing facility", () => {
     const coin = newbie.getContents().filter((c) => c instanceof Coin);
     expect(coin.length).toBeGreaterThan(0);
     const treasury = await BankingApi.treasuryAccountId(BankingApi.compactCurrency());
-    expect(BankingApi.balanceOf(treasury).minor).toBe(198000);
+    expect(asSystem(() => BankingApi.balanceOf(treasury)).minor).toBe(198000);
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supply0 + 200000);
     // The row.
-    const row = await ContractApi.contractById(issued.contractId);
+    const row = await asSystem(() => ContractApi.contractById(issued.contractId));
     expect(row?.kind).toBe("note");
     expect(row?.issuer).toEqual({ kind: "player", templatePath: NEWCOMER });
     expect(row?.holder).toEqual({ kind: "organization", templatePath: "/compact/treasury" });
@@ -182,7 +183,7 @@ describe("the Arrival Note and the standing facility", () => {
     expect(row?.owedMinor).toBe(2000);
     // The paper, in the member's own record store, in words with NO digits
     // in the face (the no-gauge rule), and no recourse.
-    const paper = await DocumentApi.read("/home/newbie/papers/arrival-note");
+    const paper = await as(newbie, () => DocumentApi.read("/home/newbie/papers/arrival-note")); // the member reads their own (privacy-holes D3)
     expect(paper?.kind).toBe("instrument");
     expect(paper?.owner).toBe("/home/newbie");
     const face = String((paper?.data as { face?: string }).face);
@@ -191,7 +192,7 @@ describe("the Arrival Note and the standing facility", () => {
     expect(face).toMatch(/Recourse: none beyond the security/);
     expect(face).toMatch(/No labor is ever owed/);
     // …and `wallet`'s line.
-    const lines = await ContractApi.instrumentsOf(NEWCOMER);
+    const lines = await asSystem(() => ContractApi.instrumentsOf(NEWCOMER));
     expect(lines.map((l) => l.words)).toEqual([
       "You hold an Arrival Note for twenty zorkmids, at no interest, to the Treasury.",
     ]);
@@ -206,15 +207,72 @@ describe("the Arrival Note and the standing facility", () => {
     if (!issued.ok) throw new Error("no note");
     const discharged = await ContractApi.onWageLanded(NEWCOMER);
     expect(discharged).toEqual([issued.contractId]);
-    const row = await ContractApi.contractById(issued.contractId);
+    const row = await asSystem(() => ContractApi.contractById(issued.contractId));
     expect(row?.state).toBe("settled");
     expect(row?.owedMinor).toBe(0);
-    expect((await ContractApi.eventsFor(issued.contractId)).map((e) => e.event)).toEqual(["advanced", "discharged"]);
-    const paper = await DocumentApi.read("/home/newbie/papers/arrival-note");
+    expect((await asSystem(() => ContractApi.eventsFor(issued.contractId))).map((e) => e.event)).toEqual(["advanced", "discharged"]);
+    const paper = await as(newbie, () => DocumentApi.read("/home/newbie/papers/arrival-note")); // the member reads their own (privacy-holes D3)
     expect(String((paper?.data as { history?: string[] }).history?.[0])).toMatch(/Discharged: the first wage was earned/);
-    expect(await ContractApi.instrumentsOf(NEWCOMER)).toEqual([]);
+    expect(await asSystem(() => ContractApi.instrumentsOf(NEWCOMER))).toEqual([]);
     // A second wage discharges nothing.
     expect(await ContractApi.onWageLanded(NEWCOMER)).toEqual([]);
+  });
+
+  it("⭐ a recovered note reads the member's balance as the world, inside another's command (privacy-holes W4)", async () => {
+    const newbie = makeStuffAtPath(() => new Hands(), NEWCOMER);
+    const stranger = makeStuffAtPath(() => new Hands(), "/platform/agent/Avatar/stranger");
+    const card = makeStuffAtPath(() => new PaymentCard(), `${NEWCOMER}/card`);
+    ContainmentApi.move(card as never, newbie as never);
+    const acct = await as(newbie, () => BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency()));
+    await BankingApi.mint(acct, zm(500), "harness");
+    const issued = await as(newbie, () => ContractApi.issueNote(NEWCOMER));
+    if (!issued.ok) throw new Error("no note");
+    // The stranger may not read the member's balance themselves…
+    await expect(as(stranger, async () => BankingApi.balanceOf(acct))).rejects.toMatchObject({
+      reason: "accounts-not-yours",
+    });
+    // …but the recovery inside the stranger's command reads it as the
+    // world, and takes what the balance holds toward the note.
+    expect(await as(stranger, () => ContractApi.recoverNote(NEWCOMER))).toBe(500);
+    expect(asSystem(() => BankingApi.balanceOf(acct)).minor).toBe(0);
+  });
+
+  it("⭐ an append inside ANOTHER party's command reads the paper as the world and keeps its history (privacy-holes W1)", async () => {
+    const newbie = makeStuffAtPath(() => new Hands(), NEWCOMER);
+    const stranger = makeStuffAtPath(() => new Hands(), "/platform/agent/Avatar/stranger");
+    const issued = await as(newbie, () => ContractApi.issueNote(NEWCOMER));
+    if (!issued.ok) throw new Error("no note");
+    // The stranger may not read the member's papers themselves…
+    await expect(as(stranger, () => DocumentApi.read("/home/newbie/papers/arrival-note"))).rejects.toMatchObject({
+      reason: "document-read-denied",
+    });
+    // …but the machine appending to them inside the stranger's command does,
+    // as the world, and the discharge line lands on the member's paper.
+    const original = DocumentApi.read.bind(DocumentApi);
+    const systems: Array<string | null> = [];
+    const spied = vi.spyOn(DocumentApi, "read").mockImplementation(async (path: string) => {
+      systems.push(ExecutionContextApi.actingSystem());
+      return original(path);
+    });
+    expect(await as(stranger, () => ContractApi.onWageLanded(NEWCOMER))).toEqual([issued.contractId]);
+    spied.mockRestore();
+    expect(systems).toContain("papers");
+    const paper = await as(newbie, () => DocumentApi.read("/home/newbie/papers/arrival-note"));
+    expect(String((paper?.data as { history?: string[] }).history?.[0])).toMatch(/Discharged: the first wage was earned/);
+  });
+
+  it("⭐ a paper that cannot be read is never rewritten without its history — the failure is thrown (D96)", async () => {
+    const newbie = makeStuffAtPath(() => new Hands(), NEWCOMER);
+    const issued = await as(newbie, () => ContractApi.issueNote(NEWCOMER));
+    if (!issued.ok) throw new Error("no note");
+    const before = await as(newbie, () => DocumentApi.read("/home/newbie/papers/arrival-note"));
+    vi.spyOn(DocumentApi, "read").mockRejectedValue(new Error("the store is down"));
+    const saved = vi.spyOn(DocumentApi, "saveInstrument");
+    await expect(as(newbie, () => ContractApi.onWageLanded(NEWCOMER))).rejects.toThrow(/the store is down/);
+    expect(saved).not.toHaveBeenCalled();
+    vi.mocked(DocumentApi.read).mockRestore();
+    const after = await as(newbie, () => DocumentApi.read("/home/newbie/papers/arrival-note"));
+    expect(after?.data).toEqual(before?.data);
   });
 
   it("the lazy discharge: past the Schedule's game-days active, the note is forgiven on any read", async () => {
@@ -222,10 +280,10 @@ describe("the Arrival Note and the standing facility", () => {
     const issued = await as(newbie, () => ContractApi.issueNote(NEWCOMER));
     if (!issued.ok) throw new Error("no note");
     gameNow += 29 * GAME_DAY_S;
-    expect((await ContractApi.instrumentsOf(NEWCOMER)).length).toBe(1);
+    expect((await asSystem(() => ContractApi.instrumentsOf(NEWCOMER))).length).toBe(1);
     gameNow += 2 * GAME_DAY_S;
-    expect(await ContractApi.instrumentsOf(NEWCOMER)).toEqual([]);
-    expect((await ContractApi.contractById(issued.contractId))?.state).toBe("settled");
+    expect(await asSystem(() => ContractApi.instrumentsOf(NEWCOMER))).toEqual([]);
+    expect((await asSystem(() => ContractApi.contractById(issued.contractId)))?.state).toBe("settled");
   });
 
   it("⭐ the standing facility: a business's first account is funded by a 0% loan from the treasury, once", async () => {
@@ -234,19 +292,19 @@ describe("the Arrival Note and the standing facility", () => {
     const supply0 = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
     const account = await EmploymentApi.operatingAccountOf(shop);
     // In hundredths: the dials say 500 and 1000 zorkmids (D14).
-    expect(BankingApi.balanceOf(account).minor).toBe(50000);
+    expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(50000);
     // Supply: the perpetual bought 2000; the advance moved 500 of it.
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supply0 + 200000);
     const treasury = await BankingApi.treasuryAccountId(BankingApi.compactCurrency());
-    expect(BankingApi.balanceOf(treasury).minor).toBe(150000);
-    const rows = await BankingApi.entriesFor(account);
+    expect(asSystem(() => BankingApi.balanceOf(treasury)).minor).toBe(150000);
+    const rows = await asSystem(() => BankingApi.entriesFor(account));
     expect(rows.find((r) => r.kind === "advance")?.category).toBe("advance");
-    const lines = await ContractApi.instrumentsOf(SHOP);
+    const lines = await asSystem(() => ContractApi.instrumentsOf(SHOP));
     expect(lines).toHaveLength(1);
     expect(lines[0]?.words).toMatch(/You owe the Treasury five hundred zorkmids at no interest \(the Treasury's opening advance\)/);
     // A second touch of the account advances nothing more.
     await EmploymentApi.operatingAccountOf(shop);
-    expect(BankingApi.balanceOf(account).minor).toBe(50000);
+    expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(50000);
     // The treasury's book reads it.
     const paper = await ContractApi.treasuryPaper(BankingApi.compactCurrency());
     expect(paper.openingAdvancesOwed).toBe(50000);
@@ -257,7 +315,7 @@ describe("the Arrival Note and the standing facility", () => {
     const sale: Charge = { amount: zm(10000), reason: "a sale", presented: true, payeeAccountId: account, category: "sales" };
     await as(patron, () => BankingApi.settle(sale, { kind: "credential" }));
     // The reserve's minimum share (a tenth) came back to the treasury.
-    expect(BankingApi.balanceOf(treasury).minor).toBe(151000);
+    expect(asSystem(() => BankingApi.balanceOf(treasury)).minor).toBe(151000);
     expect((await ContractApi.treasuryPaper(BankingApi.compactCurrency())).openingAdvancesOwed).toBe(49000);
   });
 
@@ -269,8 +327,8 @@ describe("the Arrival Note and the standing facility", () => {
       EmploymentApi.operatingAccountOf(shop),
       EmploymentApi.operatingAccountOf(shop),
     ]);
-    expect(BankingApi.balanceOf(account!).minor).toBe(50000);
-    expect(await ContractApi.instrumentsOf(SHOP)).toHaveLength(1);
+    expect(asSystem(() => BankingApi.balanceOf(account!)).minor).toBe(50000);
+    expect(await asSystem(() => ContractApi.instrumentsOf(SHOP))).toHaveLength(1);
   });
 
   it("⭐ a wage the house cannot cover is REFUSED onto the book with the worker as creditor; the next settlement pays arrears first", async () => {
@@ -286,7 +344,7 @@ describe("the Arrival Note and the standing facility", () => {
     if (refused.ok) return;
     expect(refused.reason).toBe("insufficient-funds");
     expect(refused.detail).toMatch(/one repaid inventory loans? (is|are) required; you have zero/);
-    expect(BankingApi.balanceOf(account).minor).toBe(12);
+    expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(12);
     expect(shop.getPayrollArrears()).toEqual([{ workerKey, amountMinor: 20, at: gameNow }]);
     // The house earns; the next wage pays the arrear FIRST.
     await BankingApi.mint(account, zm(40), "harness");
@@ -294,7 +352,7 @@ describe("the Arrival Note and the standing facility", () => {
     expect(paid.ok).toBe(true);
     if (paid.ok) expect(paid.paidMinor).toBe(30);
     expect(shop.getPayrollArrears()).toEqual([]);
-    expect(BankingApi.balanceOf(account).minor).toBe(22);
+    expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(22);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).overdraft).toBe(0);
   });
 
@@ -375,8 +433,8 @@ describe("the Arrival Note and the standing facility", () => {
     if (!paid.ok) return;
     expect(paid.drewMinor).toBe(15);
     expect(paid.paidMinor).toBe(20);
-    expect(BankingApi.balanceOf(account).minor).toBe(0);
-    const loans = (await ContractApi.instrumentsOf(SHOP)).filter((l) => l.role === "owes");
+    expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(0);
+    const loans = (await asSystem(() => ContractApi.instrumentsOf(SHOP))).filter((l) => l.role === "owes");
     expect(loans).toHaveLength(1);
     expect(loans[0]?.rung).toBe(2);
     expect(col("bank_ledger").size).toBeGreaterThan(0);

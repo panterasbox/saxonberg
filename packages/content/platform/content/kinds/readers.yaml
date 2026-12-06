@@ -1,0 +1,14 @@
+# Who may read a branch (privacy-holes D2): one document per folder that has
+# its own setting, at `/platform/readers<path>` — filed OUTSIDE the branch it
+# governs (the berth roll's reason: a branch's own writers include its staff,
+# and only the title holder sets its readers), so `ls` of the branch never
+# shows it. `mode` is private or public; `allow` the identity paths and group
+# refs admitted beside the holder; `holder` who held the path when it was set.
+# Written only by its transport, whose one caller is the access registry.
+title: Readers
+traits:
+  filed: readers
+fields:
+  mode: { type: string, required: true }
+  allow: { type: list, required: true }
+  holder: { type: any }

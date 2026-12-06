@@ -19,6 +19,7 @@ import type { Stuff } from "../../stuff/Stuff";
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../security/__tests__/test-setup";
 import {
   installBankingHarness,
@@ -114,8 +115,8 @@ describe("Transfer — identity-addressed, own-account only", () => {
     await asOwner(alice, () =>
       BankingApi.transfer(aliceId, bobId, Money.of(200, BankingApi.compactCurrency()))
     );
-    expect(BankingApi.balanceOf(aliceId).minor).toBe(300);
-    expect(BankingApi.balanceOf(bobId).minor).toBe(200);
+    expect(asSystem(() => BankingApi.balanceOf(aliceId)).minor).toBe(300);
+    expect(asSystem(() => BankingApi.balanceOf(bobId)).minor).toBe(200);
   });
 
   it("refuses to transfer from an account you don't own", async () => {
@@ -133,6 +134,6 @@ describe("Transfer — identity-addressed, own-account only", () => {
     await expect(
       asOwner(bob, () => BankingApi.transfer(aliceId, bobId, Money.of(100, BankingApi.compactCurrency())))
     ).rejects.toThrow(/isn't your account/);
-    expect(BankingApi.balanceOf(aliceId).minor).toBe(500);
+    expect(asSystem(() => BankingApi.balanceOf(aliceId)).minor).toBe(500);
   });
 });

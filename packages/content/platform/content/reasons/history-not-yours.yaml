@@ -1,0 +1,4 @@
+# A player's transcript rows refused (privacy-holes D6): the transcript is
+# private unless presented. An authored character's is public. Never names
+# whose history it is.
+says: "You may read only your own history."

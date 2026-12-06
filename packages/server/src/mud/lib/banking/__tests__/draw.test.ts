@@ -15,6 +15,7 @@ import { Idea } from "../../stuff/Idea";
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../security/__tests__/test-setup";
 import {
   installBankingHarness,
@@ -52,9 +53,9 @@ describe("BankingApi.payDraw", () => {
     expect(
       await BankingApi.payDraw(BIZ_ACCT, DAVE, Money.of(200, BankingApi.compactCurrency())),
     ).toEqual({ ok: true });
-    expect(BankingApi.balanceOf(BIZ_ACCT).minor).toBe(300);
-    expect(BankingApi.balanceOf(primary).minor).toBe(200);
-    const rows = await BankingApi.entriesFor(primary);
+    expect(asSystem(() => BankingApi.balanceOf(BIZ_ACCT)).minor).toBe(300);
+    expect(asSystem(() => BankingApi.balanceOf(primary)).minor).toBe(200);
+    const rows = await asSystem(() => BankingApi.entriesFor(primary));
     const draw = rows.find((r) => r.kind === "draw");
     expect(draw).toBeDefined();
     expect(draw?.category).toBe("draw");
@@ -73,7 +74,7 @@ describe("BankingApi.payDraw", () => {
     expect(
       await BankingApi.payDraw(BIZ_ACCT, DAVE, Money.of(51, BankingApi.compactCurrency())),
     ).toEqual({ ok: false, reason: "business-short" });
-    expect(BankingApi.balanceOf(BIZ_ACCT).minor).toBe(50);
+    expect(asSystem(() => BankingApi.balanceOf(BIZ_ACCT)).minor).toBe(50);
   });
 
   it("refuses when the proprietor has no account", async () => {
@@ -81,7 +82,7 @@ describe("BankingApi.payDraw", () => {
     expect(
       await BankingApi.payDraw(BIZ_ACCT, "/platform/agent/Avatar/nobody", Money.of(10, BankingApi.compactCurrency())),
     ).toEqual({ ok: false, reason: "no-account" });
-    expect(BankingApi.balanceOf(BIZ_ACCT).minor).toBe(500);
+    expect(asSystem(() => BankingApi.balanceOf(BIZ_ACCT)).minor).toBe(500);
   });
 
   it("⭐ payWage is solvency-checked like payDraw (economic bootstrap D3 — the asymmetry is gone)", async () => {
@@ -94,7 +95,7 @@ describe("BankingApi.payDraw", () => {
     await expect(
       BankingApi.payWage(BIZ_ACCT, worker, Money.of(75, BankingApi.compactCurrency())),
     ).rejects.toThrow(/holds less than/);
-    expect(BankingApi.balanceOf(BIZ_ACCT).minor).toBe(0);
-    expect(BankingApi.balanceOf(workerAcct).minor).toBe(0);
+    expect(asSystem(() => BankingApi.balanceOf(BIZ_ACCT)).minor).toBe(0);
+    expect(asSystem(() => BankingApi.balanceOf(workerAcct)).minor).toBe(0);
   });
 });

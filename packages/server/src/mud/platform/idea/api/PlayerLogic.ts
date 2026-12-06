@@ -34,6 +34,7 @@ import type { ParcelOwner } from '../../../lib/parcel/ParcelRecord';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Container } from '../../../lib/spatial/Container';
 import type { Containable } from '../../../lib/spatial/Containable';
+import { AccessApi } from '../../../api/access';
 
 /** The state's own organization — where an estate passes with nobody to pass it to. */
 const TREASURY_PATH = '/compact/treasury';
@@ -471,7 +472,9 @@ export class PlayerLogic extends ApiLogic {
       // (6) The balance: to the treasury, and either straight on to the heir
       // or held as unclaimed property — a claim the state cannot refuse.
       const primary = await BankingApi.primaryAccountIdOf(identityPath);
-      const balance = primary ? BankingApi.balanceOf(primary).minor : 0;
+      // ⭐ The estate reads the absent member's balance (privacy-holes W4),
+      // inside whoever's command found them escheatable: only the figure leaves.
+      const balance = primary ? AccessApi.asWorld('estate', () => BankingApi.balanceOf(primary).minor) : 0;
       if (primary && balance > 0) {
         await BankingApi.escheat(primary, Money.of(balance, currency), 'escheat', 'escheat: the estate passed');
         passed += balance;

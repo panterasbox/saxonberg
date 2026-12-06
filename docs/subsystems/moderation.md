@@ -155,6 +155,7 @@ appoint`, `job apply`), never deeper than `verb subcommand target`.
 | `mod mute \| ban … --propose <d>` | the hold as ever, **and** a case asking the court to make it a sentence of `<d>` (or `permanent`) — § The court. Not on `mod eject` (an eject lasts no time) |
 | `mod ban [who]` | `--character` (default) · `--account` · `--network` (two at once refused, `moderation-flags-conflict`); `ModerationApi.evidence` says whether the ban asks for a yes (`confirm` — an account or network ban; `--yes` skips); otherwise it lands at once with the evidence printed |
 | `mod delete <#>` | retracts a line everywhere it was delivered (below) |
+| `mod inspect <who> "<cause>"` | opens one member's **home** to the seat's organization, with a cause, for a time (`--for`, `--report`, `--rule`; `--entry <#> --lift`) — § Homes |
 | `mod` / `mod queue` | the queue in reach |
 | `mod entry <#>` | one entry, with its evidence; `--release` runs automod's held line |
 | `mod dismiss <#>` | closes a report or flag without an act; `--false-positive` |
@@ -175,6 +176,68 @@ release is `--release` on it, not `mod release` (fishing's `release`); a dial is
 `mod dial`, not `mod tune` (the stream's `tune`). With no flat `mute` or
 `delete`, the W1/W3 renames are reverted: `chat mute`/`unmute`, `calendar
 delete`, `group delete`, `soul delete`, `wiki delete`/`undelete` as on master.
+
+## ⭐⭐ Homes — inspection with cause, and screening (privacy-holes, 2026-12)
+
+*"Someone has to make sure people aren't putting illegal content in their
+home dir."* A home is its member's alone — **no office holds a standing
+read of homes**, the executive that holds the `/home` extent included
+([access.md § Readers](./access.md)). Moderation reaches one home two ways.
+
+**`mod inspect <who> "<cause>"`** — the seventh act, `inspect`, in
+`MODERATION_ACTS`, `GRANTABLE_ACTS` and the standing set (`RESTRICTIONS`
+now means *stands*, not *restricts*); both Constabulary rows grant it.
+Everything else is `mod mute`'s path (`ModerationApi.act` → `actImpl`):
+
+- **Its node is the home**, `place:/home/<playerId>` — the realm covers it,
+  so the Constabulary's realm-wide reach admits it and a venue's seat does
+  not. `ModerationNode.label()` words a home **"a home"**, so the public log
+  never carries the member's key.
+- **Its cause is the row's `note`** — required
+  (`moderation-inspect-needs-cause`), stored, never in the public read, and
+  carried into the member's notice.
+- **Its length** is `--for` by the usual grammar, else
+  `moderation.default.inspect` (`1d`); a non-judge's act is a hold, clamped
+  to the backstop (the span shows it — *"for 2 weeks"*). Not proposable;
+  not a once-act; needs a person.
+- **Entered as its seat's organization** (`EmploymentApi.organizationLabel`):
+  the opened line, the notice and the log read *the Constabulary*.
+  ⚠ So the court's reversal rate counts an inspection under *the
+  Constabulary*, not *a constable*.
+- **Lift** is `mod inspect --entry <#> --lift` → `amend`, any seat whose
+  grant covers the act; the answer is `mod mute --entry`'s shape
+  (`reportAct`, on `ModControllerBase`).
+- **Told** at once (`noticeNow`) and at every sign-in while open
+  (`owedNotices`), by `moderation-inspected` — who, until when (*until
+  14:20*, *until tomorrow 14:20*, *until 7 Dec 14:20*, UTC), the cause and
+  the contest line. The seat hears *"Wren has been told."*
+  (`moderation-told`) or *"…will be told at their next sign-in."*
+  (`moderation-told-at-sign-in`).
+- **Contestable**: `inspect` is a hold to the court (`CourtLogic.isHold`) —
+  [court.md](./court.md).
+- **The read it opens** — `ModerationApi.inspecting(homeKey)`, gated to
+  `AccessLogic` and asked only after every other leg of `mayRead` failed:
+  true when an `inspect` sanction is active on the home's account, its node
+  is that home, and the **acting** reader holds a moderating grant in the
+  sanction's seat's organization. The home key reaches its account by a
+  live body, else `users.playerIds`, so an absent member's home reads; the
+  cache warms on use. When it ends — time, lift, verdict — `isActiveAt` is
+  false and the seat is refused again, with nothing to clear.
+- Every enforcement switch (`expressionRefusal`, the relay, the place ban,
+  the door, automod's slow hold, `enforce`) asks which act it is and passes
+  an inspection through — each pinned by a test.
+
+**Screening** — a person's own save (`by: 'save'`) into a home is offered,
+string by string, to the host's filter after it is written
+([document-store.md § The one write funnel](./document-store.md)). On a
+hit, `ModerationApi.flagHomeWrite(homeKey)` (gated to `DocumentLogic`)
+appends a `kind: 'flag'` row — subject the member, node the home, seat
+`{ automod: 'host-filter' }`, note *the host's filter matched a document
+written into their home* — **unless a host-filter flag on that home is
+still open** (one hit flags; `moderation.automod.hostFilterFlags` is not
+read). The write is never refused, its caller learns nothing, the words
+are never kept. The flag is cause for an inspection: `mod inspect <who>
+"…" --report <#>` links and clears it.
 
 ## The place ban and the door
 
@@ -238,6 +301,12 @@ queue with the court build: a challenge to an act is a case on the court's
 docket (`court`), never a queue row. `ModerationApi.file` became `report` —
 its `kind` had one value left.
 
+A queue line is `#13 · 14:05 · flag · about <who> · <whence> · no rule
+cited`. **`QueueRow.whence`** is the model's: `in <where>` for every row,
+and for a flag on a home the check that filed it — *the host filter* —
+with `about` reading *a home (Wren's)*. `ModQueueController` prints it and
+branches on nothing.
+
 ## The host's filter and automod
 
 **`HostFilter`** is the host's slur list, a file the operator points at
@@ -299,7 +368,11 @@ signed out, at `GET /api/conduct` (the front page's `?conduct` view).
 The **public log** (`GET /api/moderation/log`, `?moderation`, `conduct log`)
 shows every act and mode, its seat, node and rule — ⛔ **never the offender**,
 the reporter, a note, evidence or an address (a property test holds the
-projection). The court's outcomes are in it as `court` rows, by seat
+projection). A line is `#41 · 5 Dec · the Constabulary opened a home to
+inspection, uncited for 1 day`: **`LogRow.day`** (`5 Dec`, UTC) is worded
+by `historyImpl` and `conduct log` prints it — ⚠ since privacy-holes the
+time of day is no longer shown on **any** log row (a one-line revert if
+wanted). The court's outcomes are in it as `court` rows, by seat
 (`case 7 · rule 1 · a constable · varied`; `LogRow.court` /
 `PublicModerationRow.court = { case, outcome }`, null on every other row), and
 under it each seat's **reversal rate** — *a constable — 12 acts taken to court
@@ -351,7 +424,8 @@ is where its outcome lands. Since the court build (2026-12):
 ## Settings
 
 `moderation.realmOrganization`, `.conductPath`, `.holdBackstop`,
-`.sentenceOver`, `.citeWindow`, `.default.mute` (10m), `.default.ban` (1d),
+`.sentenceOver`, `.citeWindow`, `.default.mute` (10m), `.default.inspect`
+(1d), `.default.ban` (1d),
 `.default.network` (7d), `.report.evidenceLines`, `.automod.*` with
 `.automod.bounds`, `.twitch.modCacheS`, `.testClockOffset` — all tier B.
 
@@ -411,3 +485,8 @@ appeal from a verdict and an advisory (not binding) jury — see
   row and the mutable fold, `holdFacts`/`enterCourt`, the log's court
   outcomes and reversal rates; `conduct appeal` retired into `court
   contest`. See [court.md](./court.md).
+- **Privacy holes (2026-12, `6a8386634f..HEAD`, W3)** — `inspect`, the
+  seventh act, and `mod inspect`; `inspecting` (the read it opens) and
+  screening's `flagHomeWrite`; the home node worded *a home*;
+  `LogRow.day` (every log row now shows the day, not the time) and
+  `QueueRow.whence`; `ActDone.length`/`told`. § Homes.

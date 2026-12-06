@@ -1,0 +1,6 @@
+# `privacy <kind> contacts` (privacy-holes D8) — and `privacy status
+# contacts+` (a holding position: the requirements give no status line;
+# strangers still see that you are online).
+facts:
+  kind: text
+says: "Your {{ kind }} can now be seen only by the people in your contacts."

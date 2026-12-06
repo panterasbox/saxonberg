@@ -19,7 +19,7 @@ import { EventApi } from '../../../../api/event';
 import EventRegistry from '../../EventRegistry';
 import { StuffApi } from '../../../../api/stuff';
 import RenownStandings from '../../RenownStandings';
-import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { makeStuffAtPath, asSystem } from '../../../../lib/security/__tests__/test-setup';
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { GroupApi } from '../../../../api/group';
@@ -124,7 +124,7 @@ describe('RenownLogic reaction tap', () => {
     fireReaction();
     await flush();
 
-    const events = await RenownApi.eventsFor('/platform/agent/Avatar/author');
+    const events = await asSystem(() => RenownApi.eventsFor('/platform/agent/Avatar/author'));
     expect(events).toHaveLength(1);
     const ev = events[0]!;
     expect(ev.source).toBe('/platform/agent/Avatar/reactor');
@@ -145,14 +145,14 @@ describe('RenownLogic reaction tap', () => {
     await bootRenown();
     fireReaction();
     await flush();
-    expect(await RenownApi.eventsFor('/platform/agent/Avatar/author')).toHaveLength(1);
+    expect(await asSystem(() => RenownApi.eventsFor('/platform/agent/Avatar/author'))).toHaveLength(1);
   });
 
   it('does not log when the tap was never installed', async () => {
     // No bootRenown() — the bus has no renown subscriber.
     fireReaction();
     await flush();
-    expect(await RenownApi.eventsFor('/platform/agent/Avatar/author')).toHaveLength(0);
+    expect(await asSystem(() => RenownApi.eventsFor('/platform/agent/Avatar/author'))).toHaveLength(0);
   });
 
   it('boot self-registers the recompute schedule, once', async () => {
@@ -189,7 +189,7 @@ describe('RenownLogic reception tap (receive-side)', () => {
     received('/platform/agent/Avatar/L3', 'not-an-act'); // non-comm frame — skipped
     await flush();
 
-    const events = await RenownApi.eventsFor(SPEAKER);
+    const events = await asSystem(() => RenownApi.eventsFor(SPEAKER));
     expect(events).toHaveLength(2); // L1, L2 only
     expect(events.every((e) => e.kind === 'reception')).toBe(true);
     expect(events.map((e) => e.source).sort()).toEqual([
@@ -204,7 +204,7 @@ describe('RenownLogic reception tap (receive-side)', () => {
     await flush();
     received('/platform/agent/Avatar/L1', 'c2'); // same speaker→L1, within window
     await flush();
-    expect(await RenownApi.eventsFor(SPEAKER)).toHaveLength(1);
+    expect(await asSystem(() => RenownApi.eventsFor(SPEAKER))).toHaveLength(1);
   });
 });
 
@@ -236,9 +236,9 @@ describe('RenownLogic durable identity re-key (stuffId → templatePath)', () =>
     await flush();
 
     // Nothing banks under the ephemeral stuffId…
-    expect(await RenownApi.eventsFor(author.stuffId)).toHaveLength(0);
+    expect(await asSystem(() => RenownApi.eventsFor(author.stuffId))).toHaveLength(0);
     // …everything banks under the durable templatePath.
-    const events = await RenownApi.eventsFor('/platform/agent/Avatar/p-author');
+    const events = await asSystem(() => RenownApi.eventsFor('/platform/agent/Avatar/p-author'));
     expect(events).toHaveLength(1);
     expect(events[0]!.subject).toBe('/platform/agent/Avatar/p-author');
     expect(events[0]!.source).toBe('/platform/agent/Avatar/p-reactor');
@@ -267,6 +267,6 @@ describe('RenownLogic durable identity re-key (stuffId → templatePath)', () =>
     await flush();
 
     // Both signals land under one durable key — standing did not reset.
-    expect(await RenownApi.eventsFor('/platform/agent/Avatar/p1')).toHaveLength(2);
+    expect(await asSystem(() => RenownApi.eventsFor('/platform/agent/Avatar/p1'))).toHaveLength(2);
   });
 });

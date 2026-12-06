@@ -16,6 +16,10 @@
 # appointed with `house appoint <person> to constable at
 # /compact/constabulary`.
 #
+# ⭐ `inspect` (privacy-holes D12): both seats may open one member's home
+# to the Constabulary, with a cause, for a time — the only way anyone but
+# the member (and whom they allow) reads a home.
+#
 # Realm `ooc`: out of the fiction — moderation never feeds the world.
 class: /platform/idea/Organization
 data:
@@ -30,7 +34,7 @@ data:
       wageRate: 0
       exOfficio: true
       moderates:
-        acts: [delete, mute, eject, ban]
+        acts: [delete, mute, eject, ban, inspect]
         levels: [character, account, network]
     # ⭐ Hired from the Moderators' Guild (hiring W4, D3): five seats, and
     # only a member may be appointed — the guild's `member` seat names this
@@ -50,7 +54,7 @@ data:
         member: /stuff/idea/Organization/the-moderators-guild
       reportsTo: high-constable
       moderates:
-        acts: [delete, mute, eject, ban]
+        acts: [delete, mute, eject, ban, inspect]
         levels: [character, account, network]
   name: "the Constabulary"
   visibility: public

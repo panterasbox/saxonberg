@@ -64,7 +64,7 @@ export interface SchemaIndex {
   readonly expireAfterSeconds?: number;
   readonly partialFilterExpression?: Readonly<Record<string, unknown>>;
   /**
-   * A TEXT index — routed through `ensureTextIndex`, which drops and
+   * A TEXT index — routed through PM's `ensureIndex`, which drops and
    * recreates on a shape change. The recovery behaviour stays in PM; the
    * doc only declares which index it applies to.
    */

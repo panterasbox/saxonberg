@@ -34,6 +34,7 @@ import {
   makeStuff,
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../../../../lib/security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import {
@@ -156,12 +157,12 @@ describe("Banking controllers — verb wiring", () => {
       "bank"
     );
     // 100 one-zorkmid coins = 10000 minor (the hundredth); `withdraw 100` types zorkmids.
-    expect(BankingApi.balanceOf(accountId!).minor).toBe(10000);
+    expect(asSystem(() => BankingApi.balanceOf(accountId!)).minor).toBe(10000);
     expect(bank.getTillLiquidity().minor).toBe(10000);
 
     // withdraw the whole stack back
     await runBank({ subcommand: "withdraw", amount: "100" }, "bank");
-    expect(BankingApi.balanceOf(accountId!).minor).toBe(0);
+    expect(asSystem(() => BankingApi.balanceOf(accountId!)).minor).toBe(0);
     expect(bank.getTillLiquidity().minor).toBe(0);
   });
 

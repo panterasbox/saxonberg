@@ -399,7 +399,12 @@ export class BankingApi {
     return Money.of(minor, currency);
   }
 
-  /** The sync materialized balance of `accountId` (0 for an unknown id). */
+  /**
+   * The sync materialized balance of `accountId` (0 for an unknown id).
+   * ⚠ A person's balance answers only to that person and the system;
+   * anyone else is refused `accounts-not-yours` (privacy-holes D7). An
+   * institution's reads for anyone.
+   */
   public static balanceOf(accountId: string): Money {
     return logic().balanceOf(accountId);
   }
@@ -418,7 +423,13 @@ export class BankingApi {
     return logic().moneySupply(currency);
   }
 
-  /** Every ledger row touching `accountId` on either side — the substrate read. */
+  /**
+   * Every ledger row touching `accountId` on either side — the substrate
+   * read. ⚠ Answers only the account's owner, an organization's people
+   * for its books (`opensBooksTo`), and the system; anyone else is refused
+   * `accounts-not-yours` (privacy-holes D6). So does {@link latestDayOf}
+   * and {@link profitAndLoss}.
+   */
   public static async entriesFor(accountId: string): Promise<LedgerEntry[]> {
     return logic().entriesFor(accountId);
   }
