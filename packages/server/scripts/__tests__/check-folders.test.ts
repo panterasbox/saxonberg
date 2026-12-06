@@ -128,13 +128,13 @@ describe('lint:folders arm F — one family', () => {
 
 describe('lint:folders arm S — settings basenames', () => {
   it('a basename repeated within one pack fails; across packs it does not', () => {
-    write('platform/content/settings/world/light.yaml', 'a: 1\n');
+    write('platform/content/settings/sky/light.yaml', 'a: 1\n');
     write('platform/content/settings/body/light.yaml', 'a: 1\n');
     pack('b', '/b');
     write('b/content/settings/heat.yaml', 'a: 1\n');
     write('platform/content/settings/body/heat.yaml', 'a: 1\n');
     expect(run().settingsFindings).toEqual([
-      "platform: settings 'light' is in settings/body/light.yaml and settings/world/light.yaml",
+      "platform: settings 'light' is in settings/body/light.yaml and settings/sky/light.yaml",
     ]);
   });
 });

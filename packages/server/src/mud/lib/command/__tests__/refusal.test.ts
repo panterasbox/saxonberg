@@ -123,8 +123,8 @@ function lastEchoDispatchId(giver: TestGiver): string {
 }
 
 
-const LOCKED = '/platform/reasons/locked';
-const WENT_WRONG = '/platform/reasons/went-wrong';
+const LOCKED = '/platform/reasons/boundary/locked';
+const WENT_WRONG = '/platform/reasons/command/went-wrong';
 
 /** Stand a reason row as the installer would (parse = its validator). */
 function standRow(path: string, data: Record<string, unknown>): void {
@@ -191,7 +191,7 @@ describe('failure model W0 — reasons, the family, the envelope', () => {
     giver.envelopes.length = 0;
     giver.received.length = 0;
     vi.spyOn(PingController.prototype, 'execute').mockImplementation(async () => {
-      throw new Refusal('/platform/reasons/locked', { target: door });
+      throw new Refusal('/platform/reasons/boundary/locked', { target: door });
     });
     await TestHarnessApi.actAs(giver, () => giver.executeCommand('ping'));
     await settleUntil(() => giver.envelopes.length > 0);
@@ -248,7 +248,7 @@ describe('ReasonCatalogue — the code rule and the row', () => {
 
   it('a platform reason\'s code is its word, at any depth; a pack\'s is its path', () => {
     expect(reasons().codeOf('locked')).toBe('locked');
-    expect(reasons().codeOf('/platform/reasons/locked')).toBe('locked');
+    expect(reasons().codeOf('/platform/reasons/boundary/locked')).toBe('locked');
     expect(reasons().codeOf('/platform/reasons/boundary/locked')).toBe('locked');
     expect(reasons().codeOf('/trade/forestry/reasons/wrong-tool')).toBe('/trade/forestry/reasons/wrong-tool');
   });

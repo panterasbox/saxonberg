@@ -236,12 +236,14 @@ const told: { to: Stuff; line: string }[] = [];
 
 /** ⭐ A shipped reason row, worded as the game words it — so a test asserts the transcript's words. */
 function wordRow(code: string, facts: Readonly<Record<string, unknown>>): string {
-  const file = fileURLToPath(
-    new URL(`../../../../../../content/platform/content/reasons/${code}.yaml`, import.meta.url),
-  );
+  // A reason sits in its subsystem's folder (row-folders W3): find the shipped row by its word.
+  const dir = fileURLToPath(new URL('../../../../../../content/platform/content/reasons/', import.meta.url));
+  const rel = (readdirSync(dir, { recursive: true }) as string[]).find((r) => r === `${code}.yaml` || r.endsWith(`/${code}.yaml`));
+  if (!rel) throw new Error(`no shipped reason '${code}'`);
+  const file = `${dir}${rel}`;
   const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
   // Flattened, as a reader sees it (the row's text is markup-escaped).
-  return Mml.flatten(makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${code}`).say(facts).toString());
+  return Mml.flatten(makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${rel.slice(0, -5)}`).say(facts).toString());
 }
 
 beforeEach(() => {
@@ -773,7 +775,7 @@ describe('`job apply` — the questions, asked, and the application filed', () =
 describe("the reason rows word the transcript's lines", () => {
   it('every hiring row parses — its facts declared, its words compiling', () => {
     const dir = fileURLToPath(new URL('../../../../../../content/platform/content/reasons/', import.meta.url));
-    const files = readdirSync(dir).filter((f) => f.startsWith('hiring-'));
+    const files = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => /(^|\/)hiring-[^/]*\.yaml$/.test(f));
     expect(files.length).toBeGreaterThan(15);
     for (const f of files) {
       const data = parseYaml(readFileSync(`${dir}${f}`, 'utf8')) as Record<string, unknown>;

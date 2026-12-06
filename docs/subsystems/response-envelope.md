@@ -371,8 +371,8 @@ interface RefusedNote {
 
 and keeps the live refusal for a script (`getRefusal()`). It sends
 nothing. **The words are the reason's ROW** — a `reason` document at
-`<pack root>/reasons/<code>` (`content/reasons/locked.yaml` →
-`/platform/reasons/locked`) declaring its facts and a Liquid `says`. The
+`<pack root>/reasons/<code>` (`content/reasons/boundary/locked.yaml` →
+`/platform/reasons/boundary/locked`) declaring its facts and a Liquid `says`. The
 emit sweep (`emitDispatchResponse`, async since this build) loads the row
 on use, renders it for the facts and sends the line on the row's topic,
 before the envelope. Re-wording a refusal is an edit to one row, live with

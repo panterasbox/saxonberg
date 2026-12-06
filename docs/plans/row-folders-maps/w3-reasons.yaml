@@ -1,5 +1,5 @@
 # W3 · reasons by the subsystem that refuses (prefix, else emitter; W3 confirms each unprefixed one by grep of its emitter)
-# old path: new path (255 entries). Generated at W0 from merged master; correct in place if a later census differs.
+# old path: new path (254 entries; no-meter stays at the top: its emitter, the meter, has no reason family of three — W3). Generated at W0 from merged master; correct in place if a later census differs.
 "/platform/reasons/abstract-row": "/platform/reasons/document/abstract-row"
 "/platform/reasons/aether-asleep": "/platform/reasons/aether/aether-asleep"
 "/platform/reasons/aether-card-only": "/platform/reasons/aether/aether-card-only"
@@ -80,7 +80,7 @@
 "/platform/reasons/court-vary-needs-duration": "/platform/reasons/court/case/court-vary-needs-duration"
 "/platform/reasons/court-verdict-ticker": "/platform/reasons/court/notice/court-verdict-ticker"
 "/platform/reasons/court-verdict-word": "/platform/reasons/court/notice/court-verdict-word"
-"/platform/reasons/decayed": "/platform/reasons/decay/decayed"
+"/platform/reasons/decayed": "/platform/reasons/craft/decayed"
 "/platform/reasons/document-access-denied": "/platform/reasons/document/document-access-denied"
 "/platform/reasons/document-filed": "/platform/reasons/document/document-filed"
 "/platform/reasons/document-kind-undeclared": "/platform/reasons/document/document-kind-undeclared"
@@ -173,11 +173,10 @@
 "/platform/reasons/no-bank-here": "/platform/reasons/banking/no-bank-here"
 "/platform/reasons/no-calendar": "/platform/reasons/calendar/no-calendar"
 "/platform/reasons/no-exchange": "/platform/reasons/exchange/no-exchange"
-"/platform/reasons/no-hull-material": "/platform/reasons/holding/no-hull-material"
+"/platform/reasons/no-hull-material": "/platform/reasons/craft/no-hull-material"
 "/platform/reasons/no-issuer": "/platform/reasons/banking/no-issuer"
 "/platform/reasons/no-key": "/platform/reasons/boundary/no-key"
 "/platform/reasons/no-linked-account": "/platform/reasons/banking/no-linked-account"
-"/platform/reasons/no-meter": "/platform/reasons/holding/no-meter"
 "/platform/reasons/no-payer": "/platform/reasons/banking/no-payer"
 "/platform/reasons/no-program": "/platform/reasons/stream/no-program"
 "/platform/reasons/no-setting": "/platform/reasons/document/no-setting"
@@ -203,7 +202,7 @@
 "/platform/reasons/nothing-kept": "/platform/reasons/holding/nothing-kept"
 "/platform/reasons/nothing-to-brush": "/platform/reasons/decay/nothing-to-brush"
 "/platform/reasons/nothing-to-operate": "/platform/reasons/medicine/nothing-to-operate"
-"/platform/reasons/nothing-to-stir": "/platform/reasons/decay/nothing-to-stir"
+"/platform/reasons/nothing-to-stir": "/platform/reasons/craft/nothing-to-stir"
 "/platform/reasons/office-needs-compact-character": "/platform/reasons/compact/office-needs-compact-character"
 "/platform/reasons/parse-failed": "/platform/reasons/command/parse-failed"
 "/platform/reasons/poll-asked": "/platform/reasons/poll/poll-asked"

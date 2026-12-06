@@ -33,7 +33,7 @@ const RECIPE_KIND = { title: 'Recipe', traits: { shipped: { dir: 'recipes' }, ke
 describe('lint:document-kinds — words survive a folder', () => {
   it('a kind declared in a subsystem folder is read by its leaf', () => {
     const content = tree({
-      platform: { root: '/platform', files: { 'kinds/shell/reason.yaml': REASON_KIND, 'reasons/locked.yaml': { says: 'x' } } },
+      platform: { root: '/platform', files: { 'kinds/shell/reason.yaml': REASON_KIND, 'reasons/boundary/locked.yaml': { says: 'x' } } },
     });
     expect(checkDocumentKinds(content)).toEqual([]);
   });

@@ -129,7 +129,7 @@ people of every trade extended, which cloned into a nameless, bodiless
 `Refusal('abstract-row', { row })` right after the template loads, so
 every mint — the `clone` verb, `singleton`, `props:`/`cast:` staging,
 `wearGarments`, ship seeds, the hard-coded mints — refuses; `clone`
-words it from `reasons/abstract-row.yaml` (*"… is a kind, not a thing.
+words it from `reasons/document/abstract-row.yaml` (*"… is a kind, not a thing.
 Clone a row that extends it."*). Statically, `lint:instanceable`
 invariant 17 refuses content that names a kind to mint (a designation
 entry, a seat's kit, a stock line, a roster assignee). The flag rides
