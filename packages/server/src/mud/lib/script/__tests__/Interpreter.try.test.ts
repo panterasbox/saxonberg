@@ -157,6 +157,25 @@ describe("failure model W2 — a script stops at a refusal", () => {
     expect(scope.get("got")).toBe("locked");
   });
 
+  it("⭐ a reason filed in a subsystem folder is still caught by its bare word (row-folders D2)", async () => {
+    const reasons = CommandApi.reasons();
+    reasons.forget(["/platform/reasons/locked"]);
+    const nested = "/platform/reasons/boundary/locked";
+    reasons.remember(nested, reasons.parse({ facts: { target: "thing" }, says: "Locked: {{ target | item }}." }, nested));
+    const w = world();
+    const interp = new Interpreter(fakeGiver([OPEN, PING]), LIMITS);
+    const scope = new Scope();
+    scope.define("got", "");
+    const script = scriptOf(
+      cmd("try", blk(cmd("open", lit("north"))), lit("on"), lit("locked"), blk(cmd("set", lit("got"), v("why.reason")))),
+      cmd("ping"),
+    );
+    const result = await interp.drive(script, scope, w.dispatch, w.reschedule);
+    expect(result.aborted).toBeUndefined();
+    expect(scope.get("got")).toBe("locked");
+    reasons.forget([nested]);
+  });
+
   it("a clause that does not name the reason lets it through", async () => {
     const w = world();
     const interp = new Interpreter(fakeGiver([OPEN, PING]), LIMITS);

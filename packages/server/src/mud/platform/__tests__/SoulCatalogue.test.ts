@@ -85,6 +85,12 @@ describe('SoulCatalogue (documents-backed)', () => {
     expect(await SoulApi.resolve('broken')).toBeNull(); // malformed row skipped
   });
 
+  it('⭐ an emote filed in a folder dispatches by its verb as before (row-folders D2)', async () => {
+    docs.push(doc('/expression/emotes/face/wink', { verb: 'wink', tags: ['play'], grammar: GRAMMAR }));
+    void SoulApi.invalidateCache();
+    expect((await SoulApi.resolve('wink'))?.verb).toBe('wink');
+  });
+
   it('search finds by search term, by tag, and by verb', async () => {
     expect((await SoulApi.search('grin')).map((e) => e.verb)).toEqual(['smirk']);
     expect((await SoulApi.search('HI')).map((e) => e.verb)).toEqual(['greet']);

@@ -1652,7 +1652,7 @@ export interface KindDeclarationFile {
   pack: string;
   /** The declaring pack's document root (`/platform`, `/trade/dyeing`). */
   root: string;
-  /** The kind's name — the file's leaf. */
+  /** The kind's name — the file's leaf, at any depth under `content/kinds/`. */
   name: string;
   /** Absolute file path. */
   file: string;
@@ -1701,11 +1701,12 @@ export function kindDeclarations(contentDir: string = CONTENT): KindDeclarationF
   for (const m of packManifests(contentDir)) {
     const dir = join(m.dir, "content", "kinds");
     if (!existsSync(dir) || !statSync(dir).isDirectory()) continue;
-    for (const f of readdirSync(dir).sort()) {
-      if (!f.endsWith(".yaml")) continue;
-      const file = join(dir, f);
+    // ⭐ Recursive, by leaf — the installer's read: a subsystem folder groups
+    // the declarations and never changes a kind's name (row-folders D2).
+    for (const file of walkYamlFiles(dir).sort()) {
+      const leaf = file.slice(file.lastIndexOf(sep) + 1);
       const data = (YAML.parse(readFileSync(file, "utf8")) ?? {}) as Record<string, unknown>;
-      out.push({ pack: m.id, root: m.root, name: f.slice(0, -".yaml".length), file, data });
+      out.push({ pack: m.id, root: m.root, name: leaf.slice(0, -".yaml".length), file, data });
     }
   }
   return out;

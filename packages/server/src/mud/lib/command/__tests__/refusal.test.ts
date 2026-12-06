@@ -246,11 +246,25 @@ describe('failure model W0 — reasons, the family, the envelope', () => {
 describe('ReasonCatalogue — the code rule and the row', () => {
   const reasons = (): ReturnType<typeof CommandApi.reasons> => CommandApi.reasons();
 
-  it('a bare word is the platform\'s; a path is itself', () => {
-    expect(reasons().pathOf('locked')).toBe('/platform/reasons/locked');
-    expect(reasons().pathOf('/trade/forestry/reasons/wrong-tool')).toBe('/trade/forestry/reasons/wrong-tool');
+  it('a platform reason\'s code is its word, at any depth; a pack\'s is its path', () => {
+    expect(reasons().codeOf('locked')).toBe('locked');
     expect(reasons().codeOf('/platform/reasons/locked')).toBe('locked');
+    expect(reasons().codeOf('/platform/reasons/boundary/locked')).toBe('locked');
     expect(reasons().codeOf('/trade/forestry/reasons/wrong-tool')).toBe('/trade/forestry/reasons/wrong-tool');
+  });
+
+  it('⭐ a reason filed in a subsystem folder is found by its bare word (row-folders D2)', async () => {
+    const nested = '/platform/reasons/court/notice/case-filed-x';
+    standRow(nested, { says: 'Filed.' });
+    const found = await reasons().find('case-filed-x');
+    expect(found?.getPath()).toBe(nested);
+    expect(reasons().codeOf(found!.getPath())).toBe('case-filed-x');
+    // A pack's reason of the same leaf is never a platform word's answer.
+    const pack = '/trade/x/reasons/only-in-pack';
+    standRow(pack, { says: 'Pack.' });
+    expect(await reasons().find('only-in-pack')).toBeNull();
+    expect((await reasons().find(pack))?.getPath()).toBe(pack);
+    reasons().forget([nested, pack]);
   });
 
   it('refuses a malformed row', () => {

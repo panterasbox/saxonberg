@@ -646,6 +646,23 @@ kind catalogue tests; a planted second `not-holder` fails `lint:document-kinds`.
 **Acceptance:** the named tests; `lint:reason-rows`, `lint:topics`, `lint:document-kinds`, `lint:content-refs`
 unchanged. **Commit:** `feat(documents): a bare word finds its document in any folder`.
 
+> ✅ **W2 done.** The `reason` kind is `keyworded: { unique: true }`. `ReasonCatalogue.find(word)` asks `byWord`, which
+> checks residents by leaf and otherwise does one indexed `keys.word` read, and keeps only hits under
+> `/platform/reasons/`. `codeOf` turns a platform reason at any depth into its leaf. `nearest` fits a bare word against
+> every platform reason, and `pathOf` is gone (internal only). `TopicCatalogue.keyOf` is the leaf.
+> `check-reason-rows` reads recursively through `reasonRowOf(code, rows)`, and `check-content-refs` uses the same.
+> `check-topic-keys`' `seededKeys`, `kindDeclarations` and `test-bootstrap`'s kind and seed reads all walk recursively
+> by leaf.
+> ⚠ **G3 premise corrected:** recipe *titles* never repeat, but a unique kind checks every **keyword**, and those
+> do repeat (`wine` ×3, `vermouth`, `bar`, `smelt`…). So, per D2's own fallback, `recipe` stays non-unique and
+> `lint:document-kinds` gains arm 7, `LEAF_KEYED_KINDS = ['recipe']` (each leaf once across packs and folders).
+> **Tests:** a nested reason found by its word, plus a pack reason that is never a bare word (`refusal.test.ts`);
+> `try … on locked` catching a reason at `/platform/reasons/boundary/locked` (`Interpreter.try.test.ts`); nested
+> topic, emote and recipe fixtures; and `check-document-kinds.test.ts` (new: a nested kind declaration, a planted
+> second `not-holder` failing, a recipe leaf repeated across folders failing) plus `check-reason-rows.test.ts` (new).
+> **Left for W3:** `vote.test.ts`, `court.test.ts` and `PaperKinds.test.ts` read reason and kind files by their flat
+> path; they are path citers for W3's map.
+
 ### W3 — documents move
 
 *D3, D4 (documents).* In this order, one commit each so a failure names its kind: reasons · topics · kinds ·

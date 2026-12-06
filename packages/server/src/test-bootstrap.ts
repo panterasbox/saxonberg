@@ -249,11 +249,14 @@ function rememberKernelDocuments(): void {
     if (!existsSync(dir)) continue;
     const pm = YAML.parse(readFileSync(join(packs, pack, "pack.yaml"), "utf8")) as { root?: string; id: string };
     const root = pm.root ?? `/${pm.id}`;
-    for (const f of readdirSync(dir)) {
+    // Recursive: a subsystem folder groups the declarations; the kind's
+    // name is its file's leaf (row-folders D2).
+    for (const f of readdirSync(dir, { recursive: true }) as string[]) {
       if (!f.endsWith(".yaml")) continue;
-      const name = f.slice(0, -".yaml".length);
+      const rel = f.split("\\").join("/").slice(0, -".yaml".length);
+      const name = rel.slice(rel.lastIndexOf("/") + 1);
       DocumentApi.kinds().remember(
-        `${root}/kinds/${name}`,
+        `${root}/kinds/${rel}`,
         new DocumentKind(name, (YAML.parse(readFileSync(join(dir, f), "utf8")) ?? {}) as Record<string, unknown>),
       );
     }
@@ -268,9 +271,9 @@ function rememberKernelDocuments(): void {
   ): void => {
     const at = join(root, dir);
     if (!existsSync(at)) return;
-    for (const f of readdirSync(at)) {
+    for (const f of readdirSync(at, { recursive: true }) as string[]) {
       if (!f.endsWith(".yaml")) continue;
-      const path = `/platform/${dir}/${f.slice(0, -".yaml".length)}`;
+      const path = `/platform/${dir}/${f.split("\\").join("/").slice(0, -".yaml".length)}`;
       keep(
         path,
         (YAML.parse(readFileSync(join(at, f), "utf8")) ?? {}) as Record<

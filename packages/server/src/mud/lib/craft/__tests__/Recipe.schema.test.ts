@@ -217,4 +217,15 @@ describe('RecipeCatalogue.invalidateCache + warm', () => {
     expect(catalogue.knows('new-thing')).toBe(true);
     expect(catalogue.findByKeyword('new')?.getRecipeId()).toBe('new-thing');
   });
+
+  it('⭐ a recipe filed in a family folder is named by its leaf, and found at its path (row-folders D2)', async () => {
+    store.documents!.push({
+      ...asDocument({ ...OLD_ROW, recipeId: 'filed-thing', name: 'Filed', keywords: ['filed'] }),
+      path: '/generic-objects/recipes/part/filed-thing',
+    });
+    catalogue.invalidateCache();
+    await catalogue.warm();
+    expect(catalogue.getRecipe('filed-thing')?.getName()).toBe('Filed');
+    expect(catalogue.getRecipeAt('/generic-objects/recipes/part/filed-thing')?.getRecipeId()).toBe('filed-thing');
+  });
 });

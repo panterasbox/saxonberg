@@ -144,9 +144,13 @@ export default class TopicCatalogue extends Idea {
     TopicCatalogue.#communicative = new Set();
   }
 
-  /** The dotted key a topic document is stored under (its path's leaf). */
+  /**
+   * The dotted key a topic document is stored under: its path's LEAF, at any
+   * depth (`/platform/topics/act/act.deed` → `act.deed`). A family folder
+   * groups the files; it never changes the key an author writes.
+   */
   public keyOf(path: string): string {
-    return path.startsWith(TOPIC_PREFIX) ? path.slice(TOPIC_PREFIX.length) : path.slice(path.lastIndexOf('/') + 1);
+    return path.slice(path.lastIndexOf('/') + 1);
   }
 
   /** The descriptor for `topic` — authored, inherited, or derived (with a diagnostic). */

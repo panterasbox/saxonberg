@@ -20,18 +20,19 @@
  *    worded `refuse(context, topic, line, reason…)` calls: a controller
  *    still writing its own refusal sentence.
  *
- * A bare code is the platform's (`locked` → `/platform/reasons/locked`), a
- * path any pack's — the rule `ReasonCatalogue.pathOf` applies.
+ * A bare code is a platform reason by its word, in whatever subsystem folder
+ * it is filed (`locked` → `/platform/reasons/boundary/locked`), a path any
+ * pack's — the rule `ReasonCatalogue.find` applies (row-folders D2).
  *
  *   tsx scripts/check-reason-rows.ts --lint     # CI gate
  *   tsx scripts/check-reason-rows.ts --report   # the rosters
  */
 
 import { existsSync, readdirSync, readFileSync } from "fs";
-import { join, relative } from "path";
+import { join, relative, sep } from "path";
 import ts from "typescript";
 import { parse as parseYaml } from "yaml";
-import { shippedDirOf, CONTENT, MUD, mudSourceFiles, parseTs, ratchet } from "./pack-roots";
+import { shippedDirOf, CONTENT, MUD, mudSourceFiles, parseTs, ratchet, walkYamlFiles } from "./pack-roots";
 
 const REPO_ROOT = join(MUD, "../../../..");
 
@@ -40,7 +41,10 @@ export const UNROWED_CODES_CEILING = 967; // front-page-sources W8: −1, re-pin
 /** (ii) Legacy wordings — `controller-rejected` literals + worded `refuse(…)` calls. Measured 2026-11-18. */
 export const LEGACY_WORDINGS_CEILING = 570; // master merge: the Exchange build −1 (`no-bank-here` is a row) and front-page-sources W8 −1 (the same refusal, wordless). // organism-biology W7 + W5: −2 (operate refuses through the body). // naming overhaul C7: −2. // naming overhaul C3: −3, unknown office / app / account are the no-such-name row. master merge: −1. Was 580 at W4.
 
-/** Every shipped reason row, by path → its declared fact names. */
+/** Where the platform's reasons live — a bare code is a leaf somewhere under here. */
+const PLATFORM_REASONS = "/platform/reasons/";
+
+/** Every shipped reason row, at any depth, by path → its declared fact names. */
 export function reasonRows(contentDir: string = CONTENT): Map<string, Set<string>> {
   const rows = new Map<string, Set<string>>();
   for (const pack of readdirSync(contentDir)) {
@@ -49,20 +53,34 @@ export function reasonRows(contentDir: string = CONTENT): Map<string, Set<string
     const root = /^root:\s*(\S+)/m.exec(readFileSync(manifest, "utf8"))?.[1];
     const dir = join(contentDir, pack, "content", shippedDirOf("reason"));
     if (!root || !existsSync(dir)) continue;
-    for (const file of readdirSync(dir)) {
-      if (!file.endsWith(".yaml")) continue;
-      const data = (parseYaml(readFileSync(join(dir, file), "utf8")) ?? {}) as { facts?: Record<string, unknown> };
-      const prefix = root === "/" ? "" : root;
-      rows.set(`${prefix}/reasons/${file.slice(0, -5)}`, new Set(Object.keys(data.facts ?? {})));
+    const prefix = root === "/" ? "" : root;
+    for (const file of walkYamlFiles(dir)) {
+      const data = (parseYaml(readFileSync(file, "utf8")) ?? {}) as { facts?: Record<string, unknown> };
+      const rel = relative(dir, file).split(sep).join("/").slice(0, -".yaml".length);
+      rows.set(`${prefix}/reasons/${rel}`, new Set(Object.keys(data.facts ?? {})));
     }
   }
   return rows;
 }
 
-/** The row a code names — the `shape:` rule. */
-function pathOf(code: string): string {
-  return code.startsWith("/") ? code : `/platform/reasons/${code}`;
+/**
+ * The row a code names: a bare word is the platform reason of that LEAF at
+ * any depth (the kind is unique, so one at most), a path is itself — or
+ * `null` when no row ships it.
+ */
+export function reasonRowOf(code: string, rows: ReadonlyMap<string, Set<string>>): string | null {
+  if (code.startsWith("/")) return rows.has(code) ? code : null;
+  let words = WORDS.get(rows);
+  if (!words) {
+    words = new Map();
+    for (const path of rows.keys()) {
+      if (path.startsWith(PLATFORM_REASONS)) words.set(path.slice(path.lastIndexOf("/") + 1), path);
+    }
+    WORDS.set(rows, words);
+  }
+  return words.get(code) ?? null;
 }
+const WORDS = new WeakMap<ReadonlyMap<string, Set<string>>, Map<string, string>>();
 
 interface Census {
   hard: string[];
@@ -84,13 +102,13 @@ function census(): Census {
       // new Refusal('code', { facts }) / new Unavailable(…)
       if (ts.isNewExpression(node) && ts.isIdentifier(node.expression)) {
         const cls = node.expression.text;
-        if (cls === "Unavailable" && !rows.has(pathOf("unavailable"))) hard.push(`${at(node)} — no row for 'unavailable'`);
+        if (cls === "Unavailable" && reasonRowOf("unavailable", rows) === null) hard.push(`${at(node)} — no row for 'unavailable'`);
         if (cls === "Refusal") {
           const first = node.arguments?.[0];
           if (first && ts.isStringLiteralLike(first)) {
-            const path = pathOf(first.text);
-            const facts = rows.get(path);
-            if (!facts) hard.push(`${at(node)} — new Refusal('${first.text}'): no row at ${path}`);
+            const path = reasonRowOf(first.text, rows);
+            const facts = path === null ? undefined : rows.get(path);
+            if (!facts) hard.push(`${at(node)} — new Refusal('${first.text}'): no row ships it`);
             const second = node.arguments?.[1];
             if (facts && second && ts.isObjectLiteralExpression(second)) {
               for (const p of second.properties) {
@@ -111,7 +129,7 @@ function census(): Census {
         ts.isStringLiteralLike(node.initializer)
       ) {
         const code = node.initializer.text;
-        if (code !== "" && !rows.has(pathOf(code))) {
+        if (code !== "" && reasonRowOf(code, rows) === null) {
           const list = unrowed.get(code) ?? [];
           list.push(at(node));
           unrowed.set(code, list);

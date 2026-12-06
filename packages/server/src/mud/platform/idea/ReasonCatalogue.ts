@@ -3,16 +3,18 @@
  * an act can be refused: `locked`, `no-key`, any pack's `content/reasons/`),
  * reached as `CommandApi.reasons()`. What a reason IS: `lib/command/Reason.ts`.
  *
- * ⭐ **A reason's code is its row's address** (failure-model D1), the
- * `shape:` rule: a bare word is the platform's (`locked` →
- * `/platform/reasons/locked`), anything else is a full path
- * (`/trade/forestry/reasons/wrong-tool`). {@link pathOf} and {@link codeOf}
- * are that rule, both ways.
+ * ⭐ **A reason's code is its row's word** (failure-model D1, row-folders
+ * D2): a bare word is a platform reason, in whatever subsystem folder it is
+ * filed (`locked` → `/platform/reasons/boundary/locked`), and anything else
+ * is a full path (`/trade/forestry/reasons/wrong-tool`). The kind is
+ * `keyworded: { unique: true }`, so a word names one document across every
+ * pack; {@link find} and {@link codeOf} are that rule, both ways. A folder
+ * groups the files; it never changes what an author types.
  *
- * ⭐⭐ Loaded on use, by path — never at boot and never searched: the emit
- * sweep `ensure`s the row a refusal names; a script's `on <reason>` is
- * checked by {@link find} at parse. Only a miss reads the one directory the
- * code names, to fit a suggestion ({@link nearest}).
+ * ⭐⭐ Loaded on use — never at boot and never a folder scan: a bare word is
+ * the resident row of that leaf, else one indexed read of the store's word
+ * card (`byWord`); a path is read as itself. Only a miss reads the
+ * platform's reasons, to fit a suggestion ({@link nearest}).
  */
 
 import { DocumentCatalogue } from '../../lib/document/DocumentCatalogue';
@@ -25,7 +27,7 @@ import {
 } from '../../lib/command/Reason';
 import { Prose } from '../../lib/prose/Prose';
 
-/** Where the platform's reasons live — a bare code is a leaf here. */
+/** Where the platform's reasons live — a bare code is a leaf somewhere under here. */
 const PLATFORM_REASONS = '/platform/reasons/';
 
 const FACT_KINDS: readonly ReasonFactKind[] = ['thing', 'things', 'text', 'number'];
@@ -88,19 +90,14 @@ export default class ReasonCatalogue extends DocumentCatalogue<Reason> {
     return new Reason(path, facts, prose, topic, catchable);
   }
 
-  /** The row a code names: a bare word is the platform's, a path is itself. */
-  public pathOf(code: string): string {
-    return code.startsWith('/') ? code : `${PLATFORM_REASONS}${code}`;
-  }
-
-  /** The canonical code of a row (or of a code): the platform's by its bare word. */
+  /** The canonical code of a row (or of a code): a platform reason by its bare word, any other by its path. */
   public codeOf(pathOrCode: string): string {
-    const path = this.pathOf(pathOrCode);
-    if (path.startsWith(PLATFORM_REASONS)) {
-      const leaf = path.slice(PLATFORM_REASONS.length);
-      if (leaf !== '' && !leaf.includes('/')) return leaf;
+    if (!pathOrCode.startsWith('/')) return pathOrCode;
+    if (pathOrCode.startsWith(PLATFORM_REASONS)) {
+      const leaf = pathOrCode.slice(pathOrCode.lastIndexOf('/') + 1);
+      if (leaf !== '') return leaf;
     }
-    return path;
+    return pathOrCode;
   }
 
   /**
@@ -108,29 +105,34 @@ export default class ReasonCatalogue extends DocumentCatalogue<Reason> {
    * that may honestly miss (an unmigrated code, a misspelled `on`).
    */
   public async find(code: string): Promise<Reason | null> {
-    const path = this.pathOf(code);
-    const resident = this.peek(path);
+    if (!code.startsWith('/')) {
+      // A bare word: the platform's reason of that leaf, in any folder —
+      // resident by leaf, else the word card (`byWord` keeps what it reads).
+      const hit = (await this.byWord(code)).find((h) => h.path.startsWith(PLATFORM_REASONS));
+      return hit?.value ?? null;
+    }
+    const resident = this.peek(code);
     if (resident) return resident;
-    const doc = await (await import('../../api/document')).DocumentApi.read(path);
+    const doc = await (await import('../../api/document')).DocumentApi.read(code);
     if (!doc || doc.getKind() !== this.kind) return null;
-    return this.ensure(path);
+    return this.ensure(code);
   }
 
   /**
-   * ⭐ The nearest code to a miss, in the one directory it names — the
-   * suggestion a parse refusal offers (`on lockd` → `locked`) — or `null`
-   * when nothing there is close.
+   * ⭐ The nearest code to a miss — the suggestion a parse refusal offers
+   * (`on lockd` → `locked`) — or `null` when nothing is close. A bare word
+   * is fitted against every platform reason's word; a path against its own
+   * directory's leaves.
    */
   public async nearest(code: string): Promise<string | null> {
-    const path = this.pathOf(code);
-    const dir = path.slice(0, path.lastIndexOf('/') + 1);
-    const leaf = path.slice(dir.length);
+    const bare = !code.startsWith('/');
+    const dir = bare ? PLATFORM_REASONS : code.slice(0, code.lastIndexOf('/') + 1);
+    const leaf = bare ? code : code.slice(dir.length);
     let best: { code: string; d: number } | null = null;
     for (const reason of await this.under(dir)) {
       const p = reason.getPath();
-      const other = p.slice(dir.length);
-      if (other.includes('/')) continue;
-      const d = this.distance(leaf, other);
+      if (!bare && p.slice(dir.length).includes('/')) continue;
+      const d = this.distance(leaf, p.slice(p.lastIndexOf('/') + 1));
       if (best === null || d < best.d) best = { code: this.codeOf(p), d };
     }
     const limit = Math.max(2, Math.floor(leaf.length / 3));
