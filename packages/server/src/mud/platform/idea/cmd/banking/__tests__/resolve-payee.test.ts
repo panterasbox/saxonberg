@@ -9,7 +9,7 @@
 
 import '../../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import TreasuryAppropriateController from '../TreasuryAppropriateController';
+import TreasuryAppropriateController from '../treasury/TreasuryAppropriateController';
 import BusinessEntity from '../../../Business';
 import { StuffApi } from '../../../../../api/stuff';
 import { EmploymentApi } from '../../../../../api/employment';

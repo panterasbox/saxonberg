@@ -42,7 +42,7 @@ import ReasonCatalogue from '../../../platform/idea/catalogue/ReasonCatalogue';
 import { readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
-import HouseRosterController from '../../../platform/idea/cmd/banking/HouseRosterController';
+import HouseRosterController from '../../../platform/idea/cmd/banking/house/HouseRosterController';
 
 class Person extends EmployedMixin(ContainableMixin(NamedMixin(Idea))) {
   static _mixinName = 'HiringDecidePerson';

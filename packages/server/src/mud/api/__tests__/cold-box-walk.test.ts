@@ -41,7 +41,7 @@ import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import express, { type Express } from 'express';
 import request from 'supertest';
-import HouseAppointController from '../../platform/idea/cmd/banking/HouseAppointController';
+import HouseAppointController from '../../platform/idea/cmd/banking/house/HouseAppointController';
 import mustHoldAppointingAuthority from '../../lib/command/validators/mustHoldAppointingAuthority';
 import requiresPublisher from '../../lib/command/validators/requiresPublisher';
 import OrganizationEntity from '../../platform/idea/Organization';

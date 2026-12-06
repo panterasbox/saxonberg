@@ -89,7 +89,7 @@ import Coin from '@saxonberg/server/mud/platform/thing/Coin';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import ChattelRegistry from '@saxonberg/server/mud/platform/idea/registry/ChattelRegistry';
 import BusinessEntity from '@saxonberg/server/mud/platform/idea/Business';
-import WalletUseController from '@saxonberg/server/mud/platform/idea/cmd/banking/WalletUseController';
+import WalletUseController from '@saxonberg/server/mud/platform/idea/cmd/banking/wallet/WalletUseController';
 import ShelfConsignController from '@saxonberg/server/mud/platform/idea/cmd/retail/ShelfConsignController';
 import BuyController from '@saxonberg/server/mud/platform/idea/cmd/retail/BuyController';
 import SpiritBottle from '../thing/SpiritBottle';

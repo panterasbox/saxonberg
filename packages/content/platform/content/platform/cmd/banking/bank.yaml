@@ -1,6 +1,6 @@
 verbs: [bank]
 category: banking
-controller: /platform/idea/cmd/banking/BankBalanceController
+controller: /platform/idea/cmd/banking/bank/BankBalanceController
 description: "Your bank — balance / statement / open / deposit / withdraw / transfer"
 help: |
   Do your banking at the branch you're standing in — or, with your bank's
@@ -39,10 +39,10 @@ validators:
   - /lib/command/validators/requiresConscious
 subcommands:
   open:
-    controller: /platform/idea/cmd/banking/BankOpenController
+    controller: /platform/idea/cmd/banking/bank/BankOpenController
     description: "Open an account at this branch"
   balance:
-    controller: /platform/idea/cmd/banking/BankBalanceController
+    controller: /platform/idea/cmd/banking/bank/BankBalanceController
     description: "Show your balance (same as bare `bank`)"
     args:
       - name: bank
@@ -51,7 +51,7 @@ subcommands:
         prepositionRequired: true
         prepositions: [at]
   statement:
-    controller: /platform/idea/cmd/banking/BankStatementController
+    controller: /platform/idea/cmd/banking/bank/BankStatementController
     description: "List your recent transactions (running balance)"
     args:
       - name: count
@@ -63,7 +63,7 @@ subcommands:
         prepositionRequired: true
         prepositions: [at]
   deposit:
-    controller: /platform/idea/cmd/banking/BankDepositController
+    controller: /platform/idea/cmd/banking/bank/BankDepositController
     description: "Deposit a coin stack into your account"
     validators:
       - /lib/command/validators/requiresEmbodied
@@ -74,7 +74,7 @@ subcommands:
         scope: "~inventory"
         requires: StackableMixin
   withdraw:
-    controller: /platform/idea/cmd/banking/BankWithdrawController
+    controller: /platform/idea/cmd/banking/bank/BankWithdrawController
     description: "Withdraw cash from your account (till-bounded)"
     validators:
       - /lib/command/validators/requiresEmbodied
@@ -83,7 +83,7 @@ subcommands:
         type: string
         required: true
   borrow:
-    controller: /platform/idea/cmd/banking/BankBorrowController
+    controller: /platform/idea/cmd/banking/bank/BankBorrowController
     description: "Borrow for the house you keep — inventory finance, or working capital with --for wages"
     args:
       - name: amount
@@ -96,10 +96,10 @@ subcommands:
         values: [stock, wages]
         description: "What the loan is for: stock (inventory finance, the default) or wages (working capital)."
   book:
-    controller: /platform/idea/cmd/banking/BankBookController
+    controller: /platform/idea/cmd/banking/bank/BankBookController
     description: "The paper: loans you owe here; what the bank holds, for its own people"
   transfer:
-    controller: /platform/idea/cmd/banking/BankTransferController
+    controller: /platform/idea/cmd/banking/bank/BankTransferController
     description: "Transfer money to someone by name"
     validators:
       - /lib/command/validators/requiresEmbodied

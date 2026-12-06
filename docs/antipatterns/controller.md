@@ -883,7 +883,7 @@ verbs: [appoint]   # whose roster?
 # CORRECT — the transaction is a subcommand of the noun whose book it writes
 verbs: [house]
 subcommands:
-  appoint: { controller: /platform/idea/cmd/banking/HouseAppointController, … }
+  appoint: { controller: /platform/idea/cmd/banking/house/HouseAppointController, … }
 ```
 
 An act that writes an institution's book (a roster, an operating account,

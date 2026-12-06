@@ -18,7 +18,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { brain as cellars } from '../cellars';
 import type { BrainContext } from '../brain';
 import ShelfConsignController from '../../../platform/idea/cmd/retail/ShelfConsignController';
-import WalletUseController from '../../../platform/idea/cmd/banking/WalletUseController';
+import WalletUseController from '../../../platform/idea/cmd/banking/wallet/WalletUseController';
 import StockBase from "../../retail/Stock";
 import Vat from '../../../platform/thing/Vat';
 import Package from '../../../platform/thing/Package';

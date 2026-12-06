@@ -9,8 +9,8 @@
 import "../../../../../../test-bootstrap";
 import { spySaveMany } from '../../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import TreasurySetController from "../TreasurySetController";
-import ReserveSetController from "../ReserveSetController";
+import TreasurySetController from "../treasury/TreasurySetController";
+import ReserveSetController from "../reserve/ReserveSetController";
 import { AppApi } from "../../../../../api/app";
 import { AppSettings } from "../../../../../lib/config/AppSettings";
 import { CompactApi } from "../../../../../api/compact";

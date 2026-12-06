@@ -39,7 +39,7 @@ import type { BrainContext } from '../../../lib/behavior/brain';
 import JobPostController from '../../../platform/idea/cmd/work/JobPostController';
 import JobBoard from '../../../platform/thing/JobBoard';
 import ShelfConsignController from '../../../platform/idea/cmd/retail/ShelfConsignController';
-import WalletUseController from '../../../platform/idea/cmd/banking/WalletUseController';
+import WalletUseController from '../../../platform/idea/cmd/banking/wallet/WalletUseController';
 import StockBase from "../../../lib/retail/Stock";
 import Package from '../../../platform/thing/Package';
 import CraftVessel from '../../../platform/thing/CraftVessel';
