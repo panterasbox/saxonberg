@@ -21,21 +21,29 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          A vote is a question put to the members with two to six answers. A
+          A vote is a question put to the members with at least two answers. A
           ballot is one account's answer. A poll is a vote a host asks; a jury
           poll is a vote the court asks.
         cites: [court-act/4.5]
-        deliberation: [Vote.ts VOTE_MIN_ANSWERS / VOTE_MAX_ANSWERS]
+        deliberation: [owner, 2026-12-06 — the poll command's 2–6 answers is the command's limit, never law]
+      - id: "1.2"
+        text: >-
+          A vote on a bill has two answers: yea and nay.
+        state: "uncodified — bills are not built"
+        deliberation: [owner, 2026-12-06]
   - id: "2"
     title: Ballots
     provisions:
       - id: "2.1"
         text: >-
-          Each account casts one ballot on a vote, from whichever of its
-          characters it chooses, and may change it until the vote closes. A
-          guest casts none.
+          Each account casts one ballot on a vote and may change it until the
+          vote closes; a guest casts none. A vote declares which of an
+          account's characters may cast it: any of them, or only the account's
+          Compact character. A vote of the Compact — on a bill, or to fill an
+          office — takes only Compact characters; a poll takes any.
         enforcement: wall
-        deliberation: [VoteLogic.vote — poll-needs-account; Ballot unique (vote, voter); D29]
+        state: "uncodified in part — VoteLogic accepts any character on every vote; the declaration and the Compact-character rule are owed"
+        deliberation: [VoteLogic.vote — poll-needs-account; Ballot unique (vote, voter); D29; owner 2026-11-28 — the Compact character casts the account's one vote; owner 2026-12-06 — an option on the vote, not a choice for the law]
       - id: "2.2"
         text: >-
           Every vote is secret: nothing shows who voted how. When a vote is
