@@ -185,6 +185,12 @@ may alter or erase it alone"*; integrity rests on construction, never on a keepe
 - **The drill is a ceremony with both shares**: the PM and the Archivist open the latest copy into a scratch database
   and check it against its sealed digest. One act proves the copies, the shares and that both holders still have
   them; logged. *Open: the cadence* (the owner: *"I dunno about monthly but its a good idea. we'll figure it out"*).
+- **Who restores: the PM**, with the Archivist's share as the second hand (the owner: *"the PM is fine for now"*).
+  **An ops office comes later**, when it's needed (*"I'm gonna want an ops guy sooner than later to own this stuff"*);
+  its kind is undecided (at the PM's pleasure, or bound to the legislature like a cabinet post). The recommendation on
+  file: whoever may restore is **named by the Archive statute** (governance.md's line: an office is a position some law
+  points at; staff is one nothing points at), because a restore alters the record, which is the pen itself. Whether
+  the legislature confirms the appointment is a separate dial for later.
 
 ## 3. A fresh start with carry-over: close the books, open new ones
 
