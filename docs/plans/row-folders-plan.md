@@ -581,6 +581,19 @@ No new field, mixin or class goes on a host. Two placements to say out loud:
   `lint:field-meta`, `lint:schema`, `lint:test-bootstrap`, `lint:boundary-roles`, `lint:gates`, and
   `lint:family` whole at code-complete.
 
+## Time to merge (updated 2026-12-06 11:45)
+
+master: no lead at W3 start (`git rev-list` 0 left) — nothing to merge · drive/walk: not yet run · suite: at code-complete.
+
+| remaining step | depends on | est. | basis |
+|---|---|---|---|
+| W4 rows (incl. Terminus, 830 rows) | — | 60–90 min | W3 took ~75 min for 646 files |
+| W5 singletons · W6 controllers | W4 | 2–3 h | the largest rewrite volume (R1) |
+| W7 · W8 | W6 | 60 min | — (no basis yet) |
+| W9 gate+docs · lint:family · suite | W8 | 10 · 45 min | idea-rows' last runs |
+| drive · walk (needs the box) | code-complete | ~60 min | idea-rows |
+→ ≈ 6–7 h to /merge-ready · risks: synthetic-fixture rewrites (W3 lesson), sibling conflicts on moved files.
+
 ## Waves
 
 Every wave: merge `origin/master` (read it; rebuild `packages/types` if it changed) → the work → the wave's
@@ -663,7 +676,7 @@ unchanged. **Commit:** `feat(documents): a bare word finds its document in any f
 > **Left for W3:** `vote.test.ts`, `court.test.ts` and `PaperKinds.test.ts` read reason and kind files by their flat
 > path; they are path citers for W3's map.
 
-### W3 — documents move
+### W3 — documents move ✅ (2026-12-06)
 
 *D3, D4 (documents).* In this order, one commit each so a failure names its kind: reasons · topics · kinds ·
 emotes · body modules · recipes · settings · aromas (with `AromaCatalogue.ensure`'s climb, `lint:aromas`'
@@ -672,6 +685,21 @@ modules and aromas are cited by path (the map rewrites them; `rows:diff --path-m
 **Acceptance:** D5's proofs; `lint:folders` arm C falls by the folders moved; the ancestry of every aroma equals
 W0's; `lint:content-refs`, `lint:aromas`, `lint:anatomy`, `lint:document-kinds`. **Commits:**
 `refactor(content): <kind> in family folders`.
+
+> ✅ **W3 done** (`28b0c94ac8` reasons · `4482c39226` topics · `a6a4e75c98` kinds · `cba2a367a1` emotes ·
+> `980d855253` body modules · `329b0575f9` recipes · `86ab1b62d4`+`f98a900728` settings · `8b3bec5313` aromas).
+> Every move R100, old-path gate 0 with a planted-path control; `lint:folders` arm C 37 → **28** (ceiling re-pinned
+> each commit). Map deviations: reasons `decayed`, `no-hull-material`, `nothing-to-stir` go to `craft/` (their
+> emitters are repair, order and stir — crafting), `needs-wire-brush`/`nothing-to-brush`/`sweep-it` stay `decay/`, and
+> `no-meter` stays at the top (no family of three). Aromas: `ensure` climbs past a grouping folder; `lint:aromas`
+> allows one only directly under `aromas/`; every aroma's ancestry equals W0's baseline (pinned by
+> `AromaCatalogue.grouping.test.ts`). ⚠ Surprise: the citer `sed` also rewrote SYNTHETIC test fixtures that spell a
+> shipped path in their own temp tree or mocks (SoulCatalogue, PackLogic.document/flatkey, check-aromas,
+> CraftingLogic.medium); those were reverted — a fixture tree keeps its own paths. W4–W6 should exclude test files
+> that write their own tree, or check each test rewrite. Tests that read shipped files flat (court, vote, hiring ×2,
+> PaperKinds, FireController, the golden, smithing/cooking/hospitality/forestry) now find a file by its word,
+> recursively. `rows:diff --path-map` reports only "unused" entries for document maps (aromas nothing cites as row
+> data) — the unused-entry rule is a row-map rule; for document maps read it as no difference.
 
 ### W4 — rows move (content only)
 
