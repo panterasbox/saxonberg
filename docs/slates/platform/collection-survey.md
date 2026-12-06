@@ -532,15 +532,15 @@ start `packages/` or `docs/`.
    `parcel_events.actor` (`ParcelRegistry.ts:989-992`), `pack_installs.principal` (`PackLogic.ts:2426-2431`) — all
    `getTemplatePath()`, which every player shares. `producer_events.author` inherits it, so the self-credit check
    (`ProducerLogic.ts:190`) cannot match a player.
-7. **Any player can read another player's documents by path.** `cat`/`ls` reach ungated `DocumentApi.read`/`list`
+7. ✅ *(fixed by privacy-holes, !792 — see document-store.md, access.md, votes.md)* **Any player can read another player's documents by path.** `cat`/`ls` reach ungated `DocumentApi.read`/`list`
    (`CatController.ts:110`, `LsController.ts:143`, `DocumentLogic.ts:1126-1136`): maps, instruments (debts), calendars,
    receipts. The CMS filters; the shell does not.
-8. **Read privacy across the ledgers is enforced in verbs, not Apis.** Under `PUBLIC_FALLBACK` (`api/security.ts:549`)
+8. ✅ *(fixed by privacy-holes, !792 — see document-store.md, access.md, votes.md)* **Read privacy across the ledgers is enforced in verbs, not Apis.** Under `PUBLIC_FALLBACK` (`api/security.ts:549`)
    with no owner check: `BankingApi.entriesFor`, `RenownApi.eventsFor` (who heard whom), `ConsumerApi.eventsFor`,
    `ProducerApi.eventsFor` (who visited whose zone), `ProvenanceApi.eventsFor`, `ContractApi.contractById`/`eventsFor`
    (loans, arrears), `ConvictionApi.positionsOf`. Transcripts' "private unless presented" is one verb's check
    (`CompetenceController.ts:70-76`) with no present act; chronicle's self-only is one verb while its method says public.
-9. **Ballot secrecy is projection-only.** Rows store `voter` + `answer` in clear (`Ballot.ts:34-41`); any copy taken
+9. ✅ *(fixed by privacy-holes, !792 — see document-store.md, access.md, votes.md)* **Ballot secrecy is projection-only.** Rows store `voter` + `answer` in clear (`Ballot.ts:34-41`); any copy taken
    during an open vote de-anonymizes it. At close ballots are deleted, so a jury cannot be recounted (`VoteLogic.ts:281-288`).
 10. **Two ledger-ish writers swallow failures**: `accountability_events` (`AccountabilityLogic.ts:209-211`) and `beliefs`
     (`BeliefStore.ts:760-762`). A silent gap defeats a hash chain and a signed receipt.
