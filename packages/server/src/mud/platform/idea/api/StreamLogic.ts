@@ -1803,10 +1803,15 @@ function watchNumbersOf(playerId: string): void {
   numberPolls.set(
     playerId,
     ScheduleApi.recurring(statsPollMs(), () => {
-      void pushNumbers(playerId);
+      void pushNumbers(playerId).catch((err: unknown) => numbersFailed(playerId, err));
     }),
   );
-  void pushNumbers(playerId);
+  void pushNumbers(playerId).catch((err: unknown) => numbersFailed(playerId, err));
+}
+
+/** A numbers poll that threw: named, and the next poll still runs. */
+function numbersFailed(playerId: string, err: unknown): void {
+  console.warn(`StreamLogic: the numbers poll for ${playerId} failed — ${String(err)}`);
 }
 
 function stopNumbersOf(playerId: string): void {
@@ -1833,7 +1838,7 @@ async function pushNumbers(playerId: string): Promise<void> {
   const starts = [twitch?.startedAt, youtube?.startedAt].filter(
     (t): t is number => typeof t === 'number',
   );
-  await pollTwitchFollows(playerId, avatar);
+  await pollTwitchFollows(playerId);
   avatar.loadControls({
     viewers: { twitch: twitch?.viewers ?? null, youtube: youtube?.viewers ?? null },
     startedAt: starts.length > 0 ? Math.min(...starts) : null,
@@ -2054,7 +2059,7 @@ async function followerGrantOf(playerId: string): Promise<TwitchProfile | null> 
  * existing followers are nobody's news. Without the grant, follows are
  * absent.
  */
-async function pollTwitchFollows(playerId: string, host: Stuff & BroadcastHost): Promise<void> {
+async function pollTwitchFollows(playerId: string): Promise<void> {
   const login = channelsOf(playerId).twitch?.trim().toLowerCase();
   if (!login) return;
   const key = (await requireRelay()).resolveByHandle('twitch', login)?.key;
@@ -2066,9 +2071,12 @@ async function pollTwitchFollows(playerId: string, host: Stuff & BroadcastHost):
   const seen = followerReads.get(playerId);
   followerReads.set(playerId, new Set([...(seen ?? []), ...read.map((f) => f.id)]));
   if (!seen) return;
-  // Newest first from Twitch; told oldest first.
+  // Newest first from Twitch; told oldest first — through the one intake
+  // the readers use (D42): this poll runs under a `ScheduleApi` root, where
+  // the logic's own frame is absent and the filter's gate refuses a direct ask.
+  const { StreamApi } = await import('../../../api/stream');
   for (const f of read.filter((x) => !seen.has(x.id)).reverse()) {
-    await deliverSupport([host], 'twitch', login, { channelKey: key, kind: 'follow', supporterId: f.id, supporterDisplay: f.name });
+    await StreamApi.dispatchSupport('twitch', { channelKey: key, kind: 'follow', supporterId: f.id, supporterDisplay: f.name });
   }
 }
 
