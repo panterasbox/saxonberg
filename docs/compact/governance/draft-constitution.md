@@ -417,15 +417,21 @@
 
 ## ~~Article VIII — The Treasury & the Economic Firewall~~ — DELETED; the purse folded into Art. IV (owner, 2026-12-06)
 
-> - **IV.7 is what survived:** *"Only the legislature may levy taxes or
->   appropriate the polity's money, in the world or out of it. No money of
+> - **IV.7 is what survived:** *"Only the legislature may levy the polity's
+>   taxes or appropriate the polity's money, in the world or out of it. No money of
 >   the polity is spent except as the law appropriates."* — the US power of
 >   the purse (Art. I §§8–9), kept with the legislature as the US keeps it.
 >   "In the world or out of it" covers zorkmids and real money with one rule
 >   (the budget committee decides what fees and contributions fund); "the
 >   polity's money" leaves an operator's private funds alone (Hollowtown's
 >   host paying for the server); "except as the law appropriates" binds the
->   PM, the caretaker (V.4) and every institution.
+>   PM, the caretaker (V.4) and every institution. ⚠ **"the polity's taxes",
+>   not "taxes"** (owner, 2026-12-06): an exclusive "only the legislature may
+>   levy taxes" would have barred a jurisdiction's property tax. Like the US
+>   (Congress is granted a power to tax; states tax by their own authority),
+>   IV.7 governs only the Compact's own fiscal acts; a jurisdiction taxes
+>   under its own grant (the Terminus Charter, a Dillon's Rule charter), and
+>   rents and fees are not taxes.
 > - **§§1–2, the firewall and "no dividend" → the Capital Standing Act's
 >   compliance section** (owner: compliance only, never a value). §2 would
 >   have FORBIDDEN the equity path (capital stake tracking real equity once
