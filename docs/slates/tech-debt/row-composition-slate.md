@@ -418,6 +418,37 @@ For idea-rows (!785; requirements and plan retired at its sweep — `git log --a
 | a gate judges a row by inherited data, never an abstract kind | `effectiveDoc` in `scripts/pack-roots.ts` (five gates, issue #213) | reuse |
 | a material's family figures | `lint:material-kinds` (the class tree; renamed `lint:material-classes`) | generalize the word; figures go on kind rows |
 
+## The folder pass (2026-12-06) — rows and documents in family folders
+
+Content packs merge into one path tree, so a pack shows only its own share of a folder and nobody sees the merged one
+fill. At the census, 42 merged folders held 25 or more files. Measured at runtime (a document lives under its pack's root),
+the outliers are `/platform/reasons` 255, `/platform/idea/cmd/social` 99 controllers, `/platform/settings` 72,
+`/stuff/thing` 59, `/platform/idea` 55 singletons, `/platform/kinds` 46, `/platform/topics` 38, and most
+`/trade/*/thing` folders at 30–40.
+
+**Owner's rulings, 2026-12-06:**
+- rows and documents both;
+- **family plus a cap**: a row sits in its family's folder, and a gate fails any folder over **25**, which then splits by
+  family further;
+- code-mirrored rows are included, so a controller's or singleton's `.ts` file moves with its row;
+- a document an author cites by a bare word keeps that word: folders organize, and the name stays unique across its kind;
+- the joined leftovers are #213 (one shared row reader), the washes' dose, one sex vocabulary, and another kind pass on
+  the ceiling tails.
+
+Paths are identities, so every citer is rewritten in the same build and stored data is reset at deploy (P22).
+
+## Reuse ledger for the plan (folder pass, 2026-12-06)
+
+| concept | already does it | this build |
+|---|---|---|
+| a row's family | the kinds and classes the four passes made | reuse: the folder names the family the row extends |
+| a folder may hold rows | the folder/leaf invariant (`TemplateLogic`; a row under a row only beneath a Zone) | reuse, unchanged |
+| a bare-word document key | `ReasonCatalogue.pathOf`, `TopicCatalogue`, the recipe/emote/kind leaf lookups | generalize: resolve the word to its unique leaf anywhere under the kind's folder |
+| the folder size count | `lint:row-repeats` and the census-then-ratchet pattern | a new gate (or an arm of an existing one), ceiling 25 |
+| reading effective rows in scripts and tests | `effectiveRow` / `effectiveDoc` in `pack-roots.ts` (#213) | generalize into the one reader every gate and test uses |
+| moving a class with its row | D3 rename mechanics (thing-rows, idea-rows) | reuse |
+| clearing stale stored paths | the reset policy per collection | content reset at deploy, no code (P22) |
+
 ## What the idea-rows build left (2026-12-05)
 
 The idea-rows build armed arm P for `idea` at **1,735** (4,283 at its census) — all four branches are now armed. It renamed, merged, moved or retired seventeen idea classes (`StructuralTissue`, `Lipid`, `Hydrocarbon`, `Finish`, `Alkali`, `LiquidFood`, `HearingModality`; `CoatingOil`, `ToxicMetal`, `ToxicAlloy` gone; `Metal` to `lib/`; the zone cluster), gave placeholder physics honest figures, read a species' kingdom from its kind (the shade, cat, wolf and fish became animate), made an empty list a default, taught the gate who reads rows raw, and added about 35 kinds ([templates.md § A row states only what is its own](../../subsystems/templates.md), items 10–12).
