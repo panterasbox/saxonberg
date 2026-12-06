@@ -1,0 +1,57 @@
+# The Model Guild Charter — a MODEL instrument in the law catalog
+# (legal-code-slate § The catalog and adoption: "laws are shared, histories
+# are local"). Any guild adopts it by setting its parameters; the adopting
+# charter cites it and carries the values. Bracketed slots are the
+# adopter's to fill. Owner, 2026-12-06: guilds are private; anyone may apply;
+# dues may be required; a competency assessment may be expected, with removal
+# for refusing. Only players are members (guild-slate: NPCs never vote or pay
+# dues) — standing doctrine, not restated. Dues and assessments are not built
+# yet; an adopter sets them to none until they are.
+title: The Model Guild Charter
+instrument: charter
+status: model
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/slates/society/guild-slate.md
+    - docs/slates/society/legal-code-slate.md § The catalog and adoption
+articles:
+  - id: "1"
+    title: The guild
+    provisions:
+      - id: "1"
+        text: "[Name] is a private guild of [who its members are], for [its purpose]."
+      - id: "2"
+        text: "Its head is the [title], chosen by [the guild's process]."
+      - id: "3"
+        text: "Any member of the Compact may apply to join. [Admission: open, or reviewed by the head.]"
+        judges:
+          criterion: open — none; reviewed — the head's judgment against the guild's published standards, if any
+          appeal: the guild's own process
+      - id: "4"
+        text: "A member pays dues of {dues} every {duesPeriod}."
+        parameter: { key: guild.dues, value: { dues: 0, duesPeriod: null } }
+        state: uncodified
+      - id: "5"
+        text: >-
+          A member may be asked to pass [an assessment]. A member who refuses,
+          or does not pass within {assessmentWindow}, may be removed.
+        parameter: { key: guild.assessmentWindow, value: null }
+        state: uncodified
+      - id: "6"
+        text: >-
+          A member may be removed only for unpaid dues, a refused or failed
+          assessment, or a ground in the guild's published rules. The reason is
+          recorded and given to the member.
+        judges:
+          criterion: the three grounds, and only these
+          appeal: the guild's own process
+      - id: "7"
+        text: >-
+          A member may leave at any time. Membership hires a member nowhere by
+          itself, and never lapses through absence.
+        enforcement: wall
+        deliberation: [employment.md § Hiring (D14 — a membership seat is not a shift)]

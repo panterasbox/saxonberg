@@ -165,6 +165,15 @@ Today both sit in one extent, `/world/lounge`, titled to the `lounge` group by t
   the escheat rule that already ships (§ H.3). ⚠ Gap to build: a pack title claim naming a person absent from the
   instance must fall to the parent parcel's holder rather than fail or vanish.
 
+### Charters drafted (2026-12-06)
+
+- **The Charter of the Constabulary** (`law/constabulary-charter.yaml`) — its Schedule's three values live in the
+  Constabulary's ROW (`headcount`, `wageRate`, `requires.member`), so the law-holds-the-number projection reaches
+  content rows as well as settings; the qualifying-guild list is a list in law, one guild in the row today.
+- **The Model Guild Charter** (`law/model-guild-charter.yaml`, status `model`) and **the Charter of the Moderators'
+  Guild** adopting it. ⚠ Owed to the code: the Guild Master leaves the Compact's office list (`Office.ts`) — the
+  guild is private (owner) — and becomes the guild's own head, elected by its members.
+
 ## J. Commerce (→ Commerce Act)
 
 1. A gig's reward is held in escrow at posting, or the gig is not posted; only engine-verifiable conditions (delivery, supply, clean) may be escrowed; you may not claim your own gig; an exclusive claim lapses after 48 game-hours; payment only on request after the engine verifies; a breach returns escrow and permanently names the claimant. ⚖ — `ContractLogic`, `Condition.validate`

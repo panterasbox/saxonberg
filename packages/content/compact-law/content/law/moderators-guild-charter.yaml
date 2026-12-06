@@ -1,0 +1,69 @@
+# The Charter of the Moderators' Guild — adopts the Model Guild Charter
+# (model-guild-charter), received law written by the founder, in force since
+# the code implemented it (the guild's row in the terminus pack:
+# /stuff/idea/Organization/the-moderators-guild). A PRIVATE guild (owner,
+# 2026-12-06): ⚠ owed to the code — the Guild Master leaves the Compact's
+# office list (lib/governance/Office.ts) and becomes the guild's own head.
+# Open: when the first election is held.
+title: The Charter of the Moderators' Guild
+instrument: charter
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/slates/society/moderation-slate.md § 25c, § 25e, § 25f, § 25h
+    - packages/content/terminus/content/stuff/idea/Organization/the-moderators-guild.yaml
+cites: [model-guild-charter]
+articles:
+  - id: "1"
+    title: The guild
+    provisions:
+      - id: "1"
+        text: >-
+          The Moderators' Guild is a private guild of moderators, for a hiring
+          hall: any holder whose seats need moderators may appoint from its
+          members.
+        cites: [model-guild-charter/1]
+        enforcement: wall
+        deliberation: [the guild row's hiredBy — the Constabulary's constables, Bobalu Smallberries Productions' show moderators]
+      - id: "2"
+        text: >-
+          Its head is the Guild Master, elected by its members. Until the first
+          election, the founder serves as caretaker.
+        cites: [model-guild-charter/2]
+        state: "uncodified — today the Guild Master is a Compact office the founder holds by default; elections are not built"
+      - id: "3"
+        text: >-
+          Any member of the Compact may apply to join through the guild's posted
+          notice. The Guild Master admits or declines each applicant.
+        cites: [model-guild-charter/3]
+        enforcement: wall
+        judges:
+          criterion: the Guild Master's judgment against the guild's published standards, if any
+          appeal: the guild's own process (not built)
+      - id: "4"
+        text: A member pays no dues.
+        cites: [model-guild-charter/4]
+        parameter: { key: guild.dues, value: { dues: 0 } }
+      - id: "5"
+        text: >-
+          No assessment is yet required. When the moderators' placement exam
+          exists, a member may be asked to pass it, and removed for refusing.
+        cites: [model-guild-charter/5]
+        deliberation: [moderation-slate § 25f — a placement exam]
+      - id: "6"
+        text: >-
+          A member may be removed only for unpaid dues, a refused or failed
+          assessment, or a ground in the guild's published rules. The reason is
+          recorded and given to the member.
+        cites: [model-guild-charter/6]
+        state: uncodified
+      - id: "7"
+        text: >-
+          A member may leave at any time. Membership hires a member nowhere by
+          itself, and never lapses through absence.
+        cites: [model-guild-charter/7]
+        enforcement: wall
