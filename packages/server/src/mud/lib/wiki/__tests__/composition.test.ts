@@ -56,7 +56,7 @@ class Mimic extends Idea {
 /** The same shape with nothing declared spoilery. */
 class Oak extends Idea {
   static fieldMeta: FieldMeta = {
-    density: { persistent: true, marshaller: '/platform/idea/persistence/QuantityMarshaller/kg-per-m3' },
+    density: { persistent: true, marshaller: '/platform/idea/persistence/QuantityMarshaller/compound/kg-per-m3' },
     hardness: { persistent: true },
     edible: { persistent: true },
     meltingPoint: { persistent: true },
