@@ -19,7 +19,7 @@ import { BiomeApi } from '../../../api/biome';
 import { Evaporation } from '../../material/Evaporation';
 import { Grade } from '../../craft/Grade';
 import { Quantity } from '../../quantity';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { TemplatePaths } from '../../paths';
 import {
   makeStuff,

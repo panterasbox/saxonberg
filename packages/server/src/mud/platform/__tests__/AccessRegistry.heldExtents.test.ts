@@ -9,8 +9,8 @@
 import "../../../test-bootstrap";
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import AccessRegistry from "../idea/AccessRegistry";
-import GroupRegistry from "../idea/GroupRegistry";
+import AccessRegistry from "../idea/registry/AccessRegistry";
+import GroupRegistry from "../idea/registry/GroupRegistry";
 import Avatar from "../agent/PrimaryAvatar";
 import { Idea } from "../../lib/stuff/Idea";
 import { OrganizationMixin } from "../../lib/employment/Organization";
@@ -48,9 +48,9 @@ function installInMemoryStore(): void {
 }
 
 async function boot(): Promise<void> {
-  const groups = makeStuffAtPath(() => new GroupRegistry(), "/platform/idea/GroupRegistry");
+  const groups = makeStuffAtPath(() => new GroupRegistry(), "/platform/idea/registry/GroupRegistry");
   await groups.onCreate();
-  const reg = makeStuffAtPath(() => new AccessRegistry(), "/platform/idea/AccessRegistry");
+  const reg = makeStuffAtPath(() => new AccessRegistry(), "/platform/idea/registry/AccessRegistry");
   await reg.onCreate();
 }
 

@@ -24,7 +24,7 @@ import { ThermalMixin } from "../Thermal";
 import { Decay } from "../../Decay";
 import { Quantity } from "../../quantity";
 import { WorldClockApi } from "../../../api/worldclock";
-import WorldClockRegistry from "../../../platform/idea/WorldClockRegistry";
+import WorldClockRegistry from "../../../platform/idea/registry/WorldClockRegistry";
 import { TemplatePaths } from "../../paths";
 import { BiomeApi } from "../../../api/biome";
 import { ContainmentApi } from "../../../api/containment";

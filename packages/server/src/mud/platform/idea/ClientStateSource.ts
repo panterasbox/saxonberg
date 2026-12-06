@@ -31,7 +31,7 @@ import {
 } from '../../lib/subscription/SubscriptionSource';
 
 /** The protocol's registry is the only caller of a source's three methods. */
-const SubscriptionSourceCallers = SecurityPolicies.FromModule('/platform/idea/SubscriptionRegistry');
+const SubscriptionSourceCallers = SecurityPolicies.FromModule('/platform/idea/registry/SubscriptionRegistry');
 
 /** What a client-state poke carries: the key and the value to send. */
 export interface ClientStatePoke {

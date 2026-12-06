@@ -42,7 +42,7 @@ import {
   completeStep,
 } from '../../crafting/__tests__/branch-fixtures';
 import { makeStuff, makeStuffAtPath } from '../../../../../lib/security/__tests__/test-setup';
-import WorldClockRegistry from '../../../../idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../registry/WorldClockRegistry';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 
 /** The test's own stone and what heat makes of it. */
@@ -100,7 +100,7 @@ beforeEach(async () => {
   await standUpBranchHarness();
   // ⚠ The harness clears every Stuff; a body reads time only while the
   // clock's registry stands (`ThermalMixin.thermalNowSeconds`).
-  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   const burnt = makeStuffAtPath(() => {
     const m = new Material();
     m.setName('test burnt');

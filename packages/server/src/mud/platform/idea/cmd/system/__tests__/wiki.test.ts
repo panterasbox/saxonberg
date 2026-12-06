@@ -17,7 +17,7 @@
 import "../../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { wikiControllerFor } from './wiki-controllers';
-import WikiRegistry from '../../../WikiRegistry';
+import WikiRegistry from '../../../registry/WikiRegistry';
 import WikiRenderer from '../../../WikiRenderer';
 import WikiNamespaceZone from '../../../zone/WikiNamespaceZone';
 import { Idea } from '../../../../../lib/stuff/Idea';

@@ -1,7 +1,7 @@
 # Forums
 
 > ⭐ **On the one subscription wire (navigation-server, 2026-11).** This
-> registry is the forum source (`/platform/idea/ForumSubscriptionRegistry`) behind [subscription.md](./subscription.md): `subscribe` /
+> registry is the forum source (`/platform/idea/registry/ForumSubscriptionRegistry`) behind [subscription.md](./subscription.md): `subscribe` /
 > `unsubscribe`, answered by `subscription-result` (rev 0) / `-delta` (rev + 1) /
 > `-error`. Its own message types are retired; the registry keeps what a
 > subscription MEANS (its index, its diff) and the protocol keeps the id

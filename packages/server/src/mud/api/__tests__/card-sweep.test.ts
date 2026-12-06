@@ -22,7 +22,7 @@ import { EventApi } from '../event';
 import { ShadowApi } from '../shadow';
 import { SubscriptionApi } from '../subscription';
 import { makeHarness, makeContext, type Harness } from './card-harness';
-import CardRegistry from '../../platform/idea/CardRegistry';
+import CardRegistry from '../../platform/idea/registry/CardRegistry';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 
 /**
@@ -31,8 +31,8 @@ import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
  */
 async function installSweep(): Promise<void> {
   const reg =
-    StuffApi.findByTemplatePath<CardRegistry>('/platform/idea/CardRegistry') ??
-    makeStuffAtPath(() => new CardRegistry(), '/platform/idea/CardRegistry');
+    StuffApi.findByTemplatePath<CardRegistry>('/platform/idea/registry/CardRegistry') ??
+    makeStuffAtPath(() => new CardRegistry(), '/platform/idea/registry/CardRegistry');
   await reg.onCreate();
 }
 

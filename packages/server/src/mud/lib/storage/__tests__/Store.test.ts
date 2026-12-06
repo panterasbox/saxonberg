@@ -36,7 +36,7 @@ import { MixinApi } from '../../../api/mixin';
 import { PersistableApi } from '../../../api/persistable';
 import { ParcelApi } from '../../../api/parcel';
 import { WorldClockApi } from '../../../api/worldclock';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import TemplateApplier from '../../../platform/idea/TemplateApplier';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { Document } from '../../persistence/Document';

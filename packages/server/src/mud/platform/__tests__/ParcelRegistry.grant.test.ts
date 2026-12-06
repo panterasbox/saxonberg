@@ -10,8 +10,8 @@
 import "../../../test-bootstrap";
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import ParcelRegistry from "../idea/ParcelRegistry";
-import GroupRegistry from "../idea/GroupRegistry";
+import ParcelRegistry from "../idea/registry/ParcelRegistry";
+import GroupRegistry from "../idea/registry/GroupRegistry";
 import { ParcelApi } from "../../api/parcel";
 import { AccessApi } from "../../api/access";
 import { StuffApi } from "../../api/stuff";
@@ -82,9 +82,9 @@ function seedParcel(extent: string, owner: ParcelOwner): void {
 }
 
 async function boot(): Promise<void> {
-  const groups = makeStuffAtPath(() => new GroupRegistry(), "/platform/idea/GroupRegistry");
+  const groups = makeStuffAtPath(() => new GroupRegistry(), "/platform/idea/registry/GroupRegistry");
   await groups.onCreate();
-  const parcels = makeStuffAtPath(() => new ParcelRegistry(), "/platform/idea/ParcelRegistry");
+  const parcels = makeStuffAtPath(() => new ParcelRegistry(), "/platform/idea/registry/ParcelRegistry");
   await parcels.onCreate();
 }
 
@@ -191,19 +191,19 @@ describe("ParcelApi.grant", () => {
   });
 
   it("mints the registry when none is resident (the grant path mints)", async () => {
-    const groups = makeStuffAtPath(() => new GroupRegistry(), "/platform/idea/GroupRegistry");
+    const groups = makeStuffAtPath(() => new GroupRegistry(), "/platform/idea/registry/GroupRegistry");
     await groups.onCreate();
     // No ParcelRegistry mounted; a template-backed singleton clone is not
     // available in this harness, so the mint path is exercised through the
     // StuffApi.singleton seam.
     const mint = vi.spyOn(StuffApi, "singleton").mockImplementation(async () => {
-      const reg = makeStuffAtPath(() => new ParcelRegistry(), "/platform/idea/ParcelRegistry");
+      const reg = makeStuffAtPath(() => new ParcelRegistry(), "/platform/idea/registry/ParcelRegistry");
       await reg.onCreate();
       return reg as never;
     });
     const r = await ParcelApi.grant({ extent: "/stuff", holder: EXECUTIVE });
     expect(r.outcome).toBe("granted");
-    expect(mint).toHaveBeenCalledWith("/platform/idea/ParcelRegistry");
-    expect(StuffApi.findByTemplatePath("/platform/idea/ParcelRegistry")).not.toBeNull();
+    expect(mint).toHaveBeenCalledWith("/platform/idea/registry/ParcelRegistry");
+    expect(StuffApi.findByTemplatePath("/platform/idea/registry/ParcelRegistry")).not.toBeNull();
   });
 });

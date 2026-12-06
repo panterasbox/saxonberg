@@ -18,7 +18,7 @@ import {
 import type { FieldMeta } from '../../mixin';
 import { WorldClockApi } from '../../../api/worldclock';
 import { makeStuff } from '../../security/__tests__/test-setup';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 
 /**
  * The mixin in isolation, with every seam a test lever: fixed soil

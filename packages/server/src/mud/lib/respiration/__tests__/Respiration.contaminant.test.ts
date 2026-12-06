@@ -21,11 +21,11 @@ import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import Species from '../../../platform/idea/species/Species';
 import Material from '../../material/Material';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { SchedulerApi } from '../../../api/scheduler';
 import { ContainmentApi } from '../../../api/containment';
 import { EventApi } from '../../../api/event';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { Stuff } from '../../stuff/Stuff';
 import { StuffApi } from '../../../api/stuff';
 import {
@@ -68,7 +68,7 @@ describe('RespirationMixin — the smoke contaminant fold', () => {
     EventApi._clearAllForTesting();
     const reg = await StuffApi.create(() => {
       const r = new EventRegistry();
-      Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+      Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
       return r;
     });
     StuffApi.unregister(reg);

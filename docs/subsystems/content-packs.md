@@ -1228,10 +1228,10 @@ earlier in the boot — the installer standing an organization up) is
 ⭐⭐ **What a pack may boot (the scan sweep, 2026-10-14).** Content loads
 when a player's act forces it, by following authored references — never
 at boot unless the reason is written down and holds. So the platform
-boots its engine wardens and registries (`/platform/idea/EventRegistry`
-first — every emit resolves it; `/platform/idea/AccessRegistry`,
-`/platform/idea/ParcelRegistry` after `/platform/idea/GroupRegistry`; the
-scheduler chain under `/platform/idea/WorldClockRegistry`),
+boots its engine wardens and registries (`/platform/idea/registry/EventRegistry`
+first — every emit resolves it; `/platform/idea/registry/AccessRegistry`,
+`/platform/idea/registry/ParcelRegistry` after `/platform/idea/registry/GroupRegistry`; the
+scheduler chain under `/platform/idea/registry/WorldClockRegistry`),
 `/platform/idea/PressBoard` and `/platform/place/void`; and a content
 pack boots only the houses and premises whose NPCs act while nobody is
 present — the unobserved economy (→ `unobserved-economy-slate`), each
@@ -1604,7 +1604,7 @@ a manifest declares which, so the script still says).
   `content/platform/cmd/author/pack.yaml` — the `pack` verb suite;
   `lib/command/validators/requiresPackInstaller.ts` — its gate (title
   over `/compact/executive`).
-- `mud/platform/idea/ParcelRegistry.ts` — `grant` (the three outcomes);
+- `mud/platform/idea/registry/ParcelRegistry.ts` — `grant` (the three outcomes);
   `mud/api/group.ts` — `ensureGroup` /
   `ensureMember`.
 - `backend/BootstrapManager.ts` — `run()` over `PackApi.bootManifest()`.

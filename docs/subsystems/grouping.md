@@ -124,7 +124,7 @@ the contract reserves the slot but v1 routes writes through the
 
 ## `GroupRegistry` and `GroupApi`
 
-The registry is a singleton Idea at `/platform/idea/GroupRegistry`, composed
+The registry is a singleton Idea at `/platform/idea/registry/GroupRegistry`, composed
 with `onCreate`. Its `onCreate` instantiates the
 three v1 providers and indexes them by source. It follows the
 **catalogue / registry naming convention**: registries hold *code*

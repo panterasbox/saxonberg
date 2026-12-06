@@ -865,9 +865,9 @@ and timers. Some of those are load-bearing and fine (`Buffer` is inert
 data handling; `ScheduleApi` already owns timers by a separate rule).
 
 `process.env` is the one worth naming, because mudlib code reads it
-today: `platform/idea/AccessRegistry.ts` (the wizard / archwizard / streamer
-allowlists), `platform/idea/OfficeRegistry.ts` (the founder identity), and
-`platform/idea/ReactionRegistry.ts` (`NODE_ENV` / `VITEST`). Those are deliberate
+today: `platform/idea/registry/AccessRegistry.ts` (the wizard / archwizard / streamer
+allowlists), `platform/idea/registry/OfficeRegistry.ts` (the founder identity), and
+`platform/idea/registry/ReactionRegistry.ts` (`NODE_ENV` / `VITEST`). Those are deliberate
 and unaffected by this rule — but note the shape: a module that can read
 `process.env` can also write it, and `globalThis` reaches further still.
 Closing that needs a different mechanism (a lint on identifiers, or a

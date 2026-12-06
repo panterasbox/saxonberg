@@ -43,7 +43,7 @@ import { FireApi } from "../../../api/fire";
 import { ContainmentApi } from "../../../api/containment";
 import { StuffApi } from "../../../api/stuff";
 import { WorldClockApi } from "../../../api/worldclock";
-import "../../../platform/idea/WorldClockRegistry";
+import "../../../platform/idea/registry/WorldClockRegistry";
 import { Quantity } from "../../../lib/quantity";
 import { Reserve } from "../../../lib/reserve/Reserved";
 import type Interactive from "../../../platform/idea/Interactive";

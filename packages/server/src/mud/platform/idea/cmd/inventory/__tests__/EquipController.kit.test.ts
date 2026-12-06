@@ -46,7 +46,7 @@ import { ContainmentApi } from '../../../../../api/containment';
 import { WorldClockApi } from '../../../../../api/worldclock';
 import { SchedulerApi } from '../../../../../api/scheduler';
 import { EventApi } from '../../../../../api/event';
-import EventRegistry from '../../../EventRegistry';
+import EventRegistry from '../../../registry/EventRegistry';
 import { CommandApi, type CommandContext } from '../../../../../api/command';
 import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
 import {
@@ -100,7 +100,7 @@ function standUp(): { body: Wearer; loc: Place; plan: string } {
   WorldClockApi.setScale(1);
   SchedulerApi._clearAllForTesting();
   const reg = makeStuff(() => new EventRegistry());
-  stampTemplatePathForTest(reg as never, '/platform/idea/EventRegistry');
+  stampTemplatePathForTest(reg as never, '/platform/idea/registry/EventRegistry');
   EventApi._setRegistryForTesting(reg as never);
 
   // ⚠ Only `woven` is registered: `plate` is already a KERNEL covering

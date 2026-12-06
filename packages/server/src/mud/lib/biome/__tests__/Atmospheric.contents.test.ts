@@ -23,7 +23,7 @@ import { StuffApi } from '../../../api/stuff';
 import { BoundaryApi } from '../../../api/boundary';
 import { WorldClockApi } from '../../../api/worldclock';
 import Door from '../../../platform/thing/Door';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { TemplatePaths } from '../../paths';
 import type { Stuff } from '../../stuff/Stuff';
 import type { Container } from '../../spatial/Container';

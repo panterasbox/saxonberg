@@ -39,7 +39,7 @@ import {
 } from '../../lib/subscription/SubscriptionSource';
 import type { WhichAnswer, WhichSubscriptionParams } from '@saxonberg/types';
 
-const SubscriptionSourceCallers = SecurityPolicies.FromModule('/platform/idea/SubscriptionRegistry');
+const SubscriptionSourceCallers = SecurityPolicies.FromModule('/platform/idea/registry/SubscriptionRegistry');
 
 /** One subscription's own state: what it asked, and the JSON it last sent. */
 interface SentState {

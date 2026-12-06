@@ -20,7 +20,7 @@ import { ContainmentApi } from '../../../api/containment';
 import { WorldClockApi } from '../../../api/worldclock';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import Ceramic from '../../../platform/idea/material/Ceramic';
 import Stone from '../../../platform/idea/material/Stone';
 import Wood from '../../../platform/idea/material/Wood';

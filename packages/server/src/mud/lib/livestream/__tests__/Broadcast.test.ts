@@ -19,7 +19,7 @@ import { ShadowApi } from '../../../api/shadow';
 import { EventApi } from '../../../api/event';
 import { Events } from '../../events';
 import { MixinApi } from '../../../api/mixin';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import type { StreamShowCore } from '@saxonberg/types';
 import { SecurityError } from '../../security/errors';
@@ -50,7 +50,7 @@ const PRIVACY = StandbyReason.fromData('privacy', {
 async function makeRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

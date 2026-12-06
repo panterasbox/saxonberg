@@ -44,7 +44,7 @@ import type { CombatSession } from "../../../../lib/combat/CombatSession";
 import Location from "../../../../lib/place/Location";
 import CartesianZone from "../../zone/CartesianZone";
 import { Stuff } from "../../../../lib/stuff/Stuff";
-import EventRegistry from "../../EventRegistry";
+import EventRegistry from "../../registry/EventRegistry";
 import { EventApi } from "../../../../api/event";
 import type { Combatant } from '../../../../lib/combat/Combatant';
 import { standMaterials, TEST_TISSUES } from '../../../../lib/material/__tests__/materials';
@@ -118,7 +118,7 @@ function makeFighter(
 async function bootRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    stampTemplatePathForTest(r, "/platform/idea/EventRegistry");
+    stampTemplatePathForTest(r, "/platform/idea/registry/EventRegistry");
     return r;
   });
   StuffApi.unregister(reg);

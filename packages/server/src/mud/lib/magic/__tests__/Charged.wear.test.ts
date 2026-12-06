@@ -23,7 +23,7 @@ import YAML from 'yaml';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { WorldClockApi } from '../../../api/worldclock';
 import { MessageApi } from '../../../api/message';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import SpellCatalogue from '../../../platform/idea/SpellCatalogue';
 import Species from '../../../platform/idea/species/Species';
 import Locale from '../../../platform/place/Locale';

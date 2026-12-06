@@ -12,7 +12,7 @@ import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import StockBase from "../Stock";
 import Good from "../../../platform/thing/Good";
-import ChattelRegistry from "../../../platform/idea/ChattelRegistry";
+import ChattelRegistry from "../../../platform/idea/registry/ChattelRegistry";
 import Place from "../../stuff/Place";
 import { Idea } from "../../stuff/Idea";
 import { NamedMixin } from "../../description/Named";
@@ -68,7 +68,7 @@ beforeEach(async () => {
   installBankingHarness(); // the in-memory Document path the chattel registry reads
   settings = { "retail.stockingElasticity": "0.5", "retail.termsMargin": "0.25" };
   vi.spyOn(AppApi, "setting").mockImplementation(((key: string) => settings[key] ?? "") as never);
-  const reg = makeStuffAtPath(() => new ChattelRegistry(), "/platform/idea/ChattelRegistry");
+  const reg = makeStuffAtPath(() => new ChattelRegistry(), "/platform/idea/registry/ChattelRegistry");
   await reg.onCreate();
   room = makeStuff(() => new Place());
   counter = makeStuffAtPath(() => {

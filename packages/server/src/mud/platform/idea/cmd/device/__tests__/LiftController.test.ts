@@ -23,7 +23,7 @@ import { AppApi } from '../../../../../api/app';
 import { SchedulerApi } from '../../../../../api/scheduler';
 import { WorldClockApi } from '../../../../../api/worldclock';
 import { EventApi } from '../../../../../api/event';
-import EventRegistry from '../../../EventRegistry';
+import EventRegistry from '../../../registry/EventRegistry';
 import { Stuff } from '../../../../../lib/stuff/Stuff';
 import { Quantity } from '../../../../../lib/quantity';
 import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
@@ -61,7 +61,7 @@ const rejected = (ctx: CommandContext): string | null => {
 async function makeRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

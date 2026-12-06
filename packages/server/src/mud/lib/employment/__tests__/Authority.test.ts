@@ -24,7 +24,7 @@ import { Idea } from '../../stuff/Idea';
 import Avatar from '../../../platform/agent/PrimaryAvatar';
 import GovernmentCatalogue from '../../../platform/idea/GovernmentCatalogue';
 import Government from '../../../platform/idea/Government';
-import OfficeRegistry from '../../../platform/idea/OfficeRegistry';
+import OfficeRegistry from '../../../platform/idea/registry/OfficeRegistry';
 import { EmploymentApi } from '../../../api/employment';
 import { CompactApi } from '../../../api/compact';
 import { ParcelApi } from '../../../api/parcel';
@@ -143,7 +143,7 @@ function seedGoogleUser(playerId: string, email: string): void {
 async function bootOfficeRegistry(): Promise<OfficeRegistry> {
   const reg = makeStuffAtPath(
     () => new OfficeRegistry(),
-    '/platform/idea/OfficeRegistry',
+    '/platform/idea/registry/OfficeRegistry',
   );
   await reg.onCreate();
   CompactApi._resetOfficeRegistryRefForReload();

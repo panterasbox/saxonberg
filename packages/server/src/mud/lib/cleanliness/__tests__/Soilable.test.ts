@@ -19,7 +19,7 @@ import { TemplatePaths } from '../../paths';
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import {
   makeStuff,
   makeStuffAtPath,

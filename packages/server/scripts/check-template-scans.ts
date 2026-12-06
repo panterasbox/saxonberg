@@ -67,7 +67,7 @@ const TOOL = "author tooling — a scan is a tool's job";
  */
 export const ALLOWLIST: AllowEntry[] = [
   // ── the sanctioned index ──
-  { file: "packages/server/src/mud/platform/idea/LocationGraphRegistry.ts", count: 1, reads: "raw", reason: "the location graph — the one index the world keeps of its own shape" },
+  { file: "packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts", count: 1, reads: "raw", reason: "the location graph — the one index the world keeps of its own shape" },
   // ── author tooling ──
   { file: "packages/server/src/mud/platform/idea/cmd/shell/LsController.ts", count: 2, reads: "tooling", reason: TOOL },
   { file: "packages/server/src/mud/platform/idea/cmd/shell/GrepController.ts", count: 1, reads: "tooling", reason: TOOL },
@@ -83,7 +83,7 @@ export const ALLOWLIST: AllowEntry[] = [
   { file: "packages/server/src/mud/platform/idea/DisciplineCatalogue.ts", count: 1, reads: "raw", reason: LAZY_DICT },
   { file: "packages/server/src/mud/platform/idea/CorpoCatalogue.ts", count: 2, reads: "raw", reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
   { file: "packages/server/src/mud/platform/idea/GovernmentCatalogue.ts", count: 1, reads: "raw", reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
-  { file: "packages/server/src/mud/platform/idea/AddressRegistry.ts", count: 1, reads: "hydrated", reason: LAZY_DICT },
+  { file: "packages/server/src/mud/platform/idea/registry/AddressRegistry.ts", count: 1, reads: "hydrated", reason: LAZY_DICT },
   { file: "packages/server/src/mud/platform/idea/MaterialCatalogue.ts", count: 1, reads: "hydrated", reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
   { file: "packages/server/src/mud/platform/idea/ConditionCatalogue.ts", count: 1, reads: "hydrated", reason: "the roster warm a body awaits in onCreate (load-on-use W6) — every condition read on a body is sync" },
   // ── systems compiling their own index ──

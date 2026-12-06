@@ -27,7 +27,7 @@ import {
 import type { ReleaseFeedFrame, ReleaseRow } from '@saxonberg/types';
 
 /** The protocol's registry is the only caller of a source's three methods. */
-const SubscriptionSourceCallers = SecurityPolicies.FromModule('/platform/idea/SubscriptionRegistry');
+const SubscriptionSourceCallers = SecurityPolicies.FromModule('/platform/idea/registry/SubscriptionRegistry');
 
 export default class PressFeedSource extends SubscriptionSourceMixin(Idea) {
   /** Engine bookkeeping: the framework's own index, not world state. */

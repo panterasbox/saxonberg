@@ -35,7 +35,7 @@ import {
   makeStuff,
   makeStuffAtPath,
 } from '../../lib/security/__tests__/test-setup';
-import '../../platform/idea/WorldClockRegistry';
+import '../../platform/idea/registry/WorldClockRegistry';
 import { forgetProfiles, rememberProfile } from '../../lib/maturation/__tests__/profiles';
 
 // The profile and schedule documents outlive a test (load-on-use W4).

@@ -25,7 +25,7 @@ import {
   ReactionScopeDeltaEvent,
   type ReactionScopeDeltaPayload,
 } from "../../lib/events/ReactionScopeDeltaEvent";
-import EventRegistry from "../idea/EventRegistry";
+import EventRegistry from "../idea/registry/EventRegistry";
 // Import for the module-load side effect: registers the EventSubscriptions
 // class so EventApi.#subs() can lazy-create it (listener delivery needs it).
 import "../idea/EventSubscriptions";
@@ -36,7 +36,7 @@ import type { ReactionDeltaEnvelope } from "@saxonberg/types";
 async function bootEventRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, "/platform/idea/EventRegistry");
+    Stuff._stampTemplatePath(r, "/platform/idea/registry/EventRegistry");
     return r;
   });
   StuffApi.unregister(reg);

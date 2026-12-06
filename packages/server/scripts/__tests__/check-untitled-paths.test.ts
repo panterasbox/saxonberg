@@ -11,12 +11,12 @@ import { classify, titleRootsOf } from '../check-untitled-paths';
 describe('check-untitled-paths.classify', () => {
   it('a covered path passes, an uncovered one under a title root is reported, one outside the roots is ignored', () => {
     const shipped = [
-      { pack: 'platform', path: '/platform/idea/EventRegistry' },
+      { pack: 'platform', path: '/platform/idea/registry/EventRegistry' },
       { pack: 'stray', path: '/stuff/thing/gear/hat' },
       { pack: 'expression', path: '/expression/emotes/body/wave' },
       { pack: 'world', path: '/studio/x' },
     ];
-    expect(classify(shipped, ['/platform/idea/EventRegistry', '/stuff/thing/items', '/studio'])).toEqual([{ path: '/stuff/thing/gear/hat', pack: 'stray' }]);
+    expect(classify(shipped, ['/platform/idea/registry/EventRegistry', '/stuff/thing/items', '/studio'])).toEqual([{ path: '/stuff/thing/gear/hat', pack: 'stray' }]);
     expect(classify(shipped, ['/platform', '/stuff', '/studio'])).toEqual([]);
   });
 

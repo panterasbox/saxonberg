@@ -13,7 +13,7 @@
  * default, resolved once and stamped with when. All four combinations
  * are meaningful, and neither implies the other.
  *
- * The state lives on the `CardRegistry` singleton at `/platform/idea/CardRegistry`;
+ * The state lives on the `CardRegistry` singleton at `/platform/idea/registry/CardRegistry`;
  * the orchestration lives in the hot-reloadable {@link CardLogic}
  * singleton at `/platform/idea/api/card`, reached synchronously via
  * `StuffApi.singletonSync`. `dest /platform/idea/api/card` reloads the logic
@@ -24,8 +24,8 @@
 
 import type { CardCloseReason, CardId } from '@saxonberg/types';
 import type Interactive from '../platform/idea/Interactive';
-import type CardRegistry from '../platform/idea/CardRegistry';
-import type { CardOpenOptions } from '../platform/idea/CardRegistry';
+import type CardRegistry from '../platform/idea/registry/CardRegistry';
+import type { CardOpenOptions } from '../platform/idea/registry/CardRegistry';
 import type { CommandContext } from './command';
 import { SecurityApi, type ApiNeed } from './security';
 import { TemplatePaths } from '../lib/paths';
@@ -57,7 +57,7 @@ const LOGIC_CLASS_FILE = fileURLToPath(
 /** The registry, when the manifest (or a lazy card op) has stood it up. */
 function registryOrNull(): CardRegistry | null {
   return (
-    StuffApi.findByTemplatePath<CardRegistry>('/platform/idea/CardRegistry') ??
+    StuffApi.findByTemplatePath<CardRegistry>('/platform/idea/registry/CardRegistry') ??
     null
   );
 }

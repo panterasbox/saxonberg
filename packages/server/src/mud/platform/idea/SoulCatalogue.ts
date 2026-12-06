@@ -2,7 +2,7 @@
  * SoulCatalogue — singleton Idea that owns the runtime verb→Emote cache.
  *
  * Lives at `/platform/idea/SoulCatalogue`, sibling to `/platform/idea/RecipeCatalogue` and
- * `/platform/idea/EventRegistry` per the singleton-in-`obj/` convention. The
+ * `/platform/idea/registry/EventRegistry` per the singleton-in-`obj/` convention. The
  * source of truth is the `documents` collection, `kind: 'emote'` — rows
  * the `expression` content pack installs (and an author mints at
  * `/emotes/<verb>`). The catalogue warms its verb→Emote map at

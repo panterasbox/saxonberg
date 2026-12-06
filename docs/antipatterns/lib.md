@@ -814,7 +814,7 @@ paths, `TemplatePathPrefixes` for trailing-slash families), a sibling of
 ### BAD
 
 ```typescript
-const REGISTRY_PATH = '/platform/idea/AccessRegistry';          // duplicated per file
+const REGISTRY_PATH = '/platform/idea/registry/AccessRegistry';          // duplicated per file
 static readonly templatePath = '/platform/idea/TemplateApplier';
 ```
 

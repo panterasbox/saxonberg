@@ -111,7 +111,7 @@ export const EXEMPT: ReadonlyArray<{ file: string; symbol: string; why: string }
   { file: "platform/idea/BerthExit.ts", symbol: "BerthExit.getKeywords", why: "keyword DERIVATION for a berth — the list the rule reads" },
   { file: "lib/streaming/StreamerTarget.ts", symbol: "StreamerTarget.parseUrl", why: "a URL parser, not naming" },
   { file: "lib/time/DefaultCalendar.ts", symbol: "DefaultCalendar.parseDate", why: "a date parser, not naming" },
-  { file: "platform/idea/WorldClockRegistry.ts", symbol: "WorldClockRegistry.resolveName", why: "AUTHORED cron names (code), not a player's words" },
+  { file: "platform/idea/registry/WorldClockRegistry.ts", symbol: "WorldClockRegistry.resolveName", why: "AUTHORED cron names (code), not a player's words" },
   { file: "platform/idea/WikiRenderer.ts", symbol: "WikiRenderer.expandOne", why: "template expansion over authored markup, not naming" },
   { file: "platform/idea/HelpCatalogue.ts", symbol: "HelpCatalogue.findCommandTopic", why: "a VERB word — command dispatch's vocabulary, not a name" },
   { file: "platform/idea/api/CommandLogic.ts", symbol: "bindPositionalsImpl", why: "the binder itself — the command grammar, the rule's home with MQL" },

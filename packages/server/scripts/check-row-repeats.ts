@@ -476,7 +476,7 @@ export const RAW_READERS: readonly RawReader[] = [
     // for its attachments, each exit KIND row by path for its edge facts.
     // Its list reads are `Array.isArray`-guarded and its exit flags read
     // `=== true`, so absent and empty answer alike for those.
-    reader: "packages/server/src/mud/platform/idea/LocationGraphRegistry.ts",
+    reader: "packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts",
     classes: ["*"],
     reads: [
       "_address", "berth", "boardLabel", "buildings", "coords", "defaultCapacity", "destination",

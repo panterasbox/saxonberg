@@ -12,7 +12,7 @@
 
 import type { CommandContext } from '../../../../api/command';
 import { Mml } from '../../../../api/mml';
-import type { CardArrangeAction } from '../../CardRegistry';
+import type { CardArrangeAction } from '../../registry/CardRegistry';
 import { ClientCardControllerBase, type CardModel } from './ClientCardControllerBase';
 
 /** What each shape action says when it lands. */

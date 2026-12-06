@@ -8,7 +8,7 @@
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach } from "vitest";
 import Locality from "../idea/Locality";
-import AddressRegistry from "../idea/AddressRegistry";
+import AddressRegistry from "../idea/registry/AddressRegistry";
 import { StuffApi } from "../../api/stuff";
 import { ShadowApi } from "../../api/shadow";
 import { AddressApi } from "../../api/address";
@@ -24,7 +24,7 @@ describe("Locality._governmentKey", () => {
   beforeEach(() => {
     StuffApi.clearAll();
     ShadowApi._clearAllForTesting();
-    makeStuffAtPath(() => new AddressRegistry(), "/platform/idea/AddressRegistry");
+    makeStuffAtPath(() => new AddressRegistry(), "/platform/idea/registry/AddressRegistry");
   });
 
   it("defaults to null (the sparse common case)", () => {

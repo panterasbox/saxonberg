@@ -26,7 +26,7 @@ import "../../../../test-bootstrap";
 import { withSaveMany } from '../../persistence/__tests__/pm-fake';
 import { StackableMixin } from '../../stuff/Stackable';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import ChattelRegistry from "../../../platform/idea/ChattelRegistry";
+import ChattelRegistry from "../../../platform/idea/registry/ChattelRegistry";
 import Good from "../../stuff/Good";
 import { ChattelApi } from "../../../api/chattel";
 import { StuffApi } from "../../../api/stuff";
@@ -129,7 +129,7 @@ async function boot(): Promise<void> {
   installV1QuantityMarshallers();
   const reg = makeStuffAtPath(
     () => new ChattelRegistry(),
-    "/platform/idea/ChattelRegistry",
+    "/platform/idea/registry/ChattelRegistry",
   );
   await reg.onCreate();
   makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);

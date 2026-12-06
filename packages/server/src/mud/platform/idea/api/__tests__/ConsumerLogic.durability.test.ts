@@ -18,7 +18,7 @@ import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ConsumerApi } from '../../../../api/consumer';
 import { EventApi } from '../../../../api/event';
-import EventRegistry from '../../EventRegistry';
+import EventRegistry from '../../registry/EventRegistry';
 import { StuffApi } from '../../../../api/stuff';
 import ParticipationStandings from '../../ParticipationStandings';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
@@ -37,7 +37,7 @@ let idCounter = 0;
 async function makeRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

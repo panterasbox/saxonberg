@@ -46,7 +46,7 @@ import CraftVessel from '../../../platform/thing/CraftVessel';
 import Coin from '../../../platform/thing/Coin';
 import BankCounter from '../../../platform/thing/BankCounter';
 import PaymentCard from '../../../platform/thing/PaymentCard';
-import ChattelRegistry from '../../../platform/idea/ChattelRegistry';
+import ChattelRegistry from '../../../platform/idea/registry/ChattelRegistry';
 import BusinessEntity from '../../../platform/idea/Business';
 import Material from '../../../lib/material/Material';
 import { EmploymentApi } from '../../../api/employment';
@@ -243,7 +243,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
       return c;
     }) as unknown as typeof StuffApi.clone);
     vi.spyOn(EmploymentLogic.prototype, 'shiftStateOf').mockReturnValue('on-shift');
-    const reg = makeStuffAtPath(() => new ChattelRegistry(), '/platform/idea/ChattelRegistry');
+    const reg = makeStuffAtPath(() => new ChattelRegistry(), '/platform/idea/registry/ChattelRegistry');
     await reg.onCreate();
     makeStuffAtPath(() => {
       const b = new BankCounter();

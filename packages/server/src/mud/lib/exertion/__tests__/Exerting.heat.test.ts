@@ -13,7 +13,7 @@ import { Creature } from "../../creature/Creature";
 import { Quantity } from "../../quantity";
 import { WorldClockApi } from "../../../api/worldclock";
 import { AppApi } from "../../../api/app";
-import "../../../platform/idea/WorldClockRegistry";
+import "../../../platform/idea/registry/WorldClockRegistry";
 import { makeStuff } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import type { LocomotionMode } from "../../../platform/idea/LocomotionMode";

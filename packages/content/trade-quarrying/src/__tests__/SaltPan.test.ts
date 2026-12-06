@@ -17,7 +17,7 @@ import EdibleSalt from '@saxonberg/server/mud/platform/idea/material/EdibleSalt'
 import MaturationProfile from '@saxonberg/server/mud/lib/maturation/MaturationProfile';
 import Location from '@saxonberg/server/mud/lib/place/Location';
 import Provision from '@saxonberg/server/mud/platform/thing/Provision';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
@@ -87,8 +87,8 @@ function stand(): void {
     p.setProductFraction(0.03);
     return p;
   }, PROFILE);
-  if (!StuffApi.findByTemplatePath('/platform/idea/WorldClockRegistry')) {
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+  if (!StuffApi.findByTemplatePath('/platform/idea/registry/WorldClockRegistry')) {
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   }
 }
 

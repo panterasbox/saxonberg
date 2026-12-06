@@ -15,7 +15,7 @@
 
 import type { GradeBand } from '../../../../lib/craft/Grade';
 import '../../../../../test-bootstrap';
-import WorldClockRegistry from '../../WorldClockRegistry';
+import WorldClockRegistry from '../../registry/WorldClockRegistry';
 import { TemplatePaths } from '../../../../lib/paths';
 import { Template } from '../../../../lib/stuff/Template';
 import Brand from '../../corpo/Brand';

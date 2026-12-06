@@ -67,7 +67,7 @@ import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-se
 import type Interactive from '../../platform/idea/Interactive';
 import Login from '../../platform/idea/Login';
 import { CourtLogic } from '../../platform/idea/api/CourtLogic';
-import EventRegistry from '../../platform/idea/EventRegistry';
+import EventRegistry from '../../platform/idea/registry/EventRegistry';
 import { EventApi } from '../event';
 import { Events, type CourtVerdictEvent } from '../../lib/events';
 import { Stuff } from '../../lib/stuff/Stuff';
@@ -785,7 +785,7 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
   async function listening(): Promise<{ verdicts: CourtVerdictEvent[]; pokes: number; flush: () => Promise<void> }> {
     const reg = await StuffApi.create(() => {
       const r = new EventRegistry();
-      Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+      Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
       return r;
     });
     StuffApi.unregister(reg);

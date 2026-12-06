@@ -51,7 +51,7 @@ import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { SchedulerApi } from '@saxonberg/server/mud/api/scheduler';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { EventApi } from '@saxonberg/server/mud/api/event';
-import EventRegistry from '@saxonberg/server/mud/platform/idea/EventRegistry';
+import EventRegistry from '@saxonberg/server/mud/platform/idea/registry/EventRegistry';
 import { Stuff as StuffClass } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
@@ -263,7 +263,7 @@ function sackRow(): Package {
 async function bootstrapEvents(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    StuffClass._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    StuffClass._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

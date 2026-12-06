@@ -66,8 +66,8 @@ import { CommandDefinition } from '@saxonberg/server/mud/lib/command/CommandDefi
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import TemplateApplier from '@saxonberg/server/mud/platform/idea/TemplateApplier';
 import { Document } from '@saxonberg/server/mud/lib/persistence/Document';
-import ParcelRegistry from '@saxonberg/server/mud/platform/idea/ParcelRegistry';
-import GroupRegistry from '@saxonberg/server/mud/platform/idea/GroupRegistry';
+import ParcelRegistry from '@saxonberg/server/mud/platform/idea/registry/ParcelRegistry';
+import GroupRegistry from '@saxonberg/server/mud/platform/idea/registry/GroupRegistry';
 import Avatar from '@saxonberg/server/mud/platform/agent/PrimaryAvatar';
 import { PersistenceManager } from '@saxonberg/server/mud/lib/persistence/__tests__/backend-store';
 import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context';
@@ -82,7 +82,7 @@ import type { Unit } from '@saxonberg/server/mud/lib/quantity';
 import { installV1QuantityTagTables } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { buildAllModalities } from '@saxonberg/server/mud/lib/perception/modalities/__tests__/test-helpers';
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
-import '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { rememberFabric } from '@saxonberg/server/mud/lib/material/__tests__/fabrics';
 import { standMaterials } from '@saxonberg/server/mud/lib/material/__tests__/materials';
 import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
@@ -446,12 +446,12 @@ async function bootTaxonomy(): Promise<void> {
 async function bootRegistries(): Promise<void> {
   const groups = makeStuffAtPath(
     () => new GroupRegistry(),
-    '/platform/idea/GroupRegistry',
+    '/platform/idea/registry/GroupRegistry',
   );
   await groups.onCreate();
   const parcels = makeStuffAtPath(
     () => new ParcelRegistry(),
-    '/platform/idea/ParcelRegistry',
+    '/platform/idea/registry/ParcelRegistry',
   );
   await parcels.onCreate();
 }

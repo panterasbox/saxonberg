@@ -55,7 +55,7 @@ import type RecipeCatalogue from '../RecipeCatalogue';
 import type ArchetypeCatalogue from '../ArchetypeCatalogue';
 import { Archetype } from '../../../lib/archetype/Archetype';
 import type BlueprintCatalogue from '../BlueprintCatalogue';
-import WikiRegistry, { WikiConflict } from '../WikiRegistry';
+import WikiRegistry, { WikiConflict } from '../registry/WikiRegistry';
 import type { WikiPage, WikiSubject } from '../../../lib/wiki/WikiPage';
 import type SubjectCatalogue from '../SubjectCatalogue';
 import type ChannelCatalogue from '../ChannelCatalogue';
@@ -3595,8 +3595,8 @@ function actingPrincipal(): { getIdentityPath(): string | null } | null {
  * The registry-at-boot rule applied to the requires phase's OWN
  * registries. `applyRequires` runs before the planner writes a single
  * row, and its first act — `GroupApi.ensureGroup` — clones
- * `/platform/idea/GroupRegistry` (then `ParcelApi.grant` clones
- * `/platform/idea/ParcelRegistry`). On an EMPTY store (the first boot ever; every
+ * `/platform/idea/registry/GroupRegistry` (then `ParcelApi.grant` clones
+ * `/platform/idea/registry/ParcelRegistry`). On an EMPTY store (the first boot ever; every
  * boot after a drop-not-migrate rename — content-packs wave 4a) those
  * template rows do not exist yet: the pack that ships them is the one
  * whose requires phase needs them. So, for each registry the phase

@@ -29,7 +29,7 @@ import {
 import type { MapCopySnapshot, WireClaim } from '@saxonberg/types';
 
 /** The protocol's registry is the only caller of a source's three methods. */
-const SubscriptionSourceCallers = SecurityPolicies.FromModule('/platform/idea/SubscriptionRegistry');
+const SubscriptionSourceCallers = SecurityPolicies.FromModule('/platform/idea/registry/SubscriptionRegistry');
 
 /** What a map write pokes this source with — the claims it grew or bumped, projected. */
 export interface MapCopyPoke {

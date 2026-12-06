@@ -352,7 +352,7 @@ plants a fresh root for context hygiene where a callback fires, but the
 privileged `EngagedMixin._setEngagement` / `_clearEngagement` mutators
 no longer need a synthetic `SchedulerApi` frame to pass their gate:
 they carry the **participant contract**
-`FromTemplate('/platform/idea/SchedulerRegistry')` — the registry (the machinery
+`FromTemplate('/platform/idea/registry/SchedulerRegistry')` — the registry (the machinery
 whose timer set must stay in sync with the map) calls them as itself
 from `register`/`deregister`, with its own frame on the stack.
 
@@ -423,7 +423,7 @@ engagements (no timers to recover, no subscriptions to re-stitch).
 Mirrors `Mobile._engagedModePath`'s runtime-only treatment.
 
 `_setEngagement` / `_clearEngagement` are `@Final @Unshadowable` +
-participant-gated `FromTemplate('/platform/idea/SchedulerRegistry')` — only the
+participant-gated `FromTemplate('/platform/idea/registry/SchedulerRegistry')` — only the
 scheduler registry may mutate the map. The leading `_` flags the
 surface as privileged, not for general callers.
 

@@ -29,7 +29,7 @@ import { CardApi } from '../../../../api/card';
 import { Mml } from '../../../../api/mml';
 import { StuffApi } from '../../../../api/stuff';
 import { TemplatePaths } from '../../../../lib/paths';
-import WikiRegistry, { SNIPPET_NAMESPACE, WikiConflict } from '../../WikiRegistry';
+import WikiRegistry, { SNIPPET_NAMESPACE, WikiConflict } from '../../registry/WikiRegistry';
 import { Refusal } from '../../../../lib/errors';
 import WikiRenderer from '../../WikiRenderer';
 import { WikiPage, type SubjectKind, type WikiSubject } from '../../../../lib/wiki/WikiPage';

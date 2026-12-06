@@ -43,7 +43,7 @@ import { installV1QuantityMarshallers } from '../../../../../lib/persistence/__t
 import { WorldClockApi } from '../../../../../api/worldclock';
 import { SchedulerApi } from '../../../../../api/scheduler';
 import { EventApi } from '../../../../../api/event';
-import EventRegistry from '../../../EventRegistry';
+import EventRegistry from '../../../registry/EventRegistry';
 import { rememberFabric, forgetFabrics, fabricPath } from '../../../../../lib/material/__tests__/fabrics';
 import { standMaterials, TEST_TISSUES } from '../../../../../lib/material/__tests__/materials';
 import { TestHarnessApi } from '../../../../../api/test-harness';
@@ -74,7 +74,7 @@ function standUpScheduler(): void {
   WorldClockApi.setScale(1);
   SchedulerApi._clearAllForTesting();
   const reg = makeStuff(() => new EventRegistry());
-  stampTemplatePathForTest(reg as never, '/platform/idea/EventRegistry');
+  stampTemplatePathForTest(reg as never, '/platform/idea/registry/EventRegistry');
   EventApi._setRegistryForTesting(reg as never);
 }
 

@@ -19,7 +19,7 @@ import { GovernmentApi } from "../../../../api/government";
 import { AddressApi } from "../../../../api/address";
 import GovernmentCatalogue from "../../GovernmentCatalogue";
 import Government from "../../Government";
-import AddressRegistry from "../../AddressRegistry";
+import AddressRegistry from "../../registry/AddressRegistry";
 import Locality from "../../Locality";
 import { NPC } from "../../../../lib/npc/NPC";
 import { StuffApi } from "../../../../api/stuff";
@@ -66,7 +66,7 @@ const GOVERNMENT_SEEDS = [
 const CLERK_PATH = "/world/terminus/city/registry/agent/clerk";
 
 async function wireFromSeeds(): Promise<void> {
-  makeStuffAtPath(() => new AddressRegistry(), "/platform/idea/AddressRegistry");
+  makeStuffAtPath(() => new AddressRegistry(), "/platform/idea/registry/AddressRegistry");
 
   const governments = GOVERNMENT_SEEDS.map((file) => seedData(file));
   vi.spyOn(Template, "findDescendants").mockImplementation(

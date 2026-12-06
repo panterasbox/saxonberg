@@ -8,7 +8,7 @@ the existing `grouping` (membership) and `zone` (inheritance walk)
 substrates.
 
 State and behavior live on the singleton **`AccessRegistry`**
-Stuff at `/platform/idea/AccessRegistry`; `AccessApi` is a thin facade that
+Stuff at `/platform/idea/registry/AccessRegistry`; `AccessApi` is a thin facade that
 delegates through the security gate. Every public Registry method
 carries `@CallSecurity(FromModule('/api/access#AccessApi'))`, so
 the only legitimate calling path is through the Api — external code
@@ -17,7 +17,7 @@ gets a reference but `SecurityError` thrown on any method call.
 
 ## ⚠⚠ Every predicate fails CLOSED when the Registry is absent
 
-`lookupRegistry()` returns null before `/platform/idea/AccessRegistry` is
+`lookupRegistry()` returns null before `/platform/idea/registry/AccessRegistry` is
 registered — during early boot, and in any test that does not stand one
 up. Five predicates (`can`, `canMutateZone`, `isWizard`, `isStreamer` —
 since retired — `isArchwizard`) used to answer **`true`** in that window, undocumented.
@@ -179,7 +179,7 @@ Plus one helper for slice-aware workspace verbs:
 ## `AccessRegistry` Stuff
 
 The Registry is an `Idea + onCreate` singleton at
-`/platform/idea/AccessRegistry`. Instance state:
+`/platform/idea/registry/AccessRegistry`. Instance state:
 
 - `cachedWizardsRef` / `cachedArchwizardsRef` —
   resolved `GroupRef`s for the two bootstrap-seeded axis groups.

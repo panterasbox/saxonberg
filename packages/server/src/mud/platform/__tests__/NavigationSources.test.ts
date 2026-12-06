@@ -22,7 +22,7 @@ import { SubscriptionApi } from '../../api/subscription';
 import { NavigationApi } from '../../api/navigation';
 import Interactive from '../idea/Interactive';
 import WhereaboutsSource, { WHEREABOUTS_WAKES } from '../idea/WhereaboutsSource';
-import EventRegistry from '../idea/EventRegistry';
+import EventRegistry from '../idea/registry/EventRegistry';
 import { EventApi } from '../../api/event';
 import { ExecutionContextApi, FrameKind } from '../../api/execution-context';
 import { Stuff } from '../../lib/stuff/Stuff';
@@ -135,7 +135,7 @@ class AskingBody extends Body {
 async function bootEvents(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

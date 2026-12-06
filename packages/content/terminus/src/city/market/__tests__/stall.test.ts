@@ -27,7 +27,7 @@ import Good from '@saxonberg/server/mud/platform/thing/Good';
 import BankCounter from '@saxonberg/server/mud/platform/thing/BankCounter';
 import PaymentCard from '@saxonberg/server/mud/platform/thing/PaymentCard';
 import Coin from '@saxonberg/server/mud/platform/thing/Coin';
-import ChattelRegistry from '@saxonberg/server/mud/platform/idea/ChattelRegistry';
+import ChattelRegistry from '@saxonberg/server/mud/platform/idea/registry/ChattelRegistry';
 import BusinessEntity from '@saxonberg/server/mud/platform/idea/Business';
 import ShelfConsignController from '@saxonberg/server/mud/platform/idea/cmd/retail/ShelfConsignController';
 import HousePriceController from '@saxonberg/content-trade-shopkeeping/src/idea/cmd/banking/HousePriceController';
@@ -210,7 +210,7 @@ describe('a player shop is a rented market stall', () => {
     installV1QuantityMarshallers();
     Document.setMarshallerResolver(() => undefined, async () => undefined);
     stubSeeds();
-    const reg = makeStuffAtPath(() => new ChattelRegistry(), '/platform/idea/ChattelRegistry');
+    const reg = makeStuffAtPath(() => new ChattelRegistry(), '/platform/idea/registry/ChattelRegistry');
     await reg.onCreate();
     makeStuffAtPath(() => {
       const b = new BankCounter();

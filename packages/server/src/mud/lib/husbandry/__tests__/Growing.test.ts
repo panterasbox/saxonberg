@@ -26,7 +26,7 @@ import { MixinApi } from '../../../api/mixin';
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity, type Unit } from '../../quantity';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { AdvancementMixin } from '../../advancement/Advancement';
 import { PersonaMixin } from '../../character/Persona';
 import TranscriptEntry from '../../advancement/TranscriptEntry';

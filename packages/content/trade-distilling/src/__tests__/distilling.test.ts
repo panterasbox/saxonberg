@@ -87,7 +87,7 @@ import BankCounter from '@saxonberg/server/mud/platform/thing/BankCounter';
 import PaymentCard from '@saxonberg/server/mud/platform/thing/PaymentCard';
 import Coin from '@saxonberg/server/mud/platform/thing/Coin';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
-import ChattelRegistry from '@saxonberg/server/mud/platform/idea/ChattelRegistry';
+import ChattelRegistry from '@saxonberg/server/mud/platform/idea/registry/ChattelRegistry';
 import BusinessEntity from '@saxonberg/server/mud/platform/idea/Business';
 import WalletUseController from '@saxonberg/server/mud/platform/idea/cmd/banking/WalletUseController';
 import ShelfConsignController from '@saxonberg/server/mud/platform/idea/cmd/retail/ShelfConsignController';
@@ -459,7 +459,7 @@ describe('trade-distilling — the outfit consigns as itself, and the house card
       c.setMass(Quantity.of(0.008, 'kg'));
       return c;
     }) as unknown as typeof StuffApi.clone);
-    const reg = makeStuffAtPath(() => new ChattelRegistry(), '/platform/idea/ChattelRegistry');
+    const reg = makeStuffAtPath(() => new ChattelRegistry(), '/platform/idea/registry/ChattelRegistry');
     await reg.onCreate();
     makeStuffAtPath(() => {
       const b = new BankCounter();

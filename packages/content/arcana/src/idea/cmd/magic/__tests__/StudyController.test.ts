@@ -26,7 +26,7 @@ import { SchedulerApi } from '@saxonberg/server/mud/api/scheduler';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { CommandApi } from '@saxonberg/server/mud/api/command';
 import type { CommandContext } from '@saxonberg/server/mud/api/command';
-import '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import SpellCatalogue from '@saxonberg/server/mud/platform/idea/SpellCatalogue';
 import Spell from '@saxonberg/server/mud/platform/idea/magic/Spell';
 import Spellbook from '../../../../thing/Spellbook';

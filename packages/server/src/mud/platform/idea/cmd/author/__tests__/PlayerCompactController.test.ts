@@ -17,7 +17,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import PlayerCompactController from '../PlayerCompactController';
 import PlayerShowController from '../PlayerShowController';
 import PlayController from '../../charactergen/PlayController';
-import OfficeRegistry from '../../../OfficeRegistry';
+import OfficeRegistry from '../../../registry/OfficeRegistry';
 import Login from '../../../Login';
 import Interactive from '../../../Interactive';
 import Avatar from '../../../../agent/PrimaryAvatar';
@@ -202,7 +202,7 @@ beforeEach(async () => {
   // `play` reached it.
   entered = vi.fn(async () => true);
   vi.spyOn(Login.prototype, 'playCharacter').mockImplementation(entered as never);
-  const reg = makeStuffAtPath(() => new OfficeRegistry(), '/platform/idea/OfficeRegistry');
+  const reg = makeStuffAtPath(() => new OfficeRegistry(), '/platform/idea/registry/OfficeRegistry');
   await reg.onCreate();
 });
 

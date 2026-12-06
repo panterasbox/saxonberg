@@ -29,7 +29,7 @@ import { Creature } from "../../creature/Creature";
 import { Quantity } from "../../quantity";
 import { THERMAL_DEFAULTS } from "../Thermal";
 import { WorldClockApi } from "../../../api/worldclock";
-import "../../../platform/idea/WorldClockRegistry";
+import "../../../platform/idea/registry/WorldClockRegistry";
 import { makeStuff } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { standShippedConditions } from "../../vitals/__tests__/conditions";

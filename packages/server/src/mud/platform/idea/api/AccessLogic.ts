@@ -9,7 +9,7 @@ import { StuffApi } from '../../../api/stuff';
 import { PlayerApi } from '../../../api/player';
 import { TemplatePaths } from '../../../lib/paths';
 import { Stuff } from '../../../lib/stuff/Stuff';
-import type AccessRegistry from '../AccessRegistry';
+import type AccessRegistry from '../registry/AccessRegistry';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ProxyApi } from '../../../api/proxy';
 import { DiagnosticApi } from '../../../api/diagnostics';
@@ -52,7 +52,7 @@ function lookupRegistry(): AccessRegistry | null {
  *
  * Lives at `/platform/idea/api/access`. Holds the registry-resolution + predicate
  * orchestration; the durable state (cached refs, wizard playerId Set)
- * lives on the pinned `/platform/idea/AccessRegistry`, whose methods are gated to
+ * lives on the pinned `/platform/idea/registry/AccessRegistry`, whose methods are gated to
  * admit this logic singleton (`FromTemplate('/platform/idea/api/access')`) as well
  * as the Api module. Each method is gated
  * `FromModule('/api/access#AccessApi')` (the Api is the only caller;
@@ -61,7 +61,7 @@ function lookupRegistry(): AccessRegistry | null {
  *
  * ## ⚠⚠ Every predicate here FAILS CLOSED when the Registry is absent
  *
- * `lookupRegistry()` returns null before `/platform/idea/AccessRegistry` is
+ * `lookupRegistry()` returns null before `/platform/idea/registry/AccessRegistry` is
  * registered — during early boot, and in any test that does not stand
  * one up. Five of these predicates used to answer **`true`** in that
  * window, undocumented, while `isAuthor` alone answered `false`.

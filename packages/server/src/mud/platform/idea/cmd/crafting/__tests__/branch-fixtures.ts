@@ -23,7 +23,7 @@ import { StuffApi } from '../../../../../api/stuff';
 import { WorldClockApi } from '../../../../../api/worldclock';
 import { SchedulerApi } from '../../../../../api/scheduler';
 import { EventApi } from '../../../../../api/event';
-import EventRegistry from '../../../EventRegistry';
+import EventRegistry from '../../../registry/EventRegistry';
 import { PersistenceManager } from '../../../../../../backend/PersistenceManager';
 import { KERNEL_CONTENT_ROWS } from '../../../../../../test-bootstrap';
 import { installCorpseMintStub } from '../../../../../lib/mortality/__tests__/corpse-mint-test-helpers';
@@ -297,7 +297,7 @@ export async function standUpBranchHarness(): Promise<BranchHarness> {
   StuffApi.clearAll();
 
   const reg = await StuffApi.create(() => new EventRegistry());
-  stampTemplatePathForTest(reg, '/platform/idea/EventRegistry');
+  stampTemplatePathForTest(reg, '/platform/idea/registry/EventRegistry');
   StuffApi.unregister(reg);
   StuffApi.register(reg);
   EventApi._setRegistryForTesting(reg);
@@ -372,8 +372,8 @@ export async function standUpBranchHarness(): Promise<BranchHarness> {
     }
     // The address index builds on its first question (load-on-use W5); a
     // fixture world has no locality rows, so the index it builds is empty.
-    if (path === '/platform/idea/AddressRegistry') {
-      const { default: AddressRegistry } = await import('../../../AddressRegistry');
+    if (path === '/platform/idea/registry/AddressRegistry') {
+      const { default: AddressRegistry } = await import('../../../registry/AddressRegistry');
       return makeStuffAtPath(() => new AddressRegistry(), path) as never;
     }
     if (path === KNIFE_T || path === '/stuff/thing/arms/fire-poker') {

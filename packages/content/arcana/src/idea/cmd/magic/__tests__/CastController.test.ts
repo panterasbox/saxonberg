@@ -21,7 +21,7 @@ import { WorldClockApi } from "@saxonberg/server/mud/api/worldclock";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { ContainmentApi } from "@saxonberg/server/mud/api/containment";
 import { EventApi } from "@saxonberg/server/mud/api/event";
-import EventRegistry from "@saxonberg/server/mud/platform/idea/EventRegistry";
+import EventRegistry from "@saxonberg/server/mud/platform/idea/registry/EventRegistry";
 import {
   CommandApi,
   type CommandContext,
@@ -145,7 +145,7 @@ describe("CastController + CastActivity", () => {
     StuffApi.clearAll();
     const reg = await StuffApi.create(() => {
       const r = new EventRegistry();
-      Stuff._stampTemplatePath(r, "/platform/idea/EventRegistry");
+      Stuff._stampTemplatePath(r, "/platform/idea/registry/EventRegistry");
       return r;
     });
     StuffApi.unregister(reg);

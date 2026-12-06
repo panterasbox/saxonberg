@@ -818,7 +818,7 @@ export default abstract class Avatar extends AvatarBase {
    * Template path prefix for avatars in the domain collection.
    * Avatar templates live at `/platform/agent/Avatar/<playerId>` — instances
    * of a class share the same `/platform/<branch>/<ClassName>` namespace as
-   * singleton templates of that class (`/platform/idea/EventRegistry`),
+   * singleton templates of that class (`/platform/idea/registry/EventRegistry`),
    * with a per-instance suffix.
    */
   static readonly TEMPLATE_PATH_PREFIX = TemplatePathPrefixes.avatar;

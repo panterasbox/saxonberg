@@ -2997,8 +2997,8 @@ export type ForumSubscriptionErrorReason = 'parse' | 'resolve' | 'closed';
  * the server keeps (navigation-server D1). These are the engine's own.
  */
 export const SUBSCRIPTION_SOURCES = {
-  mql: '/platform/idea/MqlSubscriptionRegistry',
-  forum: '/platform/idea/ForumSubscriptionRegistry',
+  mql: '/platform/idea/registry/MqlSubscriptionRegistry',
+  forum: '/platform/idea/registry/ForumSubscriptionRegistry',
   /** Your client state — a keyed store, a change per key replaced. */
   clientState: '/platform/idea/ClientStateSource',
   /** The press ticker's live window — a change per release. */
@@ -3119,12 +3119,12 @@ export interface SubscriptionErrorEnvelope {
  * on the source they asked for.
  */
 export interface SubscriptionSources {
-  '/platform/idea/MqlSubscriptionRegistry': {
+  '/platform/idea/registry/MqlSubscriptionRegistry': {
     params: MqlSubscriptionParams;
     snapshot: MqlRecord[];
     fields: Partial<MqlRecord>;
   };
-  '/platform/idea/ForumSubscriptionRegistry': {
+  '/platform/idea/registry/ForumSubscriptionRegistry': {
     params: ForumSubscriptionParams;
     snapshot: ForumSubscriptionSnapshot;
     fields: ForumEntryRecord | ForumSubjectRecord;

@@ -4,7 +4,7 @@
  *
  * Harness: an in-memory PersistenceManager (groups + templates share one
  * store, filtered by name/path), a hand-stamped Registry at
- * `/platform/idea/AccessRegistry` whose `onCreate` mints the bootstrap groups,
+ * `/platform/idea/registry/AccessRegistry` whose `onCreate` mints the bootstrap groups,
  * and real `Avatar` instances (the `isWizard` predicate narrows on
  * `instanceof Avatar` + a non-empty playerId).
  */
@@ -13,9 +13,9 @@ import "../../../test-bootstrap";
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { EXIT_KIND_TEST_ROWS } from '../../../mud/lib/security/__tests__/test-setup';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import AccessRegistry from "../idea/AccessRegistry";
-import GroupRegistry from "../idea/GroupRegistry";
-import ParcelRegistry from "../idea/ParcelRegistry";
+import AccessRegistry from "../idea/registry/AccessRegistry";
+import GroupRegistry from "../idea/registry/GroupRegistry";
+import ParcelRegistry from "../idea/registry/ParcelRegistry";
 import Avatar from "../agent/PrimaryAvatar";
 import { AccessApi } from "../../api/access";
 import { CompactApi } from "../../api/compact";
@@ -96,16 +96,16 @@ async function bootRegistry(): Promise<AccessRegistry> {
   // The AccessRegistry's seeding talks to the GroupRegistry via
   // GroupApi.registry(); stand one up (providers register in its
   // onCreate) before AccessRegistry.onCreate runs.
-  if (!StuffApi.findByTemplatePath("/platform/idea/GroupRegistry")) {
+  if (!StuffApi.findByTemplatePath("/platform/idea/registry/GroupRegistry")) {
     const groups = makeStuffAtPath(
       () => new GroupRegistry(),
-      "/platform/idea/GroupRegistry",
+      "/platform/idea/registry/GroupRegistry",
     );
     await groups.onCreate();
   }
   const reg = makeStuffAtPath(
     () => new AccessRegistry(),
-    "/platform/idea/AccessRegistry",
+    "/platform/idea/registry/AccessRegistry",
   );
   await reg.onCreate();
   return reg;
@@ -124,7 +124,7 @@ async function bootParcelRegistry(): Promise<ParcelRegistry> {
   );
   const reg = makeStuffAtPath(
     () => new ParcelRegistry(),
-    "/platform/idea/ParcelRegistry",
+    "/platform/idea/registry/ParcelRegistry",
   );
   await reg.onCreate();
   return reg;

@@ -19,7 +19,7 @@ import { VisionModality } from '../../../platform/idea/modalities/VisionModality
 import { Light } from '../../perception/Light';
 import { Quantity } from '../../quantity';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers, installV1QuantityTagTables } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { setFlatParts } from '../../species/__tests__/flat-body';

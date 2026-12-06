@@ -54,7 +54,7 @@ import {
   stampTemplatePathForTest,
 } from '../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../platform/idea/registry/WorldClockRegistry';
 import Still from '../../../../../content/trade-distilling/src/thing/Still';
 import { forgetProfiles, rememberProfile, rememberSchedule } from '../../lib/maturation/__tests__/profiles';
 

@@ -19,9 +19,9 @@ import UnleaseController from '../idea/cmd/UnleaseController';
 const AGENCY_PATH = '/world/terminus/city/mayfield-row/idea/agency';
 import OrganizationEntity from '@saxonberg/server/mud/platform/idea/Organization';
 import type BuildingWarren from '@saxonberg/content-residence/src/idea/BuildingWarren';
-import ParcelRegistry from '@saxonberg/server/mud/platform/idea/ParcelRegistry';
-import GroupRegistry from '@saxonberg/server/mud/platform/idea/GroupRegistry';
-import ChattelRegistry from '@saxonberg/server/mud/platform/idea/ChattelRegistry';
+import ParcelRegistry from '@saxonberg/server/mud/platform/idea/registry/ParcelRegistry';
+import GroupRegistry from '@saxonberg/server/mud/platform/idea/registry/GroupRegistry';
+import ChattelRegistry from '@saxonberg/server/mud/platform/idea/registry/ChattelRegistry';
 import Avatar from '@saxonberg/server/mud/platform/agent/PrimaryAvatar';
 import TemplateApplier from '@saxonberg/server/mud/platform/idea/TemplateApplier';
 import { Document } from '@saxonberg/server/mud/lib/persistence/Document';
@@ -258,11 +258,11 @@ function installStore(): void {
 }
 
 async function bootRegistries(): Promise<void> {
-  const g = makeStuffAtPath(() => new GroupRegistry(), '/platform/idea/GroupRegistry');
+  const g = makeStuffAtPath(() => new GroupRegistry(), '/platform/idea/registry/GroupRegistry');
   await g.onCreate();
-  const p = makeStuffAtPath(() => new ParcelRegistry(), '/platform/idea/ParcelRegistry');
+  const p = makeStuffAtPath(() => new ParcelRegistry(), '/platform/idea/registry/ParcelRegistry');
   await p.onCreate();
-  const c = makeStuffAtPath(() => new ChattelRegistry(), '/platform/idea/ChattelRegistry');
+  const c = makeStuffAtPath(() => new ChattelRegistry(), '/platform/idea/registry/ChattelRegistry');
   await c.onCreate();
   await ParcelApi.rebuildCoverageIndex();
 }

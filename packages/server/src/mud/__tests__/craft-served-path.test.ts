@@ -16,7 +16,7 @@ import { MixinApi } from '../api/mixin';
 import { BulkableApi } from '../api/bulk';
 import { ExecutionContextApi } from '../api/execution-context';
 import { WorldClockApi } from '../api/worldclock';
-import '../platform/idea/WorldClockRegistry';
+import '../platform/idea/registry/WorldClockRegistry';
 import { PersistenceManager } from '../../backend/PersistenceManager';
 import { Quantity } from '../lib/quantity';
 import Material from '../lib/material/Material';

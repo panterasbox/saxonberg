@@ -279,7 +279,7 @@ forgeable. See [smallholding.md](./smallholding.md) for the consumer.
 ## `ParcelRegistry` + the coverage index
 
 `ParcelRegistry` (`obj/ParcelRegistry.ts`, an `Idea + onCreate`
-singleton at `/platform/idea/ParcelRegistry`, sibling to `AccessRegistry` /
+singleton at `/platform/idea/registry/ParcelRegistry`, sibling to `AccessRegistry` /
 `AddressRegistry` / `OfficeRegistry`) holds the durable state: a
 `PathTrie<ParcelRecord>` **coverage index** keyed on `extent` (the
 `AddressRegistry` precedent — extents are path-shaped and longest-prefix is
@@ -579,8 +579,8 @@ both funnel through `ParcelApi`, the only legitimate caller of the Registry.
 
 ## Boot
 
-The platform pack's `boot:` list carries `{ template: /platform/idea/ParcelRegistry,
-role: sync-read, dependsOn: [/platform/idea/GroupRegistry] }` — "the title coverage
+The platform pack's `boot:` list carries `{ template: /platform/idea/registry/ParcelRegistry,
+role: sync-read, dependsOn: [/platform/idea/registry/GroupRegistry] }` — "the title coverage
 trie every `ownerOf` read walks"; `BootstrapManager.run()` stands it up
 from the packs' boot union (the code manifest `bootstrap.ts` is gone).
 `TemplatePaths.parcelRegistry` names the path. Grants happen inside

@@ -17,7 +17,7 @@ import Species from '../../../platform/idea/species/Species';
 import type { PhenologyEntry } from '../../../platform/idea/species/Species';
 import { CelestialApi } from '../../../api/celestial';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { standShippedConditions } from './conditions';

@@ -30,7 +30,7 @@ import Package from '@saxonberg/server/mud/platform/thing/Package';
 import Coin from '@saxonberg/server/mud/platform/thing/Coin';
 import BankCounter from '@saxonberg/server/mud/platform/thing/BankCounter';
 import PaymentCard from '@saxonberg/server/mud/platform/thing/PaymentCard';
-import ChattelRegistry from '@saxonberg/server/mud/platform/idea/ChattelRegistry';
+import ChattelRegistry from '@saxonberg/server/mud/platform/idea/registry/ChattelRegistry';
 import BusinessEntity from '@saxonberg/server/mud/platform/idea/Business';
 import Material from '@saxonberg/server/mud/lib/material/Material';
 import { Reserve, ReservedMixin } from '@saxonberg/server/mud/lib/reserve/Reserved';
@@ -200,7 +200,7 @@ describe('the farms beat — tend, pick, sell, home', () => {
     vi.spyOn(Farmer.prototype, 'shiftState').mockReturnValue('on-shift');
     const reg = makeStuffAtPath(
       () => new ChattelRegistry(),
-      '/platform/idea/ChattelRegistry',
+      '/platform/idea/registry/ChattelRegistry',
     );
     await reg.onCreate();
     makeStuffAtPath(() => {

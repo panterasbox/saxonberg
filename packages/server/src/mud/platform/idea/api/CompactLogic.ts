@@ -28,7 +28,7 @@ import type {
   OfficeRosterRow,
   OfficeAssignResult,
 } from "../../../lib/governance/Office";
-import type OfficeRegistry from "../OfficeRegistry";
+import type OfficeRegistry from "../registry/OfficeRegistry";
 import type {
   CommitteeView,
   CommitteeChannelView,
@@ -371,7 +371,7 @@ function channelNameFor(committee: CommitteeView): string {
  * CompactLogic — the hot-reloadable logic singleton behind
  * {@link CompactApi}: the Compact's (the meta institution's) single
  * facade. Two halves: the **office face** (merged from the retired
- * `OfficeLogic` — durable state stays on `/platform/idea/OfficeRegistry`, whose
+ * `OfficeLogic` — durable state stays on `/platform/idea/registry/OfficeRegistry`, whose
  * methods admit this singleton; the no-registry path fails CLOSED,
  * because failing open would silently grant office authority) and the
  * **committee reads** — pure derive-on-read over parcel title +

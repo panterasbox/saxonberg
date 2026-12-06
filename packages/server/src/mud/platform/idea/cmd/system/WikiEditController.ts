@@ -4,7 +4,7 @@
 
 import type { CommandContext } from '../../../../api/command';
 import { Mml } from '../../../../api/mml';
-import WikiRegistry, { WikiConflict } from '../../WikiRegistry';
+import WikiRegistry, { WikiConflict } from '../../registry/WikiRegistry';
 import { WikiPage } from '../../../../lib/wiki/WikiPage';
 import { SpoilerLevels } from '../../../../lib/wiki/render';
 import { Sections } from '../../../../lib/wiki/Section';

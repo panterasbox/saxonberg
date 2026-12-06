@@ -17,7 +17,7 @@ import Coin from "../../../../thing/Coin";
 import PlantPot, { PLANT_SLOT } from "../../../../thing/PlantPot";
 import BankCounter from "../../../../thing/BankCounter";
 import PaymentCard from "../../../../thing/PaymentCard";
-import ChattelRegistry from "../../../ChattelRegistry";
+import ChattelRegistry from "../../../registry/ChattelRegistry";
 import { EmploymentApi } from "../../../../../api/employment";
 import BusinessEntity from "../../../Business";
 import { ChattelApi } from "../../../../../api/chattel";
@@ -127,7 +127,7 @@ function stubClones(): void {
 async function bootChattel(): Promise<void> {
   const reg = makeStuffAtPath(
     () => new ChattelRegistry(),
-    "/platform/idea/ChattelRegistry",
+    "/platform/idea/registry/ChattelRegistry",
   );
   await reg.onCreate();
 }

@@ -12,7 +12,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import TraceAddressController from '../TraceAddressController';
 import Place from '../../../../../lib/stuff/Place';
 import Locality from '../../../Locality';
-import AddressRegistry from '../../../AddressRegistry';
+import AddressRegistry from '../../../registry/AddressRegistry';
 import { CommandGiverMixin } from '../../../../../lib/command/CommandGiver';
 import { SensorMixin } from '../../../../../lib/message/Sensor';
 import { ContainableMixin } from '../../../../../lib/spatial/Containable';
@@ -81,7 +81,7 @@ const here = (room: TestLocation): MqlOneResult =>
   ({ stuff: room, raw: 'here' }) as unknown as MqlOneResult;
 
 function installRoster(): void {
-  makeStuffAtPath(() => new AddressRegistry(), '/platform/idea/AddressRegistry');
+  makeStuffAtPath(() => new AddressRegistry(), '/platform/idea/registry/AddressRegistry');
   const mint = (path: string, name: string, address: string): void => {
     const loc = makeStuffAtPath(() => {
       const l = new Locality();

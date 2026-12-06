@@ -31,7 +31,7 @@ import Good from "../../../../../lib/stuff/Good";
 import Coin from "../../../../thing/Coin";
 import BankCounter from "../../../../thing/BankCounter";
 import PaymentCard from "../../../../thing/PaymentCard";
-import ChattelRegistry from "../../../ChattelRegistry";
+import ChattelRegistry from "../../../registry/ChattelRegistry";
 import { EmploymentApi } from "../../../../../api/employment";
 import BusinessEntity from "../../../Business";
 import { ChattelApi } from "../../../../../api/chattel";
@@ -262,7 +262,7 @@ describe("the house account in the wallet (D6)", () => {
       async () => undefined,
     );
     stubClones();
-    const reg = makeStuffAtPath(() => new ChattelRegistry(), "/platform/idea/ChattelRegistry");
+    const reg = makeStuffAtPath(() => new ChattelRegistry(), "/platform/idea/registry/ChattelRegistry");
     await reg.onCreate();
     makeStuffAtPath(() => {
       const b = new BankCounter();

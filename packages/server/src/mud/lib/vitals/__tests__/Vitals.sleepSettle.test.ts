@@ -12,7 +12,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Avatar from '../../../platform/agent/PrimaryAvatar';
 import Species from '../../../platform/idea/species/Species';
 import Condition from '../../../platform/idea/Condition';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { StuffApi } from '../../../api/stuff';
 import { AppApi } from '../../../api/app';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -71,7 +71,7 @@ describe('a sleep change settles the heat first', () => {
       c.setSignature([{ kind: 'sleep' }] as never);
       stampTemplatePathForTest(c, TemplatePaths.dormancyAsleep);
     }
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     now = Math.ceil(WorldClockApi.getNow().rawValue() / 86_400) * 86_400 + 22 * HOUR;
     vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => Quantity.of(now, 's'));
     vi.spyOn(AppApi, 'setting').mockImplementation(() => '');

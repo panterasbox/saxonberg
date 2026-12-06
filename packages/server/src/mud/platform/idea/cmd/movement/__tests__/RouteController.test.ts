@@ -24,7 +24,7 @@ import { DocumentApi } from '../../../../../api/document';
 import { MessageApi } from '../../../../../api/message';
 import { MixinApi } from '../../../../../api/mixin';
 import { StuffApi } from '../../../../../api/stuff';
-import LocationGraphRegistry from '../../../LocationGraphRegistry';
+import LocationGraphRegistry from '../../../registry/LocationGraphRegistry';
 import type { MapClaim } from '../../../../../lib/place/MapClaim';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import {

@@ -24,7 +24,7 @@ import { ContainmentApi } from "../../../../api/containment";
 import { AccountabilityApi } from "../../../../api/accountability";
 import { StuffApi } from "../../../../api/stuff";
 import { WorldClockApi } from "../../../../api/worldclock";
-import "../../WorldClockRegistry";
+import "../../registry/WorldClockRegistry";
 import SpellCatalogue from "../../SpellCatalogue";
 import Spell from "../../magic/Spell";
 import { LightSourceMixin } from "../../../../lib/perception/LightSource";

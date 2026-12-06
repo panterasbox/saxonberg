@@ -27,7 +27,7 @@ import { dial, type CandidateDial } from '../../behavior/__tests__/fixtures/prob
 import type { EmploymentData } from '../../employment/Employment';
 import type { PositionData } from '../../employment/Position';
 import { Stuff as StuffBase, type Stuff } from '../../stuff/Stuff';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { EventApi } from '../../../api/event';
 
 const WORKS = '/test/seats/idea/works';
@@ -81,7 +81,7 @@ beforeAll(async () => {
 async function makeRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    StuffBase._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    StuffBase._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

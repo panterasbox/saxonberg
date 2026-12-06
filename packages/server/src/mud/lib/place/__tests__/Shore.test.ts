@@ -11,7 +11,7 @@ import ShoreClass from '../../../platform/place/Shore';
 import { Idea } from '../../stuff/Idea';
 import type { Stuff } from '../../stuff/Stuff';
 import { WaterSourceMixin, type WaterRead } from '../WaterSource';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { StuffApi } from '../../../api/stuff';
 import { AppApi } from '../../../api/app';
 import { BulkableApi } from '../../../api/bulk';

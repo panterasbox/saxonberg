@@ -5,7 +5,7 @@ import Species from '../../../platform/idea/species/Species';
 import { Idea } from '../../stuff/Idea';
 import Good from '../../stuff/Good';
 import { HasInteractiveMixin } from '../../connection/HasInteractive';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { MixinApi } from '../../../api/mixin';
 import { Mixins } from '../../mixin';
 import { StuffApi } from '../../../api/stuff';
@@ -26,7 +26,7 @@ class PlayedBody extends PlayedBodyBase {}
 function clock(): void {
   makeStuffAtPath(
     () => new WorldClockRegistry(),
-    '/platform/idea/WorldClockRegistry',
+    '/platform/idea/registry/WorldClockRegistry',
   );
 }
 

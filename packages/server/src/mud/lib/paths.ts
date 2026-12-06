@@ -42,20 +42,20 @@ export const TemplatePaths = {
   primaryAvatar: "/platform/agent/PrimaryAvatar",
 
   // Singleton registries.
-  accessRegistry: "/platform/idea/AccessRegistry",
-  parcelRegistry: "/platform/idea/ParcelRegistry",
-  chattelRegistry: "/platform/idea/ChattelRegistry",
-  officeRegistry: "/platform/idea/OfficeRegistry",
-  addressRegistry: "/platform/idea/AddressRegistry",
-  groupRegistry: "/platform/idea/GroupRegistry",
-  schedulerRegistry: "/platform/idea/SchedulerRegistry",
-  worldClockRegistry: "/platform/idea/WorldClockRegistry",
-  mqlSubscriptionRegistry: "/platform/idea/MqlSubscriptionRegistry",
-  forumSubscriptionRegistry: "/platform/idea/ForumSubscriptionRegistry",
-  subscriptionRegistry: "/platform/idea/SubscriptionRegistry",
-  reactionRegistry: "/platform/idea/ReactionRegistry",
+  accessRegistry: "/platform/idea/registry/AccessRegistry",
+  parcelRegistry: "/platform/idea/registry/ParcelRegistry",
+  chattelRegistry: "/platform/idea/registry/ChattelRegistry",
+  officeRegistry: "/platform/idea/registry/OfficeRegistry",
+  addressRegistry: "/platform/idea/registry/AddressRegistry",
+  groupRegistry: "/platform/idea/registry/GroupRegistry",
+  schedulerRegistry: "/platform/idea/registry/SchedulerRegistry",
+  worldClockRegistry: "/platform/idea/registry/WorldClockRegistry",
+  mqlSubscriptionRegistry: "/platform/idea/registry/MqlSubscriptionRegistry",
+  forumSubscriptionRegistry: "/platform/idea/registry/ForumSubscriptionRegistry",
+  subscriptionRegistry: "/platform/idea/registry/SubscriptionRegistry",
+  reactionRegistry: "/platform/idea/registry/ReactionRegistry",
   /** The wiki's page/revision state + mutations (docs/subsystems/wiki.md). */
-  wikiRegistry: "/platform/idea/WikiRegistry",
+  wikiRegistry: "/platform/idea/registry/WikiRegistry",
   /** The wiki's article render pipeline — and its ONE reveal gate. */
   wikiRenderer: "/platform/idea/WikiRenderer",
 

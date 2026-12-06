@@ -46,7 +46,7 @@ import mustHoldAppointingAuthority from '../../lib/command/validators/mustHoldAp
 import requiresPublisher from '../../lib/command/validators/requiresPublisher';
 import OrganizationEntity from '../../platform/idea/Organization';
 import PressBoard from '../../platform/idea/PressBoard';
-import OfficeRegistry from '../../platform/idea/OfficeRegistry';
+import OfficeRegistry from '../../platform/idea/registry/OfficeRegistry';
 import Avatar from '../../platform/agent/PrimaryAvatar';
 import Place from '../../lib/stuff/Place';
 import { PressRoutes } from '../../../backend/PressRoutes';
@@ -281,7 +281,7 @@ describe('⭐⭐ the cold-box walk', () => {
       key === AppSettingKeys.pressFrontPage ? PRESS : '',
     );
     void makeStuffAtPath(() => new PressBoard(), '/platform/idea/PressBoard');
-    const reg = makeStuffAtPath(() => new OfficeRegistry(), '/platform/idea/OfficeRegistry');
+    const reg = makeStuffAtPath(() => new OfficeRegistry(), '/platform/idea/registry/OfficeRegistry');
     await reg.onCreate();
     CompactApi._resetOfficeRegistryRefForReload();
   });

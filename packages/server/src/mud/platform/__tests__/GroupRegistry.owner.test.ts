@@ -13,7 +13,7 @@ import { StuffApi } from '../../api/stuff';
 import { Group, type GroupOwner } from '../../lib/social/Group';
 import { Idea } from '../../lib/stuff/Idea';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
-import GroupRegistry from '../idea/GroupRegistry';
+import GroupRegistry from '../idea/registry/GroupRegistry';
 
 const FOUNDER = '/platform/agent/Avatar/founder';
 const ALICE = '/platform/agent/Avatar/alice';
@@ -46,7 +46,7 @@ beforeEach(async () => {
   StuffApi.clearAll();
   // The pinned registry singleton (the state home), booted the way the
   // residence tests boot it — no DB clone.
-  const reg = makeStuffAtPath(() => new GroupRegistry(), '/platform/idea/GroupRegistry');
+  const reg = makeStuffAtPath(() => new GroupRegistry(), '/platform/idea/registry/GroupRegistry');
   await reg.onCreate();
 });
 afterEach(() => {

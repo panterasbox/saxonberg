@@ -32,7 +32,7 @@ import { Quantity } from "@saxonberg/server/mud/lib/quantity";
 import Food from "@saxonberg/server/mud/platform/idea/material/Food";
 import { Idea } from "@saxonberg/server/mud/lib/stuff/Idea";
 import { EventApi } from "@saxonberg/server/mud/api/event";
-import EventRegistry from "@saxonberg/server/mud/platform/idea/EventRegistry";
+import EventRegistry from "@saxonberg/server/mud/platform/idea/registry/EventRegistry";
 import { CommandGiverMixin } from "@saxonberg/server/mud/lib/command/CommandGiver";
 import { EngagedMixin } from "@saxonberg/server/mud/lib/activity/Engaged";
 import { SensorMixin } from "@saxonberg/server/mud/lib/message/Sensor";
@@ -138,7 +138,7 @@ beforeEach(async () => {
   // on start → the EventRegistry must be bootstrapped.
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, "/platform/idea/EventRegistry");
+    Stuff._stampTemplatePath(r, "/platform/idea/registry/EventRegistry");
     return r;
   });
   StuffApi.unregister(reg);

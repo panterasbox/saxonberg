@@ -47,7 +47,7 @@ import { ContainerMixin, type Container } from '@saxonberg/server/mud/lib/spatia
 import { ContainableMixin } from '@saxonberg/server/mud/lib/spatial/Containable';
 import { EmployedMixin } from '@saxonberg/server/mud/lib/employment/Employed';
 import Material from '@saxonberg/server/mud/lib/material/Material';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import RecipeCatalogue from '@saxonberg/server/mud/platform/idea/RecipeCatalogue';
 import ArchetypeCatalogue from '@saxonberg/server/mud/platform/idea/ArchetypeCatalogue';
 import CraftVessel from '@saxonberg/server/mud/platform/thing/CraftVessel';

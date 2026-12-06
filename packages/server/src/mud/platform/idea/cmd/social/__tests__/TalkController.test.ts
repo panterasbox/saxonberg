@@ -35,7 +35,7 @@ import { ContainmentApi } from "../../../../../api/containment";
 import { StuffApi } from "../../../../../api/stuff";
 import { SchedulerApi } from "../../../../../api/scheduler";
 import { EventApi } from "../../../../../api/event";
-import EventRegistry from "../../../EventRegistry";
+import EventRegistry from "../../../registry/EventRegistry";
 import { Stuff } from "../../../../../lib/stuff/Stuff";
 import {
   CommandApi,
@@ -79,7 +79,7 @@ function greetingTree(): DialogueTree {
 async function bootRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, "/platform/idea/EventRegistry");
+    Stuff._stampTemplatePath(r, "/platform/idea/registry/EventRegistry");
     return r;
   });
   StuffApi.unregister(reg);

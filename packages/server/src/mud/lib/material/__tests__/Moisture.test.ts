@@ -24,7 +24,7 @@ import Location from '../../place/Location';
 import { PlacingMixin } from '../../spatial/Placing';
 import { ContainmentApi } from '../../../api/containment';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { Placements } from '../../spatial/Placement';
 
 const HOUR = 3600;

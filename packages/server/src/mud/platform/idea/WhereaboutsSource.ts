@@ -45,7 +45,7 @@ import type { SubscriptionChange, NavSectionName, NavSections, WhereaboutsSnapsh
 import { NAV_SECTION_NAMES } from '@saxonberg/types';
 
 /** The protocol's registry is the only caller of a source's three methods. */
-const SubscriptionSourceCallers = SecurityPolicies.FromModule('/platform/idea/SubscriptionRegistry');
+const SubscriptionSourceCallers = SecurityPolicies.FromModule('/platform/idea/registry/SubscriptionRegistry');
 
 /** What a body pokes this source with: the sections that may have changed (all, when absent). */
 export interface WhereaboutsPoke {

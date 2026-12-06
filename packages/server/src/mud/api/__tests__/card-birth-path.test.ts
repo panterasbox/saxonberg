@@ -117,7 +117,7 @@ describe('a card is born on the server, or not at all', () => {
     for (const file of files) {
       const rel = idOf(file);
       // The substrate itself is where minting is IMPLEMENTED.
-      if (rel === 'mud/platform/idea/CardRegistry.ts') continue;
+      if (rel === 'mud/platform/idea/registry/CardRegistry.ts') continue;
       if (rel === 'mud/platform/idea/api/CardLogic.ts') continue;
       if (rel === 'mud/api/card.ts') continue;
       // The Interactive method surface (Phase E) is the substrate's
@@ -361,7 +361,7 @@ describe('a declared card is a reachable card', () => {
     // Minted directly by server code.
     for (const file of files) {
       const rel = idOf(file);
-      if (rel === 'mud/platform/idea/CardRegistry.ts') continue;
+      if (rel === 'mud/platform/idea/registry/CardRegistry.ts') continue;
       if (rel === 'mud/platform/idea/api/CardLogic.ts') continue;
       if (rel === 'mud/api/card.ts') continue;
       const text = readFileSync(file, 'utf8');

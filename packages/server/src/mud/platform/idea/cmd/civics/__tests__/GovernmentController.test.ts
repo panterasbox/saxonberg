@@ -12,7 +12,7 @@ import GovernmentListController from "../GovernmentListController";
 import GovernmentResidencyController from "../GovernmentResidencyController";
 import GovernmentCatalogue from "../../../GovernmentCatalogue";
 import Government from "../../../Government";
-import AddressRegistry from "../../../AddressRegistry";
+import AddressRegistry from "../../../registry/AddressRegistry";
 import Locality from "../../../Locality";
 import Place from "../../../../../lib/stuff/Place";
 import { NPC } from "../../../../../lib/npc/NPC";
@@ -152,7 +152,7 @@ describe("government (list / residency controllers)", () => {
   beforeEach(async () => {
     StuffApi.clearAll();
     ShadowApi._clearAllForTesting();
-    makeStuffAtPath(() => new AddressRegistry(), "/platform/idea/AddressRegistry");
+    makeStuffAtPath(() => new AddressRegistry(), "/platform/idea/registry/AddressRegistry");
     await warmCatalogue();
     installLocality("/stuff/idea/Locality/narnia", "narnia", "narnia-gov");
     installLocality(

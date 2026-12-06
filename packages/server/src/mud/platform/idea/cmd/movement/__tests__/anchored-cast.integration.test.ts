@@ -29,7 +29,7 @@ import { StuffApi } from '../../../../../api/stuff';
 import { ContainmentApi } from '../../../../../api/containment';
 import { WorldClockApi } from '../../../../../api/worldclock';
 import { Quantity } from '../../../../../lib/quantity';
-import '../../../../../platform/idea/WorldClockRegistry';
+import '../../../registry/WorldClockRegistry';
 import SpellCatalogue from '../../../../../platform/idea/SpellCatalogue';
 import { Template } from '../../../../../lib/stuff/Template';
 import Locale from '../../../../../platform/place/Locale';

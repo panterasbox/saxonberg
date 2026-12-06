@@ -262,7 +262,7 @@ own slate at 14.
 - `lib/reserve/Reserved.ts`, `lib/metabolism/Metabolic.ts` (steps 6–9, the
   routes), `lib/creature/Creature.ts` (readers, bands, the phrase, BMI,
   density, the mass term), `lib/vitals/Vitals.ts` (the floor guard)
-- `api/scheduler.ts` (`effortW`), `platform/idea/SchedulerRegistry.ts`
+- `api/scheduler.ts` (`effortW`), `platform/idea/registry/SchedulerRegistry.ts`
   (`emitExertion`), `lib/craft/ManualBuildStep.ts`, `lib/magic/
   CastActivity.ts` + `StudyActivity.ts`
 - `platform/idea/cmd/crafting/ManualBuildController.ts`,

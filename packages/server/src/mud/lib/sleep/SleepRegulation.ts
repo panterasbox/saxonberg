@@ -482,7 +482,7 @@ export function SleepRegulationMixin<TBase extends NestingConstructor<SleepHost>
       this.sleepNextAtS = Number.isFinite(value) && value > 0 ? value : 0;
       if (this.sleepNextAtS === 0) return;
       // A world with no event bus (a unit world) cannot hold a host-bound alarm.
-      if (StuffApi.findAllByTemplatePath('/platform/idea/EventRegistry').length === 0) return;
+      if (StuffApi.findAllByTemplatePath('/platform/idea/registry/EventRegistry').length === 0) return;
       this._sleepAlarm = WorldClockApi.at(Quantity.of(this.sleepNextAtS, 's'), () => this.sleepAlarm(), {
         host: this as unknown as Stuff,
         tag: 'sleep',

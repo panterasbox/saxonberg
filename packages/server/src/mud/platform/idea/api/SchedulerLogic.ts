@@ -10,7 +10,7 @@ import type { AbortReason } from '@saxonberg/types';
 import type { Engaged, EngagementSlot } from '../../../lib/activity/Engaged';
 import { StuffApi } from '../../../api/stuff';
 import { TemplatePaths } from '../../../lib/paths';
-import type SchedulerRegistry from '../SchedulerRegistry';
+import type SchedulerRegistry from '../registry/SchedulerRegistry';
 import type {
   ActivityClass,
   Engagement,
@@ -82,7 +82,7 @@ function resolveRegistry(): SchedulerRegistry {
  *
  * Stateless by construction (no `onCreate` override) — all
  * engagement state lives on the `SchedulerRegistry` at
- * `/platform/idea/SchedulerRegistry`, resolved via the module-level
+ * `/platform/idea/registry/SchedulerRegistry`, resolved via the module-level
  * `resolveRegistry()` (which survives this singleton's destruct/recreate
  * across HMR). The registry-class registration slot is likewise
  * module-level so the Registry's module-load side-effect lands on a

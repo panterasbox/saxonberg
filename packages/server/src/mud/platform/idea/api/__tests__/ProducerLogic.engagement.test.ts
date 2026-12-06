@@ -22,7 +22,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ConsumerApi } from '../../../../api/consumer';
 import { ProducerApi } from '../../../../api/producer';
 import { EventApi } from '../../../../api/event';
-import EventRegistry from '../../EventRegistry';
+import EventRegistry from '../../registry/EventRegistry';
 import { StuffApi } from '../../../../api/stuff';
 import ParticipationStandings from '../../ParticipationStandings';
 import ProducerStandings from '../../ProducerStandings';
@@ -54,7 +54,7 @@ function col(name: string): Record<string, unknown>[] {
 async function makeRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

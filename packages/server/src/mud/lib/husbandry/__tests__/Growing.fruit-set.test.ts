@@ -15,7 +15,7 @@ import Good from '../../stuff/Good';
 import { GrowingMixin, type GrowthProfileData } from '../Growing';
 import { WorldClockApi } from '../../../api/worldclock';
 import { makeStuff } from '../../security/__tests__/test-setup';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 
 class SetFixture extends GrowingMixin(Good) {
   public moistureOverride: number | null = 1;

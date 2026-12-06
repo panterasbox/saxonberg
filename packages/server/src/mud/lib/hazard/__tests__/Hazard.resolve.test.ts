@@ -51,9 +51,9 @@ import { LocomotionApi } from '../../../api/locomotion';
 import { BiomeApi } from '../../../api/biome';
 import { WorldClockApi } from '../../../api/worldclock';
 import { EventApi } from '../../../api/event';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { Stuff } from '../../stuff/Stuff';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import {
   makeStuff,
@@ -216,7 +216,7 @@ beforeEach(() => {
   // must be bootstrapped for a `pin` activity to start.
   const reg = makeStuff(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   EventApi._setRegistryForTesting(reg);

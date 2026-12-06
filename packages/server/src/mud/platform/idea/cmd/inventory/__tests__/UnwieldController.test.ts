@@ -25,7 +25,7 @@ import { installShapes } from '../../../../../lib/spatial/__tests__/size-fixture
 import { makeBody, wornBag, carry } from '../../../../../lib/slot/__tests__/carrying-fixture';
 import { makeStuff, stampTemplatePathForTest } from '../../../../../lib/security/__tests__/test-setup';
 import { EventApi } from '../../../../../api/event';
-import EventRegistry from '../../../EventRegistry';
+import EventRegistry from '../../../registry/EventRegistry';
 import { SlottableMixin } from '../../../../../lib/slot/Slottable';
 import { Quantity } from '../../../../../lib/quantity';
 import Thing from '../../../../thing/Thing';
@@ -57,7 +57,7 @@ describe('`unwield` — anything in a hand, nothing else', () => {
     installShapes();
     const reg = await StuffApi.create(() => {
       const r = new EventRegistry();
-      stampTemplatePathForTest(r, '/platform/idea/EventRegistry');
+      stampTemplatePathForTest(r, '/platform/idea/registry/EventRegistry');
       return r;
     });
     EventApi._setRegistryForTesting(reg);

@@ -55,7 +55,7 @@ import { ContainableMixin } from '@saxonberg/server/mud/lib/spatial/Containable'
 import { ThermalMixin } from '@saxonberg/server/mud/lib/thermal/Thermal';
 import { EmployedMixin } from '@saxonberg/server/mud/lib/employment/Employed';
 import Material from '@saxonberg/server/mud/lib/material/Material';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import RecipeCatalogue from '@saxonberg/server/mud/platform/idea/RecipeCatalogue';
 import Oven from '@saxonberg/server/mud/platform/thing/Oven';
 import CookPot from '../thing/CookPot';

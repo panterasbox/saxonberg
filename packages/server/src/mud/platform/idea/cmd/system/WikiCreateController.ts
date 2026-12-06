@@ -4,7 +4,7 @@
 
 import type { CommandContext } from '../../../../api/command';
 import { Mml } from '../../../../api/mml';
-import { DEFAULT_NAMESPACE } from '../../WikiRegistry';
+import { DEFAULT_NAMESPACE } from '../../registry/WikiRegistry';
 import { WikiPage } from '../../../../lib/wiki/WikiPage';
 import { SpoilerLevels } from '../../../../lib/wiki/render';
 import { WikiControllerBase, type WikiModel } from './WikiControllerBase';

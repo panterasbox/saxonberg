@@ -13,8 +13,8 @@ import { StuffApi } from '../../../api/stuff';
 import { WorldClockApi } from '../../../api/worldclock';
 import { ContainmentApi } from '../../../api/containment';
 import { AppApi } from '../../../api/app';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { Quantity } from '../../quantity';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
@@ -30,7 +30,7 @@ const at = (h: number): void => {
 beforeEach(async () => {
   await standShippedConditions();
   installV1QuantityMarshallers();
-  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   base = WorldClockApi.getNow().rawValue() + 1000;
   clock = vi.spyOn(WorldClockApi, 'getNow');
   at(0);
@@ -106,7 +106,7 @@ describe('⭐⭐ out of the story is out of time (D7)', () => {
 
   it('a wake that comes due while its host is nowhere is held, then moved by the absence', async () => {
     const reg = await StuffApi.create(() => new EventRegistry());
-    stampTemplatePathForTest(reg, '/platform/idea/EventRegistry');
+    stampTemplatePathForTest(reg, '/platform/idea/registry/EventRegistry');
     const room = makeStuff(() => new Location());
     const c = body();
     ContainmentApi.move(c as never, room as never);

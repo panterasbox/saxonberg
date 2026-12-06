@@ -192,7 +192,7 @@ export function ensureFrameworkWiring(): boolean {
 function installAddressIndexStandIn(): void {
   // Late-bound, as the production loader is: importing the Apis at this
   // module's top would reorder every suite's module evaluation.
-  const REGISTRY = "/platform/idea/AddressRegistry";
+  const REGISTRY = "/platform/idea/registry/AddressRegistry";
   void import("./mud/api/security").then(({ SecurityApi }) =>
     import("./mud/api/stuff").then(({ StuffApi }) => {
       // ⚠ The REAL clone, captured before any suite spies on it: a suite

@@ -16,9 +16,9 @@
 import "../../../test-bootstrap";
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import ParcelRegistry from "../idea/ParcelRegistry";
-import GroupRegistry from "../idea/GroupRegistry";
-import AccessRegistry from "../idea/AccessRegistry";
+import ParcelRegistry from "../idea/registry/ParcelRegistry";
+import GroupRegistry from "../idea/registry/GroupRegistry";
+import AccessRegistry from "../idea/registry/AccessRegistry";
 import Avatar from "../agent/PrimaryAvatar";
 import FolderZone from "../idea/zone/FolderZone";
 import { ParcelApi } from "../../api/parcel";
@@ -158,16 +158,16 @@ function seedLegacyParcel(entry: {
 }
 
 async function boot(): Promise<void> {
-  if (!StuffApi.findByTemplatePath("/platform/idea/GroupRegistry")) {
+  if (!StuffApi.findByTemplatePath("/platform/idea/registry/GroupRegistry")) {
     const groups = makeStuffAtPath(
       () => new GroupRegistry(),
-      "/platform/idea/GroupRegistry",
+      "/platform/idea/registry/GroupRegistry",
     );
     await groups.onCreate();
   }
   const parcels = makeStuffAtPath(
     () => new ParcelRegistry(),
-    "/platform/idea/ParcelRegistry",
+    "/platform/idea/registry/ParcelRegistry",
   );
   await parcels.onCreate();
 }
@@ -176,7 +176,7 @@ async function bootWithAccess(): Promise<void> {
   await boot();
   const access = makeStuffAtPath(
     () => new AccessRegistry(),
-    "/platform/idea/AccessRegistry",
+    "/platform/idea/registry/AccessRegistry",
   );
   await access.onCreate();
 }
@@ -411,7 +411,7 @@ describe("ParcelRegistry — the narrow-entry gate", () => {
 
   it("denies a caller outside the parcel subsystem", async () => {
     await boot();
-    const reg = StuffApi.findByTemplatePath<ParcelRegistry>("/platform/idea/ParcelRegistry");
+    const reg = StuffApi.findByTemplatePath<ParcelRegistry>("/platform/idea/registry/ParcelRegistry");
     expect(reg).not.toBeNull();
     // A direct call from this test module (not ParcelApi) is denied.
     expect(() => reg!.coveringParcelOf("/x")).toThrow(SecurityError);

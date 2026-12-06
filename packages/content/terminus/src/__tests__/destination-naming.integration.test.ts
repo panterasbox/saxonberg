@@ -127,7 +127,7 @@ describe("destination naming + crossroads (real seeds)", () => {
     const stubbed = new Set(STUBS.map((d) => d.path as string));
     const docs = [
       { path: PH, class: PH, data: {} },
-      { path: "/platform/idea/AddressRegistry", class: "/platform/idea/AddressRegistry", data: {} },
+      { path: "/platform/idea/registry/AddressRegistry", class: "/platform/idea/registry/AddressRegistry", data: {} },
       ...loadDir(join(GENERIC, "stuff/place"), "stuff/place"),
       ...loadDir(join(TERMINUS, "world/terminus"), "world/terminus"),
       ...loadDir(join(HINKLEY, "world/terminus"), "world/terminus"),
@@ -147,7 +147,7 @@ describe("destination naming + crossroads (real seeds)", () => {
     await AppSettings.warm();
     // Stand up the AddressRegistry — its onCreate eagerly clones + registers
     // every Locality under /stuff/idea/Locality/ (claiming their address prefixes).
-    await StuffApi.singleton("/platform/idea/AddressRegistry");
+    await StuffApi.singleton("/platform/idea/registry/AddressRegistry");
   });
   afterEach(() => {
     AppSettings._resetForTesting();

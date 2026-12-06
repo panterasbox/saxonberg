@@ -26,7 +26,7 @@ import { TemplatePaths } from '../../paths';
 import { Postures } from '../../slot/Postured';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { standShippedConditions } from '../../vitals/__tests__/conditions';
 
 const HOUR = 3600;
@@ -68,7 +68,7 @@ describe('sleep pressure — the played body asks for sleep', () => {
       c.setSignature([{ kind: 'sleep' }] as never);
       stampTemplatePathForTest(c, TemplatePaths.dormancyAsleep);
     }
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     const base = WorldClockApi.getNow().rawValue();
     // Start at a dawn (06:00).
     now = Math.ceil(base / 86_400) * 86_400 + 6 * HOUR;

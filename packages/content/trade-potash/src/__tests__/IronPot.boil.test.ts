@@ -18,7 +18,7 @@ import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { chargeWood } from '@saxonberg/server/mud/lib/fire/__tests__/burner-fuel';
-import '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Burner } from '@saxonberg/server/mud/lib/fire/Burner';
 import { Placements } from '@saxonberg/server/mud/lib/spatial/Placement';

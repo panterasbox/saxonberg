@@ -21,7 +21,7 @@ import { AppSettingKeys } from "../../config/AppSettings";
 import { SchedulerApi } from "../../../api/scheduler";
 import { StuffApi } from "../../../api/stuff";
 import { EventApi } from "../../../api/event";
-import EventRegistry from "../../../platform/idea/EventRegistry";
+import EventRegistry from "../../../platform/idea/registry/EventRegistry";
 import { Stuff } from "../../stuff/Stuff";
 import { Idea } from "../../stuff/Idea";
 import { EngagedMixin } from "../../activity/Engaged";
@@ -68,7 +68,7 @@ beforeEach(async () => {
   StuffApi.clearAll();
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, "/platform/idea/EventRegistry");
+    Stuff._stampTemplatePath(r, "/platform/idea/registry/EventRegistry");
     return r;
   });
   StuffApi.unregister(reg);

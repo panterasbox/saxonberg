@@ -48,7 +48,7 @@ import { PerceptionApi } from '../../../api/perception';
 import { ScheduleApi } from '../../../api/schedule';
 import { SchedulerApi } from '../../../api/scheduler';
 import { EventApi } from '../../../api/event';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { Stuff as StuffClass } from '../../stuff/Stuff';
 import { BehavedMixin } from '../Behaved';
 import { brain as ritual } from '../crossing-ritual';
@@ -263,7 +263,7 @@ describe('crossing-ritual brain (integration — cross-room whistle + no departu
     EventApi._clearAllForTesting();
     const reg = await StuffApi.create(() => {
       const r = new EventRegistry();
-      StuffClass._stampTemplatePath(r, '/platform/idea/EventRegistry');
+      StuffClass._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
       return r;
     });
     StuffApi.unregister(reg);

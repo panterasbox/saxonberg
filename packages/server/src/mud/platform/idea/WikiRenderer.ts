@@ -119,7 +119,7 @@ const RenderCallers = SecurityPolicies.AnyOf(
     '/platform/idea/cmd/system/WikiControllerBase#WikiControllerBase',
     { includeSubclasses: true },
   ), // the `wiki` controllers: one per subcommand over the base (W7)
-  SecurityPolicies.FromTemplate('/platform/idea/WikiRegistry'),
+  SecurityPolicies.FromTemplate('/platform/idea/registry/WikiRegistry'),
 );
 
 export default class WikiRenderer extends Idea {

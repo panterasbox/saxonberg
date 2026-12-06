@@ -24,7 +24,7 @@ import {
 } from 'vitest';
 import { BroadcastFeed } from '../BroadcastFeed';
 import { Backend } from '../Backend';
-import EventRegistry from '../../mud/platform/idea/EventRegistry';
+import EventRegistry from '../../mud/platform/idea/registry/EventRegistry';
 import { EventApi } from '../../mud/api/event';
 import { Events } from '../../mud/lib/events';
 import StreamRelay from '../../mud/platform/idea/StreamRelay';
@@ -45,7 +45,7 @@ import type { Envelope, RelaySpeaker, StreamCourtDay, StreamPoll, StreamShowCore
 async function makeRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

@@ -292,7 +292,7 @@ describe('AVULSION_BEHAVIOR — the sever gate', () => {
 /* ─────────── the anatomy death floor (a severed head is lethal) ─────────── */
 
 import { WorldClockApi } from '../../../api/worldclock';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { TemplatePaths } from '../../paths';
 import { standMaterials, TEST_TISSUES } from '../../material/__tests__/materials';
 import { setFlatParts } from '../../species/__tests__/flat-body';

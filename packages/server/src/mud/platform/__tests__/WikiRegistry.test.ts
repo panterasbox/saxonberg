@@ -24,7 +24,7 @@ import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import WikiRegistry, { WikiConflict } from '../idea/WikiRegistry';
+import WikiRegistry, { WikiConflict } from '../idea/registry/WikiRegistry';
 import { Refusal } from '../../lib/errors';
 import WikiNamespaceZone from '../idea/zone/WikiNamespaceZone';
 import { Idea } from '../../lib/stuff/Idea';

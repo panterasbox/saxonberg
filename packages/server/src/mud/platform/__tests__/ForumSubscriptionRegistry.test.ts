@@ -18,7 +18,7 @@ import { spySaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ForumsApi } from '../../api/forums';
 import Interactive from '../idea/Interactive';
-import ForumSubscriptionRegistry from '../idea/ForumSubscriptionRegistry';
+import ForumSubscriptionRegistry from '../idea/registry/ForumSubscriptionRegistry';
 import SubjectCatalogue from '../idea/SubjectCatalogue';
 import { Idea } from '../../lib/stuff/Idea';
 import { SensorMixin } from '../../lib/message/Sensor';
@@ -147,7 +147,7 @@ beforeEach(() => {
   makeStuffAtPath(() => new SubjectCatalogue(), '/platform/idea/SubjectCatalogue');
   makeStuffAtPath(
     () => new ForumSubscriptionRegistry(),
-    '/platform/idea/ForumSubscriptionRegistry'
+    '/platform/idea/registry/ForumSubscriptionRegistry'
   );
 });
 

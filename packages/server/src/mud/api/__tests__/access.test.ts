@@ -18,7 +18,7 @@ import "../../../test-bootstrap";
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { AccessApi } from '../access';
-import AccessRegistry from '../../platform/idea/AccessRegistry';
+import AccessRegistry from '../../platform/idea/registry/AccessRegistry';
 import { StuffApi } from '../stuff';
 import { PersistenceManager } from '../../../backend/PersistenceManager';
 import { SecurityError } from '../../lib/security/errors';
@@ -119,8 +119,8 @@ describe('AccessApi facade', () => {
     // NOT `mud/api/access`. The FromModule policy must deny.
     installInMemoryStore([
       {
-        path: '/platform/idea/AccessRegistry',
-        class: '/platform/idea/AccessRegistry',
+        path: '/platform/idea/registry/AccessRegistry',
+        class: '/platform/idea/registry/AccessRegistry',
         data: {},
       },
     ]);
@@ -141,7 +141,7 @@ describe('AccessApi facade', () => {
       // to be cloned. Ignore failures here.
     }
     const reg = StuffApi.findByTemplatePath<AccessRegistry>(
-      '/platform/idea/AccessRegistry',
+      '/platform/idea/registry/AccessRegistry',
     );
     if (!reg) {
       // The simulated bootstrap didn't fully clone; skip this case.

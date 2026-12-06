@@ -23,7 +23,7 @@ import Floor from "../thing/Floor";
 import { MixinApi } from "../../api/mixin";
 import { StuffApi } from "../../api/stuff";
 import { WorldClockApi } from "../../api/worldclock";
-import WorldClockRegistry from "../idea/WorldClockRegistry";
+import WorldClockRegistry from "../idea/registry/WorldClockRegistry";
 import { TemplatePaths } from "../../lib/paths";
 import { Reserve } from "../../lib/reserve/Reserved";
 import { Quantity } from "../../lib/quantity";

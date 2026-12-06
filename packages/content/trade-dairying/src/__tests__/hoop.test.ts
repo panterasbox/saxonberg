@@ -21,7 +21,7 @@ import { MAT, readRow } from './rows';
 import { standUp, tearDown, vessel, DAY } from './world';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { EventApi } from '@saxonberg/server/mud/api/event';
-import EventRegistry from '@saxonberg/server/mud/platform/idea/EventRegistry';
+import EventRegistry from '@saxonberg/server/mud/platform/idea/registry/EventRegistry';
 import { Placements } from '@saxonberg/server/mud/lib/spatial/Placement';
 
 class TestRoom extends Place {}
@@ -101,7 +101,7 @@ describe('the cheese hoop', () => {
     // drive the clock itself; a host-bound wake needs the event registry.
     vi.mocked(WorldClockApi.getNow).mockRestore();
     const events = await StuffApi.create(() => new EventRegistry());
-    stampTemplatePathForTest(events, '/platform/idea/EventRegistry');
+    stampTemplatePathForTest(events, '/platform/idea/registry/EventRegistry');
     EventApi._setRegistryForTesting(events);
     WorldClockApi._resetForTesting();
     realMs = 1_000_000;

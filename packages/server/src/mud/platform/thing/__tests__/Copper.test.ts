@@ -23,7 +23,7 @@ import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
 import { WorldClockApi } from '../../../api/worldclock';
-import WorldClockRegistry from '../../idea/WorldClockRegistry';
+import WorldClockRegistry from '../../idea/registry/WorldClockRegistry';
 import { TemplatePaths } from '../../../lib/paths';
 import { chargeWood } from '../../../lib/fire/__tests__/burner-fuel';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';

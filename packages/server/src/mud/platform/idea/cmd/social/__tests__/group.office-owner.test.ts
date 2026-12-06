@@ -26,7 +26,7 @@ import { StuffApi } from '../../../../../api/stuff';
 import { PersistenceManager } from '../../../../../../backend/PersistenceManager';
 import { Group } from '../../../../../lib/social/Group';
 import Avatar from '../../../../agent/PrimaryAvatar';
-import GroupRegistry from '../../../GroupRegistry';
+import GroupRegistry from '../../../registry/GroupRegistry';
 import { makeStuff, makeStuffAtPath } from '../../../../../lib/security/__tests__/test-setup';
 import type { CommandContext, CommandModel } from '../../../../../api/command';
 import { TestHarnessApi } from '../../../../../api/test-harness';
@@ -125,7 +125,7 @@ beforeEach(async () => {
     b.send = () => {};
     return b as never;
   });
-  const reg = makeStuffAtPath(() => new GroupRegistry(), '/platform/idea/GroupRegistry');
+  const reg = makeStuffAtPath(() => new GroupRegistry(), '/platform/idea/registry/GroupRegistry');
   await reg.onCreate();
   // As a pack's requires.groups would mint it: office-owned, empty.
   const g = new Group();

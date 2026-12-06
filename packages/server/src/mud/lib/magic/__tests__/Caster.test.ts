@@ -15,7 +15,7 @@ import Species from "../../../platform/idea/species/Species";
 import { Quantity } from "../../quantity";
 import { MixinApi } from "../../../api/mixin";
 import { WorldClockApi } from "../../../api/worldclock";
-import "../../../platform/idea/WorldClockRegistry"; // register the registry class
+import "../../../platform/idea/registry/WorldClockRegistry"; // register the registry class
 import {
   makeStuff,
   stampTemplatePathForTest,

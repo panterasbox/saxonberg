@@ -270,7 +270,7 @@ describe('the weather on the water (maritime R9/R10)', () => {
     live.set('/test/ship/deck', { isDestroyed: () => false } as unknown as Stuff);
     vi.spyOn(StuffApi, 'findByTemplatePath').mockImplementation(((p: string) => live.get(p) ?? null) as never);
     const graph = attachGraph({});
-    live.set('/platform/idea/LocationGraphRegistry', graph as unknown as Stuff);
+    live.set('/platform/idea/registry/LocationGraphRegistry', graph as unknown as Stuff);
     graph.table = { '/test/ship': [['/test/ship/structure', 'structure']] };
     // ⭐ Asked by HER identity (the weather's positional lean names the
     // structure its room is part of): the bands first.

@@ -58,7 +58,7 @@ import { Mixins } from '../../../lib/mixin';
 import { ContainmentApi } from '../../../api/containment';
 import type { Container } from '../../../lib/spatial/Container';
 import type { Containable } from '../../../lib/spatial/Containable';
-import ModerationRegistry from '../ModerationRegistry';
+import ModerationRegistry from '../registry/ModerationRegistry';
 import { StreamApi } from '../../../api/stream';
 import { CourtApi } from '../../../api/court';
 import { TwitchClient, TWITCH_MAX_TIMEOUT_S } from '../../../../backend/TwitchClient';
@@ -88,7 +88,7 @@ import type {
 
 const ModerationApiCallers = SecurityPolicies.FromModule('/api/moderation#ModerationApi');
 
-const REGISTRY_PATH = '/platform/idea/ModerationRegistry';
+const REGISTRY_PATH = '/platform/idea/registry/ModerationRegistry';
 
 /** Rows a history page holds. */
 const PAGE_SIZE = 50;
