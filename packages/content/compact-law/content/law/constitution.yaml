@@ -23,7 +23,8 @@
 #     tenure; reasoned verdicts; the Clerk; independence; the refusal finding.
 #   - Article VII, The Record (2026-12-06) — every official act recorded and
 #     every relied-on state derivable; integrity by construction; never
-#     erased, only closed; public unless sealed, the seal's reason public.
+#     erased, only closed; public unless sealed, the seal's reason public;
+#     kept in more hands than one, its safety the polity's first duty.
 # Every other article is still in the drafting record, unreviewed.
 # Article I was deleted (see the draft).
 title: The Constitution of the Compact
@@ -198,3 +199,8 @@ articles:
       - id: VII.4
         text: >-
           No act may rest on a falsified or unverifiable record.
+      - id: VII.5
+        text: >-
+          The record is kept in more hands than one, and no one may alter or
+          erase it alone. Keeping it safe, as the threats to it grow, is the
+          polity's first duty.

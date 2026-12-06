@@ -392,6 +392,21 @@
 >   courts' sealing ruling (open by default, a human judgment under a
 >   standard, Doe before a seal).
 > - **VII.4** — the guard; VI.2 lets a court void what breaks it.
+> - ⭐⭐ **VII.5 — many hands, and the first duty** (owner, 2026-12-06: *"it's
+>   probably the one thing that could destroy the whole concept if it doesn't
+>   work out"*). **No constitutional Archivist:** VII.2 trusts construction,
+>   not a keeper, and naming one office would make it the thing to capture.
+>   The Archivist holds custody (keys, copies), never authorship — its danger
+>   is concentration, so the guard is never ONE keeper: "more hands than one,
+>   and no one may alter or erase it alone" is federation and split keys in
+>   constitutional form (a single Archivist holding a single key would be
+>   unconstitutional). "As the threats to it grow" is the common-defence move
+>   — the duty scales from a backup off the box to what a nation would need
+>   (the owner: armies, orbit, encryption quantum computers cannot break)
+>   without the text dating itself. **"The polity's first duty"** is a
+>   deliberate ranking, chosen over "a first duty". The theory is the papers'
+>   ([record.md](../papers/record.md)). The Archivist office itself stays
+>   statute.
 > - **Left to law:** the Archivist office and its key (executive or
 >   independent is the legislature's question), the chaining plan, witnesses,
 >   vaults, signed receipts, privacy per folder (build-1) and per field,
