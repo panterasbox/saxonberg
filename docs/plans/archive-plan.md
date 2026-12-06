@@ -24,7 +24,7 @@ requirements' surface do not name lists it here and holds the narrowest position
 - **P23 residue** (D18): a readers setting the PM files on the Archivist's share document **while the seat is vacant**
   stays in force after an appointment (it is the seat's setting; the new holder clears it). And `/ops` is titled to the
   executive organization, whose **staff** hold its title for writes and transfers like every other executive extent;
-  only **reading** under `/ops` is narrowed to the seat.
+  only **reading** under `/ops` is narrowed to the seat. **Owner, 2026-12-06: "leave /ops as is for now."**
 - **The one rule, "the founder holds the PM's seat", lives in one function** (D2, `OfficeRegistry.founderSeatHolder`
   and its private lookups). Nothing else in the code asks who the founder is. A seated row for the PM's seat comes
   first when one exists: production cannot write one (`office assign` refuses an elected seat), six tests write one
@@ -34,7 +34,8 @@ requirements' surface do not name lists it here and holds the narrowest position
   that seat a PM); and **names** in the test harness — the account handle `founder` (`NEVER_PURGE`, about two hundred
   wire tests), `openWorldAsFounder` (`e2e/tests/helpers.ts`), `dressFounder` (`packages/wire/src/harness/world.ts`),
   `scripts/purge-test-characters.ts`. They name the account the credential recognizes and branch on nothing. Renaming
-  them (`pm`, `openWorldAsPrimeMinister`) is a mechanical sweep this plan does **not** include; say so if it should.
+  them (`pm`, `openWorldAsPrimeMinister`) is a mechanical sweep this plan does **not** include. **Owner, 2026-12-06:
+  "sweep the founder names later"** — a later sweep, not this build.
 - **No `ArchiveWarden` class** (D12): the owner ruled no boot-entry rise, and with the schedule armed from the world
   clock's system schedules there is nothing left for a warden to hold. The ledger row *the nightly copy warden* is
   therefore **not reused**; its job is two statics on `ArchiveApi`.
