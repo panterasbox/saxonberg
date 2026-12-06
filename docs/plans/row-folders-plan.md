@@ -581,19 +581,21 @@ No new field, mixin or class goes on a host. Two placements to say out loud:
   `lint:field-meta`, `lint:schema`, `lint:test-bootstrap`, `lint:boundary-roles`, `lint:gates`, and
   `lint:family` whole at code-complete.
 
-## Time to merge (updated 2026-12-06 13:30)
+## Time to merge (updated 2026-12-06 14:40)
 
 master: no lead at W3 start (`git rev-list` 0 left) — nothing to merge · drive/walk: not yet run · suite: at code-complete.
 master at W4 start (11:33): no lead (0 left) — nothing to merge.
+master at W5 start (13:20): no lead (0 left) — nothing to merge.
 
 | remaining step | depends on | est. | basis |
 |---|---|---|---|
 | ~~W4 rows~~ done | — | took ~2 h (≈1 h of it test readers composing paths by segment) | — |
-| W5 singletons · W6 controllers | W4 | 2–3 h | the largest rewrite volume (R1) |
+| ~~W5 singletons~~ done | — | took ~1 h 20 (≈25 min of it two test:near runs) | — |
+| W6 controllers | W5 | 1.5–2 h | W5's resolver; ~590 files (R1) |
 | W7 · W8 | W6 | 60 min | — (no basis yet) |
 | W9 gate+docs · lint:family · suite | W8 | 10 · 45 min | idea-rows' last runs |
 | drive · walk (needs the box) | code-complete | ~60 min | idea-rows |
-→ ≈ 5–6 h to /merge-ready · risks: tests that compose a moved path by segment, root variable or flat readdir (W4: ~20 files; W5/W6 will meet more), sibling conflicts on moved files.
+→ ≈ 4–5 h to /merge-ready · risks: tests that compose a moved path by segment, root variable or flat readdir (W4: ~20 files; W5/W6 will meet more), sibling conflicts on moved files.
 
 ## Waves
 
@@ -729,7 +731,21 @@ pack root where the map allows. ⚠ `check-material-classes` arm (a) bars code n
 `lint:pack-extends`, `lint:material-classes`, `lint:location-graph`, `lint:row-repeats` (the four ceilings
 unchanged: a move pastes nothing). **Commits:** `refactor(content): <root> rows in family folders`.
 
-### W5 — code-mirrored rows: singletons, readings, marshallers
+### W5 — code-mirrored rows: singletons, readings, marshallers ✅ (2026-12-06)
+
+> **Done** (13:20–14:40). Commits: registry `2e10fb0dc8` · catalogue `77eaafc4af` (all 36 `*Catalogue` class
+> files, 12 with rows) · source `2a0962f621` · warden `d932ccdd16` · standings `6f191644a8` · fix `f79444f882` ·
+> readings `f37b03af90` · compound units `2fe6988249`. Arm C 12 → **9** (all W6's categories); the role maps were
+> regenerated from the class files, not the W0 rows. Proofs: `rows:diff --path-map` no difference (3308 rows),
+> old-path gate 0 with a positive control, tsc clean, the named gates, `test:near` per batch.
+> ⚠ **Surprises:** two caller-path rules assumed a singleton is ONE segment under `/platform/idea` —
+> `SecurityPolicies.SystemNamer` (`FromTemplate('/platform/idea/*')`) and `execution-context`'s frame-mutator
+> allowlist regex — and failed 50 test files until both admitted the role folders (behavior-preserving: the same
+> singletons, a deeper path). `HelpCatalogue`'s relative `../../../schema` needed one more `../` (a directory, so
+> the import resolver could not see it). W4's Discipline move had left `seeds.test.ts` reading the folder flat;
+> fixed here. The relative-import resolver (by file resolution, not text) made the 545-file registry rewrite
+> mechanical; W6 should reuse it (scratchpad `w5/move.py`, worth promoting to a script if W6 needs it again).
+> Reading rows moved; their classes stay in `platform/idea/reading/` (a class per row, five both-scoped rows stay).
 
 *D3, D4.* `/platform/idea` by role (rows, `.ts`, tests; `lib/paths.ts`; every `singletonSync` and
 `findByTemplatePath` literal; `catalogued.by` in every kind declaration; `FromModule` gates);
