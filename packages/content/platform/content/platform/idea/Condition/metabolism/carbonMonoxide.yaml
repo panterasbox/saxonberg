@@ -6,7 +6,7 @@
 # already causes — an enclosed fire kills by CO, not flame. v1 ships a slow
 # clearance (CO lingers) + a single acute band; the burden socket handles the
 # accumulation of repeated small breaths on one scalar.
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/toxin
 data:
   name: carbon-monoxide-poisoning
   # ⭐ CO displaces oxygen. `spo2` falling is the mechanism, not a
@@ -15,8 +15,6 @@ data:
     - { kind: vital, sign: spo2, perHour: -6 }
     # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
     - { kind: pain, perSeverity: 0.5, character: a pounding headache, site: body.head }
-  progression:
-    law: burden
   resolution:
     by: fresh-air
   observableSigns: [flushed, dizzy, confused]

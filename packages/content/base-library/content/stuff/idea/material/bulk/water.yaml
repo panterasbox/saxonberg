@@ -3,17 +3,14 @@
 # as the bulk substrate reads (appearance + keywords). Real formula /
 # molar mass are a capacity, not a mandate — left unset until a consumer
 # (chemistry, electrolysis) actually needs them.
-class: /platform/idea/material/Water
+extends: /stuff/idea/material/kind/water
 data:
   name: water
   keywords: [water]
   appearance: clear water
-  density: 1000
-  thermalConductivity: 0.6
   # ⭐ Beer–Lambert α (1/m, rubber build): clear water dims light by
   # about 40 % a metre down.
   lightAbsorption: 0.5
-  specificHeat: 4186
   # Electrical conductivity (S/m) — fresh/tap water is a poor conductor
   # (~0.01, dissolved-mineral dependent); salt water is ~500× higher.
   electricalConductivity: 0.01
@@ -32,7 +29,6 @@ data:
   # block the iceboxes eat. See docs/subsystems/mould.md and thermal.md §
   # Phase change both ways.
   castTemplate: /stuff/thing/ice-lump
-  nutrients: [water]
   # ⭐ `water` is the IDENTITY tag — what engine logic asks for when it
   # needs water (rinsing at a basin, the archetype's water-source slot).
   # It is authored here because identity lives on the Material, never on

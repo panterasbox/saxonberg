@@ -1,17 +1,12 @@
 # Wort — mashed malt sugars in water, the ale ferment's must. Boiled
 # and therefore STERILE (D14): a brewer pitches a culture or leaves the
 # vat open for wild flora and takes the lag. Sugar in g/L (D4).
-class: /platform/idea/material/Drink
+extends: /stuff/idea/material/kind/wort
 data:
-  smells: [{ aroma: /base-library/aromas/grain/mash, strength: 300 }]
-  tastes: [{ type: sweet, amount: 90 }]
   name: wort
   keywords: [wort]
   appearance: "a sweet amber wort, still steaming faintly"
   density: 1040
-  thermalConductivity: 0.5
-  specificHeat: 3900
-  nutrients: ["water", "sugar"]
   nutrientAmounts:
     sugar: 90
   tags: ["liquid", "wort"]

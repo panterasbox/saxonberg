@@ -21,7 +21,6 @@
 class: /platform/idea/Condition
 data:
   name: emaciation
-  signature: []
   progression:
     law: stage
     intervalMs: 86400000

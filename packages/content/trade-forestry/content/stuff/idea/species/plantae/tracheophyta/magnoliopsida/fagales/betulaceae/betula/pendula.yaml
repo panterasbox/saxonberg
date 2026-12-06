@@ -21,7 +21,7 @@
 #
 # The living tree is plant tissue; what is felled is
 # `/stuff/idea/material/wood/birch`, and the two rows name each other.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/plant
 data:
   binomial: Betula pendula
   commonNames: ["birch", "silver birch", "white birch"]
@@ -30,15 +30,7 @@ data:
   body:
     add:
       - { module: /trade/forestry/body-modules/sapwood-birch, as: [body.sapwood] }
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
-  _parentCladePath: /stuff/idea/species/plantae
-  _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: monoecious
-  reproductiveMode: sexual
   lifespanMax: 80
-  circadianBand: aperiodic
-  diet: photosynthesis
   longDescription: >-
     A slender birch with papery white bark peeling in ribbons and a
     crown of small restless leaves.

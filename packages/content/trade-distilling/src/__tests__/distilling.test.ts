@@ -44,7 +44,7 @@ import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context
 import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
 import { Document } from '@saxonberg/server/mud/lib/persistence/Document';
-import Metal from '@saxonberg/server/mud/platform/idea/material/Metal';
+import Metal from '@saxonberg/server/mud/lib/material/Metal';
 
 let fillSeq = 0;
 
@@ -514,7 +514,6 @@ describe('trade-distilling — the outfit consigns as itself, and the house card
     counter = makeStuffAtPath(() => {
       const s = new Stock();
       s.stockLines = [];
-      s.discipline = 'scrum';
       s.attendDurationMs = 0;
       s.staffingPolicy = 'self-service';
       s.serverPositionKeys = [];

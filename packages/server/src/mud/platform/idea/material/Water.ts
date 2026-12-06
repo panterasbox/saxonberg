@@ -2,9 +2,9 @@
  * Water — water in all its states, clean or carrying what is dissolved in
  * it.
  *
- * A KIND of material (material decomposition): what the substance is.
+ * A material CLASS (material decomposition): what the substance is.
  * Composes `Compound`, `Fusion`, `Volatility`, `Solution`, `Edibility`,
- * `Toxicity`, `Acidity`, `Optics`, `Odor`. Consumers never narrow on a kind
+ * `Toxicity`, `Acidity`, `Optics`, `Odor`. Consumers never narrow on a material class
  * — they ask for a capability (`MixinApi.has<Capability>`).
  */
 import Mineral from "../../../lib/material/Mineral";

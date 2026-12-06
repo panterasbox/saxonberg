@@ -21,6 +21,4 @@ data:
     made — what it buys is how nearly the thing fits the person it was
     cut for, and how much room is left to let it out later.
   requires: [recipe-knowledge]
-  specializes: []
   synergizes: [textiles, appraisal]
-  conferrals: []

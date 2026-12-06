@@ -24,7 +24,7 @@ import { withSaveMany } from '@saxonberg/server/mud/lib/persistence/__tests__/pm
 import { withHands } from '@saxonberg/server/mud/lib/slot/__tests__/carrying-fixture';
 import { KERNEL_CONTENT_ROWS } from '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
+import { existsSync, readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { ModuleApi } from '@saxonberg/server/mud/api/module';
 import YAML from 'yaml';
@@ -135,6 +135,13 @@ function addSeed(path: string, file: string): void {
     string,
     unknown
   >;
+  // ⭐ A row's kind seeds with it (idea-rows: water, a ceramic and a
+  // houseplant extend their kinds, which state the family's lines).
+  if (typeof parsed.extends === 'string' && !col('content').some((d) => d.path === parsed.extends)) {
+    const parent = parsed.extends;
+    const owner = readdirSync(PACKS).find((pk) => existsSync(`${PACKS}${pk}/content${parent}.yaml`));
+    if (owner) addSeed(parent, `${PACKS}${owner}/content${parent}.yaml`);
+  }
   col('content').push({
     _id: `d-${++idCounter}`,
     path,
@@ -256,6 +263,7 @@ function seedDomain(): void {
     '/stuff/idea/material/bulk/water',
     `${CONTENT}base-library/content/stuff/idea/material/bulk/water.yaml`,
   );
+
   addSeed(
     '/stuff/idea/material/bulk/potting-soil',
     `${CONTENT}base-library/content/stuff/idea/material/bulk/potting-soil.yaml`,

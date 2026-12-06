@@ -22,6 +22,16 @@ import {
   seedKernelContentStore,
 } from '../../../lib/security/__tests__/test-setup';
 import { Stuff } from '../../../lib/stuff/Stuff';
+import Exit from '../../../lib/boundary/Exit';
+
+/**
+ * A ford-shaped exit class: the kind of way that sometimes is not there,
+ * said by the class (idea-rows D13), so its kind row states nothing.
+ */
+class TestFordExit extends Exit {
+  static override readonly conditional = true;
+}
+const FORD_CLASS = '/test/graph/exits/TestFordExit';
 
 const REGISTRY = '/platform/idea/LocationGraphRegistry';
 const ZONE = '/test/graph/zone';
@@ -45,7 +55,7 @@ beforeEach(() => {
   graph = [];
 
   seedKernelContentStore([
-    { path: ZONE, class: '/platform/idea/place/CartesianZone', data: {} },
+    { path: ZONE, class: '/platform/idea/zone/CartesianZone', data: {} },
     {
       path: HALL,
       class: '/platform/place/Locale',
@@ -85,8 +95,8 @@ beforeEach(() => {
     },
     {
       path: FORD_KIND,
-      class: '/platform/idea/Exit',
-      data: { media: ['ground'], wheelPassable: true, conditional: true },
+      class: FORD_CLASS,
+      data: { media: ['ground'], wheelPassable: true },
     },
     {
       path: BANK,
@@ -180,6 +190,12 @@ beforeEach(() => {
   );
 
   vi.spyOn(ParcelApi, 'coveringParcelOfSync').mockReturnValue(null);
+
+  // The fixture ford's class has no file; every other path loads as it does.
+  const load = StuffApi.loadClassByPath.bind(StuffApi);
+  vi.spyOn(StuffApi, 'loadClassByPath').mockImplementation(async (path: string) =>
+    path === FORD_CLASS ? TestFordExit : load(path),
+  );
 });
 
 afterEach(() => {
@@ -266,7 +282,7 @@ describe('what becomes a node', () => {
       expect(byDir('west').media).toEqual(['water']);
     });
 
-    it('⭐⭐ stamps `conditional` from the kind — the way that CLOSES', async () => {
+    it('⭐⭐ a ford kind row that states nothing projects a conditional edge — the CLASS says it closes (D13)', async () => {
       await standRegistry();
       expect(byDir('east').conditional).toBe(true);
       // ⚠ And only there: an ordinary stair is not a ford.

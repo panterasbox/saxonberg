@@ -4,21 +4,19 @@
 # combustion substrate reads autoignition + heat of combustion off the
 # material — an ignited spill burns, which is what a still-house
 # respects.
-class: /platform/idea/material/Spirit
+extends: /trade/distilling/idea/material/kind/spirit
 data:
   smells: [{ aroma: /base-library/aromas/alcohol/spirit, strength: 800 }]
-  burning: [{ aroma: /base-library/aromas/smoke, strength: 3 }]
-  tastes: [{ type: bitter, amount: 0.01 }]
   name: neutral spirit
   keywords: [spirit, "neutral spirit", neutral]
   appearance: "a water-clear spirit with a hot, empty nose"
-  density: 940
-  # One serving, kg (the unit of its label and its dose): a 120 ml measure — the vermouth and compound-gin charge at 940 kg/m³.
-  servingKg: 0.1128
-  thermalConductivity: 0.17
-  specificHeat: 2400
+  density: 811
+  # One serving, kg (the unit of its label and its dose): a 30 ml dram at 811 kg/m³ (95%: 30 × 0.95 × 789 g/L = 22 g of ethanol). The vermouth and compound-gin recipes measure their own charge by volume.
+  servingKg: 0.02433
+  thermalConductivity: 0.178
+  specificHeat: 2570
   toxicity:
-    - { type: alcohol, amount: 45 }
+    - { type: alcohol, amount: 22 }
   tags: ["liquid", "beverage", "drinkable", "alcoholic", "spirit", "neutral-spirit"]
   # ⭐ What it washes as (cleanliness B50): the wash reads this row,
   # loaded with the material — never a search of cleansers by tag.

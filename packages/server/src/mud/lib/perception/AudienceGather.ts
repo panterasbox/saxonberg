@@ -1,7 +1,7 @@
 /**
  * AudienceGather — the discrete-event outward sound walk.
  *
- * The push-side inversion of `SoundModality.walkAt`. Where `walkAt`
+ * The push-side inversion of `HearingModality.walkAt`. Where `walkAt`
  * gathers steady-state sound *into* a scope (summing sub-room emitters
  * up to a single here-level for a `listen`), this walk carries an
  * attenuation factor *outward* from a source room and collects one
@@ -10,8 +10,8 @@
  * whistle blast, a bell, an alarm — pushed unbidden into the rooms that
  * can hear it.
  *
- * Physics reused verbatim from `SoundModality.walkAt`
- * (`lib/perception/modalities/SoundModality.ts`):
+ * Physics reused verbatim from `HearingModality.walkAt`
+ * (`lib/perception/modalities/HearingModality.ts`):
  *   - `MAX_HOPS` depth cap + the `visited` cycle guard.
  *   - `atmosphereBlocks` (vacuum stops the walk at the recipient room).
  *   - the doored-exit skip + the `BoundaryAnchor` cross-boundary branch
@@ -72,7 +72,7 @@ const PER_HOP_TAU = 0.01;
 /**
  * ⭐ One copy, on `AtmosphericMixin.atmosphereBlocks()`. The comment
  * that used to sit here said the v1 limitation was *"shared verbatim
- * with `SoundModality.walkAt`"* — a note admitting the duplication
+ * with `HearingModality.walkAt`"* — a note admitting the duplication
  * while making a third copy of it. The limitation (an inherited
  * vacuum does not block; only a room's own `atmosphere: vacuum` does,
  * because the resolve is async and this walk is not) is documented at
@@ -105,7 +105,7 @@ interface Carry {
 
 /**
  * ⭐ The legs out of `loc`, in the order this walk has always taken
- * them: ways with a boundary (b) first, then open ways (c) — mirroring `SoundModality.walkAt`, which is the pull-side
+ * them: ways with a boundary (b) first, then open ways (c) — mirroring `HearingModality.walkAt`, which is the pull-side
  * of the same physics.
  *
  * Each leg carries the tau that applies to it and the direction a
@@ -199,7 +199,7 @@ function walkOutward(
 
 /**
  * The discrete-event outward sound walk — the push-side inversion of
- * `SoundModality.walkAt`. A namespace class (the module's one concept);
+ * `HearingModality.walkAt`. A namespace class (the module's one concept);
  * the walk is a pure computation with no instance state.
   *
  * @internal every caller of this class sits in the `message` subsystem —

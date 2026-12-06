@@ -31,8 +31,6 @@ data:
       male: { body: { add: [{ module: /species-and-names/body-modules/gonads, as: [body.torso.gonads], at: body.torso }] } }
   # ⭐ A canid (size and carrying W6): a dog's mouth is a hand.
   _bodyPlanPath: /stuff/idea/species/BodyPlan/canid
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
   vitalProfile:
     coreTemperature: { baseline: 312, survivableMin: 303, survivableMax: 317 }
     heartRate: { baseline: 100, survivableMin: 50, survivableMax: 250 }
@@ -41,9 +39,6 @@ data:
     bloodPressureDiastolic: { baseline: 75, survivableMin: 40, survivableMax: 140 }
     spo2: { baseline: 97, survivableMin: 68, survivableMax: 100 }
     bloodVolume: { baseline: 1.6, survivableMin: 1.1, survivableMax: 2.2 }
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: xy
-  reproductiveMode: sexual
   lifespanMax: 15
   circadianBand: diurnal
   diet: carnivore
@@ -74,4 +69,3 @@ data:
   longDescription: >-
     A rough-coated collie with one ear up, lying flat with its chin on
     its paws and its eyes on the stock. It has not blinked in a while.
-  nameBanks: []

@@ -355,6 +355,54 @@ difference and nothing else.
    is renamed (`SeedCrop`, `KeptGardenBed`). ⚠ `KeptAnimal` predates
    the rule and means the other *kept* — an animal kept for itself
    ([pets.md](pets.md)).
+10. **An idea states its measurements and its links, and extends its
+    family.** An idea row is a definition the world reads (a substance, a
+    species, a condition, a discipline, an institution, a zone, a way), so
+    what makes it *this* idea is what it **measures and links to**:
+    density, state points, latent heats, nutrient amounts, pH and water
+    activity; a species' binomial, mass, stature, lifespan, habitat and
+    senses; a discipline's code and edges; a zone's grid scale and
+    geography; a house's shares, seats, owner and call. Those are the idea
+    branch's per-individual fields. Its family's lines go on a **kind**,
+    an abstract row in a `kind/` folder beside its family's rows, never in
+    the family folder itself (a row has no rows under it):
+    `/stuff/idea/material/kind/<family>` (`wood`, `bast-fiber`, `cereal`,
+    `dairy`, `fired-ceramic`, `glaze`, `muscle-cut`, …; a trade's under its
+    root, `/trade/distilling/idea/material/kind/spirit`),
+    `/stuff/idea/species/kind/<family>` (`animal`, `plant`, `fungus` and the
+    sleep families under them), `/platform/idea/Condition/kind/{toxin,
+    infection}`, `/platform/idea/Discipline/kind/knowledge`,
+    `/system/arcana/idea/Discipline/kind/magic`,
+    `/world/terminus/idea/crown-outfit`. A kind may carry the figure most
+    of its members share (wood's ignition and heat); a member that differs
+    states its own. ⚠ The seven constants a placeholder gets copied in
+    (`specificHeat`, `thermalConductivity`, `electricalConductivity`,
+    `hardness`, `toughness`, `waterAbsorptionCapacity`,
+    `spoilActivationEnergy`) stay **counted**, so a pasted figure is
+    caught. Readings, spells, locomotion modes and modalities are each
+    their own definition: the gate skips their rows whole.
+11. **A catalogue that reads rows raw applies its class's defaults
+    itself.** A row may state less than it used to (a line a kind took, a
+    line arm D called dead), and a hydrated Stuff gets the class's
+    initializer for free — a catalogue reading `tpl.data` does not. So a
+    raw reader keeps a defaults constant beside its descriptor builder,
+    pinned by a test against a hydrated instance (`DisciplineCatalogue`'s
+    `channel`, `SpellCatalogue`'s `targeting`), and **every bulk reader
+    skips abstract rows** at its loop: `Template.find*` returns kinds, and
+    the author tools must keep listing them. The gate knows who reads
+    raw: `RAW_READERS` in `check-row-repeats.ts` names each raw reader, the
+    classes it reads and the defaults it applies, and arm D reports a
+    default only for a field every raw reader of that row applies, so
+    `--fix` can never cut a line a catalogue needs. Every scan site carries
+    its verdict (`reads: raw | hydrated | tooling`) on `lint:template-scans`'
+    allowlist; a `raw` site the table does not name fails. *(The idea-rows
+    build: the agent-rows `--fix` had emptied 87 disciplines out of
+    `competence`, !782.)*
+12. **An empty list or map is a default.** An `= []` or `= {}` initializer
+    is the field's default, so a row stating exactly `requires: []` is a
+    dead line. A non-empty list is never a default, and a child row that
+    clears its parent's list (`[]` against an inherited `[x]`) is kept: it
+    changes the effective row.
 
 The gate's two arms: **D** — a dead line, at zero with no ceiling (the
 agent-rows build deleted 2,287 across the tree); **P** — one
@@ -364,12 +412,11 @@ in lines. ⭐ When a **kind** (an abstract row) already states the value,
 **two** rows are enough — the kind and one row restating it — and the
 finding ends *"— extend `<kind>`"*. A commons kind is offered to anyone;
 a venue's kind (its premises) only to that venue's rows.
-Arm P is armed for `agent`, `place` (432, from the place-rows build) and
-`thing` (**994** at the thing-rows build, from 3,729; each ceiling is
-itemized in the constant's comment and in
-[row-composition-slate](../slates/tech-debt/row-composition-slate.md)),
-and measured for `idea` until its pass declares its per-individual
-fields. See
+Arm P is armed on all four branches: `agent`, `place` (429), `thing`
+(924; 3,729 before the thing-rows build) and `idea` (**1,735** at the
+idea-rows build, from 4,283). Each ceiling is itemized in the constant's
+comment and in
+[row-composition-slate](../slates/tech-debt/row-composition-slate.md). See
 [lint-family.md](../lint-family.md).
 
 ### Zone field lookup is a different mechanism
@@ -1069,4 +1116,5 @@ left for future work:
 
 - **2026-11-28 — the agents pass** (MR !695): `behaviors` merges by entry (`FieldMetaEntry.entryKey`), the removal marker `{ remove, why }`, abstract rows (`abstract: true`, the one refusal in `StuffApi.#cloneInner`, invariants 16–18), and the person kind replaced `/stuff/agent/costume/student`.
 - **2026-12-01 — place rows**: construction kinds and building premises rows; a place lit by the sky takes the sky's color; an abstract row is never a place; arm P armed for `place` and taught to name the kind (counting from two rows when one exists).
+- **2026-12-05 — idea rows**: the idea branch armed (rules 10–12). ⭐ The load-bearing shift was the raw reader: a class default is invisible to a catalogue that reads `tpl.data`, so the agent-rows `--fix` silently emptied the discipline catalogue (!782). The gate now knows who reads raw (`RAW_READERS`, the `lint:template-scans` verdicts), every bulk reader skips kinds, and an empty list counts as a default.
 - **2026-12-01 — agent rows** (MR !757): `lint:row-repeats` and § A row states only what is its own; the animal and fish kinds; 2,287 dead lines deleted tree-wide. ⭐ The build first shipped two `fieldMeta` declarations for the gate (`individual`, `omitDefault`); review removed both — the owner would rather the linter carry its own knowledge — so the engine default is derived from source (with the calibration and cast exclusions) and the per-individual fields are a list in the gate.

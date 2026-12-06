@@ -24,7 +24,7 @@ import '../../../platform/idea/WorldClockRegistry';
 import Ceramic from '../../../platform/idea/material/Ceramic';
 import Stone from '../../../platform/idea/material/Stone';
 import Wood from '../../../platform/idea/material/Wood';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../Metal';
 
 class Pot extends ThermalMixin(BulkableMixin(Good)) {
   static _mixinName = 'ImpactTestPot';

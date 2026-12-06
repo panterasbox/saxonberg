@@ -2049,7 +2049,7 @@ export class MixinApi {
 
   // ⭐⭐ The material capabilities (material decomposition D1, D3). A
   // consumer asks whether a material HAS a property before it reads it —
-  // never what kind of material it is (`lint:material-kinds`).
+  // never what class of material it is (`lint:material-classes`).
 
   public static hasOdor(obj: Stuff): obj is Stuff & Odor {
     return this.hasMixin(obj, Mixins.Odor);

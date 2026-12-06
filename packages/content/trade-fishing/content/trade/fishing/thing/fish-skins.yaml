@@ -1,6 +1,9 @@
 # A parcel of fish skins — the fishmonger's strippings, sold to the
-# glue-maker (paint D19).
-class: /platform/thing/Good
+# glue-maker (paint D19). ⭐ Raw skin: a tanning `Hide` (idea-rows W4,
+# F8), so it spoils until it is tanned or boiled down — fish-skin leather
+# is a real tannery product, and the rot is what makes the glue-maker
+# buy it fresh.
+class: /trade/tanning/thing/Hide
 data:
   shortDescription: parcel of fish skins
   keywords: [skins, "fish skins", parcel, "parcel of fish skins"]

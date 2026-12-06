@@ -1,0 +1,13 @@
+# ⭐ The CEREAL kind — a cereal grain and what the mill makes of it (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 6 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/SolidFood
+data:
+  electricalConductivity: 1.0e-9
+  nutrients: ["carb", "protein"]
+  smells: [{ aroma: /base-library/aromas/grain, strength: 15 }]
+  tastes: [{ type: sweet, amount: 8 }]
+  toughness: 1

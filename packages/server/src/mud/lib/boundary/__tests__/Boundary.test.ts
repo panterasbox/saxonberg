@@ -3,7 +3,7 @@ import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { Boundary } from '../Boundary';
 import Exit from '../Exit';
 import Location from '../../place/Location';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import PlatformBoundary from '../../../platform/thing/Boundary';
 import Door from '../../../platform/thing/Door';
 import Window from '../../../platform/thing/Window';

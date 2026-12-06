@@ -6,6 +6,5 @@ data:
   name: walk
   speed: 1.0
   requiresBodyPlanMode: [walk]
-  requiresPosture: []
   costMultiplier: 1.0
   medium: ground

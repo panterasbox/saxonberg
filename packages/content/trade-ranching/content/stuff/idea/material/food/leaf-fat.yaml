@@ -6,21 +6,18 @@
 # leaf fat is softer and renders to lard, which is a cooking fat and a
 # poor candle. ⚠ The chandler can use one of them and not the other, and
 # that falls out of the tags rather than out of a check anywhere.
-class: /platform/idea/material/Fat
+extends: /stuff/idea/material/kind/animal-fat
 data:
   smells: [{ aroma: /base-library/aromas/fat/lard, strength: 60 }]
   name: leaf fat
   keywords: ["leaf fat", lard, fat, leaf]
   density: 920
-  specificHeat: 2000
   thermalConductivity: 0.18
   hardness: 1
   toughness: 1
   electricalConductivity: 0.0
-  tastes: [{ type: umami, amount: 0.5 }]
   spoilActivationEnergy: 90000
   waterActivity: 0.6
-  nutrients: [fat]
   nutrientAmounts:
     fat: 90000
   # ⭐ `cooking-fat` and NOT `tallow`: the chandler's dip asks for tallow,

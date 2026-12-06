@@ -500,7 +500,15 @@ the kind's portrait). char-gen reads:
   the scientific binomial, the Linnaean classification ladder (derived
   from the taxonomic template path), and anatomy/composition lines. This
   is the showcase of the depth of the world model, rendered in the
-  species detail card.
+  species detail card. ⭐ The dossier reads the species' **effective**
+  senses: a row that states no vision or smell shows its modality's
+  default for an animal ("Vision: baseline"), never no line at all — the
+  idea-rows build deleted the rows that restated the default, and the
+  dossier must not change because a row states less.
+- **Sexes.** Every people inherits the mammal kind's `xy` sex system, so
+  every people offers *male, female, intersex* (⚖ the owner, 2026-12-04;
+  ten peoples had said `dioecious`, a plant word, and offered two). A
+  people whose fiction differs states its own system, on purpose.
 
 **The dossier and the illustration are presentation, not controller
 logic.** The dossier is built by `SpeciesApi.buildDossier(species, path)`

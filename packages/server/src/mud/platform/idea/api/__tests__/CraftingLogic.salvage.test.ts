@@ -20,7 +20,7 @@ import Material from '../../../../lib/material/Material';
 import Alloy from '../../material/Alloy';
 import Glass from '../../material/Glass';
 import Hide from '../../material/Hide';
-import Metal from '../../material/Metal';
+import Metal from '../../../../lib/material/Metal';
 import Casting from '../../../thing/Casting';
 import MetalCasting from '../../../thing/MetalCasting';
 import Scrap from '../../../thing/Scrap';

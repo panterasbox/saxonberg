@@ -8,7 +8,7 @@
 # ⭐ And it is already perishable in a way dry barley is not: a wet bed at
 # the wrong temperature sours, which is the whole reason a maltster's
 # floor is a cold stone one.
-class: /platform/idea/material/Food
+class: /platform/idea/material/SolidFood
 data:
   smells: [{ aroma: /base-library/aromas/grain, strength: 30 }]
   name: steeped barley

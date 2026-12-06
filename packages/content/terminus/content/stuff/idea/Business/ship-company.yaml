@@ -8,14 +8,12 @@
 # precedent) and KEEPS it, keyed `(this row, serial)`. Its cap table is
 # founded whole in her buyer's name — sixty-four units, the shipping
 # trade's sixty-fourths — and whoever holds a majority of it appoints her
-# master (`kind: owners`). Her register entry names the minted company as
+# master (a company's owners appoint — the class's rule). Her register entry names the minted company as
 # her owner. The seed itself is held by nobody (`rows: []`), and so nobody
 # appoints at it: it is a shape, not a company.
 class: /platform/idea/Company
 data:
   name: "a ship's company"
-  appointingAuthority:
-    kind: owners
   capTable:
     units: 64
     transfer: free
@@ -27,5 +25,4 @@ data:
       label: in command of her
       wageRate: 5
       headcount: 1
-  startsShiftOnHire: true
   banksAt: goodkin

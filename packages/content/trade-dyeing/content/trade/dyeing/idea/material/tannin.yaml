@@ -13,10 +13,10 @@ data:
   keywords: [tannin]
   appearance: dark astringent tannin
   density: 1750
-  thermalConductivity: 0.3
+  thermalConductivity: 0.2
   hardness: 2
   toughness: 1
-  specificHeat: 900
-  electricalConductivity: 1.0e-4
+  specificHeat: 1500
+  electricalConductivity: 1.0e-10
   waterAbsorptionCapacity: 5
   tags: ['mordant', 'organic', 'once-living', 'tannin']

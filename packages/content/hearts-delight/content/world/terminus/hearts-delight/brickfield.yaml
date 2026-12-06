@@ -12,9 +12,9 @@
 # ⭐⭐ A second brickfield or pottery is rows and no pack code: every class
 # named under this tree is the ceramics trade's mechanism, the quarrying
 # trade's, or the kernel's.
-class: /platform/idea/place/CartesianZone
+class: /platform/idea/zone/CartesianZone
 data:
   name: the Delight brickfield
   cellSize: 20.0
-  address: terminus/hearts-delight/brickfield
+  _address: terminus/hearts-delight/brickfield
   deposit: /world/terminus/hearts-delight/idea/deposit/valley-alluvium

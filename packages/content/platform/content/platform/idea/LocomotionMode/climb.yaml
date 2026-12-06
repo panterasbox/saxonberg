@@ -8,7 +8,6 @@ data:
   bodyProfile: varied
   groundContact: partial
   requiresBodyPlanMode: [climb]
-  requiresPosture: []
   costMultiplier: 2.0
   enablementMixin: ClimbableMixin
   medium: vertical

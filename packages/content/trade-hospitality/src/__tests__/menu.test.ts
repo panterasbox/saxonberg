@@ -120,6 +120,9 @@ function contentRows(): Row[] {
     ...yamlDir('platform', 'platform/idea/material', '/platform/idea/material'),
     ...yamlDir('platform', 'platform/place', '/platform/place'),
     ...yamlDir('base-library', 'stuff/idea/material/wood', '/stuff/idea/material/wood'),
+    // ⭐ The material kinds these rows extend (idea-rows W4): a row's chain
+    // loads from the same store.
+    ...yamlDir('base-library', 'stuff/idea/material/kind', '/stuff/idea/material/kind'),
     ...yamlDir('base-library', 'stuff/idea/material/bulk', '/stuff/idea/material/bulk'),
     ...yamlDir('base-library', 'stuff/idea/material/glass', '/stuff/idea/material/glass'),
     ...yamlDir('base-library', 'stuff/idea/material/element', '/stuff/idea/material/element'),
@@ -138,14 +141,17 @@ function contentRows(): Row[] {
     ...yamlDir('trade-hospitality', 'trade/hospitality/thing', `${ROOT}/thing`),
     ...yamlDir('trade-hospitality', 'trade/hospitality/idea/material', `${ROOT}/idea/material`),
     ...yamlDir('trade-distilling', 'trade/distilling/idea/material', '/trade/distilling/idea/material'),
+    ...yamlDir('trade-distilling', 'trade/distilling/idea/material/kind', '/trade/distilling/idea/material/kind'),
     ...yamlDir('trade-distilling', 'trade/distilling/thing', '/trade/distilling/thing'),
     ...yamlDir('trade-brewing', 'trade/brewing/idea/material', '/trade/brewing/idea/material'),
     ...yamlDir('trade-brewing', 'trade/brewing/thing', '/trade/brewing/thing'),
     ...yamlDir('trade-winemaking', 'trade/winemaking/idea/material', '/trade/winemaking/idea/material'),
+    ...yamlDir('trade-winemaking', 'trade/winemaking/idea/material/kind', '/trade/winemaking/idea/material/kind'),
     ...yamlDir('trade-winemaking', 'trade/winemaking/thing', '/trade/winemaking/thing'),
     ...yamlDir('trade-bottling', 'trade/bottling/idea/material', '/trade/bottling/idea/material'),
     ...yamlDir('trade-bottling', 'trade/bottling/thing', '/trade/bottling/thing'),
     ...yamlDir('trade-farming', 'trade/farming/idea/material', '/trade/farming/idea/material'),
+    ...yamlDir('trade-farming', 'trade/farming/idea/material/kind', '/trade/farming/idea/material/kind'),
     ...yamlDir('trade-farming', 'trade/farming/thing', '/trade/farming/thing'),
     ...yamlDir('trade-cooking', 'trade/cooking/idea/material', '/trade/cooking/idea/material'),
     ...yamlDir('trade-cooking', 'trade/cooking/thing', '/trade/cooking/thing'),
@@ -245,7 +251,8 @@ beforeAll(async () => {
 
   // What the MaterialCatalogue warm does live: every material row resident, so a
   // Provision's `getMaterial()` (a sync read) resolves its singleton.
-  for (const r of contentRows().filter((r) => r.path.includes('/idea/material/'))) {
+  // (A kind is never stood up — the catalogue skips abstract rows.)
+  for (const r of contentRows().filter((r) => r.path.includes('/idea/material/') && !(r as { abstract?: boolean }).abstract)) {
     await StuffApi.singleton(r.path);
   }
   venue = await StuffApi.findByTemplatePath<ArchetypeCatalogue>(

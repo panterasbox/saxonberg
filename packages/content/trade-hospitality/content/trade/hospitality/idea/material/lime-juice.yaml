@@ -1,6 +1,6 @@
 # Fresh lime juice — house-made (the `press-lime` recipe's authored output
 # material). Tag `lime-juice` is what a sour slot matches.
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/fruit/citrus, strength: 300 }]
   name: lime juice

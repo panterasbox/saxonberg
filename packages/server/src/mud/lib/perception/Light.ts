@@ -171,6 +171,18 @@ export interface VisionProfile {
 }
 
 /**
+ * The eye a body has when its species authors none: it perceives light as
+ * it is, and does not see in the dark. `VisionModality` applies it; the
+ * species dossier names it. It lives beside the profile's shape so a reader
+ * of the default needs no modality (and no `Place`) in its import graph.
+ */
+export const DEFAULT_VISION_PROFILE: Readonly<VisionProfile> = {
+  scotopicMin: 'pitch-black',
+  photopicMax: 'blinding',
+  bandShift: 0,
+};
+
+/**
  * Concealment qualities exposed by `Light.shadowsAt`. Reserved
  * surface for Hidden / Stealthing.
  */

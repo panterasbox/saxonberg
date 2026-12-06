@@ -18,7 +18,7 @@ material has it when every member does.
 
 ## Kinds that have it {#kinds}
 
-[[Salt]], [[Acid]], [[Lye]], [[Water]], [[Food]], [[Soap]], [[PigmentPaint]]
+[[Salt]], [[Acid]], [[Alkali]], [[Water]], [[Food]], [[Soap]], [[Finish]]
 
 ## Materials that have it {#materials}
 

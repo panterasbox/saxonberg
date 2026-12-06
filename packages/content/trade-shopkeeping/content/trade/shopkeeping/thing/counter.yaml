@@ -13,5 +13,3 @@ data:
   keywords: [counter, shop, till]
   longDescription: |
     A plain plank counter with a till at one end and shelving behind it, waiting to be stocked.
-  discipline: scrum
-  stockLines: []

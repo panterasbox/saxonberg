@@ -4,7 +4,7 @@
  *
  * ⭐⭐ **Why this exists, and why it is a golden rather than
  * assertions.** The routing build drains four hand-written graph walks
- * — `VisionModality.walkFluxAt`, `SoundModality.walkAt`,
+ * — `VisionModality.walkFluxAt`, `HearingModality.walkAt`,
  * `SmellModality.walkAt`, `AudienceGather.walkOutward` — onto one
  * shared skeleton. All four thread **one mutable `visited` set**
  * through a depth-first recursion, which means neighbour order decides
@@ -58,7 +58,7 @@ import { ContainableMixin } from "../../src/mud/lib/spatial/Containable";
 import { Idea } from "../../src/mud/lib/stuff/Idea";
 import { PerceptionApi } from "../../src/mud/api/perception";
 import type { VisionModality } from "../../src/mud/platform/idea/modalities/VisionModality";
-import type { SoundModality } from "../../src/mud/platform/idea/modalities/SoundModality";
+import type { HearingModality } from "../../src/mud/platform/idea/modalities/HearingModality";
 import type { SmellModality } from "../../src/mud/platform/idea/modalities/SmellModality";
 import type { Stuff } from "../../src/mud/lib/stuff/Stuff";
 import type { Container } from "../../src/mud/lib/spatial/Container";
@@ -97,8 +97,8 @@ const MODALITIES = [
 
 const vision = (): VisionModality =>
   PerceptionApi.modalityByName("vision") as unknown as VisionModality;
-const sound = (): SoundModality =>
-  PerceptionApi.modalityByName("sound") as unknown as SoundModality;
+const sound = (): HearingModality =>
+  PerceptionApi.modalityByName("sound") as unknown as HearingModality;
 const smell = (): SmellModality =>
   PerceptionApi.modalityByName("smell") as unknown as SmellModality;
 

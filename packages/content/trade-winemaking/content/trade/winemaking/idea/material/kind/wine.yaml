@@ -1,0 +1,12 @@
+# ⭐ The WINE kind — a wine, and the wines it is made into (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 5 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/LiquidFood
+data:
+  smells: [{ aroma: /base-library/aromas/alcohol/wine, strength: 300 }]
+  specificHeat: 3800
+  tastes: [{ type: sour, amount: 6 }, { type: sweet, amount: 3 }, { type: bitter, amount: 0.01 }]
+  thermalConductivity: 0.5

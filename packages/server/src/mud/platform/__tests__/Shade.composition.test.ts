@@ -39,9 +39,11 @@ import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/qu
 let seq = 0;
 
 /**
- * A species under the Animalia kingdom — `isAnimate` resolves the kingdom
- * by walking the species template path, so the clade has to exist for
- * "animate" to mean anything.
+ * A species of the Animalia kingdom — `isAnimate` reads the species'
+ * `kingdom` (idea-rows D8), so the clade has to exist for "animate" to mean
+ * anything. ⭐ Stamped at the SHIPPED shade's path, outside every taxonomy
+ * folder: this used to stamp it under `animalia/`, which is what hid the
+ * defect that the real shade was not animate.
  */
 function species(): Species {
   seq += 1;
@@ -55,7 +57,8 @@ function species(): Species {
   stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/shade-${seq}`);
   plan.setSlots([{ name: 'cranial', accepts: 'SlottableMixin' }]);
   const s = makeStuff(() => new Species());
-  stampTemplatePathForTest(s, `/stuff/idea/species/animalia/shade-${seq}`);
+  stampTemplatePathForTest(s, `/stuff/idea/species/shade-${seq}`);
+  s.setKingdom('/stuff/idea/species/animalia');
   s.setBodyPlan(plan);
   // The shade species is tuned by nature (aether-devices): `AetherMixin`
   // is innate, as on the shipped `/stuff/idea/species/shade` row.

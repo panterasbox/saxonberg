@@ -2,10 +2,8 @@
 # stays black instead of rusting red, and the body comes out smoke-grey.
 # ⭐ The reducing twin of `ceramic/terracotta` (ceramics D3): which one a
 # piece becomes is decided by the firing's air, not by a recipe.
-class: /platform/idea/material/Ceramic
+extends: /stuff/idea/material/kind/fired-ceramic
 data:
-  # ⭐ Decomposition: frost spalls it — authorable as a state; not derived from a history yet.
-  degradation: { frost: {} }
   name: grey terracotta
   keywords: [terracotta, clay, grey, reduced, fired]
   appearance: smoke-grey terracotta, fired starved of air

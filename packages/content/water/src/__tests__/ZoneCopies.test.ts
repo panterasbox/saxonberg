@@ -18,7 +18,7 @@ const PATCH_ZONE = '/system/water/place/reach/patch';
 
 function seed(mintedBy: string = WARREN): void {
   seedKernelContentStore([
-    { path: '/system', class: '/platform/idea/FolderZone', data: {} },
+    { path: '/system', class: '/platform/idea/zone/FolderZone', data: {} },
     { path: WARREN, class: WARREN, data: { zoneNaming: 'under-row', joins: 'frame' } },
     { path: PATCH_ZONE, class: '/system/water/place/ReachZone', data: { name: 'the river', cellSize: 100, mintedBy } },
   ]);

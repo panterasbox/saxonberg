@@ -95,6 +95,36 @@ describe("DisciplineCatalogue", () => {
     expect(makeStuff(() => new Discipline()).getChannel()).toBe("skill");
   });
 
+  it("⭐ every shipped Discipline row, in every pack, warms — 99 (idea-rows: before and after --fix)", async () => {
+    // The whole roster, read the way the catalogue reads it (raw rows, kinds
+    // skipped): an empty list the gate cut, or a value moved to a kind, must
+    // never drop a discipline from `competence` (the !782 lesson).
+    const here = dirname(fileURLToPath(import.meta.url));
+    const content = join(here, "../../../../../content");
+    const rows: { path: string; data: Loose; abstract: boolean }[] = [];
+    const walk = (dir: string): void => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        if (e.name === "node_modules") continue;
+        const p = join(dir, e.name);
+        if (e.isDirectory()) walk(p);
+        else if (e.name.endsWith(".yaml") && /\/idea\/Discipline\//.test(p)) {
+          const raw = YAML.parse(readFileSync(p, "utf8")) as { data?: Loose; abstract?: boolean };
+          rows.push({ path: p, data: raw.data ?? {}, abstract: raw.abstract === true });
+        }
+      }
+    };
+    walk(content);
+    vi.spyOn(Template, "findByClass").mockImplementation(
+      async () => rows as unknown as Template[],
+    );
+    const cat = makeStuff(() => new DisciplineCatalogue());
+    await cat.onCreate();
+    const concrete = rows.filter((r) => !r.abstract);
+    expect(concrete.length).toBe(99);
+    expect(cat.allDisciplines().length).toBe(concrete.length);
+    for (const r of concrete) expect(cat.getDiscipline(String(r.data.key)), r.path).toBeDefined();
+  });
+
   it("warms an authored descriptor keyed by `key`", async () => {
     const cat = await warmCatalogue(SEED);
     const d = cat.getDiscipline("mixology");

@@ -1,6 +1,6 @@
 # Row composition slate — what `extends:` is actually doing, and why the next step is a measurement
 
-> **Maturity:** designed (the rule; the agent and place passes, built; the thing pass, in requirements) · sketched (the idea pass) · 2026-12-02
+> **Maturity:** designed (the rule; the agent, place, thing and idea passes, built) · 2026-12-05
 
 > **Status: MEASURED, NOT READY — and the measurement says wait.** Items 1–4
 > (the student row, abstract rows, the naming rule, removal) ✅ **BUILT by the
@@ -400,6 +400,57 @@ For the thing-rows build (MR !776; its requirements and plan retired at the swee
 | renaming a class | precedent: `Prop` → `Thing`, `Movable` → `Good` (CLAUDE.md), the place-taxonomy renames | reuse the shape: rename file, class, template path, every row's `class:`, every import; grep content before commit |
 | moving a class into a pack | the capability rung (`classFileOf` by longest prefix); trade-shopkeeping carved out of the kernel | reuse |
 | structural duplicates | `Blueprint.signatureFromParts` + the recorded duplicate groups (studio.md) | reuse as evidence only |
+
+## Reuse ledger for the plan (idea rows, 2026-12-04)
+
+For idea-rows (!785; requirements and plan retired at its sweep — `git log --all -- docs/plans/idea-rows-plan.md`). Every row was accounted for there.
+
+| concept the idea pass needs | what already does it | reuse or generalize |
+|---|---|---|
+| a family states its lines once | `abstract: true` kinds + `extends:` (the thing pass: 29 kinds) | reuse; material, species, condition, discipline, business and counter kinds are rows |
+| species families | organism-sleep's (!768) `/stuff/idea/species/kind/*` | reuse and extend (`animal` parent, `plant`, `fungus`); never a parallel set |
+| a species' kingdom | `SpeciesLogic.resolveKingdom` walks folders; `_parentCladePath` is read by nobody | generalize: read the inherited field; retire `_parentCladePath` |
+| a renamed class is a pure rename | `rows:diff --class-map` (thing-rows W0) | reuse |
+| a re-homed row lands on the right class | an allowance's checked `change:` | reuse |
+| a value every row states | the class's property initializer, which arm D reads | reuse |
+| an empty list or map is a default | arm D treats `0`, `false`, `null`, `''` as empty; never an array | generalize to `[]`/`{}` only (non-empty stays never-derivable) |
+| a catalogue reading raw rows | `DisciplineCatalogue` (fixed by !782), `SpellCatalogue`, `CorpoCatalogue`, `GovernmentCatalogue` | generalize the lesson: a catalogue applies class defaults itself, and the gate never cuts a line a raw reader needs |
+| a gate judges a row by inherited data, never an abstract kind | `effectiveDoc` in `scripts/pack-roots.ts` (five gates, issue #213) | reuse |
+| a material's family figures | `lint:material-kinds` (the class tree; renamed `lint:material-classes`) | generalize the word; figures go on kind rows |
+
+## What the idea-rows build left (2026-12-05)
+
+The idea-rows build armed arm P for `idea` at **1,735** (4,283 at its census) — all four branches are now armed. It renamed, merged, moved or retired seventeen idea classes (`StructuralTissue`, `Lipid`, `Hydrocarbon`, `Finish`, `Alkali`, `LiquidFood`, `HearingModality`; `CoatingOil`, `ToxicMetal`, `ToxicAlloy` gone; `Metal` to `lib/`; the zone cluster), gave placeholder physics honest figures, read a species' kingdom from its kind (the shade, cat, wolf and fish became animate), made an empty list a default, taught the gate who reads rows raw, and added about 35 kinds ([templates.md § A row states only what is its own](../../subsystems/templates.md), items 10–12).
+
+**The ceiling, itemized** (also in `PASTED_CEILINGS.idea`'s comment). The individual fields simulated gave 1,844, over the plan's 1,750 stop line; the definition classes (−44) and W8's family-figure kinds (−65) brought it to 1,735.
+
+- **The seven counted constants, 1,025** — `thermalConductivity` 250, `specificHeat` 227, `electricalConductivity` 138, `toughness` 126, `hardness` 120, `waterAbsorptionCapacity` 93, `spoilActivationEnergy` 71. Substances that agree by measurement outside any family; counted on purpose so a pasted placeholder is caught.
+- **`banksAt` 87** — each house names its bank (⚖ G2). **A realm-level house bank** is undesigned → [banking.md](../../subsystems/banking.md) § Deferred seams.
+- **`nutrients` 73, `tastes` 30** — a food's makeup across families.
+- **Animals' cross-cutting values** — `circadianBand` 41, `diet` 25, `_bodyPlanPath` 15, `sleepBout` 11, `olfactoryProfile` 9, `visionProfile` 8: a diurnal hog and a crepuscular orc; single inheritance chose kingdom and sleep. Evidence for the composition primitive.
+- **Combustion and decay outside a family** — `autoignitionTemperature` 24, `heatOfCombustion` 24, `burning` 22, `degradation` 17, `thermalExpansion` 17, `ashFraction` 15, `kinetics` 10.
+- **Per-row facts** — conditions' `resolution` 26 the kinds do not carry; exits' `wheelPassable` 17 and `media` 10 (each way's own, X4; `wheelPassable` as a class fact is not designed); `appointingAuthority` 16 (the testbed's committee houses); `brokenTemplate` 12 (a path, never a default).
+- **A tail of ~200** in clusters of 3–11 — `laysCoat`, `horizon`, `zoneNaming` (on the warren classes), `visibility`, `realm`, `shipRegister`, `HoldingWarren`'s unanimous values, water exits' shared lines, and the `discipline` / `category` idea lines a global individual field would hide on the thing branch.
+
+**Status-quo rows** — kept as found where a move would break a chain:
+
+- **chalk stays a `Finish`**: paint's white reads a pigment off a coating material, and on `Stone` chalk would stop painting;
+- **bone meal stays `Soil`**: a trade-milling test pins its class as a soil amendment;
+- **the silkworm egg** stays a material (a living egg as a material → [sericulture.md](../../subsystems/sericulture.md));
+- **`cooked` is the one row left on `Food`** (cooked fare is neither solid, poured nor boiled down by any one rule); rennet, yoghurt, clover nectar and `blend` went to `LiquidFood` by the texture rule;
+- **nineteen soft rows keep hardness 1** — no sourced figure on the game's MPa scale: peat, loam, tidal mud, the flours, the doughs, saffron, woad, paper, sawdust, the retted fibers, black pudding, sausage, cane stalk, the kok-saghyz root, animal fat, leaf fat, organ, raw sugar. Each wants a measured indentation value. Sand stays 1 / 1 on purpose (its readers price the loose aggregate);
+- **the ship register `terminus-city`** and its four filed entries stay in the platform pack (a document cannot leave its pack's root; [content-packs.md](../../subsystems/content-packs.md)), with the reserve's Terminus counters, the constabulary's Terminus lines, `DEFAULT_STAGE_FLAG` and `Gus.ts`.
+
+**Found and left:**
+
+- **The four washes carry their strength's percent as grams** (`wash` doses 8 for a litre at about 8%; honest is ~63 g) — X15's defect on `LiquidFood` rows the requirements did not list.
+- **Two tables for one sex vocabulary** — `EmbodyController.validSexSet` and `Organism`'s `VALID_SEX_BY_SYSTEM`.
+- **The dossier now shows "Vision: baseline / Smell: normal acuity"** on about fifty animals that never stated a sense — true (perception already gave them that eye), and new on the card.
+- **trade-fishing depends on trade-tanning**: fish skins are tanning `Hide`s (they rot until tanned).
+- **Drive 5 asserts the spirit's temperature one minute in**, not an hour: after an hour any glass holding ice sits at the ice's melting point whatever the spirit.
+- **The data-gap ceiling** (`lint:material-classes` arm d) rose by about 750: merged classes compose capabilities most rows leave unauthored (`Finish` 280, the solid foods' texture 399). No consumer acts on a gap (the plan's census 4).
+
+**Non-goals, each to its doc:** airborne matter's 100 K boiling point → [fire.md](../../subsystems/fire.md); locality inheritance → [address.md](../../subsystems/address.md); a river's latitude from its realm → [watershed.md](../../subsystems/watershed.md); a counter's business from its room and its queue order (deleted unread, G1; it returns with its reader) → [retail.md](../../subsystems/retail.md); undead on the ghoul and troll → [mortality.md](../../subsystems/mortality.md); Ship as an idea → [construction.md](../../subsystems/construction.md); moving material folders or a live institution's path → nowhere, deliberately; the composition primitive → this slate, still gated on volume. A derived class-defaults table that would retire `RAW_READERS` → api-normalization-slate Part 8.
 
 ## What the thing-rows build left (2026-12-03)
 

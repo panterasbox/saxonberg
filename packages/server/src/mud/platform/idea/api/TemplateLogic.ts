@@ -30,7 +30,7 @@ import { GrammarApi } from '../../../api/grammar';
 import type { NounPhrase } from '../../../lib/description/NounPhrase';
 
 /** The content tree's folder row: what `mkdir` makes. */
-const FOLDER_CLASS = '/platform/idea/FolderZone';
+const FOLDER_CLASS = '/platform/idea/zone/FolderZone';
 
 const TemplateApiCallers = SecurityPolicies.FromModule('/api/template#TemplateApi'
 );

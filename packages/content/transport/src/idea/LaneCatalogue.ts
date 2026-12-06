@@ -558,6 +558,7 @@ async function loadIndex(): Promise<CompiledIndex> {
   const routes = new Map<string, RouteDescriptor>();
 
   for (const tpl of await Template.findDescendants(LANE_PATH_PREFIX)) {
+    if (tpl.abstract === true) continue; // a kind (idea-rows D2.1)
     const d = descriptorOf((tpl.data ?? {}) as Record<string, unknown>);
     if (d === null) continue;
     if (lanes.has(d.key)) {
@@ -571,6 +572,7 @@ async function loadIndex(): Promise<CompiledIndex> {
   }
 
   for (const tpl of await Template.findDescendants(SERVICE_ROUTE_PATH_PREFIX)) {
+    if (tpl.abstract === true) continue; // a kind (idea-rows D2.1)
     const d = routeDescriptorOf((tpl.data ?? {}) as Record<string, unknown>);
     if (d === null) continue;
     if (!lanes.has(d.laneKey)) {

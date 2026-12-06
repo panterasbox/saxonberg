@@ -34,7 +34,7 @@ import MaturationProfile from '../../lib/maturation/MaturationProfile';
 import FractionSchedule from '../../lib/fractionation/FractionSchedule';
 import Condition from '../../platform/idea/Condition';
 import Material from '../../lib/material/Material';
-import Drink from '../../platform/idea/material/Drink';
+import LiquidFood from '../../platform/idea/material/LiquidFood';
 import Residue from '../../platform/idea/material/Residue';
 import Spirit from '../../platform/idea/material/Spirit';
 import { MixinApi } from '../../api/mixin';
@@ -105,8 +105,8 @@ function material(rel: string, path: string): Material {
     const m: Material =
       cls === '/platform/idea/material/Spirit'
         ? new Spirit()
-        : cls === '/platform/idea/material/Drink'
-          ? new Drink()
+        : cls === '/platform/idea/material/LiquidFood'
+          ? new LiquidFood()
           : new Residue();
     m.setName(String(data.name));
     m.setTags((data.tags as string[]) ?? []);

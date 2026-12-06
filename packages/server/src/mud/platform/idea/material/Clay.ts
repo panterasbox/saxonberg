@@ -2,8 +2,8 @@
  * Clay — a plastic earth — a mixture with the smell of wet ground, which
  * fires.
  *
- * A KIND of material (material decomposition): what the substance is.
- * Composes `Odor`, `Mixture`. Consumers never narrow on a kind — they ask
+ * A material CLASS (material decomposition): what the substance is.
+ * Composes `Odor`, `Mixture`. Consumers never narrow on a material class — they ask
  * for a capability (`MixinApi.has<Capability>`).
  */
 import Stone from "./Stone";

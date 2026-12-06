@@ -30,7 +30,7 @@ import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/_
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { GroundPointMixin, GROUND_POINT_MIXIN } from '../lib/GroundPoint';
 import Deposit, { type FluidBody } from '../idea/Deposit';
-import CartesianZone from '@saxonberg/server/mud/platform/idea/place/CartesianZone';
+import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
 
 class TestFixture extends GroundPointMixin(Thing) {}
 

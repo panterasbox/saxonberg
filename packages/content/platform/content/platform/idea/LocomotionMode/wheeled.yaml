@@ -6,7 +6,5 @@ data:
   name: wheeled
   speed: 2.0
   noiseLevel: loud
-  requiresBodyPlanMode: []
-  requiresPosture: []
   costMultiplier: 0.5
   medium: ground

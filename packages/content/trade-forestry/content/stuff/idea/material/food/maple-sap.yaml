@@ -13,7 +13,7 @@
 # ⭐ In the COMMONS rather than under `/trade/forestry`, for the milk
 # argument: a birch gives sap whether or not anybody is sugaring. The
 # SYRUP is the trade's, because somebody has to make it.
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/wood, strength: 3 }]
   name: maple sap

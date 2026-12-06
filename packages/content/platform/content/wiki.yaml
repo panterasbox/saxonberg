@@ -15,7 +15,7 @@
 #
 # Class paths under here stay `/obj/...`, so `#validateClassPath` is
 # satisfied; only the TEMPLATE paths are new.
-class: /platform/idea/WikiNamespaceZone
+class: /platform/idea/zone/WikiNamespaceZone
 data:
   name: wiki
   protection: anyone

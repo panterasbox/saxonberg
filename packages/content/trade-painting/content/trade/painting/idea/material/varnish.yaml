@@ -1,7 +1,7 @@
 # Varnish — rosin dissolved in turpentine (paint D17): a clear coat that
 # dries as the spirit leaves it (solvent-set), glossy and hard, and keeps
 # the weather off what is under it a season or two.
-class: /platform/idea/material/PigmentPaint
+class: /platform/idea/material/Finish
 data:
   smells: [{ aroma: /base-library/aromas/wood/resin/turpentine, strength: 1500 }]
   name: varnish
@@ -11,6 +11,8 @@ data:
   specificHeat: 1700
   thermalConductivity: 0.15
   meltingPoint: 240
+  heatOfCombustion: 35.1
+  autoignitionTemperature: 616
   tags: [liquid, varnish, flammable]
   laysCoat: true
   coatWord: varnished

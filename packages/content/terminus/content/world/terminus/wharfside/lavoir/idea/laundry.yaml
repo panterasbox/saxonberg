@@ -1,12 +1,9 @@
 # The laundry — ⭐ a Business in the lavoir (cleanliness D27): two houses in
 # one room, the shipped shape — the trough is the town's, the slate is
 # hers. Paid by the piece: a laundress is paid for what she washes.
-class: /platform/idea/Business
+extends: /world/terminus/idea/crown-outfit
 data:
   name: "the Wharfside laundry"
-  appointingAuthority:
-    kind: office
-    office: prime-minister
   call: rota
   positions:
     - key: laundress

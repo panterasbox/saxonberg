@@ -6,7 +6,7 @@
 # cold, it will not burn usefully, and the one thing it is unarguably
 # good for is roads — which is a later build's business and a fine
 # reason for this row to exist now, holding the bottom of the barrel.
-class: /platform/idea/material/Oil
+class: /platform/idea/material/Hydrocarbon
 data:
   smells: [{ aroma: /base-library/aromas/tar/asphalt, strength: 1000 }]
   burning: [{ aroma: /base-library/aromas/smoke/oil-smoke, strength: 800 }]

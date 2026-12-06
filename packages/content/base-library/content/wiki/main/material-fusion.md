@@ -21,7 +21,7 @@ material has it when every member does.
 
 ## Kinds that have it {#kinds}
 
-[[Metal]], [[NonMetal]], [[Stone]], [[Salt]], [[Lye]], [[Water]], [[Pulp]], [[Blood]], [[Syrup]], [[FatOilWax]], [[Polymer]], [[Oil]], [[Soap]], [[PigmentPaint]], [[Glue]]
+[[Metal]], [[NonMetal]], [[Stone]], [[Salt]], [[Alkali]], [[Water]], [[Pulp]], [[Blood]], [[Syrup]], [[Lipid]], [[Polymer]], [[Hydrocarbon]], [[Soap]], [[Finish]], [[Glue]]
 
 ## Materials that have it {#materials}
 

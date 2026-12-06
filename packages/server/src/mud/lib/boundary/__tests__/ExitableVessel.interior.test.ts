@@ -21,7 +21,7 @@ import ExitableVessel from '../ExitableVessel';
 import { Vessel } from '../../stuff/Vessel';
 import { SealableMixin } from '../../spatial/Sealable';
 import Location from '../../place/Location';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import Biome from '../../biome/Biome';
 import { SkyExposedBiome } from '../../../platform/idea/SkyExposedBiome';
 import { Quantity } from '../../quantity';

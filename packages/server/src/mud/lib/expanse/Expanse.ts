@@ -547,7 +547,7 @@ export abstract class Expanse extends SingletonMixin(SpatialZone) implements Fra
     if (pos.frame !== 'chart') return null;
     return {
       elevation: 0,
-      address: this.peekField<string>('address'),
+      address: this.peekField<string>('_address'),
       latitude: pos.at.latDeg,
       continentality: this.peekField<number>('continentality'),
       climateOffsetK: this.peekField<number>('climateOffsetK'),
@@ -862,6 +862,7 @@ export abstract class Expanse extends SingletonMixin(SpatialZone) implements Fra
     const bands: Band[] = [];
     if (!base) return { nodes, bands };
     for (const tpl of await Template.findDescendants(base)) {
+      if (tpl.abstract === true) continue; // a kind is never stood up (idea-rows D2.1)
       let s: Stuff;
       try {
         s = await StuffApi.singleton<Stuff>(tpl.path);

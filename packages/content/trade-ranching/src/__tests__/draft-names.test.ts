@@ -101,7 +101,8 @@ describe('what a drafted head answers to', () => {
       'mammalia/artiodactyla/bovidae/bos/taurus.yaml',
       'mammalia/artiodactyla/bovidae/capra/hircus.yaml',
       'mammalia/artiodactyla/bovidae/ovis/aries.yaml',
-      'mammalia/artiodactyla/suidae/sus/domesticus.yaml',
+      // ⭐ The one Sus domesticus is the commons' now (idea-rows D11).
+      '../../../../../../../species-and-names/content/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus.yaml',
       'aves/galliformes/phasianidae/gallus/domesticus.yaml',
     ]) {
       const { data } = parse(readFileSync(new URL(rel, root), 'utf8')) as {

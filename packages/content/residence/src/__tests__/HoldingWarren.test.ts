@@ -174,8 +174,8 @@ function seedDomain(): void {
   // The plan's own zone — COPIED: each holding's rooms stand in its own
   // copy, minted at the holding's extent — and the lots' zone, which the
   // copies are filed under.
-  add('/world/prog-test/house', '/platform/idea/place/MintedZone', { name: 'the house', cellSize: 6, mintedBy: PROGRAMME });
-  add(PARENT, '/platform/idea/place/CartesianZone', { name: 'the lots', cellSize: 4 });
+  add('/world/prog-test/house', '/platform/idea/zone/MintedZone', { name: 'the house', cellSize: 6, mintedBy: PROGRAMME });
+  add(PARENT, '/platform/idea/zone/CartesianZone', { name: 'the lots', cellSize: 4 });
   add(ROOM_A, '/platform/place/PersistentLocation', {
     shortDescription: 'the hall',
     coords: { x: 0, y: 0, z: 0 },

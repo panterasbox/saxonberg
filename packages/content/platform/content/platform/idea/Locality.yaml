@@ -5,6 +5,6 @@
 # Locality leaves beneath it. The addressing NAMESPACE (the rooted
 # `narnia/...` tree the Localities claim prefixes in) is independent of
 # this templatePath tree; the divergence is deliberate.
-class: /platform/idea/FolderZone
+class: /platform/idea/zone/FolderZone
 data:
   name: address

@@ -10,7 +10,7 @@
 # well above that, but a candle beside a fire is not), which is the whole
 # reason a wax object behaves differently from a horn one — the shipped
 # phase machinery reads this and nothing else has to.
-class: /platform/idea/material/FatOilWax
+class: /platform/idea/material/Lipid
 data:
   smells: [{ aroma: /base-library/aromas/wax/beeswax, strength: 60 }]
   burning: [{ aroma: /base-library/aromas/smoke/wax-smoke, strength: 60 }]

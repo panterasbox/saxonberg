@@ -1031,7 +1031,12 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
       if (slot !== null) {
         const litres = slot.available();
         if (!(litres > 0)) return 0;
-        const density = slot.getMaterial()?.getDensity().rawValue() ?? 0;
+        // ⭐ A liquid burns by its FIGURE (idea-rows D6): a tank of slip or
+        // water holds no fuel, so `light` refuses it as `no-fuel` — found by
+        // the idea-rows drive, where a lantern of glaze slip caught.
+        const fuel = slot.getMaterial();
+        if (!fuel || !MixinApi.hasCombustion(fuel) || !(fuel.getHeatOfCombustion().rawValue() > 0)) return 0;
+        const density = fuel.getDensity().rawValue();
         return density > 0 ? (litres * density) / 1000 : 0;
       }
       let kg = 0;

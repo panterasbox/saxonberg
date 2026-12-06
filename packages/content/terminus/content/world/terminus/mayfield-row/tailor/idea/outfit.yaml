@@ -3,12 +3,9 @@
 # ⚠ `tailor` at wage 6 — the highest of the three trades, and the only
 # one above the dyer. What it buys is FIT PRECISION, which is knowledge
 # about a specific body rather than throughput.
-class: /platform/idea/Business
+extends: /world/terminus/idea/crown-outfit
 data:
   name: "the tailor's shop"
-  appointingAuthority:
-    kind: office
-    office: prime-minister
   positions:
     # ⭐ **The TRADE seat** (trades-and-labor D16): two places, and the
     # second is open. Unlike the general store's hand, what this one asks

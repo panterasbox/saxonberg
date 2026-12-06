@@ -91,9 +91,9 @@ const ROOMS = ['treeline', 'ride', 'oak-clearing', 'hazel-cant'].map((n) => join
 describe('the Hanging Wood', () => {
   it('is a sub-zone of its own at the region’s cell size, addressed', () => {
     const zone = row(join(REJECTION, 'hanging-wood.yaml'));
-    expect(zone.class).toBe('/platform/idea/place/CartesianZone');
+    expect(zone.class).toBe('/platform/idea/zone/CartesianZone');
     expect(zone.data.cellSize).toBe(10);
-    expect(zone.data.address).toBe('terminus/rejection/hanging-wood');
+    expect(zone.data._address).toBe('terminus/rejection/hanging-wood');
   });
 
   it('⭐ three clearings are STANDS on the forestry Wood; the treeline is not', () => {

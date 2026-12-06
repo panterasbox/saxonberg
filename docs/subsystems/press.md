@@ -87,7 +87,7 @@ base constraint makes applying it to a non-organization a compile error).
 
 | field | what it declares |
 |---|---|
-| `label` | the masthead a reader sees; falls back to the org path so a byline is never blank |
+| (`name`) | the masthead a reader sees is the organization's own `name` — no second field (idea-rows D14); falls back to the org path so a byline is never blank |
 | `realm` | `ooc` (operator) vs `world` (in-fiction). ⚠ **A release derives this** and cannot supply one |
 | `visibility` | the default reach — `public` \| `members`. A release may narrow it, never widen it |
 | `feedPath` | the document-tree branch its releases live under |

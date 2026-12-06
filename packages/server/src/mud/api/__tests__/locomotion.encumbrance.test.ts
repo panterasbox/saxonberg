@@ -26,7 +26,7 @@ import { ContainmentApi } from '../containment';
 import { StuffApi } from '../stuff';
 import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import { Quantity } from '../../lib/quantity';
-import Metal from '../../platform/idea/material/Metal';
+import Metal from '../../lib/material/Metal';
 import { buildMode } from '../../lib/locomotion/__tests__/test-helpers';
 import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import {

@@ -1,4 +1,4 @@
 # /stuff/idea/biome/underground — the folder for the cave tier.
-class: /platform/idea/FolderZone
+class: /platform/idea/zone/FolderZone
 data:
   name: underground

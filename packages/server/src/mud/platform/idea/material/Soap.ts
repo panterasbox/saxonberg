@@ -1,9 +1,9 @@
 /**
  * Soap — a salt of a fat — it cures by drying.
  *
- * A KIND of material (material decomposition): what the substance is.
+ * A material CLASS (material decomposition): what the substance is.
  * Composes `Kinetic`, `Fusion`, `Volatility`, `Acidity`, `Solidity`,
- * `Porosity`, `Shrinkage`. Consumers never narrow on a kind — they ask for a
+ * `Porosity`, `Shrinkage`. Consumers never narrow on a material class — they ask for a
  * capability (`MixinApi.has<Capability>`).
  */
 import Organic from "../../../lib/material/Organic";

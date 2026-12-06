@@ -6,7 +6,7 @@
 # tallow and whale oil. A barrel that yields it is a barrel that makes
 # every other machine cheaper to run, which is a far better reason for
 # an oil industry than the lamp.
-class: /platform/idea/material/Oil
+class: /platform/idea/material/Hydrocarbon
 data:
   smells: [{ aroma: /base-library/aromas/oil/petroleum, strength: 100 }]
   burning: [{ aroma: /base-library/aromas/smoke/oil-smoke, strength: 800 }]

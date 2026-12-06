@@ -33,7 +33,7 @@ import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup'
 import Good from '../../../platform/thing/Good';
 import { SmallCraftMixin } from '../../expanse/SmallCraft';
 import { ContainerMixin } from '../../spatial/Container';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../../material/Metal';
 import { PartyApi } from '../../../api/party';
 import Exit from '../../boundary/Exit';
 import { SchedulerApi } from '../../../api/scheduler';

@@ -29,7 +29,7 @@ import { NavigationApi } from '../../api/navigation';
 import { ZoneApi } from '../../api/zone';
 import { MixinApi } from '../../api/mixin';
 import { Quantity } from '../quantity';
-import type CartesianZone from '../../platform/idea/place/CartesianZone';
+import type CartesianZone from '../../platform/idea/zone/CartesianZone';
 import type { SpatialZone } from '../zone/SpatialZone';
 import type Exit from '../boundary/Exit';
 import type { Boundary } from '../boundary/Boundary';

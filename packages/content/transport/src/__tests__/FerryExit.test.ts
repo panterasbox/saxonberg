@@ -110,6 +110,13 @@ describe('⭐ to the timetable (W12)', () => {
 });
 
 describe('FerryExit (river D31)', () => {
+  it('⭐ a ferry bound with no `conditional` option is conditional — the class says so (idea-rows D13)', () => {
+    const e = makeStuff(() => new FerryExit());
+    e.setConditional(false); // what `bind` writes from a spec that states nothing
+    expect(e.isConditional()).toBe(true);
+    expect(FerryExit.conditional).toBe(true);
+  });
+
   it('⭐ only when she lies at this landing — across the water, ring the bell', async () => {
     contents = [];
     const g = await exitFor().canTraverse(person('me') as never);

@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Board from '../thing/Board';
 import Pattern from '../thing/Pattern';
 import Good from '@saxonberg/server/mud/lib/stuff/Good';
-import Metal from '@saxonberg/server/mud/platform/idea/material/Metal';
+import Metal from '@saxonberg/server/mud/lib/material/Metal';
 import Wood from '@saxonberg/server/mud/platform/idea/material/Wood';
 import Tool from '@saxonberg/server/mud/platform/thing/Tool';
 import { ContainerMixin } from '@saxonberg/server/mud/lib/spatial/Container';

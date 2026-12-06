@@ -2,7 +2,7 @@
 # `transforms` target of the soft-curd profile, and the input of the
 # firm-curd one. ⚠ Not tagged `milk` (a profile and a schedule each match
 # one tag).
-class: /platform/idea/material/Drink
+extends: /stuff/idea/material/kind/dairy
 data:
   smells: [{ aroma: /base-library/aromas/milk, strength: 60 }]
   tastes: [{ type: sweet, amount: 40 }]
@@ -10,10 +10,6 @@ data:
   keywords: [milk, "renneted milk"]
   appearance: white, and just beginning to thicken
   density: 1030
-  specificHeat: 3900
-  thermalConductivity: 0.5
-  electricalConductivity: 0.4
-  nutrients: ["fat", "protein", "sugar", "water"]
   nutrientAmounts: { fat: 34000, protein: 33000, sugar: 48000, water: 870000 }
   spoilActivationEnergy: 60000
   waterActivity: 0.99

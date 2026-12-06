@@ -141,7 +141,6 @@ function makeStore(opts: {
     const s = new Stock();
     s.stockLines = [{ itemTemplatePath: TORCH, par: 1 }];
     s.setPrice(TORCH, opts.price);
-    s.discipline = "line";
     s.attendDurationMs = opts.attendDurationMs;
     s.staffingPolicy = opts.staffingPolicy;
     s.serverPositionKeys = ["clerk"];
@@ -174,7 +173,6 @@ function makePotStore(price: number): { stock: Stock; pot: PlantPot } {
     const s = new Stock();
     s.stockLines = [{ itemTemplatePath: POT, par: 1 }];
     s.setPrice(POT, price);
-    s.discipline = "line";
     s.attendDurationMs = 0;
     s.staffingPolicy = "self-service";
     s.serverPositionKeys = ["clerk"];
@@ -281,7 +279,6 @@ describe("BuyController — buy that stamps", () => {
       const st = new Stock();
       st.stockLines = [{ itemTemplatePath: STAVE, par: 30 }];
       st.setPrice(STAVE, 2);
-      st.discipline = "line";
       st.attendDurationMs = 0;
       st.staffingPolicy = "self-service";
       st.serverPositionKeys = ["clerk"];
@@ -325,7 +322,6 @@ describe("BuyController — buy that stamps", () => {
       const st = new Stock();
       st.stockLines = [{ itemTemplatePath: STAVE, par: 30 }];
       st.setPrice(STAVE, 2);
-      st.discipline = "line";
       st.attendDurationMs = 0;
       st.staffingPolicy = "self-service";
       st.serverPositionKeys = ["clerk"];
@@ -366,7 +362,6 @@ describe("BuyController — buy that stamps", () => {
       const st = new Stock();
       st.stockLines = [{ itemTemplatePath: STAVE, par: 30 }];
       st.setPrice(STAVE, 2);
-      st.discipline = "line";
       st.attendDurationMs = 0;
       st.staffingPolicy = "self-service";
       st.serverPositionKeys = ["clerk"];

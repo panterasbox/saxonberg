@@ -80,6 +80,11 @@ what a cut weighed.
   `getMass() / stature²` and `getMass()` is the species frame plus the
   flesh/lean reserve deltas. Fitness and BMI never read part masses.
 - **A species whose proportions differ gets its own plan**, by `extends:`.
+  ⭐ There is ONE pig: *Sus domesticus* lives in the commons
+  (`species-and-names`, at trade-ranching's old path) with its `swine`
+  plan, and the cookhouse's hanging carcass cites it; the second
+  `/stuff/idea/species/hog` row (no plan, so its carcass cut as a generic
+  quadruped) was deleted by the idea-rows build.
   `BodyPlan/swine` extends `quadruped` — same topology, a pig has the same
   muscles in the same places — and restates the shares: 28 % separable fat
   against a sheep's 6, and twice the belly. ⚠ A `Species.tissueShares`

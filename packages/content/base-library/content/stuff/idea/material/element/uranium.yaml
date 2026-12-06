@@ -9,8 +9,8 @@
 #
 # This template is the demonstration of `RadioactivityMixin` — only
 # materials whose nuclei genuinely undergo spontaneous decay are a
-# `RadioactiveMetal` (a toxic elemental metal that also decays); other
-# elements are `ElementalMetal`, `ToxicMetal` or `NonMetal`.
+# `RadioactiveMetal` (an elemental metal that also decays); other
+# elements are `ElementalMetal` or `NonMetal` (whether one poisons is its figure).
 class: /platform/idea/material/RadioactiveMetal
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).

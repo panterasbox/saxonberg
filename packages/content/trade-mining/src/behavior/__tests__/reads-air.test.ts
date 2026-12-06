@@ -21,7 +21,7 @@ import { describe, it, expect, beforeEach, afterEach, vi  } from 'vitest';
 import { brain as readsAir } from '../reads-air';
 import MineRoom from '../../place/MineRoom';
 import Deposit from '@saxonberg/content-ground/src/idea/Deposit';
-import CartesianZone from '@saxonberg/server/mud/platform/idea/place/CartesianZone';
+import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
 import Stone from '@saxonberg/server/mud/platform/idea/material/Stone';
 import Biome from '@saxonberg/server/mud/platform/idea/Biome';
 import Locale from '@saxonberg/server/mud/platform/place/Locale';

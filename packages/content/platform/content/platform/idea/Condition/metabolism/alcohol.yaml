@@ -5,7 +5,7 @@
 # alcohol-poisoning are bands of the ONE axis (the dose makes the
 # poison). The only thing distinguishing this from a pure poison is the
 # pleasant low rung ("tipsy"). Zero-order (linear) clearance.
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/toxin
 data:
   name: intoxicated
   # ⭐ Drink dulls pain (pain D7) — from the second band, more the deeper
@@ -14,10 +14,6 @@ data:
     - { kind: analgesia, relief: 0.3, atStage: 2 }
     - { kind: analgesia, relief: 0.5, atStage: 3 }
     - { kind: analgesia, relief: 0.7, atStage: 4 }
-  progression:
-    law: burden
-  resolution:
-    by: time
   observableSigns: [flushed, unsteady, slurring]
   toxinBehavior:
     toxinType: alcohol

@@ -8,7 +8,7 @@ import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import SignalBell from '../thing/SignalBell';
 import Bell from '@saxonberg/server/mud/platform/thing/Bell';
-import Metal from '@saxonberg/server/mud/platform/idea/material/Metal';
+import Metal from '@saxonberg/server/mud/lib/material/Metal';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';

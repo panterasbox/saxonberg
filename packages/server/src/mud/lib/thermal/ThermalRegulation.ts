@@ -1551,7 +1551,7 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
     protected strategy(): "endotherm" | "ectotherm" {
       const host = this.regHost;
       return (
-        host.getSpecies()?.getBodyPlan()?.getThermalStrategy() ?? "endotherm"
+        host.getSpecies()?.getThermalStrategy() ?? "endotherm"
       );
     }
 

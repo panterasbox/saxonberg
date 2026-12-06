@@ -2,7 +2,7 @@
 # same mechanism as wine with a different feedstock. ⭐ That is the point:
 # one microbial clock, many products, and nothing about mead is special
 # in the code.
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/honey, strength: 200 }, { aroma: /base-library/aromas/alcohol, strength: 100 }]
   name: mead

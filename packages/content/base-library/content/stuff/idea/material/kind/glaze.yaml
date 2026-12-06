@@ -1,0 +1,16 @@
+# ⭐ The GLAZE kind — a vitreous coat a kiln fuses onto a pot (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 4 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/Finish
+data:
+  coatWord: glazed
+  density: 2500
+  electricalConductivity: 1.0e-9
+  hardness: 55
+  specificHeat: 840
+  tags: ["glaze", "mineral", "vitreous"]
+  thermalConductivity: 1.0
+  toughness: 3

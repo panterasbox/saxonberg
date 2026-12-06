@@ -19,7 +19,7 @@ material has it when every member does.
 
 ## Kinds that have it {#kinds}
 
-[[PigmentPaint]], [[Glue]]
+[[Finish]], [[Glue]]
 
 ## Materials that have it {#materials}
 

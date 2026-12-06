@@ -1,6 +1,6 @@
 # Rotted hemp (cordage D14) — hemp left in the pit days past ready: the rot
 # is into the fiber itself. Grey, weak, short, and no way back.
-class: /platform/idea/material/Fiber
+extends: /stuff/idea/material/kind/bast-fiber
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.1 }, mold: { perYear: 0.08 } }
@@ -12,8 +12,6 @@ data:
   thermalConductivity: 0.06
   hardness: 1
   toughness: 1
-  specificHeat: 1360
-  electricalConductivity: 1.0e-11
   waterAbsorptionCapacity: 70
   tags: ["plant", "organic", "once-living", "spoiled"]
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/cannabis/sativa, tissueType: stem }

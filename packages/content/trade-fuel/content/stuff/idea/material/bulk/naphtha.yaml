@@ -2,7 +2,7 @@
 # grease and oil water cannot touch. ⭐ VOLATILE: an open dish of it gives off
 # a vapour heavier than air, and a little over one part in a hundred of it by
 # a naked flame is a fire.
-class: /platform/idea/material/Oil
+class: /platform/idea/material/Hydrocarbon
 data:
   smells: [{ aroma: /base-library/aromas/oil/petroleum/naphtha, strength: 3000 }]
   burning: [{ aroma: /base-library/aromas/smoke/oil-smoke, strength: 800 }]

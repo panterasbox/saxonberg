@@ -14,9 +14,9 @@ import YAML from 'yaml';
 import Weapon from '../../../platform/thing/equipment/Weapon';
 import Assembly from '../../../platform/thing/Assembly';
 import Garment from '../../../platform/thing/equipment/Garment';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../../material/Metal';
 import Wood from '../../../platform/idea/material/Wood';
-import HideHorn from '../../../platform/idea/material/HideHorn';
+import StructuralTissue from '../../../platform/idea/material/StructuralTissue';
 import Fiber from '../../../platform/idea/material/Fiber';
 import TemplateApplier from '../../../platform/idea/TemplateApplier';
 import { StuffApi } from '../../../api/stuff';
@@ -77,7 +77,7 @@ function materials(): void {
     return m;
   }, IRON);
   makeStuffAtPath(() => {
-    const h = new HideHorn();
+    const h = new StructuralTissue();
     h.setName('leather');
     h.setDegradation({ rot: { perYear: 0.07 }, mold: { perYear: 0.08 } });
     return h;

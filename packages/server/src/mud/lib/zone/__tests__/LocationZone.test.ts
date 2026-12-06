@@ -1,8 +1,8 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { SpatialZone } from '../SpatialZone';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
-import SphericalZone from '../../../platform/idea/place/SphericalZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
+import SphericalZone from '../../../platform/idea/zone/SphericalZone';
 import Location from '../../place/Location';
 import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';

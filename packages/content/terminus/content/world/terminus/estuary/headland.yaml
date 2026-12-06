@@ -16,7 +16,7 @@
 #
 # ⚠ Seeing the ordinary contents of the bay below (the swimmer in the
 # pool) is LATER — navigable-water slate § 3.
-class: /platform/idea/place/CartesianZone
+class: /platform/idea/zone/CartesianZone
 data:
   name: The Headland
   cellSize: 20.0

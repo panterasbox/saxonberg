@@ -30,7 +30,7 @@ import { WorldClockApi } from '../../../../api/worldclock';
 import { BulkableApi } from '../../../../api/bulk';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
 import { Quantity } from '../../../../lib/quantity';
-import Oil from '../../material/Oil';
+import Hydrocarbon from '../../material/Hydrocarbon';
 import Spirit from '../../material/Spirit';
 import { Freshness } from '../../../../lib/material/Freshness';
 import Good from '../../../../lib/stuff/Good';
@@ -86,16 +86,16 @@ function registerMaterial(
   name: string,
   tags: string[],
   edible = false,
-): Spirit | Oil {
+): Spirit | Hydrocarbon {
   return makeStuffAtPath(() => {
     // Edible IS composing Edibility; an inedible medium (brine's sibling,
     // sand) is the nearest kind that has the boiling and smoke ceilings
     // without it.
-    const m = edible ? new Spirit() : new Oil();
+    const m = edible ? new Spirit() : new Hydrocarbon();
     m.setName(name);
     m.setTags(tags);
     return m;
-  }, path) as unknown as Spirit | Oil;
+  }, path) as unknown as Spirit | Hydrocarbon;
 }
 
 /** A hearth at `burnK` — the fire half of the effective-heat pair. */

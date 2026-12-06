@@ -6,7 +6,6 @@
 class: /system/ground/idea/GroundCharacter
 data:
   name: the ash land
-  pins: {}
   bands:
     - from: [-5, -5]
       to: [5, 5]

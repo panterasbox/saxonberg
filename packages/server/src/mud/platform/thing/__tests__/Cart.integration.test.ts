@@ -16,7 +16,7 @@ import { SlottableMixin } from '../../../lib/slot/Slottable';
 import { MountableMixin } from '../../../lib/slot/Mountable';
 import { HaulerMixin } from '../../../lib/slot/Hauler';
 import Cart from '../Cart';
-import CartesianZone from '../../idea/place/CartesianZone';
+import CartesianZone from '../../idea/zone/CartesianZone';
 import Location from '../../../lib/place/Location';
 import Exit from '../../../lib/boundary/Exit';
 import { Quantity } from '../../../lib/quantity';

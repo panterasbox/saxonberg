@@ -13,12 +13,12 @@ data:
   name: copperas
   keywords: [copperas, iron]
   appearance: rusty green copperas
-  density: 1750
+  density: 1895
   thermalConductivity: 0.3
   hardness: 2
   toughness: 1
-  specificHeat: 900
-  electricalConductivity: 1.0e-4
+  specificHeat: 1420
+  electricalConductivity: 1.0e-10
   tags: ['mordant', 'mineral', 'saddening']
   formula: FeSO4
   molarMass: 151.91

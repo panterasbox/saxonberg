@@ -1,7 +1,7 @@
 # Ricotta — "cooked again": the whey's last protein, coaxed out by heat
 # (dairy D15, the `ricotta` recipe). What a cheesemaker does with the whey
 # the pigs would otherwise get.
-class: /platform/idea/material/Food
+class: /platform/idea/material/SolidFood
 data:
   smells: [{ aroma: /base-library/aromas/milk, strength: 30 }]
   tastes: [{ type: sweet, amount: 30 }]

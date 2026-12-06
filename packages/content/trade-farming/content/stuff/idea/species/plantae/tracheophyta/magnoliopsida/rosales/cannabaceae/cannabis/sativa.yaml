@@ -6,16 +6,9 @@
 #
 # Like flax the fiber is BAST, glued to the woody core and freed by retting
 # — longer and coarser than flax's, and stronger.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/plant
 data:
   binomial: Cannabis sativa
   commonNames: ["hemp", "cannabis"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
-  _parentCladePath: /stuff/idea/species/plantae
-  _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleStates: ["alive", "dead"]
   sexDeterminationSystem: dioecious
-  reproductiveMode: sexual
   lifespanMax: 1
-  circadianBand: aperiodic
-  diet: photosynthesis

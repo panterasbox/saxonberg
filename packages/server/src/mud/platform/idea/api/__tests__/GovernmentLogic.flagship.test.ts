@@ -31,7 +31,7 @@ import {
 
 type Loose = Record<string, unknown>;
 
-// The realm + city rows are the platform pack's, the reference Locality/
+// The realm + city rows are the terminus pack's (at /platform paths, D16), the reference Locality/
 // Government rows world-seed's, and the venue rows their locality packs'
 // (residences D18) — search them all.
 const SEED_ROOTS = ["platform", "world-seed", "terminus", "eternal-university", "hinkley-hills"].map(

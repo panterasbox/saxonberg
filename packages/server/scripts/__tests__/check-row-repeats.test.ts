@@ -22,6 +22,8 @@ import {
   main,
   plant,
   PASTED_CEILINGS,
+  rawReaderNeeds,
+  RAW_READERS,
 } from "../check-row-repeats";
 import {
   inheritanceIndex,
@@ -317,11 +319,118 @@ describe("⭐ thing armed (thing-rows W9)", () => {
     expect(pastedLines(idx).get("thing") ?? 0).toBe(base);
   }, 120_000);
 
-  it("the thing fields are global, and move no other branch: agent 68, place 432", () => {
+  it("the thing fields are global, and move no other branch: agent 68, place 429", () => {
     const counts = pastedLines(inheritanceIndex());
     expect(counts.get("agent")).toBe(68);
-    expect(counts.get("place")).toBe(432);
+    // 429, not 432: the idea pass made `cellSize` individual (D18), and
+    // three water patch places state it — a measurement, not a family.
+    expect(counts.get("place")).toBe(429);
     expect(counts.get("thing")).toBeLessThanOrEqual(PASTED_CEILINGS.thing!);
+  }, 120_000);
+});
+
+describe("⭐ idea armed (idea-rows W8)", () => {
+  /** Planted rows under `/test/planted/idea/…`, in a fresh dir. */
+  function plantRows(files: Record<string, string[]>): string {
+    const dir = mkdtempSync(join(tmpdir(), "row-repeats-idea-"));
+    for (const [rel, lines] of Object.entries(files)) {
+      const file = join(dir, "test/planted/idea", rel);
+      mkdirSync(join(file, ".."), { recursive: true });
+      writeFileSync(file, [...lines, ""].join("\n"));
+    }
+    return dir;
+  }
+  function run(dir: string): { code: number; out: string } {
+    const lines: string[] = [];
+    const grab = (...a: unknown[]) => void lines.push(a.map(String).join(" "));
+    const e = vi.spyOn(console, "error").mockImplementation(grab);
+    const l = vi.spyOn(console, "log").mockImplementation(grab);
+    try {
+      const code = main(["--also", dir]);
+      return { code, out: lines.join("\n") };
+    } finally {
+      e.mockRestore();
+      l.mockRestore();
+    }
+  }
+  const timber = (head: string[], figures = true): string[] => [
+    ...head,
+    "data:",
+    "  name: larch",
+    "  density: 590",
+    ...(figures ? ["  specificHeat: 2000", "  heatOfCombustion: 16"] : []),
+  ];
+
+  it("a planted timber pasting the wood kind's figures fails and names the kind", () => {
+    const { code, out } = run(
+      plantRows({ "material/larch.yaml": timber(["class: /platform/idea/material/Wood"]) }),
+    );
+    expect(code).toBe(1);
+    expect(out).toMatch(/idea pasted lines/);
+    expect(out).toMatch(
+      /\/test\/planted\/idea\/material\/larch.*extend `\/stuff\/idea\/material\/kind\/wood`/,
+    );
+  }, 120_000);
+
+  it("the same timber extending the kind states nothing and counts nothing", () => {
+    const base = pastedLines(inheritanceIndex()).get("idea") ?? 0;
+    const idx = inheritanceIndex();
+    plant(
+      idx,
+      plantRows({
+        "material/larch.yaml": timber(["extends: /stuff/idea/material/kind/wood"], false),
+      }),
+    );
+    const larch = "/test/planted/idea/material/larch";
+    expect(pastedClusters(idx).some((c) => c.rows.includes(larch))).toBe(false);
+    expect(pastedLines(idx).get("idea") ?? 0).toBe(base);
+  }, 120_000);
+
+  it("a planted `requires: []` is a dead line (an empty list is the default)", () => {
+    const idx = inheritanceIndex();
+    plant(
+      idx,
+      plantRows({
+        "Discipline/whittling.yaml": [
+          "class: /platform/idea/Discipline",
+          "data:",
+          "  key: whittling",
+          "  label: Whittling",
+          "  requires: []",
+        ],
+      }),
+    );
+    const dead = deadLines(idx).filter((d) => d.row === "/test/planted/idea/Discipline/whittling");
+    expect(dead.map((d) => [d.key, d.reason])).toEqual([["requires", "default"]]);
+  }, 120_000);
+
+  it("a reading's lines are its own definition: arm P skips the class", () => {
+    const idx = inheritanceIndex();
+    const reading = (n: string): string[] => [
+      "class: /platform/idea/reading/HumidityReading",
+      "data:",
+      `  verb: test-${n}`,
+      "  discipline: awareness",
+    ];
+    plant(
+      idx,
+      plantRows({
+        "reading/a.yaml": reading("a"),
+        "reading/b.yaml": reading("b"),
+        "reading/c.yaml": reading("c"),
+      }),
+    );
+    expect(pastedClusters(idx).some((c) => c.rows.some((r) => r.includes("/test/planted/")))).toBe(
+      false,
+    );
+  }, 120_000);
+
+  it("the idea fields move no other branch: agent 68, place 429, thing 924", () => {
+    const counts = pastedLines(inheritanceIndex());
+    expect(counts.get("agent")).toBe(68);
+    expect(counts.get("place")).toBe(429);
+    expect(counts.get("thing")).toBe(924);
+    expect(counts.get("idea")).toBeLessThanOrEqual(PASTED_CEILINGS.idea!);
   }, 120_000);
 });
 
@@ -331,6 +440,7 @@ describe("the ratchet", () => {
     expect(PASTED_CEILINGS.agent).toBeGreaterThan(0);
     expect(PASTED_CEILINGS.place).toBeGreaterThan(0);
     expect(PASTED_CEILINGS.thing).toBeGreaterThan(0);
+    expect(PASTED_CEILINGS.idea).toBeGreaterThan(0);
     expect(main([])).toBe(0);
   }, 120_000);
 });
@@ -463,6 +573,99 @@ describe("the readers", () => {
     expect(r.get("register")?.default).toBe("indefinite");
     // A runtime-state field has no dead default.
     expect(r.get("lifecycleState")?.default).toBeUndefined();
+  });
+});
+
+
+describe("⭐ an empty list or map is a default (idea-rows census 2)", () => {
+  const LIST_RULES = new Map<string, FieldRule>([
+    ["requires", { default: [] as never[] }],
+    ["pins", { default: {} }],
+  ]);
+  function listIndex(raws: Record<string, Record<string, unknown>>): InheritanceIndex {
+    const rows = new Map<string, TemplateRow>();
+    for (const [path, raw] of Object.entries(raws)) {
+      rows.set(path, { file: `${path}.yaml`, path, pack: "fixture", raw });
+    }
+    return { rows, byFile: new Map(), rules: () => LIST_RULES };
+  }
+
+  it("fileInitializers reads `= []` and `= {}` — cast or not — and nothing non-empty", () => {
+    const m = fileInitializers(`class X {
+      requires: string[] = [];
+      typed = [] as string[];
+      pins: Record<string, number> = {};
+      full = ['a'];
+      map = { a: 1 };
+    }`);
+    expect(m.get("requires")).toEqual([]);
+    expect(m.get("typed")).toEqual([]);
+    expect(m.get("pins")).toEqual({});
+    expect(typeof m.get("full")).toBe("symbol");
+    expect(typeof m.get("map")).toBe("symbol");
+  });
+
+  it("a row stating `[]` or `{}` is dead; `[x]` never is", () => {
+    const dead = deadLines(
+      listIndex({
+        "/w/idea/a": { class: "/platform/idea/X", data: { requires: [], pins: {} } },
+        "/w/idea/b": { class: "/platform/idea/X", data: { requires: ["cooking"] } },
+      }),
+    );
+    expect(dead.map((d) => `${d.row} ${d.key} ${d.reason}`).sort()).toEqual([
+      "/w/idea/a pins default",
+      "/w/idea/a requires default",
+    ]);
+  });
+
+  it("a child clearing its parent's list is kept (absent would inherit)", () => {
+    const dead = deadLines(
+      listIndex({
+        "/w/idea/parent": { abstract: true, class: "/platform/idea/X", data: { requires: ["cooking"] } },
+        "/w/idea/child": { extends: "/w/idea/parent", data: { requires: [] } },
+      }),
+    );
+    expect(dead).toEqual([]);
+  });
+
+  it("the live tree: a Discipline row's `requires` default is read by a defaults-pinned reader", () => {
+    const r = fieldRulesWithDefaults("/platform/idea/Discipline", packSources());
+    expect(r.get("requires")?.default).toEqual([]);
+  });
+});
+
+describe("⭐⭐ raw readers (idea-rows D2.3, the !782 lesson)", () => {
+  it("a default a raw catalogue does NOT apply is not dead on its rows", () => {
+    // The lane catalogue keeps an empty `name` as '' where an absent one
+    // is the key, so `name: ''` on a lane is the row's, not dead.
+    expect(rawReaderNeeds("/system/transport/idea/Lane", "name")?.reader).toMatch(/LaneCatalogue/);
+    // …and a field it is pinned to apply is cuttable.
+    expect(rawReaderNeeds("/system/transport/idea/Lane", "stops")).toBeNull();
+  });
+
+  it("Discipline: `channel` is applied (!782); a field nobody listed is not dead", () => {
+    expect(rawReaderNeeds("/platform/idea/Discipline", "channel")).toBeNull();
+    expect(rawReaderNeeds("/platform/idea/Discipline", "plantedField")?.reader).toMatch(/DisciplineCatalogue/);
+  });
+
+  it("a class no raw reader reads is untouched", () => {
+    expect(rawReaderNeeds("/platform/idea/species/BodyPlan", "slots")).toBeNull();
+  });
+
+  it("arm D leaves a planted default-equal line the reader would read differently", () => {
+    const rules = new Map<string, FieldRule>([["plantedField", { default: "" }], ["channel", { default: "skill" }]]);
+    const rows = new Map<string, TemplateRow>([
+      ["/w/idea/d", { file: "/w/idea/d.yaml", path: "/w/idea/d", pack: "fixture", raw: { class: "/platform/idea/Discipline", data: { plantedField: "", channel: "skill" } } }],
+    ]);
+    const dead = deadLines({ rows, byFile: new Map(), rules: () => rules });
+    expect(dead.map((d) => d.key)).toEqual(["channel"]);
+  });
+
+  it("every raw reader names its classes, and applies only what it reads", () => {
+    for (const r of RAW_READERS) {
+      expect(r.classes.length, r.reader).toBeGreaterThan(0);
+      for (const f of r.applies) if (r.reads !== "all") expect(r.reads).toContain(f);
+    }
   });
 });
 

@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import DraftAnimal from '../DraftAnimal';
 import Species from '../../idea/species/Species';
 import Condition from '../../idea/Condition';
-import CartesianZone from '../../idea/place/CartesianZone';
+import CartesianZone from '../../idea/zone/CartesianZone';
 import Location from '../../../lib/place/Location';
 import Exit from '../../../lib/boundary/Exit';
 import { StuffApi } from '../../../api/stuff';

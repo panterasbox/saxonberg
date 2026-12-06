@@ -8,7 +8,7 @@ tags:
 
 A drink that burns.
 
-A kind of [[Drink]]. It adds [[Burning]] to what its parent has.
+A kind of [[LiquidFood]]. It adds [[Burning]] to what its parent has.
 
 ## Its materials {#materials}
 

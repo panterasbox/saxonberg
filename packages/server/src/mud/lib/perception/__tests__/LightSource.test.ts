@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { LightSourceMixin } from '../LightSource';
 import Good from '../../stuff/Good';
 import Location from '../../place/Location';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import { ContainmentApi } from '../../../api/containment';
 import { VisionModality } from '../../../platform/idea/modalities/VisionModality';
 import { buildAllModalities } from '../modalities/__tests__/test-helpers';

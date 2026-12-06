@@ -19,7 +19,6 @@
 class: /system/ground/idea/GroundCharacter
 data:
   name: the bench ground
-  pins: {}
   bands:
     - from: [6, 0]
       to: [14, 8]
