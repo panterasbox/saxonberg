@@ -269,8 +269,12 @@ suite('mind — one meter on every mind', () => {
   });
 
   it('9 · the break: ragged, a player, a Cast and a hireling faint at a death; the room sees it; they come round ragged; a steady witness only frays', async () => {
-    await wizTo(SHAFT_HEAD);
-    const pl = await player('faint', SHAFT_HEAD);
+    // The Cast NPC is the testbed's porter, Hobb — the step stands wherever he is.
+    const where = await ev<string>(`StuffApi.findByTemplatePath('${PORTER}').getContainer()?.getTemplatePath() ?? ''`);
+    log('hobb stands in', where);
+    expect(where).not.toBe('');
+    await wizTo(where);
+    const pl = await player('faint', where);
     // The Cast NPC is the testbed's rostered porter, Hobb, who stands here —
     // woken and rested first (a sleeper takes no fright).
     await tire(PORTER, 100);
@@ -281,7 +285,7 @@ suite('mind — one meter on every mind', () => {
     const hire = await cloneHere(PLAIN);
     const extra = await cloneHere(STAND_IN);
     const victim = await cloneHere(STAND_IN);
-    const witness = await player('witness', SHAFT_HEAD);
+    const witness = await player('witness', where);
     for (const h of [pl.handle, pell, hire]) await stageMind(h, 'ragged');
     await witness.drainProse();
     await pl.drainProse();
@@ -389,28 +393,25 @@ suite('mind — one meter on every mind', () => {
 
   it('15 · the circle: a fright there does not follow you out', async () => {
     const DORM = '/stuff/place/room/bedroom';
-    const handle = `wire-mind-circle-${Date.now().toString(36)}`;
-    const c = await Session.open(handle, { startLocation: DORM });
-    opened.push(c);
+    const c = await player('circle', DORM);
     const crossed = await c.cmd('go wardrobe');
     expect(crossed.status, `the crossing: ${JSON.stringify(crossed.notes)}`).toBe('ok');
-    await say(wiz, `testharness mind ${handle} steady`);
-    await say(wiz, `testharness body-wound ${handle} body.arm.left edge 2`);
+    await say(wiz, `testharness mind ${c.handle} steady`);
+    await say(wiz, `testharness body-wound ${c.handle} body.arm.left edge 2`);
     await pause(1_500);
-    const inside = await mindOf(handle);
+    const inside = await mindOf(c.handle);
     log('inside the circle', JSON.stringify(inside));
     expect(inside!.pct).toBeLessThan(100);
-    // Out by the circle's other door — disconnecting reaps the circle body.
-    // (Walking out, `go out`, errors at a sandbox boundary in navigation:
-    // pre-existing, filed as deferred.)
+    // The person's own body waits outside, parked — and is untouched by what
+    // happened to the circle body (the exit discards the circle's copy; its
+    // allowlist is pinned by a unit test). Walking out is #219.
+    const circleId = await idOfPlayer(c.handle);
+    const field = await ev<number | null>(
+      `PlayerApi.findAvatarByPlayerId(StuffApi.findById('${circleId}').getPlayerId())?.equanimityLevelPct() ?? null`,
+    );
+    log('the body outside', String(field));
+    expect(field).toBe(100);
     c.close();
-    await pause(3_000);
-    const back = await Session.open(handle, { startLocation: DORM });
-    opened.push(back);
-    const outside = await mindOf(handle);
-    log('outside again', JSON.stringify(outside));
-    expect(outside?.pct).toBe(100);
-    back.close();
   });
 
   it('14 · the shade keeps the word, recovers on its own, and keeps it across a disconnect', async () => {
