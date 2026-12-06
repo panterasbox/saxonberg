@@ -413,6 +413,8 @@ export class VoteLogic extends ApiLogic {
    * - **secret, final** — the roll row first (its unique index is what
    *   refuses a second ballot across processes), then the answer into the
    *   urn ({@link dropIntoUrn}).
+   *
+   * @nothing `null` is *the ballot is cast* — there is no refusal to tell.
    */
   private async castIn(vote: Vote, voter: string, choice: number): Promise<Refusal | null> {
     const secrecy = vote.getSecrecy();
