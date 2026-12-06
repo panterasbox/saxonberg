@@ -160,6 +160,32 @@ may alter or erase it alone"*; integrity rests on construction, never on a keepe
   the PM's seat; every other vacant seat's duties rest with its appointing authority.** This lands in the archive build
   and is a shared mechanism, so the plan owes a census of every office check and every reader of "the founder default".
 
+### Where things are kept, and losing a share (the owner, 2026-12-06)
+
+- **Shares live only with the seat-holders**, never in the database (every copy would hold its own key), never on the
+  box, never in AWS (one account would hold both shares and the copies: one hand). Each holder keeps two copies of
+  their own share, in a password manager and on a **USB key** (the owner: *"id probably opt for the usb key"*). The game
+  knows which seat holds a share, never the share.
+- **Restore happens outside the game**, at the box tool salvaged from !778, because the server may be down. Both
+  holders supply their shares; the act lands on `archive log` when the world is back.
+- **The public key** (encryption needs only that) lives in SSM Parameter Store with the box's other config.
+- **The copies:** S3 with **Object Lock** in compliance mode (write-once; nobody, the account's root included, deletes
+  or overwrites a copy inside its retention), the box holding write-only credentials. *Open: S3 (cents a month) or
+  the free GitLab repo while small; money, so the owner's call.*
+- **Appointing an Archivist re-splits the key** at the box tool (the PM's two shares recombined, split afresh), a
+  ceremony the appointment triggers. **Dismissing one re-keys**: new pair, new split, copies from the next night on
+  the new key; old copies stay behind the old shares, the PM's among them.
+- **Losing a share:**
+  - one of a holder's two copies → no archive event; make a new copy from the other;
+  - a holder's share entirely → reported, and the archive **re-keys that night** with an immediate fresh copy; copies
+    under the old key can never be opened again; logged;
+  - a share stolen or exposed → the same re-key (the other share is still required, so nothing opens meanwhile).
+  - The one bad case is a lost share *and* a lost database before the fresh copy lands; re-keying copies at once
+    keeps that window short.
+- **The drill is a ceremony with both shares**: the PM and the Archivist open the latest copy into a scratch database
+  and check it against its sealed digest. One act proves the copies, the shares and that both holders still have
+  them; logged. *Open: the cadence* (the owner: *"I dunno about monthly but its a good idea. we'll figure it out"*).
+
 ## 3. A fresh start with carry-over: close the books, open new ones
 
 The owner's *"wipe everything else but don't rob people of their capital or labor"*, and later the 1.0 *"total wipe with
