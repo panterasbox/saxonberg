@@ -10,7 +10,7 @@ category: system
 # ceiling — so one entry is `mod entry <#>` (with `--release`) and a dial
 # is moved by `mod dial`.
 controller: /platform/idea/cmd/system/ModQueueController
-description: "A moderating seat's acts — mute, eject, ban, delete — and the queue it works (a seat that moderates)"
+description: "A moderating seat's acts — mute, eject, ban, delete, inspect — and the queue it works (a seat that moderates)"
 help: |
   `mod` is what a seat that moderates does: a constable of the
   Constabulary, or the High Constable, whose chair the office holds ex
@@ -24,6 +24,8 @@ help: |
   - `mod ban` — bar someone at a node for a time: a character, an
     account, or an account and its network.
   - `mod delete <#>` — remove a line for everyone who saw it.
+  - `mod inspect <name> "<cause>"` — open one member's home to your
+    seat, with a stated cause, for a time; told to them, contestable.
 
   **The queue** — bare `mod` (or `mod queue`) lists the open reports and
   automod flags inside your seat's reach, newest first.
@@ -329,6 +331,76 @@ subcommands:
         description: "Ask the court, in the same act, to make this hold a sentence of this length (30d … or permanent). The hold stands meanwhile; the answer gives the case."
     args:
       - name: who
+        type: string
+        required: false
+  inspect:
+    controller: /platform/idea/cmd/system/ModInspectController
+    description: "Open one member's home to your seat, with a stated cause, for a time (a seat that moderates)"
+    help: |
+      A home is its member's alone: nobody reads inside one — no office,
+      the Prime Minister and whoever holds the `/home` root included —
+      except the member and whomever they allow (`title readers`).
+      `mod inspect` is the one way a moderation seat reads a home: it opens
+      ONE member's home to your seat's organization (every constable of the
+      Constabulary, and the High Constable) for a time, because of a stated
+      cause, on the record.
+
+      Name the member — `mod inspect <name> "<cause>"` — or act on a queue
+      entry: `mod inspect --report <#> "<cause>"` (a screening flag about a
+      home names its member; the flag leaves the queue). The cause is
+      required, in quotes: it is entered in the moderation record and told
+      to the member, and never shown in the public log.
+
+      `--for <length>` is how long: `10m`, `2h`, `1d`, `2w`. The default is
+      the setting `moderation.default.inspect` (1d). Without a jury it is a
+      HOLD and never outlives the two-week backstop. `--rule <n>` cites the
+      conduct code.
+
+      The member is told at once — or at their next sign-in — who opened
+      their home, until when, the cause, and how to contest it in the court
+      (`court contest --entry <#> <statement>`). The public log (`conduct
+      log`) shows the inspection by seat, and says *a home*, never whose.
+      `mod inspect --entry <#> --lift` closes it early; it also ends at its
+      time, or when the court lifts it.
+
+      Only a seat whose policy grants `inspect` may use it: the
+      Constabulary, realm-wide. Anyone else is told so.
+    examples:
+      - cmd: 'mod inspect Wren "reported: a page of threats filed in their home" --report 12'
+        note: Open Wren's home to the Constabulary for the default day, answering queue entry 12
+      - cmd: 'mod inspect Wren "a filtered word saved into their home" --for 2h'
+        note: Open Wren's home for two hours
+      - cmd: mod inspect --entry 41 --lift
+        note: Close inspection 41 now
+    options:
+      report:
+        type: string
+        field: report
+        description: "Inspect the home of the member report or flag <#> is about. The entry leaves the queue."
+      entry:
+        short: e
+        type: string
+        field: entry
+        description: "Change moderation entry <#> instead of opening a home: with --lift, --rule or --for."
+      for:
+        short: f
+        type: string
+        field: duration
+        description: "How long: 10m, 2h, 1d or 2w. Default 1d (moderation.default.inspect)."
+      rule:
+        short: r
+        type: string
+        field: rule
+        description: "The conduct code rule this cites. Absent, the act is uncited."
+      lift:
+        type: boolean
+        field: lift
+        description: "With --entry: close the inspection now."
+    args:
+      - name: who
+        type: string
+        required: false
+      - name: cause
         type: string
         required: false
   eject:

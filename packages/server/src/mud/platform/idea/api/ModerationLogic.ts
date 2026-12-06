@@ -109,6 +109,7 @@ const FALLBACK = {
   defaultMute: 10 * MINUTE,
   defaultBan: DAY,
   defaultNetwork: 7 * DAY,
+  defaultInspect: DAY,
 } as const;
 
 /* ─────────────────────────── the registry, the clock ──────────────── */
@@ -1038,7 +1039,8 @@ async function whereOf(node: ModerationNode): Promise<string> {
     const channel = await Channel.findById<Channel>(node.target()).catch(() => null);
     if (channel) return channel.name;
   }
-  if (node.kind() === 'place') {
+  // A home is worded by its node (*a home*) — never by anything standing at its path (D12).
+  if (node.kind() === 'place' && !node.isHome()) {
     const place = StuffApi.findByTemplatePath(node.target()) ?? StuffApi.findByIdentityPath(node.target())[0];
     if (place) return place.getPresentation();
   }
@@ -1139,14 +1141,15 @@ function liveBodiesOf(subjectKey: string): Stuff[] {
  * and how to contest it in the court — worded by the same row that refuses
  * their next line.
  */
-async function noticeNow(sanction: Sanction, where: string): Promise<void> {
-  if (!sanction.isActiveAt(now())) return;
+async function noticeNow(sanction: Sanction, where: string): Promise<boolean> {
+  if (!sanction.isActiveAt(now())) return false;
   const bodies = liveBodiesOf(sanction.subjectKey());
-  if (bodies.length === 0) return;
+  if (bodies.length === 0) return false;
   const notice = sanction.noticeFor(now(), where);
   const worded = await CommandApi.wordReason(notice.reason, notice.facts);
-  if (worded === null) return;
+  if (worded === null) return false;
   for (const body of bodies) MessageApi.scene(body).topic(worded.topic).toSelf(worded.line).send();
+  return true;
 }
 
 /**
@@ -1583,12 +1586,122 @@ function defaultSpan(act: ModerationAct, level: BanLevel | null): number | null 
     }
     return durationSetting(AppSettingKeys.moderationDefaultBan, FALLBACK.defaultBan);
   }
+  if (act === 'inspect') {
+    return durationSetting(AppSettingKeys.moderationDefaultInspect, FALLBACK.defaultInspect);
+  }
   return 0;
 }
 
 /** Rewrite a subject's cache after its record changed. */
 async function refreshSubject(subjectKey: string | null): Promise<void> {
   if (subjectKey) await warmImpl(subjectKey);
+}
+
+/* ─────────────────────────── a home: inspection, screening (D12, D13) ─ */
+
+/** The node of a member's home — `place:/home/<playerId>` (D19: a home's key is its member's character id). */
+function homeNode(homeKey: string): ModerationNode {
+  return new ModerationNode(`place:/home/${homeKey}`);
+}
+
+/** The home an inspection holds at: the named character's; nobody named, or no character, is refused. */
+function homeNodeOf(subject: ModerationSubject | null): ModerationNode | Refusal {
+  if (subject === null || subject.playerId === null) return new Refusal('moderation-needs-person', { act: 'inspect' });
+  return homeNode(subject.playerId);
+}
+
+/**
+ * What the record calls the acting seat. ⭐ An inspection opens a home to
+ * the seat's ORGANIZATION — every constable and its head read it — so it
+ * is entered as the organization's (*the Constabulary*); every other act
+ * as the position's (*a constable*, *the High Constable*).
+ */
+async function seatLabelFor(act: ModerationAct, grant: ModerationGrant): Promise<string> {
+  if (act !== 'inspect') return grant.label;
+  const organization = await organizationAt(grant.organization);
+  if (organization === null || !MixinApi.isOrganization(organization)) {
+    throw new Error(`ModerationApi.act: the seat's organization ${grant.organization} does not stand`);
+  }
+  return EmploymentApi.organizationLabel(organization);
+}
+
+/**
+ * The moderation subject whose home is `/home/<homeKey>`: the account its
+ * character belongs to. ⭐ Read off the ACCOUNT RECORD (`users.playerIds`,
+ * the lookup `storedSubjectNamed` makes for an absent person), never off a
+ * live body — an inspected member is usually signed out. A live body
+ * answers first when one stands (a guest's principal has no account row).
+ *
+ * @nothing no account holds the character: nobody's home to inspect or flag.
+ */
+async function homeSubject(homeKey: string): Promise<ModerationSubject | null> {
+  const body = PlayerApi.findAvatarByPlayerId(homeKey);
+  if (body) {
+    const key = subjectKeyOfBody(body);
+    if (key !== null) return { key, playerId: homeKey, name: await nameOf(homeKey) };
+  }
+  if (!PersistApi.isConnected()) return null;
+  const users = await User.find<User>({ playerIds: homeKey });
+  const userId = users[0] ? String((users[0] as { _id?: unknown })._id ?? '') : '';
+  if (userId === '') return null;
+  return { key: `account:${userId}`, playerId: homeKey, name: await nameOf(homeKey) };
+}
+
+/**
+ * ⭐ Is a seat the ACTING person sits in inspecting `/home/<homeKey>` now
+ * (D12)? True when an `inspect` act is in force on the home's account, its
+ * node is that home, and the actor holds a moderating grant in the act's
+ * seat's organization — *opened to the Constabulary*: its constables and
+ * its ex officio head. The account is resolved from the home's key off the
+ * account record, so an absent member's home reads; the cache is warmed on
+ * use. Ends with the act (its time, a lift, the court's lift) — nothing to
+ * clear.
+ */
+async function inspectingImpl(homeKey: string): Promise<boolean> {
+  const actor: unknown = ExecutionContextApi.getActor();
+  if (!(actor instanceof Stuff) || !PersistApi.isConnected()) return false;
+  const subject = await homeSubject(homeKey);
+  if (subject === null) return false;
+  if (registry().sanctionsOf(subject.key) === null) await warmImpl(subject.key);
+  const home = homeNode(homeKey);
+  const open = activeOf(subject.key).filter((s) => s.act() === 'inspect' && s.node().equals(home));
+  if (open.length === 0) return false;
+  const organizations = new Set((await grantsOf(actor)).map((g) => g.organization));
+  // A stored union, read by its discriminating field: only a person's seat names an organization.
+  return open.some((s) => organizations.has((s.seat() as { organization?: string } | null)?.organization ?? ''));
+}
+
+/** The check a screening flag names (its seat), and the note a seat reads on it (G4). */
+const SCREENING_CHECK = 'host-filter';
+const SCREENING_NOTE = "the host's filter matched a document written into their home";
+
+/**
+ * ⭐ Screening (D13): a document saved into `/home/<homeKey>` said one of
+ * the host's words. One automod flag on the home — subject its member,
+ * node the home, seat *the host filter* — unless a host-filter flag on
+ * that home is still open in the queue. The words are never kept. The
+ * write itself already landed; this never refuses it.
+ *
+ * @nothing no account holds the home, or a flag on it is still open.
+ */
+async function flagHomeWriteImpl(homeKey: string): Promise<void> {
+  requireRecord('flagHomeWrite');
+  const subject = await homeSubject(homeKey);
+  if (subject === null) return;
+  const node = homeNode(homeKey);
+  const earlier = (
+    await ModerationEvent.find<ModerationEvent>({ kind: 'flag', node: node.key(), 'seat.automod': SCREENING_CHECK })
+  ).map((r) => r.n);
+  const answered = await answeredOf(earlier);
+  if (earlier.some((n) => !answered.has(n))) return;
+  await append({
+    kind: 'flag',
+    subjectKey: subject.key,
+    playerId: subject.playerId,
+    node: node.key(),
+    seat: automodSeat(SCREENING_CHECK),
+    note: SCREENING_NOTE,
+  });
 }
 
 /**
@@ -1632,11 +1745,14 @@ async function actImpl(asked: ActRequest): Promise<ActAnswer> {
       ? new Refusal('moderation-delete-needs-line', {})
       : aimed;
   }
-  // An account or network ban is realm-wide by what it is.
+  // An account or network ban is realm-wide by what it is; an inspection
+  // holds at the named member's home, whatever node was named (D12).
   const resolvedNode =
-    level === 'account' || level === 'network'
-      ? new ModerationNode('realm')
-      : await nodeOfRequest(request, actor, aimed.lineNode ?? reportNode);
+    act === 'inspect'
+      ? homeNodeOf(aimed.subject)
+      : level === 'account' || level === 'network'
+        ? new ModerationNode('realm')
+        : await nodeOfRequest(request, actor, aimed.lineNode ?? reportNode);
   if (resolvedNode instanceof Refusal) return resolvedNode;
   const node = resolvedNode;
   const once = act === 'delete' || act === 'eject';
@@ -1646,6 +1762,12 @@ async function actImpl(asked: ActRequest): Promise<ActAnswer> {
   if (grant instanceof Refusal) return grant;
   const noRule = await ruleRefusal(request.rule);
   if (noRule) return noRule;
+  // ⭐ An inspection states its cause — stored as the row's note, told to
+  // the member, never in the public read (D12).
+  const cause = (request.note ?? '').trim();
+  if (act === 'inspect' && cause === '') {
+    return new Refusal('moderation-inspect-needs-cause', { name: aimed.subject?.name ?? '' });
+  }
 
   const at = now();
   let classed: Classed;
@@ -1692,7 +1814,7 @@ async function actImpl(asked: ActRequest): Promise<ActAnswer> {
   const seat: ModerationSeatRef = {
     organization: grant.organization,
     position: grant.position,
-    label: grant.label,
+    label: await seatLabelFor(act, grant),
   };
   const subject = aimed.subject;
   const row = await append({
@@ -1708,7 +1830,7 @@ async function actImpl(asked: ActRequest): Promise<ActAnswer> {
     seat,
     actorPlayerId: actorIdOf(actor),
     rule: request.rule ?? null,
-    note: request.note ?? null,
+    note: act === 'inspect' ? cause : (request.note ?? null),
     line: request.line ?? null,
     refers: request.refers ?? null,
     twitch,
@@ -1720,8 +1842,10 @@ async function actImpl(asked: ActRequest): Promise<ActAnswer> {
   const where = await whereOf(node);
   const evidence = act === 'ban' && subject ? await evidenceFor(actor, subject) : null;
   // A realm ban ends the session with its own notice (`enforce`);
-  // everything else tells the person at once.
-  if (sanction.isRestriction() && !(act === 'ban' && node.kind() === 'realm')) await noticeNow(sanction, where);
+  // everything else tells the person at once — or, signed out, at their
+  // next sign-in (`owedNotices`), and the answer says which.
+  const told =
+    sanction.isRestriction() && !(act === 'ban' && node.kind() === 'realm') ? await noticeNow(sanction, where) : false;
   await enforce(sanction, where);
   // ⭐ The case, filed in the act that holds (court D4): the hold is
   // recorded first, then the court is asked. Every reason the court could
@@ -1742,10 +1866,12 @@ async function actImpl(asked: ActRequest): Promise<ActAnswer> {
     class: classed.class,
     until: classed.until,
     clamped: classed.clamped,
-    seat: grant.label,
+    seat: sanction.seatLabel(),
     node: node.key(),
     name: subject?.name ?? null,
     publicLine: sanction.publicLine(where),
+    length: sanction.lengthWords(),
+    told,
     ...(evidence ? { evidence } : {}),
     ...(twitch ? { twitch } : {}),
     ...(filed ? { case: filed } : {}),
@@ -1940,6 +2066,8 @@ async function modeActImpl(actor: Stuff, asked: ActRequest): Promise<ActAnswer> 
     node: node.key(),
     name: null,
     publicLine: sanction.publicLine(where),
+    length: sanction.lengthWords(),
+    told: false,
   };
 }
 
@@ -2040,6 +2168,8 @@ async function amendImpl(entry: number, change: AmendChange): Promise<ActAnswer>
     node: node.key(),
     name: null,
     publicLine: folded.publicLine(where),
+    length: folded.lengthWords(),
+    told: false,
   };
 }
 
@@ -2507,15 +2637,29 @@ async function answeredOf(ns: readonly number[]): Promise<Set<number>> {
   );
 }
 
-/** One queue row, in a seat's words — never naming who filed a report. */
+/** An automod check, as the queue names the one that filed a flag on a home. */
+const CHECK_WORDS: Readonly<Record<string, string>> = {
+  [SCREENING_CHECK]: 'the host filter',
+};
+
+/**
+ * One queue row, in a seat's words — never naming who filed a report.
+ * ⭐ A flag on a home (screening, D13) landed nowhere anyone speaks: it is
+ * about *a home (Wren's)*, and filed by its check (*the host filter*).
+ */
 async function queueRowOf(row: ModerationEvent, open: boolean): Promise<QueueRow> {
   const node = new ModerationNode(row.node ?? 'realm');
+  const name = await nameOf(row.playerId);
+  const where = await whereOf(node);
+  const check = automodCheckOf(row.seat);
+  const home = node.isHome();
   return {
     entry: row.n,
     at: row.at,
     kind: row.kind as QueueRow['kind'],
-    about: await nameOf(row.playerId),
-    where: await whereOf(node),
+    about: home ? `a home (${name}'s)` : name,
+    where,
+    whence: home && check !== null ? (CHECK_WORDS[check] ?? seatWords(row.seat)) : `in ${where}`,
     rule: row.rule,
     note: row.note,
     open,
@@ -2970,6 +3114,18 @@ export class ModerationLogic extends ApiLogic {
   @CallSecurity(ModerationApiCallers)
   public hostFilterRefusal(text: string): Refusal | null {
     return hostFilterRefusalImpl(text);
+  }
+
+  /** See {@link ModerationApi.inspecting}. */
+  @CallSecurity(ModerationApiCallers)
+  public inspecting(homeKey: string): Promise<boolean> {
+    return inspectingImpl(homeKey);
+  }
+
+  /** See {@link ModerationApi.flagHomeWrite}. */
+  @CallSecurity(ModerationApiCallers)
+  public flagHomeWrite(homeKey: string): Promise<void> {
+    return flagHomeWriteImpl(homeKey);
   }
 
   /** See {@link ModerationApi.automodRefusal}. */

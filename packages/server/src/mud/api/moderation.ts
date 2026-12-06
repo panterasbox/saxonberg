@@ -1,6 +1,6 @@
 /**
  * ModerationApi — the realm's enforcement surface (moderation-go-live N7):
- * the acts (delete · mute · emote-only · eject · ban), the append-only
+ * the acts (delete · mute · emote-only · eject · ban · inspect), the append-only
  * record they write, its three reads, the conduct code, and who a name
  * names.
  *
@@ -170,6 +170,10 @@ export interface ActDone {
   name: string | null;
   /** The line the public log shows for it. */
   publicLine: string;
+  /** How long it was entered for, in words (`1 day`, `2 weeks`, `permanently`). */
+  length: string;
+  /** Whether the person was told at once — a body of theirs is in the world; otherwise at their next sign-in. */
+  told: boolean;
   /** For a ban: what the seat is shown with it (D20). */
   evidence?: BanEvidence;
   /** *Also on Twitch*: whether it was asked, and whether Twitch took it (D10). */
@@ -305,10 +309,19 @@ export interface QueueRow {
   entry: number;
   at: number;
   kind: 'report' | 'flag';
-  /** Who it is about, by the name their character carries (or `someone`). */
+  /**
+   * Who it is about, by the name their character carries (or `someone`) —
+   * for a flag on a home, *a home (Wren's)*.
+   */
   about: string;
   /** Where it landed, in words. */
   where: string;
+  /**
+   * Where it came from, as the queue's line says it: where it landed
+   * (`in Help`) — or, for a flag on a home, which landed nowhere anyone
+   * speaks, the check that filed it (`the host filter`).
+   */
+  whence: string;
   rule: number | null;
   /** The filer's note (a report) or the check's (a flag). */
   note: string | null;
@@ -464,6 +477,12 @@ const FromStreamLogic = SecurityPolicies.FromModule('/platform/idea/api/StreamLo
 
 /** The court reads and enters on the record (court D2) — its logic singleton only. */
 const FromCourtLogic = SecurityPolicies.FromModule('/platform/idea/api/CourtLogic#CourtLogic');
+
+/** The document read rule asks whether a home is under inspection (privacy-holes D12) — its logic singleton only. */
+const FromAccessLogic = SecurityPolicies.FromModule('/platform/idea/api/AccessLogic#AccessLogic');
+
+/** The document store's write files a screening flag (privacy-holes D13) — its logic singleton only. */
+const FromDocumentLogic = SecurityPolicies.FromModule('/platform/idea/api/DocumentLogic#DocumentLogic');
 
 /** The sign-in screen asks it of a guest's address (the guest door, D7). */
 const FromLogin = SecurityPolicies.FromModule('/platform/idea/Login');
@@ -761,6 +780,29 @@ export class ModerationApi {
    */
   public static hostFilterRefusal(text: string): Refusal | null {
     return logic().hostFilterRefusal(text);
+  }
+
+  /**
+   * ⭐ Is a seat the ACTING person sits in inspecting the home
+   * `/home/<homeKey>` now (privacy-holes D12)? An `inspect` act in force on
+   * that home, entered from a seat of an organization the actor holds a
+   * moderating seat in. Asked by the document read rule only, after every
+   * other leg has failed; the member may be signed out.
+   */
+  @CallSecurity(FromAccessLogic)
+  public static inspecting(homeKey: string): Promise<boolean> {
+    return logic().inspecting(homeKey);
+  }
+
+  /**
+   * ⭐ Screening (privacy-holes D13): a person's save into `/home/<homeKey>`
+   * said one of the host's words. Files one automod flag on the home —
+   * unless one is still open — and never refuses the write, which has
+   * already landed. The document store's write only.
+   */
+  @CallSecurity(FromDocumentLogic)
+  public static flagHomeWrite(homeKey: string): Promise<void> {
+    return logic().flagHomeWrite(homeKey);
   }
 
   /**

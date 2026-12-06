@@ -23,6 +23,7 @@ import { Group } from '../../../lib/social/Group';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ProxyApi } from '../../../api/proxy';
 import { DiagnosticApi } from '../../../api/diagnostics';
+import { ModerationApi } from '../../../api/moderation';
 import { Refusal, type RefusalFacts } from '../../../lib/errors';
 
 const REGISTRY_PATH = TemplatePaths.accessRegistry;
@@ -145,16 +146,6 @@ async function allowAdmits(identityPath: string, allow: readonly string[]): Prom
 }
 
 /**
- * ⚠ **The inspection leg's seam** (D3, D12): a moderation seat inspecting
- * this home reads it. Lands with the `inspect` act — privacy-holes W3 asks
- * `ModerationApi.inspecting(homeKey)` here. Until then no seat inspects, so
- * nobody is admitted this way.
- */
-function homeUnderInspection(_homeKey: string): Promise<boolean> {
-  return Promise.resolve(false);
-}
-
-/**
  * ⭐⭐ The one read rule (D3). The settings' branch first (so loading the
  * settings cannot recurse), then the system, then the mode; a private path
  * admits its holder, an allow entry, and — for a home — an inspecting seat.
@@ -178,7 +169,10 @@ async function mayReadImpl(path: string): Promise<boolean> {
     return true;
   }
   if (await allowAdmits(id, readers.allow)) return true;
-  return home !== null && (await homeUnderInspection(home));
+  // ⭐ The inspection leg (D12): a seat inspecting this home, asked only
+  // once every other leg has failed — a member's own reads and public reads
+  // never touch moderation.
+  return home !== null && (await ModerationApi.inspecting(home));
 }
 
 /**
@@ -196,6 +190,27 @@ async function holderAt(path: string): Promise<ParcelOwner | null> {
     }
   }
   return ParcelApi.ownerOf(path);
+}
+
+/**
+ * Who holds `path` — or, when the lookup itself fails (a row whose class
+ * will not resolve, a title read that throws), the asker's plain refusal:
+ * a path whose holder cannot be found is held by nobody they can show. The
+ * failure is the code's, so it goes to the diagnostics store, never
+ * swallowed (P3).
+ */
+async function holderOrRefusal(path: string): Promise<ParcelOwner | null | Refusal> {
+  try {
+    return await holderAt(path);
+  } catch (err) {
+    await DiagnosticApi.record({
+      path: null,
+      severity: 'error',
+      message: `AccessApi.setReaders: the holder of ${path} could not be found: ${err instanceof Error ? err.message : String(err)}`,
+      stack: err instanceof Error ? (err.stack ?? null) : null,
+    });
+    return new Refusal('title-not-held', { path });
+  }
 }
 
 /**
@@ -273,12 +288,14 @@ interface ReadersSet {
  */
 async function setReadersImpl(rawPath: string, change: ReadersChange): Promise<ReadersSet | Refusal> {
   const path = normalBranch(rawPath, 'setReaders');
-  if (path === '/') throw new TypeError(`AccessApi.setReaders: '/' is not a branch of the tree`);
+  // Nobody holds the root of the tree: its readers are nobody's to set.
+  if (path === '/') return new Refusal('title-not-held', { path });
   const reg = lookupRegistry();
   if (!reg) throw new Error('AccessApi.setReaders: the access registry is not standing');
   const actor = ExecutionContextApi.getActor();
   const id = actor instanceof Stuff ? actor.getIdentityPath() : null;
-  const holder = await holderAt(path);
+  const holder = await holderOrRefusal(path);
+  if (holder instanceof Refusal) return holder;
   if (!(actor instanceof Stuff) || !id || !(await maySetReaders(actor, id, holder))) {
     return new Refusal('title-not-held', { path });
   }

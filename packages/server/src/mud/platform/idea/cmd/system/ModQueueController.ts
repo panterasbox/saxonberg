@@ -71,7 +71,7 @@ export default class ModQueueController extends CommandController<QueueModel> {
   /** One line per entry: what, about whom, where, under which rule. */
   private static head(row: QueueRow): string {
     const rule = row.rule === null ? 'no rule cited' : `rule ${row.rule}`;
-    const bits = [`#${row.entry}`, ModQueueController.clock(row.at), row.kind, `about ${row.about}`, `in ${row.where}`, rule];
+    const bits = [`#${row.entry}`, ModQueueController.clock(row.at), row.kind, `about ${row.about}`, row.whence, rule];
     if (row.evidence.length > 0) bits.push(`${row.evidence.length} line(s) attached`);
     if (!row.open) bits.push('answered');
     return bits.join(' · ');

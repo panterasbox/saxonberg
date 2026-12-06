@@ -25,6 +25,8 @@ import type { CalendarEntryStored } from "../../../lib/calendar/CalendarEntry";
 import type { Business } from "../Business";
 import { RELEASE_DOCUMENT_KIND } from "../../../lib/press/Release";
 import { CommandApi } from "../../../api/command";
+import { ModerationApi } from "../../../api/moderation";
+import { DiagnosticApi } from "../../../api/diagnostics";
 import type { Registrar } from '../../../lib/document/Registrar';
 import type { Berthed } from '../BerthExit';
 import { DocumentKind, type FilingTransport } from '../../../lib/document/DocumentKind';
@@ -478,6 +480,53 @@ async function writeDocument(req: {
   await residentService(kind)?.forget([path]);
   // A declaration is read back at once — every later write asks it.
   if (kind.getName() === DocumentKind.BOOTSTRAP_NAME) await kinds().ensure(path);
+  // ⭐ Screening (D13): a person's own save into a home, after it landed.
+  if (req.by === 'save') await screenHomeWrite(path, data);
+}
+
+/** How deep screening walks a document's data, and how many characters it reads at most (Risk 12). */
+const SCREEN_DEPTH = 8;
+const SCREEN_CHARS = 1_000_000;
+
+/** Every string in `value`, walked to {@link SCREEN_DEPTH} and cut at {@link SCREEN_CHARS} in all. */
+function screenedStrings(value: unknown, depth = 0, out: string[] = [], budget = { left: SCREEN_CHARS }): string[] {
+  if (budget.left <= 0 || depth > SCREEN_DEPTH) return out;
+  if (typeof value === 'string') {
+    out.push(value.slice(0, budget.left));
+    budget.left -= value.length;
+  } else if (Array.isArray(value)) {
+    for (const item of value) screenedStrings(item, depth + 1, out, budget);
+  } else if (value !== null && typeof value === 'object') {
+    for (const item of Object.values(value as Record<string, unknown>)) screenedStrings(item, depth + 1, out, budget);
+  }
+  return out;
+}
+
+/**
+ * ⭐ Screening (privacy-holes D13): a person's save at or under
+ * `/home/<key>` that says one of the host's words files a flag on the home
+ * for moderators. The write has already landed and is NEVER refused — the
+ * filter governs shared spaces; private writing is not policed word by
+ * word. The machine's own filings (papers, maps) are not a person's
+ * writing, so only `by: 'save'` comes here. A flag that cannot be filed is
+ * recorded as a diagnostic, never swallowed (P3), and never loses the
+ * document.
+ */
+async function screenHomeWrite(path: string, data: Record<string, unknown>): Promise<void> {
+  const key = /^\/home\/([^/]+)(?:\/|$)/.exec(path)?.[1];
+  if (key === undefined) return;
+  if (!screenedStrings(data).some((text) => ModerationApi.hostFilterRefusal(text) !== null)) return;
+  try {
+    await ModerationApi.flagHomeWrite(key);
+  } catch (err) {
+    // No path: a diagnostic routes to a path's author, and the member is never told of screening.
+    await DiagnosticApi.record({
+      path: null,
+      severity: 'error',
+      message: `DocumentApi: screening could not flag the home ${key} after a save to ${path}: ${err instanceof Error ? err.message : String(err)}`,
+      stack: err instanceof Error ? (err.stack ?? null) : null,
+    });
+  }
 }
 
 async function saveReleaseImpl(

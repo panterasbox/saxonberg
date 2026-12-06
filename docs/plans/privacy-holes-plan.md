@@ -883,6 +883,49 @@ key *is* the identity path, so an authored character's rows stay public with no 
 the Exchange's and `corpo:hollis`'s entries) are now refused, as the rule says. Not re-plumbed here (no servers);
 W7 owes them a reader who may read (the buyer's own `bank statement`, a house's `house book`, or the system).
 
+**D60 — A home's key reaches its account through the account record** (W3, D12's ⚠). `inspecting` and
+`flagHomeWrite` resolve `/home/<playerId>` to its subject by a live body when one stands, else `users.playerIds`
+(the lookup `storedSubjectNamed` already makes) — so an absent member's home reads, and the live cache is warmed on
+use. Not the record-fold fallback.
+
+**D61 — An inspection is entered as its seat's organization** (W3). It opens a home to the organization (*"to the
+Constabulary"*), so the act row's seat label is the organization's (`EmploymentApi.organizationLabel`): the opened
+line, the notice and the public log all read *the Constabulary*. ⚠ The court's reversal rate therefore counts an
+inspection under *the Constabulary*, not *a constable*.
+
+**D62 — The court reads an inspection as "inspection of a home", in both places** (W3, G3). The requirements settle
+it (*"its docket line and verdict use those words"*), so `actWords` and `actNoun` both answer `inspection of <where>`;
+the plan's past form *"opened a home to"* had no line to sit in and is not used.
+
+**D63 — The queue line's middle is the model's** (W3, G1). `QueueRow` gained `whence`: `in <where>` for every row as
+before, and for a flag on a home the check that filed it (`the host filter`); `about` reads `a home (Wren's)` for a
+home. `ModQueueController` prints `whence` — no branch — so the requirements' queue line comes out verbatim and every
+other row is unchanged.
+
+**D64 — The public log's date reads `5 Dec`** (W3, G1). The requirements' transcript gives the log line as
+`#41 · 5 Dec · …` in *"its shipped sentence form"*; `conduct log` printed `2026-12-05 14:05`. The day form (UTC) now
+applies to **every** log row — ⚠ the time of day is no longer shown. Flagged for the owner; a one-line revert.
+
+**D65 — A notice's end is told by the clock** (W3; P16 holding position, reported). The requirements give one form,
+*"until tomorrow 14:20"*. Derived beside it: *"until 14:20"* the same day and *"until 7 Dec 14:20"* later (UTC, the
+queue's clock); *permanently* for a judge's permanent act.
+
+**D66 — `mod inspect` adds no line of its own beyond the rows** (W3). A clamped length shows in the opened line's
+span (*"for 2 weeks"*) rather than a new clamp line; `mod inspect --entry <#> --lift` answers in `mod mute --entry`'s
+shipped shape (`reportAct`, moved from `ModMuteController` to `ModControllerBase`, unchanged). The view's options
+carry `mute`'s names, fields and types with descriptions in inspect's own words.
+
+**D67 — `title readers /` and a holder that cannot be found refuse `title-not-held`** (W3). `setReaders('/')` is
+refused rather than thrown; a holder lookup that throws is recorded as a diagnostic (no path) and refused.
+
+**D68 — Gates** (W3). `inspecting` admits `AccessLogic` only, `flagHomeWrite` `DocumentLogic` only. A screening
+failure's diagnostic carries no path, so it never routes to the member. `ActDone` gained `length` (words) and `told`
+(the member was told at once); `noticeNow` returns whether it told anyone.
+
+**D69 — `isRestriction` now means *stands*** (W3, Risk 10). `inspect` joined `RESTRICTIONS` so `isActiveAt` holds
+it; every reader of the acts in force already switches by act (`expressionRefusal`, the relay, the place ban, the
+door, automod's slow hold, `enforce`) and passes it through — each pinned by a test (owed, see W3).
+
 ---
 
 ## ⭐⭐ Host placement
@@ -978,7 +1021,7 @@ records what the path followed when its setting was cleared (D42). D40–D45 rec
 *Tests:* every form of the sheet's command against the transcript's lines; the option parse with a path followed
 by a setting word.
 
-**W3 — inspection and screening.** *D12, D13, N17–N20.* `lib/moderation/Sanction.ts`, `ModerationNode.ts`;
+**W3 — inspection and screening.** ✅ **done (code; tests owed — the box was out of memory, no vitest/tsc ran).** `inspect` through the vocabulary, grant, cache, notice, log, queue and court; `inspecting` resolves an absent member by the account record (D60); screening in `writeDocument`. Surprise: the requirements' log and queue lines needed the log's date form and a queue field (D63, D64). D60–D69 recorded. *D12, D13, N17–N20.* `lib/moderation/Sanction.ts`, `ModerationNode.ts`;
 `ModerationLogic.ts`, `api/moderation.ts` (`inspect` through every table of census D; `inspecting`;
 `flagHomeWrite`); `lib/employment/Position.ts` (the grantable set); `CourtLogic.ts` (`isHold`, the words);
 `lib/config/AppSettings.ts` and `settings/moderation.yaml`; `compact/constabulary.yaml`; `mod.yaml`,

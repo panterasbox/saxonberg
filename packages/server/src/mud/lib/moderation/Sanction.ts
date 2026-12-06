@@ -30,18 +30,24 @@ import type { ModerationEventFields, ModerationSeatRef } from './ModerationEvent
 /**
  * ⛔ What a moderation act can be. Closed by design: every word is a
  * mechanism the kernel implements (the mute is the speaker's own refusal,
- * the eject is a walk, the ban is the mover's refusal), so a word a pack
- * added would do nothing. `emote-only` is the lightest mute and `slow` is
- * the automod's self-ending hold; neither is granted separately.
+ * the eject is a walk, the ban is the mover's refusal, the inspection is a
+ * home's read opened to a seat), so a word a pack added would do nothing.
+ * `emote-only` is the lightest mute and `slow` is the automod's self-ending
+ * hold; neither is granted separately.
+ *
+ * ⭐ `inspect` (privacy-holes D12) opens one member's home to the acting
+ * seat's organization for a time, with a cause: it restricts nothing the
+ * person does, and stands like a hold — so every enforcement switch passes
+ * it through, and the document read asks `ModerationApi.inspecting`.
  */
-export const MODERATION_ACTS = ['delete', 'mute', 'emote-only', 'eject', 'ban', 'slow'] as const;
+export const MODERATION_ACTS = ['delete', 'mute', 'emote-only', 'eject', 'ban', 'slow', 'inspect'] as const;
 export type ModerationAct = (typeof MODERATION_ACTS)[number];
 
 /**
  * ⛔ The acts a seat may be granted (`Position.moderates.acts`). `mute`
  * grants `emote-only` too — the lighter hold of the same act.
  */
-export const GRANTABLE_ACTS = ['delete', 'mute', 'eject', 'ban'] as const;
+export const GRANTABLE_ACTS = ['delete', 'mute', 'eject', 'ban', 'inspect'] as const;
 export type GrantableAct = (typeof GRANTABLE_ACTS)[number];
 
 /**
@@ -81,8 +87,12 @@ export interface ModerationGrant {
   exOfficio: boolean;
 }
 
-/** The acts that restrict a person while they stand (the rest happen once). */
-const RESTRICTIONS: ReadonlySet<ModerationAct> = new Set(['mute', 'emote-only', 'ban', 'slow']);
+/**
+ * The acts that STAND — in force until they end — rather than happening
+ * once. An inspection stands without restricting what the person does: it
+ * opens their home's read (D12).
+ */
+const RESTRICTIONS: ReadonlySet<ModerationAct> = new Set(['mute', 'emote-only', 'ban', 'slow', 'inspect']);
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -113,6 +123,23 @@ function spanWords(ms: number): string {
   return 'a moment';
 }
 
+/**
+ * When an act ends, as a notice says it to the person (UTC, the queue's
+ * clock): *until 14:20* today, *until tomorrow 14:20*, else *until 7 Dec
+ * 14:20*; *permanently* when it never ends.
+ */
+function untilWords(until: number | null, now: number): string {
+  if (until === null) return 'permanently';
+  const end = new Date(until);
+  const clock = end.toISOString().slice(11, 16);
+  const dayOf = (d: Date): number => Math.floor(d.getTime() / DAY);
+  const days = dayOf(end) - dayOf(new Date(now));
+  if (days <= 0) return `until ${clock}`;
+  if (days === 1) return `until tomorrow ${clock}`;
+  const month = end.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+  return `until ${end.getUTCDate()} ${month} ${clock}`;
+}
+
 /** A rule as the log and the notice say it. */
 function ruleWords(rule: number | null): string {
   return rule === null ? 'uncited' : `rule ${rule}`;
@@ -126,6 +153,7 @@ const DID: Record<ModerationAct, string> = {
   eject: 'ejected',
   ban: 'banned',
   slow: 'slowed',
+  inspect: 'opened to inspection',
 };
 
 /** The notice's reason row per act (the place ban vs the realm ban differ). */
@@ -140,6 +168,8 @@ function noticeReason(act: ModerationAct, node: ModerationNode, mode: boolean): 
       return 'automod-slow';
     case 'ban':
       return node.kind() === 'realm' ? 'moderation-banned' : 'moderation-banned-here';
+    case 'inspect':
+      return 'moderation-inspected';
     default:
       return 'moderation-muted';
   }
@@ -160,6 +190,8 @@ export class Sanction {
   private _until: number | null;
   private _rule: number | null;
   private _lifted = false;
+  /** The act's stored note — an inspection's cause, told to the person (never in the public log). */
+  private readonly _note: string | null;
 
   /**
    * Fold an act row with the amendment rows that refer to it, in entry
@@ -189,6 +221,7 @@ export class Sanction {
     this._seat = act.seat ?? null;
     this._until = act.until ?? null;
     this._rule = act.rule ?? null;
+    this._note = act.note ?? null;
     const own = amendments
       .filter((a) => (a.kind === 'amend' || a.kind === 'court') && a.refers === act.n)
       .slice()
@@ -246,6 +279,11 @@ export class Sanction {
     return this._until === null;
   }
 
+  /** How long it was entered for, in words from when it was recorded (`1 day`), or `permanently`. */
+  lengthWords(): string {
+    return this._until === null ? 'permanently' : spanWords(Math.max(0, this._until - this._at));
+  }
+
   isLifted(): boolean {
     return this._lifted;
   }
@@ -291,9 +329,11 @@ export class Sanction {
   }
 
   /**
-   * Does this act restrict the person while it stands? A mute, an
-   * emote-only hold, a ban and a slow hold do; a delete and an eject happen
-   * once and are done.
+   * Does this act stand — in force until it ends? A mute, an emote-only
+   * hold, a ban, a slow hold and an inspection do; a delete and an eject
+   * happen once and are done. ⚠ An inspection stands without refusing
+   * anything the person does: each reader of the acts in force asks which
+   * act it is.
    */
   isRestriction(): boolean {
     return RESTRICTIONS.has(this._act);
@@ -338,6 +378,15 @@ export class Sanction {
           })
         : new Refusal(noticeReason(this._act, this._node, true), { where });
     }
+    // ⭐ An inspection tells its cause and when it ends by the clock (D12).
+    if (this._act === 'inspect') {
+      return new Refusal(noticeReason(this._act, this._node, false), {
+        entry: this._entry,
+        seat: this.seatLabel(),
+        until: untilWords(until, now),
+        cause: this._note ?? '',
+      });
+    }
     const left =
       until === null ? 'permanently' : `for ${spanWords(Math.max(1000, until - now))} more`;
     return new Refusal(noticeReason(this._act, this._node, false), {
@@ -367,6 +416,11 @@ export class Sanction {
           ? `slowed ${where} to one line each per ${spanWords((this._slowSeconds ?? 1) * 1000)}`
           : `put ${where} in emote-only`;
       return `${this.seatLabel()} ${what} ${cite} ${span}${lifted}`;
+    }
+    // An inspection opens a place (a home, worded by its node), never "someone in" it.
+    if (this._act === 'inspect') {
+      const lifted = this._lifted ? ' (lifted)' : '';
+      return `${this.seatLabel()} opened ${where} to inspection, ${cite} ${span}${lifted}`;
     }
     const object = this._act === 'delete' ? '' : ' someone';
     const head =
