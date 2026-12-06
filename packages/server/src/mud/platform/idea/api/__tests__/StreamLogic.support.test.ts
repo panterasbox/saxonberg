@@ -136,6 +136,10 @@ describe('StreamApi.dispatchSupport', () => {
       await StreamApi.dispatchSupport('twitch', { channelKey: 'b-1', kind: 'gift', supporterId: 'c-9', supporterDisplay: 'giver', count: 1 });
     }
     expect(raised).toHaveLength(8);
+    // ⚠ The name is asked ONCE for the burst (D41): the filter counts every
+    // ask against the gifter's chat allowance, so eight asks tripped its
+    // repeat rule and dropped five gifts in the first drive.
+    expect(asked).toEqual(['giver']);
     expect(new Set(raised.map((r) => r.burstKey))).toEqual(new Set(['gift:twitch:c-9']));
     expect(counts.subs).toBe(8);
     // The body's queue (AlertQueue) collapses them inside the window.

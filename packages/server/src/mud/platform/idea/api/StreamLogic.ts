@@ -496,7 +496,7 @@ export class StreamLogic extends ApiLogic {
       // The Saxonberg brand's arrival alert (D9) — always a character, and
       // only for an arrival by the stream's door: its words say so (W6).
       if (a.door) {
-        await offerAlert(host, { kind: 'arrival', linked: true, rehearsal: false, vars: { name: a.name } }, null, null);
+        host.raiseAlert({ kind: 'arrival', linked: true, rehearsal: false, vars: { name: a.name } });
       }
     }
     if (a.door) {
@@ -617,11 +617,7 @@ export class StreamLogic extends ApiLogic {
   /** See {@link StreamApi.alertPreset}. */
   @CallSecurity(StreamApiCallers)
   public async alertPreset(kind: string): Promise<AlertPreset | null> {
-    const key = kind.trim().toLowerCase();
-    if (!(STREAM_ALERT_KINDS as readonly string[]).includes(key)) return null;
-    const doc = await DocumentApi.read(`${ALERT_PRESETS_PREFIX}${key}`);
-    if (!doc || doc.getKind() !== ALERT_PRESET_KIND) return null;
-    return AlertPreset.fromData(key, doc.getData());
+    return readAlertPreset(kind);
   }
 
   /** See {@link StreamApi.alertPresets} — a malformed row is skipped with a warning. */
@@ -650,7 +646,10 @@ export class StreamLogic extends ApiLogic {
    */
   @CallSecurity(StreamApiCallers)
   public async playAlert(playerId: string, draft: AlertDraft, count: number): Promise<void> {
-    const preset = await this.alertPreset(draft.kind);
+    // ⚠ Not `this.alertPreset`: that member is gated to `StreamApi`, and the
+    // logic calling its own gated sibling is refused (the first drive's
+    // every alert died here). The read is module-private.
+    const preset = await readAlertPreset(draft.kind);
     if (!preset) {
       console.warn(`StreamApi.playAlert: no '${draft.kind}' alert preset is installed — the alert is skipped`);
       return;
@@ -683,7 +682,7 @@ export class StreamLogic extends ApiLogic {
       console.warn('StreamApi.noteTip: the tipper has no Compact character to name — no tip alert');
       return;
     }
-    await offerAlert(host, { kind: 'tip', linked: true, rehearsal: false, vars: { name: face.name } }, null, null);
+    host.raiseAlert({ kind: 'tip', linked: true, rehearsal: false, vars: { name: face.name } });
   }
 
   /**
@@ -1985,8 +1984,10 @@ async function deliverSupport(
     where: `${handle}'s ${SERVICE_WORDS[service]} chat`,
   };
   const now = Date.now();
+  // Asked ONCE for the event, never once per host or per gift (D41).
+  const admitted = linked || (await nameAdmitted(external, name, now));
   if (n.kind === 'follow') {
-    const shown = linked || (await ModerationApi.admitExternal({ ...external, text: name })) === null;
+    const shown = admitted;
     if (!shown) console.warn(`StreamLogic: a ${service} follow line was dropped — the host's filter refused the follower's name`);
     for (const host of hosts) {
       if (shown) host.offerCrawlFollow({ key: `${service}:${n.supporterId}`, name }, now);
@@ -2007,12 +2008,35 @@ async function deliverSupport(
     ...(count !== undefined ? { count } : {}),
   };
   const burstKey = n.kind === 'gift' ? `gift:${service}:${n.supporterId}` : null;
+  if (!admitted) console.warn(`StreamLogic: a ${n.kind} alert was dropped — the host's filter refused the supporter's name`);
   for (const host of hosts) {
     if (MixinApi.isBroadcastRecorder(host) && (n.kind === 'sub' || n.kind === 'member' || n.kind === 'gift')) {
       host.countForBroadcast('subs', n.kind === 'gift' ? (count ?? 1) : 1);
     }
-    await offerAlert(host, draft, burstKey, external);
+    if (admitted) host.raiseAlert(draft, burstKey);
   }
+}
+
+/** A supporter's name and the filter's answer, kept for the burst window (D41). */
+const nameVerdicts = new Map<string, { at: number; admitted: boolean }>();
+
+/**
+ * Whether an unlinked supporter's platform name may go on screen — asked of
+ * the host's relay filter (`ModerationApi.admitExternal`, the name as the
+ * text). ⭐ One answer serves the burst window: the filter counts what it
+ * is asked against the asker's chat allowance, so eight gift subs asking
+ * the same name eight times tripped the repeat rule and dropped five of
+ * them (the first drive) — and spent the gifter's own chat allowance.
+ */
+async function nameAdmitted(external: Omit<ExternalAsk, 'text'>, name: string, now: number): Promise<boolean> {
+  const windowMs = signalSetting(AppSettingKeys.streamAlertBurstMs, 10_000);
+  for (const [key, v] of nameVerdicts) if (now - v.at > windowMs) nameVerdicts.delete(key);
+  const key = `${external.subjectKey}\n${name}`;
+  const kept = nameVerdicts.get(key);
+  if (kept) return kept.admitted;
+  const admitted = (await ModerationApi.admitExternal({ ...external, text: name })) === null;
+  nameVerdicts.set(key, { at: now, admitted });
+  return admitted;
 }
 
 /** The streamer's own Twitch profile when it has granted the follower read, else null. */
@@ -2171,29 +2195,13 @@ function onAirHosts(): Array<Stuff & BroadcastHost> {
 const ALERT_PRESETS_PREFIX = '/platform/alert-presets/';
 const ALERT_PRESET_KIND = 'alert-preset';
 
-/**
- * ⭐ Raise an alert on one host's queue (broadcast D9). An UNLINKED
- * supporter's platform name is outside text going on screen, so it is asked
- * of the host's relay filter first (`external` — the chatter's ask, without
- * the text: the name is the text); a refused name drops the alert with a
- * warning (skip, P3). A linked or in-game alert names a character and is
- * raised as is. Platform intake (W5's `dispatchSupport`) calls this with
- * the ask; the in-game sources pass none.
- */
-async function offerAlert(
-  host: Stuff & BroadcastHost,
-  draft: AlertDraft,
-  burstKey: string | null,
-  external: Omit<ExternalAsk, 'text'> | null,
-): Promise<void> {
-  if (!draft.linked && external !== null) {
-    const refused = await ModerationApi.admitExternal({ ...external, text: draft.vars.name });
-    if (refused !== null) {
-      console.warn(`StreamLogic: a ${draft.kind} alert was dropped — the host's filter refused the supporter's name`);
-      return;
-    }
-  }
-  host.raiseAlert(draft, burstKey);
+/** One alert preset by exact path, or null (an unknown kind, no row, another kind at the path). */
+async function readAlertPreset(kind: string): Promise<AlertPreset | null> {
+  const key = kind.trim().toLowerCase();
+  if (!(STREAM_ALERT_KINDS as readonly string[]).includes(key)) return null;
+  const doc = await DocumentApi.read(`${ALERT_PRESETS_PREFIX}${key}`);
+  if (!doc || doc.getKind() !== ALERT_PRESET_KIND) return null;
+  return AlertPreset.fromData(key, doc.getData());
 }
 
 let verdictListening = false;
@@ -2206,8 +2214,7 @@ function listenForVerdicts(): void {
     for (const host of onAirHosts()) {
       host.offerCrawlLine({ key: `verdict:${line}`, source: 'verdict', text: line }, now);
       // The Saxonberg brand's verdict alert (D9): its words are the court's line.
-      void offerAlert(host, { kind: 'verdict', linked: true, rehearsal: false, vars: { name: line, line } }, null, null)
-        .catch((err: unknown) => console.warn(`StreamLogic: the verdict alert did not raise — ${String(err)}`));
+      host.raiseAlert({ kind: 'verdict', linked: true, rehearsal: false, vars: { name: line, line } });
     }
   });
   verdictListening = true;

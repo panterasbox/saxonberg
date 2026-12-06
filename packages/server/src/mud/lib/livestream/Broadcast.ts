@@ -483,7 +483,10 @@ export function BroadcastMixin<
       const text = line?.text.trim() ?? '';
       if (text.length === 0) throw new Error('BroadcastMixin.steerTicker: a put needs its line');
       const self = this as unknown as Stuff;
-      if (MixinApi.isCitizen(self)) {
+      // A preset's words are a pack-authored row, not the streamer's
+      // expression: only a typed line is asked of the filter (D40). The
+      // door URL in `brb` would otherwise trip a new account's link rule.
+      if (!line?.preset && MixinApi.isCitizen(self)) {
         const refused = self.expressionRefusal({
           kind: 'speech', node: new ModerationNode('realm'), text, freeSlots: [], private: false,
         });

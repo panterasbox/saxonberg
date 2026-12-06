@@ -28,6 +28,11 @@ import { CourtLogic } from '../../../platform/idea/api/CourtLogic';
 import { VoteLogic } from '../../../platform/idea/api/VoteLogic';
 import { StreamApi } from '../../../api/stream';
 import type { AlertDraft } from '../AlertPreset';
+import { Refusal } from '../../errors';
+import { DocumentApi } from '../../../api/document';
+import { SourceTreeApi } from '../../../api/source-tree';
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
 
 class TestStreamer extends SaxonbergClientMixin(
   BroadcastMixin(ClientStateMixin(HasInteractiveMixin(Idea))),
@@ -280,6 +285,25 @@ describe('BroadcastMixin', () => {
       expect(s.passCrawl(gather([people]), t0 + 1_000).map((l) => l.source)).toEqual(['own', 'preset', 'door']);
     });
 
+    it('⚠ a typed line is asked of the filter; a preset\'s authored words are not (D40)', () => {
+      // A new account's link rule refuses any line carrying a URL.
+      const asked: string[] = [];
+      vi.spyOn(MixinApi, 'isCitizen').mockReturnValue(true);
+      Object.defineProperty(s, 'expressionRefusal', {
+        configurable: true,
+        value: (e: { text: string }) => {
+          asked.push(e.text);
+          return /\.com/.test(e.text) ? new Refusal('automod-new-account-link') : null;
+        },
+      });
+      s.startStream(null);
+      expect(() => s.steerTicker('put', { text: 'come to panterasbox.com' })).toThrow(Refusal);
+      expect(s.steerTicker('put', { text: 'Back in a few — panterasbox.com', preset: 'brb' })).toEqual({ onAir: true, cleared: 0 });
+      expect(asked).toEqual(['come to panterasbox.com']);
+      expect(s.getTickerLines()).toEqual([{ text: 'Back in a few — panterasbox.com', preset: 'brb' }]);
+      vi.restoreAllMocks();
+    });
+
     it('a line put off air waits for the next broadcast, and survives an off from offline', () => {
       expect(s.steerTicker('put', { text: 'Free pizza' }).onAir).toBe(false);
       expect(s.passCrawl(gather(), Date.now()).map((l) => l.source)).toEqual(['door']);
@@ -308,6 +332,34 @@ describe('BroadcastMixin', () => {
       expect(s.passCrawl(gather(), t0).map((l) => l.text)).toEqual(['Welcome, Iffy!', DOOR]);
       expect(s.passCrawl(gather(), t0 + 1).map((l) => l.text)).toEqual([DOOR]);
       expect(s.crawlWaiting(t0 + 1).events).toEqual([]);
+    });
+  });
+
+  describe('alerts — the whole release path, nothing mocked between the body and the event (D41)', () => {
+    it('⭐ a raised alert leaves as `Events.StreamAlert` for its own streamer, worded from its preset', async () => {
+      // The `sub` row as the platform pack ships it.
+      const row = SourceTreeApi.parseYaml(
+        readFileSync(fileURLToPath(new URL('../../../../../../content/platform/content/alert-presets/sub.yaml', import.meta.url)), 'utf8'),
+      ) as Record<string, unknown>;
+      vi.spyOn(DocumentApi, 'read').mockImplementation(async (path: string) =>
+        (path === '/platform/alert-presets/sub' ? { getKind: () => 'alert-preset', getData: () => row } : null) as never,
+      );
+      const heard: Array<{ playerId: string; alert: { alert: string; words: string; linked: boolean } }> = [];
+      EventApi.on<{ playerId: string; alert: { alert: string; words: string; linked: boolean } }>(Events.StreamAlert, (p) => {
+        heard.push(p);
+      });
+      s.raiseAlert({ kind: 'sub', linked: false, rehearsal: false, vars: { name: 'blueheron_tv', platform: 'Twitch' } });
+      for (let i = 0; i < 50 && heard.length === 0; i++) await new Promise((r) => setImmediate(r));
+      expect(heard).toHaveLength(1);
+      expect(heard[0]).toMatchObject({
+        playerId: 'p-test',
+        alert: {
+          alert: 'sub',
+          linked: false,
+          words: "blueheron_tv is entered among the show's subscribers. Link your Twitch at panterasbox.com and the realm will know your name.",
+        },
+      });
+      vi.restoreAllMocks();
     });
   });
 
