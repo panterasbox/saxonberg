@@ -135,6 +135,13 @@ test.describe('the broadcast — the walk', () => {
         test.info().annotations.push({ type: 'skipped', description: 'RODNEY_URL is not set: the crawl, the goal panel, the community panel and the alerts were not walked' });
       }
 
+      // The founder's follower read, and a follower from before the show — the
+      // baseline read at go-live, so nobody's news. Staged before `rodney live`
+      // because the founder's grant persists: on a re-run the baseline is taken
+      // at go-live, and a follower staged later would read as new.
+      const old = `bwold${tag}`;
+      await stage('test-twitch', { op: 'followers', channel: FOUNDER_TWITCH, grant: linkedTwitchId('founder'), followers: [{ id: `e2e:${old}`, login: old, name: old }] });
+
       // 1 — Starting Soon, then chapter 1 named for the first item.
       await runCommand(f, 'rodney start in 1m');
       await runCommand(f, 'rodney live');
@@ -239,9 +246,6 @@ test.describe('the broadcast — the walk', () => {
         expect(words, 'the character, never the platform login').not.toContain(fanLogin);
         await expect(live.getByTestId('alert-stage')).toHaveCount(0, { timeout: 30_000 });
       }
-      const old = `bwold${tag}`;
-      await stage('test-twitch', { op: 'followers', channel: FOUNDER_TWITCH, grant: linkedTwitchId('founder'), followers: [{ id: `e2e:${old}`, login: old, name: old }] });
-      await f.waitForTimeout(8_000); // the baseline read (the existing follower is nobody's news)
       const followers = ['a', 'b', 'c'].map((n) => `bwfol${n}${tag}`);
       await stage('test-twitch', { op: 'followers', channel: FOUNDER_TWITCH, followers: followers.map((n) => ({ id: `e2e:${n}`, login: n, name: n })) });
       if (live) {
