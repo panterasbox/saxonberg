@@ -191,6 +191,12 @@ may alter or erase it alone"*; integrity rests on construction, never on a keepe
   file: whoever may restore is **named by the Archive statute** (governance.md's line: an office is a position some law
   points at; staff is one nothing points at), because a restore alters the record, which is the pen itself. Whether
   the legislature confirms the appointment is a separate dial for later.
+- **The jury pool is tenure, never "the founder"** (Court Act 1.1; the owner: *"it has nothing to do with being a
+  founder, it has to do with tenure"*). Tenure is **account days**: the time since the account was created, so it
+  survives the nightly wipe and a fresh character doesn't reset it. **The jury tenure (`court.juryTenure`, Court Act
+  S.1) starts as "as old as the oldest account"**, which grows with that account, so no one else can reach it; player
+  #1 is the only juror by the rule itself (*"no one can be as old as my character is … that's what makes the founder
+  the only juror"*). **The legislature lowers it to a number of days when it's ready**, probably step by step.
 
 ## 3. A fresh start with carry-over: close the books, open new ones
 
