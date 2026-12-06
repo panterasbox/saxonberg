@@ -45,7 +45,7 @@ describe('a hiring decision against a player whose competence is private', () =>
     await rememberDisciplines([{ key: 'mixology', name: 'mixology' }]);
     const applicant = player('a');
     const stranger = player('s');
-    applicant.setSetting('privacy.competence', 'private', applicant);
+    TestHarnessApi.actAs(applicant, () => applicant.setSetting('privacy.competence', 'private', applicant));
     const shop = makeStuffAtPath(() => new OrganizationRow(), '/stuff/idea/Business/privacy-shop');
     shop.positions = [
       { key: 'hand', label: 'mixing', wageRate: 0, requires: { discipline: 'mixology', band: 'competent' } },

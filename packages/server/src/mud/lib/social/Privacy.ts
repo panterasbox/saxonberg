@@ -35,6 +35,7 @@ import { Stuff } from '../stuff/Stuff';
 import { MixinApi } from '../../api/mixin';
 import { PlayerApi } from '../../api/player';
 import { ExecutionContextApi } from '../../api/execution-context';
+import { SecurityError } from '../security/errors';
 
 /** The four kinds of data a person decides the audience of. */
 export type PrivacyKind = 'history' | 'competence' | 'standing' | 'renown';
@@ -112,6 +113,8 @@ function audienceSetting(kind: PrivacyKind, fallback: string, what: string): Set
       `contacts), \`private\` (only you) or \`list:<name>\` (the people on ` +
       `that contact list).`,
     validator: audienceCheck,
+    // The person's own choice: only they (or the system) write it (D91).
+    private: true,
   };
 }
 
@@ -157,6 +160,7 @@ export function PrivacyMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public privacyChoices(): ActDone<PrivacyChoices, ActRefusal<'privacy-guest'>> {
+      this.assertActingSelf('privacyChoices');
       if (this.isGuestBody()) return { ok: false, reason: 'privacy-guest' };
       return {
         ok: true,
@@ -171,6 +175,7 @@ export function PrivacyMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public choosePrivacy(kind: PrivacyChoiceKind, value: string): ActDone<PrivacyChosen, PrivacyRefusal> {
+      this.assertActingSelf('choosePrivacy');
       if (this.isGuestBody()) return { ok: false, reason: 'privacy-guest' };
       const self = this as unknown as Stuff;
       let chosen: PrivacyChosen;
@@ -200,6 +205,23 @@ export function PrivacyMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       self.setSetting(KEY_OF[kind], value, self);
       return { ok: true, facts: chosen };
+    }
+
+    /**
+     * ⭐ A person's choices are theirs (D91): whoever is acting — the
+     * execution context, never a parameter — must be this person, or the
+     * system. A typed throw: only code asks for someone else's.
+     */
+    private assertActingSelf(act: string): void {
+      if (ExecutionContextApi.actingSystem() !== null) return;
+      const actor = ExecutionContextApi.getActor();
+      const self = this as unknown as Stuff;
+      const own = self.getIdentityPath();
+      if (actor instanceof Stuff && (actor === self || (own !== null && actor.getIdentityPath() === own))) return;
+      throw new SecurityError(`PrivacyMixin.${act}: only the person, acting, reads or makes their choices`, {
+        methodName: act,
+        policyName: 'ActingSelf',
+      });
     }
 
     /** The stored (or default) value of a kind's setting. */

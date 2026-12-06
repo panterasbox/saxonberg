@@ -60,7 +60,7 @@ describe('showsTo — kind × value × reader', () => {
         const stranger = player('s');
         a.addContact(entry('c', 'work'));
         a.addContact(entry('m', 'friends'));
-        a.setSetting(`privacy.${kind}`, value, a);
+        TestHarnessApi.actAs(a, () => a.setSetting(`privacy.${kind}`, value, a));
         expect(TestHarnessApi.actAs(a, () => a.showsTo(kind))).toBe(want.self);
         expect(TestHarnessApi.actAs(contact, () => a.showsTo(kind))).toBe(want.contact);
         expect(TestHarnessApi.actAs(member, () => a.showsTo(kind))).toBe(want.member);
@@ -83,13 +83,13 @@ describe('privacy and settings — one write', () => {
   it('`choosePrivacy` writes the setting `settings set` writes, and lists it back', () => {
     const a = player('a');
     a.addContact(entry('c', 'employers'));
-    expect(a.choosePrivacy('competence', 'list:employers')).toEqual({
+    expect(TestHarnessApi.actAs(a, () => a.choosePrivacy('competence', 'list:employers'))).toEqual({
       ok: true,
       facts: { kind: 'competence', audience: 'list', list: 'employers' },
     });
     expect(a.getSetting('privacy.competence')).toBe('list:employers');
-    a.setSetting('privacy.history', 'public', a);
-    const listed = a.privacyChoices();
+    TestHarnessApi.actAs(a, () => a.setSetting('privacy.history', 'public', a));
+    const listed = TestHarnessApi.actAs(a, () => a.privacyChoices());
     expect(listed.ok && listed.facts).toEqual({
       history: 'public',
       competence: 'list:employers',
@@ -101,14 +101,14 @@ describe('privacy and settings — one write', () => {
 
   it('`status` sets the shipped privacy.showStatus, its two values unchanged', () => {
     const a = player('a');
-    expect(a.choosePrivacy('status', 'contacts+')).toMatchObject({ ok: true, facts: { audience: 'contacts' } });
+    expect(TestHarnessApi.actAs(a, () => a.choosePrivacy('status', 'contacts+'))).toMatchObject({ ok: true, facts: { audience: 'contacts' } });
     expect(a.getSetting('privacy.showStatus')).toBe('contacts+');
-    expect(a.choosePrivacy('status', 'private')).toMatchObject({ ok: false, reason: 'privacy-not-a-value' });
+    expect(TestHarnessApi.actAs(a, () => a.choosePrivacy('status', 'private'))).toMatchObject({ ok: false, reason: 'privacy-not-a-value' });
   });
 
   it('a list that does not exist is refused, and nothing is written', () => {
     const a = player('a');
-    expect(a.choosePrivacy('competence', 'list:rivals')).toEqual({
+    expect(TestHarnessApi.actAs(a, () => a.choosePrivacy('competence', 'list:rivals'))).toEqual({
       ok: false,
       reason: 'privacy-no-such-list',
       facts: { list: 'rivals' },
@@ -118,8 +118,8 @@ describe('privacy and settings — one write', () => {
 
   it('a value that is none of the words is refused by both doors', () => {
     const a = player('a');
-    expect(a.choosePrivacy('history', 'everyone')).toMatchObject({ ok: false, reason: 'privacy-not-a-value' });
-    expect(() => a.setSetting('privacy.history', 'everyone', a)).toThrow(/public \| contacts \| private/);
+    expect(TestHarnessApi.actAs(a, () => a.choosePrivacy('history', 'everyone'))).toMatchObject({ ok: false, reason: 'privacy-not-a-value' });
+    expect(() => TestHarnessApi.actAs(a, () => a.setSetting('privacy.history', 'everyone', a))).toThrow(/public \| contacts \| private/);
   });
 });
 
@@ -133,7 +133,7 @@ describe('the reads ask their subject', () => {
     });
     await expect(TestHarnessApi.actAs(a, () => a.chronicleEntries())).resolves.toEqual([]);
     await expect(asSystem(() => a.chronicleEntries())).resolves.toEqual([]);
-    a.setSetting('privacy.history', 'public', a);
+    TestHarnessApi.actAs(a, () => a.setSetting('privacy.history', 'public', a));
     await expect(TestHarnessApi.actAs(s, () => a.chronicleEntries())).resolves.toEqual([]);
   });
 
@@ -141,7 +141,7 @@ describe('the reads ask their subject', () => {
     const a = player('a');
     const s = player('s');
     expect(() => TestHarnessApi.actAs(s, () => a.competenceDigestCached())).not.toThrow();
-    a.setSetting('privacy.competence', 'private', a);
+    TestHarnessApi.actAs(a, () => a.setSetting('privacy.competence', 'private', a));
     expect(() => TestHarnessApi.actAs(s, () => a.competenceDigestCached())).toThrow(
       expect.objectContaining({ reason: 'competence-kept-private' }),
     );
@@ -159,7 +159,7 @@ describe('the reads ask their subject', () => {
 
   it('an authored character is public and never asked', async () => {
     const dave = makeStuffAtPath(() => new Person(), '/test/agent/dave');
-    dave.setSetting('privacy.history', 'private', dave);
+    TestHarnessApi.actAs(dave, () => dave.setSetting('privacy.history', 'private', dave));
     const s = player('s');
     await expect(TestHarnessApi.actAs(s, () => dave.chronicleEntries())).resolves.toEqual([]);
     expect(() => TestHarnessApi.actAs(s, () => AccessApi.requireShown('/test/agent/dave', 'standing'))).not.toThrow();
@@ -188,9 +188,38 @@ describe('keepsContact', () => {
     const c = player('c');
     const s = player('s');
     a.addContact(entry('c', 'friends'));
-    expect(a.keepsContact(c)).toBe(true);
-    expect(a.keepsContact(c, 'friends')).toBe(true);
-    expect(a.keepsContact(c, 'work')).toBe(false);
-    expect(a.keepsContact(s)).toBe(false);
+    expect(TestHarnessApi.actAs(a, () => a.keepsContact(c))).toBe(true);
+    expect(TestHarnessApi.actAs(a, () => a.keepsContact(c, 'friends'))).toBe(true);
+    expect(TestHarnessApi.actAs(a, () => a.keepsContact(c, 'work'))).toBe(false);
+    expect(TestHarnessApi.actAs(a, () => a.keepsContact(s))).toBe(false);
+  });
+
+  it("⭐ is a probe of a private list: another person may not ask it; the system may (D93)", () => {
+    const a = player('a');
+    const c = player('c');
+    a.addContact(entry('c', 'friends'));
+    expect(() => TestHarnessApi.actAs(c, () => a.keepsContact(c, 'friends'))).toThrow(/denied keepsContact/);
+    expect(() => a.keepsContact(c)).toThrow(/denied keepsContact/);
+    expect(asSystem(() => a.keepsContact(c))).toBe(true);
+    // Their own privacy read still asks it, as a self-call.
+    TestHarnessApi.actAs(a, () => a.setSetting('privacy.history', 'contacts', a));
+    expect(TestHarnessApi.actAs(c, () => a.showsTo('history'))).toBe(true);
+  });
+});
+
+describe('choices are the person\'s own (D91)', () => {
+  it('another person acting cannot list or make them — nor write the setting, whatever actor they pass', () => {
+    const a = player('a');
+    const s = player('s');
+    expect(() => TestHarnessApi.actAs(s, () => a.privacyChoices())).toThrow(/only the person/);
+    expect(() => TestHarnessApi.actAs(s, () => a.choosePrivacy('standing', 'public'))).toThrow(/only the person/);
+    expect(() => TestHarnessApi.actAs(s, () => a.setSetting('privacy.standing', 'public', a))).toThrow(
+      /only its host, acting/,
+    );
+    expect(() => TestHarnessApi.actAs(s, () => a.setSetting('privacy.showStatus', 'contacts+', a))).toThrow(
+      /only its host, acting/,
+    );
+    expect(TestHarnessApi.actAs(s, () => a.showsTo('standing'))).toBe(false);
+    expect(TestHarnessApi.actAs(a, () => a.choosePrivacy('standing', 'public'))).toMatchObject({ ok: true });
   });
 });

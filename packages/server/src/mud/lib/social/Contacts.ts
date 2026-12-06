@@ -38,6 +38,10 @@ import { RelatingMixin, type HeldRelation, type RelatedSet } from '../relation/R
 import { StuffApi } from '../../api/stuff';
 import { PlayerApi } from '../../api/player';
 import type { Stuff } from '../stuff/Stuff';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { ProxyApi } from '../../api/proxy';
 import { Group } from './Group';
 import type { GroupChangeHandle } from './GroupProvider';
 
@@ -154,8 +158,22 @@ export const BLOCKED_LIST = 'blocked';
 /** Lists that stand even with nobody on them. */
 const RESERVED_LISTS: ReadonlySet<string> = new Set(['friends', 'foes', IGNORED_LIST, BLOCKED_LIST]);
 
+/**
+ * Who may ask whether a person keeps someone as a contact (D93): the person
+ * (a self-call, or acting), the system, and the profile reads.
+ */
+const KeepsContactCallers = SecurityPolicies.AnyOf(
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.FromModule('/platform/idea/api/ProfileLogic'),
+  SecurityPolicies.Custom((_caller, target) => {
+    if (ExecutionContextApi.actingSystem() !== null) return true;
+    const actor = ExecutionContextApi.getActor();
+    return actor !== null && target !== null && ProxyApi.identityOf(actor) === ProxyApi.identityOf(target);
+  }, 'ActingSelf'),
+);
+
 export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
-  return class ContactsMixin extends RelatingMixin(Base) implements Contacts {
+  class ContactsMixin extends RelatingMixin(Base) implements Contacts {
     static _mixinName = 'ContactsMixin';
 
     /**
@@ -281,6 +299,12 @@ export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
       return this.lists(BLOCKED_LIST, sender);
     }
 
+    /**
+     * ⭐ Gated (privacy-holes D93): a probe of a private list. The person
+     * themselves (a self-call — their own privacy read — or acting), the
+     * system, and the profile reads that word a status or a list label.
+     */
+    @CallSecurity(KeepsContactCallers)
     public keepsContact(person: Stuff, label?: string): boolean {
       const entries = label === undefined ? this._contacts : this.contactsByLabel(label);
       if (entries.length === 0) return false;
@@ -423,7 +447,8 @@ export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       return super.groupRefOf(name, asker);
     }
-  };
+  }
+  return ContactsMixin;
 }
 
 /** The player-avatar identity family a contact's `playerId` keys under (D17). */
