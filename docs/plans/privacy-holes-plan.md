@@ -1023,6 +1023,90 @@ not declare, so `ReasonCatalogue.parse` refused it and **the platform pack faile
 failed its reconcile (`Template not found: /platform/idea/WikiRegistry`). Found by `PackLogic.test.ts`'s real-pack
 install (not load). The column is padded with `append` + `slice` under a `.size` test, rendering identically.
 
+### The independent audit at /finalize (D89–D103)
+
+**D89 — `/home` is nobody's to set, and nothing above a home governs it** (audit 1, CRITICAL). The `/home` root's title
+holder could `title readers /home public` (or `private --allow X`) and open every home — the nearest setting above
+`/home/<key>` applied and its `allow` was honored. `setReaders` now refuses `/home` as it refuses `/` (`title-not-held`),
+and, as defense in depth, `readersOf` ignores any setting filed above `/home/<key>` for a path at or under that home, so
+a stale row cannot open homes either.
+
+**D90 — Every function eval hands the world runs as the script; the vm is still not a wall** (audit 2). `sandboxedArg`
+deep-copies what the code built and wraps every function reachable from it — in arrays, nested at any depth (refused past
+8), under non-enumerable and symbol keys, on a prototype the code wrote, behind a getter (read at wrap time, inside the
+script's frame), in a Map or Set, and a thenable (re-resolved as a host promise so its `then` runs in the script's
+frame). A Stuff (a `ProxyApi` proxy) and the run's facades pass as themselves; an engine object passes unless it carries
+a function compiled in the sandbox (refused); the sandbox binds no `Proxy`; one wrapper per function per run (`on`/`off`
+symmetry). ⚠ **Not done: the execution-context eval mark** the brief preferred. A mark inherited by every frame cannot
+tell the engine's own calls made on eval's behalf (an Api reading `PersistApi` legitimately) from the code's, so the
+caller-identity check stays the mechanism and the wrapper is what makes it hold. ⚠⚠ **Residual, recorded in
+`EvalScript`'s header:** every host function bound into the sandbox has the host's `Function` as its constructor, so
+`EventApi.constructor.constructor('return process')()` reaches the host — Node `vm`'s documented weakness (verified
+2026-12-06). Eval stays a wizard's verb (`requiresWizard`) and `isolated-vm` is what closes it. ⚠ Also seen, not fixed:
+a wrapped closure invoked from an emitter's context runs with the EMITTER as the actor (enter-sandbox pushes the
+script's frame but keeps whoever is acting), so a listener eval registered acts as whoever fires the event — the fix is
+to carry the registering actor's continuation into the wrapper (a frame-mutator, so an Api-tier seam).
+
+**D91 — A person's privacy choices are written and read by that person, from context** (audit 3). `choosePrivacy` and
+`privacyChoices` throw `SecurityError` unless the person (or the system) is acting. A `private: true` setting's write
+checks the acting person (`ExecutionContextApi.getActor()`) as well as the `actor` parameter, and the five `privacy.*`
+keys (`history`, `competence`, `standing`, `renown`, `showStatus`) are now `private: true`. ⚠ Perceivable side effect:
+`settings describe privacy.<kind>` now prints `private: yes`. Legit callers (the `settings set` controller, `privacy`,
+`Avatar`'s teach-once write) all write their own setting with the host acting.
+
+**D92 — A secret ballot carries no time; a sealed vote's ids carry no cast order** (audit 4). `Ballot.toDocument` drops
+`createdAt`/`updatedAt` from every row but a public ballot (the smallest honest mechanism: the row decides by its own
+shape). At close a secret, changeable vote's answers are re-inserted as `{ vote, answer }` in a shuffled order under
+fresh ids, inserted first and the slip rows deleted after — a crash between leaves both, and a second seal sees sealed
+rows standing and only deletes. `ballots.yaml`'s stated limits name the open-vote id order and that crash window.
+
+**D93 — `keepsContact` is gated** (audit 5): a self-call (the person's own privacy read), the person acting, the system,
+or `ProfileLogic` (a status word, a list label).
+
+**D94 — `callUp` offers only what the acting reader may read** (audit 6). It already asserted `reader === actor`
+(`requireActor`); every release and home paper it would offer now passes `AccessApi.mayRead` as well.
+
+**D95 — A working band is read only of someone the reader is deciding on** (audit 7). The organization leg's `where`:
+the system deciding, the person themselves acting (they apply, they tick a job), a seat-holder there, a `Hire` row
+waiting there, or anyone its proprietor (`hasProprietor`) is appointing. The tariff leg: only a hand on the active
+roster of the house that posts it (`house().getOrganizationPath()` against `getActiveEmployments()`).
+
+**D96 — A paper's append never floors a failed read** (audit 8). The `asWorld` closure returns only the prior lines; a
+paper not yet filed reads as none (`read` answers null) and any other failure is thrown instead of rewriting the paper
+without its history.
+
+**D97 — Another person's home is held by "its member"** (audit 9; **changes D44's holding position**, still P16 —
+reported to the owner, not decided by them). `title readers /home/<key>` asked by anyone but the member reads
+*"private — its member (the default for a home)"*: naming the person mapped a home key to a name. The member still
+reads *you*; a player holding title elsewhere is still named.
+
+**D98 — Standing reads its renown input as the world** (audit 10). `privacy.standing` and `privacy.renown` are separate
+choices; `standingOfImpl` reads the renown scalar inside `AccessApi.asWorld('standing', …)`. `lint:world-reads`
+11 → 12, the caller audit in the gate.
+
+**D99 — A screening failure's diagnostic names no home and no document** (audit 11). Diagnostics are broadcast on the
+event bus and listed on the global channel; the row now carries the failure's kind (`err.name`) and the stack below
+its message line — not the key, the path, or the error's message.
+
+**D100 — The casts the build moved became narrowings** (audit 12). `instanceof Weapon` at both `getExercises` sites;
+`users[0]?._id` (typed on `Document`) at the four `_id` casts; `Sanction.seatOrganization()` for the seat's
+organization. `lint:duck-typing` 449 → 448, re-pinned.
+
+**D101 — `PersistApi.keyedDigest` is the vote logic's alone** (audit 13): `FromModule(VoteLogic)` — a digest under the
+server's secret pairs an account with an open slip.
+
+**D102 — `Persona.recordFor(viewer)` became `chronicleRecord()`** (audit 14): the gate read the context already; `self`
+now does too.
+
+**D103 — The readers help names the business's own path** (coordinator item 15). The general store's room
+(`/world/terminus/general-store`) is the town's title (`holder: { group: terminus }`), so `…/general-store/papers` would
+be held by the town; the examples now name `/world/terminus/general-store/business/papers`, which `holderAt` resolves to
+the store. ⚠ **The requirements' transcript (§ readers) still uses `…/general-store/papers`** and expects *"the general
+store's proprietor and staff"* — the same false example; not edited here (the requirements are the owner's). And
+**D86 is closed**: `privacy-list`'s footer escapes `&lt;…&gt;`, with a test of the rendered line. ⚠ Seen, not fixed:
+other rows write a raw `<word>` outside backticks (`document-kind-undeclared`, `calendar-no-holder`,
+`moderation-needs-node`, `moderation-no-such-line`, `moderation-mode-needs-kind`) and may lose those words the same way.
+
 ---
 
 ## ⭐⭐ Host placement

@@ -20,7 +20,7 @@
  * per-static gates allow and nothing more — but the moat that keeps
  * `process` / `require` / `globalThis` out of the code's own scope.
  *
- * ⚠⚠ **The moat is not a wall (privacy-holes D89).** Every host function
+ * ⚠⚠ **The moat is not a wall (privacy-holes D90).** Every host function
  * the sandbox binds (a facade static, a method on `self`) has this realm's
  * `Function` as its constructor, and `Function('return process')()` from
  * there reaches the host — the documented weakness of Node's `vm`. So the
@@ -110,7 +110,7 @@ function apiName(cls: object): string {
 
 /**
  * ⭐⭐ **A closure the code hands to an Api still runs as the script**
- * (privacy-holes W0b, D89). An Api may call a closure later from its OWN
+ * (privacy-holes W0b, D90). An Api may call a closure later from its OWN
  * root (`ScheduleApi.schedule`, `WorldClockApi.after`, an event listener,
  * `SandboxApi.runGoverned`) or now from its own frame (`outsideCloneTree`);
  * either way the code inside would have that Api — or nobody — as its
@@ -333,7 +333,7 @@ function buildSandbox(receiver: Stuff, run: EvalRun): Record<string, unknown> {
     if (name) sandbox[name] = facadeOf(cls, run);
   }
   sandbox.console = console;
-  // ⭐ No `Proxy` (D89): an object that lies about its keys or prototype
+  // ⭐ No `Proxy` (D90): an object that lies about its keys or prototype
   // could hand the world a function `sandboxedArg` never saw.
   sandbox.Proxy = undefined;
   // The eval'd script's `this` binding — the `--on` target (or the

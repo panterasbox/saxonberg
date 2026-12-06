@@ -266,13 +266,13 @@ describe('W0b — a closure eval hands to an Api still runs as the script', () =
       (o: { filter: () => unknown }) => () => o.filter(),
     ],
     ['in a Map', `new Map([['filter', ${body}]])`, (o: Map<string, () => unknown>) => o.get('filter')!],
-  ])('a function %s is refused too (D89)', async (_shape, opts, dig) => {
+  ])('a function %s is refused too (D90)', async (_shape, opts, dig) => {
     stageDig(dig as never);
     const seen = await evalAndSettle(`EventApi.on('w0b.probe', () => {}, ${opts}); 1`);
     expect(seen[0]).toMatch(/denied PersistApi\.find/);
   });
 
-  it('a getter cannot swap a function in after it is handed over — the Api holds a copy (D89)', async () => {
+  it('a getter cannot swap a function in after it is handed over — the Api holds a copy (D90)', async () => {
     let held: { filter: () => unknown } | null = null;
     vi.spyOn(EventApi, 'on').mockImplementation(((_n: string, _l: unknown, opts: { filter: () => unknown }) => {
       held = opts;
@@ -284,12 +284,12 @@ describe('W0b — a closure eval hands to an Api still runs as the script', () =
     expect(from(BankingApi, () => held!.filter())).toBe(false);
   });
 
-  it('the code has no Proxy to lie with (D89)', async () => {
+  it('the code has no Proxy to lie with (D90)', async () => {
     const seen = await evalAndSettle(`self.seen.push(typeof Proxy); 1`);
     expect(seen).toEqual(['undefined']);
   });
 
-  it('one wrapper per function, so a listener handed to on is the one handed to off (D89)', async () => {
+  it('one wrapper per function, so a listener handed to on is the one handed to off (D90)', async () => {
     const got: unknown[] = [];
     vi.spyOn(EventApi, 'on').mockImplementation(((_n: string, l: unknown) => {
       got.push(l);
@@ -299,7 +299,7 @@ describe('W0b — a closure eval hands to an Api still runs as the script', () =
     expect(got[0]).toBe(got[1]);
   });
 
-  it("a thenable reaches the Api as a host promise whose then runs as the script (D89)", async () => {
+  it("a thenable reaches the Api as a host promise whose then runs as the script (D90)", async () => {
     let awaited: Promise<unknown> | null = null;
     vi.spyOn(EventApi, 'on').mockImplementation(((_n: string, _l: unknown, p: Promise<unknown>) => {
       awaited = from(BankingApi, async () => p);
