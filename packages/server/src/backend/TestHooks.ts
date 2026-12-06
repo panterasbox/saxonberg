@@ -104,6 +104,8 @@ import type { Stuff } from '../mud/lib/stuff/Stuff';
 import { ContainmentApi } from '../mud/api/containment';
 import { ContractApi } from '../mud/api/contract';
 import type { IssueNoteResult } from '../mud/api/contract';
+import { VoteApi } from '../mud/api/vote';
+import type { VoteSecrecy } from '../mud/lib/vote/Vote';
 import { TRAUMA_BEHAVIOR } from '../mud/platform/idea/Condition';
 import { Quantity } from '../mud/lib/quantity';
 import { TemplatePaths } from '../mud/lib/paths';
@@ -878,6 +880,40 @@ export class TestHooks {
       if (!avatar) throw new Error(`no resident character named '${handle}'`);
       return ContractApi.issueNote(avatar.getIdentityPath() ?? '');
     }, { acting: { system: 'test-harness' } });
+  }
+
+  /**
+   * ⭐ TEST-ONLY: open a poll in a named secrecy mode, asked by the named
+   * character acting (its opener, so its `poll end` closes it) — the
+   * privacy-holes drive's staging of the modes no command offers yet.
+   * `VoteApi.askForTest` is a `@TestOnly` static, which `eval` (rightly)
+   * never binds; this is the harness's door to it. Its number.
+   */
+  public static async askVoteForTest(
+    handle: string,
+    question: string,
+    answers: readonly string[],
+    secrecy: VoteSecrecy,
+  ): Promise<{ vote: number }> {
+    TestHooks.#assertTestMode('askVoteForTest');
+    const avatar = PlayerApi.findAvatarByName(handle);
+    if (!avatar) throw new Error(`no resident character named '${handle}'`);
+    return ExecutionContextApi.runRoot(avatar, 'askVoteForTest', async () => {
+      ExecutionContextApi.tagActingAuthor(avatar);
+      return { vote: await VoteApi.askForTest(question, answers, secrecy) };
+    }, { acting: { actor: avatar } });
+  }
+
+  /**
+   * ⭐ TEST-ONLY: every row the ballot store holds for one vote, exactly as
+   * stored (`VoteApi.storedBallotsForTest`) — the drive's read that each
+   * secrecy mode keeps its promise where it is stored. Read as the harness.
+   */
+  public static async storedBallotsForTest(vote: number): Promise<{ rows: Record<string, unknown>[] }> {
+    TestHooks.#assertTestMode('storedBallotsForTest');
+    return ExecutionContextApi.runRoot(TestHooks, 'storedBallotsForTest', async () => ({
+      rows: await VoteApi.storedBallotsForTest(vote),
+    }), { acting: { system: 'test-harness' } });
   }
 
   /**

@@ -72,6 +72,8 @@ import {
   restartWorld,
   arrive,
   forceDocument,
+  askVoteForTest,
+  storedBallotsForTest,
   advanceWorldClock,
   SERVER_URL,
   BANK,
@@ -119,6 +121,8 @@ const squash = (t: string): string =>
   plain(t)
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_m, d: string) => String.fromCodePoint(Number(d)))
+    .replace(/&#x([0-9a-f]+);/gi, (_m, h: string) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&amp;/g, '&')
@@ -197,20 +201,23 @@ async function cmsSave(s: Session, path: string, body: string): Promise<{ status
   return { status: res.status, json: (await res.json()) as Record<string, unknown> };
 }
 
-/** A vote's stored rows, as the test world's seam reads them (W's eval). */
+/**
+ * A vote's stored rows, as the test world's seam reads them — through the
+ * harness's door (`/auth/test-ballots`): `VoteApi.storedBallotsForTest` is
+ * `@TestOnly`, and eval never binds a seam.
+ */
 async function storedBallots(vote: number): Promise<Record<string, unknown>[]> {
-  const read = await evalRead(w, `VoteApi.storedBallotsForTest(${vote})`);
-  const rows = answered(read, `the stored ballots of vote ${vote}`);
-  expect(Array.isArray(rows), read.line).toBe(true);
-  return rows as Record<string, unknown>[];
+  const rows = await storedBallotsForTest(vote);
+  expect(Array.isArray(rows), JSON.stringify(rows)).toBe(true);
+  return rows;
 }
 
-/** Open a vote in a named secrecy mode (the staging seam; no command offers a mode). */
+/** Open a vote in a named secrecy mode, asked by W (the staging seam; no command offers a mode). */
 async function askInMode(question: string, secrecy: 'public' | 'secret-final' | 'secret-changeable'): Promise<number> {
-  const read = await evalRead(w, `VoteApi.askForTest(${JSON.stringify(question)}, ['yes', 'no'], '${secrecy}')`);
-  const n = answered(read, `askForTest ${secrecy}`);
-  expect(typeof n, read.line).toBe('number');
-  return n as number;
+  const n = await askVoteForTest(w.handle, question, ['yes', 'no'], secrecy);
+  expect(typeof n).toBe('number');
+  expect(n).toBeGreaterThan(0);
+  return n;
 }
 
 /** How many queue rows K reads that are a host-filter flag about A's home. */
@@ -376,7 +383,7 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
     // The testbed bank's teller is authored (no player): public, and unasked.
     const authored = await say(b, 'chronicle teller');
     expectOk(authored.r);
-    expect(authored.text, authored.text).toMatch(/Nothing is written down about the teller|Prologue|Deeds/i);
+    expect(authored.text, authored.text).toMatch(/Nothing is written down about (the|a) teller|Prologue|Deeds/i);
     expect(authored.text).not.toMatch(/keeps their history private/);
     note('3 green: A\'s history refused, A\'s competence and the teller\'s chronicle read');
   }, 120_000);
@@ -716,7 +723,10 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
     expectOk(list.r);
     expect(list.text, list.text).toMatch(/papers/);
     expect((await say(b, `cat ${aNote}`)).text, 'B is not the Constabulary').toContain(`You hold no title over ${aNote}, and it is not public.`);
-    expect((await say(founder, `cat ${aNote}`)).text, 'nor the executive').toContain(`You hold no title over ${aNote}, and it is not public.`);
+    // ⚠ Not the founder here: the founder is ex officio High Constable, and
+    // an inspection opens the home to the Constabulary — its constables and
+    // its head (plan D12, D61). C holds no seat there.
+    expect((await say(c, `cat ${aNote}`)).text, 'nor a member outside the Constabulary').toContain(`You hold no title over ${aNote}, and it is not public.`);
 
     // A is told: the entry and the contest line.
     await a.listen(1_000).catch(() => '');
@@ -741,6 +751,9 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
 
     // After: refused again.
     expect((await say(k, `cat ${aNote}`)).text, 'K after the lift').toContain(`You hold no title over ${aNote}, and it is not public.`);
+    // ⭐ And the `/home` root's holder is refused again with it: what admitted
+    // the founder was the inspection, never the root's title.
+    expect((await say(founder, `cat ${aNote}`)).text, 'the executive after the lift').toContain(`You hold no title over ${aNote}, and it is not public.`);
     note(`12 green: executive and K refused; entry ${firstInspection}: K read by cat and ls, A told, the log anonymous; lifted, K refused`);
   }, 180_000);
 

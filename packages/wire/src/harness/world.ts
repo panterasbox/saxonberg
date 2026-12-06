@@ -655,6 +655,29 @@ export async function forceDocument(path: string, kind: string, data: Record<str
   if (!res.ok) throw new Error(`forceDocument('${path}') failed (${res.status}): ${await res.text()}`);
 }
 
+/**
+ * ⭐ Open a poll in a named secrecy mode, asked by `handle` (its opener, so
+ * that character's `poll end` closes it) — the staging of the modes no
+ * command offers yet (privacy-holes). Its number.
+ */
+export async function askVoteForTest(
+  handle: string,
+  question: string,
+  answers: string[],
+  secrecy: 'public' | 'secret-final' | 'secret-changeable',
+): Promise<number> {
+  const res = await postTestRoute('/auth/test-vote', { handle, question, answers, secrecy });
+  if (!res.ok) throw new Error(`askVoteForTest(${secrecy}) failed (${res.status}): ${await res.text()}`);
+  return ((await res.json()) as { vote: number }).vote;
+}
+
+/** ⭐ Every row the ballot store holds for `vote`, exactly as stored (privacy-holes). */
+export async function storedBallotsForTest(vote: number): Promise<Record<string, unknown>[]> {
+  const res = await postTestRoute('/auth/test-ballots', { vote });
+  if (!res.ok) throw new Error(`storedBallotsForTest(${vote}) failed (${res.status}): ${await res.text()}`);
+  return ((await res.json()) as { rows: Record<string, unknown>[] }).rows;
+}
+
 /* ──────────────────────── a ship ──────────────────────── */
 
 /** Where a staged ship is put: a sea's node by path, or a citation on a frame. */
