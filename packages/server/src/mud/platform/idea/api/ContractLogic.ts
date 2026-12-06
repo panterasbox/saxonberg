@@ -1184,21 +1184,19 @@ async function fileInstrument(record: ContractRecord, appended: string[] = []): 
 
 /** Append a dated line to an instrument's papers. */
 async function appendToPapers(record: ContractRecord, line: string): Promise<void> {
-  const history: string[] = [];
-  const first = record.holder ?? record.issuer;
   const leaf = record.kind === "note" && record.issuer.kind === "player" ? "arrival-note" : record.contractId;
   // ⭐ The machine reads the paper it is appending to (privacy-holes W1): an
   // append lands inside ANOTHER party's command (a lender discharging, a
-  // wage landing), and a refused read would silently drop the history. What
-  // leaves the closure is only the prior lines, written straight back.
-  const existing = await AccessApi.asWorld('papers', () =>
-    DocumentApi.read(paperPathFor(record.issuer, record.contractId, leaf)),
-  ).catch(() => null);
-  const prior = (existing?.data as { history?: unknown } | undefined)?.history;
-  if (Array.isArray(prior)) history.push(...prior.filter((x): x is string => typeof x === "string"));
-  void first;
-  history.push(line);
-  await fileInstrument(record, history);
+  // wage landing), and a refused read would silently drop the history. Only
+  // the prior lines leave the closure (D96); a paper not yet filed reads as
+  // none (`read` answers null), and any other failure is thrown — never
+  // floored to "no history" and the paper rewritten without it.
+  const prior = await AccessApi.asWorld('papers', async () => {
+    const existing = await DocumentApi.read(paperPathFor(record.issuer, record.contractId, leaf));
+    const lines = (existing?.data as { history?: unknown } | undefined)?.history;
+    return Array.isArray(lines) ? lines.filter((x): x is string => typeof x === "string") : [];
+  });
+  await fileInstrument(record, [...prior, line]);
 }
 
 /**

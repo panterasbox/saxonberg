@@ -261,6 +261,20 @@ describe("the Arrival Note and the standing facility", () => {
     expect(String((paper?.data as { history?: string[] }).history?.[0])).toMatch(/Discharged: the first wage was earned/);
   });
 
+  it("⭐ a paper that cannot be read is never rewritten without its history — the failure is thrown (D96)", async () => {
+    const newbie = makeStuffAtPath(() => new Hands(), NEWCOMER);
+    const issued = await as(newbie, () => ContractApi.issueNote(NEWCOMER));
+    if (!issued.ok) throw new Error("no note");
+    const before = await as(newbie, () => DocumentApi.read("/home/newbie/papers/arrival-note"));
+    vi.spyOn(DocumentApi, "read").mockRejectedValue(new Error("the store is down"));
+    const saved = vi.spyOn(DocumentApi, "saveInstrument");
+    await expect(as(newbie, () => ContractApi.onWageLanded(NEWCOMER))).rejects.toThrow(/the store is down/);
+    expect(saved).not.toHaveBeenCalled();
+    vi.mocked(DocumentApi.read).mockRestore();
+    const after = await as(newbie, () => DocumentApi.read("/home/newbie/papers/arrival-note"));
+    expect(after?.data).toEqual(before?.data);
+  });
+
   it("the lazy discharge: past the Schedule's game-days active, the note is forgiven on any read", async () => {
     const newbie = makeStuffAtPath(() => new Hands(), NEWCOMER);
     const issued = await as(newbie, () => ContractApi.issueNote(NEWCOMER));
