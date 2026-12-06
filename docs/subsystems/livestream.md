@@ -402,6 +402,9 @@ the alert with a warning (D29). ⚠ `playAlert` reads its preset through a
 module-private read, never `this.alertPreset` — that member is gated to
 `StreamApi`, and the logic calling its own gated sibling is refused (D41).
 
+⚠ Every support event enters through `StreamApi.dispatchSupport`, the Twitch follower diff included: the poll runs
+under a `ScheduleApi` root, and only the logic's own frame may ask the filter (D42).
+
 **The log's recording times** (D39): the opening chapter is recorded at
 `rodney start`, usually before Rodney has reported the recording; the first
 fresh report naming one gives every chapter without a recording time that

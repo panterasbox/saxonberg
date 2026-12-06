@@ -583,6 +583,17 @@ walk over a body's home moves; the census is the four overridden transitions (`B
   supporter's chat allowance, so eight gifts asking the same name tripped its repeat rule and dropped five (and spent
   the gifter's own chat allowance). `offerAlert` (D29) folded away — the in-game sources raise directly.
 
+- **D42 — (drive 2) the Twitch follows enter through `StreamApi.dispatchSupport`, the readers' own intake.** The
+  follower diff runs inside the numbers poll, under a `ScheduleApi` root where the logic's frame is absent, and it
+  called `deliverSupport` directly: the first follow's name asked of `ModerationApi.admitExternal` was refused by the
+  filter's gate, the rejection floated out of `void pushNumbers(…)`, and the world died of an unhandled rejection mid-
+  drive (step 11 onward). The poll now hands each follow to `StreamApi.dispatchSupport` (as the block's own comment
+  always said), and both `pushNumbers` calls catch and name a failure.
+- **D43 — (drive 2) a wire world flushes reactions.** `ReactionRegistry` skipped arming its flush when
+  `NODE_ENV === 'test'`, and a wire world inherits that from the vitest that boots it — so no reaction delta ever left
+  a wire world, and the reaction signal (step 6) could not fire. The guard is now `SecurityApi.isTestRunner()` (the
+  documented "a runner is here" check); unit tests are unchanged.
+
 ## Host placement
 
 | item | host | what it claims of the other hosts | yes-share |
