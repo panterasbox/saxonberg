@@ -237,7 +237,7 @@ suite('broadcast-ready — the blocking drive (wire)', () => {
 
     deck.send('look');
     const refusedLook = await deck.await((e) => e.type === 'control-result');
-    expect(refusedLook).toMatchObject({ ok: false, reason: 'stream-only' });
+    expect(refusedLook).toMatchObject({ ok: false, reason: 'rodney-only' });
 
     let since = deck.heard.length;
     deck.send('rodney token');
