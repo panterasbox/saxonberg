@@ -148,6 +148,23 @@ schedule any more (VIII.2), so "amendable by nobody" is gone either way.
 4. A lease is a time-limited use right apart from title; keys are minted at sale, lease and provision and re-keyed on release. A buyer whose leased homes are below condition 0.5 may not buy or lease another. ⚖ — `grantUse`; residence `Ascent.ts`
 5. Chattel: ownership is a row in a gated registry with a never-reused id; a good's owner is its stamp, else the covering parcel's holder, else its author; a made good belongs to the owner of its inputs (or of the vessel's contents); stacks of more than one bear no title; a bound title never moves; every transfer records its basis; holding another's good is custody, not ownership. — `ChattelRegistry`, `ChattelLogic.ownerOf`
 
+### Decided for the Title Act — the lounge and the bar (owner, 2026-12-06)
+
+Today both sit in one extent, `/world/lounge`, titled to the `lounge` group by the lounge pack (the bar's business is
+`/world/lounge/idea/business`). The Title Act subdivides it:
+
+- **The lounge → the Prime Minister's seat.** State property, a public place: public moderation (notice, the clause,
+  an appeal, equal access, open records). ⭐ **The lounge alone is the backstop** newcomers can count on (it was
+  "the lounge and Dave's Bar"); the one hard buffer.
+- **Dave's Bar → the founder's Compact character.** Private property, the founder's *"personal Monticello"* to keep
+  after standing the polity up (owner): full private latitude, house rules, the right to exclude. Transferred
+  **before ratification, openly, in the chain of title**, so the members ratify knowing it.
+- **The backstop for the bar's title** (owner: *"you need a backstop if I'm not a character in this domain"* —
+  design for every instance): the bar is a subdivision whose parent is the lounge, so a holder who does not exist
+  in an instance, or who escheats, passes the title **up the title tree to the lounge's holder, the PM's seat** —
+  the escheat rule that already ships (§ H.3). ⚠ Gap to build: a pack title claim naming a person absent from the
+  instance must fall to the parent parcel's holder rather than fail or vanish.
+
 ## J. Commerce (→ Commerce Act)
 
 1. A gig's reward is held in escrow at posting, or the gig is not posted; only engine-verifiable conditions (delivery, supply, clean) may be escrowed; you may not claim your own gig; an exclusive claim lapses after 48 game-hours; payment only on request after the engine verifies; a breach returns escrow and permanently names the claimant. ⚖ — `ContractLogic`, `Condition.validate`
