@@ -103,3 +103,34 @@
 - **Gaps the census found, marked in `state`:** a worker cannot read what they are owed; a member cannot read back
   their named beneficiary; wizard makings and unmakings leave no record; any account can cast on a jury poll.
 - **All six contradictions above fixed.**
+
+---
+
+# Round 4 — the five instruments written since round 3 (2026-12-06)
+
+| Instrument | Verdict | The reader's single most important fix |
+|---|---|---|
+| Treasury and Credit Act | mostly | put the Governor and the Arrival Note's lender in Article 0 (pen, record, readers); state one payment order (tax, wages, loan share, arrears) |
+| Record Act | mostly | define "the record" as an enumerated list (frames, deeds, each measurement) with keeper, key (account or character), retention, reader and reset disposition |
+| Standing Act | mostly | name each source record (participation, renown, engagement) — who writes it, on what acts, who reads it — and state renown as a formula over esteem and notoriety |
+| Harm Act | mostly | make 1.1 an institution: the holder declares the place's rule with the title pen from the 0.2 menu, with a default; the executive keeps it; anyone reads it before acting |
+| Interpretation Act (Art. 5) | mostly | define "record" and "reader" (does the executive count? the subject?), and require a structured per-record readers declaration a lint can check |
+
+## The pattern
+
+The same shape as round 2: the new acts state rules well and their **source records** thinly. Every reader asked
+who writes the underlying record and who reads it — and the Interpretation Act, which now governs readers, never
+defines "record" or "reader", so Article 5 is a principle until it does.
+
+## Real contradictions found
+
+- **Record 0.2 vs 2.1/2.2** — "no one else reads [the record]" against deeds, competence, standing and renown shown to
+  others: the private record and the published measurements are not told apart.
+- **Record 2.1 vs 2.2** — deeds hidden by default, yet shown on the card to anyone who recognizes the member (the code
+  requires both; the text does not say so).
+- **Treasury 5.1 vs 4.2 vs 1.1** — wages "before anything else", a loan share off every inflow, tax before creditors:
+  no single order.
+- **Standing 1.1 vs 1.3** — renown can be negative (max(0, renown)) but esteem and notoriety are kept apart and
+  notoriety "counts toward nothing": the formula for renown is missing.
+- **Standing 2.1** — consumer standing is per character, the vote per account: which character's counts is unstated.
+- **Harm 2.1** — only a lethality mismatch is resolved; a stop-condition mismatch is not.
