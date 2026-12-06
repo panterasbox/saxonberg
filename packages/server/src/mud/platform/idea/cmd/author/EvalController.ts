@@ -23,10 +23,12 @@
  */
 
 import { CommandController } from '../../../../lib/command/CommandController';
-import type {
-  CommandContext,
-  CommandModel,
+import {
+  CommandApi,
+  type CommandContext,
+  type CommandModel,
   } from '../../../../api/command';
+import { Refusal } from '../../../../lib/errors';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
@@ -42,6 +44,7 @@ import { AccessApi } from '../../../../api/access';
 import { ZoneApi } from '../../../../api/zone';
 import { ProvenanceApi } from '../../../../api/provenance';
 import { MudlogApi } from '../../../../api/mudlog';
+import { MixinApi } from '../../../../api/mixin';
 
 interface EvalModel extends CommandModel {
   expr?: string;
@@ -150,6 +153,8 @@ export default class EvalController extends CommandController<EvalModel> {
       ok: boolean;
       value: unknown;
       late: readonly EvalLateError[];
+      /** The world said no: told by its reason row's line (D11). */
+      refusal?: Refusal;
     }> = [];
     // ⭐ The budget is the giver's own session setting, read out here.
     const setting = Number(ShellApi.resolveSetting<number>(giver, 'eval.timeoutMs'));
@@ -189,6 +194,7 @@ export default class EvalController extends CommandController<EvalModel> {
             ok: false,
             value: (err as Error | null)?.message ?? String(err),
             late: [],
+            ...(err instanceof Refusal ? { refusal: err } : {}),
           });
         }
       }
@@ -204,11 +210,22 @@ export default class EvalController extends CommandController<EvalModel> {
     // — inside a wire root even `this._formatResult(...)` is a denied
     // cross-boundary dispatch. Nothing but the player's code runs in
     // there.
+    // ⭐ A refusal is told as its row's line (privacy-holes D11) — the
+    // words a player reads anywhere else — worded out here, in the
+    // giver's own context. A code no row words keeps its code on the line.
+    const worded: Array<string | null> = [];
+    for (const r of results) {
+      const w = r.refusal ? await CommandApi.wordReason(r.refusal.reason, r.refusal.facts) : null;
+      worded.push(w ? w.line.toString(MixinApi.isSensor(giver) ? giver : undefined) : null);
+    }
     results.forEach((r, i) => {
       const name = names[i] ?? '?';
+      const told = worded[i] ?? null;
       const line = r.ok
         ? `${name}: ${this._formatResult(r.value)}`
-        : `${name}: error: ${String(r.value)}`;
+        : told !== null
+          ? `${name}: ${told}`
+          : `${name}: error: ${String(r.value)}`;
       // ⭐ A rejection the code dropped is reported, never lost.
       const late = r.late.map(
         (l) => `\n${name}: late: ${l.api}.${l.name} — ${l.message}`,

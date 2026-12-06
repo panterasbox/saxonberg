@@ -19,10 +19,13 @@
  * pen it holds (`StreamApi.programGate`). A seat that names its show is a
  * later build (G2), and one more leg there.
  *
- * ⭐ **The ballot stores the voter; secrecy is the projection's** (D29): a
- * ballot is keyed by the account (`account:<userId>`); on a secret vote no
- * static, return value or log line names a voter. Closed by an act, a vote
- * keeps only its totals — its ballots are counted and deleted.
+ * ⭐ **Each secrecy mode is stored honestly** (privacy-holes D9): a vote is
+ * `public`, `secret-changeable` (every vote the game asks today) or
+ * `secret-final`, and its ballots are stored so that the store itself keeps
+ * the promise — a changeable ballot under a keyed slip (random once
+ * closed), a final vote's voters apart from its answers. On a secret vote
+ * no static, return value or log line names a voter. Closed by an act, a
+ * vote's totals are written and its ballots kept in the mode's closed form.
  *
  * Statics take numbers and words: the asker or voter is the execution
  * context's actor (`lint:object-verbs`). The call-shape types keep the
@@ -37,9 +40,10 @@ import { fileURLToPath } from 'url';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { SecurityApi } from './security';
-import { CallSecurity } from '../lib/security/decorators';
+import { CallSecurity, TestOnly } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { Refusal } from '../lib/errors';
+import type { VoteSecrecy } from '../lib/vote/Vote';
 import { VoteLogic } from '../platform/idea/api/VoteLogic';
 import type { StreamPoll } from '@saxonberg/types';
 
@@ -141,7 +145,8 @@ export class VoteApi {
   }
 
   /**
-   * End an ordinary poll: its totals are recorded and its ballots deleted.
+   * End an ordinary poll: its totals are recorded and its ballots sealed in
+   * the vote's secrecy mode and kept.
    * Only who asked it ends it; a vote that is about something is its
    * owner's (a jury's is the court's).
    */
@@ -169,6 +174,26 @@ export class VoteApi {
   @CallSecurity(FromCourt)
   public static totalsOf(vote: number): Promise<PollTotals | null> {
     return logic().totalsOf(vote);
+  }
+
+  /**
+   * ⭐ Open an ordinary poll in a named secrecy mode, asked as the acting
+   * body (who may then `poll end` it): the test world's staging of the
+   * modes no command offers yet (privacy-holes N13). Its number.
+   */
+  @TestOnly('No command opens a vote by mode yet; a poll is asked with `poll ask`, and is secret and changeable.')
+  public static askForTest(question: string, answers: readonly string[], secrecy: VoteSecrecy): Promise<number> {
+    return logic().askForTest(question, answers, secrecy);
+  }
+
+  /**
+   * ⭐ Every row the ballot store holds for vote `vote`, exactly as stored —
+   * the drive's read that each mode keeps its promise where it is stored
+   * (privacy-holes N13).
+   */
+  @TestOnly('Nothing in the game reads a ballot row; `poll <#>` reads a vote and its totals.')
+  public static storedBallotsForTest(vote: number): Promise<Record<string, unknown>[]> {
+    return logic().storedBallotsForTest(vote);
   }
 }
 

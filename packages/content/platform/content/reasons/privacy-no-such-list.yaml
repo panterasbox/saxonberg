@@ -1,0 +1,5 @@
+# `privacy <kind> list:<name>` naming a list you do not keep (privacy-holes
+# D8): the setting would show your data to nobody while saying otherwise.
+facts:
+  list: text
+says: "You have no contact list called \"{{ list }}\"."

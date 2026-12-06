@@ -17,8 +17,9 @@
  * (scaffold). Adapted, recorded in the plan's drive record:
  * - 13 (guest): the harness has no guest login; the guest's line is
  *   unit-proved (`Avatar.loadout.test.ts`) and walked in the browser.
- * - 5's three legs are read with a founder `eval` (no player holds the
- *   publisher's, the Exchange's or the maker's account).
+ * - 5's three legs are read with the BUYER's own `eval`, off the buyer's
+ *   outgoing sale rows (privacy-holes D57: the founder's eval of other
+ *   parties' ledgers is refused now; every leg of a sale is the buyer's row).
  *
  * ⚠ Every checkpoint asserts the SENTENCE, never only "not refused" (B2).
  *
@@ -39,7 +40,6 @@ import {
   fundedAccount,
   PLAZA,
   BANK,
-  TESTBED,
 } from '../src/harness';
 
 declareFile({
@@ -81,19 +81,39 @@ async function idOf(s: Session, word: string): Promise<string> {
   return id!;
 }
 
-/** As the founder (a wizard seated on `parcel`'s committee), read one expression inside that parcel. */
-async function founderEval(expr: string, parcel: string = TESTBED): Promise<string> {
-  const gov = await Session.open('founder', { startLocation: PLAZA, wizard: true, committees: [parcel] });
+/**
+ * As the BUYER, read one expression with their own `eval` (privacy-holes
+ * D57): a person's ledger answers only its owner and the system, so the
+ * founder's eval that read it here is refused now, as the rule says. A second
+ * socket on the buyer's character carries the wizard axis for the one read
+ * (no committee, no title — the eval runs in the buyer's own circle, which
+ * reads the ledger as it stands) and closes again; the buyer's own session
+ * is untouched, as `fundedAccount`'s second socket leaves it.
+ */
+async function buyerEval(handle: string, expr: string): Promise<string> {
+  const me = await Session.open(handle, { startLocation: BANK, wizard: true });
   try {
-    await gov.drainProse();
-    const r = await gov.cmd(`eval --parcel ${parcel} return (async () => 'EXV[' + (${expr}) + ']EXV')()`);
+    await me.drainProse();
+    const r = await me.cmd(`eval return (async () => 'EXV[' + (${expr}) + ']EXV')()`);
     const m = /EXV\[([\s\S]*?)\]EXV/.exec(await r.said());
     if (!m) throw new Error(`eval returned no EXV[…]: ${JSON.stringify((await r.said()).slice(0, 400))}`);
     return m[1]!;
   } finally {
-    gov.close();
+    me.close();
   }
 }
+
+/**
+ * The buyer's own outgoing rows of an app sale (memo `app: …`), as an
+ * expression over `e` (the row) and `id` (the buyer's account) — read off the
+ * buyer's ledger alone. ⭐ Every leg of a sale is the BUYER's row: `settle`
+ * posts the payee's leg and each split (the Exchange's cut, the makers'
+ * royalty, the creditors' riders) from the buyer's routing account in one
+ * transaction, so nobody else's books need opening to see them.
+ */
+const SALE_ROWS =
+  `(await Promise.all((await BankingApi.accountIdsOf(self.getIdentityPath())).map(async (id) => ` +
+  `(await BankingApi.entriesFor(id)).filter((e) => e.fromAccount === id && String(e.memo).startsWith('app: '))))).flat()`;
 
 /**
  * What the buyer's sales paid to the PUBLISHER'S CREDITORS, in minor units:
@@ -102,27 +122,27 @@ async function founderEval(expr: string, parcel: string = TESTBED): Promise<stri
  * nets less than its leg. Read off the buyer's own outgoing rows — the
  * `repayment`/`interest` riders on a sale's memo.
  */
-async function creditorsPaidBy(buyerStuffId: string): Promise<number> {
+async function creditorsPaidBy(buyer: string): Promise<number> {
   return Number(
-    await founderEval(
-      `(await Promise.all((await BankingApi.accountIdsOf(StuffApi.findById('${buyerStuffId}').getIdentityPath())).map(async (id) => ` +
-        `(await BankingApi.entriesFor(id)).filter((e) => e.fromAccount === id && String(e.memo).startsWith('app: ') ` +
-        `&& ['repayment', 'interest'].includes(e.category)).reduce((n, e) => n + e.amount, 0)))).reduce((a, b) => a + b, 0)`,
+    await buyerEval(
+      buyer,
+      `${SALE_ROWS}.filter((e) => ['repayment', 'interest'].includes(e.category)).reduce((n, e) => n + e.amount, 0)`,
     ),
   );
 }
 
-/** The three legs of a sale: the publisher's, the Exchange's and Hollis's treasury, in minor units. */
-async function legs(): Promise<{ publisher: number; exchange: number; maker: number }> {
-  // ⭐ By owner key, off the ledger alone — an eval is bound to the parcel it
-  // names, and a business's or a corpo's accounts touch nothing in the world.
-  // Only the SALES' legs (memo `app: …`): the publisher also pays wages.
-  const held = (owner: string): string =>
-    `(await Promise.all((await BankingApi.accountIdsOf('${owner}')).map(async (id) => ` +
-    `(await BankingApi.entriesFor(id)).filter((e) => e.toAccount === id && String(e.memo).startsWith('app: '))` +
-    `.reduce((n, e) => n + e.amount, 0)))).reduce((a, b) => a + b, 0)`;
+/**
+ * The three legs of the buyer's sales: to the publisher, to the Exchange and
+ * to Hollis's treasury, in minor units — each of the buyer's sale rows
+ * summed by whose account it went to (the account lookup names an owner,
+ * never what the account holds). Only the SALES' legs: the publisher's wages
+ * are not the buyer's rows.
+ */
+async function legs(buyer: string): Promise<{ publisher: number; exchange: number; maker: number }> {
+  const to = (owner: string): string =>
+    `(await Promise.all(rows.map(async (e) => ((await BankingApi.ownerKeyOf(e.toAccount)) === '${owner}' ? e.amount : 0)))).reduce((a, b) => a + b, 0)`;
   const [publisher, exchange, makerBal] = (
-    await founderEval(`[${held(PUBLISHER)}, ${held(EXCHANGE)}, ${held('corpo:hollis')}].join(',')`)
+    await buyerEval(buyer, `await (async () => { const rows = ${SALE_ROWS}; return [${to(PUBLISHER)}, ${to(EXCHANGE)}, ${to('corpo:hollis')}].join(','); })()`)
   )
     .split(',')
     .map(Number);
@@ -223,9 +243,8 @@ suite('the Exchange — scaffold', () => {
     await fundedAccount(A.handle, 100, 'wire: the Exchange — a funded buyer');
     A.close();
     A = await Session.open(A.handle, { startLocation: BANK });
-    const before = await legs();
-    const aId = await idOf(A, 'me');
-    const ridersBefore = await creditorsPaidBy(aId);
+    const before = await legs(A.handle);
+    const ridersBefore = await creditorsPaidBy(A.handle);
     expect(await balanceOf(A)).toBe(100);
     // Declining moves no money.
     expect(await confirming(A, 'apps install testbed-notes', 'no')).toMatch(/You don't buy .*Nothing was charged/);
@@ -235,10 +254,10 @@ suite('the Exchange — scaffold', () => {
     expect(bought).toMatch(/Buy (testbed-)?notes for 10z, yours to keep\?/i);
     expect(bought).toMatch(/You buy Notes for 10z/);
     expect(await balanceOf(A)).toBe(90);
-    const after = await legs();
+    const after = await legs(A.handle);
     // ⭐ The publisher's 8: its own leg plus what its creditors took of it
     // in the same settlement (the testbed works carries an opening loan).
-    const riders = (await creditorsPaidBy(aId)) - ridersBefore;
+    const riders = (await creditorsPaidBy(A.handle)) - ridersBefore;
     console.log('5 legs: publisher', after.publisher - before.publisher, '· its creditors', riders);
     expect(after.publisher - before.publisher + riders, "the publisher's 8, its creditors' share included").toBe(8);
     expect(after.exchange - before.exchange, 'the Exchange').toBe(1);
@@ -254,7 +273,7 @@ suite('the Exchange — scaffold', () => {
   }, 300_000);
 
   it('6 · a subscription lapses when it can\'t renew, and `apps install` renews it', async () => {
-    const before = await legs();
+    const before = await legs(A.handle);
     expect(await say(A, 'apps install testbed-plus --yes')).toMatch(/You subscribe to Plus for 10z/);
     expect(await balanceOf(A)).toBe(80);
     // Empty the account into B's (opened here), then stage the term's end.
@@ -271,7 +290,7 @@ suite('the Exchange — scaffold', () => {
     // Fund it, and `apps install` is the renewal: one settle, the royalty paid again.
     await fundedAccount(A.handle, 20, 'wire: the Exchange — renewal');
     expect(await say(A, 'apps install testbed-plus --yes')).toMatch(/You renew Plus for 10z/);
-    const after = await legs();
+    const after = await legs(A.handle);
     expect(after.maker - before.maker, 'royalty twice: the purchase and the renewal').toBe(2);
     expect(await say(A, 'power')).not.toMatch(/lapsed/);
   }, 300_000);

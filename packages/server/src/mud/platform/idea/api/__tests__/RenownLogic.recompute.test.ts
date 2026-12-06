@@ -17,6 +17,7 @@
  */
 
 import "../../../../../test-bootstrap";
+import { asSystem } from '../../../../lib/security/__tests__/test-setup';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { RenownApi } from '../../../../api/renown';
 import { SoulApi } from '../../../../api/soul';
@@ -120,9 +121,9 @@ afterEach(() => {
 describe('RenownLogic.recompute', () => {
   it('AC#2 materializes a signed standing renownOf returns', async () => {
     await RenownApi.append({ subject: S, source: R, signal: { emote: 'cheer' } });
-    expect(RenownApi.renownOf(S)).toBe(0); // not yet recomputed
+    expect(asSystem(() => RenownApi.renownOf(S))).toBe(0); // not yet recomputed
     await RenownApi.recompute({ full: true });
-    expect(RenownApi.renownOf(S)).toBe(1);
+    expect(asSystem(() => RenownApi.renownOf(S))).toBe(1);
   });
 
   it('AC#3 one stream → different standings per scope', async () => {
@@ -139,15 +140,15 @@ describe('RenownLogic.recompute', () => {
       groups: ['managed:g2'],
     });
     await RenownApi.recompute({ full: true });
-    expect(RenownApi.renownOf(S, null)).toBe(0); // +1 + -1, Compact-wide
-    expect(RenownApi.renownOf(S, 'managed:g1')).toBe(1); // esteemed by the guild
-    expect(RenownApi.renownOf(S, 'managed:g2')).toBe(-1); // notorious in g2
+    expect(asSystem(() => RenownApi.renownOf(S, null))).toBe(0); // +1 + -1, Compact-wide
+    expect(asSystem(() => RenownApi.renownOf(S, 'managed:g1'))).toBe(1); // esteemed by the guild
+    expect(asSystem(() => RenownApi.renownOf(S, 'managed:g2'))).toBe(-1); // notorious in g2
   });
 
   it('AC#4 re-valuing the emote re-scores; the log stays byte-identical', async () => {
     await RenownApi.append({ subject: S, source: R, signal: { emote: 'cheer' } });
     await RenownApi.recompute({ full: true });
-    expect(RenownApi.renownOf(S)).toBe(1);
+    expect(asSystem(() => RenownApi.renownOf(S))).toBe(1);
 
     const logBefore = JSON.stringify([...col('renown_events').values()]);
 
@@ -155,7 +156,7 @@ describe('RenownLogic.recompute', () => {
     stubEmotes(emote('cheer', 2), emote('boo', -1));
     await RenownApi.recompute({ full: true });
 
-    expect(RenownApi.renownOf(S)).toBe(2); // re-scored from the same log
+    expect(asSystem(() => RenownApi.renownOf(S))).toBe(2); // re-scored from the same log
     const logAfter = JSON.stringify([...col('renown_events').values()]);
     expect(logAfter).toBe(logBefore); // raw signal retained — log untouched
   });
@@ -164,18 +165,18 @@ describe('RenownLogic.recompute', () => {
     await RenownApi.append({ subject: S, source: R, signal: { emote: 'cheer' }, groups: ['managed:g1'] });
     await RenownApi.append({ subject: S, source: R, signal: { emote: 'cheer' } });
     await RenownApi.recompute({ full: true });
-    const before = RenownApi.renownOf(S);
-    const beforeG1 = RenownApi.renownOf(S, 'managed:g1');
+    const before = asSystem(() => RenownApi.renownOf(S));
+    const beforeG1 = asSystem(() => RenownApi.renownOf(S, 'managed:g1'));
 
     // Drop the materialized aggregate entirely.
     stores.get('renown')?.clear();
     RenownStanding._resetForTesting();
-    expect(RenownApi.renownOf(S)).toBe(0); // gone
+    expect(asSystem(() => RenownApi.renownOf(S))).toBe(0); // gone
 
     // Replay the log.
     await RenownApi.recompute({ full: true });
-    expect(RenownApi.renownOf(S)).toBe(before);
-    expect(RenownApi.renownOf(S, 'managed:g1')).toBe(beforeG1);
+    expect(asSystem(() => RenownApi.renownOf(S))).toBe(before);
+    expect(asSystem(() => RenownApi.renownOf(S, 'managed:g1'))).toBe(beforeG1);
   });
 
   it('reception standing is log-saturated (1st message ≫ 1000th)', async () => {
@@ -190,7 +191,7 @@ describe('RenownLogic.recompute', () => {
     }
     await RenownApi.recompute({ full: true });
     // receptionValence × ln(1 + 10), decay ≈ 0 at age 0.
-    expect(RenownApi.renownOf(S)).toBeCloseTo(0.1 * Math.log(11), 6);
+    expect(asSystem(() => RenownApi.renownOf(S))).toBeCloseTo(0.1 * Math.log(11), 6);
   });
 
   it('reception saturates: 10× the messages is far less than 10× the renown', async () => {
@@ -206,7 +207,7 @@ describe('RenownLogic.recompute', () => {
         });
       }
       await RenownApi.recompute({ full: true });
-      return RenownApi.renownOf(S);
+      return asSystem(() => RenownApi.renownOf(S));
     };
     const one = await renownAfter(1);
     const hundred = await renownAfter(100);

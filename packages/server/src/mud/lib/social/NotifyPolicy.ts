@@ -165,6 +165,8 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
         type: SettingTypes.Enum,
         enumValues: ["anyone", "contacts+"],
         default: "anyone",
+        // The person's own choice (privacy-holes D91).
+        private: true,
         description:
           "Who may see your granular presence status (engaged / idle) on " +
           "`who` / `profile`. `anyone` offers it to strangers; `contacts+` " +

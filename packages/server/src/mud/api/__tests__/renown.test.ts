@@ -18,6 +18,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { RenownApi } from '../renown';
 import { WorldClockApi } from '../worldclock';
 import { PersistenceManager } from '../../../backend/PersistenceManager';
+import { asSystem } from '../../lib/security/__tests__/test-setup';
 
 let store: Map<string, Record<string, unknown>>;
 let idCounter = 0;
@@ -59,7 +60,7 @@ describe('RenownApi append + read', () => {
       source: SOURCE,
       signal: { emote: 'applaud', tags: ['cheer'] },
     });
-    const [ev] = await RenownApi.eventsFor(SUBJECT);
+    const [ev] = await asSystem(() => RenownApi.eventsFor(SUBJECT));
     expect(ev!.subject).toBe(SUBJECT);
     expect(ev!.source).toBe(SOURCE);
     expect(ev!.kind).toBe('reaction');
@@ -71,7 +72,7 @@ describe('RenownApi append + read', () => {
 
   it('honors an explicit `at` over the clock default', async () => {
     await RenownApi.append({ subject: SUBJECT, source: SOURCE, at: 99 });
-    const [ev] = await RenownApi.eventsFor(SUBJECT);
+    const [ev] = await asSystem(() => RenownApi.eventsFor(SUBJECT));
     expect(ev!.at).toBe(99);
   });
 
@@ -82,8 +83,8 @@ describe('RenownApi append + read', () => {
       source: SOURCE,
       locality: '/town',
     });
-    expect(await RenownApi.eventsFor(SUBJECT)).toHaveLength(2);
-    expect(await RenownApi.eventsFor(SUBJECT, null)).toHaveLength(2);
+    expect(await asSystem(() => RenownApi.eventsFor(SUBJECT))).toHaveLength(2);
+    expect(await asSystem(() => RenownApi.eventsFor(SUBJECT, null))).toHaveLength(2);
   });
 
   it('filters by the Group scope axis', async () => {
@@ -93,9 +94,9 @@ describe('RenownApi append + read', () => {
       groups: ['g:guild', 'g:cohort'],
     });
     await RenownApi.append({ subject: SUBJECT, source: SOURCE, groups: ['g:cohort'] });
-    expect(await RenownApi.eventsFor(SUBJECT, 'g:guild')).toHaveLength(1);
-    expect(await RenownApi.eventsFor(SUBJECT, 'g:cohort')).toHaveLength(2);
-    expect(await RenownApi.eventsFor(SUBJECT, 'g:none')).toHaveLength(0);
+    expect(await asSystem(() => RenownApi.eventsFor(SUBJECT, 'g:guild'))).toHaveLength(1);
+    expect(await asSystem(() => RenownApi.eventsFor(SUBJECT, 'g:cohort'))).toHaveLength(2);
+    expect(await asSystem(() => RenownApi.eventsFor(SUBJECT, 'g:none'))).toHaveLength(0);
   });
 
   it('filters by locality, matching exact and nested prefixes', async () => {
@@ -106,17 +107,17 @@ describe('RenownApi append + read', () => {
     });
     await RenownApi.append({ subject: SUBJECT, source: SOURCE, locality: '/city' });
     // '/city' contains the exact '/city' and the nested '/city/market'.
-    expect(await RenownApi.eventsFor(SUBJECT, '/city')).toHaveLength(2);
+    expect(await asSystem(() => RenownApi.eventsFor(SUBJECT, '/city'))).toHaveLength(2);
     // '/city/market' matches only itself, not the parent.
-    expect(await RenownApi.eventsFor(SUBJECT, '/city/market')).toHaveLength(1);
+    expect(await asSystem(() => RenownApi.eventsFor(SUBJECT, '/city/market'))).toHaveLength(1);
     // a sibling prefix matches neither (no false prefix on '/city2').
-    expect(await RenownApi.eventsFor(SUBJECT, '/city2')).toHaveLength(0);
+    expect(await asSystem(() => RenownApi.eventsFor(SUBJECT, '/city2'))).toHaveLength(0);
   });
 
   it('no-ops when disconnected', async () => {
     vi.spyOn(PersistenceManager.get(), 'isConnected').mockReturnValue(false);
     await RenownApi.append({ subject: SUBJECT, source: SOURCE });
     expect(store.size).toBe(0);
-    expect(await RenownApi.eventsFor(SUBJECT)).toEqual([]);
+    expect(await asSystem(() => RenownApi.eventsFor(SUBJECT))).toEqual([]);
   });
 });

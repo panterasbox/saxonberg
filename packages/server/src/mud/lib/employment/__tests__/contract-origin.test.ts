@@ -28,6 +28,7 @@ import type { Stuff } from '../../stuff/Stuff';
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import {
@@ -111,7 +112,7 @@ describe('a gig carries its origin', () => {
     const id = posted.ok ? posted.contractId : '';
     // An NPC posting from its floor gets this right for free — which is
     // the whole reason it is derived rather than required.
-    expect((await ContractApi.contractById(id))?.origin).toBe(FARSIDE);
+    expect((await asSystem(() => ContractApi.contractById(id)))?.origin).toBe(FARSIDE);
   });
 
   it('an explicit origin wins over the poster environment', async () => {
@@ -119,7 +120,7 @@ describe('a gig carries its origin', () => {
       ContractApi.post(spec({ originPath: '/test/pithead' })),
     );
     const id = posted.ok ? posted.contractId : '';
-    expect((await ContractApi.contractById(id))?.origin).toBe(
+    expect((await asSystem(() => ContractApi.contractById(id)))?.origin).toBe(
       '/test/pithead',
     );
   });

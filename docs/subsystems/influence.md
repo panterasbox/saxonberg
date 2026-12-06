@@ -398,3 +398,19 @@ This is the trap that made a correctly-seeded character still read
 `participation` and `producer`. `transcripts` and `disposition_events`
 are the opposite — they derive on read straight from the log, so seeded
 rows are live as soon as the fold runs.
+
+## Who may read it (privacy-holes, 2026-12)
+
+A person's standing answers by their **`privacy.standing`** (`private` by
+default): `ConsumerLogic.standingOf` and `ProducerLogic.standingOf` ask
+`AccessApi.requireShown(subject, 'standing')`, so `InfluenceApi.standingOf`
+/ `bandOf` / `standingForHost` are covered by delegation. ⚠ Consumer
+standing reads `renownOf` inside, so a stranger asking for a public
+standing whose renown is private is refused `renown-kept-private`.
+`standingForAccount` is the account's characters' and the system's only.
+The raw logs (`ConsumerApi`/`ProducerApi`/`RenownApi.eventsFor`) and
+`ConvictionApi.positionsOf` (stakes) are fixed to the subject or the
+system (`standing-not-yours`); the tally and the quorum read each holder's
+weight as the world (`ConvictionLogic.weightOf`, `AccessApi.asWorld`), as
+does the Compact lock (`compactLockOf`). See [access.md § `isReader`](./access.md).
+`6a8386634f..HEAD`.

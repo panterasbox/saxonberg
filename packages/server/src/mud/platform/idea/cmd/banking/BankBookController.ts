@@ -31,7 +31,7 @@ export default class BankBookController extends BankControllerBase {
         for (const l of mine) lines.push(`  ${l.words}`);
       }
     }
-    if (lender && (lender.employs(giver) || (await lender.hasProprietor(giver)))) {
+    if (lender && (await lender.opensBooksTo(giver))) {
       await ContractApi.reconcileLoans(null);
       const held = (await ContractApi.instrumentsOf(lender.getTemplatePath() ?? "")).filter((l) => l.role === "holds");
       lines.push(`${EmploymentApi.organizationLabel(lender)} holds:`);

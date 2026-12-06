@@ -49,7 +49,7 @@ import { NamedMixin } from '@saxonberg/server/mud/lib/description/Named';
 import { Idea } from '@saxonberg/server/mud/lib/stuff/Idea';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
-import { makeStuff, makeStuffAtPath, withRootContext } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath, withRootContext, asSystem } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { PlayerApi } from '@saxonberg/server/mud/api/player';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
@@ -245,7 +245,7 @@ describe('a player shop is a rented market stall', () => {
     const alice = await fundedGiver('/platform/agent/Avatar/alice', 20);
     const aliceAcct = (await BankingApi.primaryAccountIdOf('/platform/agent/Avatar/alice'))!;
     const marketAcct = await EmploymentApi.operatingAccountOf(StuffApi.findByTemplatePath(MARKET_BUSINESS) as never);
-    const before = BankingApi.balanceOf(marketAcct).minor;
+    const before = asSystem(() => BankingApi.balanceOf(marketAcct)).minor;
 
     const c = await stall(alice, 'rent');
     expect(rejections(c)).toEqual([]);
@@ -258,8 +258,8 @@ describe('a player shop is a rented market stall', () => {
     expect(house).toBeTruthy();
     expect((house as never as { getOperatingLocations(): string[] }).getOperatingLocations()).toEqual([ids.counter]);
     expect((house as never as { getAccountPath(): string }).getAccountPath()).toBe(ids.house);
-    expect(BankingApi.balanceOf(aliceAcct).minor).toBe(1500);
-    expect(BankingApi.balanceOf(marketAcct).minor).toBe(before + 500);
+    expect(asSystem(() => BankingApi.balanceOf(aliceAcct)).minor).toBe(1500);
+    expect(asSystem(() => BankingApi.balanceOf(marketAcct)).minor).toBe(before + 500);
     // The house is hers: she buys for it, and the operator at her counter is it.
     expect(await alice.buysFor()).toContain(house);
     expect(EmploymentApi.businessAt(ids.counter)).toBe(house);
@@ -267,7 +267,7 @@ describe('a player shop is a rented market stall', () => {
     const again = await stall(alice, 'rent');
     expect(rejections(again)).toEqual([]);
     expect(StuffApi.findByTemplatePath(ids.counter)).toBe(counter);
-    expect(BankingApi.balanceOf(aliceAcct).minor).toBe(1500);
+    expect(asSystem(() => BankingApi.balanceOf(aliceAcct)).minor).toBe(1500);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 
@@ -422,9 +422,9 @@ describe('a player shop is a rented market stall', () => {
     expect(rejections(await stall(alice, 'rent'))).toEqual([]);
 
     const bobAcct = (await BankingApi.primaryAccountIdOf('/platform/agent/Avatar/bob'))!;
-    const before = BankingApi.balanceOf(bobAcct).minor;
+    const before = asSystem(() => BankingApi.balanceOf(bobAcct)).minor;
     expect(rejections(await stall(bob, 'rent'))).toEqual(['square-full']);
-    expect(BankingApi.balanceOf(bobAcct).minor).toBe(before);
+    expect(asSystem(() => BankingApi.balanceOf(bobAcct)).minor).toBe(before);
     expect(stalls.pitchOf('/platform/agent/Avatar/bob')).toBeNull();
   });
 

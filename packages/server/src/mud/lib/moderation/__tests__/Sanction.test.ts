@@ -33,6 +33,12 @@ function amend(n: number, change: ModerationEventFields['change']): ModerationEv
 }
 
 describe('Sanction', () => {
+  it("names its person seat's organization, and none for an automod's or the court's (D100)", () => {
+    expect(new Sanction(act()).seatOrganization()).toBe('/test/idea/constabulary');
+    expect(new Sanction(act({ seat: { automod: 'host-filter' } })).seatOrganization()).toBeNull();
+    expect(new Sanction(act({ seat: { court: '/compact/court' } })).seatOrganization()).toBeNull();
+  });
+
   it('is active until its end, and lapses on its own', () => {
     const s = new Sanction(act());
     expect(s.isActiveAt(1_000_000)).toBe(true);

@@ -659,15 +659,27 @@ A thin gated forwarding shell over a hot-reloadable logic singleton at
 `/platform/idea/api/document`, the `ScriptLogic`/`CraftingLogic` precedent:
 
 - `DocumentApi.read(path)` → the `StoredDocument` at `path`, or null.
+  ⭐ **Gated** by the path's readers (§ The read gate): a path the actor
+  may not read throws `document-read-denied`, document or no document.
 - `DocumentApi.list(prefix)` → every doc at/under `prefix` (the CMS tree's
   input) — a range over the unique path index, never a collection scan.
+  Refused when `prefix` itself refuses; otherwise only what the actor may
+  read (a private folder inside a public tree contributes nothing).
+- `DocumentApi.foldersUnder(prefix)` — the immediate child folders that
+  hold a non-secret document, as full paths. **Folder names are never
+  private**: `ls /home` names every home while each one's inside follows
+  its readers. A skip-scan over the path index (one `limit 1` query per
+  folder, the cursor jumping past it); refused only when `prefix` is.
 - `DocumentApi.listOfKind(kind)` — every document of a kind (a lazy
   dictionary's warm).
 - `DocumentApi.findByKey(kind, key, q)` — documents of a kind found by one
-  key of their card (above).
+  key of their card (above). Both **skip** what the actor may not read,
+  after the query, so a capped `findByKey` can return fewer than its
+  `limit`; a catalogued kind skips the check entirely.
 - `DocumentApi.kinds()` — the `DocumentKindCatalogue` (every declared
   kind); `DocumentApi.catalogueFor(kind)` — the service a kind declares.
-- `DocumentApi.pagesOf(path)` — any non-secret document as paper (above);
+- `DocumentApi.pagesOf(path)` — any non-secret document as paper (above),
+  gated like `read`;
   `DocumentApi.callUp(reader, word)` — a release or a paper of your own,
   named by the one rule.
 - `DocumentApi.save(path, kind, data)` → find-or-create. **Access-gated**,
@@ -705,6 +717,17 @@ A thin gated forwarding shell over a hot-reloadable logic singleton at
   (`/platform/programs/<name>`, kind `program`, catalogued per-path by
   `ProgramCatalogue`) is `StreamLogic`'s alone, writing `by: 'program'`
   ([livestream.md](./livestream.md)).
+- `DocumentApi.shownOn(display)` — what a screen shows of a document
+  source, read for the person who **showed** it (`Display.shownBy`, stamped
+  at `show`): the read runs as their body when they are in the world, else
+  as nobody (public, or their own home). Gated
+  `AllOf(FromMixin(Display), SelfSubject(0))` — only a screen asks, for
+  itself — so `display.show({ path })` from another's code reads nothing
+  its author could not ([display.md](./display.md)).
+- ⚠⚠ `DocumentApi.saveReaders(path, data)` / `deleteReaders(path)` — the
+  **`readers` transport**: a path's readers setting, filed at
+  `/platform/readers<path>`, gated to `AccessRegistry` alone (§ The read
+  gate).
 - `DocumentApi.mayWrite(actor, path)` — **the gate below, asked without a
   write**: would `save` let this actor write here? (stream arrival: a
   program's pen is `mayWrite` on `<owner>/programs/<name>`, so a player's
@@ -734,6 +757,42 @@ wave 2, D11), with one base case on top:
    `/generic-objects`) is untitled, so the state's group decides; an
    author-minted emote or blueprint lands on the platform's own
    `/emotes/` / `/blueprints/` branch for the same reason.
+
+### ⭐⭐ The read gate — readers (privacy-holes, 2026-12)
+
+Every document read asks **`AccessApi.mayRead(path)`** — the one rule, so a
+command, `cat`/`ls`, the CMS, a script's cached load, a screen, a wizard's
+`eval` and a pack's code all get the same answer. The reader is the
+call's context, never a parameter ([access.md § Readers](./access.md)).
+
+- **Readers are the title holder's setting**, per folder, inherited by
+  everything under it until a deeper folder has its own. Set with `title
+  readers` ([parcel.md](./parcel.md)); stored as one document per folder
+  that has a setting, kind **`readers`**, at `/platform/readers<path>`,
+  data `{ mode, allow[], holder }`. *Why a document:* `documents` survives
+  the nightly wipe and `parcels` does not; a home and a folder have no
+  parcel row; a zone field is editable content. *Why outside the branch*
+  (the berth roll's reason): a branch's own writers include its staff, and
+  only the holder sets readers — so `ls` of the branch never shows it. The
+  kind is filed (a plain `save` is refused) and `/platform/readers/…`
+  itself is always public — who may read a path is not secret.
+- **Defaults:** private at or under `/home/<key>`, public everywhere else;
+  `/home` itself is public. ⭐ **A home is its member's alone** — the
+  `/home` root's holder (the executive) reads nothing inside one by any
+  route.
+- **Read regardless of mode**, both earlier rulings: a **catalogued** kind
+  (its service serves it to the game; a reader-dependent load would poison
+  a global cache) and an **edition** by its exact path (paper is read by
+  possession). The transports keep their own doors (`readMaps`, `callUp`,
+  every `save*`).
+- **Refuse · skip:** `read` and `pagesOf` refuse `document-read-denied`
+  (*"You hold no title over <path>, and it is not public."*); `list`
+  refuses its own prefix and filters the rest; `listOfKind`/`findByKey`
+  skip.
+- **Open edges:** a `readers` document deleted by a plain `delete` (a
+  `/platform` title holder) leaves the registry's trie stale until restart;
+  the CMS asks `mayRead`, which knows no kinds, so a catalogued document in
+  a private branch reads by `cat` and is refused by the CMS.
 
 ### The command-view save
 
@@ -780,7 +839,14 @@ or saves a `StoredDocument`. In order:
    while documents of it that no pack shipped remain;
 7. a `unique` kind's words must name no other document;
 8. the card is derived, the row saved, and the service told to `forget`
-   the path — the edit is live on the next read.
+   the path — the edit is live on the next read;
+9. ⭐ **screening** — a person's own save (`by: 'save'`) at or under
+   `/home/<key>`: every string in the data (bounded depth) is offered to
+   the host's filter, and on a hit `ModerationApi.flagHomeWrite(<key>)`
+   files one flag for the home. **The write is never refused** and its
+   caller learns nothing; the machine's filings (papers, maps) are not
+   screened; a failed flag is a diagnostic with no path, never swallowed.
+   See [moderation.md § Homes](./moderation.md).
 
 The title refusal is a `Refusal` too — `document-access-denied { path }`
 (its `message` keeps the gate's sentence for a REST caller).
@@ -864,8 +930,9 @@ gate (like content). Wired end-to-end: the REST
 
 ## Deferred
 
-The fuller per-`/home/` access model (sharing, grants beyond the
-self-owner), non-script document **creation** via the CMS, and the first
+Delegating **writes** (a second list on the `readers` document), an
+institution reading its own closed books inside a customer's command,
+non-script document **creation** via the CMS, and the first
 non-script runtime consumer (dorm-room customization data, hydrated onto
 a Warren constituent — base-template + customization-document) all land
 later. The substrate is built to accommodate them; scripts, the
@@ -935,3 +1002,12 @@ first kinds to declare `dated: { unit: real-ms }`; `lower-third-panel`
 gained `metric` and `target` for `when: goal`. `test-force-document` now
 writes a declared kind's catalogue card, so a forced `stream-arrival` is
 found by the key range (broadcast D26).
+
+### Readers (privacy-holes, 2026-12)
+
+`6a8386634f..HEAD` on `build/privacy-holes`: every document read gated by
+`AccessApi.mayRead` (the five reads, `foldersUnder`, `shownOn`); the
+`readers` kind and its transport; the home made its member's alone;
+screening in the write funnel. `Store.allClaims` and
+`Company.hydrateFromSource` rethrow a `Refusal` so a closed book says so.
+Decisions cited in code as `privacy-holes Dn`.

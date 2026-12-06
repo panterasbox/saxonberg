@@ -75,8 +75,18 @@ export interface Contacts {
   clearContactLabel(label: string): number;
   renameContactLabel(oldLabel: string, newLabel: string): number;
   allContacts(): readonly ContactEntry[];
+  keepsContact(person: Stuff, label?: string): boolean;
 }
 ```
+
+⭐ **`keepsContact(person, label?)`** (privacy-holes, 2026-12) — *is this
+person in my contacts* (on any list, or on `label`). It names **one
+character**: an avatar entry matches by the identity path's key or the
+`playerId`, never the account's other characters — unlike `ignored` /
+`blocked`, which follow the account so an alt cannot evade. It replaced
+`ProfileLogic`'s module-private copy, and it is what `privacy.<kind>
+contacts` / `list:<name>` read (`PrivacyMixin.showsTo`,
+[shell-environment.md § `privacy.*`](./shell-environment.md)).
 
 `addContact` returns `false` on a duplicate (same `kind` + ref +
 `label`) so the controller can report "already in list" without a
@@ -347,3 +357,10 @@ only ever comes from an identified speaker or a typed name.
 - [social-graph-slate.md](../slates/engine/social-graph-slate.md) — the
   full recognition-family design (notification policy, display
   lensing, recognition state) that contacts is the first slice of.
+
+## History
+
+- **Privacy holes** (`6a8386634f..HEAD`, 2026-12) — `keepsContact`, the
+  one *is this my contact* read; contact lists are now also an audience
+  (`privacy.* list:<name>`). A list must hold someone before `privacy`
+  will name it.

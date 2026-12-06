@@ -25,6 +25,8 @@ import type { CalendarEntryStored } from "../../../lib/calendar/CalendarEntry";
 import type { Business } from "../Business";
 import { RELEASE_DOCUMENT_KIND } from "../../../lib/press/Release";
 import { CommandApi } from "../../../api/command";
+import { ModerationApi } from "../../../api/moderation";
+import { DiagnosticApi } from "../../../api/diagnostics";
 import type { Registrar } from '../../../lib/document/Registrar';
 import type { Berthed } from '../BerthExit';
 import { DocumentKind, type FilingTransport } from '../../../lib/document/DocumentKind';
@@ -139,6 +141,97 @@ async function listImpl(prefix: string): Promise<StoredDocument[]> {
 
 async function listOfKindImpl(kind: string): Promise<StoredDocument[]> {
   return StoredDocument.findByKind(kind);
+}
+
+/* ─────────────────────── the read gate (privacy-holes D3) ─────────────────────── */
+
+/** The kind an edition is filed as — read by its exact path whatever its branch's readers. */
+const EDITION_KIND = 'edition';
+
+/** A path without its trailing slash (the root stays `/`). */
+function barePath(path: string): string {
+  return path.length > 1 ? path.replace(/\/+$/, '') : path;
+}
+
+/**
+ * ⭐ Is `doc` served whatever its branch's readers (D3)? A **catalogued**
+ * kind is — its service serves it to the game, and a reader-dependent load
+ * would poison a global cache — and an **edition read by its exact path**
+ * is (paper.md: access by possession).
+ */
+function readsRegardless(doc: StoredDocument, byExactPath: boolean): boolean {
+  if (kindNamed(doc.getKind())?.servedBy() != null) return true;
+  return byExactPath && doc.getKind() === EDITION_KIND;
+}
+
+/** The refusal a read the reader may not make answers. */
+function readDenied(path: string): Refusal {
+  return new Refusal('document-read-denied', { path });
+}
+
+/** Only the documents whoever is acting may read — a read over many SKIPS the rest. */
+async function onlyReadable(docs: StoredDocument[]): Promise<StoredDocument[]> {
+  const out: StoredDocument[] = [];
+  for (const doc of docs) {
+    if (readsRegardless(doc, false) || (await AccessApi.mayRead(doc.getPath()))) out.push(doc);
+  }
+  return out;
+}
+
+/**
+ * ⭐ The gated `read` (D3): one named document, so a path whoever is acting
+ * may not read REFUSES — whether or not a document is there, so a refusal
+ * never tells what a private branch holds.
+ */
+async function readGated(path: string): Promise<StoredDocument | null> {
+  const doc = await readImpl(path);
+  if (doc !== null && readsRegardless(doc, true)) return doc;
+  if (!(await AccessApi.mayRead(path))) throw readDenied(path);
+  return doc;
+}
+
+/**
+ * The gated `list` (D3): a prefix whose own readers refuse whoever is acting
+ * refuses; otherwise only what they may read (a private folder inside a
+ * public tree contributes nothing).
+ */
+async function listGated(prefix: string): Promise<StoredDocument[]> {
+  if (!(await AccessApi.mayRead(barePath(prefix)))) throw readDenied(barePath(prefix));
+  return onlyReadable(await listImpl(prefix));
+}
+
+/**
+ * ⭐ The immediate child FOLDERS under `prefix` holding a non-secret document
+ * (D3, N5) — folder names are never private, so `ls /home` names every
+ * member's folder while each folder's contents follow its readers. Refused
+ * only when `prefix` itself refuses. A skip-scan over the unique path index:
+ * one indexed query finds the first document of the next folder, and the
+ * cursor jumps past that folder's whole range — never a load of the tree.
+ */
+async function foldersUnderImpl(prefix: string): Promise<string[]> {
+  const bare = barePath(prefix);
+  if (!(await AccessApi.mayRead(bare))) throw readDenied(bare);
+  const under = bare === '/' ? '/' : `${bare}/`;
+  const end = under + PATH_RANGE_END;
+  const escaped = under.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const child = `^${escaped}[^/]+/`;
+  const secret = kinds().declared().filter((k) => k.isSecret()).map((k) => k.getName());
+  const folders: string[] = [];
+  let cursor = under;
+  for (;;) {
+    const [next] = await StoredDocument.find<StoredDocument>(
+      {
+        path: { $gte: cursor, $lt: end, $regex: child },
+        ...(secret.length > 0 ? { kind: { $nin: secret } } : {}),
+      },
+      { sort: { path: 1 }, limit: 1 },
+    );
+    if (next === undefined) break;
+    const folder = under + next.getPath().slice(under.length).split('/')[0]!;
+    folders.push(folder);
+    cursor = `${folder}/${PATH_RANGE_END}`;
+  }
+  return folders;
 }
 
 /**
@@ -387,6 +480,59 @@ async function writeDocument(req: {
   await residentService(kind)?.forget([path]);
   // A declaration is read back at once — every later write asks it.
   if (kind.getName() === DocumentKind.BOOTSTRAP_NAME) await kinds().ensure(path);
+  // ⭐ Screening (D13): a person's own save into a home, after it landed.
+  if (req.by === 'save') await screenHomeWrite(path, data);
+}
+
+/** How deep screening walks a document's data, and how many characters it reads at most (Risk 12). */
+const SCREEN_DEPTH = 8;
+const SCREEN_CHARS = 1_000_000;
+
+/** Every string in `value`, walked to {@link SCREEN_DEPTH} and cut at {@link SCREEN_CHARS} in all. */
+function screenedStrings(value: unknown, depth = 0, out: string[] = [], budget = { left: SCREEN_CHARS }): string[] {
+  if (budget.left <= 0 || depth > SCREEN_DEPTH) return out;
+  if (typeof value === 'string') {
+    out.push(value.slice(0, budget.left));
+    budget.left -= value.length;
+  } else if (Array.isArray(value)) {
+    for (const item of value) screenedStrings(item, depth + 1, out, budget);
+  } else if (value !== null && typeof value === 'object') {
+    for (const item of Object.values(value as Record<string, unknown>)) screenedStrings(item, depth + 1, out, budget);
+  }
+  return out;
+}
+
+/**
+ * ⭐ Screening (privacy-holes D13): a person's save at or under
+ * `/home/<key>` that says one of the host's words files a flag on the home
+ * for moderators. The write has already landed and is NEVER refused — the
+ * filter governs shared spaces; private writing is not policed word by
+ * word. The machine's own filings (papers, maps) are not a person's
+ * writing, so only `by: 'save'` comes here. A flag that cannot be filed is
+ * recorded as a diagnostic, never swallowed (P3), and never loses the
+ * document.
+ */
+async function screenHomeWrite(path: string, data: Record<string, unknown>): Promise<void> {
+  const key = /^\/home\/([^/]+)(?:\/|$)/.exec(path)?.[1];
+  if (key === undefined) return;
+  if (!screenedStrings(data).some((text) => ModerationApi.hostFilterRefusal(text) !== null)) return;
+  try {
+    await ModerationApi.flagHomeWrite(key);
+  } catch (err) {
+    // ⭐ It names neither the home nor the document, nor carries the
+    // error's own message (D99): a diagnostic is broadcast on the event bus
+    // and listed on the global channel, and either would map a home to
+    // what was written there. No path, so it routes to no author — the
+    // member is never told of screening. What is kept is the failure's kind
+    // and where in the code it threw (the stack below its message line).
+    const where = err instanceof Error && err.stack ? err.stack.split('\n').slice(1).join('\n') : null;
+    await DiagnosticApi.record({
+      path: null,
+      severity: 'error',
+      message: `DocumentApi: screening could not flag a home after a save (${err instanceof Error ? err.name : typeof err})`,
+      stack: where,
+    });
+  }
 }
 
 async function saveReleaseImpl(
@@ -922,6 +1068,58 @@ async function saveToRegisterImpl(
   await writeDocument({ kind: kind, path, owner: owner, data: data, by: 'register' });
 }
 
+/** Where every path's readers setting is filed — outside the branch it governs (D2). */
+const READERS_BRANCH = '/platform/readers';
+
+/** The kind a readers setting is filed as. */
+const READERS_KIND = 'readers';
+
+/** A governed path's setting document — `null` for a path that is not a branch. */
+function readersPath(path: string): string | null {
+  const bare = barePath(path);
+  return bare.startsWith('/') && bare.length > 1 ? `${READERS_BRANCH}${bare}` : null;
+}
+
+/**
+ * ⚠⚠ **The readers transport** (privacy-holes D2) — a branch's readers
+ * setting, filed outside the branch (the berth roll's shape: a branch's own
+ * writers include its staff, and only its holder sets who reads it). Rails,
+ * all structural: the Api face admits the access registry alone (which
+ * decides who may set), the path and the kind are pinned, the owner is the
+ * governed path, the fields are taken typed.
+ */
+async function saveReadersImpl(
+  path: string,
+  data: { mode: 'private' | 'public'; allow: string[]; holder?: Record<string, unknown> },
+): Promise<void> {
+  const at = readersPath(path);
+  if (at === null) throw new TypeError(`DocumentApi.saveReaders: '${path}' is not a branch`);
+  if (data.mode !== 'private' && data.mode !== 'public') {
+    throw new TypeError(`DocumentApi.saveReaders: '${String(data.mode)}' is not a mode`);
+  }
+  await writeDocument({
+    kind: READERS_KIND,
+    path: at,
+    owner: barePath(path),
+    data: {
+      mode: data.mode,
+      allow: data.allow.filter((a) => typeof a === 'string' && a !== ''),
+      ...(data.holder !== undefined ? { holder: { ...data.holder } } : {}),
+    },
+    by: 'readers',
+  });
+}
+
+/** Clear a branch's readers setting. Whether one existed. */
+async function deleteReadersImpl(path: string): Promise<boolean> {
+  const at = readersPath(path);
+  if (at === null) throw new TypeError(`DocumentApi.deleteReaders: '${path}' is not a branch`);
+  const doc = await StoredDocument.findByPath(at);
+  if (!doc || doc.getKind() !== READERS_KIND) return false;
+  await doc.delete();
+  return true;
+}
+
 async function saveImpl(
   path: string,
   kind: string,
@@ -1093,7 +1291,9 @@ async function freezeEditionImpl(req: EditionRequest): Promise<string> {
  * standing release whose headline or publisher answers to it (an in-game
  * reader is a member — `members` and `public` both read; the press room's
  * `public` filter is the anonymous web's), else a paper of the reader's own
- * whose title does. Never a search of anyone else's papers.
+ * whose title does. Never a search of anyone else's papers. `reader` is
+ * whoever is acting (the Api face asserts it, `requireActor`), and every
+ * candidate passes the read rule for them (D94).
  */
 /** How many of the newest releases `callUp` searches by word. */
 const CALL_UP_RELEASE_WINDOW = 200;
@@ -1111,11 +1311,15 @@ async function callUpImpl(reader: Stuff, word: string): Promise<{ path: string; 
     .map((d) => Release.fromDocument(d))
     .filter((r) => !r.isRetracted() && Release.publishedByOwner(r))
     .sort((a, b) => b.getPublishedAt() - a.getPublishedAt());
+  // ⭐ Only what whoever is acting may read (D94) — the one read rule,
+  // asked of each candidate, never assumed of a kind or a branch.
+  const readable: Release[] = [];
+  for (const r of releases) if (await AccessApi.mayRead(r.getPath())) readable.push(r);
   const firstOf = <T>(a: NameAnswer<T>): T | null => (a.kind === 'one' ? a.one : a.kind === 'tie' ? a.tie[0]! : null);
   const release = firstOf(
     GrammarApi.nameAmong(
       word,
-      releases.map((r) => ({
+      readable.map((r) => ({
         value: r,
         keywords: [r.getHeadline().toLowerCase(), r.owner.toLowerCase()],
         title: r.getHeadline(),
@@ -1127,10 +1331,32 @@ async function callUpImpl(reader: Stuff, word: string): Promise<{ path: string; 
   if (key === '') return null;
   const mine: Array<{ path: string; title: string }> = [];
   for (const d of await documentsUnder(`/home/${key}/`)) {
+    if (!(await AccessApi.mayRead(d.getPath()))) continue;
     const pages = await pagesOfImpl(d.getPath());
     if (pages !== null) mine.push({ path: d.getPath(), title: pages.title });
   }
   return firstOf(GrammarApi.nameAmong(word, mine.map((m) => ({ value: m, keywords: [m.title.toLowerCase()], title: m.title }))));
+}
+
+/**
+ * ⭐ What a screen shows (D5): `path` read for its SHOWER, fixed at `show` —
+ * public, or the shower's own home, or the shower is in the world (the Api
+ * face runs this as them) and passes the read rule. `null` when there is
+ * nothing to show them: no document, or one the shower may not read.
+ */
+async function shownOnImpl(
+  path: string,
+  shownBy: string | null,
+): Promise<{ doc: StoredDocument; pages: DocumentPages | null } | null> {
+  const doc = await readImpl(path);
+  if (doc === null) return null;
+  const home = ParcelApi.selfHomeOwnerOf(path);
+  const showersOwn =
+    shownBy !== null &&
+    home?.kind === 'player' &&
+    home.templatePath === `/home/${shownBy.split('/').filter(Boolean).pop() ?? ''}`;
+  if (!showersOwn && !readsRegardless(doc, true) && !(await AccessApi.mayRead(path))) return null;
+  return { doc, pages: await pagesOfImpl(path) };
 }
 
 /**
@@ -1162,13 +1388,43 @@ export class DocumentLogic extends ApiLogic {
   /** See {@link DocumentApi.read}. */
   @CallSecurity(DocumentApiCallers)
   public async read(path: string): Promise<StoredDocument | null> {
-    return readImpl(path);
+    return readGated(path);
   }
 
   /** See {@link DocumentApi.list}. */
   @CallSecurity(DocumentApiCallers)
   public async list(prefix: string): Promise<StoredDocument[]> {
-    return listImpl(prefix);
+    return listGated(prefix);
+  }
+
+  /** See {@link DocumentApi.foldersUnder}. */
+  @CallSecurity(DocumentApiCallers)
+  public async foldersUnder(prefix: string): Promise<string[]> {
+    return foldersUnderImpl(prefix);
+  }
+
+  /** See {@link DocumentApi.shownOn}. The face runs this as the shower, when they are here. */
+  @CallSecurity(DocumentApiCallers)
+  public async shownOn(
+    path: string,
+    shownBy: string | null,
+  ): Promise<{ doc: StoredDocument; pages: DocumentPages | null } | null> {
+    return shownOnImpl(path, shownBy);
+  }
+
+  /** See {@link DocumentApi.saveReaders}. Rails in `saveReadersImpl`. */
+  @CallSecurity(DocumentApiCallers)
+  public async saveReaders(
+    path: string,
+    data: { mode: 'private' | 'public'; allow: string[]; holder?: Record<string, unknown> },
+  ): Promise<void> {
+    return saveReadersImpl(path, data);
+  }
+
+  /** See {@link DocumentApi.deleteReaders}. */
+  @CallSecurity(DocumentApiCallers)
+  public async deleteReaders(path: string): Promise<boolean> {
+    return deleteReadersImpl(path);
   }
 
   /** See {@link DocumentApi.catalogueFor}. */
@@ -1180,7 +1436,7 @@ export class DocumentLogic extends ApiLogic {
   /** See {@link DocumentApi.listOfKind}. */
   @CallSecurity(DocumentApiCallers)
   public async listOfKind(kind: string): Promise<StoredDocument[]> {
-    return listOfKindImpl(kind);
+    return onlyReadable(await listOfKindImpl(kind));
   }
 
   /** See {@link DocumentApi.findByKey}. */
@@ -1190,7 +1446,7 @@ export class DocumentLogic extends ApiLogic {
     key: string,
     q: DocumentKeyQuery = {},
   ): Promise<StoredDocument[]> {
-    return findByKeyImpl(kind, key, q);
+    return onlyReadable(await findByKeyImpl(kind, key, q));
   }
 
   /**
@@ -1325,6 +1581,7 @@ export class DocumentLogic extends ApiLogic {
   /** See {@link DocumentApi.pagesOf}. */
   @CallSecurity(DocumentApiCallers)
   public async pagesOf(path: string): Promise<DocumentPages | null> {
+    await readGated(path);
     return pagesOfImpl(path);
   }
 

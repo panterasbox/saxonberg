@@ -1,0 +1,4 @@
+# `privacy <kind> private` (privacy-holes D8).
+facts:
+  kind: text
+says: "Your {{ kind }} can now be seen only by you."

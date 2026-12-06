@@ -69,7 +69,8 @@ export class RenownApi {
    * The raw, scope-filtered log reader — the substrate read. Returns the
    * subject's signal rows within `scope` (default: Compact-wide).
    * Consumers should read the materialized aggregate (`renownOf`); this is
-   * the unscored substrate seam.
+   * the unscored substrate seam. ⚠ Answers only the subject and the
+   * system; anyone else is refused `standing-not-yours` (privacy-holes D6).
    */
   public static async eventsFor(
     subjectId: string,

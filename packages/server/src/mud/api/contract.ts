@@ -227,7 +227,12 @@ export class ContractApi {
     return logic().openGigsFrom(originPath);
   }
 
-  /** One gig's current-state row (lazy expiry applied), or null. */
+  /**
+   * One gig's current-state row (lazy expiry applied), or null. ⚠ Answers
+   * its parties (issuer, claimant, holder — an organization's people for
+   * it) and the system; anyone else is refused `accounts-not-yours`
+   * (privacy-holes D6). So does {@link eventsFor}.
+   */
   public static async contractById(
     contractId: string,
   ): Promise<ContractRecord | null> {
@@ -378,7 +383,12 @@ export class ContractApi {
     return logic().treasuryPaper(currency);
   }
 
-  /** Every open instrument `ownerKey` issues or holds, as readable lines (`wallet`, `house book`, `bank book`). */
+  /**
+   * Every open instrument `ownerKey` issues or holds, as readable lines
+   * (`wallet`, `house book`, `bank book`). ⚠ Answers the owner, an
+   * organization's people, and the system; anyone else is refused
+   * `accounts-not-yours` (privacy-holes D6).
+   */
   public static async instrumentsOf(ownerKey: string): Promise<InstrumentLine[]> {
     return logic().instrumentsOf(ownerKey);
   }

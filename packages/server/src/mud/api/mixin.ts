@@ -272,6 +272,7 @@ import type { Addressable } from '../lib/address/Addressable';
 import type { SkyExposed } from '../lib/biome/SkyExposed';
 import type { Contacts } from '../lib/social/Contacts';
 import type { NotifyPolicy } from '../lib/social/NotifyPolicy';
+import type { Privacy } from '../lib/social/Privacy';
 import type { SubjectSubscriber } from '../lib/forum/SubjectSubscriber';
 import type { Soul } from '../lib/social/Soul';
 import type { WarrenMember } from '../lib/place/WarrenMember';
@@ -1456,6 +1457,11 @@ export class MixinApi {
 
   public static isNotifyPolicy(obj: Stuff): obj is Stuff & NotifyPolicy {
     return this.hasMixin(obj, Mixins.NotifyPolicy);
+  }
+
+  /** A person who decides what others see about them (privacy-holes D8). */
+  public static isPrivacy(obj: Stuff): obj is Stuff & Privacy {
+    return this.hasMixin(obj, Mixins.Privacy);
   }
 
   public static isSubjectSubscriber(

@@ -3,8 +3,9 @@
  * a faithful `saveMany` (db-performance W2) on top of its own `find` and
  * `save`, so the dozens of tests that fake the manager by hand keep their
  * in-memory semantics when production code batches its writes: a keyed
- * write finds the row by its key and saves over it (or inserts; a miss
- * with `insert: false` writes nothing), an unkeyed one saves as-is.
+ * write finds the row by its key (and its `where`, a compare-and-set) and
+ * saves over it (or inserts; a miss with `insert: false` writes nothing),
+ * an unkeyed one saves as-is.
  */
 
 import { vi } from 'vitest';
@@ -24,7 +25,7 @@ export function withSaveMany<T extends object>(fake: T): T {
       let n = 0;
       for (const w of writes) {
         if (w.key && w.key.length > 0) {
-          const filter = Object.fromEntries(w.key.map((k) => [k, w.doc[k]]));
+          const filter = { ...Object.fromEntries(w.key.map((k) => [k, w.doc[k]])), ...(w.where ?? {}) };
           const found = (await f.find?.(c, filter)) ?? [];
           const hit = Array.isArray(found) ? found[0] : undefined;
           if (!hit && w.insert === false) continue;

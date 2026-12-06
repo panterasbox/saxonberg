@@ -22,6 +22,8 @@ import { LOAD_BEARING_DEFAULTS } from '../../../lib/encumbrance/LoadBearing';
 import { Postures } from '../../../lib/slot/Postured';
 import type { EmissionData } from '../../../api/locomotion';
 import type { NoiseLevel } from '../LocomotionMode';
+import { AccessApi } from '../../../api/access';
+import { CompetenceBand, type CompetenceBandName } from '../../../lib/advancement/CompetenceBand';
 
 /** Hard depth cap for the passthrough chain walk; matches the conveyance ripple. */
 const MAX_PASSTHROUGH_DEPTH = 16;
@@ -670,6 +672,15 @@ export class LocomotionLogic extends ApiLogic {
   }
 
   // ── default-mode resolution ──────────────────────────────────────
+
+  /** See {@link LocomotionApi.waterBand}. */
+  @CallSecurity(LocomotionApiCallers)
+  public async waterBand(body: Stuff, discipline: 'swimming' | 'diving'): Promise<CompetenceBandName> {
+    if (!MixinApi.isAdvancing(body)) return CompetenceBand.FLOOR;
+    // ⭐ The body's own physics, read as the world: what leaves is the band
+    // its float, stroke and tread run on, kept on the body itself.
+    return AccessApi.asWorld('body', () => body.competenceBandFor(discipline));
+  }
 
   /** See {@link LocomotionApi.defaultModeFor}. */
   @CallSecurity(LocomotionApiCallers)

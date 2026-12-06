@@ -16,6 +16,10 @@ import { DocumentApi } from '../document';
 import { StuffApi } from '../stuff';
 import { PersistenceManager } from '../../../backend/PersistenceManager';
 import { matchesDocumentQuery } from '../../lib/document/__tests__/document-query';
+import { ExecutionContextApi } from '../execution-context';
+import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
+import { Idea } from '../../lib/stuff/Idea';
+import { Stuff } from '../../lib/stuff/Stuff';
 
 let store: Map<string, Record<string, unknown>>;
 let idCounter = 0;
@@ -103,9 +107,15 @@ describe('⭐ pagesOf', () => {
   it('an edition reads as its pages; a script prints its summary line (every document prints)', async () => {
     put('/home/ann/editions/k', '/home/ann', 'edition', { pages: ['one', 'two'] });
     put('/home/ann/scripts/s', '/home/ann', 'msh', { source: 'say hi' });
+    // An edition reads by its exact path for anyone; the rest of a home is its
+    // member's (privacy-holes D3) — read here as the member.
     expect((await DocumentApi.pagesOf('/home/ann/editions/k'))!.pages).toEqual(['one', 'two']);
-    expect((await DocumentApi.pagesOf('/home/ann/scripts/s'))!.pages).toEqual(['s']);
-    expect(await DocumentApi.pagesOf('/home/ann/nothing')).toBeNull();
+    const ann = makeStuffAtPath(() => new Idea(), '/platform/agent/Avatar/ann') as unknown as Stuff;
+    const asAnn = <T>(fn: () => Promise<T>): Promise<T> =>
+      ExecutionContextApi.runRoot(Stuff, 'test', fn, { acting: { actor: ann } }) as Promise<T>;
+    expect((await asAnn(() => DocumentApi.pagesOf('/home/ann/scripts/s')))!.pages).toEqual(['s']);
+    expect(await asAnn(() => DocumentApi.pagesOf('/home/ann/nothing'))).toBeNull();
+    await expect(DocumentApi.pagesOf('/home/ann/scripts/s')).rejects.toMatchObject({ reason: 'document-read-denied' });
   });
 
   it('a warehouse receipt says who it is delivered to', async () => {

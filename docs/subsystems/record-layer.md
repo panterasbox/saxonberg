@@ -214,10 +214,12 @@ would be a back door around the delete.
 ### ⚠⚠ One text index per collection
 
 Mongo allows exactly one, and `createIndex` on a second *shape* throws
-rather than merging. `PersistenceManager.ensureTextIndex` drops a
-differently-shaped one and rebuilds — safe in a way it would not be for
-a unique or a TTL index, because a text index is a pure derived
-structure over data that is still there.
+rather than merging. `PersistenceManager.ensureIndex` (was
+`ensureTextIndex`, generalized by privacy-holes) drops a
+differently-shaped one and rebuilds — safe because a text index is a pure
+derived structure over data that is still there. It also replaces a
+same-key non-text index whose options conflict (the ballots' partial
+unique indexes), and rethrows when nothing of the planned shape exists.
 
 ⭐ Found by driving. A dev database carrying an older `{body:'text'}`
 rejected the compound `{owner:1, body:'text'}`, the server booted

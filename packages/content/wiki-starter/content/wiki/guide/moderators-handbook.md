@@ -86,6 +86,14 @@ without a rule is marked *uncited* in the record until you add one.
 - Act on a report with `--report <#>` so it's answered: `mod mute --report 12`.
 - `mod dial` — move an automod setting within the bounds your seat allows.
 
+### Homes {#homes}
+
+A player's home is theirs alone — your seat reads nothing in it. If you have cause to think a home holds something
+illegal, open that one home with the cause in quotes: `mod inspect <who> "<why>"` (`--for` sets how long; `--report
+<#>` answers the flag that sent you). The player is told at once, the public log shows that a home was opened, and they
+can contest it in the court. Close it when you're done: `mod inspect --entry <#> --lift`. A flag in your queue saying
+the host filter matched something written into a home is cause to look, not a finding.
+
 ### What you never do {#what-you-never-do}
 
 - **Never say who reported.** No tool shows it to you, and you never guess aloud.
@@ -94,6 +102,7 @@ without a rule is marked *uncited* in the record until you add one.
   meanwhile; the person accepts it (`court plead`) or contests it.
 - **Never act off your ground**, or beyond your seat.
 - **Never read out private lines.** A report carries the lines said to the reporter, not other people's private talk.
+- **Never open a home without a cause you'd stand behind in court.** The cause is on the record.
 
 ## Part 3 — Your first month {#your-first-month}
 

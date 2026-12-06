@@ -466,7 +466,7 @@ owners and three privacy semantics — which is why there is no one fat
 | layer | examples | owner | privacy |
 |---|---|---|---|
 | **identity facts** | name-as-presented, species-as-presented, country, account age, online/idle | the person | the disclosure dial below; country exempt — always public |
-| **measured standing** | renown, influence (play/make/fund), competence, traits | the world, derived | outward measures public; internal measures self-only |
+| **measured standing** | renown, influence (play/make/fund), competence, traits | the world, derived | the person's `privacy.*` setting per kind (below); traits self-only |
 | **private opinion** | your regard for them, your contacts label | *the observer* | always the observer's; never on the subject's card |
 
 **The disclosure model** is not a set of hide-flags:
@@ -486,6 +486,23 @@ owners and three privacy semantics — which is why there is no one fat
    *act*, which is what `introduce` already is: the model in miniature.
 4. **Country is exempt** — pinned at maximum, non-overridable, because
    the game's political premise makes it load-bearing.
+
+⭐ **What others see is the person's own setting** (privacy-holes,
+2026-12): `privacy.history` (private), `privacy.competence` (public),
+`privacy.standing` (private), `privacy.renown` (public), each `public` ·
+`contacts` · `private` · `list:<name>`, on `PrivacyMixin` and fronted by
+the `privacy` verb ([shell-environment.md § `privacy.*`](./shell-environment.md)).
+The read asks the subject (`showsTo`), so `profile`, `chronicle`,
+`competence`, `score` and `eval` agree. **The card**
+(`ProfileLogic.composeCard`) asks the target per section: history gates
+the prologue and deeds **beside** recognition (a second condition, not a
+replacement); competence and renown each by their kind; the bio stays
+recognition-gated only. ⚠ Standing on another's card is not added — no
+surface lists it. `privacy.showStatus` stays here with its two values
+and its reader `statusForViewer`; it folds into `PrivacyMixin` if the
+vocabularies are ever reconciled. *"Is this person my contact"* is
+`Contacts.keepsContact` ([contacts.md](./contacts.md)), which replaced
+`ProfileLogic`'s module-private copy.
 
 ## A flagged deferral
 
@@ -571,6 +588,10 @@ plan and requirements (now retired) described the earlier shape:
   `styleMessageFor` exists and is tested; wiring it into the
   multi-recipient speech path hits the same async-`ruleFor`/sync-render
   wall and wants a sync contacts-fast-path — deferred.
+
+- **Privacy holes** (`6a8386634f..HEAD`, 2026-12, W5) — measured standing
+  and history on the card follow the subject's `privacy.*`; the card stops
+  showing a recognized player's prologue and deeds by default.
 
 ## ⭐ Idleness — the project standard
 

@@ -48,6 +48,8 @@ import { Zone } from '../../lib/zone/Zone';
 import FolderZone from './zone/FolderZone';
 import Avatar from '../../lib/character/Avatar';
 import { PlayerApi } from '../../api/player';
+import { DocumentApi } from '../../api/document';
+import { PathTrie } from '../../lib/collections/PathTrie';
 
 import type { BoundaryRole } from '../../lib/security/BoundaryRole';
 /**
@@ -60,6 +62,33 @@ import type { BoundaryRole } from '../../lib/security/BoundaryRole';
 const PRIME_MINISTER = 'prime-minister';
 
 const AccessRegistryBase = Idea;
+
+/** Where the readers settings are filed — outside every branch they govern. */
+const READERS_BRANCH = '/platform/readers';
+
+/**
+ * ⭐ One folder's own readers setting (privacy-holes D2), as the trie holds
+ * it: the folder, its mode, who it allows beside the holder, and who held it
+ * when it was set. Read-only once built — a change replaces the object.
+ */
+export interface ReadersSetting {
+  readonly path: string;
+  readonly mode: 'private' | 'public';
+  readonly allow: readonly string[];
+  readonly holder: ParcelOwner | null;
+}
+
+/** A stored `readers` document's data, read as a setting — or null when it is not one. */
+function settingOf(path: string, data: Record<string, unknown>): ReadersSetting | null {
+  const mode = data.mode;
+  if (mode !== 'private' && mode !== 'public') return null;
+  const allow = Array.isArray(data.allow)
+    ? data.allow.filter((a): a is string => typeof a === 'string' && a !== '')
+    : [];
+  const h = data.holder as ParcelOwner | undefined;
+  const holder = h && typeof h === 'object' && typeof h.kind === 'string' ? h : null;
+  return Object.freeze({ path, mode, allow: Object.freeze(allow), holder });
+}
 
 // AccessApi's logic now lives in the /platform/idea/api/access logic singleton
 // (the Api face is a thin forwarding shell). Admit both the face module
@@ -99,6 +128,15 @@ export default class AccessRegistry extends AccessRegistryBase {
   private archwizardCacheCancel: (() => void) | null = null;
   /** Organization paths already diagnosed as unresolved — once-per-path. */
   private readonly reportedUnresolvedOrganizations = new Set<string>();
+  /**
+   * ⭐ The readers settings (privacy-holes D2), folder → its setting — the
+   * `ParcelRegistry` coverage shape. Loaded whole on first use (a small
+   * kind) and kept current by this registry's own writes, the only writes
+   * the `readers` kind has.
+   */
+  private readonly readers = new PathTrie<ReadersSetting>();
+  /** The one load of {@link readers}, in flight or done; null until asked. */
+  private readersLoad: Promise<void> | null = null;
 
   public override async onCreate(_context?: unknown): Promise<void> {
     // Zone-ownership (lounge / Terminus) is NOT resolved here anymore.
@@ -174,6 +212,82 @@ export default class AccessRegistry extends AccessRegistryBase {
     // venue's OWN records subtree without holding the parcel title. See
     // `canWriteVenueRecord`.
     return this.canWriteVenueRecord(subject, path);
+  }
+
+  /**
+   * ⭐ The readers setting that governs `path` — the nearest folder at or
+   * above it that has its own (privacy-holes D2), or null when none does
+   * and the default applies. Loads the settings on first use.
+   */
+  @CallSecurity(AccessApiCallers)
+  public async readersSettingFor(path: string): Promise<ReadersSetting | null> {
+    await this.ensureReaders();
+    return this.readers.longestPrefix(path)[0] ?? null;
+  }
+
+  /**
+   * File `path`'s own setting (replacing any) and make it live — or, with
+   * `null`, clear it so the folder follows its parent again. The one writer
+   * of the `readers` kind (`DocumentApi.saveReaders`/`deleteReaders` admit
+   * this registry alone); the decision of who may set is the logic's.
+   */
+  @CallSecurity(AccessApiCallers)
+  public async storeReadersSetting(
+    path: string,
+    setting: Omit<ReadersSetting, 'path'> | null,
+  ): Promise<void> {
+    await this.ensureReaders();
+    if (setting === null) {
+      await DocumentApi.deleteReaders(path);
+    } else {
+      await DocumentApi.saveReaders(path, {
+        mode: setting.mode,
+        allow: [...setting.allow],
+        ...(setting.holder !== null ? { holder: { ...setting.holder } } : {}),
+      });
+    }
+    for (const old of this.readers.exact(path)) this.readers.remove(path, old);
+    if (setting !== null) {
+      this.readers.insert(path, Object.freeze({ path, ...setting, allow: Object.freeze([...setting.allow]) }));
+    }
+  }
+
+  /**
+   * Load every readers setting, once. ⚠ The settings' own branch is always
+   * public (`mayRead` answers it before asking here), so reading the kind
+   * cannot recurse into this load.
+   */
+  private ensureReaders(): Promise<void> {
+    if (this.readersLoad === null) {
+      // A failed load is not a loaded one: the next read asks again, and
+      // this one's caller hears why.
+      this.readersLoad = this.loadReaders().catch((err: unknown) => {
+        this.readersLoad = null;
+        throw err;
+      });
+    }
+    return this.readersLoad;
+  }
+
+  /** Read every `readers` document into the trie. */
+  private async loadReaders(): Promise<void> {
+    const docs = await DocumentApi.listOfKind('readers');
+    for (const doc of docs) {
+      const docPath = doc.getPath();
+      if (!docPath.startsWith(`${READERS_BRANCH}/`)) continue;
+      const path = docPath.slice(READERS_BRANCH.length);
+      const setting = settingOf(path, doc.getData());
+      if (setting === null) {
+        await DiagnosticApi.record({
+          path: docPath,
+          channel: 'access.readers',
+          severity: 'warning',
+          message: `A readers setting at '${docPath}' has no mode the rule reads — it is not applied.`,
+        });
+        continue;
+      }
+      this.readers.insert(path, setting);
+    }
   }
 
   /**

@@ -46,6 +46,7 @@ import {
   makeStuff,
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../../../../lib/security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import { MqlApi } from "../../../../../api/mql";
@@ -242,7 +243,7 @@ describe("work verbs", () => {
 
   it("post builds a template-bound condition from a plain exemplar", async () => {
     const id = await postGig();
-    const record = await ContractApi.contractById(id);
+    const record = await asSystem(() => ContractApi.contractById(id));
     expect(record?.clause?.condition.item).toEqual({
       kind: "template",
       path: CRATE,
@@ -258,7 +259,7 @@ describe("work verbs", () => {
     ContainmentApi.move(marked as never, room);
     await asGiver(poster, () => marked.stampChattel(poster));
     const id = await postGig({ condition: `deliver marked to ${DEST}` });
-    const record = await ContractApi.contractById(id);
+    const record = await asSystem(() => ContractApi.contractById(id));
     expect(record?.clause?.condition.item.kind).toBe("chattel");
     // ⭐ D26c: its KIND is stamped at post, so the gig can be named by it.
     expect(record?.clause?.condition.item).toMatchObject({ templatePath: MARKED_CRATE });
@@ -294,7 +295,7 @@ describe("work verbs", () => {
     const kindBound = await postGig({
       condition: `supply 1 ${MARKED_CRATE} to ${DEST}`,
     });
-    const record = await ContractApi.contractById(kindBound);
+    const record = await asSystem(() => ContractApi.contractById(kindBound));
     expect(record?.clause?.condition.item).toEqual({
       kind: "template",
       path: MARKED_CRATE,
@@ -307,7 +308,7 @@ describe("work verbs", () => {
       condition: `supply 3 ${CRATE} to ${DEST}`,
       bounty: true,
     });
-    const record = await ContractApi.contractById(id);
+    const record = await asSystem(() => ContractApi.contractById(id));
     expect(record?.clause?.condition.count).toBe(3);
 
     // Two is not three: the turn-in is refused while the tally is short.
@@ -449,8 +450,8 @@ describe("work verbs", () => {
     );
     expect(done.note).not.toHaveBeenCalled();
     const acct = await BankingApi.primaryAccountIdOf(COURIER);
-    expect(acct && BankingApi.balanceOf(acct).minor).toBe(2500);
-    expect((await ContractApi.contractById(id))?.state).toBe("settled");
+    expect(acct && asSystem(() => BankingApi.balanceOf(acct)).minor).toBe(2500);
+    expect((await asSystem(() => ContractApi.contractById(id)))?.state).toBe("settled");
   });
 
   it("a second claim is refused through the verb path", async () => {
@@ -478,7 +479,7 @@ describe("work verbs", () => {
     await asGiver(courier, () => TestHarnessApi.actAs(seal.commandGiver, () => fulfill().execute({} as never, seal)));
     expect(seal.note).not.toHaveBeenCalled();
     expect(
-      (await ContractApi.eventsFor(id)).map((e) => e.event),
+      (await asSystem(() => ContractApi.eventsFor(id))).map((e) => e.event),
     ).toContain("fulfilled");
 
     // Abandon (bare — single active claim resolves board-side).
@@ -488,7 +489,7 @@ describe("work verbs", () => {
       TestHarnessApi.actAs(quit.commandGiver, () => job().execute({ subcommand: "abandon" } as never, quit)),
     );
     expect(quit.note).not.toHaveBeenCalled();
-    expect((await ContractApi.contractById(id))?.state).toBe("open");
+    expect((await asSystem(() => ContractApi.contractById(id)))?.state).toBe("open");
     expect(BankingApi.escrowBalanceOf(id).minor).toBe(0);
   });
 

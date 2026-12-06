@@ -43,6 +43,9 @@ help: |
   on (hand it over with `give`). A bound title — the phone you were
   issued when you arrived — never moves.
 
+  ⭐ `title readers <path>` says who may read the documents there; where
+  you hold title, `title readers <path> private` (or `public`) sets it.
+
   ⭐ A ship's title is sixty-four shares in her register, so her shares
   change hands the same way: `title transfer 16 shares of gull from alice
   for 40` buys them, `title transfer 8 shares of gull to bob` gives them.
@@ -216,6 +219,54 @@ subcommands:
       group:
         type: string
         description: "Transfer to a managed GROUP by name (a governance act — no consent leg; the governor's act is the acceptance)"
+  readers:
+    controller: /platform/idea/cmd/civics/TitleReadersController
+    description: "Who may read a path, and setting it on ground you hold"
+    help: |
+      `title readers <path>` shows who may read the documents at a path
+      and everything beneath it, and where that setting comes from — set
+      on that folder, inherited from a folder above, or the default. Who
+      may read a path is not secret, so anyone may ask.
+
+      A home is private to its member by default; everything else is
+      public until its holder says otherwise.
+
+      Where you hold title — your own home, the branch of a business you
+      own, a group you manage — you may set it: `private` or `public`
+      covers the path and everything in it. `--allow <who>` lets one more
+      person or group read a private path, and `--deny <who>` takes them
+      back off. `--inherit` clears the folder's own setting, so it follows
+      its parent again.
+    args:
+      # ⚠ NOT greedy: the setting word follows the path. A path has no
+      # space in it; `title publish`'s extent is greedy only because
+      # nothing follows it.
+      - name: path
+        type: string
+        required: true
+      - name: setting
+        type: enum
+        values: [private, public]
+        required: false
+    options:
+      allow:
+        type: string
+        description: "Let a person or a group read this private path"
+      deny:
+        type: string
+        description: "Take a person or a group back off this path's readers"
+      inherit:
+        type: boolean
+        description: "Clear this folder's own setting, so it follows its parent again"
+    examples:
+      - cmd: title readers /world/terminus/general-store/business/papers
+        note: Who may read the store's papers, and where that comes from
+      - cmd: title readers /world/terminus/general-store/business/papers private
+        note: Close them to the business's own people (its proprietor only)
+      - cmd: title readers /world/terminus/general-store/business/papers --allow Wren
+        note: Let one outsider read them
+      - cmd: title readers /world/terminus/general-store/business/papers --inherit
+        note: Clear that folder's own setting
   subdivide:
     controller: /platform/idea/cmd/civics/TitleSubdivideController
     description: "Carve a titled sub-parcel out of the parcel you own here"

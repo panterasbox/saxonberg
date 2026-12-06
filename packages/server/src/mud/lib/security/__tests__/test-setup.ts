@@ -73,6 +73,17 @@ export function withRootContext<T>(target: unknown, method: string, fn: () => T)
 }
 
 /**
+ * Run `fn` as the named system — the world's machinery reading. A test that
+ * inspects a gated read (a person's ledger, balance, contracts, standing
+ * logs or transcript — privacy-holes D6/D7) with nobody acting reads it
+ * this way, rather than weakening the rule. Async bodies keep the frame
+ * across their awaits.
+ */
+export function asSystem<T>(fn: () => T): T {
+  return ExecutionContextApi.runRoot(null, 'test', fn, { acting: { system: 'test' } });
+}
+
+/**
  * Stamp a Stuff's `templatePath` from test code. The slot is
  * hard-private (`Stuff.#templatePath`) since the ref-shapes
  * lockdown; the only writers are `Stuff.setTemplatePath`

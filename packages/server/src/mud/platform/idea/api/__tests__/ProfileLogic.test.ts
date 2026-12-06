@@ -72,6 +72,10 @@ function makeTarget(): Stuff {
     // The chronicle owner face (the OO sweep): the composer reads the
     // ledger off the target itself.
     chronicleEntries: async () => [],
+    // An authored target (no player): every section public, unasked (D8).
+    getPlayerId: () => null,
+    contactLabels: () => [],
+    keepsContact: () => false,
   } as unknown as Stuff;
 }
 
@@ -81,6 +85,8 @@ function makeViewer(): Stuff {
     recognizes: () => recognizedNow,
     regardFor: () => 0,
     allContacts: () => [],
+    contactLabels: () => [],
+    keepsContact: () => false,
   } as unknown as Stuff;
 }
 
@@ -191,7 +197,7 @@ describe('ProfileLogic.composeRow — country always, status gated', () => {
       kindFor: () => 'player',
       getPlayerId: () => 'p-mara',
       presenceStatus: () => statusNow,
-      allContacts: () => [], // viewer is not a contact of the target
+      keepsContact: () => false, // viewer is not a contact of the target
     } as unknown as Stuff;
   }
   function viewer(): Stuff {
@@ -264,5 +270,48 @@ describe('ProfileLogic.composeRow — country always, status gated', () => {
     // account's characters stay unlinked for others (D13).
     const theirs = await composer.composeCard(makeViewer(), me);
     expect(JSON.stringify(theirs)).not.toContain('Odile Marsh');
+  });
+});
+
+describe('ProfileLogic.composeCard — each section by the subject\'s privacy (privacy-holes D8)', () => {
+  /** A player target whose `showsTo` answers from `shown`. */
+  function playerTarget(shown: Record<string, boolean>): Stuff {
+    const t = makeTarget() as unknown as Record<string, unknown>;
+    t.getPlayerId = () => 't1';
+    t.showsTo = (kind: string) => shown[kind] === true;
+    t.chronicleEntries = async () => [{ kind: 'deed', text: 'mended a net' }];
+    t.competenceBands = async () => [{ discipline: 'fishing', band: 'competent' }];
+    return t as unknown as Stuff;
+  }
+
+  it('leaves off what the subject does not show the viewer, and keeps what they do', async () => {
+    stubSubstrate(true);
+    vi.spyOn(MixinApi, 'isPrivacy').mockReturnValue(true);
+    vi.spyOn(MixinApi, 'isAdvancing').mockReturnValue(true);
+    const hidden = await composer.composeCard(
+      makeViewer(),
+      playerTarget({ history: false, competence: false, renown: false }),
+    );
+    expect(hidden.chronicle).toBeUndefined();
+    expect(hidden.competenceBands).toBeUndefined();
+    expect(hidden.renownBand).toBeUndefined();
+    // Recognition still opens the name and the bio.
+    expect(hidden.nameSurface?.name).toBe('Mara');
+    expect(hidden.bio).toBe('A wandering healer.');
+
+    const shown = await composer.composeCard(
+      makeViewer(),
+      playerTarget({ history: true, competence: true, renown: true }),
+    );
+    expect(shown.chronicle?.deeds).toEqual(['mended a net']);
+    expect(shown.competenceBands).toEqual([{ discipline: 'fishing', band: 'competent' }]);
+    expect(shown.renownBand).toBe('dormant');
+  });
+
+  it('a stranger never gets the chronicle even when it is public — recognition is still the first condition', async () => {
+    stubSubstrate(false);
+    vi.spyOn(MixinApi, 'isPrivacy').mockReturnValue(true);
+    const card = await composer.composeCard(makeViewer(), playerTarget({ history: true }));
+    expect(card.chronicle).toBeUndefined();
   });
 });

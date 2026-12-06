@@ -11,7 +11,7 @@
  */
 
 import '../../test-bootstrap';
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { mkdtempSync, writeFileSync, rmSync, readdirSync, copyFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, dirname } from 'path';
@@ -221,5 +221,67 @@ describe('plannedIndexes', () => {
     // the residency pin's index is on `holder_snapshots` now.)
     const snaps = plan.filter((i) => i.collection === Collections.HolderSnapshots);
     expect(snaps.map((i) => i.keys)).toContainEqual({ pinned: 1 });
+  });
+});
+
+describe('⭐ index replacement (privacy-holes N14)', () => {
+  /** A fake collection holding `existing` indexes; `createIndex` conflicts while a same-key index of another shape stands. */
+  function fakeCollection(existing: Array<{ name: string; key: Record<string, unknown>; partialFilterExpression?: unknown }>) {
+    const created: unknown[] = [];
+    const dropped: string[] = [];
+    const coll = {
+      createIndex: vi.fn(async (keys: Record<string, unknown>, options?: { partialFilterExpression?: unknown }) => {
+        const clash = existing.find(
+          (i) => JSON.stringify(i.key) === JSON.stringify(keys) && JSON.stringify(i.partialFilterExpression) !== JSON.stringify(options?.partialFilterExpression),
+        );
+        if (clash) throw Object.assign(new Error('An existing index has the same name but different options'), { code: 85 });
+        created.push({ keys, options });
+        return 'made';
+      }),
+      indexes: vi.fn(async () => [{ name: '_id_', key: { _id: 1 } }, ...existing]),
+      dropIndex: vi.fn(async (name: string) => {
+        dropped.push(name);
+        existing.splice(existing.findIndex((i) => i.name === name), 1);
+      }),
+    };
+    return { coll, created, dropped };
+  }
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('⭐ a stale non-partial (vote, voter) index is dropped, logged, and the planned partial one built', async () => {
+    const pm = PersistenceManager.get();
+    pm.loadSchemaDocs(SCHEMA_DIR);
+    const planned = pm.plannedIndexes().find((i) => i.collection === 'ballots' && 'voter' in i.keys);
+    expect(planned?.options.partialFilterExpression).toEqual({ voter: { $type: 'string' } });
+    const { coll, created, dropped } = fakeCollection([
+      { name: 'vote_1_voter_1', key: { vote: 1, voter: 1 } },
+      { name: 'vote_1_slip_1', key: { vote: 1, slip: 1 } , partialFilterExpression: { slip: { $type: 'string' } } },
+    ]);
+    vi.spyOn(pm, 'getCollection').mockReturnValue(coll as never);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await (pm as unknown as { ensureIndex: (i: unknown) => Promise<void> }).ensureIndex(planned);
+    // Only the same-key predecessor: never its sibling, never `_id_`.
+    expect(dropped).toEqual(['vote_1_voter_1']);
+    expect(created).toEqual([{ keys: { vote: 1, voter: 1 }, options: planned!.options }]);
+    expect(warn.mock.calls.join(' ')).toContain("replacing index 'vote_1_voter_1' on ballots");
+  });
+
+  it('a conflict with nothing of the planned shape to replace is thrown, not swallowed', async () => {
+    const pm = PersistenceManager.get();
+    pm.loadSchemaDocs(SCHEMA_DIR);
+    const planned = pm.plannedIndexes().find((i) => i.collection === 'ballots' && 'voter' in i.keys)!;
+    const coll = {
+      createIndex: vi.fn(async () => {
+        throw Object.assign(new Error('options conflict elsewhere'), { code: 85 });
+      }),
+      indexes: vi.fn(async () => [{ name: '_id_', key: { _id: 1 } }]),
+      dropIndex: vi.fn(),
+    };
+    vi.spyOn(pm, 'getCollection').mockReturnValue(coll as never);
+    await expect((pm as unknown as { ensureIndex: (i: unknown) => Promise<void> }).ensureIndex(planned)).rejects.toThrow(
+      'options conflict elsewhere',
+    );
+    expect(coll.dropIndex).not.toHaveBeenCalled();
   });
 });

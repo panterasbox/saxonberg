@@ -16,9 +16,7 @@
 
 import { ModControllerBase } from './ModControllerBase';
 import type { CommandContext, CommandModel } from '../../../../api/command';
-import { MessageApi } from '../../../../api/message';
-import { Mml } from '../../../../api/mml';
-import { ModerationApi, type ActAnswer, type ActRequest, type AmendChange } from '../../../../api/moderation';
+import { ModerationApi, type ActRequest, type AmendChange } from '../../../../api/moderation';
 import { Refusal } from '../../../../lib/errors';
 
 interface MuteModel extends CommandModel {
@@ -54,7 +52,7 @@ export default class ModMuteController extends ModControllerBase<MuteModel> {
         ...(model.duration !== undefined ? { span: model.duration } : {}),
       };
       const answer = await ModerationApi.amend(Number(model.entry), change);
-      return this.report(context, answer, `Entry ${model.entry} is changed`);
+      return this.reportAct(context, answer, `Entry ${model.entry} is changed`);
     }
 
     // By line: the gutter number is THIS screen's, so it is read here.
@@ -98,25 +96,7 @@ export default class ModMuteController extends ModControllerBase<MuteModel> {
             ? 'You hold everyone there to emotes'
             : `You hold ${whom} to emotes`
           : `You mute ${whom}`;
-    return this.report(context, answer, head);
+    return this.reportAct(context, answer, head);
   }
 
-  /**
-   * The record's answer, in the seat's own words — or its refusal, passed
-   * on — and, when it asked the court, the case (its row's line).
-   */
-  private async report(context: CommandContext, answer: ActAnswer, head: string): Promise<void> {
-    if (answer instanceof Refusal) return this.refuse(context, answer);
-    const lines = [`${head}. Entry ${answer.entry}: ${answer.publicLine}.`];
-    if (answer.clamped) {
-      lines.push('Cut to the two-week backstop: a longer sentence needs a jury.');
-    }
-    if (answer.class === 'sentence') lines.push('Recorded as a sentence.');
-    if (answer.twitch) lines.push(this.twitchLine(answer.twitch));
-    MessageApi.scene(context.commandGiver)
-      .topic('shell.result')
-      .toSelf(Mml.text(`\n${lines.join('\n')}\n`))
-      .send();
-    if (answer.case) await this.sayCase(context, answer.case);
-  }
 }

@@ -17,7 +17,8 @@ import {
 } from '../Environment';
 import { ShellApi } from '../../../api/shell';
 import type { MixinConstructor } from '../../mixin';
-import { makeStuff } from '../../security/__tests__/test-setup';
+import { asSystem, makeStuff } from '../../security/__tests__/test-setup';
+import { TestHarnessApi } from '../../../api/test-harness';
 
 /* ───────── Test mixins ─────────
  *
@@ -240,15 +241,15 @@ describe('EnvironmentMixin', () => {
   });
 
   describe('D8 — privacy', () => {
-    it('allows a private write when actor === target', () => {
-      host.setSetting<string>('feature.private', 'shared', host);
+    it('allows a private write when actor === target, the host acting', () => {
+      TestHarnessApi.actAs(host, () => host.setSetting<string>('feature.private', 'shared', host));
       expect(host.getSetting<string>('feature.private')).toBe('shared');
     });
 
     it('rejects a private write when actor !== target', () => {
       const other = makeStuff(() => new TestHost());
       expect(() =>
-        host.setSetting<string>('feature.private', 'leak', other),
+        TestHarnessApi.actAs(host, () => host.setSetting<string>('feature.private', 'leak', other)),
       ).toThrowError(/private/);
     });
 
@@ -258,9 +259,23 @@ describe('EnvironmentMixin', () => {
 
     it('rejects a private unset when actor !== target', () => {
       const other = makeStuff(() => new TestHost());
-      host.setSetting<string>('feature.private', 'mine', host);
-      expect(() => host.unsetSetting('feature.private', other),
+      TestHarnessApi.actAs(host, () => host.setSetting<string>('feature.private', 'mine', host));
+      expect(() => TestHarnessApi.actAs(host, () => host.unsetSetting('feature.private', other)),
       ).toThrowError(/private/);
+    });
+
+    it('⭐ the ACTING person decides, not the parameter: another person passing the host is refused (D91)', () => {
+      const other = makeStuff(() => new TestHost());
+      expect(() =>
+        TestHarnessApi.actAs(other, () => host.setSetting<string>('feature.private', 'leak', host)),
+      ).toThrowError(/only its host, acting/);
+      expect(() => host.setSetting<string>('feature.private', 'leak', host)).toThrowError(/only its host, acting/);
+      expect(() => TestHarnessApi.actAs(other, () => host.unsetSetting('feature.private', host))).toThrowError(
+        /only its host, acting/,
+      );
+      expect(host.getSetting<string>('feature.private')).toBe('shh');
+      asSystem(() => host.setSetting<string>('feature.private', 'set by the world', host));
+      expect(host.getSetting<string>('feature.private')).toBe('set by the world');
     });
   });
 

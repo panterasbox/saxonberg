@@ -957,6 +957,10 @@ shipped branch-book property, so Goodkin's cash physics are unchanged.
 
 ## History
 
+- **Privacy holes** (`6a8386634f..HEAD`, 2026-12, W0 + W4) — the ledger,
+  P&L, instrument and contract reads and a person's `balanceOf` gated on
+  their owner; `opensBooksTo`; `payTerms` refuses `insufficient-funds`.
+  § Who may read an account.
 - **The currency build** (2026-08-05, `c1b9b711…52f65257`) — the money
   substrate generalized from one *implicit* currency to N, shipped with
   exactly one. `credit` → **zorkmid** (the word went to the deferred lending
@@ -991,6 +995,40 @@ The employment layer's "has this venue had its opening advance?" check
 remembers a venue account it has seen with ledger rows (a ledger is
 append-only, so once true, always true) instead of reading two ledger
 finds on every paid act.
+
+## Who may read an account (privacy-holes, 2026-12)
+
+Money keeps **fixed audiences** — no setting widens them. Each read checks
+its reader in the logic singleton, before the query, so a command, a
+wizard's `eval` and a pack's code get one answer
+([access.md § `isReader`](./access.md)):
+
+| read | who passes | else |
+|---|---|---|
+| `entriesFor`, `latestDayOf`, `profitAndLoss` | the account's owner (`partyOf`), the system, or — the owner an organization in the world — its people, `opensBooksTo` | `accounts-not-yours` |
+| `ContractApi.instrumentsOf(ownerKey)` | the same, for the owner key (checked before its `reconcileNotes` side effect) | `accounts-not-yours` |
+| `ContractApi.contractById`, `eventsFor` | the issuer, claimant or holder, each organization by its seat leg; a missing contract is a skip (`null`/`[]`) for anyone | `accounts-not-yours` |
+| `balanceOf(accountId)` — **sync** | a **person's** account (owner under `/platform/agent/Avatar/`): the owner or the system; any other owner reads as before | `accounts-not-yours` |
+
+- **`Organization.opensBooksTo(actor)`** — `employs || hasProprietor`, the
+  disjunction `BankingControllerBase.resolveHouse` and the bank book's
+  lender check used to compute in controllers (a purchasing seat is a seat,
+  so `employs` already admits it). An organization not loaded admits only
+  the system; an owner nobody knows (`''`) admits only the system.
+- **The account lookups are untouched** (`primaryAccountIdOf`,
+  `accountIdsOf`, `ownerKeyOf`, `custodianOf`, `corpoKeyOf`): they say which
+  account to pay, not what is in it, and every payment site resolves a
+  payee through them. **Institution balances** (a house, a corpo, the
+  treasury) stay readable by code.
+- **The world's machinery reads as itself**, by `AccessApi.asWorld` in the
+  logic tier, each a derived fact: has a house any ledger rows
+  (`operatingAccountOf`), a borrower's purchase count (`completedTermsOf`),
+  an absent member's balance (`recoverNote`, `escheat`).
+- ⭐ **`payTerms`' shortfall is `Refusal('insufficient-funds', { amount })`**
+  (it was a plain `Error`; `Refusal` extends `Error`, so every catching
+  caller is unchanged). The energy pack's midnight settle runs as nobody
+  and cannot elevate, so it no longer peeks at a customer's balance: it
+  attempts the charge and reads the refusal ([energy.md](./energy.md)).
 
 ## Tropes build 1 (2026-11) — legs name people and the act
 
