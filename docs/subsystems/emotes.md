@@ -95,7 +95,7 @@ export class Emote {
 ```
 
 `verb` is the canonical lookup key and **the only word that dispatches**.
-⭐ It is the document's **path leaf** (`/expression/emotes/wave` → `wave`),
+⭐ It is the document's **path leaf** (`/expression/emotes/body/wave` → `wave`),
 not a field in the file (documents path identity, 2026-11-09 — the
 `verb:` line and the `{kind, data.verb}` unique index are gone): the kind
 declares the leaf as its typed word, so a second pack shipping the same
@@ -179,7 +179,7 @@ and the verb-conjugation helpers `s` / `es` / `ies` swap `""` /
 `"s"` and `"y"` / `"ies"`. A wave grammar looks like this:
 
 ```yaml
-# content/emotes/wave.yaml — the verb is the file name
+# content/emotes/body/wave.yaml — the verb is the file name
 emoji: "👋"
 tags: [greeting]
 grammar:

@@ -13,7 +13,7 @@ describe('check-untitled-paths.classify', () => {
     const shipped = [
       { pack: 'platform', path: '/platform/idea/EventRegistry' },
       { pack: 'stray', path: '/stuff/thing/gear/hat' },
-      { pack: 'expression', path: '/expression/emotes/wave' },
+      { pack: 'expression', path: '/expression/emotes/body/wave' },
       { pack: 'world', path: '/studio/x' },
     ];
     expect(classify(shipped, ['/platform/idea/EventRegistry', '/stuff/thing/items', '/studio'])).toEqual([{ path: '/stuff/thing/gear/hat', pack: 'stray' }]);

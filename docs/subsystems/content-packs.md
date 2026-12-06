@@ -138,7 +138,7 @@ installer understands in full.
 
 `root:` is where the pack's **document-kind** rows land — every
 `documents` row a pack ships has `path = root + recordKey` and `owner =
-root` (`/expression/emotes/grin`, owned by `/expression`). It is the
+root` (`/expression/emotes/face/grin`, owned by `/expression`). It is the
 pack's branch in the document tree; the template kind ignores it
 (template paths are their own namespace). `saxonberg-lounge` declares
 `root: /world/lounge` so its scripts land under the lounge's branch.
