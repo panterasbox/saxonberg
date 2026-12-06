@@ -70,11 +70,16 @@ async function say(s: Session, text: string): Promise<string> {
 
 /** A wizard eval on the testbed, its value JSON-shaped. */
 async function ev<T = unknown>(expr: string): Promise<T> {
-  const r = await wiz.cmd(`eval --parcel ${TESTBED} JSON.stringify(${expr})`);
+  return evAs<T>(wiz, `--parcel ${TESTBED} `, expr);
+}
+
+/** An eval by `who` (a wizard), its value JSON-shaped; `scope` is its parcel flag, or '' for its own circle. */
+async function evAs<T = unknown>(who: Session, scope: string, expr: string): Promise<T> {
+  const r = await who.cmd(`eval ${scope}JSON.stringify(${expr})`);
   let said = (await r.said()).trim();
   const VALUE = /^\S+: ("(?:[^"\\]|\\.)*")\s*$/m;
   for (let i = 0; i < 8 && !VALUE.test(said) && !/\berror:|sandbox boundary denied/i.test(said); i++) {
-    said += `\n${await wiz.listen(1_000)}`;
+    said += `\n${await who.listen(1_000)}`;
   }
   expect(said, `eval threw: ${expr}`).not.toMatch(/\berror:|sandbox boundary denied/i);
   const m = VALUE.exec(said);
@@ -393,21 +398,31 @@ suite('mind — one meter on every mind', () => {
 
   it('15 · the circle: a fright there does not follow you out', async () => {
     const DORM = '/stuff/place/room/bedroom';
-    const c = await player('circle', DORM);
+    // A wizard, so it can name its own circle body from inside (`eval`'s
+    // `this`, run in its own circle) — an MQL `me` from inside a circle trips #219.
+    const c = await Session.open(`wire-mind-circle-${Date.now().toString(36)}`, { startLocation: DORM, wizard: true });
+    opened.push(c);
+    await c.drainProse();
     // The person's own body, before the crossing parks it.
     const fieldId = await idOfPlayer(c.handle);
     const crossed = await c.cmd('go wardrobe');
     expect(crossed.status, `the crossing: ${JSON.stringify(crossed.notes)}`).toBe('ok');
-    await say(wiz, `testharness mind ${c.handle} steady`);
-    await say(wiz, `testharness body-wound ${c.handle} body.arm.left edge 2`);
+    // The circle body is the one the player now plays — named by its id (a
+    // handle names the person's own body).
+    const circleId = await evAs<string>(c, '', 'this.stuffId');
+    log('the circle body', circleId);
+    expect(circleId).not.toBe('');
+    expect(circleId).not.toBe(fieldId);
+    // The fright inside, staged from inside: the field-scoped harness may not
+    // reach a circle body (the boundary), but the circle's own eval may.
+    await evAs(c, '', `(this.joltSoon('shock', 'staged'), true)`);
     await pause(1_500);
-    const inside = await mindOf(c.handle);
-    log('inside the circle', JSON.stringify(inside));
-    expect(inside!.pct).toBeLessThan(100);
-    // The person's own body waits outside, parked — and is untouched by what
-    // happened to the circle body (the exit discards the circle's copy; its
-    // allowlist is pinned by a unit test). Walking out is #219.
-    // Read through the harness by id — it acts outside the circle's scope.
+    const inside = await evAs<number>(c, '', 'this.equanimityLevelPct()');
+    log('inside the circle', String(inside));
+    expect(inside).toBeLessThan(100);
+    // The person's own body waits outside, parked, untouched by what happened
+    // to the circle body (the exit discards the circle's copy; its allowlist is
+    // pinned by a unit test). Walking out is #219.
     const field = (await mindOf(`#${fieldId}`))?.pct ?? null;
     log('the body outside', String(field));
     expect(field).toBe(100);
