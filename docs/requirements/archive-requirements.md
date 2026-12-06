@@ -49,7 +49,9 @@ pack's Art. VI and the Offices Act (MR !789).
 
 - Every night a full, encrypted, write-once copy of the whole database exists off the box, and the newest 14 on it.
 - No one can open a copy alone: opening one takes the PM's share and the Archivist's.
-- A restore brings back what was lost and overwrites nothing; it is the PM's act, on the record.
+- A restore brings back what was lost and overwrites nothing; it is the PM's act, on the record. **After a total loss,
+  a restore brings back the whole world as of the last copy**: accounts, characters, standing, bank accounts, homes,
+  every record (at most a day of play lost). Standing is restored, not reconstructed: its ledgers are in the copy.
 - Anyone can read what the archive has done: copies, drills, restores, re-keys, who holds a share, and any gap between
   who holds a share by title and who really holds it.
 - No office is held "by default" by a person. The founder holds the PM's seat; every other seat is filled by its
@@ -61,7 +63,10 @@ pack's Art. VI and the Offices Act (MR !789).
 ## Non-goals
 
 - **Integrity: chained ledgers, published heads, verification** → data-and-backups § 4, its own build.
-- **Carry-over (close the books, reopen)** → data-and-backups § 3, when a fresh start is called.
+- **Carry-over (close the books, reopen)**: wiping the world but keeping players, their standing and perhaps their bank
+  accounts → data-and-backups § 3, **built when the owner calls the first fresh start** (*"wait until we actually want
+  a fresh start"*), its terms decided then. Not a partial restore: carry-over writes new opening entries, computed
+  from the full copy taken just before the fresh start.
 - **The federated Record: public witnesses, personal vaults, signed receipts**, including the **public git mirror of
   the public record** (the owner: *"git mirror later"*) → data-and-backups § 8, after go-live.
 - **The ops office** (*"I'm gonna want an ops guy sooner than later"*) → when it's needed; this build lets `/ops` be
