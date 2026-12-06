@@ -354,3 +354,19 @@ risk."* (Not legal advice; the shape of the question for counsel.)
      will show.
    - **[CANDIDATE] A shadow price** — what beta standing *would* be worth if it traded, derived from discovered prices
      and published: a scoreboard, not a claim.
+
+## The founding-member mark (2026-12-06) **[CANDIDATE — the owner]**
+
+The owner, finalizing the constitution's founding article: pre-ratification influence is **provisional** (draft
+constitution XI.3 — ratification may reset everyone to zero), so the one guarantee on offer to early supporters is *"a
+founders badge of some sort … it could just be an NFT we mint and people can value that however they want."* Not
+constitutional — *"it's a constitution not a marketing doc."*
+
+- **Where it could live with no new machinery:** a *founding member* **deed in the chronicle**, the append-only
+  identity ledger ([chronicle.md](../../subsystems/chronicle.md)). Permanent, and under draft constitution VII.2 (the
+  record is closed, never erased) it outlasts the clean slate itself. No badge system exists anywhere yet; a visible
+  mark on the profile or `score` card is the display question.
+- **An NFT mirror, optionally, later** — a free mint is a collectible; ⚠ a **sold** token edges toward the securities
+  line the firewall was about (not legal advice; for counsel).
+- **Open:** who qualifies (beta givers, beta players, both), what the mark looks like, and whether it is minted at
+  ratification or as earned.

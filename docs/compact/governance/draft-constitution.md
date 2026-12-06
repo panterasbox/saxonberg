@@ -534,30 +534,61 @@
 >   explicit. Absorbs "exit with one's data and creations" from the old
 >   Art. IX.
 
-## Article XI — Founding & Transition  **[OPEN]**
+## Article XI — Founding — **FINAL (owner, 2026-12-06)**
 
-> **Recommendation.** The founder authors this constitution and governs by
-> fiat while the polity is below the population threshold for self-government.
-> At that threshold a **ratifying convention** is held: the membership
-> ratifies the constitution by egalitarian supermajority referendum,
-> converting fiat into consented law. From ratification the constitution
-> binds all — the founder included — and changes only by Article X. The
-> founder's controlling share dilutes by ordinary arithmetic as members join;
-> the **structure**, not the founder, is what is entrenched. The threshold
-> should be population-based, not date-based.
+> The text is in the law pack (`constitution/XI.1`–`XI.3`). What it decided:
 >
-> **The founding-stake bound.** A founding operator **may** hold a controlling
-> stake during the fiat phase — but only on three conditions, which bind from
-> the moment money is first taken: the stake is fixed by a **published
-> formula**, never discretionary self-grant; it is **enforced by code and
-> recorded tamper-evidently**, so every unit is independently verifiable; and
-> it **auto-sunsets at ratification**, after which the founder earns only what
-> **legislation grants as wage** and holds no privileged stake. The specific
-> formula is not kernel text — it is the instance's published **founding
-> charter** (for this polity, [founding-charter.md](./founding-charter.md)).
-> Before ratification there is no law to bind the founder; what binds them is
-> exactly this — code, publication, and exit — the same floor that disciplines
-> every operator.
+> - **The constitution is an RFC, not the final draft** (owner): *"I don't
+>   really need people commenting on my personal vestiture … as we get closer
+>   to ratification we can negotiate terms but none of this needs to be in
+>   the constitution."* So the founding charter, the founder's stake (the
+>   capital match +1), the founder's wage from any surplus, and the
+>   ratification trigger are NOT here — the founder's terms, negotiated when
+>   he is ready. The founding charter stays its own document.
+> - **XI.1 — definitions** the text already leans on: IX.1's "its founder"
+>   and VI.8's "the operator". One person in Pantera's Box; not always in a
+>   fork.
+> - **XI.2 — ratification** by two thirds of the members voting, one vote
+>   each (X.1's persons' bar; founding is the people's act), and it binds the
+>   founder and the operator. No date and no threshold: the founder proposes
+>   the text when ready.
+> - ⭐ **XI.3 — pre-ratification influence is provisional** (owner: *"when we
+>   ratify we may reset everyone to 0 or do some sorta weighted thing … I want
+>   to be able to start with a clean slate"*); the ratification terms the
+>   members vote on carry the carry-over rule, and the founding majority's
+>   end falls under it. Agrees with the beta terms (*"It may not count after
+>   1.0 — that is decided at ratification"*).
+> - **Open, for later:** the reverse ladder — whether a ratified polity that
+>   shrinks below viability falls back to the operator (old Art. IV §3's
+>   "caretaker governance … the population ladder run in reverse"); without
+>   it a dying polity passes nothing.
+> - **The founder's badge** (owner: the one guarantee on offer) is not
+>   constitutional — see giving-slate § the founding-member mark.
+> - The old recommendation, kept for the record:
+>
+>
+> > **Recommendation.** The founder authors this constitution and governs by
+> > fiat while the polity is below the population threshold for self-government.
+> > At that threshold a **ratifying convention** is held: the membership
+> > ratifies the constitution by egalitarian supermajority referendum,
+> > converting fiat into consented law. From ratification the constitution
+> > binds all — the founder included — and changes only by Article X. The
+> > founder's controlling share dilutes by ordinary arithmetic as members join;
+> > the **structure**, not the founder, is what is entrenched. The threshold
+> > should be population-based, not date-based.
+> >
+> > **The founding-stake bound.** A founding operator **may** hold a controlling
+> > stake during the fiat phase — but only on three conditions, which bind from
+> > the moment money is first taken: the stake is fixed by a **published
+> > formula**, never discretionary self-grant; it is **enforced by code and
+> > recorded tamper-evidently**, so every unit is independently verifiable; and
+> > it **auto-sunsets at ratification**, after which the founder earns only what
+> > **legislation grants as wage** and holds no privileged stake. The specific
+> > formula is not kernel text — it is the instance's published **founding
+> > charter** (for this polity, [founding-charter.md](./founding-charter.md)).
+> > Before ratification there is no law to bind the founder; what binds them is
+> > exactly this — code, publication, and exit — the same floor that disciplines
+> > every operator.
 
 ## Article XII — Emergency Powers  **[OPEN]**
 
