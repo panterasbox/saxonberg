@@ -1,0 +1,49 @@
+# Cold reads of the received law — could a planner build from it? (2026-12-06)
+
+> Eleven planner agents each read ONE instrument and nothing else, against the bar the owner set: *could you plan a
+> build of the product from this law, leaving only the product surface to requirements?* A statute should state its
+> **institutions** (who provides each service, with which pen), its **guarantees** (what a person can rely on), and
+> its **rules** with parameters. Verdicts are the readers'; reading in isolation, they also flag what lives in a cited
+> law, so not every "missing" item is a gap.
+
+| Instrument | Verdict | The reader's single most important fix |
+|---|---|---|
+| Moderation Act | mostly | an institutions article: who keeps the record and log, receives flags, holds the filter list, writes the Conduct Code, grants seats; the jury pool's route to acting |
+| Court Act | mostly | name the deciding body (how many of the pool decide, by what rule, who is excluded) and the clerk who holds the record's pen |
+| Votes Act | mostly | name the vote-keeper and its pen (opens, closes, counts, destroys, answers); a Schedule of duration, quorum and decision rule per kind |
+| Offices Act | **no** | an article on tenure after ratification — who seats, removes and succeeds each office, recorded where; each pen as act, limit, parameter |
+| Title Act | mostly | an institutions article: the registrar of each registry, the zoning authority, the remover and key-changer, each with its pen |
+| Estate Act | mostly | an institutions article: who runs the clock, vacates, closes, escheats; the treasury's custody and payout |
+| Access Act | mostly | an institutions article: for each kind of pen, plus the wizard roll and the striking of code, who holds it and where each grant is recorded |
+| Commerce Act | mostly | an institutions article: the contract registry, the house and its appointing authority, the shop as custodian, the condition-checker; cite the Money Act |
+| Money Act | mostly | bank chartering and failure — who grants and revokes, what a depositor keeps; coin's relation to the ledger total |
+| Constabulary charter | **no** | enumerate the constable's powers alongside the member's guarantees against them (today deferred wholly to the Moderation Act) |
+| Moderators' Guild charter | mostly | the hiring-hall relationship as an institution: who appoints, to which seats, what record, what happens to a seat when membership ends |
+
+## The pattern
+
+1. **Every reader asked for the same missing piece: an institutions article.** The drafts say what may and may not
+   happen, in the passive voice ("is recorded", "is refused"), and almost never *who* does it or keeps it. Each
+   statute should open with its institutions: for each service, the provider, the pen it holds, the record it keeps,
+   and who may read that record.
+2. **Shared terms are borrowed undefined across acts** — member, holder, house, seat, keeper, guest, "a character the
+   polity plays", the treasury. Real legal systems solve this with an **Interpretation Act**: one statute that
+   defines the common words for all the others.
+3. **Guarantees to persons recur as gaps:** notice before an act takes effect, a readable record of what was done to
+   you, an appeal where a clause judges a person (many are "appeal: none").
+
+## Real contradictions the reads found (to fix)
+
+- **Offices 2.2 vs 2.5** — the public roster of holders reveals which character is an account's Compact character,
+  which 2.2 promises never to reveal.
+- **Estate 2.2** — the vacancy clock (14 days) fires before dormancy (30), yet sits under "Dormancy": an active
+  member loses a seat.
+- **Money 2.4 vs 1.3** — "money left alone never shrinks" against Terms that post a minimum balance.
+- **Money 2.1 vs 2.5** — coin is off every ledger, so how issuing coin conserves the total is unstated.
+- **Commerce 1.4 vs 1.2** — "a gig whose poster can no longer pay closes" against escrow, under which the reward
+  already exists.
+- **Moderation, Article 2 preamble vs 1.3** — "the jury pool's own holds have no limit" reads oddly when a pool act
+  over the limit is a sentence.
+- **Moderation 2.5** — "as barring an account" (length must be stated) against an address default.
+- **Access 3.3 vs 6.3** — a disbarred member who takes the Prime Minister's seat becomes an archwizard "while seated".
+- **Constabulary 1.6** — "nothing in the world reads them" against a zorkmid wage.
