@@ -131,6 +131,14 @@ export interface Contacts {
    * the way {@link Contacts.ignores} is.
    */
   blocks(sender: Stuff): boolean;
+  /**
+   * ⭐ Is `person` one of your contacts — on the list `label` when named,
+   * on any list otherwise? A player matches by the character the entry
+   * names (their `playerId`), anyone else by identity path. What
+   * `privacy.* contacts` / `list:<name>` and `privacy.showStatus contacts+`
+   * ask (privacy-holes N9).
+   */
+  keepsContact(person: Stuff, label?: string): boolean;
 }
 
 /** What {@link Contacts.listPerson} did. */
@@ -271,6 +279,19 @@ export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     public blocks(sender: Stuff): boolean {
       return this.lists(BLOCKED_LIST, sender);
+    }
+
+    public keepsContact(person: Stuff, label?: string): boolean {
+      const entries = label === undefined ? this._contacts : this.contactsByLabel(label);
+      if (entries.length === 0) return false;
+      // The character the entry names — by their identity path's key, or
+      // their playerId (never their account's other characters: a contact
+      // is one character).
+      const identity = person.getIdentityPath() ?? '';
+      const ids = new Set<string>();
+      if (identity.startsWith(`${AVATAR_IDENTITY_ROOT}/`)) ids.add(identity.slice(AVATAR_IDENTITY_ROOT.length + 1));
+      if (PlayerApi.isAvatarStuff(person) && person.getPlayerId()) ids.add(person.getPlayerId());
+      return entries.some((e) => (e.kind === 'avatar' ? ids.has(e.playerId) : e.templatePath === identity));
     }
 
     /**

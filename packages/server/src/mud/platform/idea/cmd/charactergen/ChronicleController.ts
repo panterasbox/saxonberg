@@ -8,7 +8,7 @@
  *
  *   1. **no subject** — your own chronicle: bio, then prologue, then
  *      deeds, in a fixed order and never interleaved;
- *   2. **a person in reach** — theirs, with one refusal (below);
+ *   2. **a person in reach** — theirs, if they show it (below);
  *   3. ⭐ **a body of people** — its accountability record: what it has
  *      lost, and what it is blamed for.
  *
@@ -22,13 +22,12 @@
  * shipped unreachable — the `feel`/`taste` shape exactly, a capability
  * that ships and has never run.
  *
- * ## The refusal is the feature
+ * ## Who may read it is the subject's
  *
- * Asking about another **player** is declined, and that is not a
- * limitation: a person's own history is theirs to tell. An authored
- * character's is a fact about the world. `getPlayerId()` is the
- * discriminator — structural, so a future player-bearing class behaves
- * the same without being enumerated.
+ * Another **player's** history answers by their `privacy.history`
+ * (private by default), inside the read — so `eval` and a pack get the
+ * same answer as this verb (privacy-holes D8). An authored character's is
+ * a fact about the world. `getPlayerId()` is the discriminator.
  *
  * ## ⭐ Why an institution's record lives here
  *
@@ -108,17 +107,11 @@ export default class ChronicleController extends RecordControllerBase<ChronicleM
       );
       return;
     }
-    // ⭐ Who may read it is the chronicle's (`Persona.recordFor`): a
-    // player's story is theirs to tell. Partitioned and ordered there.
+    // ⭐ Who may read it is the chronicle's: a player's by their
+    // `privacy.history`, asked inside the read (privacy-holes D8). A refusal
+    // escapes as the read's own `history-kept-private` and is told by its
+    // row. Partitioned and ordered there.
     const record = await subject.recordFor(actor);
-    if (!record.ok) {
-      this.say(
-        context,
-        `${subject.getPresentation()}'s story is theirs to tell.`,
-        'chronicle-is-their-own',
-      );
-      return;
-    }
     const { bio, claims, deeds, self: isSelf } = record.facts;
 
     const blocks: string[] = [];

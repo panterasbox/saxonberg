@@ -1,0 +1,195 @@
+/**
+ * PrivacyMixin (privacy-holes W5, D8) — what others may see about a person.
+ *
+ * Each kind × each value × each reader (self, a contact, a list member, a
+ * stranger, the system); `privacy` and `settings set` are one write; a list
+ * must exist; a guest keeps nothing; and the reads themselves ask the
+ * subject — the chronicle, the band reads and the by-key figures — so every
+ * route gets the same answer. An authored character is public, and a player
+ * not in the world answers only to themselves and the system.
+ */
+
+import "../../../../test-bootstrap";
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { PrivacyMixin, type PrivacyKind } from '../Privacy';
+import { ContactsMixin, type ContactEntry } from '../Contacts';
+import { EnvironmentMixin } from '../../shell/Environment';
+import { PersonaMixin } from '../../character/Persona';
+import { AdvancementMixin } from '../../advancement/Advancement';
+import { Idea } from '../../stuff/Idea';
+import type { Stuff } from '../../stuff/Stuff';
+import { StuffApi } from '../../../api/stuff';
+import { AccessApi } from '../../../api/access';
+import { TestHarnessApi } from '../../../api/test-harness';
+import { asSystem, makeStuffAtPath } from '../../security/__tests__/test-setup';
+
+class Person extends PrivacyMixin(ContactsMixin(EnvironmentMixin(AdvancementMixin(PersonaMixin(Idea))))) {}
+
+const KINDS: PrivacyKind[] = ['history', 'competence', 'standing', 'renown'];
+
+/** A player-held person at `/platform/agent/Avatar/<key>`. */
+function player(key: string): Person {
+  const p = makeStuffAtPath(() => new Person(), `/test/agent/person-${key}`, `/platform/agent/Avatar/${key}`);
+  vi.spyOn(p, 'getPlayerId').mockReturnValue(key as never);
+  return p;
+}
+
+function entry(playerId: string, label: string): ContactEntry {
+  return { kind: 'avatar', playerId, label, source: 'self', addedAt: 1 };
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  StuffApi.clearAll();
+});
+
+describe('showsTo — kind × value × reader', () => {
+  const cases: Array<[string, { self: boolean; contact: boolean; member: boolean; stranger: boolean }]> = [
+    ['public', { self: true, contact: true, member: true, stranger: true }],
+    ['contacts', { self: true, contact: true, member: true, stranger: false }],
+    ['private', { self: true, contact: false, member: false, stranger: false }],
+    ['list:friends', { self: true, contact: false, member: true, stranger: false }],
+  ];
+  for (const kind of KINDS) {
+    for (const [value, want] of cases) {
+      it(`${kind} = ${value}`, () => {
+        const a = player('a');
+        const contact = player('c');
+        const member = player('m');
+        const stranger = player('s');
+        a.addContact(entry('c', 'work'));
+        a.addContact(entry('m', 'friends'));
+        a.setSetting(`privacy.${kind}`, value, a);
+        expect(TestHarnessApi.actAs(a, () => a.showsTo(kind))).toBe(want.self);
+        expect(TestHarnessApi.actAs(contact, () => a.showsTo(kind))).toBe(want.contact);
+        expect(TestHarnessApi.actAs(member, () => a.showsTo(kind))).toBe(want.member);
+        expect(TestHarnessApi.actAs(stranger, () => a.showsTo(kind))).toBe(want.stranger);
+        expect(asSystem(() => a.showsTo(kind))).toBe(true);
+        // Nobody acting is no reader — but public is anyone's.
+        expect(a.showsTo(kind)).toBe(value === 'public');
+      });
+    }
+  }
+
+  it('the defaults: history and standing private, competence and renown public', () => {
+    const a = player('a');
+    const s = player('s');
+    expect(TestHarnessApi.actAs(s, () => KINDS.map((k) => a.showsTo(k)))).toEqual([false, true, false, true]);
+  });
+});
+
+describe('privacy and settings — one write', () => {
+  it('`choosePrivacy` writes the setting `settings set` writes, and lists it back', () => {
+    const a = player('a');
+    a.addContact(entry('c', 'employers'));
+    expect(a.choosePrivacy('competence', 'list:employers')).toEqual({
+      ok: true,
+      facts: { kind: 'competence', audience: 'list', list: 'employers' },
+    });
+    expect(a.getSetting('privacy.competence')).toBe('list:employers');
+    a.setSetting('privacy.history', 'public', a);
+    const listed = a.privacyChoices();
+    expect(listed.ok && listed.facts).toEqual({
+      history: 'public',
+      competence: 'list:employers',
+      standing: 'private',
+      renown: 'public',
+      status: 'anyone',
+    });
+  });
+
+  it('`status` sets the shipped privacy.showStatus, its two values unchanged', () => {
+    const a = player('a');
+    expect(a.choosePrivacy('status', 'contacts+')).toMatchObject({ ok: true, facts: { audience: 'contacts' } });
+    expect(a.getSetting('privacy.showStatus')).toBe('contacts+');
+    expect(a.choosePrivacy('status', 'private')).toMatchObject({ ok: false, reason: 'privacy-not-a-value' });
+  });
+
+  it('a list that does not exist is refused, and nothing is written', () => {
+    const a = player('a');
+    expect(a.choosePrivacy('competence', 'list:rivals')).toEqual({
+      ok: false,
+      reason: 'privacy-no-such-list',
+      facts: { list: 'rivals' },
+    });
+    expect(a.getSetting('privacy.competence')).toBe('public');
+  });
+
+  it('a value that is none of the words is refused by both doors', () => {
+    const a = player('a');
+    expect(a.choosePrivacy('history', 'everyone')).toMatchObject({ ok: false, reason: 'privacy-not-a-value' });
+    expect(() => a.setSetting('privacy.history', 'everyone', a)).toThrow(/public \| contacts \| private/);
+  });
+});
+
+describe('the reads ask their subject', () => {
+  it('the chronicle: refused to a stranger by default, read once public', async () => {
+    const a = player('a');
+    const s = player('s');
+    await expect(TestHarnessApi.actAs(s, () => a.chronicleEntries())).rejects.toMatchObject({
+      reason: 'history-kept-private',
+      facts: { subject: a.getPresentation() },
+    });
+    await expect(TestHarnessApi.actAs(a, () => a.chronicleEntries())).resolves.toEqual([]);
+    await expect(asSystem(() => a.chronicleEntries())).resolves.toEqual([]);
+    a.setSetting('privacy.history', 'public', a);
+    await expect(TestHarnessApi.actAs(s, () => a.chronicleEntries())).resolves.toEqual([]);
+  });
+
+  it('competence: the band reads refuse a stranger only when the subject keeps it private', async () => {
+    const a = player('a');
+    const s = player('s');
+    expect(() => TestHarnessApi.actAs(s, () => a.competenceDigestCached())).not.toThrow();
+    a.setSetting('privacy.competence', 'private', a);
+    expect(() => TestHarnessApi.actAs(s, () => a.competenceDigestCached())).toThrow(
+      expect.objectContaining({ reason: 'competence-kept-private' }),
+    );
+    expect(() => TestHarnessApi.actAs(s, () => a.practisingCompetenceCached())).toThrow(
+      expect.objectContaining({ reason: 'competence-kept-private' }),
+    );
+    await expect(TestHarnessApi.actAs(s, () => a.competenceBands())).rejects.toMatchObject({
+      reason: 'competence-kept-private',
+    });
+    await expect(TestHarnessApi.actAs(s, () => a.competenceBandFor('mixology'))).rejects.toMatchObject({
+      reason: 'competence-kept-private',
+    });
+    expect(() => TestHarnessApi.actAs(a, () => a.competenceDigestCached())).not.toThrow();
+  });
+
+  it('an authored character is public and never asked', async () => {
+    const dave = makeStuffAtPath(() => new Person(), '/test/agent/dave');
+    dave.setSetting('privacy.history', 'private', dave);
+    const s = player('s');
+    await expect(TestHarnessApi.actAs(s, () => dave.chronicleEntries())).resolves.toEqual([]);
+    expect(() => TestHarnessApi.actAs(s, () => AccessApi.requireShown('/test/agent/dave', 'standing'))).not.toThrow();
+  });
+
+  it('by key: a person in the world by their setting; one away only to themselves and the system', () => {
+    const a = player('a');
+    const s = player('s');
+    const key = a.getIdentityPath()!;
+    const ask = (who: Stuff, kind: PrivacyKind) => TestHarnessApi.actAs(who, () => AccessApi.requireShown(key, kind));
+    expect(() => ask(s, 'renown')).not.toThrow();
+    expect(() => ask(s, 'standing')).toThrow(expect.objectContaining({ reason: 'standing-kept-private' }));
+    expect(() => ask(a, 'standing')).not.toThrow();
+    // Away: no live setting, so a stranger is refused even for a public kind.
+    const away = '/platform/agent/Avatar/away';
+    expect(() => TestHarnessApi.actAs(s, () => AccessApi.requireShown(away, 'renown'))).toThrow(
+      expect.objectContaining({ reason: 'standing-not-yours' }),
+    );
+    expect(() => asSystem(() => AccessApi.requireShown(away, 'renown'))).not.toThrow();
+  });
+});
+
+describe('keepsContact', () => {
+  it('names one character, on any list or the one asked', () => {
+    const a = player('a');
+    const c = player('c');
+    const s = player('s');
+    a.addContact(entry('c', 'friends'));
+    expect(a.keepsContact(c)).toBe(true);
+    expect(a.keepsContact(c, 'friends')).toBe(true);
+    expect(a.keepsContact(c, 'work')).toBe(false);
+    expect(a.keepsContact(s)).toBe(false);
+  });
+});

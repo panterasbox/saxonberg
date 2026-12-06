@@ -105,6 +105,7 @@ import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { Mixins } from '../lib/mixin';
 import type { Mml } from './mml';
+import type { CompetenceBandName } from '../lib/advancement/CompetenceBand';
 import type { FrontHiring } from '@saxonberg/types';
 
 const LOGIC_PATH = '/platform/idea/api/employment';
@@ -433,6 +434,26 @@ export class EmploymentApi {
    */
   public static organizationNamed(text: string, paths: readonly string[]): NameAnswer<string> {
     return logic().organizationNamed(text, paths);
+  }
+
+  /**
+   * ⭐ **The band a person works at in one Discipline, read as the world**
+   * (privacy-holes D4, W5) — the one *working band* read behind a piecework
+   * order's fulfilling hand and an employer's decision on an applicant. A
+   * band that decides work, never one shown: a player who keeps their
+   * competence private still fills an order at their own band and is still
+   * hired on it. Callable only by the tariff and an organization (a thing
+   * and a mixin, which cannot elevate themselves); the floor for a body with
+   * no transcript.
+   */
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/thing/Tariff'),
+      SecurityPolicies.FromMixin(Mixins.Organization),
+    ),
+  )
+  public static async workingBand(person: Stuff, discipline: string): Promise<CompetenceBandName> {
+    return logic().workingBand(person, discipline);
   }
 
   /** What a body of people calls itself (a publisher's label, else its name). */

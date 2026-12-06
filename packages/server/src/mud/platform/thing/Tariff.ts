@@ -46,7 +46,6 @@ import { CraftingApi, NOBODY_TO_WORK, type Fault } from '../../api/crafting';
 import { ConditionApi } from '../../api/condition';
 import { EmploymentApi } from '../../api/employment';
 import { BLOOD_DEFAULTS } from '../../lib/vitals/Blood';
-import { CompetenceBand } from '../../lib/advancement/CompetenceBand';
 import { WashPolicy } from '../../lib/cleanliness/WashPolicy';
 import type { ActDone } from '../../lib/craft/ActPlan';
 import Garment from './equipment/Garment';
@@ -579,9 +578,9 @@ export default class Tariff extends TariffBase {
     }
     const hand = await CraftingApi.fulfillingHand(by, this, this.disciplineFor(key));
     if (!hand) return { ok: false, reason: 'no-hand', facts: { line: NOBODY_TO_WORK } };
-    const band = MixinApi.isAdvancing(hand)
-      ? await hand.competenceBandFor('textiles')
-      : CompetenceBand.FLOOR;
+    // ⭐ The hand's band, read as the world (privacy-holes D4): the order runs
+    // on it whoever the customer is and whatever the hand keeps private.
+    const band = await EmploymentApi.workingBand(hand, 'textiles');
     // ⭐ The objects' (B48): what the hand reads of the cloth, her method,
     // the house's quote, its soap and water, the cloth's laundering.
     const policy = new WashPolicy(band);

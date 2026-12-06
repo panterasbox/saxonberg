@@ -809,6 +809,8 @@ export class RenownLogic extends ApiLogic {
   /** See {@link RenownApi.renownOf}. */
   @CallSecurity(RenownApiCallers)
   public renownOf(subjectId: string, scope: RenownScope = null): number {
+    // A person's renown is shown by their `privacy.renown` (D8).
+    AccessApi.requireShown(subjectId, 'renown');
     return renownOfImpl(subjectId, scope);
   }
 
@@ -818,6 +820,7 @@ export class RenownLogic extends ApiLogic {
     subjectId: string,
     scope: RenownScope = null
   ): number | undefined {
+    AccessApi.requireShown(subjectId, 'renown');
     return measuredRenownOfImpl(subjectId, scope);
   }
 

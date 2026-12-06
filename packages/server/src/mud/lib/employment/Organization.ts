@@ -843,9 +843,9 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       }
       if (requires.discipline) {
         const wanted = requires.band ?? CompetenceBand.FLOOR;
-        const held = MixinApi.isAdvancing(applicant)
-          ? await applicant.competenceBandFor(requires.discipline)
-          : CompetenceBand.FLOOR;
+        // ⭐ Read as the world (privacy-holes D4): the employer decides on
+        // the applicant's band whatever they keep private.
+        const held = await EmploymentApi.workingBand(applicant, requires.discipline);
         if (!CompetenceBand.atOrAbove(held, wanted)) {
           return {
             ok: false,

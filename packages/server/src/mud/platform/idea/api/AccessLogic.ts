@@ -3,6 +3,7 @@
 
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import type { ReadersAnswer, ReadersChange, ReadersTold, TreeAction } from '../../../api/access';
+import type { PrivacyKind } from '../../../lib/social/Privacy';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
@@ -490,6 +491,21 @@ export class AccessLogic extends ApiLogic {
   @CallSecurity(AccessApiCallers)
   public requireReader(owners: readonly string[], reason: string, facts: RefusalFacts = {}): void {
     if (!isReaderOf(owners)) throw new Refusal(reason, facts);
+  }
+
+  /** See {@link AccessApi.requireShown}. */
+  @CallSecurity(AccessApiCallers)
+  public requireShown(subject: string, kind: PrivacyKind): void {
+    if (isReaderOf([subject])) return;
+    const live = StuffApi.findByIdentityPath(subject)[0];
+    if (live === undefined) {
+      // A player away: no live setting to ask, so only they and the system read.
+      if (PlayerApi.isAvatarIdentityPath(subject)) throw new Refusal('standing-not-yours', {});
+      return;
+    }
+    if (live.getPlayerId() === null) return;
+    if (MixinApi.isPrivacy(live) && live.showsTo(kind)) return;
+    throw new Refusal(`${kind}-kept-private`, { subject: live.getPresentation() });
   }
 
   /**

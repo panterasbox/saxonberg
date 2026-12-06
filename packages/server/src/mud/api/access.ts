@@ -29,6 +29,7 @@ import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { Stuff } from '../lib/stuff/Stuff';
 import type { Refusal, RefusalFacts } from '../lib/errors';
 import type { ParcelOwner } from '../lib/parcel/ParcelRecord';
+import type { PrivacyKind } from '../lib/social/Privacy';
 import { AccessLogic } from '../platform/idea/api/AccessLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
@@ -218,6 +219,20 @@ export class AccessApi {
     facts?: RefusalFacts
   ): void {
     logic().requireReader(owners, reason, facts);
+  }
+
+  /**
+   * ⭐ **What others see about a person, asked by their key** (privacy-holes
+   * D8) — the gate of the by-key figure reads (standing, renown). Passes for
+   * the system and for the subject themselves; for a person in the world,
+   * by their `privacy.<kind>` (`showsTo`); an authored character's key (no
+   * player) is public. A **player not in the world** answers only to
+   * themselves and the system: their setting cannot be read synchronously,
+   * so the read fails closed (`standing-not-yours`). Throws the kind's
+   * `<kind>-kept-private` refusal naming them otherwise. Synchronous.
+   */
+  public static requireShown(subject: string, kind: PrivacyKind): void {
+    logic().requireShown(subject, kind);
   }
 
   /**

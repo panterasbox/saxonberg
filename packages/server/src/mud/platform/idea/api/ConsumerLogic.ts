@@ -449,6 +449,8 @@ export class ConsumerLogic extends ApiLogic {
   /** See {@link ConsumerApi.standingOf}. */
   @CallSecurity(ConsumerApiCallers)
   public standingOf(subjectId: string): InfluenceStanding {
+    // A person's standing is shown by their `privacy.standing` (D8).
+    AccessApi.requireShown(subjectId, 'standing');
     return standingOfImpl(subjectId);
   }
 

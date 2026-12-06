@@ -1,0 +1,6 @@
+# `privacy <kind> public` (privacy-holes D8) — and `privacy status anyone`,
+# the shipped status setting's open value (a holding position: the
+# requirements give no status line, so it reads as its kind's public line).
+facts:
+  kind: text
+says: "Your {{ kind }} can now be seen by anyone."

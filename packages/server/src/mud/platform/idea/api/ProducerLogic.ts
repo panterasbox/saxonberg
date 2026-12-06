@@ -467,12 +467,17 @@ export class ProducerLogic extends ApiLogic {
     subject: string,
     members: readonly string[]
   ): InfluenceStanding {
+    // An account's roll-up is its own (privacy-holes D8): its characters'
+    // and the system's — no single character's setting speaks for it.
+    AccessApi.requireReader(members, 'standing-not-yours');
     return standingForAccountImpl(subject, members);
   }
 
   /** See {@link ProducerApi.standingOf}. */
   @CallSecurity(ProducerApiCallers)
   public standingOf(authorId: string): InfluenceStanding {
+    // A person's standing is shown by their `privacy.standing` (D8).
+    AccessApi.requireShown(authorId, 'standing');
     return standingOfImpl(authorId);
   }
 

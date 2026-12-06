@@ -13,6 +13,7 @@ import { ZoneApi } from '../../../api/zone';
 import type { CelestialProfile, Season } from '../../../lib/time/CelestialProfile';
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
+import { CompetenceBand, type CompetenceBandName } from '../../../lib/advancement/CompetenceBand';
 import { Opening } from '../../../lib/employment/Opening';
 import { Ad } from '../../../lib/employment/Ad';
 import Hire from '../../../lib/employment/Hire';
@@ -2176,6 +2177,15 @@ export class EmploymentLogic extends ApiLogic {
         return { value: path, keywords: [label, key, key.replace(/-/g, ' ')].filter((k) => k !== '').map((k) => k.toLowerCase()), title: label };
       }),
     );
+  }
+
+  /** See {@link EmploymentApi.workingBand}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async workingBand(person: Stuff, discipline: string): Promise<CompetenceBandName> {
+    if (!MixinApi.isAdvancing(person)) return CompetenceBand.FLOOR;
+    // ⭐ A band that decides work, read as the world: what leaves is the band
+    // the order or the hiring decision runs on, never the transcript.
+    return AccessApi.asWorld('work', () => person.competenceBandFor(discipline));
   }
 
   /** See {@link EmploymentApi.organizationLabel}. */

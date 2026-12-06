@@ -930,6 +930,60 @@ door, automod's slow hold, `enforce`) and passes it through — each pinned by a
 `ModerationLogic.historyImpl`; `ConductLogController` prints it and words nothing. With `QueueRow.whence` (D63) both
 of the requirements' lines are composed by the model. The W3 tests are `api/__tests__/moderation.inspect.test.ts`.
 
+**D71 — One gate for the by-key figures: `AccessApi.requireShown(subject, kind)`** (W5, B1 — one static not in the
+ledger, re-planned in place: three logic singletons would otherwise carry the same rule). The system or the subject
+passes; a person in the world by `showsTo(kind)`; an authored key (no player) is public; a **player not in the world**
+answers only to themselves and the system (`standing-not-yours` — they cannot be named synchronously, and renown and
+standing share the standing family's row). It sits in `ConsumerLogic.standingOf`, `ProducerLogic.standingOf`
+(so `InfluenceApi.standingOf/bandOf/standingForHost` are covered by delegation, and `ConsumerApi`/`ProducerApi`'s own
+statics too) and `RenownLogic.renownOf` **and `measuredRenownOf`** (the same figure; the census missed it).
+`ProducerLogic.standingForAccount` is an account's roll-up: its characters and the system only (`requireReader`).
+⚠ Consumer standing reads `renownOf` inside, so a stranger asking for a public standing whose renown is private is
+refused `renown-kept-private`.
+
+**D72 — `MixinApi.isPrivacy`** (W5): the plan's `keepsPrivacy` "by the mixin's own name" — the `isX` convention.
+
+**D73 — Public is anyone's, nobody acting included; self and the system pass before the mixin** (W5). `showsTo` reads
+the value before the actor, so a public kind never refuses a tick that names no one. The three subject-side gates
+(`Persona`, `Advancement`, `ProfileLogic.shows`) admit `isReader([own key])` first, so a player body with no
+`PrivacyMixin` fails closed to others only.
+
+**D74 — `privacy`'s lines the transcript does not give, held** (W5, P16 — reported, not decided). `kind` is a view
+`enum` (refused by the view's own line). A value none of the kind's words fit is refused in the model by
+`privacy-not-a-value` (*"'x' is not one of public | contacts | private | list:<name>."* — the view enum's shape).
+`privacy <kind>` with no value lists. `privacy status anyone` / `contacts+` are worded by `privacy-set-public` /
+`privacy-set-contacts` with the kind *status*.
+
+**D75 — A list exists while someone is on it** (W5). `choosePrivacy` refuses `list:<name>` unless `contactLabels()`
+has it, so an empty reserved `friends` is refused until it holds someone. The setting's validator has no host, so
+`settings set privacy.history list:nobody` stores it and it shows to nobody — fails closed, never wider.
+
+**D76 — The card** (W5, D8). History gates the prologue and deeds beside recognition; renown and competence each by
+their kind. **The bio stays recognition-gated only** — the requirements name the prologue and deeds. ⚠ **Standing on
+another's card is not added**: no surface lists it and it would be a new card field and client render (P16,
+reported); a public standing is readable by every route that reads a person's standing, which today is none but the
+owner's own.
+
+**D77 — `hasClaimed` / `hasDone` read the ledger unasked** (W5). They answer one yes/no about a key a mechanic names
+(a recipe made, a spell known) for crafting, marking and recharging — often inside another's act. ⚠ `eval` can probe
+one key at a time; reported.
+
+**D78 — The live competence fields read unasked** (W5). `practisingCompetence` / `competenceDigest` keep their own
+viewer gate (`competenceSubject` — the subject only, for a player), so they need no second one and do not widen with
+`privacy.competence public` (no surface lists a live field of another's bands).
+
+**D79 — One *working band* read** (W5, D4). `EmploymentApi.workingBand(person, discipline)`, gated
+`AnyOf(FromModule('/platform/thing/Tariff'), FromMixin(Mixins.Organization))`, elevates inside `EmploymentLogic`; the
+tariff's hand and an organization's applicant both ask it. With the combat snapshot, `lint:world-reads` 8 → 10 (the
+plan said 11 — two reads folded into one).
+
+**D80 — `keepsContact` names one character** (W5, N9): an avatar entry matches by the identity path's key or the
+`playerId`, never the account's other characters (unlike `ignore`/`block`, which follow the account so an alt cannot
+evade).
+
+**D81 — `Persona.recordFor` lost its refusal arm** (W5): `ChronicleRefusal` and `'their-own'` are deleted; the read
+throws `history-kept-private` and the controllers let it reach `reportFailure`, which words it by its row.
+
 ---
 
 ## ⭐⭐ Host placement
@@ -1049,7 +1103,13 @@ Surprise: `payTerms` threw a plain `Error` on a shortfall, so Risk 2 needed it w
 and of an institution; escheat and a recovered note inside another's command; the tally; existing tests that read
 with nobody acting move under an owner or the system (test-only churn).
 
-**W5 — privacy.** *D8, N8, N9.* `lib/social/Privacy.ts`, `lib/mixin.ts`, `api/mixin.ts`; `Contacts.ts`
+**W5 — privacy.** ✅ **done (code; tests written and owed a run — the box was held, no vitest/tsc ran).** `PrivacyMixin`
+on `Avatar` (host share: every `Avatar` — `PrimaryAvatar`, `SandboxAvatar`, the guest — always a player's body); each
+read asks its subject; `privacy`; the card by kind; the working band and the contest elevate (ceiling 10). Surprise:
+the by-key figures wanted one gate, not three (D71), and the card's standing section is not on the surface (D76).
+D71–D81 recorded. Owed: `lib/social/__tests__/Privacy.test.ts`, `Privacy.mechanics.test.ts`, the
+`ProfileLogic`/`ChronicleController` updates and a scoped tsc; a fight and a piecework order against a private player
+(unit tests not yet written — the drive's step 11 fights). *D8, N8, N9.* `lib/social/Privacy.ts`, `lib/mixin.ts`, `api/mixin.ts`; `Contacts.ts`
 (`keepsContact`); `Persona.ts`, `Advancement.ts` (the band reads), `RenownLogic.ts`, the influence logic;
 `ProfileLogic.ts`; `ChronicleController.ts`, `CompetenceController.ts`; `privacy.yaml`, `PrivacyController.ts`; the
 `*-kept-private` and `privacy-*` rows; `EmploymentLogic`/`api/employment.ts` (the two band reads), `CombatLogic`
