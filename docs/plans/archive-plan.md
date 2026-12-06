@@ -1,6 +1,6 @@
 # The archive — implementation plan
 
-**Revision 1 · 2026-12-06.** Executes [archive-requirements](../requirements/archive-requirements.md). **Kind:** infra,
+**Revision 2 · 2026-12-06** (the owner's rulings on revision 1 are folded in; see *Rulings*). Executes [archive-requirements](../requirements/archive-requirements.md). **Kind:** infra,
 plus a refactor sweep of the office substrate. **Lead:** kernel. Design of record:
 [data-and-backups-slate](../slates/platform/data-and-backups-slate.md) §§ 2, 6, 7, 8 and its *Reuse ledger for the plan*.
 
@@ -13,39 +13,31 @@ stale mirrors) is fixed on its own in W0.
 
 ---
 
-## ⛔ Product gaps — for the owner, before `/build`
+## ⛔ Product gaps
 
-Every perceivable thing below is **not** in the requirements' surface, or the surface contradicts what the code does.
-None is decided here. Each has a **holding position**: the narrowest thing the build does so the waves can run; the
-owner replaces any of them with a sentence.
-
-| # | gap | holding position |
-|---|---|---|
-| **G1** | **Account tenure does not survive the nightly wipe.** The slate says tenure *"survives the nightly wipe"*; `packages/server/src/schema/users.yaml` is `reset: wipe`, so every account is re-created after each wipe and "the oldest account" becomes whoever signs in first that morning. The requirements also say the wipe is unchanged. | Tenure is read from the account row's creation time **as stored**; the wipe is not changed. While the wipe runs, the jury rule is true only between wipes. |
-| **G2** | **The nightly wipe empties every seat** (`office_holders` is `reset: wipe`). An appointed Archivist is unseated every night with no ticker line, and `archive` shows the gap line each morning (the seat is vacant, the real share is still the old holder's). Drive step 13 only asks that the log, the copies and the share titles are untouched, which holds. | The wipe is not changed and announces nothing. `archive` tells the truth (the gap line). |
-| **G3** | **What a ticker line is.** The press ticker shows only **releases** (a publisher's, stored, on the public front page, in the `press` archive). The requirements ask for a line *"to everyone online"* and *"nothing else"*. Undecided: is it a stored release or a passing line; which publisher label it carries; whether stream overlays show it. | A **passing line**: pushed on the press ticker to open sessions only, not stored, not on the front page, not in the `press` archive, gone on reconnect; labeled as the Compact's (`/compact/press`); **not** sent to stream overlays (the event is there for a later listener). |
-| **G4** | **Names in the transcript that differ from what ships.** The transcript says *Speaker of the Labor House*, *Central Bank Governor* and `speaker-capital`; the code says *Speaker of the Producer House*, *Governor of the Central Bank* and `speaker-capital-house`. | No rename. Shipped display names and keys stay; an office is named by key or display name as today. The origin words follow the transcript: `constituted` · `established` · `statute`. |
-| **G5** | **Lines the transcript does not word.** (a) `office vacate` of an elected seat; (b) `office assign` of the PM's own holder to the Archivist's seat (the two-hands rule); (c) `office vacate` of a seat already vacant; (d) seating over a sitting holder (the reply and the ticker line); (e) the key line after a dismissal or a replacement, and before any key exists; (f) `archive` before the first copy or drill; (g) a failed drill, and a copy that fails for a reason other than off-box storage refusing it; (h) the `archive log` lines for a restore and for a re-key with its reason; (i) the box tool's errors (an unreadable share file, two shares that are not halves of one key, no copy found, `keygen` when a key exists, a restore that found nothing missing); (j) `group`'s owner line, which today prints *(held by the founder)*; (k) the text of the `bucket` and `share-pm` documents. | Each is worded from the surface's own **Names** and patterns and listed in D24 so the owner can strike or replace any line. No new name is coined. |
-| **G6** | **The copy hour's setting has no name.** The requirements say it is *"a setting of its own"*. | `archive.copyHour`, Tier B (the PM's `config`), default `4`. |
-| **G7** | **`court.juryTenure` cannot be set back to unset**, and nothing says what a non-number does. | No way back in this build. A value that is not a whole number of days ≥ 0 is refused by the write, worded by D15's row (*"{{ key }} takes a whole number."*). |
-| **G8** | **The Archivist's title-holding organization needs a name** (it prints in `title` and `title readers`). | *the Archive*. |
-
-**Two requirements sentences the code cannot make literally true**, reported rather than re-decided: *"`title readers`
-keeps them private"* (a pack cannot ship a readers setting; D18 makes `/ops` private by rule instead) and *"puts the
-public key in the box's config"* (the box holds no SSM credentials; D21 writes the box's env file and prints the one
-SSM command).
+**None open.** Revision 1 listed eight; the owner ruled on all of them on 2026-12-06 and each is now a decision
+(D25–D34, under *Rulings*). Revision 2 found no new one. A build that meets a perceivable thing this plan and the
+requirements' surface do not name lists it here and holds the narrowest position; it never decides it.
 
 ## ⚠ For the owner's eye (engineering, not product)
 
-- **A ratchet rise is requested:** `lint:boot-entries` 69 → 70 for `ArchiveWarden` (D12). The gate's own header lists
-  *"the engine's own wardens … (they arm timers)"* as what legitimately boots. If declined, the fallback is in D12.
 - **P23 residue** (D18): a readers setting the PM files on the Archivist's share document **while the seat is vacant**
   stays in force after an appointment (it is the seat's setting; the new holder clears it). And `/ops` is titled to the
   executive organization, whose **staff** hold its title for writes and transfers like every other executive extent;
   only **reading** under `/ops` is narrowed to the seat.
-- **The PM's seat can be seated by a row** (D2): the test twin seats a PM for non-founder test accounts today (six
-  wire and walk tests do), and a later election certifies the same way. With no row, the founder holds the seat. That
-  is the one founder rule, in one function.
+- **The one rule, "the founder holds the PM's seat", lives in one function** (D2, `OfficeRegistry.founderSeatHolder`
+  and its private lookups). Nothing else in the code asks who the founder is. A seated row for the PM's seat comes
+  first when one exists: production cannot write one (`office assign` refuses an elected seat), six tests write one
+  through the `@TestOnly` twin, and a later election will certify one. **What still carries the word after W1, and
+  why none of it is a rule:** the deploy contract `FOUNDER_GOOGLE_EMAIL` / `FOUNDER_TWITCH_HANDLE` (read only in
+  `OfficeRegistry.onCreate`; set by `e2e/playwright*.config.ts`, `packages/wire/src/runner/boot.ts` and the unit tests
+  that seat a PM); and **names** in the test harness — the account handle `founder` (`NEVER_PURGE`, about two hundred
+  wire tests), `openWorldAsFounder` (`e2e/tests/helpers.ts`), `dressFounder` (`packages/wire/src/harness/world.ts`),
+  `scripts/purge-test-characters.ts`. They name the account the credential recognizes and branch on nothing. Renaming
+  them (`pm`, `openWorldAsPrimeMinister`) is a mechanical sweep this plan does **not** include; say so if it should.
+- **No `ArchiveWarden` class** (D12): the owner ruled no boot-entry rise, and with the schedule armed from the world
+  clock's system schedules there is nothing left for a warden to hold. The ledger row *the nightly copy warden* is
+  therefore **not reused**; its job is two statics on `ArchiveApi`.
 - **A scratch database** (`<database>_drill`) is the one exception to *one worktree, one database* (D23).
 - **Real S3 Object Lock is proven by hand once** at standup (the runbook's check), never by an automated test (D10).
 - **Commit trailer:** this plan was authored by the planner agent on Fable.
@@ -54,7 +46,10 @@ SSM command).
 
 ## Grounding
 
-Verified by opening files on 2026-12-06 (`build/archive` at `6664922669`, 0 behind `origin/master`).
+Verified by opening files on 2026-12-06 (`build/archive` at `6664922669`). Revision 2 merged `origin/master`
+(`35716c3769`): two files, both docs (`.claude/skills/merge/SKILL.md`, `docs/orchestration.md`); **no source moved**, so
+every fact below stands. The requirements gained one bullet (`cd8b95fd82`): the wipe empties accounts and seats while
+it runs, accepted.
 
 ### The salvage source — `origin/build/durable-record` (MR !778, closed)
 
@@ -68,7 +63,7 @@ together. **So nothing is cherry-picked** (D1).
 |---|---|---|
 | `packages/server/src/backend/RecordCopy.ts` (134 lines) | `seal` / `open` / `digestOf` / `sha256`; canonical EJSON, gzip, `age-encryption` 0.3.1; `ordered()` holds the `_id` string→ObjectId fix (D28) | taken whole; the D28 branch stays only as a guard (D8 reads raw) |
 | `packages/server/scripts/archive.ts` (298 lines) | `restore`, `drill`, `restoreInto` (insert-only, `_id` or any unique key from `gen-schema`'s `loadDocs()`), `readBack`, `worldIsUp` (fetch `/auth/status` on `PORT`), `clusterCollections`, `DRILL_COLLECTION_LIMIT = 480`, `actor()` (founder by default) | rewritten around two shares (W6); `restoreInto`, `readBack`, `worldIsUp`, `clusterCollections` kept |
-| `packages/server/src/mud/platform/idea/ArchiveWarden.ts` | replaced `ResetWarden`; ran copy **then** the reset | re-cast: the copy only, its own hour (D12) |
+| `packages/server/src/mud/platform/idea/ArchiveWarden.ts` | replaced `ResetWarden`; ran copy **then** the reset | **not brought over** (D12); its late-copy rule (*a fresh database has missed nothing*) is kept in `ArchiveLogic` |
 | `packages/server/src/mud/lib/archive/ArchiveEvent.ts`, `src/schema/archive_events.yaml` | the log's row + schema doc (`reset: durable`) | kept; kinds and facts changed (D13) |
 | `packages/server/src/mud/api/archive.ts`, `platform/idea/api/ArchiveLogic.ts` | the Api shell + logic: `dashboard`, `log`, `setReset`, `copy` (durable set, box, **git push**), words helpers | kept: shell, `dashboard`, `log`, `copy`, the words helpers. Dropped: `setReset`, `readDurableSet`, `pushToRepo`, `resetSchedule` |
 | `platform/idea/cmd/governance/Archive{ControllerBase,DashboardController,LogController}.ts`, `ArchiveResetController.ts` | the views' controllers | first three kept and re-worded; `ArchiveResetController` dropped |
@@ -120,7 +115,7 @@ together. **So nothing is cherry-picked** (D1).
 `CompactLogic.inJuryPool` returns `isFounderImpl(subject)`. Callers: `CourtLogic.ts` lines 316, 428, 456, 531, 664,
 748; `ModerationLogic.ts` 412; `VoteLogic.ts` 116. An account's creation time is `Document.createdAt`
 (`lib/persistence/Document.ts` 114, set at construction, persisted) on `lib/identity/User.ts`; `users` has **no index
-on it** and is `reset: wipe` (G1). A guest session's `User` is `anonymous` and has no row.
+on it** and is `reset: wipe` (D25). A guest session's `User` is `anonymous` and has no row.
 
 ### Events and the ticker
 
@@ -132,7 +127,7 @@ on it** and is `reset: wipe` (G1). A guest session's `User` is `anonymous` and h
   (a `SubscriptionSourceMixin(Idea)`; `pokeSubscriptions` pushes `{ op: 'replace' | 'remove' }` over `ReleaseRow`s to
   every open session subscription `SESSION_SUBSCRIPTIONS.pressFeed`). The client applies them in
   `packages/client/src/services/websocket.ts` ~1287 (`applyReleaseUpsert` / `applyReleaseRemove`). Nothing today puts
-  a non-release line on the press ticker (G3).
+  a non-release line on the press ticker (D27).
 - No lint gate reads `EventApi.emit` sites (`pnpm -C packages/server lint:family --list` has none); P17 is answered in
   prose (below).
 
@@ -172,7 +167,11 @@ the compiler). `AppLogic.setSetting` (~100) owns the tier rule. `ConfigSetContro
 - `platform/idea/ResetWarden.ts` is on master and on the platform pack's `boot:` list; it arms `RecordApi.wipe` on
   `world.reset.*`. Reset rules that matter here: `users` wipe, `office_holders` wipe, `parcels` wipe (titles are
   re-seeded from pack manifests), `groups` wipe, `documents` **keep**, `app_settings` **keep**, `content` **keep**.
-- `lint:boot-entries` reads **69/69** today.
+- `lint:boot-entries` reads **69/69** today, and stays there (D12).
+- `platform/idea/WorldClockRegistry.ts` — `registerSystemSchedules()` (~666) is where a subsystem's recurring job is
+  armed with no boot entry of its own: weather's two (`WeatherApi.onBoundary`, `onStormTick`) and street lighting's
+  (`AddressApi.settleStreetLighting`, with a short-delay `this.after(60 s, …)` at ~747 because the function runs
+  during the clock's restore, **before the packs install**). `every` / `after` there are **game-time**.
 - `deploy/materialize-env.sh` renders the box's `.env` from SSM **in CI**; the box holds no AWS credentials and the
   server never calls AWS (`docs/deployment.md` § *Where SSM is read*). An SSM change is live only after a deploy.
 - The dev Atlas cluster caps at **500 collections cluster-wide** (`docs/deployment.md` ~137–192). `packages/server/src/schema/` holds 55
@@ -195,7 +194,7 @@ the compiler). `AppLogic.setSetting` (~100) owns the tier rule. `ConfigSetContro
 | 7 | organization row `/compact/archive` (content) | *title, extents, readers* — **reuse** | P19: the shape copies `/compact/trade` (a seat holds title through an organization answering to its office); the reason holds here (D17) |
 | 8 | `ArchiveApi` + `ArchiveLogic` | *`archive` / `archive log`* — **reuse** | P12 not `RecordApi` (the per-player frame store and the wipe) · P13 one institution: its dashboard, log and nightly copy |
 | 9 | `ArchiveEvent` + collection `archive_events` | *the archive's log* — **reuse** | a collection record, `ModerationEvent`'s shape |
-| 10 | `ArchiveWarden` | *the nightly copy warden* — **reuse, re-cast** | P13 it arms one schedule |
+| 10 | ~~`ArchiveWarden`~~ — **not built** (D12, the owner's ruling) | *the nightly copy warden* — **not reused**: its job is `ArchiveApi.armNightly` + `copyIfMissed`, armed from `WorldClockRegistry.registerSystemSchedules` | — |
 | 11 | `backend/RecordCopy` | *the encrypted copy* — **reuse** | outside the mudlib |
 | 12 | `backend/ArchiveStore` | *off-box storage* — **genuinely new** (searched: no S3 client, bucket or AWS credential anywhere in `packages/server`; !778 pushed to git) | outside the mudlib; one class holds the whole-database read and both landings so the server and the tool share them |
 | 13 | `backend/KeyShares` | **genuinely new** (searched `packages/server` for `share`, `shamir`, `split`: nothing) | a value class: one key, two halves |
@@ -222,7 +221,7 @@ id), from the appointment act, never from the registry write (D5).
 | `seatWords(officeKey: string): Promise<string>` | `CompactApi` | new words, three callers; the Compact already owns every office read |
 | `inJuryPool(subject)` — **body replaced**, signature kept | `CompactApi` | no caller changes |
 | `assignOffice(playerId, officeKey)` / `vacateOffice(officeKey)` — now return a refusal for the appointer, an elected seat and the two-hands rule | `CompactApi` | the same two narrow entries; the decision moves from a validator into the model (P5) |
-| `dashboard(): Promise<ArchiveDashboard>`, `log(limit?): Promise<ArchiveAct[]>`, `copy(opts?: { late?: boolean; ifMissedSince?: number; at?: number }): Promise<ArchiveAct \| null>` (gated to `ArchiveWarden`), `copiesConfigured(): boolean`, `copyHour(): number` | `ArchiveApi` (new) | the institution's own Api; nothing existing owns it |
+| `dashboard(): Promise<ArchiveDashboard>`, `log(limit?): Promise<ArchiveAct[]>`, `copy(opts?: { late?: boolean; at?: number }): Promise<ArchiveAct \| null>` (gated to `ArchiveLogic`'s own schedule and `TestHarnessLogic`), `armNightly(): void` and `copyIfMissed(): Promise<void>` (both gated to `/platform/idea/WorldClockRegistry`), `copiesConfigured(): boolean`, `copyHour(): number` | `ArchiveApi` (new) | the institution's own Api; nothing existing owns it |
 | `rewarm(): Promise<void>` (gated to `RecordApi`) | `BankingApi` | the wipe's fix |
 | `stageArchiveNight(daysAhead?: number)` | `TestHarnessApi` | test-only |
 
@@ -321,7 +320,7 @@ replaced by the vacancy rule (D3). So its readers change behavior only for elect
 | code trust (wizard, archwizard) | `AccessRegistry.holdsPrimeMinister` | existing `AccessRegistry.test.ts` (PM floor), re-run |
 | organization-held title | `AccessRegistry.subjectHoldsOrganization` → `EmploymentApi.holdsAuthority` | **drive 7** (the Archivist's share) |
 | appointing authority, `office` kind | `EmploymentLogic.holdsAuthorityImpl`, `isProprietorOfImpl`, `lib/employment/Authority.ts` | `Authority.test.ts` + `hiring-apply/decide.test.ts` updated: *a vacant executive office's authority passes for the PM; a vacant Speaker's for nobody* |
-| group owned by an office | `GroupRegistry.ts` ~141; `GroupControllerBase.describeOwner` | `group.office-owner.test.ts`, `GroupRegistry.owner.test.ts` updated (the owner line, G5j) |
+| group owned by an office | `GroupRegistry.ts` ~141; `GroupControllerBase.describeOwner` | `group.office-owner.test.ts`, `GroupRegistry.owner.test.ts` updated (the owner line, D29(j)) |
 | the world read | `CompactApi.readWorldAs` | `sandbox.jurisdiction.test.ts` / world-read tests re-run |
 | diagnostics for the PM | `DiagnosticLogic.ts` ~478 | existing test re-run |
 | the front page masthead | `CompactLogic.publicFaceOfOfficeImpl`, `FrontRoutes`, `StartScreen` | **drive 1**; `FrontRoutes.test.ts`, `FrontBlocks.test.tsx`, `StartScreen` tests updated |
@@ -371,17 +370,17 @@ The rule gains one branch for paths at or under `/ops` (D18). Everything else mu
 
 - **C1 — what already does this.** A seat holding title: the four seat organizations under `/compact`. A public log
   of an institution's acts: `moderation_events` and its public read. An innate transparency verb: `office`. A wording
-  row for a ticker line: `court-verdict-ticker`. A warden arming a wall-clock job: `ResetWarden`. A box-side script:
+  row for a ticker line: `court-verdict-ticker`. A subsystem's job armed from the world clock's system schedules: weather and street lighting. A box-side script:
   `scripts/record-sizes.ts`. A test-only seat write: `assignOfficeForTest`. Each is reused in its own shape.
 - **C2 — unifying, or adding a head.** *Replaces the founder default:* every founder read is deleted in W1 (the
   retired list); the survivor is one private function (`founderSeatHolder`, the PM's seat). *Replaces the founder
-  jury:* deleted in W3. *`ArchiveWarden` beside `ResetWarden`:* two wardens, two jobs, by ruling 1 — not a second head.
+  jury:* deleted in W3. *The copy's schedule beside `ResetWarden`:* two jobs armed in two places, by ruling 1 — neither reads the other.
   *`RecordApi.wipe` and `ArchiveApi.copy`:* never call each other.
 - **C3 — generic names.** `ArchiveEvent` is the fourteenth `*_events` collection and has their shape. `ArchiveStore`
   could be read as a store of the game's; it is the off-box and on-box file landing, in `backend/`.
 - **C4 — look-alikes.** `RecordCopy` (backend) vs `RecordApi` (mud): different things under one word, kept because
   the format's name is salvaged; the subsystem doc says so in its first paragraph. `PressFeedSource` will carry a row
-  that is not a release (G3) — debt if the owner keeps the passing line; C6 logs it.
+  that is not a release (D27, accepted) — a known look-alike; C6 logs it.
 - **C5 — deliberate divergence.** No `office` kind of `ParcelOwner`: about forty files switch on the owner kind (the
   type is shared with chattel), and the tree already says "a seat holds title" with an organization (D17). The copy
   runs on the **wall clock**, like the wipe, not the game clock: it protects real data on a real night.
@@ -402,7 +401,7 @@ The rule gains one branch for paths at or under `/ops` (D18). Everything else mu
 
 **Offices**
 
-- **D2 — One founder rule, in one function.** `OfficeRegistry.holderOf('prime-minister')` is the seated row if one
+- **D2 — One rule, "the founder holds the PM's seat", in one function.** `OfficeRegistry.holderOf('prime-minister')` is the seated row if one
   exists, else the founder account's Compact character (`founderSeatHolder()`, kept private). No other office reads
   the founder. Production cannot write the PM's row (`office assign` refuses an elected seat); the `@TestOnly` twin
   can, and a later certification will.
@@ -432,7 +431,7 @@ The rule gains one branch for paths at or under `/ops` (D18). Everything else mu
   | null; line: string; at: number }`. `line` is worded in `CompactLogic` from the rows `office-ticker-appointed`
   (*"The {{ appointer }} appointed {{ name }} as {{ office }}."*) and `office-ticker-vacant` (*"The {{ office }}'s seat
   is vacant."*), tags stripped, as `CourtLogic` does. Emit policy: `#emittableByModule('/platform/idea/api/CompactLogic#CompactLogic')`.
-- **D7 — The press ticker listens** (holding G3). `PressFeedSource.onCreate` registers `EventApi.on(Events.OfficeChanged,
+- **D7 — The press ticker listens** (D27). `PressFeedSource.onCreate` registers `EventApi.on(Events.OfficeChanged,
   …)` and pushes one `replace` change to its open subscriptions: a `ReleaseRow` with `releaseId: 'office:<at>:<key>'`,
   `publisher: '/compact/press'`, `realm: 'ooc'`, the kind the Compact's notices use (read `ReleaseKind`), `headline:
   line`, empty `body`, `pinned: false`, `publishedAt` / `publishedOn` from the world clock. It is **not** put in
@@ -452,7 +451,7 @@ The rule gains one branch for paths at or under `/ops` (D18). Everything else mu
   value })` and prints that line when the row exists, else the shipped generic line. Row `config-set-court.juryTenure`:
   *"court.juryTenure is now {{ value }} days: a member whose account is at least {{ value }} days old may sit on a
   jury."* `AppLogic.setSetting` validates the two new keys' shape (a whole number ≥ 0; the hour 0–23) and returns a
-  typed `{ ok: false, reason: 'bad-value' }`, worded by `config-bad-value` (*"{{ key }} takes a whole number."*, G7).
+  typed `{ ok: false, reason: 'bad-value' }`, worded by `config-bad-value` (*"{{ key }} takes a whole number."*, D31).
 
 **The copy**
 
@@ -478,15 +477,21 @@ The rule gains one branch for paths at or under `/ops` (D18). Everything else mu
   key is configured but is **not the log's newest** (a deploy that reverted the box's env after a re-key): that night
   is a `copy` event with `outcome: 'failed'`, `failure: 'key-mismatch'`, and nothing is written, because a copy sealed
   to a key whose shares were lost can never be opened.
-- **D12 — `ArchiveWarden`.** A boot singleton (`content/platform/idea/ArchiveWarden.yaml`; pack `boot:` entry, role
-  `producer`, `dependsOn: [/platform/idea/WorldClockRegistry]`). `onCreate` arms one `ScheduleApi.schedule` to the
-  next `archive.copyHour` on the server's wall clock, then copies late if the newest `copy` event is older than the
-  last hour (never on a database with no copy yet). Each run re-arms from the setting, so a changed hour takes effect
-  the next night. It reads nothing of the wipe's and `ResetWarden` reads nothing of it. `runNight(daysAhead?)` is
-  callable by `TestHarnessLogic` only. **`BOOT_ENTRY_CEILING` 69 → 70**, with the caller audit in the gate's comment.
-  *Fallback if the rise is declined:* no warden and no boot entry; `WorldClockRegistry.registerSystemSchedules` arms
-  the same schedule through `ArchiveApi` (weather's precedent in that function), and the late copy runs from its
-  short-delay hook.
+- **D12 — The nightly schedule is armed from the world clock's system schedules; there is no warden** (the owner,
+  2026-12-06: no `lint:boot-entries` rise; the ceiling stays 69). `WorldClockRegistry.registerSystemSchedules` gains
+  two lines, beside weather's and street lighting's:
+  - `ArchiveApi.armNightly()` — one `ScheduleApi.schedule` (**wall clock**, not the registry's game-time `every`) to
+    the next `archive.copyHour` on the server's local time. Its callback runs the copy and arms the next night from
+    the setting again, so a changed hour takes effect the following night. The handle is a `static #nightly` on
+    `ArchiveApi` (an Api's static may be `#`-private); a second `armNightly` cancels the first, so a registry reload
+    never leaves two.
+  - `this.after(Quantity.of(60, 's'), () => void ArchiveApi.copyIfMissed())` — the late copy, on the same short delay
+    street lighting uses, because this function runs before the packs install. `copyIfMissed` copies with `late:
+    true` when the newest `copy` event is older than the last copy hour, and never on a database with no copy yet (a
+    fresh database has missed nothing).
+  With copies not configured (D11) both do nothing but log one line. Neither reads a `world.reset.*` dial and
+  `ResetWarden` is not touched. `testharness archive-night [days-ahead]` calls `ArchiveApi.copy({ at })` directly.
+  No class, no template row, no `boot:` entry: `check-boot-entries.ts` is not edited.
 - **D13 — The log.** `ArchiveEventKind = 'copy' | 'drill' | 'restore' | 're-key' | 're-split'`. Facts:
   - `copy`: `{ collections: number; bytes: number; fingerprint: string; key: string; box: boolean; offBox: boolean;
     failure?; late?: true }` (`key` = the first 16 hex of SHA-256 of the recipient).
@@ -508,7 +513,7 @@ The rule gains one branch for paths at or under `/ops` (D18). Everything else mu
   | null | vacant | *split in two · the Prime Minister holds both shares while the Archivist's seat is vacant* |
   | null | W | the transcript's gap line (*…is Wren's by title, but the key has not been re-split since Wren was appointed…*) |
   | W | W | *split in two · the Prime Minister and the Archivist (Wren) each hold one* |
-  | W | vacant, or X | G5e's holding lines |
+  | W | vacant, or X | D24's two lines (dismissed; replaced) |
 
   Comparing holders is truthful where a timestamp is not: a seat emptied and given back to the same person shows no
   gap, because that person still holds the real share. The PM's own share is not compared (the PM's seat changing
@@ -521,7 +526,7 @@ The rule gains one branch for paths at or under `/ops` (D18). Everything else mu
 - **D17 — Seats hold title through organizations.** `/ops` is claimed in the platform pack's manifest for its
   maintainers (`/compact/executive`: the PM's office). `/ops/archive/share-archivist` is claimed for `{ organization:
   /compact/archive }`, a new row with `appointingAuthority: { kind: office, office: archivist }`, **no positions**, and
-  `name: "the Archive"` (G8). `share-pm` and `bucket` inherit `/ops`. Appointing an Archivist moves the share's title
+  `name: "the Archive"` (D32). `share-pm` and `bucket` inherit `/ops`. Appointing an Archivist moves the share's title
   with no write: the title gate asks the office. *P19:* `/compact/trade` has this shape because a seat, not a
   committee, must hold the commons; the same reason holds — a seat, not a person, holds the share.
 - **D18 — Under `/ops`, a document is read by its seat.** In `AccessLogic`:
@@ -590,9 +595,32 @@ The rule gains one branch for paths at or under `/ops` (D18). Everything else mu
   collections plus the copy's would pass 490 of the 500 (`archive-drill-too-many-collections`). `docs/deployment.md`'s
   database table names it as the one exception.
 
+**Rulings** (the owner, 2026-12-06, on revision 1's gaps: G1 and G2 *"yeah accept it, the wipe is temporary anyway"*;
+the rest *"yes to all"*)
+
+- **D25 — Tenure is read as stored; the wipe is unchanged** (was G1). `users` is `reset: wipe`, so while the nightly
+  wipe runs "the oldest account" is whoever signed in first that day. Requirements `cd8b95fd82`.
+- **D26 — The wipe empties seats and announces nothing** (was G2). `office_holders` is `reset: wipe`; an appointed
+  Archivist is unseated nightly and `archive` shows the gap line each morning. The PM's seat is held by rule and the
+  shares live off the game, so neither is touched. Requirements `cd8b95fd82`.
+- **D27 — A ticker line is a passing line** (was G3): pushed to open sessions on the press ticker, not stored, not on
+  the front page, not in the `press` archive, gone on reconnect; labeled as the Compact's (`/compact/press`); not sent
+  to stream overlays. D7 builds it.
+- **D28 — No rename** (was G4). *Speaker of the Producer House*, *Governor of the Central Bank* and
+  `speaker-capital-house` stay; the transcript's other spellings are illustrative. Origins read `constituted` ·
+  `established` · `statute`.
+- **D29 — The unworded lines are worded from the surface's Names** (was G5 a–k); the lines are D24's.
+- **D30 — The copy hour is `archive.copyHour`** (was G6): Tier B, default `4`.
+- **D31 — `court.juryTenure` has no way back to unset in this build**, and a value that is not a whole number ≥ 0 is
+  refused (was G7; D15).
+- **D32 — The Archivist's title-holding organization is named *the Archive*** (was G8; D17).
+- **D33 — `/ops` is private by rule, not by a shipped readers setting** (D18): a pack cannot ship one.
+- **D34 — The tool writes the public key to the box's env file and prints the one SSM command** (D21): the box holds
+  no SSM credentials.
+
 **Words**
 
-- **D24 — The lines.** Transcript lines are used verbatim. Holding lines for G5, each a row or a model string:
+- **D24 — The lines.** Transcript lines are used verbatim. The lines D29 accepted, each a row or a model string:
   `office-elected` *"The {{ office }} is elected, not appointed."* (assign **and** vacate) · `office-not-appointer`
   *"Only the {{ appointer }} seats that office."* · `office-two-hands` *"The Prime Minister cannot also hold the
   Archivist's seat."* · `office-already-vacant` *"The {{ office }}'s seat is already vacant."* · seating over a holder:
@@ -619,7 +647,7 @@ The rule gains one branch for paths at or under `/ops` (D18). Everything else mu
 | the `/ops` rule | `AccessLogic` (free functions, as its home rule) | it narrows by **path**, as the home rule does. That is a re-narrowing guard in form; it is placed here because the read rule is the one place every document read passes, and the alternative (a `ParcelOwner` kind) claims it for chattel too |
 | `holder` in paper | `DocumentLogic.pagesOf` | every paper kind may name it; computed only when the template does |
 | the copy, the landings | `backend/` | not Stuff; the box tool needs them with no world standing |
-| the schedule | `ArchiveWarden` | one member cluster, one concern — no P21 cluster on a composition class |
+| the schedule | `ArchiveApi` (`armNightly`, `copyIfMissed`), called from `WorldClockRegistry.registerSystemSchedules` | the registry already arms every subsystem's system schedule and holds none of their state |
 | the copy hour, the jury tenure | `app_settings` | Tier B, the PM's `config` |
 
 Nothing here is a state of a body or a person (the requirements' *Who carries it: none*), so P13's person test does
@@ -629,10 +657,10 @@ not apply.
 
 - **props:/cast:, Locations, the five axes:** no place, thing or agent is added. `/ops` is a written-down root
   (documents; no classes), claimed by the platform pack; `/compact/archive` is a row under the platform's `/compact`.
-- **Module scope declares:** `PressFeedSource`'s `EventApi.on` goes in `onCreate`; `ArchiveWarden` arms in `onCreate`;
+- **Module scope declares:** `PressFeedSource`'s `EventApi.on` goes in `onCreate`; the nightly schedule is armed from `WorldClockRegistry`'s restore (a lifecycle), never at module scope;
   `ArchiveApi` ends with `SecurityApi.decorateApiClass(ArchiveApi)`.
 - **Import boundary:** only `platform/idea/api/ArchiveLogic.ts` imports `backend/` and `node:*` (allowed for logic
-  singletons); `ArchiveEvent`, the warden and the controllers import neither. `lint:pm`: the raw read is in
+  singletons); `ArchiveEvent` and the controllers import neither. `lint:pm`: the raw read is in
   `backend/ArchiveStore`.
 - **No new module category, no exported helper:** `backend/` classes export a class and types; the script is a
   script (`record-sizes.ts`'s category).
@@ -646,7 +674,7 @@ not apply.
   `founder-established` string lives nowhere stored (origins are code).
 - **P23:** answered in D18; the residue is on the owner's-eye list.
 - **Gates this build must pass:** `lint:family` whole, and by name `lint:schema` (the new schema doc, the generated
-  tables, `archive.md` must exist), `lint:boot-entries` (70), `lint:command-views`, `lint:one-word`,
+  tables, `archive.md` must exist), `lint:boot-entries` (**69, unchanged**), `lint:command-views`, `lint:one-word`,
   `lint:subcommand-words`, `lint:institution-verbs`, `lint:view-keys`, `lint:reason-rows`, `lint:document-kinds`,
   `lint:untitled`, `lint:controller-mutations`, `lint:controller-decisions`, `lint:imports`, `lint:pm`,
   `lint:module-scope`, `lint:silent-catch`, `lint:floating-promises`, `lint:test-seams`, `lint:wizard-axis`,
@@ -686,7 +714,12 @@ commit staged **by name**. Rebuild `packages/types` before reading a type error 
   `AccessRegistry*.test.ts`, `FrontRoutes.test.ts`, `FrontBlocks.test.tsx`, `StartScreen` tests,
   `TestHarnessLogic.purge.test.ts`, `TestHooks.hand.test.ts`.
 - **Acceptance:** `grep -rniE "founder default|by default — the founder|isFounder\b|isFounderDefault|Acting " packages/server/src packages/client/src packages/content`
-  returns only the private founder resolver in `OfficeRegistry` and unrelated senses; the six PM-seating wire and
+  returns only the private founder resolver in `OfficeRegistry` and unrelated senses; **the one-rule check:**
+  `grep -rn "FOUNDER_\|founderSeat\|founderAccount\|founderUser" packages/server/src --include='*.ts' | grep -v __tests__`
+  names `OfficeRegistry.ts` and nothing else, and no non-test file under `packages/server/src/mud` contains
+  `isFounder`; the comments that say *founder* in `ModerationLogic.ts` (~528), `StreamLogic.ts` (~900),
+  `AccessRegistry.ts` (~409), `GroupRegistry.ts` (~127) and `schema/groups.yaml` are reworded to *the Prime Minister's
+  seat* or *the deploy credential*; the six PM-seating wire and
   walk tests' server-side unit equivalents pass; `office` in a dev world reads as drive step 1.
 - **Commit:** `refactor(offices): no founder default — executive seats the PM appoints, elected seats nobody does`
 
@@ -736,8 +769,8 @@ commit staged **by name**. Rebuild `packages/types` before reading a type error 
   test; `backend/ArchiveStore.ts` (`readAll`, `land`, the two off-box forms, `expire`) + test;
   `schema/archive_events.yaml` (`reset: keep`) and `pnpm gen:schema`; `lib/archive/ArchiveEvent.ts`; `api/archive.ts`
   + `platform/idea/api/ArchiveLogic.ts` (`dashboard` with the key line and the gap, `log`, `copy`, `copiesConfigured`,
-  `copyHour`, the words helpers from the branch re-worded to the transcript); `platform/idea/ArchiveWarden.ts` + its
-  row + the `boot:` entry + the ceiling; `AppSettingKeys.archiveCopyHour`; the view, the three controllers, the
+  `copyHour`, the words helpers from the branch re-worded to the transcript); `armNightly` / `copyIfMissed` and their two
+  lines in `WorldClockRegistry.registerSystemSchedules` (D12); `AppSettingKeys.archiveCopyHour`; the view, the three controllers, the
   `Citizen` line, `check-command-views`' allowance; the wording rows; `testharness archive-night [days-ahead]`
   (controller, logic, view line); `docs/subsystems/archive.md` (required by `lint:schema`; the full rewrite, with the
   first paragraph saying what `RecordCopy` is and is not).
@@ -745,10 +778,13 @@ commit staged **by name**. Rebuild `packages/types` before reading a type error 
   identity fails); `ArchiveStore.test.ts` (reads every collection including one the schema does not know; keeps 14;
   the stand-in refuses an overwrite; `expire` removes only the 31st day); `archive.test.ts` (each row of D16's table;
   not configured; key mismatch records a failed copy and writes nothing; FAILED with *kept on the box*; late);
-  `ArchiveWarden.test.ts` (arms to the setting; a fresh database has missed nothing; never calls `RecordApi`);
-  `record.reset.test.ts`: *a wipe leaves `archive_events` whole and the warden's next run where it was*.
+  `archive.schedule.test.ts` (arms to the setting on the wall clock; arming twice leaves one handle; a run re-arms
+  from a changed hour; a fresh database has missed nothing; a missed hour copies late; nothing in it calls
+  `RecordApi`); `record.reset.test.ts`: *a wipe leaves `archive_events` whole and the armed night where it was*.
 - **Acceptance:** in a dev world with the stand-in configured, `testharness archive-night` then `archive` reads as
-  the transcript; `ResetWarden.ts` is byte-identical to master (`git diff origin/master -- …/ResetWarden.ts` empty).
+  the transcript; `ResetWarden.ts` and `scripts/check-boot-entries.ts` are byte-identical to master (`git diff
+  origin/master -- <path>` empty) and `lint:boot-entries` still reads 69/69; a world restarted after its copy hour
+  logs one late copy about five real seconds after boot.
 - **Commit:** `feat(archive): the nightly copy of everything, on the box and off it, and its public log`
 
 ### W6 — The box tool and the two shares (D20–D23)
@@ -791,7 +827,7 @@ commit staged **by name**. Rebuild `packages/types` before reading a type error 
 | the ticker line | — | automatic | the event | `PressFeedSource` stands when a session subscribes (session entry) | — |
 | the jury | `config` (shipped) | the PM's | `app_settings`, `users.createdAt` | on read | `value` is one token; D15 checks its shape |
 | the pens | `cat`, `ls` (shipped) | shipped | `documents` (kind `pen`), installed by the pack | by path; the organization by `StuffApi.singleton` at the read | `mayRead` |
-| the nightly copy | — | automatic | the whole database | `ArchiveWarden` on the boot list | env: D11 |
+| the nightly copy | — | automatic | the whole database | armed by `WorldClockRegistry.registerSystemSchedules` (itself on the boot list) → `ArchiveApi.armNightly`; `ArchiveLogic` stands on that first call | env: D11 |
 | the box tool | `pnpm -C packages/server archive …` | the box's shell | share files | — | both shares |
 
 ## Acceptance-criteria coverage
@@ -805,12 +841,12 @@ commit staged **by name**. Rebuild `packages/types` before reading a type error 
 | no office held by default; the founder holds the PM's seat and nothing else | W1 |
 | executive seats by the PM only; a vacant one's duties the PM's; elected seats unappointable, no duties | W1 |
 | an office changing hands is announced to everyone online | W2 |
-| the jury pool by account age; unset means the oldest account | W3 (and G1) |
+| the jury pool by account age; unset means the oldest account | W3 (D25) |
 | the archive's pens under `/ops`, titled to their offices, read only by their holders | W4 |
 | the wipe and the archive never touch each other | W5 (the byte-identical check, the reset test), W0 |
 | after a restart, all of it holds | W7 (step 14) |
 
-Nothing is unmapped. G1 and G2 qualify two criteria while the nightly wipe runs.
+Nothing is unmapped. D25 and D26 qualify two criteria while the nightly wipe runs, as the requirements now say.
 
 ## Test & gate strategy
 
@@ -857,9 +893,10 @@ of the press ticker's subscription deltas (`packages/wire/src/harness/nav.ts` re
 
 1. **The office refactor is the widest change** (every `holdsOffice` reader, six PM-seating tests, the purge). It
    lands first, alone, so a break is attributable.
-2. **G1 and G2**: until the owner rules, the jury and the Archivist's appointment are true only between wipes.
-3. **The ticker line** is built on a holding position (G3); if the owner wants a stored release, W2's listener is
-   replaced by a publish and the event stays.
+2. **While the nightly wipe runs** (D25, D26, accepted), the jury rule and an Archivist's appointment are true only
+   between wipes; `archive` says so each morning with the gap line.
+3. **The ticker line is a passing row in a subscription typed for releases** (D27): the client may treat it as a
+   release in places the plan did not read (the `press` card). W2's acceptance checks both.
 4. **Real Object Lock is never automated.** The stand-in proves our code refuses; the bucket's refusal is proved by
    hand once.
 5. **Env drift after a re-key** (D21): the failure is loud (`key-mismatch`), not silent, but it is a failed night.
@@ -869,8 +906,10 @@ of the press ticker's subscription deltas (`packages/wire/src/harness/nav.ts` re
 8. **`sessions` and other non-schema collections** are copied and restored like any other (D9). A restored stale
    session is inert; say so in `archive.md`.
 9. **Stop and ask rather than guess:** if `in-tree: ops` collides with the template walk in a way the installer test
-   shows; if `PressFeedSource` cannot carry a row outside `PressBoard` without the client dropping it; if the boot
-   rise is declined and the fallback's hook does not exist as read.
+   shows; if `PressFeedSource` cannot carry a row outside `PressBoard` without the client dropping it; if arming
+   from `registerSystemSchedules` closes an import cycle (`WorldClockRegistry` → `ArchiveApi` → `ArchiveLogic` →
+   `backend/`), in which case the lazy `await import` idiom `AppLogic` uses for `CompactApi` is the route, not a boot
+   entry.
 
 ## Deferred seams
 
@@ -881,7 +920,7 @@ of the press ticker's subscription deltas (`packages/wire/src/harness/nav.ts` re
 - **Integrity, carry-over, the federated Record, the public git mirror, the drill's cadence, the shape declarations**
   → data-and-backups-slate §§ 1, 3, 4, 8.
 - **Streaming copies** (risk 6) → db-performance-slate.
-- **G1/G2's real answer** (what the nightly wipe keeps) → data-and-backups-slate § 9, a new item written at the sweep.
+- **What the nightly wipe keeps** (accounts, seats) → nothing to build: the wipe is temporary (ruling 2; D25, D26).
 
 ## Critical files
 
@@ -900,7 +939,7 @@ Read first, in this order:
 6. On the branch: `git show origin/build/durable-record:<path>` for every row of the salvage table, and its
    `docs/subsystems/archive.md` and `docs/plans/durable-record-plan.md` (D10–D13, D24, D27, D28) for what its drives
    found.
-7. `platform/idea/ResetWarden.ts`, `scripts/check-boot-entries.ts`, `lib/config/AppSettings.ts` (~2805–2960),
+7. `platform/idea/WorldClockRegistry.ts` (~660–760), `api/schedule.ts`, `platform/idea/ResetWarden.ts` (read, never edited), `lib/config/AppSettings.ts` (~2805–2960),
    `platform/idea/api/AppLogic.ts` (~95–135), `platform/idea/cmd/system/ConfigSetController.ts`.
 8. `backend/TestHooks.ts` (~240–300), `platform/idea/api/TestHarnessLogic.ts` (~1095–1200),
    `packages/wire/src/harness/world.ts`, `packages/wire/tests/privacy-holes.dirty.wire.test.ts` (the nearest drive).
