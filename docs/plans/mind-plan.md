@@ -593,6 +593,13 @@ mixin, so splitting the commit bought nothing. Decisions the build made (each al
 - Surprise: inserting the new import at the TOP of `Avatar`/`Cast`/`KeptAnimal`'s import lists changed module
   evaluation order and broke `lint:does-nothing` with tsx's `__name` (a cycle through `Vitals`); imports go last.
 
+### ✅ idea-rows merged (12-06, acd0cde6ae)
+
+Master merged into `build/mind`: its `kind/animal` took the mind line (the build's own interim `kind/animal`, written on
+the old kinds, was replaced by idea-rows' — the seven kind-row conflicts resolved to theirs plus the line), `kind/hominid`
+keeps `filth`, and the bee and the silkworm — now under `kind/animal` — state `mind: none`. Rows test and the row gates
+green.
+
 ### ✅ The content review, built (12-05, after the MR opened)
 
 The owner walked all seventeen examples through the lenses (requirements § *Content review*) and they were rebuilt:
