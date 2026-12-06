@@ -655,6 +655,11 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     // the FIRST `for`).
     const posterHandle = uniqueHandle('bc-poster');
     await fundedAccount(posterHandle, 20);
+    // ⚠ fundedAccount signs the founder in AT THE BANK (to vacate the
+    // governor's seat), which moves the founder's body there: back to the
+    // plaza, where `house appoint` must reach the constable.
+    founder.close();
+    founder = await Session.open('founder', { startLocation: PLAZA });
     const poster = await Session.open(posterHandle, { startLocation: PLAZA });
     extras.push(poster);
     expectOk(await poster.cmd('job post supply 2 litres of milk to here for 5'));
