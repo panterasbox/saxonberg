@@ -410,7 +410,7 @@
 >   standard, Doe before a seal).
 > - **VII.4** — the guard; VI.2 lets a court void what breaks it.
 > - **VII.5 also forbids a one-hand restore** — a restore alters the record;
->   the Archivist never restores (the PM or an operations officer does) — the
+>   the Archivist never restores (the PM, or an office the Archive statute names, does) — the
 >   Archive statute's rule (see Art. XII's note).
 > - ⭐⭐ **VII.5 — many hands, and the first duty** (owner, 2026-12-06: *"it's
 >   probably the one thing that could destroy the whole concept if it doesn't
@@ -642,8 +642,10 @@
 >   alters the record, and *"no one may alter or erase it alone"*); the
 >   specific rule is the Archive statute's: **the Archivist keeps the copies
 >   and never restores from them**; restoring is an ordinary executive act,
->   most often the PM's or an operations officer's — not an office of its own
->   (owner). An emergency (V.7) does not override VII.5.
+>   the PM's, or an office the Archive statute names, with the Archivist's key
+>   share as the second hand (owner, 2026-12-06: the PM appoints the Archivist;
+>   the two seats held by different people once it is filled; the copy key split
+>   2-of-2 between them, kept off the box). An emergency (V.7) does not override VII.5.
 
 ## ~~Article XIII — Interpretation~~ — DELETED (owner, 2026-12-06)
 

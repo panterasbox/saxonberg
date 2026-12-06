@@ -44,6 +44,12 @@ schedule any more (VIII.2), so "amendable by nobody" is gone either way.
 
 ## A. Offices (→ Offices Act)
 
+> ⚠ **Overruled 2026-12-06** (owner, data-and-backups-slate § 2): *"the founder is the PM, and that is the only rule
+> that touches the founder"* — *"fix the founder default everywhere."* Items 2, 5 and 7 below (and B.3, and the jury
+> pool's founder check) describe shipped code that the archive build changes: the founder holds the PM's seat, the PM
+> seats every other office before ratification, and a vacant seat's duties rest with its appointing authority. The
+> law receives the rule, not these lines.
+
 1. Eleven offices, fixed in code: prime-minister, speaker-producer-house, speaker-capital-house, speaker-consumer-house, central-bank-governor, minister-of-finance, minister-of-trade, registrar-of-corporations, high-constable, guild-master, show-owner. Each is `constituted` or `founder-established`. — `K/lib/governance/Office.ts` `OFFICE_APPARATUS`
 2. An office no one was given is held by the founder's Compact character; vacating returns it to the founder; a seat is never empty. — `OfficeRegistry.holderOf` / `vacate`
 3. Offices seat characters, never accounts; only an account's Compact character may be seated, and the refusal never reveals which character that is. — `CompactLogic.assignOfficeImpl` (`office-needs-compact-character`)
@@ -218,7 +224,7 @@ the Courts is a constitutional office not yet in code.
 
 1. ✅ *Decided: Labor (owner, 2026-12-06).* **The Labor House is `speaker-producer-house` in code** (and "Make" in the standing verb). The constitution names it the Labor House. One name must win.
 2. **Taxes and appropriation are ministers' acts in code.** The Minister of Finance sets the sales-tax rate and appropriates from the treasury; the Governor mints by override. III.7: *only the legislature may levy the polity's taxes or appropriate its money.* Pre-ratification this is fiat; at ratification these become either delegated discretion within a range the legislature grants (the deferred executive question) or legislative acts.
-3. **The founder is the whole jury pool and the default High Constable** — files holds, enters sentences directly, decides contests of his own constables' acts, no recusal, no appeal. Legitimate below ratification (V.8 *pool of one*, IV.6 *once the law so provides*); the Court Act should say so plainly rather than leave it implied.
+3. **The founder is the whole jury pool and the default High Constable** — files holds, enters sentences directly, decides contests of their own constables' acts, no recusal, no appeal. Legitimate below ratification (V.8 *pool of one*, IV.6 *once the law so provides*); the Court Act should say so plainly rather than leave it implied.
 4. **The host filter refuses words** on every shared surface. VII.1: *no member may be sanctioned for the content of political expression.* A refusal is arguably not a sanction (no penalty; the flag after three is); the slur list is the manner of speech, not its politics. Worth a line in the Moderation Act.
 5. **Conduct rule 7 says "not amendable".** VIII.2: no part of the constitution is beyond amendment — and the conduct code is statute, lower still. The rule is compliance (real law binds anyway), so the words "not amendable" should go.
 6. **Seats are written directly** (`office_holders`), so seat-holding is not derivable from a ledgered act — VI.1's known gap.

@@ -67,8 +67,9 @@ is built, not on who keeps it"*). Points for the essay:
 ## Separation of duties
 
 The Archivist, who keeps the copies, never restores from them (the owner,
-2026-12-06); restoring is an ordinary executive act, most often the PM's or
-an operations officer's — the oldest control in accounting: the one who holds
+2026-12-06); restoring is an executive act — the PM's, or an office the
+Archive statute names — with the Archivist's share of the key as the second
+hand, the oldest control in accounting: the one who holds
 the cash does not keep the books. A restore *alters* the record, so VI.5's
 *"no one may alter or erase it alone"* already forbids one hand doing it;
 the statute says who restores. It matters most in a breach, exactly when a

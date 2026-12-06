@@ -171,5 +171,5 @@ articles:
     provisions:
       - id: S.1
         text: "The jury tenure: {court.juryTenure}."
-        parameter: { key: court.juryTenure, value: "set so that only the founder qualifies (owner, 2026-12-06)" }
+        parameter: { key: court.juryTenure, value: unset }
         state: "uncodified — no such setting yet; tenure accrues only once the record survives the nightly wipe (data-and-backups-slate)"

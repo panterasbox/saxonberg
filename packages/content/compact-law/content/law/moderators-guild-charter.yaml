@@ -60,9 +60,10 @@ articles:
       - id: "2"
         text: >-
           Its head is the Guild Master, elected by its members. Until the first
-          election, the founder serves as caretaker.
+          election the seat is vacant, and its duties rest with the guild's
+          appointing authority.
         cites: [model-guild-charter/2]
-        state: "uncodified — today the Guild Master is a Compact office the founder holds by default; elections are not built"
+        state: "uncodified — today the Guild Master is a Compact office held by default; elections are not built"
       - id: "3"
         text: >-
           Any member of the Compact may apply to join through the guild's posted
