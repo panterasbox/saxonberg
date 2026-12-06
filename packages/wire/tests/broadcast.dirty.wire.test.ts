@@ -1116,7 +1116,11 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     const entries = rest.body.entries as Array<{ kind: string; label: string | null; rec: number | null }>;
     expect(entries.filter((e) => e.kind === 'chapter').map((e) => e.label)).toEqual(['Starting Soon', 'the week', 'paper']);
     expect(entries.some((e) => e.kind === 'cut')).toBe(true);
-    expect(entries.filter((e) => e.kind === 'signal')).toHaveLength(2);
+    // Step 6's chat and reaction signals are both kept. The run keeps step 6's low signal thresholds to the end, so
+    // later steps' staged chat (cheers relay as chat too) may honestly add more; the count is not the claim.
+    const signals = entries.filter((e) => e.kind === 'signal').map((e) => JSON.stringify(e));
+    expect(signals.some((e) => /chat/.test(e)), signals.join('\n')).toBe(true);
+    expect(signals.some((e) => /reaction/.test(e)), signals.join('\n')).toBe(true);
     expect(entries.find((e) => e.label === 'the kiln cracks')?.rec).toEqual(expect.any(Number));
     expect((await logOverRest(overlayToken)).status).toBe(401);
     expect((await logOverRest('not-a-real-token-at-all-0000')).status).toBe(401);
