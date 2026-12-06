@@ -4637,7 +4637,7 @@ async function snapshotBandsImpl(
       const held = wieldedWeapon(c);
       const band = await AccessApi.asWorld('contest', async () => {
         let best = await c.competenceBandFor(MELEE_DISCIPLINE);
-        for (const d of (held as Partial<Weapon> | null)?.getExercises?.() ?? []) {
+        for (const d of held instanceof Weapon ? held.getExercises() : []) {
           best = CompetenceBand.higher(best, await c.competenceBandFor(d));
         }
         return best;
@@ -5625,9 +5625,8 @@ function noteExercise(actorState: CombatantState): void {
   // bare `Stuff` (an instrument can be any wielded thing), and a torch or
   // a chair leg has no `exercises` and should contribute nothing rather
   // than throw. Not a `MixinApi.isX` — `exercises` is a field on the
-  // `Weapon` CLASS, not a mixin, so there is no predicate to narrow with
-  // and `lint:combat-dynamics` has nothing to say about it.
-  const declared = (instr.weapon as Partial<Weapon>).getExercises?.() ?? [];
+  // `Weapon` CLASS, not a mixin — so the class narrows it (D100).
+  const declared = instr.weapon instanceof Weapon ? instr.weapon.getExercises() : [];
   for (const d of declared) actorState.exercised.add(d);
 }
 

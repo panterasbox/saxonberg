@@ -1642,7 +1642,7 @@ async function homeSubject(homeKey: string): Promise<ModerationSubject | null> {
   }
   if (!PersistApi.isConnected()) return null;
   const users = await User.find<User>({ playerIds: homeKey });
-  const userId = users[0] ? String((users[0] as { _id?: unknown })._id ?? '') : '';
+  const userId = users[0]?._id ?? '';
   if (userId === '') return null;
   return { key: `account:${userId}`, playerId: homeKey, name: await nameOf(homeKey) };
 }
@@ -1667,8 +1667,7 @@ async function inspectingImpl(homeKey: string): Promise<boolean> {
   const open = activeOf(subject.key).filter((s) => s.act() === 'inspect' && s.node().equals(home));
   if (open.length === 0) return false;
   const organizations = new Set((await grantsOf(actor)).map((g) => g.organization));
-  // A stored union, read by its discriminating field: only a person's seat names an organization.
-  return open.some((s) => organizations.has((s.seat() as { organization?: string } | null)?.organization ?? ''));
+  return open.some((s) => organizations.has(s.seatOrganization() ?? ''));
 }
 
 /** The check a screening flag names (its seat), and the note a seat reads on it (G4). */
@@ -2393,13 +2392,13 @@ async function resolveSubjectImpl(words: string): Promise<ModerationSubject | Re
       twitch
         ? await TwitchProfile.find<TwitchProfile>({ login })
         : await KickProfile.find<KickProfile>({ slug: login });
-    const profileId = profiles[0] ? String((profiles[0] as { _id?: unknown })._id ?? '') : '';
+    const profileId = profiles[0]?._id ?? '';
     if (profileId === '') return heardChatter(typed, twitch ? 'twitch' : 'kick', login);
     const users = await User.find<User>(
       twitch ? { twitchProfileId: profileId } : { kickProfileId: profileId },
     );
     const user = users[0];
-    const userId = user ? String((user as { _id?: unknown })._id ?? '') : '';
+    const userId = user?._id ?? '';
     if (!user || userId === '') return heardChatter(typed, twitch ? 'twitch' : 'kick', login);
     return {
       key: `account:${userId}`,
@@ -2480,7 +2479,7 @@ async function storedSubjectNamed(typed: string): Promise<ModerationSubject | Re
   if (playerIds.length > 1) return new Refusal('moderation-ambiguous-name', { name: typed, count: playerIds.length });
   const playerId = playerIds[0]!;
   const users = await User.find<User>({ playerIds: playerId });
-  const userId = users[0] ? String((users[0] as { _id?: unknown })._id ?? '') : '';
+  const userId = users[0]?._id ?? '';
   if (userId === '') return new Refusal('moderation-no-such-person', { name: typed });
   return { key: `account:${userId}`, playerId, name: typed };
 }

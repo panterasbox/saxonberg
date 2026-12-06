@@ -307,6 +307,13 @@ export class Sanction {
     return this._seat;
   }
 
+  /** The organization of the person's seat that took it; null for an automod's or the court's (D100). */
+  seatOrganization(): string | null {
+    const seat = this._seat;
+    // The union's person arm is the one that carries `organization`.
+    return seat !== null && 'organization' in seat ? seat.organization : null;
+  }
+
   /** What the seat is called in a notice and the log. */
   seatLabel(): string {
     const seat = this._seat;
