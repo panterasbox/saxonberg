@@ -278,7 +278,7 @@ export default class AccessRegistry extends AccessRegistryBase {
       const path = docPath.slice(READERS_BRANCH.length);
       const setting = settingOf(path, doc.getData());
       if (setting === null) {
-        void DiagnosticApi.record({
+        await DiagnosticApi.record({
           path: docPath,
           channel: 'access.readers',
           severity: 'warning',
