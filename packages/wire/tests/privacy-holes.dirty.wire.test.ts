@@ -166,7 +166,17 @@ function homesIn(text: string): string[] {
 async function evalRead(s: Session, expr: string): Promise<{ line: string; value: unknown }> {
   const { text } = await say(s, `eval ${PARCEL} return (async () => 'EXV[' + JSON.stringify(await (${expr})) + ']EXV')()`);
   const m = /EXV\[([\s\S]*?)\]EXV/.exec(text);
-  return { line: text, value: m ? (JSON.parse(m[1]!) as unknown) : undefined };
+  if (!m) return { line: text, value: undefined };
+  // eval shows a returned string with its quotes escaped (`{\"minor\":…}`),
+  // so an object's JSON arrives backslashed; a number arrives bare.
+  for (const candidate of [m[1]!, m[1]!.replace(/\\(["\\])/g, '$1')]) {
+    try {
+      return { line: text, value: JSON.parse(candidate) as unknown };
+    } catch {
+      // the next reading; none parsing answers no value, and the step fails on its line
+    }
+  }
+  return { line: text, value: undefined };
 }
 
 /** Fail unless an eval read answered a value (never a refusal, never an error). */
@@ -480,23 +490,25 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
 
     const balance = async (): Promise<number> => {
       const said = (await say(b, 'bank')).text;
-      const held = /Your balance is (\d+) zorkmids?/.exec(said)?.[1];
+      const held = /Your balance is (\d+(?:\.\d+)?) zorkmids?/.exec(said)?.[1];
       expect(held, said).toBeDefined();
-      return Number(held);
+      return Math.round(Number(held) * 100) / 100;
     };
     const before = await balance();
     const paid = await say(p, `house payroll ${bName} 5`);
     expectOk(paid.r);
     expect(paid.text, paid.text).toMatch(/You pay .* a wage of 5 zorkmids/);
     const afterPayroll = await balance();
-    expect(afterPayroll - before, 'the payroll landed in B\'s own account').toBe(5);
+    expect(Math.round((afterPayroll - before) * 100) / 100, 'the payroll landed in B\'s own account').toBe(5);
 
     // The Governor: the dashboard and the conservation audit.
     const reserve = await say(founder, 'reserve');
     expectOk(reserve.r);
     expect(reserve.text, reserve.text).toMatch(/the perpetual, held/);
     expect(reserve.text, reserve.text).toMatch(/window advances outstanding/);
+    const auditStart = Date.now();
     const audit = await say(founder, 'reserve supply');
+    note(`6: \`reserve supply\` answered in ${((Date.now() - auditStart) / 1000).toFixed(1)}s`);
     expectOk(audit.r);
     expect(audit.text, audit.text).toMatch(/Money supply \(zorkmids\): /);
 
@@ -848,7 +860,10 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
 
     // 12 — the executive still refused; the open inspection still admits K;
     // both entries in the log, anonymous.
-    expect((await say(founder, `cat ${aNote}`)).text).toContain(`You hold no title over ${aNote}, and it is not public.`);
+    // (The founder is ex officio High Constable, so while the second
+    // inspection is open the founder reads as the Constabulary's head — plan
+    // D12/D61; C holds no seat there and is refused.)
+    expect((await say(c, `cat ${aNote}`)).text).toContain(`You hold no title over ${aNote}, and it is not public.`);
     expect((await say(k, `cat ${aNote}`)).text, 'the second inspection survived the restart').toMatch(/An Arrival Note/);
     const log = await say(b, 'conduct log', 1_000);
     expect(log.text, log.text).toMatch(new RegExp(`#${firstInspection} · \\d{1,2} [A-Z][a-z]{2} · the Constabulary opened a home to inspection`));
@@ -859,6 +874,7 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
     expectOk(lifted.r);
     liveInspections.splice(liveInspections.indexOf(secondInspection), 1);
     expect((await say(k, `cat ${aNote}`)).text).toContain(`You hold no title over ${aNote}, and it is not public.`);
+    expect((await say(founder, `cat ${aNote}`)).text, 'the executive, once no inspection is open').toContain(`You hold no title over ${aNote}, and it is not public.`);
     note(`14 green: after the restart — readers, privacy, ballots, inspections ${firstInspection} and ${secondInspection} read back`);
   }, 2_400_000); // a reboot of the whole world: ~20 min on this machine
 });
