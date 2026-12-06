@@ -202,6 +202,8 @@ describe("who may set", () => {
     const staff = makeAvatar("sam");
     vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "organization", templatePath: "/corpo/acme" });
     const org = {
+      getName: () => "Acme",
+      getPresentation: () => "Acme",
       hasProprietor: async (a: Stuff) => a === proprietor,
       opensBooksTo: async (a: Stuff) => a === proprietor || a === staff,
     };

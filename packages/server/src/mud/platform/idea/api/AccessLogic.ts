@@ -2,7 +2,7 @@
 // (Doc comment on the class below so @internal lands on the reflection.)
 
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
-import type { ReadersAnswer, ReadersChange, TreeAction } from '../../../api/access';
+import type { ReadersAnswer, ReadersChange, ReadersTold, TreeAction } from '../../../api/access';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
@@ -16,8 +16,10 @@ import type { Organization } from '../../../lib/employment/Organization';
 import { ParcelApi } from '../../../api/parcel';
 import { GroupApi } from '../../../api/group';
 import { MixinApi } from '../../../api/mixin';
+import { GrammarApi } from '../../../api/grammar';
 import { Mixins } from '../../../lib/mixin';
 import { Template } from '../../../lib/stuff/Template';
+import { Group } from '../../../lib/social/Group';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ProxyApi } from '../../../api/proxy';
 import { DiagnosticApi } from '../../../api/diagnostics';
@@ -87,6 +89,9 @@ function ownsAsPlayer(identityPath: string, owner: ParcelOwner & { kind: 'player
   return key !== null && isHomeMember(identityPath, key);
 }
 
+/** A path's readers as the rule reads them — the answer before it is put into names. */
+type ReadersRule = Omit<ReadersAnswer, 'told'>;
+
 /** The setting that governs `path`, or null — none filed, or no registry standing. */
 async function settingFor(path: string): Promise<ReadersSetting | null> {
   const reg = lookupRegistry();
@@ -98,7 +103,7 @@ async function settingFor(path: string): Promise<ReadersSetting | null> {
  * private at or under `/home/<key>` (held by that member), public
  * everywhere else, `/home` itself included.
  */
-async function readersOfImpl(path: string): Promise<ReadersAnswer> {
+async function readersOfImpl(path: string): Promise<ReadersRule> {
   const setting = await settingFor(path);
   if (setting !== null) {
     return { mode: setting.mode, from: setting.path, allow: setting.allow, holder: setting.holder };
@@ -239,26 +244,36 @@ async function deniedIndex(allow: readonly string[], word: string): Promise<numb
   if (online && allow.includes(online)) return allow.indexOf(online);
   const group = await groupRefNamed(word);
   if (group !== null && allow.includes(group)) return allow.indexOf(group);
-  const wanted = word.trim().toLowerCase();
+  // An absent person by their last recorded name, through the one rule (D-C5 rule 6).
+  const entries: Array<{ value: number; keywords: string[]; title: string }> = [];
   for (let i = 0; i < allow.length; i++) {
     const entry = allow[i]!;
     if (!PlayerApi.isAvatarIdentityPath(entry)) continue;
     const name = await PlayerApi.storedNameOf(leafOf(entry));
-    if (name !== null && name.trim().toLowerCase() === wanted) return i;
+    if (name !== null) entries.push({ value: i, keywords: [name.toLowerCase()], title: name });
   }
-  return -1;
+  const answer = GrammarApi.nameAmong(word.trim(), entries);
+  return answer.kind === 'one' ? answer.one : -1;
+}
+
+/** What a setting change did: the readers after it, and the entries its allow and deny named. */
+interface ReadersSet {
+  rule: ReadersRule;
+  /** What the path followed once an `inherit` cleared its own setting; null without one. */
+  followed: ReadersRule | null;
+  allowed: string | null;
+  denied: string | null;
 }
 
 /**
  * ⭐ Set a path's readers (D2). Whoever is acting is the setter; only the
  * holder may. A world refusal is ANSWERED (the caller words it), a path that
- * is not one is thrown.
+ * is not one is thrown. `inherit` beside another change clears the folder's
+ * own setting first, then files the rest over what it now follows (D42).
  */
-async function setReadersImpl(rawPath: string, change: ReadersChange): Promise<ReadersAnswer | Refusal> {
-  const path = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath;
-  if (!path.startsWith('/') || path === '/') {
-    throw new TypeError(`AccessApi.setReaders: '${rawPath}' is not a branch of the tree`);
-  }
+async function setReadersImpl(rawPath: string, change: ReadersChange): Promise<ReadersSet | Refusal> {
+  const path = normalBranch(rawPath, 'setReaders');
+  if (path === '/') throw new TypeError(`AccessApi.setReaders: '/' is not a branch of the tree`);
   const reg = lookupRegistry();
   if (!reg) throw new Error('AccessApi.setReaders: the access registry is not standing');
   const actor = ExecutionContextApi.getActor();
@@ -267,28 +282,117 @@ async function setReadersImpl(rawPath: string, change: ReadersChange): Promise<R
   if (!(actor instanceof Stuff) || !id || !(await maySetReaders(actor, id, holder))) {
     return new Refusal('title-not-held', { path });
   }
+  let followed: ReadersRule | null = null;
   if (change.inherit === true) {
     await reg.storeReadersSetting(path, null);
-    return readersOfImpl(path);
+    followed = await readersOfImpl(path);
+    if (change.mode === undefined && change.allow === undefined && change.deny === undefined) {
+      return { rule: followed, followed, allowed: null, denied: null };
+    }
   }
   // A folder's first setting starts from what it followed, so allowing one
   // more reader keeps the ones its parent already let in.
   const current = await readersOfImpl(path);
   const mode = change.mode ?? current.mode;
   const allow = [...current.allow];
+  let allowed: string | null = null;
+  let denied: string | null = null;
   if (change.allow !== undefined) {
     if (mode === 'public') return new Refusal('readers-already-public', { path });
-    const entry = await allowEntryFor(change.allow);
-    if (entry === null) return new Refusal('readers-nobody-named', { name: change.allow });
-    if (!allow.includes(entry)) allow.push(entry);
+    allowed = await allowEntryFor(change.allow);
+    if (allowed === null) return new Refusal('readers-nobody-named', { name: change.allow });
+    if (!allow.includes(allowed)) allow.push(allowed);
   }
   if (change.deny !== undefined) {
     const at = await deniedIndex(allow, change.deny);
     if (at < 0) return new Refusal('readers-nobody-named', { name: change.deny });
+    denied = allow[at]!;
     allow.splice(at, 1);
   }
   await reg.storeReadersSetting(path, { mode, allow, holder });
-  return readersOfImpl(path);
+  return { rule: await readersOfImpl(path), followed, allowed, denied };
+}
+
+/**
+ * A branch of the tree as typed, without its trailing slash — or a thrown
+ * defect: the command layer resolves a relative path before it asks (D40).
+ */
+function normalBranch(rawPath: string, act: string): string {
+  if (!rawPath.startsWith('/')) {
+    throw new TypeError(`AccessApi.${act}: '${rawPath}' is not a branch of the tree`);
+  }
+  return rawPath.length > 1 ? rawPath.replace(/\/+$/, '') || '/' : rawPath;
+}
+
+/* ───────────────── readers, by name (privacy-holes W2) ───────────────── */
+
+/** A person by identity path: their body's name when here, else their last record's; null for neither. */
+async function personNamed(identityPath: string): Promise<string | null> {
+  const key = leafOf(identityPath);
+  const here = PlayerApi.findAvatarByPlayerId(key);
+  if (here) return here.getName() || here.getPresentation();
+  return PlayerApi.storedNameOf(key);
+}
+
+/** A group by its ref: a managed group's own name, else null. */
+async function groupNamed(ref: string): Promise<string | null> {
+  const { source, id } = GroupApi.parseRef(ref);
+  if (source !== 'managed') return null;
+  const group = await Group.findById<Group>(id);
+  return group?.name || null;
+}
+
+/** One allow entry by name — a person's or a group's; `someone` for one whose record is gone (D43). */
+async function entryNamed(entry: string): Promise<string> {
+  const name = entry.startsWith('/') ? await personNamed(entry) : await groupNamed(entry);
+  return name ?? 'someone';
+}
+
+/** Who holds the path, as the asker is told: themselves, or the holder by kind and name (D43). */
+async function holderTold(holder: ParcelOwner | null): Promise<ReadersTold['holder']> {
+  if (holder === null) return null;
+  if (holder.kind === 'player') {
+    const actor = ExecutionContextApi.getActor();
+    const id = actor instanceof Stuff ? actor.getIdentityPath() : null;
+    if (id && ownsAsPlayer(id, holder)) return { kind: 'you', name: '' };
+    // Either stored form ends in the player's key: `/home/<key>` or the identity path.
+    return { kind: 'person', name: (await personNamed(holder.templatePath)) ?? 'someone' };
+  }
+  if (holder.kind === 'organization') {
+    const org = await organizationAt(holder.templatePath);
+    return { kind: 'organization', name: org === null ? holder.templatePath : org.getName() || org.getPresentation() };
+  }
+  const ref = holder.ref ?? (await ParcelApi.resolveOwnerRef(holder));
+  const name = (ref !== null ? await groupNamed(ref) : null) ?? holder.name ?? '';
+  return { kind: 'group', name: name || 'its group' };
+}
+
+/** The folder a path's readers come from once its own setting is gone: its nearest setting, else its home, else its parent. */
+function followedBy(path: string, from: string | null): string {
+  if (from !== null) return from;
+  const home = homeKeyOf(path);
+  if (home !== null) return `/home/${home}`;
+  return path.slice(0, path.lastIndexOf('/')) || '/';
+}
+
+/** Put a rule's answer into names, for whoever is asking. */
+async function toldOf(
+  path: string,
+  rule: ReadersRule,
+  followed: ReadersRule | null,
+  allowed: string | null,
+  denied: string | null,
+): Promise<ReadersAnswer> {
+  return {
+    ...rule,
+    told: {
+      holder: await holderTold(rule.holder),
+      allowed: await Promise.all(rule.allow.map(entryNamed)),
+      followed: followed === null ? null : { folder: followedBy(path, followed.from), mode: followed.mode },
+      allowedName: allowed === null ? null : await entryNamed(allowed),
+      deniedName: denied === null ? null : await entryNamed(denied),
+    },
+  };
 }
 
 function lookupRegistry(): AccessRegistry | null {
@@ -377,13 +481,16 @@ export class AccessLogic extends ApiLogic {
    */
   @CallSecurity(AccessApiCallers)
   public async readersOf(path: string): Promise<ReadersAnswer> {
-    return readersOfImpl(path);
+    const branch = normalBranch(path, 'readersOf');
+    return toldOf(branch, await readersOfImpl(branch), null, null, null);
   }
 
   /** See {@link AccessApi.setReaders}. */
   @CallSecurity(AccessApiCallers)
   public async setReaders(path: string, change: ReadersChange): Promise<ReadersAnswer | Refusal> {
-    return setReadersImpl(path, change);
+    const set = await setReadersImpl(path, change);
+    if (set instanceof Refusal) return set;
+    return toldOf(normalBranch(path, 'setReaders'), set.rule, set.followed, set.allowed, set.denied);
   }
 
   /** See {@link AccessApi.mayRead}. */

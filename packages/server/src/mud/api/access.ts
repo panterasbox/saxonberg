@@ -134,6 +134,27 @@ export interface ReadersAnswer {
   from: string | null;
   allow: readonly string[];
   holder: ParcelOwner | null;
+  /** The same answer by name, as whoever asked is told it (W2's `title readers`). */
+  told: ReadersTold;
+}
+
+/**
+ * ⭐ A path's readers by NAME (privacy-holes W2) — what `title readers`
+ * words, resolved in the model so the controller only picks rows. `holder`
+ * is `you` when the asker holds it, else the person's, organization's or
+ * group's own name (an organization's carries its article: *the general
+ * store*); `allowed` names each allow entry; `followed` is set by an
+ * `inherit` — the folder whose setting the path took once its own was
+ * cleared (its nearest setting above, else the home it lies in, else its
+ * parent folder) and that setting's mode; `allowedName` / `deniedName`
+ * name whom this change's `--allow` / `--deny` resolved to.
+ */
+export interface ReadersTold {
+  holder: { kind: 'you' | 'person' | 'organization' | 'group'; name: string } | null;
+  allowed: readonly string[];
+  followed: { folder: string; mode: 'private' | 'public' } | null;
+  allowedName: string | null;
+  deniedName: string | null;
 }
 
 /**

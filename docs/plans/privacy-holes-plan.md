@@ -776,6 +776,39 @@ holder) leaves the trie stale until restart; the kind is filed, so a plain save 
 CMS. (c) `Store.allClaims` and `Company.hydrateFromSource` rethrow a `Refusal` and still swallow anything else, as
 before.
 
+**D40 — `title readers` resolves a relative path as `ls` and `cat` do** (W2): against the giver's content cwd with
+`SourceTreeApi.joinLogical` (`~` is `workspace.home`, `..` collapses), so `title readers journal` names the same
+folder `cat journal` reads. A giver with no workspace passes the word as typed, and the model throws on a path that
+does not start with `/` (`readersOf` as well as `setReaders`) — the command layer resolves first, so that is a defect,
+never a quiet *public (the default)* for a word that is no path. ⚠ `workspace.home` defaults to `/`, not the member's
+home, so the view's examples are absolute paths.
+
+**D41 — `setting` is `type: enum`, not a string** (W2): the plan said *string, `private|public`*; command-spec.md makes
+a closed word list a type, refused by the view naming the set (*"'secret' is not one of private, public"*), so the
+controller carries no word check.
+
+**D42 — `--inherit` beside another change applies first** (W2): the folder's own setting is cleared, then the rest is
+filed over what it now follows — so `--inherit public` is two lines, *"… now follows <parent>: private."* then the
+set line, never a silently dropped option. The model records what the path followed at the clearing
+(`told.followed`), which is what the inherit line names.
+
+**D43 — Names are the model's, and `you` is whoever asks** (W2): `ReadersAnswer.told` puts the answer into names for
+the asker — the holder as `you` (the asker holds it), a person, an organization by its own name (which carries its
+article: *the general store*) or a group by its name; each allow entry by name; whom an `--allow`/`--deny` resolved
+to. A person is their body's name when here, else their last record's. The rows word the holder phrase
+(*"<org>'s proprietor and staff"*, *"the <group>'s members"*) with Liquid on `holderKind`; the controller joins the
+allowed names with `GrammarApi.joinList`.
+
+**D44 — Three lines the transcript does not give, held as derivations of its own** (W2, P16 — reported, not decided):
+an **inherited** setting's line adds *"(following <folder>)"* (the sheet requires *where the setting comes from*); a
+**public setting** (not the default) reads *"Readers of <path>: public."*; a home asked about **by someone else**
+names its member (*"private — Ana (the default for a home)"*) instead of *you*. `readers-set-private` and
+`readers-shown` name already-allowed readers after the holder (*", and Wren"*), as the transcript's shown line does,
+so *"only by …"* is never false.
+
+**D45 — Two fallback names, also P16 holding positions** (W2): an allow entry whose person has no record left reads
+*someone*; a group holder whose name cannot be found reads *its group*. Neither is reachable from the drive.
+
 **D30 — The urn's compare-and-set is `BatchWrite.where`** (W6; numbered from 30 because W1 ran in parallel). A keyed
 write's filter is its key fields' values and its `$set` carries the same fields, so *filter `rev = n`, set `rev = n+1`*
 was not expressible. `BatchWrite` gained `where` — values ANDed onto the key filter, never written, refused without
@@ -896,7 +929,10 @@ and allow leg reads; a catalogued kind and an edition read through a private bra
 `foldersUnder` names; the trie's load does not recurse; `appendToPapers` in another party's command keeps the
 paper's history; the screen; a cached script; the CMS document backend agrees with the shell.
 
-**W2 — `title readers`.** *N10.* `title.yaml`, `TitleReadersController.ts`, the `readers-*` rows.
+**W2 — `title readers`.** ✅ **done** (run beside W4). The `readers` subcommand (`path` not greedy, `setting` an
+`enum`), `TitleReadersController` (IO: picks rows), the eight remaining `readers-*` rows; the answer carries its
+names (`ReadersAnswer.told`). Surprise: an `--inherit` reported the state *after* the whole change, so the model now
+records what the path followed when its setting was cleared (D42). D40–D45 recorded. *N10.* `title.yaml`, `TitleReadersController.ts`, the `readers-*` rows.
 *Tests:* every form of the sheet's command against the transcript's lines; the option parse with a path followed
 by a setting word.
 
