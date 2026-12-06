@@ -242,4 +242,72 @@ describe('W0b — a closure eval hands to an Api still runs as the script', () =
     );
     expect(seen[0]).toMatch(/denied PersistApi\.find/);
   });
+
+  /** An Api that digs a function out of its third argument and calls it from its own frame. */
+  function stageDig(dig: (opts: never) => () => unknown): void {
+    vi.spyOn(EventApi, 'on').mockImplementation(((_n: string, _l: unknown, opts: never) =>
+      from(BankingApi, () => dig(opts)())) as never);
+  }
+  const body = `() => { ${probe("PersistApi.find('bank_ledger', {})")}; return false }`;
+
+  it.each([
+    ['in an array', `[0, ${body}]`, (o: { 1: () => unknown }) => o[1]],
+    ['nested two levels down', `{ a: { b: { filter: ${body} } } }`, (o: { a: { b: { filter: () => unknown } } }) => o.a.b.filter],
+    [
+      'under a non-enumerable key',
+      `Object.defineProperty({}, 'filter', { value: ${body}, enumerable: false })`,
+      (o: { filter: () => unknown }) => o.filter,
+    ],
+    ['on the prototype', `{ __proto__: { filter: ${body} } }`, (o: { filter: () => unknown }) => o.filter],
+    ['behind a getter', `{ get filter() { return ${body} } }`, (o: { filter: () => unknown }) => o.filter],
+    [
+      'on an instance of a class the code wrote',
+      `new (class { filter() { return (${body})() } })()`,
+      (o: { filter: () => unknown }) => () => o.filter(),
+    ],
+    ['in a Map', `new Map([['filter', ${body}]])`, (o: Map<string, () => unknown>) => o.get('filter')!],
+  ])('a function %s is refused too (D89)', async (_shape, opts, dig) => {
+    stageDig(dig as never);
+    const seen = await evalAndSettle(`EventApi.on('w0b.probe', () => {}, ${opts}); 1`);
+    expect(seen[0]).toMatch(/denied PersistApi\.find/);
+  });
+
+  it('a getter cannot swap a function in after it is handed over — the Api holds a copy (D89)', async () => {
+    let held: { filter: () => unknown } | null = null;
+    vi.spyOn(EventApi, 'on').mockImplementation(((_n: string, _l: unknown, opts: { filter: () => unknown }) => {
+      held = opts;
+    }) as never);
+    await evalAndSettle(
+      `const o = { filter: ${body} }; EventApi.on('w0b.probe', () => {}, o); o.filter = () => 'swapped'; 1`,
+    );
+    expect(held!.filter).not.toBe(undefined);
+    expect(from(BankingApi, () => held!.filter())).toBe(false);
+  });
+
+  it('the code has no Proxy to lie with (D89)', async () => {
+    const seen = await evalAndSettle(`self.seen.push(typeof Proxy); 1`);
+    expect(seen).toEqual(['undefined']);
+  });
+
+  it('one wrapper per function, so a listener handed to on is the one handed to off (D89)', async () => {
+    const got: unknown[] = [];
+    vi.spyOn(EventApi, 'on').mockImplementation(((_n: string, l: unknown) => {
+      got.push(l);
+    }) as never);
+    await evalAndSettle(`const l = () => 1; EventApi.on('a', l); EventApi.on('b', l); 1`);
+    expect(got).toHaveLength(2);
+    expect(got[0]).toBe(got[1]);
+  });
+
+  it("a thenable reaches the Api as a host promise whose then runs as the script (D89)", async () => {
+    let awaited: Promise<unknown> | null = null;
+    vi.spyOn(EventApi, 'on').mockImplementation(((_n: string, _l: unknown, p: Promise<unknown>) => {
+      awaited = from(BankingApi, async () => p);
+    }) as never);
+    const seen = await evalAndSettle(
+      `EventApi.on('t', () => {}, { then(res) { ${probe("PersistApi.find('bank_ledger', {})")}; res(1) } }); 1`,
+    );
+    expect(await awaited).toBe(1);
+    expect(seen[0]).toMatch(/denied PersistApi\.find/);
+  });
 });
