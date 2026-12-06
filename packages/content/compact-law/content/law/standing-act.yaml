@@ -67,7 +67,7 @@ articles:
           counts nothing.
         enforcement: wall
         cites: [constitution/II.1]
-        deliberation: [ProducerLogic — once per {author, actor, bucket}]
+        deliberation: ['ProducerLogic — once per author, actor and bucket']
       - id: "1.5"
         text: >-
           Capital standing, acquired by funding, is bought, never earned. The
