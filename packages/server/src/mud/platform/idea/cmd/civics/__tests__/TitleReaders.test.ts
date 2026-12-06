@@ -311,9 +311,9 @@ describe('the forms the transcript does not show', () => {
 });
 
 describe('a home asked about by someone else', () => {
-  it('names its member, never "you"', async () => {
+  it('says "its member" — never "you", and never the name the key belongs to (D97)', async () => {
     expect(await title(wren, 'title readers /home/9f2c-me')).toBe(
-      'Readers of /home/9f2c-me: private — Ana (the default for a home).',
+      'Readers of /home/9f2c-me: private — its member (the default for a home).',
     );
   });
 });

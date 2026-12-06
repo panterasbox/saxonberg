@@ -376,7 +376,10 @@ async function holderTold(holder: ParcelOwner | null): Promise<ReadersTold['hold
     const actor = ExecutionContextApi.getActor();
     const id = actor instanceof Stuff ? actor.getIdentityPath() : null;
     if (id && ownsAsPlayer(id, holder)) return { kind: 'you', name: '' };
-    // Either stored form ends in the player's key: `/home/<key>` or the identity path.
+    // ⭐ A home's holder is never named to anyone else (D97): the answer
+    // would map a home's key to a person. A player holding title elsewhere
+    // (the identity-path form) is named, as a title holder is.
+    if (homeKeyOf(holder.templatePath) !== null) return { kind: 'person', name: 'its member' };
     return { kind: 'person', name: (await personNamed(holder.templatePath)) ?? 'someone' };
   }
   if (holder.kind === 'organization') {
