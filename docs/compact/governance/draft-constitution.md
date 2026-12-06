@@ -415,37 +415,25 @@
 >   detectable, not impossible; the final guarantee is transparency and exit —
 >   is for the papers, and "exit" for Art. X.
 
-## Article VIII — The Treasury & the Economic Firewall
+## ~~Article VIII — The Treasury & the Economic Firewall~~ — DELETED; the purse folded into Art. IV (owner, 2026-12-06)
 
-1. The polity's **operating funds** (real money, for the world's real costs
-   and the makers' compensation) and any **in-world economy** are separated
-   by an absolute **firewall**: the two **never convert**. Real money earns no
-   in-world currency, property, or advantage; in-world value redeems for no
-   real money. They are two concerns with two different failure modes —
-   mismanage the in-world economy and you **crash the game**; mismanage the
-   operating funds and you **turn off the lights** — and the firewall holds each
-   beyond the other's reach. (Art. I §§1–2.)
-2. Operating surplus may fund costs, reserves, features, compensation, or be
-   given away; it may **never** be distributed back to contributors in
-   proportion to contribution. Stake yields no dividend and no redeemable
-   claim.
-3. **Subject to the firewall, the design of the in-world economy is left to
-   legislation.** Its currency, its issuance, its monetary policy — or the
-   choice to have none — are ordinary law; the polity may adopt, replace, or
-   abolish any economic system, provided no in-world arrangement breaches the
-   firewall or converts governance into financial return.
-4. **In-world fiscal powers.** The legislature may **tax** in-world activity
-   and **appropriate** in-world currency — a cycle (tax, budget, appropriate,
-   disburse) run entirely through the in-world treasury. The **operating
-   budget** of §1 is governed by the same legislature but is **real money** —
-   denominated in real currency, owed to real creditors, bound by real-world law
-   — so its failure is real (the lights go out, not a game-over screen). Its
-   execution **may** itself be modeled and automated in the codebase — at high
-   fidelity the in-world record of a creditor and the real creditor become one,
-   and the fiction stops being fiction — yet no modeling dissolves the
-   **firewall** (§1): the two denominations never convert. What is human in
-   either cycle is the **administration** — the judgment to tax, spend, or pay —
-   never the bookkeeping (Art. V §9).
+> - **IV.7 is what survived:** *"Only the legislature may levy taxes or
+>   appropriate the polity's money, in the world or out of it. No money of
+>   the polity is spent except as the law appropriates."* — the US power of
+>   the purse (Art. I §§8–9), kept with the legislature as the US keeps it.
+>   "In the world or out of it" covers zorkmids and real money with one rule
+>   (the budget committee decides what fees and contributions fund); "the
+>   polity's money" leaves an operator's private funds alone (Hollowtown's
+>   host paying for the server); "except as the law appropriates" binds the
+>   PM, the caretaker (V.4) and every institution.
+> - **§§1–2, the firewall and "no dividend" → the Capital Standing Act's
+>   compliance section** (owner: compliance only, never a value). §2 would
+>   have FORBIDDEN the equity path (capital stake tracking real equity once
+>   the model proves itself), so it had to go. Real law binds the entity
+>   that holds real money whether or not the text says so.
+> - **§3** said what the legislature's power already implies. **§4's**
+>   modeling and administration notes are for the papers; "administration is
+>   human" lives in V.1.
 
 ## Article IX — Rights  **[OPEN]**
 

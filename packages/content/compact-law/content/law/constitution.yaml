@@ -14,7 +14,8 @@
 #   - Article IV, The Legislature (2026-12-06) — one body, three co-equal
 #     counts; two of three; the Prime Minister's veto raises the bar to three;
 #     each chamber's method set by law with its assent; each chamber alone
-#     chooses (and may remove) its Speaker.
+#     chooses (and may remove) its Speaker; the purse (IV.7, folded in from
+#     Article VIII, 2026-12-06).
 #   - Article V, The Executive (2026-12-06) — carries out the law by code and
 #     by people alike; code cites its authority; the members seat the PM;
 #     removal for refusing; the Capital Speaker as caretaker.
@@ -26,7 +27,7 @@
 #     erased, only closed; public unless sealed, the seal's reason public;
 #     kept in more hands than one, its safety the polity's first duty.
 # Every other article is still in the drafting record, unreviewed.
-# Article I was deleted (see the draft).
+# Articles I and VIII were deleted (see the draft).
 title: The Constitution of the Compact
 instrument: constitution
 status: draft
@@ -106,6 +107,11 @@ articles:
         text: >-
           The legislature states what the law requires and why; the executive
           decides how it is carried out.
+      - id: IV.7
+        text: >-
+          Only the legislature may levy taxes or appropriate the polity's
+          money, in the world or out of it. No money of the polity is spent
+          except as the law appropriates.
   - id: V
     title: The Executive
     provisions:
