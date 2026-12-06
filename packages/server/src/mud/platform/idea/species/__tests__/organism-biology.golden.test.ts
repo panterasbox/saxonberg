@@ -59,7 +59,7 @@ function packRoot(pack: string): string {
 /**
  * Every shipped row, by template path (the path under a pack's `content/`),
  * and every body-module document by its document path (the pack's root +
- * `/body-modules/<name>`).
+ * `/body-modules/[<region>/]<name>`).
  */
 function contentIndex(): Map<string, Row> {
   const out = new Map<string, Row>();
@@ -69,10 +69,11 @@ function contentIndex(): Map<string, Row> {
     const modDir = join(root, 'body-modules');
     if (existsSync(modDir)) {
       const proot = packRoot(pack);
-      for (const name of readdirSync(modDir)) {
+      // Recursive: modules are grouped by region (row-folders W3).
+      for (const name of readdirSync(modDir, { recursive: true }) as string[]) {
         if (!name.endsWith('.yaml')) continue;
         const data = parse(readFileSync(join(modDir, name), 'utf8')) as Record<string, unknown>;
-        out.set(`${proot}/body-modules/${name.slice(0, -5)}`, { data });
+        out.set(`${proot}/body-modules/${name.split('\\').join('/').slice(0, -5)}`, { data });
       }
     }
     const walk = (dir: string, rel: string): void => {
