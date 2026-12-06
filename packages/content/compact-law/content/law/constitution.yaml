@@ -6,6 +6,8 @@
 # Final language (owner, word by word):
 #   - the Preamble (2026-12-05) — one sentence on the US pattern: who acts
 #     (the three bodies, players first), what for, and the act.
+#   - Article II, Membership (2026-12-05) — one membership, a closed list of
+#     the grounds the law may distinguish by, no loss without due process.
 # Every other article is still in the drafting record, unreviewed.
 # Article I was deleted (see the draft).
 title: The Constitution of the Compact
@@ -21,4 +23,21 @@ preamble: >-
   together, to make governing part of the world itself, and to hold all power,
   its author's included, to account on a public record, do establish this
   Constitution of the Compact.
-articles: []
+articles:
+  - id: II
+    title: Membership
+    provisions:
+      - id: II.1
+        text: >-
+          Membership is open to every human being who plays, makes, or funds
+          this world, on terms the law sets. No one holds more than one
+          membership.
+      - id: II.2
+        text: >-
+          The law shall treat members alike, except that it may distinguish
+          among them by age, tenure, activity, contribution, qualification for
+          an office, and conduct found through due process of law. A
+          distinction by activity ends when the activity resumes.
+      - id: II.3
+        text: >-
+          No member loses membership except through due process of law.

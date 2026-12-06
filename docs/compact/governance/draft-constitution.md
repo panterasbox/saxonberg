@@ -92,15 +92,41 @@
 > (unreviewed). Articles move there one at a time, each in final language
 > after a word-by-word pass.
 
-## Article II — Membership & Citizenship  **[OPEN]**
+## Article II — Membership — **FINAL (owner, 2026-12-05)**
 
-> **Recommendation.** Membership is open to any real, Sybil-resistant human,
-> *earned by contribution* of any of the three kinds (creation, funding,
-> participation) and gated only by a participation threshold — never by
-> wealth or invitation. A member who meets the threshold is a **citizen**,
-> bearing influence and the franchise; the broad participant base is the
-> foundational citizenry. No citizen may be stripped of membership except by
-> due process (Article IX).
+> The text is in the law pack (`constitution/II.1`–`II.3`). What it decided:
+>
+> - **Member, one tier** — "citizen" is the fiction's word (the glossary's
+>   rule). ⚠ Sweep owed by this build: `CitizenMixin` → the member word, and
+>   "citizen(ship) of the Compact" in court.md, the courts slate and
+>   separation-of-powers.
+> - **"human being", not "person"** — in law a person can be a corporation;
+>   players stay players (no NPC, no LLM, no company).
+> - **"plays, makes, or funds"** — the Preamble's three bodies; funding is a
+>   contribution ("contribute", never "earn": capital is bought).
+> - **"on terms the law sets"** — membership may cost money (a one-time fee
+>   against bots, a subscription; owner: the budget decides its use). The
+>   draft's "never by wealth or invitation" is gone. A guest plays and is not
+>   a member until the law's terms are met.
+> - **"No one holds more than one membership"** — the idea under
+>   "Sybil-resistant"; how accounts map to memberships (the alt switch, one
+>   Compact character per account) is a Membership Act's.
+> - **The closed list (II.2)** — age (real law forces it: COPPA, capacity to
+>   contract), tenure (the jury ladder), activity (the roll, dormancy, a
+>   lapsed subscription), contribution (influence by kind and amount),
+>   qualification for an office (a judge's credential; wizard power is an
+>   office, never a class — Schell #37), conduct found through due process
+>   (sanctions after a verdict). **Residence is off the list on purpose**:
+>   where you play is the fiction's, a realm's citizenship is realm law.
+> - **"A distinction by activity ends when the activity resumes"** — the
+>   roll's safeguard (legal-code-slate § The roll: restoration instant, never
+>   discretionary) made constitutional; it covers the roll, dormancy and a
+>   lapsed subscription. Decay is untouched (that is contribution).
+> - **II.3** — dormancy and escheat never end membership (escheat is
+>   reclaimable forever), and neither does a lapsed fee. "Due process of law"
+>   is deliberately open; Art. VI's court meets it today.
+> - The lens pass and its Schell findings (#37, #25, #33) were run in the
+>   session that decided it.
 
 ## Article III — Influence
 
