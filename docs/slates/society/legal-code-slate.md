@@ -540,6 +540,24 @@ law enacted itself.*
   *journalism* at exactly the point the two concepts meet. **Keep
   "docket"**; record "Journal" as lineage.
 
+## ⭐⭐ Statutes are for the executive; the law holds the number (owner, 2026-12-06) **[DECIDED]**
+
+- **Audience.** A statute is read by the executive — agents doing executive work and the code they write — not by
+  the public. So statutes are exact operational specs: every clause testable, a stable id the code cites, an
+  enforcement mode (wall · camera · witness · norm), and a criterion and an appeal on any clause that judges a
+  person. The constitution is for people; the Compact Papers explain both.
+- **The law is the record of truth for a legal parameter; settings is its projection.** Settings
+  (`app_settings`, 856 keys over 94 files today) stay what the code reads. For a key a law clause names, the
+  installer projects the law's value, `config` refuses the key, and it changes only by a new version of the law
+  (under fiat: an MR to the pack; after ratification: an enactment). A delegated dial is a clause with a `range`
+  and a `setBy` seat; the seat's order is a recorded act, refused outside the range (the shipped precedent:
+  `moderation.automod.bounds`). Chain: **law → recorded order → projection**, all derivable (constitution VI.1).
+- **Three kinds of setting, derived from what cites the key:** legal parameter (a law clause) · constant of
+  nature or of the game's rules (a `Principle` clause, tier B) · operational constant (neither; stays settings',
+  the PM's `config`). Values are interpolated into clause text, never restated.
+- **Build owed:** the projection, `config`'s refusal, range-checked delegated orders, and the lint — paired with
+  the `Principle` build. Docs-now: each statute's clauses cite their keys as received law.
+
 ## Prose ⊗ clause authority — **RESOLVED**: they cover different ground
 
 **(User, 2026-07-31.)** The question dissolves once you see that

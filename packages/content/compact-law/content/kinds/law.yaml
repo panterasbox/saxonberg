@@ -45,9 +45,35 @@ fields:
   # law). `when` is empty until the instrument takes force.
   enactment: { type: map, required: true }
   preamble: { type: string }
-  # Articles, each { id, title, entrenchment?, text?, provisions: [ { id,
-  # title?, text, entrenchment?, cites? } ] }. `entrenchment` is Art. X's
-  # ladder — eternity · constitutional · organic · ordinary — set on the
-  # article and overridden on a provision. `cites` names other provisions
-  # (`<leaf>/<id>`) or principles (`principle:<key>`).
+  # Articles, each { id, title, text?, provisions: [ provision ] }.
+  #
+  # ⭐ A STATUTE IS A SPECIFICATION FOR THE EXECUTIVE (owner, 2026-12-06): its
+  # reader is the agents doing executive work and the code they write, not
+  # the public (the constitution is for people; the Compact Papers explain
+  # both). So every provision is testable — it says what happens ("is
+  # refused", "is recorded", "lapses when") — and openness appears only where
+  # judgment is intended, and says so. A provision:
+  #   id           stable, never reused; code cites it (`@clause`)
+  #   text         the rule; a parameter's value is INTERPOLATED, never
+  #                restated: "{moderation.holdBackstop}"
+  #   parameter?   { key, value, range?, setBy? } — ⭐ THE LAW IS THE RECORD
+  #                OF TRUTH for a legal parameter; settings (app_settings) is
+  #                its PROJECTION, which the code reads. The installer
+  #                projects `value`; `config` refuses a key a law names; it
+  #                changes only by a new version of the law. `range` +
+  #                `setBy` delegate a dial: the seat's order is a recorded act,
+  #                refused outside the range, and the value in force is the
+  #                law's default overridden by the latest valid order (law →
+  #                recorded order → projection; constitution VI.1).
+  #                A key a law clause names IS legal (derived, never tagged);
+  #                a key a Principle names is a constant of nature (tier B);
+  #                every other key is operational and stays settings'.
+  #   enforcement? wall (code refuses) · camera (code records, people judge) ·
+  #                witness (a person observes) · norm (stated) — what the
+  #                executive must build, and what violation is possible
+  #   judges?      { criterion, appeal } — required when the provision
+  #                decides something about a person (lens 7)
+  #   deliberation? where it was decided (slate section, MR, commit, thread)
+  #   cites?       other provisions (`<leaf>/<id>`) or `principle:<key>`
+  # The constitution's provisions use only id and text.
   articles: { type: list, required: true }
