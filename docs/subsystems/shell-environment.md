@@ -131,6 +131,58 @@ Typing it `Avatar` would create an import cycle (`lib/shell` →
 > from `ExecutionContextApi`. Carry this gap forward in any successor
 > doc.
 
+⚠ Not to be confused with the **`privacy.*` keys** (below): the schema
+`private:` flag gates who may *write* a setting; the `privacy.*` keys are
+ordinary settings whose *values* say who may *see* a person's data.
+
+### ⭐ `privacy.*` — what others see about you (privacy-holes, 2026-12)
+
+*"I don't know why this isn't just a series of player settings."* Four
+keys, keyed by the **data**, never by a command that shows it, declared on
+**`PrivacyMixin`** (`lib/social/Privacy.ts`, composed on `Avatar` — every
+body that is always a player's — beside `ContactsMixin`):
+
+| key | data | default |
+|---|---|---|
+| `privacy.history` | your deeds — `chronicle`, the card's prologue and deeds | `private` |
+| `privacy.competence` | your competence bands — `competence`, the card | `public` |
+| `privacy.standing` | Play, Make and Fund | `private` |
+| `privacy.renown` | your renown band — the card | `public` |
+
+Each is a `String` with a validator admitting `public`, `contacts`,
+`private` or `list:<name>` (one of your contact lists). The shipped
+`privacy.showStatus` (`anyone` | `contacts+`) stays on `NotifyPolicyMixin`
+with its own two values ([social-graph.md](./social-graph.md)).
+
+- **`showsTo(kind)`** — sync; true for the person themselves and the
+  system, else by the value: `public` (anyone, nobody acting included),
+  `contacts` / `list:<name>` (`keepsContact`), `private` (no). No viewer
+  parameter — the reader is the call's context. A value the validator
+  would refuse fails closed.
+- **The read asks its subject**, inside the read, so every route gets one
+  answer: `Persona.chronicleEntries` (history), `Advancing`'s band reads
+  (competence), `AccessApi.requireShown` behind the standing and renown
+  figures ([access.md § `isReader`](./access.md)). The refusal is the
+  kind's `<kind>-kept-private` row (*"A keeps their history private."*).
+  An authored character (no `getPlayerId()`) is public and unasked.
+- **The `privacy` verb** (`category: shell`, innate through the mixin's
+  `commandContributions.self`) lists the four kinds and `status` with each
+  value and description; `privacy <kind> <value>` sets one through
+  `setSetting` — the same write as `settings set privacy.<kind> …`.
+  `privacy status anyone|contacts+` sets `privacy.showStatus`. `kind` is a
+  view `enum`; a value none of the words fit is `privacy-not-a-value`;
+  `list:<name>` is refused (`privacy-no-such-list`) until that list has
+  someone on it — but `settings set` has no host in its validator, so
+  `settings set privacy.history list:nobody` stores it and it shows to
+  nobody (fails closed, never wider). A guest is told
+  `privacy-guest`: nothing about a guest is saved.
+- ⚠ The keys live in `holder_snapshots` (`reset: wipe`): a choice survives
+  a restart, not the nightly wipe, and falls back to its default.
+- ⚠ **A player not in the world** answers only to themselves and the
+  system for the by-key figures — no route reaches an absent person's
+  setting synchronously, so the read fails closed. The door, when a build
+  needs it, is `PersistableApi.storedField`.
+
 ### Settings vs vars
 
 Two flavors of write, two surfaces:
@@ -290,6 +342,8 @@ Two top-level commands, standard YAML view + controller pattern.
 | `settings set <key> <value>` | Validate + write. Coerces YAML's string input to the declared type. |
 | `settings unset <key>` | Drop the override; default reapplies. |
 | `settings describe <key>` | Schema entry: type, default, lifetime, description. |
+
+`privacy` — the front door to the `privacy.*` keys (above).
 
 `var` — ad-hoc shell variables in the session store.
 
@@ -544,3 +598,9 @@ inside a circle discards with it). The vessel is a baseline body, and
 maker who has to retype full verbs, re-pick a theme, or re-open a
 layout inside their own workshop is being punished for using it. See
 [sandbox.md](./sandbox.md) § the crossing.
+
+## History
+
+- **Privacy holes** (`6a8386634f..HEAD`, 2026-12, W5) — `PrivacyMixin`
+  and its four `privacy.*` keys, read inside each data read; the `privacy`
+  verb.

@@ -1712,7 +1712,23 @@ that needs types, and a typed lint is a deferred seam.
   read and nothing else, and only a derived fact (a count, a boolean, a
   band in a contest) leaves it, never the rows. Kernel and pack `src/`,
   tests excluded. Opened at **0** (W0); each later site raises the ceiling
-  in the wave that adds it, by name.
+  in the wave that adds it, by name. **11** at merge: the papers append,
+  the house's ledger probe, a borrower's purchase count, a recovered note,
+  escheat, the Compact lock, the conviction weight, the test harness's
+  reception count, the combat band snapshot, `EmploymentApi.workingBand`
+  (the tariff's hand and an applicant — a thing and a mixin cannot
+  elevate, so they ask the logic) and `LocomotionApi.waterBand` (a body's
+  own swim bands, warmed inside a stranger's act). The roster with each
+  site's audit is the gate's own header.
+- **`lint:record-reads`** — a pack does not read the private records
+  around the gate (privacy-holes D10). Across every pack `src/`, counts
+  value uses of `PersistApi` and `X.find…` on the fourteen private record
+  modules the gate lists itself (ledger, balances, contracts and their
+  events, the four standing logs, stakes, chronicles, transcripts, ballots,
+  votes, stored documents). Kernel code is held by review and by
+  `PersistApi`'s class policy. Ceiling **1** — `trade-medicine
+  BankReading`'s raw chronicle query, which wants a kernel read
+  (api-normalization-slate Part 8).
 - **`lint:compellable`** — both keys of a command another body's code may
   ask a body to run: every `compellable: consent` view names a controller
   that declares `static compellable = true`, and every such class is named;

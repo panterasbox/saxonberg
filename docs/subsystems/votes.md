@@ -31,8 +31,8 @@ build (2026-12, W1 + W4) as *polls*; made the vote substrate at its review
 | Piece | Where | Role |
 |---|---|---|
 | `Vote` | `lib/vote/Vote.ts`, collection `votes` | One row per vote. A record class, the `Hire` category. |
-| `Ballot` | `lib/vote/Ballot.ts`, collection `ballots` | One row per account per open vote; deleted when a vote closed by an act ends. |
-| `VoteApi` ↔ `VoteLogic` | `api/vote.ts`, `platform/idea/api/VoteLogic.ts` (`/platform/idea/api/vote`) | `list`, `one`, `ask`, `vote`, `end`, `onAir`; and `askFor`, `endFor`, `totalsOf` — gated to `CourtLogic` (the votes it owns: its jury). |
+| `Ballot` | `lib/vote/Ballot.ts`, collection `ballots` | The ballots, stored in the vote's secrecy mode (§ Three secrecy modes); kept after close. |
+| `VoteApi` ↔ `VoteLogic` | `api/vote.ts`, `platform/idea/api/VoteLogic.ts` (`/platform/idea/api/vote`) | `list`, `one`, `ask`, `vote`, `end`, `onAir`; and `askFor`, `endFor`, `totalsOf` — gated to `CourtLogic` (the votes it owns: its jury); `askForTest(question, answers, secrecy)` and `storedBallotsForTest(n)` — `@TestOnly`, the drive's staging (no command offers a mode). |
 | `poll` view | `content/platform/cmd/social/poll.yaml` | Bare `poll` (the open polls) and `poll <#>` (`fallthrough`, one poll, open or closed) — `PollListController`; `ask`, `vote` (`requiresAvatar`), `end` — one controller each. Afforded on `Persona`. |
 | reason rows | `content/reasons/poll-*.yaml` | Every line, verbatim from the court requirements' transcript. |
 | `poll` panel | `content/lower-third-panels/poll.yaml` | `when: poll`, weight 2, 18 s — the overlay's poll row. |
@@ -50,7 +50,7 @@ verbs, and `lint:subcommand-words` stays at 49.
 **`votes`** (`sandbox: refuse`, `reset: keep`): `n` (unique — the number
 people type, its counter the logic's own field seeded lazily from the top
 row) · `question` · `answers` (2–6, answer 1 first) · `about` ·
-`tallyWhileOpen` · `secret` · `opener` (an identity path; null: the owner's
+`tallyWhileOpen` · `secrecy` · `opener` (an identity path; null: the owner's
 logic) · `host` (the playerId whose overlay shows it; null on an owned vote)
 · `openedAt` · `closedAt` (null exactly while open — the index that lists
 open votes) · `totals` (one count per answer, null until closed). Indexes:
@@ -67,9 +67,18 @@ the moderation clock).
   adds a second owner adds its row (until then `end` throws on one).
 - **`tallyWhileOpen`** — are its tallies read while it is open: true for a
   show's poll, false for a jury.
+- **`secrecy`** — `public` · `secret-final` · `secret-changeable`. A row
+  without it (every vote before privacy-holes) reads as
+  `secret-changeable`, and `open()` writes that — every vote the game asks
+  today is one. `getSecrecy()` reads an absent or stale value the same way;
+  `VoteSecrecy` is a union with a private check, not an exported list.
 
-**`ballots`**: `vote` · `voter` · `answer`, unique on `(vote, voter)`. A row
-per ballot, not a list on the vote: concurrent appends to one row fork it.
+**`ballots`**: `vote`, and per mode `voter` · `slip` · `answer` · `urn` ·
+`rev` — a field the mode does not keep is left off the row, never stored
+null. Unique `(vote, voter)` partial on `voter` present; unique `(vote,
+slip)` partial on `slip` present. A row per ballot, not a list on the vote:
+concurrent appends to one row fork it — except the secret-final urn, which
+is a compare-and-set (below).
 
 ## The four settings
 
@@ -79,49 +88,87 @@ the legislature build gives it a second value.
 
 | setting | today | attach point |
 |---|---|---|
-| **secret** — may anyone ever learn who voted how | **built**: `Vote.secret`, true on every vote (a show's poll and a jury alike) | a vote that is not secret (a public position, a floor division) may be read voter by voter — add that read path then; none exists now (no consumer, P16) |
+| **secrecy** — may anyone ever learn who voted how | **built**: `Vote.secrecy`, three modes each stored honestly; every vote asked today is `secret-changeable` | choosing a mode (separation-of-powers-slate § 7v); a read of a public vote voter by voter — none exists (no consumer, P16) |
 | **who may vote** — the electorate | any account (`poll-needs-account` for a guest) | a field on `Vote` read in `VoteLogic.vote`: any account · Compact members · a standing floor |
 | **how a ballot weighs** | one each — `countOf` counts rows | the counting rule in `VoteLogic.countOf`: one each · **standing × conviction** — `ConvictionApi`'s `positions` (influence.md § Conviction), the second vote store, folded in by the legislature build |
 | **when it ends** | by an act — `poll end`, the court's `endFor` | by an act · **continuous** (a position flips any time and the tally is always current; its ballots are kept) |
 
-## One ballot per account; secrecy by projection (D29, D15)
+## One ballot per account; secrecy in the store (D29, privacy-holes D9)
 
-- **The ballot stores the voter**: `voter` is the account as moderation
-  writes it, `account:<userId>` — one ballot per *account*, whichever
-  character casts it. (D29 superseded D8's salted hash: a hash bought
-  nothing against the operator and nothing against a read the projection
-  already refuses.)
-- **Secrecy is enforced by the projection.** On a `secret` vote no static,
-  return value, log line or projection names a voter: the only read of the
-  ballots is `VoteLogic.countOf`, which keeps the answers and drops the
-  voters. A property test drives `list`, `one`, `onAir`, `totalsOf`, the
-  ends and every refusal and asserts none carries an account key or id.
+- **The voter is the account** as moderation writes it, `account:<userId>`
+  — one ballot per *account*, whichever character casts it.
+- ⭐⭐ **Secrecy is the store's, not only the projection's** (privacy-holes,
+  superseding court D29's *"secrecy is enforced by the projection"*). A
+  copy of the database, an operator, or a wizard's `eval` must not pair an
+  account with an answer where the mode promises they cannot. The
+  projection still names no voter: the only read of the ballots is
+  `VoteLogic.countOf` (and the test seam), and the property test drives
+  `list`, `one`, `onAir`, `totalsOf`, the ends and every refusal — and now
+  the **stored rows** of each mode, open and closed.
 - **A guest has no account** and is refused (`poll-needs-account`).
-- **Voting again replaces the ballot** until close: a keyed upsert
-  (`toBatchWrite({ key: ['vote','voter'] })` + `PersistApi.saveMany`).
-  In this process a vote's writes are serialized (§ Retention); two first
-  votes racing from two processes both insert, the unique index refuses one
-  (`E11000`), and it is retried once as the update. Any other error, or a
-  second failure, is thrown **sanitized** — its class and code, never the
-  driver's message, which names the key it hit (`dup key: { voter:
-  "account:<id>" }`).
 - **Hidden tallies stay inside.** Tallies are derived from the ballots while
   open only when `tallyWhileOpen`; an open jury's `tally` is null in every
-  read (`list`, `one`, `onAir`), and `totalsOf` answers null until it has
-  closed (a property test holds this).
+  read, and `totalsOf` answers null until it has closed.
 
-## Retention — closed by an act, only totals are kept
+### Three secrecy modes
+
+| mode | while open | at close |
+|---|---|---|
+| **public** | one row per ballot `{ vote, voter, answer }`; voting again replaces | kept as is |
+| **secret, changeable** | one row per ballot `{ vote, slip, answer }`, `slip = PersistApi.keyedDigest('ballot', vote:account)`; voting again replaces | each `slip` replaced by `randomBytes(32)` — not even the key's holder can pair them; rows kept |
+| **secret, final** | a **roll** row `{ vote, voter }` per voter (a second ballot refused, `poll-final`) and **one urn row** `{ vote, urn: number[], rev }`, each answer inserted at a `randomInt` position | the roll deleted (*the voter is never kept*); the urn kept |
+
+- *Why an urn.* Two rows written in the same moment correlate by ObjectId,
+  `createdAt` and position in a raw copy, and a record cannot choose its
+  `_id`. An array with random insertion has no order, and its one row
+  carries only the time of the **last** ballot, which the roll shows anyway.
+- **The urn is a compare-and-set**: made empty at revision 0 when the vote
+  opens (no race on creation); a ballot writes the roll first (its unique
+  index refuses a second ballot), then updates the urn `key: ['vote']`,
+  `where: { rev }`, `insert: false`, setting `rev + 1` — zero matched means
+  another process wrote first: re-read and retry. `BatchWrite.where` exists
+  for this (values ANDed onto the key filter, never written).
+- **`keyedDigest(purpose, value)`** is HMAC-SHA256 under an HKDF-SHA256 key
+  over `SESSION_SECRET` (info `saxonberg keyed digest v1`), loaded lazily,
+  throwing key-free without the secret. ⚠ Rotating `SESSION_SECRET` during
+  an open changeable vote lets each account cast once more
+  ([deployment.md](../deployment.md)).
+- **Old rows** (`voter` and `answer` together on an open secret vote) are
+  re-keyed per vote — at its first cast in this process and again at its
+  close, before the slips are replaced — so no closed secret row keeps a
+  `voter`.
+- **Indexes:** `PersistenceManager.ensureIndex`, which every planned index
+  goes through, drops a same-key predecessor whose options conflict (the
+  old non-partial `(vote, voter)`), logs, and recreates.
+- ⚠ **Stated limits** (also `schema/ballots.yaml`): (1) changeable — whoever
+  holds the server's secret and a copy taken while the vote is open can
+  recompute a slip; the link is dropped at close. (2) final — two copies
+  taken one ballot apart show that ballot (true of any store that records
+  votes as cast); a crash between the roll and the urn leaves a voter on
+  the roll with no answer, which the count shows and nothing repairs yet.
+- **Voting again replaces the ballot** until close (public, changeable): a
+  keyed upsert. In this process a vote's writes are serialized (§
+  Retention); two first votes racing from two processes both insert, the
+  unique index refuses one (`E11000`), and it is retried once as the
+  update. Any other error, or a second failure, is thrown **sanitized** —
+  its class and code, never the driver's message, which names the key it
+  hit.
+
+## Retention — closed by an act, totals written, ballots kept
 
 The rule for a vote **closed by an act**: `end` (or `endFor`) stamps
-`closedAt`, then counts the ballots into `totals` and deletes them.
+`closedAt`, counts the ballots, seals them into the mode's closed form
+(§ Three secrecy modes), then writes `totals`. A vote stamped closed whose
+totals were never written (a crash between) is finished on the next close;
+one with totals touches nothing. The ballots are kept — a recount reads
+them (the court's appeals build).
 ⭐ **One write at a time per vote** (the finalize audit): a ballot, `end` and
 `endFor` each take that vote's in-process turn (a promise chain per vote
 number, dropped when idle) and re-read the vote inside it — a ballot cast
 before the close is counted and reported as voted; one after it is refused
 `poll-closed` with nothing written; a close of a vote already closed returns
-its stored totals and touches nothing. ⚠ A **continuous** vote, when one exists,
-keeps its ballots — they are the standing tally — and so is not closed by
-this rule.
+its stored totals and touches nothing. A **continuous** vote, when one
+exists, is not closed by this rule — its ballots are the standing tally.
 
 ## Who may
 
@@ -177,7 +224,8 @@ then nothing new is built on it.
 | a show moderator asks | the opener leg in `VoteLogic.ask` | a later build, once a seat names its show |
 | the legislature's votes | the four settings above | separation-of-powers-slate § 7u |
 | how a vote may run — the options menu (secrecy · method · threshold · quorum · recorded-vote demands · amendments) and who may choose them | the four settings above, grown | separation-of-powers-slate § 7v |
-| who voted how, on a public vote | a read path over `ballots`, gated on `!secret` | the first public vote's build |
+| who voted how, on a public vote | a read path over `ballots`, gated on `secrecy: public` | the first public vote's build |
+| choosing a vote's mode; a recount | `Vote.secrecy`; the kept rows and urn | separation-of-powers-slate § 7v; the court's appeals build |
 | live tallies by count | `Document` has no count; a tally reads ballot rows | api-normalization-slate Part 8 |
 
 ## History
@@ -193,3 +241,8 @@ then nothing new is built on it.
 - **Audit fixes (finalize)** — a vote's writes serialized per vote (the
   racing ballot no longer counted *and* refused; a second close touches
   nothing); a failed ballot write rethrown sanitized.
+- **Privacy holes (2026-12)** — `6a8386634f..HEAD` (W6): `Vote.secret`
+  became `Vote.secrecy`, three modes each stored honestly; ballots kept at
+  close; the urn by `BatchWrite.where`; `PersistApi.keyedDigest`;
+  `ensureIndex` replaces a conflicting same-key index. Court D29's
+  *"secrecy is the projection's"* is retired.
