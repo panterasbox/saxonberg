@@ -20,7 +20,10 @@
 
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { CommandContributions } from '../../api/command';
+import { Stuff as StuffBase } from '../stuff/Stuff';
 import type { Stuff } from '../stuff/Stuff';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { ProxyApi } from '../../api/proxy';
 import { SettingTypes, type SettingsSchemaEntry } from '../shell/Environment';
 import ChronicleEntry from '../chronicle/ChronicleEntry';
 import type {
@@ -73,8 +76,13 @@ export interface Persona {
    * `history-kept-private`. An authored character's is public.
    */
   chronicleEntries(): Promise<ChronicleEntry[]>;
-  /** ⭐ The chronicle as `viewer` may read it — `chronicle`'s read (refused as {@link Persona.chronicleEntries} is). */
-  recordFor(viewer: Stuff): Promise<ChronicleRecord>;
+  /**
+   * ⭐ The chronicle as whoever is acting may read it — `chronicle`'s read
+   * (refused as {@link Persona.chronicleEntries} is). `self` is whether the
+   * one acting is this person, read from the execution context like the
+   * gate itself, never from a parameter (D102).
+   */
+  chronicleRecord(): Promise<ChronicleRecord>;
   hasClaimed(key: string): Promise<boolean>;
   hasDone(key: string): Promise<boolean>;
   seedChronicleClaims(seeds: ChronicleClaimSeed[]): Promise<void>;
@@ -407,10 +415,11 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
       return ChronicleEntry.find({ owner: ownerId });
     }
 
-    /** See {@link Persona.recordFor}. */
-    public async recordFor(viewer: Stuff): Promise<ChronicleRecord> {
+    /** See {@link Persona.chronicleRecord}. */
+    public async chronicleRecord(): Promise<ChronicleRecord> {
       const self = this as unknown as Stuff;
-      const own = viewer.stuffId === self.stuffId;
+      const actor = ExecutionContextApi.getActor();
+      const own = actor instanceof StuffBase && ProxyApi.identityOf(actor) === ProxyApi.identityOf(self);
       const entries = await this.chronicleEntries();
       const claims = entries
         .filter((e) => e.kind === 'claim')

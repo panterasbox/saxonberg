@@ -111,7 +111,7 @@ export default class ChronicleController extends RecordControllerBase<ChronicleM
     // `privacy.history`, asked inside the read (privacy-holes D8). A refusal
     // escapes as the read's own `history-kept-private` and is told by its
     // row. Partitioned and ordered there.
-    const record = await subject.recordFor(actor);
+    const record = await subject.chronicleRecord();
     const { bio, claims, deeds, self: isSelf } = record.facts;
 
     const blocks: string[] = [];

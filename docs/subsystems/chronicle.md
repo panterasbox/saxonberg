@@ -85,7 +85,7 @@ word). Every method no-ops without a durable owner key
 | `recordDeed(fields)` | mint a deed: `text` renders from `template` via `ProseApi` and `when` defaults to `WorldClockApi.getNow()` when omitted |
 | `recordChronicleOnce(key, fields)` | category-first idempotent: the first entry under `key` (for this owner) wins; later calls no-op |
 | `chronicleEntries()` | the owner-scoped reader — **the only reader v1 ships** (no MQL provider); `[]` when keyless/disconnected. ⭐ **Gated** (privacy-holes): a player's entries answer the owner, the system, and whoever their `privacy.history` admits; else `Refusal('history-kept-private')`. An authored character's (`getPlayerId() === null`) are public and unasked. A player body without `PrivacyMixin` fails closed |
-| `recordFor(viewer)` | the `chronicle` verb's read — bio, prologue, deeds, `self` — refused exactly as `chronicleEntries` is |
+| `chronicleRecord()` | the `chronicle` verb's read — bio, prologue, deeds, `self` (is the one ACTING this person, from the execution context — D102) — refused exactly as `chronicleEntries` is |
 | `hasClaimed(key)` / `hasDone(key)` | one yes/no about a key a mechanic names (a recipe made, a spell known), read from the ledger **unasked** — often inside another's act; never hands rows out. ⚠ `eval` can probe one key at a time |
 | `seedChronicleClaims(seeds)` | char-gen helper: mint `kind: 'claim'` prologue entries with `order` + authored `text` |
 
