@@ -140,8 +140,8 @@ articles:
     provisions:
       - id: "4.1"
         text: >-
-          Any member may read the platform's code and content. Running a query
-          is not a pen.
+          Any member may read the platform's code, and every document its
+          holder has not made private. Running a query is not a pen.
         enforcement: wall
         deliberation: [CatController / LsController / GrepController ungated; the author tier retired]
       - id: "4.2"
@@ -150,6 +150,15 @@ articles:
           because it carries other members' commands.
         enforcement: wall
         deliberation: [ErrorsRawController — pm-only]
+      - id: "4.3"
+        text: >-
+          A holder sets who may read under its extent: everyone, or only those
+          it names. A member's home is private to that member unless they open
+          it; everything else is public unless its holder closes it. No office
+          holds a standing read of homes, the executive included.
+        enforcement: wall
+        cites: [moderation/2.12]
+        deliberation: [title readers; AccessApi.readersOf / setReaders / mayRead (privacy-holes, 2026-12)]
   - id: "5"
     title: Compulsion and movement
     provisions:

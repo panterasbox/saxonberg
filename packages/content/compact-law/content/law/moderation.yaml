@@ -187,6 +187,17 @@ articles:
           included.
         enforcement: wall
         deliberation: [no immunity in actImpl; modes exempt nobody]
+      - id: "2.12"
+        text: >-
+          Inspect binds a member's home: it opens the home to the moderators of
+          the seat's organization, for a cause stated on the record, for a
+          stated time. Taken by a moderator of the Compact. A hold. The member is
+          told at once, and at every sign-in while it lasts, who opened it, until
+          when, and why. The public log calls it "a home" and never shows the
+          cause. Default: the inspection default.
+        enforcement: wall
+        judges: { criterion: the stated cause, appeal: the court }
+        deliberation: [mod inspect (privacy-holes, 2026-12); ModerationApi.inspecting]
 
   - id: "3"
     title: Changing an act
@@ -312,6 +323,15 @@ articles:
           and filter limits within the bounds in the Schedule; every move is
           published.
         enforcement: wall
+      - id: "5.7"
+        text: >-
+          What a member saves into their own home is offered to the host's
+          filter after it is written. A match flags the home to the moderators
+          of the Compact, as cause for an inspection. The save is never
+          refused, the member is not told, and the matched words are not kept.
+        enforcement: camera
+        state: "owed — interpretation-act/5.2 requires this Act to say why the flag is kept from the member; no reason is recorded yet"
+        deliberation: [DocumentLogic write funnel; ModerationApi.flagHomeWrite]
 
   - id: S
     title: Schedule — the limits
@@ -327,3 +347,4 @@ articles:
       - { id: S.9, text: "The filter flags after {moderation.automod.hostFilterFlags} refusals within {moderation.automod.window}.", parameter: { key: moderation.automod.hostFilterFlags, value: 3 } }
       - { id: S.10, text: "The bounds for 5.6: {moderation.automod.bounds}.", parameter: { key: moderation.automod.bounds, value: { flood.burst: [1, 50], flood.perMinute: [1, 120], newAccount.burst: [1, 20], newAccount.perMinute: [1, 60], repeats: [2, 20], breaker.nodePerMinute: [5, 1000], breaker.newAccountsPerMinute: [2, 500], hostFilterFlags: [1, 20] } } }
       - { id: S.11, text: "The longest private confinement: {moderation.privateConfinementLimit}.", parameter: { key: moderation.privateConfinementLimit, value: TBD }, state: uncodified }
+      - { id: S.12, text: "The inspection default: {moderation.default.inspect}.", parameter: { key: moderation.default.inspect, value: 1d } }

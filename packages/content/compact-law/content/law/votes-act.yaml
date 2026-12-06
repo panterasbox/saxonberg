@@ -21,8 +21,11 @@ articles:
     provisions:
     - id: '0.1'
       text: The executive keeps every vote and its ballots. It opens a vote when it
-        is asked, closes it when it is ended, counts it at the close, and then destroys
-        the ballots.
+        is asked, closes it when it is ended, and counts it at the close. A vote is
+        public, secret and changeable, or secret and final; every vote asked today
+        is secret and changeable. A secret ballot is stored so that no one, the
+        executive included, can pair it with its voter; at the close its answers
+        are kept in no order and its link to any voter is destroyed.
       enforcement: wall
       deliberation:
       - VoteLogic; votes / ballots
@@ -33,7 +36,7 @@ articles:
       - poll <#> — VoteApi.one
     - id: '0.3'
       text: While a poll is open its totals may be read live; a jury poll's totals are hidden
-        until it closes. No one reads a ballot, the voter included.
+        until it closes. No one reads a secret ballot, the voter included.
       enforcement: wall
       state: uncodified in part — any account can cast on a jury poll; nothing checks the electorate
       deliberation:

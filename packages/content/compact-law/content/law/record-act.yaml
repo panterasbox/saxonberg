@@ -1,0 +1,143 @@
+# The Record Act — received law written by the founder, in force since the
+# code implemented it (RecordApi / RecordLogic, ResetPolicy + ResetWarden,
+# CollectionPolicy + SandboxLogic, ContactsGroupProvider, ProfileLogic,
+# PrivacyMixin, the standing / traits / competence self-views). What is kept
+# about a person, who reads it, what others see, the reset, and the sandbox.
+# The polity's own record — its integrity, its keeping, the Archivist — is the
+# Constitution's Article VI and the Archive statute's, not this Act's.
+# Census: § L.
+title: The Record Act
+instrument: structural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/record-layer.md
+    - docs/subsystems/social-graph.md § Bounds + privacy
+    - docs/subsystems/shell-environment.md § privacy.*
+    - docs/subsystems/sandbox.md
+articles:
+  - id: "0"
+    title: Institutions
+    provisions:
+      - id: "0.1"
+        text: >-
+          The executive keeps a record of what each member saw and did, and
+          the measurements the platform makes of them. It keeps no record of a
+          guest.
+        enforcement: wall
+        deliberation: [RecordApi; frames; guests record nothing]
+      - id: "0.2"
+        text: >-
+          A member reads their own record. No one else reads it, a wizard and
+          the executive's offices included. Only moderation may rewrite a line
+          of it, by retracting what it removed.
+        enforcement: wall
+        cites: [interpretation-act/5.1, moderation/2.7]
+        deliberation: [RecordApi — owner-only reads; retraction]
+      - id: "0.3"
+        text: >-
+          A member decides who else sees each kind of their standing, as
+          Article 2 provides.
+        enforcement: wall
+        deliberation: [PrivacyMixin.showsTo; the privacy verb]
+  - id: "1"
+    title: What is kept
+    provisions:
+      - id: "1.1"
+        text: >-
+          The record of what a member saw keeps no more than the window in the
+          Schedule; older lines fall away.
+        enforcement: wall
+        deliberation: [RecordLogic DEFAULT_WINDOW]
+      - id: "1.2"
+        text: >-
+          Every measurement the platform makes of a member, the member may
+          read. It is shown as a band or a standing, never as a raw number.
+        enforcement: wall
+        deliberation: [standing; competence — bands, not numbers]
+      - id: "1.3"
+        text: >-
+          A member's traits are shown to that member as the leaning and how
+          settled it is, never as a number, and to no one else.
+        enforcement: wall
+        deliberation: [TraitsController — pole + band, self-only; owner, 2026-12-06 — the therapy design will keep traits from their owner; unbuilt, and when it ships this clause changes and says why (interpretation-act/5.2)]
+  - id: "2"
+    title: What others see
+    provisions:
+      - id: "2.1"
+        text: >-
+          A member's deeds, competence, standing and renown are each shown to
+          others as the member sets: to everyone, to their contacts, to a list
+          they name, or to no one. Unset, deeds and standing are shown to no
+          one, and competence and renown to everyone.
+        enforcement: wall
+        deliberation: [privacy.history / competence / standing / renown (privacy-holes, 2026-12)]
+      - id: "2.2"
+        text: >-
+          A member's name, biography and deeds on their card show only to
+          someone who recognizes them. What a member privately thinks of
+          another shows only on their own view.
+        enforcement: wall
+        deliberation: [ProfileLogic.composeCard; regard]
+      - id: "2.3"
+        text: >-
+          No one reads another's contact lists. No one is told they were
+          ignored or blocked, and a member's rules for being told of others
+          never show.
+        enforcement: wall
+        deliberation: [ContactsGroupProvider; NotifyPolicy]
+      - id: "2.4"
+        text: >-
+          Whether a member is online is public; the word they set for their
+          status shows as they choose. The country they connect from is public;
+          the address they connect from never is.
+        enforcement: wall
+        deliberation: [presence; privacy.showStatus; country pinned (social-graph § Bounds + privacy)]
+      - id: "2.5"
+        text: >-
+          A character the polity plays has no privacy of its own: what is
+          measured of it is fact, shown to anyone.
+        enforcement: wall
+        deliberation: [an NPC's competence and chronicle are facts]
+  - id: "3"
+    title: The reset
+    text: >-
+      Temporary: the nightly reset ends when the durable record lands
+      (data-and-backups slate, ruling 2).
+    provisions:
+      - id: "3.1"
+        text: >-
+          Each night the world's player state is wiped. Bans, votes and their
+          ballots, court cases, hires, the moderation record, documents, the
+          world's content, the clock and the settings are kept.
+        enforcement: wall
+        deliberation: [ResetPolicy.ts — every collection has a disposition]
+      - id: "3.2"
+        text: >-
+          No reset may run unless the front door states what it wipes.
+        enforcement: wall
+        deliberation: [ResetWarden.arm]
+  - id: "4"
+    title: The sandbox
+    provisions:
+      - id: "4.1"
+        text: >-
+          What happens inside a sandbox stays there. Only contacts made inside
+          come out; money inside never touches a real balance; harm inside
+          convicts no one.
+        enforcement: wall
+        deliberation: [CollectionPolicy; SandboxLogic — circle scope rides the frame]
+      - id: "4.2"
+        text: >-
+          A sandbox never lets anyone run code they could not run outside it.
+        enforcement: wall
+        cites: [access-act/3.1]
+        deliberation: [the sandbox never opens code trust]
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "The window of what a member saw: 2000 lines.", parameter: { key: record.frames.window, value: 2000 }, state: "a code constant (RecordLogic DEFAULT_WINDOW), not yet a setting" }
