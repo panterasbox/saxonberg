@@ -393,7 +393,8 @@
 >   standard, Doe before a seal).
 > - **VII.4** — the guard; VI.2 lets a court void what breaks it.
 > - **VII.5 also forbids a one-hand restore** — a restore alters the record;
->   keeper ≠ restorer is the Archive statute's rule (see Art. XII's note).
+>   the Archivist never restores (the PM or an operations officer does) — the
+>   Archive statute's rule (see Art. XII's note).
 > - ⭐⭐ **VII.5 — many hands, and the first duty** (owner, 2026-12-06: *"it's
 >   probably the one thing that could destroy the whole concept if it doesn't
 >   work out"*). **No constitutional Archivist:** VII.2 trusts construction,
@@ -611,8 +612,10 @@
 >   restores them … all the executive branch, just a matter of process"*):
 >   separation of duties. VII.5 already forbids a one-hand restore (a restore
 >   alters the record, and *"no one may alter or erase it alone"*); the
->   specific rule — keeper and restorer different, independent people — is
->   the Archive statute's. An emergency (V.7) does not override VII.5.
+>   specific rule is the Archive statute's: **the Archivist keeps the copies
+>   and never restores from them**; restoring is an ordinary executive act,
+>   most often the PM's or an operations officer's — not an office of its own
+>   (owner). An emergency (V.7) does not override VII.5.
 
 ## Article XIII — Interpretation  **[OPEN]**
 

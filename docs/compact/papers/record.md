@@ -66,11 +66,12 @@ is built, not on who keeps it"*). Points for the essay:
 
 ## Separation of duties
 
-The person who keeps the copies is never the person who restores from them
-(the owner, 2026-12-06) — the oldest control in accounting: the one who holds
+The Archivist, who keeps the copies, never restores from them (the owner,
+2026-12-06); restoring is an ordinary executive act, most often the PM's or
+an operations officer's — the oldest control in accounting: the one who holds
 the cash does not keep the books. A restore *alters* the record, so VII.5's
 *"no one may alter or erase it alone"* already forbids one hand doing it;
-the statute names the two roles. It matters most in a breach, exactly when a
+the statute says who restores. It matters most in a breach, exactly when a
 hasty single-handed restore is most tempting — and an emergency (V.7) never
 overrides it.
 
