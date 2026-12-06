@@ -209,7 +209,12 @@ export class PersistApi {
    * ⚠ Rotating `SESSION_SECRET` changes every digest — a key made before
    * no longer finds its row. Throws, naming no key material, when the
    * secret is not set; throws on an empty purpose.
+   *
+   * ⭐ Gated to its one caller, the vote logic (D101): a digest under the
+   * server's secret is an oracle — anyone who may compute one can pair an
+   * account with an open secret ballot's slip.
    */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#VoteLogic'))
   static keyedDigest(purpose: string, value: string): string {
     if (typeof purpose !== 'string' || purpose === '') {
       throw new TypeError('PersistApi.keyedDigest expects a purpose');

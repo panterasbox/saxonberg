@@ -47,6 +47,7 @@ import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { Document } from '../../lib/persistence/Document';
 import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import { CourtLogic } from '../../platform/idea/api/CourtLogic';
+import { VoteLogic } from '../../platform/idea/api/VoteLogic';
 import { Stuff } from '../../lib/stuff/Stuff';
 import type { User } from '../../lib/identity/User';
 import ReasonCatalogue from '../../platform/idea/ReasonCatalogue';
@@ -216,7 +217,9 @@ afterEach(() => {
 });
 
 /** A secret, changeable ballot's slip while its vote is open, as the logic keys it. */
-const slipOf = (n: number, account: string): string => PersistApi.keyedDigest('ballot', `${n}:account:${account}`);
+/** Run `fn` from the vote logic's own frame — the one caller `keyedDigest` admits (D101). */
+const asVoteLogic = <T>(fn: () => T): T => ExecutionContextApi.run(null, makeStuff(() => new VoteLogic()), 'test', undefined, fn);
+const slipOf = (n: number, account: string): string => asVoteLogic(() => PersistApi.keyedDigest('ballot', `${n}:account:${account}`));
 
 async function askHarbor(by: Stuff = host): Promise<number> {
   const asked = await as(by, () => VoteApi.ask('What should we build next week?', 'harbor mill bridge'));
@@ -844,17 +847,28 @@ describe('⭐⭐ W6 — each secrecy mode is stored honestly (D9)', () => {
     for (const b of ballots()) expect(b).not.toHaveProperty('voter');
   });
 
+  it('⭐ keyedDigest is the vote logic\'s alone — anyone else computing a slip is refused (D101)', () => {
+    expect(() => PersistApi.keyedDigest('ballot', '1:account:dee')).toThrow(/denied PersistApi\.keyedDigest/);
+    const court = makeStuff(() => new CourtLogic());
+    expect(() => ExecutionContextApi.run(null, court, 'test', undefined, () => PersistApi.keyedDigest('ballot', '1:account:dee'))).toThrow(
+      /denied PersistApi\.keyedDigest/,
+    );
+    expect(() => ExecutionContextApi.run(null, dee, 'test', undefined, () => PersistApi.keyedDigest('ballot', '1:account:dee'))).toThrow(
+      /denied PersistApi\.keyedDigest/,
+    );
+  });
+
   it('askForTest refuses what is not a mode; keyedDigest throws, naming no key material, when SESSION_SECRET is not set', async () => {
     await expect(as(host, () => VoteApi.askForTest('q', ANSWERS, 'secretish' as never))).rejects.toThrow('is not a secrecy mode');
-    const a = PersistApi.keyedDigest('ballot', '1:account:dee');
+    const a = asVoteLogic(() => PersistApi.keyedDigest('ballot', '1:account:dee'));
     expect(a).toMatch(/^[0-9a-f]{64}$/);
-    expect(PersistApi.keyedDigest('ballot', '1:account:dee')).toBe(a);
-    expect(PersistApi.keyedDigest('other', '1:account:dee')).not.toBe(a);
+    expect(asVoteLogic(() => PersistApi.keyedDigest('ballot', '1:account:dee'))).toBe(a);
+    expect(asVoteLogic(() => PersistApi.keyedDigest('other', '1:account:dee'))).not.toBe(a);
     vi.stubEnv('SESSION_SECRET', '');
     PersistApi._resetEncryptionKeyForTest();
     let thrown: unknown = null;
     try {
-      PersistApi.keyedDigest('ballot', '1:account:dee');
+      asVoteLogic(() => PersistApi.keyedDigest('ballot', '1:account:dee'));
     } catch (err) {
       thrown = err;
     }
