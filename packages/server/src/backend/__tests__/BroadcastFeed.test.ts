@@ -401,6 +401,24 @@ describe('BroadcastFeed — one feed per streamer', () => {
     expect(lastState('b1')?.metrics?.['stream-arrivals-month']?.value).toBe(13);
   });
 
+  it('⭐ D38: an overlay open across the month turn shows the new month on its next crawl pass', async () => {
+    resident.pb = show('live');
+    const feed = BroadcastFeed.get();
+    goals.pb = { 'stream-arrivals-month': { value: 12, period: '2026-11' } };
+    await feed.addConnection('b1', 'pb');
+    const pushes = () => of('b1', 'stream-state').length;
+    const before = pushes();
+    // A pass with nothing moved re-pushes nothing.
+    feed.sendCrawlPass('b1', []);
+    await flush();
+    expect(pushes()).toBe(before);
+    // The wall clock turns the month; the next pass carries it.
+    goals.pb = { 'stream-arrivals-month': { value: 0, period: '2026-12' } };
+    feed.sendCrawlPass('b1', []);
+    await flush();
+    expect(lastState('b1')?.metrics?.['stream-arrivals-month']).toEqual({ value: 0, period: '2026-12' });
+  });
+
   it('remembers control sockets apart from overlays and echoes their results', () => {
     const feed = BroadcastFeed.get();
     feed.addControl('c1', 'pa');

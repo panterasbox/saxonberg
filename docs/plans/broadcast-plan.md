@@ -560,6 +560,10 @@ walk over a body's home moves; the census is the four overridden transitions (`B
 - **D37 — (W6) the arrival alert fires only for an arrival by the stream's door.** Its words say *arrived from the
   stream*; W4 raised it for every first-ever arrival. The welcome line and the tally still take every first-ever
   arrival (D23). Found while documenting.
+- **D38 — (review) the goal re-reads on every crawl pass.** The month turns with the wall clock and nothing else
+  moves then, so an overlay left open across the turn kept last month's count (found writing the soak drive). Each
+  `crawl-next` answer re-reads `goalMetrics` (cached per zone and month, so cheap) and re-pushes the show only when
+  its period or value moved: the new month shows within one pass.
 
 ## Host placement
 

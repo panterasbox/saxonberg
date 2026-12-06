@@ -222,6 +222,25 @@ export class BroadcastFeed {
     if (!this.connections.has(socketId)) return;
     const envelope: Omit<StreamCrawlEnvelope, 'frameId'> = { type: 'stream-event', kind: 'crawl', lines };
     this.send(socketId, envelope);
+    // The goal's month turns with the wall clock and nothing else moves then, so
+    // each pass re-reads the (cached) goal and re-pushes the show only when its
+    // period or count changed — an overlay left open across the turn shows the
+    // new month within one pass (broadcast D38).
+    const playerId = this.connections.get(socketId);
+    if (playerId) {
+      void this.refreshMetrics(playerId).catch((err: unknown) => {
+        console.warn(`BroadcastFeed: goal re-read failed for ${playerId}: ${String(err)}`);
+      });
+    }
+  }
+
+  /** Re-read one streamer's goal metrics; re-push their overlays only when they moved. */
+  private async refreshMetrics(playerId: string): Promise<void> {
+    const metrics = await StreamApi.goalMetrics(playerId);
+    if (!this.hasSocketsFor(playerId)) return;
+    if (JSON.stringify(metrics) === JSON.stringify(this.metrics.get(playerId) ?? {})) return;
+    this.metrics.set(playerId, metrics);
+    this.repushResident(playerId);
   }
 
   /**
