@@ -46,7 +46,7 @@ articles:
           A character the polity plays never holds a member's pen. No committee
           has such a character as a member, and no one sits on every committee.
         enforcement: wall
-        deliberation: [lint:committees-are-players (0); owner, 2026-11-05 — "not even the founder"]
+        deliberation: ['lint:committees-are-players (0); owner, 2026-11-05 — "not even the founder"']
       - id: "2.3"
         text: >-
           Use of an extent is not a pen over it.
@@ -72,18 +72,20 @@ articles:
         deliberation: [lint:wizard-axis; access.md]
       - id: "3.3"
         text: >-
-          Only an archwizard may make or unmake a wizard. Whoever holds the
-          Prime Minister's seat is an archwizard while seated; the world begins
-          with no other wizard.
+          Only the Prime Minister may make or unmake an archwizard. An
+          archwizard may make or unmake a wizard. Whoever holds the Prime
+          Minister's seat is an archwizard while seated; the world begins with
+          no other wizard.
         enforcement: wall
         cites: [offices-act/S.1]
-        deliberation: [AccessApi.setWizardMembership; AccessRegistry.holdsPrimeMinister]
+        state: "uncodified in part — an 'archwizards' group exists beside the PM's seat; who may write that group is unconfirmed"
+        deliberation: [AccessApi.setWizardMembership; AccessRegistry.holdsPrimeMinister; owner, 2026-12-06]
       - id: "3.4"
         text: >-
           Writing content never confers the power to run code. Naming code in
           content is content; publishing code is a wizard's act.
         enforcement: wall
-        deliberation: [lint:instanceable; reviewer, 2026-10-02 — "naming a class isn't code trust; publishing a class is"]
+        deliberation: ['lint:instanceable; reviewer, 2026-10-02 — "naming a class isn''t code trust; publishing a class is"']
       - id: "3.5"
         text: >-
           Installing a content pack takes title to the executive's root, held by
@@ -122,3 +124,36 @@ articles:
           A member may move freely only within a single extent they hold.
         enforcement: wall
         deliberation: [TeleportController via heldExtents (TPA reform D11)]
+  - id: "6"
+    title: The wizard's duty
+    text: >-
+      The platform's guards bind code that runs through them; a wizard can
+      write code that does not. What the guards cannot stop, this article
+      forbids.
+    provisions:
+      - id: "6.1"
+        text: >-
+          Being a wizard is a trust, not a permission. A wizard writes code only
+          within the authority their title and their seats give them, and never
+          to get around a pen they do not hold, whether or not the platform
+          could stop them.
+        enforcement: witness
+        judges: { criterion: code written to get around a pen the wizard does not hold, appeal: the court }
+        deliberation: ['wizard-duty-slate — "wizardry is a fiduciary role, not a permission"; owner, 2026-12-06 — "we expect good faith engagement from our wizards"']
+      - id: "6.2"
+        text: >-
+          The duty binds every wizard alike. Holding a seat, or acting for one,
+          is no defense.
+        enforcement: witness
+        deliberation: ['wizard-duty-slate — "a wizard is a wizard regardless of position"']
+      - id: "6.3"
+        text: >-
+          A wizard whom a court finds to have written code to get around a pen
+          they do not hold is unmade, may never be made a wizard again, and the
+          code is struck. The court may also sentence them as the Moderation Act
+          allows.
+        enforcement: witness
+        judges: { criterion: the court's finding under 6.1, appeal: the court's own process }
+        cites: [constitution/V.1, moderation/1.3]
+        state: "uncodified — the court hears moderation cases only; a wizard's case, and striking code, are later builds"
+        deliberation: ['wizard-duty-slate — disbarment, "permanent and reputational in a small community"; owner, 2026-12-06 — "the response needs to be severe"']
