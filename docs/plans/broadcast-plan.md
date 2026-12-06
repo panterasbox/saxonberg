@@ -485,6 +485,20 @@ walk over a body's home moves; the census is the four overridden transitions (`B
 - **D23 — (W2) every first-ever arrival counts on each on-air host's tally (`countForBroadcast('players', 1)`), the
   door or not;** the welcome is offered to hosts whose phase is not offline. The goal (W3) counts only arrivals
   that named a door (`streamAt`).
+- **D24 — (W3) only the FIRST identity's `stream-arrival` carries `streamAt`.** D7 files one document per provider
+  identity, so an account holding Google and Twitch would have counted twice in the key range; every identity
+  still finds the arrival by exact path, but the month sees it once (the count is characters, not identities).
+- **D25 — (W3) the goal's push rides `republishShow`.** A door arrival bumps `StreamLogic`'s per-`<zone>|<YYYY-MM>`
+  cache (a month still being read is dropped and recounted, so nothing counts twice) and calls `republishShow` on
+  every resident host **running a program** (an overlay may be open before the broadcast is); the feed's
+  `factsMoved` re-read now includes `goalMetrics`, and so does `PlayerLoggedIn` (the goal is read only while the
+  host is resident — `goalMetrics` answers `{}` otherwise). `FromOverlayFacts` admits `StreamLogic`. The tally
+  push is `countForBroadcast` emitting `StreamShowChanged` itself (W2's gap). The month arithmetic is
+  `WallTime#monthAt` (an instance method like `dateAt`, not a static — `lint:lib-statics`).
+- **D26 — (W3) the community panel sits out while its tally counts nobody** (the row's own *"hidden until there is
+  someone"*), and its line names subs beside players and followers (the surface: *new players, follows and subs*).
+  `test-force-document` now writes a declared kind's catalogue card, so a forced `stream-arrival` is found by the
+  key range (the seam step 15's month twin needed; it still skips validation).
 
 ## Host placement
 
@@ -567,7 +581,13 @@ envelope kinds, the two feed listeners and `Events.PlayerFirstArrival`; updates 
 *Acceptance:* drive 7, 9, 10, the welcome half of 8, and 15's arrival half. *Commit:* `feat(broadcast): W2 — the
 crawl chosen and aged by the server`.
 
-**W3 — goals and the community tally.** *(D8)* `when: goal`, `metric`, `target`; the `conversion` panel row
+**W3 — goals and the community tally. ✅ done** — the `conversion` row, `StreamApi.goalMetrics` (key range over
+`streamAt` in the host's program zone, cached per zone+month, bumped by a door arrival), metrics on the show at
+connect / re-publish / login, the tally re-emitted on every count, Rodney's `GoalPanel` paired by `when`, the goal
+bar and `Community.goal` deleted. Wire 8 (count) and 15 (count + month twin) written, not run. Decided D24–D26.
+Surprise: D7's one-document-per-identity would have double-counted a two-identity account (D24).
+
+*(D8)* `when: goal`, `metric`, `target`; the `conversion` panel row
 (target 25); `goalMetrics`; `tally` on the show; Rodney's `GoalPanel` (bespoke by `when`, not by key) and the
 community panel on the tally; the goal bar deleted. *Acceptance:* drive 8, 15's count half; a unit test for the
 month boundary in a zone. *Commit:* `feat(broadcast): W3 — goal panels and this broadcast's tally`.

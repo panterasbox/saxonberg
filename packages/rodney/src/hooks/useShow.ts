@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ShowProfile } from '../show/profiles';
 import type { StreamFeed } from './useStreamState';
-import type { StreamCourtDay, StreamPanelRow, StreamPoll, StreamRotation } from '../show/wire';
+import type { StreamCourtDay, StreamMetrics, StreamPanelRow, StreamPoll, StreamRotation } from '../show/wire';
 import type { Platform } from '../scenes/shared/ServiceGlyph';
 
 /**
@@ -67,33 +67,16 @@ export interface Arrival {
 }
 
 /**
- * People joining, this stream. ⚠ The feed carries none of it yet: new
- * players need character creation's commit on the feed; follows, subs, gifts,
- * members and patrons need the giving build's event intake.
+ * People joining, this broadcast — its tally (new players, follows, subs),
+ * read off the broadcast log. A goal is not the community's: it is a goal
+ * panel of its own (`when: goal`, broadcast D8).
  */
-/**
- * Tonight's goal — a count to reach this stream, and what happens when it is
- * reached: a segment at the end of the show. Followers until Twitch
- * Affiliate (subs need it), subs after; five subs a stream is about Twitch's
- * $50 payout a month.
- */
-export interface StreamGoal {
-  metric: 'subs' | 'followers';
-  target: number;
-  /**
-   * The segment the show ends with when the goal is hit, e.g. "a lore
-   * reading" — or null, and then no reward is mentioned at all.
-   */
-  reward: string | null;
-}
-
 export interface Community {
-  /** Tonight's tallies. */
+  /** This broadcast's tallies. */
   newPlayers: number;
   newFollowers: number;
   subsAndGifts: number;
-  goal: StreamGoal | null;
-  /** The latest arrivals, newest first. */
+  /** The latest arrivals, newest first (the mock's; the feed sends counts only). */
   recent: Arrival[];
 }
 
@@ -165,6 +148,8 @@ export interface Show {
   court: StreamCourtDay | null;
   /** The open polls this overlay shows — empty when none (the panel sits out). */
   polls: StreamPoll[];
+  /** The goal metrics read for this overlay (D8) — a metric absent here hides its goal panel. */
+  metrics: StreamMetrics;
 }
 
 const EMPTY: Show = {
@@ -184,6 +169,7 @@ const EMPTY: Show = {
   rotation: { pinned: null, skip: [] },
   court: null,
   polls: [],
+  metrics: {},
 };
 
 /** The money is the channel's, so every profile's mock carries it. */
@@ -207,7 +193,6 @@ const MOCK_COMMUNITY: Community = {
   newPlayers: 4,
   newFollowers: 9,
   subsAndGifts: 3,
-  goal: { metric: 'subs', target: 5, reward: null },
   recent: [
     { who: 'Iffy', kind: 'player' },
     { who: 'ironmonger', kind: 'gift', via: 'twitch', count: 2 },
@@ -272,6 +257,8 @@ const MOCK_SAXONBERG: Show = {
     { poll: 3, question: 'Case 7 — uphold, lift, or vary?', jury: true, tally: null },
     { poll: 4, question: 'What should we build next week?', jury: false, tally: 'harbor 4 · mill 2 · bridge 1' },
   ],
+  // A goal is a game row (`when: goal`); the mock runs the built-in table, which has none.
+  metrics: {},
 };
 
 /**
@@ -306,7 +293,6 @@ export function showFromFeed(feed: StreamFeed, profile: ShowProfile): Show | nul
           newPlayers: s.tally.players,
           newFollowers: s.tally.follows,
           subsAndGifts: s.tally.subs,
-          goal: null,
           recent: [],
         }
       : null,
@@ -314,6 +300,7 @@ export function showFromFeed(feed: StreamFeed, profile: ShowProfile): Show | nul
     rotation: s.rotation,
     court: s.court ?? null,
     polls: s.polls ?? [],
+    metrics: s.metrics ?? {},
   };
 }
 

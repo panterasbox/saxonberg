@@ -29,7 +29,7 @@ import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { Mixins } from '../lib/mixin';
 import type { BroadcastLog, BroadcastLogData } from '../lib/livestream/BroadcastLog';
 import type { StandbyReason, StandbyReading } from '../lib/livestream/StandbyReason';
-import type { StreamPanelRow, ProgramListing, FrontShow, FrontEvent, ArrivalDoor, StreamCrawlLine } from '@saxonberg/types';
+import type { StreamPanelRow, ProgramListing, FrontShow, FrontEvent, ArrivalDoor, StreamCrawlLine, StreamMetrics } from '@saxonberg/types';
 import type {
   BroadcastChannels,
   BroadcastHost,
@@ -554,6 +554,18 @@ export class StreamApi {
    */
   static noteArrival(a: ArrivalNote): Promise<void> {
     return logic().noteArrival(a);
+  }
+
+  /**
+   * ⭐ The goal metrics for `playerId`'s overlay (broadcast D8): new
+   * characters whose first-ever arrival came in by the stream's door, this
+   * calendar month in the zone of the host's program calendar (UTC when it
+   * has none) — a count over a key range, never a stored counter. Empty
+   * (every metric absent, so its panel does not show) while the host is not
+   * resident.
+   */
+  static goalMetrics(playerId: string): Promise<StreamMetrics> {
+    return logic().goalMetrics(playerId);
   }
 
   /**

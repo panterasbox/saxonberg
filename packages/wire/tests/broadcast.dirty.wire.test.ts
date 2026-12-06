@@ -34,6 +34,14 @@
  *   arrival half of step 15 (after the restart, a second character of the
  *   welcomed account is welcomed nowhere).
  *   ⚠ Written, NOT run in W2.
+ * - **W3** — the count half of step 8 (the `conversion` goal row is on the
+ *   show; a newcomer by the door moves the goal panel's count and this
+ *   broadcast's tally one higher on the open overlay, and a fresh overlay
+ *   reads the same count) and of step 15 (after the restart the count is the
+ *   documents' — the month's staged twin is two `stream-arrival` rows forced
+ *   before it, one dated last month that never counts and one this month as
+ *   the positive control — and the re-told arrival bumped nothing).
+ *   ⚠ Written, NOT run in W3.
  *
  * ⭐ The drive stands in for Rodney on a REAL overlay socket: it sends the
  * `obs-status` reports Rodney's `ObsLink` would (D3, D4), so the recording
@@ -62,6 +70,7 @@ import {
   expectOk,
   expectRefused,
   restartWorld,
+  forceDocument,
   standIn,
   fundedAccount,
   PLAZA,
@@ -237,6 +246,30 @@ const liveMutes: number[] = [];
 let newcomerHandle = '';
 /** Sessions the W2 steps opened, closed in afterAll. */
 const extras: Session[] = [];
+/** Step 8's goal count after the newcomer — step 15 reads it again after the restart. */
+let goalAfter = -1;
+
+/** The goal count and the tally on the overlay's latest show, or null before the feed has read them. */
+function onOverlay(sock: TokenSocket): { goal: number | null; period: string | null; players: number | null } {
+  const states = sock.heard.filter((e) => e.type === 'stream-state');
+  const state = (states[states.length - 1]?.state ?? {}) as {
+    metrics?: Record<string, { value: number; period: string }>;
+    tally?: { players: number };
+  };
+  const goal = state.metrics?.['stream-arrivals-month'];
+  return { goal: goal?.value ?? null, period: goal?.period ?? null, players: state.tally?.players ?? null };
+}
+
+/** This UTC month's `YYYY-MM` and its first instant — the host's program keeps no calendar, so its month is UTC (D8). */
+function utcMonth(now = Date.now()): { period: string; startMs: number } {
+  const d = new Date(now);
+  const startMs = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+  return { period: `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`, startMs };
+}
+
+/** A `stream-arrival` path no account hashes to — the drive's own rows. */
+const twinPath = (tag: string): string =>
+  `/platform/stream-arrivals/${(tag + RUN).split('').map((c) => c.charCodeAt(0).toString(16)).join('').padEnd(64, '0').slice(0, 64)}`;
 
 /** Report OBS as recording and streaming, from the two starts. */
 function reportRecording(): void {
@@ -284,7 +317,7 @@ afterAll(async () => {
   founder?.close();
 });
 
-suite('broadcast — the blocking drive (W1: the log; W2: the crawl)', () => {
+suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goal)', () => {
   it('step 1 — `rodney start in 1m`, then `rodney live`: Starting Soon, then chapter 1 named for the first item', async () => {
     expectOk(await host.cmd('rodney agenda the week, glass, paper'));
     expectOk(await host.cmd('rodney segment the glass trade'));
@@ -484,6 +517,48 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl)', () => {
     newcomer.close();
   }, 120_000);
 
+  it('step 8, the count half — the newcomer moves the conversion goal panel one higher, and this broadcast\'s tally', async () => {
+    // Step 8's welcome half ran first: its newcomer is in the count already.
+    expect(newcomerHandle, 'the welcome half ran').not.toBe('');
+    const panels = (feed.heard.filter((e) => e.type === 'stream-state').pop()?.state as { panels?: Array<{ key: string; when: string; metric?: string; target?: number }> }).panels ?? [];
+    expect(panels.find((p) => p.key === 'conversion'), JSON.stringify(panels)).toMatchObject({ when: 'goal', metric: 'stream-arrivals-month', target: 25 });
+    // The push the arrival caused reached the overlay that was open: the goal and the tally.
+    await until('the goal and the tally on the open overlay', async () => onOverlay(feed).goal !== null && onOverlay(feed).players !== null);
+    const now = onOverlay(feed);
+    expect(now.period).toBe(utcMonth().period);
+    expect(now.players, 'the newcomer is on this broadcast\'s tally').toBeGreaterThanOrEqual(1);
+
+    // ⭐ One higher, by construction: a second newcomer by the door, the count before and after.
+    const before = now.goal!;
+    const playersBefore = now.players!;
+    const name = `Plover${Date.now().toString(36).slice(-4).replace(/[^a-z]/g, '')}x`;
+    const another = await Session.embody(uniqueHandle('bc-new2'), { name }, { from: 'stream' });
+    extras.push(another);
+    await until('the goal and the tally one higher', async () => {
+      const latest = onOverlay(feed);
+      return latest.goal === before + 1 && latest.players === playersBefore + 1;
+    }, 30_000);
+    const fresh = await TokenSocket.open('broadcast', overlayToken);
+    try {
+      await until('a fresh overlay\'s goal', async () => onOverlay(fresh).goal !== null);
+      expect(onOverlay(fresh).goal).toBe(before + 1);
+    } finally {
+      fresh.close();
+    }
+    another.close();
+    goalAfter = before + 1;
+
+    // ⭐ The month's twin (step 15, staged): two filed arrivals the drive writes
+    // itself — one dated LAST month (never counted) and one this month (the
+    // positive control that the key range reads a forced row). Written before
+    // the restart, so the count after it is read from the documents alone.
+    const { startMs } = utcMonth();
+    const lastMonth = startMs - 3_600_000;
+    const thisMonth = Math.max(startMs, Date.now() - 60_000);
+    await forceDocument(twinPath('last'), 'stream-arrival', { at: lastMonth, door: 'stream', streamAt: lastMonth });
+    await forceDocument(twinPath('this'), 'stream-arrival', { at: thisMonth, door: 'stream', streamAt: thisMonth });
+  }, 180_000);
+
   it('step 10 — an own line, a preset, then `--clear`: each on, then off, the crawl; an unknown preset is refused with the list; off air a line waits', async () => {
     const own = 'Free pizza in the lounge';
     expect(await said(host, `rodney ticker ${own}`)).toBe('On the crawl every pass until you clear it or the broadcast ends.');
@@ -586,6 +661,21 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl)', () => {
     expect(listing, listing).not.toMatch(welcome);
     second.close();
   }, 180_000);
+
+  it('step 15, the count half (staged) — after the restart the goal panel shows the same count; last month\'s arrival and the re-told one count nothing', async () => {
+    expect(goalAfter, 'step 8\'s count half ran').toBeGreaterThanOrEqual(1);
+    // The restart emptied every cache: this reading is the documents' — the
+    // real newcomers, plus this month's forced twin, and NOT last month's.
+    // A fresh overlay after the arrival half: the re-told arrival bumped nothing.
+    const fresh = await TokenSocket.open('broadcast', overlayToken);
+    try {
+      await until('the goal after the restart', async () => onOverlay(fresh).goal !== null);
+      expect(onOverlay(fresh)).toMatchObject({ goal: goalAfter + 1, period: utcMonth().period });
+    } finally {
+      fresh.close();
+    }
+    expect(onOverlay(feed).goal, 'the overlay open through the arrival half never moved').toBe(goalAfter + 1);
+  }, 120_000);
 
   it('step 16 (short) — `rodney end`: the log closes; `rodney log --last` reads it, and so does the clip tooling', async () => {
     const mark = feed.heard.length;

@@ -21,12 +21,16 @@ import { User } from '../../../../lib/identity/User';
 import { GoogleProfile } from '../../../../lib/identity/GoogleProfile';
 import { TwitchProfile } from '../../../../lib/identity/TwitchProfile';
 import { KickProfile } from '../../../../lib/identity/KickProfile';
+import { PlayerApi } from '../../../../api/player';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
 import { findDocuments } from '../../../../lib/document/__tests__/document-query';
 
 let store: Map<string, Record<string, unknown>>;
 let offered: Array<{ key: string; source: string; text: string }>;
 let counted: number;
+let republished: number;
+/** The host's show zone. ⚠ The goal cache is the process's, keyed by zone and month: each test reads its own zone. */
+let showZone: string;
 let users: Record<string, { googleProfileId?: string; twitchProfileId?: string; kickProfileId?: string }>;
 
 const arrivals = () => [...store.values()].filter((d) => d.kind === 'stream-arrival');
@@ -36,9 +40,13 @@ beforeEach(() => {
   store = new Map();
   offered = [];
   counted = 0;
+  republished = 0;
+  showZone = 'America/Los_Angeles';
   users = {
     u1: { googleProfileId: 'g1' },
     u2: { googleProfileId: 'g1', twitchProfileId: 't1' },
+    u3: { googleProfileId: 'g3', twitchProfileId: 't3' },
+    u4: { googleProfileId: 'g4' },
   };
   const pm = PersistenceManager.get();
   vi.spyOn(pm, 'isConnected').mockReturnValue(true);
@@ -65,8 +73,14 @@ beforeEach(() => {
     countForBroadcast: (_what: string, n: number) => {
       counted += n;
     },
+    getStreamProgram: () => '/platform/programs/the-show',
+    getBroadcastZone: () => showZone,
+    republishShow: () => {
+      republished += 1;
+    },
   };
   vi.spyOn(SocialApi, 'online').mockReturnValue([host] as never);
+  vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) => (pid === 'host' ? host : undefined) as never);
   vi.spyOn(MixinApi, 'isBroadcastHost').mockReturnValue(true);
   vi.spyOn(MixinApi, 'isBroadcastRecorder').mockReturnValue(true);
 });
@@ -113,6 +127,53 @@ describe('StreamApi.noteArrival', () => {
     expect(arrivals()).toHaveLength(0);
     expect(offered).toHaveLength(0);
     expect(counted).toBe(0);
+  });
+});
+
+describe('StreamApi.goalMetrics (broadcast D8)', () => {
+  const NOW = Date.UTC(2026, 11, 10, 12, 0);
+  const month = (value: number) => ({ 'stream-arrivals-month': { value, period: '2026-12' } });
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('⭐ counts characters that came in by the door this month — one per account, never a doorless arrival', async () => {
+    showZone = 'Asia/Tokyo';
+    // u3 holds two identities: two documents, one character.
+    await StreamApi.noteArrival({ playerId: 'p3', userId: 'u3', name: 'Bea', door: 'stream' });
+    await StreamApi.noteArrival({ playerId: 'p4', userId: 'u4', name: 'Cal', door: null });
+    expect(arrivals()).toHaveLength(3);
+    expect(await StreamApi.goalMetrics('host')).toEqual(month(1));
+  });
+
+  it("is the show's own month: last month's arrival stays and is not counted; a new one bumps the cache and re-publishes", async () => {
+    // 30 November, 23:00 in Los Angeles — already 1 December in UTC, still November for this show.
+    const lastMonth = Date.UTC(2026, 11, 1, 7, 0);
+    store.set('old', {
+      _id: 'old',
+      path: `/platform/stream-arrivals/${'a'.repeat(64)}`,
+      kind: 'stream-arrival',
+      data: { at: lastMonth, door: 'stream', streamAt: lastMonth },
+      keys: { streamAt: lastMonth },
+    });
+    expect(await StreamApi.goalMetrics('host')).toEqual(month(0));
+    await StreamApi.noteArrival({ playerId: 'p1', userId: 'u1', name: 'Iffy', door: 'stream' });
+    expect(republished).toBe(1);
+    const find = vi.mocked(PersistenceManager.get().find);
+    find.mockClear();
+    expect(await StreamApi.goalMetrics('host')).toEqual(month(1));
+    expect(find, 'the bumped count is the cache, not a re-read').not.toHaveBeenCalled();
+  });
+
+  it('a doorless arrival neither bumps nor re-publishes; a host not resident reads nothing', async () => {
+    await StreamApi.noteArrival({ playerId: 'p4', userId: 'u4', name: 'Cal', door: null });
+    expect(republished).toBe(0);
+    expect(await StreamApi.goalMetrics('elsewhere')).toEqual({});
   });
 });
 

@@ -44,6 +44,8 @@ import type { ActRefusal } from '../craft/ActPlan';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
 import { StreamApi } from '../../api/stream';
+import { EventApi } from '../../api/event';
+import { Events } from '../events';
 import { BroadcastLog, type SignalReading } from './BroadcastLog';
 import type { BroadcastHost, BroadcastRefusal, BroadcastResult } from './Broadcast';
 
@@ -283,12 +285,18 @@ export function BroadcastRecordMixin<
       return (await this.openLog()) ?? (await this.readLog());
     }
 
-    /** Count `n` more new players, follows or subs for this broadcast. */
+    /**
+     * Count `n` more new players, follows or subs for this broadcast — and
+     * re-emit the show, so the community panel on this streamer's overlay
+     * reads the new tally (the feed routes by `playerId`).
+     */
     public countForBroadcast(what: keyof StreamTally, n: number): void {
       const log = this.recordLog;
       if (!log || !log.isOpen() || !(n > 0)) return;
       log.count(what, n);
       this.fileQuietly();
+      const playerId = (this as unknown as Stuff).getPlayerId();
+      if (playerId) EventApi.emit(Events.StreamShowChanged, { playerId, show: this.show() });
     }
 
     /** The zone the program's calendar tells its show in, else UTC. */

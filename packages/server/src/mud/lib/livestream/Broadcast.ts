@@ -72,12 +72,14 @@ import { SecurityPolicies } from '../security/SecurityPolicies';
 
 /**
  * ⭐ Who may re-publish a host's show for its overlay facts: the logics
- * whose facts sit beside the show — the court (Court Day) and the votes (a
- * host's poll). Nobody else pokes a host's feed (P17).
+ * whose facts sit beside the show — the court (Court Day), the votes (a
+ * host's poll) and the stream's own logic (the goal metrics, broadcast D8).
+ * Nobody else pokes a host's feed (P17).
  */
 const FromOverlayFacts = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/api/CourtLogic#CourtLogic'),
   SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#VoteLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic'),
 );
 
 /** The chat services a streamer's channels can name. */
@@ -495,11 +497,12 @@ export function BroadcastMixin<
 
     /**
      * ⭐ What this host's overlay shows BESIDE the show moved — a poll this
-     * host asked, or the court this host holds (court D11, G5) — so the show
+     * host asked, the court this host holds (court D11, G5), or a goal's
+     * count (broadcast D8) — so the show
      * is re-emitted, unchanged, flagged for the feed to re-read those facts
      * for this host alone. The local notice in place of a global poke (P17):
      * the poll and the court tell the body whose overlay shows them.
-     * Called only by `CourtLogic` and `VoteLogic`.
+     * Called only by `CourtLogic`, `VoteLogic` and `StreamLogic` (a goal moved).
      */
     @CallSecurity(FromOverlayFacts)
     public republishShow(): void {

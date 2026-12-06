@@ -41,7 +41,7 @@ import { VoteApi } from '../../mud/api/vote';
 import { CompactApi } from '../../mud/api/compact';
 import { CourtLogic } from '../../mud/platform/idea/api/CourtLogic';
 import { VoteLogic } from '../../mud/platform/idea/api/VoteLogic';
-import type { Envelope, RelaySpeaker, StreamCourtDay, StreamPoll, StreamShowCore } from '@saxonberg/types';
+import type { Envelope, RelaySpeaker, StreamCourtDay, StreamMetrics, StreamPoll, StreamShowCore } from '@saxonberg/types';
 
 async function makeRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
@@ -93,6 +93,7 @@ describe('BroadcastFeed — one feed per streamer', () => {
   let courtDay: StreamCourtDay | null;
   let onAir: Record<string, StreamPoll[]>;
   let jury: Set<string>;
+  let goals: Record<string, StreamMetrics>;
   let overlaySpy: MockInstance<typeof StreamApi.setOverlayReading>;
   const channels: Record<string, Record<string, string>> = {};
   const resident: Record<string, StreamShowCore> = {};
@@ -127,6 +128,8 @@ describe('BroadcastFeed — one feed per streamer', () => {
     jury = new Set();
     vi.spyOn(CourtApi, 'courtDay').mockImplementation(async (pid) => (jury.has(pid) ? courtDay : null));
     vi.spyOn(VoteApi, 'onAir').mockImplementation(async (pid) => onAir[pid] ?? []);
+    goals = {};
+    vi.spyOn(StreamApi, 'goalMetrics').mockImplementation(async (pid) => goals[pid] ?? {});
     vi.spyOn(CompactApi, 'inJuryPool').mockImplementation(async (body) => jury.has((body as unknown as { pid: string }).pid));
     vi.mocked(PlayerApi.findAvatarByPlayerId).mockImplementation((pid: string) =>
       resident[pid] ? ({ pid, show: () => resident[pid] } as never) : undefined,
@@ -351,6 +354,22 @@ describe('BroadcastFeed — one feed per streamer', () => {
     await flush();
     expect(VoteApi.onAir).not.toHaveBeenCalled();
     expect(CourtApi.courtDay).not.toHaveBeenCalled();
+  });
+
+  it('⭐ D8: the goal metrics ride the show once read — absent until then, re-read when the host re-publishes', async () => {
+    resident.pa = show('live');
+    resident.pb = show('live');
+    const feed = BroadcastFeed.get();
+    await feed.addConnection('a1', 'pa');
+    expect(lastState('a1')).not.toHaveProperty('metrics.stream-arrivals-month');
+    goals.pb = { 'stream-arrivals-month': { value: 12, period: '2026-12' } };
+    await feed.addConnection('b1', 'pb');
+    expect(lastState('b1')?.metrics).toEqual({ 'stream-arrivals-month': { value: 12, period: '2026-12' } });
+    // A new arrival by the door: the stream logic re-publishes each host; the feed re-reads that host's month.
+    goals.pb = { 'stream-arrivals-month': { value: 13, period: '2026-12' } };
+    republish('pb');
+    await flush();
+    expect(lastState('b1')?.metrics?.['stream-arrivals-month']?.value).toBe(13);
   });
 
   it('remembers control sockets apart from overlays and echoes their results', () => {

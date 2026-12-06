@@ -16,8 +16,9 @@
  * What crosses is an ALLOWLIST: the streamer's own `BroadcastMixin.show()`
  * plus the world facts this feed adds — the player count, the build stamp,
  * the panel rows, and — read per streamer — the court's contested cases
- * (Court Day, on the overlay of a host who holds the court) and the polls
- * this overlay shows (court D11, G5). Nothing of another player, no frame,
+ * (Court Day, on the overlay of a host who holds the court), the polls
+ * this overlay shows (court D11, G5) and the goal metrics in the host's
+ * own month (broadcast D8). Nothing of another player, no frame,
  * no card. The crawl is not pushed: each overlay asks for its next pass
  * (`crawl-next`, broadcast D6) and the pass goes to that socket alone.
  *
@@ -37,6 +38,7 @@ import type {
   StreamCrawlLine,
   StreamCourtDay,
   StreamPoll,
+  StreamMetrics,
   ControlResultEnvelope,
   ReactionDeltaEnvelope,
   RelayChatEnvelope,
@@ -87,6 +89,13 @@ export class BroadcastFeed {
 
   /** The open polls each streamer's overlay shows (`VoteApi.onAir`, G5). */
   private polls: Map<string, StreamPoll[]> = new Map();
+
+  /**
+   * The goal metrics each streamer's overlay shows (`StreamApi.goalMetrics`,
+   * broadcast D8) — absent until read, and a metric absent from the reading
+   * hides its panel.
+   */
+  private metrics: Map<string, StreamMetrics> = new Map();
 
   /** Each streamer's last show — re-sent when a world fact moves. */
   private lastShow: Map<string, StreamShowCore> = new Map();
@@ -142,20 +151,24 @@ export class BroadcastFeed {
     if (show) this.pushShowTo(socketId, show);
     // This streamer's Court Day and polls are read beside the panel rows
     // (court D11): pulled at connect, re-pulled when the host re-publishes.
-    const [panels, court, polls] = await Promise.all([
+    // The goal metrics too (broadcast D8), in the host's own month.
+    const [panels, court, polls, metrics] = await Promise.all([
       StreamApi.lowerThirdPanels(),
       CourtApi.courtDay(playerId),
       VoteApi.onAir(playerId),
+      StreamApi.goalMetrics(playerId),
     ]);
     if (!this.connections.has(socketId)) return;
     const moved =
       JSON.stringify(panels) !== JSON.stringify(this.knownPanels) ||
       JSON.stringify(court) !== JSON.stringify(this.court.get(playerId) ?? null) ||
-      JSON.stringify(polls) !== JSON.stringify(this.polls.get(playerId) ?? []);
+      JSON.stringify(polls) !== JSON.stringify(this.polls.get(playerId) ?? []) ||
+      JSON.stringify(metrics) !== JSON.stringify(this.metrics.get(playerId) ?? {});
     this.knownPanels = panels;
     this.panelsBySocket.set(socketId, panels);
     this.court.set(playerId, court);
     this.polls.set(playerId, polls);
+    this.metrics.set(playerId, metrics);
     const latest = this.residentShow(playerId);
     if (moved && latest) this.pushShowTo(socketId, latest);
   }
@@ -231,6 +244,7 @@ export class BroadcastFeed {
       this.lastShow.delete(playerId);
       this.court.delete(playerId);
       this.polls.delete(playerId);
+      this.metrics.delete(playerId);
       void StreamApi.setOverlayReading(playerId, false);
     }
   }
@@ -265,6 +279,10 @@ export class BroadcastFeed {
         if (show) this.lastShow.set(playerId, show);
         // Their own channels (and their YouTube login) are readable now.
         void StreamApi.refreshOverlayReading(playerId);
+        // …and their month: the goal is read only while the host is resident.
+        void this.refreshFacts(playerId).catch((err: unknown) => {
+          console.error('BroadcastFeed: the overlay facts could not be read at login', err);
+        });
       }
       this.repushAll();
     });
@@ -341,16 +359,22 @@ export class BroadcastFeed {
     return out;
   }
 
-  /** Re-read one streamer's Court Day and polls; re-push their overlays when either moved. */
+  /** Re-read one streamer's Court Day, polls and goal metrics; re-push their overlays when any moved. */
   private async refreshFacts(playerId: string): Promise<void> {
-    const [court, polls] = await Promise.all([CourtApi.courtDay(playerId), VoteApi.onAir(playerId)]);
+    const [court, polls, metrics] = await Promise.all([
+      CourtApi.courtDay(playerId),
+      VoteApi.onAir(playerId),
+      StreamApi.goalMetrics(playerId),
+    ]);
     if (!this.hasSocketsFor(playerId)) return;
     const moved =
       JSON.stringify(court) !== JSON.stringify(this.court.get(playerId) ?? null) ||
-      JSON.stringify(polls) !== JSON.stringify(this.polls.get(playerId) ?? []);
+      JSON.stringify(polls) !== JSON.stringify(this.polls.get(playerId) ?? []) ||
+      JSON.stringify(metrics) !== JSON.stringify(this.metrics.get(playerId) ?? {});
     if (!moved) return;
     this.court.set(playerId, court);
     this.polls.set(playerId, polls);
+    this.metrics.set(playerId, metrics);
     this.repushResident(playerId);
   }
 
@@ -388,6 +412,9 @@ export class BroadcastFeed {
       court: this.court.get(this.connections.get(socketId) ?? '') ?? null,
       polls: this.polls.get(this.connections.get(socketId) ?? '') ?? [],
     };
+    // A metric not yet read is absent (D8): the field rides only once read.
+    const metrics = this.metrics.get(this.connections.get(socketId) ?? '');
+    if (metrics) state.metrics = metrics;
     const envelope: Omit<StreamStateEnvelope, 'frameId'> = { type: 'stream-state', state };
     this.send(socketId, envelope);
   }

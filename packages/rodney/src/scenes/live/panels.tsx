@@ -11,7 +11,7 @@ import useGitLab, { GITLAB_PROJECT } from '../../hooks/useGitLab';
 import { palette } from '../../tokens/palette';
 import { FACE_STACKS } from '../../tokens/faces';
 import type { ShowProfile } from '../../show/profiles';
-import type { StreamCourtDay, StreamPanelWhen, StreamPoll } from '../../show/wire';
+import type { StreamCourtDay, StreamMetric, StreamPanelRow, StreamPanelWhen, StreamPoll } from '../../show/wire';
 
 /** Where people join — the live public host (docs/deployment.md). */
 export const JOIN_URL = 'https://mud.panterasbox.com';
@@ -621,10 +621,10 @@ const SOCIAL = CHANNEL.platforms.filter((p) => p.service !== 'gitlab') as unknow
 }[];
 
 /**
- * The community — people joining, never money: tonight's goal and the
- * segment it unlocks, the latest arrivals (⭐ new Saxonberg players among
- * them, by character name) with tonight's tallies, and where to find the
- * channel in one column.
+ * The community — people joining, never money: this broadcast's tally of
+ * new players, follows and subs, the latest arrivals (⭐ new Saxonberg
+ * players among them, by character name) and where to find the channel in
+ * one column. A goal is not here: it is a goal panel of its own (D8).
  */
 function CommunityPanel({ community }: { community: Community }) {
   const label = {
@@ -635,80 +635,13 @@ function CommunityPanel({ community }: { community: Community }) {
     textTransform: 'uppercase',
     color: palette.text.dim,
   } as const;
-  const goal = community.goal;
-  const current = goal
-    ? goal.metric === 'subs'
-      ? community.subsAndGifts
-      : community.newFollowers
-    : 0;
-  const reached = goal !== null && current >= goal.target;
   return (
     <div style={{ display: 'flex', alignItems: 'center', height: '100%', gap: 48 }}>
-      {goal && (
-        <div style={{ flex: '0 0 520px' }}>
-          <div style={label}>Tonight&rsquo;s goal</div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginTop: 4 }}>
-            <span
-              style={{
-                fontFamily: FACE_STACKS.display,
-                fontWeight: 500,
-                fontSize: 48,
-                lineHeight: 1,
-                color: palette.text.fg,
-                fontVariantNumeric: 'lining-nums',
-              }}
-            >
-              {Math.min(current, goal.target)} / {goal.target}
-            </span>
-            <span style={{ fontFamily: FACE_STACKS.chrome, fontSize: 26, color: palette.text.dim }}>
-              {goal.metric === 'subs' ? 'new subs' : 'new followers'}
-            </span>
-          </div>
-          <div
-            style={{
-              position: 'relative',
-              height: 12,
-              marginTop: 10,
-              background: palette.bg.sunken,
-              border: `1px solid ${palette.line}`,
-            }}
-          >
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                width: `${Math.min(1, current / goal.target) * 100}%`,
-                background: palette.accent,
-                transition: 'width 1.2s ease-out',
-              }}
-            />
-          </div>
-          {(reached || goal.reward) && (
-            <div
-              style={{
-                fontFamily: FACE_STACKS.chrome,
-                fontSize: 21,
-                color: reached ? palette.accent : palette.text.dim,
-                fontWeight: reached ? 600 : 400,
-                marginTop: 8,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {reached
-                ? goal.reward
-                  ? `Goal reached — we end with ${goal.reward}!`
-                  : 'Goal reached — thank you!'
-                : `Hit it and we end with ${goal.reward}`}
-            </div>
-          )}
-        </div>
-      )}
-
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
           <span style={label}>Latest</span>
           <span style={{ fontFamily: FACE_STACKS.chrome, fontSize: 18, color: palette.text.mute }}>
-            tonight +{community.newPlayers} players · +{community.newFollowers} followers
+            tonight +{community.newPlayers} players · +{community.newFollowers} followers · +{community.subsAndGifts} subs
           </span>
         </div>
         {community.recent.slice(0, 3).map((a, i) => (
@@ -1109,22 +1042,84 @@ function PollPanel({ polls }: { polls: StreamPoll[] }) {
   );
 }
 
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/** A metric's period (`YYYY-MM`) as its month's name; the period itself when it is not one. */
+function monthOf(period: string): string {
+  const m = /^\d{4}-(\d{2})$/.exec(period);
+  return (m && MONTHS[Number(m[1]) - 1]) || period;
+}
+
 /**
- * The `when` vocabulary a game row names, evaluated against the show —
- * a closed table, mirroring the server's `STREAM_PANEL_WHENS`.
+ * ⭐ A goal (broadcast D8) — paired by its `when`, not its key, so a second
+ * goal is a pack row and nothing else. *"New characters from the stream —
+ * December: 12 of 25"*, with a bar: the row's title and target, the
+ * metric's value and month as the feed read them.
  */
-export const WHEN: Readonly<Record<StreamPanelWhen, (show: Show) => boolean>> = {
+export function GoalPanel({ title, target, metric }: { title: string; target: number; metric: StreamMetric }) {
+  const share = target > 0 ? Math.min(1, metric.value / target) : 0;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%' }}>
+      <div
+        style={{
+          fontFamily: FACE_STACKS.display,
+          fontWeight: 500,
+          fontSize: 40,
+          lineHeight: 1.1,
+          color: palette.text.fg,
+          fontVariantNumeric: 'lining-nums',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {title} — {monthOf(metric.period)}: {metric.value} of {target}
+      </div>
+      <div
+        style={{
+          position: 'relative',
+          height: 12,
+          marginTop: 14,
+          background: palette.bg.sunken,
+          border: `1px solid ${palette.line}`,
+        }}
+      >
+        <div
+          data-goal-bar
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: `${share * 100}%`,
+            background: palette.accent,
+            transition: 'width 1.2s ease-out',
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The `when` vocabulary a game row names, evaluated against the show (and,
+ * for a goal, the row's own metric) — a closed table, mirroring the
+ * server's `STREAM_PANEL_WHENS`.
+ */
+export const WHEN: Readonly<Record<StreamPanelWhen, (show: Show, row?: StreamPanelRow) => boolean>> = {
   always: () => true,
   world: (show) => show.world !== null,
   money: (show) => show.money !== null,
-  community: (show) => show.community !== null,
+  // Hidden until there is someone: a tally of nobody takes no turn.
+  community: (show) =>
+    show.community !== null &&
+    (show.community.newPlayers + show.community.newFollowers + show.community.subsAndGifts > 0 ||
+      show.community.recent.length > 0),
   wiki: (show) => show.wikiOfDay !== null,
   client: (show) => show.client !== null,
   court: (show) => show.court !== null,
   poll: (show) => show.polls.length > 0,
-  // ⚠ Broadcast W0 added `goal` to the vocabulary; its metric reaches the
-  // show and its panel renders in W3. No goal row ships before then.
-  goal: () => false,
+  // A goal shows once the feed has read its metric (D8) — not before.
+  goal: (show, row) => row?.metric !== undefined && row.target !== undefined && show.metrics[row.metric] !== undefined,
 };
 
 /** A game row with no bespoke renderer: its title and body. */
@@ -1144,14 +1139,24 @@ export function rowsFor(show: Show, profile: ShowProfile): PanelRow[] {
   const rows: PanelRow[] = show.panels
     ? show.panels.map((r) => {
         const own = bespoke.get(r.key);
+        const when = WHEN[r.when];
         return {
           key: r.key,
           weight: r.weight,
           seconds: r.seconds,
-          when: WHEN[r.when] ?? (() => false),
-          render: own
-            ? own.render
-            : () => <GenericPanel title={r.title} body={r.body} />,
+          when: when ? (s: Show) => when(s, r) : () => false,
+          // ⭐ A goal renders by its `when`, never its key (D8).
+          render:
+            r.when === 'goal'
+              ? (s: Show) => {
+                  const metric = r.metric ? s.metrics[r.metric] : undefined;
+                  return metric && r.target !== undefined ? (
+                    <GoalPanel title={r.title ?? ''} target={r.target} metric={metric} />
+                  ) : null;
+                }
+              : own
+                ? own.render
+                : () => <GenericPanel title={r.title} body={r.body} />,
         };
       })
     : PANELS.filter((p) => profile.panels.includes(p.key));

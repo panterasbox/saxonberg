@@ -51,7 +51,8 @@ import { BroadcastLog, type BroadcastLogData, type SignalReading } from '../../.
 import { SignalWatch } from '../../../lib/livestream/SignalWatch';
 import { ReactionScopeDeltaEvent, type ReactionScopeDeltaPayload } from '../../../lib/events/ReactionScopeDeltaEvent';
 import type { StandbyReading } from '../../../lib/livestream/StandbyReason';
-import type { StreamPanelRow, ProgramListing, FrontShow, FrontEvent } from '@saxonberg/types';
+import type { StreamPanelRow, ProgramListing, FrontShow, FrontEvent, StreamMetrics } from '@saxonberg/types';
+import { WallTime } from '../../../lib/time/WallTime';
 import { BROADCAST_TOKEN_SCOPES, BROADCAST_SERVICES } from '../../../lib/livestream/Broadcast';
 import type {
   BroadcastChannels,
@@ -458,13 +459,55 @@ export class StreamLogic extends ApiLogic {
       if (doc && doc.getKind() === STREAM_ARRIVAL_KIND) return;
     }
     const at = Date.now();
-    const data: Record<string, unknown> = a.door ? { at, door: a.door, streamAt: at } : { at };
-    for (const key of keys) await DocumentApi.saveStreamRecord(STREAM_ARRIVAL_KIND, key, data);
+    // ⭐ The goal counts CHARACTERS (one per account), so only the first
+    // identity's document carries `streamAt` — every identity still finds
+    // the arrival by exact path, but the month's key range sees it once.
+    for (const [i, key] of keys.entries()) {
+      const data: Record<string, unknown> = a.door
+        ? { at, door: a.door, ...(i === 0 ? { streamAt: at } : {}) }
+        : { at };
+      await DocumentApi.saveStreamRecord(STREAM_ARRIVAL_KIND, key, data);
+    }
     const text = await wordLine('ticker-welcome', { name: a.name, ...(a.door ? { stream: a.door } : {}) });
     for (const host of onAirHosts()) {
       if (text !== null) host.offerCrawlLine({ key: `arrival:${a.playerId}`, source: 'arrivals', text }, at);
       if (MixinApi.isBroadcastRecorder(host)) host.countForBroadcast('players', 1);
     }
+    if (a.door) {
+      // The goal moved (D8, D23 — only an arrival by the door counts): the
+      // cached months it falls in count one more, and each resident host
+      // with a program re-publishes so its overlay re-reads its metrics.
+      bumpGoalCounts(at);
+      for (const host of programHosts()) host.republishShow();
+    }
+  }
+
+  /**
+   * ⭐ See {@link StreamApi.goalMetrics} (broadcast D8): the month is the
+   * show's own — the host's program calendar zone, else UTC — and the
+   * count is a key range over `streamAt`, cached per zone and month and
+   * bumped by {@link noteArrival}. Nothing resets: last month's rows stay.
+   */
+  @CallSecurity(StreamApiCallers)
+  public async goalMetrics(playerId: string): Promise<StreamMetrics> {
+    const host = residentHost(playerId);
+    if (!host) return {};
+    const zone = MixinApi.isBroadcastRecorder(host) ? host.getBroadcastZone() : 'UTC';
+    const month = monthIn(Date.now(), zone);
+    const key = `${month.zone}|${month.period}`;
+    const cached = goalCounts.get(key);
+    if (cached && cached.value !== null) {
+      return { 'stream-arrivals-month': { value: cached.value, period: month.period } };
+    }
+    const entry: GoalCount = { startMs: month.startMs, endMs: month.endMs, value: null };
+    goalCounts.set(key, entry);
+    const docs = await DocumentApi.findByKey(STREAM_ARRIVAL_KIND, 'streamAt', {
+      min: month.startMs,
+      below: month.endMs,
+    });
+    // A bump while this read ran dropped the entry: the next read recounts.
+    if (goalCounts.get(key) === entry) entry.value = docs.length;
+    return { 'stream-arrivals-month': { value: docs.length, period: month.period } };
   }
 
   /**
@@ -1832,6 +1875,54 @@ async function wordFollows(names: string[], place: string | null): Promise<strin
 function residentHost(playerId: string): (Stuff & BroadcastHost) | null {
   const avatar = PlayerApi.findAvatarByPlayerId(playerId);
   return avatar && MixinApi.isBroadcastHost(avatar) ? avatar : null;
+}
+
+/**
+ * Every resident host running a program — whose overlay may show a goal
+ * (an overlay can be open before the broadcast is).
+ */
+function programHosts(): Array<Stuff & BroadcastHost> {
+  const hosts: Array<Stuff & BroadcastHost> = [];
+  for (const avatar of SocialApi.online()) {
+    if (MixinApi.isBroadcastHost(avatar) && avatar.getStreamProgram() !== null) hosts.push(avatar);
+  }
+  return hosts;
+}
+
+/** A goal month's count, cached (D8). `value` is null while its first read runs. */
+interface GoalCount {
+  startMs: number;
+  endMs: number;
+  value: number | null;
+}
+
+/** The goal counts read so far, by `<zone>|<YYYY-MM>` — the process's; a restart recounts. */
+const goalCounts = new Map<string, GoalCount>();
+
+/**
+ * A new arrival by the door at `at`: every cached month it falls in counts
+ * one more; one still being read is dropped (the next read recounts, so the
+ * arrival is never counted twice); months already over are forgotten.
+ */
+function bumpGoalCounts(at: number): void {
+  for (const [key, entry] of goalCounts) {
+    if (entry.endMs <= at || entry.value === null) {
+      if (entry.endMs <= at || at >= entry.startMs) goalCounts.delete(key);
+    } else if (at >= entry.startMs) {
+      entry.value += 1;
+    }
+  }
+}
+
+/** The calendar month `nowMs` falls in, in `zone`; a zone `Intl` refuses is told as UTC, with a warning. */
+function monthIn(nowMs: number, zone: string): { zone: string; period: string; startMs: number; endMs: number } {
+  try {
+    return { zone, ...new WallTime('', '', zone).monthAt(nowMs) };
+  } catch (err) {
+    // @quiet a zone the calendar accepted but this ICU refuses: warned, and the month is told in UTC
+    console.warn(`StreamApi.goalMetrics: zone '${zone}' is unknown — counting the UTC month (${String(err)})`);
+    return { zone: 'UTC', ...new WallTime('', '', 'UTC').monthAt(nowMs) };
+  }
 }
 
 /** Every resident host with a broadcast up — whose crawls an event line is offered to. */
