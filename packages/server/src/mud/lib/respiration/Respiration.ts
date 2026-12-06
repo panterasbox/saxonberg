@@ -58,6 +58,8 @@ import type { CommandContributions } from '../../api/command';
 import type { RespirationCause } from './RespirationDrain';
 import { RespirationDrain, RespirationRecovery, RespirationTread } from './RespirationDrain';
 import { MaterialApi } from '../../api/material';
+import { LocomotionApi } from '../../api/locomotion';
+import { DocumentNotResidentError } from '../errors';
 
 /**
  * Every respiration dial as a module const-object (the
@@ -1477,15 +1479,20 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
       return [...this._gasLoad];
     }
 
-    /** Warm the swimming and diving bands the hot ticks read. */
+    /**
+     * Warm the swimming and diving bands the hot ticks read — the body's
+     * own physics, read as the world whoever's act it lands in (D87).
+     */
     private async warmWaterBands(): Promise<void> {
       const self = this as unknown as Stuff;
-      if (!MixinApi.isAdvancing(self)) return;
       try {
-        this._swimBand = await self.competenceBandFor('swimming');
-        this._diveBand = await self.competenceBandFor('diving');
-      } catch {
-        /* the floor */
+        this._swimBand = await LocomotionApi.waterBand(self, 'swimming');
+        this._diveBand = await LocomotionApi.waterBand(self, 'diving');
+      } catch (err) {
+        // A cold discipline dictionary (documents D11 — loaded by a body's
+        // first conferral, never booted) leaves the bands at the floor;
+        // anything else — a refusal above all — is a defect, and throws.
+        if (!(err instanceof DocumentNotResidentError)) throw err;
       }
     }
 

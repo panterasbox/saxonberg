@@ -1009,6 +1009,20 @@ circle). No other party's book is opened; the rule is not weakened.
 `<public|contacts|private|list:<name>>` where the moderation rows escape `&lt;…&gt;`; the drive asserts only up to
 *"Set one with: privacy"* and the walk will show whether the footer renders.
 
+**D87 — A body's own water bands are read as the world** (test:near, Risk 1). `Respiration.warmWaterBands` read its
+own `swimming`/`diving` band with whoever was acting, so a private player warmed inside someone else's act (led,
+pushed, a tick a stranger's command started) was refused and its catch floored the band to *untrained* — privacy
+changing physics. It now asks `LocomotionApi.waterBand(body, discipline)`, gated `FromMixin(Respiration)` + *the body
+named is the caller*, which elevates inside `LocomotionLogic` (`lint:world-reads` 10 → 11, audit in the gate). The
+catch now floors only a cold discipline dictionary and rethrows the rest. The census's `Login:573/595/617` reads are
+**not** affected: the roster is presented only from `Login.enter`, at connect, inside the `system: 'connection'` root —
+the client's return to the roster is a reconnect (`AccountMenu` → `reconnectNow`).
+
+**D88 — `privacy-list` pads without Liquid locals** (test:near). The row's `{% assign n %}` named a fact the row did
+not declare, so `ReasonCatalogue.parse` refused it and **the platform pack failed to read** — every pack after it then
+failed its reconcile (`Template not found: /platform/idea/WikiRegistry`). Found by `PackLogic.test.ts`'s real-pack
+install (not load). The column is padded with `append` + `slice` under a `.size` test, rendering identically.
+
 ---
 
 ## ⭐⭐ Host placement
