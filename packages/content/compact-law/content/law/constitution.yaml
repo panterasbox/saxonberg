@@ -18,6 +18,9 @@
 #   - Article V, The Executive (2026-12-06) — carries out the law by code and
 #     by people alike; code cites its authority; the members seat the PM;
 #     removal for refusing; the Capital Speaker as caretaker.
+#   - Article VI, The Judiciary (2026-12-06) — courts the law establishes, on
+#     letter and purpose; judicial review; judges by law with good-behaviour
+#     tenure; reasoned verdicts; the Clerk; independence; the refusal finding.
 # Every other article is still in the drafting record, unreviewed.
 # Article I was deleted (see the draft).
 title: The Constitution of the Compact
@@ -134,3 +137,42 @@ articles:
         text: >-
           Once the law so provides, no one holds office in more than one branch
           at once.
+  - id: VI
+    title: The Judiciary
+    provisions:
+      - id: VI.1
+        text: >-
+          The judicial power belongs to courts the law establishes. They decide
+          cases on the law's letter — including whether code does what the
+          provision it cites allows — and on its purpose.
+      - id: VI.2
+        text: >-
+          A court may void any act or law contrary to this Constitution.
+      - id: VI.3
+        text: >-
+          The law sets who judges and how judges are chosen. A judge serves the
+          term the law set when the judge was chosen, and may be removed only
+          for cause, never for a ruling.
+      - id: VI.4
+        text: >-
+          Every verdict states its reasons on the record.
+      - id: VI.5
+        text: >-
+          The courts have a Clerk, nominated by the Prime Minister and
+          confirmed by all three chambers together, for one term the law sets,
+          never renewed. The Clerk keeps the courts' record and attests their
+          acts, but decides nothing; the Clerk's signature attests an act, and
+          its absence never stops one. The Clerk holds no other office, is never
+          drawn to judge, and may be removed only for cause.
+      - id: VI.6
+        text: >-
+          The courts keep their own record and their own rules of procedure,
+          and no other branch may alter either. Pay for judicial service may
+          not be diminished while it is being served.
+      - id: VI.7
+        text: >-
+          No Prime Minister is removed for refusing to carry out the law until
+          a court has found the refusal.
+      - id: VI.8
+        text: >-
+          A verdict binds the operator once the law so provides.

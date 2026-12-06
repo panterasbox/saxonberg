@@ -310,64 +310,54 @@
    > as a ceiling rather than a floor for rules that protect **a norm the
    > polity holds** — where the enforcement *mode* is itself the
    > legislature's choice ([enforcement-slate](../../slates/society/enforcement-slate.md)).
-## Article VI — The Judiciary
+## Article VI — The Judiciary — **FINAL (owner, 2026-12-06)**
 
-1. The judiciary runs **one process at every scale**, which the executive
-   shall **provide and maintain** (cf. Art. V §8): an **asynchronous case** —
-   a matter is filed with its argument, a **verdict** is rendered by a
-   deadline, a no-show yields judgment on the record, a live hearing optional.
-   The shape is the same whether the matter is a code review, a ban appeal, or
-   a full trial — so a community that already hears appeals adopts *no new
-   procedure*, only this process's wider settings.
-2. The process judges **verification** (conformance to the letter — that an
-   implementation meets the requirement it claims; *code review*) and
-   **spirit** (conformance to the purpose — that an act was fair; *the
-   appeal*); a consequential act may be tested on both.
-3. Only two things **scale with the polity**:
-   - **the jury pool** — from a **pool of one** (the operator, hearing their
-     own cases) to a **sortition of the citizenry** drawn by lot; a streamer's
-     existing appeal flow *is* this process with the pool set to themselves;
-     and
-   - **bindingness** — from **operator-overridable** (the verdict advises an
-     operator who may overrule it) to **operator-bound** (the verdict is
-     final).
-4. **When the jury pool is the citizenry it is egalitarian** — drawn by lot,
-   influence and reputation counting for nothing; the spirit/appeals face from
-   the flat citizenry (past a tenure threshold), the verification face from a
-   competence-measured pool. Its verdicts are cast through the case's own
-   argument structure under fixed rules of sound reasoning — completeness,
-   consistency, grounding, conformance to law, freedom from forbidden basis —
-   none dictating the *conclusion*.
-5. A ratified **due-process** right (Art. IX) sets both knobs to their republic
-   positions: it widens the jury pool to sortition and makes the verdict bind
-   the operator. It **introduces no process** — the process was always there —
-   it changes *who judges* and *removes the override*.
-6. The judiciary exercises **constitutional review**, voiding any act or law
-   that infringes an entrenched protection or this constitution.
-7. **Abatement — taking live content offline.** Removing live, greenlit content
-   is a **deprivation**, and demands *more* process than a greenlight's denial,
-   not less: live content holds a **presumption** earned by passing review and
-   by use, so the burden falls on the challenger. A **fault**-based takedown
-   (broken, harmful, exploitative) runs as a **case** — the same two faces
-   judging whether the content still verifies and still serves the spirit — and
-   yields a **cure order**: the maker is told the specific defect and given a
-   **remediation window**, the content going dark only if uncured. Pulling for
-   fault **claws back** the influence that content earned (it was never
-   legitimately earned); retiring conforming content is **no-fault deprecation**
-   — ordinary legislation (a sunset), under which earned influence merely
-   **decays naturally**, never clawed back. Content is **never** taken offline
-   for mere unpopularity — only for a named standard it violates, or by
-   deliberate legislative sunset.
-
-8. **Independence.** The judiciary keeps its own record and its own rules of procedure, and no other branch may alter
-   either. Pay for judicial service may not be diminished while it is being served.
-
-> ⭐ **Applied to moderation (2026-11-10):** the mod committee is an Art. V §5 enforcement
-> institution that imposes **holds** (interim, reversible, the lightest measure that stops the
-> harm); a lasting deprivation is a **sentence** and needs a case under this article, and a hold
-> past the line lapses unless its case is heard. At founding the case is heard on the operator's
-> weekly stream, publicly, with the audience as an advisory jury: this article at a pool of one,
-> operator-overridable. See [moderation-slate § 14a](../../slates/society/moderation-slate.md).
+> The text is in the law pack (`constitution/VI.1`–`VI.8`), drafted fresh
+> after reading the courts design since this draft (courts-slate § Who
+> judges, § Private courts, § independence; separation-of-powers §§ 5, 7j and
+> the Clerk; the moderation court built in !774). What it decided:
+>
+> - **VI.1 — courts the law establishes; letter and purpose.** The ladder
+>   (lower courts, appeals, the code-review court, other judgeships) is law,
+>   like Congress's "inferior Courts". The verification face is the court as
+>   code review: *"whether code does what the provision it cites allows"* —
+>   where V.1's citation duty is judged.
+> - **VI.2 — judicial review, stated** (the US never did; Marbury inferred it).
+> - ⭐ **VI.3 — who judges is LAW (modular)** (owner: *"some communities are
+>   gonna want judges not juries … this could be something people play for
+>   one hour a week"* — the voting-method move again). Our jury-by-lot design
+>   (seat · pool · drawn term; the large pool as probation; the small pool by
+>   review) is the founding law's grain. The guard is independence under ANY
+>   selection — good-behaviour tenure: the term set at choosing (no packing or
+>   purging), removal only for cause, **never for a ruling**.
+> - **VI.4 — reasoned verdicts** (grounding · completeness · conformance in
+>   law): the guard against the rubber stamp.
+> - ⭐ **VI.5 — the Clerk.** By the pen thesis the Clerk holds **no pen, only a
+>   signature** (owner) — powerless by mandate. The signature's two risks:
+>   falsifying (answered by Art. VII's verifiable draws and record) and
+>   withholding (answered here: *"its absence never stops one"*). Chosen
+>   **nominated by the PM, confirmed by all three chambers together**: the
+>   persons propose through the one office they elect (the headcount voice the
+>   earlier election gave), every interest consents, and then nobody can
+>   touch the Clerk — one term never renewed, removal only for cause. The
+>   earlier headcount ELECTION was dropped: a campaign hands the Clerk a
+>   constituency, a dog in the fight. Never drawn to judge (owner: "we can
+>   lose one person from the pool"). Not vetoable: a choice is not a bill,
+>   and three chambers is already the override bar — the PM's voice is the
+>   nomination. Cooling-off after the term: law. Before three quorate
+>   chambers exist, the clerk is the court's code and the operator attests
+>   (Art. XI's transition).
+> - **VI.6 — independence**, the 12-04 clause, "the judiciary" → "the courts".
+> - **VI.7 — the refusal finding** completes V.3: a court finds, the chambers
+>   decide.
+> - **VI.8 — binding verdicts once the law so provides** (the V.6 pattern):
+>   a pool-of-one community is legitimate until it switches them on.
+>   ⚠ "the operator" is not yet defined — Art. XI owes it.
+> - **Left to law:** the async case procedure, pools, terms, probation, the
+>   five-case review, the reasoning rules in detail, abatement (its "never
+>   for mere unpopularity" may return as a right, Art. IX), moderation's
+>   holds and sentences, private courts (moderation-slate § 23), and
+>   **appeal to the Compact** (owner, 2026-12-06: law).
 
 ## Article VII — The Record & Its Integrity
 
