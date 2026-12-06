@@ -117,7 +117,7 @@ function stripMixinSuffix(value: string): string {
  */
 function loadSchemaDocsFromDisk(): SchemaDoc[] | null {
   try {
-    const dir = "../../../schema";
+    const dir = "../../../../schema";
     const files = SourceTreeApi.listResource(import.meta.url, dir).filter(
       (name) => name.endsWith(".yaml")
     );

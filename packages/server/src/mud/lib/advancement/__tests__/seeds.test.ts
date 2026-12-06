@@ -66,7 +66,15 @@ function effective(seed: DisciplineSeed): DisciplineSeed {
 
 function loadAll(): Map<string, DisciplineSeed["data"]> {
   const byKey = new Map<string, DisciplineSeed["data"]>();
-  for (const dir of SEEDS_DIRS) for (const file of readdirSync(dir)) {
+  // The roster sits in family folders (row-folders W4: `knowledge/`,
+  // `combat/`, …); `kind/` holds the abstract kinds, which are not seeds.
+  const files = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory()
+        ? e.name === "kind" ? [] : files(join(dir, e.name)).map((f) => join(e.name, f))
+        : [e.name],
+    );
+  for (const dir of SEEDS_DIRS) for (const file of files(dir)) {
     if (!file.endsWith(".yaml")) continue;
     const seed = effective(
       YAML.parse(readFileSync(join(dir, file), "utf-8")) as DisciplineSeed
