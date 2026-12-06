@@ -93,10 +93,10 @@ articles:
     provisions:
       - id: "2.1"
         text: >-
-          Money is never created or destroyed except as Article 3 allows. Every
-          other movement of money moves it from one account to another and
-          leaves the total unchanged.
+          Money is conserved, as the law of conservation of money provides;
+          Article 3 lists the only ways it is created or destroyed.
         enforcement: wall
+        cites: [rules/conservation-of-money/1.1]
         deliberation: [BankTransaction.assertConserving; postTransaction]
       - id: "2.2"
         text: >-
@@ -106,8 +106,6 @@ articles:
       - id: "2.3"
         text: >-
           Every movement of money is recorded, and the record is never altered.
-          No movement crosses currencies, and no currency has a rate against
-          another.
         enforcement: wall
         deliberation: [postTransaction the sole writer; Currency has no rate field]
       - id: "2.4"
