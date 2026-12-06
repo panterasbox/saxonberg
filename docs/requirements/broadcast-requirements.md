@@ -181,11 +181,17 @@ Doctrine check:
 
 ### How a person gets the verb
 
-Exactly as `rodney` today: the **Broadcast app** on a phone you carry (`apps install broadcast`) or a broadcast desk.
-`rodney` also requires a program you run, and the Stream Deck's control token runs these as you.
+⭐ **The app is called Rodney** (the owner, 2026-12-06, in review): `apps install rodney` on a phone you carry, or a
+broadcast desk, gives you `rodney` and `program`. The **Broadcast app is renamed Rodney** — one name for the app, the
+verb and the overlay. ⭐ **Everything a broadcast keeps is the app's**, held on your line for you only while it is
+installed: nobody who has not installed Rodney carries any of it (the owner: *"I hate that we keep piling mixins onto
+avatar for basically one player … at least the phone I can opt in and everyone else can ignore all this"*). A stream
+still outlives a dead phone (the line is yours, not the phone's); it just cannot be steered until you charge it or
+reach a desk. `rodney` also requires a program you run, and the Stream Deck's control token runs these as you.
 
 - Someone without the app has no `rodney`.
-- A person with the app and no program is refused by the existing `requiresProgram`.
+- A person with the app and no program is refused by the existing program check.
+- The transcript's lines are unchanged; only the app's name in `apps` listings, the store and `help` changes.
 - **Link Twitch and Link Kick** are in every account's Settings.
 
 ### The transcript
