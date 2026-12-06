@@ -1,0 +1,4 @@
+# `--allow` on a path whose readers are already everyone (privacy-holes D2).
+facts:
+  path: text
+says: "{{ path }} is public, so anyone can already read it."

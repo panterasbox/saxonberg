@@ -33,6 +33,7 @@ import {
   makeStuff,
   makeStuffAtPath,
   stampTemplatePathForTest,
+  asSystem,
 } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 
@@ -146,9 +147,9 @@ describe("diminishment — across the board, and temporary", () => {
     // The load-bearing negative. Punishment must never become a lie
     // about what a player has done.
     const p = await practised("/platform/agent/Avatar/dim-c");
-    const before = await p.transcriptEntries("blades");
+    const before = await asSystem(() => p.transcriptEntries("blades"));
     p.afflict(recovering(0));
-    const after = await p.transcriptEntries("blades");
+    const after = await asSystem(() => p.transcriptEntries("blades"));
     expect(after).toEqual(before);
     expect(after.length).toBe(20);
   });

@@ -1,0 +1,8 @@
+# Another person's standing refused (privacy-holes D8): they keep it private,
+# or show it only to their contacts or one of their lists, and the reader
+# is not among them. Asked inside the read, so every route — a command,
+# `eval`, a pack's code — gets this line. Names the person asked about,
+# never who may see it.
+facts:
+  subject: text
+says: "{{ subject }} keeps their standing private."

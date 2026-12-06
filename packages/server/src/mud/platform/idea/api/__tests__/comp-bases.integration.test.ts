@@ -18,7 +18,7 @@ import { EmployedMixin } from "../../../../lib/employment/Employed";
 import { Idea } from "../../../../lib/stuff/Idea";
 import { WorldClockApi } from "../../../../api/worldclock";
 import { Quantity } from "../../../../lib/quantity";
-import { makeStuffAtPath } from "../../../../lib/security/__tests__/test-setup";
+import { makeStuffAtPath, asSystem } from "../../../../lib/security/__tests__/test-setup";
 import {
   installBankingHarness,
   teardownBankingHarness,
@@ -73,7 +73,7 @@ async function bizAccount(b: BusinessEntity): Promise<string> {
 
 async function balanceOfKey(key: string): Promise<number> {
   const acct = await BankingApi.primaryAccountIdOf(key);
-  return acct ? BankingApi.balanceOf(acct).minor : 0;
+  return acct ? asSystem(() => BankingApi.balanceOf(acct)).minor : 0;
 }
 
 describe("compensation bases", () => {
@@ -103,10 +103,9 @@ describe("compensation bases", () => {
 
     await EmploymentApi.settlePiecework(biz, HEWER, 4);
     expect(await balanceOfKey(HEWER)).toBe(1200); // 4 × 3 z, in minor
-    expect(BankingApi.balanceOf(acct).minor).toBe(8800);
-    const rows = await BankingApi.entriesFor(
-      (await BankingApi.primaryAccountIdOf(HEWER))!,
-    );
+    expect(asSystem(() => BankingApi.balanceOf(acct)).minor).toBe(8800);
+    const hewerAcct = (await BankingApi.primaryAccountIdOf(HEWER))!;
+    const rows = await asSystem(() => BankingApi.entriesFor(hewerAcct));
     const leg = rows.find((r) => r.kind === "wage");
     expect(leg?.category).toBe("piecework");
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);

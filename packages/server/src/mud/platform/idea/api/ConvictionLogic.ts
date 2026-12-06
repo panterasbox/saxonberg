@@ -13,6 +13,7 @@ import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { WorldClockApi } from '../../../api/worldclock';
 import { PersistApi } from '../../../api/persist';
+import { AccessApi } from '../../../api/access';
 
 const ConvictionApiCallers = SecurityPolicies.FromModule('/api/conviction#ConvictionApi'
 );
@@ -197,10 +198,20 @@ async function tallyImpl(
   const positions = await Position.find({ stock, target });
   let value = 0;
   for (const p of positions) {
-    const scalar = InfluenceApi.standingOf(p.subject, stock).scalar;
+    const scalar = weightOf(p.subject, stock);
     value += scalar * convictionFraction(p, nowMs) * (p.yea - p.nay);
   }
   return new ConvictionTally(stock, target, value, positions.length);
+}
+
+/**
+ * One holder's weight in a count — their standing scalar in `stock`.
+ * ⭐ The tally's read (privacy-holes W4): a count weighs every holder's
+ * standing, whoever's command asks, so it is the world's read; only the
+ * scalar leaves, summed into the total.
+ */
+function weightOf(subject: string, stock: Stock): number {
+  return AccessApi.asWorld('tally', () => InfluenceApi.standingOf(subject, stock).scalar);
 }
 
 /**
@@ -219,7 +230,7 @@ async function quorumWeightImpl(
   const positions = await Position.find({ stock, target });
   let weight = 0;
   for (const p of positions) {
-    weight += InfluenceApi.standingOf(p.subject, stock).scalar;
+    weight += weightOf(p.subject, stock);
   }
   return weight;
 }
@@ -304,6 +315,8 @@ export class ConvictionLogic extends ApiLogic {
     subject: string,
     nowMs: number
   ): Promise<ConvictionPosition[]> {
+    // A holder's stakes are theirs (privacy-holes D6).
+    AccessApi.requireReader([subject], 'standing-not-yours');
     return positionsOfImpl(subject, nowMs);
   }
 

@@ -1,0 +1,5 @@
+# `--allow` / `--deny` named nobody: no person in the world and no group
+# by that name (privacy-holes D2).
+facts:
+  name: text
+says: "There is no person or group called {{ name }} here."

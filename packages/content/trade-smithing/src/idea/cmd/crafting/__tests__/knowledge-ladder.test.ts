@@ -47,6 +47,7 @@ import {
 import {
   makeStuff,
   makeStuffAtPath,
+  asSystem,
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 
@@ -285,7 +286,7 @@ describe('the knowledge ladder, generalized (wiki parity)', () => {
       false,
     );
 
-    const rows = await builder.transcriptEntries('smithing');
+    const rows = await asSystem(() => builder.transcriptEntries('smithing'));
     expect(rows.length).toBeGreaterThan(0);
     expect(rows[0]).toMatchObject({
       discipline: 'smithing',

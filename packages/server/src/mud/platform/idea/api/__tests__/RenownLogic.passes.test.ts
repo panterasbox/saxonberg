@@ -9,6 +9,7 @@
  */
 
 import '../../../../../test-bootstrap';
+import { asSystem } from '../../../../lib/security/__tests__/test-setup';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { RenownApi } from '../../../../api/renown';
 import { PersistApi } from '../../../../api/persist';
@@ -71,7 +72,7 @@ function close(a: number | undefined, b: number | undefined): void {
 const SLOTS: Array<[string, string | null]> = [
   [A, null], [A, TOWN], [A, GUILD], [B, null], [B, TOWN],
 ];
-const reads = (): Array<number | undefined> => SLOTS.map(([s, sc]) => RenownApi.measuredRenownOf(s, sc));
+const reads = (): Array<number | undefined> => SLOTS.map(([s, sc]) => asSystem(() => RenownApi.measuredRenownOf(s, sc)));
 
 async function react(subject: string, emoteVerb: string, at: number, tags: string[] = [], locality: string | null = null, groups: string[] = []): Promise<void> {
   await RenownApi.append({ subject, source: '/platform/agent/Avatar/x', kind: 'reaction', signal: { emote: emoteVerb, tags }, at, locality, groups });
@@ -162,7 +163,7 @@ describe('RenownLogic — the pass scores who changed; decay is read', () => {
   it('5 — a point with no sums reads its flat value', () => {
     RenownStanding._putForTesting(RenownStanding.key('/x', '*'), 1.5);
     gameAt(90 * DAY);
-    expect(RenownApi.renownOf('/x')).toBe(1.5);
+    expect(asSystem(() => RenownApi.renownOf('/x'))).toBe(1.5);
   });
 
   it('6 — a pass that throws puts its subjects back for the next', async () => {

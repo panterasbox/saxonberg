@@ -251,8 +251,9 @@ the closed vocabulary `'write-document' | 'write-template' |
 ([document-store.md](./document-store.md)) and the soul committee's
 (`soul` writes under `/expression`); `write-template` the template
 store's; `install` is `pack` (`requiresPackInstaller` — holding
-`/compact/executive`); `read` the CMS per-path read
-([cms.md](./cms.md)) and the pack-maintainer diagnostics read;
+`/compact/executive`); `read` the pack-maintainer diagnostics read and
+the CMS's **template** backend (the document backend asks `mayRead`,
+below — ⚠ `canAtPath` is never asked about a path inside a home);
 `broadcast` the `broadcast --at` gate; `teleport` names the hop;
 `clone` the `clone` verb's title over the kind; `reload` the
 `reload`/`typecheck` title over the target's class/template path (the
@@ -510,6 +511,76 @@ line: an act (writes or discloses) makes the call; a yes/no read about a
 third party does not — the lie buys only an answer. Full rule:
 [call-security.md § The actor check](./call-security.md).
 
+## ⭐⭐ `isReader` — the reader of data must own it (privacy-holes, 2026-12)
+
+*"These checks need to be in the low level code, not the command
+controllers."* Every promised audience for a person's data is checked in
+the read that returns it, so every route — a command, `cat`/`ls`, a
+wizard's `eval`, a pack's code — gets one answer. The reader is the call's
+own context, never a parameter.
+
+- **`AccessApi.isReader(owners)`** — true when the named system is acting
+  or the actor's `getIdentityPath()` is one of `owners`. Nothing else: no
+  caller module, no frame walk, no seat; nobody acting is not the system.
+  Sync. **`requireReader(owners, reason, facts?)`** is that or a worded
+  `Refusal` — `requireActor`'s shape, for ownership of data. Institution
+  seats are each subsystem's own leg asked beside it (banking's
+  `opensBooksTo`, [banking.md](./banking.md)).
+- **`AccessApi.requireShown(subject, kind)`** — the gate of the by-key
+  figures (standing, renown): the system or the subject passes; a person
+  in the world by their `privacy.<kind>` (`showsTo`); an authored key (no
+  player) is public; ⚠ a **player not in the world** answers only to
+  themselves and the system (`standing-not-yours` — their setting cannot
+  be read synchronously, so it fails closed). Otherwise the kind's
+  `<kind>-kept-private` row ([shell-environment.md § `privacy.*`](./shell-environment.md)).
+- **`AccessApi.asWorld(system, read)`** — the world's own read, said out
+  loud: runs `read` under `runAsSystem(system, …)`, gated
+  `SecurityPolicies.ApiOnly` (a pack, a controller, a thing and `eval` are
+  refused). ⚠ The closure is the read and nothing else; what leaves it is a
+  derived fact (a count, a boolean, a band in a contest), never the rows.
+  Each site names its system (`'payroll'`, `'papers'`, `'estate'`,
+  `'tally'`, `'contest'`). A mixin cannot elevate (its host may be a pack
+  class), so it asks its subsystem's logic — `EmploymentApi.workingBand`,
+  `LocomotionApi.waterBand`. `lint:world-reads` counts every site
+  ([lint-family.md](../lint-family.md)).
+
+### Readers — who may read a path
+
+A path's readers are its **title holder's setting** (stored as `readers`
+documents, [document-store.md § The read gate](./document-store.md)),
+held in `AccessRegistry` as a `PathTrie` loaded whole on first use and
+kept current by its own writes. The rule is `AccessLogic`'s
+(module-private); the registry keeps only the trie and its one writer.
+With no registry standing (early boot, a unit test) every path answers
+its default.
+
+- **`readersOf(path)`** → `ReadersAnswer { mode, from, allow, holder,
+  told }`: the nearest setting at or above, else the default — **private**
+  at or under `/home/<key>`, **public** elsewhere, `/home` itself public.
+  `told` is the same answer by name for whoever asked (*you*, a person, an
+  organization with its article, a group).
+- **`setReaders(path, change)`** — `{ mode?, allow?, deny?, inherit? }`.
+  Only the holder: a home's member (nobody else, for a home); an
+  organization's proprietor (the nearest ancestor that is an
+  organization's own path); a group's owner or admins; a player who holds
+  the title. No wizard leg, no leg for the `/home` root's holder. Refusals:
+  `title-not-held` (also `/` and a holder that cannot be found),
+  `readers-already-public`, `readers-nobody-named`. A folder's first
+  setting starts from what it followed, then the change applies; `inherit`
+  clears the folder's own setting first. `--allow` resolves a person in the
+  world to an identity path, else a managed group by name.
+- **`mayRead(path)`** — the one rule for every document read. Public
+  admits everyone (one trie lookup, no async work). Private admits, in
+  order: the system; the holder (a home's member — an Avatar identity
+  whose leaf is the key, stricter than the write gate's leaf match; an
+  organization's people, `opensBooksTo`; a group's members; a player
+  owner); an `allow` entry; for a home, **a moderation seat inspecting it**
+  (`ModerationApi.inspecting`, asked last — [moderation.md](./moderation.md)).
+  ⭐ **A home is its member's alone**: the `/home` extent is the
+  executive's by manifest claim, and `canAtPath` would admit its staff —
+  so it is never asked about a home. `CmsLogic.canRead` was replaced by
+  this rule.
+
 ## Source-path → template-path resolution
 
 `resolveSourceFolderZone(sourcePath)` walks the source path
@@ -736,3 +807,10 @@ the absence of the word from the source.
   decision numbers cited in code comments (`wizard-axis D13`…) are the
   build plan's, retired at the sweep; read them with
   `git show 09ce75c27:docs/plans/wizard-axis-cleanup-plan.md`.
+
+- **Privacy holes** (`build/privacy-holes`, `6a8386634f..HEAD`, 2026-12).
+  `isReader`/`requireReader`/`requireShown`, `asWorld` and
+  `lint:world-reads`; readers as a title holder's setting
+  (`readersOf`/`setReaders`/`mayRead` over `AccessRegistry`'s trie); a
+  home made its member's alone — the executive's hold of the `/home`
+  extent no longer reads inside one. Code cites `privacy-holes Dn`.

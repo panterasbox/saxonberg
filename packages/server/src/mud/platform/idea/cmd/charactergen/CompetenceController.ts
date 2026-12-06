@@ -21,12 +21,11 @@
  * `feel`/`taste` shape exactly: a capability that ships and has never
  * run.
  *
- * ## The refusal is the checkpoint
+ * ## Who may see it is the subject's
  *
- * Asking about another **player** is declined, and that is the feature
- * rather than a limitation: your competence is yours. `getPlayerId()` is
- * the discriminator — structural, so a future player-bearing class
- * behaves the same without being enumerated here.
+ * Another **player's** bands answer by their `privacy.competence` (public
+ * by default), inside the read — so `eval` and a pack get the same answer
+ * as this verb. An authored character's are public.
  */
 
 import { RecordControllerBase } from "./RecordControllerBase";
@@ -73,18 +72,13 @@ export default class CompetenceController extends RecordControllerBase<Competenc
         );
         return;
       }
-      if (found.stuff !== actor && found.stuff.getPlayerId() !== null) {
-        this.say(
-          context,
-          `What ${found.stuff.getPresentation()} can do is theirs to show you.`,
-          "competence-is-their-own",
-        );
-        return;
-      }
       subject = found.stuff;
     }
 
     const isSelf = subject === actor;
+    // ⭐ Whether another player's bands show is theirs to decide
+    // (`privacy.competence`), asked inside the read (privacy-holes D8): a
+    // refusal escapes as `competence-kept-private` and is told by its row.
     const bands = MixinApi.isAdvancing(subject)
       ? await subject.competenceBands()
       : [];

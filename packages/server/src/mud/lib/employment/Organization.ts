@@ -182,6 +182,8 @@ export interface Organization {
   employs(subject: Stuff | null): boolean;
   /** May `subject` act as this organization's proprietor? */
   hasProprietor(subject: Stuff): Promise<boolean>;
+  /** May `actor` see this organization's books? Its people: a seat or the proprietor. */
+  opensBooksTo(actor: Stuff): Promise<boolean>;
   /** May `principal` publish as this organization? Fails closed. */
   allowsPublishingBy(principal: Stuff | null): boolean;
   /** Every actor holding `positionKey` here (durable templatePaths). */
@@ -747,6 +749,16 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       );
     }
 
+    /**
+     * ⭐ **May `actor` see this organization's books?** (privacy-holes N7.)
+     * Its people: anyone holding a seat here, or its proprietor. A
+     * purchasing seat is a seat, so it is covered by the first leg. The
+     * one copy of the rule the house verbs and the money reads both ask.
+     */
+    public async opensBooksTo(actor: Stuff): Promise<boolean> {
+      return this.employs(actor) || (await this.hasProprietor(actor));
+    }
+
     /** May `principal` publish as this organization? Fails closed. */
     public allowsPublishingBy(principal: Stuff | null): boolean {
       return employmentLogic().mayPublishAs(
@@ -831,9 +843,9 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       }
       if (requires.discipline) {
         const wanted = requires.band ?? CompetenceBand.FLOOR;
-        const held = MixinApi.isAdvancing(applicant)
-          ? await applicant.competenceBandFor(requires.discipline)
-          : CompetenceBand.FLOOR;
+        // ⭐ Read as the world (privacy-holes D4): the employer decides on
+        // the applicant's band whatever they keep private.
+        const held = await EmploymentApi.workingBand(applicant, requires.discipline);
         if (!CompetenceBand.atOrAbove(held, wanted)) {
           return {
             ok: false,

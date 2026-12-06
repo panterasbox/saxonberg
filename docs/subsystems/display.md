@@ -40,6 +40,15 @@ boot**; nothing persists what it showed. `_setShowing` is gated
 writes it, because a write without the projection below would leave
 every viewer's screen stale.
 
+⭐ Beside it, **`shownBy`** (`getShownBy()`, not persisted): the identity
+path of whoever was acting at `show`. A **document** source is read through
+`DocumentApi.shownOn(this)` **as its shower** — public, their own home, or
+(when they are in the world) anything they may read — never as the viewer
+and never as the code that called `show` (privacy-holes, 2026-12). So `show
+<my paper> on <screen>` shows the room, and `display.show({ path })` from
+another's code reads nothing its author could not. A source the shower may
+not read shows the existing *"…: withdrawn; there is nothing to show."*
+
 ### ⭐ The three arms — `DisplayKind`
 
 The first cut of this mixin modelled *the screen*, *who drives it* and
@@ -277,3 +286,8 @@ methods do not justify a namespace:
 one legitimate writer. With the writer inside the class it collapsed
 into an ordinary private field.
 
+## History
+
+- **Privacy holes** (`6a8386634f..HEAD`, 2026-12, W1) — `shownBy` and
+  `DocumentApi.shownOn`: a screen reads its document source as the person
+  who showed it ([document-store.md § The read gate](./document-store.md)).

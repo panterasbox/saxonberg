@@ -22,7 +22,9 @@
  *
  * Privacy: `setSetting` / `unsetSetting` take an `actor: Stuff`. For
  * entries with `private: true`, the call throws unless `actor` is
- * reference-equal to the host instance. Reads are unrestricted (D8).
+ * reference-equal to the host instance AND whoever is acting (the
+ * execution context) is the host or the system (privacy-holes D91).
+ * Reads are unrestricted (D8).
  *
  * Cross-host resolution: `ShellApi.resolveSetting(host, key)` is the
  * public entry point for code that may hold a host that doesn't
@@ -33,7 +35,10 @@
 
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import { CARD_IDS } from '@saxonberg/types';
-import type { Stuff } from '../stuff/Stuff';
+import { Stuff } from '../stuff/Stuff';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { ProxyApi } from '../../api/proxy';
+import { SecurityError } from '../security/errors';
 import { MixinApi, type AnyConstructor } from '../../api/mixin';
 import { Unshadowable } from '../security/decorators';
 import type { CommandContributions } from '../../api/command';
@@ -71,7 +76,11 @@ export interface SettingsSchemaEntry<T = unknown> {
   description: string;
   /** Default `'persistent'`. */
   lifetime?: 'persistent' | 'session';
-  /** Default `false`. Private writes require `actor === target`. */
+  /**
+   * Default `false`. A private entry is the host's own to write: the
+   * `actor` passed must be the host AND whoever is acting (the execution
+   * context) must be the host or the system (privacy-holes D91).
+   */
   private?: boolean;
   /** Required when `type === 'enum'`. */
   enumValues?: T[];
@@ -506,12 +515,7 @@ export function EnvironmentMixin<TBase extends MixinConstructor>(Base: TBase) {
           );
         }
       }
-      if (entry.private && (actor as unknown) !== this) {
-        throw new Error(
-          `EnvironmentMixin: '${key}' is private; actor must be the ` +
-            `target host instance`,
-        );
-      }
+      if (entry.private) this.assertOwnWrite(key, actor);
       const lifetime = entry.lifetime ?? 'persistent';
       const was = this.getOwnSetting<T>(key);
       // ⚠ Stored under the key as WRITTEN, suffix included: the whole
@@ -535,12 +539,7 @@ export function EnvironmentMixin<TBase extends MixinConstructor>(Base: TBase) {
         throw new Error(`EnvironmentMixin: no such setting '${key}'`);
       }
       const { entry } = found;
-      if (entry.private && (actor as unknown) !== this) {
-        throw new Error(
-          `EnvironmentMixin: '${key}' is private; actor must be the ` +
-            `target host instance`,
-        );
-      }
+      if (entry.private) this.assertOwnWrite(key, actor);
       const lifetime = entry.lifetime ?? 'persistent';
       const was = this.getOwnSetting<unknown>(key);
       if (lifetime === 'persistent') {
@@ -550,6 +549,32 @@ export function EnvironmentMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       SubscriptionApi.fireFieldChange(this, 'settings', was, undefined);
       this.pushMirror(entry);
+    }
+
+    /**
+     * ⭐ A private entry is written by its host alone (D91): the `actor`
+     * passed must be the host, and so must whoever is ACTING — read from
+     * the execution context, never trusted from the parameter — unless the
+     * system is. A typed throw: code asked to write someone else's setting.
+     */
+    private assertOwnWrite(key: string, actor: Stuff): void {
+      const self = this as unknown as Stuff;
+      if ((actor as unknown) !== this) {
+        throw new Error(`EnvironmentMixin: '${key}' is private; actor must be the target host instance`);
+      }
+      if (ExecutionContextApi.actingSystem() !== null) return;
+      const acting = ExecutionContextApi.getActor();
+      const own = self.getIdentityPath();
+      const same =
+        acting instanceof Stuff &&
+        (ProxyApi.identityOf(acting) === ProxyApi.identityOf(self) ||
+          (own !== null && acting.getIdentityPath() === own));
+      if (!same) {
+        throw new SecurityError(`EnvironmentMixin: '${key}' is private; only its host, acting, writes it`, {
+          methodName: 'setSetting',
+          policyName: 'OwnSetting',
+        });
+      }
     }
 
     clientMirroredSettings(): Record<string, unknown> {

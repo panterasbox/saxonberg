@@ -1,0 +1,6 @@
+# `title readers <path> --deny <who>` (privacy-holes W2): "Wren can no
+# longer read /world/terminus/general-store/papers."
+facts:
+  who: text
+  path: text
+says: "{{ who }} can no longer read {{ path }}."

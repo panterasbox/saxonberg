@@ -140,8 +140,15 @@ export default class LsController extends CommandController<LsModel> {
     // way (immediate children unless recursive), with the branch segments
     // between the base and a deeper document shown once each.
     if (basePath === '/') return; // the root's children are the namespace zones — templates all
+    // ⭐ Asked before anything is told (privacy-holes D3): a path whose
+    // readers refuse whoever is acting refuses the listing, by its row.
     const docs = await DocumentApi.list(basePath);
+    const folders = await DocumentApi.foldersUnder(basePath);
     const seen = new Set<string>(lines);
+    // Each entry keeps the path of the first document it stands for, so the
+    // listing stays in document order — byte-identical to the documents'
+    // own listing wherever whoever is acting may read everything.
+    const entries: Array<{ key: string; line: string }> = [];
     for (const doc of docs.sort((a, b) => a.path.localeCompare(b.path))) {
       const segs = doc.path.split('/');
       const shown = recursive ? doc.path : segs.slice(0, baseSegments + 1).join('/');
@@ -153,9 +160,21 @@ export default class LsController extends CommandController<LsModel> {
           ? DocumentApi.kinds().byName(doc.getKind())?.titleOf(doc.path, doc.getData()) ?? ''
           : '';
         const leaf = shown.slice(shown.lastIndexOf('/') + 1);
-        lines.push(title !== '' && title !== leaf ? `${shown}  — ${title}` : shown);
+        entries.push({ key: doc.path, line: title !== '' && title !== leaf ? `${shown}  — ${title}` : shown });
       }
     }
+    // ⭐ Folder names are never private: a folder none of whose documents
+    // whoever is acting may read is still named, and its contents follow
+    // its readers.
+    let added = false;
+    for (const folder of folders) {
+      if (seen.has(folder) || [...seen].some((p) => p.startsWith(`${folder}/`))) continue;
+      seen.add(folder);
+      entries.push({ key: `${folder}/`, line: folder });
+      added = true;
+    }
+    if (added) entries.sort((a, b) => a.key.localeCompare(b.key));
+    lines.push(...entries.map((e) => e.line));
   }
 
   private async listCodeTree(

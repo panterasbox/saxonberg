@@ -41,6 +41,7 @@ import { PersistApi } from '../../../api/persist';
 import { SubscriptionApi } from '../../../api/subscription';
 import { Decay } from '../../../lib/Decay';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
+import { AccessApi } from '../../../api/access';
 
 const RenownApiCallers = SecurityPolicies.FromModule('/api/renown#RenownApi'
 );
@@ -808,6 +809,8 @@ export class RenownLogic extends ApiLogic {
   /** See {@link RenownApi.renownOf}. */
   @CallSecurity(RenownApiCallers)
   public renownOf(subjectId: string, scope: RenownScope = null): number {
+    // A person's renown is shown by their `privacy.renown` (D8).
+    AccessApi.requireShown(subjectId, 'renown');
     return renownOfImpl(subjectId, scope);
   }
 
@@ -817,6 +820,7 @@ export class RenownLogic extends ApiLogic {
     subjectId: string,
     scope: RenownScope = null
   ): number | undefined {
+    AccessApi.requireShown(subjectId, 'renown');
     return measuredRenownOfImpl(subjectId, scope);
   }
 
@@ -832,6 +836,8 @@ export class RenownLogic extends ApiLogic {
     scope: RenownScope = null
   ): Promise<RenownEvent[]> {
     if (!active()) return [];
+    // A subject's log is theirs (privacy-holes D6); the card reads the band.
+    AccessApi.requireReader([subjectId], 'standing-not-yours');
     const all = await RenownEvent.find({ subject: subjectId });
     return all.filter((ev) => inScope(ev, scope));
   }

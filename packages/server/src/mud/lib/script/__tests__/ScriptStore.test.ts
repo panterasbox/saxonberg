@@ -46,7 +46,8 @@ class TestGiver extends CommandGiverMixin(
   protected override handleEnvelope(): void {}
 }
 
-const OWNER = "/home/test";
+// The member of `/home/test` — a player identity (privacy-holes D19: a home reads for its member alone).
+const OWNER = "/platform/agent/Avatar/test";
 const SCRIPT_PATH = "/home/test/scripts/greet";
 
 let scripts: Record<string, unknown>[];
@@ -183,6 +184,18 @@ describe("script store — resolve + invoke by path, edit goes live", () => {
     const second = vi.spyOn(CommandApi, "resolveModel");
     await runAs(() => ScriptApi.invokeByPath(SCRIPT_PATH));
     expect(pingCount(second)).toBe(3); // re-resolved — the edit went live
+  });
+
+  it("⭐ a script another member cached is still theirs: the read rule is asked before the shared cache (privacy-holes D3)", async () => {
+    await runAs(() => ScriptApi.saveScript(SCRIPT_PATH, "ping"));
+    expect(await runAs(() => ScriptApi.invokeByPath(SCRIPT_PATH))).toBe(true); // cached now
+    const owner = actor;
+    actor = makeStuffAtPath(() => new TestGiver(), "/platform/agent/Avatar/other");
+    await expect(runAs(() => ScriptApi.invokeByPath(SCRIPT_PATH))).rejects.toMatchObject({
+      reason: "document-read-denied",
+      facts: { path: SCRIPT_PATH },
+    });
+    actor = owner;
   });
 
   it("returns false invoking a path with no stored script", async () => {

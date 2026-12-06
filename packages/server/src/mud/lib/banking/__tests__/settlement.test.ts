@@ -25,6 +25,7 @@ import type { Stuff } from "../../stuff/Stuff";
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import {
@@ -155,8 +156,8 @@ describe("Settlement — cash (off-ledger) vs credential (on-ledger)", () => {
     );
     expect(receipt.method).toBe("credential");
     expect(receipt.accountId).toBe(aliceAcct);
-    expect(BankingApi.balanceOf(aliceAcct).minor).toBe(800);
-    expect(BankingApi.balanceOf(bobAcct).minor).toBe(200);
+    expect(asSystem(() => BankingApi.balanceOf(aliceAcct)).minor).toBe(800);
+    expect(asSystem(() => BankingApi.balanceOf(bobAcct)).minor).toBe(200);
   });
 
   it("one primitive settles a stated transfer by both methods", async () => {
@@ -184,7 +185,7 @@ describe("Settlement — cash (off-ledger) vs credential (on-ledger)", () => {
         { kind: "credential" }
       )
     );
-    expect(BankingApi.balanceOf(aliceAcct).minor).toBe(350);
+    expect(asSystem(() => BankingApi.balanceOf(aliceAcct)).minor).toBe(350);
 
     // stated transfer by cash (coins to bob)
     await asOwner(alice, () =>
@@ -199,7 +200,7 @@ describe("Settlement — cash (off-ledger) vs credential (on-ledger)", () => {
         { kind: "cash" }
       )
     );
-    expect(BankingApi.balanceOf(bobAcct).minor).toBe(150); // unchanged by cash
+    expect(asSystem(() => BankingApi.balanceOf(bobAcct)).minor).toBe(150); // unchanged by cash
     const bobCoins = (bob as Stuff & Container).getContents().filter(
       (s) => s instanceof Coin
     ) as Coin[];
@@ -230,8 +231,8 @@ describe("Settlement — cash (off-ledger) vs credential (on-ledger)", () => {
         { kind: "credential" }
       )
     );
-    expect(BankingApi.balanceOf(aliceAcct).minor).toBe(900); // −100
-    expect(BankingApi.balanceOf(bobAcct).minor).toBe(90); // +90 (main)
-    expect(BankingApi.balanceOf(TREASURY).minor).toBe(10); // +10 (split)
+    expect(asSystem(() => BankingApi.balanceOf(aliceAcct)).minor).toBe(900); // −100
+    expect(asSystem(() => BankingApi.balanceOf(bobAcct)).minor).toBe(90); // +90 (main)
+    expect(asSystem(() => BankingApi.balanceOf(TREASURY)).minor).toBe(10); // +10 (split)
   });
 });

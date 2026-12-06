@@ -175,15 +175,18 @@ export class ScriptApi {
    * `eval: timed out after <n> ms (eval.timeoutMs)`.
    *
    * Gated to `EvalScript` for the same reason as
-   * {@link ScriptApi.compileSandboxed}.
+   * {@link ScriptApi.compileSandboxed}. ⭐ The code runs INSIDE
+   * `host.enterSandbox`, so its calls arrive from the script, never from
+   * the runner (privacy-holes D14).
    */
   @CallSecurity(SecurityPolicies.FromModule("/platform/idea/EvalScript"))
   static runSandboxed(
+    host: EvalScript,
     compiled: CompiledSandbox,
     sandbox: Record<string, unknown>,
     opts?: { timeoutMs?: number },
   ): Promise<unknown> {
-    return logic().runSandboxed(compiled, sandbox, opts);
+    return logic().runSandboxed(host, compiled, sandbox, opts);
   }
 
   /**

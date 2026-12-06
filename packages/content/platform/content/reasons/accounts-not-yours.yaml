@@ -1,0 +1,5 @@
+# A money read refused (privacy-holes D6, D7): the ledger, a balance, a
+# contract or an instrument belongs to someone else. The account's owner
+# reads it, an organization's people read its books, the world's machinery
+# reads as the system. Never names whose account it is.
+says: "You may read only your own accounts."

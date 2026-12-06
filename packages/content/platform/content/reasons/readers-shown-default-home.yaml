@@ -1,0 +1,8 @@
+# `title readers` of a home nobody has set (privacy-holes W2): the default.
+# The requirements' transcript: "Readers of /home/9f2c-me: private — you
+# (the default for a home)." Asked by anyone else, the member is named.
+facts:
+  path: text
+  holderKind: text?
+  holder: text?
+says: "Readers of {{ path }}: private — {% if holderKind == 'you' %}you{% elsif holderKind == 'organization' %}{{ holder }}'s proprietor and staff{% elsif holderKind == 'group' %}the {{ holder }}'s members{% else %}{{ holder }}{% endif %} (the default for a home)."

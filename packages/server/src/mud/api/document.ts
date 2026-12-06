@@ -46,6 +46,10 @@ import type { ProgramData } from '../lib/livestream/Program';
 import type { ApiNeed } from './security';
 import DocumentKindCatalogue from '../platform/idea/DocumentKindCatalogue';
 import type { DocumentKind } from '../lib/document/DocumentKind';
+import type { Display } from '../lib/display/Display';
+import { ExecutionContextApi } from './execution-context';
+import { PlayerApi } from './player';
+import { MixinApi } from './mixin';
 
 /** The installer — the one caller of the meaning check outside the store. */
 const INSTALLER_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic');
@@ -147,6 +151,24 @@ const BERTH_TRANSPORT_CALLERS = SecurityPolicies.AllOf(
   SecurityPolicies.SelfSubject(0),
 );
 
+/**
+ * ⚠⚠ **The readers transport's gate — the access registry, and nothing
+ * else** (privacy-holes D2). A readers setting decides who may read a
+ * branch; whoever can file one can open anybody's home. The registry is
+ * where the decision of who may set lives (`AccessApi.setReaders`).
+ */
+const READERS_TRANSPORT_CALLERS = SecurityPolicies.FromModule('/platform/idea/AccessRegistry');
+
+/**
+ * A screen reading what it shows — the display itself, for itself
+ * (`saveBerth`'s relational shape): the reader is the person who showed it,
+ * fixed at `show`, so another's code cannot make a screen read for it.
+ */
+const SHOWN_ON_CALLERS = SecurityPolicies.AllOf(
+  SecurityPolicies.FromMixin(Mixins.Display),
+  SecurityPolicies.SelfSubject(0),
+);
+
 // ⚠ The marker, deliberately: registrars are six rows' classes across five
 // packs (kernel code may not name a pack class), and the self-subject bounds
 // it — a register files only under itself (controllers-are-io D25).
@@ -211,17 +233,63 @@ export class DocumentApi {
     return logic().mayWrite(actor, path);
   }
 
-  /** The stored document at `path`, or null. Callers read its getters. */
+  /**
+   * The stored document at `path`, or null. Callers read its getters.
+   * ⭐ Gated (privacy-holes D3): a path whoever is acting may not read
+   * throws `Refusal('document-read-denied')` — whether or not a document is
+   * there. A catalogued kind and an edition read by its exact path are
+   * served whatever their branch's readers.
+   */
   static read(path: string): Promise<StoredDocument | null> {
     return logic().read(path);
   }
 
   /**
    * Every document at or under `prefix` (the CMS tree's listing input) — a
-   * range over the unique path index.
+   * range over the unique path index. ⭐ Gated (D3): a prefix whoever is
+   * acting may not read refuses; otherwise only what they may read.
    */
   static list(prefix: string): Promise<StoredDocument[]> {
     return logic().list(prefix);
+  }
+
+  /**
+   * ⭐ The immediate child folders under `prefix` that hold a document, as
+   * full paths (privacy-holes N5) — folder names are never private, so a
+   * listing names every folder while its contents follow its readers.
+   * Refused only when `prefix` itself is. A skip-scan over the path index.
+   */
+  static foldersUnder(prefix: string): Promise<string[]> {
+    return logic().foldersUnder(prefix);
+  }
+
+  /**
+   * ⭐ What `display` shows of the document it was told to show, read for
+   * the person who SHOWED it (privacy-holes D5): public, their own home, or
+   * — when they are in the world — anything they may read. `null` when it
+   * shows nothing: no document source, no document, or one its shower may
+   * not read. Only a screen asks, for itself.
+   */
+  @CallSecurity(SHOWN_ON_CALLERS)
+  static async shownOn(
+    display: Stuff & Display,
+  ): Promise<{ doc: StoredDocument; pages: DocumentPages | null } | null> {
+    if (!MixinApi.isDisplay(display)) throw new TypeError('DocumentApi.shownOn: that is not a screen');
+    const source = display.getShowing();
+    if (source === null || source.kind !== 'document') return null;
+    const by = display.getShownBy();
+    const body =
+      by !== null && PlayerApi.isAvatarIdentityPath(by)
+        ? (PlayerApi.findAvatarByPlayerId(by.split('/').filter(Boolean).pop() ?? '') ?? null)
+        : null;
+    // The reader is the shower, fixed at `show`: in the world, the read runs
+    // as them; absent, as no one (public, or their own home).
+    return ExecutionContextApi.runRoot(
+      DocumentApi,
+      'document.shownOn',
+      () => logic().shownOn(source.path, by),
+      { acting: body !== null ? { actor: body } : { boundary: 'screen' } },
+    );
   }
 
   /**
@@ -392,7 +460,7 @@ export class DocumentApi {
    * ⭐ A stored document rendered as PAGES — what a sheet, a
    * book or a screen shows of it. Exhaustive over the closed kind table;
    * `null` for a kind that does not read as a page (a script, a map).
-   * A read, ungated like {@link DocumentApi.read}.
+   * Gated like {@link DocumentApi.read} (privacy-holes D3).
    */
   static pagesOf(path: string): Promise<DocumentPages | null> {
     return logic().pagesOf(path);
@@ -505,6 +573,27 @@ export class DocumentApi {
     mode: 'create' | 'update',
   ): Promise<'saved' | 'taken' | 'missing'> {
     return logic().saveProgram(name, data, mode);
+  }
+
+  /**
+   * ⚠⚠ File `path`'s readers setting at `/platform/readers<path>`, kind
+   * `readers` (privacy-holes D2) — an ownership bypass, narrow by
+   * construction: gated to the access registry (which decides who may set),
+   * the path and the kind pinned, the owner the governed path, the fields
+   * typed.
+   */
+  @CallSecurity(READERS_TRANSPORT_CALLERS)
+  static saveReaders(
+    path: string,
+    data: { mode: 'private' | 'public'; allow: string[]; holder?: Record<string, unknown> },
+  ): Promise<void> {
+    return logic().saveReaders(path, data);
+  }
+
+  /** Clear `path`'s readers setting — the same gate. Whether one existed. */
+  @CallSecurity(READERS_TRANSPORT_CALLERS)
+  static deleteReaders(path: string): Promise<boolean> {
+    return logic().deleteReaders(path);
   }
 
   /** Revoke a stream token by its hash — the same gate. */

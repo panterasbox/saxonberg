@@ -107,12 +107,17 @@ export class ModerationNode {
    * Words for the node when nothing better is known — the realm, a place's
    * leaf, a channel or a relay by its key. A caller that knows a channel's
    * name (the public log) words it itself.
+   *
+   * ⭐ A member's home (`place:/home/<key>` and beneath) is **a home** —
+   * never its key, which names the member (privacy-holes D12): the public
+   * log prints the node, and must never say whose.
    */
   label(): string {
     switch (this._kind) {
       case 'realm':
         return 'the realm';
       case 'place': {
+        if (this.isHome()) return 'a home';
         const leaf = this._rest.slice(this._rest.lastIndexOf('/') + 1);
         return leaf === '' ? 'the realm' : leaf.replace(/[-_]/g, ' ');
       }
@@ -123,6 +128,11 @@ export class ModerationNode {
         return `${service.charAt(0).toUpperCase()}${service.slice(1)} chat`;
       }
     }
+  }
+
+  /** Is this node a member's home, or a place beneath one (`place:/home/<key>[/…]`)? */
+  isHome(): boolean {
+    return this._kind === 'place' && /^\/home\/[^/]+(?:\/|$)/.test(this._rest);
   }
 
   equals(other: ModerationNode): boolean {

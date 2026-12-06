@@ -28,7 +28,7 @@ import type { CommandContributions } from "../../api/command";
 import type { SubscribableFieldDescriptor } from "../../api/subscription";
 import { CommandApi } from "../../api/command";
 import { StuffApi } from "../../api/stuff";
-import { DocumentNotResidentError } from "../errors";
+import { DocumentNotResidentError, Refusal } from "../errors";
 import { TemplatePaths } from "../paths";
 import TranscriptEntry from "./TranscriptEntry";
 import type { TranscriptEntryFields, TranscriptEnding } from "./TranscriptEntry";
@@ -43,6 +43,8 @@ import { WorldClockApi } from "../../api/worldclock";
 import { ExecutionContextApi } from "../../api/execution-context";
 import { PersistApi } from "../../api/persist";
 import { MixinApi } from "../../api/mixin";
+import { AccessApi } from "../../api/access";
+import { PlayerApi } from "../../api/player";
 import { DerivedStandingCache } from "../standing/DerivedStandingCache";
 import { SubscriptionApi } from "../../api/subscription";
 import { Final, Unshadowable } from "../security/decorators";
@@ -414,6 +416,25 @@ function competenceSubject(stuff: Stuff, viewer: Stuff): string | undefined {
   return subject;
 }
 
+/**
+ * ⭐ A player's competence answers by their `privacy.competence`
+ * (privacy-holes D8) — asked inside every band read, so a command, `eval`
+ * and a pack's code get the same answer. An authored character
+ * (`getPlayerId() === null`) is public and unasked. A player body that
+ * keeps no privacy settings fails closed.
+ *
+ * ⚠ A mechanic that reads ANOTHER body's band (a fight's sharpness, the
+ * hand filling a piecework order, an applicant's band) reads it as the
+ * world (`AccessApi.asWorld` in the logic tier) — Risk 1.
+ */
+function requireCompetenceShown(owner: Stuff): void {
+  if (owner.getPlayerId() === null) return;
+  const key = owner.getIdentityPath();
+  if (key !== null && AccessApi.isReader([key])) return;
+  if (MixinApi.isPrivacy(owner) && owner.showsTo("competence")) return;
+  throw new Refusal("competence-kept-private", { subject: owner.getPresentation() });
+}
+
 export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
   Base: TBase
 ) {
@@ -459,8 +480,10 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
         name: "practisingCompetence",
         read: (stuff, viewer) => {
           if (!competenceSubject(stuff, viewer)) return undefined;
+          // Unasked: `competenceSubject` already admits only the player
+          // themselves (or anyone, for an authored character).
           const c = MixinApi.isAdvancing(stuff)
-            ? stuff.practisingCompetenceCached()
+            ? (stuff as unknown as AdvancementMixin).practisingUnasked()
             : undefined;
           if (c === undefined) return undefined;
           return c === null ? null : { discipline: c.discipline, band: c.band };
@@ -482,7 +505,7 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
         read: (stuff, viewer) => {
           if (!competenceSubject(stuff, viewer)) return undefined;
           const bands = MixinApi.isAdvancing(stuff)
-            ? stuff.competenceDigestCached()
+            ? (stuff as unknown as AdvancementMixin).digestUnasked()
             : undefined;
           if (bands === undefined) return undefined;
           return {
@@ -601,7 +624,9 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
     /**
      * The owner-scoped reader. With `discipline`, returns only that
      * Discipline's rows (the slice the estimator folds). `[]` without a
-     * durable owner key or when disconnected.
+     * durable owner key or when disconnected. ⚠ A player's rows answer
+     * only to that player and the system; anyone else is refused
+     * `history-not-yours` (privacy-holes D6).
      */
     public async transcriptEntries(
       discipline?: string
@@ -609,6 +634,11 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
       if (!transcriptActive()) return [];
       const ownerId = ownerKeyOf(this as unknown as Stuff);
       if (!ownerId) return [];
+      // ⭐ A PLAYER's transcript rows are theirs (privacy-holes D6): private
+      // unless presented. An authored character's are public.
+      if (PlayerApi.isAvatarIdentityPath(ownerId)) {
+        AccessApi.requireReader([ownerId], "history-not-yours");
+      }
       const query: Record<string, unknown> =
         discipline === undefined
           ? { owner: ownerId }
@@ -628,6 +658,7 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
     ): Promise<CompetenceBandName> {
       // ⭐ A conditioning Discipline short-circuits to its body stock.
       const self = this as unknown as Stuff;
+      requireCompetenceShown(self);
       const stock = catalogue().getStock(discipline);
       if (stock && MixinApi.isExerting(self)) {
         return this.suppressed(self.conditioningBand(stock));
@@ -762,6 +793,7 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
      * evidence are absent (the floor is implicit).
      */
     public async competenceBands(): Promise<DisciplineBand[]> {
+      requireCompetenceShown(this as unknown as Stuff);
       return this.suppressAll(await bandsForImpl(this as unknown as Stuff));
     }
 
@@ -780,6 +812,12 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
      * not landed yet; `null` means folded with nothing to show.
      */
     public practisingCompetenceCached(): DisciplineBand | null | undefined {
+      requireCompetenceShown(this as unknown as Stuff);
+      return this.practisingUnasked();
+    }
+
+    /** {@link practisingCompetenceCached} unasked — the live field's read, whose own gate admits only the subject. */
+    private practisingUnasked(): DisciplineBand | null | undefined {
       const key = ownerKeyOf(this as unknown as Stuff);
       if (key === null) return undefined;
       const row = practisingCache.get(key);
@@ -792,6 +830,12 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
      * landed yet; an empty array means folded with no evidence.
      */
     public competenceDigestCached(): DisciplineBand[] | undefined {
+      requireCompetenceShown(this as unknown as Stuff);
+      return this.digestUnasked();
+    }
+
+    /** {@link competenceDigestCached} unasked — the live field's read, whose own gate admits only the subject. */
+    private digestUnasked(): DisciplineBand[] | undefined {
       const key = ownerKeyOf(this as unknown as Stuff);
       if (key === null) return undefined;
       const rows = digestCache.get(key);

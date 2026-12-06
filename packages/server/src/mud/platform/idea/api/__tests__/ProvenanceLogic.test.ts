@@ -17,6 +17,7 @@ import AuthoringEvent from '../../../../lib/standing/AuthoringEvent';
 import { WorldClockApi } from '../../../../api/worldclock';
 import { StuffApi } from '../../../../api/stuff';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
+import { asSystem } from '../../../../lib/security/__tests__/test-setup';
 
 let store: Map<string, Record<string, unknown>>;
 let idCounter = 0;
@@ -67,7 +68,7 @@ describe('ProvenanceLogic.authorOf (derivation)', () => {
   it('derives the EARLIEST author — a later save by another player does not change it', async () => {
     await seed(PATH, ALICE, 1000);
     await seed(PATH, BOB, 2000);
-    expect(await ProvenanceApi.eventsFor(PATH)).toHaveLength(2); // append-only
+    expect(await asSystem(() => ProvenanceApi.eventsFor(PATH))).toHaveLength(2); // append-only
     expect(await ProvenanceApi.authorOf(PATH)).toBe(ALICE);
   });
 
@@ -105,6 +106,6 @@ describe('ProvenanceLogic.recordAuthoring (write lockdown)', () => {
     }
     expect(threw).toBe(true);
     // Nothing was written.
-    expect(await ProvenanceApi.eventsFor(PATH)).toHaveLength(0);
+    expect(await asSystem(() => ProvenanceApi.eventsFor(PATH))).toHaveLength(0);
   });
 });
