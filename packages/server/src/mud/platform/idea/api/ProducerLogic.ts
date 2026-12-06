@@ -43,7 +43,7 @@ const ProducerApiCallers = SecurityPolicies.FromModule('/api/producer#ProducerAp
  */
 const ProducerBootCallers = SecurityPolicies.AnyOf(
   ProducerApiCallers,
-  SecurityPolicies.FromTemplate('/platform/idea/ProducerStandings'),
+  SecurityPolicies.FromTemplate('/platform/idea/standings/ProducerStandings'),
 );
 
 /**

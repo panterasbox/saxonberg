@@ -24,8 +24,8 @@ import { ProducerApi } from '../../../../api/producer';
 import { EventApi } from '../../../../api/event';
 import EventRegistry from '../../registry/EventRegistry';
 import { StuffApi } from '../../../../api/stuff';
-import ParticipationStandings from '../../ParticipationStandings';
-import ProducerStandings from '../../ProducerStandings';
+import ParticipationStandings from '../../standings/ParticipationStandings';
+import ProducerStandings from '../../standings/ProducerStandings';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { Idea } from '../../../../lib/stuff/Idea';
@@ -161,11 +161,11 @@ afterEach(() => {
 async function bootConsumer(): Promise<void> {
   const s =
     StuffApi.findByTemplatePath<ParticipationStandings>(
-      '/platform/idea/ParticipationStandings',
+      '/platform/idea/standings/ParticipationStandings',
     ) ??
     makeStuffAtPath(
       () => new ParticipationStandings(),
-      '/platform/idea/ParticipationStandings',
+      '/platform/idea/standings/ParticipationStandings',
     );
   await s.warm();
 }
@@ -174,11 +174,11 @@ async function bootConsumer(): Promise<void> {
 async function bootProducer(): Promise<void> {
   const s =
     StuffApi.findByTemplatePath<ProducerStandings>(
-      '/platform/idea/ProducerStandings',
+      '/platform/idea/standings/ProducerStandings',
     ) ??
     makeStuffAtPath(
       () => new ProducerStandings(),
-      '/platform/idea/ProducerStandings',
+      '/platform/idea/standings/ProducerStandings',
     );
   await s.warm();
 }

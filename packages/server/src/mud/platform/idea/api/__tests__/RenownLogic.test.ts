@@ -18,7 +18,7 @@ import { RenownApi } from '../../../../api/renown';
 import { EventApi } from '../../../../api/event';
 import EventRegistry from '../../registry/EventRegistry';
 import { StuffApi } from '../../../../api/stuff';
-import RenownStandings from '../../RenownStandings';
+import RenownStandings from '../../standings/RenownStandings';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { Idea } from '../../../../lib/stuff/Idea';
@@ -109,11 +109,11 @@ afterEach(() => {
 async function bootRenown(): Promise<void> {
   const s =
     StuffApi.findByTemplatePath<RenownStandings>(
-      '/platform/idea/RenownStandings',
+      '/platform/idea/standings/RenownStandings',
     ) ??
     makeStuffAtPath(
       () => new RenownStandings(),
-      '/platform/idea/RenownStandings',
+      '/platform/idea/standings/RenownStandings',
     );
   await s.warm();
 }

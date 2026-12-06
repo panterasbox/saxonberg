@@ -20,7 +20,7 @@ import { ConsumerApi } from '../../../../api/consumer';
 import { EventApi } from '../../../../api/event';
 import EventRegistry from '../../registry/EventRegistry';
 import { StuffApi } from '../../../../api/stuff';
-import ParticipationStandings from '../../ParticipationStandings';
+import ParticipationStandings from '../../standings/ParticipationStandings';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { Idea } from '../../../../lib/stuff/Idea';
@@ -128,11 +128,11 @@ afterEach(() => {
 async function bootConsumer(): Promise<void> {
   const s =
     StuffApi.findByTemplatePath<ParticipationStandings>(
-      '/platform/idea/ParticipationStandings',
+      '/platform/idea/standings/ParticipationStandings',
     ) ??
     makeStuffAtPath(
       () => new ParticipationStandings(),
-      '/platform/idea/ParticipationStandings',
+      '/platform/idea/standings/ParticipationStandings',
     );
   await s.warm();
 }

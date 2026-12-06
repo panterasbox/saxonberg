@@ -46,7 +46,7 @@ const ConsumerApiCallers = SecurityPolicies.FromModule('/api/consumer#ConsumerAp
  */
 const ConsumerBootCallers = SecurityPolicies.AnyOf(
   ConsumerApiCallers,
-  SecurityPolicies.FromTemplate('/platform/idea/ParticipationStandings'),
+  SecurityPolicies.FromTemplate('/platform/idea/standings/ParticipationStandings'),
 );
 
 /**

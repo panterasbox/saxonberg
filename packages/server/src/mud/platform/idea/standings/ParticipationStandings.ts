@@ -1,12 +1,12 @@
 /**
- * RenownStandings — the self-warming home of the renown standing aggregate — the measured, signed 'quality' half of consumer influence
+ * ParticipationStandings — the self-warming home of the participation standing aggregate — the consumer-influence quantity faucet
  * (the MaturationProfileCatalogue shape; the boot()-retirement direction:
  * an operator-shaped warm does not belong on a consumer Api).
  *
  * `onCreate` warms the materialized aggregate read-cache
- * (`RenownStanding.warm()` — so the first reads are populated) and
+ * (`ParticipationStanding.warm()` — so the first reads are populated) and
  * then installs the ingestion tap(s) + the real-time recompute
- * schedule on the {@link RenownLogic} singleton. The tap/schedule
+ * schedule on the {@link ConsumerLogic} singleton. The tap/schedule
  * state (subscription + schedule handles) stays on the Logic — it is
  * entangled with the Logic's module internals and its hot-reload
  * re-assertion — so the install methods live there, their gates
@@ -16,16 +16,16 @@
  * NOT an AppBootstrap sequencer line.
  */
 
-import { Idea } from '../../lib/stuff/Idea';
-import RenownStanding from '../../lib/standing/RenownStanding';
-import { RenownLogic } from './api/RenownLogic';
-import { StuffApi } from '../../api/stuff';
-import type { VetoResult } from '../../lib/errors';
-import type { EvictionContext } from '../../lib/stuff/Stuff';
+import { Idea } from '../../../lib/stuff/Idea';
+import ParticipationStanding from '../../../lib/standing/ParticipationStanding';
+import { ConsumerLogic } from '../api/ConsumerLogic';
+import { StuffApi } from '../../../api/stuff';
+import type { VetoResult } from '../../../lib/errors';
+import type { EvictionContext } from '../../../lib/stuff/Stuff';
 
-const RenownStandingsBase = Idea;
+const ParticipationStandingsBase = Idea;
 
-export default class RenownStandings extends RenownStandingsBase {
+export default class ParticipationStandings extends ParticipationStandingsBase {
   /** Residency veto — the warm + taps; a culled singleton re-arms nothing. */
   public canEvict(_context: EvictionContext): VetoResult {
     return { ok: false, reason: 'system singleton; never culled' };
@@ -34,7 +34,7 @@ export default class RenownStandings extends RenownStandingsBase {
   public canDestruct(): VetoResult {
     return {
       ok: false,
-      reason: 'RenownStandings is a system singleton; never destructed',
+      reason: 'ParticipationStandings is a system singleton; never destructed',
     };
   }
 
@@ -47,16 +47,15 @@ export default class RenownStandings extends RenownStandingsBase {
    * (all idempotent). Public so a pack go-live can re-warm.
    */
   public async warm(): Promise<void> {
-    await RenownStanding.warm();
+    await ParticipationStanding.warm();
     // The Api's own logic() factory (with its HMR getCurrentExport
     // wrapper) is authoritative; at boot the statically-imported class
     // is identical, and singletonSync returns any already-live one.
     const logic = StuffApi.singletonSync(
-      '/platform/idea/api/renown',
-      () => new RenownLogic(),
+      '/platform/idea/api/consumer',
+      () => new ConsumerLogic(),
     );
-    logic.installReactionTap();
-    logic.installReceptionTap();
+    logic.installDispatchTap();
     logic.installRecomputeSchedule();
   }
 }

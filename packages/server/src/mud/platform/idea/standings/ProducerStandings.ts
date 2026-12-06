@@ -1,12 +1,12 @@
 /**
- * ParticipationStandings — the self-warming home of the participation standing aggregate — the consumer-influence quantity faucet
+ * ProducerStandings — the self-warming home of the producer standing aggregate — the make faucet, the third influence stock
  * (the MaturationProfileCatalogue shape; the boot()-retirement direction:
  * an operator-shaped warm does not belong on a consumer Api).
  *
  * `onCreate` warms the materialized aggregate read-cache
- * (`ParticipationStanding.warm()` — so the first reads are populated) and
+ * (`ProducerStanding.warm()` — so the first reads are populated) and
  * then installs the ingestion tap(s) + the real-time recompute
- * schedule on the {@link ConsumerLogic} singleton. The tap/schedule
+ * schedule on the {@link ProducerLogic} singleton. The tap/schedule
  * state (subscription + schedule handles) stays on the Logic — it is
  * entangled with the Logic's module internals and its hot-reload
  * re-assertion — so the install methods live there, their gates
@@ -16,16 +16,16 @@
  * NOT an AppBootstrap sequencer line.
  */
 
-import { Idea } from '../../lib/stuff/Idea';
-import ParticipationStanding from '../../lib/standing/ParticipationStanding';
-import { ConsumerLogic } from './api/ConsumerLogic';
-import { StuffApi } from '../../api/stuff';
-import type { VetoResult } from '../../lib/errors';
-import type { EvictionContext } from '../../lib/stuff/Stuff';
+import { Idea } from '../../../lib/stuff/Idea';
+import ProducerStanding from '../../../lib/standing/ProducerStanding';
+import { ProducerLogic } from '../api/ProducerLogic';
+import { StuffApi } from '../../../api/stuff';
+import type { VetoResult } from '../../../lib/errors';
+import type { EvictionContext } from '../../../lib/stuff/Stuff';
 
-const ParticipationStandingsBase = Idea;
+const ProducerStandingsBase = Idea;
 
-export default class ParticipationStandings extends ParticipationStandingsBase {
+export default class ProducerStandings extends ProducerStandingsBase {
   /** Residency veto — the warm + taps; a culled singleton re-arms nothing. */
   public canEvict(_context: EvictionContext): VetoResult {
     return { ok: false, reason: 'system singleton; never culled' };
@@ -34,7 +34,7 @@ export default class ParticipationStandings extends ParticipationStandingsBase {
   public canDestruct(): VetoResult {
     return {
       ok: false,
-      reason: 'ParticipationStandings is a system singleton; never destructed',
+      reason: 'ProducerStandings is a system singleton; never destructed',
     };
   }
 
@@ -47,15 +47,15 @@ export default class ParticipationStandings extends ParticipationStandingsBase {
    * (all idempotent). Public so a pack go-live can re-warm.
    */
   public async warm(): Promise<void> {
-    await ParticipationStanding.warm();
+    await ProducerStanding.warm();
     // The Api's own logic() factory (with its HMR getCurrentExport
     // wrapper) is authoritative; at boot the statically-imported class
     // is identical, and singletonSync returns any already-live one.
     const logic = StuffApi.singletonSync(
-      '/platform/idea/api/consumer',
-      () => new ConsumerLogic(),
+      '/platform/idea/api/producer',
+      () => new ProducerLogic(),
     );
-    logic.installDispatchTap();
+    logic.installEngagementTap();
     logic.installRecomputeSchedule();
   }
 }
