@@ -1,5 +1,22 @@
 # Draft Constitution of the Compact
 
+> ⭐⭐ **2026-12-06 — every article is final, and the text is RENUMBERED.** The
+> constitution lives in the law pack
+> ([`constitution.yaml`](../../../packages/content/compact-law/content/law/constitution.yaml)),
+> nine articles. This file is now the **drafting record**: each article's
+> note below explains its words, under the **OLD** numbers. The mapping:
+>
+> | old | new | | old | new |
+> |---|---|---|---|---|
+> | Preamble | Preamble | | VII The Record | **VI** |
+> | II Membership | **I** | | IX Expression | **VII** |
+> | III Influence | **II** | | X Amendment | **VIII** |
+> | IV The Legislature (+ the purse, old VIII) | **III** | | XI Founding | **IX** |
+> | V The Executive (+ emergency, old XII) | **IV** | | I, XIII | deleted |
+> | VI The Judiciary | **V** | | Schedule | → statute |
+>
+> So "IV.7" in a note below is the purse, now III.7; "VII.5" is now VI.5.
+
 > **Status: DRAFT — not ratified.** ⭐ **Articles move into the law one at a time** — the Preamble and Article I are in [`compact-law`](../../../packages/content/compact-law/content/law/constitution.yaml) (2026-12-05); the rest are still drafted here. A formal consolidation of the design in
 > [cooperative-slate.md](../../slates/society/cooperative-slate.md) into normative articles. The
 > slate carries the *rationale*; this document carries the *provisions*. Five
@@ -641,7 +658,17 @@
 > > interpretation is **amendment** (Art. X). Eternity clauses are interpreted
 > > most strictly; their only revision is by founding anew (Art. X §4).
 
-## Schedule of Parameters
+## ~~Schedule of Parameters~~ — LEFT THE CONSTITUTION (owner, 2026-12-06)
+
+> Its rows existed because the old draft put tuning constants under
+> constitutional tiers. Now the voting method, thresholds, bill life, jury
+> sizes, terms and windows are law (new III.4, V.3), so each row belongs to the
+> statute it configures — the founding voting law, the procedure act, the
+> courts statute. The only numbers left in the constitution are in its text:
+> *two of the three* (III.2), *all three* (III.3, IV.3, V.5, VIII.1) and *two
+> thirds* (VIII.1, IX.2). The table below is kept as a worklist for those
+> statutes; its tier column is obsolete.
+
 
 The articles above are the **logic**; this Schedule is the **configuration.**
 Every tunable value the constitution depends on is named here once, with its

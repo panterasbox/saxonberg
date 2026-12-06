@@ -32,12 +32,12 @@ record, with every decision's reasoning:
 
 | paper | article | its seed |
 |---|---|---|
-| [One body, three counts](./legislature.md) | IV, the Legislature | the novel arrangement; why the Speaker is in the text |
-| *(to write)* | V, the Executive | the mandate: law enforced by people or by code, and the executive satisfies both; the Hollowtown play-through (a community with no engineers still governs); removal for refusing, never for vetoing; why capital keeps the lights on in a vacancy |
-| *(to write)* | VI, the Judiciary | the court as code review; why who-judges is modular (juries, a bench, a few trusted judges) and what guards independence under any of them; the Clerk: no pen, only a signature |
-| ⭐ [The record is the territory](./record.md) | VII, the Record | trust by construction, never by keeper; why caucuses stay private (only offices, chambers and courts are recorded); the past is closed, never erased — and the record survives in the people it records |
-| *(to write)* | IX, Expression | why the founder lists one right and not a bill of rights (Federalist 84; rights by amendment, from the library); why political speech is structure in a game about governing; content versus conduct |
-| *(to write)* | X, Amendment | zero locks: the protection is who must agree (every interest, then the people), not unamendable text; the fork as the final check on everyone, the founder included |
 | *(to write)* | Preamble | players first: the consumer is the third body that balances capital and labor — the thesis in one word order |
-| *(to write)* | II, Membership | a closed list of the grounds the law may treat members differently by — equal protection from the other side, and why residence is not on it |
-| *(to write)* | III, Influence | why capital may one day trade like voting stock while labor and consumer influence never move: the protection against capital is the other two chambers, so capital must never be able to buy them |
+| *(to write)* | I, Membership | a closed list of the grounds the law may treat members differently by — equal protection from the other side, and why residence is not on it |
+| *(to write)* | II, Influence | why capital may one day trade like voting stock while labor and consumer influence never move: the protection against capital is the other two chambers, so capital must never be able to buy them |
+| [One body, three counts](./legislature.md) | III, the Legislature | the novel arrangement; why the Speaker is in the text |
+| *(to write)* | IV, the Executive | the mandate: law enforced by people or by code, and the executive satisfies both; the Hollowtown play-through (a community with no engineers still governs); removal for refusing, never for vetoing; why capital keeps the lights on in a vacancy |
+| *(to write)* | V, the Judiciary | the court as code review; why who-judges is modular (juries, a bench, a few trusted judges) and what guards independence under any of them; the Clerk: no pen, only a signature |
+| ⭐ [The record is the territory](./record.md) | VI, the Record | trust by construction, never by keeper; why caucuses stay private (only offices, chambers and courts are recorded); the past is closed, never erased — and the record survives in the people it records |
+| *(to write)* | VII, Expression | why the founder lists one right and not a bill of rights (Federalist 84; rights by amendment, from the library); why political speech is structure in a game about governing; content versus conduct |
+| *(to write)* | VIII, Amendment | zero locks: the protection is who must agree (every interest, then the people), not unamendable text; the fork as the final check on everyone, the founder included |

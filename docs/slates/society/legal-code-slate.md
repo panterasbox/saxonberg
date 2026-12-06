@@ -8,7 +8,8 @@
 > doctrine plainly — **no legal machinery, no statute engine**.
 > ⭐ **2026-12-05 — the Compact's law has a home:** the `compact-law` pack (root
 > `/compact`) declares the `law` document kind and ships the constitution's
-> Preamble and Article I at `/compact/law/constitution` (`process: founding`,
+> Preamble and Article I at `/compact/law/constitution` (since 2026-12-06 the whole
+> constitution, nine articles) (`process: founding`,
 > provision ids never reused, entrenchment on Art. X's ladder). That settles
 > the Compact exception (§ Storage) as a fixed document root. Tier B (physics,
 > the game's own rules) is NOT Compact law: it is the tech tree's `Principle`

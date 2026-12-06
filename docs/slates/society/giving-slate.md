@@ -174,7 +174,7 @@ held claims, reversing entries, the wording rules and the firewall all stand.
      Pool units ÷ net money in is the round's **discovered price**.
 - **The next round's posted price is set from the last discovered price**, within a
   bounded step. Demand reads off the bits pool; recurring patrons are insulated from it.
-- ⛔ **SUPERSEDED 2026-12-06 (owner): capital launches 1 for 1, linear** — *"I need the money and I don't want to discourage large donos"*; a curve favoring many small gifts is a later change the community may agree to (draft constitution Art. IV §4 leaves the method to law). The original line: **The concave curve applies per patron per month**: $50 a month earns meaningfully less
+- ⛔ **SUPERSEDED 2026-12-06 (owner): capital launches 1 for 1, linear** — *"I need the money and I don't want to discourage large donos"*; a curve favoring many small gifts is a later change the community may agree to (draft constitution III.4 leaves the method to law). The original line: **The concave curve applies per patron per month**: $50 a month earns meaningfully less
   than 10× $5 a month, but the same every month.
 - **Bounded issuance.** New rate locks open only in windows. Supply = the recurring rates
   × their months, plus one fixed pool per round, so issuance is predictable.
@@ -337,7 +337,7 @@ risk."* (Not legal advice; the shape of the question for counsel.)
    work, I'm not trying to overturn centuries of proven capitalist institutions."* Equity that moves without its vote
    is the odd case (founder-control share classes), and it rewards the wrong holder. The protection against capital is
    the other two chambers: the constitution holds only that **labor and consumer influence never transfer** (proposed,
-   draft constitution Art. III §3), so capital cannot buy them; capital's transfer is statute (the Capital Standing
+   draft constitution, now II.2), so capital cannot buy them; capital's transfer is statute (the Capital Standing
    Act), when the model earns it. ⚠ Beta protections built for stake that never moves (decay first) get re-checked
    then. The original item, kept for the record: **The vote never transfers** (lenses 4 and 7). A market in votes is vote-buying built in as a feature, and it
    defeats every protection the [beta terms](../../compact/governance/beta-standing-terms.md) rest on: buying from many
@@ -358,12 +358,12 @@ risk."* (Not legal advice; the shape of the question for counsel.)
 ## The founding-member mark (2026-12-06) **[CANDIDATE — the owner]**
 
 The owner, finalizing the constitution's founding article: pre-ratification influence is **provisional** (draft
-constitution XI.3 — ratification may reset everyone to zero), so the one guarantee on offer to early supporters is *"a
+constitution IX.3 — ratification may reset everyone to zero), so the one guarantee on offer to early supporters is *"a
 founders badge of some sort … it could just be an NFT we mint and people can value that however they want."* Not
 constitutional — *"it's a constitution not a marketing doc."*
 
 - **Where it could live with no new machinery:** a *founding member* **deed in the chronicle**, the append-only
-  identity ledger ([chronicle.md](../../subsystems/chronicle.md)). Permanent, and under draft constitution VII.2 (the
+  identity ledger ([chronicle.md](../../subsystems/chronicle.md)). Permanent, and under draft constitution VI.2 (the
   record is closed, never erased) it outlasts the clean slate itself. No badge system exists anywhere yet; a visible
   mark on the profile or `score` card is the display question.
 - **An NFT mirror, optionally, later** — a free mint is a collectible; ⚠ a **sold** token edges toward the securities

@@ -291,7 +291,7 @@ methods), `@Shadowing`, `@TestOnly`, `@RequiresActive`, `@Final`, `@Unshadowable
 replace. The only descriptive metadata is `static fieldMeta` (`authorable: true`), a plain table.
 This palette is a **new kind**, and must look different.
 
-> ⭐ **Proposed for the constitution (2026-12-05), Art. V §6:** *"Code that enforces the law cites the
+> ⭐ **In the constitution (2026-12-06), IV.1:** *"Code that enforces the law cites the
 > provision that authorizes it, and the citation is public."* The palette is how the code meets it.
 
 ### Inert by construction
