@@ -25,8 +25,8 @@
  * `Function` as its constructor, and `Function('return process')()` from
  * there reaches the host — the documented weakness of Node's `vm`. So the
  * caller-identity gates (D14, W0b) hold against eval'd code that plays by
- * the surface, and eval stays a wizard's verb (`requiresWizard`): a wizard
- * already authors the TypeScript. `isolated-vm` (below) is what closes it.
+ * the surface, and eval stays a code-trusted verb, open only to those who
+ * already author the TypeScript. `isolated-vm` (below) is what closes it.
  *
  * ⛔ **`@TestOnly` statics are bound as STUBS that name their door.**
  * `WorldClockApi.advance` and every `TestHarnessApi` static throw, from
