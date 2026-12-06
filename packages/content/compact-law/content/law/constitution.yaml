@@ -28,6 +28,8 @@
 #     kept in more hands than one, its safety the polity's first duty.
 #   - Article IX, Expression (2026-12-06) — the founder's one right: no
 #     sanction for the content of political expression.
+#   - Article X, Amendment (2026-12-06) — all three chambers, then two thirds
+#     of the members voting; zero locks; leave with a copy, or fork.
 # Every other article is still in the drafting record, unreviewed.
 # Articles I and VIII were deleted (see the draft).
 title: The Constitution of the Compact
@@ -219,3 +221,19 @@ articles:
         text: >-
           No member may be sanctioned for the content of political expression,
           including criticism of the government or of its founder.
+  - id: X
+    title: Amendment
+    provisions:
+      - id: X.1
+        text: >-
+          An amendment to this Constitution must pass all three chambers, and
+          then be ratified by two thirds of the members voting, one vote each,
+          after a time for deliberation the law sets.
+      - id: X.2
+        text: >-
+          No part of this Constitution is beyond amendment.
+      - id: X.3
+        text: >-
+          Any member may leave the polity with a copy of their own record and
+          of what they made, and any members may found another polity from
+          this one.

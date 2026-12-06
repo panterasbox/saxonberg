@@ -502,21 +502,37 @@
 > > sanctioned for the content of protected expression, nor judged by reputation
 > > rather than by the merits of the matter.**
 
-## Article X — Amendment & Entrenchment
+## Article X — Amendment — **FINAL (owner, 2026-12-06)**
 
-1. Law changes in tiers of increasing difficulty: **ordinary law** (majority
-   of chambers); **organic law** (supermajority of the affected chamber);
-   **constitutional amendment**; and **eternity clauses**.
-2. A constitutional amendment requires a **supermajority of *every*
-   chamber**, **sustained** through a mandatory deliberation period, and
-   **ratified by a one-member-one-vote referendum** — for justice and the
-   social contract belong to all equally, though governance is weighted.
-3. **Eternity clauses** — Article I, the firewall, the co-equality of the
-   chambers, the **tamper-evidence and universal verifiability of the
-   record**, judicial egalitarianism, and this amendment rule itself — may
-   not be amended.
-4. The only change to an eternity clause is to **found a new polity** (a
-   fork), to which members may freely migrate.
+> The text is in the law pack (`constitution/X.1`–`X.3`). What it decided:
+>
+> - ⭐ **Zero locks** (owner: *"as few things locked as possible"*, taken to
+>   zero). The eternity list evaporated — Article I deleted, the firewall
+>   compliance, judicial egalitarianism modular (VI.3) — and the rest is
+>   protected by **who must agree**, not by any unamendable clause: an
+>   amendment needs **all three chambers** (each by its own method, IV.4), so
+>   every interest holds a veto over every change and no chamber can lose its
+>   equal vote without consenting — the one thing the US locks (equal Senate
+>   suffrage without a state's consent), got for free. **X.2 says it
+>   outright** because the old draft said the opposite.
+> - **X.1 — two thirds of the members voting, one vote each** (owner): the
+>   persons' veto after the interests agree (the same persons' voice as the
+>   PM's seating and the Clerk's nomination). The numbers are in the text
+>   because a bar set by law could be lowered by law. No PM veto: IV.3
+>   reaches only a two-chamber bill. ⚠ **Accepted soft spot** (owner): the
+>   deliberation time is the law's, so ordinary law could set it short — the
+>   protection is who must agree, not how long; a fixed floor would have been
+>   the constitution's only number and a real-time/game-time mess.
+> - **Tiers collapsed:** ordinary law is IV.2; "organic law" (the voting
+>   system's protected constants) is replaced by IV.4's chamber consent; the
+>   Schedule's tier column follows when the Schedule is taken up.
+> - **X.3 — exit and fork:** the final check on everyone, founder included
+>   (Schell #37). *"A copy"* — you take your record and your work, nothing is
+>   ripped out of the world the others stay in; *"their own record"* —
+>   identity, standing, chronicle, transcripts (the personal vault of
+>   data-and-backups § 8); the fork makes the polity's side of the AGPL
+>   explicit. Absorbs "exit with one's data and creations" from the old
+>   Art. IX.
 
 ## Article XI — Founding & Transition  **[OPEN]**
 
