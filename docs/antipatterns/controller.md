@@ -355,7 +355,7 @@ execute(model, ctx) {
 // CORRECT — validator in the YAML
 // var.yaml
 verbs: [var]
-controller: /platform/idea/cmd/shell/VarListController
+controller: /platform/idea/cmd/shell/var/VarListController
 validators:
   - /lib/command/validators/requiresEnvironment
 subcommands: …   # each names its own controller

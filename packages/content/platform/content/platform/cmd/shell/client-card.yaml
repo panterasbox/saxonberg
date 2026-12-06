@@ -5,7 +5,7 @@
 # interpreter un-prefixed from a scoped bar.
 verbs: [client-card]
 category: shell
-controller: /platform/idea/cmd/shell/ClientCardListController
+controller: /platform/idea/cmd/shell/client-card/ClientCardListController
 description: "Keep, size, place, tray or close a card."
 help: |
   Every change to which cards are up, and where, is one of these — a real
@@ -50,80 +50,80 @@ examples:
 # naming the actions.
 subcommands:
   list:
-    controller: /platform/idea/cmd/shell/ClientCardListController
+    controller: /platform/idea/cmd/shell/client-card/ClientCardListController
     description: "What is open: size, place, live"
   pin:
-    controller: /platform/idea/cmd/shell/ClientCardPinController
+    controller: /platform/idea/cmd/shell/client-card/ClientCardPinController
     description: "Keep it (a pinned card stays live)"
     args:
       - name: cardId
         type: string
         required: true
   unpin:
-    controller: /platform/idea/cmd/shell/ClientCardUnpinController
+    controller: /platform/idea/cmd/shell/client-card/ClientCardUnpinController
     description: "Let it age out again (= dismiss)"
     args:
       - name: cardId
         type: string
         required: true
   dismiss:
-    controller: /platform/idea/cmd/shell/ClientCardUnpinController
+    controller: /platform/idea/cmd/shell/client-card/ClientCardUnpinController
     description: "Let it age out again (= unpin)"
     args:
       - name: cardId
         type: string
         required: true
   auto:
-    controller: /platform/idea/cmd/shell/ClientCardAutoController
+    controller: /platform/idea/cmd/shell/client-card/ClientCardAutoController
     description: "Hand the decision back to the catalogue"
     args:
       - name: cardId
         type: string
         required: true
   close:
-    controller: /platform/idea/cmd/shell/ClientCardArrangeController
+    controller: /platform/idea/cmd/shell/client-card/ClientCardArrangeController
     description: "Close it now"
     args:
       - name: cardId
         type: string
         required: true
   grow:
-    controller: /platform/idea/cmd/shell/ClientCardArrangeController
+    controller: /platform/idea/cmd/shell/client-card/ClientCardArrangeController
     description: "Tray → unit → medium → full"
     args:
       - name: cardId
         type: string
         required: true
   shrink:
-    controller: /platform/idea/cmd/shell/ClientCardArrangeController
+    controller: /platform/idea/cmd/shell/client-card/ClientCardArrangeController
     description: "Full → medium → unit → tray"
     args:
       - name: cardId
         type: string
         required: true
   maximize:
-    controller: /platform/idea/cmd/shell/ClientCardArrangeController
+    controller: /platform/idea/cmd/shell/client-card/ClientCardArrangeController
     description: "Straight to full"
     args:
       - name: cardId
         type: string
         required: true
   minimize:
-    controller: /platform/idea/cmd/shell/ClientCardArrangeController
+    controller: /platform/idea/cmd/shell/client-card/ClientCardArrangeController
     description: "Put it in the tray"
     args:
       - name: cardId
         type: string
         required: true
   restore:
-    controller: /platform/idea/cmd/shell/ClientCardArrangeController
+    controller: /platform/idea/cmd/shell/client-card/ClientCardArrangeController
     description: "Take it out of the tray (at unit)"
     args:
       - name: cardId
         type: string
         required: true
   move:
-    controller: /platform/idea/cmd/shell/ClientCardMoveController
+    controller: /platform/idea/cmd/shell/client-card/ClientCardMoveController
     description: "Place it at a column and row; the column's cards below shift down"
     args:
       - name: cardId
@@ -136,14 +136,14 @@ subcommands:
         type: number
         required: true
   place:
-    controller: /platform/idea/cmd/shell/ClientCardArrangeController
+    controller: /platform/idea/cmd/shell/client-card/ClientCardArrangeController
     description: "Place it where it is"
     args:
       - name: cardId
         type: string
         required: true
   unplace:
-    controller: /platform/idea/cmd/shell/ClientCardArrangeController
+    controller: /platform/idea/cmd/shell/client-card/ClientCardArrangeController
     description: "Let it flow again"
     args:
       - name: cardId

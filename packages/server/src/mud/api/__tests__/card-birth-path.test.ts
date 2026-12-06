@@ -185,12 +185,12 @@ describe('a card is born on the server, or not at all', () => {
         // ⭐ `map` opens the navigator (client-surface, 2026-11-01).
         'mud/platform/idea/cmd/perception/MapController.ts:open',
         'mud/platform/idea/cmd/perception/SenseController.ts:open',
-        'mud/platform/idea/cmd/shell/CockpitModeController.ts:applyCardArrangement',
+        'mud/platform/idea/cmd/shell/cockpit/CockpitModeController.ts:applyCardArrangement',
         // ⭐ client-surface D6/D10: a terminal is a card, opened by
         // `cockpit terminal`; settings are a card, opened by `settings`.
-        'mud/platform/idea/cmd/shell/CockpitTerminalController.ts:showInTerminal',
-        'mud/platform/idea/cmd/shell/ClientLayoutRecallController.ts:applyCardArrangement',
-        'mud/platform/idea/cmd/shell/SettingsListController.ts:open',
+        'mud/platform/idea/cmd/shell/cockpit/CockpitTerminalController.ts:showInTerminal',
+        'mud/platform/idea/cmd/shell/client-layout/ClientLayoutRecallController.ts:applyCardArrangement',
+        'mud/platform/idea/cmd/shell/settings/SettingsListController.ts:open',
         // ⭐ the which build: `which` / `which ~` open the one `which` card.
         'mud/platform/idea/cmd/shell/WhichController.ts:open',
         'mud/platform/idea/cmd/shell/WhichRelationsController.ts:open',
