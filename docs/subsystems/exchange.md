@@ -23,6 +23,8 @@ the phone, buy another, and everything is still there.
 | `MessagesApp`, `WalletApp`, `ForumsApp`, `CalendarApp`, `RodneyApp`, `BankApp`, `PowerApp` | `platform/idea/` | an app's verbs are declared by its class (§ 12.6); `PowerApp` is a utility's (`power` — Terminus Power's, free; [energy.md](./energy.md)) |
 | `LicenseCredential` | `lib/credential/Credential.ts`, kind `license` | the licenses a person holds — owned, or a subscription paid through a game second |
 | `App.floor` | `platform/idea/App.ts`, authored on the app row | a floor app (`isFloorApp()`) can't be uninstalled |
+| an app's own state | `platform/idea/App.ts`; the instance the line hosts | ⭐ an installed app is a per-person instance (the line clones the row and owns it), so an app that keeps something declares persistent `runtimeState` fields as any Stuff does — no record, no key; the line saves them (§ Persistence). Rodney is the first: the whole stream is its ([livestream.md](./livestream.md)) |
+| `App.releaseForUninstall()` | `platform/idea/App.ts` (`@hook`, default `null`) | asked by `HasLineMixin.uninstall` before the instance is destructed: refuse with a reason row (Rodney on air → `app-on-air`), or let go of what the app keeps OUTSIDE its instance (Rodney revokes its two tokens). Not `onDestruct` — a body leaving the world destructs its apps too |
 
 The kernel keeps the line, the shapes (carriers, apps, the `apps` verb, the
 reach) and the persistence; the pack keeps the works and the sale. With no
@@ -128,7 +130,24 @@ The line is the body's own state: `installedApps` (`AetherHostMixin`) and
 `credentials` (`CredentialWalletMixin`) are persistent fields, captured into
 the body's snapshot (`holder_snapshots`) with everything else and
 materialized on the next body — the apps re-hosted from the list. A paid
-install, a renewal and `setLicenseTerm` capture at once. `openLine` (at
+install, a renewal, `setLicenseTerm` and an uninstall capture at once (so a
+restart never hands an uninstalled app back).
+
+⭐ **What an app keeps rides the line too** (broadcast W7, D46/D54).
+`AetherHostMixin.captureSlice` answers `{ fields: { installedApps }, apps }`
+— the apps slice (`AppsSlice`, beside `FixturesSlice`): each hosted app's
+persistent fields, keyed by its row path, read through the capture seam's
+`CaptureContext.runtimeFields`; an app with no persistent field writes no
+entry, and a host with no stateful app writes no map. At restore the field
+pass re-hosts the apps from `installedApps` first, then `hydrateSlice` gives
+each its fields back; an entry whose app is no longer installed is skipped
+with a warning. Uninstalling destructs the instance, so what it kept is gone
+and a reinstall starts empty. ⚠ The fork slice `Line` carries the installed
+list only, never an app's state: a shade's Rodney is a fresh, offline one.
+⚠ `CalendarMixin` is the same mistake Rodney was — the calendar's entries sit
+on the body while its verbs are `CalendarApp`'s; moving them onto the app
+(fields on the app, the ping re-booked at restore) is deferred
+([calendar.md](./calendar.md)). `openLine` (at
 loadout) finds the works, relinks the payment credential from the person's
 accounts, and runs any renewal due.
 
@@ -160,7 +179,8 @@ are its own state, so the Business that takes the cut now IS the works
 ## Deferred
 
 The Exchange's Terms as a posted document · a corpo publishing a PAID app ·
-a credential kind made of rows · cutting a line, delisting an app (and the
+a credential kind made of rows · the calendar's entries moving onto
+`CalendarApp` · cutting a line, delisting an app (and the
 criterion, appeal and tier owed with them) · the works on the grid · aether
 locks and the fob · the message-frame tooltip · an app degrading on a carrier
 that cannot show it · `wallet grant`. See aether-devices-slate § 12.

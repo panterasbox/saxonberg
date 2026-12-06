@@ -2,7 +2,8 @@
 
 The livestream subsystem is the server half of the **Rodney** overlay
 (`packages/rodney`) and of a streamer's own controls: **the stream a
-played body is running** (`BroadcastMixin`), the **program** it runs (a
+person runs, kept by their installed Rodney app** (`BroadcastMixin` on
+`RodneyApp`), the **program** it runs (a
 document at `/platform/programs/<name>`), the `rodney` and `program` verbs,
 the per-streamer **broadcast feed** that pushes an allowlisted show to
 the streamer's OBS browser sources, the **control door** pblive's Stream
@@ -21,21 +22,22 @@ clip tooling (`tools/clips`).
 > message to every online player — a comms concept. The "broadcast"
 > here is the **livestream**: an out-of-band, read-only projection to
 > overlay clients. They share an English word, not a namespace — which is
-> also why the mixin is `BroadcastMixin` (the stream a body carries).
+> also why the mixin is `BroadcastMixin` (the stream a person's Rodney carries).
 
 ## The pieces
 
 | Piece | Where | Role |
 |---|---|---|
-| `BroadcastMixin` | `lib/livestream/Broadcast.ts`, composed on every `Avatar` inside the spine | The stream's state and every transition; the allowlisted `show()`. `Mixins.Broadcast`, `MixinApi.isBroadcastHost`. |
+| `BroadcastMixin` | `lib/livestream/Broadcast.ts`, composed on `RodneyApp` only (broadcast W7) | The stream's state and every transition; the allowlisted `show()`; `getStreamerId()` (the host's player), `forgetTokens()`. `Mixins.Broadcast`, `MixinApi.isBroadcastHost` — which narrows an **app**, never a body. |
 | `StandbyReason` · `LowerThirdPanel` | `lib/livestream/` (`@internal` value objects) | A reason row and a panel row, validated. |
 | `standby-reason` · `lower-third-panel` · `stream-token` | kind declarations (`/platform/kinds/<kind>`) | Reasons and panels are platform-pack rows (`/platform/standby-reasons/<key>`, `/platform/lower-third-panels/<key>`); tokens are runtime-written (`/platform/stream-tokens/<sha256>`, `onVanish: keep`). |
-| `StreamApi` ↔ `StreamLogic` | `api/stream.ts`, `platform/idea/api/StreamLogic.ts` | Tokens (`issueToken`/`resolveToken`), the away grammar (`interpretAway`, `parseDuration`), the rows (`standbyReasons`, `lowerThirdPanels`), the program statics (`createProgram`, `amendProgram`, `attachFeed`, `detachFeed`, `runProgram`, `programGate`, `programListing`, `frontListing`, `programs()`), the streamer's numbers. |
+| `StreamApi` ↔ `StreamLogic` | `api/stream.ts`, `platform/idea/api/StreamLogic.ts` | Tokens (`issueToken`/`resolveToken`), the away grammar (`interpretAway`, `parseDuration`), the rows (`standbyReasons`, `lowerThirdPanels`), the program statics (`createProgram`, `amendProgram`, `attachFeed`, `detachFeed`, `runProgram`, `programGate`, `programListing`, `frontListing`, `programs()`), `revokeToken` (uninstall), the streamer's numbers. |
 | `program` kind · `Program` · `ProgramCatalogue` | `content/kinds/program.yaml`, `lib/livestream/Program.ts`, `platform/idea/ProgramCatalogue.ts` | A broadcast's standing record at `/platform/programs/<name>`: title, owner (a titled path) + `ownerName`, a `calendar` (the one calendar's entries — [calendar.md](./calendar.md)), proven `feeds`, the `runner`. Written only by `StreamLogic` through `DocumentApi.saveProgram` (filing transport `program`). |
+| `requiresRodney` | `lib/command/validators/requiresRodney.ts` | First on `rodney` and `program`: the giver has Rodney installed — else the `app-not-installed` words (*Rodney isn't on your line — `apps install rodney` puts it there.*). It answers the desk's `peers` lending. |
 | `requiresProgram` | `lib/command/validators/requiresProgram.ts` | `rodney`'s gate: the giver's stream runs a program and the giver still holds its pen. |
 | `FrontRoutes` | `backend/FrontRoutes.ts` | Anonymous `GET /api/front`: the named program (`?watch=&carrier=`), else the featured one (`stream.featuredProgram`). |
-| `RodneyApp` · `BroadcastDesk` · `OnAirSign` | `platform/idea/RodneyApp.ts`, `platform/thing/` | What affords `rodney` + `program`: the app on a phone you carry ([aether-devices.md](./aether-devices.md)), or a desk you sit at (`peers`). The sign's light is derived. |
-| `BroadcastRecordMixin` | `lib/livestream/BroadcastRecord.ts`, on every `Avatar` outside `BroadcastMixin` | The record a broadcast keeps: overrides the transitions to open, chapter and close the log; `markMoment`, `noteObs`, `getBroadcastLog`, `countForBroadcast`. `Mixins.BroadcastRecord`, `MixinApi.isBroadcastRecorder`. |
+| `RodneyApp` · `BroadcastDesk` · `OnAirSign` | `platform/idea/RodneyApp.ts`, `platform/thing/` | `RodneyApp = BroadcastRecordMixin(BroadcastMixin(App))`, row `/platform/idea/app/rodney`: the stream's one host, one instance per person who installed it, on their line ([exchange.md](./exchange.md)). It affords `rodney` + `program`; a desk you sit at (`peers`) only reaches an installed Rodney. The sign's light is derived. |
+| `BroadcastRecordMixin` | `lib/livestream/BroadcastRecord.ts`, on `RodneyApp` outside `BroadcastMixin` | The record a broadcast keeps: overrides the transitions to open, chapter and close the log; `markMoment`, `noteObs`, `getBroadcastLog`, `countForBroadcast`. `Mixins.BroadcastRecord`, `MixinApi.isBroadcastRecorder`. |
 | `BroadcastLog` · `SignalWatch` · `Crawl` · `AlertQueue` · `AlertPreset` | `lib/livestream/` (`@internal`, pure — time is a parameter) | The log's entries and windows; a rate against its running rate; the crawl's order and aging; the alert hold and burst; one alert kind's row, validated. |
 | `broadcast-log` · `stream-arrival` · `ticker-preset` · `alert-preset` | kind declarations | The log (`/platform/broadcast-logs/<playerId>`) and a first-ever arrival (`/platform/stream-arrivals/<sha256>`) are runtime-written through `DocumentApi.saveStreamRecord` (filing transport `stream-record`); presets are platform-pack rows ([document-store.md](./document-store.md)). |
 | `Events.StreamShowChanged` · `Events.StreamAlert` | `lib/events.ts` | `{ playerId, show }` on every change; `{ playerId, alert }` — one worded alert for one streamer, emitted by `StreamLogic` alone. |
@@ -48,10 +50,26 @@ clip tooling (`tools/clips`).
 | `privacy:private` | `MessageApi.Tags.Privacy.Private` | The server's word that a frame is private. |
 | `stream` card | `Cards.ts` (client source) + client `StreamControls` | The controls; body is the `stream.state` client-state key. |
 
-## The stream on the streamer's body
+## The stream on the streamer's Rodney
 
-`BroadcastMixin` fields, all persistent (they ride the Avatar's
-`holder_snapshots` record): `streamPhase` (`offline · starting · live ·
+⭐⭐ **The stream is the app's, not the body's** (broadcast W7, D45–D57;
+the owner: *"at least the phone I can opt in and everyone else can ignore
+all this"*). An installed app is already a per-person object — the line
+clones the row and owns the instance ([exchange.md](./exchange.md)) — so the
+instance is the slot: a person who never installed Rodney composes none of
+this, answers neither predicate and stores no field. The app reaches its
+person through `getHost()`: the player id (`getStreamerId()`), the identity
+path it is saved under, the citizen's filter, the client facts and the
+`stream.state` push are all the host's. Every reader finds the person's app
+the same way — `MixinApi.isAetherHost(body)`, then `getHostedApps()` and
+the kernel predicate (`StreamLogic`'s `rodneyOf`, the controllers' `host()`,
+the feed, the overlay inbound, Court and Vote, `look`, the sign, `Stuff`'s
+on-air read). The body never names the app class; it names the same kernel
+predicate it always did.
+
+`BroadcastMixin` fields, all persistent and `runtimeState` (they ride the
+host's `holder_snapshots` record, in the line's apps slice —
+`AetherHostMixin.captureSlice`, [persistence.md](./persistence.md)): `streamPhase` (`offline · starting · live ·
 standby · ending`), `streamReason` (the reason row as resolved at `stream
 away` — stored whole, so a restart needs no read to show it),
 `streamStartsAt` / `streamAwayUntil` / `streamEndsAt` (epoch ms),
@@ -59,8 +77,8 @@ away` — stored whole, so a restart needs no read to show it),
 program whose chair this stream holds — `program run`; cleared, quietly, if
 the program is gone or the pen lost), `streamTokenHashes` (the live token
 per scope), `streamTicker` (the streamer's own and preset crawl lines —
-`rodney ticker`) and `streamAlertsHeld` (`rodney alert --off`). The body no
-longer carries channels: they are the program's. Transient: the outro
+`rodney ticker`) and `streamAlertsHeld` (`rodney alert --off`). The stream
+carries no channels: they are the program's. Transient: the outro
 timer, the last verb, the rotation's pin/skip, the controls card's extras,
 the crawl's memory (`Crawl`) and the alert queue (`AlertQueue`), and — on
 `BroadcastRecordMixin` — the resident log, the last OBS report and the
@@ -79,16 +97,33 @@ the controller renders the refusal. ⭐ `rodney away` is legal from
 interface tier and its minutes are the audience's. ⭐ **Only `ending →
 offline` happens on a timer.** An Away or Starting countdown that runs out
 changes nothing — only the streamer returns the desktop to the air (fail
-closed). `rearmBroadcast()` runs at every body's `onCreate` (after
-materialize for the body of record): an overdue outro goes offline at
-once, a running one is re-booked, nothing else moves.
+closed). `rearmBroadcast()` runs on the person's Rodney at every body's
+`onCreate` (Avatar's `rearmRodney()`, after materialize for the body of
+record — the app's fields are applied by then): an overdue outro goes
+offline at once, a running one is re-booked, nothing else moves.
 
 Every change emits `StreamShowChanged`, pushes `stream.state` to the
-streamer's own client, and saves the body (the overlay must find the
+streamer's own client, and saves the host (the overlay must find the
 state after a crash, and the autosave is minutes away). A show-relevant
 client fact (`stream.foreground`, `cockpit.mode`, `cockpit.layout`)
-re-emits while a stream is up; the VERB of each typed command is noted at
-parse time (`CommandGiver`, never a forced command, never the arguments).
+re-emits while a stream is up (Avatar's `setClientState` override calls the
+app's `noteClientFact`); the VERB of each typed command is noted at parse
+time (`CommandGiver` calls the app's `noteVerb` — never a forced command,
+never the arguments).
+
+**Uninstalling Rodney** (the owner's G2/G3, D56). `HasLineMixin.uninstall`
+asks the app `App.releaseForUninstall()` before the instance is destructed.
+Rodney refuses in any phase but `offline` (`app-on-air`: *You're on air —
+`rodney end` first.*); off air it revokes both tokens
+(`forgetTokens()` → `StreamApi.revokeToken(playerId, hash)`, gated to the
+broadcaster itself, leaving a hash that names another player alone) and the
+rest dies with the instance — the stream state, the program it runs. The
+program DOCUMENT is not the app's and stays (its stale `runner` is harmless:
+the chair reads the runner's Rodney and finds none). `uninstall` then
+captures the host, so a restart never hands the app back; a reinstall starts
+empty. ⚠ Not `onDestruct`: a body leaving the world destructs its apps too,
+and a logout must not revoke tokens — `onDestruct` only cancels the outro
+and alert timers.
 
 ## The show — an allowlist
 
@@ -152,7 +187,8 @@ re-publish nothing.
 `rodney token` mints 32 random bytes, shows them once, and stores only the
 sha256 at `/platform/stream-tokens/<hex>` (`{ playerId, scope, issuedAt }`)
 through the narrow `DocumentApi.saveStreamToken` transport (gated to
-`StreamLogic`); issuing again revokes the previous one (rotation).
+`StreamLogic`); issuing again revokes the previous one (rotation), and uninstalling Rodney
+revokes both (§ The stream on the streamer's Rodney).
 `rodney token --control` does the same for the `control` scope.
 
 - `?broadcast=<token>` — hash, read the path, require `scope: overlay` →
@@ -218,13 +254,13 @@ streamer's own login when they have stepped up (see
 `goOffline` (the end of `rodney end`'s outro, or `rodney off`). `rodney log`
 reads the open log; `rodney log --last` reads the same path once it is
 closed. *Why a document:* `holder_snapshots` is wiped nightly and the
-clip tooling runs the next day. The body holds the log only transiently
+clip tooling runs the next day. The app holds the log only transiently
 (`BroadcastRecordMixin`) and files every change through
 `StreamApi.fileBroadcastLog`, which writes through
 `DocumentApi.saveStreamRecord`; after a restart the open log is read back by
 exact path on first use.
 
-`BroadcastRecordMixin` is composed on every Avatar beside `BroadcastMixin`
+`BroadcastRecordMixin` is composed on `RodneyApp` beside `BroadcastMixin`
 and **overrides its transitions**, each calling `super` and then recording:
 `startStream` opens the log with the *Starting Soon* chapter (chapter 0);
 the log's FIRST `goLive` records chapter 1, named for the current agenda
@@ -285,7 +321,7 @@ the log and the show; `countForBroadcast` bumps it and re-emits the show.
 
 ⭐ The lower third's crawl is the server's (D6): Rodney asks for each pass
 (`crawl-next`) and plays it; `StreamApi.nextCrawlPass` gathers the
-sources and asks the body's transient `Crawl` (`passCrawl`) for the pass,
+sources and asks the app's transient `Crawl` (`passCrawl`) for the pass,
 sent as `stream-event kind:'crawl' { lines: [{ source, text }] }` to the
 ONE socket that asked. *Why the server:* `rodney ticker` must list what
 the crawl carries, and a reload or a second browser source must not
@@ -354,7 +390,7 @@ nobody (D26).
 
 ## Alerts
 
-⭐ **Worded by the server, queued by the body, played by Rodney** (D9,
+⭐ **Worded by the server, queued by the app, played by Rodney** (D9,
 D27). An alert kind is one `alert-preset` row at
 `/platform/alert-presets/<kind>` (`sub`, `gift`, `bits`, `raid`, `member`,
 `superchat`, `arrival`, `verdict`, `tip`): its **brand** (`saxonberg` the
@@ -378,7 +414,7 @@ channel). Words are Liquid over `name`, `platform`, `count`, `months`,
    their counts summed; an alert admitted behind an open burst waits, so
    order holds. The close is booked with `ScheduleApi`.
 4. What leaves is chained through `StreamApi.playAlert(playerId, draft,
-   count)` (gated to the body's own player), where `StreamLogic` reads the
+   count)` (gated to the calling app's host's player), where `StreamLogic` reads the
    preset by path, renders the form's words and emits `Events.StreamAlert`
    — `StreamLogic` is its only emitter, so nothing forges an alert onto an
    overlay. The feed sends `stream-event kind:'alert'` to **that
@@ -472,7 +508,7 @@ YouTube* — and records who proved it. A program with no feed is still a
 program.
 
 `program run <name>` puts the giver's stream in its chair (`runner`;
-`streamProgram` on the body). **`requiresProgram`** then gates `rodney`:
+`streamProgram` on the giver's Rodney). **`requiresProgram`** then gates `rodney`:
 the stream runs a program and the giver still holds its pen. A second
 broadcaster is a second program — no group, no env, no code.
 
@@ -499,13 +535,15 @@ refusals through reason rows (`not-on-air`, `not-on-air-log`,
 Bare `program` shows the program your stream runs. When it airs is the
 `calendar` verb's, as the program (below).
 
-⭐ **Neither verb is on the body.** They are afforded by the **Broadcast
-app** on a device you bear (`apps install rodney on phone` — an app's
-verbs are lent to whoever carries its device, see
-[aether-devices.md](./aether-devices.md)), or by a **broadcast desk**
-(`peers`). Hallett's booth, off the University Avenue crossing in
+⭐ **Neither verb is on the body.** They are afforded by the **Rodney
+app** on your line (`apps install rodney` — an installed app's verbs sit on
+your command line and run while a carrier shows the line, see
+[exchange.md](./exchange.md)), and reached also from a **broadcast desk**
+(`peers`) — but the desk only REACHES an installed Rodney (the owner's G1):
+it is where you steer when your phone is dead, and `requiresRodney` refuses
+a person with no app there as anywhere. Hallett's booth, off the University Avenue crossing in
 Terminus, has the desk and an **on-air sign** whose light is DERIVED —
-lit while anyone in the booth is a broadcast host on air — never switched
+lit while anyone in the booth runs a Rodney that is on air — never switched
 (`OnAirSign` overrides `getEmittedFlux` and `getLong`). The testbed hut has
 both.
 
@@ -643,3 +681,13 @@ by its `when` (`GoalPanel`; the community panel's goal bar is gone)
   [broadcast-plan](../plans/broadcast-plan.md) (D1–D35). Drive:
   `packages/wire/tests/broadcast.dirty.wire.test.ts`; walk:
   `e2e/tests/broadcast-walk.spec.ts`.
+- **Rodney is an app (2026-12-06, broadcast review, `f68b840503..8efdb24d4f`)** —
+  the Broadcast app was renamed **Rodney** (`RodneyApp`, row
+  `/platform/idea/app/rodney`; `BroadcastApp` gone, no alias), and the stream
+  moved off the body onto it: `BroadcastMixin` and `BroadcastRecordMixin` left
+  Avatar and `PrimaryAvatar` (about forty members and twelve fields) and compose
+  on the app; the line keeps an app's persistent fields in its apps slice; the
+  two gates re-keyed on the calling app's host's player; `requiresRodney`; the
+  desk only reaches an installed Rodney; uninstall refused on air, and off air it
+  revokes both tokens (`App.releaseForUninstall`, `StreamApi.revokeToken`).
+  Every transcript line unchanged. Plan: broadcast-plan § W7 (D45–D57).

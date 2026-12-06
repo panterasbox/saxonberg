@@ -132,6 +132,10 @@ Searched for each: `docs/subsystems/` (livestream, streaming, document-store, pr
 | 14 | `backend/inbound/overlay.ts` (the overlay socket's two messages) and `backend/StreamRoutes.ts` (`GET /api/stream/log`) | genuinely new; `handleControlCommand` and `FrontRoutes` are the shapes | backend, outside the module table. |
 | 15 | Rodney: `ObsLink` (status over obs-websocket), `useAlerts` + `AlertStage`, `GoalPanel` | *alerts on the overlay*, *goal panels* | client code. |
 | 16 | `tools/clips` (Python) | genuinely new; `tools/slate-index` is the house shape | owner tooling. |
+| 17w | **the apps slice** (W7b, D46/D54): `AetherHostMixin.captureSlice`/`hydrateSlice` nest each hosted app's persistent fields under `apps: { <row path>: fields }` beside `installedApps`; `AppsSlice` beside `FixturesSlice`; `CaptureContext.runtimeFields` | generalizes `FixturesSlice.fixtures` (§ W7 row 17) | P11 the host never asks which app. P12 the spine's own capture. |
+| 19w | `requiresRodney` (`lib/command/validators/requiresRodney.ts`, W7c, D55) — first on `rodney.yaml` and `program.yaml` | G1: the desk only reaches an installed Rodney; the `app-not-installed` words | P11 one gate for both views. P12 the validator category exists. |
+| 20w | `App.releaseForUninstall(): Promise<UninstallRefusal \| null>` (`@hook`, default null), asked by `HasLineMixin.uninstall` (W7c, D56) | G2/G3: refuse on air (`app-on-air`), else let go of what the app keeps outside its instance | P12 not `onDestruct` — a logout destructs apps too. |
+| 21w | `StreamApi.revokeToken(playerId, hash)` (gated `FromTheBroadcasterItself`; a hash naming another player is left alone) (W7c, D56) | G3: uninstall revokes both tokens | P11 none. P17 a direct call. |
 
 **Ledger rows with no new substrate:** *linked or not* (reuse `linkedAccountOf`; one YouTube branch added) ·
 *chapters* (`rodney next` widened by an override in row 1) · *sounds* — **not** `MediaAsset` (D12) ·
@@ -951,6 +955,12 @@ Each ends at a commit, green on `test:near` and the gates named.
   `broadcast-walk`, and the `court` and `stream-arrival` walks (one string each). ⚠ `pnpm test` is **not** re-run
   here: a restructure in review is gated by `test:near`, the touched packs and the gates, and the suite runs at
   `/finalize` (CLAUDE.md). *Commit:* `docs(broadcast): W7d — Rodney is an app`.
+  **◐ docs half done (2026-12-06):** `livestream.md` (the stream on the streamer's Rodney, `requiresRodney`,
+  uninstall, the history line `f68b840503..8efdb24d4f`), `exchange.md` (§ The pieces: an app's own state,
+  `releaseForUninstall`; § Persistence: the apps slice, the save on uninstall, `CalendarMixin` deferred),
+  `aether-devices.md` (§ Apps, and its stale device-lending bullet), `persistence.md` (the apps slice beside the
+  fixtures slice, `CaptureContext.runtimeFields`), `architecture.md` (the mixin table), Part 8 § 8.11 item 4. The
+  re-verification half (the drive with its added read, the wire files, the walks) and the MR note (D52) remain.
 
 | consumer | reads | touched by |
 |---|---|---|

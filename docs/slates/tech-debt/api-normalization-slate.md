@@ -836,3 +836,11 @@ Found while building seat duties; logged here for the Api pass, not fixed:
 3. **Rodney's wire types are a hand mirror** (`packages/rodney/src/show/wire.ts`, 265 lines) of
    `@saxonberg/types`' stream envelopes. Every wave of the broadcast build edited both; nothing checks they agree but
    Rodney's own tests. Rodney importing `@saxonberg/types` (or a generated mirror) closes it.
+4. **Finding a person's Rodney is written out at ~15 sites** (broadcast W7, 14 files) — `MixinApi.isAetherHost(body)`,
+   then `getHostedApps()`, then the kernel predicate (`isBroadcastHost` / `isBroadcastRecorder`): `StreamLogic`'s
+   `rodneyOf`, the controllers' `host()`/`recorder()`, `requiresRodney`, the feed, the overlay inbound, Court, Vote,
+   `look`, the sign, `CommandGiver`, Avatar, and `Stuff.ts`'s on-air read (a livestream predicate named in the base
+   class). W7 declined a finder (*it would be `getHostedApps().find`*); a host-side `hostedApp(predicate)` on
+   `AetherHostMixin` is the candidate unification. `BroadcastMixin` now keeps twelve persisted fields on its one host,
+   `RodneyApp`. Beside it, the calendar's entries still sit on the body (`CalendarMixin`) while its verbs are
+   `CalendarApp`'s — the same move, deferred.
