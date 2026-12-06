@@ -128,52 +128,36 @@
 > - The lens pass and its Schell findings (#37, #25, #33) were run in the
 >   session that decided it.
 
-## Article III — Influence
+## Article III — Influence — **FINAL (owner, 2026-12-05)**
 
-1. Governance is exercised through **influence**, of three non-fungible
-   kinds, each earned by a kind of contribution: **labor** (creation —
-   measured by the engagement one's authored content earns), **capital**
-   (funding), **consumer** (participation — engaged consumption, measured as
-   engagement × regard).
-2. Each kind is exercised only within its own chamber. No kind may be
-   converted into another, nor into office in any branch.
-3. Influence is spent or allocated in the exercise of governance and
-   replenished only by continued contribution (Art. I §3). Absence is never
-   penalized; only the faucet stops.
-
-   > ⭐ **PROPOSED (owner, 2026-12-05), to settle in the Art. III pass:**
-   > *"Labor and consumer influence belong to the member who acquired them,
-   > and may not be transferred."* Capital influence follows its stake, whose
-   > transfer is the Capital Standing Act's (statute) — like voting stock. The
-   > protection against capital is the other two chambers, so the one thing
-   > the constitution must hold is that capital cannot buy them. ⚠ "Earned"
-   > is wrong for capital (it is bought, at a posted rate, in windows the
-   > operator chooses): every "earned" in this article gets checked.
-4. The method by which influence becomes a decision is **fixed by this
-   constitution** (Art. IV §2), not chosen chamber-by-chamber: a chamber is the
-   whole of its membership, with no prior method to vote a new one in, and the
-   system is engineered for the game's stability — so it is kernel-given. A
-   chamber governs only its **internal organization** (Art. IV §6), never the
-   method itself.
-5. **Influence weights the vote, never the argument.** In deliberation every
-   member contributes as an equal, in one voice; influence enters only at the
-   ballot, never in the reasoning that precedes it.
-6. **Renown weights earned influence; it is never authority on its own.**
-   Regard — the community's conduct-earned recognition — may **multiply** the
-   influence a member earns by participating (notably consumer influence, via
-   `engagement × regard`), within bounds; it never mints standalone voting
-   weight, grants office, or organizes deliberation. *Reputation → bounded
-   weight; never reputation → authority.*
-7. **Labor influence may be supplemented by merit pay.** Because makers
-   largely contribute unpaid, a bounded **merit award of labor influence —
-   and labor influence only, never consumer or capital** — may recognize
-   creation **the §1 measure can't capture**: work the instrumentation can't
-   *see* (infrastructure), or worth it can't *judge* (whether content betters
-   the world is a human call, not a code metric). The **exception**, never the
-   main way labor influence is earned. It is **minted and capped by the
-   legislature**, **evaluated by competence** (good work judged by those able
-   to judge it), **recusal-gated** (no self-award), **sub-decisive**, and
-   recorded with a public rationale and **justiciable**.
+> The text is in the law pack (`constitution/III.1`–`III.3`), drafted fresh
+> from a three-sentence skeleton (the old seven sections were ~450 words).
+> What it decided:
+>
+> - **"making / funding / playing"** — one vocabulary with the Preamble and
+>   II.1; **"acquired", never "earned"** (capital is bought).
+> - **"each as the law measures it"** — every formula is law: engagement,
+>   regard (the old §6 multiplier), decay and the posted rate. The model can
+>   mature without an amendment.
+> - **III.2 "only in its own chamber"** — a chamber's influence elects its
+>   own Speaker and officers (the first election: Speaker of the Capital
+>   House) and acts nowhere else: not on another chamber, the executive, the
+>   courts, or the fiction's offices. The old "nor into office in any branch"
+>   was wrong for chamber leadership (owner) and is gone.
+> - **Non-transfer** — labor and consumer influence never transfer, so
+>   capital cannot buy the other two chambers; capital follows its stake
+>   (like voting stock), its transfer left to the Capital Standing Act.
+> - **III.3** keeps the draft's own line, "weights the vote, never the
+>   argument."
+> - **Gone, and where:** decay and "absence is never penalized" (false
+>   against dormancy, which vacates seats) → law under II.2's activity and
+>   contribution grounds; the fixed voting method → Art. IV, where it lives;
+>   merit pay → dropped, since "as the law measures it" lets the law count a
+>   competence-judged award as a measure of making (owner: enough of a
+>   fence); its safeguards (no self-award, sub-decisive, public rationale)
+>   belong to the statute that creates it.
+> - ⚠ Art. IV and later still cite the old "Art. III §n" and "Art. I §n";
+>   fixed as each is taken up, and in the final renumbering.
 
 ## Article IV — The Legislature
 

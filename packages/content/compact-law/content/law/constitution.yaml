@@ -8,6 +8,9 @@
 #     (the three bodies, players first), what for, and the act.
 #   - Article II, Membership (2026-12-05) — one membership, a closed list of
 #     the grounds the law may distinguish by, no loss without due process.
+#   - Article III, Influence (2026-12-05) — three kinds, each in its own
+#     chamber; labor and consumer influence never transfer; one voice in
+#     deliberation.
 # Every other article is still in the drafting record, unreviewed.
 # Article I was deleted (see the draft).
 title: The Constitution of the Compact
@@ -41,3 +44,20 @@ articles:
       - id: II.3
         text: >-
           No member loses membership except through due process of law.
+  - id: III
+    title: Influence
+    provisions:
+      - id: III.1
+        text: >-
+          Governance is exercised through influence, of three kinds: labor,
+          acquired by making; capital, acquired by funding; and consumer,
+          acquired by playing — each as the law measures it.
+      - id: III.2
+        text: >-
+          Each kind is exercised only in its own chamber, and may not be
+          converted into another. Labor and consumer influence belong to the
+          member who acquired them, and may not be transferred.
+      - id: III.3
+        text: >-
+          Influence weights the vote, never the argument. In deliberation every
+          member speaks with one voice.
