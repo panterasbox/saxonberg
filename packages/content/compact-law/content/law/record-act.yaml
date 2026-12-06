@@ -25,16 +25,20 @@ articles:
     provisions:
       - id: "0.1"
         text: >-
-          The executive keeps a record of what each member saw and did, and
-          the measurements the platform makes of them. It keeps no record of a
+          The executive keeps, about each character a member plays: the lines
+          it was shown; its deeds; and the three records standing is measured
+          from. What a character did is otherwise recorded only where an act
+          says so — harm, moderation, title, money. It keeps nothing about a
           guest.
         enforcement: wall
         deliberation: [RecordApi; frames; guests record nothing]
       - id: "0.2"
         text: >-
-          A member reads their own record. No one else reads it, a wizard and
-          the executive's offices included. Only moderation may rewrite a line
-          of it, by retracting what it removed.
+          A member alone reads the lines their characters were shown, no wizard
+          or office included; only moderation may change one, by retracting
+          what it removed. A member's deeds, competence, standing and renown are
+          published measurements, shown to others as Article 2 provides. The
+          records standing is measured from are read by no member.
         enforcement: wall
         cites: [interpretation-act/5.1, moderation/2.7]
         deliberation: [RecordApi — owner-only reads; retraction]
@@ -49,8 +53,8 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          The record of what a member saw keeps no more than the window in the
-          Schedule; older lines fall away.
+          The lines a character was shown are kept for that character, no more
+          than the window in the Schedule; older lines fall away.
         enforcement: wall
         deliberation: [RecordLogic DEFAULT_WINDOW]
       - id: "1.2"
@@ -79,7 +83,8 @@ articles:
       - id: "2.2"
         text: >-
           A member's name, biography and deeds on their card show only to
-          someone who recognizes them. What a member privately thinks of
+          someone who recognizes them; their deeds show only if 2.1 also allows
+          it. What a member privately thinks of
           another shows only on their own view.
         enforcement: wall
         deliberation: [ProfileLogic.composeCard; regard]
@@ -107,7 +112,7 @@ articles:
     title: The reset
     text: >-
       Temporary: the nightly reset ends when the durable record lands
-      (data-and-backups slate, ruling 2).
+      (data-and-backups slate, ruling 2); this Article then lapses.
     provisions:
       - id: "3.1"
         text: >-
@@ -126,10 +131,10 @@ articles:
     provisions:
       - id: "4.1"
         text: >-
-          What happens inside a sandbox stays there. Only contacts made inside
-          come out; money inside never touches a real balance; harm inside
-          convicts no one.
+          Inside a sandbox, money never touches a real balance and harm reads
+          as no one's crime. Of what is made inside, only contacts come out.
         enforcement: wall
+        state: "unverified — the lines shown inside a sandbox appear to be kept like any others (SandboxAvatar carries the real player); not confirmed"
         deliberation: [CollectionPolicy; SandboxLogic — circle scope rides the frame]
       - id: "4.2"
         text: >-

@@ -53,6 +53,14 @@ articles:
         enforcement: wall
         cites: [interpretation-act/5.1]
         deliberation: [bank book; house book; treasury — requiresFinanceMinister]
+      - id: "0.5"
+        text: >-
+          The Governor of the Central Bank sets the lending dials of Article 4.
+          The money the treasury holds is created by the Central Bank under the
+          Money Act; the treasury lends the Arrival Note and the opening advance
+          from it.
+        cites: [money-act/3.1, offices-act/S.3]
+        deliberation: [requiresGovernor — reserve.*; reconcilePerpetual mints the treasury's balance; issueNote / openingAdvance pay from the treasury]
   - id: "1"
     title: Tax
     provisions:
@@ -90,17 +98,20 @@ articles:
     provisions:
       - id: "3.1"
         text: >-
-          Every newcomer is advanced the Arrival Note in the Schedule. It bears
-          no interest, has no recourse beyond the newcomer's own balance, and
-          owes no labor. It is discharged by the newcomer's first wage, or
-          after the discharge period of active game-days, whichever comes
-          first.
+          The treasury advances each newcomer's character the Arrival Note in
+          the Schedule, in coin. It bears no interest and owes no labor. It is
+          forgiven when the character's first wage lands, or after the discharge
+          period of game-days, whichever comes first. Only if the member's
+          estate passes before then is it recovered, and only from their
+          balance.
         enforcement: wall
         deliberation: [issueNote; credit.md § The Arrival Note]
       - id: "3.2"
         text: >-
-          A house's first account is lent the opening advance in the Schedule
-          by the treasury, once, without interest.
+          A house whose account has no entries yet is lent the opening advance
+          in the Schedule by the treasury, without interest, once for each
+          house. It is repaid like any loan, at the lowest repayment share in
+          the Schedule.
         enforcement: wall
         deliberation: [openingAdvance]
   - id: "4"
@@ -128,15 +139,18 @@ articles:
       - id: "4.3"
         text: >-
           A borrower who owes and has taken in nothing for the default horizon
-          in the Schedule is in default when next read. The bank may then take
-          the borrower's unbound goods on the pledged counter.
+          in the Schedule is in default when next read; interest stops. The
+          bank then takes every good the borrower holds on the counter pledged
+          for the loan, except goods whose title is bound. Taking them does not
+          reduce what is owed.
         enforcement: wall
         judges: { criterion: game-days without inflow while owing, appeal: none }
         deliberation: [reconcileLoansImpl; repossess]
       - id: "4.4"
         text: >-
-          A default stays on the borrower's record forever. While it is owed it
-          bars every further loan; once it is satisfied the bar lifts.
+          A default stays on the borrower's record forever. While anything is
+          owed it bars every further loan. It is satisfied only when what is
+          owed is repaid to nothing; then the bar lifts.
         enforcement: wall
         deliberation: [owed default bars both rungs]
   - id: "5"
@@ -144,16 +158,26 @@ articles:
     provisions:
       - id: "5.1"
         text: >-
-          A house pays what it owes in wages before anything else. If it cannot
-          pay a wage, it may draw on working capital it has earned; otherwise
-          the wage is refused and recorded as owed to the worker, who is paid
-          first at the next settlement.
+          When money comes in, it is divided in this order: first any share
+          already owed to another, such as a consignor's; then the sales tax;
+          then each loan's repayment share, the oldest loan first and its
+          interest before its principal. What remains is the house's. Supplier
+          terms are paid after, from what the house holds.
         enforcement: wall
-        deliberation: [payHouseWageImpl; writeArrears]
+        deliberation: [BankingLogic.withRepaymentSplits; ConsignmentShelf payTerms]
+      - id: "5.3"
+        text: >-
+          A worker's arrears are paid with their next wage. If the house cannot
+          pay both, it draws on working capital it has earned, if it has; if it
+          still cannot, the wage is refused and recorded as owed to the worker.
+        enforcement: wall
+        deliberation: [payHouseWageImpl — due = wage + arrears; rung-2 draw; writeArrears]
       - id: "5.2"
         text: >-
-          A bill a member cannot pay posts nothing and becomes arrears. Arrears
-          never bear interest, and never cut off a service or seize a good.
+          A bill a member cannot pay posts nothing and becomes arrears, collected
+          whole at the next billing if the account then covers it. Arrears
+          never bear interest, never carry a repayment share, and never cut off
+          a service or seize a good.
         enforcement: wall
         deliberation: [energy.md — the midnight bill; writeArrears]
   - id: S

@@ -23,8 +23,13 @@ articles:
     provisions:
       - id: "0.1"
         text: >-
-          The executive measures each member's standing from the record, every
-          time it is read; standing is never stored, and no one assigns it.
+          The executive measures each member's standing, every time it is read,
+          from three records: participation, written when a character gives a
+          command that names a verb, at most once a period; renown, written when
+          others react to a character; and labor, written to the author of the
+          place where a character gives such a command. Standing is never
+          stored and no one assigns it. No member reads these three records;
+          what they yield is read as 0.2 provides.
         enforcement: wall
         deliberation: [derive-on-read; participation_events, renown_events, authoring engagement]
       - id: "0.2"
@@ -48,23 +53,28 @@ articles:
       - id: "1.2"
         text: >-
           Participation counts one for each period in the Schedule in which the
-          character took a recognized action; an idle period counts nothing,
-          and a burst within one period counts once.
+          character, played by a member at the keyboard, gave a command that
+          named a verb; an idle period counts nothing, a burst within one period
+          counts once, and a command a script or another body gave counts
+          nothing.
         enforcement: wall
         deliberation: [participation.bucketSeconds — anti-AFK, anti-spam]
       - id: "1.3"
         text: >-
-          Renown is measured from how others react to a character and whether
-          it is heard. Esteem counts toward standing; notoriety is measured but
-          counts toward nothing in governance.
+          Renown is esteem plus notoriety plus a small term for being heard,
+          times the quality weight: renown = (esteem + notoriety + v · ln(1 +
+          reception)) × q. Esteem is the sum of others' warm reactions, never
+          below zero; notoriety the sum of their cold ones, never above zero;
+          each decays on its own half-life. Notoriety can bring renown below
+          zero, and renown below zero counts as zero.
         enforcement: wall
         deliberation: [RenownLogic — reactions and reception; notoriety contributes nothing]
       - id: "1.4"
         text: >-
-          Labor standing, acquired by making, counts others' engagement with
-          the content a member has released: once for each person, in each
-          period in the Schedule. A member's engagement with their own content
-          counts nothing.
+          Labor standing, acquired by making, credits the author of a place each
+          time another member's character gives a command there: once for each
+          person, in each period in the Schedule. A member's own presence in
+          their own work counts nothing, and a home earns nothing.
         enforcement: wall
         cites: [constitution/II.1]
         deliberation: ['ProducerLogic — once per author, actor and bucket']
@@ -82,8 +92,11 @@ articles:
         text: >-
           Labor and capital standing belong to the account, summed across its
           characters, and show only on its Compact character. Consumer standing
-          belongs to each character.
+          belongs to each character. In a vote of the Compact, the consumer
+          standing that counts is that of the Compact character, which casts
+          the account's vote.
         enforcement: wall
+        state: "uncodified in part — no vote uses standing yet, and the Compact-character rule for votes is owed (votes-act/2.1)"
         deliberation: [InfluenceApi.standingForHost]
       - id: "2.2"
         text: >-
@@ -129,3 +142,4 @@ articles:
       - { id: S.2, text: "Half-lives: participation {participation.decayHalfLife} s and labor {producer.decayHalfLife} s, real time; esteem and notoriety {renown.decayHalfLives}, game time.", parameter: { key: [participation.decayHalfLife, producer.decayHalfLife, renown.decayHalfLives], value: [1209600, 1209600, { esteem: 604800, notoriety: 2592000 }] } }
       - { id: S.3, text: "The bands: dormant from 0, nascent from 1, familiar from 5, established from 20, pillar from 100.", parameter: { key: influence.bandThresholds, value: [[dormant, 0], [nascent, 1], [familiar, 5], [established, 20], [pillar, 100]] } }
       - { id: S.4, text: "The conviction build period: {conviction.buildPeriodSeconds} seconds.", parameter: { key: conviction.buildPeriodSeconds, value: 604800 } }
+      - { id: S.5, text: "Renown: the being-heard weight v = {renown.receptionValence}; the quality weight q = {renown.qualityWeight}.", parameter: { key: [renown.receptionValence, renown.qualityWeight], value: [0.1, 1] } }

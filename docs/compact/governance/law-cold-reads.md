@@ -134,3 +134,21 @@ defines "record" or "reader", so Article 5 is a principle until it does.
   notoriety "counts toward nothing": the formula for renown is missing.
 - **Standing 2.1** — consumer standing is per character, the vote per account: which character's counts is unstated.
 - **Harm 2.1** — only a lethality mismatch is resolved; a stop-condition mismatch is not.
+
+## Round 4 follow-up (2026-12-06)
+
+All six contradictions fixed from a code census, plus each reader's top fix:
+- **Interpretation:** "record", "reader" and "person" defined (5.0); every record belongs to one act and is named in
+  its Article 0; a silent record is read by no one, its subject included; no act may redefine "record" or "reader".
+  The Compact-character link is a record kept from others with no recorded reason: marked owed (5.2).
+- **Treasury:** the Governor and the treasury's lending in Article 0; one order of division at settlement (shares
+  owed, tax, loan shares oldest first, interest before principal); arrears with the next wage; the Arrival Note is
+  the treasury's, forgiven, recovered only from an estate; the opening advance repaid like a loan, once per house.
+- **Record:** the record enumerated (lines shown, per character; deeds; standing's three sources), split from the
+  published measurements; deeds on the card need both recognition and the setting.
+- **Standing:** the three source records named; renown's formula; notoriety lowers renown (floored at zero); labor
+  credits the author of the place; the Compact character's consumer standing counts in a vote (uncodified).
+- **Harm:** the default (a fight may start anywhere not a sanctuary); the holder's declaration as an owed
+  institution (1.3); a stop-condition mismatch takes the milder stop; "a body of people" defined.
+- ⚠ **For the owner:** repossession does not reduce a defaulted loan's debt — the goods move and the balance stays.
+  Stated as the code does it; possibly a bug.

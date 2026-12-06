@@ -21,8 +21,8 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          A member is a person who holds an account, as the Constitution's
-          Article I describes. A member acts through the characters of their
+          A person is a human being who plays. A member is a person who holds
+          an account, as the Constitution's Article I describes. A member acts through the characters of their
           account.
         cites: [constitution/I.1]
       - id: "1.2"
@@ -33,11 +33,13 @@ articles:
         deliberation: [User; one ballot, one sanction per account]
       - id: "1.3"
         text: >-
-          A character is a body a member plays. An account's Compact character
-          is the one through which it takes part in the Compact; it is the
-          account's public face, and which of an account's other characters
-          belong to it is never revealed.
+          A character is a body a member plays; a guest's body is a character
+          with no account. An account's Compact character is the one through
+          which it takes part in the Compact; it is the account's public face.
+          Which of an account's other characters belong to it is kept from
+          everyone but the member.
         cites: [offices-act/2]
+        state: "owed — 5.2 requires the reason the link is kept closed; none is recorded"
         deliberation: [User.compactCharacterId; CompactApi.publicFaceOf (D11)]
       - id: "1.4"
         text: >-
@@ -101,14 +103,26 @@ articles:
   - id: "5"
     title: Records
     provisions:
+      - id: "5.0"
+        text: >-
+          A record is anything the executive keeps — a registry, a ledger, a
+          log, a document — about a person or about the polity. To read a
+          record is to be shown what it holds. The executive's own tools,
+          applying the law, are not readers; a person who holds an office
+          reads only what the law lets that office read.
       - id: "5.1"
         text: >-
-          Each act names who may read the records it creates. A record whose
-          act names no reader is read by no member until the law names one.
+          Each act names, in its Article 0, every record it creates and who may
+          read each one, and every record belongs to exactly one act. A record
+          whose act names no reader is read by no one until the law names one,
+          the person it is about included. No act may define "record" or
+          "reader" for itself.
         enforcement: wall
         deliberation: ['owner, 2026-12-06 — readers are decided record by record, never by a blanket default']
       - id: "5.2"
         text: >-
-          A record kept from the person it is about says so, and the act that
-          keeps it states why.
+          A record kept from the person it is about says so in the act that
+          keeps it, in the provision that names its readers, and that provision
+          states why.
+        enforcement: wall
         deliberation: ['owner, 2026-12-06 — traits are hidden from the person they describe by design (the mirror, the therapy design); hiding is allowed, hiding silently is not']
