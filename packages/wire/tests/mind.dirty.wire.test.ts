@@ -407,7 +407,8 @@ suite('mind — one meter on every mind', () => {
     // The person's own body waits outside, parked — and is untouched by what
     // happened to the circle body (the exit discards the circle's copy; its
     // allowlist is pinned by a unit test). Walking out is #219.
-    const field = await ev<number | null>(`StuffApi.findById('${fieldId}')?.equanimityLevelPct() ?? null`);
+    // Read through the harness by id — it acts outside the circle's scope.
+    const field = (await mindOf(`#${fieldId}`))?.pct ?? null;
     log('the body outside', String(field));
     expect(field).toBe(100);
     c.close();
