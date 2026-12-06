@@ -10,6 +10,8 @@ rotation panel, Link YouTube, Link Twitch and Link Kick for every account, and `
 (§ *Words and edge cases (closed at planning, 2026-12-05)* and the edited surface). None is open; the plan maps the
 words it was given and introduces no perceivable thing the surface lacks (P16).
 
+⚠ **W7 (re-plan, 2026-12-06) opens three** — G1–G3, listed at the top of § *W7 — Rodney is an app*, for the owner.
+
 ## Grounding
 
 Verified by opening each file on `reqs/broadcast` at `757c03f612`.
@@ -735,6 +737,186 @@ the demo (`GET /api/stream/log`, HTTPS) and to YouTube. No inbound port on the o
 the demo's public HTTPS already admits Kick's webhooks and the Twitch EventSub socket is outbound; name any security-group
 change in the runbook rather than assuming none. *Commit:* `feat(broadcast): W6 — clips from the recording, the drive and the
 walk`.
+
+## W7 — Rodney is an app (re-plan in review, 2026-12-06)
+
+The owner's ruling (review of !791; requirements § *How a person gets the verb*): the Broadcast app is renamed
+**Rodney**, and everything a broadcast keeps is the app's — `BroadcastMixin` and `BroadcastRecordMixin` leave Avatar.
+A pure move of host: the five phases, the log, crawl, alerts and hold behave as they do, every transcript line
+unchanged. This section supersedes the Host placement rows for the two mixins and D16's "on Avatar".
+
+### Product gaps — for the owner, not decided here
+
+- **G1 — the desk with no app.** Today a person with no app can run a whole stream from a broadcast desk; its
+  state sat on their body. With the state the app's, they have nowhere to keep one, and the requirements say both
+  *"or a broadcast desk, gives you `rodney` and `program`"* and *"someone without the app has no `rodney`"*. Does
+  the desk only **reach** an installed Rodney (the dead-phone case), or can a desk-only person still broadcast (and
+  then where does their stream live)? Until ruled, W7c leaves the desk lending both views; a desk-only person meets
+  the refusals a body with no stream already gets (*Your stream runs no program…*, *you have no stream to run*),
+  and `program run <mine>` there has **no words**.
+- **G2 — `apps uninstall rodney` while on air.** Refused (a new line), or it takes you off air (something that
+  happens on its own, and what the overlay then shows)? Until ruled, uninstall destroys the app and W7c only
+  cancels its timers.
+- **G3 — what uninstall forgets (confirm).** *"Only while it is installed"* is read as: uninstall discards the
+  state — including the program you run and both tokens (the OBS URL and the Stream Deck die until `rodney token`
+  is run and re-pasted). Meant?
+- Not a gap, to eyeball: `which --verb rodney` reads *rodney — Rodney, on your line, through your Hollis Pal*.
+
+### Grounding (opened 2026-12-06 at `f68b840503`)
+
+- **An installed app is already a per-person object.** `AetherHostMixin.installApp` (`lib/augmentation/AetherHost.ts`)
+  clones the app row into its host; the host owns it (`_hostedApps`, `lifetime: owned`), `unhostApp` destructs it,
+  and `setInstalledApps` re-clones the set from the persisted `installedApps` after a restart. `App`
+  (`platform/idea/App.ts`) says *"carries no persistent state"* — that sentence is the whole gap. Since the Exchange
+  build the only host is the person (`HasLineMixin` on Avatar); the fork slice `Line` carries the installed list and
+  the credentials (`HasLine.ts:330-346`).
+- **A host already nests its owned children's fields in its own slice:** `AdornableMixin.captureSlice` /
+  `hydrateSlice` (`lib/boundary/Adornable.ts:164-230`, `FixturesSlice.fixtures`, `ctx.applyFields`).
+- **The body feeds the mixin at three sites:** `CommandGiver.ts:1182` (`noteVerb`), the mixin's own
+  `setClientState` override (`Broadcast.ts:640`), and `rearmBroadcast()` after a materialize (`Avatar.ts:1035`,
+  `PrimaryAvatar.ts:170`). The mixin reads its body for the player id, the identity path (capture), the citizen's
+  expression filter, the cockpit mode and the `stream.state` push.
+- **Readers** (`git grep` of the seven names): `StreamLogic.ts` 24 (the helpers `residentHost` `:2149`,
+  `programHosts` `:2158`, `onAirHosts` `:2203`, and nine direct), `api/stream.ts` (two `FromMixin` gates on the
+  caller's `getPlayerId()`; `issueToken`), `api/mixin.ts`, `RodneyControllerBase.ts`, `RodneyController.ts`,
+  `ProgramController.ts`, `requiresProgram.ts` (through `programGate`), `BroadcastFeed.ts:418`,
+  `inbound/overlay.ts:62`, `CourtLogic.ts:456`, `VoteLogic.ts:273`, `Stuff.ts:340`, `LookController.ts:935, 972`,
+  `OnAirSign.ts:34`; comments in seven more files. `lib/display/` reads none of it.
+- **The app's name**: the row, the listing, `lib/paths.ts:115`, `TestHooks.ts:370`, two unit tests, help in
+  `apps.yaml` / `rodney.yaml` / `program.yaml`, seven wire files, three walks, four docs — and the fixture
+  `test-fixtures/…/idea/app/plus.yaml`, whose `class:` is `BroadcastApp` only to borrow a verb.
+
+### New substrate
+
+| # | item | ledger / genuinely new | P10 · P11 · P12 · P13 (· P17) |
+|---|---|---|---|
+| 17 | **an app's state on the line**: `AetherHostMixin.captureSlice` / `hydrateSlice` nest each hosted app's persistent fields under `apps: { <app row path>: fields }`, beside `installedApps` | generalizes `FixturesSlice.fixtures`. Searched exchange.md, aether-devices.md, `AetherHost*.ts`, `HasLine.ts`, the seven App classes: nothing keeps per-person app state — `CalendarMixin` on the body is the same mistake (deferred seam) | P10 n/a (state, not metadata). P11 the host never asks which app. P12 the spine's own capture, no second path. P13 *"the apps it runs, and what is installed"* — what they keep is that sentence |
+| 18 | `AetherHosted.witnessHost(notice)` (`@hook`, no-op terminal) and `AetherHost.noticeApps(notice)`; `HostNotice` = `restored` · `verb` · `client-state` | genuinely new. Searched `AetherHosted.ts`, `CommandLogic.lendHostedApps`, behavior.md § witness: a host tells its apps nothing today. One implementer now (Rodney); the calendar's re-booked ping is the second | P11 the body never names an app. P12 no call tells an app. P13 *"hosts software"*. **P17:** a direct call to the host's own apps — no event |
+| 19 | `RodneyApp` (`platform/idea/RodneyApp.ts`) = `BroadcastRecordMixin(BroadcastMixin(App))`, row `/platform/idea/app/rodney`, listing `content/apps/rodney.yaml` | the rename of `BroadcastApp`; no new class | P13 the app is the stream's one host |
+
+No new mixin, Api, logic singleton, kind, event or free helper. `MixinApi.isBroadcastHost` / `isBroadcastRecorder`
+and `Mixins.Broadcast*` keep their names and now narrow an **app**. No finder is added (P12: it would be
+`getHostedApps().find`): callers write `MixinApi.isAetherHost(body)` then `body.getHostedApps().find(…)`, folded once
+in `StreamLogic` (module-private, beside `residentHost`) and once in `RodneyControllerBase.host()`.
+
+### Host placement
+
+| item | host | what it claims of the others | yes-share |
+|---|---|---|---|
+| `BroadcastMixin`, `BroadcastRecordMixin`, all twelve persisted fields | `RodneyApp` instances only | nothing — a body that never installed Rodney composes neither, answers no predicate, stores no field | all |
+| the `apps` state map | the `AetherHostMixin` slice of a person | absent unless a hosted app declares a persistent field | Rodney's installers |
+| `witnessHost` | every `App` | every app is told; one of seven classes listens | **1 of 7 — for the owner's eye (P2), not accepted here.** The alternative (apps subscribing by kind) is more machinery for the same call |
+
+This closes the open P2 row of the Host placement table above. No guard re-narrows a host.
+
+### Convergence
+
+- **C1** — per-person state rides the body's mixins (`CalendarMixin`, the two broadcast ones); owned children's
+  state rides `FixturesSlice`; apps hold none. **C2** — unifying: the body's stream state is deleted, not doubled;
+  `BroadcastApp` is gone, no alias. **C3** — `witnessHost` / `HostNotice` are named for the host, not for Rodney.
+  **C4** — `CalendarApp` is half-moved (verbs on the app, entries on the body): the look-alike this leaves.
+  **C5** — the fork slice `Line` still carries the installed list only: a shade's Rodney is a fresh, offline one,
+  as a shade's body mixin was (nothing forked stream state before). **C6** — the calendar's entries on the body;
+  `Stuff.ts:340` naming a livestream predicate in the base class (both to Part 8 § 8.11).
+
+### Decisions
+
+- **D45 — the slot is the app instance.** An app that keeps something declares persistent `runtimeState` fields,
+  as any Stuff does; no state record, no value class per app, no key the app must manage. The methods stay where
+  they are (the mixins), now running on the per-person app the host already owns — neither a shared singleton
+  acting on a slot nor a runtime object built on first use is needed.
+- **D46 — persistence.** `AetherHostMixin.captureSlice` answers `{ fields: { installedApps }, apps }`, omitting an
+  app with no persistent field; `hydrateSlice` applies each entry to the re-cloned app by row path
+  (`ctx.applyFields`), skips with a warning an entry whose app is no longer installed (P3), then
+  `noticeApps({ kind: 'restored' })`. **P6:** `holder_snapshots`, `reset: wipe`; it cites `documents` (`keep`: the
+  program, the tokens, the log) exactly as the body's fields did (D1); empty on every body with no stateful app.
+  The app persists by capturing its **host** (`PersistableApi.capture(host, host.getIdentityPath())`).
+- **D47 — uninstall discards** (the requirements' *"only while it is installed"*): `unhostApp` already destructs
+  the app; nothing is kept beside the list. `RodneyApp.onDestruct` cancels its outro and alert timers. G2/G3 are
+  the owner's.
+- **D48 — the mixins re-base onto `MixinConstructor<Stuff & AetherHosted>`.** Every `this as unknown as Stuff`
+  that meant *the body* becomes `this.getHost()` (typed, null-checked: a hosted app always has one; an unhosted one
+  is mid-destruct and does nothing). D16's cast (`stream()`) goes — `RodneyApp`'s chain has no abstract constructor.
+- **D49 — the body tells its apps; it never names one.** `CommandGiver.ts:1182` → `noticeApps({ kind: 'verb' })`
+  for an aether host; Avatar overrides `setClientState` (calls `super`, then notices — the override the mixin had);
+  the two `rearmBroadcast()` calls go (D46 notices `restored`). The mixin's `witnessHost` is `noteVerb` /
+  the SHOW_KEYS re-emit / `rearmBroadcast`, unchanged inside.
+- **D50 — the gates re-key.** `FromTheRecorderItself` / `FromTheBroadcasterItself` (`api/stream.ts:55-62`) compare
+  the calling app's **host's** player id; `StreamShowChanged`'s open emit (`api/event.ts:398`) and
+  `Events.StreamAlert` are untouched. `issueToken` and `programGate` take the body as today and find its app.
+- **D51 — the fixture app `plus` becomes a `PowerApp`** (a stateless class with a verb); the Exchange wire file's
+  lapse step types `power`. Otherwise a subscriber to Plus would carry a second stream.
+- **D52 — no migration, no alias (P22).** `holder_snapshots` wipes; a snapshot's stale `BroadcastMixin` slice is
+  never read (hydrate walks the class's own contributors). The two retired paths (`/platform/idea/app/broadcast`,
+  `/platform/apps/broadcast`) live in kept collections: confirm the pack reconcile retires rows that left the pack
+  (content-packs.md); if it does not, a **content reset at deploy**, noted on the MR with the `holder_snapshots`
+  wipe the demo needs (a body's `installedApps` naming the old row).
+
+**P answers not above.** P4: `MixinApi` narrowing and typed `getHost()`, no `?.()`. P5: unchanged — the mixins
+decide. P7: a body's app is read off its own hosted list; `onAirHosts` walks `SocialApi.online()` as today.
+P16: the name, and G1–G3. P18/P20: no value leaves a row. P19: the fixtures slice is copied for its reason (owned,
+re-minted children that are not hosts themselves). P21: Avatar loses about forty members and twelve fields.
+
+### Sub-waves
+
+Each ends at a commit, green on `test:near` and the gates named.
+
+- **W7a — the name.** `BroadcastApp` → `RodneyApp`; `TemplatePaths.rodneyApp`; row `idea/app/rodney.yaml`
+  (`appName: Rodney`), listing `apps/rodney.yaml`; `plus.yaml` (D51); help prose in `apps.yaml`, `rodney.yaml`,
+  `program.yaml`; `TestHooks.ts`; `AppStore.test.ts`, `AppsController.test.ts`; every `apps install broadcast` in
+  `packages/wire/tests/` (broadcast ×2, court, moderation-go-live, stream-arrival, the-exchange ×2) and the three
+  walks; B4 grep of `packages/content`. *Accept:* the census greps answer nothing outside `docs/plans`. *Gates:*
+  `instanceable`, `command-views`, `row-repeats`, `data-ideas`, `wire-content`. *Commit:* `refactor(broadcast): W7a
+  — the app is Rodney`.
+- **W7b — an app keeps state on the line.** Rows 17–18 on `AetherHost.ts` / `AetherHosted.ts`; `App.ts`'s header.
+  *Accept (unit, a test-local app class with one persistent field):* capture → materialize returns it; a stateless
+  app writes no entry; uninstall then reinstall starts empty; an entry for an app not installed is skipped and
+  warned; the `Line` fork carries no app state; each notice kind reaches every hosted app. *Gates:*
+  `mixin-clusters`, `module-scope`, `lib-statics`, `test-bootstrap`. *Commit:* `feat(exchange): W7b — an app keeps
+  its state on the line`.
+- **W7c — the move.** `RodneyApp` composes the two mixins; Avatar and `PrimaryAvatar` lose them (D48–D50); every
+  reader in Grounding re-pointed, with the consumer table below; the mixins' headers, `App.ts`, `BroadcastDesk.ts`
+  and `Author.ts` comments; the unit fixtures (`Broadcast.test.ts`, `BroadcastRecord.test.ts`, the four
+  `StreamLogic.*.test.ts`, `BroadcastFeed.test.ts`, `OverlayMessage.test.ts`, `OnAirSign.test.ts`, `court.test.ts`,
+  `vote.test.ts`) host a `RodneyApp` on a body instead of composing the mixin. *Accept:* `git grep
+  "BroadcastMixin\|BroadcastRecordMixin" lib/character platform/agent` answers nothing; a body with no Rodney fails
+  both predicates and its captured state names no `stream*` or `record*` field; an on-air app survives capture →
+  materialize with its phase, program, ticker and hold, and an `ending` past its deadline goes offline at
+  `restored`; the whole-path alert test (D41) passes with nothing mocked; the `wiki-spoiler-fields` snapshot is
+  regenerated and read (the fields leave the body's list). *Gates:* `mixin-names`, `mixin-clusters`,
+  `object-verbs`, `controller-mutations`, `imports`, `schema`. *Commit:* `refactor(broadcast): W7c — the stream is
+  Rodney's, not the body's`.
+- **W7d — docs and re-verification.** `livestream.md`, `exchange.md` (§ The pieces, § Persistence),
+  `aether-devices.md`, `persistence.md` (the slice), `architecture.md`, Part 8 § 8.11 (C6), the MR note (D52).
+  Then, once: the blocking drive (`broadcast.dirty`, 1–18) with **one added read** — after step 15's restart the
+  host's `stream-state` still carries its phase and program (made to fail once, B2; R4 for the moved state);
+  `broadcast-ready`, `stream-arrival`, `court.dirty`, `moderation-go-live.dirty` and `the-exchange` wire files;
+  `broadcast-walk`, and the `court` and `stream-arrival` walks (one string each). ⚠ `pnpm test` is **not** re-run
+  here: a restructure in review is gated by `test:near`, the touched packs and the gates, and the suite runs at
+  `/finalize` (CLAUDE.md). *Commit:* `docs(broadcast): W7d — Rodney is an app`.
+
+| consumer | reads | touched by |
+|---|---|---|
+| the `rodney` controllers, `program`, `requiresProgram`, the control door | the giver's app | this drive 1–5, 10, 13, 16; `broadcast-ready` 4; `stream-arrival` 7 |
+| `BroadcastFeed.residentShow`, `inbound/overlay.ts` (`obs-status`, `crawl-next`), token resolution | the token's player's app | this drive 1, 3–4, 9; `broadcast-ready`; the walk |
+| `StreamLogic`: arrivals, the crawl gather, goal metrics, tips, support, signals, the chair (`:985-1004`) | on-air and program apps | this drive 6–8, 11–12, 15; `moderation-go-live` (relay half) |
+| `CourtLogic` / `VoteLogic` `republishShow` | a juror's or host's app | `court.dirty`, `court-walk` |
+| `Stuff.ts:340`, `LookController`, `OnAirSign` (is this person on air) | another body's app | `stream-arrival` 7 (the sign, `look`) |
+| the body's notices (verb, client fact, restored) | — | `broadcast-ready` (last verb, layout on the overlay); this drive 15 |
+| the Exchange's lapse step | `plus` → `power` | `the-exchange` |
+
+### Risks
+
+- **Hydrate order.** `installedApps` must have re-cloned the apps before `hydrateSlice` applies their state, at
+  birth and at restore (a mixin with a `captureSlice` owns its own `fields`); W7b's round trip is the check.
+- **G1 changes W7c's desk path** either way; **uninstall on air** leaves the overlay its last show until G2.
+- **A second app composing `BroadcastMixin`** would give one person two streams; nothing refuses it (D51).
+
+### Deferred seams
+
+- The calendar's entries move to `CalendarApp` the same way (fields on the app, the ping re-booked at `restored`,
+  `Avatar.ts:1033` gone). Medicine writing a date for a person with no calendar is that build's product question.
+- An app refusing or acting at its own uninstall (G2) → one method on `App`, asked by `HasLineMixin.uninstall`.
 
 ## Reachability wiring
 
