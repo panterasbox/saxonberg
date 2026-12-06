@@ -52,9 +52,11 @@ articles:
           - "no Effect, supply or movement routes through the aether; ManaPowered supplies are cell, mains and contact"
       - id: "1.5"
         text: >-
-          A message that cannot go now is held, never lost: an untuned sender's
-          line is kept and sent when they can, and a message to an untuned
-          recipient is kept and delivered when they can take it.
+          A message that cannot go now is held: an untuned sender's line is
+          kept and sent when they can, and a message to an untuned recipient
+          is kept and delivered when they can take it. A sender holds at most
+          50 lines; past that the send is refused. A recipient holds at most
+          200 messages; past that a message is dropped and counted.
         enforcement: wall
         deliberation:
           - "heldOutbound (cap 50); heldInbound (cap 200); the flush on enter or any frame"

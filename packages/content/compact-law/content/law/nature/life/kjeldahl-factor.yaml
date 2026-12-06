@@ -27,7 +27,9 @@ articles:
         deliberation: [lib/husbandry/Soil PROTEIN_PER_NITROGEN = 6.25]
       - id: "1.2"
         text: >-
-          A cut of hay carries its nitrogen off the field. The field's
-          nitrogen falls by the cut's crude protein divided by 6.25.
+          A cut of hay carries its nitrogen off the field. Hay holds 120 g of
+          crude protein per kg; the field's nitrogen falls by 0.0004
+          percentage points per gram of nitrogen in the cut, that is the cut's
+          crude protein ÷ 6.25.
         enforcement: wall
-        deliberation: ["trade-farming Field.cut — HAY_PROTEIN_MG_PER_KG × NITROGEN_PER_PROTEIN"]
+        deliberation: ["trade-farming Field.cut — HAY_PROTEIN_MG_PER_KG = 120000 × NITROGEN_PER_PROTEIN × RESERVE_POINTS_PER_G_N = 0.0004"]

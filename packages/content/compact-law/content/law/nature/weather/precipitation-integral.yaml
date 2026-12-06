@@ -19,41 +19,63 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          The rain and snow that fall on a place between two moments is the sum,
-          over each weather segment in between, of that segment's rate times the
-          time it overlaps the window. It is exact: the same window gives the
-          same answer every time, and a window split anywhere sums to the whole.
+          The rain and snow that fall on a place between two moments (mm of
+          water) is the sum, over each six-hour weather segment in between, of
+          that segment's rate × the hours it overlaps the window × the place's
+          intensity. Within the cap of 1.6 it is exact: the same window gives
+          the same answer every time, and a window split anywhere sums to the
+          whole.
         enforcement: wall
         deliberation: ["WeatherApi.precipitationBetween(t0, t1, locality)"]
       - id: "1.2"
         text: >-
           The sum has two parts: water that reached the ground as rain, and the
-          water in snow, which lies where it fell until it melts.
+          water in snow, which lies where it fell until it melts. No water is
+          in both.
         enforcement: wall
         deliberation: ["liquid / frozen"]
         cites: [degree-day-snowmelt/1.1]
       - id: "1.3"
         text: >-
           How much falls is set by the kind of weather, never by whether it is
-          rain or snow: a storm rains harder than a shower.
+          rain or snow: {water.rate.rain} in rain, {water.rate.storm} in a
+          storm, {water.rate.snow} of water in snow, and nothing when clear,
+          overcast or foggy.
         enforcement: wall
-        deliberation: ["PRECIPITATION_RATES_MM_PER_HOUR keyed on weather type — water.rate.rain, water.rate.storm, water.rate.snow"]
+        parameter: { key: [water.rate.rain, water.rate.storm, water.rate.snow], value: [1.5 mm/h, 4 mm/h, 0.8 mm/h], range: [[0.75, 3], [2, 8], [0.4, 1.6]], setBy: the Prime Minister }
+        deliberation: ["PRECIPITATION_RATES_MM_PER_HOUR keyed on weather type"]
       - id: "1.4"
         text: >-
-          A segment falls as snow when the temperature at its midpoint is at or
-          below the snow threshold, and as rain above it. The same storm rains
-          in a warm valley and snows on a peak.
+          A segment falls as snow when the climate's temperature at its
+          midpoint plus its weather type's deviation is at or below
+          {climate.snowThresholdK}, and as rain above it. The same storm rains
+          in a warm valley and snows on a peak. A reckoning with no place
+          named takes the phase from the weather type: snow is snow.
         enforcement: wall
-        deliberation: ["WeatherSegment.phase — climate.snowThresholdK"]
+        parameter: { key: climate.snowThresholdK, value: 274.5 K, range: [273.15, 276.15], setBy: the Prime Minister }
+        cites: [climate/1.2, climate/1.5]
+        deliberation: ["WeatherSegment.phase — phaseAt"]
       - id: "1.5"
         text: >-
           A locality's precipitation intensity multiplies what falls on it.
-          Unstated, it is 1 up to 55° of latitude and falls to 0.4 at 80°.
+          Unstated, it is 1 up to {climate.precipDryAboveDeg} of latitude,
+          falling in a straight line to {climate.precipPolarFactor} at 80° and
+          beyond. With neither a locality figure nor a place it is 1.
         enforcement: wall
-        deliberation: ["Locality._precipitationIntensity"]
+        parameter: { key: [climate.precipDryAboveDeg, climate.precipPolarFactor], value: [55°, 0.4], range: [[45, 65], [0.2, 0.8]], setBy: the Prime Minister }
+        deliberation: ["precipitationIntensityOf", "Locality._precipitationIntensity"]
       - id: "1.6"
         text: >-
-          One reckoning covers at most the last thirty days. A longer absence
-          counts its most recent thirty.
+          One reckoning sums at most 120 segments (thirty days), counted back
+          from its end. A longer window counts only its most recent thirty
+          days, so 1.1's exactness and split rule hold only for windows of
+          thirty days or less.
         enforcement: wall
-        deliberation: ["WEATHER_DEFAULTS.PRECIPITATION_MAX_SEGMENTS (120 six-hour segments)"]
+        deliberation: ["WEATHER_DEFAULTS.PRECIPITATION_MAX_SEGMENTS", "walkSegments keeps the tail; coveredS reports what was walked"]
+      - id: "1.7"
+        text: >-
+          A locality whose weather is pinned rains as its pin, in every
+          segment. A pin on a single place inside a modeled locality does not
+          change what the locality's reckoning counts.
+        enforcement: wall
+        deliberation: ["walkSegments — pin.type; the scope-tier pin boundary"]

@@ -36,12 +36,52 @@ articles:
           heat a spell deposits, at its strongest band, is at most its cost in
           τ times 1 kJ times the efficiency for heat, which is 1.
         enforcement: norm
+        cites: [halloway-equivalence/2.1]
         deliberation:
           - "lint:spell-cost — DELIVERY_EFFICIENCY, ceiling 0"
       - id: "1.3"
         text: >-
-          A spell with no stated energy is outside this provision; its
-          strength token is not a quantity of energy.
+          A spell with no stated energy is outside 1.2; its strength token is
+          not a quantity of energy.
         enforcement: norm
         deliberation:
           - "check-spell-cost header — rows with no joules"
+      - id: "1.4"
+        text: >-
+          A spell that states no cost has the floor {magic.costDefault} τ.
+        enforcement: wall
+        parameter: { key: magic.costDefault, value: 15, range: [7.5, 30], setBy: the Prime Minister }
+        deliberation:
+          - "MagicLogic.costOf — spell.cost || magic.costDefault"
+      - id: "1.5"
+        text: >-
+          A charged item spends {magic.charge.kJPerCostPt} τ of its stored
+          charge per τ of a spell's cost.
+        enforcement: wall
+        parameter: { key: magic.charge.kJPerCostPt, value: 1 }
+        deliberation:
+          - "MagicLogic — dial(magicChargeKJPerCostPt, 1); vestigial since the TPA reform, the identity"
+  - id: "2"
+    title: The energy balance
+    provisions:
+      - id: "2.1"
+        text: >-
+          Every working balances: k·C = D + W, where C is the τ it commits
+          (its floor plus any computed cost, times the fade multiplier), D
+          the energy it delivers and W its waste heat. Each joule lands: D in
+          the target (heat deposited or removed; for a teleport, the lift
+          m·g·Δh; for a cooling working, the work that pumps its heat); W in
+          the endpoint that paid.
+        enforcement: norm
+        cites: [casting-losses/1.1, heat-pump/1.1, teleport-potential/1.1]
+        state: >-
+          The code does not balance (see issue #227). W is
+          {magic.wasteHeatFraction} of k·C whatever D is, so a heat spell at
+          1.2's ceiling puts 1.1·k·C where k·C was paid. D is scaled by potency, which exceeds
+          1 above the required band (#228). Paid and landing nowhere: a
+          spell's floor, a heat pump's work beyond W, a teleport's lift (no
+          potential energy is stored), a charge transfer's coupling loss
+          (mana-moves-by-contact/2.2), and the heat a charged cooling item
+          removes.
+        deliberation:
+          - "MagicLogic.resolveCastImpl → absorbWasteHeat(ctx, cost, heatMovedByCoolingJ); dischargeImpl → absorbWasteHeat(ctx, committedTau)"

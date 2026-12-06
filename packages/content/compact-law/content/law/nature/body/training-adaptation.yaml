@@ -1,8 +1,9 @@
 # Training and detraining — a law of nature, received from the code that
 # implements it (platform lib/exertion/Exerting.ts: exert steps 2-3;
 # lib/metabolism/Metabolic.ts: partitionLean and the wind half-life in
-# integrateSlice). Merges the census lines "Overload training" and
-# "Detraining". Census: docs/slates/society/principle-census.md § The body.
+# integrateSlice; lib/creature/Creature.ts: withBodyComposition). Merges the
+# census lines "Overload training" and "Detraining". Census:
+# docs/slates/society/principle-census.md § The body.
 title: Training and Detraining
 instrument: natural
 status: draft
@@ -18,49 +19,75 @@ enactment:
     - docs/subsystems/metabolism.md § The slow stocks
 departs:
   - Muscle is one stock (lean) and conditioning another (wind); there are no separate muscles or fiber types.
-  - A body detrains only while the game clock runs for it.
+  - Time away from the game does not detrain a body.
+  - The kilograms per point of flesh or lean are the same for every body, whatever its size.
 articles:
   - id: "1"
     title: Conditioning
     provisions:
       - id: "1.1"
         text: >-
-          Work at a pace the body can hold builds wind: gain × hours ×
-          min(1, power / sustainable), counted only when power is at least a
-          set fraction of what the body can sustain.
+          Wind is a stock of 0–100 points. An exertion whose power is at
+          least {body.windFloorFraction} × what the body sustains adds
+          {body.windGainPerHour} × hours × min(1, power / sustainable) points.
         enforcement: wall
-        deliberation: [exert step 2; body.windGainPerHour; body.windFloorFraction]
+        cites: [aerobic-threshold/1.3]
+        deliberation: [exert step 2]
       - id: "1.2"
         text: >-
-          Wind decays with a half-life.
+          Wind decays with a half-life of {body.windHalfLifeDays} game days,
+          counted only while the game clock runs for the body.
         enforcement: wall
-        deliberation: [body.windHalfLifeDays]
+        deliberation: [decayWind]
   - id: "2"
     title: Muscle
     provisions:
       - id: "2.1"
         text: >-
-          Muscle grows only under overload: when power is at least a set
-          fraction of the body's ceiling, mass × peak watts per kilogram ×
-          (0.6 + 0.8 × lean), lean rises by gain × hours × (power / ceiling).
-          A load the body has outgrown trains nothing.
+          A body's ceiling is mass (kg) × {body.peakWPerKg} W/kg × its muscle
+          margin. An exertion whose power is at least {body.overloadFraction}
+          × the ceiling adds {body.leanGainPerHour} × hours × (power /
+          ceiling) points of lean. A load the body has outgrown trains
+          nothing.
         enforcement: wall
-        deliberation: [exert step 3; body.overloadFraction; body.peakWPerKg]
+        cites: [carry-capacity/1.2]
+        deliberation: [exert step 3; ceilingW]
       - id: "2.2"
         text: >-
-          Muscle is built from protein. Each point of lean spends protein, and
-          a body with none gains none.
+          Muscle is built from protein: each point of lean spends
+          {body.proteinPerLeanPct} points of protein, and lean gained is
+          capped by the protein there is.
         enforcement: wall
-        deliberation: [body.proteinPerLeanPct]
+        deliberation: [exert step 3]
       - id: "2.3"
         text: >-
-          Untrained muscle relaxes back toward the body's starting level
-          exponentially, and a starving body burns its own muscle.
+          Lean above the untrained seed of 50 relaxes back toward it
+          exponentially, with a time constant of {body.leanDetrainDays} game
+          days; lean at or below the seed does not relax. A body with
+          satiation at or below 25 % burns {body.leanCatabolismPerDay} points
+          of lean a game day. Both run only while the game clock runs for the
+          body.
         enforcement: wall
-        deliberation: [partitionLean; body.leanDetrainDays; body.leanCatabolismPerDay]
+        deliberation: [partitionLean; FLESH_DEFICIT_AT]
       - id: "2.4"
         text: >-
-          Muscle and fat change what a body weighs, and so everything that
-          reads its weight.
+          A body's mass is its frame + {body.massPerFleshPct} kg per point of
+          flesh away from its seed of 55 + {body.massPerLeanPct} kg per point
+          of lean away from 50, never below 0. Everything that reads its
+          weight reads this.
         enforcement: wall
-        deliberation: [Creature.getMass — massPerFleshPct and massPerLeanPct]
+        deliberation: [Creature.withBodyComposition]
+  - id: S
+    title: Schedule — the parameters
+    provisions:
+      - { id: S.1, text: "Wind gained per hour: {body.windGainPerHour} points.", parameter: { key: body.windGainPerHour, value: 6, range: [3, 12], setBy: the Prime Minister } }
+      - { id: S.2, text: "The wind floor: {body.windFloorFraction} of sustainable power.", parameter: { key: body.windFloorFraction, value: 0.5, range: [0.25, 0.75], setBy: the Prime Minister } }
+      - { id: S.3, text: "Wind's half-life: {body.windHalfLifeDays} game days.", parameter: { key: body.windHalfLifeDays, value: 30, range: [15, 60], setBy: the Prime Minister } }
+      - { id: S.4, text: "Peak power: {body.peakWPerKg} W/kg.", parameter: { key: body.peakWPerKg, value: 12, range: [8, 16], setBy: the Prime Minister } }
+      - { id: S.5, text: "The overload line: {body.overloadFraction} of the ceiling.", parameter: { key: body.overloadFraction, value: 0.7, range: [0.5, 0.9], setBy: the Prime Minister } }
+      - { id: S.6, text: "Lean gained per hour at the ceiling: {body.leanGainPerHour} points.", parameter: { key: body.leanGainPerHour, value: 2, range: [1, 4], setBy: the Prime Minister } }
+      - { id: S.7, text: "Protein per point of lean: {body.proteinPerLeanPct} points.", parameter: { key: body.proteinPerLeanPct, value: 1.5, range: [0.75, 3], setBy: the Prime Minister } }
+      - { id: S.8, text: "Lean's detraining time constant: {body.leanDetrainDays} game days.", parameter: { key: body.leanDetrainDays, value: 45, range: [20, 90], setBy: the Prime Minister } }
+      - { id: S.9, text: "Lean burned a game day when starving: {body.leanCatabolismPerDay} points.", parameter: { key: body.leanCatabolismPerDay, value: 1, range: [0.5, 2], setBy: the Prime Minister } }
+      - { id: S.10, text: "Mass per point of flesh: {body.massPerFleshPct} kg.", parameter: { key: body.massPerFleshPct, value: 0.3, range: [0.15, 0.6], setBy: the Prime Minister } }
+      - { id: S.11, text: "Mass per point of lean: {body.massPerLeanPct} kg.", parameter: { key: body.massPerLeanPct, value: 0.25, range: [0.12, 0.5], setBy: the Prime Minister } }

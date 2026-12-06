@@ -43,7 +43,8 @@ articles:
         text: >-
           The weather is a function of time and place alone: the same time and
           place always give the same weather, so tomorrow's weather can be
-          computed today.
+          computed today. A lightning strike's moment and place are the one
+          exception, drawn fresh (2.2).
         enforcement: wall
         deliberation: [weatherAt(time, locality) — no stored state, no tick]
       - id: "2.2"

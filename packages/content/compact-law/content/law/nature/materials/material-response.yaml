@@ -2,7 +2,8 @@
 # it (platform MaterialApi.attenuate / MaterialLogic.materialScale,
 # lib/material Channel + Construction + ConstructedMixin, the covering walk in
 # ConditionApi.inflict). Census: docs/slates/society/principle-census.md
-# § Materials and making (three-axis material response).
+# § Materials and making (three-axis material response). Every other
+# materials law defers to this one and to trauma-by-channel.
 title: Material Response
 instrument: natural
 status: draft
@@ -18,7 +19,8 @@ enactment:
 departs:
   - A blow is one energy figure on one channel; stress, strain and geometry are not modeled.
   - A construction's response to each channel is a table token, not worked out from its structure.
-  - Hardness and toughness scale a response between a floor and steel's figure; steel is the reference and nothing outdoes it.
+  - Hardness and toughness scale a response linearly against steel's figures, between a floor and a cap; no other mechanical property counts.
+  - A covering's insulation against a pulse of heat is an exponential in its clo, not a transient conduction solution.
 articles:
   - id: "1"
     title: The three axes
@@ -27,39 +29,63 @@ articles:
         text: >-
           What a force does to a made thing depends on three things: the
           channel of the force (edge, point or blunt), the material, and the
-          construction. The construction sets the shape of the response, the
-          material scales it, and grade and condition scale it again.
+          construction. A covering layer passes E × (1 − a) of a blow of
+          energy E, where a = min(1, base × m × q ÷ max(1, p)): base is its
+          construction's token on the channel (S.1), m the material scale
+          (1.2), q the grade-and-condition scale (1.3), and p the blow's
+          penetration.
         enforcement: wall
-        deliberation: [MaterialApi.attenuate — token × materialScale × gradeConditionScale]
+        deliberation: [MaterialApi.attenuate — token × materialScale × gradeConditionScale ÷ penetration]
+        cites: [projectile-energy/1.2]
+        state: >-
+          The melee exchange delivers its blow in units of 1.2 to 4.5 (the
+          combat law's dials); a projectile or a drop delivers joules into
+          the same fold. The thresholds of trauma-by-channel are tuned to the
+          melee figure.
       - id: "1.2"
         text: >-
-          Against an edge a material answers by its hardness; against a blow by
-          its toughness; against a point by both. Steel is the reference.
+          A material's scale on a channel is m = min(c, f + (1 − f) × r),
+          where f is {response.material.scaleFloor} and c is
+          {response.material.scaleMax}. Against an edge r is its hardness
+          over {response.material.hardnessRef} MPa; against a blow (and a
+          jarring shock) its toughness over {response.material.toughnessRef}
+          MJ/m³; against a point the mean of the two. Each ratio is capped at
+          c. Steel's figures are the reference, so steel scales by 1; a
+          harder or tougher material may scale above it, to c. No material
+          scales to 0.
         enforcement: wall
         deliberation: [MaterialLogic.materialScale]
       - id: "1.3"
         text: >-
           Grade and condition change how much a thing protects or delivers,
-          never which channels it answers.
+          never which channels it answers: q = g × k, where g runs evenly
+          from {response.grade.min} at poor to {response.grade.max} at
+          masterful (fair when ungraded), and k runs evenly from
+          {response.condition.min} at condition 0 to 1 at condition 1 (1 when
+          it has no condition).
         enforcement: wall
-        deliberation: [materials-response.md § The shape-vs-magnitude split]
+        deliberation: [MaterialLogic.gradeConditionScale; materials-response.md § The shape-vs-magnitude split]
       - id: "1.4"
         text: >-
-          A weapon's material scales its blow by the same rule a covering's
-          material scales its protection. A weapon whose material is unknown
-          delivers as the reference.
+          A weapon's material scales its blow by the same m and q a
+          covering's scale its protection. A weapon whose material is unknown
+          delivers as the reference (m = 1); a covering whose material is
+          unknown protects nothing (m = 0). A weapon's own construction
+          attenuates nothing.
         enforcement: wall
-        deliberation: [CombatLogic.instrumentDeliveryScale × MaterialApi.materialScale; the null guard]
+        deliberation: [CombatLogic.instrumentDeliveryScale × MaterialApi.materialScale; the null guard; attenuateImpl non-covering pass]
   - id: "2"
     title: Coverings
     provisions:
       - id: "2.1"
         text: >-
           A blow meets a body's coverings outside in. Each layer takes its
-          share and passes the rest inward; what reaches the body is what is
-          left.
+          share by 1.1 and passes the rest inward. A body's own hide, where its
+          plan gives the skin a covering form, is the innermost layer, at fair
+          grade and full condition. What reaches the body is what is left.
         enforcement: wall
-        deliberation: [ConditionApi.inflict — resolveCoveringStack, outside-in by LAYER_DEPTH]
+        deliberation: [ConditionApi.inflict — resolveCoveringStack, outside-in by LAYER_DEPTH; integumentAt skin form]
+        cites: [trauma-by-channel/1.1]
       - id: "2.2"
         text: >-
           Armor is a covering made of a hard material in a protective form.
@@ -73,29 +99,60 @@ articles:
         deliberation: [InflictSpec.shieldFacing]
       - id: "2.4"
         text: >-
-          A covering wears each time it takes a mechanical blow, and only then.
+          A covering wears when it stops part of a mechanical blow, and when a
+          corrosive substance eats it; at no other time.
         enforcement: wall
-        deliberation: [crafting.wear.armorPerBlow in the covering walk]
+        deliberation: [inflictThroughStack — wear when residual < incident (mechanical) or residual ≥ incident (corrosion)]
+        cites: [wear-by-use/1.1, corrosion/1.2]
+      - id: "2.5"
+        text: >-
+          A layer made of parts answers a mechanical blow with the part that
+          answers that channel, by that part's own material, form, grade and
+          condition, and only that part wears.
+        enforcement: wall
+        deliberation: [Assembled.partAnswering; wearLine]
   - id: "3"
     title: Heat and cold through a covering
     provisions:
       - id: "3.1"
         text: >-
           A covering stops a pulse of heat or cold by its insulation: it stops
-          the share 1 − e^(−clo/clo_ref). Thicker cloth stops more; wet cloth
-          stops less.
+          the share (1 − e^(−clo ÷ {response.heat.referenceClo} clo)) × q,
+          where clo is the garment's own insulation. Thicker cloth stops more;
+          wet cloth stops less.
         enforcement: wall
-        deliberation: [Wearable.getClo; response.heat.referenceClo]
+        deliberation: [MaterialLogic.thermalBlockFraction; Wearable.getClo]
+        cites: [clothing-insulation/1.1]
       - id: "3.2"
         text: >-
-          A covering of unknown thickness counts as a five-millimeter slab of
-          its material, with resistance R = t/k. So metal passes heat and wood
-          holds it back.
+          A covering with no insulation of its own (a held shield, a garment
+          missing its mass or density) counts as a slab of its material
+          {response.heat.referenceThicknessM} m thick: R = t ÷ k in m²·K/W,
+          where k is its material's thermal conductivity, and 1 clo is
+          0.155 m²·K/W. So metal passes heat and wood holds it back. This slab
+          rule is for a blow through a covering only; a body's cooling takes
+          its resistance by newton-cooling.
         enforcement: wall
-        deliberation: [response.heat.referenceThicknessM]
+        deliberation: [MaterialLogic.slabClo; M2K_PER_W_PER_CLO]
+        cites: [newton-cooling/1.2]
       - id: "3.3"
         text: >-
           Heat and cold pass a covering by the same rule. What reaches the body
           burns if it is hot and freezes if it is cold.
         enforcement: wall
         deliberation: [materials-response.md § cold — the heat fold run the other way]
+        cites: [trauma-by-channel/1.5]
+      - id: "3.4"
+        text: >-
+          A corrosive substance passes a covering by the corrosion law, and a
+          shock passes every covering untouched.
+        enforcement: wall
+        deliberation: [attenuateImpl — corrosion fold; shock resolves by circuit]
+        cites: [corrosion/1.2]
+  - id: S
+    title: Schedule — the response figures
+    provisions:
+      - { id: S.1, text: "The construction tokens' base attenuation: deflect {response.attenuation.deflect}; absorb {response.attenuation.absorb}; resist {response.attenuation.resist}; moderate {response.attenuation.moderate}; poor {response.attenuation.poor}; transmit {response.attenuation.transmit}; fail {response.attenuation.fail}. A part with no covering form is a slab and answers moderate.", parameter: { key: [response.attenuation.deflect, response.attenuation.absorb, response.attenuation.resist, response.attenuation.moderate, response.attenuation.poor, response.attenuation.transmit, response.attenuation.fail], value: [0.98, 0.75, 0.7, 0.5, 0.2, 0.1, 0], range: [[0.9, 1], [0.5, 0.9], [0.5, 0.9], [0.3, 0.7], [0.1, 0.4], [0.05, 0.2], [0, 0.05]], setBy: the Prime Minister } }
+      - { id: S.2, text: "Steel's reference hardness {response.material.hardnessRef} MPa and toughness {response.material.toughnessRef} MJ/m³; the scale floor {response.material.scaleFloor} and cap {response.material.scaleMax}.", parameter: { key: [response.material.hardnessRef, response.material.toughnessRef, response.material.scaleFloor, response.material.scaleMax], value: [600, 200, 0.6, 1.5], range: [[300, 1200], [100, 400], [0.3, 0.9], [1, 3]], setBy: the Prime Minister } }
+      - { id: S.3, text: "Grade runs {response.grade.min} to {response.grade.max}; condition floors at {response.condition.min}.", parameter: { key: [response.grade.min, response.grade.max, response.condition.min], value: [0.85, 1.15, 0.5], range: [[0.7, 1], [1, 1.3], [0.25, 1]], setBy: the Prime Minister } }
+      - { id: S.4, text: "The reference clo {response.heat.referenceClo}; the reference slab {response.heat.referenceThicknessM} m.", parameter: { key: [response.heat.referenceClo, response.heat.referenceThicknessM], value: [0.1, 0.005], range: [[0.05, 0.2], [0.0025, 0.01]], setBy: the Prime Minister } }

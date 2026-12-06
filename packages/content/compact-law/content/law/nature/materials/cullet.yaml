@@ -27,6 +27,7 @@ articles:
           piece pools into the pot beside it.
         enforcement: wall
         deliberation: [Meltable; poolVesselIn — the pool carries the piece's makeup]
+        cites: [glass-working-range/1.4]
       - id: "1.2"
         text: >-
           Glass melted into a pot blends by volume with the glass already

@@ -14,7 +14,7 @@ enactment:
   deliberation:
     - docs/subsystems/ceramics.md § Clay has a year — weathering by the freeze-thaw count
 departs:
-  - Only clay in a heap weathers; stone and fired ware do not.
+  - Only clay weathers; stone and fired ware do not.
   - Weathering counts whole days on which the air crosses freezing, up to a ceiling, not the depth or length of the frost.
 articles:
   - id: "1"
@@ -22,14 +22,17 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          A heap of clay weathers one day for each day its place's air crosses
-          freezing, up to 40 days.
+          Clay weathers one day for each completed world day on which its
+          place's air, sampled hourly, is both below and above 273.15 K, up to
+          {ceramics.weathering.ceilingDays} days. Its place is the nearest one
+          up its containers that has air; at most the last 400 days count.
         enforcement: wall
-        deliberation: [Clay.weatheredDays; freezeThawDaysSince]
+        deliberation: [Clay.weatheredDays; Atmospheric.freezeThawDaysSince; WeatherLogic.freezeThawDaysAt]
+        parameter: { key: ceramics.weathering.ceilingDays, value: 40, range: [20, 80], setBy: the Prime Minister }
       - id: "1.2"
         text: >-
-          A place that holds its own air counts no frost days. A heap kept
-          under cover stays raw.
+          A place that holds its own air counts no frost days. Clay kept
+          indoors stays raw.
         enforcement: wall
         deliberation: [freezeThawDaysSince is 0 where the place holds air]
       - id: "1.3"

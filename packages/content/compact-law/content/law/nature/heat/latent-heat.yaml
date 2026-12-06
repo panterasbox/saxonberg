@@ -30,7 +30,7 @@ articles:
           and then melts. The melt goes to the vessel holding it, else a pot
           beside it, else the nearest floor.
         enforcement: wall
-        cites: [nature/newton-cooling/1.1]
+        cites: [newton-cooling/1.1]
         deliberation: [reconcileMelt — the plateau and the accumulator]
       - id: "1.2"
         text: >-
@@ -49,17 +49,21 @@ articles:
         deliberation: [reconcileBulkPhase boil arm; BiomeApi.vent]
       - id: "1.4"
         text: >-
-          A fire under a boiling vessel boils off liquid at the power it
-          delivers: (T_fire − bp)·C/τ, over the seconds the vessel spent at
-          the boil.
+          A fire under a boiling vessel boils off liquid at
+          (T_fire − bp)·C/τ W over the seconds the vessel spent at the boil:
+          T_fire the fire's held temperature, bp the boiling point, both in
+          K, C the vessel's heat capacity in J/K and τ its time constant in
+          s. With no fire, only the heat above bp boils: (T − bp)·C.
         enforcement: wall
-        deliberation: [Burner.deliveredPowerW; Piecewise.secondsAtOrAbove]
+        deliberation: [boilJoules; Piecewise.secondsAtOrAbove]
       - id: "1.5"
         text: >-
-          Boiling takes only the solvent. What is dissolved stays, and the
-          liquid left grows stronger.
+          Boiling takes only the solvent: a solution loses 1 L of water per
+          kg boiled off. What is dissolved stays, and the liquid left grows
+          stronger, never past 1.58 kg of solids per liter, where it holds
+          and boils no further.
         enforcement: wall
-        deliberation: [the boil scales dissolvedSolidsKgPerL by before ÷ after]
+        deliberation: [the boil scales dissolvedSolidsKgPerL by before ÷ after; SOLIDS_CEILING_KG_PER_L 1.58]
       - id: "1.6"
         text: >-
           A material marked as ruined by freezing does not set. It stays

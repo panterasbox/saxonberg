@@ -23,8 +23,12 @@ articles:
       - id: "1.1"
         text: >-
           A pump whose mechanism pulls can lift a fluid no higher than the air
-          where it stands will push it: h_max = P_here / (ρ_fluid·g). Higher
-          ground lifts less, and a denser fluid lifts less.
+          where it stands will push it: h_max (m) = P_here / (ρ_fluid·g), with
+          P_here the place's pressure (Pa), ρ_fluid the density of the fluid
+          standing at the source (water's, 1000 kg/m³, when unknown) and g the
+          place's gravity. Higher ground lifts less, a denser fluid lifts
+          less, and where the pressure is zero or below it lifts nothing — about
+          10.3 m of water at sea level.
         enforcement: wall
         deliberation: ["BiomeApi.suctionHeadFor(scope, fluidDensity?)"]
         cites: [pressure-falls-with-elevation/1.1]

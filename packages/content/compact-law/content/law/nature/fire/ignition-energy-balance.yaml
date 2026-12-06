@@ -23,33 +23,45 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          A thing ignites when its temperature crosses its ignition point:
-          its material's autoignition temperature plus a penalty for the water
-          it holds.
+          A thing ignites when its temperature reaches its ignition point:
+          its material's autoignition temperature plus the wetness penalty of
+          1.2.
         enforcement: wall
         deliberation: [TangibleMixin.getIgnitionPointK; tryAutoignite]
       - id: "1.2"
         text: >-
-          The penalty is ΔT_wet = saturation × capacity% × L_vap / specific
-          heat, from both its surface water and the held water above dry. The
-          mass cancels, so a soaked thing resists whatever its size.
+          The penalty is ΔT_wet = w × (a / 100) × L_vap / c, in kelvin, where a
+          is the material's water absorption capacity in percent, c its
+          specific heat in J/(kg·K), L_vap = {fire.ignition.waterLatentHeatJPerKg}
+          J/kg, and w the water held: the surface saturation (0 to 1) plus,
+          for matter above the dried band, (m − {cure.band.driedAt}) / (1 −
+          {cure.band.driedAt}) capped at 1, m its moisture. The mass cancels,
+          so a soaked thing resists whatever its size.
         enforcement: wall
+        cites: [ignition-energy-balance/S.1, ignition-energy-balance/S.2]
         deliberation: [getWetIgnitionPenaltyK — the film plus held moisture]
       - id: "1.3"
         text: >-
-          Heat raises a thing's temperature by its thermal mass. A small flame
-          cannot heat a large beam to its ignition point.
+          Heat raises a thing's temperature by joules / (mass × specific
+          heat). A small flame cannot heat a large beam to its ignition point.
         enforcement: wall
-        deliberation: [depositHeat — gated by thermal inertia]
+        deliberation: [ThermalMixin.depositHeat — ΔT = J / thermalCapacity]
       - id: "1.4"
         text: >-
-          A deliberate light catches only if the wetness penalty is within the
-          lighter's drying headroom; otherwise it is too wet to catch.
+          A deliberate light catches only if the wetness penalty is at most
+          {fire.ignition.maxManualDryingK} K; otherwise it is too wet to
+          catch.
         enforcement: wall
-        deliberation: [ignite — the light verb]
+        parameter: { key: fire.ignition.maxManualDryingK, value: 150, range: [75, 300], setBy: the Prime Minister }
+        deliberation: [ignite — the light verb; FireLogic.tooWetToCatch]
       - id: "1.5"
         text: >-
           A thing in a firing chamber catches at its dry ignition point, its
           water having been driven off.
         enforcement: wall
         deliberation: [Burner.catchContents reads the dry point]
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "The latent heat of vaporization of water: {fire.ignition.waterLatentHeatJPerKg} J/kg.", parameter: { key: fire.ignition.waterLatentHeatJPerKg, value: 2260000 } }
+      - { id: S.2, text: "The dried band: moisture at or below {cure.band.driedAt}.", parameter: { key: cure.band.driedAt, value: 0.5, range: [0.3, 0.7], setBy: the Prime Minister } }

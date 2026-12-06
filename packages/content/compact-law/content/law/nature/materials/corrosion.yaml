@@ -16,6 +16,7 @@ enactment:
     - docs/subsystems/materials-response.md § corrosion — the channel where thickness is irrelevant
 departs:
   - A layer is attacked or not by a match of tags; there are no rates of attack and no partial resistance.
+  - Grade and condition do not change what a layer does against corrosion.
 articles:
   - id: "1"
     title: The law
@@ -28,15 +29,28 @@ articles:
         deliberation: [the corrosion fold reads no hardness and no thickness]
       - id: "1.2"
         text: >-
-          A layer the substance attacks stops nothing: all of it passes, and
-          the layer wears. A layer it does not attack but that soaks it up
-          carries it through to the skin. A layer it does not attack and that
-          does not soak sheds it.
+          A substance attacks a layer when the layer's material carries a tag
+          the substance is corrosive to. A layer it attacks stops nothing: all
+          of it passes, and the layer wears by wear-by-use. A layer it does not
+          attack whose material soaks up more than
+          {response.corrosion.shedAbsorptionMax} % water wicks it, stopping
+          {response.corrosion.wickAttenuation} of it. Any other layer, and a
+          layer of unknown material, sheds it, stopping
+          {response.corrosion.shedAttenuation}.
         enforcement: wall
-        deliberation: [consumed · wicks · sheds; response.corrosion.shedAbsorptionMax]
+        deliberation: [MaterialLogic.corrosionAttenuationFraction — consumed · wicks · sheds]
+        cites: [wear-by-use/1.1, material-response/3.4]
+        parameter: { key: [response.corrosion.shedAbsorptionMax, response.corrosion.wickAttenuation, response.corrosion.shedAttenuation], value: [5, 0.3, 0.95], range: [[2, 10], [0.1, 0.5], [0.8, 1]], setBy: the Prime Minister }
       - id: "1.3"
         text: >-
           Corrosion reaches a body only through a caustic substance touching
           it. Neither a blow nor a spell delivers it by itself.
         enforcement: wall
         deliberation: [Material.corrodeOnContact; HazardDelivery.toInflictSpec]
+      - id: "1.4"
+        text: >-
+          What a caustic substance leaves at the skin is a wound by
+          trauma-by-channel.
+        enforcement: wall
+        deliberation: [resolveTrauma — caustic]
+        cites: [trauma-by-channel/1.5]

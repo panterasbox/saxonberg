@@ -1,7 +1,7 @@
 # Coupled recovery — a law of nature, received from the code that implements
-# it (platform lib/metabolism: MetabolicMixin's integrateSlice step 3 and the
-# coupledConsumers() hook). Census: docs/slates/society/principle-census.md
-# § The body.
+# it (platform lib/metabolism: MetabolicMixin's integrateSlice step 3,
+# coupledRecovery, sleepThrottle and the coupledConsumers() hook). Census:
+# docs/slates/society/principle-census.md § The body.
 title: Coupled Recovery
 instrument: natural
 status: draft
@@ -16,7 +16,7 @@ enactment:
     - "docs/subsystems/metabolism.md § Rates — Exertion is the real driver"
 departs:
   - Food and water are each one reserve, not calories, macronutrients and body water.
-  - Basal drain scales linearly with body mass, not by Kleiber's mass^0.75.
+  - The recovery rate and its price are the same for every body, whatever its size.
 articles:
   - id: "1"
     title: The law
@@ -24,33 +24,54 @@ articles:
       - id: "1.1"
         text: >-
           Endurance does not come back for free. A body rebuilds it only by
-          spending satiation and hydration, and only while it rests.
+          spending satiation and hydration: 0.5 satiation points and 0.7
+          hydration points per endurance point. It rebuilds no more than the
+          two can pay for.
         enforcement: wall
-        deliberation: ["Metabolic.integrateSlice — step 3, coupled recovery"]
+        deliberation: ["Metabolic.coupledRecovery; RECOVERY_SATIATION_COST; RECOVERY_HYDRATION_COST"]
       - id: "1.2"
         text: >-
-          The rate is capped and scales with rest: gain = the maximum rate ×
-          minutes × posture (lying more than sitting, sitting more than
-          standing) × the quality of what the body rests on × a hydration
-          throttle × an oxygen throttle.
+          Endurance points regained per game minute = 2 × posture × rest
+          quality × hydration throttle × oxygen throttle × sleep throttle.
+          Posture is 1.0 lying, 0.6 sitting, 0.5 kneeling, 0.3 mounted, 0.2
+          standing. Rest quality is the body's one rest read: what it rests
+          on, what it wears and the heat.
         enforcement: wall
-        deliberation: [postureBase; Postured.getRestQuality; spo2Throttle]
+        deliberation: [MAX_RECOVERY_PER_MIN; POSTURE_REST_BASE; restRead]
       - id: "1.3"
         text: >-
-          Each point of endurance costs more hydration than satiation, and
-          recovery slows as hydration falls.
+          The hydration throttle is min(1, hydration / 30 %). The oxygen
+          throttle is 1.
         enforcement: wall
-        deliberation: [RECOVERY_HYDRATION_COST > RECOVERY_SATIATION_COST; RECOVERY_HYDRATION_THROTTLE_PCT]
+        state: "the oxygen throttle is wired but always 1: low blood oxygen does not yet slow recovery"
+        deliberation: [RECOVERY_HYDRATION_THROTTLE_PCT; spo2Throttle]
       - id: "1.4"
         text: >-
-          Any other reserve rebuilt at rest, such as mana, is paid for from the
-          same satiation and hydration, drawn after the body's own endurance.
+          For a body that sleeps, the sleep throttle is
+          {sleep.exhaustedRecovery} below {sleep.exhaustedPct} % sleep,
+          {sleep.wearyRecovery} below {sleep.wearyPct} %, else 1. For any
+          other body it is 1.
         enforcement: wall
-        deliberation: [coupledConsumers() hook; magic-items.md § Mana recovery spends satiation and hydration]
+        deliberation: [sleepThrottle]
       - id: "1.5"
         text: >-
-          A living body drains satiation and hydration at a basal rate,
-          scaled by its mass and by its core temperature: Q10^((core −
-          reference)/10).
+          Any other reserve rebuilt this way, such as mana, is paid for from
+          the same satiation and hydration at its own rate and price, drawn
+          after the body's own endurance.
         enforcement: wall
-        deliberation: [Metabolic.integrateSlice — step 2; thermalMultiplier()]
+        state: "mana restored from food and water contradicts arcane-science.md — see issue #228"
+        deliberation: [coupledConsumers() hook; magic-items.md § Mana recovery spends satiation and hydration]
+      - id: "1.6"
+        text: >-
+          Satiation and hydration also drain at a basal rate, by
+          nature/heat/basal-metabolism.
+        enforcement: wall
+        cites: [basal-metabolism/1.1, q10/1.1]
+        state: "the code scales basal drain, heat and a herd's heat by three different mass exponents — see issue #227"
+  - id: S
+    title: Schedule — the parameters
+    provisions:
+      - { id: S.1, text: "The weary line: {sleep.wearyPct} % sleep.", parameter: { key: sleep.wearyPct, value: 40, range: [25, 55], setBy: the Prime Minister } }
+      - { id: S.2, text: "The exhausted line: {sleep.exhaustedPct} % sleep.", parameter: { key: sleep.exhaustedPct, value: 10, range: [5, 20], setBy: the Prime Minister } }
+      - { id: S.3, text: "Recovery when weary: × {sleep.wearyRecovery}.", parameter: { key: sleep.wearyRecovery, value: 0.75, range: [0.5, 1], setBy: the Prime Minister } }
+      - { id: S.4, text: "Recovery when exhausted: × {sleep.exhaustedRecovery}.", parameter: { key: sleep.exhaustedRecovery, value: 0.5, range: [0.25, 0.75], setBy: the Prime Minister } }

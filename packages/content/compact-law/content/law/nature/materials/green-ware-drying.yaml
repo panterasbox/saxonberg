@@ -15,6 +15,7 @@ enactment:
     - docs/subsystems/ceramics.md § Green ware — the water decides
 departs:
   - Drying is one moisture figure per piece, not a gradient from skin to core.
+  - Its water freezes at 273.15 K and boils at 373.15 K whatever the pressure or what is dissolved in it.
 articles:
   - id: "1"
     title: The law
@@ -27,30 +28,36 @@ articles:
         deliberation: [GreenwareMixin]
       - id: "1.2"
         text: >-
-          Green ware is plastic below d = 0.3, leather-hard to 0.85, and
-          bone-dry past it. Leather-hard ware can be trimmed, joined and
+          Green ware is plastic below d = {green.leatherAt}, leather-hard below
+          {green.boneDryAt}, and bone-dry from it. Leather-hard ware can be trimmed, joined and
           stamped; only bone-dry ware can be fired.
         enforcement: wall
-        deliberation: [green.leatherAt; green.boneDryAt; canTrim/canJoin/canStamp; isFireable]
+        deliberation: [GreenwareMixin.greenState; canTrim/canJoin/canStamp; isFireable]
+        parameter: { key: [green.leatherAt, green.boneDryAt], value: [0.3, 0.85], range: [[0.2, 0.45], [0.75, 0.95]], setBy: the Prime Minister }
       - id: "1.3"
         text: >-
-          Rain wets uncovered green ware. Wet past the slump line, it slumps;
-          rain also soaks into it and holds it back from drying.
+          Rain wets uncovered green ware. Green ware whose wetness rises by
+          more than {green.slumpWetting} between two reads slumps, whatever its
+          dryness. Rain also soaks into it by equilibrium-moisture and holds it
+          back from drying.
         enforcement: wall
-        deliberation: [green.slumpWetting; Wet.takeRain; cure.soakFactor]
+        deliberation: [GreenwareMixin.reconcileGreen; Wet.takeRain]
+        cites: [equilibrium-moisture/1.4]
+        parameter: { key: green.slumpWetting, value: 0.15, range: [0.08, 0.3], setBy: the Prime Minister }
       - id: "1.4"
         text: >-
-          Green ware that still holds water shatters below freezing or above
-          boiling.
+          Green ware short of bone-dry at either of two reads shatters if its
+          own temperature between them went below 273.15 K (frost) or above
+          373.15 K (steam).
         enforcement: wall
         deliberation: [GreenwareMixin weather read — frost, steam burst]
       - id: "1.5"
         text: >-
-          A drying solid that dries faster than its material stands, checks.
-          Green ware's tolerance is its clay's crack risk.
+          Green ware checks as it dries by equilibrium-moisture's rule, with its
+          clay's crack risk as its tolerance.
         enforcement: wall
-        deliberation: [cure.crackRate; MaterialApi.dryingCrackRiskOf]
-        cites: [clay-composition/1.3]
+        deliberation: [Moist.dryingCrackRisk; MaterialApi.dryingCrackRiskOf]
+        cites: [equilibrium-moisture/1.5, clay-composition/1.3]
       - id: "1.6"
         text: >-
           Ruined green ware is still clay and can be trodden back into clay.

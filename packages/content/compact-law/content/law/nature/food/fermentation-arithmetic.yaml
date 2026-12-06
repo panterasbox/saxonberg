@@ -16,7 +16,8 @@ enactment:
     - docs/subsystems/maturation.md § Byproducts and the cellar's air (P11/D12)
 departs:
   - Alcohol and gravity are linear in sugar, with one constant each.
-  - A ferment's rate is one rate per day scaled by its temperature band, not a yeast growth model.
+  - A ferment's rate is a straight-line ramp in temperature, not a yeast growth model.
+  - A ferment's carbon dioxide comes off at one rate per day while it converts, whatever its sugar or size.
 articles:
   - id: "1"
     title: The law
@@ -35,14 +36,38 @@ articles:
         deliberation: [the exported gravity constant]
       - id: "1.3"
         text: >-
-          A batch converts only between its profile's stall bounds, at its
-          vessel's own temperature over time, and dies above its kill
-          temperature.
+          A batch converts at the rate its profile row states, in fraction of
+          its sugar per game day, times a temperature factor read at its
+          vessel's own temperature T: 0 at or below the profile's stall-below
+          temperature, rising in a straight line to 1 at its happy
+          temperature, 1 from there to its stall-above temperature, and 0
+          above that. The factor is folded over the temperatures the vessel
+          actually had, not their mean.
         enforcement: wall
-        deliberation: [stallBelowK / stallAboveK / killK; the temperature trajectory folded over samples]
+        deliberation: [MaturationClock.rateAt; convertedOver — the trajectory folded over samples]
       - id: "1.4"
         text: >-
-          A converting microbial batch uses up its room's air; a room with no
-          air change fills with carbon dioxide, which cannot be breathed.
+          Fermentation is anaerobic. A converting microbial batch puts carbon
+          dioxide into the room it stands in, at 5000 liters per game day
+          unless its profile row states another gas or rate; the room's
+          openings carry it away, and a sky-exposed place holds none. The gas
+          displaces air, so a shut room fills with it until its air is not
+          breathable.
         enforcement: wall
-        deliberation: [reconcileCellarAir — gated to microbial]
+        cites: [breathable-air/1.1, combustion-completeness/1.1]
+        deliberation: [reconcileCellarAir — gated to microbial; MaturationProfile.getOffGas default 5000 L/day]
+      - id: "1.5"
+        text: >-
+          A batch whose vessel goes above its profile's kill temperature at
+          any moment loses its yeast and stops converting until it is pitched
+          again.
+        enforcement: wall
+        deliberation: [Maturing — peakK > killK clears batchStrain]
+      - id: "1.6"
+        text: >-
+          Heat above the profile's damage line lowers the batch's grade: the
+          worst moment scores 1 − (T − damage line) / 15 K, floored at 0, and
+          the grade is masterful from 0.95, exceptional from 0.8, fine from
+          0.6, fair from 0.35, and poor below. Cold only stalls.
+        enforcement: wall
+        deliberation: [MaturationClock.damageSat, bandFor — DAMAGE_RAMP_K 15]

@@ -16,19 +16,25 @@ enactment:
     - "docs/subsystems/watershed.md § Catchment, § Flow is a TAKEABLE volume"
 departs:
   - "Water is not conserved across a watershed: the sky supplies, the sea absorbs, and the runoff coefficient takes the rest."
-  - "A catchment's storage is a running mean of rain over a fixed window, not a modeled groundwater store."
+  - "A catchment's storage is a running mean over a fixed window, not a modeled groundwater store."
+  - "A reach reckons its whole catchment's rain and snow at its own site — its latitude and its node's elevation — not at the higher ground upstream."
 articles:
   - id: "1"
     title: The law
     provisions:
       - id: "1.1"
         text: >-
-          A river's natural flow is its runoff plus its snowmelt. Runoff is the
-          mean rain over the catchment's response window × the catchment's area
-          × a runoff coefficient.
+          A reach's natural flow (m³/s) is its runoff plus its snowmelt, each ×
+          the catchment's area × the runoff coefficient, {water.runoffCoefficient}.
+          Runoff is the water that fell as rain over the last
+          {water.baseflowWindowDays} game-days, averaged over the time
+          reckoned. Snow is not runoff when it falls: it counts only as it
+          melts, as the snowmelt released over the same window, averaged over
+          it. No water is counted twice.
         enforcement: wall
-        deliberation: ["computeNaturalFlow — water.runoffCoefficient, water.baseflowWindowDays"]
-        cites: [precipitation-integral/1.1, degree-day-snowmelt/1.2]
+        parameter: { key: [water.runoffCoefficient, water.baseflowWindowDays], value: [0.35, 30], range: [[0.15, 0.7], [10, 30]], setBy: the Prime Minister }
+        deliberation: ["computeNaturalFlow — fell.liquid only; meltMm over the melt window; the window is capped by precipitation-integral/1.6"]
+        cites: [precipitation-integral/1.2, precipitation-integral/1.6, degree-day-snowmelt/1.2]
       - id: "1.2"
         text: >-
           A locality's catchment drains into its reach and into every reach

@@ -15,38 +15,59 @@ enactment:
     - docs/subsystems/soil.md § The four reserves, § The two honest openings
     - docs/subsystems/soil.md § The sward, and the land uses nobody declares (D7)
 departs:
-  - Ground holds nitrogen as one reserve; nitrate, ammonium and the microbes between them are not told apart.
+  - Ground holds nitrogen as one reserve, in percentage points of its capacity; nitrate, ammonium and the microbes between them are not told apart.
   - Nitrogen leached out of the ground leaves the world; it does not yet reach a river or a well.
   - A field's legume share is authored and does not change with grazing.
+  - Organic matter added to ground also adds 0.15 of itself as nitrogen without losing it, so that nitrogen comes from nowhere.
+  - Compost fed to ground goes straight into its nitrogen reserve, not through organic matter.
 articles:
   - id: "1"
     title: The law
     provisions:
       - id: "1.1"
         text: >-
-          Nitrogen enters ground from the air only through legumes, in
-          proportion to the legume share of the sward and the time passed.
-          Every other gain of nitrogen comes out of organic matter.
+          Nitrogen enters ground from the air only through legumes: a field
+          gains 0.27 percentage points of nitrogen per game day × its legume
+          share (0 to 1). Ground also gains nitrogen from organic matter (1.2,
+          1.5) and from compost fed to it (1.6), and from nothing else.
         enforcement: wall
-        deliberation: [Soil.fixNitrogen; Field.fixLegumeNitrogen — legumeFraction × N_FIXED_PER_GAME_DAY × days]
+        deliberation: [Soil.fixNitrogen; Field.fixLegumeNitrogen — legumeFraction × N_FIXED_PER_GAME_DAY (0.27) × days]
       - id: "1.2"
         text: >-
-          Organic matter turns into nitrogen slowly, a fixed share of what
-          remains each day. Organic matter falls by what it releases.
+          Organic matter turns into nitrogen at 0.0006 of what remains per
+          game day. Organic matter falls by exactly what it releases.
         enforcement: wall
-        deliberation: [Soil.integrateNutrientCycle — MINERALIZATION_PER_GAME_DAY]
+        deliberation: [Soil.integrateNutrientCycle — MINERALIZATION_PER_GAME_DAY = 0.0006]
       - id: "1.3"
         text: >-
-          Rain carries nitrogen out past the roots: each rain removes nitrogen
-          × millimeters fallen × the soil's leaching rate, which depends on
-          its texture.
+          Liquid rain carries nitrogen out past the roots: each fall removes
+          the nitrogen standing × millimeters of rain × the soil's leaching
+          rate, capped at all of it. The leaching rate is 0.0006 per
+          millimeter × the texture factor 1.7 − 1.3 × fineness, where fineness
+          runs 0 (sand) to 1 (clay) in five equal steps through sandy loam,
+          loam, silt loam and clay loam. Ground of no known texture leaches at
+          0.0006 per millimeter.
         enforcement: wall
-        deliberation: [Soil rain credit — the leaching leg; soilLeachRate]
+        cites: [only-rain-waters-the-ground/1.2]
+        deliberation: [Soil rain credit — the leaching leg; Soil.soilLeachRate = 0.0006; CharacteredSoil.soilLeachRate × GroundCharacter.leachFactor]
       - id: "1.4"
         text: >-
           Plants take nitrogen up as they grow, and a harvest carries it off
-          the ground. What an animal eats standing on a field goes back onto
-          that field as organic matter.
+          the ground. Each kilogram of dry matter an animal eats standing on a
+          field returns 0.35 percentage points of organic matter to that
+          field.
         enforcement: wall
         cites: [kjeldahl-factor/1.2]
-        deliberation: [Field.cycleGrazedNitrogen — MANURE_OM_PER_KG_EATEN]
+        deliberation: [Field.cycleGrazedNitrogen — MANURE_OM_PER_KG_EATEN = 0.35]
+      - id: "1.5"
+        text: >-
+          Organic matter added to ground credits 0.15 of the amount added to
+          its nitrogen at once.
+        enforcement: wall
+        deliberation: [Soil.addOrganicMatter — IMMEDIATE_MINERALIZATION = 0.15]
+      - id: "1.6"
+        text: >-
+          Compost fed to ground is credited to its nitrogen reserve; a slow
+          amendment (bone meal) is credited to its organic matter.
+        enforcement: wall
+        deliberation: [Soil.planFeeding — SLOW_AMENDMENT_TAG picks the organic-matter reserve]

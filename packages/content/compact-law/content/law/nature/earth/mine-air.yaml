@@ -15,24 +15,30 @@ enactment:
 departs:
   - Air in a working depends only on how far it is from a place that breathes; there are no fans, doors or air currents.
   - Spent air is one gas, blackdamp, with no smell.
+  - Air goes bad in one step: a working breathes normally down to a = 0.34 and not at all below it; oxygen does not thin by degrees.
 articles:
   - id: "1"
     title: The law
     provisions:
       - id: "1.1"
         text: >-
-          A working's air is 1 − d/12, where d is the number of steps along
-          the carved ways to the nearest place that breathes — one with a way
-          out of the workings. A working twelve or more steps from one has
-          no air.
+          A working's air is a number a = 1 − d/12, held between 0 and 1,
+          where d is the number of steps along the carved ways, through
+          every way including hidden ones, to the nearest place that
+          breathes: one with a way out of the workings. A working 12 or more
+          steps from one has a = 0. The air a is not a share of any gas.
         enforcement: wall
         deliberation: [Working.airAt — AIR_REACH 12, every exit walked, hidden ones too]
       - id: "1.2"
         text: >-
-          Below 0.34 a working's air is blackdamp. Blackdamp has no smell.
+          Below a = 0.34 the working's medium is blackdamp, a gas that is not
+          breathable by kind, so a body there is not breathing. At or above
+          0.34 the working holds the air of its surroundings unchanged, and
+          a has no effect on breathing. Blackdamp has no smell.
         enforcement: wall
-        cites: [breathable-air/1.1]
-        deliberation: [Working.settleAir — FOUL_BELOW 0.34]
+        cites: [breathable-air/1.1, breathable-air/1.2]
+        state: "mine air (a, foul below 0.34) and breathable air (gas share, at least 0.76) are two scales for one quantity; see issue #227"
+        deliberation: [Working.settleAir — FOUL_BELOW 0.34; Medium blackdamp breathable false]
       - id: "1.3"
         text: >-
           A working's air is worked out afresh whenever the workings change
@@ -40,3 +46,9 @@ articles:
           holed through.
         enforcement: wall
         deliberation: [the write-through after a carve and at onCreate]
+      - id: "1.4"
+        text: >-
+          The air a also sets how much firedamp stands in a working.
+        enforcement: wall
+        cites: [firedamp/1.1]
+        deliberation: [Working.settleAir → settleGas(a)]

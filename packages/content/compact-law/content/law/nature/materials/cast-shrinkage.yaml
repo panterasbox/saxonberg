@@ -14,20 +14,26 @@ enactment:
     - docs/subsystems/mould.md § The shrink, and the pattern
 departs:
   - Expansion is linear across the whole range from melting to room temperature.
+  - Only the solid's contraction counts; the liquid's contraction and the shrink on freezing (what a riser feeds) are not in the figure.
+  - Room temperature is 293 K wherever the cast cools.
 articles:
   - id: "1"
     title: The law
     provisions:
       - id: "1.1"
         text: >-
-          A cast shrinks as it cools by s = α × (T_melt − 293 K), where α is
-          its material's thermal expansion. No table states it.
+          A cast shrinks linearly as it cools by
+          s = min(0.1, α × (T_melt − 293 K)), where α is its material's linear
+          thermal expansion in 1/K; 0 for a material that states neither or
+          melts below 293 K. No table states it.
         enforcement: wall
         deliberation: [Material.castShrinkage]
       - id: "1.2"
         text: >-
-          A cast taken straight from a thing comes out smaller than the thing.
-          A pattern cut larger by (1 + s)³ for the metal casts true.
+          A cast from an impression has the cavity's mass ÷ (1 + s)³, so a cast
+          taken straight from a thing comes out smaller than the thing. A
+          pattern cut for a metal is (1 + s) larger each way, (1 + s)³ by
+          volume, and casts true.
         enforcement: wall
         deliberation: [PatternStockMixin — allowance s]
       - id: "1.3"

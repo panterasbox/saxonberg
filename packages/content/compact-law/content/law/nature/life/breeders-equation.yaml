@@ -13,23 +13,34 @@ enactment:
   deliberation:
     - docs/subsystems/sericulture.md § Selection — R = h²S
 departs:
-  - Selection works on one trait, cocoon weight, and only for silkworms.
-  - A rearing splits into three fixed stacks at the mean ± 1.4 standard deviations.
+  - Selection works on one trait, cocoon shell weight, and only for silkworms.
+  - A rearing's cocoons are not each weighed; they fall into three stacks at fixed points of a normal spread (1.3).
 articles:
   - id: "1"
     title: The law
     provisions:
       - id: "1.1"
         text: >-
-          A lot of eggs carries a genetic mean. Its rearing's mean is that ×
-          how well it was fed × whether it had a mounting brush.
+          A lot of eggs carries a genetic mean shell weight in mg. Its
+          rearing's mean is that × the body's silk-gland factor × (0.6 + 0.4 ×
+          the fifth age's feeding satisfaction, 0 to 1) × 0.8 if it spun with
+          no mounting brush.
         enforcement: wall
-        deliberation: [EggLot.lotGeneticMg; Rearing phenotype mean]
+        deliberation: [EggLot.lotGeneticMg; Rearing.finishSpinning — phenotype; NO_BRUSH_FACTOR = 0.8]
       - id: "1.2"
         text: >-
           Eggs laid from a stack carry a genetic mean of the parent lot's +
-          h² × (the stack's mean − the rearing's mean): R = h²S. Only the
-          heritable part moves, so an underfed rearing does not breed lighter
-          worms.
+          h² × (the stack's mean − the rearing's mean), at least 1 mg: R = h²S.
+          h² is the strain's heritability, 0.4 unless the strain says
+          otherwise. Only the heritable part moves, so an underfed rearing
+          does not breed lighter worms.
         enforcement: wall
-        deliberation: [the lay — lotGeneticMg + h² × (stack mean − p)]
+        deliberation: [Cocoons.emerge — lotGeneticMg + h² × (meanShellMg − lotMeanMg); Strain.heritability = 0.4]
+      - id: "1.3"
+        text: >-
+          A rearing's cocoons split into three stacks: a heavy and a light
+          stack of 0.2 of the cocoons each, rounded, at the rearing's mean ±
+          1.4 × the strain's standard deviation (40 mg unless the strain says
+          otherwise; the light stack at least 1 mg), and the rest at the mean.
+        enforcement: wall
+        deliberation: [Rearing.finishSpinning — TAIL_SHARE = 0.2, TAIL_SD = 1.4; Strain sdShellMg]

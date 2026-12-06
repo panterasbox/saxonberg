@@ -96,7 +96,7 @@ articles:
           Money is conserved, as the law of conservation of money provides;
           Article 3 lists the only ways it is created or destroyed.
         enforcement: wall
-        cites: [rules/conservation-of-money/1.1]
+        cites: [conservation-of-money/1.1]
         deliberation: [BankTransaction.assertConserving; postTransaction]
       - id: "2.2"
         text: >-

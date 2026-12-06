@@ -30,4 +30,12 @@ articles:
           at the ground's own place. Snow lies on the floor and does not water
           the ground beneath it, even when it melts.
         enforcement: wall
+        cites: [precipitation-integral/1.4]
         deliberation: [the precipitation integral's phase at the watershed scope's climate site; ground.md]
+      - id: "1.3"
+        text: >-
+          Rain reaches ground only under an open top: ground under a roof or
+          glass gets no rain, whatever the weather outside. Rain adds its
+          millimeters × the ground's catchment area in m², in liters.
+        enforcement: wall
+        deliberation: [Soil.restampWatershed — BiomeApi.exposureOf(scope).rainReaches(); litres = liquid × areaM2]

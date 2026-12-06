@@ -22,16 +22,20 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          The form of the clouds follows from the kind of weather.
+          The form of the clouds follows from the kind of weather: clear is
+          clear, overcast and fog are stratus, rain and snow are nimbostratus,
+          a storm is cumulonimbus.
         enforcement: wall
         deliberation: ["CLOUD_FORM_BY_TYPE"]
       - id: "1.2"
         text: >-
-          When the sky is fair and rain or a storm comes within the next few
-          six-hour weather segments, high cloud appears
-          first: cirrus over a clear sky, cirrostratus over an overcast one.
+          When the sky is clear or overcast and rain or a storm comes within
+          the next {weather.skyForecastSegments} six-hour weather segments,
+          high cloud appears first: cirrus over a clear sky, cirrostratus over
+          an overcast one. Coming snow gives no such warning.
         enforcement: wall
-        deliberation: ["cloudFormFor(current, upcoming) — weather.skyForecastSegments"]
+        parameter: { key: weather.skyForecastSegments, value: 2, range: [1, 4], setBy: the Prime Minister }
+        deliberation: ["cloudFormFor(current, upcoming)"]
       - id: "1.3"
         text: >-
           Only a sky the weather models gives warning. A place whose weather

@@ -14,24 +14,36 @@ enactment:
   deliberation:
     - docs/subsystems/respiration.md § Cold shock
 departs:
-  - One threshold temperature for every body, with no habituation.
+  - One threshold temperature for every body and every species, with no habituation.
 articles:
   - id: "1"
     title: The law
     provisions:
       - id: "1.1"
         text: >-
-          Entering water colder than 288 K makes a body gasp: its breath is cut
-          to half a full one and its urge to breathe set to at least 0.6.
+          Entering water colder than 288 K makes a body gasp: its oxygen store
+          is cut to at most half a full one and its urge to breathe set to at
+          least 0.6.
         enforcement: wall
         deliberation: [COLD_SHOCK_K]
       - id: "1.2"
         text: >-
-          For 60 seconds after, no breath fills more than half, and a body
-          told to breathe deeply is told the breath was shallow.
+          For 60 real seconds after, no breath fills more than half, and a
+          body told to breathe deeply is told the breath was shallow.
         enforcement: wall
         deliberation: [COLD_SHOCK_SEC; InhaleResult.shallow]
       - id: "1.3"
         text: >-
-          A body is shocked this way at most once a minute.
+          A body is shocked this way at most once in 60 real seconds.
         enforcement: wall
+      - id: "1.4"
+        text: >-
+          Cold water lengthens the dying window that follows anoxia by
+          min(4, 1 + (288 K − T) / 8 K), T the water's temperature.
+        enforcement: wall
+        deliberation: [coldWindowFactor]
+      - id: "1.5"
+        text: >-
+          Cold water also slows the burn of a held breath (the dive reflex).
+        enforcement: wall
+        cites: [breath-oxygen-store/1.2]

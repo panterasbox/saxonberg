@@ -14,11 +14,11 @@ enactment:
   deliberation:
     - docs/subsystems/thermal.md § ThermalRegulationMixin, § A heat budget solved in segments, § Immersion, § Cascade → conditions, § Hyperthermia
 departs:
-  - Skin area is Meeh's formula from mass alone, 0.1·m^(2/3).
-  - A share of the heat made (0.15) is lost to breath and diffusion, a constant fitted to the standard's balance.
-  - Sustained shivering is capped at three times resting heat.
+  - Skin area is Meeh's formula from mass alone.
+  - The share of heat lost to breath and diffusion is one constant fitted to the standard's balance, not computed.
+  - Sustained shivering is capped so rest plus shiver is three times resting heat; a real body reaches five times for minutes.
   - A body has one core temperature, solved in segments that end at the next event.
-  - A body not observed is projected, not stored; it wakes on the game clock at most an hour apart.
+  - A body not observed is projected, not stored; a watched body wakes on the game clock at most 3600 s apart.
 articles:
   - id: "1"
     title: The budget
@@ -26,17 +26,28 @@ articles:
       - id: "1.1"
         text: >-
           A body makes heat at 58.2 W per square meter of skin at rest, times
-          (1 + its sustained effort). Skin area is A = 0.1·m^(2/3).
+          (1 + its sustained effort). Skin area is A = 0.1·m^(2/3) m², m its
+          mass in kg (its heat capacity over 4186 J/(kg·K)).
         enforcement: wall
-        deliberation: [ThermalRegulationMixin.heatBudget; sustainedEffort @hook]
+        cites: [basal-metabolism/1.2]
+        state: "mass exponent 2/3 here, 1 in basal-metabolism/1.1, 0.75 in room-envelope/2.2 — see issue #227"
+        deliberation: [ThermalRegulationMixin.regBudget; MET_W_PER_M2 58.2; sustainedEffort @hook]
       - id: "1.2"
         text: >-
-          A body needs A·(t_skin − T_air)/R to stay warm, where t_skin is
-          35.7 − 0.0285·M/A °C and R is its clothing and the air film:
-          0.155·clo + R_air/f_cl, R_air = 1/(h_c + 4.7), h_c = max(3.1,
-          8.3·v^0.6), v the wind its outer layer does not stop.
+          A body needs A·(t_skin − T_air)/R watts to stay warm. t_skin =
+          35.7 °C − 0.0285·M/A, M its heat made in W. R = (0.155·clo +
+          R_air/f_cl) / (1 + wetness·{thermal.wetHeatLossFactor}) m²K/W, with
+          f_cl = 1 + 0.31·clo, R_air = 1/(h_c + 4.7), h_c = max(3.1,
+          8.3·v^0.6) W/(m²K), v the wind in m/s times (1 −
+          windproofing·{textiles.windproofWeight}). In water v is 0.
         enforcement: wall
-        deliberation: [heatBudget — ISO 11079 neutral skin]
+        cites: [clothing-insulation/1.4, clothing-insulation/1.5]
+        parameter:
+          key: [thermal.wetHeatLossFactor, textiles.windproofWeight]
+          value: [1.5, 0.9]
+          range: [[0.75, 3], [0.5, 1]]
+          setBy: the Prime Minister
+        deliberation: [regBudget — ISO 11079 neutral skin; NEUTRAL_SKIN_K 308.85; RADIATIVE_W_M2K 4.7; CONVECTIVE_FLOOR_W_M2K 3.1]
       - id: "1.3"
         text: >-
           Wind and wet raise the body's loss through R; they do not make the
@@ -45,47 +56,63 @@ articles:
         deliberation: [effectiveAmbientK carries no wind-chill subtraction]
       - id: "1.4"
         text: >-
-          A body short of heat shivers, paying in food at the resting rate per
-          watt, and spends carried work heat first. Past three times its
-          resting heat it cools toward T_air + (heat made + shiver)/G.
+          A body short of heat spends carried work heat first, then shivers,
+          paying in food by basal-metabolism/1.3. Shivering adds
+          at most 2 times its resting heat (3 times in all, at rest). Past
+          that its core falls toward T_air + (heat made + shiver)/G, G its
+          conductance in W/K.
         enforcement: wall
-        deliberation: [the shiver and losing regimes; COLD_SPEND_MAX_BASAL_MULT]
+        cites: [heat-capacity/1.2, basal-metabolism/1.3]
+        deliberation: [the shiver and losing regimes; COLD_SPEND_MAX_BASAL_MULT 3]
       - id: "1.5"
         text: >-
-          A body with heat to spare sheds it, then sweats it at the cost of
-          water, up to the wet-bulb ceiling. More than sweat can carry warms
-          it.
+          A body with heat to spare sheds it through G = A/(R + 0.155 ×
+          {thermal.tissueCloMin}), then sweats it by
+          heat-capacity/1.3. More than sweat can carry warms it.
         enforcement: wall
-        deliberation: ["the neutral, sweat and overheating regimes"]
+        cites: [heat-capacity/1.3]
+        parameter: { key: thermal.tissueCloMin, value: 0.15, range: [0.10, 0.30], setBy: the Prime Minister }
+        deliberation: ["the neutral, sweat and overheating regimes; regBudget gWarm"]
       - id: "1.6"
         text: >-
-          A body in water loses heat to it as to air, with the gap below 297 K
-          counted twice.
+          A body in water conducting more than twice as well as air loses heat
+          to it as to air at T_water − ({thermal.waterNeutralK} − T_water)
+          when the water is below {thermal.waterNeutralK}, else at T_water.
         enforcement: wall
-        deliberation: [exchangeWithWater; thermal.waterNeutralK]
+        parameter: { key: thermal.waterNeutralK, value: 297, range: [293, 301], setBy: the Prime Minister }
+        deliberation: [exchangeWithWater]
       - id: "1.7"
         text: >-
           A cold-blooded body, or one that runs no living processes, drifts
           toward its surroundings like any other body.
         enforcement: wall
-        cites: [nature/newton-cooling/1.1]
+        cites: [newton-cooling/1.1]
         deliberation: [bodyTau]
+      - id: "1.8"
+        text: >-
+          Of the heat a body makes, (1 − {thermal.insensibleShare}) is usable
+          against 1.2; the rest is lost to breath and diffusion.
+        enforcement: wall
+        parameter: { key: thermal.insensibleShare, value: 0.15, range: [0.10, 0.25], setBy: the Prime Minister }
+        deliberation: [regBudget usable]
   - id: "2"
     title: What the core does to a body
     provisions:
       - id: "2.1"
         text: >-
-          A warm-blooded body below its survivable minimum is hypothermic; a
-          cold-blooded one is in torpor, and below its setpoint by 6 K it is
-          sluggish.
+          A warm-blooded body below its species' survivable minimum is
+          hypothermic; a cold-blooded one is in torpor, and below its setpoint
+          by 6 K it is sluggish.
         enforcement: wall
-        deliberation: [reconcileThermalCascade; SLUGGISH_ONSET_K]
+        deliberation: [reconcileThermalCascade; SLUGGISH_ONSET_K 6]
       - id: "2.2"
         text: >-
           A body above its setpoint by 2.5 K is hyperthermic. A body held past
-          its survivable maximum or minimum long enough dies of it.
+          its survivable maximum or minimum for 3 game-hours begins dying, with
+          300 s to be saved. A condition clears once the core is back within
+          2 K of the line.
         enforcement: wall
-        deliberation: [hyperthermia onset; lethal dwell reads survivableMax]
+        deliberation: [HYPERTHERMIA_ONSET_K 2.5; THERMAL_LETHAL_SEC; DYING_WINDOW_SEC 300; CONDITION_CLEAR_MARGIN_K 2]
       - id: "2.3"
         text: >-
           Reading a body's temperature never changes it.

@@ -34,6 +34,7 @@ articles:
         enforcement: wall
         deliberation:
           - "MagicLogic — seconds = durationSeconds × potency; releaseSustained"
+        cites: [tarns-rule/1.2]
       - id: "1.3"
         text: >-
           A fire lit by a working is ordinary fire. It burns until its fuel or

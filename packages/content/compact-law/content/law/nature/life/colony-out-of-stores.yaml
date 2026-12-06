@@ -20,13 +20,19 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          A colony out of honey in flying weather (283 K or warmer) leaves its
-          hive after 3 days. Nothing dies; the hive is empty.
+          A colony out of honey in flying weather leaves its hive once it has
+          been out of honey for {apiculture.abscondDays} game days. Nothing
+          dies; the hive is empty.
         enforcement: wall
-        deliberation: [Colony — abscondDays 3]
+        cites: [hive-winter/S.1]
+        parameter: { key: apiculture.abscondDays, value: 3, range: [1, 7], setBy: the Prime Minister }
+        deliberation: [Colony — abscondDays]
       - id: "1.2"
         text: >-
-          A colony out of honey in cold weather (below 283 K) starves after 5
-          days and is dead.
+          A colony out of honey in cold weather (below flying weather) starves
+          once it has been out of honey for {apiculture.starveDays} game days,
+          and is dead.
         enforcement: wall
-        deliberation: [Colony — starveDays 5; lifecycleState dead]
+        cites: [hive-winter/S.1]
+        parameter: { key: apiculture.starveDays, value: 5, range: [2, 10], setBy: the Prime Minister }
+        deliberation: [Colony — starveDays; lifecycleState dead]

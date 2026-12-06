@@ -21,23 +21,29 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          Whatever changes at a rate set by something else's temperature is
-          worked out over the whole path that temperature took since it was
-          last read, not from its value now. A fridge that lost power for a
-          week and came back cold spoils its food by the week it was warm.
+          Except as 1.3 allows, whatever changes at a rate set by something
+          else's temperature is worked out over the whole path that
+          temperature took since it was last read, as far back as 1.2's
+          history reaches, not from its value now. A fridge that lost power
+          for a week and came back cold spoils its food by the week it was
+          warm.
         enforcement: wall
+        cites: [microbial-spoilage/1.1]
         deliberation: [Piecewise.integrate; dependents ask their publisher for the curve from their own stamp]
       - id: "1.2"
         text: >-
-          A temperature others depend on keeps a short history of where it was
-          heading and how fast, from which its path over any recent span can be
-          rebuilt. A restart loses that history and starts it flat.
+          A temperature others depend on keeps its last 24 breakpoints, each
+          the time, the value, where it was heading and how fast. Its path
+          over any span is rebuilt from them; before the oldest, it is held
+          at the oldest's value. A restart loses the history and starts it
+          flat at the current value.
         enforcement: wall
-        deliberation: ["TrajectoryLog — a bounded ring of (atS, value, target, tau); runtime state"]
+        deliberation: ["TrajectoryLog — TRAJECTORY_RING_CAPACITY = 24, a ring of (atS, value, target, tau); runtime state"]
       - id: "1.3"
         text: >-
-          A gauge may read its driver once and apply it to the whole span only
-          when the driver changes much faster than the gauge does, and it says
-          so.
+          A gauge may read its driver once and apply that value to the whole
+          span only when the driver changes much more slowly than the span is
+          long, so that one reading stands for all of it, and its code is
+          marked as sampling.
         enforcement: norm
-        deliberation: ["lint:reconcile-chains — a reconcile that samples without a trajectory or a @samples marker fails"]
+        deliberation: ["lint:reconcile-chains — a reconcile that samples without a trajectory or a @samples marker fails; the lint checks the marker, not the timescales"]

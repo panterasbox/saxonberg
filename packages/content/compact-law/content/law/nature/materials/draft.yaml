@@ -22,9 +22,10 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          Pulling a load costs its draft: (the vehicle's mass + its contents'
-          mass) × its draft factor. Wheels make the factor small, a sledge
-          larger, and carrying in arms is 1.
+          Pulling a load costs its draft, in kg: (the vehicle's mass + its
+          contents' mass) × its draft factor. The factor is the vehicle's own,
+          between 0 and 1, and 0.05 when it states none; wheels make it small,
+          a sledge larger. A thing carried in arms counts its whole mass.
         enforcement: wall
         deliberation: [draftLoad = (cartSelfMass + cartEffectiveContents) × draftFactor]
       - id: "1.2"
@@ -39,3 +40,4 @@ articles:
           budge. A wheeled vehicle goes only where wheels can pass.
         enforcement: wall
         deliberation: [LocomotionApi.canTraverseExit — breakaway, terrain]
+        cites: [carry-capacity/1.3]

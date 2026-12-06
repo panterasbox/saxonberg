@@ -21,9 +21,9 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          A hot body glows by its temperature alone: dull red from about
-          800 K, cherry at about 950 K, orange at about 1150 K, yellow at
-          about 1300 K, and white at about 1500 K. Below 800 K it does not
+          A hot body glows by its temperature alone: dull red from 800 K,
+          cherry red from 950 K, orange from 1150 K, yellow from 1300 K, and
+          white from 1500 K, each band up to the next. Below 800 K it does not
           glow.
         enforcement: wall
         deliberation: [FireApi.incandescenceOf(K)]

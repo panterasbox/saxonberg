@@ -30,9 +30,11 @@ articles:
       - id: "1.2"
         text: >-
           A working aimed at another person or thing reaches it only in the
-          caster's own place, and only within the spell's reach band
-          ({magic.spellEnvelope}, far by default).
+          caster's own place, and only within the spell's reach band, by
+          default {magic.spellEnvelope} (on the close · reach · near · far
+          ladder).
         enforcement: wall
+        parameter: { key: magic.spellEnvelope, value: far, range: [close, far], setBy: the Prime Minister }
         deliberation:
           - "MagicLogic.deliverAt — the same-scene check and CombatApi.bandBetween"
   - id: "2"
@@ -57,5 +59,6 @@ articles:
           A working's waste heat and its recoil land on the endpoint that
           paid: the caster for a cast, the item for a charged item.
         enforcement: wall
+        cites: [casting-losses/1.1, recoil/1.1]
         deliberation:
           - "MagicLogic.absorbWasteHeat; MagicLogic.recoilOnto"

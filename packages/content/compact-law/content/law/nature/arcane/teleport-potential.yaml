@@ -20,6 +20,7 @@ enactment:
 departs:
   - Nothing in the real world relocates a body without crossing the space between.
   - Height is the zone's ground elevation plus the storey, not a surveyed altitude.
+  - g is the destination's alone, not the field along the path.
 articles:
   - id: "1"
     title: The law
@@ -27,10 +28,13 @@ articles:
       - id: "1.1"
         text: >-
           A teleport costs its floor plus the potential energy it adds:
-          m·g·Δh / 1000 τ, where m is the traveler's mass plus what they
-          carry, g is the gravity at the destination (9.81 m/s² where none is
-          set), and Δh is the destination's height above the start.
+          m·g·Δh / 1000 τ, with m in kg the traveler's mass plus what they
+          carry, g in m/s² the gravity at the destination (9.81 where its
+          biome sets none), and Δh in m the destination's height above the
+          start. An end with no elevation and no storey counts as level.
         enforcement: wall
+        cites: [halloway-equivalence/2.1]
+        state: "the lift is paid and no potential energy is stored on the traveler — see issue #227"
         deliberation:
           - "relocationCostImpl; costOf — costModel kind potential"
       - id: "1.2"

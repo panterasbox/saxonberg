@@ -25,8 +25,11 @@ articles:
         text: >-
           Air is breathable only while enough of it is left: the share not
           taken by other gases, 1 − Σ(their fractions), must be at least
-          0.76.
+          {atmosphere.breathableAirShare}.
         enforcement: wall
+        parameter: { key: atmosphere.breathableAirShare, value: 0.76, range: [0.70, 0.85], setBy: the Prime Minister }
+        cites: [mine-air/1.2]
+        state: "a mine working's spent air is not measured on this share; see mine-air/1.2 and issue #227"
         deliberation: [BiomeLogic.hasBreathableShare — atmosphere.breathableAirShare]
       - id: "1.2"
         text: >-

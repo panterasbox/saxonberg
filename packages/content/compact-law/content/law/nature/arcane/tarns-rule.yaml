@@ -30,9 +30,10 @@ articles:
         text: >-
           A cast's potency is set by the weaker of the two:
           potency = 1 + p · max(0, min(verb band, noun band) − required band),
-          counted in bands, with p = {magic.potency.competenceFactor} (0.25 by
-          default).
+          counted in bands, with p = {magic.potency.competenceFactor}.
         enforcement: wall
+        parameter: { key: magic.potency.competenceFactor, value: 0.25, range: [0.1, 0.5], setBy: the Prime Minister }
+        state: "potency above 1 multiplies delivered energy past what the mana couples to — see issue #228"
         deliberation:
           - "MagicLogic.potencyFactor"
       - id: "1.3"

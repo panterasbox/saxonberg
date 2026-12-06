@@ -14,20 +14,23 @@ enactment:
   deliberation:
     - docs/subsystems/metabolism.md § Drinking restores plasma volume, not red cells
 departs:
-  - Lost blood is restored by drinking only up to a fixed fraction of the species' volume; the body does not make new red cells over time.
+  - The body never makes new red cells into its circulating blood; the marrow's regrowth refills only the donation reserve.
+  - The restore rate is fixed in liters, the same for a mouse and a horse.
 articles:
   - id: "1"
     title: The law
     provisions:
       - id: "1.1"
         text: >-
-          A body that has lost blood and is hydrated regains blood volume at a
-          capped rate per hour, up to a fraction of its species' baseline and
-          never to the baseline.
+          A body with hydration at or above 40 % regains blood volume at 0.12
+          liters per game hour, up to 0.85 of its baseline and no further.
         enforcement: wall
-        deliberation: [Metabolic.restorePlasma]
+        deliberation: [Metabolic.restorePlasma; PLASMA_RESTORE_HYDRATION_PCT; PLASMA_RESTORE_L_PER_HOUR; PLASMA_RESTORE_CEILING_FRAC]
       - id: "1.2"
         text: >-
-          Only a transfusion brings a body's blood back to whole.
+          Only a transfusion of compatible blood brings a body's blood back
+          above 0.85 of baseline, up to whole. Saline, a plasma expander, or
+          the plasma of incompatible blood stops at 0.85.
         enforcement: wall
-        deliberation: [blood.md — transfuse]
+        cites: [hemorrhagic-shock/1.3]
+        deliberation: [blood.md — transfuse; Vitals.takeBlood]

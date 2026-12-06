@@ -20,9 +20,11 @@ articles:
       - id: "1.1"
         text: >-
           The charge stored in an item leaks away whether or not anyone is
-          near it: S(t) = S₀·e^(−d·t), with d = {magic.charge.decayPerGameSec}
-          per game second.
+          near it: S(t) = S₀·e^(−d·t), t in game seconds, with
+          d = {magic.charge.decayPerGameSec} per game second (a half-life of
+          about 80 game days at 1e-7).
         enforcement: wall
+        parameter: { key: magic.charge.decayPerGameSec, value: 1e-7, range: [5e-8, 2e-7], setBy: the Prime Minister }
         deliberation:
           - "Charge.decayFor; Charged reconcile — no far-past guard, no linkdead freeze"
       - id: "1.2"
@@ -38,15 +40,28 @@ articles:
       - id: "2.1"
         text: >-
           An item holding a binding running draws standby power,
-          {magic.charge.standbyWatts}, for as long as it runs, on top of the
-          leak.
+          {magic.charge.standbyWatts} W, for as long as it runs, on top of the
+          leak: watts × real seconds (game seconds ÷ the clock's scale) / 1000
+          τ.
         enforcement: wall
+        parameter: { key: magic.charge.standbyWatts, value: 5, range: [2.5, 10], setBy: the Prime Minister }
         deliberation:
           - "Charge.standbyDraw — while alwaysOn and drawActive"
       - id: "2.2"
         text: >-
-          The standby draw scales with how much attention its wearer draws.
-          Covering the face lowers it; nothing lowers it to zero.
+          The standby draw is multiplied by its wearer's attention factor,
+          from 1 down to {magic.attention.floor}. Only coverings on the head
+          lower it.
         enforcement: wall
+        parameter: { key: magic.attention.floor, value: 0.4, range: [0.2, 0.8], setBy: the Prime Minister }
         deliberation:
-          - "Charged — standbyWatts × attentionOfWearer"
+          - "Charged — standbyWatts × attentionOfWearer; Attired.attentionFactor — head parts only"
+      - id: "2.3"
+        text: >-
+          A caster holding a binding that confers a medium or offsets the
+          ambient pays the same draw from their own mana, unless a charged
+          source sustains it. The binding ends when the mana runs out.
+        enforcement: wall
+        cites: [voss-decay/2.1, voss-decay/2.2]
+        deliberation:
+          - "Vitals.payStandingBill — confer-medium, offset-ambient"

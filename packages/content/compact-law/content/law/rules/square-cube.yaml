@@ -24,10 +24,12 @@ articles:
       - id: "1.1"
         text: >-
           Every species with a body is read against four limits: bone, the
-          cube root of its adult mass over its share of bone, at most 150, and
-          no limit in water; diffusion, a body breathing air only through
-          tracheae or skin at most 0.1 kg; flight, a flying body at most 15
-          kg; heat, a warm-blooded body at least 2 g.
+          cube root of its adult mass in kg over its tissue share of bone,
+          cartilage, chitin and shell, at most 150, with no limit for a
+          species that lives in water or only swims; diffusion, a body
+          breathing air only through tracheae or skin, at most 0.1 kg;
+          flight, a body that flies, at most 15 kg; heat, a body that is not
+          an ectotherm, at least 0.002 kg.
         enforcement: norm
         deliberation: ["check-scaling.ts — BONE_INDEX_MAX, DIFFUSION_MASS_MAX_KG, FLIGHT_MASS_MAX_KG, HEAT_MASS_MIN_KG"]
       - id: "1.2"

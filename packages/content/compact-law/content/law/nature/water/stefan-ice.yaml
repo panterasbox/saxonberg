@@ -16,24 +16,30 @@ enactment:
 departs:
   - "Ice grows by freezing degree-days alone; wind, sun and the water's own heat are not counted."
   - "Ice melts at a flat rate per thawing degree-day."
-  - "Water running at or above a set speed never freezes over; slower water freezes as if still."
+  - "Water at or above one current (1.1) never freezes over; slower water freezes as if still."
 articles:
   - id: "1"
     title: The law
     provisions:
       - id: "1.1"
         text: >-
-          Only still water freezes over. Water running faster than a set
-          speed stays open.
+          Only still water freezes over. Water whose current is at or above
+          {water.ice.stillWaterMps} stays open.
         enforcement: wall
-        deliberation: ["iceAt reason 'running' — water.ice.stillWaterMps"]
+        parameter: { key: water.ice.stillWaterMps, value: 0.5 m/s, range: [0.25, 1], setBy: the Prime Minister }
+        deliberation: ["iceAt reason 'running'"]
       - id: "1.2"
         text: >-
-          Ice thickens by its square: h² grows by α²·ΔFDD, where FDD is
-          freezing degree-days. α is smaller while snow lies on the ice. Thawing
-          degree-days melt it back.
+          Ice thickens by its square: h² (m²) grows by α²·FDD, where FDD is the
+          freezing degree-days below 273.15 K. α is {water.ice.growthClear}
+          on bare ice and {water.ice.growthUnderSnow} while snow lies on it.
+          Each thawing degree-day above 273.15 K melts {water.ice.meltMPerKd}.
+          No sheet is thicker than {water.ice.perennialMaxM}; a sheet that has
+          not opened within {climate.walkback.maxDays} is held there.
         enforcement: wall
-        deliberation: ["water.ice.growthClear, water.ice.growthUnderSnow, water.ice.meltMPerKd"]
+        parameter: { key: [water.ice.growthClear, water.ice.growthUnderSnow, water.ice.meltMPerKd, water.ice.perennialMaxM], value: [0.027 m/√(K·d), 0.017 m/√(K·d), 0.005 m/(K·d), 2.0 m], range: [[0.02, 0.035], [0.01, 0.025], [0.0025, 0.01], [1, 4]], setBy: the Prime Minister }
+        cites: [degree-day-snowmelt/1.4]
+        deliberation: ["computeIce"]
       - id: "1.3"
         text: >-
           Ice of 5 mm or less is open water: anything breaks it.
@@ -41,17 +47,20 @@ articles:
         deliberation: ["OPEN_WATER_BELOW_M — one threshold for the read and the sheet"]
       - id: "1.4"
         text: >-
-          Ice is snow-ice when at least 30% of its cold came under snow, and
-          black otherwise. It is rotting after a set number of degree-days
-          of thaw within five days.
+          Ice is snow-ice when at least 30% of its freezing degree-days came
+          under snow, and black otherwise. It is rotting when more than
+          {water.ice.rotTddK} thawing degree-days fell in the last five days.
         enforcement: wall
-        deliberation: ["IceRecord.quality, IceRecord.rotting — water.ice.rotTddK"]
+        parameter: { key: water.ice.rotTddK, value: 10 K·d, range: [5, 20], setBy: the Prime Minister }
+        deliberation: ["IceRecord.quality, IceRecord.rotting"]
       - id: "1.5"
         text: >-
-          Ice bears a load of σ·h², where h is its thickness and σ a constant
-          for ice.
+          Ice bears a load of σ·h² kg, where h is its thickness in meters and
+          σ is {water.ice.bearingKgPerM2}: a person at 6 cm, a horse at 14, a
+          loaded cart at 20.
         enforcement: wall
-        deliberation: ["IceRecord.bearsKg, water.ice.bearingKgPerM2 — a person at 6 cm, a horse at 14, a loaded cart at 20"]
+        parameter: { key: water.ice.bearingKgPerM2, value: 25000 kg/m², range: [15000, 35000], setBy: the Prime Minister }
+        deliberation: ["IceRecord.bearsKg"]
       - id: "1.6"
         text: >-
           Ice that is cut or broken regrows from nothing from that moment. Ice

@@ -17,33 +17,50 @@ enactment:
     - "docs/subsystems/weather.md § The climate — snow on the ground"
 departs:
   - "Snow melts by air temperature above freezing alone; sun, rain and wind are not counted."
-  - "Melt is released where it lies; it is not carried downstream to the reaches below."
+  - "The air a snow walk reads is the climate plus the weather type's full temperature deviation, without the ramp between segments."
+  - "A snowpack is capped at a water depth (degree-day-snowmelt/1.1); a deeper pack is not modeled."
 articles:
   - id: "1"
     title: The law
     provisions:
       - id: "1.1"
         text: >-
-          Snow that falls lies and gathers. Above freezing it melts at
-          k·(T − T_freeze) of water a day, where k is the melt factor.
+          Snow that falls lies and gathers, up to {climate.snow.perennialMaxMm}
+          of water. In each six-hour segment whose air is above 273.15 K it
+          melts {water.snow.meltMmPerKPerDay} of water per kelvin above
+          273.15 K per day, never more than lies.
         enforcement: wall
-        deliberation: ["WeatherApi.snowCoverAt — water.snow.meltMmPerKPerDay"]
+        parameter: { key: [climate.snow.perennialMaxMm, water.snow.meltMmPerKPerDay], value: [1500 mm, 4 mm/(K·d)], range: [[750, 3000], [2, 8]], setBy: the Prime Minister }
+        deliberation: ["WeatherApi.snowCoverAt — snowWalk"]
+        cites: [precipitation-integral/1.2]
       - id: "1.2"
         text: >-
           The snow lying on the ground and the snow in a river's catchment are
           one snowpack, and what melts from it feeds the river.
         enforcement: wall
         deliberation: ["FloorMixin.getSnowDepthM and the catchment snowpack both read snowCoverAt"]
+        cites: [runoff/1.1]
       - id: "1.3"
         text: >-
-          The air cools with height at the lapse rate, so high ground banks
-          snow that low ground receives as rain.
+          The air cools with height at the lapse rate, {water.snow.lapseRateKPerKm}
+          per km, so high ground banks snow that low ground receives as rain.
         enforcement: wall
-        deliberation: ["water.snow.lapseRateKPerKm — the lapse term of the climate expression"]
-        cites: [climate/1.2]
+        parameter: { key: water.snow.lapseRateKPerKm, value: 6.5 K/km }
+        deliberation: ["the lapse term of the climate expression"]
       - id: "1.4"
         text: >-
-          A snowpack that has not melted out within the longest look back is
-          perennial, held at a set depth.
+          A snowpack is reckoned from its last melt-out, looked for over the
+          last {climate.walkback.windowDays}, doubling up to
+          {climate.walkback.maxDays}. A pack
+          that has not melted out within {climate.walkback.maxDays} is
+          perennial, held at {climate.snow.perennialMaxMm}.
         enforcement: wall
-        deliberation: ["walk back to the last melt-out (180, 360, 720 days); climate.snow.perennialMaxMm"]
+        parameter: { key: [climate.walkback.windowDays, climate.walkback.maxDays], value: [180 d, 720 d], range: [[90, 360], [360, 1440]], setBy: the Prime Minister }
+        deliberation: ["snowWalk"]
+      - id: "1.5"
+        text: >-
+          Snow lies {climate.snowDensityRatio} times deeper than the water it
+          holds.
+        enforcement: wall
+        parameter: { key: climate.snowDensityRatio, value: 10, range: [5, 20], setBy: the Prime Minister }
+        deliberation: ["SnowCover.depthM = packMm × densityRatio / 1000"]

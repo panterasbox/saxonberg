@@ -12,6 +12,12 @@ title: Law
 # anchor (a Wikipedia/Wikidata entry, a real statute) and some do not, and
 # that is fine. (This supersedes the 2026-12-05 separate `Principle` record
 # and the "tier B is not law" line.)
+#   - A natural law's constants are legal parameters like a statute's — the
+#     law holds the number (owner, 2026-12-06: "parameters with PM tuning").
+#     A tunable constant carries `setBy: the Prime Minister` and a `range`;
+#     the PM may move it within the range, and only a law moves the range. A
+#     constant of reality (the latent heat of water, g on Earth) carries no
+#     setBy: only amendment changes it.
 #   - Natural laws and the game's own rules live at /compact/law/nature/<key>
 #     and /compact/law/rules/<key>; a realm's own law lives at <extent>/law/
 #     and cites down into this.
@@ -19,7 +25,10 @@ title: Law
 # ⛔ Provision ids are NEVER reused (the conduct code's rule). A repealed
 # provision keeps its id and is marked, so every citation — from a ruling, a
 # log line, later from code (`@clause`) — always points at the text it meant.
-# A provision's full citation is `<leaf>/<id>`: `constitution/I.7`.
+# A provision's full citation is `<leaf>/<id>`: `constitution/I.7`. The leaf
+# is the file's own name, unique across /compact/law however deep it sits —
+# `newton-cooling/1.2`, never `nature/newton-cooling/1.2` — so a law may move
+# between folders without breaking a citation.
 #
 # The provisions only. Rationale lives in the slates and the drafting record
 # (docs/compact/governance/draft-constitution.md), never in the law.

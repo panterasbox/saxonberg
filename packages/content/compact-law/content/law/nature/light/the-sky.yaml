@@ -21,19 +21,20 @@ departs:
   - The orbit is a circle; there is no eccentricity and no equation of time.
   - The moon rides the ecliptic, ignoring its 5° inclination, and leads the sun by its phase.
   - The world has one sun, one moon and one celestial profile for every place.
-  - Clouds dim the sky by the weather's own factor, not by an optical model.
+  - "The sky's brightness is a fitted curve, not radiative transfer: a 0.1 diffuse floor at the horizon, a tenfold twilight falloff per fixed depression, and clouds that dim by a linear factor."
 articles:
   - id: "1"
     title: Where the sun is
     provisions:
       - id: "1.1"
         text: >-
-          The sun's declination follows the day of the year: δ = tilt ·
-          sin(2π · day / year length), with day 0 the vernal equinox. Its
-          altitude and azimuth follow from the declination, the place's
-          latitude and the hour angle by the standard formulas.
+          The day is 86,400 s, the year 360 days, the axial tilt 23.5° and the
+          moon's synodic month 30 days. The sun's declination follows the day
+          of the year: δ = 23.5° · sin(2π · day / 360), with day 0 the vernal
+          equinox. Its altitude and azimuth follow from the declination, the
+          place's latitude and the hour angle by the standard formulas.
         enforcement: wall
-        deliberation: [CelestialApi.declinationDeg, altitudeFor, azimuthFor]
+        deliberation: [CelestialApi.declinationDeg, altitudeFor, azimuthFor; lib/time/CelestialProfile EARTH_LIKE]
       - id: "1.2"
         text: >-
           The sun rises and sets at the hour angle H₀ where cos H₀ = −tan(lat)
@@ -52,7 +53,7 @@ articles:
     provisions:
       - id: "2.1"
         text: >-
-          The day's light lasts 2·H₀/360 of a rotation: the whole rotation in
+          The day's light lasts 2·H₀/360° of a rotation: the whole rotation in
           polar day, none in polar night.
         enforcement: wall
         deliberation: [CelestialApi.daylightAt, daylightFractionAt, daylightSecondsFor]
@@ -61,30 +62,44 @@ articles:
     provisions:
       - id: "3.1"
         text: >-
-          The sky's light is a fraction of a clear noon overhead sun, the sum
-          of a sun term, a moon term and a starlight floor, never above one.
+          The sky's light is a fraction of a clear noon overhead sun: the sum
+          of the sun term (3.2), the moon term (3.3) and a starlight floor of
+          {light.sky.starlight}, held between 0 and 1.
         enforcement: wall
         deliberation: [CelestialLogic.skyIlluminanceFactor]
       - id: "3.2"
         text: >-
           Above the horizon the sun gives 0.1 + 0.9 · sin α, for altitude α.
-          Below it, the sun's light falls tenfold for every set number of
-          degrees of depression, starting from the same 0.1, so the sky never
-          brightens as the sun sets.
+          Below it, the sun gives 0.1 · 10^(α / {light.sky.twilightDecadeDeg}°),
+          falling tenfold for every {light.sky.twilightDecadeDeg}° of
+          depression, so the sky never brightens as the sun sets.
         enforcement: wall
-        deliberation: ["HORIZON_DIFFUSE = 0.1; twilightDecadeDeg from settings/light.yaml"]
+        deliberation: ["CelestialLogic HORIZON_DIFFUSE = 0.1; light.sky.twilightDecadeDeg"]
       - id: "3.3"
         text: >-
-          The moon gives its full-moon share × k × sin of its altitude, while
-          it is up, where k = ((1 − cos 2πp)/2)² for phase p — full at the
+          While the moon is up it gives {light.sky.moonMax} × k × sin of its
+          altitude, where k = ((1 − cos 2πp)/2)² for phase p — full at the
           full moon, nothing at the new, a quarter at the quarters.
         enforcement: wall
-        deliberation: [skyIlluminanceFactor — the moon term; moonMax from settings/light.yaml]
+        deliberation: [skyIlluminanceFactor — the moon term; light.sky.moonMax]
       - id: "3.4"
         text: >-
-          A place open to the sky receives its own noon flux times the sky's
-          fraction times the weather's cloud dimming. A place under a roof or
-          a ceiling receives what its construction lets through.
+          A place open to the sky receives its noon flux times the sky's
+          fraction (3.1) times the cloud dimming, 1 −
+          {weather.cloudDimFactor} × the cloud cover (0 to 1), times what its
+          roof, walls and named opening let through. Its noon flux is its
+          authored ambient intensity, else {light.sky.noonLux} lux times its
+          area (illuminance/1.1). Daylight's color temperature is
+          {light.sky.colorK} K.
         enforcement: wall
-        cites: [beer-lambert/1.2]
-        deliberation: ["flux = noon flux × skyFactorNow() × weatherDimFactor; Exposure.skyLightFraction"]
+        cites: [beer-lambert/1.2, illuminance/1.1]
+        deliberation: ["VisionModality walkFluxAt leg (a); AmbientLit.skyNoonFlux, daylightK; WeatherLogic setWeatherDimFactor; Exposure.skyLightFraction, openingTransmissivity"]
+  - id: S
+    title: Schedule — the sky's dials
+    provisions:
+      - { id: S.1, text: "The twilight decade: {light.sky.twilightDecadeDeg}°.", parameter: { key: light.sky.twilightDecadeDeg, value: 3, range: [2, 6], setBy: the Prime Minister } }
+      - { id: S.2, text: "The full moon at the zenith: {light.sky.moonMax}.", parameter: { key: light.sky.moonMax, value: 0.03, range: [0.015, 0.06], setBy: the Prime Minister } }
+      - { id: S.3, text: "The starlight floor: {light.sky.starlight}.", parameter: { key: light.sky.starlight, value: 0.002, range: [0.001, 0.004], setBy: the Prime Minister } }
+      - { id: S.4, text: "The clear noon sky: {light.sky.noonLux} lux.", parameter: { key: light.sky.noonLux, value: 80, range: [40, 160], setBy: the Prime Minister } }
+      - { id: S.5, text: "Daylight's color: {light.sky.colorK} K.", parameter: { key: light.sky.colorK, value: 5800, range: [5000, 6500], setBy: the Prime Minister } }
+      - { id: S.6, text: "The cloud dimming factor: {weather.cloudDimFactor}.", parameter: { key: weather.cloudDimFactor, value: 0.6, range: [0.3, 0.9], setBy: the Prime Minister } }

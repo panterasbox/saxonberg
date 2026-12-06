@@ -23,26 +23,31 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          Some ground gives off a burnable gas in a depth band fixed by its
-          seed. The share standing in a working is the gas's strength × (1 −
-          the working's air) × (1 − the share already drawn off).
+          Ground whose deposit names a burnable gas gives it off below the
+          depth and at the strength (a share, 0–1) the deposit states. The
+          share standing in a working there is strength × (1 − a) × (1 −
+          the share already drawn off), where a is the working's air.
         enforcement: wall
         cites: [mine-air/1.1]
-        deliberation: [Deposit.gas → gasAt(z); Working.settleGas]
+        deliberation: ["Deposit.gas { material, belowZ, strength } → gasAt(z); Working.settleGas"]
       - id: "1.2"
         text: >-
-          The measures behind a working hold twenty times its volume of gas.
-          What is drawn off comes half way back every six hours.
+          The measures behind a working hold 20 times the working's own volume
+          of gas. What has been drawn off decays by half every 6 game-hours,
+          so the measures fill again.
         enforcement: wall
         deliberation: [FIREDAMP_RESERVOIR_MULTIPLE 20, FIREDAMP_RECHARGE_HALF_LIFE_S 6 h]
       - id: "1.3"
         text: >-
-          A gas in the air at or above its flammable limit flashes when a
-          naked flame is in the place. The flash burns the gas out of the air
-          and delivers heat to everyone there in proportion to how far the
-          gas stood above its limit.
+          A burnable gas whose share is at or above its flammable limit
+          flashes when a naked flame is in the place. The limit is the gas's
+          own, or {fire.flammable.ignitesAt} when it states none. The flash
+          draws that gas out of the air and delivers {fire.flammable.flashEnergy}
+          J × (share ÷ limit) of heat to the torso of everyone in the place.
+          Where several gases qualify, the one furthest over its limit by
+          that ratio flashes.
         enforcement: wall
-        deliberation: [FireLogic.flammableMediumCheck — fire.flammable.ignitesAt 0.05, flashEnergy 90 kJ]
+        deliberation: [FireLogic.flammableMediumCheck]
       - id: "1.4"
         text: >-
           An enclosed flame does not set it off. A flame held by someone in
@@ -57,7 +62,13 @@ articles:
         deliberation: [Working drain — the RGO law applied to a hazard]
       - id: "1.6"
         text: >-
-          Firedamp does not make air unbreathable at the shares that matter.
-        enforcement: wall
-        cites: [breathable-air/1.3]
-        deliberation: [respiration.md — the canary answers a different question]
+          Firedamp counts against breathable air by its share like any gas;
+          at the strengths deposits give, it leaves the air breathable.
+        enforcement: norm
+        cites: [breathable-air/1.1, breathable-air/1.3]
+        deliberation: [respiration.md — the canary answers a different question; Ferrow ~0.14 < 1 − 0.76]
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "The flammable limit for a gas that states none: {fire.flammable.ignitesAt} (a share of the air).", parameter: { key: fire.flammable.ignitesAt, value: 0.05, range: [0.03, 0.10], setBy: the Prime Minister } }
+      - { id: S.2, text: "The flash energy at the limit: {fire.flammable.flashEnergy} J.", parameter: { key: fire.flammable.flashEnergy, value: 90000, range: [45000, 180000], setBy: the Prime Minister } }

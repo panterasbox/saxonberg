@@ -42,8 +42,10 @@ articles:
         deliberation: [getBulkAvailable clamps at FractionSpec.requiresHeatK]
       - id: "1.4"
         text: >-
-          The still never yields its residue. When the last fraction is drawn,
-          what remains is the residue material.
+          The still never yields its residue: the share of the charge past the
+          last boundary, or the share its row derives from the charge's
+          composition. When the last fraction is drawn, what remains becomes
+          the residue material.
         enforcement: wall
         deliberation: [the residue floor; the spent state]
       - id: "1.5"
@@ -54,9 +56,11 @@ articles:
         deliberation: [getBulkPayloadForDraw(affordance, litres)]
       - id: "1.6"
         text: >-
-          Each grade band below masterful grows the toxic head by the
-          schedule's stretch and moves every boundary but the last by the same
-          amount.
+          A schedule row states its fractions in order, each ending at a share
+          of the charge's volume, its heats in kelvin, and a stretch, a share
+          of the charge. Each grade band the charge sits below masterful grows
+          the toxic head by the stretch and moves every boundary but the last
+          by the same share, clamped so no boundary passes the next.
         enforcement: wall
         deliberation: [gradeStretch]
       - id: "1.7"

@@ -22,14 +22,16 @@ articles:
       - id: "1.1"
         text: >-
           A body feels the urge to breathe, never its oxygen running out. The
-          urge rises over a hold and reaches its full strength as the store
-          the body went under with runs out.
+          urge starts a hold at 0 (or lower, by 1.2) and rises by the oxygen
+          spent ÷ the store the body went under with, so from 0 it reaches 1
+          as that store runs out. The body is told at 0.5, 0.75 and 0.9.
         enforcement: wall
         deliberation: [_co2Urge against _holdStoreL; crossings at 0.5 0.75 0.9]
       - id: "1.2"
         text: >-
-          A breath taken within 10 seconds of the last adds no oxygen beyond
-          one breath, and starts the next hold's urge 0.2 lower, down to −0.6.
-          So the warning can come after the oxygen is gone.
+          A breath taken within 10 real seconds of the last adds no oxygen
+          beyond one full breath, and starts the next hold's urge 0.2 lower,
+          down to −0.6. So the warning can come after the oxygen is gone, or
+          not at all.
         enforcement: wall
         deliberation: [HYPERVENTILATE_WINDOW_SEC; HYPERVENTILATE_URGE_STEP; HYPERVENTILATE_URGE_FLOOR]

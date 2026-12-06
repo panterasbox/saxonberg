@@ -16,8 +16,9 @@ enactment:
     - docs/subsystems/size.md § The body — envelope, stoop and crawl
 departs:
   - A thing is a box in its shape's proportions; real outlines are not modeled.
-  - Cloth packs at twice its volume, a coil at 1.3 times and a folded thing at 0.6 times, as fixed factors.
+  - Packing is a fixed factor per kind of thing, not worked out from weave or fold.
   - A body is a cylinder of its own density.
+  - A hook or belt bears the same mass in any gravity.
 articles:
   - id: "1"
     title: Volume
@@ -31,13 +32,15 @@ articles:
         text: >-
           A thing's size is authored only where the size is the point;
           otherwise it follows from its volume in its shape's proportions. A
-          vessel adds its inside, a stack its count, an assembly its parts.
+          vessel adds its inside, a stack its count, an assembly its parts. A
+          container of authored size has an inside 0.9 of its outside each way.
         enforcement: wall
         deliberation: [ShapedMixin.getVolumeM3, getDimensions]
       - id: "1.3"
         text: >-
-          A flexible thing fits by its packed volume, so it goes where a rigid
-          thing of the same size does not.
+          A flexible thing fits by its packed volume: 2 × its volume,
+          × 0.6 when folded; a coiled rope 1.3 × its volume. So it goes where
+          a rigid thing of the same size does not.
         enforcement: wall
         deliberation: [getFitBox; getPackedVolumeM3]
   - id: "2"
@@ -69,14 +72,19 @@ articles:
         deliberation: [Sealable.canClose]
       - id: "2.5"
         text: >-
-          A hook or belt bears what its material's tensile strength times its
-          cross-section, over g and a safety factor of 4, allows.
+          A hook or belt bears a mass of tensile strength (Pa) × the
+          cross-section of its two smaller sides (m²) ÷ 9.81 m/s² ÷ 4. A
+          material with no stated tensile strength bears without limit.
         enforcement: wall
-        deliberation: [Material.tensileStrengthMPa; HANG_SAFETY]
+        deliberation: [Placing.bearsKg; HANG_SAFETY]
       - id: "2.6"
         text: >-
-          A body passes a gap by its outline: its height by its posture, its
-          width by its girth 2·√(m / (π · stature · ρ_body)), plus what it
-          wears and hangs. What it holds is measured on its own.
+          A body passes a gap by its outline: its height is its stature × 1.0
+          upright, 0.6 crouched, 0.4 prone; its width is its girth
+          2·√(m / (π · stature · ρ_body)), plus what it wears and hangs, a pack
+          riding on top when it is low. Mounted, it is as wide as the wider of
+          the pair and as high as the mount plus 0.6 × the rider's stature.
+          With no gravity, or along a way up or down, it passes by its
+          narrowest way round. What it holds is measured on its own.
         enforcement: wall
         deliberation: [Creature.envelope; BODY_PROFILE_HEIGHT]

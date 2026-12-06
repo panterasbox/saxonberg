@@ -23,10 +23,12 @@ articles:
       - id: "1.1"
         text: >-
           The water a microbe can use is a_w = a_w(material) · moisture ·
-          (1 − solute), where moisture is the share of the material's own
-          water still in it and solute the share of what remains bound by salt
-          or sugar.
+          (1 − solute), each term 0 to 1, where moisture is the share of the
+          material's own water still in it and solute the share of what
+          remains bound by salt or sugar. A material that states no water
+          activity has {freshness.awDefault}.
         enforcement: wall
+        parameter: { key: freshness.awDefault, value: 0.97, range: [0.9, 1], setBy: the Prime Minister }
         deliberation: [MoistureMixin — a_w derives multiplicatively]
       - id: "1.2"
         text: >-

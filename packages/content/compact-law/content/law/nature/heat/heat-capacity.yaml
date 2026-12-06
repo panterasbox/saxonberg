@@ -23,11 +23,10 @@ articles:
       - id: "1.1"
         text: >-
           Heat put into a body raises its temperature by the heat over the
-          body's capacity: ΔT = Q / C, where C is its mass times its specific
-          heat. The same heat barely warms a heavy body and makes a light one
-          hot.
+          body's capacity: ΔT = Q / C, C = mass × specific heat in J/K. A
+          material that states no specific heat counts 4186 J/(kg·K).
         enforcement: wall
-        deliberation: [ThermalMixin.depositHeat]
+        deliberation: [ThermalMixin.depositHeat; DEFAULT_SPECIFIC_HEAT 4186]
       - id: "1.2"
         text: >-
           Heat a living body takes in from within (work, a spell's losses) is
@@ -37,8 +36,10 @@ articles:
         deliberation: [ThermalRegulationMixin.absorbHeatLoad; shedAndOffset]
       - id: "1.3"
         text: >-
-          A body sheds a carried load by sweating, at a capped rate scaled by
-          its skin, and the sweat costs it water. It sheds nothing past the
-          wet-bulb ceiling or with no water left.
+          A body sheds heat by sweating at up to 400 W × (m / 70 kg)^(2/3) ×
+          1 / (1 + clo), m its mass and clo what it wears. Each joule shed
+          costs 0.06 / C hydration points. It sheds nothing when the wet bulb
+          is above 308 K or it has no water left.
         enforcement: wall
-        deliberation: ["thermal.md § The internal heat load — HEAT_SHED_W 400 W for 70 kg"]
+        cites: [evaporative-cooling/1.2]
+        deliberation: ["heatShedCapW; HEAT_SHED_W 400, HEAT_SHED_REFERENCE_KG 70, SHED_BODY_CLO 1, HEAT_SPEND_PER_DEGREE 0.06, WET_BULB_CEILING_K 308"]

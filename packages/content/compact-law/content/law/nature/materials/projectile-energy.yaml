@@ -22,19 +22,25 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          A thrown or shot thing arrives with E = ½·m·v², from its real mass
-          and speed. What that energy does is decided by material response.
+          A thrown or shot thing arrives with E = ½·m·v² J, from its real mass
+          in kg and speed in m/s. What that energy does is decided by material
+          response and trauma by channel.
         enforcement: wall
-        deliberation: [DeliveryProfile.energyJ — computed, never stored]
-        cites: [material-response/1.1]
+        deliberation: [DeliveryProfile.derive — computed, never stored]
+        cites: [material-response/1.1, trauma-by-channel/1.1]
+        state: >-
+          The joules enter a fold whose thresholds are tuned to the melee
+          exchange's 1.2 to 4.5; see material-response/1.1.
       - id: "1.2"
         text: >-
-          Penetration is energy over the projectile's cross-section:
-          E / (π·(d/2)²). Armor's mechanical attenuation is divided by it,
-          against a reference. A projectile with no stated caliber has
-          penetration 1.
+          Penetration is p = max(1, E ÷ (π·(d/2)²) ÷
+          {response.penetration.referenceJPerM2} J/m²), with d the caliber in
+          m. A covering's mechanical attenuation is divided by p. A projectile
+          with no stated caliber has p = 1.
         enforcement: wall
-        deliberation: [response.penetration.referenceJPerM2]
+        deliberation: [DeliveryProfile.derivePenetration]
+        cites: [material-response/1.1]
+        parameter: { key: response.penetration.referenceJPerM2, value: 2000000, range: [1000000, 4000000], setBy: the Prime Minister }
       - id: "1.3"
         text: >-
           Only a body with mass throws, and only what it holds.

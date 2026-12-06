@@ -15,7 +15,8 @@ enactment:
     - docs/subsystems/watershed.md § Boiling is a temperature — there is no boil
     - docs/subsystems/thermal.md § The bath, and the boil
 departs:
-  - Purifying is a change of material after one minute at the boil, not a kill curve.
+  - Purifying is a change of material after a fixed time at the boil, not a kill curve.
+  - A pot first read while boiling is credited with at most 600 s of boiling it was not seen to do.
 articles:
   - id: "1"
     title: The law
@@ -23,12 +24,14 @@ articles:
       - id: "1.1"
         text: >-
           A liquid whose material names what boiling purifies it to becomes
-          that material once it has been held at its own boiling point for 60
-          seconds, timed from the vessel's own temperature history, watched or
-          not.
+          that material once it has spent 60 s in all within 0.5 K of its
+          boiling point or above, counted from the vessel's own temperature
+          history, watched or not. On the first read of a boiling pot the
+          count looks back at most 600 s, or to the last time the vessel was
+          read if that is later.
         enforcement: wall
-        cites: [nature/heat/latent-heat/1.3]
-        deliberation: [boilHeldSeconds; PURIFY_HOLD_S]
+        cites: [latent-heat/1.3]
+        deliberation: [boilHeldSeconds; PURIFY_HOLD_S 60; PURIFY_LOOKBACK_S 600]
       - id: "1.2"
         text: >-
           A material that names nothing is only made hot. Boiling does not

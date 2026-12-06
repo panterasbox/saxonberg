@@ -23,16 +23,17 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          A contaminant is of one of four kinds. Organic waste decays as it goes
-          downstream, sediment settles faster still, and persistent waste and
-          nutrients never decay.
+          A contaminant is of one of four kinds, each with a share s that
+          survives each reach crossed downstream: organic waste 0.55, sediment
+          0.4, persistent waste 1 and nutrients 1.
         enforcement: wall
         deliberation: ["CONTAMINANT_SURVIVAL_PER_HOP — the ordering is the model"]
       - id: "1.2"
         text: >-
           A reach's contamination is every outfall above it, each load reduced
           by its kind's survival for each reach crossed, divided by the flow:
-          level = Σ load·s^hops / max(Q, 0.01). A dry month is a dirty month.
+          level = Σ load·s^hops / max(Q, 0.01 m³/s), in load-units per m³/s. A
+          dry month is a dirty month.
         enforcement: wall
         deliberation: ["contaminationAt(reach, now)"]
       - id: "1.3"
@@ -50,15 +51,16 @@ articles:
         deliberation: ["fouled-water keeps the plain water identity tag"]
       - id: "1.5"
         text: >-
-          A supply is fouled when what reaches it passes a set level.
-          Treatment on a conduit is applied to what arrives through it. A sewer
-          carrying filth is not fouled.
+          A supply is fouled when what reaches it, after the conduit's
+          treatment, is above {water.fouledAt}. A sewer carrying filth is not
+          fouled.
         enforcement: wall
+        parameter: { key: water.fouledAt, value: 0.35, range: [0.15, 0.7], setBy: the Prime Minister }
         deliberation: ["Conduit.foulingOf — water.fouledAt"]
       - id: "1.6"
         text: >-
           Boiling cleans only a water whose contamination is undone by boiling,
-          once held at the boil for a minute. Boiled water fouled by lead is
+          once held at the boil for 60 s. Boiled water fouled by lead is
           hot water fouled by lead.
         enforcement: wall
         deliberation: ["Material.purifiedByBoiling", "THERMAL_DEFAULTS.PURIFY_HOLD_S"]

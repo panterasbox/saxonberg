@@ -28,15 +28,17 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          A change with a dose law banks a dose from the body's own temperature
-          history: dose += ∫ 10^((T − T_ref)/z) dt. It banks nothing below
+          A change with a dose law banks a dose in seconds from the body's own
+          temperature history: dose += ∫ 10^((T − T_ref)/z) dt, T, T_ref and z
+          in K, T_ref and z the material's. It banks nothing below
           T_ref − 3z.
         enforcement: wall
         deliberation: [Kinetics.rateAt; the 3·zK floor]
       - id: "1.2"
         text: >-
           The degree of the change is min(1, dose / full dose) × min(1, agent /
-          optimum), the agent read from the piece's own composition only.
+          optimum), the full dose in seconds and the agent's optimum the
+          material's, the agent read from the piece's own composition only.
         enforcement: wall
         deliberation: [KineticRecord — degree]
       - id: "1.3"
@@ -50,9 +52,9 @@ articles:
     provisions:
       - id: "2.1"
         text: >-
-          A change with a point curve runs at a rate per hour read from a table
-          of temperatures, interpolated, flat past the ends, at every
-          temperature. Order 0 adds the rate; order 1 turns that share of what
+          A change with a point curve runs at a rate per hour read from the
+          material's table of rates by temperature, linearly interpolated,
+          flat past the ends, at every temperature. Order 0 adds the rate; order 1 turns that share of what
           is left.
         enforcement: wall
         deliberation: ["Kinetics point-curve rate; order 0 staling, order 1 inversion"]
@@ -66,11 +68,12 @@ articles:
     provisions:
       - id: "3.1"
         text: >-
-          Both laws integrate over the body's whole temperature history, read
-          or unread, with no limit on how far back.
+          Both laws integrate over the body's temperature history, read or
+          unread, with no cap on the gap. The history holds the body's last
+          24 temperature breakpoints.
         enforcement: wall
-        cites: [nature/newton-cooling/1.1]
-        deliberation: [the trajectory contract; no far-past guard]
+        cites: [newton-cooling/1.1]
+        deliberation: [the trajectory contract; no far-past guard; TRAJECTORY_RING_CAPACITY 24]
       - id: "3.2"
         text: >-
           At a rung's degree the piece's material changes and it keeps its

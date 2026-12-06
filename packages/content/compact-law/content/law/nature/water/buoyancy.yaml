@@ -26,16 +26,19 @@ articles:
       - id: "1.1"
         text: >-
           A body in water is pushed up by the weight of the water it displaces:
-          net buoyancy = g·(ρ·V − m), where ρ is the water's density, V the
-          volume displaced and m the mass. Positive floats.
+          net buoyancy (N) = g·(ρ·V − m), where g is the place's gravity
+          (9.81 m/s² where the place states none), ρ the water's density
+          (1000 kg/m³ fresh), V the volume displaced (m³) and m the mass (kg).
+          Positive floats.
         enforcement: wall
         deliberation: ["Buoyant.getNetBuoyancyN(ρ, depth)"]
       - id: "1.2"
         text: >-
           The volume displaced is the body (its mass over its density), the air
-          in its lungs squeezed by the water above it — lung air / (1 + depth/10)
-          — and everything it carries and wears, by material. Breathing out
-          sinks a body; breathing in floats it.
+          in its lungs squeezed by the water above it — lung air / (1 + d/10 m),
+          d the depth in meters — and everything it carries and wears, by
+          material; a thing with no stated volume counts at 1000 kg/m³.
+          Breathing out sinks a body; breathing in floats it.
         enforcement: wall
         deliberation: ["Buoyant.getDisplacedVolumeM3(depthM)", "getLungAirL"]
       - id: "1.3"
@@ -71,8 +74,9 @@ articles:
         deliberation: ["WaterPlace.canRise(body)", "DropController releases worn gear"]
       - id: "2.3"
         text: >-
-          Vertical swimming speed rises with skill and changes by 0.5 m/s for
-          each 100 N of net weight or lift: weight speeds the way down and slows
-          the way up.
+          Vertical swimming speed is 0.4 m/s untrained, 0.6 novice, 0.8
+          competent, 1.0 proficient and 1.2 expert, changed by 0.5 m/s for each
+          100 N of net weight or lift (weight speeds the way down and slows the
+          way up), and held between 0.15 m/s and 2.5 × the skill's speed.
         enforcement: wall
         deliberation: ["Respiration.verticalSwimSeconds — clamped to [0.15, 2.5 × base]"]

@@ -24,7 +24,7 @@ articles:
       - id: "1.1"
         text: >-
           A tap fills at its rate per game day × the animal's production factor
-          × the gland's function (full 1, impaired ½, failing or lost 0), and
+          × the gland's function (full 1, impaired 0.5, failing or lost 0), and
           only while its window is open.
         enforcement: wall
         cites: [energy-partitioning/1.4]

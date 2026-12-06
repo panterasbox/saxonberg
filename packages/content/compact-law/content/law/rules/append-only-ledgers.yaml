@@ -27,3 +27,10 @@ articles:
         enforcement: wall
         cites: [constitution/VI.2]
         deliberation: ["per-collection write paths — bank_ledger, chronicles, transcripts, authoring_events, accountability_events, renown_events, participation_events"]
+      - id: "1.2"
+        text: >-
+          Until go-live, the nightly reset empties a ledger whole. It never
+          edits or removes a single entry.
+        enforcement: wall
+        state: temporary; the wipe ends at go-live
+        deliberation: ["schema reset: wipe on bank_ledger, chronicles and the other ledgers; record-layer.md § the nightly reset policy"]

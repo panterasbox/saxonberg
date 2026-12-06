@@ -15,8 +15,8 @@ enactment:
     - docs/subsystems/mould.md § Percolation — a liquid through a porous solid
     - docs/subsystems/potash.md § The chain, § The numbers
 departs:
-  - Liquid works through a solid as one reach figure over a set time, not by flow through pores.
-  - Hard water takes up 4 % less alkali per degree of hardness, a straight line.
+  - Liquid works through a solid as one reach figure over the solid's authored time, not by flow through pores.
+  - Hardness wastes alkali as a straight line in degrees of hardness, not by the real precipitation chemistry.
 articles:
   - id: "1"
     title: Percolation
@@ -43,14 +43,17 @@ articles:
     provisions:
       - id: "2.1"
         text: >-
-          Water through wood ash becomes lye. It takes up
-          Σ(heap mass × the heap's alkali share) ÷ litres × (1 − 0.04 × °dH)
-          kilograms of alkali per liter, added to what it already carried.
+          Water through wood ash becomes lye. As the liquid's reach through a
+          heap advances from r₀ to r₁, it takes up
+          heap mass (kg) × the heap's alkali share × (r₁ − r₀) ÷ liters ×
+          max(0, 1 − {potash.lye.hardnessWastePerDgh} × °dH) kg of alkali per
+          liter, added to what it already carried.
         enforcement: wall
-        deliberation: [Hopper.leach; dissolvedSolidsKgPerL]
+        deliberation: [Ash.onPercolated; Ash.strengthened; dissolvedSolidsKgPerL]
+        parameter: { key: potash.lye.hardnessWastePerDgh, value: 0.04, range: [0.02, 0.08], setBy: the Prime Minister }
       - id: "2.2"
         text: >-
-          Ash is left spent once the water is through it.
+          Ash is left spent once the liquid's reach through it is whole.
         enforcement: wall
         deliberation: [Ash — spent ash]
       - id: "2.3"

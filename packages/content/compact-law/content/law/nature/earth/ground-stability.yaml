@@ -23,25 +23,28 @@ articles:
         text: >-
           A working's stability is 0.5 + 0.5·min(1, hardness / 200 MPa) +
           min(0.6, 0.3·support) − 0.06·open sides − 0.25·water, held between
-          0 and 1. Support is the sum of the timber sets standing in the
-          working, each weighted by its condition.
+          0 and 1. Hardness is the host rock's, in MPa (200 MPa when the
+          ground gives none). Support is the sum of the timber sets standing
+          in the working, each counted by its condition (0–1). Open sides are
+          how many of the four level neighbors (north, south, east, west) are
+          carved. Water is the ground's wetness there (0–1).
         enforcement: wall
         deliberation: [Working.stabilityAt — GROUND_FLOOR, SET_WORTH, SUPPORT_CAP, SPAN_COST, WATER_COST]
       - id: "1.2"
         text: >-
           Ground at or above 0.55 is sound. Below 0.55 it is working and
           gives warning. Below 0.35 it is bad, and work there is refused,
-          naming the cause: wet above 0.5 water, the span at four open sides,
-          otherwise the back.
+          naming the cause: wet when water is above 0.5, otherwise the span at
+          4 open sides, otherwise the back.
         enforcement: wall
         deliberation: [WORKING_BELOW, BAD_BELOW; groundRefusal names the state]
       - id: "1.3"
         text: >-
-          Nothing rolls. In ground that is not sound, the last cut off a face
-          runs: the face is blocked and the hewer is bruised. A fall never
-          blocks a way.
+          Nothing rolls. In ground that is not sound, the cut that takes a
+          face's last lump runs: the face is blocked and the hewer takes a
+          40 J blunt blow to the torso. A fall never blocks a way.
         enforcement: wall
-        deliberation: [Working.maybeRun — a threshold, never a roll]
+        deliberation: [Working.maybeRun — a threshold, never a roll; BRUISE_J 40]
       - id: "1.4"
         text: >-
           A working persists only while it is shored.

@@ -1,6 +1,7 @@
 # The Widmark formula — a law of nature, received from the code that
 # implements it (platform lib/metabolism/Metabolic.ts: the alcohol burden's
-# store-raw path, getBAC, zero-order clearance). Census:
+# store-raw path, getBAC, zero-order clearance; the alcohol Condition row
+# platform/idea/Condition/metabolism/alcohol). Census:
 # docs/slates/society/principle-census.md § The body.
 title: The Widmark Formula
 instrument: natural
@@ -15,39 +16,52 @@ enactment:
     - docs/subsystems/metabolism.md § Alcohol / BAC exemplar
 departs:
   - The distribution ratio r depends on sex alone, not on body composition.
+  - Tolerance is tracked but does not yet change what a reading does.
 articles:
   - id: "1"
     title: The law
     provisions:
       - id: "1.1"
         text: >-
-          A body holds the alcohol it has absorbed as grams of ethanol, and its
-          blood alcohol is BAC = grams / (body mass in kg × r) / 10, in g/dL,
-          where r depends on the body's sex.
+          Alcohol is the raw-dose toxin of dose-makes-the-poison/1.1:
+          its burden is the grams of ethanol absorbed, at 0.5 g a game minute
+          from the gut. Its reading is BAC (g/dL) = grams / (body mass in kg ×
+          r) / 10, where r is 0.68 male, 0.55 female, 0.6 otherwise.
         enforcement: wall
-        deliberation: [Metabolic.getBAC; SexedMixin.getSex]
+        cites: [dose-makes-the-poison/1.1]
+        deliberation: [Metabolic.getBAC; WIDMARK_R_BY_SEX; alcohol row absorptionRate]
       - id: "1.2"
         text: >-
-          Blood alcohol falls at a constant rate, not in proportion to how
-          much is there.
+          The burden falls by 0.12 g of ethanol a game minute, whatever is
+          there (zero-order).
         enforcement: wall
-        deliberation: [alcohol clearance is zero-order]
+        cites: [dose-makes-the-poison/1.2]
+        deliberation: [alcohol row clearanceRate]
       - id: "1.3"
         text: >-
-          A drink's dose is its volume × its strength × 789 grams per liter.
+          A drink's dose is its volume (L) × its strength (ABV) × 789 g/L.
           Every drink of the same strength and size doses alike.
         enforcement: wall
         deliberation: [idea-rows F1 — dose = serving volume × ABV × 789 g/L]
       - id: "1.4"
         text: >-
-          Drunkenness and alcohol poisoning are bands of the one blood-alcohol
-          reading: sober, tipsy, drunk, very drunk, incapacitated,
-          life-threatening.
+          Drunkenness and alcohol poisoning are bands of the one BAC reading:
+          tipsy from 0.03, drunk from 0.08, very drunk from 0.15,
+          incapacitated from 0.25, life-threatening from 0.4 g/dL; sober below
+          0.03.
         enforcement: wall
         cites: [dose-makes-the-poison/1.3]
-        deliberation: [the intoxicated condition on the bac tag-scale]
+        deliberation: [the intoxicated condition's bands on the alcohol row]
       - id: "1.5"
         text: >-
-          Absorbed alcohol builds tolerance, which decays with a half-life.
+          Each gram of alcohol absorbed adds {body.toleranceGainPerGram}
+          points of tolerance, which decays with a half-life of
+          {body.toleranceHalfLifeDays} game days.
         enforcement: wall
-        deliberation: [absorbToxin feeds alcohol-tolerance; body.toleranceHalfLifeDays]
+        state: "tolerance does not yet widen the bands of 1.4"
+        deliberation: [absorbToxin feeds alcohol-tolerance; decayTolerance]
+  - id: S
+    title: Schedule — the parameters
+    provisions:
+      - { id: S.1, text: "Tolerance per gram absorbed: {body.toleranceGainPerGram} points.", parameter: { key: body.toleranceGainPerGram, value: 0.5, range: [0.25, 1], setBy: the Prime Minister } }
+      - { id: S.2, text: "Tolerance's half-life: {body.toleranceHalfLifeDays} game days.", parameter: { key: body.toleranceHalfLifeDays, value: 20, range: [10, 40], setBy: the Prime Minister } }

@@ -21,18 +21,20 @@ departs:
   - A wall passes no sound or smell unless a boundary is authored in it; real walls leak.
   - A place's standing sound reaches its neighbors undimmed except by their boundaries; only a sound event fades by distance.
   - A vacuum blocks only where a place declares its own vacuum, not one it inherits.
+  - Every place crossed costs the same 20 dB, whatever its size.
 articles:
   - id: "1"
     title: The way between
     provisions:
       - id: "1.1"
         text: >-
-          Sound and smell pass from place to place only through ways: through
-          a boundary at that boundary's transmissivity for the channel, and
-          through an open way undimmed by the way itself. A place whose air is
-          a vacuum receives neither.
+          Sound and smell pass from place to place only through ways, and
+          reach at most two places away: through a boundary at that
+          boundary's transmissivity for the channel, and through an open way
+          at a transmissivity of 1. A place whose own air is a vacuum
+          receives neither.
         enforcement: wall
-        deliberation: [getObviousNeighbours; transmissivityInto('sound' | 'smell'); atmosphereBlocks]
+        deliberation: [getObviousNeighbours; MAX_HOPS = 2; EXIT_TAU = 1; transmissivityInto('sound' | 'smell'); atmosphereBlocks]
   - id: "2"
     title: Sound
     provisions:
@@ -40,13 +42,14 @@ articles:
         text: >-
           A sound event reaches a listener at L = L₀ + 10·log₁₀(τ), where L₀
           is its level at the source in decibels and τ the product of every
-          way's transmissivity and every place's falloff along the path.
+          way's transmissivity and every place's falloff (2.2) along the
+          path. A sound that arrives below 10 dB is not heard.
         enforcement: wall
-        deliberation: [AudienceGather.linearToDb — the cumulative tau]
+        deliberation: [AudienceGather.linearToDb — the cumulative tau; Sound.DEFAULT_HEARING_THRESHOLD_DB = 10, Scene.toAudible]
       - id: "2.2"
         text: >-
           Each place crossed in air costs a sound 20 dB (τ = 0.01). Each band
-          crossed under water costs it far less (τ = 0.3).
+          crossed under water costs it about 5 dB (τ = 0.3).
         enforcement: wall
         deliberation: [AudienceGather PER_HOP_TAU = 0.01; MEDIA.water.soundHopTau = 0.3]
       - id: "2.3"
@@ -66,8 +69,8 @@ articles:
     provisions:
       - id: "3.1"
         text: >-
-          Each place crossed leaves a smell one band fainter — a thirtieth of
-          its strength in odor units — times any boundary's transmissivity for
-          smell. Every source is kept.
+          A smell's strength is its amount over its odor threshold, in odor
+          units. Each place crossed leaves it one thirtieth as strong, times
+          any boundary's transmissivity for smell. Every source is kept.
         enforcement: wall
-        deliberation: [SmellModality HOP_TAU = 1/30]
+        deliberation: [SmellModality HOP_TAU = 1/30; DissolvedAromatics.thresholdFor]

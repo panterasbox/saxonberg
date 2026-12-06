@@ -14,8 +14,8 @@ enactment:
   deliberation:
     - docs/subsystems/glass.md § The hot-work window
 departs:
-  - A gather loses heat ten times slower than its lumped figure says, so the window lasts about forty seconds.
-  - The working floor is a fixed fraction of the melting point, not a viscosity.
+  - A gather's resistance to heat loss is the lumped figure times a factor, not worked out from its shape.
+  - The working floor and the work bands are fixed against the melting point, not read from a viscosity.
 articles:
   - id: "1"
     title: The law
@@ -23,21 +23,25 @@ articles:
       - id: "1.1"
         text: >-
           A gather of glass cools by Newton's law from the moment it leaves the
-          pot.
+          pot, with its resistance {glass.hotwork.gatherRFactor} times the
+          lumped figure for its mass, so the working window lasts about forty
+          seconds.
         enforcement: wall
-        deliberation: [Gather composes ThermalMixin; glass.hotwork.gatherRFactor]
+        deliberation: [Gather.effectiveR]
+        parameter: { key: glass.hotwork.gatherRFactor, value: 10, range: [5, 20], setBy: the Prime Minister }
         cites: [newton-cooling/1.1]
       - id: "1.2"
         text: >-
-          Glass can be worked only at or above its working floor, 0.75 × its
-          melting point. Each step is checked when it finishes, not when it
-          starts.
+          Glass can be worked only at or above its working floor,
+          {glass.hotwork.workingFraction} × its melting point in K. Each step
+          is checked when it finishes, not when it starts.
         enforcement: wall
-        deliberation: [Gather.workingFloorK; glass.hotwork.workingFraction; onComplete re-validates isWorkable]
+        deliberation: [Gather.workingFloorK; onComplete re-validates isWorkable]
+        parameter: { key: glass.hotwork.workingFraction, value: 0.75, range: [0.6, 0.9], setBy: the Prime Minister }
       - id: "1.3"
         text: >-
-          Above the floor, glass runs past 400 K over it, is soft past 200 K,
-          is stiffening past 50 K, and is setting below that. It glows by the
+          Above the floor, glass runs from 400 K over it, is soft from 200 K
+          over, is stiffening from 50 K over, and is setting below that. It glows by the
           incandescence scale.
         enforcement: wall
         deliberation: [Gather.workBand; FireApi.incandescenceOf]
