@@ -534,6 +534,13 @@ rows that carry a `sourcePack` (a player's own documents have none and are kept)
 itself. W0 reads each other kept collection's schema doc for a path-typed field (`media_assets`, `hires`,
 `world_state`, `descriptor_banks`) and adds what it finds to the note or to Risks.
 
+**D12 — R6a, ruled (owner, 2026-12-06; P22 + *"Terminus is placeholder, do whatever you want with it"*).**
+Pre-alpha: no alias, no migration. The deploy note (D11) adds three lines: **(1)** drop the `hires` rows whose
+`organization` is a moved Business path (or the whole collection, pre-alpha); **(2)** list every *active*
+`moderation_events` sanction whose `node` is a moved place, for the owner to re-issue by hand; the records stay,
+since the collection is append-only history; **(3)** players' map claims on old Terminus paths are accepted as inert
+stale evidence: a map appends and is never corrected.
+
 ## ⭐⭐ Host placement
 
 No new field, mixin or class goes on a host. Two placements to say out loud:
@@ -614,6 +621,19 @@ rows; the `exports` entry and the `lint:imports` rule; delete `general-store-con
 **Acceptance:** every converted gate's report is byte-identical to W0's, or the difference is a row the old
 walk skipped and is fixed or named here; the arm is zero for scripts. **Commit:**
 `refactor(lint): one effective-row reader for gates and tests (#213)`.
+
+> ✅ **W1 done.** `effectiveRows(idx?, { includeAbstract, under, controllers, contentDir })` in `pack-roots.ts`.
+> Converted to it: `lint:mass`, `lint:ground`, `lint:light-sources`, `lint:presentation` (own walks + `effectiveDoc`),
+> and `lint:acidity`, `lint:pathogens`, `lint:water-plumbed` (raw readers; water-plumbed had its own `classOf`/`propsOf`).
+> `lint:reachability` was already on `effectiveRow` for rows (its other walks read views, recipes and every file's
+> citations), so it is unchanged. Reports: byte-identical, except that `lint:mass`'s *scanned* count fell from 3892 to
+> 3222 because controller rows and document files are no longer counted as rows. Its findings are identical (205).
+> The readers arm is on `lint:template-scans`. **Scripts are at zero:** each one calls the reader or is on
+> `NON_ROW_READERS` with what it reads instead (views, manifests, documents, or a citation scan of every file's own
+> text), 18 in all. **Tests:** a ratchet, `TEST_CLASS_WALKERS_CEILING = 37` (tests that walk `content/` and select by
+> raw `class`; `--report` lists them). Four were converted (`ship-keywords`, `Boat`, `general-store-content`'s
+> `classOf` now reads through `effectiveRow`, and `library`'s spell filter); the rest are left for a bug sweep.
+> `./pack-roots` export added; `lint:imports` refuses it outside `__tests__` (`TEST_ONLY_SUBPATHS`).
 
 ### W2 — bare words survive a folder
 
@@ -770,7 +790,7 @@ The goals *every gate and test reads rows the way the game does* → W1; *the ce
   deploy note covers the live one (D11).
 - **R5 — The aroma climb hides a missing parent.** Mitigated statically (`lint:aromas`), and the ancestry test
   compares every shipped aroma to W0's.
-- ⛔ **R6a — W0 found kept collections keyed by moved row paths (owner's call before W4's Terminus move).**
+- ✅ **R6a — RULED → D12.** W0 found kept collections keyed by moved row paths.
   `hires.organization` is a Business identity path (a filing's job), so moving the budget office and every
   Business under a Terminus zone leaves their hire records naming paths that no longer exist. `moderation_events.node`
   may be a **place** (`ModerationNodeKind 'place'`): an active ban or slow mode on a moved place stops covering it.

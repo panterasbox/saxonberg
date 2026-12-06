@@ -15,6 +15,7 @@
     "./mud/platform/agent/*": "./src/mud/platform/agent/*.ts",
     "./mud/platform/place/*": "./src/mud/platform/place/*.ts",
     "./test-bootstrap": "./src/test-bootstrap.ts",
+    "./pack-roots": "./scripts/pack-roots.ts",
     "./services/loader/vite-plugin": "./src/services/loader/vite-plugin.js"
   },
   "scripts": {

@@ -27,11 +27,11 @@
  * quietly reads unplumbed.
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
+import { readFileSync, existsSync } from 'fs';
 import { join, resolve, dirname, relative } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import { composesMixin, extendsAny, packSources } from './pack-roots';
+import { composesMixin, effectiveRows, extendsAny, inheritanceIndex, packSources } from './pack-roots';
 
 export const WATER_PLUMBED_CEILING = 0;
 
@@ -41,64 +41,32 @@ const CONTENT = join(REPO_ROOT, 'packages/content');
 
 interface Row {
   file: string;
-  class?: string;
-  extends?: string;
+  class: string;
+  /** The effective data — the row's own over its `extends:` chain. */
   data: Record<string, unknown>;
 }
 
-function walk(dir: string, out: string[]): void {
-  for (const name of readdirSync(dir)) {
-    if (name === 'node_modules' || name.startsWith('.')) continue;
-    const full = join(dir, name);
-    if (statSync(full).isDirectory()) walk(full, out);
-    else if (name.endsWith('.yaml')) out.push(full);
-  }
-}
-
-/** Every content row, keyed by its template path. */
+/** Every template row, through the one reader (#213): class and data folded along the chain. */
 function rows(): Map<string, Row> {
   const out = new Map<string, Row>();
-  if (!existsSync(CONTENT)) return out;
-  for (const pack of readdirSync(CONTENT)) {
-    const base = join(CONTENT, pack, 'content');
-    if (!existsSync(base)) continue;
-    const files: string[] = [];
-    walk(base, files);
-    for (const f of files) {
-      let doc: unknown;
-      try {
-        doc = YAML.parse(readFileSync(f, 'utf8'));
-      } catch {
-        continue;
-      }
-      if (!doc || typeof doc !== 'object') continue;
-      const d = doc as { class?: string; extends?: string; data?: Record<string, unknown> };
-      if (!d.class && !d.extends) continue;
-      const path = '/' + relative(base, f).replace(/\\\\/g, '/').replace(/\.yaml$/, '');
-      out.set(path, { file: f, class: d.class, extends: d.extends, data: d.data ?? {} });
-    }
+  for (const r of effectiveRows(inheritanceIndex(), { includeAbstract: true })) {
+    if (r.pack === 'kernel') continue;
+    out.set(r.path, { file: r.file, class: r.class ?? '', data: r.data });
   }
   return out;
 }
 
-function classOf(all: Map<string, Row>, path: string, seen = new Set<string>()): string {
-  const r = all.get(path);
-  if (!r || seen.has(path)) return '';
-  seen.add(path);
-  return r.class ?? (r.extends ? classOf(all, r.extends, seen) : '');
+function classOf(all: Map<string, Row>, path: string): string {
+  return all.get(path)?.class ?? '';
 }
 
-/** A row's props, its own and its parents' (`by-entry` inheritance). */
-function propsOf(all: Map<string, Row>, path: string, seen = new Set<string>()): string[] {
+/** A row's props — its effective list (`by-entry` inheritance folded). */
+function propsOf(all: Map<string, Row>, path: string): string[] {
   const r = all.get(path);
-  if (!r || seen.has(path)) return [];
-  seen.add(path);
-  const own = Array.isArray(r.data.props)
-    ? (r.data.props as unknown[]).map((p) =>
-        typeof p === 'string' ? p : String((p as { template?: unknown })?.template ?? ''),
-      )
-    : [];
-  return [...own, ...(r.extends ? propsOf(all, r.extends, seen) : [])];
+  if (!r || !Array.isArray(r.data.props)) return [];
+  return (r.data.props as unknown[]).map((p) =>
+    typeof p === 'string' ? p : String((p as { template?: unknown })?.template ?? ''),
+  );
 }
 
 const RUN_CLASS = '/platform/thing/PipeRun';
@@ -147,7 +115,7 @@ function main(): void {
         findings.push(`${relative(REPO_ROOT, row.file)}: plumbing: ${word} names no run (${RUN_ROW(word)})`);
       }
     }
-    if (!/\/place\//.test(path) && !(row.class ?? '').includes('/place/')) continue;
+    if (!/\/place\//.test(path) && !row.class.includes('/place/')) continue;
     const props = propsOf(all, path);
     // ⭐ A tap that needs a pipe stands in a room: anywhere else it reads
     // unplumbed for ever. Not one on a named source (`suppliedBy:`), in a

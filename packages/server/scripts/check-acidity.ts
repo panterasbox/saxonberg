@@ -11,50 +11,30 @@
  * "an acid", so a pH below 7 without the tag is legitimate.
  */
 
-import { readFileSync, readdirSync, existsSync, statSync } from 'fs';
-import { join, relative, resolve, dirname } from 'path';
+import { relative, resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import YAML from 'yaml';
+import { effectiveRows, inheritanceIndex } from './pack-roots';
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SERVER_ROOT, '../..');
-const CONTENT = join(REPO_ROOT, 'packages/content');
-
-/** Every `.yaml` under a directory, recursively. */
-function yamlFiles(dir: string, out: string[] = []): string[] {
-  for (const f of readdirSync(dir)) {
-    const abs = join(dir, f);
-    if (statSync(abs).isDirectory()) yamlFiles(abs, out);
-    else if (f.endsWith('.yaml')) out.push(abs);
-  }
-  return out;
-}
 
 function main(): void {
   const failures: string[] = [];
   let acids = 0;
-  for (const pack of existsSync(CONTENT) ? readdirSync(CONTENT) : []) {
-    const root = join(CONTENT, pack, 'content');
-    if (!existsSync(root)) continue;
-    for (const file of yamlFiles(root)) {
-      if (!file.includes('/idea/material/')) continue;
-      let parsed: unknown;
-      try {
-        parsed = YAML.parse(readFileSync(file, 'utf8'));
-      } catch {
-        continue; // a malformed row is another gate's finding
-      }
-      const data = (parsed as { data?: Record<string, unknown> } | null)?.data;
-      if (!data || !Array.isArray(data.tags) || !data.tags.includes('acid')) continue;
-      acids += 1;
-      const ph = data.ph;
-      if (typeof ph !== 'number' || !(ph < 7)) {
-        failures.push(
-          `${relative(REPO_ROOT, file)}: tagged 'acid' but 'ph' is ` +
-            `${JSON.stringify(ph)} — author its pH, below 7. Without it it ` +
-            `reads neutral and a glazed face leaches nothing into it.`,
-        );
-      }
+  // ⭐ Through the one reader (#213): a material that extends a kind
+  // inherits the kind's tags and pH, so the raw file is not the row.
+  for (const r of effectiveRows(inheritanceIndex(), {})) {
+    if (r.pack === 'kernel' || !r.path.includes('/idea/material/')) continue;
+    const data = r.data;
+    if (!Array.isArray(data.tags) || !data.tags.includes('acid')) continue;
+    acids += 1;
+    const ph = data.ph;
+    if (typeof ph !== 'number' || !(ph < 7)) {
+      failures.push(
+        `${relative(REPO_ROOT, r.file)}: tagged 'acid' but 'ph' is ` +
+          `${JSON.stringify(ph)} — author its pH, below 7. Without it it ` +
+          `reads neutral and a glazed face leaches nothing into it.`,
+      );
     }
   }
   if (failures.length > 0) {

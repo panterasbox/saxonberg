@@ -188,6 +188,13 @@ export function exportServes(exportsMap: Readonly<Record<string, string | null>>
 }
 
 /**
+ * Server subpaths a pack's TESTS may import and its shipped code may not:
+ * the scripts' row reader (`effectiveRows`, #213) is a build-time tool, not
+ * runtime surface.
+ */
+export const TEST_ONLY_SUBPATHS: readonly string[] = ["./pack-roots"];
+
+/**
  * The pure decision for one import in a pack file: `null` when allowed,
  * else the reason. `abs` is the importer's absolute path.
  */
@@ -203,6 +210,9 @@ export function packImportRefusal(abs: string, spec: string, ctx: PackImportCont
   if (bare === "@saxonberg/server" || bare.startsWith("@saxonberg/server/")) {
     const subpath = "." + bare.slice("@saxonberg/server".length);
     if (subpath === ".") return `'@saxonberg/server' has no root export — import a subpath the exports map lists`;
+    if (TEST_ONLY_SUBPATHS.includes(subpath)) {
+      return `'${bare}' is the lint family's row reader — only a test (\`__tests__/\`) may import it (#213)`;
+    }
     return exportServes(ctx.serverExports, subpath)
       ? null
       : `'${bare}' is not in @saxonberg/server's exports map — the pack import profile`;

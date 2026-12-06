@@ -13,6 +13,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, existsSync, readdirSync } from "fs";
 import { fileURLToPath } from "url";
 import YAML from "yaml";
+import { effectiveRow, inheritanceIndex, type InheritanceIndex } from "@saxonberg/server/pack-roots";
 
 const STORE_DIR = fileURLToPath(
   new URL("../../../terminus/content/world/terminus/general-store/", import.meta.url),
@@ -190,10 +191,11 @@ function load(dir: string, file: string): Seed {
   return YAML.parse(readFileSync(`${dir}${file}`, "utf8")) as Seed;
 }
 
+let _idx: InheritanceIndex | null = null;
+
 /**
  * The class a row EFFECTIVELY names — its own, or the nearest one up its
- * `extends:` chain. The kernel's `pack-roots.effectiveRow` does this for
- * the lint family; this is the one-parent case a content test needs.
+ * `extends:` chain, through the lint family's one reader (#213).
  */
 function classOf(seed: Seed, file: string): string {
   if (seed.class) return seed.class;
@@ -201,28 +203,10 @@ function classOf(seed: Seed, file: string): string {
   if (!parent) {
     throw new Error(`${file} states neither class: nor extends:`);
   }
-  // Content-tree paths mirror template paths. The two roots a store good
-  // can inherit from: the store's own namespace, and the commons
-  // (`/stuff/…` → the generic-objects pack, which is `OBJ_DIR`'s parent).
-  const candidates = [
-    `${STORE_DIR}${parent.replace("/world/terminus/general-store/", "")}.yaml`,
-    `${OBJ_DIR}${parent.replace("/stuff/", "")}.yaml`,
-    // ⭐ A trade good may extend another trade's (the rubberized coat is
-    // the tailor's coat in other cloth): resolve through the good homes.
-    ...GOOD_HOMES.filter((h) => parent.startsWith(h.prefix)).map(
-      (h) => `${h.dir()}${parent.slice(h.prefix.length)}.yaml`,
-    ),
-  ];
-  for (const candidate of candidates) {
-    let raw: string;
-    try {
-      raw = readFileSync(candidate, "utf8");
-    } catch {
-      continue;
-    }
-    return classOf(YAML.parse(raw) as Seed, candidate);
-  }
-  throw new Error(`${file}: cannot resolve parent ${parent}`);
+  const idx = (_idx ??= inheritanceIndex());
+  const eff = effectiveRow(parent, idx.rows, idx.rules);
+  if (eff.error || !eff.class) throw new Error(`${file}: cannot resolve parent ${parent} (${eff.error})`);
+  return eff.class;
 }
 
 describe("general-store content integrity", () => {

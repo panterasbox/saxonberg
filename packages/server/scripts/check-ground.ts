@@ -79,17 +79,16 @@
  *   pnpm lint:ground --seed       # the claim heuristic, for curating list 2
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from "fs";
+import { readFileSync } from "fs";
 import { join, dirname, relative } from "path";
 import { fileURLToPath } from "url";
-import { parse as parseYaml } from "yaml";
 import {
   classPathOfFile,
   composesMixin,
   packSources,
   packSrcFiles,
   type PackSource,
-  effectiveDoc,
+  effectiveRows,
   inheritanceIndex,
   type InheritanceIndex,
 } from "./pack-roots";
@@ -103,7 +102,7 @@ import {
 
 // ⚠ Template inheritance: a CHILD row states no `class:`, so selecting on
 // the raw field skips it SILENTLY — which reads exactly like a pass. Every
-// row this gate parses goes through `effectiveDoc` first.
+// row this gate reads comes through `effectiveRows` (#213).
 let _inheritIdx: InheritanceIndex | null = null;
 function inheritIdx(): InheritanceIndex {
   return (_inheritIdx ??= inheritanceIndex());
@@ -113,7 +112,6 @@ function inheritIdx(): InheritanceIndex {
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER = join(HERE, "..");
 const MUD = join(SERVER, "src", "mud");
-const CONTENT = join(SERVER, "..", "content");
 const REPO = join(SERVER, "..", "..");
 
 /**
@@ -273,42 +271,18 @@ interface Reading {
 // the content walk
 // ---------------------------------------------------------------------------
 
-function* walkYaml(dir: string): Generator<string> {
-  if (!existsSync(dir)) return;
-  for (const e of readdirSync(dir)) {
-    if (e.startsWith(".")) continue;
-    const full = join(dir, e);
-    if (statSync(full).isDirectory()) yield* walkYaml(full);
-    else if (e.endsWith(".yaml")) yield full;
-  }
-}
-
-/** Every content row every pack ships, keyed by template path. */
+/** Every content row every pack ships, keyed by template path — through the one reader (#213). */
 function contentRows(): Map<string, Row> {
   const out = new Map<string, Row>();
-  if (!existsSync(CONTENT)) return out;
-  for (const pack of readdirSync(CONTENT).sort()) {
-    const contentRoot = join(CONTENT, pack, "content");
-    if (!existsSync(contentRoot)) continue;
-    for (const file of walkYaml(contentRoot)) {
-      let doc: unknown;
-      try {
-        doc = parseYaml(readFileSync(file, "utf8"));
-      } catch {
-        continue;
-      }
-      if (!doc || typeof doc !== "object") continue;
-      const d = effectiveDoc(file, doc as Record<string, unknown>, inheritIdx());
-      if (typeof d.class !== "string") continue;
-      const rel = relative(contentRoot, file).replace(/\.yaml$/, "");
-      out.set("/" + rel.split(/[\\/]/).join("/"), {
-        path: "/" + rel.split(/[\\/]/).join("/"),
-        file: relative(REPO, file),
-        class: d.class,
-        data: (d.data as Record<string, unknown>) ?? {},
-        abstract: (doc as Record<string, unknown>).abstract === true,
-      });
-    }
+  for (const r of effectiveRows(inheritIdx(), { includeAbstract: true })) {
+    if (r.pack === "kernel" || typeof r.class !== "string") continue;
+    out.set(r.path, {
+      path: r.path,
+      file: relative(REPO, r.file),
+      class: r.class,
+      data: r.data,
+      abstract: r.raw.abstract === true,
+    });
   }
   return out;
 }
