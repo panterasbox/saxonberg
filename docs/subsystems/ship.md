@@ -424,7 +424,7 @@ the stamp waits. Her capacity is her hull's box to the deck (`L × B × 0.7
   level falling by each stroke and rising between. The water goes over her
   side (`Ship.pumpOut`). Each stroke credits seamanship. The pump's leather
   packing wears like any pump's.
-- **`measure bilge`** is a kernel reading row (`/platform/idea/reading/bilge`,
+- **`measure bilge`** is a kernel reading row (`/platform/idea/reading/here/bilge`,
   `BilgeReading`, instrument capability `well-sounding`; the
   `/platform/thing/sounding-rod`), in words for everyone (*"There is water
   knee-deep in her bilge. It is rising steadily; she is making water at her
