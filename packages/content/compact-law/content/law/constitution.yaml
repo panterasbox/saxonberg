@@ -26,6 +26,8 @@
 #     every relied-on state derivable; integrity by construction; never
 #     erased, only closed; public unless sealed, the seal's reason public;
 #     kept in more hands than one, its safety the polity's first duty.
+#   - Article IX, Expression (2026-12-06) — the founder's one right: no
+#     sanction for the content of political expression.
 # Every other article is still in the drafting record, unreviewed.
 # Articles I and VIII were deleted (see the draft).
 title: The Constitution of the Compact
@@ -210,3 +212,10 @@ articles:
           The record is kept in more hands than one, and no one may alter or
           erase it alone. Keeping it safe, as the threats to it grow, is the
           polity's first duty.
+  - id: IX
+    title: Expression
+    provisions:
+      - id: IX.1
+        text: >-
+          No member may be sanctioned for the content of political expression,
+          including criticism of the government or of its founder.

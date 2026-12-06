@@ -441,41 +441,66 @@
 >   modeling and administration notes are for the papers; "administration is
 >   human" lives in V.1.
 
-## Article IX — Rights  **[OPEN]**
+## Article IX — Expression — **FINAL (owner, 2026-12-06)**
 
-> **Recommendation.** The substantive bill of rights is **adopted by the
-> ratifying convention** (Art. XI), not dictated by the founder — for the
-> rights a people hold against their own polity are theirs to choose, not to
-> receive. Below ratification an instance runs on operator discretion,
-> disciplined by transparency and by the structural exit already guaranteed
-> (Art. X §4); the founder enumerates no rights in the interim.
+> The text is in the law pack (`constitution/IX.1`). What it decided:
 >
-> The founder's **recommended starter set** for the convention — binding on no
-> one until ratified, and amendable thereafter only under Art. X — is: **due
-> process**; **free political expression**, including criticism of the
-> government and its founder; **freedom of the press** (added to the recommendation 2026-11-29 — the
-> public channels' steward is funded at arm's length by received law, never by its content: see
-> [journalism-slate](../../slates/society/journalism-slate.md) § *The law that establishes it*); **property** in one's creations and holdings;
-> and **privacy** (records gated, integrity preserved). Two protections often
-> grouped with rights need not wait, because the machine already secures them
-> independently of any vote: **freedom from disenfranchisement** (Art. I §5)
-> and **exit with one's data and creations** (Art. X §4). The convention's
-> real work is therefore the civil-rights set above.
+> - **The founder lists ONE right, not a bill of rights** (option B over A).
+>   Due process and equal treatment are already structure (II.2, II.3,
+>   VI.3–4, VI.8), as are the activity safeguard, the deliberation place
+>   (V.5), the public record and private organizing (VII.1, VII.3) —
+>   Hamilton's Federalist 84 argument. Every other right comes **by
+>   amendment, from the amendment library**, when the members ratify — the
+>   modularity of voting methods and judging, applied to rights. The
+>   founder's recommended starter set (press, property in one's creations,
+>   privacy) stays a recommendation for that convention. "Exit with one's
+>   data and creations" → Art. X.
+> - **Why this one:** this is a game about governing; the power to criticize
+>   power is closer to structure than to a civil right — without it the
+>   deliberation place and the legislature are hollow.
+> - **Words:** *"sanctioned"* covers moderation and the courts alike;
+>   ⭐ *"the content of"* is the speech-versus-action line (the conduct code:
+>   *"argue about anything … these rules cover how you treat people, not what
+>   you believe"*) — harassment, spam and the manner of speech stay
+>   sanctionable; *"political"* is deliberately open, the courts' to read,
+>   like "speech" in the First Amendment; *"its founder"* names the founder
+>   outright, the pledge the old starter set made.
+> - The old recommendation, kept for the record:
 >
-> **Rights here are bindings on the tools, not new machinery.** The executive
-> has already built the apparatus (Art. V §8, Art. VI) and a community already
-> runs it — a streamer hearing their own ban appeals *is* the judiciary at a
-> jury pool of one. What ratification decides is how much **operator
-> discretion** over that apparatus is surrendered. **Due process**, ratified,
-> widens the judicial jury pool from the operator to a **sortition of equals**
-> and binds the operator to the verdict (Art. VI §5) — it introduces no new
-> process, it removes the override. **Free political expression**, likewise,
-> compels the deliberation surface and bars sanction for protected speech. The
-> convention invents nothing; it decides where the operator's discretion ends.
 >
-> Whatever is ratified should carry the rule that **no member may be
-> sanctioned for the content of protected expression, nor judged by reputation
-> rather than by the merits of the matter.**
+> > **Recommendation.** The substantive bill of rights is **adopted by the
+> > ratifying convention** (Art. XI), not dictated by the founder — for the
+> > rights a people hold against their own polity are theirs to choose, not to
+> > receive. Below ratification an instance runs on operator discretion,
+> > disciplined by transparency and by the structural exit already guaranteed
+> > (Art. X §4); the founder enumerates no rights in the interim.
+> >
+> > The founder's **recommended starter set** for the convention — binding on no
+> > one until ratified, and amendable thereafter only under Art. X — is: **due
+> > process**; **free political expression**, including criticism of the
+> > government and its founder; **freedom of the press** (added to the recommendation 2026-11-29 — the
+> > public channels' steward is funded at arm's length by received law, never by its content: see
+> > [journalism-slate](../../slates/society/journalism-slate.md) § *The law that establishes it*); **property** in one's creations and holdings;
+> > and **privacy** (records gated, integrity preserved). Two protections often
+> > grouped with rights need not wait, because the machine already secures them
+> > independently of any vote: **freedom from disenfranchisement** (Art. I §5)
+> > and **exit with one's data and creations** (Art. X §4). The convention's
+> > real work is therefore the civil-rights set above.
+> >
+> > **Rights here are bindings on the tools, not new machinery.** The executive
+> > has already built the apparatus (Art. V §8, Art. VI) and a community already
+> > runs it — a streamer hearing their own ban appeals *is* the judiciary at a
+> > jury pool of one. What ratification decides is how much **operator
+> > discretion** over that apparatus is surrendered. **Due process**, ratified,
+> > widens the judicial jury pool from the operator to a **sortition of equals**
+> > and binds the operator to the verdict (Art. VI §5) — it introduces no new
+> > process, it removes the override. **Free political expression**, likewise,
+> > compels the deliberation surface and bars sanction for protected speech. The
+> > convention invents nothing; it decides where the operator's discretion ends.
+> >
+> > Whatever is ratified should carry the rule that **no member may be
+> > sanctioned for the content of protected expression, nor judged by reputation
+> > rather than by the merits of the matter.**
 
 ## Article X — Amendment & Entrenchment
 
