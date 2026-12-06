@@ -3,7 +3,7 @@
 # that it cuts (the wheel asks for the `cutting` capability or a bladed
 # construction). ⚠ Not a `Weapon` like the other knives: the `split`
 # view's tool must compose `ToolMixin`, which no weapon does (the drive).
-extends: /stuff/thing/edge-tool
+extends: /stuff/thing/kind/edge-tool
 data:
   shortDescription: cheese knife
   keywords: [knife, "cheese knife", cheese-knife, blade]

@@ -8,7 +8,7 @@
 #
 # Modest `restQuality`: the third instance of one pattern (a bed is high, a
 # tub is warm, a chair is a chair).
-extends: /stuff/thing/seat
+extends: /stuff/thing/kind/seat
 data:
   shortDescription: worn armchair
   keywords: [armchair, chair, seat, worn]

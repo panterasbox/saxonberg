@@ -695,7 +695,7 @@ suite('11. put into a container, onto a surface, into a slot, into a feeder', ()
     s = await stager(uniqueHandle('caio-putter'), SQUARE);
     const fixtures: [string, string, Record<string, unknown>?][] = [
       ['crate', '/trade/farming/thing/crate'],
-      ['table', '/stuff/thing/fixture/table'],
+      ['table', '/stuff/thing/fixture/fitting/table'],
       // ⭐ With soil: a plant fits a slot by the root room it would get, and
       // an empty pot has none (11c's first record, an unclaimed slot).
       [
@@ -1258,9 +1258,9 @@ suite('23. where a verb looks first', () => {
   it('23. `cut ice` binds the block underfoot, not the lump in hand; `--strict` names both', async () => {
     const s = await stager(uniqueHandle('caio-cutter'), BAKERY);
     await hand(s, '/trade/ice/thing/ice-saw');
-    const block = await hand(s, '/stuff/thing/ice-block');
+    const block = await hand(s, '/stuff/thing/casting/ice-block');
     expectOk(await s.cmd(`drop #${block}`));
-    await hand(s, '/stuff/thing/ice-lump');
+    await hand(s, '/stuff/thing/casting/ice-lump');
     await s.drainProse();
     const r = await s.cmd('cut ice');
     // ⚠ Refused: a bare block is no marked sheet (cutting a real sheet wants a

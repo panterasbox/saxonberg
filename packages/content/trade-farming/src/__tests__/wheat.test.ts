@@ -60,7 +60,7 @@ describe("wheat has the five rows a cereal needs", () => {
     expect(existsSync(join(POACEAE, "triticum", "aestivum.yaml"))).toBe(true);
     // ⚠ `_materialPath` — the key the applier writes; `material:` was a dead
     // key 49 rows carried (found by the grain-chain wire flow).
-    expect(crop._materialPath).toBe("/stuff/idea/material/food/wheat-grain");
+    expect(crop._materialPath).toBe("/stuff/idea/material/food/cereal/wheat-grain");
     expect(existsSync(join(MATERIALS, "wheat-grain.yaml"))).toBe(true);
   });
 

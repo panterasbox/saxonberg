@@ -4,7 +4,7 @@
 #
 # ⚠ Keyworded away from `shaft`: an arrow answers to that, and a bill's
 # part is matched by keyword as well as by row.
-extends: /stuff/thing/riven-timber
+extends: /stuff/thing/kind/riven-timber
 data:
   keywords: [spear-shaft, "spear shaft", pole, staff]
   shortDescription: spear shaft

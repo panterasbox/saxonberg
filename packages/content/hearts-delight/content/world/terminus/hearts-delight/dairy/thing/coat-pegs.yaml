@@ -6,4 +6,4 @@
 # ⭐ The coats themselves are the BYRE's `props:`, hung `from:` these pegs
 # (thing-rows W4): pegs are a fitting things hang from, so they hold no
 # props of their own. This row is the seat's named pegs (`dairy-business`).
-extends: /stuff/thing/fixture/coat-pegs
+extends: /stuff/thing/fixture/fitting/coat-pegs

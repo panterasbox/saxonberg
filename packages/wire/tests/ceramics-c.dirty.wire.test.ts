@@ -89,7 +89,7 @@ const CHARCOAL = '/trade/fuel/thing/charcoal';
 const PAIL = '/stuff/thing/vessel/pail';
 const FOULED_WATER = '/stuff/idea/material/bulk/fouled-water';
 const TAINTED_WATER = '/stuff/idea/material/bulk/tainted-water';
-const CAMPFIRE = '/stuff/thing/Campfire';
+const CAMPFIRE = '/stuff/thing/firebox/Campfire';
 const THERMOMETER = '/stuff/thing/instrument/thermometer';
 
 const squash = (s: string): string => s.replace(/\s+/g, ' ').trim();

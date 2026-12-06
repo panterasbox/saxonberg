@@ -37,7 +37,7 @@ describe('the coppice', () => {
     };
     // Firewood — what `harvest` takes off a stool, a `Fuel` that burns
     // (thing-rows W5; it was a `Crop`) — and it is HAZEL.
-    expect(cordwood.extends).toBe('/stuff/thing/firewood');
+    expect(cordwood.extends).toBe('/stuff/thing/kind/firewood');
     expect(cordwood.data._materialPath).toBe('/stuff/idea/material/wood/hazel');
     // The timber-set recipe takes `wood` and the charcoal recipe takes
     // `wood`, off the same stand. That contest is why the fuel yard is a
@@ -78,8 +78,8 @@ describe('the coppice', () => {
     const billhook = row('trade-forestry/content/trade/forestry/thing/billhook.yaml') as {
       extends: string;
     };
-    expect(billhook.extends).toBe('/stuff/thing/edge-tool');
-    const hook = row('generic-objects/content/stuff/thing/edge-tool.yaml').data as {
+    expect(billhook.extends).toBe('/stuff/thing/kind/edge-tool');
+    const hook = row('generic-objects/content/stuff/thing/kind/edge-tool.yaml').data as {
       capabilities: string[];
       epoch: string;
     };

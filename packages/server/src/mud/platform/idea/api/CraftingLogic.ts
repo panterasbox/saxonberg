@@ -130,8 +130,8 @@ const GENERIC_COOKED_PORTION_L = 0.3;
  * METAL lump also carries a temper, because heat treatment is a fact
  * about steel (storage-and-ice D17).
  */
-const WORKED_LUMP_TEMPLATE = '/stuff/thing/Casting';
-const METAL_LUMP_TEMPLATE = '/stuff/thing/metal-casting';
+const WORKED_LUMP_TEMPLATE = '/stuff/thing/casting/Casting';
+const METAL_LUMP_TEMPLATE = '/stuff/thing/casting/metal-casting';
 
 /** The lump a re-meltable piece of `material` comes back as. */
 function lumpTemplateFor(material: Material | null | undefined): string {

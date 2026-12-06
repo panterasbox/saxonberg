@@ -1,6 +1,6 @@
 # The icehouse lantern — a lit lantern hung from a beam: the light a
 # windowless house is worked by (a dark house would hide the stack's face).
-extends: /stuff/thing/lantern
+extends: /stuff/thing/kind/lantern
 data:
   shortDescription: storm lantern
   keywords: [lantern, lamp, light]

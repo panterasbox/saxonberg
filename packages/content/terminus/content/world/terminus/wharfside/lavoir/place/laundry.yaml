@@ -21,7 +21,7 @@ data:
   adornments:
     - { template: /world/terminus/wharfside/lavoir/thing/laundry-lamp, slot: lamp:laundry }
   props:
-    - /stuff/thing/fixture/copper
+    - /stuff/thing/fixture/water-fixture/copper
     - /trade/chandlery/thing/soap-bar
     - /trade/chandlery/thing/lye-flask
   details:

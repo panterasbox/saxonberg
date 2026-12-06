@@ -2,7 +2,7 @@
 # the back: what is in it is PACKED (take it off to get at it). Its
 # straps take things clipped `from` them. A purchase — nobody starts
 # with one.
-extends: /stuff/thing/pack
+extends: /stuff/thing/kind/pack
 data:
   shortDescription: canvas rucksack
   keywords: [rucksack, pack, canvas, "canvas rucksack"]

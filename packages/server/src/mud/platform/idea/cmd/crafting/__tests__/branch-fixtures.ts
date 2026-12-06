@@ -388,11 +388,11 @@ export async function standUpBranchHarness(): Promise<BranchHarness> {
       d.setInteriorCapacity(Quantity.of(0.6, 'L'));
       return d as never;
     }
-    if (path === '/stuff/thing/Casting') {
+    if (path === '/stuff/thing/casting/Casting') {
       const { default: Casting } = await import('../../../../thing/Casting');
       return makeStuff(() => new Casting()) as never;
     }
-    if (path === '/stuff/thing/metal-casting') {
+    if (path === '/stuff/thing/casting/metal-casting') {
       const { default: MetalCasting } = await import('../../../../thing/MetalCasting');
       return makeStuff(() => new MetalCasting()) as never;
     }

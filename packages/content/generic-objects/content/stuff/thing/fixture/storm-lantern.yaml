@@ -1,7 +1,7 @@
 # A storm lantern, lit — the light a windowless room is worked by
 # (cast-in-winter: the warming hut's lamp). It ships full and lit, burns
 # about a night, and a hut whose lantern nobody refills is pitch dark.
-extends: /stuff/thing/lantern
+extends: /stuff/thing/kind/lantern
 data:
   shortDescription: storm lantern
   keywords: [lantern, lamp, light]

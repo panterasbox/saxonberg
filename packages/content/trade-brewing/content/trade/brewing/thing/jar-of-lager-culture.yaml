@@ -1,6 +1,6 @@
 # The lager culture jar — the cold strain, kept in the cold store
 # (D14): the lager line exists exactly as long as this stays alive.
-extends: /stuff/thing/culture-jar
+extends: /stuff/thing/kind/culture-jar
 data:
   shortDescription: jar of lager culture
   keywords: [jar, culture, "lager culture", lager]

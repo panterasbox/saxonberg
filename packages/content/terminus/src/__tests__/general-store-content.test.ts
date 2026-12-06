@@ -233,7 +233,7 @@ describe("general-store content integrity", () => {
       // and it gives the realm one place a player can walk into, light
       // a fire, and feel the room change — which is what makes the
       // envelope something a person can act on rather than read about.
-      "/stuff/thing/Hearth",
+      "/stuff/thing/firebox/Hearth",
       // ⭐⭐ And fuel in reach of it, which is the fire build's content
       // half: before it, a burner's fuel was a Reserve a row authored
       // once and nothing could refill, so a room with a fire needed no
@@ -647,7 +647,7 @@ describe("general-store content integrity", () => {
     // ⭐ A blade weapon (thing-rows W6): its kind states the form and the hand.
     const knife = load(STORE_DIR, "thing/clasp-knife.yaml");
     expect(classOf(knife, "thing/clasp-knife.yaml")).toBe("/platform/thing/equipment/Weapon");
-    expect((knife as { extends?: string }).extends).toBe("/stuff/thing/blade-weapon");
+    expect((knife as { extends?: string }).extends).toBe("/stuff/thing/kind/blade-weapon");
     expect(load(OBJ_DIR, "thing/blade-weapon.yaml").data?.constructionForm).toBe("bladed");
   });
 

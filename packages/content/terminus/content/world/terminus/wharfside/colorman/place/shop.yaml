@@ -23,6 +23,6 @@ data:
     - /trade/painting/thing/paint-pot
     # The hearth: warms a glue pot, fires ochre red, and its swept flue gives
     # lampblack (paint D18).
-    - /stuff/thing/Hearth
+    - /stuff/thing/firebox/Hearth
   cast:
     - /world/terminus/wharfside/colorman/agent/colorman

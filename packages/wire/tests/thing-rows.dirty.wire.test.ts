@@ -1039,7 +1039,7 @@ suite('18 — the gate', () => {
   it('⭐ a planted garment pasting the top family’s slots fails, naming the family to extend', () => {
     const { status, out } = plantedGate(PASTED_JERKIN);
     expect(status, out).not.toBe(0);
-    expect(out, out).toMatch(/\/world\/testbed\/thing\/pasted-jerkin.*extend `\/stuff\/thing\/top`/);
+    expect(out, out).toMatch(/\/world\/testbed\/thing\/pasted-jerkin.*extend `\/stuff\/thing\/clothes\/kind\/top`/);
   }, 300_000);
 });
 
@@ -1124,7 +1124,7 @@ suite.skipIf(!B2)('B2 — every checkpoint can fail', () => {
 
   it('18: the gate against the same garment extending its family', async () => {
     await red('18 · extends the kind', () => {
-      const { status, out } = plantedGate(['extends: /stuff/thing/top', 'data:', '  shortDescription: plain jerkin', '  mass: 0.6']);
+      const { status, out } = plantedGate(['extends: /stuff/thing/clothes/kind/top', 'data:', '  shortDescription: plain jerkin', '  mass: 0.6']);
       expect(status, out).not.toBe(0);
     });
   }, 300_000);

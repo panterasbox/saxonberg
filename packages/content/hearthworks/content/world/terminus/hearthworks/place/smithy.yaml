@@ -53,7 +53,7 @@ data:
   adornments:
     - /world/terminus/hearthworks/thing/forge-floor
   props:
-    - /stuff/thing/Forge
+    - /stuff/thing/firebox/Forge
     - /trade/smithing/thing/iron-ingot
     - /trade/smithing/thing/spare-ingot
     - /trade/smithing/thing/anvil

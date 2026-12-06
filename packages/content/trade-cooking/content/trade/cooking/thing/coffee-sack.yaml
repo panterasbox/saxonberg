@@ -1,5 +1,5 @@
 # The floor sack of coffee.
-extends: /stuff/thing/sack
+extends: /stuff/thing/kind/sack
 data:
   censusKey: pantry:coffee
   shortDescription: "sack of coffee"

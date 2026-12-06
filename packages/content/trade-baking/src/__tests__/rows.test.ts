@@ -111,7 +111,7 @@ describe('⭐ the proof is a real ferment on the shipped substrate', () => {
     expect(p.killK).toBeGreaterThan(p.damageAboveK as number);
     // … and forgetting it turns it.
     expect(p.turnedMaterial).toBe(
-      '/stuff/idea/material/food/collapsed-dough',
+      '/stuff/idea/material/food/dough/collapsed-dough',
     );
     expect(p.turnDays).toBeLessThan(1);
   });
@@ -140,7 +140,7 @@ describe('the recipes', () => {
     // ⚠ `category: flour` matches EITHER cereal by tag. A barley dough
     // is buildable and comes out flat — nothing refuses it; the physics
     // is the refusal.
-    expect(d.outputMaterial).toBe('/stuff/idea/material/food/dough');
+    expect(d.outputMaterial).toBe('/stuff/idea/material/food/dough/dough');
     expect(d.outputTemplate).toBe('/trade/baking/thing/dough-trough');
   });
 
@@ -230,8 +230,8 @@ describe('the rows', () => {
     // claim is checked against the shipped numbers and not a stub.
     const MILL = join(PACK, '..', 'trade-milling', 'content', 'stuff', 'idea', 'material', 'food');
     const mats: Record<string, Record<string, unknown>> = {
-      '/stuff/idea/material/food/wheat-flour': row(join(MILL, 'wheat-flour.yaml')),
-      '/stuff/idea/material/food/bran': row(join(MILL, 'bran.yaml')),
+      '/stuff/idea/material/food/cereal/wheat-flour': row(join(MILL, 'wheat-flour.yaml')),
+      '/stuff/idea/material/food/cereal/bran': row(join(MILL, 'bran.yaml')),
     };
     const label = (name: string): Record<string, number> => {
       const r = row(join(BAKING, 'thing', `${name}.yaml`));
@@ -258,8 +258,8 @@ describe('the rows', () => {
     // ⭐ And the label is the one the rows showed when they authored
     // SERVINGS (7.8 : 0.2 and 6.5 : 1.5) — re-authoring them as mass
     // fractions of the 0.8 kg loaf changed nothing a player reads.
-    const flour = mats['/stuff/idea/material/food/wheat-flour']!.nutrientAmounts as Record<string, number>;
-    const bran = mats['/stuff/idea/material/food/bran']!.nutrientAmounts as Record<string, number>;
+    const flour = mats['/stuff/idea/material/food/cereal/wheat-flour']!.nutrientAmounts as Record<string, number>;
+    const bran = mats['/stuff/idea/material/food/cereal/bran']!.nutrientAmounts as Record<string, number>;
     for (const [name, got, f, b] of [
       ['white', white, 7.8, 0.2],
       ['wholemeal', wholemeal, 6.5, 1.5],
@@ -279,7 +279,7 @@ describe('the rows', () => {
     const crock = YAML.parse(readFileSync(join(BAKING, 'thing', 'starter-crock.yaml'), 'utf-8')) as {
       extends?: string;
     };
-    expect(crock.extends).toBe('/stuff/thing/culture-jar');
+    expect(crock.extends).toBe('/stuff/thing/kind/culture-jar');
     const kind = YAML.parse(
       readFileSync(join(PACK, '..', 'generic-objects', 'content', 'stuff', 'thing', 'culture-jar.yaml'), 'utf-8'),
     ) as { class?: string };

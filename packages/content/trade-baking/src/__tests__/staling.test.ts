@@ -61,8 +61,8 @@ function band(l: Loaf): Band {
 const staleness = (l: Loaf): number => l.getKineticExtent('staling');
 
 const BREAD = '/stuff/idea/material/food/bread';
-const FLOUR = '/stuff/idea/material/food/wheat-flour';
-const BRAN = '/stuff/idea/material/food/bran';
+const FLOUR = '/stuff/idea/material/food/cereal/wheat-flour';
+const BRAN = '/stuff/idea/material/food/cereal/bran';
 
 const SCALE = 12;
 /**

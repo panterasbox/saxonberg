@@ -37,8 +37,8 @@ function* yamls(dir: string): Generator<string> {
 describe('Hollow Mere is lit at night by its lantern', () => {
   it('the lantern is a lit, full oil lamp — the commons lantern kind', () => {
     const row = read(CONTENT, LANTERN);
-    expect(row.extends).toBe('/stuff/thing/lantern');
-    const kind = read(COMMONS, '/stuff/thing/lantern');
+    expect(row.extends).toBe('/stuff/thing/kind/lantern');
+    const kind = read(COMMONS, '/stuff/thing/kind/lantern');
     expect(kind.class).toBe('/platform/thing/Lamp');
     expect(kind.data?.interiorMaterial).toBe('/stuff/idea/material/bulk/lamp-oil');
     const d = row.data ?? {};

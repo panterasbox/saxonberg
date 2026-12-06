@@ -4,7 +4,7 @@
 # It really seats — it's the relief's, and Gus never uses it (behavior, not a
 # dead prop). The someday, in aluminum and canvas.
 class: /platform/thing/FoldingFurniture
-extends: /stuff/thing/seat
+extends: /stuff/thing/kind/seat
 data:
   shortDescription: folding camp chair
   keywords: [chair, folding, camp]

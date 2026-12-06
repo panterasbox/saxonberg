@@ -78,10 +78,10 @@ const T = {
   charcoal: '/trade/fuel/thing/charcoal',
   quicklime: '/trade/quarrying/thing/quicklime',
   woodAsh: '/trade/fuel/thing/wood-ash',
-  stove: '/stuff/thing/brazier',
+  stove: '/stuff/thing/firebox/brazier',
   tallow: '/trade/chandlery/thing/tallow',
   kettle: '/trade/chandlery/thing/soap-kettle',
-  hearth: '/stuff/thing/Hearth',
+  hearth: '/stuff/thing/firebox/Hearth',
   shirt: '/trade/tailoring/thing/shirt',
 };
 

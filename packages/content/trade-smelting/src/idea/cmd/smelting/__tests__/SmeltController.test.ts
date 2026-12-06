@@ -75,7 +75,7 @@ const STEEL_ROW = '/trade/smelting/thing/steel-ingot';
 const PIG_ROW = '/trade/smelting/thing/cast-iron-pig';
 const SLAG_ROW = '/trade/smelting/thing/slag';
 // ⭐ A metal pool sets as a MetalCasting (storage-and-ice D17).
-const LUMP_ROW = '/stuff/thing/metal-casting';
+const LUMP_ROW = '/stuff/thing/casting/metal-casting';
 const MOULD_INGOT_ROW = '/trade/smelting/thing/ingot';
 
 /**

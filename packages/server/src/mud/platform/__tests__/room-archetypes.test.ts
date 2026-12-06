@@ -157,7 +157,7 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
 
 describe("the bedroom — FUNCTION (D10)", () => {
   it("seeds a bed that is lieable and better than the floor", () => {
-    const bed = resolved("stuff/thing/fixture/bed.yaml");
+    const bed = resolved("stuff/thing/fixture/furniture/bed.yaml");
     const slots = bed.data?.staticSlots as Array<{ postures?: string[] }>;
     expect(slots?.[0]?.postures).toContain("lie");
     // Authored constant, not derived — the aggregation from bedding
@@ -173,11 +173,11 @@ describe("the kitchen — BUNDLE (D12)", () => {
   it("collapses the errand: heat, water, a work surface, food in reach", () => {
     const kitchen = read("kitchen");
     expect(kitchen.data?.props).toEqual([
-      "/stuff/thing/fixture/range",
+      "/stuff/thing/firebox/range",
       // The opening the kitchen's daylight comes in by, as a real pane —
       // the range's soot greys it (cleanliness D19).
       "/stuff/thing/fixture/window",
-      "/stuff/thing/fixture/counter",
+      "/stuff/thing/fixture/fitting/counter",
       "/stuff/thing/fixture/larder",
       // ⭐ Somewhere cold, for the first time — and it arrives WARM and
       // SHUT. The larder above it is a ventilated cupboard seeded open
@@ -185,7 +185,7 @@ describe("the kitchen — BUNDLE (D12)", () => {
       // that is how it holds cold, and its contents are deliberately
       // out of reach until you open it. Same lid, opposite intent.
       "/stuff/thing/fixture/icebox",
-      "/stuff/thing/fixture/basin",
+      "/stuff/thing/fixture/water-fixture/basin",
       // ⭐ …and something to eat off, and something to eat WITH. Dinnerware
       // is claimed from what is in reach rather than conjured per meal, so
       // a kitchen with no crockery serves out of the pot — which is a
@@ -242,11 +242,11 @@ describe("the bathroom — PRESENCE (D13)", () => {
   it("its fixtures at their rungs of the LOD ladder", () => {
     expect(read("bathroom").data?.props).toEqual([
       "/stuff/thing/fixture/toilet",
-      "/stuff/thing/fixture/basin",
-      "/stuff/thing/fixture/tub",
+      "/stuff/thing/fixture/water-fixture/basin",
+      "/stuff/thing/fixture/furniture/tub",
       // The tub's brass tap, made real (cleanliness): cold water to fill
       // it. Hot is a copper's, and a house that has one says so in rows.
-      "/stuff/thing/fixture/bath-tap",
+      "/stuff/thing/fixture/water-fixture/bath-tap",
       // …and a towel on its rail (cleanliness): a bath you cannot dry off
       // from leaves you wet.
       "/stuff/thing/gear/towel",
@@ -273,7 +273,7 @@ describe("the bathroom — PRESENCE (D13)", () => {
   });
 
   it("the tub is a real rest surface, and it is warm", () => {
-    const tub = read("stuff/thing/fixture/tub.yaml");
+    const tub = read("stuff/thing/fixture/furniture/tub.yaml");
     expect(tub.data?.restQuality).toBeGreaterThan(1);
     expect(tub.data?.warmth).toBeGreaterThan(0);
     const slots = tub.data?.staticSlots as Array<{ postures?: string[] }>;
@@ -292,13 +292,13 @@ describe("the living room — AUDIENCE (D16)", () => {
   });
 
   it("seating is a good you BUY, not a fitted built-in", () => {
-    const chair = resolved("stuff/thing/fixture/armchair.yaml");
+    const chair = resolved("stuff/thing/fixture/furniture/armchair.yaml");
     expect(chair.class).toBe("/platform/thing/Furniture");
     // ...and it is in no archetype's populates.
     for (const name of ARCHETYPES) {
       const populates = (read(name).data?.props ??
         []) as string[];
-      expect(populates).not.toContain("/stuff/thing/fixture/armchair");
+      expect(populates).not.toContain("/stuff/thing/fixture/furniture/armchair");
     }
   });
 

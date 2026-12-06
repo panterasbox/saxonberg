@@ -164,7 +164,7 @@ function contentRows(): Row[] {
     // ⭐ The `sack` kind every pantry sack extends (thing-rows W4), and the
     // `glazed-ware` kind the bowls, dishes and crocks extend (W9).
     ...yamlDir('generic-objects', 'stuff/thing', '/stuff/thing').filter(
-      (r) => r.path === '/stuff/thing/sack' || r.path === '/stuff/thing/glazed-ware',
+      (r) => r.path === '/stuff/thing/kind/sack' || r.path === '/stuff/thing/kind/glazed-ware',
     ),
     ...yamlDir('generic-objects', 'stuff/thing/items', '/stuff/thing/items'),
     ...yamlDir('generic-objects', 'stuff/thing/cutlery', '/stuff/thing/cutlery'),

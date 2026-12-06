@@ -147,9 +147,9 @@ describe("⭐ a Hinkley house has hot water (cleanliness)", () => {
     expect(row.class).toBe("/platform/place/PersistentRoom");
     expect(row.data?.props).toEqual(
       expect.arrayContaining([
-        "/stuff/thing/fixture/tub",
-        "/stuff/thing/fixture/bath-tap",
-        "/stuff/thing/fixture/copper",
+        "/stuff/thing/fixture/furniture/tub",
+        "/stuff/thing/fixture/water-fixture/bath-tap",
+        "/stuff/thing/fixture/water-fixture/copper",
       ]),
     );
   });

@@ -2,7 +2,7 @@
 # at the shaft head: the wolf's species names `bracken` among its `cover`
 # words, so it beds down here rather than on the bare ground (drive step 2,
 # G3). The straw bedding's slot and rest, under another word. ⚠ TEST-ONLY.
-extends: /stuff/thing/fixture/straw-bedding
+extends: /stuff/thing/fixture/furniture/straw-bedding
 data:
   shortDescription: bed of dead bracken
   keywords: [bracken, fern]

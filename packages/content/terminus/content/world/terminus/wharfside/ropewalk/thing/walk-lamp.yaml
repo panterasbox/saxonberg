@@ -1,6 +1,6 @@
 # The ropewalk's lantern (cordage D17) — hung over the jack at the head of
 # the walk, enough to see a yarn by.
-extends: /stuff/thing/lantern
+extends: /stuff/thing/kind/lantern
 data:
   shortDescription: storm lantern
   keywords: [lantern, lamp, light]

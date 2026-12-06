@@ -20,7 +20,7 @@ data:
     - { template: /world/terminus/market/bathhouse/thing/bath-lamp, slot: lamp:gym }
   props:
     - /trade/smithing/thing/barbell
-    - /stuff/thing/fixture/basin
+    - /stuff/thing/fixture/water-fixture/basin
   details:
     windows:
       keywords: [windows, window]

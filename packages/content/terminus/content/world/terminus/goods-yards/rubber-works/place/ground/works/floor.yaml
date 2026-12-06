@@ -40,7 +40,7 @@ data:
     - /trade/rubber/thing/sheet-mould
     - /trade/rubber/thing/ring-mould
     - /trade/rubber/thing/tube-mould
-    - /stuff/thing/stove
+    - /stuff/thing/firebox/stove
     # Fuel in reach of the fires (the fire build's rule): a starting
     # condition, not a supply.
     - { template: /trade/quarrying/thing/coal, count: 12 }

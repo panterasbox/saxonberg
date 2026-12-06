@@ -108,7 +108,7 @@ data:
     # (*if a player would plausibly own one it is stock*) had to meet a
     # mechanism it did not know about, and the store's own standup test
     # is what said so.
-    - /stuff/thing/brazier
+    - /stuff/thing/firebox/brazier
     # ⭐ Where the up-country line meets the Terminus main (power-utility
     # D23) — the city's import, at the end of the yards.
     - /world/terminus/goods-yards/thing/intertie

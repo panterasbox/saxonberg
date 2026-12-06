@@ -4,7 +4,7 @@
 # uses Visible.shortDescription and is never Named. Its faded orange and the
 # pinholes-where-the-badge-re-clips are Detailed sub-features; the CROSSING
 # AUTHORITY badge itself is Gus's own hero detail (on gus.yaml), clipped here.
-extends: /stuff/thing/vest
+extends: /stuff/thing/clothes/kind/vest
 data:
   shortDescription: faded hi-vis vest
   keywords: [vest, hi-vis, hivis, orange, safety, faded]

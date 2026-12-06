@@ -1,7 +1,7 @@
 # A dowel — a longer, rounder pin than a peg, for joining two boards
 # edge to edge (a cask head is boards and dowels). Riven, then shaved
 # round.
-extends: /stuff/thing/riven-timber
+extends: /stuff/thing/kind/riven-timber
 data:
   shortDescription: wooden dowel
   keywords: [dowel, dowels, pin, rod]

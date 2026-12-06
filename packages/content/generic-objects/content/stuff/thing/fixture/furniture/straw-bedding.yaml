@@ -8,7 +8,7 @@
 # bare ground (1.4 against a bought bed's 2.0) — dry, deep and warmer than
 # the cobbles, not a mattress.
 #
-# ⚠ NOT the `/stuff/thing/bed` kind: that kind's two lines are a mattress
+# ⚠ NOT the `/stuff/thing/kind/bed` kind: that kind's two lines are a mattress
 # (`userFacingDetail: mattress`, a slot you also sit on) and the blankets'
 # warmth, and a heap of straw has neither — it states its own slot and no
 # warmth.

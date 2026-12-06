@@ -43,7 +43,7 @@ data:
     # (sugar W6) Where a hauler lands island sugar, the table the refiner
     # shelves it on, and the nips he breaks the loaves with.
     - /trade/haulage/thing/receiving-bench
-    - /stuff/thing/fixture/table
+    - /stuff/thing/fixture/fitting/table
     - /trade/sugar/thing/sugar-nips
     # ⭐ A piece of loaf sugar to seed the strike with (matter-model-overlaps
     # D15): a struck cone cools and HOLDS until something starts it. The

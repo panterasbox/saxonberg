@@ -28,11 +28,11 @@ data:
   ambientIntensity: 720
   props:
     - /stuff/thing/fixture/toilet
-    - /stuff/thing/fixture/basin
-    - /stuff/thing/fixture/tub
-    - /stuff/thing/fixture/bath-tap
+    - /stuff/thing/fixture/water-fixture/basin
+    - /stuff/thing/fixture/furniture/tub
+    - /stuff/thing/fixture/water-fixture/bath-tap
     - /stuff/thing/gear/towel
-    - /stuff/thing/fixture/copper
+    - /stuff/thing/fixture/water-fixture/copper
   details:
     window:
       keywords: [window, glass, light]

@@ -7,7 +7,7 @@
 # ⚠ They cost you dexterity in reality and nothing here models that yet —
 # the seam, when somebody wants it, is the covering stack's own encumbrance
 # axis rather than anything in this trade.
-extends: /stuff/thing/handwear
+extends: /stuff/thing/clothes/kind/handwear
 data:
   shortDescription: pair of work gloves
   keywords: [gloves, "work gloves", gauntlets]

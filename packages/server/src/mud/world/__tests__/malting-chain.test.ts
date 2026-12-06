@@ -80,11 +80,11 @@ function recipeOf(pack: string, id: string): Recipe {
 /** Every tag on every material row this chain touches. */
 function tagsAcrossChain(): Set<string> {
   const rows: [string, string][] = [
-    [FARMING, 'content/stuff/idea/material/food/barley-grain.yaml'],
+    [FARMING, 'content/stuff/idea/material/food/cereal/barley-grain.yaml'],
     [MALTING, 'content/trade/malting/idea/material/steeped-barley.yaml'],
     [MALTING, 'content/trade/malting/idea/material/green-malt.yaml'],
     [BASE, 'content/stuff/idea/material/food/malt.yaml'],
-    [join(PACKS, 'trade-milling'), 'content/stuff/idea/material/food/grist.yaml'],
+    [join(PACKS, 'trade-milling'), 'content/stuff/idea/material/food/cereal/grist.yaml'],
   ];
   const out = new Set<string>();
   for (const [pack, rel] of rows) {
@@ -142,7 +142,7 @@ describe('⭐⭐ the chain JOINS — every slot matches a tag something carries'
     // and this row carried only the purpose tag `brewing`.
     const barley = row(
       FARMING,
-      'content/stuff/idea/material/food/barley-grain.yaml',
+      'content/stuff/idea/material/food/cereal/barley-grain.yaml',
     );
     expect(barley.tags as string[]).toContain('barley');
   });

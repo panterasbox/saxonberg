@@ -2,12 +2,12 @@
 #
 # Pitching is `pour`: the strain-transfer seam is the shipped one, so a
 # baker feeds and pitches a starter with verbs that already existed.
-extends: /stuff/thing/culture-jar
+extends: /stuff/thing/kind/culture-jar
 data:
   shortDescription: starter crock
   keywords: [crock, starter, levain, leaven, sourdough]
   longDescription: A squat stoneware crock with a cloth tied over its mouth, the levain inside creamed and bubbling and smelling of apples.
-  interiorMaterial: /stuff/idea/material/food/levain
+  interiorMaterial: /stuff/idea/material/food/dough/levain
   interiorAmount: 1
   # ⭐ (ceramics S1) What it is fired from — a body, not a description.
   _materialPath: /stuff/idea/material/ceramic/stoneware

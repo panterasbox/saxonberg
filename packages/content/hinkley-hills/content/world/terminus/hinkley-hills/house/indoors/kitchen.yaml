@@ -29,11 +29,11 @@ data:
   # ⭐ No air budget. The window over the counter is the ventilation, and
   # it is the same opening that lights the room.
   props:
-    - /stuff/thing/fixture/range
+    - /stuff/thing/firebox/range
     # ⭐ The window over the counter, as a real pane — the range's soot
     # greys it and the kitchen darkens until it is washed (cleanliness D19).
     - /stuff/thing/fixture/window
-    - /stuff/thing/fixture/counter
+    - /stuff/thing/fixture/fitting/counter
     - /stuff/thing/fixture/larder
     # ⭐ Seeded SHUT — it holds cold by being shut, which is the exact
     # inverse of the larder above it. The ice is carried in; the box
@@ -53,7 +53,7 @@ data:
     - { template: /stuff/thing/items/dry-log, count: 3 }
     # ⭐ The pipe that brings water into this room (water-supply D10).
     - /trade/plumbing/thing/kitchen-run
-    - /stuff/thing/fixture/basin
+    - /stuff/thing/fixture/water-fixture/basin
   # ⭐ The house's plan: its ways, an ordinary place.
   exits:
     west:

@@ -52,8 +52,8 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 
 const ICE = '/stuff/idea/material/bulk/ice';
 const DUST = '/stuff/idea/material/wood/sawdust';
-const BLOCK = '/stuff/thing/ice-block';
-const LUMP = '/stuff/thing/ice-lump';
+const BLOCK = '/stuff/thing/casting/ice-block';
+const LUMP = '/stuff/thing/casting/ice-lump';
 const PACK = '/stuff/thing/_test/packing';
 const INDOOR = '/stuff/idea/biome/_store/indoor';
 

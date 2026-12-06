@@ -59,7 +59,7 @@ data:
     - /trade/cooking/thing/salt-sack
     - /trade/cooking/thing/salting-trough
     - /stuff/thing/fixture/water-butt
-    - /stuff/thing/fixture/table
+    - /stuff/thing/fixture/fitting/table
     - /world/terminus/hearts-delight/creamery/thing/shelf
   cast:
     - /world/terminus/hearts-delight/agent/creamery-keeper

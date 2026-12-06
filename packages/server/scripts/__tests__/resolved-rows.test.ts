@@ -234,6 +234,12 @@ describe('rows:diff --path-map (the folder pass)', () => {
     ).toEqual(['path map entry nothing uses: /s/thing/ghost → /s/thing/x/ghost']);
   });
 
+  it('a price list keyed by a moved row diffs to nothing (a data key is a path too)', () => {
+    const b = { ...before, '/s/thing/counter': { class: '/k/Thing', data: { prices: { '/s/thing/smock': 3 } }, chain: [] } };
+    const a = { ...after, '/s/thing/counter': { class: '/k/Thing', data: { prices: { '/s/thing/clothes/smock': 3 } }, chain: [] } };
+    expect(diffDumps(b, a, [], {}, map).failures).toEqual([]);
+  });
+
   it('a moved row whose data also changed is reported', () => {
     const changed = {
       ...after,

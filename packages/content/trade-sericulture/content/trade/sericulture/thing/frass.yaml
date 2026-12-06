@@ -1,7 +1,7 @@
 # A sack of frass — what a rearing leaves behind. ⭐ Compost: `feed <bed>
 # with frass` works it into the soil, and the leaf's nitrogen goes back to
 # the ground it came from.
-extends: /stuff/thing/sack
+extends: /stuff/thing/kind/sack
 data:
   shortDescription: sack of frass
   keywords: [frass, sack, droppings]

@@ -34,7 +34,7 @@ data:
     - /trade/potash/thing/ash-pit
     # ⭐ Its own kiln for the calcining (potash D16), so the ashery and the
     # glasshouse never wait on each other.
-    - /stuff/thing/Kiln
+    - /stuff/thing/firebox/Kiln
     # The broom keeps the yard's floor (`sweep`); the pit's ash is RAKED
     # out (`rake pit` — controller-liquidity W18 split raking from sweeping).
     - /stuff/thing/gear/broom

@@ -2,7 +2,7 @@
 # a pistol from a quick-draw holster with an empty hand takes one beat).
 # One hand: it is held and fired in one, so it claims one; whether a small
 # body needs two is the holder's (`Carrying.wieldPlanFor`).
-extends: /stuff/thing/firearm
+extends: /stuff/thing/kind/firearm
 data:
   shortDescription: flintlock pistol
   keywords: [pistol, flintlock, gun, firearm, "flintlock pistol"]

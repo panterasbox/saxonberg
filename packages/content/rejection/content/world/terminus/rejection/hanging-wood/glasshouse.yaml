@@ -25,7 +25,7 @@ data:
   # ⚠ Repeated props carry an `as` identity (the costume/bed shape) so each
   # is addressable and none is a pure-repeat the merge cannot substitute.
   props:
-    - /stuff/thing/Kiln
+    - /stuff/thing/firebox/Kiln
     - /trade/glass/thing/blowpipe
     - /trade/glass/thing/marver
     # ⭐ The batch is MIXED here (ceramics W0): sand, ash and lime go in,

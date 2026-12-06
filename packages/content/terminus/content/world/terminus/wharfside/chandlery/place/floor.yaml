@@ -27,7 +27,7 @@ data:
     # ⭐ (cleanliness D24) The soap side of the shop: the hearth the prose
     # always had, a hopper of ash, the kettle, a frame, and a rack the new
     # bars cure on.
-    - /stuff/thing/Hearth
+    - /stuff/thing/firebox/Hearth
     - /trade/chandlery/thing/hopper
     - /trade/chandlery/thing/soap-kettle
     - /trade/chandlery/thing/soap-frame

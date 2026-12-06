@@ -166,7 +166,7 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
   overshoot into the accumulator) then **melts**, destructing and flowing its
   mass to a molten `Bulkable` pool in the scope's `Floor`; a liquid-holding
   vessel **boils** to gas above the boiling point and **solidifies** to a cast
-  below the melting point (a **clone of the `/stuff/thing/Casting` template** — a
+  below the melting point (a **clone of the `/stuff/thing/casting/Casting` template** — a
   re-meltable content object, material/mass/prose stamped per freeze; not a raw
   construction). Bidirectional — **ice → water → steam falls out of one water
   material**.
@@ -353,7 +353,7 @@ which rain and `douse` write — the wet log) and **in the matter**
 (`MoistureMixin`, the water the piece itself holds). ⚠ `MoistureMixin`'s
 sparse default is *as harvested*, so a fuel that arrives dry says so with a
 `dryness` seed (applier phase 3). The commons `firewood` kind
-(`/stuff/thing/firewood`) seeds `dryness: 1` with the carbon char and the
+(`/stuff/thing/kind/firewood`) seeds `dryness: 1` with the carbon char and the
 fuel reserve — the no-water state every log lit from before `Fuel` carried
 water (D12: the seed changes nothing); cordwood states it is seasoned
 (0.8); turf and bagasse seed nothing, so fresh-cut turf refuses the flame
@@ -372,7 +372,7 @@ The kernel `Copper` (a wash boiler set in brick, cleanliness D28) is a
 not a `Hearth`: it cannot be both a plumbed fixture and a hob. The old
 `copperLit` switch is gone; the water's heat is the burner's held
 temperature while lit and fueled. The commons row
-(`/stuff/thing/fixture/copper`, placed in the Wharfside lavoir, the market
+(`/stuff/thing/fixture/water-fixture/copper`, placed in the Wharfside lavoir, the market
 bathhouse and the Hinkley house bathroom) ships **lit, with 20 kg of oak on
 a 3 kW fire** that holds the water wash-hot at 330 K — and then it burns
 down and goes cold. Nobody stokes it: the laundress and the attendant work

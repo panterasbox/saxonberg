@@ -34,7 +34,7 @@ data:
       media: [ground]
       edgeMinutes: 1
   props:
-    - /stuff/thing/Oven
+    - /stuff/thing/firebox/Oven
     - /trade/baking/thing/dough-trough
     - /trade/baking/thing/starter-crock
     - /trade/milling/thing/flour-sack

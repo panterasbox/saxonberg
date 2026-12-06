@@ -49,7 +49,7 @@ data:
     # AMBIGUOUS. The drive found it as a session that stopped answering
     # — a disambiguation prompt nobody replied to, wearing the costume
     # of a deadlock. A player would have hit exactly the same thing.
-    - /stuff/thing/Hearth
+    - /stuff/thing/firebox/Hearth
     # ⭐ Fuel in reach of the fire — the fire build's content half. A
     # burner's fuel is a BED somebody fills now, so a hearth with nothing
     # beside it is a hearth nobody can light. ⚠ Bounded, never a faucet:

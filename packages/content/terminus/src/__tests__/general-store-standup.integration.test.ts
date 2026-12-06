@@ -187,10 +187,10 @@ const APIARY_LINES = [
 
 const FURNISH_LINES = [
   "/system/residence/thing/householders-kit",
-  "/stuff/thing/fixture/bed",
+  "/stuff/thing/fixture/furniture/bed",
   "/stuff/thing/fixture/wardrobe",
-  "/stuff/thing/fixture/table",
-  "/stuff/thing/fixture/armchair",
+  "/stuff/thing/fixture/fitting/table",
+  "/stuff/thing/fixture/furniture/armchair",
   "/stuff/thing/fixture/sconce-lamp",
 ] as const;
 
@@ -551,13 +551,13 @@ describe("general-store standup (real seeds)", () => {
     }
     // A home is the first thing worth saving for: the bed is the dearest
     // thing in the shop, and dearer than the sewing machine that used to be.
-    const bed = counter.priceFor("/stuff/thing/fixture/bed")!;
+    const bed = counter.priceFor("/stuff/thing/fixture/furniture/bed")!;
     const machine = counter.priceFor(
       "/world/terminus/general-store/thing/sewing-machine",
     )!;
     expect(bed).toBeGreaterThan(machine);
     for (const path of FURNISH_LINES) {
-      if (path === "/stuff/thing/fixture/bed") continue;
+      if (path === "/stuff/thing/fixture/furniture/bed") continue;
       expect(counter.priceFor(path)!, `${path} under the bed`).toBeLessThan(bed);
     }
   });

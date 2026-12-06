@@ -72,7 +72,7 @@ data:
     # ⭐ The basin is REAL water now (recovery build) — it affords `wash --hard`
     # (clean hands between patients), `rinse` and `cool`. The prose already
     # names a basin; this makes it a working water source.
-    - /stuff/thing/fixture/basin
+    - /stuff/thing/fixture/water-fixture/basin
     # ⭐ The brazier and its pot (cleanliness D14) — the boiled linen the
     # room smells of. A nurse who knows her work boils a bandage before it
     # goes on a wound; the surgeon holds the kit in the coals.

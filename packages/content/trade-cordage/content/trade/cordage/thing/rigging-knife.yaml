@@ -1,6 +1,6 @@
 # A rigging knife (cordage D4) — a short blunt-nosed blade for cutting rope;
 # what `cut rope at 10 m` asks for (a `cutting` tool).
-extends: /stuff/thing/edge-tool
+extends: /stuff/thing/kind/edge-tool
 data:
   shortDescription: rigging knife
   keywords: [knife, "rigging knife", blade]

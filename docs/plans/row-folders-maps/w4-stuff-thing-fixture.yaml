@@ -1,13 +1,18 @@
 # W4 · /stuff/thing/fixture: 11 move, 16 stay
 # old path: new path (11 entries). Generated at W0 from merged master; correct in place if a later census differs.
+# W4 correction (arm F): - stay (Ingot, not a casting); added 4 rows arm F placed in a family folder.
 "/stuff/thing/fixture/armchair": "/stuff/thing/fixture/furniture/armchair"
 "/stuff/thing/fixture/basin": "/stuff/thing/fixture/water-fixture/basin"
 "/stuff/thing/fixture/bath-tap": "/stuff/thing/fixture/water-fixture/bath-tap"
 "/stuff/thing/fixture/bed": "/stuff/thing/fixture/furniture/bed"
+"/stuff/thing/fixture/clothes-line": "/stuff/thing/fixture/fitting/clothes-line"
 "/stuff/thing/fixture/coat-pegs": "/stuff/thing/fixture/fitting/coat-pegs"
+"/stuff/thing/fixture/copper": "/stuff/thing/fixture/water-fixture/copper"
 "/stuff/thing/fixture/counter": "/stuff/thing/fixture/fitting/counter"
 "/stuff/thing/fixture/pegboard": "/stuff/thing/fixture/fitting/pegboard"
+"/stuff/thing/fixture/range": "/stuff/thing/firebox/range"
 "/stuff/thing/fixture/straw-bedding": "/stuff/thing/fixture/furniture/straw-bedding"
 "/stuff/thing/fixture/table": "/stuff/thing/fixture/fitting/table"
 "/stuff/thing/fixture/tool-rail": "/stuff/thing/fixture/fitting/tool-rail"
 "/stuff/thing/fixture/trough": "/stuff/thing/fixture/water-fixture/trough"
+"/stuff/thing/fixture/tub": "/stuff/thing/fixture/furniture/tub"

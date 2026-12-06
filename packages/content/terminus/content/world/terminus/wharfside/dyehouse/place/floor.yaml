@@ -32,7 +32,7 @@ data:
     # cloth in — raw silk degums in one — over its own fire, with wood to
     # light it. Bounded props; fuel supply is the fuel trade's.
     - /trade/textiles/thing/copper
-    - /stuff/thing/brazier
+    - /stuff/thing/firebox/brazier
     - { template: /stuff/thing/items/dry-log, count: 3 }
     # …and water to fill it from: a dyehouse is a wet trade.
     - /stuff/thing/fixture/water-butt

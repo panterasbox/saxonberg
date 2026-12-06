@@ -33,7 +33,7 @@ import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Containable } from '../../../lib/spatial/Containable';
 
 const ROW = fileURLToPath(
-  new URL('../../../../../../content/generic-objects/content/stuff/thing/fixture/copper.yaml', import.meta.url),
+  new URL('../../../../../../content/generic-objects/content/stuff/thing/fixture/water-fixture/copper.yaml', import.meta.url),
 );
 const row = (): Record<string, unknown> =>
   (YAML.parse(readFileSync(ROW, 'utf8')) as { data: Record<string, unknown> }).data;

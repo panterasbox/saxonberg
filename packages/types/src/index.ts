@@ -6034,7 +6034,7 @@ export interface BlueprintSummary {
   baseClass: string;
   /** The effective mixin set's `_mixinName`s, sorted. */
   mixinNames: string[];
-  /** Concrete kinds only: the backing class path (`/stuff/thing/Campfire`). */
+  /** Concrete kinds only: the backing class path (`/stuff/thing/firebox/Campfire`). */
   classPath?: string;
   /** Hierarchy grouping — a parent blueprintId or category key. */
   parent?: string;

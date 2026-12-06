@@ -338,7 +338,8 @@ export function diffDumps(
   return { failures, notes };
 }
 
-/** A dump with every mapped path rewritten (keys, chains, class, any string in data). */
+/** A dump with every mapped path rewritten (keys, chains, class, any string in data, and a data
+ * object's KEY that is a mapped path: a price list keyed by the goods it prices). */
 function applyPathMap(
   dump: RowDump,
   pathMap: Readonly<Record<string, string>>,
@@ -354,7 +355,7 @@ function applyPathMap(
     if (Array.isArray(v)) return v.map(deep);
     if (v && typeof v === "object") {
       const out: Record<string, unknown> = {};
-      for (const [k, x] of Object.entries(v as Record<string, unknown>)) out[k] = deep(x);
+      for (const [k, x] of Object.entries(v as Record<string, unknown>)) out[map(k)] = deep(x);
       return out;
     }
     return v;

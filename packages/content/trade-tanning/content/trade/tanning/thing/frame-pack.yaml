@@ -1,7 +1,7 @@
 # A frame pack (size and carrying D27/D15) — a canvas sack lashed to an
 # ash frame, for loads too big for a rucksack: worn on the back, packed.
 # The leatherworker's sale to anyone going far.
-extends: /stuff/thing/pack
+extends: /stuff/thing/kind/pack
 data:
   shortDescription: frame pack
   keywords: [pack, "frame pack", frame, canvas]

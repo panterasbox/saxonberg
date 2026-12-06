@@ -3,7 +3,7 @@
 # ingot's Material (and the consumed mass) onto the clone at forge time, so
 # an iron ingot makes an iron knife. A real Weapon — wieldable, bladed,
 # read by `analyze weapon` and combat.
-extends: /stuff/thing/blade-weapon
+extends: /stuff/thing/kind/blade-weapon
 data:
   shortDescription: belt knife
   keywords: [knife, belt-knife, blade, belt]

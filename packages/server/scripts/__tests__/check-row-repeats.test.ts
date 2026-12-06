@@ -293,7 +293,7 @@ describe("⭐ thing armed (thing-rows W9)", () => {
     return dir;
   }
 
-  it("a planted garment pasting the top's slots fails and names `/stuff/thing/top`", () => {
+  it("a planted garment pasting the top's slots fails and names `/stuff/thing/clothes/kind/top`", () => {
     const dir = plantGarment(["class: /platform/thing/equipment/Garment"]);
     const lines: string[] = [];
     const grab = (...a: unknown[]) => void lines.push(a.map(String).join(" "));
@@ -307,13 +307,13 @@ describe("⭐ thing armed (thing-rows W9)", () => {
     }
     const out = lines.join("\n");
     expect(out).toMatch(/thing pasted lines/);
-    expect(out).toMatch(/\/test\/planted\/thing\/jerkin.*extend `\/stuff\/thing\/top`/);
+    expect(out).toMatch(/\/test\/planted\/thing\/jerkin.*extend `\/stuff\/thing\/clothes\/kind\/top`/);
   }, 120_000);
 
   it("the same garment extending the kind states nothing and counts nothing", () => {
     const base = pastedLines(inheritanceIndex()).get("thing") ?? 0;
     const idx = inheritanceIndex();
-    plant(idx, plantGarment(["extends: /stuff/thing/top"], false));
+    plant(idx, plantGarment(["extends: /stuff/thing/clothes/kind/top"], false));
     const jerkin = "/test/planted/thing/jerkin";
     expect(pastedClusters(idx).some((c) => c.rows.includes(jerkin))).toBe(false);
     expect(pastedLines(idx).get("thing") ?? 0).toBe(base);

@@ -232,14 +232,14 @@ data:
     # one armchair row, and a store that stocks what the world already has.
     # Low par on purpose: a shop floor is not a warehouse, and the reset
     # sweep tops it back up.
-    - { itemTemplatePath: /stuff/thing/fixture/bed, par: 1 }
+    - { itemTemplatePath: /stuff/thing/fixture/furniture/bed, par: 1 }
     # ⭐ Beside the bed (sleep S15): a bed you can carry for the road, and
     # the shirt a night's sweat should go into instead of tomorrow's.
     - { itemTemplatePath: /stuff/thing/gear/bedroll, par: 2 }
     - { itemTemplatePath: /stuff/thing/clothes/nightshirt, par: 3 }
     - { itemTemplatePath: /stuff/thing/fixture/wardrobe, par: 1 }
-    - { itemTemplatePath: /stuff/thing/fixture/table, par: 2 }
-    - { itemTemplatePath: /stuff/thing/fixture/armchair, par: 2 }
+    - { itemTemplatePath: /stuff/thing/fixture/fitting/table, par: 2 }
+    - { itemTemplatePath: /stuff/thing/fixture/furniture/armchair, par: 2 }
     - { itemTemplatePath: /stuff/thing/fixture/sconce-lamp, par: 3 }
     # The householder's kit — the tool `maintain` needs, and the only
     # thing that confers the verb. A cross-pack line (the residence pack
@@ -324,7 +324,7 @@ data:
     - { itemTemplatePath: /stuff/thing/gear/flue-brush, par: 1 }
     - { itemTemplatePath: /stuff/thing/rushes, par: 6 }
     - { itemTemplatePath: /stuff/thing/furnishing/rug, par: 2 }
-    - { itemTemplatePath: /stuff/thing/fixture/clothes-line, par: 2 }
+    - { itemTemplatePath: /stuff/thing/fixture/fitting/clothes-line, par: 2 }
     - { itemTemplatePath: /stuff/thing/vessel/colander, par: 2 }
     - { itemTemplatePath: /stuff/thing/vessel/thermos, par: 2 }
     - { itemTemplatePath: /trade/farming/thing/basket, par: 4 }
@@ -488,7 +488,7 @@ data:
     /stuff/thing/gear/flue-brush: 6
     /stuff/thing/rushes: 1
     /stuff/thing/furnishing/rug: 8
-    /stuff/thing/fixture/clothes-line: 3
+    /stuff/thing/fixture/fitting/clothes-line: 3
     # ⭐⭐ **A JOINT costs four times TRIM**, and that price gap is the
     # butchery chain's whole economic argument standing in one place: the
     # same animal is worth four times as much cut well, which is why a
@@ -592,13 +592,13 @@ data:
     # sewing-machine 18, wages 4-6/hr): a sconce is an evening's wage, a
     # bed is a week of them. The bed is dearest by design; it is also the
     # one that pays back (`restQuality: 2.0` while you are away).
-    /stuff/thing/fixture/bed: 45
+    /stuff/thing/fixture/furniture/bed: 45
     # A bedroll is a blanket and a pad (sleep S15); a nightshirt is a shirt.
     /stuff/thing/gear/bedroll: 12
     /stuff/thing/clothes/nightshirt: 6
     /stuff/thing/fixture/wardrobe: 34
-    /stuff/thing/fixture/armchair: 26
-    /stuff/thing/fixture/table: 22
+    /stuff/thing/fixture/furniture/armchair: 26
+    /stuff/thing/fixture/fitting/table: 22
     /stuff/thing/fixture/sconce-lamp: 12
     # Cheap on purpose: upkeep must never be the thing you cannot afford
     # to do. It wears with use, so the recurring cost is real without the

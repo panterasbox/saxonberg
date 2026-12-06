@@ -712,7 +712,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     box.setPrimaryKeyword('icebox');
     box.setOpen(false);
     ContainmentApi.move(box as never, bar as never);
-    const block = makeStuffAtPath(() => new IceBlock(), '/stuff/thing/ice-block');
+    const block = makeStuffAtPath(() => new IceBlock(), '/stuff/thing/casting/ice-block');
     block.setKeywords(['block', 'ice']);
     block.setPrimaryKeyword('block');
     block.setMaterial(ice);

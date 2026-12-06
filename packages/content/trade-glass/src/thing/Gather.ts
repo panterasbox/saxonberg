@@ -53,7 +53,7 @@ export const GLASSWORK_TOPIC = "act.deed";
  */
 export type WorkBand = "runs" | "soft" | "stiffening" | "setting";
 
-const CULLET_ROW = "/stuff/thing/Casting";
+const CULLET_ROW = "/stuff/thing/casting/Casting";
 
 /** Cracking the piece off the pipe: a wetted line and a tap. */
 const CRACK_MS = 3_000;

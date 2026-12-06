@@ -268,7 +268,7 @@ sleeps on (a new bout, no wake/fall-asleep pair).
   returns while `isSleeping()`.
 
 A kept animal's **bedding** is a fixture in its home answering to a cover
-word: `/stuff/thing/fixture/straw-bedding` (a `lie` slot at rest 1.4) is
+word: `/stuff/thing/fixture/furniture/straw-bedding` (a `lie` slot at rest 1.4) is
 propped beside Moss and the sheepdog at Hearts Delight, the mule at the
 newbie-wilds steading and the pit pony in the Ferrow drift. A row test
 pins that every bedding row answers to a word some species names.

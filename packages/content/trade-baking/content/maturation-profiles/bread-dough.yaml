@@ -35,7 +35,7 @@ happyK: 300
 damageAboveK: 308
 killK: 323
 ratePerDay: 6
-productMaterial: /stuff/idea/material/food/proofed-dough
-turnedMaterial: /stuff/idea/material/food/collapsed-dough
+productMaterial: /stuff/idea/material/food/dough/proofed-dough
+turnedMaterial: /stuff/idea/material/food/dough/collapsed-dough
 turnDays: 0.5
 leesFraction: 0

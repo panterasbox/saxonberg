@@ -1,5 +1,5 @@
 # The colorman's lamp — a colorman matches colors by a steady light.
-extends: /stuff/thing/lantern
+extends: /stuff/thing/kind/lantern
 data:
   shortDescription: oil lamp
   keywords: [lamp, light, "oil lamp"]

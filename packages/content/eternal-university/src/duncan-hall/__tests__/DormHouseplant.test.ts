@@ -217,7 +217,7 @@ function seedDomain(): void {
     `${PLATFORM}platform/thing/sandbox/wardrobe.yaml`,
   );
   // ⭐ The bed kind the dorm bed extends (thing-rows W7).
-  addSeed('/stuff/thing/bed', `${OBJECTS}stuff/thing/bed.yaml`);
+  addSeed('/stuff/thing/kind/bed', `${OBJECTS}stuff/thing/kind/bed.yaml`);
   for (const f of ['bed', 'desk', 'footlocker', 'tap']) {
     addSeed(
       `/world/terminus/eternal/duncan-hall/thing/${f}`,
@@ -238,11 +238,11 @@ function seedDomain(): void {
   // ⭐ The winter coat the footlocker is born with (the climate build, D18).
   addSeed('/stuff/thing/clothes/greatcoat', `${OBJECTS}stuff/thing/clothes/greatcoat.yaml`);
   // …and the `long-coat` kind it extends (thing-rows W7).
-  addSeed('/stuff/thing/long-coat', `${OBJECTS}stuff/thing/long-coat.yaml`);
+  addSeed('/stuff/thing/clothes/kind/long-coat', `${OBJECTS}stuff/thing/clothes/kind/long-coat.yaml`);
   // …and its fabric form, which the real world's catalogue registers.
   rememberFabric({ key: 'felted', layerBand: 1, loft: 0.6, weaveDensity: 0.9, drape: 0.3 });
   // ⭐ …and the `sack` kind it extends (thing-rows W4).
-  addSeed('/stuff/thing/sack', `${OBJECTS}stuff/thing/sack.yaml`);
+  addSeed('/stuff/thing/kind/sack', `${OBJECTS}stuff/thing/kind/sack.yaml`);
   addSeed('/stuff/thing/vessel/soil-sack', `${OBJECTS}stuff/thing/vessel/soil-sack.yaml`);
   // Materials + taxonomy the above reference.
   // The dorm's mana lamp (TPA reform W5): the DOMESTIC half of the

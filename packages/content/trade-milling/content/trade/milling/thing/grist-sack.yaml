@@ -2,14 +2,14 @@
 # mark and the grade on the HOLDER. Grade rides the sack, never the
 # matter: a quantity of flour has no identity to be graded, and a marked
 # sack does. The same convention a bottle of graded gin follows.
-extends: /stuff/thing/sack
+extends: /stuff/thing/kind/sack
 data:
   shortDescription: grist sack
   keywords: [grist, sack, malt]
   longDescription: |
     A sack of ground malt, husk and meal together, smelling faintly of the kiln.
   mass: 0.4
-  interiorMaterial: /stuff/idea/material/food/grist
+  interiorMaterial: /stuff/idea/material/food/cereal/grist
   interiorCapacity: 25
   # A sack gives, packs and squeezes (size and carrying D1) — what the
   # retired `Sack` class said for every milling sack.

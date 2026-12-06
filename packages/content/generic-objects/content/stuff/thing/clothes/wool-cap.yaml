@@ -1,7 +1,7 @@
 # A wool cap — knitted, pulled down over the ears (cast-in-winter W3).
 # The head loses heat like any other skin, and a bare one in a January
 # dawn is most of why you are cold.
-extends: /stuff/thing/headwear
+extends: /stuff/thing/clothes/kind/headwear
 data:
   shortDescription: wool cap
   keywords: [cap, "wool cap", hat, wool, knit]

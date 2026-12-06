@@ -1,7 +1,7 @@
 # Lead diving boots (underwater C3) — eighteen kilos of lead and leather a
 # boot, made to keep a hard-hat diver's feet on the bottom. In them you
 # walk the bed and you cannot swim up: the hose and the line bring you up.
-extends: /stuff/thing/footwear
+extends: /stuff/thing/clothes/kind/footwear
 data:
   shortDescription: pair of lead diving boots
   keywords: [boots, "lead boots", "diving boots"]

@@ -110,9 +110,9 @@ beforeEach(async () => {
   ]);
 
   vi.spyOn(StuffApi, 'clone').mockImplementation(async (path: string) => {
-    if (path === '/stuff/thing/Casting') return makeStuff(() => new Casting()) as never;
+    if (path === '/stuff/thing/casting/Casting') return makeStuff(() => new Casting()) as never;
     // ⭐ A metal yield is a MetalCasting (D17): composition AND temper.
-    if (path === '/stuff/thing/metal-casting') return makeStuff(() => new MetalCasting()) as never;
+    if (path === '/stuff/thing/casting/metal-casting') return makeStuff(() => new MetalCasting()) as never;
     if (path === '/stuff/thing/Scrap') return makeStuff(() => new Scrap()) as never;
     throw new Error(`unexpected clone ${path}`);
   });

@@ -1,7 +1,7 @@
 # A weight belt (underwater C1) — lead on a webbing belt, worn to take a
 # diver down and keep them there. ⭐ `drop belt` lets it go: the lead
 # sinks to the bed and you rise. Ballast is always droppable.
-extends: /stuff/thing/belt
+extends: /stuff/thing/clothes/kind/belt
 data:
   shortDescription: weight belt
   keywords: [belt, "weight belt", weights, lead]

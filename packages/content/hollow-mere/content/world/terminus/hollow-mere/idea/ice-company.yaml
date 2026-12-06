@@ -49,7 +49,7 @@ data:
         # (cast-in-winter W8) — the seat names the fire and its cordwood.
         - brain: /lib/behavior/stokes
           trigger: candidate
-          config: { fire: /stuff/thing/brazier, fuel: cordwood }
+          config: { fire: /stuff/thing/firebox/brazier, fuel: cordwood }
         - brain: /trade/ice/behavior/harvests
           trigger: candidate
           while: held

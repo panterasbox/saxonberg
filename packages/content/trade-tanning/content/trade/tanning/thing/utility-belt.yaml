@@ -1,7 +1,7 @@
 # A wide utility belt (size and carrying D27): a belt built to be hung
 # with things — a double row of loops and a heavier buckle. Same rule as
 # the belt; its leather is thicker, so it bears more.
-extends: /stuff/thing/belt
+extends: /stuff/thing/clothes/kind/belt
 data:
   shortDescription: wide utility belt
   keywords: [belt, utility, wide, "utility belt", "wide utility belt"]

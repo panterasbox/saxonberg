@@ -12,7 +12,7 @@
 #
 # `onGrade: false`: nothing continues beneath — the bed is the underwater
 # slate's.
-extends: /stuff/thing/floor
+extends: /stuff/thing/kind/floor
 class: /platform/thing/WaterSurface
 data:
   shortDescription: surface of the water

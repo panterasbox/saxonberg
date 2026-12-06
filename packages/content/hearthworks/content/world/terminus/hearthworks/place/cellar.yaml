@@ -50,5 +50,5 @@ data:
     #
     # ⚠ It ships COLD and EMPTY, which is the point: a player stokes it,
     # lights it, and the room does the rest.
-    - /stuff/thing/brazier
+    - /stuff/thing/firebox/brazier
     - { template: /stuff/thing/items/dry-log, count: 3 }

@@ -16,4 +16,4 @@ data:
   longDescription: |
     A zinc-lined chest on short legs, its walls packed thick with sawdust and its lid heavy enough to seal on its own weight. A shallow tray sits under the grating inside, catching the melt drop by drop.
   props:
-    - /stuff/thing/ice-block
+    - /stuff/thing/casting/ice-block

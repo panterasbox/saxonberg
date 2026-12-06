@@ -42,7 +42,7 @@ data:
         # beat, so it outranks the idle business below.
         - brain: /lib/behavior/stokes
           trigger: candidate
-          config: { fire: /stuff/thing/Forge }
+          config: { fire: /stuff/thing/firebox/Forge }
     - key: cook
       noun: cook
       label: minding the hearth
@@ -79,7 +79,7 @@ data:
           while: held
           config:
             # The scrubbed table down the middle: where receipts land.
-            shelf: /stuff/thing/fixture/table
+            shelf: /stuff/thing/fixture/fitting/table
             board: /world/terminus/terminal/thing/job-board
             bench: /trade/haulage/thing/receiving-bench
             # ⭐ Ice goes IN the icebox and the box is shut (storage-and-ice D21).
@@ -153,7 +153,7 @@ data:
     # ⭐ Ice for the icebox (storage-and-ice D21), from the Hollow Mere ice
     # company; the sheet reads into the shut icebox, so a box running low
     # is seen while it is shut, and the cook posts a supply job.
-    - { category: ice, unit: count, level: 1, supplier: /world/terminus/hollow-mere/idea/ice-company, exemplar: /stuff/thing/ice-block }
+    - { category: ice, unit: count, level: 1, supplier: /world/terminus/hollow-mere/idea/ice-company, exemplar: /stuff/thing/casting/ice-block }
   banksAt: goodkin
   operatingLocations:
     - /world/terminus/hearthworks/place/smithy

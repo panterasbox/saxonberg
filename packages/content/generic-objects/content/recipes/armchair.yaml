@@ -13,7 +13,7 @@ inputSlots:
   - { slot: seat-frame, category: wood, minGrade: poor, kind: item, count: 1 }
   - { slot: cushion, category: textile, minGrade: poor, kind: item, count: 1 }
 toolCapabilities: []
-outputTemplate: /stuff/thing/fixture/armchair
+outputTemplate: /stuff/thing/fixture/furniture/armchair
 outputMaterial: ''
 outputApplication: tangible
 difficulty: standard

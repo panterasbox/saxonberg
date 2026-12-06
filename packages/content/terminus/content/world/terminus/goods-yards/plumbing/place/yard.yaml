@@ -21,7 +21,7 @@ data:
       edgeMinutes: 1
   props:
     - /world/terminus/goods-yards/plumbing/thing/counter
-    - /stuff/thing/Hearth
+    - /stuff/thing/firebox/Hearth
     - /trade/smelting/thing/crucible
     - /trade/plumbing/thing/pipe-mould
     - /trade/plumbing/thing/sand-bed

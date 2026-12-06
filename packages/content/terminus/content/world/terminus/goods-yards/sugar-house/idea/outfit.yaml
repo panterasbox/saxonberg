@@ -37,7 +37,7 @@ data:
           trigger: candidate
           while: held
           config:
-            shelf: /stuff/thing/fixture/table
+            shelf: /stuff/thing/fixture/fitting/table
             board: /trade/haulage/thing/works-board
             bench: /trade/haulage/thing/receiving-bench
     - key: hand

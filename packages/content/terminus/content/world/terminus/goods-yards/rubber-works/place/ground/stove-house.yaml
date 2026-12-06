@@ -28,7 +28,7 @@ data:
       # and the yard's way into the works is the floor's door.
       oneWay: true
   props:
-    - /stuff/thing/stove
+    - /stuff/thing/firebox/stove
     - { template: /trade/rubber/thing/hevea-tub, count: 3 }
     - /trade/rubber/thing/coagulating-pan
     - { template: /trade/rubber/thing/latex-cup, count: 3 }

@@ -30,7 +30,7 @@ data:
       media: [ground]
       edgeMinutes: 1
   props:
-    - /stuff/thing/fixture/trough
+    - /stuff/thing/fixture/water-fixture/trough
     - { template: /stuff/thing/fixture/washboard, count: 2 }
     - /world/terminus/wharfside/lavoir/thing/tariff
     - /trade/chandlery/thing/soap-bar

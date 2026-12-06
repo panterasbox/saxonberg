@@ -9,7 +9,7 @@
 # `/platform/thing/Furniture` is the reusable posture-bearing class, and the
 # bed kind states the slot and the blankets — which is why a bed needs no
 # class of its own.
-extends: /stuff/thing/bed
+extends: /stuff/thing/kind/bed
 data:
   shortDescription: bed
   keywords: [bed, mattress, bedding]

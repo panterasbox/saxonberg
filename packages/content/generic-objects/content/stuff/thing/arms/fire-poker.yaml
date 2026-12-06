@@ -2,7 +2,7 @@
 # Material + mass flow from the consumed stock at forge time. Weapon-class
 # (hafted → blunt delivery) so even the first thing a learner forges is
 # real — it stirs a fire and cracks a knee.
-extends: /stuff/thing/bludgeon
+extends: /stuff/thing/kind/bludgeon
 data:
   shortDescription: fire poker
   keywords: [poker, fire-poker, rod, fire]

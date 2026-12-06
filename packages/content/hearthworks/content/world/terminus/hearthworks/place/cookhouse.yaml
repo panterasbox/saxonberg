@@ -41,7 +41,7 @@ data:
     y: 0
     z: 0
   props:
-    - /stuff/thing/Oven
+    - /stuff/thing/firebox/Oven
     # ⭐ The opening the daylight comes in by, as a real pane: the hearth's
     # soot greys it and the room darkens (cleanliness D19).
     - /stuff/thing/fixture/window
@@ -58,7 +58,7 @@ data:
     # aimed at the table would be refused precisely when the kitchen most
     # wanted it. The bench is empty by construction.
     - /trade/haulage/thing/receiving-bench
-    - /stuff/thing/fixture/table
+    - /stuff/thing/fixture/fitting/table
     # ⭐⭐ **The hall's public noticeboard, on the kitchen wall** — and it
     # is the SAME board, not a second one. A gig is posted to a board's
     # TEMPLATE PATH, so every room propping this row shares one pool:

@@ -29,7 +29,7 @@ data:
       description: |
         A small square window over the sink, its sill grey with damp and its glass furred with frost on a cold morning.
   props:
-    - /stuff/thing/fixture/basin
+    - /stuff/thing/fixture/water-fixture/basin
   # ⭐ The house's plan: its ways, an ordinary place.
   exits:
     west:

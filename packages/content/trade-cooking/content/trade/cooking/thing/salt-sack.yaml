@@ -1,5 +1,5 @@
 # The floor sack of salt — 10 kg at target in the pantry stock.
-extends: /stuff/thing/sack
+extends: /stuff/thing/kind/sack
 data:
   censusKey: pantry:salt
   shortDescription: "sack of salt"

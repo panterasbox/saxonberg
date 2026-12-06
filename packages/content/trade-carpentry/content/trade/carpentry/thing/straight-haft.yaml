@@ -1,7 +1,7 @@
 # A straight haft — the plain helve a mace, a war-hammer or a flail is
 # hung on. No curve, no swell at the neck: a striking weapon wants its
 # weight in the head and a grip it cannot twist out of.
-extends: /stuff/thing/riven-timber
+extends: /stuff/thing/kind/riven-timber
 data:
   keywords: [haft, straight-haft, "straight haft", helve]
   shortDescription: straight haft

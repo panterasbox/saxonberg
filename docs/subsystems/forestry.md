@@ -389,7 +389,7 @@ the fire driver's. Cordwood is firewood — a `Fuel` of hazel (what
 `harvest` takes off a stool, carrying the cycle's grade; it was a `Crop`
 until thing-rows W5, and before that a `Provision`, which hung a freshness
 clock on a stick) — and so is brash and a log: every one extends the
-commons `/stuff/thing/firewood` kind and burns. Timber is a `Thing` of the
+commons `/stuff/thing/kind/firewood` kind and burns. Timber is a `Thing` of the
 bole's wood. The `timber-set` recipe
 (`category: wood, minGrade: poor`) matches any of them through the
 material's `wood` tag. It is a `carve` recipe by shape (one wood slot,

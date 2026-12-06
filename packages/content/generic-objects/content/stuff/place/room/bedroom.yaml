@@ -37,7 +37,7 @@ data:
   # studio, and a public holodeck door in a pub reads as scenery nobody
   # can explain. A circle is yours; its door is at your place.
   props:
-    - /stuff/thing/fixture/bed
+    - /stuff/thing/fixture/furniture/bed
     - /platform/thing/sandbox/wardrobe
   details:
     window:

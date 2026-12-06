@@ -98,7 +98,7 @@ export function FusionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
     /**
      * ⭐ The identity path a frozen pool of this material MINTS when it
      * solidifies — a `Casting`-shaped Thing. Water authors
-     * `/stuff/thing/ice-lump`. Authorable per row; empty means the default,
+     * `/stuff/thing/casting/ice-lump`. Authorable per row; empty means the default,
      * which {@link getCastTemplate} derives from the tags (D17).
      */
     public castTemplate: string = '';
@@ -115,14 +115,14 @@ export function FusionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
 
     /**
      * The identity path a frozen pool of this becomes: the authored row,
-     * else ⭐ `/stuff/thing/metal-casting` for a material tagged `metal` (a
+     * else ⭐ `/stuff/thing/casting/metal-casting` for a material tagged `metal` (a
      * metal lump can be tempered), else the composition-only
-     * `/stuff/thing/Casting` (a glass, wax or tallow lump keeps what is
+     * `/stuff/thing/casting/Casting` (a glass, wax or tallow lump keeps what is
      * dissolved in it and claims no temper).
      */
     public getCastTemplate(): string {
       if (this.castTemplate) return this.castTemplate;
-      return (this as unknown as FusionHost).hasTag('metal') ? '/stuff/thing/metal-casting' : '/stuff/thing/Casting';
+      return (this as unknown as FusionHost).hasTag('metal') ? '/stuff/thing/casting/metal-casting' : '/stuff/thing/casting/Casting';
     }
 
     /** ⭐ What this sets as against a conducting mould (ceramics S12). */

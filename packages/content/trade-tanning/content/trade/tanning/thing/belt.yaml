@@ -2,7 +2,7 @@
 # `from` it, each taking its own width, and its length is its wearer's
 # waist (a gnome's holds fewer pouches than an ogre's). It bears what its
 # leather bears. Room is said in words (`i`, beside what hangs from it).
-extends: /stuff/thing/belt
+extends: /stuff/thing/clothes/kind/belt
 data:
   shortDescription: leather belt
   keywords: [belt, leather, strap, "leather belt"]

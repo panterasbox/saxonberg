@@ -2,7 +2,7 @@
 # walk): the back room's copper boils and the laundress works her shift
 # after dark, and a room with no light reads pitch black. The infirmary
 # ward's lamp is the precedent.
-extends: /stuff/thing/lantern
+extends: /stuff/thing/kind/lantern
 data:
   shortDescription: sconce over the copper
   keywords: [sconce, lamp, light]

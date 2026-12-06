@@ -208,7 +208,7 @@ describe("Lamp — a small furnace with a light on it", () => {
  * the oil is gone, and the place stays dark until somebody fills it.
  *
  * Built from the commons storm lantern's own row (`/stuff/thing/fixture/
- * storm-lantern` over the `/stuff/thing/lantern` kind), read off the YAML.
+ * storm-lantern` over the `/stuff/thing/kind/lantern` kind), read off the YAML.
  */
 /** Somebody in the room — the fire tick runs only where a person is. */
 /** A body that can hold a command — who a lantern's verbs reach. */

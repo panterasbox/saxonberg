@@ -1,5 +1,6 @@
 # W4 · /stuff/thing: 37 move, 22 stay
 # old path: new path (37 entries). Generated at W0 from merged master; correct in place if a later census differs.
+# W4 correction (arm F): /stuff/thing/lead-pig, /stuff/thing/tin-bar stay (Ingot, not a casting); added 2 rows arm F placed in a family folder.
 "/stuff/thing/Campfire": "/stuff/thing/firebox/Campfire"
 "/stuff/thing/Casting": "/stuff/thing/casting/Casting"
 "/stuff/thing/Forge": "/stuff/thing/firebox/Forge"
@@ -21,8 +22,9 @@
 "/stuff/thing/glazed-ware": "/stuff/thing/kind/glazed-ware"
 "/stuff/thing/handwear": "/stuff/thing/clothes/kind/handwear"
 "/stuff/thing/headwear": "/stuff/thing/clothes/kind/headwear"
+"/stuff/thing/ice-block": "/stuff/thing/casting/ice-block"
+"/stuff/thing/ice-lump": "/stuff/thing/casting/ice-lump"
 "/stuff/thing/lantern": "/stuff/thing/kind/lantern"
-"/stuff/thing/lead-pig": "/stuff/thing/casting/lead-pig"
 "/stuff/thing/legwear": "/stuff/thing/clothes/kind/legwear"
 "/stuff/thing/long-coat": "/stuff/thing/clothes/kind/long-coat"
 "/stuff/thing/metal-casting": "/stuff/thing/casting/metal-casting"
@@ -33,7 +35,6 @@
 "/stuff/thing/seat": "/stuff/thing/kind/seat"
 "/stuff/thing/sledge": "/stuff/thing/kind/sledge"
 "/stuff/thing/stove": "/stuff/thing/firebox/stove"
-"/stuff/thing/tin-bar": "/stuff/thing/casting/tin-bar"
 "/stuff/thing/top": "/stuff/thing/clothes/kind/top"
 "/stuff/thing/vest": "/stuff/thing/clothes/kind/vest"
 "/stuff/thing/wand": "/stuff/thing/kind/wand"

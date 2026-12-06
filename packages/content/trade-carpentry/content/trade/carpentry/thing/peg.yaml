@@ -3,7 +3,7 @@
 # frame's bill names eight of them, and salvage gets few back (a peg
 # driven out is a peg split). Which is why somebody carves pegs for a
 # living.
-extends: /stuff/thing/riven-timber
+extends: /stuff/thing/kind/riven-timber
 data:
   shortDescription: oak peg
   keywords: [peg, pegs, pin, trenail, treenail]

@@ -5,7 +5,7 @@
 # Wieldable (claims a hand slot — you can `wield` and fight with it). A
 # short, light, plain blade: fast tempo, close range, a fair working grade.
 # A discrete Thing (chattel-stampable, never Stackable).
-extends: /stuff/thing/blade-weapon
+extends: /stuff/thing/kind/blade-weapon
 data:
   shortDescription: folding clasp knife
   keywords: [knife, clasp, tool, blade, pocketknife, folding]

@@ -142,7 +142,7 @@ beforeEach(async () => {
     if (path === HEAD) return part(IRON, ['pick-head', 'head'], 1.8) as never;
     if (path === HAFT) return part(ASH, ['pick-haft', 'haft'], 0.8) as never;
     if (path === '/stuff/thing/Scrap') return makeStuff(() => new Scrap()) as never;
-    if (path === '/stuff/thing/Casting') return makeStuff(() => new Casting()) as never;
+    if (path === '/stuff/thing/casting/Casting') return makeStuff(() => new Casting()) as never;
     throw new Error(`unexpected clone ${path}`);
   });
   for (const r of [

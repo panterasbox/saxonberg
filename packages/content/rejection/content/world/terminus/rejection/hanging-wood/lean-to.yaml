@@ -25,12 +25,12 @@ data:
       destination: /world/terminus/rejection/hanging-wood/ashery
       edgeMinutes: 1
   props:
-    - /stuff/thing/Hearth
+    - /stuff/thing/firebox/Hearth
     # ⭐ Two pots on the one hearth (potash D16): a strong lye and a weak one
     # boiled over the SAME fire is how an ash-burner learns what weak lye
     # costs in wood (AC 5).
-    - { template: /trade/potash/thing/iron-pot, as: pot-1, on: /stuff/thing/Hearth }
-    - { template: /trade/potash/thing/iron-pot, as: pot-2, on: /stuff/thing/Hearth }
+    - { template: /trade/potash/thing/iron-pot, as: pot-1, on: /stuff/thing/firebox/Hearth }
+    - { template: /trade/potash/thing/iron-pot, as: pot-2, on: /stuff/thing/firebox/Hearth }
     - /trade/chandlery/thing/hopper
     - /trade/potash/thing/rain-butt
     - /trade/potash/thing/test-egg

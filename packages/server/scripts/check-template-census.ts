@@ -213,7 +213,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
     // found live by its row path every time the hoist is worked.
     'bell',
     // ⭐ `castTemplate` (the cold-storage build) — what a frozen pool of a
-    // Material becomes (water → `/stuff/thing/ice-block`). Resolved live at
+    // Material becomes (water → `/stuff/thing/casting/ice-block`). Resolved live at
     // the solidify edge of `reconcileBulkPhase`, and a rowless one is a
     // freeze that empties the pool and mints nothing. Read here rather than
     // ignored, because the ref IS the behaviour.

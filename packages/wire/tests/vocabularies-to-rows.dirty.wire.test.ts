@@ -269,7 +269,7 @@ suite('smell and taste', () => {
 
     it('9. a lit hearth smells of its fuel, reaches next door, and goes out with the fire', async () => {
       const s = await open('fire', { startLocation: LOBBY, ...WIZARD });
-      await hand(s, '/stuff/thing/Hearth');
+      await hand(s, '/stuff/thing/firebox/Hearth');
       expect(await say(s, 'measure aroma me:i:hearth with gas')).not.toMatch(/smoke/);
       expectOk(await s.cmd('light me:i:hearth'));
       expect(await say(s, 'measure aroma me:i:hearth with gas')).toMatch(/smoke/);

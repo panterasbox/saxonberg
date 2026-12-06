@@ -1,6 +1,6 @@
 # The loft's lantern — the room's light: a lit fixture, so the loft needs
 # no authored ambient and no skylit-interior entry.
-extends: /stuff/thing/lantern
+extends: /stuff/thing/kind/lantern
 data:
   shortDescription: horn lantern
   keywords: [lantern, lamp, light, horn]

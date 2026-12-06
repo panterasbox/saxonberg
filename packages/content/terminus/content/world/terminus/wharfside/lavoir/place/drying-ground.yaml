@@ -15,4 +15,4 @@ data:
       media: [ground]
       edgeMinutes: 1
   props:
-    - { template: /stuff/thing/fixture/clothes-line, count: 3 }
+    - { template: /stuff/thing/fixture/fitting/clothes-line, count: 3 }

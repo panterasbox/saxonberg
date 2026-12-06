@@ -64,7 +64,7 @@ data:
     # reachability sweep, which left that claim being made about a row
     # nobody could warm their hands at. (Propped, not sold — see the
     # brazier's note in the goods yard.)
-    - /stuff/thing/stove
+    - /stuff/thing/firebox/stove
     # The ferry lies at the city side between crossings, and the bell that
     # calls her back from the far one hangs at the head of the steps.
     - /system/transport/thing/ferry
