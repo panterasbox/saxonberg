@@ -11,9 +11,10 @@
 #   - Article III, Influence (2026-12-05) — three kinds, each in its own
 #     chamber; labor and consumer influence never transfer; one voice in
 #     deliberation.
-#   - Article IV, The Legislature (2026-12-06) — three co-equal chambers; two
-#     of three; the Prime Minister's veto raises the bar to three; each
-#     chamber's method set by law with that chamber's assent.
+#   - Article IV, The Legislature (2026-12-06) — one body, three co-equal
+#     counts; two of three; the Prime Minister's veto raises the bar to three;
+#     each chamber's method set by law with its assent; each chamber alone
+#     chooses (and may remove) its Speaker.
 # Every other article is still in the drafting record, unreviewed.
 # Article I was deleted (see the draft).
 title: The Constitution of the Compact
@@ -69,8 +70,9 @@ articles:
     provisions:
       - id: IV.1
         text: >-
-          The legislature has three co-equal chambers: the Labor House, the
-          Capital House, and the Consumer House.
+          The legislature is the whole membership, deliberating as one body. It
+          votes in three co-equal chambers — the Labor House, the Capital House,
+          and the Consumer House — each counting its own kind of influence.
       - id: IV.2
         text: >-
           A bill becomes law when two of the three chambers pass it. A chamber
@@ -82,11 +84,15 @@ articles:
           third chamber also passes it.
       - id: IV.4
         text: >-
-          Each chamber decides by its members' influence, by a method the law
-          sets for it. No law changes a chamber's method unless that chamber
-          passes it. Each chamber chooses its own officers and makes its own
-          rules, but no rule of a chamber binds a member's vote.
+          Each chamber counts by a method the law sets for it. No law changes a
+          chamber's method unless that chamber passes it.
       - id: IV.5
+        text: >-
+          The legislature sets the rules of its floor as it passes a bill. Each
+          chamber alone chooses its Speaker and other officers, may remove
+          them, and sets the rules of its own business. No rule binds a
+          member's vote.
+      - id: IV.6
         text: >-
           The legislature states what the law requires and why; the executive
           decides how it is carried out.

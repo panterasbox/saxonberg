@@ -161,10 +161,29 @@
 
 ## Article IV — The Legislature — **FINAL (owner, 2026-12-06)**
 
-> The text is in the law pack (`constitution/IV.1`–`IV.5`), drafted fresh from
-> a five-point skeleton (the old seven sections were ~900 words). What it
+> The text is in the law pack (`constitution/IV.1`–`IV.6`), drafted fresh from
+> a five-point skeleton (the old seven sections were ~900 words), then
+> revised (owner, 2026-12-06) to say **one body, three counts**. What it
 > decided:
 >
+> - **IV.1 — one body, three counts.** The members deliberate together on one
+>   floor; the chambers are three counts of that body's vote, each of its own
+>   kind of influence. "Its members'" was wrong (membership is one body).
+> - **IV.5 — the floor versus a chamber's own business.** Floor rules are the
+>   whole body acting together, as it passes a bill; a chamber acts ALONE
+>   (only its own influence) on its Speaker, its officers and its own
+>   business. ⭐ **The Speaker is constitutional** as a separation-of-powers
+>   guard, not for familiarity: the executive runs the code that runs the
+>   floor, so a chamber with no officer of its own is presided over by
+>   whoever holds the pen. "May remove them" is the accountability (the US
+>   text is silent, hence the motion-to-vacate fights). Administration is
+>   human (draft Art. V §9), and a chamber's business is judgment. Cost to a
+>   small community: one election.
+> - Interests, caucuses, committees and private working are deliberately
+>   NOT here (the founders never named parties; committees grew under one
+>   sentence on rules); privacy belongs to Art. VII and law. The explanation
+>   of the novel model lives in the companion papers
+>   ([docs/compact/papers/](../papers/README.md)).
 > - **IV.2 "two of the three"** — an exact number, so an abstaining chamber
 >   cannot shrink the count and single-house rule is impossible; a chamber
 >   below quorum neither helps nor blocks. Two chambers out of quorum → nothing
