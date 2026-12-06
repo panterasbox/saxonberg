@@ -223,7 +223,7 @@ carries its `calendar` entries in its own record
 
 | kind | path | traits | what it is |
 |---|---|---|---|
-| `broadcast-log` | `/platform/broadcast-logs/<playerId>` | `filed: stream-record`, `secret`, `titled: title`, `dated: startedAt (real-ms)` | one per streamer: the current broadcast's chapters, marks, cuts and signals, else the last one's once closed (`rodney log --last`); read by exact path, by the streamer and by the clip tooling's `GET /api/stream/log` |
+| `broadcast-log` | `/home/<playerId>/broadcast-log` | `filed: stream-record`, `secret`, `titled: title`, `dated: startedAt (real-ms)` | one per streamer: the current broadcast's chapters, marks, cuts and signals, else the last one's once closed (`rodney log --last`); read by exact path, by the streamer and by the clip tooling's `GET /api/stream/log` |
 | `stream-arrival` | `/platform/stream-arrivals/<sha256 of provider:subject>` | `filed: stream-record`, `dated: at (real-ms)`; `streamAt` carries `index: streamAt` | a first-ever arrival, one per account identity, so a re-told arrival finds it by exact path; the month's goal is `findByKey('stream-arrival', 'streamAt', {min, max})` — a key range, never a stored counter |
 | `ticker-preset` | `/platform/ticker-presets/<name>` | `shipped: { dir: ticker-presets }` | `words` (required) and an optional `order` (where it stands in the list a refusal names) |
 | `alert-preset` | `/platform/alert-presets/<kind>` | `shipped: { dir: alert-presets }` | `brand`, `animation`, `seconds`, a `linked` form and an `unlinked` one (words as Liquid, a sound's media key, a burst's per-gift sound); validated by `lib/livestream/AlertPreset` |

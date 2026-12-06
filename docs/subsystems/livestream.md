@@ -39,7 +39,7 @@ clip tooling (`tools/clips`).
 | `RodneyApp` · `BroadcastDesk` · `OnAirSign` | `platform/idea/RodneyApp.ts`, `platform/thing/` | `RodneyApp = BroadcastRecordMixin(BroadcastMixin(App))`, row `/platform/idea/app/rodney`: the stream's one host, one instance per person who installed it, on their line ([exchange.md](./exchange.md)). It affords `rodney` + `program`; a desk you sit at (`peers`) only reaches an installed Rodney. The sign's light is derived. |
 | `BroadcastRecordMixin` | `lib/livestream/BroadcastRecord.ts`, on `RodneyApp` outside `BroadcastMixin` | The record a broadcast keeps: overrides the transitions to open, chapter and close the log; `markMoment`, `noteObs`, `getBroadcastLog`, `countForBroadcast`. `Mixins.BroadcastRecord`, `MixinApi.isBroadcastRecorder`. |
 | `BroadcastLog` · `SignalWatch` · `Crawl` · `AlertQueue` · `AlertPreset` | `lib/livestream/` (`@internal`, pure — time is a parameter) | The log's entries and windows; a rate against its running rate; the crawl's order and aging; the alert hold and burst; one alert kind's row, validated. |
-| `broadcast-log` · `stream-arrival` · `ticker-preset` · `alert-preset` | kind declarations | The log (`/platform/broadcast-logs/<playerId>`) and a first-ever arrival (`/platform/stream-arrivals/<sha256>`) are runtime-written through `DocumentApi.saveStreamRecord` (filing transport `stream-record`); presets are platform-pack rows ([document-store.md](./document-store.md)). |
+| `broadcast-log` · `stream-arrival` · `ticker-preset` · `alert-preset` | kind declarations | The log (`/home/<playerId>/broadcast-log`) and a first-ever arrival (`/platform/stream-arrivals/<sha256>`) are runtime-written through `DocumentApi.saveStreamRecord` (filing transport `stream-record`); presets are platform-pack rows ([document-store.md](./document-store.md)). |
 | `Events.StreamShowChanged` · `Events.StreamAlert` | `lib/events.ts` | `{ playerId, show }` on every change; `{ playerId, alert }` — one worded alert for one streamer, emitted by `StreamLogic` alone. |
 | `Events.CourtVerdict` | `lib/events.ts` | The court's verdict line — emitted only by `CourtLogic`; Court Day and the polls are told locally, through the host's re-published show (§ The court and polls on the overlay). |
 | `BroadcastFeed` | `backend/BroadcastFeed.ts` | Routes each streamer's show and alerts to the sockets opened with THEIR token; adds the world facts and the goal metrics; remembers control sockets. |
@@ -248,7 +248,7 @@ streamer's own login when they have stepped up (see
 
 ## The broadcast log — what a show records
 
-⭐ **One document per streamer** (broadcast D1): `/platform/broadcast-logs/<playerId>`
+⭐ **One document per streamer** (broadcast D1): `/home/<playerId>/broadcast-log`
 (kind `broadcast-log`, `filed: stream-record`, `secret`), opened by
 `rodney start` from offline — replacing the last one — and closed by
 `goOffline` (the end of `rodney end`'s outro, or `rodney off`). `rodney log`
@@ -258,7 +258,14 @@ clip tooling runs the next day. The app holds the log only transiently
 (`BroadcastRecordMixin`) and files every change through
 `StreamApi.fileBroadcastLog`, which writes through
 `DocumentApi.saveStreamRecord`; after a restart the open log is read back by
-exact path on first use.
+exact path on first use. ⭐ **In the streamer's home** (D59): a home is
+its member's alone (privacy-holes), so the read gate admits the streamer —
+`rodney log` and the app's read-back in their own frames — and the clip
+tooling's `GET /api/stream/log`, which resolves the control token as the
+`auth` system; nobody else reads it by any route, `eval` included. ⚠ A
+signal raised in someone else's frame (a reaction) before the streamer's
+first act after a restart is refused the read-back and skipped with a
+warning — the log reopens on the streamer's next act.
 
 `BroadcastRecordMixin` is composed on `RodneyApp` beside `BroadcastMixin`
 and **overrides its transitions**, each calling `super` and then recording:

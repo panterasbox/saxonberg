@@ -605,7 +605,7 @@ export class StreamApi {
 
   /**
    * File `playerId`'s broadcast log (broadcast D1) at
-   * `/platform/broadcast-logs/<playerId>` — the current broadcast's,
+   * `/home/<playerId>/broadcast-log` — the current broadcast's,
    * replacing the last. Only the streamer's own Rodney files it.
    */
   @CallSecurity(FromTheRecorderItself)

@@ -466,7 +466,7 @@ export class StreamLogic extends ApiLogic {
   @CallSecurity(StreamApiCallers)
   public async broadcastLog(playerId: string): Promise<BroadcastLog | null> {
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(playerId)) return null;
-    const doc = await DocumentApi.read(`${BROADCAST_LOGS_BRANCH}/${playerId}`);
+    const doc = await DocumentApi.read(`/home/${playerId}/${BROADCAST_LOG_LEAF}`);
     if (!doc || doc.getKind() !== 'broadcast-log') return null;
     return BroadcastLog.fromData(doc.getData());
   }
@@ -1226,8 +1226,8 @@ const GENERIC_REASON = 'generic';
 /** Where the platform pack installs the panel rows. */
 const LOWER_THIRD_PREFIX = '/platform/lower-third-panels/';
 const LOWER_THIRD_KIND = 'lower-third-panel';
-/** Where each streamer's broadcast log lives (broadcast D1). */
-const BROADCAST_LOGS_BRANCH = '/platform/broadcast-logs';
+/** Each streamer's broadcast log, filed in their own home (broadcast D1, D59). */
+const BROADCAST_LOG_LEAF = 'broadcast-log';
 
 const STREAM_ARRIVALS_BRANCH = '/platform/stream-arrivals';
 const STREAM_ARRIVAL_KIND = 'stream-arrival';

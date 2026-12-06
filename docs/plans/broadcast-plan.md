@@ -903,6 +903,18 @@ This closes the open P2 row of the Host placement table above. No guard re-narro
   on the small app, not the Avatar), closing the gap that had hidden the race in drives 1–5. The server is right — a
   second overlay's first and only frame carries the goal (`BroadcastFeed.test.ts` D58) — and a browser overlay
   cannot lose a frame this way. Fixed in both `TokenSocket` classes (dirty drive and broadcast-ready); drive7: 22/22, all 18 steps green.
+- **D59 — the readers gate (master merge of privacy-holes !792, 2026-12-06): the log moves into the streamer's home.**
+  Every document read now asks `AccessApi.mayRead`; `/platform/**` is public by default and a home is its member's
+  alone. At `/platform/broadcast-logs/<playerId>` the log was `secret` (never listed) but readable by exact path by
+  anyone — `eval` included — against the requirements' *never public*. It now files at **`/home/<playerId>/broadcast-log`**
+  (`STREAM_RECORD_KINDS` carries each kind's path and owner): the gate admits the streamer (`rodney log`, the app's
+  read-back in their own frame) and the clip route, which resolves the control token as the `auth` system — the
+  token is the streamer's credential, *through them*. No elevation was added (`lint:world-reads` stays 12). ⚠ A
+  signal raised in someone else's frame (a reaction flush) before the streamer's first act after a restart is refused
+  the read-back and skipped with a warning (`markSignal`'s catch); the log reopens on the streamer's next act.
+  Unchanged, each passing as public by design: `goalMetrics`' `findByKey` and `noteArrival`'s exact reads of
+  `stream-arrival` (the realm's count; the key is a sha256), the stream-token reads in `resolveToken`/`revokeToken`
+  (possession of an unguessable hash, like an edition), and the shipped ticker/alert preset, reason and panel rows.
 
 **P answers not above.** P4: `MixinApi` narrowing and typed `getHost()`, no `?.()`. P5: unchanged — the mixins
 decide. P7: a body's app is read off its own hosted list; `onAirHosts` walks `SocialApi.online()` as today.

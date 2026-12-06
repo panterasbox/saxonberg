@@ -28,7 +28,8 @@ import { AccessApi } from '../../../api/access';
 import { StreamApi } from '../../../api/stream';
 import { SecurityError } from '../../security/errors';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
-import { makeStuff } from '../../security/__tests__/test-setup';
+import { makeStuff, stampIdentityPathForTest } from '../../security/__tests__/test-setup';
+import { ExecutionContextApi } from '../../../api/execution-context';
 import { findDocuments } from '../../document/__tests__/document-query';
 
 let playerId = 'p-test';
@@ -54,17 +55,26 @@ const T0 = Date.UTC(2026, 11, 5, 3, 2); // 19:02 in Los Angeles
 let store: Map<string, Record<string, unknown>>;
 
 function stored(): Record<string, unknown> | undefined {
-  return [...store.values()].find((d) => d.path === `/platform/broadcast-logs/${playerId}`);
+  return [...store.values()].find((d) => d.path === `/home/${playerId}/broadcast-log`);
 }
 
 /** Let the queued writes land. */
 /** A fresh person running a fresh Rodney — the same player, as after a restart. */
 function freshRodney(): RodneyApp {
   const person = makeStuff(() => new TestPerson());
+  stampIdentityPathForTest(person, `/platform/agent/Avatar/${playerId}`);
   vi.spyOn(person, 'pushClientStateUpdate').mockImplementation(() => {});
   const app = makeStuff(() => new RodneyApp());
   person.hostApp(app);
   return app;
+}
+
+/**
+ * Run `fn` as the app's own person — the log is filed in their home, which
+ * the read gate opens to them alone (broadcast D59).
+ */
+function asStreamer<T>(app: RodneyApp, fn: () => Promise<T>): Promise<T> {
+  return ExecutionContextApi.runRoot(null, 'test', fn, { acting: { actor: app.getHost() } });
 }
 
 async function settle(): Promise<void> {
@@ -227,13 +237,15 @@ describe('BroadcastRecordMixin', () => {
     await settle();
     expect(await s.markMoment('mark', null)).toEqual({ ok: false, reason: 'not-on-air' });
     const fresh = freshRodney();
-    const read = await fresh.getBroadcastLog();
+    // ⭐ Nobody but the streamer reads it (D59): no one acting is refused.
+    await expect(fresh.getBroadcastLog()).rejects.toThrow(/document-read-denied/);
+    const read = await asStreamer(fresh, () => fresh.getBroadcastLog());
     expect(read?.isOpen()).toBe(false);
     expect(read?.getEndedAt()).toBe(T0 + 120_000);
     at(500_000);
     fresh.startStream(null);
     await settle();
-    expect((await fresh.getBroadcastLog())?.getStartedAt()).toBe(T0 + 500_000);
+    expect((await asStreamer(fresh, () => fresh.getBroadcastLog()))?.getStartedAt()).toBe(T0 + 500_000);
   });
 
   it('reads the open log back after a restart and keeps marking into it', async () => {
@@ -242,7 +254,7 @@ describe('BroadcastRecordMixin', () => {
     const restored = freshRodney();
     restored.streamPhase = 'live';
     at(30_000);
-    const answer = await restored.markMoment('mark', 'after');
+    const answer = await asStreamer(restored, () => restored.markMoment('mark', 'after'));
     expect(answer.ok).toBe(true);
     const log = BroadcastLog.fromData(stored()!.data as Record<string, unknown>);
     expect(log.getEntries().map((e) => e.label)).toEqual(['Starting Soon', 'after']);

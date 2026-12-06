@@ -577,10 +577,10 @@ export class DocumentApi {
 
   /**
    * ⚠⚠ Write a stream record (broadcast D1, D7) — a streamer's broadcast
-   * log at `/platform/broadcast-logs/<playerId>`, or a first-ever arrival at
+   * log at `/home/<playerId>/broadcast-log`, or a first-ever arrival at
    * `/platform/stream-arrivals/<sha256>`. An ownership bypass, narrow by
    * construction: gated to `StreamLogic`, the kind pinned to the two, the
-   * path pinned to the kind's branch and key shape. Find-or-creates.
+   * path pinned to the kind's own shape and key. Find-or-creates.
    */
   @CallSecurity(STREAM_TOKEN_TRANSPORT_CALLERS)
   static saveStreamRecord(

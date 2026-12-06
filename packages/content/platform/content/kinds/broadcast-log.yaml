@@ -1,10 +1,12 @@
 # The broadcast log (broadcast D1, D2) — one per streamer at
-# `/platform/broadcast-logs/<playerId>`: the current broadcast's chapters,
+# `/home/<playerId>/broadcast-log`: the current broadcast's chapters,
 # marks, cuts and signals, else the last one's once it closed (`rodney log
 # --last`). An entry stores the instant (`at`, epoch ms) and how far into
 # the OBS recording that instant was (`rec`, or null); stream time and the
 # windows derive from the log's anchors and its stored `window`. The
-# streamer's alone: secret, read by exact path, written only by StreamLogic.
+# streamer's alone: filed in their home, which the read gate opens to them
+# alone (broadcast D59); secret, read by exact path, written only by
+# StreamLogic.
 title: Broadcast log
 traits:
   filed: stream-record

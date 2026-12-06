@@ -64,7 +64,7 @@ describe('the stream-record transport', () => {
   });
 
   for (const [kind, path, data] of [
-    ['broadcast-log', '/platform/broadcast-logs/p1', LOG],
+    ['broadcast-log', '/home/p1/broadcast-log', LOG],
     ['stream-arrival', `/platform/stream-arrivals/${HASH}`, { at: 1 }],
   ] as const) {
     it(`the plain save refuses a ${kind}, naming the transport`, async () => {

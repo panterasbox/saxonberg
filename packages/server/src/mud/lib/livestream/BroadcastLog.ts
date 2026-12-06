@@ -2,7 +2,7 @@
  * BroadcastLog — what a broadcast's log IS (broadcast D1, D2): the
  * chapters, marks, cuts and signals of one broadcast, read off and
  * written back as the data of the streamer's `broadcast-log` document at
- * `/platform/broadcast-logs/<playerId>`.
+ * `/home/<playerId>/broadcast-log`.
  *
  * ⭐ **Times derive from anchors (D2).** An entry stores only the instant
  * (`at`, epoch ms) and how far into the OBS recording that instant was
