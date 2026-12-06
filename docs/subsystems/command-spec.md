@@ -1771,7 +1771,7 @@ category: author
 description: "Manage your player character settings"
 subcommands:                 # ⭐ one controller per subcommand (D9; controller-liquidity W7a)
   name:
-    controller: /platform/idea/cmd/author/PlayerNameController
+    controller: /platform/idea/cmd/author/player/PlayerNameController
     description: "Set your character name"
     args:
       - name: name
@@ -1781,14 +1781,14 @@ subcommands:                 # ⭐ one controller per subcommand (D9; controller
         type: string
         required: false
   pronouns:
-    controller: /platform/idea/cmd/author/PlayerPronounsController
+    controller: /platform/idea/cmd/author/player/PlayerPronounsController
     description: "Set your pronouns"
     args:
       - name: pronouns
         type: string
         required: true
   show:
-    controller: /platform/idea/cmd/author/PlayerShowController
+    controller: /platform/idea/cmd/author/player/PlayerShowController
     description: "Show your current player settings"
 ```
 

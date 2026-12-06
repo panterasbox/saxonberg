@@ -367,7 +367,7 @@ export class CompactApi {
   @CallSecurity(
     SecurityPolicies.AnyOf(
       SecurityPolicies.FromModule(
-        "/platform/idea/cmd/author/PlayerCompactController"
+        "/platform/idea/cmd/author/player/PlayerCompactController"
       ),
       SecurityPolicies.FromModule("/platform/idea/cmd/charactergen/PlayController")
     )

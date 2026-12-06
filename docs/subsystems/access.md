@@ -278,7 +278,7 @@ entry path AND that path enforces who is authorized.
 Adoption sites:
 
 - `AccessApi.setWizardMembership(playerId, makeWizard)` → gated by
-  `FromModule` on `/platform/idea/cmd/author/WizardGrantController` and
+  `FromModule` on `/platform/idea/cmd/author/wizard/WizardGrantController` and
   `…/WizardRevokeController` (string-keyed; named exactly, never their
   base with `includeSubclasses`). Those two (the `wizard grant/revoke`
   verb) are the sole legitimate callers; the verb's

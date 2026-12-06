@@ -71,28 +71,28 @@ options:
     description: "resolve: write the database row back to the pack file"
 subcommands:
   status:
-    controller: /platform/idea/cmd/author/PackStatusController
+    controller: /platform/idea/cmd/author/pack/PackStatusController
     description: "Every pack's install state, conflicts, and pins"
     args:
       - name: packId
         type: string
         required: false
   install:
-    controller: /platform/idea/cmd/author/PackInstallController
+    controller: /platform/idea/cmd/author/pack/PackInstallController
     description: "Preview a pack's change set (--dry-run only; boot installs)"
     args:
       - name: packId
         type: string
         required: true
   sync:
-    controller: /platform/idea/cmd/author/PackSyncController
+    controller: /platform/idea/cmd/author/pack/PackSyncController
     description: "Reconcile one pack now and re-hydrate live instances"
     args:
       - name: packId
         type: string
         required: false
   staff:
-    controller: /platform/idea/cmd/author/PackStaffController
+    controller: /platform/idea/cmd/author/pack/PackStaffController
     description: "Add a maintainer to a pack — the person named, or you"
     args:
       - name: packId
@@ -104,14 +104,14 @@ subcommands:
         scope: ["~peers", "~contacts"]
         requires: class:Agent
   provision:
-    controller: /platform/idea/cmd/author/PackProvisionController
+    controller: /platform/idea/cmd/author/pack/PackProvisionController
     description: "The pack's maintainers, groups and titles as held now"
     args:
       - name: packId
         type: string
         required: true
   diff:
-    controller: /platform/idea/cmd/author/PackDiffController
+    controller: /platform/idea/cmd/author/pack/PackDiffController
     description: "The three bodies of a conflicted row (or every conflict)"
     args:
       - name: packId
@@ -122,7 +122,7 @@ subcommands:
         required: false
         greedy: true
   resolve:
-    controller: /platform/idea/cmd/author/PackResolveController
+    controller: /platform/idea/cmd/author/pack/PackResolveController
     description: "Settle a conflict: --take-pack | --keep --pin | --export"
     args:
       - name: packId
@@ -133,7 +133,7 @@ subcommands:
         required: true
         greedy: true
   pin:
-    controller: /platform/idea/cmd/author/PackPinController
+    controller: /platform/idea/cmd/author/pack/PackPinController
     description: "Claim a row: skipped by every reconcile until unpinned"
     args:
       - name: packId
@@ -144,7 +144,7 @@ subcommands:
         required: true
         greedy: true
   unpin:
-    controller: /platform/idea/cmd/author/PackUnpinController
+    controller: /platform/idea/cmd/author/pack/PackUnpinController
     description: "Release a pin; the next reconcile compares the row again"
     args:
       - name: packId
