@@ -113,7 +113,7 @@ const LANE = '/world/testbed/place/lane';
 const MARKET = '/world/testbed/place/market';
 const COTTAGE = '/world/testbed/place/cottage';
 const CLINIC = '/world/testbed/place/clinic';
-const COTTAGE_CONVERTER = '/world/testbed/thing/cottage-converter';
+const COTTAGE_CONVERTER = '/world/testbed/thing/mana-converter/cottage-converter';
 
 // ── what is staged ──────────────────────────────────────────────────────────
 const INTERTIE = '/world/terminus/goods-yards/thing/intertie';

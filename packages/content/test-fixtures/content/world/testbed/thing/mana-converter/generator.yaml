@@ -1,7 +1,7 @@
 # The clinic's generator — a mana converter kept as the clinic's backup
 # (power-utility W5, S11), fed enough to make its whole rating.
 # ⚠ TEST-ONLY.
-extends: /world/testbed/thing/converter
+extends: /world/testbed/thing/mana-converter/converter
 data:
   shortDescription: generator
   keywords: [generator, converter, backup]

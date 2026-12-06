@@ -836,24 +836,24 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
       extent: "/world/testbed/cottage",
       owner: { kind: "group", name: "testbed" },
       powerBand: "domestic",
-      powerSource: "/world/testbed/thing/cottage-converter",
+      powerSource: "/world/testbed/thing/mana-converter/cottage-converter",
     });
     seedParcel({
       extent: "/world/testbed/clinic",
       owner: { kind: "group", name: "testbed" },
       powerBand: "commercial",
       feeder: "testbed-line:lane",
-      powerSource: "/world/testbed/thing/generator",
+      powerSource: "/world/testbed/thing/mana-converter/generator",
     });
     await boot();
     // Alone: the source is the whole supply, and the claim is the premises.
     const cottage = ParcelApi.powerOf("/world/testbed/cottage/kitchen");
-    expect(cottage.source).toBe("/world/testbed/thing/cottage-converter");
+    expect(cottage.source).toBe("/world/testbed/thing/mana-converter/cottage-converter");
     expect(cottage.feeder).toBe("");
     expect(cottage.premises).toBe("/world/testbed/cottage");
     // Beside a feeder: a backup.
     const clinic = ParcelApi.powerOf("/world/testbed/clinic");
-    expect(clinic.source).toBe("/world/testbed/thing/generator");
+    expect(clinic.source).toBe("/world/testbed/thing/mana-converter/generator");
     expect(clinic.feeder).toBe("testbed-line:lane");
     const record = ParcelApi.coveringParcelOfSync("/world/testbed/clinic")!;
     expect(() => record.setPowerSource("generator")).toThrow(/absolute template path/);

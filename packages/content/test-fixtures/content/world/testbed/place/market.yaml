@@ -22,4 +22,4 @@ data:
   props:
     - /world/testbed/thing/market-stall
     - /world/testbed/thing/lamp
-    - /world/testbed/thing/converter
+    - /world/testbed/thing/mana-converter/converter

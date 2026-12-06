@@ -19,7 +19,7 @@ data:
   props:
     - /world/testbed/thing/ladder
     # ⭐ The wolf's cover (organism-sleep W5) — test-only.
-    - /world/testbed/thing/bracken
+    - /world/testbed/thing/furniture/bracken
   # ⭐ The organism-sleep drive's sleepers (W5): a wolf and a frog, and
   # three people with no seat — one with a night routine, one with
   # nothing, one on a watch — test-only.

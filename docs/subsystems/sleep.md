@@ -418,7 +418,7 @@ rolled, not fixed in place, restQuality 1.4, warmth 7. The **nightshirt**
 (`/stuff/thing/clothes/nightshirt`): loose linen, an inner layer. Both are
 sold at the general store beside the bed (12 and 6). The shipped bed, the
 dorm bed and the infirmary cot gain `warmth: 12` (a sleeper at 0.5 clo shivers below ~300 K of air, so a quilt must carry a ~15 °C room; 5 left a 21 °C room a cold night, found by the finalize drive). The testbed hall has a bed
-(`/world/testbed/thing/bed`), and `testharness soil <thing> <kind>
+(`/world/testbed/thing/furniture/bed`), and `testharness soil <thing> <kind>
 <amount>` stages a soiled one.
 
 ## Deferred and open
