@@ -594,6 +594,10 @@ walk over a body's home moves; the census is the four overridden transitions (`B
   a wire world, and the reaction signal (step 6) could not fire. The guard is now `SecurityApi.isTestRunner()` (the
   documented "a runner is here" check); unit tests are unchanged.
 
+- **D44 — (drive 3) the name's ask is kept IN FLIGHT.** D41 kept the settled answer, but a gift burst's notices land
+  concurrently, so each asked before the first answer came back and the repeat rule still dropped five of eight
+  (count 3 on the wire). `nameAdmitted` keeps the promise; a failed ask is forgotten so the next event asks again.
+
 ## Host placement
 
 | item | host | what it claims of the other hosts | yes-share |
