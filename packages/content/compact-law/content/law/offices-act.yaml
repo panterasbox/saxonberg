@@ -62,6 +62,7 @@ articles:
           No rule but this Act's asks whether a person is the founder.
           Authority goes through offices.
         enforcement: wall
+        state: "uncodified in one place — CompactApi.inJuryPool asks for the founder; the Court Act makes the jury pool a matter of tenure"
         deliberation: [owner, 2026-12-02 — offices, not the founder (governance.md)]
   - id: S
     title: Schedule — the offices and their pens

@@ -22,10 +22,11 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          The jury pool is the body that decides cases. Until the law provides
-          another, it is the founder alone.
-        cites: [constitution/V.3, constitution/V.8]
-        deliberation: [CompactApi.inJuryPool — the founding pool of one]
+          The jury pool is every member whose tenure is at least the jury
+          tenure in the Schedule.
+        cites: [constitution/I.2, constitution/V.3]
+        state: "uncodified — CompactApi.inJuryPool asks whether the person is the founder, not their tenure"
+        deliberation: [owner, 2026-12-06 — "it has nothing to do with being a founder, it has to do with tenure"; courts-slate § Who judges (the tenure threshold)]
       - id: "1.2"
         text: >-
           A case is one question about one act: whether a hold should stand,
@@ -130,3 +131,10 @@ articles:
           decision are shown only on the overlay of a host in the jury pool.
         enforcement: wall
         deliberation: [Events.CourtVerdict; courtDay; P17, D25]
+  - id: S
+    title: Schedule
+    provisions:
+      - id: S.1
+        text: "The jury tenure: {court.juryTenure}."
+        parameter: { key: court.juryTenure, value: "set so that only the founder qualifies (owner, 2026-12-06)" }
+        state: "uncodified — no such setting yet; tenure accrues only once the record survives the nightly wipe (data-and-backups-slate)"
