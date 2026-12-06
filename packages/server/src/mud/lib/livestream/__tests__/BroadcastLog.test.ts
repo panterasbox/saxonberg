@@ -95,6 +95,18 @@ describe('BroadcastLog', () => {
     expect(back.getTally()).toEqual({ players: 1, follows: 0, subs: 5 });
   });
 
+  it('anchors only the chapters with no recording time that fell inside the recording (D39)', () => {
+    const log = BroadcastLog.open({ title: 't', at: T0, rec: null, window: WINDOW, chapter: 'Starting Soon' });
+    log.addMark('mark', T0 + 1_000, null, null);
+    log.addChapter(T0 + 2_000, null, 'the week');
+    log.addChapter(T0 + 3_000, 9_000, 'glass');
+    // The recording started after the opening chapter, before the second.
+    expect(log.anchorChapters(T0 + 500)).toBe(1);
+    expect(log.getEntries().map((e) => e.rec)).toEqual([null, null, 1_500, 9_000]);
+    expect(log.anchorChapters(T0 - 1_000)).toBe(1);
+    expect(log.getEntries()[0]?.rec).toBe(1_000);
+  });
+
   it('throws naming the field on malformed data', () => {
     expect(() => BroadcastLog.fromData({ title: 't', startedAt: -1 })).toThrow(/startedAt/);
     expect(() => BroadcastLog.fromData({ title: 't', startedAt: 1, window: { backMs: 1 } })).toThrow(/window/);

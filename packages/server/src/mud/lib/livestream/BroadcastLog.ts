@@ -229,6 +229,26 @@ export class BroadcastLog {
     this.data.streamEpoch = epoch;
   }
 
+  /**
+   * Give a recording time to every chapter that has none and fell inside
+   * the recording that started at `recordStart` (epoch ms, `receivedAt −
+   * recordMs` from a fresh report) — the opening chapter is recorded at
+   * `rodney start`, often before Rodney's first report has named the
+   * recording. Marks and cuts keep what they were told at the press (a
+   * mark's reply already said it had no recording time). Answers how many
+   * chapters took one.
+   */
+  public anchorChapters(recordStart: number): number {
+    if (!isTime(recordStart)) throw new Error('BroadcastLog.anchorChapters: not a time');
+    let anchored = 0;
+    this.data.entries = this.data.entries.map((e) => {
+      if (e.kind !== 'chapter' || e.rec !== null || e.at < recordStart) return e;
+      anchored++;
+      return { ...e, rec: e.at - recordStart };
+    });
+    return anchored;
+  }
+
   /** Ms into the stream at `at`, never below zero. */
   public streamTime(at: number): number {
     return Math.max(0, at - (this.data.streamEpoch ?? this.data.startedAt));

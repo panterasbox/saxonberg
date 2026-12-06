@@ -261,7 +261,8 @@ export function BroadcastRecordMixin<
     /**
      * Rodney's OBS report (D3, the overlay socket's `obs-status`): kept as
      * the anchors. OBS's own stream start becomes the log's stream epoch
-     * the first time a report names it.
+     * the first time a report names it, and a chapter recorded before the
+     * recording was reported takes its recording time from it (D39).
      */
     public noteObs(status: ObsStatus): void {
       const at = Date.now();
@@ -274,7 +275,9 @@ export function BroadcastRecordMixin<
           streamMs: typeof status.streamMs === 'number' && status.streamMs >= 0 ? status.streamMs : null,
         },
       };
-      if (this.adoptStreamEpoch(at)) this.fileQuietly();
+      const epoch = this.adoptStreamEpoch(at);
+      const anchored = this.anchorChapters(at);
+      if (epoch || anchored) this.fileQuietly();
     }
 
     /**
@@ -361,6 +364,14 @@ export function BroadcastRecordMixin<
       if (!obs || at - obs.at > OBS_FRESH_MS || !obs.status.streaming || obs.status.streamMs === null) return false;
       log.setStreamEpoch(Math.max(0, obs.at - obs.status.streamMs));
       return true;
+    }
+
+    /** Give the chapters recorded before the recording was reported their recording time (D39); true when any took one. */
+    private anchorChapters(at: number): boolean {
+      const log = this.recordLog;
+      const obs = this.recordObs;
+      if (!log || !log.isOpen() || !obs || this.obsAt(at) !== 'recording' || obs.status.recordMs === null) return false;
+      return log.anchorChapters(Math.max(0, obs.at - obs.status.recordMs)) > 0;
     }
 
     /**

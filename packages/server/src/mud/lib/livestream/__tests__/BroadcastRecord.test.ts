@@ -248,6 +248,29 @@ describe('BroadcastRecordMixin', () => {
     expect(answer.ok && answer.facts?.at).toBe('0:00:50');
   });
 
+  it('⭐ the opening chapter takes its recording time from the first report (D39); a mark keeps what it was told', async () => {
+    s.startStream(null);
+    at(2_000);
+    const bare = await s.markMoment('mark', null);
+    expect(bare.ok && bare.facts?.rec).toBeNull();
+    at(5_000);
+    // The recording started 3:25 before the report: 3:20 before the log opened.
+    s.noteObs({ recording: true, recordMs: 205_000, streaming: true, streamMs: 270_000 });
+    await settle();
+    const entries = BroadcastLog.fromData(stored()!.data as Record<string, unknown>).getEntries();
+    expect(entries[0]).toMatchObject({ kind: 'chapter', label: 'Starting Soon', rec: 200_000 });
+    expect(entries[1]).toMatchObject({ kind: 'mark', rec: null });
+  });
+
+  it('⚠ a report that is not recording anchors nothing', async () => {
+    s.startStream(null);
+    at(5_000);
+    s.noteObs({ recording: false, recordMs: null, streaming: true, streamMs: 270_000 });
+    await settle();
+    const entries = BroadcastLog.fromData(stored()!.data as Record<string, unknown>).getEntries();
+    expect(entries[0]?.rec).toBeNull();
+  });
+
   it('counts this broadcast in the show', () => {
     expect(s.show().tally).toBeUndefined();
     s.startStream(null);
