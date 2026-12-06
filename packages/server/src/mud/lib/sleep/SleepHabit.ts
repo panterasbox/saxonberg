@@ -40,7 +40,7 @@ export interface SleepDials {
   exhaustedPct: number;
 }
 
-/** The shipped values of {@link SleepDials} (platform `settings/body.yaml`). */
+/** The shipped values of {@link SleepDials} (platform `settings/body/body.yaml`). */
 export const SHIPPED_SLEEP_DIALS: SleepDials = {
   drainPctPerH: 3.704,
   refillPctPerH: 12.5,

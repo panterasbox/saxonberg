@@ -60,7 +60,7 @@ function shipped(templatePath: string): boolean {
  */
 function skyNoonLux(): number {
   const doc = YAML.parse(
-    readFileSync(join(CONTENT, 'platform', 'content', 'settings', 'light.yaml'), 'utf8'),
+    readFileSync(join(CONTENT, 'platform', 'content', 'settings', 'world', 'light.yaml'), 'utf8'),
   ) as { settings: Array<{ key: string; value: string }> };
   const row = doc.settings.find((s) => s.key === 'light.sky.noonLux');
   expect(row, 'light.sky.noonLux').toBeDefined();

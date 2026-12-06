@@ -48,7 +48,7 @@ Protocols (kernel, `lib/spatial/`): **`Tieable`** (`tieTo(by, load, knot)` /
 | `dip <rope> in <tar tub>` | the kernel `dip` | `GlazeTub` lays a pitch coat |
 | `analyze lay <rope>` | the kernel `analyze` | `LayReading` |
 
-## The numbers (grain — dials in `settings/cordage.yaml`)
+## The numbers (grain — dials in `settings/economy/cordage.yaml`)
 
 - **Mass**: `ρ · 0.6 · π(d/2)² · length`, × 1.15 tarred; rows author none.
 - **Strength**: `toughness × cordage.tenacityMPaPerToughness (25)` MPa ×

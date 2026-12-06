@@ -13,7 +13,7 @@
  *
  * So: authored DRY, as granite and slate are, all five well under
  * `electricity.pool.minConductivity` (0.005, seeded in
- * `content/settings/electricity.yaml`). Wet-ground conduction keeps riding
+ * `content/settings/body/electricity.yaml`). Wet-ground conduction keeps riding
  * the PUDDLE in the floor's surface slot, exactly as it does today. Only a
  * metal floor would conduct, and none ships.
  *

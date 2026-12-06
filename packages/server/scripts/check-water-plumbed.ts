@@ -75,7 +75,7 @@ const PRELAID = /^\/stuff\/thing\/fixture\/[a-z0-9-]+-run$/;
 
 /** The shipped default word, read from the platform pack's settings. */
 function defaultRunWord(): string | null {
-  const f = join(CONTENT, 'platform/content/settings/water.yaml');
+  const f = join(CONTENT, 'platform/content/settings/world/water.yaml');
   if (!existsSync(f)) return null;
   const doc = YAML.parse(readFileSync(f, 'utf8')) as { settings?: { key?: string; value?: unknown }[] };
   const row = (doc?.settings ?? []).find((r) => r?.key === 'plumbing.defaultRun');

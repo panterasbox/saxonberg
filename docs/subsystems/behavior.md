@@ -338,7 +338,7 @@ would be the arbiter leaking into the fiction.
 
 ### Cost, and what an operator turns
 
-Three dials in `settings/behavior.yaml`: `behavior.beatMs` (20 s, watched),
+Three dials in `settings/platform/behavior.yaml`: `behavior.beatMs` (20 s, watched),
 `behavior.beatNightlyMs` (120 s, unwatched) and `behavior.beatMinGapMs`
 (3 s, the early-wake debounce). ⭐ When nobody is watching, **only candidates
 whose brain declares `presenceGated = false` are consulted at all**, and an

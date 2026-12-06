@@ -24,7 +24,7 @@ const FILTER = '/trade/ceramics/thing/water-filter';
 describe('the water filter', () => {
   const filter = data(join(pack, 'content/trade/ceramics/thing/water-filter.yaml'));
   const body = data(join(pack, 'content/trade/ceramics/idea/material/filter-stoneware.yaml'));
-  const faces = parse(readFileSync(join(content, 'platform/content/settings/faces.yaml'), 'utf8')) as {
+  const faces = parse(readFileSync(join(content, 'platform/content/settings/economy/faces.yaml'), 'utf8')) as {
     settings: Array<{ key: string; value: string }>;
   };
   const holdsBelow = Number(faces.settings.find((s) => s.key === 'faces.holdsWaterBelow')!.value);

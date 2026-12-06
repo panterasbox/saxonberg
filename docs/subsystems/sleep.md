@@ -323,7 +323,7 @@ shirt stays clean.
 ## A dropped connection
 
 A drop is held for `connection.dropGraceMs` (seeded in
-`settings/connection.yaml`; two real hours, the length of a livestream; a
+`settings/platform/connection.yaml`; two real hours, the length of a livestream; a
 missing seed is the default, never 0). Through the window the body stands
 **held, exactly as linkdead bodies always have** (the freeze is bounded,
 not retired). A return finds the same body (`markSessionStarted` and

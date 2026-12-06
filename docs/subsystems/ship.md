@@ -581,7 +581,7 @@ stamp back and integrates over the hull's line extrapolated backward.
 
 ## Settings (grain)
 
-`packages/content/platform/content/settings/ship.yaml`:
+`packages/content/platform/content/settings/world/ship.yaml`:
 
 | key | value | meaning |
 |---|---|---|
@@ -627,7 +627,7 @@ file's header.
   `shipRegister:`); the yard's hull book
   (`…/world/terminus/harbor/yard/thing/hull-book.yaml`); the put-in
   (`packages/content/rejection/content/world/terminus/rejection/put-in/`);
-  `settings/ship.yaml`.
+  `settings/world/ship.yaml`.
 
 ## Deferred
 

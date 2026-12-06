@@ -195,7 +195,7 @@ describe("the night's sweat — the dials' constraints (sleep D10)", () => {
     const YAML = (await import('yaml')).default;
     const { SOIL_DEFAULTS } = await import('../../cleanliness/Soilable');
     const seed = YAML.parse(
-      readFileSync(fileURLToPath(new URL('../../../../../../content/platform/content/settings/body.yaml', import.meta.url)), 'utf8'),
+      readFileSync(fileURLToPath(new URL('../../../../../../content/platform/content/settings/body/body.yaml', import.meta.url)), 'utf8'),
     ) as { settings?: Array<{ key: string; value: string }> } | Array<{ key: string; value: string }>;
     const list = Array.isArray(seed) ? seed : (seed.settings ?? []);
     const v = (k: string): number => Number(list.find((e) => e.key === k)?.value);
