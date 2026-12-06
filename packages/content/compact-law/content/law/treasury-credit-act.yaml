@@ -1,0 +1,167 @@
+# The Treasury and Credit Act — received law written by the founder, in force
+# since the code implemented it (salesTaxMinor, remitDemoTaxImpl, treasury
+# appropriate, ContractLogic.issueLoan / reconcileLoansImpl / repossess,
+# issueNote, openingAdvance, payHouseWageImpl / writeArrears). Institution-
+# first: who taxes, who spends, who lends, what a borrower can rely on, then
+# the rules. Money itself, banks and their Terms are the Money Act's; a
+# transit fare is the transit authority's posted price, not a tax, and is not
+# here. Census: § G.
+title: The Treasury and Credit Act
+instrument: structural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/credit.md
+    - docs/subsystems/banking.md § Law compliance
+articles:
+  - id: "0"
+    title: Institutions
+    provisions:
+      - id: "0.1"
+        text: >-
+          The treasury is the polity's own account. Before the Constitution
+          takes effect, the Minister of Finance levies the polity's tax and
+          appropriates from the treasury as this Act provides. Once it takes
+          effect, only the legislature levies and appropriates, and the
+          Minister acts within what it has appropriated.
+        cites: [constitution/III.7, interpretation-act/3.2, offices-act/S.4]
+        state: "uncodified in part — nothing yet stops the Minister appropriating without a law; the switch is owed at ratification"
+        deliberation: [requiresFinanceMinister; treasury appropriate]
+      - id: "0.2"
+        text: >-
+          A locality that keeps a treasury of its own receives its share of the
+          tax raised within it.
+        enforcement: wall
+        deliberation: [remitDemoTaxImpl; banking.localTaxShare]
+      - id: "0.3"
+        text: >-
+          Only a chartered bank that posts Terms lends. It holds each loan it
+          makes, and the pledged counter of goods it may take on default.
+        enforcement: wall
+        cites: [money-act/0.3, money-act/1.3]
+        deliberation: [ContractLogic.issueLoan — not-chartered / no-terms]
+      - id: "0.4"
+        text: >-
+          A borrower reads every loan they owe at a bank, and a bank's own
+          people read what it holds. A house's debts — loans, supplier terms
+          and wages in arrears — are read by its proprietor and staff. The
+          treasury's book is read by the Minister of Finance.
+        enforcement: wall
+        cites: [interpretation-act/5.1]
+        deliberation: [bank book; house book; treasury — requiresFinanceMinister]
+  - id: "1"
+    title: Tax
+    provisions:
+      - id: "1.1"
+        text: >-
+          Every taxable sale pays the sales tax in the Schedule, collected from
+          the seller. On a sale by consignment, only the shop's commission is
+          taxed. A creditor's share of a sale is taken after the tax.
+        enforcement: wall
+        deliberation: [salesTaxMinor; consignment settle]
+      - id: "1.2"
+        text: >-
+          Of the tax raised in a locality that keeps a treasury, the share in
+          the Schedule goes to that treasury, and the rest to the polity's.
+        enforcement: wall
+        deliberation: [remitDemoTaxImpl]
+  - id: "2"
+    title: Spending
+    provisions:
+      - id: "2.1"
+        text: >-
+          An appropriation moves money from the treasury to a named member or
+          house. It never creates money, and never more than the treasury
+          holds.
+        enforcement: wall
+        cites: [money-act/2.1]
+        deliberation: [treasury appropriate; postTransaction]
+      - id: "2.2"
+        text: >-
+          Every change to a dial of this Act is recorded with who made it.
+        enforcement: wall
+        deliberation: [AppLogic.setSetting — the setter's record]
+  - id: "3"
+    title: The newcomer and the new house
+    provisions:
+      - id: "3.1"
+        text: >-
+          Every newcomer is advanced the Arrival Note in the Schedule. It bears
+          no interest, has no recourse beyond the newcomer's own balance, and
+          owes no labor. It is discharged by the newcomer's first wage, or
+          after the discharge period of active game-days, whichever comes
+          first.
+        enforcement: wall
+        deliberation: [issueNote; credit.md § The Arrival Note]
+      - id: "3.2"
+        text: >-
+          A house's first account is lent the opening advance in the Schedule
+          by the treasury, once, without interest.
+        enforcement: wall
+        deliberation: [openingAdvance]
+  - id: "4"
+    title: Lending
+    provisions:
+      - id: "4.1"
+        text: >-
+          Whether a borrower may borrow is decided by the borrower's own ledger
+          and nothing else. Inventory finance requires the number of completed
+          supplier terms in the Schedule; working capital requires the number of
+          repaid loans in the Schedule, up to the cap in the Schedule. A refusal
+          states the numbers that refused it.
+        enforcement: wall
+        judges: { criterion: the borrower's own ledger, against the Schedule, appeal: none }
+        deliberation: [ContractLogic.issueLoan — the ladder gates]
+      - id: "4.2"
+        text: >-
+          A loan has no due date. It is repaid as a share of each sum the
+          borrower takes in, at the share the bank posts within the range in
+          the Schedule, and accrues at the bank's posted rate per game-year of
+          360 game-days.
+        enforcement: wall
+        cites: [money-act/1.3]
+        deliberation: [repayment share; accrual]
+      - id: "4.3"
+        text: >-
+          A borrower who owes and has taken in nothing for the default horizon
+          in the Schedule is in default when next read. The bank may then take
+          the borrower's unbound goods on the pledged counter.
+        enforcement: wall
+        judges: { criterion: game-days without inflow while owing, appeal: none }
+        deliberation: [reconcileLoansImpl; repossess]
+      - id: "4.4"
+        text: >-
+          A default stays on the borrower's record forever. While it is owed it
+          bars every further loan; once it is satisfied the bar lifts.
+        enforcement: wall
+        deliberation: [owed default bars both rungs]
+  - id: "5"
+    title: Arrears
+    provisions:
+      - id: "5.1"
+        text: >-
+          A house pays what it owes in wages before anything else. If it cannot
+          pay a wage, it may draw on working capital it has earned; otherwise
+          the wage is refused and recorded as owed to the worker, who is paid
+          first at the next settlement.
+        enforcement: wall
+        deliberation: [payHouseWageImpl; writeArrears]
+      - id: "5.2"
+        text: >-
+          A bill a member cannot pay posts nothing and becomes arrears. Arrears
+          never bear interest, and never cut off a service or seize a good.
+        enforcement: wall
+        deliberation: [energy.md — the midnight bill; writeArrears]
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "The sales tax: {banking.salesTaxRate}; the locality's share: {banking.localTaxShare}.", parameter: { key: [banking.salesTaxRate, banking.localTaxShare], value: [0.08, 0.5], setBy: the Minister of Finance } }
+      - { id: S.2, text: "The Arrival Note: {treasury.arrivalPrincipal} zorkmids, discharged after {treasury.noteDischargeGameDays} active game-days.", parameter: { key: [treasury.arrivalPrincipal, treasury.noteDischargeGameDays], value: [20, 30], setBy: the Minister of Finance } }
+      - { id: S.3, text: "The opening advance: {treasury.openingAdvance} zorkmids.", parameter: { key: treasury.openingAdvance, value: 50, setBy: the Minister of Finance } }
+      - { id: S.4, text: "Completed supplier terms for inventory finance: {reserve.ladder.termsRequired}; repaid loans for working capital: {reserve.ladder.loansRequired}; the working-capital cap: {reserve.ladder.workingCapitalCap} zorkmids.", parameter: { key: [reserve.ladder.termsRequired, reserve.ladder.loansRequired, reserve.ladder.workingCapitalCap], value: [3, 2, 5000], setBy: the Governor } }
+      - { id: S.5, text: "The repayment share a bank may post: from {reserve.repaymentShareMin} to {reserve.repaymentShareMax}.", parameter: { key: [reserve.repaymentShareMin, reserve.repaymentShareMax], value: [0.10, 0.50], setBy: the Governor } }
+      - { id: S.6, text: "The default horizon: {reserve.defaultHorizonGameDays} game-days.", parameter: { key: reserve.defaultHorizonGameDays, value: 30, setBy: the Governor } }
