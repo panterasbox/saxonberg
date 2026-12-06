@@ -104,7 +104,7 @@ describe('⭐⭐ all three sources end in the SAME salt', () => {
     // pan salt ends up in the pan. One shape, so `cure` never learns which
     // source its salt came from.
     const column = data(
-      `${fileURLToPath(new URL('../../../rejection/', import.meta.url))}content/world/terminus/rejection/idea/deposit/quarry-hill.yaml`,
+      `${fileURLToPath(new URL('../../../rejection/', import.meta.url))}content/world/terminus/hills/rejection/idea/deposit/quarry-hill.yaml`,
     );
     const bands = (column.stratigraphy ?? []) as Array<Record<string, string>>;
     const halite = bands.find((b) => b.host?.includes('halite'));

@@ -23,11 +23,11 @@ data:
     after dark, funds the oil from a budget the valley's own trade fills, and
     answers for the service through a single seat — the Warden of the Ways.
   # The treasury IS the public-works department's house account (energy D12).
-  treasury: /world/terminus/hearts-delight/public-works/idea/department
+  treasury: /world/terminus/country/hearts-delight/public-works/idea/department
   departments:
-    - /world/terminus/hearts-delight/public-works/idea/department
+    - /world/terminus/country/hearts-delight/public-works/idea/department
   seats:
     - key: public-works
       label: Warden of the Ways
-      department: /world/terminus/hearts-delight/public-works/idea/department
+      department: /world/terminus/country/hearts-delight/public-works/idea/department
       positionKey: warden

@@ -70,7 +70,7 @@ function carcassLines(): { file: string; cut: string }[] {
     const dir = join(PACKS, pack, 'content', 'body-modules');
     let entries: string[] = [];
     try {
-      entries = readdirSync(dir);
+      entries = readdirSync(dir, { recursive: true }) as string[]; // region folders (row-folders W3)
     } catch {
       continue;
     }

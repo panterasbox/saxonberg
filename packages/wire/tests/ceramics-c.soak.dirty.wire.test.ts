@@ -73,16 +73,16 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const B = '/world/terminus/hearts-delight/brickfield/place';
+const B = '/world/terminus/country/hearts-delight/brickfield/place';
 const SHOP = `${B}/potters-shop`;
 const PIT = `${B}/clay-pit`;
 const TEMPER = `${B}/temper-pit`;
 const YARD = `${B}/weathering-ground`;
-const GATE = '/world/terminus/hearts-delight/place/valley-gate';
-const MILL = '/world/terminus/hearts-delight/place/mill-house';
-const SQUARE = '/world/terminus/market/square';
-const STORE = '/world/terminus/general-store/shop-floor';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+const GATE = '/world/terminus/country/hearts-delight/place/valley-gate';
+const MILL = '/world/terminus/country/hearts-delight/place/mill-house';
+const SQUARE = '/world/terminus/city/market/square';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 
 const CHARCOAL = '/trade/fuel/thing/charcoal';
 const PAIL = '/stuff/thing/vessel/pail';

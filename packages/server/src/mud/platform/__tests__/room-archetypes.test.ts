@@ -144,7 +144,7 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
       "/platform/thing/Midden",
       "/platform/thing/Tool",
     ]);
-    for (const file of readdirSync(join(SEEDS, "stuff/thing/fixture"))) {
+    for (const file of (readdirSync(join(SEEDS, "stuff/thing/fixture"), { recursive: true }) as string[]).filter((f) => f.endsWith(".yaml"))) {
       // A child row inherits its class down `extends:` (agent-rows W1).
       let seed = read(`stuff/thing/fixture/${file}`);
       for (let i = 0; i < 8 && !seed.class && seed.extends; i++) {
@@ -303,7 +303,7 @@ describe("the living room — AUDIENCE (D16)", () => {
   });
 
   it("no television — `watch` needs no object, so an object would model nothing", () => {
-    const files = readdirSync(join(SEEDS, "stuff/thing/fixture"));
+    const files = readdirSync(join(SEEDS, "stuff/thing/fixture"), { recursive: true }) as string[];
     expect(files.some((f) => /tv|television|screen/i.test(f))).toBe(false);
   });
 });

@@ -75,9 +75,9 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const STREET = '/world/terminus/mayfield-row/street';
-const COOKHOUSE = '/world/terminus/hearthworks/place/cookhouse';
-const STORE = '/world/terminus/general-store/shop-floor';
+const STREET = '/world/terminus/city/mayfield-row/street';
+const COOKHOUSE = '/world/terminus/city/hearthworks/place/cookhouse';
+const STORE = '/world/terminus/city/general-store/shop-floor';
 const YARD = '/world/terminus/eternal/campus-farm/place/yard';
 
 const COACH_ROW = '/system/transport/thing/coach';
@@ -89,12 +89,12 @@ const COACH_ROW = '/system/transport/thing/coach';
 // general store's rows are titled; `/system/transport` is titled, which
 // is the only reason the coach can be stood up at all. Recorded as a
 // finding: it is a title gap, not a model one.
-const LANTERN_ROW = '/world/terminus/general-store/thing/lantern';
-const RATIONS_ROW = '/world/terminus/general-store/thing/rations';
+const LANTERN_ROW = '/world/terminus/city/general-store/thing/lantern';
+const RATIONS_ROW = '/world/terminus/city/general-store/thing/rations';
 
 /* Part E's places. */
 const CORRIDOR = '/world/newbie-wilds/delve/corridor-1';
-const LANE = '/world/terminus/hinkley-hills/place/lane';
+const LANE = '/world/terminus/hills/hinkley-hills/place/lane';
 const LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
 const TREELINE = '/world/newbie-wilds/crossroads/treeline';
 const HORSE_ROW = '/system/transport/agent/draft-horse';
@@ -123,7 +123,7 @@ const HORSE_ROW = '/system/transport/agent/draft-horse';
  *
  * The yard already HAS a wagon, so the horse walks to the cart.
  */
-const GOODS_YARD = '/world/terminus/goods-yards/yard';
+const GOODS_YARD = '/world/terminus/city/goods-yards/yard';
 
 const open: Session[] = [];
 const squash = (s: string): string => s.replace(/\s+/g, ' ').trim();
@@ -137,7 +137,7 @@ const squash = (s: string): string => s.replace(/\s+/g, ' ').trim();
  */
 const SEATS = [
   '/world/terminus',
-  '/world/terminus/hearthworks',
+  '/world/terminus/city/hearthworks',
   '/world/terminus/eternal/duncan-hall',
   '/system/transport',
 ];

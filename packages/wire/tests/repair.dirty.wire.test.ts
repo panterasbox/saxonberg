@@ -63,14 +63,14 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const SMITHY = '/world/terminus/hearthworks/place/smithy';
-const STORE = '/world/terminus/general-store/shop-floor';
-const SHED = '/world/terminus/rejection/place/provisioning';
-const SMELTER = '/world/terminus/rejection/place/smelter';
-const CROSSROADS = '/world/terminus/delight-road/crossroads';
-const COBBLER = '/world/terminus/mayfield-row/cobbler/place/shop';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const GLOWCAP = '/world/terminus/rejection/thing/glowcap-jar';
+const SMITHY = '/world/terminus/city/hearthworks/place/smithy';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const SHED = '/world/terminus/hills/rejection/place/provisioning';
+const SMELTER = '/world/terminus/hills/rejection/place/smelter';
+const CROSSROADS = '/world/terminus/country/delight-road/crossroads';
+const COBBLER = '/world/terminus/city/mayfield-row/cobbler/place/shop';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const GLOWCAP = '/world/terminus/hills/rejection/thing/glowcap-jar';
 
 const T = {
   // ⚠ Steel, not the smithy's iron: `clone` asks title over where a LIVE
@@ -117,8 +117,8 @@ async function examine(s: Session, keyword: string): Promise<string> {
  */
 const FOUNDER_SEATS = [
   '/world/terminus',
-  '/world/terminus/hearthworks',
-  '/world/terminus/rejection',
+  '/world/terminus/city/hearthworks',
+  '/world/terminus/hills/rejection',
 ];
 
 /** Into the ROOM, by the founder, who holds the title. */
@@ -391,7 +391,7 @@ suite('⭐⭐ drive 5 — the paid mend is the smith\'s work (AC 5, 6)', () => {
       const state = await evalOn(
         SMITHY,
         'berta',
-        "[this.getContainer()?.getTemplatePath(), this.isOnShift(), this.isFulfilling(), JSON.stringify(this.employments), String(StuffApi.findByTemplatePath('/world/terminus/hearthworks/agent/smith') === this), String(this.isDestroyed())].join(' ; ')",
+        "[this.getContainer()?.getTemplatePath(), this.isOnShift(), this.isFulfilling(), JSON.stringify(this.employments), String(StuffApi.findByTemplatePath('/world/terminus/city/hearthworks/agent/smith') === this), String(this.isDestroyed())].join(' ; ')",
       ).catch((e) => String(e));
       console.log(`[repair drive] Berta's shift state: ${state}`);
     }

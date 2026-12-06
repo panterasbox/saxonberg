@@ -79,18 +79,18 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const STORE = '/world/terminus/general-store/shop-floor';
-const BAKERY = '/world/terminus/market/bakery';
-const CROSSING = '/world/terminus/university-avenue/place/crossing';
-const REACH = '/world/terminus/estuary/reach';
-const BANK = '/world/terminus/wharfside/bank';
-const FARMSTEAD = '/world/terminus/hearts-delight/place/farmstead-yard';
-const DRIFT = '/world/terminus/rejection/ferrow/timbered-drift';
-const CASH_AND_CARRY = '/world/terminus/counting-houses/cash-and-carry';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const BAKERY = '/world/terminus/city/market/bakery';
+const CROSSING = '/world/terminus/city/university-avenue/place/crossing';
+const REACH = '/world/terminus/coast/estuary/reach';
+const BANK = '/world/terminus/city/wharfside/bank';
+const FARMSTEAD = '/world/terminus/country/hearts-delight/place/farmstead-yard';
+const DRIFT = '/world/terminus/hills/rejection/ferrow/timbered-drift';
+const CASH_AND_CARRY = '/world/terminus/city/counting-houses/cash-and-carry';
 // ⭐ The stones moved indoors with the cleanliness build (D22): the mill
 // house, west of the race.
-const MILLSITE = '/world/terminus/hearts-delight/place/mill-house';
+const MILLSITE = '/world/terminus/country/hearts-delight/place/mill-house';
 
 const open: Session[] = [];
 let k: Session;
@@ -282,7 +282,7 @@ async function whereAmI(s: Session): Promise<string> {
  * in it — and it clones **already on**, so there is nothing to do but
  * carry it.
  */
-const GLOWCAP_ROW = '/world/terminus/rejection/thing/glowcap-jar';
+const GLOWCAP_ROW = '/world/terminus/hills/rejection/thing/glowcap-jar';
 
 async function carryALight(s: Session): Promise<void> {
   expectOk(await s.cmd(`clone ${GLOWCAP_ROW}`));
@@ -302,7 +302,7 @@ async function carryALight(s: Session): Promise<void> {
 async function at(
   where: string,
   tag: string,
-  committees: string[] = ['/world/terminus/rejection'],
+  committees: string[] = ['/world/terminus/hills/rejection'],
 ): Promise<Session> {
   const s = await Session.open(uniqueHandle(tag), {
     startLocation: where,
@@ -335,7 +335,7 @@ beforeAll(async () => {
   // glowcap clone asks it over Rejection's row — seated, not a credential.
   k = await Session.open(handle, {
     startLocation: STORE,
-    committees: ['/world/terminus', '/world/terminus/rejection'],
+    committees: ['/world/terminus', '/world/terminus/hills/rejection'],
   });
   open.push(k);
 

@@ -64,7 +64,7 @@ import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 const here = dirname(fileURLToPath(import.meta.url));
 const PACK = join(here, '..', '..');
 const ROWS = join(PACK, 'content', 'trade', 'milling');
-const MATS = join(PACK, 'content', 'stuff', 'idea', 'material', 'food');
+const MATS = join(PACK, 'content', 'stuff', 'idea', 'material', 'food', 'cereal');
 
 function row(file: string): Record<string, unknown> {
   const doc = YAML.parse(readFileSync(file, 'utf-8')) as {

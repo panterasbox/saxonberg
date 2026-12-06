@@ -92,7 +92,7 @@ declareFile({
  * re-learning, so the standing cooking venue got an icebox too (D23) —
  * and the whole drive is one room richer for it.
  */
-const COOKHOUSE = '/world/terminus/hearthworks/place/cookhouse';
+const COOKHOUSE = '/world/terminus/city/hearthworks/place/cookhouse';
 
 let cook: Session;
 
@@ -120,14 +120,14 @@ suite('B — a kitchen gets somewhere cold, for the first time', () => {
   let stager: Session | null = null;
   const holdAir = async (k: number | null): Promise<void> => {
     const arg = k === null ? 'null' : `WorldClockApi.getNow().constructor.of(${k}, 'K')`;
-    const r = await stager!.cmd(`eval --parcel /world/terminus/hearthworks self.getContainer().setTemperature(${arg})`);
+    const r = await stager!.cmd(`eval --parcel /world/terminus/city/hearthworks self.getContainer().setTemperature(${arg})`);
     expectOk(r);
   };
   beforeAll(async () => {
     stager = await Session.open('founder', {
       startLocation: COOKHOUSE,
       wizard: true,
-      committees: ['/world/terminus', '/world/terminus/hearthworks'],
+      committees: ['/world/terminus', '/world/terminus/city/hearthworks'],
     } as never);
     await holdAir(293);
   }, 120_000);

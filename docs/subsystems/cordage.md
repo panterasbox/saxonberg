@@ -112,7 +112,7 @@ but its end is re-minted only by untying and tying again.
 
 ## The places
 
-- **The Wharfside ropewalk** (`/world/terminus/wharfside/ropewalk/`), off the
+- **The Wharfside ropewalk** (`/world/terminus/city/wharfside/ropewalk/`), off the
   towpath by a `ropewalk` exit: a 300 m walk, the jack, a tar tub of pitch
   (`GlazeTub`), the ropekeeper Agnes Tarrow and her counter (50 m coils,
   hemp line, hemp yarn, rigging knives, bow lines; she buys no rope back).

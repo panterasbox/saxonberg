@@ -86,10 +86,10 @@ class TestGiver extends SensorMixin(
 }
 class LitRoom extends AmbientLitMixin(Place) {}
 
-const SUBURB = '/world/terminus/hinkley-hills';
-const YARD = '/world/terminus/hinkley-hills/yard';
-const REGISTRY = '/world/terminus/registry';
-const OFFICE = '/world/terminus/registry/office';
+const SUBURB = '/world/terminus/hills/hinkley-hills';
+const YARD = '/world/terminus/hills/hinkley-hills/yard';
+const REGISTRY = '/world/terminus/city/registry';
+const OFFICE = '/world/terminus/city/registry/office';
 
 let seq = 0;
 let plantSeq = 0;
@@ -544,7 +544,7 @@ describe('Hinkley Hills — the land-use gate', () => {
     seedParcel(`${SUBURB}/lot-9`, 'civic'); // a lot zoned against the grain
     await ParcelApi.rebuildCoverageIndex();
 
-    const shared = fresh('/world/terminus/hinkley-hills/yard');
+    const shared = fresh('/world/terminus/hills/hinkley-hills/yard');
     const ok = makeStuffAtPath(() => new PersistentLocation(), shared);
     ok.setAmbientFlux(600);
     ok.setPersistenceKey(`${SUBURB}/lot-1`);

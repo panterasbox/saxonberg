@@ -111,8 +111,8 @@ function lump(kgEach: number, count: number, grade: number, mineral = MALACHITE)
   stampTemplatePathForTest(
     o,
     mineral === MALACHITE
-      ? '/world/terminus/rejection/thing/copper-ore'
-      : '/world/terminus/rejection/thing/iron-ore',
+      ? '/world/terminus/hills/rejection/thing/copper-ore'
+      : '/world/terminus/hills/rejection/thing/iron-ore',
   );
   o.setQuantity(count);
   o.setGrade(grade);

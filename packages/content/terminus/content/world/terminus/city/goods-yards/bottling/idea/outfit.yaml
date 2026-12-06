@@ -1,0 +1,61 @@
+# the bottling floor — an OUTFIT: a Business + a Stock its floor product spawns into +
+# a hand with the `consigns` brain (the distilling pack's trio, the shape
+# every producer annex repeats). The hand's `hand` position `purchases`, so
+# at hire it is dealt the house card and its `wallet use house` / `consign`
+# trade AS this business — each resale at the cash-and-carry splits to this
+# operating account. The annex names the host (the counter); the host
+# names nobody.
+extends: /world/terminus/idea/crown-outfit
+data:
+  name: "the bottling outfit"
+  positions:
+    - key: hand
+      hiring: on-the-spot
+      noun: hand
+      label: running the bottling floor's floor
+      wageRate: 3
+      purchases: true
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/shopkeeping/behavior/consigns
+          trigger: candidate
+          while: held
+          config:
+            stock: /world/terminus/city/goods-yards/bottling/thing/stock
+            shelf: /world/terminus/city/counting-houses/distributor/thing/counter
+            # ⚠⚠ `board`, `crate` and `carriage` USED to sit here — the
+            # posting version of this beat, from before the hand could
+            # walk. `consigns` reads none of them, so they were three keys
+            # that looked like configuration and were configuration of
+            # nothing. Removed rather than left: a dead key in a row is the
+            # quietest lie a content tree can tell.
+            #
+            # ⚠ Retuned by logistics D11 all the same: twelve a beat, not six
+            # loose goods, because a walk to the counter and back is the same
+            # walk whatever the hand is carrying.
+            batch: 12
+            ask:
+              mixer:soda-water: 3
+              mixer:tonic: 3
+              mixer:ginger-beer: 3
+              mixer:cola: 3
+              mixer:cola-can: 2
+              mixer:grapefruit-soda: 3
+              mixer:cranberry-juice: 4
+              mixer:orange-juice: 4
+              ice:bag: 5
+  rosterSlots:
+    - positionKey: hand
+      assignee: /world/terminus/city/goods-yards/bottling/agent/hand
+      schedule:
+        # ⭐ Real hours (envelope S8). This authored `[0, 24]` — a house
+        # staffed around the clock — which was never true of it and made
+        # the night indistinguishable from the day. The `shifts` brain
+        # parks off-shift cast in the venue's Offstage, so the street
+        # genuinely empties.
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [6, 18] }
+  banksAt: goodkin
+  operatingLocations:
+    - /world/terminus/city/goods-yards/bottling/place/floor
+    - /world/terminus/city/goods-yards/bottling/thing/stock

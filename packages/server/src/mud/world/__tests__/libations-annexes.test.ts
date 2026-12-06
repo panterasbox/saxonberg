@@ -39,8 +39,8 @@ import CartesianZone from '../../platform/idea/zone/CartesianZone';
 const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
 const ANNEXES = ['trade-brewing', 'trade-winemaking', 'trade-bottling', 'trade-farming', 'trade-cooking'];
 /** The two corpo-owned yards: distilling's rows, owned via `parentOrganization`. */
-const VESHKO = '/world/terminus/goods-yards/veshko';
-const HOLLIS = '/world/terminus/goods-yards/hollis';
+const VESHKO = '/world/terminus/city/goods-yards/veshko';
+const HOLLIS = '/world/terminus/city/goods-yards/hollis';
 /** The Hollis floor's rows sit in the city (economic bootstrap D6); its two
  *  products stay at the distilling trade's paths, homed there by `container:`. */
 const HOLLIS_ROWS = [
@@ -58,7 +58,7 @@ const HOLLIS_STOCK = `${HOLLIS}/thing/stock`;
  * when there is no mark on the bottle.
  */
 /** Every annex's PREMISES (floor, Stock, outfit, hand) sit here — the terminus pack's rows. */
-const PREMISES = '/world/terminus/goods-yards/';
+const PREMISES = '/world/terminus/city/goods-yards/';
 const isYardRow = (path: string, data?: Record<string, unknown>): boolean =>
   path.startsWith(PREMISES) ||
   path.startsWith(`${VESHKO}/`) ||
@@ -68,7 +68,7 @@ const isYardRow = (path: string, data?: Record<string, unknown>): boolean =>
 const YARDS = ['veshko', 'hollis'];
 /** Every distilling floor on the goods yards runs a consigns beat — the two corpo yards and Crowsfoot. */
 const DISTILLING_FLOORS = ['crowsfoot', ...YARDS];
-const COUNTER = '/world/terminus/counting-houses/distributor/thing/counter';
+const COUNTER = '/world/terminus/city/counting-houses/distributor/thing/counter';
 
 interface Row {
   pack: string;
@@ -267,7 +267,7 @@ describe('libations annexes — the floor rows fit the faucet', () => {
     const old = byPath.get('/trade/distilling/thing/spirit-bottle/old-hollis')!;
     const cane = byPath.get('/trade/distilling/thing/spirit-bottle/hollis-cane')!;
     // The same liquid, three positions: unbranded rail, Volk, Old Hollis.
-    const rail = (n: string) => byPath.get(`/trade/distilling/thing/${n}`)!;
+    const rail = (n: string) => byPath.get(`/trade/distilling/thing/spirit-bottle/${n}`)!;
     expect(old.data.interiorMaterial).toBe(rail('whiskey').data.interiorMaterial);
     expect(cane.data.interiorMaterial).toBe(rail('rum-dark').data.interiorMaterial);
     expect(rail('whiskey').data.brand).toBeUndefined();

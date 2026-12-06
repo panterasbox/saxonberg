@@ -57,12 +57,12 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const BANK = '/world/terminus/wharfside/bank';
-const SHOP = '/world/terminus/wharfside/diving/place/shop';
-const MOUTH = '/world/terminus/estuary/estuary-mouth';
-const STRAND = '/world/terminus/estuary/strand';
-const MERE = '/world/terminus/hollow-mere/place/pool';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const BANK = '/world/terminus/city/wharfside/bank';
+const SHOP = '/world/terminus/city/wharfside/diving/place/shop';
+const MOUTH = '/world/terminus/coast/estuary/estuary-mouth';
+const STRAND = '/world/terminus/coast/estuary/strand';
+const MERE = '/world/terminus/hills/hollow-mere/place/pool';
 
 const squash = (t: string) => plain(t).replace(/\s+/g, ' ').trim();
 

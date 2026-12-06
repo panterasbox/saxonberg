@@ -41,9 +41,9 @@ function rowAt(path: string): Record<string, unknown> {
 }
 const data = (path: string) => rowAt(path).data as Record<string, unknown>;
 
-const HARBOR = '/world/terminus/harbor/idea/harbor';
-const TOWN = '/world/terminus/harbor/town-quay';
-const OFFICE = '/world/terminus/harbor/office';
+const HARBOR = '/world/terminus/city/harbor/idea/harbor';
+const TOWN = '/world/terminus/city/harbor/town-quay';
+const OFFICE = '/world/terminus/city/harbor/office';
 
 describe('the Port of Terminus', () => {
   const harbor = data(HARBOR) as {
@@ -56,7 +56,7 @@ describe('the Port of Terminus', () => {
   const kestrel = data('/stuff/idea/Watercourse/kestrel') as { places: string[]; nodes: Array<{ name: string; meanDepthM?: number }> };
 
   it('⭐ every quay in the book is a HarborQuay of this harbor, propping bollards, named by the river', () => {
-    expect(harbor.quays.map((q) => q.place)).toEqual([TOWN, '/world/terminus/harbor/fish-quay', '/world/terminus/harbor/yard/quay', '/world/terminus/wharfside/bank']);
+    expect(harbor.quays.map((q) => q.place)).toEqual([TOWN, '/world/terminus/city/harbor/fish-quay', '/world/terminus/city/harbor/yard/quay', '/world/terminus/city/wharfside/bank']);
     for (const q of harbor.quays) {
       const row = rowAt(q.place);
       expect(row.class, q.place).toBe('/system/transport/place/HarborQuay');
@@ -71,13 +71,13 @@ describe('the Port of Terminus', () => {
     expect(harbor.quays[0]!.lengthM).toBe(70);
     expect(harbor.quays[1]!.lengthM).toBe(25);
     expect(harbor.rates.duesPerMeterPerDay).toBe(0.25);
-    expect(harbor.exempt).toEqual(['/world/terminus/ostrander/structure']);
+    expect(harbor.exempt).toEqual(['/world/terminus/ships/ostrander/structure']);
   });
 
   it('⭐ the quays stand inside the bar, between the mouth and the reach; the estuary carries the tide', () => {
     const km = (p: string): number => Number(/estuary-([\d.]+)/.exec((data(p).frameSite as { cite: string }).cite)![1]);
-    for (const p of [TOWN, '/world/terminus/harbor/fish-quay', '/world/terminus/harbor/harbor-stairs', OFFICE]) {
-      expect(km(p)).toBeGreaterThan(km('/world/terminus/estuary/estuary-mouth'));
+    for (const p of [TOWN, '/world/terminus/city/harbor/fish-quay', '/world/terminus/city/harbor/harbor-stairs', OFFICE]) {
+      expect(km(p)).toBeGreaterThan(km('/world/terminus/coast/estuary/estuary-mouth'));
       expect(km(p)).toBeLessThan(0.7); // the reach's span runs down to 0.7
     }
     expect(kestrel.nodes.find((n) => n.name === 'estuary')?.meanDepthM).toBe(2.8);
@@ -89,17 +89,17 @@ describe('the Port of Terminus', () => {
     const d = row.data as { harbor: string; frameSite: { landing: boolean }; props: string[]; cast: string[] };
     expect(d.harbor).toBe(HARBOR);
     expect(d.frameSite.landing).toBe(false);
-    expect(d.props).toContain('/world/terminus/harbor/thing/berth-book');
-    expect(d.cast).toContain('/world/terminus/harbor/agent/harbormaster');
+    expect(d.props).toContain('/world/terminus/city/harbor/thing/berth-book');
+    expect(d.cast).toContain('/world/terminus/city/harbor/agent/harbormaster');
     expect(kestrel.places).toContain(OFFICE);
     expect(harbor.office).toBe(OFFICE);
   });
 
   it('⭐ ONE way joins the district to the estuary, each direction', () => {
-    const mouth = data('/world/terminus/estuary/estuary-mouth').exits as Record<string, { destination: string }>;
+    const mouth = data('/world/terminus/coast/estuary/estuary-mouth').exits as Record<string, { destination: string }>;
     const town = data(TOWN).exits as Record<string, { destination: string }>;
     expect(mouth.south?.destination).toBe(TOWN);
-    expect(town.north?.destination).toBe('/world/terminus/estuary/estuary-mouth');
+    expect(town.north?.destination).toBe('/world/terminus/coast/estuary/estuary-mouth');
   });
 
   it('⭐ the harbormaster is a seat on the harbor works, rostered at the office six till eight', () => {
@@ -111,16 +111,16 @@ describe('the Port of Terminus', () => {
     expect(harbor.seat.positionKey).toBe('harbormaster');
     expect(works.positions.map((p) => p.key)).toContain('harbormaster');
     const slot = works.rosterSlots.find((s) => s.positionKey === 'harbormaster')!;
-    expect(slot.assignee).toBe('/world/terminus/harbor/agent/harbormaster');
+    expect(slot.assignee).toBe('/world/terminus/city/harbor/agent/harbormaster');
     expect(slot.station).toBe(OFFICE);
     expect(slot.schedule[0]!.hours).toEqual([6, 20]);
     expect(works.operatingLocations).toContain(OFFICE);
-    expect(rowAt('/world/terminus/harbor/agent/harbormaster').class).toBe('/platform/agent/Cast');
+    expect(rowAt('/world/terminus/city/harbor/agent/harbormaster').class).toBe('/platform/agent/Cast');
   });
 });
 
 describe('the line’s regulars (harbors A2)', () => {
-  const SHIPS = '/world/terminus/harbor/ships';
+  const SHIPS = '/world/terminus/city/harbor/ships';
   const harbor = data(HARBOR) as { quays: Array<{ place: string; lengthM: number }> };
 
   it('⭐ the ketch and the coaster are ships with a deck that makes fast and a master’s seat rostered', () => {
@@ -169,29 +169,29 @@ describe('the line’s regulars (harbors A2)', () => {
   });
 
   it('the line keeps an office on the Town Quay, and its mark ships in the commons', () => {
-    const office = data('/world/terminus/harbor/line/idea/office') as { operatingLocations: string[]; appointingAuthority: { office: string } };
-    expect(office.operatingLocations).toEqual(['/world/terminus/harbor/line-desk']);
+    const office = data('/world/terminus/city/harbor/line/idea/office') as { operatingLocations: string[]; appointingAuthority: { office: string } };
+    expect(office.operatingLocations).toEqual(['/world/terminus/city/harbor/line-desk']);
     expect(office.appointingAuthority.office).toBe('prime-minister');
     expect(data('/stuff/idea/corpo/Corpo/greywater-line').key).toBe('greywater-line');
     expect(data('/stuff/idea/corpo/Brand/greywater-line').owner).toBe('greywater-line');
   });
 
   it('⭐ the yard sells TITLE off a finite hull book — two smacks on the stocks, brought alongside its own quay (review 1)', () => {
-    expect(rowAt('/world/terminus/harbor/yard/thing/hull-book').class).toBe('/system/transport/thing/HullBook');
-    const book = data('/world/terminus/harbor/yard/thing/hull-book') as {
+    expect(rowAt('/world/terminus/city/harbor/yard/thing/hull-book').class).toBe('/system/transport/thing/HullBook');
+    const book = data('/world/terminus/city/harbor/yard/thing/hull-book') as {
       quay: string;
       hulls: Array<{ slot: string; kind: string; priceMinor: number }>;
     };
-    expect(book.quay).toBe('/world/terminus/harbor/yard/quay');
+    expect(book.quay).toBe('/world/terminus/city/harbor/yard/quay');
     // ≈ a season of a hand's wages: 90 days × ~56 a shift (5,000 zorkmids, in hundredths).
     expect(book.hulls).toEqual([
       { slot: 'the near stocks', kind: '/stuff/idea/Ship/smack', priceMinor: 500000 },
       { slot: 'the far stocks', kind: '/stuff/idea/Ship/smack', priceMinor: 500000 },
     ]);
-    expect((data('/world/terminus/harbor/yard/idea/business') as { operatingLocations: string[] }).operatingLocations).toContain('/world/terminus/harbor/yard/thing/hull-book');
-    expect((data('/world/terminus/harbor/yard/shed') as { props: string[] }).props).toContain('/world/terminus/harbor/yard/thing/hull-book');
-    expect(rowAt('/world/terminus/harbor/yard/quay').class).toBe('/system/transport/place/HarborQuay');
-    expect(harbor.quays.map((q) => q.place)).toContain('/world/terminus/harbor/yard/quay');
+    expect((data('/world/terminus/city/harbor/yard/idea/business') as { operatingLocations: string[] }).operatingLocations).toContain('/world/terminus/city/harbor/yard/thing/hull-book');
+    expect((data('/world/terminus/city/harbor/yard/shed') as { props: string[] }).props).toContain('/world/terminus/city/harbor/yard/thing/hull-book');
+    expect(rowAt('/world/terminus/city/harbor/yard/quay').class).toBe('/system/transport/place/HarborQuay');
+    expect(harbor.quays.map((q) => q.place)).toContain('/world/terminus/city/harbor/yard/quay');
     // The smack's company is kept, appointed by whoever holds a majority of
     // its sixty-four units, and held by nobody until a buyer founds it
     //; she flies the city's colors.
@@ -216,8 +216,8 @@ describe('the line’s regulars (harbors A2)', () => {
         key: string;
         owner: string;
       };
-    const LINE = { kind: 'organization', path: '/world/terminus/harbor/line/idea/office', name: 'the Greywater Line' };
-    for (const [slug, ship] of [['hesper', '/world/terminus/hesper/structure'], ['kittiwake', `${SHIPS}/ketch/structure`], ['corrigan', `${SHIPS}/coaster/structure`]] as const) {
+    const LINE = { kind: 'organization', path: '/world/terminus/city/harbor/line/idea/office', name: 'the Greywater Line' };
+    for (const [slug, ship] of [['hesper', '/world/terminus/ships/hesper/structure'], ['kittiwake', `${SHIPS}/ketch/structure`], ['corrigan', `${SHIPS}/coaster/structure`]] as const) {
       const e = entry(slug);
       expect(e.key).toBe(ship);
       // ⭐ The register keeps her title — her company — and no shares.
@@ -229,9 +229,9 @@ describe('the line’s regulars (harbors A2)', () => {
         capTable: { units: 64, transfer: 'free', rows: [{ holder: LINE, units: 64 }] },
       });
     }
-    expect((data(entry('ostrander').owner) as { capTable: { rows: Array<{ holder: { path: string } }> } }).capTable.rows[0]!.holder.path).toBe('/world/terminus/budget');
+    expect((data(entry('ostrander').owner) as { capTable: { rows: Array<{ holder: { path: string } }> } }).capTable.rows[0]!.holder.path).toBe('/world/terminus/idea/budget');
     // ⭐ Each ship knows her register and the name she is entered under — nothing searches for her.
-    for (const [slug, ship] of [['hesper', '/world/terminus/hesper/structure'], ['kittiwake', `${SHIPS}/ketch/structure`], ['corrigan', `${SHIPS}/coaster/structure`], ['ostrander', '/world/terminus/ostrander/structure']] as const) {
+    for (const [slug, ship] of [['hesper', '/world/terminus/ships/hesper/structure'], ['kittiwake', `${SHIPS}/ketch/structure`], ['corrigan', `${SHIPS}/coaster/structure`], ['ostrander', '/world/terminus/ships/ostrander/structure']] as const) {
       const row = data(ship) as { shipRegister: string; registeredName: string };
       expect(row.shipRegister).toBe('/platform/idea/ShipRegister/terminus-city');
       const e = entry(slug) as unknown as { name: string; key: string };
@@ -240,7 +240,7 @@ describe('the line’s regulars (harbors A2)', () => {
     }
   });
   it('⭐ the chandler sells the caulker\'s kit and mooring line, off the Town Quay (B4)', () => {
-    const counter = data('/world/terminus/harbor/chandler/thing/counter') as {
+    const counter = data('/world/terminus/city/harbor/chandler/thing/counter') as {
       businessPath: string;
       stockLines: Array<{ itemTemplatePath: string }>;
       prices: Record<string, number>;
@@ -248,30 +248,30 @@ describe('the line’s regulars (harbors A2)', () => {
     const lines = counter.stockLines.map((l) => l.itemTemplatePath);
     expect(lines).toEqual(expect.arrayContaining(['/stuff/thing/caulkers-kit', '/platform/thing/mooring-line', '/stuff/thing/oakum', '/stuff/thing/pitch-cask']));
     for (const l of lines) expect(counter.prices[l]).toBeGreaterThan(0);
-    expect((data(counter.businessPath) as { operatingLocations: string[] }).operatingLocations).toContain('/world/terminus/harbor/chandler/thing/counter');
+    expect((data(counter.businessPath) as { operatingLocations: string[] }).operatingLocations).toContain('/world/terminus/city/harbor/chandler/thing/counter');
     // The kit is the householder's kit by another name: the same class, the upkeep capability.
     const kit = rowAt('/stuff/thing/caulkers-kit');
     expect(kit.class).toBe('/system/residence/thing/HouseholdersKit');
     expect((kit.data as { capabilities: Array<{ kind: string }> }).capabilities[0]!.kind).toBe('upkeep');
     const town = data(TOWN) as { exits: Record<string, { destination: string }> };
-    expect(town.exits.southwest!.destination).toBe('/world/terminus/harbor/chandler/shop');
-    const shop = data('/world/terminus/harbor/chandler/shop') as { exits: Record<string, { destination: string }> };
+    expect(town.exits.southwest!.destination).toBe('/world/terminus/city/harbor/chandler/shop');
+    const shop = data('/world/terminus/city/harbor/chandler/shop') as { exits: Record<string, { destination: string }> };
     expect(shop.exits.northeast!.destination).toBe(TOWN);
   });
 
   it('⭐ every ship has a pump well with its pump, and a rod to sound it (B4, P19)', () => {
-    expect(rowAt('/world/terminus/hesper/thing/pump').class).toBe('/platform/thing/BilgeWell');
+    expect(rowAt('/world/terminus/ships/hesper/thing/pump').class).toBe('/platform/thing/BilgeWell');
     expect(rowAt('/stuff/thing/bilge-well').class).toBe('/platform/thing/BilgeWell');
     expect((data('/stuff/thing/bilge-well') as { props: string[] }).props).toContain('/stuff/thing/bilge-pump');
-    expect((data('/world/terminus/hesper/thing/pump') as { props: string[] }).props).toContain('/stuff/thing/bilge-pump');
+    expect((data('/world/terminus/ships/hesper/thing/pump') as { props: string[] }).props).toContain('/stuff/thing/bilge-pump');
     expect(rowAt('/stuff/thing/bilge-pump').class).toBe('/platform/thing/Pump');
-    for (const deck of ['/world/terminus/hesper/deck', '/stuff/place/ship/smack/deck', '/world/terminus/harbor/ships/ketch/deck', '/world/terminus/harbor/ships/coaster/deck']) {
+    for (const deck of ['/world/terminus/ships/hesper/deck', '/stuff/place/ship/smack/deck', '/world/terminus/city/harbor/ships/ketch/deck', '/world/terminus/city/harbor/ships/coaster/deck']) {
       expect((data(deck) as { props: unknown[] }).props, deck).toContain('/platform/thing/sounding-rod');
     }
   });
 
   it('⭐ every authored ship reaches each of her rooms from her entrance by her own ways (her warren follows them, never searches)', () => {
-    const ships = ['/world/terminus/hesper/structure', '/world/terminus/ostrander/structure', '/world/terminus/harbor/ships/ketch/structure', '/world/terminus/harbor/ships/coaster/structure'];
+    const ships = ['/world/terminus/ships/hesper/structure', '/world/terminus/ships/ostrander/structure', '/world/terminus/city/harbor/ships/ketch/structure', '/world/terminus/city/harbor/ships/coaster/structure'];
     for (const path of ships) {
       const { extent, entrance } = data(path) as { extent: string; entrance: string };
       // Every room row under her extent, off the files.
@@ -302,6 +302,6 @@ describe('the line’s regulars (harbors A2)', () => {
       }
       expect([...seen].sort(), path).toEqual(rooms.sort());
     }
-    expect(data('/world/terminus/ostrander/structure').entrance).toBe('/world/terminus/ostrander/deck');
+    expect(data('/world/terminus/ships/ostrander/structure').entrance).toBe('/world/terminus/ships/ostrander/deck');
   });
 });

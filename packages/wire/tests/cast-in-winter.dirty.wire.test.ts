@@ -26,10 +26,10 @@ declareFile({
 const TESTBED = '/world/testbed';
 const WORKS = '/world/testbed/place/works';
 const SMITH = '/world/testbed/agent/smith';
-const DELIGHT = '/world/terminus/hearts-delight';
-const BYRE = '/world/terminus/hearts-delight/dairy/place/byre';
-const YARD = '/world/terminus/hearts-delight/dairy/place/yard';
-const BOOK = '/world/terminus/hearts-delight/dairy/thing/dairy-book';
+const DELIGHT = '/world/terminus/country/hearts-delight';
+const BYRE = '/world/terminus/country/hearts-delight/dairy/place/byre';
+const YARD = '/world/terminus/country/hearts-delight/dairy/place/yard';
+const BOOK = '/world/terminus/country/hearts-delight/dairy/thing/dairy-book';
 const DAWN_K = 268;
 
 let wiz: Session;
@@ -215,7 +215,7 @@ suite('10 — sleeves count', () => {
 
 suite('15 — light', () => {
   it('⭐ the new warming shanty can be seen in at night', async () => {
-    const shanty = await standIn('/world/terminus/hollow-mere/place/shanty', 'ciw-light');
+    const shanty = await standIn('/world/terminus/hills/hollow-mere/place/shanty', 'ciw-light');
     try {
       await advanceTo(23);
       const look = await shanty.prose('look');

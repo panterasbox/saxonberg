@@ -28,7 +28,7 @@ import {
 import { Currency } from "../Currency";
 
 const BUSINESS = '/world/lounge/idea/business';
-const BANK = '/world/terminus/counting-houses/bank-counter';
+const BANK = '/world/terminus/city/counting-houses/bank-counter';
 const DAVE = '/world/lounge/agent/dave';
 const MARA = '/world/lounge/agent/mara';
 const HOUR = 3_600;

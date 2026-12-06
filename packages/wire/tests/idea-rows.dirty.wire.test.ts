@@ -101,9 +101,9 @@ const B2 = process.env.IDEA_ROWS_B2 === '1';
 /* ───────────────────────── places ───────────────────────── */
 
 const T = '/world/terminus';
-const DELIGHT = `${T}/hearts-delight`;
-const HEARTHWORKS = `${T}/hearthworks`;
-const REJECTION = `${T}/rejection`;
+const DELIGHT = `${T}/country/hearts-delight`;
+const HEARTHWORKS = `${T}/city/hearthworks`;
+const REJECTION = `${T}/hills/rejection`;
 const ETERNAL = `${T}/eternal`;
 
 const CREAMERY = `${DELIGHT}/creamery/place/floor`;
@@ -139,9 +139,9 @@ const M = {
 
 const R = {
   highball: '/trade/hospitality/thing/serving-vessel/highball',
-  lantern: `${T}/general-store/thing/lantern`,
+  lantern: `${T}/city/general-store/thing/lantern`,
   saucer: '/stuff/thing/vessel/saucer',
-  rations: `${T}/general-store/thing/rations`,
+  rations: `${T}/city/general-store/thing/rations`,
   crock: '/trade/dairying/thing/butter-crock',
   pail: '/stuff/thing/vessel/pail',
   fishSkins: '/trade/fishing/thing/fish-skins',

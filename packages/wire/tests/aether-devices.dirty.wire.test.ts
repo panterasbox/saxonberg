@@ -72,15 +72,15 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const STORE = '/world/terminus/general-store/shop-floor';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 const HALL_LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
 const ANAESTHESIA = '/platform/idea/Condition/metabolism/anaesthesia';
 const RUCKSACK = '/trade/tanning/thing/pack/rucksack';
 // The Exchange build's content steps.
-const GATE_A = '/world/terminus/terminal/place/departure-gate-a';
-const TICKET_OFFICE = '/world/terminus/terminal/place/office';
-const HINKLEY_ARRIVAL = '/world/terminus/hinkley-hills/place/arrival';
+const GATE_A = '/world/terminus/city/terminal/place/departure-gate-a';
+const TICKET_OFFICE = '/world/terminus/city/terminal/place/office';
+const HINKLEY_ARRIVAL = '/world/terminus/hills/hinkley-hills/place/arrival';
 const TRAVEL_CARD = '/system/tpa/thing/travel-card';
 const DAVES_BAR = '/world/lounge/place/bar';
 

@@ -1,0 +1,19 @@
+# The standpipe in the yard — a tap on a post, and an inexhaustible water
+# source (the dorm tap's role, out of doors).
+#
+# It matters more than it looks: without water on the lot, every single
+# watering is a round trip into town, which turns the care loop from a
+# habit into a chore. The dorm gave a houseplant a tap down the corridor
+# for the same reason.
+class: /platform/thing/WaterFixture
+data:
+  shortDescription: standpipe
+  keywords: [standpipe, tap, pipe, spigot, water]
+  longDescription: |
+    A galvanised pipe standing out of the grass with a brass tap on top of it, dripping slightly and greening the ground beneath. It was here before the fence was.
+  interiorBulk: true
+  interiorMaterial: /stuff/idea/material/bulk/water
+  # ⭐ The yard hydrant is the DISTRICT's, on the tank's main at the lot line
+  # (water-supply D2): it runs whatever the lot behind it has plumbed. The
+  # house's own taps wait for a plumber's service run.
+  suppliedBy: /world/terminus/hills/hinkley-hills/thing/district-tank

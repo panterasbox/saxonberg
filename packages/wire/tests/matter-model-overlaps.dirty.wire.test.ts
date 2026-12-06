@@ -106,35 +106,35 @@ declareFile({
 /* ───────────────────────────── places ───────────────────────────── */
 
 const TERMINUS = '/world/terminus';
-const HD = '/world/terminus/hearts-delight';
-const REJ = '/world/terminus/rejection';
+const HD = '/world/terminus/country/hearts-delight';
+const REJ = '/world/terminus/hills/rejection';
 /** The committees a staging session sits on — the extents its `eval`s run in. */
 const SEATS = [TERMINUS, HD, REJ];
 
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const GLOWCAP = '/world/terminus/rejection/thing/glowcap-jar';
-const SH = '/world/terminus/goods-yards/sugar-house';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const GLOWCAP = '/world/terminus/hills/rejection/thing/glowcap-jar';
+const SH = '/world/terminus/city/goods-yards/sugar-house';
 const BOILING = `${SH}/place/ground/boiling-floor`;
 const CURING = `${SH}/place/ground/curing-house`;
 const SUGAR_STORE = `${SH}/place/ground/store`;
-const PROVISIONING = '/world/terminus/rejection/place/provisioning';
-const SUGARBUSH = '/world/terminus/rejection/hanging-wood/sugarbush';
-const MOUTH = '/world/terminus/estuary/estuary-mouth';
-const CROWSFOOT = '/world/terminus/goods-yards/crowsfoot/place/floor';
-const BF = '/world/terminus/hearts-delight/brickfield/place';
+const PROVISIONING = '/world/terminus/hills/rejection/place/provisioning';
+const SUGARBUSH = '/world/terminus/hills/rejection/hanging-wood/sugarbush';
+const MOUTH = '/world/terminus/coast/estuary/estuary-mouth';
+const CROWSFOOT = '/world/terminus/city/goods-yards/crowsfoot/place/floor';
+const BF = '/world/terminus/country/hearts-delight/brickfield/place';
 const POTTERS_SHOP = `${BF}/potters-shop`;
 const WEATHERING = `${BF}/weathering-ground`;
 const HACKS = `${BF}/hacks`;
-const CREAMERY = '/world/terminus/hearts-delight/creamery/place/floor';
-const PUT_IN = '/world/terminus/rejection/put-in/landing';
-const TOWN_QUAY = '/world/terminus/harbor/town-quay';
-const HESPER = '/world/terminus/hesper/structure';
-const HESPER_DECK = '/world/terminus/hesper/deck';
-const HESPER_CO = '/world/terminus/hesper/idea/outfit';
+const CREAMERY = '/world/terminus/country/hearts-delight/creamery/place/floor';
+const PUT_IN = '/world/terminus/hills/rejection/put-in/landing';
+const TOWN_QUAY = '/world/terminus/city/harbor/town-quay';
+const HESPER = '/world/terminus/ships/hesper/structure';
+const HESPER_DECK = '/world/terminus/ships/hesper/deck';
+const HESPER_CO = '/world/terminus/ships/hesper/idea/outfit';
 const KESTREL = '/stuff/idea/Watercourse/kestrel';
 /** The water pack's extent — where an `eval` may read the river's own catalogue. */
 const WATER = '/system/water';
-const CHANDLERY = '/world/terminus/wharfside/chandlery/place/floor';
+const CHANDLERY = '/world/terminus/city/wharfside/chandlery/place/floor';
 
 /* ───────────────────────────── rows ───────────────────────────── */
 
@@ -161,7 +161,7 @@ const T = {
   hygrometer: '/stuff/thing/instrument/hygrometer',
   quicklime: '/trade/quarrying/thing/quicklime',
   curingPot: '/trade/sugar/thing/curing-pot',
-  waterskin: '/world/terminus/general-store/thing/waterskin',
+  waterskin: '/world/terminus/city/general-store/thing/waterskin',
 };
 
 const M = {
@@ -176,7 +176,7 @@ const M = {
   stoneware: '/stuff/idea/material/ceramic/stoneware',
   terracotta: '/stuff/idea/material/ceramic/terracotta',
   clay: '/stuff/idea/material/earth/clay',
-  alluvial: '/world/terminus/hearts-delight/idea/material/alluvial-clay',
+  alluvial: '/world/terminus/country/hearts-delight/idea/material/alluvial-clay',
   leadGlaze: '/stuff/idea/material/glaze/lead',
   pitch: '/stuff/idea/material/bulk/pitch',
 };
@@ -185,7 +185,7 @@ const M = {
 const SPIRIT_AROMA = '/base-library/aromas/food/alcohol/spirit';
 const BEER_AROMA = '/base-library/aromas/food/alcohol/beer';
 /** The distiller of record at Crowsfoot — Wren Ashby, the hand. */
-const DISTILLER = '/world/terminus/goods-yards/crowsfoot/agent/hand';
+const DISTILLER = '/world/terminus/city/goods-yards/crowsfoot/agent/hand';
 
 /**
  * Unique keywords each staged thing carries, so it is found again after the

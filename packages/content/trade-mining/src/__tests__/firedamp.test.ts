@@ -53,7 +53,7 @@ const REJECTION = join(
   'content',
   'world',
   'terminus',
-  'rejection',
+  'hills', 'rejection',
 );
 const FIREDAMP = '/stuff/idea/material/gas/firedamp';
 

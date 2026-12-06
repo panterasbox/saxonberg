@@ -30,7 +30,7 @@
  *   - 5's *unvisited* half: the only Kestrel shore room props the outfall,
  *     so a wire session cannot read that reach without loading it; the
  *     row-fouls half is `water/src/__tests__/Contamination.test.ts`.
- *   - Ricky's list (a dialogue wheel) is `terminus/src/realty/__tests__/
+ *   - Ricky's list (a dialogue wheel) is `terminus/src/city/realty/__tests__/
  *     Realtor.test.ts`. ⚠ 8 (log back in to a keyed room after a
  *     restart) was NEVER run — a wire file cannot restart the server, and
  *     it merged unverified; see scan-sweep-slate's Left list.
@@ -68,15 +68,15 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const DECK = '/world/terminus/hesper/deck';
+const DECK = '/world/terminus/ships/hesper/deck';
 const FARM_YARD = '/world/terminus/eternal/campus-farm/place/yard';
-const REGISTRY = '/world/terminus/registry/office';
-const REALTY = '/world/terminus/realty/office';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const RIVER_BANK = '/world/terminus/wharfside/bank';
-const DISTILLERY = '/world/terminus/goods-yards/veshko/place/distillery';
-const PUBLIC_WORKS = '/world/terminus/hearts-delight/public-works/place/yard';
-const FARMSTEAD = '/world/terminus/hearts-delight/place/farmstead-yard';
+const REGISTRY = '/world/terminus/city/registry/office';
+const REALTY = '/world/terminus/city/realty/office';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const RIVER_BANK = '/world/terminus/city/wharfside/bank';
+const DISTILLERY = '/world/terminus/city/goods-yards/veshko/place/distillery';
+const PUBLIC_WORKS = '/world/terminus/country/hearts-delight/public-works/place/yard';
+const FARMSTEAD = '/world/terminus/country/hearts-delight/place/farmstead-yard';
 
 const squash = (t: string): string => plain(t).replace(/\s+/g, ' ').trim();
 
@@ -140,7 +140,7 @@ suite('2. a house that advertises is NOT booted, and its opening shows on the fi
     // coming aboard stands the house up — the lookout seat asks nothing.
     // ⭐ Her rooms are a copy she stands (zone-instancing D12): stand her up
     // before opening a session in one by its row.
-    await stageShip('/world/terminus/hesper/structure', {});
+    await stageShip('/world/terminus/ships/hesper/structure', {});
     const s = await Session.open(uniqueHandle('lookout'), { startLocation: DECK });
     try {
       let seen = '';

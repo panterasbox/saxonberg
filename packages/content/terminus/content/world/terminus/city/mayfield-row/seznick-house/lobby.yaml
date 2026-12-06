@@ -1,0 +1,45 @@
+# The Seznick House lobby — the building's authored ground floor. The
+# stair up is installed at warm by the BuildingWarren (an UpstairsExit —
+# impassable while no unit is leased above, the dorm's honest-empty
+# rule); the way back out is the street door.
+# ⭐ A kept place (persistence-model D4): this building can be sold, so it is
+# authored with a kept room — the building's coats and condition ride it.
+class: /platform/place/PersistentHall
+data:
+  shortDescription: Seznick House lobby
+  keywords: [lobby, seznick, house]
+  register: definite
+  alternateNames: [hall, entrance]
+  _address: terminus/mayfield-row/seznick-house
+  # ⭐ No ambient of its own: this room is LIT BY SPILL from
+  # the street, through a doorway that stands open. The light walk
+  # already carries daylight one hop at full strength, so the room is
+  # bright by day and DARK at night — which is the whole point, and it
+  # costs no authored number at all.
+  coords:
+    x: 1
+    y: 0
+    z: 0
+  longDescription: |
+    A narrow lobby of dark wainscot and diamond floor tile, pigeonholes for the post behind a shelf nobody dusts, and the manager's door standing ajar at the back with a radio murmuring behind it. The stair climbs into the house's quiet; the letting board by the door lists floors, not names.
+  exits:
+    out:
+      destination: /world/terminus/city/mayfield-row/street
+  props:
+    # ⭐ The residential consumer the grid readies (energy build) — lit because
+    # the line reaches this premises, dark when a cut upstream takes it.
+    - /world/terminus/city/mayfield-row/seznick-house/thing/hall-light
+    # ⭐ The agency's boxroom: a former tenant's things go here at the end of
+    # a lease (persistence-model D11).
+    - { template: /world/terminus/city/mayfield-row/seznick-house/thing/storeroom, as: storeroom }
+  cast:
+    - /world/terminus/city/mayfield-row/agent/walter
+  details:
+    board:
+      keywords: [board, letting, list]
+      description: |
+        A letting board of sliding wooden tabs — floors and doors, vacant or taken, no names. Walter keeps it current the way some men keep clocks.
+    pigeonholes:
+      keywords: [pigeonholes, post, mail]
+      description: |
+        A grid of little wooden mouths, most empty. The post comes twice a day whether anyone writes or not.

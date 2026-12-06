@@ -123,7 +123,7 @@ describe('⚠ lard is not suet, and the chandler can tell', () => {
 describe('⭐⭐ a joint costs more than trim', () => {
   it('the general store prices a loin well above stew meat', () => {
     const counter = row(
-      '../../../terminus/content/world/terminus/general-store/counter.yaml',
+      '../../../terminus/content/world/terminus/city/general-store/counter.yaml',
     );
     const prices = counter.data.prices as Record<string, number>;
     const joint = prices['/trade/cooking/thing/cut/cut-loin'];
@@ -141,7 +141,7 @@ describe('⭐⭐ a joint costs more than trim', () => {
 
   it('⭐ and it sells the tools the depth needs', () => {
     const prices = (
-      row('../../../terminus/content/world/terminus/general-store/counter.yaml')
+      row('../../../terminus/content/world/terminus/city/general-store/counter.yaml')
         .data.prices as Record<string, number>
     );
     expect(prices['/trade/cooking/thing/meat-saw']).toBeGreaterThan(0);

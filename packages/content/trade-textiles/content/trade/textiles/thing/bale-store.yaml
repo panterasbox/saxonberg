@@ -32,7 +32,7 @@ data:
   # and a hand told to `get bale from stock` must not find the shelf it
   # is meant to be filling.
   longDescription: "Bales of retted flax stacked against the river end of the shed, still smelling of the pond they came out of. The cord bindings are somebody else's knots."
-  businessPath: /world/terminus/wharfside/mill/idea/outfit
+  businessPath: /world/terminus/city/wharfside/mill/idea/outfit
   # Two bales standing — a working day's worth, not a warehouse.
   stockLines:
     - { itemTemplatePath: /trade/textiles/thing/flax-bale, par: 2 }

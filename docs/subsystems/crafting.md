@@ -1478,7 +1478,7 @@ kit: whetstone, iron ingots, sewing kit.
 **The Business wiring is load-bearing, not decoration** (learned in
 this build): `order` resolves its maker off the SHIFT, so a venue with no
 rostered on-shift position has **nobody to serve it** —
-`hearthworks/content/world/terminus/hearthworks/idea/business.yaml` rosters
+`hearthworks/content/world/terminus/city/hearthworks/idea/business.yaml` rosters
 the smith + cook 24/7, and since trades-and-labor each names the
 discipline it serves (`fulfills: [smithing]` / `[cooking]`) rather than a
 bare flag, because this house is precisely the one that runs two trades

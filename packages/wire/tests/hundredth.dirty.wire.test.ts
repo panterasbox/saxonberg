@@ -93,20 +93,20 @@ declareFile({
 });
 
 // ── where, in content (see the header) ────────────────────────────────────
-const SQUARE = '/world/terminus/market/square';
-const GATE_A = '/world/terminus/terminal/place/departure-gate-a';
+const SQUARE = '/world/terminus/city/market/square';
+const GATE_A = '/world/terminus/city/terminal/place/departure-gate-a';
 const CROSSROADS_HUB = '/world/newbie-wilds/crossroads/hub';
 const TRAVEL_CARD = '/system/tpa/thing/travel-card';
-const TOWPATH = '/world/terminus/estuary/lower-towpath';
-const ICEHOUSE_PLATFORM = '/world/terminus/hollow-mere/icehouse/place/platform';
+const TOWPATH = '/world/terminus/coast/estuary/lower-towpath';
+const ICEHOUSE_PLATFORM = '/world/terminus/hills/hollow-mere/icehouse/place/platform';
 const ICE_BLOCK = '/stuff/thing/casting/ice-block';
-const YARDS = '/world/terminus/goods-yards/yard';
-const ORE = '/world/terminus/rejection/thing/copper-ore';
-const WHARFSIDE_BANK = '/world/terminus/wharfside/bank';
+const YARDS = '/world/terminus/city/goods-yards/yard';
+const ORE = '/world/terminus/hills/rejection/thing/copper-ore';
+const WHARFSIDE_BANK = '/world/terminus/city/wharfside/bank';
 // The harbor (the harbors drive's own staging, copied).
-const MOUTH = '/world/terminus/estuary/estuary-mouth';
-const HESPER = '/world/terminus/hesper/structure';
-const HESPER_CO = '/world/terminus/hesper/idea/outfit';
+const MOUTH = '/world/terminus/coast/estuary/estuary-mouth';
+const HESPER = '/world/terminus/ships/hesper/structure';
+const HESPER_CO = '/world/terminus/ships/hesper/idea/outfit';
 const SEA = '/stuff/idea/WaterExpanse/greywater';
 const BAR = `${SEA}/bar`;
 const ISLAND = `${SEA}/waponi-woo`;

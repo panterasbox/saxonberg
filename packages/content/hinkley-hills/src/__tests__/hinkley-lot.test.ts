@@ -30,7 +30,7 @@ const read = (rel: string): { class?: string; extends?: string; data?: Record<st
     data?: Record<string, unknown>;
   };
 
-const HINKLEY = "world/terminus/hinkley-hills";
+const HINKLEY = "world/terminus/hills/hinkley-hills";
 /** The house plan's rooms, by leaf. */
 const rooms: Record<string, { class?: string; data?: Record<string, unknown> }> = Object.fromEntries(
   ["yard", "indoors/hall", "indoors/kitchen", "indoors/living", "indoors/bedroom", "indoors/bathroom", "garden"].map(

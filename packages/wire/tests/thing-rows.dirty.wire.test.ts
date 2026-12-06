@@ -83,10 +83,10 @@ const B2 = process.env.THING_ROWS_B2 === '1';
 /* ───────────────────────── places ───────────────────────── */
 
 const T = '/world/terminus';
-const DELIGHT = `${T}/hearts-delight`;
-const YARDS = `${T}/goods-yards`;
-const WHARFSIDE = `${T}/wharfside`;
-const REJECTION = `${T}/rejection`;
+const DELIGHT = `${T}/country/hearts-delight`;
+const YARDS = `${T}/city/goods-yards`;
+const WHARFSIDE = `${T}/city/wharfside`;
+const REJECTION = `${T}/hills/rejection`;
 const ETERNAL = `${T}/eternal`;
 const LOUNGE = '/world/lounge';
 
@@ -100,13 +100,13 @@ const LAUNDRY = `${WHARFSIDE}/lavoir/place/laundry`;
 const WINZE = `${REJECTION}/ferrow/winze-foot`;
 const BAR = `${LOUNGE}/place/bar`;
 const LOBBY = `${ETERNAL}/duncan-hall/place/lobby`;
-const TERMINAL = `${T}/terminal/place/hall`;
+const TERMINAL = `${T}/city/terminal/place/hall`;
 const FARM_YARD = `${ETERNAL}/campus-farm/place/yard`;
-const TOWPATH = `${T}/estuary/lower-towpath`;
-const LANDING = `${T}/nesbit-ferry/landing`;
+const TOWPATH = `${T}/coast/estuary/lower-towpath`;
+const LANDING = `${T}/coast/nesbit-ferry/landing`;
 
 /** Every parcel the founder stages in. */
-const PARCELS = [T, DELIGHT, YARDS, WHARFSIDE, REJECTION, ETERNAL, `${T}/terminal`, `${T}/estuary`, `${T}/nesbit-ferry`, LOUNGE, TESTBED];
+const PARCELS = [T, DELIGHT, YARDS, WHARFSIDE, REJECTION, ETERNAL, `${T}/city/terminal`, `${T}/coast/estuary`, `${T}/coast/nesbit-ferry`, LOUNGE, TESTBED];
 
 const parcelOf = (place: string): string =>
   [...PARCELS].sort((a, b) => b.length - a.length).find((p) => place.startsWith(`${p}/`)) ?? T;
@@ -123,7 +123,7 @@ const R = {
   dryLog: '/stuff/thing/items/dry-log',
   charcoal: '/trade/fuel/thing/charcoal',
   mug: '/trade/hospitality/thing/serving-vessel/mug',
-  campChair: `${T}/university-avenue/thing/camp-chair`,
+  campChair: `${T}/city/university-avenue/thing/camp-chair`,
   trapKit: '/stuff/thing/traps/trap-kit',
   axeHead: '/trade/smithing/thing/part/axe-head',
   axeHaft: '/trade/carpentry/thing/timber/axe-haft',

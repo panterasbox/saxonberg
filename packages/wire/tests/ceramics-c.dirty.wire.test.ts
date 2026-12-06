@@ -74,16 +74,16 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const B = '/world/terminus/hearts-delight/brickfield/place';
+const B = '/world/terminus/country/hearts-delight/brickfield/place';
 const SHOP = `${B}/potters-shop`;
 const PIT = `${B}/clay-pit`;
 const TEMPER = `${B}/temper-pit`;
 const YARD = `${B}/weathering-ground`;
-const GATE = '/world/terminus/hearts-delight/place/valley-gate';
-const MILL = '/world/terminus/hearts-delight/place/mill-house';
-const SQUARE = '/world/terminus/market/square';
-const STORE = '/world/terminus/general-store/shop-floor';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+const GATE = '/world/terminus/country/hearts-delight/place/valley-gate';
+const MILL = '/world/terminus/country/hearts-delight/place/mill-house';
+const SQUARE = '/world/terminus/city/market/square';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 
 const CHARCOAL = '/trade/fuel/thing/charcoal';
 const PAIL = '/stuff/thing/vessel/pail';
@@ -201,14 +201,14 @@ async function freeHands(s: Session): Promise<void> {
 
 /**
  * The potter's login: the one session here that types code (`stageDry`'s
- * `eval --parcel /world/terminus/hearts-delight`), so the wizard axis and a
+ * `eval --parcel /world/terminus/country/hearts-delight`), so the wizard axis and a
  * seat on the Delight's committee — seated, not a credential (wizard-axis
  * D13). Everyone else logs in as a plain player.
  */
 const casters = new Set<string>();
 const loginAs = (handle: string, where: string): SessionOptions =>
   casters.has(handle)
-    ? { startLocation: where, wizard: true, committees: ['/world/terminus/hearts-delight'] }
+    ? { startLocation: where, wizard: true, committees: ['/world/terminus/country/hearts-delight'] }
     : { startLocation: where };
 
 /** The same person somewhere else (inventory travels). */
@@ -317,7 +317,7 @@ async function stageDry(s: Session, target: string, dryness: number): Promise<st
   // No `;` anywhere: the command line splits on it.
   await say(
     s,
-    `eval --parcel /world/terminus/hearts-delight --on ${target} --all self.seedDryness ? (self.seedDryness(${dryness}), 'dried') : 'not moist'`,
+    `eval --parcel /world/terminus/country/hearts-delight --on ${target} --all self.seedDryness ? (self.seedDryness(${dryness}), 'dried') : 'not moist'`,
   );
   return examine(s, target);
 }

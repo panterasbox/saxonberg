@@ -94,18 +94,18 @@ declareFile({
 });
 
 // ── where ───────────────────────────────────────────────────────────────────
-const STORE = '/world/terminus/general-store/shop-floor';
-const STORE_EXTENT = '/world/terminus/general-store';
-const REALTY = '/world/terminus/realty/office';
-const REALTY_EXTENT = '/world/terminus/realty';
-const WARD = '/world/terminus/infirmary/ward';
-const AVENUE = '/world/terminus/counting-houses/avenue-block';
-const YARDS = '/world/terminus/goods-yards/yard';
-const CROSSING = '/world/terminus/university-avenue/place/crossing';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const STORE_EXTENT = '/world/terminus/city/general-store';
+const REALTY = '/world/terminus/city/realty/office';
+const REALTY_EXTENT = '/world/terminus/city/realty';
+const WARD = '/world/terminus/city/infirmary/ward';
+const AVENUE = '/world/terminus/city/counting-houses/avenue-block';
+const YARDS = '/world/terminus/city/goods-yards/yard';
+const CROSSING = '/world/terminus/city/university-avenue/place/crossing';
 /** A street on no meter: Delight Road's parcel names no feeder. */
-const ROADSIDE = '/world/terminus/delight-road/crossroads';
-const BANKING_HALL = '/world/terminus/counting-houses/banking-hall';
-const SEZNICK_LOBBY = '/world/terminus/mayfield-row/seznick-house/lobby';
+const ROADSIDE = '/world/terminus/country/delight-road/crossroads';
+const BANKING_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const SEZNICK_LOBBY = '/world/terminus/city/mayfield-row/seznick-house/lobby';
 const DORM_LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
 const CITY = '/world/terminus';
 // the test world's power lane (W5)
@@ -116,7 +116,7 @@ const CLINIC = '/world/testbed/place/clinic';
 const COTTAGE_CONVERTER = '/world/testbed/thing/mana-converter/cottage-converter';
 
 // ── what is staged ──────────────────────────────────────────────────────────
-const INTERTIE = '/world/terminus/goods-yards/thing/intertie';
+const INTERTIE = '/world/terminus/city/goods-yards/thing/intertie';
 const WATERCOURSES = '/system/water/idea/WatercourseCatalogue';
 const GRID = '/system/energy/idea/GridCatalogue';
 const CASCADE = 'cold-fell:cascade';

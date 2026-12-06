@@ -468,7 +468,7 @@ describe('the colony', () => {
     const lantern = makeStuff(() => new Smoker());
     stampTemplatePathForTest(
       lantern,
-      '/world/terminus/general-store/thing/lantern',
+      '/world/terminus/city/general-store/thing/lantern',
     );
     expect(h.canAddContainable(lantern as never).ok).toBe(false);
     let threw = false;

@@ -86,7 +86,7 @@ import {
  * ⭐ **Lowered 241 → 240 by the reachability sweep (2026-10-07)**, and
  * again the gate is what asked.
  *
- * What left the set is `/world/terminus/general-store/thing/saucer`,
+ * What left the set is `/world/terminus/city/general-store/thing/saucer`,
  * which authored neither a mass nor a material and now states neither —
  * it `extends:` the commons' saucer instead. ⚠ The two rows were
  * near-duplicate `Feeder` bowls and BOTH were unreachable, which is how

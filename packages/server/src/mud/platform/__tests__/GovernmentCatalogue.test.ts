@@ -43,13 +43,13 @@ const GOVERNMENTS: Loose[] = [
   {
     key: "terminus-city",
     name: "the City of Terminus",
-    treasury: "/world/terminus/budget",
-    departments: ["/world/terminus/registry/business"],
+    treasury: "/world/terminus/idea/budget",
+    departments: ["/world/terminus/city/registry/business"],
     seats: [
       {
         key: "magistrate",
         label: "Magistrate of Terminus",
-        department: "/world/terminus/registry/business",
+        department: "/world/terminus/city/registry/business",
         positionKey: "magistrate",
       },
     ],
@@ -127,7 +127,7 @@ describe("GovernmentCatalogue", () => {
     g.departments.push("/mutated");
     g.seats[0]!.label = "mutated";
     const again = cat.getGovernment("terminus-city")!;
-    expect(again.departments).toEqual(["/world/terminus/registry/business"]);
+    expect(again.departments).toEqual(["/world/terminus/city/registry/business"]);
     expect(again.seats[0]!.label).toBe("Magistrate of Terminus");
   });
 

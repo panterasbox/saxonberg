@@ -1,0 +1,31 @@
+class: /platform/agent/Cast
+extends: /stuff/agent/person
+data:
+  name: Hedda
+  keywords: [hedda, boss]
+  pronouns: she
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  shortDescription: Hedda the ice boss
+  register: proper
+  longDescription: |
+    A big woman in a sheepskin with a spud in her fist, who looks at the ice a long time before she lets anybody out on it.
+  archetype: labourer
+  competence:
+    - { discipline: ice-harvesting, asserting: proficient }
+  # Her own scraper and marker (an NPC's `props:`): the boss scrapes the
+  # first patch and scores the grid before she lets the crew on.
+  props:
+    - /trade/ice/thing/scraper
+    - /trade/ice/thing/hand-marker
+  # ⭐ Stays in the story off shift (cast-in-winter D17): its own visit
+  # hours walk it to the shed, so it is never out of the narrative.
+  presence: { offShift: here }
+  behaviors:
+    # ⭐ Off shift, to the company's shed (persistence-model D15 — the house
+    # hand stays in the story — `presence` above — and walks there).
+    - brain: /lib/behavior/frequents
+      trigger: candidate
+      config:
+        place: /world/terminus/hills/hollow-mere/shed/place/shed
+        visits:
+          - { days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 24] }

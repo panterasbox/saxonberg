@@ -14,9 +14,9 @@ import { openWorldAs, runCommand } from './helpers';
  * pack's own reason handled by its path.
  */
 
-const BANK = '/world/terminus/wharfside/bank';
-const PUMP_DOOR = '/world/terminus/wharfside/thing/pump-house-door';
-const RIDE = '/world/terminus/rejection/hanging-wood/ride';
+const BANK = '/world/terminus/city/wharfside/bank';
+const PUMP_DOOR = '/world/terminus/city/wharfside/thing/pump-house-door';
+const RIDE = '/world/terminus/hills/rejection/hanging-wood/ride';
 const BILLHOOK = '/trade/forestry/thing/billhook';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 

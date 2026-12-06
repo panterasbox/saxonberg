@@ -46,8 +46,8 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const CROSSING = '/world/terminus/university-avenue/place/crossing';
-const MARKET = '/world/terminus/market/square';
+const CROSSING = '/world/terminus/city/university-avenue/place/crossing';
+const MARKET = '/world/terminus/city/market/square';
 /** The lounge's SATELLITE row — cloned per landing, named by nothing. */
 const LOUNGE_SATELLITE = '/world/lounge/place/lounge';
 /** The lounge's BAR — one place, so its row IS its handle. */
@@ -203,7 +203,7 @@ suite('3 — two of a kind are both addressable, and the world can list them', (
     }
     const where = await wizard.cmd(
       `eval --parcel /world/terminus return (() => {` +
-        `const f = StuffApi.findByTemplatePath('/world/terminus/market/stalls');` +
+        `const f = StuffApi.findByTemplatePath('/world/terminus/city/market/stalls');` +
         `if (!f) return 'no fixture';` +
         `return JSON.stringify(f.lets);` +
         `})()`,

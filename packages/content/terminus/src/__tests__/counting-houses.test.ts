@@ -54,8 +54,8 @@ function seedData(rel: string): Record<string, unknown> {
   return parsed.data ?? {};
 }
 
-const CH = "world/terminus/counting-houses";
-const COUNTER_PATH = "/world/terminus/counting-houses/bank-counter";
+const CH = "world/terminus/city/counting-houses";
+const COUNTER_PATH = "/world/terminus/city/counting-houses/bank-counter";
 const ALICE = "/platform/agent/Avatar/alice";
 
 // Mirrors a real avatar closely enough for the money arc: Propertied (so the
@@ -68,34 +68,34 @@ class TestAvatar extends ContainerMixin(ContainableMixin(PropertiedMixin(Idea)))
 describe("Goodkin seeds — the authored branch is well-formed", () => {
   it("the room exit chain walks crossing → avenue → hall ↔ parlor", () => {
     const crossing = seedData(
-      "world/terminus/university-avenue/place/crossing.yaml",
+      "world/terminus/city/university-avenue/place/crossing.yaml",
     ) as { exits: Record<string, { destination: string }> };
     expect(crossing.exits.west?.destination).toBe(
-      "/world/terminus/counting-houses/avenue-block",
+      "/world/terminus/city/counting-houses/avenue-block",
     );
     const avenue = seedData(`${CH}/avenue-block.yaml`) as {
       exits: Record<string, { destination: string }>;
     };
     expect(avenue.exits.east?.destination).toBe(
-      "/world/terminus/university-avenue/place/crossing",
+      "/world/terminus/city/university-avenue/place/crossing",
     );
     expect(avenue.exits.west?.destination).toBe(
-      "/world/terminus/counting-houses/banking-hall",
+      "/world/terminus/city/counting-houses/banking-hall",
     );
     const hall = seedData(`${CH}/banking-hall.yaml`) as {
       exits: Record<string, { destination: string }>;
     };
     expect(hall.exits.east?.destination).toBe(
-      "/world/terminus/counting-houses/avenue-block",
+      "/world/terminus/city/counting-houses/avenue-block",
     );
     expect(hall.exits.north?.destination).toBe(
-      "/world/terminus/counting-houses/circle-parlor",
+      "/world/terminus/city/counting-houses/circle-parlor",
     );
     const parlor = seedData(`${CH}/circle-parlor.yaml`) as {
       exits: Record<string, { destination: string }>;
     };
     expect(parlor.exits.south?.destination).toBe(
-      "/world/terminus/counting-houses/banking-hall",
+      "/world/terminus/city/counting-houses/banking-hall",
     );
   });
 

@@ -21,6 +21,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const PACK = join(here, '..', '..');
 const BAKING = join(PACK, 'content', 'trade', 'baking');
 const MATS = join(PACK, 'content', 'stuff', 'idea', 'material', 'food');
+// The dough states sit in their family's folder (row-folders W4); bread stays beside them.
+const matFile = (m: string): string => join(MATS, m === 'bread' ? '' : 'dough', `${m}.yaml`);
 const RECIPES = join(PACK, 'content', 'recipes');
 
 /** A row as the game reads it: a dough extends the `dough` kind (idea-rows W4), whose lines sit under its own. */
@@ -53,7 +55,7 @@ describe('the five materials, and why there are exactly five', () => {
       'bread',
       'levain',
     ]) {
-      expect(existsSync(join(MATS, `${m}.yaml`)), m).toBe(true);
+      expect(existsSync(matFile(m)), m).toBe(true);
     }
   });
 
@@ -77,7 +79,7 @@ describe('the five materials, and why there are exactly five', () => {
 
   it('every dough state is perishable — a wet dough goes off fast', () => {
     for (const m of ['dough', 'proofed-dough', 'collapsed-dough', 'bread', 'levain']) {
-      const d = row(join(MATS, `${m}.yaml`));
+      const d = row(matFile(m));
       expect(d.spoilActivationEnergy, m).toBeGreaterThan(0);
       expect(d.waterActivity, m).toBeGreaterThan(0.6);
     }
@@ -91,7 +93,7 @@ describe('⭐ the proof is a real ferment on the shipped substrate', () => {
   it('it rides MaturationProfile, matching the dough by TAG', () => {
     expect(profile().__class).toBeUndefined(); // a document, not a row
     expect(profile().inputCategory).toBe('dough');
-    expect((row(join(MATS, 'dough.yaml')).tags as string[])).toContain('dough');
+    expect((row(matFile('dough')).tags as string[])).toContain('dough');
   });
 
   it('⭐⭐ the cloth is the decision — wild flora if you leave it OFF', () => {
@@ -228,7 +230,7 @@ describe('the rows', () => {
     // `servingKg` (`BlendLabel.amountsOf`, ceramics re-plan R1-D1). Same
     // arithmetic here, over the milling pack's two material rows, so the
     // claim is checked against the shipped numbers and not a stub.
-    const MILL = join(PACK, '..', 'trade-milling', 'content', 'stuff', 'idea', 'material', 'food');
+    const MILL = join(PACK, '..', 'trade-milling', 'content', 'stuff', 'idea', 'material', 'food', 'cereal');
     const mats: Record<string, Record<string, unknown>> = {
       '/stuff/idea/material/food/cereal/wheat-flour': row(join(MILL, 'wheat-flour.yaml')),
       '/stuff/idea/material/food/cereal/bran': row(join(MILL, 'bran.yaml')),
@@ -281,7 +283,7 @@ describe('the rows', () => {
     };
     expect(crock.extends).toBe('/stuff/thing/kind/culture-jar');
     const kind = YAML.parse(
-      readFileSync(join(PACK, '..', 'generic-objects', 'content', 'stuff', 'thing', 'culture-jar.yaml'), 'utf-8'),
+      readFileSync(join(PACK, '..', 'generic-objects', 'content', 'stuff', 'thing', 'kind', 'culture-jar.yaml'), 'utf-8'),
     ) as { class?: string };
     expect(kind.class).toBe('/platform/thing/Vat');
   });

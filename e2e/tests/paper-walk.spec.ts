@@ -10,8 +10,8 @@ import { openWorldAs, runCommand } from './helpers';
  * the screen in words.
  */
 
-const STORE = '/world/terminus/general-store/shop-floor';
-const GAZETTE = '/world/terminus/gazette/office';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const GAZETTE = '/world/terminus/city/gazette/office';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 
 async function transcript(page: Page): Promise<string> {

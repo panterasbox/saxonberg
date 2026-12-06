@@ -77,14 +77,14 @@ class ConsignmentShelf extends PersistableMixin(
 // fixture over the base is the whole of what these tests need.
 class Stock extends StockBase {}
 
-const BANK = "/world/terminus/counting-houses/bank-counter";
-const SHELF = "/world/terminus/general-store/consignment-shelf";
+const BANK = "/world/terminus/city/counting-houses/bank-counter";
+const SHELF = "/world/terminus/city/general-store/consignment-shelf";
 
 /** The store's Business (operates the shelf; authored custody). */
 async function makeStoreBusiness(): Promise<string> {
   const biz = makeStuffAtPath(
     () => new BusinessEntity(),
-    "/world/terminus/general-store/business",
+    "/world/terminus/city/general-store/business",
   );
   biz.proprietorPath = "";
   biz.positions = [];
@@ -433,7 +433,7 @@ describe("Consignment — sell loop over real ownership", () => {
     // A sibling shelf with NO override still rides the global cap.
     const plain = makeStuffAtPath(
       () => new ConsignmentShelf(),
-      "/world/terminus/general-store/plain-shelf",
+      "/world/terminus/city/general-store/plain-shelf",
     );
     ContainmentApi.move(plain as never, loc as never);
     const extra = makeStuffAtPath(() => {

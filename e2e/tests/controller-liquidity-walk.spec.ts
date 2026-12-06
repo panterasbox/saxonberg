@@ -19,11 +19,11 @@ import { openWorldAs, openWorldAsFounder, runCommand } from './helpers';
  * `test-results/controller-liquidity-walk/`.
  */
 
-const SQUARE = '/world/terminus/market/square';
-const STORE = '/world/terminus/general-store/shop-floor';
-const SMITHY = '/world/terminus/hearthworks/place/smithy';
-const PUT_IN = '/world/terminus/rejection/put-in/landing';
-const REALTY = '/world/terminus/realty/office';
+const SQUARE = '/world/terminus/city/market/square';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const SMITHY = '/world/terminus/city/hearthworks/place/smithy';
+const PUT_IN = '/world/terminus/hills/rejection/put-in/landing';
+const REALTY = '/world/terminus/city/realty/office';
 const TERMINUS = '/world/terminus';
 const LOUNGE = '/world/lounge';
 const ORANGE = '/trade/farming/thing/provision/orange';

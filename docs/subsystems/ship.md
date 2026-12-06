@@ -287,7 +287,7 @@ consumer ([employment.md § The owners authority](./employment.md)).
   its first `cap-table` paper at its founding. An authored ship's
   company is her `house:` row (the Hesper's outfit, the regulars' companies
   and the Greywater Line's office at 64/64; the Ostrander's held by
-  `/world/terminus/budget`).
+  `/world/terminus/idea/budget`).
 - `Ship.company()`, `managingOwner()` (a holder of **more than half** the
   units, else nobody), `shareHolders()`, and `refreshOwners()` (cached for
   the synchronous `answersFor`).
@@ -625,8 +625,8 @@ file's header.
   the register (`…/platform/idea/ShipRegister/terminus-city.yaml`,
   `content/ships/terminus-city/*.yaml`, `Government/terminus-city.yaml`
   `shipRegister:`); the yard's hull book
-  (`…/world/terminus/harbor/yard/thing/hull-book.yaml`); the put-in
-  (`packages/content/rejection/content/world/terminus/rejection/put-in/`);
+  (`…/world/terminus/city/harbor/yard/thing/hull-book.yaml`); the put-in
+  (`packages/content/rejection/content/world/terminus/hills/rejection/put-in/`);
   `settings/world/ship.yaml`.
 
 ## Deferred

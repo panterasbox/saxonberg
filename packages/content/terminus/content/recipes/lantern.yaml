@@ -19,7 +19,7 @@ inputSlots:
   - { slot: pane, category: glass, minGrade: poor, kind: item, count: 1 }
   - { slot: wick, category: textile, minGrade: poor, kind: item, count: 1 }
 toolCapabilities: []
-outputTemplate: /world/terminus/general-store/thing/lantern
+outputTemplate: /world/terminus/city/general-store/thing/lantern
 outputMaterial: ''
 outputApplication: tangible
 difficulty: standard

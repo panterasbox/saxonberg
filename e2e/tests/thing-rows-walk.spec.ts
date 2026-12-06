@@ -29,10 +29,10 @@ const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 
 const T = '/world/terminus';
 const BAR = '/world/lounge/place/bar';
-const SHORE = `${T}/hollow-mere/place/shore`;
-const TOWPATH = `${T}/valley-road/towpath`;
-const QUAY = `${T}/wharfside/bank`;
-const TERMINAL = `${T}/terminal/place/hall`;
+const SHORE = `${T}/hills/hollow-mere/place/shore`;
+const TOWPATH = `${T}/country/valley-road/towpath`;
+const QUAY = `${T}/city/wharfside/bank`;
+const TERMINAL = `${T}/city/terminal/place/hall`;
 
 const MUG = '/trade/hospitality/thing/serving-vessel/mug';
 const PAIL = '/stuff/thing/vessel/pail';

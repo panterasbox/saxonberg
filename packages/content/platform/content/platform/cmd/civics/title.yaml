@@ -126,7 +126,7 @@ subcommands:
         required: true
         greedy: true
     examples:
-      - cmd: title publish /world/terminus/market
+      - cmd: title publish /world/terminus/city/market
         note: Open it — exits into it stop refusing
   offline:
     controller: /platform/idea/cmd/civics/TitleOfflineController
@@ -143,7 +143,7 @@ subcommands:
         required: true
         greedy: true
     examples:
-      - cmd: title offline /world/terminus/market
+      - cmd: title offline /world/terminus/city/market
         note: Take it dark — the people inside are moved out first
   transfer:
     controller: /platform/idea/cmd/civics/TitleTransferController

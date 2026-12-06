@@ -36,7 +36,7 @@ type Loose = Record<string, unknown>;
 
 class TestLocation extends Place {}
 
-const BUSINESS = "/world/terminus/registry/business";
+const BUSINESS = "/world/terminus/city/registry/business";
 
 const GOVERNMENTS: Loose[] = [
   {

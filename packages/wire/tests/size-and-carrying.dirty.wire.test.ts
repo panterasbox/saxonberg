@@ -82,7 +82,7 @@ const T = {
   mug: '/trade/hospitality/thing/serving-vessel/mug',
   bowl: '/stuff/thing/items/bowl',
   key: '/stuff/thing/Key',
-  lantern: '/world/terminus/general-store/thing/lantern',
+  lantern: '/world/terminus/city/general-store/thing/lantern',
   coat: '/trade/tailoring/thing/coat',
   belt: '/trade/tanning/thing/garment/belt',
   pouch: '/trade/tanning/thing/pack/belt-pouch',

@@ -279,7 +279,7 @@ export class ParcelRecord extends Document {
    * It lives here rather than being derived from the address tree
    * because the two do **not** correspond: a room's content path and
    * its `_address` are independent by design (the market square sits at
-   * `/world/terminus/market/square` and is addressed
+   * `/world/terminus/city/market/square` and is addressed
    * `terminus/city/counting-houses/market-square`). A citation on the
    * land is the only honest link between a title and a river.
    *

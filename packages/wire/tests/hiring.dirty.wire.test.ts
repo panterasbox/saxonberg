@@ -87,7 +87,7 @@ const EXECUTIVE = '/compact/executive';
 /** Where Iffy clocks on from: the lounge, which the company does not operate. */
 const LOUNGE = '/world/lounge/place/lounge';
 /** A Goodkin branch, where a worker's balance is read (`bank` banks here). */
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 /** The founding release (requirements § Surface decisions; moderation-slate § 25d). */
 const FOUNDING_HEADLINE = 'Founding appropriation to Bobalu Smallberries Productions';
 const FOUNDING_BODY =

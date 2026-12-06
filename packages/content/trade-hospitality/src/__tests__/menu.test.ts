@@ -73,6 +73,11 @@ const PRESSES = ['press-lime', 'press-lemon', 'press-orange', 'press-grapefruit'
 
 type Row = { path: string; class: string; data: Record<string, unknown> };
 
+/** The rows of `dir`'s named family folders. */
+function sub(pack: string, dir: string, prefix: string, folders: string[]): Row[] {
+  return folders.flatMap((f) => yamlDir(pack, `${dir}/${f}`, `${prefix}/${f}`));
+}
+
 function yamlDir(pack: string, dir: string, prefix: string): Row[] {
   const abs = join(CONTENT, pack, 'content', dir);
   if (!existsSync(abs)) return [];
@@ -134,16 +139,23 @@ function contentRows(): Row[] {
     // The mug's earthenware (size and carrying W6 gave it a material).
     ...yamlDir('base-library', 'stuff/idea/material/ceramic', '/stuff/idea/material/ceramic'),
     ...yamlDir('generic-objects', 'stuff/thing/fixture', '/stuff/thing/fixture'),
+    // The family folders a row moved into (row-folders W4).
+    ...sub('generic-objects', 'stuff/thing/fixture', '/stuff/thing/fixture', ['fitting', 'furniture', 'water-fixture']),
+    // The range joined the fireboxes (row-folders W4).
+    ...yamlDir('generic-objects', 'stuff/thing/firebox', '/stuff/thing/firebox').filter((r) => r.path === '/stuff/thing/firebox/range'),
     // ⭐ The kinds the rows extend: `sack` and `culture-jar` (thing-rows W4),
     // `seat` and `bed` (W7 — the stool, the fixture bed).
-    ...yamlDir('generic-objects', 'stuff/thing', '/stuff/thing').filter((r) =>
+    ...yamlDir('generic-objects', 'stuff/thing/kind', '/stuff/thing/kind').filter((r) =>
       ['/stuff/thing/kind/sack', '/stuff/thing/kind/culture-jar', '/stuff/thing/kind/seat', '/stuff/thing/kind/bed'].includes(r.path),
     ),
     ...yamlDir('trade-hospitality', 'trade/hospitality/thing', `${ROOT}/thing`),
+    ...sub('trade-hospitality', 'trade/hospitality/thing', `${ROOT}/thing`, ['serving-vessel']),
     ...yamlDir('trade-hospitality', 'trade/hospitality/idea/material', `${ROOT}/idea/material`),
     ...yamlDir('trade-distilling', 'trade/distilling/idea/material', '/trade/distilling/idea/material'),
     ...yamlDir('trade-distilling', 'trade/distilling/idea/material/kind', '/trade/distilling/idea/material/kind'),
+    ...sub('trade-distilling', 'trade/distilling/idea/material', '/trade/distilling/idea/material', ['spirit']),
     ...yamlDir('trade-distilling', 'trade/distilling/thing', '/trade/distilling/thing'),
+    ...sub('trade-distilling', 'trade/distilling/thing', '/trade/distilling/thing', ['kind', 'spirit-bottle']),
     ...yamlDir('trade-brewing', 'trade/brewing/idea/material', '/trade/brewing/idea/material'),
     ...yamlDir('trade-brewing', 'trade/brewing/thing', '/trade/brewing/thing'),
     ...yamlDir('trade-winemaking', 'trade/winemaking/idea/material', '/trade/winemaking/idea/material'),
@@ -154,8 +166,10 @@ function contentRows(): Row[] {
     ...yamlDir('trade-farming', 'trade/farming/idea/material', '/trade/farming/idea/material'),
     ...yamlDir('trade-farming', 'trade/farming/idea/material/kind', '/trade/farming/idea/material/kind'),
     ...yamlDir('trade-farming', 'trade/farming/thing', '/trade/farming/thing'),
+    ...sub('trade-farming', 'trade/farming/thing', '/trade/farming/thing', ['provision', 'crate']),
     ...yamlDir('trade-cooking', 'trade/cooking/idea/material', '/trade/cooking/idea/material'),
     ...yamlDir('trade-cooking', 'trade/cooking/thing', '/trade/cooking/thing'),
+    ...sub('trade-cooking', 'trade/cooking/thing', '/trade/cooking/thing', ['cut', 'provision', 'package']),
   ];
   // Placed by hand here, never by the sweep.
   for (const r of rows) {
@@ -267,7 +281,7 @@ beforeAll(async () => {
   for (const p of [
     'gin', 'vodka', 'whiskey', 'rum-light', 'rum-dark', 'tequila',
     'orange-liqueur', 'bitter-liqueur', 'aperitivo', 'bitters',
-  ]) await stock(`/trade/distilling/thing/${p}`);
+  ]) await stock(`/trade/distilling/thing/spirit-bottle/${p}`);
   await stock('/trade/distilling/thing/spirit-bottle/gin'); // the well's second gin
   /*
    * ⚠⚠ **Filled vessels, not product rows.** Fermentation's W8 retired
@@ -294,7 +308,7 @@ beforeAll(async () => {
     await stock(`/trade/bottling/thing/${p}`);
   }
   for (const p of ['limes', 'lemons', 'oranges', 'grapefruits', 'mint', 'cherries', 'olives', 'cranberries']) {
-    await stock(`/trade/farming/thing/crate-of-${p}`);
+    await stock(`/trade/farming/thing/crate/crate-of-${p}`);
   }
   await stock('/trade/cooking/thing/package/sugar-sack');
   await stock('/trade/cooking/thing/package/coffee-sack');
@@ -414,9 +428,9 @@ describe('trade-hospitality — the menu, every line', () => {
         slot(served['aperol-spritz']!).getMaterial(),
       ),
     ).toContain('carbonated');
-    expect(served['pint']!.getTemplatePath()).toBe(`${ROOT}/thing/pint`);
-    expect(served['glass-of-sparkling']!.getTemplatePath()).toBe(`${ROOT}/thing/flute`);
-    expect(served['moscow-mule']!.getTemplatePath()).toBe(`${ROOT}/thing/copper-mug`);
+    expect(served['pint']!.getTemplatePath()).toBe(`${ROOT}/thing/serving-vessel/pint`);
+    expect(served['glass-of-sparkling']!.getTemplatePath()).toBe(`${ROOT}/thing/serving-vessel/flute`);
+    expect(served['moscow-mule']!.getTemplatePath()).toBe(`${ROOT}/thing/serving-vessel/copper-mug`);
   });
 
   it('the coupe pool bounds service: the rack runs dry, a washed coupe serves again', async () => {
@@ -431,13 +445,13 @@ describe('trade-hospitality — the menu, every line', () => {
       made++;
       ContainmentApi.move((out as { output: Stuff }).output as never, maker as never);
     }
-    expect(decline).toMatchObject({ ok: false, reason: 'no-glass', detail: `${ROOT}/thing/coupe` });
+    expect(decline).toMatchObject({ ok: false, reason: 'no-glass', detail: `${ROOT}/thing/serving-vessel/coupe` });
     // Twelve coupes racked, six already served above.
     expect(made).toBe(6);
 
     // Bus one, wash it at the basin, rack it: it serves again.
     const dirty = (maker.getContents() as Stuff[]).find(
-      (c) => c.getTemplatePath() === `${ROOT}/thing/coupe`,
+      (c) => c.getTemplatePath() === `${ROOT}/thing/serving-vessel/coupe`,
     )!;
     ContainmentApi.move(dirty as never, venue as never);
     (dirty as CraftVessel).wash();

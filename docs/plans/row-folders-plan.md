@@ -581,18 +581,19 @@ No new field, mixin or class goes on a host. Two placements to say out loud:
   `lint:field-meta`, `lint:schema`, `lint:test-bootstrap`, `lint:boundary-roles`, `lint:gates`, and
   `lint:family` whole at code-complete.
 
-## Time to merge (updated 2026-12-06 11:45)
+## Time to merge (updated 2026-12-06 12:40)
 
 master: no lead at W3 start (`git rev-list` 0 left) — nothing to merge · drive/walk: not yet run · suite: at code-complete.
+master at W4 start (11:33): no lead (0 left) — nothing to merge.
 
 | remaining step | depends on | est. | basis |
 |---|---|---|---|
-| W4 rows (incl. Terminus, 830 rows) | — | 60–90 min | W3 took ~75 min for 646 files |
+| ~~W4 rows~~ done | — | took ~70 min | — |
 | W5 singletons · W6 controllers | W4 | 2–3 h | the largest rewrite volume (R1) |
 | W7 · W8 | W6 | 60 min | — (no basis yet) |
 | W9 gate+docs · lint:family · suite | W8 | 10 · 45 min | idea-rows' last runs |
 | drive · walk (needs the box) | code-complete | ~60 min | idea-rows |
-→ ≈ 6–7 h to /merge-ready · risks: synthetic-fixture rewrites (W3 lesson), sibling conflicts on moved files.
+→ ≈ 5–6 h to /merge-ready · risks: synthetic-fixture rewrites (W3 lesson), sibling conflicts on moved files.
 
 ## Waves
 
@@ -701,7 +702,24 @@ W0's; `lint:content-refs`, `lint:aromas`, `lint:anatomy`, `lint:document-kinds`.
 > recursively. `rows:diff --path-map` reports only "unused" entries for document maps (aromas nothing cites as row
 > data) — the unused-entry rule is a row-map rule; for document maps read it as no difference.
 
-### W4 — rows move (content only)
+### W4 — rows move (content only) ✅ (2026-12-06)
+
+> **Done** (11:33–12:40). Commits: Discipline `92a17874bf` · `/stuff` `e6db67233b` · trades `f9af439f7a` · testbed
+> `4949b3cc24` · Terminus (the commit after). Every move proven: `rows:diff --path-map` empty (the tool now also maps a
+> data object's KEY, so a counter's price list keyed by goods diffs to nothing); Terminus, whose documents and class
+> paths move by prefix, proven by applying the prefix rewrite to the before dump (3,308 rows, 0 differ). Old-path gate
+> 0 with controls. Over-cap 28 → **12** (all twelve are W5/W6's); arm F 246 → **235**, no new finding from a W4 folder.
+> **Map deviations (arm F, R7):** `lead-pig`/`tin-bar` stay in `/stuff/thing` (Ingots, not castings); joined their family
+> folder: `ice-block`, `ice-lump` (casting/), `range` (firebox/), `clothes-line` (fixture/fitting/), `copper`
+> (fixture/water-fixture/), `tub` (fixture/furniture/), `board`, `quartered-board`, `riven-blank` (carpentry timber/),
+> `cone` (ceramics mould/), `hay`, `hay-stack` (farming provision/), `halter` (tanning garment/). Maps corrected in place.
+> **Surprises:** Terminus has pack classes under its zones (`terminus/src/<zone>/…`), so the terminus pack's `src/`
+> zone folders moved to `src/city/` with them (a row's `class:` follows its zone); tests compose paths by segment
+> (`join(…, 'world', 'terminus', 'harbor')`, `join(ROOT, 'wharfside/…')`) — fixed by hand; two synthetic fixtures
+> (PackLogic.requires, check-folders.test) keep their own spellings. `eternal/` stays a folder at `/world/terminus`
+> (it holds no row). Pre-existing arm F findings (`fixture/`, `food/` vs `organic/`, `bedroll` claimed by
+> `fixture/furniture`) are W9's.
+
 
 *D4 (rows).* `/stuff/thing` and its `fixture`; the eight trade `thing` folders; `/world/testbed/thing`;
 `material/food`; distilling's materials; `Discipline`; Terminus' budget office and gazette. One commit per

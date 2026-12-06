@@ -163,15 +163,22 @@ function contentRows(): Row[] {
     ...yamlDir('base-library', 'stuff/idea/material/textile', '/stuff/idea/material/textile'),
     // ⭐ The `sack` kind every pantry sack extends (thing-rows W4), and the
     // `glazed-ware` kind the bowls, dishes and crocks extend (W9).
-    ...yamlDir('generic-objects', 'stuff/thing', '/stuff/thing').filter(
+    ...yamlDir('generic-objects', 'stuff/thing/kind', '/stuff/thing/kind').filter(
       (r) => r.path === '/stuff/thing/kind/sack' || r.path === '/stuff/thing/kind/glazed-ware',
     ),
     ...yamlDir('generic-objects', 'stuff/thing/items', '/stuff/thing/items'),
     ...yamlDir('generic-objects', 'stuff/thing/cutlery', '/stuff/thing/cutlery'),
     ...yamlDir('generic-objects', 'stuff/thing/fixture', '/stuff/thing/fixture'),
+    // The fixtures' family folders (row-folders W4).
+    ...['fitting', 'furniture', 'water-fixture'].flatMap((f) =>
+      yamlDir('generic-objects', `stuff/thing/fixture/${f}`, `/stuff/thing/fixture/${f}`),
+    ),
     ...yamlDir('trade-farming', 'trade/farming/idea/material', '/trade/farming/idea/material'),
     ...yamlDir('trade-farming', 'trade/farming/idea/material/kind', '/trade/farming/idea/material/kind'),
     ...yamlDir('trade-farming', 'trade/farming/thing', '/trade/farming/thing'),
+    ...['provision', 'crate'].flatMap((f) =>
+      yamlDir('trade-farming', `trade/farming/thing/${f}`, `/trade/farming/thing/${f}`),
+    ),
     // ⭐ The ranching rows the fat chain starts from. `render-tallow`
     // takes SUET now (carcass chain D3) — it used to take `category: meat`
     // and render tallow out of the stew meat, which is the one thing on a
@@ -184,6 +191,9 @@ function contentRows(): Row[] {
     ),
     ...yamlDir('trade-cooking', 'trade/cooking/idea/material', `${ROOT}/idea/material`),
     ...yamlDir('trade-cooking', 'trade/cooking/thing', `${ROOT}/thing`),
+    ...['cut', 'provision', 'package'].flatMap((f) =>
+      yamlDir('trade-cooking', `trade/cooking/thing/${f}`, `${ROOT}/thing/${f}`),
+    ),
   ];
   // Placed by hand here, never by the sweep.
   for (const r of rows) {
@@ -335,7 +345,7 @@ async function stockKitchen(): Promise<void> {
   await stock('/stuff/thing/items/ration-stock');
   for (let i = 0; i < 3; i++) await stock('/trade/farming/thing/provision/cherry');
   for (let i = 0; i < 4; i++) await stock('/trade/farming/thing/provision/olive');
-  await stock(`${ROOT}/thing/sugar-sack`);
+  await stock(`${ROOT}/thing/package/sugar-sack`);
   // Crockery: one of each kind the roster's output rows name, plus the
   // vessels the fat chain fills.
   for (let i = 0; i < 5; i++) await stock('/stuff/thing/items/bowl');
@@ -539,7 +549,7 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
     // rock salt, pans make it out of the sea and a brine hearth boils it, so
     // salt exists whether or not anybody cooks. The kitchen is a CUSTOMER of
     // it now, which is the rule fishing stated for a trout.
-    await fill(`${ROOT}/thing/salt-sack`, '/stuff/idea/material/food/salt', 4);
+    await fill(`${ROOT}/thing/package/salt-sack`, '/stuff/idea/material/food/salt', 4);
   }, 60_000);
 
   const cureOf = (s: Stuff) =>
@@ -567,7 +577,7 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
   it('⭐ curing raises the solute, and CONSUMES the salt (criterion 5)', async () => {
     const sack = kitchen
       .getContents()
-      .find((s) => s.getTemplatePath() === `${ROOT}/thing/salt-sack`)!;
+      .find((s) => s.getTemplatePath() === `${ROOT}/thing/package/salt-sack`)!;
     const before = litres(sack);
     const out = await craftAs(cook, { recipeRef: 'salt-cure', makerMode: 'self' });
     expect(out.ok, JSON.stringify(out)).toBe(true);

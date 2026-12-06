@@ -26,7 +26,7 @@ import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 
 const CONTENT = fileURLToPath(new URL('../../content/', import.meta.url));
-const WHARFSIDE = `${CONTENT}world/terminus/wharfside`;
+const WHARFSIDE = `${CONTENT}world/terminus/city/wharfside`;
 const PACK = fileURLToPath(new URL('../../pack.yaml', import.meta.url));
 
 interface Doc {
@@ -76,17 +76,17 @@ describe('three premises, and all three are VACANT', () => {
     // graph attaches each house to the places its `operatingLocations`
     // name, and loading the place stands it up. Authored once, on the house.
     const rooms: Record<string, string> = {
-      knackers: '/world/terminus/wharfside/knackers/place/yard',
-      tannery: '/world/terminus/wharfside/tannery/place/yard',
-      chandlery: '/world/terminus/wharfside/chandlery/place/floor',
+      knackers: '/world/terminus/city/wharfside/knackers/place/yard',
+      tannery: '/world/terminus/city/wharfside/tannery/place/yard',
+      chandlery: '/world/terminus/city/wharfside/chandlery/place/floor',
     };
     const pack = readFileSync(PACK, 'utf8');
     for (const p of PREMISES) {
       const outfit = YAML.parse(
-        readFileSync(`${CONTENT}world/terminus/wharfside/${p}/idea/outfit.yaml`, 'utf8'),
+        readFileSync(`${CONTENT}world/terminus/city/wharfside/${p}/idea/outfit.yaml`, 'utf8'),
       );
       expect(outfit.data.operatingLocations, `${p} outfit`).toContain(rooms[p]);
-      expect(pack).not.toContain(`/world/terminus/wharfside/${p}/idea/outfit, role:`);
+      expect(pack).not.toContain(`/world/terminus/city/wharfside/${p}/idea/outfit, role:`);
       expect(pack).not.toContain(`${rooms[p]}, role:`);
     }
   });
@@ -143,14 +143,14 @@ describe('the chain — each one\'s product is the next one\'s feedstock', () =>
       { destination: string }
     >;
     expect(exits['down']!.destination).toBe(
-      '/world/terminus/wharfside/knackers/place/yard',
+      '/world/terminus/city/wharfside/knackers/place/yard',
     );
     const ways = Object.values(exits).map((e) => e.destination);
     expect(ways).not.toContain(
-      '/world/terminus/wharfside/tannery/place/yard',
+      '/world/terminus/city/wharfside/tannery/place/yard',
     );
     expect(ways).not.toContain(
-      '/world/terminus/wharfside/chandlery/place/floor',
+      '/world/terminus/city/wharfside/chandlery/place/floor',
     );
   });
 
@@ -159,11 +159,11 @@ describe('the chain — each one\'s product is the next one\'s feedstock', () =>
     const out = Object.values(
       yard.data['exits'] as Record<string, { destination: string }>,
     ).map((e) => e.destination);
-    expect(out).toContain('/world/terminus/wharfside/tannery/place/yard');
+    expect(out).toContain('/world/terminus/city/wharfside/tannery/place/yard');
     expect(out).toContain(
-      '/world/terminus/wharfside/chandlery/place/floor',
+      '/world/terminus/city/wharfside/chandlery/place/floor',
     );
-    expect(out).toContain('/world/terminus/wharfside/bank');
+    expect(out).toContain('/world/terminus/city/wharfside/bank');
 
     for (const p of ['tannery/place/yard', 'chandlery/place/floor']) {
       const back = Object.values(
@@ -173,7 +173,7 @@ describe('the chain — each one\'s product is the next one\'s feedstock', () =>
         >,
       ).map((e) => e.destination);
       expect(back, p).toContain(
-        '/world/terminus/wharfside/knackers/place/yard',
+        '/world/terminus/city/wharfside/knackers/place/yard',
       );
     }
   });
@@ -205,7 +205,7 @@ describe('the premises have what the trades need', () => {
       'props'
     ] as string[];
     expect(props).toContain('/trade/tanning/thing/tanpit');
-    expect(props).toContain('/world/terminus/wharfside/tannery/thing/leat');
+    expect(props).toContain('/world/terminus/city/wharfside/tannery/thing/leat');
   });
 
   it('⭐⭐ the knacker has the SHIPPED block and pot — no new rows', () => {
@@ -220,7 +220,7 @@ describe('the premises have what the trades need', () => {
     // locality row that `extends:` the trade's (no class, no pack code),
     // holding the fat the yard has been rendering for years (the potash
     // drive found the shipped crock empty).
-    expect(props).toContain('/world/terminus/wharfside/knackers/thing/tallow-crock');
+    expect(props).toContain('/world/terminus/city/wharfside/knackers/thing/tallow-crock');
     const crock = doc(`${WHARFSIDE}/knackers/thing/tallow-crock.yaml`);
     expect(crock.extends).toBe('/trade/cooking/thing/tallow-crock');
     expect(crock.data['interiorMaterial']).toBe('/trade/cooking/idea/material/tallow');
@@ -235,7 +235,7 @@ describe('the premises have what the trades need', () => {
     ] as string[];
     expect(props).toContain('/trade/chandlery/thing/dip-pot');
     expect(props).toContain(
-      '/world/terminus/wharfside/chandlery/thing/counter',
+      '/world/terminus/city/wharfside/chandlery/thing/counter',
     );
     const counter = doc(`${WHARFSIDE}/chandlery/thing/counter.yaml`);
     expect(counter.class).toBe('/trade/shopkeeping/thing/Stock');
@@ -271,10 +271,10 @@ describe('the premises have what the trades need', () => {
     for (const p of PREMISES) {
       const line = pack
         .split('\n')
-        .find((l) => l.includes(`extent: /world/terminus/wharfside/${p},`));
+        .find((l) => l.includes(`extent: /world/terminus/city/wharfside/${p},`));
       expect(line, p).toBeDefined();
       expect(line!, p).toContain('landUse: industrial');
-      expect(line!, p).toContain('parentParcel: /world/terminus/wharfside');
+      expect(line!, p).toContain('parentParcel: /world/terminus/city/wharfside');
     }
   });
 });

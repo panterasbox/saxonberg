@@ -94,9 +94,9 @@ examples:
     note: Hold a January dawn's air over the Locality you stand in
   - cmd: testharness weather-unpin --at /world/terminus
     note: Release a pin somewhere else
-  - cmd: testharness ship /world/terminus/hesper/structure at node:/stuff/idea/WaterExpanse/greywater/bar
+  - cmd: testharness ship /world/terminus/ships/hesper/structure at node:/stuff/idea/WaterExpanse/greywater/bar
     note: Stage the Hesper lying off the bar
-  - cmd: testharness ship /world/terminus/hesper/structure hull worn slept 0.25
+  - cmd: testharness ship /world/terminus/ships/hesper/structure hull worn slept 0.25
     note: Stage her hull worn, six hours' water in her bilge
   - cmd: testharness gravity 0
     note: No gravity in the room you stand in

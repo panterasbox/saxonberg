@@ -15,11 +15,11 @@ import { openWorldAs, runCommand } from './helpers';
  */
 
 const LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
-const SQUARE = '/world/terminus/market/square';
-const SAWMILL = '/world/terminus/hearts-delight/place/sawmill';
-const WARD = '/world/terminus/infirmary/ward';
-const TAILOR = '/world/terminus/mayfield-row/tailor/place/shop';
-const DYEHOUSE = '/world/terminus/wharfside/dyehouse/place/floor';
+const SQUARE = '/world/terminus/city/market/square';
+const SAWMILL = '/world/terminus/country/hearts-delight/place/sawmill';
+const WARD = '/world/terminus/city/infirmary/ward';
+const TAILOR = '/world/terminus/city/mayfield-row/tailor/place/shop';
+const DYEHOUSE = '/world/terminus/city/wharfside/dyehouse/place/floor';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const COLD = /not resident|DocumentNotResident|went wrong/i;
 

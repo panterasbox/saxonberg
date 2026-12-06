@@ -223,7 +223,7 @@ describe("a hung lantern burns oil", () => {
   const yaml = (rel: string): { data: Record<string, unknown> } =>
     YAML.parse(readFileSync(`${CONTENT}${rel}.yaml`, "utf8")) as { data: Record<string, unknown> };
   /** The storm lantern's effective data: the kind, then the row. */
-  const row = (): Record<string, unknown> => ({ ...yaml("lantern").data, ...yaml("fixture/storm-lantern").data });
+  const row = (): Record<string, unknown> => ({ ...yaml("kind/lantern").data, ...yaml("fixture/storm-lantern").data });
   /** What the storm lantern lit its place by as a switched sconce (W0). */
   const SCONCE_LUMENS = 600;
 

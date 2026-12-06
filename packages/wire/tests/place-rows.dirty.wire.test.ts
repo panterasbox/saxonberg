@@ -28,8 +28,8 @@ declareFile({
 
 const SERVER = fileURLToPath(new URL('../../server', import.meta.url));
 
-const YARDS = '/world/terminus/goods-yards';
-const DELIGHT = '/world/terminus/hearts-delight';
+const YARDS = '/world/terminus/city/goods-yards';
+const DELIGHT = '/world/terminus/country/hearts-delight';
 const WILDS = '/world/newbie-wilds';
 
 const SUGAR = `${YARDS}/sugar-house/place`;
@@ -53,9 +53,9 @@ const PARENTS = [
   '/stuff/place/granite-and-slate',
   `${SUGAR}/premises`,
   `${YARDS}/rubber-works/place/premises`,
-  '/world/terminus/market/bathhouse/place/premises',
-  '/world/terminus/terminal/place/premises',
-  '/world/terminus/waponi-woo/boiling-house/place/premises',
+  '/world/terminus/city/market/bathhouse/place/premises',
+  '/world/terminus/city/terminal/place/premises',
+  '/world/terminus/country/waponi-woo/boiling-house/place/premises',
 ];
 
 const COLD = /cold and blue, the colou?r of a north window/;

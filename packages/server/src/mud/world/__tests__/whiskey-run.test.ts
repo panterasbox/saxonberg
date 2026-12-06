@@ -24,7 +24,7 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
@@ -60,6 +60,10 @@ import { forgetProfiles, rememberProfile, rememberSchedule } from '../../lib/mat
 
 const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
 const DISTILLING = join(PACKS, 'trade-distilling');
+// A spirit sits in its family's folder (row-folders W4).
+const spiritRel = (leaf: string): string =>
+  existsSync(join(DISTILLING, 'content/trade/distilling/idea/material/spirit', `${leaf}.yaml`)) ? `spirit/${leaf}` : leaf;
+
 const PLATFORM = join(PACKS, 'platform');
 
 const DISTILLER = '/platform/agent/Avatar/the-distiller';
@@ -692,8 +696,8 @@ describe('⭐ grain whisky — a second line, in rows only', () => {
       'grain-whisky',
     ]) {
       material(
-        `content/trade/distilling/idea/material/${leaf}.yaml`,
-        `/trade/distilling/idea/material/${leaf}`,
+        `content/trade/distilling/idea/material/${spiritRel(leaf)}.yaml`,
+        `/trade/distilling/idea/material/${spiritRel(leaf)}`,
       );
     }
     grainSchedule();
@@ -849,7 +853,7 @@ describe('⚠⚠ no material matches two profiles or two schedules', () => {
     const tagsOf = (leaf: string) =>
       (row(
         DISTILLING,
-        `content/trade/distilling/idea/material/${leaf}.yaml`,
+        `content/trade/distilling/idea/material/${spiritRel(leaf)}.yaml`,
       ).tags ?? []) as string[];
     expect(tagsOf('grain-distillers-wort')).not.toContain('distillers-wort');
     expect(tagsOf('grain-wash')).not.toContain('wash');
@@ -872,7 +876,7 @@ describe('⚠⚠ no material matches two profiles or two schedules', () => {
  */
 describe('⭐⭐ vatting — the blend requires both lines', () => {
   const tagsOf = (leaf: string) =>
-    (row(DISTILLING, `content/trade/distilling/idea/material/${leaf}.yaml`)
+    (row(DISTILLING, `content/trade/distilling/idea/material/${spiritRel(leaf)}.yaml`)
       .tags ?? []) as string[];
 
   function vatRecipe(): Record<string, unknown> {

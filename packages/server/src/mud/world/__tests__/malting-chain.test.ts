@@ -479,7 +479,7 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
 
     const outfit = row(
       join(PACKS, 'terminus'),
-      'content/world/terminus/goods-yards/crowsfoot/idea/outfit.yaml',
+      'content/world/terminus/city/goods-yards/crowsfoot/idea/outfit.yaml',
     );
     const seats = outfit.positions as { key: string; fulfills?: string[] }[];
     const hand = seats.find((s) => s.key === 'hand');
@@ -490,7 +490,7 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
     // the trade at `competent` refuses with the seat reading as staffed.
     const hands = row(
       join(PACKS, 'terminus'),
-      'content/world/terminus/goods-yards/crowsfoot/agent/hand.yaml',
+      'content/world/terminus/city/goods-yards/crowsfoot/agent/hand.yaml',
     );
     const claims = hands.competence as {
       discipline: string;

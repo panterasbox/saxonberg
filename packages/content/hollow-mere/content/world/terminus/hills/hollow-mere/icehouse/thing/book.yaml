@@ -1,0 +1,3 @@
+extends: /trade/ice/thing/book
+data:
+  storePath: /world/terminus/hills/hollow-mere/icehouse/thing/stack

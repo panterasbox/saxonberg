@@ -185,36 +185,36 @@ export const UNBACKED_GROUND_CLAIMS: readonly string[] = [
   '/world/practicum/casting-yard',                    // "a FLAGSTONE practice yard"
 
   // ── the roads out of Terminus ──
-  '/world/terminus/delight-road/drove',               // "ground back to EARTH by generations of hooves"
-  '/world/terminus/delight-road/ford',                // "SET STONES, laid flat and level"
-  '/world/terminus/valley-road/towpath',              // "a made path of rammed GRAVEL"
+  '/world/terminus/country/delight-road/drove',               // "ground back to EARTH by generations of hooves"
+  '/world/terminus/country/delight-road/ford',                // "SET STONES, laid flat and level"
+  '/world/terminus/country/valley-road/towpath',              // "a made path of rammed GRAVEL"
 
   // ── the working city ──
-  '/world/terminus/market/bakery',                    // "the floor is STONE and the stone is damp"
-  '/world/terminus/goods-yards/bottling/place/floor',  // "a bright TILED floor"
-  '/world/terminus/goods-yards/brewing/place/floor',   // "a wet STONE floor"
-  '/world/terminus/wharfside/dyehouse/place/floor',    // "the floor is STAINED past explaining"
+  '/world/terminus/city/market/bakery',                    // "the floor is STONE and the stone is damp"
+  '/world/terminus/city/goods-yards/bottling/place/floor',  // "a bright TILED floor"
+  '/world/terminus/city/goods-yards/brewing/place/floor',   // "a wet STONE floor"
+  '/world/terminus/city/wharfside/dyehouse/place/floor',    // "the floor is STAINED past explaining"
 
   // ── Mayfield Row: the let rooms, and the one that claims TWO floors ──
-  '/world/terminus/mayfield-row/seznick-house/lobby',            // "diamond floor TILE"
-  '/world/terminus/mayfield-row/seznick-house/place/hall',    // "bare BOARDS"
-  '/world/terminus/mayfield-row/seznick-house/place/main',    // ⚠ BOARDS *and* light through gaps in them — see the docblock
-  '/world/terminus/necropolis/ground',                // "each one a shallow trough cut into the FLOOR"
+  '/world/terminus/city/mayfield-row/seznick-house/lobby',            // "diamond floor TILE"
+  '/world/terminus/city/mayfield-row/seznick-house/place/hall',    // "bare BOARDS"
+  '/world/terminus/city/mayfield-row/seznick-house/place/main',    // ⚠ BOARDS *and* light through gaps in them — see the docblock
+  '/world/terminus/city/necropolis/ground',                // "each one a shallow trough cut into the FLOOR"
 
   // ── the farms and the barn ──
   '/world/terminus/eternal/campus-farm/place/yard', // "a square of trodden MUD"
-  '/world/terminus/hearts-delight/place/barn',      // ⭐ "a threshing floor of BEATEN EARTH worn hollow in the middle"
+  '/world/terminus/country/hearts-delight/place/barn',      // ⭐ "a threshing floor of BEATEN EARTH worn hollow in the middle"
 
   // ── Hinkley Hills: the lots nobody has built on ──
-  '/world/terminus/hinkley-hills/place/arrival',   // "a CONCRETE apron at the end of the line"
-  '/world/terminus/hinkley-hills/house/indoors/hall',          // "a worn runner on the BOARDS"
-  '/world/terminus/hinkley-hills/lots/road-segment',  // "the made road gives out here into graded DIRT"
+  '/world/terminus/hills/hinkley-hills/place/arrival',   // "a CONCRETE apron at the end of the line"
+  '/world/terminus/hills/hinkley-hills/house/indoors/hall',          // "a worn runner on the BOARDS"
+  '/world/terminus/hills/hinkley-hills/lots/road-segment',  // "the made road gives out here into graded DIRT"
 
   // ── Rejection: the yards above the mine ──
-  '/world/terminus/rejection/place/fuel-yard',     // "a wide flat of beaten EARTH"
-  '/world/terminus/rejection/place/pithead-yard',  // "a flat of trodden MUD and grey SPOIL"
-  '/world/terminus/rejection/hanging-wood/ride',      // "bare EARTH in the middle"
-  '/world/terminus/rejection/hanging-wood/treeline',  // "worn to bare EARTH by everything that has come down it"
+  '/world/terminus/hills/rejection/place/fuel-yard',     // "a wide flat of beaten EARTH"
+  '/world/terminus/hills/rejection/place/pithead-yard',  // "a flat of trodden MUD and grey SPOIL"
+  '/world/terminus/hills/rejection/hanging-wood/ride',      // "bare EARTH in the middle"
+  '/world/terminus/hills/rejection/hanging-wood/treeline',  // "worn to bare EARTH by everything that has come down it"
 ];
 
 /**

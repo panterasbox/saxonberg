@@ -124,7 +124,7 @@ class EmployedHost extends EmployedMixin(Idea) {
 }
 
 const ORG = '/compact/press';
-const REGISTRY_BUSINESS = '/world/terminus/registry/business';
+const REGISTRY_BUSINESS = '/world/terminus/city/registry/business';
 const GROUP_REF = 'managed:g-core';
 const FOUNDER_EMAIL = 'founder@example.com';
 

@@ -7,4 +7,4 @@ data:
   name: the Mayfield spur
   branchesFrom: terminus-main:avenue
   nodes:
-    - { name: mayfield, at: /world/terminus/mayfield-row/street }
+    - { name: mayfield, at: /world/terminus/city/mayfield-row/street }

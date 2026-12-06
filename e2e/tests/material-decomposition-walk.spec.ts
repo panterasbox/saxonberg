@@ -11,7 +11,7 @@ import { openWorldAs, runCommand } from './helpers';
  * Goods are handed through the test seam (`/auth/test-hand`).
  */
 
-const SQUARE = '/world/terminus/market/square';
+const SQUARE = '/world/terminus/city/market/square';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const NOT_UNDERSTOOD = /don't understand|known command shape|too many arguments|unknown command/i;
 

@@ -12,7 +12,7 @@ description: >-
   The avenue is a TERMINUS street — the city street the campus gate opens
   onto, named after the university the way Lombard Street is named for
   the Lombards — so it ships in the terminus pack at
-  /world/terminus/university-avenue. The first cut homed it here because
+  /world/terminus/city/university-avenue. The first cut homed it here because
   it shared the /world/terminus/eternal path root, which is a fact about the
   filesystem rather than about the world; the crossing's own prose
   (travellers spilling out of the Terminus terminal) and the campus's own
@@ -49,7 +49,7 @@ requires:
     # ⭐ The dorms are on the grid (aether-devices, the owner's ruling): the
     # University Avenue node, domestic band — a phone charger in every room.
     # The mana lamp stays.
-    - { extent: /world/terminus/eternal/duncan-hall/dorms, parentParcel: /world/terminus/eternal/duncan-hall, holder: { group: terminus }, landUse: residential, powerBand: domestic, feeder: terminus-main:crossing, waterSource: /world/terminus/wharfside/thing/city-intake }
+    - { extent: /world/terminus/eternal/duncan-hall/dorms, parentParcel: /world/terminus/eternal/duncan-hall, holder: { group: terminus }, landUse: residential, powerBand: domestic, feeder: terminus-main:crossing, waterSource: /world/terminus/city/wharfside/thing/city-intake }
     # The campus farm and the home field (economic bootstrap, retrofit
     # step 3): the University's ground, held by its one group today — a
     # `campus` group is a rename the Compact can make.

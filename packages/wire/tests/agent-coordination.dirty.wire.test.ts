@@ -62,8 +62,8 @@ declareFile({
 });
 
 const BAR = '/world/lounge/place/bar';
-const COOKHOUSE = '/world/terminus/hearthworks/place/cookhouse';
-const MARKET = '/world/terminus/market/square';
+const COOKHOUSE = '/world/terminus/city/hearthworks/place/cookhouse';
+const MARKET = '/world/terminus/city/market/square';
 
 /** The drink nobody on the rail can make — the build's deliberate finding. */
 const UNMAKEABLE = 'mojito';

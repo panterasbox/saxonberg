@@ -45,7 +45,7 @@ describe('the water filter', () => {
   });
 
   it('the Terminus potter\'s stall sells one, and prices it', () => {
-    const stall = data(join(content, 'terminus/content/world/terminus/market/thing/potters-stall.yaml'));
+    const stall = data(join(content, 'terminus/content/world/terminus/city/market/thing/potters-stall.yaml'));
     const lines = (stall.stockLines as Array<{ itemTemplatePath: string }>).map((l) => l.itemTemplatePath);
     expect(lines).toContain(FILTER);
     expect((stall.prices as Record<string, number>)[FILTER]).toBeGreaterThan(0);

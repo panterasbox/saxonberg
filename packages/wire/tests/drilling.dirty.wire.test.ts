@@ -91,8 +91,8 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const PROVISIONING = '/world/terminus/rejection/place/provisioning';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+const PROVISIONING = '/world/terminus/hills/rejection/place/provisioning';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 /**
  * Provisioning → the pithead yard → the claims office → the hillside →
  * the old workings → salt country.

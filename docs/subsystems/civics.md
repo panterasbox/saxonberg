@@ -43,7 +43,7 @@ ref:
 - `charter` — a document-store path (pointer only in v1: nothing reads
   it yet, no StoredDocument is seeded — deferred);
 - `treasury` — a bank-account key (the city points at the shipped
-  municipal budget `/world/terminus/budget`);
+  municipal budget `/world/terminus/idea/budget`);
 - `departments` — **organization** templatePaths (an organization's path
   IS its durable key in the employment substrate). ⚠ They were Business
   paths, and that was the conflation the organizations build fixed: a
@@ -180,11 +180,11 @@ resolves **[city, realm]** — sparse inheritance on real content. The
 form (Administrator, Treasurer, Watch, Works, Almonry) is charter
 *prose* in terminus-city.md §8; the template carries only what is
 built — the Registry (a municipal-shape Business at
-`/world/terminus/registry/business`; Odile double-hats registrar +
+`/world/terminus/city/registry/business`; Odile double-hats registrar +
 Magistrate on a shift-less roster, making `holdsSeat` live-provable)
 and its rented annex off the arrival gate's east frontage. The
 registry parcel is `terminus`-group-held — a `requires.title` claim of
-the transitional `world-seed` pack (`/world/terminus/registry`,
+the transitional `world-seed` pack (`/world/terminus/city/registry`,
 `landUse: civic`), since content-packs wave 3 retired `config/parcels.yaml`
 and the seeders ([content-packs.md](./content-packs.md)).
 Sibling address roots (`counting-houses`, `university-avenue`,

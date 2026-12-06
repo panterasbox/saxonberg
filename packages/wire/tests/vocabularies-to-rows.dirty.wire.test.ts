@@ -61,12 +61,12 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const YARD = '/world/terminus/wharfside/tannery/place/yard';
-const KNACKERS = '/world/terminus/wharfside/knackers/place/yard';
-const BYRE = '/world/terminus/hearts-delight/dairy/place/byre';
-const CHANDLERY = '/world/terminus/wharfside/chandlery/place/floor';
-const DISTILLERY = '/world/terminus/goods-yards/veshko/place/distillery';
-const COOKHOUSE = '/world/terminus/hearthworks/place/cookhouse';
+const YARD = '/world/terminus/city/wharfside/tannery/place/yard';
+const KNACKERS = '/world/terminus/city/wharfside/knackers/place/yard';
+const BYRE = '/world/terminus/country/hearts-delight/dairy/place/byre';
+const CHANDLERY = '/world/terminus/city/wharfside/chandlery/place/floor';
+const DISTILLERY = '/world/terminus/city/goods-yards/veshko/place/distillery';
+const COOKHOUSE = '/world/terminus/city/hearthworks/place/cookhouse';
 const LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
 const STEPS = '/world/terminus/eternal/duncan-hall/place/steps';
 const ORCUS =

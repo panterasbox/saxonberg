@@ -68,17 +68,17 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const SMITHY = '/world/terminus/hearthworks/place/smithy';
+const SMITHY = '/world/terminus/city/hearthworks/place/smithy';
 // ⭐ The cookhouse next door has the water butt (`clone` will not stand a
 // second one up: a live butt exists where the founder holds no title).
-const COOKHOUSE = '/world/terminus/hearthworks/place/cookhouse';
-const SAWMILL = '/world/terminus/hearts-delight/place/sawmill';
-const STORE = '/world/terminus/general-store/shop-floor';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const REGISTRY = '/world/terminus/registry/business';
-const REGISTRY_OFFICE = '/world/terminus/registry/office';
-const GLOWCAP = '/world/terminus/rejection/thing/glowcap-jar';
-const FUEL_YARD = '/world/terminus/rejection/place/fuel-yard';
+const COOKHOUSE = '/world/terminus/city/hearthworks/place/cookhouse';
+const SAWMILL = '/world/terminus/country/hearts-delight/place/sawmill';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const REGISTRY = '/world/terminus/city/registry/business';
+const REGISTRY_OFFICE = '/world/terminus/city/registry/office';
+const GLOWCAP = '/world/terminus/hills/rejection/thing/glowcap-jar';
+const FUEL_YARD = '/world/terminus/hills/rejection/place/fuel-yard';
 
 const T = {
   pickHead: '/trade/smithing/thing/part/pick-head',
@@ -146,9 +146,9 @@ async function inReach(s: Session): Promise<string> {
  */
 const FOUNDER_SEATS = [
   '/world/terminus',
-  '/world/terminus/hearthworks',
-  '/world/terminus/hearts-delight',
-  '/world/terminus/rejection',
+  '/world/terminus/city/hearthworks',
+  '/world/terminus/country/hearts-delight',
+  '/world/terminus/hills/rejection',
 ];
 
 /** Into the ROOM, by the founder, who holds the title. */

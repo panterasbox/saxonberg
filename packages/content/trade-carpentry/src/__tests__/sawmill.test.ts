@@ -55,8 +55,11 @@ interface RecipeRow {
   inputSlots: Array<{ slot: string; category: string; count?: number; kind?: string }>;
 }
 
+// A row sits in its family's folder when it has one (row-folders W4: the timber/ family).
+const rowFile = (name: string): string =>
+  [join(ROWS, `${name}.yaml`), join(ROWS, 'timber', `${name}.yaml`)].find((f) => existsSync(f)) ?? join(ROWS, `${name}.yaml`);
 const row = (name: string): Row =>
-  YAML.parse(readFileSync(join(ROWS, `${name}.yaml`), 'utf8')) as Row;
+  YAML.parse(readFileSync(rowFile(name), 'utf8')) as Row;
 const recipes = (): RecipeRow[] =>
   readdirSync(RECIPES)
     .filter((f) => f.endsWith('.yaml'))

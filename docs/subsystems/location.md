@@ -843,7 +843,7 @@ swum, fished or drawn from.
 ```yaml
 # BAD — the estuary strand and pool, as maritime D27 shipped them
 props:
-  - /world/terminus/estuary/thing/still-water   # a SwimmableMixin(Good)
+  - /world/terminus/coast/estuary/thing/still-water   # a SwimmableMixin(Good)
 ```
 
 It was a static second copy of a water the world already models: fixed

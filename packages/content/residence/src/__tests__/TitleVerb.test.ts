@@ -94,7 +94,7 @@ class TestGiver extends SensorMixin(
   }
 }
 
-const SUBURB = '/world/terminus/hinkley-hills';
+const SUBURB = '/world/terminus/hills/hinkley-hills';
 const LOTS = `${SUBURB}/lots`;
 const LOT2 = `${LOTS}/lot-2`;
 const HOLDER_PATH = `${SUBURB}/lot-holder`;

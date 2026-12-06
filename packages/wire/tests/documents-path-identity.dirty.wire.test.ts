@@ -78,7 +78,7 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const YARD = '/world/terminus/wharfside/tannery/place/yard';
+const YARD = '/world/terminus/city/wharfside/tannery/place/yard';
 const LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
 // ⭐ A minted bedroom interior. It was the dorm row stood up alone — an
 // orphan room with no unit, no door and no copy — which can no longer exist:
@@ -86,18 +86,18 @@ const LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
 // (zone-instancing D4). The furnishing archetype is the same kind of row,
 // outside any copied zone.
 const DORM = '/stuff/place/room/bedroom';
-const SAWMILL = '/world/terminus/hearts-delight/place/sawmill';
-const POTTERS = '/world/terminus/hearts-delight/brickfield/place/potters-shop';
+const SAWMILL = '/world/terminus/country/hearts-delight/place/sawmill';
+const POTTERS = '/world/terminus/country/hearts-delight/brickfield/place/potters-shop';
 const BAR = '/world/lounge/place/bar';
-const PITHEAD = '/world/terminus/rejection/place/pithead-yard';
-const WARD = '/world/terminus/infirmary/ward';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+const PITHEAD = '/world/terminus/hills/rejection/place/pithead-yard';
+const WARD = '/world/terminus/city/infirmary/ward';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 
 const T = {
   billhook: '/trade/forestry/thing/billhook',
   board: '/trade/carpentry/thing/timber/board',
   clay: '/trade/quarrying/thing/clay',
-  alluvial: '/world/terminus/hearts-delight/idea/material/alluvial-clay',
+  alluvial: '/world/terminus/country/hearts-delight/idea/material/alluvial-clay',
   gin: '/trade/distilling/thing/spirit-bottle/crowsfoot-gin',
   primer: '/stuff/thing/magic/primer-of-glowlight',
 };

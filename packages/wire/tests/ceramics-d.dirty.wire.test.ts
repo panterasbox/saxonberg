@@ -83,14 +83,14 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const R = '/world/terminus/rejection';
+const R = '/world/terminus/hills/rejection';
 const SALT_FLAT = `${R}/place/salt-flat`;
 const FOUNDRY = `${R}/place/foundry`;
 const CASTING_YARD = `${R}/place/foundry-yard`;
-const CREAMERY = '/world/terminus/hearts-delight/creamery/place/floor';
-const SQUARE = '/world/terminus/market/square';
-const WHARF_BANK = '/world/terminus/wharfside/bank';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+const CREAMERY = '/world/terminus/country/hearts-delight/creamery/place/floor';
+const SQUARE = '/world/terminus/city/market/square';
+const WHARF_BANK = '/world/terminus/city/wharfside/bank';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 
 const T = {
   flask: '/trade/smelting/thing/flask',
@@ -796,7 +796,7 @@ suite('⭐⭐ 31 — pressing: one load, from a stone, a screw and a blow', () =
         `.filter(o => o.getTemplatePath() === '${T.hoop}')` +
         `.map(o => { o.setBulkMaterial('interior', StuffApi.findByTemplatePath('${M.firmCurd}'));` +
         ` o.setBulkAmount('interior', o.getBulkAmount('interior').constructor.of(2, 'L')); return 'curd'; }))`,
-      '/world/terminus/hearts-delight',
+      '/world/terminus/country/hearts-delight',
     );
     // A hoop is lifted onto the press (`put` wants it in hand).
     await doing(caster, 'get hoop');

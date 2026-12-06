@@ -3,8 +3,8 @@
 # path. The register keeps her title: her owner is her company, whose cap
 # table (the Greywater Line, all sixty-four) is the company's own.
 name: Hesper
-kind: /world/terminus/hesper/structure
-key: /world/terminus/hesper/structure
+kind: /world/terminus/ships/hesper/structure
+key: /world/terminus/ships/hesper/structure
 flag: terminus-city
 registeredAtS: 0
-owner: /world/terminus/hesper/idea/outfit
+owner: /world/terminus/ships/hesper/idea/outfit

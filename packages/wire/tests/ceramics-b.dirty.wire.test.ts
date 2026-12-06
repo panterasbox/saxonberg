@@ -69,14 +69,14 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const QUARRY = '/world/terminus/rejection/quarry/pit';
-const SMELTER = '/world/terminus/rejection/place/smelter';
-const PITHEAD = '/world/terminus/rejection/place/pithead-yard';
-const PROVISIONING = '/world/terminus/rejection/place/provisioning';
-const GLASSHOUSE = '/world/terminus/rejection/hanging-wood/glasshouse';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const STORE = '/world/terminus/general-store/shop-floor';
-const B = '/world/terminus/hearts-delight/brickfield/place';
+const QUARRY = '/world/terminus/hills/rejection/quarry/pit';
+const SMELTER = '/world/terminus/hills/rejection/place/smelter';
+const PITHEAD = '/world/terminus/hills/rejection/place/pithead-yard';
+const PROVISIONING = '/world/terminus/hills/rejection/place/provisioning';
+const GLASSHOUSE = '/world/terminus/hills/rejection/hanging-wood/glasshouse';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const B = '/world/terminus/country/hearts-delight/brickfield/place';
 const SHED = `${B}/moulding-shed`;
 const HACKS = `${B}/hacks`;
 const SHOP = `${B}/potters-shop`;
@@ -262,7 +262,7 @@ async function oreFor(n: number, back: string): Promise<void> {
   // ⭐ At a Ferrow face's grade: the row authors 0 and `hew` stamps the
   // deposit's figure, so a handed lump with none smelts to slag alone and
   // the crucible never wears (run 31).
-  for (let i = 0; i < n; i++) await hand(k, '/world/terminus/rejection/thing/copper-ore', { grade: 0.24 });
+  for (let i = 0; i < n; i++) await hand(k, '/world/terminus/hills/rejection/thing/copper-ore', { grade: 0.24 });
   // eslint-disable-next-line no-console -- the drive's own record
   console.log(`  [drive] (ore handed: ${n})`);
 }
@@ -368,7 +368,7 @@ suite('⭐ 10 — make firebrick', () => {
     await say('drop clay');
     await goTo(SHOP);
     await hand(k, '/trade/ceramics/thing/brick/firebrick', {
-      _materialPath: '/world/terminus/rejection/idea/material/fireclay',
+      _materialPath: '/world/terminus/hills/rejection/idea/material/fireclay',
       dryness: 1,
       quantity: 6,
     });
@@ -626,7 +626,7 @@ suite('⭐ 14 — the keeper does it', () => {
     k?.close();
     k = await Session.open(handle, {
       wizard: true,
-      committees: ['/world/terminus/rejection'],
+      committees: ['/world/terminus/hills/rejection'],
       startLocation: GLASSHOUSE,
     });
     await k.drainProse();
@@ -635,7 +635,7 @@ suite('⭐ 14 — the keeper does it', () => {
     // is the --on target (an arrow's `this` is not).
     const health = evalNumber(
       await say(
-        "eval --parcel /world/terminus/rejection --on kiln (Array.from({ length: 20 }).forEach(() => self.wearLine('lining', 1)), self.liningHealth())",
+        "eval --parcel /world/terminus/hills/rejection --on kiln (Array.from({ length: 20 }).forEach(() => self.wearLine('lining', 1)), self.liningHealth())",
       ),
     );
     // Worn past the keeper's threshold, or his brain is rightly idle.
@@ -647,7 +647,7 @@ suite('⭐ 14 — the keeper does it', () => {
     // The keeper takes one beat (fired from here: `--on` finds the keeper
     // where the wizard stands), then nobody is here — the character goes to
     // the Delight, and the clock moves at most two hours, an hour at a time.
-    await say("eval --parcel /world/terminus/rejection --on glassblower self.fireBeat('/trade/ceramics/behavior/relines')");
+    await say("eval --parcel /world/terminus/hills/rejection --on glassblower self.fireBeat('/trade/ceramics/behavior/relines')");
     await goTo(SHOP);
     await goTo(GLASSHOUSE);
     let relined = await examine('kiln');

@@ -64,4 +64,4 @@ settings:
   # index over posted asks is journalism, never an oracle — the Gazette
   # prints it.
   - key: reserve.indexBasket
-    value: "/world/terminus/general-store/counter,/world/terminus/counting-houses/distributor/thing/counter"
+    value: "/world/terminus/city/general-store/counter,/world/terminus/city/counting-houses/distributor/thing/counter"

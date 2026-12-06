@@ -14,7 +14,7 @@ import { openWorldAs, runCommand } from './helpers';
  * claims office's rack, and in the turf bank by day.
  */
 
-const CLAIMS = '/world/terminus/rejection/place/claims-office';
+const CLAIMS = '/world/terminus/hills/rejection/place/claims-office';
 const TURF = '/world/moor/turf-bank';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 
@@ -108,7 +108,7 @@ test.describe('the decomposition build, in a browser', () => {
       // decay and all. Two hands: one story at a time.
 
       // ── The wire brush: unnamed, it binds nothing; named, it scours ──
-      await hand(handle, '/world/terminus/rejection/thing/hire-pinch-bar');
+      await hand(handle, '/world/terminus/hills/rejection/thing/hire-pinch-bar');
       await hand(handle, '/stuff/thing/gear/wire-brush');
       expect(await sayAwaiting(page, 'brush me:i:bar', /wire brush/i)).toMatch(/wire brush/i);
       expect(await sayAwaiting(page, 'brush me:i:bar with me:i:brush', /set about|brush|pits/i, 90_000)).not.toMatch(NOT_UNDERSTOOD);
@@ -118,7 +118,7 @@ test.describe('the decomposition build, in a browser', () => {
       await sayAwaiting(page, 'drop me:i:brush', /drop/i);
 
       // ── The hire pick: the eye reads only "gone soft" ──
-      await hand(handle, '/world/terminus/rejection/thing/hire-pick');
+      await hand(handle, '/world/terminus/hills/rejection/thing/hire-pick');
       const pick = await lookFor(page, 'me:i:pick', /haft/);
       expect(pick).toMatch(/The haft has gone soft\./);
       expect(pick).not.toMatch(/punky/);

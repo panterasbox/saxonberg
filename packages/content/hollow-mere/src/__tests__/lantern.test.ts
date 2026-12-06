@@ -20,7 +20,7 @@ import YAML from 'yaml';
 const here = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(here, '..', '..', 'content');
 const COMMONS = join(here, '..', '..', '..', 'generic-objects', 'content');
-const LANTERN = '/world/terminus/hollow-mere/thing/lantern';
+const LANTERN = '/world/terminus/hills/hollow-mere/thing/lantern';
 
 type Row = { class?: string; extends?: string; data?: Record<string, unknown> };
 const read = (root: string, path: string): Row =>

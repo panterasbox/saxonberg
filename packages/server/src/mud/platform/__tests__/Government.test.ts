@@ -35,12 +35,12 @@ describe("Government", () => {
     g.setName("the City of Terminus");
     g.setDescription("the young retrofit administration");
     g.setCharter("/charters/terminus-city");
-    g.setTreasury("/world/terminus/budget");
+    g.setTreasury("/world/terminus/idea/budget");
     expect(g.getKey()).toBe("terminus-city");
     expect(g.getName()).toBe("the City of Terminus");
     expect(g.getDescription()).toBe("the young retrofit administration");
     expect(g.getCharter()).toBe("/charters/terminus-city");
-    expect(g.getTreasury()).toBe("/world/terminus/budget");
+    expect(g.getTreasury()).toBe("/world/terminus/idea/budget");
   });
 
   it("setKey rejects an empty key", () => {
@@ -64,10 +64,10 @@ describe("Government", () => {
 
   it("getDepartments returns a defensive copy", () => {
     const g = newGovernment();
-    g.departments = ["/world/terminus/registry/business"];
+    g.departments = ["/world/terminus/city/registry/business"];
     const first = g.getDepartments();
     first.push("/world/terminus/watch");
-    expect(g.getDepartments()).toEqual(["/world/terminus/registry/business"]);
+    expect(g.getDepartments()).toEqual(["/world/terminus/city/registry/business"]);
   });
 
   it("getSeats returns defensive copies", () => {
@@ -76,7 +76,7 @@ describe("Government", () => {
       {
         key: "magistrate",
         label: "Magistrate",
-        department: "/world/terminus/registry/business",
+        department: "/world/terminus/city/registry/business",
         positionKey: "magistrate",
       },
     ];

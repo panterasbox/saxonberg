@@ -77,7 +77,7 @@ const COMMITTEE = {
   kind: "group" as const,
   name: "terminus",
   groupRef: "managed:g1",
-  subdivisionPath: "/world/terminus/registry",
+  subdivisionPath: "/world/terminus/city/registry",
 };
 
 describe("committee controllers", () => {
@@ -89,7 +89,7 @@ describe("committee controllers", () => {
     ShadowApi._clearAllForTesting();
     room = makeStuffAtPath(
       () => new TestLocation(),
-      "/world/terminus/registry/office"
+      "/world/terminus/city/registry/office"
     );
     giver = makeStuff(() => new NPC());
     captureScenes();
@@ -106,10 +106,10 @@ describe("committee controllers", () => {
       .spyOn(CompactApi, "committeeOf")
       .mockResolvedValue(COMMITTEE);
     await run(giver, {} as CommandModel, ctx(giver, room));
-    expect(spy).toHaveBeenCalledWith("/world/terminus/registry/office");
+    expect(spy).toHaveBeenCalledWith("/world/terminus/city/registry/office");
     const out = captured.join("\n");
     expect(out).toContain("Committee of record: terminus");
-    expect(out).toContain("/world/terminus/registry");
+    expect(out).toContain("/world/terminus/city/registry");
     expect(out).toContain("none online");
     expect(out).toContain("mudcmd:committee channel");
   });

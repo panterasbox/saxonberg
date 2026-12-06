@@ -17,7 +17,7 @@
  * ⭐ The Hearthworks' one class, shipped in the venue pack (the capability
  * rung) since the venue re-rooted under `/world/terminus` — a class path
  * under a pack root resolves into THAT pack's `src/`, never the kernel's.
- * Backs `/world/terminus/hearthworks/place/SealedCellar`.
+ * Backs `/world/terminus/city/hearthworks/place/SealedCellar`.
  */
 
 import Hall from '@saxonberg/server/mud/platform/place/Hall';

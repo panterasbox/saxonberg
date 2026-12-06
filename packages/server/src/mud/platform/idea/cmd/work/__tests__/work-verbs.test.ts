@@ -79,7 +79,7 @@ class TestVessel extends BulkableMixin(ContainableMixin(PerceptibleMixin(Idea)))
   static _mixinName = "TestVessel";
 }
 
-const BOARD = "/world/terminus/terminal/thing/job-board";
+const BOARD = "/world/terminus/city/terminal/thing/job-board";
 const HERE = "/world/test/bar-room";
 const DEST = "/world/test/bar";
 const CRATE = "/obj/test/crate";

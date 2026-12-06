@@ -162,32 +162,32 @@ function reachable(start: string, admits: (e: ExitSpec) => boolean): Set<string>
   return seen;
 }
 
-const MARKET = '/world/terminus/market/square';
-const BANK = '/world/terminus/wharfside/bank';
-const CROSSROADS = '/world/terminus/delight-road/crossroads';
-const PASS = '/world/terminus/rejection/kestrel-road/the-pass';
-const YARD = '/world/terminus/rejection/place/pithead-yard';
+const MARKET = '/world/terminus/city/market/square';
+const BANK = '/world/terminus/city/wharfside/bank';
+const CROSSROADS = '/world/terminus/country/delight-road/crossroads';
+const PASS = '/world/terminus/hills/rejection/kestrel-road/the-pass';
+const YARD = '/world/terminus/hills/rejection/place/pithead-yard';
 const WILDS = '/world/newbie-wilds/crossroads/hub';
-const ESTUARY_MOUTH = '/world/terminus/estuary/estuary-mouth';
-const TOWPATH = '/world/terminus/valley-road/towpath';
+const ESTUARY_MOUTH = '/world/terminus/coast/estuary/estuary-mouth';
+const TOWPATH = '/world/terminus/country/valley-road/towpath';
 
 const DELIGHT_ROAD = [
-  '/world/terminus/delight-road/ford',
-  '/world/terminus/delight-road/milestone',
-  '/world/terminus/delight-road/drove',
-  '/world/terminus/delight-road/flats',
+  '/world/terminus/country/delight-road/ford',
+  '/world/terminus/country/delight-road/milestone',
+  '/world/terminus/country/delight-road/drove',
+  '/world/terminus/country/delight-road/flats',
   CROSSROADS,
 ];
 const KESTREL_ROAD = [
-  '/world/terminus/rejection/kestrel-road/lower-climb',
-  '/world/terminus/rejection/kestrel-road/upper-climb',
+  '/world/terminus/hills/rejection/kestrel-road/lower-climb',
+  '/world/terminus/hills/rejection/kestrel-road/upper-climb',
   PASS,
-  '/world/terminus/rejection/kestrel-road/tips',
-  '/world/terminus/rejection/kestrel-road/yard-gate',
+  '/world/terminus/hills/rejection/kestrel-road/tips',
+  '/world/terminus/hills/rejection/kestrel-road/yard-gate',
 ];
 const ESTUARY = [
-  '/world/terminus/estuary/lower-towpath',
-  '/world/terminus/estuary/reach',
+  '/world/terminus/coast/estuary/lower-towpath',
+  '/world/terminus/coast/estuary/reach',
   ESTUARY_MOUTH,
 ];
 const CORRIDOR_ROOMS = [...DELIGHT_ROAD, ...KESTREL_ROAD, ...ESTUARY];
@@ -208,8 +208,8 @@ describe('the realm is contiguous', () => {
     const wheeled = reachable(BANK, admitsWheels);
     // The wagon's road: Terminus to the valley crossroads, every room.
     for (const room of DELIGHT_ROAD) expect(wheeled.has(room)).toBe(true);
-    expect(wheeled.has('/world/terminus/rejection/kestrel-road/lower-climb')).toBe(true);
-    expect(wheeled.has('/world/terminus/rejection/kestrel-road/upper-climb')).toBe(true);
+    expect(wheeled.has('/world/terminus/hills/rejection/kestrel-road/lower-climb')).toBe(true);
+    expect(wheeled.has('/world/terminus/hills/rejection/kestrel-road/upper-climb')).toBe(true);
     // …and no further. Bulk breaks at the crossroads, which is the
     // depot's product doing real economic work rather than being a
     // service nobody needs.
@@ -331,7 +331,7 @@ describe('road character', () => {
   });
 
   it('⭐ AC15i — the ford reads a REAL reach, and the water it names exists', () => {
-    const kind = ROWS.get('/world/terminus/delight-road/exits/delight-ford');
+    const kind = ROWS.get('/world/terminus/country/delight-road/exits/delight-ford');
     expect(kind, 'the ford exit-kind is not shipped').toBeDefined();
     expect(kind!.class).toBe('/system/transport/idea/FordExit');
     const crossesAt = kind!.data.crossesAt as { frame: string; cite: string };
@@ -347,9 +347,9 @@ describe('road character', () => {
 
     // …and the crossing is authored on BOTH banks, or you could cross
     // one way and not the other.
-    for (const room of ['/world/terminus/delight-road/ford', '/world/terminus/delight-road/milestone']) {
+    for (const room of ['/world/terminus/country/delight-road/ford', '/world/terminus/country/delight-road/milestone']) {
       const usesFord = Object.values(ROWS.get(room)!.exits).some(
-        (e) => e.kind === '/world/terminus/delight-road/exits/delight-ford',
+        (e) => e.kind === '/world/terminus/country/delight-road/exits/delight-ford',
       );
       expect(usesFord, `${room} does not use the ford kind`).toBe(true);
     }
@@ -375,9 +375,9 @@ describe('road character', () => {
 function corridorClaims(): Array<{ extent: string; landUse: string }> {
   const out: Array<{ extent: string; landUse: string }> = [];
   const wanted = [
-    '/world/terminus/delight-road',
-    '/world/terminus/estuary',
-    '/world/terminus/rejection/kestrel-road',
+    '/world/terminus/country/delight-road',
+    '/world/terminus/coast/estuary',
+    '/world/terminus/hills/rejection/kestrel-road',
   ];
   for (const pack of readdirSync(CONTENT)) {
     const manifest = join(CONTENT, pack, 'pack.yaml');

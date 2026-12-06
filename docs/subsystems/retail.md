@@ -473,7 +473,7 @@ malt sack (the imported-input faucet) atop the consignment shelf,
 `serverPositionKeys: [clerk]`; `idea/business` with `clerk` and `keeper`
 (`purchases: true`); `agent/clerk` and `thing/racking`.
 
-⭐ The **ROOM** is the locality's — `/world/terminus/counting-houses/cash-and-carry`,
+⭐ The **ROOM** is the locality's — `/world/terminus/city/counting-houses/cash-and-carry`,
 a showroom with a roller door onto the avenue, described in that avenue's
 own prose. Trade is mechanism and locality is expression, and the split
 is what lets the room sit in a real grid: it plots at `(0,-1,0)` in The
@@ -516,7 +516,7 @@ Sealable so the crafting gather walk finds the limes; the fruit are
 ## Content: the store on the new-player path
 
 Authored off the counting-houses avenue block
-(`world-seed/content/world/terminus/general-store/`), NORTH from the street, on the
+(`world-seed/content/world/terminus/city/general-store/`), NORTH from the street, on the
 arrival→campus path. Its own zone + parcel (terminus-titled), addressed
 under the counting-houses Locality. A shop floor `props` the counter,
 the consignment shelf, and the cast (Pemby the clerk on the roster, Odell
@@ -604,7 +604,7 @@ A SUPPLIED line may name a dearer fallback:
 
 ```yaml
 - { itemTemplatePath: /trade/ceramics/thing/plant-pot-small, par: 3,
-    from: { supplier: /world/terminus/hearts-delight/brickfield/idea/pottery,
+    from: { supplier: /world/terminus/country/hearts-delight/brickfield/idea/pottery,
             importBackstop: 1.5 } }
 ```
 

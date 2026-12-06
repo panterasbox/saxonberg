@@ -129,7 +129,7 @@ class TestMaker extends EmployedMixin(
  * `rota`, because a fixture has no regulars. `fulfills` lists both trades
  * because one stand-in stands in for the smith and the cook.
  */
-const TEST_HOUSE = '/world/terminus/hearthworks/idea/business-venue-test';
+const TEST_HOUSE = '/world/terminus/city/hearthworks/idea/business-venue-test';
 
 function employAt(maker: Stuff): void {
   (maker as unknown as { employments: unknown[] }).employments = [

@@ -32,7 +32,7 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const SQUARE = '/world/terminus/market/square';
+const SQUARE = '/world/terminus/city/market/square';
 const GOODS = {
   oak: '/stuff/thing/fixture/washboard',
   iron: '/stuff/thing/cutlery/table-fork',

@@ -249,7 +249,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
       "aperitivo",
     ]) {
       const l = await row(
-        `trade-distilling/content/trade/distilling/idea/material/${name}.yaml`,
+        `trade-distilling/content/trade/distilling/idea/material/spirit/${name}.yaml`,
         M + "Spirit",
       );
       expect(MixinApi.hasCombustion(l)).toBe(true);

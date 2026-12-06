@@ -165,23 +165,23 @@ afterAll(() => {
 
 const TERMINUS = '/world/terminus';
 const LOUNGE = '/world/lounge';
-const SQUARE = '/world/terminus/market/square';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+const SQUARE = '/world/terminus/city/market/square';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 const BAR = '/world/lounge/place/bar';
-const WARD = '/world/terminus/infirmary/ward';
-const LAVOIR = '/world/terminus/wharfside/lavoir/place/lavoir';
-const BATHS = '/world/terminus/market/bathhouse/place/baths';
+const WARD = '/world/terminus/city/infirmary/ward';
+const LAVOIR = '/world/terminus/city/wharfside/lavoir/place/lavoir';
+const BATHS = '/world/terminus/city/market/bathhouse/place/baths';
 // ⚠ Not the tinker: he walks a round, so whether he is in his yard is the hour's.
-const COBBLER = '/world/terminus/mayfield-row/cobbler/place/shop';
-const NECROPOLIS = '/world/terminus/necropolis/ground';
-const GAZETTE = '/world/terminus/gazette/office';
+const COBBLER = '/world/terminus/city/mayfield-row/cobbler/place/shop';
+const NECROPOLIS = '/world/terminus/city/necropolis/ground';
+const GAZETTE = '/world/terminus/city/gazette/office';
 const TREELINE = '/world/newbie-wilds/crossroads/treeline';
-const BAKERY = '/world/terminus/market/bakery';
-const DEPOT = '/world/terminus/estuary/lower-towpath';
-const MILL = '/world/terminus/wharfside/mill/place/floor';
-const FISH_BANK = '/world/terminus/wharfside/bank';
-const FACE = '/world/terminus/rejection/ferrow/face';
-const SHORE = '/world/terminus/hollow-mere/place/shore';
+const BAKERY = '/world/terminus/city/market/bakery';
+const DEPOT = '/world/terminus/coast/estuary/lower-towpath';
+const MILL = '/world/terminus/city/wharfside/mill/place/floor';
+const FISH_BANK = '/world/terminus/city/wharfside/bank';
+const FACE = '/world/terminus/hills/rejection/ferrow/face';
+const SHORE = '/world/terminus/hills/hollow-mere/place/shore';
 const FISHING_ROD = '/trade/fishing/thing/rod';
 const FISHING_WORM = '/trade/fishing/thing/worm';
 
@@ -327,7 +327,7 @@ afterAll(async () => {
 
 /* ───────────────── steps 1–5: `source::verb` ───────────────── */
 
-const WATCH = '/world/terminus/general-store/thing/pocket-watch';
+const WATCH = '/world/terminus/city/general-store/thing/pocket-watch';
 /** The mainspring of a watch, in seconds; `null` until it is first wound. */
 const spring = (s: Session, id: string): Promise<number | null> =>
   ev<number | null>(s, `((w) => { const r = w.getReserve('mainspring'); return r ? r.current.rawValue() : null; })(${byId(id)})`);
@@ -492,8 +492,8 @@ suite('6. `pour` is one act, unscoped', () => {
  */
 const NOUNS: { noun: string; where: string; subs: string[] }[] = [
   { noun: 'bank', where: BANK_HALL, subs: ['open', 'balance', 'statement', 'deposit', 'withdraw', 'borrow', 'book', 'transfer'] },
-  { noun: 'title', where: '/world/terminus/registry/office', subs: ['list', 'buy', 'publish', 'offline', 'transfer', 'subdivide'] },
-  { noun: 'job', where: '/world/terminus/terminal/place/hall', subs: ['post', 'claim', 'complete', 'abandon', 'fulfill', 'ads', 'ad', 'apply', 'application', 'withdraw', 'quit'] },
+  { noun: 'title', where: '/world/terminus/city/registry/office', subs: ['list', 'buy', 'publish', 'offline', 'transfer', 'subdivide'] },
+  { noun: 'job', where: '/world/terminus/city/terminal/place/hall', subs: ['post', 'claim', 'complete', 'abandon', 'fulfill', 'ads', 'ad', 'apply', 'application', 'withdraw', 'quit'] },
   { noun: 'party', where: SQUARE, subs: ['form', 'invite', 'enlist', 'accept', 'leave', 'kick', 'disband', 'transfer', 'side', 'adopt', 'assign', 'muster', 'standdown', 'list', 'show'] },
   { noun: 'chat', where: SQUARE, subs: ['list', 'join', 'leave', 'mute', 'unmute', 'who', 'make', 'on', 'rename', 'disband', 'history', 'anonymity', 'promote'] },
   { noun: 'wiki', where: SQUARE, subs: ['create', 'edit', 'read', 'history', 'diff', 'rollback', 'move', 'delete', 'undelete', 'purge', 'protect', 'preview', 'links', 'wanted', 'orphans', 'dangling', 'list'] },
@@ -503,7 +503,7 @@ const NOUNS: { noun: string; where: string; subs: string[] }[] = [
   { noun: 'tune', where: SQUARE, subs: ['off', 'list', 'who', 'history'] },
   { noun: 'pack', where: SQUARE, subs: ['status', 'install', 'sync', 'provision', 'diff', 'resolve', 'pin', 'unpin'] },
   { noun: 'house', where: SQUARE, subs: ['book', 'pnl', 'payroll', 'appoint', 'dismiss', 'draw', 'roster'] },
-  { noun: 'shelf', where: '/world/terminus/market/bakery', subs: ['consign', 'reclaim'] },
+  { noun: 'shelf', where: '/world/terminus/city/market/bakery', subs: ['consign', 'reclaim'] },
   { noun: 'rack', where: BAR, subs: ['check', 'reclaim'] },
 ];
 
@@ -555,7 +555,7 @@ suite('7. each regrouped noun keeps its subcommands', () => {
 suite('7. the binder paths the last waves could not see', () => {
   afterAll(parkAll);
   it('7. `title` finds the desk it stands at, by default and by name', async () => {
-    const s = await stager(uniqueHandle('caio-titler'), '/world/terminus/registry/office');
+    const s = await stager(uniqueHandle('caio-titler'), '/world/terminus/city/registry/office');
     const bare = await s.cmd('title list');
     expect(reasonOf(bare), notesOf(bare)).not.toBe('not-at-registry');
     expect(bare.status).not.toBe('error');
@@ -573,7 +573,7 @@ suite('7. the binder paths the last waves could not see', () => {
   }, 180_000);
 
   it('7. `job` binds the board in reach (`class:JobBoard`), and says when there is none', async () => {
-    const s = await stager(uniqueHandle('caio-hand'), '/world/terminus/terminal/place/hall');
+    const s = await stager(uniqueHandle('caio-hand'), '/world/terminus/city/terminal/place/hall');
     const list = await s.cmd('job');
     expectOk(list);
     const claim = await s.cmd('job claim 999999');
@@ -713,7 +713,7 @@ suite('11. put into a container, onto a surface, into a slot, into a feeder', ()
     id.rag = await hand(s, '/stuff/thing/rag');
     id.stone = await hand(s, '/trade/farming/thing/field-stone');
     id.mint = await hand(s, '/trade/farming/thing/plant/mint');
-    id.rations = await hand(s, '/world/terminus/general-store/thing/rations');
+    id.rations = await hand(s, '/world/terminus/city/general-store/thing/rations');
     await s.drainProse();
   }, 300_000);
 
@@ -913,7 +913,7 @@ suite('13. treat a wound with a dressing, an affliction with a remedy', () => {
     // A full waterskin is the article. (⚠ At HEAD this is refused
     // `wrong-treatment`: the verb classes the skin `fluid` and the row asks
     // `water` — the before-record keeps that, and W5 decides it.)
-    const skin = await hand(s, '/world/terminus/general-store/thing/waterskin', {
+    const skin = await hand(s, '/world/terminus/city/general-store/thing/waterskin', {
       interiorMaterial: '/stuff/idea/material/bulk/water',
       interiorAmount: 1,
     });
@@ -951,7 +951,7 @@ suite('14. throw to a person, throw away, throw at a target', () => {
   }, 300_000);
 
   it('14a. throw the line to Ann, and she has it', async () => {
-    const line = await hand(s, '/world/terminus/wharfside/water/thing/heaving-line');
+    const line = await hand(s, '/world/terminus/city/wharfside/water/thing/heaving-line');
     const { r } = await act(s, `throw #${line} to ${annName}`);
     check('14a.throw-to', r, {
       fastToAnn: await ev(
@@ -1381,7 +1381,7 @@ suite.skipIf(!isOwnedTestWorld())('17–18. what survives a restart', () => {
     const hook = await hand(s, '/trade/forestry/thing/billhook');
     const blank = await hand(s, '/trade/carpentry/thing/timber/riven-blank');
     expectOk((await act(s, `carve peg from #${blank} --with #${hook}`)).r);
-    const rations = await hand(s, '/world/terminus/general-store/thing/rations');
+    const rations = await hand(s, '/world/terminus/city/general-store/thing/rations');
     const ate = await s.cmd(`eat #${rations}`);
     expectOk(ate);
     const eating = ate.notes.find((n) => n.kind === 'engagement-started') as { engagementId?: string } | undefined;

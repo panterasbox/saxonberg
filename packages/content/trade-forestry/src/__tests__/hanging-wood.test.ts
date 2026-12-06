@@ -15,7 +15,7 @@ import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 
 const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const REJECTION = join(CONTENT, 'rejection', 'content', 'world', 'terminus', 'rejection');
+const REJECTION = join(CONTENT, 'rejection', 'content', 'world', 'terminus', 'hills', 'rejection');
 const WOOD = join(REJECTION, 'hanging-wood');
 
 interface Row {
@@ -134,8 +134,8 @@ describe('the Hanging Wood', () => {
       }
     }
     const hillside = row(join(REJECTION, 'place', 'hillside.yaml'));
-    expect(hillside.data.exits!.north!.destination).toBe('/world/terminus/rejection/hanging-wood/treeline');
-    expect(row(join(WOOD, 'treeline.yaml')).data.exits!.south!.destination).toBe('/world/terminus/rejection/place/hillside');
+    expect(hillside.data.exits!.north!.destination).toBe('/world/terminus/hills/rejection/hanging-wood/treeline');
+    expect(row(join(WOOD, 'treeline.yaml')).data.exits!.south!.destination).toBe('/world/terminus/hills/rejection/place/hillside');
   });
 
   it('every room plots on its own cell, and no two rooms prop one panel', () => {
@@ -210,7 +210,7 @@ describe('the Hanging Wood', () => {
     const pack = YAML.parse(readFileSync(join(CONTENT, 'rejection', 'pack.yaml'), 'utf8')) as {
       requires: { title: Array<{ extent: string; landUse?: string; holder: { group?: string } }> };
     };
-    const wood = pack.requires.title.find((t) => t.extent === '/world/terminus/rejection/hanging-wood')!;
+    const wood = pack.requires.title.find((t) => t.extent === '/world/terminus/hills/rejection/hanging-wood')!;
     expect(wood).toBeDefined();
     expect(wood.landUse).toBe('agricultural');
     expect(wood.holder.group).toBe('rejection');
@@ -246,10 +246,10 @@ describe('the sugarbush — the taps build\u2019s first consumer', () => {
     const bush = row(BUSH);
     const ride = row(join(WOOD, 'ride.yaml'));
     expect(ride.data.exits?.east?.destination).toBe(
-      '/world/terminus/rejection/hanging-wood/sugarbush',
+      '/world/terminus/hills/rejection/hanging-wood/sugarbush',
     );
     expect(bush.data.exits?.west?.destination).toBe(
-      '/world/terminus/rejection/hanging-wood/ride',
+      '/world/terminus/hills/rejection/hanging-wood/ride',
     );
     // ⚠ Its own cell: two rooms on one coordinate is the failure the
     // whole-venue plot check exists against.

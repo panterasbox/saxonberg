@@ -69,22 +69,22 @@ declareFile({
 const DAY = 86_400;
 const YEAR_DAYS = 360;
 
-const ROAD = '/world/terminus/hollow-mere/place/road';
-const SHORE = '/world/terminus/hollow-mere/place/shore';
-const POOL = '/world/terminus/hollow-mere/place/pool';
-const PLATFORM = '/world/terminus/hollow-mere/icehouse/place/platform';
-const HOUSE = '/world/terminus/hollow-mere/icehouse/place/house';
-const SMALL_HOUSE = '/world/terminus/hollow-mere/small-house/place/house';
-const SHED = '/world/terminus/hollow-mere/shed/place/shed';
-const SAWMILL = '/world/terminus/hearts-delight/place/sawmill';
-const ESTUARY_STRAND = '/world/terminus/estuary/strand';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const GENERAL_STORE = '/world/terminus/general-store/shop-floor';
+const ROAD = '/world/terminus/hills/hollow-mere/place/road';
+const SHORE = '/world/terminus/hills/hollow-mere/place/shore';
+const POOL = '/world/terminus/hills/hollow-mere/place/pool';
+const PLATFORM = '/world/terminus/hills/hollow-mere/icehouse/place/platform';
+const HOUSE = '/world/terminus/hills/hollow-mere/icehouse/place/house';
+const SMALL_HOUSE = '/world/terminus/hills/hollow-mere/small-house/place/house';
+const SHED = '/world/terminus/hills/hollow-mere/shed/place/shed';
+const SAWMILL = '/world/terminus/country/hearts-delight/place/sawmill';
+const ESTUARY_STRAND = '/world/terminus/coast/estuary/strand';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const GENERAL_STORE = '/world/terminus/city/general-store/shop-floor';
 
 const T = {
   bole: '/trade/forestry/thing/bole',
   rod: '/trade/coopering/thing/gauging-rod',
-  glowcap: '/world/terminus/rejection/thing/glowcap-jar',
+  glowcap: '/world/terminus/hills/rejection/thing/glowcap-jar',
 };
 
 let k: Session;
@@ -207,7 +207,7 @@ async function cloneHere(where: string, path: string): Promise<void> {
   // founder sits on no committee by default (wizard-axis D13).
   const f = await Session.open('founder', {
     startLocation: where,
-    committees: ['/world/terminus/rejection'],
+    committees: ['/world/terminus/hills/rejection'],
   });
   try {
     expectOk(await f.cmd(`clone ${path} --here`));

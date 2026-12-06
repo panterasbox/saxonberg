@@ -609,25 +609,25 @@ describe("ParcelApi.landUseOf — longest-prefix zoning", () => {
 
   it("answers a parcel's own declared use", async () => {
     seedParcel({
-      extent: "/world/terminus/registry",
+      extent: "/world/terminus/city/registry",
       owner: { kind: "group", name: "terminus" },
       landUse: "civic",
     });
     await boot();
 
-    expect(ParcelApi.landUseOf("/world/terminus/registry")).toBe("civic");
+    expect(ParcelApi.landUseOf("/world/terminus/city/registry")).toBe("civic");
   });
 
   it("inherits a covering parcel's use for ground inside it", async () => {
     seedParcel({
-      extent: "/world/terminus/registry",
+      extent: "/world/terminus/city/registry",
       owner: { kind: "group", name: "terminus" },
       landUse: "civic",
     });
     await boot();
 
     // No row of its own — the coverage trie's longest prefix answers.
-    expect(ParcelApi.landUseOf("/world/terminus/registry/office")).toBe(
+    expect(ParcelApi.landUseOf("/world/terminus/city/registry/office")).toBe(
       "civic",
     );
   });
@@ -716,18 +716,18 @@ describe("ParcelApi.landUseOf — longest-prefix zoning", () => {
       landUse: "commercial",
     });
     seedLegacyParcel({
-      extent: "/world/terminus/general-store",
+      extent: "/world/terminus/city/general-store",
       owner: { kind: "group", name: "terminus" },
       parentParcel: "/world/terminus",
     });
     await boot();
 
     const record = await ParcelApi.coveringParcelOf(
-      "/world/terminus/general-store",
+      "/world/terminus/city/general-store",
     );
     expect(record?.getLandUse()).toBeNull();
     expect(record?.getArea()).toBe(0);
-    expect(ParcelApi.landUseOf("/world/terminus/general-store")).toBe(
+    expect(ParcelApi.landUseOf("/world/terminus/city/general-store")).toBe(
       "commercial",
     );
   });
@@ -742,7 +742,7 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
 
   it("answers a parcel's own band and feeder", async () => {
     seedParcel({
-      extent: "/world/terminus/mayfield-row",
+      extent: "/world/terminus/city/mayfield-row",
       owner: { kind: "group", name: "terminus" },
       landUse: "residential",
       feeder: "terminus-main:mayfield",
@@ -750,14 +750,14 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
     });
     await boot();
 
-    const p = ParcelApi.powerOf("/world/terminus/mayfield-row");
+    const p = ParcelApi.powerOf("/world/terminus/city/mayfield-row");
     expect(p.band).toBe("domestic");
     expect(p.feeder).toBe("terminus-main:mayfield");
   });
 
   it("⭐ inherits the band and feeder from a covering parcel", async () => {
     seedParcel({
-      extent: "/world/terminus/mayfield-row",
+      extent: "/world/terminus/city/mayfield-row",
       owner: { kind: "group", name: "terminus" },
       landUse: "residential",
       feeder: "terminus-main:mayfield",
@@ -766,7 +766,7 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
     await boot();
 
     // A room inside the parcel with no row of its own.
-    const p = ParcelApi.powerOf("/world/terminus/mayfield-row/seznick-house/lobby");
+    const p = ParcelApi.powerOf("/world/terminus/city/mayfield-row/seznick-house/lobby");
     expect(p.band).toBe("domestic");
     expect(p.feeder).toBe("terminus-main:mayfield");
   });
@@ -774,19 +774,19 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
   it("⭐ a band and a feeder may inherit from DIFFERENT levels", async () => {
     // The district cites the feeder; the lot declares the band.
     seedParcel({
-      extent: "/world/terminus/mayfield-row",
+      extent: "/world/terminus/city/mayfield-row",
       owner: { kind: "group", name: "terminus" },
       feeder: "terminus-main:mayfield",
     });
     seedParcel({
-      extent: "/world/terminus/mayfield-row/seznick-house",
+      extent: "/world/terminus/city/mayfield-row/seznick-house",
       owner: { kind: "group", name: "terminus" },
-      parentParcel: "/world/terminus/mayfield-row",
+      parentParcel: "/world/terminus/city/mayfield-row",
       powerBand: "domestic",
     });
     await boot();
 
-    const p = ParcelApi.powerOf("/world/terminus/mayfield-row/seznick-house");
+    const p = ParcelApi.powerOf("/world/terminus/city/mayfield-row/seznick-house");
     expect(p.band).toBe("domestic"); // its own
     expect(p.feeder).toBe("terminus-main:mayfield"); // the district's
   });
@@ -809,20 +809,20 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
       powerBand: "commercial",
     });
     seedParcel({
-      extent: "/world/terminus/general-store",
+      extent: "/world/terminus/city/general-store",
       owner: { kind: "group", name: "terminus" },
       parentParcel: "/world/terminus",
       feeder: "terminus-main:avenue",
     });
     seedParcel({
-      extent: "/world/terminus/general-store/back-room",
+      extent: "/world/terminus/city/general-store/back-room",
       owner: { kind: "group", name: "terminus" },
-      parentParcel: "/world/terminus/general-store",
+      parentParcel: "/world/terminus/city/general-store",
     });
     await boot();
 
-    const room = ParcelApi.powerOf("/world/terminus/general-store/back-room/shelf");
-    expect(room.premises).toBe("/world/terminus/general-store"); // its feeder's row
+    const room = ParcelApi.powerOf("/world/terminus/city/general-store/back-room/shelf");
+    expect(room.premises).toBe("/world/terminus/city/general-store"); // its feeder's row
     expect(room.band).toBe("commercial"); // inherited from the realm
     expect(room.feeder).toBe("terminus-main:avenue");
     expect(room.source).toBeNull(); // nothing on the walk names one
@@ -861,23 +861,23 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
 
   it("⭐ a premises' meter seeds: an authored order and enrollment, empty and false by default (S11)", async () => {
     seedParcel({
-      extent: "/world/terminus/general-store",
+      extent: "/world/terminus/city/general-store",
       owner: { kind: "group", name: "terminus" },
       feeder: "terminus-main:avenue",
-      powerOrder: ["/world/terminus/general-store/thing/shop-light"],
+      powerOrder: ["/world/terminus/city/general-store/thing/shop-light"],
       demandResponse: true,
     });
     seedParcel({
-      extent: "/world/terminus/infirmary",
+      extent: "/world/terminus/city/infirmary",
       owner: { kind: "group", name: "terminus" },
       feeder: "terminus-main:avenue",
     });
     await boot();
-    const store = ParcelApi.coveringParcelOfSync("/world/terminus/general-store")!;
-    expect(store.getPowerOrder()).toEqual(["/world/terminus/general-store/thing/shop-light"]);
+    const store = ParcelApi.coveringParcelOfSync("/world/terminus/city/general-store")!;
+    expect(store.getPowerOrder()).toEqual(["/world/terminus/city/general-store/thing/shop-light"]);
     expect(store.getDemandResponse()).toBe(true);
     // A row that says nothing — every shipped claim — is empty and unenrolled.
-    const infirmary = ParcelApi.coveringParcelOfSync("/world/terminus/infirmary")!;
+    const infirmary = ParcelApi.coveringParcelOfSync("/world/terminus/city/infirmary")!;
     expect(infirmary.getPowerOrder()).toEqual([]);
     expect(infirmary.getDemandResponse()).toBe(false);
     expect(() => infirmary.setPowerOrder(["shop-light"])).toThrow(/absolute template paths/);
@@ -885,30 +885,30 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
 
   it("off-grid is a first-class declaration, not the absence of one", async () => {
     seedParcel({
-      extent: "/world/terminus/hinkley-hills",
+      extent: "/world/terminus/hills/hinkley-hills",
       owner: { kind: "group", name: "hinkley" },
       landUse: "residential",
       powerBand: "off-grid",
     });
     await boot();
-    expect(ParcelApi.powerOf("/world/terminus/hinkley-hills/lot-1").band).toBe(
+    expect(ParcelApi.powerOf("/world/terminus/hills/hinkley-hills/lot-1").band).toBe(
       "off-grid",
     );
   });
 
   it("⭐ parcelsOnFeeder indexes the citing rows", async () => {
     seedParcel({
-      extent: "/world/terminus/mayfield-row",
+      extent: "/world/terminus/city/mayfield-row",
       owner: { kind: "group", name: "terminus" },
       feeder: "terminus-main:mayfield",
     });
     seedParcel({
-      extent: "/world/terminus/counting-houses",
+      extent: "/world/terminus/city/counting-houses",
       owner: { kind: "group", name: "terminus" },
       feeder: "terminus-main:mayfield",
     });
     seedParcel({
-      extent: "/world/terminus/wharfside",
+      extent: "/world/terminus/city/wharfside",
       owner: { kind: "group", name: "terminus" },
       feeder: "terminus-main:bank",
     });
@@ -916,22 +916,22 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
 
     const on = await ParcelApi.parcelsOnFeeder("terminus-main:mayfield");
     expect(on.map((r) => r.getExtent()).sort()).toEqual([
-      "/world/terminus/counting-houses",
-      "/world/terminus/mayfield-row",
+      "/world/terminus/city/counting-houses",
+      "/world/terminus/city/mayfield-row",
     ]);
   });
 
   it("citeFeeder writes and reindexes", async () => {
     seedParcel({
-      extent: "/world/terminus/registry",
+      extent: "/world/terminus/city/registry",
       owner: { kind: "group", name: "terminus" },
     });
     await boot();
 
     await withRootContext(null, "test", () =>
-      ParcelApi.citeFeeder("/world/terminus/registry", "terminus-main:square"),
+      ParcelApi.citeFeeder("/world/terminus/city/registry", "terminus-main:square"),
     );
-    expect(ParcelApi.powerOf("/world/terminus/registry").feeder).toBe(
+    expect(ParcelApi.powerOf("/world/terminus/city/registry").feeder).toBe(
       "terminus-main:square",
     );
     const on = await ParcelApi.parcelsOnFeeder("terminus-main:square");
@@ -946,36 +946,36 @@ describe("ParcelApi.waterOf — the premises water citation (water-supply D1)", 
   });
   afterEach(reset);
 
-  const MAIN = "/world/terminus/wharfside/thing/city-intake";
+  const MAIN = "/world/terminus/city/wharfside/thing/city-intake";
 
   it("answers a parcel's own citation, and a room inherits it", async () => {
     seedParcel({
-      extent: "/world/terminus/mayfield-row",
+      extent: "/world/terminus/city/mayfield-row",
       owner: { kind: "group", name: "terminus" },
       waterSource: MAIN,
     });
     await boot();
-    expect(ParcelApi.waterOf("/world/terminus/mayfield-row").source).toBe(MAIN);
+    expect(ParcelApi.waterOf("/world/terminus/city/mayfield-row").source).toBe(MAIN);
     expect(
-      ParcelApi.waterOf("/world/terminus/mayfield-row/seznick-house/bath").source,
+      ParcelApi.waterOf("/world/terminus/city/mayfield-row/seznick-house/bath").source,
     ).toBe(MAIN);
   });
 
   it("⭐ `none` stops the walk — a declared dry premises under a served district", async () => {
     seedParcel({
-      extent: "/world/terminus/hinkley-hills",
+      extent: "/world/terminus/hills/hinkley-hills",
       owner: { kind: "group", name: "hinkley" },
-      waterSource: "/world/terminus/hinkley-hills/thing/district-tank",
+      waterSource: "/world/terminus/hills/hinkley-hills/thing/district-tank",
     });
     seedParcel({
-      extent: "/world/terminus/hinkley-hills/lots/lot-1",
+      extent: "/world/terminus/hills/hinkley-hills/lots/lot-1",
       owner: { kind: "group", name: "hinkley" },
-      parentParcel: "/world/terminus/hinkley-hills",
+      parentParcel: "/world/terminus/hills/hinkley-hills",
       waterSource: "none",
     });
     await boot();
     expect(
-      ParcelApi.waterOf("/world/terminus/hinkley-hills/lots/lot-1/kitchen").source,
+      ParcelApi.waterOf("/world/terminus/hills/hinkley-hills/lots/lot-1/kitchen").source,
     ).toBe("none");
   });
 
@@ -986,20 +986,20 @@ describe("ParcelApi.waterOf — the premises water citation (water-supply D1)", 
 
   it("⭐ citeWaterSource writes, reindexes, and the next read sees it", async () => {
     seedParcel({
-      extent: "/world/terminus/hinkley-hills/lots/lot-2",
+      extent: "/world/terminus/hills/hinkley-hills/lots/lot-2",
       owner: { kind: "group", name: "hinkley" },
       waterSource: "none",
     });
     await boot();
     await withRootContext(null, "test", () =>
-      ParcelApi.citeWaterSource("/world/terminus/hinkley-hills/lots/lot-2", MAIN),
+      ParcelApi.citeWaterSource("/world/terminus/hills/hinkley-hills/lots/lot-2", MAIN),
     );
     expect(
-      ParcelApi.waterOf("/world/terminus/hinkley-hills/lots/lot-2/kitchen").source,
+      ParcelApi.waterOf("/world/terminus/hills/hinkley-hills/lots/lot-2/kitchen").source,
     ).toBe(MAIN);
     const on = await ParcelApi.parcelsOnWaterSource(MAIN);
     expect(on.map((r) => r.getExtent())).toEqual([
-      "/world/terminus/hinkley-hills/lots/lot-2",
+      "/world/terminus/hills/hinkley-hills/lots/lot-2",
     ]);
   });
 

@@ -16,7 +16,7 @@ import YAML from "yaml";
 import { effectiveRow, inheritanceIndex, type InheritanceIndex } from "@saxonberg/server/pack-roots";
 
 const STORE_DIR = fileURLToPath(
-  new URL("../../../terminus/content/world/terminus/general-store/", import.meta.url),
+  new URL("../../../terminus/content/world/terminus/city/general-store/", import.meta.url),
 );
 // The object clusters are the generic-objects pack's rows (content-packs wave 3).
 const OBJ_DIR = fileURLToPath(
@@ -135,7 +135,7 @@ const GOOD_HOMES: { prefix: string; dir: () => string }[] = [
   { prefix: "/trade/haulage/", dir: () => HAULAGE_DIR },
   { prefix: "/trade/textiles/", dir: () => TEXTILES_DIR },
   { prefix: "/trade/dyeing/", dir: () => DYEING_DIR },
-  { prefix: "/world/terminus/general-store/", dir: () => STORE_DIR },
+  { prefix: "/world/terminus/city/general-store/", dir: () => STORE_DIR },
   { prefix: "/trade/farming/", dir: () => PRODUCE_DIR },
   { prefix: "/trade/cooking/", dir: () => COOKING_DIR },
   { prefix: "/system/residence/", dir: () => RESIDENCE_DIR },
@@ -175,7 +175,7 @@ const GOOD_HOMES: { prefix: string; dir: () => string }[] = [
 ];
 
 const CH_DIR = fileURLToPath(
-  new URL("../../../terminus/content/world/terminus/counting-houses/", import.meta.url),
+  new URL("../../../terminus/content/world/terminus/city/counting-houses/", import.meta.url),
 );
 // The title claims are this pack's (residences D18).
 const MANIFEST = fileURLToPath(
@@ -212,7 +212,7 @@ function classOf(seed: Seed, file: string): string {
 describe("general-store content integrity", () => {
   it("the zone, room, fixtures, business, and cast are wired", () => {
     const zone = load(
-      fileURLToPath(new URL("../../../terminus/content/world/terminus/", import.meta.url)),
+      fileURLToPath(new URL("../../../terminus/content/world/terminus/city/", import.meta.url)),
       "general-store.yaml",
     );
     expect(zone.class).toBe("/platform/idea/zone/CartesianZone");
@@ -222,8 +222,8 @@ describe("general-store content integrity", () => {
     // and a hall — one particular interior (the room rung).
     expect(room.class).toBe("/platform/place/PersistentHall");
     expect(room.data?.props).toEqual([
-      "/world/terminus/general-store/counter",
-      "/world/terminus/general-store/consignment-shelf",
+      "/world/terminus/city/general-store/counter",
+      "/world/terminus/city/general-store/consignment-shelf",
       // ⭐ A prime cut on the open shelf (cold-storage build) — the warm
       // twin of the one kept in the walk-in cold room next door, so a look
       // at both reads the cold chain's whole point.
@@ -244,13 +244,13 @@ describe("general-store content integrity", () => {
       // ⭐ The store's loads on its meter (power-utility W6): three shop
       // lights of one row — one line, *the shop lights* — and a charger
       // plugged in at the counter.
-      { template: "/world/terminus/general-store/thing/shop-light", count: 3 },
-      "/world/terminus/general-store/thing/charger",
+      { template: "/world/terminus/city/general-store/thing/shop-light", count: 3 },
+      "/world/terminus/city/general-store/thing/charger",
     ]);
     // The troupe is declared, not derived: the NPCs ride `cast:`.
     expect(room.data?.cast).toEqual([
-      "/world/terminus/general-store/agent/clerk",
-      "/world/terminus/general-store/agent/keeper",
+      "/world/terminus/city/general-store/agent/clerk",
+      "/world/terminus/city/general-store/agent/keeper",
     ]);
 
     expect(load(STORE_DIR, "counter.yaml").class).toBe("/trade/shopkeeping/thing/Stock");
@@ -374,7 +374,7 @@ describe("general-store content integrity", () => {
     // are shipped verbs whose only instrument in the realm was in an
     // NPC's pocket — a verb whose one instrument belongs to somebody else
     // is reachable in theory and unreachable in fact.
-    "/world/terminus/university-avenue/thing/Watch",
+    "/world/terminus/city/university-avenue/thing/Watch",
     // The crafting goods: the sewing kit and the sewing MACHINE are both
     // `MendingTool` — one class, because they afford identically and
     // differ only in `rate`/`control`, which is row data. The whetstone
@@ -524,9 +524,9 @@ describe("general-store content integrity", () => {
     const prices = counter.data?.prices as Record<string, number>;
     const supplied = lines.filter((l) => l.from?.supplier);
     expect(supplied.length).toBeGreaterThanOrEqual(2);
-    const DISTRIBUTOR = "/world/terminus/counting-houses/distributor/idea/business";
+    const DISTRIBUTOR = "/world/terminus/city/counting-houses/distributor/idea/business";
     // ⭐ The pottery supplies its own lines (ceramics W6, local first).
-    const POTTERY = "/world/terminus/hearts-delight/brickfield/idea/pottery";
+    const POTTERY = "/world/terminus/country/hearts-delight/brickfield/idea/pottery";
     for (const line of supplied) {
       expect([DISTRIBUTOR, POTTERY]).toContain(line.from?.supplier);
       expect(line.pricing).toBe("stocking");
@@ -534,7 +534,7 @@ describe("general-store content integrity", () => {
     }
     // The supplier's counter takes goods on terms (rung 0).
     const cashAndCarry = load(
-      fileURLToPath(new URL("../../content/world/terminus/counting-houses/distributor/thing/", import.meta.url)),
+      fileURLToPath(new URL("../../content/world/terminus/city/counting-houses/distributor/thing/", import.meta.url)),
       "counter.yaml",
     );
     expect(cashAndCarry.data?.purchasing).toBe("terms");
@@ -544,14 +544,14 @@ describe("general-store content integrity", () => {
     expect(positions.find((p) => p.key === "keeper")?.purchases).toBe(true);
     const slots = business.data?.rosterSlots as { positionKey: string; assignee: string }[];
     expect(slots.find((r) => r.positionKey === "keeper")?.assignee).toBe(
-      "/world/terminus/general-store/agent/keeper",
+      "/world/terminus/city/general-store/agent/keeper",
     );
     // ⭐ The beat is the keeper SEAT's work (agent-taxonomy W5), done by
     // whoever holds it.
     const seat = (business.data?.positions as { key: string; duties?: { brain: string; config?: { counter?: string } }[] }[])
       .find((p) => p.key === "keeper");
     const beat = seat?.duties?.find((b) => b.brain === "/trade/shopkeeping/behavior/stocks");
-    expect(beat?.config?.counter).toBe("/world/terminus/general-store/counter");
+    expect(beat?.config?.counter).toBe("/world/terminus/city/general-store/counter");
   });
 
   it("every priced/stocked good is a real item — discrete, or stackable ammo", () => {
@@ -648,7 +648,7 @@ describe("general-store content integrity", () => {
     const knife = load(STORE_DIR, "thing/clasp-knife.yaml");
     expect(classOf(knife, "thing/clasp-knife.yaml")).toBe("/platform/thing/equipment/Weapon");
     expect((knife as { extends?: string }).extends).toBe("/stuff/thing/kind/blade-weapon");
-    expect(load(OBJ_DIR, "thing/blade-weapon.yaml").data?.constructionForm).toBe("bladed");
+    expect(load(OBJ_DIR, "thing/kind/blade-weapon.yaml").data?.constructionForm).toBe("bladed");
   });
 
   it("the Business operates the counter AND its room, and rosters the clerk", () => {
@@ -659,21 +659,21 @@ describe("general-store content integrity", () => {
     // unfindable as a supplier and every par line naming it is skipped
     // silently. The tailor's cloth order was lost exactly that way.
     expect(biz.data?.operatingLocations).toEqual([
-      "/world/terminus/general-store/counter",
-      "/world/terminus/general-store/shop-floor",
+      "/world/terminus/city/general-store/counter",
+      "/world/terminus/city/general-store/shop-floor",
     ]);
     // The keeper owns the shop — an `entity` appointing authority. (This
     // read `proprietorPath` until the shipped Businesses were ported off
     // the legacy spelling.)
     expect(biz.data?.appointingAuthority).toEqual({
       kind: "entity",
-      path: "/world/terminus/general-store/agent/keeper",
+      path: "/world/terminus/city/general-store/agent/keeper",
     });
     const roster = biz.data?.rosterSlots as { positionKey: string; assignee: string }[];
-    expect(roster[0]?.assignee).toBe("/world/terminus/general-store/agent/clerk");
+    expect(roster[0]?.assignee).toBe("/world/terminus/city/general-store/agent/clerk");
     // The counter's businessPath points back at the Business.
     expect(load(STORE_DIR, "counter.yaml").data?.businessPath).toBe(
-      "/world/terminus/general-store/business",
+      "/world/terminus/city/general-store/business",
     );
   });
 
@@ -681,12 +681,12 @@ describe("general-store content integrity", () => {
     const room = load(STORE_DIR, "shop-floor.yaml");
     const exits = room.data?.exits as Record<string, { destination: string }>;
     expect(exits.south?.destination).toBe(
-      "/world/terminus/counting-houses/avenue-block",
+      "/world/terminus/city/counting-houses/avenue-block",
     );
     const avenue = load(CH_DIR, "avenue-block.yaml");
     const aExits = avenue.data?.exits as Record<string, { destination: string }>;
     expect(aExits.north?.destination).toBe(
-      "/world/terminus/general-store/shop-floor",
+      "/world/terminus/city/general-store/shop-floor",
     );
   });
 
@@ -695,7 +695,7 @@ describe("general-store content integrity", () => {
       requires: { title: { extent: string; holder?: { group?: string } }[] };
     };
     const row = manifest.requires.title.find(
-      (p) => p.extent === "/world/terminus/general-store",
+      (p) => p.extent === "/world/terminus/city/general-store",
     );
     expect(row?.holder).toEqual({ group: "terminus" });
   });
@@ -711,7 +711,7 @@ describe("general-store content integrity", () => {
     const goods = readdirSync(`${STORE_DIR}thing/`).filter(
       (f) =>
         f.endsWith(".yaml") &&
-        !floorProps.has(`/world/terminus/general-store/thing/${f.replace(/\.yaml$/, "")}`),
+        !floorProps.has(`/world/terminus/city/general-store/thing/${f.replace(/\.yaml$/, "")}`),
     );
     expect(goods.length).toBeGreaterThan(0);
     for (const f of goods) {

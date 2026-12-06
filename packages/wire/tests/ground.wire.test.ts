@@ -75,20 +75,20 @@ declareFile({
 });
 
 // The rooms the drive names. Each is a DIFFERENT way a floor is decided.
-const CROSSING = '/world/terminus/university-avenue/place/crossing';   // rung 1, a row with a detail
-const SQUARE = '/world/terminus/market/square';                            // rung 2, three words
-const YARD = '/world/terminus/goods-yards/yard';                           // rung 1, the gutter
-const LANE = '/world/terminus/hinkley-hills/place/lane';                // rung 2, graded dirt
+const CROSSING = '/world/terminus/city/university-avenue/place/crossing';   // rung 1, a row with a detail
+const SQUARE = '/world/terminus/city/market/square';                            // rung 2, three words
+const YARD = '/world/terminus/city/goods-yards/yard';                           // rung 1, the gutter
+const LANE = '/world/terminus/hills/hinkley-hills/place/lane';                // rung 2, graded dirt
 const HEATH = '/world/moor/stormy-heath';                                  // an authored peat floor
-const SMITHY = '/world/terminus/hearthworks/place/smithy';              // the forge floor
+const SMITHY = '/world/terminus/city/hearthworks/place/smithy';              // the forge floor
 // ⭐ A minted bedroom interior. It was the dorm row stood up alone — an
 // orphan room with no unit, no door and no copy — which can no longer exist:
 // each let unit is a zone of its own and its row refuses a room
 // (zone-instancing D4). The furnishing archetype is the same kind of row,
 // outside any copied zone.
 const DORM = '/stuff/place/room/bedroom';      // an interior, minted
-const CLEARING = '/world/terminus/rejection/hanging-wood/oak-clearing';    // a Wood, on grade
-const HALL = '/world/terminus/terminal/place/hall';                     // a big interior, unauthored
+const CLEARING = '/world/terminus/hills/rejection/hanging-wood/oak-clearing';    // a Wood, on grade
+const HALL = '/world/terminus/city/terminal/place/hall';                     // a big interior, unauthored
 
 /**
  * Every session the file opens, closed together.

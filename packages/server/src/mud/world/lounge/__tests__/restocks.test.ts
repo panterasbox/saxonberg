@@ -116,11 +116,11 @@ const RACK = '/trade/hospitality/thing/glass-rack';
 // ⭐ The ROOM is the locality's and the MECHANISM is distribution's —
 // fermentation's D10 decoupling kept whole, with the showroom where its
 // door is (a roller door on the Counting-Houses avenue).
-const CASH_AND_CARRY = '/world/terminus/counting-houses/cash-and-carry';
-const COUNTER = '/world/terminus/counting-houses/distributor/thing/counter';
-const DISTRIBUTION = '/world/terminus/counting-houses/distributor/idea/business';
-const OUTFIT = '/world/terminus/goods-yards/veshko/idea/outfit';
-const FLOOR = '/world/terminus/goods-yards/veshko/place/distillery';
+const CASH_AND_CARRY = '/world/terminus/city/counting-houses/cash-and-carry';
+const COUNTER = '/world/terminus/city/counting-houses/distributor/thing/counter';
+const DISTRIBUTION = '/world/terminus/city/counting-houses/distributor/idea/business';
+const OUTFIT = '/world/terminus/city/goods-yards/veshko/idea/outfit';
+const FLOOR = '/world/terminus/city/goods-yards/veshko/place/distillery';
 const GIN = '/trade/distilling/idea/material/spirit/gin';
 const CARD = '/stuff/thing/PaymentCard';
 // The two logistics fixtures the D11 keeper works off, at the paths the
@@ -282,7 +282,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     ContainmentApi.move(bench as never, bar as never);
     counter = stock(COUNTER, 'counter');
     ContainmentApi.move(counter as never, cashAndCarry as never);
-    floorStock = stock('/world/terminus/goods-yards/veshko/thing/stock', 'stock');
+    floorStock = stock('/world/terminus/city/goods-yards/veshko/thing/stock', 'stock');
     ContainmentApi.move(floorStock as never, floor as never);
 
     business(DISTRIBUTION, [{ key: 'clerk', label: 'clerking', wageRate: 5 }], [CASH_AND_CARRY, COUNTER]);
@@ -312,7 +312,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
 
   /** An outfit hand consigns `n` gin bottles at the counter, as the outfit. */
   async function consignGin(n: number, ask: number): Promise<Package[]> {
-    const hand = makeStuffAtPath(() => new Hand(), `/world/terminus/goods-yards/veshko/agent/hand-${seq++}`);
+    const hand = makeStuffAtPath(() => new Hand(), `/world/terminus/city/goods-yards/veshko/agent/hand-${seq++}`);
     hand.setName('Orrin');
     ContainmentApi.move(hand as never, cashAndCarry as never);
     await outfit.appoint(hand, 'hand');

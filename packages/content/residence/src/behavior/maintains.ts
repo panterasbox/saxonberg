@@ -21,7 +21,7 @@
  *
  * config: `{ extent: string, batch?: number }` — the parcel extent whose
  * holdings this agent keeps (`/world/terminus/eternal/duncan-hall/units`,
- * `/world/terminus/mayfield-row/seznick-house/units`), and how many
+ * `/world/terminus/city/mayfield-row/seznick-house/units`), and how many
  * holdings to work per beat (default 3, so a big building is covered
  * over several beats rather than in one thundering pass).
  *

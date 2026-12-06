@@ -10,7 +10,7 @@ Four packs:
 | `trade-mining` | yes | `/trade/mining` | how a mine WORKS |
 | `trade-fuel` | yes | `/trade/fuel` | the coppice, the burn, the charcoal |
 | `trade-smelting` | yes | `/trade/smelting` | ground into metal |
-| `rejection` | **no** | `/world/terminus/rejection` | what THIS mine is like |
+| `rejection` | **no** | `/world/terminus/hills/rejection` | what THIS mine is like |
 
 ---
 
@@ -107,7 +107,7 @@ Three layers ([field-substrate-slate](../slates/engine/field-substrate-slate.md)
   column is there with nobody mining it, and a quarry must be able to read
   it without depending on a mine; the five position reads went with it as
   `StrataMixin`, which `WorkingMixin` now composes over). The row is still
-  the realm's: `/world/terminus/rejection/idea/deposit/ferrow` names the
+  the realm's: `/world/terminus/hills/rejection/idea/deposit/ferrow` names the
   pack's class. *A system's classes are the pack's; its instances are the
   realm's.*;
 - **the instantiation** — the zone naming a row of it, with the seed

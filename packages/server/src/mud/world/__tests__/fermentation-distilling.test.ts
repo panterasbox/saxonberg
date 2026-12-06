@@ -43,6 +43,10 @@ afterEach(() => forgetProfiles());
 
 const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
 const DISTILLING = join(PACKS, 'trade-distilling');
+// A spirit sits in its family's folder (row-folders W4).
+const spiritRel = (leaf: string): string =>
+  existsSync(join(DISTILLING, 'content/trade/distilling/idea/material/spirit', `${leaf}.yaml`)) ? `spirit/${leaf}` : leaf;
+
 const WINEMAKING = join(PACKS, 'trade-winemaking');
 
 const DAY = 86_400;
@@ -304,7 +308,7 @@ describe('the spirit burns (P10)', () => {
     for (const name of spirits) {
       const data = rowData(
         DISTILLING,
-        `content/trade/distilling/idea/material/${name}.yaml`,
+        `content/trade/distilling/idea/material/${spiritRel(name)}.yaml`,
       );
       expect(Number(data.autoignitionTemperature), name).toBeGreaterThan(0);
       expect(Number(data.heatOfCombustion), name).toBeGreaterThan(0);

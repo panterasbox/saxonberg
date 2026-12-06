@@ -32,7 +32,7 @@ const POACEAE = join(
   CONTENT, "stuff", "idea", "species",
   "plantae", "tracheophyta", "liliopsida", "poales", "poaceae",
 );
-const MATERIALS = join(CONTENT, "stuff", "idea", "material", "food");
+const MATERIALS = join(CONTENT, "stuff", "idea", "material", "food", "cereal");
 
 function data(file: string): Record<string, unknown> {
   const doc = YAML.parse(readFileSync(file, "utf-8")) as {

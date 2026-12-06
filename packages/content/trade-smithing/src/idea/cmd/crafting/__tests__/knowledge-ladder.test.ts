@@ -94,7 +94,7 @@ class TestSmithNpc extends EmployedMixin(TestActor) {
  * deed gate applies to the MAKER and not to the person asking. What changed
  * is that the maker has to belong to somebody.
  */
-const LADDER_HOUSE = '/world/terminus/hearthworks/idea/business-ladder-test';
+const LADDER_HOUSE = '/world/terminus/city/hearthworks/idea/business-ladder-test';
 
 function standUpLadderHouse(maker: Stuff): void {
   const house = makeStuffAtPath(() => new BusinessEntity(), LADDER_HOUSE);
