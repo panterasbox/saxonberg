@@ -149,6 +149,16 @@ describe('StreamApi.dispatchSupport', () => {
     expect(queue.due(12_000)).toEqual([{ payload: raised[0]!.draft, count: 8 }]);
   });
 
+  it('⚠ a burst arriving together shares ONE ask — the in-flight answer is kept, not only the settled one (D41)', async () => {
+    await Promise.all(
+      Array.from({ length: 8 }, () =>
+        StreamApi.dispatchSupport('twitch', { channelKey: 'b-1', kind: 'gift', supporterId: 'c-10', supporterDisplay: 'together', count: 1 }),
+      ),
+    );
+    expect(raised).toHaveLength(8);
+    expect(asked).toEqual(['together']);
+  });
+
   it('a raid names its channel with its viewers — the same words either way, so never a character', async () => {
     await StreamApi.dispatchSupport('twitch', { channelKey: 'b-1', kind: 'raid', supporterId: 'c-linked', supporterDisplay: 'OtherShow', count: 42 });
     expect(raised).toEqual([

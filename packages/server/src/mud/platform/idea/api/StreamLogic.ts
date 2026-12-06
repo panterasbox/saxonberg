@@ -2022,8 +2022,13 @@ async function deliverSupport(
   }
 }
 
-/** A supporter's name and the filter's answer, kept for the burst window (D41). */
-const nameVerdicts = new Map<string, { at: number; admitted: boolean }>();
+/**
+ * A supporter's name and the filter's answer, kept for the burst window
+ * (D41) — the PROMISE, so events arriving together share one ask (a gift
+ * burst's notices land concurrently; the second drive caught them each
+ * asking before the first answer came back).
+ */
+const nameVerdicts = new Map<string, { at: number; admitted: Promise<boolean> }>();
 
 /**
  * Whether an unlinked supporter's platform name may go on screen — asked of
@@ -2039,8 +2044,12 @@ async function nameAdmitted(external: Omit<ExternalAsk, 'text'>, name: string, n
   const key = `${external.subjectKey}\n${name}`;
   const kept = nameVerdicts.get(key);
   if (kept) return kept.admitted;
-  const admitted = (await ModerationApi.admitExternal({ ...external, text: name })) === null;
+  const admitted = ModerationApi.admitExternal({ ...external, text: name }).then((refused) => refused === null);
   nameVerdicts.set(key, { at: now, admitted });
+  void admitted.catch(() => {
+    // @quiet a failed ask is not an answer: forgotten so the next event asks again; the caller awaits the same promise and sees the failure
+    nameVerdicts.delete(key);
+  });
   return admitted;
 }
 
