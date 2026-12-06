@@ -13,17 +13,17 @@
  * `connection-established.releaseWindow`.
  */
 
-import { Idea } from '../../lib/stuff/Idea';
-import type { VetoResult } from '../../lib/errors';
-import type { EvictionContext, Stuff } from '../../lib/stuff/Stuff';
-import type { BoundaryRole } from '../../lib/security/BoundaryRole';
-import { CallSecurity } from '../../lib/security/decorators';
-import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
-import { PressApi } from '../../api/press';
+import { Idea } from '../../../lib/stuff/Idea';
+import type { VetoResult } from '../../../lib/errors';
+import type { EvictionContext, Stuff } from '../../../lib/stuff/Stuff';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
+import { CallSecurity } from '../../../lib/security/decorators';
+import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
+import { PressApi } from '../../../api/press';
 import {
   SubscriptionSourceMixin,
   type Subscription,
-} from '../../lib/subscription/SubscriptionSource';
+} from '../../../lib/subscription/SubscriptionSource';
 import type { ReleaseFeedFrame, ReleaseRow } from '@saxonberg/types';
 
 /** The protocol's registry is the only caller of a source's three methods. */

@@ -26,21 +26,21 @@
  * marks into the next flush. A holder with no subscription costs nothing.
  */
 
-import { Idea } from '../../lib/stuff/Idea';
-import type { VetoResult } from '../../lib/errors';
-import type { EvictionContext, Stuff } from '../../lib/stuff/Stuff';
-import type { BoundaryRole } from '../../lib/security/BoundaryRole';
-import { CallSecurity } from '../../lib/security/decorators';
-import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
-import { MixinApi } from '../../api/mixin';
-import { ScheduleApi } from '../../api/schedule';
-import { EventApi, type Subscription as BusSubscription } from '../../api/event';
-import { FieldChangedEvent, type FieldChangedPayload } from '../../lib/events/FieldChangedEvent';
+import { Idea } from '../../../lib/stuff/Idea';
+import type { VetoResult } from '../../../lib/errors';
+import type { EvictionContext, Stuff } from '../../../lib/stuff/Stuff';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
+import { CallSecurity } from '../../../lib/security/decorators';
+import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
+import { MixinApi } from '../../../api/mixin';
+import { ScheduleApi } from '../../../api/schedule';
+import { EventApi, type Subscription as BusSubscription } from '../../../api/event';
+import { FieldChangedEvent, type FieldChangedPayload } from '../../../lib/events/FieldChangedEvent';
 import {
   SubscriptionSourceMixin,
   type Subscription,
   type SubscriptionRefusal,
-} from '../../lib/subscription/SubscriptionSource';
+} from '../../../lib/subscription/SubscriptionSource';
 import type { SubscriptionChange, NavSectionName, NavSections, WhereaboutsSnapshot } from '@saxonberg/types';
 import { NAV_SECTION_NAMES } from '@saxonberg/types';
 

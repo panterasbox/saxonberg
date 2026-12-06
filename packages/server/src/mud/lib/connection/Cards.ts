@@ -461,7 +461,7 @@ export const CARDS: Readonly<Record<CardId, CardDefinition>> = {
     label: 'what you can type here',
     // ⭐ A table the answer keeps current while kept (the which build): one
     // card — `which counter` and `which ~` retarget the one that is up.
-    source: { kind: 'payload', producer: 'which', subscription: '/platform/idea/WhichSource' },
+    source: { kind: 'payload', producer: 'which', subscription: '/platform/idea/source/WhichSource' },
     pinnedByDefault: false,
     live: true,
     command: 'which',

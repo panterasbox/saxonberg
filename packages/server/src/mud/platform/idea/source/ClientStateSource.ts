@@ -17,18 +17,18 @@
  * player's settings.
  */
 
-import { Idea } from '../../lib/stuff/Idea';
-import type { VetoResult } from '../../lib/errors';
-import type { EvictionContext, Stuff } from '../../lib/stuff/Stuff';
-import type { BoundaryRole } from '../../lib/security/BoundaryRole';
-import { CallSecurity } from '../../lib/security/decorators';
-import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
-import { MixinApi } from '../../api/mixin';
+import { Idea } from '../../../lib/stuff/Idea';
+import type { VetoResult } from '../../../lib/errors';
+import type { EvictionContext, Stuff } from '../../../lib/stuff/Stuff';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
+import { CallSecurity } from '../../../lib/security/decorators';
+import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
+import { MixinApi } from '../../../api/mixin';
 import {
   SubscriptionSourceMixin,
   type Subscription,
   type SubscriptionRefusal,
-} from '../../lib/subscription/SubscriptionSource';
+} from '../../../lib/subscription/SubscriptionSource';
 
 /** The protocol's registry is the only caller of a source's three methods. */
 const SubscriptionSourceCallers = SecurityPolicies.FromModule('/platform/idea/registry/SubscriptionRegistry');

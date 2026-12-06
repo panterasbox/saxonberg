@@ -19,24 +19,24 @@
  * over `FieldChangedEvent`, a dirty set, one flush per beat.
  */
 
-import { Idea } from '../../lib/stuff/Idea';
-import type { VetoResult } from '../../lib/errors';
-import type { EvictionContext, Stuff } from '../../lib/stuff/Stuff';
-import type { BoundaryRole } from '../../lib/security/BoundaryRole';
-import type { CommandGiver } from '../../lib/command/CommandGiver';
-import { CallSecurity } from '../../lib/security/decorators';
-import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
-import { MixinApi } from '../../api/mixin';
-import { ScheduleApi } from '../../api/schedule';
-import { CommandApi } from '../../api/command';
-import { StuffApi } from '../../api/stuff';
-import { EventApi, type Subscription as BusSubscription } from '../../api/event';
-import { FieldChangedEvent, type FieldChangedPayload } from '../../lib/events/FieldChangedEvent';
+import { Idea } from '../../../lib/stuff/Idea';
+import type { VetoResult } from '../../../lib/errors';
+import type { EvictionContext, Stuff } from '../../../lib/stuff/Stuff';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
+import type { CommandGiver } from '../../../lib/command/CommandGiver';
+import { CallSecurity } from '../../../lib/security/decorators';
+import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
+import { MixinApi } from '../../../api/mixin';
+import { ScheduleApi } from '../../../api/schedule';
+import { CommandApi } from '../../../api/command';
+import { StuffApi } from '../../../api/stuff';
+import { EventApi, type Subscription as BusSubscription } from '../../../api/event';
+import { FieldChangedEvent, type FieldChangedPayload } from '../../../lib/events/FieldChangedEvent';
 import {
   SubscriptionSourceMixin,
   type Subscription,
   type SubscriptionRefusal,
-} from '../../lib/subscription/SubscriptionSource';
+} from '../../../lib/subscription/SubscriptionSource';
 import type { WhichAnswer, WhichSubscriptionParams } from '@saxonberg/types';
 
 const SubscriptionSourceCallers = SecurityPolicies.FromModule('/platform/idea/registry/SubscriptionRegistry');
