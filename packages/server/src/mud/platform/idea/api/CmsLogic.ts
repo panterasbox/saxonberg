@@ -32,7 +32,7 @@ import type {
   CmsWriteResult,
 } from '@saxonberg/types';
 
-/** The document kind a script is stored as (declared at `/platform/kinds/msh`). */
+/** The document kind a script is stored as (declared at `/platform/kinds/shell/msh`). */
 const SCRIPT_KIND = 'msh';
 
 const CmsApiCallers = SecurityPolicies.FromModule('/api/cms#CmsApi');

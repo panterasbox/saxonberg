@@ -43,7 +43,7 @@ describe('lint:document-kinds — words survive a folder', () => {
       platform: {
         root: '/platform',
         files: {
-          'kinds/reason.yaml': REASON_KIND,
+          'kinds/shell/reason.yaml': REASON_KIND,
           'reasons/moderation/not-holder.yaml': { says: 'x' },
           'reasons/court/case/not-holder.yaml': { says: 'y' },
         },
@@ -57,7 +57,7 @@ describe('lint:document-kinds — words survive a folder', () => {
       platform: {
         root: '/platform',
         files: {
-          'kinds/recipe.yaml': RECIPE_KIND,
+          'kinds/craft/recipe.yaml': RECIPE_KIND,
           'recipes/glass-of-red.yaml': { name: 'Red', keywords: ['wine'] },
           'recipes/glass-of-white.yaml': { name: 'White', keywords: ['wine'] },
         },
@@ -68,7 +68,7 @@ describe('lint:document-kinds — words survive a folder', () => {
       platform: {
         root: '/platform',
         files: {
-          'kinds/recipe.yaml': RECIPE_KIND,
+          'kinds/craft/recipe.yaml': RECIPE_KIND,
           'recipes/part/blade.yaml': { name: 'Blade' },
           'recipes/blade.yaml': { name: 'Blade again' },
         },

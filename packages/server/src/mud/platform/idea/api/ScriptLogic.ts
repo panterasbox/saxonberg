@@ -399,7 +399,7 @@ async function invokeImpl(name: string, args: string[], context?: CommandContext
 // storage, the owner-access gate, and provenance.
 
 /** The document-store `kind` scripts are persisted under (`msh`). */
-/** The document kind a script is stored as (declared at `/platform/kinds/msh`). */
+/** The document kind a script is stored as (declared at `/platform/kinds/shell/msh`). */
 const SCRIPT_KIND = 'msh';
 
 /**

@@ -34,8 +34,8 @@ beforeEach(() => {
   mud = join(src, 'mud');
   mkdirSync(join(mud, 'seeds'), { recursive: true });
   pack('platform', '/platform');
-  write('platform/content/kinds/reason.yaml', 'traits:\n  shipped: { dir: reasons }\n');
-  write('platform/content/kinds/recipe.yaml', 'traits:\n  shipped: { dir: recipes }\n');
+  write('platform/content/kinds/shell/reason.yaml', 'traits:\n  shipped: { dir: reasons }\n');
+  write('platform/content/kinds/craft/recipe.yaml', 'traits:\n  shipped: { dir: recipes }\n');
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 

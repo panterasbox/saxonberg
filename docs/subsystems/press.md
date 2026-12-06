@@ -253,7 +253,7 @@ do not shorten the window — never a read of every release. It stays on
 the boot list because `PressApi.recent()` is read synchronously at
 session entry.
 
-A release's card declares three keys (its kind declaration, `/platform/kinds/release`): `date`
+A release's card declares three keys (its kind declaration, `/platform/kinds/paper/release`): `date`
 (the order, from the `dated` trait), `pinned` (the ticker's pins) and `releaseId` (the load by
 id) — each derived from the release's data on write
 ([document-store.md](./document-store.md)). The document store's
