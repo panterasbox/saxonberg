@@ -41,6 +41,7 @@ import { PersistApi } from '../../../api/persist';
 import { SubscriptionApi } from '../../../api/subscription';
 import { Decay } from '../../../lib/Decay';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
+import { AccessApi } from '../../../api/access';
 
 const RenownApiCallers = SecurityPolicies.FromModule('/api/renown#RenownApi'
 );
@@ -832,6 +833,8 @@ export class RenownLogic extends ApiLogic {
     scope: RenownScope = null
   ): Promise<RenownEvent[]> {
     if (!active()) return [];
+    // A subject's log is theirs (privacy-holes D6); the card reads the band.
+    AccessApi.requireReader([subjectId], 'standing-not-yours');
     const all = await RenownEvent.find({ subject: subjectId });
     return all.filter((ev) => inScope(ev, scope));
   }

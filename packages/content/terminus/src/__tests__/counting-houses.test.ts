@@ -32,6 +32,7 @@ import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import {
@@ -197,11 +198,11 @@ describe("Goodkin — the new-player money arc", () => {
       await counter.deposit(cash as never);
       return id;
     });
-    expect(BankingApi.balanceOf(acct).minor).toBe(2000);
+    expect(asSystem(() => BankingApi.balanceOf(acct)).minor).toBe(2000);
     expect(counter.getTillLiquidity().minor).toBe(2000);
     // Withdraw it back as physical coin (till makes exact change).
     await asOwner(alice, () => counter.withdraw(BankingApi.money(20)));
-    expect(BankingApi.balanceOf(acct).minor).toBe(0);
+    expect(asSystem(() => BankingApi.balanceOf(acct)).minor).toBe(0);
     expect(counter.getTillLiquidity().minor).toBe(0);
     expect(await BankingApi.corpoKeyOf(acct)).toBe("goodkin");
   });
@@ -231,6 +232,6 @@ describe("Goodkin — the new-player money arc", () => {
     // Halloran enrols Alice into the Circle → the raised cap applies.
     expect(await BankingApi.enrollCircle(ALICE, "goodkin")).toBe(true);
     await asOwner(alice, () => counter.withdraw(BankingApi.money(25)));
-    expect(BankingApi.balanceOf(acct).minor).toBe(7500);
+    expect(asSystem(() => BankingApi.balanceOf(acct)).minor).toBe(7500);
   });
 });

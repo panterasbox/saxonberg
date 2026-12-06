@@ -21,6 +21,7 @@ import type { Stuff } from "../../stuff/Stuff";
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import {
@@ -67,14 +68,14 @@ describe("Withdraw — till-liquidity bound (AC#13)", () => {
     // Credit the balance WITHOUT backing cash (a CB mint to the account) —
     // the account is solvent, but the till holds no coin.
     await BankingApi.mint(accountId, Money.of(1000, BankingApi.compactCurrency()));
-    expect(BankingApi.balanceOf(accountId).minor).toBe(1000);
+    expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(1000);
     expect(bank.getTillLiquidity().minor).toBe(0);
 
     await expect(
       asOwner(alice, () => bank.withdraw(Money.of(100, BankingApi.compactCurrency())))
     ).rejects.toThrow(/till low/);
     // balance untouched by the refused withdrawal
-    expect(BankingApi.balanceOf(accountId).minor).toBe(1000);
+    expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(1000);
   });
 
   it("honors a withdrawal up to the till, refuses beyond it", async () => {
@@ -104,7 +105,7 @@ describe("Withdraw — till-liquidity bound (AC#13)", () => {
     // 50 is coverable; 51 is not (till bound, not balance).
     await asOwner(alice, () => bank.withdraw(BankingApi.money(50)));
     expect(bank.getTillLiquidity().minor).toBe(0);
-    expect(BankingApi.balanceOf(accountId).minor).toBe(95000);
+    expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(95000);
 
     await expect(
       asOwner(alice, () => bank.withdraw(BankingApi.money(1)))
@@ -125,6 +126,6 @@ describe("⭐ cash is whole zorkmids — refused before the ledger moves (power-
     await expect(
       BankingApi.disburse("acct:branch", bank as never, Money.of(761, BankingApi.compactCurrency()), "float"),
     ).rejects.toThrow(/cash is whole zorkmids/);
-    expect(BankingApi.balanceOf("acct:branch").minor).toBe(761);
+    expect(asSystem(() => BankingApi.balanceOf("acct:branch")).minor).toBe(761);
   });
 });

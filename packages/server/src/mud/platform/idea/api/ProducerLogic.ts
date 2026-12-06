@@ -31,6 +31,7 @@ import { ConsumerLogic } from './ConsumerLogic';
 import { SubscriptionApi } from '../../../api/subscription';
 import { Decay } from '../../../lib/Decay';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
+import { AccessApi } from '../../../api/access';
 
 const ProducerApiCallers = SecurityPolicies.FromModule('/api/producer#ProducerApi'
 );
@@ -479,6 +480,8 @@ export class ProducerLogic extends ApiLogic {
   @CallSecurity(ProducerApiCallers)
   public async eventsFor(authorId: string): Promise<ProducerEvent[]> {
     if (!active()) return [];
+    // An author's log is theirs (privacy-holes D6); `score` reads the digest.
+    AccessApi.requireReader([authorId], 'standing-not-yours');
     return ProducerEvent.find({ author: authorId });
   }
 }

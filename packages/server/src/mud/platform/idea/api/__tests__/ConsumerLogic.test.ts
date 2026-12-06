@@ -16,6 +16,7 @@ import { AppSettings } from '../../../../lib/config/AppSettings';
 import { WorldClockApi } from '../../../../api/worldclock';
 import { StuffApi } from '../../../../api/stuff';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
+import { asSystem } from '../../../../lib/security/__tests__/test-setup';
 
 let store: Map<string, Record<string, unknown>>;
 let idCounter = 0;
@@ -65,7 +66,7 @@ describe('ConsumerApi.append (active-bucket dedup)', () => {
     await ConsumerApi.append({ subject: S, realAt: 1_100_000 }); // same bucket (1)
     await ConsumerApi.append({ subject: S, realAt: 1_500_000 }); // same bucket (2)...
 
-    const rows = await ConsumerApi.eventsFor(S);
+    const rows = await asSystem(() => ConsumerApi.eventsFor(S));
     // realAt 1_000_000 & 1_100_000 → bucket 1; 1_500_000 → bucket 2.
     expect(rows.length).toBe(2);
     expect(new Set(rows.map((r) => r.bucket)).size).toBe(2);
@@ -75,12 +76,12 @@ describe('ConsumerApi.append (active-bucket dedup)', () => {
     await ConsumerApi.append({ subject: S, realAt: 600_000 }); // bucket 1
     await ConsumerApi.append({ subject: S, realAt: 1_200_000 }); // bucket 2
     await ConsumerApi.append({ subject: S, realAt: 1_800_000 }); // bucket 3
-    expect((await ConsumerApi.eventsFor(S)).length).toBe(3);
+    expect((await asSystem(() => ConsumerApi.eventsFor(S))).length).toBe(3);
   });
 
   it('records the game-time witness on the row', async () => {
     await ConsumerApi.append({ subject: S, realAt: 600_000 });
-    const [row] = await ConsumerApi.eventsFor(S);
+    const [row] = await asSystem(() => ConsumerApi.eventsFor(S));
     expect(row).toBeDefined();
     // `at` is the game-time witness (parity field); it's populated, not 0.
     expect(Number.isFinite(row!.at)).toBe(true);
@@ -91,6 +92,6 @@ describe('ConsumerApi.append (active-bucket dedup)', () => {
     vi.spyOn(pm, 'isConnected').mockReturnValue(false);
     await ConsumerApi.append({ subject: S, realAt: 600_000 });
     // isConnected is false → eventsFor returns [] (and nothing was saved).
-    expect((await ConsumerApi.eventsFor(S)).length).toBe(0);
+    expect((await asSystem(() => ConsumerApi.eventsFor(S))).length).toBe(0);
   });
 });

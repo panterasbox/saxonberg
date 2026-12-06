@@ -43,6 +43,8 @@ import { WorldClockApi } from "../../api/worldclock";
 import { ExecutionContextApi } from "../../api/execution-context";
 import { PersistApi } from "../../api/persist";
 import { MixinApi } from "../../api/mixin";
+import { AccessApi } from "../../api/access";
+import { PlayerApi } from "../../api/player";
 import { DerivedStandingCache } from "../standing/DerivedStandingCache";
 import { SubscriptionApi } from "../../api/subscription";
 import { Final, Unshadowable } from "../security/decorators";
@@ -601,7 +603,9 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
     /**
      * The owner-scoped reader. With `discipline`, returns only that
      * Discipline's rows (the slice the estimator folds). `[]` without a
-     * durable owner key or when disconnected.
+     * durable owner key or when disconnected. ⚠ A player's rows answer
+     * only to that player and the system; anyone else is refused
+     * `history-not-yours` (privacy-holes D6).
      */
     public async transcriptEntries(
       discipline?: string
@@ -609,6 +613,11 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
       if (!transcriptActive()) return [];
       const ownerId = ownerKeyOf(this as unknown as Stuff);
       if (!ownerId) return [];
+      // ⭐ A PLAYER's transcript rows are theirs (privacy-holes D6): private
+      // unless presented. An authored character's are public.
+      if (PlayerApi.isAvatarIdentityPath(ownerId)) {
+        AccessApi.requireReader([ownerId], "history-not-yours");
+      }
       const query: Record<string, unknown> =
         discipline === undefined
           ? { owner: ownerId }

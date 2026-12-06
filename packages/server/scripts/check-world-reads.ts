@@ -28,7 +28,8 @@ import { MUD, mudSourceFiles, parseTs, ratchet } from "./pack-roots";
 const REPO_ROOT = join(MUD, "../../../..");
 
 /** `AccessApi.asWorld(` call sites — opened at 0 (privacy-holes W0). */
-export const WORLD_READS_CEILING = 1; // privacy-holes W1: +1 — ContractLogic.appendToPapers reads the paper it appends to (an append lands inside another party's command; what leaves is the prior lines, written straight back).
+export const WORLD_READS_CEILING = 8; // privacy-holes W1: +1 — ContractLogic.appendToPapers reads the paper it appends to (an append lands inside another party's command; what leaves is the prior lines, written straight back).
+// privacy-holes W4: +7 (1 -> 8) — the reads of D6/D7 the world makes inside someone else's command, each a derived fact: EmploymentLogic.operatingAccountOf (has the house any ledger rows), ContractLogic.completedTermsOf (the borrower's purchase count), ContractLogic.recoverNote and PlayerLogic.escheat (an absent member's balance figure), CompactLogic.compactLockOf (has the account's character open stakes), ConvictionLogic.weightOf (each holder's standing scalar in a tally or a quorum — one site for both), TestHarnessLogic.stageStandingHistory (a past player's reception count).
 
 function census(): string[] {
   const rows: string[] = [];

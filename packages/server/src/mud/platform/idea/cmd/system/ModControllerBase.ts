@@ -13,7 +13,9 @@
 import { CommandController } from '../../../../lib/command/CommandController';
 import { CommandApi, type CommandContext, type CommandModel } from '../../../../api/command';
 import { MessageApi } from '../../../../api/message';
-import { ModerationApi, type ActRequest } from '../../../../api/moderation';
+import { Mml } from '../../../../api/mml';
+import { ModerationApi, type ActAnswer, type ActRequest } from '../../../../api/moderation';
+import { Refusal } from '../../../../lib/errors';
 
 export abstract class ModControllerBase<M extends CommandModel> extends CommandController<M> {
   /**
@@ -36,6 +38,26 @@ export abstract class ModControllerBase<M extends CommandModel> extends CommandC
     const worded = await CommandApi.wordReason('court-filed', { proposed: filed.proposed, case: filed.number });
     if (worded === null) throw new Error("mod: the row 'court-filed' did not word");
     MessageApi.scene(context.commandGiver).topic('shell.result').toSelf(worded.line).send();
+  }
+
+  /**
+   * The record's answer, in the seat's own words — or its refusal, passed
+   * on — and, when it asked the court, the case (its row's line). A change
+   * to an entry (`--entry <#>`) answers this way for every act.
+   */
+  protected async reportAct(context: CommandContext, answer: ActAnswer, head: string): Promise<void> {
+    if (answer instanceof Refusal) return this.refuse(context, answer);
+    const lines = [`${head}. Entry ${answer.entry}: ${answer.publicLine}.`];
+    if (answer.clamped) {
+      lines.push('Cut to the two-week backstop: a longer sentence needs a jury.');
+    }
+    if (answer.class === 'sentence') lines.push('Recorded as a sentence.');
+    if (answer.twitch) lines.push(this.twitchLine(answer.twitch));
+    MessageApi.scene(context.commandGiver)
+      .topic('shell.result')
+      .toSelf(Mml.text(`\n${lines.join('\n')}\n`))
+      .send();
+    if (answer.case) await this.sayCase(context, answer.case);
   }
 
   /** What Twitch said, in the seat's words. */

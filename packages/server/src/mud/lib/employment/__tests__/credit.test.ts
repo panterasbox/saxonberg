@@ -34,6 +34,7 @@ import type { Stuff } from "../../stuff/Stuff";
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import {
@@ -183,20 +184,20 @@ describe("the credit ladder", () => {
     await BankingApi.mint(bankAccount, zm(50), "harness");
     await completeTerms(2);
     const supply0 = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
-    const shop0 = BankingApi.balanceOf(shopAccount).minor;
+    const shop0 = asSystem(() => BankingApi.balanceOf(shopAccount)).minor;
     const granted = await ContractApi.issueLoan({ borrower: shop as never, counter: bankCounter, principalMinor: 100, rung: 1 });
     expect(granted.ok).toBe(true);
     if (!granted.ok) return;
-    expect(BankingApi.balanceOf(shopAccount).minor).toBe(shop0 + 100);
+    expect(asSystem(() => BankingApi.balanceOf(shopAccount)).minor).toBe(shop0 + 100);
     // The bank held 50, was advanced 80 by the window, lent 100: holds 30.
-    expect(BankingApi.balanceOf(bankAccount).minor).toBe(30);
+    expect(asSystem(() => BankingApi.balanceOf(bankAccount)).minor).toBe(30);
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supply0 + 80);
-    const row = await ContractApi.contractById(granted.contractId);
+    const row = await asSystem(() => ContractApi.contractById(granted.contractId));
     expect(row?.kind).toBe("loan");
     expect(row?.terms?.security).toEqual({ kind: "inventory", counterPath: SHOP_COUNTER });
     expect(row?.terms?.windowAdvanceMinor).toBe(80);
     expect(row?.terms?.share).toBe(0.25);
-    const events = await ContractApi.eventsFor(granted.contractId);
+    const events = await asSystem(() => ContractApi.eventsFor(granted.contractId));
     expect(events.map((e) => e.event)).toEqual(["advanced"]);
     expect(events[0]?.txId).not.toBe("");
     const d = await BankingApi.reserveDashboard(BankingApi.compactCurrency());
@@ -230,35 +231,35 @@ describe("the credit ladder", () => {
     const patronAcct = await BankingApi.ensureVenueAccount(PATRON, BankingApi.defaultCustodianBank(), "", BankingApi.compactCurrency());
     await BankingApi.mint(patronAcct, zm(1000), "harness");
     const patron = cardHolder(PATRON, patronAcct);
-    const shop0 = BankingApi.balanceOf(shopAccount).minor;
-    const bank0 = BankingApi.balanceOf(bankAccount).minor;
+    const shop0 = asSystem(() => BankingApi.balanceOf(shopAccount)).minor;
+    const bank0 = asSystem(() => BankingApi.balanceOf(bankAccount)).minor;
     const supply0 = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
     const sale: Charge = { amount: zm(200), reason: "a sale", presented: true, payeeAccountId: shopAccount, category: "sales" };
     await as(patron, () => BankingApi.settle(sale, { kind: "credential" }));
     // A quarter of 200 = 50 went to the bank; the shop kept 150.
-    expect(BankingApi.balanceOf(shopAccount).minor).toBe(shop0 + 150);
+    expect(asSystem(() => BankingApi.balanceOf(shopAccount)).minor).toBe(shop0 + 150);
     // The bank received 50 and repaid the window pro rata: 50/100 of 80 = 40 drained.
-    expect(BankingApi.balanceOf(bankAccount).minor).toBe(bank0 + 50 - 40);
+    expect(asSystem(() => BankingApi.balanceOf(bankAccount)).minor).toBe(bank0 + 50 - 40);
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supply0 - 40);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
-    let row = await ContractApi.contractById(id);
+    let row = await asSystem(() => ContractApi.contractById(id));
     expect(row?.owedMinor).toBe(50);
     expect(row?.state).toBe("open");
-    const legs = await BankingApi.entriesFor(bankAccount);
+    const legs = await asSystem(() => BankingApi.entriesFor(bankAccount));
     expect(legs.some((l) => l.kind === "payment" && l.category === "repayment" && l.amount === 50)).toBe(true);
     // A second sale clears it; the window is fully repaid; the lien releases.
     await as(patron, () => BankingApi.settle({ ...sale, reason: "another" }, { kind: "credential" }));
-    row = await ContractApi.contractById(id);
+    row = await asSystem(() => ContractApi.contractById(id));
     expect(row?.owedMinor).toBe(0);
     expect(row?.state).toBe("settled");
-    const events = (await ContractApi.eventsFor(id)).map((e) => e.event);
+    const events = (await asSystem(() => ContractApi.eventsFor(id))).map((e) => e.event);
     expect(events).toEqual(["advanced", "repaid", "repaid", "settled"]);
     const d = await BankingApi.reserveDashboard(BankingApi.compactCurrency());
     expect(d.windowOutstanding).toBe(0);
     // A third sale takes no share: nothing is owed.
-    const shop2 = BankingApi.balanceOf(shopAccount).minor;
+    const shop2 = asSystem(() => BankingApi.balanceOf(shopAccount)).minor;
     await as(patron, () => BankingApi.settle({ ...sale, reason: "free" }, { kind: "credential" }));
-    expect(BankingApi.balanceOf(shopAccount).minor).toBe(shop2 + 200);
+    expect(asSystem(() => BankingApi.balanceOf(shopAccount)).minor).toBe(shop2 + 200);
   });
 
   it("⭐ #128: the sales tax stays with the shop — a creditor's share is of what is left, so the remit never overdraws", async () => {
@@ -272,18 +273,18 @@ describe("the credit ladder", () => {
     const patron = cardHolder(PATRON, patronAcct);
     // The shop has spent the advance: it holds nothing when the sale lands.
     const keeper = cardHolder("/test/credit/keeper", shopAccount);
-    const spend: Charge = { amount: zm(BankingApi.balanceOf(shopAccount).minor), reason: "stock", presented: true, payeeAccountId: "acct-supplier", category: "terms" };
+    const spend: Charge = { amount: zm(asSystem(() => BankingApi.balanceOf(shopAccount)).minor), reason: "stock", presented: true, payeeAccountId: "acct-supplier", category: "terms" };
     await as(keeper, () => BankingApi.settle(spend, { kind: "credential" }));
-    expect(BankingApi.balanceOf(shopAccount).minor).toBe(0);
-    const owed0 = (await ContractApi.contractById(granted.contractId))?.owedMinor ?? 0;
+    expect(asSystem(() => BankingApi.balanceOf(shopAccount)).minor).toBe(0);
+    const owed0 = (await asSystem(() => ContractApi.contractById(granted.contractId)))?.owedMinor ?? 0;
     // The bank's quarter of 200 left the shop 150 against a 180 tax, and
     // the remit hit the floor: the sale threw a controller-error. The tax is
     // kept first; the bank takes its quarter of the 20 left.
     const paid = await as(patron, () => EmploymentApi.settleSale(SHOP_COUNTER, 200, 200, "a purchase"));
     expect(paid).not.toBeNull();
-    const row = await ContractApi.contractById(granted.contractId);
+    const row = await asSystem(() => ContractApi.contractById(granted.contractId));
     expect(row?.owedMinor).toBe(owed0 - 5);
-    expect(BankingApi.balanceOf(shopAccount).minor).toBe(200 - 180 - 5);
+    expect(asSystem(() => BankingApi.balanceOf(shopAccount)).minor).toBe(200 - 180 - 5);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 
@@ -292,7 +293,7 @@ describe("the credit ladder", () => {
     await completeTerms(2);
     const granted = await ContractApi.issueLoan({ borrower: shop as never, counter: bankCounter, principalMinor: 100, rung: 1 });
     if (!granted.ok) throw new Error("not granted");
-    const owed = async () => (await ContractApi.instrumentsOf(SHOP)).find((l) => l.role === "owes")!.owedMinor;
+    const owed = async () => (await asSystem(() => ContractApi.instrumentsOf(SHOP))).find((l) => l.role === "owes")!.owedMinor;
     expect(await owed()).toBe(100);
     advanceClock(GAME_YEAR_S / 2);
     expect(await owed()).toBe(102); // 100 × 1.05^0.5 = 102.47 → 102
@@ -320,13 +321,13 @@ describe("the credit ladder", () => {
     // Before the horizon: nothing.
     advanceClock(29 * GAME_DAY_S);
     expect(await ContractApi.reconcileLoans(SHOP)).toBe(0);
-    expect((await ContractApi.contractById(granted.contractId))?.state).toBe("open");
+    expect((await asSystem(() => ContractApi.contractById(granted.contractId)))?.state).toBe("open");
     // Past it, with no inflow since the advance: default.
     advanceClock(2 * GAME_DAY_S);
     expect(await ContractApi.reconcileLoans(SHOP)).toBe(1);
-    const row = await ContractApi.contractById(granted.contractId);
+    const row = await asSystem(() => ContractApi.contractById(granted.contractId));
     expect(row?.state).toBe("breached");
-    const events = (await ContractApi.eventsFor(granted.contractId)).map((e) => e.event);
+    const events = (await asSystem(() => ContractApi.eventsFor(granted.contractId))).map((e) => e.event);
     expect(events).toEqual(["advanced", "defaulted", "repossessed"]);
     // The shop's crate went to the bank's counter; the stranger's stayed.
     expect(bankCounter.getContents()).toContain(mine);
@@ -352,7 +353,7 @@ describe("the credit ladder", () => {
     // the whole debt survives the default as a shortfall.
     advanceClock(31 * GAME_DAY_S);
     expect(await ContractApi.reconcileLoans(SHOP)).toBe(1);
-    const owedAtDefault = (await ContractApi.contractById(granted.contractId))?.owedMinor ?? 0;
+    const owedAtDefault = (await asSystem(() => ContractApi.contractById(granted.contractId)))?.owedMinor ?? 0;
     expect(owedAtDefault).toBeGreaterThan(0);
     await BankingApi.mint(bankAccount, zm(1000), "harness");
     expect((await ContractApi.issueLoan({ borrower: shop as never, counter: bankCounter, principalMinor: 10, rung: 1 })).ok).toBe(false);
@@ -360,7 +361,7 @@ describe("the credit ladder", () => {
     // ⚠ Interest STOPS at the breach — a shortfall that kept compounding
     // would outrun the borrower and the cure would be a cure in name only.
     advanceClock(400 * GAME_DAY_S);
-    expect((await ContractApi.contractById(granted.contractId))?.owedMinor).toBe(owedAtDefault);
+    expect((await asSystem(() => ContractApi.contractById(granted.contractId)))?.owedMinor).toBe(owedAtDefault);
 
     // The shop keeps trading, and the creditor's share keeps coming out
     // of its inflows even though the row says `breached`.
@@ -376,21 +377,21 @@ describe("the credit ladder", () => {
       );
     };
     await sale(200);
-    const part = await ContractApi.contractById(granted.contractId);
+    const part = await asSystem(() => ContractApi.contractById(granted.contractId));
     expect(part?.owedMinor).toBeLessThan(owedAtDefault);
     expect(part?.state).toBe("breached"); // still in default, still barred
     expect((await ContractApi.issueLoan({ borrower: shop as never, counter: bankCounter, principalMinor: 10, rung: 1 })).ok).toBe(false);
 
     // Paid off: the bar lifts.
-    for (let i = 0; i < 8 && ((await ContractApi.contractById(granted.contractId))?.owedMinor ?? 0) > 0; i += 1) {
+    for (let i = 0; i < 8 && ((await asSystem(() => ContractApi.contractById(granted.contractId)))?.owedMinor ?? 0) > 0; i += 1) {
       await sale(400);
     }
-    const cured = await ContractApi.contractById(granted.contractId);
+    const cured = await asSystem(() => ContractApi.contractById(granted.contractId));
     expect(cured?.owedMinor).toBe(0);
     // ⭐ The row is NOT `settled`: the default happened and says so for
     // good. What changed is that nothing is owed on it.
     expect(cured?.state).toBe("breached");
-    expect((await ContractApi.eventsFor(granted.contractId)).map((e) => e.event)).toContain("satisfied");
+    expect((await asSystem(() => ContractApi.eventsFor(granted.contractId))).map((e) => e.event)).toContain("satisfied");
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
     // ⭐⭐ And the window's loss falls with it — the reserve got its money
     // back, so the dial that feeds policy stops reporting a live loss.
@@ -413,13 +414,13 @@ describe("the credit ladder", () => {
     await BankingApi.mint(patronAcct, zm(1000), "harness");
     const patron = cardHolder(PATRON, patronAcct);
     await as(patron, () => BankingApi.settle({ amount: zm(200), reason: "s", presented: true, payeeAccountId: shopAccount, category: "sales" }, { kind: "credential" }));
-    expect((await ContractApi.contractById(r1.contractId))?.state).toBe("settled");
+    expect((await asSystem(() => ContractApi.contractById(r1.contractId)))?.state).toBe("settled");
     const supply0 = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
     const ok = await ContractApi.issueLoan({ borrower: shop as never, counter: bankCounter, principalMinor: 300, rung: 2 });
     expect(ok.ok).toBe(true);
     // From the bank's own balance: supply unchanged, no window.
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supply0);
-    if (ok.ok) expect((await ContractApi.contractById(ok.contractId))?.terms?.windowAdvanceMinor).toBe(0);
+    if (ok.ok) expect((await asSystem(() => ContractApi.contractById(ok.contractId)))?.terms?.windowAdvanceMinor).toBe(0);
     const over = await ContractApi.issueLoan({ borrower: shop as never, counter: bankCounter, principalMinor: 300, rung: 2 });
     expect(over.ok).toBe(false);
     if (!over.ok) expect(over.detail).toMatch(/capped/);

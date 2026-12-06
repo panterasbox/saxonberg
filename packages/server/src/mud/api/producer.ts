@@ -109,7 +109,11 @@ export class ProducerApi {
     return logic().standingForAccount(subject, members);
   }
 
-  /** The raw, per-author log reader — the unscored substrate seam. */
+  /**
+   * The raw, per-author log reader — the unscored substrate seam. ⚠
+   * Answers only the author and the system; anyone else is refused
+   * `standing-not-yours` (privacy-holes D6).
+   */
   public static async eventsFor(authorId: string): Promise<ProducerEvent[]> {
     return logic().eventsFor(authorId);
   }

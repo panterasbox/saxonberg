@@ -86,7 +86,7 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { ParcelApi } from '@saxonberg/server/mud/api/parcel';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
-import type { VetoResult } from '@saxonberg/server/mud/lib/errors';
+import { Refusal, type VetoResult } from '@saxonberg/server/mud/lib/errors';
 import { AccessApi } from '@saxonberg/server/mud/api/access';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
@@ -1675,6 +1675,9 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
    * line if `from` covers it — the transaction id — else `null` and nothing
    * posts (Law 2: nothing is ever taken that is not there). `memo` is the one
    * neutral body each side reads with its own prefix (`LedgerEntry.memoFor`).
+   * ⭐ The charge is attempted, never peeked at (privacy-holes Risk 2): a
+   * customer's balance is theirs, and the settle runs as no one, so the
+   * bank's own `insufficient-funds` refusal is the answer.
    */
   private static async payIfCovered(
     from: string | null,
@@ -1683,8 +1686,13 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     memo: string,
     currency: string,
   ): Promise<string | null> {
-    if (from === null || minor <= 0 || BankingApi.balanceOf(from).minor < minor) return null;
-    return BankingApi.payTerms(from, to, Money.of(minor, currency), memo, 'utility');
+    if (from === null || minor <= 0) return null;
+    try {
+      return await BankingApi.payTerms(from, to, Money.of(minor, currency), memo, 'utility');
+    } catch (err) {
+      if (err instanceof Refusal && err.reason === 'insufficient-funds') return null;
+      throw err;
+    }
   }
 
   /**

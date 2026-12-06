@@ -17,7 +17,12 @@ import { EmploymentApi } from '../../../../api/employment';
 import { AppApi } from '../../../../api/app';
 import { StuffApi } from '../../../../api/stuff';
 import { PersistedRecord } from '../../../../lib/persistence/PersistedRecord';
-import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { makeStuffAtPath, withRootContext } from '../../../../lib/security/__tests__/test-setup';
+import { BankingApi } from '../../../../api/banking';
+import { ParcelApi } from '../../../../api/parcel';
+import { ExecutionContextApi } from '../../../../api/execution-context';
+import AccountBalance from '../../../../lib/banking/AccountBalance';
+import { Idea } from '../../../../lib/stuff/Idea';
 
 const DAY = 86_400_000;
 const NOW = 1_800_000_000_000;
@@ -166,6 +171,37 @@ describe('the touch at any other moment', () => {
 
   it('a non-member key is never escheated', async () => {
     expect(await PlayerApi.escheat('/test/estate/agent/keeper')).toBe(0);
+  });
+});
+
+describe('the estate reads the absent member\'s balance as the world (privacy-holes W4)', () => {
+  it('⭐ inside ANOTHER person\'s command, the balance passes — and that person alone could not read it', async () => {
+    rows[ALICE] = NOW - 400 * DAY;
+    makeAvatar('alice', false);
+    const bob = makeStuffAtPath(() => new Idea(), BOB);
+    const as = <T>(fn: () => T): T =>
+      withRootContext(null, 'estate.test', () => {
+        ExecutionContextApi.tagActingAuthor(bob);
+        return fn();
+      });
+    // Alice's one account, as the warmed index knows it: 50 held.
+    const entry = { balance: 50, currency: 'zorkmid', row: { owner: ALICE } };
+    vi.spyOn(AccountBalance, 'cached').mockReturnValue(new Map([['acct-alice', entry]]) as never);
+    vi.spyOn(AccountBalance, 'cachedBalance').mockImplementation((id: string) => (id === 'acct-alice' ? 50 : 0));
+    vi.spyOn(BankingApi, 'primaryAccountIdOf').mockImplementation((async (key: string) =>
+      key === ALICE ? 'acct-alice' : null) as never);
+    vi.spyOn(ContractApi, 'reconcileLoans').mockResolvedValue(undefined as never);
+    vi.spyOn(ContractApi, 'recoverNote').mockResolvedValue(0);
+    vi.spyOn(ContractApi, 'writeUnclaimed').mockResolvedValue(undefined as never);
+    vi.spyOn(ParcelApi, 'extentsHeldBy').mockResolvedValue([]);
+    vi.spyOn(ParcelApi, 'heldUnitsOf').mockResolvedValue([]);
+    vi.spyOn(EmploymentApi, 'businessOfProprietor').mockReturnValue(null as never);
+    const escheat = vi.spyOn(BankingApi, 'escheat').mockResolvedValue('tx');
+    // Bob may not read it himself…
+    expect(() => as(() => BankingApi.balanceOf('acct-alice'))).toThrow(/accounts-not-yours/);
+    // …but the estate passing inside his command does, as the world.
+    expect(await as(() => PlayerApi.escheat(ALICE))).toBe(50);
+    expect(escheat).toHaveBeenCalledWith('acct-alice', expect.objectContaining({ minor: 50 }), 'escheat', 'escheat: the estate passed');
   });
 });
 

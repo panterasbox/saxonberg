@@ -51,7 +51,8 @@ import type {
   FulfillResult,
   CompleteResult,
 } from "../../../api/contract";
-import type { Stuff } from "../../../lib/stuff/Stuff";
+import { Stuff } from "../../../lib/stuff/Stuff";
+import { Refusal } from "../../../lib/errors";
 import { CategoryMeasure } from '../../../lib/employment/CategoryMeasure';
 import { ContainmentApi } from "../../../api/containment";
 import { DocumentApi } from "../../../api/document";
@@ -1240,6 +1241,34 @@ function newInstrument(
   return record;
 }
 
+/* ── who may read a contract (privacy-holes D6) ── */
+
+/**
+ * ⭐⭐ **May whoever is acting read paper whose parties are `owners`?**
+ * (privacy-holes D6.) A party themselves or the system
+ * (`AccessApi.isReader`), else — when a party is a live organization — one
+ * of its people (`opensBooksTo`). Anyone else is refused
+ * `accounts-not-yours`: contracts and instruments take the money refusal's
+ * shape, and the line never names whose paper it is.
+ */
+async function requirePartyReader(owners: readonly string[]): Promise<void> {
+  const known = owners.filter((o) => o !== "");
+  if (AccessApi.isReader(known)) return;
+  const actor = ExecutionContextApi.getActor();
+  if (actor instanceof Stuff) {
+    for (const owner of known) {
+      const live = StuffApi.findByIdentityPath(owner)[0];
+      if (live && MixinApi.isOrganization(live) && (await live.opensBooksTo(actor))) return;
+    }
+  }
+  throw new Refusal("accounts-not-yours");
+}
+
+/** A contract's parties — issuer, claimant, holder — as owner keys. */
+function partiesOf(record: ContractRecord): string[] {
+  return [record.issuer.templatePath, record.claimant, record.holder?.templatePath ?? ""];
+}
+
 /* ── the gates: reads of the borrower's own ledger ── */
 
 /**
@@ -1255,7 +1284,10 @@ function newInstrument(
  * climb, and the NPC borrower the drive watches would have been dead.
  */
 async function completedTermsOf(borrowerAccountId: string): Promise<number> {
-  const rows = await BankingApi.entriesFor(borrowerAccountId);
+  // ⭐ The lender's gate reads the borrower's ledger (privacy-holes W4): it
+  // runs inside the borrower's command, a worker's or a customer's, so it is
+  // the world's read. The rows stay here; only the count leaves.
+  const rows = await AccessApi.asWorld('credit', () => BankingApi.entriesFor(borrowerAccountId));
   const houses = new Map<string, boolean>();
   let n = 0;
   for (const r of rows) {
@@ -1603,7 +1635,9 @@ async function recoverNoteImpl(memberKey: string): Promise<number> {
   let recovered = 0;
   for (const note of notes) {
     const owed = Math.max(0, note.owedMinor);
-    const held = primary ? BankingApi.balanceOf(primary).minor : 0;
+    // ⭐ The estate's read of an absent member's balance (privacy-holes W4),
+    // inside whoever's command posted the credit: only the figure leaves.
+    const held = primary ? AccessApi.asWorld('estate', () => BankingApi.balanceOf(primary).minor) : 0;
     const take = Math.min(owed, held);
     let txId = "";
     if (take > 0 && primary) {
@@ -2027,6 +2061,7 @@ async function treasuryPaperImpl(currency: string): Promise<TreasuryPaper> {
 /** Every open instrument `ownerKey` issues or holds, as readable lines. */
 async function instrumentsOfImpl(ownerKey: string): Promise<InstrumentLine[]> {
   if (!active() || !ownerKey) return [];
+  await requirePartyReader([ownerKey]);
   await reconcileNotesImpl(ownerKey);
   const out: InstrumentLine[] = [];
   const money = moneyInWords;
@@ -2160,13 +2195,18 @@ export class ContractLogic extends ApiLogic {
   ): Promise<ContractRecord | null> {
     if (!active()) return null;
     const record = await ContractRecord.findByContractId(contractId);
-    return record ? expireStale(record) : null;
+    if (!record) return null;
+    await requirePartyReader(partiesOf(record));
+    return expireStale(record);
   }
 
   /** See {@link ContractApi.eventsFor}. */
   @CallSecurity(ContractApiCallers)
   public async eventsFor(contractId: string): Promise<ContractEvent[]> {
     if (!active()) return [];
+    const record = await ContractRecord.findByContractId(contractId);
+    if (!record) return [];
+    await requirePartyReader(partiesOf(record));
     return ContractEvent.findByContractId(contractId);
   }
 

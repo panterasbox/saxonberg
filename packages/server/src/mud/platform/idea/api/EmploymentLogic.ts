@@ -77,6 +77,7 @@ import {
 } from '../../../lib/employment/Employment';
 import { Currency } from "../../../lib/banking/Currency";
 import { UNCAPPED } from '../../../lib/credential/Credential';
+import { AccessApi } from '../../../api/access';
 
 /** One game-hour in game-seconds — the roster tick cadence. */
 const ONE_GAME_HOUR_S = 3_600;
@@ -1680,7 +1681,13 @@ async function operatingAccountOfImpl(
     '',
     BankingApi.compactCurrency(),
   );
-  if (!hasLedgerRows.has(account) && (await BankingApi.entriesFor(account)).length > 0) {
+  // ⭐ The house's own ledger, asked inside a customer's or a worker's
+  // command (privacy-holes W4): the world's read, and only "has it any
+  // rows" leaves the closure.
+  if (
+    !hasLedgerRows.has(account) &&
+    (await AccessApi.asWorld('payroll', async () => (await BankingApi.entriesFor(account)).length > 0))
+  ) {
     hasLedgerRows.add(account);
   }
   if (!hasLedgerRows.has(account)) {

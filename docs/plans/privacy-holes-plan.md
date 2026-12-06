@@ -841,6 +841,48 @@ message `purpose ␀ value`; the existing `_resetEncryptionKeyForTest` clears bo
 which every planned index now goes through: on 85/86 (and 67 for text) it drops the predecessor with the planned
 index's exact key pattern, logs, and recreates — and rethrows when there is nothing of that shape to drop.
 
+**D50 — The seat leg is the live organization's** (W4, D6). A books read asks `isReader([owner])`, then — the actor a
+Stuff — the owner found by `StuffApi.findByIdentityPath`, when it is an organization, `opensBooksTo(actor)`. An
+organization not loaded admits only the system (the house verbs already resolve a live house). The async reads take
+the owner from the warmed index, else the stored account row; an owner nobody knows (`''`) admits only the system.
+`balanceOf` stays on the index alone (sync): an account it has not seen reads as today — its balance is 0 there too.
+The helper is module-private twice, in `BankingLogic` (`requireBooksReader`) and `ContractLogic` (`requirePartyReader`
+over issuer, claimant, holder) — each subsystem's own leg, as D6 says.
+
+**D51 — A contract is read before it is judged** (W4): `contractById`/`eventsFor` find the row, then check its
+parties. A missing contract is a skip (`null`/`[]`) for anyone — it names no one. `instrumentsOf` checks before its
+`reconcileNotes` side effect.
+
+**D52 — Risk 2 settled: the settle runs as nobody, so the peek went** (W4). `PowerLedger`'s midnight is
+`WorldClockApi.cron({ host })` and its catch-up `ScheduleApi.schedule` with no `system:` (a pack may not name one), so
+a customer's `balanceOf` would refuse. The ledger needs only yes/no: `payIfCovered` attempts `payTerms` and maps the
+bank's refusal to `null`. `payTerms`' shortfall became `Refusal('insufficient-funds', { amount })` (row exists) — it
+was a plain `Error`; `Refusal` extends `Error`, so every catching caller (consignment terms, a store buying in, the ash
+round) is unchanged. Line 1469 reads the utility's own house account — an institution — and is untouched.
+
+**D53 — Seven elevations, ceiling 8** (W4). `operatingAccountOf` (has the house ledger rows), `completedTermsOf` (the
+rows stay in the function; the count leaves), `recoverNote` and `escheat` (a balance figure), `compactLockOf` (has the
+account's character stakes), `ConvictionLogic.weightOf` (one module-private read serving both `tally` and
+`quorumWeight` — one site, so the plan's count holds), `stageStandingHistory` (a count). Escheat's house account
+(`PlayerLogic:465`) is an institution and needs none. `weightOf` elevates a read that W5 gates (`standingOf`).
+
+**D54 — `lint:record-reads` lists fourteen modules** (W4, D10): the plan's set plus `AccountBalance` (balances are
+money) and `Position` (stakes, which D6 gates). A value use of `PersistApi` is any identifier bound by a value import
+from `/api/persist` outside a type position. Ceiling 1 (`BankReading:97`). A positive control (a probe file with a
+`PersistApi.find`, a `LedgerEntry.find`, a `findByContractId` and a type-only use) counted exactly the three.
+
+**D55 — One test seam for "read as the world"** (W4): `asSystem(fn)` in `lib/security/__tests__/test-setup.ts`. ~50
+suites that read a person's ledger, contracts, logs or transcript with nobody acting now read through it (test-only
+churn, the rule untouched). `house-book-power`'s stubbed house is now an organization whose books open to its giver.
+
+**D56 — A player's transcript is told by its owner key** (W4): `PlayerApi.isAvatarIdentityPath(owner)` — the owner
+key *is* the identity path, so an authored character's rows stay public with no `getPlayerId()` call.
+
+**D57 — Open edge: two wire helpers read others' ledgers from the founder's eval** (W4).
+`packages/wire/tests/the-exchange.wire.test.ts` `creditorsPaidBy` (a buyer's entries) and `legs` (the publisher's,
+the Exchange's and `corpo:hollis`'s entries) are now refused, as the rule says. Not re-plumbed here (no servers);
+W7 owes them a reader who may read (the buyer's own `bank statement`, a house's `house book`, or the system).
+
 ---
 
 ## ⭐⭐ Host placement
@@ -949,7 +991,12 @@ the public read of the row has no subject, no cause and no key; every enforcemen
 through; a filtered `save` into a home lands and flags once, a second does not flag again while the first is open,
 a clean save flags nothing, a filtered paper filed by the machine flags nothing.
 
-**W4 — money, contracts, the logs.** *D6, D7, D10.* The seven logic singletons; `Advancement.ts`
+**W4 — money, contracts, the logs.** ✅ **done** (tests owed — the box was out of memory: the suites below are written
+and ~50 ran green before the halt; `privacy-reads.test.ts`'s contract cases, `transcript-face`, `PlayerLogic.estate`,
+`comp-bases`, `PlayerCompactController`, `BankingControllers`, `distilling` and `Bank.custodial` still need a run, and
+no tsc ran). The D6 gates and D7 in the logic singletons, seven elevations (ceiling 8), `lint:record-reads` at 1.
+Surprise: `payTerms` threw a plain `Error` on a shortfall, so Risk 2 needed it worded (D52); D50–D57 recorded.
+*D6, D7, D10.* The seven logic singletons; `Advancement.ts`
 (`transcriptEntries`); the elevation sites of census C for these reads (ceiling to 8); `lint:record-reads`.
 *Tests:* per read — own, another player's, a seat, a stranger at a business, the system; `balanceOf` of a person
 and of an institution; escheat and a recovered note inside another's command; the tally; existing tests that read

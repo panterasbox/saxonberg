@@ -22,6 +22,7 @@ import type { Stuff } from "../../stuff/Stuff";
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../security/__tests__/test-setup";
 import {
   installBankingHarness,
@@ -79,9 +80,9 @@ describe("Wages", () => {
     );
 
     await BankingApi.payWage(barAcct, "/platform/agent/Avatar/wenna", Money.of(80, BankingApi.compactCurrency()));
-    expect(BankingApi.balanceOf(workerAcct).minor).toBe(80);
+    expect(asSystem(() => BankingApi.balanceOf(workerAcct)).minor).toBe(80);
 
-    const pnl = await BankingApi.profitAndLoss(barAcct);
+    const pnl = await asSystem(() => BankingApi.profitAndLoss(barAcct));
     expect(pnl.lines.wages).toBe(-80); // money out, on the labor line
   });
 });
@@ -102,16 +103,16 @@ describe("Demo sales tax", () => {
     // ⭐ The treasury is `/compact/treasury`'s REAL account at the CB
     // (economic bootstrap D9), never a raw string id nobody owns.
     const treasury = await BankingApi.treasuryAccountId(BankingApi.compactCurrency());
-    expect(BankingApi.balanceOf(treasury).minor).toBe(8);
+    expect(asSystem(() => BankingApi.balanceOf(treasury)).minor).toBe(8);
 
-    const barPnl = await BankingApi.profitAndLoss(barAcct);
+    const barPnl = await asSystem(() => BankingApi.profitAndLoss(barAcct));
     expect(barPnl.lines.tax).toBe(-8); // visible as a P&L line on the seller
-    const treasuryPnl = await BankingApi.profitAndLoss(treasury);
+    const treasuryPnl = await asSystem(() => BankingApi.profitAndLoss(treasury));
     expect(treasuryPnl.lines.tax).toBe(8); // accumulates
 
     // another sale accumulates more; the treasury only grows
     await BankingApi.remitDemoTax(barAcct, Money.of(50, BankingApi.compactCurrency()));
-    expect(BankingApi.balanceOf(treasury).minor).toBe(12);
+    expect(asSystem(() => BankingApi.balanceOf(treasury)).minor).toBe(12);
   });
 
   it("is inert when no rate is configured (no tax)", async () => {
@@ -165,18 +166,18 @@ describe("The floor — a house cannot run red (economic bootstrap D3)", () => {
     await BankingApi.remitDemoTax(barAcct, Money.of(60, BankingApi.compactCurrency()));
 
     // running balance: 200(float) − 150(cogs) + 60(sales) − 4(tax) = 106
-    expect(BankingApi.balanceOf(barAcct).minor).toBe(106);
+    expect(asSystem(() => BankingApi.balanceOf(barAcct)).minor).toBe(106);
 
     // wages: a 120 wage the house cannot cover is REFUSED — no balance is
     // driven red against nobody; the employment seam borrows or refuses.
     await expect(
       BankingApi.payWage(barAcct, "/platform/agent/Avatar/wenna", Money.of(120, BankingApi.compactCurrency())),
     ).rejects.toThrow(/holds less than/);
-    expect(BankingApi.balanceOf(barAcct).minor).toBe(106);
+    expect(asSystem(() => BankingApi.balanceOf(barAcct)).minor).toBe(106);
     // …and one it can cover posts.
     await BankingApi.payWage(barAcct, "/platform/agent/Avatar/wenna", Money.of(100, BankingApi.compactCurrency()));
 
-    const pnl = await BankingApi.profitAndLoss(barAcct);
+    const pnl = await asSystem(() => BankingApi.profitAndLoss(barAcct));
     expect(pnl.lines.sales).toBe(60);
     expect(pnl.lines.cogs).toBe(-150);
     expect(pnl.lines.wages).toBe(-100);

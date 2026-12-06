@@ -38,6 +38,7 @@ import {
   makeStuff,
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from '../../../../../lib/security/__tests__/test-setup';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 
@@ -276,7 +277,7 @@ describe('player compact (the Compact character, in the game)', () => {
     const user = await account(['p1', 'p2']);
     const second = body('p2', user);
     await ConvictionApi.hold('/platform/agent/Avatar/p1', 'consumer', 'bill-1', { yea: 1, nay: 0 });
-    expect(await ConvictionApi.positionsOf('/platform/agent/Avatar/p1')).toHaveLength(1);
+    expect(await asSystem(() => ConvictionApi.positionsOf('/platform/agent/Avatar/p1'))).toHaveLength(1);
     expect(refusedWith(await playerCompact(second))).toBe('compact-vote-open');
 
     await ConvictionApi.drop('/platform/agent/Avatar/p1', 'consumer', 'bill-1');

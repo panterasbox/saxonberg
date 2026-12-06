@@ -22,6 +22,7 @@ import type { Stuff } from "../../stuff/Stuff";
 import {
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../security/__tests__/test-setup";
 import {
   installBankingHarness,
@@ -86,8 +87,8 @@ describe("Wallet routing", () => {
       BankingApi.settle(charge(100), { kind: "credential" })
     );
     expect(receipt.accountId).toBe(acctA);
-    expect(BankingApi.balanceOf(acctA).minor).toBe(900);
-    expect(BankingApi.balanceOf(acctB).minor).toBe(1000);
+    expect(asSystem(() => BankingApi.balanceOf(acctA)).minor).toBe(900);
+    expect(asSystem(() => BankingApi.balanceOf(acctB)).minor).toBe(1000);
 
     // switch active to B → default pay now routes from B
     pay.setActiveAccount(acctB);
@@ -95,14 +96,14 @@ describe("Wallet routing", () => {
       BankingApi.settle(charge(100), { kind: "credential" })
     );
     expect(receipt.accountId).toBe(acctB);
-    expect(BankingApi.balanceOf(acctB).minor).toBe(900);
+    expect(asSystem(() => BankingApi.balanceOf(acctB)).minor).toBe(900);
 
     // --from override routes ONE payment from A without disturbing active (B)
     receipt = await asOwner(alice, () =>
       BankingApi.settle(charge(50), { kind: "credential", fromBank: BANK_A })
     );
     expect(receipt.accountId).toBe(acctA);
-    expect(BankingApi.balanceOf(acctA).minor).toBe(850);
+    expect(asSystem(() => BankingApi.balanceOf(acctA)).minor).toBe(850);
     expect(pay.getActiveAccount()).toBe(acctB); // active unchanged
   });
 });
