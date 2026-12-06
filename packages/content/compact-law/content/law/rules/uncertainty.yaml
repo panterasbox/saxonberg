@@ -1,0 +1,66 @@
+# The law of uncertainty — one of the game's own rules, received from the code
+# that implements it: no die on any resolution path (combat's AimResolution,
+# RangeBand, DeliveryProfile; hazard; crafting; banking), the weather field as
+# a pure function of time and place (WeatherLogic), birth-time rolls
+# (Blessing.draw, SpawnTable), the fishery's `drawn` stock. Census:
+# docs/slates/society/principle-census.md § The game's own rules (No aleatory
+# resolution; Seeded, not drawn; Allocation is exhaustible and countable).
+title: The Law of Uncertainty
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/uncertainty.md § The hard rule, § Part 1 — The four provenances
+    - docs/uncertainty.md § Seeded, not drawn
+    - docs/uncertainty.md § Independent or dependent — the die and the deck
+    - docs/measurement.md § Tier A, A6
+articles:
+  - id: "1"
+    title: No die decides what an act did
+    provisions:
+      - id: "1.1"
+        text: >-
+          Nothing between a choice and its outcome is decided by chance. An act
+          does the same thing every time it is done in the same world.
+        enforcement: wall
+        deliberation: ["uncertainty.md § Part 6 — no Math.random on any resolution path; combat tests assert none on AimResolution, RangeBand, DeliveryProfile"]
+      - id: "1.2"
+        text: >-
+          Chance may decide only what the world is: a fact fixed once, when a
+          thing enters the world (its curse, its name, a spawn), or a function
+          of the world's state (the weather). A fact fixed at birth never
+          changes because someone acted on the thing.
+        enforcement: wall
+        deliberation: [Blessing.draw and SpawnTable — injectable birth rolls]
+  - id: "2"
+    title: Seeded, not drawn
+    provisions:
+      - id: "2.1"
+        text: >-
+          The weather is a function of time and place alone: the same time and
+          place always give the same weather, so tomorrow's weather can be
+          computed today.
+        enforcement: wall
+        deliberation: [weatherAt(time, locality) — no stored state, no tick]
+      - id: "2.2"
+        text: >-
+          Wherever chance can be computed from stable inputs instead of drawn
+          fresh, it is computed.
+        enforcement: norm
+        state: "the weather's lightning strike is still drawn (WeatherLogic strike roll, Math.random); birth rolls default to a draw"
+        deliberation: [uncertainty.md § Part 6 — Findings 2]
+  - id: "3"
+    title: A pool runs out
+    provisions:
+      - id: "3.1"
+        text: >-
+          Where one draw from a finite pool tells something about the rest, the
+          pool is exhaustible and countable: each draw takes from what remains,
+          and what remains can be counted.
+        enforcement: norm
+        state: "a fishery's catch is a counted stock (`drawn`); a mineral Deposit draws each cell independently and folds depletion in as a multiplier, not a subtraction"
+        deliberation: ["uncertainty.md § The obligation an allocation carries; § The worked case — a Deposit"]

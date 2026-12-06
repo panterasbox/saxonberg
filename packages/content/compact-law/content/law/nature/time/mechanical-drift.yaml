@@ -1,0 +1,40 @@
+# Mechanical clocks drift — a law of nature, received from the code that
+# implements it (platform lib/time/MechanicalMovement, composed by
+# platform/thing/Watch; the wind and adjust verbs in the terminus pack).
+# Census: docs/slates/society/principle-census.md § Life.
+title: Mechanical Clocks Drift
+instrument: natural
+status: draft
+version: v0
+anchor: "clock drift (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/time.md § MechanicalMovement — the drift source
+departs:
+  - Every mechanical movement runs at one rate, 0.995, whatever its make or temperature.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A mechanical timepiece shows the time it was set to + the game time
+          it has run since × 0.995.
+        enforcement: wall
+        deliberation: [MechanicalMovementMixin — displayed = setTo + runningElapsed × rate]
+      - id: "1.2"
+        text: >-
+          Its mainspring runs down with game time. When the spring is empty
+          the movement stops and shows the time it stopped until it is wound.
+        enforcement: wall
+        deliberation: [the mainspring Reserve; runSeconds freezes at the floor]
+      - id: "1.3"
+        text: >-
+          Winding fills the spring. Setting the hands by hand restarts the
+          drift from the time set. Nothing sets a mechanical timepiece to true
+          time on its own.
+        enforcement: wall
+        deliberation: [terminus WindController, AdjustController]

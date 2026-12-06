@@ -1,0 +1,33 @@
+# Only rain waters the ground — one of the world's own laws, received from the
+# code that implements it (platform lib/husbandry/Soil, the rain credit to the
+# moisture reserve; the precipitation integral's phase at the climate site).
+# No real-world counterpart. Census: docs/slates/society/principle-census.md § Life.
+title: Only Rain Waters the Ground
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/soil.md § The two honest openings
+departs:
+  - Snowmelt does not soak into the ground; in the real world it does.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Ground's moisture rises only by rain falling on it and by water a
+          person or a fixture lets onto it.
+        enforcement: wall
+        deliberation: [Soil rain credit — creditReserve(SOIL_MOISTURE_RESERVE_KEY); soil.md § Water let onto ground]
+      - id: "1.2"
+        text: >-
+          Whether precipitation is rain or snow is decided by the temperature
+          at the ground's own place. Snow lies on the floor and does not water
+          the ground beneath it, even when it melts.
+        enforcement: wall
+        deliberation: [the precipitation integral's phase at the watershed scope's climate site; ground.md]

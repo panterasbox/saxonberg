@@ -1,0 +1,65 @@
+# Kell's Partition — every working is an impulse or a binding, received from
+# the code that implements it (the Effect families in lib/magic/Effect.ts;
+# SustainedEffect realized by pull in VitalsMixin.reconcileConditions; the
+# tag-keyed relieve; suppression's dormancy). Census:
+# docs/slates/society/principle-census.md § Magic — Kell's Partition.
+title: Kell's Partition
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/arcane-science.md § Kell's Partition — impulse and binding
+    - docs/subsystems/magic.md § Impulse vs modifier; provenance; suppression
+articles:
+  - id: "1"
+    title: The two families
+    provisions:
+      - id: "1.1"
+        text: >-
+          Every effect is an impulse or a binding, decided by its kind. An
+          impulse happens and is released; what it caused then follows the
+          ordinary laws, with no magic left in it. A binding holds a state
+          for as long as it is sustained.
+        enforcement: wall
+        deliberation:
+          - "Effect families — impulse vs modifier, derived from kind"
+      - id: "1.2"
+        text: >-
+          A binding lasts its spell's duration scaled by the working's
+          potency, then lapses and its state is undone.
+        enforcement: wall
+        deliberation:
+          - "MagicLogic — seconds = durationSeconds × potency; releaseSustained"
+      - id: "1.3"
+        text: >-
+          A fire lit by a working is ordinary fire. It burns until its fuel or
+          air runs out, and no working puts it out by unmaking the cast.
+        enforcement: wall
+        deliberation:
+          - "firebolt — inject-channel heat into FireApi; docs/subsystems/fire.md"
+  - id: "2"
+    title: Dispelling
+    provisions:
+      - id: "2.1"
+        text: >-
+          A dispel ends only conditions a working made. It never touches a
+          mundane condition, and it never undoes an injury.
+        enforcement: wall
+        deliberation:
+          - "relieve — keyed on the magicOrigin tag; traumas refuse"
+  - id: "3"
+    title: Suppression
+    provisions:
+      - id: "3.1"
+        text: >-
+          Where magic is suppressed, a binding goes dormant and resumes when
+          it leaves the field; it is not ended. Suppression never touches
+          what an impulse has already done.
+        enforcement: wall
+        cites: [ward-argument/1.1]
+        deliberation:
+          - "reconcile read — flux 0 / veil lifted; no code path reaches an impulse"

@@ -1,0 +1,42 @@
+# Corrosion — a law of nature, received from the code that implements it
+# (platform corrosion fold in MaterialApi; Material.corrosiveTo;
+# Material.corrodeOnContact; the lime-seep HazardDelivery). Census:
+# docs/slates/society/principle-census.md § Materials and making (corrosion
+# ignores thickness).
+title: Corrosion
+instrument: natural
+status: draft
+version: v0
+anchor: "Corrosion (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/materials-response.md § corrosion — the channel where thickness is irrelevant
+departs:
+  - A layer is attacked or not by a match of tags; there are no rates of attack and no partial resistance.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A covering answers a caustic substance by what it is made of, never
+          by how thick or hard it is.
+        enforcement: wall
+        deliberation: [the corrosion fold reads no hardness and no thickness]
+      - id: "1.2"
+        text: >-
+          A layer the substance attacks stops nothing: all of it passes, and
+          the layer wears. A layer it does not attack but that soaks it up
+          carries it through to the skin. A layer it does not attack and that
+          does not soak sheds it.
+        enforcement: wall
+        deliberation: [consumed · wicks · sheds; response.corrosion.shedAbsorptionMax]
+      - id: "1.3"
+        text: >-
+          Corrosion reaches a body only through a caustic substance touching
+          it. Neither a blow nor a spell delivers it by itself.
+        enforcement: wall
+        deliberation: [Material.corrodeOnContact; HazardDelivery.toInflictSpec]

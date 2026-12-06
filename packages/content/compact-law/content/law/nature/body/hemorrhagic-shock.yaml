@@ -1,0 +1,42 @@
+# Hemorrhagic shock — a law of nature, received from the code that implements
+# it (platform VitalsMixin.reconcileConditions: the circulation derive above
+# the clock guard; the hypovolemic-shock condition; the dying window).
+# Census: docs/slates/society/principle-census.md § The body.
+title: Hemorrhagic Shock
+instrument: natural
+status: draft
+version: v0
+anchor: "hypovolemic shock (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/harm.md § Circulation — shock before death
+departs:
+  - The heart does not speed up as blood is lost.
+  - The classes are fixed fractions of volume lost, the same for every body.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Blood pressure follows from the blood still circulating, read
+          afresh whenever the body is read.
+        enforcement: wall
+        deliberation: [the circulation derive in reconcileConditions]
+      - id: "1.2"
+        text: >-
+          Systolic pressure holds until 15 % of the blood is lost, then falls.
+          Diastolic pressure rises first, so the gap between them narrows;
+          past 15 % both fall.
+        enforcement: wall
+        deliberation: [SHOCK_COMPENSATED_LOSS]
+      - id: "1.3"
+        text: >-
+          At 30 % lost the body goes into shock, and leaves it when the loss
+          is back under 25 %. At 36 % lost the body begins dying. Shock always
+          comes before dying.
+        enforcement: wall
+        deliberation: [hypovolemic-shock spawns at 30 relieves at 25; the dying window at 36; mortality.md]

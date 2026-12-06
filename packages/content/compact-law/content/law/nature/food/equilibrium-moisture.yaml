@@ -1,0 +1,56 @@
+# Equilibrium moisture — a law of nature, received from the code that
+# implements it (platform lib/material/Moisture.ts, the drying walk;
+# lib/material/Evaporation.ts; Wet.weatherReach; BiomeApi.airSegmentsFor).
+# Census: docs/slates/society/principle-census.md § Food, rot and decay.
+title: Equilibrium Moisture
+instrument: natural
+status: draft
+version: v0
+anchor: "equilibrium moisture content (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/spoilage.md § Drying is a RATE, and the prohibition was lifted with a reason
+departs:
+  - Equilibrium moisture equals the air's relative humidity; there is no per-material sorption curve.
+  - A thing dries only by exposure rungs (enclosed, placed, on bare ground), not by a worked airflow.
+  - Drying in a gap read during wet weather loses any dry spell before it, for matter still at full moisture.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A solid's held water moves toward the moisture its air allows, which
+          is the air's relative humidity. It dries in dry air and takes water
+          back in damp air.
+        enforcement: wall
+        deliberation: [MoistureMixin — dryness() read against the air's equilibrium]
+      - id: "1.2"
+        text: >-
+          The drying rate is the vapor deficit times a wind term, doubling
+          every 10 K, capped at 373 K, times the thing's exposure.
+        enforcement: wall
+        deliberation: [Evaporation.evaporationFactor]
+      - id: "1.3"
+        text: >-
+          A thing inside anything that is not a place has no exposure and does
+          not dry. A thing placed on a support takes that support's air
+          exposure, 1 by default. A thing on bare ground has 0.35.
+        enforcement: wall
+        deliberation: [Wet.weatherReach; Placing.getAirExposure; cure.groundExposure]
+      - id: "1.4"
+        text: >-
+          Rain soaks back in by the millimeters that land times its exposure,
+          at four times the thing's drying rate, never more than landed and
+          never past full. Nothing soaks through a sealed outside.
+        enforcement: wall
+        deliberation: [cure.rewetPerMm; cure.soakFactor (4)]
+      - id: "1.5"
+        text: >-
+          Drying faster per hour than the thing's crack risk allows lays a
+          check in it.
+        enforcement: wall
+        deliberation: [dryingCrackRisk; cure.crackRate]

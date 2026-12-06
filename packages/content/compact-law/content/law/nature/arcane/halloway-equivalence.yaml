@@ -1,0 +1,47 @@
+# Halloway Equivalence — mana couples to energy at a fixed rate, received from
+# the unit definition (1 τ ≡ 1 kJ) and the gate that holds every spell's price
+# to it (packages/server/scripts/check-spell-cost.ts, lint:spell-cost, ceiling
+# 0). Census: docs/slates/society/principle-census.md § Magic — Halloway
+# Equivalence; Exergy price list; Efficiency capped at 1 (merged: the price
+# list and the cap are the η term of this one law).
+title: Halloway Equivalence
+instrument: natural
+status: draft
+version: v0
+anchor: "mechanical equivalent of heat (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/arcane-science.md § Halloway Equivalence, § The price list, § Competence is efficiency
+    - docs/subsystems/magic.md § The cost gate — lint:spell-cost
+departs:
+  - Mana does not exist in the real world; the law couples an invented quantity to energy.
+  - Only heat has an efficiency ceiling in force, and it is 1; the doc's lower ceilings for other forms are not yet read by anything.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Mana is measured in thaums (τ), and one thaum couples to one
+          kilojoule: E = η·k·M, with k = 1 kJ/τ.
+        enforcement: wall
+        deliberation:
+          - "docs/arcane-science.md § Units and quantities; MagicLogic — cost × 1000"
+      - id: "1.2"
+        text: >-
+          A working never delivers more energy than its mana couples to: the
+          heat a spell deposits, at its strongest band, is at most its cost in
+          τ times 1 kJ times the efficiency for heat, which is 1.
+        enforcement: norm
+        deliberation:
+          - "lint:spell-cost — DELIVERY_EFFICIENCY, ceiling 0"
+      - id: "1.3"
+        text: >-
+          A spell with no stated energy is outside this provision; its
+          strength token is not a quantity of energy.
+        enforcement: norm
+        deliberation:
+          - "check-spell-cost header — rows with no joules"

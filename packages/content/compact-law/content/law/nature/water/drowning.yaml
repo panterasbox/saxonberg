@@ -1,0 +1,56 @@
+# Drowning by cost — one of the game's own rules, received from the code that
+# implements it (platform RespirationTread, Respiration.float, WaterPlace.takeUnder;
+# Swimmable.setDifficulty throws). Census:
+# docs/slates/society/principle-census.md § Water, air and earth.
+title: Drowning by Cost
+instrument: natural
+status: draft
+version: v0
+anchor: "instinctive drowning response (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - "docs/subsystems/underwater.md § Drowning by cost, never a check"
+departs:
+  - "Staying up costs a fixed wattage scaled by technique, buoyancy and clinging bodies; no stroke mechanics."
+  - "A spent swimmer goes under after a fixed 60 seconds."
+articles:
+  - id: "1"
+    title: The rule
+    provisions:
+      - id: "1.1"
+        text: >-
+          Swimming is a cost, never a check. A body swims if its body plan
+          lists swimming, and no swim has a difficulty roll.
+        enforcement: wall
+        deliberation: ["Swimmable.setDifficulty(non-null) throws — a cost, not a check"]
+      - id: "1.2"
+        text: >-
+          At the surface, unsupported, a body treads water every breath and
+          pays 150 W × technique × buoyancy × (1 + the drowning bodies clinging
+          to it). Technique runs from 3.0 untrained to 0.8 expert; buoyancy is
+          0.5 for a body that floats, up to 4 for a heavy one.
+        enforcement: wall
+        deliberation: ["RespirationTread — exert per respiration beat"]
+      - id: "1.3"
+        text: >-
+          Staying up is free when floating on the back, when holding something
+          that lifts at least 30 N scaled by body size, when held up on a line,
+          or when wading.
+        enforcement: wall
+        deliberation: ["Respiration.float"]
+      - id: "1.4"
+        text: >-
+          A spent swimmer drowns quietly: they cannot call out, those around
+          see them upright with the head tipped back once per episode, and they
+          climb the nearest other swimmer, who then treads for two.
+        enforcement: wall
+        deliberation: ["breathBand() === 'spent'", "beClungTo"]
+      - id: "1.5"
+        text: >-
+          After 60 seconds spent, the water takes the swimmer under into the
+          first band, and holding the breath takes over.
+        enforcement: wall
+        deliberation: ["WaterPlace.takeUnder(body)"]

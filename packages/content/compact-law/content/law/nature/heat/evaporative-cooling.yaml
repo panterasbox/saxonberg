@@ -1,0 +1,46 @@
+# Evaporative cooling — a law of nature, received from the code that
+# implements it (platform lib/thermal: ThermalMixin.evaporativeDepressionK;
+# lib/material/Evaporation.wetBulbK; ThermalRegulation's sweat ceiling).
+# Census: docs/slates/society/principle-census.md § Heat ("Evaporative cooling").
+title: Evaporative Cooling
+instrument: natural
+status: draft
+version: v0
+anchor: "wet-bulb temperature (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/thermal.md § Evaporation carries heat away
+departs:
+  - The wet-bulb temperature comes from Stull's approximation at standard pressure.
+  - A wet body sits at a fixed share (0.8) of the way to the wet bulb, not at a computed evaporation rate.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A wet body in air sits below the air by wetness × (T_air − T_wetbulb)
+          × 0.8.
+        enforcement: wall
+        deliberation: [ThermalMixin.evaporativeDepressionK]
+      - id: "1.2"
+        text: >-
+          The wet bulb is read from the air's temperature and humidity by one
+          formula, which every reader uses.
+        enforcement: wall
+        deliberation: [Evaporation.wetBulbK — Stull]
+      - id: "1.3"
+        text: >-
+          Evaporation cools only in air. A body immersed, in a lit fire, in a
+          shut cold box, or dry, is not cooled by it.
+        enforcement: wall
+        deliberation: [evaporativeDepressionK returns 0]
+      - id: "1.4"
+        text: >-
+          A vessel weeping its liquid through a porous wall counts its surface
+          as fully wet.
+        enforcement: wall
+        deliberation: [faces.md — the weeping jar]

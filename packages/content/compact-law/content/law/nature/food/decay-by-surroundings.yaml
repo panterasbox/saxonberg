@@ -1,0 +1,94 @@
+# Decay by surroundings — a law of nature, received from the code that
+# implements it (platform lib/material/DecayMark.ts, lib/material/Degradation.ts
+# — DegradationMixin, Degradation.decayOver; lib/material/DecayEnvironment.ts;
+# DurableMixin's decay:/history: seeds; lint:reconcile-chains). Census:
+# docs/slates/society/principle-census.md § Food, rot and decay.
+title: Decay by Surroundings
+instrument: natural
+status: draft
+version: v0
+anchor: "biodeterioration (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/decay.md § The vocabulary, § What a material suffers, § Where it happened, § Authoring, § What it does
+departs:
+  - There is no live decay clock. A decay state is written on a thing or worked out once, when it is made, from the places it has been.
+  - Decay is five mechanisms in fixed bands, not a continuous measure.
+  - Frost is written by hand only; it is not derived from a history.
+articles:
+  - id: "1"
+    title: What decays
+    provisions:
+      - id: "1.1"
+        text: >-
+          A part of a thing can carry decay of five kinds, each in bands from
+          mildest to worst: corrosion (bloom, flaking, pitted, eaten through),
+          rot (soft, punky, rotted through), mold (spotted, furred), frost
+          (crazed, spalled, crumbled), and fade (faded, bleached).
+        enforcement: wall
+        deliberation: [DecayMark — the closed vocabulary]
+      - id: "1.2"
+        text: >-
+          A material suffers only the kinds of decay its row names. Iron does
+          not rot.
+        enforcement: wall
+        deliberation: [DegradationMixin; marksFrom throws]
+      - id: "1.3"
+        text: >-
+          Nothing advances decay with time. Use wears a thing; time alone does
+          not.
+        enforcement: wall
+        deliberation: [Assembled.history.test.ts — a game year changes no mark; lint:reconcile-chains]
+  - id: "2"
+    title: Where it happened
+    provisions:
+      - id: "2.1"
+        text: >-
+          Decay from a history is Σ perYear × driver × years over each stay,
+          by each part's own material, and the band is the last one reached.
+        enforcement: wall
+        deliberation: [Degradation.decayOver]
+      - id: "2.2"
+        text: >-
+          The drivers are corrosion = wetness × oxygen × (1 + 3·salt); rot =
+          oxygen × damp × (1 − acid) × (1 − 0.7·salt); mold = oxygen ×
+          wetness, only where 0.2 ≤ wetness < 0.9.
+        enforcement: wall
+        deliberation: [DecayEnvironment.driverFor]
+      - id: "2.3"
+        text: >-
+          Each driver doubles for every 10 °C warmer. At or below 0 °C rot and
+          mold stop and corrosion only slows.
+        enforcement: wall
+        deliberation: [the warmth term, Q10 = 2]
+  - id: "3"
+    title: What decay does
+    provisions:
+      - id: "3.1"
+        text: >-
+          A decay band caps the part's condition while it stands, and a
+          failing band fails the part. Mold and fade never fail a part.
+        enforcement: wall
+        deliberation: [lineCeiling / decayCeiling; failing bands]
+      - id: "3.2"
+        text: >-
+          Corrosion takes metal: the part loses its band's share of its mass.
+          Clearing the corrosion does not give the metal back; only new metal
+          does.
+        enforcement: wall
+        deliberation: [Durable.getLostMass; lostKg]
+      - id: "3.3"
+        text: >-
+          Repair mends a part only up to its decay's cap. Brushing clears mold;
+          a wire brush clears bloom and flaking and scours pitting, leaving
+          the pits. Rot is cured only by fitting a new part.
+        enforcement: wall
+        deliberation: [CraftingLogic mendOnePiece; BrushableMixin; scourDecay]
+      - id: "3.4"
+        text: >-
+          Fade is the dye's: a fade bleaches the dye and leaves no decay mark.
+        enforcement: wall
+        deliberation: [Dyed.sunBleachDose; DecayMark.record() throws on fade]

@@ -1,0 +1,48 @@
+# Fermentation arithmetic — a law of nature, received from the code that
+# implements it (platform lib/maturation/Maturing.ts: MaturingMixin and its
+# exported ABV and gravity constants; MaturationProfile; reconcileCellarAir).
+# Census: docs/slates/society/principle-census.md § Food, rot and decay.
+title: Fermentation Arithmetic
+instrument: natural
+status: draft
+version: v0
+anchor: "alcoholic fermentation (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/maturation.md § The numbers are derived and discoverable (D4)
+    - docs/subsystems/maturation.md § Byproducts and the cellar's air (P11/D12)
+departs:
+  - Alcohol and gravity are linear in sugar, with one constant each.
+  - A ferment's rate is one rate per day scaled by its temperature band, not a yeast growth model.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A batch's starting sugar is its input material's sugar in grams per
+          liter. Its alcohol by volume is the sugar converted, in grams per
+          liter, divided by 17.
+        enforcement: wall
+        deliberation: [nutrientAmounts.sugar; ABV% = converted g/L ÷ 17]
+      - id: "1.2"
+        text: >-
+          Its specific gravity is 1 + the sugar remaining × 0.0004.
+        enforcement: wall
+        deliberation: [the exported gravity constant]
+      - id: "1.3"
+        text: >-
+          A batch converts only between its profile's stall bounds, at its
+          vessel's own temperature over time, and dies above its kill
+          temperature.
+        enforcement: wall
+        deliberation: [stallBelowK / stallAboveK / killK; the temperature trajectory folded over samples]
+      - id: "1.4"
+        text: >-
+          A converting microbial batch uses up its room's air; a room with no
+          air change fills with carbon dioxide, which cannot be breathed.
+        enforcement: wall
+        deliberation: [reconcileCellarAir — gated to microbial]

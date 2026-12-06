@@ -1,0 +1,57 @@
+# A teleport costs only potential energy — received from the code that
+# implements it (MagicApi.relocationCost → MagicLogic.relocationCostImpl;
+# costOf's `potential` cost model; the `relocate` Effect; the tpa pack's fare,
+# which prices a ride through the same function). Census:
+# docs/slates/society/principle-census.md § Magic — Teleport costs only
+# potential energy.
+title: A Teleport Costs Only Potential Energy
+instrument: natural
+status: draft
+version: v0
+anchor: "gravitational potential energy (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/arcane-science.md § Control·Body and the terminal network
+    - docs/subsystems/magic.md § The computed cost (costModel)
+    - docs/subsystems/fasttravel.md
+departs:
+  - Nothing in the real world relocates a body without crossing the space between.
+  - Height is the zone's ground elevation plus the storey, not a surveyed altitude.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A teleport costs its floor plus the potential energy it adds:
+          m·g·Δh / 1000 τ, where m is the traveler's mass plus what they
+          carry, g is the gravity at the destination (9.81 m/s² where none is
+          set), and Δh is the destination's height above the start.
+        enforcement: wall
+        deliberation:
+          - "relocationCostImpl; costOf — costModel kind potential"
+      - id: "1.2"
+        text: >-
+          Distance is no part of the cost. A hop next door and a hop across
+          the realm at the same height cost the same.
+        enforcement: wall
+        deliberation:
+          - "relocationCostImpl takes no distance term"
+      - id: "1.3"
+        text: >-
+          Arriving lower than the start costs the floor alone. Nothing is
+          refunded for going down.
+        enforcement: wall
+        deliberation:
+          - "relocationCostImpl — deltaH ≤ 0 returns 0"
+      - id: "1.4"
+        text: >-
+          An item that teleports holds one fixed destination, and is priced
+          to it by this law on every use.
+        enforcement: wall
+        deliberation:
+          - "relocate.to — an item's fixed survey; costOf at the item door"
+        cites: [locality-postulate/2.2]

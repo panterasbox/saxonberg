@@ -1,0 +1,33 @@
+# Drinking restores plasma, not red cells — a law of nature, received from the
+# code that implements it (platform lib/metabolism/Metabolic.ts:
+# restorePlasma, PLASMA_RESTORE_HYDRATION_PCT, PLASMA_RESTORE_L_PER_HOUR).
+# Census: docs/slates/society/principle-census.md § The body.
+title: Drinking Restores Plasma, Not Red Cells
+instrument: natural
+status: draft
+version: v0
+anchor: "dilutional anemia (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/metabolism.md § Drinking restores plasma volume, not red cells
+departs:
+  - Lost blood is restored by drinking only up to a fixed fraction of the species' volume; the body does not make new red cells over time.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A body that has lost blood and is hydrated regains blood volume at a
+          capped rate per hour, up to a fraction of its species' baseline and
+          never to the baseline.
+        enforcement: wall
+        deliberation: [Metabolic.restorePlasma]
+      - id: "1.2"
+        text: >-
+          Only a transfusion brings a body's blood back to whole.
+        enforcement: wall
+        deliberation: [blood.md — transfuse]

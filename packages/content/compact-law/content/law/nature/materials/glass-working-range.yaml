@@ -1,0 +1,49 @@
+# The glass working range — a law of nature, received from the code that
+# implements it (trade-glass Gather.isWorkable / workingFloorK / workBand /
+# loseToCullet; HotWorkWatch; cooling by the platform's Newton drift).
+# Census: docs/slates/society/principle-census.md § Materials and making.
+title: The Glass Working Range
+instrument: natural
+status: draft
+version: v0
+anchor: "Glassblowing (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/glass.md § The hot-work window
+departs:
+  - A gather loses heat ten times slower than its lumped figure says, so the window lasts about forty seconds.
+  - The working floor is a fixed fraction of the melting point, not a viscosity.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A gather of glass cools by Newton's law from the moment it leaves the
+          pot.
+        enforcement: wall
+        deliberation: [Gather composes ThermalMixin; glass.hotwork.gatherRFactor]
+        cites: [newton-cooling/1.1]
+      - id: "1.2"
+        text: >-
+          Glass can be worked only at or above its working floor, 0.75 × its
+          melting point. Each step is checked when it finishes, not when it
+          starts.
+        enforcement: wall
+        deliberation: [Gather.workingFloorK; glass.hotwork.workingFraction; onComplete re-validates isWorkable]
+      - id: "1.3"
+        text: >-
+          Above the floor, glass runs past 400 K over it, is soft past 200 K,
+          is stiffening past 50 K, and is setting below that. It glows by the
+          incandescence scale.
+        enforcement: wall
+        deliberation: [Gather.workBand; FireApi.incandescenceOf]
+      - id: "1.4"
+        text: >-
+          A gather that goes cold becomes cullet of its full mass and its own
+          composition.
+        enforcement: wall
+        deliberation: [Gather.loseToCullet]

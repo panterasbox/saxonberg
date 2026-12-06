@@ -1,0 +1,35 @@
+# The breeder's equation — a law of nature, received from the code that
+# implements it (trade-sericulture: EggLot.lotGeneticMg, the Cocoons heft
+# stacks, the lay). Census: docs/slates/society/principle-census.md § Life.
+title: The Breeder's Equation
+instrument: natural
+status: draft
+version: v0
+anchor: "breeder's equation (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/sericulture.md § Selection — R = h²S
+departs:
+  - Selection works on one trait, cocoon weight, and only for silkworms.
+  - A rearing splits into three fixed stacks at the mean ± 1.4 standard deviations.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A lot of eggs carries a genetic mean. Its rearing's mean is that ×
+          how well it was fed × whether it had a mounting brush.
+        enforcement: wall
+        deliberation: [EggLot.lotGeneticMg; Rearing phenotype mean]
+      - id: "1.2"
+        text: >-
+          Eggs laid from a stack carry a genetic mean of the parent lot's +
+          h² × (the stack's mean − the rearing's mean): R = h²S. Only the
+          heritable part moves, so an underfed rearing does not breed lighter
+          worms.
+        enforcement: wall
+        deliberation: [the lay — lotGeneticMg + h² × (stack mean − p)]

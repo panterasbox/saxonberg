@@ -1,0 +1,29 @@
+# Basal metabolism — a law of nature, received from the code that implements
+# it (platform MetabolicMixin's basal drain; trade-ranching
+# Herdbook.roomHeatExchange). Census: docs/slates/society/principle-census.md
+# § Heat ("Basal drain scales with mass").
+title: Basal Metabolism
+instrument: natural
+status: draft
+version: v0
+anchor: "Kleiber's law (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/metabolism.md § Basal drain
+departs:
+  - A body's basal drain is linear in its mass, not mass^0.75.
+  - A housed herd's heat to its room does use Kleiber's mass^0.75.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A body drains food and water at rest in proportion to its mass:
+          mass / reference mass, times its temperature factor.
+        enforcement: wall
+        cites: [nature/heat/q10/1.1]
+        deliberation: [MetabolicMixin reconcile — slice step 2]

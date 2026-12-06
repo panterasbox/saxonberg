@@ -1,0 +1,57 @@
+# The breath is an oxygen store — a law of nature, received from the code that
+# implements it (platform lib/respiration: the breath store, the burn,
+# Body.lungVolumeL, inhale/exhale). Census:
+# docs/slates/society/principle-census.md § The body.
+title: The Breath Is an Oxygen Store
+instrument: natural
+status: draft
+version: v0
+anchor: "oxygen consumption (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/respiration.md § The breath is a STORE, burned
+    - docs/subsystems/respiration.md § The respiration clock is REAL seconds
+departs:
+  - A held breath is timed in real seconds, not game seconds.
+  - Lung volume scales with body mass, clamped to between a twentieth and four times the plan's base.
+  - Effort raises the burn only briefly, because the effort figure fades on the game clock.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A held breath is a store of usable oxygen: lung volume × 0.075. A
+          body with no air-breathing organ holds none.
+        enforcement: wall
+        deliberation: [USABLE_O2_PER_LUNG_L; Body.lungVolumeL × the size factor]
+      - id: "1.2"
+        text: >-
+          The store burns at a basal 0.3 liters a minute, multiplied by effort
+          (1 + power / 100 W), by conditioning, by 0.8 in cold water, and by
+          the body's size.
+        enforcement: wall
+        deliberation: [BASAL_O2_L_PER_S; EFFORT_W_PER_DOUBLING; the wind band; the dive reflex]
+      - id: "1.3"
+        text: >-
+          Ordinary breathing goes under with half a breath. A deep breath
+          taken in the last 30 seconds goes under with a full one. Breathing
+          refills an emptied store in 10 seconds.
+        enforcement: wall
+        deliberation: [TIDAL_FRACTION; DEEP_BREATH_SEC; REFILL_SEC]
+      - id: "1.4"
+        text: >-
+          Breathing out leaves a fifth of the lungs' air and empties them, so
+          the body sinks.
+        enforcement: wall
+        deliberation: [RESIDUAL_FRACTION; getLungAirL for buoyancy]
+      - id: "1.5"
+        text: >-
+          When the store is empty, blood oxygen falls until the body blacks
+          out, with no warning from the oxygen itself.
+        enforcement: wall
+        cites: [breath-urge/1.1]
+        deliberation: [store at 0 drains spo2]

@@ -1,0 +1,90 @@
+# The sky — a law of nature, received from the code that implements it
+# (CelestialApi's pure geometry and CelestialLogic.skyIlluminanceFactor /
+# skyFactorNow / daylightAt; the EARTH_LIKE profile). Census:
+# docs/slates/society/principle-census.md § Light — "Sky illuminance from
+# real geometry" and "Daylength from declination", folded here as one law:
+# both follow from the sun's declination.
+title: The Sky
+instrument: natural
+status: draft
+version: v0
+anchor: "Position of the Sun (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/time.md § Layer 2 — Celestial, § Daylength
+    - docs/subsystems/light.md § The sky is a sync memo
+departs:
+  - The year is 360 days and the moon's month 30, so a full moon falls once a calendar month.
+  - The orbit is a circle; there is no eccentricity and no equation of time.
+  - The moon rides the ecliptic, ignoring its 5° inclination, and leads the sun by its phase.
+  - The world has one sun, one moon and one celestial profile for every place.
+  - Clouds dim the sky by the weather's own factor, not by an optical model.
+articles:
+  - id: "1"
+    title: Where the sun is
+    provisions:
+      - id: "1.1"
+        text: >-
+          The sun's declination follows the day of the year: δ = tilt ·
+          sin(2π · day / year length), with day 0 the vernal equinox. Its
+          altitude and azimuth follow from the declination, the place's
+          latitude and the hour angle by the standard formulas.
+        enforcement: wall
+        deliberation: [CelestialApi.declinationDeg, altitudeFor, azimuthFor]
+      - id: "1.2"
+        text: >-
+          The sun rises and sets at the hour angle H₀ where cos H₀ = −tan(lat)
+          · tan(δ). Where no such angle exists, the place has polar day or
+          polar night.
+        enforcement: wall
+        deliberation: [CelestialApi.sunriseHourAngleDeg — the polar guards]
+      - id: "1.3"
+        text: >-
+          A place's latitude is its zone's. Seasons in the southern half of
+          the world fall half a year from the northern.
+        enforcement: wall
+        deliberation: [ZoneApi.climateSiteFor; seasonFor(profile, t, latitudeDeg)]
+  - id: "2"
+    title: How long the day is
+    provisions:
+      - id: "2.1"
+        text: >-
+          The day's light lasts 2·H₀/360 of a rotation: the whole rotation in
+          polar day, none in polar night.
+        enforcement: wall
+        deliberation: [CelestialApi.daylightAt, daylightFractionAt, daylightSecondsFor]
+  - id: "3"
+    title: How bright the sky is
+    provisions:
+      - id: "3.1"
+        text: >-
+          The sky's light is a fraction of a clear noon overhead sun, the sum
+          of a sun term, a moon term and a starlight floor, never above one.
+        enforcement: wall
+        deliberation: [CelestialLogic.skyIlluminanceFactor]
+      - id: "3.2"
+        text: >-
+          Above the horizon the sun gives 0.1 + 0.9 · sin α, for altitude α.
+          Below it, the sun's light falls tenfold for every set number of
+          degrees of depression, starting from the same 0.1, so the sky never
+          brightens as the sun sets.
+        enforcement: wall
+        deliberation: ["HORIZON_DIFFUSE = 0.1; twilightDecadeDeg from settings/light.yaml"]
+      - id: "3.3"
+        text: >-
+          The moon gives its full-moon share × k × sin of its altitude, while
+          it is up, where k = ((1 − cos 2πp)/2)² for phase p — full at the
+          full moon, nothing at the new, a quarter at the quarters.
+        enforcement: wall
+        deliberation: [skyIlluminanceFactor — the moon term; moonMax from settings/light.yaml]
+      - id: "3.4"
+        text: >-
+          A place open to the sky receives its own noon flux times the sky's
+          fraction times the weather's cloud dimming. A place under a roof or
+          a ceiling receives what its construction lets through.
+        enforcement: wall
+        cites: [beer-lambert/1.2]
+        deliberation: ["flux = noon flux × skyFactorNow() × weatherDimFactor; Exposure.skyLightFraction"]

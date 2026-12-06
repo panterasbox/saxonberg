@@ -1,0 +1,46 @@
+# Fire spreads through open boundaries — a law of nature, received from the
+# code that implements it (platform lib/fire/: FireApi.onFireTick, the
+# WorldClockRegistry fan-out over occupied scopes; depositHeat; the Sealable
+# read). Census: docs/slates/society/principle-census.md § Fire.
+title: Fire Spreads Through Open Boundaries
+instrument: natural
+status: draft
+version: v0
+anchor: "heat transfer (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/fire.md § 4. The presence-gated fire tick + real chemistry — spread (D1/D6)
+departs:
+  - Fire spreads only in scopes where someone is present; an unwatched fire does not spread.
+  - Heat passes to the whole of a neighboring scope, not along distances within it.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A burning thing radiates heat into the combustibles beside it and,
+          through open boundaries only, into the next scope's.
+        enforcement: wall
+        deliberation: [FireApi.onFireTick; depositHeat]
+      - id: "1.2"
+        text: >-
+          A closed or locked boundary passes no fire.
+        enforcement: wall
+        deliberation: [the Sealable read — a closed door is a firebreak]
+      - id: "1.3"
+        text: >-
+          A neighbor catches when the heat it receives carries it past its
+          ignition point; a wet neighbor resists.
+        enforcement: wall
+        cites: [ignition-energy-balance/1.1]
+        deliberation: [tryAutoignite on the spread path]
+      - id: "1.4"
+        text: >-
+          Fire spreads only in occupied scopes. In a scope with no one in it,
+          fire does not spread.
+        enforcement: wall
+        deliberation: [presence-gated tick — no offline arson]

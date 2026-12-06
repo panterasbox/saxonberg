@@ -1,0 +1,66 @@
+# Training and detraining — a law of nature, received from the code that
+# implements it (platform lib/exertion/Exerting.ts: exert steps 2-3;
+# lib/metabolism/Metabolic.ts: partitionLean and the wind half-life in
+# integrateSlice). Merges the census lines "Overload training" and
+# "Detraining". Census: docs/slates/society/principle-census.md § The body.
+title: Training and Detraining
+instrument: natural
+status: draft
+version: v0
+anchor: "progressive overload (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/exertion.md § The stocks
+    - docs/subsystems/exertion.md § The event (steps 2 and 3)
+    - docs/subsystems/metabolism.md § The slow stocks
+departs:
+  - Muscle is one stock (lean) and conditioning another (wind); there are no separate muscles or fiber types.
+  - A body detrains only while the game clock runs for it.
+articles:
+  - id: "1"
+    title: Conditioning
+    provisions:
+      - id: "1.1"
+        text: >-
+          Work at a pace the body can hold builds wind: gain × hours ×
+          min(1, power / sustainable), counted only when power is at least a
+          set fraction of what the body can sustain.
+        enforcement: wall
+        deliberation: [exert step 2; body.windGainPerHour; body.windFloorFraction]
+      - id: "1.2"
+        text: >-
+          Wind decays with a half-life.
+        enforcement: wall
+        deliberation: [body.windHalfLifeDays]
+  - id: "2"
+    title: Muscle
+    provisions:
+      - id: "2.1"
+        text: >-
+          Muscle grows only under overload: when power is at least a set
+          fraction of the body's ceiling, mass × peak watts per kilogram ×
+          (0.6 + 0.8 × lean), lean rises by gain × hours × (power / ceiling).
+          A load the body has outgrown trains nothing.
+        enforcement: wall
+        deliberation: [exert step 3; body.overloadFraction; body.peakWPerKg]
+      - id: "2.2"
+        text: >-
+          Muscle is built from protein. Each point of lean spends protein, and
+          a body with none gains none.
+        enforcement: wall
+        deliberation: [body.proteinPerLeanPct]
+      - id: "2.3"
+        text: >-
+          Untrained muscle relaxes back toward the body's starting level
+          exponentially, and a starving body burns its own muscle.
+        enforcement: wall
+        deliberation: [partitionLean; body.leanDetrainDays; body.leanCatabolismPerDay]
+      - id: "2.4"
+        text: >-
+          Muscle and fat change what a body weighs, and so everything that
+          reads its weight.
+        enforcement: wall
+        deliberation: [Creature.getMass — massPerFleshPct and massPerLeanPct]

@@ -1,0 +1,68 @@
+# The fire triangle — a law of nature, received from the code that implements
+# it (platform lib/fire/: CombustibleMixin, BurnerMixin, FireApi/FireLogic —
+# FireLogic.mediumBurns, igniteImpl, tryAutoigniteImpl, the light/douse verbs).
+# Folds the census lines "Fire triangle" and "A flame needs air" — the air
+# gate is the triangle's oxygen leg. Census:
+# docs/slates/society/principle-census.md § Fire.
+title: The Fire Triangle
+instrument: natural
+status: draft
+version: v0
+anchor: "fire triangle (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/fire.md § 3. The combustion driver
+    - docs/subsystems/fire.md § A flame needs air — one gate, two arms
+departs:
+  - A material with no authored ignition point or heat of combustion never burns.
+  - Whether a chamber's air is enough is one threshold, a completeness of 0.6.
+articles:
+  - id: "1"
+    title: Fuel, heat, and air
+    provisions:
+      - id: "1.1"
+        text: >-
+          A fire needs fuel, heat, and air. Whether a material is fuel is its
+          heat of combustion, never its class; a material with none does not
+          burn.
+        enforcement: wall
+        deliberation: [Material.heatOfCombustion; Burner fuel bed]
+      - id: "1.2"
+        text: >-
+          A fire goes out when it loses any leg: water puts it out and wets
+          the fuel against catching again, smothering takes its air, and a
+          fire with no fuel left burns down to embers.
+        enforcement: wall
+        deliberation: [the three extinguishers; douse]
+      - id: "1.3"
+        text: >-
+          A burning thing's fuel burns down over time whether anyone watches
+          or not. When it is gone the material becomes its char or ash, and a
+          structure burned through is destroyed.
+        enforcement: wall
+        deliberation: [CombustibleMixin — reconcile-on-read drain; charMaterialPath; hasBurnedThrough]
+  - id: "2"
+    title: A flame needs air
+    provisions:
+      - id: "2.1"
+        text: >-
+          Nothing catches, by a struck light or by heat, where no flame can
+          burn. Nothing burns under water.
+        enforcement: wall
+        deliberation: [FireLogic.mediumBurns — called from igniteImpl and tryAutoigniteImpl]
+      - id: "2.2"
+        text: >-
+          A thing shut in a burner's chamber can catch only while the burner's
+          completeness is at least 0.6.
+        enforcement: wall
+        cites: [combustion-completeness/1.2]
+        deliberation: [fire.air.flamingCompleteness (0.6)]
+      - id: "2.3"
+        text: >-
+          Below that, a material whose change is pyrolysis chars instead of
+          burning.
+        enforcement: wall
+        deliberation: [requiresStarvedAir; the clamp and the retort]

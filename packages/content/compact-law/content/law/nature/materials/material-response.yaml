@@ -1,0 +1,101 @@
+# Material response — a law of nature, received from the code that implements
+# it (platform MaterialApi.attenuate / MaterialLogic.materialScale,
+# lib/material Channel + Construction + ConstructedMixin, the covering walk in
+# ConditionApi.inflict). Census: docs/slates/society/principle-census.md
+# § Materials and making (three-axis material response).
+title: Material Response
+instrument: natural
+status: draft
+version: v0
+anchor: "Strength of materials (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/materials-response.md § The three axes, § The response function, § Armor mitigation
+    - docs/subsystems/materials-response.md § The seven channels, and the THREE folds
+departs:
+  - A blow is one energy figure on one channel; stress, strain and geometry are not modeled.
+  - A construction's response to each channel is a table token, not worked out from its structure.
+  - Hardness and toughness scale a response between a floor and steel's figure; steel is the reference and nothing outdoes it.
+articles:
+  - id: "1"
+    title: The three axes
+    provisions:
+      - id: "1.1"
+        text: >-
+          What a force does to a made thing depends on three things: the
+          channel of the force (edge, point or blunt), the material, and the
+          construction. The construction sets the shape of the response, the
+          material scales it, and grade and condition scale it again.
+        enforcement: wall
+        deliberation: [MaterialApi.attenuate — token × materialScale × gradeConditionScale]
+      - id: "1.2"
+        text: >-
+          Against an edge a material answers by its hardness; against a blow by
+          its toughness; against a point by both. Steel is the reference.
+        enforcement: wall
+        deliberation: [MaterialLogic.materialScale]
+      - id: "1.3"
+        text: >-
+          Grade and condition change how much a thing protects or delivers,
+          never which channels it answers.
+        enforcement: wall
+        deliberation: [materials-response.md § The shape-vs-magnitude split]
+      - id: "1.4"
+        text: >-
+          A weapon's material scales its blow by the same rule a covering's
+          material scales its protection. A weapon whose material is unknown
+          delivers as the reference.
+        enforcement: wall
+        deliberation: [CombatLogic.instrumentDeliveryScale × MaterialApi.materialScale; the null guard]
+  - id: "2"
+    title: Coverings
+    provisions:
+      - id: "2.1"
+        text: >-
+          A blow meets a body's coverings outside in. Each layer takes its
+          share and passes the rest inward; what reaches the body is what is
+          left.
+        enforcement: wall
+        deliberation: [ConditionApi.inflict — resolveCoveringStack, outside-in by LAYER_DEPTH]
+      - id: "2.2"
+        text: >-
+          Armor is a covering made of a hard material in a protective form.
+          Nothing else makes a thing armor.
+        enforcement: wall
+        deliberation: [materials-response.md § no Armor class — material + construction form]
+      - id: "2.3"
+        text: >-
+          A held shield is a covering in front. A blow from the flank passes it.
+        enforcement: wall
+        deliberation: [InflictSpec.shieldFacing]
+      - id: "2.4"
+        text: >-
+          A covering wears each time it takes a mechanical blow, and only then.
+        enforcement: wall
+        deliberation: [crafting.wear.armorPerBlow in the covering walk]
+  - id: "3"
+    title: Heat and cold through a covering
+    provisions:
+      - id: "3.1"
+        text: >-
+          A covering stops a pulse of heat or cold by its insulation: it stops
+          the share 1 − e^(−clo/clo_ref). Thicker cloth stops more; wet cloth
+          stops less.
+        enforcement: wall
+        deliberation: [Wearable.getClo; response.heat.referenceClo]
+      - id: "3.2"
+        text: >-
+          A covering of unknown thickness counts as a five-millimeter slab of
+          its material, with resistance R = t/k. So metal passes heat and wood
+          holds it back.
+        enforcement: wall
+        deliberation: [response.heat.referenceThicknessM]
+      - id: "3.3"
+        text: >-
+          Heat and cold pass a covering by the same rule. What reaches the body
+          burns if it is hot and freezes if it is cold.
+        enforcement: wall
+        deliberation: [materials-response.md § cold — the heat fold run the other way]

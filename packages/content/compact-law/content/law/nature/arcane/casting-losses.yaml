@@ -1,0 +1,39 @@
+# Casting losses heat the caster — the first law through a working, received
+# from the code that implements it (MagicLogic.absorbWasteHeat, called at the
+# end of resolveCast and of every item discharge). Census:
+# docs/slates/society/principle-census.md § Magic — Casting losses heat the
+# caster.
+title: Casting Losses Heat the Caster
+instrument: natural
+status: draft
+version: v0
+anchor: "first law of thermodynamics (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/arcane-science.md § The price list (Where the losses go)
+departs:
+  - The waste is one fraction for every working, not set by the form delivered or the caster's skill.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Of the energy a working commits, the fraction
+          {magic.wasteHeatFraction} (0.1 by default) does not reach the target
+          and becomes heat in the endpoint that paid.
+        enforcement: wall
+        deliberation:
+          - "absorbWasteHeat — committed × magic.wasteHeatFraction"
+      - id: "1.2"
+        text: >-
+          A body that regulates its own temperature absorbs that heat as a
+          heat load. A charged item takes it into its own mass, and may catch
+          fire or crack by its materials.
+        enforcement: wall
+        deliberation:
+          - "absorbHeatLoad; depositHeat → tryAutoignite → reconcilePhase"
+        cites: [newton-cooling/1.1]

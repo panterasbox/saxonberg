@@ -1,0 +1,64 @@
+# Crystallization — a law of nature, received from the code that implements it
+# (platform ThermalMixin.reconcileBulkPhase, the crystallize arm;
+# Thermal.supersaturation; Material.solubility and crystallizesTo). Census:
+# docs/slates/society/principle-census.md § Heat ("Crystallization needs
+# supersaturation").
+title: Crystallization
+instrument: natural
+status: draft
+version: v0
+anchor: "nucleation, supersaturation (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/thermal.md § Crystallizing — the third arm
+departs:
+  - Solubility is a piecewise-linear table by temperature, flat past its ends.
+  - A solution keeps its volume when crystals set out of it.
+  - Purity is one figure, the crystallizing solute's share of the dissolved solids.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A solution holding more than its material dissolves at its
+          temperature sets the excess as crystals, at any temperature:
+          (held − solubility(T)) × liters, never more solute than there is.
+        enforcement: wall
+        deliberation: [reconcileBulkPhase crystallize arm; Material.solubilityAt]
+      - id: "1.2"
+        text: >-
+          A supersaturated solution holds until it is started: by a seed of the
+          crop in the vessel, by a stir, by cooling to its metastable ratio, or
+          by losing water in the open. Once started it keeps setting until it
+          falls back under saturation.
+        enforcement: wall
+        deliberation: [payload.nucleated; Thermal.noteAgitated; crystallizesTo.metastableRatio]
+      - id: "1.3"
+        text: >-
+          A crop started only by deep cooling is a grade lower.
+        enforcement: wall
+        deliberation: [thermal.md § Supersaturation waits]
+      - id: "1.4"
+        text: >-
+          Crystals are the solute alone. When x kg set out of S kg of solids at
+          purity p, what is left is (S·p − x)/(S − x) pure. A solution under its
+          minimum purity does not crystallize.
+        enforcement: wall
+        deliberation: ["payload.purity; crystallizesTo.minCrystalPurity, gradeByPurity"]
+      - id: "1.5"
+        text: >-
+          In a mold the crystals take the mold's shape; in any other vessel they
+          set beside it. A crop already there grows.
+        enforcement: wall
+        deliberation: [castInto; crystallizesTo.productAs]
+      - id: "1.6"
+        text: >-
+          While a vessel is still concentrating, its solution stays. Otherwise
+          what is left is spent, becomes its residue, and runs out of a mold
+          over its drain days, or at once.
+        enforcement: wall
+        deliberation: ["crystallizesTo.residue, drainDays; BulkableApi.drip"]

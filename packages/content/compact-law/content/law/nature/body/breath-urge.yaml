@@ -1,0 +1,35 @@
+# The urge can lie — a law of nature, received from the code that implements
+# it (platform lib/respiration: _co2Urge against _holdStoreL, the
+# hyperventilation step and floor). Census:
+# docs/slates/society/principle-census.md § The body.
+title: The Urge to Breathe Can Lie
+instrument: natural
+status: draft
+version: v0
+anchor: "shallow water blackout (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/respiration.md § The urge — a second clock that can lie
+departs:
+  - The urge is a single figure tracking the oxygen store, not carbon dioxide in the blood.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A body feels the urge to breathe, never its oxygen running out. The
+          urge rises over a hold and reaches its full strength as the store
+          the body went under with runs out.
+        enforcement: wall
+        deliberation: [_co2Urge against _holdStoreL; crossings at 0.5 0.75 0.9]
+      - id: "1.2"
+        text: >-
+          A breath taken within 10 seconds of the last adds no oxygen beyond
+          one breath, and starts the next hold's urge 0.2 lower, down to −0.6.
+          So the warning can come after the oxygen is gone.
+        enforcement: wall
+        deliberation: [HYPERVENTILATE_WINDOW_SEC; HYPERVENTILATE_URGE_STEP; HYPERVENTILATE_URGE_FLOOR]

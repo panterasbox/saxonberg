@@ -1,0 +1,55 @@
+# Trap geometry — a law of nature, received from the code that implements it
+# (/system/ground: the fluid body on Deposit, GroundPointMixin; trade-drilling
+# reads it). Census: docs/slates/society/principle-census.md § Water, air and
+# earth.
+title: Trap Geometry
+instrument: natural
+status: draft
+version: v0
+anchor: "Structural trap (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/drilling.md § The trap, and why the crest matters
+    - docs/subsystems/drilling.md § Charge
+    - docs/subsystems/drilling.md § The structural read, and the bracket that may not leak
+departs:
+  - Every trap is one fold — a crest, an axis and an elliptical footprint; there are no fault or stratigraphic traps.
+  - The fluid fills the whole closure or nothing; there is no gas cap or water leg below the fluid.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A fluid body lies in a fold: a crest, an axis, two half-extents a
+          and b, and the closure under the crest. The fluid's top at a point
+          is crest − closure·r, where r is 0 at the crest and 1 at the rim,
+          and its spill point is crest − closure everywhere. So the depth of
+          fluid under a point is closure·(1 − r): all of it over the crest,
+          none at the rim.
+        enforcement: wall
+        deliberation: [the derived leg — no authored top or base]
+      - id: "1.2"
+        text: >-
+          A body's capacity is a third of its bounding prism times its pore
+          fraction: (π·a·b/3)·closure·porosity, unless its row states a
+          capacity.
+        enforcement: wall
+        deliberation: ["∫(1 − r) dA over an ellipse — capacityL pins it"]
+      - id: "1.3"
+        text: >-
+          Whether a trap holds fluid is fixed by the ground's seed and never
+          drawn. No reading, instrument or skill reveals it; only a bore that
+          reaches the fluid does.
+        enforcement: wall
+        deliberation: [isCharged — pin over lean over Seeded.unit; no field of StructureReading reads charge]
+      - id: "1.4"
+        text: >-
+          A structural reading's error is a fraction of the reading, wider
+          with depth, and the quoted range always contains the truth: the
+          reading is R = T/(1 − u·f), |u| ≤ 1, f ≤ 0.5, quoted ± f·R.
+        enforcement: wall
+        deliberation: [DEPTH_FRACTION untrained 0.5 … expert 0.04]

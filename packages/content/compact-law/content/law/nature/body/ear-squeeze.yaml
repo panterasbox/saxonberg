@@ -1,0 +1,40 @@
+# Ear squeeze — a law of nature, received from the code that implements it
+# (platform lib/respiration: _pressureDebtM, EARS_CLEAR_MPS, SQUEEZE_AT_M;
+# the squeeze and burst-eardrum conditions). Census:
+# docs/slates/society/principle-census.md § The body.
+title: Ear Squeeze
+instrument: natural
+status: draft
+version: v0
+anchor: "barotrauma (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/respiration.md § The ears
+departs:
+  - The ears clear on their own at a fixed rate; there is no act of equalizing.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Going down builds uncleared pressure in the ears by the meters
+          descended, less the share a diver's skill clears on the way:
+          untrained a quarter, novice half, competent three quarters,
+          proficient nine tenths, expert all.
+        enforcement: wall
+        deliberation: [_pressureDebtM by diving band]
+      - id: "1.2"
+        text: >-
+          Not going down, the ears clear 0.5 meters a second. Going up clears
+          the meters climbed. A body out cold or drowning clears nothing.
+        enforcement: wall
+        deliberation: [EARS_CLEAR_MPS]
+      - id: "1.3"
+        text: >-
+          At 3 meters uncleared the ears are squeezed. At 6 an eardrum bursts.
+        enforcement: wall
+        deliberation: [SQUEEZE_AT_M; squeeze; burst-eardrum]

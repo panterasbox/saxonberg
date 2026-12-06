@@ -1,0 +1,68 @@
+# Latent heat — a law of nature, received from the code that implements it
+# (platform lib/thermal: MeltableMixin, ThermalMixin.reconcilePhase and
+# reconcileBulkPhase — the melt, freeze and boil plateaus). Cites Newton's law
+# of cooling for the drift that drives it. Census:
+# docs/slates/society/principle-census.md § Heat ("Latent-heat plateau").
+title: Latent Heat
+instrument: natural
+status: draft
+version: v0
+anchor: "latent heat (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/thermal.md § Phase change, § Phase change both ways, § The bath, and the boil
+departs:
+  - A melting solid banks its heat at each look, not continuously over the gap.
+  - A puddle on a cold room's own floor does not refreeze.
+  - Steam does not scald and builds no pressure.
+  - A material with no latent heat figure changes phase at once.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A solid warmed to its melting point holds at that temperature while
+          it takes in m·L of heat (m its mass, L its latent heat of fusion),
+          and then melts. The melt goes to the vessel holding it, else a pot
+          beside it, else the nearest floor.
+        enforcement: wall
+        cites: [nature/newton-cooling/1.1]
+        deliberation: [reconcileMelt — the plateau and the accumulator]
+      - id: "1.2"
+        text: >-
+          A liquid cooled to its melting point holds there while it gives up
+          m·L, and then sets as its material's cast. Heat given up on the
+          plateau is counted by time: C·(mp − Tₐ)·ln((mp − Tₐ)/(T − Tₐ)).
+        enforcement: wall
+        deliberation: [reconcileBulkPhase freeze arm; BulkPayload.latentRemovedJ]
+      - id: "1.3"
+        text: >-
+          A liquid heated to its boiling point holds there while the heat above
+          it turns liquid to vapor at its latent heat of vaporization. The
+          vapor goes into the chamber or room's air; water vapor there is
+          humidity.
+        enforcement: wall
+        deliberation: [reconcileBulkPhase boil arm; BiomeApi.vent]
+      - id: "1.4"
+        text: >-
+          A fire under a boiling vessel boils off liquid at the power it
+          delivers: (T_fire − bp)·C/τ, over the seconds the vessel spent at
+          the boil.
+        enforcement: wall
+        deliberation: [Burner.deliveredPowerW; Piecewise.secondsAtOrAbove]
+      - id: "1.5"
+        text: >-
+          Boiling takes only the solvent. What is dissolved stays, and the
+          liquid left grows stronger.
+        enforcement: wall
+        deliberation: [the boil scales dissolvedSolidsKgPerL by before ÷ after]
+      - id: "1.6"
+        text: >-
+          A material marked as ruined by freezing does not set. It stays
+          liquid at its melting point and is spoiled.
+        enforcement: wall
+        deliberation: [Material.ruinedByFreezing (blood)]

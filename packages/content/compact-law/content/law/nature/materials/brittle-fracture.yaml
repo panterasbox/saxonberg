@@ -1,0 +1,81 @@
+# Brittle fracture — a law of nature, received from the code that implements it
+# (platform IntegrityMixin.sufferImpact, impactStrengthJ, the flaw record;
+# Integrity.ringBy). Census: docs/slates/society/principle-census.md
+# § Materials and making (brittle bodies break by cause).
+title: Brittle Fracture
+instrument: natural
+status: draft
+version: v0
+anchor: "Fracture mechanics (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/materials-response.md § Brittle bodies break by a cause
+departs:
+  - Strength grows with the square of volume against a reference volume, standing in for wall thickness.
+  - Only bodies of a brittle material break; any other body dents and never shatters.
+articles:
+  - id: "1"
+    title: What breaks a thing
+    provisions:
+      - id: "1.1"
+        text: >-
+          A brittle thing breaks only by a cause: a drop, a throw or a blow.
+          Handling, putting down and carrying never break it.
+        enforcement: wall
+        deliberation: [IntegrityMixin.sufferImpact — callers drop, throw, blow]
+      - id: "1.2"
+        text: >-
+          A dropped thing takes E = m·g·h.
+        enforcement: wall
+        deliberation: [impact.dropHeightM]
+      - id: "1.3"
+        text: >-
+          A thing's strength is toughness × V × (V / V_ref) × the fracture
+          share, where V = m/ρ, times its soundness. A thicker wall is
+          disproportionately stronger.
+        enforcement: wall
+        deliberation: [impactStrengthJ; impact.referenceVolumeM3; impact.fractureShare; DurableMixin.getCondition]
+      - id: "1.4"
+        text: >-
+          The energy delivered is scaled by min(1, floor hardness ÷ body
+          hardness): soft ground takes the blow, hard stone gives it back.
+        enforcement: wall
+        deliberation: [sufferImpact — the floor's say]
+      - id: "1.5"
+        text: >-
+          Below half its strength nothing happens. Below its strength it
+          cracks. Past its strength it breaks into its material's broken form
+          at its own mass, and what it held falls to the floor.
+        enforcement: wall
+        deliberation: [sufferImpact; Material.brokenTemplate]
+  - id: "2"
+    title: Flaws
+    provisions:
+      - id: "2.1"
+        text: >-
+          Damage is recorded as flaws, seen or hidden. Integrity is
+          max(0.1, 1 − Σ penalty): a crack ½, a dunt 0.3, a check 0.15, a
+          riveted flaw half its penalty.
+        enforcement: wall
+        deliberation: [IntegrityMixin.getIntegrity; flaws]
+      - id: "2.2"
+        text: >-
+          A fault in the making caps a thing's grade and never lowers it
+          further: a misrun at poor, shrinkage at fair.
+        enforcement: wall
+        deliberation: [gradeAfterFaults]
+      - id: "2.3"
+        text: >-
+          An unmended crack through a wall leaks. A glaze stops the pores, not
+          the crack.
+        enforcement: wall
+        deliberation: [Flawed.flawLeakLPerHour; Bulkable.leakLPerHour]
+      - id: "2.4"
+        text: >-
+          Struck, a sound hard thing rings clear, a soft one sounds dead, and a
+          flawed one buzzes. A hidden flaw can be heard.
+        enforcement: wall
+        deliberation: [Integrity.ringBy; impact.ringsAboveHardness]

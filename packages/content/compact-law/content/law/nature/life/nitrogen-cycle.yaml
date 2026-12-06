@@ -1,0 +1,52 @@
+# The nitrogen cycle — a law of nature, received from the code that implements
+# it (platform lib/husbandry/Soil: fixNitrogen, the leaching leg, the
+# mineralization step; trade-farming Field.fixLegumeNitrogen and
+# cycleGrazedNitrogen). Census: docs/slates/society/principle-census.md § Life.
+title: The Nitrogen Cycle
+instrument: natural
+status: draft
+version: v0
+anchor: "nitrogen cycle (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/soil.md § The four reserves, § The two honest openings
+    - docs/subsystems/soil.md § The sward, and the land uses nobody declares (D7)
+departs:
+  - Ground holds nitrogen as one reserve; nitrate, ammonium and the microbes between them are not told apart.
+  - Nitrogen leached out of the ground leaves the world; it does not yet reach a river or a well.
+  - A field's legume share is authored and does not change with grazing.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Nitrogen enters ground from the air only through legumes, in
+          proportion to the legume share of the sward and the time passed.
+          Every other gain of nitrogen comes out of organic matter.
+        enforcement: wall
+        deliberation: [Soil.fixNitrogen; Field.fixLegumeNitrogen — legumeFraction × N_FIXED_PER_GAME_DAY × days]
+      - id: "1.2"
+        text: >-
+          Organic matter turns into nitrogen slowly, a fixed share of what
+          remains each day. Organic matter falls by what it releases.
+        enforcement: wall
+        deliberation: [Soil.integrateNutrientCycle — MINERALIZATION_PER_GAME_DAY]
+      - id: "1.3"
+        text: >-
+          Rain carries nitrogen out past the roots: each rain removes nitrogen
+          × millimeters fallen × the soil's leaching rate, which depends on
+          its texture.
+        enforcement: wall
+        deliberation: [Soil rain credit — the leaching leg; soilLeachRate]
+      - id: "1.4"
+        text: >-
+          Plants take nitrogen up as they grow, and a harvest carries it off
+          the ground. What an animal eats standing on a field goes back onto
+          that field as organic matter.
+        enforcement: wall
+        cites: [kjeldahl-factor/1.2]
+        deliberation: [Field.cycleGrazedNitrogen — MANURE_OM_PER_KG_EATEN]

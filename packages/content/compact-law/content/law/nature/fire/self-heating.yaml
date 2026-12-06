@@ -1,0 +1,41 @@
+# Self-heating heaps — a law of nature, received from the code that implements
+# it (platform lib/thermal/SelfHeating: SelfHeatingMixin, promoted from
+# trade-farming's hay rick; the oily rag in the paint trade). Census:
+# docs/slates/society/principle-census.md § Fire.
+title: Self-Heating Heaps
+instrument: natural
+status: draft
+version: v0
+anchor: "spontaneous combustion (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/fire.md § Self-heating (paint build, 2026-10-31)
+    - docs/subsystems/painting.md § 6. The hazards
+departs:
+  - Hay is not combustible here; a hot hay rick smokes and never catches.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A heap heats from within by its own source and loses heat by its own
+          loss.
+        enforcement: wall
+        deliberation: [SelfHeatingMixin — heat and loss are the host's hooks]
+      - id: "1.2"
+        text: >-
+          A combustible heap whose core passes its ignition point ignites, and
+          the fire spreads from it.
+        enforcement: wall
+        cites: [ignition-energy-balance/1.1, fire-spread/1.1]
+        deliberation: [SelfHeatingMixin; the fire driver]
+      - id: "1.3"
+        text: >-
+          A rag heats from the oil on it. A heap of oily rags catches; one
+          spread rag does not, and a wet one does not heat.
+        enforcement: wall
+        deliberation: [painting.md § 6. The hazards — oily rags]

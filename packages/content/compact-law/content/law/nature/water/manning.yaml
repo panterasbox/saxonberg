@@ -1,0 +1,48 @@
+# Manning's normal depth — a law of nature, received from the code that
+# implements it (water pack WatercourseCatalogue.riverStateAt, MANNING_N,
+# RiverLine). Census: docs/slates/society/principle-census.md
+# § Water, air and earth.
+title: Manning's Normal Depth
+instrument: natural
+status: draft
+version: v0
+anchor: "Manning formula (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - "docs/subsystems/river.md § The line"
+departs:
+  - "The channel is wide and flat: the hydraulic radius is taken as the depth."
+  - "A pool is 1.3 times the normal depth; no river runs faster than 6 m/s."
+  - "Roughness is one figure per kind of bed."
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A stretch's depth is the depth at which its flow runs steadily down
+          its gradient: d = (Q·n / (w·√S))^(3/5), from v = (1/n)·d^(2/3)·S^(1/2)
+          and Q = w·d·v, where n is the bed's roughness, w the width and S the
+          gradient.
+        enforcement: wall
+        deliberation: ["riverStateAt — normal depth", "MANNING_N by bed"]
+      - id: "1.2"
+        text: >-
+          The current is the flow over the cross-section: v = Q/(w·d). A pool is
+          deep and slow and a riffle shallow and fast, from the same water.
+        enforcement: wall
+        deliberation: ["riverStateAt — currentMps, capped at MAX_CURRENT_MPS"]
+      - id: "1.3"
+        text: >-
+          Toward a bank the water is slower and shallower, by the bank's kind.
+        enforcement: wall
+        deliberation: ["bank currentFraction and depth fraction"]
+      - id: "1.4"
+        text: >-
+          Below the tide's reach a river is the sea's: its depth is the deeper
+          of its charted bed and its normal depth, with the tide's level on top.
+        enforcement: wall
+        deliberation: ["river.md — harbors P10", "barWaterAt"]

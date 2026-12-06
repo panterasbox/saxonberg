@@ -1,0 +1,59 @@
+# The tap feedback law — a law of nature, received from the code that
+# implements it (platform lib/husbandry/Producing: reconcileProduction's three
+# behaviours, glandFactor, tapWindow). Census:
+# docs/slates/society/principle-census.md § Life.
+title: The Tap Feedback Law
+instrument: natural
+status: draft
+version: v0
+anchor: "lactation — feedback inhibitor of lactation (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/taps.md § The feedback law, § The vocabulary
+    - docs/subsystems/ranching.md § The feedback law — and two of the three rows changed
+departs:
+  - A season's window is sampled when the tap is read, so a jump across a season boundary is billed at the boundary's answer.
+  - Milk fills in a line to one window's worth; residual milk does not suppress synthesis before the window closes.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A tap fills at its rate per game day × the animal's production factor
+          × the gland's function (full 1, impaired ½, failing or lost 0), and
+          only while its window is open.
+        enforcement: wall
+        cites: [energy-partitioning/1.4]
+        deliberation: [Producing reconcile — perGameDay × days × factor × open; glandFactor]
+      - id: "1.2"
+        text: >-
+          Milk: what stands is at most one window's worth, and a take empties
+          her. Left untaken longer than the window, she dries off for that
+          lactation.
+        enforcement: wall
+        deliberation: [behaviour expire — ceiling = perGameDay × windowDays; driedOff]
+      - id: "1.3"
+        text: >-
+          Eggs: they gather to a full clutch and no more. A full clutch left
+          longer than the brooding time makes the hen brood and stop laying;
+          taking it lets her start again.
+        enforcement: wall
+        deliberation: [behaviour accrue — fullSince, broodAfterDays, brooding]
+      - id: "1.4"
+        text: >-
+          Wool, honey, sap and gum: taking does not change the rate. Growth
+          past the cap is lost, and the worst condition of the year is
+          recorded and carried to the take's grade.
+        enforcement: wall
+        deliberation: [behaviour continuous — capUnits; TapState.worst]
+      - id: "1.5"
+        text: >-
+          A closing window stops the filling and takes nothing away: what
+          stands stays takeable. A window term the world does not model reads
+          as open.
+        enforcement: wall
+        deliberation: [taps.md § TapWindowSpec — the tri-state rule]

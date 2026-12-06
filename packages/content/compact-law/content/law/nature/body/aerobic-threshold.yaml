@@ -1,0 +1,56 @@
+# The aerobic threshold — a law of nature, received from the code that
+# implements it (platform lib/exertion/Exerting.ts: exert step 1, canExert,
+# canSustainPace; the one exert({durationS, powerW}) event). Census:
+# docs/slates/society/principle-census.md § The body.
+title: The Aerobic Threshold
+instrument: natural
+status: draft
+version: v0
+anchor: "aerobic threshold (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/exertion.md § The event
+    - docs/subsystems/exertion.md § Soft limits — what a spent body can still do
+    - docs/subsystems/exertion.md § Reach — the reads
+departs:
+  - What a body can sustain grows with one conditioning stock (wind), not with heart, lungs and muscle fiber separately.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          All work is metabolic power over time: an act costs its watts × its
+          seconds, in joules, and the body decides what that means.
+        enforcement: wall
+        deliberation: ["ExertingMixin.exert({durationS, powerW}) — three chokepoints"]
+      - id: "1.2"
+        text: >-
+          Only power above what the body can sustain costs endurance:
+          max(0, power − sustainable) × seconds / joules per point. Work
+          within it, such as a walk, is free.
+        enforcement: wall
+        deliberation: [exert step 1]
+      - id: "1.3"
+        text: >-
+          What a body can sustain rises with its conditioning:
+          sustainable = base × (1 + gain × wind).
+        enforcement: wall
+        deliberation: [exertion.baseSustainableW; body.windSustainGain]
+      - id: "1.4"
+        text: >-
+          A pace faster than a walk breaks to a walk when the body can neither
+          sustain its power nor afford it from endurance, or when a wound
+          has cost it full use of its legs.
+        enforcement: wall
+        deliberation: [canSustainPace — pace-broken note]
+      - id: "1.5"
+        text: >-
+          Work never takes a body below the spent line. A step that would
+          leave it there is refused, and a long act that divides takes only
+          the share the body can finish.
+        enforcement: wall
+        deliberation: ["exertion.exhaustionFloorPct; canExert; issue #144"]

@@ -1,0 +1,49 @@
+# Degree-day snowmelt and the lapse rate — a law of nature, received from the
+# code that implements it (platform WeatherApi.snowCoverAt — the one snow
+# function a floor and a catchment both read; the lapse term in
+# WeatherApi.temperatureAt). Census: docs/slates/society/principle-census.md
+# § Water, air and earth.
+title: Snow and Snowmelt
+instrument: natural
+status: draft
+version: v0
+anchor: "degree-day model; lapse rate (Wikidata ids to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - "docs/subsystems/watershed.md § Snowpack, and why altitude is the mechanism"
+    - "docs/subsystems/weather.md § The climate — snow on the ground"
+departs:
+  - "Snow melts by air temperature above freezing alone; sun, rain and wind are not counted."
+  - "Melt is released where it lies; it is not carried downstream to the reaches below."
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Snow that falls lies and gathers. Above freezing it melts at
+          k·(T − T_freeze) of water a day, where k is the melt factor.
+        enforcement: wall
+        deliberation: ["WeatherApi.snowCoverAt — water.snow.meltMmPerKPerDay"]
+      - id: "1.2"
+        text: >-
+          The snow lying on the ground and the snow in a river's catchment are
+          one snowpack, and what melts from it feeds the river.
+        enforcement: wall
+        deliberation: ["FloorMixin.getSnowDepthM and the catchment snowpack both read snowCoverAt"]
+      - id: "1.3"
+        text: >-
+          The air cools with height at the lapse rate, so high ground banks
+          snow that low ground receives as rain.
+        enforcement: wall
+        deliberation: ["water.snow.lapseRateKPerKm — the lapse term of the climate expression"]
+        cites: [climate/1.2]
+      - id: "1.4"
+        text: >-
+          A snowpack that has not melted out within the longest look back is
+          perennial, held at a set depth.
+        enforcement: wall
+        deliberation: ["walk back to the last melt-out (180, 360, 720 days); climate.snow.perennialMaxMm"]

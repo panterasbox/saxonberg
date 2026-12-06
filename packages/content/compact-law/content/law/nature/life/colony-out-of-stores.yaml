@@ -1,0 +1,32 @@
+# Out of stores, the weather picks the end — a law of nature, received from the
+# code that implements it (trade-apiculture lib/Colony). Census:
+# docs/slates/society/principle-census.md § Life.
+title: Out of Stores, the Weather Picks the End
+instrument: natural
+status: draft
+version: v0
+anchor: "absconding (honey bee) (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/apiculture.md § Out of stores has two endings, and the weather picks
+departs:
+  - The two endings come after a fixed count of days, not a gradual decline.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A colony out of honey in flying weather (283 K or warmer) leaves its
+          hive after 3 days. Nothing dies; the hive is empty.
+        enforcement: wall
+        deliberation: [Colony — abscondDays 3]
+      - id: "1.2"
+        text: >-
+          A colony out of honey in cold weather (below 283 K) starves after 5
+          days and is dead.
+        enforcement: wall
+        deliberation: [Colony — starveDays 5; lifecycleState dead]

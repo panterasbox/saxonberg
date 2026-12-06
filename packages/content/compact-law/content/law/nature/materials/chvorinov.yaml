@@ -1,0 +1,60 @@
+# Chvorinov's rule — a law of nature, received from the code that implements
+# it (platform lib/mould MouldMixin.receivedPour and the set; the misrun and
+# shrinkage flaws). Census: docs/slates/society/principle-census.md
+# § Materials and making.
+title: Chvorinov's Rule
+instrument: natural
+status: draft
+version: v0
+anchor: "Chvorinov's rule (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/mould.md § The pour fails by Chvorinov's rule, § The envelope
+departs:
+  - Rather than a freezing time, the rule sets the superheat a pour needs to fill the mold.
+  - A shape is read as a cube, or as a prism when it states a length.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Metal poured into a closed mold misruns if its heat above melting is
+          less than k × chill ÷ modulus. The modulus is the cast's volume over
+          its surface, in centimeters; the chill is the mold's effusivity
+          √(kρc) over sand's.
+        enforcement: wall
+        deliberation: [MouldMixin.receivedPour; mould.misrunKcm; mould.sandEffusivity]
+      - id: "1.2"
+        text: >-
+          A pour that runs short of the cavity misruns. A misrun carries a
+          visible flaw and is graded poor.
+        enforcement: wall
+        deliberation: [the misrun flaw]
+        cites: [brittle-fracture/2.2]
+      - id: "1.3"
+        text: >-
+          A closed mold without a riser leaves the cast porous where it froze
+          last: a shrinkage flaw, one grade down.
+        enforcement: wall
+        deliberation: [the shrinkage flaw; carve riser]
+      - id: "1.4"
+        text: >-
+          An open mold is its own riser and is judged on neither.
+        enforcement: wall
+        deliberation: [closedCavity]
+      - id: "1.5"
+        text: >-
+          A pour above boiling into a mold wetter than 0.3
+          blows: the cast carries a blowhole and the pourer is burned.
+        enforcement: wall
+        deliberation: [afterPouredInBy inflicts heat through ConditionApi]
+      - id: "1.6"
+        text: >-
+          How fast a mold draws heat decides what some metals set as: cast
+          iron sets white in an iron mold and gray in sand.
+        enforcement: wall
+        deliberation: [Material.chillsTo by the mold's thermal conductivity]

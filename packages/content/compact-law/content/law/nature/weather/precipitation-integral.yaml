@@ -1,0 +1,59 @@
+# The exact precipitation integral — one of the game's own rules, received
+# from the code that implements it (platform WeatherApi.precipitationBetween,
+# PRECIPITATION_RATES_MM_PER_HOUR, WeatherSegment.phase). Census:
+# docs/slates/society/principle-census.md § Water, air and earth.
+title: The Exact Precipitation Integral
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - "docs/subsystems/watershed.md § The precipitation integral (W1)"
+    - "docs/subsystems/weather.md § The climate — precipitation phase and amount"
+articles:
+  - id: "1"
+    title: The rule
+    provisions:
+      - id: "1.1"
+        text: >-
+          The rain and snow that fall on a place between two moments is the sum,
+          over each weather segment in between, of that segment's rate times the
+          time it overlaps the window. It is exact: the same window gives the
+          same answer every time, and a window split anywhere sums to the whole.
+        enforcement: wall
+        deliberation: ["WeatherApi.precipitationBetween(t0, t1, locality)"]
+      - id: "1.2"
+        text: >-
+          The sum has two parts: water that reached the ground as rain, and the
+          water in snow, which lies where it fell until it melts.
+        enforcement: wall
+        deliberation: ["liquid / frozen"]
+        cites: [degree-day-snowmelt/1.1]
+      - id: "1.3"
+        text: >-
+          How much falls is set by the kind of weather, never by whether it is
+          rain or snow: a storm rains harder than a shower.
+        enforcement: wall
+        deliberation: ["PRECIPITATION_RATES_MM_PER_HOUR keyed on weather type — water.rate.rain, water.rate.storm, water.rate.snow"]
+      - id: "1.4"
+        text: >-
+          A segment falls as snow when the temperature at its midpoint is at or
+          below the snow threshold, and as rain above it. The same storm rains
+          in a warm valley and snows on a peak.
+        enforcement: wall
+        deliberation: ["WeatherSegment.phase — climate.snowThresholdK"]
+      - id: "1.5"
+        text: >-
+          A locality's precipitation intensity multiplies what falls on it.
+          Unstated, it is 1 up to 55° of latitude and falls to 0.4 at 80°.
+        enforcement: wall
+        deliberation: ["Locality._precipitationIntensity"]
+      - id: "1.6"
+        text: >-
+          One reckoning covers at most the last thirty days. A longer absence
+          counts its most recent thirty.
+        enforcement: wall
+        deliberation: ["WEATHER_DEFAULTS.PRECIPITATION_MAX_SEGMENTS (120 six-hour segments)"]

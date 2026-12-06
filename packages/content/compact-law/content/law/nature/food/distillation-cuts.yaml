@@ -1,0 +1,74 @@
+# Distillation cuts by volume drawn — a law of nature, received from the code
+# that implements it (platform lib/fractionation/: FractionatingMixin,
+# FractionSchedule; BulkPayload.dissolvedToxins; the fraction-schedule rows in
+# trade-distilling and trade-fuel). Census:
+# docs/slates/society/principle-census.md § Food, rot and decay.
+title: Distillation Cuts by Volume Drawn
+instrument: natural
+status: draft
+version: v0
+anchor: "fractional distillation (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/fractionation.md § The one idea, § The state machine, § The three policy seams, § The charge's grade moves the boundaries, § The harm, § separation
+departs:
+  - A run advances only by the liters drawn, not by time or by the still's temperature curve.
+  - Fraction boundaries are fixed shares of the charge, moved only by the charge's grade.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A charged still yields its fractions in a fixed order as it is
+          drawn. Liters drawn are the only measure of the run; a still nobody
+          draws from makes no progress.
+        enforcement: wall
+        deliberation: [debitBulk advances drawnL]
+      - id: "1.2"
+        text: >-
+          A run starts only when the still reaches its schedule's heat. A cold
+          charge pours back out as what it is.
+        enforcement: wall
+        deliberation: [requiresHeatK; the charged state]
+      - id: "1.3"
+        text: >-
+          A fraction does not come over until the still reaches that
+          fraction's own heat.
+        enforcement: wall
+        deliberation: [getBulkAvailable clamps at FractionSpec.requiresHeatK]
+      - id: "1.4"
+        text: >-
+          The still never yields its residue. When the last fraction is drawn,
+          what remains is the residue material.
+        enforcement: wall
+        deliberation: [the residue floor; the spent state]
+      - id: "1.5"
+        text: >-
+          A draw that spans a boundary is a blend of both fractions by volume:
+          its dose weighted by volume, its grade the worst band in it.
+        enforcement: wall
+        deliberation: [getBulkPayloadForDraw(affordance, litres)]
+      - id: "1.6"
+        text: >-
+          Each grade band below masterful grows the toxic head by the
+          schedule's stretch and moves every boundary but the last by the same
+          amount.
+        enforcement: wall
+        deliberation: [gradeStretch]
+      - id: "1.7"
+        text: >-
+          A dissolved toxin is carried per liter and blends by volume, so the
+          dose scales with the liters drunk.
+        enforcement: wall
+        deliberation: [BulkPayload.dissolvedToxins; routeIntake — amount × litres]
+      - id: "1.8"
+        text: >-
+          Cuts are grades of one substance. Fractions are different
+          substances, and a still drawing fractions yields one at a time: a
+          draw stops at the boundary.
+        enforcement: wall
+        deliberation: ["separation: cuts | fractions; the clamp at the boundary"]

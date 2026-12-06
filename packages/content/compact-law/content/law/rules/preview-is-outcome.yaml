@@ -1,0 +1,29 @@
+# The preview is the outcome — one of the game's own rules, received from the
+# code that implements it (the deterministic resolution path). No gate checks
+# preview parity; it holds by construction and convention. Census:
+# docs/slates/society/principle-census.md § The game's own rules (The preview
+# is the outcome).
+title: The Preview Is the Outcome
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/measurement.md § Tier A, A10
+    - docs/lenses/63-feedback.md § A10 is feedback honesty at the top tier
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          An outcome is what the world's rules compute and nothing else: no
+          hidden adjustment, no near miss, no mercy, no thumb on the scale. A
+          reading of what an act will do may be imprecise, as far as the
+          reader's competence allows; it is never wrong on purpose.
+        enforcement: norm
+        cites: [uncertainty/1.1]
+        deliberation: [measurement.md A10 — analyze-preview parity; the deterministic resolution path]

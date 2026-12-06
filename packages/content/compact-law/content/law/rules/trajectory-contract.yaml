@@ -1,0 +1,43 @@
+# The trajectory contract — one of the game's own rules, received from the code
+# that implements it (lib/Trajectory.ts: Piecewise, TrajectoryLog; the
+# publishers ThermalMixin and AtmosphericMixin; their dependents Freshness,
+# Contaminable, Maturing, ThermalDose; lint:reconcile-chains). Census:
+# docs/slates/society/principle-census.md § The game's own rules (Trajectory
+# contract).
+title: The Trajectory Contract
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/uncertainty.md § The second abstraction law
+    - docs/subsystems/thermal.md § The trajectory contract
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Whatever changes at a rate set by something else's temperature is
+          worked out over the whole path that temperature took since it was
+          last read, not from its value now. A fridge that lost power for a
+          week and came back cold spoils its food by the week it was warm.
+        enforcement: wall
+        deliberation: [Piecewise.integrate; dependents ask their publisher for the curve from their own stamp]
+      - id: "1.2"
+        text: >-
+          A temperature others depend on keeps a short history of where it was
+          heading and how fast, from which its path over any recent span can be
+          rebuilt. A restart loses that history and starts it flat.
+        enforcement: wall
+        deliberation: ["TrajectoryLog — a bounded ring of (atS, value, target, tau); runtime state"]
+      - id: "1.3"
+        text: >-
+          A gauge may read its driver once and apply it to the whole span only
+          when the driver changes much faster than the gauge does, and it says
+          so.
+        enforcement: norm
+        deliberation: ["lint:reconcile-chains — a reconcile that samples without a trajectory or a @samples marker fails"]

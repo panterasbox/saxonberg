@@ -1,0 +1,41 @@
+# Work makes heat — a law of nature, received from the code that implements
+# it (platform lib/exertion/Exerting.ts: exert step 4, depositWorkHeat;
+# ThermalRegulation.absorbHeatLoad). Census:
+# docs/slates/society/principle-census.md § The body.
+title: Work Makes Heat
+instrument: natural
+status: draft
+version: v0
+anchor: "muscle efficiency (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/exertion.md § The event (step 4, Heat)
+    - docs/subsystems/thermal.md
+departs:
+  - Muscle efficiency is one figure for every body and every act.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Of every joule of work a body does, the fraction 1 − η becomes heat
+          in the body, where η is muscle efficiency (a quarter by default).
+        enforcement: wall
+        deliberation: [depositWorkHeat(powerW × durationS × (1 − η)); exertion.efficiency 0.25]
+      - id: "1.2"
+        text: >-
+          A body sheds that heat by sweating while the work goes on, paying for
+          it in hydration. What it wears slows the shedding, and above the
+          wet-bulb ceiling it cannot shed at all. Only what is not shed
+          raises its temperature.
+        enforcement: wall
+        deliberation: ["ThermalRegulation.absorbHeatLoad(joules, durationS); HEAT_SHED_W"]
+      - id: "1.3"
+        text: >-
+          Cold air does not stop the sweating that work causes.
+        enforcement: wall
+        deliberation: [the load sheds through the cold branch too]

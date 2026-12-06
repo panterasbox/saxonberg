@@ -1,0 +1,47 @@
+# Clouds presage fronts — a law of nature, received from the code that
+# implements it (platform WeatherLogic cloudFormFor / computeSkyRead,
+# WeatherApi.skyReadFor, CLOUD_FORM_BY_TYPE). Census:
+# docs/slates/society/principle-census.md § Water, air and earth.
+title: Clouds Presage Fronts
+instrument: natural
+status: draft
+version: v0
+anchor: "weather lore (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - "docs/subsystems/weather.md § Cloud forms — a derived read + an honest forecast tell"
+departs:
+  - "A cloud's form follows from the kind of weather; clouds are not simulated."
+  - "High cloud always comes before a front; real skies do not always warn."
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          The form of the clouds follows from the kind of weather.
+        enforcement: wall
+        deliberation: ["CLOUD_FORM_BY_TYPE"]
+      - id: "1.2"
+        text: >-
+          When the sky is fair and rain or a storm comes within the next few
+          six-hour weather segments, high cloud appears
+          first: cirrus over a clear sky, cirrostratus over an overcast one.
+        enforcement: wall
+        deliberation: ["cloudFormFor(current, upcoming) — weather.skyForecastSegments"]
+      - id: "1.3"
+        text: >-
+          Only a sky the weather models gives warning. A place whose weather
+          is set by hand, or that has no sky, shows its usual clouds.
+        enforcement: wall
+        deliberation: ["computeSkyRead — presage only for procgen or climate-leaned"]
+      - id: "1.4"
+        text: >-
+          The form of the clouds changes nothing else: light, wetness and
+          lightning read the weather, not the clouds. A reading of the sky
+          says a front may be coming, never that it will.
+        enforcement: norm
+        deliberation: ["weather.md — presentation only; the barometer honesty caveat"]

@@ -1,0 +1,46 @@
+# Trauma by channel — a law of nature, received from the code that implements
+# it (platform MaterialApi.resolveTrauma, read by ConditionApi.inflict).
+# Census: docs/slates/society/principle-census.md § Materials and making.
+title: Trauma by Channel
+instrument: natural
+status: draft
+version: v0
+anchor: "Wound ballistics (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/materials-response.md § The response function, § The tearing passthrough
+departs:
+  - Tissue answers by material alone; how the tissue is built does not change the wound.
+  - Tearing has no channel of its own yet; it passes straight to an avulsion by its size.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          The force left after a body's coverings decides its wound by channel:
+          an edge lacerates, a point punctures, and a blow fractures a part
+          with bone when it is strong enough, else bruises.
+        enforcement: wall
+        deliberation: [MaterialApi.resolveTrauma]
+      - id: "1.2"
+        text: >-
+          Force below the wound threshold leaves no wound. The blow was turned.
+        enforcement: wall
+        deliberation: [resolveTrauma returns null below the no-wound threshold]
+      - id: "1.3"
+        text: >-
+          The size of a wound and its kind both follow from the force that
+          reached the tissue and the tissue's material. No one authors a
+          wound.
+        enforcement: wall
+        deliberation: [resolveTrauma — severity and type derive here]
+      - id: "1.4"
+        text: >-
+          The preview of a thing's effect shows the band the same blow would
+          really have.
+        enforcement: wall
+        deliberation: [MaterialApi.previewBand; the preview-equals-resolve test]

@@ -1,0 +1,47 @@
+# The hive winter equation — a law of nature, received from the code that
+# implements it (trade-apiculture lib/Colony and thing/Hive: the heat-loss
+# balance over the hive's envelope). Census:
+# docs/slates/society/principle-census.md § Life.
+title: The Hive Winter Equation
+instrument: natural
+status: draft
+version: v0
+anchor: "honey bee winter cluster (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/apiculture.md § The winter equation
+departs:
+  - The cluster heats a fixed share (0.35) of the hive's heat loss, with the entrance's leak folded in.
+  - The cluster holds one of two temperatures.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A cluster holds 308 K while it is brood season (outside 283 K or
+          warmer) and 293 K otherwise.
+        enforcement: wall
+        deliberation: [Colony — clusterK]
+      - id: "1.2"
+        text: >-
+          The power a colony spends is P = U × max(0, cluster − outside) ×
+          0.35, where U is the hive's heat-loss coefficient from its walls.
+        enforcement: wall
+        cites: [newton-cooling/1.2]
+        deliberation: [hive.envelopeCoefficients().uWperK; coupling 0.35]
+      - id: "1.3"
+        text: >-
+          Honey burned = (upkeep per day × strength + P × 86400 ÷ the honey's
+          energy per kg) × days. Nothing about a single hive is authored; a
+          better-walled hive burns less.
+        enforcement: wall
+        deliberation: [Colony — burnKg]
+      - id: "1.4"
+        text: >-
+          A colony's clock runs while its keeper is away.
+        enforcement: wall
+        deliberation: [apiculture.md — no far-past guard]

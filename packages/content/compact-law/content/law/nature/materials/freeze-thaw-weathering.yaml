@@ -1,0 +1,41 @@
+# Freeze–thaw weathering — a law of nature, received from the code that
+# implements it (trade-quarrying Clay.weatheredDays over
+# AtmosphericMixin.freezeThawDaysSince). Census:
+# docs/slates/society/principle-census.md § Materials and making.
+title: Freeze–Thaw Weathering
+instrument: natural
+status: draft
+version: v0
+anchor: "Frost weathering (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/ceramics.md § Clay has a year — weathering by the freeze-thaw count
+departs:
+  - Only clay in a heap weathers; stone and fired ware do not.
+  - Weathering counts whole days on which the air crosses freezing, up to a ceiling, not the depth or length of the frost.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A heap of clay weathers one day for each day its place's air crosses
+          freezing, up to 40 days.
+        enforcement: wall
+        deliberation: [Clay.weatheredDays; freezeThawDaysSince]
+      - id: "1.2"
+        text: >-
+          A place that holds its own air counts no frost days. A heap kept
+          under cover stays raw.
+        enforcement: wall
+        deliberation: [freezeThawDaysSince is 0 where the place holds air]
+      - id: "1.3"
+        text: >-
+          Weathering raises a clay's plasticity and never its risk of cracking.
+          Heaps pooled together weather by mass.
+        enforcement: wall
+        deliberation: [Clay.plasticity; Clay.onMerged]
+        cites: [clay-composition/1.2]

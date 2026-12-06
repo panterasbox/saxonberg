@@ -1,0 +1,42 @@
+# Mine air — a law of nature, received from the code that implements it
+# (trade-mining Working.airAt / settleAir). Census:
+# docs/slates/society/principle-census.md § Water, air and earth.
+title: Mine Air
+instrument: natural
+status: draft
+version: v0
+anchor: "Mine ventilation (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/mining.md § Air — the one lethal hazard
+departs:
+  - Air in a working depends only on how far it is from a place that breathes; there are no fans, doors or air currents.
+  - Spent air is one gas, blackdamp, with no smell.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A working's air is 1 − d/12, where d is the number of steps along
+          the carved ways to the nearest place that breathes — one with a way
+          out of the workings. A working twelve or more steps from one has
+          no air.
+        enforcement: wall
+        deliberation: [Working.airAt — AIR_REACH 12, every exit walked, hidden ones too]
+      - id: "1.2"
+        text: >-
+          Below 0.34 a working's air is blackdamp. Blackdamp has no smell.
+        enforcement: wall
+        cites: [breathable-air/1.1]
+        deliberation: [Working.settleAir — FOUL_BELOW 0.34]
+      - id: "1.3"
+        text: >-
+          A working's air is worked out afresh whenever the workings change
+          shape. A dead end fouls as it is driven and clears the moment it is
+          holed through.
+        enforcement: wall
+        deliberation: [the write-through after a carve and at onCreate]

@@ -1,0 +1,86 @@
+# No spontaneous contamination — a law of nature, received from the code that
+# implements it (platform lib/material/Contaminable.ts: ContaminableMixin; the
+# pathogen Condition rows under /platform/idea/Condition/pathogen/;
+# CraftVessel.wash; ButcherController; lint:pathogens). Census:
+# docs/slates/society/principle-census.md § Food, rot and decay.
+title: No Spontaneous Contamination
+instrument: natural
+status: draft
+version: v0
+anchor: "spontaneous generation (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/spoilage.md § The silent population
+departs:
+  - Butchering is the only source of a pathogen load.
+  - Only food and food equipment can carry a load; a weapon or a general tool cannot.
+articles:
+  - id: "1"
+    title: Where a load comes from
+    provisions:
+      - id: "1.1"
+        text: >-
+          A pathogen is in a thing only when an event put it there. No food
+          becomes contaminated on its own, at any temperature, over any span.
+        enforcement: wall
+        deliberation: [ContaminableMixin — empty until loaded; no seeding path]
+      - id: "1.2"
+        text: >-
+          Butchering spills gut onto the meat, the board and the blade. The
+          less skilled the hand, the larger the spill, and no hand spills
+          nothing.
+        enforcement: wall
+        deliberation: [butcher — one band read of the butchery Discipline; an expert's floor]
+      - id: "1.3"
+        text: >-
+          A load passes onto what a dirty surface touches, onto the tools a
+          working used, through every pour by mass, and into the body that
+          eats it.
+        enforcement: wall
+        deliberation: [transferContaminationTo; both craft paths; both arms of eat]
+  - id: "2"
+    title: Each organism its own
+    provisions:
+      - id: "2.1"
+        text: >-
+          No sense reports a pathogen: no reading, smell, taste, or sight.
+        enforcement: wall
+        deliberation: [Contaminable — the silent population]
+      - id: "2.2"
+        text: >-
+          Each organism grows and dies by its own temperature floor, ceiling,
+          Arrhenius steepness, and water-activity floor.
+        enforcement: wall
+        deliberation: [the pathogen Condition rows]
+      - id: "2.3"
+        text: >-
+          A spore-former keeps its survival fraction through any heat, and its
+          survivors grow again as the food cools past its germination ceiling.
+        enforcement: wall
+        deliberation: [survival fraction; germination ceiling]
+      - id: "2.4"
+        text: >-
+          An organism that infects grows in the eater once its dose is
+          reached. One that intoxicates has already made its toxin, and
+          killing it does not unmake that.
+        enforcement: wall
+        deliberation: ["reach: infect | intoxicate; lint:pathogens"]
+  - id: "3"
+    title: Vessels and washing
+    provisions:
+      - id: "3.1"
+        text: >-
+          A vessel carries a surface load apart from its contents. Filling a
+          contaminated vessel contaminates what goes in, at full strength.
+          Emptying a vessel does not clean it.
+        enforcement: wall
+        deliberation: [__tests__/VesselContamination.test.ts]
+      - id: "3.2"
+        text: >-
+          Washing clears a surface's load outright and never touches the
+          contents.
+        enforcement: wall
+        deliberation: [CraftVessel.wash; wash]

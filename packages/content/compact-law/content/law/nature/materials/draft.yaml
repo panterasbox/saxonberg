@@ -1,0 +1,41 @@
+# Draft — a law of nature, received from the code that implements it (platform
+# HaulableMixin.draftFactor; the draft term in LoadBearingMixin.getBorneBurden;
+# the breakaway and terrain gates in LocomotionApi.canTraverseExit). Census:
+# docs/slates/society/principle-census.md § Materials and making (wheels and
+# draft).
+title: Draft
+instrument: natural
+status: draft
+version: v0
+anchor: "Rolling resistance (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/encumbrance.md § Haulage — the cart (the draft term)
+departs:
+  - Rolling resistance and mechanical advantage are one factor per vehicle, not worked out from wheel, axle and ground.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Pulling a load costs its draft: (the vehicle's mass + its contents'
+          mass) × its draft factor. Wheels make the factor small, a sledge
+          larger, and carrying in arms is 1.
+        enforcement: wall
+        deliberation: [draftLoad = (cartSelfMass + cartEffectiveContents) × draftFactor]
+      - id: "1.2"
+        text: >-
+          While hitched, a body bears the draft as part of its burden, and
+          every consequence of burden follows.
+        enforcement: wall
+        deliberation: [getBorneBurden adds draftLoad via MixinApi.isHauling]
+      - id: "1.3"
+        text: >-
+          A load whose draft is over the hauler's strain ceiling will not
+          budge. A wheeled vehicle goes only where wheels can pass.
+        enforcement: wall
+        deliberation: [LocomotionApi.canTraverseExit — breakaway, terrain]

@@ -1,0 +1,52 @@
+# Voss Decay — a held state leaks, received from the code that implements it
+# (lib/magic/Charge.ts decayFor + standbyDraw + equilibrium; Charged's
+# reconcile with the attention multiplier). Census:
+# docs/slates/society/principle-census.md § Magic — Voss Decay.
+title: Voss Decay
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/arcane-science.md § Voss Decay — why a binding costs
+    - docs/subsystems/magic-items.md § the charge economy
+articles:
+  - id: "1"
+    title: Stored charge leaks
+    provisions:
+      - id: "1.1"
+        text: >-
+          The charge stored in an item leaks away whether or not anyone is
+          near it: S(t) = S₀·e^(−d·t), with d = {magic.charge.decayPerGameSec}
+          per game second.
+        enforcement: wall
+        deliberation:
+          - "Charge.decayFor; Charged reconcile — no far-past guard, no linkdead freeze"
+      - id: "1.2"
+        text: >-
+          Charge made at a steady rate settles where making and leaking
+          balance: S* = inflow / d.
+        enforcement: wall
+        deliberation:
+          - "Charge.equilibrium"
+  - id: "2"
+    title: Holding costs power
+    provisions:
+      - id: "2.1"
+        text: >-
+          An item holding a binding running draws standby power,
+          {magic.charge.standbyWatts}, for as long as it runs, on top of the
+          leak.
+        enforcement: wall
+        deliberation:
+          - "Charge.standbyDraw — while alwaysOn and drawActive"
+      - id: "2.2"
+        text: >-
+          The standby draw scales with how much attention its wearer draws.
+          Covering the face lowers it; nothing lowers it to zero.
+        enforcement: wall
+        deliberation:
+          - "Charged — standbyWatts × attentionOfWearer"

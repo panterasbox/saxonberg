@@ -1,0 +1,49 @@
+# Pressure falls with elevation — a law of nature, received from the code
+# that implements it (platform BiomeLogic's pressure trace,
+# pressureFromElevation; ZoneApi.elevationFor; the Altimeter;
+# BiomeApi.columnHeightOf). Census: docs/slates/society/principle-census.md
+# § Water, air and earth.
+title: Pressure Falls with Elevation
+instrument: natural
+status: draft
+version: v0
+anchor: "barometric formula (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - "docs/subsystems/watershed.md § Elevation (W2)"
+    - "docs/subsystems/biome.md § Pressure has a fourth step"
+departs:
+  - "Pressure falls in a straight line with height (the hydrostatic form at the air's density), not exponentially."
+  - "A place's elevation is its zone's; the floor of a building does not change it."
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Air pressure falls with height: P = P_sea − ρ·g·h, where ρ is the
+          air's density and h the place's elevation.
+        enforcement: wall
+        deliberation: ["pressureFromElevation — source 'elevation'"]
+      - id: "1.2"
+        text: >-
+          A pressure stated for a place, its biome or its zone stands instead.
+          A place at sea level, with no elevation, or in a medium with no
+          density reads the sea-level pressure.
+        enforcement: wall
+        deliberation: ["derives only when the walk reached the root biome (sourcePath === ROOT_BIOME_PATH)"]
+      - id: "1.3"
+        text: >-
+          The weather moves the pressure above or below that figure, so a storm
+          reads low.
+        enforcement: wall
+        deliberation: ["the weather deviation rides on top of whichever base won"]
+      - id: "1.4"
+        text: >-
+          An altimeter reads height from pressure: h = (P_sea − P) / (ρ·g). In
+          a storm it reads high.
+        enforcement: wall
+        deliberation: ["Altimeter", "weather.md § Known quirks — measure altitude is skewed by storms"]

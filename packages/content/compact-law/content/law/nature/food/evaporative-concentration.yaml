@@ -1,0 +1,47 @@
+# Evaporative concentration — a law of nature, received from the code that
+# implements it (platform lib/maturation/Maturing.ts: the evaporative mechanism,
+# reconcileEvaporativeWindow, BRINE_EQUILIBRIUM_RH_PCT; lib/material/Evaporation.ts).
+# Census: docs/slates/society/principle-census.md § Food, rot and decay.
+title: Evaporative Concentration
+instrument: natural
+status: draft
+version: v0
+anchor: "evaporation (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/maturation.md § evaporative — the fourth mechanism (extraction W1)
+    - docs/subsystems/maturation.md § The second evaporative consumer — sap → syrup
+departs:
+  - A solution's equilibrium humidity is one figure per kind, about 75 percent for brine; it does not change as the solution concentrates.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          An evaporating batch loses water and grows smaller as it converts.
+          Finished, it fills its product fraction of its starting volume.
+        enforcement: wall
+        deliberation: [productFraction]
+      - id: "1.2"
+        text: >-
+          Its rate is the evaporation rate of its air, measured against the
+          solution's equilibrium humidity: about 75 percent for brine, 100 for
+          water. Air at or above that humidity takes no water from it.
+        enforcement: wall
+        cites: [equilibrium-moisture/1.2]
+        deliberation: [Evaporation.evaporationFactor(equilibriumRhPct); BRINE_EQUILIBRIUM_RH_PCT]
+      - id: "1.3"
+        text: >-
+          Rain that falls in puts water back, and the batch goes backward.
+          That is a setback, not spoilage.
+        enforcement: wall
+        deliberation: [reconcileEvaporativeWindow — rain through a derived aperture]
+      - id: "1.4"
+        text: >-
+          A batch boiled dry is ruined.
+        enforcement: wall
+        deliberation: [damageSat]

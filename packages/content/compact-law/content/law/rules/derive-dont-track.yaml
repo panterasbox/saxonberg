@@ -1,0 +1,30 @@
+# Derive, don't track — one of the game's own rules, received from the code
+# that implements it (derive-on-read competence bands, TraitPosition,
+# RenownStanding, the standing projections, derive-on-read blame in
+# accountability). Census: docs/slates/society/principle-census.md § The
+# game's own rules (Derive, don't track).
+title: Derive, Don't Track
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/measurement.md § Tier A, A3
+    - docs/subsystems/advancement.md
+    - docs/subsystems/accountability.md
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A character's competence, traits, renown, standing and culpability
+          are worked out from the record each time they are read. None is
+          stored as a stat, and none can be set except by adding to the record
+          it is worked out from.
+        enforcement: wall
+        cites: [constitution/VI.1, standing-act/1.1, append-only-ledgers/1.1]
+        deliberation: [advancement — derive-on-read Competence bands; trait — derive-on-read TraitPosition; accountability — derive-on-read blame]

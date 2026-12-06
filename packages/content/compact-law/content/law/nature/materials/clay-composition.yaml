@@ -1,0 +1,58 @@
+# Clay is a composition — a law of nature, received from the code that
+# implements it (trade-quarrying Clay over CompositionMixin;
+# MaterialApi.dryingCrackRiskOf). Census:
+# docs/slates/society/principle-census.md § Materials and making.
+title: Clay Is a Composition
+instrument: natural
+status: draft
+version: v0
+anchor: "Clay (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/ceramics.md § Clay is a composition, § Tempering is mixing
+departs:
+  - A clay is five constituents by tag (clay mineral, openers, iron, lime, organic); mineral species are not distinguished.
+  - Fired color has three steps by iron alone.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A clay is what it is made of. Every property of a clay is read from
+          the shares of its constituents, and no clay has a property of its own.
+        enforcement: wall
+        deliberation: [Clay reads its effective makeup by material tag]
+      - id: "1.2"
+        text: >-
+          Plasticity is the clay-mineral share, raised by up to 30 % by
+          weathering, at most 1.
+        enforcement: wall
+        deliberation: [Clay.plasticity]
+      - id: "1.3"
+        text: >-
+          A clay's risk of cracking as it dries is 1.6 × clay mineral − 1.2 ×
+          openers (sand, grog, breeze), between 0 and 1.
+        enforcement: wall
+        deliberation: [MaterialApi.dryingCrackRiskOf]
+      - id: "1.4"
+        text: >-
+          A clay fires red at 4 % iron or more, buff at 1.5 % or more, else
+          white.
+        enforcement: wall
+        deliberation: [Clay.firedColor]
+      - id: "1.5"
+        text: >-
+          A clay with less than 5 % iron, lime and organic together and at
+          least 60 % clay mineral stands a furnace's heat.
+        enforcement: wall
+        deliberation: [Clay.refractoriness]
+      - id: "1.6"
+        text: >-
+          Tempering is mixing: clay and sand trodden together become one clay
+          by mass, leaner by the sand that went in.
+        enforcement: wall
+        deliberation: [TemperPit over CompoundingMixin]

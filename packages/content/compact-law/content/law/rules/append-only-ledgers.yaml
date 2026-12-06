@@ -1,0 +1,29 @@
+# Ledgers are append-only — one of the game's own rules, received from the
+# code that implements it (the per-collection write paths of bank_ledger,
+# chronicles, transcripts, authoring_events, accountability_events,
+# renown_events, participation_events). The polity's own record is
+# Constitution Article VI; this law is the same rule for every ledger the
+# platform keeps. Census: docs/slates/society/principle-census.md § The
+# game's own rules (Ledgers are append-only).
+title: Ledgers Are Append-Only
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/measurement.md § Tier A, A2
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A ledger's entries are added and never changed or removed. A mistake
+          is corrected by a later entry, never by editing an earlier one. No
+          one can edit their past.
+        enforcement: wall
+        cites: [constitution/VI.2]
+        deliberation: ["per-collection write paths — bank_ledger, chronicles, transcripts, authoring_events, accountability_events, renown_events, participation_events"]

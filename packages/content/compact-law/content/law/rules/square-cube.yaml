@@ -1,0 +1,38 @@
+# Square–cube honesty — one of the game's own rules, received from the gate
+# that implements it (lint:scaling, scripts/check-scaling.ts; the species
+# row's `pays:` list, shown on the dossier). A build-time check, never a
+# runtime refusal. Census: docs/slates/society/principle-census.md § The
+# game's own rules (Square–cube honesty).
+title: Square–Cube Honesty
+instrument: natural
+status: draft
+version: v0
+anchor: "square–cube law (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/lint-family.md § lint:scaling
+    - docs/slates/engine/organism-biology-slate.md (D12)
+departs:
+  - Four limits stand in for the whole of scaling, each a single threshold rather than a curve.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Every species with a body is read against four limits: bone, the
+          cube root of its adult mass over its share of bone, at most 150, and
+          no limit in water; diffusion, a body breathing air only through
+          tracheae or skin at most 0.1 kg; flight, a flying body at most 15
+          kg; heat, a warm-blooded body at least 2 g.
+        enforcement: norm
+        deliberation: ["check-scaling.ts — BONE_INDEX_MAX, DIFFUSION_MASS_MAX_KG, FLIGHT_MASS_MAX_KG, HEAT_MASS_MIN_KG"]
+      - id: "1.2"
+        text: >-
+          A species over a limit names what pays for it, such as water or
+          magic, and its dossier shows it. Any creature may be made.
+        enforcement: norm
+        deliberation: ["lint:scaling — ceiling 0 species over a limit with no payer; never a runtime refusal"]

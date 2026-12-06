@@ -1,0 +1,44 @@
+# Thermal shock — a law of nature, received from the code that implements it
+# (platform IntegrityMixin.thermalShockToleranceK / sufferThermalShock, fed by
+# ThermalMixin's step and rate report). Census:
+# docs/slates/society/principle-census.md § Heat ("Thermal shock").
+title: Thermal Shock
+instrument: natural
+status: draft
+version: v0
+anchor: "thermal shock (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/thermal.md § Thermal shock is Integrity's judgment
+    - docs/subsystems/ceramics.md
+departs:
+  - A body's tolerance is one temperature step, from strain over expansion with simple factors, not a stress analysis.
+  - A dunt is hidden unless a glaze shows the craze.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A brittle body stands a temperature step equal to its material's
+          shock strain over its expansion, raised by porosity and grog,
+          lowered by a glaze, and scaled by its conductivity over a fired
+          clay's.
+        enforcement: wall
+        deliberation: [IntegrityMixin.thermalShockToleranceK; impact.shockConductivityRef]
+      - id: "1.2"
+        text: >-
+          Heated or cooled past its tolerance, by a step or by a rate across
+          its wall, a brittle body is dunted. Past twice its tolerance it
+          cracks.
+        enforcement: wall
+        deliberation: [IntegrityMixin.sufferThermalShock]
+      - id: "1.3"
+        text: >-
+          A body that is not brittle, or has no expansion figure, does not
+          suffer thermal shock.
+        enforcement: wall
+        deliberation: [thermalShockToleranceK returns Infinity]

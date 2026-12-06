@@ -1,0 +1,29 @@
+# The weakest-link grade — one of the game's own rules, received from the
+# code that implements it (Grade.deriveAtFixedControl in lib/craft/Grade.ts;
+# the craft-resolve grade). Census:
+# docs/slates/society/principle-census.md § The game's own rules
+# (Weakest-link grade).
+title: The Weakest-Link Grade
+instrument: natural
+status: draft
+version: v0
+anchor: "Liebig's law of the minimum (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/crafting.md § Value-objects & vocabulary (Grade)
+    - docs/subsystems/husbandry.md § Why competence sharpens instruments and never multiplies yield
+departs:
+  - Quality is one ordinal band (poor, fair, fine, exceptional, masterful), not a measured quantity.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A made thing's grade is the lowest grade among its inputs. A making
+          with no graded inputs is fair.
+        enforcement: wall
+        deliberation: ["Grade.deriveAtFixedControl — min across input grades, fair fallback"]

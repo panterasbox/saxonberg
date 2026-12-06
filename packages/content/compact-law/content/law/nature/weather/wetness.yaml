@@ -1,0 +1,69 @@
+# Wetness from absorption capacity — a law of nature, received from the code
+# that implements it (platform lib/wetness/Wet.ts: WetMixin, takeRain,
+# dryingHours, soakUp; Attired.exposeToRain; the water place's immersion).
+# Census: docs/slates/society/principle-census.md § Water, air and earth.
+title: Wetness
+instrument: natural
+status: draft
+version: v0
+anchor: "water absorption, ASTM D570 (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - "docs/subsystems/weather.md § Wetness — the cross-cutting gauge"
+    - "docs/subsystems/underwater.md § The medium (wet)"
+departs:
+  - "Wetness is one saturation figure from 0 to 1 per object, not a map of where it is wet."
+  - "Evaporation sheds a fixed mass of water per hour in reference air; the air scales it by humidity deficit, wind and the matter's heat."
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Any matter can be wet, from dry (0) to saturated (1). A place is not
+          matter; its wetness is its floor's puddles and its contents.
+        enforcement: wall
+        deliberation: ["WetMixin on Thing, Vessel and Agent; Location is not Tangible"]
+      - id: "1.2"
+        text: >-
+          A material holds water up to its absorption capacity, a percent of its
+          dry mass. A thing dries at ds/dt = evaporation / capacity, so what
+          holds more water stays wet longer.
+        enforcement: wall
+        deliberation: ["Material.waterAbsorptionCapacity", "wetness.evaporationRatePct"]
+      - id: "1.3"
+        text: >-
+          Drying is scaled by the air the thing is in — its humidity deficit,
+          its wind and the thing's own heat — and by how much of that air
+          reaches it. Saturated air dries nothing, and a thing shut in a chest
+          or pack dries nothing.
+        enforcement: wall
+        deliberation: ["Evaporation off getAir()", "Wet.dryingHours — the same rate in closed form"]
+      - id: "1.4"
+        text: >-
+          Rain wets a thing by its exposure. A sealed outside face takes a
+          fifth of it. A sheltered thing takes none, and dries.
+        enforcement: wall
+        deliberation: ["Wet.takeRain(delta × weatherReach())", "wetness.shedShare"]
+      - id: "1.5"
+        text: >-
+          On a dressed body each garment takes rain by the share of the body it
+          is outermost on, and passes on its permeability × its saturation. An
+          outer layer that passes no water is not wetted.
+        enforcement: wall
+        deliberation: ["Attired.exposeToRain"]
+      - id: "1.6"
+        text: >-
+          Whatever enters water is soaked, and everything it carries, except
+          what is shut in a liquid-tight holder or in a pocket of air.
+        enforcement: wall
+        deliberation: ["wet(1) on arrival; Container.closureLevel()"]
+      - id: "1.7"
+        text: >-
+          Water moves from a wet thing to a drier one by how much each can
+          hold: a towel dries a body.
+        enforcement: wall
+        deliberation: ["Wet.waterCapacityKg", "Wet.soakUp(from)"]

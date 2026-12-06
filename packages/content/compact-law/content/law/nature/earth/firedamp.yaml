@@ -1,0 +1,63 @@
+# Firedamp — a law of nature, received from the code that implements it
+# (/system/ground Deposit.gas; trade-mining Working.settleGas, drain; platform
+# FireLogic.flammableMediumCheck, Burner.flameEnclosed). Census:
+# docs/slates/society/principle-census.md § Water, air and earth.
+title: Firedamp
+instrument: natural
+status: draft
+version: v0
+anchor: "Firedamp (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/mining.md § The third damp — firedamp, and the remedy is an OBJECT
+    - docs/subsystems/fire.md § flammableLimit
+departs:
+  - The gas behind a face recharges by a half-life, not by the rock's real desorption.
+  - A flash burns all of the gas at once and harms only those in the place; there is no explosion travelling through the workings.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Some ground gives off a burnable gas in a depth band fixed by its
+          seed. The share standing in a working is the gas's strength × (1 −
+          the working's air) × (1 − the share already drawn off).
+        enforcement: wall
+        cites: [mine-air/1.1]
+        deliberation: [Deposit.gas → gasAt(z); Working.settleGas]
+      - id: "1.2"
+        text: >-
+          The measures behind a working hold twenty times its volume of gas.
+          What is drawn off comes half way back every six hours.
+        enforcement: wall
+        deliberation: [FIREDAMP_RESERVOIR_MULTIPLE 20, FIREDAMP_RECHARGE_HALF_LIFE_S 6 h]
+      - id: "1.3"
+        text: >-
+          A gas in the air at or above its flammable limit flashes when a
+          naked flame is in the place. The flash burns the gas out of the air
+          and delivers heat to everyone there in proportion to how far the
+          gas stood above its limit.
+        enforcement: wall
+        deliberation: [FireLogic.flammableMediumCheck — fire.flammable.ignitesAt 0.05, flashEnergy 90 kJ]
+      - id: "1.4"
+        text: >-
+          An enclosed flame does not set it off. A flame held by someone in
+          the place counts as in the place; one packed deeper does not.
+        enforcement: wall
+        deliberation: [Burner.flameEnclosed; nakedFlameIn — one level deep]
+      - id: "1.5"
+        text: >-
+          The gas can be drawn off into a gas-tight vessel with its lid shut,
+          and carried away.
+        enforcement: wall
+        deliberation: [Working drain — the RGO law applied to a hazard]
+      - id: "1.6"
+        text: >-
+          Firedamp does not make air unbreathable at the shares that matter.
+        enforcement: wall
+        cites: [breathable-air/1.3]
+        deliberation: [respiration.md — the canary answers a different question]

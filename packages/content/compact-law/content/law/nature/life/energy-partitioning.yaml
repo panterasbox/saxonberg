@@ -1,0 +1,62 @@
+# The energy partitioning cascade — a law of nature, received from the code that
+# implements it (platform lib/metabolism/Metabolic partitionFlesh, run last in
+# the metabolic slice; lib/husbandry/Producing.productionFactor;
+# trade-ranching Livestock and HeadSeed). Census:
+# docs/slates/society/principle-census.md § Life.
+title: The Energy Partitioning Cascade
+instrument: natural
+status: draft
+version: v0
+anchor: "nutrient partitioning in animals (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/ranching.md § Condition — flesh (D24, P7)
+departs:
+  - Growth and reproduction draw no share of intake of their own; production follows condition instead.
+  - Fat cover is one reserve with no regional depots.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Intake is spent first on keeping the body, then on holding its
+          temperature, and only what is left is banked as flesh. Cold raises
+          the cost of keeping the body, so less is left at the same feed.
+        enforcement: wall
+        deliberation: [Metabolic — partitionFlesh runs last in the slice; ThermalRegulation spends satiation]
+      - id: "1.2"
+        text: >-
+          A body fed above 70 of 100 banks flesh in proportion to its surplus;
+          one at or below 25 draws on its flesh, faster the deeper the
+          shortfall; between the two its flesh does not change.
+        enforcement: wall
+        deliberation: [METABOLIC_DEFAULTS FLESH_SURPLUS_AT = 70, FLESH_DEFICIT_AT = 25]
+      - id: "1.3"
+        text: >-
+          A body at nothing loses all its flesh in 90 game days; a body in full
+          surplus regains it in 150.
+        enforcement: wall
+        deliberation: [FLESH_LOSS_PER_MIN, FLESH_GAIN_PER_MIN]
+      - id: "1.4"
+        text: >-
+          An animal's production scales with its flesh: full at 55 and above,
+          none at 12, in a line between.
+        enforcement: wall
+        deliberation: [Producing.productionFactor — clamp01((flesh − 12) / 43)]
+      - id: "1.5"
+        text: >-
+          Flesh does not delay starvation, and losing it does not kill. A
+          wasted body is a degraded body.
+        enforcement: wall
+        deliberation: [VitalsMixin.getConditionBand sums floored biological reserves; emaciation is non-lethal]
+      - id: "1.6"
+        text: >-
+          A herd's head gets the herd's share of feed × (0.8 + 0.2 × (1 +
+          frame) ÷ 2), so on short rations the same low-frame heads thin
+          first.
+        enforcement: wall
+        deliberation: [trade-ranching HeadSeed.frame; Livestock.partitionFlesh]

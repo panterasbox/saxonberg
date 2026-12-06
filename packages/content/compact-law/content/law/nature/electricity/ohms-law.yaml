@@ -1,0 +1,124 @@
+# Ohm's law — a law of nature, received from the code that implements it
+# (MaterialApi's Ohm's-law primitives: ohmsCurrent, bodyResistance,
+# contactResistance, seriesResistanceOfCoveringStack, resolveShock;
+# ElectricityLogic's conductive graph behind EnergizedMixin.conduct /
+# currentThrough / shockContact; the SustainedShock condition). Census:
+# docs/slates/society/principle-census.md § Electricity — "Ohm's law shock",
+# "Wet skin conducts" and "Armour inversion", folded here as one law: all
+# three are the resistance in I = V/R.
+title: Ohm's Law
+instrument: natural
+status: draft
+version: v0
+anchor: "Ohm's law (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/electricity.md § The model at a glance, § The graph
+    - docs/subsystems/electricity.md § The armor inversion (emergent) + wet-skin
+    - docs/subsystems/electricity.md § The temporal model, § The vitals coupling
+departs:
+  - Current divides by each body's own conductance to ground, not by a full circuit solution.
+  - A circuit closes only by containment, resting on a surface, or standing in a conductive pool; holding hands, damp floors and humid air do not conduct.
+  - A body's resistance comes from a nominal body shape, not its own size.
+  - Skin is wet only while standing in a conductive pool or in the rain under open sky; it does not dry over time.
+  - A conductive covering lowers a body's resistance by one factor; where the current enters and leaves is not tracked.
+articles:
+  - id: "1"
+    title: The shock
+    provisions:
+      - id: "1.1"
+        text: >-
+          Current is what harms. The current through a body is the potential
+          across it divided by the resistance of its path: I = V/R.
+        enforcement: wall
+        deliberation: [MaterialApi.ohmsCurrent; ConditionApi.inflict shock path — magnitude is current]
+      - id: "1.2"
+        text: >-
+          A body is shocked only when it touches a live source and has a path
+          to ground. A body touching only the source, or standing insulated
+          from the ground, takes no current.
+        enforcement: wall
+        deliberation: [ElectricityLogic ConductiveGraph — live contact plus ground path]
+      - id: "1.3"
+        text: >-
+          A source that carries both of its own terminals, such as a stun
+          baton, completes its circuit through the body it touches, with no
+          ground needed.
+        enforcement: wall
+        deliberation: [EnergizedMixin.shockContact — two-terminal contact]
+      - id: "1.4"
+        text: >-
+          A conductive pool joins every body standing in it. If a live source
+          is in the pool, every grounded body in it is shocked, friend or foe.
+        enforcement: wall
+        deliberation: [ElectricityLogic — co-immersion edge; faction-blind]
+      - id: "1.5"
+        text: >-
+          A source switched off holds no potential and delivers nothing.
+        enforcement: wall
+        deliberation: [SwitchableMixin gates Energized; effectiveVoltage ≤ 0 guard]
+  - id: "2"
+    title: The resistance of the path
+    provisions:
+      - id: "2.1"
+        text: >-
+          Wet skin conducts. A body standing in a conductive pool, or out in
+          the rain under open sky, has its resistance divided by the wet
+          factor.
+        enforcement: wall
+        deliberation: ["MaterialApi.bodyResistance(wet); electricity.body.wetFactor"]
+      - id: "2.2"
+        text: >-
+          Only what the current passes through is in series with the body. A
+          body bridged through a pool is bridged at its feet, so only what
+          covers its feet counts; a device touching the body counts every
+          layer it touches through.
+        enforcement: wall
+        deliberation: [the pool walk counts foot coverings only — rubber build]
+      - id: "2.3"
+        text: >-
+          An insulating layer adds its own resistance in series and lowers the
+          current. A conductive layer spreads the current past the skin and
+          lowers the body's resistance, so a body in metal armor takes more
+          current than a bare one.
+        enforcement: wall
+        deliberation: ["seriesResistanceOfCoveringStack; electricity.armor.conductiveSkinFactor"]
+      - id: "2.4"
+        text: >-
+          A material's resistance follows from its conductivity. A layer that
+          has soaked up a conductive liquid conducts as wet; one that takes in
+          no water does not change.
+        enforcement: wall
+        deliberation: [MaterialApi.contactResistance; Material.wetProperty]
+  - id: "3"
+    title: What current does
+    provisions:
+      - id: "3.1"
+        text: >-
+          Current above the burn threshold burns the body where it enters.
+          Armor gives no protection against that burn beyond the resistance
+          it adds to the path.
+        enforcement: wall
+        deliberation: ["MaterialApi.resolveShock; electricity.burnThresholdAmps, burnSeverityPerAmp"]
+      - id: "3.2"
+        text: >-
+          At the tetanic current a body cannot let go: it cannot release,
+          drop or move until the circuit breaks. A contact that breaks its own
+          circuit holds the body only for a short after-grip.
+        enforcement: wall
+        deliberation: ["SustainedShock.tetany, tetanyUntil; electricity.tetanicAmps, tetanyPulseSeconds"]
+      - id: "3.3"
+        text: >-
+          A circuit that stays closed keeps shocking the body, burning by
+          current times time, until the circuit breaks.
+        enforcement: wall
+        deliberation: ["SustainedShock — reconcile-on-read; electricity.sustain.burnSeverityPerAmpSec"]
+      - id: "3.4"
+        text: >-
+          At the fibrillation current the heart is driven toward arrest. A
+          body whose heart arrests dies of electrocution.
+        enforcement: wall
+        deliberation: ["electricity.fibrillationAmps, heartRate.arrestDrivePerSec; setCauseOfDeath('electrocution')"]

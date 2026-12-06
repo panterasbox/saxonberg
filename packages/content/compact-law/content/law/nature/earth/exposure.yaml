@@ -1,0 +1,66 @@
+# The exposure rule — one of our own laws of nature, received from the code
+# that implements it (platform lib/spatial/Exposure, AtmosphericMixin.exposure;
+# gates lint:envelope, lint:biome-sky). Census:
+# docs/slates/society/principle-census.md § Water, air and earth.
+title: The Exposure Rule
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/construction.md § The one fact a place decides alone
+    - docs/subsystems/construction.md § The one rule, and the Exposure it computes
+    - docs/subsystems/construction.md § Who reads it
+departs:
+  - Places have no geometry; which wall is shared is answered by which place lies next door through an exit.
+  - A place has four walls and a top; there is no per-wall layout of windows or openings.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A place states what bounds it: its walls and its roof, each one
+          layer of a material at a thickness, a list of layers outermost
+          first, or none. What a layer does follows from its material and
+          thickness alone.
+        enforcement: wall
+        deliberation: ["lint:envelope clause (e) — no U-value, no insulated, no roofed"]
+      - id: "1.2"
+        text: >-
+          A face is exterior unless the space across it is an enclosed place
+          of the same structure — one with walls or a roof of its own.
+        enforcement: wall
+        deliberation: [AtmosphericMixin.exposure — the rule applied once per place]
+      - id: "1.3"
+        text: >-
+          Rain reaches a place only when it has no roof. A place holds air of
+          its own only when it has a roof and walls; otherwise its air is the
+          weather's.
+        enforcement: wall
+        deliberation: [Exposure.rainReaches, Exposure.holdsAir, BiomeLogic.airIsOutside]
+      - id: "1.4"
+        text: >-
+          A place's sky light is all of it when open, none under another
+          storey, and otherwise what its roof passes plus a quarter for each
+          wall that passes light.
+        enforcement: wall
+        cites: [beer-lambert/1.2]
+        deliberation: [Exposure.skyLightFraction]
+      - id: "1.5"
+        text: >-
+          A place loses heat to the weather through its exterior walls and its
+          roof. A shut way between two places conducts heat through both
+          places' walls; an open one lets the air flow between them.
+        enforcement: wall
+        deliberation: [Exposure.exteriorAreaM2; RoomHeatExchange — one hop to the neighbor's last temperature]
+      - id: "1.6"
+        text: >-
+          Sunlight through a transparent exterior face warms the place:
+          I_noon · skyFactor(t) · weatherDim · Σ T·A·w, with the roof weighted
+          1 and each wall a quarter.
+        enforcement: wall
+        deliberation: [light.solar.noonIrradianceWm2 700, sideWeight 0.25]

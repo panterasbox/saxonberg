@@ -1,0 +1,36 @@
+# The growth curve — a law of nature, received from the code that implements
+# it (platform/idea/species/Species.ts: massAt, GROWTH_B, GROWTH_K_T; read by
+# Creature.getMass). Census: docs/slates/society/principle-census.md
+# § The body.
+title: The Growth Curve
+instrument: natural
+status: draft
+version: v0
+anchor: "von Bertalanffy growth function (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - "docs/subsystems/body.md § Variants: sex, castration, stage — and development (Growth, D8)"
+departs:
+  - Every species is born at 7 % of its adult mass, and its growth rate follows from its age at maturity alone.
+  - The curve is scaled to reach adult mass exactly at maturity and stops there; there is no approach toward an asymptote.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A young animal's mass follows W∞(1 − b·e^(−kt))³, where W∞ is its
+          adult mass, b puts birth at 7 % of adult mass, and k follows from
+          the age at which the species matures.
+        enforcement: wall
+        deliberation: [Species.massAt; GROWTH_B; GROWTH_K_T]
+      - id: "1.2"
+        text: >-
+          At and after maturity an animal weighs its adult mass, adjusted for
+          its sex, neutering and life stage. A species with no age curve does
+          not grow.
+        enforcement: wall
+        deliberation: [massFactor on forms and development stages]

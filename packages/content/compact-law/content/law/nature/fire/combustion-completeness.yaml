@@ -1,0 +1,72 @@
+# Complete and incomplete combustion — a law of nature, received from the code
+# that implements it (platform lib/fire/: BurnerMixin.completeness, the fire
+# tick's oxygen leg; the scope medium's contents and airChangesPerHour;
+# Atmospheric.setAtmosphere; RespirationMixin's contaminant fold). Census:
+# docs/slates/society/principle-census.md § Fire.
+title: Complete and Incomplete Combustion
+instrument: natural
+status: draft
+version: v0
+anchor: "combustion (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/fire.md § 4. The presence-gated fire tick + real chemistry — the oxygen leg
+    - docs/subsystems/fire.md § The burner's fuel is a BED
+departs:
+  - Ventilation is air changes per hour summed from a scope's openings, not a worked airflow.
+  - A flame's light is its soot, by one dial; there is no flame spectrum.
+articles:
+  - id: "1"
+    title: The air
+    provisions:
+      - id: "1.1"
+        text: >-
+          A scope's air share is 1 minus the share of other gases in it. Its
+          ventilation is unlimited under the sky, and otherwise exterior
+          openings × their rate + interior openings × theirs + leakage.
+        enforcement: wall
+        deliberation: [airShare = 1 − contentsSum; airChangesPerHour]
+      - id: "1.2"
+        text: >-
+          A burner's completeness is clamp01(draught × air share / the air
+          share complete burning needs).
+        enforcement: wall
+        deliberation: [Burner.completeness]
+  - id: "2"
+    title: Complete and incomplete
+    provisions:
+      - id: "2.1"
+        text: >-
+          A fire with enough air burns complete: hot and clean, its exhaust
+          carbon dioxide. A starved fire burns incomplete: cooler, making soot
+          smoke and carbon monoxide.
+        enforcement: wall
+        deliberation: [the oxygen leg; exhaust.litresPerKg]
+      - id: "2.2"
+        text: >-
+          Smoke makes a scope's air unbreathable and its carbon monoxide
+          poisons whoever breathes it.
+        enforcement: wall
+        deliberation: [the smoke atmosphere tag; BiomeApi.contaminantOf → carbonMonoxide]
+      - id: "2.3"
+        text: >-
+          A fire's exhaust fills its scope and starves it; when the air runs
+          out the fire smothers itself.
+        enforcement: wall
+        cites: [fire-triangle/1.2]
+        deliberation: [self-smother]
+      - id: "2.4"
+        text: >-
+          A flame's light is its incandescent soot: more air burns hotter,
+          cleaner, and dimmer.
+        enforcement: wall
+        deliberation: [luminosity is incandescent soot]
+      - id: "2.5"
+        text: >-
+          A fuel's combustion products decide what else its exhaust puts in
+          the air, and incomplete exhaust soots the room.
+        enforcement: wall
+        deliberation: [combustionProducts; soot by kg burnt × incompleteness]

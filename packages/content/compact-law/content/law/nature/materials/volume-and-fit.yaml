@@ -1,0 +1,82 @@
+# Volume and fit — a law of nature, received from the code that implements it
+# (platform TangibleMixin.getMatterVolumeM3, ShapedMixin, Container.bounds /
+# fitRefusal at the containment chokepoint, Creature.envelope). Census:
+# docs/slates/society/principle-census.md § Materials and making.
+title: Volume and Fit
+instrument: natural
+status: draft
+version: v0
+anchor: "Density (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/size.md § Volume and size derive, § A container bounds only the sides it closes
+    - docs/subsystems/size.md § The body — envelope, stoop and crawl
+departs:
+  - A thing is a box in its shape's proportions; real outlines are not modeled.
+  - Cloth packs at twice its volume, a coil at 1.3 times and a folded thing at 0.6 times, as fixed factors.
+  - A body is a cylinder of its own density.
+articles:
+  - id: "1"
+    title: Volume
+    provisions:
+      - id: "1.1"
+        text: >-
+          A thing's matter takes up its mass over its density: V = m/ρ.
+        enforcement: wall
+        deliberation: [TangibleMixin.getMatterVolumeM3]
+      - id: "1.2"
+        text: >-
+          A thing's size is authored only where the size is the point;
+          otherwise it follows from its volume in its shape's proportions. A
+          vessel adds its inside, a stack its count, an assembly its parts.
+        enforcement: wall
+        deliberation: [ShapedMixin.getVolumeM3, getDimensions]
+      - id: "1.3"
+        text: >-
+          A flexible thing fits by its packed volume, so it goes where a rigid
+          thing of the same size does not.
+        enforcement: wall
+        deliberation: [getFitBox; getPackedVolumeM3]
+  - id: "2"
+    title: Fit
+    provisions:
+      - id: "2.1"
+        text: >-
+          A thing goes into a container only if it passes the mouth, fits
+          inside in some turning, and the room left holds it. A container
+          bounds only the sides it closes.
+        enforcement: wall
+        deliberation: [Container.fitRefusal — too-big-for-mouth, too-big-inside, no-room]
+      - id: "2.2"
+        text: >-
+          A container shaped for one kind of thing takes that kind whatever its
+          size, and nothing else.
+        enforcement: wall
+        deliberation: [fitRefusal — not-shaped-for]
+      - id: "2.3"
+        text: >-
+          A place that closes no side holds things by its floor: what lies
+          there may cover no more ground than it has. Bodies are never counted.
+        enforcement: wall
+        deliberation: [persistence-model D14 — ground takes ground]
+      - id: "2.4"
+        text: >-
+          A lid does not close on something that sticks out.
+        enforcement: wall
+        deliberation: [Sealable.canClose]
+      - id: "2.5"
+        text: >-
+          A hook or belt bears what its material's tensile strength times its
+          cross-section, over g and a safety factor of 4, allows.
+        enforcement: wall
+        deliberation: [Material.tensileStrengthMPa; HANG_SAFETY]
+      - id: "2.6"
+        text: >-
+          A body passes a gap by its outline: its height by its posture, its
+          width by its girth 2·√(m / (π · stature · ρ_body)), plus what it
+          wears and hangs. What it holds is measured on its own.
+        enforcement: wall
+        deliberation: [Creature.envelope; BODY_PROFILE_HEIGHT]

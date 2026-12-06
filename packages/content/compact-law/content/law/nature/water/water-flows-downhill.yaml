@@ -1,0 +1,59 @@
+# Water flows downhill — a law of nature, received from the code that
+# implements it (water pack Watercourse parse + WatercourseCatalogue's
+# downstream sets and compare; Conduit.resolveHead / isGravityFed /
+# requiresPump). Census: docs/slates/society/principle-census.md
+# § Water, air and earth.
+title: Water Flows Downhill
+instrument: natural
+status: draft
+version: v0
+anchor: "gravity-driven flow (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - "docs/subsystems/watershed.md § Watercourse — topology authored, direction derived"
+    - "docs/subsystems/watershed.md § Conduit — the conveyance ladder"
+departs:
+  - "Elevation between control points is a straight line."
+  - "Where a course is flat, its direction is the order its nodes were written in."
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A river runs from higher ground to lower. Its direction is derived
+          from elevation, never written down, and elevation between two
+          control points falls in a straight line, so no reach can run uphill.
+        enforcement: wall
+        deliberation: ["control points interpolated linearly; an uphill reach is unrepresentable"]
+      - id: "1.2"
+        text: >-
+          A watercourse is refused if its mouth is above its source, a control
+          point is above the one upstream of it, its source or mouth has no
+          elevation, or its drainage loops.
+        enforcement: wall
+        deliberation: ["the Watercourse parse refuses, naming names"]
+      - id: "1.3"
+        text: >-
+          A branch joins at whichever of its ends is nearest the junction's
+          height: by its last node it is a tributary, by its first a
+          distributary.
+        enforcement: wall
+        deliberation: ["branchesFrom — one field, two behaviors"]
+      - id: "1.4"
+        text: >-
+          Of two reaches, one is upstream of the other, they are the same, or
+          they are unrelated — in different basins, or on branches that meet
+          only further down.
+        enforcement: wall
+        deliberation: ["WatercourseCatalogue.compare — a downstream set per reach"]
+      - id: "1.5"
+        text: >-
+          A conduit runs by gravity when its source is above where it delivers,
+          and needs a pump otherwise. A conduit whose head is unknown is
+          neither. A sewer is the same rule the other way.
+        enforcement: wall
+        deliberation: ["Conduit.isGravityFed / requiresPump — the sign of headM"]

@@ -1,0 +1,41 @@
+# Decompression — a law of nature, received from the code that implements it
+# (platform lib/respiration: GAS_HALF_TIMES_S, GAS_M_VALUES, getGasLoad;
+# the decompression-sickness condition). Census:
+# docs/slates/society/principle-census.md § The body.
+title: Decompression
+instrument: natural
+status: draft
+version: v0
+anchor: "Haldane's decompression model (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/respiration.md § The bends
+departs:
+  - Three tissue compartments, not Haldane's five or the modern sixteen.
+  - Half-times run in real seconds.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A body's tissues hold gas in three compartments with half-times of
+          300, 1200 and 3600 seconds. Each relaxes toward the pressure the body
+          breathes at: 1 + depth/10 atmospheres when a worn supply feeds it at
+          depth, 1 otherwise. A held breath never loads them.
+        enforcement: wall
+        deliberation: [GAS_HALF_TIMES_S; getGasLoad]
+      - id: "1.2"
+        text: >-
+          A body that comes to breathe at 1 atmosphere with any compartment
+          over its limit (1.4, 1.25, 1.12) gets decompression sickness.
+        enforcement: wall
+        deliberation: [GAS_M_VALUES; decompression-sickness]
+      - id: "1.3"
+        text: >-
+          Going back down until no compartment is over its limit relieves it.
+        enforcement: wall
+        deliberation: [recompression]

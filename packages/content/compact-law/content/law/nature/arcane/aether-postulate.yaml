@@ -1,0 +1,60 @@
+# The aether postulate — the second, bounded break in locality, received from
+# the code that implements it (AetherMixin, the tuner conferral leg and
+# conferralRefusal, CommsMixin.sendOrHold, Avatar.filterMessage →
+# holdIfUnreachable). Census: docs/slates/society/principle-census.md § Magic —
+# Aether postulate.
+title: The Aether Postulate
+instrument: natural
+status: draft
+version: v0
+anchor: "luminiferous aether (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/arcane-science.md § The second postulate — the aether
+    - docs/subsystems/aether-devices.md § The one job, § Tuners, § Held, never silent
+departs:
+  - No aether exists in the real world and no signal outruns light; ours carries messages at once in one preferred frame.
+  - Field strength by place, nodes, relays and silence are not modeled; any two tuned carriers reach each other.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Everything expressed in a place reaches everyone there, with no
+          device on either side.
+        enforcement: wall
+        deliberation:
+          - "aether-devices.md § The one job — a place carries what is expressed in it"
+      - id: "1.2"
+        text: >-
+          A message reaches past the place only when both ends are tuned: by a
+          device they bear that works for them, or by a nature born attuned.
+          The sender also needs the Messages app.
+        enforcement: wall
+        deliberation:
+          - "AetherMixin; collectAugmentConferralNames; conferralRefusal; CommsMixin.sendOrHold"
+      - id: "1.3"
+        text: >-
+          A message arrives the instant it is sent, at any distance.
+        enforcement: wall
+        deliberation:
+          - "comms delivery has no distance or delay term"
+      - id: "1.4"
+        text: >-
+          The aether carries messages and nothing else: no energy, no matter,
+          no person.
+        enforcement: wall
+        deliberation:
+          - "no Effect, supply or movement routes through the aether; ManaPowered supplies are cell, mains and contact"
+      - id: "1.5"
+        text: >-
+          A message that cannot go now is held, never lost: an untuned sender's
+          line is kept and sent when they can, and a message to an untuned
+          recipient is kept and delivered when they can take it.
+        enforcement: wall
+        deliberation:
+          - "heldOutbound (cap 50); heldInbound (cap 200); the flush on enter or any frame"
