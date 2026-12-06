@@ -5,7 +5,7 @@
  */
 
 import type { CommandContext } from '../../../../api/command';
-import { WatchControllerBase, type WatchModel } from './WatchControllerBase';
+import { WatchControllerBase, type WatchModel } from './watch/WatchControllerBase';
 
 export default class WatchStreamController extends WatchControllerBase {
   async execute(model: WatchModel, context: CommandContext): Promise<void> {
