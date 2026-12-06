@@ -277,7 +277,7 @@ let hosting = false;
 async function founderHosts(): Promise<void> {
   if (hosting) return;
   const program = `court-poll-${Date.now().toString(36)}`;
-  await founder.cmd('apps install broadcast');
+  await founder.cmd('apps install rodney');
   expectOk(await founder.cmd(`program create ${program}`));
   expectOk(await founder.cmd(`program run ${program}`));
   // On air: a verdict rides an on-air host's crawl (broadcast D6).
@@ -547,7 +547,7 @@ suite('the court — the blocking drive, steps 1–17', () => {
 
     // A second host: neither the founder's poll nor the jury's.
     host2 = await Session.open(uniqueHandle('court-host2'), { startLocation: PLAZA, streamer: true });
-    await host2.cmd('apps install broadcast');
+    await host2.cmd('apps install rodney');
     const theirProgram = `court-host2-${Date.now().toString(36)}`;
     expectOk(await host2.cmd(`program create ${theirProgram}`));
     expectOk(await host2.cmd(`program run ${theirProgram}`));

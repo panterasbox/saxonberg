@@ -85,7 +85,7 @@ test.describe('the court — the walk', () => {
       await runCommand(founder.page, `house appoint ${iffyHandle} to constable at ${CONSTABULARY}`);
       await waitFor(founder.page, /is now constable at the Constabulary\./i);
       // The founder hosts a show: the overlay's poll row is the host's (G5).
-      await runCommand(founder.page, 'apps install broadcast');
+      await runCommand(founder.page, 'apps install rodney');
       await runCommand(founder.page, `program create court-walk-${tag}`);
       await runCommand(founder.page, `program run court-walk-${tag}`);
       // On air: the verdict rides an on-air host's crawl (broadcast D6).

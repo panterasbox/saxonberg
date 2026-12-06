@@ -40,13 +40,13 @@ const NAMES: Record<string, string> = {
   [App.MESSAGES_PATH]: 'Messages',
   [WALLET]: 'Wallet',
   [CALENDAR]: 'Calendar',
-  '/platform/idea/app/broadcast': 'Broadcast',
+  '/platform/idea/app/rodney': 'Rodney',
 };
 
 /** The app store, as the rows would answer (stream arrival D21). */
 const FREE = { price: 0, license: 'free' as const, termDays: 0, publisher: '' };
 const STORE = [
-  { key: 'broadcast', path: '/platform/idea/app/broadcast', ...FREE },
+  { key: 'rodney', path: '/platform/idea/app/rodney', ...FREE },
   { key: 'calendar', path: CALENDAR, ...FREE },
   { key: 'messages', path: App.MESSAGES_PATH, ...FREE },
   { key: 'wallet', path: WALLET, ...FREE },
@@ -142,7 +142,7 @@ describe('apps', () => {
     await run(person, AppsListController, {});
     expect(said(person)).toMatch(/Your line, through your .*implant/);
     expect(said(person)).toMatch(/Installed: Messages, Wallet, Calendar/);
-    expect(said(person)).toMatch(/store has: broadcast/);
+    expect(said(person)).toMatch(/store has: rodney/);
     expect(said(person)).not.toMatch(/store has:.*messages/);
   });
 
@@ -175,7 +175,7 @@ describe('apps', () => {
     const refused = refusalOf(c);
     expect(refused).toMatchObject({ reason: 'unknown-app' });
     expect(JSON.stringify(refused)).toMatch(/chess/);
-    expect(JSON.stringify(refused)).toMatch(/broadcast/);
+    expect(JSON.stringify(refused)).toMatch(/rodney/);
   });
 
   it('installing an app already on the line says so', async () => {
@@ -184,7 +184,7 @@ describe('apps', () => {
   });
 
   it('installs a published app the line did not open with', async () => {
-    await run(person, AppsInstallController, { app: 'broadcast' });
-    expect(line.hasApp('broadcast')).toBe(true);
+    await run(person, AppsInstallController, { app: 'rodney' });
+    expect(line.hasApp('rodney')).toBe(true);
   });
 });

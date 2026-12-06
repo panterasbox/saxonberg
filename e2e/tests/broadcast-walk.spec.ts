@@ -114,7 +114,7 @@ test.describe('the broadcast — the walk', () => {
     try {
       // The founder hosts a show on their Twitch, Kick and YouTube.
       for (const line of [
-        'apps install broadcast',
+        'apps install rodney',
         `program create ${SHOW}`,
         `program channel ${SHOW} twitch`,
         `program channel ${SHOW} kick`,

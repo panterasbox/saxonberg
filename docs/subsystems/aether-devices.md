@@ -97,7 +97,7 @@ last segment.
   app's `static commandContributions` `self` defs are pushed onto the
   bearer's container chain under the `environment` bucket by
   `CommandLogic.lendHostedApps` — one routine beside every `environment`
-  push and pop — so `apps install broadcast on phone` gives the phone's
+  push and pop — so `apps install rodney on phone` gives the phone's
   bearer `program` and `rodney`. When the device will not run (`not-borne`,
   `packed`, `off`, `dead`, `not-yours` — its `conferralRefusal()`), the
   dispatcher passes the command over to another offer of the same verb,

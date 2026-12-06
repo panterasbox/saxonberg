@@ -166,7 +166,7 @@ async function issueToken(s: Session): Promise<string> {
 async function hostWithProgram(tag: string, opts: { zone?: string; linked?: { twitch: string } } = {}): Promise<Session> {
   const s = await Session.open(uniqueHandle(`bcs-${tag}`), { startLocation: PLAZA, ...(opts.linked ? { linked: opts.linked } : {}) });
   const show = `bcs${tag}${RUN}`;
-  expectOk(await s.cmd('apps install broadcast'));
+  expectOk(await s.cmd('apps install rodney'));
   expectOk(await s.cmd(`program create ${show}`));
   if (opts.zone) {
     // ⭐ The program's calendar entry decides the goal's month zone (D8).

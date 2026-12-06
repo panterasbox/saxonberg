@@ -35,7 +35,7 @@
  * only the streamer returns the desktop to the air).
  *
  * Composed on every `Avatar`. Nobody is *the* streamer (stream arrival):
- * `rodney` comes from an instrument (the Broadcast app, a broadcast desk)
+ * `rodney` comes from an instrument (the Rodney app, a broadcast desk)
  * and is gated by the PROGRAM the body runs and its pen, not a role —
  * most bodies run none and read `offline` forever, as most never fill a
  * calendar.
@@ -220,8 +220,8 @@ export function BroadcastMixin<
 
     /**
      * ⭐ The body affords NOTHING (stream arrival D17): `rodney` and
-     * `program` come from instruments — the Broadcast app on a phone you
-     * carry (`BroadcastApp`), or a broadcast desk you stand at
+     * `program` come from instruments — the Rodney app on a phone you
+     * carry (`RodneyApp`), or a broadcast desk you stand at
      * (`BroadcastDesk`). The body keeps the RUN, which is state; who may
      * run it is the program's pen (`requiresProgram`).
      */

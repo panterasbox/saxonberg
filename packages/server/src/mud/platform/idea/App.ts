@@ -9,11 +9,15 @@
  *
  * An app's verbs are declared by its class (aether-devices-slate § 12.6):
  * `MessagesApp` (`dm`, `reply`, `chat`, `broadcast`), `WalletApp`,
- * `ForumsApp`, `CalendarApp`, `BroadcastApp`. Every app is the character's
+ * `ForumsApp`, `CalendarApp`, `RodneyApp`. Every app is the character's
  * (installed on the body, `HasLineMixin`), never on a device.
  *
- * Carries no persistent state: an app instance is re-cloned into its host
- * from the host's persisted installed list.
+ * ⭐ An app instance is re-cloned into its host from the host's persisted
+ * installed list, and an app that KEEPS something (broadcast D45) declares
+ * persistent `runtimeState` fields as any Stuff does: the host's record
+ * nests them under its row path (`AetherHostMixin.captureSlice`) and gives
+ * them back after the re-clone. Kept only while installed — uninstalling
+ * destructs the instance, and a reinstall starts empty.
  */
 
 import { Idea } from "../../lib/stuff/Idea";

@@ -367,11 +367,11 @@ export class TestHooks {
       );
       return status;
     };
-    // ⭐ First an instrument (stream arrival D17): the Broadcast app on the
+    // ⭐ First an instrument (stream arrival D17): the Rodney app on the
     // phone the character already carries, installed from the store.
-    const installed = await run('apps install broadcast');
+    const installed = await run('apps install rodney');
     if (installed !== 'ok') {
-      throw new Error(`TestHooks: 'apps install broadcast' answered ${String(installed)} for ${playerId}`);
+      throw new Error(`TestHooks: 'apps install rodney' answered ${String(installed)} for ${playerId}`);
     }
     await run(`program create ${name}`);
     const ran = await run(`program run ${name}`);

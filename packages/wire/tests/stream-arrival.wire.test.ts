@@ -109,9 +109,9 @@ suite('stream arrival — the program, the arrival, the instruments', () => {
     ada = await Session.open(adaHandle, { startLocation: PLAZA, linked: ADA });
     bo = await Session.open(uniqueHandle('sa-bo'), { startLocation: PLAZA, linked: BO });
     pm = await Session.open(uniqueHandle('sa-pm'), { startLocation: PLAZA, offices: [PM] });
-    // Neither has an instrument yet: the store's Broadcast app is theirs to install.
-    expectOk(await ada.cmd('apps install broadcast'));
-    expectOk(await bo.cmd('apps install broadcast'));
+    // Neither has an instrument yet: the store's Rodney app is theirs to install.
+    expectOk(await ada.cmd('apps install rodney'));
+    expectOk(await bo.cmd('apps install rodney'));
   }, 180_000);
 
   afterAll(async () => {
@@ -246,10 +246,10 @@ suite('stream arrival — the program, the arrival, the instruments', () => {
     expect(await hasVerb(cal, 'program'), 'no program without an instrument').toBe(false);
     expect(await hasVerb(cal, 'stream'), 'stream is no verb for anyone').toBe(false);
     const store = await (await cal.cmd('apps')).said();
-    expect(store).toMatch(/broadcast/i);
+    expect(store).toMatch(/rodney/i);
     // On the PHONE, named: a body is also born with an implant that runs apps,
     // and switching the phone off must be what stops the verb.
-    expectOk(await cal.cmd('apps install broadcast on phone'));
+    expectOk(await cal.cmd('apps install rodney on phone'));
     expectOk(await cal.cmd(`program create ${PC}`));
     expectOk(await cal.cmd(`program channel ${PC} twitch`));
     expectOk(await cal.cmd(`program run ${PC}`));

@@ -460,7 +460,7 @@ beforeAll(async () => {
   host = await Session.open(hostHandle, { startLocation: PLAZA, linked: hostLinks() });
   const show = `bcshow${RUN}`;
   showName = show;
-  expectOk(await host.cmd('apps install broadcast'));
+  expectOk(await host.cmd('apps install rodney'));
   expectOk(await host.cmd(`program create ${show}`));
   expectOk(await host.cmd(`program channel ${show} twitch`));
   expectOk(await host.cmd(`program run ${show}`));
@@ -792,7 +792,7 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     // Off air, a line waits for the next broadcast.
     const fresh = await Session.open(uniqueHandle('bc-offair'), { startLocation: PLAZA });
     try {
-      expectOk(await fresh.cmd('apps install broadcast'));
+      expectOk(await fresh.cmd('apps install rodney'));
       expectOk(await fresh.cmd(`program create bcoff${RUN}`));
       expectOk(await fresh.cmd(`program run bcoff${RUN}`));
       expect(await said(fresh, 'rodney ticker Free pizza')).toBe(
@@ -875,7 +875,7 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     // `rodney off` ends a hold and drops what waited (a streamer of their own, so this broadcast runs on).
     const other = await Session.open(uniqueHandle('bc-hold'), { startLocation: PLAZA });
     try {
-      expectOk(await other.cmd('apps install broadcast'));
+      expectOk(await other.cmd('apps install rodney'));
       expectOk(await other.cmd(`program create bchold${RUN}`));
       expectOk(await other.cmd(`program run bchold${RUN}`));
       expectOk(await other.cmd('rodney start'));
@@ -1128,7 +1128,7 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     // A streamer who never broadcast has no log.
     const fresh = await Session.open(uniqueHandle('bc-fresh'), { startLocation: PLAZA });
     try {
-      expectOk(await fresh.cmd('apps install broadcast'));
+      expectOk(await fresh.cmd('apps install rodney'));
       expectOk(await fresh.cmd(`program create bcfresh${RUN}`));
       expectOk(await fresh.cmd(`program run bcfresh${RUN}`));
       expect(await refused(fresh, 'rodney log --last')).toBe("You haven't broadcast yet — there's no log.");

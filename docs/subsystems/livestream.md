@@ -34,7 +34,7 @@ clip tooling (`tools/clips`).
 | `program` kind · `Program` · `ProgramCatalogue` | `content/kinds/program.yaml`, `lib/livestream/Program.ts`, `platform/idea/ProgramCatalogue.ts` | A broadcast's standing record at `/platform/programs/<name>`: title, owner (a titled path) + `ownerName`, a `calendar` (the one calendar's entries — [calendar.md](./calendar.md)), proven `feeds`, the `runner`. Written only by `StreamLogic` through `DocumentApi.saveProgram` (filing transport `program`). |
 | `requiresProgram` | `lib/command/validators/requiresProgram.ts` | `rodney`'s gate: the giver's stream runs a program and the giver still holds its pen. |
 | `FrontRoutes` | `backend/FrontRoutes.ts` | Anonymous `GET /api/front`: the named program (`?watch=&carrier=`), else the featured one (`stream.featuredProgram`). |
-| `BroadcastApp` · `BroadcastDesk` · `OnAirSign` | `platform/idea/BroadcastApp.ts`, `platform/thing/` | What affords `rodney` + `program`: the app on a phone you carry ([aether-devices.md](./aether-devices.md)), or a desk you sit at (`peers`). The sign's light is derived. |
+| `RodneyApp` · `BroadcastDesk` · `OnAirSign` | `platform/idea/RodneyApp.ts`, `platform/thing/` | What affords `rodney` + `program`: the app on a phone you carry ([aether-devices.md](./aether-devices.md)), or a desk you sit at (`peers`). The sign's light is derived. |
 | `BroadcastRecordMixin` | `lib/livestream/BroadcastRecord.ts`, on every `Avatar` outside `BroadcastMixin` | The record a broadcast keeps: overrides the transitions to open, chapter and close the log; `markMoment`, `noteObs`, `getBroadcastLog`, `countForBroadcast`. `Mixins.BroadcastRecord`, `MixinApi.isBroadcastRecorder`. |
 | `BroadcastLog` · `SignalWatch` · `Crawl` · `AlertQueue` · `AlertPreset` | `lib/livestream/` (`@internal`, pure — time is a parameter) | The log's entries and windows; a rate against its running rate; the crawl's order and aging; the alert hold and burst; one alert kind's row, validated. |
 | `broadcast-log` · `stream-arrival` · `ticker-preset` · `alert-preset` | kind declarations | The log (`/platform/broadcast-logs/<playerId>`) and a first-ever arrival (`/platform/stream-arrivals/<sha256>`) are runtime-written through `DocumentApi.saveStreamRecord` (filing transport `stream-record`); presets are platform-pack rows ([document-store.md](./document-store.md)). |
@@ -500,7 +500,7 @@ Bare `program` shows the program your stream runs. When it airs is the
 `calendar` verb's, as the program (below).
 
 ⭐ **Neither verb is on the body.** They are afforded by the **Broadcast
-app** on a device you bear (`apps install broadcast on phone` — an app's
+app** on a device you bear (`apps install rodney on phone` — an app's
 verbs are lent to whoever carries its device, see
 [aether-devices.md](./aether-devices.md)), or by a **broadcast desk**
 (`peers`). Hallett's booth, off the University Avenue crossing in
@@ -579,7 +579,7 @@ by its `when` (`GoalPanel`; the community panel's goal bar is gone)
 
 - [document-store.md](./document-store.md) — the `program` kind and its
   filing transport; `DocumentApi.mayWrite`, the pen.
-- [aether-devices.md](./aether-devices.md) — the Broadcast app, and how an
+- [aether-devices.md](./aether-devices.md) — the Rodney app, and how an
   installed app lends its verbs.
 - [connection.md](./connection.md) — the WS upgrade path the broadcast
   principal short-circuits.
@@ -621,7 +621,7 @@ by its `when` (`GoalPanel`; the community panel's goal bar is gone)
   **program** (a document, owned through the pen, feeds proven at attach);
   `stream` → **`rodney`** + **`program`**; `requiresStreamer`, the
   `streamers` group, `stream-rotation`, `stream channel` and the five env
-  names retired; the verbs moved off the body onto the Broadcast app and
+  names retired; the verbs moved off the body onto the Broadcast app (now Rodney) and
   the broadcast desk; Hallett's booth and its derived on-air sign;
   `stream.featuredProgram` + `GET /api/front`. Drive:
   `packages/wire/tests/stream-arrival.wire.test.ts`.
