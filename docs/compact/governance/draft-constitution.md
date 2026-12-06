@@ -617,14 +617,29 @@
 >   most often the PM's or an operations officer's — not an office of its own
 >   (owner). An emergency (V.7) does not override VII.5.
 
-## Article XIII — Interpretation  **[OPEN]**
+## ~~Article XIII — Interpretation~~ — DELETED (owner, 2026-12-06)
 
-> **Recommendation.** The **judiciary** interprets this constitution through
-> constitutional review, reading the archived record of its making for
-> intent, and may void acts and laws that infringe it. The **integrity
-> branch** attests its canonical text. The legislature's only override of an
-> interpretation is **amendment** (Art. X). Eternity clauses are interpreted
-> most strictly; their only revision is by founding anew (Art. X §4).
+> - **Option A, chosen over a textualist sentence:** the constitution
+>   prescribes no interpretive method — the courts choose theirs, as in the
+>   US; interpretation is left deliberately open. (Weighed and declined:
+>   *"The words of this Constitution govern; the record of its making may
+>   explain them, but never overrides them."*)
+> - The rest was done or gone: judicial review is VI.2; a court's reading
+>   binds until amendment (X.1) by construction; the canonical text is the
+>   law pack's document kept in the record (VII.3), with no "integrity
+>   branch"; eternity clauses are gone (X.2).
+> - The drafting record and the Compact Papers are therefore persuasive, never
+>   binding — and the papers' own rule (the text governs a paper) still holds
+>   for them.
+> - The old recommendation, kept for the record:
+>
+>
+> > **Recommendation.** The **judiciary** interprets this constitution through
+> > constitutional review, reading the archived record of its making for
+> > intent, and may void acts and laws that infringe it. The **integrity
+> > branch** attests its canonical text. The legislature's only override of an
+> > interpretation is **amendment** (Art. X). Eternity clauses are interpreted
+> > most strictly; their only revision is by founding anew (Art. X §4).
 
 ## Schedule of Parameters
 
