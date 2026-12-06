@@ -20,8 +20,4 @@ data:
   keywords: [stall, counter, trestle]
   longDescription: |
     A trestle under canvas, its boards still pale — rented by the week, chalked with whatever its keeper has to sell.
-  discipline: scrum
-  serverPositionKeys: []
   purchasing: terms
-  stockLines: []
-  prices: {}

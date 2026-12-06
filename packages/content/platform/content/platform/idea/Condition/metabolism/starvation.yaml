@@ -8,7 +8,6 @@
 class: /platform/idea/Condition
 data:
   name: starvation
-  signature: []
   progression:
     law: stage
     intervalMs: 3600000

@@ -125,6 +125,7 @@ export default class GovernmentCatalogue extends GovernmentCatalogueBase {
     ).flat();
     const governments = new Map<string, GovernmentDescriptor>();
     for (const tpl of templates) {
+      if (tpl.abstract === true) continue; // a kind (idea-rows D2.1)
       const descriptor = buildGovernmentDescriptor(tpl.data);
       if (descriptor) governments.set(descriptor.key, descriptor);
     }

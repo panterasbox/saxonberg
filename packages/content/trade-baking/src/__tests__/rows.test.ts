@@ -23,11 +23,18 @@ const BAKING = join(PACK, 'content', 'trade', 'baking');
 const MATS = join(PACK, 'content', 'stuff', 'idea', 'material', 'food');
 const RECIPES = join(PACK, 'content', 'recipes');
 
+/** A row as the game reads it: a dough extends the `dough` kind (idea-rows W4), whose lines sit under its own. */
 function row(file: string): Record<string, unknown> {
   const doc = YAML.parse(readFileSync(file, 'utf-8')) as {
     class?: string;
+    extends?: string;
     data?: Record<string, unknown>;
   };
+  if (typeof doc.extends === 'string') {
+    const kindFile = join(PACK, 'content', `${doc.extends}.yaml`);
+    const kind = existsSync(kindFile) ? row(kindFile) : {};
+    return { ...kind, ...(doc.data ?? {}), __class: doc.class ?? kind.__class };
+  }
   // A document (load-on-use W4) has no `class:` and no `data:` wrapper.
   return { __class: doc.class, ...(doc.data ?? (doc as Record<string, unknown>)) };
 }

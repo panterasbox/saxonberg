@@ -19,7 +19,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { wikiControllerFor } from './wiki-controllers';
 import WikiRegistry from '../../../WikiRegistry';
 import WikiRenderer from '../../../WikiRenderer';
-import WikiNamespaceZone from '../../../WikiNamespaceZone';
+import WikiNamespaceZone from '../../../zone/WikiNamespaceZone';
 import { Idea } from '../../../../../lib/stuff/Idea';
 import { CommandApi, type CommandModel } from '../../../../../api/command';
 import type { CommandDefinition } from '../../../../../lib/command/CommandDefinition';

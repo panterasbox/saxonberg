@@ -13,7 +13,7 @@ import Exit from '../Exit';
 import Door from '../../../platform/thing/Door';
 import Thing from '../../../platform/thing/Thing';
 import Pack from '../../../platform/thing/equipment/Pack';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import Location from '../../place/Location';
 import { Creature } from '../../creature/Creature';
 import { CarryingMixin } from '../../slot/Carrying';

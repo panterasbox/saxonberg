@@ -2,7 +2,7 @@
  * AudibleMixin — the discrete-event sound emitter.
  *
  * Where `SoundSourceMixin` models steady-state sound (a stored dB level
- * the field-read `SoundModality` walk gathers on `listen`), `Audible`
+ * the field-read `HearingModality` walk gathers on `listen`), `Audible`
  * models a one-shot event: a whistle blast, a bell, an alarm, a chime.
  * `emit(...)` pushes one attenuated, directional frame — unbidden — to
  * every hearing sensor the sound reaches, same room and adjacent rooms,

@@ -6,7 +6,7 @@ import { LockableMixin } from '../Lockable';
 import Exit from '../Exit';
 import Door from '../../../platform/thing/Door';
 import Location from '../../place/Location';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import { ContainmentApi } from '../../../api/containment';
 import { SensorMixin } from '../../message/Sensor';
 import { ContainableMixin } from '../../spatial/Containable';

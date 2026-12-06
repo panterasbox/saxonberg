@@ -4,7 +4,6 @@ class: /system/transport/idea/SnowboundExit
 data:
   media: [ground]
   wheelPassable: false
-  _conditional: true
   _closesAboveM: 0.45
   messageOut: "{{ mover }} goes on up into the pass."
   messageIn: "{{ mover }} comes down out of the pass."

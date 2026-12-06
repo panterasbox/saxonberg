@@ -104,7 +104,7 @@ async function zoneAt(
   levers: { latitude?: number; elevation?: number; continentality?: number },
 ): Promise<Zone> {
   installInMemoryStore([
-    { path, class: '/platform/idea/place/CartesianZone', data: {} },
+    { path, class: '/platform/idea/zone/CartesianZone', data: {} },
   ]);
   const zone = await StuffApi.singleton<SpatialZone>(path);
   if (levers.latitude !== undefined) zone.setLatitude(levers.latitude);

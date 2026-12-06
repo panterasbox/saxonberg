@@ -1,0 +1,12 @@
+# ⭐ The FRUIT kind — a fruit as it comes off the plant (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 8 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/SolidFood
+data:
+  nutrients: ["water", "sugar", "vitamin-c"]
+  specificHeat: 3600
+  spoilActivationEnergy: 65000
+  thermalConductivity: 0.5

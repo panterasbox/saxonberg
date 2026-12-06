@@ -92,8 +92,8 @@ const LOCATION_ROOTS = [
 
 /** The kernel's spatial-zone roots — derived onward, never listed. */
 const ZONE_ROOTS = [
-  "/platform/idea/place/CartesianZone",
-  "/platform/idea/place/SphericalZone",
+  "/platform/idea/zone/CartesianZone",
+  "/platform/idea/zone/SphericalZone",
 ];
 
 /**
@@ -377,73 +377,75 @@ export function scanLocationGraph(idx: InheritanceIndex = inheritanceIndex()): G
 }
 
 /**
- * ⭐⭐ **A way that CLOSES must say so on its kind row.**
+ * ⭐⭐ **A way that CLOSES must say so — on its CLASS.**
  *
  * The `location_graph` projection is a projection of authored content,
  * so it cannot know whether the ford at Kestrel is flooded right now —
  * and should not. What it CAN carry is that the way is *the kind that
- * closes*, which is what a route plan owes the person reading it. The
- * flag is `conditional: true` on the exit-kind row, and this is the
- * check that an author cannot forget it.
+ * closes*, which is what a route plan owes the person reading it. Since
+ * idea-rows (D13) that fact is the class's: `static readonly conditional
+ * = true` on the exit class, which the projection reads through the
+ * kind row's class. This is the check that an author cannot forget it.
  *
  * ⚠⚠ **Phrased BY SHAPE, deliberately, and not as "extends
- * `FordExit`".** A kind row whose class defines `refreshCrossing` — the
- * protocol every conditional exit shares: re-read the thing that moves
- * (the river, the snow, the ice), called from its async `canTraverse` —
- * is a way that closes itself at the traverse,
- * whatever it is called. This is a KERNEL gate and `FordExit` is the
- * transport pack's class; a kernel gate enumerating a pack's classes
- * is the coupling this repo refuses everywhere else, and the lane
- * compile already demonstrated the alternative by asking for the
- * refresh protocol by shape. ⭐ A tidal causeway is then caught with
- * no kernel edit at all.
+ * `FordExit`".** A class that defines `refreshCrossing` — the protocol
+ * every conditional exit shares: re-read the thing that moves (the
+ * river, the snow, the ice), called from its async `canTraverse` — is a
+ * way that closes itself at the traverse, whatever it is called, so it
+ * must declare the static. This is a KERNEL gate and `FordExit` is the
+ * transport pack's class; a kernel gate enumerating a pack's classes is
+ * the coupling this repo refuses everywhere else. ⭐ A tidal causeway is
+ * then caught with no kernel edit at all.
  *
  * ⚠ The honest residue: a conditional class that closes by some means
  * other than `blocked` plans with no caveat until this shape test is
- * widened. That is a content rule with a gate, which is the shape this
- * repo accepts for authored facts.
+ * widened.
  */
 function conditionalKindFindings(idx: InheritanceIndex): string[] {
   const sources = packSources();
   const out: string[] = [];
   // ⚠ Memoised BY CLASS PATH: 1,500-odd rows name a couple of hundred
   // distinct classes, so a read per ROW would be an order of magnitude
-  // of wasted I/O. Measured: this rule costs ~6s on a gate that
-  // already took ~45s (44.8s → 51.3s), which is the whole reason it
-  // reads rows rather than standing a world up.
-  const closes = new Map<string, boolean>();
-  const closesItself = (classPath: string): boolean => {
-    const memo = closes.get(classPath);
-    if (memo !== undefined) return memo;
-    let verdict = false;
-    try {
-      const source = readFileSync(classFileOf(classPath, sources), "utf8");
-      verdict =
-        /\basync\s+refreshCrossing\s*\(/.test(source);
-    } catch {
-      verdict = false;
-    }
-    closes.set(classPath, verdict);
-    return verdict;
-  };
+  // of wasted I/O.
+  const seen = new Set<string>();
   for (const row of idx.rows.values()) {
     const eff = effectiveRow(row.path, idx.rows, idx.rules);
-    if (!eff.class) continue;
-    if (!closesItself(eff.class)) continue;
-    // The authored key or the field it lands in (`Exit.fieldMeta` declares
-    // `_conditional`, so a row that authors the declared key adds no
-    // orphan to lint:instanceable's ratchet).
-    if (eff.data.conditional === true || eff.data._conditional === true) continue;
-    out.push(
-      `${row.path} — class ${eff.class} closes itself at the traverse ` +
-        `(it defines \`refreshCrossing\`), so the ` +
-        `row must declare \`conditional: true\`. Without it the index ` +
-        `carries no caveat and a route plan over this way says nothing ` +
-        `about the fact that it is not always there.`,
-    );
+    if (!eff.class || seen.has(eff.class)) continue;
+    seen.add(eff.class);
+    let source: string;
+    try {
+      source = readFileSync(classFileOf(eff.class, sources), "utf8");
+    } catch {
+      continue; // an unresolvable class is lint:instanceable's finding
+    }
+    const finding = conditionalClassFinding(eff.class, source);
+    if (finding !== null) out.push(finding);
   }
   return out;
 }
+
+/**
+ * The finding for one exit class's source, or null: a class that defines
+ * `refreshCrossing` must declare `static readonly conditional = true`.
+ * Exported for its unit test.
+ */
+export function conditionalClassFinding(classPath: string, source: string): string | null {
+  if (!CLOSES_ITSELF.test(source)) return null;
+  if (DECLARES_CONDITIONAL.test(source)) return null;
+  return (
+    `${classPath} closes itself at the traverse (it defines ` +
+    `\`refreshCrossing\`), so the class must declare ` +
+    `\`static readonly conditional = true\`. Without it the index ` +
+    `carries no caveat and a route plan over this way says nothing ` +
+    `about the fact that it is not always there.`
+  );
+}
+
+/** A class body that defines the refresh protocol. */
+const CLOSES_ITSELF = /\basync\s+refreshCrossing\s*\(/;
+/** …and declares itself the kind of way that closes (D13). */
+const DECLARES_CONDITIONAL =
+  /\bstatic\s+(?:override\s+)?readonly\s+conditional\s*(?::\s*boolean\s*)?=\s*true\b/;
 
 /**
  * ⭐ (geography) **Every landmark stands somewhere on the chart.** A
@@ -474,7 +476,6 @@ function landmarkPointFindings(idx: InheritanceIndex): string[] {
     for (let p = path; p.length > 0; p = p.slice(0, Math.max(0, p.lastIndexOf("/")))) {
       const d = data(p);
       if (typeof d?._address === "string" && d._address !== "") return d._address;
-      if (typeof d?.address === "string" && d.address !== "") return d.address;
       if (p.lastIndexOf("/") <= 0) break;
     }
     return null;

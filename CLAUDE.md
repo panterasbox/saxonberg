@@ -242,7 +242,7 @@ behavior. Read the relevant doc before editing in its area.
   - [collections.md](./docs/subsystems/collections.md) — canonical surfaces for collection-shaped mixins, naming axes
   - [hot-reload.md](./docs/subsystems/hot-reload.md) — HotReloadApi state machine, clone integration, controller dispatch
   - [content-packs.md](./docs/subsystems/content-packs.md) — versioned content packages: the PackApi reconcile installer, the contribution kinds (domain / document over `DocumentKinds` / settings / subject / wiki / command-view) and their policies, `sourcePack` stamps, the manifest's `requires` (groups + title claims) / `boot` / `maintainers`, the boot union, `SAXONBERG_PACKS`, the **capability rung** (a pack ships `src/`; the class-source table, `resolveClassFile`, the server's `exports` map as the pack import profile, the deployment manifest, the rung check), the sixty-five shipped packs (the platform is pack zero; arcana, trade-distilling and trade-hospitality the capability packs; trade-shopkeeping the first carved OUT of the kernel; distribution the decoupler; the metal chain's trade-mining/trade-fuel/trade-smelting over rejection, a venue pack with no `src/` at all — and trade-forestry, whose pack-owned LOCATION class that venue's rows name, so a second wood is rows; tpa the teleport network's works behind the kernel's `TravelNode` shape; brains in packs via `src/behavior/`; a pack's own `src/lib/` for inherited substrate; the `archetype` kind; the stub trades; no seeders)
-  - [race.md](./docs/subsystems/race.md) — Material substrate (capabilities named for the physics, a tree of kinds, `lint:material-kinds`), Clade scope, BodyPlan + Species templates, OrganismMixin, animacy gating
+  - [race.md](./docs/subsystems/race.md) — Material substrate (capabilities named for the physics, a tree of material classes, `lint:material-classes`), Clade scope, BodyPlan + Species templates, a species' kingdom inherited from its kind, OrganismMixin, animacy gating
   - [vitals.md](./docs/subsystems/vitals.md) — body-state substrate: the Agent/Creature/Character split, VitalsMixin, BodyPlan anatomy, death seams
   - [harm.md](./docs/subsystems/harm.md) — the injury driver: `ConditionApi.inflict`, five trauma behaviors, reconcile-on-read wounds, the medic vertical
   - [blood.md](./docs/subsystems/blood.md) — the blood loop: ABO type seeded on identity, the drawn unit's payload + freshness, the durative `bleed`/`transfuse` engaged acts and the `marrow` reserve, the transfusion-reaction condition, the operation catalogue + `Prescription` slip
@@ -1041,7 +1041,7 @@ good"* and none said *"a movable"*. Two prefixes name a variant:
 
 **Placement within `platform/<branch>/`:** flat at `platform/<branch>/<Name>.ts` by default. A
 `platform/<branch>/<cluster>/` directory only where 3+ cohesive classes land together
-— today `equipment/`, `modalities/`, `location/`, `species/`, `magic/`,
+— today `equipment/`, `modalities/`, `location/`, `species/`, `magic/`, `zone/`,
 `corpo/`, `persistence/`, `sandbox/`, `material/`, plus the pre-existing
 `instrument/`. ⚠ **No cluster is load-bearing — `material/` included.**
 Materials load per row by their doors (a holder's constituent field, an

@@ -16,7 +16,7 @@ import { packSources } from '../pack-roots';
 
 const BIOME = '/platform/idea/Biome';
 const SKY = '/platform/idea/SkyExposedBiome';
-const FOLDER = '/platform/idea/FolderZone';
+const FOLDER = '/platform/idea/zone/FolderZone';
 const ROOM = '/platform/place/Location';
 
 const facts: BiomeClassFacts = {

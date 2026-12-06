@@ -40,7 +40,7 @@ from NPCs. The sender never forces a glyph onto the reader. (The
 per-channel client toggle is Layer 2 — *What's deferred*.)
 
 Emotes are NOT speech. Speech rides `VocalMixin` (acoustic, propagates
-through the `SoundModality` walk, gated by atmospheric medium and
+through the `HearingModality` walk, gated by atmospheric medium and
 hearing organs). An emote is **two scenes** (`SoulMixin.sendEmoteScenes`):
 the **room** — self, everyone sharing the actor's place, a target standing
 there — stamped with NO modality, so every sensor receives it and an NPC's

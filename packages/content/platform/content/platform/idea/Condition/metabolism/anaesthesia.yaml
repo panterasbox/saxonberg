@@ -7,16 +7,12 @@
 # ⭐ Fiction is ours (greywort, a hooded marsh herb); the mechanism a
 # player touches is honest — a substance, administered, with an effect
 # they can reason about. Controlled: a doctor prescribes, a nurse gives.
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/toxin
 data:
   name: anaesthesia
   signature:
     - { kind: sedation, atStage: 2 }
     - { kind: expression, bands: 2 }
-  progression:
-    law: burden
-  resolution:
-    by: time
   observableSigns: [drowsy, slack, unrousable]
   prescriptionOnly: true
   toxinBehavior:

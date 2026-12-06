@@ -10,7 +10,7 @@
  *
  * A capability of a material, named for the substance's physics, never for
  * a process that reads it (material-decomposition D1). A consumer narrows
- * with `MixinApi.hasToxicity(m)` and never on a material's kind.
+ * with `MixinApi.hasToxicity(m)` and never on a material's class.
  */
 
 import type { ToxinTag } from '../metabolism/Metabolic';

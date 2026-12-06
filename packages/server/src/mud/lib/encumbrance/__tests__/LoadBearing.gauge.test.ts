@@ -14,7 +14,7 @@ import { MixinApi } from '../../../api/mixin';
 import { Mixins } from '../../mixin';
 import { Quantity } from '../../quantity';
 import { LOAD_BEARING_DEFAULTS } from '../LoadBearing';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../../material/Metal';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import {

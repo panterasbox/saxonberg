@@ -12,7 +12,7 @@
 # child title to the group. Personal space is a right (/home, the
 # self-home rule); group space is a grant. See
 # docs/subsystems/sandbox.md.
-class: /platform/idea/WireZone
+class: /platform/idea/zone/WireZone
 data:
   name: studio
   wire: true

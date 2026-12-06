@@ -1,7 +1,6 @@
-class: /platform/idea/Discipline
+extends: /platform/idea/Discipline/kind/knowledge
 data:
   key: retail-sales
-  channel: knowledge
   label: Wholesale and retail sales
   iscedf: "0416"  # ISCED-F 2013 field-of-education code
   specializes:

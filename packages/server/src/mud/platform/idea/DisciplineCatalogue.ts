@@ -171,6 +171,7 @@ export default class DisciplineCatalogue extends DisciplineCatalogueBase {
     const templates = await Template.findByClass(Discipline.CLASS_PATH);
     const map = new Map<string, DisciplineDescriptor>();
     for (const tpl of templates) {
+      if (tpl.abstract === true) continue; // a kind (idea-rows D2.1)
       const descriptor = buildDescriptor(tpl.data);
       if (descriptor) map.set(descriptor.key, descriptor);
     }

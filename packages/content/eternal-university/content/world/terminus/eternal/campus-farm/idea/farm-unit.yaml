@@ -28,12 +28,9 @@
 # market whose lowest rung asks for something is a market somebody can
 # be locked out of. Two places, because one farm hand is a curiosity and
 # two is a job anybody can walk into.
-class: /platform/idea/Business
+extends: /world/terminus/idea/crown-outfit
 data:
   name: "the university farm"
-  appointingAuthority:
-    kind: office
-    office: prime-minister
   positions:
     - key: labourer
       hiring: on-the-spot

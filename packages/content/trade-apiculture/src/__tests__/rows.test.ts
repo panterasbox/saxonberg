@@ -143,9 +143,11 @@ describe('the honeybee', () => {
   });
 
   it('⭐ the lifespan is the QUEEN’s — she is the one individual', () => {
-    // The row said 0–1 days, which is nothing's lifespan.
-    expect(bee.data?.lifespanMin as number).toBeGreaterThan(300);
-    expect(bee.data?.lifespanMax as number).toBeGreaterThan(1000);
+    // The row said 0–1 days, which is nothing's lifespan; then 720–1,800,
+    // the queen's span in DAYS — read as years, centuries. ⭐ In years, as
+    // every lifespan is (idea-rows F9): two to five.
+    expect(bee.data?.lifespanMin as number).toBe(2);
+    expect(bee.data?.lifespanMax as number).toBe(5);
   });
 
   it('a colony has a temper with a floor and a ceiling', () => {

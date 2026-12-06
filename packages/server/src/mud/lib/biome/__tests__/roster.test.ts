@@ -70,12 +70,12 @@ describe('Biome roster — slim demonstrative inventory', () => {
     const seed = YAML.parse(
       readFileSync(join(SEEDS_DIR, '../biome.yaml'), 'utf-8'),
     ) as BiomeSeed;
-    expect(seed.class).toBe('/platform/idea/FolderZone');
+    expect(seed.class).toBe('/platform/idea/zone/FolderZone');
   });
 
   it('sub-folders for sub-team scoping are FolderZones', () => {
     for (const f of ['outdoor.yaml', 'indoor.yaml']) {
-      expect(loadSeed(f).class).toBe('/platform/idea/FolderZone');
+      expect(loadSeed(f).class).toBe('/platform/idea/zone/FolderZone');
     }
   });
 

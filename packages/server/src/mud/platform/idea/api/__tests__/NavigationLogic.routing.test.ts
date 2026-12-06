@@ -36,7 +36,7 @@ let graph: Array<Record<string, unknown>>;
 
 function install(rows: readonly Row[]): void {
   seedKernelContentStore([
-    { path: ZONE, class: '/platform/idea/place/CartesianZone', data: {} },
+    { path: ZONE, class: '/platform/idea/zone/CartesianZone', data: {} },
     ...rows.map((r) => ({
       path: P(r.leaf),
       class: '/platform/place/Locale',
@@ -588,7 +588,7 @@ describe('costMatrix — the matrix, and no order', () => {
 describe('the extent scope is the AUTHOR\'s to choose', () => {
   beforeEach(() => {
     seedKernelContentStore([
-      { path: ZONE, class: '/platform/idea/place/CartesianZone', data: {} },
+      { path: ZONE, class: '/platform/idea/zone/CartesianZone', data: {} },
       {
         path: `${ZONE}/quarter/a`,
         class: '/platform/place/Locale',

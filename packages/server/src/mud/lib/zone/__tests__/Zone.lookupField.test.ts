@@ -4,8 +4,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StuffApi } from '../../../api/stuff';
 import { ZoneApi } from '../../../api/zone';
 import { PersistenceManager, Collections } from '../../../../backend/PersistenceManager';
-import FolderZone from '../../../platform/idea/FolderZone';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import FolderZone from '../../../platform/idea/zone/FolderZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import { Zone } from '../Zone';
 import { makeStuff,
   EXIT_KIND_TEST_ROWS,
@@ -85,7 +85,7 @@ describe('Zone.lookupField', () => {
     installInMemoryStore([
       {
         path: '/narnia/castle',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: {},
       },
     ]);
@@ -98,12 +98,12 @@ describe('Zone.lookupField', () => {
     installInMemoryStore([
       {
         path: '/narnia',
-        class: '/platform/idea/FolderZone',
+        class: '/platform/idea/zone/FolderZone',
         data: {},
       },
       {
         path: '/narnia/castle',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: {},
       },
     ]);
@@ -119,7 +119,7 @@ describe('Zone.lookupField', () => {
     installInMemoryStore([
       {
         path: '/narnia/castle',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: {},
       },
     ]);
@@ -131,12 +131,12 @@ describe('Zone.lookupField', () => {
     installInMemoryStore([
       {
         path: '/eternal',
-        class: '/platform/idea/FolderZone',
+        class: '/platform/idea/zone/FolderZone',
         data: {},
       },
       {
         path: '/eternal/university',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: {},
       },
     ]);
@@ -157,17 +157,17 @@ describe('Zone.lookupField', () => {
     installInMemoryStore([
       {
         path: '/outer',
-        class: '/platform/idea/FolderZone',
+        class: '/platform/idea/zone/FolderZone',
         data: {},
       },
       {
         path: '/outer/middle',
-        class: '/platform/idea/FolderZone',
+        class: '/platform/idea/zone/FolderZone',
         data: {},
       },
       {
         path: '/outer/middle/inner',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: {},
       },
     ]);
@@ -282,12 +282,12 @@ describe('Zone.lookupAncestorField — override seam for barrier subclasses', ()
     installInMemoryStore([
       {
         path: '/zone',
-        class: '/platform/idea/FolderZone',
+        class: '/platform/idea/zone/FolderZone',
         data: {},
       },
       {
         path: '/zone/sub',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: {},
       },
     ]);

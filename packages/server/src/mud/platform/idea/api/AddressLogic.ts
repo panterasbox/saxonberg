@@ -45,7 +45,7 @@ function stepOutward(cursor: Stuff): Stuff | null {
  * The first two steps of the resolve chain — find the address string
  * for `scope`: walk containment-outward to the nearest ancestor that
  * declares an `_address`, else fall through to the outermost
- * Location's spatial zone (`Zone.lookupField('address')`). Returns
+ * Location's spatial zone (`Zone.lookupField('_address')`). Returns
  * `{ address: null }` when no address is declared or inherited
  * anywhere. The one `await` in the model is the zone step.
  */
@@ -88,7 +88,7 @@ async function resolveAddressString(scope: Stuff): Promise<{
   // Step 2 — spatial-zone fallthrough (the one await).
   const zone = outermost.getZone();
   if (zone !== null) {
-    const zoned = await zone.lookupField<string>('address');
+    const zoned = await zone.lookupField<string>('_address');
     if (zoned !== null && zoned !== undefined) {
       return {
         address: zoned,

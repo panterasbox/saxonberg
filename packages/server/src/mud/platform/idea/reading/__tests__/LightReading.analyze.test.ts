@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach , vi } from 'vitest';
 import { withRow } from './row';
 import { driveAnalyze, instrumentWith } from './drive';
 import LightReading from '../LightReading';
-import CartesianZone from '../../place/CartesianZone';
+import CartesianZone from '../../zone/CartesianZone';
 import Location from '../../../../lib/place/Location';
 import { AmbientLitMixin } from '../../../../lib/perception/AmbientLit';
 import { LightSourceMixin } from '../../../../lib/perception/LightSource';

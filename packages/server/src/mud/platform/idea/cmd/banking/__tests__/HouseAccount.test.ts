@@ -152,7 +152,6 @@ function makeStore(price: number): { stock: Stock; torch: Torch } {
     const s = new Stock();
     s.stockLines = [{ itemTemplatePath: TORCH, par: 1 }];
     s.setPrice(TORCH, price);
-    s.discipline = "line";
     s.attendDurationMs = 0;
     s.staffingPolicy = "self-service";
     s.serverPositionKeys = ["clerk"];

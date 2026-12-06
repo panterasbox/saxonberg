@@ -10,7 +10,7 @@ import { ProducingMixin } from '../../husbandry/Producing';
 import { Creature } from '../../creature/Creature';
 import Species from '../../../platform/idea/species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
-import HideHorn from '../../../platform/idea/material/HideHorn';
+import StructuralTissue from '../../../platform/idea/material/StructuralTissue';
 import { StuffApi } from '../../../api/stuff';
 import { Quantity } from '../../quantity';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -53,7 +53,7 @@ describe('the coat', () => {
     installV1QuantityMarshallers();
     standMaterials(TEST_TISSUES);
     makeStuffAtPath(() => {
-      const m = new HideHorn();
+      const m = new StructuralTissue();
       m.setThermalConductivity(Quantity.of(0.04, 'W/(m·K)'));
       m.setWaterAbsorptionCapacity(Quantity.of(30, '%'));
       return m;

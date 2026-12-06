@@ -26,6 +26,17 @@ function walk(dir: string): string[] {
 const rowFile = (path: string): string => join(CONTENT, `${path}.yaml`);
 
 const rows = walk(CONTENT).map((file) => ({ file, row: YAML.parse(readFileSync(file, 'utf8')) }));
+/**
+ * The raw liquor as the game reads it: it `extends:` the cane juice it is
+ * boiled from (idea-rows W3 — a boiled-down row extends its juice), so the
+ * curve, the arrows and the crop are the juice's lines under the liquor's own.
+ */
+const rawLiquor = (): { data: Record<string, any> } => {
+  const own = rows.find((r) => r.file.endsWith('material/raw-liquor.yaml'))!.row;
+  const juice = rows.find((r) => r.file.endsWith('material/cane-juice.yaml'))!.row;
+  expect(own.extends).toBe('/trade/sugar/idea/material/cane-juice');
+  return { data: { ...juice.data, ...own.data } };
+};
 
 describe('trade-sugar rows', () => {
   it('every arrow names a shipped material', () => {
@@ -89,7 +100,7 @@ describe('trade-sugar rows', () => {
   });
 
   it('the strike arrow will not grain an impure liquor (matter-model-overlaps D12)', () => {
-    const liquor = rows.find((r) => r.file.endsWith('material/raw-liquor.yaml'))!.row;
+    const liquor = rawLiquor();
     const strike = liquor.data.concentratesTo.find((a: { becomes: string }) => a.becomes.endsWith('/strike'));
     const crystal = liquor.data.crystallizesTo;
     expect(strike.minPurity).toBe(crystal.minCrystalPurity);
@@ -101,7 +112,7 @@ describe('trade-sugar rows', () => {
   });
 
   it('⭐ sugar crystallizes: the curve stays above the boil all the way up, and the strike holds cold unseeded', () => {
-    const liquor = rows.find((r) => r.file.endsWith('material/raw-liquor.yaml'))!.row;
+    const liquor = rawLiquor();
     const d = liquor.data;
     const at = (pts: Array<[number, number]>, x: number): number => {
       if (x <= pts[0]![0]) return pts[0]![1];

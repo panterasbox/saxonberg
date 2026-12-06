@@ -8,7 +8,7 @@ tags:
 
 Raw skin, which spoils until it is tanned.
 
-A kind of [[HideHorn]]. It adds [[Spoiling]] to what its parent has.
+A kind of [[StructuralTissue]]. It adds [[Spoiling]] to what its parent has.
 
 ## Its materials {#materials}
 

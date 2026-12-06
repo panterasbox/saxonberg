@@ -13,7 +13,7 @@
 # with no coords is in NO GRID and inherits nothing — no address, no
 # Locality, no atmosphere override. Every trade floor in the repo was in
 # that state once.
-class: /platform/idea/place/CartesianZone
+class: /platform/idea/zone/CartesianZone
 data:
   name: textiles-mill
   cellSize: 4.0

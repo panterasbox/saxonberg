@@ -102,7 +102,7 @@ export const TemplatePaths = {
 
   // Class refs / defaults.
   idea: "/lib/stuff/Idea",
-  folderZone: "/platform/idea/FolderZone",
+  folderZone: "/platform/idea/zone/FolderZone",
   rootBiome: "/stuff/idea/biome/universe",
   aetherImplant: "/stuff/thing/AetherImplant",
   // The one species every shade is (aether-devices): tuned by nature.

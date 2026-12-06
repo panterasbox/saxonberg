@@ -12,7 +12,7 @@ import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import FuelStore from '../thing/FuelStore';
 import Package from '@saxonberg/server/mud/platform/thing/Package';
-import Oil from '@saxonberg/server/mud/platform/idea/material/Oil';
+import Hydrocarbon from '@saxonberg/server/mud/platform/idea/material/Hydrocarbon';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
@@ -53,7 +53,7 @@ describe('the fuel store', () => {
     StuffApi.clearAll();
     installV1QuantityMarshallers();
     oil = makeStuffAtPath(() => {
-      const m = new Oil();
+      const m = new Hydrocarbon();
       m.setName('lamp-oil');
       m.setKeywords(['lamp-oil']);
       m.setTags(['liquid', 'lamp-oil', 'fuel', 'flammable']);

@@ -1,0 +1,11 @@
+# ⭐ The LIQUEUR kind — a sweetened spirit: what the four liqueurs share (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 4 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/Spirit
+data:
+  autoignitionTemperature: 638
+  smells: [{ aroma: /base-library/aromas/alcohol/spirit, strength: 300 }, { aroma: /base-library/aromas/herbal, strength: 300 }]
+  tastes: [{ type: sweet, amount: 100 }, { type: bitter, amount: 1 }]

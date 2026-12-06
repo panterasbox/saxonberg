@@ -1,6 +1,6 @@
 # Hog bristle — the stiff hair off a pig's back, split at the tip: what a
 # brush is made of (paint D11).
-class: /platform/idea/material/HideHorn
+class: /platform/idea/material/StructuralTissue
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.03 }, mold: { perYear: 0.03 } }

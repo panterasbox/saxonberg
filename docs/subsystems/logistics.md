@@ -750,7 +750,7 @@ catalogue's own **six-game-hour weather segment**, so a ford and
 
 Both are `transport` classes that copy the ford exactly
 (the async `canTraverse` re-reads as it is asked; the shipped `blocked`
-gate refuses, in the exit's own words; `conditional: true` on the kind row; physical only — a
+gate refuses, in the exit's own words; conditional by class — `static conditional`, idea-rows D13; physical only — a
 `dm` from behind a shut pass goes through):
 
 - **`SnowboundExit`** (`_closesAboveM`, default 0.5 m) reads the snow
@@ -771,8 +771,8 @@ gate refuses, in the exit's own words; `conditional: true` on the kind row; phys
   cannot read each other's verdict. `isBlocked()` is the on-foot summary
   for readers with no mover (fire, the scope walk, routing).
 
-Kind rows author the DECLARED keys (`_conditional`, `_crossesReach`,
-`_closesAboveM`), which `lint:location-graph` and the projection accept,
+Kind rows author the DECLARED keys (`_crossesReach`, `_closesAboveM`;
+`_conditional` until idea-rows made it the class's static), which `lint:location-graph` and the projection accept,
 so a new kind adds no orphan key. The demonstrators are world-seed's
 north and Circle.
 
@@ -1116,8 +1116,8 @@ first thing to revisit if freight speed ever needs to mean something.
 
 ## River build (2026-10-21)
 
-A **ferry** is one conditional edge (`FerryExit`, its kind row
-`_conditional: true`): the route planner costs it and says *not always
+A **ferry** is one conditional edge (`FerryExit`, conditional by its
+class — `static conditional`, idea-rows D13): the route planner costs it and says *not always
 passable*; a journey's leg across it is the ordinary traverse with the rig
 towed. Fords read the BODY now (`FordExit.verdictFor`) — the flood threshold
 is retired. See [river.md](./river.md).

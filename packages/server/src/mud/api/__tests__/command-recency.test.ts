@@ -15,7 +15,7 @@ import { describe, it, expect, beforeEach, vi  } from 'vitest';
 import { Idea } from '../../lib/stuff/Idea';
 import { Agent } from '../../lib/stuff/Agent';
 import Place from '../../lib/stuff/Place';
-import CartesianZone from '../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../platform/idea/zone/CartesianZone';
 import Location from '../../lib/place/Location';
 import Exit from '../../lib/boundary/Exit';
 import Door from '../../platform/thing/Door';

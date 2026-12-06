@@ -154,6 +154,7 @@ export default class ReadingCatalogue extends ReadingCatalogueBase {
     const keepers = new Map<string, string>();
     const isReading = new Map<string, boolean>();
     for (const tpl of templates) {
+      if (tpl.abstract === true) continue; // a kind: never stood up (idea-rows D2.1)
       const kind = meterKindOf(tpl.path);
       if (kind !== null) {
         // A keeper is indexed by its kind and stood up on use.

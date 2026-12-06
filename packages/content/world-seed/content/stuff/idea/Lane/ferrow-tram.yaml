@@ -31,7 +31,6 @@ data:
   name: the Ferrow tramway
   # ⚠ No mode, and that is the point: there is nothing to induce from.
   # (`mode` is the engine default, so the row no longer states it.)
-  seeds: []
   edges:
     - { from: /world/terminus/rejection/place/adit, to: /world/terminus/rejection/place/pithead-yard }
     - { from: /world/terminus/rejection/place/pithead-yard, to: /world/terminus/rejection/place/adit }

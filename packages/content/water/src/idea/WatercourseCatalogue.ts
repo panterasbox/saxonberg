@@ -2017,6 +2017,7 @@ async function loadIndex(): Promise<CompiledIndex> {
   const courses = new Map<string, WatercourseDescriptor>();
 
   for (const tpl of templates) {
+    if (tpl.abstract === true) continue; // a kind (idea-rows D2.1)
     let d = descriptorOf(tpl.data as Record<string, unknown>);
     if (d === null) continue;
     // ⭐ A ditch's lining is WORK somebody does to it, so a loaded course's
@@ -2656,6 +2657,7 @@ async function accumulateCatchments(
   /** Reach → the largest single contribution seen, for the climate proxy. */
   const biggest = new Map<ReachRef, number>();
   for (const tpl of localities) {
+    if (tpl.abstract === true) continue; // a kind (idea-rows D2.1)
     const data = tpl.data as Record<string, unknown>;
     const ref = str(data._reach);
     const km2 = typeof data._catchmentKm2 === 'number' ? data._catchmentKm2 : 0;

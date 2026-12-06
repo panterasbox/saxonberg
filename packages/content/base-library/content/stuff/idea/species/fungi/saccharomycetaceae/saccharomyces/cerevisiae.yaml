@@ -6,14 +6,8 @@
 # plantae precedent (the directory carries the taxonomy). The body plan
 # is the least-wrong sessile — a yeast has no body the simulation
 # resolves.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/fungus
 data:
   binomial: Saccharomyces cerevisiae
   commonNames: ["yeast", "wine yeast", "ale yeast", "brewer's yeast"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
-  _parentCladePath: /stuff/idea/species/fungi
-  lifecycleStates: ["alive", "dead"]
-  reproductiveMode: asexual
   lifespanMax: 1
-  circadianBand: aperiodic
-  diet: saprotrophy

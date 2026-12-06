@@ -6,10 +6,8 @@
 # It weeps: the pores that make it light let water through, so an unglazed
 # jar sweats and keeps its water cool. Read by the porosity the heat-work
 # gave it (W1).
-class: /platform/idea/material/Ceramic
+extends: /stuff/idea/material/kind/fired-ceramic
 data:
-  # ⭐ Decomposition: frost spalls it — authorable as a state; not derived from a history yet.
-  degradation: { frost: {} }
   name: terracotta
   keywords: [terracotta, clay, earthenware, fired]
   appearance: porous orange-red terracotta

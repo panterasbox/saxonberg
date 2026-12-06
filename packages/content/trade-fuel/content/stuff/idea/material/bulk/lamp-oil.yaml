@@ -15,7 +15,7 @@
 #
 # ⚠ Fuel value and ignition are the MATERIAL's, read off here and never
 # restated on the good — a lamp burns lamp oil because of what lamp oil is.
-class: /platform/idea/material/Oil
+class: /platform/idea/material/Hydrocarbon
 data:
   smells: [{ aroma: /base-library/aromas/oil/petroleum, strength: 600 }]
   burning: [{ aroma: /base-library/aromas/smoke/oil-smoke, strength: 800 }]

@@ -8,7 +8,7 @@
 # and on grade it is set paving, off grade it is a slab. ⭐ Which is the
 # epoch lens working as intended — the mechanism is the same from a Roman
 # opus caementicium floor to a substation, and only the dynamics differ.
-class: /platform/idea/material/Ceramic
+class: /platform/idea/material/Plaster
 data:
   # ⭐ Decomposition: frost spalls it — authorable as a state; not derived from a history yet.
   degradation: { frost: {} }

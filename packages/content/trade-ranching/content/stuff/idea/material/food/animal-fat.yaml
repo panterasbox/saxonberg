@@ -10,15 +10,13 @@
 # else wants.
 #
 # ⚠ It lives in the COMMONS: fat is a fact about animals.
-class: /platform/idea/material/Fat
+extends: /stuff/idea/material/kind/animal-fat
 data:
   smells: [{ aroma: /base-library/aromas/fat, strength: 100 }]
-  tastes: [{ type: umami, amount: 0.5 }]
   name: animal fat
   keywords: [animal, fat, tallow, suet]
   appearance: hard and waxy white
   density: 900
-  specificHeat: 2000
   thermalConductivity: 0.17
   electricalConductivity: 1.0e-12
   hardness: 1
@@ -28,6 +26,5 @@ data:
   # What makes something a medium is the `fat` tag, and rendering is what
   # confers it.
   smokePoint: 478
-  nutrients: ["fat"]
   nutrientAmounts: { fat: 900000 }
   tags: ["food", "suet", "rendering", "once-living"]

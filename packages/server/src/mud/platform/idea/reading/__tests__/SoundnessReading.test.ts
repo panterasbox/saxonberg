@@ -17,7 +17,7 @@ import ConditionReading from '../ConditionReading';
 import Location from '../../../../lib/place/Location';
 import Tool from '../../../thing/Tool';
 import Assembly from '../../../thing/Assembly';
-import Metal from '../../material/Metal';
+import Metal from '../../../../lib/material/Metal';
 import Wood from '../../material/Wood';
 import TemplateApplier from '../../TemplateApplier';
 import { CommandGiverMixin } from '../../../../lib/command/CommandGiver';

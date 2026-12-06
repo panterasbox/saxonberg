@@ -20,4 +20,3 @@ data:
   requires: [recipe-knowledge]
   specializes: [fermenting]
   synergizes: [stockmanship, cooking]
-  conferrals: []

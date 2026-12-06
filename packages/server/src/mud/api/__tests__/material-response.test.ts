@@ -5,7 +5,7 @@ import { MaterialLogic } from '../../platform/idea/api/MaterialLogic';
 import { SecurityError } from '../../lib/security/errors';
 import { StuffApi } from '../stuff';
 import Material from '../../lib/material/Material';
-import Metal from '../../platform/idea/material/Metal';
+import Metal from '../../lib/material/Metal';
 import { Construction } from '../../lib/material/Construction';
 import { Grade } from '../../lib/craft/Grade';
 import { Quantity } from '../../lib/quantity';

@@ -9,7 +9,6 @@ data:
     A scarred counter with a brass rail, coils of line underneath and a slate of prices nailed above.
   _materialPath: /stuff/idea/material/wood/oak
   mass: 70
-  discipline: scrum
   serverPositionKeys: [master]
   businessPath: /world/terminus/wharfside/diving/idea/outfit
   stockLines:

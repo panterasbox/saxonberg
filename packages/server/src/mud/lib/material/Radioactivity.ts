@@ -24,13 +24,13 @@
  * as a subclass declaration:
  *
  * ```typescript
- * export default class RadioactiveMetal extends RadioactivityMixin(ToxicMetal) {}
+ * export default class RadioactiveMetal extends RadioactivityMixin(ElementalMetal) {}
  * ```
  *
  * Templates that need the capability use `class:
  * /platform/idea/material/RadioactiveMetal`. It is the one
- * capability only one kind composes; a future one (`SuperconductorMixin`,
- * `PiezoelectricMixin`, …) goes on the kind whose members have it, or on a
+ * capability only one material class composes; a future one (`SuperconductorMixin`,
+ * `PiezoelectricMixin`, …) goes on the class whose members have it, or on a
  * one-step child — never a class per combination (material decomposition).
  *
  * **Cross-reference shape (LOCKED).** `_decayProductPath` is a path

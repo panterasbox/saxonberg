@@ -20,7 +20,7 @@ material has it when every member does.
 
 ## Kinds that have it {#kinds}
 
-[[NonMetal]], [[FuelGas]], [[Wood]], [[Fiber]], [[Spirit]], [[FatOilWax]], [[Polymer]], [[SolidFuel]], [[Oil]], [[CoatingOil]], [[Resin]]
+[[NonMetal]], [[FuelGas]], [[Wood]], [[Fiber]], [[Spirit]], [[Lipid]], [[Polymer]], [[SolidFuel]], [[Hydrocarbon]], [[Finish]], [[Resin]]
 
 ## Materials that have it {#materials}
 

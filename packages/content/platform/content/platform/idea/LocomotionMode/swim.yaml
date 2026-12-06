@@ -9,7 +9,6 @@ data:
   bodyProfile: horizontal
   groundContact: none
   requiresBodyPlanMode: [swim]
-  requiresPosture: []
   costMultiplier: 2.0
   enablementMixin: SwimmableMixin
   medium: water

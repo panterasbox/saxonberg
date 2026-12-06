@@ -12,7 +12,7 @@
 # organism and why salting alone is not an answer to it. (The cures this
 # build ships go well below that, so the property is authored and correct
 # and waits for a lighter cure to exercise it.)
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/infection
 data:
   name: staphylococcal food poisoning
   # ⭐⭐ The hydration drain, MOVED OUT OF CODE. It used to be
@@ -26,8 +26,6 @@ data:
     - { kind: reserve, reserve: hydration, pctPerHour: -4 }
   progression:
     law: logistic
-  resolution:
-    by: rest
   observableSigns: [nauseous, pallid, sweating]
   pathogenBehavior:
     reach: intoxicate

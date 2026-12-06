@@ -39,6 +39,8 @@ interface Row {
   path: string;
   class: string;
   data: Record<string, unknown>;
+  extends?: string;
+  abstract?: boolean;
 }
 
 function walk(dir: string): string[] {
@@ -61,18 +63,32 @@ function allRows(): Row[] {
       if (rel.startsWith('recipes/') || rel.startsWith('settings/') || rel.startsWith('archetypes/') || rel.startsWith('name-banks/')) continue;
       const raw = parse(readFileSync(file, 'utf8')) as {
         class?: string;
+        extends?: string;
+        abstract?: boolean;
         data?: Record<string, unknown>;
       } | null;
-      if (!raw || typeof raw.class !== 'string') continue;
+      if (!raw || (typeof raw.class !== 'string' && typeof raw.extends !== 'string')) continue;
       rows.push({
         pack,
         path: '/' + rel.replace(/\.yaml$/, ''),
-        class: raw.class,
+        class: raw.class ?? '',
         data: raw.data ?? {},
+        ...(raw.extends ? { extends: raw.extends } : {}),
+        ...(raw.abstract ? { abstract: true } : {}),
       });
     }
   }
-  return rows;
+  // ⭐ A row that extends a kind (idea-rows W4: the fruits extend `fruit`)
+  // reads as the game reads it — the kind's class and lines under its own;
+  // the kinds themselves are not rows anything grows.
+  const at = new Map(rows.map((r) => [r.path, r]));
+  const resolve = (r: Row): Row => {
+    const p = r.extends ? at.get(r.extends) : undefined;
+    if (!p) return r;
+    const k = resolve(p);
+    return { ...r, class: r.class || k.class, data: { ...k.data, ...r.data } };
+  };
+  return rows.filter((r) => !r.abstract).map(resolve);
 }
 
 const rows = allRows();
@@ -113,7 +129,7 @@ describe('trade-farming — the ten grown families resolve end to end', () => {
       expect(material, `material row ${materialPath}`).toBeDefined();
       // Plain, or with a smell of its own: both are a consumable.
       // Edible matter (the A4 gather predicate): its KIND composes Edibility.
-      expect(material!.class).toMatch(/^\/platform\/idea\/material\/(Food|SolidFood|Syrup|Drink|Spirit|Flesh|Muscle|Fat|EdibleHerb|EdibleSalt|Water)$/);
+      expect(material!.class).toMatch(/^\/platform\/idea\/material\/(Food|SolidFood|Syrup|LiquidFood|Spirit|Flesh|Muscle|Fat|EdibleHerb|EdibleSalt|Water)$/);
       expect(material!.data.tags as string[]).toContain(key);
 
       // The species row exists at the plant's own path.
@@ -161,14 +177,14 @@ describe('trade-farming — the ten grown families resolve end to end', () => {
     expect(avenueExits.southwest?.destination).toBe('/world/terminus/market/square');
     // The zone row is the sibling .yaml.
     expect(byPath.get('/world/terminus/market')!.class).toBe(
-      '/platform/idea/place/CartesianZone',
+      '/platform/idea/zone/CartesianZone',
     );
 
     const stalls = byPath.get('/world/terminus/market/stalls');
     expect(stalls).toBeDefined();
     // Re-classed by the economic bootstrap: a Stock that lets stalls.
     expect(stalls!.class).toBe('/world/terminus/market/thing/MarketStalls');
-    expect(stalls!.data.stockLines).toEqual([]); // consignment-only, no par
+    expect(stalls!.data.stockLines ?? []).toEqual([]); // consignment-only, no par
     expect(Number(stalls!.data.listingCapOverride)).toBeGreaterThan(24);
     expect((square!.data.props as string[])).toContain(
       '/world/terminus/market/stalls',

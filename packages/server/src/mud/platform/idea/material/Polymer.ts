@@ -1,9 +1,9 @@
 /**
  * Polymer — rubber and its kin — a mixture that cures, burns and melts.
  *
- * A KIND of material (material decomposition): what the substance is.
+ * A material CLASS (material decomposition): what the substance is.
  * Composes `Solidity`, `Kinetic`, `Combustion`, `Fusion`, `Porosity`,
- * `Mixture`. Consumers never narrow on a kind — they ask for a capability
+ * `Mixture`. Consumers never narrow on a material class — they ask for a capability
  * (`MixinApi.has<Capability>`).
  */
 import Organic from "../../../lib/material/Organic";

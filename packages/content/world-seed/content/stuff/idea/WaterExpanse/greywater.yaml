@@ -21,7 +21,7 @@ data:
   name: the Greywater
   origin: { latDeg: 42.000, lonDeg: -8.470 }
   # The map a chart of it files under — `map greywater`.
-  address: greywater
+  _address: greywater
   prevailingDeg: 240
   trafficDefault: 0.12
   depthM: 70

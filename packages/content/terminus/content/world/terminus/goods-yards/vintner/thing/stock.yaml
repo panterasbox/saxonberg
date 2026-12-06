@@ -8,12 +8,9 @@ data:
   keywords: [stock, pallet, cases, vintner]
   register: definite
   longDescription: "Cases of corked bottles on a cool stone floor, straw between the necks."
-  discipline: scrum
-  serverPositionKeys: []
   businessPath: /world/terminus/goods-yards/vintner/idea/outfit
   # ⭐ The producer names its lines (the scan sweep's review, 2026-10-15):
   # the reset sweep makes each one up to par here. The goods say nothing
   # about where they are made.
   stockLines:
     - { itemTemplatePath: /trade/winemaking/thing/wine-bottle, par: 10 }
-  prices: {}

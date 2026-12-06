@@ -26,16 +26,10 @@
 # Foxfire is real: several *Mycena* species genuinely glow, continuously
 # and coldly, from luciferin oxidation. The invention is the brightness,
 # not the mechanism.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/fungus
 data:
   binomial: Mycena lucifera
   commonNames: ["glowcap", "foxfire", "lamp fungus"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
-  _parentCladePath: /stuff/idea/species/fungi
   _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: none
-  reproductiveMode: asexual
   lifespanMax: 1
   circadianBand: cathemeral
-  diet: saprotrophic

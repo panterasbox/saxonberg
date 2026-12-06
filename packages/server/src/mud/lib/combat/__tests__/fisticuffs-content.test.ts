@@ -26,7 +26,23 @@ interface Fist {
   massScaled?: boolean;
 }
 interface SpeciesRow {
+  extends?: string;
   data?: { sentient?: boolean; naturalAttacks?: Fist[] };
+}
+
+// The peoples state the fist once, on the `hominid` kind they extend
+// (idea-rows W5), so the row under test is the EFFECTIVE one: the nearest
+// `naturalAttacks` along the row's `extends:` chain.
+const STUFF = fileURLToPath(
+  new URL("../../../../../../content/species-and-names/content/stuff/", import.meta.url),
+);
+function attacksOf(row: SpeciesRow): Fist[] {
+  if (row.data?.naturalAttacks) return row.data.naturalAttacks;
+  if (!row.extends?.startsWith("/stuff/")) return [];
+  const parent = parse(
+    readFileSync(STUFF + row.extends.slice("/stuff/".length) + ".yaml", "utf8"),
+  ) as SpeciesRow;
+  return attacksOf(parent);
 }
 
 describe("fisticuffs — the humanoid clade carries the mass-scaled fist", () => {
@@ -39,7 +55,7 @@ describe("fisticuffs — the humanoid clade carries the mass-scaled fist", () =>
   for (const file of files) {
     it(`${file} declares a mass-scaled blunt fist`, () => {
       const row = parse(readFileSync(HOMO + file, "utf8")) as SpeciesRow;
-      const attacks = row.data?.naturalAttacks ?? [];
+      const attacks = attacksOf(row);
       const fist = attacks.find((a) => a.key === "fist");
       expect(fist, `${file} has a fist natural attack`).toBeDefined();
       expect(fist!.channel).toBe("blunt");

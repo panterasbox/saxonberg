@@ -34,7 +34,7 @@ import { makeStuff, stampTemplatePathForTest,
   seedKernelContentStore,
 } from '../../lib/security/__tests__/test-setup';
 import Crate from '../../platform/thing/Crate';
-import CartesianZone from '../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../platform/idea/zone/CartesianZone';
 
 const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
 const ANNEXES = ['trade-brewing', 'trade-winemaking', 'trade-bottling', 'trade-farming', 'trade-cooking'];
@@ -415,7 +415,7 @@ describe('libations annexes — the serving recipes and the zone', () => {
     // The zone's census `stocks:` table retired in the scan sweep's
     // review: how many stand in the yard is the stock's own fact.
     const zoneRow = byPath.get(VESHKO)!;
-    expect(zoneRow.class).toBe('/platform/idea/place/CartesianZone');
+    expect(zoneRow.class).toBe('/platform/idea/zone/CartesianZone');
     expect(zoneRow.data.stocks).toBeUndefined();
     expect(parOf(`${VESHKO}/thing/volk`)).toBe(24);
     expect(parOf('/trade/distilling/thing/gin')).toBe(18);

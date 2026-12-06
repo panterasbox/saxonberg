@@ -11,7 +11,6 @@ data:
     A long plank counter heaped with coils, hanks of grey hemp and skeins of yarn, a chalked board of prices behind it.
   _materialPath: /stuff/idea/material/wood/oak
   mass: 70
-  discipline: scrum
   serverPositionKeys: [keeper]
   businessPath: /world/terminus/wharfside/ropewalk/idea/outfit
   stockLines:

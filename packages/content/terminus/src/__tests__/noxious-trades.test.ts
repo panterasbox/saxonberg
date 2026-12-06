@@ -21,7 +21,7 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 
@@ -35,8 +35,13 @@ interface Doc {
   data: Record<string, unknown>;
 }
 
+/** A row as the world reads it: its `extends:` chain (this pack's kinds) merged. */
 function doc(file: string): Doc {
-  return YAML.parse(readFileSync(file, 'utf8')) as Doc;
+  const own = YAML.parse(readFileSync(file, 'utf8')) as Doc;
+  const parentFile = own.extends ? `${CONTENT}${own.extends.replace(/^\//, '')}.yaml` : '';
+  if (!parentFile || !existsSync(parentFile)) return own;
+  const parent = doc(parentFile);
+  return { ...parent, ...own, class: own.class ?? parent.class, data: { ...parent.data, ...(own.data ?? {}) } };
 }
 
 interface Position {
@@ -60,7 +65,7 @@ describe('three premises, and all three are VACANT', () => {
     for (const p of PREMISES) {
       const o = outfit(p);
       expect(o.class, p).toBe('/platform/idea/Business');
-      expect(o.data.rosterSlots, p).toEqual([]);
+      expect(o.data.rosterSlots ?? [], p).toEqual([]); // the class's empty list
       expect(o.data.positions.length, p).toBe(1);
     }
   });

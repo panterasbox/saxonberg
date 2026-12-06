@@ -16,7 +16,7 @@ import Species from '../../species/Species';
 import BodyPlan from '../../species/BodyPlan';
 import Garment from '../../../thing/equipment/Garment';
 import Weapon from '../../../thing/equipment/Weapon';
-import Metal from '../../material/Metal';
+import Metal from '../../../../lib/material/Metal';
 import { Construction } from '../../../../lib/material/Construction';
 import { StuffApi } from '../../../../api/stuff';
 import { Quantity } from '../../../../lib/quantity';

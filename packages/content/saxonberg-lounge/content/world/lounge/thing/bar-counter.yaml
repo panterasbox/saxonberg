@@ -18,7 +18,6 @@ data:
   # back-bar — that is what `house stock` reports, what the restocks beat
   # shelves onto, and what the room's own prose means by "the rail is
   # stocked by BUYING". `taps` is the thing you pull.
-  discipline: scrum
   staffingPolicy: self-service
   serverPositionKeys: [bartender]
   businessPath: /world/lounge/idea/business

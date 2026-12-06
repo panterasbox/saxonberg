@@ -17,7 +17,7 @@ material has it when every member does.
 
 ## Kinds that have it {#kinds}
 
-[[NonMetal]], [[Clay]], [[Soil]], [[Acid]], [[Lye]], [[Water]], [[Gas]], [[Organic]], [[PigmentPaint]], [[Glue]]
+[[NonMetal]], [[Clay]], [[Soil]], [[Acid]], [[Alkali]], [[Water]], [[Gas]], [[Organic]], [[Finish]], [[Glue]]
 
 ## Materials that have it {#materials}
 

@@ -5,9 +5,7 @@ extends: /stuff/idea/species/kind/hominid
 data:
   illustration: species/draconicus.png
   binomial: Homo draconicus
-  sentient: true
   commonNames: ["dragonborn"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/biped
   # ── Size (textiles A4). Overrides the plan's 70 kg / 1.75 m; `0`
   # would inherit. ⭐ The fiction — *the bearing of an elder wyrm* — FALLS OUT of the
   # arithmetic rather than being asserted: girth = √(mass/stature)
@@ -15,19 +13,8 @@ data:
   # ⚠ Paid for, deliberately: mass drives carry capacity, basal
   # drain, thermal mass and the mass-scaled fist alike. Do not
   # 'balance' the cost away — incomparability is the point.
-  baseMass: 125
+  adultMass: 125
   stature: 2.0
-  # Fisticuffs (the bar-fight build): the humanoid innate — a
-  # mass-scaled blunt fist, so a disarmed or unarmed person can still
-  # brawl and a heavier build hits harder. Rides the same
-  # materials-response funnel as any blunt blow.
-  naturalAttacks:
-    - key: fist
-      channel: blunt
-      massScaled: true
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
-  innateMixins: ["CasterMixin"]
   vitalProfile:
     coreTemperature: { baseline: 312, survivableMin: 303, survivableMax: 318 }
     heartRate: { baseline: 72, survivableMin: 30, survivableMax: 225 }
@@ -40,16 +27,8 @@ data:
   bloodGroups:
     alleles: { A: 0.45, B: 0.45, O: 0.1 }
     system: giant
-  lifecycleStates: ["alive", "dead", "undead"]
-  sexDeterminationSystem: dioecious
-  reproductiveMode: sexual
   lifespanMax: 80
   circadianBand: diurnal
-  diet: omnivore
-  visionProfile:
-    scotopicMin: pitch-black
-    photopicMax: blinding
-    bandShift: 0
   olfactoryProfile:
     acuity: keen
   longDescription: >-

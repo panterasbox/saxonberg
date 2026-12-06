@@ -1,0 +1,10 @@
+# ⭐ The PIGMENT kind — a painter's pigment (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 7 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/Finish
+data:
+  specificHeat: 800
+  thermalConductivity: 0.3

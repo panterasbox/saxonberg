@@ -454,7 +454,7 @@ describe("⭐ Hinkley's is a HEAD problem, not a rights problem (D20 / D27)", ()
     // charter, no treasury, no seats. Water scarcity gave a paper
     // institution something to do; it did not charter a new authority.
     expect(gov.charter ?? '').toBe(''); // the engine default
-    expect(gov.seats).toEqual([]);
+    expect(gov.seats ?? []).toEqual([]); // the engine default
   });
 });
 

@@ -9,16 +9,8 @@
 # woody core by pectin. That is why flax is not simply picked and spun:
 # something has to rot the glue away first, which is what the retting
 # pit is for and why the harvest yields straw rather than fibre.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/plant
 data:
   binomial: Linum usitatissimum
   commonNames: ["flax", "linseed"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
-  _parentCladePath: /stuff/idea/species/plantae
-  _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: monoecious
-  reproductiveMode: sexual
   lifespanMax: 1
-  circadianBand: aperiodic
-  diet: photosynthesis

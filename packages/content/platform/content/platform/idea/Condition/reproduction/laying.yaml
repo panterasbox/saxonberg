@@ -3,7 +3,6 @@
 class: /platform/idea/Condition
 data:
   name: laying
-  signature: []
   resolution:
     by: season
   observableSigns: [red-comb, broad-vent]

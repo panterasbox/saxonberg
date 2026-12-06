@@ -13,7 +13,7 @@ import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach } from 'vitest';
 import { LocomotionApi } from '../../api/locomotion';
 import { ContainmentApi } from '../../api/containment';
-import CartesianZone from '../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../platform/idea/zone/CartesianZone';
 import Location from '../../lib/place/Location';
 import Exit from '../../lib/boundary/Exit';
 import { ClimbableMixin } from '../../lib/locomotion/Climbable';

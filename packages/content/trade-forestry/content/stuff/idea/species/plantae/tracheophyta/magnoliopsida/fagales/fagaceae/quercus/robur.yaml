@@ -6,18 +6,8 @@
 # panel grows into `/trade/forestry/thing/plant/oak-standard`. The
 # living tree is plant tissue; what is felled is `/stuff/idea/material/wood/oak`,
 # and the two rows name each other.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/plant
 data:
   binomial: Quercus robur
   commonNames: ["oak", "English oak", "pedunculate oak"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
-  _parentCladePath: /stuff/idea/species/plantae
-  # The LIVING organism's material; the wood is the material row's fact
-  # (`/stuff/idea/material/wood/oak` → `biologicalSource` → this row).
-  _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: monoecious
-  reproductiveMode: sexual
   lifespanMax: 600
-  circadianBand: aperiodic
-  diet: photosynthesis

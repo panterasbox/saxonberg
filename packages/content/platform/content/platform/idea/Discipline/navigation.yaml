@@ -22,4 +22,3 @@ data:
     Reckoning a position from heading, speed and time; the sight, the
     sounding and the landfall that correct it. Knowing how wrong you
     probably are, and what it would cost to be sure.
-  requires: []

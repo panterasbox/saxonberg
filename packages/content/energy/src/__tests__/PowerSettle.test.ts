@@ -37,7 +37,7 @@ import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
 import { DiagnosticApi } from '@saxonberg/server/mud/api/diagnostics';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
-import FolderZone from '@saxonberg/server/mud/platform/idea/FolderZone';
+import FolderZone from '@saxonberg/server/mud/platform/idea/zone/FolderZone';
 import type { ParcelOwner } from '@saxonberg/server/mud/lib/parcel/ParcelRecord';
 import { makeStuffAtPath, asSystem } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import {

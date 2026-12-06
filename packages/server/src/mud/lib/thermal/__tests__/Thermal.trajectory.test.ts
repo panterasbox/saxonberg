@@ -18,7 +18,7 @@ import Good from "../../stuff/Good";
 import Material from "../../material/Material";
 import Biome from "../../biome/Biome";
 import Location from "../../place/Location";
-import CartesianZone from "../../../platform/idea/place/CartesianZone";
+import CartesianZone from "../../../platform/idea/zone/CartesianZone";
 import { Creature } from "../../creature/Creature";
 import { ThermalMixin } from "../Thermal";
 import { Decay } from "../../Decay";

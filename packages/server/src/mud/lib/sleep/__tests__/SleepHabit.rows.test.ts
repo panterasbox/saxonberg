@@ -70,14 +70,18 @@ function settledHours(h: SleepHabit): number {
 
 describe('species rows — how a kind sleeps', () => {
   const rows = speciesRows();
-  const animals = rows.filter((r) => r.path.includes('/animalia/') || r.chain.some((c) => c.startsWith(KIND)));
+  // ⭐ idea-rows D8: `kind/animal`, `kind/plant` and `kind/fungus` state the
+  // kingdom; the SLEEP kinds are build-3's seven, which extend `kind/animal`.
+  const FAMILY = new Set([`${KIND}animal`, `${KIND}plant`, `${KIND}fungus`]);
+  const sleepKind = (c: string): boolean => c.startsWith(KIND) && !FAMILY.has(c);
+  const animals = rows.filter((r) => r.path.includes('/animalia/') || r.chain.some(sleepKind));
 
   it('finds the census', () => {
     expect(animals.length).toBeGreaterThanOrEqual(38);
   });
 
-  it('every animal row extends a kind, except the two that are not bodies', () => {
-    const loose = animals.filter((r) => !r.chain.some((c) => c.startsWith(KIND))).map((r) => r.path);
+  it('every animal row extends a sleep kind, except the two that are not bodies', () => {
+    const loose = animals.filter((r) => !r.chain.some(sleepKind)).map((r) => r.path);
     // The silkworm is a tray's state and the honeybee a colony: neither is a Creature.
     expect(loose.sort()).toEqual([
       '/stuff/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera',
@@ -101,7 +105,7 @@ describe('species rows — how a kind sleeps', () => {
   // ⚠ People are out of the bound: a person's sleep is chosen and taken in a
   // bed (D4), never the animal's rule on bare ground. Each still resolves.
   it('every kind-backed animal row resolves a habit inside the D3 bound on bare ground', () => {
-    for (const r of animals.filter((x) => x.chain.some((c) => c.startsWith(KIND)))) {
+    for (const r of animals.filter((x) => x.chain.some(sleepKind))) {
       if (r.chain.includes(`${KIND}hominid`)) {
         expect(habitOf(r.data) === null || habitOf(r.data)!.needH === 8, r.path).toBe(true);
         continue;

@@ -2,8 +2,8 @@
  * Residue — what is left over from a process (lees, manure, sweepings); it
  * rots.
  *
- * A KIND of material (material decomposition): what the substance is.
- * Composes `Tissue`, `Perishability`. Consumers never narrow on a kind —
+ * A material CLASS (material decomposition): what the substance is.
+ * Composes `Tissue`, `Perishability`. Consumers never narrow on a material class —
  * they ask for a capability (`MixinApi.has<Capability>`).
  */
 import Organic from "../../../lib/material/Organic";

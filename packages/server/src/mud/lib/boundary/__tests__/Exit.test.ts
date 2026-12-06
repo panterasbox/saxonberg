@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi  } from 'vitest';
 import Exit from '../Exit';
 import Door from '../../../platform/thing/Door';
 import Location from '../../place/Location';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import { ContainmentApi } from '../../../api/containment';
 import { StuffApi } from '../../../api/stuff';
 import { BoundaryApi } from '../../../api/boundary';

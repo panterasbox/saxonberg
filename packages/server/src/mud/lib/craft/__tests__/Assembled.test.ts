@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Tool from '../../../platform/thing/Tool';
 import Assembly from '../../../platform/thing/Assembly';
 import Material from '../../material/Material';
-import Metal from '../../../platform/idea/material/Metal';
+import Metal from '../../material/Metal';
 import Wood from '../../../platform/idea/material/Wood';
 import { MaterialApi } from '../../../api/material';
 import { MixinApi } from '../../../api/mixin';

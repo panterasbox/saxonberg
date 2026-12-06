@@ -2,7 +2,7 @@
 # `active` tag + a `toxicity` dose of `anaesthesia` are the whole mechanism
 # (the metabolism/anaesthesia Condition carries the effect + prescription
 # gate). Fiction ours; honest mechanism.
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/herbal, strength: 300 }]
   tastes: [{ type: bitter, amount: 0.5 }]

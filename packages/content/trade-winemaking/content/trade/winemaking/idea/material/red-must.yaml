@@ -1,7 +1,7 @@
 # Red must — crushed grapes, skins and all (the crush recipe's output).
 # `red-must` is the ferment-profile category; sugar is the mass balance
 # (g/L — what the hydrometer sees and the ferment converts, D4).
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/fruit/grape, strength: 300 }]
   tastes: [{ type: sweet, amount: 200 }, { type: sour, amount: 6 }]

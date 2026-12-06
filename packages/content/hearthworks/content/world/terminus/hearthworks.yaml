@@ -6,10 +6,10 @@
 # hearthworks pack ships it (content packs wave 4b). No
 # inbound exit wired this cycle — reachable by teleport / a future travel node
 # (the treeline reachability precedent keeps content-area standup clean).
-class: /platform/idea/place/CartesianZone
+class: /platform/idea/zone/CartesianZone
 data:
   name: The Hearthworks
   # Covered by a Locality, so a walk here files claims on your map
   # (navigation card review — a zone with no address wrote nothing).
-  address: terminus/hearthworks
+  _address: terminus/hearthworks
   cellSize: 3.0

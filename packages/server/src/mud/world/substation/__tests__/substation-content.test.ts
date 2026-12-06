@@ -40,7 +40,7 @@ function templateExists(path: string): boolean {
 
 describe('The Drowned Substation — content integrity', () => {
   it('the zone is a CartesianZone', () => {
-    expect(seed('world/substation').class).toBe('/platform/idea/place/CartesianZone');
+    expect(seed('world/substation').class).toBe('/platform/idea/zone/CartesianZone');
   });
 
   it('the flooded-cell room is a Location subclass at authored coords', () => {

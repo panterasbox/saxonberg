@@ -39,6 +39,8 @@ const PACK_DIRS = readdirSync(PACKS)
   .filter((d) => statSync(d).isDirectory() && existsSync(join(d, 'pack.yaml')));
 
 interface Seed {
+  abstract?: boolean;
+  extends?: string;
   class?: string;
   data?: Record<string, unknown>;
 }
@@ -54,14 +56,34 @@ function walk(dir: string): string[] {
   return out;
 }
 
-/** Every pack row whose `class:` is the concrete Business. */
-const businesses = PACK_DIRS.flatMap((pack) => {
-  const root = join(pack, 'content');
-  if (!existsSync(root)) return [];
-  return walk(root).map((path) => ({ path, rel: path.slice(root.length) }));
-})
-  .map((e) => ({ ...e, seed: parse(readFileSync(e.path, 'utf8')) as Seed }))
-  .filter((e) => e.seed?.class === '/platform/idea/Business')
+/** Every pack row, keyed by the path it installs at. */
+const seeds = new Map(
+  PACK_DIRS.flatMap((pack) => {
+    const root = join(pack, 'content');
+    if (!existsSync(root)) return [];
+    return walk(root).map((path) => {
+      const rel = path.slice(root.length);
+      return [rel.replace(/\.yaml$/, ''), { rel, seed: parse(readFileSync(path, 'utf8')) as Seed }] as const;
+    });
+  }),
+);
+
+/**
+ * ⭐ A row's EFFECTIVE class and data — its `extends:` chain merged, as
+ * `Template._materialize` does (idea-rows W7: the crown houses state their
+ * authority on the `crown-outfit` kind, not on the row).
+ */
+function effective(seed: Seed): { class?: string; data: Record<string, unknown> } {
+  const parent = seed.extends ? seeds.get(seed.extends)?.seed : undefined;
+  const base = parent ? effective(parent) : { data: {} };
+  return { class: seed.class ?? base.class, data: { ...base.data, ...(seed.data ?? {}) } };
+}
+
+/** Every pack row whose effective class is the concrete Business (kinds skipped). */
+const businesses = [...seeds.values()]
+  .filter((e) => e.seed && e.seed.abstract !== true)
+  .map((e) => ({ rel: e.rel, eff: effective(e.seed) }))
+  .filter((e) => e.eff.class === '/platform/idea/Business')
   // ⭐ A SEED a verb mints from is not a shipped business: the rented
   // stall's row (economic bootstrap D15) authors no authority, no bank
   // and no premises because every one is the renter's, overlaid at
@@ -69,7 +91,7 @@ const businesses = PACK_DIRS.flatMap((pack) => {
   // `trade-shopkeeping` since the trades-and-labor split — the shop is
   // the shopkeeper's, and so is the seed a shop is minted from.
   .filter((e) => !e.rel.endsWith('/idea/business/stall.yaml'))
-  .map((e) => ({ rel: e.rel, data: e.seed.data ?? {} }));
+  .map((e) => ({ rel: e.rel, data: e.eff.data }));
 
 /** Every pack's claims as `{extent, owner: {name}}` rows — the shape the seeder's file had. */
 const parcels = PACK_DIRS.flatMap((pack) => {
@@ -243,6 +265,22 @@ describe('⭐ the corpo case, resolved', () => {
     // so an authority would be structure without a consumer.
     const wilds = byPath('newbie-wilds');
     expect(wilds.data.appointingAuthority).toBeUndefined();
-    expect(wilds.data.positions).toEqual([]);
+    expect(wilds.data.positions ?? []).toEqual([]); // the class's empty list (idea-rows W1)
+  });
+});
+
+describe('⭐ `office` — a crown house (idea-rows D14)', () => {
+  it('a crown house states no authority and extends the kind, which is the prime minister’s', () => {
+    const pantry = seeds.get('/world/terminus/goods-yards/pantry/idea/outfit')!.seed;
+    expect(pantry.data?.appointingAuthority).toBeUndefined();
+    expect(pantry.extends).toBe('/world/terminus/idea/crown-outfit');
+    expect(byPath('goods-yards/pantry/idea/outfit').data.appointingAuthority).toEqual({
+      kind: 'office',
+      office: 'prime-minister',
+    });
+  });
+
+  it('the kind itself is no business', () => {
+    expect(businesses.some((b) => b.rel.endsWith('/idea/crown-outfit.yaml'))).toBe(false);
   });
 });

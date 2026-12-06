@@ -6,15 +6,13 @@
 # That is the arc it should have: hours before anything shows, and then a
 # long, frightening one — which is exactly the window a medic exists for,
 # and why its `resolution.by` is `antitoxin` and not `rest`.
-class: /platform/idea/Condition
+extends: /platform/idea/Condition/kind/toxin
 data:
   name: botulinum toxin
   # Fluid loss, and the paralytic dullness of a serious neurotoxin.
   signature:
     - { kind: reserve, reserve: hydration, pctPerHour: -3 }
     - { kind: expression, bands: 1 }
-  progression:
-    law: burden
   resolution:
     by: antitoxin
   observableSigns: [slack-faced, weak, blurred-sighted]

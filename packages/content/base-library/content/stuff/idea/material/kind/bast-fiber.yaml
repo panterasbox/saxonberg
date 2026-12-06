@@ -1,0 +1,12 @@
+# ⭐ The BAST-FIBER kind — a fiber from a plant stem: flax, hemp, jute, and the cloth and straw of them (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 9 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/Fiber
+data:
+  electricalConductivity: 1.0e-11
+  specificHeat: 1360
+  degradation: {"rot": {"perYear": 0.05}, "mold": {"perYear": 0.06}}
+  thermalConductivity: 0.05

@@ -8,10 +8,8 @@
 # about a quarter of granite's conductivity, which is why a brick
 # building holds its warmth better than a stone one of the same
 # thickness. Repair's building upkeep adds its weathering fields here.
-class: /platform/idea/material/Ceramic
+extends: /stuff/idea/material/kind/fired-ceramic
 data:
-  # ⭐ Decomposition: frost spalls it — authorable as a state; not derived from a history yet.
-  degradation: { frost: {} }
   name: brick
   keywords: [brick, brickwork]
   appearance: weathered red brick

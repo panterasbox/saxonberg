@@ -1,9 +1,9 @@
 /**
  * SolidFuel — what a fire is fed (coal, charcoal, peat, ash).
  *
- * A KIND of material (material decomposition): what the substance is.
+ * A material CLASS (material decomposition): what the substance is.
  * Composes `Combustion`, `Porosity`, `Solidity`, `Mixture`, `Kinetic`.
- * Consumers never narrow on a kind — they ask for a capability
+ * Consumers never narrow on a material class — they ask for a capability
  * (`MixinApi.has<Capability>`).
  */
 import Organic from "../../../lib/material/Organic";

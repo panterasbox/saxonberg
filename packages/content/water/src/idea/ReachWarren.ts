@@ -42,7 +42,7 @@ import type { Attachment } from '@saxonberg/server/mud/lib/place/Warren';
 import { SingletonMixin } from '@saxonberg/server/mud/lib/stuff/Singleton';
 import { LaunchableMixin } from '@saxonberg/server/mud/lib/place/Launchable';
 import { ZoneMintingMixin } from '@saxonberg/server/mud/lib/place/ZoneMinting';
-import type MintedZone from '@saxonberg/server/mud/platform/idea/place/MintedZone';
+import type MintedZone from '@saxonberg/server/mud/platform/idea/zone/MintedZone';
 import WaterLedger, { type Ledgered } from './WaterLedger';
 import type { HydrationSource, HydrateOutcome } from '@saxonberg/server/mud/lib/persistence/PersistenceSlice';
 import { Drift } from '@saxonberg/server/mud/lib/place/Drift';

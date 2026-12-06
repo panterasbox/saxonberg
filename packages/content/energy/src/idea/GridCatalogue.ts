@@ -1200,7 +1200,7 @@ export default class GridCatalogue
     // exit — only the former warrants a recompile.
     let premature = false;
     for (const tpl of templates) {
-      if (tpl.class !== FEEDER_CLASS) continue;
+      if (tpl.abstract === true || tpl.class !== FEEDER_CLASS) continue; // a kind (idea-rows D2.1)
       const d = descriptorOf(tpl.data as Record<string, unknown>);
       if (d === null) {
         problems.push(`feeder row '${tpl.path}' is malformed (a key, nodes and a list of sources)`);

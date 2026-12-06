@@ -1,6 +1,6 @@
 # White must — juice pressed clear off the skins at the crush (white
 # wine is a PROCESS fact: no skin contact). Its own profile category.
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/fruit/grape, strength: 300 }]
   tastes: [{ type: sweet, amount: 200 }, { type: sour, amount: 6 }]

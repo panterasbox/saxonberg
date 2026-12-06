@@ -1,6 +1,7 @@
 # A bag of hide scraps — the tannery's trimmings, sold to the glue-maker
-# (paint D19).
-class: /platform/thing/Good
+# (paint D19). ⭐ Raw skin: a `Hide` (idea-rows W4, F8), so it spoils
+# until it is tanned or boiled down, as the whole hide does.
+class: /trade/tanning/thing/Hide
 data:
   shortDescription: bag of hide scraps
   keywords: [scraps, "hide scraps", bag, trimmings, "bag of hide scraps"]

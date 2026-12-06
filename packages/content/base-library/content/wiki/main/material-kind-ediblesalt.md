@@ -8,7 +8,7 @@ tags:
 
 A salt you season food with (halite, salt).
 
-A kind of [[Salt]]. It adds [[Being food]], [[Spoiling]] to what its parent has.
+A kind of [[Salt]]. It adds [[Being food]] to what its parent has. A dry salt does not spoil.
 
 ## Its materials {#materials}
 

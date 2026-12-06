@@ -6,7 +6,7 @@
 #
 # ⚠ The tag namespace is `antidote:<toxinType>`, and `<toxinType>` is the
 # metabolism burden key it crashes (`venom`, later `botulinum`, `lead`…).
-class: /platform/idea/material/Drink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/herbal, strength: 100 }]
   tastes: [{ type: bitter, amount: 0.2 }]

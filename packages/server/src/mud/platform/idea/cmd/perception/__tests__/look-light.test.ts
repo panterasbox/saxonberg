@@ -36,7 +36,7 @@ import { CommandApi, type CommandContext } from '../../../../../api/command';
 import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
 import { Idea } from '../../../../../lib/stuff/Idea';
 import Location from '../../../../../lib/place/Location';
-import CartesianZone from '../../../place/CartesianZone';
+import CartesianZone from '../../../zone/CartesianZone';
 import { CommandGiverMixin } from '../../../../../lib/command/CommandGiver';
 import { SensorMixin } from '../../../../../lib/message/Sensor';
 import { PerceptionMixin } from '../../../../../lib/perception/Perception';

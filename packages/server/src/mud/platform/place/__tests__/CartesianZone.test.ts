@@ -1,6 +1,6 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach } from 'vitest';
-import CartesianZone from '../../idea/place/CartesianZone';
+import CartesianZone from '../../idea/zone/CartesianZone';
 import Location from '../../../lib/place/Location';
 import { makeStuff } from '../../../lib/security/__tests__/test-setup';
 

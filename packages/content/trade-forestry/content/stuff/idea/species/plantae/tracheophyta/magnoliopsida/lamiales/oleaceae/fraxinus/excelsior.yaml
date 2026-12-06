@@ -5,18 +5,9 @@
 # a tree is male or female (`sexDeterminationSystem` — a fact the
 # species carries and nothing reads yet; the forestry slate names the
 # reader). An ash key is its seed.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/plant
 data:
   binomial: Fraxinus excelsior
   commonNames: ["ash", "common ash"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
-  _parentCladePath: /stuff/idea/species/plantae
-  # The LIVING organism's material; the wood is the material row's fact
-  # (`/stuff/idea/material/wood/ash` → `biologicalSource` → this row).
-  _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleStates: ["alive", "dead"]
   sexDeterminationSystem: dioecious
-  reproductiveMode: sexual
   lifespanMax: 250
-  circadianBand: aperiodic
-  diet: photosynthesis

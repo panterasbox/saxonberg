@@ -19,5 +19,3 @@ data:
   mode: sailed
   seeds:
     - /world/terminus/wharfside/bank
-  edges: []
-  stops: []

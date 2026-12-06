@@ -362,14 +362,18 @@ to the exact source. ⭐ And if the walk's subject changed since it last ran
 record "only small changes since" in place of a run; waiving a check is the
 owner's call, not yours.
 
-⭐ **The order is catch-up → drive → walk → suite, and the drive obeys the
-same rule as the walk.** `/merge` asks that the drive and walk ran after the
-LAST source commit, and a catch-up merge that brings in source IS one. A
-drive run earlier in the sweep is spent the moment master's source lands on
-the branch (the which build, 2026-11-24: driven at `106a64905`, persistence-
-model merged in after, and `/merge` refused). A master move that is docs
-only (`git diff --stat HEAD...origin/master` touches only `docs/` and `*.md`)
-spends nothing; merge it or leave it.
+⭐ **The order is catch-up → drive → walk → suite.** A source commit of this
+branch's OWN after the drive stales it, always. ⛔ **A merge of master stales
+the drive and the walk only if what it brings touches what they exercise** —
+judge it with the impact line ([build § *Merging master*](../build/SKILL.md)),
+the same judgement `/merge` § 1b makes, written in the plan at the moment of the
+merge. Never re-drive by reflex: master moves several times a day while four
+builds land, and a rule of "any source re-drives" backs every build up behind
+every other (owner, 2026-12-05: *"are you even looking at the content that's
+being merged in?"*). The suite is the exception — it is fingerprinted and
+always re-runs. (The which build, 2026-11-24, is the other side: persistence-
+model touched what its drive exercised, nobody judged it, and `/merge`
+refused.) A docs-only master move spends nothing; merge it or leave it.
 
 ⛔ **Never wrap `tools/suite` in `timeout`.** Its lock wait counts against
 the timer, so a contended machine kills a passing run (the which build lost

@@ -6,9 +6,9 @@ tags:
 ---
 # Plaster {#plaster}
 
-A set mixture of gypsum and water.
+A mixture that sets: gypsum plaster, lime, concrete (cast, not fired).
 
-A kind of [[Stone]]. It adds [[Mixtures]] to what its parent has.
+A kind of [[Stone]]. It adds [[Mixtures]] and the weather's damage to what its parent has.
 
 ## Its materials {#materials}
 

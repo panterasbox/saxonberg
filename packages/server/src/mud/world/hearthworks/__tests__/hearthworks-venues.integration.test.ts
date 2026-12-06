@@ -31,10 +31,12 @@ import { BulkableApi } from '../../../api/bulk';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { Quantity } from '../../../lib/quantity';
 import Food from '../../../platform/idea/material/Food';
+import SolidFood from '../../../platform/idea/material/SolidFood';
+import LiquidFood from '../../../platform/idea/material/LiquidFood';
 import Flesh from '../../../platform/idea/material/Flesh';
 import Water from '../../../platform/idea/material/Water';
 import ElementalMetal from '../../../platform/idea/material/ElementalMetal';
-import HideHorn from '../../../platform/idea/material/HideHorn';
+import StructuralTissue from '../../../platform/idea/material/StructuralTissue';
 import type Material from '../../../lib/material/Material';
 import Good from '../../../lib/stuff/Good';
 import { DetailedMixin } from '../../../lib/description/Detailed';
@@ -162,18 +164,33 @@ class TestPatron extends ThermalMixin(
 
 /** Register a Material at its pack path from the REAL pack row. */
 /** The kinds the rows this test stands up name as their `class:`. */
-const ROW_KINDS: Record<string, new () => Food | Flesh | Water | ElementalMetal | HideHorn> = {
+const ROW_KINDS: Record<string, new () => Food | Flesh | Water | ElementalMetal | StructuralTissue> = {
   '/platform/idea/material/Food': Food,
+  '/platform/idea/material/SolidFood': SolidFood,
+  '/platform/idea/material/LiquidFood': LiquidFood,
   '/platform/idea/material/Flesh': Flesh,
   '/platform/idea/material/Water': Water,
   '/platform/idea/material/ElementalMetal': ElementalMetal,
-  '/platform/idea/material/HideHorn': HideHorn,
+  '/platform/idea/material/StructuralTissue': StructuralTissue,
 };
 
 function loadPackMaterial(rel: string, platform = false): Material {
-  const parsed = YAML.parse(
+  const own = YAML.parse(
     readFileSync(`${platform ? PLATFORM_MATERIALS : PACK_MATERIALS}${rel}.yaml`, 'utf-8'),
-  ) as { class: string; data: Record<string, unknown> };
+  ) as { class?: string; extends?: string; data: Record<string, unknown> };
+  // A row that extends a commons kind (idea-rows W4: `kind/cereal`,
+  // `kind/water`, `kind/muscle-cut` …) reads its class and lines through it.
+  const KIND = '/stuff/idea/material/';
+  const kind = own.extends?.startsWith(KIND)
+    ? (YAML.parse(readFileSync(`${PACK_MATERIALS}${own.extends.slice(KIND.length)}.yaml`, 'utf-8')) as {
+        class: string;
+        data: Record<string, unknown>;
+      })
+    : null;
+  const parsed = {
+    class: own.class ?? kind?.class ?? '',
+    data: { ...(kind?.data ?? {}), ...own.data },
+  };
   const d = parsed.data;
   const Kind = ROW_KINDS[parsed.class];
   if (!Kind) throw new Error(`loadPackMaterial: no kind for ${parsed.class}`);

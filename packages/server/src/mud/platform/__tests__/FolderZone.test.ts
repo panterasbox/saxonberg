@@ -1,6 +1,6 @@
 import "../../../test-bootstrap";
 import { describe, it, expect, afterEach } from 'vitest';
-import FolderZone from '../idea/FolderZone';
+import FolderZone from '../idea/zone/FolderZone';
 import { Zone } from '../../lib/zone/Zone';
 import { SpatialZone } from '../../lib/zone/SpatialZone';
 import { ZoneApi } from '../../api/zone';
@@ -41,11 +41,11 @@ describe('FolderZone', () => {
   });
 
   it('ZoneApi.isFolderClass returns true', async () => {
-    expect(await ZoneApi.isFolderClass('/platform/idea/FolderZone')).toBe(true);
+    expect(await ZoneApi.isFolderClass('/platform/idea/zone/FolderZone')).toBe(true);
   });
 
   it('ZoneApi.isSpatialZoneClass returns false', async () => {
-    expect(await ZoneApi.isSpatialZoneClass('/platform/idea/FolderZone')).toBe(
+    expect(await ZoneApi.isSpatialZoneClass('/platform/idea/zone/FolderZone')).toBe(
       false
     );
   });

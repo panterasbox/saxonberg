@@ -70,7 +70,7 @@ describe('arcana — Potion, the preset Receptacle', () => {
 
 describe('arcana — the ring tarnishes (decomposition D12)', () => {
   it('⭐ a ring is Durable: it takes an authored bloom of tarnish, and a wire brush takes it off; the wand does not', async () => {
-    const { default: Metal } = await import('@saxonberg/server/mud/platform/idea/material/Metal');
+    const { default: Metal } = await import('@saxonberg/server/mud/lib/material/Metal');
     const { default: TemplateApplier } = await import('@saxonberg/server/mud/platform/idea/TemplateApplier');
     const silver = makeStuff(() => new Metal());
     stampTemplatePathForTest(silver, `/stuff/idea/material/_test/silver-${seq++}`);

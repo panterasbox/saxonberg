@@ -620,7 +620,6 @@ describe("Consignment — sell loop over real ownership", () => {
       const s = new Stock();
       s.stockLines = [];
       s.prices = {};
-      s.discipline = "scrum";
       s.attendDurationMs = 0;
       s.staffingPolicy = "self-service";
       s.serverPositionKeys = [];

@@ -71,7 +71,7 @@ describe('ZoneApi.resolveZoneForPath', () => {
     installInMemoryStore([
       {
         path: '/narnia/castle',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: { name: 'Castle' },
       },
       {
@@ -93,12 +93,12 @@ describe('ZoneApi.resolveZoneForPath', () => {
     installInMemoryStore([
       {
         path: '/narnia',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: {},
       },
       {
         path: '/narnia/castle',
-        class: '/platform/idea/place/SphericalZone',
+        class: '/platform/idea/zone/SphericalZone',
         data: {},
       },
     ]);
@@ -123,7 +123,7 @@ describe('ZoneApi.resolveZoneForPath', () => {
     installInMemoryStore([
       {
         path: '/narnia',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: { name: 'Narnia' },
       },
     ]);
@@ -134,7 +134,7 @@ describe('ZoneApi.resolveZoneForPath', () => {
     installInMemoryStore([
       {
         path: '/narnia/castle',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: { name: 'Castle' },
       },
     ]);
@@ -147,7 +147,7 @@ describe('ZoneApi.resolveZoneForPath', () => {
     installInMemoryStore([
       {
         path: '/narnia/castle',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: { name: 'Castle' },
       },
     ]);
@@ -160,7 +160,7 @@ describe('ZoneApi.resolveZoneForPath', () => {
     installInMemoryStore([
       {
         path: '/narnia/castle',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: { name: 'Castle' },
       },
     ]);
@@ -191,7 +191,7 @@ describe('ZoneApi.resolveZoneForPath', () => {
     installInMemoryStore([
       {
         path: '/narnia/castle',
-        class: '/platform/idea/place/CartesianZone',
+        class: '/platform/idea/zone/CartesianZone',
         data: { name: 'Castle' },
       },
     ]);

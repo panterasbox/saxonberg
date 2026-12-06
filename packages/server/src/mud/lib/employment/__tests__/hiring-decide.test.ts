@@ -194,7 +194,7 @@ function standUp(): void {
   other.appointingAuthority = { kind: 'office', office: 'minister-of-trade' } as never;
   other.positions = [seat({ key: 'hand', noun: 'hand', ads: [MARKET_HANDS] })] as never;
   guild = makeStuffAtPath(() => new OrganizationRow(), GUILD);
-  guild.label = "the Moderators' Guild";
+  guild.name = "the Moderators' Guild";
   guild.appointingAuthority = { kind: 'office', office: 'guild-master' } as never;
   guild.positions = [
     {
@@ -208,7 +208,7 @@ function standUp(): void {
     },
   ] as never;
   employer = makeStuffAtPath(() => new OrganizationRow(), EMPLOYER);
-  employer.label = 'the Constabulary';
+  employer.name = 'the Constabulary';
   employer.appointingAuthority = { kind: 'office', office: 'high-constable' } as never;
   employer.positions = [
     {

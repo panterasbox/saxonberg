@@ -34,7 +34,7 @@ import { NamedMixin } from '../../description/Named';
 import { ContainableMixin } from '../../spatial/Containable';
 import { Idea } from '../../stuff/Idea';
 import Gas from '../../../platform/idea/material/Gas';
-import CartesianZone from '../../../platform/idea/place/CartesianZone';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import Location from '../../place/Location';
 import { Quantity } from '../../quantity';
 import { StuffApi } from '../../../api/stuff';

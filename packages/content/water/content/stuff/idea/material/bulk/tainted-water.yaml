@@ -18,20 +18,16 @@
 #
 # ⭐ Nothing announces it either: it looks like water, answers to `water`,
 # and only the gauge on the reach says what is upstream.
-class: /platform/idea/material/Water
+extends: /stuff/idea/material/kind/water
 data:
   name: tainted-water
   keywords: [water]
   appearance: clear water
-  density: 1000
-  thermalConductivity: 0.6
-  specificHeat: 4186
   electricalConductivity: 0.05
   meltingPoint: 273
   latentHeatOfFusion: 334000
   boilingPoint: 373
   latentHeatOfVaporization: 2260000
-  nutrients: [water]
   # The shipped toxin route: lead, the persistent contaminant the lead
   # glaze's leach already doses with (`leaches` on a lead glaze).
   toxicity:

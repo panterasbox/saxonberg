@@ -2,16 +2,12 @@
 # and it RINGS. Holds water without a glaze, which is why a sourdough
 # starter lives in a stoneware crock. ⚠ Brittle under a sudden heat — its
 # glassy body cannot take a cook fire (the thermal-shock read, W2).
-class: /platform/idea/material/Ceramic
+extends: /stuff/idea/material/kind/fired-ceramic
 data:
-  # ⭐ Decomposition: frost spalls it — authorable as a state; not derived from a history yet.
-  degradation: { frost: {} }
   name: stoneware
   keywords: [stoneware, pottery, clay, fired]
   appearance: dense grey stoneware that rings when tapped
   density: 2300
-  specificHeat: 880
-  thermalConductivity: 1.5
   electricalConductivity: 1.0e-7
   waterAbsorptionCapacity: 1.5
   hardness: 90

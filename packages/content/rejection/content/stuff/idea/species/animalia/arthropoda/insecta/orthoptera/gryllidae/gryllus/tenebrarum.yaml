@@ -14,14 +14,9 @@ data:
   binomial: Gryllus tenebrarum
   commonNames: ["delve cricket", "cricket"]
   _bodyPlanPath: /stuff/idea/species/BodyPlan/insect
-  _parentCladePath: /stuff/idea/species/animalia
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
   # ⭐ Under a gram (organism-biology W1: it has an insect's body now, and
   # a body states what it weighs).
   adultMass: 0.0008
-  lifecycleStates: ["alive", "dead"]
-  sexDeterminationSystem: xy
-  reproductiveMode: sexual
   lifespanMax: 1
   circadianBand: cathemeral
   diet: detritivore

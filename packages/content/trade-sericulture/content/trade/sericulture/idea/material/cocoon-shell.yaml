@@ -11,7 +11,7 @@
 # because the gum is still on it. ⚠ Not perishable: the pupa inside is
 # killed by stifling or leaves as a moth; neither is food going off on a
 # shelf.
-class: /platform/idea/material/HideHorn
+class: /platform/idea/material/StructuralTissue
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.05 }, mold: { perYear: 0.05 } }

@@ -19,7 +19,7 @@ material has it when every member does.
 
 ## Kinds that have it {#kinds}
 
-[[Stone]], [[Lye]], [[Wood]], [[Fiber]], [[SolidFood]], [[Syrup]], [[Polymer]], [[SolidFuel]], [[Soap]], [[PigmentPaint]], [[Glue]]
+[[Stone]], [[Alkali]], [[Wood]], [[Fiber]], [[SolidFood]], [[Syrup]], [[Polymer]], [[SolidFuel]], [[Soap]], [[Finish]], [[Glue]]
 
 ## Materials that have it {#materials}
 

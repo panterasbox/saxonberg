@@ -21,6 +21,13 @@ ash is and how you get it*; nothing downstream asks which. That is the
 founding requirement (2026-10-18) and it is why the ash row lives in
 `trade-fuel`, upstream of every source.
 
+⭐ **Ash is an `Alkali`, not a fuel** (idea-rows, 2026-12). The material
+row (wood ash, spent ash) was a `SolidFuel` and could in principle burn a
+second time; it now sits on `Alkali` (the old `Lye` class, renamed: a
+caustic base — lye, potash, quicklime, washing soda — the sibling of
+`Acid`). Nothing that leaches it changed: the hopper reads the `potash`
+tag and the heap's own makeup, never the material's class.
+
 ## The chain
 
 | step | act | mechanism | where it lives |

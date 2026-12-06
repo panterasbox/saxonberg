@@ -1,9 +1,9 @@
 /**
  * Flesh — animal flesh — food that spoils, a mixture of lean, fat and water.
  *
- * A KIND of material (material decomposition): what the substance is.
+ * A material CLASS (material decomposition): what the substance is.
  * Composes `Edibility`, `Perishability`, `Solidity`, `Porosity`, `Mixture`.
- * Consumers never narrow on a kind — they ask for a capability
+ * Consumers never narrow on a material class — they ask for a capability
  * (`MixinApi.has<Capability>`).
  */
 import Animal from "../../../lib/material/Animal";

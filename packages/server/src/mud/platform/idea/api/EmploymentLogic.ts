@@ -776,7 +776,7 @@ async function hireImpl(
  * sibling of {@link issueHouseCardImpl} below, and for the same reason:
  * *do for an NPC what a player does for themselves.*
  *
- * ⚠⚠ Gated on the HOUSE's own `startsShiftOnHire`, default `false`, and
+ * ⚠⚠ Gated on the HOUSE's own `startsShiftOnHire` (default `false`; a `Company`'s is `true`), and
  * the long version of why is on that field. The short version: an NPC an
  * employer takes on ad hoc is a **third population** the shipped model
  * has no driver for — the tick governs authored `rosterSlots`, `clock

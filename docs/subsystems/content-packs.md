@@ -142,6 +142,14 @@ root` (`/expression/emotes/grin`, owned by `/expression`). It is the
 pack's branch in the document tree; the template kind ignores it
 (template paths are their own namespace). `saxonberg-lounge` declares
 `root: /world/lounge` so its scripts land under the lounge's branch.
+⭐ So a **template** row may ship from any pack at any path (the terminus
+pack ships the Terminus localities and governments at their
+`/platform/idea/…` paths, idea-rows D16 — a path is an identity, and the
+treasury is keyed by it), but a **document** cannot leave its pack's
+root: the `terminus-city` ship register's four filed entries live at
+`/platform/ships/terminus-city`, which the terminus pack (root
+`/world/terminus`) cannot reach, and a register's owner must prefix its
+book — so the register and its entries stay in the platform pack.
 
 Still deliberately minimal about *rows*: the pack's kernel requirement
 is **derived**, not declared (*requires-kernel* is the install-time

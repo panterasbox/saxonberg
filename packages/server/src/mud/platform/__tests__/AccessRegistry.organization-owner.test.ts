@@ -12,7 +12,7 @@ import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import AccessRegistry from "../idea/AccessRegistry";
 import GroupRegistry from "../idea/GroupRegistry";
-import FolderZone from "../idea/FolderZone";
+import FolderZone from "../idea/zone/FolderZone";
 import Avatar from "../agent/PrimaryAvatar";
 import { Idea } from "../../lib/stuff/Idea";
 import { OrganizationMixin } from "../../lib/employment/Organization";

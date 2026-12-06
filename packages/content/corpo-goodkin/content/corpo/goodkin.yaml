@@ -30,7 +30,7 @@
 # The holding company itself banks nothing.
 class: /platform/idea/Organization
 data:
-  label: Goodkin
+  name: Goodkin
   # The corpo's committee appoints (economic bootstrap D7): whoever holds
   # /corpo/goodkin — the `goodkin-committee` group, seated through the Registrar of
   # Corporations, the founder by default — fills the chart. Being hired
@@ -44,4 +44,3 @@ data:
       noun: chief-executive
       label: running Goodkin
       wageRate: 0
-  rosterSlots: []

@@ -62,6 +62,9 @@ export interface IceCrossingExitOptions extends ExitOptions {
 }
 
 export default class IceCrossingExit extends Exit {
+  /** The kind of way that sometimes is not there — the class's own fact (idea-rows D13). */
+  static override readonly conditional = true;
+
   static fieldMeta: FieldMeta = {
     ...Exit.fieldMeta,
     _crossesReach: { persistent: true, authorable: true },
