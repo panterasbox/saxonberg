@@ -31,6 +31,8 @@ export default class AromaCatalogue extends Idea {
   // outlive any instance.
   static #known = new Map<string, Aroma>();
   static #loading = new Map<string, Promise<unknown>>();
+  /** Folders under `aromas/` found to hold no aroma document — grouping folders (row-folders D3), remembered for the process. */
+  static #groups = new Set<string>();
 
   /** Whether a string could be an aroma's path (no document is consulted). */
   public isAromaPath(path: unknown): path is string {
@@ -82,7 +84,7 @@ export default class AromaCatalogue extends Idea {
       throw new Error(`Aroma '${path}' has no aroma document`);
     }
     const data = doc.getData() as AromaData;
-    const parentPath = data.parent ?? this.folderParentOf(path);
+    const parentPath = data.parent ?? (await this.documentedFolderParentOf(path));
     const parent = parentPath ? await this.ensure(parentPath, depth + 1) : null;
     return this.remember(path, data, parent);
   }
@@ -96,6 +98,27 @@ export default class AromaCatalogue extends Idea {
   public folderParentOf(path: string): string | null {
     // The aroma kind's `tree` trait answers (its folder rule, its root dir).
     return DocumentApi.kinds().byName('aroma')?.parentOf(path, {}) ?? null;
+  }
+
+  /**
+   * The nearest folder above `path` that IS an aroma — climbing past a grouping
+   * folder (row-folders D3: `aromas/food/` gathers roots and is no parent), so an
+   * aroma under a group is a root, its ancestry what it was before the group.
+   * `lint:aromas` allows a grouping folder only directly under `aromas/`, so a
+   * misspelled parent folder cannot quietly make a root.
+   */
+  private async documentedFolderParentOf(path: string): Promise<string | null> {
+    let up = this.folderParentOf(path);
+    while (up !== null) {
+      if (AromaCatalogue.#known.has(up)) return up;
+      if (!AromaCatalogue.#groups.has(up)) {
+        const doc = await (await import('../../api/document')).DocumentApi.read(up);
+        if (doc && doc.getKind() === 'aroma') return up;
+        AromaCatalogue.#groups.add(up);
+      }
+      up = this.folderParentOf(up);
+    }
+    return null;
   }
 
   /**
@@ -122,6 +145,7 @@ export default class AromaCatalogue extends Idea {
   /** Forget every aroma read (a test starting clean; an installer sync). */
   public forgetAll(): void {
     AromaCatalogue.#known.clear();
+    AromaCatalogue.#groups.clear();
   }
 
   /**
@@ -182,6 +206,8 @@ export default class AromaCatalogue extends Idea {
 
   /** Forget `paths` (every aroma when omitted) — the go-live of an edit. */
   public forget(paths?: readonly string[]): void {
+    // A grouping folder may have gained a document: ask again.
+    AromaCatalogue.#groups.clear();
     if (paths === undefined) AromaCatalogue.#known.clear();
     else for (const p of paths) AromaCatalogue.#known.delete(p);
   }

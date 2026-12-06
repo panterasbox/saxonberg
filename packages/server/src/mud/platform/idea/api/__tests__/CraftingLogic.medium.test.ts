@@ -15,7 +15,7 @@
  * simply cooked.
  */
 
-import { installAromas } from '../../../../lib/perception/__tests__/aroma-fixtures';
+import { aromaPath, installAromas } from '../../../../lib/perception/__tests__/aroma-fixtures';
 import '../../../../../test-bootstrap';
 import { MixinApi } from '../../../../api/mixin';
 import { chargeHot, fuelMaterial } from '../../../../lib/fire/__tests__/burner-fuel';
@@ -54,7 +54,8 @@ import {
 } from '../../../../lib/security/__tests__/test-setup';
 
 /** The commons aroma a smoky fuel or working carries, by path. */
-const SMOKE = '/base-library/aromas/smoke';
+// A fixture aroma stands at its word's synthetic commons path (aroma-fixtures).
+const SMOKE = aromaPath('smoke');
 
 class TestRoom extends ContainerMixin(Idea) {
   static _mixinName = 'TestRoomMedium';

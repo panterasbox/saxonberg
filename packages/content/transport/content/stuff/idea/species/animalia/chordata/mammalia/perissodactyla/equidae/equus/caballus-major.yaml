@@ -16,7 +16,7 @@ data:
   sleepBout: 0.25
   sleepsStanding: true
   cover: [straw]
-  smells: [{ aroma: /base-library/aromas/animal/horse, strength: 15 }]
+  smells: [{ aroma: /base-library/aromas/living/animal/horse, strength: 15 }]
   binomial: Equus caballus major
   commonNames: ["draft horse", "carthorse", "horse", "shire"]
   _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped

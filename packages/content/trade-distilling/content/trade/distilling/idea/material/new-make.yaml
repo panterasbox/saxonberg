@@ -17,7 +17,7 @@
 # concentrates the fire along with the alcohol.
 extends: /trade/distilling/idea/material/kind/spirit
 data:
-  smells: [{ aroma: /base-library/aromas/alcohol/spirit, strength: 800 }]
+  smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 800 }]
   name: new-make spirit
   keywords: [new-make, "new make", spirit, newmake]
   appearance: "a raw, water-clear spirit, hot and grain-sweet"

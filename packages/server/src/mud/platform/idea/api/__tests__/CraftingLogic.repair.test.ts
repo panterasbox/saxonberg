@@ -287,7 +287,7 @@ describe('CraftingLogic.repair', () => {
     // runs at the engagement's completion, a fresh scheduled root with no
     // command frame. This drives it through that root, not a test shim.
     ContainmentApi.move(makeHotForge(), room);
-    for (const a of ['/base-library/aromas/oak', '/base-library/aromas/char']) {
+    for (const a of ['/base-library/aromas/living/oak', '/base-library/aromas/works/char']) {
       PerceptionApi.aromas().remember(a, { threshold: 1 }, null);
     }
     const oak = makeStuffAtPath(() => {
@@ -296,7 +296,7 @@ describe('CraftingLogic.repair', () => {
       w.setTags(['wood']);
       w.setDensity(Quantity.of(750, 'kg/m³'));
       w.setWaterAbsorptionCapacity(Quantity.of(28, '%'));
-      void w.setImparts([{ type: '/base-library/aromas/oak', amount: 15 }]);
+      void w.setImparts([{ type: '/base-library/aromas/living/oak', amount: 15 }]);
       return w;
     }, '/stuff/idea/material/_test/rp-oak');
     const charred = makeStuffAtPath(() => {
@@ -305,7 +305,7 @@ describe('CraftingLogic.repair', () => {
       w.setTags(['wood', 'char']);
       w.setDensity(Quantity.of(750, 'kg/m³'));
       w.setWaterAbsorptionCapacity(Quantity.of(28, '%'));
-      void w.setImparts([{ type: '/base-library/aromas/char', amount: 120 }]);
+      void w.setImparts([{ type: '/base-library/aromas/works/char', amount: 120 }]);
       return w;
     }, '/stuff/idea/material/_test/rp-charred-oak');
     const cask = makeStuff(() => new RefireCask());

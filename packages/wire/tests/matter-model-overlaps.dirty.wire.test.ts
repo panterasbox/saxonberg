@@ -182,8 +182,8 @@ const M = {
 };
 
 /** Aromas, by path — what a whiskey fill leaves in the wall (W4's `absorbed`). */
-const SPIRIT_AROMA = '/base-library/aromas/alcohol/spirit';
-const BEER_AROMA = '/base-library/aromas/alcohol/beer';
+const SPIRIT_AROMA = '/base-library/aromas/food/alcohol/spirit';
+const BEER_AROMA = '/base-library/aromas/food/alcohol/beer';
 /** The distiller of record at Crowsfoot — Wren Ashby, the hand. */
 const DISTILLER = '/world/terminus/goods-yards/crowsfoot/agent/hand';
 

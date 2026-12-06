@@ -2,8 +2,8 @@
  * check-aromas — ⭐ **an aroma a row names must be a document at that path.**
  *
  * Aromas are open: any pack can ship one under `content/aromas/`, stored under
- * the pack's root (`base-library`'s `content/aromas/smoke.yaml` is
- * `/base-library/aromas/smoke`), which means nothing in the kernel can list
+ * the pack's root (`base-library`'s `content/aromas/works/smoke.yaml` is
+ * `/base-library/aromas/works/smoke`), which means nothing in the kernel can list
  * them. So a misspelled path has no list to fail against, and the failure it
  * would otherwise have is the worst this codebase knows: a smell silently
  * dropped, because the runtime reads a path with no document and has nothing to
@@ -15,7 +15,8 @@
  *   1. an aroma path with no `aroma` document there, or one in a pack the namer
  *      cannot reach through its dependencies, or a `parent:` that is neither;
  *   1b. ⭐ the folder rule (documents D14): a directory under `aromas/` that is
- *      not itself an aroma, a `parent:` naming an aroma in the SAME pack (the
+ *      not itself an aroma — except a GROUPING folder directly under `aromas/`
+ *      (row-folders D3), which holds roots — a `parent:` naming an aroma in the SAME pack (the
  *      folder says it — move the file), or a `parent:` beside a parent folder;
  *   2. `smells:` or `burning:` on a row whose class cannot hold one (a plain
  *      `Material`), because the applier would drop the key silently;
@@ -47,9 +48,9 @@ const LEAF_SHAPE = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 const BASIC_TASTES = new Set(['sweet', 'sour', 'salty', 'bitter', 'umami']);
 /** The kernel names these itself (rot, decay and a corpse's stale blood). */
 const KERNEL_AROMAS = [
-  '/base-library/aromas/rot',
-  '/base-library/aromas/rot/decay',
-  '/base-library/aromas/blood',
+  '/base-library/aromas/living/rot',
+  '/base-library/aromas/living/rot/decay',
+  '/base-library/aromas/living/blood',
 ];
 /** Where a row's aromas live, and which key carries the path. */
 const AROMA_FIELDS: Readonly<Record<string, string>> = {
@@ -228,9 +229,18 @@ export function checkAromas(
   // either the folder said twice or the folder contradicted.
   for (const [path, doc] of aromas) {
     const up = path.slice(0, path.lastIndexOf('/'));
-    const folderParent = up.endsWith(`/${AROMA_DIR}`) ? null : up;
+    let folderParent: string | null = up.endsWith(`/${AROMA_DIR}`) ? null : up;
     if (folderParent !== null && !aromas.has(folderParent)) {
-      findings.push(`${path}: its directory '${folderParent}' is not an aroma — a folder under aromas/ is its aroma's children`);
+      // ⭐ A grouping folder (row-folders D3) sits DIRECTLY under aromas/ and is
+      // no aroma: what it holds are roots. Anywhere deeper, a folder with no
+      // aroma beside it is a misspelled parent that would quietly make a root.
+      if (up.slice(0, up.lastIndexOf('/')).endsWith(`/${AROMA_DIR}`)) {
+        folderParent = null;
+      } else {
+        findings.push(
+          `${path}: its directory '${folderParent}' is not an aroma — a folder under aromas/ is its aroma's children (only a grouping folder directly under aromas/ holds roots)`,
+        );
+      }
     }
     if (doc.parent === undefined) continue;
     const named = aromas.get(String(doc.parent));

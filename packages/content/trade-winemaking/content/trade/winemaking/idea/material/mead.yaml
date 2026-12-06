@@ -4,7 +4,7 @@
 # in the code.
 class: /platform/idea/material/LiquidFood
 data:
-  smells: [{ aroma: /base-library/aromas/honey, strength: 200 }, { aroma: /base-library/aromas/alcohol, strength: 100 }]
+  smells: [{ aroma: /base-library/aromas/food/honey, strength: 200 }, { aroma: /base-library/aromas/food/alcohol, strength: 100 }]
   name: mead
   keywords: [mead, metheglin, honeywine]
   appearance: "clear gold mead"

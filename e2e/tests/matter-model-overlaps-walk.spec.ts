@@ -84,8 +84,8 @@ const M = {
   leadGlaze: '/stuff/idea/material/glaze/lead',
 };
 
-const SPIRIT_AROMA = '/base-library/aromas/alcohol/spirit';
-const BEER_AROMA = '/base-library/aromas/alcohol/beer';
+const SPIRIT_AROMA = '/base-library/aromas/food/alcohol/spirit';
+const BEER_AROMA = '/base-library/aromas/food/alcohol/beer';
 /** The distiller of record at Crowsfoot — the batch's maker (step 6). */
 const DISTILLER = '/world/terminus/goods-yards/crowsfoot/agent/hand';
 

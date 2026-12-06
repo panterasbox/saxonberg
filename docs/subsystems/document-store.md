@@ -224,7 +224,7 @@ documents path identity build followed (the table above).
 
 ⭐⭐ **A document's identity is its PATH** (owner, 2026-11-08). A pack's document is
 stored at `<pack root>/<shipped dir>/<rel>`, so a reference names that full path
-(`/base-library/aromas/smoke`, `/species-and-names/name-banks/common`) and is read
+(`/base-library/aromas/works/smoke`, `/species-and-names/name-banks/common`) and is read
 with `DocumentApi.read`; the path is the scoped namespace, and two packs shipping
 the same file name ship two documents. `naturalKey` — a second identity beside
 the path, with a unique partial index per flat-key kind — is **gone** (documents

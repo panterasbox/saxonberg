@@ -54,7 +54,7 @@ import {
 } from '../../../../lib/security/__tests__/test-setup';
 
 /** The commons aroma a smoky fuel or working carries, by path. */
-const SMOKE = '/base-library/aromas/smoke';
+const SMOKE = '/base-library/aromas/works/smoke';
 
 class TestRoom extends ContainerMixin(Idea) {
   static _mixinName = 'TestRoomBlendPayload';

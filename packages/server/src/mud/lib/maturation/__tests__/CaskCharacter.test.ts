@@ -62,10 +62,10 @@ import TemplateApplier from '../../../platform/idea/TemplateApplier';
 import type { AnyConstructor } from '../../../api/mixin';
 import { ProxyApi } from '../../../api/proxy';
 
-const OAK = '/base-library/aromas/oak';
-const VANILLA = '/base-library/aromas/vanilla';
-const CHAR = '/base-library/aromas/char';
-const SMOKE = '/base-library/aromas/smoke';
+const OAK = '/base-library/aromas/living/oak';
+const VANILLA = '/base-library/aromas/food/vanilla';
+const CHAR = '/base-library/aromas/works/char';
+const SMOKE = '/base-library/aromas/works/smoke';
 const WHISKY_NOSE = '/base-library/aromas/testwhisky';
 
 const SPIRIT = '/stuff/idea/material/_test/cask-spirit';

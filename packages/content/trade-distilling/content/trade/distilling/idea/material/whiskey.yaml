@@ -4,7 +4,7 @@
 # rule: the trade whose PROCESS makes it ships it.
 extends: /trade/distilling/idea/material/kind/spirit
 data:
-  smells: [{ aroma: /base-library/aromas/alcohol/spirit, strength: 500 }]
+  smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 500 }]
   name: whiskey
   keywords: [whiskey]
   appearance: an amber, grain-sweet whiskey

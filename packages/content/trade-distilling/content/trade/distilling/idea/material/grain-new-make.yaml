@@ -11,7 +11,7 @@
 # the tag and a cask of grain spirit would mature into malt whisky.
 extends: /trade/distilling/idea/material/kind/spirit
 data:
-  smells: [{ aroma: /base-library/aromas/alcohol/spirit, strength: 800 }]
+  smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 800 }]
   name: grain spirit
   keywords: ["grain spirit", "grain new-make", grain, spirit]
   appearance: "a thin, water-clear spirit with little smell to it"

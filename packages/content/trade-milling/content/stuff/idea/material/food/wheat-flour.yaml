@@ -24,7 +24,7 @@
 # `a_w = base * moisture * (1 - solute)`.
 extends: /stuff/idea/material/kind/cereal
 data:
-  smells: [{ aroma: /base-library/aromas/grain/flour, strength: 10 }]
+  smells: [{ aroma: /base-library/aromas/food/grain/flour, strength: 10 }]
   name: wheat flour
   keywords: [flour, wheat, meal]
   appearance: fine and pale, soft to the hand

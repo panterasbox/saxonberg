@@ -5,7 +5,7 @@
 # a pigment row, and nothing here names a color.
 class: /platform/idea/material/Finish
 data:
-  smells: [{ aroma: /base-library/aromas/paint, strength: 500 }]
+  smells: [{ aroma: /base-library/aromas/works/paint, strength: 500 }]
   name: paint
   keywords: [paint]
   appearance: a thick, even paint

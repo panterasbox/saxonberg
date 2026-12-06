@@ -7,13 +7,13 @@
  *
  * ⭐⭐ **An aroma is named by its PATH**, a document's only identity. A pack
  * ships `content/aromas/<word>.yaml`, the installer stores it under the pack's
- * root (`/base-library/aromas/smoke`), and every reference names that path — a
+ * root (`/base-library/aromas/works/smoke`), and every reference names that path — a
  * material's `smells:`, a dirt's `odor:`, another pack's aroma `parent:`. So two packs
  * may each ship a `smoke` and neither is the other. Nothing scans the kind and
  * nothing warms a roster: a path is read when something names it.
  *
  * The tree is the aroma folder: a child lives in its parent's directory
- * (`aromas/smoke/peat-smoke.yaml` → `/base-library/aromas/smoke/peat-smoke`), so
+ * (`aromas/works/smoke/peat-smoke.yaml` → `/base-library/aromas/works/smoke/peat-smoke`), so
  * its parent is the path one segment up; an explicit `parent:` names a parent in
  * another pack. A threshold, a discipline and a hedonic curve an aroma leaves unstated come from
  * its parent, and how deep a reader can name a smell is how far down the chain

@@ -8,6 +8,6 @@ class: /platform/idea/material/SolidFood
 data:
   electricalConductivity: 1.0e-9
   nutrients: ["carb", "protein"]
-  smells: [{ aroma: /base-library/aromas/grain, strength: 15 }]
+  smells: [{ aroma: /base-library/aromas/food/grain, strength: 15 }]
   tastes: [{ type: sweet, amount: 8 }]
   toughness: 1
