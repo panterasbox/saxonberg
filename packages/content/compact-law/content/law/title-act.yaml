@@ -43,7 +43,8 @@ articles:
       - ParcelRegistry.subdivide / grant; landUseOf
     - id: '0.4'
       text: A member may read the titles they hold. No act yet lets a member read
-        who holds another parcel, or a chain of title.
+        who holds another parcel, or a chain of title; who may read them is an
+        open question for the polity.
       enforcement: wall
       deliberation:
       - title (own holdings); ParcelEvent.findByExtent has no reader

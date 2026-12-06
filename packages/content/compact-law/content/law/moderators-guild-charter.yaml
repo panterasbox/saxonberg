@@ -22,26 +22,24 @@ articles:
     title: Institutions
     provisions:
     - id: '0.1'
-      text: A holder whose seat requires membership in the guild appoints to that
-        seat from the guild's members, and the appointment is recorded on the holder's
-        roster. The Constabulary's constables and Bobalu Smallberries Productions'
-        show moderators are such seats.
+      text: The guild is a way into moderating, never the only one. A holder who
+        needs moderators may appoint from the guild's members, and the appointment
+        is recorded on the holder's roster; the Constabulary and Bobalu Smallberries
+        Productions look to it first.
       enforcement: wall
-      cites:
-      - constabulary-charter/4
       deliberation:
-      - the guild row hiredBy; requires.member
+      - owner, 2026-12-06 — a ramp, never a requirement
     - id: '0.2'
       text: The guild keeps its roll of members; the Guild Master admits and removes,
         and the record of each is kept with the reason.
       enforcement: wall
       state: uncodified in part — removal with a reason is not yet built
     - id: '0.3'
-      text: Leaving or losing membership does not end a seat held through it; that
-        seat ends as its holder's own rules provide.
+      text: Leaving or losing membership never ends a seat held through it, and no
+        one may stop a member from leaving to found or join another guild.
       enforcement: wall
-      cites:
-      - constabulary-charter/0.2
+      deliberation:
+      - owner, 2026-12-06 — "the guild leaking members is how a new guild starts"
   - id: "1"
     title: The guild
     provisions:

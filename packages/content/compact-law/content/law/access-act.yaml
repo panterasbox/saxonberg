@@ -40,6 +40,16 @@ articles:
       - access-act/5.1
       deliberation:
       - PromptApi consent
+    - id: '0.4'
+      text: The platform's repository is kept outside the polity, on its host; the
+        founder grants write access to it. A member who contributes to it links
+        their repository account to their account here, so that every contribution
+        is credited to a member.
+      state: uncodified — the link is not built; the founder grants access by hand
+        today
+      deliberation:
+      - owner, 2026-12-06 — access granted in GitLab, the rest flowing from there;
+        a layer of our own over git, tracking members in the runtime, later
   - id: "1"
     title: Definitions
     provisions:
@@ -96,13 +106,15 @@ articles:
         deliberation: [lint:wizard-axis; access.md]
       - id: "3.3"
         text: >-
-          Only the Prime Minister may make or unmake an archwizard. An
-          archwizard may make or unmake a wizard. Whoever holds the Prime
-          Minister's seat is an archwizard while seated; the world begins with
-          no other wizard.
+          Whoever holds the Prime Minister's seat is an archwizard while
+          seated. There is no other archwizard until the Prime Minister makes
+          one, and only the Prime Minister may make or unmake one. An
+          archwizard may make or unmake a wizard. The world begins with no
+          other wizard.
         enforcement: wall
         cites: [offices-act/S.1]
-        state: "uncodified — archwizards other than the PM come only from the server's configuration at boot, a pen outside the polity; no act makes or unmakes one"
+        state: "uncodified — the server seeds archwizards from its configuration at boot (ARCHWIZARD_PLAYER_IDS), a pen outside the polity; the seed must go, and the PM's act to make or unmake one is owed"
+        deliberation: [owner, 2026-12-06 — "no other archwizards besides the PM until the PM decides otherwise"]
         deliberation: [AccessApi.setWizardMembership; AccessRegistry.holdsPrimeMinister; owner, 2026-12-06]
       - id: "3.4"
         text: >-

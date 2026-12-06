@@ -67,10 +67,12 @@ articles:
         deliberation: [constabulary.yaml exOfficio + appointingAuthority (D5)]
       - id: "4"
         text: >-
-          It has the number of constable seats in the Schedule. A constable is
-          appointed from the members of a guild named in the Schedule.
+          It has the number of constable seats in the Schedule. The High
+          Constable may appoint any member a constable; membership in a guild of
+          moderators is a way in, never a requirement.
         enforcement: wall
-        deliberation: [owner, 2026-12-06 — no guild monopoly; the list is law, amended by enactment, never a seat's pen]
+        state: "uncodified — the row's requires.member must go"
+        deliberation: ['owner, 2026-12-06 — more of a ramp, but you could step over it entirely and still have value as a moderator']
       - id: "5"
         text: >-
           A constable is paid the wage in the Schedule, from what the law
@@ -86,5 +88,5 @@ articles:
     title: Schedule
     provisions:
       - { id: S.1, text: "Constable seats: {constabulary.constableSeats}.", parameter: { key: constabulary.constableSeats, value: 5 } }
-      - { id: S.2, text: "Guilds a constable may come from: {constabulary.guilds}.", parameter: { key: constabulary.guilds, value: [/stuff/idea/Organization/the-moderators-guild] }, state: "uncodified as a list — the code takes one guild" }
+      - { id: S.2, text: "The guilds whose members the High Constable may look to first: {constabulary.guilds}.", parameter: { key: constabulary.guilds, value: [/stuff/idea/Organization/the-moderators-guild] }, state: "uncodified — the Constabulary's row requires guild membership to appoint; that requirement must go" }
       - { id: S.3, text: "A constable's wage: {constabulary.constableWage} zorkmids a game-hour.", parameter: { key: constabulary.constableWage, value: 0 } }
