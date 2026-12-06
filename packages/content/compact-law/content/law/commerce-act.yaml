@@ -4,6 +4,9 @@
 # ConsignmentShelf, Stock; HirableMixin). Class form, codified only. Prices a
 # shop sets for itself (the stocking rule, the terms margin, the import
 # backstop) are the market's mechanism, not law. Census: § J (and § G.7).
+# Revised 2026-12-06 (owner): a statute states its INSTITUTIONS (who provides
+# the service — escrow at the poster's bank) and its GUARANTEES (what a
+# person can rely on — the reward exists from posting), not only rules.
 title: The Commerce Act
 instrument: structural
 status: draft
@@ -24,26 +27,40 @@ articles:
       - id: "1.1"
         text: >-
           A gig is a promise of a reward for a condition the world can check: a
-          delivery, a supply, or a cleaning. Its reward is held from the moment
-          it is posted, or it is not posted. A gig may not promise a condition
+          delivery, a supply, or a cleaning. A gig may not promise a condition
           that already holds, or particular pieces of a good that is counted
           rather than told apart.
         enforcement: wall
-        deliberation: [Condition.validate — CONDITION_TEMPLATES; escrow at posting]
+        deliberation: [Condition.validate — CONDITION_TEMPLATES]
       - id: "1.2"
+        text: >-
+          A gig's reward is held in escrow, in an account of its own at the
+          poster's bank, from the moment the gig is posted until it is paid or
+          returned. While it is held, the reward exists and no one may spend
+          it, the poster included. A poster who cannot fund the reward cannot
+          post the gig.
+        enforcement: wall
+        deliberation: [Account.escrowAccountFor; escrowClose asserts zero; contract.md § Escrow — "no credit is given"]
+      - id: "1.3"
+        text: >-
+          Gigs and claims are kept only by the contract registry, and each party
+          holds a paper of every gig they are party to.
+        enforcement: wall
+        deliberation: [ContractLogic — the custodian rule; DocumentApi.saveInstrument]
+      - id: "1.4"
         text: >-
           No one may claim their own gig. A claim lapses after the claim period,
           and the gig opens again. A gig whose poster can no longer pay closes.
         enforcement: wall
         deliberation: [ContractLogic claim; expireStale]
-      - id: "1.3"
+      - id: "1.5"
         text: >-
           A gig pays only when its claimant asks and the world finds the
           condition met — for a delivery, the goods at the destination and out
           of the claimant's hands.
         enforcement: wall
         deliberation: [ContractLogic fulfill / complete; holdsFor]
-      - id: "1.4"
+      - id: "1.6"
         text: >-
           A claimant who abandons a gig, or lets the claim lapse, breaks it: the
           reward returns to the poster, and the breach is recorded against the
@@ -56,8 +73,9 @@ articles:
     provisions:
       - id: "2.1"
         text: >-
-          A worker is paid their seat's wage for the game-hours they are on
-          shift, at the shift's end. Only the worker starts their own shift;
+          A worker is paid their seat's wage, from the house's account at its
+          bank into theirs, for the game-hours they are on shift, at the
+          shift's end; a worker with no account is not paid. Only the worker starts their own shift;
           holding a seat pays nothing. A shift ends when the worker leaves the
           world. A proprietor is never paid a wage for keeping their own house.
         enforcement: wall
