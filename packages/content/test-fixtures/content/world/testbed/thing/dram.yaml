@@ -1,0 +1,8 @@
+# A bottle of gin with its seal already broken (mind drive steps 11–12): a
+# spirit comes sealed, and a drive that wants a person to drink needs one
+# open. The distillery's own well gin, unsealed. ⚠ TEST-ONLY.
+extends: /trade/distilling/thing/gin
+data:
+  shortDescription: opened bottle of gin
+  keywords: [dram, gin, bottle, opened]
+  closure: liquidTight

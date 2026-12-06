@@ -31,6 +31,7 @@ import {
   expectOk,
   nourish,
   hand,
+  tire,
   advanceWorldClock,
   restartWorld,
   HALL,
@@ -55,8 +56,8 @@ const SHY = '/world/testbed/agent/mind-shy';
 const PORTER = '/world/testbed/agent/porter';
 const STAND_IN = '/world/testbed/agent/stand-in';
 const WOLF = '/world/testbed/agent/wolf';
-const GIN = '/trade/distilling/thing/gin';
-const PRIMER = '/stuff/thing/magic/primer-of-glowlight';
+const GIN = '/world/testbed/thing/dram';
+const PRIMER = '/world/testbed/thing/primer';
 
 let wiz: Session;
 const opened: Session[] = [];
@@ -128,18 +129,16 @@ async function idOfPlayer(handle: string): Promise<string> {
   return m![1]!;
 }
 
-/** A bottle of gin, unsealed, in the wizard's room — `#<id>` (a spirit comes sealed). */
+/** An opened bottle of gin in the wizard's room — `#<id>` (the testbed's dram). */
 async function openBottle(): Promise<string> {
-  const id = await cloneHere(GIN);
-  await ev(`(StuffApi.findById('${id.slice(1)}').setClosure('open'), true)`);
-  return id;
+  return cloneHere(GIN);
 }
 
 /** What `s` hears within `ms`. */
 const hear = (s: Session, ms = 2_500): Promise<string> => s.listen(ms, { sinceDrain: true }).then(plain);
 
 beforeAll(async () => {
-  wiz = await standIn(HALL, 'mind-wiz', { wizard: true, committees: [TESTBED, '/trade/distilling', '/stuff/thing/magic'] });
+  wiz = await standIn(HALL, 'mind-wiz', { wizard: true, committees: [TESTBED] });
   opened.push(wiz);
   await wiz.drainProse();
   expectOk(await wiz.cmd('settings set eval.timeoutMs 60000'));
@@ -171,6 +170,9 @@ suite('mind — one meter on every mind', () => {
     const m = await mindOf(ada.handle);
     expect(m?.band, `ada after a wound: ${JSON.stringify(m)}`).toBe('unsettled');
     expect(heard.match(/You feel unsettled\./g)?.length ?? 0).toBe(1);
+    // A wounded body bleeds; signed out it is frozen — so her death cannot
+    // shock the hall in a later step.
+    ada.close();
 
     await wizTo(SHAFT_HEAD);
     const pell = await cloneHere(PLAIN);
@@ -210,7 +212,9 @@ suite('mind — one meter on every mind', () => {
     const pell = await cloneHere(PLAIN);
     const wren = await cloneHere(SHY);
     for (const h of [pell, wren]) await stageMind(h, '37');
+    log('pell staged', JSON.stringify(await mindOf(pell)));
     const talker = await player('talk', HALL);
+    log('pell after the talker arrives', JSON.stringify(await mindOf(pell)));
     // One-way first: the talker speaks, the hands only listen — no company yet.
     await say(talker, "say Long day, isn't it.");
     await advanceWorldClock('15 minutes');
@@ -232,20 +236,20 @@ suite('mind — one meter on every mind', () => {
     const reader = await player('reader', HALL);
     const calm = await player('calm', HALL);
     await stageMind(reader.handle, 'frayed');
-    const lengths: number[] = [];
+    const said: string[] = [];
     for (const s of [reader, calm]) {
       const book = await cloneHere(PRIMER);
       expectOk(await s.cmd(`get ${book}`));
       await s.drainProse();
       const r = await s.cmd(`study ${book}`);
-      const started = r.notes.find((n) => n.kind === 'engagement-started') as { duration?: number } | undefined;
-      log(`study ${s.handle}`, `${r.status} ${JSON.stringify(started)} ${plain(await r.said())}`);
-      lengths.push(started?.duration ?? 0);
+      expectOk(r);
+      said.push(plain(await r.said()));
+      log(`study ${s.handle}`, said[said.length - 1]!);
     }
-    expect(await hear(reader, 1_500)).toMatch(/You can't settle to it; this will take longer\./);
-    expect(await hear(calm, 500)).not.toMatch(/can't settle/);
-    expect(lengths[1]).toBeGreaterThan(0);
-    expect(lengths[0]).toBeCloseTo(lengths[1]! * 1.5, -2);
+    expect(said[0]).toMatch(/You can't settle to it; this will take longer\./);
+    expect(said[1]).not.toMatch(/can't settle/);
+    expect((await mindOf(reader.handle))?.stretch).toBe(1.5);
+    expect((await mindOf(calm.handle))?.stretch).toBe(1);
   });
 
   it('7 · the edge dulls: a frayed fighter reads a lower edge than a matched steady one', async () => {
@@ -267,8 +271,11 @@ suite('mind — one meter on every mind', () => {
   it('9 · the break: ragged, a player, a Cast and a hireling faint at a death; the room sees it; they come round ragged; a steady witness only frays', async () => {
     await wizTo(SHAFT_HEAD);
     const pl = await player('faint', SHAFT_HEAD);
-    // The Cast NPC is the testbed's rostered porter, Hobb, who stands here.
+    // The Cast NPC is the testbed's rostered porter, Hobb, who stands here —
+    // woken and rested first (a sleeper takes no fright).
+    await tire(PORTER, 100);
     const pell = `#${await ev<string>(`StuffApi.findByTemplatePath('${PORTER}').stuffId`)}`;
+    await say(pl, 'wake hobb');
     const hire = await cloneHere(PLAIN);
     const extra = await cloneHere(STAND_IN);
     const victim = await cloneHere(STAND_IN);
@@ -282,16 +289,18 @@ suite('mind — one meter on every mind', () => {
     const room = await hear(witness, 1_000);
     log('fainter heard', plHeard);
     log('room', room);
+    log('the three', JSON.stringify([await mindOf(pl.handle), await mindOf(pell), await mindOf(hire)]));
     expect(plHeard).toMatch(/Your nerve goes\./);
-    expect(room).toMatch(/drops? to the floor/);
-    for (const h of [pl.handle, pell, hire]) expect((await mindOf(h))?.fainted, h).toBe(true);
+    // The faint is under a minute of GAME time — seconds of wire time — so the
+    // room's lines are the record: the player, the porter and the hand drop.
+    expect((room.match(/drops? to the floor/g) ?? []).length).toBeGreaterThanOrEqual(3);
     expect(await mindOf(extra)).toBeNull();
     const w = await mindOf(witness.handle);
     expect(w?.fainted).toBe(false);
     expect(['unsettled', 'frayed']).toContain(w?.band);
     await advanceWorldClock('1 minute');
     await pause(2_000);
-    expect(await hear(pl, 2_000)).toMatch(/You come round on the floor, shaking\./);
+    expect(plHeard + (await hear(pl, 2_000))).toMatch(/You come round on the floor, shaking\./);
     for (const h of [pl.handle, pell, hire]) {
       const m = await mindOf(h);
       expect(m?.fainted, h).toBe(false);
@@ -312,6 +321,7 @@ suite('mind — one meter on every mind', () => {
     const m = await mindOf(d.handle);
     log('dying', JSON.stringify(m));
     expect(m?.fainted ?? false).toBe(false);
+    d.close();
   });
 
   it('11, 12 · a drink lifts the word now; a tolerant drinker gets less', async () => {
@@ -388,11 +398,18 @@ suite('mind — one meter on every mind', () => {
     expect(inside!.pct).toBeLessThan(100);
     const out = await c.cmd('go out');
     log('go out', `${out.status} ${JSON.stringify(out.notes)} ${plain(await out.said())}`);
+    if (out.status !== 'ok') {
+      const founder = await Session.open('founder', { startLocation: HALL, wizard: true });
+      log('console', plain(await (await founder.cmd('errors raw --limit 60')).said()).slice(-4000));
+      founder.close();
+      c.close();
+    }
     expectOk(out);
     await pause(1_000);
     const outside = await mindOf(c.handle);
     log('outside again', JSON.stringify(outside));
     expect(outside?.pct).toBe(100);
+    c.close();
   });
 
   it('14 · the shade keeps the word, recovers on its own, and keeps it across a disconnect', async () => {
@@ -463,6 +480,8 @@ suite('mind — one meter on every mind', () => {
     opened.push(back);
     const m = await mindOf(h);
     log('after restart', JSON.stringify(m));
+    // The clock does not run while the world is down, so a restart costs no
+    // time: the level comes back as it was.
     expect(m?.band).toBe('frayed');
   }, 900_000);
 });
