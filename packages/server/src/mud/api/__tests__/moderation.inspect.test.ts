@@ -36,6 +36,7 @@ import { AppApi } from '../app';
 import { AccessApi } from '../access';
 import { CompactApi } from '../compact';
 import { CourtApi } from '../court';
+import { DiagnosticApi } from '../diagnostics';
 import { DocumentApi } from '../document';
 import { EmploymentApi } from '../employment';
 import { ParcelApi } from '../parcel';
@@ -545,6 +546,17 @@ describe('screening a save into a home', () => {
     );
     expect(col('documents').some((d) => d.path === `${HOME}/papers/note`)).toBe(true);
     expect(flags()).toHaveLength(0);
+  });
+
+  it('⭐ a flag that cannot be filed is recorded naming neither the home nor the document (D99)', async () => {
+    vi.spyOn(ModerationApi, 'flagHomeWrite').mockRejectedValue(new Error(`the home wren-1 at ${HOME} is gone`));
+    const recorded = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
+    await save(`${HOME}/notes/secret-plans`, 'say zorp');
+    expect(col('documents').some((d) => d.path === `${HOME}/notes/secret-plans`)).toBe(true);
+    expect(recorded).toHaveBeenCalledTimes(1);
+    const told = JSON.stringify(recorded.mock.calls[0]![0]);
+    expect(told).toMatch(/screening could not flag a home after a save \(Error\)/);
+    for (const leak of ['wren-1', HOME, 'secret-plans', 'is gone']) expect(told).not.toContain(leak);
   });
 
   it('⛔ only the store\'s write may file a screening flag', async () => {

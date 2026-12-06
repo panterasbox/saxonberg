@@ -519,12 +519,18 @@ async function screenHomeWrite(path: string, data: Record<string, unknown>): Pro
   try {
     await ModerationApi.flagHomeWrite(key);
   } catch (err) {
-    // No path: a diagnostic routes to a path's author, and the member is never told of screening.
+    // ⭐ It names neither the home nor the document, nor carries the
+    // error's own message (D99): a diagnostic is broadcast on the event bus
+    // and listed on the global channel, and either would map a home to
+    // what was written there. No path, so it routes to no author — the
+    // member is never told of screening. What is kept is the failure's kind
+    // and where in the code it threw (the stack below its message line).
+    const where = err instanceof Error && err.stack ? err.stack.split('\n').slice(1).join('\n') : null;
     await DiagnosticApi.record({
       path: null,
       severity: 'error',
-      message: `DocumentApi: screening could not flag the home ${key} after a save to ${path}: ${err instanceof Error ? err.message : String(err)}`,
-      stack: err instanceof Error ? (err.stack ?? null) : null,
+      message: `DocumentApi: screening could not flag a home after a save (${err instanceof Error ? err.name : typeof err})`,
+      stack: where,
     });
   }
 }
