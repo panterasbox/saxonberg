@@ -21,6 +21,8 @@ import { Idea } from '../../stuff/Idea';
 import type { Stuff } from '../../stuff/Stuff';
 import { StuffApi } from '../../../api/stuff';
 import { AccessApi } from '../../../api/access';
+import { RenownApi } from '../../../api/renown';
+import { ConsumerApi } from '../../../api/consumer';
 import { TestHarnessApi } from '../../../api/test-harness';
 import { asSystem, makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { ProfileLogic } from '../../../platform/idea/api/ProfileLogic';
@@ -181,6 +183,18 @@ describe('the reads ask their subject', () => {
       expect.objectContaining({ reason: 'standing-not-yours' }),
     );
     expect(() => asSystem(() => AccessApi.requireShown(away, 'renown'))).not.toThrow();
+  });
+
+  it('⭐ standing shown, renown kept: standing is read — its renown input is the world\'s (D98)', () => {
+    const a = player('a');
+    const s = player('s');
+    const key = a.getIdentityPath()!;
+    TestHarnessApi.actAs(a, () => a.setSetting('privacy.standing', 'public', a));
+    TestHarnessApi.actAs(a, () => a.setSetting('privacy.renown', 'private', a));
+    expect(() => TestHarnessApi.actAs(s, () => RenownApi.renownOf(key))).toThrow(
+      expect.objectContaining({ reason: 'renown-kept-private' }),
+    );
+    expect(TestHarnessApi.actAs(s, () => ConsumerApi.standingOf(key)).subject).toBe(key);
   });
 });
 
