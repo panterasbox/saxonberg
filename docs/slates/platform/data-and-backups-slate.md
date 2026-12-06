@@ -214,6 +214,9 @@ may alter or erase it alone"*; integrity rests on construction, never on a keepe
     event bus, so the press ticker (and anything else that listens) tells everyone, e.g. *"The Prime Minister
     appointed Wren as Archivist."* The owner: *"this is something I actually dont mind using our global Event Api for
     … this is something that should go out far and wide."* (A deliberate exception to local observers.)
+- **`archive` and `archive log` are read by everyone** (the owner, 2026-12-06), and the nightly copy runs at **04:00**,
+  on its own setting, independent of the wipe. In game they are read-only; every act on the key or the copies happens
+  at the box tool.
 
 ## 3. A fresh start with carry-over: close the books, open new ones
 
