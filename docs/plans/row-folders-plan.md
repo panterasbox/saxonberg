@@ -581,12 +581,13 @@ No new field, mixin or class goes on a host. Two placements to say out loud:
   `lint:field-meta`, `lint:schema`, `lint:test-bootstrap`, `lint:boundary-roles`, `lint:gates`, and
   `lint:family` whole at code-complete.
 
-## Time to merge (updated 2026-12-06 17:25)
+## Time to merge (updated 2026-12-06 17:55)
 
 master: no lead at W3 start (`git rev-list` 0 left) — nothing to merge · drive/walk: not yet run · suite: at code-complete.
 master at W4 start (11:33): no lead (0 left) — nothing to merge.
 master at W5 start (13:20): no lead (0 left) — nothing to merge.
 master 3366c98018..(merge) at W6 start (14:14): brings **privacy-holes !792** (`33f4a772e2`, 254 files: reads gated on readers, `privacy`/`title readers`/`mod inspect` verbs, 33 reasons, the `readers` kind, `lint:world-reads`/`lint:record-reads`) · 7 conflicts, all imports of moved singletons (taken from master, repointed at `registry/`/`standings/`); its 33 reasons re-homed (`privacy/` 14 · `privacy/readers/` 11 · `moderation/mod/` +3 · `moderation/standing/` +2 · `banking/`, `document/`, `poll/` +1); `kinds/readers.yaml` left at the kinds top (it serves access, no group fits); two tests' `wordRow` and three template literals fixed · also fixed five W5 leftovers the merge's wide test:near exposed (the reading tests' row helper, the marshaller-seed coverage test, three pack tests loading the marshaller dir flat) · drive/walk: not yet run · suite: re-runs at code-complete · cost: ~45 min (a 25-min test:near).
+master at W7 start (17:06): no lead (0 left) — nothing to merge.
 master ..3d56457854 at W6's second half (16:01): brings **!795** — `docs/orchestration.md` and the `/merge` skill's own-MR paragraph; docs only · drive/walk: untouched · suite: unaffected (fingerprint ignores docs) · cost: 0.
 
 | remaining step | depends on | est. | basis |
@@ -594,10 +595,10 @@ master ..3d56457854 at W6's second half (16:01): brings **!795** — `docs/orche
 | ~~W4 rows~~ done | — | took ~2 h (≈1 h of it test readers composing paths by segment) | — |
 | ~~W5 singletons~~ done | — | took ~1 h 20 (≈25 min of it two test:near runs) | — |
 | ~~W6 controllers~~ done | — | took ~3 h 40 in two halves (≈1 h of it test:near) | — |
-| W7 · W8 | W6 | 60 min | — (no basis yet) |
+| ~~W7 · W8~~ done | — | took ~55 min (≈25 min of it test:near) | — |
 | W9 gate+docs · lint:family · suite | W8 | 10 · 45 min | idea-rows' last runs |
 | drive · walk (needs the box) | code-complete | ~60 min | idea-rows |
-→ ≈ 3 h to /merge-ready · risks: tests that compose a moved path by segment, root variable or flat readdir (W4: ~20 files; W5/W6 will meet more), sibling conflicts on moved files.
+→ ≈ 2 h to /merge-ready · risks: tests that compose a moved path by segment, root variable or flat readdir (W4: ~20 files; W5/W6 will meet more), sibling conflicts on moved files.
 
 ## Waves
 
@@ -790,7 +791,14 @@ rewrite every `commandContributions` key and view-key citer. `category:` is not 
 and of verbs equals W0's; `help <category>` lists the same verbs in the catalogue test.
 **Commits:** `refactor(commands): <category> controllers in verb folders`.
 
-### W7 — the washes and the sexes (B)
+### W7 — the washes and the sexes (B) ✅ (2026-12-06)
+
+> **Done** (`1fb633e418`). The four washes dose 63/63/71/71 g a serving; `lib/species/SexDetermination.ts` is the one
+> table (a vocabulary class — `SexDetermination.sexesOf`, since `lib/` exports no free function), read by `Organism`,
+> the enroll step and the guest minter; `validSexSet` and `VALID_SEX_BY_SYSTEM` deleted. ⚠ The new every-system test
+> found two medicine plants naming `hermaphroditic`, a system neither table knew (so their bodies accepted no sex);
+> they say `hermaphroditic-simultaneous` now — two more `rows:diff` allowances than planned (six, not four). The
+> enroll step now also offers the hermaphroditic and monoecious sets the body always accepted (D8's change).
 
 *D7, D8.* The four amounts; `SexDetermination`; the three readers; the deletions. Tests:
 `Metabolic.dose.rows.test.ts` gains the washes (a 250 ml cup of wash is 15–16 g; of dark rum wash 17–18 g);
@@ -798,7 +806,18 @@ and of verbs equals W0's; `help <category>` lists the same verbs in the catalogu
 system, that enrollment's set equals `getValidSexSet`. `rows:diff --allow` lists exactly the four `toxicity`
 changes with their `change:`. **Commit:** `fix(content): the washes dose by strength; one sex vocabulary`.
 
-### W8 — the ceiling tails
+### W8 — the ceiling tails ✅ (2026-12-06)
+
+> **Done.** Six kinds, each in its family's `kind/` folder: farming `plant`, forestry `standard`, medicine `herb`,
+> bottling `mixer-bottle`, transport `boat`, rubber `mould`; `--fix` cut 211 lines; `rows:diff` shows only the six new
+> kind rows. **Ceilings: thing 924 → 847; idea 1,735, place 429, agent 68 unchanged.** Not taken, and why: the
+> testbed's committee houses (a kind must state a class; a Business, a Utility and an Organization share none — the
+> instanceable gate's invariant 11); the hand `slotClaims` (the weapon kinds would bring lines the rows do not share);
+> the haulage rigs' `travelMode: wheeled` (a sledge and a travois are not wheeled — a family fact it is not; the rows'
+> value is its own question); the warrens' `zoneNaming` and the transport/castings clusters (cross-pack or not every
+> member states the field). Census 4: no row query reads `lifecycleState`, `category`, `eyeHeightM`, `coats` or
+> `interiorCapacity` off a raw row of these families (libations-annexes reads through `effectiveRow`).
+> `seeds.test.ts` (W5's family-folder walk had made it a 38th raw-class walker) now reads through `effectiveRows`.
 
 *D9, census 4.* Per branch: measure; make each candidate kind that passes the rule (in the family's `kind/`
 folder); `--fix`; `rows:diff` shows only the new kind rows; run census 4 for each field taken; lower the

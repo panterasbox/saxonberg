@@ -1,15 +1,13 @@
 # A stand of fiber hemp (cordage D14) — the variety grown for the stalk:
 # sown close so it races up tall and does not branch. Hungrier than flax
 # and slower; it is the rope crop.
-class: /platform/thing/Plant
+extends: /trade/farming/thing/plant/kind/plant
 data:
   shortDescription: stand of hemp
   keywords: [hemp, stalks, crop, stand]
   longDescription: |
     Tall straight stalks standing shoulder to shoulder and well over head height, the narrow leaves fanned at the top and the lower stems bare. Crowded on purpose: a branch is a break in the fiber.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/cannabis/sativa
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/hemp
   harvestTemplatePath: /trade/farming/thing/crop/hemp-sheaf
   nutrientDraw: 12

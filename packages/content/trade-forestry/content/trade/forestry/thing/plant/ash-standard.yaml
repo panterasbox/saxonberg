@@ -14,17 +14,14 @@
 #
 # A mature standard sets ash keys into its panel once a flowering
 # episode (the shipped monocarp latch) — a wood that seeds itself.
-class: /trade/forestry/thing/Standard
+extends: /trade/forestry/thing/plant/kind/standard
 data:
   shortDescription: ash sapling
   keywords: [sapling, ash, tree, standard, "ash sapling"]
   longDescription: |
     An ash sapling, straight and whippy, staked against the wind.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/fraxinus/excelsior
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
   mass: 2
-  lifecycleState: alive
-  discipline: silviculture
   standardMaterialPath: /stuff/idea/material/wood/ash
   seedTemplatePath: /trade/forestry/thing/seed/ash-key
   profile:

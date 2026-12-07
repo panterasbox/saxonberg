@@ -1,14 +1,11 @@
 # The floor bottle of cranberry juice — 1 L, at target in the bottling stock.
-class: /platform/thing/Package
+extends: /trade/bottling/thing/kind/mixer-bottle
 data:
   # What it is made of (load-on-use W8: authored, not a constructor default).
-  _materialPath: /stuff/idea/material/glass/glass
   censusKey: mixer:cranberry-juice
   shortDescription: "bottle of cranberry juice"
   keywords: [cranberry, juice, bottle, mixer, "bottle of cranberry juice"]
   longDescription: "A one-litre screw-capped bottle of cranberry juice, the bottling floor's plain label."
-  category: mixer-bottle
-  interiorCapacity: 1
   interiorMaterial: /trade/bottling/idea/material/cranberry-juice
   interiorAmount: 1
   materialTags: ["mixer", "cranberry-juice"]

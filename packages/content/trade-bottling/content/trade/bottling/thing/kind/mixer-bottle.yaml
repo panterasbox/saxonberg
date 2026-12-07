@@ -1,0 +1,8 @@
+# ⭐ The MIXER BOTTLE kind — a litre glass bottle of a soft drink the bar
+# mixes with (row-folders W8, D9). ABSTRACT: every member extends it.
+abstract: true
+class: /platform/thing/Package
+data:
+  _materialPath: /stuff/idea/material/glass/glass
+  category: mixer-bottle
+  interiorCapacity: 1

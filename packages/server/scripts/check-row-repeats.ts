@@ -68,6 +68,20 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // where it is off shift (`presence: { offShift: here }`, a sixth row);
   // without it a seatless person is out of the story.
   agent: 68,
+  // 847 (row-folders W8: −77): six kinds, each in its family's `kind/`
+  // folder — the farm plants, the forestry standards and the physic herbs
+  // (`plant`, `standard`, `herb`: the living tissue, `lifecycleState:
+  // alive`, the trade's discipline), the bottling pack's `mixer-bottle`
+  // (a litre of glass, its category), the transport pack's `boat` (oak,
+  // the pitch coat, the eye height) and the rubber works' `mould` (bronze,
+  // two litres of bulk, chemistry, a fine grade). What is left of
+  // `lifecycleState` (6) is a plant or colony alone in its pack (a nuc, a
+  // swarm, a coppice stool, the rubber tree, the mulberry, the cane).
+  // The hand `slotClaims` (15) stay: the rows are weapons and tools whose
+  // kinds (bludgeon, blade-weapon) would bring other lines they do not
+  // share. The testbed's committee houses (idea, 6 lines) stay too: a
+  // kind must state a class, and a Business, a Utility and an Organization
+  // share none.
   // 965 (idea-rows W1: −28): an empty list or map is a default now, so
   // the counters' `serverPositionKeys: []` and `stockLines: []` and the
   // like are dead lines, cut by --fix, and no longer count as pasted.
@@ -92,7 +106,7 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   //   - `slotClaims` 40 — the hand (15: tools and weapons outside the
   //     weapon kinds, and each weapon kind's own line), the torso (10:
   //     breastplates, harness, an air tank — not vests), the head (6);
-  //   - `lifecycleState` 39 (plants), `placements` 28, `capabilities` 19,
+  //   - `lifecycleState` 6 (row-folders W8 took 33), `placements` 28, `capabilities` 19,
   //     `epoch` 16 (fishing and carpentry tools that are not edge tools),
   //     `reserves` 15, `seasonedFraction` 14;
   //   - a trade-field tail of ~349 lines in clusters of 3–11 (`locked`,
@@ -100,7 +114,7 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   //     the mixer bottles' `category`, the plant pots' slot — farming does
   //     not depend on the commons — and the like).
   // Itemized in row-composition-slate § What the thing-rows build left.
-  thing: 924,
+  thing: 847,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families
