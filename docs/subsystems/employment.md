@@ -159,12 +159,12 @@ Four value objects + two mixins + the concrete entity:
 exactly the defect the check-the-office doctrine exists to prevent. It
 becomes a tagged `PrincipalRef`:
 
-| kind | resolves through | founder passes? |
+| kind | resolves through | while nobody holds it |
 |---|---|---|
-| `entity` | templatePath match — the shipped proprietor edge | no |
-| `office` | `CompactApi.holdsOffice` | **yes — founder default** |
-| `seat` | `GovernmentApi.holdsSeat` | no |
-| `committee` | `CompactApi.isCommitteeMember` | **no** — the founder sits on no committee (wizard-axis D18); an organization-held extent resolves through the organization's chart, so the executive's committee passes its PM |
+| `entity` | templatePath match — the shipped proprietor edge | nobody passes |
+| `office` | `CompactApi.holdsOffice` | **a vacant executive office's authority passes for the Prime Minister** (its appointer); a vacant elected seat's passes for nobody |
+| `seat` | `GovernmentApi.holdsSeat` | nobody passes |
+| `committee` | `CompactApi.isCommitteeMember` | nobody passes — no office holder sits on every committee (wizard-axis D18); an organization-held extent resolves through the organization's chart, so the executive's committee passes its PM |
 | `owners` | the majority holder of an organization's cap table | only if the majority holder's own authority does |
 
 ⭐ **Staff follows the seat.** Because the authority *is* the office, a
@@ -179,32 +179,34 @@ an unauthored authority refuses everyone, each delegate already fails
 closed with no registry, and the `committee` arm narrows with
 `PlayerApi.isAvatarStuff` before the playerId-keyed group read.
 
-⚠ **The *founder passes* column is load-bearing, not trivia.** Only
-`office` carries the founder default, so **an authority the founder
-cannot satisfy is one nobody can satisfy on a cold box** until somebody is
-seated — and a group-held committee is seated by its group's OWNER (an
-office — the PM, the Registrar — the founder by default) with the
-`group` verb: a seat, never a credential. ⛔ The `committee` row used to
+⚠ **The *while nobody holds it* column is load-bearing, not trivia.**
+Only `office` carries a vacancy rule (the vacant executive seat's duties
+rest with the Prime Minister — governance.md § Vacancy), so **an
+authority the Prime Minister cannot satisfy is one nobody can satisfy on
+a cold box** until somebody is seated — and a group-held committee is
+seated by its group's OWNER (an office — the PM, the Registrar, or the PM
+while the Registrar's seat is vacant) with the `group` verb: a seat,
+never a credential. ⛔ The `committee` row used to
 say *yes* through an Art. XI pool-of-one backstop; it misread the jury
 rule and was deleted (wizard-axis cleanup, 2026-11-05). (The former `AccessApi.isAuthor` fallback —
 an always-empty `core` group — is gone since content packs wave 3; the
-operator override is the PM seat, below.)
+override is the PM seat, below.)
 
-⚠ **There is deliberately no `author` kind.** The operator axis is an
-override layered *on top of* an authority (`isProprietorOf`'s
-`CompactApi.holdsOffice(subject, 'prime-minister')` arm — the Prime
-Minister as operator), never an appointing authority in its own right.
+⚠ **There is deliberately no `author` kind.** The Prime Minister's
+override is layered *on top of* an authority (`isProprietorOf`'s
+`CompactApi.holdsOffice(subject, 'prime-minister')` arm), never an
+appointing authority in its own right.
 
 ⛔ **There is no `founder` kind** (hiring review, 2026-12-02, replacing
 D13). The owner: *"things should only check real offices and institutions
 and those get filled by the founder tentatively until there's a userbase.
 but besides seating those offices nothing should be looking at whether
-someone is founder or not."* An organization the founder runs before there
-is anyone to hand it to names a **caretaker office** — the Moderators'
-Guild `{kind: office, office: guild-master}`, Bobalu Smallberries
-Productions `{kind: office, office: show-owner}` — which the founder holds
-by default and hands off with `office assign` (governance.md § Offices,
-not the founder). ⚠ A private owner who is a player other than an office
+someone is founder or not."* An organization with nobody yet to run it
+names an **office** — the Moderators' Guild `{kind: office, office:
+guild-master}`, Bobalu Smallberries Productions `{kind: office, office:
+show-owner}` — whose duties rest with the Prime Minister while the seat
+is vacant, until the Prime Minister seats a holder with `office assign`
+(governance.md § Vacancy). ⚠ A private owner who is a player other than an office
 holder is still an `entity` no row can author — the open fault line.
 
 ⚠ **No seed edits were needed.** `Authority.fromData` reads a bare string

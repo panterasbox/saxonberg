@@ -44,7 +44,7 @@ An unknown trait or parameter is an error, never ignored:
 
 | trait | says |
 |---|---|
-| `shipped` | packs ship it: `{ dir, ext?, vanish? }`, or `{ in-tree: cmd }` (any `cmd/` dir — command views). A kind with no `shipped` is runtime-only and reserves no pack dir |
+| `shipped` | packs ship it: `{ dir, ext?, vanish? }`, or `{ in-tree: <dir> }` — any directory of that name, landing at its content-relative path (`cmd` for command views, `ops` for pens). A kind with no `shipped` is runtime-only and reserves no pack dir |
 | `catalogued` | a service reads it: `{ by: <singleton path>, load: per-path \| whole \| boot }` — its `parse` checks a document's meaning, its `forget` is how an edit goes live |
 | `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` — `unique` means a word names one document across every pack (`emote`, `formation`, `topic`, `kind`) |
 | `titled` | what one is called: `{ field }` (no title → the leaf) |
@@ -65,9 +65,28 @@ from the `shipped` traits alone — a runtime-only kind's name (`maps`,
 `titled` field (else the leaf), `dateOf` the `dated` field (game seconds
 unless `real-ms`), and `DocumentApi.pagesOf(path)` renders any non-secret
 document as paper: the kind's `paper.template` (over its data plus
-`title`, `date`, `path`, `owner`, `owner_leaf`; `<page/>` breaks a page),
-else one summary line — *title — date*, the date on the world's calendar.
-`ls` prints titles.
+`title`, `date`, `path`, `owner`, `owner_leaf`, and — computed only when
+the template names it, because it reads title — `holder`; `<page/>`
+breaks a page), else one summary line — *title — date*, the date on the
+world's calendar. `ls` prints titles. `holder` is who holds the path in
+words: a seat when its title is an organization answering to an office
+(`CompactApi.seatWords` — *the Archivist (Wren)*, *the Archivist (vacant —
+duties with the Prime Minister)*), else the holder the readers rule
+names, else *nobody*.
+
+⭐ **`pen` — a pen outside the game** (archive, 2026-12). An account, a
+key, a bucket — anything whose holder can change the platform from
+outside it — written down as a titled document under `/ops`, so the
+office that holds it is on the record like every other extent. The
+document records the CLAIM, never the secret: `what` it is, what it
+`unlocks`, where it is `kept`, and (optional) what `checks` it; its page
+adds *Held by: {{ holder }}*. Declared at `/platform/kinds/pen`,
+`shipped: { in-tree: ops }` — any file under a directory named `ops`
+lands at its content-relative path (`content/ops/archive/bucket.yaml` →
+`/ops/archive/bucket`). The platform ships three:
+`/ops/archive/{bucket,share-pm,share-archivist}`. `cat` prints a pen's
+page rather than its raw data. Read only by the seat that holds its title
+([access.md § `/ops`](./access.md)).
 
 The nightly reset **keeps the whole collection** (`documents.yaml`
 `reset: verb: keep`): an undeclared kind is refused at the write, so every
@@ -532,7 +551,7 @@ rest all **warm** — they load, and their collections are real state.
 |---|---|---|
 | ⭐⭐⭐ **`blueprints`** | **delete — derivable** | the only `rebuild()` in the tree; `Blueprint.find()` appears **twice**, both inside `BlueprintCatalogue.rebuild()`; the class says *"A CACHE: `rebuild` regenerates it at every boot"* |
 | ⭐⭐⭐ **`descriptor_banks`** | **move — should be a kind** | ⚠ **a documented inconsistency** (below) |
-| ⭐⭐ **`office_holders`** | **move** | 0 indexes, 5 sparse rows, `onCreate` does **no DB work**, and `holderOf` = *explicit row else the founder default* — a path lookup with a fallback |
+| ⭐⭐ **`office_holders`** | **move** | 0 indexes, 5 sparse rows, `onCreate` does **no DB work**, and `holderOf` = *explicit row, else the Prime Minister's seat by rule, else vacant* — a path lookup with a fallback |
 | ⭐ `media_assets` | move | 0 indexes; provenance records, addressable by asset |
 | ⚠ `bank_supply` | **leave** | 1 row, 0 indexes, looks perfect — **it is money.** The conservation chokepoint's counter does not go in a generic JSON store where `canAtPath` decides who may write. |
 | ⚠ `pack_installs` | **leave** | circular: it is the *installer's* ledger, and documents are what the installer writes |
@@ -752,7 +771,9 @@ call's context, never a parameter ([access.md § Readers](./access.md)).
 - **Defaults:** private at or under `/home/<key>`, public everywhere else;
   `/home` itself is public. ⭐ **A home is its member's alone** — the
   `/home` root's holder (the executive) reads nothing inside one by any
-  route.
+  route. ⭐ **`/ops` is private by rule**, read and set only by the seat
+  its title's organization answers to, and a setting above its title's
+  extent does not govern it ([access.md § `/ops`](./access.md)).
 - **Read regardless of mode**, both earlier rulings: a **catalogued** kind
   (its service serves it to the game; a reader-dependent load would poison
   a global cache) and an **edition** by its exact path (paper is read by
@@ -974,3 +995,10 @@ as a register.
 screening in the write funnel. `Store.allClaims` and
 `Company.hydrateFromSource` rethrow a `Refusal` so a closed book says so.
 Decisions cited in code as `privacy-holes Dn`.
+
+### Pens (archive, 2026-12)
+
+The `pen` kind and the `/ops` tree: `pen` is the second in-tree kind
+(`shipped: { in-tree: ops }`, the parser already took any directory name;
+the lints' shared reader learned the rule); `pagesOf` gained `holder`;
+`cat` prints a pen's page. Code cites `archive D19`.

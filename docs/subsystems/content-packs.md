@@ -1020,8 +1020,8 @@ booted as a `producer`), and `requiresPackInstaller`
 `AccessApi.canAtPath(giver, 'install', '/compact/executive')` — the
 ordinary title walk: an organization-held extent admits whoever holds a
 position in the organization (`EmploymentApi.holdsPosition`) or heads it
-(`holdsAuthority` — the Prime Minister, founder default included; see
-[access.md](./access.md)). So the founder installs as head of the
+(`holdsAuthority` — the Prime Minister; see
+[access.md](./access.md)). So the Prime Minister installs as head of the
 executive with **no group membership at all**, and the PM staffs the
 office with the ordinary `house appoint … at <organization>`; handing the seat hands the platform
 with no data migration. No `isWizard` anywhere in the pack path (the
@@ -1278,7 +1278,8 @@ condition row under its own root's `idea/material/` · `idea/Condition/`
 **`SAXONBERG_PACKS=platform` is a bootable world**, and it is checked
 every pipeline: `e2e/playwright.platform.config.ts` boots the server
 with that filter on its own ports (2011 / 5174, stdout captured to a
-log), and `tests-platform/platform-only.spec.ts` proves the founder — as
+log), and `tests-platform/platform-only.spec.ts` proves the Prime
+Minister (the deploy credential's account, holding the seat by rule) — as
 head of the executive, a member of no group — logs in and lands in the
 shell room (`/platform/place/void`, the code fallback when no pack contributed
 `defaultStartLocation`: that setting moved out of the platform into
@@ -1320,7 +1321,7 @@ defined who reviews packs would review itself.
 
 | Pack | `dependsOn` | Maintainers | Claims (`requires.title`) | Groups | `boot` |
 |---|---|---|---|---|---|
-| **platform** | — | organization `/compact/executive` | `/platform`, `/stuff`, `/blueprints`, `/compact`, `/studio`, `/home`, `/world`; `/wiki` → group `wiki-editors` | `wiki-editors`; `soul` (PM-owned — the soul committee) | 30 entries: the registries + catalogues (sync-read), the two organizations, `/platform/idea/PressBoard`, `/platform/place/void`, `/platform/idea/BlueprintCatalogue`, `/platform/idea/HelpCatalogue` (the address index, the material/biome/condition rosters and the profile/schedule catalogues load on use since load-on-use round two) |
+| **platform** | — | organization `/compact/executive` | `/platform`, `/stuff`, `/blueprints`, `/compact`, `/studio`, `/home`, `/world`, `/ops`; `/ops/archive/share-archivist` → organization `/compact/archive`; `/wiki` → group `wiki-editors` | `wiki-editors`; `soul` (PM-owned — the soul committee) | 30 entries: the registries + catalogues (sync-read), the two organizations, `/platform/idea/PressBoard`, `/platform/place/void`, `/platform/idea/BlueprintCatalogue`, `/platform/idea/HelpCatalogue` (the address index, the material/biome/condition rosters and the profile/schedule catalogues load on use since load-on-use round two) |
 | **test-fixtures** (⚠ TEST-ONLY — `testOnly: true`; the wire suite's scaffold, test-world-lifecycle 2026-11) | platform, trade-shopkeeping | `testbed` | `/world/testbed` → group `testbed`; `/world/testbed/annex` → group `testbed-annex` (the one title a drive may take; the purge hands it back) | `testbed`, `testbed-annex` | — (both Businesses stand up on use off `operatingLocations`) |
 | **base-library** | platform | `base-library-maintainers` (default) | — (rides `/obj`) | — | — |
 | **species-and-names** | platform | default | — (rides `/obj`) | — | — |
