@@ -647,6 +647,27 @@ the rest *"yes to all"*)
   `vacateOfficeForTest`: the write) — the logic cannot tell which Api static called it, so the verb path and the
   harness path are two logic methods, not a flag.
 
+- **D42 — A copy's file is named to the minute, UTC** (`archive-<YYYY-MM-DD>T<hhmm>Z.age`), not to the day: a re-key's
+  immediate copy and that night's copy fall on one day, and the off-box stand-in (like the bucket's write-once
+  intent) must never be asked to overwrite a name. The box keeps the newest 14 by name, which sorts by time.
+- **D43 — `copiesConfigured` is the logic's, not an Api static** (the plan listed `copiesConfigured(): boolean`): it
+  reads the log, so it is async, and its only readers are the dashboard and the copy.
+- **D44 — The lints' kind-dir reader counts an in-tree kind's top dir** (`pack-roots.shippedKindDirs`), the installer's
+  own rule (`PackLogic.nonTemplateDirs`); without it `lint:instanceable` read `content/ops/**` as template rows.
+- **D45 — The tool refuses to replace share files** (`keygen`, `rekey`): older copies still need the old shares, so
+  the holders move them away first (the runbook says so). `resplit` writes beside and renames, as planned.
+- **D46 — No schedule unit test.** `armNightly` and `copyIfMissed` are gated to `WorldClockRegistry`, and a unit test
+  cannot call from that module; the drive's step 10b boots a world whose newest copy is older than the hour and reads
+  the late copy. `ArchiveApi.copy` is gated to `TestHarnessLogic`; unit tests go through the harness night.
+- **D47 — `ArchiveStore.readWorld()`** is the server's whole-database read: the persistence manager loaded on use
+  inside `backend/` (`lint:pm`), so the box tool, which brings its own driver, never loads it.
+- **D48 — `archive log` with nothing in it says *"The archive has done nothing yet."*** — the empty case the
+  transcript did not show; the narrowest line, listed in the MR as a gap for the owner.
+- **D49 — The drive's order is adapted** (its header says how): a restart after `rekey` (the runbook's), steps 10b and
+  11 share one stop, step 14 runs before step 13 (the wipe empties accounts and seats), step 12 asks the pool through
+  `court decide`, and step 11's staged loss is the archive's own drill rows, read back with `archive log`.
+
+
 **Words**
 
 - **D24 — The lines.** Transcript lines are used verbatim. The lines D29 accepted, each a row or a model string:
@@ -725,6 +746,8 @@ commit staged **by name**. Rebuild `packages/types` before reading a type error 
   `api/__tests__/record.reset.test.ts`.
 - **Acceptance:** the test *after a wipe the treasury pays an Arrival Note* passes; nothing about the archive exists.
 - **Commit:** `fix(wipe): re-warm banking's mirrors after the nightly wipe`
+
+- ✅ **Done** (W0, `4c7c853f71`). Salvaged by file; the reset test asserts the call and its absence on a dry run.
 
 ### W1 — Offices without a founder default (D2–D5, D8, D24)
 
@@ -816,6 +839,8 @@ commit staged **by name**. Rebuild `packages/types` before reading a type error 
 - **Acceptance:** `privacy-holes.dirty.wire.test.ts` still passes; `lint:untitled` and `lint:document-kinds` pass.
 - **Commit:** `feat(ops): the /ops tree — a pen is a titled document read by its seat; the archive's three`
 
+- ✅ **Done** (W4, `f953a76c68`). `pen` ships in-tree under `content/ops/`; the installer already skips a top-level dir named for an in-tree kind (`nonTemplateDirs`), so risk 9 did not bite — only the lints' shared reader (`pack-roots.shippedKindDirs`) had to learn the same rule (D44). The `/ops` rule is four small branches in `AccessLogic` (`opsReadersOf`, `seatHolds`, and the `/ops` legs of `mayRead`, `holderAt`, `maySetReaders`); `AccessRegistry.ops.test.ts` holds the P23 cases (the title-transfer case is the title gate's, unchanged by W4: the Archive's authority is the Archivist's office, so `subjectHoldsOrganization` refuses the PM once the seat is filled — driven, not unit-tested). `pagesOf` computes `holder` only when a template names it.
+
 ### W5 — The archive in the world (D9–D13, D16)
 
 - **Does:** `age-encryption` and `@aws-sdk/client-s3` in `packages/server/package.json`; `backend/RecordCopy.ts` +
@@ -840,6 +865,8 @@ commit staged **by name**. Rebuild `packages/types` before reading a type error 
   logs one late copy about five real seconds after boot.
 - **Commit:** `feat(archive): the nightly copy of everything, on the box and off it, and its public log`
 
+- ✅ **Done** (W5, `33ae8728b8`; its backend half in `2bbd61b84b`). The copy, the dashboard and the log are worded in the logic; controllers lay out lines. The night's handle is `ArchiveApi.#nightly` (D12) with the logic answering `msToNextNight` / `night`. Unit tests copy through `TestHarnessApi.stageArchiveNight`, the gate's real caller; the arming and the boot-time late copy are proved by drive step 10b, not a unit test (D46).
+
 ### W6 — The box tool and the two shares (D20–D23)
 
 - **Does:** `backend/KeyShares.ts` + test; `scripts/archive.ts` rewritten to the five acts; the `archive` package
@@ -855,6 +882,8 @@ commit staged **by name**. Rebuild `packages/types` before reading a type error 
 - **Acceptance:** the tool's five transcripts read as the requirements' on a test database.
 - **Commit:** `feat(archive): the box tool — keygen, drill, restore, resplit, rekey, every opening with both shares`
 
+- ✅ **Done** (W6, `2bbd61b84b`, landed before W5's mudlib half because it shares only `backend/`). ⚠ That commit also carried W1's two staged deletions (`requiresFoundingAuthority` and its test): the fork had `git rm`'d them and an index entry rides any commit. No loss; W1's message says so. The tool is tested over an in-memory driver stand-in (`scripts/__tests__/archive-tool.test.ts`, 13 cases) through a `connect` seam on its context.
+
 ### W7 — The drive, the soak drive, the walk, the docs
 
 - **Does:** `packages/wire/tests/archive.dirty.wire.test.ts` (the fourteen steps; B2: break each checkpoint once);
@@ -868,6 +897,10 @@ commit staged **by name**. Rebuild `packages/types` before reading a type error 
   drive record appended here.
 - **Then:** `pnpm test` once (code-complete), the MR.
 - **Commit:** `test(archive): the drive, the soak drive, the walk; the docs`
+
+---
+
+- 🔶 **In progress** (W7, `1d8e90d48a`): the drive and the soak drive are written; the harness gives a test world the archive's box and a local off-box stand-in and runs the tool in a separate hands directory (never the server's `.env`). `docs/subsystems/archive.md` is written (W5, for `lint:schema`). Owed: the drive run, the walk, the other docs.
 
 ---
 
