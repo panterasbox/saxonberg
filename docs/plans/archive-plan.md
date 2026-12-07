@@ -630,6 +630,8 @@ the rest *"yes to all"*)
   `TestHooks`) empties offices at sign-in before `offices:` are seated. No verb vacates an elected seat any more, so a
   drive that certified a Prime Minister with `offices:` hands the seat back to its holder by rule this way
   (`nutrition-fitness`, `world-scan` step 14, `front-page-sources`). Not player surface.
+- **D38 — The office line's time is game seconds** (`OfficeChangedEvent.at`), because the press ticker's rows are
+  in-world time (`ReleaseRow.publishedAt`); its id is `office:<at>:<key>`, and its kind is `notice`.
 - **D37 — The test vacate twin keeps only the write.** `CompactApi.assignOfficeForTest` / `vacateOfficeForTest`
   now forward to their own logic twins (`CompactLogic.assignOfficeForTest`: the Compact-character check and the write;
   `vacateOfficeForTest`: the write) — the logic cannot tell which Api static called it, so the verb path and the
@@ -756,6 +758,15 @@ commit staged **by name**. Rebuild `packages/types` before reading a type error 
   and nothing enters `PressBoard`.
 - **Acceptance:** two sessions in a dev world; one seats the other's friend; both tickers show the line.
 - **Commit:** `feat(offices): an office changing hands goes out on the event bus and the press ticker`
+- ✅ **Done** (W2). `Events.OfficeChanged` (payload `at` in game seconds, the ticker's time); `CompactLogic.announce`
+  words the row and emits after a verb assign that changed the seat and after a verb vacate; the test twins are
+  silent. `PressFeedSource.onCreate` holds the bus listener (unsubscribed in `onDestruct`) and pushes one passing
+  `notice` row labeled `/compact/press`. Tested: the real emit policy admits `CompactLogic` and refuses a forged emit
+  (`OfficeController.test`); the row reaches two sessions and never the board (`PressLogic.fanout.test`).
+  ⛔ **Product gap found (P16), reported, not decided:** the client has **no renderer for the press feed** — the
+  store's `feed` / `feedOrder` has no UI reader since the card substrate retired `NewsTickerPane`. The line reaches
+  every open session's store and nothing on screen shows it. The wire drive (step 6) reads the subscription delta and
+  passes; the browser walk's "the ticker line appears in a second browser" cannot until the owner decides the screen.
 
 ### W3 — The jury by tenure (D14, D15)
 

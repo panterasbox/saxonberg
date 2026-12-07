@@ -40,6 +40,10 @@ import {
   withRootContext,
 } from '../../../../../lib/security/__tests__/test-setup';
 import { TestHarnessApi } from '../../../../../api/test-harness';
+import { EventApi } from '../../../../../api/event';
+import { Events } from '../../../../../lib/events';
+import EventRegistry from '../../../EventRegistry';
+import { Stuff } from '../../../../../lib/stuff/Stuff';
 
 interface Doc extends Record<string, unknown> {
   _id?: string;
@@ -202,7 +206,23 @@ describe('office (assign / vacate / list controllers)', () => {
       '/platform/idea/OfficeRegistry',
     );
     await reg.onCreate();
+    // The ticker rows are content: word them from their transcript here,
+    // and catch every announcement (archive D6).
+    const real = CommandApi.wordReason.bind(CommandApi);
+    vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (code: string, facts: Record<string, unknown>) => {
+      if (code === 'office-ticker-appointed') {
+        return { line: Mml.text(`The ${facts.appointer} appointed ${facts.name} as ${facts.office}.`), topic: 'system' };
+      }
+      if (code === 'office-ticker-vacant') return { line: Mml.text(`The ${facts.office}'s seat is vacant.`), topic: 'system' };
+      return real(code, facts as never);
+    }) as never);
+    announced = [];
+    vi.spyOn(EventApi, 'emit').mockImplementation(((name: string, payload: unknown) => {
+      if (name === Events.OfficeChanged) announced.push(payload as { officeKey: string; holderPlayerId: string | null; line: string });
+    }) as never);
   });
+
+  let announced: Array<{ officeKey: string; holderPlayerId: string | null; line: string }> = [];
 
   afterEach(() => {
     if (prevTwitch === undefined) delete process.env[TWITCH_ENV];
@@ -259,6 +279,50 @@ describe('office (assign / vacate / list controllers)', () => {
       (strings as TemplateStringsArray).reduce((acc, str, i) => acc + str + (i < vals.length ? String(vals[i]) : ''), ''),
     ).join('\n');
     expect(line).toContain('is now the Archivist, appointed by the Prime Minister.');
+  });
+
+  it('⭐ an appointment and a vacancy each announce one line on the bus (D6); a refusal and a no-change announce none', async () => {
+    vi.spyOn(PlayerApi, 'storedNameOf').mockImplementation(async (id: string) => (id === 'alice' ? 'Wren' : null));
+    await assign(founderGiver(), makeAvatar('alice'), 'archivist');
+    expect(announced).toEqual([
+      expect.objectContaining({ officeKey: 'archivist', holderPlayerId: 'alice', line: 'The Prime Minister appointed Wren as Archivist.' }),
+    ]);
+    await assign(founderGiver(), makeAvatar('alice'), 'archivist'); // already theirs
+    await assign(makeAvatar('bob'), makeAvatar('bob'), 'archivist'); // not the appointer
+    await assign(founderGiver(), makeAvatar('alice'), 'speaker-capital-house'); // elected
+    expect(announced).toHaveLength(1);
+    await run(founderGiver(), { subcommand: 'vacate', office: 'archivist' } as CommandModel, makeContext(founderGiver()));
+    expect(announced[1]).toEqual(
+      expect.objectContaining({ officeKey: 'archivist', holderPlayerId: null, line: "The Archivist's seat is vacant." }),
+    );
+    // The harness's seats are silent.
+    await CompactApi.assignOfficeForTest('bob', 'minister-of-trade');
+    await CompactApi.vacateOfficeForTest('minister-of-trade');
+    expect(announced).toHaveLength(2);
+  });
+
+  it("the bus admits CompactLogic's announcement (its emit policy), and nobody else's", async () => {
+    vi.mocked(EventApi.emit).mockRestore();
+    const reg = await StuffApi.create(() => {
+      const r = new EventRegistry();
+      Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+      return r;
+    });
+    StuffApi.unregister(reg);
+    StuffApi.register(reg);
+    EventApi._setRegistryForTesting(reg);
+    const heard: unknown[] = [];
+    const sub = EventApi.on(Events.OfficeChanged, (p: unknown) => {
+      heard.push(p);
+    });
+    try {
+      await assign(founderGiver(), makeAvatar('alice'), 'archivist');
+      expect(heard).toHaveLength(1);
+      expect(() => EventApi.emit(Events.OfficeChanged, { officeKey: 'x', holderPlayerId: null, line: 'forged', at: 0 })).toThrow();
+    } finally {
+      sub.unsubscribe();
+      EventApi._setRegistryForTesting(null);
+    }
   });
 
   it('a second assign replaces the prior holder', async () => {

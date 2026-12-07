@@ -32,6 +32,11 @@ import type {
 } from "../../../lib/governance/Office";
 import type OfficeRegistry from "../OfficeRegistry";
 import { AccessApi } from "../../../api/access";
+import { CommandApi } from "../../../api/command";
+import { EventApi } from "../../../api/event";
+import { Events, type OfficeChangedEvent } from "../../../lib/events";
+import { WorldClockApi } from "../../../api/worldclock";
+import { Mml } from "../../../api/mml";
 import type {
   CommitteeView,
   CommitteeChannelView,
@@ -330,7 +335,39 @@ async function assignOfficeImpl(
       return { ok: false, reason: "office-two-hands", facts: {} };
     }
   }
-  return seatImpl(reg, id, officeKey);
+  const result = await seatImpl(reg, id, officeKey);
+  if (result.ok && result.changed) {
+    await announce(office, id, "office-ticker-appointed", {
+      appointer: Office.byKey(office.getAppointedBy() ?? "")?.getDisplayName() ?? "",
+      name: await characterName(id),
+      office: office.getDisplayName(),
+    });
+  }
+  return result;
+}
+
+/**
+ * ⭐ D6 — an office changed hands: word the ticker's line from its row and
+ * put it on the world-wide bus (the owner: *"this is something that should
+ * go out far and wide"*). The appointment act's alone — the harness's
+ * seats announce nothing. A row that does not word throws (`CourtLogic`'s
+ * precedent): a silent announcement would be a lie by omission.
+ */
+async function announce(
+  office: Office,
+  holderPlayerId: string | null,
+  row: "office-ticker-appointed" | "office-ticker-vacant",
+  facts: Record<string, string>
+): Promise<void> {
+  const worded = await CommandApi.wordReason(row, facts);
+  if (worded === null) throw new Error(`CompactLogic: the row '${row}' did not word`);
+  const event: OfficeChangedEvent = {
+    officeKey: office.getKey(),
+    holderPlayerId,
+    line: Mml.stripTags(worded.line.toString()),
+    at: WorldClockApi.getNow().rawValue(),
+  };
+  EventApi.emit(Events.OfficeChanged, event);
 }
 
 /**
@@ -347,6 +384,7 @@ async function vacateOfficeImpl(officeKey: string): Promise<OfficeVacateResult> 
   if (prior === null) {
     return { ok: false, reason: "office-already-vacant", facts: { office: office.getDisplayName() } };
   }
+  await announce(office, null, "office-ticker-vacant", { office: office.getDisplayName() });
   return { ok: true, priorHolderId: prior };
 }
 

@@ -1,0 +1,7 @@
+# The press ticker's line when an executive seat is emptied (archive D6) —
+# passed to everyone online, never stored. The requirements' transcript:
+# "The Archivist's seat is vacant."
+facts:
+  office: text
+says: "The {{ office }}'s seat is vacant."
+topic: system

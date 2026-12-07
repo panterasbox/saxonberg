@@ -39,6 +39,8 @@ import type { ReleaseFeedFrame, ReleaseRow, SubscriptionDeltaEnvelope } from '@s
 import { SESSION_SUBSCRIPTIONS, SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import Interactive from '../../Interactive';
 import PressFeedSource from '../../PressFeedSource';
+import { EventApi } from '../../../../api/event';
+import { Events, type OfficeChangedEvent } from '../../../../lib/events';
 
 /** The acting author (the giver) whose templatePath is stamped onto rows. */
 class TestAuthor extends Idea {
@@ -276,5 +278,47 @@ describe('PressLogic fan-out (inline, presence-public)', () => {
     // The bad recipients earlier in the list never aborted the fan.
     expect(healthy.received).toHaveLength(1);
     expect(healthy.received[0]!.action).toBe('upsert');
+  });
+
+  it('⭐ an office changing hands is one passing row to every open session — never put in the board (archive D7, D27)', async () => {
+    // The source listens on the world-wide bus from its onCreate; take the
+    // listener it registers and hand it the event CompactLogic emits.
+    let listener: ((p: unknown) => void) | null = null;
+    const on = vi.spyOn(EventApi, 'on').mockImplementation(((name: string, fn: (p: unknown) => void) => {
+      if (name === Events.OfficeChanged) listener = fn;
+      return { unsubscribe: () => undefined };
+    }) as never);
+    const source = StuffApi.findByTemplatePath<PressFeedSource>(SUBSCRIPTION_SOURCES.pressFeed)!;
+    await source.onCreate();
+    on.mockRestore();
+    expect(listener).not.toBeNull();
+    const v1 = makeViewer('v1');
+    const v2 = makeViewer('v2');
+    const event: OfficeChangedEvent = {
+      officeKey: 'archivist',
+      holderPlayerId: 'wren',
+      line: 'The Prime Minister appointed Wren as Archivist.',
+      at: 1234,
+    };
+    listener!(event);
+    await flush();
+    for (const v of [v1, v2]) {
+      expect(v.received).toHaveLength(1);
+      const frame = v.received[0]!;
+      if (frame.action !== 'upsert') throw new Error('expected an upsert');
+      expect(frame.row).toMatchObject({
+        releaseId: 'office:1234:archivist',
+        publisher: '/compact/press',
+        realm: 'ooc',
+        kind: 'notice',
+        headline: 'The Prime Minister appointed Wren as Archivist.',
+        body: '',
+        pinned: false,
+        publishedAt: 1234,
+      });
+    }
+    // Not a release: the board's window does not carry it, so a session
+    // that opens later never sees it.
+    expect(PressApi.recent().map((b) => b.getReleaseId())).not.toContain('office:1234:archivist');
   });
 });

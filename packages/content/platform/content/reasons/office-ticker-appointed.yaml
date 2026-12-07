@@ -1,0 +1,9 @@
+# The press ticker's line when an executive seat is filled (archive D6) —
+# passed to everyone online, never stored. The requirements' transcript:
+# "The Prime Minister appointed Wren as Archivist."
+facts:
+  appointer: text
+  name: text
+  office: text
+says: "The {{ appointer }} appointed {{ name }} as {{ office }}."
+topic: system
