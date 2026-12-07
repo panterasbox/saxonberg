@@ -700,7 +700,15 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     expect(listing, listing).toMatch(/^The crawl now \(a line won't come back for 10 minutes\):/);
     expect(listing, listing).toMatch(/\bpeople \d+ (person|people) in Saxonberg right now — \d+ in \S/);
     expect(listing, listing).toMatch(/\bwork deliver .*milk.* · pays .+ · .+ in \S/);
-    expect(listing, listing).toContain(`court Court day: case ${caseN} is open — the jury votes inside (poll ${poll})`);
+    // ⭐ G5 (court D11; broadcast D61): the court line rides only the crawl of a host who
+    // holds the court — the jury pool, today the founder. This host does not, so it is absent
+    // here and present on the founder's crawl (the positive control).
+    expect(listing, listing).not.toContain(`Court day: case ${caseN} is open`);
+    expectOk(await founder.cmd('apps install rodney'));
+    expectOk(await founder.cmd(`program create bcfounder${RUN}`));
+    expectOk(await founder.cmd(`program run bcfounder${RUN}`));
+    const courtHeld = await said(founder, 'rodney ticker');
+    expect(courtHeld, courtHeld).toContain(`court Court day: case ${caseN} is open — the jury votes inside (poll ${poll})`);
     expect(listing, listing).toMatch(/\bdoor panterasbox\.com — sign in and you arrive in \S/);
     expect(listing, listing).toContain('Nothing of yours. `rodney ticker <line>` adds one.');
     // The door closes the list.
