@@ -421,6 +421,15 @@ dorm bed and the infirmary cot gain `warmth: 12` (a sleeper at 0.5 clo shivers b
 (`/world/testbed/thing/furniture/bed`), and `testharness soil <thing> <kind>
 <amount>` stages a soiled one.
 
+## The mind's night (mind build, 2026-12)
+
+Sleep restores equanimity ([mind.md](./mind.md)) through the same chain and the same rest read: the mind's meter is a
+coupled consumer, so a bed beats rough ground for it as for breath, asleep it recovers at twice the waking rate
+(`mind.sleepFactor`), and an absence is a night for it too
+(`equanimityStampS` is a `clock: 's'` field). A night slept with blood alcohol at or over `mind.drunkBac` restores the
+mind at half rate and wakes with *You wake, but the sleep did you less good than it should have.*; the `sleep` stock
+itself is untouched.
+
 ## Deferred and open
 
 **Deferred — each with its destination:**

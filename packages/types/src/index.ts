@@ -2714,6 +2714,8 @@ export interface SelfFigureRecord {
     sleepiness?: string;
     /** ⭐ The body is asleep (sleep D8) — shown first on the row. */
     asleep?: boolean;
+    /** ⭐ How steady the mind is (mind D16): unsettled · frayed · ragged — absent at steady. */
+    mind?: string;
   };
   /**
    * ⭐ Whether you can reach past the room, as a WORD (aether-devices

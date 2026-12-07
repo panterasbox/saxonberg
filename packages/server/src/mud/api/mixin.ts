@@ -138,6 +138,7 @@ import type { Thermal } from '../lib/thermal/Thermal';
 import type { Launcher } from '../lib/combat/Launcher';
 import type { ThermalRegulation } from '../lib/thermal/ThermalRegulation';
 import type { SleepRegulation } from '../lib/sleep/SleepRegulation';
+import type { Equanimity } from '../lib/mind/Equanimity';
 import type { Wet } from '../lib/wetness/Wet';
 import type { Fresh } from '../lib/material/Freshness';
 import type { Dosed } from '../lib/thermal/ThermalDose';
@@ -1718,6 +1719,11 @@ export class MixinApi {
     obj: Stuff,
   ): obj is Stuff & SleepRegulation {
     return this.hasMixin(obj, Mixins.SleepRegulation);
+  }
+
+  /** A mind (mind D1) — the equanimity meter, its spend, its readers. */
+  public static isEquanimity(obj: Stuff): obj is Stuff & Equanimity {
+    return this.hasMixin(obj, Mixins.Equanimity);
   }
 
   public static isWet(obj: Stuff): obj is Stuff & Wet {

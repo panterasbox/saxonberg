@@ -76,7 +76,7 @@ export const ARM_F_HARD = true;
  * ⭐ Subject folders (named for no class, kind, verb or role) — census, then ratchet (row-folders W9).
  * It may fall, never rise: a new folder is named for the family it holds.
  */
-export const SUBJECT_FOLDER_CEILING = 840;
+export const SUBJECT_FOLDER_CEILING = 841; // +1 at the mind merge (!790): `/platform/idea/Condition/mind`, a subsystem folder beside its siblings `circulation/`, `metabolism/`, `thermal/` …
 
 /** The role words a `/platform/idea` singleton folder may be named for. */
 const ROLES = new Set(["registry", "catalogue", "source", "warden", "standings"]);

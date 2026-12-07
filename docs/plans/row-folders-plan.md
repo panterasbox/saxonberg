@@ -600,6 +600,8 @@ No new field, mixin or class goes on a host. Two placements to say out loud:
 
 ## Time to merge (updated 2026-12-06 17:55)
 
+master ..aead285d45 at /finalize (23:37): brings **mind !790** (101 files: `lib/mind/` Equanimity + MindFeed, three testharness controllers, `settings/mind.yaml`, `Condition/mind/faint`, four testbed mind agents, `MouthfulController`, mind wire drives) · one conflict (`registry/SchedulerRegistry.ts` imports: master's list, one `../` deeper) · re-homed: the 3 testharness controllers + views → `cmd/system/testharness/`; `settings/mind.yaml` → `settings/body/`; `mind-witness` (abstract) → `testbed/agent/kind/`, its 3 members → `testbed/agent/mind-witness/` (the folder was 28); 3 stale citers rewritten (`dram.yaml` gin, `EventRegistry` ×2); subject-folder ratchet 840 → 841 for `Condition/mind` (a subsystem folder beside its siblings) · drive: touches step 10 (species rows gain `mind:`; enroll unchanged) and the testbed agents no step names — re-driven with everything after the third landing · suite: re-runs then.
+
 master: no lead at W3 start (`git rev-list` 0 left) — nothing to merge · drive/walk: not yet run · suite: at code-complete.
 master at W4 start (11:33): no lead (0 left) — nothing to merge.
 master at W5 start (13:20): no lead (0 left) — nothing to merge.

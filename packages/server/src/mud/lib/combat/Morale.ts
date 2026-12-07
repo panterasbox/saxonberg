@@ -42,10 +42,10 @@
  *
  * ## What it does NOT do
  *
- * ⚠ It is **not** `Sharpness`'s `g(composure)`. That seam stays inert and
- * empty; it has two prior claimants (combat-experience T5, the mind
- * slate's `traits-stress`) and folding morale into it would settle their
- * question by accident. Morale is a separate function that answers a
+ * ⚠ It is **not** `Sharpness`'s `g(composure)`, which the mind build filled
+ * with the fighter's equanimity (mind D15). Morale may read that meter as
+ * one input later (a deferred seam), never be replaced by it. Morale is a
+ * separate function that answers a
  * separate question — *should I still be here* rather than *how well am I
  * fighting* — and the two must not be collapsed.
  *

@@ -47,3 +47,6 @@ data:
   longDescription: >-
     A fat, pale grey caterpillar as long as a finger, its head rising and
     falling over a mulberry leaf with a sound like a page turning.
+  # ⭐ No mind (mind D2): a colony's worker and a reared silkworm feel no
+  # equanimity of their own, though they inherit the animal kind.
+  mind: none

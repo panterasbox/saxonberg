@@ -22,3 +22,5 @@ data:
   innateMixins: ["CasterMixin"]
   lifecycleStates: ["alive", "dead", "undead"]
   diet: omnivore
+  # ⭐ A person minds being filthy all over, as an animal does not (mind review 8).
+  mind: [hunger, thirst, tiredness, pain, cold, heat, filth]

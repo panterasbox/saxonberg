@@ -27,9 +27,11 @@ ready for the user to merge.
 
 ### 0. Take stock
 
-⭐ **Record the phase** — `echo finalize > .build-phase`. The status bars read it. ⚠ The guard in
-`tools/hooks/` refuses the full suite and `lint:family` unless the file says `suite`, so set `suite`
-immediately before each such run (§ 1's `lint:family`, § 5's suite) and `finalize` again after it.
+⭐ **Record the phase** — `echo finalize > .build-phase`, and leave it there for the whole sweep.
+The status bars read it. The guard in `tools/hooks/` lets the full suite and `lint:family` run in
+`finalize` (as in `suite`), and the bar's suite-lock marker shows when one is running. (Until
+2026-12-06 the sweep flipped to `suite` for each run, so a finalizing build's bar read `suite`,
+which could have been any phase.)
 
 
 - `git diff <target>...HEAD --stat` — see the full branch

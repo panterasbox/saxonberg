@@ -24,3 +24,6 @@ data:
       media: [ground]
     east:
       destination: /world/testbed/place/passage
+  # ⭐ An opened bottle of gin (the mind drive's dram), down here out of the way.
+  props:
+    - /world/testbed/thing/dram

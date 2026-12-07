@@ -197,6 +197,8 @@ export interface BodyState {
   /** Present only when it says something (sleep S6) — and only on a body
    * that carries the `sleep` reserve and sleeps. */
   sleepiness?: Exclude<SleepinessBand, 'none'>;
+  /** How steady the mind is (mind D16) — present only below steady, and only for a person. */
+  mind?: 'unsettled' | 'frayed' | 'ragged';
 }
 
 /**

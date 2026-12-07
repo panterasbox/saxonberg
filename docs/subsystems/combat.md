@@ -1113,6 +1113,16 @@ AppSettings. Content: the `steel-spear`/`steel-warhammer`/`steel-flail`/
 `steel-sword`/`steel-shield`/`leather-whip` arms (in `/stuff/thing/arms/`) + the
 `sidearm` biped slot.
 
+## The mind's edge (mind build, 2026-12)
+
+`Sharpness`'s `g(composure)` is filled: `CombatLogic.sharpnessFor` passes the fighter's equanimity factor
+([mind.md](./mind.md)) — `0.95 · 0.85 · 0.7` unsettled · frayed · ragged — memoized with the rest, so the word at
+the fight's start sets the edge and a fright mid-fight does not re-dull it. The edge is the combatant's own answer —
+`Combatant.fightComposure()`, a terminal the mind overrides — so the engine stays hook-shaped. An ambush sets the
+fight's `ambushed` flag on the defender, which the mind reads in `onSessionEntered`: a fright for the target, a start for
+each mind in the place that did not perceive the attacker.
+`Morale` does not read the meter (a deferred seam).
+
 ## Deferred
 
 Named at their sites; nothing inherited:

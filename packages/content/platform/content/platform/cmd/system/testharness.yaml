@@ -200,6 +200,48 @@ subcommands:
       - name: amount
         type: string
         required: false
+  mind:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessMindController
+    description: "Stage a mind's equanimity: `mind <body> <steady|unsettled|frayed|ragged|0-100>` — with no level, report it"
+    args:
+      - name: target
+        type: object
+        required: true
+        scope: ["reachable", "online"]
+        requires: VitalsMixin
+      - name: amount
+        type: string
+        required: false
+  trait:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessTraitController
+    description: "Seed a trait lean as authored evidence: `trait <body> <axis> <valence>` (boldness 90, generosity -60) — a claim, as a dossier writes"
+    args:
+      - name: target
+        type: object
+        required: true
+        scope: ["reachable", "online"]
+        requires: VitalsMixin
+      - name: condition
+        type: string
+        required: true
+      - name: amount
+        type: string
+        required: true
+  pool:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessReserveController
+    description: "Set one of a body's reserves to a level: `pool <body> <key> <0-100>` (satiation, hydration, sleep, mana, alcohol-tolerance, …)"
+    args:
+      - name: target
+        type: object
+        required: true
+        scope: ["reachable", "online"]
+        requires: VitalsMixin
+      - name: condition
+        type: string
+        required: true
+      - name: amount
+        type: string
+        required: true
   soil:
     controller: /platform/idea/cmd/system/testharness/TestHarnessSoilController
     description: "Soil a thing that keeps dirt: `soil <thing> <kind> <amount>` — a kind is a word (sweat) or a /platform/dirt path; 0 cleans it off"

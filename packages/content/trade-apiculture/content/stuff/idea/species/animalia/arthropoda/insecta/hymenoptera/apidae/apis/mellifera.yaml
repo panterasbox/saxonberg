@@ -61,3 +61,6 @@ data:
   longDescription: >-
     A honeybee, furred and unbothered, working over a clover head with
     its back legs already loaded orange.
+  # ⭐ No mind (mind D2): a colony's worker and a reared silkworm feel no
+  # equanimity of their own, though they inherit the animal kind.
+  mind: none
