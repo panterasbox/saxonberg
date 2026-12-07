@@ -1,6 +1,7 @@
 /**
  * ⭐⭐ **The archive — the blocking drive** (the archive build;
- * docs/requirements/archive-requirements.md § The drive, fourteen steps),
+ * the archive requirements' § The drive, fourteen steps — retired at the
+ * sweep, in git history; the design lives in docs/subsystems/archive.md),
  * against the real socket and the real box tool.
  *
  * The drive in one sentence: *no office is anyone's by default; the PM

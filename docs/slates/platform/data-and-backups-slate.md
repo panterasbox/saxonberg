@@ -1,7 +1,13 @@
 # Data, backups and capacity — what we keep, how we protect it, and what it costs
 
-> **Maturity:** designed · 2026-12-06 (the archive build's requirements are written from §§ 2, 7) · first designed 2026-12-05 (hosting decided; the federated Record a direction). A design conversation with the owner after MR !778 (durable record) was stopped in
-> review; the decisions below are recorded with the owner's words. Not yet a requirements doc.
+> **Status: PARTIAL** — § 2 (the archive, the two shares, the Archivist, offices as rows that cite law, the jury by
+> tenure, `/ops`) shipped in MR !799; the rest is designed or a direction.
+> **Left:** integrity — chained ledgers, published heads (§ 4); carry-over at the first fresh start (§ 3); the federated
+> Record and the public git mirror (§ 8); the drill's cadence; capacity (§ 6).
+> **Size:** a build (each of §§ 3, 4, 8)
+> **Maturity:** § 2 BUILT · 2026-12-06 (the archive build, MR !799: the nightly copy of everything, the two key shares, the
+> Archivist, offices as rows that cite law, the jury by tenure, `/ops` — docs/subsystems/archive.md, governance.md). Still
+> open: integrity (§ 4), carry-over (§ 3), the federated Record and the public git mirror (§ 8), the drill's cadence.
 > **Go-live:** ⭐⭐ a **must-have** for go-live (the owner, 2026-12-05). It gates build 0b's first live mint
 > ([go-live-slate § 8](./go-live-slate.md)).
 > **Supersedes:** the *durable record* design in record-integrity-slate § The Archivist (the durable set, the reduced
