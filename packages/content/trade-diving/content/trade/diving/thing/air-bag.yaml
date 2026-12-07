@@ -11,7 +11,7 @@ data:
   _materialPath: /stuff/idea/material/textile/canvas
   mass: 3
   interiorBulk: true
-  interiorMaterial: /stuff/idea/material/bulk/air
+  interiorMaterial: /stuff/idea/material/gas/air
   interiorCapacity: 1
   closure: sealed
   interiorAmount: 1

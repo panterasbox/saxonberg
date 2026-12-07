@@ -407,7 +407,7 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
     for (const rel of [
       'content/stuff/idea/material/wood/oak.yaml',
       'content/stuff/idea/material/wood/pine.yaml',
-      'content/stuff/idea/material/mineral/coal.yaml',
+      'content/stuff/idea/material/organic/coal.yaml',
     ]) {
       expect(row(BASE, rel).combustionImparts, rel).toBeUndefined();
     }

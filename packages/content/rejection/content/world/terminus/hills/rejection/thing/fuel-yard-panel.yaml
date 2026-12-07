@@ -76,12 +76,12 @@ data:
       capacity: 8
       userFacingDetail: planting
   props:
-    - /trade/forestry/thing/hazel-stool
-    - /trade/forestry/thing/hazel-stool
-    - /trade/forestry/thing/hazel-stool
-    - /trade/forestry/thing/hazel-stool
-    - /trade/forestry/thing/hazel-stool
-    - /trade/forestry/thing/hazel-stool
+    - /trade/forestry/thing/plant/hazel-stool
+    - /trade/forestry/thing/plant/hazel-stool
+    - /trade/forestry/thing/plant/hazel-stool
+    - /trade/forestry/thing/plant/hazel-stool
+    - /trade/forestry/thing/plant/hazel-stool
+    - /trade/forestry/thing/plant/hazel-stool
   details:
     planting:
       keywords: [ground, litter, chips, stools, rows]

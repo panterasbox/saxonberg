@@ -128,7 +128,7 @@ describe('⭐ idea-rows W3: the shipped wood ash is an Alkali, and the hopper st
     installV1QuantityMarshallers();
     clock();
     const ashRow = YAML.parse(
-      readFileSync(join(HERE, '..', '..', '..', 'base-library', 'content', 'stuff', 'idea', 'material', 'organic', 'ash.yaml'), 'utf8'),
+      readFileSync(join(HERE, '..', '..', '..', 'base-library', 'content', 'stuff', 'idea', 'material', 'mineral', 'ash.yaml'), 'utf8'),
     ) as { class: string; data: { tags: string[] } };
     expect(ashRow.class).toBe('/platform/idea/material/Alkali');
     const h = makeStuff(() => new Hopper());
@@ -140,7 +140,7 @@ describe('⭐ idea-rows W3: the shipped wood ash is an Alkali, and the hopper st
         m.setName('ash');
         m.setTags(ashRow.data.tags);
         return m;
-      }, '/stuff/idea/material/organic/ash'),
+      }, '/stuff/idea/material/mineral/ash'),
     );
     heap.setMass(Quantity.of(2, 'kg'));
     ContainmentApi.move(heap, h);

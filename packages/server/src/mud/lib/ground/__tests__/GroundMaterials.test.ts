@@ -72,7 +72,7 @@ const ROWS: Array<[string, GroundMaterialClass]> = [
   ['earth/clay.yaml', 'earth'],
   ['earth/sand.yaml', 'granular'],
   ['organic/peat.yaml', 'earth'],
-  ['ceramic/concrete.yaml', 'mineral'],
+  ['rock/concrete.yaml', 'mineral'],
 ];
 
 describe('the five ground materials', () => {

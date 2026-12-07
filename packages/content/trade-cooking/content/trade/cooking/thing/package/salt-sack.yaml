@@ -6,7 +6,7 @@ data:
   keywords: [salt, sack, "sack of salt"]
   longDescription: "A ten-kilo hessian sack of salt, stencilled."
   interiorCapacity: 20
-  interiorMaterial: /stuff/idea/material/food/salt
+  interiorMaterial: /stuff/idea/material/mineral/salt
   interiorAmount: 4.63
   _materialPath: /stuff/idea/material/textile/jute
   materialTags: ["food", "salt"]

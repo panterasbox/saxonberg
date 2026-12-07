@@ -9,7 +9,7 @@
  * one part fewer.
  *
  * It cost exactly that once. The retired stockyard controller's meat line
- * named `/stuff/idea/material/food/stew-meat` — the MATERIAL a cut is made
+ * named `/stuff/idea/material/food/meat/stew-meat` — the MATERIAL a cut is made
  * of, not the thing row — so a butchered cow yielded tallow, hide and bone
  * and **no meat**, the one product the act exists for. It went unseen
  * because every drafted head massed zero, so the yield read empty for an

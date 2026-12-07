@@ -56,7 +56,7 @@ data:
     # limestone — the plasterer's rock.
     - { toZ: -6.8, host: /stuff/idea/material/rock/gypsum, wins: /trade/quarrying/thing/gypsum }
     - { toZ: -9, host: /stuff/idea/material/rock/limestone, wins: /trade/quarrying/thing/limestone }
-    - { toZ: -10, host: /stuff/idea/material/mineral/coal, wins: /trade/quarrying/thing/coal }
+    - { toZ: -10, host: /stuff/idea/material/organic/coal, wins: /trade/quarrying/thing/coal }
     # ⭐ (ceramics W3) Under the coal, its seat-earth: FIRECLAY, won as a
     # clay lump the band stamps fireclay — the firebrick's raw stuff.
     - { toZ: -10.4, host: /world/terminus/hills/rejection/idea/material/fireclay, wins: /trade/quarrying/thing/clay }
@@ -66,6 +66,6 @@ data:
     - { toZ: -11, host: /stuff/idea/material/mineral/sulfur, wins: /trade/quarrying/thing/sulfur }
     # ⚠ Won as BULK — the `/idea/material/` infix is what says so, and it is
     # why `cure` runs on salt from a face exactly as on salt from a pan.
-    - { toZ: -12, host: /stuff/idea/material/mineral/halite, wins: /stuff/idea/material/food/salt }
+    - { toZ: -12, host: /stuff/idea/material/mineral/halite, wins: /stuff/idea/material/mineral/salt }
     - { toZ: -400, host: /stuff/idea/material/rock/granite }
   waterTable: -12

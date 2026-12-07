@@ -62,7 +62,7 @@ describe('⭐⭐⭐ the brine meets the pan by TAG', () => {
     // down and the salt is the water's own crystallizing.
     expect(profile.productMaterial).toBe('/stuff/idea/material/bulk/salt-water');
     const into = water.crystallizesTo as { product: string; residue: string };
-    expect(into.product).toBe('/stuff/idea/material/food/salt');
+    expect(into.product).toBe('/stuff/idea/material/mineral/salt');
   });
 
   it('⭐ the saltern stands at the FLAT, where the brine comes out', () => {

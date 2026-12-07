@@ -10,7 +10,7 @@ data:
   # ⭐ A crab moults (organism-biology D7): a lost claw comes back at the next one.
   moultEveryDays: 60
   _bodyPlanPath: /stuff/idea/species/BodyPlan/crustacean
-  _defaultMaterialPath: /stuff/idea/material/food/fish-flesh
+  _defaultMaterialPath: /stuff/idea/material/food/meat/fish-flesh
   vitalProfile:
     coreTemperature: { baseline: 285, survivableMin: 274, survivableMax: 303 }
     heartRate: { baseline: 40, survivableMin: 10, survivableMax: 120 }

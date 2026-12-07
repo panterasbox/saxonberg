@@ -164,6 +164,7 @@ function contentRows(): Row[] {
     ...yamlDir('trade-winemaking', 'trade/winemaking/thing', '/trade/winemaking/thing'),
     ...yamlDir('trade-bottling', 'trade/bottling/idea/material', '/trade/bottling/idea/material'),
     ...yamlDir('trade-bottling', 'trade/bottling/thing', '/trade/bottling/thing'),
+    ...yamlDir('trade-bottling', 'trade/bottling/thing/kind', '/trade/bottling/thing/kind'),
     ...yamlDir('trade-farming', 'trade/farming/idea/material', '/trade/farming/idea/material'),
     ...yamlDir('trade-farming', 'trade/farming/idea/material/kind', '/trade/farming/idea/material/kind'),
     ...yamlDir('trade-farming', 'trade/farming/thing', '/trade/farming/thing'),

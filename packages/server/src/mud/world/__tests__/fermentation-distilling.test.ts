@@ -258,11 +258,17 @@ describe('the still recipes (real rows)', () => {
       DISTILLING,
       'content/trade/distilling/idea/material/wash.yaml',
     );
-    const doseOf = (d: Record<string, unknown>): number =>
-      ((d.toxicity as { type: string; amount: number }[]) ?? []).find(
+    // A dose is per SERVING, and the servings differ (a spirit's dram, a wash's litre — row-folders
+    // W7 made the washes dose by strength), so compare grams of ethanol per litre drunk.
+    const spiritKind = rowData(DISTILLING, 'content/trade/distilling/idea/material/kind/spirit.yaml');
+    const washKind = rowData(DISTILLING, 'content/trade/distilling/idea/material/kind/wash.yaml');
+    const doseOf = (d: Record<string, unknown>, kind: Record<string, unknown>): number =>
+      (((d.toxicity ?? kind.toxicity) as { type: string; amount: number }[]) ?? []).find(
         (t) => t.type === 'alcohol',
       )?.amount ?? 0;
-    expect(doseOf(whiskey)).toBeGreaterThan(doseOf(wash) * 2);
+    const perLitre = (d: Record<string, unknown>, kind: Record<string, unknown>): number =>
+      doseOf(d, kind) / ((kind.servingKg as number) / (kind.density as number));
+    expect(perLitre(whiskey, spiritKind)).toBeGreaterThan(perLitre(wash, washKind) * 2);
   });
 
   it("compounding and fortification consume the SAME neutral spirit (the B2B, D7)", () => {

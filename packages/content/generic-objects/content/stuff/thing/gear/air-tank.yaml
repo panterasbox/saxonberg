@@ -12,7 +12,7 @@ data:
     a regulator. A gauge on the manifold reads the air remaining.
   mass: 8
   interiorBulk: true
-  interiorMaterial: /stuff/idea/material/bulk/air
+  interiorMaterial: /stuff/idea/material/gas/air
   interiorCapacity: 6
   # ⭐⭐ `sealed`, and it has to be said now. Air has a boiling point
   # (79 K) since the fire build, so `requiredClosureFor` classes it as a

@@ -60,7 +60,7 @@ function room(atmosphere: string): TestLocation {
   return r;
 }
 
-const AIR_MATERIAL_PATH = '/stuff/idea/material/bulk/air';
+const AIR_MATERIAL_PATH = '/stuff/idea/material/gas/air';
 const BODYPLAN_PATH = '/test/respiration/tank-bodyplan';
 const SPECIES_PATH = '/test/respiration/tank-species';
 

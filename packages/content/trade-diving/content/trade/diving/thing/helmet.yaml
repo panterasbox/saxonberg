@@ -13,7 +13,7 @@ data:
   _materialPath: /stuff/idea/material/element/copper
   mass: 15
   interiorBulk: true
-  interiorMaterial: /stuff/idea/material/bulk/air
+  interiorMaterial: /stuff/idea/material/gas/air
   # ⭐ About a minute of air at the surface (forty seconds at the basin's
   # bed) once the pump stops — the hard-hat diver lives on the pump. The
   # worn-air tap is real seconds (TANK_TAP_PER_SEC, 1/30 × the ambient

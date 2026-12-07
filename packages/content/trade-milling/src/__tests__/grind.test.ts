@@ -171,7 +171,7 @@ describe('the dog loaf — offal\'s sink, and a manufactured feed', () => {
     const offal = loaf.inputSlots?.find((s) => s.category === 'offal');
     expect(offal).toBeDefined();
     expect(offal!.kind).toBe('item');
-    expect(tags('/stuff/idea/material/food/offal')).toContain('offal');
+    expect(tags('/stuff/idea/material/food/meat/offal')).toContain('offal');
   });
 
   it('⭐ and bone meal, bran and a cooking fat — four inputs, three chains', () => {

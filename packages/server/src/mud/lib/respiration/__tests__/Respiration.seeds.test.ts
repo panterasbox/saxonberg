@@ -35,7 +35,7 @@ function hydrator(): TemplateApplier {
 describe('respiration seeds — new content shapes hydrate', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
-    makeStuffAtPath(() => new Material(), '/stuff/idea/material/bulk/air').setName(
+    makeStuffAtPath(() => new Material(), '/stuff/idea/material/gas/air').setName(
       'air',
     );
   });

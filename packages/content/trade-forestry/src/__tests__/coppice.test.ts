@@ -24,7 +24,7 @@ function row(rel: string): Record<string, unknown> {
   return { ...own, data: { ...(kind.data as object), ...(own.data as object) } };
 }
 
-const STOOL = 'trade-forestry/content/trade/forestry/thing/hazel-stool.yaml';
+const STOOL = 'trade-forestry/content/trade/forestry/thing/plant/hazel-stool.yaml';
 const YARD_PANEL = 'rejection/content/world/terminus/hills/rejection/thing/fuel-yard-panel.yaml';
 
 describe('the coppice', () => {
@@ -96,7 +96,7 @@ describe('the coppice', () => {
     const slot = panel.data.staticSlots.find((s) => s.name === 'plant')!;
     // Eight slots, six stools: coppice-with-standards.
     expect(slot.capacity).toBe(8);
-    const stools = panel.data.props.filter((p) => p === '/trade/forestry/thing/hazel-stool');
+    const stools = panel.data.props.filter((p) => p === '/trade/forestry/thing/plant/hazel-stool');
     expect(stools).toHaveLength(6);
 
     const stool = row(STOOL).data as { profile: { fruitSetCount: number } };

@@ -39,7 +39,7 @@ class TestCharacter extends Character {}
 
 const SPECIES_PATH = '/test/respiration/co-species';
 const BODYPLAN_PATH = '/test/respiration/co-bodyplan';
-const AIR_MATERIAL_PATH = '/stuff/idea/material/bulk/air';
+const AIR_MATERIAL_PATH = '/stuff/idea/material/gas/air';
 
 function room(atmosphere: string): TestLocation {
   const r = makeStuff(() => new TestLocation());

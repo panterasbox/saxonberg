@@ -283,7 +283,7 @@ suite('smell and taste', () => {
 
     it('12. a blend smells of what went into it, with nobody having authored that', async () => {
       await hand(wiz, '/stuff/thing/items/bowl', { interiorMaterial: '/stuff/idea/material/bulk/water', interiorAmount: 0.3 });
-      await evalOn(wiz, 'me:i:bowl', `this.getBulk("interior").setPayload({ makeup: [{ materialPath: "/stuff/idea/material/food/stew-meat", fraction: 0.5 }, { materialPath: "/stuff/idea/material/bulk/water", fraction: 0.5 }] })`);
+      await evalOn(wiz, 'me:i:bowl', `this.getBulk("interior").setPayload({ makeup: [{ materialPath: "/stuff/idea/material/food/meat/stew-meat", fraction: 0.5 }, { materialPath: "/stuff/idea/material/bulk/water", fraction: 0.5 }] })`);
       expect(await say(wiz, 'smell me:i:bowl')).toMatch(/of (raw meat|flesh)/);
     });
 
@@ -378,7 +378,7 @@ suite('smell and taste', () => {
     it('20-21. a pinch and a handful differ; a little bitter cuts through sugar', async () => {
       const blend = (parts: [string, number][]) =>
         JSON.stringify({ makeup: parts.map(([materialPath, fraction]) => ({ materialPath, fraction })) });
-      const SALT = '/stuff/idea/material/food/salt';
+      const SALT = '/stuff/idea/material/mineral/salt';
       const SUGAR = '/trade/cooking/idea/material/sugar';
       const BITTER = '/stuff/idea/material/bulk/bittern';
       const read = async (parts: [string, number][]) => {

@@ -15,5 +15,5 @@ class: /platform/thing/Provision
 data:
   shortDescription: treated cut of meat
   keywords: [cut, meat, treated, cured, salted, dried, smoked]
-  _materialPath: /stuff/idea/material/food/stew-meat
+  _materialPath: /stuff/idea/material/food/meat/stew-meat
   mass: 0.4

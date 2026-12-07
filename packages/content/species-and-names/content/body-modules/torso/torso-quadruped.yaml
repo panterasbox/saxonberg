@@ -13,7 +13,7 @@ parts:
   - {tissue: /stuff/idea/material/tissue/muscles/loin, weight: 0.05}
   - {tissue: /stuff/idea/material/tissue/muscles/tenderloin, weight: 0.011}
   - {tissue: /stuff/idea/material/tissue/muscles/belly, weight: 0.05}
-  - {tissue: /stuff/idea/material/food/animal-fat, weight: 0.06}
+  - {tissue: /stuff/idea/material/organic/animal-fat, weight: 0.06}
   - {tissue: /stuff/idea/material/tissue/flesh, weight: 0.247}
   - {tissue: /stuff/idea/material/tissue/intestine, weight: 0.02}
 - key: heart
@@ -71,4 +71,4 @@ comesOffAs:
 - {tissue: /stuff/idea/material/tissue/kidney, cut: /stuff/thing/items/offal}
 - {tissue: /stuff/idea/material/tissue/intestine, cut: /trade/cooking/thing/provision/gut}
 - {tissue: /stuff/idea/material/organic/rawhide, cut: /trade/ranching/thing/hide}
-- {tissue: /stuff/idea/material/food/animal-fat, cut: /trade/ranching/thing/suet}
+- {tissue: /stuff/idea/material/organic/animal-fat, cut: /trade/ranching/thing/suet}

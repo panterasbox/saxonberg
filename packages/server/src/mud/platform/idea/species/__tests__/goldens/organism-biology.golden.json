@@ -1155,7 +1155,7 @@
               "share": 0.049875
             },
             {
-              "tissue": "/stuff/idea/material/food/animal-fat",
+              "tissue": "/stuff/idea/material/organic/animal-fat",
               "share": 0.05985
             },
             {
@@ -2266,7 +2266,7 @@
               "share": 0.239401
             },
             {
-              "tissue": "/stuff/idea/material/food/animal-fat",
+              "tissue": "/stuff/idea/material/organic/animal-fat",
               "share": 0.049875
             },
             {
@@ -2855,7 +2855,7 @@
               "share": 0.049875
             },
             {
-              "tissue": "/stuff/idea/material/food/animal-fat",
+              "tissue": "/stuff/idea/material/organic/animal-fat",
               "share": 0.05985
             },
             {
@@ -3288,7 +3288,7 @@
               "share": 0.099701
             },
             {
-              "tissue": "/stuff/idea/material/food/animal-fat",
+              "tissue": "/stuff/idea/material/organic/animal-fat",
               "share": 0.279163
             },
             {

@@ -154,6 +154,14 @@ function contentRows(): Row[] {
     ...yamlDir('platform', 'platform/idea/material', '/platform/idea/material'),
     ...yamlDir('base-library', 'stuff/idea/material/bulk', '/stuff/idea/material/bulk'),
     ...yamlDir('base-library', 'stuff/idea/material/food', '/stuff/idea/material/food'),
+    ...yamlDir('base-library', 'stuff/idea/material/food/meat', '/stuff/idea/material/food/meat'),
+    // The salt and the two ashes left food/ and organic/ for mineral/ (row-folders W9); only they —
+    // mineral/'s potash rows would want the potash pack's cleanser documents.
+    ...yamlDir('base-library', 'stuff/idea/material/mineral', '/stuff/idea/material/mineral').filter((r) =>
+      ['salt', 'ash', 'spent-ash'].some((leaf) => r.path.endsWith(`/${leaf}`)),
+    ),
+    ...yamlDir('base-library', 'stuff/idea/material/gas', '/stuff/idea/material/gas'),
+    ...yamlDir('base-library', 'stuff/idea/material/rock', '/stuff/idea/material/rock'),
     ...yamlDir('base-library', 'stuff/idea/material/ceramic', '/stuff/idea/material/ceramic'),
     ...yamlDir('base-library', 'stuff/idea/material/glass', '/stuff/idea/material/glass'),
     ...yamlDir('base-library', 'stuff/idea/material/element', '/stuff/idea/material/element'),
@@ -189,10 +197,12 @@ function contentRows(): Row[] {
     // and render tallow out of the stew meat, which is the one thing on a
     // carcass you actually want to eat.
     ...yamlDir('trade-ranching', 'trade/ranching/thing', '/trade/ranching/thing'),
+    ...yamlDir('trade-ranching', 'stuff/idea/material/food', '/stuff/idea/material/food'),
+    // The ranching fats sit in organic/ (row-folders W9: a fat is a Lipid, not a Food).
     ...yamlDir(
       'trade-ranching',
-      'stuff/idea/material/food',
-      '/stuff/idea/material/food',
+      'stuff/idea/material/organic',
+      '/stuff/idea/material/organic',
     ),
     ...yamlDir('trade-cooking', 'trade/cooking/idea/material', `${ROOT}/idea/material`),
     ...yamlDir('trade-cooking', 'trade/cooking/thing', `${ROOT}/thing`),
@@ -554,7 +564,7 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
     // rock salt, pans make it out of the sea and a brine hearth boils it, so
     // salt exists whether or not anybody cooks. The kitchen is a CUSTOMER of
     // it now, which is the rule fishing stated for a trout.
-    await fill(`${ROOT}/thing/package/salt-sack`, '/stuff/idea/material/food/salt', 4);
+    await fill(`${ROOT}/thing/package/salt-sack`, '/stuff/idea/material/mineral/salt', 4);
   }, 60_000);
 
   const cureOf = (s: Stuff) =>

@@ -9,7 +9,7 @@ data:
     Tall straight stalks standing shoulder to shoulder and well over head height, the narrow leaves fanned at the top and the lower stems bare. Crowded on purpose: a branch is a break in the fiber.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/cannabis/sativa
   seedTemplatePath: /trade/farming/thing/seed/hemp
-  harvestTemplatePath: /trade/farming/thing/crop/hemp-sheaf
+  harvestTemplatePath: /trade/farming/thing/hemp-sheaf
   nutrientDraw: 12
   profile:
     moistureHappyAt: 0.35

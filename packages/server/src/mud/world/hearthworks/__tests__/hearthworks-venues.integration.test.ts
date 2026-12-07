@@ -358,7 +358,7 @@ beforeEach(async () => {
   loadPackMaterial('organic/leather');
   loadPackMaterial('food/trail-ration');
   loadPackMaterial('food/root-vegetable');
-  loadPackMaterial('food/stew-meat');
+  loadPackMaterial('food/meat/stew-meat');
   // The wet medium itself — `hearty-stew` declares `medium: water`.
   loadPackMaterial('bulk/water');
   loadPackMaterial('cooked', true);
@@ -527,7 +527,7 @@ describe('the cookhouse, served', () => {
     ContainmentApi.move(chest, room);
     ContainmentApi.move(stock('/stuff/idea/material/food/root-vegetable', 0.6), chest);
     ContainmentApi.move(stock('/stuff/idea/material/food/root-vegetable', 0.6), chest);
-    ContainmentApi.move(stock('/stuff/idea/material/food/stew-meat', 0.4), chest);
+    ContainmentApi.move(stock('/stuff/idea/material/food/meat/stew-meat', 0.4), chest);
     chest.setOpen(chestOpen);
     standUpHouse();
     const maker = makeStuffAtPath(
@@ -599,7 +599,7 @@ describe('the cookhouse, served', () => {
     prime.setMass(Quantity.of(0.5, 'kg'));
     prime.setMaterial(
       StuffApi.findByTemplatePath<Material>(
-        '/stuff/idea/material/food/stew-meat',
+        '/stuff/idea/material/food/meat/stew-meat',
       ) as unknown as Material,
     );
     prime.setGradeBand('fine');

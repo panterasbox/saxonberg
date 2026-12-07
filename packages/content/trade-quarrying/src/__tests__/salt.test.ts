@@ -38,7 +38,7 @@ function data(absPath: string): Record<string, unknown> {
   return (row(absPath).data ?? row(absPath)) as Record<string, unknown>;
 }
 
-const SALT_MATERIAL = '/stuff/idea/material/food/salt';
+const SALT_MATERIAL = '/stuff/idea/material/mineral/salt';
 
 describe('the brine profile is wired to the water it evaporates', () => {
   const profile = data(

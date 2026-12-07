@@ -20,4 +20,4 @@ data:
   nutrientAmounts:
     protein: 26000
   composition:
-    - { materialPath: /stuff/idea/material/food/animal-fat, fraction: 0.04 }
+    - { materialPath: /stuff/idea/material/organic/animal-fat, fraction: 0.04 }
