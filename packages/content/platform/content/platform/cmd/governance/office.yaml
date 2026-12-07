@@ -27,7 +27,7 @@ help: |
   `office assign <player> <office>` seats a character in an executive
   office and `office vacate <office>` empties one. Only the Prime Minister
   may run them, and the Prime Minister may not also hold the Archivist's
-  seat. Everyone online hears when an office changes hands.
+  seat. An office changing hands goes on the livestream's ticker.
 validators:
   - /lib/command/validators/requiresAnimate
 subcommands:

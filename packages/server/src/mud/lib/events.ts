@@ -176,8 +176,9 @@ export interface EventPayloads {
    * `CompactLogic` from the appointment act (`office assign` / `office
    * vacate`) — never from the registry write, so the harness's seats are
    * silent. `line` is worded server-side by the `office-ticker-appointed`
-   * / `office-ticker-vacant` rows. The press ticker (`PressFeedSource`)
-   * passes it to every open session; it goes to everyone, by ruling.
+   * / `office-ticker-vacant` rows. The backend `BroadcastFeed` puts it on
+   * every stream overlay's ticker (D37), exactly as a verdict; nothing
+   * else is sent anything.
    */
   [Events.OfficeChanged]: OfficeChangedEvent;
 }

@@ -432,7 +432,7 @@ The rule gains one branch for paths at or under `/ops` (D18). Everything else mu
   | null; line: string; at: number }`. `line` is worded in `CompactLogic` from the rows `office-ticker-appointed`
   (*"The {{ appointer }} appointed {{ name }} as {{ office }}."*) and `office-ticker-vacant` (*"The {{ office }}'s seat
   is vacant."*), tags stripped, as `CourtLogic` does. Emit policy: `#emittableByModule('/platform/idea/api/CompactLogic#CompactLogic')`.
-- **D7 — The press ticker listens** (D27). `PressFeedSource.onCreate` registers `EventApi.on(Events.OfficeChanged,
+- ~~**D7 — The press ticker listens** (D27).~~ **Superseded by D37.** `PressFeedSource.onCreate` registers `EventApi.on(Events.OfficeChanged,
   …)` and pushes one `replace` change to its open subscriptions: a `ReleaseRow` with `releaseId: 'office:<at>:<key>'`,
   `publisher: '/compact/press'`, `realm: 'ooc'`, the kind the Compact's notices use (read `ReleaseKind`), `headline:
   line`, empty `body`, `pinned: false`, `publishedAt` / `publishedOn` from the world clock. It is **not** put in
@@ -604,7 +604,7 @@ the rest *"yes to all"*)
 - **D26 — The wipe empties seats and announces nothing** (was G2). `office_holders` is `reset: wipe`; an appointed
   Archivist is unseated nightly and `archive` shows the gap line each morning. The PM's seat is held by rule and the
   shares live off the game, so neither is touched. Requirements `cd8b95fd82`.
-- **D27 — A ticker line is a passing line** (was G3): pushed to open sessions on the press ticker, not stored, not on
+- **D27 — A ticker line is a passing line** (was G3; its *press ticker* and *not sent to stream overlays* reversed by D37): pushed to open sessions on the press ticker, not stored, not on
   the front page, not in the `press` archive, gone on reconnect; labeled as the Compact's (`/compact/press`); not sent
   to stream overlays. D7 builds it.
 - **D28 — No rename** (was G4). *Speaker of the Producer House*, *Governor of the Central Bank* and
@@ -637,7 +637,12 @@ the rest *"yes to all"*)
   plan asked for. A second option in days would be a synonym (P12). e2e's `mintSession` gained the same pass-through.
 - **D40 — `archive.copyHour` is seeded, not defaulted in code** (`content/settings/archive.yaml`, `"4"`): app-settings'
   rule is *values in YAML, keys in code*. `court.juryTenure` ships unseeded, because unset is its meaning.
-- **D37 — The test vacate twin keeps only the write.** `CompactApi.assignOfficeForTest` / `vacateOfficeForTest`
+- **D37 — The ticker is the livestream overlay ticker** (owner, 2026-12-06: *"this is for the livestream ticker that
+  rodney renders I assumed"*), reversing D7 and D27's *not sent to stream overlays*. `BroadcastFeed` listens for
+  `Events.OfficeChanged` and sends a `stream-event` of kind `office` (`StreamOfficeEnvelope`, `@saxonberg/types` and
+  Rodney's `show/wire.ts`) to every overlay socket, exactly as `CourtVerdict`; Rodney folds it into the crawl in
+  event order (`StreamFeed.offices`). `PressFeedSource` is untouched; no game client is sent anything.
+- **D41 — The test vacate twin keeps only the write.** `CompactApi.assignOfficeForTest` / `vacateOfficeForTest`
   now forward to their own logic twins (`CompactLogic.assignOfficeForTest`: the Compact-character check and the write;
   `vacateOfficeForTest`: the write) — the logic cannot tell which Api static called it, so the verb path and the
   harness path are two logic methods, not a flag.
@@ -766,12 +771,12 @@ commit staged **by name**. Rebuild `packages/types` before reading a type error 
 - ✅ **Done** (W2). `Events.OfficeChanged` (payload `at` in game seconds, the ticker's time); `CompactLogic.announce`
   words the row and emits after a verb assign that changed the seat and after a verb vacate; the test twins are
   silent. `PressFeedSource.onCreate` holds the bus listener (unsubscribed in `onDestruct`) and pushes one passing
-  `notice` row labeled `/compact/press`. Tested: the real emit policy admits `CompactLogic` and refuses a forged emit
-  (`OfficeController.test`); the row reaches two sessions and never the board (`PressLogic.fanout.test`).
-  ⛔ **Product gap found (P16), reported, not decided:** the client has **no renderer for the press feed** — the
-  store's `feed` / `feedOrder` has no UI reader since the card substrate retired `NewsTickerPane`. The line reaches
-  every open session's store and nothing on screen shows it. The wire drive (step 6) reads the subscription delta and
-  passes; the browser walk's "the ticker line appears in a second browser" cannot until the owner decides the screen.
+  `notice` row labeled `/compact/press` (superseded by D37, below). Tested: the real emit policy admits `CompactLogic`
+  and refuses a forged emit (`OfficeController.test`).
+  ⛔ Revised the same day (D37): the line goes to the **stream overlays' ticker**, not the press feed — the press
+  feed has no client renderer, and the owner had meant Rodney's ticker all along. Tested: `BroadcastFeed.test`
+  (both overlays get the `office` event; a forged emit and the court's are refused) and Rodney's `feed.test` (the
+  crawl in order).
 
 ### W3 — The jury by tenure (D14, D15)
 

@@ -34,6 +34,7 @@ import type {
   StreamStateEnvelope,
   StreamNewPlayerEnvelope,
   StreamVerdictEnvelope,
+  StreamOfficeEnvelope,
   StreamCourtDay,
   StreamPoll,
   ControlResultEnvelope,
@@ -50,6 +51,7 @@ import { EventApi } from '../mud/api/event';
 import { Events } from '../mud/lib/events';
 import type {
   CourtVerdictEvent,
+  OfficeChangedEvent,
   RelayMessageEvent,
   RelayRetractedEvent,
 } from '../mud/lib/events';
@@ -276,6 +278,18 @@ export class BroadcastFeed {
       const envelope: Omit<StreamVerdictEnvelope, 'frameId'> = {
         type: 'stream-event',
         kind: 'verdict',
+        line,
+      };
+      for (const socketId of this.connections.keys()) this.send(socketId, envelope);
+    });
+    // ⭐ An office changing hands goes on every streamer's ticker, exactly as
+    // a verdict (archive D6, D37; the owner: "this is for the livestream
+    // ticker that rodney renders") — the line worded by the Compact; no game
+    // client, room or channel is sent anything.
+    EventApi.on<OfficeChangedEvent>(Events.OfficeChanged, ({ line }) => {
+      const envelope: Omit<StreamOfficeEnvelope, 'frameId'> = {
+        type: 'stream-event',
+        kind: 'office',
         line,
       };
       for (const socketId of this.connections.keys()) this.send(socketId, envelope);

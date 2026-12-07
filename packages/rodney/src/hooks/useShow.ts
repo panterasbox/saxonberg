@@ -295,12 +295,13 @@ export function showFromFeed(feed: StreamFeed, profile: ShowProfile): Show | nul
           lastVerb: s.client.lastVerb,
         }
       : null,
-    // ⭐ The crawl in the order things happened: arrivals and the court's
-    // verdicts share the ticker's ids.
+    // ⭐ The crawl in the order things happened: arrivals, the court's
+    // verdicts and offices changing hands share the ticker's ids.
     crawl: profile.crawl
       ? [
           ...arrivals.map((a) => ({ id: a.id, line: welcomeLine(a.name, a.fromStream) })),
           ...feed.verdicts.map((v) => ({ id: v.id, line: v.line })),
+          ...feed.offices.map((o) => ({ id: o.id, line: o.line })),
         ]
           .sort((a, b) => a.id - b.id)
           .map((t) => t.line)

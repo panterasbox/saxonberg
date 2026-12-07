@@ -109,7 +109,7 @@ export interface StreamStateEnvelope {
 }
 
 /** A world event worth a ticker line, by `kind`. */
-export type StreamEventEnvelope = StreamNewPlayerEnvelope | StreamVerdictEnvelope;
+export type StreamEventEnvelope = StreamNewPlayerEnvelope | StreamVerdictEnvelope | StreamOfficeEnvelope;
 
 export interface StreamNewPlayerEnvelope {
   type: 'stream-event';
@@ -124,6 +124,14 @@ export interface StreamVerdictEnvelope {
   type: 'stream-event';
   frameId: number;
   kind: 'verdict';
+  line: string;
+}
+
+/** ⭐ An office changed hands: the ticker's line, worded by the server (plain words). */
+export interface StreamOfficeEnvelope {
+  type: 'stream-event';
+  frameId: number;
+  kind: 'office';
   line: string;
 }
 

@@ -3737,7 +3737,7 @@ export interface StreamStateEnvelope {
  * Server→broadcast push of a world event worth a ticker line, by `kind`.
  * To every streamer's feed.
  */
-export type StreamEventEnvelope = StreamNewPlayerEnvelope | StreamVerdictEnvelope;
+export type StreamEventEnvelope = StreamNewPlayerEnvelope | StreamVerdictEnvelope | StreamOfficeEnvelope;
 
 /**
  * A new player's first arrival (`fromStream` when their connection came in
@@ -3760,6 +3760,18 @@ export interface StreamVerdictEnvelope {
   type: "stream-event";
   frameId: number;
   kind: "verdict";
+  line: string;
+}
+
+/**
+ * ⭐ An office changed hands (the archive build, D6, D37): the ticker's
+ * line, worded by the server from a reason row — *The Prime Minister
+ * appointed Wren as Archivist.* Plain words.
+ */
+export interface StreamOfficeEnvelope {
+  type: "stream-event";
+  frameId: number;
+  kind: "office";
   line: string;
 }
 
@@ -3865,6 +3877,7 @@ export type EnvelopeTemplate =
   | Omit<StreamStateEnvelope, 'frameId'>
   | Omit<StreamNewPlayerEnvelope, 'frameId'>
   | Omit<StreamVerdictEnvelope, 'frameId'>
+  | Omit<StreamOfficeEnvelope, 'frameId'>
   | Omit<ControlResultEnvelope, 'frameId'>
   | Omit<RelayChatEnvelope, 'frameId'>
   | Omit<CardOpenedEnvelope, 'frameId'>

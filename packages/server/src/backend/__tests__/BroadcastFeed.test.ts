@@ -39,6 +39,7 @@ import { CourtApi } from '../../mud/api/court';
 import { VoteApi } from '../../mud/api/vote';
 import { CompactApi } from '../../mud/api/compact';
 import { CourtLogic } from '../../mud/platform/idea/api/CourtLogic';
+import { CompactLogic } from '../../mud/platform/idea/api/CompactLogic';
 import { VoteLogic } from '../../mud/platform/idea/api/VoteLogic';
 import type { Envelope, RelaySpeaker, StreamCourtDay, StreamPoll, StreamShowCore } from '@saxonberg/types';
 
@@ -287,6 +288,28 @@ describe('BroadcastFeed — one feed per streamer', () => {
         expect.objectContaining({ type: 'stream-event', kind: 'verdict', line }),
       ]);
     }
+  });
+
+  it('⭐ an office changing hands goes on every overlay\'s ticker, as the Compact worded it (archive D6, D37)', async () => {
+    const feed = BroadcastFeed.get();
+    await feed.addConnection('a1', 'pa');
+    await feed.addConnection('b1', 'pb');
+    const line = 'The Prime Minister appointed Wren as Archivist.';
+    asLogic(CompactLogic.prototype, () =>
+      EventApi.emit(Events.OfficeChanged, { officeKey: 'archivist', holderPlayerId: 'wren', line, at: 1 }),
+    );
+    await flush();
+    for (const sock of ['a1', 'b1']) {
+      expect(of(sock, 'stream-event').map((e) => e.envelope)).toEqual([
+        expect.objectContaining({ type: 'stream-event', kind: 'office', line }),
+      ]);
+    }
+  });
+
+  it('⛔ only the Compact emits an office change (P17)', () => {
+    const forged = { officeKey: 'archivist', holderPlayerId: null, line: 'forged', at: 0 };
+    expect(() => EventApi.emit(Events.OfficeChanged, forged)).toThrow();
+    expect(() => asLogic(CourtLogic.prototype, () => EventApi.emit(Events.OfficeChanged, forged))).toThrow();
   });
 
   it('⛔ only the court emits a verdict (P17)', () => {

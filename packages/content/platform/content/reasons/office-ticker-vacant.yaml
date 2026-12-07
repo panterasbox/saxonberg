@@ -1,5 +1,5 @@
-# The press ticker's line when an executive seat is emptied (archive D6) —
-# passed to everyone online, never stored. The requirements' transcript:
+# The livestream ticker's line when an executive seat is emptied (archive D6) —
+# sent to every stream overlay (archive D37), never stored. The requirements' transcript:
 # "The Archivist's seat is vacant."
 facts:
   office: text

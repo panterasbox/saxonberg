@@ -30,7 +30,7 @@ const STATE: StreamShow = {
   polls: [],
 };
 
-const empty = (): StreamFeed => ({ connected: true, state: null, chat: [], arrivals: [], verdicts: [] });
+const empty = (): StreamFeed => ({ connected: true, state: null, chat: [], arrivals: [], verdicts: [], offices: [] });
 
 const LINE = 'COURT · case 7 · Bea · mute in help varied to 7 days';
 
@@ -52,6 +52,15 @@ describe('the feed, folded', () => {
       LINE,
       'Welcome, Odo — straight from the stream!',
     ]);
+  });
+
+  it('⭐ an office changing hands goes on the crawl as the server worded it, in order (archive D37)', () => {
+    const OFFICE = 'The Prime Minister appointed Wren as Archivist.';
+    let f = feedWith(empty(), { type: 'stream-state', frameId: 1, state: STATE }, 1);
+    f = feedWith(f, { type: 'stream-event', frameId: 2, kind: 'verdict', line: LINE }, 2);
+    f = feedWith(f, { type: 'stream-event', frameId: 3, kind: 'office', line: OFFICE }, 3);
+    expect(f.offices).toEqual([{ id: 3, line: OFFICE }]);
+    expect(showFromFeed(f, PROFILES.saxonberg!)?.crawl).toEqual([LINE, OFFICE]);
   });
 
   it('a stream-event of a kind the overlay does not know changes nothing', () => {

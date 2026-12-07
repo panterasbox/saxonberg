@@ -41,6 +41,12 @@ export interface Verdict {
   line: string;
 }
 
+/** An office changing hands, as the server worded it. */
+export interface OfficeLine {
+  id: number;
+  line: string;
+}
+
 /** One chat line as the overlay renders it. */
 export interface ChatLine {
   id: number;
@@ -70,6 +76,8 @@ export interface StreamFeed {
   arrivals: Arrival[];
   /** The court's verdicts this session, oldest first. */
   verdicts: Verdict[];
+  /** Offices changing hands this session, oldest first (worded by the server). */
+  offices: OfficeLine[];
 }
 
 /** What a retracted line reads on the overlay (the server's MML, as plain words). */
@@ -83,6 +91,9 @@ const ARRIVALS_KEEP = 20;
 
 /** How many verdicts the overlay keeps. */
 const VERDICTS_KEEP = 20;
+
+/** How many office lines the overlay keeps. */
+const OFFICES_KEEP = 20;
 
 function toChatLine(env: RelayChatEnvelope): Omit<ChatLine, 'id'> {
   const s = env.speaker;
@@ -136,6 +147,10 @@ export function feedWith(f: StreamFeed, msg: FeedMessage, id: number): StreamFee
   if (msg?.type === 'stream-event' && 'kind' in msg && msg.kind === 'verdict' && 'line' in msg && msg.line) {
     // The court's verdict, worded by the server: the crawl shows it as sent.
     return { ...f, verdicts: [...f.verdicts, { id, line: msg.line }].slice(-VERDICTS_KEEP) };
+  }
+  if (msg?.type === 'stream-event' && 'kind' in msg && msg.kind === 'office' && 'line' in msg && msg.line) {
+    // An office changed hands, worded by the server: the crawl shows it as sent.
+    return { ...f, offices: [...f.offices, { id, line: msg.line }].slice(-OFFICES_KEEP) };
   }
   return f;
 }
@@ -201,6 +216,7 @@ export default function useStreamState(): StreamFeed {
     chat: [],
     arrivals: [],
     verdicts: [],
+    offices: [],
   });
   const wsRef = useRef<WebSocket | null>(null);
   const nextChatId = useRef(1);
