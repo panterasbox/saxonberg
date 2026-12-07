@@ -90,6 +90,7 @@ import type { FieldMeta } from "../mixin";
 import type { SubscribableFieldDescriptor } from '../../api/subscription';
 import { InfluenceApi } from '../../api/influence';
 import { RenownApi } from '../../api/renown';
+import { EquanimityMixin } from '../mind/Equanimity';
 
 /** Where the per-player routing table lives on `clientState`. */
 const ROUTING_STATE_KEY = "console.routing";
@@ -237,7 +238,7 @@ const AvatarBase = PersistableMixin(
                           // ⭐ A person hosts their apps and holds their aether
                           // credentials (the Exchange build): their line,
                           // `HasLineMixin` above, is built on these two.
-                          NamedMixin(AetherHostMixin(CredentialWalletMixin(ShelledCharacter))),
+                          NamedMixin(AetherHostMixin(CredentialWalletMixin(EquanimityMixin(ShelledCharacter)))),
                         ),
                       ),
                       ),

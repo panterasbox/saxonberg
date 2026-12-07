@@ -1091,8 +1091,13 @@ function resetReachOnDefend(
  */
 function sharpnessFor(state: CombatantState): number {
   if (state.sharpness !== null) return state.sharpness;
+  // ⭐ `g(composure)` is the combatant's own answer (mind D15: a mind's
+  // edge), read at the fight's start and memoized with the rest — a fright
+  // mid-fight does not re-dull it.
+  const who = state.combatant;
+  const composure = MixinApi.isCombatant(who) ? who.fightComposure() : 1;
   const s = Sharpness.resolve(
-    { competenceBand: state.competenceBand },
+    { competenceBand: state.competenceBand, composure },
     sharpnessConfig(),
   );
   state.sharpness = s;
@@ -1167,6 +1172,9 @@ function openSessionImpl(
   // damage multiplier — the exchange still routes through inflict.
   if (opts?.ambush) {
     bState.poise.erode(dial(AppSettingKeys.combatAmbushPoisePenalty, 0.85), 0);
+    // ⭐ Caught unawares — a flag the fight imposes; a mind reads it as a
+    // fright when it enters the session (mind D9, via `onSessionEntered`).
+    bState.flags.add("ambushed");
   }
   const holdA = session.addParticipant(aState);
   const holdB = session.addParticipant(bState);

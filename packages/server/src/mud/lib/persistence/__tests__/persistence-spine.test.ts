@@ -622,6 +622,10 @@ describe("security (AC #8)", () => {
     // be recognized by. Still no raw record write.
     // `storedField` (controllers-are-io W11) READS one field of a stored
     // record — an absent office holder's name — and writes nothing.
+    // `storeReserveLevel` (mind build) is the ONE write with nothing loaded:
+    // one reserve entry's level, inside the record's write queue, gated to a
+    // bodiless citizen (a shade) writing its OWN person's `equanimity` — no
+    // player or author can reach it; it is the meter going home.
     expect(surface.sort()).toEqual(
       [
         "capture",
@@ -640,6 +644,7 @@ describe("security (AC #8)", () => {
         "forkRuntimeState",
         "mergeRuntimeState",
         "storedField",
+        "storeReserveLevel",
       ].sort(),
     );
   });

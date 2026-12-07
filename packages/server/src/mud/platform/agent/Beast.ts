@@ -34,12 +34,13 @@
 
 import { Actor } from '../../lib/creature/Actor';
 import { BehavedMixin } from '../../lib/behavior/Behaved';
+import { EquanimityMixin } from '../../lib/mind/Equanimity';
 import { MixinApi } from '../../api/mixin';
 import type Exit from '../../lib/boundary/Exit';
 import type { TraversalGuard } from '../../lib/boundary/Exit';
 import type { Stuff } from '../../lib/stuff/Stuff';
 
-const BeastBase = BehavedMixin(Actor);
+const BeastBase = BehavedMixin(EquanimityMixin(Actor));
 
 export class Beast extends BeastBase {
   /**

@@ -13,6 +13,8 @@ import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { WorldClockApi } from '../../../api/worldclock';
+import DispositionEntry from '../../../lib/trait/DispositionEntry';
+import { DISPOSITION_AXES } from '../../../lib/trait/Disposition';
 import { PersistApi } from '../../../api/persist';
 import { DocumentApi } from '../../../api/document';
 import { CraftingApi } from '../../../api/crafting';
@@ -265,6 +267,8 @@ export interface AfflictReport {
  */
 export interface BodyReport {
   readonly body: string;
+  /** The body's runtime id — a drive's handle for `#<id>` and an eval (mind W6). */
+  readonly id: string;
   readonly species: string | null;
   readonly stage: string | null;
   readonly sex: string | null;
@@ -282,10 +286,40 @@ export interface BodyReport {
   readonly rest: { quality: number; reasons: readonly string[]; on: string | null } | null;
   /** The `sleep` reserve, % (sleep D7) — null on a body that carries none. */
   readonly sleepPct: number | null;
+  /**
+   * ⭐ The mind (mind W1): its level and word, and what its readers read —
+   * the fight's edge (the `composure` input to sharpness), mana's recovery
+   * factor and how much longer a long act takes. Null on a body with no mind.
+   */
+  readonly mind?: { pct: number; band: string; edge: number; mana: number; stretch: number; fainted: boolean } | null;
   /** ⭐ The heat budget as it stands (cast-in-winter W1): air, clo, watts made and lost, regime. */
   readonly budget?: HeatBudgetReport | null;
   /** Present iff `perceiving` was named: does this body perceive it? */
   readonly perceives?: boolean;
+}
+
+/** What `testharness mind` staged or read (mind W1). */
+export interface MindReport {
+  readonly body: string;
+  /** The level, % — null on a body with no mind. */
+  readonly pct: number | null;
+  readonly band: string;
+}
+
+/** What `testharness pool` set (mind W1). */
+export interface ReserveReport {
+  readonly body: string;
+  readonly key: string;
+  readonly pct: number;
+}
+
+/** What `testharness trait` seeded (mind W6). */
+export interface TraitReport {
+  readonly body: string;
+  readonly axis: string;
+  readonly valence: number;
+  /** The lean's band now (`unformed` · `defined` · `entrenched`). */
+  readonly band: string;
 }
 
 /** What a `testharness body-wound` / `body-sever` landed. */
@@ -600,6 +634,7 @@ export class TestHarnessLogic extends ApiLogic {
       .map((t) => ({ type: t.type, site: t.site, severity: t.severity, mechanism: t.mechanism ?? null }));
     const report: BodyReport = {
       body: body.getPresentation(),
+      id: body.stuffId,
       species: organism?.getSpecies()?.getTemplatePath() ?? null,
       stage: organism?.getLifeStage() ?? null,
       sex: organism?.getSex() ?? null,
@@ -627,6 +662,19 @@ export class TestHarnessLogic extends ApiLogic {
           })()
         : null,
       budget: MixinApi.isThermalRegulation(body) ? body.heatBudget() : null,
+      mind: MixinApi.isEquanimity(body) && body.hasMind()
+        ? (() => {
+            const band = body.equanimityBand();
+            return {
+              pct: Math.round((body.equanimityLevelPct() ?? 0) * 10) / 10,
+              band,
+              edge: body.equanimityFactor('sharpness'),
+              mana: body.equanimityFactor('mana'),
+              stretch: body.longActStretch(),
+              fainted: body.isFainted(),
+            };
+          })()
+        : null,
     };
     if (other === null) return report;
     return { ...report, perceives: PerceptionApi.perceives(body, other) };
@@ -652,6 +700,71 @@ export class TestHarnessLogic extends ApiLogic {
     const after = body.sleepLevelPct() ?? pct;
     if (MixinApi.isBehaved(body)) body.requestBeat();
     return { body: body.getPresentation(), sleepPct: Math.round(after * 10) / 10, asleep: body.isSleeping() };
+  }
+
+  /** See {@link TestHarnessApi.setMind}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async setMind(handle: string, level: string | null): Promise<MindReport> {
+    const body = await this.bodyByHandle(handle, 'mind');
+    if (!MixinApi.isEquanimity(body)) throw new Error(`testharness mind: '${body.getPresentation()}' is not a mind`);
+    if (MixinApi.isOrganism(body)) await body.ensureSpecies();
+    if (!body.hasMind()) return { body: body.getPresentation(), pct: null, band: 'steady' };
+    if (level !== null && level !== '') {
+      // A word stages its middle; a number is the level itself.
+      const WORD_PCT: Record<string, number> = { steady: 100, unsettled: 62, frayed: 37, ragged: 12 };
+      const pct = level in WORD_PCT ? WORD_PCT[level]! : Number(level);
+      if (!(Number.isFinite(pct) && pct >= 0 && pct <= 100)) {
+        throw new Error(`testharness mind: a level is steady, unsettled, frayed, ragged or 0–100 (got '${level}')`);
+      }
+      body.setEquanimityPct(pct);
+    }
+    return {
+      body: body.getPresentation(),
+      pct: Math.round((body.equanimityLevelPct() ?? 0) * 10) / 10,
+      band: body.equanimityBand(),
+    };
+  }
+
+  /** See {@link TestHarnessApi.seedTrait}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async seedTrait(handle: string, axis: string, valence: number): Promise<TraitReport> {
+    const body = await this.bodyByHandle(handle, 'trait');
+    if (!MixinApi.isDispositioned(body)) throw new Error(`testharness trait: '${body.getPresentation()}' has no traits`);
+    if (!DISPOSITION_AXES.some((a) => a.key === axis)) {
+      throw new Error(`testharness trait: '${axis}' is not an axis — ${DISPOSITION_AXES.map((a) => a.key).join(', ')}`);
+    }
+    if (!(Number.isFinite(valence) && valence !== 0 && Math.abs(valence) <= 100)) {
+      throw new Error(`testharness trait: a valence is a signed number up to 100 (got ${valence})`);
+    }
+    const owner = body.getIdentityPath();
+    if (!owner) throw new Error(`testharness trait: '${body.getPresentation()}' has no durable identity`);
+    const entry = new DispositionEntry();
+    entry.owner = owner;
+    entry.kind = 'claim';
+    entry.when = WorldClockApi.getNow().rawValue();
+    entry.disposition = axis;
+    entry.valence = valence;
+    entry.archetype = 'test-harness';
+    await entry.save();
+    const est = await body.traitPosition(axis);
+    return { body: body.getPresentation(), axis, valence, band: est.band };
+  }
+
+  /** See {@link TestHarnessApi.setReserve}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async setReserve(handle: string, key: string, pct: number): Promise<ReserveReport> {
+    const body = await this.bodyByHandle(handle, 'reserve');
+    if (!MixinApi.isReserved(body)) throw new Error(`testharness pool: '${body.getPresentation()}' carries no reserves`);
+    if (!(Number.isFinite(pct) && pct >= 0 && pct <= 100)) {
+      throw new Error(`testharness pool: a level is a percent from 0 to 100 (got ${pct})`);
+    }
+    const r = body.getReserve(key);
+    if (!r) throw new Error(`testharness pool: '${body.getPresentation()}' carries no '${key}' reserve`);
+    const cap = r.capacity.rawValue();
+    const target = (cap * pct) / 100;
+    body.adjustReserve(key, Quantity.of(target - r.current.rawValue(), r.current.unit));
+    if (MixinApi.isExerting(body)) body.noteBodyState();
+    return { body: body.getPresentation(), key, pct };
   }
 
   /** See {@link TestHarnessApi.woundBody}. */

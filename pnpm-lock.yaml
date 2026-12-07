@@ -1228,6 +1228,9 @@ importers:
       '@saxonberg/content-arcana':
         specifier: workspace:*
         version: link:../arcana
+      '@saxonberg/content-arcane-library':
+        specifier: workspace:*
+        version: link:../arcane-library
       '@saxonberg/content-energy':
         specifier: workspace:*
         version: link:../energy
@@ -1240,6 +1243,9 @@ importers:
       '@saxonberg/content-species-and-names':
         specifier: workspace:*
         version: link:../species-and-names
+      '@saxonberg/content-trade-distilling':
+        specifier: workspace:*
+        version: link:../trade-distilling
       '@saxonberg/content-trade-ranching':
         specifier: workspace:*
         version: link:../trade-ranching

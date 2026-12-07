@@ -87,12 +87,13 @@ import { BrandedMixin } from '../corpo/Branded';
 import { PersistableApi } from '../../api/persistable';
 import type { Stuff } from '../stuff/Stuff';
 import type { Container } from '../spatial/Container';
+import { EquanimityMixin } from '../mind/Equanimity';
 
 // Named beneath the agency layers so the stack reads outermost-first and
 // inference does not collapse across this many nested factories in one
 // expression (the PlantPot lesson).
 const KeptAnimalBody = HandlingMixin(
-  BeliefStoreMixin(NamedMixin(Actor)),
+  BeliefStoreMixin(NamedMixin(EquanimityMixin(Actor))),
 );
 
 // ⭐ `BrandedMixin` INSIDE `Persistable`, for the reason above it: the
