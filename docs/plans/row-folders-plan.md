@@ -534,7 +534,7 @@ rows that carry a `sourcePack` (a player's own documents have none and are kept)
 itself. W0 reads each other kept collection's schema doc for a path-typed field (`media_assets`, `hires`,
 `world_state`, `descriptor_banks`) and adds what it finds to the note or to Risks.
 
-**D12 — R6a, ruled (owner, 2026-12-06; P22 + *"Terminus is placeholder, do whatever you want with it"*).**
+**D12 — R6a, decided by the build (2026-12-06) under P22 and the owner's G2 ruling (*"Terminus is placeholder, do whatever you want with it"*); reported to the owner, open to their correction at review.**
 Pre-alpha: no alias, no migration. The deploy note (D11) adds three lines: **(1)** drop the `hires` rows whose
 `organization` is a moved Business path (or the whole collection, pre-alpha); **(2)** list every *active*
 `moderation_events` sanction whose `node` is a moved place, for the owner to re-issue by hand; the records stay,
