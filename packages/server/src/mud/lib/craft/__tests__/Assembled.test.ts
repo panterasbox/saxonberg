@@ -325,3 +325,30 @@ describe('⭐ a glue line needs FLAT faces — a cupped board under it never hol
     expect(s.getMarkupLong(s)).not.toMatch(/wants/);
   });
 });
+
+describe('AssembledMixin — the parts restore door (soak lane, 2026-12-06)', () => {
+  it('setParts loads each line’s material and a fabric form before it stores the lines', async () => {
+    // ⚠ There was no door: a restored assembly's parts read their material
+    // cold, and every reader fell back silently (no "oak" on the look, the
+    // whole item's material answering a blow, green wood that never warped).
+    const cask = makeStuff(() => new Assembly());
+    const cited = vi.spyOn(MaterialApi.materials(), 'ensureCitedIn').mockResolvedValue(undefined);
+    vi.spyOn(MaterialApi.fabrics(), 'has').mockReturnValue(false);
+    const fabric = vi.spyOn(MaterialApi.fabrics(), 'ensure').mockResolvedValue(undefined as never);
+    const lines = [
+      line('stave', '/stuff/idea/material/oak'),
+      line('cover', '/stuff/idea/material/wool', { form: '/stuff/idea/fabric/felt' }),
+    ];
+
+    await cask.setParts(lines);
+
+    expect(cited).toHaveBeenCalledWith(lines);
+    expect(fabric).toHaveBeenCalledWith('/stuff/idea/fabric/felt');
+    expect(fabric).toHaveBeenCalledTimes(1);
+    expect(cask.getParts().map((l) => l.material)).toEqual([
+      '/stuff/idea/material/oak',
+      '/stuff/idea/material/wool',
+    ]);
+    vi.restoreAllMocks();
+  });
+});

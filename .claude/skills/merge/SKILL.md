@@ -34,8 +34,10 @@ stretch what I'm going to conclude."*
   session's MR, and never tells another session to merge. Sessions
   report status to each other (*"!652 landed, master is ed5b4df4b"*);
   each session decides its own next step. (Owner, 2026-11-25, after a
-  sibling merged !652 on build-4's behalf: cross-session orchestration
-  waits for a dedicated orchestrator agent, if it is ever needed.)
+  sibling merged !652 on build-4's behalf.) Since 2026-12-06 the soak
+  session is the orchestrator ([docs/orchestration.md](../../../docs/orchestration.md)).
+  It schedules the box and nudges idle sessions, and it too never merges
+  another session's MR.
 
 ## 1. Run every check, in order, each as its own step
 

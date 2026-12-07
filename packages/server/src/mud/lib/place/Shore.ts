@@ -36,6 +36,7 @@ import type { WaterDraw, WaterRead, WaterSource } from './WaterSource';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { AppApi } from '../../api/app';
+import { MaterialApi } from '../../api/material';
 import { WorldClockApi } from '../../api/worldclock';
 import { AppSettingKeys } from '../config/AppSettings';
 import { TemplatePaths } from '../paths';
@@ -404,6 +405,13 @@ export function ShoreMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
           memo.unknown = true;
           return;
         }
+        // ⚠ The water a read names is a material its synchronous readers
+        // peek (the shock through a pool, `ElectricityLogic`). It loaded only
+        // when somebody DREW from it, so in a world where nobody had, a
+        // water place did not conduct (soak lane census, 2026-12-06). Load
+        // it here, with the read that names it.
+        const drawn = read.draw?.materialPath;
+        if (typeof drawn === 'string' && drawn.startsWith('/')) await MaterialApi.materials().ensure(drawn);
         memo.unknown = undefined;
         memo.read = read;
         memo.tideAtS = nowS;
