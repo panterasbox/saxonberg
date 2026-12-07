@@ -202,11 +202,16 @@ migrated **two of them had been failing on master with nobody able to
 know** (`drive-textiles` 5 of 16 checkpoints, `drive-identity` 6 of 18).
 A drive nobody runs decays silently.
 
-⭐ **The blocking drives run HERE, once more, after the last review
-change** (workflow.md § MR review iteration — the review's ground
-rules): review rounds prove each fix in an isolated window and never
-drive, so the second and last run of this build's blocking drive — and
-the sibling drives its changes touched — is owed at the sweep. Nothing
+⭐ **The blocking drive re-runs HERE only if a review change touched what
+it exercises** (owner, 2026-12-06: *"are we verifying things we actually
+think might be broken or are we just going through motions"*). List the
+branch's own commits since the code-complete drive record, and judge them
+the way `/merge` § 1b judges a merge of master: name the files, and say
+whether the drive's flows go through them. Untouched → the code-complete
+drive stands; record it again with the new fingerprint and say why.
+Touched or unsure → re-drive. A sibling's drive is owed only when this
+branch's diff touches what that drive exercises; name the overlap. The
+**walk runs here, once**, on the code that will land. Nothing
 here is clock-hungry: span steps are the soak lane's, after merge. Merge master in FIRST (a sibling's merge can change
 what the drive meets), drop the worktree's own database (`pnpm --filter @saxonberg/server reset:db` — before EVERY full run of a `.dirty.` drive, re-runs included), boot ONE world
 on a worktree-unique `WIRE_PORT`, and run them against it.
