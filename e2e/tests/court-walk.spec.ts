@@ -85,9 +85,11 @@ test.describe('the court — the walk', () => {
       await runCommand(founder.page, `house appoint ${iffyHandle} to constable at ${CONSTABULARY}`);
       await waitFor(founder.page, /is now constable at the Constabulary\./i);
       // The founder hosts a show: the overlay's poll row is the host's (G5).
-      await runCommand(founder.page, 'apps install broadcast');
+      await runCommand(founder.page, 'apps install rodney');
       await runCommand(founder.page, `program create court-walk-${tag}`);
       await runCommand(founder.page, `program run court-walk-${tag}`);
+      // On air: the verdict rides an on-air host's crawl (broadcast D6).
+      await runCommand(founder.page, 'rodney start');
       for (const p of [iffy.page, bea.page, cal.page]) await runCommand(p, 'chat join help');
 
       // 1 — Iffy files in the act that holds.
@@ -144,7 +146,9 @@ test.describe('the court — the walk', () => {
       await waitFor(bea.page, new RegExp(`The court decided case ${caseN}: your mute in .+ is varied to 7 days\\.`));
       if (live) {
         const line = new RegExp(`COURT · case ${caseN} · ${escape(beaHandle)} · mute in .+ varied to 7 days`, 'i');
-        await expect(live.getByTestId('crawl')).toContainText(line, { timeout: 30_000 });
+        // ⭐ The crawl plays one pass at a time and asks for the next as it
+        // leaves (broadcast D6): the verdict rides the next pass, as worded.
+        await expect(live.getByTestId('crawl')).toContainText(line, { timeout: 120_000 });
         // Nothing contested by this walk any more: its row leaves Court Day.
         await expect(live.getByTestId('court-day-case').filter({ hasText: statement })).toHaveCount(0, { timeout: 30_000 });
       }

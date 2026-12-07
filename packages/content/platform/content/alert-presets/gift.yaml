@@ -1,0 +1,14 @@
+# The `gift` alert (broadcast D9) — gifted subs (Twitch, Kick, YouTube);
+# gifts from one gifter inside the burst window play as ONE alert with
+# their count. Pantera's Box: the seal stamps once per gift (`each`),
+# quickly, then the brass flourish.
+brand: panteras-box
+animation: hex
+seconds: 8
+linked:
+  words: "The Capital House records that {{ name }} has entered {{ count }} name{% if count != 1 %}s{% endif %} on the rolls."
+  sound: sound/flourish.ogg
+  each: sound/stamp.ogg
+unlinked:
+  words: "{{ name }} has entered {{ count }} name{% if count != 1 %}s{% endif %} on the rolls. Link your {{ platform }} at panterasbox.com and the realm will know your name."
+  sound: sound/stamp.ogg

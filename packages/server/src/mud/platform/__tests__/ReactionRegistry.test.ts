@@ -9,7 +9,8 @@
  */
 
 import "../../../test-bootstrap";
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { ScheduleApi } from "../../api/schedule";
 import { ReactionApi, type ReactionSink } from "../../api/reaction";
 import { EventApi } from "../../api/event";
 import { StuffApi } from "../../api/stuff";
@@ -109,6 +110,25 @@ describe("ReactionRegistry", () => {
     expect(state?.total).toBe(2);
     expect(state?.subjectId).toBe("speaker-1");
     expect(ReactionApi._actCountForTesting()).toBe(1);
+  });
+
+  it("⚠ arms its flush in a world the suite booted (NODE_ENV=test, no runner) — never under the runner (broadcast D43)", () => {
+    const recurring = vi.spyOn(ScheduleApi, "recurring").mockReturnValue({} as never);
+    vi.spyOn(ScheduleApi, "cancel").mockImplementation(() => {});
+    ReactionApi._setTestModeForTesting(false);
+    try {
+      ReactionApi.noteReactableAct({ commandId: "cmd-runner", subject: fakeReactor("s"), scope: LOC });
+      expect(recurring, "under the runner nothing arms").not.toHaveBeenCalled();
+      // A wire world: vitest's NODE_ENV=test inherited, VITEST scrubbed.
+      vi.stubEnv("VITEST", "");
+      vi.stubEnv("NODE_ENV", "test");
+      ReactionApi.noteReactableAct({ commandId: "cmd-world", subject: fakeReactor("s"), scope: LOC });
+      expect(recurring).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllEnvs();
+      ReactionApi._setTestModeForTesting(true);
+      vi.restoreAllMocks();
+    }
   });
 
   it("an unknown act is not reactable (defence in depth)", () => {

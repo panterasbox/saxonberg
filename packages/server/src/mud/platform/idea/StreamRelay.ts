@@ -155,14 +155,16 @@ export default class StreamRelay extends StreamRelayBase {
 
   /**
    * Remove a player from a channel by handle. `emptied` is the 1->0 edge —
-   * the Api bridge then tells the reader to unsubscribe.
+   * the Api bridge then tells the reader to unsubscribe. The handle is
+   * folded as {@link addTuned} folds it: a YouTube channel id is mixed case
+   * (`UC…`), and an unfolded one never found its read, so it never closed.
    */
   public removeTuned(
     playerId: string,
     service: Service,
-    handleLower: string,
+    handle: string,
   ): { ok: boolean; service?: Service; key?: string; emptied: boolean } {
-    const composite = this.handleToKey.get(this.handleKey(service, handleLower));
+    const composite = this.handleToKey.get(this.handleKey(service, handle.trim().toLowerCase()));
     const entry = composite ? this.channels.get(composite) : undefined;
     if (!composite || !entry) return { ok: false, emptied: false };
     const prev = entry.tuned.size;

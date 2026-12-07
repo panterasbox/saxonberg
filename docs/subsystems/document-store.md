@@ -49,7 +49,7 @@ An unknown trait or parameter is an error, never ignored:
 | `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` — `unique` means a word names one document across every pack (`emote`, `formation`, `topic`, `kind`) |
 | `titled` | what one is called: `{ field }` (no title → the leaf) |
 | `dated` | when: `{ field, unit?: game-s \| real-ms, indexed?: bool }` |
-| `filed` | written only by its transport — `register`, `business`, `release`, `instrument`, `map`, `stream-token`, `program`, `berth`, `edition`, `calendar` (closed: each is a security path) |
+| `filed` | written only by its transport — `register`, `business`, `release`, `instrument`, `map`, `stream-token`, `program`, `stream-record`, `berth`, `edition`, `calendar` (closed: each is a security path) |
 | `paper` | how it prints: `{ template }`, Liquid |
 | `ledger` | writes may add, never alter: `immutable`, or `{ grows: [field…] }` |
 | `tree` | `{ parent: folder \| <field> }` — `DocumentKind.parentOf` |
@@ -90,8 +90,10 @@ page has a revision log and a CAS edit path of its own).
   and an instrument's history (`grows`), an edition and a rate card
   (`immutable`).
 - **A release and an edition are dated in game seconds** (`publishedAtS`,
-  `expiresAtS`, `frozenAtS`): both are in-world. `real-ms` exists for an
-  out-of-character kind and none declares it today.
+  `expiresAtS`, `frozenAtS`): both are in-world. `real-ms` is for an
+  out-of-character kind: the two stream records (`broadcast-log`,
+  `stream-arrival` — below) were the first to declare it, because the
+  show lives in real time (broadcast D15).
 
 `venue-eighty-six` (the list a venue's enforcement brain keeps) is declared
 plain — a `fields:` schema and no trait, written by the plain `save` — so
@@ -216,6 +218,22 @@ publisher's `calendar` document — [calendar.md](./calendar.md)); a program
 carries its `calendar` entries in its own record
 ([livestream.md](./livestream.md)).
 
+⭐ **The broadcast's four kinds** (the broadcast build, 2026-12 —
+[livestream.md](./livestream.md)), all the platform pack's:
+
+| kind | path | traits | what it is |
+|---|---|---|---|
+| `broadcast-log` | `/home/<playerId>/broadcast-log` | `filed: stream-record`, `secret`, `titled: title`, `dated: startedAt (real-ms)` | one per streamer: the current broadcast's chapters, marks, cuts and signals, else the last one's once closed (`rodney log --last`); read by exact path, by the streamer and by the clip tooling's `GET /api/stream/log` |
+| `stream-arrival` | `/platform/stream-arrivals/<sha256 of provider:subject>` | `filed: stream-record`, `dated: at (real-ms)`; `streamAt` carries `index: streamAt` | a first-ever arrival, one per account identity, so a re-told arrival finds it by exact path; the month's goal is `findByKey('stream-arrival', 'streamAt', {min, max})` — a key range, never a stored counter |
+| `ticker-preset` | `/platform/ticker-presets/<name>` | `shipped: { dir: ticker-presets }` | `words` (required) and an optional `order` (where it stands in the list a refusal names) |
+| `alert-preset` | `/platform/alert-presets/<kind>` | `shipped: { dir: alert-presets }` | `brand`, `animation`, `seconds`, a `linked` form and an `unlinked` one (words as Liquid, a sound's media key, a burst's per-gift sound); validated by `lib/livestream/AlertPreset` |
+
+`lower-third-panel` widened beside them: a row with `when: goal` must carry
+`metric` (the closed `STREAM_METRICS` vocabulary) and `target`, and any
+other row carrying either is refused (`LowerThirdPanel.fromData`). Only
+`stream-arrival`'s first identity of an account carries `streamAt`, so an
+account holding two identities counts once (broadcast D24).
+
 ⭐ **`aroma`** (vocabularies-to-rows, 2026-11): what a nose can read; authored
 metadata ([senses.md](./senses.md#one-smell-source-air-nose)). It was an Idea
 for one build and moved here because nothing writes one, nothing acts on one, and MQL
@@ -279,7 +297,8 @@ builder; `StoredDocument` stays kind-agnostic. An empty path throws.
 Declared today, each with its reader: `release → {date, pinned,
 releaseId}` (the press — [press.md](./press.md)), `ad → {realm}` (hiring:
 `job ads` finds the ads read from anywhere — [employment.md § Hiring](./employment.md)),
-`recipe → {output}` (`recipeFor`), `dyestuff → {material}`, and `word` for every `keyworded`
+`recipe → {output}` (`recipeFor`), `dyestuff → {material}`, `stream-arrival → {streamAt}`
+(the conversion goal's month — [livestream.md](./livestream.md)), and `word` for every `keyworded`
 kind (emote, recipe, archetype, operation, help-concept, formation,
 placement, topic, herd, `kind`). ⚠ A key nobody reads is a declaration to
 delete.
@@ -684,6 +703,14 @@ A thin gated forwarding shell over a hot-reloadable logic singleton at
 - ⚠⚠ `DocumentApi.saveBerth(ship, landingPath)` — a ship's own line on a
   landing's `berth-roll`, truth read off her; `DocumentApi.berthRollOf`
   reads the roll. See *`berth-roll`* above.
+- ⚠⚠ `DocumentApi.saveStreamRecord(kind, key, data)` — the
+  `stream-record` transport (broadcast D1, D7): gated to `StreamLogic`
+  alone (the `stream-token` transport's callers), the kind pinned to
+  `broadcast-log` or `stream-arrival`, the path pinned to the kind's
+  branch and key shape (a player id; a 64-hex sha256), find-or-create
+  through the one funnel with `by: 'stream-record'`. *Why not `save`:* the
+  writer is not the path's titleholder — a signal or a support event has
+  no command frame to stand in.
 - The other filing transports — `saveAsBusiness`, `saveInstrument`,
   `saveMap`, `saveStreamToken`, `saveProgram`, `freezeEdition` — each the
   one writer of the kinds declared `filed:` by its name. `saveProgram`
@@ -965,6 +992,16 @@ pack-installed kinds, and releases ride it today.
 `origin/master..HEAD` on `build/persistence-model` (MR !654): the
 `cap-table`, `hull-sale` and `water-ledger` kind rows, and `WaterLedger`
 as a register.
+
+### The stream records (broadcast, 2026-12)
+
+`build/broadcast`: the `stream-record` filing transport
+(`DocumentApi.saveStreamRecord`, `StreamLogic` alone) and the four kinds
+`broadcast-log`, `stream-arrival`, `ticker-preset`, `alert-preset` — the
+first kinds to declare `dated: { unit: real-ms }`; `lower-third-panel`
+gained `metric` and `target` for `when: goal`. `test-force-document` now
+writes a declared kind's catalogue card, so a forced `stream-arrival` is
+found by the key range (broadcast D26).
 
 ### Readers (privacy-holes, 2026-12)
 

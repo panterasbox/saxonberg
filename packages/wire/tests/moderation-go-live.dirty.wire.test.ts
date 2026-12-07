@@ -919,7 +919,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     host = await Session.open(hostHandle, { startLocation: PLAZA, linked: { twitch: hostLogin } });
     // The host's program, its Twitch feed proven by the linked account, on air, and its overlay open.
     const show = `mglshow${RUN}`;
-    expectOk(await host.cmd('apps install broadcast'));
+    expectOk(await host.cmd('apps install rodney'));
     expectOk(await host.cmd(`program create ${show}`));
     expectOk(await host.cmd(`program channel ${show} twitch`));
     expectOk(await host.cmd(`program run ${show}`));

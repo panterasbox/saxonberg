@@ -74,7 +74,7 @@ A circle body gets no tuner: the holodeck forces no decision on its user.
 
 An app is an `App` (`platform/idea/App.ts`) — an incorporeal `Idea` bound
 to its host for life. Rows live under `/platform/idea/app/`: `messages`,
-`forums`, `wallet`, `calendar`, `broadcast`. An app's **key** is its row's
+`forums`, `wallet`, `calendar`, `rodney`. An app's **key** is its row's
 last segment.
 
 - `installApp(path)` is the **one** way software gets onto a host: clone the
@@ -82,6 +82,14 @@ last segment.
 - `installedApps` persists; `setInstalledApps` reconciles the live set, so a
   host stands its apps up at birth (template phase) and after a reboot
   (restore phase).
+- ⭐ **An installed app is a per-person instance, and may keep state**
+  (broadcast W7). It declares persistent `runtimeState` fields as any Stuff
+  does; the host's `captureSlice` nests them under `apps`, keyed by row path,
+  beside `installedApps`, and `hydrateSlice` gives them back once the apps are
+  re-hosted ([exchange.md](./exchange.md) § Persistence). Uninstall destructs
+  the instance and forgets it all, after asking `App.releaseForUninstall()`
+  (which may refuse). `RodneyApp` keeps the whole stream
+  ([livestream.md](./livestream.md)).
 - ⭐ **The app store is documents a pack PUBLISHES**, never a search of
   the template table (stream arrival, 2026-11-24 — the owner: *"template
   paths aren't what make an app an app"*). A pack ships
@@ -92,18 +100,13 @@ last segment.
   `DocumentCatalogue`, reached as `TemplateApi.appStore()`) reads them;
   `AetherHostMixin.availableApps()` is async over it. `offersApps` (the
   per-device offer list) is deleted. Shipped listings: `messages`,
-  `broadcast`.
-- ⭐ **An installed app lends its verbs to whoever bears its device.** An
-  app's `static commandContributions` `self` defs are pushed onto the
-  bearer's container chain under the `environment` bucket by
-  `CommandLogic.lendHostedApps` — one routine beside every `environment`
-  push and pop — so `apps install broadcast on phone` gives the phone's
-  bearer `program` and `rodney`. When the device will not run (`not-borne`,
-  `packed`, `off`, `dead`, `not-yours` — its `conferralRefusal()`), the
-  dispatcher passes the command over to another offer of the same verb,
-  else refuses with the device's row (`aether-none`, `aether-packed`,
-  `aether-off`, `aether-dead`, `aether-not-yours`; `CommandGiver`'s
-  `lentDeviceRefusal`).
+  `wallet`, `calendar`, `forums`, `rodney`.
+- ⭐ **An installed app's verbs are its person's** (the Exchange build
+  retired device lending — `CommandLogic.lendHostedApps` is gone): apps live
+  on the person's line, `apps install rodney` puts `program` and `rodney` on
+  their command line, and whether a verb RUNS is asked at the match — does a
+  carrier show the line (`HasLineMixin.appRefusal`). See
+  [exchange.md](./exchange.md) § How an app's verb reaches a person.
 - **Messages** does nothing by itself: it is what the person's comms looks
   for on the host that tunes them. No Messages, no `dm`.
 - The wallet, calendar and forums are installed on the **person**, every
@@ -239,5 +242,6 @@ starting brand (lineage-slate).
   (`CommandLogic.lendHostedApps` + the dispatcher's pass-over and the `aether-*` refusal rows),
   closing the first deferred seam; the app store became `app-listing` documents a pack publishes
   (`AppStore`, `TemplateApi.appStore()`), `offersApps` deleted; the first lending app is
-  **Broadcast** (`program` + `rodney`).
+  **Broadcast** (`program` + `rodney`; renamed **Rodney**, and the stream's host, by the broadcast
+  build's review — [livestream.md](./livestream.md) § History).
 - **Sleep build (2026-11-30, MR !756).** Asleep, a phone (`manifestsAs: read`) holds both ways — the send refusal gains `asleep` (`reasons/aether/aether-asleep.yaml`); an implant, a worn headset or attunement sends and receives. `AETHER_MODALITIES` and `AETHER_MESSAGE_TOPICS` live on `lib/message/Aether.ts`. See [sleep.md](./sleep.md).

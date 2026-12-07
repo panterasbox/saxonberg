@@ -781,6 +781,13 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     public republishShow(): void {
       this.republished += 1;
     }
+    /** The stream is the person's Rodney's (broadcast W7): this fake is both. */
+    public getHostedApps(): Stuff[] {
+      return [this];
+    }
+    public getHostedApp(is: (a: Stuff) => boolean): Stuff | null {
+      return is(this) ? this : null;
+    }
   }
   /** A host in the jury pool (holds the court), and one who is not — made per test in {@link listening}. */
   let HOST: HostBody;
@@ -818,6 +825,7 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
       [bea, cal, HOST, OTHER].find((b) => b.getPlayerId() === id)) as never);
     vi.mocked(CompactApi.inJuryPool).mockImplementation(async (s) => s === founder || s === juror || s === HOST);
     vi.spyOn(MixinApi, 'isBroadcastHost').mockImplementation(((s: unknown) => s === HOST || s === OTHER) as never);
+    vi.spyOn(MixinApi, 'isAetherHost').mockImplementation(((s: unknown) => s === HOST || s === OTHER) as never);
     return {
       verdicts: heard.verdicts,
       get pokes() {

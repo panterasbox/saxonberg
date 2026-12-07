@@ -672,6 +672,52 @@ const SystemNamerPolicy: SecurityPolicy = (() => {
 })();
 
 /**
+ * ⭐ `NetworkBoundary` — the call is made by the boundary code ITSELF
+ * (moderation-go-live W5; tightened D25; promoted here by broadcast D61):
+ * no frame at all (the process edge), or exactly one frame below it, a
+ * ROOT frame whose target is a class the mud loader never stamped — a
+ * `backend/` class (`Backend` at the network → Application edge, a REST
+ * route's own root). ⛔ A null-target root is not admitted (the relay
+ * readers', a fork's collect — work that may run world code), nor any
+ * frame pushed above a root: a Stuff, a controller, a script or an eval
+ * always has its own frame on top. Only the framework, the Api tier and
+ * `backend/` may plant a root at all (the frame-mutator allowlist).
+ */
+const NetworkBoundaryPolicy: SecurityPolicy = {
+  name: 'NetworkBoundary',
+  allows: () => {
+    const stack = ExecutionContextApi.getCallStack();
+    if (stack.length === 0) return true;
+    if (stack.length !== 1) return false;
+    const { kind, target } = stack[0]!;
+    return kind === FrameKind.Root && typeof target === 'function' && ModuleApi.lookup(target) === null;
+  },
+};
+
+/**
+ * ⭐ `SystemRootOf(...systems)` — the call is made directly under a root
+ * that NAMES one of `systems` as acting (`runRoot(null, …, { acting: {
+ * system } })`), with nothing pushed above it (broadcast D61: the relay
+ * readers' intake). A root can only be planted by the frame-mutator
+ * allowlist (the framework, the Api tier, `backend/`), and a scheduled
+ * root names a system only through `SystemNamer` — so world code can
+ * neither plant nor borrow one.
+ */
+function SystemRootOf(...systems: string[]): SecurityPolicy {
+  const named = new Set(systems);
+  return {
+    name: `SystemRootOf(${systems.join(', ')})`,
+    allows: () => {
+      const stack = ExecutionContextApi.getCallStack();
+      if (stack.length !== 1) return false;
+      const root = stack[0]!;
+      const system = root.metadata?.actingSystem;
+      return root.kind === FrameKind.Root && root.target === null && typeof system === 'string' && named.has(system);
+    },
+  };
+}
+
+/**
  * Static-class style namespace (matches the codebase's preference for
  * static utility classes — see StuffApi, MixinApi, etc.).
  *
@@ -686,6 +732,8 @@ export const SecurityPolicies = {
   SelfOnly: SelfOnlyPolicy,
   ApiOnly: ApiOnlyPolicy,
   SystemNamer: SystemNamerPolicy,
+  NetworkBoundary: NetworkBoundaryPolicy,
+  SystemRootOf,
   Custom,
   AllOf,
   AnyOf,

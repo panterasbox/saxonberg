@@ -1,0 +1,4 @@
+# `rodney log` off air without `--last` (broadcast D1) — the requirements'
+# words (closed at planning).
+says: "You aren't on air. `rodney log --last` reads your last broadcast."
+topic: act.deed

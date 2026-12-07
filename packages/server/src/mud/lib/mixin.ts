@@ -395,6 +395,8 @@ export const Mixins = {
   ClientState: 'ClientStateMixin',
   /** ⭐ The stream a played body is running (broadcast-ready D1, D17). */
   Broadcast: 'BroadcastMixin',
+  /** ⭐ The record a broadcast keeps — its chapters, marks, cuts and signals (broadcast D1). */
+  BroadcastRecord: 'BroadcastRecordMixin',
   SaxonbergClient: 'SaxonbergClientMixin',
   /** ⭐ A source behind the one subscription protocol (navigation-server D1). */
   SubscriptionSource: 'SubscriptionSourceMixin',

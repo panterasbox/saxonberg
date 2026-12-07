@@ -1,0 +1,10 @@
+# The crawl's work line (broadcast D6): an open gig on a job board where a
+# newcomer arrives — the act, its pay, and where to take it. The
+# requirements' transcript.
+facts:
+  act: text
+  pay: text
+  board: text
+  place: text
+says: "{{ act }} · pays {{ pay }} · {{ board }} in {{ place }}"
+topic: system

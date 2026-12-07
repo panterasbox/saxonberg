@@ -62,6 +62,7 @@ export const FILING_TRANSPORTS = [
   'map',
   'stream-token',
   'program',
+  'stream-record',
   'berth',
   'edition',
   'calendar',

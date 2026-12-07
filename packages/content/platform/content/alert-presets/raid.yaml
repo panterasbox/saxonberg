@@ -1,0 +1,14 @@
+# The `raid` alert (broadcast D9) — an incoming raid. Bobalu (the person):
+# the nameplate slides out and makes room for the raider's channel, to the
+# three-note fanfare played in full. A raid names its CHANNEL, which is
+# public, and its viewer count (the delegation's size, not money) — so its
+# two forms are the same words, with no door.
+brand: bobalu
+animation: nameplate
+seconds: 8
+linked:
+  words: "The Capital House receives a delegation from {{ name }}{% if count %}, {{ count }} strong{% endif %}."
+  sound: sound/fanfare-nameplate.ogg
+unlinked:
+  words: "The Capital House receives a delegation from {{ name }}{% if count %}, {{ count }} strong{% endif %}."
+  sound: sound/fanfare-nameplate.ogg

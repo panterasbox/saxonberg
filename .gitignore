@@ -59,3 +59,4 @@ packages/server/src/mud/platform/thing/WireCspProbe.ts
 
 # The worktree's build phase (build | suite | review) — read by tools/hooks.
 /.build-phase
+tools/__pycache__/

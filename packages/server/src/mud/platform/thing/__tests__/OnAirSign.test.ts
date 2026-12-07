@@ -27,6 +27,13 @@ class Broadcaster extends Thing {
   isOnAir(): boolean {
     return this.onAir;
   }
+  /** The stream is the person's Rodney's (broadcast W7): this fake is both. */
+  getHostedApps(): Stuff[] {
+    return [this];
+  }
+  getHostedApp(is: (a: Stuff) => boolean): Stuff | null {
+    return is(this) ? this : null;
+  }
 }
 
 class Person extends CommandGiverMixin(Body) {}
@@ -43,6 +50,8 @@ describe('OnAirSign — lit by presence, derived', () => {
     (sign as unknown as { emittedIntensity: number }).emittedIntensity = 400;
     booth.addFixture(sign, 'sign:window');
     vi.spyOn(MixinApi, 'isBroadcastHost').mockImplementation(((s: unknown) =>
+      s instanceof Broadcaster) as never);
+    vi.spyOn(MixinApi, 'isAetherHost').mockImplementation(((s: unknown) =>
       s instanceof Broadcaster) as never);
   });
   afterEach(() => {

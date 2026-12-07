@@ -6,7 +6,7 @@ verbs: [rodney]
 category: stream
 controller: /platform/idea/cmd/stream/rodney/RodneyController
 opens_card: stream
-description: "Drive Rodney, your broadcast overlay: start, live, away for a reason, back, the agenda, the end"
+description: "Drive Rodney, your broadcast overlay: start, live, away for a reason, back, the agenda, marks and cuts, the crawl, alerts, the end"
 help: |
   Drive Rodney — the overlay your broadcast presents. The stream is yours:
   it lives on your character, survives a server restart, and nothing
@@ -27,8 +27,9 @@ help: |
 
   It changes only your overlay, never anything in the world.
 
-  You get this verb from the Broadcast app on a phone you carry (`apps
-  install broadcast`), or at a broadcast desk.
+  You get this verb from the Rodney app (`apps install rodney`), on a
+  phone you carry, or at a broadcast desk when your phone is dead — a
+  desk reaches the Rodney you installed, never one you have not.
 examples:
   - cmd: rodney start in 10m
     note: Starting Soon, counting down ten minutes
@@ -38,7 +39,14 @@ examples:
     note: Away for fifteen minutes (the generic reason)
   - cmd: rodney pin agenda
     note: Hold the agenda panel in the lower third
+  - cmd: rodney mark the kiln cracks
+    note: Mark a clippable moment in the broadcast log, labelled
+  - cmd: rodney ticker Free pizza in the lounge until 9
+    note: Put your own line on the crawl
+  - cmd: rodney alert sub --unlinked
+    note: Play a rehearsal of the basic sub alert
 validators:
+  - /lib/command/validators/requiresRodney
   - /lib/command/validators/requiresProgram
 fallthrough: true
 # Bare `rodney` falls through here → the status line and the controls card.
@@ -109,7 +117,115 @@ subcommands:
         greedy: true
   next:
     controller: /platform/idea/cmd/stream/rodney/RodneyNextController
-    description: "Tick the current agenda item and move to the next"
+    description: "Tick the current agenda item and move to the next — on air, a chapter in the broadcast log"
+    help: |
+      Tick the current agenda item and move to the next. On air, the
+      broadcast log records a chapter named for the item it moves to, at
+      that moment in the stream and the recording.
+  mark:
+    controller: /platform/idea/cmd/stream/rodney/RodneyMarkController
+    description: "Mark a clippable moment, optionally labelled (`rodney mark the kiln cracks`)"
+    help: |
+      Mark a moment worth a clip: a window from 60 seconds before the press
+      to 15 seconds after, timed in the stream and in OBS's local recording.
+      The rest of the line is the label. With no recording time — OBS not
+      recording, or Rodney not connected to OBS — the clip comes from the
+      stream's own VOD.
+    args:
+      # Greedy and optional: a bare `rodney mark` binds.
+      - name: label
+        type: string
+        required: false
+        greedy: true
+  cut:
+    controller: /platform/idea/cmd/stream/rodney/RodneyCutController
+    description: "Mark something to remove from the VOD, with the same window (`rodney cut`)"
+    help: |
+      Mark something on screen that should not be: the same window as a
+      mark, and it comes out of the VOD. The rest of the line is the label.
+    args:
+      - name: label
+        type: string
+        required: false
+        greedy: true
+  log:
+    controller: /platform/idea/cmd/stream/rodney/RodneyLogController
+    description: "The broadcast log: chapters, marks, cuts and signals, with stream and recording times"
+    help: |
+      Print the broadcast log — every chapter, mark, cut and signal, each
+      with its time in the stream and in the recording, and a mark's
+      window. On air it is tonight's broadcast; `--last` prints the last
+      one once you are off air. Only you can read it.
+    options:
+      last:
+        type: boolean
+        field: last
+        description: "The last broadcast's log, once you are off air"
+  ticker:
+    controller: /platform/idea/cmd/stream/rodney/RodneyTickerController
+    description: "The crawl: list its lines and why, put your own line on it (`rodney ticker Free pizza`), `--preset <name>`, or `--clear`"
+    help: |
+      The crawl along the bottom of the overlay carries what brings a
+      watcher in — the people inside, work to take, the court, open polls
+      — and closes every pass with the door. A line that has shown doesn't
+      come back for ten minutes; the crawl carries less rather than repeat.
+
+      `rodney ticker` lists what it is carrying now and why each line is
+      there. `rodney ticker <line>` puts your own line on it (the rest of
+      the line — no quotes needed); `--preset <name>` puts a preset line
+      on it (brb, soon, lounge, ending). Your lines lead every pass until
+      `--clear` or the broadcast ends; set off air, they wait for your next
+      broadcast.
+    args:
+      # Greedy and optional: a bare `rodney ticker` lists.
+      - name: line
+        type: string
+        required: false
+        greedy: true
+    options:
+      preset:
+        type: string
+        field: preset
+        description: "Put a preset line on the crawl (brb, soon, lounge, ending)"
+      clear:
+        type: boolean
+        field: clear
+        description: "Take your own and preset lines off the crawl"
+  alert:
+    controller: /platform/idea/cmd/stream/rodney/RodneyAlertController
+    description: "Play a rehearsal alert (`rodney alert sub`, `--unlinked` for the basic one), or hold alerts (`--off`) and play them again (`--on`)"
+    help: |
+      Platform events — a sub, a gift, bits, a raid, a membership, a
+      Super Chat — and the game's own news — a first arrival, a court
+      verdict, a tip to you — play as alerts in the lower third, one at a
+      time and in order, then the rotation resumes.
+
+      `rodney alert <kind>` plays a rehearsal of one, named *Rehearsal*
+      where the name goes: sub, gift, bits, raid, member, superchat,
+      arrival, verdict, tip. `--unlinked` plays the basic alert an
+      unlinked supporter gets — the mark in outline and the door.
+
+      `rodney alert --off` holds alerts: they queue and nothing plays.
+      `rodney alert --on` plays what waited and lets the rest through.
+      Alerts are on by default, and a hold ends at `rodney off`.
+    args:
+      # Optional, so `--off` and `--on` bind alone.
+      - name: kind
+        type: string
+        required: false
+    options:
+      unlinked:
+        type: boolean
+        field: unlinked
+        description: "Rehearse the basic alert an unlinked supporter gets"
+      "off":
+        type: boolean
+        field: hold
+        description: "Hold alerts — they queue until `rodney alert --on`"
+      "on":
+        type: boolean
+        field: resume
+        description: "Play held alerts, and let the rest through"
   token:
     controller: /platform/idea/cmd/stream/rodney/RodneyTokenController
     description: "Issue (or rotate) your overlay token, shown once; `--control` for the Stream Deck's"

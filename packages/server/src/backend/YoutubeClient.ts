@@ -32,7 +32,15 @@ const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3';
 export interface YoutubeInboundMessage {
   authorChannelId: string;
   authorName: string;
+  /** The line as YouTube displays it; '' when the item carries none. */
   text: string;
+  /**
+   * ⭐ What support the item was (broadcast D10), read off `snippet.type`:
+   * a membership (a new one, or a milestone with its month), gifted
+   * memberships with their count, or a Super Chat / Super Sticker.
+   * Absent on an ordinary line.
+   */
+  support?: { kind: 'member' | 'gift' | 'superchat'; count?: number; months?: number };
 }
 
 /** A handle on an open per-liveChatId read; `close()` aborts it. */
@@ -127,10 +135,10 @@ function delay(ms: number): Promise<void> {
 export class YoutubeClient {
   private static instance: YoutubeClient;
 
-  private readonly transport: YoutubeTransport;
-  private readonly clientId: string;
-  private readonly clientSecret: string;
-  private readonly refreshToken: string;
+  private transport: YoutubeTransport;
+  private clientId: string;
+  private clientSecret: string;
+  private refreshToken: string;
 
   private token: { value: string; expiresAt: number } | null = null;
   /** Streamers' own access tokens, keyed by their refresh token (D12). */
@@ -138,6 +146,8 @@ export class YoutubeClient {
   /** handle → channelId (stable; memoized so repeat resolves cost nothing). */
   private readonly handleCache = new Map<string, string>();
   private readonly streams = new Map<string, LiveChatStreamHandle>();
+  /** A staged Google login app (the test world's `setTransportForTest`); null reads the env. */
+  private loginClient: { id: string; secret: string } | null = null;
 
   private constructor(opts?: { transport?: YoutubeTransport }) {
     this.transport = opts?.transport ?? realTransport();
@@ -154,6 +164,38 @@ export class YoutubeClient {
   /** Test-only factory over an injected transport. */
   public static forTest(transport: YoutubeTransport): YoutubeClient {
     return new YoutubeClient({ transport });
+  }
+
+  /**
+   * One `liveChatMessages.list` item as the reader receives it, or null
+   * when it is neither a line nor support — the real read loop's
+   * normalization, for a transport that hands over raw items (the staged
+   * YouTube, and the tests).
+   */
+  public static normalizeItem(item: unknown): YoutubeInboundMessage | null {
+    return typeof item === 'object' && item !== null ? normalizeItem(item as YoutubeListItem) : null;
+  }
+
+  /**
+   * ⭐ TEST WORLD ONLY (broadcast W5): swap the SINGLETON's transport for a
+   * staged YouTube and give it a staged reader credential, so the running
+   * world's real reader finds the streamer's live chat and reads it
+   * through a fake the harness drives (`/auth/test-platform`). Refuses
+   * outside `AUTH_MODE=test` — the singleton is the production client.
+   */
+  public setTransportForTest(transport: YoutubeTransport): void {
+    if (process.env.AUTH_MODE !== 'test') {
+      throw new Error('YoutubeClient.setTransportForTest: test worlds only');
+    }
+    for (const handle of this.streams.values()) handle.close();
+    this.streams.clear();
+    this.transport = transport;
+    this.clientId = 'e2e-youtube-client';
+    this.clientSecret = 'e2e-youtube-secret';
+    this.refreshToken = 'e2e-youtube-refresh';
+    this.loginClient = { id: 'e2e-google-client', secret: 'e2e-google-secret' };
+    this.token = null;
+    this.userTokens.clear();
   }
 
   /** Whether a reader account is configured (env credential present). */
@@ -259,8 +301,8 @@ export class YoutubeClient {
   public async userToken(refreshToken: string): Promise<string | null> {
     const cached = this.userTokens.get(refreshToken);
     if (cached && cached.expiresAt > Date.now() + 60_000) return cached.value;
-    const clientId = process.env.GOOGLE_CLIENT_ID ?? '';
-    const clientSecret = process.env.GOOGLE_CLIENT_SECRET ?? '';
+    const clientId = this.loginClient?.id ?? process.env.GOOGLE_CLIENT_ID ?? '';
+    const clientSecret = this.loginClient?.secret ?? process.env.GOOGLE_CLIENT_SECRET ?? '';
     if (!clientId || !clientSecret || !refreshToken) return null;
     const res = await this.transport.fetch(GOOGLE_TOKEN_URL, {
       method: 'POST',
@@ -433,14 +475,52 @@ interface YoutubeListResponse {
 }
 
 interface YoutubeListItem {
-  snippet?: { displayMessage?: string };
+  snippet?: {
+    type?: string;
+    displayMessage?: string;
+    memberMilestoneChatDetails?: { memberMonth?: number };
+    membershipGiftingDetails?: { giftMembershipsCount?: number };
+  };
   authorDetails?: { channelId?: string; displayName?: string };
+}
+
+/** A positive whole number, or undefined. */
+function wholeOf(v: unknown): number | undefined {
+  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : undefined;
+}
+
+/**
+ * The support a live-chat item was, by `snippet.type` (broadcast D10,
+ * the types per developers.google.com/youtube/v3/live/docs/liveChatMessages):
+ * `newSponsorEvent` and `memberMilestoneChatEvent` → a membership (the
+ * milestone with its month); `membershipGiftingEvent` → gifted memberships
+ * with their count; `superChatEvent` and `superStickerEvent` → a Super
+ * Chat. Every other type (an ordinary line, a received gift, a poll…) is
+ * no support.
+ */
+function supportOf(snippet: NonNullable<YoutubeListItem['snippet']>): YoutubeInboundMessage['support'] {
+  switch (snippet.type) {
+    case 'newSponsorEvent':
+      return { kind: 'member' };
+    case 'memberMilestoneChatEvent': {
+      const months = wholeOf(snippet.memberMilestoneChatDetails?.memberMonth);
+      return { kind: 'member', ...(months !== undefined ? { months } : {}) };
+    }
+    case 'membershipGiftingEvent':
+      return { kind: 'gift', count: wholeOf(snippet.membershipGiftingDetails?.giftMembershipsCount) ?? 1 };
+    case 'superChatEvent':
+    case 'superStickerEvent':
+      return { kind: 'superchat' };
+    default:
+      return undefined;
+  }
 }
 
 function normalizeItem(item: YoutubeListItem): YoutubeInboundMessage | null {
   const text = item.snippet?.displayMessage ?? '';
   const authorChannelId = item.authorDetails?.channelId ?? '';
   const authorName = item.authorDetails?.displayName ?? 'someone';
-  if (!text) return null;
-  return { authorChannelId, authorName, text };
+  const support = item.snippet ? supportOf(item.snippet) : undefined;
+  if (!text && !support) return null;
+  return { authorChannelId, authorName, text, ...(support ? { support } : {}) };
 }

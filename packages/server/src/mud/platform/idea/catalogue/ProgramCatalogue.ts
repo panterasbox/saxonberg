@@ -4,7 +4,7 @@
  * What a program IS: `lib/livestream/Program.ts`.
  *
  * ⭐ A program is named by its path and loaded on reach (documents D7): a
- * body running one cites it (`BroadcastMixin.streamProgram`'s setter returns
+ * Rodney running one cites it (`BroadcastMixin.streamProgram`'s setter returns
  * `ensure`), so it is resident whenever the body is and the overlay's
  * synchronous reads (`StreamApi.channelsFor`) stand.
  *

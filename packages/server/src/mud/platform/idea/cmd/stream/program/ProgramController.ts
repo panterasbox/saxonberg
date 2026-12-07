@@ -12,7 +12,11 @@ import { ProgramControllerBase, type ProgramModel } from './ProgramControllerBas
 export default class ProgramController extends ProgramControllerBase {
   async execute(_model: ProgramModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver as Stuff;
-    const path = MixinApi.isBroadcastHost(giver) ? giver.getStreamProgram() : null;
+    // The program the stream runs is the person's Rodney's (broadcast W7).
+    let path: string | null = null;
+    if (MixinApi.isAetherHost(giver)) {
+      path = giver.getHostedApp((a) => MixinApi.isBroadcastHost(a))?.getStreamProgram() ?? null;
+    }
     const name = path ? path.slice(path.lastIndexOf('/') + 1) : null;
     const listing = name ? await StreamApi.programListing(name) : null;
     if (!listing) {

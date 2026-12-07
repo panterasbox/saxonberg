@@ -1,0 +1,10 @@
+# The `arrival` alert (broadcast D9) — a character's first-ever arrival,
+# while the streamer is on air. Saxonberg (the world): the seal stamps
+# onto the lower third; the TPA arrival chime (they came in by the
+# network) and the civic bell. Always a character: no unlinked form.
+brand: saxonberg
+animation: seal
+seconds: 7
+linked:
+  words: "The Capital House welcomes {{ name }}, arrived from the stream."
+  sound: sound/arrival.ogg

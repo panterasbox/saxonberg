@@ -1,0 +1,14 @@
+# The `sub` alert (broadcast D9) — a subscription, or a resub (`months`
+# set). Pantera's Box: the hex opens and the name comes out; the seal
+# stamps onto the register — a heavy stamp and a short brass flourish
+# (*entered on the rolls*). Unlinked: the mark in outline, the platform
+# name, the door, and the motif's first note only.
+brand: panteras-box
+animation: hex
+seconds: 7
+linked:
+  words: "The Capital House records that {{ name }} {% if months %}remains on the rolls, month {{ months }}{% else %}is entered among the show's subscribers{% endif %}."
+  sound: sound/enrolled.ogg
+unlinked:
+  words: "{{ name }} {% if months %}remains on the rolls, month {{ months }}{% else %}is entered among the show's subscribers{% endif %}. Link your {{ platform }} at panterasbox.com and the realm will know your name."
+  sound: sound/stamp.ogg

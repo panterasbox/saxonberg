@@ -125,7 +125,7 @@ export function AuthorMixin<TBase extends MixinConstructor>(Base: TBase) {
         'platform/cmd/social/speech/soul.yaml',
         // ⚠ `platform/cmd/stream/rodney.yaml` LEFT this list (broadcast-ready
         // D1); since stream arrival D17 an instrument affords it (the
-        // Broadcast app, a broadcast desk) and `requiresProgram` gates it.
+        // Rodney app, a broadcast desk) and `requiresProgram` gates it.
         // Wizard conferral — `wizard grant/revoke <player>`. Afforded on
         // the operator command surface like the rest of this suite, but
         // *authorized* on the orthogonal archwizard axis: `wizard.yaml`
