@@ -55,7 +55,11 @@ export function CombustionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
       // ⭐ (cleanliness D22, D24) What burning it gives off, what share of the
       // air it flashes at, how fast it evaporates and into what, what ash it
       // leaves — measured facts, collapsed like their siblings.
-      combustionProducts: { persistent: true, spoiler: 1, spoilerName: 0 },
+      // ⚠ A product is a material CITED by path, so it loads with the
+      // material that gives it off (soak lane census, 2026-12-06). Before,
+      // a product's first vent found it cold: condensation was skipped and
+      // the gasometer or condenser refused it once.
+      combustionProducts: { persistent: true, spoiler: 1, spoilerName: 0, ref: 'identity:constituent' },
       flammableLimit: { persistent: true, spoiler: 1, spoilerName: 0 },
       ashFraction: { persistent: true, spoiler: 1, spoilerName: 0 },
       alkaliShare: { persistent: true, spoiler: 1, spoilerName: 0 },
