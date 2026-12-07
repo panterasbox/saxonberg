@@ -1084,11 +1084,8 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       if (!MixinApi.isIncorporeal(self) || !MixinApi.isCitizen(self)) return;
       const pct = this.equanimityLevelPct();
       if (pct === null) return;
-      try {
-        await PersistableApi.storeReserveLevel(`/platform/agent/Avatar/${self.getPlayerId()}`, EQUANIMITY_RESERVE_KEY, pct);
-      } catch (err: unknown) {
-        this.reportMindError('handback', err);
-      }
+      await PersistableApi.storeReserveLevel(`/platform/agent/Avatar/${self.getPlayerId()}`, EQUANIMITY_RESERVE_KEY, pct)
+        .catch((err: unknown) => this.reportMindError('handback', err));
     }
   }
   return EquanimityMixin;
