@@ -3,8 +3,8 @@ category: governance
 controller: /platform/idea/cmd/governance/ArchiveDashboardController
 description: "The archive — the nightly copy of everything, who keeps it, and what it has done"
 help: |
-  The archive is the polity's safety copy of its record. Every night at
-  04:00 (server time) the server copies everything — every account,
+  The archive is the polity's safety copy of its record. Every night, early
+  in the morning at the copy hour (`archive.copyHour`), the server copies everything — every account,
   character, ledger, home and record — encrypts it, and keeps it in two
   places: on the server's own box (the newest 14) and in off-box storage,
   where nobody can alter or delete it for 30 days. A night the server was

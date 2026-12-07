@@ -40,6 +40,7 @@ const WORDS: Record<string, string> = {
   'archive-copy-off-box-refused': 'off-box storage refused it; kept on the box',
   'archive-copy-key-mismatch': "this server's key is not the archive's newest; no copy was made",
   'archive-drill-digest-mismatch': 'what was read back does not match the copy',
+  'archive-copy-read-failed': 'the database could not be read; no copy was made',
 };
 
 /** A copy, through the gate's real caller: the harness night. */
@@ -145,6 +146,7 @@ describe('the key line (D16)', () => {
   });
 
   it('the holder took it and left: dismissed, not yet re-keyed', async () => {
+    await key({ kind: 're-key', archivist: null, at: Date.now() - 120_000 });
     await key({ kind: 're-split', archivist: 'p-wren' });
     expect((await ArchiveApi.dashboard()).key).toBe(
       "Key: split in two · the Archivist's seat is vacant, but the key has not been re-keyed since Wren left it — Wren still holds a share",
@@ -152,11 +154,38 @@ describe('the key line (D16)', () => {
   });
 
   it('the holder took it and was replaced', async () => {
+    await key({ kind: 're-key', archivist: null, at: Date.now() - 120_000 });
     await key({ kind: 're-split', archivist: 'p-wren' });
     seat = 'p-ash';
     expect((await ArchiveApi.dashboard()).key).toBe(
       "Key: split in two · the Archivist's share is Ash's by title, but the key has not been re-split since Ash was appointed — Wren still holds a share",
     );
+  });
+});
+
+describe('the key in force', () => {
+  it('a re-split of an OLD key does not count: the key line reads the current key\'s re-key', async () => {
+    // The old key was re-split to Wren; then the key was re-made while the seat was vacant.
+    await ArchiveEvent.of({ at: Date.now() - 5000, kind: 're-split', outcome: 'ok', facts: { key: 'old-key', archivist: 'p-wren', archivistName: 'Wren' } }).save();
+    await key({ kind: 're-key', archivist: null, at: Date.now() - 4000 });
+    await ArchiveEvent.of({ at: Date.now() - 3000, kind: 're-split', outcome: 'ok', facts: { key: 'old-key', archivist: 'p-wren', archivistName: 'Wren' } }).save();
+    seat = 'p-wren';
+    expect((await ArchiveApi.dashboard()).key).toBe(
+      "Key: split in two · the Archivist's share is Wren's by title, but the key has not been re-split since Wren was appointed — the Prime Minister still holds both",
+    );
+  });
+
+  it('never prints a player id where a name is missing', async () => {
+    await key({ kind: 're-key', archivist: null, at: Date.now() - 4000 });
+    await ArchiveEvent.of({ at: Date.now() - 3000, kind: 're-split', outcome: 'ok', facts: { key: KeyShares.keyOf(recipient), archivist: 'p-gone', archivistName: null } }).save();
+    seat = null;
+    const d = await ArchiveApi.dashboard();
+    expect(d.key).toBe(
+      "Key: split in two · the Archivist's seat is vacant, but the key has not been re-keyed since the former Archivist left it — the former Archivist still holds a share",
+    );
+    const log = (await ArchiveApi.log()).map((a) => a.detail).join(' | ');
+    expect(log).toContain('the Archivist took their share');
+    expect(`${d.key} ${log}`).not.toContain('p-gone');
   });
 });
 
@@ -212,6 +241,21 @@ describe('the copy', () => {
     }).save();
     expect((await ArchiveApi.dashboard()).copy).toMatch(/today \(late: the server was down at the hour\) · 58 collections · 14\.2 MB · fingerprint 9f3c…a71e · /);
     expect((await ArchiveApi.log())[0]?.detail).toMatch(/ · late$/);
+  });
+
+  it('⭐ a night that could not read the database is a failed copy on the log, not silence', async () => {
+    await key({ kind: 're-key', archivist: null });
+    configure();
+    vi.spyOn(ArchiveStore, 'readWorld').mockRejectedValue(new Error('the cluster is away'));
+    await night();
+    expect((await ArchiveApi.dashboard()).copy).toMatch(/^Last copy: FAILED at \d\d:\d\d today — the database could not be read; no copy was made$/);
+    expect(readdirSync(box)).toHaveLength(0);
+  });
+
+  it('the late copy reads the newest copy that LANDED, not a night that landed nowhere', async () => {
+    await ArchiveEvent.of({ at: 1000, kind: 'copy', outcome: 'ok', facts: { collections: 1, bytes: 1, fingerprint: 'f', key: 'k', box: true, offBox: true } }).save();
+    await ArchiveEvent.of({ at: 2000, kind: 'copy', outcome: 'failed', facts: { collections: 0, bytes: 0, fingerprint: '', key: 'k', box: false, offBox: false, failure: 'key-mismatch' } }).save();
+    expect((await ArchiveEvent.newestLandedCopy())?.at).toBe(1000);
   });
 
   it('never calls the nightly wipe', async () => {

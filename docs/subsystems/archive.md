@@ -89,6 +89,18 @@ of two splits or two keys, and a result whose public key is not the shares' own.
 
 ## Pitfalls
 
+- **A restore is for loss, not undo.** Over a LIVE database it re-adds every copied row missing now, including rows
+  deleted on purpose since the copy — a seat vacated since then comes back. It never overwrites a row that is present,
+  and a seat whose office already has a holder is never doubled (`office_holders` is unique on `officeKey`). Restore
+  over a database that lost data, not one that changed its mind.
+- **Only the key in force is re-split.** `resplit` refuses a pair that is not the newest re-key's (*"These shares
+  are not the archive's current key."*), and the key line counts a re-split only of that key, so a former holder's
+  old pair can never make `archive` say both shares are where they should be.
+- **The Prime Minister's own share is not compared.** When the PM's seat changes hands, the former PM still holds a
+  share and `archive` does not say so: the elections build owes that line (and a `rekey` is the remedy today).
+- **A name, never an id.** A holder whose name is gone (a wiped night) is *the Archivist* or *the former Archivist*
+  on every line everyone reads.
+
 - **A re-key needs a restart** (and the SSM line run): the server reads `ARCHIVE_RECIPIENT` at start. Until then its
   nightly copy is a loud `key-mismatch` failure; the tool's own immediate copy is what keeps the night safe.
 - **The 500-collection cap** on the dev cluster: a drill creates one scratch collection per copied collection.

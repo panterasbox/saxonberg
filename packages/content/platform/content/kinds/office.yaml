@@ -20,7 +20,7 @@ traits:
   titled: { field: name }
 fields:
   name: { type: string, required: true }
-  # executive · legislative
+  # executive · legislative · judicial
   branch: { type: string, required: true }
   # constituted · established · statute
   origin: { type: string, required: true }

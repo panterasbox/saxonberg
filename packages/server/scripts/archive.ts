@@ -18,8 +18,9 @@
  *   - `keygen` makes the key and splits it, once; `rekey` makes a new one
  *     (after a dismissal or a lost share) and makes one copy at once under
  *     it. Both write the PUBLIC key into the box's env file and print the
- *     one SSM command to store it from a trusted machine — the box holds no
- *     AWS credentials, and the next deploy renders the env from SSM.
+ *     one SSM command to store it from a trusted machine — the box holds
+ *     no SSM credentials (its one AWS key may only add copies to the
+ *     bucket), and the next deploy renders the env from SSM.
  *   - `drill` opens the newest copy into the scratch database
  *     `<database>_drill`, reads it back, compares the sealed digest, and
  *     drops the scratch (the one exception to *one worktree, one database*).
@@ -237,7 +238,7 @@ function writeNewPair(dir: string, pm: KeyShare, archivist: KeyShare): { pm: str
 function archivistShareWords(path: string, hands: { archivist: string | null; archivistName: string | null }): string {
   return hands.archivist === null
     ? `${path} — the Archivist's seat is vacant, so this is the Prime Minister's to keep`
-    : `${path} — hand it to ${hands.archivistName ?? hands.archivist}`;
+    : `${path} — hand it to ${hands.archivistName ?? 'the Archivist'}`;
 }
 
 /** The one SSM command, run from a trusted machine. */
@@ -324,7 +325,11 @@ async function drill(client: MongoClient, db: Db, dbName: string, ctx: ToolConte
   await scratch.dropDatabase();
   let passed = false;
   try {
-    await restoreInto(scratch, opened.collections, {});
+    // The scratch database starts empty: one batched insert per collection,
+    // not the live restore's row-by-row presence check.
+    for (const [name, rows] of Object.entries(opened.collections)) {
+      if (rows.length > 0) await scratch.collection(name).insertMany(rows.map((r) => ({ ...r })), { ordered: false });
+    }
     passed = RecordCopy.digestOf(await readBack(scratch, opened.collections)) === opened.digest;
   } finally {
     await scratch.dropDatabase();
@@ -369,6 +374,12 @@ async function restore(db: Db, ctx: ToolContext, cause: string, sharePaths: stri
 
 async function resplit(db: Db, ctx: ToolContext, sharePaths: string[]): Promise<void> {
   const shares = readShares(sharePaths, ctx);
+  // ⭐ Only the key in force is re-split: a former Archivist's old pair
+  // re-split would log a re-split the key line could not tell from the real one.
+  const current = await newestReKey(db);
+  if (!current || shares[0]!.share.key !== current.facts.key) {
+    throw new ToolRefusal("These shares are not the archive's current key.");
+  }
   const identity = await combine(shares);
   const { key, pm, archivist } = await KeyShares.split(identity);
   const pathOf = (seat: KeyShare['seat']) => shares.find((s) => s.share.seat === seat)!.path;

@@ -461,15 +461,7 @@ export class TestHarnessLogic extends ApiLogic {
     };
   }
 
-  /**
-   * See {@link TestHarnessApi.stageStandingHistory}. For each of `count`
-   * past players (`/platform/agent/Avatar/dbp-past-<i>`, nobody's body),
-   * append through the three ledgers' own doors: three participation
-   * buckets, three renown receptions and one producer credit, spread over
-   * the past week. Idempotent: participation and producer dedup their
-   * bucket, and a subject that already has its three receptions gets no
-   * more. Touches no standing row — the scoring passes fold what it wrote.
-   */
+  /** See {@link TestHarnessApi.stageArchiveNight}: one copy, dated `daysAhead` days from now. */
   @CallSecurity(TestHarnessApiCallers)
   public async stageArchiveNight(daysAhead: number): Promise<ArchiveAct | null> {
     if (!(Number.isInteger(daysAhead) && daysAhead >= 0 && daysAhead <= 400)) {
@@ -479,7 +471,15 @@ export class TestHarnessLogic extends ApiLogic {
     return ArchiveApi.copy({ at: Date.now() + daysAhead * DAY_MS });
   }
 
-  /** See {@link TestHarnessApi.stageStandingHistory}. */
+  /**
+   * See {@link TestHarnessApi.stageStandingHistory}. For each of `count`
+   * past players (`/platform/agent/Avatar/dbp-past-<i>`, nobody's body),
+   * append through the three ledgers' own doors: three participation
+   * buckets, three renown receptions and one producer credit, spread over
+   * the past week. Idempotent: participation and producer dedup their
+   * bucket, and a subject that already has its three receptions gets no
+   * more. Touches no standing row — the scoring passes fold what it wrote.
+   */
   @CallSecurity(TestHarnessApiCallers)
   public async stageStandingHistory(count: number): Promise<StandingHistoryReport> {
     if (!(Number.isInteger(count) && count > 0 && count <= 5000)) {

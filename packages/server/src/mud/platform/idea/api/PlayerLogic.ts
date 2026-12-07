@@ -299,7 +299,7 @@ export class PlayerLogic extends ApiLogic {
   /** See {@link PlayerApi.accountOfLogin}. Google first, then Twitch; the first account found. */
   @CallSecurity(PlayerApiCallers)
   public async accountOfLogin(login: { twitch?: string | null; google?: string | null }): Promise<User | null> {
-    const google = login.google?.trim();
+    const google = login.google?.trim().toLowerCase();
     if (google) {
       for (const profile of await GoogleProfile.find<GoogleProfile>({ email: google })) {
         if (!profile._id) continue;

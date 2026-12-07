@@ -1169,15 +1169,6 @@ function plainText(markup: string): string {
 const PAGE_BREAK = /<page\/>/;
 
 /**
- * ⭐ Render a stored document as pages, from its kind's declaration: a
- * `secret` kind is never paper (`null`); a kind with a `paper.template`
- * renders it (Liquid, over the document's data plus `title`, `date`,
- * `path`, `owner`, `owner_leaf` and — when named — `holder`; `<page/>`
- * breaks a page); anything else
- * prints its summary line — title and date. A document carrying `teaches`
- * (an edition) or a `recipeId` (a recipe) teaches it when read.
- */
-/**
  * ⭐ Who holds `path`, in words, for a paper template that names `holder`
  * (archive D19): a seat when its title is an organization answering to an
  * office (`CompactApi.seatWords` — *the Archivist (Wren)*), else the holder
@@ -1199,6 +1190,15 @@ async function holderWords(path: string): Promise<string> {
   return told.kind === 'you' ? 'you' : told.name;
 }
 
+/**
+ * ⭐ Render a stored document as pages, from its kind's declaration: a
+ * `secret` kind is never paper (`null`); a kind with a `paper.template`
+ * renders it (Liquid, over the document's data plus `title`, `date`,
+ * `path`, `owner`, `owner_leaf` and — when named — `holder`; `<page/>`
+ * breaks a page); anything else
+ * prints its summary line — title and date. A document carrying `teaches`
+ * (an edition) or a `recipeId` (a recipe) teaches it when read.
+ */
 async function pagesOfImpl(path: string): Promise<DocumentPages | null> {
   const doc = await StoredDocument.findByPath(path);
   if (doc === null) return null;

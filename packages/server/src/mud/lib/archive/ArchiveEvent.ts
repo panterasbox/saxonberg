@@ -37,7 +37,7 @@ export type ArchiveEventKind = 'copy' | 'drill' | 'restore' | 're-key' | 're-spl
 export type ArchiveOutcome = 'ok' | 'failed';
 
 /** Why a copy did not land somewhere (worded by `archive-copy-<code>`). */
-export type ArchiveCopyFailure = 'box-write' | 'off-box-refused' | 'off-box-unreachable' | 'key-mismatch';
+export type ArchiveCopyFailure = 'box-write' | 'off-box-refused' | 'off-box-unreachable' | 'key-mismatch' | 'read-failed';
 
 /** Why a drill failed (worded by `archive-drill-<code>`). */
 export type ArchiveDrillFailure = 'digest-mismatch' | 'unreadable' | 'too-many-collections';
@@ -160,6 +160,24 @@ export default class ArchiveEvent extends Document {
       { sort: { at: -1 }, limit: 1 },
     );
     return rows[0] ?? null;
+  }
+
+  /**
+   * The newest `re-split` of the key fingerprinted `key` taken after `after`
+   * — an older key's re-split says nothing about the key in force.
+   */
+  static async newestReSplitOf(key: string, after: number): Promise<ArchiveEvent | null> {
+    const rows = await ArchiveEvent.find<ArchiveEvent>({ kind: 're-split' }, { sort: { at: -1 }, limit: 50 });
+    return rows.find((r) => r.at >= after && (r.facts as { key?: string }).key === key) ?? null;
+  }
+
+  /** The newest copy that landed somewhere (on the box or off it), or null. */
+  static async newestLandedCopy(): Promise<ArchiveEvent | null> {
+    const rows = await ArchiveEvent.find<ArchiveEvent>({ kind: 'copy' }, { sort: { at: -1 }, limit: 50 });
+    return rows.find((r) => {
+      const f = r.facts as { box?: boolean; offBox?: boolean };
+      return f.box === true || f.offBox === true;
+    }) ?? null;
   }
 
   /** The row's fields, plain. */

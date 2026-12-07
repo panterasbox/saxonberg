@@ -3692,7 +3692,7 @@ export interface FrontHiring {
  * - `links` — the footer's set links.
  */
 export interface FrontResponse {
-  /** The front page's masthead: the Prime Minister's seat holder, *Acting* on the founder default. */
+  /** The front page's masthead: the Prime Minister's seat holder (absent while the seat is vacant). */
   masthead?: FrontHost;
   show?: FrontShow;
   events?: FrontEvent[];

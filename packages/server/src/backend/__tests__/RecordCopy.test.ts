@@ -54,6 +54,13 @@ describe('the copy', () => {
     await expect(RecordCopy.open(sealed.bytes, other)).rejects.toThrow();
   });
 
+  it('a 24-hex STRING _id comes back a string (the copy keeps every stored type)', async () => {
+    const identity = await generateX25519Identity();
+    const rows = { keyed: [{ _id: '64b0000000000000000000ff', v: 1 }] };
+    const opened = await RecordCopy.open((await RecordCopy.seal(rows, await identityToRecipient(identity), 1)).bytes, identity);
+    expect(opened.collections.keyed![0]!._id).toBe('64b0000000000000000000ff');
+  });
+
   it('the digest is the same whatever order the rows were read in', () => {
     const shuffled = { renown_events: ROWS.renown_events, users: [...ROWS.users].reverse() };
     expect(RecordCopy.digestOf(shuffled)).toBe(RecordCopy.digestOf(ROWS));

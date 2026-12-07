@@ -666,6 +666,18 @@ the rest *"yes to all"*)
 - **D49 — The drive's order is adapted** (its header says how): a restart after `rekey` (the runbook's), steps 10b and
   11 share one stop, step 14 runs before step 13 (the wipe empties accounts and seats), step 12 asks the pool through
   `court decide`, and step 11's staged loss is the archive's own drill rows, read back with `archive log`.
+- **D55 — A night that cannot read or seal records a failed copy** (`failure: 'read-failed'`, worded *"the database
+  could not be read; no copy was made"*), so `archive` never goes on showing the last good copy (the /finalize audit,
+  #9). The late copy compares with the newest copy that LANDED somewhere, not any copy row (#8).
+- **D56 — Only the key in force is re-split.** `resplit` refuses shares whose key is not the newest re-key's, and the
+  key line counts only a re-split of that key (#4). Drill and restore may open an older copy and do not refuse.
+- **D57 — `office_holders` is unique on `officeKey`**, as its owner class always claimed: one holder per office, and
+  the box tool's insert-only restore can never seat a former holder beside the current one (#1). A restore is for loss,
+  not undo (archive.md § Pitfalls).
+- **D58 — A name, never an id, on every line everyone reads** (#6); `RecordCopy` keeps every stored `_id` type (its
+  string→ObjectId guard removed, #10); a Google login is matched lower-cased like the credential (#16); the drill fills
+  its empty scratch with one `insertMany` per collection (#19); `*.share` is git-ignored (#5).
+
 
 - **D52 — The Compact's offices are its own** (owner, 2026-12-06: *"you put all these offices under compact/ but
   they're not all answerable to the compact. the moderators guild master is totally independent"*; *"Bobalu

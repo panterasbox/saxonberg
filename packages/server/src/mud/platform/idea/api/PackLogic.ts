@@ -227,11 +227,6 @@ function beginKindRun(packs: readonly ResolvedPack[] = []): void {
   declaredKindsCache = null;
 }
 
-/**
- * The dirs that are not template rows: the four non-document dirs, and
- * every shipped kind's dir (`lib/paths.ts` `NON_TEMPLATE_DIRS` + the
- * declarations — a runtime-only kind reserves nothing).
- */
 /** The dir names in-tree kinds ship under (`cmd`, `ops`, `offices`), from the active declarations. */
 function inTreeDirNames(): ReadonlySet<string> {
   const out = new Set<string>();
@@ -242,6 +237,11 @@ function inTreeDirNames(): ReadonlySet<string> {
   return out;
 }
 
+/**
+ * The dirs that are not template rows: the four non-document dirs, and
+ * every shipped kind's dir (`lib/paths.ts` `NON_TEMPLATE_DIRS` + the
+ * declarations — a runtime-only kind reserves nothing).
+ */
 function nonTemplateDirs(): ReadonlySet<string> {
   const out = new Set(NON_TEMPLATE_DIRS);
   for (const k of activeDocumentKinds()) {

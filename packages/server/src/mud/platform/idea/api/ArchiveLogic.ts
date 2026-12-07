@@ -54,7 +54,12 @@ export class ArchiveLogic extends ApiLogic {
   public async dashboard(): Promise<ArchiveDashboard> {
     const { CompactApi } = await import('../../../api/compact');
     const now = Date.now();
-    const keyEvent = await ArchiveEvent.newestOf('re-key', 're-split');
+    // ⭐ The key in force is the newest re-key's; a re-split counts only when
+    // it split THAT key, after it was made (an old pair re-split says nothing).
+    const reKey = await ArchiveEvent.newestOf('re-key');
+    const keyEvent = reKey
+      ? ((await ArchiveEvent.newestReSplitOf((reKey.facts as ArchiveReKeyFacts).key, reKey.at)) ?? reKey)
+      : null;
     const configured = await copiesConfigured();
     const lastCopy = await ArchiveEvent.newestOf('copy');
     const lastDrill = await ArchiveEvent.newestOf('drill');
@@ -108,7 +113,8 @@ export class ArchiveLogic extends ApiLogic {
       console.warn('[archive] no late copy: copies are not configured on this server');
       return;
     }
-    const last = await ArchiveEvent.newestOf('copy');
+    // A night whose copy landed nowhere (or was never made) is not a copy.
+    const last = await ArchiveEvent.newestLandedCopy();
     // ⭐ A night is MISSED only by a server that copied before: a fresh
     // database has missed nothing, and its first copy is the hour's.
     if (!last) return;
@@ -178,8 +184,24 @@ async function copyNow(at: number, late: boolean): Promise<ArchiveEvent | null> 
     console.error('[archive] copy FAILED: this server\'s key is not the archive\'s newest; no copy was made');
     return row;
   }
-  const collections = await ArchiveStore.readWorld();
-  const sealed = await RecordCopy.seal(collections, env.recipient, at);
+  let collections: Awaited<ReturnType<typeof ArchiveStore.readWorld>>;
+  let sealed: Awaited<ReturnType<typeof RecordCopy.seal>>;
+  try {
+    collections = await ArchiveStore.readWorld();
+    sealed = await RecordCopy.seal(collections, env.recipient, at);
+  } catch (err) {
+    // @quiet the failure is recorded below, as a failed copy on the archive's public log.
+    // ⚠ Recorded, never swallowed: a night that could not read or seal is a
+    // failed copy on the log, so `archive` does not go on showing the last good one.
+    const facts: ArchiveCopyFacts = {
+      collections: 0, bytes: 0, fingerprint: '', key, box: false, offBox: false,
+      failure: 'read-failed', ...lateMark,
+    };
+    const row = ArchiveEvent.of({ at, kind: 'copy', outcome: 'failed', facts });
+    await row.save();
+    console.error('[archive] copy FAILED: the database could not be read or sealed', err);
+    return row;
+  }
   const landing = await env.store.land(sealed.bytes, at);
   const failure: ArchiveCopyFailure | undefined = landing.failure;
   const facts: ArchiveCopyFacts = {
@@ -262,9 +284,12 @@ async function rowWords(code: string, facts: Record<string, unknown> = {}): Prom
   return Mml.stripTags(worded.line.toString());
 }
 
-/** A stored name, else the id. */
-async function nameOf(playerId: string): Promise<string> {
-  return (await PlayerApi.storedNameOf(playerId)) ?? playerId;
+/**
+ * A holder's stored name, else `fallback` — never the player id (a name, never
+ * an id, on anything everyone reads; a wiped night leaves no stored name).
+ */
+async function nameOf(playerId: string, fallback: string): Promise<string> {
+  return (await PlayerApi.storedNameOf(playerId)) ?? fallback;
 }
 
 /**
@@ -296,17 +321,19 @@ async function keyWords(last: ArchiveHands): Promise<string> {
   const now = await shareHolderByTitle();
   if (last.archivist === null) {
     if (now === null) return "split in two · the Prime Minister holds both shares while the Archivist's seat is vacant";
-    const name = await nameOf(now);
+    const name = await nameOf(now, 'the new Archivist');
     return `split in two · the Archivist's share is ${name}'s by title, but the key has not been re-split since ${name} was appointed — the Prime Minister still holds both`;
   }
-  const former = last.archivistName ?? last.archivist;
   if (now === last.archivist) {
-    return `split in two · the Prime Minister and the Archivist (${former}) each hold one`;
+    return last.archivistName
+      ? `split in two · the Prime Minister and the Archivist (${last.archivistName}) each hold one`
+      : 'split in two · the Prime Minister and the Archivist each hold one';
   }
+  const former = last.archivistName ?? 'the former Archivist';
   if (now === null) {
     return `split in two · the Archivist's seat is vacant, but the key has not been re-keyed since ${former} left it — ${former} still holds a share`;
   }
-  const name = await nameOf(now);
+  const name = await nameOf(now, 'the new Archivist');
   return `split in two · the Archivist's share is ${name}'s by title, but the key has not been re-split since ${name} was appointed — ${former} still holds a share`;
 }
 
@@ -346,7 +373,9 @@ async function copyLine(row: ArchiveEvent | null, now: number): Promise<string> 
 function handsWords(h: ArchiveHands, joiner: string): string {
   return h.archivist === null
     ? `the Prime Minister${joiner}the Archivist's share (vacant)`
-    : `the Prime Minister${joiner}the Archivist (${h.archivistName ?? h.archivist})`;
+    : h.archivistName
+      ? `the Prime Minister${joiner}the Archivist (${h.archivistName})`
+      : `the Prime Minister${joiner}the Archivist`;
 }
 
 /** The dashboard's drill line. */
@@ -355,7 +384,7 @@ async function drillLine(row: ArchiveEvent | null, now: number): Promise<string>
   const f = row.facts as ArchiveDrillFacts;
   const when = whenWords(row.at, now);
   if (!f.passed) return `Last drill: ${when} · FAILED — ${await rowWords(`archive-drill-${f.failure ?? 'digest-mismatch'}`)}`;
-  const held = f.archivist === null ? 'the Prime Minister' : (f.archivistName ?? f.archivist);
+  const held = f.archivist === null ? 'the Prime Minister' : (f.archivistName ?? 'the Archivist');
   return `Last drill: ${when} · passed · both shares (Prime Minister, Archivist's share held by ${held})`;
 }
 
@@ -401,7 +430,9 @@ async function actOf(fields: ArchiveEventFields, now: number): Promise<ArchiveAc
         ...head,
         detail: h.archivist === null
           ? "the Prime Minister kept the Archivist's share (vacant)"
-          : `${h.archivistName ?? h.archivist} took the Archivist's share`,
+          : h.archivistName
+            ? `${h.archivistName} took the Archivist's share`
+            : "the Archivist took their share",
       };
     }
   }

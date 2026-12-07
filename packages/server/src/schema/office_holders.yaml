@@ -26,4 +26,12 @@ invariants:
     seat.
 sandbox: refuse
 reset: wipe
-indexes: []
+indexes:
+  - keys: { officeKey: 1 }
+    unique: true
+    why: |
+      One holder per office: `assign` upserts the office's row and
+      `findByOfficeKey` reads one. Unique so that a second row can never
+      appear — the box tool's restore treats a copied row whose office
+      already has a holder as present, and never seats a former holder
+      beside the current one.

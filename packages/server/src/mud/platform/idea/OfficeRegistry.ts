@@ -46,6 +46,10 @@ import { User } from '../../lib/identity/User';
 import { PlayerApi } from '../../api/player';
 import { StuffApi } from '../../api/stuff';
 import OfficeCatalogue from './OfficeCatalogue';
+import { OfficeHolder } from '../../lib/governance/OfficeHolder';
+import type { VetoResult } from '../../lib/errors';
+import type { EvictionContext } from '../../lib/stuff/Stuff';
+import type { BoundaryRole } from '../../lib/security/BoundaryRole';
 import {
   type Office,
   type OfficeHolderResult,
@@ -88,11 +92,7 @@ function rosterOrder(a: Office, b: Office): number {
   if (a.getKey() === PRIME_MINISTER || b.getKey() === PRIME_MINISTER) return a.getKey() === PRIME_MINISTER ? -1 : 1;
   return a.getKey().localeCompare(b.getKey());
 }
-import { OfficeHolder } from '../../lib/governance/OfficeHolder';
-import type { VetoResult } from '../../lib/errors';
-import type { EvictionContext } from '../../lib/stuff/Stuff';
 
-import type { BoundaryRole } from '../../lib/security/BoundaryRole';
 const OfficeRegistryBase = Idea;
 
 // The office face lives on CompactApi (the single meta-institution

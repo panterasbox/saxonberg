@@ -27,7 +27,7 @@
 
 import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
-import { BSON, ObjectId } from 'mongodb';
+import { BSON } from 'mongodb';
 import { Decrypter, Encrypter } from 'age-encryption';
 
 /** The rows of each collection in a copy. */
@@ -100,14 +100,9 @@ export class RecordCopy {
   private static ordered(collections: CopiedCollections): CopiedCollections {
     const out: CopiedCollections = {};
     for (const name of Object.keys(collections).sort()) {
-      // ⚠ A guard: the copy reads raw (`ArchiveStore.readAll`), so `_id`
-      // keeps its stored type. A row handed in through `PersistApi.find`
-      // carries `_id` as a STRING, and a copy that kept it restored rows
-      // `findById` could not find (!778's drive) — so a 24-hex string
-      // becomes the ObjectId the database holds.
-      const rows = (collections[name] ?? []).map((r) =>
-        typeof r._id === 'string' && /^[0-9a-f]{24}$/.test(r._id) ? { ...r, _id: new ObjectId(r._id) } : r,
-      );
+      // The copy reads raw (`ArchiveStore.readAll`), so every `_id` keeps
+      // its stored type — a string key stays a string, an ObjectId an ObjectId.
+      const rows = collections[name] ?? [];
       out[name] = [...rows].sort((a, b) => {
         // A narrowed record carries no `_id`: the whole row is its key.
         const ka = RecordCopy.canonical(a._id ?? a);

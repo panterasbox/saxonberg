@@ -55,6 +55,10 @@ function fakeClient(store: Store): MongoClient {
           rows().push({ _id: `id-${(nextId += 1)}`, ...doc });
           return { acknowledged: true };
         },
+        insertMany: async (docs: Row[]) => {
+          for (const doc of docs) rows().push({ _id: `id-${(nextId += 1)}`, ...doc });
+          return { acknowledged: true };
+        },
         find: (filter: Row = {}) => cursor(filter),
       };
     };
@@ -204,6 +208,15 @@ describe('restore', () => {
     expect(log[log.length - 1]).toMatchObject({ kind: 'restore', reason: 'the 6 Dec outage lost the ledger', facts: { added: 1 } });
   });
 
+  it('⭐ a restore over a seat now held by B never seats A beside B (the unique office key)', async () => {
+    store.get('world')!.set('office_holders', [{ _id: 'h-a', officeKey: 'archivist', holderId: 'p-a' }]);
+    await keyedWithCopy();
+    // Since the copy: A was dismissed and B seated (a new row, a new _id).
+    store.get('world')!.set('office_holders', [{ _id: 'h-b', officeKey: 'archivist', holderId: 'p-b' }]);
+    expect(await tool('restore', 'the outage', '--shares', 'pm.share', 'archivist.share')).toBe(0);
+    expect(store.get('world')!.get('office_holders')).toEqual([{ _id: 'h-b', officeKey: 'archivist', holderId: 'p-b' }]);
+  });
+
   it('restoreInto skips a row present by a unique key', async () => {
     const s: Store = new Map([['w', new Map([['users', [{ _id: 'a', email: 'x@y' }]]])]]);
     const db = fakeClient(s).db('w');
@@ -213,6 +226,17 @@ describe('restore', () => {
 });
 
 describe('resplit', () => {
+  it('refuses to re-split a pair that is not the current key', async () => {
+    await keyedWithCopy();
+    const { renameSync } = await import('node:fs');
+    renameSync(join(cwd, 'pm.share'), join(cwd, 'old-pm.share'));
+    renameSync(join(cwd, 'archivist.share'), join(cwd, 'old-archivist.share'));
+    expect(await tool('rekey', 'a lost share')).toBe(0);
+    expect(await tool('resplit', '--shares', 'old-pm.share', 'old-archivist.share')).toBe(1);
+    expect(lines).toEqual(["These shares are not the archive's current key."]);
+    expect(events('re-split')).toHaveLength(0);
+  });
+
   it('splits the same key afresh; the old pair no longer combines with the new', async () => {
     const recipient = await keyedWithCopy();
     const oldPm = readFileSync(join(cwd, 'pm.share'), 'utf-8');
