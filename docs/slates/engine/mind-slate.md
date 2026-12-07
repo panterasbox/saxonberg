@@ -2,24 +2,14 @@
 
 > **Maturity:** designed · 2026-12-05 (tier 1 scoped and decided 11-28, M1–M5; M6's construct rulings open)
 
-> **Status: UNBUILT** — the trait substrate it builds on shipped, but
-> nothing of the equilibrium has: `Sharpness`'s `g(composure)` is still the
-> inert `traits-stress` seam (`≡ 1`, [combat.md](../../subsystems/combat.md)
-> § the sharpness law), and the consequence build's `Morale` deliberately
-> did NOT fill it (`lib/combat/Morale.ts`). No equanimity Reserve, no
-> emote-distribution read, no situational or persistent condition in
-> code. *(Compacted 2026-09-19 — one stale status block cut, body kept
-> whole; ledger: `docs/plans/slate-compaction/unlinked-1.md`.)*
-> ⭐ **2026-11-28 — the next build is scoped** (§ *The build, scoped* at the end): tier 1 and its five
-> readers; equanimity shows as a felt word; "acting against your traits" comes through the moral pack.
-> **Left:** the equanimity Reserve + the stress equilibrium (the deferred
-> `traits-stress` build named in trait.md) · the start/stop axis on
-> `AbortReason` · emotes as evidence about the ACTOR (rate · range ·
-> drift, no new metadata) + where the per-actor emote history lives ·
-> reactive vs oscillatory disturbance, derive-on-read · state as a
-> relationship (regard-visible, never a readout) · the dials that
-> configure "yourself" · situational conditions · persistent conditions
-> + shapes · magic as the manifestation channel (the Reeve Line's hole) ·
+> **Status: PARTIAL** — tier 1 built (the mind build, MR !790, 2026-12): the equanimity meter on every mind, the felt word,
+> fear in three sizes and the break, recovery (chain, sleep, company, a liked mouthful, a drink's relief), the four
+> readers (a fight's edge, magic composure in the Reeve Line's slope, mana recovery, the long act's stretch) and one
+> meter per person — operational reference [mind.md](../../subsystems/mind.md). The content review's rulings are
+> recorded there.
+> **Left:** emotes as evidence about the ACTOR + the viewer's baseline (*mind-is-read*) · morale reading the meter ·
+> reactive vs oscillatory disturbance · state as a relationship · the dials that configure "yourself" · situational
+> and persistent conditions (tiers 2–3) · a resilience stock · work done well as a restorer · constructs' feeds (M6) ·
 > the refusals list
 > **Size:** a build
 
@@ -1131,7 +1121,7 @@ The first robot carve ([daves-bar-slate](../world/daves-bar-slate.md) § *Stew's
 
 ## Reuse ledger for the plan (mind requirements, 2026-12-05)
 
-What already does each job the [mind requirements](../../requirements/mind-requirements.md) need, from the 12-05 survey.
+What already does each job the mind requirements (retired at the mind build's sweep, 2026-12-06; in git history) need, from the 12-05 survey.
 Every row is one the plan must account for: reuse, generalize, or say why it is genuinely new.
 
 | need | what already does it | reuse / generalize / new |

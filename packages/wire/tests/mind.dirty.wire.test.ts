@@ -1,7 +1,7 @@
 /**
  * ⭐⭐ The mind drive — the exit criterion for the mind build (its blocking
- * drive: the requirements' eighteen steps; the plan is
- * docs/plans/mind-plan.md § Test & gate strategy).
+ * drive: the requirements' eighteen steps, retired with the plan into git
+ * history; the subsystem is docs/subsystems/mind.md).
  *
  * Every mind carries one meter, equanimity: fear spends it, the body slows
  * its recovery, sleep, company and a liked mouthful restore it, and it is

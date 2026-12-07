@@ -148,5 +148,7 @@ Emotes as evidence and the baseline read (*mind-is-read*); morale reading the me
 animal breaks (pets-slate); dependence, withdrawal and the hangover (intoxication-slate); work done well as a restorer;
 a resilience stock (the veteran who stops flinching); sleeping somewhere frightening; a sight that frightens only in
 the dark; NPC brains that read their own word; a shared "body states as bands" read for `NPC.discomfort` and the mind's
-throttle (api-normalization Part 8). ⚠ Mana rides the body's recovery chain (food, water, hunger) while arcane-science
+throttle (api-normalization Part 8); a work shift under the long act (a shift is state, not an engagement — mind-slate
+with employment); ranched stock that comes to act gains the meter by becoming a class that composes it, never by a
+flag. Resumable work is deliberately nowhere: the stretch is a tilt, not new substrate. ⚠ Mana rides the body's recovery chain (food, water, hunger) while arcane-science
 says refilling mana costs the body nothing — pre-existing, a magic-slate item.
