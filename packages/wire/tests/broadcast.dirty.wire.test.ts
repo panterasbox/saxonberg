@@ -338,7 +338,7 @@ interface EditList {
   duration: number;
   removed: Array<{ from: number; to: number }>;
   removedSeconds: number;
-  cuts: Array<{ from: number; to: number; removed: { from: number; to: number } | null }>;
+  cuts: Array<{ from: number; to: number; removed: { from: number; to: number } }>;  // a cut outside the recording refuses the run (D61)
   marks: Array<{ n: number; kind: string; label: string | null; rec: number | null; from?: number; to?: number; clip?: string; short?: string; skipped?: string }>;
   chapters: Array<{ label: string; vod: number }>;
 }
@@ -1189,10 +1189,10 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     expect(edit.cuts.length).toBe(log.entries.filter((e) => e.kind === 'cut').length);
     for (const c of edit.cuts) {
       expect(c.removed, JSON.stringify(c)).not.toBeNull();
-      expect(c.removed!.from).toBeLessThanOrEqual(c.from);
-      expect(c.removed!.to).toBeGreaterThanOrEqual(c.to);
-      expect(c.from - c.removed!.from).toBeLessThan(2.05);
-      expect(c.removed!.to - c.to).toBeLessThan(2.05);
+      expect(c.removed.from).toBeLessThanOrEqual(c.from);
+      expect(c.removed.to).toBeGreaterThanOrEqual(c.to);
+      expect(c.from - c.removed.from).toBeLessThan(2.05);
+      expect(c.removed.to - c.to).toBeLessThan(2.05);
     }
     expect(edit.removedSeconds).toBeGreaterThanOrEqual((log.window.backMs + log.window.forwardMs) / 1000);
 

@@ -347,11 +347,18 @@ def cut(env: dict, recording) -> None:
             raise Refusal("a cut has no recording time and the log has none to place it by")
         span = (max(0.0, t - back), min(dur, t + forward))
         if span[1] <= 0 or span[0] >= dur:
-            cuts.append({"label": e.get("label"), "at": e["at"], "from": r3(span[0]), "to": r3(span[1]), "placed": placed, "removed": None})
-            continue
+            # A cut is footage that must not leave this machine: one that
+            # lands outside the recording means the wrong recording (or a
+            # misplaced cut), and an edit list that kept it would publish
+            # what the owner asked to remove (D61).
+            name = e.get("label") or "unlabeled"
+            raise Refusal(
+                f"the cut \"{name}\" at {r3(t)}s does not land inside the recording ({r3(dur)}s long) — "
+                "is this the night's recording? (`--recording <file>` names another)"
+            )
         wide = widen(span, keys, dur)
         cuts.append({"label": e.get("label"), "at": e["at"], "from": r3(span[0]), "to": r3(span[1]), "placed": placed, "removed": {"from": r3(wide[0]), "to": r3(wide[1])}})
-    removed = merge([(c["removed"]["from"], c["removed"]["to"]) for c in cuts if c["removed"]])
+    removed = merge([(c["removed"]["from"], c["removed"]["to"]) for c in cuts])
     kept, cursor = [], 0.0
     for a, b in removed:
         if a > cursor:
