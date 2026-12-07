@@ -84,9 +84,18 @@ the tracked `.claude/settings.json`) reads the worktree's `.build-phase`:
 the full suite and `lint:family` are **refused** unless it says `suite`,
 and in `review` every `git push` is followed by an instruction to report
 and stop. Set it at exactly these moments — `echo <phase> > .build-phase`:
-`build` at Orient (it replaces `plan`), `suite` when the MR opens (§ 4–5½), `review` the moment
-you report the MR (§ 6). Never set `suite` during review to get past the
-guard: that is the escape the owner built the hook to remove (2026-11-10).
+`build` at Orient (it replaces `plan`), `suite` only for code-complete's
+`lint:family` (§ 3), and **`review` the moment the MR opens**. The drive
+runs inside review (the guard refuses only the suite and the lint family),
+and every push then says *report and stop*. ⭐ **Owner, 2026-12-06:** two
+builds took review comments, pushed the fixes and went straight into
+running worlds without ever telling the owner they were done. Both
+`.build-phase` files still said `suite`/`build`, the old ordering's phase
+during the code-complete suite and drive, so the after-push hook never
+fired. The full suite now waits for `/finalize` (!800), so no phase but
+`review` is honest once the MR is open. Never set `suite` during review
+to get past the guard: that is the escape the owner built the hook to
+remove (2026-11-10).
 The status bars show the file too (`saxo-phase`); its full vocabulary is `requirements` · `plan` ·
 `build` · `suite` · `review` · `finalize` · `merge`.
 
