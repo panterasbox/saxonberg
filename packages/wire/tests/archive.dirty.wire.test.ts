@@ -59,7 +59,7 @@ import {
   refuseTonight,
   offBoxPath,
   stageLoss,
-  backdateNewestCopy,
+  backdateCopies,
   SERVER_URL,
   BANK,
 } from '../src/harness';
@@ -194,7 +194,8 @@ suite('the archive — the blocking drive', () => {
     expect(text).toMatch(/Archivist \[executive\/statute\] — vacant · duties with the Prime Minister/);
     expect(text).toMatch(/Speaker of the Capital House \[legislative\/constituted\] — vacant(?! ·)/);
     expect(text).toMatch(/\[executive\/established\] — vacant · duties with the Prime Minister/);
-    expect(text).not.toMatch(/founder|by default/i);
+    // The test account is NAMED `founder`; what must never appear is a founder rule.
+    expect(text).not.toMatch(/by default|the founder/i);
     const front = await (await fetch(`${SERVER_URL()}/api/front`)).text();
     expect(front).not.toMatch(/"acting"|Acting /);
     note('1 green: the roster reads vacant · duties with the PM; no founder; no Acting on the front page');
@@ -325,8 +326,9 @@ suite('the archive — the blocking drive', () => {
     expect(up.out).toBe('The world must be stopped first.');
     closeAll();
     await stopWorld();
-    // A night the server missed, and a staged loss: the drill rows.
-    backdateNewestCopy(Date.now() - 2 * 86_400_000);
+    // A night the server missed (every copy moved two days back, so none is
+    // newer than the last copy hour), and a staged loss: the drill rows.
+    backdateCopies(2 * 86_400_000);
     expect(stageLoss('archive_events', { kind: 'drill' })).toBeGreaterThan(0);
     const restored = runArchiveTool(['restore', 'the drill rows were lost', '--shares', ...BOTH.split(' ')]);
     expect(restored.status, restored.out).toBe(0);
@@ -374,7 +376,7 @@ suite('the archive — the blocking drive', () => {
     const copiesBefore = archiveCopies();
     const hourBefore = (await say(p, 'config archive.copyHour')).text;
     for (const line of [
-      'config world.resetPolicy The world resets for the archive drive.',
+      'config world.resetPolicy archive-drive-resets-the-world',
       'config world.reset.intervalMs 5000',
       'config world.reset.mode enforce',
     ]) expectOk((await say(p, line)).r);

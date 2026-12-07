@@ -126,6 +126,9 @@ beforeEach(async () => {
   press = makeAvatar("press");
   stranger = makeAvatar("stranger");
   archivist = wren;
+  // The two pens, stored as the installer leaves them (a path with no
+  // document under /ops is a folder, and folders read as public).
+  for (const path of [SHARE, SHARE_PM]) rowsOf("documents").push({ _id: path, path, kind: "pen", data: {}, owner: "/platform" });
   vi.spyOn(ParcelApi, "coveringParcelOf").mockImplementation(async (path: string) => {
     if (path === SHARE || path.startsWith(`${SHARE}/`)) {
       return { getExtent: () => SHARE, getOwner: () => ({ kind: "organization", templatePath: "/compact/archive" }) } as never;
@@ -196,6 +199,11 @@ describe("/ops — a pen is read by its seat (archive D18)", () => {
   it("the executive's press staff do not read /ops/archive/share-pm", async () => {
     expect(await as(press, () => AccessApi.mayRead(SHARE_PM))).toBe(false);
     expect(await as(pm, () => AccessApi.mayRead(SHARE_PM))).toBe(true);
+  });
+
+  it("a folder under /ops is not a pen: anyone may read (list) it", async () => {
+    expect(await as(stranger, () => AccessApi.mayRead("/ops/archive"))).toBe(true);
+    expect(await as(stranger, () => AccessApi.mayRead(SHARE))).toBe(false);
   });
 
   it("a home still reads as before", async () => {

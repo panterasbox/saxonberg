@@ -66,7 +66,7 @@ test.describe('the archive — the walk', () => {
       await waitFor(stranger.page, /Archivist \[executive\/statute\] — vacant · duties with the Prime Minister/);
       await waitFor(stranger.page, /Clerk of the Courts \[judicial\/constituted\] — vacant · duties with the Prime Minister/);
       await waitFor(stranger.page, /Speaker of the Capital House \[legislative\/constituted\] — vacant/);
-      expect(await transcript(stranger.page)).not.toMatch(/founder|by default/i);
+      expect(await transcript(stranger.page)).not.toMatch(/by default|the founder/i);
 
       // 3 — the archive, read by anyone.
       await runCommand(stranger.page, 'archive');

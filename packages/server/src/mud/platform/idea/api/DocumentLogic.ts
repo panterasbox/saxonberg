@@ -1,6 +1,7 @@
 // DocumentLogic — the hot-reloadable logic singleton behind DocumentApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
+import { OpsPaths } from '../../../lib/paths';
 import { GrammarApi, type NameAnswer } from '../../../api/grammar';
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { WorldClockApi } from "../../../api/worldclock";
@@ -230,6 +231,16 @@ async function foldersUnderImpl(prefix: string): Promise<string[]> {
     const folder = under + next.getPath().slice(under.length).split('/')[0]!;
     folders.push(folder);
     cursor = `${folder}/${PATH_RANGE_END}`;
+  }
+  // ⭐ Under `/ops` a pen's NAME is public, as a folder's is (archive D59):
+  // anyone may see that the platform has a bucket and two key shares; the
+  // page — what it unlocks, who holds it — is its seat's (AccessLogic).
+  if (bare === OpsPaths.Root || bare.startsWith(`${OpsPaths.Root}/`)) {
+    for (const doc of await listImpl(bare)) {
+      const rest = doc.getPath().slice(under.length);
+      if (rest !== '' && !rest.includes('/') && !folders.includes(doc.getPath())) folders.push(doc.getPath());
+    }
+    folders.sort();
   }
   return folders;
 }

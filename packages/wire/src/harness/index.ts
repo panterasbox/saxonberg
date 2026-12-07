@@ -75,7 +75,7 @@ export {
   refuseTonight,
   offBoxPath,
   stageLoss,
-  backdateNewestCopy,
+  backdateCopies,
 } from './world';
 export type { ShipStagePlace, ShipStageSpec, ShipStageResult, ShutdownReport, TimedStop, PurgeReport, ArchiveToolRun } from './world';
 export * from './scaffold';

@@ -1,6 +1,7 @@
 // AccessLogic — the hot-reloadable logic singleton behind AccessApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
+import { StoredDocument } from '../../../lib/document/StoredDocument';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import type { ReadersAnswer, ReadersChange, ReadersTold, TreeAction } from '../../../api/access';
 import type { PrivacyKind } from '../../../lib/social/Privacy';
@@ -206,6 +207,10 @@ async function allowAdmits(identityPath: string, allow: readonly string[]): Prom
 async function mayReadImpl(path: string): Promise<boolean> {
   if (path === READERS_BRANCH || path.startsWith(`${READERS_BRANCH}/`)) return true;
   if (ExecutionContextApi.actingSystem() !== null) return true;
+  // A folder under `/ops` is not a pen: with no document of its own anyone
+  // may read (list) it, so the pens' names are public (archive D59). Its
+  // readers rule stays the pens' default, which a setting there starts from.
+  if (isOpsPath(path) && (await StoredDocument.findByPath(path)) === null) return true;
   const readers = await readersOfImpl(path);
   if (readers.mode === 'public') return true;
   const actor = ExecutionContextApi.getActor();

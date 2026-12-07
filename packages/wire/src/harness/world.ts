@@ -982,12 +982,14 @@ export function stageLoss(collection: string, filter: Record<string, unknown>): 
   return n;
 }
 
-/** Backdate the newest archive copy to `at` (world down) — a night the server missed, staged. */
-export function backdateNewestCopy(at: number): void {
+/**
+ * Move every archive copy `byMs` into the past (world down) — a night the
+ * server missed, staged: no copy is newer than the last copy hour.
+ */
+export function backdateCopies(byMs: number): void {
   withWorldDatabase(
-    'backdateNewestCopy',
-    "const [row] = await db.collection('archive_events').find({ kind: 'copy' }).sort({ at: -1 }).limit(1).toArray(); " +
-      `if (row) await db.collection('archive_events').updateOne({ _id: row._id }, { $set: { at: ${at} } }); return row ? 1 : 0;`,
+    'backdateCopies',
+    `return (await db.collection('archive_events').updateMany({ kind: 'copy' }, { $inc: { at: -${byMs} } })).modifiedCount;`,
   );
 }
 
