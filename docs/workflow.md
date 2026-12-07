@@ -189,9 +189,13 @@ So, without being asked:
    the touched packs' vitest + `lint:family` green. Say in the same
    message what verification is still running and that it does not
    block review.
-2. **Then the blocking drive (once) + the full suite**, alongside the
-   review. A drive failure is a fix commit on the MR, not a reason the
-   MR was not open.
+2. **Then the blocking drive (once)**, alongside the review. A drive
+   failure is a fix commit on the MR, not a reason the MR was not open.
+   ⭐ **No full suite here** (owner, 2026-12-06): code-complete already
+   ran `test:near`, the touched packs and `lint:family`, so a suite
+   before review mostly re-checks what the sweep re-checks anyway. The
+   suite runs once, at the sweep. The browser walk also runs once, at
+   the sweep, on the code that will land.
 3. ⚠⚠ **Anything the user waits on must justify itself in the message
    that makes them wait**: what it is, why their next step cannot start
    without it, and how long. If you cannot write that sentence, they
@@ -289,14 +293,15 @@ creation are never gated on the user; only the merge is.
 
 **Skill.** `/build <plan-path>` — orients the worktree, runs the wave
 loop, keeps the plan current as each wave lands, opens the MR READY at
-code-complete and reports the number, then runs the suite once and
-drives the feature once, alongside review (never per round). It exists so
+code-complete and reports the number (to the owner and the orchestrator),
+then drives the feature once, alongside review (never per round). The
+full suite and the walk run once, at the sweep. It exists so
 the completion contract is something the agent *holds* rather than
 something the user retypes every cycle.
 
-⚠ **Run the full suite once per build, not three or four times.** Use
-`pnpm test:near` for the mid-build loop and `pnpm test` before opening
-the MR. See [testing.md § How often to run it](./testing.md) for the
+⚠ **Run the full suite once per build, at the sweep.** Use
+`pnpm test:near`, the touched packs and the lint family for the mid-build
+loop and at code-complete. See [testing.md § How often to run it](./testing.md) for the
 table, and for why this is not "checking less".
 
 ### 4. MR review iteration
@@ -344,12 +349,23 @@ re-running tests that waited hours on the game clock:
    gets done after the merge on its own timetable with its own bugfixing
    workflow. so we don't wait on that shit anymore anywhere"*). Span
    steps are the soak lane's. The blocking drive, which holds no
-   clock-hungry step, runs exactly **twice** in a cycle: once at
-   code-complete alongside review, and once at the sweep (Phase 5)
-   after the last review change. ⛔ **Never per review round** — *"I
-   definitely don't want to redrive every review round."*
-3. **The full suite runs only at the sweep** (and at code-complete, as
-   above) — never between review rounds, however large a change.
+   clock-hungry step, runs **once** at code-complete alongside review.
+   At the sweep (Phase 5) it is re-driven only if a review change
+   touched what it exercises, judged the way `/merge` § 1b judges a
+   stale drive record (name the files; untouched means no re-drive).
+   ⛔ **Never per review round** — *"I definitely don't want to redrive
+   every review round."*
+3. **The full suite runs only at the sweep**, once, never at
+   code-complete and never between review rounds, however large a
+   change.
+3a. ⭐ **Another feature's drive is re-run only when the diff touches
+   what it exercises** (its verbs, the subsystems its steps read, the
+   harness). Name the overlap; no overlap means no re-run.
+3b. ⭐ **Every heavy run says what it could catch** (owner, 2026-12-06:
+   *"are we verifying things we actually think might be broken or are we
+   just going through motions"*). The orchestrator records which runs
+   caught something real, and a run that never catches anything is
+   pruned.
 4. **Checks are scoped to what the change could break.** tsc, a gate, a
    test file, one pack's suite — chosen per change by whoever made it. A
    guaranteed pass is minutes the owner sits waiting; a skipped check

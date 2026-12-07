@@ -51,8 +51,24 @@
 
 import { execFileSync } from "child_process";
 import { readlinkSync, readFileSync } from "fs";
+import { dirname, resolve, sep } from "path";
+import { fileURLToPath } from "url";
 
 const REPO_MARKER = "saxonberg";
+/**
+ * THIS checkout's root. A stray supervisor is reaped only when it runs here.
+ * ⚠ (orchestrator, 2026-12-06) The stray sweep used `isOurs`, which means
+ * "inside ANY Saxonberg checkout". So every wire world boot (which runs
+ * `dev-preflight <its own port> server`) killed every other worktree's dev
+ * server, `tsx watch src/preload.js`, mid-boot and on any port. build-3's
+ * walk server died twice in 40 minutes while build-4 booted worlds back to
+ * back. Port holders still use `isOurs`: a port is one shared resource.
+ */
+const CHECKOUT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+function inThisCheckout(pid) {
+  const cwd = cwdOf(pid);
+  return cwd === CHECKOUT_ROOT || cwd.startsWith(CHECKOUT_ROOT + sep);
+}
 // ⚠ A caller restarting a world it means to read back (a wire drive's
 // restart) passes a longer grace: SIGKILL after two seconds skips the
 // shutdown capture, and every unsaved host is lost (the sugar drive's
@@ -158,7 +174,7 @@ function strayDevSupervisors() {
       /tsx[/\\]dist[/\\]cli\.mjs watch/.test(args) ||
       /vite[/\\]bin[/\\]vite\.js/.test(args) ||
       /tsx watch src[/\\]preload\.js/.test(args);
-    if (isSupervisor && isOurs(Number(pid))) pids.push(Number(pid));
+    if (isSupervisor && inThisCheckout(Number(pid))) pids.push(Number(pid));
   }
   return pids;
 }
