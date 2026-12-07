@@ -1,0 +1,6 @@
+# The crawl's door line (broadcast D6) — it closes every pass. The
+# requirements' transcript.
+facts:
+  place: text
+says: "panterasbox.com — sign in and you arrive in {{ place }}"
+topic: system

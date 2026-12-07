@@ -789,6 +789,26 @@ shapes:
   the contents order like anything else, so it has an index (the
   `wornOwned` side-channel the estate needed retired with it, 2026-11-24).
 
+⭐ **Owned children that are not hosts nest their fields in their owner's
+slice** — two layers do it, both reading a child's persistent fields through
+the capture seam's `CaptureContext.runtimeFields(item)` (implemented in
+`PersistableLogic`; it was `Adornable`'s module-private helper until
+broadcast W7b, D54):
+
+- **fixtures** (`FixturesSlice`, `AdornableMixin.captureSlice`) — a place's
+  fixtures' runtime fields by slot, plus the `hung` goods.
+- **apps** (`AppsSlice`, `AetherHostMixin.captureSlice`, broadcast W7, D46) —
+  `{ fields: { installedApps }, apps: { <app row path>: fields } }`: each
+  hosted app's persistent fields beside the installed list, an app with no
+  persistent field omitted and the map absent when none has any. Owning a
+  `captureSlice` means owning the layer's own `fields`, so the mixin writes
+  `installedApps` itself; the field pass applies it (re-hosting the apps
+  through the awaited `setInstalledApps`) BEFORE `hydrateSlice` hands each
+  app its fields back — the order the spine already runs. An entry for an app
+  no longer installed is skipped with a warning. The first stateful app is
+  Rodney, which keeps the whole stream ([livestream.md](./livestream.md),
+  [exchange.md](./exchange.md) § Persistence).
+
 The recursion seam (`CaptureContext`) lets a mixin's `captureSlice` descend
 into item state without importing `PersistableLogic` (breaking the lib →
 obj/api cycle). Container/Slotted **restore** is centralized in

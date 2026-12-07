@@ -26,7 +26,7 @@ beforeEach(() => {
   TemplateApi.appStore().forget();
   docs = [
     listing('/platform/apps/messages', '/platform/idea/app/messages'),
-    listing('/platform/apps/broadcast', '/platform/idea/app/broadcast'),
+    listing('/platform/apps/rodney', '/platform/idea/app/rodney'),
     listing('/trade/games/apps/chess', '/trade/games/idea/chess-app'),
   ];
   vi.spyOn(DocumentApi, 'listOfKind').mockImplementation((async (kind: string) =>
@@ -42,12 +42,12 @@ afterEach(() => {
 
 describe('the app store', () => {
   it('lists what the packs published, in key order', async () => {
-    expect((await TemplateApi.appStore().published()).map((a) => a.key)).toEqual(['broadcast', 'chess', 'messages']);
+    expect((await TemplateApi.appStore().published()).map((a) => a.key)).toEqual(['chess', 'messages', 'rodney']);
   });
 
   it('looks a key up by its word, and names the App row to install', async () => {
-    expect(await TemplateApi.appStore().lookup('Broadcast')).toEqual({
-      found: { key: 'broadcast', path: '/platform/idea/app/broadcast', price: 0, license: 'free', termDays: 0, publisher: '' },
+    expect(await TemplateApi.appStore().lookup('Rodney')).toEqual({
+      found: { key: 'rodney', path: '/platform/idea/app/rodney', price: 0, license: 'free', termDays: 0, publisher: '' },
     });
     expect(await TemplateApi.appStore().lookup('wallet')).toEqual({ missing: true });
   });

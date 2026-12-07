@@ -1,0 +1,7 @@
+# The crawl's court line (broadcast D6): a case whose advisory jury is
+# open. The requirements' transcript.
+facts:
+  case: number
+  poll: number
+says: "Court day: case {{ case }} is open — the jury votes inside (poll {{ poll }})"
+topic: system

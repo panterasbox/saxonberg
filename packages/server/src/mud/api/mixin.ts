@@ -83,6 +83,7 @@ import type { AroundDeleteHook } from '../lib/persistence/AroundDeleteHook';
 import type { HasInteractive } from '../lib/connection/HasInteractive';
 import type { ClientState } from '../lib/connection/ClientState';
 import type { BroadcastHost } from '../lib/livestream/Broadcast';
+import type { RecordingHost } from '../lib/livestream/BroadcastRecord';
 import type { SaxonbergClient } from '../lib/connection/SaxonbergClient';
 import type { Environment } from '../lib/shell/Environment';
 import type { Alias } from '../lib/shell/Alias';
@@ -1411,14 +1412,23 @@ export class MixinApi {
   }
 
   /**
-   * Narrows to *this body carries a stream* (broadcast-ready D1, D17).
-   * ⚠ Composition, not permission — every Avatar is a broadcast host;
-   * the verb comes from an instrument (stream arrival D17), and whether
+   * Narrows to *this app carries a stream* (broadcast-ready D1; broadcast
+   * W7): an installed Rodney (`RodneyApp`), never a body — find a person's
+   * on their own `getHostedApps()`. ⚠ Composition, not permission: whether
    * one may RUN `rodney` is the program it runs and that program's pen
    * (`requiresProgram`, D12).
    */
   public static isBroadcastHost(obj: Stuff): obj is Stuff & BroadcastHost {
     return this.hasMixin(obj, Mixins.Broadcast);
+  }
+
+  /**
+   * Narrows to *this app keeps a broadcast's record* (broadcast D1) — the
+   * log of chapters, marks, cuts and signals. Composed on `RodneyApp`,
+   * wherever `BroadcastMixin` is.
+   */
+  public static isBroadcastRecorder(obj: Stuff): obj is Stuff & RecordingHost {
+    return this.hasMixin(obj, Mixins.BroadcastRecord);
   }
 
   /**

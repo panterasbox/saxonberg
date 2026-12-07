@@ -25,6 +25,7 @@ import styled from "styled-components";
 import { tokens } from "../ui";
 import { useStore } from "../../store";
 import { SERVER_URL } from "../../config";
+import { TWITCH_SCOPE_READ_FOLLOWERS } from "@saxonberg/types";
 import { PromptFormatBar } from "../PromptFormatBar";
 
 const Card = styled.aside`
@@ -75,6 +76,13 @@ const SectionTitle = styled.h3`
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: ${tokens.color.fgMuted};
+`;
+
+/** The three platform links, one to a line. */
+const LinkList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${tokens.space.xs};
 `;
 
 const Placeholder = styled.div`
@@ -192,7 +200,8 @@ export function SettingsPanel({
   const [settingKey, setSettingKey] = useState("");
   const [settingValue, setSettingValue] = useState("");
   // A streamer is whoever the server has handed the stream controls'
-  // state (`rodney` ran this session); nobody else needs the link.
+  // state (`rodney` ran this session) — whose Link Twitch asks for the
+  // follower read too.
   const isStreamer = useStore((st) => st.clientState["stream.state"] != null);
   const [varName, setVarName] = useState("");
   const [varValue, setVarValue] = useState("");
@@ -255,20 +264,37 @@ export function SettingsPanel({
         UI returns when there is something for it to drive.
       */}
       {/*
-        ⭐ The streamer's YouTube (broadcast-ready D12): a `youtube.readonly`
-        step-up on the Google login you already have, so the stream overlay
-        finds your own live broadcast without spending the day's search
-        quota. A plain link — the server owns the OAuth round trip — shown
-        to streamers only (whoever has the stream controls' state).
+        ⭐ The three links (broadcast D10), shown to EVERY account: link
+        a platform account and the realm knows your name when you support a
+        show there — a full alert naming your character instead of the
+        basic one. Link YouTube is also the streamer's `youtube.readonly`
+        step-up (broadcast-ready D12: the overlay finds your own live
+        broadcast without the search quota). For a streamer — whoever holds
+        the stream controls' state — Link Twitch also asks Twitch for the
+        follower read, so the crawl can tell a new follow. Plain links: the
+        server owns every OAuth round trip.
       */}
-      {isStreamer ? (
-        <Section>
-          <SectionTitle>Streaming</SectionTitle>
+      <Section>
+        <SectionTitle>Streaming</SectionTitle>
+        <LinkList>
           <a href={`${SERVER_URL}/auth/google/youtube`} data-testid="link-youtube">
-            Link YouTube — let the overlay find your live broadcast
+            Link YouTube
           </a>
-        </Section>
-      ) : null}
+          <a
+            href={
+              isStreamer
+                ? `${SERVER_URL}/auth/twitch/link?scope=${TWITCH_SCOPE_READ_FOLLOWERS}`
+                : `${SERVER_URL}/auth/twitch/link`
+            }
+            data-testid="link-twitch"
+          >
+            Link Twitch
+          </a>
+          <a href={`${SERVER_URL}/auth/kick/link`} data-testid="link-kick">
+            Link Kick
+          </a>
+        </LinkList>
+      </Section>
 
       <Section>
         <SectionTitle>Notifications</SectionTitle>

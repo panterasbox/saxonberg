@@ -576,6 +576,22 @@ export class DocumentApi {
   }
 
   /**
+   * ⚠⚠ Write a stream record (broadcast D1, D7) — a streamer's broadcast
+   * log at `/home/<playerId>/broadcast-log`, or a first-ever arrival at
+   * `/platform/stream-arrivals/<sha256>`. An ownership bypass, narrow by
+   * construction: gated to `StreamLogic`, the kind pinned to the two, the
+   * path pinned to the kind's own shape and key. Find-or-creates.
+   */
+  @CallSecurity(STREAM_TOKEN_TRANSPORT_CALLERS)
+  static saveStreamRecord(
+    kind: 'broadcast-log' | 'stream-arrival',
+    key: string,
+    data: Record<string, unknown>,
+  ): Promise<void> {
+    return logic().saveStreamRecord(kind, key, data);
+  }
+
+  /**
    * ⚠⚠ File `path`'s readers setting at `/platform/readers<path>`, kind
    * `readers` (privacy-holes D2) — an ownership bypass, narrow by
    * construction: gated to the access registry (which decides who may set),
@@ -596,7 +612,7 @@ export class DocumentApi {
     return logic().deleteReaders(path);
   }
 
-  /** Revoke a stream token by its hash — the same gate. */
+  /** Revoke a stream token by its hash — the stream-token gate. */
   @CallSecurity(STREAM_TOKEN_TRANSPORT_CALLERS)
   static deleteStreamToken(hash: string): Promise<boolean> {
     return logic().deleteStreamToken(hash);

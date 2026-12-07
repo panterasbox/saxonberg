@@ -15,6 +15,18 @@
 const KICK_TOKEN_URL = 'https://id.kick.com/oauth/token';
 const KICK_API_BASE = 'https://api.kick.com/public/v1';
 
+/**
+ * The webhook events one tuned channel asks for: its chat, and the support
+ * events (broadcast D10). Each is version 1.
+ */
+export const KICK_EVENTS = [
+  'chat.message.sent',
+  'channel.followed',
+  'channel.subscription.new',
+  'channel.subscription.renewal',
+  'channel.subscription.gifts',
+] as const;
+
 /** The injectable HTTP transport (tests capture requests through it). */
 export interface KickTransport {
   fetch: typeof fetch;
@@ -27,10 +39,10 @@ function realTransport(): KickTransport {
 export class KickClient {
   private static instance: KickClient;
 
-  private readonly transport: KickTransport;
-  private readonly clientId: string;
-  private readonly clientSecret: string;
-  private readonly webhookUrl: string;
+  private transport: KickTransport;
+  private clientId: string;
+  private clientSecret: string;
+  private webhookUrl: string;
 
   private token: { value: string; expiresAt: number } | null = null;
   /** slug → { broadcasterId, canonical slug } with a TTL (see resolveSlug). */
@@ -54,6 +66,25 @@ export class KickClient {
   /** Test-only factory over an injected transport. */
   public static forTest(transport: KickTransport): KickClient {
     return new KickClient({ transport });
+  }
+
+  /**
+   * ⭐ TEST WORLD ONLY (broadcast W5): swap the SINGLETON's transport for a
+   * staged Kick and give it staged app credentials, so the running world's
+   * real reader resolves, subscribes and receives through a fake the
+   * harness drives (`/auth/test-platform`). Refuses outside
+   * `AUTH_MODE=test` — the singleton is the production client.
+   */
+  public setTransportForTest(transport: KickTransport): void {
+    if (process.env.AUTH_MODE !== 'test') {
+      throw new Error('KickClient.setTransportForTest: test worlds only');
+    }
+    this.transport = transport;
+    this.clientId = 'e2e-kick-client';
+    this.clientSecret = 'e2e-kick-secret';
+    this.webhookUrl = 'http://e2e.invalid/webhooks/kick';
+    this.token = null;
+    this.slugCache.clear();
   }
 
   /**
@@ -156,14 +187,18 @@ export class KickClient {
   }
 
   /**
-   * Create a `chat.message.sent` webhook subscription for one broadcaster
-   * (app token, explicit `broadcaster_user_id`). Returns the subscription
-   * id (the DELETE key). Throws on failure — the reader catches + logs
-   * (the `TwitchRelayReader.doSubscribe` precedent).
+   * Create one broadcaster's webhook subscriptions (app token, explicit
+   * `broadcaster_user_id`): the chat line, and the support events —
+   * a follow, a new sub, a renewal, gifted subs (broadcast D10; the names
+   * verified against docs.kick.com/events/event-types on 2026-12-05;
+   * Kick's gifted currency, `kicks.gifted`, is build 0b's and is not
+   * asked for). Returns every subscription id Kick created (the DELETE
+   * keys). Throws on failure, or when Kick created none — the reader
+   * catches + logs (the `TwitchRelayReader.doSubscribe` precedent).
    */
-  public async createChatSubscription(
+  public async createSubscriptions(
     broadcasterId: string
-  ): Promise<{ id: string }> {
+  ): Promise<{ ids: string[] }> {
     const token = await this.appToken();
     if (!token) throw new Error('KickClient: no app token');
     const res = await this.transport.fetch(
@@ -176,7 +211,7 @@ export class KickClient {
         },
         body: JSON.stringify({
           broadcaster_user_id: Number(broadcasterId),
-          events: [{ name: 'chat.message.sent', version: 1 }],
+          events: KICK_EVENTS.map((name) => ({ name, version: 1 })),
           method: 'webhook',
         }),
       }
@@ -187,12 +222,15 @@ export class KickClient {
     const json = (await res.json()) as {
       data?: Array<Record<string, unknown>>;
     };
-    const row = json.data?.[0];
-    const id = row?.subscription_id ?? row?.id;
-    if (typeof id !== 'string' && typeof id !== 'number') {
+    const ids: string[] = [];
+    for (const row of json.data ?? []) {
+      const id = row.subscription_id ?? row.id;
+      if (typeof id === 'string' || typeof id === 'number') ids.push(String(id));
+    }
+    if (ids.length === 0) {
       throw new Error('KickClient: subscription create returned no id');
     }
-    return { id: String(id) };
+    return { ids };
   }
 
   /**

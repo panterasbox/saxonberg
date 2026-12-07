@@ -78,8 +78,8 @@ totally okay with it."*
 | **Thursday night** | the agent | **The week digest:** merged MRs, slates, design conversations, Reddit and media notes → 2–3 candidates per segment |
 | **Friday** (the owner works from home) | together, ~1 hour | **The booking meeting:** the owner picks one item per segment |
 | **Friday after** | the agent | **The assets** (below), and the rundown page `docs/shows/YYYY-MM-DD.md` |
-| **Saturday** | the owner | **The show.** One chapter button per segment |
-| **After the show** | the agent | **Post:** YouTube chapter timestamps, a Descript cut list, clip titles, descriptions and thumbnail text, Shorts candidates, notes back into the docs |
+| **Saturday** | the owner | **The show.** `rodney next` per segment (a chapter in the broadcast log); `rodney mark` on a moment worth a clip, `rodney cut` on anything that must come out of the VOD |
+| **After the show** | the agent | **Post** (`/showpost`): `tools/clips` cuts every mark from the OBS recording and writes the VOD with the cuts removed and its chapters; the ranked cut list (human marks first, then signals), clip titles, descriptions and thumbnail text, Shorts candidates, `upload.json`, then `tools/clips --upload` (private drafts); notes back into the docs |
 | **After that** | the owner | **The edit** in Descript |
 
 `/showprep` runs Thursday night through Friday; `/showpost` runs after the show.
@@ -96,15 +96,27 @@ totally okay with it."*
 - the **lower-third text** and the **chapter titles**, preloaded so the chapter button
   advances to the next segment.
 
+## The broadcast log and the clips **[SHIPPED — the broadcast build]**
+
+- **The log:** `rodney next` records a chapter named for the item it moves to; `rodney mark
+  [label]` marks a clippable moment (60 s before the press to 15 s after); `rodney cut [label]`
+  marks something to remove from the VOD; the game adds **signals** on its own (a chat burst, a
+  spike of in-game reactions). Each entry carries its stream time and its OBS recording time
+  (Rodney reports OBS — `VITE_OBS_WS_URL`). `rodney log` reads it on air, `rodney log --last`
+  after. Stream Deck buttons run them through pblive with the control token.
+- **`tools/clips`** (the owner's machine; `packages/rodney/docs/obs-setup.md`): fetches the log,
+  cuts each mark from the local recording as a horizontal clip and a 9:16 Short candidate, and
+  writes `vod.mp4` with every cut removed and `chapters.txt` on the cut timeline. A mark whose
+  window overlaps a cut gets no clip. `--upload` sends the VOD (chapters in its description) and
+  the clips to YouTube as private drafts; the uncut recording never leaves the machine.
+- **The cut list** `/showpost` writes ranks human marks first, then signals.
+
 ## Tooling owed **[LEAN — builds, not yet slated]**
 
-- **The chapter command:** one act records the timestamp, updates the lower third, drops a
-  Twitch stream marker, and appends to the chapter log, which becomes the YouTube chapters
-  and the cut list. A Stream Deck button through pblive.
 - **The whiteboard:** a browser source (served by Rodney) that renders whatever the agent
   writes to it, so diagrams draw live on stream.
 - **Local recording with separate tracks** (screen and camera; OBS's Source Record plugin),
   so reframing for vertical Shorts is easy.
 - **Editing:** Descript stays the editor. An auto-clipper (Opus Clip, Vizard, Eklipse) is a
-  second opinion for Shorts; the chapter log drives the cuts. Check the tools' current state
+  second opinion for Shorts; the broadcast log drives the cuts. Check the tools' current state
   before adopting one; the market moves fast.

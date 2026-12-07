@@ -36,10 +36,10 @@ function makeMockClient(over?: Partial<{
     resolveSlug:
       over?.resolveSlug ??
       (async () => ({ broadcasterId: '123', slug: 'xqc' })),
-    createChatSubscription: async (broadcasterId: string) => {
+    createSubscriptions: async (broadcasterId: string) => {
       if (over?.createFails) throw new Error('create failed');
       created.push(broadcasterId);
-      return { id: `sub-${++counter}` };
+      return { ids: [`sub-${++counter}`] };
     },
     deleteSubscriptions: async (ids: string[]) => {
       deleted.push(ids);
@@ -143,5 +143,50 @@ describe('KickRelayReader', () => {
     reader.handleInbound(chatEvent({ content: '' }));
     reader.handleInbound(chatEvent({ broadcaster: {} }));
     expect(dispatch).not.toHaveBeenCalled();
+  });
+  describe('⭐ support events (broadcast D10)', () => {
+    const settle = () => new Promise((r) => setTimeout(r, 0));
+    const broadcaster = { user_id: 123, channel_slug: 'bobalu' };
+
+    it('a follow, a new sub, a renewal and gifted subs normalize to the support intake', async () => {
+      const support = vi.spyOn(StreamApi, 'dispatchSupport').mockResolvedValue(undefined);
+      const reader = KickRelayReader.forTest(makeMockClient().client);
+      reader.handleWebhook('channel.followed', { broadcaster, follower: { user_id: 7, username: 'heron', is_anonymous: false } });
+      reader.handleWebhook('channel.subscription.new', { broadcaster, subscriber: { user_id: 8, username: 'plover' }, duration: 1 });
+      reader.handleWebhook('channel.subscription.renewal', { broadcaster, subscriber: { user_id: 8, username: 'plover' }, duration: 6 });
+      reader.handleWebhook('channel.subscription.gifts', {
+        broadcaster,
+        gifter: { user_id: 9, username: 'egret', is_anonymous: false },
+        giftees: [{ user_id: 1 }, { user_id: 2 }, { user_id: 3 }],
+      });
+      await settle();
+      expect(support.mock.calls.map((c) => c[1])).toEqual([
+        { channelKey: '123', kind: 'follow', supporterId: '7', supporterDisplay: 'heron' },
+        { channelKey: '123', kind: 'sub', supporterId: '8', supporterDisplay: 'plover' },
+        { channelKey: '123', kind: 'sub', supporterId: '8', supporterDisplay: 'plover', months: 6 },
+        { channelKey: '123', kind: 'gift', supporterId: '9', supporterDisplay: 'egret', count: 3 },
+      ]);
+      expect(support.mock.calls.every((c) => c[0] === 'kick')).toBe(true);
+      expect(dispatch).not.toHaveBeenCalled();
+    });
+
+    it('a chat line still goes to the chat intake; an unknown type or a payload with no channel drops', async () => {
+      const support = vi.spyOn(StreamApi, 'dispatchSupport').mockResolvedValue(undefined);
+      const reader = KickRelayReader.forTest(makeMockClient().client);
+      reader.handleWebhook('chat.message.sent', chatEvent());
+      reader.handleWebhook('kicks.gifted', { broadcaster, sender: { user_id: 1 } });
+      reader.handleWebhook('channel.followed', { follower: { user_id: 7, username: 'heron' } });
+      await settle();
+      expect(dispatch).toHaveBeenCalledTimes(1);
+      expect(support).not.toHaveBeenCalled();
+    });
+
+    it('an anonymous gifter reaches the intake with no one to name (the logic drops it)', async () => {
+      const support = vi.spyOn(StreamApi, 'dispatchSupport').mockResolvedValue(undefined);
+      const reader = KickRelayReader.forTest(makeMockClient().client);
+      reader.handleWebhook('channel.subscription.gifts', { broadcaster, gifter: null, giftees: [{ user_id: 1 }] });
+      await settle();
+      expect(support.mock.calls[0]?.[1]).toEqual({ channelKey: '123', kind: 'gift', supporterId: '', supporterDisplay: '', count: 1 });
+    });
   });
 });

@@ -1,0 +1,647 @@
+#!/usr/bin/env python3
+"""Cut the night's clips from the OBS recording, and upload them as drafts.
+
+The owner's after-show tool (broadcast D11), run by `/showpost`:
+
+    tools/clips [--recording <file>]   # cut every mark; write the cut VOD
+    tools/clips --upload               # upload the VOD and the clips, private
+
+It fetches the streamer's broadcast log from the game (`GET /api/stream/log`
+with the Stream Deck's control token), finds the night's OBS recording (the
+newest video in OBS_RECORDINGS_DIR whose span covers the log's first and last
+recording time, or the file named), and writes
+`<OBS_RECORDINGS_DIR>/<date>-clips/`:
+
+    log.json          the log as fetched
+    NN-<label>.mp4    each mark's window, horizontal (re-encoded, exact)
+    NN-<label>.short.mp4   the same window cropped to 9:16 — a Short candidate
+    edit-list.json    the cuts, what was removed, every mark (clipped or
+                      skipped, and why), the chapters on both timelines
+    vod.mp4           the recording with EVERY CUT REMOVED
+    chapters.txt      the chapters on the cut timeline, YouTube's format
+
+⭐ **A cut never leaves this machine.** The VOD is cut by stream copy at
+keyframes, each cut widened OUTWARD to the keyframes around it, so nothing
+inside a cut survives; a mark whose window overlaps a cut gets no clip (it is
+listed in edit-list.json as skipped). `--upload` sends vod.mp4 and the clips
+and nothing else — the uncut recording is never uploaded.
+
+**Ranking.** Marks are numbered human marks first (in the order pressed),
+then signals — the order `/showpost`'s cut list keeps.
+
+**Times.** An entry's `rec` is ms into the recording. A mark with no `rec` has
+no clip (the surface: *the clip will have to come from the stream's own VOD*).
+A cut or chapter with no `rec` is placed by the clock — its instant less the
+recording's start, read off the entries that have one — because a removal
+that is not applied is not one, and a chapter list must be complete. A chapter
+inside a cut moves to the cut's start; each later time shifts by what was
+removed; the first chapter is 0:00 (YouTube's rule).
+
+**Config.** `~/.config/saxonberg/clips.env`, KEY=VALUE lines:
+
+    SAXONBERG_URL            the game, e.g. https://mud.panterasbox.com
+    SAXONBERG_CONTROL_TOKEN  `rodney token --control` in the game
+    OBS_RECORDINGS_DIR       where OBS writes its recordings
+    YT_CLIENT_ID             a Google "Desktop app" OAuth client (--upload)
+    YT_CLIENT_SECRET         its secret (--upload)
+    YT_API_BASE              optional: a stand-in for Google's endpoints (tests)
+
+The first `--upload` asks Google, once, for `youtube.upload` alone (a loopback
+consent in the browser) and keeps the refresh token in
+`~/.config/saxonberg/youtube-upload.json` (mode 600). `/showpost` writes
+`upload.json` (titles, descriptions) into the clips folder before `--upload`:
+
+    {"vod": {"title": "…", "description": "…"},
+     "clips": {"01-the-kiln-cracks.mp4": {"title": "…", "description": "…"}}}
+
+A short with no entry of its own takes its clip's. The VOD's description ends
+with chapters.txt. Every upload is `privacyStatus: private`; nothing publishes.
+
+Python 3 stdlib + ffmpeg/ffprobe. Setup: packages/rodney/docs/obs-setup.md.
+"""
+
+import argparse
+import base64
+import datetime
+import hashlib
+import http.client
+import http.server
+import json
+import os
+import re
+import secrets
+import shutil
+import statistics
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import webbrowser
+from pathlib import Path
+
+CONFIG_DIR = Path.home() / ".config" / "saxonberg"
+ENV_FILE = CONFIG_DIR / "clips.env"
+GRANT_FILE = CONFIG_DIR / "youtube-upload.json"
+ALWAYS = ("SAXONBERG_URL", "SAXONBERG_CONTROL_TOKEN", "OBS_RECORDINGS_DIR")
+FOR_UPLOAD = ("YT_CLIENT_ID", "YT_CLIENT_SECRET")
+VIDEO_EXT = {".mp4", ".mkv", ".mov", ".flv", ".ts", ".m4v"}
+UPLOAD_SCOPE = "https://www.googleapis.com/auth/youtube.upload"
+# How far a file's wall-clock span may miss the log's instants and still be
+# the night's recording (OBS's mtime is when it last wrote, give or take).
+SPAN_SLACK_S = 10.0
+
+
+class Refusal(Exception):
+    """A reason to stop, worded for the owner."""
+
+
+# ── config and the log ─────────────────────────────────────────────────────
+
+
+def read_env(upload: bool) -> dict:
+    if not ENV_FILE.is_file():
+        raise Refusal(f"no {ENV_FILE} — see packages/rodney/docs/obs-setup.md")
+    env = {}
+    for raw in ENV_FILE.read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        env[key.strip()] = value.strip().strip('"').strip("'")
+    for key in ALWAYS + (FOR_UPLOAD if upload else ()):
+        if not env.get(key):
+            raise Refusal(f"{ENV_FILE} has no {key}")
+    return env
+
+
+def fetch_log(env: dict) -> dict:
+    url = env["SAXONBERG_URL"].rstrip("/") + "/api/stream/log"
+    req = urllib.request.Request(
+        url, headers={"Authorization": f"Bearer {env['SAXONBERG_CONTROL_TOKEN']}"}
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            return json.loads(res.read())
+    except urllib.error.HTTPError as err:
+        if err.code == 401:
+            raise Refusal("the game refused the control token (`rodney token --control` issues one)")
+        if err.code == 404:
+            raise Refusal("you haven't broadcast yet — there's no log")
+        raise Refusal(f"the game answered {err.code} for the log")
+    except urllib.error.URLError as err:
+        raise Refusal(f"the game could not be reached at {url}: {err.reason}")
+
+
+# ── ffmpeg ─────────────────────────────────────────────────────────────────
+
+
+def need_tools() -> None:
+    for tool in ("ffmpeg", "ffprobe"):
+        if shutil.which(tool) is None:
+            raise Refusal(f"{tool} is not on PATH")
+
+
+def run(args: list) -> str:
+    proc = subprocess.run(args, capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise Refusal(f"{args[0]} failed: {proc.stderr.strip()[-400:]}")
+    return proc.stdout
+
+
+def duration_of(path: Path) -> float:
+    out = run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", str(path)])
+    try:
+        return float(json.loads(out)["format"]["duration"])
+    except (KeyError, ValueError, TypeError):
+        raise Refusal(f"{path.name} has no duration ffprobe can read")
+
+
+def keyframes_of(path: Path) -> list:
+    """The video's keyframe times, in seconds (read off packets — no decode)."""
+    out = run([
+        "ffprobe", "-v", "error", "-select_streams", "v:0",
+        "-show_entries", "packet=pts_time,flags", "-of", "csv=p=0", str(path),
+    ])
+    keys = set()
+    for line in out.splitlines():
+        parts = line.split(",")
+        if len(parts) >= 2 and "K" in parts[1]:
+            try:
+                keys.add(float(parts[0]))
+            except ValueError:
+                pass
+    if not keys:
+        raise Refusal(f"{path.name} has no keyframes ffprobe can read")
+    return sorted(keys)
+
+
+def has_audio(path: Path) -> bool:
+    out = run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", str(path)])
+    return out.strip() != ""
+
+
+# ── the arithmetic ─────────────────────────────────────────────────────────
+
+
+def recording_start_ms(entries: list):
+    """The recording's start instant, read off the entries that have a `rec`."""
+    starts = [e["at"] - e["rec"] for e in entries if e.get("rec") is not None]
+    return statistics.median(starts) if starts else None
+
+
+def find_recording(folder: Path, entries: list) -> Path:
+    timed = [e for e in entries if e.get("rec") is not None]
+    if not timed:
+        raise Refusal("the log has no recording times — name the file with --recording")
+    first_at = min(e["at"] for e in timed) / 1000
+    last_at = max(e["at"] for e in timed) / 1000
+    last_rec = max(e["rec"] for e in timed) / 1000
+    if not folder.is_dir():
+        raise Refusal(f"OBS_RECORDINGS_DIR {folder} is not a folder")
+    videos = sorted(
+        (p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in VIDEO_EXT),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+    for video in videos:
+        end = video.stat().st_mtime
+        dur = duration_of(video)
+        start = end - dur
+        if start - SPAN_SLACK_S <= first_at and last_at <= end + SPAN_SLACK_S and dur >= last_rec:
+            return video
+    raise Refusal(f"no recording in {folder} covers the log — name one with --recording")
+
+
+def widen(span: tuple, keys: list, dur: float) -> tuple:
+    """A cut widened outward: back to the keyframe at or before its start,
+    on to the keyframe at or after its end (or the end of the file)."""
+    a, b = span
+    before = [k for k in keys if k <= a]
+    after = [k for k in keys if k >= b]
+    return (before[-1] if before else 0.0, after[0] if after else dur)
+
+
+def merge(spans: list) -> list:
+    out = []
+    for a, b in sorted(spans):
+        if out and a <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        else:
+            out.append((a, b))
+    return out
+
+
+def on_vod(t: float, removed: list) -> float:
+    """A recording time on the cut timeline: inside a cut → the cut's start."""
+    shift = 0.0
+    for a, b in removed:
+        if t >= b:
+            shift += b - a
+        elif t > a:
+            return a - shift
+        else:
+            break
+    return t - shift
+
+
+def clock(t: float) -> str:
+    s = int(t)
+    h, rest = divmod(s, 3600)
+    m, sec = divmod(rest, 60)
+    return f"{h}:{m:02d}:{sec:02d}" if h else f"{m}:{sec:02d}"
+
+
+def slug(entry: dict) -> str:
+    if entry["kind"] == "signal":
+        return "signal-" + ((entry.get("signal") or {}).get("source") or "signal")
+    label = entry.get("label") or "mark"
+    s = re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")[:40].strip("-")
+    return s or "mark"
+
+
+def r3(x: float) -> float:
+    return round(x, 3)
+
+
+# ── cutting ────────────────────────────────────────────────────────────────
+
+
+def encode(rec: Path, start: float, length: float, out: Path, short: bool, audio: bool) -> None:
+    args = ["ffmpeg", "-y", "-v", "error", "-ss", f"{start:.3f}", "-i", str(rec), "-t", f"{length:.3f}", "-map", "0:v:0"]
+    if audio:
+        args += ["-map", "0:a:0", "-c:a", "aac", "-b:a", "160k"]
+    if short:
+        args += ["-vf", "crop=trunc(ih*9/16/2)*2:ih"]
+    args += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)]
+    run(args)
+
+
+def write_vod(rec: Path, kept: list, out: Path, audio: bool) -> None:
+    maps = ["-map", "0:v:0"] + (["-map", "0:a:0"] if audio else [])
+    if kept == [(0.0, None)]:
+        run(["ffmpeg", "-y", "-v", "error", "-i", str(rec), *maps, "-c", "copy", "-movflags", "+faststart", str(out)])
+        return
+    with tempfile.NamedTemporaryFile("w", suffix=".ffconcat", delete=False) as f:
+        f.write("ffconcat version 1.0\n")
+        quoted = str(rec).replace("'", "'\\''")
+        for i, (a, b) in enumerate(kept):
+            f.write(f"file '{quoted}'\n")
+            if a > 0:
+                f.write(f"inpoint {a:.6f}\n")
+            if b is not None:
+                f.write(f"outpoint {b:.6f}\n")
+        listing = f.name
+    try:
+        run([
+            "ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", listing,
+            *maps, "-c", "copy", "-avoid_negative_ts", "make_zero", "-movflags", "+faststart", str(out),
+        ])
+    finally:
+        os.unlink(listing)
+
+
+def cut(env: dict, recording) -> None:
+    need_tools()
+    log = fetch_log(env)
+    entries = log.get("entries") or []
+    window = log.get("window") or {}
+    back = (window.get("backMs") or 0) / 1000
+    forward = (window.get("forwardMs") or 0) / 1000
+    folder = Path(os.path.expanduser(env["OBS_RECORDINGS_DIR"]))
+    if recording:
+        rec = Path(recording).expanduser().resolve()
+        if not rec.is_file():
+            raise Refusal(f"no recording at {rec}")
+    else:
+        rec = find_recording(folder, entries)
+    dur = duration_of(rec)
+    keys = keyframes_of(rec)
+    audio = has_audio(rec)
+    rec_start = recording_start_ms(entries)
+
+    def rec_of(entry: dict):
+        """Seconds into the recording, and how it was placed."""
+        if entry.get("rec") is not None:
+            return entry["rec"] / 1000, "recording"
+        if rec_start is None:
+            return None, None
+        return (entry["at"] - rec_start) / 1000, "clock"
+
+    date = datetime.datetime.fromtimestamp(log["startedAt"] / 1000).strftime("%Y-%m-%d")
+    out = folder / f"{date}-clips"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "log.json").write_text(json.dumps(log, indent=2) + "\n")
+    print(f"recording  {rec}")
+
+    # The cuts, widened to keyframes.
+    cuts = []
+    for e in entries:
+        if e["kind"] != "cut":
+            continue
+        t, placed = rec_of(e)
+        if t is None:
+            raise Refusal("a cut has no recording time and the log has none to place it by")
+        span = (max(0.0, t - back), min(dur, t + forward))
+        if span[1] <= 0 or span[0] >= dur:
+            # A cut is footage that must not leave this machine: one that
+            # lands outside the recording means the wrong recording (or a
+            # misplaced cut), and an edit list that kept it would publish
+            # what the owner asked to remove (D61).
+            name = e.get("label") or "unlabeled"
+            raise Refusal(
+                f"the cut \"{name}\" at {r3(t)}s does not land inside the recording ({r3(dur)}s long) — "
+                "is this the night's recording? (`--recording <file>` names another)"
+            )
+        wide = widen(span, keys, dur)
+        cuts.append({"label": e.get("label"), "at": e["at"], "from": r3(span[0]), "to": r3(span[1]), "placed": placed, "removed": {"from": r3(wide[0]), "to": r3(wide[1])}})
+    removed = merge([(c["removed"]["from"], c["removed"]["to"]) for c in cuts])
+    kept, cursor = [], 0.0
+    for a, b in removed:
+        if a > cursor:
+            kept.append((cursor, a))
+        cursor = max(cursor, b)
+    if cursor < dur:
+        kept.append((cursor, None))
+    if not kept:
+        raise Refusal("the cuts remove the whole recording")
+    gone = sum(b - a for a, b in removed)
+
+    # The marks: human marks first, then signals; each clipped or skipped.
+    ranked = [e for e in entries if e["kind"] == "mark"] + [e for e in entries if e["kind"] == "signal"]
+    marks = []
+    for n, e in enumerate(ranked, start=1):
+        row = {"n": n, "kind": e["kind"], "label": e.get("label"), "at": e["at"]}
+        if e.get("signal"):
+            row["signal"] = e["signal"]
+        if e.get("rec") is None:
+            row.update({"rec": None, "skipped": "no recording time"})
+            marks.append(row)
+            print(f"skip  {n:02d}-{slug(e)}  no recording time")
+            continue
+        t = e["rec"] / 1000
+        a, b = max(0.0, t - back), min(dur, t + forward)
+        row.update({"rec": r3(t), "from": r3(a), "to": r3(b)})
+        if b <= a:
+            row["skipped"] = "outside the recording"
+        elif any(a < rb and b > ra for ra, rb in removed):
+            row["skipped"] = "overlaps a cut"
+        if "skipped" in row:
+            marks.append(row)
+            print(f"skip  {n:02d}-{slug(e)}  {row['skipped']}")
+            continue
+        name = f"{n:02d}-{slug(e)}"
+        encode(rec, a, b - a, out / f"{name}.mp4", False, audio)
+        encode(rec, a, b - a, out / f"{name}.short.mp4", True, audio)
+        row.update({"clip": f"{name}.mp4", "short": f"{name}.short.mp4"})
+        marks.append(row)
+        print(f"clip  {name}.mp4  {name}.short.mp4")
+
+    # The chapters, on both timelines.
+    chapters = []
+    for e in entries:
+        if e["kind"] != "chapter":
+            continue
+        t, placed = rec_of(e)
+        if t is None:
+            continue
+        t = min(max(t, 0.0), dur)
+        chapters.append({"label": e.get("label") or "", "n": e.get("n"), "rec": r3(t), "placed": placed, "vod": r3(on_vod(t, removed))})
+    # The first chapter starts the VOD (YouTube's rule); then two chapters at
+    # one time — both inside one cut — keep the later, the one that aired.
+    if chapters:
+        chapters[0]["vod"] = 0.0
+    listed = []
+    for c in chapters:
+        if listed and int(c["vod"]) <= int(listed[-1]["vod"]):
+            listed[-1] = c
+        else:
+            listed.append(c)
+    (out / "chapters.txt").write_text("".join(f"{clock(c['vod'])} {c['label']}\n" for c in listed))
+
+    write_vod(rec, kept, out / "vod.mp4", audio)
+    edit = {
+        "recording": str(rec),
+        "duration": r3(dur),
+        "window": {"backMs": window.get("backMs"), "forwardMs": window.get("forwardMs")},
+        "cuts": cuts,
+        "removed": [{"from": r3(a), "to": r3(b)} for a, b in removed],
+        "kept": [{"from": r3(a), "to": r3(b if b is not None else dur)} for a, b in kept],
+        "removedSeconds": r3(gone),
+        "marks": marks,
+        "chapters": listed,
+        "vod": "vod.mp4",
+    }
+    (out / "edit-list.json").write_text(json.dumps(edit, indent=2) + "\n")
+    print(f"vod.mp4  {len(cuts)} cut{'s' if len(cuts) != 1 else ''}, {clock(gone)} removed")
+    print(f"wrote  {out}")
+
+
+# ── uploading ──────────────────────────────────────────────────────────────
+
+
+def endpoints(env: dict) -> dict:
+    base = env.get("YT_API_BASE", "").rstrip("/")
+    if base:
+        return {"auth": base + "/auth", "token": base + "/token", "upload": base + "/upload/youtube/v3/videos"}
+    return {
+        "auth": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token": "https://oauth2.googleapis.com/token",
+        "upload": "https://www.googleapis.com/upload/youtube/v3/videos",
+    }
+
+
+def post_form(url: str, fields: dict) -> dict:
+    data = urllib.parse.urlencode(fields).encode()
+    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/x-www-form-urlencoded"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            return json.loads(res.read())
+    except urllib.error.HTTPError as err:
+        raise Refusal(f"Google refused the grant ({err.code}): {err.read()[:200]!r}")
+
+
+def b64url(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+
+
+def consent(env: dict, urls: dict) -> str:
+    """Google's loopback consent for youtube.upload alone; the refresh token."""
+    verifier = b64url(secrets.token_bytes(48))
+    state = secrets.token_urlsafe(16)
+    got = {}
+
+    class Answer(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            if query.get("state", [""])[0] == state:
+                got["code"] = query.get("code", [""])[0]
+                got["error"] = query.get("error", [""])[0]
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(b"tools/clips may upload now. You can close this tab.\n")
+
+        def log_message(self, *_):
+            pass
+
+    server = http.server.HTTPServer(("127.0.0.1", 0), Answer)
+    redirect = f"http://127.0.0.1:{server.server_address[1]}"
+    url = urls["auth"] + "?" + urllib.parse.urlencode({
+        "client_id": env["YT_CLIENT_ID"],
+        "redirect_uri": redirect,
+        "response_type": "code",
+        "scope": UPLOAD_SCOPE,
+        "access_type": "offline",
+        "prompt": "consent",
+        "state": state,
+        "code_challenge": b64url(hashlib.sha256(verifier.encode()).digest()),
+        "code_challenge_method": "S256",
+    })
+    print("Let tools/clips upload to your YouTube channel (asked once):")
+    print(f"  {url}")
+    threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
+    server.timeout = 5
+    deadline = time.monotonic() + 300
+    while "code" not in got:
+        if time.monotonic() > deadline:
+            server.server_close()
+            raise Refusal("no answer from Google's consent within 5 minutes")
+        server.handle_request()
+    server.server_close()
+    if not got.get("code"):
+        raise Refusal(f"Google's consent was refused: {got.get('error') or 'no code'}")
+    grant = post_form(urls["token"], {
+        "code": got["code"],
+        "client_id": env["YT_CLIENT_ID"],
+        "client_secret": env["YT_CLIENT_SECRET"],
+        "redirect_uri": redirect,
+        "grant_type": "authorization_code",
+        "code_verifier": verifier,
+    })
+    refresh = grant.get("refresh_token")
+    if not refresh:
+        raise Refusal("Google gave no refresh token")
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    fd = os.open(GRANT_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump({"refresh_token": refresh, "scope": UPLOAD_SCOPE}, f)
+    os.chmod(GRANT_FILE, 0o600)
+    return refresh
+
+
+def access_token(env: dict, urls: dict) -> str:
+    refresh = None
+    if GRANT_FILE.is_file():
+        refresh = json.loads(GRANT_FILE.read_text()).get("refresh_token")
+    if not refresh:
+        refresh = consent(env, urls)
+    token = post_form(urls["token"], {
+        "client_id": env["YT_CLIENT_ID"],
+        "client_secret": env["YT_CLIENT_SECRET"],
+        "refresh_token": refresh,
+        "grant_type": "refresh_token",
+    }).get("access_token")
+    if not token:
+        raise Refusal("Google gave no access token")
+    return token
+
+
+def connect(url: str):
+    parsed = urllib.parse.urlparse(url)
+    cls = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
+    path = parsed.path + (f"?{parsed.query}" if parsed.query else "")
+    return cls(parsed.netloc, timeout=600), path
+
+
+def upload(urls: dict, token: str, path: Path, title: str, description: str) -> str:
+    size = path.stat().st_size
+    meta = json.dumps({
+        "snippet": {"title": title[:100], "description": description[:5000]},
+        "status": {"privacyStatus": "private"},
+    }).encode()
+    conn, target = connect(urls["upload"] + "?uploadType=resumable&part=snippet,status")
+    conn.request("POST", target, body=meta, headers={
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json; charset=UTF-8",
+        "X-Upload-Content-Type": "video/mp4",
+        "X-Upload-Content-Length": str(size),
+    })
+    res = conn.getresponse()
+    body = res.read()
+    session = res.getheader("Location")
+    conn.close()
+    if res.status != 200 or not session:
+        raise Refusal(f"YouTube refused {path.name} ({res.status}): {body[:200]!r}")
+    conn, target = connect(session)
+    with path.open("rb") as f:
+        conn.request("PUT", target, body=f, headers={"Content-Type": "video/mp4", "Content-Length": str(size)})
+        res = conn.getresponse()
+        body = res.read()
+    conn.close()
+    if res.status not in (200, 201):
+        raise Refusal(f"YouTube refused {path.name} ({res.status}): {body[:200]!r}")
+    return json.loads(body or b"{}").get("id", "")
+
+
+def send(env: dict) -> None:
+    log = fetch_log(env)
+    folder = Path(os.path.expanduser(env["OBS_RECORDINGS_DIR"]))
+    date = datetime.datetime.fromtimestamp(log["startedAt"] / 1000).strftime("%Y-%m-%d")
+    out = (folder / f"{date}-clips").resolve()
+    edit_file, vod = out / "edit-list.json", out / "vod.mp4"
+    if not edit_file.is_file() or not vod.is_file():
+        raise Refusal(f"nothing cut in {out} — run tools/clips first")
+    edit = json.loads(edit_file.read_text())
+    words = json.loads((out / "upload.json").read_text()) if (out / "upload.json").is_file() else {}
+    clip_words = words.get("clips") or {}
+    vod_words = words.get("vod") or {}
+    chapters = (out / "chapters.txt").read_text() if (out / "chapters.txt").is_file() else ""
+
+    files = [(vod, vod_words.get("title") or f"{log.get('title') or 'Broadcast'} — {date}",
+              "\n\n".join(x for x in (vod_words.get("description") or "", chapters.strip()) if x))]
+    for m in edit.get("marks") or []:
+        if not m.get("clip"):
+            continue
+        own = clip_words.get(m["clip"]) or {}
+        fallback = m.get("label") or f"Mark {m['n']}"
+        files.append((out / m["clip"], own.get("title") or fallback, own.get("description") or ""))
+        short = clip_words.get(m["short"]) or own
+        files.append((out / m["short"], short.get("title") or fallback, short.get("description") or ""))
+
+    # ⛔ Only what was cut into the clips folder — never the recording.
+    recording = Path(edit.get("recording", "")).resolve()
+    for path, _, _ in files:
+        if path.resolve().parent != out or path.resolve() == recording or not path.is_file():
+            raise Refusal(f"refusing to upload {path}")
+
+    urls = endpoints(env)
+    token = access_token(env, urls)
+    for path, title, description in files:
+        vid = upload(urls, token, path, title, description)
+        print(f"uploaded  {path.name}  private  {vid}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="tools/clips", description="Cut the night's clips from the OBS recording.")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--recording", metavar="FILE", help="the recording to cut, instead of the newest that covers the log")
+    group.add_argument("--upload", action="store_true", help="upload the VOD and the clips to YouTube, private")
+    args = parser.parse_args()
+    try:
+        env = read_env(args.upload)
+        if args.upload:
+            send(env)
+        else:
+            cut(env, args.recording)
+    except Refusal as why:
+        print(f"clips: {why}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

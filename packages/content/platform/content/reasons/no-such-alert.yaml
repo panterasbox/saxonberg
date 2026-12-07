@@ -1,0 +1,7 @@
+# `rodney alert <kind>` naming no installed alert preset, or no kind at all
+# (broadcast D9) — the requirements' words, listing the kinds.
+facts:
+  kind: text
+  alerts: text
+says: 'There''s no alert "{{ kind }}". Alerts: {{ alerts }}.'
+topic: act.deed

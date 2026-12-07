@@ -19,6 +19,7 @@
 import type {
   RelaySpeaker,
   StreamShowCore,
+  StreamAlert,
   DiagnosticEvent,
 } from '@saxonberg/types';
 
@@ -51,8 +52,8 @@ export const Events = {
   ModuleUnloaded: 'module.unloaded',
   ModuleReloadFailed: 'module.reloadFailed',
   StreamShowChanged: 'stream.showChanged',
-  /** A player's body arrived in the world for the first time (broadcast-ready D7). */
-  PlayerFirstArrival: 'player.firstArrival',
+  /** An alert left one streamer's queue, worded (broadcast D9). */
+  StreamAlert: 'stream.alert',
   RelayMessage: 'stream.relayMessage',
   /** Relayed lines the platform removed, retracted by the relay (moderation-go-live D24). */
   RelayRetracted: 'stream.relayRetracted',
@@ -130,12 +131,11 @@ export interface EventPayloads {
    */
   [Events.StreamShowChanged]: { playerId: string; show: StreamShowCore; factsMoved?: true };
   /**
-   * A player's body arrived for the first time — character creation's
-   * commit (`Avatar.enter` with `firstArrival`). `arrivedFrom` is the
-   * connection's door (`'stream'` when it came by the show's tagged link).
-   * The feed puts *"Welcome, <name>!"* on every streamer's ticker.
+   * ⭐ An alert left ONE streamer's queue (broadcast D9, P17), worded by
+   * `StreamLogic` from its preset. The backend `BroadcastFeed` sends it to
+   * the overlay sockets opened with THIS player's token and no other.
    */
-  [Events.PlayerFirstArrival]: { playerId: string; name: string; arrivedFrom: string | null };
+  [Events.StreamAlert]: StreamAlertEvent;
   /**
    * One relay-chat line delivered by `StreamRelay.deliver` (inbound read or
    * outbound mirror), emitted per delivered line so the backend
@@ -170,6 +170,12 @@ export interface EventPayloads {
    * overlay, exactly as a first arrival; nothing else is sent anything.
    */
   [Events.CourtVerdict]: CourtVerdictEvent;
+}
+
+/** Payload of {@link Events.StreamAlert}. */
+export interface StreamAlertEvent {
+  playerId: string;
+  alert: StreamAlert;
 }
 
 /** Payload of {@link Events.CourtVerdict}. */

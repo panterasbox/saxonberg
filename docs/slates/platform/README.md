@@ -66,10 +66,11 @@ block, never this file. Back to [all slates](../README.md).
 | [wiki](./wiki-slate.md) | tail | PARTIAL | the level-3 source embed · the rest of the transclusion palette (page-card) · the diegetic narrative front · anonymous pre-auth read (Q5) … |
 | [youtube-relay](./youtube-relay-slate.md) | wave | PARTIAL | outbound `liveChatMessages.insert` · the quota accountant + coalescing and drop policy · per-player `youtube.force-ssl` OAuth · the `GoogleProfile` token extension + `google-reauth` |
 
-## ⚠ No readable status block — fix the block (3)
+## ⚠ No readable status block — fix the block (4)
 
 | slate | size | status | left |
 |---|---|---|---|
 | [collection-survey](./collection-survey.md) | ? | ? | — |
 | [data-and-backups](./data-and-backups-slate.md) | ? | ? | — |
 | [go-live](./go-live-slate.md) | ? | ? | — |
+| [the-show-as-a-pack](./the-show-as-a-pack-slate.md) | build | ? | — |

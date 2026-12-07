@@ -909,6 +909,11 @@ export class TestHarnessLogic extends ApiLogic {
     doc.path = path;
     doc.kind = kind;
     doc.data = data;
+    // The catalogue card is derived, never validated: a declared kind's keys
+    // are written so a key read (`findByKey`) finds the forced row — the
+    // goal's last-month twin (broadcast D8) is a range over one of them.
+    const declared = DocumentApi.kinds().byName(kind);
+    doc.keys = declared ? declared.cardOf(path, data) : {};
     await doc.save();
     DocumentApi.catalogueFor(kind)?.forget([path]);
     // ⚠ Recipes are read through a warmed dictionary with no per-path

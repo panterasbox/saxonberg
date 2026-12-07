@@ -852,6 +852,54 @@ async function saveProgramImpl(
   return 'saved';
 }
 
+/**
+ * The kinds the stream-record transport files, each with its key's shape and
+ * the path and owner a key files at.
+ */
+const STREAM_RECORD_KINDS = {
+  // One per streamer, keyed on the player id (a uuid; a test id is a word),
+  // filed in the streamer's own home so the read gate admits them alone
+  // (broadcast D59 — a home is its member's, privacy-holes D89).
+  'broadcast-log': {
+    key: /^[A-Za-z0-9_-]{1,64}$/,
+    path: (key: string) => `/home/${key}/broadcast-log`,
+    owner: (key: string) => `/home/${key}`,
+  },
+  // One per account identity, keyed on the sha256 hex of `provider:subject`.
+  'stream-arrival': {
+    key: /^[0-9a-f]{64}$/,
+    path: (key: string) => `/platform/stream-arrivals/${key}`,
+    owner: () => '/platform/stream-arrivals',
+  },
+} as const;
+
+/** A kind the stream-record transport files. */
+type StreamRecordKind = keyof typeof STREAM_RECORD_KINDS;
+
+/**
+ * ⚠⚠ **The stream-record transport** (broadcast D1, D7) — a broadcast's
+ * log and a first-ever arrival, written by `StreamLogic` and nothing else.
+ *
+ * Neither writer is the path's titleholder: a signal lands in the log with
+ * no command frame, and an arrival is the realm's fact about an account,
+ * filed where no player may hold the pen. Rails, all structural: the Api
+ * face is gated to `StreamLogic`, the kind is pinned to the two, the path
+ * is pinned to the kind's own shape over a key of the kind's shape, and the
+ * data must fit the kind's `fields:` (the funnel checks it).
+ */
+async function saveStreamRecordImpl(
+  kind: StreamRecordKind,
+  key: string,
+  data: Record<string, unknown>,
+): Promise<void> {
+  const rail = Object.prototype.hasOwnProperty.call(STREAM_RECORD_KINDS, kind)
+    ? STREAM_RECORD_KINDS[kind]
+    : null;
+  if (rail === null) throw new Error(`DocumentApi.saveStreamRecord: '${String(kind)}' is not a stream record`);
+  if (!rail.key.test(key)) throw new Error(`DocumentApi.saveStreamRecord: '${key}' is not a ${kind} key`);
+  await writeDocument({ kind, path: rail.path(key), owner: rail.owner(key), data: { ...data }, by: 'stream-record' });
+}
+
 /** The branch every landing's berth roll lives under. */
 const BERTHS_BRANCH = '/platform/berths';
 
@@ -1508,6 +1556,16 @@ export class DocumentLogic extends ApiLogic {
     mode: 'create' | 'update',
   ): Promise<'saved' | 'taken' | 'missing'> {
     return saveProgramImpl(name, data, mode);
+  }
+
+  /** See {@link DocumentApi.saveStreamRecord}. Rails in `saveStreamRecordImpl`. */
+  @CallSecurity(DocumentApiCallers)
+  public async saveStreamRecord(
+    kind: 'broadcast-log' | 'stream-arrival',
+    key: string,
+    data: Record<string, unknown>,
+  ): Promise<void> {
+    return saveStreamRecordImpl(kind, key, data);
   }
 
   /** See {@link DocumentApi.saveBerth}. Rails in `saveBerthImpl`. */
