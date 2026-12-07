@@ -28,9 +28,9 @@ all."* The reality of launch: **no viewers to start**, so the stream's value is 
 
 | # | topic | priority (the owner) | owns it / designed in | state |
 |---|---|---|---|---|
-| 1 | **Clips and VODs** — marking clippable moments live, the cut list, audience help later | ⭐ critical — *"this is actually really important"* | here; [shows/README](../../shows/README.md) chapter command | designed → [broadcast requirements](../../requirements/broadcast-requirements.md) |
-| 2 | **Ticker content** — fresh, varied, never the same lines on repeat; arbitrary lines; presets | ⭐ critical — *"any and all ticker content"* | here; broadcast-ready-slate | designed → broadcast requirements |
-| 3 | **Alerts** — platform + game events, sounds, the interrupt; Streamlabs assets | for go-live | here; broadcast-ready-slate § Alerts | designed → broadcast requirements |
+| 1 | **Clips and VODs** — marking clippable moments live, the cut list, audience help later | ⭐ critical — *"this is actually really important"* | here; [shows/README](../../shows/README.md) chapter command | built — the broadcast, MR !791 ([livestream.md](../../subsystems/livestream.md)); viewer marks + hotspots (§ 1.5–6) left |
+| 2 | **Ticker content** — fresh, varied, never the same lines on repeat; arbitrary lines; presets | ⭐ critical — *"any and all ticker content"* | here; broadcast-ready-slate | built — MR !791; more sources (§ 2.3) left |
+| 3 | **Alerts** — platform + game events, sounds, the interrupt; Streamlabs assets | for go-live | here; broadcast-ready-slate § Alerts | built — MR !791 (sounds synthesized; real CC0 recordings to audition) |
 | 4 | **Moderation go-live + automod** — the four tools, and an automod system that includes the slur filter | for go-live | moderation-slate § 19, § 25 | ✅ shipped MR !755 |
 | 5 | **Hiring mods** — review applications, follow-up, hire, onboard, fire | for go-live | moderation-slate § 25c–g | ✅ SHIPPED (MR !766) — ads, applications, the Moderators' Guild, the constable and show-moderator seats → [employment.md](../../subsystems/employment.md) |
 | 6 | **Court** — the owner as sole judge and clerk: docket, summons, court-day overlay, verdict | for go-live | moderation-slate § 14a | ✅ BUILT (MR !774) — the case filed in the act (`--propose`), plead/contest/decide by the jury pool, lapse, reversal rates, Court Day + the verdict line; `conduct appeal` retired ([court.md](../../subsystems/court.md)) |
