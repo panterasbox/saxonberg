@@ -68,6 +68,14 @@ export {
   WIRE_STOP_GRACE,
   lastShutdownReport,
   stageStandingHistory,
+  resetArchiveFixture,
+  runArchiveTool,
+  setSharesAside,
+  archiveCopies,
+  refuseTonight,
+  offBoxPath,
+  stageLoss,
+  backdateNewestCopy,
 } from './world';
-export type { ShipStagePlace, ShipStageSpec, ShipStageResult, ShutdownReport, TimedStop, PurgeReport } from './world';
+export type { ShipStagePlace, ShipStageSpec, ShipStageResult, ShutdownReport, TimedStop, PurgeReport, ArchiveToolRun } from './world';
 export * from './scaffold';
