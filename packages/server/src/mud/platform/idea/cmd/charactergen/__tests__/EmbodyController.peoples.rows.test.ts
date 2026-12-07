@@ -9,7 +9,7 @@ import '../../../../../../test-bootstrap';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'fs';
 import { parse } from 'yaml';
-import { SexDetermination } from '../../../../../lib/species/SexDetermination';
+import { SEXES_BY_SYSTEM } from '../../../../../lib/species/SexDetermination';
 import { effectiveRow, effectiveRows, inheritanceIndex } from '../../../../../../../scripts/pack-roots';
 
 const CONFIG = new URL('../../../../../config/char-gen.yaml', import.meta.url);
@@ -27,7 +27,7 @@ describe('every people offers male, female and intersex', () => {
       const system = (effectiveRow(path, idx.rows, idx.rules).data as { sexDeterminationSystem?: string })
         .sexDeterminationSystem;
       expect(system).toBe('xy');
-      expect(SexDetermination.sexesOf(system ?? '')).toEqual(['male', 'female', 'intersex']);
+      expect(SEXES_BY_SYSTEM[system ?? '']).toEqual(['male', 'female', 'intersex']);
     });
   }
 });
@@ -51,7 +51,7 @@ describe('every shipped species names a system the one sex table knows', () => {
 
   for (const sys of systems) {
     it(sys, () => {
-      expect(Object.keys(SexDetermination.SEXES_BY_SYSTEM)).toContain(sys);
+      expect(Object.keys(SEXES_BY_SYSTEM)).toContain(sys);
     });
   }
 });

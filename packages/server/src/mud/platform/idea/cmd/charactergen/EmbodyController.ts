@@ -20,7 +20,7 @@
  * No new Api: this is a controller calling the security-threaded Apis.
  */
 
-import { SexDetermination } from "../../../../lib/species/SexDetermination";
+import { SEXES_BY_SYSTEM } from "../../../../lib/species/SexDetermination";
 import { SecurityApi } from "../../../../api/security";
 import { TemplatePaths } from "../../../../lib/paths";
 import { CommandController } from "../../../../lib/command/CommandController";
@@ -304,9 +304,9 @@ export const FIELDS: Record<CharGenField, FieldHandler> = {
     isSet: (d) => !!d.sex,
     display: (d) => (d.sex ? cap(d.sex) : undefined),
     options: (d) =>
-      SexDetermination.sexesOf(d.sexSystem ?? "").map((s) => ({ value: s, label: cap(s) })),
+      (SEXES_BY_SYSTEM[d.sexSystem ?? ""] ?? []).map((s) => ({ value: s, label: cap(s) })),
     validate: (v, d) => {
-      const set = SexDetermination.sexesOf(d.sexSystem ?? "");
+      const set = (SEXES_BY_SYSTEM[d.sexSystem ?? ""] ?? []);
       return set.includes(v.toLowerCase())
         ? undefined
         : `Pick one of: ${set.join(", ")}.`;

@@ -329,7 +329,7 @@ export function checkFolders(
   const subjectFolders: string[] = [];
   let familyFolders = 0;
   const foldersByFamily = new Map<string, string[]>();
-  const isFamilyEarly = (path: string, fam: string): boolean => {
+  const isFamily = (path: string, fam: string): boolean => {
     const info = rowInfo.get(path);
     if (!info) return true;
     if (fam === "kind") return info.abstract;
@@ -344,7 +344,7 @@ export function checkFolders(
   const memberShare = (folder: string, fam: string): boolean => {
     const rows = (folders.get(folder) ?? []).filter((f) => f.source === "row");
     if (rows.length === 0) return true;
-    const members = rows.filter((f) => isFamilyEarly(f.path, fam)).length;
+    const members = rows.filter((f) => isFamily(f.path, fam)).length;
     return members * 2 >= rows.length;
   };
   for (const folder of [...rowFolders].sort()) {
@@ -359,15 +359,6 @@ export function checkFolders(
     list.push(folder);
     foldersByFamily.set(fam, list);
   }
-  const isFamily = (path: string, fam: string): boolean => {
-    const info = rowInfo.get(path);
-    if (!info) return true;
-    if (fam === "kind") return info.abstract;
-    if (leafOf(path) === fam) return true;
-    if (info.chain.includes(fam) || info.names.includes(fam)) return true;
-    const own = info.names[0];
-    return own !== undefined && own.split("-").pop() === fam;
-  };
   // (1) every row directly in a family folder is that family
   for (const [fam, list] of foldersByFamily) {
     for (const folder of list) {

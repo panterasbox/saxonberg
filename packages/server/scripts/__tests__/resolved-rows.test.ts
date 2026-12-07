@@ -234,6 +234,14 @@ describe('rows:diff --path-map (the folder pass)', () => {
     ).toEqual(['path map entry nothing uses: /s/thing/ghost → /s/thing/x/ghost']);
   });
 
+  it('two old paths sent to one new path fail (a lost row cannot hide behind the merge)', () => {
+    const b = { ...before, '/s/thing/apron': { class: '/k/Thing', data: { weight: 1 }, chain: ['/s/thing/top'] } };
+    const m = { ...map, '/s/thing/apron': '/s/thing/clothes/smock' };
+    const failures = diffDumps(b, after, [], {}, m).failures;
+    expect(failures).toContain('path map sends /s/thing/apron, /s/thing/smock to one path: /s/thing/clothes/smock');
+    expect(failures).toContain('path map lands a moved row on a row that is already there: /s/thing/clothes/smock');
+  });
+
   it('a price list keyed by a moved row diffs to nothing (a data key is a path too)', () => {
     const b = { ...before, '/s/thing/counter': { class: '/k/Thing', data: { prices: { '/s/thing/smock': 3 } }, chain: [] } };
     const a = { ...after, '/s/thing/counter': { class: '/k/Thing', data: { prices: { '/s/thing/clothes/smock': 3 } }, chain: [] } };

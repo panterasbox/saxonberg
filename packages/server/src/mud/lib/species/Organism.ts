@@ -41,7 +41,7 @@
  * presentation) stays separate and composes orthogonally.
  */
 
-import { SexDetermination } from "./SexDetermination";
+import { SEXES_BY_SYSTEM } from "./SexDetermination";
 import type { Body } from './Body';
 import type { BodyVariant } from '../../platform/idea/species/Species';
 import type { MixinConstructor, FieldMeta } from '../mixin';
@@ -556,7 +556,7 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
     public getValidSexSet(): readonly string[] {
       const species = this.getSpecies();
       if (!species) return [];
-      return SexDetermination.sexesOf(species.getSexDeterminationSystem());
+      return SEXES_BY_SYSTEM[species.getSexDeterminationSystem()] ?? [];
     }
   };
 }

@@ -277,7 +277,17 @@ export function diffDumps(
   const failures: string[] = [];
   const notes: string[] = [];
   const movedPaths = new Set<string>();
-  if (Object.keys(pathMap).length > 0) before = applyPathMap(before, pathMap, movedPaths);
+  if (Object.keys(pathMap).length > 0) {
+    // Two old paths sent to one new path would merge two rows into one key and hide a lost row.
+    const byTarget = new Map<string, string[]>();
+    for (const [from, to] of Object.entries(pathMap)) byTarget.set(to, [...(byTarget.get(to) ?? []), from]);
+    for (const [to, froms] of byTarget) {
+      if (froms.length > 1) failures.push(`path map sends ${froms.sort().join(", ")} to one path: ${to}`);
+    }
+    const collisions: string[] = [];
+    before = applyPathMap(before, pathMap, movedPaths, collisions);
+    for (const c of collisions) failures.push(`path map lands a moved row on a row that is already there: ${c}`);
+  }
   const used = new Set<number>();
   const allowed = (row: string, field: string, detail: string): boolean => {
     const i = allow.findIndex(
@@ -344,6 +354,7 @@ function applyPathMap(
   dump: RowDump,
   pathMap: Readonly<Record<string, string>>,
   used: Set<string>,
+  collisions: string[],
 ): RowDump {
   const map = (p: string): string => {
     if (!Object.hasOwn(pathMap, p)) return p;
@@ -369,7 +380,9 @@ function applyPathMap(
       data: deep(row.data) as Record<string, unknown>,
     };
     if (row.removed) next.removed = deep(row.removed) as Record<string, unknown>;
-    out[map(path)] = next;
+    const key = map(path);
+    if (Object.hasOwn(out, key)) collisions.push(key);
+    out[key] = next;
   }
   return out;
 }

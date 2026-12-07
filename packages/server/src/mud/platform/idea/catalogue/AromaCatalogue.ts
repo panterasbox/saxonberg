@@ -1,7 +1,7 @@
 /**
  * AromaCatalogue — the singleton that serves the `aroma` documents (every
  * smell a nose can read, a tree any pack extends — `/base-library/aromas/
- * smoke/peat-smoke`), reached as `PerceptionApi.aromas()`. What an aroma IS:
+ * works/smoke/peat-smoke`), reached as `PerceptionApi.aromas()`. What an aroma IS:
  * `lib/perception/Aroma.ts`.
  *
  * ⭐ Named by path; the folder is the tree (documents D14). Loaded on use:

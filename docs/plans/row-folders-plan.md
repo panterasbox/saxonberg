@@ -547,6 +547,17 @@ kind, else own class) sends it to a folder; a zone heading its own folder is not
 R7's own instruction (*do not add an exception list*) and lens 2: an author reads `fixture/` as a subject, and
 `Organic` is not where anyone looks for a muscle.
 
+**D14 — The /finalize audit's accepted items (2026-12-06).** Fixed: `SexDetermination` is a vocabulary
+(`SEXES_BY_SYSTEM`, a const table; no class, no `@internal` escape), stale citations, `rows:diff --path-map`
+fails two old paths sent to one new path, the duplicate `isFamily`. Left, each with its reason:
+- the aroma climb caches a null read as a grouping folder: `lint:aromas`' static half guarantees every folder
+  under `aromas/` is either a parent (its document beside it) or a group, so a runtime null is a group;
+- arm F does not judge subject folders: their number is ratcheted (840), and a new folder is named for its family;
+- `lint:template-scans`' reader check is word-based (`inheritanceIndex`/`effectiveRows` named in the file): a
+  census arm, the kind of check the gate already makes everywhere;
+- the role-folder list lives in `SecurityPolicies`' `SystemNamer` and in `check-folders.ts`: a drift fails
+  closed (a singleton in an unlisted role folder loses system-naming and is refused, never let through).
+
 ## ⭐⭐ Host placement
 
 No new field, mixin or class goes on a host. Two placements to say out loud:

@@ -1001,7 +1001,7 @@ function readYamlObject(pack: ResolvedPack, file: string, what: string): Record<
  * dir, or every `<inTree>/` dir anywhere in a tree (command views' `cmd`,
  * keyed by the content-relative path). A `.yaml` file's object becomes
  * `data` (the file's place under the kind's dir IS its name —
- * `aromas/works/smoke/peat-smoke.yaml` is stored at `<root>/aromas/smoke/peat-smoke`;
+ * `aromas/works/smoke/peat-smoke.yaml` is stored at `<root>/aromas/works/smoke/peat-smoke`;
  * nothing in the file names it); an `.msh` file becomes `data: { source }`.
  * The shape is checked here against the declaration's `fields:`; the
  * meaning is the kind's service's (`meaningFailures`, before any write).
