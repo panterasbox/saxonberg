@@ -8,6 +8,10 @@
  * `lib/` import a `platform/` class) and not a controller's (a
  * controller is IO; the legal set is the model's). Adding a system is one
  * line here.
+ *
+ * @internal Caller audit (lint:lib-statics): Organism, Species,
+ * SpeciesLogic, Login and EmbodyController — platform plumbing, no author
+ * calls it; an author reads a species' sexes through the species.
  */
 export class SexDetermination {
   /** Every system a species may name, and the sexes it admits. */
