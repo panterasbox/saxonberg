@@ -32,9 +32,11 @@ async function sayThen(page: Page, cmd: string, ms = 2_500): Promise<string> {
   return (await transcript(page)).slice(before.length);
 }
 
-/** The shelf's BODY row as the player reads it. */
+/** The shelf's BODY row as the player reads it — its value line, not the whole shelf. */
 async function bodyRow(page: Page): Promise<string> {
-  return page.getByTestId('shelf').innerText();
+  const lines = (await page.getByTestId('shelf').innerText()).split('\n').map((l) => l.trim());
+  const at = lines.indexOf('BODY');
+  return at >= 0 ? (lines[at + 1] ?? '') : '';
 }
 
 test.describe('mind — the word, felt', () => {
