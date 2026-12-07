@@ -84,9 +84,18 @@ the tracked `.claude/settings.json`) reads the worktree's `.build-phase`:
 the full suite and `lint:family` are **refused** unless it says `suite`,
 and in `review` every `git push` is followed by an instruction to report
 and stop. Set it at exactly these moments — `echo <phase> > .build-phase`:
-`build` at Orient (it replaces `plan`), `suite` when the MR opens (§ 4–5½), `review` the moment
-you report the MR (§ 6). Never set `suite` during review to get past the
-guard: that is the escape the owner built the hook to remove (2026-11-10).
+`build` at Orient (it replaces `plan`), `suite` only for code-complete's
+`lint:family` (§ 3), and **`review` the moment the MR opens**. The drive
+runs inside review (the guard refuses only the suite and the lint family),
+and every push then says *report and stop*. ⭐ **Owner, 2026-12-06:** two
+builds took review comments, pushed the fixes and went straight into
+running worlds without ever telling the owner they were done. Both
+`.build-phase` files still said `suite`/`build`, the old ordering's phase
+during the code-complete suite and drive, so the after-push hook never
+fired. The full suite now waits for `/finalize` (!800), so no phase but
+`review` is honest once the MR is open. Never set `suite` during review
+to get past the guard: that is the escape the owner built the hook to
+remove (2026-11-10).
 The status bars show the file too (`saxo-phase`); its full vocabulary is `requirements` · `plan` ·
 `build` · `suite` · `review` · `finalize` · `merge`.
 
@@ -165,10 +174,11 @@ wrong` is the precedent). That is not a stop.
 + `lint:family` — set `echo suite > .build-phase` first, in its own
 command; the hook reads the phase before the command runs), push and
 open the MR against `master` **ready for
-review — never as a draft** — and report the number to the user in the
-same turn. Do not hold it for the drive or the full suite: they run
-alongside review and their findings are commits on the open MR, same as
-a review fix. See `docs/workflow.md § The user's time comes first`.
+review — never as a draft** — and report the number to the user **and to
+the orchestrator** (`soak`, by SendMessage) in the same turn. Do not hold
+it for the drive: it runs alongside review, and its findings are commits
+on the open MR, same as a review fix. See `docs/workflow.md § The user's
+time comes first`.
 
 The description carries:
 
@@ -274,13 +284,16 @@ moves, a defect is found), not when the owner asks:
   never let the owner discover it by asking twice.
 - Quote the ledger's bottom line whenever you report progress or the owner asks for an ETA.
 
-### 4. The full suite — once
+### 4. The full suite — once, at `/finalize`
 
-`echo suite > .build-phase` first (the guard refuses it otherwise).
+⭐ **Not here** (owner, 2026-12-06: *"we're spending way too much time
+waiting on things that I dont think have any actual value"*).
+Code-complete already ran `test:near`, the touched packs and
+`lint:family`. A suite before review re-checks what `/finalize` re-checks
+after the review changes, so it runs once, there. The browser walk too.
 
-The full suite (~15 min) runs at exactly two moments in a cycle:
-**here, after the MR opens and alongside review**, and again at
-`/finalize`. Run it with **`tools/suite`**, not a bare `pnpm test` —
+When it runs (`echo suite > .build-phase` first; the guard refuses it
+otherwise), run it with **`tools/suite`**, not a bare `pnpm test` —
 `pnpm test` runs every package concurrently and has taken the whole
 machine down; `tools/suite` runs one package at a time, sizes its pool
 from free memory and holds one lock across all worktrees. `tools/panic`
