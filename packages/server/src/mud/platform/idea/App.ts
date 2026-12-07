@@ -97,6 +97,7 @@ export default class App extends AetherHostedMixin(Idea) {
    * @hook Override to refuse an uninstall or release external records;
    *   return `null` to let the uninstall proceed. Gate the override with
    *   {@link App.RELEASE_CALLERS} — a decorator does not ride an override.
+   * @nothing `null` is "no refusal": the uninstall proceeds — an absence, not a hidden reason.
    */
   @CallSecurity(App.RELEASE_CALLERS)
   async releaseForUninstall(): Promise<UninstallRefusal | null> {

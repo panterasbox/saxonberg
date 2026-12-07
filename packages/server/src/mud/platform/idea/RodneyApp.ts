@@ -41,7 +41,10 @@ export default class RodneyApp extends BroadcastRecordMixin(BroadcastMixin(App))
     environment: [],
   };
 
-  /** On air, refused; off air, the tokens are revoked and the rest dies with the instance. */
+  /**
+   * On air, refused; off air, the tokens are revoked and the rest dies with the instance.
+   * @nothing `null` is "no refusal": off air, the uninstall proceeds.
+   */
   @CallSecurity(App.RELEASE_CALLERS)
   override async releaseForUninstall(): Promise<UninstallRefusal | null> {
     if (this.getStreamPhase() !== 'offline') return { reason: 'app-on-air', facts: {} };
