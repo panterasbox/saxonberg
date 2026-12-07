@@ -33,7 +33,10 @@ import {
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
 import { ExecutionContextApi } from './execution-context';
-import { TestOnly } from '../lib/security/decorators';
+import { CallSecurity, TestOnly } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import { Mixins } from '../lib/mixin';
+import { MixinApi } from './mixin';
 import type { MixinSlice } from "../lib/persistence/PersistenceSlice";
 
 const LOGIC_PATH = "/platform/idea/api/persistable";
@@ -228,6 +231,26 @@ export class PersistableApi {
    */
   static storedField(scope: string, mixin: string, field: string): Promise<unknown> {
     return logic().storedField(scope, mixin, field);
+  }
+
+  /**
+   * ⭐ The one write with nothing loaded (mind D4): set the CURRENT level of
+   * one reserve on the record of the caller's own person. A shade persists
+   * nothing and stands for a person whose body is not loaded while they are
+   * dead, so the meter it carried goes home this way. Only that entry's
+   * level changes, read-modify-write inside the record's write queue, so a
+   * capture landing at the same moment is never overwritten with stale
+   * reserves. Gated to a bodiless mind writing its own person's equanimity.
+   */
+  @CallSecurity(SecurityPolicies.FromMixin(Mixins.Equanimity, {
+    where: (caller, _target, _method, args) => {
+      const c = caller as Stuff | null;
+      if (!c || !MixinApi.isIncorporeal(c) || !MixinApi.isCitizen(c)) return false;
+      return args[0] === `/platform/agent/Avatar/${c.getPlayerId()}` && args[1] === 'equanimity';
+    },
+  }))
+  static storeReserveLevel(scope: string, key: string, current: number): Promise<void> {
+    return logic().storeReserveLevel(scope, key, current);
   }
 
   /**

@@ -1,0 +1,8 @@
+# A hand with no lean at all (mind drive steps 2, 4) — the twin the bold and
+# the shy are measured against. ⚠ TEST-ONLY.
+extends: /world/testbed/agent/mind-witness
+data:
+  keywords: [plain, hand, person]
+  shortDescription: plain hand
+  longDescription: |
+    A hired hand in plain clothes, unremarkable in every way a drive could want.

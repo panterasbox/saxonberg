@@ -16,3 +16,7 @@ data:
   lifecycleStates: ["alive", "dead"]
   _defaultMaterialPath: /stuff/idea/material/tissue/flesh
   sexDeterminationSystem: xy
+  # ⭐ A mind, fed by the body (mind D2): the body states that slow its
+  # equanimity's recovery while they last. Filth is a person's discomfort,
+  # not an animal's (it is on the hominid kind).
+  mind: [hunger, thirst, tiredness, pain, cold, heat]

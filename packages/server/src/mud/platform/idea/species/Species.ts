@@ -48,6 +48,7 @@ import { SpeciesApi } from '../../../api/species';
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 import { PerceptionApi } from '../../../api/perception';
 import { MaterialApi } from '../../../api/material';
+import { MIND_FEEDS, type MindFeed } from '../../../lib/mind/MindFeed';
 /** A suggested character name (given + optional surname). */
 /**
  * ⭐ One line to dress (organism-biology D5): a row the body's materials
@@ -1020,6 +1021,18 @@ export default class Species extends SingletonMixin(
   protected sleepNeed: number = 8;
   protected sleepBout: number = 8;
   protected sleepsStanding: boolean = false;
+
+  /**
+   * ⭐ **Whether this kind has a mind, and what feeds it** (mind D2) — the
+   * body states that slow its equanimity's recovery (`MIND_FEEDS`). `null`
+   * (the class default) is *no mind*: a plant, a fungus, a colony. A row
+   * writes a list (`kind/animal` states the six, and every animal and person
+   * inherits it), `[]` (a mind with no body to feed it — the shade, a
+   * construct before the construct build) or `none` (over an inherited
+   * list — the bee, the silkworm). Read by `EquanimityMixin`; the person half
+   * (the word, the break) is gated separately on {@link sentient}.
+   */
+  protected mind: readonly MindFeed[] | null = null;
   protected sleepDepth: SleepDepth = 'light';
   protected cover: string[] = [];
   /** Runtime cache of the habit built from the fields above. */
@@ -1182,6 +1195,7 @@ export default class Species extends SingletonMixin(
     sleepNeed: { persistent: true, authorable: true },
     sleepBout: { persistent: true, authorable: true },
     sleepsStanding: { persistent: true, authorable: true },
+    mind: { persistent: true, authorable: true },
     sleepDepth: { persistent: true, authorable: true },
     cover: { persistent: true, authorable: true },
     // ⭐ Level 0: natural history a player is MEANT to learn — the whole
@@ -1420,6 +1434,30 @@ export default class Species extends SingletonMixin(
     if (typeof value !== 'number' || !(value > 0 && value < 24)) throw new Error(`sleepBout: ${String(value)} — hours, above 0 and under 24`);
     this.sleepBout = value;
     this._sleepHabit = undefined;
+  }
+  /** @see mind — does this kind have a mind at all? */
+  public hasMind(): boolean { return this.mind !== null; }
+  /** @see mind — the body states that feed it (empty for no mind). */
+  public getMindFeeds(): readonly MindFeed[] { return this.mind ?? []; }
+  /**
+   * @see mind — a list of feed words, `[]`, or `none` (no mind, over an
+   * inherited list). Throws on an unknown word (P3: a typo is a row error,
+   * never a silently mindless kind).
+   */
+  public setMind(value: readonly string[] | 'none' | null): void {
+    if (value === null || value === 'none') {
+      this.mind = null;
+      return;
+    }
+    if (!Array.isArray(value)) {
+      throw new Error(`Species.setMind: expected a list of feeds, [] or 'none', got ${JSON.stringify(value)}`);
+    }
+    for (const w of value) {
+      if (!(MIND_FEEDS as readonly string[]).includes(w)) {
+        throw new Error(`Species.setMind: unknown feed '${String(w)}' (one of ${MIND_FEEDS.join(', ')})`);
+      }
+    }
+    this.mind = Object.freeze([...value]) as readonly MindFeed[];
   }
   /** @see sleepNeed */
   public setSleepsStanding(value: boolean): void { this.sleepsStanding = value === true; this._sleepHabit = undefined; }

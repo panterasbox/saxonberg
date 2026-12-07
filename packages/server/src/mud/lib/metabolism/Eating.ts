@@ -19,7 +19,6 @@ import type { MixinConstructor } from "../mixin";
 import type { CommandContributions } from "../../api/command";
 import type { Stuff } from "../stuff/Stuff";
 import type { Liking } from "../perception/Flavor";
-import type { TasteModality } from "../../platform/idea/modalities/TasteModality";
 import { MixinApi } from "../../api/mixin";
 import { StuffApi } from "../../api/stuff";
 import { CraftingApi } from "../../api/crafting";
@@ -29,7 +28,6 @@ import { UTENSIL_KINDS, type UtensilKind } from "../bulk/Cutlery";
 import { METABOLIC_DEFAULTS, type Metabolic } from "./Metabolic";
 import { DirtKinds } from '../cleanliness/DirtKind';
 
-const TASTE_MODALITY_PATH = '/platform/idea/modalities/taste';
 
 /**
  * What `eat` did — or why not. ⭐ The act is the EATER's (review: a
@@ -111,31 +109,16 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       );
     }
 
-    /** How the food reads before it is gone; eating it teaches the palate. */
-    private readBeforeEating(food: Stuff): { liking?: Liking; hungerHelped?: boolean } {
-      const self = this as unknown as Stuff;
-      // Degrades where no modality is loaded (a unit fixture), the file's idiom
-      // for the world clock too.
-      const modality = StuffApi.findByTemplatePath<TasteModality>(TASTE_MODALITY_PATH);
-      if (!modality || !MixinApi.isPalate(self)) return {};
-      const flavor = modality.flavorOf(food);
-      const payload = MixinApi.isBulkable(food) && food.hasInteriorBulk()
-        ? food.getBulkPayload('interior')
-        : null;
-      const material = MixinApi.isTangible(food) ? food.getMaterial() : null;
-      const foodKey = payload?.recipeId ?? material?.getTemplatePath() ?? undefined;
-      const savor = self.tongue(flavor, { foodKey });
-      self.recordExposure(savor.tastes);
-      return { liking: savor.liking, hungerHelped: self.hungerRaises() };
-    }
-
     public async eat(food: Stuff, utensils: readonly Stuff[] = []): Promise<EatOutcome> {
       const self = this as unknown as Stuff;
       // ⭐ Under the water nothing goes in by mouth but the water (D29).
       const ingest = (this as unknown as Metabolic).canIngest();
       if (!ingest.ok) return { ok: false, reason: 'airway', line: ingest.line };
       const portionL = METABOLIC_DEFAULTS.EAT_PORTION_LITRES;
-      const wentDown = this.readBeforeEating(food);
+      // ⭐ The mouthful is the palate's (mind D14) — the same read `drink` takes.
+      const palate = MixinApi.isPalate(self) ? self : null;
+      const savor = palate?.takeMouthful(food) ?? null;
+      const wentDown = savor && palate ? { liking: savor.liking, hungerHelped: palate.hungerRaises() } : {};
       // ⭐ A cooked meal is a bulk blend in a claimed dish: serve from the
       // slot rather than swallowing the crockery, and EMPTY the dish — a
       // bowl you have finished is a bowl to wash.

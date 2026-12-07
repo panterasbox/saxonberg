@@ -311,9 +311,11 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
       // traversal trigger stays a contact-hazard affair.
       if (this.delivery.isRanged()) return;
       if (this.moverAvoids(mover, mode)) return;
+      const known = this.hazardKnownTo(mover);
       // Spend it FIRST — the drop-reentrancy guard.
       this.spring();
       this.narrateSpring(mover);
+      this.hazardFrighten(mover, known);
       this.deliverHarm(mover);
       this.applyTraverseConsequence(mover);
     }
@@ -335,16 +337,20 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
       void context;
       if (!this.isArmed() || this.trigger !== 'proximity') return;
       if (this.delivery.isRanged()) return;
+      const known = this.hazardKnownTo(mover);
       this.spring();
       this.narrateSpring(mover);
+      this.hazardFrighten(mover, known);
       this.deliverHarm(mover);
       this.applyTraverseConsequence(mover);
     }
 
     public resolveInteract(actor: Stuff): void {
       if (!this.isArmed() || this.trigger !== 'interact') return;
+      const known = this.hazardKnownTo(actor);
       this.spring();
       this.narrateSpring(actor);
+      this.hazardFrighten(actor, known);
       this.deliverHarm(actor);
       // Interact hazards deliver harm only — no traverse veto/redirect
       // (you weren't moving; you touched it).
@@ -368,6 +374,30 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
         )
         .toPeers(Mml.compose`${Mml.actor(victim)} springs a hidden trap.`)
         .send();
+    }
+
+    /**
+     * Did `victim` know this trap was here as it sprang — found it (it
+     * perceives it, concealment and discovery included) or set it? Read
+     * BEFORE the spring, which reveals it to everyone (mind review 2).
+     */
+    private hazardKnownTo(victim: Stuff): boolean {
+      const self = this as unknown as Stuff;
+      if (this.placedBy !== '' && this.placedBy === victim.getIdentityPath()) return true;
+      return PerceptionApi.perceives(victim, self);
+    }
+
+    /**
+     * ⭐ A trap springing on you frightens (mind D9) — by its own row's
+     * `frightens:`, a fright when it says nothing; one size smaller if you
+     * knew it was there (mind review 2).
+     */
+    private hazardFrighten(victim: Stuff, known: boolean): void {
+      if (!MixinApi.isEquanimity(victim)) return;
+      const self = this as unknown as Stuff;
+      const authored = (MixinApi.isVisible(self) ? self.getFrightens() : null) ?? 'fright';
+      const size = known ? (authored === 'shock' ? 'fright' : authored === 'fright' ? 'start' : null) : authored;
+      if (size) victim.joltSoon(size, 'trap');
     }
 
     /**

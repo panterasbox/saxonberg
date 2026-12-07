@@ -783,6 +783,16 @@ nothing. Walking off ends the walker's work: a successful self-powered
 crossing cancels their `ExerciseActivity` engagements
 (`preconditions-changed`, in their own act). See [narrative.md](./narrative.md).
 
+## The mind build (2026-12) — a long act begun rattled takes longer
+
+At `start` the registry asks a work engagement's actor for its stretch (`longActStretch()`, [mind.md](./mind.md)):
+a durative engagement longer than `mind.longActSec`, begun frayed or ragged, runs ×1.5 or ×2 — the completion clock,
+the progress fraction and the started note's `duration` all read the stretched length — and says *You can't settle
+to it; this will take longer.* "Work" is any engagement declaring `ExerciseActivity` — `exercise: null` included
+(`CastActivity`, `StudyActivity`, `OperationEngagement` joined `ManualBuildStep`). Nothing is cut, refused or lost.
+(The first cut ended such an act with a `lost-the-thread` abort; the content review withdrew it — lost work, and an
+operation abandoned mid-way.)
+
 ## Pitfalls
 
 Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
