@@ -17,7 +17,7 @@ import type { Stuff } from '../../stuff/Stuff';
 
 const validator: CommandValidator = (context) => {
   const giver = context.commandGiver as Stuff;
-  if (MixinApi.isAetherHost(giver) && giver.getHostedApps().some((a) => MixinApi.isBroadcastHost(a))) {
+  if (MixinApi.isAetherHost(giver) && giver.getHostedApp((a) => MixinApi.isBroadcastHost(a)) !== null) {
     return undefined;
   }
   return "Rodney isn't on your line — `apps install rodney` puts it there.";

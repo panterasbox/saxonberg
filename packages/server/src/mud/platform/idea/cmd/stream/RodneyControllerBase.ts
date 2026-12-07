@@ -73,7 +73,8 @@ export abstract class RodneyControllerBase extends CommandController<StreamModel
   protected host(context: CommandContext): (Stuff & BroadcastHost) | null {
     const giver = context.commandGiver as Stuff;
     if (MixinApi.isAetherHost(giver)) {
-      for (const app of giver.getHostedApps()) if (MixinApi.isBroadcastHost(app)) return app;
+      const app = giver.getHostedApp((a) => MixinApi.isBroadcastHost(a));
+      if (app) return app;
     }
     this.fail(context, 'you have no stream to run', 'no-broadcast-host');
     return null;
@@ -83,7 +84,8 @@ export abstract class RodneyControllerBase extends CommandController<StreamModel
   protected recorder(context: CommandContext): (Stuff & RecordingHost) | null {
     const giver = context.commandGiver as Stuff;
     if (MixinApi.isAetherHost(giver)) {
-      for (const app of giver.getHostedApps()) if (MixinApi.isBroadcastRecorder(app)) return app;
+      const app = giver.getHostedApp((a) => MixinApi.isBroadcastRecorder(a));
+      if (app) return app;
     }
     this.fail(context, 'you have no stream to run', 'no-broadcast-host');
     return null;

@@ -33,7 +33,7 @@ export default class OnAirSign extends OnAirSignBase {
     for (const there of place.getContents()) {
       // On air is the person's Rodney's phase (broadcast W7).
       if (!MixinApi.isAetherHost(there)) continue;
-      if (there.getHostedApps().some((a) => MixinApi.isBroadcastHost(a) && a.isOnAir())) return true;
+      if (there.getHostedApp((a) => MixinApi.isBroadcastHost(a))?.isOnAir()) return true;
     }
     return false;
   }

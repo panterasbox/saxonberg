@@ -78,6 +78,7 @@ describe('StreamLogic — the reaction signal', () => {
       },
       // The stream is the person's Rodney's (broadcast W7): this fake is both.
       getHostedApps: () => [body],
+      getHostedApp: (is: (a: unknown) => boolean) => (is(body) ? body : null),
     };
     vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) =>
       (pid === player ? body : undefined) as never,

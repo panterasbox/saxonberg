@@ -455,9 +455,8 @@ export class CourtLogic extends ApiLogic {
     for (const body of PlayerApi.connectedAvatars()) {
       // A host's stream is their Rodney's (broadcast W7).
       if (!MixinApi.isAetherHost(body)) continue;
-      for (const app of body.getHostedApps()) {
-        if (MixinApi.isBroadcastHost(app) && (await CompactApi.inJuryPool(body))) app.republishShow();
-      }
+      const app = body.getHostedApp((a) => MixinApi.isBroadcastHost(a));
+      if (app && (await CompactApi.inJuryPool(body))) app.republishShow();
     }
   }
 

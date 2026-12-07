@@ -73,6 +73,12 @@ export interface AetherHost {
    * whether it was hosted. Sealed.
    */
   unhostApp(app: Stuff & AetherHosted): boolean;
+  /**
+   * ⭐ The first hosted app the predicate admits, or null (broadcast D61) —
+   * the one walk for "find Rodney on this person": pass a compiler-checked
+   * narrowing (`(a) => MixinApi.isBroadcastHost(a)`), never a probe.
+   */
+  getHostedApp<T>(is: (app: Stuff & AetherHosted) => app is Stuff & AetherHosted & T): (Stuff & AetherHosted & T) | null;
   /** Is `app` in this host's hosted set? */
   hostsApp(app: Stuff): boolean;
   /**
@@ -194,6 +200,11 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     getHostedApps(): readonly (Stuff & AetherHosted)[] {
       return this._hostedApps;
+    }
+
+    getHostedApp<T>(is: (app: Stuff & AetherHosted) => app is Stuff & AetherHosted & T): (Stuff & AetherHosted & T) | null {
+      for (const app of this._hostedApps) if (is(app)) return app;
+      return null;
     }
 
     hostsApp(app: Stuff): boolean {

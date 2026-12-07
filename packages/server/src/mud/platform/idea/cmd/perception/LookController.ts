@@ -939,7 +939,7 @@ export default class LookController extends CommandController<LookModel> {
   /** Is this person on air? Their Rodney's phase (broadcast W7) — the stream is the app's. */
   private isOnAir(person: Stuff): boolean {
     if (!MixinApi.isAetherHost(person)) return false;
-    return person.getHostedApps().some((a) => MixinApi.isBroadcastHost(a) && a.isOnAir());
+    return person.getHostedApp((a) => MixinApi.isBroadcastHost(a))?.isOnAir() === true;
   }
 
   /**

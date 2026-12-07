@@ -15,7 +15,7 @@ export default class ProgramController extends ProgramControllerBase {
     // The program the stream runs is the person's Rodney's (broadcast W7).
     let path: string | null = null;
     if (MixinApi.isAetherHost(giver)) {
-      for (const app of giver.getHostedApps()) if (MixinApi.isBroadcastHost(app)) path = app.getStreamProgram();
+      path = giver.getHostedApp((a) => MixinApi.isBroadcastHost(a))?.getStreamProgram() ?? null;
     }
     const name = path ? path.slice(path.lastIndexOf('/') + 1) : null;
     const listing = name ? await StreamApi.programListing(name) : null;

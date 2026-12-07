@@ -28,7 +28,7 @@ describe('handleOverlayMessage', () => {
     vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) =>
       pid === 'pa' || pid === 'pb'
         ? ({
-            getHostedApps: () => [{ noteObs: (status: unknown) => noted.push({ who: pid, status }) }],
+            getHostedApp: () => ({ noteObs: (status: unknown) => noted.push({ who: pid, status }) }),
             executeCommand: async (text: string) => {
               ran.push(text);
             },

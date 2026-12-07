@@ -351,7 +351,7 @@ export class VoteLogic extends ApiLogic {
     const host = PlayerApi.findAvatarByPlayerId(vote.host);
     // The host's stream is their Rodney's (broadcast W7).
     if (host === undefined || !MixinApi.isAetherHost(host)) return;
-    for (const app of host.getHostedApps()) if (MixinApi.isBroadcastHost(app)) app.republishShow();
+    host.getHostedApp((a) => MixinApi.isBroadcastHost(a))?.republishShow();
   }
 
   /**

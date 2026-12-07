@@ -61,8 +61,8 @@ export function handleOverlayMessage(
   // report is moot. The stream is the app's (broadcast W7).
   const avatar = PlayerApi.findAvatarByPlayerId(playerId);
   if (!avatar || !MixinApi.isAetherHost(avatar)) return;
-  for (const app of avatar.getHostedApps()) {
-    if (!MixinApi.isBroadcastRecorder(app)) continue;
+  const app = avatar.getHostedApp((a) => MixinApi.isBroadcastRecorder(a));
+  if (app) {
     app.noteObs({
       recording: m.recording,
       recordMs: m.recordMs,

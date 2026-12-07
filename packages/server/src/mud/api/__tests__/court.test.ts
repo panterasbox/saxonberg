@@ -785,6 +785,9 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     public getHostedApps(): Stuff[] {
       return [this];
     }
+    public getHostedApp(is: (a: Stuff) => boolean): Stuff | null {
+      return is(this) ? this : null;
+    }
   }
   /** A host in the jury pool (holds the court), and one who is not — made per test in {@link listening}. */
   let HOST: HostBody;

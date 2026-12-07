@@ -339,7 +339,7 @@ export abstract class Stuff {
     // ⭐ The chip says so too (D9) — the same read as the presence line.
     // On air is the person's Rodney's phase (broadcast W7).
     const onAir =
-      MixinApi.isAetherHost(this) && this.getHostedApps().some((a) => MixinApi.isBroadcastHost(a) && a.isOnAir())
+      MixinApi.isAetherHost(this) && this.getHostedApp((a) => MixinApi.isBroadcastHost(a))?.isOnAir()
         ? 'broadcasting'
         : '';
     const status = [own, onAir].filter((p) => p !== '').join(', ');

@@ -80,6 +80,9 @@ class Voter extends Idea {
   public getHostedApps(): Stuff[] {
     return [this];
   }
+  public getHostedApp(is: (a: Stuff) => boolean): Stuff | null {
+    return is(this) ? this : null;
+  }
 }
 
 /** Every host that re-published its show, in order. */

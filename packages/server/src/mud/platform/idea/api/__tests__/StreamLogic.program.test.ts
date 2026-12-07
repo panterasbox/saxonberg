@@ -76,6 +76,9 @@ function avatarOf(p: FakePlayer): unknown {
     getHostedApps(): unknown[] {
       return [this];
     },
+    getHostedApp(is: (a: unknown) => boolean): unknown {
+      return is(this) ? this : null;
+    },
   };
 }
 

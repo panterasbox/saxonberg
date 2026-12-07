@@ -31,6 +31,9 @@ class Broadcaster extends Thing {
   getHostedApps(): Stuff[] {
     return [this];
   }
+  getHostedApp(is: (a: Stuff) => boolean): Stuff | null {
+    return is(this) ? this : null;
+  }
 }
 
 class Person extends CommandGiverMixin(Body) {}
