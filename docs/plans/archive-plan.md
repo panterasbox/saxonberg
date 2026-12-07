@@ -662,7 +662,7 @@ the rest *"yes to all"*)
 - **D47 — `ArchiveStore.readWorld()`** is the server's whole-database read: the persistence manager loaded on use
   inside `backend/` (`lint:pm`), so the box tool, which brings its own driver, never loads it.
 - **D48 — `archive log` with nothing in it says *"The archive has done nothing yet."*** — the empty case the
-  transcript did not show; the narrowest line, listed in the MR as a gap for the owner.
+  transcript did not show; approved by the owner (2026-12-06: *"the empty log line is fine"*).
 - **D49 — The drive's order is adapted** (its header says how): a restart after `rekey` (the runbook's), steps 10b and
   11 share one stop, step 14 runs before step 13 (the wipe empties accounts and seats), step 12 asks the pool through
   `court decide`, and step 11's staged loss is the archive's own drill rows, read back with `archive log`.
