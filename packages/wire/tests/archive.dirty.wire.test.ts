@@ -377,15 +377,26 @@ suite('the archive — the blocking drive', () => {
     const hourBefore = (await say(p, 'config archive.copyHour')).text;
     for (const line of [
       'config world.resetPolicy archive-drive-resets-the-world',
-      'config world.reset.intervalMs 5000',
+      'config world.reset.intervalMs 60000',
       'config world.reset.mode enforce',
     ]) expectOk((await say(p, line)).r);
     closeAll();
     await restartWorld();
-    await new Promise((r) => setTimeout(r, 15_000));
-    await openAll();
-    expectOk((await say(p, 'config world.reset.mode off')).r);
-    closeAll();
+    // At least one wipe (a minute after the reset armed at boot), then turn it
+    // off between wipes: a wipe can take the PM's fresh account mid-sign-in,
+    // so the sign-in and the `config` are retried until the order lands.
+    await new Promise((r) => setTimeout(r, 75_000));
+    let off = false;
+    for (let attempt = 0; attempt < 8 && !off; attempt++) {
+      try {
+        p = await Session.open('founder', { startLocation: BANK, accountAgeS: TEN_YEARS_S });
+        off = (await say(p, 'config world.reset.mode off')).r.status === 'ok';
+      } catch (err) {
+        console.log(`wire: step 13 — signing in between wipes, attempt ${attempt + 1}: ${String(err)}`);
+      }
+      if (p?.isOpen()) p.close();
+    }
+    expect(off, 'the wipe was turned off between wipes').toBe(true);
     await restartWorld();
     await openAll();
     const logAfter = (await say(b, 'archive log')).text;
