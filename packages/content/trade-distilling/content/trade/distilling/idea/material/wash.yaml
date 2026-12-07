@@ -9,5 +9,6 @@ data:
   keywords: [wash]
   appearance: "a turbid, sour-sweet wash"
   toxicity:
-    - { type: alcohol, amount: 8 }
+    # ~8% ABV: the dose is grams of ethanol per serving (a litre × 0.08 × 789 g/L).
+    - { type: alcohol, amount: 63 }
   tags: ["liquid", "wash"]

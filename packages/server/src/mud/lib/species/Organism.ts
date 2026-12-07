@@ -41,6 +41,7 @@
  * presentation) stays separate and composes orthogonally.
  */
 
+import { SexDetermination } from "./SexDetermination";
 import type { Body } from './Body';
 import type { BodyVariant } from '../../platform/idea/species/Species';
 import type { MixinConstructor, FieldMeta } from '../mixin';
@@ -153,23 +154,6 @@ export type SlaughterRefusal =
   | 'named-animal'
   | 'no-yield'
   | 'not-keeper';
-
-/**
- * Map a species' `sexDeterminationSystem` to its valid sex value set.
- * Centralized so adding a system is one edit. Absorbed from the former
- * `SexedMixin`.
- */
-const VALID_SEX_BY_SYSTEM: Record<string, readonly string[]> = {
-  xy: ['male', 'female', 'intersex'],
-  zw: ['male', 'female', 'intersex'],
-  environmental: ['male', 'female'],
-  haplodiploid: ['male', 'female'],
-  'hermaphroditic-simultaneous': ['hermaphrodite'],
-  'hermaphroditic-sequential': ['male', 'female', 'hermaphrodite'],
-  dioecious: ['male', 'female'],
-  monoecious: ['male-and-female'],
-  none: [],
-};
 
 /**
  * ⭐⭐ **An old animal LOOKS old**, and that is the whole warning system.
@@ -572,7 +556,7 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
     public getValidSexSet(): readonly string[] {
       const species = this.getSpecies();
       if (!species) return [];
-      return VALID_SEX_BY_SYSTEM[species.getSexDeterminationSystem()] ?? [];
+      return SexDetermination.sexesOf(species.getSexDeterminationSystem());
     }
   };
 }

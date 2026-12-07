@@ -7,5 +7,6 @@ data:
   keywords: [wash, rum, "dark rum wash"]
   appearance: "a black, yeasty wash smelling of burnt sugar"
   toxicity:
-    - { type: alcohol, amount: 9 }
+    # ~9% ABV: the dose is grams of ethanol per serving (a litre × 0.09 × 789 g/L).
+    - { type: alcohol, amount: 71 }
   tags: ["liquid", "dark-rum-wash"]

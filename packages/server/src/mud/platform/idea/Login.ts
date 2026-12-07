@@ -23,6 +23,7 @@
  * home for the in-progress `CharacterDraft`.
  */
 
+import { SexDetermination } from "../../lib/species/SexDetermination";
 import { SecurityApi } from "../../api/security";
 import { TemplatePaths } from "../../lib/paths";
 import { Idea } from "../../lib/stuff/Idea";
@@ -321,7 +322,8 @@ export default class Login extends LoginBase {
    * (species, a non-intersex sex), every guest wears the one plain outfit,
    * pronouns are always they/them, and the name is the reserved-word
    * guest name. The roster + sex-set knowledge is read from
-   * `EmbodyController` (`loadConfig` / `validSexSet`) so the two paths
+   * `EmbodyController` (`loadConfig`) and the sex set from `SexDetermination`,
+   * so the two paths
    * stay in agreement; the build itself lives here, at the guest-mint
    * site.
    *
@@ -334,7 +336,7 @@ export default class Login extends LoginBase {
   private static async mintRandomGuestAvatar(user: User): Promise<Avatar> {
     // Read the char-gen rosters + sex-set rule from EmbodyController via a
     // lazy import (it dynamic-imports nothing back, so no static cycle).
-    const { default: EmbodyController, validSexSet } = await import(
+    const { default: EmbodyController } = await import(
       "./cmd/charactergen/EmbodyController"
     );
     const cfg = EmbodyController.loadConfig();
@@ -351,7 +353,9 @@ export default class Login extends LoginBase {
     // Random biological sex, NEVER intersex. A sexless species → unset.
     let sex: string | undefined;
     if (species) {
-      const choices = validSexSet(species.getSexDeterminationSystem()).filter(
+      const choices = SexDetermination.sexesOf(
+        species.getSexDeterminationSystem(),
+      ).filter(
         (s) => s !== "intersex",
       );
       sex = pickRandom(choices);

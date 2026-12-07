@@ -20,6 +20,7 @@
  * No new Api: this is a controller calling the security-threaded Apis.
  */
 
+import { SexDetermination } from "../../../../lib/species/SexDetermination";
 import { SecurityApi } from "../../../../api/security";
 import { TemplatePaths } from "../../../../lib/paths";
 import { CommandController } from "../../../../lib/command/CommandController";
@@ -303,9 +304,9 @@ export const FIELDS: Record<CharGenField, FieldHandler> = {
     isSet: (d) => !!d.sex,
     display: (d) => (d.sex ? cap(d.sex) : undefined),
     options: (d) =>
-      validSexSet(d.sexSystem ?? "").map((s) => ({ value: s, label: cap(s) })),
+      SexDetermination.sexesOf(d.sexSystem ?? "").map((s) => ({ value: s, label: cap(s) })),
     validate: (v, d) => {
-      const set = validSexSet(d.sexSystem ?? "");
+      const set = SexDetermination.sexesOf(d.sexSystem ?? "");
       return set.includes(v.toLowerCase())
         ? undefined
         : `Pick one of: ${set.join(", ")}.`;
@@ -475,25 +476,6 @@ function projectFields(
     }
     return state;
   });
-}
-
-/**
- * The biological-sex options a sex-determination system admits. Shared
- * with `Login`'s guest minter (which filters out `intersex`), so the
- * char-gen and guest paths agree on what each species can be.
- */
-export function validSexSet(system: string): string[] {
-  switch (system) {
-    case "xy":
-    case "zw":
-      return ["male", "female", "intersex"];
-    case "dioecious":
-    case "environmental":
-    case "haplodiploid":
-      return ["male", "female"];
-    default:
-      return [];
-  }
 }
 
 function cap(s: string): string {
