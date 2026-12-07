@@ -23,19 +23,21 @@
  */
 
 /**
- * The branch of government an office belongs to. Executive +
- * legislative only in v1 — there is no `judiciary` branch because there
- * is no judiciary office: the judge is the jury POOL (courts-slate — the
- * anti-office, a panel drawn by lot at the moment of need), not a seat,
- * and its rule is account tenure (`CompactApi.inJuryPool`). The
- * Governor of the Central Bank is `executive` (administering the economy
- * is an executive function — Art. V §9 / VIII §4).
+ * The branch of government an office belongs to, as the constitution draws
+ * them. `judicial` holds the courts' officer — the Clerk of the Courts
+ * (constitution V.5), who keeps the record and attests but decides nothing.
+ * There is no judging office: the judge is the jury POOL (courts-slate — the
+ * anti-office, a panel drawn by lot at the moment of need), and its rule is
+ * account tenure (`CompactApi.inJuryPool`). The Governor of the Central Bank
+ * is `executive` (administering the economy is an executive function —
+ * Art. V §9 / VIII §4).
  */
-export type OfficeBranch = 'executive' | 'legislative';
+export type OfficeBranch = 'executive' | 'legislative' | 'judicial';
 
 export const OFFICE_BRANCHES: readonly OfficeBranch[] = [
   'executive',
   'legislative',
+  'judicial',
 ] as const;
 
 /**

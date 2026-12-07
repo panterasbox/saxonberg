@@ -101,7 +101,7 @@ category — one module, one concept).
   replace, or abolish them — Art. VIII §3); *statute* offices are created
   by an act of the law pack (the Archivist, by the Archive statute).
   (`established` was `founder-established` until the archive build.)
-- **The shipped rows** — twelve seats:
+- **The shipped rows** — eleven seats, the Compact's own (a private body heads itself; see below):
 
   | key | displayName | branch | origin | appointedBy | createdBy |
   |---|---|---|---|---|---|
@@ -114,13 +114,10 @@ category — one module, one concept).
   | `minister-of-trade` | Minister of Trade | executive | established | `prime-minister` | `offices-act/S.5` |
   | `registrar-of-corporations` | Registrar of Corporations | executive | established | `prime-minister` | `offices-act/S.6` |
   | `high-constable` | High Constable | executive | established | `prime-minister` | `offices-act/S.7` |
-  | `guild-master` | Guild Master of the Moderators' Guild | executive | established | `prime-minister` | `offices-act/S` ⚠ |
-  | `show-owner` | Owner of Bobalu Smallberries Productions | executive | established | `prime-minister` | `offices-act/S` ⚠ |
+  | `clerk-of-the-courts` | Clerk of the Courts | judicial | constituted | `prime-minister` | `constitution/V.5` |
   | `archivist` | Archivist | executive | statute | `prime-minister` | `constitution/VI.5` ⚠ |
 
-  ⚠ No provision schedules the Guild Master or the Show Owner (the
-  Offices Act says both leave the list), so they cite the Schedule as a
-  whole; the Archive statute is not yet written, so the Archivist cites
+  ⚠ The Archive statute is not yet written, so the Archivist cites
   the constitutional rule it serves (VI.5, the record in more hands than
   one). The roster's order is derived from the rows: elected seats first,
   the Prime Minister leading, then by key.
@@ -538,19 +535,35 @@ be looking at whether someone is founder or not."* The hiring review made
 every authority ask an office or the pool; the archive build finished
 the job, so that **one rule** names the founder — the founder holds the
 Prime Minister's seat — and `isFounder` and `requiresFoundingAuthority`
-are gone. Two established seats arrived at the hiring review to make it
-true, each appointed by the Prime Minister:
+are gone.
 
-- **`guild-master`** — the Guild Master of the Moderators' Guild, that
-  guild's appointing authority (`{kind: office, office: guild-master}`):
-  who admits a member.
-- **`show-owner`** — the Owner of Bobalu Smallberries Productions, the
-  show's company's appointing authority: who appoints a show moderator.
-  Both are `executive`: it is the branch that *administers*, and neither
-  seat makes law or judges.
+⭐ **The Compact's offices are its own** (owner, 2026-12-06; archive D52).
+A private body heads itself, and its head is never a Compact office. The
+hiring review had made the Moderators' Guild and Bobalu Smallberries
+Productions answer to two Compact seats (`guild-master`, `show-owner`),
+which put a vacant private head's duties on the Prime Minister. Both seats
+are gone:
+
+- **The Moderators' Guild** elects its Guild Master (its charter). Until
+  that first election (not built; dues come with it) its **caretaker is
+  the Clerk of the Courts**, as the Clerk is caretaker for the courts: its
+  appointing authority is `{kind: office, office: clerk-of-the-courts}`, so
+  the Clerk reviews applications (`hiring: reviewed`), and while the
+  Clerk's seat is vacant the Prime Minister carries its duties — the
+  authority's chain, not a founder rule.
+- **Bobalu Smallberries Productions** is headed by its owner, a person:
+  `{kind: account, twitch: Bobalu_Smallberries}` — the Compact character of
+  the account that login links, whichever login it signs in with
+  (employment.md § the appointing authority).
+
+The **Clerk of the Courts** (constitution V.5) is the courts' officer: it
+keeps the record and attests, and decides nothing. Its branch is
+**judicial** — the one office there, since the judge is not an office
+(below). The constitution has the Prime Minister nominate and the three
+chambers confirm; until the chambers sit, the Prime Minister seats it.
 
 The **judge is not an office** (the owner rejected a `magistrate` seat
-and a `judiciary` branch at the same review): it is the **jury pool**
+at the same review; the `judicial` branch holds only the Clerk): it is the **jury pool**
 (courts-slate; Compact Art. VI) — the anti-office, a panel drawn when a
 case needs one. `CompactApi.inJuryPool(subject)` is the one question,
 and its rule is **account tenure** (the Court Act, Schedule S.1): with

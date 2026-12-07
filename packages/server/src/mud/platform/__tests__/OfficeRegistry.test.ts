@@ -172,7 +172,9 @@ describe('OfficeRegistry', () => {
     StuffApi.clearAll();
   });
 
-  it('the twelve office rows, in the roster order, with branch, origin, appointer and the law that creates each', async () => {
+  it('the eleven office rows — the Compact\'s own seats — in the roster order, with branch, origin, appointer and the law that creates each', async () => {
+    installInMemoryStore();
+    await bootRegistry();
     const offices = await CompactApi.offices();
     const byKey = new Map<string, Office>(offices.map((o) => [o.getKey(), o]));
     const office = (key: string): Office => byKey.get(key)!;
@@ -183,12 +185,11 @@ describe('OfficeRegistry', () => {
       'speaker-producer-house',
       'archivist',
       'central-bank-governor',
-      'guild-master',
+      'clerk-of-the-courts',
       'high-constable',
       'minister-of-finance',
       'minister-of-trade',
       'registrar-of-corporations',
-      'show-owner',
     ]);
     // ⭐ Every office cites the provision that creates it (archive D50).
     for (const o of offices) expect(o.getCreatedBy(), o.getKey()).toMatch(/^[a-z-]+\/[A-Z0-9.]+$/);
@@ -200,8 +201,6 @@ describe('OfficeRegistry', () => {
       'minister-of-trade',
       'registrar-of-corporations',
       'high-constable',
-      'guild-master',
-      'show-owner',
     ]) {
       expect(office(key).getBranch(), key).toBe('executive');
       expect(office(key).getOrigin(), key).toBe('established');
@@ -216,6 +215,11 @@ describe('OfficeRegistry', () => {
       origin: 'statute',
       appointedBy: 'prime-minister',
     });
+    // The Clerk of the Courts: the courts' officer, constitutional, seated by the PM until the chambers sit.
+    expect(office('clerk-of-the-courts').getBranch()).toBe('judicial');
+    expect(office('clerk-of-the-courts').getOrigin()).toBe('constituted');
+    expect(office('clerk-of-the-courts').getAppointedBy()).toBe('prime-minister');
+    expect(office('clerk-of-the-courts').getCreatedBy()).toBe('constitution/V.5');
     // The four elected seats: nobody appoints them.
     for (const key of ['prime-minister', 'speaker-producer-house', 'speaker-capital-house', 'speaker-consumer-house']) {
       expect(office(key).getOrigin(), key).toBe('constituted');

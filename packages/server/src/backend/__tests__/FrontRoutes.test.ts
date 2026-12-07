@@ -432,7 +432,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
     const guild = makeStuffAtPath(() => new OrganizationRow(), GUILD);
     guild.name = "the Moderators' Guild";
     guild.setDescription("a private guild");
-    guild.appointingAuthority = { kind: "office", office: "guild-master" } as never;
+    guild.appointingAuthority = { kind: "office", office: "clerk-of-the-courts" } as never;
     guild.positions = [
       {
         key: "member",
@@ -464,7 +464,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
     ] as never;
     const company = makeStuffAtPath(() => new BusinessEntity(), COMPANY);
     company.name = "Bobalu Smallberries Productions";
-    company.appointingAuthority = { kind: "office", office: "show-owner" } as never;
+    company.appointingAuthority = { kind: "account", twitch: "Bobalu_Smallberries" } as never;
     company.positions = [
       { key: "show-moderator", noun: "show-moderator", label: "", wageRate: 1, headcount: 3, hiring: "members", requires: { member: GUILD } },
     ] as never;

@@ -166,6 +166,16 @@ becomes a tagged `PrincipalRef`:
 | `seat` | `GovernmentApi.holdsSeat` | nobody passes |
 | `committee` | `CompactApi.isCommitteeMember` | nobody passes — no office holder sits on every committee (wizard-axis D18); an organization-held extent resolves through the organization's chart, so the executive's committee passes its PM |
 | `owners` | the majority holder of an organization's cap table | only if the majority holder's own authority does |
+| `account` | the Compact character of the account a linked login names (`PlayerApi.accountOfLogin`) | nobody passes — it is a person, and no seat stands in |
+
+⭐ **A person by a linked login (`account`)** (archive D52): `{kind:
+account, twitch: <login>}` (or `google: <email>`) names whoever's account
+that login links — accounts link their logins, so any of them finds the
+same person — and resolves to that account's Compact character. The one
+login → account read is `PlayerApi.accountOfLogin`, shared with the Prime
+Minister's seat by rule (D53). ⚠ Name a public handle in content, never an
+email: the repo is public. Bobalu Smallberries Productions is headed this
+way.
 
 ⭐ **Staff follows the seat.** Because the authority *is* the office, a
 handover moves who may appoint **with no employment or roster record
@@ -175,7 +185,8 @@ touched**.
 one question**, dispatching on the tag and nothing else. There is
 deliberately **no** "which authority does this actor satisfy?" helper —
 that shape turns a refusal into a downgrade. It fails closed throughout:
-an unauthored authority refuses everyone, each delegate already fails
+an unauthored (null) authority refuses everyone — an organization with no
+head yet is held by nobody, with no Prime Minister override — each delegate already fails
 closed with no registry, and the `committee` arm narrows with
 `PlayerApi.isAvatarStuff` before the playerId-keyed group read.
 

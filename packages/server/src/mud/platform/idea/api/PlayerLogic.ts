@@ -6,7 +6,9 @@ import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import Avatar from '../../../lib/character/Avatar';
-import type { User } from '../../../lib/identity/User';
+import { User } from '../../../lib/identity/User';
+import { GoogleProfile } from '../../../lib/identity/GoogleProfile';
+import { TwitchProfile } from '../../../lib/identity/TwitchProfile';
 
 /** The lazily-imported Avatar class's static surface this logic uses. */
 interface AvatarClassRef {
@@ -292,6 +294,28 @@ export class PlayerLogic extends ApiLogic {
   @CallSecurity(PlayerApiCallers)
   public isAvatarIdentityPath(identityPath: string | null | undefined): boolean {
     return isAvatarIdentityPath(identityPath);
+  }
+
+  /** See {@link PlayerApi.accountOfLogin}. Google first, then Twitch; the first account found. */
+  @CallSecurity(PlayerApiCallers)
+  public async accountOfLogin(login: { twitch?: string | null; google?: string | null }): Promise<User | null> {
+    const google = login.google?.trim();
+    if (google) {
+      for (const profile of await GoogleProfile.find<GoogleProfile>({ email: google })) {
+        if (!profile._id) continue;
+        const [user] = await User.find<User>({ googleProfileId: String(profile._id) });
+        if (user) return user;
+      }
+    }
+    const twitch = login.twitch?.trim().toLowerCase();
+    if (twitch) {
+      for (const profile of await TwitchProfile.find<TwitchProfile>({ login: twitch })) {
+        if (!profile._id) continue;
+        const [user] = await User.find<User>({ twitchProfileId: String(profile._id) });
+        if (user) return user;
+      }
+    }
+    return null;
   }
 
   /** See {@link PlayerApi.storedNameOf}. */

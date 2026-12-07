@@ -176,6 +176,15 @@ async function holdsAuthorityImpl(
         : false;
     case 'owners':
       return holdsOwnersAuthority(principal, ref.organization ?? '', depth);
+    case 'account': {
+      // ⭐ A person by a linked login (archive D52): that account's Compact
+      // character, whichever login it signed in with. A non-Avatar, or a
+      // login no account has linked, holds nothing.
+      if (!PlayerApi.isAvatarStuff(principal)) return false;
+      const account = await PlayerApi.accountOfLogin({ twitch: ref.twitch ?? null, google: ref.google ?? null });
+      const id = account?.compactCharacterId() ?? null;
+      return id !== null && id === principal.getPlayerId();
+    }
   }
 }
 
@@ -329,6 +338,8 @@ function authorityKeyOf(ref: PrincipalRef | null): string {
       return `committee:${ref.parcel}`;
     case 'owners':
       return `owners:${ref.organization ?? ''}`;
+    case 'account':
+      return `account:${ref.twitch ?? ''}/${ref.google ?? ''}`;
   }
 }
 

@@ -198,11 +198,12 @@ export const CLOSED_BY_DESIGN: Readonly<Record<string, string>> = {
     'of the move itself (`CapTable.refusalOf`), so a third term is new ' +
     'transfer code, never a row.',
   OFFICE_BRANCHES:
-    'The branches of the Compact as its constitution draws them: an office ' +
-    'is executive or legislative, and there is no judiciary office because ' +
-    'the judge is the jury pool (courts-slate\'s anti-office). A third branch ' +
-    'is a constitutional amendment, not an office row (archive D50: offices ' +
-    'are rows, their branches are the constitution\'s).',
+    'The branches of the Compact as its constitution draws them: executive, ' +
+    'legislative, and judicial — the last holding only the Clerk of the ' +
+    'Courts (V.5), since the judge is the jury pool, never an office ' +
+    '(courts-slate\'s anti-office). A fourth branch is a constitutional ' +
+    'amendment, not an office row (archive D50: offices are rows, their ' +
+    'branches are the constitution\'s).',
   OFFICE_ORIGINS:
     'The sources of law that can create a seat: the constitution ' +
     '(constituted), the law received at the founding (established), and a ' +

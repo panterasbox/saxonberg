@@ -21,9 +21,11 @@ import { AppSettings, AppSettingKeys } from "../../../../../lib/config/AppSettin
 import { MessageApi } from "../../../../../api/message";
 import { Mml } from "../../../../../api/mml";
 import { PersistenceManager } from "../../../../../../backend/PersistenceManager";
-import { makeStuff } from "../../../../../lib/security/__tests__/test-setup";
+import { makeStuff, makeStuffAtPath } from "../../../../../lib/security/__tests__/test-setup";
+import OfficeRegistry from "../../../OfficeRegistry";
 import requiresPrimeMinister from "../../../../../lib/command/validators/requiresPrimeMinister";
 import { CompactApi } from "../../../../../api/compact";
+import { StuffApi } from "../../../../../api/stuff";
 import { ExecutionContextApi } from "../../../../../api/execution-context";
 import type { CommandContext, CommandModel } from "../../../../../api/command";
 import { AuthorMixin } from "../../../../../lib/shell/Author";
@@ -50,6 +52,9 @@ describe("config controllers", () => {
   beforeEach(async () => {
     vi.restoreAllMocks();
     const pm = stubPM();
+    // Office names are read through the one door, the registry (archive D50).
+    CompactApi._resetOfficeRegistryRefForReload();
+    if (!StuffApi.findByTemplatePath("/platform/idea/OfficeRegistry")) makeStuffAtPath(() => new OfficeRegistry(), "/platform/idea/OfficeRegistry");
     // Warm the cache from a seeded row (the seeder's job in real boot).
     pm.setFindResult([
       {

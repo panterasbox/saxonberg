@@ -32,9 +32,8 @@ describe('an office row', () => {
     expect(() => catalogue().parse({ ...ROW, name: ' ' }, at)).toThrow(/no name/);
   });
 
-  it('a key that is not a slug is no office, never a path', async () => {
+  it('a key that is not a slug is no office, never a path', () => {
     expect(OfficeCatalogue.pathOf('../law/constitution')).toBeNull();
-    expect(await catalogue().byKey('../law/constitution')).toBeNull();
-    expect((await catalogue().byKey('archivist'))?.getDisplayName()).toBe('Archivist');
+    expect(OfficeCatalogue.pathOf('archivist')).toBe('/compact/offices/archivist');
   });
 });

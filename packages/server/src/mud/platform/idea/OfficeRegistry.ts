@@ -43,12 +43,11 @@ import { Idea } from '../../lib/stuff/Idea';
 import { CallSecurity } from '../../lib/security/decorators';
 import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 import { User } from '../../lib/identity/User';
-import { GoogleProfile } from '../../lib/identity/GoogleProfile';
-import { TwitchProfile } from '../../lib/identity/TwitchProfile';
 import { PlayerApi } from '../../api/player';
 import { StuffApi } from '../../api/stuff';
 import OfficeCatalogue from './OfficeCatalogue';
 import {
+  type Office,
   type OfficeHolderResult,
   type OfficeRosterRow,
   type OfficeAssignResult,
@@ -57,9 +56,37 @@ import {
 /** The one seat held by rule while no election has certified a holder. */
 const PRIME_MINISTER = 'prime-minister';
 
-/** The office rows' catalogue (loaded on use). */
-function offices(): OfficeCatalogue {
+/** The office rows' catalogue (loaded on use) — read here and nowhere else. */
+function catalogue(): OfficeCatalogue {
   return StuffApi.singletonSync('/platform/idea/OfficeCatalogue', () => new OfficeCatalogue());
+}
+
+/** The office keyed `key`, or null when no row has it (a key that is not a slug is no office). */
+async function officeAt(key: string): Promise<Office | null> {
+  const path = OfficeCatalogue.pathOf(key);
+  if (path === null) return null;
+  const kept = catalogue().peek(path);
+  if (kept) return kept;
+  const { DocumentApi } = await import('../../api/document');
+  const doc = await DocumentApi.read(path);
+  return doc && doc.getKind() === 'office' ? catalogue().ensure(path) : null;
+}
+
+/** Every office, in the roster's order: every row in the store, with any already resident. */
+async function everyOffice(): Promise<Office[]> {
+  await catalogue().all();
+  return [...catalogue().resident()].sort(rosterOrder);
+}
+
+/**
+ * The roster's order, derived from the rows: the elected seats first (the
+ * Prime Minister leading, then the Speakers), then the appointed seats; by
+ * key within each.
+ */
+function rosterOrder(a: Office, b: Office): number {
+  if (a.isElected() !== b.isElected()) return a.isElected() ? -1 : 1;
+  if (a.getKey() === PRIME_MINISTER || b.getKey() === PRIME_MINISTER) return a.getKey() === PRIME_MINISTER ? -1 : 1;
+  return a.getKey().localeCompare(b.getKey());
 }
 import { OfficeHolder } from '../../lib/governance/OfficeHolder';
 import type { VetoResult } from '../../lib/errors';
@@ -175,18 +202,30 @@ export default class OfficeRegistry extends OfficeRegistryBase {
     const id = (playerId ?? '').trim();
     if (id.length === 0) return [];
     const out: string[] = [];
-    for (const office of await offices().ordered()) {
+    for (const office of await everyOffice()) {
       const held = await this.resolveHolder(office.getKey());
       if (held.kind === 'seated' && held.holderPlayerId === id) out.push(office.getKey());
     }
     return out;
   }
 
+  /** The office keyed `officeKey`, or null — the one door to an office's definition. */
+  @CallSecurity(OfficeApiCallers)
+  public async office(officeKey: string): Promise<Office | null> {
+    return officeAt(officeKey);
+  }
+
+  /** Every office, in the roster's order. */
+  @CallSecurity(OfficeApiCallers)
+  public async offices(): Promise<Office[]> {
+    return everyOffice();
+  }
+
   /** The public transparency surface: every office + its current holder. */
   @CallSecurity(OfficeApiCallers)
   public async roster(): Promise<OfficeRosterRow[]> {
     const out: OfficeRosterRow[] = [];
-    for (const office of await offices().ordered()) {
+    for (const office of await everyOffice()) {
       const held = await this.resolveHolder(office.getKey());
       out.push({
         ...office.toRosterRow(),
@@ -209,7 +248,7 @@ export default class OfficeRegistry extends OfficeRegistryBase {
     playerId: string,
     officeKey: string,
   ): Promise<OfficeAssignResult> {
-    const office = await offices().byKey(officeKey);
+    const office = await officeAt(officeKey);
     if (!office) {
       return {
         ok: false,
@@ -217,7 +256,7 @@ export default class OfficeRegistry extends OfficeRegistryBase {
         facts: {
           what: officeKey,
           noun: 'office',
-          offered: (await offices().ordered()).map((o) => o.getDisplayName()).join(', '),
+          offered: (await everyOffice()).map((o) => o.getDisplayName()).join(', '),
         },
       };
     }
@@ -250,7 +289,7 @@ export default class OfficeRegistry extends OfficeRegistryBase {
    */
   @CallSecurity(OfficeApiCallers)
   public async vacate(officeKey: string): Promise<string | null> {
-    const office = await offices().byKey(officeKey);
+    const office = await officeAt(officeKey);
     if (!office) return null;
     const row = await OfficeHolder.findByOfficeKey(office.getKey());
     if (!row || !row._id) return null;
@@ -265,7 +304,7 @@ export default class OfficeRegistry extends OfficeRegistryBase {
 
   /** The holder of `officeKey`, read once (see {@link holderOf}). */
   private async resolveHolder(officeKey: string): Promise<OfficeHolderResult> {
-    const office = await offices().byKey(officeKey);
+    const office = await officeAt(officeKey);
     if (!office) return { kind: 'unknown', officeKey };
     const key = office.getKey();
     const row = await OfficeHolder.findByOfficeKey(key);
@@ -321,28 +360,9 @@ export default class OfficeRegistry extends OfficeRegistryBase {
     return user;
   }
 
+  /** The account the deploy credential names — the one rule's lookup, shared (archive D53). */
   private async founderUser(): Promise<User | null> {
-    if (this.founderGoogleEmail !== null) {
-      const profiles = await GoogleProfile.find<GoogleProfile>({
-        email: this.founderGoogleEmail,
-      });
-      for (const profile of profiles) {
-        if (!profile._id) continue;
-        const [user] = await User.find<User>({ googleProfileId: String(profile._id) });
-        if (user) return user;
-      }
-    }
-    if (this.founderTwitchLogin !== null) {
-      const profiles = await TwitchProfile.find<TwitchProfile>({
-        login: this.founderTwitchLogin,
-      });
-      for (const profile of profiles) {
-        if (!profile._id) continue;
-        const [user] = await User.find<User>({ twitchProfileId: String(profile._id) });
-        if (user) return user;
-      }
-    }
-    return null;
+    return PlayerApi.accountOfLogin({ google: this.founderGoogleEmail, twitch: this.founderTwitchLogin });
   }
 
   /** Singleton refusal (mirrors RecipeCatalogue / AccessRegistry). */

@@ -14,7 +14,7 @@
  * press secretary. So nothing in this file is ever consulted by a
  * do-the-work check — see `mayPublishAs` for the other half.
  *
- * ## The five kinds
+ * ## The six kinds
  *
  * | kind | resolves through | the Prime Minister passes on a cold box? |
  * |---|---|---|
@@ -23,6 +23,7 @@
  * | `seat` | `GovernmentApi.holdsSeat` | no |
  * | `committee` | `CompactApi.isCommitteeMember` | no — nobody sits on every committee (wizard-axis D18) |
  * | `owners` | the majority holder of an organization's cap table (`CapTableMixin`) | only if the majority holder's own authority does |
+ * | `account` | the Compact character of the account a linked login names (`PlayerApi.compactCharacterOfLogin`) | no |
  *
  * ⚠ The last column is load-bearing, not trivia. Only `office` carries
  * the vacancy rule, so **an authority the Prime Minister cannot satisfy
@@ -30,11 +31,16 @@
  * by hand. That is why the Compact's own press office names a committee
  * rather than a group that could seed empty.
  *
- * ⭐ **Things check real offices and institutions** (hiring review,
- * 2026-12-02). An organization run before there is anyone to hand it to
- * names a caretaker OFFICE — the Moderators' Guild `guild-master`, the
- * show's company `show-owner` — a vacant executive seat whose duties rest
- * with the Prime Minister until `office assign` fills it.
+ * ⭐ **A private body heads itself** (owner, 2026-12-06). The Compact's
+ * offices are the Compact's own seats; a private organization names its
+ * own head — its owners, a person (`account`), or none yet — and the
+ * Prime Minister has no part in it.
+ *
+ * ⭐ `account` names a PERSON by one of their linked logins (a Twitch
+ * handle, a Google email): the authority is that account's Compact
+ * character, whichever login it signs in with. Bobalu Smallberries
+ * Productions is headed this way (archive D52). ⚠ Name a public handle in
+ * content, never an email: the repo is public.
  *
  * ⭐ `owners` (the institutions slate's cap table) is
  * *whoever holds a majority of this organization's table appoints*: a
@@ -58,7 +64,8 @@ export type PrincipalRefKind =
   | 'office'
   | 'seat'
   | 'committee'
-  | 'owners';
+  | 'owners'
+  | 'account';
 
 /** The blessed kind vocabulary (validation array). */
 export const PRINCIPAL_REF_KINDS: readonly PrincipalRefKind[] = [
@@ -67,6 +74,7 @@ export const PRINCIPAL_REF_KINDS: readonly PrincipalRefKind[] = [
   'seat',
   'committee',
   'owners',
+  'account',
 ] as const;
 
 /** A specific entity, by durable templatePath — the shipped proprietor edge. */
@@ -110,12 +118,26 @@ export interface OwnersPrincipalRef {
 }
 
 /** Who may fill an organization's positions. */
+/**
+ * A person, by one of their linked logins: the Compact character of the
+ * account that login belongs to (archive D52). One login is enough —
+ * accounts link their logins, so any of them finds the same person.
+ */
+export interface AccountPrincipalRef {
+  kind: 'account';
+  /** A Twitch login (public; the one to name in content). */
+  twitch?: string;
+  /** A Google email — for configuration, never for a public row. */
+  google?: string;
+}
+
 export type PrincipalRef =
   | EntityPrincipalRef
   | OfficePrincipalRef
   | SeatPrincipalRef
   | CommitteePrincipalRef
-  | OwnersPrincipalRef;
+  | OwnersPrincipalRef
+  | AccountPrincipalRef;
 
 /**
  * Coerce a seed / hydrated blob into a {@link PrincipalRef}, or `null`
@@ -156,6 +178,13 @@ export class Authority {
         return typeof r.parcel === 'string' && r.parcel.length > 0
           ? { kind: 'committee', parcel: r.parcel }
           : null;
+      case 'account': {
+        const twitch = typeof r.twitch === 'string' && r.twitch.trim() !== '' ? r.twitch.trim() : undefined;
+        const google = typeof r.google === 'string' && r.google.trim() !== '' ? r.google.trim() : undefined;
+        return twitch || google
+          ? { kind: 'account', ...(twitch ? { twitch } : {}), ...(google ? { google } : {}) }
+          : null;
+      }
       case 'owners':
         return typeof r.organization === 'string' && r.organization.length > 0
           ? { kind: 'owners', organization: r.organization }

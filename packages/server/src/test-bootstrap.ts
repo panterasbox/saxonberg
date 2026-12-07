@@ -335,14 +335,12 @@ function rememberKernelDocuments(): void {
   // never drift from content.
   const officeDir = join(root, "compact", "offices");
   if (existsSync(officeDir)) {
-    StuffApi.singletonSync("/platform/idea/OfficeCatalogue", () => new OfficeCatalogue()).rememberWhole(
-      readdirSync(officeDir)
-        .filter((f) => f.endsWith(".yaml"))
-        .map((f) => ({
-          path: `/compact/offices/${f.slice(0, -".yaml".length)}`,
-          data: (YAML.parse(readFileSync(join(officeDir, f), "utf8")) ?? {}) as Record<string, unknown>,
-        })),
-    );
+    const offices = StuffApi.singletonSync("/platform/idea/OfficeCatalogue", () => new OfficeCatalogue());
+    for (const f of readdirSync(officeDir).filter((n) => n.endsWith(".yaml"))) {
+      const path = `/compact/offices/${f.slice(0, -".yaml".length)}`;
+      const data = (YAML.parse(readFileSync(join(officeDir, f), "utf8")) ?? {}) as Record<string, unknown>;
+      offices.remember(path, offices.parse(data, path));
+    }
   }
   // The topic vocabulary, as the first scene's warm would leave it — so a
   // suite's scenes deliver synchronously, as every scene after a world's

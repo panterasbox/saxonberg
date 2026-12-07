@@ -14,6 +14,7 @@ import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { EXIT_KIND_TEST_ROWS } from '../../../mud/lib/security/__tests__/test-setup';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import AccessRegistry from "../idea/AccessRegistry";
+import OfficeRegistry from "../idea/OfficeRegistry";
 import GroupRegistry from "../idea/GroupRegistry";
 import ParcelRegistry from "../idea/ParcelRegistry";
 import Avatar from "../agent/PrimaryAvatar";
@@ -89,6 +90,13 @@ function installInMemoryStore(initial: Doc[] = []): Doc[] {
     isConnected: () => true,
   }) as unknown as PersistenceManager);
   return store;
+}
+
+
+/** The office registry at its path, so office definitions read through the one door. */
+function standOfficeRegistry(): void {
+  CompactApi._resetOfficeRegistryRefForReload();
+  makeStuffAtPath(() => new OfficeRegistry(), "/platform/idea/OfficeRegistry");
 }
 
 async function bootRegistry(): Promise<AccessRegistry> {
@@ -322,6 +330,7 @@ describe("the Prime Minister backstop", () => {
     // The registry names the seat as a string literal. If the
     // governance vocabulary renames it, the backstop would point at
     // nothing and silently confer nothing at all.
+    standOfficeRegistry();
     expect(await CompactApi.office("prime-minister")).toBeTruthy();
   });
 

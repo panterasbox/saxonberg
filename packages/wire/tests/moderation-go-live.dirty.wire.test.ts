@@ -763,7 +763,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     dee = await Session.open(deeName, { startLocation: PLAZA });
     expectOk(await dee.cmd('introduce'));
     // ⭐ A constable is hired from the Moderators' Guild (hiring W4): admit
-    // Dee as a member first — the founder is its guild master.
+    // Dee as a member first — the founder, as Prime Minister, carries the vacant Clerk of the Courts' duties as the guild's caretaker (archive D52).
     expectOk(await founder.cmd(`house appoint ${deeName} to member at /stuff/idea/Organization/the-moderators-guild`));
     expectOk(await founder.cmd(`house appoint ${deeName} to constable at /compact/constabulary`));
 

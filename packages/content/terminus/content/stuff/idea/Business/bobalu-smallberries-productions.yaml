@@ -5,10 +5,11 @@
 # one back in its `hiredBy` (D8 — a pair counts only when both rows
 # agree; `lint:openings` holds it).
 #
-# - Its appointing authority is the Owner's OFFICE (`show-owner`), which
-#   a vacant executive seat whose duties are the Prime Minister's until it
-#   is filled with `office assign` — an office, never a person (the
-#   owner, 2026-12-02).
+# - It is headed by its owner, Bobalu Smallberries (owner, 2026-12-06,
+#   archive D52): a private company, not a Compact office, so its
+#   appointing authority is a PERSON — the Compact character of the account
+#   his Twitch login links (any login he signs in with finds the same
+#   account). Named by the public handle only, never an email.
 # - No `operatingLocations`: the company has no place yet, so a show
 #   moderator clocks on from anywhere (D11). The wage is the seat's rate
 #   times the game-hours clocked on, out of the company's own account.
@@ -24,8 +25,8 @@ class: /platform/idea/Business
 data:
   name: Bobalu Smallberries Productions
   appointingAuthority:
-    kind: office
-    office: show-owner
+    kind: account
+    twitch: Bobalu_Smallberries
   positions:
     # ⭐ Hired from the guild (D3): three seats, members only. `wageRate`
     # is minor units (zorkmids) per game-hour on shift — 1z an hour.

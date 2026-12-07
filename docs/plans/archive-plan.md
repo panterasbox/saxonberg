@@ -667,6 +667,25 @@ the rest *"yes to all"*)
   11 share one stop, step 14 runs before step 13 (the wipe empties accounts and seats), step 12 asks the pool through
   `court decide`, and step 11's staged loss is the archive's own drill rows, read back with `archive log`.
 
+- **D52 — The Compact's offices are its own** (owner, 2026-12-06: *"you put all these offices under compact/ but
+  they're not all answerable to the compact. the moderators guild master is totally independent"*; *"Bobalu
+  Smallberries Productions should be headed by Bobalu Smallberries"*; *"I actually think it might make more sense
+  for the court clerk to be the moderators guild caretaker the same way they are caretaker for the courts"*;
+  *"judicial branch is fine"*). The list is eleven seats: `guild-master` and `show-owner` are gone, and the
+  **Clerk of the Courts** is added (`constitution/V.5`, `constituted`, appointed by the PM until the chambers sit,
+  branch **`judicial`**, a new member of the closed `OFFICE_BRANCHES` with its reason at
+  `lint:closed-vocabularies`). The Moderators' Guild keeps `hiring: reviewed`; its caretaker until it elects a
+  Guild Master is the Clerk (`{kind: office, office: clerk-of-the-courts}`). Bobalu Smallberries Productions is
+  headed by `{kind: account, twitch: Bobalu_Smallberries}` — his public handle only; never an email in the repo.
+- **D53 — One login → account read.** `PlayerApi.accountOfLogin({ twitch?, google? })` (gated to
+  `OfficeRegistry` and `EmploymentLogic`) is the lookup the founder seat already did; the founder rule now calls
+  it with the deploy credential, and the new `account` principal kind calls it with the row's login. Test worlds
+  sign in as that account with the harness's existing `linked: { twitch }` login option, so no new option.
+- **D50/D51 follow-up — one door.** Only `OfficeRegistry` reads `OfficeCatalogue` (`office(key)`, `offices()`, the
+  roster order); `CompactLogic` asks the registry. The catalogue is `pathOf` + `parse`, and tests seed it by
+  `remember`, as the shapes are.
+
+
 - **D50 — Offices are rows that cite law** (owner, 2026-12-06, in review: *"offices as law rows"*; then, of two shapes,
   *"Office rows that cite law"* — not a typed clause in the Offices Act, because the law pack is unmerged in !789).
   Creating an office is a legislative act, so a code table (`OFFICE_APPARATUS`) put the pen in the wrong hand: only
