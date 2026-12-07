@@ -560,6 +560,18 @@ export function AtmosphericMixin<
     /** Derived standing amounts (a seam's write-through); never decay. */
     public _atmosphereStanding: Concentrate[] = [];
     /**
+     * The restore door for the standing gases, the twin of
+     * {@link set_atmosphereContents}: a mine's firedamp (`Working` writes it)
+     * persists here, and every reader of the air (the ignition check, the
+     * smell, a reading) peeks its material. ⚠ Before 2026-12-06 there was no
+     * door (soak lane census), so after a restart the gas was cold until
+     * something else loaded it, and a firedamp check could skip silently.
+     */
+    public set_atmosphereStanding(value: Concentrate[] | null): Promise<void> | undefined {
+      this._atmosphereStanding = Array.isArray(value) ? value : [];
+      return MaterialApi.materials().ensureCited(this._atmosphereStanding.map((c) => c.type));
+    }
+    /**
      * Game-time (s) of the last contents decay. ⚠ `-1` is unseeded, NOT
      * `0`: game-time zero is a legal instant — it is the first instant of
      * a fresh world — and a `0` sentinel makes the decay silently never
