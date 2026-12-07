@@ -791,10 +791,13 @@ export function shippedKindDirs(contentDir: string = CONTENT): Map<string, { kin
   const out = new Map<string, { kind: string; ext: string }>();
   for (const d of kindDeclarations(contentDir)) {
     const shipped = ((d.data.traits ?? {}) as Record<string, unknown>).shipped as
-      | { dir?: unknown; ext?: unknown }
+      | { dir?: unknown; "in-tree"?: unknown; ext?: unknown }
       | undefined;
-    if (shipped && typeof shipped.dir === "string") {
-      out.set(shipped.dir, { kind: d.name, ext: typeof shipped.ext === "string" ? shipped.ext : "yaml" });
+    // The installer's rule (`PackLogic.nonTemplateDirs`): an in-tree kind's
+    // dir (`cmd`, `ops`) at the top of a tree holds documents too.
+    const dir = typeof shipped?.dir === "string" ? shipped.dir : shipped?.["in-tree"];
+    if (shipped && typeof dir === "string") {
+      out.set(dir, { kind: d.name, ext: typeof shipped.ext === "string" ? shipped.ext : "yaml" });
     }
   }
   return out;
