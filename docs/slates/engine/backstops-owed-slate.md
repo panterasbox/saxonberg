@@ -110,9 +110,12 @@ heat budget, the places it may use and the towns' commons, and
   The same goes for sleep: !771's place-rows drive logs its bodies out
   across jump steps. A body left online for ~36 game hours fell asleep, and
   `analyze` then answered *"I don't understand"* (build-2, 2026-12-02).
-  Whether a sleeper may analyze is a design call. *"I don't understand"* is
-  not an honest refusal either way: the verb exists, so the refusal should
-  say the body is asleep.
+  ⚠ Corrected 2026-12-06: sleep does not cause that. `analyze` carries
+  `requiresAwake` (since 11-29), which refuses a sleeper with *"You are
+  asleep."*, and no affordance path reads sleep. The 12-02 line came from
+  elsewhere, most likely the drive's reply capture after the jump. The
+  workaround still hides what a sleeping, online body meets: rerun the
+  drive without it and read its diagnostic dump.
 - **The tinker's round has no fire of its own**: his `stokes` duty went with
   the first-burner fallback (he lit the smelter's).
 - **Off-shift clothes** (D14): a seat's kit stays on while the seat is
