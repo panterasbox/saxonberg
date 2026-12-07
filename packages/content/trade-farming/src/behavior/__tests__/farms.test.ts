@@ -17,7 +17,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { brain as farms } from '../farms';
 import type { BrainContext } from '@saxonberg/server/mud/lib/behavior/brain';
 import WaterController from '@saxonberg/server/mud/platform/idea/cmd/bulk/WaterController';
-import HarvestController from '@saxonberg/server/mud/platform/idea/cmd/inventory/HarvestController';
+import HarvestController from '@saxonberg/server/mud/platform/idea/cmd/inventory/planting/harvest/HarvestController';
 import ShelfConsignController from '@saxonberg/server/mud/platform/idea/cmd/retail/ShelfConsignController';
 import WalletUseController from '@saxonberg/server/mud/platform/idea/cmd/banking/wallet/WalletUseController';
 import StockBase from '@saxonberg/server/mud/lib/retail/Stock';

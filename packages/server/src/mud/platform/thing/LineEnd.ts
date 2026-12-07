@@ -30,8 +30,8 @@ export default class LineEnd extends TieableMixin(TetherEndMixin(WieldableMixin(
     self: [],
     // Whoever holds the end (item → holder) can signal up it and tie it to
     // a load; a tied end lying beside its load can be untied by anybody there.
-    environment: ['platform/cmd/inventory/tug.yaml', 'platform/cmd/inventory/tie.yaml'],
-    peers: ['platform/cmd/inventory/untie.yaml'],
+    environment: ['platform/cmd/inventory/cordage/tug.yaml', 'platform/cmd/inventory/cordage/tie.yaml'],
+    peers: ['platform/cmd/inventory/cordage/untie.yaml'],
   };
 
   /** The line this is the end of (runtime live ref). */

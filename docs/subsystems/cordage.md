@@ -35,12 +35,12 @@ Protocols (kernel, `lib/spatial/`): **`Tieable`** (`tieTo(by, load, knot)` /
 
 | verb | view | the thing that decides |
 |---|---|---|
-| `tie` `<gear> to <load> [with <knot>]` | `platform/cmd/inventory/tie.yaml` | `Tieable.tieTo` |
-| `untie <thing>` | `platform/cmd/inventory/untie.yaml` | `Tieable.untieBy` |
-| `tug <end>` | `platform/cmd/inventory/tug.yaml` | `LineEnd.tug` |
+| `tie` `<gear> to <load> [with <knot>]` | `platform/cmd/inventory/cordage/tie.yaml` | `Tieable.tieTo` |
+| `untie <thing>` | `platform/cmd/inventory/cordage/untie.yaml` | `Tieable.untieBy` |
+| `tug <end>` | `platform/cmd/inventory/cordage/tug.yaml` | `LineEnd.tug` |
 | `cut <rope> at <length>` | `platform/cmd/crafting/cut.yaml` | `Rope.cutPlan` (a `cutting` tool) |
 | `splice <rope> to <rope>` / `splice` at a pole | `platform/cmd/crafting/splice.yaml` | `Spliceable.spliceBy` |
-| `coil <rope>` | `platform/cmd/inventory/coil.yaml` | `Rope.coilPlan` |
+| `coil <rope>` | `platform/cmd/inventory/cordage/coil.yaml` | `Rope.coilPlan` |
 | `climb down` / `climb up` | `platform/cmd/movement/climb.yaml` | the enablement walk finds the rope / its end |
 | `belay <person> [with <rope>]`; off the belay = `untie <rope>` | `platform/cmd/movement/belay.yaml` | `Rope.belayFor` → `BelayEngagement`; `Rope.untieBy` ends it (climber stays tied) |
 | `twist <yarn | strands> [--yarns n] [--length m] [--mark c]` | `trade/cordage/cmd/cordage/twist.yaml` | `RopeJack.twistPlan` |

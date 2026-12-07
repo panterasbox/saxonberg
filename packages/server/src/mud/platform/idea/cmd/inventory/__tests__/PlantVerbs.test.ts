@@ -11,8 +11,8 @@
 import "../../../../../../test-bootstrap";
 import { AdvancementMixin } from '../../../../../lib/advancement/Advancement';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import PlantController from '../PlantController';
-import RepotController from '../RepotController';
+import PlantController from '../planting/PlantController';
+import RepotController from '../planting/RepotController';
 import Plant from '../../../../thing/Plant';
 import PlantPot, { PLANT_SLOT } from '../../../../thing/PlantPot';
 import Seed from '../../../../thing/Seed';

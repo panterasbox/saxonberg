@@ -69,7 +69,7 @@ export function WardrobeMixin<TBase extends MixinConstructor<Stuff>>(
      * the keeper affords it, to itself.
      */
     static commandContributions: CommandContributions = {
-      self: ['platform/cmd/inventory/outfit.yaml'],
+      self: ['platform/cmd/inventory/wearing/outfit.yaml'],
       peers: [],
       environment: [],
     };

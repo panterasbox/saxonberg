@@ -309,7 +309,7 @@ describe('the command panel — what can I type, and what gates it', () => {
       subcommands: { here: {} },
       validators: ['/lib/command/validators/requiresAnimate'],
     } as never);
-    const out = await panel({ kind: 'command', of: 'platform/cmd/inventory/plant.yaml' });
+    const out = await panel({ kind: 'command', of: 'platform/cmd/inventory/planting/plant.yaml' });
     expect(out).toContain('plant');
     expect(out).toContain('Put a seed in the ground');
     expect(out).toContain('here');

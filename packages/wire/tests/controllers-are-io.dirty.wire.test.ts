@@ -1024,7 +1024,7 @@ suite('15. read a page, read a display, cast from a scroll', () => {
 
 suite('16. an alternate `harvest` controller: same world, other words', () => {
   afterAll(parkAll);
-  const VIEW = '/platform/cmd/inventory/harvest';
+  const VIEW = '/platform/cmd/inventory/planting/harvest';
   // ⭐ A view is its titleholder's to change, and /platform is the executive's:
   // the wizard takes the title for the length of the step and hands it back.
   const EXTENT = '/platform';
@@ -1065,11 +1065,11 @@ suite('16. an alternate `harvest` controller: same world, other words', () => {
     });
     open.push(gov);
     await gov.drainProse();
-    await install('/platform/idea/cmd/inventory/HarvestWordedController');
+    await install('/platform/idea/cmd/inventory/planting/harvest/HarvestWordedController');
   }, 300_000);
 
   afterAll(async () => {
-    await install('/platform/idea/cmd/inventory/HarvestController');
+    await install('/platform/idea/cmd/inventory/planting/harvest/HarvestController');
     await ev(gov, `(await ParcelApi.transfer('/platform', ${holder}), true)`, EXTENT);
   });
 

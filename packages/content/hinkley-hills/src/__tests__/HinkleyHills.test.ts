@@ -19,10 +19,10 @@
 import "@saxonberg/server/test-bootstrap";
 import { withSaveMany } from '@saxonberg/server/mud/lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import PlantController from '@saxonberg/server/mud/platform/idea/cmd/inventory/PlantController';
+import PlantController from '@saxonberg/server/mud/platform/idea/cmd/inventory/planting/PlantController';
 import WaterController from '@saxonberg/server/mud/platform/idea/cmd/bulk/WaterController';
 import FeedController from '@saxonberg/server/mud/platform/idea/cmd/bulk/FeedController';
-import HarvestController from '@saxonberg/server/mud/platform/idea/cmd/inventory/HarvestController';
+import HarvestController from '@saxonberg/server/mud/platform/idea/cmd/inventory/planting/harvest/HarvestController';
 import WateringCan from '@saxonberg/server/mud/platform/thing/WateringCan';
 import Receptacle from '@saxonberg/server/mud/platform/thing/Receptacle';
 import Crop from '@saxonberg/server/mud/platform/thing/Crop';

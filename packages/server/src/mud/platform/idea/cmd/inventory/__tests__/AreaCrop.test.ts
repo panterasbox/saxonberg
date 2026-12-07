@@ -18,9 +18,9 @@
 import "../../../../../../test-bootstrap";
 import { AdvancementMixin } from '../../../../../lib/advancement/Advancement';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import HarvestController from '../HarvestController';
-import HarvestAskingController from '../HarvestAskingController';
-import PlantController from '../PlantController';
+import HarvestController from '../planting/harvest/HarvestController';
+import HarvestAskingController from '../planting/harvest/HarvestAskingController';
+import PlantController from '../planting/PlantController';
 import Plant from '../../../../thing/Plant';
 import Crop from '../../../../thing/Crop';
 import Seed from '../../../../thing/Seed';

@@ -206,7 +206,7 @@ describe('Panel — the stack', () => {
   it('re-declares the four cultivation views (a class static SHADOWS the mixin list)', () => {
     const peers = Panel.commandContributions.peers ?? [];
     for (const v of ['plant', 'repot', 'harvest']) {
-      expect(peers).toContain(`platform/cmd/inventory/${v}.yaml`);
+      expect(peers).toContain(`platform/cmd/inventory/planting/${v}.yaml`);
     }
     expect(peers).toContain('platform/cmd/bulk/feed.yaml');
   });

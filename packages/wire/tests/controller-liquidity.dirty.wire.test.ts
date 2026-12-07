@@ -720,19 +720,19 @@ const PILOT_BANK = '/world/terminus/city/wharfside/bank';
 suite('1–2. a wizard re-points a view: the same world in other words, and a controller that asks', () => {
   afterAll(parkAll);
   const VIEWS: Record<string, string> = {
-    harvest: '/platform/cmd/inventory/harvest',
+    harvest: '/platform/cmd/inventory/planting/harvest',
     order: '/platform/cmd/retail/order',
     smelt: '/trade/smelting/cmd/smelting/smelt',
     butcher: '/trade/cooking/cmd/crafting/butcher',
   };
   const SHIPPED: Record<string, string> = {
-    harvest: '/platform/idea/cmd/inventory/HarvestController',
+    harvest: '/platform/idea/cmd/inventory/planting/harvest/HarvestController',
     order: '/platform/idea/cmd/retail/OrderController',
     smelt: '/trade/smelting/idea/cmd/smelting/SmeltController',
     butcher: '/trade/cooking/idea/cmd/crafting/ButcherController',
   };
   const WORDED: Record<string, string> = {
-    harvest: '/platform/idea/cmd/inventory/HarvestWordedController',
+    harvest: '/platform/idea/cmd/inventory/planting/harvest/HarvestWordedController',
     order: '/platform/idea/cmd/retail/OrderWordedController',
     smelt: '/trade/smelting/idea/cmd/smelting/SmeltWordedController',
     butcher: '/trade/cooking/idea/cmd/crafting/ButcherWordedController',
@@ -811,7 +811,7 @@ suite('1–2. a wizard re-points a view: the same world in other words, and a co
     const namedShape = shape(named);
     await park(shipped);
 
-    await install(VIEWS.harvest!, '/platform/idea/cmd/inventory/HarvestAskingController');
+    await install(VIEWS.harvest!, '/platform/idea/cmd/inventory/planting/harvest/HarvestAskingController');
     try {
       const asker = await stager(uniqueHandle('cliq-reap-b'), P.upperBench);
       let asked: unknown = null;

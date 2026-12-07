@@ -16,9 +16,9 @@ import Rope from './Rope';
 export default class RopeEnd extends ClimbableMixin(LineEnd) {
   static commandContributions: CommandContributions = {
     self: [],
-    environment: ['platform/cmd/inventory/tug.yaml', 'platform/cmd/inventory/tie.yaml'],
+    environment: ['platform/cmd/inventory/cordage/tug.yaml', 'platform/cmd/inventory/cordage/tie.yaml'],
     // A hanging end at the bottom of a drop is climbed, by anybody there.
-    peers: ['platform/cmd/inventory/untie.yaml', 'platform/cmd/movement/climb.yaml'],
+    peers: ['platform/cmd/inventory/cordage/untie.yaml', 'platform/cmd/movement/climb.yaml'],
   };
 
   /** The rope this is the end of, when it is one. */

@@ -199,7 +199,7 @@ export default class Boat extends LiftSourceMixin(BoatBase) implements LiftSourc
     // ⭐ Whoever is in the water beside her can right her (D22): `pull`, the
     // trap's way (the river drive: a swamped canoe's people were told
     // "I don't understand 'pull'").
-    peers: ['platform/cmd/inventory/pull.yaml'],
+    peers: ['platform/cmd/inventory/cordage/pull.yaml'],
   };
 
   static markupAugmenters: MarkupAugmenter[] = [boatAugmenter];
