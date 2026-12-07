@@ -405,6 +405,13 @@ gate:**
 people: `joules` feeds the object arm only, and the body arm's abstract
 `energy` token did not move.
 
+## The mind (mind build, 2026-12)
+
+`getComposureFactor()` folds the caster's equanimity factor ([mind.md](./mind.md)) into the Reeve Line's SLOPE, never
+its floor (`C = C_band · (f + (1 − f) · m · e)`) — a frayed mind is easier to pattern, and the floor holds — and mana's
+coupled consumer carries the mind's mana factor as its `throttle` (0.9 · 0.75 · 0.5). `CastActivity` and
+`StudyActivity` declare `ExerciseActivity` (`exercise: null`), so a long cast or study begun frayed takes longer.
+
 ## Dials
 
 20 `magic.*` AppSettings: `castSecondsDefault` / `costDefault` /

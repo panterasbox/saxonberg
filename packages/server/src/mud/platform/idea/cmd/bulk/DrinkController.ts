@@ -8,7 +8,7 @@
  * v1 default is a no-op.
  */
 
-import { CommandController } from '../../../../lib/command/CommandController';
+import MouthfulController from './MouthfulController';
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import type { MqlOneResult } from '../../../../api/mql';
 import { BulkableApi } from '../../../../api/bulk';
@@ -29,7 +29,7 @@ interface DrinkModel extends CommandModel {
 }
 
 
-export default class DrinkController extends CommandController<DrinkModel> {
+export default class DrinkController extends MouthfulController<DrinkModel> {
   async execute(model: DrinkModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
     const target = model.target.stuff;
@@ -118,6 +118,10 @@ export default class DrinkController extends CommandController<DrinkModel> {
       MixinApi.isBulkable(target) ? target.drinkMeasure() : { kind: 'all' },
       model.exact === true,
     );
+    // ⭐ How it reads before it is gone (mind D14) — the palate's read, as
+    // `eat` takes it; a mind reads the liking.
+    const palate = MixinApi.isPalate(giver) ? giver : null;
+    const savor = palate?.takeMouthful(target) ?? null;
     const result = BulkableApi.transfer(fromSlot, null, amount);
     for (const note of result.notes) context.note(note);
 
@@ -131,11 +135,14 @@ export default class DrinkController extends CommandController<DrinkModel> {
 
     BulkableApi.ingest(giver, material, result.applied, payload, hostKg);
 
+    const wentDown = savor && palate
+      ? DrinkController.wentDownLine(savor.liking.word, palate.hungerRaises())
+      : '';
     const drunk = seenAs
-      ? Mml.compose`You drink ${seenAs}.`
+      ? Mml.compose`You drink ${seenAs}.${wentDown}`
       : Mml.compose`You drink the ${
           CraftingApi.blendAppearance(payload, material) || 'it'
-        }.`;
+        }.${wentDown}`;
     MessageApi.scene(giver)
       .topic(TOPIC)
       .toSelf(drunk)

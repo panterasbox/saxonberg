@@ -229,6 +229,7 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
   const factor = await repetitionFactor(trope, binding, now);
   const perOther = trope.repeat?.per ? binding[trope.repeat.per] ?? '' : '';
   let againstGrain: Stuff | null = null;
+  let grainBand: string = TraitBand.FLOOR;
 
   for (const write of trope.writes) {
     const trait = traitWrite(write);
@@ -240,7 +241,10 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
       if (!body || !MixinApi.isDispositioned(body)) continue;
       const valence = w.valence * factor;
       const position = await body.traitPosition(w.trait);
-      if (position.band !== TraitBand.FLOOR && Math.sign(position.position) === -Math.sign(valence)) againstGrain = body;
+      if (position.band !== TraitBand.FLOOR && Math.sign(position.position) === -Math.sign(valence)) {
+        againstGrain = body;
+        grainBand = position.band;
+      }
       await body.imprintFromTrope({
         disposition: w.trait,
         valence,
@@ -274,6 +278,24 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
     }
   }
 
+  if (trope.telling) await tell(trope, binding, close, perOther, againstGrain);
+  // ⭐ Acting against your own lean sits badly (mind D9), by how settled the
+  // lean is (review 7): a defined one crossed is a start, an entrenched one a
+  // fright — symmetric by design (the story is "this isn't like you", not
+  // guilt). Felt as the word moving and nothing more; the telling is its line.
+  if (againstGrain && MixinApi.isEquanimity(againstGrain)) {
+    await againstGrain.jolt(grainBand === 'entrenched' ? 'fright' : 'start', 'against-the-grain', { silent: true });
+  }
+}
+
+/** The trope's telling: recorded on each person bound, said aloud only against the grain. */
+async function tell(
+  trope: Trope,
+  binding: Binding,
+  close: BeatOccurrence,
+  perOther: string,
+  againstGrain: Stuff | null,
+): Promise<void> {
   if (!trope.telling) return;
   const vars = tellingVars(binding);
   for (const [role, id] of Object.entries(binding)) {

@@ -419,6 +419,12 @@ export interface CoupledConsumer {
   readonly satiationCost: number;
   /** Hydration (%) spent per unit gained. */
   readonly hydrationCost: number;
+  /**
+   * ⭐ This consumer's own rate, `[0, 1]`, multiplied into its gain beside
+   * the chain's body-wide throttles (mind D6, D7) — equanimity's hunger,
+   * pain, cold and filth; mana's equanimity. Absent is 1.
+   */
+  readonly throttle?: number;
 }
 
 export interface Metabolic {
@@ -1376,8 +1382,9 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
           0,
           Math.min(1, hydration / D.RECOVERY_HYDRATION_THROTTLE_PCT),
         );
+        const own = Math.max(0, Math.min(1, consumer.throttle ?? 1));
         let gain =
-          consumer.maxPerMin * stepMin * base * restQuality * throttle * spo2 * sleep;
+          consumer.maxPerMin * stepMin * base * restQuality * throttle * spo2 * sleep * own;
         if (gain <= 0) continue;
 
         // Don't recover what the body can't hold. Capacity is read off

@@ -1,0 +1,10 @@
+# A shy hand (mind drive step 5) — company restores her more slowly.
+# ⚠ TEST-ONLY.
+extends: /world/testbed/agent/mind-witness
+data:
+  keywords: [shy, hand, person]
+  shortDescription: shy hand
+  longDescription: |
+    A slight hired hand who keeps to the edge of any room.
+  dispositions:
+    - { disposition: sociability, valence: -90 }
