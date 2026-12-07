@@ -172,6 +172,8 @@ async function openOverlay(): Promise<void> {
   const program = `archive-${Date.now().toString(36)}`;
   expectOk(await p.cmd(`program create ${program}`));
   expectOk(await p.cmd(`program run ${program}`));
+  // On air (broadcast D6): the crawl carries lines only for an on-air host.
+  expectOk(await p.cmd('rodney start'));
   const issued = plain(await (await p.cmd('rodney token')).said());
   const token = issued.split(/\s+/).find((t) => /^[A-Za-z0-9_-]{40,}$/.test(t));
   expect(token, issued).toBeDefined();

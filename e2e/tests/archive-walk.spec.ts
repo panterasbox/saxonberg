@@ -82,6 +82,7 @@ test.describe('the archive — the walk', () => {
         const program = `archive-walk-${Date.now().toString(36)}`;
         await runCommand(pm.page, `program create ${program}`);
         await runCommand(pm.page, `program run ${program}`);
+        await runCommand(pm.page, 'rodney start');
         live = await overlay.newPage();
         await live.goto(`${rodney}/live.html`);
       } else {
