@@ -928,6 +928,29 @@ This closes the open P2 row of the Host placement table above. No guard re-narro
   mortal-state heal, which captures again after). The vessel `onCreate` call was a no-op (a fresh app keeps nothing).
   Both notices survive: the verb is an event the show cannot read later, and the client fact is the TRIGGER to
   re-emit (the show already reads the facts at build).
+- **D61 — the /finalize audit's gates and races (2026-12-06).** Every new StreamApi static and every Rodney mutator
+  now names its real callers, never `ApiOnly`: `dispatchSupport` admits only a relay reader's own root
+  (`SecurityPolicies.SystemRootOf('twitch-relay'|'kick-relay'|'youtube-relay')` — the Twitch follow poll now tells
+  follows through `TwitchRelayReader.tellFollows`, the one intake); `broadcastLog` the streamer's own recorder or the
+  REST route at the network boundary; `noteArrival` an `Avatar` naming its own player; `nextCrawlPass` the overlay
+  socket at the network boundary (`SecurityPolicies.NetworkBoundary`, promoted from moderation's local
+  `FromNetworkBoundary`); `tickerListing` its controller. `raiseAlert` (StreamLogic + `rodney alert`), `holdAlerts`,
+  `steerTicker`, `offerCrawlLine`/`offerCrawlFollow`/`countForBroadcast` (StreamLogic), `markMoment` (mark, cut,
+  StreamLogic), `forgetTokens` (the app itself). ⚠ **`goalMetrics` stays public** — it is the number the overlay
+  shows anyone, and the feed reads it under whatever frame moved it (a listener, a schedule, the network root), the
+  `VoteApi.onAir`/`CourtApi.courtDay` precedent. `App.releaseForUninstall` is gateable after all:
+  `App.RELEASE_CALLERS` = the hosting line OR the app itself (so `super.` passes); an override names it again (a
+  decorator does not ride an override). A Line merge that drops an app asks it to let go first and KEEPS one that
+  refuses (on air). StreamLogic's three bus listeners live on the singleton (dropped in `onDestruct`, so a hot
+  reload never doubles them) and re-enter through `this`, so their work runs in the logic's frame the gates admit.
+  The crawl's poll lines read `VoteApi.onAir(host)` (G5). `StreamShowChanged` admits only a broadcast host naming
+  its own streamer. An anonymous sub/gift is counted before its alert is dropped. An arrival DROPS the goal cache
+  right after its write (a bump could double-count a read taken in between) and one account's arrivals are told one
+  at a time in-process — ⚠ the store offers no insert-if-absent, so two server processes could still both file.
+  `AetherHost.getHostedApp(is)` is the one "find Rodney" walk. `rodney log`'s refusal is the recorder's
+  (`readBroadcastLog(last)`). `tools/clips` refuses a cut outside the recording (exit 2, the cut named).
+- **D62 — the tip alert names the tipping character (owner, 2026-12-06: alts are never linked to their account on
+  stream).** `TipNote` carries the tipper's presented name as the room saw it; the Compact lookup is gone.
 
 **P answers not above.** P4: `MixinApi` narrowing and typed `getHost()`, no `?.()`. P5: unchanged — the mixins
 decide. P7: a body's app is read off its own hosted list; `onAirHosts` walks `SocialApi.online()` as today.

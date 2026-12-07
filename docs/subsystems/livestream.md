@@ -437,7 +437,7 @@ the first-ever arrival; a **verdict** of the realm's court (the court's
 line as the words); a **tip** — `TipController`, after either route
 succeeds, calls `StreamApi.noteTip` (gated to the tip verb), which raises
 `tip` when the recipient is a resident host whose phase is not offline,
-naming the tipper's Compact character (D28). `rodney alert <kind>
+naming the character who tipped as the room saw it — never the account's Compact character (D62: an alt is never linked to its account on stream). `rodney alert <kind>
 [--unlinked]` raises a **rehearsal** (*Rehearsal* where the name goes).
 ⭐ An unlinked name is outside text on screen: platform intake asks it of
 the host's relay filter (`ModerationApi.admitExternal`) **once per event**,

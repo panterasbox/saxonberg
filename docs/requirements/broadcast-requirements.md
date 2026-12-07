@@ -464,13 +464,14 @@ will know your name."*
 | sub / resub / member | The Capital House records that **BlueHeron** is entered among the show's subscribers. (resub: *…remains on the rolls, month 6.*) | *blueheron_tv* is entered among the show's subscribers. + door |
 | gift | The Capital House records that **BlueHeron** has entered **5** names on the rolls. | *blueheron_tv* has entered 5 names on the rolls. + door |
 | bits / superchat / Kick gift sub | The Treasury acknowledges a contribution from **BlueHeron**. (one size — no amount shown) | The Treasury acknowledges a contribution from *blueheron_tv*. + door |
-| tip | The Treasury acknowledges a contribution from **Iffy**, in the realm's own coin. | — (always linked) |
+| tip | The Treasury acknowledges a contribution from **Iffy**, in the realm's own coin — **Iffy** being the character who tipped, as the room saw them. | — (always a character) |
 | raid | The Capital House receives a delegation from **<channel>**, **42** strong. | the same words — a raid names its **channel**, which is public; no door |
 | arrival | The Capital House welcomes **Iffy**, arrived from the stream. | — (always a character) |
 | verdict | the verdict line as the court words it | — |
 
 - **The tip alert fires** when a player `tip`s the streamer's character while the streamer is on air. (Lens 3b: the
-  in-game act is the one we most want watchers to see.)
+  in-game act is the one we most want watchers to see.) It names the **character who tipped**, never the account's
+  Compact character (owner, 2026-12-06: an alt is never linked to its account on stream).
 - **Kick gift** means **gifted subs** (the `gift` kind). Kick's own gifted currency is money → build 0b.
 - **The raid's count** is the raid's viewer number, the one amount shown: it is the delegation's size, not money.
 
