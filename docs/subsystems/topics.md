@@ -373,3 +373,9 @@ broadcast both ride `'verbal-esp'`. See
   `reqs/documents-path-identity` branch. (The "facets need a reseed"
   caveat went with the insert-only seeder: the installer is three-way,
   and a topic sync re-warms.)
+
+## Family folders (row-folders, 2026-12)
+
+The seven family heads stay at the top of `topics/`; each family's children sit in the folder named for its
+head (`act/act.deed`), which makes the kind's `tree: { parent: folder }` true. `TopicCatalogue.keyOf` is the
+leaf, so a topic is still cited by its dotted key wherever it is filed.

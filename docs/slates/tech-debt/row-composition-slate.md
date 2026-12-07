@@ -449,6 +449,20 @@ Paths are identities, so every citer is rewritten in the same build and stored d
 | moving a class with its row | D3 rename mechanics (thing-rows, idea-rows) | reuse |
 | clearing stale stored paths | the reset policy per collection | content reset at deploy, no code (P22) |
 
+## What the folder pass left (row-folders, 2026-12-06)
+
+- **Tests that select rows by raw class** — 38 at the end of the build (`TEST_CLASS_WALKERS_CEILING`), each with
+  its reason; a bug sweep converts them to `effectiveRows`.
+- **Ceilings W8 could not lower:** idea 1,735, place 429, agent 68 (the testbed committee houses share no class;
+  the hand `slotClaims` are not a family fact; nothing else passed D17's rule). Thing fell 924 → 847.
+- **Source directories over 25 files** (`platform/idea/catalogue/` 36 class files, `platform/idea/` itself) — not
+  gated; the cap is on rows and documents.
+- **Subject folders** — 840, a ratchet; several share a class's name (`fixture`, `vessel`, `magic`) and are
+  subject folders because most of their rows are not that class.
+- **The haulage rigs** mark a sledge and a travois `wheeled` — looks like a data defect, untouched.
+- **The 19 row-less catalogues, controller rows that state nothing, a reason's code as a value class** →
+  api-normalization-slate Part 8.
+
 ## What the idea-rows build left (2026-12-05)
 
 The idea-rows build armed arm P for `idea` at **1,735** (4,283 at its census) — all four branches are now armed. It renamed, merged, moved or retired seventeen idea classes (`StructuralTissue`, `Lipid`, `Hydrocarbon`, `Finish`, `Alkali`, `LiquidFood`, `HearingModality`; `CoatingOil`, `ToxicMetal`, `ToxicAlloy` gone; `Metal` to `lib/`; the zone cluster), gave placeholder physics honest figures, read a species' kingdom from its kind (the shade, cat, wolf and fish became animate), made an empty list a default, taught the gate who reads rows raw, and added about 35 kinds ([templates.md § A row states only what is its own](../../subsystems/templates.md), items 10–12).

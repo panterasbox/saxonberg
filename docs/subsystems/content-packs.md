@@ -1868,3 +1868,11 @@ unique at install against the install set AND the store, naming both
 claimants, with `lint:typed-words` before merge; nine metadata families
 became document kinds with their own content dirs; nine catalogue boot
 lines removed. See git log for the branch.
+
+## A pack's file goes in its family's folder (row-folders, 2026-12)
+
+Packs merge into one path tree, so a pack that adds to a family puts its file in that family's folder — a recipe
+in `recipes/<family>/`, a reason in its subsystem's `reasons/<area>/`, a thing in `<root>/thing/<family>/` — and
+needs no code. `lint:folders` counts the **merged** folder (25 at most) and names the folder a row belongs in
+([templates.md § A folder is a family](templates.md)). Settings files are grouped by subsystem area in a pack's
+source; the record key stays the basename, which may not repeat within a pack.

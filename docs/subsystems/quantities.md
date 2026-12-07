@@ -647,3 +647,9 @@ vocabulary (`edge` · `point` · `blunt` · `shock` · `heat`) is the shape
 of a *force*. These are kinds of *reading*. Homonyms at unrelated
 layers — see [messaging.md](./messaging.md) for the full note and the
 security posture of the `<quantity>` tag itself.
+
+## Compound units have their own folder (row-folders, 2026-12)
+
+`QuantityMarshaller.pathFor(unit)` files a unit whose name has a `/` under `compound/`
+(`/platform/idea/persistence/QuantityMarshaller/compound/J-per-kg-K`); simple units stay at the top. The rule is
+read off the unit's own spelling, so there is no table.

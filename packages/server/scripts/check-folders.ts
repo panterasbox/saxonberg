@@ -69,8 +69,14 @@ export const CAP = 25;
  */
 export const OVER_CAP_CEILING = 0;
 
-/** Arm F fails only once the folder pass has moved the tree (W9). */
-export const ARM_F_HARD = false;
+/** Arm F is hard since row-folders W9: every row sits in its family's folder. */
+export const ARM_F_HARD = true;
+
+/**
+ * ⭐ Subject folders (named for no class, kind, verb or role) — census, then ratchet (row-folders W9).
+ * It may fall, never rise: a new folder is named for the family it holds.
+ */
+export const SUBJECT_FOLDER_CEILING = 840;
 
 /** The role words a `/platform/idea` singleton folder may be named for. */
 const ROLES = new Set(["registry", "catalogue", "source", "warden", "standings"]);
@@ -323,8 +329,27 @@ export function checkFolders(
   const subjectFolders: string[] = [];
   let familyFolders = 0;
   const foldersByFamily = new Map<string, string[]>();
+  const isFamilyEarly = (path: string, fam: string): boolean => {
+    const info = rowInfo.get(path);
+    if (!info) return true;
+    if (fam === "kind") return info.abstract;
+    if (leafOf(path) === fam) return true;
+    if (info.chain.includes(fam) || info.names.includes(fam)) return true;
+    const own = info.names[0];
+    return own !== undefined && own.split("-").pop() === fam;
+  };
+  // A folder named like a family is that family's folder only when most of the rows directly in it
+  // (at least half) ARE that family; otherwise the name is a subject that happens to match a class or kind
+  // (`fixture/`, `magic/`, `vessel/`), and it is counted with the subject folders.
+  const memberShare = (folder: string, fam: string): boolean => {
+    const rows = (folders.get(folder) ?? []).filter((f) => f.source === "row");
+    if (rows.length === 0) return true;
+    const members = rows.filter((f) => isFamilyEarly(f.path, fam)).length;
+    return members * 2 >= rows.length;
+  };
   for (const folder of [...rowFolders].sort()) {
-    const fam = familyOf(folder);
+    const named = familyOf(folder);
+    const fam = named !== null && (named === "kind" || memberShare(folder, named)) ? named : null;
     if (!fam) {
       subjectFolders.push(folder);
       continue;
@@ -348,6 +373,8 @@ export function checkFolders(
     for (const folder of list) {
       for (const f of folders.get(folder) ?? []) {
         if (f.source !== "row") continue;
+        // A zone heads its own folder (a clade, a district): its address, not a member, sits here.
+        if (rowFolders.has(f.path)) continue;
         if (!isFamily(f.path, fam)) {
           familyFindings.push(`${f.path} sits in ${folder}, but is not a ${fam}`);
         }
@@ -359,7 +386,9 @@ export function checkFolders(
     if (info.abstract) continue;
     const rb = rootBranchOf(path);
     if (rb === null) continue;
-    for (const fam of [...info.chain, ...info.names]) {
+    // The row's NEAREST family: the first kind on its extends chain, else its own class. A class's
+    // ancestors decide membership (check 1) but never send a row to a broad base's folder (R7).
+    for (const fam of [info.chain[0], info.names[0]].filter((f): f is string => f !== undefined)) {
       if (fam === "kind") continue;
       const homes = (foldersByFamily.get(fam) ?? []).filter(
         (f) => f !== rb && f.startsWith(rb + "/"),
@@ -427,9 +456,16 @@ function main(): void {
       if (process.argv.includes("--families")) for (const f of r.familyFindings) console.log(`  · ${f}`);
     }
   } else console.log(`${GATE}: every row is in its family's folder ✔`);
-  console.log(
-    `${GATE}: ${r.familyFolders} family folder(s), ${r.subjectFolders.length} subject folder(s).`,
-  );
+  console.log(`${GATE}: ${r.familyFolders} family folder(s).`);
+  ok =
+    ratchet(
+      GATE,
+      "subject folders (named for no class, kind, verb or role)",
+      r.subjectFolders.length,
+      SUBJECT_FOLDER_CEILING,
+      r.subjectFolders,
+      "Name a new folder for the family it holds — the class or kind its rows are.",
+    ) && ok;
   if (r.settingsFindings.length > 0) {
     console.error(`${GATE}: ✗ settings basenames repeat within a pack (the record key is the basename):`);
     for (const f of r.settingsFindings) console.error(`  ✗ ${f}`);

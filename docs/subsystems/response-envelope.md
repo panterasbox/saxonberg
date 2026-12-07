@@ -346,6 +346,15 @@ gate names — `git grep "reason: '"` gives the inventory. New
 controllers should reuse existing reasons where the semantics
 match.
 
+### A reason's code is its word, in any folder (row-folders, 2026-12)
+
+Reason rows live in subsystem folders (`reasons/court/case/`, `reasons/moderation/mod/`, …). The `reason` kind is
+`keyworded: { unique: true }`, so a code names one document across every pack, and `ReasonCatalogue.find(code)`
+resolves a bare word by the store's word card, on use — never a boot read, never a folder scan. `codeOf` is the
+leaf at any depth. A controller still writes `refuse(context, 'not-holder')`; a script's `try … on locked`
+still catches it. A database installed before this has reason documents with no word card: re-install (the
+deploy reset does it).
+
 ### ⭐⭐ `refused` — a refusal worded by its row (failure-model, 2026-11)
 
 A migrated controller does not word its refusals at all. The object that

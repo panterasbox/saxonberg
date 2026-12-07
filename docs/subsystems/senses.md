@@ -611,6 +611,11 @@ that — `smells: [{ aroma: /base-library/aromas/works/smoke, strength: 300 }]`,
 packs may each ship a `smoke` and neither is the other. Its **word** is the
 path's last segment, a slug read with its hyphens as spaces.
 
+⭐ **Grouping folders** (row-folders, 2026-12): the 45 roots sit in `food/`, `living/` and `works/`, folders
+with **no aroma document of their own**. `AromaCatalogue.ensure` climbs past such a folder (the miss is
+remembered), so a grouped root is still a root and what a nose reads is unchanged; `lint:aromas` refuses a
+folder that is neither a parent (its document beside it) nor a pure group, so a typo cannot quietly make a root.
+
 ⭐ **The folder is the tree** (documents path identity, 2026-11). A child lives in
 its parent's directory — `aromas/works/smoke/peat-smoke.yaml` is
 `/base-library/aromas/works/smoke/peat-smoke`, and its parent is the aroma one segment

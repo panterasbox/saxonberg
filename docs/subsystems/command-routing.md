@@ -2037,3 +2037,10 @@ controller reaches back into. Load-bearing shifts:
 - **One view, one word**, `defaultAliases:`, `category:` on every view and
   `help` by category (W6, `831bff42b^..3f6a71578`); the switch controllers
   split per subcommand (W7–W8, `848adc897^..76e2d22b6`).
+
+## Controllers in verb folders (row-folders, 2026-12)
+
+A controller's path is still its view's `controller:` value, resolved by the one rule; only the folders changed —
+a verb with three or more controllers has its own folder, and the large categories have sub-areas on both the
+view and the controller side ([command-spec.md § Verb folders and sub-areas](command-spec.md)). Dispatch,
+affordance keys and `category:` are unchanged.

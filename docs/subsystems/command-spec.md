@@ -414,6 +414,14 @@ and must begin with the view's verb (`lint:one-word` (c)): `query`'s view mints
 no inventory verb; the player's words are appended, so `i --weight` works).
 See [shell-alias.md](./shell-alias.md).
 
+### Verb folders and sub-areas (row-folders, 2026-12)
+
+A verb with three or more controllers keeps them, their base and their tests in a folder named for the verb
+(`stream/rodney/`, `banking/house/`). A category whose views or controllers would exceed 25 splits into
+sub-area folders, the same names on the view side and the controller side (`social/speech|people|gathering`,
+`inventory/wearing|planting|cordage`), with a verb folder inside its sub-area. `category:` is unchanged — it
+names the category, and `help` still lists by it; the folder only organizes.
+
 ### `category:` (D24)
 
 Required on every shipped view: the verb's category, equal to its

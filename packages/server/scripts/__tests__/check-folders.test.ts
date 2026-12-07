@@ -119,6 +119,29 @@ describe('lint:folders arm F — one family', () => {
     );
   });
 
+  it('a folder named like a family whose rows are mostly not that family is a subject folder', () => {
+    write('a/content/stuff/thing/top/lamp.yaml', 'extends: /stuff/thing/tools/kind/blade\n');
+    write('a/content/stuff/thing/top/rake.yaml', 'extends: /stuff/thing/tools/kind/blade\n');
+    write('a/content/stuff/thing/top/shirt.yaml', 'extends: /stuff/thing/clothes/kind/top\n');
+    const r = run();
+    expect(r.familyFindings.filter((x) => x.includes('/stuff/thing/top/'))).toEqual([]);
+    expect(r.subjectFolders).toContain('/stuff/thing/top');
+  });
+
+  it("only a row's nearest family sends it to a folder, never a broader one", () => {
+    write('a/content/stuff/thing/clothes/kind/shirtlike.yaml', 'abstract: true\nextends: /stuff/thing/clothes/kind/top\n');
+    write('a/content/stuff/thing/top/vest.yaml', 'extends: /stuff/thing/clothes/kind/top\n');
+    write('a/content/stuff/thing/gear/tee.yaml', 'extends: /stuff/thing/clothes/kind/shirtlike\n');
+    expect(run().familyFindings.filter((x) => x.includes('tee'))).toEqual([]);
+  });
+
+  it('a zone heading its own folder may sit in a family folder', () => {
+    write('a/content/stuff/thing/top/shirt.yaml', 'extends: /stuff/thing/clothes/kind/top\n');
+    write('a/content/stuff/thing/top/hall.yaml', 'class: /k/Zone\n');
+    write('a/content/stuff/thing/top/hall/peg.yaml', 'extends: /stuff/thing/clothes/kind/top\n');
+    expect(run().familyFindings.filter((x) => x.includes('hall'))).toEqual([]);
+  });
+
   it("a zone's folder is an address, never a family", () => {
     write('a/content/stuff/place/top.yaml', 'class: /k/Zone\n');
     write('a/content/stuff/place/top/room.yaml', 'class: /k/Room\n');

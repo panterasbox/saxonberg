@@ -122,7 +122,7 @@ concepts have no value class):
 | `formation` | `formations` | `lib/combat/Formation.ts` | a party's path; `party adopt <word>` | leaf + title, `unique` |
 | `placement` | `placements` | `lib/spatial/Placement.ts` | a host's `placements:` paths | leaf + its `prepositions` |
 | `shape` | `shapes` | `lib/spatial/Shape.ts` | a thing's `shape:` — a bare word is `/platform/shapes/<word>`, a path any pack's ([size.md](./size.md)); ⚠ not the potter's `form` | — |
-| `reason` | `reasons` | `lib/command/Reason.ts` | a refusal's code — a bare word is `/platform/reasons/<word>`, a path any pack's; its `facts` and Liquid `says` word it at emit ([response-envelope.md](./response-envelope.md)); ⚠ not `standby-reason` | — |
+| `reason` | `reasons` | `lib/command/Reason.ts` | a refusal's code — a bare word is a platform reason in any subsystem folder (`/platform/reasons/<area>/…/<word>`, found by its word card, `unique`), a path any pack's; its `facts` and Liquid `says` word it at emit ([response-envelope.md](./response-envelope.md)); ⚠ not `standby-reason` | — |
 | `topic` | `topics` | `lib/message/Topic.ts` | code (`.topic('act.combat')`); the dotted key is the leaf | leaf + title, `unique` |
 | `cleanser` | `cleansers` | `lib/cleanliness/Cleanser.ts` | a material's `cleanser:` path ([cleanliness.md](./cleanliness.md)) | — |
 | `fabric` | `fabrics` | `FabricSpec` in `lib/material/Construction.ts` | a garment's `constructionForm:` path (kernel forms stay words — [textiles.md](./textiles.md)) | — |
@@ -131,7 +131,7 @@ concepts have no value class):
 | `dyestuff` | `dyestuffs` | trade-dyeing's `src/lib/Dyestuff.ts` | the card key `material` (the dye bath's material) | — |
 | `app-listing` | `apps` | none — `AppStore` (`TemplateApi.appStore()`) reads `app:` | `apps install <word>`: a pack PUBLISHES an app by shipping `content/apps/<key>.yaml` naming its `App` row ([aether-devices.md](./aether-devices.md)) | leaf, `unique` — a clash is refused at install |
 
-`emote` (`unique`), `recipe` and `archetype` are `keyworded` too; a
+`emote` (`unique`), `recipe` and `archetype` are `keyworded` too (`recipe` is not `unique` — its keywords repeat — but `lint:document-kinds` holds its leaf unique); a
 `blueprint` is named by its leaf. ⭐ None of the four carries a key
 line in its file any more (`verb:`, `recipeId:`, `archetypeId:`,
 `blueprintId:` are gone; `Emote/Recipe/Archetype.fromData(data, path)`

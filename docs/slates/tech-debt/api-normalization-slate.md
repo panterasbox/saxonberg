@@ -821,3 +821,14 @@ Found while building seat duties; logged here for the Api pass, not fixed:
 3. **`Clade` is a `Zone` that holds nothing.** Its species list (`addSpecies` / `removeSpecies`) was filled only by
    tests and was deleted; what a Clade is now is a name and a rank a species' `kingdom` points at.
 4. **A counter's queue order was deleted unread** (`AttendantMixin.discipline`); its return wants a reader first.
+
+
+## 8.11 Row folders (2026-12-06) — [templates.md](../../subsystems/templates.md) § A folder is a family
+
+1. **Nineteen catalogues have no row**, and controller rows state nothing but their class — both are folders of
+   files with no identity of their own; a normalization pass decides whether a controller needs a row at all.
+2. **A reason's code is a string everywhere**; a value class (the `Reason` word) would let the compiler see a code
+   that names no reason.
+3. **Two caller-path policies assumed a singleton sits one level under `/platform/idea`** (the system-run policy
+   and the frame allowlist); W5 taught both the role folders. A singleton's identity should not be read off its
+   folder depth.

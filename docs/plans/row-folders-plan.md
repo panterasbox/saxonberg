@@ -541,6 +541,12 @@ Pre-alpha: no alias, no migration. The deploy note (D11) adds three lines: **(1)
 since the collection is append-only history; **(3)** players' map claims on old Terminus paths are accepted as inert
 stale evidence: a map appends and is never corrected.
 
+**D13 — Arm F's two over-claims, fixed by rule (W9).** A folder named for a family is that family's folder only when
+at least half the rows directly in it are that family (else a subject folder); only a row's nearest family (first
+kind, else own class) sends it to a folder; a zone heading its own folder is not judged as a member. Decided by
+R7's own instruction (*do not add an exception list*) and lens 2: an author reads `fixture/` as a subject, and
+`Organic` is not where anyone looks for a muscle.
+
 ## ⭐⭐ Host placement
 
 No new field, mixin or class goes on a host. Two placements to say out loud:
@@ -827,19 +833,33 @@ falling or flat. **Commit:** `refactor(content): another kind pass; the ceilings
 
 ### W9 — arm the gate, docs, the drive, the walk, the suite
 
-1. `lint:folders`: arm C hard at zero; arm F's two checks hard; the subject-folder ratchet set. G1 and G2 are
+1. ✅ `lint:folders`: arm C hard at zero; arm F's two checks hard; the subject-folder ratchet set. G1 and G2 are
    ruled: the wiki is not counted (the gate says so), and Terminus' districts move in W4.
-2. Docs (index files are the sweep's): `templates.md` (the folder rule beside the folder/leaf rule),
+2. ✅ Docs (index files are the sweep's): `templates.md` (the folder rule beside the folder/leaf rule),
    `lint-family.md` (`lint:folders`, the one reader, the census arm), `content-packs.md`, `document-store.md`
    (a unique kind's word; reasons), `response-envelope.md` (a reason's code is its word), `topics.md`,
    `command-spec.md` and `command-routing.md` (verb folders, sub-areas), `perception.md` or the aroma section
    (grouping folders), `quantities.md`, `race.md`/`char-gen.md` (one sex table), the slate's § *What the
    folder pass left*, api-normalization-slate Part 8 (C6). List the `CLAUDE.md` lines the sweep owes in the
    MR (the module-category table's paths, the cluster list, the lint blurb).
-3. The MR's deploy note (D11).
+3. ✅ The MR's deploy note (D11) — § *Deploy note* below.
 4. The blocking drive, the browser walk, then `pnpm test` once and `lint:family`.
 
 **Commit:** `feat(lint): arm lint:folders; docs`.
+
+**W9 steps 1–3 done (2026-12-06 18:30).** Arm F went 259 → 0. **Most of the 259 were the gate over-claiming, fixed
+by rule, not by list (D13):** a folder named like a class or kind (`fixture`, `vessel`, `magic`, `tissue`,
+`compound`, `subject`, a mixin's file name like `thermal`) is that family's folder only when at least half the rows
+directly in it are that family, else it is a subject folder; and only a row's **nearest** family (its first kind,
+else its own class) sends it to a folder — a broad ancestor (`Organic`, `Mineral`) decides membership, never
+placement (R7); a zone heading its own folder (the clades) is exempt from check 1 as an address. The 17 rows left
+were in the wrong folder and moved (`row-folders-maps/w9-arm-f.yaml`: `air` → `gas/`, `concrete` → `rock/`, `coal`
+→ `organic/`, the two ashes and `salt` → `mineral/`, `hay`/`saffron`/the two fats → `organic/`, four meats →
+`food/meat/`, `hazel-stool` → forestry `plant/`, the two sheaves out of `crop/`); `rows:diff --path-map` shows no
+difference across 3,314 rows. Arm F is **hard**; the subject-folder ratchet is 840. Docs: templates, lint-family,
+content-packs, document-store, response-envelope, topics, command-spec, command-routing, senses (aromas),
+quantities, race; the slate's *What the folder pass left*; api-normalization Part 8.11.
+
 
 ## Reachability wiring
 
@@ -962,6 +982,44 @@ The goals *every gate and test reads rows the way the game does* → W1; *the ce
 - `packages/content/platform/content/` (`reasons/`, `topics/`, `kinds/`, `settings/`, `platform/cmd/`,
   `platform/idea/`); `packages/content/trade-distilling/content/trade/distilling/idea/material/`.
 - `packages/server/src/schema/*.yaml` (the `reset:` of each collection).
+
+## Deploy note (paste into the MR)
+
+> ⛔ **Reset at deploy** (P22: no aliases, no migration — paths moved, and stored rows naming an old path would no
+> longer load). On the live database:
+> 1. drop `content`, `pack_installs` and `location_graph`;
+> 2. delete the `documents` rows that carry a `sourcePack` (pack-shipped: reasons, topics, kinds, recipes,
+>    aromas, …) — a player's own documents (`/home/…`, maps) have none and are kept;
+> 3. clear `holder_snapshots` for the deploy itself (it is wiped nightly, but holds things' template paths);
+> 4. drop the `hires` rows whose `organization` is a moved Terminus business path (or the whole collection —
+>    pre-alpha);
+> 5. list every **active** `moderation_events` sanction whose `node` is a moved Terminus place, and re-issue it
+>    by hand at the new path — the records themselves stay (append-only history);
+> 6. players' map claims on old Terminus paths are accepted as inert, stale evidence (a map appends and is never
+>    corrected).
+>
+> The boot re-seeds everything else. `media_assets` is safe: its join is by `key`, and `sourcePath` is
+> provenance nobody reads.
+
+## CLAUDE.md lines owed (sweep)
+
+- **~742–743** (module-category table, Controller and Command YAML rows): add that a verb with 3+ controllers
+  has a verb folder and big categories have sub-areas (`platform/idea/cmd/<category>/[<sub-area>/][<verb>/]`,
+  `…/cmd/<category>/[<sub-area>/]<verb>.yaml`).
+- **~812–813**: `social/say.yaml` → `social/speech/say.yaml` (`perception/look.yaml` unchanged).
+- **~896–897**: `perception/LookController.ts`, `movement/GoController.ts` are unchanged; add one verb-folder
+  example (`stream/rodney/RodneyController.ts`).
+- **~904–906**: `/platform/idea/cmd/governance/OfficeController` — verify the example still names a real
+  controller (no `OfficeController.ts` was found by name).
+- **~912**: `platform/idea/OfficeRegistry.ts` → `/platform/idea/OfficeRegistry` becomes
+  `platform/idea/registry/OfficeRegistry.ts` → `/platform/idea/registry/OfficeRegistry`.
+- **~1044** (the cluster list under `platform/<branch>/`): add `registry/`, `catalogue/`, `source/`, `warden/`,
+  `standings/` (the `/platform/idea` role folders) and `reading/here|subject`.
+- **~1253**: `findByTemplatePath('/platform/idea/AccessRegistry')` → `'/platform/idea/registry/AccessRegistry'`.
+- **The lint blurb / Documentation Map**: templates.md's one-liner may add "a folder is a family (25 cap)";
+  lint-family's pointer already covers `lint:folders`.
+- **Session notes** ("A content row states only what is its own"): optionally add "and sits in its family's
+  folder (`lint:folders`)".
 
 ## Drive record
 

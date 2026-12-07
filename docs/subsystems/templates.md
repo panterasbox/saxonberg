@@ -891,6 +891,26 @@ and no composition order to get wrong; the only way left to shadow a
 layer is to forget `super` in your own override. The full account is in
 [lifecycle.md](./lifecycle.md).
 
+## ⭐ A folder is a family (row-folders, 2026-12)
+
+A folder is where an author looks for a thing's siblings, so it is decided by what the thing **is**, never by
+which pack shipped it or when. Packs merge into one path tree, so the rule is about the **merged** folder:
+
+- **The cap.** No runtime folder holds more than **25** files directly. A family over the cap splits by its own
+  sub-families (a kind's kinds, a subsystem's areas, a role), never alphabetically.
+- **Family folders.** A folder named for a class or a kind (the kebab-case class name; an abstract row's leaf;
+  `kind/` for a family's abstract rows; a verb's controllers; a `/platform/idea` role word) is that family's
+  folder **when at least half of the rows directly in it are that family**. Every row directly in it must be
+  (a zone heading its own folder excepted), and a row whose **nearest** family (its first kind, else its own
+  class) has a folder inside its own `<root>/<branch>` sits under it. A class's broader ancestors decide
+  membership, never where a row must go.
+- **Subject folders** (`fixture/`, `gear/`, `food/meat/`) are named for what their rows are about. They are
+  counted, never judged, and their number is a ratchet: a new folder is named for its family.
+- **Bare words stay bare.** A reason code, a topic key, a recipe or emote name is still written bare; a folder
+  never changes what an author types (see [document-store.md](document-store.md)).
+
+`lint:folders` holds all of it ([lint-family.md](../lint-family.md)). Wiki namespaces are not counted.
+
 ## TemplateApi & the Folder/Leaf Invariant
 
 `TemplateApi.saveTemplate(path, spec)` is the typed writer, taking the
