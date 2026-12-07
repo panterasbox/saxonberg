@@ -41,6 +41,9 @@ const EXPECTED = [
   'CauseOfDeath',
   // The Exchange build W9: the character's apps and credentials.
   'Line',
+  // The mind build: the level carries in (a shade, a circle body); it comes
+  // home only through the shade's handback, never the sandbox merge.
+  'Equanimity',
 ].sort();
 
 describe('⭐⭐ an Avatar offers exactly these fork slices', () => {
