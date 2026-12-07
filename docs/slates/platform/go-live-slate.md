@@ -457,7 +457,7 @@ need to reconcile the stream related events with that."*
 
 ## Reuse ledger for the broadcast (2026-12-05)
 
-For the plan of [broadcast-requirements](../../requirements/broadcast-requirements.md). Every row is one the plan must
+For the plan of the broadcast requirements (retired with the build, MR !791; last at `2e37e9b92e`). Every row is one the plan must
 account for.
 
 | the build needs | already doing it | reuse or generalize |

@@ -1,6 +1,6 @@
 /**
  * ⭐⭐ **The broadcast — the blocking drive** (the broadcast build;
- * docs/requirements/broadcast-requirements.md § The drive), against the
+ * the broadcast requirements' § The drive, retired with MR !791 — at `2e37e9b92e`), against the
  * real socket.
  *
  * Built a wave at a time and RUN ONCE, at code-complete (a cold boot costs

@@ -1,6 +1,6 @@
 /**
- * ⭐ **The broadcast — the soak drive** (docs/requirements/broadcast-requirements.md
- * § Soak drive; the plan's § Test & gate strategy). The soak lane runs it after
+ * ⭐ **The broadcast — the soak drive** (the broadcast requirements' § Soak drive and the plan's
+ * § Test & gate strategy, retired with MR !791 — at `2e37e9b92e`). The soak lane runs it after
  * merge (`pnpm wire:soak broadcast`, `WIRE_SOAK=1`); `pnpm wire` / `wire:dirty`
  * exclude `*.soak.*` in `vitest.config.ts`. Never `/build`, a review round or
  * `/finalize`.

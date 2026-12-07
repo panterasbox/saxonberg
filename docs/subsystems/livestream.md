@@ -688,7 +688,7 @@ by its `when` (`GoalPanel`; the community panel's goal bar is gone)
   Settings for everyone, and `tools/clips`. Retired: `StreamNewPlayerEnvelope`,
   `StreamVerdictEnvelope`, `Events.PlayerFirstArrival`, Rodney's looping
   crawl and the community goal bar. Plan:
-  [broadcast-plan](../plans/broadcast-plan.md) (D1–D35). Drive:
+  `docs/plans/broadcast-plan.md` (D1–D62, retired at the sweep; read it at `2e37e9b92e`). Drive:
   `packages/wire/tests/broadcast.dirty.wire.test.ts`; walk:
   `e2e/tests/broadcast-walk.spec.ts`.
 - **Rodney is an app (2026-12-06, broadcast review, `f68b840503..8efdb24d4f`)** —
@@ -700,4 +700,4 @@ by its `when` (`GoalPanel`; the community panel's goal bar is gone)
   two gates re-keyed on the calling app's host's player; `requiresRodney`; the
   desk only reaches an installed Rodney; uninstall refused on air, and off air it
   revokes both tokens (`App.releaseForUninstall`, `StreamApi.revokeToken`).
-  Every transcript line unchanged. Plan: broadcast-plan § W7 (D45–D57).
+  Every transcript line unchanged. Plan: broadcast-plan § W7 (D45–D60, retired).
