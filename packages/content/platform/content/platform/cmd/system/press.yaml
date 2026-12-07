@@ -4,7 +4,7 @@ category: system
 # verb-level controller is the bare `press <headline>` fallthrough's — the
 # publish shorthand; bare `press` with nothing after it is the READ, a
 # shape of its own in `press-read.yaml`.
-controller: /platform/idea/cmd/system/PressPostController
+controller: /platform/idea/cmd/system/press/PressPostController
 description: "The news ticker — the staff→player broadcast feed (post / edit / retract)"
 help: |
   Put something out under a publisher's name, and manage what is
@@ -97,7 +97,7 @@ options:
     description: "Lifetime with its unit (e.g. 2h, 7d, 1h30m); omit for never"
 subcommands:
   post:
-    controller: /platform/idea/cmd/system/PressPostController
+    controller: /platform/idea/cmd/system/press/PressPostController
     description: "Publish a new release to the ticker"
     # ⚠ The publisher gate lives HERE, not on the verb.
     #
@@ -118,7 +118,7 @@ subcommands:
         required: true
         greedy: true
   edit:
-    controller: /platform/idea/cmd/system/PressEditController
+    controller: /platform/idea/cmd/system/press/PressEditController
     description: "Edit an existing release in place (by id)"
     validators:
       - /lib/command/validators/requiresPublisher
@@ -136,7 +136,7 @@ subcommands:
         required: false
         greedy: true
   retract:
-    controller: /platform/idea/cmd/system/PressRetractController
+    controller: /platform/idea/cmd/system/press/PressRetractController
     description: "Retract a release (soft delete — kept in the archive)"
     validators:
       - /lib/command/validators/requiresPublisher

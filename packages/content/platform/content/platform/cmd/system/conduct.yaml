@@ -8,7 +8,7 @@ opens_card: help
 # ⚠ The noun is also on Login's allowlist so an account ban can still read
 # the code from the sign-in screen; every subcommand carries
 # `requiresAvatar`, so nothing but the bare read runs at that door.
-controller: /platform/idea/cmd/system/ConductController
+controller: /platform/idea/cmd/system/conduct/ConductController
 description: "The conduct code, and what anyone may do under it: report, the public log, your own record"
 help: |
   `conduct` alone reads the conduct code: the rules every place Saxonberg
@@ -35,7 +35,7 @@ examples:
     note: The public log
 subcommands:
   report:
-    controller: /platform/idea/cmd/system/ConductReportController
+    controller: /platform/idea/cmd/system/conduct/ConductReportController
     validators:
       - /lib/command/validators/requiresAvatar
     description: "Tell the realm's seats about a person or a line (anyone)"
@@ -91,7 +91,7 @@ subcommands:
         type: string
         required: false
   log:
-    controller: /platform/idea/cmd/system/ConductLogController
+    controller: /platform/idea/cmd/system/conduct/ConductLogController
     description: "The public moderation log — every act, never the person (anyone)"
     help: |
       `conduct log` lists every moderation act: the seat, the act, where,
@@ -113,7 +113,7 @@ subcommands:
         field: before
         description: "The fifty entries older than entry <#>."
   mine:
-    controller: /platform/idea/cmd/system/ConductMineController
+    controller: /platform/idea/cmd/system/conduct/ConductMineController
     description: "The acts on your own account (anyone)"
     help: |
       `conduct mine` lists the acts on your own account, with their entry

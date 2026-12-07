@@ -1,6 +1,6 @@
 verbs: [git]
 category: system
-controller: /platform/idea/cmd/system/GitStatusController
+controller: /platform/idea/cmd/system/git/GitStatusController
 opens_card: git
 description: "In-runtime version control: status / diff / log / publish / revert engine source edits"
 help: |
@@ -59,27 +59,27 @@ options:
     description: "Report what git publish would commit, and touch nothing"
 subcommands:
   status:
-    controller: /platform/idea/cmd/system/GitStatusController
+    controller: /platform/idea/cmd/system/git/GitStatusController
     description: "Show the branch, divergence, and dirty files (default)"
   diff:
-    controller: /platform/idea/cmd/system/GitDiffController
+    controller: /platform/idea/cmd/system/git/GitDiffController
     description: "Show the working-tree patch (optionally one path)"
     args:
       - name: path
         type: string
         required: false
   log:
-    controller: /platform/idea/cmd/system/GitLogController
+    controller: /platform/idea/cmd/system/git/GitLogController
     description: "Show recent commits (optionally one path)"
     args:
       - name: path
         type: string
         required: false
   publish:
-    controller: /platform/idea/cmd/system/GitPublishController
+    controller: /platform/idea/cmd/system/git/GitPublishController
     description: "Commit + push your writable dirty files (-m <message>)"
   revert:
-    controller: /platform/idea/cmd/system/GitRevertController
+    controller: /platform/idea/cmd/system/git/GitRevertController
     description: "Add a commit undoing an earlier one (scoped to what you may write)"
     args:
       - name: sha

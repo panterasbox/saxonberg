@@ -97,7 +97,7 @@ const WikiRegistryBase = Idea;
  * gate.
  */
 const WikiControllerOnly = SecurityPolicies.FromModule(
-  '/platform/idea/cmd/system/WikiControllerBase#WikiControllerBase',
+  '/platform/idea/cmd/system/wiki/WikiControllerBase#WikiControllerBase',
   { includeSubclasses: true },
 );
 

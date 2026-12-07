@@ -72,9 +72,9 @@ import ReasonCatalogue from '../../platform/idea/catalogue/ReasonCatalogue';
 import { CourtLogic } from '../../platform/idea/api/CourtLogic';
 import { ContractLogic } from '../../platform/idea/api/ContractLogic';
 import { StreamLogic } from '../../platform/idea/api/StreamLogic';
-import ModInspectController from '../../platform/idea/cmd/system/ModInspectController';
-import ModQueueController from '../../platform/idea/cmd/system/ModQueueController';
-import ConductLogController from '../../platform/idea/cmd/system/ConductLogController';
+import ModInspectController from '../../platform/idea/cmd/system/mod/ModInspectController';
+import ModQueueController from '../../platform/idea/cmd/system/mod/ModQueueController';
+import ConductLogController from '../../platform/idea/cmd/system/conduct/ConductLogController';
 
 const REALM_ORG = '/test/idea/constabulary';
 const VENUE_ORG = '/test/idea/venue';

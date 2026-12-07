@@ -1,5 +1,5 @@
 # W6 · system: controllers (rows, .ts, bases; tests follow) in verb folders; 14 controller modules and 20 views stay at the category
-# old path: new path (74 entries). Generated at W0 from merged master; correct in place if a later census differs.
+# old path: new path (80 entries; config, ModInspect and PressRead added at W6 against merged master). Generated at W0 from merged master; correct in place if a later census differs.
 "/platform/idea/cmd/system/CommitteeChannelController": "/platform/idea/cmd/system/committee/CommitteeChannelController"
 "/platform/idea/cmd/system/CommitteeControllerBase": "/platform/idea/cmd/system/committee/CommitteeControllerBase"
 "/platform/idea/cmd/system/CommitteeShowController": "/platform/idea/cmd/system/committee/CommitteeShowController"
@@ -74,3 +74,9 @@
 "/platform/idea/cmd/system/WikiRollbackController": "/platform/idea/cmd/system/wiki/WikiRollbackController"
 "/platform/idea/cmd/system/WikiUndeleteController": "/platform/idea/cmd/system/wiki/WikiUndeleteController"
 "/platform/idea/cmd/system/WikiWantedController": "/platform/idea/cmd/system/wiki/WikiWantedController"
+"/platform/idea/cmd/system/ConfigControllerBase": "/platform/idea/cmd/system/config/ConfigControllerBase"
+"/platform/idea/cmd/system/ConfigListController": "/platform/idea/cmd/system/config/ConfigListController"
+"/platform/idea/cmd/system/ConfigSetController": "/platform/idea/cmd/system/config/ConfigSetController"
+"/platform/idea/cmd/system/ConfigShowController": "/platform/idea/cmd/system/config/ConfigShowController"
+"/platform/idea/cmd/system/ModInspectController": "/platform/idea/cmd/system/mod/ModInspectController"
+"/platform/idea/cmd/system/PressReadController": "/platform/idea/cmd/system/press/PressReadController"
