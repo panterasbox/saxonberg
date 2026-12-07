@@ -595,6 +595,9 @@ export class Session {
     const cookie = await login(handle, { withCharacter: false, ...(door.linked ? { linked: door.linked } : {}) });
     const s = new Session();
     s.handle = handle;
+    // The REST surfaces a drive reaches as this player (`/auth/twitch/link`)
+    // read it — embody had left it '' (the broadcast drive's step 14).
+    s.cookie = cookie;
     // `from` is the door the client came in by — the show's tagged link
     // (broadcast-ready D7) — carried on the socket URL as the client does.
     const url = door.from ? `${WS_URL()}/?from=${door.from}` : WS_URL();

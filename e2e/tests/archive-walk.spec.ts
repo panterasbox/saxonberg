@@ -78,7 +78,7 @@ test.describe('the archive — the walk', () => {
       // 4 — the PM seats Wren; a stranger cannot; the ticker hears it.
       let live: Page | null = null;
       if (overlay) {
-        await runCommand(pm.page, 'apps install broadcast');
+        await runCommand(pm.page, 'apps install rodney');
         const program = `archive-walk-${Date.now().toString(36)}`;
         await runCommand(pm.page, `program create ${program}`);
         await runCommand(pm.page, `program run ${program}`);

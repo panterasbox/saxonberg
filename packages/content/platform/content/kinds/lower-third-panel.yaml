@@ -7,3 +7,5 @@ fields:
   when: { type: string, required: true }
   title: { type: string }
   body: { type: string }
+  metric: { type: string }
+  target: { type: number }

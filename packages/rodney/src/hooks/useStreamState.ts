@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { ObsLink } from '../obs';
+
 import type {
   ChatService,
+  CrawlNextMessage,
   LineRetractedEnvelope,
+  ObsStatusMessage,
   RelayChatEnvelope,
+  StreamAlert,
+  StreamCrawlLine,
   StreamEventEnvelope,
-  StreamNewPlayerEnvelope,
   StreamShow,
   StreamStateEnvelope,
 } from '../show/wire';
@@ -17,34 +22,19 @@ export type { ChatService } from '../show/wire';
  * WebSocket (broadcast-ready D5). Connects to
  * `${VITE_SAXONBERG_WS}/?broadcast=<token>`, where the token is the one
  * `stream token` issued in game, and tracks that streamer's pushed show,
- * their own relay chat, the world's arrivals and the court's verdicts.
+ * their own relay chat, and the crawl's latest pass — asked for one pass
+ * at a time (`crawl-next`, broadcast D6): the server chooses and ages the
+ * lines; the overlay only plays them.
  *
  * ⭐ Fail closed: when the socket drops, `connected` goes false and the
  * last `state` is KEPT — the overlay holds its scene; nothing here ever
  * infers `live`.
  */
 
-/**
- * A new player's first arrival, as the ticker tells it. `id` is the
- * ticker's order — shared with {@link Verdict}, so the crawl runs in the
- * order things happened.
- */
-export interface Arrival {
-  id: number;
-  name: string;
-  fromStream: boolean;
-}
-
-/** ⭐ A verdict of the realm's court: the server's ticker line, as sent (court D11). */
-export interface Verdict {
-  id: number;
-  line: string;
-}
-
-/** An office changing hands, as the server worded it. */
-export interface OfficeLine {
-  id: number;
-  line: string;
+/** One pass of the crawl as the server sent it; `pass` tells two equal passes apart. */
+export interface CrawlPass {
+  pass: number;
+  lines: StreamCrawlLine[];
 }
 
 /** One chat line as the overlay renders it. */
@@ -72,12 +62,19 @@ export interface StreamFeed {
   state: StreamShow | null;
   /** The most recent chat lines, oldest first. */
   chat: ChatLine[];
-  /** New players' first arrivals this session, oldest first. */
-  arrivals: Arrival[];
-  /** The court's verdicts this session, oldest first. */
-  verdicts: Verdict[];
-  /** Offices changing hands this session, oldest first (worded by the server). */
-  offices: OfficeLine[];
+  /** The crawl's latest pass, or null before the first arrives. */
+  crawl: CrawlPass | null;
+  /**
+   * The alerts received, oldest first (broadcast D9) — worded by the
+   * server; `useAlerts` plays each once, in order, one at a time.
+   */
+  alerts: StreamAlert[];
+}
+
+/** The feed, and how the crawl asks for its next pass. */
+export interface StreamFeedHandle extends StreamFeed {
+  /** Ask the server for the crawl's next pass (a no-op while disconnected). */
+  nextCrawl: () => void;
 }
 
 /** What a retracted line reads on the overlay (the server's MML, as plain words). */
@@ -86,14 +83,8 @@ const REMOVED_TEXT = 'removed by a moderator';
 /** How many chat lines the overlay keeps. */
 const CHAT_KEEP = 40;
 
-/** How many arrivals the overlay keeps. */
-const ARRIVALS_KEEP = 20;
-
-/** How many verdicts the overlay keeps. */
-const VERDICTS_KEEP = 20;
-
-/** How many office lines the overlay keeps. */
-const OFFICES_KEEP = 20;
+/** How many received alerts the feed remembers — far more than ever wait at once. */
+const ALERTS_KEEP = 50;
 
 function toChatLine(env: RelayChatEnvelope): Omit<ChatLine, 'id'> {
   const s = env.speaker;
@@ -117,8 +108,8 @@ type FeedMessage =
 /**
  * ⭐ One frame off the feed, folded into the feed's state — pure, so a
  * test can hold it to every kind. `id` is claimed by the caller for the
- * frame (a chat line's, or the ticker's for an arrival or a verdict). A
- * frame of a kind it does not know leaves the feed as it was.
+ * frame (a chat line's, or the crawl pass's). A frame of a kind it does
+ * not know leaves the feed as it was.
  */
 export function feedWith(f: StreamFeed, msg: FeedMessage, id: number): StreamFeed {
   if (msg?.type === 'stream-state' && 'state' in msg && msg.state) {
@@ -137,20 +128,16 @@ export function feedWith(f: StreamFeed, msg: FeedMessage, id: number): StreamFee
       ),
     };
   }
-  if (msg?.type === 'stream-event' && 'kind' in msg && msg.kind === 'new-player') {
-    const ev = msg as StreamNewPlayerEnvelope;
-    return {
-      ...f,
-      arrivals: [...f.arrivals, { id, name: ev.name, fromStream: ev.fromStream }].slice(-ARRIVALS_KEEP),
-    };
+  if (msg?.type === 'stream-event' && 'kind' in msg && msg.kind === 'crawl' && 'lines' in msg && Array.isArray(msg.lines)) {
+    // The server's pass, as sent — chosen and aged there (D6).
+    return { ...f, crawl: { pass: id, lines: msg.lines } };
   }
-  if (msg?.type === 'stream-event' && 'kind' in msg && msg.kind === 'verdict' && 'line' in msg && msg.line) {
-    // The court's verdict, worded by the server: the crawl shows it as sent.
-    return { ...f, verdicts: [...f.verdicts, { id, line: msg.line }].slice(-VERDICTS_KEEP) };
-  }
-  if (msg?.type === 'stream-event' && 'kind' in msg && msg.kind === 'office' && 'line' in msg && msg.line) {
-    // An office changed hands, worded by the server: the crawl shows it as sent.
-    return { ...f, offices: [...f.offices, { id, line: msg.line }].slice(-OFFICES_KEEP) };
+  if (msg?.type === 'stream-event' && 'kind' in msg && msg.kind === 'alert' && 'id' in msg && typeof msg.id === 'string') {
+    // An alert for this streamer, as worded (D9). The envelope's own
+    // fields are dropped; a repeat of an id is the same alert.
+    const { type: _t, frameId: _f, kind: _k, ...alert } = msg as StreamAlert & { type: string; frameId: number; kind: string };
+    if (f.alerts.some((a) => a.id === alert.id)) return f;
+    return { ...f, alerts: [...f.alerts, alert].slice(-ALERTS_KEEP) };
   }
   return f;
 }
@@ -209,18 +196,26 @@ function useMockChat(enabled: boolean, push: (line: Omit<ChatLine, 'id'>) => voi
  * never opens a socket (pure offline mode). With `?mock` in the page URL and
  * no feed configured, chat is fed from canned lines.
  */
-export default function useStreamState(): StreamFeed {
+export default function useStreamState(opts: { crawl?: boolean } = {}): StreamFeedHandle {
   const [feed, setFeed] = useState<StreamFeed>({
     connected: false,
     state: null,
     chat: [],
-    arrivals: [],
-    verdicts: [],
-    offices: [],
+    crawl: null,
+    alerts: [],
   });
   const wsRef = useRef<WebSocket | null>(null);
   const nextChatId = useRef(1);
-  const nextTickerId = useRef(1);
+  const nextPassId = useRef(1);
+  const wantsCrawl = opts.crawl === true;
+
+  /** Ask for the crawl's next pass on the open socket (D6). */
+  const nextCrawl = useRef(() => {
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    const message: CrawlNextMessage = { type: 'crawl-next' };
+    ws.send(JSON.stringify(message));
+  }).current;
 
   const pushChat = useRef((line: Omit<ChatLine, 'id'>) => {
     const id = nextChatId.current++;
@@ -236,6 +231,7 @@ export default function useStreamState(): StreamFeed {
 
     let disposed = false;
     let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+    let obsLink: ObsLink | null = null;
 
     const connect = () => {
       if (disposed) return;
@@ -249,7 +245,26 @@ export default function useStreamState(): StreamFeed {
       wsRef.current = ws;
 
       ws.onopen = () => {
-        if (!disposed) setFeed((f) => ({ ...f, connected: true }));
+        if (disposed) return;
+        setFeed((f) => ({ ...f, connected: true }));
+        // The live page's crawl starts by asking for its first pass; the
+        // next is asked as each pass leaves the screen.
+        if (wantsCrawl) nextCrawl();
+        // ⭐ Report OBS to the server while the feed is open (broadcast D3):
+        // the broadcast log's recording times. No obs-websocket URL, no link.
+        const obsUrl = import.meta.env.VITE_OBS_WS_URL;
+        if (obsUrl && !obsLink) {
+          obsLink = new ObsLink({
+            url: obsUrl,
+            password: import.meta.env.VITE_OBS_WS_PASSWORD ?? '',
+            report: (status) => {
+              if (wsRef.current !== ws || ws.readyState !== WebSocket.OPEN) return;
+              const message: ObsStatusMessage = { type: 'obs-status', ...status };
+              ws.send(JSON.stringify(message));
+            },
+          });
+          obsLink.start();
+        }
       };
 
       ws.onmessage = (ev) => {
@@ -257,8 +272,8 @@ export default function useStreamState(): StreamFeed {
         try {
           const msg = JSON.parse(ev.data as string) as FeedMessage;
           // One id per frame, claimed outside the updater: a chat line's,
-          // or the ticker's (arrivals and verdicts share one order).
-          const id = msg?.type === 'relay-chat' ? nextChatId.current++ : nextTickerId.current++;
+          // or the crawl pass's.
+          const id = msg?.type === 'relay-chat' ? nextChatId.current++ : nextPassId.current++;
           setFeed((f) => feedWith(f, msg, id));
         } catch {
           // Ignore non-JSON / unexpected frames — the feed is tolerant.
@@ -266,6 +281,8 @@ export default function useStreamState(): StreamFeed {
       };
 
       const scheduleReconnect = () => {
+        obsLink?.stop();
+        obsLink = null;
         if (disposed) return;
         // ⭐ Hold the scene: only `connected` changes; `state` stays.
         setFeed((f) => ({ ...f, connected: false }));
@@ -280,11 +297,13 @@ export default function useStreamState(): StreamFeed {
 
     return () => {
       disposed = true;
+      obsLink?.stop();
+      obsLink = null;
       if (reconnectTimer) clearTimeout(reconnectTimer);
       wsRef.current?.close();
       wsRef.current = null;
     };
-  }, [url, pushChat]);
+  }, [url, pushChat, wantsCrawl, nextCrawl]);
 
-  return feed;
+  return { ...feed, nextCrawl };
 }

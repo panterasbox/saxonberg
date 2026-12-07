@@ -27,6 +27,7 @@ import { HelpRoutes } from '../backend/HelpRoutes';
 import { EmoteRoutes } from '../backend/EmoteRoutes';
 import { PressRoutes } from '../backend/PressRoutes';
 import { FrontRoutes } from '../backend/FrontRoutes';
+import { StreamRoutes } from '../backend/StreamRoutes';
 import { ModerationRoutes } from '../backend/ModerationRoutes';
 import { KickWebhookRoutes } from '../backend/KickWebhookRoutes';
 import { PassportConfig } from './auth/PassportConfig';
@@ -262,6 +263,8 @@ export class Server {
     // above (registered before the SPA `*` fallback).
     PressRoutes.setup(this.app);
     FrontRoutes.setup(this.app);
+    // The broadcast log for the owner's clip tooling (control token only).
+    StreamRoutes.setup(this.app);
     ModerationRoutes.setup(this.app);
 
     // In production the server serves the built client from its own

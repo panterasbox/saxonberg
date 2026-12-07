@@ -47,6 +47,7 @@ import {
   inboundHandlers,
   type InboundClientMessage,
 } from './inbound';
+import { handleOverlayMessage } from './inbound/overlay';
 import { handleControlCommand } from './inbound/command';
 
 /**
@@ -376,6 +377,14 @@ export class Application {
     const controlPlayer = BroadcastFeed.get().controlPlayerOf(socketId);
     if (controlPlayer !== null) {
       await handleControlCommand(socketId, controlPlayer, message);
+      return;
+    }
+    // ⭐ An overlay socket (Rodney) has no Interactive either — what it may
+    // send is taken here, keyed on its principal, before the drop
+    // below (broadcast D4); anything else it sends is still dropped.
+    const overlayPlayer = BroadcastFeed.get().overlayPlayerOf(socketId);
+    if (overlayPlayer !== null) {
+      handleOverlayMessage(socketId, overlayPlayer, message);
       return;
     }
     const interactive = ConnectionManager.get().getInteractive(socketId);

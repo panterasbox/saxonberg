@@ -213,7 +213,7 @@ suite('the Exchange — scaffold', () => {
     const apps = await say(A, 'apps');
     expect(apps).toMatch(/Your line, through your Hollis Pal:/i);
     expect(apps).toMatch(/Installed: Messages, Wallet, Calendar, Forums\./);
-    expect(apps).toMatch(/broadcast \(free\)/);
+    expect(apps).toMatch(/rodney \(free\)/);
     expect(apps).toMatch(/testbed-notes \(10z, yours to keep\)/);
     expect(apps).toMatch(/testbed-plus \(10z every 30 days\)/);
     // No device is named as the place an app lives.
@@ -284,7 +284,7 @@ suite('the Exchange — scaffold', () => {
     expect(await balanceOf(A)).toBe(0);
     // The line is the character's: the license is staged on A's own body.
     await stage(`#${await idOf(A, 'me')}`, 'setLicenseTerm', 'testbed-plus', 0);
-    const lapsed = await say(A, 'program');
+    const lapsed = await say(A, 'power');
     expect(lapsed).toMatch(/Your Plus subscription lapsed — renew it with `apps install testbed-plus`\./);
     expect(await say(A, 'apps')).toMatch(/Plus \(lapsed — `apps install testbed-plus` renews it\)/);
     // Fund it, and `apps install` is the renewal: one settle, the royalty paid again.
@@ -292,7 +292,7 @@ suite('the Exchange — scaffold', () => {
     expect(await say(A, 'apps install testbed-plus --yes')).toMatch(/You renew Plus for 10z/);
     const after = await legs(A.handle);
     expect(after.maker - before.maker, 'royalty twice: the purchase and the renewal').toBe(2);
-    expect(await say(A, 'program')).not.toMatch(/lapsed/);
+    expect(await say(A, 'power')).not.toMatch(/lapsed/);
   }, 300_000);
 
   it('7 · a second phone shows the same line: one message arrives, both screens spend', async () => {
@@ -326,7 +326,7 @@ suite('the Exchange — scaffold', () => {
     await stage(EXCHANGE, 'setWorksUp', false);
     try {
       expect(await say(A, 'calendar')).toMatch(/Calendar can't run: the Exchange's works are down/);
-      expect(await say(A, 'program')).toMatch(/Plus can't run: the Exchange's works are down/);
+      expect(await say(A, 'power')).toMatch(/Plus can't run: the Exchange's works are down/);
       B.clearCaptures();
       await say(A, `dm #${bId} while the works are down`);
       expect(await heard(B, /while the works are down/)).toMatch(/while the works are down/);

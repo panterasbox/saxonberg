@@ -59,7 +59,7 @@ suite.skipIf(!isOwnedTestWorld())('S1 · a subscription runs its term', () => {
     A = await Session.open(A.handle, { startLocation: BANK });
     expect(await say(A, 'apps')).toMatch(/Plus/);
     expect(await balanceOf(A), 'one renewal, no double charge').toBe(20);
-    expect(await say(A, 'program')).not.toMatch(/lapsed/);
+    expect(await say(A, 'power')).not.toMatch(/lapsed/);
   }, 900_000);
 
   it('emptied: the next term lapses instead', async () => {
@@ -67,7 +67,7 @@ suite.skipIf(!isOwnedTestWorld())('S1 · a subscription runs its term', () => {
     A.close();
     await advanceWorldClock('31 days');
     A = await Session.open(A.handle, { startLocation: BANK });
-    expect(await say(A, 'program')).toMatch(/Your Plus subscription lapsed/);
+    expect(await say(A, 'power')).toMatch(/Your Plus subscription lapsed/);
     expect(await say(A, 'apps')).toMatch(/Plus \(lapsed/);
   }, 900_000);
 });

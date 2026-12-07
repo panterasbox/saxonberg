@@ -436,7 +436,8 @@ export class TestHarnessApi {
   /**
    * ⭐ Write a document PAST its validator (failure-model D6) — the staged
    * twin of a bad row forced through, so the drive sees a content error
-   * meet a player. Forgets the kind's resident copy so the next read sees it.
+   * meet a player. Writes a declared kind's catalogue card (so a key read finds
+   * it) and forgets the kind's resident copy so the next read sees it.
    */
   @TestOnly('In a test world, force a bad row with the wire harness\u2019s forceDocument() (POST /auth/test-force-document).')
   public static forceDocument(path: string, kind: string, data: Record<string, unknown>): Promise<{ path: string; kind: string }> {

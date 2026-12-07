@@ -3,11 +3,12 @@
  *
  * Two streamers' overlays never move each other; a socket whose streamer
  * is not resident gets NO snapshot (fail closed); chat reaches the overlay
- * of the streamer whose own channel it is; a first arrival reaches every
- * overlay; the build stamp is env-or-null; each streamer's channel reads
+ * of the streamer whose own channel it is; a crawl pass reaches only the
+ * socket that asked (broadcast D6); the build stamp is env-or-null; each streamer's channel reads
  * open on THEIR 0→1 edge. Mocked Backend socket and StreamApi reads.
  *
- * The court (D11, G5): a verdict reaches every overlay's ticker; Court Day
+ * The court (D11, G5): a verdict is no longer fanned out by the feed (it
+ * rides each on-air host's crawl, broadcast D6); Court Day
  * is pulled at connect and re-pulled on its poke; a poll's poke re-pushes
  * only its host's overlays, a jury's only those of hosts in the jury pool.
  */
@@ -41,7 +42,8 @@ import { CompactApi } from '../../mud/api/compact';
 import { CourtLogic } from '../../mud/platform/idea/api/CourtLogic';
 import { CompactLogic } from '../../mud/platform/idea/api/CompactLogic';
 import { VoteLogic } from '../../mud/platform/idea/api/VoteLogic';
-import type { Envelope, RelaySpeaker, StreamCourtDay, StreamPoll, StreamShowCore } from '@saxonberg/types';
+import { StreamLogic } from '../../mud/platform/idea/api/StreamLogic';
+import type { Envelope, RelaySpeaker, StreamCourtDay, StreamMetrics, StreamPoll, StreamShowCore } from '@saxonberg/types';
 
 async function makeRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
@@ -82,6 +84,15 @@ function asRelay(fn: () => void): void {
   ExecutionContextApi.runRoot(relay, 'retractRelayed', fn, { acting: { system: 'test' } });
 }
 
+/**
+ * A show change as a Rodney emits it — its OWN person's (broadcast D61):
+ * the emit gate admits a broadcast host naming its own streamer only.
+ */
+function showChanged(payload: { playerId: string; show: StreamShowCore; factsMoved?: true }): void {
+  const rodney = { getStreamerId: () => payload.playerId };
+  ExecutionContextApi.runRoot(rodney, 'changed', () => EventApi.emit(Events.StreamShowChanged, payload), { acting: { system: 'test' } });
+}
+
 /** Only the court's logic emits its events, and only the poll's logic a poll's (court P17): emit as one. */
 function asLogic(proto: object, fn: () => void): void {
   const logic = Object.create(proto) as object;
@@ -93,9 +104,17 @@ describe('BroadcastFeed — one feed per streamer', () => {
   let courtDay: StreamCourtDay | null;
   let onAir: Record<string, StreamPoll[]>;
   let jury: Set<string>;
+  let goals: Record<string, StreamMetrics>;
   let overlaySpy: MockInstance<typeof StreamApi.setOverlayReading>;
   const channels: Record<string, Record<string, string>> = {};
   const resident: Record<string, StreamShowCore> = {};
+
+  /** A resident person whose line runs a Rodney showing `resident[pid]` (broadcast W7). */
+  function residentBody(pid: string): never {
+    if (!resident[pid]) return undefined as never;
+    const rodney = { show: () => resident[pid] };
+    return { pid, getHostedApp: () => rodney } as never;
+  }
 
   beforeEach(async () => {
     StuffApi.clearAll();
@@ -118,19 +137,19 @@ describe('BroadcastFeed — one feed per streamer', () => {
     vi.spyOn(StreamApi, 'lowerThirdPanels').mockResolvedValue([
       { key: 'join', weight: 3, seconds: 20, when: 'always' },
     ]);
-    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) =>
-      resident[pid] ? ({ show: () => resident[pid] } as never) : undefined,
-    );
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) => residentBody(pid));
+    // The stream is the person's Rodney's (broadcast W7): the body hosts it.
+    vi.spyOn(MixinApi, 'isAetherHost').mockReturnValue(true);
     vi.spyOn(MixinApi, 'isBroadcastHost').mockReturnValue(true);
     courtDay = null;
     onAir = {};
     jury = new Set();
     vi.spyOn(CourtApi, 'courtDay').mockImplementation(async (pid) => (jury.has(pid) ? courtDay : null));
     vi.spyOn(VoteApi, 'onAir').mockImplementation(async (pid) => onAir[pid] ?? []);
+    goals = {};
+    vi.spyOn(StreamApi, 'goalMetrics').mockImplementation(async (pid) => goals[pid] ?? {});
     vi.spyOn(CompactApi, 'inJuryPool').mockImplementation(async (body) => jury.has((body as unknown as { pid: string }).pid));
-    vi.mocked(PlayerApi.findAvatarByPlayerId).mockImplementation((pid: string) =>
-      resident[pid] ? ({ pid, show: () => resident[pid] } as never) : undefined,
-    );
+    vi.mocked(PlayerApi.findAvatarByPlayerId).mockImplementation((pid: string) => residentBody(pid));
   });
 
   afterEach(() => {
@@ -178,10 +197,20 @@ describe('BroadcastFeed — one feed per streamer', () => {
     const feed = BroadcastFeed.get();
     await feed.addConnection('a1', 'pa');
     await feed.addConnection('b1', 'pb');
-    EventApi.emit(Events.StreamShowChanged, { playerId: 'pb', show: show('standby') });
+    showChanged({ playerId: 'pb', show: show('standby') });
     await flush();
     expect(of('b1', 'stream-state')).toHaveLength(1);
     expect(of('a1', 'stream-state')).toHaveLength(0);
+  });
+
+  it("⛔ a show change is its own Rodney's — an emit from nowhere, or naming another streamer, is refused (D61)", () => {
+    expect(() => EventApi.emit(Events.StreamShowChanged, { playerId: 'pb', show: show('live') })).toThrow();
+    const rodney = { getStreamerId: () => 'pa' };
+    expect(() =>
+      ExecutionContextApi.runRoot(rodney, 'changed', () => EventApi.emit(Events.StreamShowChanged, { playerId: 'pb', show: show('live') }), {
+        acting: { system: 'test' },
+      }),
+    ).toThrow();
   });
 
   it("forwards a line to the overlay whose streamer owns that channel, and to no other", async () => {
@@ -242,16 +271,21 @@ describe('BroadcastFeed — one feed per streamer', () => {
     expect(of('b1', 'line-retracted')).toHaveLength(0);
   });
 
-  it('puts a first arrival on every overlay, tagged when it came from the stream', async () => {
+  it('⭐ sends a crawl pass to the ONE socket that asked (broadcast D6), never fanned out', async () => {
     const feed = BroadcastFeed.get();
     await feed.addConnection('a1', 'pa');
+    await feed.addConnection('a2', 'pa');
     await feed.addConnection('b1', 'pb');
-    EventApi.emit(Events.PlayerFirstArrival, { playerId: 'pn', name: 'Iffy', arrivedFrom: 'stream' });
-    await flush();
-    for (const sock of ['a1', 'b1']) {
-      const [ev] = of(sock, 'stream-event');
-      expect(ev?.envelope).toMatchObject({ kind: 'new-player', name: 'Iffy', fromStream: true });
-    }
+    const lines = [{ source: 'door' as const, text: 'panterasbox.com — sign in and you arrive in the lounge' }];
+    feed.sendCrawlPass('a1', lines);
+    expect(of('a1', 'stream-event').map((e) => e.envelope)).toEqual([
+      expect.objectContaining({ type: 'stream-event', kind: 'crawl', lines }),
+    ]);
+    expect(of('a2', 'stream-event')).toHaveLength(0);
+    expect(of('b1', 'stream-event')).toHaveLength(0);
+    // A socket that is not an overlay is sent nothing.
+    feed.sendCrawlPass('nobody', lines);
+    expect(sent.filter((x) => x.socketId === 'nobody')).toHaveLength(0);
   });
 
   it('sends a waiting overlay its snapshot when the streamer logs in', async () => {
@@ -276,34 +310,52 @@ describe('BroadcastFeed — one feed per streamer', () => {
   const lastState = (socketId: string) =>
     (of(socketId, 'stream-state').at(-1)?.envelope as Extract<Envelope, { type: 'stream-state' }> | undefined)?.state;
 
-  it("⭐ a court verdict goes on every overlay's ticker, the line as the court worded it", async () => {
+  it('a court verdict is not fanned out to the overlays — it rides each on-air crawl instead (broadcast D6)', async () => {
     const feed = BroadcastFeed.get();
     await feed.addConnection('a1', 'pa');
-    await feed.addConnection('b1', 'pb');
     const line = 'COURT · case 7 · Bea · mute in help varied to 7 days';
     asLogic(CourtLogic.prototype, () => EventApi.emit(Events.CourtVerdict, { line }));
     await flush();
-    for (const sock of ['a1', 'b1']) {
-      expect(of(sock, 'stream-event').map((e) => e.envelope)).toEqual([
-        expect.objectContaining({ type: 'stream-event', kind: 'verdict', line }),
-      ]);
-    }
+    expect(of('a1', 'stream-event')).toHaveLength(0);
   });
 
-  it('⭐ an office changing hands goes on every overlay\'s ticker, as the Compact worded it (archive D6, D37)', async () => {
+  it("⭐ an alert reaches its own streamer's overlay sockets only — another streamer's get nothing (broadcast D9, P17)", async () => {
     const feed = BroadcastFeed.get();
     await feed.addConnection('a1', 'pa');
+    await feed.addConnection('a2', 'pa');
     await feed.addConnection('b1', 'pb');
+    feed.addControl('ac', 'pa');
+    sent = [];
+    const alert = {
+      id: 'x1', alert: 'sub' as const, brand: 'panteras-box' as const, animation: 'hex' as const, linked: true,
+      words: 'The Capital House records that Rehearsal is entered among the show\'s subscribers.',
+      sound: 'sound/enrolled.ogg', seconds: 7, rehearsal: true,
+    };
+    asLogic(StreamLogic.prototype, () => EventApi.emit(Events.StreamAlert, { playerId: 'pa', alert }));
+    await flush();
+    expect(of('a1', 'stream-event').map((s) => s.envelope)).toEqual([
+      expect.objectContaining({ type: 'stream-event', kind: 'alert', id: 'x1', words: alert.words }),
+    ]);
+    expect(of('a2', 'stream-event')).toHaveLength(1);
+    expect(of('b1', 'stream-event')).toHaveLength(0);
+    expect(of('ac', 'stream-event')).toHaveLength(0);
+  });
+
+  it('⛔ only the stream logic emits an alert (P17)', () => {
+    const alert = { id: 'f', alert: 'sub', brand: 'saxonberg', animation: 'seal', linked: true, words: 'forged', sound: 's', seconds: 7, rehearsal: false } as const;
+    expect(() => EventApi.emit(Events.StreamAlert, { playerId: 'pa', alert })).toThrow();
+    expect(() => asLogic(CourtLogic.prototype, () => EventApi.emit(Events.StreamAlert, { playerId: 'pa', alert }))).toThrow();
+  });
+
+  it('an office changing hands is not fanned out to the overlays — it rides each on-air crawl instead (archive D37, broadcast D6)', async () => {
+    const feed = BroadcastFeed.get();
+    await feed.addConnection('a1', 'pa');
     const line = 'The Prime Minister appointed Wren as Archivist.';
     asLogic(CompactLogic.prototype, () =>
       EventApi.emit(Events.OfficeChanged, { officeKey: 'archivist', holderPlayerId: 'wren', line, at: 1 }),
     );
     await flush();
-    for (const sock of ['a1', 'b1']) {
-      expect(of(sock, 'stream-event').map((e) => e.envelope)).toEqual([
-        expect.objectContaining({ type: 'stream-event', kind: 'office', line }),
-      ]);
-    }
+    expect(of('a1', 'stream-event')).toHaveLength(0);
   });
 
   it('⛔ only the Compact emits an office change (P17)', () => {
@@ -319,7 +371,7 @@ describe('BroadcastFeed — one feed per streamer', () => {
 
   /** A host re-publishing its show because a poll it asked or the court it holds moved. */
   const republish = (pid: string): void =>
-    EventApi.emit(Events.StreamShowChanged, { playerId: pid, show: resident[pid]!, factsMoved: true });
+    showChanged({ playerId: pid, show: resident[pid]!, factsMoved: true });
 
   it('⭐ Court Day: pulled per host at connect, re-pulled when THAT host re-publishes; absent when nothing is contested', async () => {
     resident.pa = show('live');
@@ -369,10 +421,61 @@ describe('BroadcastFeed — one feed per streamer', () => {
     // A show change with nothing beside it moved (a phase, a verb) reads no poll and no court.
     vi.mocked(VoteApi.onAir).mockClear();
     vi.mocked(CourtApi.courtDay).mockClear();
-    EventApi.emit(Events.StreamShowChanged, { playerId: 'pb', show: resident.pb });
+    showChanged({ playerId: 'pb', show: resident.pb });
     await flush();
     expect(VoteApi.onAir).not.toHaveBeenCalled();
     expect(CourtApi.courtDay).not.toHaveBeenCalled();
+  });
+
+  it('⭐ D8: the goal metrics ride the show once read — absent until then, re-read when the host re-publishes', async () => {
+    resident.pa = show('live');
+    resident.pb = show('live');
+    const feed = BroadcastFeed.get();
+    await feed.addConnection('a1', 'pa');
+    expect(lastState('a1')).not.toHaveProperty('metrics.stream-arrivals-month');
+    goals.pb = { 'stream-arrivals-month': { value: 12, period: '2026-12' } };
+    await feed.addConnection('b1', 'pb');
+    expect(lastState('b1')?.metrics).toEqual({ 'stream-arrivals-month': { value: 12, period: '2026-12' } });
+    // A new arrival by the door: the stream logic re-publishes each host; the feed re-reads that host's month.
+    goals.pb = { 'stream-arrivals-month': { value: 13, period: '2026-12' } };
+    republish('pb');
+    await flush();
+    expect(lastState('b1')?.metrics?.['stream-arrivals-month']?.value).toBe(13);
+  });
+
+  it('⭐ D58: a second overlay on the same token gets the goal in its FIRST frame — the snapshot, with nothing moved after it', async () => {
+    resident.pb = show('live');
+    const feed = BroadcastFeed.get();
+    goals.pb = { 'stream-arrivals-month': { value: 3, period: '2026-12' } };
+    await feed.addConnection('b1', 'pb');
+    goals.pb = { 'stream-arrivals-month': { value: 4, period: '2026-12' } };
+    republish('pb');
+    await flush();
+    await feed.addConnection('b2', 'pb');
+    // Nothing moved since the first overlay's read, so the snapshot is the
+    // ONLY frame: a client that drops its first frame never sees the goal.
+    const states = of('b2', 'stream-state');
+    expect(states.length).toBe(1);
+    const first = (states[0]!.envelope as Extract<Envelope, { type: 'stream-state' }>).state;
+    expect(first.metrics).toEqual({ 'stream-arrivals-month': { value: 4, period: '2026-12' } });
+  });
+
+  it('⭐ D38: an overlay open across the month turn shows the new month on its next crawl pass', async () => {
+    resident.pb = show('live');
+    const feed = BroadcastFeed.get();
+    goals.pb = { 'stream-arrivals-month': { value: 12, period: '2026-11' } };
+    await feed.addConnection('b1', 'pb');
+    const pushes = () => of('b1', 'stream-state').length;
+    const before = pushes();
+    // A pass with nothing moved re-pushes nothing.
+    feed.sendCrawlPass('b1', []);
+    await flush();
+    expect(pushes()).toBe(before);
+    // The wall clock turns the month; the next pass carries it.
+    goals.pb = { 'stream-arrivals-month': { value: 0, period: '2026-12' } };
+    feed.sendCrawlPass('b1', []);
+    await flush();
+    expect(lastState('b1')?.metrics?.['stream-arrivals-month']).toEqual({ value: 0, period: '2026-12' });
   });
 
   it('remembers control sockets apart from overlays and echoes their results', () => {

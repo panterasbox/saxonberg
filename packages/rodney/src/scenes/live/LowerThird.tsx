@@ -4,6 +4,8 @@ import { palette } from '../../tokens/palette';
 import { FACE_STACKS } from '../../tokens/faces';
 import { rowsFor, type PanelRow } from './panels';
 import type { ShowProfile } from '../../show/profiles';
+import type { StreamAlert } from '../../show/wire';
+import AlertStage from './AlertStage';
 
 /** The lower third's box: 1520 × 225 under the content area. */
 export const LOWER_THIRD = { width: 1520, height: 225, crawl: 48 } as const;
@@ -90,16 +92,25 @@ function Rotation({
   );
 }
 
-function Crawl({ items }: { items: string[] }) {
+/** How long an empty pass waits before asking again — nothing fresh, and no door to close it. */
+const EMPTY_PASS_RETRY_MS = 20_000;
+
+/**
+ * ⭐ The crawl (broadcast D6). With a feed, it plays ONE pass — the
+ * server's lines, chosen and aged there — from the right edge until it has
+ * fully left on the left, then asks for the next (`onPassEnd`). With no
+ * feed (the mock), the one set loops.
+ */
+function Crawl({ items, pass, onPassEnd }: { items: string[]; pass: number | null; onPassEnd?: () => void }) {
   const text = useMemo(() => items.join('     ◆     '), [items]);
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
     setWidth(ref.current?.scrollWidth ?? 0);
-  }, [text]);
+  }, [text, pass]);
 
-  // One copy scrolls from the right edge until it has fully left on the left.
   const distance = LOWER_THIRD.width + width;
+  const once = onPassEnd !== undefined;
   return (
     <div
       style={{
@@ -112,8 +123,9 @@ function Crawl({ items }: { items: string[] }) {
     >
       <div
         ref={ref}
-        key={text}
+        key={once ? `pass-${pass}` : text}
         data-testid="crawl"
+        onAnimationEnd={once ? onPassEnd : undefined}
         style={{
           position: 'absolute',
           top: 0,
@@ -126,7 +138,7 @@ function Crawl({ items }: { items: string[] }) {
           fontSize: 26,
           color: palette.text.fg,
           animation: width
-            ? `rodney-crawl ${distance / CRAWL_SPEED}s linear infinite`
+            ? `rodney-crawl ${distance / CRAWL_SPEED}s linear ${once ? '1 forwards' : 'infinite'}`
             : undefined,
           ['--crawl-distance' as string]: `-${distance}px`,
         }}
@@ -142,8 +154,27 @@ function Crawl({ items }: { items: string[] }) {
  * squeeze — the crawl hides when it has nothing to say and the rotation grows
  * back to the full 225.
  */
-export default function LowerThird({ show, profile }: { show: Show; profile: ShowProfile }) {
+export default function LowerThird({
+  show,
+  profile,
+  onPassEnd,
+  alert = null,
+}: {
+  show: Show;
+  profile: ShowProfile;
+  /** Ask for the crawl's next pass — absent with no feed (the mock loops). */
+  onPassEnd?: () => void;
+  /** The alert playing now (broadcast D9), over the rotation — null while the rotation shows. */
+  alert?: StreamAlert | null;
+}) {
   const crawling = show.crawl.length > 0;
+  const feedCrawl = onPassEnd !== undefined && show.crawlPass !== null;
+  // An empty pass has nothing to scroll off: ask again after a while.
+  useEffect(() => {
+    if (!feedCrawl || crawling || !profile.crawl) return;
+    const id = setTimeout(() => onPassEnd?.(), EMPTY_PASS_RETRY_MS);
+    return () => clearTimeout(id);
+  }, [feedCrawl, crawling, show.crawlPass, onPassEnd, profile.crawl]);
   return (
     <div
       style={{
@@ -160,12 +191,26 @@ export default function LowerThird({ show, profile }: { show: Show; profile: Sho
         @keyframes rodney-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
         @keyframes rodney-crawl { from { transform: translateX(0); } to { transform: translateX(var(--crawl-distance)); } }
       `}</style>
-      <Rotation
-        show={show}
-        profile={profile}
-        height={crawling ? LOWER_THIRD.height - LOWER_THIRD.crawl : LOWER_THIRD.height}
-      />
-      {crawling && <Crawl items={show.crawl} />}
+      {/* ⭐ An alert takes the rotation's place for its duration; the
+          rotation keeps its turns underneath and shows again after. */}
+      <div style={{ position: 'relative' }}>
+        <div style={{ visibility: alert ? 'hidden' : 'visible' }} data-testid="rotation">
+          <Rotation
+            show={show}
+            profile={profile}
+            height={crawling ? LOWER_THIRD.height - LOWER_THIRD.crawl : LOWER_THIRD.height}
+          />
+        </div>
+        {alert && (
+          <AlertStage
+            alert={alert}
+            height={crawling ? LOWER_THIRD.height - LOWER_THIRD.crawl : LOWER_THIRD.height}
+          />
+        )}
+      </div>
+      {crawling && (
+        <Crawl items={show.crawl} pass={show.crawlPass} onPassEnd={feedCrawl ? onPassEnd : undefined} />
+      )}
     </div>
   );
 }

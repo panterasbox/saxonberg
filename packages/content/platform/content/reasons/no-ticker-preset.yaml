@@ -1,0 +1,7 @@
+# `rodney ticker --preset <name>` naming no installed preset (broadcast D6)
+# — the requirements' transcript.
+facts:
+  name: text
+  presets: text
+says: 'There''s no ticker preset "{{ name }}". Presets: {{ presets }}.'
+topic: act.deed

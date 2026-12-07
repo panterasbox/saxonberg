@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ShowProfile } from '../show/profiles';
 import type { StreamFeed } from './useStreamState';
-import type { StreamCourtDay, StreamPanelRow, StreamPoll, StreamRotation } from '../show/wire';
+import type { StreamCourtDay, StreamMetrics, StreamPanelRow, StreamPoll, StreamRotation } from '../show/wire';
 import type { Platform } from '../scenes/shared/ServiceGlyph';
 
 /**
@@ -67,33 +67,16 @@ export interface Arrival {
 }
 
 /**
- * People joining, this stream. ⚠ The feed carries none of it yet: new
- * players need character creation's commit on the feed; follows, subs, gifts,
- * members and patrons need the giving build's event intake.
+ * People joining, this broadcast — its tally (new players, follows, subs),
+ * read off the broadcast log. A goal is not the community's: it is a goal
+ * panel of its own (`when: goal`, broadcast D8).
  */
-/**
- * Tonight's goal — a count to reach this stream, and what happens when it is
- * reached: a segment at the end of the show. Followers until Twitch
- * Affiliate (subs need it), subs after; five subs a stream is about Twitch's
- * $50 payout a month.
- */
-export interface StreamGoal {
-  metric: 'subs' | 'followers';
-  target: number;
-  /**
-   * The segment the show ends with when the goal is hit, e.g. "a lore
-   * reading" — or null, and then no reward is mentioned at all.
-   */
-  reward: string | null;
-}
-
 export interface Community {
-  /** Tonight's tallies. */
+  /** This broadcast's tallies. */
   newPlayers: number;
   newFollowers: number;
   subsAndGifts: number;
-  goal: StreamGoal | null;
-  /** The latest arrivals, newest first. */
+  /** The latest arrivals, newest first (the mock's; the feed sends counts only). */
   recent: Arrival[];
 }
 
@@ -138,8 +121,13 @@ export interface Show {
   world: WorldNow | null;
   /** How many players are in the world now. */
   playersOnline: number | null;
-  /** In-world news and world firsts for the crawl, oldest first. */
+  /** The crawl's current pass — the server's lines in order (broadcast D6); the mock's loop. */
   crawl: string[];
+  /**
+   * Which pass `crawl` is — a new number replays even an identical pass;
+   * null for the mock's loop (no feed to ask).
+   */
+  crawlPass: number | null;
   /**
    * ⚠ Not exposed by the server at all yet — the deploy has to stamp its
    * commit and date and the feed carry them.
@@ -160,6 +148,8 @@ export interface Show {
   court: StreamCourtDay | null;
   /** The open polls this overlay shows — empty when none (the panel sits out). */
   polls: StreamPoll[];
+  /** The goal metrics read for this overlay (D8) — a metric absent here hides its goal panel. */
+  metrics: StreamMetrics;
 }
 
 const EMPTY: Show = {
@@ -169,6 +159,7 @@ const EMPTY: Show = {
   world: null,
   playersOnline: null,
   crawl: [],
+  crawlPass: null,
   build: null,
   money: null,
   community: null,
@@ -178,6 +169,7 @@ const EMPTY: Show = {
   rotation: { pinned: null, skip: [] },
   court: null,
   polls: [],
+  metrics: {},
 };
 
 /** The money is the channel's, so every profile's mock carries it. */
@@ -201,7 +193,6 @@ const MOCK_COMMUNITY: Community = {
   newPlayers: 4,
   newFollowers: 9,
   subsAndGifts: 3,
-  goal: { metric: 'subs', target: 5, reward: null },
   recent: [
     { who: 'Iffy', kind: 'player' },
     { who: 'ironmonger', kind: 'gift', via: 'twitch', count: 2 },
@@ -233,6 +224,7 @@ const MOCK_SAXONBERG: Show = {
     'World first — the first silk reeled at the Hearts Delight silk house',
     'COURT · case 6 · Odo · ban from the plaza lifted',
   ],
+  crawlPass: null,
   build: { at: Date.now() - 1.3 * 86_400_000 },
   money: MOCK_MONEY,
   community: MOCK_COMMUNITY,
@@ -265,12 +257,9 @@ const MOCK_SAXONBERG: Show = {
     { poll: 3, question: 'Case 7 — uphold, lift, or vary?', jury: true, tally: null },
     { poll: 4, question: 'What should we build next week?', jury: false, tally: 'harbor 4 · mill 2 · bridge 1' },
   ],
+  // A goal is a game row (`when: goal`); the mock runs the built-in table, which has none.
+  metrics: {},
 };
-
-/** The ticker's welcome for a first arrival. */
-export function welcomeLine(name: string, fromStream: boolean): string {
-  return fromStream ? `Welcome, ${name} — straight from the stream!` : `Welcome, ${name}!`;
-}
 
 /**
  * The feed's show on Rodney's `Show` shape: the allowlist only — nothing
@@ -280,7 +269,6 @@ export function showFromFeed(feed: StreamFeed, profile: ShowProfile): Show | nul
   const s = feed.state;
   if (!s) return null;
   const at = s.build ? Date.parse(s.build.at) : NaN;
-  const arrivals = feed.arrivals;
   return {
     ...EMPTY,
     topic: s.topic,
@@ -295,33 +283,24 @@ export function showFromFeed(feed: StreamFeed, profile: ShowProfile): Show | nul
           lastVerb: s.client.lastVerb,
         }
       : null,
-    // ⭐ The crawl in the order things happened: arrivals, the court's
-    // verdicts and offices changing hands share the ticker's ids.
-    crawl: profile.crawl
-      ? [
-          ...arrivals.map((a) => ({ id: a.id, line: welcomeLine(a.name, a.fromStream) })),
-          ...feed.verdicts.map((v) => ({ id: v.id, line: v.line })),
-          ...feed.offices.map((o) => ({ id: o.id, line: o.line })),
-        ]
-          .sort((a, b) => a.id - b.id)
-          .map((t) => t.line)
-      : [],
-    // New Saxonberg players are people the community card can name; the
-    // platform tallies wait on the giving build's intake.
-    community:
-      arrivals.length > 0
-        ? {
-            newPlayers: arrivals.length,
-            newFollowers: 0,
-            subsAndGifts: 0,
-            goal: null,
-            recent: [...arrivals].reverse().map((a) => ({ who: a.name, kind: 'player' as const })),
-          }
-        : null,
+    // ⭐ The crawl is the server's pass, as sent (D6) — chosen and aged
+    // there; the overlay plays it once and asks for the next.
+    crawl: profile.crawl && feed.crawl ? feed.crawl.lines.map((l) => l.text) : [],
+    crawlPass: profile.crawl && feed.crawl ? feed.crawl.pass : null,
+    // This broadcast's tally — the people the community card counts.
+    community: s.tally
+      ? {
+          newPlayers: s.tally.players,
+          newFollowers: s.tally.follows,
+          subsAndGifts: s.tally.subs,
+          recent: [],
+        }
+      : null,
     panels: s.panels,
     rotation: s.rotation,
     court: s.court ?? null,
     polls: s.polls ?? [],
+    metrics: s.metrics ?? {},
   };
 }
 

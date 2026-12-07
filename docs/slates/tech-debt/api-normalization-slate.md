@@ -821,3 +821,26 @@ Found while building seat duties; logged here for the Api pass, not fixed:
 3. **`Clade` is a `Zone` that holds nothing.** Its species list (`addSpecies` / `removeSpecies`) was filled only by
    tests and was deleted; what a Clade is now is a name and a rank a species' `kingdom` points at.
 4. **A counter's queue order was deleted unread** (`AttendantMixin.discipline`); its return wants a reader first.
+
+## 8.11 The broadcast (2026-12-06) — [livestream.md](../../subsystems/livestream.md), [streaming.md](../../subsystems/streaming.md)
+
+1. **`StreamLogic` is five concerns at 2,292 lines** — the chat relay (tune, deliver, moderation's relay half), the
+   program and its calendar, the overlay's reads (panels, the court's two facts, the goal metrics), and now the show's
+   record (the log's filing, the signal watches) and its announcements (the crawl's gather, the alert preset reads and
+   `playAlert`, support intake, the first-ever arrival, the tip). Each concern is cohesive on its own and they share
+   only the per-streamer maps; the split, when it comes, follows those lines (relay · program · show), not the file's.
+2. **Three `StreamLogic`-only filing transports on `DocumentApi`** — `saveStreamToken`, `saveProgram`, and now
+   `saveStreamRecord` (`broadcast-log`, `stream-arrival`). Each pins its own path and key shape for its kind, all three
+   share one caller gate. One transport parameterized by a kind→rail table (the shape `saveStreamRecord` already has
+   for its two) would take the other two; broadcast C2 left them standing.
+3. **Rodney's wire types are a hand mirror** (`packages/rodney/src/show/wire.ts`, 265 lines) of
+   `@saxonberg/types`' stream envelopes. Every wave of the broadcast build edited both; nothing checks they agree but
+   Rodney's own tests. Rodney importing `@saxonberg/types` (or a generated mirror) closes it.
+4. **Finding a person's Rodney is written out at ~15 sites** (broadcast W7, 14 files) — `MixinApi.isAetherHost(body)`,
+   then `getHostedApps()`, then the kernel predicate (`isBroadcastHost` / `isBroadcastRecorder`): `StreamLogic`'s
+   `rodneyOf`, the controllers' `host()`/`recorder()`, `requiresRodney`, the feed, the overlay inbound, Court, Vote,
+   `look`, the sign, `CommandGiver`, Avatar, and `Stuff.ts`'s on-air read (a livestream predicate named in the base
+   class). W7 declined a finder (*it would be `getHostedApps().find`*); a host-side `hostedApp(predicate)` on
+   `AetherHostMixin` is the candidate unification. `BroadcastMixin` now keeps twelve persisted fields on its one host,
+   `RodneyApp`. Beside it, the calendar's entries still sit on the body (`CalendarMixin`) while its verbs are
+   `CalendarApp`'s — the same move, deferred.

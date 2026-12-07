@@ -114,6 +114,18 @@ export interface FixturesSlice extends FieldsSlice {
   hung?: Record<string, ContentEntry>;
 }
 
+/**
+ * ⭐ `AetherHostMixin`'s slice — the installed list (its own `fields`, so the
+ * field pass re-clones the apps first) and what each installed app KEEPS
+ * (broadcast D45–D46): an app's persistent `runtimeState` fields, keyed by
+ * its row path. An app that keeps nothing writes no entry; `apps` is
+ * omitted when none does. Applied to the re-cloned apps after the field
+ * pass; an entry whose app is no longer installed is skipped and said.
+ */
+export interface AppsSlice extends FieldsSlice {
+  apps?: Record<string, Record<string, unknown>>;
+}
+
 /** `ContainerMixin`'s slice — the host's directly-held content tree. */
 export interface ContainerSlice {
   contents: ContentEntry[];
@@ -211,6 +223,13 @@ export interface CaptureContext {
    * worn item by position without a second capture.
    */
   indexOf(item: unknown): number;
+  /**
+   * An owned child's RUNTIME state — its persistent fields marked
+   * `runtimeState`, marshalled by the field pass's own capture; authored
+   * fields are left to the row. The fixtures slice and the apps slice
+   * nest what they return under their host's record.
+   */
+  runtimeFields(item: unknown): Record<string, unknown>;
 }
 
 /**

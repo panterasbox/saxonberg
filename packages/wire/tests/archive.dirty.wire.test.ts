@@ -22,8 +22,9 @@
  * hand once at standup (deployment.md), never here.
  *
  * Adapted from the requirements' order, recorded in the plan's drive record:
- * - the ticker is the **livestream overlay's** (owner, 2026-12-06, D37): W and
- *   B are "everyone"; the line is read off P's overlay socket, as OBS reads it;
+ * - the ticker is the **livestream overlay's crawl** (owner, 2026-12-06, D37):
+ *   W and B are "everyone"; the line is read from a crawl pass P's overlay asks
+ *   for, as Rodney does;
  * - after step 9's `rekey` the world restarts (the runbook: the server reads
  *   the public key at start) before step 10;
  * - step 10's late copy and step 11's restore share one stop: the newest copy
@@ -112,17 +113,27 @@ class Overlay {
     });
     return new Overlay(ws);
   }
-  /** The office lines heard after `since`, waiting up to `ms` for one matching `line`. */
-  async officeLine(line: string, since: number, ms = 15_000): Promise<string> {
+  /**
+   * ⭐ Ask for crawl passes, as Rodney does (broadcast D6), until one carries
+   * `line` from the office source — the line rides each on-air host's crawl
+   * (archive D37). Returns the line.
+   */
+  async officeLine(line: string, ms = 20_000): Promise<string> {
     const deadline = Date.now() + ms;
+    const seen: string[] = [];
     for (;;) {
-      const hit = this.heard.slice(since).find((e) => e.type === 'stream-event' && e.kind === 'office' && e.line === line);
-      if (hit) return String(hit.line);
-      if (Date.now() > deadline) {
-        const offices = this.heard.slice(since).filter((e) => e.type === 'stream-event').map((e) => `${String(e.kind)}: ${String(e.line)}`);
-        throw new Error(`the overlay never heard "${line}"; heard ${JSON.stringify(offices)}`);
+      const since = this.heard.length;
+      this.ws.send(JSON.stringify({ type: 'crawl-next' }));
+      const passDeadline = Date.now() + 5_000;
+      while (Date.now() < passDeadline && !this.heard.slice(since).some((e) => e.type === 'stream-event' && e.kind === 'crawl')) {
+        await new Promise((r) => setTimeout(r, 100));
       }
-      await new Promise((r) => setTimeout(r, 250));
+      const pass = this.heard.slice(since).find((e) => e.type === 'stream-event' && e.kind === 'crawl');
+      const lines = ((pass?.lines ?? []) as Array<{ source: string; text: string }>);
+      seen.push(...lines.map((l) => `${l.source}: ${l.text}`));
+      if (lines.some((l) => l.source === 'office' && l.text === line)) return line;
+      if (Date.now() > deadline) throw new Error(`the crawl never carried "${line}"; passes carried ${JSON.stringify(seen.slice(-12))}`);
+      await new Promise((r) => setTimeout(r, 1_000));
     }
   }
   close(): void {
@@ -157,7 +168,7 @@ function closeAll(): void {
 
 /** P hosts a show and opens its overlay (the livestream ticker the office line goes to). */
 async function openOverlay(): Promise<void> {
-  await p.cmd('apps install broadcast');
+  await p.cmd('apps install rodney');
   const program = `archive-${Date.now().toString(36)}`;
   expectOk(await p.cmd(`program create ${program}`));
   expectOk(await p.cmd(`program run ${program}`));
@@ -256,10 +267,9 @@ suite('the archive — the blocking drive', () => {
 
   it('step 6 [instant · player] — P seats W: the seating line, the ticker line on the overlay, `office` shows W, `archive` shows the gap', async () => {
     await openOverlay();
-    const since = overlay!.heard.length;
     const seated = await say(p, `office assign ${wName} archivist`);
     expect(seated.text).toContain(`${wName} is now the Archivist, appointed by the Prime Minister.`);
-    await overlay!.officeLine(`The Prime Minister appointed ${wName} as Archivist.`, since);
+    await overlay!.officeLine(`The Prime Minister appointed ${wName} as Archivist.`);
     expect((await say(b, 'office')).text).toContain(`Archivist [executive/statute] — ${wName}`);
     expect(await archive()).toContain(
       `Key: split in two · the Archivist's share is ${wName}'s by title, but the key has not been re-split since ${wName} was appointed — the Prime Minister still holds both`,
@@ -289,11 +299,10 @@ suite('the archive — the blocking drive', () => {
   }, 300_000);
 
   it('step 9 [instant + staged] — P vacates: the ticker; vacant with duties with the PM; the gap until `archive rekey`', async () => {
-    const since = overlay!.heard.length;
     expect((await say(p, 'office vacate archivist')).text).toContain(
       "The Archivist's seat is vacant; its duties return to the Prime Minister.",
     );
-    await overlay!.officeLine("The Archivist's seat is vacant.", since);
+    await overlay!.officeLine("The Archivist's seat is vacant.");
     expect((await say(b, 'office')).text).toMatch(/Archivist \[executive\/statute\] — vacant · duties with the Prime Minister/);
     expect(await archive()).toContain(
       `Key: split in two · the Archivist's seat is vacant, but the key has not been re-keyed since ${wName} left it — ${wName} still holds a share`,

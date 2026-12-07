@@ -59,6 +59,7 @@ packages/server/src/mud/platform/thing/WireCspProbe.ts
 
 # The worktree's build phase (build | suite | review) — read by tools/hooks.
 /.build-phase
+tools/__pycache__/
 
 # The archive's key shares (scripts/archive.ts writes them where it runs):
 # a share is a secret its holder keeps off the box, never in git.

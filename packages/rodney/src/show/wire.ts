@@ -44,7 +44,27 @@ export type StreamPanelWhen =
   | 'wiki'
   | 'client'
   | 'court'
-  | 'poll';
+  | 'poll'
+  | 'goal';
+
+/** The closed vocabulary of goal metrics a `when: goal` panel may name. */
+export type StreamMetricKey = 'stream-arrivals-month';
+
+/** One goal metric's reading: the value and the period it counts (`YYYY-MM`). */
+export interface StreamMetric {
+  value: number;
+  period: string;
+}
+
+/** The goal metrics read for this overlay; a metric not yet read is absent. */
+export type StreamMetrics = Partial<Record<StreamMetricKey, StreamMetric>>;
+
+/** This broadcast's counts, read off its log (the community panel). */
+export interface StreamTally {
+  players: number;
+  follows: number;
+  subs: number;
+}
 
 export interface StreamPanelRow {
   key: string;
@@ -53,6 +73,10 @@ export interface StreamPanelRow {
   when: StreamPanelWhen;
   title?: string;
   body?: string;
+  /** A goal panel's metric (`when: goal`). */
+  metric?: StreamMetricKey;
+  /** A goal panel's target, in the metric's units. */
+  target?: number;
 }
 
 export interface StreamBuild {
@@ -95,11 +119,15 @@ export interface StreamShow {
   current: number;
   client: StreamClientFacts | null;
   rotation: StreamRotation;
+  /** This broadcast's tally — absent on a body that keeps no broadcast record. */
+  tally?: StreamTally;
   playersOnline: number;
   build: StreamBuild | null;
   panels: StreamPanelRow[];
   court: StreamCourtDay | null;
   polls: StreamPoll[];
+  /** The goal metrics read for this overlay; absent until read. */
+  metrics?: StreamMetrics;
 }
 
 export interface StreamStateEnvelope {
@@ -108,31 +136,95 @@ export interface StreamStateEnvelope {
   state: StreamShow;
 }
 
-/** A world event worth a ticker line, by `kind`. */
-export type StreamEventEnvelope = StreamNewPlayerEnvelope | StreamVerdictEnvelope | StreamOfficeEnvelope;
+/** A stream event, by `kind`: a crawl pass (to the socket that asked) or an alert. */
+export type StreamEventEnvelope =
+  | StreamCrawlEnvelope
+  | StreamAlertEnvelope;
 
-export interface StreamNewPlayerEnvelope {
-  type: 'stream-event';
-  frameId: number;
-  kind: 'new-player';
-  name: string;
-  fromStream: boolean;
+/** Where a crawl line came from, in the order a pass carries them. */
+export type StreamCrawlSource =
+  | 'own'
+  | 'preset'
+  | 'arrivals'
+  | 'people'
+  | 'follows'
+  | 'work'
+  | 'court'
+  | 'polls'
+  | 'verdict'
+  | 'office'
+  | 'door';
+
+/** One line of the crawl, worded by the server. */
+export interface StreamCrawlLine {
+  source: StreamCrawlSource;
+  text: string;
 }
 
-/** ⭐ A verdict of the realm's court: the ticker's line, worded by the server (plain words). */
-export interface StreamVerdictEnvelope {
+/** ⭐ One pass of the crawl, chosen and aged by the server, to the socket that asked. */
+export interface StreamCrawlEnvelope {
   type: 'stream-event';
   frameId: number;
-  kind: 'verdict';
-  line: string;
+  kind: 'crawl';
+  lines: StreamCrawlLine[];
 }
 
-/** ⭐ An office changed hands: the ticker's line, worded by the server (plain words). */
-export interface StreamOfficeEnvelope {
+export type StreamAlertKind =
+  | 'sub'
+  | 'gift'
+  | 'bits'
+  | 'raid'
+  | 'member'
+  | 'superchat'
+  | 'arrival'
+  | 'verdict'
+  | 'tip';
+
+export type StreamAlertBrand = 'saxonberg' | 'panteras-box' | 'bobalu';
+
+export type StreamAlertAnimation = 'seal' | 'hex' | 'seal-coin' | 'hex-coin' | 'nameplate';
+
+/** ⭐ One alert, worded by the server; played in order, one at a time, over the rotation. */
+export interface StreamAlert {
+  id: string;
+  alert: StreamAlertKind;
+  brand: StreamAlertBrand;
+  animation: StreamAlertAnimation;
+  linked: boolean;
+  /** Already rendered — *Rehearsal* where the name goes on a rehearsal. */
+  words: string;
+  /** The sound's media key (`sound/gavel.ogg`). */
+  sound: string;
+  /** A burst's per-gift sound. */
+  each?: string;
+  /** Gifts in a burst, or a raid's viewers. */
+  count?: number;
+  seconds: number;
+  rehearsal: boolean;
+}
+
+export interface StreamAlertEnvelope extends StreamAlert {
   type: 'stream-event';
   frameId: number;
-  kind: 'office';
-  line: string;
+  kind: 'alert';
+}
+
+/** What Rodney knows of OBS; the two times are null when not recording / not streaming. */
+export interface ObsStatus {
+  recording: boolean;
+  recordMs: number | null;
+  streaming: boolean;
+  streamMs: number | null;
+}
+
+/** Overlay→server: Rodney's OBS report — at open, on change and every 10 s. */
+export interface ObsStatusMessage extends ObsStatus {
+  type: 'obs-status';
+}
+
+/** Overlay→server: ask for the crawl's next pass. */
+export interface CrawlNextMessage {
+  type: 'crawl-next';
 }
 
 export type ChatService = 'twitch' | 'youtube' | 'kick';

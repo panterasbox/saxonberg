@@ -1,0 +1,13 @@
+# The `superchat` alert (broadcast D9) — a YouTube Super Chat or Super Sticker: money, so Pantera's Box
+# (platform support) — the hex opens on a coin; coins into a strongbox and
+# a till bell, one clink per act, never louder for more. One size: no
+# amount is shown (the act, not the amount).
+brand: panteras-box
+animation: hex-coin
+seconds: 7
+linked:
+  words: "The Treasury acknowledges a contribution from {{ name }}."
+  sound: sound/strongbox.ogg
+unlinked:
+  words: "The Treasury acknowledges a contribution from {{ name }}. Link your {{ platform }} at panterasbox.com and the realm will know your name."
+  sound: sound/coin.ogg

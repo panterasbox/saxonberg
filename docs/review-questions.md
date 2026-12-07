@@ -348,6 +348,19 @@ read. *Evidence:* privacy-holes !792. The plan made a home "its member's alone":
 executive) reads nothing inside one. But `title readers /home public` was accepted, and the nearest setting above
 `/home/<key>` opened every home that had none of its own. Found only by the `/finalize` audit, after a green build.
 
+### P24. Is a new write path the narrowest write that does the job?
+
+For every new way to write stored state, especially one that writes a record whose host is not loaded, name three
+things. **What it changes:** one entry, not a whole field or map. **When it reads what it changes:** inside the same
+write queue as every other writer of that record. **Who may call it, and on whose record:** a `where` clause tied to
+the caller's own scope, not a mixin gate alone. A general door (`storeField(scope, mixin, field, value)`) is the
+wrong shape even with one caller. Its gate admits every class that composes the mixin, and its arguments are free.
+*Evidence:* mind !790. The plan approved `PersistableApi.storeField` as `storedField`'s "write twin". The `/finalize`
+audit found that any mind body could write any field of any player's record. It also replaced the whole `reserves` map
+from a read outside the queue, so a concurrent save could be overwritten with stale values. It became
+`storeReserveLevel`: one entry's level, changed inside the queue, callable only by a shade on its own person's
+equanimity.
+
 ## B — build
 
 ### B1. Did this wave add substrate the plan's ledger does not list?

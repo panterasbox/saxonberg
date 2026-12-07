@@ -337,7 +337,11 @@ export abstract class Stuff {
     const item = this.chipFor(viewer);
     const own = MixinApi.isStatus(this) ? this.getStatus() : '';
     // ⭐ The chip says so too (D9) — the same read as the presence line.
-    const onAir = MixinApi.isBroadcastHost(this) && this.isOnAir() ? 'broadcasting' : '';
+    // On air is the person's Rodney's phase (broadcast W7).
+    const onAir =
+      MixinApi.isAetherHost(this) && this.getHostedApp((a) => MixinApi.isBroadcastHost(a))?.isOnAir()
+        ? 'broadcasting'
+        : '';
     const status = [own, onAir].filter((p) => p !== '').join(', ');
     const rest = MixinApi.isPosed(this) ? this.currentRest() : null;
     return {

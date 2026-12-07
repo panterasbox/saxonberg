@@ -733,6 +733,35 @@ export const AppSettingKeys = {
    */
   streamStatsPollMs: "stream.statsPollMs",
   /**
+   * ⭐ The broadcast's signals (broadcast D5) — grain values the drive
+   * pins. A signal fires when the last window's count (chat lines, or the
+   * rise in reactions) is at least `signalFactor ×` the broadcast's running
+   * per-window rate and at least `signalFloor`; none lands within
+   * `signalGapMs` of another signal or a human mark. Wall-time
+   * milliseconds: the stream is interface tier, outside the fiction.
+   */
+  streamSignalFactor: "stream.signalFactor",
+  streamSignalWindowMs: "stream.signalWindowMs",
+  streamSignalGapMs: "stream.signalGapMs",
+  streamSignalFloor: "stream.signalFloor",
+  /**
+   * The mark window (broadcast — `rodney mark` / `rodney cut`): how far
+   * before and after the press a mark's clip reaches. Wall-time ms.
+   */
+  streamMarkBackMs: "stream.markBackMs",
+  streamMarkForwardMs: "stream.markForwardMs",
+  /**
+   * The crawl's no-repeat window (broadcast D6): a line that has shown
+   * does not return inside it — the door line and the streamer's own and
+   * preset lines excepted. Wall-time ms.
+   */
+  streamTickerWindowMs: "stream.tickerWindowMs",
+  /**
+   * The alert burst (broadcast D9): gift subs from one gifter inside this
+   * window, counted from the first, leave as one alert. Wall-time ms.
+   */
+  streamAlertBurstMs: "stream.alertBurstMs",
+  /**
    * ⭐ The program the front page features (stream arrival D14) — a
    * program's short name, or empty for none. It is the Compact's choice,
    * not a fact about any program; unset, the page has no show band.
@@ -3056,6 +3085,14 @@ export const AppSettingTiers: Readonly<
   youtubeOverlayPollIntervalMs: "B",
   streamOutroMs: "B",
   streamStatsPollMs: "B",
+  streamSignalFactor: "B",
+  streamSignalWindowMs: "B",
+  streamSignalGapMs: "B",
+  streamSignalFloor: "B",
+  streamMarkBackMs: "B",
+  streamMarkForwardMs: "B",
+  streamTickerWindowMs: "B",
+  streamAlertBurstMs: "B",
   streamFeaturedProgram: "B",
   frontDiscordUrl: "B",
   frontPublicRecordUrl: "B",
