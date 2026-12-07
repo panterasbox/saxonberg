@@ -1757,12 +1757,15 @@ a count) and for a hooked collection. Its consumers: the frame drain
 (record-layer.md), the three scoring passes (participation.md,
 renown.md), and the capture write (below).
 
-## `storeField` — a write with nothing loaded (mind build, 2026-12)
+## `storeReserveLevel` — a write with nothing loaded (mind build, 2026-12)
 
-`PersistableApi.storeField(scope, mixin, field, value)` is `storedField`'s write twin: one field of one mixin on a
-record, queued behind any write of that record in flight, with the record read again inside the queue. It throws when
-no record carries the mixin. Gated `FromMixin(Mixins.Equanimity)`: its one caller is a shade handing its person's
-meter back to their stored body ([mind.md](./mind.md)), because a shade persists nothing and the body is not loaded.
+`PersistableApi.storeReserveLevel(scope, key, current)` is the one write to a record whose host is not loaded: it sets
+the current level of one reserve entry, read-modify-write **inside** that record's write queue, so a capture landing
+at the same moment keeps every other reserve. It throws when no record carries reserves and leaves a record that never
+had the entry alone. Gated `FromMixin(Mixins.Equanimity)` with a `where`: the caller is a bodiless (`Incorporeal`)
+citizen, the scope is its own person's identity path and the key is `equanimity` — a shade handing its meter back to
+its stored body ([mind.md](./mind.md)), because a shade persists nothing and the body is not loaded. ⚠ A first
+draft (`storeField`) took any mixin and field and replaced the whole map; the finalize audit narrowed it.
 
 ## Pitfalls
 

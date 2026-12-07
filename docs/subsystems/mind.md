@@ -50,7 +50,7 @@ reported, never thrown):
 
 | producer | where | size | why (the content review) |
 |---|---|---|---|
-| a wound | the mixin's `afflict` override, a `trauma` record | by severity (< 0.2 start · < 0.5 fright · else shock), then by **surprise**: none for harm you consented to (held for an operation; a non-lethal bout you opened), one size smaller in any other fight you are in, full otherwise and for a defender caught unawares | what rattles people is harm they did not see coming |
+| a wound | the mixin's `afflict` override, a `trauma` record | by severity on the harm scale's own lines (a start below `CLOT_SEVERITY` — a wound that clots by itself — a fright below `AVULSION_SEVERITY_FLOOR`, a shock past it), then by **surprise**: none for harm you consented to (held for an operation; a non-lethal bout you opened), one size smaller in any other fight you are in, full otherwise and for a defender caught unawares | what rattles people is harm they did not see coming |
 | a trap | `HazardMixin`'s resolvers, beside the spring | the hazard's `frightens`, else fright; **one size smaller if you had found it or set it** (read before the spring reveals it) | searching first makes the Delve less frightening as well as less painful |
 | an ambush | the combatant's `onSessionEntered`, reading the fight's `ambushed` flag | fright to the target; **a start to every mind in the place that did not perceive the attacker** | being jumped startles the whole camp; whoever saw it coming is not startled |
 | a death seen | `ConditionLogic`'s die, before the split | shock, when the dead was a person — **only for those who perceive it**; **the killer takes a fright** | witnessing death is the worst ordinary shock; the killer knew it was coming |
@@ -131,7 +131,7 @@ exertion is the act's own. Declared work: `ManualBuildStep`, `CastActivity`, `St
 - **Primary body:** on its `holder_snapshots` record (the reserve, `equanimityStampS`, `faintUntilS`, `frightSeen`).
 - **Shade:** `mintShadeFrom`'s fork carries `forkSlice_Equanimity` in. Back: on every word change and at
   `ShadeAvatar.onDestruct` (re-embody, sign-out) the shade writes its level to the person's stored body with
-  **`PersistableApi.storeField`** — the write twin of `storedField`, gated to the mixin; `reembodyImpl` also applies it
+  **`PersistableApi.storeReserveLevel`** — one entry's level, inside the record's write queue, gated to a shade writing its own person's equanimity; `reembodyImpl` also applies it
   in memory before its save. A restart while dead loses only drift inside one word.
 - **Circle body:** the crossing forks the slice in; `Equanimity` is not in the sandbox's merge allowlist, so nothing
   follows you out.

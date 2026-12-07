@@ -1713,24 +1713,31 @@ export class PersistableLogic extends ApiLogic {
     return undefined;
   }
 
-  /** See {@link PersistableApi.storeField}. */
+  /** See {@link PersistableApi.storeReserveLevel}. */
   @CallSecurity(PersistableApiCallers)
-  public async storeField(scope: string, mixin: string, field: string, value: unknown): Promise<void> {
+  public async storeReserveLevel(scope: string, key: string, current: number): Promise<void> {
+    if (!Number.isFinite(current)) throw new Error(`PersistableApi.storeReserveLevel: '${current}' is not a level`);
     const rows = await PersistedRecord.findByScope(scope);
     if (rows.length === 0) {
-      throw new Error(`PersistableApi.storeField: no record for '${scope}'`);
+      throw new Error(`PersistableApi.storeReserveLevel: no record for '${scope}'`);
     }
     for (const row of rows) {
       const owner = row.getOwner();
       await serialRecordWrite(`${scope}\u0000${owner}`, async () => {
-        // Read again inside the queue: a capture that landed first is the base.
+        // Read inside the queue and change ONE entry's level: a capture
+        // that landed first is the base for every other reserve.
         const fresh = await PersistedRecord.findByScopeAndOwner(scope, owner);
         if (!fresh) return;
-        const slice = fresh.getState()[mixin];
+        const slice = fresh.getState()[Mixins.Reserved];
         if (slice === undefined || !isFieldsSlice(slice)) {
-          throw new Error(`PersistableApi.storeField: '${scope}' carries no ${mixin} fields`);
+          throw new Error(`PersistableApi.storeReserveLevel: '${scope}' carries no reserves`);
         }
-        slice.fields[field] = value;
+        const raw = slice.fields['reserves'];
+        const reserves = raw !== null && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+        const entry = reserves[key];
+        if (entry === null || typeof entry !== 'object') return; // the body never had it; it installs at its next read
+        reserves[key] = { ...(entry as Record<string, unknown>), currentValue: current };
+        slice.fields['reserves'] = reserves;
         await PersistApi.saveMany(PersistedRecord.collectionName, [await fresh.toBatchWrite({ key: RECORD_KEY })]);
       });
     }

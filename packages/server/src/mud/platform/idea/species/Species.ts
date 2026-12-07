@@ -1435,7 +1435,6 @@ export default class Species extends SingletonMixin(
     this.sleepBout = value;
     this._sleepHabit = undefined;
   }
-  /** @see sleepNeed */
   /** @see mind — does this kind have a mind at all? */
   public hasMind(): boolean { return this.mind !== null; }
   /** @see mind — the body states that feed it (empty for no mind). */
@@ -1460,6 +1459,7 @@ export default class Species extends SingletonMixin(
     }
     this.mind = Object.freeze([...value]) as readonly MindFeed[];
   }
+  /** @see sleepNeed */
   public setSleepsStanding(value: boolean): void { this.sleepsStanding = value === true; this._sleepHabit = undefined; }
   /** @see sleepNeed — `light` or `deep`; a typo throws. */
   public setSleepDepth(value: string): void {

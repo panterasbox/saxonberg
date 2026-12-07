@@ -79,10 +79,10 @@ export type TasteOutcome =
       burned: boolean;
     };
 
-/** A species' reach over its people's palates (`Species.palate`). */
 /** Where the taste modality stands (it loads with the senses). */
 const TASTE_MODALITY_PATH = '/platform/idea/modalities/taste';
 
+/** A species' reach over its people's palates (`Species.palate`). */
 export interface PalateProfile {
   /** Multiplies how far apart its people are born. */
   spread?: number;

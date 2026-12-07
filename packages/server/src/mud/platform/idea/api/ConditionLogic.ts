@@ -366,6 +366,13 @@ export class ConditionLogic extends ApiLogic {
   // `.getConditions()` directly. `inflict` (the producer above) stays.
 }
 
+/** The killer named on a death's attribution, if any — a dying record carries it opaque. */
+function killerOf(attribution: unknown): string | null {
+  if (attribution === null || typeof attribution !== 'object') return null;
+  const killer = (attribution as { killer?: unknown }).killer;
+  return typeof killer === 'string' && killer !== '' ? killer : null;
+}
+
 /**
  * ⭐ **A death seen** (mind D9, content review 4–5): a mind in the place that
  * PERCEIVES the death takes a shock when the dead was a person, or was its
@@ -374,13 +381,6 @@ export class ConditionLogic extends ApiLogic {
  * fright instead. One jolt each; each mind decides the rest (conscious; a
  * shock on the ragged breaks).
  */
-/** The killer named on a death's attribution, if any — a dying record carries it opaque. */
-function killerOf(attribution: unknown): string | null {
-  if (attribution === null || typeof attribution !== 'object') return null;
-  const killer = (attribution as { killer?: unknown }).killer;
-  return typeof killer === 'string' && killer !== '' ? killer : null;
-}
-
 function shockWitnesses(dead: Stuff, killer: string | null): void {
   if (!MixinApi.isContainable(dead)) return;
   const place = dead.getContainer();
@@ -390,14 +390,13 @@ function shockWitnesses(dead: Stuff, killer: string | null): void {
   for (const w of place.getContents()) {
     if (w === dead || !MixinApi.isEquanimity(w)) continue;
     if (!PerceptionApi.perceives(w, dead)) continue;
-    if (killer !== null && w.getIdentityPath() === killer) {
-      w.joltSoon('fright', 'death-seen');
-      continue;
-    }
     const companion =
       (MixinApi.isBonded(dead) && dead.hasChosen(w)) ||
       (MixinApi.isBeliefStore(w) && w.regardFor(dead) >= closeAt);
-    if (person || companion) w.joltSoon('shock', companion ? 'companion-death' : 'death-seen');
+    // Only a death that would shock frightens its killer: a hunter's kill does not.
+    if (!person && !companion) continue;
+    if (killer !== null && w.getIdentityPath() === killer) w.joltSoon('fright', 'death-seen');
+    else w.joltSoon('shock', companion ? 'companion-death' : 'death-seen');
   }
 }
 

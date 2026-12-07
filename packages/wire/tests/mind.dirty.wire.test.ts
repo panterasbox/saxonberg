@@ -7,7 +7,7 @@
  * its recovery, sleep, company and a liked mouthful restore it, and it is
  * felt as a word (`unsettled · frayed · ragged`) on the BODY row. Its
  * readers: a fight's edge, magic's composure, mana's recovery, a long act's
- * span. A shock on a ragged mind is the break, a faint.
+ * stretch. A shock on a ragged mind is the break, a faint.
  *
  * ⭐ Staged, never waited for: `testharness mind <body> <word>` sets a mind,
  * `testharness pool` a body's reserve, `advanceWorldClock` the hour. No

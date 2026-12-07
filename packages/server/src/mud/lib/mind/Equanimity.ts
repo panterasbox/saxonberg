@@ -25,7 +25,7 @@
  * a mind (D1): `Avatar`, inside `CastMixin`, `Mercenary`, `Beast` and
  * `KeptAnimal` — never `Creature` (corpses, silkworms, ranched stock) and
  * never `NPC` (every `Extra`). Whether a body HAS a mind is its species'
- * answer (`Species.mind`); the person half — the word, the break, the span,
+ * answer (`Species.mind`); the person half — the word, the break, the stretch,
  * the traits — is gated on the species being sentient, so an animal carries
  * the body half and is read only by its edge in a fight.
  *
@@ -269,6 +269,10 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
     private _mindLastJolt: { atS: number; amount: number } | null = null;
     /** Inside our own reconcile (runtime reentry guard). */
     private _mindSettling = false;
+    /** When the trait weights were last read (game s). */
+    private _mindTemperAtS = -Infinity;
+    /** A world with an event bus, once seen (a unit world has none). */
+    private _mindBusSeen = false;
 
     // ───────── what this mind is ─────────
 
@@ -280,7 +284,7 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       return this.mindSpecies()?.hasMind() ?? false;
     }
 
-    /** The person half (D2): a sentient kind feels the word, can break and loses the thread. */
+    /** The person half (D2): a sentient kind feels the word, can break and has its long acts stretched. */
     private isPersonMind(): boolean {
       return this.hasMind() && (this.mindSpecies()?.isSentient() ?? false);
     }
@@ -481,12 +485,17 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
         this.equanimityStampS = now;
         return;
       }
-      // A faint whose end has passed comes round at the first read (a restart mid-faint).
-      if (this.faintUntilS > 0 && now >= this.faintUntilS) this.mindComeRound();
-      if (now - from < 1) return;
+      if (now - from < 1) {
+        if (this.faintUntilS > 0 && now >= this.faintUntilS) this.mindComeRound();
+        return;
+      }
       this._mindSettling = true;
       try {
         this.equanimityStampS = now;
+        // A faint whose end has passed comes round at the first read (a
+        // restart mid-faint) — inside the guard, after the stamp, so the
+        // read its line triggers credits nothing twice.
+        if (this.faintUntilS > 0 && now >= this.faintUntilS) this.mindComeRound();
         let gainPct = 0;
         // A bodiless mind (the shade) recovers on its own, unthrottled (D6).
         if (!this.isLivingBody()) gainPct += dial(AppSettingKeys.mindRecoveryPctPerH, 9.4) * ((now - from) / 3600);
@@ -605,8 +614,11 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
         }
         this._mindHeard.set(speaker.stuffId, now);
       }
-      void this.refreshMindTemper().catch((err: unknown) => this.reportMindError('temper', err));
-      this.armMindAlarm();
+      // A lean moves slowly: read it at most once a game hour per mind, not per line.
+      if (now - this._mindTemperAtS >= 3600) {
+        void this.refreshMindTemper().catch((err: unknown) => this.reportMindError('temper', err));
+      }
+      if (this._mindAlarm === null) this.armMindAlarm();
     }
 
     public noteRelish(score: number, needed: boolean): void {
@@ -782,7 +794,8 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       const now = this.mindNowS();
       // ⭐ Coalesce (D9): a second jolt in the same game second spends only
       // its excess, and says nothing more (a dart is a trap AND a wound).
-      if (this._mindLastJolt && this._mindLastJolt.atS === now) {
+      // `now` is fractional game seconds, so the test is a one-second window.
+      if (this._mindLastJolt && Math.abs(now - this._mindLastJolt.atS) < 1) {
         const extra = amount - this._mindLastJolt.amount;
         if (extra > 0) {
           this._mindLastJolt.amount = amount;
@@ -911,6 +924,7 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
 
     /** Refresh the trait weights from the ledger (D9, D13): 1 with no traits. */
     private async refreshMindTemper(): Promise<void> {
+      this._mindTemperAtS = this.mindNowS();
       const self = this as unknown as Stuff;
       if (!this.isPersonMind() || !MixinApi.isDispositioned(self)) {
         this._boldWeight = 1;
@@ -921,8 +935,8 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       const [bold, social] = await Promise.all([self.traitPosition('boldness'), self.traitPosition('sociability')]);
       const b = Math.max(-1, Math.min(1, bold.position / clamp));
       const s = Math.max(-1, Math.min(1, social.position / clamp));
-      this._boldWeight = 1 - b * dial(AppSettingKeys.mindBoldSpread, 0.4);
-      this._companyWeight = 1 + s * dial(AppSettingKeys.mindSociabilitySpread, 0.5);
+      this._boldWeight = Math.max(0, 1 - b * dial(AppSettingKeys.mindBoldSpread, 0.4));
+      this._companyWeight = Math.max(0, 1 + s * dial(AppSettingKeys.mindSociabilitySpread, 0.5));
     }
 
     // ───────── readers (D11, D15) ─────────
@@ -1016,14 +1030,17 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       this._mindAlarm = null;
       if (!this.hasMind()) return;
       // A world with no event bus (a unit world) cannot hold a host-bound alarm.
-      if (StuffApi.findAllByTemplatePath('/platform/idea/EventRegistry').length === 0) return;
+      if (!this._mindBusSeen) {
+        if (StuffApi.findAllByTemplatePath('/platform/idea/EventRegistry').length === 0) return;
+        this._mindBusSeen = true;
+      }
       const now = this.mindNowS();
       let at = 0;
       if (this.faintUntilS > 0) at = Math.max(now + 1, this.faintUntilS);
       else if (this.isPersonMind() && this.isWatched()) {
         const pct = this.reserves[EQUANIMITY_RESERVE_KEY]?.currentValue ?? 100;
         if (pct >= 100) return;
-        at = now + Math.max(60, Math.min(3600, 600));
+        at = now + 600; // inside the hour: an idle person hears the word lift
       }
       if (at === 0) return;
       this._mindAlarm = WorldClockApi.at(Quantity.of(at, 's'), () => this.mindAlarm(), {
@@ -1067,19 +1084,11 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       if (!MixinApi.isIncorporeal(self) || !MixinApi.isCitizen(self)) return;
       const pct = this.equanimityLevelPct();
       if (pct === null) return;
-      const scope = `/platform/agent/Avatar/${self.getPlayerId()}`;
-      const stored = await PersistableApi.storedField(scope, Mixins.Reserved, 'reserves');
-      if (stored === undefined || stored === null || typeof stored !== 'object') return;
-      const reserves = { ...(stored as Record<string, unknown>) };
-      const entry = reserves[EQUANIMITY_RESERVE_KEY];
-      const base = entry && typeof entry === 'object' ? (entry as Record<string, unknown>) : {
-        capacityValue: 100,
-        unit: '%',
-        theme: 'mind',
-        floorEffect: null,
-      };
-      reserves[EQUANIMITY_RESERVE_KEY] = { ...base, currentValue: pct };
-      await PersistableApi.storeField(scope, Mixins.Reserved, 'reserves', reserves);
+      try {
+        await PersistableApi.storeReserveLevel(`/platform/agent/Avatar/${self.getPlayerId()}`, EQUANIMITY_RESERVE_KEY, pct);
+      } catch (err: unknown) {
+        this.reportMindError('handback', err);
+      }
     }
   }
   return EquanimityMixin;
