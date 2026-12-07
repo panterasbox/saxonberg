@@ -95,7 +95,10 @@ function reasonOf(r: { notes: unknown[] }): string | null {
 /** Whether a verb is one the session HAS (an unknown verb is "not a verb you have"). */
 async function hasVerb(s: Session, line: string): Promise<boolean> {
   const r = await s.cmd(line);
-  return !JSON.stringify(r.notes).includes('unknown-verb');
+  // A verb you lack is `unknown-verb` — or, since the Exchange (058c681230), an
+  // installable app's verb names its app (`app-not-installed`): either way, no verb.
+  const notes = JSON.stringify(r.notes);
+  return !notes.includes('unknown-verb') && !notes.includes('app-not-installed');
 }
 
 let ada: Session;
