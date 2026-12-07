@@ -49,6 +49,17 @@ import RodneyApp from '../RodneyApp';
 import { TemplatePaths } from '../../../lib/paths';
 import requiresRodney from '../../../lib/command/validators/requiresRodney';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
+import { ExecutionContextApi } from '../../../api/execution-context';
+import { SecurityError } from '../../../lib/security/errors';
+import RodneyTickerController from '../cmd/stream/RodneyTickerController';
+import RodneyAlertController from '../cmd/stream/RodneyAlertController';
+
+/** The ticker and alert verbs — the gated mutators' real callers (D61). */
+const TICKER_VERB = Object.create(RodneyTickerController.prototype) as object;
+const ALERT_VERB = Object.create(RodneyAlertController.prototype) as object;
+function as<T>(caller: object, fn: () => T): T {
+  return ExecutionContextApi.runRoot(caller, 'test', fn, { acting: { system: 'test' } });
+}
 
 const MESSAGES = '/platform/idea/app/messages';
 const RODNEY = TemplatePaths.rodneyApp;
@@ -163,8 +174,8 @@ describe('⭐ the stream rides the person\'s line, on their Rodney', () => {
     await rodney.setStreamProgram(PROGRAM);
     rodney.startStream(null);
     rodney.goLive();
-    rodney.steerTicker('put', { text: 'Free pizza' });
-    rodney.holdAlerts(true);
+    as(TICKER_VERB, () => rodney.steerTicker('put', { text: 'Free pizza' }));
+    as(ALERT_VERB, () => rodney.holdAlerts(true));
     const again = await restart(first);
     const back = rodneyOf(again)!;
     expect(back.getStreamPhase()).toBe('live');
@@ -230,6 +241,39 @@ describe('G2 — uninstalling on air is refused', () => {
   });
 });
 
+describe('D61 — letting go is asked by the app\'s own line, and a merge asks it too', () => {
+  it('⛔ nobody but the line hosting it asks an app to let go — nobody revokes its tokens around the uninstall', async () => {
+    const p = await person();
+    const other = await (async () => {
+      const q = makeStuffAtPath(() => new Person(), '/platform/agent/Avatar/p2');
+      await q.setInstalledApps([MESSAGES]);
+      return q;
+    })();
+    const rodney = rodneyOf(p)!;
+    rodney.setStreamTokenHash('overlay', 'a'.repeat(64));
+    expect(() => rodney.releaseForUninstall()).toThrow(SecurityError);
+    expect(() => as(other, () => rodney.releaseForUninstall())).toThrow(SecurityError);
+    expect(() => rodney.forgetTokens()).toThrow(SecurityError);
+    expect(deleted).toEqual([]);
+  });
+
+  it('⭐ a merge that drops Rodney asks it first: off air its tokens are revoked; on air it is KEPT', async () => {
+    const p = await person();
+    const rodney = rodneyOf(p)!;
+    rodney.setStreamTokenHash('overlay', 'a'.repeat(64));
+    rodney.startStream(null);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await p.mergeSlice_Line({ installedApps: [MESSAGES] });
+    expect(p.hasApp('rodney')).toBe(true);
+    expect(deleted).toEqual([]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('refused to leave (app-on-air)'));
+    rodneyOf(p)!.goOffline();
+    await p.mergeSlice_Line({ installedApps: [MESSAGES] });
+    expect(p.hasApp('rodney')).toBe(false);
+    expect(deleted).toEqual(['a'.repeat(64)]);
+  });
+});
+
 describe('G3 — uninstalling forgets everything the app kept', () => {
   it('revokes both tokens, saves the person without it, and a reinstall starts empty', async () => {
     const p = await person();
@@ -239,7 +283,7 @@ describe('G3 — uninstalling forgets everything the app kept', () => {
     await rodney.setStreamProgram(PROGRAM);
     rodney.setStreamTokenHash('overlay', overlay);
     rodney.setStreamTokenHash('control', control);
-    rodney.steerTicker('put', { text: 'waits for next time' });
+    as(TICKER_VERB, () => rodney.steerTicker('put', { text: 'waits for next time' }));
     expect((await p.uninstall('rodney')).ok).toBe(true);
     // Both tokens revoked — and nothing else deleted (the program document stays).
     expect(deleted.sort()).toEqual([overlay, control]);

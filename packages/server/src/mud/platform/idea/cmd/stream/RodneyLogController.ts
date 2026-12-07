@@ -13,10 +13,9 @@ export default class RodneyLogController extends RodneyControllerBase {
   async execute(model: StreamModel, context: CommandContext): Promise<void> {
     const giver = this.recorder(context);
     if (!giver) return;
-    const onAir = giver.getStreamPhase() !== 'offline';
-    if (!onAir && model.last !== true) return this.refuse(context, { ok: false, reason: 'not-on-air-log' });
-    const log = await giver.getBroadcastLog();
-    if (!log) return this.refuse(context, { ok: false, reason: 'no-broadcast-log' });
+    const answer = await giver.readBroadcastLog(model.last === true);
+    if (!answer.ok) return this.refuse(context, answer);
+    const log = answer.log;
     const lines = [this.heading(log, giver.getBroadcastZone()), '  stream   recording'];
     for (const entry of log.getEntries()) lines.push(this.row(log, entry));
     return this.tell(context, lines.join('\n'));

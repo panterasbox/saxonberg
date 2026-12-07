@@ -83,6 +83,15 @@ function asRelay(fn: () => void): void {
   ExecutionContextApi.runRoot(relay, 'retractRelayed', fn, { acting: { system: 'test' } });
 }
 
+/**
+ * A show change as a Rodney emits it — its OWN person's (broadcast D61):
+ * the emit gate admits a broadcast host naming its own streamer only.
+ */
+function showChanged(payload: { playerId: string; show: StreamShowCore; factsMoved?: true }): void {
+  const rodney = { getStreamerId: () => payload.playerId };
+  ExecutionContextApi.runRoot(rodney, 'changed', () => EventApi.emit(Events.StreamShowChanged, payload), { acting: { system: 'test' } });
+}
+
 /** Only the court's logic emits its events, and only the poll's logic a poll's (court P17): emit as one. */
 function asLogic(proto: object, fn: () => void): void {
   const logic = Object.create(proto) as object;
@@ -103,7 +112,7 @@ describe('BroadcastFeed — one feed per streamer', () => {
   function residentBody(pid: string): never {
     if (!resident[pid]) return undefined as never;
     const rodney = { show: () => resident[pid] };
-    return { pid, getHostedApps: () => [rodney] } as never;
+    return { pid, getHostedApp: () => rodney } as never;
   }
 
   beforeEach(async () => {
@@ -187,10 +196,20 @@ describe('BroadcastFeed — one feed per streamer', () => {
     const feed = BroadcastFeed.get();
     await feed.addConnection('a1', 'pa');
     await feed.addConnection('b1', 'pb');
-    EventApi.emit(Events.StreamShowChanged, { playerId: 'pb', show: show('standby') });
+    showChanged({ playerId: 'pb', show: show('standby') });
     await flush();
     expect(of('b1', 'stream-state')).toHaveLength(1);
     expect(of('a1', 'stream-state')).toHaveLength(0);
+  });
+
+  it("⛔ a show change is its own Rodney's — an emit from nowhere, or naming another streamer, is refused (D61)", () => {
+    expect(() => EventApi.emit(Events.StreamShowChanged, { playerId: 'pb', show: show('live') })).toThrow();
+    const rodney = { getStreamerId: () => 'pa' };
+    expect(() =>
+      ExecutionContextApi.runRoot(rodney, 'changed', () => EventApi.emit(Events.StreamShowChanged, { playerId: 'pb', show: show('live') }), {
+        acting: { system: 'test' },
+      }),
+    ).toThrow();
   });
 
   it("forwards a line to the overlay whose streamer owns that channel, and to no other", async () => {
@@ -334,7 +353,7 @@ describe('BroadcastFeed — one feed per streamer', () => {
 
   /** A host re-publishing its show because a poll it asked or the court it holds moved. */
   const republish = (pid: string): void =>
-    EventApi.emit(Events.StreamShowChanged, { playerId: pid, show: resident[pid]!, factsMoved: true });
+    showChanged({ playerId: pid, show: resident[pid]!, factsMoved: true });
 
   it('⭐ Court Day: pulled per host at connect, re-pulled when THAT host re-publishes; absent when nothing is contested', async () => {
     resident.pa = show('live');
@@ -384,7 +403,7 @@ describe('BroadcastFeed — one feed per streamer', () => {
     // A show change with nothing beside it moved (a phase, a verb) reads no poll and no court.
     vi.mocked(VoteApi.onAir).mockClear();
     vi.mocked(CourtApi.courtDay).mockClear();
-    EventApi.emit(Events.StreamShowChanged, { playerId: 'pb', show: resident.pb });
+    showChanged({ playerId: 'pb', show: resident.pb });
     await flush();
     expect(VoteApi.onAir).not.toHaveBeenCalled();
     expect(CourtApi.courtDay).not.toHaveBeenCalled();

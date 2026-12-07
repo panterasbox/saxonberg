@@ -35,6 +35,20 @@ import { DocumentApi } from '../../../api/document';
 import { SourceTreeApi } from '../../../api/source-tree';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
+import { StreamLogic } from '../../../platform/idea/api/StreamLogic';
+import RodneyTickerController from '../../../platform/idea/cmd/stream/RodneyTickerController';
+import RodneyAlertController from '../../../platform/idea/cmd/stream/RodneyAlertController';
+
+/**
+ * The gated mutators' real callers (broadcast D61): call as the stream's
+ * logic, or as a Rodney verb — never as nobody.
+ */
+const LOGIC = Object.create(StreamLogic.prototype) as object;
+const TICKER_VERB = Object.create(RodneyTickerController.prototype) as object;
+const ALERT_VERB = Object.create(RodneyAlertController.prototype) as object;
+function as<T>(caller: object, fn: () => T): T {
+  return ExecutionContextApi.runRoot(caller, 'test', fn, { acting: { system: 'test' } });
+}
 
 /** The person whose line runs the Rodney under test. */
 class TestPerson extends SaxonbergClientMixin(
@@ -246,6 +260,22 @@ describe('BroadcastMixin', () => {
     expect(shows.filter((p) => (p as { factsMoved?: boolean }).factsMoved === true)).toHaveLength(2);
   });
 
+  it('⛔ the alert, crawl and ticker mutators admit only their real callers — nobody reaches `playAlert` around its gate (D61)', () => {
+    const draft: AlertDraft = { kind: 'sub', linked: true, rehearsal: false, vars: { name: 'Forged' } };
+    const stranger = makeStuff(() => new VoteLogic()) as object;
+    expect(() => s.raiseAlert(draft)).toThrow(SecurityError);
+    expect(() => as(stranger, () => s.raiseAlert(draft))).toThrow(SecurityError);
+    expect(() => as(TICKER_VERB, () => s.raiseAlert(draft))).toThrow(SecurityError);
+    expect(() => s.holdAlerts(true)).toThrow(SecurityError);
+    expect(() => as(LOGIC, () => s.holdAlerts(true))).toThrow(SecurityError);
+    expect(() => s.steerTicker('clear')).toThrow(SecurityError);
+    expect(() => as(ALERT_VERB, () => s.steerTicker('clear'))).toThrow(SecurityError);
+    expect(() => s.offerCrawlLine({ key: 'x', source: 'arrivals', text: 'x' }, 0)).toThrow(SecurityError);
+    expect(() => s.offerCrawlFollow({ key: 'x', name: 'x' }, 0)).toThrow(SecurityError);
+    expect(() => as(stranger, () => s.forgetTokens())).toThrow(SecurityError);
+    expect(as(ALERT_VERB, () => s.raiseAlert({ ...draft, rehearsal: true }))).toBeUndefined();
+  });
+
   it('projects an allowlist — exactly the declared keys', () => {
     s.startStream(null);
     expect(Object.keys(s.show()).sort()).toEqual(
@@ -284,8 +314,8 @@ describe('BroadcastMixin', () => {
 
     it('⭐ own and preset lines lead every pass on air; the door closes it', () => {
       s.startStream(null);
-      expect(s.steerTicker('put', { text: '  Free pizza  ' })).toEqual({ onAir: true, cleared: 0 });
-      s.steerTicker('put', { text: 'Back in a few', preset: 'brb' });
+      expect(as(TICKER_VERB, () => s.steerTicker('put', { text: '  Free pizza  ' }))).toEqual({ onAir: true, cleared: 0 });
+      as(TICKER_VERB, () => s.steerTicker('put', { text: 'Back in a few', preset: 'brb' }));
       const t0 = Date.now();
       const people = { key: 'people', source: 'people' as const, text: '7 people' };
       expect(s.passCrawl(gather([people]), t0)).toEqual([
@@ -310,15 +340,15 @@ describe('BroadcastMixin', () => {
         },
       });
       s.startStream(null);
-      expect(() => s.steerTicker('put', { text: 'come to panterasbox.com' })).toThrow(Refusal);
-      expect(s.steerTicker('put', { text: 'Back in a few — panterasbox.com', preset: 'brb' })).toEqual({ onAir: true, cleared: 0 });
+      expect(() => as(TICKER_VERB, () => s.steerTicker('put', { text: 'come to panterasbox.com' }))).toThrow(Refusal);
+      expect(as(TICKER_VERB, () => s.steerTicker('put', { text: 'Back in a few — panterasbox.com', preset: 'brb' }))).toEqual({ onAir: true, cleared: 0 });
       expect(asked).toEqual(['come to panterasbox.com']);
       expect(s.getTickerLines()).toEqual([{ text: 'Back in a few — panterasbox.com', preset: 'brb' }]);
       vi.restoreAllMocks();
     });
 
     it('a line put off air waits for the next broadcast, and survives an off from offline', () => {
-      expect(s.steerTicker('put', { text: 'Free pizza' }).onAir).toBe(false);
+      expect(as(TICKER_VERB, () => s.steerTicker('put', { text: 'Free pizza' })).onAir).toBe(false);
       expect(s.passCrawl(gather(), Date.now()).map((l) => l.source)).toEqual(['door']);
       s.goOffline();
       expect(s.getTickerLines()).toEqual([{ text: 'Free pizza' }]);
@@ -328,11 +358,11 @@ describe('BroadcastMixin', () => {
 
     it('the broadcast ending takes the own lines off; a clear counts what it took', () => {
       s.startStream(null);
-      s.steerTicker('put', { text: 'a' });
-      s.steerTicker('put', { text: 'b' });
-      expect(s.steerTicker('clear')).toEqual({ onAir: true, cleared: 2 });
-      expect(s.steerTicker('clear').cleared).toBe(0);
-      s.steerTicker('put', { text: 'c' });
+      as(TICKER_VERB, () => s.steerTicker('put', { text: 'a' }));
+      as(TICKER_VERB, () => s.steerTicker('put', { text: 'b' }));
+      expect(as(TICKER_VERB, () => s.steerTicker('clear'))).toEqual({ onAir: true, cleared: 2 });
+      expect(as(TICKER_VERB, () => s.steerTicker('clear')).cleared).toBe(0);
+      as(TICKER_VERB, () => s.steerTicker('put', { text: 'c' }));
       s.goOffline();
       expect(s.getTickerLines()).toEqual([]);
     });
@@ -340,7 +370,7 @@ describe('BroadcastMixin', () => {
     it('an event line offered shows once, and waits (unaged) until a pass takes it', () => {
       s.startStream(null);
       const t0 = Date.now();
-      s.offerCrawlLine({ key: 'arrival:p1', source: 'arrivals', text: 'Welcome, Iffy!' }, t0);
+      as(LOGIC, () => s.offerCrawlLine({ key: 'arrival:p1', source: 'arrivals', text: 'Welcome, Iffy!' }, t0));
       expect(s.crawlWaiting(t0).events).toEqual([{ source: 'arrivals', text: 'Welcome, Iffy!' }]);
       expect(s.passCrawl(gather(), t0).map((l) => l.text)).toEqual(['Welcome, Iffy!', DOOR]);
       expect(s.passCrawl(gather(), t0 + 1).map((l) => l.text)).toEqual([DOOR]);
@@ -361,7 +391,7 @@ describe('BroadcastMixin', () => {
       EventApi.on<{ playerId: string; alert: { alert: string; words: string; linked: boolean } }>(Events.StreamAlert, (p) => {
         heard.push(p);
       });
-      s.raiseAlert({ kind: 'sub', linked: false, rehearsal: false, vars: { name: 'blueheron_tv', platform: 'Twitch' } });
+      as(LOGIC, () => s.raiseAlert({ kind: 'sub', linked: false, rehearsal: false, vars: { name: 'blueheron_tv', platform: 'Twitch' } }));
       for (let i = 0; i < 50 && heard.length === 0; i++) await new Promise((r) => setImmediate(r));
       expect(heard).toHaveLength(1);
       expect(heard[0]).toMatchObject({
@@ -393,8 +423,8 @@ describe('BroadcastMixin', () => {
     });
 
     it('plays an alert at once, for its own streamer, in the order raised', async () => {
-      s.raiseAlert(draft('sub', 'BlueHeron'));
-      s.raiseAlert(draft('raid', 'somechannel', 42));
+      as(LOGIC, () => s.raiseAlert(draft('sub', 'BlueHeron')));
+      as(LOGIC, () => s.raiseAlert(draft('raid', 'somechannel', 42)));
       await settle();
       expect(played).toEqual([
         { playerId: 'p-test', kind: 'sub', name: 'BlueHeron', count: 1 },
@@ -403,13 +433,13 @@ describe('BroadcastMixin', () => {
     });
 
     it('⭐ held alerts queue (0 waiting, then 1) and play on resume, which counts them', async () => {
-      expect(s.holdAlerts(true)).toBe(0);
+      expect(as(ALERT_VERB, () => s.holdAlerts(true))).toBe(0);
       expect(s.areAlertsHeld()).toBe(true);
-      s.raiseAlert(draft('sub', 'BlueHeron'));
+      as(LOGIC, () => s.raiseAlert(draft('sub', 'BlueHeron')));
       await settle();
       expect(played).toEqual([]);
-      expect(s.holdAlerts(true)).toBe(1);
-      expect(s.holdAlerts(false)).toBe(1);
+      expect(as(ALERT_VERB, () => s.holdAlerts(true))).toBe(1);
+      expect(as(ALERT_VERB, () => s.holdAlerts(false))).toBe(1);
       await settle();
       expect(played.map((p) => p.name)).toEqual(['BlueHeron']);
       expect(s.areAlertsHeld()).toBe(false);
@@ -417,20 +447,20 @@ describe('BroadcastMixin', () => {
 
     it('the broadcast going off ends the hold and drops what waited', async () => {
       s.startStream(null);
-      s.holdAlerts(true);
-      s.raiseAlert(draft('sub', 'BlueHeron'));
+      as(ALERT_VERB, () => s.holdAlerts(true));
+      as(LOGIC, () => s.raiseAlert(draft('sub', 'BlueHeron')));
       s.goOffline();
       expect(s.areAlertsHeld()).toBe(false);
-      expect(s.holdAlerts(false)).toBe(0);
+      expect(as(ALERT_VERB, () => s.holdAlerts(false))).toBe(0);
       await settle();
       expect(played).toEqual([]);
     });
 
     it('⭐ gifts from one gifter inside the burst leave as ONE alert with their count, on the schedule', async () => {
       vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
-      s.raiseAlert(draft('gift', 'BlueHeron', 1), 'gift:twitch:1');
-      s.raiseAlert(draft('gift', 'BlueHeron', 1), 'gift:twitch:1');
-      s.raiseAlert(draft('raid', 'somechannel', 42));
+      as(LOGIC, () => s.raiseAlert(draft('gift', 'BlueHeron', 1), 'gift:twitch:1'));
+      as(LOGIC, () => s.raiseAlert(draft('gift', 'BlueHeron', 1), 'gift:twitch:1'));
+      as(LOGIC, () => s.raiseAlert(draft('raid', 'somechannel', 42)));
       await settle();
       // The raid waits behind the open burst: the overlay hears them in order.
       expect(played).toEqual([]);

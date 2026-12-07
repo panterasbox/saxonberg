@@ -26,6 +26,16 @@ import { AlertQueue } from '../../../../lib/livestream/AlertQueue';
 import type { AlertDraft } from '../../../../lib/livestream/AlertPreset';
 import StreamRelay from '../../StreamRelay';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { ExecutionContextApi } from '../../../../api/execution-context';
+import { SecurityError } from '../../../../lib/security/errors';
+import type { NormalizedSupport } from '../../../../api/stream';
+
+/** A platform event arrives as its reader tells it: under the reader's own root (D61). */
+function asRelay(service: 'twitch' | 'youtube' | 'kick', n: NormalizedSupport): Promise<void> {
+  return ExecutionContextApi.runRoot(null, `${service}.support`, () => StreamApi.dispatchSupport(service, n), {
+    acting: { system: `${service}-relay` },
+  });
+}
 
 const PROGRAM = '/platform/programs/support-show';
 
@@ -77,6 +87,7 @@ beforeEach(() => {
     },
     // The stream is the person's Rodney's (broadcast W7): this fake is both.
     getHostedApps: () => [host],
+    getHostedApp: (is: (a: unknown) => boolean) => (is(host) ? host : null),
   };
   vi.spyOn(SocialApi, 'online').mockReturnValue([host] as never);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) => (pid === 'host' ? host : undefined) as never);
@@ -112,15 +123,23 @@ afterEach(() => {
 });
 
 describe('StreamApi.dispatchSupport', () => {
+  it('⛔ nothing but a relay reader\'s own root tells the stream of support (D61)', () => {
+    expect(() => StreamApi.dispatchSupport('twitch', { channelKey: 'b-1', kind: 'sub', supporterId: 'c-2', supporterDisplay: 'x' })).toThrow(SecurityError);
+    expect(() =>
+      ExecutionContextApi.runRoot(null, 'forged', () => StreamApi.dispatchSupport('twitch', { channelKey: 'b-1', kind: 'sub', supporterId: 'c-2', supporterDisplay: 'x' }), { acting: { system: 'boot' } }),
+    ).toThrow(SecurityError);
+    expect(raised).toEqual([]);
+  });
+
   it('⭐ a linked Twitch sub names the character (the full alert), asks no filter, and counts a sub', async () => {
-    await StreamApi.dispatchSupport('twitch', { channelKey: 'b-1', kind: 'sub', supporterId: 'c-linked', supporterDisplay: 'blueheron_tv' });
+    await asRelay('twitch', { channelKey: 'b-1', kind: 'sub', supporterId: 'c-linked', supporterDisplay: 'blueheron_tv' });
     expect(raised).toEqual([{ draft: { kind: 'sub', linked: true, rehearsal: false, vars: { name: 'BlueHeron' } }, burstKey: null }]);
     expect(asked).toEqual([]);
     expect(counts.subs).toBe(1);
   });
 
   it('⭐ an unlinked sub names the platform name, after the filter, with the platform for the door; a resub its months', async () => {
-    await StreamApi.dispatchSupport('twitch', { channelKey: 'b-1', kind: 'sub', supporterId: 'c-2', supporterDisplay: 'blueheron_tv', months: 6 });
+    await asRelay('twitch', { channelKey: 'b-1', kind: 'sub', supporterId: 'c-2', supporterDisplay: 'blueheron_tv', months: 6 });
     expect(raised).toEqual([
       { draft: { kind: 'sub', linked: false, rehearsal: false, vars: { name: 'blueheron_tv', platform: 'Twitch', months: 6 } }, burstKey: null },
     ]);
@@ -129,14 +148,14 @@ describe('StreamApi.dispatchSupport', () => {
 
   it('⚠ a name the host\'s filter refuses drops the alert, with a warning', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await StreamApi.dispatchSupport('twitch', { channelKey: 'b-1', kind: 'bits', supporterId: 'c-3', supporterDisplay: 'rude_name', count: 500 });
+    await asRelay('twitch', { channelKey: 'b-1', kind: 'bits', supporterId: 'c-3', supporterDisplay: 'rude_name', count: 500 });
     expect(raised).toEqual([]);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('filter refused'));
   });
 
   it('⭐ gifts from one gifter share one burst key, so the queue plays them as ONE alert with their count', async () => {
     for (let i = 0; i < 8; i++) {
-      await StreamApi.dispatchSupport('twitch', { channelKey: 'b-1', kind: 'gift', supporterId: 'c-9', supporterDisplay: 'giver', count: 1 });
+      await asRelay('twitch', { channelKey: 'b-1', kind: 'gift', supporterId: 'c-9', supporterDisplay: 'giver', count: 1 });
     }
     expect(raised).toHaveLength(8);
     // ⚠ The name is asked ONCE for the burst (D41): the filter counts every
@@ -155,7 +174,7 @@ describe('StreamApi.dispatchSupport', () => {
   it('⚠ a burst arriving together shares ONE ask — the in-flight answer is kept, not only the settled one (D41)', async () => {
     await Promise.all(
       Array.from({ length: 8 }, () =>
-        StreamApi.dispatchSupport('twitch', { channelKey: 'b-1', kind: 'gift', supporterId: 'c-10', supporterDisplay: 'together', count: 1 }),
+        asRelay('twitch', { channelKey: 'b-1', kind: 'gift', supporterId: 'c-10', supporterDisplay: 'together', count: 1 }),
       ),
     );
     expect(raised).toHaveLength(8);
@@ -163,7 +182,7 @@ describe('StreamApi.dispatchSupport', () => {
   });
 
   it('a raid names its channel with its viewers — the same words either way, so never a character', async () => {
-    await StreamApi.dispatchSupport('twitch', { channelKey: 'b-1', kind: 'raid', supporterId: 'c-linked', supporterDisplay: 'OtherShow', count: 42 });
+    await asRelay('twitch', { channelKey: 'b-1', kind: 'raid', supporterId: 'c-linked', supporterDisplay: 'OtherShow', count: 42 });
     expect(raised).toEqual([
       { draft: { kind: 'raid', linked: false, rehearsal: false, vars: { name: 'OtherShow', platform: 'Twitch' }, count: 42 }, burstKey: null },
     ]);
@@ -171,9 +190,9 @@ describe('StreamApi.dispatchSupport', () => {
   });
 
   it('⭐ Kick and YouTube resolve their links too (YouTube by the stepped-up channel)', async () => {
-    await StreamApi.dispatchSupport('kick', { channelKey: 'k-1', kind: 'sub', supporterId: 'k-linked', supporterDisplay: 'heron' });
-    await StreamApi.dispatchSupport('youtube', { channelKey: 'lc-1', kind: 'member', supporterId: 'UC-linked', supporterDisplay: 'Heron' });
-    await StreamApi.dispatchSupport('youtube', { channelKey: 'lc-1', kind: 'superchat', supporterId: 'UC-other', supporterDisplay: 'Fan' });
+    await asRelay('kick', { channelKey: 'k-1', kind: 'sub', supporterId: 'k-linked', supporterDisplay: 'heron' });
+    await asRelay('youtube', { channelKey: 'lc-1', kind: 'member', supporterId: 'UC-linked', supporterDisplay: 'Heron' });
+    await asRelay('youtube', { channelKey: 'lc-1', kind: 'superchat', supporterId: 'UC-other', supporterDisplay: 'Fan' });
     expect(raised.map((r) => r.draft)).toEqual([
       { kind: 'sub', linked: true, rehearsal: false, vars: { name: 'BlueHeron' } },
       { kind: 'member', linked: true, rehearsal: false, vars: { name: 'BlueHeron' } },
@@ -182,9 +201,9 @@ describe('StreamApi.dispatchSupport', () => {
   });
 
   it('⭐ a follow is a crawl line and a count — never an alert; an unlinked follower\'s name passes the filter', async () => {
-    await StreamApi.dispatchSupport('kick', { channelKey: 'k-1', kind: 'follow', supporterId: 'k-linked', supporterDisplay: 'heron' });
-    await StreamApi.dispatchSupport('kick', { channelKey: 'k-1', kind: 'follow', supporterId: 'k-5', supporterDisplay: 'plover' });
-    await StreamApi.dispatchSupport('kick', { channelKey: 'k-1', kind: 'follow', supporterId: 'k-6', supporterDisplay: 'rude_name' });
+    await asRelay('kick', { channelKey: 'k-1', kind: 'follow', supporterId: 'k-linked', supporterDisplay: 'heron' });
+    await asRelay('kick', { channelKey: 'k-1', kind: 'follow', supporterId: 'k-5', supporterDisplay: 'plover' });
+    await asRelay('kick', { channelKey: 'k-1', kind: 'follow', supporterId: 'k-6', supporterDisplay: 'rude_name' });
     expect(raised).toEqual([]);
     expect(follows).toEqual([
       { key: 'kick:k-linked', name: 'BlueHeron' },
@@ -195,18 +214,20 @@ describe('StreamApi.dispatchSupport', () => {
   });
 
   it('nobody hears a channel no overlay reads, another streamer\'s channel, or anything while off air', async () => {
-    await StreamApi.dispatchSupport('twitch', { channelKey: 'b-unknown', kind: 'sub', supporterId: 'c-2', supporterDisplay: 'x' });
-    await StreamApi.dispatchSupport('twitch', { channelKey: 'b-2', kind: 'sub', supporterId: 'c-2', supporterDisplay: 'x' });
+    await asRelay('twitch', { channelKey: 'b-unknown', kind: 'sub', supporterId: 'c-2', supporterDisplay: 'x' });
+    await asRelay('twitch', { channelKey: 'b-2', kind: 'sub', supporterId: 'c-2', supporterDisplay: 'x' });
     phase = 'offline';
-    await StreamApi.dispatchSupport('twitch', { channelKey: 'b-1', kind: 'sub', supporterId: 'c-2', supporterDisplay: 'x' });
+    await asRelay('twitch', { channelKey: 'b-1', kind: 'sub', supporterId: 'c-2', supporterDisplay: 'x' });
     expect(raised).toEqual([]);
     expect(counts.subs).toBe(0);
   });
 
-  it('⚠ a supporter with no name (an anonymous gifter) is dropped with a warning', async () => {
+  it('⭐ an anonymous sub or gift is COUNTED, and only its alert dropped, with a warning (D61)', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await StreamApi.dispatchSupport('kick', { channelKey: 'k-1', kind: 'gift', supporterId: '', supporterDisplay: '', count: 1 });
+    await asRelay('kick', { channelKey: 'k-1', kind: 'gift', supporterId: '', supporterDisplay: '', count: 3 });
+    await asRelay('twitch', { channelKey: 'b-1', kind: 'sub', supporterId: '', supporterDisplay: '' });
     expect(raised).toEqual([]);
+    expect(counts.subs).toBe(4);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('no supporter to name'));
   });
 });

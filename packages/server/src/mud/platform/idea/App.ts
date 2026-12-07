@@ -27,6 +27,11 @@ import { AetherHostedMixin } from "../../lib/augmentation/AetherHosted";
 import { TemplatePaths } from "../../lib/paths";
 import type { FieldMeta } from "../../lib/mixin";
 import type { RefusalFacts } from "../../lib/errors";
+import type { Stuff } from "../../lib/stuff/Stuff";
+import { CallSecurity } from "../../lib/security/decorators";
+import { SecurityPolicies } from "../../lib/security/SecurityPolicies";
+import { Mixins } from "../../lib/mixin";
+import { MixinApi } from "../../api/mixin";
 
 /** Why an app will not leave a line — its reason row words it. */
 export interface UninstallRefusal {
@@ -35,6 +40,22 @@ export interface UninstallRefusal {
 }
 
 export default class App extends AetherHostedMixin(Idea) {
+  /**
+   * ⭐ Who asks an app to let go (broadcast D61): the line it is hosted on
+   * (`HasLineMixin.uninstall`, a fork's merge dropping it), and the app
+   * itself — so an override's `super.releaseForUninstall()` is admitted and
+   * the hook stays gateable. An override names this same policy.
+   */
+  static readonly RELEASE_CALLERS = SecurityPolicies.AnyOf(
+    SecurityPolicies.SelfOnly,
+    SecurityPolicies.FromMixin(Mixins.HasLine, {
+      where: (caller, target) => {
+        const app = target as Stuff;
+        return MixinApi.isAetherHosted(app) && app.getHost()?.stuffId === (caller as Stuff).stuffId;
+      },
+    }),
+  );
+
   /** The Messages row (`MessagesApp`). */
   static readonly MESSAGES_PATH = TemplatePaths.messagesApp;
 
@@ -74,8 +95,10 @@ export default class App extends AetherHostedMixin(Idea) {
    * nothing to refuse, nothing outside.
    *
    * @hook Override to refuse an uninstall or release external records;
-   *   return `null` to let the uninstall proceed.
+   *   return `null` to let the uninstall proceed. Gate the override with
+   *   {@link App.RELEASE_CALLERS} — a decorator does not ride an override.
    */
+  @CallSecurity(App.RELEASE_CALLERS)
   async releaseForUninstall(): Promise<UninstallRefusal | null> {
     return null;
   }

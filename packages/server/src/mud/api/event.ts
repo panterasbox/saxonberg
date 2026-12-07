@@ -31,6 +31,8 @@ import { SecurityApi } from './security';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { ModuleApi } from './module';
+import { MixinApi } from './mixin';
+import type { Stuff } from '../lib/stuff/Stuff';
 import { SecurityError } from '../lib/security/errors';
 import { Events, type EventName } from '../lib/events';
 import {
@@ -280,6 +282,26 @@ export class EventApi {
   }
 
   /**
+   * `emittableBy` for a show change (broadcast D61): the originator (the
+   * frame just below EventApi's) composes `BroadcastMixin` and the
+   * payload's `playerId` is its own streamer's.
+   */
+  static #emittableByOwnShow(): PropAccessCheck<PropValue> {
+    const base = EventApi.emittableBy();
+    return (prop, op, special) => {
+      if (!base(prop, op, special)) return false;
+      if (op !== PropOperations.Set) return true;
+      const stack = ExecutionContextApi.getCallStack();
+      const originator = stack[findClassFrame(stack, EventApi) - 1]?.target;
+      if (originator == null || typeof originator !== 'object') return false;
+      const host = originator as Stuff;
+      if (!MixinApi.isBroadcastHost(host)) return false;
+      const playerId = (special as { playerId?: unknown } | null)?.playerId;
+      return typeof playerId === 'string' && playerId === host.getStreamerId();
+    };
+  }
+
+  /**
    * Companion to `emittableBy` for events that want to gate subscribe
    * (Get) too. Composes both checks; pass `null` for either side to
    * leave it open.
@@ -395,10 +417,11 @@ export class EventApi {
       [Events.ModuleRolledBack]: EventApi.emittableBy(HotReloadApi),
       [Events.ModuleUnloaded]: EventApi.emittableBy(HotReloadApi),
       [Events.ModuleReloadFailed]: EventApi.emittableBy(HotReloadApi),
-      // Open emit — every `BroadcastMixin` (one per installed Rodney) is
-      // an emitter; the feed routes by the payload's `playerId`, and a
-      // Rodney can only describe its own person's show.
-      [Events.StreamShowChanged]: EventApi.emittableBy(),
+      // Every `BroadcastMixin` (one per installed Rodney) is an emitter,
+      // and only of its OWN person's show (broadcast D61): the feed routes
+      // by the payload's `playerId`, so a forged one would land on another
+      // streamer's overlay.
+      [Events.StreamShowChanged]: EventApi.#emittableByOwnShow(),
       // An alert is worded and released only by the stream's own logic
       // (broadcast D9, P17) — never forged onto a streamer's overlay. By
       // module id: importing the logic here would close a load cycle.

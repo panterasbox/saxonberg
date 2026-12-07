@@ -46,8 +46,24 @@ import { AppSettingKeys } from '../config/AppSettings';
 import { StreamApi } from '../../api/stream';
 import { EventApi } from '../../api/event';
 import { Events } from '../events';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import { BroadcastLog, type SignalReading } from './BroadcastLog';
 import type { BroadcastHost, BroadcastRefusal, BroadcastResult } from './Broadcast';
+
+/** The stream's own logic: the intake's and the arrival's counts, a signal mark (broadcast D61). */
+const FromStreamLogic = SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic');
+
+/**
+ * ⭐ Who writes into the broadcast log (broadcast D2, D5, D61): `rodney
+ * mark` and `rodney cut`, and the stream's logic for a signal — never
+ * anyone else.
+ */
+const FromTheMarkers = SecurityPolicies.AnyOf(
+  FromStreamLogic,
+  SecurityPolicies.FromModule('/platform/idea/cmd/stream/RodneyMarkController'),
+  SecurityPolicies.FromModule('/platform/idea/cmd/stream/RodneyCutController'),
+);
 
 /** A report older than this is no report (D3). */
 const OBS_FRESH_MS = 30_000;
@@ -95,6 +111,12 @@ export interface MarkFacts {
  */
 export type MarkAnswer = { ok: true; facts: MarkFacts | null } | ActRefusal<'not-on-air'>;
 
+/**
+ * What `rodney log [--last]` answers (broadcast D1, D61): the log — tonight's
+ * on air, the last one's off air when `--last` asks — or why not.
+ */
+export type LogAnswer = { ok: true; log: BroadcastLog } | ActRefusal<'not-on-air-log' | 'no-broadcast-log'>;
+
 /** `rodney live` / `back`: the transition, plus chapter 1 on the log's first live. */
 export type LiveAnswer = { ok: true; chapter: ChapterFacts | null } | { ok: false; refusal: BroadcastRefusal };
 
@@ -107,7 +129,7 @@ export type AgendaAnswer =
 export interface BroadcastRecorder {
   markMoment(kind: 'mark' | 'cut' | 'signal', label: string | null, signal?: SignalReading): Promise<MarkAnswer>;
   noteObs(status: ObsStatus): void;
-  getBroadcastLog(): Promise<BroadcastLog | null>;
+  readBroadcastLog(last: boolean): Promise<LogAnswer>;
   countForBroadcast(what: keyof StreamTally, n: number): void;
   /** The zone the broadcast's wall times are told in: its program's calendar zone, else UTC. */
   getBroadcastZone(): string;
@@ -224,6 +246,7 @@ export function BroadcastRecordMixin<
      * signal inside the gap of another entry is skipped (`facts: null`).
      * The write is awaited — a log that cannot be filed throws.
      */
+    @CallSecurity(FromTheMarkers)
     public async markMoment(
       kind: 'mark' | 'cut' | 'signal',
       label: string | null,
@@ -281,11 +304,14 @@ export function BroadcastRecordMixin<
     }
 
     /**
-     * The broadcast log: the open one, else the document (the current
-     * broadcast's after a restart, else the last one's).
+     * `rodney log [--last]` (broadcast D1, D61): the open log, else the
+     * document (the current broadcast's after a restart, else the last
+     * one's). Off air it is read only when `last` asks for it.
      */
-    public async getBroadcastLog(): Promise<BroadcastLog | null> {
-      return (await this.openLog()) ?? (await this.readLog());
+    public async readBroadcastLog(last: boolean): Promise<LogAnswer> {
+      if (this.getStreamPhase() === 'offline' && !last) return { ok: false, reason: 'not-on-air-log' };
+      const log = (await this.openLog()) ?? (await this.readLog());
+      return log ? { ok: true, log } : { ok: false, reason: 'no-broadcast-log' };
     }
 
     /**
@@ -293,6 +319,7 @@ export function BroadcastRecordMixin<
      * re-emit the show, so the community panel on this streamer's overlay
      * reads the new tally (the feed routes by `playerId`).
      */
+    @CallSecurity(FromStreamLogic)
     public countForBroadcast(what: keyof StreamTally, n: number): void {
       const log = this.recordLog;
       if (!log || !log.isOpen() || !(n > 0)) return;

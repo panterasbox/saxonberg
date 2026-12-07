@@ -419,8 +419,7 @@ export class BroadcastFeed {
     // The stream is the streamer's Rodney's (broadcast W7), on their line.
     const avatar = PlayerApi.findAvatarByPlayerId(playerId);
     if (!avatar || !MixinApi.isAetherHost(avatar)) return null;
-    for (const app of avatar.getHostedApps()) if (MixinApi.isBroadcastHost(app)) return app.show();
-    return null;
+    return avatar.getHostedApp((a) => MixinApi.isBroadcastHost(a))?.show() ?? null;
   }
 
   private repushAll(): void {

@@ -87,6 +87,32 @@ const FromOverlayFacts = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic'),
 );
 
+/** The stream's own logic — the intake, the arrival, the tip, the verdict (broadcast D61). */
+const FromStreamLogic = SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic');
+
+/**
+ * ⭐ Who raises an alert (broadcast D9, D61): the stream's logic (a platform
+ * event, an arrival, a tip, a verdict) and `rodney alert <kind>` (a
+ * rehearsal) — never anyone else, so nothing reaches `playAlert` around
+ * its gate.
+ */
+const FromTheAlertRaisers = SecurityPolicies.AnyOf(
+  FromStreamLogic,
+  SecurityPolicies.FromModule('/platform/idea/cmd/stream/RodneyAlertController'),
+);
+
+/** `rodney alert --off|--on` holds and releases the queue — its controller only (D61). */
+const FromTheAlertVerb = SecurityPolicies.FromModule('/platform/idea/cmd/stream/RodneyAlertController');
+
+/** `rodney ticker` steers the streamer's own lines — its controller only (D61). */
+const FromTheTickerVerb = SecurityPolicies.FromModule('/platform/idea/cmd/stream/RodneyTickerController');
+
+/**
+ * Forgetting the tokens is the app's own act at uninstall (broadcast G3,
+ * D61): `RodneyApp.releaseForUninstall` calls it on itself.
+ */
+const FromTheAppItself = SecurityPolicies.SelfOnly;
+
 /** The chat services a streamer's channels can name. */
 export type BroadcastService = 'twitch' | 'youtube' | 'kick';
 
@@ -467,6 +493,7 @@ export function BroadcastMixin<
      * pass until cleared or the broadcast ends; put off air, it waits for
      * the next broadcast. A clear takes the own and preset lines off.
      */
+    @CallSecurity(FromTheTickerVerb)
     public steerTicker(action: 'put' | 'clear', line?: TickerLine): TickerAnswer {
       const onAir = this.streamPhase !== 'offline';
       if (action === 'clear') {
@@ -509,10 +536,12 @@ export function BroadcastMixin<
       return this.crawl().pass(nowMs, { ...gather, own });
     }
 
+    @CallSecurity(FromStreamLogic)
     public offerCrawlLine(line: CrawlCandidate, nowMs: number): void {
       this.crawl().offer(line, nowMs);
     }
 
+    @CallSecurity(FromStreamLogic)
     public offerCrawlFollow(follow: CrawlFollow, nowMs: number): void {
       this.crawl().offerFollow(follow, nowMs);
     }
@@ -522,12 +551,14 @@ export function BroadcastMixin<
       return { events: crawl.waiting(nowMs), follows: crawl.waitingFollows(nowMs) };
     }
 
+    @CallSecurity(FromTheAlertRaisers)
     public raiseAlert(draft: AlertDraft, burstKey: string | null = null): void {
       const count = burstKey !== null ? Math.max(1, draft.count ?? 1) : 1;
       this.releaseAlerts(this.alerts().admit({ payload: draft, burstKey, count }, Date.now()));
       this.armAlertTimer();
     }
 
+    @CallSecurity(FromTheAlertVerb)
     public holdAlerts(on: boolean): number {
       const released = this.alerts().setHeld(on, Date.now());
       this.streamAlertsHeld = on;
@@ -570,6 +601,7 @@ export function BroadcastMixin<
       return this.getHost()?.getPlayerId() ?? null;
     }
 
+    @CallSecurity(FromTheAppItself)
     public async forgetTokens(): Promise<void> {
       const playerId = this.getStreamerId();
       const hashes = Object.values(this.streamTokenHashes).filter((h): h is string => typeof h === 'string');

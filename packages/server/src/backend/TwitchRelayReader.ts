@@ -194,6 +194,33 @@ export class TwitchRelayReader {
     }
   }
 
+  /**
+   * ⭐ Tell new follows to the relay's intake (broadcast D10, D61), oldest
+   * first, under this reader's own root — the same door every other
+   * platform event comes in by, so `StreamApi.dispatchSupport` admits only
+   * the readers. The follow poll (`StreamLogic`) reads them; this tells them.
+   */
+  public tellFollows(
+    broadcasterId: string,
+    follows: ReadonlyArray<{ id: string; name: string }>
+  ): Promise<void> {
+    return ExecutionContextApi.runRoot(
+      null,
+      'twitch.follows',
+      async () => {
+        for (const f of follows) {
+          await StreamApi.dispatchSupport('twitch', {
+            channelKey: broadcasterId,
+            kind: 'follow',
+            supporterId: f.id,
+            supporterDisplay: f.name,
+          });
+        }
+      },
+      { acting: { system: 'twitch-relay' }, circleScope: OMNI_SCOPE }
+    );
+  }
+
   /** Stateless Helix Send Chat Message as the poster. */
   public async send(opts: {
     broadcasterId: string;

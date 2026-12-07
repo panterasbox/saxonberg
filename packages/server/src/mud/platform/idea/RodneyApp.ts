@@ -28,6 +28,7 @@ import App, { type UninstallRefusal } from './App';
 import { BroadcastMixin } from '../../lib/livestream/Broadcast';
 import { BroadcastRecordMixin } from '../../lib/livestream/BroadcastRecord';
 import { TemplatePaths } from '../../lib/paths';
+import { CallSecurity } from '../../lib/security/decorators';
 import type { CommandContributions } from '../../api/command';
 
 export default class RodneyApp extends BroadcastRecordMixin(BroadcastMixin(App)) {
@@ -41,6 +42,7 @@ export default class RodneyApp extends BroadcastRecordMixin(BroadcastMixin(App))
   };
 
   /** On air, refused; off air, the tokens are revoked and the rest dies with the instance. */
+  @CallSecurity(App.RELEASE_CALLERS)
   override async releaseForUninstall(): Promise<UninstallRefusal | null> {
     if (this.getStreamPhase() !== 'offline') return { reason: 'app-on-air', facts: {} };
     await this.forgetTokens();

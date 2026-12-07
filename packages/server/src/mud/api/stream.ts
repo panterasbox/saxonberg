@@ -76,6 +76,36 @@ const FromTheBroadcasterItself = SecurityPolicies.FromMixin(Mixins.Broadcast, {
 /** Only `tip` tells the stream a tip was given — an alert is never forged. */
 const FromTheTipVerb = SecurityPolicies.FromModule('/platform/idea/cmd/employment/TipController');
 
+/**
+ * The relay readers' intake (broadcast D61): a platform event arrives under
+ * the root its backend reader plants, naming itself as the acting system —
+ * never from world code, which can neither plant a root nor name a system.
+ */
+const FromTheRelayReaders = SecurityPolicies.SystemRootOf('twitch-relay', 'kick-relay', 'youtube-relay');
+
+/**
+ * Who reads a broadcast log (broadcast D1, D61): the streamer's own Rodney
+ * (its record mixin, for its own person), and the control token's REST
+ * route at the network boundary (`GET /api/stream/log`) — never anyone else.
+ */
+const FromTheLogReaders = SecurityPolicies.AnyOf(FromTheRecorderItself, SecurityPolicies.NetworkBoundary);
+
+/**
+ * A body telling of its OWN first arrival (broadcast D7, D61): the caller
+ * is an `Avatar` and the note names its own player — nobody files, welcomes
+ * or counts an arrival for somebody else.
+ */
+const FromTheArrivingBody = SecurityPolicies.AllOf(
+  SecurityPolicies.FromModule('/lib/character/Avatar', { includeSubclasses: true }),
+  SecurityPolicies.Custom(
+    (caller, _target, _method, args) => (caller as Stuff).getPlayerId() === (args?.[0] as ArrivalNote | undefined)?.playerId,
+    'TheArrivalIsItsOwn',
+  ),
+);
+
+/** `rodney ticker` lists the crawl — its controller only (broadcast D61). */
+const FromTheTickerVerb = SecurityPolicies.FromModule('/platform/idea/cmd/stream/RodneyTickerController');
+
 /** Resolve the HMR-able StreamLogic singleton (sync). */
 function logic(): StreamLogic {
   return StuffApi.singletonSync(
@@ -265,7 +295,11 @@ export interface TickerListing {
 /** A tip just given (broadcast — the tip ruling): who received it, and who gave it. */
 export interface TipNote {
   recipientPlayerId: string;
-  tipperPlayerId: string;
+  /**
+   * The tipping CHARACTER's presented name, as the room saw it (owner,
+   * 2026-12-06: an alt is never linked to its account on stream).
+   */
+  tipperName: string;
 }
 
 /** One installed ticker preset (`/platform/ticker-presets/<name>`). */
@@ -465,6 +499,7 @@ export class StreamApi {
    * a follow is a crawl line instead. This broadcast's tally counts subs
    * and follows. A channel nobody is broadcasting on is nobody's news.
    */
+  @CallSecurity(FromTheRelayReaders)
   static dispatchSupport(
     service: 'twitch' | 'youtube' | 'kick',
     n: NormalizedSupport,
@@ -618,6 +653,7 @@ export class StreamApi {
    * else the last one's once closed; null when they never broadcast.
    * `rodney log` and `GET /api/stream/log` read it.
    */
+  @CallSecurity(FromTheLogReaders)
   static broadcastLog(playerId: string): Promise<BroadcastLog | null> {
     return logic().broadcastLog(playerId);
   }
@@ -630,6 +666,7 @@ export class StreamApi {
    * arrival (a second character, a return after a wipe or a restore) and a
    * guest do nothing.
    */
+  @CallSecurity(FromTheArrivingBody)
   static noteArrival(a: ArrivalNote): Promise<void> {
     return logic().noteArrival(a);
   }
@@ -650,11 +687,13 @@ export class StreamApi {
    * The next pass of `playerId`'s crawl (broadcast D6) — the overlay's
    * `crawl-next`: the sources gathered now, chosen and aged by their body.
    */
+  @CallSecurity(SecurityPolicies.NetworkBoundary)
   static nextCrawlPass(playerId: string): Promise<StreamCrawlLine[]> {
     return logic().nextCrawlPass(playerId);
   }
 
   /** What `playerId`'s crawl would carry now, unaged, and their own lines — `rodney ticker`. */
+  @CallSecurity(FromTheTickerVerb)
   static tickerListing(playerId: string): Promise<TickerListing> {
     return logic().tickerListing(playerId);
   }
@@ -697,7 +736,8 @@ export class StreamApi {
   /**
    * ⭐ A tip was given (the requirements' tip ruling): when the recipient
    * is a resident host on air, the `tip` alert plays on their overlay,
-   * naming the tipper's Compact character; to anyone else, nothing. Called
+   * naming the character who tipped (never the account's Compact character
+   * — D62); to anyone else, nothing. Called
    * by `tip` after either route succeeds; the tip itself is untouched.
    */
   @CallSecurity(FromTheTipVerb)

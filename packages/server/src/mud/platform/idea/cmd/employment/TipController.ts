@@ -171,12 +171,11 @@ export default class TipController extends CommandController<TipModel> {
   /**
    * ⭐ Tell the stream a tip was given (broadcast — the tip ruling), after
    * either route: when the one tipped is a host on air, their overlay plays
-   * the `tip` alert naming the tipper's character. Anyone else: nothing.
+   * the `tip` alert naming the character who tipped, as the room saw it. Anyone else: nothing.
    */
   private async tellTheStream(giver: Stuff, recipient: Stuff | null): Promise<void> {
     const recipientPlayerId = recipient?.getPlayerId() ?? null;
-    const tipperPlayerId = giver.getPlayerId();
-    if (!recipientPlayerId || !tipperPlayerId) return;
-    await StreamApi.noteTip({ recipientPlayerId, tipperPlayerId });
+    if (!recipientPlayerId) return;
+    await StreamApi.noteTip({ recipientPlayerId, tipperName: giver.getPresentation() });
   }
 }

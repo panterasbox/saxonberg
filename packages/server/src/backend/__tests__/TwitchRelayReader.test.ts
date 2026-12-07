@@ -12,6 +12,7 @@ import { TwitchRelayReader } from '../TwitchRelayReader';
 import { TwitchClient } from '../TwitchClient';
 import { TwitchProfile } from '../../mud/lib/identity/TwitchProfile';
 import { StreamApi } from '../../mud/api/stream';
+import { ExecutionContextApi } from '../../mud/api/execution-context';
 
 /** The runRoot the reader plants is async; let it settle. */
 const settle = () => new Promise((r) => setTimeout(r, 0));
@@ -135,5 +136,17 @@ describe('TwitchRelayReader — the three chat notifications', () => {
       if (was === undefined) delete process.env.TWITCH_READER_USER_ID;
       else process.env.TWITCH_READER_USER_ID = was;
     }
+  });
+
+  it('⭐ follows are told by the reader, oldest first, under its own root — the intake admits only the readers (D61)', async () => {
+    const told: Array<{ id: string; system: string | null }> = [];
+    vi.spyOn(StreamApi, 'dispatchSupport').mockImplementation(async (_s, n) => {
+      told.push({ id: n.supporterId, system: ExecutionContextApi.actingSystem() });
+    });
+    await TwitchRelayReader.get().tellFollows('b-1', [{ id: 'f1', name: 'one' }, { id: 'f2', name: 'two' }]);
+    expect(told).toEqual([
+      { id: 'f1', system: 'twitch-relay' },
+      { id: 'f2', system: 'twitch-relay' },
+    ]);
   });
 });

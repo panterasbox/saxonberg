@@ -25,9 +25,27 @@ import { PlayerApi } from '../../../../api/player';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
 import { findDocuments } from '../../../../lib/document/__tests__/document-query';
 import { CompactApi } from '../../../../api/compact';
+import { VoteApi } from '../../../../api/vote';
+import { EventApi } from '../../../../api/event';
+import { AppApi } from '../../../../api/app';
+import RodneyTickerController from '../../cmd/stream/RodneyTickerController';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import TipController from '../../cmd/employment/TipController';
 import type { AlertDraft } from '../../../../lib/livestream/AlertPreset';
+import Avatar from '../../../../lib/character/Avatar';
+import { SecurityError } from '../../../../lib/security/errors';
+import type { ArrivalNote } from '../../../../api/stream';
+
+/** A body tells of its own first arrival (D61): call as an `Avatar` whose player the note names. */
+function asBody<T>(playerId: string, fn: () => T): T {
+  const body = Object.create(Avatar.prototype) as object;
+  Object.defineProperty(body, 'getPlayerId', { value: () => playerId });
+  return ExecutionContextApi.runRoot(body, 'enter', fn, { acting: { system: 'test' } });
+}
+
+function arrive(a: ArrivalNote): Promise<void> {
+  return asBody(a.playerId, () => StreamApi.noteArrival(a));
+}
 
 let store: Map<string, Record<string, unknown>>;
 let offered: Array<{ key: string; source: string; text: string }>;
@@ -37,6 +55,8 @@ let raised: AlertDraft[];
 let phase: string;
 /** The host's show zone. ⚠ The goal cache is the process's, keyed by zone and month: each test reads its own zone. */
 let showZone: string;
+/** Runs once inside the next save (a read racing the arrival's write). */
+let afterSave: (() => Promise<void>) | null = null;
 let users: Record<string, { googleProfileId?: string; twitchProfileId?: string; kickProfileId?: string }>;
 
 const arrivals = () => [...store.values()].filter((d) => d.kind === 'stream-arrival');
@@ -50,6 +70,7 @@ beforeEach(() => {
   raised = [];
   phase = 'live';
   showZone = 'America/Los_Angeles';
+  afterSave = null;
   users = {
     u1: { googleProfileId: 'g1' },
     u2: { googleProfileId: 'g1', twitchProfileId: 't1' },
@@ -64,6 +85,7 @@ beforeEach(() => {
   vi.spyOn(pm, 'save').mockImplementation(async (_col: string, doc: Record<string, unknown>) => {
     const id = (doc._id as string | undefined) ?? `id-${store.size}`;
     store.set(id, { ...doc, _id: id });
+    if (afterSave) await afterSave();
     return id;
   });
   spySaveMany(pm);
@@ -88,7 +110,11 @@ beforeEach(() => {
       republished += 1;
     },
     // The stream is the person's Rodney's (broadcast W7): this fake is both.
+    crawlWaiting: () => ({ events: [], follows: [] }),
+    getTickerLines: () => [],
+    passCrawl: (g: { standing: Array<{ source: string; text: string }> }) => g.standing.map((c) => ({ source: c.source, text: c.text })),
     getHostedApps: () => [host],
+    getHostedApp: (is: (a: unknown) => boolean) => (is(host) ? host : null),
   };
   vi.spyOn(SocialApi, 'online').mockReturnValue([host] as never);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) => (pid === 'host' ? host : undefined) as never);
@@ -103,8 +129,24 @@ afterEach(() => {
 });
 
 describe('StreamApi.noteArrival', () => {
+  it('⛔ only the arriving body tells of its arrival — not the world, not another body (D61)', async () => {
+    const note = { playerId: 'p1', userId: 'u1', name: 'Iffy', door: 'stream' as const };
+    expect(() => StreamApi.noteArrival(note)).toThrow(SecurityError);
+    expect(() => asBody('p2', () => StreamApi.noteArrival(note))).toThrow(SecurityError);
+    expect(arrivals()).toEqual([]);
+  });
+
+  it('⭐ two characters of one account arriving at once are welcomed and counted ONCE (D61)', async () => {
+    await Promise.all([
+      arrive({ playerId: 'p1', userId: 'u1', name: 'Iffy', door: 'stream' }),
+      arrive({ playerId: 'p1b', userId: 'u1', name: 'Iffy2', door: 'stream' }),
+    ]);
+    expect(offered).toHaveLength(1);
+    expect(counted).toBe(1);
+  });
+
   it('⭐ files the first arrival by identity and welcomes it on every on-air crawl, once', async () => {
-    await StreamApi.noteArrival({ playerId: 'p1', userId: 'u1', name: 'Iffy', door: 'stream' });
+    await arrive({ playerId: 'p1', userId: 'u1', name: 'Iffy', door: 'stream' });
     expect(arrivals()).toHaveLength(1);
     expect(arrivals()[0]).toMatchObject({ path: expect.stringMatching(/^\/platform\/stream-arrivals\/[0-9a-f]{64}$/) });
     expect((arrivals()[0]!.data as Record<string, unknown>).streamAt).toEqual(expect.any(Number));
@@ -114,7 +156,7 @@ describe('StreamApi.noteArrival', () => {
     expect(raised).toEqual([{ kind: 'arrival', linked: true, rehearsal: false, vars: { name: 'Iffy' } }]);
 
     // ⚠ The second call — a returning player after a restart: no welcome, no count.
-    await StreamApi.noteArrival({ playerId: 'p1', userId: 'u1', name: 'Iffy', door: 'stream' });
+    await arrive({ playerId: 'p1', userId: 'u1', name: 'Iffy', door: 'stream' });
     expect(arrivals()).toHaveLength(1);
     expect(offered).toHaveLength(1);
     expect(counted).toBe(1);
@@ -122,23 +164,23 @@ describe('StreamApi.noteArrival', () => {
   });
 
   it('a second character of the same account is not welcomed again — nor is an identity added later', async () => {
-    await StreamApi.noteArrival({ playerId: 'p1', userId: 'u1', name: 'Iffy', door: null });
+    await arrive({ playerId: 'p1', userId: 'u1', name: 'Iffy', door: null });
     // u2 holds the same Google identity plus a Twitch one: it is the same person.
-    await StreamApi.noteArrival({ playerId: 'p2', userId: 'u2', name: 'Odo', door: 'twitch' });
+    await arrive({ playerId: 'p2', userId: 'u2', name: 'Odo', door: 'twitch' });
     expect(offered.map((o) => o.key)).toEqual(['arrival:p1']);
     expect(counted).toBe(1);
   });
 
   it('files one arrival per identity, and stores the door only when one was named', async () => {
-    await StreamApi.noteArrival({ playerId: 'p2', userId: 'u2', name: 'Odo', door: null });
+    await arrive({ playerId: 'p2', userId: 'u2', name: 'Odo', door: null });
     expect(arrivals()).toHaveLength(2);
     for (const a of arrivals()) expect(a.data).not.toHaveProperty('streamAt');
     expect(offered[0]!.text).toBe('ticker-welcome:Odo');
   });
 
   it('a guest (no account) is nobody\'s news', async () => {
-    await StreamApi.noteArrival({ playerId: 'pg', userId: null, name: 'Guest', door: 'stream' });
-    await StreamApi.noteArrival({ playerId: 'pg', userId: 'nobody', name: 'Guest', door: 'stream' });
+    await arrive({ playerId: 'pg', userId: null, name: 'Guest', door: 'stream' });
+    await arrive({ playerId: 'pg', userId: 'nobody', name: 'Guest', door: 'stream' });
     expect(arrivals()).toHaveLength(0);
     expect(offered).toHaveLength(0);
     expect(counted).toBe(0);
@@ -160,8 +202,8 @@ describe('StreamApi.goalMetrics (broadcast D8)', () => {
   it('⭐ counts characters that came in by the door this month — one per account, never a doorless arrival', async () => {
     showZone = 'Asia/Tokyo';
     // u3 holds two identities: two documents, one character.
-    await StreamApi.noteArrival({ playerId: 'p3', userId: 'u3', name: 'Bea', door: 'stream' });
-    await StreamApi.noteArrival({ playerId: 'p4', userId: 'u4', name: 'Cal', door: null });
+    await arrive({ playerId: 'p3', userId: 'u3', name: 'Bea', door: 'stream' });
+    await arrive({ playerId: 'p4', userId: 'u4', name: 'Cal', door: null });
     expect(arrivals()).toHaveLength(3);
     expect(await StreamApi.goalMetrics('host')).toEqual(month(1));
   });
@@ -177,16 +219,30 @@ describe('StreamApi.goalMetrics (broadcast D8)', () => {
       keys: { streamAt: lastMonth },
     });
     expect(await StreamApi.goalMetrics('host')).toEqual(month(0));
-    await StreamApi.noteArrival({ playerId: 'p1', userId: 'u1', name: 'Iffy', door: 'stream' });
+    await arrive({ playerId: 'p1', userId: 'u1', name: 'Iffy', door: 'stream' });
     expect(republished).toBe(1);
     const find = vi.mocked(PersistenceManager.get().find);
     find.mockClear();
     expect(await StreamApi.goalMetrics('host')).toEqual(month(1));
-    expect(find, 'the bumped count is the cache, not a re-read').not.toHaveBeenCalled();
+    expect(find, 'the arrival dropped the cached count: the next read recounts').toHaveBeenCalled();
+    find.mockClear();
+    expect(await StreamApi.goalMetrics('host')).toEqual(month(1));
+    expect(find, 'then the count is the cache, not a re-read').not.toHaveBeenCalled();
+  });
+
+  it('⚠ a read landing between the arrival\'s write and its end never counts it twice (D61)', async () => {
+    showZone = 'Europe/Paris';
+    // u3 holds two identities: the read lands after the first (counted) write.
+    afterSave = async () => {
+      afterSave = null;
+      await StreamApi.goalMetrics('host');
+    };
+    await arrive({ playerId: 'p3', userId: 'u3', name: 'Bea', door: 'stream' });
+    expect(await StreamApi.goalMetrics('host')).toEqual(month(1));
   });
 
   it('a doorless arrival neither bumps nor re-publishes nor raises the arrival alert; a host not resident reads nothing', async () => {
-    await StreamApi.noteArrival({ playerId: 'p4', userId: 'u4', name: 'Cal', door: null });
+    await arrive({ playerId: 'p4', userId: 'u4', name: 'Cal', door: null });
     expect(republished).toBe(0);
     // ⚠ The alert says "arrived from the stream" — never for an arrival that did not.
     expect(raised).toEqual([]);
@@ -216,28 +272,78 @@ function asTipVerb<T>(fn: () => T): T {
 }
 
 describe('StreamApi.noteTip (the tip ruling)', () => {
-  beforeEach(() => {
-    vi.spyOn(CompactApi, 'publicFaceOf').mockImplementation(async (pid: string) => (pid === 'tipper' ? { name: 'Iffy' } : null));
-  });
-
-  it('⭐ a tip to a host on air raises the tip alert, naming the tipper\'s Compact character', async () => {
-    await asTipVerb(() => StreamApi.noteTip({ recipientPlayerId: 'host', tipperPlayerId: 'tipper' }));
-    expect(raised).toEqual([{ kind: 'tip', linked: true, rehearsal: false, vars: { name: 'Iffy' } }]);
+  it('⭐ a tip to a host on air raises the tip alert, naming the CHARACTER who tipped — never the account\'s Compact character (D62)', async () => {
+    const face = vi.spyOn(CompactApi, 'publicFaceOf');
+    await asTipVerb(() => StreamApi.noteTip({ recipientPlayerId: 'host', tipperName: 'Odo the Alt' }));
+    expect(raised).toEqual([{ kind: 'tip', linked: true, rehearsal: false, vars: { name: 'Odo the Alt' } }]);
+    expect(face).not.toHaveBeenCalled();
   });
 
   it('a tip to anyone else — or to a host off air — raises nothing', async () => {
-    await asTipVerb(() => StreamApi.noteTip({ recipientPlayerId: 'barkeep', tipperPlayerId: 'tipper' }));
+    await asTipVerb(() => StreamApi.noteTip({ recipientPlayerId: 'barkeep', tipperName: 'Iffy' }));
     phase = 'offline';
-    await asTipVerb(() => StreamApi.noteTip({ recipientPlayerId: 'host', tipperPlayerId: 'tipper' }));
-    expect(raised).toEqual([]);
-  });
-
-  it('a tipper with no Compact character is named by nobody — no alert', async () => {
-    await asTipVerb(() => StreamApi.noteTip({ recipientPlayerId: 'host', tipperPlayerId: 'guest' }));
+    await asTipVerb(() => StreamApi.noteTip({ recipientPlayerId: 'host', tipperName: 'Iffy' }));
     expect(raised).toEqual([]);
   });
 
   it('⛔ nothing but the tip verb tells the stream a tip was given', () => {
-    expect(() => StreamApi.noteTip({ recipientPlayerId: 'host', tipperPlayerId: 'tipper' })).toThrow();
+    expect(() => StreamApi.noteTip({ recipientPlayerId: 'host', tipperName: 'Iffy' })).toThrow();
+  });
+});
+
+describe("the crawl's poll lines — only this host's (G5, D61)", () => {
+  beforeEach(() => {
+    vi.spyOn(EventApi, 'on').mockReturnValue({ unsubscribe: () => {} } as never);
+    vi.spyOn(AppApi, 'setting').mockReturnValue('');
+    vi.spyOn(VoteApi, 'onAir').mockImplementation(async (pid: string) =>
+      pid === 'host' ? [{ poll: 7, question: 'Best trade?', jury: false, tally: null }] : [],
+    );
+    vi.spyOn(VoteApi, 'list').mockResolvedValue([
+      { poll: 7, state: 'open', jury: false, case: null, question: 'Best trade?' },
+      { poll: 8, state: 'open', jury: false, case: null, question: 'Another host asks' },
+      { poll: 9, state: 'open', jury: true, case: 4, question: 'Case 4' },
+    ] as never);
+  });
+
+  const asTickerVerb = <T>(fn: () => T): T =>
+    ExecutionContextApi.runRoot(Object.create(RodneyTickerController.prototype) as object, 'execute', fn, {
+      acting: { system: 'test' },
+    });
+
+  it("⭐ `rodney ticker` lists this host's own poll — never another host's, nor a jury it does not hold", async () => {
+    const listing = await asTickerVerb(() => StreamApi.tickerListing('host'));
+    expect(listing.lines.filter((l) => l.source === 'polls' || l.source === 'court')).toHaveLength(1);
+    expect(VoteApi.onAir).toHaveBeenCalledWith('host');
+  });
+
+  it('⭐ the overlay\'s pass carries the same one line, asked at the network boundary', async () => {
+    const backend = class OverlaySocket {};
+    const lines = await ExecutionContextApi.runRoot(backend, 'processUserMessage', () => StreamApi.nextCrawlPass('host'), {
+      acting: { system: 'test' },
+    });
+    expect(lines.filter((l) => l.source === 'polls')).toHaveLength(1);
+  });
+
+  it('⭐ the logic\'s bus listeners live on the singleton: a hot reload\'s destruct drops them, the fresh one registers its own (D61)', async () => {
+    const unsubscribed: number[] = [];
+    let n = 0;
+    vi.mocked(EventApi.on).mockImplementation((() => {
+      const id = n++;
+      return { unsubscribe: () => unsubscribed.push(id) };
+    }) as never);
+    StuffApi.clearAll();
+    await asTickerVerb(() => StreamApi.tickerListing('host'));
+    expect(n).toBe(3);
+    await asTickerVerb(() => StreamApi.tickerListing('host'));
+    expect(n, 'registered once per singleton').toBe(3);
+    StuffApi.destruct(StuffApi.findByTemplatePath('/platform/idea/api/stream')!);
+    expect(unsubscribed.sort()).toEqual([0, 1, 2]);
+    await asTickerVerb(() => StreamApi.tickerListing('host'));
+    expect(n).toBe(6);
+  });
+
+  it('⛔ the listing is the ticker verb\'s, and the pass the overlay socket\'s — nobody else asks (D61)', () => {
+    expect(() => StreamApi.tickerListing('host')).toThrow(SecurityError);
+    expect(() => asBody('host', () => StreamApi.nextCrawlPass('host'))).toThrow(SecurityError);
   });
 });

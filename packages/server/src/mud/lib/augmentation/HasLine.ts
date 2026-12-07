@@ -342,7 +342,25 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       if (Array.isArray(s.credentials)) {
         (this as unknown as { credentials: SerializedCredential[] }).credentials = s.credentials.map((c) => ({ ...c }));
       }
-      if (Array.isArray(s.installedApps)) return this.setInstalledApps(s.installedApps);
+      if (!Array.isArray(s.installedApps)) return;
+      // ⭐ A merge that drops an app drops it as an uninstall does (broadcast
+      // D61): each running app the character's list no longer names is asked
+      // to let go first. One that refuses (Rodney on air) is KEPT, and said —
+      // a reconcile never yanks a live broadcast or leaks what an app keeps
+      // outside its instance (its stream tokens).
+      const wanted = [...s.installedApps];
+      return (async () => {
+        for (const running of [...this.getHostedApps()]) {
+          const at = running.getTemplatePath();
+          if (!at || wanted.includes(at) || !(running instanceof App)) continue;
+          const refusal = await running.releaseForUninstall();
+          if (refusal) {
+            wanted.push(at);
+            console.warn(`HasLine: a merge kept ${at} on ${this.getTemplatePath() ?? this.stuffId} — it refused to leave (${refusal.reason}).`);
+          }
+        }
+        await this.setInstalledApps(wanted);
+      })();
     }
 
     /* ── the store ── */

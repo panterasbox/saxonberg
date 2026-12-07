@@ -17,7 +17,7 @@ import type { ScheduleHandle } from '../../../api/schedule';
 import { User } from '../../../lib/identity/User';
 import { GoogleProfile } from '../../../lib/identity/GoogleProfile';
 import { YoutubeClient } from '../../../../backend/YoutubeClient';
-import { EventApi } from '../../../api/event';
+import { EventApi, type Subscription } from '../../../api/event';
 import { Events } from '../../../lib/events';
 import type { CourtVerdictEvent, RelayMessageEvent } from '../../../lib/events';
 import { CommandApi } from '../../../api/command';
@@ -114,6 +114,18 @@ const StreamApiCallers = SecurityPolicies.FromModule('/api/stream#StreamApi');
  */
 @Unshadowable
 export class StreamLogic extends ApiLogic {
+  /**
+   * ⭐ The logic's three bus listeners (broadcast D5, D9, D61) — on the
+   * INSTANCE, so a hot reload (which destructs this singleton) drops them in
+   * {@link onDestruct} and the fresh singleton registers its own, never a
+   * second copy beside the stale one. Each listener re-enters through
+   * `this` (the proxy), so what it does runs in the logic's own frame — the
+   * frame the Rodney's gates admit.
+   */
+  private chatSub: Subscription<RelayMessageEvent> | null = null;
+  private reactionSub: Subscription<ReactionScopeDeltaPayload> | null = null;
+  private verdictSub: Subscription<CourtVerdictEvent> | null = null;
+
   /**
    * See {@link StreamApi.resolveTarget}. The async resolver (D2): URL/handle
    * → direct login resolve; character → linked-login walk. Pure parsing
@@ -482,46 +494,26 @@ export class StreamLogic extends ApiLogic {
    */
   @CallSecurity(StreamApiCallers)
   public async noteArrival(a: ArrivalNote): Promise<void> {
-    const keys = await arrivalKeysOf(a.userId);
-    if (keys.length === 0) return;
-    for (const key of keys) {
-      const doc = await DocumentApi.read(`${STREAM_ARRIVALS_BRANCH}/${key}`);
-      if (doc && doc.getKind() === STREAM_ARRIVAL_KIND) return;
-    }
-    const at = Date.now();
-    // ⭐ The goal counts CHARACTERS (one per account), so only the first
-    // identity's document carries `streamAt` — every identity still finds
-    // the arrival by exact path, but the month's key range sees it once.
-    for (const [i, key] of keys.entries()) {
-      const data: Record<string, unknown> = a.door
-        ? { at, door: a.door, ...(i === 0 ? { streamAt: at } : {}) }
-        : { at };
-      await DocumentApi.saveStreamRecord(STREAM_ARRIVAL_KIND, key, data);
-    }
-    const text = await wordLine('ticker-welcome', { name: a.name, ...(a.door ? { stream: a.door } : {}) });
-    for (const host of onAirHosts()) {
-      if (text !== null) host.offerCrawlLine({ key: `arrival:${a.playerId}`, source: 'arrivals', text }, at);
-      if (MixinApi.isBroadcastRecorder(host)) host.countForBroadcast('players', 1);
-      // The Saxonberg brand's arrival alert (D9) — always a character, and
-      // only for an arrival by the stream's door: its words say so (W6).
-      if (a.door) {
-        host.raiseAlert({ kind: 'arrival', linked: true, rehearsal: false, vars: { name: a.name } });
-      }
-    }
-    if (a.door) {
-      // The goal moved (D8, D23 — only an arrival by the door counts): the
-      // cached months it falls in count one more, and each resident host
-      // with a program re-publishes so its overlay re-reads its metrics.
-      bumpGoalCounts(at);
-      for (const host of programHosts()) host.republishShow();
-    }
+    // ⚠ The store has no insert-if-absent, so one account's arrivals are
+    // told one at a time in this process (D61): two characters entering at
+    // once must not both find no filing and both be welcomed.
+    const key = a.userId ?? '';
+    const before = arrivalsTelling.get(key) ?? Promise.resolve();
+    const telling = before.then(() => tellArrival(a));
+    // Settled either way, then forgotten — the caller still sees the failure.
+    const forget = (): void => {
+      if (arrivalsTelling.get(key) === settled) arrivalsTelling.delete(key);
+    };
+    const settled: Promise<void> = telling.then(forget, forget);
+    arrivalsTelling.set(key, settled);
+    return telling;
   }
 
   /**
    * ⭐ See {@link StreamApi.goalMetrics} (broadcast D8): the month is the
    * show's own — the host's program calendar zone, else UTC — and the
    * count is a key range over `streamAt`, cached per zone and month and
-   * bumped by {@link noteArrival}. Nothing resets: last month's rows stay.
+   * dropped by {@link noteArrival} once its arrival is filed. Nothing resets: last month's rows stay.
    */
   @CallSecurity(StreamApiCallers)
   public async goalMetrics(playerId: string): Promise<StreamMetrics> {
@@ -540,7 +532,7 @@ export class StreamLogic extends ApiLogic {
       min: month.startMs,
       below: month.endMs,
     });
-    // A bump while this read ran dropped the entry: the next read recounts.
+    // An arrival filed while this read ran dropped the entry: the next read recounts.
     if (goalCounts.get(key) === entry) entry.value = docs.length;
     return { 'stream-arrivals-month': { value: docs.length, period: month.period } };
   }
@@ -553,10 +545,10 @@ export class StreamLogic extends ApiLogic {
    */
   @CallSecurity(StreamApiCallers)
   public async nextCrawlPass(playerId: string): Promise<StreamCrawlLine[]> {
-    listenForVerdicts();
+    this.listen();
     const host = residentHost(playerId);
     if (!host) return [];
-    const gather = await gatherCrawl();
+    const gather = await gatherCrawl(playerId);
     const now = Date.now();
     // ⚠ The follows line is worded ahead of the pass (the row is read
     // async; the pass is sync): a follow landing in between rides the next.
@@ -575,11 +567,11 @@ export class StreamLogic extends ApiLogic {
    */
   @CallSecurity(StreamApiCallers)
   public async tickerListing(playerId: string): Promise<TickerListing> {
-    listenForVerdicts();
+    this.listen();
     const windowMinutes = Math.round(tickerWindowMs() / 60_000);
     const host = residentHost(playerId);
     if (!host) return { windowMinutes, lines: [], own: [] };
-    const gather = await gatherCrawl();
+    const gather = await gatherCrawl(playerId);
     const waiting = host.crawlWaiting(Date.now());
     const lines: StreamCrawlLine[] = [...waiting.events, ...gather.standing.map((c) => ({ source: c.source, text: c.text }))];
     if (waiting.follows.length > 0) {
@@ -686,12 +678,12 @@ export class StreamLogic extends ApiLogic {
   public async noteTip(t: TipNote): Promise<void> {
     const host = residentHost(t.recipientPlayerId);
     if (!host || host.getStreamPhase() === 'offline') return;
-    const face = await CompactApi.publicFaceOf(t.tipperPlayerId);
-    if (!face) {
-      console.warn('StreamApi.noteTip: the tipper has no Compact character to name — no tip alert');
-      return;
-    }
-    host.raiseAlert({ kind: 'tip', linked: true, rehearsal: false, vars: { name: face.name } });
+    // ⭐ The character who tipped, as the room saw it — never the account's
+    // Compact character: an alt is never linked to its account on stream
+    // (owner, 2026-12-06; D62).
+    const name = t.tipperName.trim();
+    if (name.length === 0) return;
+    host.raiseAlert({ kind: 'tip', linked: true, rehearsal: false, vars: { name } });
   }
 
   /**
@@ -800,7 +792,46 @@ export class StreamLogic extends ApiLogic {
    */
   @CallSecurity(StreamApiCallers)
   public watchNumbers(playerId: string): void {
+    this.listen();
     watchNumbersOf(playerId);
+  }
+
+  /** Register the bus listeners once per singleton (see {@link chatSub}). */
+  private listen(): void {
+    this.chatSub ??= EventApi.on<RelayMessageEvent>(Events.RelayMessage, (m) => this.heardRelayLine(m));
+    this.reactionSub ??= EventApi.on<ReactionScopeDeltaPayload>(ReactionScopeDeltaEvent.KIND, (p) =>
+      this.heardReactions(p.acts),
+    );
+    this.verdictSub ??= EventApi.on<CourtVerdictEvent>(Events.CourtVerdict, (v) => this.heardVerdict(v.line));
+  }
+
+  /** A relayed line, counted for the chat rate and the chat signal. */
+  private heardRelayLine(m: RelayMessageEvent): void {
+    noteRelayLine(m);
+  }
+
+  /** In-game reactions, noted against every on-air streamer's reaction signal. */
+  private heardReactions(acts: ReactionScopeDeltaPayload['acts']): void {
+    noteReactions(acts);
+  }
+
+  /** ⭐ A verdict of the realm's court goes on every on-air host's crawl, as the court worded it (court D11, broadcast D9). */
+  private heardVerdict(line: string): void {
+    const now = Date.now();
+    for (const host of onAirHosts()) {
+      host.offerCrawlLine({ key: `verdict:${line}`, source: 'verdict', text: line }, now);
+      // The Saxonberg brand's verdict alert (D9): its words are the court's line.
+      host.raiseAlert({ kind: 'verdict', linked: true, rehearsal: false, vars: { name: line, line } });
+    }
+  }
+
+  /** @hook A hot reload destructs the singleton: its listeners go with it. */
+  public override onDestruct(): void {
+    for (const sub of [this.chatSub, this.reactionSub, this.verdictSub]) sub?.unsubscribe();
+    this.chatSub = null;
+    this.reactionSub = null;
+    this.verdictSub = null;
+    super.onDestruct();
   }
 
   /**
@@ -1683,7 +1714,6 @@ async function reresolveOverlayYoutube(playerId: string): Promise<void> {
 const numberPolls = new Map<string, ScheduleHandle>();
 /** Relay-line timestamps per streamer, the last five minutes (chat rate). */
 const chatLines = new Map<string, number[]>();
-let chatListening = false;
 const CHAT_WINDOW_MS = 5 * 60_000;
 
 function statsPollMs(): number {
@@ -1695,25 +1725,21 @@ function statsPollMs(): number {
   }
 }
 
-/** Count each relayed line against every streamer whose channel it is. */
-function listenForChat(): void {
-  if (chatListening) return;
-  chatListening = true;
-  EventApi.on<RelayMessageEvent>(Events.RelayMessage, (m) => {
-    const handle = m.channelHandle.trim().toLowerCase();
-    for (const playerId of numberPolls.keys()) {
-      const own = channelsOf(playerId)[m.service];
-      if (!own || own.trim().toLowerCase() !== handle) continue;
-      const now = Date.now();
-      const lines = (chatLines.get(playerId) ?? []).filter((t) => t > now - CHAT_WINDOW_MS);
-      lines.push(now);
-      chatLines.set(playerId, lines);
-      // ⭐ The chat signal (broadcast D5): the same line, against the
-      // broadcast's own running rate.
-      const reading = signalWatches.get(playerId)?.chat.note(now) ?? null;
-      if (reading) markSignal(playerId, reading);
-    }
-  });
+/** Count a relayed line against every streamer whose channel it is. */
+function noteRelayLine(m: RelayMessageEvent): void {
+  const handle = m.channelHandle.trim().toLowerCase();
+  for (const playerId of numberPolls.keys()) {
+    const own = channelsOf(playerId)[m.service];
+    if (!own || own.trim().toLowerCase() !== handle) continue;
+    const now = Date.now();
+    const lines = (chatLines.get(playerId) ?? []).filter((t) => t > now - CHAT_WINDOW_MS);
+    lines.push(now);
+    chatLines.set(playerId, lines);
+    // ⭐ The chat signal (broadcast D5): the same line, against the
+    // broadcast's own running rate.
+    const reading = signalWatches.get(playerId)?.chat.note(now) ?? null;
+    if (reading) markSignal(playerId, reading);
+  }
 }
 
 // ---- the broadcast's signals (broadcast D5) --------------------------------
@@ -1728,7 +1754,6 @@ const signalWatches = new Map<string, { chat: SignalWatch; reactions: SignalWatc
 const reactionCounts = new Map<string, Map<string, number>>();
 /** How many acts' counts are kept (oldest forgotten first). */
 const REACTION_ACTS_KEPT = 2_000;
-let reactionListening = false;
 
 /** A signal tuning setting, or its shipped default when unreadable. */
 function signalSetting(key: string, fallback: number): number {
@@ -1754,41 +1779,36 @@ function openSignalWatches(playerId: string): void {
     chat: new SignalWatch('chat', now, tuning),
     reactions: new SignalWatch('reactions', now, tuning),
   });
-  listenForReactions();
 }
 
 /**
  * Sum each act's rise since its last delta, by emote, and note it against
  * every on-air streamer's reaction watch, labelled by the emote.
  */
-function listenForReactions(): void {
-  if (reactionListening) return;
-  reactionListening = true;
-  EventApi.on<ReactionScopeDeltaPayload>(ReactionScopeDeltaEvent.KIND, ({ acts }) => {
-    const rises = new Map<string, number>();
-    for (const act of acts) {
-      const seen = reactionCounts.get(act.commandId) ?? new Map<string, number>();
-      for (const bucket of act.buckets) {
-        const rise = bucket.count - (seen.get(bucket.emote) ?? 0);
-        if (rise > 0) rises.set(bucket.emote, (rises.get(bucket.emote) ?? 0) + rise);
-        seen.set(bucket.emote, bucket.count);
-      }
-      reactionCounts.delete(act.commandId);
-      reactionCounts.set(act.commandId, seen);
+function noteReactions(acts: ReactionScopeDeltaPayload['acts']): void {
+  const rises = new Map<string, number>();
+  for (const act of acts) {
+    const seen = reactionCounts.get(act.commandId) ?? new Map<string, number>();
+    for (const bucket of act.buckets) {
+      const rise = bucket.count - (seen.get(bucket.emote) ?? 0);
+      if (rise > 0) rises.set(bucket.emote, (rises.get(bucket.emote) ?? 0) + rise);
+      seen.set(bucket.emote, bucket.count);
     }
-    while (reactionCounts.size > REACTION_ACTS_KEPT) {
-      const oldest = reactionCounts.keys().next().value;
-      if (oldest === undefined) break;
-      reactionCounts.delete(oldest);
-    }
-    if (rises.size === 0) return;
-    const now = Date.now();
-    for (const [playerId, watches] of signalWatches) {
-      let reading: SignalReading | null = null;
-      for (const [emote, rise] of rises) reading = watches.reactions.note(now, rise, emote) ?? reading;
-      if (reading) markSignal(playerId, reading);
-    }
-  });
+    reactionCounts.delete(act.commandId);
+    reactionCounts.set(act.commandId, seen);
+  }
+  while (reactionCounts.size > REACTION_ACTS_KEPT) {
+    const oldest = reactionCounts.keys().next().value;
+    if (oldest === undefined) break;
+    reactionCounts.delete(oldest);
+  }
+  if (rises.size === 0) return;
+  const now = Date.now();
+  for (const [playerId, watches] of signalWatches) {
+    let reading: SignalReading | null = null;
+    for (const [emote, rise] of rises) reading = watches.reactions.note(now, rise, emote) ?? reading;
+    if (reading) markSignal(playerId, reading);
+  }
 }
 
 /**
@@ -1797,20 +1817,18 @@ function listenForReactions(): void {
  * relay line or the reaction that raised it.
  */
 function markSignal(playerId: string, reading: SignalReading): void {
-  const avatar = residentHost(playerId);
-  if (!avatar || !MixinApi.isBroadcastRecorder(avatar)) return;
-  avatar.markMoment('signal', null, reading).catch((err: unknown) => {
+  const host = residentHost(playerId);
+  if (!host || !MixinApi.isBroadcastRecorder(host)) return;
+  host.markMoment('signal', null, reading).catch((err: unknown) => {
     console.warn(`StreamLogic: a ${reading.source} signal for ${playerId} was not filed — ${String(err)}`);
   });
 }
 
 /** Start a streamer's numbers poll if they are on air and none runs. */
 function watchNumbersOf(playerId: string): void {
-  const avatar = residentHost(playerId);
-  if (!avatar || !avatar.isOnAir()) return;
+  const host = residentHost(playerId);
+  if (!host || !host.isOnAir()) return;
   if (numberPolls.has(playerId)) return;
-  listenForChat();
-  listenForVerdicts();
   openSignalWatches(playerId);
   numberPolls.set(
     playerId,
@@ -1836,8 +1854,8 @@ function stopNumbersOf(playerId: string): void {
 }
 
 async function pushNumbers(playerId: string): Promise<void> {
-  const avatar = residentHost(playerId);
-  if (!avatar || !avatar.isOnAir()) {
+  const host = residentHost(playerId);
+  if (!host || !host.isOnAir()) {
     stopNumbersOf(playerId);
     return;
   }
@@ -1851,7 +1869,7 @@ async function pushNumbers(playerId: string): Promise<void> {
     (t): t is number => typeof t === 'number',
   );
   await pollTwitchFollows(playerId);
-  avatar.loadControls({
+  host.loadControls({
     viewers: { twitch: twitch?.viewers ?? null, youtube: youtube?.viewers ?? null },
     startedAt: starts.length > 0 ? Math.min(...starts) : null,
     chatRate: lines.length / (CHAT_WINDOW_MS / 60_000),
@@ -1984,8 +2002,17 @@ async function deliverSupport(
   handle: string,
   n: NormalizedSupport,
 ): Promise<void> {
+  const count = n.kind === 'gift' ? Math.max(1, n.count ?? 1) : n.kind === 'raid' ? n.count : undefined;
+  // ⭐ The tally counts the act before anything decides the alert (D61):
+  // an anonymous sub or gift is still a sub — only its alert is dropped.
+  const tallied = n.kind === 'follow' ? 'follows' : n.kind === 'sub' || n.kind === 'member' || n.kind === 'gift' ? 'subs' : null;
+  if (tallied !== null) {
+    for (const host of hosts) {
+      if (MixinApi.isBroadcastRecorder(host)) host.countForBroadcast(tallied, n.kind === 'gift' ? (count ?? 1) : 1);
+    }
+  }
   if (!n.supporterId || !n.supporterDisplay) {
-    console.warn(`StreamLogic: a ${service} ${n.kind} with no supporter to name was dropped`);
+    console.warn(`StreamLogic: a ${service} ${n.kind} with no supporter to name was counted, and its alert dropped`);
     return;
   }
   const face = n.kind === 'raid' ? null : await linkedFaceOf(service, n.supporterId);
@@ -2008,11 +2035,9 @@ async function deliverSupport(
     if (!shown) console.warn(`StreamLogic: a ${service} follow line was dropped — the host's filter refused the follower's name`);
     for (const host of hosts) {
       if (shown) host.offerCrawlFollow({ key: `${service}:${n.supporterId}`, name }, now);
-      if (MixinApi.isBroadcastRecorder(host)) host.countForBroadcast('follows', 1);
     }
     return;
   }
-  const count = n.kind === 'gift' ? Math.max(1, n.count ?? 1) : n.kind === 'raid' ? n.count : undefined;
   const draft: AlertDraft = {
     kind: n.kind,
     linked,
@@ -2026,12 +2051,7 @@ async function deliverSupport(
   };
   const burstKey = n.kind === 'gift' ? `gift:${service}:${n.supporterId}` : null;
   if (!admitted) console.warn(`StreamLogic: a ${n.kind} alert was dropped — the host's filter refused the supporter's name`);
-  for (const host of hosts) {
-    if (MixinApi.isBroadcastRecorder(host) && (n.kind === 'sub' || n.kind === 'member' || n.kind === 'gift')) {
-      host.countForBroadcast('subs', n.kind === 'gift' ? (count ?? 1) : 1);
-    }
-    if (admitted) host.raiseAlert(draft, burstKey);
-  }
+  if (admitted) for (const host of hosts) host.raiseAlert(draft, burstKey);
 }
 
 /**
@@ -2092,13 +2112,9 @@ async function pollTwitchFollows(playerId: string): Promise<void> {
   const seen = followerReads.get(playerId);
   followerReads.set(playerId, new Set([...(seen ?? []), ...read.map((f) => f.id)]));
   if (!seen) return;
-  // Newest first from Twitch; told oldest first — through the one intake
-  // the readers use (D42): this poll runs under a `ScheduleApi` root, where
-  // the logic's own frame is absent and the filter's gate refuses a direct ask.
-  const { StreamApi } = await import('../../../api/stream');
-  for (const f of read.filter((x) => !seen.has(x.id)).reverse()) {
-    await StreamApi.dispatchSupport('twitch', { channelKey: key, kind: 'follow', supporterId: f.id, supporterDisplay: f.name });
-  }
+  // Newest first from Twitch; told oldest first — by the reader, through
+  // the one intake every platform event takes (D42, D61).
+  await TwitchRelayReader.get().tellFollows(key, read.filter((x) => !seen.has(x.id)).reverse());
 }
 
 // ---- the crawl and the first-ever arrival (broadcast D6, D7) ---------------
@@ -2164,8 +2180,7 @@ async function wordFollows(names: string[], place: string | null): Promise<strin
  */
 function rodneyOf(body: Stuff | null | undefined): (Stuff & BroadcastHost) | null {
   if (!body || !MixinApi.isAetherHost(body)) return null;
-  for (const app of body.getHostedApps()) if (MixinApi.isBroadcastHost(app)) return app;
-  return null;
+  return body.getHostedApp((a) => MixinApi.isBroadcastHost(a));
 }
 
 /** A streamer's Rodney, their body resident, or null. */
@@ -2197,17 +2212,56 @@ interface GoalCount {
 const goalCounts = new Map<string, GoalCount>();
 
 /**
- * A new arrival by the door at `at`: every cached month it falls in counts
- * one more; one still being read is dropped (the next read recounts, so the
- * arrival is never counted twice); months already over are forgotten.
+ * ⭐ The first-ever arrival, told (see {@link StreamLogic.noteArrival},
+ * broadcast D7): run inside the logic's own frame, one account at a time.
  */
-function bumpGoalCounts(at: number): void {
-  for (const [key, entry] of goalCounts) {
-    if (entry.endMs <= at || entry.value === null) {
-      if (entry.endMs <= at || at >= entry.startMs) goalCounts.delete(key);
-    } else if (at >= entry.startMs) {
-      entry.value += 1;
+async function tellArrival(a: ArrivalNote): Promise<void> {
+  const keys = await arrivalKeysOf(a.userId);
+
+  if (keys.length === 0) return;
+  for (const key of keys) {
+    const doc = await DocumentApi.read(`${STREAM_ARRIVALS_BRANCH}/${key}`);
+    if (doc && doc.getKind() === STREAM_ARRIVAL_KIND) return;
+  }
+  const at = Date.now();
+  // ⭐ The goal counts CHARACTERS (one per account), so only the first
+  // identity's document carries `streamAt` — every identity still finds
+  // the arrival by exact path, but the month's key range sees it once.
+  for (const [i, key] of keys.entries()) {
+    const data: Record<string, unknown> = a.door
+      ? { at, door: a.door, ...(i === 0 ? { streamAt: at } : {}) }
+      : { at };
+    await DocumentApi.saveStreamRecord(STREAM_ARRIVAL_KIND, key, data);
+  }
+  // ⭐ The goal moved (D8, D23 — only an arrival by the door counts): the
+  // cached months it falls in are DROPPED, right after the write and
+  // before anything else awaits, so the next read recounts — a bump could
+  // land on a count a read took after the write and count it twice (D61).
+  if (a.door) dropGoalCounts(at);
+  const text = await wordLine('ticker-welcome', { name: a.name, ...(a.door ? { stream: a.door } : {}) });
+  for (const host of onAirHosts()) {
+    if (text !== null) host.offerCrawlLine({ key: `arrival:${a.playerId}`, source: 'arrivals', text }, at);
+    if (MixinApi.isBroadcastRecorder(host)) host.countForBroadcast('players', 1);
+    // The Saxonberg brand's arrival alert (D9) — always a character, and
+    // only for an arrival by the stream's door: its words say so (W6).
+    if (a.door) {
+      host.raiseAlert({ kind: 'arrival', linked: true, rehearsal: false, vars: { name: a.name } });
     }
+  }
+  if (a.door) {
+    // Each resident host with a program re-publishes, so its overlay
+    // re-reads its metrics.
+    for (const host of programHosts()) host.republishShow();
+  }
+}
+
+/** Each account's arrival being told now — the in-process order (D61). */
+const arrivalsTelling = new Map<string, Promise<void>>();
+
+/** Drop every cached goal count `at` falls in (and any expired) — the next read recounts. */
+function dropGoalCounts(at: number): void {
+  for (const [key, entry] of goalCounts) {
+    if (entry.endMs <= at || at >= entry.startMs) goalCounts.delete(key);
   }
 }
 
@@ -2245,21 +2299,6 @@ async function readAlertPreset(kind: string): Promise<AlertPreset | null> {
   return AlertPreset.fromData(key, doc.getData());
 }
 
-let verdictListening = false;
-
-/** ⭐ A verdict of the realm's court goes on every on-air host's crawl, as the court worded it (court D11, broadcast D9). */
-function listenForVerdicts(): void {
-  if (verdictListening) return;
-  EventApi.on<CourtVerdictEvent>(Events.CourtVerdict, ({ line }) => {
-    const now = Date.now();
-    for (const host of onAirHosts()) {
-      host.offerCrawlLine({ key: `verdict:${line}`, source: 'verdict', text: line }, now);
-      // The Saxonberg brand's verdict alert (D9): its words are the court's line.
-      host.raiseAlert({ kind: 'verdict', linked: true, rehearsal: false, vars: { name: line, line } });
-    }
-  });
-  verdictListening = true;
-}
 
 /** The arrival place, as the crawl names it and reads it. */
 interface ArrivalPlace {
@@ -2297,7 +2336,7 @@ async function arrivalPlace(): Promise<ArrivalPlace | null> {
 }
 
 /** The standing lines true now, the door, and the arrival place's name (for the follows). */
-async function gatherCrawl(): Promise<{ standing: CrawlCandidate[]; door: string | null; place: string | null }> {
+async function gatherCrawl(playerId: string): Promise<{ standing: CrawlCandidate[]; door: string | null; place: string | null }> {
   const standing: CrawlCandidate[] = [];
   const place = await arrivalPlace();
   if (place) {
@@ -2328,8 +2367,11 @@ async function gatherCrawl(): Promise<{ standing: CrawlCandidate[]; door: string
       }
     }
   }
-  for (const poll of await VoteApi.list()) {
-    if (poll.state !== 'open') continue;
+  // ⭐ G5 (D61): only the votes THIS host's overlay shows — its own polls,
+  // and the juries when it holds the court — never every host's.
+  const onAir = new Set((await VoteApi.onAir(playerId)).map((p) => p.poll));
+  for (const poll of onAir.size > 0 ? await VoteApi.list() : []) {
+    if (poll.state !== 'open' || !onAir.has(poll.poll)) continue;
     if (poll.jury && poll.case !== null) {
       const text = await wordLine('ticker-court', { case: poll.case, poll: poll.poll });
       if (text !== null) standing.push({ key: `court:${poll.poll}`, source: 'court', text });

@@ -30,6 +30,9 @@ import { SecurityError } from '../../security/errors';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { makeStuff, stampIdentityPathForTest } from '../../security/__tests__/test-setup';
 import { ExecutionContextApi } from '../../../api/execution-context';
+import { StreamLogic } from '../../../platform/idea/api/StreamLogic';
+import RodneyMarkController from '../../../platform/idea/cmd/stream/RodneyMarkController';
+import RodneyCutController from '../../../platform/idea/cmd/stream/RodneyCutController';
 import { findDocuments } from '../../document/__tests__/document-query';
 
 let playerId = 'p-test';
@@ -59,6 +62,17 @@ function stored(): Record<string, unknown> | undefined {
 }
 
 /** Let the queued writes land. */
+/**
+ * The gated writers' real callers (broadcast D61): `rodney mark`, `rodney
+ * cut`, and the stream's logic (a signal, a count) — never nobody.
+ */
+const LOGIC = Object.create(StreamLogic.prototype) as object;
+const MARK_VERB = Object.create(RodneyMarkController.prototype) as object;
+const CUT_VERB = Object.create(RodneyCutController.prototype) as object;
+function as<T>(caller: object, fn: () => T): T {
+  return ExecutionContextApi.runRoot(caller, 'test', fn, { acting: { system: 'test' } });
+}
+
 /** A fresh person running a fresh Rodney — the same player, as after a restart. */
 function freshRodney(): RodneyApp {
   const person = makeStuff(() => new TestPerson());
@@ -74,7 +88,7 @@ function freshRodney(): RodneyApp {
  * the read gate opens to them alone (broadcast D59).
  */
 function asStreamer<T>(app: RodneyApp, fn: () => Promise<T>): Promise<T> {
-  return ExecutionContextApi.runRoot(null, 'test', fn, { acting: { actor: app.getHost() } });
+  return ExecutionContextApi.runRoot(MARK_VERB, 'test', fn, { acting: { actor: app.getHost() } });
 }
 
 async function settle(): Promise<void> {
@@ -141,7 +155,7 @@ describe('BroadcastRecordMixin', () => {
     expect(() => StreamApi.fileBroadcastLog('p-test', data)).toThrow(SecurityError);
     playerId = 'not a key!';
     s.startStream(null);
-    const answer = s.markMoment('mark', null);
+    const answer = as(MARK_VERB, () => s.markMoment('mark', null));
     await expect(answer).rejects.toThrow(/not a broadcast-log key/);
     expect(store.size).toBe(0);
   });
@@ -155,7 +169,8 @@ describe('BroadcastRecordMixin', () => {
     s.goStandby(BATHROOM, null);
     expect(s.goLive()).toEqual({ ok: true, chapter: null });
     await settle();
-    const log = await s.getBroadcastLog();
+    const answer0 = await s.readBroadcastLog(true);
+    const log = answer0.ok ? answer0.log : null;
     expect(log?.getEntries().map((e) => e.label)).toEqual(['Starting Soon', 'the week']);
   });
 
@@ -181,7 +196,7 @@ describe('BroadcastRecordMixin', () => {
   });
 
   it('refuses a mark off air', async () => {
-    expect(await s.markMoment('mark', null)).toEqual({ ok: false, reason: 'not-on-air' });
+    expect(await as(MARK_VERB, () => s.markMoment('mark', null))).toEqual({ ok: false, reason: 'not-on-air' });
   });
 
   it('marks on both clocks while OBS records, the window around the press', async () => {
@@ -190,7 +205,7 @@ describe('BroadcastRecordMixin', () => {
     at(4_340_000);
     s.noteObs({ recording: true, recordMs: 4_540_000, streaming: true, streamMs: 4_340_000 });
     at(4_360_000);
-    const answer = await s.markMoment('mark', null);
+    const answer = await as(MARK_VERB, () => s.markMoment('mark', null));
     expect(answer).toEqual({
       ok: true,
       facts: {
@@ -198,7 +213,7 @@ describe('BroadcastRecordMixin', () => {
         label: null, topic: 'the glass trade', obs: 'recording',
       },
     });
-    const cut = await s.markMoment('cut', '  the bad bit ');
+    const cut = await as(CUT_VERB, () => s.markMoment('cut', '  the bad bit '));
     expect(cut.ok && cut.facts?.label).toBe('the bad bit');
     const log = BroadcastLog.fromData(stored()!.data as Record<string, unknown>);
     expect(log.getEntries().map((e) => e.kind)).toEqual(['chapter', 'mark', 'cut']);
@@ -207,25 +222,25 @@ describe('BroadcastRecordMixin', () => {
   it('tells OBS-not-recording from Rodney-not-connected, and a stale report is no report', async () => {
     s.startStream(null);
     at(60_000);
-    let answer = await s.markMoment('mark', null);
+    let answer = await as(MARK_VERB, () => s.markMoment('mark', null));
     expect(answer.ok && answer.facts?.obs).toBe('not-connected');
     s.noteObs({ recording: false, recordMs: null, streaming: true, streamMs: 60_000 });
-    answer = await s.markMoment('mark', null);
+    answer = await as(MARK_VERB, () => s.markMoment('mark', null));
     expect(answer.ok && answer.facts).toMatchObject({ obs: 'not-recording', rec: null });
     at(91_000);
-    answer = await s.markMoment('mark', null);
+    answer = await as(MARK_VERB, () => s.markMoment('mark', null));
     expect(answer.ok && answer.facts?.obs).toBe('not-connected');
   });
 
   it('skips a signal inside the gap of a mark, and keeps one outside it', async () => {
     s.startStream(null);
     at(600_000);
-    await s.markMoment('mark', 'a moment');
+    await as(MARK_VERB, () => s.markMoment('mark', 'a moment'));
     const reading = { source: 'chat' as const, count: 9, ratio: 3, top: null };
     at(660_000);
-    expect(await s.markMoment('signal', null, reading)).toEqual({ ok: true, facts: null });
+    expect(await as(LOGIC, () => s.markMoment('signal', null, reading))).toEqual({ ok: true, facts: null });
     at(900_000);
-    const kept = await s.markMoment('signal', null, reading);
+    const kept = await as(LOGIC, () => s.markMoment('signal', null, reading));
     expect(kept.ok && kept.facts?.kind).toBe('signal');
   });
 
@@ -235,17 +250,25 @@ describe('BroadcastRecordMixin', () => {
     at(120_000);
     s.goOffline();
     await settle();
-    expect(await s.markMoment('mark', null)).toEqual({ ok: false, reason: 'not-on-air' });
+    expect(await as(MARK_VERB, () => s.markMoment('mark', null))).toEqual({ ok: false, reason: 'not-on-air' });
     const fresh = freshRodney();
     // ⭐ Nobody but the streamer reads it (D59): no one acting is refused.
-    await expect(fresh.getBroadcastLog()).rejects.toThrow(/document-read-denied/);
-    const read = await asStreamer(fresh, () => fresh.getBroadcastLog());
+    await expect(fresh.readBroadcastLog(true)).rejects.toThrow(/document-read-denied/);
+    const answer = await asStreamer(fresh, () => fresh.readBroadcastLog(true));
+    const read = answer.ok ? answer.log : null;
     expect(read?.isOpen()).toBe(false);
     expect(read?.getEndedAt()).toBe(T0 + 120_000);
     at(500_000);
     fresh.startStream(null);
     await settle();
-    expect((await asStreamer(fresh, () => fresh.getBroadcastLog()))?.getStartedAt()).toBe(T0 + 500_000);
+    expect(await asStreamer(fresh, async () => { const a = await fresh.readBroadcastLog(true); return a.ok ? a.log.getStartedAt() : null; })).toBe(T0 + 500_000);
+  });
+
+  it('⛔ only `rodney mark`/`cut` and the stream\'s logic write the log; only the logic counts (D61)', () => {
+    expect(() => s.markMoment('mark', null)).toThrow(SecurityError);
+    expect(() => as(Object.create(RodneyApp.prototype) as object, () => s.markMoment('mark', null))).toThrow(SecurityError);
+    expect(() => s.countForBroadcast('subs', 1)).toThrow(SecurityError);
+    expect(() => as(MARK_VERB, () => s.countForBroadcast('subs', 1))).toThrow(SecurityError);
   });
 
   it('reads the open log back after a restart and keeps marking into it', async () => {
@@ -264,14 +287,14 @@ describe('BroadcastRecordMixin', () => {
     s.startStream(null);
     at(10_000);
     s.noteObs({ recording: true, recordMs: 0, streaming: true, streamMs: 50_000 });
-    const answer = await s.markMoment('mark', null);
+    const answer = await as(MARK_VERB, () => s.markMoment('mark', null));
     expect(answer.ok && answer.facts?.at).toBe('0:00:50');
   });
 
   it('⭐ the opening chapter takes its recording time from the first report (D39); a mark keeps what it was told', async () => {
     s.startStream(null);
     at(2_000);
-    const bare = await s.markMoment('mark', null);
+    const bare = await as(MARK_VERB, () => s.markMoment('mark', null));
     expect(bare.ok && bare.facts?.rec).toBeNull();
     at(5_000);
     // The recording started 3:25 before the report: 3:20 before the log opened.
@@ -294,7 +317,7 @@ describe('BroadcastRecordMixin', () => {
   it('counts this broadcast in the show', () => {
     expect(s.show().tally).toBeUndefined();
     s.startStream(null);
-    s.countForBroadcast('follows', 3);
+    as(LOGIC, () => s.countForBroadcast('follows', 3));
     expect(s.show().tally).toEqual({ players: 0, follows: 3, subs: 0 });
   });
 
