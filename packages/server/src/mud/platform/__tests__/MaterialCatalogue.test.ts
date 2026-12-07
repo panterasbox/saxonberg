@@ -121,4 +121,22 @@ describe("the doors (load-on-use W0)", () => {
     expect(StuffApi.ensureConstituent).toHaveBeenCalledWith("/stuff/idea/material/cold");
   });
 
+  it("ensureCitedIn follows a paint makeup's binder and thinner, not only its pigments (soak lane, 2026-12-06)", async () => {
+    // ⚠ Without the keys, a restored coat's binder read cold and its color
+    // fell back to undyed.
+    const catalogue = makeStuff(() => new MaterialCatalogue());
+    vi.spyOn(StuffApi, "ensureConstituent").mockResolvedValue(undefined);
+    await catalogue.ensureCitedIn({
+      paint: {
+        binder: "/stuff/idea/material/linseed-oil",
+        pigments: [{ material: "/stuff/idea/material/ochre", share: 1 }],
+        solidsFraction: 0.6,
+        thinner: "/stuff/idea/material/turpentine",
+      },
+    });
+    for (const p of ["linseed-oil", "ochre", "turpentine"]) {
+      expect(StuffApi.ensureConstituent).toHaveBeenCalledWith(`/stuff/idea/material/${p}`);
+    }
+  });
+
 });
