@@ -759,6 +759,15 @@ After each: `pnpm -C packages/server build` (type errors are the import census),
 
 ### W6 — code-mirrored rows: controllers and views
 
+> **In progress (2026-12-06).** Master (privacy-holes !792) merged first (`3be770a83d`, see the ledger). Done:
+> `stream` `25c245d4d7` · `banking` `2d09955e42` · `author` `e4b77f411b` · `shell` `5d568e3ea9` (incl. privacy-holes'
+> `PrivacyController`, a one-controller verb, left at the category). Arm C 9 → **5**; views 399 and controller refs
+> 704 unchanged. Tests follow their verb folder by name prefix (the W5 mover plus that rule). Surprise: two tests
+> composed the category prefix (`const C = '/platform/idea/cmd/shell/'`) and needed the verb folder; the
+> `test-content` allowlist names a moved test's file path. The batch's test:near (1243 files) found two more W5 leftovers
+> (trade-drilling's and trade-potash's tests read a platform reading at its flat path), fixed; `NavigationSources`
+> failed once under load and passes alone. Left: `system`, `inventory`, `social`.
+
 *D4 (views and controllers).* One category per commit: `stream` first (smallest, no remainder), then
 `banking`, `author`, `shell`, `system`, `inventory`, `social`. Per category: move controller rows, `.ts`,
 bases and tests; rewrite each view's `controller:`; for `inventory` and `social` also move the views and

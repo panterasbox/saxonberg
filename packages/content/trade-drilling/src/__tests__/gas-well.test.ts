@@ -51,7 +51,7 @@ beforeEach(() => {
 
 describe('⚠⚠ `head` is not `pressure`, and the distinction is real', () => {
   const head = data(`${PACK}content/trade/drilling/idea/reading/head.yaml`);
-  const pressure = data(`${PLATFORM}idea/reading/pressure.yaml`);
+  const pressure = data(`${PLATFORM}idea/reading/here/pressure.yaml`);
 
   it('two different channel tokens, because they are two different quantities', () => {
     expect(head.channel).toBe('head');
