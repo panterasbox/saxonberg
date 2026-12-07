@@ -776,6 +776,29 @@ export function AssembledMixin<TBase extends MixinConstructor>(Base: TBase) {
       this.joints = joints.map((j) => ({ ...j, members: [...j.members] }));
     }
 
+    /**
+     * The restore door for the parts an assembly CARRIES (runtime state),
+     * the sibling of {@link setJoints}: each line's material, and a form that
+     * names a fabric, loads with it. Then a restored assembly's parts read
+     * their material synchronously: the look, the blow a part answers, its
+     * warp clock, a repair, a salvage.
+     *
+     * ⚠ Before 2026-12-06 there was no such door (soak lane census). After a
+     * restart a part's material was cold unless something else had loaded
+     * it, and those reads fell back silently: no "oak" on the look, the
+     * whole item's material answering a blow, green wood that never warped.
+     */
+    async setParts(value: PartLine[]): Promise<void> {
+      const parts = Array.isArray(value) ? value : [];
+      await MaterialApi.materials().ensureCitedIn(parts);
+      for (const l of parts) {
+        if (typeof l.form === 'string' && l.form.startsWith('/') && !MaterialApi.fabrics().has(l.form)) {
+          await MaterialApi.fabrics().ensure(l.form);
+        }
+      }
+      this.parts = parts.map((l) => ({ ...l }));
+    }
+
 
     getBill(): Bill | null {
       if (!this.bill) return null;
