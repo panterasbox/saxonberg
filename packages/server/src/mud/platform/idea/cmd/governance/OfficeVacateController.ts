@@ -8,7 +8,6 @@
 import type { CommandContext } from '../../../../api/command';
 import { Mml } from '../../../../api/mml';
 import { CompactApi } from '../../../../api/compact';
-import { Office } from '../../../../lib/governance/Office';
 import { OfficeControllerBase, type OfficeModel } from './OfficeControllerBase';
 
 export default class OfficeVacateController extends OfficeControllerBase {
@@ -18,7 +17,7 @@ export default class OfficeVacateController extends OfficeControllerBase {
     const result = await CompactApi.vacateOffice(office.getKey());
     if (!result.ok) return this.refuse(context, result);
     // Only an appointed seat gets here: the Compact refuses an elected one.
-    const duties = Office.byKey(office.getAppointedBy() ?? '')?.getDisplayName();
+    const duties = (await CompactApi.office(office.getAppointedBy() ?? ''))?.getDisplayName();
     this.send(
       context,
       Mml.compose`\nThe ${office.getDisplayName()}'s seat is vacant; its duties return to the ${duties ?? ''}.\n`,

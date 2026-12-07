@@ -1,7 +1,7 @@
 /**
  * OfficeHolder — the sparse seat-persistence Document. One row exists
  * **only for a seated office**; the apparatus itself is the authored
- * `OFFICE_APPARATUS` constant, not a persisted definition.
+ * `office` rows (`/compact/offices/<key>`), read by `OfficeCatalogue`.
  *
  * The sparse contract: **absence of a row = the seat is vacant** (the
  * Prime Minister's alone is held by rule until an election certifies a
@@ -29,7 +29,7 @@ export class OfficeHolder extends Document {
   };
 
   /**
-   * The join key to `OFFICE_APPARATUS` (e.g. `'prime-minister'`).
+   * The join key to an `office` row's leaf (e.g. `'prime-minister'`).
    * Unique at the collection level — at most one handoff row per office.
    */
   officeKey: string = '';

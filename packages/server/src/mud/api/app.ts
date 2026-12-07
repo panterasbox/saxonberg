@@ -173,7 +173,7 @@ export class AppApi {
    * Who sets `key`, in words a refusal can show: *"the Minister of
    * Finance's — `treasury set`"*, *"the Prime Minister's — `config`"*.
    */
-  static whoSets(key: string): string {
+  static whoSets(key: string): Promise<string> {
     return logic().whoSets(key);
   }
 }

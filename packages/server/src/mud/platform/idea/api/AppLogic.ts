@@ -13,7 +13,6 @@ import {
   SettingTierVerbs,
   type SettingTier,
 } from '../../../lib/config/AppSettings';
-import { Office } from '../../../lib/governance/Office';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { SettingWrite } from '../../../api/app';
@@ -85,10 +84,11 @@ export class AppLogic extends ApiLogic {
 
   /** See {@link AppApi.whoSets}. */
   @CallSecurity(AppApiCallers)
-  public whoSets(key: string): string {
+  public async whoSets(key: string): Promise<string> {
     const tier = tierIndex().get(key) ?? 'B';
     if (tier === 'B') return "the Prime Minister's — `config`";
-    const office = Office.byKey(tier.slice(2));
+    const { CompactApi } = await import('../../../api/compact');
+    const office = await CompactApi.office(tier.slice(2));
     return `the ${office?.getDisplayName() ?? tier.slice(2)}'s — \`${SettingTierVerbs[tier]}\``;
   }
 
@@ -131,7 +131,8 @@ export class AppLogic extends ApiLogic {
         ? [PRIME_MINISTER, GOVERNOR]
         : [PRIME_MINISTER];
     if (!setters.includes(seat)) {
-      const office = Office.byKey(tier.startsWith('C:') ? tier.slice(2) : PRIME_MINISTER);
+      const { CompactApi } = await import('../../../api/compact');
+      const office = await CompactApi.office(tier.startsWith('C:') ? tier.slice(2) : PRIME_MINISTER);
       const who =
         tier === 'B'
           ? "the Prime Minister's — `config`"

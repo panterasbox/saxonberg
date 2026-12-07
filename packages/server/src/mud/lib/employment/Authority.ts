@@ -79,7 +79,7 @@ export interface EntityPrincipalRef {
 /** A Compact office, by key — carries the vacancy rule (`CompactApi.holdsOffice`). */
 export interface OfficePrincipalRef {
   kind: 'office';
-  /** The `OFFICE_APPARATUS` key (e.g. `prime-minister`). */
+  /** An office's key — its row at `/compact/offices/<key>` (e.g. `prime-minister`). */
   office: string;
 }
 

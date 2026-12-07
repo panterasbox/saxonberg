@@ -55,7 +55,7 @@ import type { BoundaryRole } from '../../lib/security/BoundaryRole';
 /**
  * The one office that carries code trust. Named here rather than
  * imported from the governance vocabulary so this module keeps its
- * existing import surface; the key is asserted against `Office.byKey`
+ * existing import surface; the key is asserted against the office rows (`CompactApi.office`)
  * by the test beside it, so a rename cannot leave this pointing at
  * nothing.
  */

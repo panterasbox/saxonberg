@@ -9,18 +9,19 @@
 import type { CommandContext } from '../../../../api/command';
 import { Mml } from '../../../../api/mml';
 import { CompactApi } from '../../../../api/compact';
-import { Office } from '../../../../lib/governance/Office';
 import { OfficeControllerBase, type OfficeModel } from './OfficeControllerBase';
 
 export default class OfficeListController extends OfficeControllerBase {
   async execute(_model: OfficeModel, context: CommandContext): Promise<void> {
     const roster = await CompactApi.officeRoster();
+    // A vacant seat's duties name the office carrying them, by its own name.
+    const dutiesName = new Map(roster.map((r) => [r.key, r.displayName]));
     const lines = ['Government offices:'];
     for (const row of roster) {
       const holder = row.holderPlayerId
         ? await this.presentHolder(row.holderPlayerId)
         : row.dutiesWith
-          ? `vacant · duties with the ${Office.byKey(row.dutiesWith)?.getDisplayName() ?? row.dutiesWith}`
+          ? `vacant · duties with the ${dutiesName.get(row.dutiesWith) ?? row.dutiesWith}`
           : 'vacant';
       lines.push(`  ${row.displayName} [${row.branch}/${row.origin}] — ${holder}`);
     }

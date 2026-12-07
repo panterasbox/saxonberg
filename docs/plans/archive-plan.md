@@ -667,6 +667,23 @@ the rest *"yes to all"*)
   11 share one stop, step 14 runs before step 13 (the wipe empties accounts and seats), step 12 asks the pool through
   `court decide`, and step 11's staged loss is the archive's own drill rows, read back with `archive log`.
 
+- **D50 — Offices are rows that cite law** (owner, 2026-12-06, in review: *"offices as law rows"*; then, of two shapes,
+  *"Office rows that cite law"* — not a typed clause in the Offices Act, because the law pack is unmerged in !789).
+  Creating an office is a legislative act, so a code table (`OFFICE_APPARATUS`) put the pen in the wrong hand: only
+  kernel code could create a seat. Each office is now an `office` document at `/compact/offices/<key>` (shipped from
+  the platform pack's `content/compact/offices/`), with `name`, `branch`, `origin`, `appointedBy` (absent = elected)
+  and `createdBy`, the citation of the provision that creates or schedules it. `OfficeCatalogue` (a
+  `DocumentCatalogue`) parses, loads a seat on first ask and reads the whole kind once for the roster;
+  `CompactApi.office` / `offices` are the readers; `OFFICE_APPARATUS`, `Office.byKey` and `Office.from` are deleted.
+  The roster's order is derived (elected first, the PM leading, then by key) instead of the old list's. Two rows cite
+  the Schedule as a whole (the Guild Master and the Show Owner, which the Act says leave the list) and the Archivist
+  cites constitution VI.5 until the Archive statute is written. `test-bootstrap` seeds the catalogue from the shipped
+  rows, so no suite can drift from content.
+- **D51 — A directory named for any in-tree kind holds documents, wherever it sits** (unless its parent is `idea`).
+  The installer's template walk (`PackLogic.walkFiles`) and three lints (`pack-roots.isTemplateRelPath`,
+  `check-untitled-paths`, `check-template-census`) hard-coded `cmd`; they now read the in-tree names from the kinds'
+  declarations (`cmd`, `ops`, `offices`). D44 was the first half of this.
+
 
 **Words**
 

@@ -13,7 +13,6 @@ import { PersistApi } from '../../../api/persist';
 import { AppApi } from '../../../api/app';
 import { CompactApi } from '../../../api/compact';
 import { EmploymentApi } from '../../../api/employment';
-import { Office } from '../../../lib/governance/Office';
 import type { Position } from '../../../lib/employment/Position';
 import { EXITED_STATUSES } from '../../../lib/employment/Employment';
 import { ParcelApi } from '../../../api/parcel';
@@ -337,7 +336,7 @@ async function grantsOf(actor: Stuff): Promise<ModerationGrant[]> {
     if (!(await EmploymentApi.holdsAuthority(actor, authority))) continue;
     // ⭐ An ex officio chair is called what its OFFICE is called (D5
     // ruling: the log reads *the High Constable*), not by a position noun.
-    const office = authority?.kind === 'office' ? Office.byKey(authority.office) : null;
+    const office = authority?.kind === 'office' ? await CompactApi.office(authority.office) : null;
     for (const position of chairs) {
       push(path, position, office ? `the ${office.getDisplayName()}` : seatLabelOf(position));
     }

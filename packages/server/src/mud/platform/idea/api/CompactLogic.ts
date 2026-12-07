@@ -22,7 +22,8 @@ import { Refusal } from "../../../lib/errors";
 import { ConvictionApi } from "../../../api/conviction";
 import { PersistableApi } from "../../../api/persistable";
 import { Mixins } from "../../../lib/mixin";
-import { Office, OFFICE_APPARATUS } from "../../../lib/governance/Office";
+import type { Office } from "../../../lib/governance/Office";
+import OfficeCatalogue from "../OfficeCatalogue";
 import type {
   OfficeHolderResult,
   OfficeRosterRow,
@@ -141,6 +142,11 @@ function identityPathOf(playerId: string): string {
   return `${TemplatePathPrefixes.avatar}${playerId}`;
 }
 
+/** The office rows' catalogue (archive D50: offices are rows that cite law). */
+function offices(): OfficeCatalogue {
+  return StuffApi.singletonSync("/platform/idea/OfficeCatalogue", () => new OfficeCatalogue());
+}
+
 /**
  * ⭐ The lock (D4): why the account's Compact character may not change now,
  * or `null` when it may. Seated in an APPOINTED office (the Prime
@@ -155,7 +161,7 @@ async function compactLockOf(playerId: string): Promise<Refusal | null> {
   const name = await characterName(playerId);
   const reg = lookupOfficeRegistry();
   if (reg) {
-    for (const office of OFFICE_APPARATUS) {
+    for (const office of await offices().ordered()) {
       if (office.isElected()) continue;
       const held = await reg.holderOf(office.getKey());
       if (held.kind === "seated" && held.holderPlayerId === playerId) {
@@ -271,14 +277,14 @@ async function seatImpl(
 }
 
 /** The refusal for an office key that names no office. */
-function noSuchOffice(officeKey: string): OfficeRefusal {
+async function noSuchOffice(officeKey: string): Promise<OfficeRefusal> {
   return {
     ok: false,
     reason: "no-such-name",
     facts: {
       what: officeKey,
       noun: "office",
-      offered: OFFICE_APPARATUS.map((o) => o.getDisplayName()).join(", "),
+      offered: (await offices().ordered()).map((o) => o.getDisplayName()).join(", "),
     },
   };
 }
@@ -300,7 +306,7 @@ async function appointerRefusal(
   if (appointedBy === null) {
     return { ok: false, reason: "office-elected", facts: { office: office.getDisplayName() } };
   }
-  const appointer = Office.byKey(appointedBy);
+  const appointer = await offices().byKey(appointedBy);
   const actor = ExecutionContextApi.getActor();
   const actorId = actor instanceof Stuff ? playerIdOfQuick(actor) : null;
   if (actorId === null || !(await reg.holdsOffice(actorId, appointedBy))) {
@@ -324,7 +330,7 @@ async function assignOfficeImpl(
   officeKey: string
 ): Promise<OfficeAssignResult> {
   const reg = lookupOfficeRegistry();
-  const office = Office.byKey(officeKey);
+  const office = await offices().byKey(officeKey);
   if (!reg || !office) return noSuchOffice(officeKey);
   const refused = await appointerRefusal(reg, office);
   if (refused) return refused;
@@ -340,7 +346,7 @@ async function assignOfficeImpl(
   const result = await seatImpl(reg, id, officeKey);
   if (result.ok && result.changed) {
     await announce(office, id, "office-ticker-appointed", {
-      appointer: Office.byKey(office.getAppointedBy() ?? "")?.getDisplayName() ?? "",
+      appointer: (await offices().byKey(office.getAppointedBy() ?? ""))?.getDisplayName() ?? "",
       name: await characterName(id),
       office: office.getDisplayName(),
     });
@@ -378,7 +384,7 @@ async function announce(
  */
 async function vacateOfficeImpl(officeKey: string): Promise<OfficeVacateResult> {
   const reg = lookupOfficeRegistry();
-  const office = Office.byKey(officeKey);
+  const office = await offices().byKey(officeKey);
   if (!reg || !office) return noSuchOffice(officeKey);
   const refused = await appointerRefusal(reg, office);
   if (refused) return refused;
@@ -417,14 +423,14 @@ async function inJuryPoolImpl(subject: Stuff | null): Promise<boolean> {
  * the key.
  */
 async function seatWordsImpl(officeKey: string): Promise<string> {
-  const office = Office.byKey(officeKey);
+  const office = await offices().byKey(officeKey);
   const reg = lookupOfficeRegistry();
   if (!office || !reg) return officeKey;
   const seat = `the ${office.getDisplayName()}`;
   const held = await reg.holderOf(office.getKey());
   if (held.kind === "seated") return `${seat} (${await characterName(held.holderPlayerId)})`;
   if (held.kind === "vacant" && held.dutiesWith !== null) {
-    const duties = Office.byKey(held.dutiesWith);
+    const duties = await offices().byKey(held.dutiesWith);
     return `${seat} (vacant — duties with the ${duties?.getDisplayName() ?? held.dutiesWith})`;
   }
   return `${seat} (vacant)`;
@@ -455,7 +461,7 @@ async function publicFaceOfImpl(
 async function publicFaceOfOfficeImpl(
   officeKey: string
 ): Promise<CompactPublicFace | null> {
-  const office = OFFICE_APPARATUS.find((o) => o.getKey() === officeKey);
+  const office = await offices().byKey(officeKey);
   const reg = lookupOfficeRegistry();
   if (!office || !reg) return null;
   const held = await reg.holderOf(officeKey);
@@ -679,6 +685,18 @@ export class CompactLogic extends ApiLogic {
     return seatWordsImpl(officeKey);
   }
 
+  /** See {@link CompactApi.office}. */
+  @CallSecurity(CompactApiCallers)
+  public async office(officeKey: string): Promise<Office | null> {
+    return offices().byKey(officeKey);
+  }
+
+  /** See {@link CompactApi.offices}. */
+  @CallSecurity(CompactApiCallers)
+  public async offices(): Promise<Office[]> {
+    return offices().ordered();
+  }
+
   /** See {@link CompactApi.officeRoster}. */
   @CallSecurity(CompactApiCallers)
   public async officeRoster(): Promise<OfficeRosterRow[]> {
@@ -723,7 +741,7 @@ export class CompactLogic extends ApiLogic {
     officeKey: string
   ): Promise<OfficeAssignResult> {
     const reg = lookupOfficeRegistry();
-    if (!reg || !Office.byKey(officeKey)) return noSuchOffice(officeKey);
+    if (!reg || !(await offices().byKey(officeKey))) return noSuchOffice(officeKey);
     return seatImpl(reg, playerId, officeKey);
   }
 

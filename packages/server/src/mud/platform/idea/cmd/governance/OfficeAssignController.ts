@@ -9,7 +9,6 @@ import type { MqlOneResult } from '../../../../api/mql';
 import { Mml } from '../../../../api/mml';
 import { CompactApi } from '../../../../api/compact';
 import { PlayerApi } from '../../../../api/player';
-import { Office } from '../../../../lib/governance/Office';
 import { OfficeControllerBase, type OfficeModel } from './OfficeControllerBase';
 
 export default class OfficeAssignController extends OfficeControllerBase {
@@ -49,7 +48,7 @@ export default class OfficeAssignController extends OfficeControllerBase {
     }
 
     // Only an appointed seat gets here: the Compact refuses an elected one.
-    const by = Office.byKey(office.getAppointedBy() ?? '')?.getDisplayName();
+    const by = (await CompactApi.office(office.getAppointedBy() ?? ''))?.getDisplayName();
     this.send(
       context,
       Mml.compose`\n${target.getPresentation()} is now the ${office.getDisplayName()}, appointed by the ${by ?? ''}.\n`,

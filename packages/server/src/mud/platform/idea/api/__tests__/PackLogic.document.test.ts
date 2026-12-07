@@ -519,6 +519,19 @@ describe('the pen document kind', () => {
   });
 });
 
+describe('the office document kind', () => {
+  it('content/compact/offices/x.yaml lands at /compact/offices/x, an office and never a template', async () => {
+    const packRoot = writePack('platform', [], { root: '/platform' });
+    const OFFICE = { name: 'Clerk of the Courts', branch: 'executive', origin: 'constituted', appointedBy: 'prime-minister', createdBy: 'constitution/V.5' };
+    writeDocumentFile(packRoot, 'compact/offices', 'clerk-of-the-courts', OFFICE);
+    const [r] = await PackApi.install([packRoot]);
+    expect(r!.failure).toBeNull();
+    expect(r!.inserted).toEqual(['/compact/offices/clerk-of-the-courts']);
+    expect(rowsOfKind('office')[0]).toMatchObject({ path: '/compact/offices/clerk-of-the-courts', kind: 'office', data: OFFICE });
+    expect(contentRowsCount()).toBe(0);
+  });
+});
+
 function contentRowsCount(): number {
   return store.rows.filter((r) => (r.__col ?? 'content') === 'content').length;
 }

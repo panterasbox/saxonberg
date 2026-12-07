@@ -31,6 +31,7 @@ import type {
   OfficeRosterRow,
   OfficeAssignResult,
   OfficeVacateResult,
+  Office,
 } from "../lib/governance/Office";
 import { StuffApi } from "./stuff";
 import { ExecutionContextApi } from "./execution-context";
@@ -214,6 +215,20 @@ export class CompactApi {
    */
   public static async inJuryPool(subject: Stuff | null): Promise<boolean> {
     return logic().inJuryPool(subject);
+  }
+
+  /**
+   * ⭐ The office keyed `officeKey` — its row (archive D50: offices are rows
+   * that cite law, at `/compact/offices/<key>`), or null when no row has the
+   * key. Publicly readable.
+   */
+  public static async office(officeKey: string): Promise<Office | null> {
+    return logic().office(officeKey);
+  }
+
+  /** Every office, in the roster's order (elected seats first, the Prime Minister leading). */
+  public static async offices(): Promise<Office[]> {
+    return logic().offices();
   }
 
   /**

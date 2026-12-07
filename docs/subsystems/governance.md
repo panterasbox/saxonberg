@@ -15,7 +15,7 @@
 
 The first substrate of the polity's structure: the **seats of
 government**. An office is a *named seat with a single holder* —
-apparatus-defined, authored in code, and either **elected** or
+a **row that cites the law creating it**, and either **elected** or
 **appointed** by another office. This build models the apparatus, the
 vacancy rule (a vacant executive seat's duties rest with the Prime
 Minister, a vacant elected seat has none), the Prime Minister's
@@ -53,7 +53,7 @@ Three population-shaped concepts, deliberately distinct:
   is whether a constitutional document points at the position.** A
   government *seat* is a `Government.seats` entry pointing at
   `(organization, positionKey)` ([civics.md](./civics.md)); an Office is
-  named in `OFFICE_APPARATUS`; **personal staff is a position nobody
+  an `office` row citing its law; **personal staff is a position nobody
   points at** — a Communications Director serves at pleasure and is
   prescribed by nothing, so it is never minted as an Office. Same
   substrate throughout; the pointer is the law.
@@ -62,14 +62,29 @@ Three population-shaped concepts, deliberately distinct:
   never "filled". This build models only the Speaker **seats** of those
   houses, not the chamber populations.
 
-## The Office value-object + the apparatus
+## The Office value-object + the office rows
 
-`lib/governance/Office.ts` holds the value-object, its two vocabularies,
-and the authored apparatus constant (the "Named value-object /
-vocabulary / registry" module category — one module, one concept).
+⭐ **Offices are rows that cite law** (archive build, D50 — the owner,
+2026-12-06: *"offices as law rows"*). Creating an office is a legislative
+act, so no code table lists the seats: each office is one document of the
+**`office` kind** at `/compact/offices/<key>` (shipped in-tree from the
+platform pack's `content/compact/offices/`), naming its display name,
+branch, origin, who appoints it, and **`createdBy`** — the provision that
+creates or schedules it (`<leaf>/<id>`: the constitution for an elected
+seat, the Offices Act's Schedule for an executive one). The law is the
+record; the row is what the code reads. `OfficeCatalogue`
+(`platform/idea/OfficeCatalogue.ts`, a `DocumentCatalogue`) parses a row
+into an `Office` (refusing an unknown branch or origin, a malformed
+`appointedBy` or a `createdBy` that cites nothing), loads a seat on first
+ask and keeps it, and reads the whole kind once for the roster.
+`CompactApi.office(key)` / `CompactApi.offices()` are the readers.
+
+`lib/governance/Office.ts` holds the value-object and its two
+vocabularies (the "Named value-object / vocabulary / registry" module
+category — one module, one concept).
 
 - **`Office`** — an immutable value-object: `key` (stable slug),
-  `displayName`, `branch`, `origin`, and **`appointedBy`** — the key of
+  `displayName`, `branch`, `origin`, `createdBy`, and **`appointedBy`** — the key of
   the office that seats this one, or `null` for an **elected** seat
   (`isElected()`). Accessors only, no persistence, no Stuff. There is
   **no `cardinality` and no `mustBeFilled`** field — every v1 office is
@@ -86,22 +101,29 @@ vocabulary / registry" module category — one module, one concept).
   replace, or abolish them — Art. VIII §3); *statute* offices are created
   by an act of the law pack (the Archivist, by the Archive statute).
   (`established` was `founder-established` until the archive build.)
-- **`OFFICE_APPARATUS`** — the twelve authored seats:
+- **The shipped rows** — twelve seats:
 
-  | key | displayName | branch | origin | appointedBy |
-  |---|---|---|---|---|
-  | `prime-minister` | Prime Minister | executive | constituted | — (elected) |
-  | `speaker-producer-house` | Speaker of the Producer House | legislative | constituted | — (elected) |
-  | `speaker-capital-house` | Speaker of the Capital House | legislative | constituted | — (elected) |
-  | `speaker-consumer-house` | Speaker of the Consumer House | legislative | constituted | — (elected) |
-  | `central-bank-governor` | Governor of the Central Bank | executive | established | `prime-minister` |
-  | `minister-of-finance` | Minister of Finance | executive | established | `prime-minister` |
-  | `minister-of-trade` | Minister of Trade | executive | established | `prime-minister` |
-  | `registrar-of-corporations` | Registrar of Corporations | executive | established | `prime-minister` |
-  | `high-constable` | High Constable | executive | established | `prime-minister` |
-  | `guild-master` | Guild Master of the Moderators' Guild | executive | established | `prime-minister` |
-  | `show-owner` | Owner of Bobalu Smallberries Productions | executive | established | `prime-minister` |
-  | `archivist` | Archivist | executive | statute | `prime-minister` |
+  | key | displayName | branch | origin | appointedBy | createdBy |
+  |---|---|---|---|---|---|
+  | `prime-minister` | Prime Minister | executive | constituted | — (elected) | `constitution/IV.3` |
+  | `speaker-producer-house` | Speaker of the Producer House | legislative | constituted | — (elected) | `constitution/III.5` |
+  | `speaker-capital-house` | Speaker of the Capital House | legislative | constituted | — (elected) | `constitution/III.5` |
+  | `speaker-consumer-house` | Speaker of the Consumer House | legislative | constituted | — (elected) | `constitution/III.5` |
+  | `central-bank-governor` | Governor of the Central Bank | executive | established | `prime-minister` | `offices-act/S.3` |
+  | `minister-of-finance` | Minister of Finance | executive | established | `prime-minister` | `offices-act/S.4` |
+  | `minister-of-trade` | Minister of Trade | executive | established | `prime-minister` | `offices-act/S.5` |
+  | `registrar-of-corporations` | Registrar of Corporations | executive | established | `prime-minister` | `offices-act/S.6` |
+  | `high-constable` | High Constable | executive | established | `prime-minister` | `offices-act/S.7` |
+  | `guild-master` | Guild Master of the Moderators' Guild | executive | established | `prime-minister` | `offices-act/S` ⚠ |
+  | `show-owner` | Owner of Bobalu Smallberries Productions | executive | established | `prime-minister` | `offices-act/S` ⚠ |
+  | `archivist` | Archivist | executive | statute | `prime-minister` | `constitution/VI.5` ⚠ |
+
+  ⚠ No provision schedules the Guild Master or the Show Owner (the
+  Offices Act says both leave the list), so they cite the Schedule as a
+  whole; the Archive statute is not yet written, so the Archivist cites
+  the constitutional rule it serves (VI.5, the record in more hands than
+  one). The roster's order is derived from the rows: elected seats first,
+  the Prime Minister leading, then by key.
 
   The Governor's branch is **executive** (administering the economy is
   an executive function — Art. V §9 / VIII §4) and it carries **no
@@ -110,9 +132,8 @@ vocabulary / registry" module category — one module, one concept).
   named, accountable holder over the one apparatus that is *live from
   first boot* (the central bank).
 
-The apparatus is an authored code constant — there is no definitions
-collection or YAML, and "re-seeding never clobbers occupants" is trivial
-because there is nothing to seed.
+A row says what an office IS; who holds it is `office_holders`, never the
+row — so a new row (a statute creating an office) never touches a seat.
 
 ## Vacancy
 
@@ -122,8 +143,8 @@ kind:
 - **A vacant appointed seat's duties rest with its appointer** — for
   every executive seat, the Prime Minister. `holdsOffice(player,
   office)` is true for the holder, and, while the seat is vacant, for
-  whoever may exercise the office that seats it (the walk is bounded by
-  the apparatus's length, so `appointedBy` can never cycle). So a vacant
+  whoever may exercise the office that seats it (the walk stops at a
+  seat it has already walked, so `appointedBy` can never cycle). So a vacant
   Governorship still has a hand on `reserve`: the Prime Minister's.
 - **A vacant elected seat has no duties.** Nobody appoints it; seating
   one is certifying its vote (the elections build). Until then a vacant
@@ -132,7 +153,7 @@ kind:
 
 `OfficeRegistry.holderOf` answers `seated` (the holder), `vacant`
 (`dutiesWith` — the appointing office's key, or `null` for an elected
-seat) or `unknown` (not an authored office). `officesOf` lists only the
+seat) or `unknown` (no office row has the key). `officesOf` lists only the
 seats a player is **seated** in, never the vacant seats whose duties fall
 to them; the roster prints those as vacant.
 
@@ -598,3 +619,10 @@ See [archive.md](./archive.md).
   arrived as the first `statute` office; an office changing hands goes to
   the livestream ticker; the jury pool became account tenure. See
   [archive.md](./archive.md) and the archive plan.
+- **Offices became rows that cite law (archive build, review, 2026-12-06).**
+  The authored `OFFICE_APPARATUS` constant and `Office.byKey` were retired:
+  each office is an `office` row at `/compact/offices/<key>` citing the
+  provision that creates it, read by `OfficeCatalogue`. The installer and the
+  lints learned one rule for it: a directory named for any in-tree kind
+  (`cmd`, `ops`, `offices`) holds documents wherever it sits, unless its
+  parent is `idea`.

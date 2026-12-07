@@ -12,8 +12,9 @@
  *
  * Modeled on `AccessRegistry`, minus all seeding:
  *
- *   - The **apparatus** (`OFFICE_APPARATUS`) is an authored code constant
- *     — there is nothing to seed. `onCreate` does **no DB work**: it only
+ *   - The **offices** are rows that cite law (`/compact/offices/<key>`,
+ *     the `office` kind, read on use by `OfficeCatalogue` — archive D50);
+ *     there is nothing to seed. `onCreate` does **no DB work**: it only
  *     reads the deploy credential env into instance fields.
  *   - **Occupancy is sparse handoffs.** `office_holders` stores one row
  *     per seated office. A seat with no row is **vacant**, and what that
@@ -45,9 +46,9 @@ import { User } from '../../lib/identity/User';
 import { GoogleProfile } from '../../lib/identity/GoogleProfile';
 import { TwitchProfile } from '../../lib/identity/TwitchProfile';
 import { PlayerApi } from '../../api/player';
+import { StuffApi } from '../../api/stuff';
+import OfficeCatalogue from './OfficeCatalogue';
 import {
-  Office,
-  OFFICE_APPARATUS,
   type OfficeHolderResult,
   type OfficeRosterRow,
   type OfficeAssignResult,
@@ -55,6 +56,11 @@ import {
 
 /** The one seat held by rule while no election has certified a holder. */
 const PRIME_MINISTER = 'prime-minister';
+
+/** The office rows' catalogue (loaded on use). */
+function offices(): OfficeCatalogue {
+  return StuffApi.singletonSync('/platform/idea/OfficeCatalogue', () => new OfficeCatalogue());
+}
 import { OfficeHolder } from '../../lib/governance/OfficeHolder';
 import type { VetoResult } from '../../lib/errors';
 import type { EvictionContext } from '../../lib/stuff/Stuff';
@@ -139,8 +145,8 @@ export default class OfficeRegistry extends OfficeRegistryBase {
   /**
    * May `playerId` exercise `officeKey`? Its holder may; while the seat is
    * vacant, whoever may exercise the office that seats it (an elected
-   * seat's vacancy has no duties, so nobody). Bounded by the apparatus's
-   * length — `appointedBy` never cycles, and the bound makes sure of it.
+   * seat's vacancy has no duties, so nobody). A seat already walked ends
+   * the walk — `appointedBy` should never cycle, and this makes sure of it.
    */
   @CallSecurity(OfficeApiCallers)
   public async holdsOffice(
@@ -149,8 +155,9 @@ export default class OfficeRegistry extends OfficeRegistryBase {
   ): Promise<boolean> {
     const id = (playerId ?? '').trim();
     if (id.length === 0) return false;
-    let key: string | null = officeKey;
-    for (let hops = 0; key !== null && hops <= OFFICE_APPARATUS.length; hops++) {
+    const walked = new Set<string>();
+    for (let key: string | null = officeKey; key !== null && !walked.has(key); ) {
+      walked.add(key);
       const held = await this.resolveHolder(key);
       if (held.kind === 'unknown') return false;
       if (held.kind === 'seated') return held.holderPlayerId === id;
@@ -168,7 +175,7 @@ export default class OfficeRegistry extends OfficeRegistryBase {
     const id = (playerId ?? '').trim();
     if (id.length === 0) return [];
     const out: string[] = [];
-    for (const office of OFFICE_APPARATUS) {
+    for (const office of await offices().ordered()) {
       const held = await this.resolveHolder(office.getKey());
       if (held.kind === 'seated' && held.holderPlayerId === id) out.push(office.getKey());
     }
@@ -179,7 +186,7 @@ export default class OfficeRegistry extends OfficeRegistryBase {
   @CallSecurity(OfficeApiCallers)
   public async roster(): Promise<OfficeRosterRow[]> {
     const out: OfficeRosterRow[] = [];
-    for (const office of OFFICE_APPARATUS) {
+    for (const office of await offices().ordered()) {
       const held = await this.resolveHolder(office.getKey());
       out.push({
         ...office.toRosterRow(),
@@ -202,7 +209,7 @@ export default class OfficeRegistry extends OfficeRegistryBase {
     playerId: string,
     officeKey: string,
   ): Promise<OfficeAssignResult> {
-    const office = Office.byKey(officeKey);
+    const office = await offices().byKey(officeKey);
     if (!office) {
       return {
         ok: false,
@@ -210,7 +217,7 @@ export default class OfficeRegistry extends OfficeRegistryBase {
         facts: {
           what: officeKey,
           noun: 'office',
-          offered: OFFICE_APPARATUS.map((o) => o.getDisplayName()).join(', '),
+          offered: (await offices().ordered()).map((o) => o.getDisplayName()).join(', '),
         },
       };
     }
@@ -243,7 +250,7 @@ export default class OfficeRegistry extends OfficeRegistryBase {
    */
   @CallSecurity(OfficeApiCallers)
   public async vacate(officeKey: string): Promise<string | null> {
-    const office = Office.byKey(officeKey);
+    const office = await offices().byKey(officeKey);
     if (!office) return null;
     const row = await OfficeHolder.findByOfficeKey(office.getKey());
     if (!row || !row._id) return null;
@@ -258,7 +265,7 @@ export default class OfficeRegistry extends OfficeRegistryBase {
 
   /** The holder of `officeKey`, read once (see {@link holderOf}). */
   private async resolveHolder(officeKey: string): Promise<OfficeHolderResult> {
-    const office = Office.byKey(officeKey);
+    const office = await offices().byKey(officeKey);
     if (!office) return { kind: 'unknown', officeKey };
     const key = office.getKey();
     const row = await OfficeHolder.findByOfficeKey(key);

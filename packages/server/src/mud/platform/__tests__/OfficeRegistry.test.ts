@@ -24,7 +24,7 @@ import { PlayerApi } from '../../api/player';
 import { StuffApi } from '../../api/stuff';
 import { Document } from '../../lib/persistence/Document';
 import { OfficeHolder } from '../../lib/governance/OfficeHolder';
-import { OFFICE_APPARATUS, Office } from '../../lib/governance/Office';
+import type { Office } from '../../lib/governance/Office';
 import { PersistenceManager } from '../../../backend/PersistenceManager';
 import { User } from '../../lib/identity/User';
 import { TwitchProfile } from '../../lib/identity/TwitchProfile';
@@ -172,22 +172,28 @@ describe('OfficeRegistry', () => {
     StuffApi.clearAll();
   });
 
-  it('warms the twelve offices with branch, origin and appointer; no jury/judiciary, no cardinality', () => {
-    const keys = OFFICE_APPARATUS.map((o) => o.getKey());
-    expect(keys).toEqual([
+  it('the twelve office rows, in the roster order, with branch, origin, appointer and the law that creates each', async () => {
+    const offices = await CompactApi.offices();
+    const byKey = new Map<string, Office>(offices.map((o) => [o.getKey(), o]));
+    const office = (key: string): Office => byKey.get(key)!;
+    expect(offices.map((o) => o.getKey())).toEqual([
       'prime-minister',
-      'speaker-producer-house',
       'speaker-capital-house',
       'speaker-consumer-house',
+      'speaker-producer-house',
+      'archivist',
       'central-bank-governor',
+      'guild-master',
+      'high-constable',
       'minister-of-finance',
       'minister-of-trade',
       'registrar-of-corporations',
-      'high-constable',
-      'guild-master',
       'show-owner',
-      'archivist',
     ]);
+    // ⭐ Every office cites the provision that creates it (archive D50).
+    for (const o of offices) expect(o.getCreatedBy(), o.getKey()).toMatch(/^[a-z-]+\/[A-Z0-9.]+$/);
+    expect(office('prime-minister').getCreatedBy()).toBe('constitution/IV.3');
+    expect(office('archivist').getCreatedBy()).toBe('constitution/VI.5');
     for (const key of [
       'central-bank-governor',
       'minister-of-finance',
@@ -197,13 +203,13 @@ describe('OfficeRegistry', () => {
       'guild-master',
       'show-owner',
     ]) {
-      expect(Office.byKey(key)!.getBranch(), key).toBe('executive');
-      expect(Office.byKey(key)!.getOrigin(), key).toBe('established');
-      expect(Office.byKey(key)!.getAppointedBy(), key).toBe('prime-minister');
-      expect(Office.byKey(key)!.isElected(), key).toBe(false);
+      expect(office(key).getBranch(), key).toBe('executive');
+      expect(office(key).getOrigin(), key).toBe('established');
+      expect(office(key).getAppointedBy(), key).toBe('prime-minister');
+      expect(office(key).isElected(), key).toBe(false);
     }
     // The Archivist: a statute office the PM appoints (archive D4).
-    expect(Office.byKey('archivist')!.toRosterRow()).toEqual({
+    expect(office('archivist').toRosterRow()).toEqual({
       key: 'archivist',
       displayName: 'Archivist',
       branch: 'executive',
@@ -212,16 +218,16 @@ describe('OfficeRegistry', () => {
     });
     // The four elected seats: nobody appoints them.
     for (const key of ['prime-minister', 'speaker-producer-house', 'speaker-capital-house', 'speaker-consumer-house']) {
-      expect(Office.byKey(key)!.getOrigin(), key).toBe('constituted');
-      expect(Office.byKey(key)!.getAppointedBy(), key).toBeNull();
-      expect(Office.byKey(key)!.isElected(), key).toBe(true);
+      expect(office(key).getOrigin(), key).toBe('constituted');
+      expect(office(key).getAppointedBy(), key).toBeNull();
+      expect(office(key).isElected(), key).toBe(true);
     }
-    expect(Office.byKey('prime-minister')!.getBranch()).toBe('executive');
-    expect(Office.byKey('speaker-producer-house')!.getBranch()).toBe('legislative');
+    expect(office('prime-minister').getBranch()).toBe('executive');
+    expect(office('speaker-producer-house').getBranch()).toBe('legislative');
     // No judiciary branch / jury office exists — the judge is the jury pool.
-    expect(keys.some((k) => k.includes('jury') || k.includes('judic'))).toBe(false);
+    expect(offices.some((o) => o.getKey().includes('jury') || o.getKey().includes('judic'))).toBe(false);
     // The value-object carries no cardinality / mustBeFilled.
-    const pm = Office.byKey('prime-minister')! as unknown as Record<string, unknown>;
+    const pm = office('prime-minister') as unknown as Record<string, unknown>;
     expect('cardinality' in pm).toBe(false);
     expect('mustBeFilled' in pm).toBe(false);
   });
@@ -269,7 +275,7 @@ describe('OfficeRegistry', () => {
     await bootRegistry();
 
     const pm = makeAvatar('founder');
-    for (const office of OFFICE_APPARATUS) {
+    for (const office of await CompactApi.offices()) {
       if (office.getKey() === 'prime-minister') continue;
       const held = await CompactApi.officeHolderOf(office.getKey());
       expect(held, office.getKey()).toEqual({
@@ -326,7 +332,7 @@ describe('OfficeRegistry', () => {
     seedDoc('office_holders', { officeKey: 'archivist', holderId: 'alice' });
 
     const roster = await CompactApi.officeRoster();
-    expect(roster.length).toBe(OFFICE_APPARATUS.length);
+    expect(roster.length).toBe((await CompactApi.offices()).length);
     const pm = roster.find((r) => r.key === 'prime-minister')!;
     expect(pm).toMatchObject({ branch: 'executive', origin: 'constituted', holderPlayerId: 'founder', dutiesWith: null });
     expect(roster.find((r) => r.key === 'archivist')).toMatchObject({ holderPlayerId: 'alice', dutiesWith: null });

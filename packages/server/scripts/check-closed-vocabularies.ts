@@ -197,6 +197,18 @@ export const CLOSED_BY_DESIGN: Readonly<Record<string, string>> = {
     'question (consent-of-others, or none-needed). Each term is a branch ' +
     'of the move itself (`CapTable.refusalOf`), so a third term is new ' +
     'transfer code, never a row.',
+  OFFICE_BRANCHES:
+    'The branches of the Compact as its constitution draws them: an office ' +
+    'is executive or legislative, and there is no judiciary office because ' +
+    'the judge is the jury pool (courts-slate\'s anti-office). A third branch ' +
+    'is a constitutional amendment, not an office row (archive D50: offices ' +
+    'are rows, their branches are the constitution\'s).',
+  OFFICE_ORIGINS:
+    'The sources of law that can create a seat: the constitution ' +
+    '(constituted), the law received at the founding (established), and a ' +
+    'later act (statute). An office row cites the provision that creates it ' +
+    '(`createdBy`); a fourth origin would be a fourth kind of law, which is ' +
+    'the constitution\'s to make (archive D50).',
 };
 
 interface Vocabulary {

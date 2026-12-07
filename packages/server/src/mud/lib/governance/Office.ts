@@ -1,10 +1,13 @@
 /**
- * Office — the government-seat value-object, its two vocabularies, the
- * authored apparatus constant, and the small result types the office
- * substrate's surface speaks.
+ * Office — the government-seat value-object, its two vocabularies, and the
+ * small result types the office substrate's surface speaks.
  *
- * An office is a *named seat with a single holder* — apparatus-defined,
- * authored-in-code (constitutional, not operator-editable data), and
+ * ⭐ Offices are ROWS that cite law (archive plan D50): one `office`
+ * document per seat at `/compact/offices/<key>`, each naming the provision
+ * that creates it (`createdBy`), read by `OfficeCatalogue`. Creating an
+ * office is a legislative act, so it is never a code table.
+ *
+ * An office is a *named seat with a single holder*, and
  * distinct from a general-purpose `Group` (which any player mints) and
  * from a derived chamber population (which falls out of influence and is
  * never "filled"). It carries a branch and an origin the group model
@@ -15,8 +18,8 @@
  *
  * Module category: the "Named value-object / vocabulary / registry"
  * home — one module, one concept (the Office), with the vocabularies +
- * the authored `OFFICE_APPARATUS` constant + the surface's result types
- * (a sanctioned `const`/type export). No persistence, no Stuff.
+ * the surface's result types (a sanctioned `const`/type export). No
+ * persistence, no Stuff.
  */
 
 /**
@@ -64,10 +67,8 @@ export interface OfficeRosterIdentity {
 }
 
 /**
- * Office — an immutable value-object. Construct via the constructor or
- * {@link Office.from}; accessors only (no setters, no persistence). The
- * apparatus is the authored `OFFICE_APPARATUS` constant below; this
- * class never persists.
+ * Office — an immutable value-object, built from an `office` row by
+ * `OfficeCatalogue.parse`; accessors only (no setters, no persistence).
  */
 export class Office {
   private readonly _key: string;
@@ -75,6 +76,7 @@ export class Office {
   private readonly _branch: OfficeBranch;
   private readonly _origin: OfficeOrigin;
   private readonly _appointedBy: string | null;
+  private readonly _createdBy: string;
 
   constructor(
     key: string,
@@ -82,30 +84,14 @@ export class Office {
     branch: OfficeBranch,
     origin: OfficeOrigin,
     appointedBy: string | null,
+    createdBy: string,
   ) {
     this._key = key;
     this._displayName = displayName;
     this._branch = branch;
     this._origin = origin;
     this._appointedBy = appointedBy;
-  }
-
-  /** Build from a plain shape (the authored-apparatus convenience). */
-  public static from(shape: OfficeRosterIdentity): Office {
-    return new Office(
-      shape.key,
-      shape.displayName,
-      shape.branch,
-      shape.origin,
-      shape.appointedBy,
-    );
-  }
-
-  /** Lookup an authored office in `OFFICE_APPARATUS` by key, or null. */
-  public static byKey(key: string): Office | null {
-    const trimmed = (key ?? '').trim();
-    if (trimmed.length === 0) return null;
-    return OFFICE_APPARATUS.find((o) => o.getKey() === trimmed) ?? null;
+    this._createdBy = createdBy;
   }
 
   /** Stable slug — the join key to the handoff store + the verb arg. */
@@ -134,6 +120,11 @@ export class Office {
     return this._appointedBy;
   }
 
+  /** The provision that creates this office (`constitution/IV.3`, `offices-act/S.3`). */
+  public getCreatedBy(): string {
+    return this._createdBy;
+  }
+
   /** An elected seat: nobody appoints it, and vacant it has no duties. */
   public isElected(): boolean {
     return this._appointedBy === null;
@@ -151,119 +142,6 @@ export class Office {
   }
 }
 
-/**
- * The authored apparatus — the twelve singular offices. Constitutional
- * data, authored in code (not a seedable collection, not YAML).
- *
- * - Four **elected** seats (`appointedBy: null`), `constituted`: the Prime
- *   Minister (Art. V) and the three Speakers (Art. IV). Nobody appoints
- *   them; seating one is certifying its vote (the elections build). The
- *   PM's seat is held by rule until then (`OfficeRegistry.holderOf`).
- * - Seven **executive** seats `established` at launch (ordinary law per
- *   Art. VIII §3), each appointed by the Prime Minister: the Central-Bank
- *   Governor (monetary policy is an executive function — Art. V §9 / VIII
- *   §4; only this seat writes the `reserve.*` Schedule rows), the Minister
- *   of Finance (the Treasury), the Minister of Trade (holds `/trade` and
- *   `/stuff`, a seat and never a committee), the Registrar of Corporations,
- *   the High Constable (the Constabulary's appointing authority), the
- *   Guild Master of the Moderators' Guild and the Owner of Bobalu
- *   Smallberries Productions.
- * - One executive seat by **statute**, appointed by the Prime Minister: the
- *   Archivist (custody of the archive's copies and one half of its key;
- *   never restores — constitution Art. VI.5).
- *
- * A vacant appointed seat's duties rest with the holder of `appointedBy`;
- * a vacant elected seat has no duties. The judge is not an office: it is
- * the jury pool (`CompactApi.inJuryPool`).
- */
-const PM = 'prime-minister';
-export const OFFICE_APPARATUS: readonly Office[] = [
-  Office.from({
-    key: PM,
-    displayName: 'Prime Minister',
-    branch: 'executive',
-    origin: 'constituted',
-    appointedBy: null,
-  }),
-  Office.from({
-    key: 'speaker-producer-house',
-    displayName: 'Speaker of the Producer House',
-    branch: 'legislative',
-    origin: 'constituted',
-    appointedBy: null,
-  }),
-  Office.from({
-    key: 'speaker-capital-house',
-    displayName: 'Speaker of the Capital House',
-    branch: 'legislative',
-    origin: 'constituted',
-    appointedBy: null,
-  }),
-  Office.from({
-    key: 'speaker-consumer-house',
-    displayName: 'Speaker of the Consumer House',
-    branch: 'legislative',
-    origin: 'constituted',
-    appointedBy: null,
-  }),
-  Office.from({
-    key: 'central-bank-governor',
-    displayName: 'Governor of the Central Bank',
-    branch: 'executive',
-    origin: 'established',
-    appointedBy: PM,
-  }),
-  Office.from({
-    key: 'minister-of-finance',
-    displayName: 'Minister of Finance',
-    branch: 'executive',
-    origin: 'established',
-    appointedBy: PM,
-  }),
-  Office.from({
-    key: 'minister-of-trade',
-    displayName: 'Minister of Trade',
-    branch: 'executive',
-    origin: 'established',
-    appointedBy: PM,
-  }),
-  Office.from({
-    key: 'registrar-of-corporations',
-    displayName: 'Registrar of Corporations',
-    branch: 'executive',
-    origin: 'established',
-    appointedBy: PM,
-  }),
-  Office.from({
-    key: 'high-constable',
-    displayName: 'High Constable',
-    branch: 'executive',
-    origin: 'established',
-    appointedBy: PM,
-  }),
-  Office.from({
-    key: 'guild-master',
-    displayName: "Guild Master of the Moderators' Guild",
-    branch: 'executive',
-    origin: 'established',
-    appointedBy: PM,
-  }),
-  Office.from({
-    key: 'show-owner',
-    displayName: 'Owner of Bobalu Smallberries Productions',
-    branch: 'executive',
-    origin: 'established',
-    appointedBy: PM,
-  }),
-  Office.from({
-    key: 'archivist',
-    displayName: 'Archivist',
-    branch: 'executive',
-    origin: 'statute',
-    appointedBy: PM,
-  }),
-] as const;
-
 // ── Surface result types (the office substrate speaks these) ──
 
 /**
@@ -271,7 +149,7 @@ export const OFFICE_APPARATUS: readonly Office[] = [
  * the Prime Minister's seat, the holder by rule); `vacant` = nobody, and
  * `dutiesWith` names the office whose holder carries the seat's duties
  * (its `appointedBy`) — `null` for an elected seat, which has none;
- * `unknown` = the key isn't an authored office. ⛔ No arm carries a
+ * `unknown` = no office row has the key. ⛔ No arm carries a
  * credential: offices seat characters.
  */
 export type OfficeHolderResult =

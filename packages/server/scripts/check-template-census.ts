@@ -52,6 +52,7 @@ import { join, dirname, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { packSources,
+  inTreeDirNames,
   nonTemplateDirs,
   effectiveRow,
   inheritanceIndex,
@@ -82,7 +83,7 @@ function* walk(dir: string, ext: string, parent = ''): Generator<string> {
     if (st.isDirectory()) {
       // A `cmd` dir holds views unless its parent is `idea` (the one
       // walk rule); kind dirs are enumerated, never guessed.
-      if (e === 'cmd' && parent !== 'idea') continue;
+      if (inTreeDirNames().has(e) && parent !== 'idea') continue;
       if (NON_TEMPLATE_DIRS.has(e) && dir.endsWith('content')) continue;
       yield* walk(p, ext, e);
     } else if (e.endsWith(ext)) yield p;

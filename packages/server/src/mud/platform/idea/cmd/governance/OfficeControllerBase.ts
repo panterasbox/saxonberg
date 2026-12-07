@@ -25,7 +25,8 @@ import type { MqlOneResult } from '../../../../api/mql';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
 import { GrammarApi } from '../../../../api/grammar';
-import { OFFICE_APPARATUS, type Office } from '../../../../lib/governance/Office';
+import { CompactApi } from '../../../../api/compact';
+import type { Office } from '../../../../lib/governance/Office';
 import { PlayerApi } from '../../../../api/player';
 
 const TOPIC = 'shell.result';
@@ -48,7 +49,7 @@ export abstract class OfficeControllerBase extends CommandController<OfficeModel
       context,
       GrammarApi.nameAmong(
         text,
-        OFFICE_APPARATUS.map((o) => ({
+        (await CompactApi.offices()).map((o) => ({
           value: o,
           keywords: [o.getKey(), o.getKey().replace(/-/g, ' '), o.getDisplayName().toLowerCase()],
           title: o.getDisplayName(),

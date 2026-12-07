@@ -185,7 +185,7 @@ export interface EventPayloads {
 
 /** Payload of {@link Events.OfficeChanged}. */
 export interface OfficeChangedEvent {
-  /** The office's key in `OFFICE_APPARATUS`. */
+  /** The office's key (its row at `/compact/offices/<key>`). */
   officeKey: string;
   /** The new holder's player id, or `null` when the seat went vacant. */
   holderPlayerId: string | null;
