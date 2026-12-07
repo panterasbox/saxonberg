@@ -169,21 +169,21 @@ describe('BroadcastMixin', () => {
     // A restored record with the deadline still ahead…
     s.streamPhase = 'ending';
     s.streamEndsAt = Date.now() + 5_000;
-    s.rearmBroadcast();
+    s.onRestored();
     expect(s.getStreamPhase()).toBe('ending');
     vi.advanceTimersByTime(5_010);
     expect(s.getStreamPhase()).toBe('offline');
     // …and one whose deadline passed while the world was down.
     s.streamPhase = 'ending';
     s.streamEndsAt = Date.now() - 1;
-    s.rearmBroadcast();
+    s.onRestored();
     expect(s.getStreamPhase()).toBe('offline');
   });
 
   it('re-arms nothing for a standby — the overlay finds it as it was', () => {
     s.streamPhase = 'standby';
     s.streamReason = PRIVACY.toView();
-    s.rearmBroadcast();
+    s.onRestored();
     expect(s.getStreamPhase()).toBe('standby');
     expect(s.show().reason?.key).toBe('privacy');
   });
@@ -203,10 +203,10 @@ describe('BroadcastMixin', () => {
   });
 
   it('carries the verb of the last command — never its arguments — while a stream is up', () => {
-    s.noteVerb('smelt');
+    s.onPersonActed('smelt');
     expect(s.show().client).toBeNull(); // offline: nothing recorded
     s.startStream(null);
-    s.noteVerb('Smelt');
+    s.onPersonActed('Smelt');
     expect(s.show().client?.lastVerb).toBe('smelt');
   });
 
@@ -214,7 +214,7 @@ describe('BroadcastMixin', () => {
     // The person's `setClientState` tells their Rodney (Avatar's override, D53).
     const fact = (key: string, value: unknown) => {
       person.setClientState(key, value);
-      s.noteClientFact(key);
+      s.onClientFact(key);
     };
     fact('stream.foreground', 'other-tab');
     await flush();

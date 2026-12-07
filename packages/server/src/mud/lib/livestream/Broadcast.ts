@@ -190,13 +190,6 @@ export interface BroadcastHost {
    */
   holdAlerts(on: boolean): number;
   areAlertsHeld(): boolean;
-  noteVerb(verb: string): void;
-  /**
-   * A client fact of the host moved (`setClientState` on the person): a
-   * show-relevant one (the foreground, the cockpit mode or layout)
-   * re-emits the show while a stream is up.
-   */
-  noteClientFact(key: string): void;
   /** The streamer — the player id of the person whose line runs this. */
   getStreamerId(): string | null;
   /**
@@ -210,7 +203,6 @@ export interface BroadcastHost {
   setStreamTokenHash(scope: BroadcastTokenScope, hash: string | null): void;
   show(): StreamShowCore;
   loadControls(extras: Record<string, unknown>): void;
-  rearmBroadcast(): void;
 }
 
 export function BroadcastMixin<
@@ -551,10 +543,11 @@ export function BroadcastMixin<
     }
 
     /**
-     * Remember the VERB of a command run on air (D6) — the verb only; the
-     * caller never hands the arguments. Re-emits only when it changed.
+     * ⭐ The line's notice (D60): remember the VERB of a command run on air
+     * (D6) — the verb only; the line never hands the arguments. Re-emits
+     * only when it changed.
      */
-    public noteVerb(verb: string): void {
+    public onPersonActed(verb: string): void {
       if (!this.isOnAir() && this.streamPhase !== 'standby') return;
       const v = verb.trim().toLowerCase();
       if (v.length === 0 || v === this.streamLastVerb) return;
@@ -562,7 +555,12 @@ export function BroadcastMixin<
       this.changed({ persist: false });
     }
 
-    public noteClientFact(key: string): void {
+    /**
+     * ⭐ The line's notice (D60): a show-relevant client fact (the
+     * foreground, the cockpit mode or layout) re-emits the show while a
+     * stream is up.
+     */
+    public onClientFact(key: string): void {
       if (SHOW_KEYS.has(key) && this.streamPhase !== 'offline') {
         this.changed({ persist: false });
       }
@@ -640,12 +638,12 @@ export function BroadcastMixin<
     }
 
     /**
-     * Re-arm after a materialize (D3): an `ending` whose deadline passed
-     * while the world was down goes offline now; one still running is
-     * re-booked. Nothing else re-arms — an Away countdown never moves the
-     * phase on its own.
+     * ⭐ The line's restore notice (D3, D60): once the person's whole record
+     * is back, an `ending` whose deadline passed while the world was down
+     * goes offline now (and saves); one still running is re-booked. Nothing
+     * else re-arms — an Away countdown never moves the phase on its own.
      */
-    public rearmBroadcast(): void {
+    public onRestored(): void {
       this.cancelOutro();
       if (this.streamPhase !== 'ending') return;
       if (this.streamEndsAt === null || this.streamEndsAt <= Date.now()) {

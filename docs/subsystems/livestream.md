@@ -97,19 +97,22 @@ the controller renders the refusal. ⭐ `rodney away` is legal from
 interface tier and its minutes are the audience's. ⭐ **Only `ending →
 offline` happens on a timer.** An Away or Starting countdown that runs out
 changes nothing — only the streamer returns the desktop to the air (fail
-closed). `rearmBroadcast()` runs on the person's Rodney at every body's
-`onCreate` (Avatar's `rearmRodney()`, after materialize for the body of
-record — the app's fields are applied by then): an overdue outro goes
-offline at once, a running one is re-booked, nothing else moves.
+closed). Rodney re-arms on the line's restore notice (`App.onRestored`,
+raised by `AetherHost.notifyAppsRestored` from the person's `onRestored`
+once the whole record — the app's fields, contents, placement — is back;
+the body names no app, broadcast D60): an overdue outro goes offline at
+once, a running one is re-booked, nothing else moves.
 
 Every change emits `StreamShowChanged`, pushes `stream.state` to the
 streamer's own client, and saves the host (the overlay must find the
 state after a crash, and the autosave is minutes away). A show-relevant
 client fact (`stream.foreground`, `cockpit.mode`, `cockpit.layout`)
-re-emits while a stream is up (Avatar's `setClientState` override calls the
-app's `noteClientFact`); the VERB of each typed command is noted at parse
-time (`CommandGiver` calls the app's `noteVerb` — never a forced command,
-never the arguments).
+re-emits while a stream is up (the app's `onClientFact`); the VERB of each
+typed command is noted at parse time (the app's `onPersonActed` — never a
+forced command, never the arguments). Both are the line's generic notices
+(`notifyAppsClientFact` / `notifyAppsActed`, raised by the person's
+`setClientState` and by `CommandGiver`), heard by every hosted app — the
+person's code names no app (D60).
 
 **Uninstalling Rodney** (the owner's G2/G3, D56). `HasLineMixin.uninstall`
 asks the app `App.releaseForUninstall()` before the instance is destructed.

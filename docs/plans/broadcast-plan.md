@@ -795,7 +795,7 @@ unchanged. This section supersedes the Host placement rows for the two mixins an
 | # | item | ledger / genuinely new | P10 · P11 · P12 · P13 (· P17) |
 |---|---|---|---|
 | 17 | **an app's state on the line**: `AetherHostMixin.captureSlice` / `hydrateSlice` nest each hosted app's persistent fields under `apps: { <app row path>: fields }`, beside `installedApps` | generalizes `FixturesSlice.fixtures`. Searched exchange.md, aether-devices.md, `AetherHost*.ts`, `HasLine.ts`, the seven App classes: nothing keeps per-person app state — `CalendarMixin` on the body is the same mistake (deferred seam) | P10 n/a (state, not metadata). P11 the host never asks which app. P12 the spine's own capture, no second path. P13 *"the apps it runs, and what is installed"* — what they keep is that sentence |
-| ~~18~~ | **not built (D53)** — `AetherHosted.witnessHost(notice)` (`@hook`, no-op terminal) and `AetherHost.noticeApps(notice)`; `HostNotice` = `restored` · `verb` · `client-state` | genuinely new. Searched `AetherHosted.ts`, `CommandLogic.lendHostedApps`, behavior.md § witness: a host tells its apps nothing today. One implementer now (Rodney); the calendar's re-booked ping is the second | P11 the body never names an app. P12 no call tells an app. P13 *"hosts software"*. **P17:** a direct call to the host's own apps — no event |
+| 18 | **built generic by D60** (was not built, D53) — `AetherHosted.witnessHost(notice)` (`@hook`, no-op terminal) and `AetherHost.noticeApps(notice)`; `HostNotice` = `restored` · `verb` · `client-state` | genuinely new. Searched `AetherHosted.ts`, `CommandLogic.lendHostedApps`, behavior.md § witness: a host tells its apps nothing today. One implementer now (Rodney); the calendar's re-booked ping is the second | P11 the body never names an app. P12 no call tells an app. P13 *"hosts software"*. **P17:** a direct call to the host's own apps — no event |
 | 19 | `RodneyApp` (`platform/idea/RodneyApp.ts`) = `BroadcastRecordMixin(BroadcastMixin(App))`, row `/platform/idea/app/rodney`, listing `content/apps/rodney.yaml` | the rename of `BroadcastApp`; no new class | P13 the app is the stream's one host |
 
 No new mixin, Api, logic singleton, kind, event or free helper. `MixinApi.isBroadcastHost` / `isBroadcastRecorder`
@@ -855,7 +855,7 @@ This closes the open P2 row of the Host placement table above. No guard re-narro
   `/platform/apps/broadcast`) live in kept collections: confirm the pack reconcile retires rows that left the pack
   (content-packs.md); if it does not, a **content reset at deploy**, noted on the MR with the `holder_snapshots`
   wipe the demo needs (a body's `installedApps` naming the old row).
-- **D53 — row 18 is NOT built: the body calls its Rodney directly (W7b, 2026-12-06).** The three feeding sites
+- ~~**D53 — row 18 is NOT built: the body calls its Rodney directly (W7b, 2026-12-06).**~~ **Overruled by D60.** The three feeding sites
   already name the livestream predicate on the body today (`CommandGiver.ts` narrows `MixinApi.isBroadcastHost`);
   after W7c that predicate narrows an app, so each site finds its app with a compiler-checked guard —
   `MixinApi.isAetherHost(body) && body.getHostedApps().find((a): a is … => MixinApi.isBroadcastHost(a))` — and calls
@@ -915,6 +915,19 @@ This closes the open P2 row of the Host placement table above. No guard re-narro
   Unchanged, each passing as public by design: `goalMetrics`' `findByKey` and `noteArrival`'s exact reads of
   `stream-arrival` (the realm's count; the key is a sha256), the stream-token reads in `resolveToken`/`revokeToken`
   (possession of an unguessable hash, like an edition), and the shipped ticker/alert preset, reason and panel rows.
+- **D60 — the body knows no app: Rodney's restore and notices ride the LINE (review, 2026-12-06; overrules D53).**
+  The owner: *"why avatar should have anything to do with rodney when I'm the only player in the game using it"*.
+  Row 18 is built in its generic form: `AetherHosted` gains three `@hook`s with no-op defaults — `onRestored()`,
+  `onPersonActed(verb)`, `onClientFact(key)` — and `AetherHost` raises them (`notifyAppsRestored` / `notifyAppsActed`
+  / `notifyAppsClientFact`). `BroadcastMixin`'s `rearmBroadcast` / `noteVerb` / `noteClientFact` were renamed to the
+  hooks (one name each, P12) and left `BroadcastHost`. `rearmRodney()` and both its call sites are gone; Avatar's
+  `onRestored` raises the restore notice, its `setClientState` the fact notice, `CommandGiver` the verb notice —
+  `isBroadcastHost` appears in none of them. ⚠ **Not from `hydrateSlice`:** a re-arm whose outro is overdue goes
+  offline and SAVES the host, and a save mid-restore (riders and placement still to come) would write a
+  half-restored record; the host's `onRestored` is the point the whole record is back (it precedes PrimaryAvatar's
+  mortal-state heal, which captures again after). The vessel `onCreate` call was a no-op (a fresh app keeps nothing).
+  Both notices survive: the verb is an event the show cannot read later, and the client fact is the TRIGGER to
+  re-emit (the show already reads the facts at build).
 
 **P answers not above.** P4: `MixinApi` narrowing and typed `getHost()`, no `?.()`. P5: unchanged — the mixins
 decide. P7: a body's app is read off its own hosted list; `onAirHosts` walks `SocialApi.online()` as today.

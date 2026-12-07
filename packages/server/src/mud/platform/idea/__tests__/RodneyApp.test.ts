@@ -68,6 +68,11 @@ class Person extends HasLineMixin(
   override getPlayerId(): string {
     return 'p1';
   }
+  /** As `Avatar.onRestored` does: the whole record is back, the line tells its apps (D60). */
+  override async onRestored(): Promise<void> {
+    await super.onRestored();
+    this.notifyAppsRestored();
+  }
 }
 
 let snapshots: Record<string, unknown>[];
@@ -176,11 +181,10 @@ describe('⭐ the stream rides the person\'s line, on their Rodney', () => {
     rodneyOf(first)!.endStream();
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(Date.now() + 3_600_000);
+    // The person's restore raises the line's notice; Rodney's `onRestored`
+    // re-arms, and the deadline has passed (D60).
     const again = await restart(first);
-    const back = rodneyOf(again)!;
-    expect(back.getStreamPhase()).toBe('ending');
-    back.rearmBroadcast(); // what the body's restore does (Avatar.rearmRodney)
-    expect(back.getStreamPhase()).toBe('offline');
+    expect(rodneyOf(again)!.getStreamPhase()).toBe('offline');
   });
 
   it('a person with no Rodney is no broadcast host and keeps no stream field', async () => {

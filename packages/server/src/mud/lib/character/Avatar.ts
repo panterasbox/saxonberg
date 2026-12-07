@@ -460,6 +460,9 @@ export default abstract class Avatar extends AvatarBase {
     // runtime offset nothing has re-derived yet on a body just restored.
     if (MixinApi.isThermalRegulation(this)) await this.refreshAmbient();
     this.wakeFromAbsence();
+    // The whole record is back: the apps on the line re-arm what they kept
+    // (the line's notice; the person names no app).
+    this.notifyAppsRestored();
   }
 
   /** Runtime: how the night went, told when the session starts (R17). */
@@ -1025,32 +1028,15 @@ export default abstract class Avatar extends AvatarBase {
     // Schedules are never persisted, so a body re-books its reminders.
     // A no-op for a body with no entries, which is every vessel today.
     this.rescheduleCalendarPing();
-    // …and its Rodney's outro, the one deadline that moves the phase.
-    this.rearmRodney();
   }
 
   /**
-   * ⭐ Re-arm this person's stream after a materialize (broadcast-ready D3,
-   * W7 D53): the stream is their Rodney's, whose kept fields the apps slice
-   * has already given back, so an `ending` past its deadline goes offline
-   * now and one still running is re-booked. No Rodney, nothing to do.
-   */
-  protected rearmRodney(): void {
-    for (const app of this.getHostedApps()) {
-      if (MixinApi.isBroadcastHost(app)) app.rearmBroadcast();
-    }
-  }
-
-  /**
-   * ⭐ A client fact moved: the person's Rodney hears it, so a show-relevant
-   * one (the foreground, the cockpit mode or layout) moves the overlay while
-   * a stream is up (broadcast W7 D53 — the override the stream mixin had).
+   * ⭐ A client fact moved: the person's apps hear it on the line's notice
+   * — the person names no app.
    */
   public override setClientState(key: string, value: unknown): void {
     super.setClientState(key, value);
-    for (const app of this.getHostedApps()) {
-      if (MixinApi.isBroadcastHost(app)) app.noteClientFact(key);
-    }
+    this.notifyAppsClientFact(key);
   }
 
   /**

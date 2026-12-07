@@ -7,6 +7,9 @@
  *  3. Uninstalling forgets it: a reinstall starts empty.
  *  4. An entry for an app no longer installed is skipped and said.
  *  5. The fork slice `Line` carries the installed list, never the state.
+ *  6. ⭐ The line's notices (D60): once the record is back each app hears
+ *     `onRestored` once, its kept fields already in place; a verb and a
+ *     client fact reach every hosted app. The person names no app.
  */
 
 import '../../../../test-bootstrap';
@@ -48,6 +51,11 @@ class Person extends HasLineMixin(
   override tunedByNature(): boolean {
     return true;
   }
+  /** As `Avatar.onRestored` does: the whole record is back, the line tells its apps. */
+  override async onRestored(): Promise<void> {
+    await super.onRestored();
+    this.notifyAppsRestored();
+  }
 }
 
 /** A test-local app that keeps one thing: a count. */
@@ -64,6 +72,21 @@ class TallyApp extends App {
 
   getCount(): number {
     return this.count;
+  }
+
+  /** What the line told this app, in order (runtime only). */
+  heard: string[] = [];
+
+  override onRestored(): void {
+    this.heard.push(`restored@${this.count}`);
+  }
+
+  override onPersonActed(verb: string): void {
+    this.heard.push(`acted:${verb}`);
+  }
+
+  override onClientFact(key: string): void {
+    this.heard.push(`fact:${key}`);
   }
 }
 
@@ -186,5 +209,21 @@ describe('the fork', () => {
     expect(shade.getInstalledApps()).toEqual([MESSAGES, TALLY]);
     expect(tallyOf(shade)?.getCount()).toBe(0);
     expect(tallyOf(body)?.getCount()).toBe(1);
+  });
+});
+
+describe('⭐ the line\'s notices (D60)', () => {
+  it('each app hears onRestored once, after its kept fields are back', async () => {
+    const first = await person();
+    tallyOf(first)!.bump();
+    const again = await restart(first);
+    expect(tallyOf(again)!.heard).toEqual(['restored@1']);
+  });
+
+  it('a verb and a client fact reach every hosted app', async () => {
+    const p = await person();
+    p.notifyAppsActed('look');
+    p.notifyAppsClientFact('cockpit.layout');
+    expect(tallyOf(p)!.heard).toEqual(['acted:look', 'fact:cockpit.layout']);
   });
 });
