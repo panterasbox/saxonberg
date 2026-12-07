@@ -8,9 +8,9 @@
 # a `membership` seat, and a rival moderators' guild is another row.
 #
 # - Its appointing authority is the Guild Master's OFFICE (`guild-master`),
-#   which the founder holds as caretaker (§ 25h) by the founder default
-#   until it is handed off with `office assign` — nothing asks whether a
-#   person is the founder (the owner, 2026-12-02).
+#   a caretaker seat (§ 25h) whose duties are the Prime Minister's while it
+#   is vacant, until it is filled with `office assign` — nothing asks who a
+#   person is (the owner, 2026-12-02).
 # - `hiredBy` names each employer seat that hires its members; each of
 #   those seats names this guild back in `requires.member` (D8 — a pair
 #   counts only when both rows agree; `lint:openings` holds it): the

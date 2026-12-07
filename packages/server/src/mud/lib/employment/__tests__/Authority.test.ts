@@ -223,8 +223,9 @@ describe('Authority.fromData', () => {
       kind: 'committee',
       parcel: '/p',
     });
-    // ⛔ No `founder` kind (hiring review, 2026-12-02): an organization the
-    // founder runs names a caretaker OFFICE the founder holds by default.
+    // ⛔ No `founder` kind (hiring review, 2026-12-02): an organization run
+    // before anyone can take it names a caretaker OFFICE (a vacant executive
+    // seat, whose duties are the Prime Minister's).
     expect(Authority.fromData({ kind: 'founder' })).toBeNull();
     // ⚠ No `author` kind — the operator axis is an override on top of an
     // authority, never an authority in its own right.

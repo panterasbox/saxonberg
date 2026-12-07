@@ -99,7 +99,7 @@ subcommands:
       appoint yourself, say `me`.
     examples:
     - cmd: house appoint me to communications-director at /compact/press
-      note: Appoint yourself — the founder's first act on a fresh world
+      note: Appoint yourself — the Prime Minister's first act on a fresh world
     - cmd: house appoint alice to communications-director at /compact/press
       note: Fill the Compact press office's one position
     - cmd: house appoint the roustabout

@@ -24,6 +24,12 @@ export interface TestCast {
    * beside a new one. Absent: the account is as old as it is.
    */
   accountAgeS?: number;
+  /**
+   * ⭐ Offices to empty at sign-in (archive D36), before any `offices:` are
+   * seated — how a drive hands back a seat no verb can vacate (an elected
+   * one: the Prime Minister's returns to its holder by rule).
+   */
+  vacate?: readonly string[];
 }
 
 /**
@@ -186,6 +192,7 @@ export class TestHooks {
           // provider round trip.
           await TestHooks.#linkAccounts(id, handle, linked);
           if (cast.accountAgeS !== undefined) await TestHooks.#ageAccount(id, cast.accountAgeS);
+          for (const office of cast.vacate ?? []) await CompactApi.vacateOfficeForTest(office);
           // Optionally provision a ready character so in-world E2E tests
           // skip char-gen. char-gen specs omit this (0 chars → intake).
           if (withCharacter) {

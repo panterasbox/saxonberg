@@ -258,7 +258,6 @@ export class FrontRoutes {
   private static faceRow(face: FrontHost): FrontHost {
     const out: FrontHost = { name: face.name };
     if (face.seat) out.seat = face.seat;
-    if (face.acting) out.acting = true;
     if (face.avatar) out.avatar = face.avatar;
     return out;
   }

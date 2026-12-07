@@ -3,24 +3,17 @@
  * government-office surface (the `governance` command category), one
  * controller per subcommand:
  *
- *   - `assign <player> <office>` — hand a seat to a player (founder-only;
- *     `OfficeAssignController`).
- *   - `vacate <office>` — revert a seat to the founder (founder-only;
- *     `OfficeVacateController`).
+ *   - `assign <player> <office>` — seat a character in an executive office
+ *     (`OfficeAssignController`).
+ *   - `vacate <office>` — empty an executive office; its duties return to
+ *     the office that seats it (`OfficeVacateController`).
  *   - `list` / bare `office` — the public roster (`OfficeListController`).
  *
  * Authorization: the roster is public, so the verb is afforded
- * universally with no verb-level authority validator. The mutating
- * `assign`/`vacate` subcommands carry the `requiresFoundingAuthority`
- * **subcommand-level** validator — the single meta-level governance-root
- * gate (the founder's pool-of-one power to constitute the government,
- * Art. XI), distinct from per-feature role checks: normal in-world
- * authority flows through offices (the `reserve` → `requiresGovernor`
- * pattern). The validator's acting principal is derived from execution
- * context (framework-stamped `context.commandGiver`), never
- * caller-supplied. By the time `execute` runs the giver is already
- * authorized — the controller re-derives no authority, and only the
- * resolved appointee playerId is ever passed onward.
+ * universally with no authority validator. Who may seat or empty a seat
+ * is the Compact's decision (`CompactApi.assignOffice` / `vacateOffice`):
+ * the holder of the office that seats it, never anyone for an elected
+ * seat. The controllers pass a refusal on and decide nothing.
  *
  * Holds the words every subcommand speaks and the holder presentation
  * `assign` and `list` share.

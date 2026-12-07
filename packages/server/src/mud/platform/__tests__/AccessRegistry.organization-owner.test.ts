@@ -2,7 +2,7 @@
  * The `organization`-kind title holder (content-packs wave 3, D2): a
  * parcel held by an OrganizationMixin host admits everyone holding a
  * non-exited position there AND its appointing authority (the head —
- * an office, founder default included). A non-member, an exited position,
+ * an office, the vacancy rule included). A non-member, an exited position,
  * an empty seat and a non-resident organization all fail CLOSED.
  * `canMutateZone` treats staff-or-head as the `'owner'` role.
  */

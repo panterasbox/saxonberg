@@ -98,24 +98,19 @@ describe('CommandApi.preloadAll', () => {
 });
 
 describe('subcommand-level validators', () => {
-  it('preloadAll resolves them (office assign/vacate carry one; the public list none)', async () => {
+  it('preloadAll resolves them (press post carries one; office assign/vacate none — the Compact decides)', async () => {
     CommandApi.clearCache();
     const result = await CommandApi.preloadAll();
     expect(result.failed).toEqual([]);
+    const press = CommandApi.getCommand('platform/cmd/system/press.yaml');
+    expect(press?.getSubcommand('post')?._resolvedValidators?.length).toBe(1);
+    expect(typeof press?.getSubcommand('post')?._resolvedValidators?.[0]).toBe('function');
+    // Who seats an office is the Compact's decision, not a validator's
+    // (archive D5): the office subcommands carry none.
     const office = CommandApi.getCommand('platform/cmd/governance/office.yaml');
-    expect(office?.getSubcommand('assign')?._resolvedValidators?.length).toBe(
-      1,
-    );
-    expect(office?.getSubcommand('vacate')?._resolvedValidators?.length).toBe(
-      1,
-    );
-    expect(typeof office?.getSubcommand('assign')?._resolvedValidators?.[0]).toBe(
-      'function',
-    );
-    // The public roster subcommand is ungated.
-    expect(
-      office?.getSubcommand('list')?._resolvedValidators,
-    ).toBeUndefined();
+    expect(office?.getSubcommand('assign')?._resolvedValidators).toBeUndefined();
+    expect(office?.getSubcommand('vacate')?._resolvedValidators).toBeUndefined();
+    expect(office?.getSubcommand('list')?._resolvedValidators).toBeUndefined();
   });
 
   it('runValidators fires the INVOKED subcommand validator and skips it for other subcommands', () => {

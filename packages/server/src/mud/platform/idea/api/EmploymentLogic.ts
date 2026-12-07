@@ -147,10 +147,10 @@ type EmployedActor = Stuff & Employed;
  * helper — that shape turns a refusal into a downgrade.
  *
  * Fails **closed** throughout: an unauthored (`null`) authority refuses
- * everyone, and each delegate already fails closed with no registry. The
- * founder passes `office` only (the founder default); see
- * {@link PrincipalRef} for why that column decides what a cold box can do
- * at all.
+ * everyone, and each delegate already fails closed with no registry. On
+ * a cold box the Prime Minister passes `office` only (a vacant executive
+ * seat's duties are the PM's); see {@link PrincipalRef} for why that
+ * column decides what a cold box can do at all.
  */
 async function holdsAuthorityImpl(
   principal: Stuff | null,
@@ -450,9 +450,9 @@ function jobsInWords(jobs: readonly { noun: string; organizationLabel: string }[
 
 /**
  * Proprietor authority — the organization's appointing authority, with
- * the Prime Minister's seat as the **operator override** (content-packs
+ * the Prime Minister's seat as the **executive override** (content-packs
  * wave 3, D2d: "the PM may do all of it anywhere" — the accountable
- * person, checked as an OFFICE, never the founder).
+ * person, checked as an OFFICE).
  *
  * ⚠ The override rides *on top of* an authority and is never one in its
  * own right — which is why there is no `author` `PrincipalRef` kind. For

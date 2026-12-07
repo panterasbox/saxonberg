@@ -6,14 +6,15 @@
  *
  *  1  instant · player — the anonymous reads answer alone, set no cookie
  *  2  instant · staged — the founder, two characters, no hand-off: the
- *     MASTHEAD is the FIRST character, *Acting Prime Minister*, wearing the
+ *     MASTHEAD is the FIRST character, *Prime Minister* (never "Acting"), wearing the
  *     avatar it chose (a URL refused); the show names its host only; no
  *     credential in any anonymous body or in `office list`
  *  3  instant · player — at character select, `play <id> --compact`
  *     moves the host line to the second character; `player show` says so
  *  4  instant · player — `standing` on each of the two characters
  *  5  instant · player — a hand-off to a non-Compact character refused;
- *     to the Compact character accepted; *Acting Prime Minister* gone
+ *     to the Compact character accepted (the Archivist's seat: the Prime
+ *     Minister's is elected and no verb seats it — archive D5)
  *  6  instant · player — the holder cannot change faces while seated
  *     (`player compact`, and `play --compact` stays at the roster); the
  *     seat vacated, they can
@@ -65,7 +66,6 @@ const tag = Date.now().toString(36);
 interface Host {
   name: string;
   seat?: string;
-  acting?: boolean;
   avatar?: string;
 }
 interface Front {
@@ -228,7 +228,9 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
         await s?.cmd(`calendar delete ${showId} --as /platform/programs/${PROGRAM}`).catch(() => undefined);
       }
     }
-    await founder0?.cmd(`office vacate ${PM}`).catch(() => undefined);
+    // Back to its holder by rule (`vacate:`, archive D36 — no verb vacates
+    // an elected seat), and the Archivist's seat emptied.
+    (await Session.open(uniqueHandle('fps-back'), { startLocation: PLAZA, vacate: [PM, 'archivist'] }).catch(() => null))?.close();
     // ⚠ The FIRST character, by index — `founder0` may hold the second one by
     // now (step 14 reopens it), and every later file's `founder` is the first:
     // restoring the wrong one left wizard-axis's Prime Minister seatless.
@@ -251,7 +253,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     note('1 green: four anonymous reads, no cookie; the archive 400s an unknown key');
   });
 
-  it('step 2 [instant · staged] — the masthead names the founder\'s FIRST character, Acting Prime Minister, its avatar, and no credential', async () => {
+  it('step 2 [instant · staged] — the masthead names the founder\'s FIRST character, Prime Minister, its avatar, and no credential', async () => {
     const roster = await Session.openAtRoster('founder', { characters: 2 });
     const chars = roster.session.rosterCharacters();
     roster.session.close();
@@ -263,7 +265,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     const page = await front();
     expect(page.show?.name).toBe(PROGRAM);
     // ⭐ The seat is the masthead's (top of the page); the show names its host only.
-    expect(page.masthead, JSON.stringify(page)).toEqual({ name: 'founder', seat: 'Prime Minister', acting: true });
+    expect(page.masthead, JSON.stringify(page)).toEqual({ name: 'founder', seat: 'Prime Minister' });
     expect(page.show?.host, JSON.stringify(page.show)).toEqual({ name: 'founder' });
     // The avatar is the character's own (`player avatar`, a media key only).
     const url = await founder0.cmd('player avatar https://tracker.example/me.png');
@@ -277,7 +279,8 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     }
     const listed = plain(await founder0.prose('office list'));
     expect(listed).not.toContain(FOUNDER_EMAIL);
-    expect(listed).toMatch(/founder \(by default/);
+    expect(listed).toMatch(/Prime Minister \[executive\/constituted\] — founder/);
+    expect(listed).not.toMatch(/by default|the founder/);
     note(`2 green: masthead ${JSON.stringify((await front()).masthead)}; a URL refused as an avatar; no credential in three bodies or office list`);
   }, 120_000);
 
@@ -289,7 +292,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     const page3 = await front();
     const host = page3.masthead;
     // The avatar was the FIRST character's: it does not follow the seat to the second.
-    expect(host).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister', acting: true });
+    expect(host).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister' });
     expect(page3.show?.host).toEqual({ name: FOUNDER_SECOND });
     // `player show` in the game says the same, on the other character.
     const shown = plain(await founder0.prose('player show'));
@@ -321,20 +324,23 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     const altId = await idOf(holder1, holderHandle); // its own line: the given name (it sees the other as a stranger)
     const mainId = await idOf(holder0, holderHandle);
 
-    const refused = await founder0.cmd(`office assign @${altId} ${PM}`);
+    // The Prime Minister's seat is elected (archive D5): the hand-off is to
+    // an executive seat the PM appoints.
+    const refused = await founder0.cmd(`office assign @${altId} archivist`);
     expect(reasonOf(refused), JSON.stringify(refused.notes)).toBe('office-needs-compact-character');
     // ⛔ The refusal never names the other account's Compact character.
     const refusal = plain(await refused.said()).split(`${holderHandle} Second`).join('');
     expect(refusal, refusal).not.toContain(holderHandle);
 
-    expectOk(await founder0.cmd(`office assign @${mainId} ${PM}`));
+    expectOk(await founder0.cmd(`office assign @${mainId} archivist`));
     const page5 = await front();
     const host = page5.masthead;
     expect(page5.show?.host?.name).toBe(FOUNDER_SECOND);
-    expect(host, 'the masthead names the new holder, not acting').toEqual({ name: holderName0, seat: 'Prime Minister' });
+    // The masthead is the Prime Minister's, and stays so.
+    expect(host).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister' });
     const listed = plain(await founder0.prose('office list'));
-    expect(listed).toContain(holderName0);
-    note(`5 green: refused office-needs-compact-character; accepted; masthead now ${JSON.stringify(host)}`);
+    expect(listed).toMatch(new RegExp(`Archivist \\[executive/statute\\] — ${holderName0}`));
+    note(`5 green: refused office-needs-compact-character; the Archivist seated; masthead still ${JSON.stringify(host)}`);
   }, 240_000);
 
   it('step 6 [instant · player] — the holder cannot change faces while seated; once vacated, can', async () => {
@@ -349,12 +355,12 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     const stillThere = await altPlayer.session.cmd('look');
     expect(JSON.stringify(stillThere.notes), 'still at the roster').toContain('unknown-verb');
     altPlayer.session.close();
-    expectOk(await founder0.cmd(`office vacate ${PM}`));
+    expectOk(await founder0.cmd('office vacate archivist'));
     expectOk(await holder1.cmd('player compact'));
-    expect((await front()).masthead).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister', acting: true });
+    expect((await front()).masthead).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister' });
     holder0.close();
     holder1.close();
-    note('6 green: compact-seated while seated (player compact; play --compact stayed at the roster); accepted after vacate; masthead back to Acting Prime Minister');
+    note('6 green: compact-seated while seated (player compact; play --compact stayed at the roster); accepted after vacate');
   }, 180_000);
 
   it('step 7 [instant · player] — the Office publishes a notice and a repost, a members-only release is hidden, the archive; an event on its calendar', async () => {
@@ -376,7 +382,8 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     expect(reasonOf(noZone)).toBe('time-needs-zone');
     const listed = plain(await writer.prose(`calendar --as ${EXECUTIVE}`));
     expect(listed).toContain(EVENT);
-    expectOk(await founder0.cmd(`office vacate ${PM}`));
+    // Back to its holder by rule (`vacate:`, archive D36).
+    (await Session.open(uniqueHandle('fps-back'), { startLocation: PLAZA, vacate: [PM] })).close();
 
     const room = JSON.parse(await anonymous('/api/press/releases')) as Array<{
       headline: string;

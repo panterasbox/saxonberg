@@ -74,6 +74,7 @@ export class TestAuthRoutes {
             characters?: unknown;
             character?: unknown;
             accountAgeS?: unknown;
+            vacate?: unknown;
           }
         | undefined;
       const handle = String(body?.handle ?? 'default');
@@ -123,6 +124,12 @@ export class TestAuthRoutes {
         res.status(400).json({ error: 'offices must be an array of office keys' });
         return;
       }
+      // Offices to empty first (archive D36) — a seat no verb vacates.
+      const vacate = body?.vacate;
+      if (vacate !== undefined && !isStrings(vacate, false)) {
+        res.status(400).json({ error: 'vacate must be an array of office keys' });
+        return;
+      }
 
       // ⭐ Synthetic linked carrier accounts (stream arrival A-12).
       const linkedRaw = (body?.linked ?? {}) as Record<string, unknown>;
@@ -158,6 +165,7 @@ export class TestAuthRoutes {
         ...(count(body?.characters) ? { characters: body.characters } : {}),
         ...(index(body?.character) ? { character: body.character } : {}),
         ...(ageOk(body?.accountAgeS) ? { accountAgeS: body.accountAgeS } : {}),
+        ...(Array.isArray(vacate) ? { vacate: vacate as string[] } : {}),
       };
 
       void TestHooks.authenticate(

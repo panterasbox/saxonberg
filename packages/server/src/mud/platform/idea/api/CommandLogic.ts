@@ -2224,7 +2224,7 @@ export class CommandLogic extends ApiLogic {
     // before field validators (the same authority/precondition phase,
     // scoped to the invoked subcommand). They let one subcommand carry
     // an authority gate the verb's other subcommands don't — e.g. a
-    // founder-only `assign` under a verb whose bare roster is public.
+    // seat-holder-only subcommand under a verb whose bare roster is public.
     if (subcommand) {
       const subValidators = command.getSubcommand(subcommand)?._resolvedValidators;
       if (subValidators) {

@@ -2,7 +2,8 @@
  * ⭐⭐ **The cold-box walk (AC 27).** One test, the whole chain, on the
  * database a fresh deploy actually has:
  *
- *   founder logs in            → isFounder matches the credential
+ *   founder logs in            → holds the Prime Minister's seat (the
+ *                                deploy credential's one rule)
  *   is seated on the committee → a real group row (wizard-axis D18: the
  *                                founder sits on NO committee by default —
  *                                the Art. XI pool-of-one backstop was a
@@ -300,7 +301,7 @@ describe('⭐⭐ the cold-box walk', () => {
     const org = installPressOffice();
 
     // ── The box really is cold ────────────────────────────────────
-    await expect(CompactApi.isFounder(founder)).resolves.toBe(true);
+    await expect(CompactApi.holdsOffice(founder, 'prime-minister')).resolves.toBe(true);
     await expect(GroupApi.isMember('founder', CORE_GROUP)).resolves.toBe(
       false,
     );
@@ -363,7 +364,7 @@ describe('⭐⭐ the cold-box walk', () => {
     const stranger = makeAvatar('nobody');
     const org = installPressOffice();
 
-    await expect(CompactApi.isFounder(stranger)).resolves.toBe(false);
+    await expect(CompactApi.holdsOffice(stranger, 'prime-minister')).resolves.toBe(false);
     await expect(appointmentGate(stranger, PRESS)).resolves.toMatch(
       /authority/,
     );

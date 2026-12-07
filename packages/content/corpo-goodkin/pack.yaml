@@ -12,7 +12,7 @@ requires:
     # instance gets a committee. The Registrar of Corporations owns this
     # group and seats it (the `soul` precedent — the seat adds members
     # with the `group` verb; players only, never by being hired). Empty
-    # at boot → the founder, through the Registrar's seat.
+    # at boot → the Registrar's seat (the Prime Minister while it is vacant).
     - name: goodkin-committee
       purpose: the committee over Goodkin — who answers when the corpo fails
       owner: { office: registrar-of-corporations }

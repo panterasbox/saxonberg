@@ -237,7 +237,7 @@ describe("GET /api/front — Coming up merges two calendars (W8 C5)", () => {
 });
 
 describe("GET /api/front — the masthead", () => {
-  it("names the Prime Minister's seat holder, Acting on the founder default, and the show's host carries no seat", async () => {
+  it("names the Prime Minister's seat holder (never \"acting\"), and the show's host carries no seat", async () => {
     const face = vi.spyOn(CompactApi, "publicFaceOfOffice").mockResolvedValue({
       name: "Bobalu Smallberries",
       seat: "Prime Minister",
@@ -247,10 +247,10 @@ describe("GET /api/front — the masthead", () => {
     } as never);
     const body = (await request(app).get("/api/front")).body;
     expect(face).toHaveBeenCalledWith("prime-minister");
+    // A stray field from upstream never reaches the wire (the frozen row).
     expect(body.masthead).toEqual({
       name: "Bobalu Smallberries",
       seat: "Prime Minister",
-      acting: true,
       avatar: "avatar/bobalu-smallberries.png",
     });
     expect(body.show.host).toEqual({ name: "Ada Lovelace" });

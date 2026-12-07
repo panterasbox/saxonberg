@@ -871,7 +871,7 @@ export class ModerationApi {
    * ten-minute mute can be seen to end (the sanction clock). In a test
    * world the offset is also written to the setting
    * `moderation.testClockOffset` when the acting person may set it (the
-   * Prime Minister — the founder by default), so it survives a restart;
+   * Prime Minister), so it survives a restart;
    * the answer says whether it was. Outside a test world the setting is
    * never read.
    */

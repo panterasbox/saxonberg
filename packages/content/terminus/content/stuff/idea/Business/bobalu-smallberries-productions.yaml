@@ -6,8 +6,8 @@
 # agree; `lint:openings` holds it).
 #
 # - Its appointing authority is the Owner's OFFICE (`show-owner`), which
-#   the founder holds by the founder default until it is handed off with
-#   `office assign` — an office, never the founder's credential (the
+#   a vacant executive seat whose duties are the Prime Minister's until it
+#   is filled with `office assign` — an office, never a person (the
 #   owner, 2026-12-02).
 # - No `operatingLocations`: the company has no place yet, so a show
 #   moderator clocks on from anywhere (D11). The wage is the seat's rate

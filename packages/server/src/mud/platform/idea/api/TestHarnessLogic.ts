@@ -75,7 +75,7 @@ export interface PurgeReport {
   things: number;
   /** Committee and group member rows removed. */
   seats: number;
-  /** Offices vacated back to the founder default. */
+  /** Offices a purged character held, vacated. */
   offices: number;
   /** Business seats vacated. */
   appointments: number;
@@ -96,7 +96,7 @@ const WIRE_HANDLE = /^wire-/;
 /** The synthetic domain the test-auth seam issues. */
 const TEST_EMAIL = /@e2e\.local$/i;
 /**
- * Named survivors — `founder` above all (its seats are the suite's authority).
+ * Named survivors — `founder` above all (the deploy credential's account: it holds the Prime Minister's seat).
  * The same list `scripts/purge-test-characters.ts` keeps for the browser tests.
  */
 const NEVER_PURGE = new Set(['founder', 'dev', 'default', 'altplayer', 'walker', 'smith', 'smith2', 'diag', 'speaker']);
@@ -1124,9 +1124,10 @@ export class TestHarnessLogic extends ApiLogic {
     const keys = new Set(all.map((i) => i.key));
     const pids = new Set(all.map((i) => i.pid));
 
-    // Offices: back to the founder default.
+    // Offices: the seats a run's characters held go vacant (a seat held by
+    // rule has no row, so the write leaves it alone).
     for (const row of roster) {
-      if (!row.isFounderDefault && row.holderPlayerId && pids.has(row.holderPlayerId) && (await CompactApi.vacateOfficeForTest(row.key))) {
+      if (row.holderPlayerId && pids.has(row.holderPlayerId) && (await CompactApi.vacateOfficeForTest(row.key))) {
         report.offices++;
       }
     }
@@ -1192,8 +1193,9 @@ export class TestHarnessLogic extends ApiLogic {
   /**
    * A KEPT test account (`founder`, `dev`, … — never purged) that a drive
    * moved to another Compact character goes back to its first
-   * (front-page-sources W7): the founder default seats that character, so a
-   * later drive playing `founder` would otherwise find itself unseated. A
+   * (front-page-sources W7): the Prime Minister's seat, held by rule, follows
+   * that account's Compact character, so a later drive playing `founder`
+   * would otherwise find itself unseated. A
    * connected account is left alone. The row is written; a resident body's
    * own account pointer is not (the seats read the row).
    */

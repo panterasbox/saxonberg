@@ -311,15 +311,15 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
   }, 60_000);
 
 
-  it('step 2 [instant · player] — the founder looks up the office: the High Constable, held as caretaker, owning the Constabulary, reaching the realm', async () => {
+  it('step 2 [instant · player] — the founder looks up the office: the High Constable, vacant with its duties with the Prime Minister, owning the Constabulary, reaching the realm', async () => {
     const roster = await say(founder, 'office list');
     expectOk(roster.r);
     expect(roster.text, roster.text).toMatch(/High Constable/);
-    expect(roster.text, roster.text).toMatch(/High Constable.{0,160}by default — the founder|High Constable.{0,160}the founder/);
+    expect(roster.text, roster.text).toMatch(/High Constable \[executive\/established\] — vacant · duties with the Prime Minister/);
     // The seat reaches the realm: the realm queue answers (bare `mod`), and a realm act is in reach.
     const queue = await say(founder, 'mod');
     expect(reasonOf(queue.r), JSON.stringify(queue.r.notes)).toBeNull();
-    note('2 green: `office list` shows the High Constable held by the founder by default; the realm queue answers the seat');
+    note('2 green: `office list` shows the High Constable vacant, duties with the Prime Minister; the realm queue answers the seat');
   }, 60_000);
 
   it('step 3 [instant · player] — `chat list`: Help is there; Global and Chat are gone', async () => {

@@ -5,12 +5,10 @@
  * narrow-entry `FromModule(OfficeAssignController)` gate passes), over a real
  * `OfficeRegistry` + in-memory store. Proves the MVC mapping (target →
  * playerId, office key resolution) and the assign/replace/vacate
- * behavior end-to-end. Authority (founder-only `assign`/`vacate`) is the
- * `requiresFoundingAuthority` subcommand validator's job, enforced in the
- * dispatcher before `execute` runs — covered in that validator's own test
- * + the subcommand-validator dispatch test, not here. The founder giver is
- * seeded via the credential path (a `User` + `TwitchProfile` matching the
- * env handle).
+ * behavior end-to-end, and the Compact's refusals (archive D5): an
+ * elected seat, a giver who is not the appointer, the two-hands rule. The
+ * Prime Minister giver is seated through the deploy credential (a `User` +
+ * `TwitchProfile` matching the env handle).
  */
 
 import "../../../../../../test-bootstrap";
@@ -214,120 +212,138 @@ describe('office (assign / vacate / list controllers)', () => {
     StuffApi.clearAll();
   });
 
-  /** The founder giver (matches the seeded credential). */
+  /** The Prime Minister giver (seated by the deploy credential). */
   function founderGiver(): Avatar {
     return makeAvatar(FOUNDER_PID);
+  }
+
+  function assign(giver: Avatar, who: Avatar, office: string): Promise<CommandContext> {
+    const ctx = makeContext(giver);
+    return run(
+      giver,
+      {
+        subcommand: 'assign',
+        target: { stuff: who, raw: who.getPlayerId() } as MqlOneResult,
+        office,
+      } as CommandModel,
+      ctx,
+    ).then(() => ctx);
+  }
+
+  function said(composed: { mock: { calls: unknown[][] } }): string {
+    return composed.mock.calls.map(([text]) => String(text)).join('\n');
   }
 
   it('list names a holder who has signed out by the name on their record, never their id', async () => {
     const roster = await CompactApi.officeRoster();
     vi.spyOn(CompactApi, 'officeRoster').mockResolvedValue(
-      roster.map((row) => ({ ...row, isFounderDefault: false, holderPlayerId: 'gone-player' })),
+      roster.map((row) => ({ ...row, dutiesWith: null, holderPlayerId: 'gone-player' })),
     );
     const stored = vi.spyOn(PlayerApi, 'storedNameOf').mockResolvedValue('Odile Marsh');
     const composed = vi.spyOn(Mml, 'fromMarkup');
     const giver = founderGiver();
     await run(giver, { subcommand: 'list' } as CommandModel, makeContext(giver));
     expect(stored).toHaveBeenCalledWith('gone-player');
-    const said = composed.mock.calls.map(([text]) => String(text)).join('\n');
-    expect(said).toContain('Odile Marsh');
-    expect(said).not.toContain('gone-player');
+    expect(said(composed)).toContain('Odile Marsh');
+    expect(said(composed)).not.toContain('gone-player');
   });
 
-  it('assign seats a player as the explicit holder (target → playerId, office resolved)', async () => {
-    const giver = founderGiver();
-    const alice = makeAvatar('alice');
-    const ctx = makeContext(giver);
-    await run(
-      giver,
-      {
-        subcommand: 'assign',
-        target: { stuff: alice, raw: 'alice' } as MqlOneResult,
-        office: 'prime-minister',
-      } as CommandModel,
-      ctx,
-    );
-
-    const held = await CompactApi.officeHolderOf('prime-minister');
-    expect(held.kind).toBe('explicit');
-    if (held.kind === 'explicit') expect(held.holderPlayerId).toBe('alice');
-    expect(ctx.getNotes()).not.toContainEqual(
-      expect.objectContaining({ kind: 'controller-rejected' }),
-    );
+  it('assign seats a player (target → playerId, office resolved) and says so', async () => {
+    const composed = vi.spyOn(Mml, 'compose');
+    const ctx = await assign(founderGiver(), makeAvatar('alice'), 'archivist');
+    const held = await CompactApi.officeHolderOf('archivist');
+    expect(held.kind === 'seated' && held.holderPlayerId).toBe('alice');
+    expect(ctx.getNotes()).not.toContainEqual(expect.objectContaining({ kind: 'refused' }));
+    expect(ctx.getNotes()).not.toContainEqual(expect.objectContaining({ kind: 'controller-rejected' }));
+    const line = composed.mock.calls.map(([strings, ...vals]) =>
+      (strings as TemplateStringsArray).reduce((acc, str, i) => acc + str + (i < vals.length ? String(vals[i]) : ''), ''),
+    ).join('\n');
+    expect(line).toContain('is now the Archivist, appointed by the Prime Minister.');
   });
 
   it('a second assign replaces the prior holder', async () => {
-    const giver = founderGiver();
-    const alice = makeAvatar('alice');
-    const bob = makeAvatar('bob');
-
-    await run(
-      giver,
-      {
-        subcommand: 'assign',
-        target: { stuff: alice, raw: 'alice' } as MqlOneResult,
-        office: 'prime-minister',
-      } as CommandModel,
-      makeContext(giver),
-    );
-    await run(
-      giver,
-      {
-        subcommand: 'assign',
-        target: { stuff: bob, raw: 'bob' } as MqlOneResult,
-        office: 'prime-minister',
-      } as CommandModel,
-      makeContext(giver),
-    );
-
-    const held = await CompactApi.officeHolderOf('prime-minister');
-    expect(held.kind).toBe('explicit');
-    if (held.kind === 'explicit') expect(held.holderPlayerId).toBe('bob');
-    expect(await CompactApi.holdsOffice(alice, 'prime-minister')).toBe(false);
+    await assign(founderGiver(), makeAvatar('alice'), 'archivist');
+    await assign(founderGiver(), makeAvatar('bob'), 'archivist');
+    const held = await CompactApi.officeHolderOf('archivist');
+    expect(held.kind === 'seated' && held.holderPlayerId).toBe('bob');
+    expect(await CompactApi.holdsOffice(makeAvatar('alice'), 'archivist')).toBe(false);
   });
 
-  it('vacate reverts the seat to the founder default', async () => {
-    const giver = founderGiver();
-    const alice = makeAvatar('alice');
-    await run(
-      giver,
-      {
-        subcommand: 'assign',
-        target: { stuff: alice, raw: 'alice' } as MqlOneResult,
-        office: 'prime-minister',
-      } as CommandModel,
-      makeContext(giver),
-    );
+  it('vacate empties the seat; its duties return to the Prime Minister', async () => {
+    await assign(founderGiver(), makeAvatar('alice'), 'archivist');
+    const composed = vi.spyOn(Mml, 'compose');
+    const ctx = makeContext(founderGiver());
+    await run(founderGiver(), { subcommand: 'vacate', office: 'archivist' } as CommandModel, ctx);
+    expect(await CompactApi.officeHolderOf('archivist')).toEqual({
+      kind: 'vacant',
+      officeKey: 'archivist',
+      dutiesWith: 'prime-minister',
+    });
+    expect(ctx.getNotes()).not.toContainEqual(expect.objectContaining({ kind: 'refused' }));
+    const line = composed.mock.calls.map(([strings, ...vals]) =>
+      (strings as TemplateStringsArray).reduce((acc, str, i) => acc + str + (i < vals.length ? String(vals[i]) : ''), ''),
+    ).join('\n');
+    expect(line).toContain("The Archivist's seat is vacant; its duties return to the Prime Minister.");
+  });
 
-    const ctx = makeContext(giver);
-    await run(
-      giver,
-      { subcommand: 'vacate', office: 'prime-minister' } as CommandModel,
-      ctx,
+  it('vacating a vacant seat is refused: office-already-vacant', async () => {
+    const ctx = makeContext(founderGiver());
+    await run(founderGiver(), { subcommand: 'vacate', office: 'archivist' } as CommandModel, ctx);
+    expect(ctx.getNotes()).toContainEqual(
+      expect.objectContaining({ kind: 'refused', reason: 'office-already-vacant' }),
     );
+  });
 
-    const held = await CompactApi.officeHolderOf('prime-minister');
-    expect(held.kind).toBe('founder');
-    expect(ctx.getNotes()).not.toContainEqual(
-      expect.objectContaining({ kind: 'controller-rejected' }),
+  it('anyone but the Prime Minister is refused: office-not-appointer', async () => {
+    const ctx = await assign(makeAvatar('bob'), makeAvatar('alice'), 'archivist');
+    expect(ctx.getNotes()).toContainEqual(
+      expect.objectContaining({ kind: 'refused', reason: 'office-not-appointer' }),
+    );
+    expect((await CompactApi.officeHolderOf('archivist')).kind).toBe('vacant');
+    const vctx = makeContext(makeAvatar('bob'));
+    await run(makeAvatar('bob'), { subcommand: 'vacate', office: 'archivist' } as CommandModel, vctx);
+    expect(vctx.getNotes()).toContainEqual(
+      expect.objectContaining({ kind: 'refused', reason: 'office-not-appointer' }),
+    );
+  });
+
+  it('an elected seat is refused: office-elected, for assign and vacate', async () => {
+    const ctx = await assign(founderGiver(), makeAvatar('alice'), 'speaker-capital-house');
+    expect(ctx.getNotes()).toContainEqual(
+      expect.objectContaining({ kind: 'refused', reason: 'office-elected' }),
+    );
+    const pm = await assign(founderGiver(), makeAvatar('alice'), 'prime-minister');
+    expect(pm.getNotes()).toContainEqual(
+      expect.objectContaining({ kind: 'refused', reason: 'office-elected' }),
+    );
+    const vctx = makeContext(founderGiver());
+    await run(founderGiver(), { subcommand: 'vacate', office: 'prime-minister' } as CommandModel, vctx);
+    expect(vctx.getNotes()).toContainEqual(
+      expect.objectContaining({ kind: 'refused', reason: 'office-elected' }),
+    );
+    expect((await CompactApi.officeHolderOf('speaker-capital-house')).kind).toBe('vacant');
+  });
+
+  it('the Prime Minister may not seat themself as the Archivist: office-two-hands', async () => {
+    const ctx = await assign(founderGiver(), founderGiver(), 'archivist');
+    expect(ctx.getNotes()).toContainEqual(
+      expect.objectContaining({ kind: 'refused', reason: 'office-two-hands' }),
+    );
+    // Another executive seat is fine.
+    const ok = await assign(founderGiver(), founderGiver(), 'minister-of-trade');
+    expect(ok.getNotes()).not.toContainEqual(expect.objectContaining({ kind: 'refused' }));
+  });
+
+  it('a seated Archivist cannot appoint (only the PM seats executive seats)', async () => {
+    await assign(founderGiver(), makeAvatar('alice'), 'archivist');
+    const ctx = await assign(makeAvatar('alice'), makeAvatar('bob'), 'minister-of-trade');
+    expect(ctx.getNotes()).toContainEqual(
+      expect.objectContaining({ kind: 'refused', reason: 'office-not-appointer' }),
     );
   });
 
   it('assign to an unknown office is rejected with the right reason', async () => {
-    const giver = founderGiver();
-    const alice = makeAvatar('alice');
-    const ctx = makeContext(giver);
-    await run(
-      giver,
-      {
-        subcommand: 'assign',
-        target: { stuff: alice, raw: 'alice' } as MqlOneResult,
-        office: 'grand-vizier',
-      } as CommandModel,
-      ctx,
-    );
-    // ⭐ Named by the one rule (naming overhaul D-C5): an unknown office
-    // is `no-such-name`, listing the offices there are.
+    const ctx = await assign(founderGiver(), makeAvatar('alice'), 'grand-vizier');
     expect(ctx.getNotes()).toContainEqual(
       expect.objectContaining({ kind: 'refused', reason: 'no-such-name' }),
     );
@@ -336,85 +352,45 @@ describe('office (assign / vacate / list controllers)', () => {
   it('assign with no resolved target notes no-target', async () => {
     const giver = founderGiver();
     const ctx = makeContext(giver);
-    await run(
-      giver,
-      { subcommand: 'assign', office: 'prime-minister' } as CommandModel,
-      ctx,
-    );
+    await run(giver, { subcommand: 'assign', office: 'archivist' } as CommandModel, ctx);
     expect(ctx.getNotes()).toContainEqual(
-      expect.objectContaining({
-        kind: 'controller-rejected',
-        reason: 'no-target',
-      }),
+      expect.objectContaining({ kind: 'controller-rejected', reason: 'no-target' }),
     );
   });
 
-  it('bare office / list renders the roster without a rejection', async () => {
-    const giver = founderGiver();
-    const ctx = makeContext(giver);
-    await run(giver, { subcommand: 'list' } as CommandModel, ctx);
-    expect(ctx.getNotes()).not.toContainEqual(
-      expect.objectContaining({ kind: 'controller-rejected' }),
-    );
-  });
-
-  // Authority (founder-only assign/vacate) is enforced by the
-  // `requiresFoundingAuthority` subcommand validator in the dispatcher,
-  // BEFORE `execute` runs — not by the controller. It is covered by
-  // `requiresFoundingAuthority.test.ts` and the subcommand-validator
-  // dispatch test, not re-tested here (the `WizardController` precedent).
-
-  it('a public list works for a non-founder', async () => {
-    const nonFounder = makeAvatar('rando');
-    const ctx = makeContext(nonFounder);
-    await run(nonFounder, { subcommand: 'list' } as CommandModel, ctx);
-    expect(ctx.getNotes()).not.toContainEqual(
-      expect.objectContaining({ kind: 'controller-rejected' }),
-    );
+  it('a public list works for anyone', async () => {
+    const nonPm = makeAvatar('rando');
+    const ctx = makeContext(nonPm);
+    await run(nonPm, { subcommand: 'list' } as CommandModel, ctx);
+    expect(ctx.getNotes()).not.toContainEqual(expect.objectContaining({ kind: 'controller-rejected' }));
   });
 
   it("assign refuses a character that is not its account's Compact character, and seats the one that is", async () => {
     seedDoc('users', { playerIds: ['carol', 'carol-alt'] });
-    const giver = founderGiver();
-    let ctx = makeContext(giver);
-    await run(
-      giver,
-      {
-        subcommand: 'assign',
-        target: { stuff: makeAvatar('carol-alt'), raw: 'carol-alt' } as MqlOneResult,
-        office: 'prime-minister',
-      } as CommandModel,
-      ctx,
-    );
+    let ctx = await assign(founderGiver(), makeAvatar('carol-alt'), 'archivist');
     expect(ctx.getNotes()).toContainEqual(
       expect.objectContaining({ kind: 'refused', reason: 'office-needs-compact-character' }),
     );
-    expect((await CompactApi.officeHolderOf('prime-minister')).kind).toBe('founder');
-
-    ctx = makeContext(giver);
-    await run(
-      giver,
-      {
-        subcommand: 'assign',
-        target: { stuff: makeAvatar('carol'), raw: 'carol' } as MqlOneResult,
-        office: 'prime-minister',
-      } as CommandModel,
-      ctx,
-    );
-    const held = await CompactApi.officeHolderOf('prime-minister');
-    expect(held.kind === 'explicit' && held.holderPlayerId).toBe('carol');
+    expect((await CompactApi.officeHolderOf('archivist')).kind).toBe('vacant');
+    ctx = await assign(founderGiver(), makeAvatar('carol'), 'archivist');
+    const held = await CompactApi.officeHolderOf('archivist');
+    expect(held.kind === 'seated' && held.holderPlayerId).toBe('carol');
   });
 
-  it('list names the founder default by its character, and never the founder credential', async () => {
+  it('list: the PM by character, vacant executive seats with duties, vacant Speakers; never a credential or a founder', async () => {
     vi.spyOn(PlayerApi, 'storedNameOf').mockImplementation(async (id: string) =>
       id === FOUNDER_PID ? 'Odile Marsh' : null,
     );
     const composed = vi.spyOn(Mml, 'fromMarkup');
     const giver = makeAvatar('rando');
     await run(giver, { subcommand: 'list' } as CommandModel, makeContext(giver));
-    const said = composed.mock.calls.map(([text]) => String(text)).join('\n');
-    expect(said).toContain('Odile Marsh (by default — the founder)');
-    expect(said).not.toContain(FOUNDER_HANDLE);
-    expect(said).not.toContain(FOUNDER_LOGIN);
+    const text = said(composed);
+    expect(text).toContain('  Prime Minister [executive/constituted] — Odile Marsh');
+    expect(text).toContain('  Speaker of the Capital House [legislative/constituted] — vacant\n');
+    expect(text).toContain('  Archivist [executive/statute] — vacant · duties with the Prime Minister');
+    expect(text).toContain('  Governor of the Central Bank [executive/established] — vacant · duties with the Prime Minister');
+    expect(text.toLowerCase()).not.toContain('founder');
+    expect(text).not.toContain('by default');
+    expect(text).not.toContain(FOUNDER_HANDLE);
   });
 });

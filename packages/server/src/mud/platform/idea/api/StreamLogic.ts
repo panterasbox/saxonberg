@@ -897,7 +897,7 @@ function unsubscribeReader(service: Service, key: string): void {
 }
 
 // ---- per-streamer overlay reading -----------------------------------------
-// Each streamer's own channels (their body's, else the founder's env seed)
+// Each streamer's own channels (their body's, else the deploy env's seed)
 // are `addTuned` under that streamer's sentinel so the reader opens via the
 // presence edge; delivered lines carry the channel handle, which
 // `BroadcastFeed` matches against each streamer's channels before

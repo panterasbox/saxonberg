@@ -1,7 +1,7 @@
 /**
  * Office-owned groups (pack-installer W1.8, slate A25): `GroupApi.ownsGroup`
  * resolves a plain owner by templatePath and an `office:<key>` owner
- * through `CompactApi.holdsOffice` — founder default included — so a
+ * through `CompactApi.holdsOffice` — the vacancy rule included — so a
  * seat handoff transfers ownership with the Group document UNCHANGED.
  */
 
@@ -38,7 +38,7 @@ function stubOffices(explicit: Record<string, string>): void {
     const path = (subject as Idea | null)?.getTemplatePath() ?? null;
     const holder = explicit[key];
     if (holder) return path === holder;
-    return path === FOUNDER; // founder default
+    return path === FOUNDER; // the PM, carrying the vacant seats' duties
   });
 }
 

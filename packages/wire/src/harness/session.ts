@@ -252,6 +252,12 @@ export interface SessionOptions {
    * is — a test account made now is a first-hour account. Test world only.
    */
   accountAgeS?: number;
+  /**
+   * ⭐ Offices to empty at sign-in, before `offices:` are seated (archive
+   * D36): how a drive hands back a seat no verb vacates — the Prime
+   * Minister's returns to its holder by rule. Test world only.
+   */
+  vacate?: string[];
 }
 
 /** The forged proxy header a session sends, if any. */
@@ -290,6 +296,7 @@ async function login(
       ...(opts.characters !== undefined ? { characters: opts.characters } : {}),
       ...(opts.character !== undefined ? { character: opts.character } : {}),
       ...(opts.accountAgeS !== undefined ? { accountAgeS: opts.accountAgeS } : {}),
+      ...(opts.vacate?.length ? { vacate: opts.vacate } : {}),
     }),
   });
   let res: Response | null = null;

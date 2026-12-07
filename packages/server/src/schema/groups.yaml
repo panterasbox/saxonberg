@@ -13,8 +13,8 @@ purpose: |
   which are minted in CODE by `AccessRegistry.onCreate`, idempotently.
   That is why wiping this collection is survivable: the axis groups come
   back on the next boot, and `PackApi.reprovision` re-mints the packs'
-  groups from the install records. Founder access is part of the boot phase,
-  not an operator's memory.
+  groups from the install records. The Prime Minister's access is part of
+  the boot phase, not anyone's memory.
 invariants:
   - >-
     Group membership is durable identifiers only — never a live reference.

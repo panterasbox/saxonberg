@@ -3,8 +3,8 @@ category: banking
 controller: /platform/idea/cmd/banking/TreasuryBookController
 description: "The Treasury — the Minister of Finance's book, and appropriation"
 help: |
-  The Treasury's surface, gated on the `minister-of-finance` office (the
-  founder by default, or a handed-off holder). The Treasury is the state's
+  The Treasury's surface, gated on the `minister-of-finance` office (its
+  holder, or the Prime Minister while the seat is vacant). The Treasury is the state's
   one account, at the Central Bank: the perpetual lands in it, the demo tax
   accumulates in it, and everything fiscal is spent FROM it — the Arrival
   Note's principal, a business's opening advance, and whatever the Minister

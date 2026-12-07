@@ -16,27 +16,25 @@
  *
  * ## The five kinds
  *
- * | kind | resolves through | founder passes? |
+ * | kind | resolves through | the Prime Minister passes on a cold box? |
  * |---|---|---|
  * | `entity` | templatePath match — the shipped proprietor edge | no |
- * | `office` | `CompactApi.holdsOffice` | **yes — founder default** |
+ * | `office` | `CompactApi.holdsOffice` | **yes — a vacant executive seat's duties are the PM's** (a vacant elected seat: nobody) |
  * | `seat` | `GovernmentApi.holdsSeat` | no |
- * | `committee` | `CompactApi.isCommitteeMember` | no — the founder sits on no committee (wizard-axis D18) |
+ * | `committee` | `CompactApi.isCommitteeMember` | no — nobody sits on every committee (wizard-axis D18) |
  * | `owners` | the majority holder of an organization's cap table (`CapTableMixin`) | only if the majority holder's own authority does |
  *
- * ⚠ The *founder passes* column is load-bearing, not trivia. Only
- * `office` carries the founder default, so **an authority
- * the founder cannot satisfy is one nobody can satisfy on a cold box**
- * until a human edits a group by hand. That is why the Compact's own press office names a committee rather
- * than a group that could seed empty.
+ * ⚠ The last column is load-bearing, not trivia. Only `office` carries
+ * the vacancy rule, so **an authority the Prime Minister cannot satisfy
+ * on a cold box is one nobody can satisfy** until a human edits a group
+ * by hand. That is why the Compact's own press office names a committee
+ * rather than a group that could seed empty.
  *
- * ⭐ **There is no `founder` kind** (hiring review, 2026-12-02, the
- * owner: *"things should only check real offices and institutions and
- * those get filled by the founder tentatively until there's a userbase"*).
- * An organization the founder runs before there is anyone to hand it to
+ * ⭐ **Things check real offices and institutions** (hiring review,
+ * 2026-12-02). An organization run before there is anyone to hand it to
  * names a caretaker OFFICE — the Moderators' Guild `guild-master`, the
- * show's company `show-owner` — which the founder holds by default and
- * hands off with `office assign`, like every other seat.
+ * show's company `show-owner` — a vacant executive seat whose duties rest
+ * with the Prime Minister until `office assign` fills it.
  *
  * ⭐ `owners` (the institutions slate's cap table) is
  * *whoever holds a majority of this organization's table appoints*: a
@@ -78,7 +76,7 @@ export interface EntityPrincipalRef {
   path: string;
 }
 
-/** A Compact office, by key — carries the founder default. */
+/** A Compact office, by key — carries the vacancy rule (`CompactApi.holdsOffice`). */
 export interface OfficePrincipalRef {
   kind: 'office';
   /** The `OFFICE_APPARATUS` key (e.g. `prime-minister`). */
@@ -94,7 +92,7 @@ export interface SeatPrincipalRef {
   seat: string;
 }
 
-/** The committee holding title over a path — carries the founder backstop. */
+/** The committee holding title over a path. */
 export interface CommitteePrincipalRef {
   kind: 'committee';
   /** The parcel path whose title-holding group *is* the committee. */

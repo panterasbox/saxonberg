@@ -13,33 +13,29 @@
  * Modeled on `AccessRegistry`, minus all seeding:
  *
  *   - The **apparatus** (`OFFICE_APPARATUS`) is an authored code constant
- *     — there is nothing to seed and "re-seeding never clobbers
- *     occupants" is trivial. `onCreate` does **no DB work**: it only
- *     reads the founder credential env into instance fields.
- *   - **Occupancy is founder-default + sparse handoffs.** The founder
- *     account's **Compact character** is the computed default holder of
- *     every office — a character, never the account, so the founder's other
- *     characters hold no default seat. The `office_holders`
- *     collection stores only explicit handoffs (empty at founding, one
- *     row per handed-off office). `holderOf` = explicit holder if a row
- *     exists, else the founder; `assign` upserts the row, `vacate`
- *     deletes it (reverting to the founder).
- *   - The **founder is identified by external credential** —
- *     `FOUNDER_GOOGLE_EMAIL` and/or `FOUNDER_TWITCH_HANDLE`, resolved
- *     through `User` ↔ `GoogleProfile`/`TwitchProfile`. Orthogonal to the
- *     `streamers` axis and the `isWizard` code-trust axis. Returns false
- *     until the founder has logged in (no matching `User` yet) —
- *     appointment is simply inert until then, which is correct. The
+ *     — there is nothing to seed. `onCreate` does **no DB work**: it only
+ *     reads the deploy credential env into instance fields.
+ *   - **Occupancy is sparse handoffs.** `office_holders` stores one row
+ *     per seated office. A seat with no row is **vacant**, and what that
+ *     means is the seat's kind (`Office.getAppointedBy`): an appointed
+ *     seat's duties rest with the holder of the office that seats it; an
+ *     elected seat has none. `assign` upserts the row, `vacate` deletes it.
+ *   - ⭐ **One rule, and only one, names the founder: the founder holds the
+ *     Prime Minister's seat** — until an election certifies a holder (a
+ *     row). The founder's account is recognized by the deploy credential
+ *     (`FOUNDER_GOOGLE_EMAIL` and/or `FOUNDER_TWITCH_HANDLE`, resolved
+ *     through `User` ↔ `GoogleProfile`/`TwitchProfile`) and the seat goes
+ *     to that account's **Compact character**. Nothing else in the engine
+ *     asks who the founder is: every other authority asks an office. The
  *     credential is the RECOGNIZER only: it is never a label (no email or
  *     handle reaches any output — front-page-sources D9).
  *
  * The founder's ACCOUNT is resolved once: the profile lookup runs until it
- * finds the founder's `User`, and its id is kept from then on (a lookup
- * that finds nobody keeps nothing, so a founder logging in after boot is
+ * finds the account's `User`, and its id is kept from then on (a lookup
+ * that finds nobody keeps nothing, so an account signing in after boot is
  * recognized at the next check). Its Compact character is read fresh on
  * every check — from a loaded body's live account object, else one read of
- * that `User` row by id — so a designation moves every default seat with
- * no write (D7).
+ * that `User` row by id — so a designation moves the seat with no write.
  */
 
 import { Idea } from '../../lib/stuff/Idea';
@@ -56,6 +52,9 @@ import {
   type OfficeRosterRow,
   type OfficeAssignResult,
 } from '../../lib/governance/Office';
+
+/** The one seat held by rule while no election has certified a holder. */
+const PRIME_MINISTER = 'prime-minister';
 import { OfficeHolder } from '../../lib/governance/OfficeHolder';
 import type { VetoResult } from '../../lib/errors';
 import type { EvictionContext } from '../../lib/stuff/Stuff';
@@ -92,9 +91,9 @@ export default class OfficeRegistry extends OfficeRegistryBase {
   public canEvict(_context: EvictionContext): VetoResult {
     return { ok: false, reason: 'system singleton; never culled' };
   }
-  /** Founder Google email, lowercased at warm (null = unconfigured). */
+  /** The deploy credential's Google email, lowercased (null = unset). */
   private founderGoogleEmail: string | null = null;
-  /** Founder Twitch login (lowercased handle), at warm (null = unset). */
+  /** The deploy credential's Twitch login, lowercased (null = unset). */
   private founderTwitchLogin: string | null = null;
   /**
    * The founder account's `User` id, once a lookup has found it, and the
@@ -114,84 +113,64 @@ export default class OfficeRegistry extends OfficeRegistryBase {
       rawHandle.length > 0 ? rawHandle.toLowerCase() : null;
     if (this.founderGoogleEmail === null && this.founderTwitchLogin === null) {
       // Mirrors the absent-WIZARD_PLAYER_IDS degrade: with no credential
-      // configured `isFounder` is always false and every office resolves
-      // to a default seat nobody is in. The deploy contract — set the env
-      // to seat the founder.
+      // configured the Prime Minister's seat is vacant until a holder is
+      // certified. The deploy contract — set the env to seat it.
       console.warn(
         '[OfficeRegistry] neither FOUNDER_GOOGLE_EMAIL nor ' +
-          'FOUNDER_TWITCH_HANDLE is set; isFounder will always be false ' +
-          'and every default seat is empty until configured.',
+          "FOUNDER_TWITCH_HANDLE is set; the Prime Minister's seat is " +
+          'vacant until configured.',
       );
     }
   }
 
-  // ── Founder resolution (gated) ──
-
-  /** True iff the player's owning `User` matches the founder credential. */
-  @CallSecurity(OfficeApiCallers)
-  public async isFounder(playerId: string): Promise<boolean> {
-    return this.computeIsFounder(playerId);
-  }
-
   // ── Occupancy reads (gated) ──
 
-  /** Who holds an office: explicit handed-off holder, else the founder. */
+  /**
+   * Who holds an office: its row's holder; else, for the Prime Minister's
+   * seat, the holder by rule (the founder account's Compact character);
+   * else vacant, with the office whose holder carries its duties
+   * (`appointedBy`, null for an elected seat).
+   */
   @CallSecurity(OfficeApiCallers)
   public async holderOf(officeKey: string): Promise<OfficeHolderResult> {
-    const office = Office.byKey(officeKey);
-    if (!office) return { kind: 'unknown', officeKey };
-    const row = await OfficeHolder.findByOfficeKey(office.getKey());
-    if (row && row.holderId.length > 0) {
-      return {
-        kind: 'explicit',
-        officeKey: office.getKey(),
-        holderPlayerId: row.holderId,
-      };
-    }
-    return {
-      kind: 'founder',
-      officeKey: office.getKey(),
-      holderPlayerId: await this.founderSeatHolder(),
-    };
+    return this.resolveHolder(officeKey);
   }
 
   /**
-   * Does `playerId` hold `officeKey`? Explicit match, or — on the founder
-   * default — is it the founder account's Compact character. ⚠ The
-   * founder's OTHER characters do not hold the default seats: offices seat
-   * characters, never accounts (front-page-sources D7).
+   * May `playerId` exercise `officeKey`? Its holder may; while the seat is
+   * vacant, whoever may exercise the office that seats it (an elected
+   * seat's vacancy has no duties, so nobody). Bounded by the apparatus's
+   * length — `appointedBy` never cycles, and the bound makes sure of it.
    */
   @CallSecurity(OfficeApiCallers)
   public async holdsOffice(
     playerId: string,
     officeKey: string,
   ): Promise<boolean> {
-    const office = Office.byKey(officeKey);
-    if (!office) return false;
     const id = (playerId ?? '').trim();
     if (id.length === 0) return false;
-    const row = await OfficeHolder.findByOfficeKey(office.getKey());
-    if (row && row.holderId.length > 0) return row.holderId === id;
-    return (await this.founderSeatHolder()) === id;
+    let key: string | null = officeKey;
+    for (let hops = 0; key !== null && hops <= OFFICE_APPARATUS.length; hops++) {
+      const held = await this.resolveHolder(key);
+      if (held.kind === 'unknown') return false;
+      if (held.kind === 'seated') return held.holderPlayerId === id;
+      key = held.dutiesWith;
+    }
+    return false;
   }
 
   /**
-   * Every office key `playerId` holds — every default seat when it is the
-   * founder's Compact character, plus its handed-off ones.
+   * Every office `playerId` is seated in. ⚠ Not the vacant seats whose
+   * duties fall to it — the roster prints those as vacant.
    */
   @CallSecurity(OfficeApiCallers)
   public async officesOf(playerId: string): Promise<string[]> {
     const id = (playerId ?? '').trim();
     if (id.length === 0) return [];
-    const founder = (await this.founderSeatHolder()) === id;
     const out: string[] = [];
     for (const office of OFFICE_APPARATUS) {
-      const row = await OfficeHolder.findByOfficeKey(office.getKey());
-      if (row && row.holderId.length > 0) {
-        if (row.holderId === id) out.push(office.getKey());
-      } else if (founder) {
-        out.push(office.getKey());
-      }
+      const held = await this.resolveHolder(office.getKey());
+      if (held.kind === 'seated' && held.holderPlayerId === id) out.push(office.getKey());
     }
     return out;
   }
@@ -199,16 +178,13 @@ export default class OfficeRegistry extends OfficeRegistryBase {
   /** The public transparency surface: every office + its current holder. */
   @CallSecurity(OfficeApiCallers)
   public async roster(): Promise<OfficeRosterRow[]> {
-    const founderSeat = await this.founderSeatHolder();
     const out: OfficeRosterRow[] = [];
     for (const office of OFFICE_APPARATUS) {
-      const identity = office.toRosterRow();
-      const row = await OfficeHolder.findByOfficeKey(office.getKey());
-      const explicit = !!(row && row.holderId.length > 0);
+      const held = await this.resolveHolder(office.getKey());
       out.push({
-        ...identity,
-        holderPlayerId: explicit ? row!.holderId : founderSeat,
-        isFounderDefault: !explicit,
+        ...office.toRosterRow(),
+        holderPlayerId: held.kind === 'seated' ? held.holderPlayerId : null,
+        dutiesWith: held.kind === 'vacant' ? held.dutiesWith : null,
       });
     }
     return out;
@@ -217,9 +193,9 @@ export default class OfficeRegistry extends OfficeRegistryBase {
   // ── Mutations (gated) ──
 
   /**
-   * Upsert the explicit-holder row (auditable replace). A write: whether
-   * `playerId` MAY be seated is the Compact's question, asked before this
-   * (`CompactLogic`, D10).
+   * Upsert the holder row (auditable replace). A write: whether `playerId`
+   * MAY be seated, and by whom, is the Compact's question, asked before
+   * this (`CompactLogic`).
    */
   @CallSecurity(OfficeApiCallers)
   public async assign(
@@ -256,39 +232,59 @@ export default class OfficeRegistry extends OfficeRegistryBase {
     row.officeKey = office.getKey();
     row.holderId = id;
     await row.save();
-    // priorHolderId null = the seat was on the founder default.
+    // priorHolderId null = the seat was vacant.
     return { changed: true, priorHolderId: null, ok: true };
   }
 
-  /** Delete the handoff row → revert to the founder default. */
+  /**
+   * Delete the holder row: the seat is vacant. Returns the holder it
+   * emptied, or `null` when there was no row (already vacant, or an
+   * unknown key).
+   */
   @CallSecurity(OfficeApiCallers)
-  public async vacate(officeKey: string): Promise<boolean> {
+  public async vacate(officeKey: string): Promise<string | null> {
     const office = Office.byKey(officeKey);
-    if (!office) return false;
+    if (!office) return null;
     const row = await OfficeHolder.findByOfficeKey(office.getKey());
-    if (!row || !row._id) return false; // already on the founder default
+    if (!row || !row._id) return null;
+    const prior = row.holderId.length > 0 ? row.holderId : null;
     await row.delete();
-    return true;
+    return prior;
   }
 
   // ── Private helpers (ungated — internal callers route here, never the
   // gated public methods, since an intra-singleton self-call resolves the
   // caller to this Registry, which is outside the office-face allowlist) ──
 
+  /** The holder of `officeKey`, read once (see {@link holderOf}). */
+  private async resolveHolder(officeKey: string): Promise<OfficeHolderResult> {
+    const office = Office.byKey(officeKey);
+    if (!office) return { kind: 'unknown', officeKey };
+    const key = office.getKey();
+    const row = await OfficeHolder.findByOfficeKey(key);
+    if (row && row.holderId.length > 0) {
+      return { kind: 'seated', officeKey: key, holderPlayerId: row.holderId };
+    }
+    if (key === PRIME_MINISTER) {
+      const byRule = await this.founderSeatHolder();
+      if (byRule !== null) return { kind: 'seated', officeKey: key, holderPlayerId: byRule };
+    }
+    return { kind: 'vacant', officeKey: key, dutiesWith: office.getAppointedBy() };
+  }
+
   /**
-   * ⭐ The founder default's holder (D7): the founder account's Compact
-   * character, found from the configured credential (the profile, then the
-   * account that links it) — or `null` while the founder has never signed
-   * in or has no character. The designation is read per check, so a
-   * designation change moves every default seat with no write.
+   * ⭐ The one rule that names the founder: the Prime Minister's seat, held
+   * by the founder account's Compact character — found from the deploy
+   * credential (the profile, then the account that links it) — or `null`
+   * while that account has never signed in or has no character. Read per
+   * check, so a designation moves the seat with no write.
    */
   private async founderSeatHolder(): Promise<string | null> {
     const user = await this.founderAccount();
     return user?.compactCharacterId() ?? null;
   }
-
   /**
-   * The founder's `User`, current: a loaded body's live account object when
+   * The founder account's `User`, current: a loaded body's live account object when
    * one is here, else the row read by its remembered id, else (nothing
    * remembered yet, or the row is gone) the profile lookup — whose find is
    * remembered only when it finds somebody.
@@ -340,39 +336,6 @@ export default class OfficeRegistry extends OfficeRegistryBase {
       }
     }
     return null;
-  }
-
-  private async computeIsFounder(playerId: string): Promise<boolean> {
-    const id = (playerId ?? '').trim();
-    if (id.length === 0) return false;
-    const user = await this.resolveUserForPlayer(id);
-    if (!user) return false;
-    return this.userMatchesFounder(user);
-  }
-
-  private async resolveUserForPlayer(playerId: string): Promise<User | null> {
-    const users = await User.find<User>({ playerIds: playerId });
-    return users.length > 0 && users[0] ? users[0] : null;
-  }
-
-  private async userMatchesFounder(user: User): Promise<boolean> {
-    if (this.founderGoogleEmail !== null && user.googleProfileId) {
-      const profile = await GoogleProfile.findById(user.googleProfileId);
-      if (
-        profile &&
-        profile.email.toLowerCase() === this.founderGoogleEmail
-      ) {
-        return true;
-      }
-    }
-    if (this.founderTwitchLogin !== null && user.twitchProfileId) {
-      const profile = await TwitchProfile.findById(user.twitchProfileId);
-      // TwitchProfile.login is already the lowercased handle.
-      if (profile && profile.login === this.founderTwitchLogin) {
-        return true;
-      }
-    }
-    return false;
   }
 
   /** Singleton refusal (mirrors RecipeCatalogue / AccessRegistry). */

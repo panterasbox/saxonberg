@@ -3595,16 +3595,13 @@ export interface ProgramListing {
 /**
  * ⭐ A public face on the front page (front-page-sources D11): the show's
  * host line carries the Compact character's NAME only; the masthead also
- * carries the seat, `acting` while it rests on the founder default, and the
- * avatar. A standalone frozen row: it has no field for an email, a handle
+ * carries the seat and the avatar. A standalone frozen row: it has no field for an email, a handle
  * or a playerId, so no credential can reach a visitor.
  */
 export interface FrontHost {
   name: string;
   /** The seat's display name (the masthead only). */
   seat?: string;
-  /** True while that seat rests on the founder default (no hand-off). */
-  acting?: boolean;
   /** The character's own avatar image, a media key (the client resolves it). */
   avatar?: string;
 }

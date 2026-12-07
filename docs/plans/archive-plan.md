@@ -619,6 +619,22 @@ the rest *"yes to all"*)
 - **D34 — The tool writes the public key to the box's env file and prints the one SSM command** (D21): the box holds
   no SSM credentials.
 
+**Decided in the build** (W1–W3; recorded here and on the MR)
+
+- **D35 — The appointer is the acting character** (`ExecutionContextApi.getActor()`), not `getActingAuthor()`:
+  authorship is the labor plane; who may seat is the character typing the Compact act. And the two-hands check runs
+  **before** the Compact-character check (the plan's D5 had it after): a Prime Minister is always an account's
+  Compact character, so the two orders refuse the same people, and asking two hands first keeps the refusal on the
+  rule that matters.
+- **D36 — A test-only login option `vacate: [<office>]`** (wire `SessionOptions`, `TestAuthRoutes`, `TestCast` in
+  `TestHooks`) empties offices at sign-in before `offices:` are seated. No verb vacates an elected seat any more, so a
+  drive that certified a Prime Minister with `offices:` hands the seat back to its holder by rule this way
+  (`nutrition-fitness`, `world-scan` step 14, `front-page-sources`). Not player surface.
+- **D37 — The test vacate twin keeps only the write.** `CompactApi.assignOfficeForTest` / `vacateOfficeForTest`
+  now forward to their own logic twins (`CompactLogic.assignOfficeForTest`: the Compact-character check and the write;
+  `vacateOfficeForTest`: the write) — the logic cannot tell which Api static called it, so the verb path and the
+  harness path are two logic methods, not a flag.
+
 **Words**
 
 - **D24 — The lines.** Transcript lines are used verbatim. The lines D29 accepted, each a row or a model string:
@@ -723,6 +739,13 @@ commit staged **by name**. Rebuild `packages/types` before reading a type error 
   seat* or *the deploy credential*; the six PM-seating wire and
   walk tests' server-side unit equivalents pass; `office` in a dev world reads as drive step 1.
 - **Commit:** `refactor(offices): no founder default — executive seats the PM appoints, elected seats nobody does`
+- ✅ **Done** (W1). `OfficeHolderResult` is `seated · vacant(dutiesWith) · unknown`; `holdsOffice` walks
+  `appointedBy` while vacant (bounded); `OfficeRegistry.vacate` returns the emptied holder; `CompactApi.vacateOffice`
+  returns `OfficeVacateResult` (`office-already-vacant`). The lock (`compactLockOf`) skips elected seats, so tests that
+  staged the lock on the PM's seat now stage it on the Archivist's. `GroupControllerBase.describeOwner` is now
+  `seatWords` alone (its `presentHolder` went). `lint:wizard-axis`'s allowlist fell by one (OfficeRegistry). The
+  harness needed D36 — surprise: six wire/e2e files vacated the PM's seat **by verb**, which is now refused. The
+  `requiresFoundingAuthority` deletions landed in W6's commit `2bbd61b84b` (they were staged when it was made).
 
 ### W2 — An office changing hands is announced (D6, D7)
 

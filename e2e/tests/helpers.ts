@@ -332,16 +332,13 @@ export async function sendUntil(
  * This is how the suite obtains in-world authority, and the shape is the
  * whole point: nothing here is test-only. `FOUNDER_GOOGLE_EMAIL` is the
  * shipped deploy contract, `OfficeRegistry` reads it at boot exactly as
- * it does in production, and the resulting session passes
- * `requiresFoundingAuthority` because it genuinely is the founder — not
- * because anything learned it was a test.
+ * it does in production, and the resulting session holds the Prime
+ * Minister's seat because it genuinely is the deploy credential's account —
+ * not because anything learned it was a test.
  *
- * ⚠ **INTERIM — this should be based on the OFFICE, not the founder.**
- * Founding authority is deliberately narrow (draft constitution Art. XI):
- * the one power above the office system is the power to seat and unseat
- * officeholders. Leaning on it for *every* capability a spec needs is
- * the opposite of that — the founder holds every seat by default, so a
- * founder session is an all-offices session, and a spec that wanted the
+ * ⚠ **Ask for the office, not this account.** The Prime Minister carries
+ * every vacant executive seat's duties, so a session as this account is
+ * an all-executive-offices session, and a spec that wanted the
  * Governorship quietly gets the Prime Ministership too.
  *
  * The right shape is: seat an ordinary character in the one office the

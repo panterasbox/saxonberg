@@ -525,7 +525,7 @@ let hostFilterUnsetWarned = false;
 /**
  * ⭐ The host's list, read ONCE from the file the operator points at
  * (`HOST_FILTER_FILE`; SSM in deployment). Unset: one warning and nothing
- * is filtered — the `FOUNDER_GOOGLE_EMAIL` contract. Set but unreadable:
+ * is filtered — the same contract as the deploy credential. Set but unreadable:
  * one loud error and nothing is filtered (a missing list is the
  * operator's to fix, and refusing every line would be a backstop). No
  * verb reads or writes it; no seat can change it.

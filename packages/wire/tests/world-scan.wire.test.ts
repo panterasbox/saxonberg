@@ -81,8 +81,8 @@ function expectWorldRefusal(result: Awaited<ReturnType<Session['cmd']>>): void {
 
 beforeAll(async () => {
   player = await standIn(PLAZA, 'scan');
-  // The founder holds the PM seat by founder default — the authority
-  // obtained the way production obtains it, never a test-only grant.
+  // The deploy credential's account holds the PM seat by rule — the
+  // authority obtained the way production obtains it, never a test-only grant.
   founder = await Session.open('founder', { startLocation: PLAZA });
 }, 180_000);
 
@@ -374,33 +374,21 @@ suite('the seat moves', () => {
     // The whole reason the exemption is an OFFICE and not a flag: it is
     // derived at the moment of asking, so it arrives and leaves with a
     // handoff, in the same act, with no restart.
-    // ⚠ `office assign <player> <office>`, founder-only, with the player
-    // resolved from the `online` scope — which is the documented open
-    // defect this step may trip over.
-    // ⚠ By HANDLE: the founder perceives the player as "a human", and the
-    // scaffold's plaza holds several strangers, so the presented name binds
-    // ambiguously and the verb asks which (first scaffold run).
-    const who = player.handle;
-    const assign = await founder.cmd(`office assign ${who} prime-minister`);
-    if (assign.status !== 'ok') {
-      // ⚠ `governance.md` records an open defect in the handoff verb's
-      // player lookup. If it reproduces, say so out loud rather than
-      // passing quietly — the binder unit tests carry this half
-      // meanwhile (`world-seat-query.test.ts`).
-      console.warn(
-        `[world-scan] SEAT HANDOFF UNAVAILABLE — ${JSON.stringify(assign.notes)}`,
-      );
-      return;
-    }
+    // The Prime Minister's seat is elected: no verb seats it (archive D5),
+    // so the harness certifies a holder (`offices:`) and hands it back to
+    // its holder by rule (`vacate:`, archive D36).
+    const holder = await Session.open(player.handle, { offices: ['prime-minister'] });
     try {
       // The new holder may.
-      expectNote(await player.cmd('find world'), 'registry-scan');
+      expectNote(await holder.cmd('find world'), 'registry-scan');
       // The previous holder may not, in the same act.
       expectWorldRefusal(await founder.cmd('find world'));
     } finally {
-      // Hand it back — `vacate` reverts the seat to the founder default,
-      // which is exactly where it started.
-      await founder.cmd('office vacate prime-minister');
+      holder.close();
+      // Hand it back — the seat returns to its holder by rule, which is
+      // exactly where it started.
+      const back = await Session.open('founder', { startLocation: PLAZA, vacate: ['prime-minister'] });
+      back.close();
     }
   });
 });

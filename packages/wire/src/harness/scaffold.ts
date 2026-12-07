@@ -233,8 +233,7 @@ const GOVERNOR = "central-bank-governor";
  * `bank open`; opens a fresh `wire-gov` session seated as the central bank's
  * governor (the `offices:` login option MOVES that seat), which runs the
  * recorded `reserve override <units> to <handle> "<why>"`; then `founder`
- * vacates the seat back to the founder default, so no later drive finds it
- * moved. The minted money is retired again by the run's purge. Both sessions
+ * (the Prime Minister) vacates the seat, so no later drive finds it moved. The minted money is retired again by the run's purge. Both sessions
  * are closed; the caller opens its own wherever it needs (a login re-homes an
  * existing character to its `startLocation`).
  *

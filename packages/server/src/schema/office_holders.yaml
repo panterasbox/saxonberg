@@ -4,22 +4,23 @@ ownerModule: /lib/governance/OfficeHolder
 subsystem: governance.md
 summary: >-
   Who currently holds which office — sparse, because absence means the
-  founder default.
+  seat is vacant.
 purpose: |
-  The government-office handoff store. A row exists only once an office has
-  been handed off from its founder default; until then there is nothing to
-  read, and the absence IS the answer.
+  The government-office seat store. A row exists only for a seated office;
+  a seat with no row is vacant, and what a vacancy means is the seat's kind
+  (an appointed seat's duties rest with the office that seats it; an
+  elected seat has none). The Prime Minister's seat alone is held by rule
+  until an election certifies a holder.
 
-  ⚠ Authority is always `holdsOffice` / `holdsSeat`, never 'is the founder'.
-  The founder is the DEFAULT HOLDER of an un-handed-off seat and nothing
-  more — which is what lets every check ask about the office instead of
-  about a person.
+  ⚠ Authority is always `holdsOffice` / `holdsSeat`, never a person's
+  identity — which is what lets every check ask about the office instead
+  of about a person.
 invariants:
   - >-
-    Sparse by design: no row means the founder default holds, not that the
-    office is vacant.
+    Sparse by design: no row means the seat is vacant (the Prime
+    Minister's is held by rule until a row certifies a holder).
   - >-
-    Every authority check reads the office, never the founder directly.
+    Every authority check reads the office, never a person directly.
   - >-
     REFUSE under the sandbox: a circle may not appoint anybody to a real
     seat.

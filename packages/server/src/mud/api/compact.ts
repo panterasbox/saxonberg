@@ -7,7 +7,7 @@
  *
  * Two faces today: the **office face** (the Compact's seats — absorbed
  * from the retired `OfficeApi`; durable state on `/platform/idea/OfficeRegistry`,
- * the founder default, the narrow-entry assign/vacate) and the
+ * the vacancy rule, the narrow-entry assign/vacate) and the
  * **committee** reads. A committee is *the group
  * holding parcel title over a subdivision* — a relationship derived on
  * read from `ParcelApi.ownerOf`, never a stored kind: all committees
@@ -30,6 +30,7 @@ import type {
   OfficeHolderResult,
   OfficeRosterRow,
   OfficeAssignResult,
+  OfficeVacateResult,
 } from "../lib/governance/Office";
 import { StuffApi } from "./stuff";
 import { ExecutionContextApi } from "./execution-context";
@@ -42,7 +43,7 @@ import { SecurityApi } from "./security";
 import { AccessApi } from "./access";
 import type { Refusal } from "../lib/errors";
 
-export type { OfficeHolderResult, OfficeRosterRow, OfficeAssignResult };
+export type { OfficeHolderResult, OfficeRosterRow, OfficeAssignResult, OfficeVacateResult };
 
 /**
  * A committee resolved from title: the administering body. A **group**
@@ -83,14 +84,12 @@ export interface CompactCharacterView {
 /**
  * A public face (D11): a Compact character's name — all an account's face
  * ({@link CompactApi.publicFaceOf}) carries — and, for a seat's holder
- * ({@link CompactApi.publicFaceOfOffice}), the seat, `acting` and the avatar.
+ * ({@link CompactApi.publicFaceOfOffice}), the seat and the avatar.
  */
 export interface CompactPublicFace {
   name: string;
   /** The seat's display name (a seat holder's face only). */
   seat?: string;
-  /** True while that seat rests on the founder default. */
-  acting?: boolean;
   /** The character's avatar image (`PersonaMixin`), a media key. */
   avatar?: string;
 }
@@ -133,13 +132,13 @@ export class CompactApi {
   // narrow-entry gates (`OfficeAssignController`,
   // `OfficeVacateController`). Subject-taking predicates accept
   // `Stuff | null` and fail closed; the appointer is never a parameter
-  // (the `requiresFoundingAuthority` validator derives it from context).
+  // (the Compact reads the acting character from context).
 
   /**
-   * Who holds an office — the explicit handed-off holder if one is
-   * stored, else the founder default, held by the founder account's
-   * Compact character (`holderPlayerId`, null while it has none). Public
-   * read.
+   * Who holds an office — `seated` (its holder), `vacant` (with the office
+   * whose holder carries its duties, null for an elected seat) or
+   * `unknown`. The Prime Minister's seat is held by rule until an election
+   * certifies a holder. Public read.
    */
   public static async officeHolderOf(
     officeKey: string
@@ -148,10 +147,11 @@ export class CompactApi {
   }
 
   /**
-   * Does `subject` (an Avatar) hold `officeKey`? Explicit-holder match,
-   * OR (no explicit holder AND the subject is the founder account's
-   * Compact character — the founder's other characters hold no default
-   * seat). Public read; non-Avatar / null subjects fail closed.
+   * May `subject` (an Avatar) exercise `officeKey`? Its holder may; while
+   * the seat is vacant, whoever may exercise the office that seats it (a
+   * vacant executive seat's duties are the Prime Minister's); a vacant
+   * elected seat's, nobody. Public read; non-Avatar / null subjects fail
+   * closed.
    */
   public static async holdsOffice(
     subject: Stuff | null,
@@ -199,33 +199,18 @@ export class CompactApi {
   }
 
   /**
-   * Every office `subject` holds — the founder's full set when no
-   * handoffs exist, a single seat for a handed-off holder, none for
-   * anyone else. Public read.
+   * Every office `subject` is seated in (not the vacant seats whose duties
+   * fall to it). Public read.
    */
   public static async officesOf(subject: Stuff | null): Promise<string[]> {
     return logic().officesOf(subject);
   }
 
   /**
-   * Is `subject` the founder? Resolves the Avatar → its `User` → the
-   * configured `FOUNDER_GOOGLE_EMAIL`/`FOUNDER_TWITCH_HANDLE`
-   * credential. False until the founder has logged in. Public read.
-   * ⭐ True for EVERY character of the founder's account: founding
-   * authority (handing a seat off) is the account's, not a seat's (D8).
-   */
-  public static async isFounder(subject: Stuff | null): Promise<boolean> {
-    return logic().isFounder(subject);
-  }
-
-  /**
    * Is `subject` in the jury pool — may it sit as judge? The judge is the
    * POOL, never a seat (courts-slate: the anti-office, a panel drawn by lot
-   * at the moment of need). Today the pool has no members, so it is its
-   * **founding pool of one** — the founder, exactly as an empty office
-   * defaults to the founder — diluted out as the pool grows, never handed a
-   * seat. The Courts build replaces this body with the venire and
-   * sortition; no caller changes. Public read.
+   * at the moment of need). Its rule is account tenure (the Court Act's
+   * Schedule, `court.juryTenure`). Public read.
    */
   public static async inJuryPool(subject: Stuff | null): Promise<boolean> {
     return logic().inJuryPool(subject);
@@ -233,11 +218,22 @@ export class CompactApi {
 
   /**
    * The public transparency roster — every office with its branch,
-   * origin, and current holder (explicit playerId or the founder
-   * default). Publicly readable (Art. VII).
+   * origin, and current holder, or vacant with the office carrying its
+   * duties. Publicly readable (Art. VII).
    */
   public static async officeRoster(): Promise<OfficeRosterRow[]> {
     return logic().officeRoster();
+  }
+
+  /**
+   * ⭐ A seat in words, for any line that names it (the archive's
+   * dashboard, a document's holder, a group's owner): *the Archivist
+   * (Wren)*, *the Archivist (vacant — duties with the Prime Minister)*,
+   * *the Speaker of the Capital House (vacant)*; an unknown key is
+   * returned as given. Public read.
+   */
+  public static async seatWords(officeKey: string): Promise<string> {
+    return logic().seatWords(officeKey);
   }
 
   /**
@@ -254,10 +250,9 @@ export class CompactApi {
 
   /**
    * ⭐ The public face of whoever holds `officeKey` — the front page's
-   * masthead (*Bobalu Smallberries, Acting Prime Minister*): the seat
-   * holder's character name, the seat's display name, and `acting` while
-   * the seat rests on the founder default. `null` when nobody can be named
-   * (an unknown office, or a default seat whose founder has no character).
+   * masthead (*Bobalu Smallberries, Prime Minister*): the seat holder's
+   * character name and the seat's display name. `null` when nobody can be
+   * named (an unknown office, or a vacant seat).
    * Public read; nothing in it can carry an email or a handle.
    */
   public static async publicFaceOfOffice(
@@ -267,12 +262,15 @@ export class CompactApi {
   }
 
   /**
-   * Narrow-entry mutation: set the explicit holder of an office
-   * (replacing any prior — auditable). Refuses a character that is not
-   * its account's Compact character (`office-needs-compact-character`). Gated to the
-   * `OfficeAssignController` (the `office assign` verb) via the string-keyed `FromModule` policy;
-   * the *authority* is the `requiresFoundingAuthority` subcommand
-   * validator's job. Structurally the single entry to the handoff write.
+   * Narrow-entry mutation: seat a character in an office (replacing any
+   * prior — auditable). The Compact decides, of the acting character:
+   * an elected seat is refused (`office-elected`), so is anyone who does
+   * not hold the appointing office (`office-not-appointer`), the Prime
+   * Minister for the Archivist's seat (`office-two-hands`) and a character
+   * that is not its account's Compact character
+   * (`office-needs-compact-character`). Gated to the
+   * `OfficeAssignController` (the `office assign` verb). Structurally the
+   * single entry to the handoff write.
    */
   @CallSecurity(
     SecurityPolicies.FromModule("/platform/idea/cmd/governance/OfficeAssignController")
@@ -292,38 +290,38 @@ export class CompactApi {
    * (governance.md § Open); the harness still TRIES the verb in a drive.
    */
   @TestOnly(
-    "Seat a player with `office assign <player> <office>` as the founding authority."
+    "Seat a player with `office assign <player> <office>` as the appointing office's holder."
   )
   public static async assignOfficeForTest(
     playerId: string,
     officeKey: string
   ): Promise<OfficeAssignResult> {
-    return logic().assignOffice(playerId, officeKey);
+    return logic().assignOfficeForTest(playerId, officeKey);
   }
 
   /**
-   * Narrow-entry mutation: clear an office's explicit holder (the seat
-   * reverts to the founder default). Office-only — a singular seat has
-   * no empty state. Gated to the `OfficeVacateController` (the `office
-   * vacate` verb), as `assignOffice` is to its own.
+   * Narrow-entry mutation: empty an office (its duties return to the
+   * office that seats it). Refused for an elected seat, for anyone who
+   * does not hold the appointing office, and for a seat already vacant
+   * (`office-already-vacant`). Gated to the `OfficeVacateController` (the
+   * `office vacate` verb), as `assignOffice` is to its own.
    */
   @CallSecurity(
     SecurityPolicies.FromModule("/platform/idea/cmd/governance/OfficeVacateController")
   )
-  public static async vacateOffice(officeKey: string): Promise<boolean> {
+  public static async vacateOffice(officeKey: string): Promise<OfficeVacateResult> {
     return logic().vacateOffice(officeKey);
   }
 
   /**
-   * TEST-ONLY: clear an office's explicit holder — the same write
-   * `vacateOffice` makes (the seat reverts to the founder default), for the
-   * wire purge (test-world-lifecycle D4), which returns the seats a run's
-   * characters were given with `offices:`. The mirror of
+   * TEST-ONLY: empty an office — the same write `vacateOffice` makes, for
+   * the wire purge (test-world-lifecycle D4), which returns the seats a
+   * run's characters were given with `offices:`. The mirror of
    * {@link assignOfficeForTest}.
    */
-  @TestOnly("Vacate a seat with `office vacate <office>` as the founding authority.")
+  @TestOnly("Vacate a seat with `office vacate <office>` as the appointing office's holder.")
   public static async vacateOfficeForTest(officeKey: string): Promise<boolean> {
-    return logic().vacateOffice(officeKey);
+    return logic().vacateOfficeForTest(officeKey);
   }
 
   /**
@@ -394,8 +392,8 @@ export class CompactApi {
   /**
    * Whether `player` sits on the committee over `path` — a member of the
    * title-holding group, or (an organization-held extent) on its chart.
-   * ⛔ Nobody sits on every committee — not the founder, not the Prime
-   * Minister (wizard-axis D18).
+   * ⛔ Nobody sits on every committee — not the Prime Minister
+   * (wizard-axis D18).
    */
   public static async isCommitteeMember(
     player: Stuff,

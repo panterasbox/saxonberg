@@ -4,7 +4,7 @@
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
-import type { Stuff } from "../../../lib/stuff/Stuff";
+import { Stuff } from "../../../lib/stuff/Stuff";
 import { StuffApi } from "../../../api/stuff";
 import { ParcelApi } from "../../../api/parcel";
 import { GroupApi } from "../../../api/group";
@@ -22,11 +22,13 @@ import { Refusal } from "../../../lib/errors";
 import { ConvictionApi } from "../../../api/conviction";
 import { PersistableApi } from "../../../api/persistable";
 import { Mixins } from "../../../lib/mixin";
-import { OFFICE_APPARATUS } from "../../../lib/governance/Office";
+import { Office, OFFICE_APPARATUS } from "../../../lib/governance/Office";
 import type {
   OfficeHolderResult,
   OfficeRosterRow,
   OfficeAssignResult,
+  OfficeVacateResult,
+  OfficeRefusal,
 } from "../../../lib/governance/Office";
 import type OfficeRegistry from "../OfficeRegistry";
 import { AccessApi } from "../../../api/access";
@@ -59,8 +61,8 @@ function playerIdOfQuick(subject: Stuff): string | null {
  * Resolve the OfficeRegistry without forcing a clone. In production it
  * is cloned by `AppBootstrap`; in test harnesses without a live
  * Registry the office predicates fail **closed** (a missing Registry
- * means "we cannot prove this player holds office / is the founder" —
- * failing open would silently grant office authority).
+ * means "we cannot prove this player holds office" — failing open would
+ * silently grant office authority).
  */
 let officeRegistryRef: OfficeRegistry | null = null;
 function lookupOfficeRegistry(): OfficeRegistry | null {
@@ -72,15 +74,10 @@ function lookupOfficeRegistry(): OfficeRegistry | null {
   return reg ?? null;
 }
 
-/** The founder predicate, shared by the office face + the committee backstop. */
-async function isFounderImpl(subject: Stuff | null): Promise<boolean> {
-  if (subject === null) return false;
-  const reg = lookupOfficeRegistry();
-  if (!reg) return false;
-  const playerId = playerIdOfQuick(subject);
-  if (playerId === null) return false;
-  return reg.isFounder(playerId);
-}
+/** The seat whose holder answers for the executive, and appoints its seats. */
+const PRIME_MINISTER = "prime-minister";
+/** The seat the Prime Minister may not also hold (Art. VI.5: two hands). */
+const ARCHIVIST = "archivist";
 
 // ─────────────────────── the Compact character ───────────────────────
 // (front-page-sources D1–D6) Every account takes part in the Compact
@@ -139,9 +136,9 @@ function identityPathOf(playerId: string): string {
 
 /**
  * ⭐ The lock (D4): why the account's Compact character may not change now,
- * or `null` when it may. Seated — the EXPLICIT holder of an office (a
- * hand-off row; the founder default follows the designation, so it is not
- * a lock) — or holding a conviction position, which is an open vote.
+ * or `null` when it may. Seated in an APPOINTED office (the Prime
+ * Minister's seat, held by rule, follows the designation, so it is not a
+ * lock) — or holding a conviction position, which is an open vote.
  * The future character-deletion act asks the same question (D2).
  *
  * @nothing no seat and no open vote holds the designation: there is no
@@ -152,8 +149,9 @@ async function compactLockOf(playerId: string): Promise<Refusal | null> {
   const reg = lookupOfficeRegistry();
   if (reg) {
     for (const office of OFFICE_APPARATUS) {
+      if (office.isElected()) continue;
       const held = await reg.holderOf(office.getKey());
-      if (held.kind === "explicit" && held.holderPlayerId === playerId) {
+      if (held.kind === "seated" && held.holderPlayerId === playerId) {
         return new Refusal("compact-seated", {
           name,
           office: office.getDisplayName(),
@@ -245,18 +243,11 @@ async function designateImpl(
  * cannot seat what the game would refuse. The registry's `assign` stays a
  * write.
  */
-async function assignOfficeImpl(
+async function seatImpl(
+  reg: OfficeRegistry,
   playerId: string,
   officeKey: string
 ): Promise<OfficeAssignResult> {
-  const reg = lookupOfficeRegistry();
-  if (!reg) {
-    return {
-      ok: false,
-      reason: "no-such-name",
-      facts: { what: officeKey, noun: "office", offered: "" },
-    };
-  }
   const id = playerId.trim();
   const account = id.length > 0 ? await accountOfPlayer(id) : null;
   const compact = account?.compactCharacterId() ?? null;
@@ -270,6 +261,113 @@ async function assignOfficeImpl(
     };
   }
   return reg.assign(id, officeKey);
+}
+
+/** The refusal for an office key that names no office. */
+function noSuchOffice(officeKey: string): OfficeRefusal {
+  return {
+    ok: false,
+    reason: "no-such-name",
+    facts: {
+      what: officeKey,
+      noun: "office",
+      offered: OFFICE_APPARATUS.map((o) => o.getDisplayName()).join(", "),
+    },
+  };
+}
+
+/**
+ * ⭐ D5 — who may seat or empty `office`, asked of the acting character:
+ * an elected seat is nobody's to appoint (`office-elected`); otherwise
+ * only whoever may exercise the office that seats it
+ * (`office-not-appointer`). `null` when the actor may.
+ *
+ * @nothing the actor holds the appointing office: there is no refusal,
+ * and the act goes on.
+ */
+async function appointerRefusal(
+  reg: OfficeRegistry,
+  office: Office
+): Promise<OfficeRefusal | null> {
+  const appointedBy = office.getAppointedBy();
+  if (appointedBy === null) {
+    return { ok: false, reason: "office-elected", facts: { office: office.getDisplayName() } };
+  }
+  const appointer = Office.byKey(appointedBy);
+  const actor = ExecutionContextApi.getActor();
+  const actorId = actor instanceof Stuff ? playerIdOfQuick(actor) : null;
+  if (actorId === null || !(await reg.holdsOffice(actorId, appointedBy))) {
+    return {
+      ok: false,
+      reason: "office-not-appointer",
+      facts: { appointer: appointer?.getDisplayName() ?? appointedBy },
+    };
+  }
+  return null;
+}
+
+/**
+ * The verb's act (D5), in this order: no such office → an elected seat →
+ * the actor does not hold the appointing office → the two-hands rule (the
+ * Prime Minister may not also hold the Archivist's seat) → the target is
+ * not its account's Compact character → the write.
+ */
+async function assignOfficeImpl(
+  playerId: string,
+  officeKey: string
+): Promise<OfficeAssignResult> {
+  const reg = lookupOfficeRegistry();
+  const office = Office.byKey(officeKey);
+  if (!reg || !office) return noSuchOffice(officeKey);
+  const refused = await appointerRefusal(reg, office);
+  if (refused) return refused;
+  const id = playerId.trim();
+  // (A Prime Minister is always an account's Compact character, so asking
+  // two hands before the Compact-character check refuses the same people.)
+  if (office.getKey() === ARCHIVIST) {
+    const pm = await reg.holderOf(PRIME_MINISTER);
+    if (pm.kind === "seated" && pm.holderPlayerId === id) {
+      return { ok: false, reason: "office-two-hands", facts: {} };
+    }
+  }
+  return seatImpl(reg, id, officeKey);
+}
+
+/**
+ * The verb's vacate (D5): no such office → an elected seat → the actor
+ * does not hold the appointing office → already vacant → the write.
+ */
+async function vacateOfficeImpl(officeKey: string): Promise<OfficeVacateResult> {
+  const reg = lookupOfficeRegistry();
+  const office = Office.byKey(officeKey);
+  if (!reg || !office) return noSuchOffice(officeKey);
+  const refused = await appointerRefusal(reg, office);
+  if (refused) return refused;
+  const prior = await reg.vacate(office.getKey());
+  if (prior === null) {
+    return { ok: false, reason: "office-already-vacant", facts: { office: office.getDisplayName() } };
+  }
+  return { ok: true, priorHolderId: prior };
+}
+
+/**
+ * ⭐ D8 — a seat in words: *the Archivist (Wren)*; vacant and appointed,
+ * *the Archivist (vacant — duties with the Prime Minister)*; vacant and
+ * elected, *the Speaker of the Capital House (vacant)*; an unknown key,
+ * the key.
+ */
+async function seatWordsImpl(officeKey: string): Promise<string> {
+  const office = Office.byKey(officeKey);
+  const reg = lookupOfficeRegistry();
+  if (!office || !reg) return officeKey;
+  const seat = `the ${office.getDisplayName()}`;
+  const held = await reg.holderOf(office.getKey());
+  if (held.kind === "seated") return `${seat} (${await characterName(held.holderPlayerId)})`;
+  if (held.kind === "vacant" && held.dutiesWith !== null) {
+    const duties = Office.byKey(held.dutiesWith);
+    return `${seat} (vacant — duties with the ${duties?.getDisplayName() ?? held.dutiesWith})`;
+  }
+  return `${seat} (vacant)`;
 }
 
 /**
@@ -291,9 +389,8 @@ async function publicFaceOfImpl(
 
 /**
  * The face of an office's holder (front-page-sources masthead): the
- * holder's character name, the seat's display name, `acting` on the
- * founder default. A seat is only ever held by a Compact character, so
- * the name is that character's.
+ * holder's character name and the seat's display name. A seat is only ever
+ * held by a Compact character, so the name is that character's.
  */
 async function publicFaceOfOfficeImpl(
   officeKey: string
@@ -302,10 +399,10 @@ async function publicFaceOfOfficeImpl(
   const reg = lookupOfficeRegistry();
   if (!office || !reg) return null;
   const held = await reg.holderOf(officeKey);
-  if (held.kind === "unknown" || !held.holderPlayerId) return null;
+  if (held.kind !== "seated") return null;
   const name = await characterName(held.holderPlayerId);
   if (!name || name === held.holderPlayerId) return null;
-  const face: CompactPublicFace = { name, seat: office.getDisplayName(), acting: held.kind === "founder" };
+  const face: CompactPublicFace = { name, seat: office.getDisplayName() };
   const avatar = await characterAvatar(held.holderPlayerId);
   if (avatar) face.avatar = avatar;
   return face;
@@ -421,10 +518,9 @@ export class CompactLogic extends ApiLogic {
       }
       return EmploymentApi.holdsAuthority(player, authority);
     }
-    // ⛔ No founder backstop (wizard-axis D18, owner 2026-11-05): *"no one
-    // should 'sit on every committee' not even the founder."* The founder
-    // DEFAULTS the platform OFFICES until they are filled; that seats them
-    // on no committee. Art. XI's pool of one is the JURY rule, not this.
+    // ⛔ No backstop (wizard-axis D18, owner 2026-11-05): *"no one should
+    // 'sit on every committee'."* Holding an office — the Prime Minister's
+    // included — seats nobody on a committee.
     // A committee's membership is its group, or an organization's chart.
     // ⭐ Committees are PLAYERS ONLY (economic bootstrap, doctrine 2): an
     // NPC is never a member, whatever a group document says.
@@ -511,20 +607,24 @@ export class CompactLogic extends ApiLogic {
     return reg.officesOf(playerId);
   }
 
-  /** See {@link CompactApi.isFounder}. */
-  @CallSecurity(CompactApiCallers)
-  public async isFounder(subject: Stuff | null): Promise<boolean> {
-    return isFounderImpl(subject);
-  }
-
   /**
-   * See {@link CompactApi.inJuryPool}. The founding pool of one
-   * (courts-slate): the pool has no members yet, so it is the founder. The
-   * Courts build replaces this body with the venire; nothing else changes.
+   * See {@link CompactApi.inJuryPool}. (W1 interim: the Prime Minister's
+   * seat; W3 replaces this body with account tenure.)
    */
   @CallSecurity(CompactApiCallers)
   public async inJuryPool(subject: Stuff | null): Promise<boolean> {
-    return isFounderImpl(subject);
+    if (subject === null) return false;
+    const reg = lookupOfficeRegistry();
+    const playerId = playerIdOfQuick(subject);
+    if (!reg || playerId === null) return false;
+    const pm = await reg.holderOf(PRIME_MINISTER);
+    return pm.kind === "seated" && pm.holderPlayerId === playerId;
+  }
+
+  /** See {@link CompactApi.seatWords}. */
+  @CallSecurity(CompactApiCallers)
+  public async seatWords(officeKey: string): Promise<string> {
+    return seatWordsImpl(officeKey);
   }
 
   /** See {@link CompactApi.officeRoster}. */
@@ -552,13 +652,27 @@ export class CompactLogic extends ApiLogic {
     return designateImpl(subject, playerId);
   }
 
-  /** See {@link CompactApi.assignOffice} (and its test twin). */
+  /** See {@link CompactApi.assignOffice}. */
   @CallSecurity(CompactApiCallers)
   public async assignOffice(
     playerId: string,
     officeKey: string
   ): Promise<OfficeAssignResult> {
     return assignOfficeImpl(playerId, officeKey);
+  }
+
+  /**
+   * See {@link CompactApi.assignOfficeForTest}: the Compact-character
+   * check and the write — no appointer, no announcement.
+   */
+  @CallSecurity(CompactApiCallers)
+  public async assignOfficeForTest(
+    playerId: string,
+    officeKey: string
+  ): Promise<OfficeAssignResult> {
+    const reg = lookupOfficeRegistry();
+    if (!reg || !Office.byKey(officeKey)) return noSuchOffice(officeKey);
+    return seatImpl(reg, playerId, officeKey);
   }
 
   /** See {@link CompactApi.publicFaceOf}. */
@@ -577,10 +691,16 @@ export class CompactLogic extends ApiLogic {
 
   /** See {@link CompactApi.vacateOffice}. */
   @CallSecurity(CompactApiCallers)
-  public async vacateOffice(officeKey: string): Promise<boolean> {
+  public async vacateOffice(officeKey: string): Promise<OfficeVacateResult> {
+    return vacateOfficeImpl(officeKey);
+  }
+
+  /** See {@link CompactApi.vacateOfficeForTest}: the write alone. */
+  @CallSecurity(CompactApiCallers)
+  public async vacateOfficeForTest(officeKey: string): Promise<boolean> {
     const reg = lookupOfficeRegistry();
     if (!reg) return false;
-    return reg.vacate(officeKey);
+    return (await reg.vacate(officeKey)) !== null;
   }
 
   /** See {@link CompactApi._resetOfficeRegistryRefForReload}. */

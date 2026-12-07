@@ -8,8 +8,10 @@
  * distinct from a general-purpose `Group` (which any player mints) and
  * from a derived chamber population (which falls out of influence and is
  * never "filled"). It carries a branch and an origin the group model
- * lacks; every v1 office is singular (no cardinality vocabulary, no
- * vacancy machinery — a vacated seat reverts to the founder default).
+ * lacks; every v1 office is singular (no cardinality vocabulary). A seat
+ * is held or vacant, and what a vacancy means is the seat's kind
+ * (`appointedBy`): an appointed seat's duties rest with whoever holds the
+ * office that seats it; an elected seat (`appointedBy` null) has none.
  *
  * Module category: the "Named value-object / vocabulary / registry"
  * home — one module, one concept (the Office), with the vocabularies +
@@ -22,8 +24,7 @@
  * legislative only in v1 — there is no `judiciary` branch because there
  * is no judiciary office: the judge is the jury POOL (courts-slate — the
  * anti-office, a panel drawn by lot at the moment of need), not a seat,
- * and that machinery is deferred to the Courts build. Until it lands the
- * pool is its founding pool of one (`CompactApi.inJuryPool`). The
+ * and its rule is account tenure (`CompactApi.inJuryPool`). The
  * Governor of the Central Bank is `executive` (administering the economy
  * is an executive function — Art. V §9 / VIII §4).
  */
@@ -36,16 +37,17 @@ export const OFFICE_BRANCHES: readonly OfficeBranch[] = [
 
 /**
  * How an office came to exist. `constituted` offices are mandated by
- * the constitution (abolished only by amendment); `founder-established`
- * offices are stood up by the founder's pool-of-one power and are
- * ordinary law (the polity may later charter, replace, or abolish them
- * — Art. VIII §3).
+ * the constitution (abolished only by amendment); `established` offices
+ * were stood up at launch as ordinary law (the polity may later charter,
+ * replace, or abolish them — Art. VIII §3); `statute` offices are created
+ * by an act of the law pack (the Archivist, by the Archive statute).
  */
-export type OfficeOrigin = 'constituted' | 'founder-established';
+export type OfficeOrigin = 'constituted' | 'established' | 'statute';
 
 export const OFFICE_ORIGINS: readonly OfficeOrigin[] = [
   'constituted',
-  'founder-established',
+  'established',
+  'statute',
 ] as const;
 
 /** A plain roster row for an office's authored identity. */
@@ -54,6 +56,11 @@ export interface OfficeRosterIdentity {
   displayName: string;
   branch: OfficeBranch;
   origin: OfficeOrigin;
+  /**
+   * The key of the office that seats this one, or `null` for an elected
+   * seat (nobody appoints it; seating it is certifying its vote).
+   */
+  appointedBy: string | null;
 }
 
 /**
@@ -67,17 +74,20 @@ export class Office {
   private readonly _displayName: string;
   private readonly _branch: OfficeBranch;
   private readonly _origin: OfficeOrigin;
+  private readonly _appointedBy: string | null;
 
   constructor(
     key: string,
     displayName: string,
     branch: OfficeBranch,
     origin: OfficeOrigin,
+    appointedBy: string | null,
   ) {
     this._key = key;
     this._displayName = displayName;
     this._branch = branch;
     this._origin = origin;
+    this._appointedBy = appointedBy;
   }
 
   /** Build from a plain shape (the authored-apparatus convenience). */
@@ -87,6 +97,7 @@ export class Office {
       shape.displayName,
       shape.branch,
       shape.origin,
+      shape.appointedBy,
     );
   }
 
@@ -115,6 +126,19 @@ export class Office {
     return this._origin;
   }
 
+  /**
+   * The key of the office that seats this one — whose holder also carries
+   * this seat's duties while it is vacant — or `null` for an elected seat.
+   */
+  public getAppointedBy(): string | null {
+    return this._appointedBy;
+  }
+
+  /** An elected seat: nobody appoints it, and vacant it has no duties. */
+  public isElected(): boolean {
+    return this._appointedBy === null;
+  }
+
   /** The public-roster identity row (no holder — that joins at read). */
   public toRosterRow(): OfficeRosterIdentity {
     return {
@@ -122,157 +146,180 @@ export class Office {
       displayName: this._displayName,
       branch: this._branch,
       origin: this._origin,
+      appointedBy: this._appointedBy,
     };
   }
 }
 
 /**
- * The authored apparatus — the eleven singular offices. Constitutional
- * data, authored in code (not a seedable collection, not YAML). Four
- * `constituted` seats (Art. IV legislature + House names, Art. V
- * executive/PM) plus seven `founder-established` seats (ordinary law per
- * Art. VIII §3): the Central-Bank Governor, the High Constable (the
- * realm's enforcement seat — the Constabulary's appointing authority and,
- * ex officio, its head chair; moderation, out of the fiction), and — the
- * economic bootstrap's three, named per `docs/compact/governance/glossary.md` — the
- * Minister of Finance (the Treasury: appropriation, the Arrival Note's
- * counterparty, escheat's recipient), the Minister of Trade (the
- * Ministry of Trade: holds `/trade` and `/stuff` — the physics of trade
- * and the commons, a seat and never a committee) and the Registrar of
- * Corporations (owns every corpo's `<key>-committee` group and seats it).
+ * The authored apparatus — the twelve singular offices. Constitutional
+ * data, authored in code (not a seedable collection, not YAML).
  *
- * ⭐ Two more arrived at the hiring review (2026-12-02, the owner:
- * *"things should only check real offices and institutions and those get
- * filled by the founder tentatively until there's a userbase"*). Both are
- * **caretaker** seats over an organization the founder runs until there
- * is somebody to hand it to — the Guild Master of the Moderators' Guild
- * (its appointing authority) and the Owner of Bobalu Smallberries
- * Productions (the show's company's). Nothing asks whether a person is
- * the founder; it asks the office, and the founder holds it by default
- * like every other seat here. The judge is not an office: it is the jury
- * pool (`CompactApi.inJuryPool`).
+ * - Four **elected** seats (`appointedBy: null`), `constituted`: the Prime
+ *   Minister (Art. V) and the three Speakers (Art. IV). Nobody appoints
+ *   them; seating one is certifying its vote (the elections build). The
+ *   PM's seat is held by rule until then (`OfficeRegistry.holderOf`).
+ * - Seven **executive** seats `established` at launch (ordinary law per
+ *   Art. VIII §3), each appointed by the Prime Minister: the Central-Bank
+ *   Governor (monetary policy is an executive function — Art. V §9 / VIII
+ *   §4; only this seat writes the `reserve.*` Schedule rows), the Minister
+ *   of Finance (the Treasury), the Minister of Trade (holds `/trade` and
+ *   `/stuff`, a seat and never a committee), the Registrar of Corporations,
+ *   the High Constable (the Constabulary's appointing authority), the
+ *   Guild Master of the Moderators' Guild and the Owner of Bobalu
+ *   Smallberries Productions.
+ * - One executive seat by **statute**, appointed by the Prime Minister: the
+ *   Archivist (custody of the archive's copies and one half of its key;
+ *   never restores — constitution Art. VI.5).
  *
- * The Governor's branch is `executive` (monetary policy is an executive
- * function — Art. V §9 / VIII §4) and it carries no constitutional
- * independence (that would be a legislative choice, unmade); the
- * independence the bootstrap gives it is in code — only this seat
- * writes the `reserve.*` Schedule rows. No jury / judiciary office
- * exists in v1 (deferred).
+ * A vacant appointed seat's duties rest with the holder of `appointedBy`;
+ * a vacant elected seat has no duties. The judge is not an office: it is
+ * the jury pool (`CompactApi.inJuryPool`).
  */
+const PM = 'prime-minister';
 export const OFFICE_APPARATUS: readonly Office[] = [
   Office.from({
-    key: 'prime-minister',
+    key: PM,
     displayName: 'Prime Minister',
     branch: 'executive',
     origin: 'constituted',
+    appointedBy: null,
   }),
   Office.from({
     key: 'speaker-producer-house',
     displayName: 'Speaker of the Producer House',
     branch: 'legislative',
     origin: 'constituted',
+    appointedBy: null,
   }),
   Office.from({
     key: 'speaker-capital-house',
     displayName: 'Speaker of the Capital House',
     branch: 'legislative',
     origin: 'constituted',
+    appointedBy: null,
   }),
   Office.from({
     key: 'speaker-consumer-house',
     displayName: 'Speaker of the Consumer House',
     branch: 'legislative',
     origin: 'constituted',
+    appointedBy: null,
   }),
   Office.from({
     key: 'central-bank-governor',
     displayName: 'Governor of the Central Bank',
     branch: 'executive',
-    origin: 'founder-established',
+    origin: 'established',
+    appointedBy: PM,
   }),
   Office.from({
     key: 'minister-of-finance',
     displayName: 'Minister of Finance',
     branch: 'executive',
-    origin: 'founder-established',
+    origin: 'established',
+    appointedBy: PM,
   }),
   Office.from({
     key: 'minister-of-trade',
     displayName: 'Minister of Trade',
     branch: 'executive',
-    origin: 'founder-established',
+    origin: 'established',
+    appointedBy: PM,
   }),
   Office.from({
     key: 'registrar-of-corporations',
     displayName: 'Registrar of Corporations',
     branch: 'executive',
-    origin: 'founder-established',
+    origin: 'established',
+    appointedBy: PM,
   }),
   Office.from({
     key: 'high-constable',
     displayName: 'High Constable',
     branch: 'executive',
-    origin: 'founder-established',
+    origin: 'established',
+    appointedBy: PM,
   }),
   Office.from({
     key: 'guild-master',
     displayName: "Guild Master of the Moderators' Guild",
     branch: 'executive',
-    origin: 'founder-established',
+    origin: 'established',
+    appointedBy: PM,
   }),
   Office.from({
     key: 'show-owner',
     displayName: 'Owner of Bobalu Smallberries Productions',
     branch: 'executive',
-    origin: 'founder-established',
+    origin: 'established',
+    appointedBy: PM,
+  }),
+  Office.from({
+    key: 'archivist',
+    displayName: 'Archivist',
+    branch: 'executive',
+    origin: 'statute',
+    appointedBy: PM,
   }),
 ] as const;
 
 // ── Surface result types (the office substrate speaks these) ──
 
 /**
- * Who holds an office. `explicit` = a handed-off holder (a row in
- * `office_holders`); `founder` = the computed default (no row), held by
- * the founder account's **Compact character** — `holderPlayerId` is that
- * character, or `null` while the founder has never signed in or has no
- * character (front-page-sources D7); `unknown` = the key isn't an
- * authored office. ⛔ No arm carries a credential: offices seat
- * characters, and the founder's email or handle is never a label (D9).
+ * Who holds an office. `seated` = a holder in `office_holders` (or, for
+ * the Prime Minister's seat, the holder by rule); `vacant` = nobody, and
+ * `dutiesWith` names the office whose holder carries the seat's duties
+ * (its `appointedBy`) — `null` for an elected seat, which has none;
+ * `unknown` = the key isn't an authored office. ⛔ No arm carries a
+ * credential: offices seat characters.
  */
 export type OfficeHolderResult =
-  | { kind: 'explicit'; officeKey: string; holderPlayerId: string }
-  | { kind: 'founder'; officeKey: string; holderPlayerId: string | null }
+  | { kind: 'seated'; officeKey: string; holderPlayerId: string }
+  | { kind: 'vacant'; officeKey: string; dutiesWith: string | null }
   | { kind: 'unknown'; officeKey: string };
 
 /** A public-roster row: authored identity joined with current holder. */
 export interface OfficeRosterRow extends OfficeRosterIdentity {
-  /**
-   * The character in the seat: the explicit handed-off holder, or — on the
-   * founder default — the founder's Compact character. `null` only on a
-   * default seat whose founder has no character yet.
-   */
+  /** The character in the seat, or `null` while it is vacant. */
   holderPlayerId: string | null;
-  /** True when no handoff exists and the seat rests on the founder. */
-  isFounderDefault: boolean;
+  /**
+   * While vacant: the office carrying its duties (`appointedBy`), or
+   * `null` for an elected seat. Always `null` while seated.
+   */
+  dutiesWith: string | null;
 }
 
 /**
  * The outcome of an `assign` handoff: done (`changed` false when the seat
- * was already theirs; `priorHolderId` the displaced explicit holder, null
- * when the seat was on the founder default), or refused — the office key
- * names no office (`no-such-name`), or the character is not its account's
- * Compact character (`office-needs-compact-character`, D10). A refusal's
- * row words it; the controller passes it on.
+ * was already theirs; `priorHolderId` the displaced holder, null when the
+ * seat was vacant), or refused with a reason row's code and its facts. A
+ * refusal's row words it; the controller passes it on.
  */
 export type OfficeAssignResult =
   | { ok: true; changed: boolean; priorHolderId: string | null }
+  | OfficeRefusal;
+
+/**
+ * The outcome of a `vacate`: done (`priorHolderId` the holder it emptied),
+ * or refused.
+ */
+export type OfficeVacateResult =
+  | { ok: true; priorHolderId: string }
+  | OfficeRefusal;
+
+/**
+ * Why an office act was refused — each `reason` is a reason row
+ * (`content/reasons/<reason>.yaml`) worded over its `facts`.
+ */
+export type OfficeRefusal =
   | {
       ok: false;
       reason: 'no-such-name';
       facts: { what: string; noun: string; offered: string };
     }
-  | {
-      ok: false;
-      reason: 'office-needs-compact-character';
-      facts: { name: string };
-    };
+  | { ok: false; reason: 'office-needs-compact-character'; facts: { name: string } }
+  | { ok: false; reason: 'office-elected'; facts: { office: string } }
+  | { ok: false; reason: 'office-not-appointer'; facts: { appointer: string } }
+  | { ok: false; reason: 'office-two-hands'; facts: Record<string, never> }
+  | { ok: false; reason: 'office-already-vacant'; facts: { office: string } };
