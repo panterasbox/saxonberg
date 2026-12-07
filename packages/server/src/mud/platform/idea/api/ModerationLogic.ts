@@ -405,8 +405,8 @@ async function coveringGrant(
 
 /**
  * ⭐ The judge, asked in ONE place: the jury pool (courts-slate — the
- * anti-office; no seat judges). Today it is the founding pool of one; the
- * Courts build replaces `CompactApi.inJuryPool`'s body, not this.
+ * anti-office; no seat judges): account tenure, `CompactApi.inJuryPool`'s
+ * rule (archive D14), never this function's.
  */
 async function mayJudge(actor: Stuff): Promise<boolean> {
   return CompactApi.inJuryPool(actor);

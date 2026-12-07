@@ -97,6 +97,8 @@ export async function mintSession(
     linked?: { twitch?: string; kick?: string; youtube?: string };
     /** How many characters the account has (front-page-sources W7). */
     characters?: number;
+    /** How old the account is, in seconds — the jury pool is account tenure (archive D14). */
+    accountAgeS?: number;
   } = {}
 ): Promise<{ state: SessionState; handle: string }> {
   const handle = opts.handle ?? uniqueHandle('user');
@@ -117,6 +119,7 @@ export async function mintSession(
           ...(opts.streamer ? { streamer: true } : {}),
           ...(opts.linked ? { linked: opts.linked } : {}),
           ...(opts.characters ? { characters: opts.characters } : {}),
+          ...(opts.accountAgeS !== undefined ? { accountAgeS: opts.accountAgeS } : {}),
         },
         headers: TEST_AUTH_TOKEN ? { 'x-test-auth': TEST_AUTH_TOKEN } : {},
       });

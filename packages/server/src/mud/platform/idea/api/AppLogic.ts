@@ -28,6 +28,25 @@ const RESERVE_PREFIX = 'reserve.';
 const AppApiCallers = SecurityPolicies.FromModule('/api/app#AppApi');
 
 /**
+ * The keys whose value has a shape (archive D15): a whole number within
+ * bounds. Every other key takes any string, as the open namespace always
+ * has.
+ */
+const WHOLE_NUMBER_KEYS: ReadonlyMap<string, { min: number; max: number }> = new Map([
+  [AppSettingKeys.courtJuryTenure, { min: 0, max: Number.MAX_SAFE_INTEGER }],
+  [AppSettingKeys.archiveCopyHour, { min: 0, max: 23 }],
+]);
+
+/** Does `value` fit `key`'s shape? A key with no shape takes anything. */
+function valueFits(key: string, value: string): boolean {
+  const bounds = WHOLE_NUMBER_KEYS.get(key);
+  if (!bounds) return true;
+  if (!/^\d+$/.test(value.trim())) return false;
+  const n = Number(value.trim());
+  return n >= bounds.min && n <= bounds.max;
+}
+
+/**
  * AppLogic — the hot-reloadable logic singleton behind {@link AppApi}.
  *
  * Lives at `/platform/idea/api/app` (a stateless `Stuff` singleton, no backing
@@ -126,6 +145,7 @@ export class AppLogic extends ApiLogic {
     if (!actor || !(await CompactApi.holdsOffice(actor, seat))) {
       return { ok: false, reason: 'not-seated', tier, whoSets: seat };
     }
+    if (!valueFits(key, value)) return { ok: false, reason: 'config-bad-value', facts: { key } };
     const row = AppSettings.getCached();
     const before = row.getValue(key) ?? '';
     row.setValue(key, value);

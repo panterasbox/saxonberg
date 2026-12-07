@@ -64,6 +64,18 @@ describe("config controllers", () => {
     await AppSettings.warm();
 
     vi.spyOn(CompactApi, "holdsOffice").mockResolvedValue(true as never);
+    // The reason rows are content: word the shipped row over its facts
+    // (archive D15); a code no row ships words to null, as it does live.
+    vi.spyOn(CommandApi, "wordReason").mockImplementation((async (code: string, facts: Record<string, unknown>) => {
+      let row: { says: string; topic: string };
+      try {
+        row = YAML.parse(readFileSync(fileURLToPath(new URL(`../../../../../../../../content/platform/content/reasons/${code}.yaml`, import.meta.url)), "utf8"));
+      } catch {
+        return null;
+      }
+      const line = row.says.replace(/\{\{\s*(\w+)\s*\}\}/g, (_m, k: string) => String(facts[k] ?? ""));
+      return { line: Mml.text(line), topic: row.topic };
+    }) as never);
     // The tier rule reads the ACTING principal from the dispatched context.
     vi.spyOn(ExecutionContextApi, "getActingAuthor").mockReturnValue({} as never);
 
@@ -87,6 +99,8 @@ describe("config controllers", () => {
     ctx = {
       commandGiver: {} as never,
       note,
+      // A refusal is the context's to word; here, recorded as its note.
+      refuse: (r: { reason?: string; code?: string }) => note({ kind: "refused", reason: r.reason ?? r.code }),
     } as unknown as CommandContext;
   });
 
@@ -158,6 +172,32 @@ describe("config controllers", () => {
     const r = await AppApi.setSetting(AppSettingKeys.defaultStartLocation, "/x");
     expect(r).toMatchObject({ ok: false, reason: "not-seated" });
     expect(AppApi.setting(AppSettingKeys.defaultStartLocation)).toBe("/world/lounge/idea/warren");
+  });
+
+  it("⭐ court.juryTenure says what it now means (archive D15)", async () => {
+    const composed = vi.spyOn(Mml, "compose");
+    await run({ key: AppSettingKeys.courtJuryTenure, value: "30" });
+    expect(AppApi.setting(AppSettingKeys.courtJuryTenure)).toBe("30");
+    const said = composed.mock.calls.map(([, ...vals]) => vals.map(String).join("")).join("\n");
+    expect(said).toContain("court.juryTenure is now 30 days: a member whose account is at least 30 days old may sit on a jury.");
+    expect(note).not.toHaveBeenCalled();
+  });
+
+  it("⭐ a value a whole-number key does not take is refused, nothing written (archive D15, D31)", async () => {
+    for (const [key, bad] of [
+      [AppSettingKeys.courtJuryTenure, "thirty"],
+      [AppSettingKeys.courtJuryTenure, "-1"],
+      [AppSettingKeys.courtJuryTenure, ""],
+      [AppSettingKeys.archiveCopyHour, "24"],
+      [AppSettingKeys.archiveCopyHour, "4.5"],
+    ] as const) {
+      const r = await AppApi.setSetting(key, bad);
+      expect(r, `${key}=${bad}`).toEqual({ ok: false, reason: "config-bad-value", facts: { key } });
+      expect(AppApi.setting(key)).toBe("");
+    }
+    await run({ key: AppSettingKeys.archiveCopyHour, value: "25" });
+    expect(note).toHaveBeenCalledWith(expect.objectContaining({ kind: "refused", reason: "config-bad-value" }));
+    expect((await AppApi.setSetting(AppSettingKeys.archiveCopyHour, "23")).ok).toBe(true);
   });
 
   it("sets an unregistered key (open namespace) with a soft prose note, status ok", async () => {

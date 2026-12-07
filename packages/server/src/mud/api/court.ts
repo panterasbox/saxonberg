@@ -4,8 +4,8 @@
  * stand, become the sentence the moderator proposes, or be lifted?*
  *
  * ⭐ **The judge is the jury pool** (courts-slate: *the jury is the
- * anti-office*) — `CompactApi.inJuryPool`, asked and nothing else; today its
- * founding pool of one. **The clerk is automatic**: the notices, the
+ * anti-office*) — `CompactApi.inJuryPool`, asked and nothing else: account
+ * tenure (`court.juryTenure`; unset, the oldest account). **The clerk is automatic**: the notices, the
  * record, lapsing. Nothing is scheduled — a case whose hold has ended is
  * closed *lapsed* at the next read of the court (D6).
  *

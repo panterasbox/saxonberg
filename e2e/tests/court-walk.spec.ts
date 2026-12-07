@@ -44,8 +44,16 @@ const GUILD = '/stuff/idea/Organization/the-moderators-guild';
 const CONSTABULARY = '/compact/constabulary';
 const tag = Date.now().toString(36);
 
+/** The founder's account aged to the harness's limit: the jury is account tenure, the oldest at first (archive D14). */
+const JUROR_AGE_S = 10 * 365 * 86_400;
+
 async function enterAs(browser: Browser, handle: string) {
-  const { state } = await mintSession({ handle, withCharacter: true, startLocation: PLAZA });
+  const { state } = await mintSession({
+    handle,
+    withCharacter: true,
+    startLocation: PLAZA,
+    ...(handle === 'founder' ? { accountAgeS: JUROR_AGE_S } : {}),
+  });
   const { context, page } = await enterWorld(browser, state, {});
   return { page, close: () => context.close() };
 }

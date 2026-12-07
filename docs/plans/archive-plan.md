@@ -632,6 +632,11 @@ the rest *"yes to all"*)
   (`nutrition-fitness`, `world-scan` step 14, `front-page-sources`). Not player surface.
 - **D38 — The office line's time is game seconds** (`OfficeChangedEvent.at`), because the press ticker's rows are
   in-world time (`ReleaseRow.publishedAt`); its id is `office:<at>:<key>`, and its kind is `notice`.
+- **D39 — No `accountAgeDays` option: the harness already has `accountAgeS`** (moderation-go-live W6: `TestCast`,
+  `TestAuthRoutes`, wire `SessionOptions`), which backdates the account row's `createdAt` — exactly the staging the
+  plan asked for. A second option in days would be a synonym (P12). e2e's `mintSession` gained the same pass-through.
+- **D40 — `archive.copyHour` is seeded, not defaulted in code** (`content/settings/archive.yaml`, `"4"`): app-settings'
+  rule is *values in YAML, keys in code*. `court.juryTenure` ships unseeded, because unset is its meaning.
 - **D37 — The test vacate twin keeps only the write.** `CompactApi.assignOfficeForTest` / `vacateOfficeForTest`
   now forward to their own logic twins (`CompactLogic.assignOfficeForTest`: the Compact-character check and the write;
   `vacateOfficeForTest`: the write) — the logic cannot tell which Api static called it, so the verb path and the
@@ -780,6 +785,14 @@ commit staged **by name**. Rebuild `packages/types` before reading a type error 
 - **Acceptance:** `court.dirty.wire.test.ts` and `moderation-go-live.dirty.wire.test.ts` pass with jurors staged by
   `accountAgeDays`.
 - **Commit:** `feat(court): the jury pool is account tenure — court.juryTenure, unset means the oldest account`
+- ✅ **Done** (W3). `inJuryPool` reads the subject's account (`accountOf`, shipped) and its stored `createdAt` (real
+  time); unset compares with the oldest account (one sorted, limited read on the new `{ createdAt: 1 }` index).
+  `AppLogic.setSetting` refuses a value a whole-number key does not take (`config-bad-value`, a typed refusal on
+  `SettingWrite`); `ConfigSetController` words a key's own row (`config-set-<key>`) when one ships, else the shipped
+  line. Also added here: `archive.copyHour` (Tier B, seeded `"4"` in `content/settings/archive.yaml`, 0–23) — W5 reads
+  it. The court and moderation drives and the court walk log the founder in with `accountAgeS` at the harness's
+  ten-year limit (D39). The unit `court` / `moderation` / `vote` tests already mock `inJuryPool`, so they were left;
+  the rule itself is `jury.tenure.test.ts`.
 
 ### W4 — `/ops`: pens as titled documents (D17–D19)
 

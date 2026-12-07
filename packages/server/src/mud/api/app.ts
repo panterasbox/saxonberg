@@ -46,7 +46,12 @@ export type SettingWrite =
       tier: SettingTier;
       /** Who does set it, in words (`whoSets`), or the seat not held. */
       whoSets: string;
-    };
+    }
+  /**
+   * The value is not one the key takes (archive D15) — a reason row,
+   * `config-bad-value`, worded over `facts`.
+   */
+  | { ok: false; reason: "config-bad-value"; facts: { key: string } };
 
 const LOGIC_PATH = "/platform/idea/api/app";
 const LOGIC_CLASS_FILE = fileURLToPath(

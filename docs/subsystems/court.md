@@ -13,10 +13,16 @@ civics` — courts-slate Part 5 rules that the fiction's courts, later, are the
 same verb over a second matter. Only the moderation matter is built.
 
 **The judge is the jury pool** (courts-slate: *"the jury is the
-anti-office"*) — `CompactApi.inJuryPool`, asked and nothing else, today its
-founding pool of one (the founder; see [governance.md](./governance.md)
-§ Offices, not the founder). Nothing in the court asks *is this the
-founder*, and no office judges. **The clerk is automatic**: it serves a case,
+anti-office"*) — `CompactApi.inJuryPool`, asked and nothing else: **account
+tenure** (the Court Act, Schedule S.1). A member sits on a jury when their
+account is at least `court.juryTenure` days old (the PM's `config`, a whole
+number ≥ 0; no way back to unset); with the setting unset, when it is as
+old as the oldest account — at launch, one juror. An account's age is real
+time, read from its stored creation time (the `users` index on `createdAt`
+serves the oldest-account read). ⚠ While the nightly wipe runs, `users` is
+wiped too, so "the oldest account" is whoever signed in first that day
+(accepted, archive D25). Nothing in the court asks who a person is, and no
+office judges. **The clerk is automatic**: it serves a case,
 opens and closes the advisory jury's poll, enters a plea or a verdict on the
 act, and lapses a case whose hold has ended — each on the record.
 

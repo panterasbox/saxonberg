@@ -2803,6 +2803,18 @@ export const AppSettingKeys = {
   moderationTwitchModCacheS: "moderation.twitch.modCacheS",
   /** Moderation — TEST WORLD ONLY: ms the moderation clock runs ahead of the wall clock (`testharness sanction-clock`). Never read outside a test world, and never seeded. */
   moderationTestClockOffset: "moderation.testClockOffset",
+  /**
+   * The Court Act's jury tenure (Schedule S.1; archive D14): how many days
+   * old an account must be to sit on a jury. Unset means *as old as the
+   * oldest account* — at launch, one juror. A whole number of days ≥ 0;
+   * once set there is no way back to unset in this build (D31).
+   */
+  courtJuryTenure: "court.juryTenure",
+  /**
+   * The archive's nightly copy hour (archive D30), 0–23 on the server's
+   * local clock; unset is 4 (04:00). Independent of the wipe's dials.
+   */
+  archiveCopyHour: "archive.copyHour",
 } as const;
 
 /**
@@ -3566,6 +3578,8 @@ export const AppSettingTiers: Readonly<
   moderationAutomodBounds: "B",
   moderationTwitchModCacheS: "B",
   moderationTestClockOffset: "B",
+  courtJuryTenure: "B",
+  archiveCopyHour: "B",
 };
 
 export type AppSettingKey =

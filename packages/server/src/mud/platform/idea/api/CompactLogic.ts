@@ -37,6 +37,8 @@ import { EventApi } from "../../../api/event";
 import { Events, type OfficeChangedEvent } from "../../../lib/events";
 import { WorldClockApi } from "../../../api/worldclock";
 import { Mml } from "../../../api/mml";
+import { AppApi } from "../../../api/app";
+import { AppSettingKeys } from "../../../lib/config/AppSettings";
 import type {
   CommitteeView,
   CommitteeChannelView,
@@ -388,6 +390,26 @@ async function vacateOfficeImpl(officeKey: string): Promise<OfficeVacateResult> 
   return { ok: true, priorHolderId: prior };
 }
 
+/** A day, in ms: an account's age is real time, never game time. */
+const DAY_MS = 86_400_000;
+
+/**
+ * ⭐ D14 — the jury pool is account tenure (the Court Act, Schedule S.1):
+ * the subject's account (a guest and an NPC have none) is old enough. With
+ * `court.juryTenure` unset, old enough means as old as the oldest account
+ * — at launch, one juror; set to `N`, at least `N` days old.
+ */
+async function inJuryPoolImpl(subject: Stuff | null): Promise<boolean> {
+  if (subject === null) return false;
+  const account = await accountOf(subject);
+  if (!account || account.anonymous || !account._id) return false;
+  const created = account.createdAt.getTime();
+  const raw = AppApi.setting(AppSettingKeys.courtJuryTenure).trim();
+  if (/^\d+$/.test(raw)) return Date.now() - created >= Number(raw) * DAY_MS;
+  const [oldest] = await User.find<User>({}, { sort: { createdAt: 1 }, limit: 1 });
+  return oldest !== undefined && created <= oldest.createdAt.getTime();
+}
+
 /**
  * ⭐ D8 — a seat in words: *the Archivist (Wren)*; vacant and appointed,
  * *the Archivist (vacant — duties with the Prime Minister)*; vacant and
@@ -645,18 +667,10 @@ export class CompactLogic extends ApiLogic {
     return reg.officesOf(playerId);
   }
 
-  /**
-   * See {@link CompactApi.inJuryPool}. (W1 interim: the Prime Minister's
-   * seat; W3 replaces this body with account tenure.)
-   */
+  /** See {@link CompactApi.inJuryPool}. */
   @CallSecurity(CompactApiCallers)
   public async inJuryPool(subject: Stuff | null): Promise<boolean> {
-    if (subject === null) return false;
-    const reg = lookupOfficeRegistry();
-    const playerId = playerIdOfQuick(subject);
-    if (!reg || playerId === null) return false;
-    const pm = await reg.holderOf(PRIME_MINISTER);
-    return pm.kind === "seated" && pm.holderPlayerId === playerId;
+    return inJuryPoolImpl(subject);
   }
 
   /** See {@link CompactApi.seatWords}. */
