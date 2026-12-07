@@ -378,9 +378,9 @@ view by opting into the new **subcommand fallthrough** flag — a
 small command-framework extension shipped alongside chat:
 
 ```yaml
-# content/platform/cmd/social/chat.yaml
+# content/platform/cmd/social/gathering/chat.yaml
 verbs: [chat]
-controller: /platform/idea/cmd/social/ChatPostController   # the bare post
+controller: /platform/idea/cmd/social/gathering/chat/ChatPostController   # the bare post
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresVerbalESP

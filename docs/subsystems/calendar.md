@@ -92,7 +92,7 @@ stamps `firedAtS` and pushes *"Your calendar: <label>."* to self (topic
 `/platform/idea/app/calendar`) is installed on the person by
 `Avatar.installDefaultLoadout`; its `commandContributions.self` flows the
 **`calendar`** verb onto the host (view
-`platform/cmd/social/calendar.yaml`):
+`platform/cmd/social/gathering/calendar.yaml`):
 
 - `calendar` — your own: game entries overdue first (on the world's
   calendar, `DefaultCalendar.formatDate`), then wall entries by their next

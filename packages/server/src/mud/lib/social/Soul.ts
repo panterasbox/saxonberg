@@ -168,7 +168,7 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
       // NOT Vocal — you can introduce yourself by sign, gesture, or any
       // modality the audience perceives, not only speech. `react` rides
       // Soul too: a reaction dispatches an emote, so it requires Soul.
-      self: ['platform/cmd/social/emote.yaml', 'platform/cmd/social/introduce.yaml', 'platform/cmd/social/react.yaml'],
+      self: ['platform/cmd/social/speech/emote.yaml', 'platform/cmd/social/people/introduce.yaml', 'platform/cmd/social/speech/react.yaml'],
       peers: [],
       environment: [],
     };

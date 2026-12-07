@@ -333,7 +333,7 @@ committee it debuted on was folded into the executive in wave 3).
 ## The `group` verb suite
 
 The `group` controllers are the player-facing surface for the managed
-provider. The YAML lives at `content/platform/cmd/social/group.yaml`, and
+provider. The YAML lives at `content/platform/cmd/social/gathering/group.yaml`, and
 each subcommand names its own controller — `Group<Sub>Controller` over
 `GroupControllerBase` (the Avatar narrowing, `findGroupByName`,
 `ownerOrAdmin`, `describeOwner`; bare `group` is `GroupListController` —

@@ -16,7 +16,7 @@ const STEERING = [
   // The bare read and the steer are two shapes of `course` (W7a).
   'platform/cmd/movement/course-steer.yaml',
   'platform/cmd/movement/anchor.yaml',
-  'platform/cmd/social/hail.yaml',
+  'platform/cmd/social/speech/hail.yaml',
 ];
 
 export default class Helm extends Good {

@@ -585,7 +585,7 @@ Identity + audience own a `subject` verb; surfaces light up separately.
 - `subject make <name>` — mint a subject. Default mints a managed group
   (curated); `--group <ref>` binds an existing ref; `--public` leaves the
   audience open. `subject list` — visible subjects + their lit surfaces.
-  (`platform/idea/cmd/social/Subject{Make,List}Controller.ts` + the platform pack's `content/platform/cmd/social/subject.yaml`.)
+  (`platform/idea/cmd/social/Subject{Make,List}Controller.ts` + the platform pack's `content/platform/cmd/social/gathering/subject.yaml`.)
   The three standing subjects (Help / Global / Chat) are the platform
   pack's **`subject` content kind** (`content/subjects/<name>.yaml`:
   `name`, `description`, optional `audience: {group}`, `channel` /

@@ -175,7 +175,7 @@ correct GC for them. No per-ring eviction listener in v1.
 
 ## The `react` verb
 
-`cmd/social/react.yaml` + `platform/idea/cmd/social/ReactController.ts`,
+`cmd/social/react.yaml` + `platform/idea/cmd/social/speech/ReactController.ts`,
 contributed via `SoulMixin.commandContributions.self` (reacting
 dispatches an emote, so it requires Soul).
 

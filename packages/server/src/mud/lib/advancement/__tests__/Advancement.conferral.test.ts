@@ -46,7 +46,7 @@ const CATALOG_SEED: Loose[] = [
     channel: "skill",
     label: "Mixology",
     requires: ["recipe-knowledge"],
-    conferrals: [{ band: "competent", verbs: ["platform/cmd/social/flourish.yaml"] }],
+    conferrals: [{ band: "competent", verbs: ["platform/cmd/social/speech/flourish.yaml"] }],
   },
   { key: "darts", channel: "skill", label: "Darts" },
 ];

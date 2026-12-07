@@ -320,7 +320,7 @@ class Pet extends VisibleMixin(
     self: [],
     inventory: [],
     environment: [],
-    peers: ['platform/cmd/social/pet.yaml'],
+    peers: ['platform/cmd/social/people/pet.yaml'],
   };
 }
 /** An open container standing in the room — a bowl. */

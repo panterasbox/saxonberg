@@ -93,10 +93,10 @@ export interface MatcherSite {
  */
 export const EXEMPT: ReadonlyArray<{ file: string; symbol: string; why: string }> = [
   { file: "lib/expanse/Hailable.ts", symbol: "*", why: "signalling-slate — hail's matchers" },
-  { file: "platform/idea/cmd/social/HailController.ts", symbol: "*", why: "signalling-slate — hail's matchers" },
+  { file: "platform/idea/cmd/social/speech/HailController.ts", symbol: "*", why: "signalling-slate — hail's matchers" },
   { file: "platform/idea/catalogue/HelpCatalogue.ts", symbol: "HelpCatalogue.search", why: "a search is not a name" },
   { file: "platform/idea/catalogue/HelpCatalogue.ts", symbol: "HelpCatalogue.typeaheadMatch", why: "a search is not a name" },
-  { file: "platform/idea/cmd/social/WhoController.ts", symbol: "*", why: "`who --country` is a search, not a name" },
+  { file: "platform/idea/cmd/social/people/WhoController.ts", symbol: "*", why: "`who --country` is a search, not a name" },
   { file: "platform/idea/catalogue/SoulCatalogue.ts", symbol: "SoulCatalogue.search", why: "`soul search` is a search, not a name" },
   { file: "platform/idea/catalogue/SoulCatalogue.ts", symbol: "buildSearchIndex", why: "`soul search`'s index — a search, not a name" },
   { file: "platform/idea/api/StreamLogic.ts", symbol: "*", why: "the stream verbs read the wall clock (owner, 2026-11-20)" },

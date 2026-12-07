@@ -382,7 +382,7 @@ export default abstract class Avatar extends AvatarBase {
       // The engine's own diagnostics, beside `affordances` and `errors`
       // where they belong — `trace` is not a reading.
       "platform/cmd/system/trace.yaml",
-      "platform/cmd/social/subject.yaml",
+      "platform/cmd/social/gathering/subject.yaml",
       "platform/cmd/shell/script.yaml",
       // `do <name>` — the named twin of `script`: run a script you wrote.
       // (It was `make` under crafting; it never made anything.)

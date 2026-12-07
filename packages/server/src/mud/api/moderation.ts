@@ -527,8 +527,8 @@ const FromTheSubjectItself = SecurityPolicies.FromMixin(Mixins.Citizen, {
  * player knows the person.
  */
 const FromPersonalLists = SecurityPolicies.AnyOf(
-  SecurityPolicies.FromModule('/platform/idea/cmd/social/ContactsIgnoreController'),
-  SecurityPolicies.FromModule('/platform/idea/cmd/social/ContactsBlockController'),
+  SecurityPolicies.FromModule('/platform/idea/cmd/social/people/contacts/ContactsIgnoreController'),
+  SecurityPolicies.FromModule('/platform/idea/cmd/social/people/contacts/ContactsBlockController'),
 );
 
 const LOGIC_PATH = '/platform/idea/api/moderation';

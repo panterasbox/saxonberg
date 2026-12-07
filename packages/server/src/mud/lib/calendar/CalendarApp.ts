@@ -33,7 +33,7 @@ export function CalendarAppMixin<TBase extends MixinConstructor<Stuff>>(
     static _mixinName = 'CalendarAppMixin';
 
     static commandContributions: CommandContributions = {
-      self: ['platform/cmd/social/calendar.yaml'],
+      self: ['platform/cmd/social/gathering/calendar.yaml'],
       peers: [],
       environment: [],
     };

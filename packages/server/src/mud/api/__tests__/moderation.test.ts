@@ -38,7 +38,7 @@ import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-se
 import type { Sanction } from '../../lib/moderation/Sanction';
 import type Interactive from '../../platform/idea/Interactive';
 import Login from '../../platform/idea/Login';
-import ContactsIgnoreController from '../../platform/idea/cmd/social/ContactsIgnoreController';
+import ContactsIgnoreController from '../../platform/idea/cmd/social/people/contacts/ContactsIgnoreController';
 import type { StoredDocument } from '../../lib/document/StoredDocument';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { CitizenMixin } from '../../lib/governance/Citizen';
