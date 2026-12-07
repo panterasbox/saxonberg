@@ -20,15 +20,16 @@
  *
  * Where the drive is narrower than the requirements' wording (recorded in
  * the plan's drive record):
- *  - 4: each recipe is resolved by its bare name from its new folder, and
- *    its output row is cloned. A full craft is the trade drives' job.
- *  - 7: the materials are read through a vessel filled with them (a moved
- *    spirit), not `assay`ed.
+ *  - 4: the crafts run through `CraftingApi.craft` with the founder as a
+ *    staged maker (inputs, tools and a lit forge cloned to the hall), not
+ *    through each trade's verb: the trade drives walk the verbs.
+ *  - 7: "assay" is the instrument verb `analyze chemistry` (the platform's
+ *    flat reading verb); `assay` proper is the ore channel at a bench.
  *  - 9: the dose is read off the material the game loaded (grams per
  *    serving over the serving's volume), the way
  *    `Metabolic.dose.rows.test.ts` reads it.
- *  - 13: the dorm room read-back is idea-rows' (its step 17). Here the
- *    restart re-reads steps 2, 6 and 8.
+ *  - 13: the restart re-reads steps 2, 6 and 8 and a Duncan Hall dorm room
+ *    (idea-rows' step-17 helpers).
  */
 
 import { spawnSync } from 'child_process';
@@ -36,8 +37,9 @@ import { existsSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileS
 import { join, relative } from 'path';
 import { fileURLToPath } from 'url';
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, hand, isOwnedTestWorld, plain, restartWorld, uniqueHandle } from '../src/harness';
+import { Session, advanceWorldClock, declareFile, hand, isOwnedTestWorld, plain, restartWorld, uniqueHandle } from '../src/harness';
 import type { CommandResult } from '../src/harness';
+import { HALL } from '../src/harness/scaffold';
 
 export const DIRTY_REASON =
   'hands things and filled cups to a player, enrolls a new character, ' +
@@ -232,7 +234,7 @@ async function ev<V = unknown>(parcel: string, expr: string): Promise<V> {
 }
 
 beforeAll(async () => {
-  await wizAt('/world/testbed/place/hall');
+  await wizAt(HALL);
 }, 600_000);
 
 afterAll(async () => {
@@ -352,25 +354,43 @@ suite('3 — a singleton from a moved folder', () => {
 });
 
 suite('4 — recipes', () => {
-  it('⭐ a recipe from each trade’s recipe folders resolves by its bare name, and its output is a row', async () => {
-    await wizAt('/world/testbed/place/hall');
-    const picks: [string, string][] = [
-      ['trade-smithing', 'recipes/part'],
-      ['trade-cooking', 'recipes/butchery'],
-      ['trade-hospitality', 'recipes'],
-    ];
-    for (const [pack, rel] of picks) {
-      const file = yamlsUnder(join(CONTENT, pack, 'content', rel))[0]!;
-      const word = ((readYaml(file).keywords as string[] | undefined) ?? [])[0];
-      expect(word, `${file} has a keyword`).toBeTruthy();
-      const view = await ev<{ recipeId: string; name: string } | null>(
-        '/world/testbed',
-        `await CraftingApi.lookupRecipe('${word}')`,
-      );
-      expect(view, `the recipe '${word}' resolves`).not.toBeNull();
-      expect(view!.name).toBe(readYaml(file).name);
-    }
-  }, 300_000);
+  /**
+   * One recipe from each trade, crafted through `CraftingApi.craft` by a
+   * staged maker (the founder in the testbed hall) with cloned inputs and
+   * tools — each recipe from a folder this build made, each input from a
+   * moved thing folder — and its output is the row the recipe names.
+   */
+  async function crafted(word: string): Promise<string> {
+    return ev<string>(
+      '/world/testbed',
+      `await (async () => { const o = await CraftingApi.craft({ recipeRef: '${word}', makerMode: 'self' }); ` +
+        `return o.ok ? o.output.getTemplatePath() : 'declined ' + o.reason + ' ' + (o.detail ?? ''); })()`,
+    );
+  }
+
+  it('⭐ cooking (butchery/), hospitality and smithing (part/) recipes each make what they made', async () => {
+    const w = await wizAt(HALL);
+    // Cooking: a scraped casing from a gut and half a litre of water (no tool, no heat).
+    await hand(w, '/trade/cooking/thing/provision/gut');
+    await hand(w, '/stuff/thing/vessel/pail', { interiorMaterial: '/stuff/idea/material/bulk/water', interiorAmount: 2 });
+    expect(await crafted('scrape-casing')).toBe('/trade/cooking/thing/provision/casing');
+    // Hospitality: pressed lemon juice from a lemon on a juicer.
+    await hand(w, '/trade/farming/thing/provision/lemon');
+    await hand(w, '/trade/hospitality/thing/juicer');
+    expect(await crafted('press-lemon')).toBe('/trade/hospitality/thing/serving-vessel/juice-bottle');
+    // Smithing: a rivet from an iron ingot, on an anvil, at a lit forge.
+    await hand(w, '/trade/smithing/thing/iron-ingot');
+    await hand(w, '/stuff/thing/gear/smiths-hammer');
+    await hand(w, '/trade/smithing/thing/anvil');
+    const forge = await hand(w, '/stuff/thing/firebox/Forge');
+    const lit = await ev<{ lit: boolean; heat: number }>(
+      '/world/testbed',
+      `(() => { const f = StuffApi.findById('${forge}'); f.setFuelBed({ '/stuff/idea/material/organic/charcoal': 20 }); f.ignite(); ` +
+        `return { lit: f.isLit(), heat: self.reachableHeatK() }; })()`,
+    );
+    note(`4: the staged forge — ${JSON.stringify(lit)}`);
+    expect(await crafted('rivet')).toBe('/trade/smithing/thing/part/rivet');
+  }, 600_000);
 });
 
 suite('5 — emotes and topics', () => {
@@ -398,17 +418,19 @@ suite('6 — things from moved folders', () => {
 });
 
 suite('7 — materials', () => {
-  it('⭐ a vessel of a moved spirit reads its material', async () => {
-    const s = await pAt();
-    for (const leaf of ['gin', 'whiskey']) {
-      const material = `/trade/distilling/idea/material/spirit/${leaf}`;
-      const id = await hand(s, firstRowUnder('trade-hospitality', 'trade/hospitality/thing/serving-vessel'), {
-        interiorMaterial: material,
-        interiorAmount: 0.05,
-      });
-      const { r, said } = await act(s, `look #${id}`);
-      expect(r.status).toBe('ok');
-      expect(said.toLowerCase(), `the glass reads its ${leaf}`).toContain(leaf);
+  it('⭐ a cheese, a muscle cut and a petroleum oil each assay with their figures', async () => {
+    const s = await pAt(HALL);
+    const pail = '/stuff/thing/vessel/pail';
+    const subjects: [string, string][] = [
+      ['hard cheese', `#${await hand(s, pail, { interiorMaterial: '/trade/dairying/idea/material/hard-cheese', interiorAmount: 0.5 })}`],
+      ['a cut', `#${await hand(s, firstRowUnder('trade-cooking', 'trade/cooking/thing/cut'))}`],
+      ['lamp oil', `#${await hand(s, pail, { interiorMaterial: '/stuff/idea/material/bulk/lamp-oil', interiorAmount: 0.5 })}`],
+    ];
+    for (const [what, ref] of subjects) {
+      const { r, said } = await act(s, `analyze chemistry ${ref}`);
+      expect(r.status, `assay ${what}`).toBe('ok');
+      expect(said, `${what}'s assay`).not.toMatch(WENT_WRONG);
+      expect(said, `${what}'s assay states a figure`).toMatch(/\d/);
     }
   }, 300_000);
 });
@@ -427,7 +449,7 @@ suite('9 — the washes', () => {
       interiorMaterial: wash,
       interiorAmount: 0.25,
     });
-    await wizAt('/world/testbed/place/hall');
+    await wizAt(HALL);
     const g = await ev<number>(
       '/world/testbed',
       `(() => { const m = MaterialApi.materials().peek('${wash}'); const d = m.getDensity(); ` +
@@ -456,7 +478,7 @@ suite('10 — sexes', () => {
     const rows = await body.query('me', { fields: 'ref' });
     const id = (rows[0] as { stuffId?: string } | undefined)?.stuffId;
     expect(id, 'the enrolled body is in the world').toBeTruthy();
-    await wizAt('/world/testbed/place/hall');
+    await wizAt(HALL);
     const sex = await ev<string>('/world/testbed', `StuffApi.findById('${id}').getSex()`);
     expect(sex).toBe('intersex');
     body.close();
@@ -530,8 +552,71 @@ suite('12 — the gate', () => {
 
 /* ───────────────────────── 13–14. restart, fresh content ───────────────────────── */
 
+/* A Duncan Hall dorm room of the dorm character's own (idea-rows' step 17 helpers). */
+const LOBBY = `${T}/eternal/duncan-hall/place/lobby`;
+const DORM_HANDLE = uniqueHandle('rfdorm');
+let dormUnit: string | null = null;
+
+async function choose(s: Session, want: RegExp): Promise<void> {
+  type Choice = { response?: string };
+  type Body = { promptId?: string; outcome?: { notes?: Array<{ kind?: string; choices?: Choice[] }> } };
+  for (let i = 0; i < 5; i++) {
+    const pr = (await s.awaitPrompt(10_000)) as unknown as Body & { payload?: Body };
+    const body = pr.payload?.promptId ? pr.payload : pr;
+    const choices = body.outcome?.notes?.find((n) => n.kind === 'prompt-choice')?.choices ?? [];
+    if (choices.length === 0) continue;
+    const pick = choices.find((c) => want.test(JSON.stringify(c)));
+    expect(pick, `no choice matching ${want}: ${JSON.stringify(choices)}`).toBeDefined();
+    s.answerPrompt(body.promptId!, pick!.response ?? '');
+    return;
+  }
+  throw new Error(`no choice wheel arrived for ${want}`);
+}
+
+async function intoDorm(): Promise<Session> {
+  const { after } = await advanceWorldClock('0 seconds');
+  const h = (((after % 86_400) + 86_400) % 86_400) / 3600;
+  if (h < 9 || h > 16) {
+    await advanceWorldClock(`${Math.ceil(((11 * 3600 - (after % 86_400) + 86_400) % 86_400) / 60)} minutes`);
+  }
+  p?.close();
+  p = await Session.open(DORM_HANDLE, { startLocation: LOBBY });
+  await wakeUp(p);
+  const s = p;
+  if (!dormUnit) {
+    const t = await act(s, 'talk super');
+    expect(t.r.status, `Katie: ${t.said}`).toBe('ok');
+    await choose(s, /need a room/i);
+    await choose(s, /./);
+    await s.listen(6_000).catch(() => '');
+  }
+  expect((await act(s, 'go up')).r.status).toBe('ok');
+  let corridor = (await act(s, 'look')).said;
+  for (let i = 0; i < 8 && !/\bunit-\d+\b/i.test(corridor); i++) {
+    await new Promise((done) => setTimeout(done, 2_500));
+    corridor = (await act(s, 'look')).said;
+  }
+  const units = dormUnit ? [dormUnit] : [...corridor.matchAll(/\bunit-(\d+)\b/gi)].map((m) => `unit-${m[1]}`);
+  for (const u of units) {
+    if ((await act(s, `go ${u}`)).r.status === 'ok') {
+      dormUnit = u;
+      return s;
+    }
+  }
+  throw new Error(`no unit of the dorm character's own: ${corridor.slice(0, 400)}`);
+}
+
+async function dormZone(s: Session): Promise<string> {
+  const rows = await s.query('me', { fields: 'ref' });
+  const id = (rows[0] as { stuffId?: string } | undefined)?.stuffId;
+  await wizAt(LOBBY);
+  return ev<string>(`${T}/eternal`, `(() => { const z = StuffApi.findById('${id}').getContainer().getZone(); return z ? z.constructor.name + ' ' + z.getTemplatePath() : 'none'; })()`);
+}
+
 suite('13 — restart', () => {
-  it.skipIf(!isOwnedTestWorld())('⭐ after a restart: help, the moved things and the zones read as before', async () => {
+  it.skipIf(!isOwnedTestWorld())('⭐ after a restart: help, the moved things, the zones and a dorm room read as before', async () => {
+    const zoneBefore = await dormZone(await intoDorm());
+    note(`13: dorm zone before — ${zoneBefore}`);
     closeAll();
     const stop = await restartWorld();
     expect(stop?.killed ?? false, 'the world saved before it stopped').toBe(false);
@@ -539,6 +624,9 @@ suite('13 — restart', () => {
     for (const c of ['social', 'system', 'shell']) await helpListsEveryVerb(s, c);
     await thingsReadAsBefore(s);
     await placesReadAsBefore();
+    const zoneAfter = await dormZone(await intoDorm());
+    note(`13: dorm zone after — ${zoneAfter}`);
+    expect(zoneAfter).toBe(zoneBefore);
   }, 3_000_000);
 });
 

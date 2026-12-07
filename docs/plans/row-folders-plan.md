@@ -1024,3 +1024,24 @@ The goals *every gate and test reads rows the way the game does* → W1; *the ce
 ## Drive record
 
 *(appended at build time)*
+
+### Drive run 1 (partial, held — 2026-12-06 ~20:00)
+
+Held on the owner's instruction (via the orchestrator): row-folders merges last, and its verification runs once,
+after the other three builds land. The run was stopped during the world's boot, so **no step ran** — none green, none
+failed. Before it was held, the drive file was tightened (commit below):
+
+- **The hall path was wrong** (`/world/testbed/place/hall`; the hall is `/world/testbed/building/place/hall`). The drive
+  now imports `HALL` from the harness scaffold.
+- **Step 4** now crafts for real, through `CraftingApi.craft` with the founder as a staged maker in the hall:
+  - cooking `scrape-casing` (a gut from `provision/` and water);
+  - hospitality `press-lemon` (a lemon from `provision/` on a juicer);
+  - smithing `rivet` (an iron ingot, a smith's hammer and an anvil, at a forge cloned and lit by eval).
+
+  Each asserts that the output is the row its recipe names. It replaces the name lookup.
+- **Step 7** reads each material with `analyze chemistry`, the platform's reading verb; `assay` proper is the ore channel
+  at a bench. The three are a pail of hard cheese, a cut from `cut/` and a pail of lamp oil, and each reading must state
+  a figure.
+- **Step 13** also reads a Duncan Hall dorm room back after the restart, using idea-rows' step-17 helpers.
+
+No product defects were found or fixed: none ran. B2 has not run.
