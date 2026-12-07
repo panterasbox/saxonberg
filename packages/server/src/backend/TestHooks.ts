@@ -230,6 +230,13 @@ export class TestHooks {
     if (!user) return;
     user.createdAt = new Date(Date.now() - ageS * 1000);
     await user.save();
+    // A body still resident from an earlier sign-in holds its own copy of the
+    // account, and the jury pool reads that copy first: age it too, or a
+    // re-aged account reads young until the body leaves memory.
+    for (const playerId of user.playerIds ?? []) {
+      const live = PlayerApi.findAvatarByPlayerId(playerId)?.getUser();
+      if (live && String(live._id) === userId) live.createdAt = user.createdAt;
+    }
   }
 
   /**
