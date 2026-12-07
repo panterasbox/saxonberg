@@ -187,7 +187,7 @@ describe('equanimity — one meter on every mind', () => {
 
     it('a wound jolts by its severity, through afflict', async () => {
       const m = mind();
-      m.afflict({ kind: 'trauma', type: 'cut', site: 'body', severity: 0.3, elapsed: 0 } as never);
+      m.afflict({ kind: 'trauma', type: 'cut', site: 'body', severity: 1.0, elapsed: 0 } as never);
       await new Promise((r) => setTimeout(r, 0));
       expect(m.equanimityLevelPct()).toBe(70);
     });
@@ -341,20 +341,20 @@ describe('equanimity — one meter on every mind', () => {
 
     it('1 · a wound from nowhere frightens by its severity; in a fight one size smaller; a bout you opened, not at all', async () => {
       const a = mind();
-      wound(a, 0.3);
+      wound(a, 1.0);
       await settle();
       expect(a.equanimityLevelPct()).toBe(70);
       const b = mind();
       const terms = { consented: true, lethality: 'lethal', initiator: 'someone-else' };
       vi.spyOn(CombatApi, 'sessionFor').mockReturnValue({ getState: () => null, getTerms: () => terms } as never);
-      wound(b, 0.3);
+      wound(b, 1.0);
       await settle();
       expect(b.equanimityLevelPct()).toBe(90);
       const c = mind();
       vi.spyOn(c, 'getIdentityPath').mockReturnValue('/me');
       const bout = { consented: true, lethality: 'non-lethal', initiator: '/me' };
       vi.spyOn(CombatApi, 'sessionFor').mockReturnValue({ getState: () => null, getTerms: () => bout } as never);
-      wound(c, 0.9);
+      wound(c, 2.5);
       await settle();
       expect(c.equanimityLevelPct()).toBe(100);
     });

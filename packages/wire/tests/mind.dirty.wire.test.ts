@@ -168,7 +168,7 @@ suite('mind — one meter on every mind', () => {
   it('2 · a fright unsettles, spoken once; a bold twin given the same fright stays steady', async () => {
     await ada.drainProse();
     // A wound of fright size (severity 0.2–0.5) — read back from the report.
-    const out = await say(wiz, `testharness body-wound ${ada.handle} body.arm.left edge 0.4`);
+    const out = await say(wiz, `testharness body-wound ${ada.handle} body.arm.left edge 1.2`);
     log('wound', out);
     const heard = await hear(ada, 3_000);
     log('ada heard', heard);

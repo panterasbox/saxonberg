@@ -58,7 +58,7 @@ import type { Savor } from '../perception/Flavor';
 import type { MetabolicMixin, CoupledConsumer } from '../metabolism/Metabolic';
 import type { BulkPayload } from '../bulk/Bulkable';
 import type Material from '../material/Material';
-import type { ActiveCondition } from '../../platform/idea/Condition';
+import { HARM_DEFAULTS, type ActiveCondition } from '../../platform/idea/Condition';
 import type Species from '../../platform/idea/species/Species';
 import { Reserve } from '../reserve/Reserved';
 import { FeltLadder } from '../creature/FeltLadder';
@@ -509,8 +509,12 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
      */
     private seedMindLadder(): void {
       if (this._mindLadder.last() !== null || !this.isPersonMind()) return;
+      // The body's whole state note seeds too — its first note only seeds, so
+      // a change that was the session's first would never reach the BODY row
+      // (found by the browser walk).
+      this.noteBodyState();
       const pct = this.equanimityLevelPct();
-      if (pct !== null) this._mindLadder.note(this.mindBandOf(pct));
+      if (this._mindLadder.last() === null && pct !== null) this._mindLadder.note(this.mindBandOf(pct));
     }
 
     private gainEquanimity(pct: number): void {
@@ -706,8 +710,11 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
     public override afflict(condition: ActiveCondition): boolean {
       const ok = super.afflict(condition);
       if (ok && condition.kind === 'trauma' && this.hasMind()) {
+        // On the harm scale's own lines: a wound that clots by itself is a
+        // start, a real wound a fright, a severe one (avulsion's floor) a shock.
         const sev = condition.severity;
-        const bySeverity: Jolt = sev < 0.2 ? 'start' : sev < 0.5 ? 'fright' : 'shock';
+        const bySeverity: Jolt = sev < HARM_DEFAULTS.CLOT_SEVERITY ? 'start'
+          : sev < HARM_DEFAULTS.AVULSION_SEVERITY_FLOOR ? 'fright' : 'shock';
         // ⭐ Sized by surprise as well as severity (review 1).
         const surprise = this.woundSurprise();
         const size = surprise === 'none' ? null : surprise === 'smaller' ? smaller(bySeverity) : bySeverity;
