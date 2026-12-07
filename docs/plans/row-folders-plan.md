@@ -581,22 +581,23 @@ No new field, mixin or class goes on a host. Two placements to say out loud:
   `lint:field-meta`, `lint:schema`, `lint:test-bootstrap`, `lint:boundary-roles`, `lint:gates`, and
   `lint:family` whole at code-complete.
 
-## Time to merge (updated 2026-12-06 14:40)
+## Time to merge (updated 2026-12-06 17:25)
 
 master: no lead at W3 start (`git rev-list` 0 left) — nothing to merge · drive/walk: not yet run · suite: at code-complete.
 master at W4 start (11:33): no lead (0 left) — nothing to merge.
 master at W5 start (13:20): no lead (0 left) — nothing to merge.
 master 3366c98018..(merge) at W6 start (14:14): brings **privacy-holes !792** (`33f4a772e2`, 254 files: reads gated on readers, `privacy`/`title readers`/`mod inspect` verbs, 33 reasons, the `readers` kind, `lint:world-reads`/`lint:record-reads`) · 7 conflicts, all imports of moved singletons (taken from master, repointed at `registry/`/`standings/`); its 33 reasons re-homed (`privacy/` 14 · `privacy/readers/` 11 · `moderation/mod/` +3 · `moderation/standing/` +2 · `banking/`, `document/`, `poll/` +1); `kinds/readers.yaml` left at the kinds top (it serves access, no group fits); two tests' `wordRow` and three template literals fixed · also fixed five W5 leftovers the merge's wide test:near exposed (the reading tests' row helper, the marshaller-seed coverage test, three pack tests loading the marshaller dir flat) · drive/walk: not yet run · suite: re-runs at code-complete · cost: ~45 min (a 25-min test:near).
+master ..3d56457854 at W6's second half (16:01): brings **!795** — `docs/orchestration.md` and the `/merge` skill's own-MR paragraph; docs only · drive/walk: untouched · suite: unaffected (fingerprint ignores docs) · cost: 0.
 
 | remaining step | depends on | est. | basis |
 |---|---|---|---|
 | ~~W4 rows~~ done | — | took ~2 h (≈1 h of it test readers composing paths by segment) | — |
 | ~~W5 singletons~~ done | — | took ~1 h 20 (≈25 min of it two test:near runs) | — |
-| W6 controllers | W5 | 1.5–2 h | W5's resolver; ~590 files (R1) |
+| ~~W6 controllers~~ done | — | took ~3 h 40 in two halves (≈1 h of it test:near) | — |
 | W7 · W8 | W6 | 60 min | — (no basis yet) |
 | W9 gate+docs · lint:family · suite | W8 | 10 · 45 min | idea-rows' last runs |
 | drive · walk (needs the box) | code-complete | ~60 min | idea-rows |
-→ ≈ 4–5 h to /merge-ready · risks: tests that compose a moved path by segment, root variable or flat readdir (W4: ~20 files; W5/W6 will meet more), sibling conflicts on moved files.
+→ ≈ 3 h to /merge-ready · risks: tests that compose a moved path by segment, root variable or flat readdir (W4: ~20 files; W5/W6 will meet more), sibling conflicts on moved files.
 
 ## Waves
 
@@ -757,9 +758,9 @@ After each: `pnpm -C packages/server build` (type errors are the import census),
 (`office`, `competence`, `power`) answer in a unit or wire test that already covers them.
 **Commits:** `refactor(kernel): <role> singletons in their folder`.
 
-### W6 — code-mirrored rows: controllers and views
+### W6 — code-mirrored rows: controllers and views ✅ (2026-12-06)
 
-> **In progress (2026-12-06).** Master (privacy-holes !792) merged first (`3be770a83d`, see the ledger). Done:
+> **First half (2026-12-06).** Master (privacy-holes !792) merged first (`3be770a83d`, see the ledger). Done:
 > `stream` `25c245d4d7` · `banking` `2d09955e42` · `author` `e4b77f411b` · `shell` `5d568e3ea9` (incl. privacy-holes'
 > `PrivacyController`, a one-controller verb, left at the category). Arm C 9 → **5**; views 399 and controller refs
 > 704 unchanged. Tests follow their verb folder by name prefix (the W5 mover plus that rule). Surprise: two tests
@@ -767,6 +768,18 @@ After each: `pnpm -C packages/server build` (type errors are the import census),
 > `test-content` allowlist names a moved test's file path. The batch's test:near (1243 files) found two more W5 leftovers
 > (trade-drilling's and trade-potash's tests read a platform reading at its flat path), fixed; `NavigationSources`
 > failed once under load and passes alone. Left: `system`, `inventory`, `social`.
+>
+> ✅ **W6 done.** Master at the second half's start brought only docs (!795, `docs/orchestration.md`), merged as
+> `3314925670`. `system` `2e9bb15614` (ten verb folders; config, `ModInspectController` and `PressReadController`
+> joined the W0 map against merged master; nine one-controller verbs stay) · `inventory` `67776e1f34` (views and
+> controllers in `wearing/` · `planting/` · `cordage/`, the harvest and outfit verb folders inside their sub-area) ·
+> `social` `945001ee35` (`speech/` · `people/` · `gathering/`, every verb folder inside its sub-area;
+> `PersonalListControllerBase` stays). Arm C **5 → 0**, the ceiling pinned at 0. Views 399, controller refs 704,
+> contribution keys 695 unchanged. Thirteen tests built a view or controller path from segments (a `__dirname` climb,
+> a category prefix, a `'social/say.yaml'` key, a flat `readdirSync`) and were repointed; the test-content allowlist
+> names two moved tests. One test:near over the three commits: 607 files green. ⚠ Moving a controller row changes
+> its content too (its `class:` path), so `git diff -M` pairs only the `.ts` and tests; the rows pair by name.
+> Arm F reads 259 (235 after W4): the privacy-holes merge's rows, none in a command folder.
 
 *D4 (views and controllers).* One category per commit: `stream` first (smallest, no remainder), then
 `banking`, `author`, `shell`, `system`, `inventory`, `social`. Per category: move controller rows, `.ts`,
