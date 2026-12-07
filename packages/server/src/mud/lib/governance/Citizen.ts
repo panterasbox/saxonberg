@@ -174,6 +174,10 @@ export function CitizenMixin<TBase extends MixinConstructor>(Base: TBase) {
       self: [
         'platform/cmd/civics/court.yaml',
         'platform/cmd/governance/office.yaml',
+        // ⭐ The archive: innate to every citizen, as `office` is — its acts
+        // are public. Nothing here opens a copy; that takes both key shares,
+        // on the box.
+        'platform/cmd/governance/archive.yaml',
         'platform/cmd/system/committee.yaml',
         'platform/cmd/system/mod.yaml',
         'platform/cmd/system/conduct.yaml',

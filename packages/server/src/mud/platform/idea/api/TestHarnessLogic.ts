@@ -6,6 +6,7 @@
 // the face is `@TestOnly`, so outside a test world none of this is
 // reachable at all. See docs/testing.md § The soak lane.
 
+import type { ArchiveAct } from '../../../api/archive';
 import { SLEEP_RESERVE_KEY } from '../../../lib/reserve/Reserved';
 import type { HeatBudgetReport } from '../../../lib/thermal/ThermalRegulation';
 import { Mixins } from '../../../lib/mixin';
@@ -469,6 +470,16 @@ export class TestHarnessLogic extends ApiLogic {
    * bucket, and a subject that already has its three receptions gets no
    * more. Touches no standing row — the scoring passes fold what it wrote.
    */
+  @CallSecurity(TestHarnessApiCallers)
+  public async stageArchiveNight(daysAhead: number): Promise<ArchiveAct | null> {
+    if (!(Number.isInteger(daysAhead) && daysAhead >= 0 && daysAhead <= 400)) {
+      throw new Error(`testharness archive-night: days ahead is a whole number from 0 to 400 (got ${daysAhead})`);
+    }
+    const { ArchiveApi } = await import('../../../api/archive');
+    return ArchiveApi.copy({ at: Date.now() + daysAhead * DAY_MS });
+  }
+
+  /** See {@link TestHarnessApi.stageStandingHistory}. */
   @CallSecurity(TestHarnessApiCallers)
   public async stageStandingHistory(count: number): Promise<StandingHistoryReport> {
     if (!(Number.isInteger(count) && count > 0 && count <= 5000)) {
