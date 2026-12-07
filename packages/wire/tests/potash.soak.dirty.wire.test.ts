@@ -158,6 +158,25 @@ async function say(s: Session, line: string): Promise<string> {
   return said;
 }
 
+/**
+ * Pick something up the way a player would when the hands are full: follow
+ * the game's own advice. ⚠ (soak lane, 2026-12-06) Since size and carrying,
+ * the glowcap jar and a ration pack fill both hands, and `get axe` answers
+ * "Your hands are full … Put something away (`put jar in breast pocket`)".
+ * The drive used to ignore that, so it never held the axe: no brash, no ash,
+ * and every later step cascaded (soak #175, at 3330dfacb and a77ca595a).
+ */
+async function takeFreeingHands(s: Session, what: string): Promise<string> {
+  let said = '';
+  for (let i = 0; i < 4; i++) {
+    said = await say(s, `get ${what}`);
+    const advice = /hands are full[\s\S]*?`([^`]+)`/i.exec(said)?.[1];
+    if (!advice) return said;
+    await say(s, advice);
+  }
+  return said;
+}
+
 /** A durative act: wait for its engagement, then what it said. */
 async function act(s: Session, line: string, timeoutMs = 180_000): Promise<string> {
   const r = await run(s, line);
@@ -367,7 +386,7 @@ async function waitAway(handle: string, hours: number, visit?: { where: string; 
 /** Fell `species` at the ride and carry `bundles` of its brash to the pit, one a trip. */
 async function brashOf(handle: string, species: string, bundles: number): Promise<void> {
   const s = await goTo(handle, RIDE);
-  await say(s, 'get axe');
+  await takeFreeingHands(s, 'axe');
   await act(s, `fell ${species}`, 240_000);
   // ⭐ The state, not the line: the trunk is down and the brash is on the ground.
   let brash = 0;
@@ -436,7 +455,7 @@ suite('⭐ drive 1–4 — brash, the pit, and ash of a strength (AC 2, 3, 10)',
     s.close();
     const y = await goTo(ashMaker, FUEL_YARD);
     // The yard's own felling axe (the forestry drive's precedent).
-    await say(y, 'get axe');
+    await takeFreeingHands(y, 'axe');
     y.close();
     await brashOf(ashMaker, 'beech', 2);
     const { swept, heaps } = await burnAndSweep(ashMaker);
