@@ -14,12 +14,12 @@ import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { EXIT_KIND_TEST_ROWS } from '../../../mud/lib/security/__tests__/test-setup';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import AccessRegistry from "../idea/AccessRegistry";
+import OfficeRegistry from "../idea/OfficeRegistry";
 import GroupRegistry from "../idea/GroupRegistry";
 import ParcelRegistry from "../idea/ParcelRegistry";
 import Avatar from "../agent/PrimaryAvatar";
 import { AccessApi } from "../../api/access";
 import { CompactApi } from "../../api/compact";
-import { Office } from "../../lib/governance/Office";
 import { ParcelApi } from "../../api/parcel";
 import { GroupApi } from "../../api/group";
 import { StuffApi } from "../../api/stuff";
@@ -90,6 +90,13 @@ function installInMemoryStore(initial: Doc[] = []): Doc[] {
     isConnected: () => true,
   }) as unknown as PersistenceManager);
   return store;
+}
+
+
+/** The office registry at its path, so office definitions read through the one door. */
+function standOfficeRegistry(): void {
+  CompactApi._resetOfficeRegistryRefForReload();
+  makeStuffAtPath(() => new OfficeRegistry(), "/platform/idea/OfficeRegistry");
 }
 
 async function bootRegistry(): Promise<AccessRegistry> {
@@ -319,11 +326,12 @@ describe("the Prime Minister backstop", () => {
     vi.restoreAllMocks();
   });
 
-  it("⚠ keys on an office that actually exists", () => {
+  it("⚠ keys on an office that actually exists", async () => {
     // The registry names the seat as a string literal. If the
     // governance vocabulary renames it, the backstop would point at
     // nothing and silently confer nothing at all.
-    expect(Office.byKey("prime-minister")).toBeTruthy();
+    standOfficeRegistry();
+    expect(await CompactApi.office("prime-minister")).toBeTruthy();
   });
 
   it("makes the office-holder a wizard AND an archwizard", async () => {

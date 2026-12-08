@@ -143,6 +143,7 @@ behavior. Read the relevant doc before editing in its area.
   of truth for its area — read it before editing. Map entries are ONE-LINE pointers by design — a build that grows a subsystem expands the DOC, never this blurb.
   - [templates.md](./docs/subsystems/templates.md) — clone pipeline, the TemplateApplier (three phases × three modes; `hydratorClass` retired), TemplateApi, folder/leaf invariant, `extends:` row inheritance
   - [persistence.md](./docs/subsystems/persistence.md) — Document vs Templates→Stuff, PersistenceManager, hooks; the self-persistence spine (PersistableMixin → `holder_snapshots`)
+  - [archive.md](./docs/subsystems/archive.md) — the nightly encrypted copy of everything (box + S3 Object Lock), the two key shares (PM, Archivist), `archive`/`archive log`, the box tool
   - [record-layer.md](./docs/subsystems/record-layer.md) — what the server remembers for you: the per-player frame store, `recall` over three corpora, the nightly reset policy
   - [lifecycle.md](./docs/subsystems/lifecycle.md) — create/destroy choreography, construction sentinel, onDestruct
   - [residency.md](./docs/subsystems/residency.md) — object self-maintenance sweeps: self-eviction of the cold tail, `canEvict` veto, ResidencyLogic
@@ -184,7 +185,7 @@ behavior. Read the relevant doc before editing in its area.
   - [furnishing.md](./docs/subsystems/furnishing.md) — a good is kept by its container (`isKept`), the `Locker` and lease end; PersistentLocation + the four archetypes; acreage (ground vs floors)
   - [court.md](./docs/subsystems/court.md) — the realm's court for moderation cases: a case filed in the act that holds (`--propose`), pleaded or contested, decided by the jury pool, lapsed on read; the `court` verb on `CitizenMixin`, the advisory jury, the reversal rate, Court Day and the verdict line
   - [votes.md](./docs/subsystems/votes.md) — one vote substrate for everything (`Vote` + `Ballot`, secret or public by projection): the show's polls, the court's jury, the legislature's votes later; the `poll` verb
-  - [governance.md](./docs/subsystems/governance.md) — the Office substrate: five seats, founder-default holders, the `office` verb, `requiresGovernor`
+  - [governance.md](./docs/subsystems/governance.md) — the Compact's offices as rows that cite law (`office` kind, `OfficeCatalogue`), seated or vacant by `appointedBy`, the `office` verb
   - [civics.md](./docs/subsystems/civics.md) — diegetic government: the Government data Idea + catalogue, Locality-declared jurisdiction, derive-on-read residency, seats-as-positions, the `government` verb; the meta committee reads on CompactApi
   - [livestream.md](./docs/subsystems/livestream.md) — the stream a person's Rodney app runs (not the body): `BroadcastMixin`'s five phases, the program document (pen + proven feeds), per-streamer feed + control tokens, on-air redaction, `requiresProgram`, the `rodney`/`program` verbs
   - [streaming.md](./docs/subsystems/streaming.md) — unified `watch`/`tune` over StreamerTarget; per-platform transports (Twitch/YouTube/Kick — Kick = webhook-inbound + the KickProfile provider); overlay chat forwarding

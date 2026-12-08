@@ -59,6 +59,8 @@ import { ContainmentApi } from "./mud/api/containment";
 import { MessageApi } from "./mud/api/message";
 import { DocumentApi } from "./mud/api/document";
 import { DocumentKind } from "./mud/lib/document/DocumentKind";
+import OfficeCatalogue from "./mud/platform/idea/OfficeCatalogue";
+import { StuffApi } from "./mud/api/stuff";
 
 let installed = false;
 
@@ -328,6 +330,18 @@ function rememberKernelDocuments(): void {
         ContainmentApi.shapes().parse(data, path),
       ),
   );
+  // ⭐ The offices, as a world's installer leaves them (archive D50: offices
+  // are rows that cite law) — the platform pack's own rows, so a suite can
+  // never drift from content.
+  const officeDir = join(root, "compact", "offices");
+  if (existsSync(officeDir)) {
+    const offices = StuffApi.singletonSync("/platform/idea/OfficeCatalogue", () => new OfficeCatalogue());
+    for (const f of readdirSync(officeDir).filter((n) => n.endsWith(".yaml"))) {
+      const path = `/compact/offices/${f.slice(0, -".yaml".length)}`;
+      const data = (YAML.parse(readFileSync(join(officeDir, f), "utf8")) ?? {}) as Record<string, unknown>;
+      offices.remember(path, offices.parse(data, path));
+    }
+  }
   // The topic vocabulary, as the first scene's warm would leave it — so a
   // suite's scenes deliver synchronously, as every scene after a world's
   // first does.

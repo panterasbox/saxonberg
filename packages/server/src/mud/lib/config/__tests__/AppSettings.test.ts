@@ -8,7 +8,9 @@ import "../../../../test-bootstrap";
 import { spySaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { AppSettings, AppSettingKeys, AppSettingTiers, SettingTierVerbs } from "../AppSettings";
-import { Office } from "../../governance/Office";
+import { CompactApi } from "../../../api/compact";
+import OfficeRegistry from "../../../platform/idea/OfficeRegistry";
+import { makeStuffAtPath } from "../../security/__tests__/test-setup";
 import { PersistenceManager } from "../../../../backend/PersistenceManager";
 
 function stubPM() {
@@ -71,10 +73,12 @@ describe("AppSettingTiers — every key carries its tier (wizard-axis D9)", () =
     expect(Object.keys(AppSettingTiers).sort()).toEqual(Object.keys(AppSettingKeys).sort());
   });
 
-  it("every C seat is a real office, with a verb of its own", () => {
+  it("every C seat is a real office, with a verb of its own", async () => {
+    CompactApi._resetOfficeRegistryRefForReload();
+    makeStuffAtPath(() => new OfficeRegistry(), "/platform/idea/OfficeRegistry");
     for (const tier of new Set(Object.values(AppSettingTiers))) {
       if (tier === "B") continue;
-      expect(Office.byKey(tier.slice(2)), tier).not.toBeNull();
+      expect(await CompactApi.office(tier.slice(2)), tier).not.toBeNull();
       expect(SettingTierVerbs[tier], tier).toMatch(/ set$/);
     }
   });

@@ -19,7 +19,7 @@ import { GoogleProfile } from '../../../lib/identity/GoogleProfile';
 import { YoutubeClient } from '../../../../backend/YoutubeClient';
 import { EventApi, type Subscription } from '../../../api/event';
 import { Events } from '../../../lib/events';
-import type { CourtVerdictEvent, RelayMessageEvent } from '../../../lib/events';
+import type { CourtVerdictEvent, OfficeChangedEvent, RelayMessageEvent } from '../../../lib/events';
 import { CommandApi } from '../../../api/command';
 import { ContractApi } from '../../../api/contract';
 import { VoteApi } from '../../../api/vote';
@@ -125,6 +125,7 @@ export class StreamLogic extends ApiLogic {
   private chatSub: Subscription<RelayMessageEvent> | null = null;
   private reactionSub: Subscription<ReactionScopeDeltaPayload> | null = null;
   private verdictSub: Subscription<CourtVerdictEvent> | null = null;
+  private officeSub: Subscription<OfficeChangedEvent> | null = null;
 
   /**
    * See {@link StreamApi.resolveTarget}. The async resolver (D2): URL/handle
@@ -803,6 +804,7 @@ export class StreamLogic extends ApiLogic {
       this.heardReactions(p.acts),
     );
     this.verdictSub ??= EventApi.on<CourtVerdictEvent>(Events.CourtVerdict, (v) => this.heardVerdict(v.line));
+    this.officeSub ??= EventApi.on<OfficeChangedEvent>(Events.OfficeChanged, (o) => this.heardOffice(o));
   }
 
   /** A relayed line, counted for the chat rate and the chat signal. */
@@ -825,12 +827,25 @@ export class StreamLogic extends ApiLogic {
     }
   }
 
+  /**
+   * ⭐ An office changing hands goes on every on-air host's crawl, as the
+   * Compact worded it (archive D6, D37: "the livestream ticker that rodney
+   * renders"). No alert: the owner ruled only the ticker line.
+   */
+  private heardOffice(o: OfficeChangedEvent): void {
+    const now = Date.now();
+    for (const host of onAirHosts()) {
+      host.offerCrawlLine({ key: `office:${o.officeKey}:${o.at}`, source: 'office', text: o.line }, now);
+    }
+  }
+
   /** @hook A hot reload destructs the singleton: its listeners go with it. */
   public override onDestruct(): void {
-    for (const sub of [this.chatSub, this.reactionSub, this.verdictSub]) sub?.unsubscribe();
+    for (const sub of [this.chatSub, this.reactionSub, this.verdictSub, this.officeSub]) sub?.unsubscribe();
     this.chatSub = null;
     this.reactionSub = null;
     this.verdictSub = null;
+    this.officeSub = null;
     super.onDestruct();
   }
 
@@ -1217,7 +1232,7 @@ function unsubscribeReader(service: Service, key: string): void {
 }
 
 // ---- per-streamer overlay reading -----------------------------------------
-// Each streamer's own channels (their body's, else the founder's env seed)
+// Each streamer's own channels (their body's, else the deploy env's seed)
 // are `addTuned` under that streamer's sentinel so the reader opens via the
 // presence edge; delivered lines carry the channel handle, which
 // `BroadcastFeed` matches against each streamer's channels before

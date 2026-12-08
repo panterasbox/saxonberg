@@ -150,8 +150,9 @@ async function inReach(s: Session): Promise<string> {
 }
 
 /**
- * The founder's committee seats for this drive. The founder holds every
- * office (so the `/trade/*` kinds' title, the Minister of Trade's) but sits
+ * The founder's committee seats for this drive. The founder is the Prime
+ * Minister and carries every vacant executive seat's duties (so the
+ * `/trade/*` kinds' title, the Minister of Trade's) but sits
  * on NO committee by default; it is seated on the ones whose ground it
  * clones into, whose kinds it clones (the glowcap jar is Rejection's), and
  * whose business appoints the gauger (wizard-axis D13/D18).

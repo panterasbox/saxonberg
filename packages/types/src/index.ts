@@ -3803,6 +3803,7 @@ export type StreamCrawlSource =
   | "court"
   | "polls"
   | "verdict"
+  | "office"
   | "door";
 
 export const STREAM_CRAWL_SOURCES: readonly StreamCrawlSource[] = [
@@ -3815,6 +3816,7 @@ export const STREAM_CRAWL_SOURCES: readonly StreamCrawlSource[] = [
   "court",
   "polls",
   "verdict",
+  "office",
   "door",
 ];
 

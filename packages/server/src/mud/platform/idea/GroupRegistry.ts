@@ -123,9 +123,10 @@ export default class GroupRegistry extends GroupRegistryBase {
    * owner's kind:
    *  - `system` — nobody;
    *  - `player` — the actor's templatePath;
-   *  - `office` — `CompactApi.holdsOffice`, which already encodes
-   *    *absence of a handoff row = founder default* and fails closed with
-   *    no registry. Never a stamped player id, never `isFounder` directly.
+   *  - `office` — `CompactApi.holdsOffice`, which already encodes the
+   *    vacancy rule (a vacant appointed seat's duties rest with the office
+   *    named by its `appointedBy`) and fails closed with no registry. Never a stamped
+   *    player id.
    * Roster roles are untouched — ownership is a resolution, not a row.
    */
   public async ownsGroup(actor: Stuff, group: Group): Promise<boolean> {

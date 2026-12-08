@@ -504,6 +504,34 @@ describe('the command-view document kind', () => {
   });
 });
 
+/* ───────────── the pen kind (archive W4) ───────────── */
+
+describe('the pen document kind', () => {
+  it('content/ops/archive/share-archivist.yaml lands at /ops/archive/share-archivist, a pen and never a template', async () => {
+    const packRoot = writePack('platform', [], { root: '/platform' });
+    const PEN = { what: "The Archivist's half of the archive key.", unlocks: 'opening any copy', kept: 'by the holder' };
+    writeDocumentFile(packRoot, 'ops/archive', 'share-archivist', PEN);
+    const [r] = await PackApi.install([packRoot]);
+    expect(r!.failure).toBeNull();
+    expect(r!.inserted).toEqual(['/ops/archive/share-archivist']);
+    expect(rowsOfKind('pen')[0]).toMatchObject({ path: '/ops/archive/share-archivist', kind: 'pen', data: PEN });
+    expect(contentRowsCount()).toBe(0);
+  });
+});
+
+describe('the office document kind', () => {
+  it('content/compact/offices/x.yaml lands at /compact/offices/x, an office and never a template', async () => {
+    const packRoot = writePack('platform', [], { root: '/platform' });
+    const OFFICE = { name: 'Clerk of the Courts', branch: 'executive', origin: 'constituted', appointedBy: 'prime-minister', createdBy: 'constitution/V.5' };
+    writeDocumentFile(packRoot, 'compact/offices', 'clerk-of-the-courts', OFFICE);
+    const [r] = await PackApi.install([packRoot]);
+    expect(r!.failure).toBeNull();
+    expect(r!.inserted).toEqual(['/compact/offices/clerk-of-the-courts']);
+    expect(rowsOfKind('office')[0]).toMatchObject({ path: '/compact/offices/clerk-of-the-courts', kind: 'office', data: OFFICE });
+    expect(contentRowsCount()).toBe(0);
+  });
+});
+
 function contentRowsCount(): number {
   return store.rows.filter((r) => (r.__col ?? 'content') === 'content').length;
 }

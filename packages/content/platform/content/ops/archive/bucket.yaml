@@ -1,0 +1,6 @@
+# The archive's off-box storage (archive plan D10, deployment.md § the
+# archive's standup). Titled through `/ops` to the Prime Minister's seat.
+what: "The archive's off-box storage: an S3 bucket that keeps every copy write-once for 30 days."
+unlocks: "the AWS account's root can change the bucket's lifecycle; nobody can alter or delete a copy inside its retention, and the box's credentials may only add copies."
+kept: "the AWS root credentials, by the holder; the box's write-only keys in the box's config."
+checks: "the archive's log: a copy every night, on the box and off it."

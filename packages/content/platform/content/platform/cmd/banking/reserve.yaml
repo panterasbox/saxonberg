@@ -4,7 +4,7 @@ controller: /platform/idea/cmd/banking/ReserveDashboardController
 description: "The Central Bank — the Governor's dashboard, the Schedule's reserve rows, the audit, the recorded override"
 help: |
   The Central Bank's surface, Governor-gated (the `central-bank-governor`
-  office — the founder by default, or a handed-off holder).
+  office — its holder, or the Prime Minister while the seat is vacant).
 
   The reserve does not issue money by hand. It runs TWO PUBLISHED RULES:
   the window (temporary money — a chartered bank presents secured

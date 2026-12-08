@@ -307,8 +307,8 @@ test('⭐ BUY A LOT — minted by the one office allowed to mint', async ({
   // authority may create it: the Governor of the Central Bank. So the
   // suite becomes that authority, the way the fiction says you become
   // it. `FOUNDER_GOOGLE_EMAIL` (the shipped deploy contract, set in
-  // playwright.config.ts) names a founder; the founder holds the
-  // founder-default seats; the Governorship is one of them.
+  // playwright.config.ts) seats the Prime Minister, who carries every
+  // vacant executive seat's duties; the Governorship is one of them.
   //
   // Every gate on the path is the real one — `requiresGovernor` on the
   // draw, the conserved `issueCash` faucet under it, the banking settle

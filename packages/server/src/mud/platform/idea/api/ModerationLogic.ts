@@ -13,7 +13,6 @@ import { PersistApi } from '../../../api/persist';
 import { AppApi } from '../../../api/app';
 import { CompactApi } from '../../../api/compact';
 import { EmploymentApi } from '../../../api/employment';
-import { Office } from '../../../lib/governance/Office';
 import type { Position } from '../../../lib/employment/Position';
 import { EXITED_STATUSES } from '../../../lib/employment/Employment';
 import { ParcelApi } from '../../../api/parcel';
@@ -337,7 +336,7 @@ async function grantsOf(actor: Stuff): Promise<ModerationGrant[]> {
     if (!(await EmploymentApi.holdsAuthority(actor, authority))) continue;
     // ⭐ An ex officio chair is called what its OFFICE is called (D5
     // ruling: the log reads *the High Constable*), not by a position noun.
-    const office = authority?.kind === 'office' ? Office.byKey(authority.office) : null;
+    const office = authority?.kind === 'office' ? await CompactApi.office(authority.office) : null;
     for (const position of chairs) {
       push(path, position, office ? `the ${office.getDisplayName()}` : seatLabelOf(position));
     }
@@ -405,8 +404,8 @@ async function coveringGrant(
 
 /**
  * ⭐ The judge, asked in ONE place: the jury pool (courts-slate — the
- * anti-office; no seat judges). Today it is the founding pool of one; the
- * Courts build replaces `CompactApi.inJuryPool`'s body, not this.
+ * anti-office; no seat judges): account tenure, `CompactApi.inJuryPool`'s
+ * rule (archive D14), never this function's.
  */
 async function mayJudge(actor: Stuff): Promise<boolean> {
   return CompactApi.inJuryPool(actor);
@@ -525,7 +524,7 @@ let hostFilterUnsetWarned = false;
 /**
  * ⭐ The host's list, read ONCE from the file the operator points at
  * (`HOST_FILTER_FILE`; SSM in deployment). Unset: one warning and nothing
- * is filtered — the `FOUNDER_GOOGLE_EMAIL` contract. Set but unreadable:
+ * is filtered — the same contract as the deploy credential. Set but unreadable:
  * one loud error and nothing is filtered (a missing list is the
  * operator's to fix, and refusing every line would be a backstop). No
  * verb reads or writes it; no seat can change it.

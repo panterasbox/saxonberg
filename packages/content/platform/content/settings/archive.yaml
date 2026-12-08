@@ -1,0 +1,8 @@
+# archive — application settings shipped by the platform pack for the
+# archive's nightly copy (archive D30). Independent of the nightly wipe's
+# `world.reset.*` dials.
+settings:
+  # The hour of the nightly copy, 0–23 on the server's local clock (04:00).
+  # The Prime Minister sets it: `config archive.copyHour <hour>`.
+  - key: archive.copyHour
+    value: "4"

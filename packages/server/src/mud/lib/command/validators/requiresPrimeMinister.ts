@@ -6,9 +6,9 @@
  * so it is the executive's, not a wizard's — and Tier C keys are refused
  * inside `config` and set through their own seat's verb.
  *
- * The founder holds the Prime Minister's seat by default, so at founding
- * this is no stricter than before; once the seat is handed off, the holder
- * — not an arbitrary wizard — sets the dials.
+ * The Prime Minister's seat is held by rule at launch, so this is no
+ * stricter than before; the seat's holder — not an arbitrary wizard —
+ * sets the dials.
  *
  * ⚠ The third hand-written office twin (after `requiresGovernor` and
  * `requiresFinanceMinister`) — governance.md's signal to parameterize one

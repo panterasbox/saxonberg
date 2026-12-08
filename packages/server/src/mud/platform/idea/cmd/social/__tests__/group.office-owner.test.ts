@@ -178,12 +178,8 @@ describe('the appointment ceremony', () => {
     expect((await committeeRow()).owner).toEqual({ kind: 'office', office: 'prime-minister' }); // still the OFFICE
   });
 
-  it('`group show` names the office and who holds it', async () => {
-    vi.spyOn(CompactApi, 'officeHolderOf').mockResolvedValue({
-      kind: 'founder',
-      officeKey: 'prime-minister',
-      holderPlayerId: null,
-    });
+  it('`group show` names the office in words, and who holds it', async () => {
+    const words = vi.spyOn(CompactApi, 'seatWords').mockResolvedValue('the Prime Minister (Odile Marsh)');
     let shown = '';
     vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
       const b: Record<string, unknown> = {};
@@ -198,6 +194,7 @@ describe('the appointment ceremony', () => {
     const anyone = makeAvatar('anyone');
     const ctrl = makeStuff(() => new GroupShowController());
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({ subcommand: 'show', name: 'ops-committee' } as unknown as CommandModel, ctx$)))(ctxFor(anyone));
-    expect(shown).toContain('the office of prime-minister (held by the founder)');
+    expect(words).toHaveBeenCalledWith('prime-minister');
+    expect(shown).toContain('the Prime Minister (Odile Marsh)');
   });
 });

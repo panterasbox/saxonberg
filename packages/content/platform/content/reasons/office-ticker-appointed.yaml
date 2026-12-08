@@ -1,0 +1,9 @@
+# The livestream ticker's line when an executive seat is filled (archive D6) —
+# sent to every stream overlay (archive D37), never stored. The requirements' transcript:
+# "The Prime Minister appointed Wren as Archivist."
+facts:
+  appointer: text
+  name: text
+  office: text
+says: "The {{ appointer }} appointed {{ name }} as {{ office }}."
+topic: system

@@ -1670,16 +1670,18 @@ a verb-level validator would gate them all.
 
 ```yaml
 subcommands:
-  assign:                       # founder-only
+  post:                         # publishers only
     validators:
-      - /lib/command/validators/requiresFoundingAuthority
+      - /lib/command/validators/requiresPublisher
     args: [ ... ]
   list:                         # public — no validators
     description: "..."
 ```
 
-`office assign`/`vacate` is the first consumer (founder-gated
-mutation under a verb whose bare roster is public). A failing
+`press post`/`edit`/`retract` are the consumers today (a publisher-gated
+act under a verb whose bare reading is public). `office assign`/`vacate`
+was the first, until the archive build moved who-may-seat into the
+Compact and deleted `requiresFoundingAuthority`. A failing
 subcommand validator emits a `validator-failed` note labelled
 `subcommand:<name>` and the controller is never cloned.
 

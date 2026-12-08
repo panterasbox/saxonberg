@@ -333,13 +333,14 @@ describe("the crawl's poll lines — only this host's (G5, D61)", () => {
     }) as never);
     StuffApi.clearAll();
     await asTickerVerb(() => StreamApi.tickerListing('host'));
-    expect(n).toBe(3);
+    // chat, reactions, the court's verdict and an office changing hands (archive D37).
+    expect(n).toBe(4);
     await asTickerVerb(() => StreamApi.tickerListing('host'));
-    expect(n, 'registered once per singleton').toBe(3);
+    expect(n, 'registered once per singleton').toBe(4);
     StuffApi.destruct(StuffApi.findByTemplatePath('/platform/idea/api/stream')!);
-    expect(unsubscribed.sort()).toEqual([0, 1, 2]);
+    expect(unsubscribed.sort()).toEqual([0, 1, 2, 3]);
     await asTickerVerb(() => StreamApi.tickerListing('host'));
-    expect(n).toBe(6);
+    expect(n).toBe(8);
   });
 
   it('⛔ the listing is the ticker verb\'s, and the pass the overlay socket\'s — nobody else asks (D61)', () => {

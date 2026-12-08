@@ -60,6 +60,7 @@ export const Events = {
   Diagnostic: 'diagnostic.recorded',
   /** A verdict of the realm's court — the ticker's line (court D11). */
   CourtVerdict: 'court.verdict',
+  OfficeChanged: 'office.changed',
 } as const;
 
 export type EventName = (typeof Events)[keyof typeof Events];
@@ -170,6 +171,28 @@ export interface EventPayloads {
    * overlay, exactly as a first arrival; nothing else is sent anything.
    */
   [Events.CourtVerdict]: CourtVerdictEvent;
+  /**
+   * ⭐ An office changed hands (archive D6, P17), emitted only by
+   * `CompactLogic` from the appointment act (`office assign` / `office
+   * vacate`) — never from the registry write, so the harness's seats are
+   * silent. `line` is worded server-side by the `office-ticker-appointed`
+   * / `office-ticker-vacant` rows. The backend `BroadcastFeed` puts it on
+   * every stream overlay's ticker (D37), exactly as a verdict; nothing
+   * else is sent anything.
+   */
+  [Events.OfficeChanged]: OfficeChangedEvent;
+}
+
+/** Payload of {@link Events.OfficeChanged}. */
+export interface OfficeChangedEvent {
+  /** The office's key (its row at `/compact/offices/<key>`). */
+  officeKey: string;
+  /** The new holder's player id, or `null` when the seat went vacant. */
+  holderPlayerId: string | null;
+  /** The ticker's line, in plain words. */
+  line: string;
+  /** When, in game seconds (the world clock — the ticker's time). */
+  at: number;
 }
 
 /** Payload of {@link Events.StreamAlert}. */

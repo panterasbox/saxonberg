@@ -1,6 +1,7 @@
 // AccessLogic — the hot-reloadable logic singleton behind AccessApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
+import { StoredDocument } from '../../../lib/document/StoredDocument';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import type { ReadersAnswer, ReadersChange, ReadersTold, TreeAction } from '../../../api/access';
 import type { PrivacyKind } from '../../../lib/social/Privacy';
@@ -8,7 +9,7 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
 import { PlayerApi } from '../../../api/player';
-import { TemplatePaths } from '../../../lib/paths';
+import { OpsPaths, TemplatePaths } from '../../../lib/paths';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import type AccessRegistry from '../AccessRegistry';
 import type { ReadersSetting } from '../AccessRegistry';
@@ -25,6 +26,7 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { ProxyApi } from '../../../api/proxy';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { ModerationApi } from '../../../api/moderation';
+import { EmploymentApi } from '../../../api/employment';
 import { Refusal, type RefusalFacts } from '../../../lib/errors';
 
 const REGISTRY_PATH = TemplatePaths.accessRegistry;
@@ -106,6 +108,7 @@ async function settingFor(path: string): Promise<ReadersSetting | null> {
  * everywhere else, `/home` itself included.
  */
 async function readersOfImpl(path: string): Promise<ReadersRule> {
+  if (isOpsPath(path)) return opsReadersOf(path);
   const home = homeKeyOf(path);
   const setting = await settingFor(path);
   // ⭐ A home is its member's alone (D89): a setting filed ABOVE
@@ -117,6 +120,51 @@ async function readersOfImpl(path: string): Promise<ReadersRule> {
     return { mode: 'private', from: null, allow: [], holder: { kind: 'player', templatePath: `/home/${home}` } };
   }
   return { mode: 'public', from: null, allow: [], holder: null };
+}
+
+/* ─────────────────── `/ops` — read by its seat (archive D18) ─────────────────── */
+
+/** Is `path` at or under `/ops` — a pen outside the game? */
+function isOpsPath(path: string): boolean {
+  return path === OpsPaths.Root || path.startsWith(`${OpsPaths.Root}/`);
+}
+
+/** The title covering an `/ops` path: its extent and holder, or null. */
+async function opsTitleOf(path: string): Promise<{ extent: string; holder: ParcelOwner } | null> {
+  const parcel = await ParcelApi.coveringParcelOf(path);
+  const holder = parcel?.getOwner() ?? null;
+  return parcel && holder ? { extent: parcel.getExtent(), holder } : null;
+}
+
+/**
+ * ⭐ An `/ops` path's readers (archive D18): private by rule, held by its
+ * TITLE (never an ancestor organization's path), and governed only by a
+ * setting filed at or under the extent of that title — so a setting at
+ * `/ops` or `/ops/archive` never opens the Archivist's share.
+ */
+async function opsReadersOf(path: string): Promise<ReadersRule> {
+  const title = await opsTitleOf(path);
+  const setting = await settingFor(path);
+  if (
+    setting !== null &&
+    title !== null &&
+    (setting.path === title.extent || setting.path.startsWith(`${title.extent}/`))
+  ) {
+    return { mode: setting.mode, from: setting.path, allow: setting.allow, holder: title.holder };
+  }
+  return { mode: 'private', from: null, allow: [], holder: title?.holder ?? null };
+}
+
+/**
+ * Does `actor` hold the SEAT an organization answers to? Under `/ops` an
+ * organization's documents are its seat's alone — not its staff's, and not
+ * the proprietor test, which carries the Prime Minister's override (the
+ * mirror of the home rule, which never asks title for the same reason).
+ */
+async function seatHolds(actor: Stuff, holder: ParcelOwner & { kind: 'organization' }): Promise<boolean> {
+  const org = await organizationAt(holder.templatePath);
+  const authority = org?.getAppointingAuthority() ?? null;
+  return authority !== null && (await EmploymentApi.holdsAuthority(actor, authority));
 }
 
 /** The organization standing at `templatePath` — stood up by its own path (D2). */
@@ -159,6 +207,10 @@ async function allowAdmits(identityPath: string, allow: readonly string[]): Prom
 async function mayReadImpl(path: string): Promise<boolean> {
   if (path === READERS_BRANCH || path.startsWith(`${READERS_BRANCH}/`)) return true;
   if (ExecutionContextApi.actingSystem() !== null) return true;
+  // A folder under `/ops` is not a pen: with no document of its own anyone
+  // may read (list) it, so the pens' names are public (archive D59). Its
+  // readers rule stays the pens' default, which a setting there starts from.
+  if (isOpsPath(path) && (await StoredDocument.findByPath(path)) === null) return true;
   const readers = await readersOfImpl(path);
   if (readers.mode === 'public') return true;
   const actor = ExecutionContextApi.getActor();
@@ -168,6 +220,8 @@ async function mayReadImpl(path: string): Promise<boolean> {
   const home = homeKeyOf(path);
   if (home !== null) {
     if (isHomeMember(id, home)) return true;
+  } else if (isOpsPath(path) && readers.holder?.kind === 'organization') {
+    if (await seatHolds(actor, readers.holder)) return true;
   } else if (readers.holder !== null && (await holderReads(actor, id, readers.holder))) {
     return true;
   }
@@ -186,6 +240,8 @@ async function mayReadImpl(path: string): Promise<boolean> {
 async function holderAt(path: string): Promise<ParcelOwner | null> {
   const home = homeKeyOf(path);
   if (home !== null) return { kind: 'player', templatePath: `/home/${home}` };
+  // Under `/ops` the holder is the title's, never an ancestor organization's (archive D18).
+  if (isOpsPath(path)) return (await opsTitleOf(path))?.holder ?? null;
   for (let at = path; at.length > 1; at = at.slice(0, at.lastIndexOf('/')) || '/') {
     if ((await Template.findByPath(at)) === null) continue;
     if (MixinApi.hasMixin(await StuffApi.classForRef(at), Mixins.Organization)) {
@@ -221,9 +277,16 @@ async function holderOrRefusal(path: string): Promise<ParcelOwner | null | Refus
  * nobody else); an organization's proprietor; a group's owner or admins; a
  * player who holds it. No wizard leg, and no leg for the `/home` root.
  */
-async function maySetReaders(actor: Stuff, identityPath: string, holder: ParcelOwner | null): Promise<boolean> {
+async function maySetReaders(
+  actor: Stuff,
+  identityPath: string,
+  holder: ParcelOwner | null,
+  path: string,
+): Promise<boolean> {
   if (holder === null) return false;
   if (holder.kind === 'player') return ownsAsPlayer(identityPath, holder);
+  // Under `/ops` the same seat test as reading (archive D18).
+  if (holder.kind === 'organization' && isOpsPath(path)) return seatHolds(actor, holder);
   if (holder.kind === 'organization') {
     const org = await organizationAt(holder.templatePath);
     return org !== null && (await org.hasProprietor(actor));
@@ -300,7 +363,7 @@ async function setReadersImpl(rawPath: string, change: ReadersChange): Promise<R
   const id = actor instanceof Stuff ? actor.getIdentityPath() : null;
   const holder = await holderOrRefusal(path);
   if (holder instanceof Refusal) return holder;
-  if (!(actor instanceof Stuff) || !id || !(await maySetReaders(actor, id, holder))) {
+  if (!(actor instanceof Stuff) || !id || !(await maySetReaders(actor, id, holder, path))) {
     return new Refusal('title-not-held', { path });
   }
   let followed: ReadersRule | null = null;

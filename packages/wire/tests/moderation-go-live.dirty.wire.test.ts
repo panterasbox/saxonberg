@@ -102,6 +102,14 @@ export const DIRTY_REASON =
   'writes moderation record rows — the record is append-only and a nightly ' +
   'reset keeps it — and moves the sanction clock';
 
+/**
+ * ⭐ The jury is account tenure (archive D14): with `court.juryTenure` unset,
+ * only the oldest account sits. The founder's account is aged to the
+ * harness's limit (ten years) so it is the oldest whatever else the test
+ * world holds.
+ */
+const JUROR_AGE_S = 10 * 365 * 86_400;
+
 declareFile({
   file: 'moderation-go-live.dirty.wire.test.ts',
   // `terminus` ships the Moderators' Guild a constable is hired from (hiring W4).
@@ -260,7 +268,7 @@ const configured = new Map<string, string>();
 
 suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, report and contest (W1–W5)', () => {
   beforeAll(async () => {
-    founder = await Session.open('founder', { startLocation: PLAZA });
+    founder = await Session.open('founder', { accountAgeS: JUROR_AGE_S, startLocation: PLAZA });
     iffyName = uniqueHandle('mgl-iffy');
     iffy = await Session.open(iffyName, { startLocation: PLAZA, forwardedFor: IFFY_ADDR });
     beaName = uniqueHandle('mgl-bea');
@@ -311,15 +319,15 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
   }, 60_000);
 
 
-  it('step 2 [instant · player] — the founder looks up the office: the High Constable, held as caretaker, owning the Constabulary, reaching the realm', async () => {
+  it('step 2 [instant · player] — the founder looks up the office: the High Constable, vacant with its duties with the Prime Minister, owning the Constabulary, reaching the realm', async () => {
     const roster = await say(founder, 'office list');
     expectOk(roster.r);
     expect(roster.text, roster.text).toMatch(/High Constable/);
-    expect(roster.text, roster.text).toMatch(/High Constable.{0,160}by default — the founder|High Constable.{0,160}the founder/);
+    expect(roster.text, roster.text).toMatch(/High Constable \[executive\/established\] — vacant · duties with the Prime Minister/);
     // The seat reaches the realm: the realm queue answers (bare `mod`), and a realm act is in reach.
     const queue = await say(founder, 'mod');
     expect(reasonOf(queue.r), JSON.stringify(queue.r.notes)).toBeNull();
-    note('2 green: `office list` shows the High Constable held by the founder by default; the realm queue answers the seat');
+    note('2 green: `office list` shows the High Constable vacant, duties with the Prime Minister; the realm queue answers the seat');
   }, 60_000);
 
   it('step 3 [instant · player] — `chat list`: Help is there; Global and Chat are gone', async () => {
@@ -755,7 +763,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     dee = await Session.open(deeName, { startLocation: PLAZA });
     expectOk(await dee.cmd('introduce'));
     // ⭐ A constable is hired from the Moderators' Guild (hiring W4): admit
-    // Dee as a member first — the founder is its guild master.
+    // Dee as a member first — the founder, as Prime Minister, carries the vacant Clerk of the Courts' duties as the guild's caretaker (archive D52).
     expectOk(await founder.cmd(`house appoint ${deeName} to member at /stuff/idea/Organization/the-moderators-guild`));
     expectOk(await founder.cmd(`house appoint ${deeName} to constable at /compact/constabulary`));
 
@@ -996,7 +1004,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(host, 'step 20 staged the host').toBeDefined();
     // The founder signs in again with a linked Twitch account, staged as one of the host's mods.
     founder.close();
-    founder = await Session.open('founder', { startLocation: PLAZA, linked: { twitch: 'founder_mod' } });
+    founder = await Session.open('founder', { accountAgeS: JUROR_AGE_S, startLocation: PLAZA, linked: { twitch: 'founder_mod' } });
     await twitch('mods', { twitchUserId: 'e2e:founder', channels: [hostLogin] });
     // ⚠ The seat's mod status is remembered `moderation.twitch.modCacheS`
     // (300 s): step 20's mute already asked Twitch about the founder — not
@@ -1149,7 +1157,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     const stop = await restartWorld();
     expect(stop?.killed ?? false, 'the shutdown save was not cut short').toBe(false);
 
-    founder = await Session.open('founder', { startLocation: PLAZA });
+    founder = await Session.open('founder', { accountAgeS: JUROR_AGE_S, startLocation: PLAZA });
     bea = await Session.open(beaName, { startLocation: PLAZA, accountAgeS: 86_400 });
     cal = await Session.open(calName, { startLocation: PLAZA, accountAgeS: 86_400 });
     for (const s of [founder, bea, cal]) await s.cmd('chat join help');

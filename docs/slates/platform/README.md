@@ -37,7 +37,7 @@ block, never this file. Back to [all slates](../README.md).
 | [studio](./studio-slate.md) | build | UNBUILT | the studio as a location with a screen showing the stream · `!join` from chat to the audience in seconds · the chat command path (`!ask` `!vote` `!submit` `!join`) for viewers who never sign in · the docket (topics proposed and voted, and the backlog as a docket) … |
 | [wiki-content](./wiki-content-slate.md) | build | UNBUILT | ⭐ **the in-client reader first** (§ 8 — the `wiki` mode: the wiki's docked panel card and the page as the full card; the `portal` namespace, help as a portal) · ⭐ **pages live in the pack, Mongo holds only what players write** (§ 10 — so no boot, reset or test world writes the corpus) · the corpus, 600–800 pages by portal (§ 9) · pages shipped by the pack that adds the thing … |
 
-## Partial — substrate shipped, the remainder below (24)
+## Partial — substrate shipped, the remainder below (25)
 
 | slate | size | status | left |
 |---|---|---|---|
@@ -50,6 +50,7 @@ block, never this file. Back to [all slates](../README.md).
 | [connection-origin](./connection-origin-slate.md) | tail | PARTIAL | the developer-gated IP read · the `whois`/`locate` lookup verb · city / region resolution · a persisted last-seen country … |
 | [content-pack-units](./content-pack-units.md) | wave | PARTIAL | the media-asset unit (byte sync + receipt pairing) · the position-def unit (A19) · the contract-form unit · `requires.kinds:` … |
 | [content-packs](./content-packs-slate.md) | build | PARTIAL | the unbuilt trades of the Part 6 roster (butchery · fishing · foraging · quarrying … |
+| [data-and-backups](./data-and-backups-slate.md) | build | PARTIAL | integrity — chained ledgers, published heads (§ 4); carry-over at the first fresh start (§ 3); the federated Record and the public git mirror (§ 8); the drill's cadence; capacity (§ 6). |
 | [forums](./forums-slate.md) | wave | PARTIAL | the ephemeral bill lifecycle + archive cascade + the governance trigger · notifications over aether (`world.forum.*` frames + the offline digest) · the latent collection-watch abstraction · the subscription query/pagination model … |
 | [game-mcp](./game-mcp-slate.md) | build | DESIGNED | scoped personal access tokens (the prerequisite — cms-connectors Part 1; ⚠ no non-session auth exists in the backend) · the server, beside the game · the five tools · versioned writes … |
 | [git-workflow](./git-workflow-slate.md) | wave | PARTIAL | finer-than-branch review + auto-open-MR (Wave 2) · reset/ force-push history rewrites and their admin-tier gating · the content/ document → git bridge (a Mongo→file export) · per-user `/home` submodules |
@@ -66,11 +67,10 @@ block, never this file. Back to [all slates](../README.md).
 | [wiki](./wiki-slate.md) | tail | PARTIAL | the level-3 source embed · the rest of the transclusion palette (page-card) · the diegetic narrative front · anonymous pre-auth read (Q5) … |
 | [youtube-relay](./youtube-relay-slate.md) | wave | PARTIAL | outbound `liveChatMessages.insert` · the quota accountant + coalescing and drop policy · per-player `youtube.force-ssl` OAuth · the `GoogleProfile` token extension + `google-reauth` |
 
-## ⚠ No readable status block — fix the block (4)
+## ⚠ No readable status block — fix the block (3)
 
 | slate | size | status | left |
 |---|---|---|---|
 | [collection-survey](./collection-survey.md) | ? | ? | — |
-| [data-and-backups](./data-and-backups-slate.md) | ? | ? | — |
 | [go-live](./go-live-slate.md) | ? | ? | — |
 | [the-show-as-a-pack](./the-show-as-a-pack-slate.md) | build | ? | — |
