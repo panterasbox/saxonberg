@@ -126,7 +126,6 @@ test.describe('row folders — walked', () => {
       const human = page.getByTestId('chargen-option-human');
       await human.click();
       await expect(human).toHaveAttribute('aria-pressed', 'true');
-      await page.getByTestId('chargen-next').click();
 
       // The sex step offers what the body accepts — one table now.
       for (const sex of ['male', 'female', 'intersex']) {
@@ -141,16 +140,17 @@ test.describe('row folders — walked', () => {
       // The draft reads the choice back.
       await expect(stage).toContainText(/intersex/i);
       await page.screenshot({ path: `${SHOTS}/03-intersex.png`, fullPage: true });
-      await page.getByTestId('chargen-next').click();
 
       await page.getByTestId('chargen-given-input').fill('Ostrava');
       await page.getByTestId('chargen-surname-input').fill('Fold');
-      await page.getByTestId('chargen-next').click();
+      // The articles are one page now (fill in any order): the name is set
+      // by its own button, not a next step.
+      await page.getByTestId('chargen-name-set').click();
       await expect(page.getByTestId('chargen-confirm')).toBeVisible();
       await page.getByTestId('chargen-confirm').click();
 
       // The body spawns; `look me` reads without a garbled line.
-      const input = page.getByRole('textbox');
+      const input = page.getByPlaceholder('Enter command...');
       await expect(input).toBeVisible({ timeout: 30_000 });
       await expect(async () => {
         await input.fill('look me');
