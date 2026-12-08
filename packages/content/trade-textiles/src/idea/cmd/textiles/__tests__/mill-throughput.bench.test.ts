@@ -243,7 +243,7 @@ describe("the mill, at the SHIPPED tech level (spindle and hand loom)", () => {
     const sheaf = YAML.parse(
       readFileSync(
         join(PACK, "..", "trade-farming", "content", "trade", "farming",
-             "thing", "crop", "flax-sheaf.yaml"),
+             "thing", "flax-sheaf.yaml"),
         "utf-8",
       ),
     ) as { data: { interiorAmount: number } };
