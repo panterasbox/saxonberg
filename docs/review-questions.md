@@ -119,6 +119,16 @@ should pass title; the answer is an option.)
 
 ---
 
+
+### R10. What does the law already say about every institution this build touches?
+
+Before the surface is written, read the law for each institution, office or body the build touches — the law pack's
+instruments, merged **and in flight** — and list in the requirements every note it marks **owed to the code**
+(`state: uncodified`, "owed to the code"). Each is either built here or named as a non-goal with its destination.
+*Evidence:* archive !799. The Offices Act and the Moderators' Guild charter, on the unmerged law branch, both said the
+Guild Master and the Show Owner leave the office list and head their own bodies; the requirements did not read them,
+the plan folded both into the Compact's list, and the vacancy rule made the Prime Minister carry the guild's duties —
+caught in review.
 ## P — plan
 
 ### P1. Every new mixin, Api, class, hook, registry and document kind cites the ledger
@@ -376,6 +386,18 @@ audit found that any mind body could write any field of any player's record. It 
 from a read outside the queue, so a concurrent save could be overwritten with stale values. It became
 `storeReserveLevel`: one entry's level, changed inside the queue, callable only by a shade on its own person's
 equanimity.
+
+### P25. Is the build adding an entry to a code table of things a person, a body or a law creates in the world?
+
+A table in code — a constant array of offices, institutions, seats, a closed list of who may hold what — makes the pen
+for creating one of those things the kernel's, whoever the world says creates them. If a law creates it, a body
+founds it or a person authors it, it is **content rows**: one row per thing, each citing where it comes from (the
+provision, the charter, the author), read on use through one door. A table is right only for a vocabulary the engine
+itself defines (a `BoundaryRole`, a branch of the tree). And a row about a body the polity does not run (a private
+guild, a company) belongs with that body, not in the polity's list. *Evidence:* archive !799. The plan extended
+`OFFICE_APPARATUS` with the Archivist because it was "authored code already"; the owner: *"that's exactly the kind of
+centralized list we hate."* Offices became `office` rows citing the law that creates each, and the Guild Master and the
+Show Owner left the Compact's list for their own bodies.
 
 ## B — build
 
