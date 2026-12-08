@@ -68,6 +68,17 @@ this make sense if the trade did not exist?* If yes, it is a
 cross-cutting capability and gets its own build — never solved inside a
 trade build.
 
+⭐⭐ **And ask whether it belongs in the kernel at all** (2026-12-07): *would
+someone running a private copy of the game want this?* If most would not, it is
+a **pack** — its classes, verbs, rows and logic ship in a capability pack, and
+the kernel keeps only the generic seam the pack plugs into. Say the answer in
+the doc's **Placement** section before anything is designed. *Evidence:*
+broadcast !791 built a single streamer's show format (alerts, the crawl, the
+goal, the log) into the kernel; the owner, at review: *"we should have tried to
+do all this as a content pack … most people that clone our game to run it
+privately are not gonna care about any of this stuff"* — now a carve-out build
+([the-show-as-a-pack-slate](../../../docs/slates/platform/the-show-as-a-pack-slate.md)).
+
 ### 0½. Say what the thing IS before how it is made
 
 ⭐⭐ Before the trade's process, the slate's verbs or anything about
@@ -307,8 +318,9 @@ destination is design that evaporates; across 22 retired docs only
 ## Placement
 
 Which trade / realm / pack owns this, and which namespace root.
-Kernel or pack, and why. ⭐ The test: **does a second instance need
-code?** (A second venue should need zero pack code.)
+Kernel or pack, and why. ⭐ The tests: **does a second instance need
+code?** (A second venue should need zero pack code.) **Would a private copy
+of the game want it?** (If most would not, it is a pack — step 0.)
 Host placement — which class carries which field — is the plan's.
 
 ## Collisions

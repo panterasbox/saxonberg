@@ -166,6 +166,22 @@ answering yes — with *"quiet-no risk accepted"* in its host table; the owner:
 *"moderationGrants() on Employed is a little weird. how many jobs do you expect
 to grant moderation?"* The read moved to `ModerationLogic`.
 
+⛔⛔ **A P2 flag the owner has not answered blocks `/build`** (2026-12-07). Writing
+*"for the owner's eye, not accepted"* in the host table is not an answer: the
+once-over must put the question to the owner, and the build does not start until
+they rule. ⭐ **And when the capability is opt-in — an app you install, a tool
+you carry, a seat you hold — its state lives on THAT object, never the body.** A
+person who never opts in must hold nothing of it: no field, no method, no
+predicate answering "no". The body never names one app; it tells its line
+something happened and the line's apps hear it. *Evidence:* broadcast !791 put
+`BroadcastMixin` + `BroadcastRecordMixin` on every Avatar (~40 members, twelve
+fields) for one streamer; the plan flagged it "for the owner's eye, not
+accepted" and the build ran anyway. The owner, in review: *"I hate that we keep
+piling mixins onto avatar for basically one player: me"* — then, after the move
+left `rearmRodney()` in `PrimaryAvatar`: *"why avatar should have anything to do
+with rodney"*. The stream moved onto the per-person Rodney app, and the line
+raises generic app hooks.
+
 ### P3. Refuse, skip or throw — never silent
 For every path that can fail: the world says no → a refusal; a read finds
 nothing → a skip; code asked the impossible → a typed throw, checked first.
