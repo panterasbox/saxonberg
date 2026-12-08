@@ -243,6 +243,22 @@ export const TemplatePathPrefixes = {
 } as const;
 
 /**
+ * ⭐ `/ops` — the platform's operations: every pen outside the game (an
+ * account, a key, a bucket) as a titled document, read only by the seat
+ * that holds it (archive plan D17, D18). Documents, never classes.
+ */
+export const OpsPaths = {
+  /** The root; titled to the Prime Minister's seat (the executive). */
+  Root: "/ops",
+  /** The archive's off-box bucket. */
+  Bucket: "/ops/archive/bucket",
+  /** The Prime Minister's half of the archive key. */
+  SharePm: "/ops/archive/share-pm",
+  /** The Archivist's half; titled to the Archive (the Archivist's seat). */
+  ShareArchivist: "/ops/archive/share-archivist",
+} as const;
+
+/**
  * Template-path prefixes RESERVED for engine runtime use — no authored
  * `domain`-collection Template may be saved under them. Enforced at the
  * domain-save chokepoint (`DomainHook.aroundSave` →

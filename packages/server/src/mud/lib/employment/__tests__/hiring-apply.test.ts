@@ -260,8 +260,8 @@ beforeEach(() => {
       ? [{ getKind: () => 'ad', getPath: () => GUILD_AD } as unknown as StoredDocument]
       : [],
   );
-  // The founder holds every office by the founder default — and nothing
-  // here asks whether anyone IS the founder (the owner, 2026-12-02).
+  // The Prime Minister carries every vacant executive seat's duties — and
+  // nothing here asks who anyone IS (the owner, 2026-12-02).
   vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (s) => s === founder);
   vi.spyOn(PlayerApi, 'connectedAvatars').mockReturnValue([]);
   vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (code: string, facts: Record<string, unknown>) => ({

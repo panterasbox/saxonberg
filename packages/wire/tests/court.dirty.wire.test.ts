@@ -96,6 +96,14 @@ export const DIRTY_REASON =
   'writes `court_cases`, `polls` and moderation record rows — all kept by a ' +
   'nightly reset — hires a constable, files a program, and moves the sanction clock';
 
+/**
+ * ⭐ The jury is account tenure (archive D14): with `court.juryTenure` unset,
+ * only the oldest account sits. The founder's account is aged to the
+ * harness's limit (ten years) so it is the oldest whatever else the test
+ * world holds.
+ */
+const JUROR_AGE_S = 10 * 365 * 86_400;
+
 declareFile({
   file: 'court.dirty.wire.test.ts',
   // `terminus` ships the Moderators' Guild a constable is hired from (hiring W4).
@@ -357,7 +365,7 @@ const BUILDING_EXTENT = '/world/testbed/building';
 
 suite('the court — the blocking drive, steps 1–17', () => {
   beforeAll(async () => {
-    founder = await Session.open('founder', { startLocation: PLAZA });
+    founder = await Session.open('founder', { accountAgeS: JUROR_AGE_S, startLocation: PLAZA });
     iffyName = uniqueHandle('court-iffy');
     iffy = await Session.open(iffyName, { startLocation: PLAZA, accountAgeS: 86_400 });
     beaName = uniqueHandle('court-bea');
@@ -1108,7 +1116,7 @@ suite('the court — the blocking drive, steps 1–17', () => {
     const stop = await restartWorld();
     expect(stop?.killed ?? false, 'the shutdown save was not cut short').toBe(false);
 
-    founder = await Session.open('founder', { startLocation: PLAZA });
+    founder = await Session.open('founder', { accountAgeS: JUROR_AGE_S, startLocation: PLAZA });
     bea = await Session.open(beaName, { startLocation: PLAZA, accountAgeS: 86_400 });
     cal = await Session.open(calName, { startLocation: PLAZA, accountAgeS: 86_400 });
     for (const s of [founder, bea, cal]) await s.cmd('chat join help');

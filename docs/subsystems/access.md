@@ -62,7 +62,8 @@ The substrate ships these predicates:
    `GroupApi.isMember`; a **player** owner is an identity match; an
    **organization** owner admits its staff (`EmploymentApi.holdsPosition`)
    and its appointing authority (`EmploymentApi.holdsAuthority` — the
-   office holder, founder default included). **A `null` owner denies** —
+   office holder, or while the seat is vacant the office that appoints
+   it). **A `null` owner denies** —
    untitled is nobody's. A non-resident organization also denies, with
    one `access.organization-owner` diagnostic per path (the organization
    must be a `boot:` entry of the pack that claims for it). The action is
@@ -164,9 +165,9 @@ would survive the handoff that was meant to end it — hand the office on
 and the old holder keeps code trust because a group row outlives the
 seat. It is a floor, not a ceiling: an explicit `wizards` membership
 still stands on its own. The world ships with **no** wizards and no
-seeded operator identity — the founder's single credential only makes
-them the default office holder (`OfficeRegistry`); everything downstream
-is the seat.
+seeded operator identity — the founder's single credential only seats
+the Prime Minister (`OfficeRegistry`, the one rule that names the
+founder); everything downstream is the seat.
 
 Plus one helper for slice-aware workspace verbs:
 
@@ -581,6 +582,49 @@ its default.
   so it is never asked about a home. `CmsLogic.canRead` was replaced by
   this rule.
 
+### `/ops` — read by its seat (archive, 2026-12)
+
+`/ops` holds every **pen outside the game** — an account, a key, a
+bucket: anything whose holder can change the platform from outside it —
+as a titled `pen` document ([document-store.md](./document-store.md)
+§ `pen`), so the office that holds it is on the record like every other
+extent. The platform pack claims `/ops` (unheld, so the executive's —
+the Prime Minister's seat) and claims `/ops/archive/share-archivist` for
+the organization `/compact/archive`, "the Archive", whose appointing
+authority is the Archivist's office. Three documents ship:
+`/ops/archive/bucket`, `/ops/archive/share-pm`,
+`/ops/archive/share-archivist`. None holds a secret.
+
+The rule, in `AccessLogic` (no new class, no new static):
+
+- **Private by rule.** A path at or under `/ops` is private whatever is
+  filed above it. Its holder is **its title's** (`ParcelApi`'s covering
+  parcel), never an ancestor organization's path.
+- **Read and set only by the seat its organization answers to.**
+  `mayRead` and `setReaders` under `/ops` ask whether the actor exercises
+  the organization's appointing authority (`EmploymentApi.holdsAuthority`)
+  — not its staff (`opensBooksTo`), and not the proprietor test, which
+  carries the Prime Minister's override. So the executive's press staff
+  do not read `/ops/archive/share-pm`, and once the Archivist's seat is
+  filled the Prime Minister neither reads the Archivist's share nor sets
+  its readers.
+- **A readers setting governs an `/ops` path only when it is filed at or
+  under the extent of its title.** A setting at `/ops` or `/ops/archive`
+  never opens the Archivist's share, whose title extent is the share's
+  own path. An `allow` entry inside that extent still admits.
+
+The cases the build tested (P23, `AccessRegistry.ops.test.ts`): the
+seated Archivist reads her share and the PM does not; with the seat
+vacant the PM reads it (the vacant seat's duties are the PM's); a
+stranger is refused with `document-read-denied`; the PM's `title readers
+/ops public` does not open the share; the PM's `--allow` at
+`/ops/archive` does not open it; the PM cannot set readers on the share
+once the seat is filled; the executive's press staff do not read
+`/ops/archive/share-pm`; a home still reads as before. A further case is
+the title gate's, unchanged: the PM cannot `title transfer` the share's
+extent once the seat is filled, since the Archive's authority is the
+Archivist's office.
+
 ## Source-path → template-path resolution
 
 `resolveSourceFolderZone(sourcePath)` walks the source path
@@ -635,10 +679,11 @@ they are declared by a pack manifest's `requires.groups` and
 otherwise). Adding a new owned area is a manifest claim (see
 [parcel.md](./parcel.md), [content-packs.md](./content-packs.md));
 adding a wizard/streamer/archwizard is a single member-add. The
-test-auth seam's founder character (`backend/TestHooks.ts`) joins
-**every managed group** — whatever the installed packs declared, never
-a list kept in the kernel — and never a state group; its authority
-over the platform comes from heading the executive.
+test-auth seam (`backend/TestHooks.ts`) joins a character only to the
+managed groups a test names (`committees:`, testing.md), never every
+group and never a state group; a session as the deploy credential's
+account has its authority over the platform from the Prime Minister's
+seat, which heads the executive.
 
 ## Action vocabulary
 
@@ -733,9 +778,10 @@ the platform's roots, a corpo over `/corpo/<key>`). A player-held
 subdivision has none; an untitled path has none. Reads live on
 **`CompactApi`** (the single meta-institution facade — `api/compact.ts`):
 `committeeOf(path)`, `isCommitteeMember` (group membership, or the
-organization's staff/authority — ⛔ and nothing else: the founder sits
-on no committee; the Art. XI pool-of-one backstop that used to live here
-misread the JURY rule and was deleted by the wizard-axis cleanup, D18),
+organization's staff/authority — ⛔ and nothing else: no office holder
+sits on every committee; the Art. XI pool-of-one backstop that used to
+live here misread the JURY rule and was deleted by the wizard-axis
+cleanup, D18),
 `committeeMembersOf`, and the chat seam
 (`committeeChannelOf` / idempotent `ensureCommitteeChannel` — a bound
 channel whose audience IS the committee group; chat.md). Surfaced by
@@ -814,3 +860,9 @@ the absence of the word from the source.
   (`readersOf`/`setReaders`/`mayRead` over `AccessRegistry`'s trie); a
   home made its member's alone — the executive's hold of the `/home`
   extent no longer reads inside one. Code cites `privacy-holes Dn`.
+
+- **The archive** (`build/archive`, 2026-12). The `/ops` rule (§ `/ops`
+  — read by its seat): a path under `/ops` is private by rule, held by
+  its title, read and set only by the seat its organization answers to,
+  and governed only by a readers setting filed within its title's
+  extent. Code cites `archive Dn`.

@@ -26,8 +26,8 @@ description: >-
 requires:
   groups:
     # The campus's group — it holds the campus farm and the home field.
-    # Players only (economic bootstrap D8). Empty at boot and falls to the
-    # founder until the Compact seats it. ⭐ It no longer holds Duncan Hall
+    # Players only (economic bootstrap D8). Empty at boot until the Compact
+    # seats it. ⭐ It no longer holds Duncan Hall
     # (power-utility D21): the hall is the city's, below.
     - name: duncan-hall
       purpose: the University's ground — the campus farm and the home field

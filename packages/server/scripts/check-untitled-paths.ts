@@ -23,7 +23,7 @@ import { join, dirname, relative, basename } from "path";
 import { fileURLToPath } from "url";
 import YAML from "yaml";
 import { NON_TEMPLATE_DIRS as LIB_NON_TEMPLATE_DIRS } from "../src/mud/lib/paths";
-import { shippedKindDirs } from "./pack-roots";
+import { inTreeDirNames, shippedKindDirs } from "./pack-roots";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(HERE, "..", "..", "content");
@@ -78,8 +78,8 @@ function* walk(dir: string, skipCmd: boolean): Generator<string> {
     if (entry.startsWith(".")) continue;
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) {
-      // A `cmd` dir holds views — unless it sits under `idea` (the controller-template mirror).
-      if (skipCmd && entry === "cmd" && basename(dir) !== "idea") continue;
+      // An in-tree kind's dir (`cmd`, `ops`, `offices`) holds documents — unless it sits under `idea`.
+      if (skipCmd && inTreeDirNames().has(entry) && basename(dir) !== "idea") continue;
       yield* walk(full, skipCmd);
     } else yield full;
   }

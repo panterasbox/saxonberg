@@ -50,6 +50,7 @@ import { ExecutionContextApi } from './execution-context';
 import { SecurityApi } from './security';
 import { PackApi } from './pack';
 import { AccessApi } from './access';
+import { BankingApi } from './banking';
 import { AppApi } from './app';
 import { ScheduleApi } from './schedule';
 import { AppSettingKeys } from '../lib/config/AppSettings';
@@ -259,6 +260,10 @@ export class RecordApi {
     const report = await logic().wipe({ dryRun });
     if (!dryRun) {
       try {
+        // ⭐ The money's warmed mirrors go with the rows they mirror, or the
+        // reserve reads last night's supply and the treasury cannot pay a
+        // returning character's Arrival Note (found by !778's drive).
+        await BankingApi.rewarm();
         await AccessApi.reseedSystemGroups();
         // The wipe took `parcels` and `groups`: re-grant every applied
         // pack's `requires` (content-packs wave 3 — with no state default,

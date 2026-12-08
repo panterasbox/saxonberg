@@ -1,6 +1,7 @@
 // DocumentLogic — the hot-reloadable logic singleton behind DocumentApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
+import { OpsPaths } from '../../../lib/paths';
 import { GrammarApi, type NameAnswer } from '../../../api/grammar';
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { WorldClockApi } from "../../../api/worldclock";
@@ -230,6 +231,16 @@ async function foldersUnderImpl(prefix: string): Promise<string[]> {
     const folder = under + next.getPath().slice(under.length).split('/')[0]!;
     folders.push(folder);
     cursor = `${folder}/${PATH_RANGE_END}`;
+  }
+  // ⭐ Under `/ops` a pen's NAME is public, as a folder's is (archive D59):
+  // anyone may see that the platform has a bucket and two key shares; the
+  // page — what it unlocks, who holds it — is its seat's (AccessLogic).
+  if (bare === OpsPaths.Root || bare.startsWith(`${OpsPaths.Root}/`)) {
+    for (const doc of await listImpl(bare)) {
+      const rest = doc.getPath().slice(under.length);
+      if (rest !== '' && !rest.includes('/') && !folders.includes(doc.getPath())) folders.push(doc.getPath());
+    }
+    folders.sort();
   }
   return folders;
 }
@@ -1217,10 +1228,33 @@ function plainText(markup: string): string {
 const PAGE_BREAK = /<page\/>/;
 
 /**
+ * ⭐ Who holds `path`, in words, for a paper template that names `holder`
+ * (archive D19): a seat when its title is an organization answering to an
+ * office (`CompactApi.seatWords` — *the Archivist (Wren)*), else the holder
+ * the readers rule names.
+ */
+async function holderWords(path: string): Promise<string> {
+  const owner = await ParcelApi.ownerOf(path);
+  if (owner?.kind === 'organization') {
+    const org = await StuffApi.singleton<Stuff>(owner.templatePath);
+    const authority = MixinApi.isOrganization(org) ? org.getAppointingAuthority() : null;
+    if (authority?.kind === 'office') {
+      const { CompactApi } = await import('../../../api/compact');
+      return CompactApi.seatWords(authority.office);
+    }
+  }
+  const { AccessApi } = await import('../../../api/access');
+  const told = (await AccessApi.readersOf(path)).told.holder;
+  if (told === null) return 'nobody';
+  return told.kind === 'you' ? 'you' : told.name;
+}
+
+/**
  * ⭐ Render a stored document as pages, from its kind's declaration: a
  * `secret` kind is never paper (`null`); a kind with a `paper.template`
  * renders it (Liquid, over the document's data plus `title`, `date`,
- * `path`, `owner` and `owner_leaf`; `<page/>` breaks a page); anything else
+ * `path`, `owner`, `owner_leaf` and — when named — `holder`; `<page/>`
+ * breaks a page); anything else
  * prints its summary line — title and date. A document carrying `teaches`
  * (an edition) or a `recipeId` (a recipe) teaches it when read.
  */
@@ -1243,6 +1277,8 @@ async function pagesOfImpl(path: string): Promise<DocumentPages | null> {
         path,
         owner,
         owner_leaf: owner.split('/').filter(Boolean).pop() ?? '',
+        // Computed only when the template names it: it reads title.
+        ...(/\bholder\b/.test(template) ? { holder: await holderWords(path) } : {}),
       }),
     );
     pages = rendered.split(PAGE_BREAK).map((p) => p.trim()).filter((p) => p !== '');

@@ -100,7 +100,7 @@ export class GroupApi {
   /**
    * Does `actor` own `group`? A plain owner matches the actor's
    * templatePath; an `office:<key>` owner resolves through
-   * `CompactApi.holdsOffice` on read (founder default included), so a
+   * `CompactApi.holdsOffice` on read (the vacancy rule included), so a
    * seat handoff transfers the group with no data migration. The one
    * ownership resolution — every owner gate routes through it.
    */

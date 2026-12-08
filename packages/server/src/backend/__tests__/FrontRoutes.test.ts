@@ -237,7 +237,7 @@ describe("GET /api/front — Coming up merges two calendars (W8 C5)", () => {
 });
 
 describe("GET /api/front — the masthead", () => {
-  it("names the Prime Minister's seat holder, Acting on the founder default, and the show's host carries no seat", async () => {
+  it("names the Prime Minister's seat holder (never \"acting\"), and the show's host carries no seat", async () => {
     const face = vi.spyOn(CompactApi, "publicFaceOfOffice").mockResolvedValue({
       name: "Bobalu Smallberries",
       seat: "Prime Minister",
@@ -247,10 +247,10 @@ describe("GET /api/front — the masthead", () => {
     } as never);
     const body = (await request(app).get("/api/front")).body;
     expect(face).toHaveBeenCalledWith("prime-minister");
+    // A stray field from upstream never reaches the wire (the frozen row).
     expect(body.masthead).toEqual({
       name: "Bobalu Smallberries",
       seat: "Prime Minister",
-      acting: true,
       avatar: "avatar/bobalu-smallberries.png",
     });
     expect(body.show.host).toEqual({ name: "Ada Lovelace" });
@@ -432,7 +432,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
     const guild = makeStuffAtPath(() => new OrganizationRow(), GUILD);
     guild.name = "the Moderators' Guild";
     guild.setDescription("a private guild");
-    guild.appointingAuthority = { kind: "office", office: "guild-master" } as never;
+    guild.appointingAuthority = { kind: "office", office: "clerk-of-the-courts" } as never;
     guild.positions = [
       {
         key: "member",
@@ -464,7 +464,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
     ] as never;
     const company = makeStuffAtPath(() => new BusinessEntity(), COMPANY);
     company.name = "Bobalu Smallberries Productions";
-    company.appointingAuthority = { kind: "office", office: "show-owner" } as never;
+    company.appointingAuthority = { kind: "account", twitch: "Bobalu_Smallberries" } as never;
     company.positions = [
       { key: "show-moderator", noun: "show-moderator", label: "", wageRate: 1, headcount: 3, hiring: "members", requires: { member: GUILD } },
     ] as never;

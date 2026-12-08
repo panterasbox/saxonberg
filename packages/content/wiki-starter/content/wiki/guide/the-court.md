@@ -11,7 +11,7 @@ related:
 # The court and polls {#the-court}
 
 A moderator can only **hold** someone: a mute or a ban that ends by itself. Anything longer is a **sentence**, and
-only the court gives one. The court is the **jury pool**. Right now that's the founder; it grows as the realm does.
+only the court gives one. The court is the **jury pool**: every member whose account is old enough. Until the Prime Minister sets the jury tenure (`court.juryTenure`, a number of days), old enough means as old as the oldest account; it grows as the realm does.
 
 ## When a moderator asks for more {#a-case}
 

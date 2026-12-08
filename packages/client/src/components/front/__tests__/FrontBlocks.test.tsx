@@ -37,7 +37,7 @@ afterEach(() => {
 
 describe("the show tile's host line (D11) — the name only", () => {
   it("the host's name, and never the seat (the seat is the masthead's)", () => {
-    setFront({ show: { ...SHOW, host: { name: "Ada Lovelace", seat: "Prime Minister", acting: true } } });
+    setFront({ show: { ...SHOW, host: { name: "Ada Lovelace", seat: "Prime Minister" } } });
     render(<ShowTile />);
     expect(screen.getByTestId("show-host").textContent).toBe("Ada Lovelace");
     expect(screen.queryByTestId("show-seat")).toBeNull();
@@ -53,12 +53,12 @@ describe("the show tile's host line (D11) — the name only", () => {
 });
 
 describe("the masthead — top of the page, in the identity band", () => {
-  it("the seat holder's name and Acting <seat> beside the wordmark; nothing in the notices block", () => {
+  it("the seat holder's name and seat beside the wordmark — never \"Acting\"; nothing in the notices block", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
-    setFront({ masthead: { name: "Bobalu Smallberries", seat: "Prime Minister", acting: true } });
+    setFront({ masthead: { name: "Bobalu Smallberries", seat: "Prime Minister" } });
     render(<StartScreen />);
     expect(screen.getByTestId("masthead-name").textContent).toBe("Bobalu Smallberries");
-    expect(screen.getByTestId("masthead-seat").textContent).toBe("Acting Prime Minister");
+    expect(screen.getByTestId("masthead-seat").textContent).toBe("Prime Minister");
     // At the top: inside the identity band, before the chambers and the notices.
     const masthead = screen.getByTestId("masthead");
     const wordmark = screen.getByRole("heading", { level: 1, name: /saxonberg/i });
@@ -69,7 +69,7 @@ describe("the masthead — top of the page, in the identity band", () => {
 
   it("the seat holder's avatar image beside the name, from our media host; none chosen → no image", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
-    setFront({ masthead: { name: "Bobalu Smallberries", seat: "Prime Minister", acting: true, avatar: "avatar/bobalu-smallberries.png" } });
+    setFront({ masthead: { name: "Bobalu Smallberries", seat: "Prime Minister", avatar: "avatar/bobalu-smallberries.png" } });
     const { unmount } = render(<StartScreen />);
     const img = screen.getByTestId("masthead-avatar") as HTMLImageElement;
     expect(img.getAttribute("src")).toMatch(/\/avatar\/bobalu-smallberries\.png$/);

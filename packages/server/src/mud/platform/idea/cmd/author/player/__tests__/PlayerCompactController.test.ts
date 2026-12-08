@@ -259,15 +259,15 @@ describe('player compact (the Compact character, in the game)', () => {
     expect(refusedWith(await playerCompact(body('g1', guest)))).toBe('compact-no-account');
   });
 
-  it('is locked while the Compact character holds a handed-off seat', async () => {
+  it('is locked while the Compact character is seated in an appointed office', async () => {
     const user = await account(['p1', 'p2']);
-    await CompactApi.assignOfficeForTest('p1', 'prime-minister');
+    await CompactApi.assignOfficeForTest('p1', 'archivist');
     const second = body('p2', user);
     let ctx = await playerCompact(second);
     expect(refusedWith(ctx)).toBe('compact-seated');
     expect(user.compactCharacterId()).toBe('p1');
 
-    await CompactApi.vacateOfficeForTest('prime-minister');
+    await CompactApi.vacateOfficeForTest('archivist');
     ctx = await playerCompact(second);
     expect(refusedWith(ctx)).toBeUndefined();
     expect(user.compactCharacterId()).toBe('p2');
@@ -289,10 +289,17 @@ describe('player compact (the Compact character, in the game)', () => {
     // A seat held by the account's OTHER character (a row from before the
     // hand-off refusal could seat it) — written directly.
     const row = new OfficeHolder();
-    row.officeKey = 'prime-minister';
+    row.officeKey = 'archivist';
     row.holderId = 'p2';
     await row.save();
     expect(refusedWith(await playerCompact(body('p2', user)))).toBeUndefined();
+  });
+
+  it("the Prime Minister's seat, an elected seat, does not lock the designation", async () => {
+    const user = await account(['p1', 'p2']);
+    await CompactApi.assignOfficeForTest('p1', 'prime-minister');
+    expect(refusedWith(await playerCompact(body('p2', user)))).toBeUndefined();
+    expect(user.compactCharacterId()).toBe('p2');
   });
 });
 
@@ -332,7 +339,7 @@ describe('play <id> --compact (the Compact character, at character select)', () 
 
   it('⭐ a refused designation says why and stays at character select', async () => {
     const user = await account(['p1', 'p2']);
-    await CompactApi.assignOfficeForTest('p1', 'prime-minister');
+    await CompactApi.assignOfficeForTest('p1', 'archivist');
     const ctx = await play(loginFor(user), 'p2');
     expect(refusedWith(ctx)).toBe('compact-seated');
     expect(user.compactCharacterId()).toBe('p1');

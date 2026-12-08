@@ -7,7 +7,7 @@
  * structural rather than stylistic: the authority being checked is a
  * property of an *argument*. `CommandContext` carries the giver but not
  * the bound model, so a `requiresX` verb validator can only ask
- * giver-side questions (`requiresFoundingAuthority`, `requiresGovernor`).
+ * giver-side questions (`requiresPrimeMinister`, `requiresGovernor`).
  * The check stays declarative and out of the controller either way — this
  * is the same gate, homed where it can see the thing it gates on.
  *

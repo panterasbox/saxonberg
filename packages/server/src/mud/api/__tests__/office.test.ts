@@ -44,7 +44,7 @@ describe('CompactApi facade', () => {
   it('public reads forward without a caller frame (ungated)', async () => {
     // No live registry → the documented closed-fail defaults, but the
     // calls themselves do not throw (ungated).
-    await expect(CompactApi.isFounder(makeAvatar('x'))).resolves.toBe(false);
+    await expect(CompactApi.seatWords('archivist')).resolves.toBe('archivist');
     await expect(
       CompactApi.holdsOffice(makeAvatar('x'), 'prime-minister'),
     ).resolves.toBe(false);
@@ -54,7 +54,7 @@ describe('CompactApi facade', () => {
     expect(held.kind).toBe('unknown');
   });
 
-  it('isFounder of a null subject is false (closed-fail)', async () => {
-    await expect(CompactApi.isFounder(null)).resolves.toBe(false);
+  it('holdsOffice of a null subject is false (closed-fail)', async () => {
+    await expect(CompactApi.holdsOffice(null, 'prime-minister')).resolves.toBe(false);
   });
 });

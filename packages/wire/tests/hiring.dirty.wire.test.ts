@@ -82,6 +82,12 @@ const GUILD_ASKS = [
 const CONSTABULARY = '/compact/constabulary';
 /** Plan D10's path for the show's company (W5, the `terminus` pack). */
 const COMPANY = '/stuff/idea/Business/bobalu-smallberries-productions';
+/**
+ * The company is headed by its owner's account, named by his Twitch login
+ * (archive D52); the founder's session links it, so the founder appoints the
+ * show's moderators as the company's owner, not as Prime Minister.
+ */
+const SHOW_OWNER_TWITCH = 'Bobalu_Smallberries';
 /** The Office of the Prime Minister — it publishes the founding release. */
 const EXECUTIVE = '/compact/executive';
 /** Where Iffy clocks on from: the lounge, which the company does not operate. */
@@ -249,7 +255,7 @@ const note = (line: string): void => {
 
 suite('hiring — an ad, an application (W2)', () => {
   beforeAll(async () => {
-    founder = await Session.open('founder', { startLocation: MARKET });
+    founder = await Session.open('founder', { startLocation: MARKET, linked: { twitch: SHOW_OWNER_TWITCH } });
     shopkeeper = await Session.open(uniqueHandle('hire-shop'), { startLocation: MARKET, committees: [TESTBED] });
     bea = await Session.open(uniqueHandle('hire-bea'), { startLocation: MARKET });
     cal = await Session.open(uniqueHandle('hire-cal'), { startLocation: MARKET });
@@ -806,7 +812,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(stop?.killed ?? false, 'the shutdown save was not cut short').toBe(false);
 
       // The founder: the count line at sign-in, once; Dee's application whole.
-      founder = await Session.open('founder', { startLocation: MARKET });
+      founder = await Session.open('founder', { startLocation: MARKET, linked: { twitch: SHOW_OWNER_TWITCH } });
       const atDoor = await atTheDoor(founder);
       expect(atDoor, atDoor).toMatch(/\d+ applications? (is|are) waiting for you\. \(`house applications`\)/);
       const read = await say(founder, `house application ${deeApp!}`);

@@ -1,0 +1,7 @@
+# `office assign` or `office vacate` naming an elected seat (the Prime
+# Minister, a House Speaker): nobody appoints to it — seating one is
+# certifying its vote (archive D5).
+facts:
+  office: text
+says: "The {{ office }} is elected, not appointed."
+topic: shell.error

@@ -227,6 +227,16 @@ function beginKindRun(packs: readonly ResolvedPack[] = []): void {
   declaredKindsCache = null;
 }
 
+/** The dir names in-tree kinds ship under (`cmd`, `ops`, `offices`), from the active declarations. */
+function inTreeDirNames(): ReadonlySet<string> {
+  const out = new Set<string>();
+  for (const k of activeDocumentKinds()) {
+    const name = k.shipped()?.inTree;
+    if (name) out.add(name);
+  }
+  return out;
+}
+
 /**
  * The dirs that are not template rows: the four non-document dirs, and
  * every shipped kind's dir (`lib/paths.ts` `NON_TEMPLATE_DIRS` + the
@@ -960,6 +970,7 @@ function* walkFiles(
   ext: string,
   skipViewDirs = false,
 ): Generator<string> {
+  const inTree = skipViewDirs ? inTreeDirNames() : null;
   let entries: string[];
   try {
     entries = readdirSync(dir);
@@ -971,9 +982,10 @@ function* walkFiles(
     const full = join(dir, entry);
     const st = statSync(full);
     if (st.isDirectory()) {
-      // A `cmd` dir holds VIEWS — unless it sits under `idea`, where it
-      // is the controller-template mirror (see `isViewPath`).
-      if (skipViewDirs && entry === 'cmd' && basename(dir) !== 'idea') continue;
+      // An in-tree kind's dir (`cmd`, `ops`, `offices`) holds DOCUMENTS —
+      // unless it sits under `idea`, where `cmd` is the controller-template
+      // mirror (see `isViewPath`).
+      if (inTree?.has(entry) && basename(dir) !== 'idea') continue;
       yield* walkFiles(full, ext, skipViewDirs);
     } else if (st.isFile() && entry.endsWith(`.${ext}`)) yield full;
   }

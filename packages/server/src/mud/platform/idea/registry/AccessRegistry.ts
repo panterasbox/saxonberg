@@ -55,7 +55,7 @@ import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 /**
  * The one office that carries code trust. Named here rather than
  * imported from the governance vocabulary so this module keeps its
- * existing import surface; the key is asserted against `Office.byKey`
+ * existing import surface; the key is asserted against the office rows (`CompactApi.office`)
  * by the test beside it, so a rename cannot leave this pointing at
  * nothing.
  */
@@ -405,18 +405,17 @@ export default class AccessRegistry extends AccessRegistryBase {
    * wizard and an archwizard, derived — never stored.**
    *
    * The world ships with NO wizards and no seeded operator identities.
-   * There is exactly one credential anywhere in the system — the
-   * founder's provider id, read by `OfficeRegistry` — and it does one
-   * thing: it makes the founder the DEFAULT HOLDER of the offices until
-   * somebody is seated explicitly. Everything downstream of that is
-   * playerIds.
+   * There is exactly one credential anywhere in the system — the deploy
+   * credential read by `OfficeRegistry` — and it does one thing: it seats
+   * the Prime Minister until an election certifies a holder. Everything
+   * downstream of that is playerIds.
    *
    * ⚠⚠ **Derived is the whole point.** A stored grant survives the
    * handoff that was supposed to end it: hand the office on and the old
    * holder keeps code trust, silently, because a group row outlives the
    * seat. Asking the office each time means authority follows the seat
    * in both directions, which is the codebase's own rule — *check
-   * offices, never the founder.*
+   * offices, never a person.*
    *
    * ⚠ It is a floor, not a ceiling: an explicit `wizards` membership
    * still stands on its own, and the group cache is consulted FIRST so
@@ -579,7 +578,7 @@ export default class AccessRegistry extends AccessRegistryBase {
    * everyone holding a non-exited position in the organization
    * (`EmploymentApi.holdsPosition`) and by its appointing authority
    * (`EmploymentApi.holdsAuthority` — for an office that is
-   * `CompactApi.holdsOffice`, founder default included). The organization
+   * `CompactApi.holdsOffice`, the vacancy rule included). The organization
    * is stood up here if it is not resident — a relation resolved at the
    * act, never booted; a path that does not stand up, or is not an
    * organization, fails CLOSED with one diagnostic per path.
@@ -707,7 +706,7 @@ export default class AccessRegistry extends AccessRegistryBase {
    * clearing them mints new groups that nothing ever consults, which
    * reads exactly like the feature working.
    *
-   * ⚠ This restores the GROUPS, not the founder's membership of them.
+   * ⚠ This restores the GROUPS, not anyone's membership of them.
    * `WIZARD_PLAYER_IDS` names character ids, and a wipe takes the
    * characters — see `AccessApi.reseedSystemGroups` for the honest
    * limit and what actually closes it.

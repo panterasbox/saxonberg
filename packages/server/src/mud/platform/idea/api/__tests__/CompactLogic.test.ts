@@ -1,7 +1,7 @@
 /**
  * CompactApi / CompactLogic tests — the committee derivation from parcel
  * title (group-owned, player-held → null, untitled → null),
- * membership (group member / founder pool-of-one backstop / outsider),
+ * membership (group member / no office backstop / outsider),
  * and the committee channel (resolve, idempotent ensure via the bound-
  * channel seam, actor-from-context on the mint).
  */
@@ -65,15 +65,15 @@ function stubTitle(): void {
 }
 
 /**
- * A duck-typed OfficeRegistry whose `isFounder` always answers true —
- * installed at the registry template path for the founder-backstop test.
- * (With NO registry installed, the founder predicate fails closed — the
+ * A stand-in OfficeRegistry whose `holdsOffice` always answers true —
+ * installed at the registry template path for the no-backstop test.
+ * (With NO registry installed, the office predicates fail closed — the
  * default the other tests rely on.)
  */
 class OrganizationEntity extends OrganizationMixin(Idea) {}
 
-class FakeFounderRegistry extends Idea {
-  public async isFounder(_playerId: string): Promise<boolean> {
+class FakeEveryOfficeRegistry extends Idea {
+  public async holdsOffice(_playerId: string, _officeKey: string): Promise<boolean> {
     return true;
   }
 }
@@ -177,19 +177,18 @@ describe("CompactApi — the committee reads", () => {
     await expect(CompactApi.isCommitteeMember(eve, "/obj/x")).resolves.toBe(false);
   });
 
-  it("⛔ isCommitteeMember: the founder, seated on no committee, is NOT a member (wizard-axis D18)", async () => {
-    // Nobody sits on every committee — not the founder. The founder
-    // DEFAULTS the platform offices; that seats them on no committee
-    // (Art. XI's pool of one is the jury rule, not this one).
+  it("⛔ isCommitteeMember: holding every office seats nobody on a committee (wizard-axis D18)", async () => {
+    // Nobody sits on every committee — not the Prime Minister. Holding an
+    // office seats nobody on a committee.
     vi.spyOn(GroupApi, "isMember").mockResolvedValue(false);
     makeStuffAtPath(
-      () => new FakeFounderRegistry(),
+      () => new FakeEveryOfficeRegistry(),
       TemplatePaths.officeRegistry
     );
     CompactApi._resetOfficeRegistryRefForReload();
-    const founder = makeAvatar("founder");
+    const pm = makeAvatar("pm");
     await expect(
-      CompactApi.isCommitteeMember(founder, "/world/terminus/city/registry")
+      CompactApi.isCommitteeMember(pm, "/world/terminus/city/registry")
     ).resolves.toBe(false);
     CompactApi._resetOfficeRegistryRefForReload();
   });

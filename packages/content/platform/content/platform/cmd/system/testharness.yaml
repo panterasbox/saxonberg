@@ -341,6 +341,13 @@ subcommands:
       - name: op
         type: string
         required: false
+  archive-night:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessArchiveNightController
+    description: "Run the archive's night now — one copy, on the box and off it: `archive-night [days-ahead]`"
+    args:
+      - name: op
+        type: string
+        required: false
   vanish:
     controller: /platform/idea/cmd/system/testharness/TestHarnessRemoveController
     description: "Take a thing out of the world by id, wherever it is: `vanish #<id>`"

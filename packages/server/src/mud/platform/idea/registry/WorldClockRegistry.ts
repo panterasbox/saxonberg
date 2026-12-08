@@ -761,6 +761,24 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
         { tag: 'civic:lighting:boot', system: 'lighting' },
       );
     }
+    // ⭐ The archive's nightly copy (archive plan D12): armed here, on the
+    // WALL clock, with no boot entry of its own — and the late copy for a
+    // night the server missed, on the same short delay as the lighting's
+    // boot settle (the packs are not installed yet). Neither reads the
+    // nightly wipe's dials. Loaded on use, so the clock does not import the
+    // archive's backend at module load.
+    import('../../../api/archive')
+      .then(({ ArchiveApi }) => ArchiveApi.armNightly())
+      .catch((err: unknown) => console.error('[archive] could not arm the nightly copy', err));
+    this.after(
+      Quantity.of(60, 's'),
+      () => {
+        import('../../../api/archive')
+          .then(({ ArchiveApi }) => ArchiveApi.copyIfMissed())
+          .catch((err: unknown) => console.error('[archive] the late copy failed', err));
+      },
+      { tag: 'archive:late-copy', system: 'archive' },
+    );
   }
 
   /**

@@ -9,6 +9,7 @@
 // the `testharness` command — and both meet the same rules here, once.
 // See docs/testing.md § The soak lane.
 
+import type { ArchiveAct } from './archive';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { SecurityApi } from './security';
@@ -367,6 +368,18 @@ export class TestHarnessApi {
   public static stageStandingHistory(count: number): Promise<StandingHistoryReport> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'stageStandingHistory', () =>
       logic().stageStandingHistory(count), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ The archive's night, now (archive W5): one copy, as 04:00 makes it,
+   * taken `daysAhead` days from now (the soak drive's thirty nights, staged).
+   * Answers the act, or null when copies are not configured. Never the wipe.
+   */
+  @TestOnly('In a test world, run the archive\'s night with `testharness archive-night [days-ahead]`.')
+  public static stageArchiveNight(daysAhead = 0): Promise<ArchiveAct | null> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'stageArchiveNight', () =>
+      logic().stageArchiveNight(daysAhead), { acting: { system: 'test-harness' } },
     );
   }
 

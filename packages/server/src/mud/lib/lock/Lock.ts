@@ -144,8 +144,8 @@ export class Lock {
    *
    * **Why it is not wired.** A master key is a *property-role*
    * capability — a landlord, a warden, a superintendent — and no such
-   * role exists. `OFFICE_APPARATUS` holds five constituted offices of
-   * the realm and none of them is a building superintendent.
+   * role exists. The offices of the realm (`/compact/offices/`) are the
+   * Compact's seats, and none of them is a building superintendent.
    *
    * ⚠⚠ **And parcel title is NOT the landlord.** The tempting shortcut
    * is `ParcelApi.ownerOf` / `AccessApi.can`, since a holding sits on a

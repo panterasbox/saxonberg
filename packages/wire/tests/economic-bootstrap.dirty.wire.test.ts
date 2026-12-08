@@ -336,7 +336,7 @@ describe('6. an NPC shop borrows', () => {
 
 describe('7. the ladder, from the counter', () => {
   it('`bank borrow` at Goodkin is refused with the NUMBER not met; `bank book` reads the paper', async () => {
-    // The founder buys for a house (the founder-default seats), so the
+    // The founder buys for a house (the PM carries the vacant seats' duties), so the
     // LADDER GATE itself answers: three completed terms are required, and
     // the refusal names the number the house has.
     const refused = await founder.cmd('bank borrow 50');

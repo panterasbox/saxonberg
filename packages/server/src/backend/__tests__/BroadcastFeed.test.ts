@@ -40,6 +40,7 @@ import { CourtApi } from '../../mud/api/court';
 import { VoteApi } from '../../mud/api/vote';
 import { CompactApi } from '../../mud/api/compact';
 import { CourtLogic } from '../../mud/platform/idea/api/CourtLogic';
+import { CompactLogic } from '../../mud/platform/idea/api/CompactLogic';
 import { VoteLogic } from '../../mud/platform/idea/api/VoteLogic';
 import { StreamLogic } from '../../mud/platform/idea/api/StreamLogic';
 import type { Envelope, RelaySpeaker, StreamCourtDay, StreamMetrics, StreamPoll, StreamShowCore } from '@saxonberg/types';
@@ -344,6 +345,23 @@ describe('BroadcastFeed — one feed per streamer', () => {
     const alert = { id: 'f', alert: 'sub', brand: 'saxonberg', animation: 'seal', linked: true, words: 'forged', sound: 's', seconds: 7, rehearsal: false } as const;
     expect(() => EventApi.emit(Events.StreamAlert, { playerId: 'pa', alert })).toThrow();
     expect(() => asLogic(CourtLogic.prototype, () => EventApi.emit(Events.StreamAlert, { playerId: 'pa', alert }))).toThrow();
+  });
+
+  it('an office changing hands is not fanned out to the overlays — it rides each on-air crawl instead (archive D37, broadcast D6)', async () => {
+    const feed = BroadcastFeed.get();
+    await feed.addConnection('a1', 'pa');
+    const line = 'The Prime Minister appointed Wren as Archivist.';
+    asLogic(CompactLogic.prototype, () =>
+      EventApi.emit(Events.OfficeChanged, { officeKey: 'archivist', holderPlayerId: 'wren', line, at: 1 }),
+    );
+    await flush();
+    expect(of('a1', 'stream-event')).toHaveLength(0);
+  });
+
+  it('⛔ only the Compact emits an office change (P17)', () => {
+    const forged = { officeKey: 'archivist', holderPlayerId: null, line: 'forged', at: 0 };
+    expect(() => EventApi.emit(Events.OfficeChanged, forged)).toThrow();
+    expect(() => asLogic(CourtLogic.prototype, () => EventApi.emit(Events.OfficeChanged, forged))).toThrow();
   });
 
   it('⛔ only the court emits a verdict (P17)', () => {

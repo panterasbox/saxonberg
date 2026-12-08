@@ -443,7 +443,7 @@ export const StartScreen: React.FC = () => {
                 <MastheadName data-testid="masthead-name">{masthead.name}</MastheadName>
                 {masthead.seat ? (
                   <MastheadSeat data-testid="masthead-seat">
-                    {masthead.acting ? `Acting ${masthead.seat}` : masthead.seat}
+                    {masthead.seat}
                   </MastheadSeat>
                 ) : null}
               </div>

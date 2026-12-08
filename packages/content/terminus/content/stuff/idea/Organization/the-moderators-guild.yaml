@@ -1,5 +1,5 @@
 # ⭐ The Moderators' Guild (hiring W4; moderation-slate § 25c, § 28) — a
-# hiring hall: you apply to join through its ad, the guild master admits or
+# hiring hall: you apply to join through its ad, its caretaker admits or
 # declines, and the employers that need moderators appoint members from its
 # roster. The guild pays nothing; between jobs a member is a member, not an
 # employee (`member` is unpaid and has no headcount, so it is always open).
@@ -7,10 +7,14 @@
 # Nothing in the engine names "the" guild: a guild is any organization with
 # a `membership` seat, and a rival moderators' guild is another row.
 #
-# - Its appointing authority is the Guild Master's OFFICE (`guild-master`),
-#   which the founder holds as caretaker (§ 25h) by the founder default
-#   until it is handed off with `office assign` — nothing asks whether a
-#   person is the founder (the owner, 2026-12-02).
+# - A PRIVATE guild: its head is a Guild Master its members elect (its
+#   charter), not a Compact office. Until that first election — not built;
+#   dues come with it — its caretaker is the Clerk of the Courts, as the
+#   Clerk is caretaker for the courts (owner, 2026-12-06; archive D52). So
+#   its appointing authority is the Clerk's OFFICE: the Clerk reviews
+#   applications, and while the Clerk's seat is vacant its duties rest with
+#   the Prime Minister, who appoints to it. Membership is by application
+#   (`hiring: reviewed`).
 # - `hiredBy` names each employer seat that hires its members; each of
 #   those seats names this guild back in `requires.member` (D8 — a pair
 #   counts only when both rows agree; `lint:openings` holds it): the
@@ -27,7 +31,7 @@ data:
   description: a private guild
   appointingAuthority:
     kind: office
-    office: guild-master
+    office: clerk-of-the-courts
   positions:
     - key: member
       noun: member

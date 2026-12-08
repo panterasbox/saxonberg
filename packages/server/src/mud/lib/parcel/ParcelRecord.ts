@@ -52,7 +52,7 @@ import type { FieldMeta } from "../mixin";
  *   - `organization` — an `OrganizationMixin` host, keyed on its
  *     `templatePath` (`/compact/executive`, `/corpo/<key>`). Held by
  *     everyone holding a **non-exited position** in the organization AND
- *     by its **appointing authority** (an office, founder default
+ *     by its **appointing authority** (an office, the vacancy rule
  *     included) — the staff plus the head. The organization must be
  *     resident for the title to admit anyone; a non-resident target fails
  *     closed. The wave-3 kind that lets the executive hold the platform.

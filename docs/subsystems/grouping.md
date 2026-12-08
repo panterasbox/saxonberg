@@ -314,9 +314,11 @@ Api stays thin) — dispatching on `kind`:
 - `system` → nobody;
 - `player` → `templatePath === actor.getTemplatePath()`;
 - `office` → `CompactApi.holdsOffice(actor, office)`, which already
-  encodes *absence of a handoff row = founder default* and fails closed
-  with no registry. **Never** a stamped player id, **never** `isFounder`
-  directly. An empty office key fails closed.
+  encodes the vacancy rule (*absence of a handoff row = a vacant seat,
+  whose duties rest with the office that appoints it* — the Prime
+  Minister for an executive seat, nobody for an elected one) and fails
+  closed with no registry. **Never** a stamped player id. An empty office
+  key fails closed.
 
 Consequence: handing the seat (`office assign`) hands every group the
 office owns, with **no data migration** — the Group row is never

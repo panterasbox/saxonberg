@@ -102,6 +102,7 @@ export const SLEEP_MIND_VERBS: Readonly<Record<string, string>> = {
   treasury: "a treasury's books, through an app",
   house: "the house app",
   office: "an office you hold, on the record",
+  archive: "the archive's dashboard and log, read over the aether like the roster",
   government: "a government's record",
   title: "the title register",
   court: "the court's record — read, and (from the sign-in screen too) answered",

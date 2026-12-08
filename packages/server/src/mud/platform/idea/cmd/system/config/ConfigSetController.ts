@@ -8,6 +8,10 @@
  * `reserve set`): a political dial is set through the office that answers
  * for it, and lands in that officer's chronicle.
  *
+ * A value a shaped key does not take (a whole number, within bounds) is
+ * refused by the write (`config-bad-value`); a key with its own row
+ * (`config-set-<key>`) says what its value now means.
+ *
  * The namespace is open: a set to a key outside the `AppSettingKeys`
  * vocabulary still succeeds and round-trips — it just earns a soft prose
  * note. That note is prose ONLY (status stays `ok`); it is NOT a
@@ -17,6 +21,7 @@
 import type { CommandContext } from "../../../../../api/command";
 import { Mml } from "../../../../../api/mml";
 import { AppApi } from "../../../../../api/app";
+import { CommandApi } from "../../../../../api/command";
 import {
   ConfigControllerBase,
   KNOWN_KEYS,
@@ -30,6 +35,9 @@ export default class ConfigSetController extends ConfigControllerBase {
     // The tier rule is the write's own (AppLogic.setSetting, D9): `config`
     // sets as the Prime Minister; a Tier C dial refuses `wrong-seat`.
     const wrote = await AppApi.setSetting(key, value);
+    // A value the key does not take is the write's refusal, worded by its
+    // row (archive D15).
+    if (!wrote.ok && wrote.reason === "config-bad-value") return this.refuse(context, wrote);
     if (!wrote.ok) {
       const detail =
         wrote.reason === "wrong-seat"
@@ -41,6 +49,13 @@ export default class ConfigSetController extends ConfigControllerBase {
         reason: wrote.reason === "wrong-seat" ? "tier-c" : "not-seated",
         detail,
       });
+      return;
+    }
+    // A key with a sentence of its own says what the value now means
+    // (`config-set-<key>`, archive D15); every other key, the plain line.
+    const own = await CommandApi.wordReason(`config-set-${key}`, { value });
+    if (own !== null) {
+      ConfigControllerBase.send(context, Mml.compose`\n${own.line}\n`);
       return;
     }
     const lines = ["", `${key} set to ${value}.`];

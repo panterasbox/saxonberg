@@ -1,0 +1,6 @@
+# `office assign` seating the Prime Minister as the Archivist: the archive
+# key is split between the two seats, so they are held by different people
+# (constitution Art. VI.5; archive D5).
+facts: {}
+says: "The Prime Minister cannot also hold the Archivist's seat."
+topic: shell.error

@@ -277,4 +277,5 @@ describe('PressLogic fan-out (inline, presence-public)', () => {
     expect(healthy.received).toHaveLength(1);
     expect(healthy.received[0]!.action).toBe('upsert');
   });
+
 });

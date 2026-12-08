@@ -448,6 +448,10 @@ export class EventApi {
       // module id (a named export: `<module>#<Class>`) — importing the logic
       // here would close a load cycle, as the relay's would.
       [Events.CourtVerdict]: EventApi.#emittableByModule('/platform/idea/api/CourtLogic#CourtLogic'),
+      // An office changing hands is the Compact's own announcement
+      // (archive D6, P17): only `CompactLogic`'s appointment act emits it.
+      // Named by module id, as the court's is, to keep the load order clear.
+      [Events.OfficeChanged]: EventApi.#emittableByModule('/platform/idea/api/CompactLogic#CompactLogic'),
       // Open emit — `ContractLogic`'s settle path is the only emitter,
       // and naming it here would import the logic singleton into this
       // module and form a load cycle (event → contract → ContractLogic →

@@ -610,6 +610,8 @@ master 3366c98018..(merge) at W6 start (14:14): brings **privacy-holes !792** (`
 master at W7 start (17:06): no lead (0 left) — nothing to merge.
 master ..3d56457854 at W6's second half (16:01): brings **!795** — `docs/orchestration.md` and the `/merge` skill's own-MR paragraph; docs only · drive/walk: untouched · suite: unaffected (fingerprint ignores docs) · cost: 0.
 
+master ..d2bc1668c (2026-12-08): brings **archive !799** (offices as `office` documents at `/compact/offices/`, `OfficeCatalogue`, the archive copy + `archive_events`, the judicial branch, `court.juryTenure`/`archive.copyHour`) and !806 (docs). 12 conflicts, all moved-path or import-depth; resolved to master's text on our paths. Re-homed: `OfficeCatalogue` → `catalogue/`; 8 `archive-*` reasons → `reasons/archive/`; 6 `office-*` → `reasons/compact/`; 2 `config-*` → `reasons/command/`; `settings/archive.yaml` → `settings/platform/`; `TestHarnessArchiveNightController` → `cmd/system/testharness/`. `kinds/office.yaml` and `kinds/pen.yaml` stay at the kinds top (no group fits; 3 files there). `compact/offices/` and `ops/` untouched (the in-tree rule). · drive: touches step 3 (`office`) and step 11 (`settings`) — both run in the final drive · suite: runs at /finalize.
+
 | remaining step | depends on | est. | basis |
 |---|---|---|---|
 | ~~W4 rows~~ done | — | took ~2 h (≈1 h of it test readers composing paths by segment) | — |

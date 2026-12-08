@@ -20,7 +20,7 @@ import type { Stuff } from "../../../../../lib/stuff/Stuff";
 import type { Bank } from "../../../../../lib/banking/Bank";
 import { AppApi } from "../../../../../api/app";
 import { AppSettingKeys } from "../../../../../lib/config/AppSettings";
-import { Office } from "../../../../../lib/governance/Office";
+import { CompactApi } from "../../../../../api/compact";
 import { MessageApi } from "../../../../../api/message";
 import { Mml } from "../../../../../api/mml";
 
@@ -98,7 +98,7 @@ export abstract class BankingControllerBase<
       return;
     }
     const before = wrote.before;
-    const office = Office.byKey(seat)?.getDisplayName() ?? seat;
+    const office = (await CompactApi.office(seat))?.getDisplayName() ?? seat;
     const text = `As ${office}, set \`${row}\` to ${value}; it was ${before || "unset"}.`;
     if (MixinApi.isPersona(giver)) {
       await giver.recordDeed({ text, tags: ["governance", "tier-c", row] });

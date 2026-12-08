@@ -791,12 +791,33 @@ export function shippedKindDirs(contentDir: string = CONTENT): Map<string, { kin
   const out = new Map<string, { kind: string; ext: string }>();
   for (const d of kindDeclarations(contentDir)) {
     const shipped = ((d.data.traits ?? {}) as Record<string, unknown>).shipped as
-      | { dir?: unknown; ext?: unknown }
+      | { dir?: unknown; "in-tree"?: unknown; ext?: unknown }
       | undefined;
-    if (shipped && typeof shipped.dir === "string") {
-      out.set(shipped.dir, { kind: d.name, ext: typeof shipped.ext === "string" ? shipped.ext : "yaml" });
+    // The installer's rule (`PackLogic.nonTemplateDirs`): an in-tree kind's
+    // dir (`cmd`, `ops`) at the top of a tree holds documents too.
+    const dir = typeof shipped?.dir === "string" ? shipped.dir : shipped?.["in-tree"];
+    if (shipped && typeof dir === "string") {
+      out.set(dir, { kind: d.name, ext: typeof shipped.ext === "string" ? shipped.ext : "yaml" });
     }
   }
+  return out;
+}
+
+/**
+ * ⭐ The dir names in-tree kinds ship under (`cmd`, `ops`, `offices`): a dir
+ * of that name holds DOCUMENTS wherever it sits in a tree — unless its parent
+ * is `idea` (the controller-template mirror). The installer's rule
+ * (`PackLogic.walkFiles`), read from the kinds' own declarations.
+ */
+let inTreeCache: ReadonlySet<string> | null = null;
+export function inTreeDirNames(contentDir: string = CONTENT): ReadonlySet<string> {
+  if (inTreeCache && contentDir === CONTENT) return inTreeCache;
+  const out = new Set<string>();
+  for (const d of kindDeclarations(contentDir)) {
+    const shipped = ((d.data.traits ?? {}) as Record<string, unknown>).shipped as { "in-tree"?: unknown } | undefined;
+    if (typeof shipped?.["in-tree"] === "string") out.add(shipped["in-tree"]);
+  }
+  if (contentDir === CONTENT) inTreeCache = out;
   return out;
 }
 
@@ -814,7 +835,8 @@ export function shippedDirOf(kind: string, contentDir: string = CONTENT): string
  */
 export function isTemplateRelPath(rel: string, kindDirs: ReadonlySet<string>): boolean {
   const parts = rel.split("/");
-  if (parts.includes("cmd")) return false;
+  const inTree = inTreeDirNames();
+  if (parts.slice(0, -1).some((d) => inTree.has(d))) return false;
   return !(parts.length > 1 && kindDirs.has(parts[0]!));
 }
 

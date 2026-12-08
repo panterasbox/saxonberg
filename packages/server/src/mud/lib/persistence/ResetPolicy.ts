@@ -81,6 +81,13 @@ export const RESET_DISPOSITIONS: Readonly<
       'here; wiping it would disarm the job and silently retract the ' +
       'front door\'s notice on the first run',
   },
+  [Collections.ArchiveEvents]: {
+    verb: 'keep',
+    because:
+      'the archive\'s own log; a wipe that erased it would erase the ' +
+      'evidence the archive exists to give, and the archive and the wipe ' +
+      'never touch each other',
+  },
   [Collections.AuthoringEvents]: { verb: 'wipe' },
   [Collections.Ballots]: {
     verb: 'keep',
