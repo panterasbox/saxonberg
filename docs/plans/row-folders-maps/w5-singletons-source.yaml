@@ -1,6 +1,0 @@
-# W5 · /platform/idea *Source singletons (class files, rows, tests) → source/ (regenerated at W5 from the class files)
-"/platform/idea/ClientStateSource": "/platform/idea/source/ClientStateSource"
-"/platform/idea/MapCopySource": "/platform/idea/source/MapCopySource"
-"/platform/idea/PressFeedSource": "/platform/idea/source/PressFeedSource"
-"/platform/idea/WhereaboutsSource": "/platform/idea/source/WhereaboutsSource"
-"/platform/idea/WhichSource": "/platform/idea/source/WhichSource"

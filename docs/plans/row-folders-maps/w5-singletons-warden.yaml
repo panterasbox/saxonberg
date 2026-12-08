@@ -1,6 +1,0 @@
-# W5 · /platform/idea *Warden singletons (class files, rows, tests) → warden/ (regenerated at W5 from the class files)
-"/platform/idea/AttendantWarden": "/platform/idea/warden/AttendantWarden"
-"/platform/idea/ResetWarden": "/platform/idea/warden/ResetWarden"
-"/platform/idea/ResidencyWarden": "/platform/idea/warden/ResidencyWarden"
-"/platform/idea/SandboxWarden": "/platform/idea/warden/SandboxWarden"
-"/platform/idea/WatchWarden": "/platform/idea/warden/WatchWarden"

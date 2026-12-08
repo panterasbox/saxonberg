@@ -5,7 +5,7 @@ import { openWorldAs, runCommand } from './helpers';
 /**
  * ⭐ Row folders, WALKED — the player-facing half of
  * `packages/wire/tests/row-folders.dirty.wire.test.ts` in a real browser,
- * once, at /finalize (the plan's *Test & gate strategy*, "The walk"):
+ * once, at /finalize (MR !802; row-composition-slate § *What the folder pass left*):
  *
  *   1. `help social` lists the category's verbs, now that its controllers
  *      and views sit in sub-area folders (`speech/`, `people/`, `gathering/`);

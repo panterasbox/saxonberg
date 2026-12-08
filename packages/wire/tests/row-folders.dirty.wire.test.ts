@@ -18,8 +18,8 @@
  * the world boots from a reset store and steps 1 and 6 hold on it, and
  * suite 14 re-asserts them after a restart.
  *
- * Where the drive is narrower than the requirements' wording (recorded in
- * the plan's drive record):
+ * Where the drive is narrower than the requirements' wording (recorded on
+ * MR !802; row-composition-slate § *What the folder pass left*):
  *  - 4: the crafts run through `CraftingApi.craft` with the founder as a
  *    staged maker (inputs, tools and a lit forge cloned to the hall), not
  *    through each trade's verb: the trade drives walk the verbs.

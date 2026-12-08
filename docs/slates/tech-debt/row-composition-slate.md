@@ -8,7 +8,9 @@
 > student row; `abstract: true` and invariants 17–18; `{ remove, why }`
 > in every by-entry list; `behaviors` merges by entry. The **place pass** ✅
 > **BUILT** (place-rows, 2026-12-01): construction kinds, premises rows, the
-> sky's color, place arm P armed at 433 (§ *What the place-rows build left*). What stays here: the
+> sky's color, place arm P armed at 433 (§ *What the place-rows build left*). The **folder pass** ✅ **BUILT**
+> (row-folders, 2026-12-06): every row and document in its family's folder, `lint:folders` at a 25-file cap
+> (§ *What the folder pass left*). What stays here: the
 > composition primitive (still gated on volume), field-level removal, deep
 > `by-key`.
 > `extends:` shipped 2026-09-25 (legibility slate Parts A+B) and is in
@@ -457,11 +459,25 @@ Paths are identities, so every citer is rewritten in the same build and stored d
   the hand `slotClaims` are not a family fact; nothing else passed D17's rule). Thing fell 924 → 847.
 - **Source directories over 25 files** (`platform/idea/catalogue/` 36 class files, `platform/idea/` itself) — not
   gated; the cap is on rows and documents.
-- **Subject folders** — 840, a ratchet; several share a class's name (`fixture`, `vessel`, `magic`) and are
+- **Subject folders** — 841, a ratchet; several share a class's name (`fixture`, `vessel`, `magic`) and are
   subject folders because most of their rows are not that class.
 - **The haulage rigs** mark a sledge and a travois `wheeled` — looks like a data defect, untouched.
 - **The 19 row-less catalogues, controller rows that state nothing, a reason's code as a value class** →
   api-normalization-slate Part 8.
+- **The deploy reset (P22, D11/D12)** — on the live database at the deploy that lands this: drop `content`,
+  `pack_installs`, `location_graph`; delete the `documents` rows carrying a `sourcePack`; clear `holder_snapshots`;
+  drop the `hires` rows whose `organization` is a moved Terminus business (or the collection); list active
+  `moderation_events` sanctions on moved Terminus places for re-issue by hand (records stay); players' map claims
+  on old Terminus paths stay as inert evidence. D12 was the build's call under P22 and the owner's G2 ruling.
+- **Accepted at the /finalize audit (D14):** the aroma climb caches a null read as a grouping folder
+  (`lint:aromas`' static half makes that safe); arm F does not judge subject folders (ratcheted); the
+  `lint:template-scans` reader check is word-based; the role-folder list lives in both `SystemNamer` and
+  `check-folders.ts` (a drift fails closed).
+- **The subject-folder ratchet** stood at 841 after mind added `Condition/mind`.
+- **Arm F's rule (D13):** a folder named for a family is that family's only when at least half its rows are; only
+  a row's nearest family sends it to a folder; a zone heading its own folder is not judged as a member.
+- **The move maps** (`docs/plans/row-folders-maps/`, retired at the sweep) are in git history at the build's
+  merge, for anyone tracing an old path.
 
 ## What the idea-rows build left (2026-12-05)
 
