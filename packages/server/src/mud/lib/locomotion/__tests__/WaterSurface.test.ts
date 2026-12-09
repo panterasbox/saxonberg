@@ -30,7 +30,7 @@ import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
 import { LocomotionApi } from '../../../api/locomotion';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { Quantity } from '../../quantity';
 import { TemplatePaths } from '../../paths';
 import type { Stuff } from '../../stuff/Stuff';

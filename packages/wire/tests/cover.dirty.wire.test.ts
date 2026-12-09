@@ -71,19 +71,19 @@ declareFile({
 
 const DAY = 86_400;
 
-const BENCH = '/world/terminus/hearts-delight/bench-field/place/upper-bench';
-const CLOSE = '/world/terminus/hearts-delight/bench-field/place/orchard-close';
-const PASTURE = '/world/terminus/hearts-delight/dairy/place/pasture';
-const BYRE = '/world/terminus/hearts-delight/dairy/place/byre';
-const STORE = '/world/terminus/general-store/shop-floor';
-const SQUARE = '/world/terminus/market/square';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+const BENCH = '/world/terminus/country/hearts-delight/bench-field/place/upper-bench';
+const CLOSE = '/world/terminus/country/hearts-delight/bench-field/place/orchard-close';
+const PASTURE = '/world/terminus/country/hearts-delight/dairy/place/pasture';
+const BYRE = '/world/terminus/country/hearts-delight/dairy/place/byre';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const SQUARE = '/world/terminus/city/market/square';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 const YARD = '/world/terminus/eternal/campus-farm/place/yard';
 const HOME_FIELD = '/world/terminus/eternal/campus-field/place/home-field';
 const PADDOCK = '/world/terminus/eternal/campus-field/place/back-paddock';
-const CANE_PIECE = '/world/terminus/waponi-woo/place/cane-piece';
-const SMALLHOLDING = '/world/terminus/waponi-woo/place/smallholding-b';
-const GOAT_PEN = '/world/terminus/rejection/kestrel-road/goat-pen';
+const CANE_PIECE = '/world/terminus/country/waponi-woo/place/cane-piece';
+const SMALLHOLDING = '/world/terminus/country/waponi-woo/place/smallholding-b';
+const GOAT_PEN = '/world/terminus/hills/rejection/kestrel-road/goat-pen';
 
 /** The words a field crop's stage is read in (requirements step 6). */
 const STAGES = /just emerging|tillering|in ear|ripening|ripe and ready to cut/i;
@@ -261,7 +261,7 @@ async function founderEval(where: string, parcel: string, code: string): Promise
 
 /** The founder's jurisdictions for staging. */
 const CAMPUS = '/world/terminus/eternal/campus-field';
-const DELIGHT = '/world/terminus/hearts-delight';
+const DELIGHT = '/world/terminus/country/hearts-delight';
 
 /**
  * ⭐ Staging, not measuring: set the standing grass of the field the
@@ -597,7 +597,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     // times over, so the smallholding's crop is set five cycles in.
     await founderEval(
       SMALLHOLDING,
-      '/world/terminus/waponi-woo',
+      '/world/terminus/country/waponi-woo',
       'return self.getContainer().getContents().filter(c => c.isAreaCrop && c.isAreaCrop()).map(c => { c._cycleCount = 6; return c.getCycleCount(); }).join(",")',
     );
     await daylight();
@@ -606,7 +606,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     // The holder's work: grub, plough, replant from cut cane.
     // The Okafors' piece is Waponi Woo's: the founder works it seated on
     // that committee (wizard-axis D13).
-    const gov = await Session.open('founder', { startLocation: SMALLHOLDING, committees: ['/world/terminus/waponi-woo'] });
+    const gov = await Session.open('founder', { startLocation: SMALLHOLDING, committees: ['/world/terminus/country/waponi-woo'] });
     try {
       // The Okafors' spade and plough are at the piece. A bundle off the
       // old stools first, by hand — what the new planting is laid from.
@@ -675,7 +675,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     // shift for the business that works it — and the dairy's one seat is
     // the dairy lad's. Seated only now: step 9 needs the hand a stranger
     // on the Delight's bench.
-    await goTo(BYRE, ['/world/terminus/hearts-delight']);
+    await goTo(BYRE, ['/world/terminus/country/hearts-delight']);
     await act(p, 'get 1 pail');
     const cow = await doing(p, 'draft 1 from dairy');
     expect(bandOf(cow), 'the pasture and the rick kept her in flesh').toBeGreaterThanOrEqual(2);

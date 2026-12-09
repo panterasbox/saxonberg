@@ -16,7 +16,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Creature } from '../../creature/Creature';
 import { MORTALITY_DEFAULTS } from '../MortalArc';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { StuffApi } from '../../../api/stuff';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import Flesh from '../../../platform/idea/material/Flesh';

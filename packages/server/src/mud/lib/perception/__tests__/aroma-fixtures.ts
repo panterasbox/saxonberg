@@ -17,7 +17,7 @@ export interface AromaFixture {
   liking?: HedonicCurve;
 }
 
-/** The commons path a fixture word stands for: `smoke` → `/base-library/aromas/smoke`. */
+/** The path a fixture word stands at — the commons root plus the word, synthetic and flat (the shipped commons groups its roots, as `works/smoke`). */
 export function aromaPath(word: string): string {
   return `/base-library/aromas/${word}`;
 }

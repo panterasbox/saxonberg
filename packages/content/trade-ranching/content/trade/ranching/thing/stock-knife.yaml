@@ -2,7 +2,7 @@
 # herdsman keeps for the jobs a farm does with its own hands: cutting the
 # bull calves, trimming a hoof, opening a sack. What `operate <calf> for
 # castration with knife` asks for: a `cutting` tool, nothing a surgeon has.
-extends: /stuff/thing/edge-tool
+extends: /stuff/thing/kind/edge-tool
 data:
   shortDescription: stockman's knife
   keywords: [knife, "stock knife", "stockman's knife", blade]

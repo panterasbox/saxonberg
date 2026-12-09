@@ -17,7 +17,7 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { ConditionApi } from '../../../api/condition';
 import { MixinApi } from '../../../api/mixin';
 import { Blessing } from '../Blessing';

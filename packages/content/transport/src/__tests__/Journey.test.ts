@@ -22,7 +22,7 @@ import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { EventApi } from '@saxonberg/server/mud/api/event';
-import EventRegistry from '@saxonberg/server/mud/platform/idea/EventRegistry';
+import EventRegistry from '@saxonberg/server/mud/platform/idea/registry/EventRegistry';
 import { Stuff as StuffClass } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { SchedulerApi } from '@saxonberg/server/mud/api/scheduler';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
@@ -175,7 +175,7 @@ function watchAborts(): AbortReason[] {
 async function bootstrapEvents(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    StuffClass._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    StuffClass._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

@@ -176,7 +176,7 @@ tub is where a protein fibre meets lye, not the finishing copper.
 
 ## The silk house and the mill
 
-Hearts Delight's silk house (`/world/terminus/hearts-delight/silk-house/`)
+Hearts Delight's silk house (`/world/terminus/country/hearts-delight/silk-house/`)
 is a loft of three persistable `KeptRearingTray`s (fixed in its racks, and named *house tray* so a bought *rearing tray* set down beside them is still the one `put … in rearing tray` finds), a stifling oven, a counter
 and a mulberry walk — an orchard: an ordinary place holding one kernel
 `KeptGardenBed` (a bed that is a fixture of its place and remembers being

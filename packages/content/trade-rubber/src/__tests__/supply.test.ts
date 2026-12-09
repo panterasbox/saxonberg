@@ -17,7 +17,7 @@ const data = (pack: string, rel: string): Record<string, unknown> =>
   doc(pack, rel).data as Record<string, unknown>;
 
 describe('sulfur is caprock', () => {
-  const bands = (data('rejection', '/world/terminus/rejection/idea/deposit/quarry-hill.yaml')
+  const bands = (data('rejection', '/world/terminus/hills/rejection/idea/deposit/quarry-hill.yaml')
     .stratigraphy as Array<{ toZ: number; host: string; wins?: string }>);
 
   it('a dig past the coal and before the salt wins a nodule of sulfur', () => {
@@ -64,7 +64,7 @@ describe('rubber from a field', () => {
   });
 
   it('the seed is on the general store\'s counter, priced', () => {
-    const counter = data('terminus', '/world/terminus/general-store/counter.yaml');
+    const counter = data('terminus', '/world/terminus/city/general-store/counter.yaml');
     const lines = counter.stockLines as Array<{ itemTemplatePath: string }>;
     expect(lines.some((l) => l.itemTemplatePath === '/trade/farming/thing/seed/kok-saghyz')).toBe(true);
   });

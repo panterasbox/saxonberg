@@ -34,7 +34,7 @@ import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { ContainmentApi } from "@saxonberg/server/mud/api/containment";
 import { WorldClockApi } from "@saxonberg/server/mud/api/worldclock";
 import { CraftingApi } from "@saxonberg/server/mud/api/crafting";
-import "@saxonberg/server/mud/platform/idea/WorldClockRegistry";
+import "@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry";
 import {
   makeStuff,
   makeStuffAtPath,

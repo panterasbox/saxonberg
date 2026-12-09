@@ -36,7 +36,7 @@ import { MixinApi } from '../../../api/mixin';
 import { PersistableApi } from '../../../api/persistable';
 import { ParcelApi } from '../../../api/parcel';
 import { WorldClockApi } from '../../../api/worldclock';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import TemplateApplier from '../../../platform/idea/TemplateApplier';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { Document } from '../../persistence/Document';
@@ -52,8 +52,8 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 
 const ICE = '/stuff/idea/material/bulk/ice';
 const DUST = '/stuff/idea/material/wood/sawdust';
-const BLOCK = '/stuff/thing/ice-block';
-const LUMP = '/stuff/thing/ice-lump';
+const BLOCK = '/stuff/thing/casting/ice-block';
+const LUMP = '/stuff/thing/casting/ice-lump';
 const PACK = '/stuff/thing/_test/packing';
 const INDOOR = '/stuff/idea/biome/_store/indoor';
 

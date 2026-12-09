@@ -18,12 +18,12 @@ import { openWorldAs, runCommand } from './helpers';
  * TRANSCRIPT for readings/refusals and the CARD for `look`.
  */
 
-const LOBBY = '/world/terminus/mayfield-row/seznick-house/lobby';
-const AVENUE = '/world/terminus/counting-houses/avenue-block';
-const SQUARE = '/world/terminus/market/square';
-const MAYFIELD = '/world/terminus/mayfield-row/street';
-const VALLEY_GATE = '/world/terminus/hearts-delight/place/valley-gate';
-const HINKLEY_LANE = '/world/terminus/hinkley-hills/place/lane';
+const LOBBY = '/world/terminus/city/mayfield-row/seznick-house/lobby';
+const AVENUE = '/world/terminus/city/counting-houses/avenue-block';
+const SQUARE = '/world/terminus/city/market/square';
+const MAYFIELD = '/world/terminus/city/mayfield-row/street';
+const VALLEY_GATE = '/world/terminus/country/hearts-delight/place/valley-gate';
+const HINKLEY_LANE = '/world/terminus/hills/hinkley-hills/place/lane';
 
 async function transcript(page: Page): Promise<string> {
   return page.getByTestId('terminal').innerText();
@@ -112,9 +112,9 @@ test.describe('the energy build, in a browser', () => {
       startLocation: LOBBY,
       committees: [
         '/world/terminus',
-        '/world/terminus/mayfield-row/seznick-house',
-        '/world/terminus/hearts-delight',
-        '/world/terminus/hinkley-hills',
+        '/world/terminus/city/mayfield-row/seznick-house',
+        '/world/terminus/country/hearts-delight',
+        '/world/terminus/hills/hinkley-hills',
       ],
     });
     const { page } = w;

@@ -3,7 +3,7 @@
  * wording** (failure-model D1–D2), as a `reason` document any pack ships:
  *
  * ```yaml
- * # content/reasons/locked.yaml  →  /platform/reasons/locked
+ * # content/reasons/boundary/locked.yaml  →  /platform/reasons/boundary/locked
  * facts:
  *   target: thing
  * says: "{{ target | item | cap }} is locked."

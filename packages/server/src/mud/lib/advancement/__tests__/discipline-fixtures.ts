@@ -6,7 +6,7 @@
  */
 
 import { vi } from "vitest";
-import DisciplineCatalogue from "../../../platform/idea/DisciplineCatalogue";
+import DisciplineCatalogue from "../../../platform/idea/catalogue/DisciplineCatalogue";
 import { Template } from "../../stuff/Template";
 import { TemplatePaths } from "../../paths";
 import { StuffApi } from "../../../api/stuff";

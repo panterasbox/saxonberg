@@ -53,7 +53,7 @@ data:
               # until their window expired with nobody covering them, which
               # is fine for a player-facing bounty and wrong for a supply
               # chain that has to keep running unattended.
-              - /world/terminus/terminal/thing/job-board
+              - /world/terminus/city/terminal/thing/job-board
             lane: city
             # ⚠ ONE. A haul is a long act; a carter doing four a beat would
             # be teleporting in all but name.
@@ -77,4 +77,4 @@ data:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [5, 19] }
   banksAt: goodkin
   operatingLocations:
-    - /world/terminus/estuary/lower-towpath
+    - /world/terminus/coast/estuary/lower-towpath

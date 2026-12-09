@@ -20,7 +20,7 @@ import {
   makeStuff,
   makeStuffAtPath,
 } from '../../security/__tests__/test-setup';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { rememberProfile } from './profiles';
 
 const DAY = 86_400;

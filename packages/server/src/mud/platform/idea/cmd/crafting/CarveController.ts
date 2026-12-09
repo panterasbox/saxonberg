@@ -50,7 +50,7 @@ import type {
 import type { MqlOneResult } from '../../../../api/mql';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import type { CarveBegin, CarveDone, CarveRefusal } from '../../../../lib/craft/Carvable';
-import RecipeCatalogue from '../../RecipeCatalogue';
+import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
 import { CraftingDecline } from '../../../../lib/craft/CraftingDecline';
 import { MixinApi } from '../../../../api/mixin';
 import { MessageApi } from '../../../../api/message';
@@ -60,7 +60,7 @@ import { StuffApi } from '../../../../api/stuff';
 const TOPIC = 'act.deed';
 
 type Composed = ReturnType<typeof Mml.compose>;
-const RECIPE_CATALOGUE = '/platform/idea/RecipeCatalogue';
+const RECIPE_CATALOGUE = '/platform/idea/catalogue/RecipeCatalogue';
 
 interface CarveModel extends CommandModel {
   /** The thing to carve on, when it plans its own carving (a green pot). */

@@ -11,6 +11,6 @@ inputSlots:
 - { slot: mixer, category: soda-water, minGrade: fair, measureL: 0.1 }
 toolCapabilities: [muddler]
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/highball
+outputTemplate: /trade/hospitality/thing/serving-vessel/highball
 outputAppearance: a mojito, mint bruised through crushed ice
 ice: crushed

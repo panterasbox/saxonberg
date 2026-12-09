@@ -23,7 +23,7 @@ import { ContainmentApi } from '../../../api/containment';
 import { BiomeApi } from '../../../api/biome';
 import { MixinApi } from '../../../api/mixin';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { Quantity } from '../../quantity';
 import { TemplatePaths } from '../../paths';
 import { MEDIA } from '../../biome/Medium';

@@ -4,7 +4,7 @@
 # crop is most of what was in the pan and the syrup left is little.
 class: /platform/idea/material/SolidFood
 data:
-  smells: [{ aroma: /base-library/aromas/sugar/caramel, strength: 40 }]
+  smells: [{ aroma: /base-library/aromas/food/sugar/caramel, strength: 40 }]
   name: maple sugar
   keywords: [maple-sugar, sugar, maple]
   appearance: hard, fine-grained and tan, smelling faintly of caramel

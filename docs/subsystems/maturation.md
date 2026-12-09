@@ -118,7 +118,7 @@ renaming them would have been churn without a claim behind it.
 
 Kernel: `lib/maturation/` (`Maturing.ts`, `MaturationProfile.ts` — a
 value class, no statics), `platform/thing/Vat` (the one concrete every
-trade's vessel rows name), `platform/idea/MaturationProfileCatalogue`
+trade's vessel rows name), `platform/idea/catalogue/MaturationProfileCatalogue`
 (a `DocumentCatalogue` reached as `BulkableApi.maturationProfiles()` — the
 profile lookups live there, never on the value class). Zero new verbs: crush/mash/distil are
 recipes `order`ed off unpriced work boards (the kitchen-menu shape);
@@ -439,7 +439,7 @@ the analysis instead of rediscovering it:
 - `lib/maturation/Fermenting.ts` — the mixin: reconcile, batch detection,
   strain/culture/lees, the cellar air, the sensory augmenter
 - `lib/maturation/MaturationProfile.ts` — the value class (no statics)
-- `platform/idea/MaturationProfileCatalogue.ts` — the `maturation-profile`
+- `platform/idea/catalogue/MaturationProfileCatalogue.ts` — the `maturation-profile`
   `DocumentCatalogue` (`ensureAll`, `forMaterial`, `cultureForStrain`);
   rows in each pack's `content/maturation-profiles/`
 - `platform/thing/Vat.ts` — the concrete; seal/move window events

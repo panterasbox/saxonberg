@@ -19,7 +19,7 @@ import type { CombatSession } from '../../../../lib/combat/CombatSession';
 import { installV1QuantityMarshallers } from '../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { makeBody, tool, hold, wornBag } from '../../../../lib/slot/__tests__/carrying-fixture';
 import { makeStuff, stampTemplatePathForTest } from '../../../../lib/security/__tests__/test-setup';
-import EventRegistry from '../../EventRegistry';
+import EventRegistry from '../../registry/EventRegistry';
 import Location from '../../../../lib/place/Location';
 
 const opened: CombatSession[] = [];
@@ -41,7 +41,7 @@ describe('CombatLogic — a carrier\'s switch is priced by its holders', () => {
     // The fight's events need the registry (the CombatLogic suite's boot).
     const reg = await StuffApi.create(() => {
       const r = new EventRegistry();
-      stampTemplatePathForTest(r, '/platform/idea/EventRegistry');
+      stampTemplatePathForTest(r, '/platform/idea/registry/EventRegistry');
       return r;
     });
     StuffApi.unregister(reg);

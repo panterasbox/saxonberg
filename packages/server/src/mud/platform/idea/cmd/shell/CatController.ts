@@ -118,6 +118,13 @@ export default class CatController extends CommandController<CatModel> {
         this.tell(context, `\n${face}${history.length ? `\n\n${history.join('\n')}` : ''}\n`);
         return;
       }
+      // A pen outside the game (archive D19) prints its page: what it
+      // unlocks, the seat that holds it, where its secret is kept.
+      if (doc.kind === 'pen') {
+        const paper = await DocumentApi.pagesOf(path);
+        this.tell(context, `\npath:  ${doc.path}\n${(paper?.pages ?? []).join('\n\n')}\n`);
+        return;
+      }
       const lines = [`path:  ${doc.path}`, `kind:  ${doc.kind}`, 'data:'];
       for (const [k, v] of Object.entries(data)) lines.push(`  ${k}: ${this._formatValue(v)}`);
       this.tell(context, `\n${lines.join('\n')}\n`);

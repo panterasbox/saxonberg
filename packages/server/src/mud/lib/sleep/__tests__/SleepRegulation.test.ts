@@ -33,7 +33,7 @@ import { ContainerMixin } from '../../spatial/Container';
 import { ContainmentApi } from '../../../api/containment';
 import { makeStuff, stampTemplatePathForTest, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { standShippedConditions } from '../../vitals/__tests__/conditions';
 
 const HOUR = 3600;
@@ -69,7 +69,7 @@ describe('an animal sleeps by its body’s rule', () => {
       c.setSignature([{ kind: 'sleep' }] as never);
       stampTemplatePathForTest(c, TemplatePaths.dormancyAsleep);
     }
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     midnight = Math.ceil(WorldClockApi.getNow().rawValue() / DAY) * DAY + DAY;
     now = midnight + 12 * HOUR;
     vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => Quantity.of(now, 's'));

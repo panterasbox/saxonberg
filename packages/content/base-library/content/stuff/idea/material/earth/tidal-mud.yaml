@@ -13,4 +13,4 @@ data:
   hardness: 1
   toughness: 1
   tags: ["granular", "earth", "mud"]
-  smells: [{ aroma: /base-library/aromas/sea, strength: 20 }]
+  smells: [{ aroma: /base-library/aromas/living/sea, strength: 20 }]

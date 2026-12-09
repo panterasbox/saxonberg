@@ -40,8 +40,8 @@ import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import Seed from '@saxonberg/server/mud/platform/thing/Seed';
 import WateringCan from '@saxonberg/server/mud/platform/thing/WateringCan';
 import WaterController from '@saxonberg/server/mud/platform/idea/cmd/bulk/WaterController';
-import PlantController from '@saxonberg/server/mud/platform/idea/cmd/inventory/PlantController';
-import RepotController from '@saxonberg/server/mud/platform/idea/cmd/inventory/RepotController';
+import PlantController from '@saxonberg/server/mud/platform/idea/cmd/inventory/planting/PlantController';
+import RepotController from '@saxonberg/server/mud/platform/idea/cmd/inventory/planting/RepotController';
 import PourController from '@saxonberg/server/mud/platform/idea/cmd/bulk/PourController';
 import FillController from '@saxonberg/server/mud/platform/idea/cmd/bulk/FillController';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
@@ -66,8 +66,8 @@ import { CommandDefinition } from '@saxonberg/server/mud/lib/command/CommandDefi
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import TemplateApplier from '@saxonberg/server/mud/platform/idea/TemplateApplier';
 import { Document } from '@saxonberg/server/mud/lib/persistence/Document';
-import ParcelRegistry from '@saxonberg/server/mud/platform/idea/ParcelRegistry';
-import GroupRegistry from '@saxonberg/server/mud/platform/idea/GroupRegistry';
+import ParcelRegistry from '@saxonberg/server/mud/platform/idea/registry/ParcelRegistry';
+import GroupRegistry from '@saxonberg/server/mud/platform/idea/registry/GroupRegistry';
 import Avatar from '@saxonberg/server/mud/platform/agent/PrimaryAvatar';
 import { PersistenceManager } from '@saxonberg/server/mud/lib/persistence/__tests__/backend-store';
 import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context';
@@ -82,7 +82,7 @@ import type { Unit } from '@saxonberg/server/mud/lib/quantity';
 import { installV1QuantityTagTables } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { buildAllModalities } from '@saxonberg/server/mud/lib/perception/modalities/__tests__/test-helpers';
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
-import '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { rememberFabric } from '@saxonberg/server/mud/lib/material/__tests__/fabrics';
 import { standMaterials } from '@saxonberg/server/mud/lib/material/__tests__/materials';
 import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
@@ -217,7 +217,7 @@ function seedDomain(): void {
     `${PLATFORM}platform/thing/sandbox/wardrobe.yaml`,
   );
   // ⭐ The bed kind the dorm bed extends (thing-rows W7).
-  addSeed('/stuff/thing/bed', `${OBJECTS}stuff/thing/bed.yaml`);
+  addSeed('/stuff/thing/kind/bed', `${OBJECTS}stuff/thing/kind/bed.yaml`);
   for (const f of ['bed', 'desk', 'footlocker', 'tap']) {
     addSeed(
       `/world/terminus/eternal/duncan-hall/thing/${f}`,
@@ -238,11 +238,11 @@ function seedDomain(): void {
   // ⭐ The winter coat the footlocker is born with (the climate build, D18).
   addSeed('/stuff/thing/clothes/greatcoat', `${OBJECTS}stuff/thing/clothes/greatcoat.yaml`);
   // …and the `long-coat` kind it extends (thing-rows W7).
-  addSeed('/stuff/thing/long-coat', `${OBJECTS}stuff/thing/long-coat.yaml`);
+  addSeed('/stuff/thing/clothes/kind/long-coat', `${OBJECTS}stuff/thing/clothes/kind/long-coat.yaml`);
   // …and its fabric form, which the real world's catalogue registers.
   rememberFabric({ key: 'felted', layerBand: 1, loft: 0.6, weaveDensity: 0.9, drape: 0.3 });
   // ⭐ …and the `sack` kind it extends (thing-rows W4).
-  addSeed('/stuff/thing/sack', `${OBJECTS}stuff/thing/sack.yaml`);
+  addSeed('/stuff/thing/kind/sack', `${OBJECTS}stuff/thing/kind/sack.yaml`);
   addSeed('/stuff/thing/vessel/soil-sack', `${OBJECTS}stuff/thing/vessel/soil-sack.yaml`);
   // Materials + taxonomy the above reference.
   // The dorm's mana lamp (TPA reform W5): the DOMESTIC half of the
@@ -277,9 +277,9 @@ function seedDomain(): void {
     `${CONTENT}base-library/content/stuff/idea/material/alloy/steel.yaml`,
   );
   // The aromas those materials name, which load with them.
-  const earth = PerceptionApi.aromas().remember('/base-library/aromas/earth', {}, null);
-  PerceptionApi.aromas().remember('/base-library/aromas/earth/loam', {}, earth);
-  PerceptionApi.aromas().remember('/base-library/aromas/green', {}, null);
+  const earth = PerceptionApi.aromas().remember('/base-library/aromas/living/earth', {}, null);
+  PerceptionApi.aromas().remember('/base-library/aromas/living/earth/loam', {}, earth);
+  PerceptionApi.aromas().remember('/base-library/aromas/living/green', {}, null);
   addSeed(
     '/stuff/idea/material/tissue/plant-tissue',
     `${CONTENT}base-library/content/stuff/idea/material/tissue/plant-tissue.yaml`,
@@ -396,7 +396,8 @@ function installStore(): void {
   // template the test store doesn't hold. The shared
   // `installV1QuantityMarshallers` helper's hand-kept unit list has fallen
   // behind the `Unit` union, so the seed directory is the honest source.
-  for (const file of readdirSync(`${PLATFORM}platform/idea/persistence/QuantityMarshaller/`)) {
+  // A compound unit's row sits in `compound/` (row-folders W5), so the walk recurses.
+  for (const file of readdirSync(`${PLATFORM}platform/idea/persistence/QuantityMarshaller/`, { recursive: true }) as string[]) {
     if (!file.endsWith('.yaml')) continue;
     const unit = (
       YAML.parse(
@@ -446,12 +447,12 @@ async function bootTaxonomy(): Promise<void> {
 async function bootRegistries(): Promise<void> {
   const groups = makeStuffAtPath(
     () => new GroupRegistry(),
-    '/platform/idea/GroupRegistry',
+    '/platform/idea/registry/GroupRegistry',
   );
   await groups.onCreate();
   const parcels = makeStuffAtPath(
     () => new ParcelRegistry(),
-    '/platform/idea/ParcelRegistry',
+    '/platform/idea/registry/ParcelRegistry',
   );
   await parcels.onCreate();
 }

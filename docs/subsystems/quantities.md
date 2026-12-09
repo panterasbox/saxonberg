@@ -479,14 +479,14 @@ characters that make poor filesystem segments. The encoding maps
 | Unit | Marshaller path |
 |---|---|
 | `'kg'` | `/platform/idea/persistence/QuantityMarshaller/kg` |
-| `'g/mol'` | `/platform/idea/persistence/QuantityMarshaller/g-per-mol` |
-| `'kg/m³'` | `/platform/idea/persistence/QuantityMarshaller/kg-per-m3` |
+| `'g/mol'` | `/platform/idea/persistence/QuantityMarshaller/compound/g-per-mol` |
+| `'kg/m³'` | `/platform/idea/persistence/QuantityMarshaller/compound/kg-per-m3` |
 | `'lumen'` | `/platform/idea/persistence/QuantityMarshaller/lumen` |
 | `'lux'` | `/platform/idea/persistence/QuantityMarshaller/lux` |
 | `'K'` | `/platform/idea/persistence/QuantityMarshaller/K` |
 | `'Pa'` | `/platform/idea/persistence/QuantityMarshaller/Pa` |
 | `'%'` | `/platform/idea/persistence/QuantityMarshaller/pct` |
-| `'m/s²'` | `/platform/idea/persistence/QuantityMarshaller/m-per-s2` |
+| `'m/s²'` | `/platform/idea/persistence/QuantityMarshaller/compound/m-per-s2` |
 | `'m'` | `/platform/idea/persistence/QuantityMarshaller/m` |
 | `'m³'` | `/platform/idea/persistence/QuantityMarshaller/m3` |
 
@@ -647,3 +647,9 @@ vocabulary (`edge` · `point` · `blunt` · `shock` · `heat`) is the shape
 of a *force*. These are kinds of *reading*. Homonyms at unrelated
 layers — see [messaging.md](./messaging.md) for the full note and the
 security posture of the `<quantity>` tag itself.
+
+## Compound units have their own folder (row-folders, 2026-12)
+
+`QuantityMarshaller.pathFor(unit)` files a unit whose name has a `/` under `compound/`
+(`/platform/idea/persistence/QuantityMarshaller/compound/J-per-kg-K`); simple units stay at the top. The rule is
+read off the unit's own spelling, so there is no table.

@@ -22,7 +22,7 @@ import { ContainmentApi } from '../../../api/containment';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { StackableMixin } from '../../stuff/Stackable';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import Ceramic from '../../../platform/idea/material/Ceramic';
 import Finish from '../../../platform/idea/material/Finish';
 import Acid from '../../../platform/idea/material/Acid';

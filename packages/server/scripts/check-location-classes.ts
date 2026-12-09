@@ -139,12 +139,12 @@ function isCartesianClass(classPath: string): boolean {
  * hollow, a cookhouse — belongs on `Locale`.
  */
 const MINTED_ROWS = [
-  "hinkley-hills/content/world/terminus/hinkley-hills/lots/road-segment.yaml",
+  "hinkley-hills/content/world/terminus/hills/hinkley-hills/lots/road-segment.yaml",
   "platform/content/platform/place/venue.yaml",
-  "terminus/content/world/terminus/mayfield-row/seznick-house/corridor.yaml",
+  "terminus/content/world/terminus/city/mayfield-row/seznick-house/corridor.yaml",
   // A valley farmstead's yard (tracts build): a plain kind, one copy per
   // holding, keeping nothing.
-  "hearts-delight/content/world/terminus/hearts-delight/farmstead/place/yard.yaml",
+  "hearts-delight/content/world/terminus/country/hearts-delight/farmstead/place/yard.yaml",
 ];
 
 /**
@@ -163,19 +163,19 @@ const FURNISHED = [
   "generic-objects/content/stuff/place/room/bathroom.yaml",
   "generic-objects/content/stuff/place/room/bedroom.yaml",
   "generic-objects/content/stuff/place/room/living.yaml",
-  "hinkley-hills/content/world/terminus/hinkley-hills/house/indoors/bathroom.yaml",
-  "hinkley-hills/content/world/terminus/hinkley-hills/house/indoors/hall.yaml",
-  "hinkley-hills/content/world/terminus/hinkley-hills/house/indoors/kitchen.yaml",
+  "hinkley-hills/content/world/terminus/hills/hinkley-hills/house/indoors/bathroom.yaml",
+  "hinkley-hills/content/world/terminus/hills/hinkley-hills/house/indoors/hall.yaml",
+  "hinkley-hills/content/world/terminus/hills/hinkley-hills/house/indoors/kitchen.yaml",
   // ⭐ The scullery (water-supply W4): a bought house's room like its
   // kitchen — the washing, the sink, and the pipe that freezes.
-  "hinkley-hills/content/world/terminus/hinkley-hills/house/indoors/scullery.yaml",
-  "hinkley-hills/content/world/terminus/hinkley-hills/house/yard.yaml",
+  "hinkley-hills/content/world/terminus/hills/hinkley-hills/house/indoors/scullery.yaml",
+  "hinkley-hills/content/world/terminus/hills/hinkley-hills/house/yard.yaml",
   // ⭐ The valley farmstead's barn (tracts build): the farm's store, where a
   // holder's goods are laid back down; its holding places every copy.
-  "hearts-delight/content/world/terminus/hearts-delight/farmstead/place/barn.yaml",
-  "terminus/content/world/terminus/mayfield-row/seznick-house/place/bedroom.yaml",
-  "terminus/content/world/terminus/mayfield-row/seznick-house/place/hall.yaml",
-  "terminus/content/world/terminus/mayfield-row/seznick-house/place/main.yaml",
+  "hearts-delight/content/world/terminus/country/hearts-delight/farmstead/place/barn.yaml",
+  "terminus/content/world/terminus/city/mayfield-row/seznick-house/place/bedroom.yaml",
+  "terminus/content/world/terminus/city/mayfield-row/seznick-house/place/hall.yaml",
+  "terminus/content/world/terminus/city/mayfield-row/seznick-house/place/main.yaml",
   // ⚠ The KITCHEN archetype, and its pack is misleading: it ships in
   // trade-cooking but it is one of the four D6 furnishing
   // archetypes — a HOME kitchen, whose whole point is the errand
@@ -489,10 +489,10 @@ export function unzonedCoords(rows: readonly Row[]): string[] {
  * rule 4 judges them; zone-instancing.)
  */
 export const WARREN_PLACED = [
-  "rejection/content/world/terminus/rejection/ferrow/face.yaml",
-  "rejection/content/world/terminus/rejection/ferrow/fall.yaml",
-  "rejection/content/world/terminus/rejection/ferrow/junction.yaml",
-  "rejection/content/world/terminus/rejection/ferrow/stope.yaml",
+  "rejection/content/world/terminus/hills/rejection/ferrow/face.yaml",
+  "rejection/content/world/terminus/hills/rejection/ferrow/fall.yaml",
+  "rejection/content/world/terminus/hills/rejection/ferrow/junction.yaml",
+  "rejection/content/world/terminus/hills/rejection/ferrow/stope.yaml",
   "trade-farming/content/trade/farming/place/tract.yaml",
   "water/content/system/water/place/band/bed.yaml",
   "water/content/system/water/place/band/dark.yaml",

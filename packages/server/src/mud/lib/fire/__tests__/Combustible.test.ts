@@ -22,7 +22,7 @@ import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
 import { Quantity } from '../../quantity';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry'; // register the registry class
+import '../../../platform/idea/registry/WorldClockRegistry'; // register the registry class
 import {
   makeStuff,
   makeStuffAtPath,

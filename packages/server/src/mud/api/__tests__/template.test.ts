@@ -283,7 +283,7 @@ describe('TemplateApi.validateReservedPath', () => {
 
   it('allows ordinary /obj and /world paths', async () => {
     await expect(
-      TemplateApi.validateReservedPath({ path: '/platform/idea/SoulCatalogue' })
+      TemplateApi.validateReservedPath({ path: '/platform/idea/catalogue/SoulCatalogue' })
     ).resolves.toBeUndefined();
     await expect(
       TemplateApi.validateReservedPath({ path: '/world/lounge/place/bar' })

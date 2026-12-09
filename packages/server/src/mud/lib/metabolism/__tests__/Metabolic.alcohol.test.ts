@@ -16,7 +16,7 @@ import Food from "../../../platform/idea/material/Food";
 import type { ToxinBehavior } from "../Metabolic";
 import { Quantity } from "../../quantity";
 import { WorldClockApi } from "../../../api/worldclock";
-import "../../../platform/idea/WorldClockRegistry";
+import "../../../platform/idea/registry/WorldClockRegistry";
 import { StuffApi } from "../../../api/stuff";
 import {
   makeStuff,

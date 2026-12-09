@@ -1,0 +1,6 @@
+# Elected: the members seat the Prime Minister by vote (constitution IV.3).
+# Until elections are certified the founder holds this seat by rule.
+name: Prime Minister
+branch: executive
+origin: constituted
+createdBy: constitution/IV.3

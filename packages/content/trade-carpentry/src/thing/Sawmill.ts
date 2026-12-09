@@ -47,9 +47,9 @@ import type { ActDone, ActPlan, ActRefusal } from '@saxonberg/server/mud/lib/cra
 import Bole, { type SawRefusal } from '@saxonberg/content-trade-forestry/src/thing/Bole';
 
 /** The through-sawn board row. */
-export const BOARD_PATH = '/trade/carpentry/thing/board';
+export const BOARD_PATH = '/trade/carpentry/thing/timber/board';
 /** The quarter-sawn board row — the same board, opened radially. */
-export const QUARTERED_BOARD_PATH = '/trade/carpentry/thing/quartered-board';
+export const QUARTERED_BOARD_PATH = '/trade/carpentry/thing/timber/quartered-board';
 
 /**
  * Kilograms in one board — what both board rows author as their `mass`

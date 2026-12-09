@@ -98,7 +98,7 @@ describe('the billet row', () => {
     };
     expect(row.class).toBe('/trade/forestry/thing/Billet');
     // riven by the `riven-timber` kind it extends (thing-rows W9)
-    expect(row.extends).toBe('/stuff/thing/riven-timber');
+    expect(row.extends).toBe('/stuff/thing/kind/riven-timber');
     expect(row.data.seasonedFraction).toBe(0);
     expect(row.data.mass).toBe(BILLET_KG);
     // One length off a bole is eight billets.

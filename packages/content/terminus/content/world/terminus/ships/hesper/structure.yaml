@@ -1,0 +1,50 @@
+# The Hesper as ONE thing — her Structure (maritime D4).
+#
+# ⭐⭐ A ship is a Structure whose POSITION is a variable. Her rooms
+# (everything under `extent`) are members; she coordinates them and does
+# not contain them. Her position, her course and when it was set are the
+# voyage's whole state, persisted here, so she goes on sailing with
+# nobody aboard and across a restart.
+#
+# She starts lying at the bar, off the estuary mouth.
+class: /platform/idea/Ship
+data:
+  name: the Hesper
+  extent: /world/terminus/ships/hesper
+  # ⭐ Her rooms are a copy her warren stands, as every ship's are
+  # (zone-instancing D12): keyed and named by her serial.
+  warren: /platform/idea/ShipWarren/authored
+  serial: hesper
+  entrance: /world/terminus/ships/hesper/deck
+  shortDescription: Hesper
+  register: definite
+  keywords: [hesper, ketch, ship, vessel]
+  longDescription: >-
+    A black-hulled ketch, two masts and a long bowsprit, her name in white
+    across the transom: the Hesper.
+  heightM: 18
+  deckHeightM: 3
+  # ⭐ Her hull: the numbers she always floated by (the
+  # fallback `hullNow` read), and `depthM` — keel to deck, what she can take
+  # aboard before the water is at her deck and she settles.
+  # ⭐ `material`: what she is planked with — a patch over a hole in her is
+  # of it (matter-model-overlaps D8); with none, `repair` refuses the patch.
+  hull: { lengthM: 30, beamM: 6, draftM: 1.2, depthM: 3, material: /stuff/idea/material/wood/oak }
+  mastheadHeightM: 20
+  house: /world/terminus/ships/hesper/idea/outfit
+  # ⭐ The register she is entered in, and the name she is entered under
+  #: she knows her register — her owners and her
+  # flag are read off her own entry there, never searched for.
+  shipRegister: /platform/idea/ShipRegister/terminus-city
+  registeredName: Hesper
+  expanse: /stuff/idea/WaterExpanse/greywater
+  expansePosition: { latDeg: 42.000, lonDeg: -8.470 }
+  # ⭐ Made fast at the estuary mouth: her lines round its
+  # bollards, and a way aboard named for her — `go hesper` — on it. A
+  # course casts her off; a landing she comes to, she makes fast at.
+  berth: /world/terminus/coast/estuary/estuary-mouth
+  moored: true
+  speedKn: 6
+  # ⭐ Seen by night (geography D6/Q2) — her riding lights. A ship that shows none
+  # is not seen after dark.
+  showsLight: true

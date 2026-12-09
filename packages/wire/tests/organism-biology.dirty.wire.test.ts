@@ -77,7 +77,7 @@ const EGGS = '/trade/sericulture/thing/imported-eggs';
 const BLOCK = '/trade/cooking/thing/butcher-block';
 const WOLF = '/stuff/idea/species/wolf';
 const PAIL = '/stuff/thing/vessel/pail';
-const SALT_SACK = '/trade/cooking/thing/salt-sack';
+const SALT_SACK = '/trade/cooking/thing/package/salt-sack';
 const SALTING_TROUGH = '/trade/cooking/thing/salting-trough';
 const TANPIT = '/trade/tanning/thing/tanpit';
 // The ranching animal row, staged as a bullfrog (a drive stands in the scaffold; its name follows its species).

@@ -571,7 +571,7 @@ halves of that sentence were false for a while, and neither threw.
    that massed 0 kg. Fixed by `Species.adultMass` (see
    [race.md](./race.md)); a cow is 550 kg and dresses accordingly.
 2. **The meat line named a MATERIAL, not a row.** It pointed at
-   `/stuff/idea/material/food/stew-meat` — what a cut is made *of* —
+   `/stuff/idea/material/food/meat/stew-meat` — what a cut is made *of* —
    so the clone threw, `mint`'s deliberate catch swallowed it, and the
    carcass came apart into tallow, hide and bone with **no meat at all**,
    reported as success. It is `/stuff/thing/items/stew-meat` now: the

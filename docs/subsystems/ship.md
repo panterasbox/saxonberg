@@ -287,7 +287,7 @@ consumer ([employment.md § The owners authority](./employment.md)).
   its first `cap-table` paper at its founding. An authored ship's
   company is her `house:` row (the Hesper's outfit, the regulars' companies
   and the Greywater Line's office at 64/64; the Ostrander's held by
-  `/world/terminus/budget`).
+  `/world/terminus/idea/budget`).
 - `Ship.company()`, `managingOwner()` (a holder of **more than half** the
   units, else nobody), `shareHolders()`, and `refreshOwners()` (cached for
   the synchronous `answersFor`).
@@ -424,7 +424,7 @@ the stamp waits. Her capacity is her hull's box to the deck (`L × B × 0.7
   level falling by each stroke and rising between. The water goes over her
   side (`Ship.pumpOut`). Each stroke credits seamanship. The pump's leather
   packing wears like any pump's.
-- **`measure bilge`** is a kernel reading row (`/platform/idea/reading/bilge`,
+- **`measure bilge`** is a kernel reading row (`/platform/idea/reading/here/bilge`,
   `BilgeReading`, instrument capability `well-sounding`; the
   `/platform/thing/sounding-rod`), in words for everyone (*"There is water
   knee-deep in her bilge. It is rising steadily; she is making water at her
@@ -581,7 +581,7 @@ stamp back and integrates over the hull's line extrapolated backward.
 
 ## Settings (grain)
 
-`packages/content/platform/content/settings/ship.yaml`:
+`packages/content/platform/content/settings/world/ship.yaml`:
 
 | key | value | meaning |
 |---|---|---|
@@ -625,9 +625,9 @@ file's header.
   the register (`…/platform/idea/ShipRegister/terminus-city.yaml`,
   `content/ships/terminus-city/*.yaml`, `Government/terminus-city.yaml`
   `shipRegister:`); the yard's hull book
-  (`…/world/terminus/harbor/yard/thing/hull-book.yaml`); the put-in
-  (`packages/content/rejection/content/world/terminus/rejection/put-in/`);
-  `settings/ship.yaml`.
+  (`…/world/terminus/city/harbor/yard/thing/hull-book.yaml`); the put-in
+  (`packages/content/rejection/content/world/terminus/hills/rejection/put-in/`);
+  `settings/world/ship.yaml`.
 
 ## Deferred
 

@@ -1,0 +1,12 @@
+# The `member` alert (broadcast D9) — a YouTube membership, or a
+# milestone (`months` set). Pantera's Box, worded as a sub: the hex
+# opens, the seal stamps onto the register.
+brand: panteras-box
+animation: hex
+seconds: 7
+linked:
+  words: "The Capital House records that {{ name }} {% if months %}remains on the rolls, month {{ months }}{% else %}is entered among the show's subscribers{% endif %}."
+  sound: sound/enrolled.ogg
+unlinked:
+  words: "{{ name }} {% if months %}remains on the rolls, month {{ months }}{% else %}is entered among the show's subscribers{% endif %}. Link your {{ platform }} at panterasbox.com and the realm will know your name."
+  sound: sound/stamp.ogg

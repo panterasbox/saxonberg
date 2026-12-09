@@ -3,7 +3,7 @@
  * installer's operator surface (`pack`). The executive installs
  * (content-packs wave 3, D3): the giver must hold `/compact/executive`,
  * which the platform pack titles to the Office of the Prime Minister —
- * so the PM (the seat's holder, founder default included) and everyone
+ * so the PM (the seat's holder) and everyone
  * holding a non-exited position there pass, and nobody else does. The
  * former content-operations committee folded into the executive.
  *

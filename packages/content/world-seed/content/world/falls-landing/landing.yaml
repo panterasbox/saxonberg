@@ -32,6 +32,6 @@ data:
       media: [ground]
       edgeMinutes: 10
     road:
-      destination: /world/terminus/valley-road/the-shoulder
+      destination: /world/terminus/country/valley-road/the-shoulder
       media: [ground]
       edgeMinutes: 90

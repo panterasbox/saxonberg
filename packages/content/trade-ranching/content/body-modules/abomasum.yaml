@@ -6,4 +6,4 @@ parts:
   tissues:
   - {tissue: /stuff/idea/material/tissue/abomasum, weight: 0.004}
 comesOffAs:
-- {tissue: /stuff/idea/material/tissue/abomasum, cut: /trade/cooking/thing/vell}
+- {tissue: /stuff/idea/material/tissue/abomasum, cut: /trade/cooking/thing/provision/vell}

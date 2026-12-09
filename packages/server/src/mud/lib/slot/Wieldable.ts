@@ -69,16 +69,16 @@ export function WieldableMixin<
       // when you want it. `wield <weapon>` answered "I don't understand
       // 'wield'" to a player holding the weapon.
       inventory: [
-        'platform/cmd/inventory/wield.yaml',
-        'platform/cmd/inventory/unwield.yaml',
-        'platform/cmd/inventory/equip.yaml',
-        'platform/cmd/inventory/unequip.yaml',
+        'platform/cmd/inventory/wearing/wield.yaml',
+        'platform/cmd/inventory/wearing/unwield.yaml',
+        'platform/cmd/inventory/wearing/equip.yaml',
+        'platform/cmd/inventory/wearing/unequip.yaml',
       ],
       environment: [
-        'platform/cmd/inventory/wield.yaml',
-        'platform/cmd/inventory/unwield.yaml',
-        'platform/cmd/inventory/equip.yaml',
-        'platform/cmd/inventory/unequip.yaml',
+        'platform/cmd/inventory/wearing/wield.yaml',
+        'platform/cmd/inventory/wearing/unwield.yaml',
+        'platform/cmd/inventory/wearing/equip.yaml',
+        'platform/cmd/inventory/wearing/unequip.yaml',
       ],
     };
 

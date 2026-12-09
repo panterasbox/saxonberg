@@ -23,7 +23,7 @@ import Floor from "../thing/Floor";
 import { MixinApi } from "../../api/mixin";
 import { StuffApi } from "../../api/stuff";
 import { WorldClockApi } from "../../api/worldclock";
-import WorldClockRegistry from "../idea/WorldClockRegistry";
+import WorldClockRegistry from "../idea/registry/WorldClockRegistry";
 import { TemplatePaths } from "../../lib/paths";
 import { Reserve } from "../../lib/reserve/Reserved";
 import { Quantity } from "../../lib/quantity";
@@ -208,7 +208,7 @@ describe("Lamp — a small furnace with a light on it", () => {
  * the oil is gone, and the place stays dark until somebody fills it.
  *
  * Built from the commons storm lantern's own row (`/stuff/thing/fixture/
- * storm-lantern` over the `/stuff/thing/lantern` kind), read off the YAML.
+ * storm-lantern` over the `/stuff/thing/kind/lantern` kind), read off the YAML.
  */
 /** Somebody in the room — the fire tick runs only where a person is. */
 /** A body that can hold a command — who a lantern's verbs reach. */
@@ -223,7 +223,7 @@ describe("a hung lantern burns oil", () => {
   const yaml = (rel: string): { data: Record<string, unknown> } =>
     YAML.parse(readFileSync(`${CONTENT}${rel}.yaml`, "utf8")) as { data: Record<string, unknown> };
   /** The storm lantern's effective data: the kind, then the row. */
-  const row = (): Record<string, unknown> => ({ ...yaml("lantern").data, ...yaml("fixture/storm-lantern").data });
+  const row = (): Record<string, unknown> => ({ ...yaml("kind/lantern").data, ...yaml("fixture/storm-lantern").data });
   /** What the storm lantern lit its place by as a switched sconce (W0). */
   const SCONCE_LUMENS = 600;
 

@@ -12,7 +12,7 @@ import "../../../test-bootstrap";
 import { spySaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ForumsApi } from '../forums';
-import SubjectCatalogue from '../../platform/idea/SubjectCatalogue';
+import SubjectCatalogue from '../../platform/idea/catalogue/SubjectCatalogue';
 import { Idea } from '../../lib/stuff/Idea';
 import {
   makeStuff,
@@ -91,7 +91,7 @@ beforeEach(() => {
     if (key === 'forums.antiSnowball.minMinutes') return '30';
     return '';
   });
-  makeStuffAtPath(() => new SubjectCatalogue(), '/platform/idea/SubjectCatalogue');
+  makeStuffAtPath(() => new SubjectCatalogue(), '/platform/idea/catalogue/SubjectCatalogue');
 });
 
 afterEach(() => {

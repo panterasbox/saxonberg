@@ -26,7 +26,7 @@ import { TemplatePaths } from '../../paths';
 import { Postures } from '../../slot/Postured';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { standShippedConditions } from '../../vitals/__tests__/conditions';
 
 const HOUR = 3600;
@@ -68,7 +68,7 @@ describe('sleep pressure — the played body asks for sleep', () => {
       c.setSignature([{ kind: 'sleep' }] as never);
       stampTemplatePathForTest(c, TemplatePaths.dormancyAsleep);
     }
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     const base = WorldClockApi.getNow().rawValue();
     // Start at a dawn (06:00).
     now = Math.ceil(base / 86_400) * 86_400 + 6 * HOUR;
@@ -195,7 +195,7 @@ describe("the night's sweat — the dials' constraints (sleep D10)", () => {
     const YAML = (await import('yaml')).default;
     const { SOIL_DEFAULTS } = await import('../../cleanliness/Soilable');
     const seed = YAML.parse(
-      readFileSync(fileURLToPath(new URL('../../../../../../content/platform/content/settings/body.yaml', import.meta.url)), 'utf8'),
+      readFileSync(fileURLToPath(new URL('../../../../../../content/platform/content/settings/body/body.yaml', import.meta.url)), 'utf8'),
     ) as { settings?: Array<{ key: string; value: string }> } | Array<{ key: string; value: string }>;
     const list = Array.isArray(seed) ? seed : (seed.settings ?? []);
     const v = (k: string): number => Number(list.find((e) => e.key === k)?.value);

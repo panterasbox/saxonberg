@@ -89,20 +89,20 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const MOUTH = '/world/terminus/estuary/estuary-mouth';
-const TOWN = '/world/terminus/harbor/town-quay';
-const OFFICE = '/world/terminus/harbor/office';
-const LINE_DESK = '/world/terminus/harbor/line-desk';
-const HESPER = '/world/terminus/hesper/structure';
-const HESPER_DECK = '/world/terminus/hesper/deck';
-const HESPER_CO = '/world/terminus/hesper/idea/outfit';
-const KETCH = '/world/terminus/harbor/ships/ketch/structure';
-const KETCH_DECK = '/world/terminus/harbor/ships/ketch/deck';
-const KETCH_CO = '/world/terminus/harbor/ships/ketch/idea/company';
-const COASTER = '/world/terminus/harbor/ships/coaster/structure';
-const COASTER_DECK = '/world/terminus/harbor/ships/coaster/deck';
-const COASTER_CO = '/world/terminus/harbor/ships/coaster/idea/company';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const MOUTH = '/world/terminus/coast/estuary/estuary-mouth';
+const TOWN = '/world/terminus/city/harbor/town-quay';
+const OFFICE = '/world/terminus/city/harbor/office';
+const LINE_DESK = '/world/terminus/city/harbor/line-desk';
+const HESPER = '/world/terminus/ships/hesper/structure';
+const HESPER_DECK = '/world/terminus/ships/hesper/deck';
+const HESPER_CO = '/world/terminus/ships/hesper/idea/outfit';
+const KETCH = '/world/terminus/city/harbor/ships/ketch/structure';
+const KETCH_DECK = '/world/terminus/city/harbor/ships/ketch/deck';
+const KETCH_CO = '/world/terminus/city/harbor/ships/ketch/idea/company';
+const COASTER = '/world/terminus/city/harbor/ships/coaster/structure';
+const COASTER_DECK = '/world/terminus/city/harbor/ships/coaster/deck';
+const COASTER_CO = '/world/terminus/city/harbor/ships/coaster/idea/company';
 const SEA = '/stuff/idea/WaterExpanse/greywater';
 const BAR = `${SEA}/bar`;
 const ISLAND = `${SEA}/waponi-woo`;
@@ -288,7 +288,7 @@ suite('A1 — the port', () => {
     // The Kittiwake's helm: the founder holds the office that appoints her company.
     // ⭐ Her rooms are a copy she stands (zone-instancing D12): stand her up
     // before opening a session in one by its row.
-    await stageShip('/world/terminus/harbor/ships/ketch/structure', {});
+    await stageShip('/world/terminus/city/harbor/ships/ketch/structure', {});
     let f = await founderAt(KETCH_DECK);
     await f.cmd(`house appoint me to master at ${KETCH_CO}`);
     await stageShip(KETCH, { at: { node: BAR } });
@@ -306,7 +306,7 @@ suite('A1 — the port', () => {
     // Fish Quay is 25 — sent to the roads by room, once the bar would take her.
     // ⭐ Her rooms are a copy she stands (zone-instancing D12): stand her up
     // before opening a session in one by its row.
-    await stageShip('/world/terminus/harbor/ships/coaster/structure', {});
+    await stageShip('/world/terminus/city/harbor/ships/coaster/structure', {});
     f = await founderAt(COASTER_DECK);
     await f.cmd(`house appoint me to master at ${COASTER_CO}`);
     await stageShip(COASTER, { at: { node: BAR } });
@@ -361,7 +361,7 @@ suite('A1 — the port', () => {
     await toHour(6.25);
     // ⭐ Her rooms are a copy she stands (zone-instancing D12): stand her up
     // before opening a session in one by its row.
-    await stageShip('/world/terminus/harbor/ships/coaster/structure', {});
+    await stageShip('/world/terminus/city/harbor/ships/coaster/structure', {});
     const f = await founderAt(COASTER_DECK);
     for (let i = 0; i < 8; i++) {
       if (i > 0) await advanceWorldClock('1 hour');
@@ -389,7 +389,7 @@ suite('A1 — the port', () => {
     // (staged) The founder takes her two lines off her bitts.
     // ⭐ Her rooms are a copy she stands (zone-instancing D12): stand her up
     // before opening a session in one by its row.
-    await stageShip('/world/terminus/hesper/structure', {});
+    await stageShip('/world/terminus/ships/hesper/structure', {});
     const f = await founderAt(HESPER_DECK);
     expectOk(await f.cmd('get "1 mooring line"'));
     expectOk(await f.cmd('get "1 mooring line"'));
@@ -441,10 +441,10 @@ suite('A2 — sugar’s island', () => {
 
 /* ══════════════════════════ Stage B — the boats ══════════════════════════ */
 
-const SHED = '/world/terminus/harbor/yard/shed';
-const YARD = '/world/terminus/harbor/yard/quay';
-const CHANDLER = '/world/terminus/harbor/chandler/shop';
-const PUT_IN = '/world/terminus/rejection/put-in/landing';
+const SHED = '/world/terminus/city/harbor/yard/shed';
+const YARD = '/world/terminus/city/harbor/yard/quay';
+const CHANDLER = '/world/terminus/city/harbor/chandler/shop';
+const PUT_IN = '/world/terminus/hills/rejection/put-in/landing';
 const STONE = '/stuff/thing/gear/press-stone';
 const AIR_TANK = '/stuff/thing/gear/air-tank';
 

@@ -74,6 +74,7 @@ export class TestAuthRoutes {
             characters?: unknown;
             character?: unknown;
             accountAgeS?: unknown;
+            vacate?: unknown;
           }
         | undefined;
       const handle = String(body?.handle ?? 'default');
@@ -123,6 +124,12 @@ export class TestAuthRoutes {
         res.status(400).json({ error: 'offices must be an array of office keys' });
         return;
       }
+      // Offices to empty first (archive D36) — a seat no verb vacates.
+      const vacate = body?.vacate;
+      if (vacate !== undefined && !isStrings(vacate, false)) {
+        res.status(400).json({ error: 'vacate must be an array of office keys' });
+        return;
+      }
 
       // ⭐ Synthetic linked carrier accounts (stream arrival A-12).
       const linkedRaw = (body?.linked ?? {}) as Record<string, unknown>;
@@ -158,6 +165,7 @@ export class TestAuthRoutes {
         ...(count(body?.characters) ? { characters: body.characters } : {}),
         ...(index(body?.character) ? { character: body.character } : {}),
         ...(ageOk(body?.accountAgeS) ? { accountAgeS: body.accountAgeS } : {}),
+        ...(Array.isArray(vacate) ? { vacate: vacate as string[] } : {}),
       };
 
       void TestHooks.authenticate(
@@ -332,13 +340,34 @@ export class TestAuthRoutes {
       }
       const body = (req.body ?? {}) as Record<string, unknown>;
       if (typeof body.op !== 'string') {
-        res.status(400).json({ error: "test-twitch wants {op: 'install' | 'say' | 'delete' | 'clear' | 'mods' | 'calls' | 'state', ...}" });
+        res.status(400).json({ error: "test-twitch wants {op: 'install' | 'say' | 'delete' | 'clear' | 'support' | 'followers' | 'mods' | 'calls' | 'state', ...}" });
         return;
       }
       void TestHooks.stageTwitch(body.op, body)
         .then((report) => res.json(report))
         .catch((err: unknown) => {
           console.error('TestAuthRoutes: test-twitch failed:', err);
+          res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+        });
+    });
+
+    // ⭐ The staged Kick and YouTube (broadcast W5): `{service, op, ...spec}`
+    // — see `TestHooks.stageSupport`. The running readers talk to fakes over
+    // their clients' injected transports; this drives the platforms' side.
+    app.post('/auth/test-platform', (req: Request, res: Response) => {
+      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+        res.status(403).json({ error: 'forbidden' });
+        return;
+      }
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      if (typeof body.service !== 'string' || typeof body.op !== 'string') {
+        res.status(400).json({ error: "test-platform wants {service: 'kick' | 'youtube', op: 'install' | 'event' | 'state', ...}" });
+        return;
+      }
+      void TestHooks.stageSupport(body.service, body.op, body)
+        .then((report) => res.json(report))
+        .catch((err: unknown) => {
+          console.error('TestAuthRoutes: test-platform failed:', err);
           res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
         });
     });

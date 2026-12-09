@@ -1,0 +1,33 @@
+# The Terminus Gazette — the realm's paper (economic bootstrap D20): a
+# publisher Organization, public, whose editor prints the price index each
+# edition. The state AGGREGATES, never reports — this is a paper on the
+# committee's chart, not the Compact's own press room, and its editor is an
+# NPC on a roster who could be replaced by a member tomorrow.
+class: /platform/idea/Organization
+data:
+  appointingAuthority:
+    kind: committee
+    parcel: /world/terminus
+  positions:
+    - key: editor
+      hiring: on-the-spot
+      noun: editor
+      label: editing the Terminus Gazette
+      wageRate: 0
+  rosterSlots:
+    - positionKey: editor
+      assignee: /world/terminus/city/gazette/agent/editor
+      schedule:
+        # ⭐ The ONE house in the realm that keeps `[0, 24]`, and it keeps
+        # it on purpose (envelope S8, which gave every other business real
+        # hours). A press runs to a DEADLINE rather than to an opening
+        # time: news arrives when it arrives, and an editor who is off
+        # shift when it does is an editor who misses it. Everywhere else
+        # shuts, the staff go, and the street empties.
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 24] }
+  name: "the Terminus Gazette"
+  realm: world
+  visibility: public
+  feedPath: /world/terminus/city/gazette/feed
+  publishingPositions:
+    - editor

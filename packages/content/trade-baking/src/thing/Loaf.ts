@@ -35,7 +35,7 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 
 /** The bran materials a loaf's makeup may name. */
-const BRAN_PATHS = ['/stuff/idea/material/food/bran'];
+const BRAN_PATHS = ['/stuff/idea/material/food/cereal/bran'];
 
 /**
  * The share of this loaf's makeup that is bran, by mass, `[0, 1]`. `0` for a

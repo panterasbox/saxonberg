@@ -5,7 +5,7 @@
  * live in the hot-reloadable {@link SchedulerLogic} singleton at
  * `/platform/idea/api/scheduler`, reached synchronously via
  * `StuffApi.singletonSync`; the Logic resolves the `SchedulerRegistry`
- * singleton (at `/platform/idea/SchedulerRegistry`) where all engagement state
+ * singleton (at `/platform/idea/registry/SchedulerRegistry`) where all engagement state
  * actually lives. `dest /platform/idea/api/scheduler` reloads the Logic; the
  * Registry's state is unaffected.
  *

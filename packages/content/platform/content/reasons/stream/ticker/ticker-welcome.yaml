@@ -1,0 +1,8 @@
+# The crawl's welcome on an account's first-ever arrival (broadcast D7) —
+# the character's name, never the person's; `stream` is set when the
+# connection came in by the show's door. The requirements' transcript.
+facts:
+  name: text
+  stream: text?
+says: "Welcome, {{ name }}{% if stream %} — straight from the stream{% endif %}!"
+topic: system

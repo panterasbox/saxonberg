@@ -268,7 +268,7 @@ sleeps on (a new bout, no wake/fall-asleep pair).
   returns while `isSleeping()`.
 
 A kept animal's **bedding** is a fixture in its home answering to a cover
-word: `/stuff/thing/fixture/straw-bedding` (a `lie` slot at rest 1.4) is
+word: `/stuff/thing/fixture/furniture/straw-bedding` (a `lie` slot at rest 1.4) is
 propped beside Moss and the sheepdog at Hearts Delight, the mule at the
 newbie-wilds steading and the pit pony in the Ferrow drift. A row test
 pins that every bedding row answers to a word some species names.
@@ -323,7 +323,7 @@ shirt stays clean.
 ## A dropped connection
 
 A drop is held for `connection.dropGraceMs` (seeded in
-`settings/connection.yaml`; two real hours, the length of a livestream; a
+`settings/platform/connection.yaml`; two real hours, the length of a livestream; a
 missing seed is the default, never 0). Through the window the body stands
 **held, exactly as linkdead bodies always have** (the freeze is bounded,
 not retired). A return finds the same body (`markSessionStarted` and
@@ -418,8 +418,17 @@ rolled, not fixed in place, restQuality 1.4, warmth 7. The **nightshirt**
 (`/stuff/thing/clothes/nightshirt`): loose linen, an inner layer. Both are
 sold at the general store beside the bed (12 and 6). The shipped bed, the
 dorm bed and the infirmary cot gain `warmth: 12` (a sleeper at 0.5 clo shivers below ~300 K of air, so a quilt must carry a ~15 °C room; 5 left a 21 °C room a cold night, found by the finalize drive). The testbed hall has a bed
-(`/world/testbed/thing/bed`), and `testharness soil <thing> <kind>
+(`/world/testbed/thing/furniture/bed`), and `testharness soil <thing> <kind>
 <amount>` stages a soiled one.
+
+## The mind's night (mind build, 2026-12)
+
+Sleep restores equanimity ([mind.md](./mind.md)) through the same chain and the same rest read: the mind's meter is a
+coupled consumer, so a bed beats rough ground for it as for breath, asleep it recovers at twice the waking rate
+(`mind.sleepFactor`), and an absence is a night for it too
+(`equanimityStampS` is a `clock: 's'` field). A night slept with blood alcohol at or over `mind.drunkBac` restores the
+mind at half rate and wakes with *You wake, but the sleep did you less good than it should have.*; the `sleep` stock
+itself is untouched.
 
 ## Deferred and open
 

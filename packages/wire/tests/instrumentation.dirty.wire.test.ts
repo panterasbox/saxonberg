@@ -69,13 +69,13 @@ const LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
 // outside any copied zone.
 const DORM = '/stuff/place/room/bedroom';
 /** Open ground with a sky over it — where a sundial has something to cast. */
-const CROSSING = '/world/terminus/university-avenue/place/crossing';
+const CROSSING = '/world/terminus/city/university-avenue/place/crossing';
 /** A working face at Rejection — where a sample comes from. */
-const FACE = '/world/terminus/rejection/ferrow/face';
+const FACE = '/world/terminus/hills/rejection/ferrow/face';
 /** The assay shed: the bench, the kit, the field tools, the buyer. */
-const SHED = '/world/terminus/rejection/place/assay-shed';
+const SHED = '/world/terminus/hills/rejection/place/assay-shed';
 /** ⭐ The SECOND bench, in the city's goods yards. Rows only. */
-const YARDS = '/world/terminus/goods-yards/yard';
+const YARDS = '/world/terminus/city/goods-yards/yard';
 
 /** See the header. A refusal this drive cannot recognise it cannot fail on. */
 const NOT_FOUND =

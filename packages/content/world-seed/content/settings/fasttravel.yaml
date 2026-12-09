@@ -18,4 +18,4 @@ settings:
   # `register`), and the paid destination (the newbie-wilds crossroads —
   # reachable for a fare, not behind a registration gate).
   - key: fasttravel.bornWithNodes
-    value: /world/terminus/terminal/thing/arrival-terminal,/world/lounge/thing/terminal,/world/newbie-wilds/crossroads/terminal
+    value: /world/terminus/city/terminal/thing/arrival-terminal,/world/lounge/thing/terminal,/world/newbie-wilds/crossroads/terminal

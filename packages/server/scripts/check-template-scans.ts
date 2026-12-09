@@ -31,7 +31,7 @@
  *   tsx scripts/check-template-scans.ts --report   # every site
  */
 
-import { readFileSync } from "fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import { relative, resolve } from "path";
 import { MUD, packSources, packSrcFiles } from "./pack-roots";
 import { RAW_READERS } from "./check-row-repeats";
@@ -67,7 +67,7 @@ const TOOL = "author tooling — a scan is a tool's job";
  */
 export const ALLOWLIST: AllowEntry[] = [
   // ── the sanctioned index ──
-  { file: "packages/server/src/mud/platform/idea/LocationGraphRegistry.ts", count: 1, reads: "raw", reason: "the location graph — the one index the world keeps of its own shape" },
+  { file: "packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts", count: 1, reads: "raw", reason: "the location graph — the one index the world keeps of its own shape" },
   // ── author tooling ──
   { file: "packages/server/src/mud/platform/idea/cmd/shell/LsController.ts", count: 2, reads: "tooling", reason: TOOL },
   { file: "packages/server/src/mud/platform/idea/cmd/shell/GrepController.ts", count: 1, reads: "tooling", reason: TOOL },
@@ -78,14 +78,14 @@ export const ALLOWLIST: AllowEntry[] = [
   { file: "packages/server/src/mud/platform/idea/api/TemplateLogic.ts", count: 1, reads: "tooling", reason: "the template installer — its one descendant read (`_descendantsOf`), shared by the folder/leaf validators and the mv/rm writes that moved here from the shell (controller-liquidity W3)" },
   { file: "packages/server/src/backend/BootstrapManager.ts", count: 1, reads: "tooling", reason: "the boot sequencer expanding a prefix entry — boot itself, which lint:boot-entries holds" },
   // ── lazy dictionaries ──
-  { file: "packages/server/src/mud/platform/idea/ReadingCatalogue.ts", count: 1, reads: "hydrated", reason: LAZY_DICT },
-  { file: "packages/server/src/mud/platform/idea/SpellCatalogue.ts", count: 1, reads: "raw", reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
-  { file: "packages/server/src/mud/platform/idea/DisciplineCatalogue.ts", count: 1, reads: "raw", reason: LAZY_DICT },
-  { file: "packages/server/src/mud/platform/idea/CorpoCatalogue.ts", count: 2, reads: "raw", reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
-  { file: "packages/server/src/mud/platform/idea/GovernmentCatalogue.ts", count: 1, reads: "raw", reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
-  { file: "packages/server/src/mud/platform/idea/AddressRegistry.ts", count: 1, reads: "hydrated", reason: LAZY_DICT },
-  { file: "packages/server/src/mud/platform/idea/MaterialCatalogue.ts", count: 1, reads: "hydrated", reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
-  { file: "packages/server/src/mud/platform/idea/ConditionCatalogue.ts", count: 1, reads: "hydrated", reason: "the roster warm a body awaits in onCreate (load-on-use W6) — every condition read on a body is sync" },
+  { file: "packages/server/src/mud/platform/idea/catalogue/ReadingCatalogue.ts", count: 1, reads: "hydrated", reason: LAZY_DICT },
+  { file: "packages/server/src/mud/platform/idea/catalogue/SpellCatalogue.ts", count: 1, reads: "raw", reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
+  { file: "packages/server/src/mud/platform/idea/catalogue/DisciplineCatalogue.ts", count: 1, reads: "raw", reason: LAZY_DICT },
+  { file: "packages/server/src/mud/platform/idea/catalogue/CorpoCatalogue.ts", count: 2, reads: "raw", reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
+  { file: "packages/server/src/mud/platform/idea/catalogue/GovernmentCatalogue.ts", count: 1, reads: "raw", reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
+  { file: "packages/server/src/mud/platform/idea/registry/AddressRegistry.ts", count: 1, reads: "hydrated", reason: LAZY_DICT },
+  { file: "packages/server/src/mud/platform/idea/catalogue/MaterialCatalogue.ts", count: 1, reads: "hydrated", reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
+  { file: "packages/server/src/mud/platform/idea/catalogue/ConditionCatalogue.ts", count: 1, reads: "hydrated", reason: "the roster warm a body awaits in onCreate (load-on-use W6) — every condition read on a body is sync" },
   // ── systems compiling their own index ──
   { file: "packages/content/water/src/idea/WatercourseCatalogue.ts", count: 2, reads: "raw", reason: "the water system compiling its own keyed index of its courses (and the localities draining to them) — once, lazily, never booted" },
   { file: "packages/content/transport/src/idea/LaneCatalogue.ts", count: 2, reads: "raw", reason: "the transport system compiling its own index of its lanes and service routes, under its own namespace — once, lazily" },
@@ -179,15 +179,154 @@ export function check(sites: ScanSite[], allow: AllowEntry[] = ALLOWLIST): strin
   return problems;
 }
 
+// ──────────────────────────────────────────────────────────────────────
+// ⭐⭐ The readers arm (#213) — the scripts' and tests' half of the question
+// ──────────────────────────────────────────────────────────────────────
+
+/** A call into the one row reader (or the shims it is built from). */
+const READER = /\b(effectiveRows|effectiveRow|effectiveDoc|templateRows|inheritanceIndex)\b/;
+/** Parses YAML. */
+const PARSES_YAML = /YAML\.parse\(|parseYaml\(/;
+/** Reads a pack's `content/` tree. */
+const READS_CONTENT = /\bCONTENT\w*\b|["']content["']|content\//;
+/** Walks a directory. */
+const WALKS = /readdirSync|walkYamlFiles|\bwalk\w*\(/;
+/** Selects by a row's raw `class`. */
+const SELECTS_CLASS = /\.class\s*(===|!==|==|\)|\?\?)|\[["']class["']\]/;
+
+const MANIFESTS = "reads pack manifests (`pack.yaml`), not template rows";
+const VIEWS = "reads command views (the `command-view` document kind), not template rows";
+const OWN_TEXT =
+  "a citation scan over every shipped file — rows and documents alike — judging what each FILE states; inheritance does not change what a file cites";
+const DOCS = (kind: string): string => `reads ${kind} documents, not template rows`;
+
+/**
+ * ⭐ Scripts that parse content YAML and are NOT row readers, each with its
+ * reason. A script that parses content and is neither here nor calling the
+ * reader fails: under template inheritance a child row states no class, so
+ * a gate with its own walk skips it silently — five gates did (#213).
+ */
+export const NON_ROW_READERS: ReadonlyArray<{ file: string; reason: string }> = [
+  { file: "check-arg-kinds.ts", reason: VIEWS },
+  { file: "check-binder-models.ts", reason: VIEWS },
+  { file: "check-command-views.ts", reason: VIEWS },
+  { file: "check-verb-collisions.ts", reason: VIEWS },
+  { file: "check-boot-entries.ts", reason: MANIFESTS },
+  { file: "check-committees-are-players.ts", reason: MANIFESTS },
+  { file: "check-power-posture.ts", reason: MANIFESTS },
+  { file: "check-water-posture.ts", reason: MANIFESTS },
+  { file: "check-untitled-paths.ts", reason: "reads paths and pack manifests, never a row's fields" },
+  { file: "check-capabilities.ts", reason: OWN_TEXT },
+  { file: "check-content-refs.ts", reason: OWN_TEXT },
+  { file: "check-toxin-keys.ts", reason: OWN_TEXT },
+  { file: "check-descriptor-banks.ts", reason: DOCS("descriptor-bank") },
+  { file: "check-document-kinds.ts", reason: DOCS("shipped") },
+  { file: "check-fraction-schedules.ts", reason: DOCS("fraction-schedule") },
+  { file: "check-placement-words.ts", reason: DOCS("placement") },
+  { file: "check-reason-rows.ts", reason: DOCS("reason") },
+  { file: "check-tropes.ts", reason: DOCS("trope") },
+];
+
+/**
+ * ⭐ Tests that walk `content/`, parse rows and select them by their RAW
+ * `class` — the #213 failure shape — not yet on the reader. A ceiling: it
+ * may fall, never rise. A test that reads one row's own text to assert
+ * what it states is not counted (that is its job).
+ */
+export const TEST_CLASS_WALKERS_CEILING = 37;
+
+export interface ReaderFinding {
+  file: string;
+  kind: "script" | "test";
+}
+
+/** Is `src` a content-YAML parser that never calls the one reader? */
+export function bypassesReader(src: string): boolean {
+  const s = stripComments(src);
+  return PARSES_YAML.test(s) && READS_CONTENT.test(s) && !READER.test(s);
+}
+
+/** Is `src` a test that walks content and selects rows by raw class without the reader? */
+export function walksRawClass(src: string): boolean {
+  const s = stripComments(src);
+  return bypassesReader(src) && WALKS.test(s) && SELECTS_CLASS.test(s);
+}
+
+/** The readers census: scripts that bypass the reader, and tests that select by raw class. */
+export function readersCensus(repoRoot: string): { scripts: string[]; tests: string[] } {
+  const scriptsDir = resolve(MUD, "../../scripts");
+  const scripts: string[] = [];
+  for (const f of readdirSync(scriptsDir)) {
+    if (!f.endsWith(".ts") || f === "pack-roots.ts") continue;
+    if (bypassesReader(readFileSync(resolve(scriptsDir, f), "utf8"))) scripts.push(f);
+  }
+  const testFiles: string[] = [];
+  const collect = (dir: string): void => {
+    if (!existsSync(dir)) return;
+    for (const e of readdirSync(dir)) {
+      if (e === "node_modules" || e.startsWith(".")) continue;
+      const p = resolve(dir, e);
+      if (statSync(p).isDirectory()) collect(p);
+      else if (e.endsWith(".test.ts")) testFiles.push(p);
+    }
+  };
+  collect(resolve(MUD, ".."));
+  collect(resolve(scriptsDir, "__tests__"));
+  collect(resolve(repoRoot, "packages/wire"));
+  for (const src of packSources()) collect(src.srcDir);
+  const tests = testFiles
+    .filter((f) => walksRawClass(readFileSync(f, "utf8")))
+    .map((f) => relative(repoRoot, f))
+    .sort();
+  return { scripts: scripts.sort(), tests };
+}
+
+/** The readers arm's problems. */
+export function checkReaders(
+  found: { scripts: string[]; tests: string[] },
+  allow: ReadonlyArray<{ file: string }> = NON_ROW_READERS,
+  ceiling: number = TEST_CLASS_WALKERS_CEILING,
+): string[] {
+  const problems: string[] = [];
+  const listed = new Set(allow.map((e) => e.file));
+  for (const f of found.scripts) {
+    if (listed.has(f)) continue;
+    problems.push(
+      `scripts/${f}  parses content YAML and never calls the one row reader — ` +
+        `iterate \`effectiveRows()\` (pack-roots), which folds \`extends:\` and skips ` +
+        `kinds; a gate with its own walk skips a class-less child silently (#213). ` +
+        `If it reads no template row, add it to NON_ROW_READERS with what it reads.`,
+    );
+  }
+  const seen = new Set(found.scripts);
+  for (const e of allow) {
+    if (!seen.has(e.file)) {
+      problems.push(`scripts/${e.file}  is on NON_ROW_READERS but no longer parses content without the reader — drop the entry`);
+    }
+  }
+  if (found.tests.length > ceiling) {
+    problems.push(
+      `${found.tests.length} tests select rows by raw \`class\` over a content walk ` +
+        `(ceiling ${ceiling}) — read rows through \`@saxonberg/server/pack-roots\`'s ` +
+        `\`effectiveRows\`/\`effectiveRow\` (#213). --report lists them.`,
+    );
+  } else if (found.tests.length < ceiling) {
+    problems.push(`TEST_CLASS_WALKERS_CEILING is ${ceiling}, the census ${found.tests.length} — lower it; the ratchet only moves down`);
+  }
+  return problems;
+}
+
 function main(): void {
   const repoRoot = resolve(MUD, "../../../..");
   const sites = census(repoRoot);
+  const readers = readersCensus(repoRoot);
   if (process.argv.includes("--report")) {
     const verdict = new Map(ALLOWLIST.map((e) => [e.file, e.reads]));
     for (const s of sites) console.log(`${s.file}:${s.line}  ${s.method}  ${verdict.get(s.file) ?? "?"}`);
+    for (const t of readers.tests) console.log(`${t}  selects rows by raw class (#213)`);
     return;
   }
-  const problems = check(sites);
+  const problems = [...check(sites), ...checkReaders(readers)];
   if (TEMPLATE_SCAN_CEILING > CENSUS_AT_LANDING) {
     problems.push(
       `the allowlist totals ${TEMPLATE_SCAN_CEILING}, above the landing ` +
@@ -202,7 +341,9 @@ function main(): void {
   }
   console.log(
     `check-template-scans: ${sites.length}/${TEMPLATE_SCAN_CEILING} template-table ` +
-      `searches, every one in a sanctioned home.`,
+      `searches, every one in a sanctioned home; every script reads rows through ` +
+      `the one reader (${NON_ROW_READERS.length} read no rows); ${readers.tests.length}/` +
+      `${TEST_CLASS_WALKERS_CEILING} tests still select by raw class.`,
   );
 }
 

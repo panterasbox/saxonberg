@@ -16,7 +16,7 @@ import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { SchedulerApi } from '@saxonberg/server/mud/api/scheduler';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { Idea } from '@saxonberg/server/mud/lib/stuff/Idea';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import { EngagedMixin } from '@saxonberg/server/mud/lib/activity/Engaged';

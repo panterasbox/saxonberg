@@ -1,0 +1,9 @@
+# ⭐ The STANDARD kind — a single-stemmed tree grown to full height
+# (row-folders W8, D9). ABSTRACT: every member row extends it; a tapped
+# standard names its own `SapStandard` class.
+abstract: true
+class: /trade/forestry/thing/Standard
+data:
+  _materialPath: /stuff/idea/material/tissue/plant-tissue
+  lifecycleState: alive
+  discipline: silviculture

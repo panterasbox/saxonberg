@@ -12,5 +12,5 @@
 # wash station states, and the basin and the tub both answer it.
 label: a bathroom
 capabilities:
-  - { key: water, needs: { bulkSource: water }, default: /stuff/thing/fixture/basin }
+  - { key: water, needs: { bulkSource: water }, default: /stuff/thing/fixture/water-fixture/basin }
   - { key: relief, needs: { presence: toilet }, default: /stuff/thing/fixture/toilet }

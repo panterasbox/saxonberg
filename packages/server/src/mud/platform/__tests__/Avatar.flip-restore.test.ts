@@ -24,7 +24,7 @@ import Good from '../thing/Good';
 import { ContainmentApi } from '../../api/containment';
 import { MixinApi } from '../../api/mixin';
 import { ChattelApi } from '../../api/chattel';
-import ChattelRegistry from '../idea/ChattelRegistry';
+import ChattelRegistry from '../idea/registry/ChattelRegistry';
 import { TemplatePaths } from '../../lib/paths';
 import { DiagnosticApi } from '../../api/diagnostics';
 import Location from '../../lib/place/Location';

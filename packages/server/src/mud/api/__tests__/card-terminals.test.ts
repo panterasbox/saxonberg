@@ -7,7 +7,7 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import CockpitTerminalController from '../../platform/idea/cmd/shell/CockpitTerminalController';
+import CockpitTerminalController from '../../platform/idea/cmd/shell/cockpit/CockpitTerminalController';
 import { CardApi } from '../card';
 import { StuffApi } from '../stuff';
 import { EventApi } from '../event';

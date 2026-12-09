@@ -32,7 +32,7 @@ import { MessageApi } from "../../../../../api/message";
 import { MixinApi } from "../../../../../api/mixin";
 import { StuffApi } from "../../../../../api/stuff";
 import { Template } from "../../../../../lib/stuff/Template";
-import ReadingCatalogue, { READING_CATALOGUE_PATH } from "../../../ReadingCatalogue";
+import ReadingCatalogue, { READING_CATALOGUE_PATH } from "../../../catalogue/ReadingCatalogue";
 import { ExecutionContextApi } from "../../../../../api/execution-context";
 import { TestHarnessApi } from "../../../../../api/test-harness";
 import { CommandApi, type CommandContext } from "../../../../../api/command";

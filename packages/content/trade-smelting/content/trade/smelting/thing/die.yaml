@@ -16,4 +16,4 @@ data:
   capabilities: [anvil]
   strikes: /trade/smelting/thing/token
   # Whose device it is — the Rejection founder's (a struck token says so).
-  markDevice: /world/terminus/rejection/agent/founder
+  markDevice: /world/terminus/hills/rejection/agent/founder

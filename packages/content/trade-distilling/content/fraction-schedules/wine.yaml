@@ -12,7 +12,7 @@
 inputCategory: wine
 discipline: distilling
 requiresHeatK: 351
-productMaterial: /trade/distilling/idea/material/brandy
+productMaterial: /trade/distilling/idea/material/spirit/brandy
 residueMaterial: /trade/distilling/idea/material/stillage
 readBlur: 0.02
 gradeStretch: 0.02

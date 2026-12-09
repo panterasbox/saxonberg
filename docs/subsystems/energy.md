@@ -431,7 +431,7 @@ dominant load on Terminus's grid. See [pump.md](./pump.md).
 | the aqueduct house (`HydroStation`) | `rate: 0.03`; its output from the Kestrel's flow at the Wharfside (231 kW–3.3 MW nine months of the year, ~0 in months 9–11) |
 | the up-country intertie | 250 kW at 0.08, in the goods yards |
 | the Terminus main · the Mayfield spur | sources (the dam, then the intertie) and nodes bank → square → avenue → crossing; the spur off the avenue |
-| Terminus Power | moving, `margin: 0.12`, serves `terminus-main`, `order: [/world/terminus/infirmary]` (named last), banks at Goodkin, the city's committee appointing; its house is kept at the up-country intertie (`operatingLocations`), so a member of the city's committee standing there reads its `house book` |
+| Terminus Power | moving, `margin: 0.12`, serves `terminus-main`, `order: [/world/terminus/city/infirmary]` (named last), banks at Goodkin, the city's committee appointing; its house is kept at the up-country intertie (`operatingLocations`), so a member of the city's committee standing there reads its `house book` |
 | appliances | the hall light 60 W · the blood fridge 150 W · the freezer box 100 W · the general store's cold room 1.5 kW, three shop lights 60 W each, the charger at its counter 10 W · each dorm room's charger 10 W · five streets 100 W each · the intake pump its 60 kW posture |
 
 Every Terminus premises is held by the city (Duncan Hall's dorms and Seznick

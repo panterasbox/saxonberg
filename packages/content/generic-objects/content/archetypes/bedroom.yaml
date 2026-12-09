@@ -14,4 +14,4 @@
 # with no bed is a room, not an error.
 label: a bedroom
 capabilities:
-  - { key: sleeping, needs: { rest: 1 }, default: /stuff/thing/fixture/bed }
+  - { key: sleeping, needs: { rest: 1 }, default: /stuff/thing/fixture/furniture/bed }

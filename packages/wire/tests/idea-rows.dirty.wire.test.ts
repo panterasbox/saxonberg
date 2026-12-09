@@ -101,9 +101,9 @@ const B2 = process.env.IDEA_ROWS_B2 === '1';
 /* ───────────────────────── places ───────────────────────── */
 
 const T = '/world/terminus';
-const DELIGHT = `${T}/hearts-delight`;
-const HEARTHWORKS = `${T}/hearthworks`;
-const REJECTION = `${T}/rejection`;
+const DELIGHT = `${T}/country/hearts-delight`;
+const HEARTHWORKS = `${T}/city/hearthworks`;
+const REJECTION = `${T}/hills/rejection`;
 const ETERNAL = `${T}/eternal`;
 
 const CREAMERY = `${DELIGHT}/creamery/place/floor`;
@@ -121,12 +121,12 @@ const PARCELS = [T, DELIGHT, HEARTHWORKS, REJECTION, ETERNAL, TESTBED];
 /* ───────────────────────── rows ───────────────────────── */
 
 const M = {
-  whiskey: '/trade/distilling/idea/material/whiskey',
-  gin: '/trade/distilling/idea/material/gin',
-  newMake: '/trade/distilling/idea/material/new-make',
-  neutral: '/trade/distilling/idea/material/neutral-spirit',
-  brandy: '/trade/distilling/idea/material/brandy',
-  orangeLiqueur: '/trade/distilling/idea/material/orange-liqueur',
+  whiskey: '/trade/distilling/idea/material/spirit/whiskey',
+  gin: '/trade/distilling/idea/material/spirit/gin',
+  newMake: '/trade/distilling/idea/material/spirit/new-make',
+  neutral: '/trade/distilling/idea/material/spirit/neutral-spirit',
+  brandy: '/trade/distilling/idea/material/spirit/brandy',
+  orangeLiqueur: '/trade/distilling/idea/material/spirit/orange-liqueur',
   varnish: '/trade/painting/idea/material/varnish',
   slip: '/trade/ceramics/idea/material/slip',
   turpentine: '/trade/painting/idea/material/turpentine',
@@ -138,10 +138,10 @@ const M = {
 };
 
 const R = {
-  highball: '/trade/hospitality/thing/highball',
-  lantern: `${T}/general-store/thing/lantern`,
+  highball: '/trade/hospitality/thing/serving-vessel/highball',
+  lantern: `${T}/city/general-store/thing/lantern`,
   saucer: '/stuff/thing/vessel/saucer',
-  rations: `${T}/general-store/thing/rations`,
+  rations: `${T}/city/general-store/thing/rations`,
   crock: '/trade/dairying/thing/butter-crock',
   pail: '/stuff/thing/vessel/pail',
   fishSkins: '/trade/fishing/thing/fish-skins',

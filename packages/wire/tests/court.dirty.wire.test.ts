@@ -96,6 +96,14 @@ export const DIRTY_REASON =
   'writes `court_cases`, `polls` and moderation record rows — all kept by a ' +
   'nightly reset — hires a constable, files a program, and moves the sanction clock';
 
+/**
+ * ⭐ The jury is account tenure (archive D14): with `court.juryTenure` unset,
+ * only the oldest account sits. The founder's account is aged to the
+ * harness's limit (ten years) so it is the oldest whatever else the test
+ * world holds.
+ */
+const JUROR_AGE_S = 10 * 365 * 86_400;
+
 declareFile({
   file: 'court.dirty.wire.test.ts',
   // `terminus` ships the Moderators' Guild a constable is hired from (hiring W4).
@@ -239,6 +247,17 @@ class Overlay {
     }
   }
 
+  /**
+   * ⭐ Ask for the crawl's next pass, as Rodney does (broadcast D6): the
+   * verdict line rides each on-air host's crawl, worded by the court.
+   */
+  async crawl(what: string): Promise<{ source: string; text: string }[]> {
+    const since = this.heard.length;
+    this.ws.send(JSON.stringify({ type: 'crawl-next' }));
+    const e = await this.await(what, (x) => x.type === 'stream-event' && x.kind === 'crawl', since);
+    return e.lines as { source: string; text: string }[];
+  }
+
   /** The next show matching `pred`, heard after `since`. */
   async show(what: string, pred: (s: OverlayShow) => boolean, since = 0): Promise<OverlayShow> {
     const e = await this.await(what, (x) => x.type === 'stream-state' && pred(x.state as OverlayShow), since);
@@ -266,9 +285,11 @@ let hosting = false;
 async function founderHosts(): Promise<void> {
   if (hosting) return;
   const program = `court-poll-${Date.now().toString(36)}`;
-  await founder.cmd('apps install broadcast');
+  await founder.cmd('apps install rodney');
   expectOk(await founder.cmd(`program create ${program}`));
   expectOk(await founder.cmd(`program run ${program}`));
+  // On air: a verdict rides an on-air host's crawl (broadcast D6).
+  expectOk(await founder.cmd('rodney start'));
   hosting = true;
 }
 
@@ -284,8 +305,6 @@ let overlay: Overlay | undefined;
 let overlay2: Overlay | undefined;
 /** Where the founder's overlay stood before step 5's verdict. */
 let beforeVerdict = 0;
-/** Where the founder's overlay stood before step 7's plea (no verdict line for a plea). */
-let beforePlea = 0;
 let iffyName = '';
 let beaName = '';
 let calName = '';
@@ -346,7 +365,7 @@ const BUILDING_EXTENT = '/world/testbed/building';
 
 suite('the court — the blocking drive, steps 1–17', () => {
   beforeAll(async () => {
-    founder = await Session.open('founder', { startLocation: PLAZA });
+    founder = await Session.open('founder', { accountAgeS: JUROR_AGE_S, startLocation: PLAZA });
     iffyName = uniqueHandle('court-iffy');
     iffy = await Session.open(iffyName, { startLocation: PLAZA, accountAgeS: 86_400 });
     beaName = uniqueHandle('court-bea');
@@ -536,6 +555,11 @@ suite('the court — the blocking drive, steps 1–17', () => {
 
     // A second host: neither the founder's poll nor the jury's.
     host2 = await Session.open(uniqueHandle('court-host2'), { startLocation: PLAZA, streamer: true });
+    await host2.cmd('apps install rodney');
+    const theirProgram = `court-host2-${Date.now().toString(36)}`;
+    expectOk(await host2.cmd(`program create ${theirProgram}`));
+    expectOk(await host2.cmd(`program run ${theirProgram}`));
+    expectOk(await host2.cmd('rodney start'));
     overlay2 = await Overlay.open(await overlayToken(host2));
     const theirs = await overlay2.show('the second host\'s show', () => true);
     expect(theirs.polls, 'a second host shows neither poll').toEqual([]);
@@ -582,18 +606,18 @@ suite('the court — the blocking drive, steps 1–17', () => {
 
   it('step 6 [instant · player] (ticker half) + step 13 (absent half) — the verdict line on the founder\'s overlay, by handle; with nothing contested, Court Day leaves the show', async () => {
     const ov = overlay!;
-    const ticker = await ov.await(
-      'the verdict on the ticker',
-      (e) => e.type === 'stream-event' && e.kind === 'verdict',
-      beforeVerdict,
-    );
-    expect(String(ticker.line)).toMatch(new RegExp(`^COURT · case ${caseN} · ${beaName} · mute in .+ varied to 7 days$`));
-    // Every overlay's ticker: the second host's too.
-    await overlay2!.await('the verdict on the second host\'s ticker', (e) => e.type === 'stream-event' && e.kind === 'verdict' && e.line === ticker.line);
+    // ⭐ The verdict rides the crawl's next pass (broadcast D6), the line as the court worded it.
+    const pass = await ov.crawl('the crawl after the verdict');
+    const ticker = pass.find((l) => l.source === 'verdict');
+    expect(ticker, JSON.stringify(pass)).toBeDefined();
+    expect(ticker!.text).toMatch(new RegExp(`^COURT · case ${caseN} · ${beaName} · mute in .+ varied to 7 days$`));
+    // Every on-air host's crawl: the second host's too.
+    const theirs = await overlay2!.crawl('the second host\'s crawl after the verdict');
+    expect(theirs.map((l) => l.text), JSON.stringify(theirs)).toContain(ticker!.text);
     const quiet = await ov.show('Court Day gone', (st) => st.court === null, beforeVerdict);
     expect(quiet.court).toBeNull();
     expect(quiet.polls.some((p) => p.poll === juryPoll), 'the jury\'s poll closed').toBe(false);
-    note(`6 (ticker half) + 13 (absent half) green: "${String(ticker.line)}" on both overlays; Court Day absent with nothing contested`);
+    note(`6 (ticker half) + 13 (absent half) green: "${ticker!.text}" on both crawls; Court Day absent with nothing contested`);
   }, 120_000);
 
   it('step 6 [instant · player] (log half) — `conduct log` shows case N\'s outcome by seat, never Bea; the constable seat\'s rate under it counts it', async () => {
@@ -749,7 +773,6 @@ suite('the court — the blocking drive, steps 1–17', () => {
     expect(atSignIn.split(filed).length - 1, 'told once').toBe(1);
 
     iffy.clearCaptures();
-    beforePlea = overlay?.heard.length ?? 0;
     const plea = await say(cal, `court plead ${pleaCase}`);
     expectOk(plea.r);
     expect(plea.text, plea.text).toMatch(
@@ -818,14 +841,12 @@ suite('the court — the blocking drive, steps 1–17', () => {
     // ⭐ Step 7's half: a plea reaches no ticker. The lift's verdict line is
     // the positive control — it arrived, and no line for the plea before it.
     const ov = overlay!;
-    const liftLine = await ov.await(
-      'the lift on the ticker',
-      (e) => e.type === 'stream-event' && e.kind === 'verdict' && String(e.line).startsWith(`COURT · case ${placeCase} · `),
-      beforePlea,
-    );
-    expect(String(liftLine.line)).toMatch(new RegExp(`^COURT · case ${placeCase} · ${beaName} · ban .+ lifted`));
-    const verdicts = ov.heard.slice(beforePlea).filter((e) => e.type === 'stream-event' && e.kind === 'verdict');
-    expect(verdicts.map((e) => String(e.line)), '⭐ a plea is no verdict line (step 7)').not.toContainEqual(
+    const pass = await ov.crawl('the crawl after the lift');
+    const verdicts = pass.filter((l) => l.source === 'verdict').map((l) => l.text);
+    const liftLine = verdicts.find((t) => t.startsWith(`COURT · case ${placeCase} · `));
+    expect(liftLine, JSON.stringify(pass)).toBeDefined();
+    expect(liftLine!).toMatch(new RegExp(`^COURT · case ${placeCase} · ${beaName} · ban .+ lifted`));
+    expect(verdicts, '⭐ a plea is no verdict line (step 7)').not.toContainEqual(
       expect.stringContaining(`case ${pleadedCase} `),
     );
 
@@ -1095,7 +1116,7 @@ suite('the court — the blocking drive, steps 1–17', () => {
     const stop = await restartWorld();
     expect(stop?.killed ?? false, 'the shutdown save was not cut short').toBe(false);
 
-    founder = await Session.open('founder', { startLocation: PLAZA });
+    founder = await Session.open('founder', { accountAgeS: JUROR_AGE_S, startLocation: PLAZA });
     bea = await Session.open(beaName, { startLocation: PLAZA, accountAgeS: 86_400 });
     cal = await Session.open(calName, { startLocation: PLAZA, accountAgeS: 86_400 });
     for (const s of [founder, bea, cal]) await s.cmd('chat join help');

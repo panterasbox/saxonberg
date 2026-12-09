@@ -1,0 +1,85 @@
+# The tailor's shop — a Business.
+#
+# ⚠ `tailor` at wage 6 — the highest of the three trades, and the only
+# one above the dyer. What it buys is FIT PRECISION, which is knowledge
+# about a specific body rather than throughput.
+extends: /world/terminus/idea/crown-outfit
+data:
+  name: "the tailor's shop"
+  positions:
+    # ⭐ **The TRADE seat** (trades-and-labor D16): two places, and the
+    # second is open. Unlike the general store's hand, what this one asks
+    # for is competence held rather than work finished — *a competent
+    # hand at tailoring* — because a shop that pays 6 for fit precision
+    # is buying knowledge about a specific body, and a first-day arrival
+    # does not have it.
+    #
+    # ⭐⭐ It is still not a wall: practising LIFTS it, the refusal says
+    # which band is asked and which is held, and the discipline is one
+    # anybody can take up. That is the difference between a criterion and
+    # a gate — a bare COUNT nothing can move is the harshest rule with no
+    # author.
+    - key: tailor
+      hiring: on-the-spot
+      noun: tailor
+      label: at the bench
+      wageRate: 6
+      purchases: true
+      headcount: 2
+      requires:
+        discipline: tailoring
+        band: competent
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/tailoring/behavior/tailors
+          trigger: candidate
+          while: held
+        # ⭐ She ORDERS the shortfall and RECEIVES what a hauler leaves on the
+        # bench (logistics D11) — she does not go and get it. Each short par
+        # line becomes a carriage bounty on the TERMINAL HALL's board, which
+        # is the board a new arrival reads, and makes this shop the realm's
+        # second poster.
+        - brain: /lib/behavior/restocks
+          trigger: candidate
+          while: held
+          config:
+            # The cutting table is where a bolt lands.
+            shelf: /trade/tailoring/thing/cutting-table
+            board: /world/terminus/city/terminal/thing/job-board
+            bench: /trade/haulage/thing/receiving-bench
+            # ⚠ Goods PLUS carriage: the mill's weaver consigns a bolt onto
+            # the general store's counter at 40, so a hauler fronts 40 and is
+            # reimbursed on delivery.
+            reward: 48
+  rosterSlots:
+    - positionKey: tailor
+      assignee: /world/terminus/city/mayfield-row/tailor/agent/tailor
+      schedule:
+        # ⭐ Real hours (envelope S8). This authored `[0, 24]` — a house
+        # staffed around the clock — which was never true of it and made
+        # the night indistinguishable from the day. The `shifts` brain
+        # parks off-shift cast in the venue's Offstage, so the street
+        # genuinely empties.
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [8, 18] }
+  # ⭐⭐ **The SECOND house posting to the hall board** (trades-and-labor
+  # D16). One line is not a labor market: the acceptance criterion is work
+  # at world start **from more than one supplier**, and until this row the
+  # cookhouse was the only poster in the realm.
+  #
+  # ⚠ The supplier is the GENERAL STORE, not the mill — the mill's weaver
+  # consigns bolts onto the store's counter at 40, so that is where a
+  # hauler actually buys one. The reward is goods plus carriage.
+  #
+  # ⚠⚠ The category is `textile`, not `cloth`. A par line matches a good
+  # by `getCategory()` or a MATERIAL TAG, and linen's tags are
+  # `textile · fibre · organic · plant · cellulose · greige · once-living`
+  # — there is no `cloth` among them and no class answers `cloth`, so
+  # `cloth` counted nothing on the cutting table and nothing delivered to
+  # it would ever have satisfied the line either.
+  parLines:
+    - { category: textile, unit: count, level: 3, supplier: /world/terminus/city/general-store/business, exemplar: /trade/textiles/thing/bolt }
+  banksAt: goodkin
+  operatingLocations:
+    - /world/terminus/city/mayfield-row/tailor/place/shop
+    - /world/terminus/city/mayfield-row/tailor/thing/counter

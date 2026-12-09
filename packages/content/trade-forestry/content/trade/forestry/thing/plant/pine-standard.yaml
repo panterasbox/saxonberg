@@ -1,6 +1,7 @@
 # A pine standard (paint D17) — a Scots pine that bleeds gum where its face
 # is cut. Tapped with a BLADE, not an auger (the species row says so): you
 # cut a face through the bark and set a cup under it.
+extends: /trade/forestry/thing/plant/kind/standard
 class: /trade/forestry/thing/SapStandard
 data:
   shortDescription: pine
@@ -8,10 +9,7 @@ data:
   longDescription: |
     A Scots pine, red-barked and straight, smelling of resin in the sun.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/pinopsida/pinales/pinaceae/pinus/sylvestris
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
   mass: 2
-  lifecycleState: alive
-  discipline: silviculture
   standardMaterialPath: /stuff/idea/material/wood/pine
   profile:
     moistureHappyAt: 0.2

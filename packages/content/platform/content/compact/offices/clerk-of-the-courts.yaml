@@ -1,0 +1,11 @@
+# The courts' officer (constitution V.5): keeps the courts' record and attests
+# their acts, decides nothing. The constitution has the Prime Minister
+# nominate and all three chambers confirm; until the chambers sit, the Prime
+# Minister seats it, and its duties rest with the Prime Minister while it is
+# vacant. Also the Moderators' Guild's caretaker until the guild elects a
+# Guild Master (owner, 2026-12-06; archive D52).
+name: Clerk of the Courts
+branch: judicial
+origin: constituted
+appointedBy: prime-minister
+createdBy: constitution/V.5

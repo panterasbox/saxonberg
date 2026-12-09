@@ -3,7 +3,7 @@
 # `yoghurt` profile keys on it.
 extends: /stuff/idea/material/kind/dairy
 data:
-  smells: [{ aroma: /base-library/aromas/milk, strength: 60 }]
+  smells: [{ aroma: /base-library/aromas/food/milk, strength: 60 }]
   tastes: [{ type: sweet, amount: 45 }]
   name: "scalded milk"
   keywords: [milk, "scalded milk"]

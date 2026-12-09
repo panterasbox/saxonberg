@@ -42,7 +42,7 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 
 const DAY = 86_400;
 const CONTENT = new URL('../../../content/trade/farming/', import.meta.url);
@@ -71,7 +71,7 @@ describe('the four courses, as authored', () => {
 
   it('⭐ barley is what MALT is made from, and the row now exists', () => {
     expect(row('thing/crop/barley.yaml')._materialPath).toBe(
-      '/stuff/idea/material/food/barley-grain',
+      '/stuff/idea/material/food/cereal/barley-grain',
     );
   });
 
@@ -131,7 +131,7 @@ describe('⭐⭐⭐ the rotation needs NO FALLOW YEAR', () => {
   };
 
   beforeEach(() => {
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     base = WorldClockApi.getNow().rawValue();
     clock = vi.spyOn(WorldClockApi, 'getNow');
     clock.mockReturnValue(Quantity.of(base, 's'));

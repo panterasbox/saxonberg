@@ -15,7 +15,7 @@ import { Events } from '../../mud/lib/events';
 import { Template } from '../../mud/lib/stuff/Template';
 import { LeafTemplate } from '../../mud/lib/stuff/LeafTemplate';
 import type { Stuff } from '../../mud/lib/stuff/Stuff';
-import type EventRegistry from '../../mud/platform/idea/EventRegistry';
+import type EventRegistry from '../../mud/platform/idea/registry/EventRegistry';
 
 function stubClone(): { calls: string[] } {
   const calls: string[] = [];
@@ -47,12 +47,12 @@ describe('BootstrapManager.run', () => {
     const { calls } = stubClone();
     vi.spyOn(StuffApi, 'findAllByTemplatePath').mockReturnValue([]);
     vi.spyOn(PackApi, 'bootManifest').mockResolvedValue([
-      { templatePath: '/platform/idea/GroupRegistry', packId: 'platform', role: 'sync-read' },
-      { templatePath: '/studio/fixture/root', packId: 'fixture', role: 'producer', dependsOn: ['/platform/idea/GroupRegistry'] },
+      { templatePath: '/platform/idea/registry/GroupRegistry', packId: 'platform', role: 'sync-read' },
+      { templatePath: '/studio/fixture/root', packId: 'fixture', role: 'producer', dependsOn: ['/platform/idea/registry/GroupRegistry'] },
     ]);
     await BootstrapManager.run();
     expect(calls).toContain('/studio/fixture/root');
-    expect(calls.indexOf('/platform/idea/GroupRegistry')).toBeLessThan(calls.indexOf('/studio/fixture/root'));
+    expect(calls.indexOf('/platform/idea/registry/GroupRegistry')).toBeLessThan(calls.indexOf('/studio/fixture/root'));
   });
 
   it('clones a single entry', async () => {
@@ -263,10 +263,10 @@ describe('BootstrapManager + EventRegistry integration', () => {
     // breaking the recursion).
     vi.spyOn(Template, 'findByPath').mockImplementation(
       async (path: string) => {
-        if (path === '/platform/idea/EventRegistry') {
+        if (path === '/platform/idea/registry/EventRegistry') {
           const t = new LeafTemplate();
           t.path = path;
-          t.setOwn({ class: '/platform/idea/EventRegistry', data: {} });
+          t.setOwn({ class: '/platform/idea/registry/EventRegistry', data: {} });
           return t;
         }
         if (path === '/platform/idea/TemplateApplier') {
@@ -279,10 +279,10 @@ describe('BootstrapManager + EventRegistry integration', () => {
       }
     );
 
-    await BootstrapManager.run([{ templatePath: '/platform/idea/EventRegistry' }]);
+    await BootstrapManager.run([{ templatePath: '/platform/idea/registry/EventRegistry' }]);
 
     const reg = StuffApi.findByTemplatePath<EventRegistry>(
-      '/platform/idea/EventRegistry'
+      '/platform/idea/registry/EventRegistry'
     );
     expect(reg).toBeDefined();
 

@@ -94,7 +94,10 @@ vocabulary: `requirements` · `plan` · `build` · `suite` · `review` · `final
      earlier one didn't actually establish?
    - ⚠ **Anything that needs the user's eye** — a decision the plan
      makes that they may not have registered, a risk they should price,
-     a place the plan and the requirements disagree.
+     a place the plan and the requirements disagree. ⛔ **Every P2 host flag
+     is a question put to the owner now**, with the share of hosts that answers
+     yes — the build does not start on an unanswered one
+     ([review-questions.md](../../../docs/review-questions.md) P2; broadcast !791).
    - ⭐ **The new substrate, listed** — every new mixin, Api, class,
      hook, registry and document kind the plan introduces, one line each
      with its ledger row or *genuinely new*. This is the review's

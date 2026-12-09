@@ -46,7 +46,7 @@ import { Document } from '../../persistence/Document';
 import { TestHarnessApi } from '../../../api/test-harness';
 
 const ICE = '/stuff/idea/material/bulk/ice';
-const BLOCK = '/stuff/thing/ice-block';
+const BLOCK = '/stuff/thing/casting/ice-block';
 const BIZ = '/stuff/test/ice/company';
 const STACK = '/stuff/test/ice/stack';
 

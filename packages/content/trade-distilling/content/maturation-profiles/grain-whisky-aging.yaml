@@ -19,7 +19,7 @@ damageAboveK: 305
 # a blend — the money comes back quicker.
 ratePerDay: 0.015
 productAtFraction: 0.25
-productMaterial: /trade/distilling/idea/material/grain-whisky
+productMaterial: /trade/distilling/idea/material/spirit/grain-whisky
 # ⚠ No `turnDays`, and deliberately: whisky in a sealed cask does not
 # turn. It authored `turnDays: 0` to say so, and that KILLED the whole
 # profile — `setTurnDays` rejects a non-positive figure, so the row

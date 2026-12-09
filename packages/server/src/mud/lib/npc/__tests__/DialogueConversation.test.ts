@@ -35,7 +35,7 @@ import { StuffApi } from "../../../api/stuff";
 import { SchedulerApi } from "../../../api/scheduler";
 import { PromptCancelledError } from "../../../api/prompt";
 import { EventApi } from "../../../api/event";
-import EventRegistry from "../../../platform/idea/EventRegistry";
+import EventRegistry from "../../../platform/idea/registry/EventRegistry";
 import { Stuff } from "../../stuff/Stuff";
 import type Interactive from "../../../platform/idea/Interactive";
 import type { PromptChoice } from "@saxonberg/types";
@@ -57,7 +57,7 @@ class TestPlayer extends EngagedMixin(
 async function bootRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, "/platform/idea/EventRegistry");
+    Stuff._stampTemplatePath(r, "/platform/idea/registry/EventRegistry");
     return r;
   });
   StuffApi.unregister(reg);

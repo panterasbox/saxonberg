@@ -17,7 +17,7 @@ import Coin from "../../../../thing/Coin";
 import PlantPot, { PLANT_SLOT } from "../../../../thing/PlantPot";
 import BankCounter from "../../../../thing/BankCounter";
 import PaymentCard from "../../../../thing/PaymentCard";
-import ChattelRegistry from "../../../ChattelRegistry";
+import ChattelRegistry from "../../../registry/ChattelRegistry";
 import { EmploymentApi } from "../../../../../api/employment";
 import BusinessEntity from "../../../Business";
 import { ChattelApi } from "../../../../../api/chattel";
@@ -57,15 +57,15 @@ import { TestHarnessApi } from '../../../../../api/test-harness';
 // fixture over the base is the whole of what these tests need.
 class Stock extends StockBase {}
 
-const BANK = "/world/terminus/counting-houses/bank-counter";
-const STORE = "/world/terminus/general-store/counter";
-const SHELF = "/world/terminus/general-store/consignment-shelf";
+const BANK = "/world/terminus/city/counting-houses/bank-counter";
+const STORE = "/world/terminus/city/general-store/counter";
+const SHELF = "/world/terminus/city/general-store/consignment-shelf";
 
 /** The store's Business (operates the counter + shelf; authored custody). */
 async function makeStoreBusiness(): Promise<string> {
   const biz = makeStuffAtPath(
     () => new BusinessEntity(),
-    "/world/terminus/general-store/business",
+    "/world/terminus/city/general-store/business",
   );
   biz.proprietorPath = "";
   biz.positions = [];
@@ -128,7 +128,7 @@ function stubClones(): void {
 async function bootChattel(): Promise<void> {
   const reg = makeStuffAtPath(
     () => new ChattelRegistry(),
-    "/platform/idea/ChattelRegistry",
+    "/platform/idea/registry/ChattelRegistry",
   );
   await reg.onCreate();
 }

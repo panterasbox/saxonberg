@@ -58,17 +58,17 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const STORE = '/world/terminus/general-store/shop-floor';
-const BANK = '/world/terminus/wharfside/bank';
-const SQUARE = '/world/terminus/market/square';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const BANK = '/world/terminus/city/wharfside/bank';
+const SQUARE = '/world/terminus/city/market/square';
 const HEATH = '/world/moor/stormy-heath';
 const MILLSITE = '/world/hearts-delight/place/millsite';
-const PARCEL = '--parcel /world/terminus/market';
+const PARCEL = '--parcel /world/terminus/city/market';
 /**
  * The angler's login when it stages by `eval`: the wizard axis (it types
  * code) plus a SEAT on Terminus's committee, which is what `eval --parcel
- * /world/terminus/market` asks — not a credential (wizard-axis D13).
+ * /world/terminus/city/market` asks — not a credential (wizard-axis D13).
  */
 const ANGLER = { wizard: true, committees: ['/world/terminus'] };
 /** A fish as the inventory lists it → the keyword a verb reaches it by. */

@@ -132,7 +132,7 @@ aramid's toughness and comes out genuinely protective. That is
 3. `check-does-nothing` covers every present and future fabric in **one
    assertion** over `TEXTILE_RESIST_PROFILE`, because they all share it
    — the whole reason that profile is a kernel constant.
-4. `FabricCatalogue` (`platform/idea/FabricCatalogue.ts`) is a
+4. `FabricCatalogue` (`platform/idea/catalogue/FabricCatalogue.ts`) is a
    per-path `DocumentCatalogue` — a memory, never a roster, and never
    booted (load-on-use round two). A garment cites its fabric BY PATH
    (`constructionForm: /platform/fabrics/woven`), so `lint:census`

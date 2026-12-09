@@ -10,7 +10,7 @@
 # ⚠ Texture is DERIVED from `work`, never authored on the cut.
 extends: /stuff/idea/material/kind/muscle-cut
 data:
-  smells: [{ aroma: /base-library/aromas/flesh/fish, strength: 300 }]
+  smells: [{ aroma: /base-library/aromas/food/flesh/fish, strength: 300 }]
   name: fish
   keywords: [fish]
   work: 0.02
@@ -20,4 +20,4 @@ data:
   nutrientAmounts:
     protein: 26000
   composition:
-    - { materialPath: /stuff/idea/material/food/animal-fat, fraction: 0.04 }
+    - { materialPath: /stuff/idea/material/organic/animal-fat, fraction: 0.04 }

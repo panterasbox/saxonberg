@@ -18,7 +18,7 @@ import {
 import type { FieldMeta } from '../../mixin';
 import { WorldClockApi } from '../../../api/worldclock';
 import { makeStuff } from '../../security/__tests__/test-setup';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 
 /**
  * The mixin in isolation, with every seam a test lever: fixed soil
@@ -73,7 +73,7 @@ function polycarp(over: Partial<GrowthProfileData> = {}): GrowthProfileData {
 function fixture(p: GrowthProfileData): FruitFixture {
   const f = makeStuff(() => new FruitFixture());
   f.setProfile(p);
-  f.setHarvestTemplatePath('/trade/farming/thing/cherry');
+  f.setHarvestTemplatePath('/trade/farming/thing/provision/cherry');
   f.getVigor(); // seed the stamp at t=0
   return f;
 }

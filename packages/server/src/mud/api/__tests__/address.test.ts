@@ -22,7 +22,7 @@ import { AddressApi } from '../address';
 import { ContainmentApi } from '../containment';
 import { StuffApi } from '../stuff';
 import { Stuff } from '../../lib/stuff/Stuff';
-import AddressRegistry from '../../platform/idea/AddressRegistry';
+import AddressRegistry from '../../platform/idea/registry/AddressRegistry';
 import {
   makeStuff,
   makeStuffAtPath,
@@ -32,7 +32,7 @@ import {
 class TestLocation extends Place {}
 
 function installRegistry(): AddressRegistry {
-  return makeStuffAtPath(() => new AddressRegistry(), '/platform/idea/AddressRegistry');
+  return makeStuffAtPath(() => new AddressRegistry(), '/platform/idea/registry/AddressRegistry');
 }
 
 function installLocality(

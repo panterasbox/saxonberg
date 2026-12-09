@@ -104,8 +104,8 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const FLOOR = '/world/terminus/goods-yards/crowsfoot/place/floor';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+const FLOOR = '/world/terminus/city/goods-yards/crowsfoot/place/floor';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 
 let k: Session;
 let handle = '';

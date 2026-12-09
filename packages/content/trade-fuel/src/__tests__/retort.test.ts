@@ -155,7 +155,7 @@ describe('the retort', () => {
       // transitions' third product, wherever the charge is held.
       const wood = new KineticChange(transition('stuff/idea/material/wood/hazel.yaml', 'char'));
       expect(wood.getVolatiles()).toEqual([{ material: TAR, litresPerKg: 0.08 }]);
-      const coal = new KineticChange(transition('stuff/idea/material/mineral/coal.yaml', 'coke'));
+      const coal = new KineticChange(transition('stuff/idea/material/organic/coal.yaml', 'coke'));
       expect(coal.getVolatiles().map((v) => v.material)).toEqual([COAL_TAR, COAL_GAS]);
     });
 
@@ -175,10 +175,10 @@ describe('the retort', () => {
       // material says what heat makes of it.
       expect(transition('stuff/idea/material/wood/hazel.yaml', 'char').ladder!.at(-1)!.becomes)
         .toBe('/stuff/idea/material/organic/charcoal');
-      expect(transition('stuff/idea/material/mineral/coal.yaml', 'coke').ladder!.at(-1)!.becomes)
+      expect(transition('stuff/idea/material/organic/coal.yaml', 'coke').ladder!.at(-1)!.becomes)
         .toBe('/stuff/idea/material/organic/coke');
       // Both only where a flame cannot burn — a SHUT retort.
-      expect(transition('stuff/idea/material/mineral/coal.yaml', 'coke').requiresStarvedAir).toBe(true);
+      expect(transition('stuff/idea/material/organic/coal.yaml', 'coke').requiresStarvedAir).toBe(true);
     });
 
     it('⭐ coke is tagged for the smelt and NOT sulfurous', () => {

@@ -1,0 +1,5 @@
+# Worded on `archive` and `archive log`, and by the box tool: why a
+# copy failed. Named by the failure code its row carries.
+facts: {}
+says: "this server's key is not the archive's newest; no copy was made"
+topic: shell.error

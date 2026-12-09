@@ -447,9 +447,9 @@ export const IdentityBand = styled(FrontBand)`
 
 /**
  * ⭐ The masthead (owner, review 2026-11-29): who runs the place, at the top
- * of the page — *Bobalu Smallberries · Acting Prime Minister*. Not vanity:
+ * of the page — *Bobalu Smallberries · Prime Minister*. Not vanity:
  * it is the "you're in the right place" a visitor from the stream needs
- * (the founder broadcasts under that name), and the seat says *this isn't
+ * (the show broadcasts under that name), and the seat says *this isn't
  * just a normal RPG* to someone who reads nothing else. Set beside the
  * wordmark in its own engraved small caps, not large; on a narrow screen it
  * wraps under the tagline.

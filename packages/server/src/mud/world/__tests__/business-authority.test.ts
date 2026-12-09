@@ -145,8 +145,8 @@ describe('the shipped Business seeds', () => {
 describe('`entity` — somebody owns it', () => {
   it.each([
     ['lounge', '/world/lounge/agent/dave'],
-    ['general-store', '/world/terminus/general-store/agent/keeper'],
-    ['hearthworks', '/world/terminus/hearthworks/agent/smith'],
+    ['general-store', '/world/terminus/city/general-store/agent/keeper'],
+    ['hearthworks', '/world/terminus/city/hearthworks/agent/smith'],
   ])('%s names its proprietor', (fragment, path) => {
     expect(byPath(fragment).data.appointingAuthority).toEqual({
       kind: 'entity',
@@ -179,8 +179,8 @@ describe('⭐ `committee` — a city department', () => {
   // that stop's network and the others are guests on it. Terminus
   // staffs Terminus's institutions; the Authority is not one.
   it.each([
-    ['terminus/registry', '/world/terminus/registry'],
-    ['terminus/budget', '/world/terminus/terminal'],
+    ['terminus/city/registry', '/world/terminus/city/registry'],
+    ['terminus/idea/budget', '/world/terminus/city/terminal'],
   ])('%s is staffed by the committee over %s', (fragment, parcel) => {
     expect(byPath(fragment).data.appointingAuthority).toEqual({
       kind: 'committee',
@@ -193,7 +193,7 @@ describe('⭐ `committee` — a city department', () => {
     // state default (`core`) — which would silently mean "the operator
     // staffs the city", the exact wrong answer. The parcel has to be
     // somebody's, and that somebody has to be the city.
-    for (const fragment of ['terminus/registry', 'terminus/budget']) {
+    for (const fragment of ['terminus/city/registry', 'terminus/idea/budget']) {
       const ref = byPath(fragment).data.appointingAuthority as {
         parcel: string;
       };
@@ -231,10 +231,10 @@ describe('⭐ `committee` — a city department', () => {
     // money trades, so the trading half is load-bearing here and the
     // tempting reclassification to `/platform/idea/Organization` would break `title
     // buy`.
-    const registry = byPath('terminus/registry');
+    const registry = byPath('terminus/city/registry');
     expect(registry.data.banksAt).toBe('goodkin');
     expect(registry.data.operatingLocations).toEqual([
-      '/world/terminus/registry/office',
+      '/world/terminus/city/registry/office',
     ]);
   });
 });
@@ -271,7 +271,7 @@ describe('⭐ the corpo case, resolved', () => {
 
 describe('⭐ `office` — a crown house (idea-rows D14)', () => {
   it('a crown house states no authority and extends the kind, which is the prime minister’s', () => {
-    const pantry = seeds.get('/world/terminus/goods-yards/pantry/idea/outfit')!.seed;
+    const pantry = seeds.get('/world/terminus/city/goods-yards/pantry/idea/outfit')!.seed;
     expect(pantry.data?.appointingAuthority).toBeUndefined();
     expect(pantry.extends).toBe('/world/terminus/idea/crown-outfit');
     expect(byPath('goods-yards/pantry/idea/outfit').data.appointingAuthority).toEqual({

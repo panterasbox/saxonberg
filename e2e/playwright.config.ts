@@ -51,9 +51,9 @@ export default defineConfig({
       // the founder is (OfficeRegistry reads it at boot), and the
       // test-auth seam mints synthetic Google profiles at
       // `<handle>@e2e.local`. Pointing it at a fixed handle therefore
-      // makes one e2e session a REAL founder — holding the
-      // founder-default seats, passing `requiresFoundingAuthority` for
-      // the same reason a real founder's session does.
+      // makes one e2e session the REAL Prime Minister — holding the seat
+      // by the deploy credential's one rule, for the same reason a real
+      // session does.
       //
       // That is how this suite gets in-world authority: no test-only
       // backend seam, no widened sandbox. A capability a test needs is a

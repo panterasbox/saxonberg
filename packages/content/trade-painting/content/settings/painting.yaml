@@ -3,7 +3,7 @@ settings:
   # ⭐ A swept flue's soot comes down as LAMPBLACK (paint D18): the kernel's
   # dial, this trade's row — the `cleanliness.ashTemplate` precedent.
   - key: cleanliness.sootTemplate
-    value: /trade/painting/thing/lampblack
+    value: /trade/painting/thing/pigment/lampblack
   # A paper of lampblack for every tenth of a kilo of soot.
   - key: cleanliness.sootPerUnitKg
     value: "0.1"

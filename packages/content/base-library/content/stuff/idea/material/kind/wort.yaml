@@ -7,7 +7,7 @@ abstract: true
 class: /platform/idea/material/LiquidFood
 data:
   nutrients: ["water", "sugar"]
-  smells: [{ aroma: /base-library/aromas/grain/mash, strength: 300 }]
+  smells: [{ aroma: /base-library/aromas/food/grain/mash, strength: 300 }]
   specificHeat: 3900
   tastes: [{ type: sweet, amount: 90 }]
   thermalConductivity: 0.5

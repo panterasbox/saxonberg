@@ -18,7 +18,7 @@
  * was not.
  */
 
-import { BankingControllerBase } from "./BankingControllerBase";
+import { BankingControllerBase } from "./bank/BankingControllerBase";
 import type { CommandContext, CommandModel } from "../../../../api/command";
 import type { MqlOneResult } from "../../../../api/mql";
 import { Currency, BankingApi, Money } from "../../../../api/banking";

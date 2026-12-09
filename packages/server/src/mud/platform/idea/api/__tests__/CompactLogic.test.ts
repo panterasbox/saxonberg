@@ -1,7 +1,7 @@
 /**
  * CompactApi / CompactLogic tests — the committee derivation from parcel
  * title (group-owned, player-held → null, untitled → null),
- * membership (group member / founder pool-of-one backstop / outsider),
+ * membership (group member / no office backstop / outsider),
  * and the committee channel (resolve, idempotent ensure via the bound-
  * channel seam, actor-from-context on the mint).
  */
@@ -58,22 +58,22 @@ function stubTitle(): void {
     async (path: string) => {
       if (!path.startsWith("/world/terminus")) return null;
       return {
-        getExtent: () => "/world/terminus/registry",
+        getExtent: () => "/world/terminus/city/registry",
       } as unknown as Awaited<ReturnType<typeof ParcelApi.coveringParcelOf>>;
     }
   );
 }
 
 /**
- * A duck-typed OfficeRegistry whose `isFounder` always answers true —
- * installed at the registry template path for the founder-backstop test.
- * (With NO registry installed, the founder predicate fails closed — the
+ * A stand-in OfficeRegistry whose `holdsOffice` always answers true —
+ * installed at the registry template path for the no-backstop test.
+ * (With NO registry installed, the office predicates fail closed — the
  * default the other tests rely on.)
  */
 class OrganizationEntity extends OrganizationMixin(Idea) {}
 
-class FakeFounderRegistry extends Idea {
-  public async isFounder(_playerId: string): Promise<boolean> {
+class FakeEveryOfficeRegistry extends Idea {
+  public async holdsOffice(_playerId: string, _officeKey: string): Promise<boolean> {
     return true;
   }
 }
@@ -92,13 +92,13 @@ describe("CompactApi — the committee reads", () => {
 
   it("derives the committee from the title-holding group", async () => {
     const committee = await CompactApi.committeeOf(
-      "/world/terminus/registry/office"
+      "/world/terminus/city/registry/office"
     );
     expect(committee).toEqual({
       kind: "group",
       name: "terminus",
       groupRef: GROUP_REF,
-      subdivisionPath: "/world/terminus/registry",
+      subdivisionPath: "/world/terminus/city/registry",
     });
   });
 
@@ -122,10 +122,10 @@ describe("CompactApi — the committee reads", () => {
     const bob = makeAvatar("bob");
     const eve = makeAvatar("eve");
     await expect(
-      CompactApi.isCommitteeMember(bob, "/world/terminus/registry")
+      CompactApi.isCommitteeMember(bob, "/world/terminus/city/registry")
     ).resolves.toBe(true);
     await expect(
-      CompactApi.isCommitteeMember(eve, "/world/terminus/registry")
+      CompactApi.isCommitteeMember(eve, "/world/terminus/city/registry")
     ).resolves.toBe(false);
     // No committee at all → false regardless.
     await expect(
@@ -177,19 +177,18 @@ describe("CompactApi — the committee reads", () => {
     await expect(CompactApi.isCommitteeMember(eve, "/obj/x")).resolves.toBe(false);
   });
 
-  it("⛔ isCommitteeMember: the founder, seated on no committee, is NOT a member (wizard-axis D18)", async () => {
-    // Nobody sits on every committee — not the founder. The founder
-    // DEFAULTS the platform offices; that seats them on no committee
-    // (Art. XI's pool of one is the jury rule, not this one).
+  it("⛔ isCommitteeMember: holding every office seats nobody on a committee (wizard-axis D18)", async () => {
+    // Nobody sits on every committee — not the Prime Minister. Holding an
+    // office seats nobody on a committee.
     vi.spyOn(GroupApi, "isMember").mockResolvedValue(false);
     makeStuffAtPath(
-      () => new FakeFounderRegistry(),
+      () => new FakeEveryOfficeRegistry(),
       TemplatePaths.officeRegistry
     );
     CompactApi._resetOfficeRegistryRefForReload();
-    const founder = makeAvatar("founder");
+    const pm = makeAvatar("pm");
     await expect(
-      CompactApi.isCommitteeMember(founder, "/world/terminus/registry")
+      CompactApi.isCommitteeMember(pm, "/world/terminus/city/registry")
     ).resolves.toBe(false);
     CompactApi._resetOfficeRegistryRefForReload();
   });
@@ -205,7 +204,7 @@ describe("CompactApi — the committee reads", () => {
           : null
       );
     await expect(
-      CompactApi.committeeChannelOf("/world/terminus/registry")
+      CompactApi.committeeChannelOf("/world/terminus/city/registry")
     ).resolves.toEqual({ name: "terminus-committee" });
     expect(resolve).toHaveBeenCalledWith("terminus-committee");
     // No committee → no channel.
@@ -221,7 +220,7 @@ describe("CompactApi — the committee reads", () => {
     // Existing channel → no mint, same view.
     vi.spyOn(ChatApi, "resolveByName").mockResolvedValue({} as never);
     await expect(
-      CompactApi.ensureCommitteeChannel("/world/terminus/registry")
+      CompactApi.ensureCommitteeChannel("/world/terminus/city/registry")
     ).resolves.toEqual({ name: "terminus-committee" });
     expect(create).not.toHaveBeenCalled();
 
@@ -232,7 +231,7 @@ describe("CompactApi — the committee reads", () => {
       "getCurrentCommandContext"
     ).mockReturnValue(null as never);
     await expect(
-      CompactApi.ensureCommitteeChannel("/world/terminus/registry")
+      CompactApi.ensureCommitteeChannel("/world/terminus/city/registry")
     ).resolves.toBeNull();
     expect(create).not.toHaveBeenCalled();
 
@@ -243,7 +242,7 @@ describe("CompactApi — the committee reads", () => {
       "getCurrentCommandContext"
     ).mockReturnValue({ commandGiver: giver } as never);
     await expect(
-      CompactApi.ensureCommitteeChannel("/world/terminus/registry")
+      CompactApi.ensureCommitteeChannel("/world/terminus/city/registry")
     ).resolves.toEqual({ name: "terminus-committee" });
     expect(create).toHaveBeenCalledWith(
       giver,

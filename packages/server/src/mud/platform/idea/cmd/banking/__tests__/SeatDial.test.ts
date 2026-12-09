@@ -9,16 +9,18 @@
 import "../../../../../../test-bootstrap";
 import { spySaveMany } from '../../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import TreasurySetController from "../TreasurySetController";
-import ReserveSetController from "../ReserveSetController";
+import TreasurySetController from "../treasury/TreasurySetController";
+import ReserveSetController from "../reserve/ReserveSetController";
 import { AppApi } from "../../../../../api/app";
 import { AppSettings } from "../../../../../lib/config/AppSettings";
 import { CompactApi } from "../../../../../api/compact";
+import { StuffApi } from "../../../../../api/stuff";
 import { ExecutionContextApi } from "../../../../../api/execution-context";
 import { PersistenceManager } from "../../../../../../backend/PersistenceManager";
 import { MixinApi } from "../../../../../api/mixin";
 import { MessageApi } from "../../../../../api/message";
-import { makeStuff } from "../../../../../lib/security/__tests__/test-setup";
+import { makeStuff, makeStuffAtPath } from "../../../../../lib/security/__tests__/test-setup";
+import OfficeRegistry from "../../../registry/OfficeRegistry";
 import type { CommandContext } from "../../../../../api/command";
 import { TestHarnessApi } from "../../../../../api/test-harness";
 
@@ -42,6 +44,9 @@ beforeEach(async () => {
   AppSettings._resetForTesting();
   await AppSettings.warm();
   seated = true;
+  // Office names are read through the one door, the registry (archive D50).
+  CompactApi._resetOfficeRegistryRefForReload();
+  if (!StuffApi.findByTemplatePath("/platform/idea/registry/OfficeRegistry")) makeStuffAtPath(() => new OfficeRegistry(), "/platform/idea/registry/OfficeRegistry");
   vi.spyOn(CompactApi, "holdsOffice").mockImplementation(async () => seated);
   deeds = [];
   vi.spyOn(MessageApi, "scene").mockImplementation(() => {

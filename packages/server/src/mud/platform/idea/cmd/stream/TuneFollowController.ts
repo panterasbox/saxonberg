@@ -9,7 +9,7 @@ import type { CommandContext } from '../../../../api/command';
 import { Mml } from '../../../../api/mml';
 import { StreamApi } from '../../../../api/stream';
 import { PlayerApi } from '../../../../api/player';
-import { TuneControllerBase, type TuneModel } from './TuneControllerBase';
+import { TuneControllerBase, type TuneModel } from './tune/TuneControllerBase';
 
 export default class TuneFollowController extends TuneControllerBase {
   async execute(model: TuneModel, context: CommandContext): Promise<void> {

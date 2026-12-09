@@ -1,0 +1,15 @@
+# Light rum — a spirit input. The category tag(s) are what a recipe
+# input slot matches (rum, light-rum); the brand is the ROW's
+# (`brand`), never the material's. Distilling's, by the generic drain
+# rule: the trade whose PROCESS makes it ships it.
+extends: /trade/distilling/idea/material/kind/spirit
+data:
+  smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 500 }]
+  tastes: [{ type: sweet, amount: 3 }, { type: bitter, amount: 0.01 }]
+  name: light rum
+  keywords: [light, rum]
+  appearance: a clear, grassy light rum
+  tags: [liquid, beverage, drinkable, alcoholic, spirit, rum, light-rum]
+  # Flammable (P10): the combustion substrate reads these off the
+  # material — a spilled, ignited spirit burns (it ignites at the spirit
+  # kind's 640 K).

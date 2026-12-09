@@ -1,0 +1,73 @@
+# The infirmary as a Business — the physician's own practice, not a
+# municipal service. It owns the physician position + roster (= the hours
+# the door is open), the operating location (the ward), and through its
+# own path the P&L account that `order treatment` settles into.
+#
+# Stands up LAZILY off `operatingLocations` on the first order — no
+# manifest entry, no standup hook.
+class: /platform/idea/Business
+data:
+  name: "the infirmary"
+  appointingAuthority:
+    kind: entity
+    path: /world/terminus/city/infirmary/agent/physician
+  positions:
+    - key: physician
+      noun: physician
+      label: keeping the infirmary
+      wageRate: 6
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        # ⚠ This spec carried NO `trigger:` and a spec-level `cadenceMs: 20000`
+        # that the engine never reads, so `_parseTrigger(undefined)` threw and
+        # the spec was skipped with a warning at every wire: nobody in this
+        # infirmary has ever been nursed. `lint:idle-cadence` found it.
+        - { brain: /trade/medicine/behavior/nurses, as: physician, trigger: candidate, while: held }
+    # ⭐ The nurse seat (clinical-medicine D1). A nurse must be competent
+    # in `nursing` to hold it — the hiring gate, in the merged employment
+    # shape (`requires: {discipline, band}`). No `fulfills`: the medical
+    # acts gate on Discipline competence in their controllers, not on
+    # order-fulfillment.
+    - key: nurse
+      noun: nurse
+      label: nursing at the infirmary
+      wageRate: 4
+      requires:
+        discipline: nursing
+        band: competent
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        # ⚠ This spec carried NO `trigger:` and a spec-level `cadenceMs: 20000`
+        # that the engine never reads, so `_parseTrigger(undefined)` threw and
+        # the spec was skipped with a warning at every wire: nobody in this
+        # infirmary has ever been nursed. `lint:idle-cadence` found it.
+        - { brain: /trade/medicine/behavior/nurses, as: nurse, trigger: candidate, while: held }
+    # ⭐ The health officer (water-supply D18): whoever reads a town's water
+    # with the test kit and says which reach is making it ill. Vacant — a
+    # seat the polity fills, and the kit on the ward's shelf is theirs to
+    # carry. Asks chemistry, because the kit's reading bands by it.
+    - key: health-officer
+      noun: officer
+      label: keeping the city's water fit to drink
+      wageRate: 4
+      headcount: 1
+  rosterSlots:
+    - positionKey: physician
+      assignee: /world/terminus/city/infirmary/agent/physician
+      # ⚠ Not around the clock. A clinic that never closes is a vending
+      # machine; one with hours is a reason to think about when you pick
+      # a fight.
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [7, 19] }
+    - positionKey: nurse
+      assignee: /world/terminus/city/infirmary/agent/nurse
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [7, 19] }
+  # ⭐ The blood par MOVED to the blood window's own Business (blood build
+  # D11): the bank is a separate private operator now, and the par belongs
+  # to whoever keeps the window — not to the practice that shares the ward.
+  banksAt: goodkin
+  operatingLocations:
+    - /world/terminus/city/infirmary/ward

@@ -10,8 +10,11 @@
  * the relay's intake and retraction, Helix *Get Moderated Channels* and
  * Helix *Ban User*. What is staged is only Twitch's side of the wire:
  *
- *   - a chatter's line, a delete, a cleared chatter — pushed down the open
- *     EventSub socket as notification frames, the shape Twitch sends;
+ *   - a chatter's line, a delete, a cleared chatter, a support notice (a
+ *     sub, a gift, a raid) or a cheer — pushed down the open EventSub socket
+ *     as notification frames, the shape Twitch sends;
+ *   - a channel's followers — what *Get Channel Followers* answers, to a
+ *     streamer whose staged consent granted the follower read;
  *   - which channels a Twitch user moderates — what the moderated-channels
  *     read answers;
  *   - every ban and timeout the game asked for — recorded, for the drive
@@ -26,7 +29,7 @@
 import { randomBytes } from 'crypto';
 import { TwitchClient, type TwitchSocket, type TwitchTransport } from './TwitchClient';
 import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
-import { TWITCH_SCOPE_READ_CHAT } from '@saxonberg/types';
+import { TWITCH_SCOPE_READ_CHAT, TWITCH_SCOPE_READ_FOLLOWERS } from '@saxonberg/types';
 
 /** The staged reader account (the `user_id` condition on every subscription). */
 const READER_ID = 'e2e:reader';
@@ -52,6 +55,8 @@ export class TwitchStaging {
   #calls: StagedTwitchCall[] = [];
   /** Twitch user id → the channels (by login) Helix says they moderate. */
   #moderated = new Map<string, string[]>();
+  /** Broadcaster id → its followers, newest first, as Helix names them. */
+  #followers = new Map<string, Array<{ user_id: string; user_login: string; user_name: string; followed_at: string }>>();
   #seq = 0;
 
   /** A staged channel's broadcaster id, from its login. */
@@ -110,6 +115,38 @@ export class TwitchStaging {
   /** Say which channels (by login) a Twitch user moderates, from now on. */
   public setModerated(twitchUserId: string, channels: readonly string[]): void {
     this.#moderated.set(twitchUserId, channels.map((c) => c.trim().toLowerCase()));
+  }
+
+  /**
+   * ⭐ New follows of a channel (broadcast W5): each joins the channel's
+   * follower list, newest first, as Helix *Get Channel Followers* answers
+   * it. With `grant`, that Twitch user's profile is given a live token
+   * carrying `moderator:read:followers` — the consent a streamer gives at
+   * Link Twitch, which the harness cannot click.
+   */
+  public async follow(
+    login: string,
+    followers: ReadonlyArray<{ id: string; login: string; name: string }>,
+    grant?: string,
+  ): Promise<{ followers: number }> {
+    const channelId = TwitchStaging.channelId(login);
+    const list = this.#followers.get(channelId) ?? [];
+    for (const f of followers) {
+      if (list.some((x) => x.user_id === f.id)) continue;
+      list.unshift({ user_id: f.id, user_login: f.login, user_name: f.name, followed_at: new Date().toISOString() });
+    }
+    this.#followers.set(channelId, list);
+    if (grant) {
+      const profile = await TwitchProfile.findByTwitchUserId(grant);
+      if (!profile) throw new Error(`TwitchStaging.follow: no Twitch profile ${grant} to grant`);
+      await profile.applyRefreshedToken({
+        accessToken: this.#next('e2e-streamer-token'),
+        refreshToken: 'e2e-streamer-refresh',
+        expiresAt: Date.now() + 365 * 24 * 3600_000,
+        scopes: Array.from(new Set([...profile.scopes, TWITCH_SCOPE_READ_FOLLOWERS])),
+      });
+    }
+    return { followers: list.length };
   }
 
   /** The calls recorded so far, of one kind or all. */
@@ -192,6 +229,11 @@ export class TwitchStaging {
         const messageId = this.#next('e2e-sent');
         this.#calls.push({ kind: 'chat', fields: { ...body, messageId } });
         return json(200, { data: [{ message_id: messageId, is_sent: true }] });
+      }
+      case 'GET /helix/channels/followers': {
+        const broadcasterId = u.searchParams.get('broadcaster_id') ?? '';
+        const list = this.#followers.get(broadcasterId) ?? [];
+        return json(200, { data: list.slice(0, 100), total: list.length, pagination: {} });
       }
       case 'GET /helix/moderation/channels': {
         const userId = u.searchParams.get('user_id') ?? '';

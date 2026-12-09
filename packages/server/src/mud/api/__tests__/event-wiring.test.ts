@@ -16,7 +16,7 @@ import { ConnectionApi } from '../connection';
 import { StuffApi } from '../stuff';
 import { ShadowApi } from '../shadow';
 import { HotReloadApi } from '../hot-reload';
-import EventRegistry from '../../platform/idea/EventRegistry';
+import EventRegistry from '../../platform/idea/registry/EventRegistry';
 import { Stuff } from '../../lib/stuff/Stuff';
 import Interactive from '../../platform/idea/Interactive';
 import { HasInteractiveMixin } from '../../lib/connection/HasInteractive';
@@ -25,7 +25,7 @@ import { Idea } from "../../lib/stuff/Idea";
 async function bootRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

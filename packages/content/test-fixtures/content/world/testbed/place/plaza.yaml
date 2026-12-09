@@ -14,7 +14,7 @@ data:
   exits:
     north:
       destination: /world/testbed/building/place/hall
-      door: /world/testbed/thing/hall-doors
+      door: /world/testbed/thing/door/hall-doors
     west:
       destination: /world/testbed/building/place/bank
     east:
@@ -29,7 +29,7 @@ data:
   props:
     - /world/testbed/thing/job-board
     # ⭐ The cat's straw (organism-sleep W2) — test-only.
-    - /world/testbed/thing/straw
+    - /world/testbed/thing/furniture/straw
   cast:
     - /world/testbed/agent/greeter
     - /world/testbed/agent/cat

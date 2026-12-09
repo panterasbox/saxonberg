@@ -1,0 +1,5 @@
+# Worded on `archive` and `archive log`, and by the box tool: why a
+# drill failed. Named by the failure code its row carries.
+facts: {}
+says: "the copy could not be opened with these shares"
+topic: shell.error

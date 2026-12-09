@@ -82,13 +82,13 @@ describe('Quantity — thermal units', () => {
   describe('marshaller path encoding', () => {
     it('encodes J/(kg·K) as J-per-kg-K', () => {
       expect(QuantityMarshaller.pathFor('J/(kg·K)')).toBe(
-        '/platform/idea/persistence/QuantityMarshaller/J-per-kg-K',
+        '/platform/idea/persistence/QuantityMarshaller/compound/J-per-kg-K',
       );
     });
 
     it('encodes m/s as m-per-s', () => {
       expect(QuantityMarshaller.pathFor('m/s')).toBe(
-        '/platform/idea/persistence/QuantityMarshaller/m-per-s',
+        '/platform/idea/persistence/QuantityMarshaller/compound/m-per-s',
       );
     });
 

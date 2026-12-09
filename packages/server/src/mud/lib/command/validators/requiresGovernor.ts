@@ -6,9 +6,9 @@
  * (the code-trust axis — the wrong axis: minting money is a monetary act,
  * not a code-authoring one).
  *
- * The founder holds the Governor seat by default, so at founding this is
- * no stricter than before; once the seat is handed off, the holder — not
- * an arbitrary wizard — controls the mint, which is the correct axis.
+ * While the Governor's seat is vacant its duties are the Prime
+ * Minister's; once it is filled, the holder — not an arbitrary wizard —
+ * controls the mint, which is the correct axis.
  *
  * The async preload returns `CompactApi.holdsOffice(giver,
  * 'central-bank-governor')`; the dispatcher threads it back to the sync

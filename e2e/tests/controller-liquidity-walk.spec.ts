@@ -19,16 +19,16 @@ import { openWorldAs, openWorldAsFounder, runCommand } from './helpers';
  * `test-results/controller-liquidity-walk/`.
  */
 
-const SQUARE = '/world/terminus/market/square';
-const STORE = '/world/terminus/general-store/shop-floor';
-const SMITHY = '/world/terminus/hearthworks/place/smithy';
-const PUT_IN = '/world/terminus/rejection/put-in/landing';
-const REALTY = '/world/terminus/realty/office';
+const SQUARE = '/world/terminus/city/market/square';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const SMITHY = '/world/terminus/city/hearthworks/place/smithy';
+const PUT_IN = '/world/terminus/hills/rejection/put-in/landing';
+const REALTY = '/world/terminus/city/realty/office';
 const TERMINUS = '/world/terminus';
 const LOUNGE = '/world/lounge';
-const ORANGE = '/trade/farming/thing/orange';
+const ORANGE = '/trade/farming/thing/provision/orange';
 const BAG = '/trade/papermaking/thing/bag';
-const HARVEST_VIEW = '/platform/cmd/inventory/harvest';
+const HARVEST_VIEW = '/platform/cmd/inventory/planting/harvest';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const SHOTS = 'test-results/controller-liquidity-walk';
 
@@ -188,7 +188,7 @@ test.describe('controller liquidity, in a browser', () => {
       expect(res.status(), `the CMS took the view: ${await res.text()}`).toBe(200);
     };
     // Installed BEFORE the player enters: a session reads its views as it enters.
-    await install('/platform/idea/cmd/inventory/HarvestWordedController');
+    await install('/platform/idea/cmd/inventory/planting/harvest/HarvestWordedController');
     const w = await openWorldAs(browser, 'cliq-worded', { startLocation: SQUARE });
     try {
       // The square keeps other runs' pots: the binder may ask which first —
@@ -215,7 +215,7 @@ test.describe('controller liquidity, in a browser', () => {
       expect(said).not.toMatch(GARBLED);
       await w.page.screenshot({ path: `${SHOTS}/01-worded.png`, fullPage: true });
     } finally {
-      await install('/platform/idea/cmd/inventory/HarvestController').catch(() => undefined);
+      await install('/platform/idea/cmd/inventory/planting/harvest/HarvestController').catch(() => undefined);
       await w.close();
       await gov.close();
     }

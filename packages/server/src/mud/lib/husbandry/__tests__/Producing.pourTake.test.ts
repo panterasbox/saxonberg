@@ -27,7 +27,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../../lib/quantity';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { rememberShippedDirt } from '../../cleanliness/__tests__/soil-fixtures';
 import { setFlatTaps } from '../../species/__tests__/flat-body';
 import { standShippedConditions } from '../../vitals/__tests__/conditions';
@@ -95,7 +95,7 @@ describe('the hand on the milk', () => {
     // boot stands with ConditionApi's needs.
     await standShippedConditions();
     installV1QuantityMarshallers();
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     makeStuffAtPath(() => {
       const s = new Species();
       setFlatTaps(s, TAPS);

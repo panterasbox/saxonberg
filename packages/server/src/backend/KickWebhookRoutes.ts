@@ -51,13 +51,16 @@ export class KickWebhookRoutes {
 
     if (result === 'ok') {
       res.status(200).end();
-      if (headers.eventType !== 'chat.message.sent') return;
+      // Every verified type goes to the reader, which knows its own
+      // (the chat line and the support events, broadcast D10).
+      let parsed: unknown;
       try {
-        const parsed: unknown = JSON.parse(rawBody.toString('utf8'));
-        KickRelayReader.get().handleInbound(parsed);
+        parsed = JSON.parse(rawBody.toString('utf8'));
       } catch {
-        // Verified-but-unparseable: drop silently (already acked).
+        // @quiet verified-but-unparseable: dropped (already acked)
+        return;
       }
+      KickRelayReader.get().handleWebhook(headers.eventType, parsed);
       return;
     }
 

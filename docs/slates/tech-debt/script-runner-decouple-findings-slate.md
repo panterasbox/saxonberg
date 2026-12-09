@@ -67,7 +67,7 @@ Deleting `MakeController.ts` left its template row
 (`content/platform/idea/cmd/crafting/MakeController.yaml`) naming a class
 that no longer existed. **All 79 lint gates passed**, and the world would
 not boot: the platform pack failed `requires-kernel` and every pack after
-it failed to reconcile (`Template not found: /platform/idea/GroupRegistry`).
+it failed to reconcile (`Template not found: /platform/idea/registry/GroupRegistry`).
 Verified on purpose afterwards with a scratch row naming a made-up class:
 still 79/79 green. A census-then-ratchet gate (every row's `class:`
 resolves through `classFileOf`) would turn a dead boot into a red line.

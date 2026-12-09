@@ -18,8 +18,8 @@
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import type { NarrativeLogic } from '../platform/idea/api/NarrativeLogic';
-import TropeCatalogue from '../platform/idea/TropeCatalogue';
-import BeatCatalogue from '../platform/idea/BeatCatalogue';
+import TropeCatalogue from '../platform/idea/catalogue/TropeCatalogue';
+import BeatCatalogue from '../platform/idea/catalogue/BeatCatalogue';
 import type { BeatOccurrence, BeatSource } from '../lib/narrative/Beat';
 import type { Document } from '../lib/persistence/Document';
 import { CallSecurity } from '../lib/security/decorators';
@@ -32,8 +32,8 @@ export type { BeatOccurrence, BeatSource, DetectedBeat } from '../lib/narrative/
 
 const LOGIC_PATH = '/platform/idea/api/narrative';
 const LOGIC_CLASS_FILE = fileURLToPath(new URL('../platform/idea/api/NarrativeLogic', import.meta.url));
-const BEAT_CATALOGUE = '/platform/idea/BeatCatalogue';
-const TROPE_CATALOGUE = '/platform/idea/TropeCatalogue';
+const BEAT_CATALOGUE = '/platform/idea/catalogue/BeatCatalogue';
+const TROPE_CATALOGUE = '/platform/idea/catalogue/TropeCatalogue';
 
 /**
  * The logic singleton — imported on first use: the matcher reaches the

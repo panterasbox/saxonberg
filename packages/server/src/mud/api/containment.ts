@@ -45,8 +45,8 @@ import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { ContainmentLogic } from '../platform/idea/api/ContainmentLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
-import PlacementCatalogue from '../platform/idea/PlacementCatalogue';
-import ShapeCatalogue from '../platform/idea/ShapeCatalogue';
+import PlacementCatalogue from '../platform/idea/catalogue/PlacementCatalogue';
+import ShapeCatalogue from '../platform/idea/catalogue/ShapeCatalogue';
 import { Placements } from '../lib/spatial/Placement';
 import { ExecutionContextApi } from './execution-context';
 // `GotoController` is reached lazily via a string module id to avoid a
@@ -190,7 +190,7 @@ export class ContainmentApi {
    * resolved against the host's own.
    */
   public static placements(): PlacementCatalogue {
-    return StuffApi.singletonSync('/platform/idea/PlacementCatalogue', () => new PlacementCatalogue());
+    return StuffApi.singletonSync('/platform/idea/catalogue/PlacementCatalogue', () => new PlacementCatalogue());
   }
 
   /**
@@ -201,7 +201,7 @@ export class ContainmentApi {
    * one resident.
    */
   public static shapes(): ShapeCatalogue {
-    return StuffApi.singletonSync('/platform/idea/ShapeCatalogue', () => new ShapeCatalogue());
+    return StuffApi.singletonSync('/platform/idea/catalogue/ShapeCatalogue', () => new ShapeCatalogue());
   }
 
   /**

@@ -12,7 +12,7 @@ import "../../../test-bootstrap";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
-import MaterialCatalogue from "../idea/MaterialCatalogue";
+import MaterialCatalogue from "../idea/catalogue/MaterialCatalogue";
 import { StuffApi } from "../../api/stuff";
 import { Template } from "../../lib/stuff/Template";
 import Material from "../../lib/material/Material";

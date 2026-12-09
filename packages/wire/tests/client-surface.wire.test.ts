@@ -43,7 +43,7 @@ declareFile({
 
 /** The hall: a shelf of three like things, a screen, three seats. */
 const ROOM = HALL;
-const PINT = '/trade/hospitality/thing/pint';
+const PINT = '/trade/hospitality/thing/serving-vessel/pint';
 // (the pint's maker line is quiet on an unused glass — B3 — so step 6
 // reads ownership, which speaks on any good)
 

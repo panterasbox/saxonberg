@@ -26,14 +26,14 @@ import type { SpeciesDossier } from '@saxonberg/types';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { SpeciesLogic } from '../platform/idea/api/SpeciesLogic';
-import BodyModuleCatalogue from '../platform/idea/BodyModuleCatalogue';
+import BodyModuleCatalogue from '../platform/idea/catalogue/BodyModuleCatalogue';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 import type { NamePools } from '../lib/species/NameBank';
-import NameBankCatalogue from '../platform/idea/NameBankCatalogue';
+import NameBankCatalogue from '../platform/idea/catalogue/NameBankCatalogue';
 
 /** Where the name banks are served. */
-const NAME_BANK_CATALOGUE = '/platform/idea/NameBankCatalogue';
+const NAME_BANK_CATALOGUE = '/platform/idea/catalogue/NameBankCatalogue';
 
 const LOGIC_PATH = '/platform/idea/api/species';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -163,7 +163,7 @@ export class SpeciesApi {
    * `modules` setter ensures the ones it cites; a body reads them resident.
    */
   public static modules(): BodyModuleCatalogue {
-    return StuffApi.singletonSync('/platform/idea/BodyModuleCatalogue', () => new BodyModuleCatalogue());
+    return StuffApi.singletonSync('/platform/idea/catalogue/BodyModuleCatalogue', () => new BodyModuleCatalogue());
   }
 
   /**

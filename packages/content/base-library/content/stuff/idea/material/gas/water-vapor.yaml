@@ -16,7 +16,7 @@ data:
   # ⭐ Strength for the air a room can HOLD: past saturation the steam
   # condenses (`BiomeApi.vent`, found by the drive), so a steamy room's air is
   # a percent of vapor, not a quarter — and saturated air should smell damp.
-  smells: [{ aroma: /base-library/aromas/damp, strength: 120 }]
+  smells: [{ aroma: /base-library/aromas/living/damp, strength: 120 }]
   name: water vapor
   keywords: [steam, vapor, damp]
   appearance: a damp haze

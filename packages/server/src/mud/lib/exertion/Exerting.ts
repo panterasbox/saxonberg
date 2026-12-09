@@ -43,7 +43,7 @@
  * narrated. Nothing here renders a figure.
  *
  * Every rate is a per-read dial (`body.*` / `exertion.*`, shipped in
- * `platform/content/settings/body.yaml`), so `config` turns a season up
+ * `platform/content/settings/body/body.yaml`), so `config` turns a season up
  * inside one session. See docs/subsystems/exertion.md.
  */
 
@@ -197,6 +197,8 @@ export interface BodyState {
   /** Present only when it says something (sleep S6) — and only on a body
    * that carries the `sleep` reserve and sleeps. */
   sleepiness?: Exclude<SleepinessBand, 'none'>;
+  /** How steady the mind is (mind D16) — present only below steady, and only for a person. */
+  mind?: 'unsettled' | 'frayed' | 'ragged';
 }
 
 /**

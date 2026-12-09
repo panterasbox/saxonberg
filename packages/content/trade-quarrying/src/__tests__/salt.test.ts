@@ -38,7 +38,7 @@ function data(absPath: string): Record<string, unknown> {
   return (row(absPath).data ?? row(absPath)) as Record<string, unknown>;
 }
 
-const SALT_MATERIAL = '/stuff/idea/material/food/salt';
+const SALT_MATERIAL = '/stuff/idea/material/mineral/salt';
 
 describe('the brine profile is wired to the water it evaporates', () => {
   const profile = data(
@@ -104,7 +104,7 @@ describe('⭐⭐ all three sources end in the SAME salt', () => {
     // pan salt ends up in the pan. One shape, so `cure` never learns which
     // source its salt came from.
     const column = data(
-      `${fileURLToPath(new URL('../../../rejection/', import.meta.url))}content/world/terminus/rejection/idea/deposit/quarry-hill.yaml`,
+      `${fileURLToPath(new URL('../../../rejection/', import.meta.url))}content/world/terminus/hills/rejection/idea/deposit/quarry-hill.yaml`,
     );
     const bands = (column.stratigraphy ?? []) as Array<Record<string, string>>;
     const halite = bands.find((b) => b.host?.includes('halite'));
@@ -120,7 +120,7 @@ describe('⭐⭐ all three sources end in the SAME salt', () => {
     // Salt moved to the commons because a quarry wins it and the sea makes it.
     // The sack in a kitchen names the commons path now.
     const sack = data(
-      `${fileURLToPath(new URL('../../../trade-cooking/', import.meta.url))}content/trade/cooking/thing/salt-sack.yaml`,
+      `${fileURLToPath(new URL('../../../trade-cooking/', import.meta.url))}content/trade/cooking/thing/package/salt-sack.yaml`,
     );
     expect(sack.interiorMaterial).toBe(SALT_MATERIAL);
   });

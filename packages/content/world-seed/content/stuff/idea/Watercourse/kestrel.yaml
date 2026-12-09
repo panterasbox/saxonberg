@@ -60,7 +60,7 @@ data:
   # its places, so the water drifting down it knows where it is handed in,
   # and which banks it passes within hail of. Nothing is searched for.
   places:
-    - /world/terminus/rejection/put-in/landing
+    - /world/terminus/hills/rejection/put-in/landing
     - /world/kestrel-gorge/head
     - /world/kestrel-gorge/chute
     - /world/kestrel-gorge/cauldron
@@ -68,23 +68,23 @@ data:
     - /world/kestrel-gorge/foot
     - /world/falls-landing/head
     - /world/falls-landing/landing
-    - /world/terminus/woodyard/landing
-    - /world/terminus/valley-road/towpath
-    - /world/terminus/wharfside/bank
-    - /world/terminus/wharfside/water/place/stream
-    - /world/terminus/estuary/lower-towpath
-    - /world/terminus/nesbit-ferry/landing
-    - /world/terminus/estuary/reach
+    - /world/terminus/country/woodyard/landing
+    - /world/terminus/country/valley-road/towpath
+    - /world/terminus/city/wharfside/bank
+    - /world/terminus/city/wharfside/water/place/stream
+    - /world/terminus/coast/estuary/lower-towpath
+    - /world/terminus/coast/nesbit-ferry/landing
+    - /world/terminus/coast/estuary/reach
     # ⭐ The Port of Terminus: the quays inside the bar, between
     # the reach (estuary-1.2) and the mouth (estuary-0.3); the office is sited
     # by the river (no landing) so a hail from the bar reaches it.
-    - /world/terminus/harbor/yard/quay
-    - /world/terminus/harbor/fish-quay
-    - /world/terminus/harbor/office
-    - /world/terminus/harbor/town-quay
-    - /world/terminus/harbor/harbor-stairs
-    - /world/terminus/estuary/estuary-mouth
-    - /world/terminus/estuary/channel
+    - /world/terminus/city/harbor/yard/quay
+    - /world/terminus/city/harbor/fish-quay
+    - /world/terminus/city/harbor/office
+    - /world/terminus/city/harbor/town-quay
+    - /world/terminus/city/harbor/harbor-stairs
+    - /world/terminus/coast/estuary/estuary-mouth
+    - /world/terminus/coast/estuary/channel
   nodes:
     # Rejection's ground. High, cold, and where the ore is — so this is
     # simultaneously the realm's snowpack and its worst pollution risk.
@@ -113,7 +113,7 @@ data:
     # a river carrying ~15 m³/s is ~20–40 m wide by hydraulic geometry, and
     # spread across 90 m its riffles carried a quarter of a metre — no boat
     # bigger than a canoe could use it, and the line says so.
-    - { name: confluence, km: 9, elevation: 30, channelWidthM: 35, catchmentKm2: 160, stocks: [{ species: /stuff/idea/species/eel }, { species: /stuff/idea/species/carp }, { species: /stuff/idea/species/brown-trout }, { species: /stuff/idea/species/grey-mullet }], works: [/world/terminus/wharfside/thing/city-intake, /world/terminus/wharfside/thing/city-outfall] }
+    - { name: confluence, km: 9, elevation: 30, channelWidthM: 35, catchmentKm2: 160, stocks: [{ species: /stuff/idea/species/eel }, { species: /stuff/idea/species/carp }, { species: /stuff/idea/species/brown-trout }, { species: /stuff/idea/species/grey-mullet }], works: [/world/terminus/city/wharfside/thing/city-intake, /world/terminus/city/wharfside/thing/city-outfall] }
     # The sea, and the global minimum: downstream of everything.
     # ⭐ The tideway (the river build's drive): the river holds its width
     # until the last two kilometres, then opens into the estuary. Opened

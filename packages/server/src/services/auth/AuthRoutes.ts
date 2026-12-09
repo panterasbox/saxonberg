@@ -40,12 +40,46 @@ import {
   TWITCH_SCOPE_WRITE_CHAT,
   TWITCH_SCOPE_READ_MODERATED,
   TWITCH_SCOPE_BAN,
+  TWITCH_SCOPE_READ_FOLLOWERS,
 } from '@saxonberg/types';
 
 /**
  * AuthRoutes - Handles authentication routes.
  */
 export class AuthRoutes {
+  /**
+   * ⭐ The incremental Twitch scopes a signed-in account may ask for, at
+   * `/auth/twitch/reauth?scope=` or `/auth/twitch/link?scope=` — every one
+   * requested must be on this list. The chat pair (the relay), the two
+   * moderation scopes (moderation-go-live D10), and the follower read a
+   * streamer grants at Link Twitch (broadcast D10).
+   */
+  private static readonly TWITCH_EXTRA_SCOPES: ReadonlySet<string> = new Set<string>([
+    TWITCH_SCOPE_READ_CHAT,
+    TWITCH_SCOPE_WRITE_CHAT,
+    TWITCH_SCOPE_READ_MODERATED,
+    TWITCH_SCOPE_BAN,
+    TWITCH_SCOPE_READ_FOLLOWERS,
+  ]);
+
+  /** The scopes a request asked for (space-separated), or null when any is off the list. */
+  private static requestedTwitchScopes(req: Request): string[] | null {
+    const requested = String(req.query.scope ?? '').split(/\s+/).filter(Boolean);
+    return requested.every((s) => AuthRoutes.TWITCH_EXTRA_SCOPES.has(s)) ? requested : null;
+  }
+
+  /** The Twitch scopes this user's linked profile already holds ([] when none or unreadable). */
+  private static async grantedTwitchScopes(userId: string): Promise<string[]> {
+    try {
+      const user = await User.findById<User>(userId);
+      if (!user?.twitchProfileId) return [];
+      const profile = await TwitchProfile.findById<TwitchProfile>(user.twitchProfileId);
+      return profile?.scopes ?? [];
+    } catch (err) {
+      console.error('AuthRoutes: Twitch scope preload failed:', err);
+      return [];
+    }
+  }
   /**
    * ⭐ The ONE end of a successful sign-in (stream arrival D2): back to the
    * client with `via=<provider>`, so the client can remember the method
@@ -278,10 +312,28 @@ export class AuthRoutes {
       twitch: TWITCH_IDENTITY_SCOPE,
       kick: KICK_IDENTITY_SCOPE,
     };
-    const initiate = passport.authenticate(strategyName, {
-      scope: scopeFor[provider],
-      session: false,
-    });
+    // ⭐ Twitch's link takes an optional `scope` (broadcast D10): a
+    // streamer's Link Twitch asks for the follower read too. Checked
+    // against the reauth allowlist; additive over what the account's
+    // profile already holds, since Twitch grants exactly the set asked —
+    // and a link by an already-linked user writes the broadened token back
+    // through `handleProviderLink`'s upsert (`already-linked`).
+    const initiate = (req: Request, res: Response, next: (err?: unknown) => void): void => {
+      if (provider !== 'twitch' || req.query.scope === undefined) {
+        passport.authenticate(strategyName, { scope: scopeFor[provider], session: false })(req, res, next);
+        return;
+      }
+      const requested = AuthRoutes.requestedTwitchScopes(req);
+      if (requested === null) {
+        res.redirect(`${process.env.CLIENT_URL}/?link=failure`);
+        return;
+      }
+      const userId = (req.user as { id: string }).id;
+      void AuthRoutes.grantedTwitchScopes(userId).then((granted) => {
+        const scope = Array.from(new Set([...scopeFor.twitch, ...granted, ...requested]));
+        passport.authenticate(strategyName, { scope, session: false })(req, res, next);
+      });
+    };
 
     app.get(
       `/auth/${provider}/link`,
@@ -405,39 +457,21 @@ export class AuthRoutes {
     // holder who is one of the owner's Twitch mods grants them so the game
     // can ask Twitch whether they moderate a channel and enter a timeout or
     // ban under their own name. Several may be asked at once, space-
-    // separated (`?scope=a+b`); every one must be on this list.
-    const allowed = new Set<string>([
-      TWITCH_SCOPE_READ_CHAT,
-      TWITCH_SCOPE_WRITE_CHAT,
-      TWITCH_SCOPE_READ_MODERATED,
-      TWITCH_SCOPE_BAN,
-    ]);
-
+    // separated (`?scope=a+b`); every one must be on the allowlist
+    // (`TWITCH_EXTRA_SCOPES`, which the link route shares).
     app.get(
       '/auth/twitch/reauth',
       AuthMiddleware.requireAuth,
       (req: Request, res: Response, next: (err?: unknown) => void) => {
-        const requested = String(req.query.scope ?? '').split(/\s+/).filter(Boolean);
-        if (requested.length === 0 || !requested.every((s) => allowed.has(s))) {
+        const requested = AuthRoutes.requestedTwitchScopes(req);
+        if (requested === null || requested.length === 0) {
           res.redirect(`${process.env.CLIENT_URL}/?reauth=invalid`);
           return;
         }
         const userId = (req.user as { id: string }).id;
         // Load the already-granted scopes so the re-consent is additive,
         // not a replace (Twitch grants exactly the requested set).
-        void (async () => {
-          let granted: string[] = [];
-          try {
-            const user = await User.findById<User>(userId);
-            if (user?.twitchProfileId) {
-              const profile = await TwitchProfile.findById<TwitchProfile>(
-                user.twitchProfileId
-              );
-              granted = profile?.scopes ?? [];
-            }
-          } catch (err) {
-            console.error('AuthRoutes: reauth scope preload failed:', err);
-          }
+        void AuthRoutes.grantedTwitchScopes(userId).then((granted) => {
           const scope = Array.from(
             new Set([...TWITCH_IDENTITY_SCOPE, ...granted, ...requested])
           );
@@ -445,7 +479,7 @@ export class AuthRoutes {
             scope,
             session: false,
           })(req, res, next);
-        })();
+        });
       }
     );
 

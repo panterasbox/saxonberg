@@ -87,9 +87,9 @@ import BankCounter from '@saxonberg/server/mud/platform/thing/BankCounter';
 import PaymentCard from '@saxonberg/server/mud/platform/thing/PaymentCard';
 import Coin from '@saxonberg/server/mud/platform/thing/Coin';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
-import ChattelRegistry from '@saxonberg/server/mud/platform/idea/ChattelRegistry';
+import ChattelRegistry from '@saxonberg/server/mud/platform/idea/registry/ChattelRegistry';
 import BusinessEntity from '@saxonberg/server/mud/platform/idea/Business';
-import WalletUseController from '@saxonberg/server/mud/platform/idea/cmd/banking/WalletUseController';
+import WalletUseController from '@saxonberg/server/mud/platform/idea/cmd/banking/wallet/WalletUseController';
 import ShelfConsignController from '@saxonberg/server/mud/platform/idea/cmd/retail/ShelfConsignController';
 import BuyController from '@saxonberg/server/mud/platform/idea/cmd/retail/BuyController';
 import SpiritBottle from '../thing/SpiritBottle';
@@ -179,7 +179,8 @@ interface Row {
 
 function rows(dir: string): Row[] {
   const out: Row[] = [];
-  for (const f of readdirSync(join(CONTENT, dir)).sort()) {
+  // Recursive: a row sits in its family's folder (row-folders W4: spirit/, spirit-bottle/, kind/).
+  for (const f of (readdirSync(join(CONTENT, dir), { recursive: true }) as string[]).sort()) {
     if (!f.endsWith('.yaml')) continue;
     const raw = YAML.parse(readFileSync(join(CONTENT, dir, f), 'utf8')) as {
       class: string;
@@ -193,14 +194,14 @@ function rows(dir: string): Row[] {
 
 /**
  * ⭐ The three yards' PREMISES sit in the city since the economic
- * bootstrap (D6) — `/world/terminus/goods-yards/{crowsfoot,hollis,veshko}`
+ * bootstrap (D6) — `/world/terminus/city/goods-yards/{crowsfoot,hollis,veshko}`
  * in the terminus pack: the floor, the Stock, the outfit, the hand (and
  * Volk, which is homed in Veshko's Stock). The trade keeps the mechanism
  * and the unbranded rail. A yard row is read from the terminus pack by
  * file; nothing here imports it.
  */
-const PREMISES = '/world/terminus/goods-yards';
-const TERMINUS = fileURLToPath(new URL('../../../terminus/content/world/terminus/goods-yards/', import.meta.url));
+const PREMISES = '/world/terminus/city/goods-yards';
+const TERMINUS = fileURLToPath(new URL('../../../terminus/content/world/terminus/city/goods-yards/', import.meta.url));
 const YARDS = ['crowsfoot', 'hollis', 'veshko'];
 function yardRows(branch: 'thing' | 'agent' | 'idea'): Row[] {
   const out: Row[] = [];
@@ -224,7 +225,7 @@ const productRows = (): Row[] => [...rows('thing'), ...yardRows('thing')];
 const floorRows = (): Row[] =>
   productRows().filter(
     (r) =>
-      (r.class === `${ROOT}/thing/SpiritBottle` || r.extends === `${ROOT}/thing/spirit-bottle`) &&
+      (r.class === `${ROOT}/thing/SpiritBottle` || r.extends === `${ROOT}/thing/kind/spirit-bottle`) &&
       typeof r.data?.censusKey === 'string' &&
       !String(r.data.censusKey).startsWith('vessel:'),
   );
@@ -337,7 +338,7 @@ describe('trade-distilling — the floor rows', () => {
         (b) => b.brain === '/trade/shopkeeping/behavior/consigns',
       );
       expect(spec, hand.file).toBeDefined();
-      expect(spec!.config.shelf).toBe('/world/terminus/counting-houses/distributor/thing/counter');
+      expect(spec!.config.shelf).toBe('/world/terminus/city/counting-houses/distributor/thing/counter');
       expect(String(spec!.config.stock)).toMatch(new RegExp(`^${PREMISES}/(crowsfoot|hollis|veshko)/thing/stock$`));
       // Every floor row homed in this hand's stock has an ask.
       const asks = spec!.config.ask as Record<string, number>;
@@ -458,7 +459,7 @@ describe('trade-distilling — the outfit consigns as itself, and the house card
       c.setMass(Quantity.of(0.008, 'kg'));
       return c;
     }) as unknown as typeof StuffApi.clone);
-    const reg = makeStuffAtPath(() => new ChattelRegistry(), '/platform/idea/ChattelRegistry');
+    const reg = makeStuffAtPath(() => new ChattelRegistry(), '/platform/idea/registry/ChattelRegistry');
     await reg.onCreate();
     makeStuffAtPath(() => {
       const b = new BankCounter();

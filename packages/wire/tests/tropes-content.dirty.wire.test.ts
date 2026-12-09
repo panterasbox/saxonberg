@@ -41,8 +41,8 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const WARD = '/world/terminus/infirmary/ward';
-const OFFICE = '/world/terminus/terminal/place/office';
+const WARD = '/world/terminus/city/infirmary/ward';
+const OFFICE = '/world/terminus/city/terminal/place/office';
 /**
  * ⚠⚠ Where Tootie actually stands on shift — the Wharfside embankment, not
  * her ticket office. A pre-existing defect this drive found: the city-budget
@@ -51,8 +51,8 @@ const OFFICE = '/world/terminus/terminal/place/office';
  * fixed here (employment's, not this build's); the drive talks to her where
  * she is, because the dialogue is what this step checks.
  */
-const TOOTIE_ON_SHIFT = '/world/terminus/wharfside/bank';
-const HALL = '/world/terminus/terminal/place/hall';
+const TOOTIE_ON_SHIFT = '/world/terminus/city/wharfside/bank';
+const HALL = '/world/terminus/city/terminal/place/hall';
 const BAR = '/world/lounge/place/bar';
 
 const DARK = /pitch dark|too dark|can't see|cannot see a thing/i;

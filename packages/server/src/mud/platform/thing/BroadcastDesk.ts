@@ -1,10 +1,13 @@
 /**
  * BroadcastDesk — a broadcaster's desk (stream arrival D18): standing at it,
- * you have `program` and `rodney`, with no app.
+ * you reach your installed Rodney with no carrier — where you steer when
+ * your phone is dead. ⭐ It only REACHES an installed Rodney (the owner's
+ * G1, broadcast W7): the stream is the app's, so a person without the app
+ * has no `rodney` or `program` here either (`requiresRodney`).
  *
  * ⭐ It affords through `peers` — the `JobBoard` precedent: *at the desk* is
  * *in its place* (and, as for every station in the game, one PASSABLE exit
- * away; a shut door stops it). It grants nothing the Broadcast app does
+ * away; a shut door stops it). It grants nothing the Rodney app does
  * not, and decides nothing about whose program you may run: the program's
  * pen does (`requiresProgram`), wherever you stand.
  *

@@ -381,7 +381,7 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
      * about.
      */
     static commandContributions: CommandContributions = {
-      peers: ['platform/cmd/social/talk.yaml'],
+      peers: ['platform/cmd/social/speech/talk.yaml'],
     };
 
     // ───────── lifecycle ─────────

@@ -49,9 +49,9 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const QUAY = '/world/terminus/wharfside/bank';
-const DECK = '/world/terminus/ostrander/deck';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const QUAY = '/world/terminus/city/wharfside/bank';
+const DECK = '/world/terminus/ships/ostrander/deck';
 
 const squash = (t: string) => plain(t).replace(/\s+/g, ' ').trim();
 const open: Session[] = [];
@@ -160,8 +160,8 @@ suite('stage D — a ship on the river', () => {
     await morning();
     master = await session(MASTER, QUAY);
     // ⭐ Only her master takes the helm. Her company is the City's (its
-    // cap table: /world/terminus/budget), and the City appoints through the
-    // committee over /world/terminus/terminal — so the founder, SEATED on
+    // cap table: /world/terminus/idea/budget), and the City appoints through the
+    // committee over /world/terminus/city/terminal — so the founder, SEATED on
     // that committee (the founder sits on none by default since the
     // wizard-axis build, D18), puts this player in command.
     // ⚠ (soak run cc6de0972) By what the founder KNOWS them as: a stranger
@@ -170,14 +170,14 @@ suite('stage D — a ship on the river', () => {
     const self = String((me[0] as { displayName?: unknown } | undefined)?.displayName ?? '');
     const gov = await Session.open('founder', {
       startLocation: QUAY,
-      committees: ['/world/terminus/terminal'],
+      committees: ['/world/terminus/city/terminal'],
     });
     try {
       await gov.drainProse();
       expectOk(await master.cmd('introduce'));
       const met = squash(await gov.listen(4_000));
       const name = met.match(/introduces themselves as ([^.]+)\./)?.[1]?.trim() ?? self;
-      expectOk(await gov.cmd(`house appoint "${name}" to master at /world/terminus/ostrander/idea/outfit`));
+      expectOk(await gov.cmd(`house appoint "${name}" to master at /world/terminus/ships/ostrander/idea/outfit`));
     } finally {
       gov.close();
     }
@@ -220,7 +220,7 @@ suite('stage D — a ship on the river', () => {
     expect(ashore.status, squash(await ashore.said())).toBe('ok');
     expect(await look(master)).toMatch(/woodyard|rick|cordwood/i);
     // The master has no money; the hand who does buys and carries.
-    const hand = await session(s.handle, '/world/terminus/woodyard/landing');
+    const hand = await session(s.handle, '/world/terminus/country/woodyard/landing');
     expectOk(await hand.cmd('buy "length of cordwood"'));
     const aboard = await hand.cmd('go ostrander');
     expect(aboard.status, squash(await aboard.said())).toBe('ok');
@@ -246,7 +246,7 @@ suite('stage D — a ship on the river', () => {
     expect(steam2, steam2).toMatch(/under way downstream/);
     // ⭐ Her rooms are a copy she stands (zone-instancing D12): stand her up
     // before opening a session in one by its row.
-    await stageShip('/world/terminus/ostrander/structure', {});
+    await stageShip('/world/terminus/ships/ostrander/structure', {});
     const swimmer = await session(uniqueHandle('rds'), DECK);
     const over = await swimmer.cmd('go side');
     expect(over.status, squash(await over.said())).toBe('ok');

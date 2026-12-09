@@ -108,11 +108,11 @@ export const SHELF = "/world/testbed/thing/shelf";
 /** The shop's hearth (laid, unlit). */
 export const HEARTH = "/world/testbed/thing/hearth";
 /** The cellar door: locked, keyway `testbed-cellar`, free from the cellar. */
-export const CELLAR_DOOR = "/world/testbed/thing/cellar-door";
+export const CELLAR_DOOR = "/world/testbed/thing/door/cellar-door";
 /** The yard gate: locked, keyway `testbed-gate`, no key anywhere. */
-export const GATE = "/world/testbed/thing/gate";
+export const GATE = "/world/testbed/thing/door/gate";
 /** The hall's double doors, standing open. */
-export const HALL_DOORS = "/world/testbed/thing/hall-doors";
+export const HALL_DOORS = "/world/testbed/thing/door/hall-doors";
 /** The broadcast desk in the hut (stream arrival C3): `program` and `rodney` with no app. */
 export const BROADCAST_DESK = "/world/testbed/thing/broadcast-desk";
 /** The on-air sign in the hut — lit while somebody in the hut is on the air. */
@@ -120,7 +120,7 @@ export const ON_AIR_SIGN = "/world/testbed/thing/on-air-sign";
 /** The hut's window onto the plaza (passes light and sight, never a body). */
 export const HUT_WINDOW = "/world/testbed/thing/hut-window";
 /** The hall's bed (sleep D17): the shipped bed row, lit, warm, soilable. */
-export const BED = "/world/testbed/thing/bed";
+export const BED = "/world/testbed/thing/furniture/bed";
 /**
  * ⭐ The decomposition twins (decomposition D17) — cloned by the drive,
  * never standing in the world. One sword row and three histories (a peat
@@ -144,7 +144,7 @@ export const HALL_SHELF = "/world/testbed/thing/hall-shelf";
 export const NOTEBOOK = "/platform/thing/book";
 export const ROPE = "/platform/thing/rope";
 /** The hall's chairs (three of them). */
-export const CHAIR = "/world/testbed/thing/chair";
+export const CHAIR = "/world/testbed/thing/furniture/chair";
 /** The hall's staff tablet. */
 export const TABLET = "/world/testbed/thing/tablet";
 /** The hall's bank of lockers — a kept container in a plain room (persistence-model W1). */
@@ -192,15 +192,15 @@ export const SLEEP = {
   horse: "/world/testbed/agent/horse",
   ox: "/world/testbed/agent/ox",
   cart: "/world/testbed/thing/cart",
-  straw: "/world/testbed/thing/straw",
-  strawYard: "/world/testbed/thing/straw-yard",
+  straw: "/world/testbed/thing/furniture/straw",
+  strawYard: "/world/testbed/thing/furniture/straw-yard",
   wolf: "/world/testbed/agent/wolf",
   frog: "/world/testbed/agent/frog",
-  bracken: "/world/testbed/thing/bracken",
+  bracken: "/world/testbed/thing/furniture/bracken",
   keeper: "/world/testbed/agent/sleeper",
   porter: "/world/testbed/agent/porter",
   watchman: "/world/testbed/agent/watchman",
-  cot: "/world/testbed/thing/cot",
+  cot: "/world/testbed/thing/furniture/cot",
 } as const;
 
 // ── staging (W4, plan D3) ──────────────────────────────────────────────────
@@ -233,8 +233,7 @@ const GOVERNOR = "central-bank-governor";
  * `bank open`; opens a fresh `wire-gov` session seated as the central bank's
  * governor (the `offices:` login option MOVES that seat), which runs the
  * recorded `reserve override <units> to <handle> "<why>"`; then `founder`
- * vacates the seat back to the founder default, so no later drive finds it
- * moved. The minted money is retired again by the run's purge. Both sessions
+ * (the Prime Minister) vacates the seat, so no later drive finds it moved. The minted money is retired again by the run's purge. Both sessions
  * are closed; the caller opens its own wherever it needs (a login re-homes an
  * existing character to its `startLocation`).
  *

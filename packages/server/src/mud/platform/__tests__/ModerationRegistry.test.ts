@@ -6,7 +6,7 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import ModerationRegistry from '../idea/ModerationRegistry';
+import ModerationRegistry from '../idea/registry/ModerationRegistry';
 import { ModerationLogic } from '../idea/api/ModerationLogic';
 import { TokenBucket } from '../../lib/moderation/TokenBucket';
 import { ExecutionContextApi } from '../../api/execution-context';

@@ -29,7 +29,7 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const WARD = '/world/terminus/infirmary/ward';
+const WARD = '/world/terminus/city/infirmary/ward';
 const GIFTS = 6;
 const open: Session[] = [];
 

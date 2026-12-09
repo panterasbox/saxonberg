@@ -5,7 +5,7 @@
 #
 # ⚠ A `Vat` only so it can be authored full and pour like the other
 # culture jars; rennet matches no profile, so it idles.
-extends: /stuff/thing/glazed-ware
+extends: /stuff/thing/kind/glazed-ware
 class: /platform/thing/Vat
 data:
   shortDescription: jar of rennet

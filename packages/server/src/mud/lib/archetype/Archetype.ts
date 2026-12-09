@@ -30,7 +30,7 @@
 import type { StoredDocument } from '../document/StoredDocument';
 import type { Stuff } from '../stuff/Stuff';
 import type { Container } from '../spatial/Container';
-import type RecipeCatalogue from '../../platform/idea/RecipeCatalogue';
+import type RecipeCatalogue from '../../platform/idea/catalogue/RecipeCatalogue';
 import type { Postured } from '../slot/Postured';
 import type { BulkAffordance } from '../bulk/Bulkable';
 import type { Quantity } from '../quantity';
@@ -43,7 +43,7 @@ import { ParcelApi } from '../../api/parcel';
 import { GrammarApi } from '../../api/grammar';
 import { Placements } from '../spatial/Placement';
 
-const RECIPES_PATH = '/platform/idea/RecipeCatalogue';
+const RECIPES_PATH = '/platform/idea/catalogue/RecipeCatalogue';
 /**
  * The platform's bare venue row — the DEFAULT
  * {@link ArchetypeData.materializesOnto}, no longer the only thing

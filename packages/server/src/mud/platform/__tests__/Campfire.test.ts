@@ -20,7 +20,7 @@ import { Quantity } from "../../lib/quantity";
 import { MixinApi } from "../../api/mixin";
 import { Mixins } from "../../lib/mixin";
 import { WorldClockApi } from "../../api/worldclock";
-import "../idea/WorldClockRegistry";
+import "../idea/registry/WorldClockRegistry";
 import {
   makeStuff,
   makeStuffAtPath,

@@ -1115,6 +1115,8 @@ called method (per-method, then class-level fallback, then framework
 | `Public` | Anyone, including untrusted modder code. The framework default when no decorator is present. |
 | `SystemRoot` | `caller === null` only — the synthetic root frame planted by `runRoot`. |
 | `SelfOnly` | `caller === target` — only the target can call itself. |
+| `NetworkBoundary` | The boundary code itself: no frame at all, or exactly one ROOT frame whose target is a class the mud loader never stamped (`Backend`, a REST route's own root). A null-target root and anything pushed above a root are refused. Moderation's address checks, the overlay's crawl pass, the log's REST route. |
+| `SystemRootOf(...systems)` | Directly under a null-target root that NAMES one of `systems` as acting (`runRoot(null, …, { acting: { system } })`), nothing above it — the relay readers' intake (`twitch-relay` · `kick-relay` · `youtube-relay`). World code can neither plant a root nor name a system. |
 | `ApiOnly` | Sugar for `FromModule('/api/**', { includeSubclasses: true })`. |
 | `FromTemplate(glob)` | Caller's **clone-instance template path** (`getTemplatePath`) matches `glob` — trust by clone lineage. A caller that isn't a cloned Stuff has no template identity and fails closed. |
 | `FromTemplateMethod(templateGlob, method, opts?)` | ⭐⭐ **Trust by the calling FUNCTION.** The caller's template path matches `templateGlob` **and** it is asking from the method named `method`. `opts.module` adds a code-provenance term as a **disambiguator only**. The basis a privileged operation actually wants: a logic singleton has dozens of methods, and admitting all of them because one needs the reach is the same shape as admitting a whole module. See *The calling function* below. |

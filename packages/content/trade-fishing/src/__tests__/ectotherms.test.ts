@@ -14,7 +14,7 @@ import { Creature } from '@saxonberg/server/mud/lib/creature/Creature';
 import Species from '@saxonberg/server/mud/platform/idea/species/Species';
 import BodyPlan from '@saxonberg/server/mud/platform/idea/species/BodyPlan';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
-import '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';

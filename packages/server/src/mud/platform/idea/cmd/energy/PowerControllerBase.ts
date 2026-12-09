@@ -29,7 +29,7 @@ import { MixinApi } from '../../../../api/mixin';
 import { StuffApi } from '../../../../api/stuff';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import type { MeterKeeper, MeterWhere } from '../../../../lib/supply/MeterKeeper';
-import ReadingCatalogue, { READING_CATALOGUE_PATH } from '../../ReadingCatalogue';
+import ReadingCatalogue, { READING_CATALOGUE_PATH } from '../../catalogue/ReadingCatalogue';
 
 /** Where `power` answers: what you hold. */
 const TOPIC = 'self.holding';

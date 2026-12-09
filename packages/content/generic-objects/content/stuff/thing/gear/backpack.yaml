@@ -2,7 +2,7 @@
 # axis: a load stowed in a worn pack couples at the worn floor (no held
 # surcharge) and leaves the hands free, versus carrying it loose.
 # transmissionFactor omitted ⇒ 1.0 (a plain pack transmits full weight).
-extends: /stuff/thing/pack
+extends: /stuff/thing/kind/pack
 data:
   shortDescription: canvas backpack
   keywords: [backpack, canvas]

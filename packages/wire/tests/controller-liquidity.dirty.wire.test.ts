@@ -173,7 +173,7 @@ afterAll(() => {
 
 const TERMINUS = '/world/terminus';
 const LOUNGE = '/world/lounge';
-const SQUARE = '/world/terminus/market/square';
+const SQUARE = '/world/terminus/city/market/square';
 
 const open: Session[] = [];
 
@@ -340,33 +340,33 @@ const typed =
   };
 
 const P = {
-  fuelYard: '/world/terminus/rejection/place/fuel-yard',
-  smelter: '/world/terminus/rejection/place/smelter',
+  fuelYard: '/world/terminus/hills/rejection/place/fuel-yard',
+  smelter: '/world/terminus/hills/rejection/place/smelter',
   bar: '/world/lounge/place/bar',
-  cookhouse: '/world/terminus/hearthworks/place/cookhouse',
-  smithy: '/world/terminus/hearthworks/place/smithy',
-  millHouse: '/world/terminus/hearts-delight/place/mill-house',
-  sawmill: '/world/terminus/hearts-delight/place/sawmill',
-  hangingWood: '/world/terminus/rejection/hanging-wood/ride',
-  glasshouse: '/world/terminus/rejection/hanging-wood/glasshouse',
-  ward: '/world/terminus/infirmary/ward',
-  assayShed: '/world/terminus/rejection/place/assay-shed',
-  drift: '/world/terminus/rejection/ferrow/timbered-drift',
-  face: '/world/terminus/rejection/ferrow/face',
-  claims: '/world/terminus/rejection/place/claims-office',
+  cookhouse: '/world/terminus/city/hearthworks/place/cookhouse',
+  smithy: '/world/terminus/city/hearthworks/place/smithy',
+  millHouse: '/world/terminus/country/hearts-delight/place/mill-house',
+  sawmill: '/world/terminus/country/hearts-delight/place/sawmill',
+  hangingWood: '/world/terminus/hills/rejection/hanging-wood/ride',
+  glasshouse: '/world/terminus/hills/rejection/hanging-wood/glasshouse',
+  ward: '/world/terminus/city/infirmary/ward',
+  assayShed: '/world/terminus/hills/rejection/place/assay-shed',
+  drift: '/world/terminus/hills/rejection/ferrow/timbered-drift',
+  face: '/world/terminus/hills/rejection/ferrow/face',
+  claims: '/world/terminus/hills/rejection/place/claims-office',
   homeField: '/world/terminus/eternal/campus-field/place/home-field',
-  saltSpring: '/world/terminus/rejection/place/salt-spring',
-  upperBench: '/world/terminus/hearts-delight/bench-field/place/upper-bench',
-  cheeseRoom: '/world/terminus/hearts-delight/creamery/place/cheese-room',
-  quay: '/world/terminus/wharfside/bank',
-  goodsYard: '/world/terminus/goods-yards/yard',
-  estuaryMouth: '/world/terminus/estuary/estuary-mouth',
-  harborOffice: '/world/terminus/harbor/office',
-  registry: '/world/terminus/registry/office',
-  towpath: '/world/terminus/valley-road/towpath',
-  gazette: '/world/terminus/gazette/office',
-  dyehouse: '/world/terminus/wharfside/dyehouse/place/floor',
-  tannery: '/world/terminus/wharfside/tannery/place/yard',
+  saltSpring: '/world/terminus/hills/rejection/place/salt-spring',
+  upperBench: '/world/terminus/country/hearts-delight/bench-field/place/upper-bench',
+  cheeseRoom: '/world/terminus/country/hearts-delight/creamery/place/cheese-room',
+  quay: '/world/terminus/city/wharfside/bank',
+  goodsYard: '/world/terminus/city/goods-yards/yard',
+  estuaryMouth: '/world/terminus/coast/estuary/estuary-mouth',
+  harborOffice: '/world/terminus/city/harbor/office',
+  registry: '/world/terminus/city/registry/office',
+  towpath: '/world/terminus/country/valley-road/towpath',
+  gazette: '/world/terminus/city/gazette/office',
+  dyehouse: '/world/terminus/city/wharfside/dyehouse/place/floor',
+  tannery: '/world/terminus/city/wharfside/tannery/place/yard',
 };
 
 const ACTS: Act[] = [
@@ -376,8 +376,8 @@ const ACTS: Act[] = [
     key: 'smelt',
     at: P.smelter,
     hand: [
-      ['ore1', '/world/terminus/rejection/thing/copper-ore', { grade: 0.24 }],
-      ['ore2', '/world/terminus/rejection/thing/copper-ore', { grade: 0.24 }],
+      ['ore1', '/world/terminus/hills/rejection/thing/copper-ore', { grade: 0.24 }],
+      ['ore2', '/world/terminus/hills/rejection/thing/copper-ore', { grade: 0.24 }],
       ['coal', '/trade/fuel/thing/charcoal'],
     ],
     stage: typed((id) => `put #${id.ore1} in furnace`, (id) => `put #${id.ore2} in furnace`, (id) => `put #${id.coal} in furnace`),
@@ -399,7 +399,7 @@ const ACTS: Act[] = [
     at: SQUARE,
     hand: [
       ['hook', '/trade/forestry/thing/billhook'],
-      ['blank', '/trade/carpentry/thing/riven-blank'],
+      ['blank', '/trade/carpentry/thing/timber/riven-blank'],
     ],
     cmd: (id) => `carve peg from #${id.blank} --with #${id.hook}`,
   },
@@ -437,7 +437,7 @@ const ACTS: Act[] = [
   {
     key: 'assay',
     at: P.assayShed,
-    hand: [['ore', '/world/terminus/rejection/thing/copper-ore', { grade: 0.24 }]],
+    hand: [['ore', '/world/terminus/hills/rejection/thing/copper-ore', { grade: 0.24 }]],
     cmd: (id) => `assay #${id.ore} at the bench`,
   },
   { key: 'hew', at: P.drift, cmd: () => 'hew west' },
@@ -465,7 +465,7 @@ const ACTS: Act[] = [
   // the shape it is compared against (ok, no notes, nothing moved) is too.
   { key: 'survey', at: P.drift, cmd: () => 'analyze rooms' },
   { key: 'sweep', at: P.cookhouse, hand: [['broom', '/stuff/thing/gear/broom']], cmd: (id) => `sweep with #${id.broom}` },
-  { key: 'label', at: SQUARE, hand: [['crate', '/trade/farming/thing/crate']], cmd: (id) => `label #${id.crate} trial` },
+  { key: 'label', at: SQUARE, hand: [['crate', '/trade/farming/thing/crate/crate']], cmd: (id) => `label #${id.crate} trial` },
   { key: 'dose', at: P.ward, cmd: () => 'dose me with vial' },
   { key: 'cool', at: P.ward, cmd: () => 'cool' },
   { key: 'warm', at: P.ward, cmd: () => 'warm by brazier' },
@@ -492,7 +492,7 @@ const ACTS: Act[] = [
     key: 'put',
     at: SQUARE,
     hand: [
-      ['crate', '/trade/farming/thing/crate', undefined, true],
+      ['crate', '/trade/farming/thing/crate/crate', undefined, true],
       ['rag', '/stuff/thing/rag'],
     ],
     cmd: (id) => `put #${id.rag} in #${id.crate}`,
@@ -503,7 +503,7 @@ const ACTS: Act[] = [
     key: 'tie',
     at: SQUARE,
     hand: [
-      ['crate', '/trade/farming/thing/crate', undefined, true],
+      ['crate', '/trade/farming/thing/crate/crate', undefined, true],
       ['rope', '/trade/cordage/thing/rope'],
     ],
     cmd: (id) => `tie #${id.rope} to #${id.crate} with bowline`,
@@ -548,11 +548,11 @@ const ACTS: Act[] = [
   { key: 'berth', at: P.harborOffice, cmd: () => 'berth kittiwake at town-quay' },
   { key: 'course', at: P.estuaryMouth, cmd: () => 'course roads' },
   { key: 'journey', at: P.quay, cmd: () => 'journey to the market square' },
-  { key: 'teleport.free', at: SQUARE, cmd: () => 'teleport /world/terminus/market/bakery' },
+  { key: 'teleport.free', at: SQUARE, cmd: () => 'teleport /world/terminus/city/market/bakery' },
   { key: 'assess.self', at: SQUARE, cmd: () => 'assess' },
   { key: 'assess.ward', at: P.ward, cmd: () => 'assess me' },
   { key: 'ring', at: SQUARE, cmd: () => 'ring "curfew bell"' },
-  { key: 'name', at: SQUARE, hand: [['jug', '/trade/ceramics/thing/jug']], cmd: (id) => `name #${id.jug} Mother` },
+  { key: 'name', at: SQUARE, hand: [['jug', '/trade/ceramics/thing/clay-vessel/jug']], cmd: (id) => `name #${id.jug} Mother` },
   { key: 'chronicle', at: SQUARE, cmd: () => 'chronicle' },
   /* ── the shell's file verbs (the tree is not a Stuff; state is the answer) ── */
   { key: 'cat', at: SQUARE, cmd: () => 'cat /stuff/thing/rag' },
@@ -709,30 +709,30 @@ async function fund(handle: string, amount: number): Promise<void> {
   }
 }
 
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const STORE = '/world/terminus/general-store/shop-floor';
-const PUT_IN = '/world/terminus/rejection/put-in/landing';
-const REALTY = '/world/terminus/realty/office';
-const PILOT_BANK = '/world/terminus/wharfside/bank';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const PUT_IN = '/world/terminus/hills/rejection/put-in/landing';
+const REALTY = '/world/terminus/city/realty/office';
+const PILOT_BANK = '/world/terminus/city/wharfside/bank';
 
 /* ───────────── steps 1–2: a replaced controller (the CMS method of !527 step 16) ───────────── */
 
 suite('1–2. a wizard re-points a view: the same world in other words, and a controller that asks', () => {
   afterAll(parkAll);
   const VIEWS: Record<string, string> = {
-    harvest: '/platform/cmd/inventory/harvest',
+    harvest: '/platform/cmd/inventory/planting/harvest',
     order: '/platform/cmd/retail/order',
     smelt: '/trade/smelting/cmd/smelting/smelt',
     butcher: '/trade/cooking/cmd/crafting/butcher',
   };
   const SHIPPED: Record<string, string> = {
-    harvest: '/platform/idea/cmd/inventory/HarvestController',
+    harvest: '/platform/idea/cmd/inventory/planting/harvest/HarvestController',
     order: '/platform/idea/cmd/retail/OrderController',
     smelt: '/trade/smelting/idea/cmd/smelting/SmeltController',
     butcher: '/trade/cooking/idea/cmd/crafting/ButcherController',
   };
   const WORDED: Record<string, string> = {
-    harvest: '/platform/idea/cmd/inventory/HarvestWordedController',
+    harvest: '/platform/idea/cmd/inventory/planting/harvest/HarvestWordedController',
     order: '/platform/idea/cmd/retail/OrderWordedController',
     smelt: '/trade/smelting/idea/cmd/smelting/SmeltWordedController',
     butcher: '/trade/cooking/idea/cmd/crafting/ButcherWordedController',
@@ -811,7 +811,7 @@ suite('1–2. a wizard re-points a view: the same world in other words, and a co
     const namedShape = shape(named);
     await park(shipped);
 
-    await install(VIEWS.harvest!, '/platform/idea/cmd/inventory/HarvestAskingController');
+    await install(VIEWS.harvest!, '/platform/idea/cmd/inventory/planting/harvest/HarvestAskingController');
     try {
       const asker = await stager(uniqueHandle('cliq-reap-b'), P.upperBench);
       let asked: unknown = null;
@@ -923,7 +923,7 @@ suite('4–9. the player-facing forms', () => {
   it('4. `eat orange` finds it in the open bag you carry; a shut chest says so; `me:I:` finds it anywhere', async () => {
     const s = await stager(uniqueHandle('cliq-eat'), SQUARE);
     const bag = await hand(s, '/trade/papermaking/thing/bag');
-    const orange = await hand(s, '/trade/farming/thing/orange');
+    const orange = await hand(s, '/trade/farming/thing/provision/orange');
     expect((await s.cmd(`put #${orange} in #${bag}`)).status).toBe('ok');
     // (`--top` retired with the reach rungs — size and carrying W3: reach
     // is one rule, and the open bag you carry is in it.)
@@ -931,9 +931,9 @@ suite('4–9. the player-facing forms', () => {
     expect(look.status, notesOf(look)).toBe('ok');
     const ate = await act(s, 'eat orange');
     expect(ate.status, `in the open bag: ${notesOf(ate)}`).toBe('ok');
-    const chest = await hand(s, '/world/terminus/hesper/thing/sea-chest', undefined);
+    const chest = await hand(s, '/world/terminus/ships/hesper/thing/sea-chest', undefined);
     expect((await s.cmd(`drop #${chest}`)).status).toBe('ok');
-    const second = await hand(s, '/trade/farming/thing/orange');
+    const second = await hand(s, '/trade/farming/thing/provision/orange');
     expect((await s.cmd(`put #${second} in #${chest}`)).status).toBe('ok');
     expect((await s.cmd(`close #${chest}`)).status).toBe('ok');
     const shut = await s.cmd('eat orange');
@@ -1049,10 +1049,10 @@ suite('10–12. the defects, driven', () => {
 
   it('10c. a teleport in an extent you hold arrives', async () => {
     const s = await stager(uniqueHandle('cliq-hop'), SQUARE);
-    const r = await act(s, 'teleport /world/terminus/market/bakery');
+    const r = await act(s, 'teleport /world/terminus/city/market/bakery');
     await finish(s, r);
     const at = await ev<string>(s, `self.getContainer().getTemplatePath()`);
-    expect(at, notesOf(r)).toBe('/world/terminus/market/bakery');
+    expect(at, notesOf(r)).toBe('/world/terminus/city/market/bakery');
   }, 300_000);
 
   it('11a. a refused land purchase leaves the buyer\'s money untouched', async () => {
@@ -1164,7 +1164,7 @@ suite.skipIf(!isOwnedTestWorld())('14. a restart mid-act', () => {
     await s.drainProse();
     await nourish(s);
     for (let i = 0; i < 2; i++) {
-      const id = await hand(s, '/world/terminus/rejection/thing/copper-ore', { grade: 0.24 });
+      const id = await hand(s, '/world/terminus/hills/rejection/thing/copper-ore', { grade: 0.24 });
       expect((await s.cmd(`put #${id} in furnace`)).status).toBe('ok');
     }
     for (let i = 0; i < 3; i++) {

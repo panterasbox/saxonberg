@@ -111,7 +111,7 @@ readers:
 
 ## The works
 
-`/world/terminus/goods-yards/rubber-works` — six rooms, each saying what
+`/world/terminus/city/goods-yards/rubber-works` — six rooms, each saying what
 it is made of (brick and slate; the stove house glass all round; the roof
 terrace `none`/`none`), and a `Structure` that says only what stands on
 what (the loft on the works floor, the tower on the store, the terrace on

@@ -16,7 +16,7 @@ import Species from '@saxonberg/server/mud/platform/idea/species/Species';
 import Livestock from '../agent/Livestock';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 
 afterEach(() => {
   StuffApi.clearAll();

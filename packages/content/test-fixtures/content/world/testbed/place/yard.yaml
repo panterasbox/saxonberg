@@ -16,7 +16,7 @@ data:
       destination: /world/testbed/place/approach
     north:
       destination: /world/testbed/building/place/shop
-      door: /world/testbed/thing/gate
+      door: /world/testbed/thing/door/gate
     east:
       destination: /world/testbed/place/shaft-head
     # ⭐ The annex's bare field (cast-in-winter step 9) — test-only.
@@ -24,7 +24,7 @@ data:
       destination: /world/testbed/place/bare-field
   # ⭐ The yard's animals and their bedding (organism-sleep W2) — test-only.
   props:
-    - /world/testbed/thing/straw-yard
+    - /world/testbed/thing/furniture/straw-yard
     - /world/testbed/thing/cart
   cast:
     - /world/testbed/agent/horse

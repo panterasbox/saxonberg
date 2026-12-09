@@ -7,7 +7,7 @@
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { DocumentNotResidentError } from "../../lib/errors";
-import DisciplineCatalogue from "../idea/DisciplineCatalogue";
+import DisciplineCatalogue from "../idea/catalogue/DisciplineCatalogue";
 import Discipline from "../idea/Discipline";
 import { StuffApi } from "../../api/stuff";
 import { ShadowApi } from "../../api/shadow";

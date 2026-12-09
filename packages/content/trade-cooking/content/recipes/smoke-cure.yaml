@@ -18,7 +18,7 @@ inputSlots:
   count: 1
 toolCapabilities: []
 outputApplication: tangible
-outputTemplate: /trade/cooking/thing/treated-cut
+outputTemplate: /trade/cooking/thing/provision/treated-cut
 requiresHeatK: 320
 # ⚠ The whole of smoking is heat low enough to dry and not cook. Over
 # this you have roasted the cut instead of curing it, and it will not

@@ -25,7 +25,7 @@ import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { chargeHot } from '@saxonberg/server/mud/lib/fire/__tests__/burner-fuel';
 import type { Burner } from '@saxonberg/server/mud/lib/fire/Burner';
 import type { CompetenceBandName } from '@saxonberg/server/mud/lib/advancement/CompetenceBand';
-import '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import {
   makeStuff,
   makeStuffAtPath,

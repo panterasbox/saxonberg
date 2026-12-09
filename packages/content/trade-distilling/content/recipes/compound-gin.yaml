@@ -16,5 +16,5 @@ inputSlots:
   count: 1
 toolCapabilities: [still]
 outputApplication: bulk
-outputTemplate: /trade/distilling/thing/empty-spirit-bottle
-outputMaterial: /trade/distilling/idea/material/gin
+outputTemplate: /trade/distilling/thing/spirit-bottle/empty-spirit-bottle
+outputMaterial: /trade/distilling/idea/material/spirit/gin

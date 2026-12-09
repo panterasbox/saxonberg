@@ -1131,8 +1131,8 @@ cold-storage build made it the mirror: a pool at/below its melting point
 `BulkPayload.latentRemovedJ`, and only solidifies once the bank reaches
 `mass × latentHeatOfFusion` — real ice-tray time (a 4 L pan at 255 K is a
 few game-hours). The frozen pool clones the **material's cast template**
-(`Material.getCastTemplate()`: authored, else `/stuff/thing/metal-casting`
-for a `metal`-tagged material, else `/stuff/thing/Casting`; water authors
+(`Material.getCastTemplate()`: authored, else `/stuff/thing/casting/metal-casting`
+for a `metal`-tagged material, else `/stuff/thing/casting/Casting`; water authors
 `ice-lump`, an `IceBlock` that pools in a store — see
 [glass.md](./glass.md) for composition vs temper), mass stamped always,
 material/prose only when the clone authored none.
@@ -1219,7 +1219,7 @@ first: a **mould** keeps what set in it, in its own shape, inside it
 kept IN the vessel when it is a container (the temper pit's ice, which then
 thaws back into it — the ceramics finalize) and dropped beside it when it is
 not (a jug). Water's fallback is now
-`/stuff/thing/ice-lump` (*a lump of ice*); the ice pan is a mould and gives
+`/stuff/thing/casting/ice-lump` (*a lump of ice*); the ice pan is a mould and gives
 the squared `ice-block`. See [mould.md](./mould.md).
 
 ⭐ **A molten pool sets because it has cooled** — the same post-drift

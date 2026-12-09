@@ -7,8 +7,8 @@
 # for.
 extends: /stuff/idea/material/kind/bast-fiber
 data:
-  smells: [{ aroma: /base-library/aromas/green/straw, strength: 20 }]
-  burning: [{ aroma: /base-library/aromas/smoke/paper-smoke, strength: 300 }]
+  smells: [{ aroma: /base-library/aromas/living/green/straw, strength: 20 }]
+  burning: [{ aroma: /base-library/aromas/works/smoke/paper-smoke, strength: 300 }]
   name: hemp
   keywords: [hemp]
   appearance: coarse grey-gold hemp
@@ -24,5 +24,5 @@ data:
   tags: ["textile", "fibre", "organic", "plant", "cellulose", "once-living"]
   heatOfCombustion: 16
   combustionImparts:
-    - type: /base-library/aromas/smoke
+    - type: /base-library/aromas/works/smoke
       amount: 40

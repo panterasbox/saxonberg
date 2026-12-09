@@ -212,7 +212,7 @@ describe("arm R — the row census", () => {
   });
 
   it("recognizes a thing path by its branch segment", () => {
-    expect(isThingPath("/trade/cooking/thing/cut-breast")).toBe(true);
+    expect(isThingPath("/trade/cooking/thing/cut/cut-breast")).toBe(true);
     expect(isThingPath("/stuff/idea/material/honey")).toBe(false);
     expect(isThingPath("thing/not-a-path")).toBe(false);
   });

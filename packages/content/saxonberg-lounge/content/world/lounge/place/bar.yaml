@@ -182,9 +182,9 @@ data:
     # other, and a mug will not go in a trouser pocket — so the first wall
     # is met after the player has watched hands and pockets work. Named
     # (`as:`), not repeated, for `lint:census` clause (e).
-    - { template: /trade/hospitality/thing/mug, as: mug-1, on: /trade/hospitality/thing/back-bar }
-    - { template: /trade/hospitality/thing/mug, as: mug-2, on: /trade/hospitality/thing/back-bar }
-    - { template: /trade/hospitality/thing/mug, as: mug-3, on: /trade/hospitality/thing/back-bar }
+    - { template: /trade/hospitality/thing/serving-vessel/mug, as: mug-1, on: /trade/hospitality/thing/back-bar }
+    - { template: /trade/hospitality/thing/serving-vessel/mug, as: mug-2, on: /trade/hospitality/thing/back-bar }
+    - { template: /trade/hospitality/thing/serving-vessel/mug, as: mug-3, on: /trade/hospitality/thing/back-bar }
   cast:
     - /world/lounge/agent/mara
     - /world/lounge/agent/remy

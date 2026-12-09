@@ -380,7 +380,7 @@ describe('the manifest', () => {
 });
 
 describe('the requires phase on an EMPTY store (the first boot ever; every boot after a drop)', () => {
-  it('the pack that ships /platform/idea/GroupRegistry + /platform/idea/ParcelRegistry writes them BEFORE its first ensureGroup, and the planner normalizes them', async () => {
+  it('the pack that ships /platform/idea/registry/GroupRegistry + /platform/idea/registry/ParcelRegistry writes them BEFORE its first ensureGroup, and the planner normalizes them', async () => {
     const seen: string[][] = [];
     const original = GroupApi.ensureGroup.bind(GroupApi);
     vi.spyOn(GroupApi, 'ensureGroup').mockImplementation(async (name, owner) => {
@@ -390,8 +390,8 @@ describe('the requires phase on an EMPTY store (the first boot ever; every boot 
     const root = writePack(
       'platform',
       [
-        { rel: 'platform/idea/GroupRegistry.yaml', class: '/platform/idea/GroupRegistry', data: {} },
-        { rel: 'platform/idea/ParcelRegistry.yaml', class: '/platform/idea/ParcelRegistry', data: {} },
+        { rel: 'platform/idea/registry/GroupRegistry.yaml', class: '/platform/idea/registry/GroupRegistry', data: {} },
+        { rel: 'platform/idea/registry/ParcelRegistry.yaml', class: '/platform/idea/registry/ParcelRegistry', data: {} },
         ROW('platform/idea/x.yaml'),
       ],
       { manifest: { requires: { groups: [{ name: 'g', purpose: 'p', owner: { office: 'prime-minister' } }], title: [{ extent: '/platform' }] } } },
@@ -400,14 +400,14 @@ describe('the requires phase on an EMPTY store (the first boot ever; every boot 
     expect(r!.failure).toBeNull();
     // Every ensureGroup call (the maintainers group, then `g`) saw both registry rows already in the store.
     expect(seen.length).toBeGreaterThan(0);
-    for (const rows of seen) expect(rows).toEqual(expect.arrayContaining(['/platform/idea/GroupRegistry', '/platform/idea/ParcelRegistry']));
+    for (const rows of seen) expect(rows).toEqual(expect.arrayContaining(['/platform/idea/registry/GroupRegistry', '/platform/idea/registry/ParcelRegistry']));
     // Pre-written, stamped, identical to the file: normalized (a baseline), not inserted twice.
     expect(r!.inserted).toEqual(['/platform/idea/x']);
     expect(r!.normalized).toBe(2);
-    expect(recordOf('platform')!.rows['/platform/idea/GroupRegistry']).toBeDefined();
+    expect(recordOf('platform')!.rows['/platform/idea/registry/GroupRegistry']).toBeDefined();
     // Stamped by the pack, once.
-    expect(contentRows().filter((c) => c.path === '/platform/idea/GroupRegistry')).toHaveLength(1);
-    expect(contentRows().find((c) => c.path === '/platform/idea/GroupRegistry')!.sourcePack).toBe('platform');
+    expect(contentRows().filter((c) => c.path === '/platform/idea/registry/GroupRegistry')).toHaveLength(1);
+    expect(contentRows().find((c) => c.path === '/platform/idea/registry/GroupRegistry')!.sourcePack).toBe('platform');
   });
 
   it('a pack that does NOT ship the registries writes nothing for them', async () => {

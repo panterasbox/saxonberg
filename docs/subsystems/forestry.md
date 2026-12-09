@@ -389,7 +389,7 @@ the fire driver's. Cordwood is firewood — a `Fuel` of hazel (what
 `harvest` takes off a stool, carrying the cycle's grade; it was a `Crop`
 until thing-rows W5, and before that a `Provision`, which hung a freshness
 clock on a stick) — and so is brash and a log: every one extends the
-commons `/stuff/thing/firewood` kind and burns. Timber is a `Thing` of the
+commons `/stuff/thing/kind/firewood` kind and burns. Timber is a `Thing` of the
 bole's wood. The `timber-set` recipe
 (`category: wood, minGrade: poor`) matches any of them through the
 material's `wood` tag. It is a `carve` recipe by shape (one wood slot,
@@ -539,7 +539,7 @@ when they write a farm where the wood used to be, not a verb.
 | `…/content/stuff/idea/species/plantae/…` | the eight trees |
 | `…/content/stuff/idea/biome/outdoor/woodland.yaml` | the woodland biome (at the commons path; the base library's biome directory is a pinned demonstrative set) |
 | `packages/content/base-library/content/stuff/idea/material/wood/*` | the eight woods |
-| `packages/content/rejection/content/world/terminus/rejection/hanging-wood{.yaml,/}` | the venue: zone, treeline, ride, oak-clearing, hazel-cant, `thing/panel-{north,west}` |
+| `packages/content/rejection/content/world/terminus/hills/rejection/hanging-wood{.yaml,/}` | the venue: zone, treeline, ride, oak-clearing, hazel-cant, `thing/panel-{north,west}` |
 | `packages/server/src/mud/lib/husbandry/Growing.ts` | `harvestTool`, `discipline` |
 | `packages/server/src/mud/platform/thing/Plant.ts` | `standardMaterialPath` |
 | `packages/server/src/mud/lib/craft/Tool.ts` | `epoch` |

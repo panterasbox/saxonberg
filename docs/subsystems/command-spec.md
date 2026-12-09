@@ -113,7 +113,7 @@ Discovery: a locality's `cmd/*.yaml` are installed as `command-view`
 documents at `/world/<…>/cmd/<verb>` like any other view, and
 `commandContributions` on the owning class references the view by its
 `world/`-prefixed key (e.g.
-`'world/terminus/university-avenue/cmd/blow.yaml'`). Nothing else
+`'world/terminus/city/university-avenue/cmd/blow.yaml'`). Nothing else
 changes — the same YAML schema, controller skeleton, validators, and
 template contract apply.
 
@@ -126,7 +126,7 @@ domain-local. The exemplars are **`blow`** (the Whistle), **`tally`**
 (the CrossingLog), and **`wind`**/**`adjust`** (the mechanical Watch) in
 the University Avenue crossing bundle — each inseparable from its one
 object, so spec, controller, and seed all live under
-`world/terminus/university-avenue/` (`cmd/` + `idea/cmd/`) beside
+`world/terminus/city/university-avenue/` (`cmd/` + `idea/cmd/`) beside
 `Whistle.ts`, `CrossingLog.ts`, and `Watch.ts`.
 
 **Who affords a verb is a separate question from where its spec
@@ -413,6 +413,14 @@ and must begin with the view's verb (`lint:one-word` (c)): `query`'s view mints
 `i` and `inventory` → `query --ledger me:i` (size-and-carrying W10h — there is
 no inventory verb; the player's words are appended, so `i --weight` works).
 See [shell-alias.md](./shell-alias.md).
+
+### Verb folders and sub-areas (row-folders, 2026-12)
+
+A verb with three or more controllers keeps them, their base and their tests in a folder named for the verb
+(`stream/rodney/`, `banking/house/`). A category whose views or controllers would exceed 25 splits into
+sub-area folders, the same names on the view side and the controller side (`social/speech|people|gathering`,
+`inventory/wearing|planting|cordage`), with a verb folder inside its sub-area. `category:` is unchanged — it
+names the category, and `help` still lists by it; the folder only organizes.
 
 ### `category:` (D24)
 
@@ -1670,16 +1678,18 @@ a verb-level validator would gate them all.
 
 ```yaml
 subcommands:
-  assign:                       # founder-only
+  post:                         # publishers only
     validators:
-      - /lib/command/validators/requiresFoundingAuthority
+      - /lib/command/validators/requiresPublisher
     args: [ ... ]
   list:                         # public — no validators
     description: "..."
 ```
 
-`office assign`/`vacate` is the first consumer (founder-gated
-mutation under a verb whose bare roster is public). A failing
+`press post`/`edit`/`retract` are the consumers today (a publisher-gated
+act under a verb whose bare reading is public). `office assign`/`vacate`
+was the first, until the archive build moved who-may-seat into the
+Compact and deleted `requiresFoundingAuthority`. A failing
 subcommand validator emits a `validator-failed` note labelled
 `subcommand:<name>` and the controller is never cloned.
 
@@ -1771,7 +1781,7 @@ category: author
 description: "Manage your player character settings"
 subcommands:                 # ⭐ one controller per subcommand (D9; controller-liquidity W7a)
   name:
-    controller: /platform/idea/cmd/author/PlayerNameController
+    controller: /platform/idea/cmd/author/player/PlayerNameController
     description: "Set your character name"
     args:
       - name: name
@@ -1781,14 +1791,14 @@ subcommands:                 # ⭐ one controller per subcommand (D9; controller
         type: string
         required: false
   pronouns:
-    controller: /platform/idea/cmd/author/PlayerPronounsController
+    controller: /platform/idea/cmd/author/player/PlayerPronounsController
     description: "Set your pronouns"
     args:
       - name: pronouns
         type: string
         required: true
   show:
-    controller: /platform/idea/cmd/author/PlayerShowController
+    controller: /platform/idea/cmd/author/player/PlayerShowController
     description: "Show your current player settings"
 ```
 

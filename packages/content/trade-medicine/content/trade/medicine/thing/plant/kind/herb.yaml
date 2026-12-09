@@ -1,0 +1,8 @@
+# ⭐ The physic HERB kind — a plant grown for its medicine (row-folders W8,
+# D9). ABSTRACT: every member row extends it and nothing stands it up.
+abstract: true
+class: /platform/thing/Plant
+data:
+  _materialPath: /stuff/idea/material/tissue/plant-tissue
+  lifecycleState: alive
+  discipline: medicine

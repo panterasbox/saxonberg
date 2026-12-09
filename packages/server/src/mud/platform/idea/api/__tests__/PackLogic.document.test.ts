@@ -399,7 +399,7 @@ describe('the recipe document kind', () => {
     name: 'Gin Martini',
     keywords: ['martini'],
     inputSlots: [{ slot: 'base', category: 'gin', minGrade: 'fair', measureL: 0.06 }],
-    outputTemplate: '/trade/hospitality/thing/coupe',
+    outputTemplate: '/trade/hospitality/thing/serving-vessel/coupe',
   };
 
   it('installs at /generic-objects/recipes/<word> with its word and output on the card, and updates on a file change', async () => {
@@ -411,7 +411,7 @@ describe('the recipe document kind', () => {
       path: '/generic-objects/recipes/martini',
       data: { name: 'Gin Martini' },
       // The leaf and the title both answer (the recipe kind is keyworded + titled).
-      keys: { word: ['martini', 'gin martini'], output: '/trade/hospitality/thing/coupe' },
+      keys: { word: ['martini', 'gin martini'], output: '/trade/hospitality/thing/serving-vessel/coupe' },
     });
     writeDocumentFile(packRoot, 'recipes', 'martini', { ...MARTINI, name: 'Dry Martini' });
     const s = await PackApi.sync('g', packRoot);
@@ -500,6 +500,34 @@ describe('the command-view document kind', () => {
     expect(r!.failure).toBeNull();
     expect(r!.inserted).toEqual(['/world/x/y/cmd/z']);
     expect(rowsOfKind('command-view')[0]!.path).toBe('/world/x/y/cmd/z');
+    expect(contentRowsCount()).toBe(0);
+  });
+});
+
+/* ───────────── the pen kind (archive W4) ───────────── */
+
+describe('the pen document kind', () => {
+  it('content/ops/archive/share-archivist.yaml lands at /ops/archive/share-archivist, a pen and never a template', async () => {
+    const packRoot = writePack('platform', [], { root: '/platform' });
+    const PEN = { what: "The Archivist's half of the archive key.", unlocks: 'opening any copy', kept: 'by the holder' };
+    writeDocumentFile(packRoot, 'ops/archive', 'share-archivist', PEN);
+    const [r] = await PackApi.install([packRoot]);
+    expect(r!.failure).toBeNull();
+    expect(r!.inserted).toEqual(['/ops/archive/share-archivist']);
+    expect(rowsOfKind('pen')[0]).toMatchObject({ path: '/ops/archive/share-archivist', kind: 'pen', data: PEN });
+    expect(contentRowsCount()).toBe(0);
+  });
+});
+
+describe('the office document kind', () => {
+  it('content/compact/offices/x.yaml lands at /compact/offices/x, an office and never a template', async () => {
+    const packRoot = writePack('platform', [], { root: '/platform' });
+    const OFFICE = { name: 'Clerk of the Courts', branch: 'executive', origin: 'constituted', appointedBy: 'prime-minister', createdBy: 'constitution/V.5' };
+    writeDocumentFile(packRoot, 'compact/offices', 'clerk-of-the-courts', OFFICE);
+    const [r] = await PackApi.install([packRoot]);
+    expect(r!.failure).toBeNull();
+    expect(r!.inserted).toEqual(['/compact/offices/clerk-of-the-courts']);
+    expect(rowsOfKind('office')[0]).toMatchObject({ path: '/compact/offices/clerk-of-the-courts', kind: 'office', data: OFFICE });
     expect(contentRowsCount()).toBe(0);
   });
 });

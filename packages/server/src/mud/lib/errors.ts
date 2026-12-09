@@ -99,7 +99,7 @@ export class DocumentNotResidentError extends Error {
 /**
  * ⭐ A pack reason's code: its row's full path (`/trade/forestry/reasons/
  * wrong-tool`). A bare word is the platform's (`locked` →
- * `/platform/reasons/locked`), the `shape:` rule. A protocol whose host may
+ * `/platform/reasons/boundary/locked`), the `shape:` rule. A protocol whose host may
  * be a pack's adds `ActRefusal<ReasonPath, RefusalFacts>` as an open arm.
  */
 export type ReasonPath = `/${string}`;

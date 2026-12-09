@@ -220,7 +220,7 @@ their concrete type locally rather than threading a generic through
 Single `domain` collection, path-namespaced:
 
 - `/platform/… + /stuff/[<sub>/]<ClassName>` — singleton class templates
-  (`/platform/idea/EventRegistry`, `/platform/idea/hooks/DomainHook`).
+  (`/platform/idea/registry/EventRegistry`, `/platform/idea/hooks/DomainHook`).
 - `/platform/… + /stuff/[<sub>/]<ClassName>/<id>` — multi-instance class templates
   (e.g. `/platform/agent/Avatar/<playerId>`).
 - `/world/...` — content (rooms, doors, props, NPCs).

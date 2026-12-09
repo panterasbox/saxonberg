@@ -5,7 +5,7 @@
  * A class's `static commandContributions` lists command VIEWS by their
  * content-relative key (`platform/cmd/perception/look.yaml`,
  * `trade/mining/cmd/mining/assay.yaml`,
- * `world/terminus/university-avenue/cmd/tally.yaml`). The dispatcher looks
+ * `world/terminus/city/university-avenue/cmd/tally.yaml`). The dispatcher looks
  * each key up in the installed command views; a key with no view behind it
  * is dropped without a word, so the thing simply stops answering to the
  * verb — green in a unit test that reads the declaration, dead in play.

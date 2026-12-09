@@ -33,7 +33,7 @@ import {
   type RiveRefusal,
   type RiveRequest,
 } from '@saxonberg/server/mud/lib/craft/Rivable';
-import RecipeCatalogue from '@saxonberg/server/mud/platform/idea/RecipeCatalogue';
+import RecipeCatalogue from '@saxonberg/server/mud/platform/idea/catalogue/RecipeCatalogue';
 import { CraftingApi } from '@saxonberg/server/mud/api/crafting';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
@@ -41,7 +41,7 @@ import { RIVE_FLOOR } from './Bole';
 
 /** The capability a froe offers, and a riving recipe asks for. */
 const RIVING = 'riving';
-const RECIPE_CATALOGUE = '/platform/idea/RecipeCatalogue';
+const RECIPE_CATALOGUE = '/platform/idea/catalogue/RecipeCatalogue';
 
 export default class Billet extends RivableMixin(Timber) {
   static commandContributions: CommandContributions = {

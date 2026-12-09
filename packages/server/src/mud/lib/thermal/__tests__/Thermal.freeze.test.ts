@@ -171,9 +171,9 @@ describe('the honest freeze', () => {
  */
 async function runningClock() {
   const { WorldClockApi } = await import('../../../api/worldclock');
-  const { default: WorldClockRegistry } = await import('../../../platform/idea/WorldClockRegistry');
-  if (!StuffApi.findByTemplatePath('/platform/idea/WorldClockRegistry')) {
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+  const { default: WorldClockRegistry } = await import('../../../platform/idea/registry/WorldClockRegistry');
+  if (!StuffApi.findByTemplatePath('/platform/idea/registry/WorldClockRegistry')) {
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   }
   WorldClockApi._resetForTesting();
   WorldClockApi.setScale(1000);
@@ -187,7 +187,7 @@ describe('⭐⭐ the ambient freeze — a pool freezes because it is COLD (the c
 
   it('a jug of water left in freezing air plateaus, banks its latent heat, then empties into ice', async () => {
     const { WorldClockApi } = await import('../../../api/worldclock');
-    await import('../../../platform/idea/WorldClockRegistry');
+    await import('../../../platform/idea/registry/WorldClockRegistry');
     let now = 0;
     WorldClockApi._resetForTesting();
     WorldClockApi._setNowProviderForTesting(() => now);
@@ -213,7 +213,7 @@ describe('⭐⭐ the ambient freeze — a pool freezes because it is COLD (the c
       expect(jug.getBulkPayload('interior')?.latentRemovedJ ?? 0).toBeCloseTo(banked, 6);
 
       // Read through the day, and the bank reaches m·L: the pool is gone. The cast
-      // (/stuff/thing/ice-block) mints into the jug's container, which the
+      // (/stuff/thing/casting/ice-block) mints into the jug's container, which the
       // drive proves; here the slot emptying is the claim.
       for (let h = 2; h <= 24 && jug.getBulkAmount('interior').rawValue() > 0; h++) {
         now = 100 + h * 3600;
@@ -273,12 +273,12 @@ describe('⭐⭐ the ambient freeze — a pool freezes because it is COLD (the c
     // camp, under load). Here the clock ticks on EVERY read.
     const { WorldClockApi } = await import('../../../api/worldclock');
     const { default: WorldClockRegistry } = await import(
-      '../../../platform/idea/WorldClockRegistry'
+      '../../../platform/idea/registry/WorldClockRegistry'
     );
     // ⚠ `beforeEach` cleared the registry, and with no registry thermal is
     // IDLE — the first draft of this test passed without the fix.
-    if (!StuffApi.findByTemplatePath('/platform/idea/WorldClockRegistry')) {
-      makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    if (!StuffApi.findByTemplatePath('/platform/idea/registry/WorldClockRegistry')) {
+      makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     }
     let now = 100;
     WorldClockApi._resetForTesting();

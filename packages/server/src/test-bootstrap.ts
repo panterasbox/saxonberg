@@ -59,6 +59,8 @@ import { ContainmentApi } from "./mud/api/containment";
 import { MessageApi } from "./mud/api/message";
 import { DocumentApi } from "./mud/api/document";
 import { DocumentKind } from "./mud/lib/document/DocumentKind";
+import OfficeCatalogue from "./mud/platform/idea/catalogue/OfficeCatalogue";
+import { StuffApi } from "./mud/api/stuff";
 
 let installed = false;
 
@@ -90,28 +92,28 @@ export const KERNEL_CONTENT_ROWS: ReadonlyArray<{
   // first reach (`StuffApi.ready`) — a harness's fake store answers the
   // clone and the warm reads its (empty) rows.
   {
-    path: "/platform/idea/CorpoCatalogue",
-    class: "/platform/idea/CorpoCatalogue",
+    path: "/platform/idea/catalogue/CorpoCatalogue",
+    class: "/platform/idea/catalogue/CorpoCatalogue",
     data: {},
   },
   {
-    path: "/platform/idea/GovernmentCatalogue",
-    class: "/platform/idea/GovernmentCatalogue",
+    path: "/platform/idea/catalogue/GovernmentCatalogue",
+    class: "/platform/idea/catalogue/GovernmentCatalogue",
     data: {},
   },
   {
-    path: "/platform/idea/SpellCatalogue",
-    class: "/platform/idea/SpellCatalogue",
+    path: "/platform/idea/catalogue/SpellCatalogue",
+    class: "/platform/idea/catalogue/SpellCatalogue",
     data: {},
   },
   {
-    path: "/platform/idea/DisciplineCatalogue",
-    class: "/platform/idea/DisciplineCatalogue",
+    path: "/platform/idea/catalogue/DisciplineCatalogue",
+    class: "/platform/idea/catalogue/DisciplineCatalogue",
     data: {},
   },
   {
-    path: "/platform/idea/RecipeCatalogue",
-    class: "/platform/idea/RecipeCatalogue",
+    path: "/platform/idea/catalogue/RecipeCatalogue",
+    class: "/platform/idea/catalogue/RecipeCatalogue",
     data: {},
   },
   {
@@ -192,7 +194,7 @@ export function ensureFrameworkWiring(): boolean {
 function installAddressIndexStandIn(): void {
   // Late-bound, as the production loader is: importing the Apis at this
   // module's top would reorder every suite's module evaluation.
-  const REGISTRY = "/platform/idea/AddressRegistry";
+  const REGISTRY = "/platform/idea/registry/AddressRegistry";
   void import("./mud/api/security").then(({ SecurityApi }) =>
     import("./mud/api/stuff").then(({ StuffApi }) => {
       // ⚠ The REAL clone, captured before any suite spies on it: a suite
@@ -249,11 +251,14 @@ function rememberKernelDocuments(): void {
     if (!existsSync(dir)) continue;
     const pm = YAML.parse(readFileSync(join(packs, pack, "pack.yaml"), "utf8")) as { root?: string; id: string };
     const root = pm.root ?? `/${pm.id}`;
-    for (const f of readdirSync(dir)) {
+    // Recursive: a subsystem folder groups the declarations; the kind's
+    // name is its file's leaf (row-folders D2).
+    for (const f of readdirSync(dir, { recursive: true }) as string[]) {
       if (!f.endsWith(".yaml")) continue;
-      const name = f.slice(0, -".yaml".length);
+      const rel = f.split("\\").join("/").slice(0, -".yaml".length);
+      const name = rel.slice(rel.lastIndexOf("/") + 1);
       DocumentApi.kinds().remember(
-        `${root}/kinds/${name}`,
+        `${root}/kinds/${rel}`,
         new DocumentKind(name, (YAML.parse(readFileSync(join(dir, f), "utf8")) ?? {}) as Record<string, unknown>),
       );
     }
@@ -268,9 +273,9 @@ function rememberKernelDocuments(): void {
   ): void => {
     const at = join(root, dir);
     if (!existsSync(at)) return;
-    for (const f of readdirSync(at)) {
+    for (const f of readdirSync(at, { recursive: true }) as string[]) {
       if (!f.endsWith(".yaml")) continue;
-      const path = `/platform/${dir}/${f.slice(0, -".yaml".length)}`;
+      const path = `/platform/${dir}/${f.split("\\").join("/").slice(0, -".yaml".length)}`;
       keep(
         path,
         (YAML.parse(readFileSync(join(at, f), "utf8")) ?? {}) as Record<
@@ -328,6 +333,18 @@ function rememberKernelDocuments(): void {
         ContainmentApi.shapes().parse(data, path),
       ),
   );
+  // ⭐ The offices, as a world's installer leaves them (archive D50: offices
+  // are rows that cite law) — the platform pack's own rows, so a suite can
+  // never drift from content.
+  const officeDir = join(root, "compact", "offices");
+  if (existsSync(officeDir)) {
+    const offices = StuffApi.singletonSync("/platform/idea/catalogue/OfficeCatalogue", () => new OfficeCatalogue());
+    for (const f of readdirSync(officeDir).filter((n) => n.endsWith(".yaml"))) {
+      const path = `/compact/offices/${f.slice(0, -".yaml".length)}`;
+      const data = (YAML.parse(readFileSync(join(officeDir, f), "utf8")) ?? {}) as Record<string, unknown>;
+      offices.remember(path, offices.parse(data, path));
+    }
+  }
   // The topic vocabulary, as the first scene's warm would leave it — so a
   // suite's scenes deliver synchronously, as every scene after a world's
   // first does.

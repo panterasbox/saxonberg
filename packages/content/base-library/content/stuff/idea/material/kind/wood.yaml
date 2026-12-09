@@ -6,9 +6,9 @@
 abstract: true
 class: /platform/idea/material/Wood
 data:
-  burning: [{ aroma: /base-library/aromas/smoke/wood-smoke, strength: 300 }]
+  burning: [{ aroma: /base-library/aromas/works/smoke/wood-smoke, strength: 300 }]
   electricalConductivity: 1.0e-4
-  smells: [{ aroma: /base-library/aromas/wood, strength: 1 }]
+  smells: [{ aroma: /base-library/aromas/living/wood, strength: 1 }]
   specificHeat: 2000
   tags: ["wood", "mixture", "organic", "flammable", "once-living"]
   heatOfCombustion: 16

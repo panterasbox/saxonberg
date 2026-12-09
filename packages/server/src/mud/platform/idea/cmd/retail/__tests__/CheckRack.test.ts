@@ -20,7 +20,7 @@ import Ticket from "../../../../thing/Ticket";
 import Weapon from "../../../../thing/equipment/Weapon";
 import Shield from "../../../../thing/equipment/Shield";
 import { Construction } from "../../../../../lib/material/Construction";
-import ChattelRegistry from "../../../ChattelRegistry";
+import ChattelRegistry from "../../../registry/ChattelRegistry";
 import { ChattelApi } from "../../../../../api/chattel";
 import { ContainmentApi } from "../../../../../api/containment";
 import { ExecutionContextApi } from "../../../../../api/execution-context";
@@ -130,7 +130,7 @@ describe("CheckRack — custody-not-title over the consignment substrate", () =>
     );
     const reg = makeStuffAtPath(
       () => new ChattelRegistry(),
-      "/platform/idea/ChattelRegistry",
+      "/platform/idea/registry/ChattelRegistry",
     );
     await reg.onCreate();
   });

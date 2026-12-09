@@ -10,13 +10,13 @@ data:
   longDescription: An overhead rack of glassware, stems hooked in rows, catching the light.
   mass: 15
   props:
-    - { template: /trade/hospitality/thing/coupe, count: 12 }
-    - { template: /trade/hospitality/thing/rocks, count: 8 }
-    - { template: /trade/hospitality/thing/highball, count: 12 }
-    - { template: /trade/hospitality/thing/collins, count: 4 }
-    - { template: /trade/hospitality/thing/pint, count: 6 }
-    - { template: /trade/hospitality/thing/wine, count: 6 }
-    - { template: /trade/hospitality/thing/flute, count: 4 }
-    - { template: /trade/hospitality/thing/mug, count: 4 }
-    - { template: /trade/hospitality/thing/copper-mug, count: 4 }
-    - { template: /trade/hospitality/thing/juice-bottle, count: 4 }
+    - { template: /trade/hospitality/thing/serving-vessel/coupe, count: 12 }
+    - { template: /trade/hospitality/thing/serving-vessel/rocks, count: 8 }
+    - { template: /trade/hospitality/thing/serving-vessel/highball, count: 12 }
+    - { template: /trade/hospitality/thing/serving-vessel/collins, count: 4 }
+    - { template: /trade/hospitality/thing/serving-vessel/pint, count: 6 }
+    - { template: /trade/hospitality/thing/serving-vessel/wine, count: 6 }
+    - { template: /trade/hospitality/thing/serving-vessel/flute, count: 4 }
+    - { template: /trade/hospitality/thing/serving-vessel/mug, count: 4 }
+    - { template: /trade/hospitality/thing/serving-vessel/copper-mug, count: 4 }
+    - { template: /trade/hospitality/thing/serving-vessel/juice-bottle, count: 4 }

@@ -10,8 +10,8 @@
 # charge of sulfur cures rubber and does not catch.
 class: /platform/idea/material/NonMetal
 data:
-  smells: [{ aroma: /base-library/aromas/sulfur, strength: 300 }]
-  burning: [{ aroma: /base-library/aromas/sulfur, strength: 20000 }]
+  smells: [{ aroma: /base-library/aromas/works/sulfur, strength: 300 }]
+  burning: [{ aroma: /base-library/aromas/works/sulfur, strength: 20000 }]
   name: sulfur
   keywords: [sulfur, sulphur, brimstone]
   appearance: bright yellow crystalline sulfur

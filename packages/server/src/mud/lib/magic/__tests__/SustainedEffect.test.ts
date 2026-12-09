@@ -16,7 +16,7 @@ import { LightSourceMixin } from "../../perception/LightSource";
 import { StuffApi } from "../../../api/stuff";
 import { ContainmentApi } from "../../../api/containment";
 import { WorldClockApi } from "../../../api/worldclock";
-import "../../../platform/idea/WorldClockRegistry";
+import "../../../platform/idea/registry/WorldClockRegistry";
 import Condition from "../../../platform/idea/Condition";
 import {
   makeStuff,

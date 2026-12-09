@@ -2,7 +2,7 @@
 # (cleanliness D10, D26): boil it and it felts and shrinks, and never
 # stretches back. A competent laundress washes it lukewarm; a bath
 # attendant who boils everything ruins it, and the house pays.
-extends: /stuff/thing/top
+extends: /stuff/thing/clothes/kind/top
 data:
   shortDescription: wool jumper
   keywords: [jumper, "wool jumper", sweater, wool, knit]

@@ -19,10 +19,10 @@
 import "@saxonberg/server/test-bootstrap";
 import { withSaveMany } from '@saxonberg/server/mud/lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import PlantController from '@saxonberg/server/mud/platform/idea/cmd/inventory/PlantController';
+import PlantController from '@saxonberg/server/mud/platform/idea/cmd/inventory/planting/PlantController';
 import WaterController from '@saxonberg/server/mud/platform/idea/cmd/bulk/WaterController';
 import FeedController from '@saxonberg/server/mud/platform/idea/cmd/bulk/FeedController';
-import HarvestController from '@saxonberg/server/mud/platform/idea/cmd/inventory/HarvestController';
+import HarvestController from '@saxonberg/server/mud/platform/idea/cmd/inventory/planting/harvest/HarvestController';
 import WateringCan from '@saxonberg/server/mud/platform/thing/WateringCan';
 import Receptacle from '@saxonberg/server/mud/platform/thing/Receptacle';
 import Crop from '@saxonberg/server/mud/platform/thing/Crop';
@@ -34,8 +34,8 @@ import PlantPot from '@saxonberg/server/mud/platform/thing/PlantPot';
 import Seed from '@saxonberg/server/mud/platform/thing/Seed';
 import Plant from '@saxonberg/server/mud/platform/thing/Plant';
 import PersistentLocation from '@saxonberg/server/mud/platform/place/PersistentLocation';
-import ParcelRegistry from '@saxonberg/server/mud/platform/idea/ParcelRegistry';
-import GroupRegistry from '@saxonberg/server/mud/platform/idea/GroupRegistry';
+import ParcelRegistry from '@saxonberg/server/mud/platform/idea/registry/ParcelRegistry';
+import GroupRegistry from '@saxonberg/server/mud/platform/idea/registry/GroupRegistry';
 import { Reserve } from '@saxonberg/server/mud/lib/reserve/Reserved';
 import {
   PLANT_SLOT,
@@ -75,7 +75,7 @@ import {
   installV1QuantityTagTables,
 } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { buildAllModalities } from '@saxonberg/server/mud/lib/perception/modalities/__tests__/test-helpers';
-import '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 
 class TestGiver extends SensorMixin(
@@ -86,10 +86,10 @@ class TestGiver extends SensorMixin(
 }
 class LitRoom extends AmbientLitMixin(Place) {}
 
-const SUBURB = '/world/terminus/hinkley-hills';
-const YARD = '/world/terminus/hinkley-hills/yard';
-const REGISTRY = '/world/terminus/registry';
-const OFFICE = '/world/terminus/registry/office';
+const SUBURB = '/world/terminus/hills/hinkley-hills';
+const YARD = '/world/terminus/hills/hinkley-hills/yard';
+const REGISTRY = '/world/terminus/city/registry';
+const OFFICE = '/world/terminus/city/registry/office';
 
 let seq = 0;
 let plantSeq = 0;
@@ -169,17 +169,17 @@ function seedParcel(extent: string, landUse: string | null): void {
  * the trie is re-warmed from each test's freshly-seeded store instead.
  */
 async function bootParcels(): Promise<void> {
-  if (!StuffApi.findByTemplatePath('/platform/idea/GroupRegistry')) {
+  if (!StuffApi.findByTemplatePath('/platform/idea/registry/GroupRegistry')) {
     const groups = makeStuffAtPath(
       () => new GroupRegistry(),
-      '/platform/idea/GroupRegistry',
+      '/platform/idea/registry/GroupRegistry',
     );
     await groups.onCreate();
   }
-  if (!StuffApi.findByTemplatePath('/platform/idea/ParcelRegistry')) {
+  if (!StuffApi.findByTemplatePath('/platform/idea/registry/ParcelRegistry')) {
     const parcels = makeStuffAtPath(
       () => new ParcelRegistry(),
-      '/platform/idea/ParcelRegistry',
+      '/platform/idea/registry/ParcelRegistry',
     );
     await parcels.onCreate();
   }
@@ -544,7 +544,7 @@ describe('Hinkley Hills — the land-use gate', () => {
     seedParcel(`${SUBURB}/lot-9`, 'civic'); // a lot zoned against the grain
     await ParcelApi.rebuildCoverageIndex();
 
-    const shared = fresh('/world/terminus/hinkley-hills/yard');
+    const shared = fresh('/world/terminus/hills/hinkley-hills/yard');
     const ok = makeStuffAtPath(() => new PersistentLocation(), shared);
     ok.setAmbientFlux(600);
     ok.setPersistenceKey(`${SUBURB}/lot-1`);

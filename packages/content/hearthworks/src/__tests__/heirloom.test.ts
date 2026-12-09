@@ -20,7 +20,7 @@ const rowAt = (path: string): Row => {
 };
 
 describe('the heirloom over the hearth', () => {
-  const heirloom = load('hearthworks/content/world/terminus/hearthworks/thing/heirloom.yaml');
+  const heirloom = load('hearthworks/content/world/terminus/city/hearthworks/thing/heirloom.yaml');
   const sword = load('generic-objects/content/stuff/thing/arms/sword.yaml');
 
   it('⭐⭐ the name is the BLADE\'s — and nowhere else', () => {
@@ -39,7 +39,7 @@ describe('the heirloom over the hearth', () => {
   });
 
   it('is propped in the smithy', () => {
-    const smithy = load('hearthworks/content/world/terminus/hearthworks/place/smithy.yaml');
+    const smithy = load('hearthworks/content/world/terminus/city/hearthworks/place/smithy.yaml');
     expect(JSON.stringify(smithy.data.props)).toMatch(/hearthworks\/thing\/heirloom/);
   });
 });

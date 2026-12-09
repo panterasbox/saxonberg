@@ -20,7 +20,7 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const RIDE = '/world/terminus/rejection/hanging-wood/ride';
+const RIDE = '/world/terminus/hills/rejection/hanging-wood/ride';
 const BILLHOOK = '/trade/forestry/thing/billhook';
 const AXE = '/trade/forestry/thing/felling-axe';
 

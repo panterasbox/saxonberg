@@ -168,7 +168,7 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
       // NOT Vocal — you can introduce yourself by sign, gesture, or any
       // modality the audience perceives, not only speech. `react` rides
       // Soul too: a reaction dispatches an emote, so it requires Soul.
-      self: ['platform/cmd/social/emote.yaml', 'platform/cmd/social/introduce.yaml', 'platform/cmd/social/react.yaml'],
+      self: ['platform/cmd/social/speech/emote.yaml', 'platform/cmd/social/people/introduce.yaml', 'platform/cmd/social/speech/react.yaml'],
       peers: [],
       environment: [],
     };
@@ -359,6 +359,12 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
         noteEmoteReactable(actor);
       }
       scene.send();
+      // ⭐ Every mind in the place notes it — the speaker too — whoever spoke:
+      // a player, a Cast member, an Extra with no meter of its own (mind review 11).
+      const place = MixinApi.isContainable(actor) ? actor.getContainer() : null;
+      if (place && MixinApi.isContainer(place)) {
+        for (const mind of place.getContents()) if (MixinApi.isEquanimity(mind)) mind.noteUtterance(actor);
+      }
 
       if (target && !inRoom && bodies.target) {
         // The sender's half of "a tuner at both ends". Skip, not refuse:

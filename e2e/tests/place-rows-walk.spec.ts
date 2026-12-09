@@ -20,7 +20,7 @@ import { openWorldAsFounder, runCommand } from './helpers';
  * the wire drive's; the walk asserts `analyze light` answers for the place.
  */
 
-const BOILING = '/world/terminus/goods-yards/sugar-house/place/ground/boiling-floor';
+const BOILING = '/world/terminus/city/goods-yards/sugar-house/place/ground/boiling-floor';
 
 async function transcript(page: Page): Promise<string> {
   return page.getByTestId('terminal').innerText();

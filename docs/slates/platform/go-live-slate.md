@@ -28,9 +28,9 @@ all."* The reality of launch: **no viewers to start**, so the stream's value is 
 
 | # | topic | priority (the owner) | owns it / designed in | state |
 |---|---|---|---|---|
-| 1 | **Clips and VODs** — marking clippable moments live, the cut list, audience help later | ⭐ critical — *"this is actually really important"* | here; [shows/README](../../shows/README.md) chapter command | to design |
-| 2 | **Ticker content** — fresh, varied, never the same lines on repeat; arbitrary lines; presets | ⭐ critical — *"any and all ticker content"* | here; broadcast-ready-slate | to design |
-| 3 | **Alerts** — platform + game events, sounds, the interrupt; Streamlabs assets | for go-live | here; broadcast-ready-slate § Alerts | to design |
+| 1 | **Clips and VODs** — marking clippable moments live, the cut list, audience help later | ⭐ critical — *"this is actually really important"* | here; [shows/README](../../shows/README.md) chapter command | built — the broadcast, MR !791 ([livestream.md](../../subsystems/livestream.md)); viewer marks + hotspots (§ 1.5–6) left |
+| 2 | **Ticker content** — fresh, varied, never the same lines on repeat; arbitrary lines; presets | ⭐ critical — *"any and all ticker content"* | here; broadcast-ready-slate | built — MR !791; more sources (§ 2.3) left |
+| 3 | **Alerts** — platform + game events, sounds, the interrupt; Streamlabs assets | for go-live | here; broadcast-ready-slate § Alerts | built — MR !791 (sounds synthesized; real CC0 recordings to audition) |
 | 4 | **Moderation go-live + automod** — the four tools, and an automod system that includes the slur filter | for go-live | moderation-slate § 19, § 25 | ✅ shipped MR !755 |
 | 5 | **Hiring mods** — review applications, follow-up, hire, onboard, fire | for go-live | moderation-slate § 25c–g | ✅ SHIPPED (MR !766) — ads, applications, the Moderators' Guild, the constable and show-moderator seats → [employment.md](../../subsystems/employment.md) |
 | 6 | **Court** — the owner as sole judge and clerk: docket, summons, court-day overlay, verdict | for go-live | moderation-slate § 14a | ✅ BUILT (MR !774) — the case filed in the act (`--propose`), plead/contest/decide by the jury pool, lapse, reversal rates, Court Day + the verdict line; `conduct appeal` retired ([court.md](../../subsystems/court.md)) |
@@ -454,6 +454,28 @@ need to reconcile the stream related events with that."*
    **What to watch** (a small read the owner can look at, generated from the record): capital in per broadcast, linked
    members, ⭐ **poll turnout** (§ 12 — the one engagement signal that exists before the floor does), and members who
    come back week over week. Numbers can become law once the floor exists to pass them.
+
+## Reuse ledger for the broadcast (2026-12-05)
+
+For the plan of the broadcast requirements (retired with the build, MR !791; last at `2e37e9b92e`). Every row is one the plan must
+account for.
+
+| the build needs | already doing it | reuse or generalize |
+|---|---|---|
+| the crawl's lines | `StreamEventEnvelope` (`new-player`, `verdict`) over `BroadcastFeed`; Rodney's crawl in `LowerThird.tsx` | generalize — the crawl's lines become one chosen, aged set; the two kinds become sources |
+| a repeat window | `PressBoard` (`press.tickerWindow`, pins, expiry) — the in-game news ticker | look before inventing: the same shape (a window, pinned lines) |
+| alerts on the overlay | broadcast-ready's deferred *fourth envelope kind, same socket*; the rotation's `pin` | reuse the feed; the interrupt is a pin that ends by itself |
+| alert / ticker presets | `lower-third-panel` document kind + standby reasons as rows | a document kind beside it, not code |
+| goal panels | `lower-third-panel` + its closed `when` vocabulary; the dead goal bar in `panels.tsx` | reuse; one new `when` and renderer, the goal bar moved out of community |
+| platform events | `TwitchClient.createSubscription` (any EventSub type), `TwitchRelayReader`, `KickWebhookRoutes`, `YoutubeRelayReader` (the chat poll carries memberships + Super Chat) | generalize the relays from chat to support events; 0b consumes the same intake |
+| linked or not | the relay's `external-linked` speaker resolution; `/auth/{twitch,kick}/link` | reuse; Settings buttons only |
+| marker permission | the Twitch reauth allowlist (`AuthRoutes`) | add `channel:manage:broadcast` to it |
+| chat-rate signal | `StreamLogic`'s 5-min chat window per streamer | reuse; record spikes instead of discarding |
+| reaction signal | `reaction-delta` on the feed | reuse |
+| the broadcast log | the program document / the stream on the body (`BroadcastMixin`), the document store | the plan decides; persisted, survives restart |
+| chapters | `rodney next` (`RodneyNextController`) | widen, never a second verb |
+| conversion count | `Events.PlayerFirstArrival` + `arrivedFrom` (session only) | persist the fact at the first-ever arrival |
+| sounds | `MediaAsset` provenance ([media.md](../../subsystems/media.md)) | reuse — license + source per asset |
 
 ## The go-live build list (2026-11-29)
 

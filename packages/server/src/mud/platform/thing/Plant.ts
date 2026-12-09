@@ -106,7 +106,7 @@ export default class Plant extends PlantBase {
    */
   static commandContributions: CommandContributions = {
     self: [],
-    peers: ["platform/cmd/inventory/harvest.yaml"],
+    peers: ["platform/cmd/inventory/planting/harvest.yaml"],
     environment: [],
   };
 

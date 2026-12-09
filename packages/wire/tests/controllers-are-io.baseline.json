@@ -55,7 +55,7 @@
       "duration": null,
       "state": {
         "gone": false,
-        "in": "/world/terminus/market/square",
+        "in": "/world/terminus/city/market/square",
         "placement": "on"
       }
     },
@@ -217,7 +217,7 @@
       "duration": null,
       "state": {
         "gone": false,
-        "in": "/world/terminus/market/square",
+        "in": "/world/terminus/city/market/square",
         "placement": null
       }
     },

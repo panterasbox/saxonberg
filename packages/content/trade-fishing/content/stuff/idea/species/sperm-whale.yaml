@@ -5,7 +5,7 @@
 # spermaceti, teeth, meat.
 extends: /stuff/idea/species/kind/cetacean
 data:
-  smells: [{ aroma: /base-library/aromas/flesh/fish, strength: 200 }]
+  smells: [{ aroma: /base-library/aromas/food/flesh/fish, strength: 200 }]
   binomial: Physeter macrocephalus
   commonNames: ["sperm whale", "whale", "cachalot"]
   _bodyPlanPath: /stuff/idea/species/BodyPlan/cetacean

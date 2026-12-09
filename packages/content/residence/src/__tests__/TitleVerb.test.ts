@@ -23,13 +23,13 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import TitleHoldingsController from '../idea/cmd/civics/TitleHoldingsController';
 import TitleListController from '../idea/cmd/civics/TitleListController';
 import TitleBuyController from '../idea/cmd/civics/TitleBuyController';
-import ParcelRegistry from '@saxonberg/server/mud/platform/idea/ParcelRegistry';
+import ParcelRegistry from '@saxonberg/server/mud/platform/idea/registry/ParcelRegistry';
 import PlatWarren from '../idea/PlatWarren';
 import PlatBook from '../idea/PlatBook';
 import DeedDesk from '../thing/DeedDesk';
 import { attachGraph } from '@saxonberg/server/mud/lib/place/__tests__/attachments-fixture';
 import HoldingWarren from '../idea/HoldingWarren';
-import GroupRegistry from '@saxonberg/server/mud/platform/idea/GroupRegistry';
+import GroupRegistry from '@saxonberg/server/mud/platform/idea/registry/GroupRegistry';
 import { ParcelApi } from '@saxonberg/server/mud/api/parcel';
 import { BankingApi } from '@saxonberg/server/mud/api/banking';
 import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
@@ -94,7 +94,7 @@ class TestGiver extends SensorMixin(
   }
 }
 
-const SUBURB = '/world/terminus/hinkley-hills';
+const SUBURB = '/world/terminus/hills/hinkley-hills';
 const LOTS = `${SUBURB}/lots`;
 const LOT2 = `${LOTS}/lot-2`;
 const HOLDER_PATH = `${SUBURB}/lot-holder`;
@@ -297,14 +297,14 @@ function seedStreet(): StreetRoom {
 }
 
 async function bootRegistries(): Promise<void> {
-  if (!StuffApi.findByTemplatePath('/platform/idea/GroupRegistry')) {
-    const g = makeStuffAtPath(() => new GroupRegistry(), '/platform/idea/GroupRegistry');
+  if (!StuffApi.findByTemplatePath('/platform/idea/registry/GroupRegistry')) {
+    const g = makeStuffAtPath(() => new GroupRegistry(), '/platform/idea/registry/GroupRegistry');
     await g.onCreate();
   }
-  if (!StuffApi.findByTemplatePath('/platform/idea/ParcelRegistry')) {
+  if (!StuffApi.findByTemplatePath('/platform/idea/registry/ParcelRegistry')) {
     const p = makeStuffAtPath(
       () => new ParcelRegistry(),
-      '/platform/idea/ParcelRegistry',
+      '/platform/idea/registry/ParcelRegistry',
     );
     await p.onCreate();
   }

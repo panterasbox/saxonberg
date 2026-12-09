@@ -1,6 +1,6 @@
 # The house barm — the brewer's kept ale culture, alive in its jar
 # (D14): pitched by pour, fed with wort, kept out of the sun.
-extends: /stuff/thing/culture-jar
+extends: /stuff/thing/kind/culture-jar
 data:
   shortDescription: jar of barm
   keywords: [jar, barm, culture]

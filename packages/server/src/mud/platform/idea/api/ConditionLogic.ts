@@ -14,6 +14,7 @@ import { StuffApi } from '../../../api/stuff';
 import { TemplatePaths } from '../../../lib/paths';
 import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
+import { PerceptionApi } from '../../../api/perception';
 import { HARM_DEFAULTS, TRAUMA_BEHAVIOR } from '../Condition';
 import { MATERIAL_FORK_SLICES } from '../../../lib/vitals/Vitals';
 import type { Vitals } from '../../../lib/vitals/Vitals';
@@ -365,6 +366,40 @@ export class ConditionLogic extends ApiLogic {
   // `.getConditions()` directly. `inflict` (the producer above) stays.
 }
 
+/** The killer named on a death's attribution, if any — a dying record carries it opaque. */
+function killerOf(attribution: unknown): string | null {
+  if (attribution === null || typeof attribution !== 'object') return null;
+  const killer = (attribution as { killer?: unknown }).killer;
+  return typeof killer === 'string' && killer !== '' ? killer : null;
+}
+
+/**
+ * ⭐ **A death seen** (mind D9, content review 4–5): a mind in the place that
+ * PERCEIVES the death takes a shock when the dead was a person, or was its
+ * companion — the animal that chose it, or one it holds in high regard
+ * (`mind.companionRegard`). The killer, who knew it was coming, takes a
+ * fright instead. One jolt each; each mind decides the rest (conscious; a
+ * shock on the ragged breaks).
+ */
+function shockWitnesses(dead: Stuff, killer: string | null): void {
+  if (!MixinApi.isContainable(dead)) return;
+  const place = dead.getContainer();
+  if (!place || !MixinApi.isContainer(place)) return;
+  const person = MixinApi.isOrganism(dead) && (dead.getSpecies()?.isSentient() ?? false);
+  const closeAt = dial(AppSettingKeys.mindCompanionRegard, 50);
+  for (const w of place.getContents()) {
+    if (w === dead || !MixinApi.isEquanimity(w)) continue;
+    if (!PerceptionApi.perceives(w, dead)) continue;
+    const companion =
+      (MixinApi.isBonded(dead) && dead.hasChosen(w)) ||
+      (MixinApi.isBeliefStore(w) && w.regardFor(dead) >= closeAt);
+    // Only a death that would shock frightens its killer: a hunter's kill does not.
+    if (!person && !companion) continue;
+    if (killer !== null && w.getIdentityPath() === killer) w.joltSoon('fright', 'death-seen');
+    else w.joltSoon('shock', companion ? 'companion-death' : 'death-seen');
+  }
+}
+
 /** The deaths that are neglect's: what the world did not supply (cast-in-winter D16). */
 const NEGLECT_CAUSES = new Set(['hypothermia', 'hyperthermia', 'starvation', 'dehydration']);
 
@@ -462,6 +497,10 @@ async function dieImpl(
       spec?.accountability ??
       (record?.kind === 'dying' ? record.accountability : undefined);
     if (record) host.relieve(record);
+
+    // ⭐ A death is a shock to the minds that see it (mind D9) — before the
+    // split, while the body is still where it fell.
+    shockWitnesses(host, killerOf(attribution));
 
     // ── the split ───────────────────────────────────────────────────
     // ⭐⭐ **ONE BODY, TWO CHOREOGRAPHIES**, and the axis is whether an
@@ -1236,6 +1275,11 @@ async function reembodyImpl(shade: Stuff): Promise<Stuff> {
   const user = ghost.getUser?.();
   const held = [...ghost.getInteractives()];
 
+  // ⭐ The meter is the person's (mind D4): what changed while dead comes
+  // back with them. Read before the shade goes; applied to the restored body
+  // before its save, so this write and the shade's own handback agree.
+  const mind = MixinApi.isEquanimity(shade) ? shade.forkSlice_Equanimity() : null;
+
   // Free the identity path and the registry slot first.
   PlayerApi.unregisterAvatar(shade as unknown as never);
   await StuffApi.destruct(shade);
@@ -1257,6 +1301,7 @@ async function reembodyImpl(shade: Stuff): Promise<Stuff> {
   // The arc is cleared HERE and only here — the identity is alive and
   // unmarked again, and the next login gets an ordinary body.
   body.setMortalArc(null);
+  if (mind !== null && MixinApi.isEquanimity(stuff)) stuff.mergeSlice_Equanimity(mind);
   try {
     await body.save();
   } catch {

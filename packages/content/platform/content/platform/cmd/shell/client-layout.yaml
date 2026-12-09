@@ -6,7 +6,7 @@
 # scoped bar (`CommandApi.applyInputMode`).
 verbs: [client-layout]
 category: shell
-controller: /platform/idea/cmd/shell/ClientLayoutRecallController
+controller: /platform/idea/cmd/shell/client-layout/ClientLayoutRecallController
 description: "Recall, save, list or forget a card arrangement in this mode."
 help: |
   A layout is a named arrangement of cards *inside* the mode you are in.
@@ -55,24 +55,24 @@ args:
     required: false
 subcommands:
   list:
-    controller: /platform/idea/cmd/shell/ClientLayoutListController
+    controller: /platform/idea/cmd/shell/client-layout/ClientLayoutListController
     description: "What arrangements this mode has, the active one starred"
   save:
-    controller: /platform/idea/cmd/shell/ClientLayoutSaveController
+    controller: /platform/idea/cmd/shell/client-layout/ClientLayoutSaveController
     description: "Name the current arrangement"
     args:
       - name: name
         type: string
         required: true
   forget:
-    controller: /platform/idea/cmd/shell/ClientLayoutForgetController
+    controller: /platform/idea/cmd/shell/client-layout/ClientLayoutForgetController
     description: "Drop an arrangement you saved"
     args:
       - name: name
         type: string
         required: true
   recall:
-    controller: /platform/idea/cmd/shell/ClientLayoutRecallController
+    controller: /platform/idea/cmd/shell/client-layout/ClientLayoutRecallController
     description: "Switch to an arrangement (the same as `client-layout <name>`)"
     args:
       - name: name

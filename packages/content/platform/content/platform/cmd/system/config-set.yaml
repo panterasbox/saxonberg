@@ -1,6 +1,6 @@
 verbs: [config]
 category: system
-controller: /platform/idea/cmd/system/ConfigSetController
+controller: /platform/idea/cmd/system/config/ConfigSetController
 description: "Set one of the world's settings (the Prime Minister's)"
 help: |
   `config <key> <value>` changes one application-wide setting. A value is

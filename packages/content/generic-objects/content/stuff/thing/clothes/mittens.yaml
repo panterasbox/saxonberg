@@ -1,7 +1,7 @@
 # Mittens — knitted, the fingers together (cast-in-winter W3). Warmer than
 # gloves of the same wool, because one mitten has less skin to lose
 # through than five fingers do.
-extends: /stuff/thing/handwear
+extends: /stuff/thing/clothes/kind/handwear
 data:
   shortDescription: pair of wool mittens
   keywords: [mittens, "wool mittens", wool, knit]

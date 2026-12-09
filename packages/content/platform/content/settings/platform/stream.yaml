@@ -1,0 +1,49 @@
+# stream — application settings shipped by the platform pack for the
+# broadcast surface (broadcast-ready D3, D16; broadcast D5). Wall-time milliseconds,
+# deliberately: the stream is interface tier, outside the fiction.
+settings:
+  # How long `rodney end` holds the Ending scene (the outro) before the
+  # stream goes offline on its own. `rodney off` ends it sooner.
+  - key: stream.outroMs
+    value: "60000"
+
+  # How often the streamer's own viewer counts and uptime are re-read
+  # while on air. Pushed to the streamer's client only, never the feed.
+  - key: stream.statsPollMs
+    value: "60000"
+
+  # ⭐ The broadcast's signals (broadcast D5): a chat or reaction signal is
+  # a window at least `signalFactor` times the broadcast's running rate and
+  # at least `signalFloor`; never within `signalGapMs` of another signal or
+  # a human mark. Grain values — the drive pins them, the soak tunes them.
+  - key: stream.signalFactor
+    value: "3"
+  - key: stream.signalWindowMs
+    value: "60000"
+  - key: stream.signalGapMs
+    value: "120000"
+  - key: stream.signalFloor
+    value: "5"
+
+  # The mark window: `rodney mark` and `rodney cut` reach 60 s back and
+  # 15 s forward of the press.
+  - key: stream.markBackMs
+    value: "60000"
+  - key: stream.markForwardMs
+    value: "15000"
+
+  # The crawl's no-repeat window: a line that has shown does not return
+  # for ten minutes (the door line and your own lines excepted).
+  - key: stream.tickerWindowMs
+    value: "600000"
+
+  # The alert burst: gift subs from one gifter inside 10 s play as one.
+  - key: stream.alertBurstMs
+    value: "10000"
+
+  # ⭐ The program the front page features (stream arrival D14): a program's
+  # short name. Shipped EMPTY — nothing is featured by default, and the page
+  # then has no show band. The Prime Minister sets it:
+  # `config stream.featuredProgram <name>`.
+  - key: stream.featuredProgram
+    value: ""

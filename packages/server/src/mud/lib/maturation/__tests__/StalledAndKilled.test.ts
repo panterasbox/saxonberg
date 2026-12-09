@@ -37,7 +37,7 @@ import { StuffApi } from '../../../api/stuff';
 import { Mml } from '../../../api/mml';
 import { Quantity } from '../../quantity';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { rememberProfile } from './profiles';
 
 const BASE = 40_000_000;

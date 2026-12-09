@@ -126,7 +126,7 @@ const marks = (t: Stuff, part?: string): string[] =>
 
 describe('⭐ the world, decayed in fact (D12)', () => {
   it('the lost anchor: pitted through, and lighter than its 300 kg', async () => {
-    const a = await mint('/world/terminus/wharfside/water/thing/lost-anchor');
+    const a = await mint('/world/terminus/city/wharfside/water/thing/lost-anchor');
     expect(marks(a)).toEqual(['corrosion:pitted']);
     expect((a as Assembly).getMass().rawValue()).toBeLessThan(300);
   });
@@ -136,7 +136,7 @@ describe('⭐ the world, decayed in fact (D12)', () => {
   });
 
   it('the Hearts Delight old plough: a bloom on its share — and the trade’s plough is new', async () => {
-    const old = await mint('/world/terminus/hearts-delight/farmstead/thing/old-plough');
+    const old = await mint('/world/terminus/country/hearts-delight/farmstead/thing/old-plough');
     expect(marks(old, 'share')).toEqual(['corrosion:bloom']);
     StuffApi.clearAll();
     rememberShippedJoints();
@@ -145,8 +145,8 @@ describe('⭐ the world, decayed in fact (D12)', () => {
   });
 
   it('the hire pinch bar is pitted; the hire pick’s haft is punky', async () => {
-    expect(marks(await mint('/world/terminus/rejection/thing/hire-pinch-bar'))).toEqual(['corrosion:pitted']);
-    const pick = await mint('/world/terminus/rejection/thing/hire-pick');
+    expect(marks(await mint('/world/terminus/hills/rejection/thing/hire-pinch-bar'))).toEqual(['corrosion:pitted']);
+    const pick = await mint('/world/terminus/hills/rejection/thing/hire-pick');
     expect(marks(pick, 'haft')).toEqual(['rot:punky']);
     expect((pick as Tool).getLine('haft')!.condition).toBeCloseTo(0.15, 9);
   });

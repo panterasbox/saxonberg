@@ -37,7 +37,7 @@ import { Template } from "../../../../../lib/stuff/Template";
 import { BulkableMixin } from "../../../../../lib/bulk/Bulkable";
 import { Quantity } from "../../../../../lib/quantity";
 import Spirit from "../../../material/Spirit";
-import ChattelRegistry from "../../../ChattelRegistry";
+import ChattelRegistry from "../../../registry/ChattelRegistry";
 import { CommandGiverMixin } from "../../../../../lib/command/CommandGiver";
 import { SensorMixin } from "../../../../../lib/message/Sensor";
 import type { CommandContext } from "../../../../../api/command";
@@ -80,7 +80,7 @@ class TestVessel extends BulkableMixin(ContainableMixin(PerceptibleMixin(Idea)))
   static _mixinName = "TestVessel";
 }
 
-const BOARD = "/world/terminus/terminal/thing/job-board";
+const BOARD = "/world/terminus/city/terminal/thing/job-board";
 const HERE = "/world/test/bar-room";
 const DEST = "/world/test/bar";
 const CRATE = "/obj/test/crate";
@@ -139,7 +139,7 @@ describe("work verbs", () => {
     // A mark needs the registry that keeps the chain of title.
     await makeStuffAtPath(
       () => new ChattelRegistry(),
-      "/platform/idea/ChattelRegistry",
+      "/platform/idea/registry/ChattelRegistry",
     ).onCreate();
     room = makeStuffAtPath(() => new TestRoom(), HERE);
     dest = makeStuffAtPath(() => new TestRoom(), DEST);

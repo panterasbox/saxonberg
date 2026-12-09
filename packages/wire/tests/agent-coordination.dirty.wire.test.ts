@@ -62,8 +62,8 @@ declareFile({
 });
 
 const BAR = '/world/lounge/place/bar';
-const COOKHOUSE = '/world/terminus/hearthworks/place/cookhouse';
-const MARKET = '/world/terminus/market/square';
+const COOKHOUSE = '/world/terminus/city/hearthworks/place/cookhouse';
+const MARKET = '/world/terminus/city/market/square';
 
 /** The drink nobody on the rail can make — the build's deliberate finding. */
 const UNMAKEABLE = 'mojito';
@@ -130,9 +130,9 @@ async function beat(keyword: string, brain: string): Promise<void> {
  */
 async function stockTheRail(): Promise<void> {
   for (const path of [
-    '/trade/distilling/thing/gin',
+    '/trade/distilling/thing/spirit-bottle/gin',
     '/trade/bottling/thing/tonic',
-    '/trade/farming/thing/lime',
+    '/trade/farming/thing/provision/lime',
     '/trade/bottling/thing/ice-bag',
   ]) {
     await founder.prose(`clone ${path} --here`);

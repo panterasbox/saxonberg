@@ -25,7 +25,7 @@ import { WorldClockApi } from '../../../../../api/worldclock';
 import { StuffApi } from '../../../../../api/stuff';
 import { ContainmentApi } from '../../../../../api/containment';
 import { EventApi } from '../../../../../api/event';
-import EventRegistry from '../../../EventRegistry';
+import EventRegistry from '../../../registry/EventRegistry';
 import {
   CommandApi,
   type CommandContext,
@@ -173,7 +173,7 @@ describe('SearchController + SearchActivity — costed & interruptible', () => {
     // The scheduler subscribes to StuffDestructed on start → EventRegistry.
     const reg = await StuffApi.create(() => {
       const r = new EventRegistry();
-      Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+      Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
       return r;
     });
     StuffApi.unregister(reg);

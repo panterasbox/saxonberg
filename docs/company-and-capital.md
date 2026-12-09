@@ -16,7 +16,7 @@ See also — the design this sits over:
 [measurement.md](./measurement.md) (the three layers; entrenchment tiers
 A/B/C) · [compact-political-science.md](./compact-political-science.md) ·
 [subsystems/governance.md](./subsystems/governance.md) (offices, seats,
-founder-default holders) ·
+the vacancy rule) ·
 [subsystems/influence.md](./subsystems/influence.md) (the three-stock
 contract) · [positioning.md](./positioning.md) (the outward claim this
 doc backs) ·
@@ -497,9 +497,10 @@ jurisdiction from the company, the world is a toy, and the gamification
 thesis dies. Recorded here so it is not re-proposed.
 
 But the *configuration axis* is real and already shipped.
-`office_holders` is sparse with **founder-default holders** — absence of
-a handoff **is** the autocracy. An institutional deployment simply never
-hands off a seat, and the Compact runs identically. Nothing needs to be
+`office_holders` is sparse, and a vacant executive seat's duties rest
+with the Prime Minister — so absence of an appointment **is** the
+autocracy. An institutional deployment simply never fills a seat, and
+the Compact runs identically. Nothing needs to be
 built or conceded.
 
 ⭐ **For education, autocracy at the platform layer is required, not a

@@ -395,6 +395,8 @@ export const Mixins = {
   ClientState: 'ClientStateMixin',
   /** ⭐ The stream a played body is running (broadcast-ready D1, D17). */
   Broadcast: 'BroadcastMixin',
+  /** ⭐ The record a broadcast keeps — its chapters, marks, cuts and signals (broadcast D1). */
+  BroadcastRecord: 'BroadcastRecordMixin',
   SaxonbergClient: 'SaxonbergClientMixin',
   /** ⭐ A source behind the one subscription protocol (navigation-server D1). */
   SubscriptionSource: 'SubscriptionSourceMixin',
@@ -645,6 +647,9 @@ export const Mixins = {
   // ⭐ Sleep pressure on the body's own clock (organism-sleep) — the
   // sibling of ThermalRegulation, composed on every body.
   SleepRegulation: 'SleepRegulationMixin',
+  // ⭐ How steady a mind is (mind) — one meter on every mind, composed on
+  // the classes whose instances are a mind (never Creature, never NPC).
+  Equanimity: 'EquanimityMixin',
   // ⭐ Active cooling/heating of an Atmospheric interior toward a setpoint
   // while supplied — the one mixin a fridge (Thing) and a walk-in (Location)
   // both compose.

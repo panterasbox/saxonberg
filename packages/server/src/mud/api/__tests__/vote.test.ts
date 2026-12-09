@@ -50,10 +50,10 @@ import { CourtLogic } from '../../platform/idea/api/CourtLogic';
 import { VoteLogic } from '../../platform/idea/api/VoteLogic';
 import { Stuff } from '../../lib/stuff/Stuff';
 import type { User } from '../../lib/identity/User';
-import ReasonCatalogue from '../../platform/idea/ReasonCatalogue';
+import ReasonCatalogue from '../../platform/idea/catalogue/ReasonCatalogue';
 import { Mml } from '../mml';
 import { PersistApi } from '../persist';
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
 
@@ -75,6 +75,13 @@ class Voter extends Idea {
   /** A broadcasting host re-publishing its show (court P17 — the poll tells its host). */
   public republishShow(): void {
     republished.push(this.getPlayerId());
+  }
+  /** The stream is the person's Rodney's (broadcast W7): this fake is both. */
+  public getHostedApps(): Stuff[] {
+    return [this];
+  }
+  public getHostedApp(is: (a: Stuff) => boolean): Stuff | null {
+    return is(this) ? this : null;
   }
 }
 
@@ -565,6 +572,7 @@ describe('W4 — on the overlay (D11, G5)', () => {
   it('⭐ P17: told locally — ask, vote and end re-publish ONLY the host\'s show; a jury\'s poll tells nothing of its own (the court does)', async () => {
     republished = [];
     vi.spyOn(MixinApi, 'isBroadcastHost').mockImplementation(((s: unknown) => hosts.has(s as Voter)) as never);
+    vi.spyOn(MixinApi, 'isAetherHost').mockImplementation(((s: unknown) => hosts.has(s as Voter)) as never);
     const n = await askHarbor(host);
     await as(dee, () => VoteApi.vote(String(n), '1'));
     await as(host, () => VoteApi.end(String(n)));
@@ -580,9 +588,13 @@ describe('W4 — on the overlay (D11, G5)', () => {
 
 /** ⭐ A shipped reason row, worded as the game words it — so a test asserts the transcript's words. */
 function wordRow(code: string, facts: Readonly<Record<string, unknown>>): string {
-  const file = fileURLToPath(new URL(`../../../../../content/platform/content/reasons/${code}.yaml`, import.meta.url));
+  // A reason sits in its subsystem's folder (row-folders W3): find the shipped row by its word.
+  const dir = fileURLToPath(new URL('../../../../../content/platform/content/reasons/', import.meta.url));
+  const rel = (readdirSync(dir, { recursive: true }) as string[]).find((r) => r === `${code}.yaml` || r.endsWith(`/${code}.yaml`));
+  if (!rel) throw new Error(`no shipped reason '${code}'`);
+  const file = `${dir}${rel}`;
   const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
-  return Mml.flatten(makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${code}`).say(facts).toString());
+  return Mml.flatten(makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${rel.slice(0, -5)}`).say(facts).toString());
 }
 
 describe("the rows say the requirements' transcript", () => {

@@ -47,9 +47,9 @@ import { ContainerMixin, type Container } from '@saxonberg/server/mud/lib/spatia
 import { ContainableMixin } from '@saxonberg/server/mud/lib/spatial/Containable';
 import { EmployedMixin } from '@saxonberg/server/mud/lib/employment/Employed';
 import Material from '@saxonberg/server/mud/lib/material/Material';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
-import RecipeCatalogue from '@saxonberg/server/mud/platform/idea/RecipeCatalogue';
-import ArchetypeCatalogue from '@saxonberg/server/mud/platform/idea/ArchetypeCatalogue';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
+import RecipeCatalogue from '@saxonberg/server/mud/platform/idea/catalogue/RecipeCatalogue';
+import ArchetypeCatalogue from '@saxonberg/server/mud/platform/idea/catalogue/ArchetypeCatalogue';
 import CraftVessel from '@saxonberg/server/mud/platform/thing/CraftVessel';
 import IceBin from '../thing/IceBin';
 import Tap from '../thing/Tap';
@@ -73,6 +73,11 @@ const PRESSES = ['press-lime', 'press-lemon', 'press-orange', 'press-grapefruit'
 
 type Row = { path: string; class: string; data: Record<string, unknown> };
 
+/** The rows of `dir`'s named family folders. */
+function sub(pack: string, dir: string, prefix: string, folders: string[]): Row[] {
+  return folders.flatMap((f) => yamlDir(pack, `${dir}/${f}`, `${prefix}/${f}`));
+}
+
 function yamlDir(pack: string, dir: string, prefix: string): Row[] {
   const abs = join(CONTENT, pack, 'content', dir);
   if (!existsSync(abs)) return [];
@@ -88,7 +93,8 @@ function yamlDir(pack: string, dir: string, prefix: string): Row[] {
 function docsOf(pack: string, dir: string): StoredDocument[] {
   const abs = join(CONTENT, pack, 'content', dir);
   if (!existsSync(abs)) return [];
-  return readdirSync(abs)
+  // Recursive: a pack may group its recipes in folders (row-folders W3).
+  return (readdirSync(abs, { recursive: true }) as string[])
     .filter((f) => f.endsWith('.yaml'))
     .map((f) => {
       const data = YAML.parse(readFileSync(join(abs, f), 'utf8')) as Record<string, unknown>;
@@ -117,6 +123,7 @@ function contentRows(): Row[] {
       (r) => r.path === '/platform/idea/TemplateApplier',
     ),
     ...yamlDir('platform', 'platform/idea/persistence/QuantityMarshaller', '/platform/idea/persistence/QuantityMarshaller'),
+    ...yamlDir('platform', 'platform/idea/persistence/QuantityMarshaller/compound', '/platform/idea/persistence/QuantityMarshaller/compound'),
     ...yamlDir('platform', 'platform/idea/material', '/platform/idea/material'),
     ...yamlDir('platform', 'platform/place', '/platform/place'),
     ...yamlDir('base-library', 'stuff/idea/material/wood', '/stuff/idea/material/wood'),
@@ -133,16 +140,23 @@ function contentRows(): Row[] {
     // The mug's earthenware (size and carrying W6 gave it a material).
     ...yamlDir('base-library', 'stuff/idea/material/ceramic', '/stuff/idea/material/ceramic'),
     ...yamlDir('generic-objects', 'stuff/thing/fixture', '/stuff/thing/fixture'),
+    // The family folders a row moved into (row-folders W4).
+    ...sub('generic-objects', 'stuff/thing/fixture', '/stuff/thing/fixture', ['fitting', 'furniture', 'water-fixture']),
+    // The range joined the fireboxes (row-folders W4).
+    ...yamlDir('generic-objects', 'stuff/thing/firebox', '/stuff/thing/firebox').filter((r) => r.path === '/stuff/thing/firebox/range'),
     // ⭐ The kinds the rows extend: `sack` and `culture-jar` (thing-rows W4),
     // `seat` and `bed` (W7 — the stool, the fixture bed).
-    ...yamlDir('generic-objects', 'stuff/thing', '/stuff/thing').filter((r) =>
-      ['/stuff/thing/sack', '/stuff/thing/culture-jar', '/stuff/thing/seat', '/stuff/thing/bed'].includes(r.path),
+    ...yamlDir('generic-objects', 'stuff/thing/kind', '/stuff/thing/kind').filter((r) =>
+      ['/stuff/thing/kind/sack', '/stuff/thing/kind/culture-jar', '/stuff/thing/kind/seat', '/stuff/thing/kind/bed'].includes(r.path),
     ),
     ...yamlDir('trade-hospitality', 'trade/hospitality/thing', `${ROOT}/thing`),
+    ...sub('trade-hospitality', 'trade/hospitality/thing', `${ROOT}/thing`, ['serving-vessel']),
     ...yamlDir('trade-hospitality', 'trade/hospitality/idea/material', `${ROOT}/idea/material`),
     ...yamlDir('trade-distilling', 'trade/distilling/idea/material', '/trade/distilling/idea/material'),
     ...yamlDir('trade-distilling', 'trade/distilling/idea/material/kind', '/trade/distilling/idea/material/kind'),
+    ...sub('trade-distilling', 'trade/distilling/idea/material', '/trade/distilling/idea/material', ['spirit']),
     ...yamlDir('trade-distilling', 'trade/distilling/thing', '/trade/distilling/thing'),
+    ...sub('trade-distilling', 'trade/distilling/thing', '/trade/distilling/thing', ['kind', 'spirit-bottle']),
     ...yamlDir('trade-brewing', 'trade/brewing/idea/material', '/trade/brewing/idea/material'),
     ...yamlDir('trade-brewing', 'trade/brewing/thing', '/trade/brewing/thing'),
     ...yamlDir('trade-winemaking', 'trade/winemaking/idea/material', '/trade/winemaking/idea/material'),
@@ -150,11 +164,14 @@ function contentRows(): Row[] {
     ...yamlDir('trade-winemaking', 'trade/winemaking/thing', '/trade/winemaking/thing'),
     ...yamlDir('trade-bottling', 'trade/bottling/idea/material', '/trade/bottling/idea/material'),
     ...yamlDir('trade-bottling', 'trade/bottling/thing', '/trade/bottling/thing'),
+    ...yamlDir('trade-bottling', 'trade/bottling/thing/kind', '/trade/bottling/thing/kind'),
     ...yamlDir('trade-farming', 'trade/farming/idea/material', '/trade/farming/idea/material'),
     ...yamlDir('trade-farming', 'trade/farming/idea/material/kind', '/trade/farming/idea/material/kind'),
     ...yamlDir('trade-farming', 'trade/farming/thing', '/trade/farming/thing'),
+    ...sub('trade-farming', 'trade/farming/thing', '/trade/farming/thing', ['provision', 'crate']),
     ...yamlDir('trade-cooking', 'trade/cooking/idea/material', '/trade/cooking/idea/material'),
     ...yamlDir('trade-cooking', 'trade/cooking/thing', '/trade/cooking/thing'),
+    ...sub('trade-cooking', 'trade/cooking/thing', '/trade/cooking/thing', ['cut', 'provision', 'package']),
   ];
   // Placed by hand here, never by the sweep.
   for (const r of rows) {
@@ -246,8 +263,8 @@ beforeAll(async () => {
   if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
     makeStuffAtPath(() => new WorldClockRegistry(), TemplatePaths.worldClockRegistry);
   }
-  await makeStuffAtPath(() => new ArchetypeCatalogue(), '/platform/idea/ArchetypeCatalogue').warm();
-  await makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/RecipeCatalogue').warm();
+  await makeStuffAtPath(() => new ArchetypeCatalogue(), '/platform/idea/catalogue/ArchetypeCatalogue').warm();
+  await makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue').warm();
 
   // What the MaterialCatalogue warm does live: every material row resident, so a
   // Provision's `getMaterial()` (a sync read) resolves its singleton.
@@ -256,7 +273,7 @@ beforeAll(async () => {
     await StuffApi.singleton(r.path);
   }
   venue = await StuffApi.findByTemplatePath<ArchetypeCatalogue>(
-    '/platform/idea/ArchetypeCatalogue',
+    '/platform/idea/catalogue/ArchetypeCatalogue',
   )!.getArchetype('hospitality')!.materialize();
   maker = makeStuff(() => new TestBartender());
   ContainmentApi.move(maker as never, venue as never);
@@ -266,8 +283,8 @@ beforeAll(async () => {
   for (const p of [
     'gin', 'vodka', 'whiskey', 'rum-light', 'rum-dark', 'tequila',
     'orange-liqueur', 'bitter-liqueur', 'aperitivo', 'bitters',
-  ]) await stock(`/trade/distilling/thing/${p}`);
-  await stock('/trade/distilling/thing/gin'); // the well's second gin
+  ]) await stock(`/trade/distilling/thing/spirit-bottle/${p}`);
+  await stock('/trade/distilling/thing/spirit-bottle/gin'); // the well's second gin
   /*
    * ⚠⚠ **Filled vessels, not product rows.** Fermentation's W8 retired
    * `keg-ale`, `keg-lager` and the five wine rows: a wine is now a
@@ -293,10 +310,10 @@ beforeAll(async () => {
     await stock(`/trade/bottling/thing/${p}`);
   }
   for (const p of ['limes', 'lemons', 'oranges', 'grapefruits', 'mint', 'cherries', 'olives', 'cranberries']) {
-    await stock(`/trade/farming/thing/crate-of-${p}`);
+    await stock(`/trade/farming/thing/crate/crate-of-${p}`);
   }
-  await stock('/trade/cooking/thing/sugar-sack');
-  await stock('/trade/cooking/thing/coffee-sack');
+  await stock('/trade/cooking/thing/package/sugar-sack');
+  await stock('/trade/cooking/thing/package/coffee-sack');
   await fill('/trade/cooking/thing/syrup-bottle', '/trade/cooking/idea/material/simple-syrup', 0.5);
   await stock(`${ROOT}/thing/glass-rack`);
 }, 120_000);
@@ -326,7 +343,7 @@ describe('trade-hospitality — the venue from the archetype', () => {
   it('materialize stands every authored default up, and the effective floor derives the recipes\' tools', () => {
     // Every authored slot that HAS a default is standing in the venue.
     const a = StuffApi.findByTemplatePath<ArchetypeCatalogue>(
-      '/platform/idea/ArchetypeCatalogue',
+      '/platform/idea/catalogue/ArchetypeCatalogue',
     )!.getArchetype('hospitality')!;
     const defaults = a.getCapabilities().filter((c) => c.default).length;
     expect(venue.getContents().length).toBeGreaterThanOrEqual(defaults);
@@ -339,7 +356,7 @@ describe('trade-hospitality — the venue from the archetype', () => {
   });
 
   it('the catalogue knows every menu line and every press', () => {
-    const cat = StuffApi.findByTemplatePath<RecipeCatalogue>('/platform/idea/RecipeCatalogue')!;
+    const cat = StuffApi.findByTemplatePath<RecipeCatalogue>('/platform/idea/catalogue/RecipeCatalogue')!;
     for (const id of [...MENU, ...PRESSES]) expect(cat.knows(id), id).toBe(true);
     expect(MENU.length).toBe(26);
   });
@@ -372,7 +389,7 @@ describe('trade-hospitality — the menu, every line', () => {
   it('every one of the 24 lines is orderable and consumes real matter', async () => {
     const gin = (venue as unknown as { getContents(): Stuff[] })
       .getContents()
-      .find((c) => c.getTemplatePath() === '/trade/distilling/thing/gin')!;
+      .find((c) => c.getTemplatePath() === '/trade/distilling/thing/spirit-bottle/gin')!;
     const ginBefore = litres(gin);
     const served: Record<string, CraftVessel> = {};
     for (const id of MENU) {
@@ -413,9 +430,9 @@ describe('trade-hospitality — the menu, every line', () => {
         slot(served['aperol-spritz']!).getMaterial(),
       ),
     ).toContain('carbonated');
-    expect(served['pint']!.getTemplatePath()).toBe(`${ROOT}/thing/pint`);
-    expect(served['glass-of-sparkling']!.getTemplatePath()).toBe(`${ROOT}/thing/flute`);
-    expect(served['moscow-mule']!.getTemplatePath()).toBe(`${ROOT}/thing/copper-mug`);
+    expect(served['pint']!.getTemplatePath()).toBe(`${ROOT}/thing/serving-vessel/pint`);
+    expect(served['glass-of-sparkling']!.getTemplatePath()).toBe(`${ROOT}/thing/serving-vessel/flute`);
+    expect(served['moscow-mule']!.getTemplatePath()).toBe(`${ROOT}/thing/serving-vessel/copper-mug`);
   });
 
   it('the coupe pool bounds service: the rack runs dry, a washed coupe serves again', async () => {
@@ -430,13 +447,13 @@ describe('trade-hospitality — the menu, every line', () => {
       made++;
       ContainmentApi.move((out as { output: Stuff }).output as never, maker as never);
     }
-    expect(decline).toMatchObject({ ok: false, reason: 'no-glass', detail: `${ROOT}/thing/coupe` });
+    expect(decline).toMatchObject({ ok: false, reason: 'no-glass', detail: `${ROOT}/thing/serving-vessel/coupe` });
     // Twelve coupes racked, six already served above.
     expect(made).toBe(6);
 
     // Bus one, wash it at the basin, rack it: it serves again.
     const dirty = (maker.getContents() as Stuff[]).find(
-      (c) => c.getTemplatePath() === `${ROOT}/thing/coupe`,
+      (c) => c.getTemplatePath() === `${ROOT}/thing/serving-vessel/coupe`,
     )!;
     ContainmentApi.move(dirty as never, venue as never);
     (dirty as CraftVessel).wash();

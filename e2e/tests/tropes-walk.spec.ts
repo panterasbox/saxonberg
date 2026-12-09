@@ -22,12 +22,12 @@ import { openWorldAs, runCommand, sendUntil } from './helpers';
 
 const OUT = process.env.TROPES_WALK_OUT ?? 'test-results/tropes-walk';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
-const WARD = '/world/terminus/infirmary/ward';
-const GARDEN = '/world/terminus/infirmary/garden';
+const WARD = '/world/terminus/city/infirmary/ward';
+const GARDEN = '/world/terminus/city/infirmary/garden';
 // ⚠ Tootie's shift puts her on the Wharfside embankment, not her office (a
 // pre-existing roster defect the tropes drive found; see its content file).
-const TOOTIE_ON_SHIFT = '/world/terminus/wharfside/bank';
-const LANE = '/world/terminus/hinkley-hills/place/lane';
+const TOOTIE_ON_SHIFT = '/world/terminus/city/wharfside/bank';
+const LANE = '/world/terminus/hills/hinkley-hills/place/lane';
 const LANE_CAT = '/stuff/agent/cat';
 const BROKEN = /Something went wrong|is not resident|undefined|\[object Object\]/;
 

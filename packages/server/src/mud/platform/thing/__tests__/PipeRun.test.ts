@@ -23,7 +23,7 @@ import { ScheduleApi } from '../../../api/schedule';
 import Good from '../../../lib/stuff/Good';
 import { Quantity } from '../../../lib/quantity';
 import { Piecewise } from '../../../lib/Trajectory';
-import '../../idea/WorldClockRegistry';
+import '../../idea/registry/WorldClockRegistry';
 import {
   makeStuff,
   makeStuffAtPath,

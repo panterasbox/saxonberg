@@ -1,5 +1,0 @@
-title: Emote
-traits:
-  catalogued: { by: /platform/idea/SoulCatalogue, load: whole }
-  shipped: { dir: emotes }
-  keyworded: { unique: true }

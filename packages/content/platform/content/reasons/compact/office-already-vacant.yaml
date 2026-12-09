@@ -1,0 +1,5 @@
+# `office vacate` naming a seat nobody holds (archive D24).
+facts:
+  office: text
+says: "The {{ office }}'s seat is already vacant."
+topic: shell.error

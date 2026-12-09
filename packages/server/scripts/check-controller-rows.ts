@@ -3,7 +3,7 @@
  * controller with no row is a verb that dies on dispatch.**
  *
  * A command view names its controller by path
- * (`/platform/idea/cmd/employment/QuitController`), and the dispatcher
+ * (`/platform/idea/cmd/perception/LookController`), and the dispatcher
  * resolves that path the way it resolves any other Idea: through a
  * template ROW. A controller class with no row resolves to nothing, and
  * the verb answers `controller-error` — every time, for everybody,

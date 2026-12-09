@@ -28,7 +28,7 @@ import { ContainmentApi } from '../../../api/containment';
 import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
 import { BiomeApi } from '../../../api/biome';
-import '../../idea/WorldClockRegistry';
+import '../../idea/registry/WorldClockRegistry';
 import {
   makeStuff,
   makeStuffAtPath,

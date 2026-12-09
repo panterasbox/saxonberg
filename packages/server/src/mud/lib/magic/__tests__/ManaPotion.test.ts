@@ -14,7 +14,7 @@ import '../../../../test-bootstrap';
 import { standShippedConditions } from '../../vitals/__tests__/conditions';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import Species from '../../../platform/idea/species/Species';
 import LiquidFood from '../../../platform/idea/material/LiquidFood';
 import { Character } from '../../character/Character';

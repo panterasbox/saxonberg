@@ -416,7 +416,7 @@ the page renders.
 
 > ⭐ **No component can trigger a page render**, and it is a GATE, not a
 > depth counter: `render`/`redactSource` are
-> `AnyOf(FromModule(WikiControllerBase, includeSubclasses), FromTemplate('/platform/idea/WikiRegistry'))`,
+> `AnyOf(FromModule(WikiControllerBase, includeSubclasses), FromTemplate('/platform/idea/registry/WikiRegistry'))`,
 > and `/lib/wiki/components/*` is in neither. There is no depth at which
 > recursion becomes allowed.
 

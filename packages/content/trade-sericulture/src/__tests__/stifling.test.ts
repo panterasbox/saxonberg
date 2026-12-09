@@ -13,7 +13,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vite
 import Cocoons from '../thing/Cocoons';
 import Silkworm from '../agent/Silkworm';
 import { EventApi } from '@saxonberg/server/mud/api/event';
-import EventRegistry from '@saxonberg/server/mud/platform/idea/EventRegistry';
+import EventRegistry from '@saxonberg/server/mud/platform/idea/registry/EventRegistry';
 import '@saxonberg/server/mud/platform/idea/EventSubscriptions';
 import { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import EggLot from '../thing/EggLot';
@@ -28,7 +28,7 @@ import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { chargeHot } from '@saxonberg/server/mud/lib/fire/__tests__/burner-fuel';
 import type { Burner } from '@saxonberg/server/mud/lib/fire/Burner';
-import '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import {
   makeStuff,
   makeStuffAtPath,
@@ -55,7 +55,7 @@ let moths: Silkworm[] = [];
 async function standEventRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

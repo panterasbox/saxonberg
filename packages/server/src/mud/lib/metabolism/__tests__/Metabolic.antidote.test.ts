@@ -13,7 +13,7 @@ import { Creature } from "../../creature/Creature";
 import Condition from "../../../platform/idea/Condition";
 import type { ToxinBehavior } from "../Metabolic";
 import { WorldClockApi } from "../../../api/worldclock";
-import "../../../platform/idea/WorldClockRegistry";
+import "../../../platform/idea/registry/WorldClockRegistry";
 import { StuffApi } from "../../../api/stuff";
 import {
   makeStuff,

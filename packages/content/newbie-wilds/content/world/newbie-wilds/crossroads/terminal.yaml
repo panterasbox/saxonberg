@@ -52,5 +52,5 @@ data:
   # minting a second cell.
   bornWithCell: /system/arcana/thing/mana-cell
   routes:
-    - to: /world/terminus/terminal/thing/arrival-terminal
+    - to: /world/terminus/city/terminal/thing/arrival-terminal
       fee: 0

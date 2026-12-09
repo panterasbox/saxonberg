@@ -1,0 +1,9 @@
+# ⭐ The farm PLANT kind — a plant in the ground or a pot (row-folders W8, D9).
+#
+# ABSTRACT: a kind, not a plant — every member row extends it and nothing
+# stands it up. It states what its members share: living plant tissue, alive.
+abstract: true
+class: /platform/thing/Plant
+data:
+  _materialPath: /stuff/idea/material/tissue/plant-tissue
+  lifecycleState: alive

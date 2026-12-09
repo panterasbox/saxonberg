@@ -2,6 +2,6 @@
 key: tile
 formClass: flat
 capacityL: 0
-product: /trade/ceramics/thing/tile
+product: /trade/ceramics/thing/brick/tile
 greenScale: 1.06
 discipline: brickmaking

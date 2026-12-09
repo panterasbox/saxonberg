@@ -21,8 +21,9 @@
 #
 # It ships UNFILLED. Nobody works here yet, and
 # that is a fact about the company rather than a gap in the model — the
-# same honest empty state the Compact's press office ships in. The founder
-# passes by the Art. XI pool-of-one backstop, so a cold box can staff it.
+# same honest empty state the Compact's press office ships in. The
+# Registrar's seat (the Prime Minister while it is vacant) can staff it on
+# a cold box.
 #
 # ⚠ It is NOT a Business. Aevex as a whole trades through its
 # subsidiaries — the Goodkin branch, a future Veshko yard — each of which
@@ -33,7 +34,7 @@ data:
   name: Aevex
   # The corpo's committee appoints (economic bootstrap D7): whoever holds
   # /corpo/aevex — the `aevex-committee` group, seated through the Registrar of
-  # Corporations, the founder by default — fills the chart. Being hired
+  # Corporations, or the Prime Minister while it is vacant — fills the chart. Being hired
   # onto it confers no seat on the committee.
   appointingAuthority:
     kind: committee

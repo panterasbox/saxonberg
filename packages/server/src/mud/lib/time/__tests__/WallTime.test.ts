@@ -81,3 +81,36 @@ describe('WallTime — when it has passed (D18)', () => {
     expect(new WallTime('2026-12-31').plusDays(1).on).toBe('2027-01-01');
   });
 });
+
+describe('WallTime#monthAt — the goal month on the show\'s own clock (broadcast D8)', () => {
+  it('turns at local midnight on the 1st, not at UTC midnight', () => {
+    // 2026-12-01 03:00 UTC is still 30 November, 19:00, in Los Angeles.
+    const lateNov = new WallTime('', '', LA).monthAt(Date.UTC(2026, 11, 1, 3, 0));
+    expect(lateNov.period).toBe('2026-11');
+    expect(lateNov.startMs).toBe(Date.UTC(2026, 10, 1, 7, 0)); // PDT: 1 Nov 00:00 = 07:00 UTC
+    expect(lateNov.endMs).toBe(Date.UTC(2026, 11, 1, 8, 0)); // PST: 1 Dec 00:00 = 08:00 UTC
+    // The same instant in UTC is already December.
+    expect(new WallTime('', '', 'UTC').monthAt(Date.UTC(2026, 11, 1, 3, 0)).period).toBe('2026-12');
+    // One ms after local midnight on 1 December is December.
+    const dec = new WallTime('', '', LA).monthAt(Date.UTC(2026, 11, 1, 8, 0));
+    expect(dec.period).toBe('2026-12');
+    expect(dec.startMs).toBe(Date.UTC(2026, 11, 1, 8, 0));
+  });
+
+  it('carries across a year end', () => {
+    const dec = new WallTime('', '', LA).monthAt(Date.UTC(2026, 11, 31, 12, 0));
+    expect(dec).toEqual({
+      period: '2026-12',
+      startMs: Date.UTC(2026, 11, 1, 8, 0),
+      endMs: Date.UTC(2027, 0, 1, 8, 0),
+    });
+    // New Year's Day 03:00 UTC is still New Year's Eve in LA, but January in Tokyo.
+    expect(new WallTime('', '', LA).monthAt(Date.UTC(2027, 0, 1, 3, 0)).period).toBe('2026-12');
+    const tokyo = new WallTime('', '', 'Asia/Tokyo').monthAt(Date.UTC(2026, 11, 31, 16, 0));
+    expect(tokyo).toEqual({
+      period: '2027-01',
+      startMs: Date.UTC(2026, 11, 31, 15, 0),
+      endMs: Date.UTC(2027, 0, 31, 15, 0),
+    });
+  });
+});

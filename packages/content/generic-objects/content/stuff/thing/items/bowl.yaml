@@ -2,7 +2,7 @@
 # claim/fill/soil/wash loop as the plate and the bar's glasses; what makes
 # it a bowl rather than a plate is the one word `category`, which is what
 # a recipe's output row names and what the house counts by.
-extends: /stuff/thing/glazed-ware
+extends: /stuff/thing/kind/glazed-ware
 class: /platform/thing/Dish
 data:
   shortDescription: bowl

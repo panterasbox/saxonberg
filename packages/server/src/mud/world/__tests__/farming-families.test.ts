@@ -148,7 +148,7 @@ describe('trade-farming — the ten grown families resolve end to end', () => {
   });
 
   it('the general store sells every packet, at a price', () => {
-    const counter = byPath.get('/world/terminus/general-store/counter');
+    const counter = byPath.get('/world/terminus/city/general-store/counter');
     expect(counter).toBeDefined();
     const lines = (counter!.data.stockLines ?? []) as Array<{
       itemTemplatePath: string;
@@ -165,29 +165,29 @@ describe('trade-farming — the ten grown families resolve end to end', () => {
   });
 
   it('the farmers market resolves: square ↔ avenue pair, stalls, operator (A6)', () => {
-    const square = byPath.get('/world/terminus/market/square');
+    const square = byPath.get('/world/terminus/city/market/square');
     expect(square).toBeDefined();
     const exits = square!.data.exits as Record<string, { destination: string }>;
     expect(exits.northeast?.destination).toBe(
-      '/world/terminus/counting-houses/avenue-block',
+      '/world/terminus/city/counting-houses/avenue-block',
     );
     // Both sides explicit (the cash-and-carry precedent).
-    const avenue = byPath.get('/world/terminus/counting-houses/avenue-block')!;
+    const avenue = byPath.get('/world/terminus/city/counting-houses/avenue-block')!;
     const avenueExits = avenue.data.exits as Record<string, { destination: string }>;
-    expect(avenueExits.southwest?.destination).toBe('/world/terminus/market/square');
+    expect(avenueExits.southwest?.destination).toBe('/world/terminus/city/market/square');
     // The zone row is the sibling .yaml.
-    expect(byPath.get('/world/terminus/market')!.class).toBe(
+    expect(byPath.get('/world/terminus/city/market')!.class).toBe(
       '/platform/idea/zone/CartesianZone',
     );
 
-    const stalls = byPath.get('/world/terminus/market/stalls');
+    const stalls = byPath.get('/world/terminus/city/market/stalls');
     expect(stalls).toBeDefined();
     // Re-classed by the economic bootstrap: a Stock that lets stalls.
-    expect(stalls!.class).toBe('/world/terminus/market/thing/MarketStalls');
+    expect(stalls!.class).toBe('/world/terminus/city/market/thing/MarketStalls');
     expect(stalls!.data.stockLines ?? []).toEqual([]); // consignment-only, no par
     expect(Number(stalls!.data.listingCapOverride)).toBeGreaterThan(24);
     expect((square!.data.props as string[])).toContain(
-      '/world/terminus/market/stalls',
+      '/world/terminus/city/market/stalls',
     );
 
     const business = byPath.get(stalls!.data.businessPath as string);
@@ -195,7 +195,7 @@ describe('trade-farming — the ten grown families resolve end to end', () => {
     expect(business!.data.proprietorPath ?? '').toBe(''); // municipal
     expect(business!.data.banksAt).toBe('goodkin');
     expect(business!.data.operatingLocations).toContain(
-      '/world/terminus/market/stalls',
+      '/world/terminus/city/market/stalls',
     );
   });
 

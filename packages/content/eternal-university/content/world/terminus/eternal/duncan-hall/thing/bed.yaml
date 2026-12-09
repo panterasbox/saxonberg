@@ -11,14 +11,14 @@
 #
 # `restQuality: 1.5` — a university-issue single with a thin mattress. Better
 # than the floor, well short of the 2.0 you get from a bed you chose and
-# bought yourself (`/stuff/thing/fixture/bed`). The ladder should be visible from the
+# bought yourself (`/stuff/thing/fixture/furniture/bed`). The ladder should be visible from the
 # bottom rung.
 #
 # The slot spec is DATA, not code — the class supplies the capability and the
 # bed kind supplies the shape. ⭐ Its class is `Furniture` since thing-rows
 # W7 (Duncan Hall's own `Bed` folded in): `Furniture` composes every mixin
 # the old class did, so a live per-unit record restores unchanged (D4).
-extends: /stuff/thing/bed
+extends: /stuff/thing/kind/bed
 data:
   shortDescription: narrow bed
   keywords: [bed, narrow]

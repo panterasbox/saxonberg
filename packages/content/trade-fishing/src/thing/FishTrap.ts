@@ -70,8 +70,8 @@ export default class FishTrap extends PullableMixin(FishTrapBase) {
     // narrow on state.
     // ⭐ `pull` is the KERNEL's verb over the `Pullable` protocol now
     // (underwater D19): the trap says what pulling it means.
-    peers: ['trade/fishing/cmd/fishing/lay.yaml', 'platform/cmd/inventory/pull.yaml'],
-    environment: ['trade/fishing/cmd/fishing/lay.yaml', 'platform/cmd/inventory/pull.yaml'],
+    peers: ['trade/fishing/cmd/fishing/lay.yaml', 'platform/cmd/inventory/cordage/pull.yaml'],
+    environment: ['trade/fishing/cmd/fishing/lay.yaml', 'platform/cmd/inventory/cordage/pull.yaml'],
   };
 
   static fieldMeta: FieldMeta = {

@@ -2,6 +2,6 @@
 key: brick
 formClass: block
 capacityL: 0
-product: /trade/ceramics/thing/brick
+product: /trade/ceramics/thing/brick/brick
 greenScale: 1.08
 discipline: brickmaking

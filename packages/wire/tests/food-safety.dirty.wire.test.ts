@@ -61,7 +61,7 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const COOKHOUSE = '/world/terminus/hearthworks/place/cookhouse';
+const COOKHOUSE = '/world/terminus/city/hearthworks/place/cookhouse';
 
 let cook: Session;
 

@@ -871,7 +871,7 @@ export default class Field extends FieldBase {
 }
 
 /** What a cut of hay comes off the field as. */
-const HAY_ROW = '/trade/farming/thing/hay';
+const HAY_ROW = '/trade/farming/thing/provision/hay';
 /** Hay's crude protein, mg/kg — what the cut carries off the field (D14). */
 const HAY_PROTEIN_MG_PER_KG = 120_000;
 /** mg of nitrogen per mg of crude protein (N × 6.25). */

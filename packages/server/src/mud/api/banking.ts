@@ -57,6 +57,8 @@ import { BankingLogic } from "../platform/idea/api/BankingLogic";
 import type { PerpetualReconcile, ReserveDashboard, PriceIndex } from "../platform/idea/api/BankingLogic";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { AppApi } from './app';
 import { AppSettingKeys } from '../lib/config/AppSettings';
 
@@ -455,6 +457,18 @@ export class BankingApi {
   /** Rebuild the supply aggregate from a full ledger scan — the audit/repair. */
   public static async recomputeSupply(): Promise<void> {
     return logic().recomputeSupply();
+  }
+
+  /**
+   * ⭐ Re-load the balance and supply mirrors from their rows, after the
+   * nightly wipe emptied `bank_accounts` and `bank_supply`. Without it the
+   * mirrors still hold the wiped night's money, the perpetual believes it
+   * already bought, and the treasury cannot pay a returning character's
+   * Arrival Note. The wipe's alone.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/record#RecordApi'))
+  public static async rewarm(): Promise<void> {
+    return logic().rewarm();
   }
 
   /* ───────────────────────── custodial bank ops ───────────────────────── */

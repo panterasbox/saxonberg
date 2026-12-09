@@ -119,6 +119,16 @@ should pass title; the answer is an option.)
 
 ---
 
+
+### R10. What does the law already say about every institution this build touches?
+
+Before the surface is written, read the law for each institution, office or body the build touches — the law pack's
+instruments, merged **and in flight** — and list in the requirements every note it marks **owed to the code**
+(`state: uncodified`, "owed to the code"). Each is either built here or named as a non-goal with its destination.
+*Evidence:* archive !799. The Offices Act and the Moderators' Guild charter, on the unmerged law branch, both said the
+Guild Master and the Show Owner leave the office list and head their own bodies; the requirements did not read them,
+the plan folded both into the Compact's list, and the vacancy rule made the Prime Minister carry the guild's duties —
+caught in review.
 ## P — plan
 
 ### P1. Every new mixin, Api, class, hook, registry and document kind cites the ledger
@@ -165,6 +175,22 @@ the share of hosts that answers yes. *Evidence:* moderation go-live !755 put
 answering yes — with *"quiet-no risk accepted"* in its host table; the owner:
 *"moderationGrants() on Employed is a little weird. how many jobs do you expect
 to grant moderation?"* The read moved to `ModerationLogic`.
+
+⛔⛔ **A P2 flag the owner has not answered blocks `/build`** (2026-12-07). Writing
+*"for the owner's eye, not accepted"* in the host table is not an answer: the
+once-over must put the question to the owner, and the build does not start until
+they rule. ⭐ **And when the capability is opt-in — an app you install, a tool
+you carry, a seat you hold — its state lives on THAT object, never the body.** A
+person who never opts in must hold nothing of it: no field, no method, no
+predicate answering "no". The body never names one app; it tells its line
+something happened and the line's apps hear it. *Evidence:* broadcast !791 put
+`BroadcastMixin` + `BroadcastRecordMixin` on every Avatar (~40 members, twelve
+fields) for one streamer; the plan flagged it "for the owner's eye, not
+accepted" and the build ran anyway. The owner, in review: *"I hate that we keep
+piling mixins onto avatar for basically one player: me"* — then, after the move
+left `rearmRodney()` in `PrimaryAvatar`: *"why avatar should have anything to do
+with rodney"*. The stream moved onto the per-person Rodney app, and the line
+raises generic app hooks.
 
 ### P3. Refuse, skip or throw — never silent
 For every path that can fail: the world says no → a refusal; a read finds
@@ -347,6 +373,31 @@ subtree anyway, through inheritance, an allow list or a stale row? Both must ans
 read. *Evidence:* privacy-holes !792. The plan made a home "its member's alone": the `/home` root's holder (the
 executive) reads nothing inside one. But `title readers /home public` was accepted, and the nearest setting above
 `/home/<key>` opened every home that had none of its own. Found only by the `/finalize` audit, after a green build.
+
+### P24. Is a new write path the narrowest write that does the job?
+
+For every new way to write stored state, especially one that writes a record whose host is not loaded, name three
+things. **What it changes:** one entry, not a whole field or map. **When it reads what it changes:** inside the same
+write queue as every other writer of that record. **Who may call it, and on whose record:** a `where` clause tied to
+the caller's own scope, not a mixin gate alone. A general door (`storeField(scope, mixin, field, value)`) is the
+wrong shape even with one caller. Its gate admits every class that composes the mixin, and its arguments are free.
+*Evidence:* mind !790. The plan approved `PersistableApi.storeField` as `storedField`'s "write twin". The `/finalize`
+audit found that any mind body could write any field of any player's record. It also replaced the whole `reserves` map
+from a read outside the queue, so a concurrent save could be overwritten with stale values. It became
+`storeReserveLevel`: one entry's level, changed inside the queue, callable only by a shade on its own person's
+equanimity.
+
+### P25. Is the build adding an entry to a code table of things a person, a body or a law creates in the world?
+
+A table in code — a constant array of offices, institutions, seats, a closed list of who may hold what — makes the pen
+for creating one of those things the kernel's, whoever the world says creates them. If a law creates it, a body
+founds it or a person authors it, it is **content rows**: one row per thing, each citing where it comes from (the
+provision, the charter, the author), read on use through one door. A table is right only for a vocabulary the engine
+itself defines (a `BoundaryRole`, a branch of the tree). And a row about a body the polity does not run (a private
+guild, a company) belongs with that body, not in the polity's list. *Evidence:* archive !799. The plan extended
+`OFFICE_APPARATUS` with the Archivist because it was "authored code already"; the owner: *"that's exactly the kind of
+centralized list we hate."* Offices became `office` rows citing the law that creates each, and the Guild Master and the
+Show Owner left the Compact's list for their own bodies.
 
 ## B — build
 

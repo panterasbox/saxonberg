@@ -174,7 +174,7 @@ describe('phase change — boil + freeze (ice → water → steam)', () => {
   });
 
   it('solidifies a liquid to a cast below its melting point', async () => {
-    // The freeze clones the `/stuff/thing/Casting` template; the faked-Mongo test has
+    // The freeze clones the `/stuff/thing/casting/Casting` template; the faked-Mongo test has
     // no clone pipeline, so stub `StuffApi.clone` to mint a fresh Casting (the
     // banking-suite precedent).
     const cloneSpy = vi
@@ -194,7 +194,7 @@ describe('phase change — boil + freeze (ice → water → steam)', () => {
       // cleared after it, and a read of a cleared material is loud now
       // (load-on-use W8).
       for (let i = 0; i < 6; i++) await flush();
-      expect(cloneSpy).toHaveBeenCalledWith('/stuff/thing/Casting');
+      expect(cloneSpy).toHaveBeenCalledWith('/stuff/thing/casting/Casting');
       // A cast solid of the frozen water dropped into the scope.
       const cast = room
         .getContents()

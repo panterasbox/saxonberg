@@ -21,7 +21,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { KeptAnimal } from '../KeptAnimal';
 import { Idea } from '../../stuff/Idea';
 import { ContainerMixin } from '../../spatial/Container';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { StuffApi } from '../../../api/stuff';
 import { SpeciesApi } from '../../../api/species';
 import { PersistableApi } from '../../../api/persistable';
@@ -33,7 +33,7 @@ class Room extends ContainerMixin(Idea) {}
 
 beforeEach(() => {
   StuffApi.clearAll();
-  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   vi.spyOn(SpeciesApi, 'preloadAnatomy').mockResolvedValue(undefined);
   vi.spyOn(PersistableApi, 'placeIdOf').mockReturnValue('/test/world/Lane');
 });

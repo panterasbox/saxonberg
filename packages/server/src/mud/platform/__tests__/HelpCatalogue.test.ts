@@ -11,7 +11,7 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import HelpCatalogue, { type AuthorSurface } from "../idea/HelpCatalogue";
+import HelpCatalogue, { type AuthorSurface } from "../idea/catalogue/HelpCatalogue";
 import { Mixins } from "../../lib/mixin";
 import { StuffApi } from "../../api/stuff";
 import { makeStuff } from "../../lib/security/__tests__/test-setup";

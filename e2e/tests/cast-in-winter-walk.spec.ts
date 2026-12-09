@@ -30,7 +30,7 @@ test.describe('cast in winter — walked', () => {
 
   test('⭐ step 1: the byre says its herd warms it', async ({ browser }) => {
     const { page } = await openWorldAs(browser, 'ciw-walk', {
-      startLocation: '/world/terminus/hearts-delight/dairy/place/byre',
+      startLocation: '/world/terminus/country/hearts-delight/dairy/place/byre',
     });
     const said = await sayAwaiting(page, 'analyze rooms', /warmer than it would stand empty|fabric|room/i);
     expect(said).toMatch(/warmer than it would stand empty/i);

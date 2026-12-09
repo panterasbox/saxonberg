@@ -1,0 +1,9 @@
+# The `tip` alert (broadcast D9) — a player tips the streamer's character
+# while they are on air: money in the game, so the Saxonberg brand — the
+# seal stamps on a coin. Always a character's act: no unlinked form.
+brand: saxonberg
+animation: seal-coin
+seconds: 7
+linked:
+  words: "The Treasury acknowledges a contribution from {{ name }}, in the realm's own coin."
+  sound: sound/strongbox.ogg

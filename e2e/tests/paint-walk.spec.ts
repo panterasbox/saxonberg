@@ -14,7 +14,7 @@ import { openWorldAs, runCommand } from './helpers';
  * words, and the colorman's counter sells.
  */
 
-const SHOP = '/world/terminus/wharfside/colorman/place/shop';
+const SHOP = '/world/terminus/city/wharfside/colorman/place/shop';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 
 async function transcript(page: Page): Promise<string> {
@@ -148,7 +148,7 @@ test.describe('the paint build, in a browser', () => {
 
   test('⭐ the Hesper at the bar: a hull takes paint from where she lies; she is no building to maintain', async ({ browser }) => {
     test.setTimeout(600_000);
-    const MOUTH = '/world/terminus/estuary/estuary-mouth';
+    const MOUTH = '/world/terminus/coast/estuary/estuary-mouth';
     const w = await openWorldAs(browser, 'paint-hull', { startLocation: MOUTH });
     const { page, handle } = w;
     try {

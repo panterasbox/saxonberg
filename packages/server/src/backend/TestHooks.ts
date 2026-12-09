@@ -24,6 +24,12 @@ export interface TestCast {
    * beside a new one. Absent: the account is as old as it is.
    */
   accountAgeS?: number;
+  /**
+   * ⭐ Offices to empty at sign-in (archive D36), before any `offices:` are
+   * seated — how a drive hands back a seat no verb can vacate (an elected
+   * one: the Prime Minister's returns to its holder by rule).
+   */
+  vacate?: readonly string[];
 }
 
 /**
@@ -75,6 +81,7 @@ import { ExecutionContextApi } from '../mud/api/execution-context';
 import { User } from '../mud/lib/identity/User';
 import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
 import { TwitchStaging } from './TwitchStaging';
+import { PlatformStaging } from './PlatformStaging';
 import { KickProfile } from '../mud/lib/identity/KickProfile';
 import { GoogleProfile } from '../mud/lib/identity/GoogleProfile';
 import { PlayerApi } from '../mud/api/player';
@@ -186,6 +193,7 @@ export class TestHooks {
           // provider round trip.
           await TestHooks.#linkAccounts(id, handle, linked);
           if (cast.accountAgeS !== undefined) await TestHooks.#ageAccount(id, cast.accountAgeS);
+          for (const office of cast.vacate ?? []) await CompactApi.vacateOfficeForTest(office);
           // Optionally provision a ready character so in-world E2E tests
           // skip char-gen. char-gen specs omit this (0 chars → intake).
           if (withCharacter) {
@@ -223,6 +231,13 @@ export class TestHooks {
     if (!user) return;
     user.createdAt = new Date(Date.now() - ageS * 1000);
     await user.save();
+    // A body still resident from an earlier sign-in holds its own copy of the
+    // account, and the jury pool reads that copy first: age it too, or a
+    // re-aged account reads young until the body leaves memory.
+    for (const playerId of user.playerIds ?? []) {
+      const live = PlayerApi.findAvatarByPlayerId(playerId)?.getUser();
+      if (live && String(live._id) === userId) live.createdAt = user.createdAt;
+    }
   }
 
   /**
@@ -368,11 +383,11 @@ export class TestHooks {
       );
       return status;
     };
-    // ⭐ First an instrument (stream arrival D17): the Broadcast app on the
+    // ⭐ First an instrument (stream arrival D17): the Rodney app on the
     // phone the character already carries, installed from the store.
-    const installed = await run('apps install broadcast');
+    const installed = await run('apps install rodney');
     if (installed !== 'ok') {
-      throw new Error(`TestHooks: 'apps install broadcast' answered ${String(installed)} for ${playerId}`);
+      throw new Error(`TestHooks: 'apps install rodney' answered ${String(installed)} for ${playerId}`);
     }
     await run(`program create ${name}`);
     const ran = await run(`program run ${name}`);
@@ -638,6 +653,52 @@ export class TestHooks {
   }
 
   /**
+   * ⭐ TEST-ONLY: drive the staged Kick or YouTube (broadcast W5) — the
+   * fakes the running readers talk to once installed
+   * (`PlatformStaging`). Ops:
+   *
+   *   - `install` — swap the `service`'s client transport in (do it before
+   *     the streamer's channel is read, or re-attach the feed after);
+   *   - `event` — Kick: one verified webhook event (`{channel: <slug>,
+   *     type, payload}`); YouTube: one live-chat item (`{item}`) down the
+   *     staged broadcast's open read;
+   *   - `state` — Kick's subscriptions and YouTube's open reads.
+   *
+   * Same gates as the clock.
+   */
+  public static async stageSupport(
+    service: string,
+    op: string,
+    spec: Record<string, unknown>,
+  ): Promise<Record<string, unknown>> {
+    TestHooks.#assertTestMode('stageSupport');
+    if (service !== 'kick' && service !== 'youtube') {
+      throw new Error(`TestHooks.stageSupport: no service '${service}' (kick | youtube)`);
+    }
+    const staged = PlatformStaging.get();
+    const obj = (v: unknown): Record<string, unknown> =>
+      typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+    switch (op) {
+      case 'install':
+        return staged.install(service);
+      case 'event':
+        return ExecutionContextApi.runRoot(
+          TestHooks,
+          'stageSupport',
+          async () =>
+            service === 'kick'
+              ? staged.kickEvent(String(spec.channel ?? ''), String(spec.type ?? ''), obj(spec.payload))
+              : staged.youtubeItem(obj(spec.item)),
+          { acting: { system: 'test-harness' } },
+        );
+      case 'state':
+        return staged.state();
+      default:
+        throw new Error(`TestHooks.stageSupport: no op '${op}'`);
+    }
+  }
+
+  /**
    * ⭐ TEST-ONLY: drive the staged Twitch (moderation-go-live N19) — the
    * fake the running relay's `TwitchClient` talks to once installed. Ops:
    *
@@ -646,6 +707,11 @@ export class TestHooks {
    *     name}, text, messageId}`), as a `channel.chat.message` notification;
    *   - `delete` — Twitch removed one line (`messageId`, `chatterId`);
    *   - `clear` — Twitch banned or timed out `chatterId`, clearing their lines;
+   *   - `support` — a sub, resub, gift, community gift or raid notice, or a
+   *     cheer (`{notice, chatter, months?, total?, viewers?, bits?,
+   *     communityGiftId?}`) (broadcast W5);
+   *   - `followers` — new follows of `channel` (`followers: [{id, login,
+   *     name}]`), and with `grant` a Twitch user's staged follower consent;
    *   - `mods` — `twitchUserId` moderates these `channels` (logins);
    *   - `calls` — the bans and timeouts the game asked Twitch for;
    *   - `state` — open sockets and the subscriptions created.
@@ -686,6 +752,55 @@ export class TestHooks {
           broadcaster_user_id: channelId,
           target_user_id: str(spec.chatterId),
         });
+      case 'support': {
+        // ⭐ A support notice (broadcast W5): `notice` is Twitch's
+        // `notice_type` (`sub`, `resub`, `sub_gift`, `community_sub_gift`,
+        // `raid`) as a `channel.chat.notification`, or `cheer` — a line
+        // carrying `bits`, as a `channel.chat.message`.
+        const chatter = (spec.chatter ?? {}) as Record<string, unknown>;
+        const num = (v: unknown): number | undefined => (typeof v === 'number' ? v : undefined);
+        const who = {
+          broadcaster_user_id: channelId,
+          broadcaster_user_login: str(spec.channel).toLowerCase(),
+          chatter_user_id: str(chatter.id),
+          chatter_user_login: str(chatter.login),
+          chatter_user_name: str(chatter.name) || str(chatter.login),
+          chatter_is_anonymous: false,
+        };
+        const notice = str(spec.notice);
+        if (notice === 'cheer') {
+          return staged.notify('channel.chat.message', {
+            ...who,
+            message_id: str(spec.messageId),
+            message: { text: str(spec.text) || `Cheer${num(spec.bits) ?? 1}` },
+            cheer: { bits: num(spec.bits) ?? 1 },
+          });
+        }
+        const bodies: Record<string, Record<string, unknown>> = {
+          sub: { sub_tier: '1000', is_prime: false, duration_months: 1 },
+          resub: { cumulative_months: num(spec.months) ?? 2, duration_months: 1, sub_tier: '1000', is_prime: false, is_gift: false },
+          sub_gift: { duration_months: 1, sub_tier: '1000', recipient_user_id: `e2e:giftee-${Math.random().toString(36).slice(2, 8)}`, community_gift_id: str(spec.communityGiftId) || null },
+          community_sub_gift: { id: str(spec.communityGiftId) || 'e2e-cg', total: num(spec.total) ?? 1, sub_tier: '1000' },
+          raid: { user_id: str(chatter.id), user_login: str(chatter.login), user_name: str(chatter.name) || str(chatter.login), viewer_count: num(spec.viewers) ?? 0 },
+        };
+        const body = bodies[notice];
+        if (!body) throw new Error(`TestHooks.stageTwitch: no support notice '${notice}'`);
+        return staged.notify('channel.chat.notification', { ...who, notice_type: notice, [notice]: body });
+      }
+      case 'followers': {
+        // ⭐ New follows of `channel` (broadcast W5), and — with `grant` — the
+        // streamer's staged consent to the follower read.
+        const followers = (Array.isArray(spec.followers) ? spec.followers : []).map((f) => {
+          const o = (f ?? {}) as Record<string, unknown>;
+          return { id: str(o.id), login: str(o.login), name: str(o.name) || str(o.login) };
+        });
+        return ExecutionContextApi.runRoot(
+          TestHooks,
+          'stageTwitch',
+          () => staged.follow(str(spec.channel), followers, str(spec.grant) || undefined),
+          { acting: { system: 'test-harness' } },
+        );
+      }
       case 'mods': {
         const channels = Array.isArray(spec.channels) ? spec.channels.map(str) : [];
         staged.setModerated(str(spec.twitchUserId), channels);

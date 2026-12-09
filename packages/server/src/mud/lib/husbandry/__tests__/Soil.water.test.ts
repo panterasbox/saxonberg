@@ -22,7 +22,7 @@ import type { Soil } from '../Soil';
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../quantity';
 import { makeStuff } from '../../security/__tests__/test-setup';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 
 class Ground extends SoilMixin(ReservedMixin(Idea)) {}
 class Turnout extends ThrottleableMixin(SealableMixin(Idea)) {}

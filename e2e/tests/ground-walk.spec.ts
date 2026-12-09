@@ -23,19 +23,19 @@ import { openWorldAs, runCommand, commandInput } from './helpers';
  * was the one that lied by omission.
  */
 
-const CROSSING = '/world/terminus/university-avenue/place/crossing';
-const SQUARE = '/world/terminus/market/square';
-const YARD = '/world/terminus/goods-yards/yard';
-const LANE = '/world/terminus/hinkley-hills/place/lane';
+const CROSSING = '/world/terminus/city/university-avenue/place/crossing';
+const SQUARE = '/world/terminus/city/market/square';
+const YARD = '/world/terminus/city/goods-yards/yard';
+const LANE = '/world/terminus/hills/hinkley-hills/place/lane';
 const HEATH = '/world/moor/stormy-heath';
-const SMITHY = '/world/terminus/hearthworks/place/smithy';
+const SMITHY = '/world/terminus/city/hearthworks/place/smithy';
 // ⭐ A minted bedroom interior. It was the dorm row stood up alone — an
 // orphan room with no unit, no door and no copy — which can no longer exist:
 // each let unit is a zone of its own and its row refuses a room
 // (zone-instancing D4). The furnishing archetype is the same kind of row,
 // outside any copied zone.
 const DORM = '/stuff/place/room/bedroom';
-const CLEARING = '/world/terminus/rejection/hanging-wood/oak-clearing';
+const CLEARING = '/world/terminus/hills/rejection/hanging-wood/oak-clearing';
 
 /**
  * Everything the transcript pane holds, as a player reads it.

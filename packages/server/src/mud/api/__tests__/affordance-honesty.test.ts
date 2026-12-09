@@ -55,7 +55,7 @@ import type { AffordanceEntry } from '@saxonberg/types';
 const CONTRIBUTED = [
   'platform/cmd/combat/attack.yaml',
   'platform/cmd/bulk/drink.yaml',
-  'platform/cmd/social/talk.yaml',
+  'platform/cmd/social/speech/talk.yaml',
   'platform/cmd/perception/look.yaml',
   'platform/cmd/inventory/get.yaml',
   'platform/cmd/inventory/drop.yaml',

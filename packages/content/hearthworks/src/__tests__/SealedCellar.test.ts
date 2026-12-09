@@ -30,8 +30,8 @@ describe('SealedCellar (hearthworks)', () => {
 
   it('is the class the cellar row names, at the pack path', () => {
     const row = parse(
-      readFileSync(`${PACK}content/world/terminus/hearthworks/place/cellar.yaml`, 'utf8'),
+      readFileSync(`${PACK}content/world/terminus/city/hearthworks/place/cellar.yaml`, 'utf8'),
     ) as { class: string };
-    expect(row.class).toBe('/world/terminus/hearthworks/place/SealedCellar');
+    expect(row.class).toBe('/world/terminus/city/hearthworks/place/SealedCellar');
   });
 });

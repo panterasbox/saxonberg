@@ -181,7 +181,7 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
      * `CommandGiver` discovery via the `self` slot (the Contacts pattern).
      */
     static commandContributions: CommandContributions = {
-      self: ["platform/cmd/social/notify.yaml"],
+      self: ["platform/cmd/social/people/notify.yaml"],
       peers: [],
       environment: [],
     };

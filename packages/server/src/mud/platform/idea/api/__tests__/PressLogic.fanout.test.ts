@@ -38,7 +38,7 @@ import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/t
 import type { ReleaseFeedFrame, ReleaseRow, SubscriptionDeltaEnvelope } from '@saxonberg/types';
 import { SESSION_SUBSCRIPTIONS, SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import Interactive from '../../Interactive';
-import PressFeedSource from '../../PressFeedSource';
+import PressFeedSource from '../../source/PressFeedSource';
 
 /** The acting author (the giver) whose templatePath is stamped onto rows. */
 class TestAuthor extends Idea {
@@ -277,4 +277,5 @@ describe('PressLogic fan-out (inline, presence-public)', () => {
     expect(healthy.received).toHaveLength(1);
     expect(healthy.received[0]!.action).toBe('upsert');
   });
+
 });

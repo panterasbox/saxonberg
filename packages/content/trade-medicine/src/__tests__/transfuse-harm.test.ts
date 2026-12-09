@@ -30,7 +30,7 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { SchedulerApi } from '@saxonberg/server/mud/api/scheduler';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { EventApi } from '@saxonberg/server/mud/api/event';
-import EventRegistry from '@saxonberg/server/mud/platform/idea/EventRegistry';
+import EventRegistry from '@saxonberg/server/mud/platform/idea/registry/EventRegistry';
 import { Stuff as StuffBase } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { CommandContext } from '@saxonberg/server/mud/api/command';
 import type { MqlOneResult } from '@saxonberg/server/mud/api/mql';
@@ -183,7 +183,7 @@ describe('transfuse — the engaged give lands after its controller is gone (con
     // The scheduler subscribes to StuffDestructed on start → EventRegistry.
     const reg = await StuffApi.create(() => {
       const r = new EventRegistry();
-      StuffBase._stampTemplatePath(r, '/platform/idea/EventRegistry');
+      StuffBase._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
       return r;
     });
     StuffApi.unregister(reg);

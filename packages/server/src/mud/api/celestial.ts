@@ -468,7 +468,7 @@ export class CelestialApi {
    * altitude formulas above can be checked.
    *
    * The live consumer is {@link skyFactorNow}; this is the seam it sits
-   * on. `opts` supplies the four playtest dials (`settings/light.yaml`);
+   * on. `opts` supplies the four playtest dials (`settings/world/light.yaml`);
    * omitted, the shipped values apply.
    */
   public static skyIlluminanceFactor(

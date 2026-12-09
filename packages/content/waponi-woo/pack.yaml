@@ -1,6 +1,6 @@
 id: waponi-woo
 version: 0.1.0
-root: /world/terminus/waponi-woo
+root: /world/terminus/country/waponi-woo
 description: >-
   Waponi Woo — a VENUE pack (sugar W5): a volcanic island a day and a half's
   sail south of Terminus, frost-free at 30°, where sugar cane grows. A
@@ -18,7 +18,7 @@ requires:
   title:
     # A cane island: its ground is farmland (cover build). Without this it
     # inherited the city's civic zoning and nothing could be sown on it.
-    - { extent: /world/terminus/waponi-woo, parentParcel: /world/terminus, holder: { group: waponi-woo }, landUse: agricultural }
+    - { extent: /world/terminus/country/waponi-woo, parentParcel: /world/terminus, holder: { group: waponi-woo }, landUse: agricultural }
 
 # ⚠ No boot entries: the estate's brains are deferred (sugar W5), so
 # nothing here acts unobserved — the place loads when somebody comes.

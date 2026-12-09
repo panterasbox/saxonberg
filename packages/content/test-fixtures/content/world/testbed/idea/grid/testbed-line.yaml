@@ -9,7 +9,7 @@ data:
   sources:
     - /world/testbed/thing/windmill
     - /world/testbed/thing/panels
-    - /world/testbed/thing/converter
+    - /world/testbed/thing/mana-converter/converter
   nodes:
     - { name: market, at: /world/testbed/place/market }
     - { name: lane, at: /world/testbed/place/lane }

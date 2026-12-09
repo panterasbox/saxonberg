@@ -1,0 +1,91 @@
+# The estuary mouth — the end of the water lane, and the edge of the
+# realm's map.
+#
+# The export road HAS an end a barge can be at, so "carry it downriver"
+# is a thing you can do rather than a direction you can face.
+#
+# ⭐ And since the maritime build it is also a LANDING: the bar is the
+# Greywater's linear passage across the mouth, and a ship made fast here
+# from the bar is reached by a way named for her (`go hesper`). The sea is still not content in the
+# room sense — nothing is ever inside the Greywater; its places are its
+# nodes, and this room is the content behind one of them.
+class: /platform/place/Shore
+data:
+  floor: { material: /stuff/idea/material/earth/tidal-mud }
+  shortDescription: mouth of the estuary
+  keywords: [mouth, estuary]
+  register: definite
+  alternateNames: [estuary, saltings, marsh, water]
+  _address: terminus/city/wharfside/estuary-mouth
+  _biomePath: /stuff/idea/biome/outdoor/baseline
+  longDescription: |
+    The banks give up. The river spreads into a mile of saltings and mud and channels that move between one season and the next, and the made path ends at a post with a lamp bracket on it and no lamp.
+
+    A deep channel keeps to the northern side and is marked, after a fashion, by withies pushed into the mud, out to the bar. Beyond that there is grey water and a great deal of sky. East, a strand of pale sand runs under a headland.
+  coords:
+    x: 3
+    y: 0
+    z: 0
+  # ⭐⭐ The saltings, furnished: two pans on the brick beds. You fill them
+  # from the channel — the tide itself (underwater D25), a water this shore
+  # cites, never a fixture standing in for it. ⚠ `props:` — fixtures of the
+  # place, not things somebody left.
+  #
+  # ⭐ TWO pans, deliberately: one is an apparatus and two is an industry, and
+  # a player who fills one on a dry week and one on a wet one has the whole
+  # lesson side by side without anybody explaining it.
+  props:
+    # ⭐ What a ship lying at the bar makes her lines fast round:
+    # the Hesper lies here, and her way aboard is named for her.
+    - { template: /platform/thing/bollard, count: 2 }
+    # ⭐ A sailing dinghy drawn up on the shingle (the river build, D20).
+    - /system/transport/thing/sailing-dinghy
+    - /trade/quarrying/thing/salt-pan
+    - /trade/quarrying/thing/salt-pan
+  exits:
+    west:
+      destination: /world/terminus/coast/estuary/reach
+      media: [ground, water]
+      edgeMinutes: 4
+    east:
+      destination: /world/terminus/coast/estuary/strand
+      media: [ground]
+      edgeMinutes: 2
+    # ⭐ Into the channel (underwater D25): the deep water by the withies,
+    # the Greywater's tide running in and out of the river.
+    north:
+      destination: /world/terminus/coast/estuary/channel
+      media: [water]
+      # A swim out over the bar, short; every corridor edge carries a budget.
+      edgeMinutes: 2
+    # ⭐ The Port of Terminus: the harbor's quays lie inside the
+    # bar on this bank, and the made path runs on round to them.
+    south:
+      destination: /world/terminus/city/harbor/town-quay
+      media: [ground]
+      edgeMinutes: 3
+  # ⭐ The channel is the Greywater's tide coming up the river (underwater
+  # D25): `look channel` reads which way it runs; `fill pan from tide` draws
+  # brine from it.
+  waters:
+    channel: /stuff/idea/WaterExpanse/greywater
+  # ⭐ The last of the Kestrel's left bank (the river build): the made path
+  # ends here, beside the river's mouth.
+  frameSite: { frame: /stuff/idea/Watercourse/kestrel, cite: "estuary-0.3,left", span: 0.3, name: bank }
+  details:
+    channel:
+      keywords: [channel, tide, sea, brine, saltwater, "salt water", "deep water"]
+      description: |
+        Gray water in the deep channel along the withies, moving — in or out, depending on the hour. It smells of mud and iodine, and it is not fresh.
+    withies:
+      keywords: [withies, withy, marks, sticks]
+      description: |
+        Willow rods pushed into the mud along the edge of the deep water, leaning with the last tide. Somebody replaces them. There is no authority that says who, and there never has been.
+    saltings:
+      keywords: [saltings, marsh, mud, flats, samphire]
+      description: |
+        Grey-green and cut to pieces by creeks, dry twice a day and not the rest of the time. Nothing crosses it that does not know it, and knowing it is a trade of its own that this realm has not troubled to name.
+    post:
+      keywords: [post, lamp, bracket, pole]
+      description: |
+        Oak, set in a stone base, with an iron bracket at head height shaped to take a lamp. There is no lamp. There has not been one for long enough that the bracket has rusted shut.

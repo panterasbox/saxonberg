@@ -7,8 +7,8 @@
  * ⚠ It replaced the retired `requiresAuthor`, and the swap was the fix
  * for a real break rather than a tidy-up: the author tier was membership
  * of a group that seeded EMPTY, so on a fresh box *nobody* was an author,
- * the founder included, and the shipped gate refused the founder the verb
- * outright. There is no author tier any more (content-packs wave 3):
+ * the Prime Minister included, and the shipped gate refused the verb to
+ * everyone outright. There is no author tier any more (content-packs wave 3):
  * capability is title over a resource, and publishing is a position.
  *
  * The affordance was never the barrier — `AuthorMixin` rides

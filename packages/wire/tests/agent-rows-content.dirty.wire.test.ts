@@ -22,14 +22,14 @@ declareFile({
 
 const BAR = '/world/lounge/place/bar';
 const LOUNGE = '/world/lounge';
-const DELIGHT = '/world/terminus/hearts-delight';
-const DAIRYWOMAN = '/world/terminus/hearts-delight/agent/dairywoman';
+const DELIGHT = '/world/terminus/country/hearts-delight';
+const DAIRYWOMAN = '/world/terminus/country/hearts-delight/agent/dairywoman';
 const WILDS = '/world/newbie-wilds';
 const MULE = '/system/transport/agent/mule';
 const STEADING = '/world/newbie-wilds/steading/yard';
-const MERE = '/world/terminus/hollow-mere';
-const POOL = '/world/terminus/hollow-mere/place/pool';
-const FROG = '/world/terminus/hollow-mere/agent/frog';
+const MERE = '/world/terminus/hills/hollow-mere';
+const POOL = '/world/terminus/hills/hollow-mere/place/pool';
+const FROG = '/world/terminus/hills/hollow-mere/agent/frog';
 const JACKET = '/stuff/thing/clothes/field-jacket';
 
 /**

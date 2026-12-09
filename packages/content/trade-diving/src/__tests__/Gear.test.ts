@@ -70,12 +70,12 @@ function anchor(): Good {
 }
 
 function air(): Gas {
-  return (StuffApi.findByTemplatePath<Gas>('/stuff/idea/material/bulk/air') ??
+  return (StuffApi.findByTemplatePath<Gas>('/stuff/idea/material/gas/air') ??
     makeStuffAtPath(() => {
       const m = new Gas();
       m.setName('air');
       return m;
-    }, '/stuff/idea/material/bulk/air')) as unknown as Gas;
+    }, '/stuff/idea/material/gas/air')) as unknown as Gas;
 }
 
 function bag(): AirBag {

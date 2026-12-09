@@ -23,7 +23,7 @@ import type { Burner } from '../../../../../lib/fire/Burner';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import FireController from '../FireController';
-import WorldClockRegistry from '../../../WorldClockRegistry';
+import WorldClockRegistry from '../../../registry/WorldClockRegistry';
 import Oven from '../../../../thing/Oven';
 import Casting from '../../../../thing/Casting';
 import Garment from '../../../../thing/equipment/Garment';
@@ -149,7 +149,7 @@ beforeEach(async () => {
   // ⭐ The heat history needs a world clock a body can FIND: the harness
   // clears the registry's index entry after minting its clock, and a body
   // that finds no clock is idle (thermal's own guard).
-  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   material(AGENT, ['_agent']);
   material(CURED, ['_cured']);
   material(OVER, ['_over']);

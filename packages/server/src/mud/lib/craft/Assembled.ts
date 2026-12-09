@@ -661,13 +661,13 @@ export function AssembledMixin<TBase extends MixinConstructor>(Base: TBase) {
         'platform/cmd/crafting/fit.yaml',
         'platform/cmd/crafting/repair.yaml',
         'platform/cmd/crafting/salvage.yaml',
-        'platform/cmd/social/name.yaml',
+        'platform/cmd/social/people/name.yaml',
       ],
       peers: [
         'platform/cmd/crafting/fit.yaml',
         'platform/cmd/crafting/repair.yaml',
         'platform/cmd/crafting/salvage.yaml',
-        'platform/cmd/social/name.yaml',
+        'platform/cmd/social/people/name.yaml',
       ],
     };
 

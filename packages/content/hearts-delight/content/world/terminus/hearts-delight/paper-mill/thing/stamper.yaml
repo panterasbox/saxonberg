@@ -1,4 +1,0 @@
-# The Delight mill's stamper — on the millrace, the grist mill's water.
-extends: /trade/papermaking/thing/stamper
-data:
-  powerFrom: /world/terminus/hearts-delight/thing/millrace

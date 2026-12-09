@@ -742,7 +742,7 @@ for (const [house, operating] of operatingByPath) {
  * with a `continue` and **no log line is printed at all**.
  *
  * That is what happened to the tailor's cloth order: the general store
- * listed `/world/terminus/general-store/counter` and not the shop floor
+ * listed `/world/terminus/city/general-store/counter` and not the shop floor
  * it stands on, and the realm's second board posting silently never
  * existed. Nothing could see it: the brain declines nothing, the suite
  * asserts rows, and the log prints declines only.

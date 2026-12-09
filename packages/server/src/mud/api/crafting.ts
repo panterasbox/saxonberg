@@ -32,13 +32,13 @@ import type { BuildContribution, BuildMethod } from '../lib/craft/ManualBuild';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { CraftingLogic } from '../platform/idea/api/CraftingLogic';
-import JointCatalogue from '../platform/idea/JointCatalogue';
-import FormCatalogue from '../platform/idea/FormCatalogue';
+import JointCatalogue from '../platform/idea/catalogue/JointCatalogue';
+import FormCatalogue from '../platform/idea/catalogue/FormCatalogue';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 import type { BulkPayload } from '../lib/bulk/Bulkable';
 import type Material from '../lib/material/Material';
-import type RecipeCatalogue from '../platform/idea/RecipeCatalogue';
+import type RecipeCatalogue from '../platform/idea/catalogue/RecipeCatalogue';
 import { DocumentNotResidentError } from '../lib/errors';
 
 /**
@@ -556,9 +556,9 @@ function logic(): CraftingLogic {
   );
 }
 
-const JOINT_CATALOGUE = '/platform/idea/JointCatalogue';
-const FORM_CATALOGUE = '/platform/idea/FormCatalogue';
-const RECIPE_CATALOGUE = '/platform/idea/RecipeCatalogue';
+const JOINT_CATALOGUE = '/platform/idea/catalogue/JointCatalogue';
+const FORM_CATALOGUE = '/platform/idea/catalogue/FormCatalogue';
+const RECIPE_CATALOGUE = '/platform/idea/catalogue/RecipeCatalogue';
 
 export class CraftingApi {
   /**
