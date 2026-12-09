@@ -1,0 +1,1103 @@
+/**
+ * WorldClockRegistry — singleton Idea holding world-clock state and
+ * scheduling. Lives at `/platform/idea/registry/WorldClockRegistry`. The thin
+ * `WorldClockApi` facade at `api/worldclock.ts` is the only legitimate
+ * caller — every public method on this class carries
+ * `@CallSecurity(FromModule('/api/worldclock#WorldClockApi'))` so
+ * the security gate denies any other module's call. External code that
+ * grabs the Registry instance via `StuffApi.findByTemplatePath` gets a
+ * reference but `SecurityError` is thrown on any method call.
+ *
+ * State held here:
+ *   - Anchor pair (`anchorGameTimeS`, `anchorRealMs`) + `scale` +
+ *     `paused` — the math behind `getNow()` (D1 own-thing model).
+ *   - Injectable real clock (`nowMs`) and test-mode flag.
+ *   - `schedules` registry, the deadline-armed `heartbeat` handle, and
+ *     the periodic `snapshotBackstop` handle.
+ *
+ * HMR-aware: reload of `api/worldclock.ts` only drops the cached
+ * pointer in the Api; this Stuff's state survives. Reload of THIS file
+ * re-clones the Registry (state resets, `onCreate` re-runs
+ * idempotently) per HotReloadApi's pattern.
+ *
+ * Field privacy uses TypeScript `private` (not `#`) — instance methods
+ * dispatch through the call-security proxy, and `#`-private slots
+ * aren't reachable through the proxy receiver. The lock here comes
+ * from the `@CallSecurity` decorator on every public method, plus the
+ * Inter-Stuff Contract (only methods are external surface).
+ */
+
+import { MixinApi } from '../../../api/mixin';
+import { SecurityApi } from '../../../api/security';
+import { GrammarApi } from '../../../api/grammar';
+import { Idea } from '../../../lib/stuff/Idea';
+import type { VetoResult } from '../../../lib/errors';
+import { SecurityError } from '../../../lib/security/errors';
+import type { EvictionContext } from '../../../lib/stuff/Stuff';
+import { CallSecurity } from '../../../lib/security/decorators';
+import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
+import type { Stuff } from '../../../lib/stuff/Stuff';
+import { Quantity } from '../../../lib/quantity';
+import type { Calendar, CalendarDate } from '../../../lib/time/Calendar';
+import { DefaultCalendar } from '../../../lib/time/DefaultCalendar';
+import { WorldClockState } from '../../../lib/time/WorldClockState';
+import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
+import {
+  type ContinuationClaim,
+  ExecutionContextApi,
+  OMNI_SCOPE,
+} from '../../../api/execution-context';
+import { EventApi, type Subscription } from '../../../api/event';
+import { Events } from '../../../lib/events';
+import type {
+  ClockCallback,
+  ClockHandle,
+  CronPattern,
+  ScheduleOpts,
+  WorldClockSnapshot,
+} from '../../../api/worldclock';
+import { WorldClockApi } from '../../../api/worldclock';
+import { WeatherApi } from '../../../api/weather';
+import { FireApi } from '../../../api/fire';
+import { AddressApi } from '../../../api/address';
+import { CelestialApi } from '../../../api/celestial';
+import { CAMPUS_LATITUDE } from '../api/CelestialLogic';
+import { EARTH_LIKE } from '../../../lib/time/CelestialProfile';
+import { WEATHER_DEFAULTS } from '../../../lib/weather/WeatherType';
+
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
+/**
+ * Gate every public Registry method to the Api facade, the
+ * `WorldClockLogic` singleton (caller template path `/platform/idea/api/worldclock`,
+ * which actually forwards every call), OR an internal `this.foo()` call
+ * from within the Registry itself. The proxy intercepts ALL method
+ * dispatches (including `this`-calls inside method bodies), so a method
+ * like `boot()` that delegates to `this.restore(...)` would otherwise
+ * be denied — caller and target are both this Registry's proxy on
+ * internal calls, which `SelfOnly` permits.
+ */
+const WorldClockApiCallers = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/api/worldclock#WorldClockApi'),
+  SecurityPolicies.FromTemplate('/platform/idea/api/worldclock'),
+  SecurityPolicies.SelfOnly,
+);
+
+const MS_PER_SECOND = 1000;
+
+/** See `WorldClockApi`'s explanation — fractional second-drift tolerance. */
+const FIRE_EPSILON_S = 1e-9;
+
+/** Game-seconds in a game day — for the advance log line's game-day read. */
+const SECONDS_PER_GAME_DAY_LOG = 86_400;
+
+
+interface Schedule {
+  id: string;
+  nextFireAtS: number | null; // null = cancelled / expired
+  intervalS: number | null; // null = one-shot
+  remainingRuns: number | null; // null = unbounded
+  fireCount: number;
+  cb: ClockCallback;
+  host: Stuff | null;
+  tag: string | null;
+  /**
+   * ⭐ Held, not fired: it came due while its host was out of the story
+   * (cast-in-winter D7). Nowhere has no clock; `rebaseHost` shifts it by the
+   * time away and lets it go again.
+   */
+  suspended?: boolean;
+  hostSub: Subscription<unknown> | null;
+  handle: ClockHandle;
+  /**
+   * Circle scope captured at registration. The heartbeat runs under an
+   * omni maintenance root; a scoped schedule's callback is re-rooted
+   * under its birth scope so circle-registered clock work stays
+   * governed by the containment layers (the ScheduleApi precedent).
+   * `null` for every field/system registration — no extra work.
+   */
+  birthScope: string | null;
+  /** Fire once for a backlog of missed periods (`ScheduleOpts.coalesce`). */
+  coalesce: boolean;
+  /**
+   * ⭐⭐ The act it continues (tropes D2) — who was acting when it was armed
+   * (or the system it names, `ScheduleOpts.system`), that act's id and
+   * cause — replanted on every fire, so a clock callback acts as its
+   * starter, within the starter's act, and never as whoever moved the
+   * clock.
+   */
+  continuation: ContinuationClaim;
+}
+
+const WorldClockRegistryBase = Idea;
+
+export default class WorldClockRegistry extends WorldClockRegistryBase {
+  /**
+   * engine bookkeeping that happens to be Stuff-shaped: a registry holds the framework's own index, not world state anybody stands in.
+   *
+   * ⭐ Declared, not enumerated. This was one of twenty-seven
+   * template-path strings in `api/security.ts`, listed there
+   * *"because each is a singleton rather than a class of many"* —
+   * which a static on the class makes irrelevant. See
+   * `lib/security/BoundaryRole.ts`.
+   */
+  static boundaryRole: BoundaryRole = 'infrastructure';
+
+
+  /**
+   * Self-warming boot (the MaturationProfileCatalogue shape; no
+   * `WorldClockApi.boot()` sequencer line): restore the persisted
+   * game-time anchor (or seed a zero clock on a fresh DB), start the
+   * crash backstop, and register the system schedules. Runs when the
+   * boot manifest clones this Registry; `this.boot()` passes the
+   * gate via its `SelfOnly` arm.
+   */
+  public override async onCreate(_context?: unknown): Promise<void> {
+    await this.boot();
+  }
+
+  /**
+   * Residency veto - a load-bearing process-lifetime singleton is
+   * never culled by the self-eviction sweep.
+   */
+  public canEvict(_context: EvictionContext): VetoResult {
+    return { ok: false, reason: 'system singleton; never culled' };
+  }
+  /* ─── anchor state ─── */
+  private anchorGameTimeS = 0;
+  private anchorRealMs = 0;
+  private scale = WorldClockApi.DEFAULT_SCALE;
+  private paused = false;
+  /** Injectable real clock — every real-clock read goes through this. */
+  private nowMs: () => number = Date.now;
+  /** Suppress live heartbeat; tests drive `onHeartbeat` manually. */
+  private testMode = false;
+
+  /* ─── scheduler state ─── */
+  private schedules: Map<string, Schedule> = new Map();
+  private heartbeat: ScheduleHandle | null = null;
+  private snapshotBackstop: ScheduleHandle | null = null;
+
+  /* ────────────── core queries / control ────────────── */
+
+  @CallSecurity(WorldClockApiCallers)
+  public getNow(): Quantity<'s'> {
+    return Quantity.of(this.currentGameSeconds(), 's');
+  }
+
+  @CallSecurity(WorldClockApiCallers)
+  public getScale(): number {
+    return this.scale;
+  }
+
+  @CallSecurity(WorldClockApiCallers)
+  public setScale(scale: number): void {
+    this.assertNotQuarantined('setScale');
+    if (typeof scale !== 'number' || !Number.isFinite(scale) || scale <= 0) {
+      throw new TypeError(
+        `WorldClockApi.setScale: scale must be a positive finite number, got ${String(scale)}`,
+      );
+    }
+    this.reanchor();
+    this.scale = scale;
+    this.rearmHeartbeat();
+  }
+
+  @CallSecurity(WorldClockApiCallers)
+  public pauseClock(): void {
+    this.assertNotQuarantined('pause');
+    if (this.paused) return;
+    this.reanchor();
+    this.paused = true;
+    this.disarmHeartbeat();
+  }
+
+  @CallSecurity(WorldClockApiCallers)
+  public resumeClock(): void {
+    this.assertNotQuarantined('resume');
+    if (!this.paused) return;
+    // Resume from the frozen value exactly — re-anchor real time
+    // without advancing game time (AC2).
+    this.anchorRealMs = this.nowMs();
+    this.paused = false;
+    this.rearmHeartbeat();
+  }
+
+  @CallSecurity(WorldClockApiCallers)
+  public isPaused(): boolean {
+    return this.paused;
+  }
+
+  /* ─── persistence (own-thing model) ─── */
+
+  @CallSecurity(WorldClockApiCallers)
+  public snapshot(): WorldClockSnapshot {
+    return {
+      elapsedGameTimeS: this.currentGameSeconds(),
+      scale: this.scale,
+      lastShutdownRealMs: this.nowMs(),
+    };
+  }
+
+  @CallSecurity(WorldClockApiCallers)
+  public restore(snap: WorldClockSnapshot): void {
+    this.assertNotQuarantined('restore');
+    this.anchorGameTimeS = snap.elapsedGameTimeS;
+    this.anchorRealMs = this.nowMs();
+    this.scale = snap.scale;
+    this.paused = false;
+    // Schedules are never persisted; they start empty on a fresh boot.
+  }
+
+  /**
+   * Boot the clock: restore the persisted anchor (or seed a zero clock
+   * on fresh DB), start the crash backstop, register system schedules.
+   */
+  @CallSecurity(WorldClockApiCallers)
+  public async boot(): Promise<void> {
+    const state = await WorldClockState.loadOrSeed();
+    this.restore({
+      elapsedGameTimeS: state.elapsedGameTimeS,
+      scale: state.scale,
+      lastShutdownRealMs: state.lastShutdownRealMs,
+    });
+    this.startSnapshotBackstop();
+    this.registerSystemSchedules();
+    console.info(
+      `WorldClockApi: restored at ${state.elapsedGameTimeS}s ` +
+        `(scale ${state.scale}x)`,
+    );
+  }
+
+  @CallSecurity(WorldClockApiCallers)
+  public async shutdown(): Promise<void> {
+    this.pauseClock();
+    await this.persist();
+  }
+
+  /* ─── scheduling primitives ─── */
+
+  @CallSecurity(WorldClockApiCallers)
+  public after(
+    delay: Quantity<'s'> | string,
+    cb: ClockCallback,
+    opts?: ScheduleOpts,
+  ): ClockHandle {
+    const delayS = this.durationSeconds(delay);
+    return this.makeSchedule({
+      nextFireAtS: this.currentGameSeconds() + delayS,
+      intervalS: null,
+      remainingRuns: null,
+      cb,
+      opts,
+    });
+  }
+
+  @CallSecurity(WorldClockApiCallers)
+  public at(
+    deadline: Quantity<'s'>,
+    cb: ClockCallback,
+    opts?: ScheduleOpts,
+  ): ClockHandle {
+    return this.makeSchedule({
+      nextFireAtS: deadline.rawValue(),
+      intervalS: null,
+      remainingRuns: null,
+      cb,
+      opts,
+    });
+  }
+
+  @CallSecurity(WorldClockApiCallers)
+  public every(
+    interval: Quantity<'s'> | string,
+    cb: ClockCallback,
+    opts?: ScheduleOpts & { startAt?: Quantity<'s'>; runs?: number },
+  ): ClockHandle {
+    const intervalS = this.durationSeconds(interval);
+    if (intervalS <= 0) {
+      throw new RangeError(
+        `WorldClockApi.every: interval must be a positive game-time, got ${intervalS}s`,
+      );
+    }
+    const startAtS =
+      opts?.startAt?.rawValue() ?? this.currentGameSeconds() + intervalS;
+    return this.makeSchedule({
+      nextFireAtS: startAtS,
+      intervalS,
+      remainingRuns: opts?.runs ?? null,
+      cb,
+      opts,
+    });
+  }
+
+  @CallSecurity(WorldClockApiCallers)
+  public cancelByTag(tag: string, host?: Stuff): number {
+    let count = 0;
+    for (const s of [...this.schedules.values()]) {
+      if (s.tag !== tag) continue;
+      if (host && !this.sameHost(s.host, host)) continue;
+      this.cancelInternal(s);
+      count++;
+    }
+    return count;
+  }
+
+  @CallSecurity(WorldClockApiCallers)
+  public cancelByHost(host: Stuff): number {
+    let count = 0;
+    for (const s of [...this.schedules.values()]) {
+      if (!this.sameHost(s.host, host)) continue;
+      this.cancelInternal(s);
+      count++;
+    }
+    return count;
+  }
+
+  /**
+   * ⭐ A host is back in the story after `deltaS` away (cast-in-winter D7):
+   * every schedule it holds moves `deltaS` later — the ones held while it
+   * was out, and the ones not yet due — and the held ones go again.
+   */
+  @CallSecurity(WorldClockApiCallers)
+  public rebaseHost(host: Stuff, deltaS: number): number {
+    let count = 0;
+    for (const s of this.schedules.values()) {
+      if (!this.sameHost(s.host, host) || s.nextFireAtS === null) continue;
+      if (deltaS > 0) s.nextFireAtS += deltaS;
+      s.suspended = false;
+      count++;
+    }
+    if (count > 0) this.rearmHeartbeat();
+    return count;
+  }
+
+  /* ─── calendar-aware scheduling ─── */
+
+  @CallSecurity(WorldClockApiCallers)
+  public onDate(
+    date: CalendarDate | string,
+    cb: ClockCallback,
+    opts?: ScheduleOpts & { calendar?: Calendar },
+  ): ClockHandle {
+    const calendar = opts?.calendar ?? DefaultCalendar.singleton();
+    const deadline =
+      typeof date === 'string'
+        ? calendar.parseDate(date)
+        : calendar.compose(date);
+    return this.at(deadline, cb, opts);
+  }
+
+  @CallSecurity(WorldClockApiCallers)
+  public cron(
+    pattern: CronPattern,
+    cb: ClockCallback,
+    opts?: ScheduleOpts & { calendar?: Calendar },
+  ): ClockHandle {
+    const calendar = opts?.calendar ?? DefaultCalendar.singleton();
+    let cancelled = false;
+    let inner: ClockHandle | null = null;
+    let fireCount = 0;
+
+    const wrapper: ClockHandle = {
+      id: SecurityApi.uuid(),
+      get nextFireAt(): Quantity<'s'> | null {
+        return inner ? inner.nextFireAt : null;
+      },
+      get fireCount(): number {
+        return fireCount;
+      },
+      cancel(): void {
+        cancelled = true;
+        if (inner) inner.cancel();
+        inner = null;
+      },
+    };
+
+    const arm = (fromT: number): void => {
+      if (cancelled) return;
+      const nextT = this.nextCronMatch(pattern, fromT, calendar);
+      if (nextT === null) return;
+      inner = this.at(
+        Quantity.of(nextT, 's'),
+        () => {
+          fireCount++;
+          cb(wrapper);
+          if (!cancelled) arm(nextT);
+        },
+        opts,
+      );
+    };
+
+    arm(this.currentGameSeconds());
+    return wrapper;
+  }
+
+  /* ─── test seams ─── */
+
+  @CallSecurity(WorldClockApiCallers)
+  public _setNowProvider(fn: () => number): void {
+    this.testMode = true;
+    this.disarmHeartbeat();
+    this.nowMs = fn;
+  }
+
+  @CallSecurity(WorldClockApiCallers)
+  public _resetForTesting(): void {
+    for (const s of [...this.schedules.values()]) {
+      if (s.hostSub) {
+        try {
+          s.hostSub.unsubscribe();
+        } catch {
+          // ignore — test seam
+        }
+      }
+    }
+    this.schedules.clear();
+    this.disarmHeartbeat();
+    if (this.snapshotBackstop) {
+      ScheduleApi.cancel(this.snapshotBackstop);
+      this.snapshotBackstop = null;
+    }
+    this.testMode = true;
+    this.nowMs = () => 0;
+    this.anchorGameTimeS = 0;
+    this.anchorRealMs = 0;
+    this.scale = WorldClockApi.DEFAULT_SCALE;
+    this.paused = false;
+  }
+
+  @CallSecurity(WorldClockApiCallers)
+  public _advanceForTesting(realMs: number): void {
+    const target = this.nowMs() + realMs;
+    this.nowMs = () => target;
+    this.drainDue('_advanceForTesting');
+  }
+
+  /**
+   * Move world-time forward by `by` game-seconds, firing every schedule
+   * the skipped interval contains.
+   *
+   * See {@link WorldClockApi.advance} for the contract. ⛔ **A TEST
+   * SEAM**: the Api static that forwards here carries `@TestOnly`, so
+   * in a normal runtime it is deleted from the class and there is no
+   * path to this method at all. The difference from the other seam is
+   * which clock moves — `_advanceForTesting` moves the injected real
+   * clock (and so needs a now-provider, i.e. an in-process test), while
+   * this moves the game-time anchor and leaves the real clock alone,
+   * which is what a drive speaking over a socket needs.
+   */
+  @CallSecurity(WorldClockApiCallers)
+  public advance(by: Quantity<'s'> | string): void {
+    SecurityApi.assertNotFromEval('advance', 'testharness clock-advance <dur>');
+    this.assertNotQuarantined('advance');
+    const gameS = this.durationSeconds(by);
+    if (gameS < 0) {
+      throw new Error(
+        `WorldClockApi.advance: time only runs forward (got ${gameS}s)`,
+      );
+    }
+    if (gameS === 0) return;
+    // ⚠ A paused clock cannot DRAIN — `onHeartbeat` returns immediately
+    // while paused — so a jump taken here would bank the game-time and
+    // strand every schedule in the skipped interval, which is exactly
+    // the silent skip the drain exists to prevent. Refuse instead:
+    // `resume()` then `advance()` is the honest sequence.
+    if (this.paused) {
+      throw new Error(
+        'WorldClockApi.advance: the clock is paused — nothing in the ' +
+          'skipped interval could fire. Resume first.',
+      );
+    }
+    // Re-anchor first so the elapsed real interval is banked at the old
+    // scale, then jump the anchor. `anchorRealMs` is untouched by the
+    // jump, so live time keeps running from the new game-time.
+    // ⭐ **A jump of world time leaves a trace even in a test world.**
+    // It is irreversible by construction (time only runs forward) and
+    // it ages every reconcile-on-read system in the realm at once, so a
+    // silent one is the hardest thing here to diagnose after the fact —
+    // and a drive that jumps twenty days wants that line in the log
+    // beside whatever it then found. The production case is handled a
+    // rung up instead of here: `@TestOnly` removes the Api static, so
+    // outside a test world nothing reaches this at all.
+    // ⚠ The SERVER log, not `MudlogApi` — mudlog is a player-facing
+    // channel and needs a recipient (*"no recipient — pass opts.to, or
+    // call inside a command execution"*), and `advance` can be reached
+    // from boot or a test where there is nobody to tell. This is the
+    // same `console.info` the restore line above uses, for the same
+    // reason: it always lands.
+    //
+    // ⭐ The eval route is receipted SEPARATELY and better — the
+    // governed path already writes provenance plus a
+    // `sandbox.eval.governed` mudlog line naming who ran what against
+    // which extent. This line is the one that is true whoever called.
+    console.info(
+      `WorldClockApi: ADVANCED by ${Math.round(gameS)}s ` +
+        `(${(gameS / SECONDS_PER_GAME_DAY_LOG).toFixed(2)} game-days) ` +
+        `— every schedule in the interval drains`,
+    );
+    this.reanchor();
+    this.anchorGameTimeS += gameS;
+    this.drainDue('advance');
+    this.rearmHeartbeat();
+  }
+
+  /**
+   * Fire every schedule whose deadline now sits in the past, in order,
+   * until nothing is due. `onHeartbeat` itself catches an interval
+   * schedule up one missed period at a time, so this loop only has to
+   * re-ask after each pass.
+   */
+  private drainDue(who: string): void {
+    let guard = 0;
+    for (;;) {
+      if (this.paused) break;
+      const deadline = this.currentGameSeconds() + FIRE_EPSILON_S;
+      // ⚠ A schedule HELD because its host is out of the story (cast-in-winter
+      // D7) is not due: counting it spun this loop until the guard tripped
+      // (the drive's "heartbeat did not settle").
+      const anyDue = [...this.schedules.values()].some(
+        (s) => s.nextFireAtS !== null && s.nextFireAtS <= deadline && !s.suspended,
+      );
+      if (!anyDue) break;
+      // ⚠⚠ **Re-rooted under OMNI scope, and a live drive is what proved
+      // it necessary.** A drained schedule belongs to the WORLD, not to
+      // whoever happened to move the clock — but a bare
+      // `this.onHeartbeat()` inherits the caller's execution context, so
+      // an `advance` run from inside the `eval` sandbox fired the
+      // street-lighting tick *in the eval's circle scope*. It hit the
+      // sandbox boundary (`getPublicLighting` — context scope
+      // `/home/<player>` vs receiver scope `field`), threw an unhandled
+      // rejection, and **took the server process down.**
+      //
+      // ⭐ The live heartbeat already does exactly this in
+      // `rearmHeartbeat`; the drain simply has to agree with it. (And
+      // `_advanceForTesting` shares this loop, so it is fixed too — it
+      // never showed the bug only because a test has no circle scope to
+      // leak.)
+      ExecutionContextApi.runRoot(
+        WorldClockApi,
+        who,
+        () => {
+          this.onHeartbeat();
+        },
+        { acting: { system: 'world-clock' }, circleScope: OMNI_SCOPE },
+      );
+      if (++guard > 1_000_000) {
+        throw new Error(
+          `WorldClockApi.${who}: heartbeat did not settle ` +
+            '(runaway schedule?)',
+        );
+      }
+    }
+  }
+
+  /**
+   * ⛔⛔⛔ **No QUARANTINED context may mutate world time.**
+   *
+   * The sandbox's promise is that a circle's code has real effects which
+   * stay inside the circle. ⚠⚠ **There is no per-circle clock** — world
+   * time is global and shared by every player — so a clock mutation from
+   * inside a quarantine is a containment breach by construction, however
+   * well-intentioned the caller.
+   *
+   * ⭐ This is `shutdown`'s own argument, applied to its inverse.
+   * `shutdown` is `SystemRoot`-gated because *nothing in-world may
+   * FREEZE world-time*; by exactly the same reasoning nothing
+   * quarantined may SKIP it, slow it, pause it or re-anchor it. The taps
+   * build added `advance` next to that comment and ungated it, which was
+   * wrong, and the blanket `WorldClockApi` sandbox binding it also added
+   * exposed `pause`/`setScale`/`restore` along with it. Raised in
+   * review.
+   *
+   * ⭐ `getCircleScope()` is the containment build's single scope oracle
+   * (`runScoped` plants `circleScope`; `runGoverned` plants
+   * `jurisdictionBound` and no circle scope), so a GOVERNED eval — whose
+   * writes are real, bounded to an extent, and already receipted with
+   * provenance plus a mudlog line — passes, and a wire circle does not.
+   */
+  private assertNotQuarantined(op: string): void {
+    const scope = ExecutionContextApi.getCircleScope();
+    if (scope === null) return;
+    throw new Error(
+      `WorldClockApi.${op}: world time is GLOBAL and this caller is ` +
+        `quarantined in circle '${scope}'. A circle may not move the ` +
+        `realm's clock — there is no per-circle clock to move. Run it ` +
+        `in a governed jurisdiction, where the act is receipted.`,
+    );
+  }
+
+  /* ────────────── internal helpers ────────────── */
+
+  private currentGameSeconds(): number {
+    if (this.paused) return this.anchorGameTimeS;
+    const realDeltaMs = this.nowMs() - this.anchorRealMs;
+    return (
+      this.anchorGameTimeS + (realDeltaMs / MS_PER_SECOND) * this.scale
+    );
+  }
+
+  private reanchor(): void {
+    this.anchorGameTimeS = this.currentGameSeconds();
+    this.anchorRealMs = this.nowMs();
+  }
+
+  private async persist(): Promise<void> {
+    const snap = this.snapshot();
+    const state = await WorldClockState.loadOrSeed();
+    state.elapsedGameTimeS = snap.elapsedGameTimeS;
+    state.scale = snap.scale;
+    state.lastShutdownRealMs = snap.lastShutdownRealMs;
+    await state.save();
+  }
+
+  private startSnapshotBackstop(): void {
+    if (this.snapshotBackstop) return;
+    this.snapshotBackstop = ScheduleApi.recurring(
+      WorldClockApi.SNAPSHOT_INTERVAL_MS,
+      () => {
+        void this.persist().catch((err) => {
+          console.error('WorldClockApi: backstop snapshot failed:', err);
+        });
+      },
+      { propagateAttribution: false, mode: 'fixed-delay', system: 'clock' },
+    );
+  }
+
+  private registerSystemSchedules(): void {
+    // Weather segment-boundary coupling (D4). At each segment boundary
+    // weather fires a presence-gated restamp fan-out over occupied
+    // SkyExposed rooms so thermal's cached ambient picks up the new
+    // weather (cache invalidation, not a simulation tick — no weather
+    // state is stored or advanced). The scheduler owns the handle;
+    // weather holds nothing. Computing the first boundary forces the
+    // WeatherLogic singleton into existence (the "weather configured"
+    // signal), and the callback targets the stable WeatherApi.onBoundary
+    // facade so it survives WeatherLogic HMR. `every` re-arms against
+    // pause/scale internally; the boundary is recomputed from game-time
+    // on every boot, never persisted.
+    const nextBoundary = WeatherApi.nextBoundaryAfter(this.getNow());
+    this.every(
+      Quantity.of(WEATHER_DEFAULTS.SEGMENT_LENGTH_S, 's'),
+      () => void WeatherApi.onBoundary(),
+      { startAt: nextBoundary, tag: 'weather:boundary', system: 'weather' },
+    );
+
+    // Storm lightning strikes (Wave 2). A sub-segment recurring tick fires
+    // the presence-gated strike fan-out: occupied SkyExposed `storm` scopes
+    // roll `storm.strikeRate` and, on a hit, take an ambient strike routed
+    // through ElectricityApi.conduct. Scheduler owns the handle; weather
+    // holds nothing (no stored strike state) — the callback recomputes from
+    // game-time. The interval is the `storm.strikeIntervalS` dial.
+    const strikeInterval = WeatherApi.strikeIntervalSeconds();
+    this.every(
+      Quantity.of(strikeInterval, 's'),
+      // `void` at the CALL site: a tick fires and forgets, but the
+      // method still hands back its promise so a caller that needs to
+      // await the fan-out can.
+      () => void WeatherApi.onStormTick(),
+      {
+        startAt: Quantity.of(this.getNow().rawValue() + strikeInterval, 's'),
+        tag: 'weather:strike',
+        system: 'weather',
+      },
+    );
+
+    // Fire spread (the combustion driver). A presence-gated recurring tick
+    // fires the fan-out over occupied scopes: each burning object drains its
+    // fuel + radiates heat to co-located combustibles and through OPEN
+    // boundaries (a closed door is a firebreak), igniting any that cross their
+    // ignition point. An unwatched fire freezes (zero work in empty rooms).
+    // Scheduler owns the handle; fire holds nothing (Burning state lives on
+    // the objects). The interval is the `fire.tickIntervalSeconds` dial.
+    const fireInterval = FireApi.fireTickIntervalSeconds();
+    this.every(Quantity.of(fireInterval, 's'), () => FireApi.onFireTick(), {
+      startAt: Quantity.of(this.getNow().rawValue() + fireInterval, 's'),
+      tag: 'fire:tick',
+      system: 'fire',
+    });
+
+    // ⭐⭐ Civic street lighting (the envelope build). At each sunset the
+    // extents settle: each works out how many of its streets the
+    // treasury can cover, posts ONE appropriation for the fuel, and
+    // records which streets its money is lighting tonight. Nothing is
+    // minted and no lamp exists — the street is a property and the
+    // record is the extent's.
+    //
+    // ⚠ Armed by DAY rather than by a recomputed sunset, and that is
+    // the honest simplification: sunset drifts through the year, but a
+    // settle is idempotent per night (`_lightingNight` guards it), so
+    // firing at a fixed daily cadence from the first sunset lands
+    // inside the right night everywhere. The BOOT settle below is what
+    // makes a restart at midnight not un-light the town.
+    const nextSunset =
+      CelestialApi.nextSolarEvent(
+        EARTH_LIKE,
+        CAMPUS_LATITUDE,
+        this.getNow().rawValue(),
+        'sunset',
+      ) ?? this.getNow().rawValue();
+    this.every(
+      Quantity.of(EARTH_LIKE.dayLengthSeconds, 's'),
+      () => void AddressApi.settleStreetLighting(this.getNow().rawValue()),
+      { startAt: Quantity.of(nextSunset, 's'), tag: 'civic:lighting', system: 'lighting' },
+    );
+    // ⭐ And settle shortly AFTER boot if it is already dark: a reboot in
+    // the evening must not leave the town unlit until tomorrow's sunset.
+    //
+    // ⚠⚠ **A short delay, not an immediate call.** `registerSystemSchedules`
+    // runs during the clock's own restore, which is BEFORE the packs
+    // install — so an immediate settle walks a world with no localities
+    // and no streets in it, lights nothing, and stamps tonight as
+    // already-settled. The town then stays dark until the next sunset,
+    // which is two real hours away. Found by the drive: every funded
+    // street read *"the lamps stand cold"* on a fresh world.
+    //
+    // A minute of game time is five real seconds at the shipped scale —
+    // comfortably after boot, and still the same night.
+    if (CelestialApi.skyFactorNow() < CelestialApi.lampDuskFactor()) {
+      this.after(
+        Quantity.of(60, 's'),
+        () => void AddressApi.settleStreetLighting(this.getNow().rawValue()),
+        { tag: 'civic:lighting:boot', system: 'lighting' },
+      );
+    }
+    // ⭐ The archive's nightly copy (archive plan D12): armed here, on the
+    // WALL clock, with no boot entry of its own — and the late copy for a
+    // night the server missed, on the same short delay as the lighting's
+    // boot settle (the packs are not installed yet). Neither reads the
+    // nightly wipe's dials. Loaded on use, so the clock does not import the
+    // archive's backend at module load.
+    import('../../../api/archive')
+      .then(({ ArchiveApi }) => ArchiveApi.armNightly())
+      .catch((err: unknown) => console.error('[archive] could not arm the nightly copy', err));
+    this.after(
+      Quantity.of(60, 's'),
+      () => {
+        import('../../../api/archive')
+          .then(({ ArchiveApi }) => ArchiveApi.copyIfMissed())
+          .catch((err: unknown) => console.error('[archive] the late copy failed', err));
+      },
+      { tag: 'archive:late-copy', system: 'archive' },
+    );
+  }
+
+  /**
+   * The duration grammar `after()`, `every()` and `advance()` take,
+   * as game-seconds — the ONE parser (see {@link WorldClockApi.durationSeconds}).
+   */
+  @CallSecurity(WorldClockApiCallers)
+  public durationSeconds(d: Quantity<'s'> | string): number {
+    if (typeof d !== 'string') return d.rawValue();
+    // ⭐ The one duration grammar (naming overhaul D-C6).
+    const seconds = GrammarApi.parseDuration(d);
+    if (seconds === null) {
+      throw new Error(
+        `WorldClockApi: cannot parse duration '${d}' ` +
+          `(expected e.g. '5 minutes', '3 days', '2h')`,
+      );
+    }
+    return seconds;
+  }
+
+  private sameHost(a: Stuff | null, b: Stuff | null): boolean {
+    if (!a || !b) return false;
+    return a.stuffId === b.stuffId;
+  }
+
+  private makeSchedule(spec: {
+    nextFireAtS: number;
+    intervalS: number | null;
+    remainingRuns: number | null;
+    cb: ClockCallback;
+    opts?: ScheduleOpts;
+  }): ClockHandle {
+    const id = SecurityApi.uuid();
+    const registrantScope = ExecutionContextApi.getCircleScope();
+    const s: Schedule = {
+      id,
+      nextFireAtS: spec.nextFireAtS,
+      intervalS: spec.intervalS,
+      remainingRuns: spec.remainingRuns,
+      fireCount: 0,
+      cb: spec.cb,
+      host: spec.opts?.host ?? null,
+      tag: spec.opts?.tag ?? null,
+      hostSub: null,
+      handle: null as unknown as ClockHandle,
+      birthScope:
+        registrantScope === OMNI_SCOPE ? null : registrantScope,
+      coalesce: spec.opts?.coalesce === true,
+      continuation: this.armingContinuation(spec.opts?.system),
+    };
+    s.handle = {
+      id,
+      get nextFireAt(): Quantity<'s'> | null {
+        return s.nextFireAtS === null ? null : Quantity.of(s.nextFireAtS, 's');
+      },
+      get fireCount(): number {
+        return s.fireCount;
+      },
+      cancel: (): void => {
+        this.cancelInternal(s);
+      },
+    };
+
+    if (s.host) {
+      const hostId = s.host.stuffId;
+      s.hostSub = EventApi.on<{ stuffId: string }>(
+        Events.StuffDestructed,
+        (payload) => {
+          if (payload.stuffId !== hostId) return;
+          ExecutionContextApi.runRoot(
+            WorldClockApi,
+            'hostDestroyed',
+            () => {
+              this.cancelInternal(s);
+            },
+            { acting: { system: 'world-clock' }, circleScope: OMNI_SCOPE },
+          );
+        },
+      ) as unknown as Subscription<unknown>;
+    }
+
+    this.schedules.set(id, s);
+    this.rearmHeartbeat();
+    return s.handle;
+  }
+
+  private cancelInternal(s: Schedule): void {
+    if (!this.schedules.has(s.id)) return;
+    s.nextFireAtS = null;
+    if (s.hostSub) {
+      try {
+        s.hostSub.unsubscribe();
+      } catch (err) {
+        console.error(
+          `WorldClockApi: host-destruction unsubscribe threw for schedule '${s.id}'`,
+          err,
+        );
+      }
+      s.hostSub = null;
+    }
+    this.schedules.delete(s.id);
+    this.rearmHeartbeat();
+  }
+
+  private earliestDeadline(): number | null {
+    let earliest: number | null = null;
+    for (const s of this.schedules.values()) {
+      if (s.nextFireAtS === null || s.suspended) continue;
+      if (earliest === null || s.nextFireAtS < earliest) {
+        earliest = s.nextFireAtS;
+      }
+    }
+    return earliest;
+  }
+
+  private disarmHeartbeat(): void {
+    if (this.heartbeat) {
+      ScheduleApi.cancel(this.heartbeat);
+      this.heartbeat = null;
+    }
+  }
+
+  private rearmHeartbeat(): void {
+    this.disarmHeartbeat();
+    if (this.paused) return;
+    if (this.testMode) return;
+    const earliest = this.earliestDeadline();
+    if (earliest === null) return;
+    const gameDeltaS = earliest - this.currentGameSeconds();
+    const realMs = Math.max(0, (gameDeltaS / this.scale) * MS_PER_SECOND);
+    this.heartbeat = ScheduleApi.schedule(
+      realMs,
+      () => {
+        ExecutionContextApi.runRoot(
+          WorldClockApi,
+          'heartbeat',
+          () => {
+            this.onHeartbeat();
+          },
+          { acting: { system: 'world-clock' }, circleScope: OMNI_SCOPE },
+        );
+      },
+      { propagateAttribution: false, system: 'world-clock' },
+    );
+  }
+
+  /**
+   * The act a clock schedule continues (tropes D2): the one running as it
+   * is armed, or the system it names. ⭐ No work starts with nobody acting
+   * (D3): arming with nobody acting and no system named throws here, at
+   * the site that started the work.
+   */
+  private armingContinuation(system: string | undefined): ContinuationClaim {
+    const carried = ExecutionContextApi.captureContinuation();
+    if (system !== undefined) {
+      return Object.freeze({
+        actId: carried?.actId ?? null,
+        causeId: carried?.causeId ?? null,
+        commandId: carried?.commandId ?? null,
+        author: carried?.author ?? null,
+        actor: { actor: null, system },
+      });
+    }
+    if (carried === null) {
+      throw new SecurityError(
+        'WorldClockApi: no one is acting — arm a schedule inside an act, or name the system',
+      );
+    }
+    return carried;
+  }
+
+  private onHeartbeat(): void {
+    if (this.paused) return;
+    const now = this.currentGameSeconds();
+    const deadline = now + FIRE_EPSILON_S;
+    const due = [...this.schedules.values()]
+      .filter((s) => s.nextFireAtS !== null && s.nextFireAtS <= deadline && !s.suspended)
+      .sort((a, b) => (a.nextFireAtS as number) - (b.nextFireAtS as number));
+
+    for (const s of due) {
+      if (this.schedules.get(s.id) !== s || s.nextFireAtS === null) {
+        continue;
+      }
+      // ⭐ Out of the story is out of time (D7): a wake whose host is
+      // nowhere is held until it comes back, then shifted by the absence.
+      if (s.host && MixinApi.isContainable(s.host) && s.host.awayFromStorySinceS() > 0) {
+        s.suspended = true;
+        continue;
+      }
+      if (s.intervalS === null) {
+        s.fireCount++;
+        this.invoke(s);
+        if (this.schedules.get(s.id) === s) {
+          this.cancelInternal(s);
+        }
+      } else {
+        // A coalescing schedule skips to its LATEST missed period, then
+        // fires once (bounded runs keep their per-period count).
+        if (s.coalesce && s.remainingRuns === null) {
+          const behind = Math.floor(
+            (deadline - (s.nextFireAtS as number)) / s.intervalS,
+          );
+          if (behind > 0) {
+            s.nextFireAtS = (s.nextFireAtS as number) + behind * s.intervalS;
+          }
+        }
+        do {
+          s.fireCount++;
+          this.invoke(s);
+          if (this.schedules.get(s.id) !== s) break;
+          if (s.remainingRuns !== null) {
+            s.remainingRuns--;
+            if (s.remainingRuns <= 0) {
+              this.cancelInternal(s);
+              break;
+            }
+          }
+          s.nextFireAtS = (s.nextFireAtS as number) + s.intervalS;
+        } while (
+          s.nextFireAtS !== null &&
+          s.nextFireAtS <= deadline &&
+          this.schedules.get(s.id) === s
+        );
+      }
+    }
+
+    this.rearmHeartbeat();
+  }
+
+  private invoke(s: Schedule): void {
+    try {
+      if (s.birthScope !== null) {
+        // Circle-registered schedule: re-root the callback under its
+        // birth scope so the heartbeat's omni root never launders a
+        // circle continuation into system context.
+        ExecutionContextApi.runRoot(
+          WorldClockApi,
+          'fire',
+          () => s.cb(s.handle),
+          { acting: { continuation: s.continuation }, circleScope: s.birthScope },
+        );
+        return;
+      }
+      ExecutionContextApi.runAsContinuation(s.continuation, () => s.cb(s.handle));
+    } catch (err) {
+      console.error(
+        `WorldClockApi: schedule '${s.id}' callback threw (continuing)`,
+        err,
+      );
+    }
+  }
+
+  /**
+   * Cancel every schedule registered from `scope`'s circle context —
+   * the reap seam for circle sessions. Returns the cancel count.
+   */
+  public cancelAllForScope(scope: string): number {
+    const doomed = [...this.schedules.values()].filter(
+      (s) => s.birthScope === scope,
+    );
+    for (const s of doomed) this.cancelInternal(s);
+    return doomed.length;
+  }
+
+  private nextCronMatch(
+    pattern: CronPattern,
+    fromT: number,
+    calendar: Calendar,
+  ): number | null {
+    const weekday = this.resolveName(pattern.weekday, calendar.weekdayNames);
+    const month = this.resolveName(pattern.month, calendar.monthNames, 1);
+    const secondsPerDay = calendar.hoursPerDay * 3600;
+
+    let t = Math.floor(fromT / 60) * 60 + 60;
+    const limit = 2 * 366 * 24 * 60;
+    for (let i = 0; i < limit; i++) {
+      const d = calendar.decompose(Quantity.of(t, 's'));
+      const dayStart = t - (d.hour * 3600 + d.minute * 60 + d.second);
+      if (month !== undefined && d.month !== month) {
+        const daysThisMonth = calendar.daysPerMonth[d.month - 1] ?? 30;
+        const monthStart = dayStart - (d.day - 1) * secondsPerDay;
+        t = monthStart + daysThisMonth * secondsPerDay;
+        continue;
+      }
+      if (pattern.monthday !== undefined && d.day !== pattern.monthday) {
+        t = dayStart + secondsPerDay;
+        continue;
+      }
+      if (weekday !== undefined && d.weekday !== weekday) {
+        t = dayStart + secondsPerDay;
+        continue;
+      }
+      if (pattern.hour !== undefined && d.hour !== pattern.hour) {
+        t = dayStart + (d.hour + 1) * 3600;
+        continue;
+      }
+      if (pattern.minute !== undefined && d.minute !== pattern.minute) {
+        t += 60;
+        continue;
+      }
+      return t;
+    }
+    return null;
+  }
+
+  private resolveName(
+    value: number | string | undefined,
+    names: string[],
+    base = 0,
+  ): number | undefined {
+    if (value === undefined) return undefined;
+    if (typeof value === 'number') return value;
+    const idx = names.findIndex(
+      (n) => n.toLowerCase() === value.toLowerCase(),
+    );
+    if (idx < 0) {
+      throw new Error(`WorldClockApi.cron: unknown name '${value}'`);
+    }
+    return idx + base;
+  }
+}
+

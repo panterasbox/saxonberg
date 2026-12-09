@@ -35,7 +35,7 @@ import type { Script } from '../lib/script/ast';
 import { CommandLogic } from '../platform/idea/api/CommandLogic';
 import { SecurityApi } from './security';
 import type { Refusal } from '../lib/errors';
-import type ReasonCatalogue from '../platform/idea/ReasonCatalogue';
+import type ReasonCatalogue from '../platform/idea/catalogue/ReasonCatalogue';
 import type { Mml } from './mml';
 
 /**

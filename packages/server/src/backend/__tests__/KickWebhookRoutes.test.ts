@@ -5,9 +5,9 @@
  * a `KickWebhookVerifier.forTest` instance swapped in through the
  * singleton seam.
  *
- * Proves: verified POST → 200 + one `handleInbound`; tampered body →
+ * Proves: verified POST → 200 + one `handleWebhook`; tampered body →
  * 401 + no dispatch; replayed messageId → 200 + dispatch ONCE;
- * non-chat event → 200 + no dispatch; unconfigured reader → 404;
+ * every verified type → the reader with its type; unconfigured reader → 404;
  * multi-byte UTF-8 body → byte-exact verification.
  */
 
@@ -61,13 +61,13 @@ const CHAT_BODY = JSON.stringify({
 });
 
 describe('KickWebhookRoutes', () => {
-  let handleInbound: ReturnType<typeof vi.fn>;
+  let handleWebhook: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    handleInbound = vi.fn();
+    handleWebhook = vi.fn();
     vi.spyOn(KickRelayReader, 'get').mockReturnValue({
       isConfigured: () => true,
-      handleInbound,
+      handleWebhook,
     } as unknown as KickRelayReader);
     vi.spyOn(KickWebhookVerifier, 'get').mockReturnValue(
       KickWebhookVerifier.forTest({ fetchKey: async () => PUBLIC_PEM })
@@ -78,11 +78,12 @@ describe('KickWebhookRoutes', () => {
     vi.restoreAllMocks();
   });
 
-  it('a valid signed chat delivery → 200 + handleInbound(parsed)', async () => {
+  it('a valid signed chat delivery → 200 + handleWebhook(parsed)', async () => {
     const res = await signedPost(makeApp(), CHAT_BODY);
     expect(res.status).toBe(200);
-    expect(handleInbound).toHaveBeenCalledTimes(1);
-    expect(handleInbound.mock.calls[0]![0]).toMatchObject({
+    expect(handleWebhook).toHaveBeenCalledTimes(1);
+    expect(handleWebhook.mock.calls[0]![0]).toBe('chat.message.sent');
+    expect(handleWebhook.mock.calls[0]![1]).toMatchObject({
       content: 'nice',
     });
   });
@@ -92,7 +93,7 @@ describe('KickWebhookRoutes', () => {
       tamper: CHAT_BODY.replace('nice', 'evil'),
     });
     expect(res.status).toBe(401);
-    expect(handleInbound).not.toHaveBeenCalled();
+    expect(handleWebhook).not.toHaveBeenCalled();
   });
 
   it('a replayed messageId → 200 both times, dispatch ONCE', async () => {
@@ -102,25 +103,26 @@ describe('KickWebhookRoutes', () => {
     const second = await signedPost(app, CHAT_BODY, { messageId });
     expect(first.status).toBe(200);
     expect(second.status).toBe(200);
-    expect(handleInbound).toHaveBeenCalledTimes(1);
+    expect(handleWebhook).toHaveBeenCalledTimes(1);
   });
 
-  it('a non-chat event type is acked but not dispatched', async () => {
+  it('⭐ every verified type is handed to the reader with its type (broadcast D10)', async () => {
     const res = await signedPost(makeApp(), CHAT_BODY, {
       eventType: 'channel.followed',
     });
     expect(res.status).toBe(200);
-    expect(handleInbound).not.toHaveBeenCalled();
+    expect(handleWebhook).toHaveBeenCalledTimes(1);
+    expect(handleWebhook.mock.calls[0]![0]).toBe('channel.followed');
   });
 
   it('unconfigured transport → 404 (dormant, no info leak)', async () => {
     vi.spyOn(KickRelayReader, 'get').mockReturnValue({
       isConfigured: () => false,
-      handleInbound,
+      handleWebhook,
     } as unknown as KickRelayReader);
     const res = await signedPost(makeApp(), CHAT_BODY);
     expect(res.status).toBe(404);
-    expect(handleInbound).not.toHaveBeenCalled();
+    expect(handleWebhook).not.toHaveBeenCalled();
   });
 
   it('a multi-byte UTF-8 body verifies byte-exactly', async () => {
@@ -131,6 +133,6 @@ describe('KickWebhookRoutes', () => {
     });
     const res = await signedPost(makeApp(), body);
     expect(res.status).toBe(200);
-    expect(handleInbound).toHaveBeenCalledTimes(1);
+    expect(handleWebhook).toHaveBeenCalledTimes(1);
   });
 });

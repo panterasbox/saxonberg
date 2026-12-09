@@ -5,5 +5,5 @@ extends: /stuff/idea/species/kind/plant
 data:
   binomial: Bryum custodis
   commonNames: ["wardmoss"]
-  sexDeterminationSystem: hermaphroditic
+  sexDeterminationSystem: hermaphroditic-simultaneous
   lifespanMax: 5

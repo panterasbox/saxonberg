@@ -20,7 +20,7 @@ import { Actor } from '../Actor';
 import { WorldClockApi } from '../../../api/worldclock';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { installCorpseMintStub } from '../../mortality/__tests__/corpse-mint-test-helpers';

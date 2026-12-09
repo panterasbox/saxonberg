@@ -17,7 +17,7 @@ import { HandlingMixin } from '../Handling';
 import { OrganismMixin } from '../../species/Organism';
 import Species from '../../../platform/idea/species/Species';
 import Good from '../../stuff/Good';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { StuffApi } from '../../../api/stuff';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 
@@ -39,7 +39,7 @@ function speciesWith(range: { floor: number; ceiling: number } | null): Species 
 function clock(): void {
   makeStuffAtPath(
     () => new WorldClockRegistry(),
-    '/platform/idea/WorldClockRegistry',
+    '/platform/idea/registry/WorldClockRegistry',
   );
 }
 

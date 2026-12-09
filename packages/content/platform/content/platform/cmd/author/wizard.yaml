@@ -15,7 +15,7 @@ validators:
   - /lib/command/validators/requiresArchwizard
 subcommands:
   grant:
-    controller: /platform/idea/cmd/author/WizardGrantController
+    controller: /platform/idea/cmd/author/wizard/WizardGrantController
     description: "Confer wizard status on a player"
     help: |
       Add a player to the `wizards` group, granting them code trust.
@@ -31,7 +31,7 @@ subcommands:
         requires: class:Agent
         onExcess: prompt
   revoke:
-    controller: /platform/idea/cmd/author/WizardRevokeController
+    controller: /platform/idea/cmd/author/wizard/WizardRevokeController
     description: "Revoke wizard status from a player"
     help: |
       Remove a player from the `wizards` group, dropping their code

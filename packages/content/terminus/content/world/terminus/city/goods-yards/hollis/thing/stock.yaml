@@ -1,0 +1,14 @@
+# Hollis's stock — the Stock the private-label rows spawn into.
+class: /trade/shopkeeping/thing/Stock
+data:
+  shortDescription: Hollis's stock
+  keywords: [stock, pallet, cases, "hollis's", hollis]
+  register: proper
+  longDescription: Cases of Old Hollis and Hollis Cane, the labels louder than the liquid.
+  businessPath: /world/terminus/city/goods-yards/hollis/idea/outfit
+  # ⭐ The producer names its lines (the scan sweep's review, 2026-10-15):
+  # the reset sweep makes each one up to par here. The goods say nothing
+  # about where they are made.
+  stockLines:
+    - { itemTemplatePath: /trade/distilling/thing/spirit-bottle/hollis-cane, par: 8 }
+    - { itemTemplatePath: /trade/distilling/thing/spirit-bottle/old-hollis, par: 8 }

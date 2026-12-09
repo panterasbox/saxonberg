@@ -17,8 +17,8 @@
 import '../../../test-bootstrap';
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import ParcelRegistry from '../idea/ParcelRegistry';
-import GroupRegistry from '../idea/GroupRegistry';
+import ParcelRegistry from '../idea/registry/ParcelRegistry';
+import GroupRegistry from '../idea/registry/GroupRegistry';
 import { ParcelApi } from '../../api/parcel';
 import { AccessApi } from '../../api/access';
 import { ExecutionContextApi } from '../../api/execution-context';
@@ -79,12 +79,12 @@ function installStore(): void {
 async function boot(): Promise<void> {
   const groups = makeStuffAtPath(
     () => new GroupRegistry(),
-    '/platform/idea/GroupRegistry',
+    '/platform/idea/registry/GroupRegistry',
   );
   await groups.onCreate();
   const parcels = makeStuffAtPath(
     () => new ParcelRegistry(),
-    '/platform/idea/ParcelRegistry',
+    '/platform/idea/registry/ParcelRegistry',
   );
   await parcels.onCreate();
 }

@@ -1,46 +1,49 @@
 verbs: [office]
 category: governance
 controller: /platform/idea/cmd/governance/OfficeListController
-description: "Inspect government offices; the founder hands seats off"
+description: "Inspect government offices; the Prime Minister seats the executive"
 help: |
   The seats of government — a fixed apparatus of named offices, each held
-  by a single officeholder. There are nine: the Prime Minister, the three
-  House Speakers (Producer / Capital / Consumer), the Governor of the
-  Central Bank, the Minister of Finance (the Treasury), the Minister of
+  by a single officeholder. There are twelve. Four are elected: the Prime
+  Minister and the three House Speakers (Producer / Capital / Consumer).
+  Eight are executive seats the Prime Minister appoints: the Governor of
+  the Central Bank, the Minister of Finance (the Treasury), the Minister of
   Trade (the trades and the commons), the Registrar of Corporations (the
-  corpos' committees) and the High Constable (the Constabulary — see
-  `help mute`). Offices seat characters, never accounts. Every
-  office is held by default by the founder's Compact character (see
-  `help compact`) until it is explicitly handed off; vacating a seat
-  reverts it to that default.
+  corpos' committees), the High Constable (the Constabulary — see `help
+  mute`), the Guild Master of the Moderators' Guild, the Owner of Bobalu
+  Smallberries Productions, and the Archivist (the archive's keeper — see
+  `help archive`). Offices seat characters, never accounts: only an
+  account's Compact character (see `help compact`) may hold one.
+
+  A seat nobody holds is vacant. A vacant executive seat's duties rest
+  with the Prime Minister; a vacant elected seat has no duties, and nobody
+  appoints to it — an elected seat is filled by its vote.
 
   `office list` shows the public roster — every office, its branch and
-  origin, and the character who holds it; a seat still on the default
-  shows its holder marked "(by default — the founder)", or "the founder"
-  alone while the founder has no character. The roster is public:
-  governance is transparent by constitutional design.
+  origin, and the character who holds it, or "vacant" and what that means
+  for the seat. The roster is public: governance is transparent by
+  constitutional design.
 
-  `office assign <player> <office>` hands a seat to a character and `office
-  vacate <office>` reverts it to the default. Those two are restricted to
-  the founder (any of the founder's characters) — if you aren't the
-  founder, the game won't let you run them.
+  `office assign <player> <office>` seats a character in an executive
+  office and `office vacate <office>` empties one. Only the Prime Minister
+  may run them, and the Prime Minister may not also hold the Archivist's
+  seat. An office changing hands goes on the livestream's ticker.
 validators:
   - /lib/command/validators/requiresAnimate
 subcommands:
   assign:
     controller: /platform/idea/cmd/governance/OfficeAssignController
-    description: "Hand an office to a player (founder-only)"
+    description: "Seat a character in an executive office (the Prime Minister)"
     help: |
-      Set a character as the explicit holder of an office, replacing
-      whoever held it. Name the character, then the office (by key or name,
-      e.g. `prime-minister`). Only a character that is its account's
-      Compact character may be seated — any other is refused, saying so.
-      Founder-only.
-    validators:
-      - /lib/command/validators/requiresFoundingAuthority
+      Seat a character in an executive office, replacing whoever held it.
+      Name the character, then the office (by key or name, e.g.
+      `archivist`). Only a character that is its account's Compact
+      character may be seated — any other is refused, saying so. Only the
+      Prime Minister seats an executive office; an elected seat is not
+      appointed.
     examples:
-      - cmd: office assign alice prime-minister
-        note: Hand the Prime Minister seat to Alice
+      - cmd: office assign alice archivist
+        note: Seat Alice as the Archivist
     args:
       - name: target
         type: object
@@ -53,15 +56,14 @@ subcommands:
         required: true
   vacate:
     controller: /platform/idea/cmd/governance/OfficeVacateController
-    description: "Revert an office to the founder (founder-only)"
+    description: "Empty an executive office (the Prime Minister)"
     help: |
-      Clear an office's explicit holder; the seat reverts to the founder
-      default (the founder's Compact character). Name the office only — there is no empty state. Founder-only.
-    validators:
-      - /lib/command/validators/requiresFoundingAuthority
+      Empty an executive office; its duties return to the Prime Minister.
+      Name the office only. Only the Prime Minister empties an executive
+      office; an elected seat is not vacated this way.
     examples:
-      - cmd: office vacate prime-minister
-        note: Revert the Prime Minister seat to the founder
+      - cmd: office vacate archivist
+        note: Empty the Archivist's seat
     args:
       - name: office
         type: string

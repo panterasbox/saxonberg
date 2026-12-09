@@ -1,4 +1,4 @@
-extends: /stuff/thing/footwear
+extends: /stuff/thing/clothes/kind/footwear
 data:
   shortDescription: pair of stout leather boots
   keywords: [boots, "leather boots", pair, stout, leather]

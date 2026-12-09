@@ -29,8 +29,8 @@ import { StuffApi } from '../../../../../api/stuff';
 import { ContainmentApi } from '../../../../../api/containment';
 import { WorldClockApi } from '../../../../../api/worldclock';
 import { Quantity } from '../../../../../lib/quantity';
-import '../../../../../platform/idea/WorldClockRegistry';
-import SpellCatalogue from '../../../../../platform/idea/SpellCatalogue';
+import '../../../registry/WorldClockRegistry';
+import SpellCatalogue from '../../../catalogue/SpellCatalogue';
 import { Template } from '../../../../../lib/stuff/Template';
 import Locale from '../../../../../platform/place/Locale';
 import { Character } from '../../../../../lib/character/Character';
@@ -87,7 +87,7 @@ async function installCatalogue(): Promise<void> {
     catalogueSingleton = makeStuff(() => new SpellCatalogue());
     stampTemplatePathForTest(
       catalogueSingleton,
-      '/platform/idea/SpellCatalogue',
+      '/platform/idea/catalogue/SpellCatalogue',
     );
   }
   catalogueSingleton.invalidateCache();

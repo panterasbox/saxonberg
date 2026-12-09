@@ -8,8 +8,8 @@ import { StuffApi } from '../../../api/stuff';
 import { TemplatePaths } from '../../../lib/paths';
 import type { Emote } from '../../../lib/social/Emote';
 import type { EmoteCatalogueEntry } from '@saxonberg/types';
-import type SoulCatalogue from '../SoulCatalogue';
-import type { EmotePatch, EmoteSpec } from '../SoulCatalogue';
+import type SoulCatalogue from '../catalogue/SoulCatalogue';
+import type { EmotePatch, EmoteSpec } from '../catalogue/SoulCatalogue';
 
 const CATALOGUE_PATH = TemplatePaths.soulCatalogue;
 
@@ -33,7 +33,7 @@ async function requireCatalogue(): Promise<SoulCatalogue> {
  * SoulLogic — the hot-reloadable logic singleton behind {@link SoulApi}.
  *
  * Lives at `/platform/idea/api/soul`. Holds the catalogue-resolution + forwarding;
- * the state lives on the pinned `/platform/idea/SoulCatalogue` singleton, whose
+ * the state lives on the pinned `/platform/idea/catalogue/SoulCatalogue` singleton, whose
  * methods are gated to admit this logic singleton
  * (`FromTemplate('/platform/idea/api/soul')`). Each method is gated
  * `FromModule('/api/soul#SoulApi')` (the Api is the only caller; no

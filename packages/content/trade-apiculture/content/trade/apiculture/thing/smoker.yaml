@@ -26,9 +26,9 @@ data:
   # part is matched by keyword too, and a forge answers to `bellows`.
   bill:
     parts:
-      - { part: canister, template: /trade/smithing/thing/canister, count: 1, role: structural, material: /stuff/idea/material/element/tin }
+      - { part: canister, template: /trade/smithing/thing/part/canister, count: 1, role: structural, material: /stuff/idea/material/element/tin }
       - { part: smoker-bellows, template: /trade/apiculture/thing/bellows, count: 1, role: wear, material: /stuff/idea/material/organic/leather }
-      - { part: rivet, plural: rivets, template: /trade/smithing/thing/rivet, count: 2, role: fastener, material: /stuff/idea/material/element/iron }
+      - { part: rivet, plural: rivets, template: /trade/smithing/thing/part/rivet, count: 2, role: fastener, material: /stuff/idea/material/element/iron }
     joints:
       - { key: mounting, method: /platform/joints/riveted, members: [smoker-bellows, canister], fastener: rivet }
   # ⭐ One hand — the other one is lifting frames. `hand:right` is the

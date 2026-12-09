@@ -5,7 +5,7 @@ keywords: [peg, treenail]
 inputSlots:
   - { slot: stock, category: wood, minGrade: poor, kind: item, count: 1 }
 toolCapabilities: [cutting]
-outputTemplate: /trade/carpentry/thing/peg
+outputTemplate: /trade/carpentry/thing/timber/peg
 outputMaterial: ''
 outputApplication: tangible
 difficulty: trivial

@@ -1,6 +1,0 @@
-title: Operation
-traits:
-  shipped: { dir: operations }
-  catalogued: { by: /platform/idea/OperationCatalogue, load: per-path }
-  keyworded: {}
-  titled: { field: label }

@@ -54,7 +54,7 @@ import Weapon from '../../../platform/thing/equipment/Weapon';
 import Tool from '../../../platform/thing/Tool';
 import CommerceMenu from '../../../lib/commerce/Menu';
 import Menu from '../../../platform/thing/Menu';
-import RecipeCatalogue from '../../../platform/idea/RecipeCatalogue';
+import RecipeCatalogue from '../../../platform/idea/catalogue/RecipeCatalogue';
 import { Reserve } from '../../../lib/reserve/Reserved';
 import { Creature } from '../../../lib/creature/Creature';
 import { Idea } from '../../../lib/stuff/Idea';
@@ -129,7 +129,7 @@ class TestMaker extends EmployedMixin(
  * `rota`, because a fixture has no regulars. `fulfills` lists both trades
  * because one stand-in stands in for the smith and the cook.
  */
-const TEST_HOUSE = '/world/terminus/hearthworks/idea/business-venue-test';
+const TEST_HOUSE = '/world/terminus/city/hearthworks/idea/business-venue-test';
 
 function employAt(maker: Stuff): void {
   (maker as unknown as { employments: unknown[] }).employments = [
@@ -358,7 +358,7 @@ beforeEach(async () => {
   loadPackMaterial('organic/leather');
   loadPackMaterial('food/trail-ration');
   loadPackMaterial('food/root-vegetable');
-  loadPackMaterial('food/stew-meat');
+  loadPackMaterial('food/meat/stew-meat');
   // The wet medium itself — `hearty-stew` declares `medium: water`.
   loadPackMaterial('bulk/water');
   loadPackMaterial('cooked', true);
@@ -385,7 +385,7 @@ beforeEach(async () => {
 
   const catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    '/platform/idea/RecipeCatalogue',
+    '/platform/idea/catalogue/RecipeCatalogue',
   );
   await catalogue.warm();
 });
@@ -527,7 +527,7 @@ describe('the cookhouse, served', () => {
     ContainmentApi.move(chest, room);
     ContainmentApi.move(stock('/stuff/idea/material/food/root-vegetable', 0.6), chest);
     ContainmentApi.move(stock('/stuff/idea/material/food/root-vegetable', 0.6), chest);
-    ContainmentApi.move(stock('/stuff/idea/material/food/stew-meat', 0.4), chest);
+    ContainmentApi.move(stock('/stuff/idea/material/food/meat/stew-meat', 0.4), chest);
     chest.setOpen(chestOpen);
     standUpHouse();
     const maker = makeStuffAtPath(
@@ -599,7 +599,7 @@ describe('the cookhouse, served', () => {
     prime.setMass(Quantity.of(0.5, 'kg'));
     prime.setMaterial(
       StuffApi.findByTemplatePath<Material>(
-        '/stuff/idea/material/food/stew-meat',
+        '/stuff/idea/material/food/meat/stew-meat',
       ) as unknown as Material,
     );
     prime.setGradeBand('fine');

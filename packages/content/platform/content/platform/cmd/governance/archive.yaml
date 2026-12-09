@@ -1,0 +1,33 @@
+verbs: [archive]
+category: governance
+controller: /platform/idea/cmd/governance/ArchiveDashboardController
+description: "The archive — the nightly copy of everything, who keeps it, and what it has done"
+help: |
+  The archive is the polity's safety copy of its record. Every night, early
+  in the morning at the copy hour (`archive.copyHour`), the server copies everything — every account,
+  character, ledger, home and record — encrypts it, and keeps it in two
+  places: on the server's own box (the newest 14) and in off-box storage,
+  where nobody can alter or delete it for 30 days. A night the server was
+  down is copied late at the next boot, and says so.
+
+  No one can open a copy alone. The key is split in two: the Prime
+  Minister holds one share and the Archivist holds the other, each outside
+  the game, and opening any copy takes both. The Archivist keeps the
+  copies and runs the drill (a copy opened into a scratch database and
+  checked); only the Prime Minister restores, and a restore only adds what
+  was lost — it never overwrites. While the Archivist's seat is vacant the
+  Prime Minister holds both shares, and `archive` says so. When the seat
+  changes hands the key is split afresh, and until it is, `archive` shows
+  the gap.
+
+  Bare `archive` is the archive at a glance, the same for everyone: who
+  keeps it, the key and who holds its shares, the last copy, what is kept,
+  the last drill and the last restore. `archive log` lists what it has
+  done, newest first — copies, drills, restores, re-keys and re-splits. It
+  never shows a share or what a copy holds.
+validators:
+  - /lib/command/validators/requiresAnimate
+subcommands:
+  log:
+    controller: /platform/idea/cmd/governance/ArchiveLogController
+    description: "What the archive has done, newest first — copies, drills, restores, re-keys, re-splits"

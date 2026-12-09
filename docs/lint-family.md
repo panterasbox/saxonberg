@@ -467,6 +467,17 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
   gate cheerfully reported that file as minting nothing. **A stripper
   that over-strips is a gate that passes** — the failure mode this
   family exists to prevent, produced by the gate itself.
+- ⭐ **`lint:folders`** — **a folder is a family, and holds at most 25 files** (row-folders, 2026-12; the rule
+  is [templates.md § A folder is a family](subsystems/templates.md)). Arm C, the cap: hard at 0 (it began as a
+  census of 37). Arm F, one family: every row directly in a family folder is that family, and a row whose
+  nearest family has a folder in its own root and branch sits under it — hard at 0 (it began as 259 reported
+  findings; the residue was rows in the wrong folder, moved, and two over-claims in the gate itself, fixed by
+  rule: a folder is a family folder only when at least half its rows are that family, and only the nearest
+  family sends a row anywhere). Arm S: a settings basename repeats within no pack (the record key). The
+  subject-folder count is a ratchet. ⭐ **One reader**: every gate that reads template rows iterates
+  `effectiveRows()` (`scripts/pack-roots.ts`, #213), and `lint:template-scans` holds every script to it; pack
+  tests reach it as `@saxonberg/server/pack-roots`. The tests that still select rows by raw class are a
+  ceiling (`TEST_CLASS_WALKERS_CEILING`), each with its reason.
 - ⭐ **`lint:row-repeats`** — **a row states only what is its own**
   (agent-rows, 2026-11-30; the rule is [templates.md § A row states only
   what is its own](subsystems/templates.md)). Two arms over every

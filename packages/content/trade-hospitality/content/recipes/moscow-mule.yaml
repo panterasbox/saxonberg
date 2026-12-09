@@ -9,6 +9,6 @@ inputSlots:
 - { slot: mixer, category: ginger-beer, minGrade: fair, measureL: 0.12 }
 toolCapabilities: []
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/copper-mug
+outputTemplate: /trade/hospitality/thing/serving-vessel/copper-mug
 outputAppearance: a Moscow mule sweating in its copper mug
 ice: cubes

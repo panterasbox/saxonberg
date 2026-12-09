@@ -24,7 +24,7 @@ import Metal from '../../../../lib/material/Metal';
 import Casting from '../../../thing/Casting';
 import MetalCasting from '../../../thing/MetalCasting';
 import Scrap from '../../../thing/Scrap';
-import RecipeCatalogue from '../../RecipeCatalogue';
+import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { ContainerMixin } from '../../../../lib/spatial/Container';
 import { ContainableMixin } from '../../../../lib/spatial/Containable';
@@ -97,12 +97,12 @@ beforeEach(async () => {
   });
   vi.spyOn(StuffApi, 'clone').mockImplementation(async (path: string) => {
     cloned.push(path);
-    if (path === '/stuff/thing/metal-casting') return makeStuff(() => new MetalCasting()) as never;
-    if (path === '/stuff/thing/Casting') return makeStuff(() => new Casting()) as never;
+    if (path === '/stuff/thing/casting/metal-casting') return makeStuff(() => new MetalCasting()) as never;
+    if (path === '/stuff/thing/casting/Casting') return makeStuff(() => new Casting()) as never;
     if (path === SHERDS || path === '/stuff/thing/Scrap') return makeStuff(() => new Scrap()) as never;
     throw new Error(`unexpected clone ${path}`);
   });
-  const catalogue = makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/RecipeCatalogue');
+  const catalogue = makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue');
   await catalogue.warm();
   const room = makeStuff(() => new TestRoom());
   wrecker = makeStuff(() => new TestWrecker());

@@ -597,7 +597,7 @@ mainspring runs down. That physics lives in
 substrate wherever it happens to live, and any pack's clockwork may
 compose it). The concrete timepiece (`Watch`) is the kernel's
 (`platform/thing/Watch`, thing-rows W3); its two verbs stay locality content,
-named by the locality's subclass (`/world/terminus/university-avenue/thing/Watch`);
+named by the locality's subclass (`/world/terminus/city/university-avenue/thing/Watch`);
 the only realistic mechanical timepiece is still that antique. The mixin folds
 `TimekeepingMixin` over `ReservedMixin` (a composing class is
 `isTimekeeping` and `isReserved` for free), re-defining the read with its
@@ -618,8 +618,8 @@ until wound. The full spring installs lazily on first touch (a stored
 constructor is needed.
 
 Two content verbs, both in the locality bundle — the views at
-`terminus/content/world/terminus/university-avenue/cmd/` and the
-controllers at `terminus/src/university-avenue/idea/cmd/`:
+`terminus/content/world/terminus/city/university-avenue/cmd/` and the
+controllers at `terminus/src/city/university-avenue/idea/cmd/`:
 
 - **`wind <timepiece>`** (`WindController`) — refills the mainspring to
   full; the movement resumes ticking.
@@ -689,8 +689,8 @@ physics.
 | `Time` | Named value-object | `lib/time/Time.ts` |
 | `MechanicalMovementMixin` (+ `MechanicalMovement`) | Mixin | `lib/time/MechanicalMovement.ts` (in `lib/time` since content packs wave 4b) |
 | `Watch` | Stuff (kernel; no verbs) | `platform/thing/Watch.ts` |
-| `Watch` (University Avenue's; names the locality's two views) | Stuff (locality content) | terminus `src/university-avenue/thing/Watch.ts` |
-| `WindController` / `AdjustController` | Controller (locality content) | `world/terminus/university-avenue/idea/cmd/` |
+| `Watch` (University Avenue's; names the locality's two views) | Stuff (locality content) | terminus `src/city/university-avenue/thing/Watch.ts` |
+| `WindController` / `AdjustController` | Controller (locality content) | `world/terminus/city/university-avenue/idea/cmd/` |
 | `Analyze{Time,Sky}Controller`, `Measure{Shadow,Altitude}Controller` | Controller | `platform/idea/cmd/` |
 | `analyze` / `measure` subcommands | Command YAML | `cmd/perception/analyze.yaml`, `cmd/perception/measure.yaml` |
 | `scale` default / `CAMPUS_LATITUDE` / `CAMPUS_LONGITUDE` / `SNAPSHOT_INTERVAL_MS` | module constants | on the two Apis (NOT settings) |

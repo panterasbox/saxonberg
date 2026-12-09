@@ -19,9 +19,9 @@ import { HasInteractiveMixin } from "../../connection/HasInteractive";
 import type Interactive from "../../../platform/idea/Interactive";
 import { Quantity } from "../../quantity";
 import { WorldClockApi } from "../../../api/worldclock";
-import "../../../platform/idea/WorldClockRegistry";
+import "../../../platform/idea/registry/WorldClockRegistry";
 import { EventApi } from "../../../api/event";
-import EventRegistry from "../../../platform/idea/EventRegistry";
+import EventRegistry from "../../../platform/idea/registry/EventRegistry";
 import "../../../platform/idea/EventSubscriptions";
 import { Stuff } from "../../stuff/Stuff";
 import { StuffApi } from "../../../api/stuff";
@@ -95,7 +95,7 @@ function hotDry<T extends RegBody>(make: () => T = () => new KeptTime() as unkno
 async function standEventRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, "/platform/idea/EventRegistry");
+    Stuff._stampTemplatePath(r, "/platform/idea/registry/EventRegistry");
     return r;
   });
   StuffApi.unregister(reg);

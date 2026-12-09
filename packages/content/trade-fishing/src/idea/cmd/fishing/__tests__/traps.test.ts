@@ -20,7 +20,7 @@ import type { CommandContext } from '@saxonberg/server/mud/api/command';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { TestActor, makeContext, completeStep, standUpBranchHarness } from '@saxonberg/server/mud/platform/idea/cmd/crafting/__tests__/branch-fixtures';
 import LayController from '../LayController';
-import PullController from '@saxonberg/server/mud/platform/idea/cmd/inventory/PullController';
+import PullController from '@saxonberg/server/mud/platform/idea/cmd/inventory/cordage/PullController';
 import Waters, { WATERS_PATH } from '../../../Waters';
 import FishTrap from '../../../../thing/FishTrap';
 import Bait from '../../../../thing/Bait';

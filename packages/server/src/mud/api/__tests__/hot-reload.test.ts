@@ -25,7 +25,7 @@ import { StuffApi } from '../stuff';
 import { Stuff } from '../../lib/stuff/Stuff';
 import { ShadowApi } from '../shadow';
 import { Events, type ReloadEvent } from '../../lib/events';
-import EventRegistry from '../../platform/idea/EventRegistry';
+import EventRegistry from '../../platform/idea/registry/EventRegistry';
 import { Idea } from '../../lib/stuff/Idea';
 import {
   PersistenceManager,
@@ -37,7 +37,7 @@ let workDir: string;
 async function bootRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

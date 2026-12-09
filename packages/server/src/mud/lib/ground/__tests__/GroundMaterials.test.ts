@@ -13,7 +13,7 @@
  *
  * So: authored DRY, as granite and slate are, all five well under
  * `electricity.pool.minConductivity` (0.005, seeded in
- * `content/settings/electricity.yaml`). Wet-ground conduction keeps riding
+ * `content/settings/body/electricity.yaml`). Wet-ground conduction keeps riding
  * the PUDDLE in the floor's surface slot, exactly as it does today. Only a
  * metal floor would conduct, and none ships.
  *
@@ -72,7 +72,7 @@ const ROWS: Array<[string, GroundMaterialClass]> = [
   ['earth/clay.yaml', 'earth'],
   ['earth/sand.yaml', 'granular'],
   ['organic/peat.yaml', 'earth'],
-  ['ceramic/concrete.yaml', 'mineral'],
+  ['rock/concrete.yaml', 'mineral'],
 ];
 
 describe('the five ground materials', () => {

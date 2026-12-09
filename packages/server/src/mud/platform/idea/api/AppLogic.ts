@@ -13,7 +13,6 @@ import {
   SettingTierVerbs,
   type SettingTier,
 } from '../../../lib/config/AppSettings';
-import { Office } from '../../../lib/governance/Office';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { SettingWrite } from '../../../api/app';
@@ -26,6 +25,25 @@ const GOVERNOR = 'central-bank-governor';
 const RESERVE_PREFIX = 'reserve.';
 
 const AppApiCallers = SecurityPolicies.FromModule('/api/app#AppApi');
+
+/**
+ * The keys whose value has a shape (archive D15): a whole number within
+ * bounds. Every other key takes any string, as the open namespace always
+ * has.
+ */
+const WHOLE_NUMBER_KEYS: ReadonlyMap<string, { min: number; max: number }> = new Map([
+  [AppSettingKeys.courtJuryTenure, { min: 0, max: Number.MAX_SAFE_INTEGER }],
+  [AppSettingKeys.archiveCopyHour, { min: 0, max: 23 }],
+]);
+
+/** Does `value` fit `key`'s shape? A key with no shape takes anything. */
+function valueFits(key: string, value: string): boolean {
+  const bounds = WHOLE_NUMBER_KEYS.get(key);
+  if (!bounds) return true;
+  if (!/^\d+$/.test(value.trim())) return false;
+  const n = Number(value.trim());
+  return n >= bounds.min && n <= bounds.max;
+}
 
 /**
  * AppLogic — the hot-reloadable logic singleton behind {@link AppApi}.
@@ -66,10 +84,11 @@ export class AppLogic extends ApiLogic {
 
   /** See {@link AppApi.whoSets}. */
   @CallSecurity(AppApiCallers)
-  public whoSets(key: string): string {
+  public async whoSets(key: string): Promise<string> {
     const tier = tierIndex().get(key) ?? 'B';
     if (tier === 'B') return "the Prime Minister's — `config`";
-    const office = Office.byKey(tier.slice(2));
+    const { CompactApi } = await import('../../../api/compact');
+    const office = await CompactApi.office(tier.slice(2));
     return `the ${office?.getDisplayName() ?? tier.slice(2)}'s — \`${SettingTierVerbs[tier]}\``;
   }
 
@@ -112,7 +131,8 @@ export class AppLogic extends ApiLogic {
         ? [PRIME_MINISTER, GOVERNOR]
         : [PRIME_MINISTER];
     if (!setters.includes(seat)) {
-      const office = Office.byKey(tier.startsWith('C:') ? tier.slice(2) : PRIME_MINISTER);
+      const { CompactApi } = await import('../../../api/compact');
+      const office = await CompactApi.office(tier.startsWith('C:') ? tier.slice(2) : PRIME_MINISTER);
       const who =
         tier === 'B'
           ? "the Prime Minister's — `config`"
@@ -126,6 +146,7 @@ export class AppLogic extends ApiLogic {
     if (!actor || !(await CompactApi.holdsOffice(actor, seat))) {
       return { ok: false, reason: 'not-seated', tier, whoSets: seat };
     }
+    if (!valueFits(key, value)) return { ok: false, reason: 'config-bad-value', facts: { key } };
     const row = AppSettings.getCached();
     const before = row.getValue(key) ?? '';
     row.setValue(key, value);

@@ -8,6 +8,6 @@ inputSlots:
 - { slot: mixer, category: ginger-beer, minGrade: fair, measureL: 0.15 }
 toolCapabilities: []
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/highball
+outputTemplate: /trade/hospitality/thing/serving-vessel/highball
 outputAppearance: a whiskey ginger, tall and gold
 ice: cubes

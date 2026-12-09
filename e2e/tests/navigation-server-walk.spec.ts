@@ -12,7 +12,7 @@ import { openWorldAs, runCommand, tipText } from './helpers';
  * the one subscription wire) must still show its figures.
  */
 
-const BANK = '/world/terminus/wharfside/bank';
+const BANK = '/world/terminus/city/wharfside/bank';
 
 test.describe('navigation server — the navigator reads the subscription', () => {
   test('the navigator shows where you are, follows a walk, and names whose ground it is', async ({ browser }) => {

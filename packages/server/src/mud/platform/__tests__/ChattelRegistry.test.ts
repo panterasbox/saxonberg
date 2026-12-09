@@ -28,7 +28,7 @@
 import "../../../test-bootstrap";
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import ChattelRegistry from "../idea/ChattelRegistry";
+import ChattelRegistry from "../idea/registry/ChattelRegistry";
 import Good from "../../lib/stuff/Good";
 import { ChattelApi } from "../../api/chattel";
 import { ParcelApi } from "../../api/parcel";
@@ -152,7 +152,7 @@ function installStore(): void {
 async function boot(): Promise<void> {
   const reg = makeStuffAtPath(
     () => new ChattelRegistry(),
-    "/platform/idea/ChattelRegistry",
+    "/platform/idea/registry/ChattelRegistry",
   );
   await reg.onCreate();
   makeStuffAtPath(
@@ -473,7 +473,7 @@ describe("a bound title (aether-devices D10)", () => {
     expect((await pal.stampChattel(alice)).ok).toBe(true);
 
     // A restart rebuilds the index from the rows: still bound.
-    const reg = StuffApi.findByTemplatePath<ChattelRegistry>("/platform/idea/ChattelRegistry")!;
+    const reg = StuffApi.findByTemplatePath<ChattelRegistry>("/platform/idea/registry/ChattelRegistry")!;
     await reg.onCreate(); // the boot path: rebuild the index from the rows
     expect(pal.isTitleBound()).toBe(true);
   });

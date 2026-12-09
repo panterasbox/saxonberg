@@ -24,7 +24,7 @@ import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import WikiRegistry, { WikiConflict } from '../idea/WikiRegistry';
+import WikiRegistry, { WikiConflict } from '../idea/registry/WikiRegistry';
 import { Refusal } from '../../lib/errors';
 import WikiNamespaceZone from '../idea/zone/WikiNamespaceZone';
 import { Idea } from '../../lib/stuff/Idea';
@@ -461,7 +461,7 @@ describe('the installer as a writer (content-packs wave 2, D9)', () => {
 
   it('⚠ the controllers never pass asInstaller — the option is the installer’s alone', () => {
     // One controller per subcommand over WikiControllerBase (W7): read them all.
-    const dir = fileURLToPath(new URL('../idea/cmd/system/', import.meta.url));
+    const dir = fileURLToPath(new URL('../idea/cmd/system/wiki/', import.meta.url));
     const files = readdirSync(dir).filter((f) => /^Wiki\w*Controller(Base)?\.ts$/.test(f));
     expect(files.length).toBeGreaterThan(10);
     for (const f of files) {

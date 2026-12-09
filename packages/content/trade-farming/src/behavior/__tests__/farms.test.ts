@@ -17,9 +17,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { brain as farms } from '../farms';
 import type { BrainContext } from '@saxonberg/server/mud/lib/behavior/brain';
 import WaterController from '@saxonberg/server/mud/platform/idea/cmd/bulk/WaterController';
-import HarvestController from '@saxonberg/server/mud/platform/idea/cmd/inventory/HarvestController';
+import HarvestController from '@saxonberg/server/mud/platform/idea/cmd/inventory/planting/harvest/HarvestController';
 import ShelfConsignController from '@saxonberg/server/mud/platform/idea/cmd/retail/ShelfConsignController';
-import WalletUseController from '@saxonberg/server/mud/platform/idea/cmd/banking/WalletUseController';
+import WalletUseController from '@saxonberg/server/mud/platform/idea/cmd/banking/wallet/WalletUseController';
 import StockBase from '@saxonberg/server/mud/lib/retail/Stock';
 
 class Stock extends StockBase {}
@@ -30,7 +30,7 @@ import Package from '@saxonberg/server/mud/platform/thing/Package';
 import Coin from '@saxonberg/server/mud/platform/thing/Coin';
 import BankCounter from '@saxonberg/server/mud/platform/thing/BankCounter';
 import PaymentCard from '@saxonberg/server/mud/platform/thing/PaymentCard';
-import ChattelRegistry from '@saxonberg/server/mud/platform/idea/ChattelRegistry';
+import ChattelRegistry from '@saxonberg/server/mud/platform/idea/registry/ChattelRegistry';
 import BusinessEntity from '@saxonberg/server/mud/platform/idea/Business';
 import Material from '@saxonberg/server/mud/lib/material/Material';
 import { Reserve, ReservedMixin } from '@saxonberg/server/mud/lib/reserve/Reserved';
@@ -99,7 +99,7 @@ const MARKET = '/test/farm/market/square';
 const FARM_BIZ = '/trade/farming/idea/test-farm-biz';
 const BANK = '/stuff/test/farm/bank-counter';
 const CARD = '/stuff/thing/PaymentCard';
-const CROP = '/trade/farming/thing/cherry';
+const CROP = '/trade/farming/thing/provision/cherry';
 const WATER_MAT = '/stuff/idea/material/bulk/water';
 
 class Farmer extends EmployedMixin(
@@ -200,7 +200,7 @@ describe('the farms beat — tend, pick, sell, home', () => {
     vi.spyOn(Farmer.prototype, 'shiftState').mockReturnValue('on-shift');
     const reg = makeStuffAtPath(
       () => new ChattelRegistry(),
-      '/platform/idea/ChattelRegistry',
+      '/platform/idea/registry/ChattelRegistry',
     );
     await reg.onCreate();
     makeStuffAtPath(() => {

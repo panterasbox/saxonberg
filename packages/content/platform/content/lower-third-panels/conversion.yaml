@@ -1,0 +1,10 @@
+# The conversion goal (broadcast D8): new characters whose first-ever
+# arrival came from the stream, this calendar month in the show's own zone,
+# against a target — hidden until the overlay has read the count. The target
+# and the metric are content: changing either is an edit here.
+weight: 2
+seconds: 18
+when: goal
+title: New characters from the stream
+metric: stream-arrivals-month
+target: 25

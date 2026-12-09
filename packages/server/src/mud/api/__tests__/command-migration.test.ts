@@ -49,7 +49,7 @@ describe('Command-YAML migration parity', () => {
   });
 
   it('say.yaml declares the literal-quote default alias', () => {
-    const cmd = CommandApi.getCommand('platform/cmd/social/say.yaml');
+    const cmd = CommandApi.getCommand('platform/cmd/social/speech/say.yaml');
     expect(cmd?.verbs).toEqual(['say']);
     expect(cmd?.defaultAliases.map((a) => a.name)).toEqual(["'"]);
   });
@@ -65,7 +65,7 @@ describe('Command-YAML migration parity', () => {
   });
 
   it("renders man-page-style usage strings", () => {
-    const say = CommandApi.getCommand('platform/cmd/social/say.yaml');
+    const say = CommandApi.getCommand('platform/cmd/social/speech/say.yaml');
     expect(say?.getUsage()).toContain('say');
     expect(say?.getUsage()).toContain('<message...>');
 
@@ -88,9 +88,9 @@ describe('Command-YAML migration parity', () => {
       'boundary/open',
       'system/ping',
       'author/player',
-      'social/say',
+      'social/speech/say',
       'shell/settings',
-      'social/dm',
+      'social/speech/dm',
       'shell/var',
     ];
     for (const v of verbs) {

@@ -12,6 +12,6 @@ inputSlots:
   measureL: 0.2
 toolCapabilities: []
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/highball
+outputTemplate: /trade/hospitality/thing/serving-vessel/highball
 outputAppearance: a tall glass of soda over ice
 ice: cubes

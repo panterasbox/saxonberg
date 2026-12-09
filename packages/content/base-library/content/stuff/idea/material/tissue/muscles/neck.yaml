@@ -17,4 +17,4 @@ data:
   # readers (`NutritionLabel`, `BlendLabel`) then derive a belly's fat
   # against a loin's for free.
   composition:
-    - { materialPath: /stuff/idea/material/food/animal-fat, fraction: 0.12 }
+    - { materialPath: /stuff/idea/material/organic/animal-fat, fraction: 0.12 }

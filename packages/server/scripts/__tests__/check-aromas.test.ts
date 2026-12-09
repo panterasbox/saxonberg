@@ -108,9 +108,15 @@ describe('lint:aromas', () => {
     expect(checkAromas(root).join()).toMatch(/is a mapping/);
   });
 
-  it('refuses a directory that is not itself an aroma', () => {
-    write('base-library/content/aromas/smoke/pine-smoke.yaml', 'threshold: 2\n');
-    expect(checkAromas(root).join()).toMatch(/directory '\/base-library\/aromas\/smoke' is not an aroma/);
+  it('refuses a directory below the top that is not itself an aroma (a misspelled parent)', () => {
+    write('base-library/content/aromas/tar/smoek/pine-smoke.yaml', 'threshold: 2\n');
+    expect(checkAromas(root).join()).toMatch(/directory '\/base-library\/aromas\/tar\/smoek' is not an aroma/);
+  });
+
+  it('⭐ a grouping folder directly under aromas/ holds roots and is no aroma (row-folders D3)', () => {
+    write('base-library/content/aromas/works/smoke.yaml', 'threshold: 2\n');
+    write('base-library/content/aromas/works/smoke/pine-smoke.yaml', '{}\n');
+    expect(checkAromas(root)).toEqual([]);
   });
 
   it('refuses a parent: in its own pack — the folder says it (two copies of one fact)', () => {

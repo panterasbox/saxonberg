@@ -95,8 +95,8 @@ export default class Line extends PullableMixin(TossableMixin(GoodBase)) {
     // (`throw` is everyone's verb; the line answers it as `Tossable`);
     // the person on the free end tugs on the END they hold (`LineEnd`). A
     // line lying on the quay is `peers` to whoever stands there.
-    environment: ['platform/cmd/inventory/pull.yaml'],
-    peers: ['platform/cmd/inventory/pull.yaml'],
+    environment: ['platform/cmd/inventory/cordage/pull.yaml'],
+    peers: ['platform/cmd/inventory/cordage/pull.yaml'],
   };
 
   static fieldMeta: FieldMeta = {

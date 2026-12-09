@@ -18,7 +18,7 @@ import Species from "../../../platform/idea/species/Species";
 import BodyPlan from "../../../platform/idea/species/BodyPlan";
 import { Quantity } from "../../quantity";
 import { WorldClockApi } from "../../../api/worldclock";
-import "../../../platform/idea/WorldClockRegistry";
+import "../../../platform/idea/registry/WorldClockRegistry";
 import { TemplatePaths } from "../../paths";
 import {
   makeStuff,

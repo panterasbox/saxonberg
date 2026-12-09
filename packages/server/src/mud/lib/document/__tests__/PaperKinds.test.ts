@@ -3,7 +3,7 @@
  * receipt, rate card), the fishery and the water body — and the constraint
  * they are shaped by: **no new Mongo collection** (AC21). Each is a row in
  * `documents`, path-keyed under its keeper's own branch, declared by the
- * pack that owns it (`<pack>/content/kinds/<kind>.yaml`).
+ * pack that owns it (`<pack>/content/kinds/[<folder>/]<kind>.yaml`).
  *
  * ⭐ Records of something that happened: nothing ships them (no `shipped`
  * trait, so no pack file can vanish and erase one, and no content dir is
@@ -24,8 +24,11 @@ const CONTENT = join(fileURLToPath(new URL('.', import.meta.url)), '../../../../
 
 function declared(name: string): DocumentKind {
   for (const pack of readdirSync(CONTENT)) {
-    const file = join(CONTENT, pack, 'content', 'kinds', `${name}.yaml`);
-    if (existsSync(file)) return new DocumentKind(name, YAML.parse(readFileSync(file, 'utf8')) ?? {});
+    // A subsystem folder may group declarations; the kind is its file's leaf (row-folders D2).
+    const dir = join(CONTENT, pack, 'content', 'kinds');
+    if (!existsSync(dir)) continue;
+    const rel = (readdirSync(dir, { recursive: true }) as string[]).find((f) => f === `${name}.yaml` || f.endsWith(`/${name}.yaml`));
+    if (rel) return new DocumentKind(name, YAML.parse(readFileSync(join(dir, rel), 'utf8')) ?? {});
   }
   throw new Error(`no declaration for ${name}`);
 }

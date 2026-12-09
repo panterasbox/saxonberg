@@ -1173,11 +1173,12 @@ content). Five full-width bands, each with a 1180px inner (`front/Bands.tsx`):
    community ↗*;
 2. **identity** — the seal, SAXONBERG, and *"…you'd be joining before
    1.0."*; and at its right, ⭐ **the masthead**: the Prime Minister's seat
-   holder by name, *ACTING PRIME MINISTER* beneath in the page's gold small
-   caps while the seat is the founder default, and the holder's own avatar
+   holder by name, *PRIME MINISTER* beneath in the page's gold small caps
+   (there is no "Acting": the seat is held, by rule or by a holder, or the
+   masthead is absent while it is vacant), and the holder's own avatar
    image (`player avatar`, a media key on `PersonaMixin`) round beside it.
    Not vanity (the owner, review 2026-11-29): a visitor from the stream sees
-   the name the founder broadcasts under — *you're in the right place* — and
+   the name the show broadcasts under — *you're in the right place* — and
    the seat says *this isn't just a normal RPG* to someone who reads nothing
    else. It reads the **seat** (`CompactApi.publicFaceOfOffice`), never the
    featured show, so it is right whoever's program is on; modest in size,
@@ -1416,8 +1417,9 @@ ephemeral**. Two orthogonal axes, deliberately not conflated:
 - **Guest-ness (character axis)** — `Avatar.isGuest`. `Login.enter` is
   the **one** place the policy "anonymous session → mint a guest avatar"
   lives; the build itself is `Login.mintRandomGuestAvatar` (private),
-  which reads the char-gen rosters + sex-set rule from `EmbodyController`
-  (`loadConfig` / `validSexSet`) so the guest and char-gen paths agree.
+  which reads the char-gen rosters from `EmbodyController` (`loadConfig`)
+  and the sex set from `SEXES_BY_SYSTEM` (`lib/species/SexDetermination`,
+  the one table enrollment and the body also read) so the paths agree.
   Every pick is **randomized** — a random species, a random
   **non-intersex** sex, a random aspiration (→ bio + themed outfit) —
   pronouns are always **they/them**, the name is the reserved-word guest
@@ -1698,8 +1700,9 @@ can run chromeless under a display capture.
 - **Guest build homed on `Login`** (MR !54 review): the randomized
   guest-avatar build started life as `EmbodyController.mintRandomGuestAvatar`
   (next to the char-gen `commit` it mirrors) but moved onto `Login` — the
-  guest-mint site — reading the rosters + `validSexSet` back from
-  `EmbodyController` via a lazy import. In the same pass the
+  guest-mint site — reading the rosters back from `EmbodyController`
+  via a lazy import (the sex set moved to `SEXES_BY_SYSTEM` in
+  row-folders, 2026-12-06; `validSexSet` is gone). In the same pass the
   `GUEST_RESERVED_WORD` + guest-name generation moved from `Avatar` to
   `Login`, the hardcoded guest-surname fallback list was deleted (real
   `common` NameBank only), and `PRONOUN_LABELS` was colocated with the

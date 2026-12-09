@@ -10,6 +10,6 @@ inputSlots:
 - { slot: mixer, category: soda-water, minGrade: fair, measureL: 0.1 }
 toolCapabilities: [shaker]
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/collins
+outputTemplate: /trade/hospitality/thing/serving-vessel/collins
 outputAppearance: a tall, cloudy Tom Collins
 ice: cubes

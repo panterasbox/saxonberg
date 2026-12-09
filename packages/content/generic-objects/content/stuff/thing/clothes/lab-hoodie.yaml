@@ -1,4 +1,4 @@
-extends: /stuff/thing/top
+extends: /stuff/thing/clothes/kind/top
 data:
   shortDescription: faded lab hoodie
   keywords: [hoodie, faded, lab]

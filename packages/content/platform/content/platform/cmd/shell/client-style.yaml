@@ -8,7 +8,7 @@
 # on|off` (a compound subcommand word, the non-diegetic rule again).
 verbs: [client-style]
 category: shell
-controller: /platform/idea/cmd/shell/ClientStyleShowController
+controller: /platform/idea/cmd/shell/client-style/ClientStyleShowController
 description: "Customize cockpit appearance: theme, per-channel color, plain mode, mention prefs."
 help: |
   Tune how the cockpit looks and reads. `client-style` collects every
@@ -46,10 +46,10 @@ examples:
 # one form whose word follows an argument, so it is a slot, not a stanza.
 subcommands:
   show:
-    controller: /platform/idea/cmd/shell/ClientStyleShowController
+    controller: /platform/idea/cmd/shell/client-style/ClientStyleShowController
     description: "Print the current overlay"
   theme:
-    controller: /platform/idea/cmd/shell/ClientStyleThemeController
+    controller: /platform/idea/cmd/shell/client-style/ClientStyleThemeController
     description: "Switch the ground: ink | marble | high-contrast"
     args:
       - name: theme
@@ -57,7 +57,7 @@ subcommands:
         required: true
         values: [ink, marble, high-contrast]
   channel:
-    controller: /platform/idea/cmd/shell/ClientStyleChannelController
+    controller: /platform/idea/cmd/shell/client-style/ClientStyleChannelController
     description: "Tint a channel (`color <value>`) or drop its rules (`clear`)"
     args:
       - name: key
@@ -71,7 +71,7 @@ subcommands:
         type: string
         required: false
   mention:
-    controller: /platform/idea/cmd/shell/ClientStyleMentionController
+    controller: /platform/idea/cmd/shell/client-style/ClientStyleMentionController
     description: "Highlight your own name: on | off"
     args:
       - name: state
@@ -79,7 +79,7 @@ subcommands:
         required: true
         values: &onOff [on, off]
   plain:
-    controller: /platform/idea/cmd/shell/ClientStylePlainController
+    controller: /platform/idea/cmd/shell/client-style/ClientStylePlainController
     description: "Plain unstyled output: on | off"
     args:
       - name: state
@@ -87,7 +87,7 @@ subcommands:
         required: true
         values: *onOff
   plain-channel:
-    controller: /platform/idea/cmd/shell/ClientStylePlainChannelController
+    controller: /platform/idea/cmd/shell/client-style/ClientStylePlainChannelController
     description: "One channel in plain mode: on | off"
     args:
       - name: key
@@ -98,7 +98,7 @@ subcommands:
         required: true
         values: *onOff
   links:
-    controller: /platform/idea/cmd/shell/ClientStyleLinksController
+    controller: /platform/idea/cmd/shell/client-style/ClientStyleLinksController
     description: "What a click names its target by: words | ids"
     args:
       - name: choice
@@ -106,5 +106,5 @@ subcommands:
         required: true
         values: [words, ids]
   reset:
-    controller: /platform/idea/cmd/shell/ClientStyleResetController
+    controller: /platform/idea/cmd/shell/client-style/ClientStyleResetController
     description: "Wipe the overlay back to defaults"

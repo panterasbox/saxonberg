@@ -16,7 +16,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { basename, dirname, join } from 'path';
 import YAML from 'yaml';
 
 const SEED_DIR = join(
@@ -36,7 +36,8 @@ interface Seed {
 }
 
 function seeds(): Seed[] {
-  return readdirSync(SEED_DIR)
+  // Recursive: a family folder groups the files; the key is the leaf (row-folders D2).
+  return (readdirSync(SEED_DIR, { recursive: true }) as string[])
     .filter((f) => f.endsWith('.yaml'))
     .map((file) => {
       const doc = YAML.parse(readFileSync(join(SEED_DIR, file), 'utf-8')) as {
@@ -45,7 +46,7 @@ function seeds(): Seed[] {
       return {
         file,
         // A topic is a document: its key is the file name, the file IS its data.
-        topic: file.slice(0, -'.yaml'.length),
+        topic: basename(file, '.yaml'),
         data: (doc as unknown as Record<string, unknown>) ?? {},
       };
     });

@@ -16,7 +16,7 @@ import { Character } from "../../../lib/character/Character";
 import type { GovernmentDescriptor } from "../Government";
 import type { RosterAssignment } from "../../../lib/employment/Roster";
 import type { SeatView } from "../../../api/government";
-import type GovernmentCatalogue from "../GovernmentCatalogue";
+import type GovernmentCatalogue from "../catalogue/GovernmentCatalogue";
 import type Ship from "../Ship";
 import { DocumentNotResidentError } from '../../../lib/errors';
 

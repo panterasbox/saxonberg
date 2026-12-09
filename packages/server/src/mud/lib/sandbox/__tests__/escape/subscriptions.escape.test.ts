@@ -16,7 +16,7 @@ import { Stuff } from '../../../stuff/Stuff';
 import {
   ExecutionContextApi,
 } from '../../../../api/execution-context';
-import EventRegistry from '../../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../../platform/idea/registry/EventRegistry';
 import Interactive from '../../../../platform/idea/Interactive';
 import Avatar from '../../../../platform/agent/PrimaryAvatar';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
@@ -50,7 +50,7 @@ const SCOPE = '/home/escape-tester';
 async function bootRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

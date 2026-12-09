@@ -54,13 +54,13 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const STORE = '/world/terminus/general-store/shop-floor';
-const COLORMAN = '/world/terminus/wharfside/colorman/place/shop';
-const VAT_HOUSE = '/world/terminus/hearts-delight/paper-mill/place/vat-house';
-const LOFT = '/world/terminus/hearts-delight/paper-mill/place/loft';
-const GAZETTE = '/world/terminus/gazette/office';
-const DEPOT = '/world/terminus/estuary/lower-towpath';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const COLORMAN = '/world/terminus/city/wharfside/colorman/place/shop';
+const VAT_HOUSE = '/world/terminus/country/hearts-delight/paper-mill/place/vat-house';
+const LOFT = '/world/terminus/country/hearts-delight/paper-mill/place/loft';
+const GAZETTE = '/world/terminus/city/gazette/office';
+const DEPOT = '/world/terminus/coast/estuary/lower-towpath';
 
 const squash = (t: string) => plain(t).replace(/\s+/g, ' ').trim();
 const open: Session[] = [];
@@ -456,7 +456,7 @@ suite('paper — the blocking drive', () => {
     // Staged: the jar wet through (the ice bucket's water, held still).
     const pot = ((await back.query('me:i:inkpot', { fields: ['displayName'] }).catch(() => [])) as { stuffId?: string }[])[0];
     expect(pot?.stuffId, 'the ink pot in hand').toBeDefined();
-    await founderEval(VAT_HOUSE, '/world/terminus/hearts-delight', `#${pot!.stuffId}`, '(self.wet(0.6), self.getWetness())');
+    await founderEval(VAT_HOUSE, '/world/terminus/country/hearts-delight', `#${pot!.stuffId}`, '(self.wet(0.6), self.getWetness())');
     const wet = await say(back, 'look me:i:inkpot');
     expect(wet, wet).toMatch(/squat stoneware pot/i);
     expect(wet, wet).not.toMatch(/label is pasted/i);

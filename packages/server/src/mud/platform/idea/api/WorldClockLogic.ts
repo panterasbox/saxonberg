@@ -10,7 +10,7 @@ import { Quantity } from '../../../lib/quantity';
 import type { Calendar, CalendarDate } from '../../../lib/time/Calendar';
 import { StuffApi } from '../../../api/stuff';
 import { TemplatePaths } from '../../../lib/paths';
-import type WorldClockRegistry from '../WorldClockRegistry';
+import type WorldClockRegistry from '../registry/WorldClockRegistry';
 import type {
   ClockCallback,
   ClockHandle,
@@ -63,7 +63,7 @@ export function registerWorldClockRegistryClass(
 /**
  * Resolve the Registry, lazy-creating a transient in-memory instance if
  * `BootstrapManager.run()` hasn't seeded one yet. The bootstrap
- * manifest entry at `/platform/idea/WorldClockRegistry` is the production path;
+ * manifest entry at `/platform/idea/registry/WorldClockRegistry` is the production path;
  * the lazy-create branch covers test harnesses. Throws when the class
  * hasn't been registered (the Registry module wasn't loaded).
  */
@@ -79,7 +79,7 @@ function resolveRegistry(): WorldClockRegistry {
     throw new Error(
       'WorldClockLogic: WorldClockRegistry not bootstrapped and its ' +
         'class is not registered. Either run BootstrapManager.run() ' +
-        "or import '../WorldClockRegistry' so its module-load " +
+        "or import '../registry/WorldClockRegistry' so its module-load " +
         'side effect registers the class.'
     );
   }
@@ -106,7 +106,7 @@ function resolveRegistry(): WorldClockRegistry {
  *
  * Stateless by construction (no `onCreate` override) — all clock /
  * scheduler state lives on the `WorldClockRegistry` at
- * `/platform/idea/WorldClockRegistry`, resolved via the module-level
+ * `/platform/idea/registry/WorldClockRegistry`, resolved via the module-level
  * `resolveRegistry()` (which survives this singleton's destruct/recreate
  * across HMR). The registry-class registration slot is likewise
  * module-level so the Registry's module-load side-effect lands on a

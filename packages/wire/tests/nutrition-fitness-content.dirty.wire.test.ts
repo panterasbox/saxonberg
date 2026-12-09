@@ -36,10 +36,10 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const BANK = '/world/terminus/counting-houses/banking-hall';
-const SMITHY = '/world/terminus/hearthworks/place/smithy';
-const STORE = '/world/terminus/general-store/shop-floor';
-const BAKERY = '/world/terminus/market/bakery';
+const BANK = '/world/terminus/city/counting-houses/banking-hall';
+const SMITHY = '/world/terminus/city/hearthworks/place/smithy';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const BAKERY = '/world/terminus/city/market/bakery';
 
 let H: Session;
 let hName: string;

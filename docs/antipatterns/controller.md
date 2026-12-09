@@ -355,7 +355,7 @@ execute(model, ctx) {
 // CORRECT — validator in the YAML
 // var.yaml
 verbs: [var]
-controller: /platform/idea/cmd/shell/VarListController
+controller: /platform/idea/cmd/shell/var/VarListController
 validators:
   - /lib/command/validators/requiresEnvironment
 subcommands: …   # each names its own controller
@@ -883,7 +883,7 @@ verbs: [appoint]   # whose roster?
 # CORRECT — the transaction is a subcommand of the noun whose book it writes
 verbs: [house]
 subcommands:
-  appoint: { controller: /platform/idea/cmd/banking/HouseAppointController, … }
+  appoint: { controller: /platform/idea/cmd/banking/house/HouseAppointController, … }
 ```
 
 An act that writes an institution's book (a roster, an operating account,

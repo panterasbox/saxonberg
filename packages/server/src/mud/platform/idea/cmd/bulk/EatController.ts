@@ -11,7 +11,7 @@
  * half-eaten ration is out of v1 scope).
  */
 
-import { CommandController } from "../../../../lib/command/CommandController";
+import MouthfulController from "./MouthfulController";
 import type { Stuff } from "../../../../lib/stuff/Stuff";
 import type { CommandContext, CommandModel } from "../../../../api/command";
 import type { MqlManyResult, MqlOneResult } from "../../../../api/mql";
@@ -27,7 +27,7 @@ interface EatModel extends CommandModel {
   with?: MqlManyResult;
 }
 
-export default class EatController extends CommandController<EatModel> {
+export default class EatController extends MouthfulController<EatModel> {
   async execute(model: EatModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
     const target = model.target.stuff;
@@ -77,21 +77,5 @@ export default class EatController extends CommandController<EatModel> {
   ): void {
     MessageApi.scene(context.commandGiver).topic(TOPIC).toSelf(line).send();
     context.note({ kind: "controller-rejected", reason, detail: reason });
-  }
-
-  /** How it went down, for this person. It feeds you either way. */
-  private static wentDownLine(word: string | undefined, hungerHelped: boolean): string {
-    switch (word) {
-      case 'revolting':
-        return hungerHelped ? ' It is revolting, but you are starving and it goes down.' : ' It is revolting.';
-      case 'unpleasant':
-        return hungerHelped ? ' It is unpleasant, but you are hungry and it goes down.' : ' It is unpleasant.';
-      case 'good':
-        return ' It goes down well.';
-      case 'delicious':
-        return ' It is delicious.';
-      default:
-        return '';
-    }
   }
 }

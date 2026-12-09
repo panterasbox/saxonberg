@@ -8,7 +8,7 @@ inputSlots:
 - { slot: mixer, category: cola, minGrade: fair, measureL: 0.15 }
 toolCapabilities: []
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/highball
+outputTemplate: /trade/hospitality/thing/serving-vessel/highball
 outputAppearance: a rum and cola over ice
 garnish: { category: lime, count: 1 }
 ice: cubes

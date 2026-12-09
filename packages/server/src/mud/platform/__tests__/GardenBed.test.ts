@@ -46,7 +46,7 @@ import {
   installV1QuantityTagTables,
 } from '../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { buildAllModalities } from '../../lib/perception/modalities/__tests__/test-helpers';
-import '../idea/WorldClockRegistry';
+import '../idea/registry/WorldClockRegistry';
 
 class LitRoom extends AmbientLitMixin(Place) {}
 /** A Slotted host that is NOT cultivable — the negative case for fitsSlot. */

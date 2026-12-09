@@ -49,7 +49,7 @@ import { CommandLineApi } from '@saxonberg/server/mud/api/command-line';
 type Moulder = Stuff & Mobile & Containable & Container & CommandGiver;
 
 const CLAY = '/trade/quarrying/thing/clay';
-const BRICK = '/trade/ceramics/thing/brick';
+const BRICK = '/trade/ceramics/thing/brick/brick';
 /** The tempers a pit takes: anything that opens a fat clay. */
 const OPENER_WORDS = ['sand', 'breeze'] as const;
 const DEFAULT_CARRY = 10;

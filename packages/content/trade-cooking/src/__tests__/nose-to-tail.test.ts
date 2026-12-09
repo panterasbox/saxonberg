@@ -14,7 +14,7 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 
@@ -35,9 +35,11 @@ interface RecipeRow {
 }
 
 function recipe(id: string): RecipeRow {
-  const file = fileURLToPath(
-    new URL(`../../content/recipes/${id}.yaml`, import.meta.url),
-  );
+  // A recipe may sit in a discipline folder (row-folders W3): find it by its word.
+  const dir = fileURLToPath(new URL('../../content/recipes/', import.meta.url));
+  const rel = (readdirSync(dir, { recursive: true }) as string[]).find((f) => f === `${id}.yaml` || f.endsWith(`/${id}.yaml`));
+  if (!rel) throw new Error(`no recipe '${id}'`);
+  const file = `${dir}${rel}`;
   return YAML.parse(readFileSync(file, 'utf8')) as RecipeRow;
 }
 
@@ -55,7 +57,7 @@ describe('⭐⭐ the chain closes: gut → casing → sausage', () => {
     const r = recipe('scrape-casing');
     expect(cats(r)).toContain('offal');
     expect(cats(r)).toContain('water');
-    expect(r.outputTemplate).toBe('/trade/cooking/thing/casing');
+    expect(r.outputTemplate).toBe('/trade/cooking/thing/provision/casing');
   });
 
   it('⭐⭐⭐ a sausage asks for MEAT, FAT and a CASING — and nothing else', () => {
@@ -72,7 +74,7 @@ describe('⭐⭐ the chain closes: gut → casing → sausage', () => {
   });
 
   it('⚠ a casing is still NOT CLEAN — it carries the gut\'s own clock', () => {
-    const gutMat = row('../../../base-library/content/stuff/idea/material/food/gut.yaml');
+    const gutMat = row('../../../base-library/content/stuff/idea/material/food/meat/gut.yaml');
     const casing = row('../../content/trade/cooking/idea/material/casing.yaml');
     // Scraping makes gut USABLE, never safe. Both spoil far faster than
     // flesh (80000), and the casing is no better than the gut by much.
@@ -108,7 +110,7 @@ describe('⭐ blood → pudding, if you came prepared', () => {
 describe('⚠ lard is not suet, and the chandler can tell', () => {
   it('leaf fat is a COOKING fat and is NOT tagged tallow', () => {
     const leaf = row(
-      '../../../trade-ranching/content/stuff/idea/material/food/leaf-fat.yaml',
+      '../../../trade-ranching/content/stuff/idea/material/organic/leaf-fat.yaml',
     );
     const tags = leaf.data.tags as string[];
     expect(tags).toContain('cooking-fat');
@@ -121,10 +123,10 @@ describe('⚠ lard is not suet, and the chandler can tell', () => {
 describe('⭐⭐ a joint costs more than trim', () => {
   it('the general store prices a loin well above stew meat', () => {
     const counter = row(
-      '../../../terminus/content/world/terminus/general-store/counter.yaml',
+      '../../../terminus/content/world/terminus/city/general-store/counter.yaml',
     );
     const prices = counter.data.prices as Record<string, number>;
-    const joint = prices['/trade/cooking/thing/cut-loin'];
+    const joint = prices['/trade/cooking/thing/cut/cut-loin'];
     const trim = prices['/stuff/thing/items/stew-meat'];
     // ⚠ Asserted present before compared: a missing price would otherwise
     // read as `undefined > undefined` and pass as a nothing.
@@ -139,7 +141,7 @@ describe('⭐⭐ a joint costs more than trim', () => {
 
   it('⭐ and it sells the tools the depth needs', () => {
     const prices = (
-      row('../../../terminus/content/world/terminus/general-store/counter.yaml')
+      row('../../../terminus/content/world/terminus/city/general-store/counter.yaml')
         .data.prices as Record<string, number>
     );
     expect(prices['/trade/cooking/thing/meat-saw']).toBeGreaterThan(0);

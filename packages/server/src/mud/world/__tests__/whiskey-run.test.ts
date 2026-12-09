@@ -24,7 +24,7 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
@@ -54,12 +54,16 @@ import {
   stampTemplatePathForTest,
 } from '../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../platform/idea/registry/WorldClockRegistry';
 import Still from '../../../../../content/trade-distilling/src/thing/Still';
 import { forgetProfiles, rememberProfile, rememberSchedule } from '../../lib/maturation/__tests__/profiles';
 
 const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
 const DISTILLING = join(PACKS, 'trade-distilling');
+// A spirit sits in its family's folder (row-folders W4).
+const spiritRel = (leaf: string): string =>
+  existsSync(join(DISTILLING, 'content/trade/distilling/idea/material/spirit', `${leaf}.yaml`)) ? `spirit/${leaf}` : leaf;
+
 const PLATFORM = join(PACKS, 'platform');
 
 const DISTILLER = '/platform/agent/Avatar/the-distiller';
@@ -292,12 +296,12 @@ beforeEach(() => {
 
   material('content/trade/distilling/idea/material/wash.yaml',
     '/trade/distilling/idea/material/wash');
-  material('content/trade/distilling/idea/material/new-make.yaml',
-    '/trade/distilling/idea/material/new-make');
+  material('content/trade/distilling/idea/material/spirit/new-make.yaml',
+    '/trade/distilling/idea/material/spirit/new-make');
   material('content/trade/distilling/idea/material/stillage.yaml',
     '/trade/distilling/idea/material/stillage');
-  material('content/trade/distilling/idea/material/whiskey.yaml',
-    '/trade/distilling/idea/material/whiskey');
+  material('content/trade/distilling/idea/material/spirit/whiskey.yaml',
+    '/trade/distilling/idea/material/spirit/whiskey');
   washSchedule();
   methanolRow();
 });
@@ -322,7 +326,7 @@ describe('⭐⭐ the run, on the shipped rows', () => {
     still.testHeatK = 358;
     expect(still.getRunPhase()).toBe('running');
     expect(slotOf(still).getMaterialPath()).toBe(
-      '/trade/distilling/idea/material/new-make',
+      '/trade/distilling/idea/material/spirit/new-make',
     );
   });
 
@@ -371,7 +375,7 @@ describe('⭐⭐ the run, on the shipped rows', () => {
 
     const drinker = makeStuffAtPath(() => new Creature(), DRINKER);
     const newMake = StuffApi.findByTemplatePath<Material>(
-      '/trade/distilling/idea/material/new-make',
+      '/trade/distilling/idea/material/spirit/new-make',
     )!;
     // A WHOLE BOTTLE of it, which is the requirements' own wording.
     drinker.ingest(
@@ -419,7 +423,7 @@ describe('⭐⭐ the run, on the shipped rows', () => {
 
     const drinker = makeStuffAtPath(() => new Creature(), DRINKER);
     const newMake = StuffApi.findByTemplatePath<Material>(
-      '/trade/distilling/idea/material/new-make',
+      '/trade/distilling/idea/material/spirit/new-make',
     )!;
     drinker.ingest(
       newMake,
@@ -563,7 +567,7 @@ describe('⭐⭐ the cask — time improves whiskey; it does not absolve a disti
     expect(barrel.getMaturationPhase()).toBe('finished');
     // ⭐ It IS whiskey now — the material swapped.
     expect(slotOf(barrel).getMaterialPath()).toBe(
-      '/trade/distilling/idea/material/whiskey',
+      '/trade/distilling/idea/material/spirit/whiskey',
     );
     // ⭐⭐ And it is POOR whiskey, however perfect the warehouse: the cut's
     // grade is the ceiling. No amount of oak launders a bad cut.
@@ -608,14 +612,14 @@ describe('⭐⭐ the cask — time improves whiskey; it does not absolve a disti
     age(barrel, 100);
 
     expect(slotOf(barrel).getMaterialPath()).toBe(
-      '/trade/distilling/idea/material/whiskey',
+      '/trade/distilling/idea/material/spirit/whiskey',
     );
     expect(slotOf(barrel).getPayload()?.grade).toBe('fine');
     // ⭐ And the interior answers to the tag the Lounge's par line wants,
     // which is what closes the sale with no new code: the bar asks for
     // `category: whiskey` and a material tag is what that means.
     const whiskey = StuffApi.findByTemplatePath<Material>(
-      '/trade/distilling/idea/material/whiskey',
+      '/trade/distilling/idea/material/spirit/whiskey',
     )!;
     expect(whiskey.hasTag('whiskey')).toBe(true);
   });
@@ -630,7 +634,7 @@ describe('⭐⭐ the cask — time improves whiskey; it does not absolve a disti
     // Left open on purpose.
     age(barrel, 100);
     expect(slotOf(barrel).getMaterialPath()).toBe(
-      '/trade/distilling/idea/material/new-make',
+      '/trade/distilling/idea/material/spirit/new-make',
     );
   });
 });
@@ -692,8 +696,8 @@ describe('⭐ grain whisky — a second line, in rows only', () => {
       'grain-whisky',
     ]) {
       material(
-        `content/trade/distilling/idea/material/${leaf}.yaml`,
-        `/trade/distilling/idea/material/${leaf}`,
+        `content/trade/distilling/idea/material/${spiritRel(leaf)}.yaml`,
+        `/trade/distilling/idea/material/${spiritRel(leaf)}`,
       );
     }
     grainSchedule();
@@ -705,7 +709,7 @@ describe('⭐ grain whisky — a second line, in rows only', () => {
     still.testHeatK = 358;
     expect(still.getRunPhase()).toBe('running');
     expect(slotOf(still).getMaterialPath()).toBe(
-      '/trade/distilling/idea/material/grain-new-make',
+      '/trade/distilling/idea/material/spirit/grain-new-make',
     );
   });
 
@@ -849,7 +853,7 @@ describe('⚠⚠ no material matches two profiles or two schedules', () => {
     const tagsOf = (leaf: string) =>
       (row(
         DISTILLING,
-        `content/trade/distilling/idea/material/${leaf}.yaml`,
+        `content/trade/distilling/idea/material/${spiritRel(leaf)}.yaml`,
       ).tags ?? []) as string[];
     expect(tagsOf('grain-distillers-wort')).not.toContain('distillers-wort');
     expect(tagsOf('grain-wash')).not.toContain('wash');
@@ -872,7 +876,7 @@ describe('⚠⚠ no material matches two profiles or two schedules', () => {
  */
 describe('⭐⭐ vatting — the blend requires both lines', () => {
   const tagsOf = (leaf: string) =>
-    (row(DISTILLING, `content/trade/distilling/idea/material/${leaf}.yaml`)
+    (row(DISTILLING, `content/trade/distilling/idea/material/${spiritRel(leaf)}.yaml`)
       .tags ?? []) as string[];
 
   function vatRecipe(): Record<string, unknown> {

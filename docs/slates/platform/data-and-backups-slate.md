@@ -1,7 +1,13 @@
 # Data, backups and capacity — what we keep, how we protect it, and what it costs
 
-> **Maturity:** designed in part · 2026-12-05 (hosting decided; the federated Record a direction). A design conversation with the owner after MR !778 (durable record) was stopped in
-> review; the decisions below are recorded with the owner's words. Not yet a requirements doc.
+> **Status: PARTIAL** — § 2 (the archive, the two shares, the Archivist, offices as rows that cite law, the jury by
+> tenure, `/ops`) shipped in MR !799; the rest is designed or a direction.
+> **Left:** integrity — chained ledgers, published heads (§ 4); carry-over at the first fresh start (§ 3); the federated
+> Record and the public git mirror (§ 8); the drill's cadence; capacity (§ 6).
+> **Size:** a build (each of §§ 3, 4, 8)
+> **Maturity:** § 2 BUILT · 2026-12-06 (the archive build, MR !799: the nightly copy of everything, the two key shares, the
+> Archivist, offices as rows that cite law, the jury by tenure, `/ops` — docs/subsystems/archive.md, governance.md). Still
+> open: integrity (§ 4), carry-over (§ 3), the federated Record and the public git mirror (§ 8), the drill's cadence.
 > **Go-live:** ⭐⭐ a **must-have** for go-live (the owner, 2026-12-05). It gates build 0b's first live mint
 > ([go-live-slate § 8](./go-live-slate.md)).
 > **Supersedes:** the *durable record* design in record-integrity-slate § The Archivist (the durable set, the reduced
@@ -132,6 +138,111 @@ dangles, nothing needs declaring, and adding a collection needs no change.
   - the copy kept `_id` as the string `PersistApi.find` returns, so a restored account could not be found;
   - the nightly wipe left banking's in-memory balances stale, so after any wipe the treasury could not pay a newcomer's
     Arrival Note. That is a bug in the wipe, independent of backups.
+
+### The Archivist and the key (the owner, 2026-12-06)
+
+The constitution (law pack, MR !789: VI.2, VI.5) sets the frame. The record is *"kept in more hands than one, and no one
+may alter or erase it alone"*; integrity rests on construction, never on a keeper. The office lives in statute
+(docs/compact/governance/draft-constitution.md; docs/compact/papers/record.md).
+
+- **The Archivist is a statute office** (the Archive statute), **appointed by the PM**. Custody only: it keeps the
+  copies and its share of the key, makes the nightly copy, runs the drills and publishes `archive log`. It never
+  authors and **never restores**. A restore is an executive act, on the record.
+- **Two hands, both prescribed by law: the PM and the Archivist.** No other holder exists; there is no "operator"
+  office. *"Theres the PM via the constitution and now the Archivist via statute but tahts it."*
+- **The copy key is split in two, PM and Archivist**, and opening a copy takes both shares. So every restore has two
+  hands: the PM acts, with the Archivist's share.
+- **The two seats are held by different people** once the Archivist seat is filled; the PM may not also hold it.
+- **A vacant seat's duties rest with its appointing authority.** While the Archivist seat is vacant, the PM holds its
+  duties and its share. `archive log` shows the seat as **vacant** and both shares with one office, in plain sight,
+  until the PM appoints. Appointing moves the share; the copies, the key and the code don't change.
+- ⭐⭐ **The founder is the PM, and that is the only rule that touches the founder.** No founder default, interim or
+  carve-out anywhere. The owner: *"I dont want you writing in anything for the founder. the foudner is the PM that's
+  the only rule the founder should touch anywhere."* (Standing earned in the houses comes later, on terms with the
+  legislature.)
+- ⭐ **This removes the shipped founder default from every office** (owner: *"yes fix the founder default
+  everywhere"*). Today governance.md says *"a vacated seat reverts to the founder"*, and the appointing-authority check
+  (employment.md) passes the founder for every `office` principal. Both become the general rule: **the founder holds
+  the PM's seat; every other vacant seat's duties rest with its appointing authority.** This lands in the archive build
+  and is a shared mechanism, so the plan owes a census of every office check and every reader of "the founder default".
+
+### Where things are kept, and losing a share (the owner, 2026-12-06)
+
+- **Shares live only with the seat-holders**, never in the database (every copy would hold its own key), never on the
+  box, never in AWS (one account would hold both shares and the copies: one hand). Each holder keeps two copies of
+  their own share, in a password manager and on a **USB key** (the owner: *"id probably opt for the usb key"*). The game
+  knows which seat holds a share, never the share.
+- **Restore happens outside the game**, at the box tool salvaged from !778, because the server may be down. Both
+  holders supply their shares; the act lands on `archive log` when the world is back.
+- **The public key** (encryption needs only that) lives in SSM Parameter Store with the box's other config.
+- **The copies:** S3 with **Object Lock** in compliance mode (write-once; nobody, the account's root included, deletes
+  or overwrites a copy inside its retention), the box holding write-only credentials. **Decided: S3** (the owner,
+  2026-12-06: *"yeah s3 for the copies, git mirror later"*). Retention: 30 days of nightly copies in S3, the newest 14
+  on the box. Git's diffs can't apply to encrypted copies; the owner's interest in *"a git history with diffs"* goes to
+  § 8's first public witness: a public git mirror of the public record.
+- **Appointing an Archivist re-splits the key** at the box tool (the PM's two shares recombined, split afresh), a
+  ceremony the appointment triggers. **Dismissing one re-keys**: new pair, new split, copies from the next night on
+  the new key; old copies stay behind the old shares, the PM's among them.
+- **Losing a share:**
+  - one of a holder's two copies → no archive event; make a new copy from the other;
+  - a holder's share entirely → reported, and the archive **re-keys that night** with an immediate fresh copy; copies
+    under the old key can never be opened again; logged;
+  - a share stolen or exposed → the same re-key (the other share is still required, so nothing opens meanwhile).
+  - The one bad case is a lost share *and* a lost database before the fresh copy lands; re-keying copies at once
+    keeps that window short.
+- **The drill is a ceremony with both shares**: the PM and the Archivist open the latest copy into a scratch database
+  and check it against its sealed digest. One act proves the copies, the shares and that both holders still have
+  them; logged. *Open: the cadence* (the owner: *"I dunno about monthly but its a good idea. we'll figure it out"*).
+- **Who restores: the PM**, with the Archivist's share as the second hand (the owner: *"the PM is fine for now"*).
+  **An ops office comes later**, when it's needed (*"I'm gonna want an ops guy sooner than later to own this stuff"*);
+  its kind is undecided (at the PM's pleasure, or bound to the legislature like a cabinet post). The recommendation on
+  file: whoever may restore is **named by the Archive statute** (governance.md's line: an office is a position some law
+  points at; staff is one nothing points at), because a restore alters the record, which is the pen itself. Whether
+  the legislature confirms the appointment is a separate dial for later.
+- **The jury pool is tenure, never "the founder"** (Court Act 1.1; the owner: *"it has nothing to do with being a
+  founder, it has to do with tenure"*). Tenure is **account days**: the time since the account was created, so it
+  survives the nightly wipe and a fresh character doesn't reset it. **The jury tenure (`court.juryTenure`, Court Act
+  S.1) starts as "as old as the oldest account"**, which grows with that account, so no one else can reach it; player
+  #1 is the only juror by the rule itself (*"no one can be as old as my character is … that's what makes the founder
+  the only juror"*). **The legislature lowers it to a number of days when it's ready**, probably step by step.
+- **Offices are of two kinds, and a vacancy means different things** (the owner, 2026-12-06):
+  - **Executive offices** (the Governor, the ministers, the Registrar, the High Constable, the Archivist, …): the PM
+    appoints, and a vacant seat's duties rest with the PM. *"the rest is executive offices so defaulting that to the
+    PM is fine."*
+  - **Elected seats** (the three Speakers): no one appoints them, and **a vacant Speaker's seat has no duties to
+    fill**, not the PM's. *"the speaker of the capital house has no duties to fill … until there's capital and then
+    we can elect a speaker."* `office assign` cannot seat one.
+  - **Seating an elected office is certifying its vote**, by the Clerk of the Courts (or a high-court judge, if one is
+    ever made): the PM's seat, and probably the Speakers' unless a chamber appoints its own clerk. The owner on who
+    seats the Clerk: *"the PM i guess. creates some bad incentives possibly I dunno"*. Elections and certification are
+    a later build (separation-of-powers-slate); this build only stops anyone appointing to an elected seat.
+  - **An office changing hands is announced far and wide**: seating or vacating an office goes out on the world-wide
+    event bus, so the press ticker (and anything else that listens) tells everyone, e.g. *"The Prime Minister
+    appointed Wren as Archivist."* The owner: *"this is something I actually dont mind using our global Event Api for
+    … this is something that should go out far and wide."* (A deliberate exception to local observers.)
+- **`archive` and `archive log` are read by everyone** (the owner, 2026-12-06), and the nightly copy runs at **04:00**,
+  on its own setting, independent of the wipe. In game they are read-only; every act on the key or the copies happens
+  at the box tool.
+- ⭐⭐ **Every pen outside the game is an extent: the `/ops` tree** (the owner, 2026-12-06: *"if package.json has a
+  representation on our own parcel taxonomy as its own extent then we can treat it like anything else … we can fake it
+  for the purposes of accountability and division of labor"*; *"build the model here, rest later as content"*).
+  - A new written-down root, `/ops`, **titled to the PM's seat**. Each pen outside the game is a document under it: the
+    repo's files outside `/src` (`/ops/repo/…`), the accounts (`/ops/gitlab/…`, `/ops/aws/…`, `/ops/atlas/…`, DNS, the
+    OAuth and streaming apps), and the archive's own: **`/ops/archive/bucket`, `/ops/archive/share-pm`,
+    `/ops/archive/share-archivist`**.
+  - **Holding the pen is holding title**: handing ops to an office later is a `title transfer`, on the chain of title;
+    `title readers` keeps them private to the holder.
+  - **The document is the official claim, never the secret**: what the pen unlocks, which office holds it, where the
+    secret actually lives, and what checks it. The real grant still happens out of band (the GitLab or AWS console),
+    so record and reality can drift; keeping them matched is the holder's duty, on the record, until a later reconcile
+    reads GitLab's and AWS's own member lists.
+  - **This build** builds the model as far as the archive needs (the root, its title, the archive's three documents).
+    The other accounts and the repo files come later **as content**, rows in that tree with no new code.
+- **The game shows the gap between title and the real share** (the owner: *"yeah show the gap"*). Appointing an
+  Archivist moves the share's title at once, but the real share moves only at `archive resplit`; until then `archive`
+  says the key has not been re-split since the appointment and the PM still holds both. The same after a dismissal or
+  a lost share until `archive rekey`. Shown to everyone; nothing is blocked.
+- **The drill runs on demand** in this build; its cadence is decided later (the owner: *"we'll figure it out"*).
 
 ## 3. A fresh start with carry-over: close the books, open new ones
 
@@ -357,7 +468,8 @@ docs are retired with it; this slate replaces them as the design of record.
 with a different privacy cost.
 
 1. **The Compact's copies.** The Archivist's encrypted copies of everything (§ 2): private, complete, institutional.
-2. **Public witnesses.** Anyone may mirror the **public** parts of the Record: the ledgers public by law (office acts,
+2. **Public witnesses.** ⭐ The first one is a **public git repo mirroring the public record**, with real diffs over time
+   (the owner, 2026-12-06: *"git mirror later"*). Anyone may mirror the **public** parts of the Record: the ledgers public by law (office acts,
    standing, the court's record, the moderation log's public read), plus every ledger's chain head. There is no privacy
    cost, since it is already public. The value is that the Record survives, and can be checked, in hands the Compact
    does not control.
@@ -409,6 +521,29 @@ things"*). The list for requirements to work through:
 6. **Which ledgers may write behind** (§ 5 lever 3). Money never does. The rest is a per-ledger decision.
 7. **Content edited live** (§ 1). Rows with no `sourcePack` stamp are state until write-back exists.
 8. **Retention of what grows** (§ 5 lever 5): transcripts, chain-of-title. Decided against the bench's numbers.
+
+## Reuse ledger for the plan (the archive build, 2026-12-06)
+
+Every concept the archive build needs, what already does it, and whether the build reuses or generalizes it. Survey of
+`origin/build/durable-record` (MR !778, closed) and master, 2026-12-06.
+
+| concept | already doing it | this build |
+|---|---|---|
+| the encrypted copy (EJSON, gzip, age, sealed digest, fingerprint, `_id` restore fix) | `RecordCopy.ts` on !778 | **reuse**, generalized from the durable set to every collection |
+| the nightly copy warden | `ArchiveWarden.ts` on !778 (replaced `ResetWarden`, copied before the wipe) | **reuse, re-cast**: its own hour (04:00), independent of the wipe; `ResetWarden` stays the wipe's |
+| the archive's log | `archive_events` + `ArchiveEvent` on !778 | **reuse**, minus `byDefault` and the reset kind; plus re-key, re-split, the off-box landing |
+| `archive` / `archive log` | `archive.yaml` + controllers on !778 (innate via `CitizenMixin`, beside `office`) | **reuse**, re-worded (no reset line, no founder); the dashboard words computed by the model |
+| the box tool (`restore`, `drill`) | `scripts/archive.ts` on !778 (single private key file) | **generalize**: two shares; add `keygen`, `resplit`, `rekey` |
+| the harness night | `testharness archive-night` on !778 | **reuse** |
+| the Archivist seat | `OFFICE_APPARATUS` entry on !778 (`Office.ts`, founder-established) | **reuse, re-cast**: statute origin, appointed by the PM |
+| office holders, the roster, `office assign/vacate` | `OfficeRegistry` (`holderOf`'s founder fallback), `requiresFoundingAuthority`, the three `Office*Controller`s | **generalize**: a per-office appointing authority, a real vacant state (executive → duties with the PM; elected → no duties), the PM seats |
+| the founder default everywhere | ~25–30 code sites (`holdsOffice` readers, `inJuryPool`, `isFounderDefault`, `publicFaceOfOffice.acting`, the front page's "Acting"), ~10 help texts | **retired**; one rule (the founder holds the PM's seat) |
+| the jury pool | `CompactApi.inJuryPool` (= is the founder) | **replaced**: account-days tenure ≥ `court.juryTenure` (unset → the oldest account's age) |
+| a world-wide announcement | `EventApi` (global bus) + the press ticker | **reuse** — one new event for an office changing hands |
+| title, extents, readers, chain of title | `ParcelRegistry`, `title transfer`, `title readers` (privacy-holes !792) | **reuse** for the `/ops` root and its documents |
+| a document kind for a pen | the document store's kinds | **new kind**, or an existing one; the plan decides |
+| off-box storage | nothing (no bucket, the box holds no AWS credentials) | **genuinely new**: S3 with Object Lock, write-only credentials on the box |
+| the banking re-warm after the wipe | `BankingApi.rewarm` on !778 (D27) | **carried** as the separate wipe fix |
 
 ## Open questions for the owner
 

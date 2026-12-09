@@ -184,10 +184,10 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
       self: [
         'platform/cmd/charactergen/chronicle.yaml',
         'platform/cmd/charactergen/traits.yaml',
-        'platform/cmd/social/standing.yaml',
-        'platform/cmd/social/who.yaml',
-        'platform/cmd/social/profile.yaml',
-        'platform/cmd/social/score.yaml',
+        'platform/cmd/social/people/standing.yaml',
+        'platform/cmd/social/people/who.yaml',
+        'platform/cmd/social/people/profile.yaml',
+        'platform/cmd/social/people/score.yaml',
         // ⛔ The verbs of membership in the Compact — `court`, `office`,
         // `committee`, `mod`, `conduct`, `government` — are NOT here: they
         // moved to `CitizenMixin` (lib/governance/Citizen.ts) in the court
@@ -196,7 +196,7 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
         // ⭐ Polls (the court build): bare `poll` lists the open ones and
         // `poll <#>` reads one — open to anyone; `poll vote` is any
         // account's; who may `poll ask` is the poll's own logic's (D10).
-        'platform/cmd/social/poll.yaml',
+        'platform/cmd/social/gathering/poll.yaml',
         // ⭐⭐ The `house` noun (banking) — the house app's reads and its
         // books' transactions: `house appoint` / `house dismiss` fill and
         // empty a chart, `house draw` takes the proprietor's draw

@@ -35,7 +35,7 @@ import {
   installV1QuantityMarshallers,
   installV1QuantityTagTables,
 } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 
 const ROOM = '/world/_test/hanging-wood/ride';
 const OAK = '/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur';
@@ -100,7 +100,7 @@ describe('Wood — ⭐ StuffApi.singleton is its establishing context', () => {
     installV1QuantityMarshallers();
     installV1QuantityTagTables();
     Document.setMarshallerResolver(() => undefined, async () => undefined);
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     base = WorldClockApi.getNow().rawValue();
     vi.spyOn(WorldClockApi, 'getNow').mockReturnValue({ rawValue: () => base } as never);
     snapshots = [];

@@ -23,8 +23,8 @@ import YAML from 'yaml';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { WorldClockApi } from '../../../api/worldclock';
 import { MessageApi } from '../../../api/message';
-import '../../../platform/idea/WorldClockRegistry';
-import SpellCatalogue from '../../../platform/idea/SpellCatalogue';
+import '../../../platform/idea/registry/WorldClockRegistry';
+import SpellCatalogue from '../../../platform/idea/catalogue/SpellCatalogue';
 import Species from '../../../platform/idea/species/Species';
 import Locale from '../../../platform/place/Locale';
 import { Template } from '../../stuff/Template';
@@ -86,7 +86,7 @@ async function installCatalogue(): Promise<void> {
   });
   if (!catalogue) {
     catalogue = makeStuff(() => new SpellCatalogue());
-    stampTemplatePathForTest(catalogue, '/platform/idea/SpellCatalogue');
+    stampTemplatePathForTest(catalogue, '/platform/idea/catalogue/SpellCatalogue');
   }
   catalogue.invalidateCache();
   await catalogue.onCreate();

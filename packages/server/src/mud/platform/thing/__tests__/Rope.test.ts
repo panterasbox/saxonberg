@@ -16,7 +16,7 @@ import Tool from '../Tool';
 import Fiber from '../../idea/material/Fiber';
 import Resin from '../../idea/material/Resin';
 import Location from '../../place/Location';
-import WorldClockRegistry from '../../idea/WorldClockRegistry';
+import WorldClockRegistry from '../../idea/registry/WorldClockRegistry';
 import { Character } from '../../../lib/character/Character';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';

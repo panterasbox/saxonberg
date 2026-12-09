@@ -16,6 +16,7 @@ import {
   templateRows,
   effectiveRow,
   effectiveDoc,
+  effectiveRows,
   inheritanceIndex,
   fieldMetaKeys,
   fieldMetaEntries,
@@ -176,7 +177,7 @@ describe('fieldMetaKeys', () => {
 describe('isTemplateRelPath', () => {
   const kinds = new Set(['emotes', 'recipes', 'settings']);
   it('skips a kind dir and skips cmd/ at ANY depth', () => {
-    expect(isTemplateRelPath('emotes/bow.yaml', kinds)).toBe(false);
+    expect(isTemplateRelPath('emotes/body/bow.yaml', kinds)).toBe(false);
     expect(isTemplateRelPath('platform/cmd/shell/edit.yaml', kinds)).toBe(false);
     expect(isTemplateRelPath('platform/thing/can.yaml', kinds)).toBe(true);
     expect(isTemplateRelPath('home.yaml', kinds)).toBe(true);
@@ -205,5 +206,32 @@ describe('fieldMetaEntries — entryKey (agent-taxonomy D1)', () => {
       inherit: 'by-entry',
       entryKey: 'brain',
     });
+  });
+});
+
+describe('effectiveRows (#213)', () => {
+  const t = tree({
+    'stuff/thing/kind/blade.yaml': { abstract: true, class: '/x/Blade', data: { edge: 3 } },
+    'stuff/thing/knife.yaml': { extends: '/stuff/thing/kind/blade', data: { name: 'knife' } },
+    'trade/x/thing/axe.yaml': { class: '/x/Axe', data: {} },
+    'trade/x/idea/cmd/system/GoController.yaml': { class: '/x/GoController' },
+  });
+  const idx = inheritanceIndex(t.serverSrc, t.contentDir);
+
+  it('folds the chain and skips a kind: the child is found by the class it inherits', () => {
+    const rows = effectiveRows(idx);
+    const knife = rows.find((r) => r.path === '/stuff/thing/knife');
+    expect(knife?.class).toBe('/x/Blade');
+    expect(knife?.data).toEqual({ edge: 3, name: 'knife' });
+    expect(knife?.raw.class).toBeUndefined();
+    expect(rows.some((r) => r.path === '/stuff/thing/kind/blade')).toBe(false);
+  });
+
+  it('yields a kind when asked, narrows by prefix, and reads controller rows only on request', () => {
+    expect(effectiveRows(idx, { includeAbstract: true }).some((r) => r.path === '/stuff/thing/kind/blade')).toBe(true);
+    expect(effectiveRows(idx, { under: '/trade/x' }).map((r) => r.path)).toEqual(['/trade/x/thing/axe']);
+    expect(effectiveRows(idx).some((r) => r.path.includes('/idea/cmd/'))).toBe(false);
+    const withCtl = effectiveRows(idx, { controllers: true, contentDir: t.contentDir });
+    expect(withCtl.find((r) => r.path === '/trade/x/idea/cmd/system/GoController')?.class).toBe('/x/GoController');
   });
 });

@@ -315,9 +315,9 @@ single-target alternative.
 
 ### EventRegistry — the underlying storage
 
-`EventRegistry` is an Idea in `mud/platform/idea/EventRegistry.ts`, composing
+`EventRegistry` is an Idea in `mud/platform/idea/registry/EventRegistry.ts`, composing
 `PropertiedMixin(Idea)`. Singleton. Lives at
-template path `/platform/idea/EventRegistry`. Bootstrapped by `BootstrapManager`
+template path `/platform/idea/registry/EventRegistry`. Bootstrapped by `BootstrapManager`
 (see [bootstrap.md](./bootstrap.md)).
 
 **Not a persisted record.** Every event prop is `transient: true`, the
@@ -335,7 +335,7 @@ should touch it. The registry itself does not export an "emit" or
 
 **Singleton lookup pattern**: EventRegistry doesn't own its own
 static accessor. EventApi uses
-`StuffApi.findByTemplatePath('/platform/idea/EventRegistry')` to resolve the
+`StuffApi.findByTemplatePath('/platform/idea/registry/EventRegistry')` to resolve the
 instance, caching the reference on the API class. The same pattern
 generalizes to every future Registry singleton — no per-class
 boilerplate.

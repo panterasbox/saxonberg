@@ -26,7 +26,7 @@ import { DurableMixin } from '../../../../lib/material/Durable';
 import type { MendRecord } from '../../../../lib/material/Durable';
 import { ConstructedMixin } from '../../../../lib/material/Constructed';
 import { NamedMixin } from '../../../../lib/description/Named';
-import RecipeCatalogue from '../../RecipeCatalogue';
+import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
 import { Template } from '../../../../lib/stuff/Template';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { ContainerMixin } from '../../../../lib/spatial/Container';
@@ -200,7 +200,7 @@ beforeEach(async () => {
       outputApplication: 'tangible',
     },
   ];
-  await makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/RecipeCatalogue').warm();
+  await makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue').warm();
   room = makeStuff(() => new TestRoom());
   smith = makeStuff(() => new TestSmith());
   ContainmentApi.move(smith, room);
@@ -213,7 +213,7 @@ afterEach(() => {
 
 describe('repair W0 — a part carries its own state in and out of a whole', () => {
   it('⭐ the recipe index answers which recipe MAKES a row (D1)', () => {
-    const cat = StuffApi.findByTemplatePath<RecipeCatalogue>('/platform/idea/RecipeCatalogue')!;
+    const cat = StuffApi.findByTemplatePath<RecipeCatalogue>('/platform/idea/catalogue/RecipeCatalogue')!;
     expect(cat.recipeFor(HEAD)?.getRecipeId()).toBe('axe-head');
     expect(cat.recipeFor(HEAD)?.getDiscipline()).toBe('smithing');
     expect(cat.recipeFor('/x/thing/nothing-makes-this')).toBeNull();

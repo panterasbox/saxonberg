@@ -698,6 +698,7 @@ function captureState(host: Stuff): Record<string, MixinSlice> {
       captureItem(item as Stuff, placement),
     captureState: (item) => captureState(item as Stuff),
     indexOf: (item) => indexMap.get(item as Stuff) ?? -1,
+    runtimeFields: (item) => runtimeFields(item as Stuff),
   };
 
   const state: Record<string, MixinSlice> = {};
@@ -786,6 +787,30 @@ async function captureAtShutdownImpl(): Promise<ShutdownCaptureReport> {
   flush();
   await Promise.all(writes);
   return { captured, failed, ms: Date.now() - t0 };
+}
+
+/**
+ * An owned child's RUNTIME state — its persistent fields marked
+ * `runtimeState`, marshalled by the field pass's own capture. Authored
+ * fields are left to the row. (Moved here from `Adornable` when the apps
+ * slice became its second reader, broadcast W7b.)
+ */
+function runtimeFields(target: Stuff): Record<string, unknown> {
+  const meta = MixinApi.getAllFieldMeta(target.constructor as AnyConstructor);
+  const wanted = new Set(
+    Object.entries(meta)
+      .filter(([, m]) => m.persistent === true && m.runtimeState === true)
+      .map(([name]) => name),
+  );
+  if (wanted.size === 0) return {};
+  const out: Record<string, unknown> = {};
+  for (const slice of Object.values(captureState(target))) {
+    if (!isFieldsSlice(slice)) continue;
+    for (const [f, v] of Object.entries(slice.fields)) {
+      if (wanted.has(f)) out[f] = v;
+    }
+  }
+  return out;
 }
 
 /**
@@ -1711,6 +1736,36 @@ export class PersistableLogic extends ApiLogic {
       if (value !== undefined) return value;
     }
     return undefined;
+  }
+
+  /** See {@link PersistableApi.storeReserveLevel}. */
+  @CallSecurity(PersistableApiCallers)
+  public async storeReserveLevel(scope: string, key: string, current: number): Promise<void> {
+    if (!Number.isFinite(current)) throw new Error(`PersistableApi.storeReserveLevel: '${current}' is not a level`);
+    const rows = await PersistedRecord.findByScope(scope);
+    if (rows.length === 0) {
+      throw new Error(`PersistableApi.storeReserveLevel: no record for '${scope}'`);
+    }
+    for (const row of rows) {
+      const owner = row.getOwner();
+      await serialRecordWrite(`${scope}\u0000${owner}`, async () => {
+        // Read inside the queue and change ONE entry's level: a capture
+        // that landed first is the base for every other reserve.
+        const fresh = await PersistedRecord.findByScopeAndOwner(scope, owner);
+        if (!fresh) return;
+        const slice = fresh.getState()[Mixins.Reserved];
+        if (slice === undefined || !isFieldsSlice(slice)) {
+          throw new Error(`PersistableApi.storeReserveLevel: '${scope}' carries no reserves`);
+        }
+        const raw = slice.fields['reserves'];
+        const reserves = raw !== null && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+        const entry = reserves[key];
+        if (entry === null || typeof entry !== 'object') return; // the body never had it; it installs at its next read
+        reserves[key] = { ...(entry as Record<string, unknown>), currentValue: current };
+        slice.fields['reserves'] = reserves;
+        await PersistApi.saveMany(PersistedRecord.collectionName, [await fresh.toBatchWrite({ key: RECORD_KEY })]);
+      });
+    }
   }
 
   /** See {@link PersistableApi.hasRecord}. */

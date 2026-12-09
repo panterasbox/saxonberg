@@ -15,7 +15,7 @@ import Good from '../../stuff/Good';
 import { GrowingMixin, type GrowthProfileData } from '../Growing';
 import { WorldClockApi } from '../../../api/worldclock';
 import { makeStuff } from '../../security/__tests__/test-setup';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 
 class SetFixture extends GrowingMixin(Good) {
   public moistureOverride: number | null = 1;
@@ -56,7 +56,7 @@ function polycarp(over: Partial<GrowthProfileData> = {}): GrowthProfileData {
 function fixture(p: GrowthProfileData): SetFixture {
   const f = makeStuff(() => new SetFixture());
   f.setProfile(p);
-  f.setHarvestTemplatePath('/trade/farming/thing/cherry');
+  f.setHarvestTemplatePath('/trade/farming/thing/provision/cherry');
   f.getVigor();
   return f;
 }

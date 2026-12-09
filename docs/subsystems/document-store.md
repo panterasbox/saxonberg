@@ -44,12 +44,12 @@ An unknown trait or parameter is an error, never ignored:
 
 | trait | says |
 |---|---|
-| `shipped` | packs ship it: `{ dir, ext?, vanish? }`, or `{ in-tree: cmd }` (any `cmd/` dir — command views). A kind with no `shipped` is runtime-only and reserves no pack dir |
+| `shipped` | packs ship it: `{ dir, ext?, vanish? }`, or `{ in-tree: <dir> }` — any directory of that name, landing at its content-relative path (`cmd` for command views, `ops` for pens). A kind with no `shipped` is runtime-only and reserves no pack dir |
 | `catalogued` | a service reads it: `{ by: <singleton path>, load: per-path \| whole \| boot }` — its `parse` checks a document's meaning, its `forget` is how an edit goes live |
 | `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` — `unique` means a word names one document across every pack (`emote`, `formation`, `topic`, `kind`) |
 | `titled` | what one is called: `{ field }` (no title → the leaf) |
 | `dated` | when: `{ field, unit?: game-s \| real-ms, indexed?: bool }` |
-| `filed` | written only by its transport — `register`, `business`, `release`, `instrument`, `map`, `stream-token`, `program`, `berth`, `edition`, `calendar` (closed: each is a security path) |
+| `filed` | written only by its transport — `register`, `business`, `release`, `instrument`, `map`, `stream-token`, `program`, `stream-record`, `berth`, `edition`, `calendar` (closed: each is a security path) |
 | `paper` | how it prints: `{ template }`, Liquid |
 | `ledger` | writes may add, never alter: `immutable`, or `{ grows: [field…] }` |
 | `tree` | `{ parent: folder \| <field> }` — `DocumentKind.parentOf` |
@@ -65,9 +65,28 @@ from the `shipped` traits alone — a runtime-only kind's name (`maps`,
 `titled` field (else the leaf), `dateOf` the `dated` field (game seconds
 unless `real-ms`), and `DocumentApi.pagesOf(path)` renders any non-secret
 document as paper: the kind's `paper.template` (over its data plus
-`title`, `date`, `path`, `owner`, `owner_leaf`; `<page/>` breaks a page),
-else one summary line — *title — date*, the date on the world's calendar.
-`ls` prints titles.
+`title`, `date`, `path`, `owner`, `owner_leaf`, and — computed only when
+the template names it, because it reads title — `holder`; `<page/>`
+breaks a page), else one summary line — *title — date*, the date on the
+world's calendar. `ls` prints titles. `holder` is who holds the path in
+words: a seat when its title is an organization answering to an office
+(`CompactApi.seatWords` — *the Archivist (Wren)*, *the Archivist (vacant —
+duties with the Prime Minister)*), else the holder the readers rule
+names, else *nobody*.
+
+⭐ **`pen` — a pen outside the game** (archive, 2026-12). An account, a
+key, a bucket — anything whose holder can change the platform from
+outside it — written down as a titled document under `/ops`, so the
+office that holds it is on the record like every other extent. The
+document records the CLAIM, never the secret: `what` it is, what it
+`unlocks`, where it is `kept`, and (optional) what `checks` it; its page
+adds *Held by: {{ holder }}*. Declared at `/platform/kinds/pen`,
+`shipped: { in-tree: ops }` — any file under a directory named `ops`
+lands at its content-relative path (`content/ops/archive/bucket.yaml` →
+`/ops/archive/bucket`). The platform ships three:
+`/ops/archive/{bucket,share-pm,share-archivist}`. `cat` prints a pen's
+page rather than its raw data. Read only by the seat that holds its title
+([access.md § `/ops`](./access.md)).
 
 The nightly reset **keeps the whole collection** (`documents.yaml`
 `reset: verb: keep`): an undeclared kind is refused at the write, so every
@@ -90,8 +109,10 @@ page has a revision log and a CAS edit path of its own).
   and an instrument's history (`grows`), an edition and a rate card
   (`immutable`).
 - **A release and an edition are dated in game seconds** (`publishedAtS`,
-  `expiresAtS`, `frozenAtS`): both are in-world. `real-ms` exists for an
-  out-of-character kind and none declares it today.
+  `expiresAtS`, `frozenAtS`): both are in-world. `real-ms` is for an
+  out-of-character kind: the two stream records (`broadcast-log`,
+  `stream-arrival` — below) were the first to declare it, because the
+  show lives in real time (broadcast D15).
 
 `venue-eighty-six` (the list a venue's enforcement brain keeps) is declared
 plain — a `fields:` schema and no trait, written by the plain `save` — so
@@ -122,7 +143,7 @@ concepts have no value class):
 | `formation` | `formations` | `lib/combat/Formation.ts` | a party's path; `party adopt <word>` | leaf + title, `unique` |
 | `placement` | `placements` | `lib/spatial/Placement.ts` | a host's `placements:` paths | leaf + its `prepositions` |
 | `shape` | `shapes` | `lib/spatial/Shape.ts` | a thing's `shape:` — a bare word is `/platform/shapes/<word>`, a path any pack's ([size.md](./size.md)); ⚠ not the potter's `form` | — |
-| `reason` | `reasons` | `lib/command/Reason.ts` | a refusal's code — a bare word is `/platform/reasons/<word>`, a path any pack's; its `facts` and Liquid `says` word it at emit ([response-envelope.md](./response-envelope.md)); ⚠ not `standby-reason` | — |
+| `reason` | `reasons` | `lib/command/Reason.ts` | a refusal's code — a bare word is a platform reason in any subsystem folder (`/platform/reasons/<area>/…/<word>`, found by its word card, `unique`), a path any pack's; its `facts` and Liquid `says` word it at emit ([response-envelope.md](./response-envelope.md)); ⚠ not `standby-reason` | — |
 | `topic` | `topics` | `lib/message/Topic.ts` | code (`.topic('act.combat')`); the dotted key is the leaf | leaf + title, `unique` |
 | `cleanser` | `cleansers` | `lib/cleanliness/Cleanser.ts` | a material's `cleanser:` path ([cleanliness.md](./cleanliness.md)) | — |
 | `fabric` | `fabrics` | `FabricSpec` in `lib/material/Construction.ts` | a garment's `constructionForm:` path (kernel forms stay words — [textiles.md](./textiles.md)) | — |
@@ -131,7 +152,7 @@ concepts have no value class):
 | `dyestuff` | `dyestuffs` | trade-dyeing's `src/lib/Dyestuff.ts` | the card key `material` (the dye bath's material) | — |
 | `app-listing` | `apps` | none — `AppStore` (`TemplateApi.appStore()`) reads `app:` | `apps install <word>`: a pack PUBLISHES an app by shipping `content/apps/<key>.yaml` naming its `App` row ([aether-devices.md](./aether-devices.md)) | leaf, `unique` — a clash is refused at install |
 
-`emote` (`unique`), `recipe` and `archetype` are `keyworded` too; a
+`emote` (`unique`), `recipe` and `archetype` are `keyworded` too (`recipe` is not `unique` — its keywords repeat — but `lint:document-kinds` holds its leaf unique); a
 `blueprint` is named by its leaf. ⭐ None of the four carries a key
 line in its file any more (`verb:`, `recipeId:`, `archetypeId:`,
 `blueprintId:` are gone; `Emote/Recipe/Archetype.fromData(data, path)`
@@ -216,6 +237,22 @@ publisher's `calendar` document — [calendar.md](./calendar.md)); a program
 carries its `calendar` entries in its own record
 ([livestream.md](./livestream.md)).
 
+⭐ **The broadcast's four kinds** (the broadcast build, 2026-12 —
+[livestream.md](./livestream.md)), all the platform pack's:
+
+| kind | path | traits | what it is |
+|---|---|---|---|
+| `broadcast-log` | `/home/<playerId>/broadcast-log` | `filed: stream-record`, `secret`, `titled: title`, `dated: startedAt (real-ms)` | one per streamer: the current broadcast's chapters, marks, cuts and signals, else the last one's once closed (`rodney log --last`); read by exact path, by the streamer and by the clip tooling's `GET /api/stream/log` |
+| `stream-arrival` | `/platform/stream-arrivals/<sha256 of provider:subject>` | `filed: stream-record`, `dated: at (real-ms)`; `streamAt` carries `index: streamAt` | a first-ever arrival, one per account identity, so a re-told arrival finds it by exact path; the month's goal is `findByKey('stream-arrival', 'streamAt', {min, max})` — a key range, never a stored counter |
+| `ticker-preset` | `/platform/ticker-presets/<name>` | `shipped: { dir: ticker-presets }` | `words` (required) and an optional `order` (where it stands in the list a refusal names) |
+| `alert-preset` | `/platform/alert-presets/<kind>` | `shipped: { dir: alert-presets }` | `brand`, `animation`, `seconds`, a `linked` form and an `unlinked` one (words as Liquid, a sound's media key, a burst's per-gift sound); validated by `lib/livestream/AlertPreset` |
+
+`lower-third-panel` widened beside them: a row with `when: goal` must carry
+`metric` (the closed `STREAM_METRICS` vocabulary) and `target`, and any
+other row carrying either is refused (`LowerThirdPanel.fromData`). Only
+`stream-arrival`'s first identity of an account carries `streamAt`, so an
+account holding two identities counts once (broadcast D24).
+
 ⭐ **`aroma`** (vocabularies-to-rows, 2026-11): what a nose can read; authored
 metadata ([senses.md](./senses.md#one-smell-source-air-nose)). It was an Idea
 for one build and moved here because nothing writes one, nothing acts on one, and MQL
@@ -224,7 +261,7 @@ documents path identity build followed (the table above).
 
 ⭐⭐ **A document's identity is its PATH** (owner, 2026-11-08). A pack's document is
 stored at `<pack root>/<shipped dir>/<rel>`, so a reference names that full path
-(`/base-library/aromas/smoke`, `/species-and-names/name-banks/common`) and is read
+(`/base-library/aromas/works/smoke`, `/species-and-names/name-banks/common`) and is read
 with `DocumentApi.read`; the path is the scoped namespace, and two packs shipping
 the same file name ship two documents. `naturalKey` — a second identity beside
 the path, with a unique partial index per flat-key kind — is **gone** (documents
@@ -279,7 +316,8 @@ builder; `StoredDocument` stays kind-agnostic. An empty path throws.
 Declared today, each with its reader: `release → {date, pinned,
 releaseId}` (the press — [press.md](./press.md)), `ad → {realm}` (hiring:
 `job ads` finds the ads read from anywhere — [employment.md § Hiring](./employment.md)),
-`recipe → {output}` (`recipeFor`), `dyestuff → {material}`, and `word` for every `keyworded`
+`recipe → {output}` (`recipeFor`), `dyestuff → {material}`, `stream-arrival → {streamAt}`
+(the conversion goal's month — [livestream.md](./livestream.md)), and `word` for every `keyworded`
 kind (emote, recipe, archetype, operation, help-concept, formation,
 placement, topic, herd, `kind`). ⚠ A key nobody reads is a declaration to
 delete.
@@ -401,7 +439,7 @@ cold one throws `DocumentNotResidentError` rather than answering empty.
 
 ⭐ **Two Idea families serve the same doors by hand** (load-on-use round
 two): `MaterialApi.materials()` and `ConditionApi.conditions()` reach
-`platform/idea/MaterialCatalogue` / `ConditionCatalogue` by `singletonSync`
+`platform/idea/catalogue/MaterialCatalogue` / `ConditionCatalogue` by `singletonSync`
 — no `onCreate`, no yaml row, no boot line — and answer `ensure` · `need` ·
 `peek` over **live Stuff** (the rows stay Ideas: query links, class-varying
 behavior). A cold `need` throws `DocumentNotResidentError('material' |
@@ -532,7 +570,7 @@ rest all **warm** — they load, and their collections are real state.
 |---|---|---|
 | ⭐⭐⭐ **`blueprints`** | **delete — derivable** | the only `rebuild()` in the tree; `Blueprint.find()` appears **twice**, both inside `BlueprintCatalogue.rebuild()`; the class says *"A CACHE: `rebuild` regenerates it at every boot"* |
 | ⭐⭐⭐ **`descriptor_banks`** | **move — should be a kind** | ⚠ **a documented inconsistency** (below) |
-| ⭐⭐ **`office_holders`** | **move** | 0 indexes, 5 sparse rows, `onCreate` does **no DB work**, and `holderOf` = *explicit row else the founder default* — a path lookup with a fallback |
+| ⭐⭐ **`office_holders`** | **move** | 0 indexes, 5 sparse rows, `onCreate` does **no DB work**, and `holderOf` = *explicit row, else the Prime Minister's seat by rule, else vacant* — a path lookup with a fallback |
 | ⭐ `media_assets` | move | 0 indexes; provenance records, addressable by asset |
 | ⚠ `bank_supply` | **leave** | 1 row, 0 indexes, looks perfect — **it is money.** The conservation chokepoint's counter does not go in a generic JSON store where `canAtPath` decides who may write. |
 | ⚠ `pack_installs` | **leave** | circular: it is the *installer's* ledger, and documents are what the installer writes |
@@ -684,6 +722,14 @@ A thin gated forwarding shell over a hot-reloadable logic singleton at
 - ⚠⚠ `DocumentApi.saveBerth(ship, landingPath)` — a ship's own line on a
   landing's `berth-roll`, truth read off her; `DocumentApi.berthRollOf`
   reads the roll. See *`berth-roll`* above.
+- ⚠⚠ `DocumentApi.saveStreamRecord(kind, key, data)` — the
+  `stream-record` transport (broadcast D1, D7): gated to `StreamLogic`
+  alone (the `stream-token` transport's callers), the kind pinned to
+  `broadcast-log` or `stream-arrival`, the path pinned to the kind's
+  branch and key shape (a player id; a 64-hex sha256), find-or-create
+  through the one funnel with `by: 'stream-record'`. *Why not `save`:* the
+  writer is not the path's titleholder — a signal or a support event has
+  no command frame to stand in.
 - The other filing transports — `saveAsBusiness`, `saveInstrument`,
   `saveMap`, `saveStreamToken`, `saveProgram`, `freezeEdition` — each the
   one writer of the kinds declared `filed:` by its name. `saveProgram`
@@ -752,7 +798,9 @@ call's context, never a parameter ([access.md § Readers](./access.md)).
 - **Defaults:** private at or under `/home/<key>`, public everywhere else;
   `/home` itself is public. ⭐ **A home is its member's alone** — the
   `/home` root's holder (the executive) reads nothing inside one by any
-  route.
+  route. ⭐ **`/ops` is private by rule**, read and set only by the seat
+  its title's organization answers to, and a setting above its title's
+  extent does not govern it ([access.md § `/ops`](./access.md)).
 - **Read regardless of mode**, both earlier rulings: a **catalogued** kind
   (its service serves it to the game; a reader-dependent load would poison
   a global cache) and an **edition** by its exact path (paper is read by
@@ -966,6 +1014,16 @@ pack-installed kinds, and releases ride it today.
 `cap-table`, `hull-sale` and `water-ledger` kind rows, and `WaterLedger`
 as a register.
 
+### The stream records (broadcast, 2026-12)
+
+`build/broadcast`: the `stream-record` filing transport
+(`DocumentApi.saveStreamRecord`, `StreamLogic` alone) and the four kinds
+`broadcast-log`, `stream-arrival`, `ticker-preset`, `alert-preset` — the
+first kinds to declare `dated: { unit: real-ms }`; `lower-third-panel`
+gained `metric` and `target` for `when: goal`. `test-force-document` now
+writes a declared kind's catalogue card, so a forced `stream-arrival` is
+found by the key range (broadcast D26).
+
 ### Readers (privacy-holes, 2026-12)
 
 `6a8386634f..HEAD` on `build/privacy-holes`: every document read gated by
@@ -974,3 +1032,10 @@ as a register.
 screening in the write funnel. `Store.allClaims` and
 `Company.hydrateFromSource` rethrow a `Refusal` so a closed book says so.
 Decisions cited in code as `privacy-holes Dn`.
+
+### Pens (archive, 2026-12)
+
+The `pen` kind and the `/ops` tree: `pen` is the second in-tree kind
+(`shipped: { in-tree: ops }`, the parser already took any directory name;
+the lints' shared reader learned the rule); `pagesOf` gained `holder`;
+`cat` prints a pen's page. Code cites `archive D19`.

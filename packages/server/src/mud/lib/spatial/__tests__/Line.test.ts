@@ -58,7 +58,7 @@ beforeEach(() => {
   }) as unknown as typeof StuffApi.clone);
   // The knot rows (cordage D7), as the joint catalogue would answer them.
   const realSingleton = StuffApi.singleton.bind(StuffApi);
-  vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string, ...rest: unknown[]) => path !== '/platform/idea/JointCatalogue'
+  vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string, ...rest: unknown[]) => path !== '/platform/idea/catalogue/JointCatalogue'
     ? (realSingleton as (...a: unknown[]) => unknown)(path, ...rest)
     : ({
     warmed: async (key: string) => (key === 'bowline' ? { key, label: 'tied in a bowline', strength: 0.6 } : null),

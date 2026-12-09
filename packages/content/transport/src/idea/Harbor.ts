@@ -1,5 +1,5 @@
 /**
- * Harbor — ⭐ **a port's posted criteria, and their application**. One singleton per port (`/world/terminus/harbor/idea/harbor`); a
+ * Harbor — ⭐ **a port's posted criteria, and their application**. One singleton per port (`/world/terminus/city/harbor/idea/harbor`); a
  * second port is a second row.
  *
  * - **The book is not here** (*the berth book keeps the harbor's

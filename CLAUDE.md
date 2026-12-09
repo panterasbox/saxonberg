@@ -143,6 +143,7 @@ behavior. Read the relevant doc before editing in its area.
   of truth for its area — read it before editing. Map entries are ONE-LINE pointers by design — a build that grows a subsystem expands the DOC, never this blurb.
   - [templates.md](./docs/subsystems/templates.md) — clone pipeline, the TemplateApplier (three phases × three modes; `hydratorClass` retired), TemplateApi, folder/leaf invariant, `extends:` row inheritance
   - [persistence.md](./docs/subsystems/persistence.md) — Document vs Templates→Stuff, PersistenceManager, hooks; the self-persistence spine (PersistableMixin → `holder_snapshots`)
+  - [archive.md](./docs/subsystems/archive.md) — the nightly encrypted copy of everything (box + S3 Object Lock), the two key shares (PM, Archivist), `archive`/`archive log`, the box tool
   - [record-layer.md](./docs/subsystems/record-layer.md) — what the server remembers for you: the per-player frame store, `recall` over three corpora, the nightly reset policy
   - [lifecycle.md](./docs/subsystems/lifecycle.md) — create/destroy choreography, construction sentinel, onDestruct
   - [residency.md](./docs/subsystems/residency.md) — object self-maintenance sweeps: self-eviction of the cold tail, `canEvict` veto, ResidencyLogic
@@ -184,9 +185,9 @@ behavior. Read the relevant doc before editing in its area.
   - [furnishing.md](./docs/subsystems/furnishing.md) — a good is kept by its container (`isKept`), the `Locker` and lease end; PersistentLocation + the four archetypes; acreage (ground vs floors)
   - [court.md](./docs/subsystems/court.md) — the realm's court for moderation cases: a case filed in the act that holds (`--propose`), pleaded or contested, decided by the jury pool, lapsed on read; the `court` verb on `CitizenMixin`, the advisory jury, the reversal rate, Court Day and the verdict line
   - [votes.md](./docs/subsystems/votes.md) — one vote substrate for everything (`Vote` + `Ballot`, secret or public by projection): the show's polls, the court's jury, the legislature's votes later; the `poll` verb
-  - [governance.md](./docs/subsystems/governance.md) — the Office substrate: five seats, founder-default holders, the `office` verb, `requiresGovernor`
+  - [governance.md](./docs/subsystems/governance.md) — the Compact's offices as rows that cite law (`office` kind, `OfficeCatalogue`), seated or vacant by `appointedBy`, the `office` verb
   - [civics.md](./docs/subsystems/civics.md) — diegetic government: the Government data Idea + catalogue, Locality-declared jurisdiction, derive-on-read residency, seats-as-positions, the `government` verb; the meta committee reads on CompactApi
-  - [livestream.md](./docs/subsystems/livestream.md) — the stream a body runs: `BroadcastMixin`'s five phases, the program document (pen + proven feeds), per-streamer feed + control tokens, on-air redaction, `requiresProgram`, the `rodney`/`program` verbs
+  - [livestream.md](./docs/subsystems/livestream.md) — the stream a person's Rodney app runs (not the body): `BroadcastMixin`'s five phases, the program document (pen + proven feeds), per-streamer feed + control tokens, on-air redaction, `requiresProgram`, the `rodney`/`program` verbs
   - [streaming.md](./docs/subsystems/streaming.md) — unified `watch`/`tune` over StreamerTarget; per-platform transports (Twitch/YouTube/Kick — Kick = webhook-inbound + the KickProfile provider); overlay chat forwarding
   - [display.md](./docs/subsystems/display.md) — screens: `DisplayMixin` (a tablet, a wall TV, the terminal's board are one thing), the four pairing policies + the unconditional `held` rung, stream/card sources, the projection rule (*the display you can see shows X* — `cockpit.watch` + a per-viewer card push), the modem as a predicate on the DRIVER, `resolveFor` ladder, `refreshViewer`; ⚠ a display confers no money authority
   - [twitch-relay.md](./docs/subsystems/twitch-relay.md) — [superseded → streaming.md] the Twitch transport: EventSub reader, reauth flow, RelaySpeaker
@@ -247,6 +248,7 @@ behavior. Read the relevant doc before editing in its area.
   - [harm.md](./docs/subsystems/harm.md) — the injury driver: `ConditionApi.inflict`, five trauma behaviors, reconcile-on-read wounds, the medic vertical
   - [blood.md](./docs/subsystems/blood.md) — the blood loop: ABO type seeded on identity, the drawn unit's payload + freshness, the durative `bleed`/`transfuse` engaged acts and the `marrow` reserve, the transfusion-reaction condition, the operation catalogue + `Prescription` slip
   - [sleep.md](./docs/subsystems/sleep.md) — asleep as a state of consciousness (the body taken, the mind's tuners open, what wakes you by your kind's depth), sleep pressure on its own clock (`SleepRegulationMixin`) for every body whose species sleeps, a kind's habit on its species row, an animal's rule vs a person's `fends`, logout as a night with a floor, a dropped connection held two hours
+  - [mind.md](./docs/subsystems/mind.md) — equanimity, one meter on every mind (`EquanimityMixin`): what frightens (sized by surprise), what slows and restores it, the felt word, the break, the readers (a fight's edge, composure in the Reeve Line's slope, mana, the long act's stretch), one meter per person across bodies
   - [mortality.md](./docs/subsystems/mortality.md) — the dying arc: the rescuable `dying` clock (which does NOT freeze on linkdead), the single `ConditionApi.die` transition, the corpse as a forensic body on the **Thing** branch, the shade (`undead`, `requiresEmbodied`), `reembody` + the `passage` floor
   - [butchery.md](./docs/subsystems/butchery.md) — breaking a carcass down: ⭐⭐ a muscle's `work` → connective tissue → cooking method (collagen gelatinizes only under long moist heat, so a shoulder braises and a loin sears — derivable without a table), tissue mass as a **share** of the whole body so one plan serves a canary and an ox, cuts that CLAIM muscles, the tool gate on depth and the hand on joint-vs-trim, and `lint:anatomy`
   - [materials-response.md](./docs/subsystems/materials-response.md) — `response = f(mechanism, material, construction)`: Channel vocab, resist/deliver grids, emergent layered armor
@@ -739,8 +741,8 @@ create free-floating helper modules.
 | Named value-object / vocabulary / registry | `lib/<subsystem>/` (or top-level `lib/`) | `PascalCase.ts` / lowercase | A substrate primitive that isn't an instanceable Stuff but IS the module's one concept: value class (`Light`, `Quantity`), enum-like vocabulary + its validation array, or a platform registry (`lib/mixin.ts`, `lib/paths.ts`). The home that kills the `types.ts` reflex. |
 | Api | `api/` | lowercase `feature.ts` | Static `FeatureApi` — a thin, typed, gated **forwarding shell**; ends with `SecurityApi.decorateApiClass(FeatureApi)`. Exports only the class + its call-shape types (nothing instanceable). |
 | Api logic singleton | `platform/idea/api/` | `PascalCaseLogic.ts` | Stateless `Stuff` (`extends ApiLogic`, which extends `Idea`; no `PostRegistrationMixin`) holding a convertible Api's logic + protected internals; `@internal` on the class, methods gated `FromModule('/api/<feature>#<Feature>Api')`; HMR-able at `/platform/idea/api/<feature>`. The `FooApi` statics forward here. (`ApiLogic` is the shared base that makes every logic singleton residency-exempt — see [residency.md](./docs/subsystems/residency.md).) |
-| Controller | `platform/idea/cmd/<category>/` | `PascalCaseController.ts` | Command controller (MVC pair with a YAML view in the platform pack's `content/platform/cmd/<category>/`). |
-| Command YAML | `packages/content/platform/content/platform/cmd/<category>/` | lowercase `verb.yaml` | The view side of a command — **content** (the `command-view` document kind), not kernel source. |
+| Controller | `platform/idea/cmd/<category>/[<sub-area>/][<verb>/]` | `PascalCaseController.ts` | Command controller (MVC pair with a YAML view in the platform pack's `content/platform/cmd/<category>/`). A verb with 3+ controllers gets a verb folder; a category over 25 splits into sub-areas (`lint:folders`). |
+| Command YAML | `packages/content/platform/content/platform/cmd/<category>/[<sub-area>/]` | lowercase `verb.yaml` | The view side of a command — **content** (the `command-view` document kind), not kernel source. |
 | Hook | `platform/idea/hooks/` | `PascalCaseHook.ts` | PM `aroundSave` / `aroundDelete` hooks. |
 | Decorator | `lib/security/` | `decorators.ts` / `PascalCase.ts` | Decorator factories (`CallSecurity`, `Unshadowable`, `Final`, `Shadowing`, `ShadowSecurity`, `RequiresActive`). A decorator is a function by nature — these files are the only home where `export function` is the *concept*, not a stray helper. |
 
@@ -810,7 +812,7 @@ reason.
   `mixin.ts`, `containment.ts`, `message.ts`).
 - **Command YAML views**: engine verbs in the **platform content pack**,
   `packages/content/platform/content/platform/cmd/<category>/`, lowercase
-  (`perception/look.yaml`, `social/say.yaml`) — installed as
+  (`perception/look.yaml`, `social/speech/say.yaml`) — installed as
   `command-view` documents and served store-first by `CommandApi`
   (`mud/cmd/` is gone since content-packs wave 2); **domain-local
   verbs** (a verb that only exists where a locality's content is) in
@@ -901,15 +903,15 @@ reason.
   its clone-namespace template path, so you can find one from the other
   by path alone. The two call-security identities are now the **same
   `/`-absolute, mud-rooted shape** — a **module-id** (code provenance,
-  `resolveModuleId`: `/platform/idea/cmd/governance/OfficeController`) and a
+  `resolveModuleId`: `/platform/idea/cmd/governance/OfficeListController`) and a
   **template path** (clone lineage, `getTemplatePath`:
-  `/platform/idea/cmd/governance/OfficeController`). They're told apart by
+  `/platform/idea/cmd/governance/OfficeListController`). They're told apart by
   *which policy reads which* (`FromModule` → module-id, `FromTemplate` →
   template path), NOT by string shape — so for a controller/singleton
   whose source mirrors its template, both are literally the same string,
   and `FromModule('/platform/…')` alone gates a cloned instance (it matches by
   class provenance). Holds today for content classes, singletons
-  (`platform/idea/OfficeRegistry.ts` → `/platform/idea/OfficeRegistry`), and controllers.
+  (`platform/idea/registry/OfficeRegistry.ts` → `/platform/idea/registry/OfficeRegistry`), and controllers.
   **The one deliberate exception is the `*Logic` singletons**: the
   template is named for the feature while the class is named for the
   logic — `platform/idea/api/PartyLogic.ts` registers at `/platform/idea/api/party` (same
@@ -1041,7 +1043,7 @@ good"* and none said *"a movable"*. Two prefixes name a variant:
 
 **Placement within `platform/<branch>/`:** flat at `platform/<branch>/<Name>.ts` by default. A
 `platform/<branch>/<cluster>/` directory only where 3+ cohesive classes land together
-— today `equipment/`, `modalities/`, `location/`, `species/`, `magic/`, `zone/`,
+— today `equipment/`, `modalities/`, `location/`, `species/`, `magic/`, `zone/`, the `/platform/idea` role folders (`registry/`, `catalogue/`, `source/`, `warden/`, `standings/`),
 `corpo/`, `persistence/`, `sandbox/`, `material/`, plus the pre-existing
 `instrument/`. ⚠ **No cluster is load-bearing — `material/` included.**
 Materials load per row by their doors (a holder's constituent field, an
@@ -1250,7 +1252,7 @@ orchestration cases:
 | Authoring `container:` on a row so every clone lands somewhere (retired 2026-10-15) | Stuff clones into null and is placed by itself or its creator: a place's `props:`/`cast:`, a fixture's `seatIn:`, a producer stock's `stockLines`, or the verb that minted it. `clone` places post-clone (`--into` → `--here` → self-placement → giver fallback). `lint:instanceable` refuses `container:`. See [spatial.md](./docs/subsystems/spatial.md). |
 | `await GroupApi.isMember(playerId, ref)` inside a controller to gate a staff verb | `await AccessApi.can(giver, action, resource)` — resolves title via `ParcelApi.ownerOf` (parcel registry, longest-prefix) then dispatches on owner kind (group / player / organization); untitled → `null` → **denied**. See [access.md](./docs/subsystems/access.md) + [parcel.md](./docs/subsystems/parcel.md). |
 | Hard-coded "is this player an admin?" check | `await AccessApi.can(giver, action, resource)` (resource-targeted), or `AccessApi.canMutateZone(giver, zone)` for Zone-Template targets, `AccessApi.canAtPath(giver, action, path)` for the path-addressed trees, `AccessApi.heldExtents(giver)` for a within-your-extent listing (there is no author tier), `AccessApi.isWizard(giver)` is the orthogonal axis for **authoring TypeScript only** — asked solely by `AccessApi.sourceWriteRefusal` (a code-file write) and `eval`; a new `isWizard` check anywhere else is wrong by shape (`lint:wizard-axis`; see [access.md](./docs/subsystems/access.md)), `AccessApi.isArchwizard(giver)` for the wizard-conferral axis. |
-| Reaching `AccessRegistry` directly via `StuffApi.findByTemplatePath('/platform/idea/AccessRegistry')` and calling its methods | `AccessApi` — the Registry's public methods carry `@CallSecurity(FromModule('/api/access#AccessApi'))` and throw on any other caller. The facade is the only legitimate path. |
+| Reaching `AccessRegistry` directly via `StuffApi.findByTemplatePath('/platform/idea/registry/AccessRegistry')` and calling its methods | `AccessApi` — the Registry's public methods carry `@CallSecurity(FromModule('/api/access#AccessApi'))` and throw on any other caller. The facade is the only legitimate path. |
 | `static collectionName = 'users'` (or a module constant holding the literal) | `static collectionName = Collections.Users` — a literal names a collection the vocabulary cannot see, so it gets no schema doc, no index, no sandbox policy and no help topic, silently. Enforced by `pnpm lint:schema`; `__tests__` fixtures are the one exemption. |
 | `import { readFileSync } from 'fs'` (or `path`/`url`/`yaml`/`../backend/…`) anywhere in the mudlib | Only `api/**` + `platform/idea/api/**` import outside `src/mud/`. To load an authored data file: `SourceTreeApi.readYamlResource(import.meta.url, '…/file.yaml')` (`import.meta.url` is a language construct, not an import). Also `readResource` / `readJsonResource` / `listResource` (a directory of authored files) / `parseYaml` / `toMudPath` / `resolveFrom`. Enforced by `pnpm lint:imports`. |
 
@@ -1337,6 +1339,7 @@ See [persistence.md § Collections](./docs/subsystems/persistence.md).
   bootstrap-special Apis (`ExecutionContextApi`, `ModuleApi`,
   `SecurityApi`, `ProxyApi`) deliberately don't self-decorate — see
   [docs/subsystems/call-security.md](./docs/subsystems/call-security.md).
+- **A row or document sits in its family's folder, 25 files at most** (`lint:folders`; templates.md).
 - **A content row states only what is its own**: extend a kind, never
   copy a neighbor row's lines, and choose the per-individual fields (name,
   species, words, dossier — for a thing, what it measures, is made of,

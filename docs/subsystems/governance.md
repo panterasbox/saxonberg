@@ -2,32 +2,38 @@
 
 > ⭐⭐⭐ **Law points at OFFICES → offices own COMMITTEES → committees hold
 > permissions → members are appointed by whoever holds the owning seat.**
-> Offices are heads — one accountable holder the law can name,
-> founder-default. Committees are hands — managed groups doing work,
-> holding operational permissions. The law never points at a committee;
-> permissions never accumulate on an office (a permission-holding office
-> is a bottleneck *and* a prize). The bridge: **a managed group's owner
-> can be an office**, resolved through `holdsOffice` on read (absence =
-> founder default) — never a stamped player id. A seat changes hands and
-> every committee follows, with no re-parenting (graduated from the
+> Offices are heads — one accountable holder the law can name, seated by
+> the office that appoints it. Committees are hands — managed groups doing
+> work, holding operational permissions. The law never points at a
+> committee; permissions never accumulate on an office (a
+> permission-holding office is a bottleneck *and* a prize). The bridge:
+> **a managed group's owner can be an office**, resolved through
+> `holdsOffice` on read (a vacant seat = its duties with the office that
+> appoints it) — never a stamped player id. A seat changes hands and every
+> committee follows, with no re-parenting (graduated from the
 > content-packs slate, 2026-09).
 
 The first substrate of the polity's structure: the **seats of
 government**. An office is a *named seat with a single holder* —
-apparatus-defined, authored in code, and the founder's by default until
-handed off. This build models the apparatus, makes the founder the
-default holder of every office (so nothing runs ownerless), lets the
-founder hand a seat to another player, exposes occupancy checks + a
-public roster, and wires the substrate's **first authority consumer**:
-the Governor of the Central Bank controls the bank's `reserve` lever.
+a **row that cites the law creating it**, and either **elected** or
+**appointed** by another office. This build models the apparatus, the
+vacancy rule (a vacant executive seat's duties rest with the Prime
+Minister, a vacant elected seat has none), the Prime Minister's
+appointment of the executive seats, occupancy checks + a public roster,
+and the substrate's **first authority consumer**: the Governor of the
+Central Bank controls the bank's `reserve` lever.
+
+⭐ **One rule names the founder: the founder holds the Prime Minister's
+seat** — until an election certifies a holder. Nothing else in governance
+asks who the founder is; every other authority is an office.
 
 It does **not** build the democratic filling process (investiture,
-elections, no-confidence, sortition) — that is the deferred governance
-machinery. Seeded by the [cooperative slate](../slates/society/cooperative-slate.md)
+elections, no-confidence) — that is the deferred governance machinery.
+Seeded by the [cooperative slate](../slates/society/cooperative-slate.md)
 and grounded in the [draft constitution](../compact/governance/draft-constitution.md)
 (Art. IV legislature + House names, Art. V executive / Prime Minister +
-§9 administration, Art. VIII economy-is-ordinary-law, Art. XI founding
-transition).
+§9 administration, Art. VI the record and its keepers, Art. VIII
+economy-is-ordinary-law, Art. XI founding transition).
 
 ## Apparatus vs group vs chamber
 
@@ -38,15 +44,16 @@ Three population-shaped concepts, deliberately distinct:
 - **Group** ([grouping.md](./grouping.md)) — an ad-hoc, user-minted
   collection of players with roles. Any player creates one. The office
   substrate is deliberately *not* a `Group`: an office carries a branch,
-  an origin, a single-holder-with-founder-default model, and
-  apparatus-defined identity the group model lacks.
+  an origin, an appointing office (or none, for an elected seat), a
+  single holder or a vacancy, and apparatus-defined identity the group
+  model lacks.
 - **Position** ([employment.md](./employment.md)) — a slot on an
   **organization's** chart, filled by whoever holds the organization's
   appointing authority. ⭐ **The line between an Office and ordinary staff
   is whether a constitutional document points at the position.** A
   government *seat* is a `Government.seats` entry pointing at
   `(organization, positionKey)` ([civics.md](./civics.md)); an Office is
-  named in `OFFICE_APPARATUS`; **personal staff is a position nobody
+  an `office` row citing its law; **personal staff is a position nobody
   points at** — a Communications Director serves at pleasure and is
   prescribed by nothing, so it is never minted as an Office. Same
   substrate throughout; the pointer is the law.
@@ -55,69 +62,113 @@ Three population-shaped concepts, deliberately distinct:
   never "filled". This build models only the Speaker **seats** of those
   houses, not the chamber populations.
 
-## The Office value-object + the apparatus
+## The Office value-object + the office rows
 
-`lib/governance/Office.ts` holds the value-object, its two vocabularies,
-and the authored apparatus constant (the "Named value-object /
-vocabulary / registry" module category — one module, one concept).
+⭐ **Offices are rows that cite law** (archive build, D50 — the owner,
+2026-12-06: *"offices as law rows"*). Creating an office is a legislative
+act, so no code table lists the seats: each office is one document of the
+**`office` kind** at `/compact/offices/<key>` (shipped in-tree from the
+platform pack's `content/compact/offices/`), naming its display name,
+branch, origin, who appoints it, and **`createdBy`** — the provision that
+creates or schedules it (`<leaf>/<id>`: the constitution for an elected
+seat, the Offices Act's Schedule for an executive one). The law is the
+record; the row is what the code reads. `OfficeCatalogue`
+(`platform/idea/catalogue/OfficeCatalogue.ts`, a `DocumentCatalogue`) parses a row
+into an `Office` (refusing an unknown branch or origin, a malformed
+`appointedBy` or a `createdBy` that cites nothing), loads a seat on first
+ask and keeps it, and reads the whole kind once for the roster.
+`CompactApi.office(key)` / `CompactApi.offices()` are the readers.
+
+`lib/governance/Office.ts` holds the value-object and its two
+vocabularies (the "Named value-object / vocabulary / registry" module
+category — one module, one concept).
 
 - **`Office`** — an immutable value-object: `key` (stable slug),
-  `displayName`, `branch`, `origin`. Accessors only, no persistence, no
-  Stuff. There is **no `cardinality` and no `mustBeFilled`** field —
-  every v1 office is singular, and a vacated seat reverts to the founder
-  (there is no genuine empty state, so no vacancy machinery).
+  `displayName`, `branch`, `origin`, `createdBy`, and **`appointedBy`** — the key of
+  the office that seats this one, or `null` for an **elected** seat
+  (`isElected()`). Accessors only, no persistence, no Stuff. There is
+  **no `cardinality` and no `mustBeFilled`** field — every v1 office is
+  singular, and a seat is held or vacant (§ Vacancy).
 - **`OfficeBranch`** = `executive | legislative` (+ `OFFICE_BRANCHES`).
   There is **no `judiciary` branch** because there is **no judiciary
   office**: the judge is the **jury pool** — a *selection from a pool*,
-  drawn by lot at the moment of need, not a seat (courts-slate's
-  *anti-office*). That machinery is deferred to the Courts build; until
-  it lands the pool is its **founding pool of one**, the founder
-  (`CompactApi.inJuryPool` — § Offices, not the founder).
-- **`OfficeOrigin`** = `constituted | founder-established` (+
+  not a seat (courts-slate's *anti-office*). Its rule is account tenure,
+  `CompactApi.inJuryPool` ([court.md](./court.md)).
+- **`OfficeOrigin`** = `constituted | established | statute` (+
   `OFFICE_ORIGINS`). *Constituted* offices are mandated by the
-  constitution (abolished only by amendment); *founder-established*
-  offices are stood up by the founder's pool-of-one power and are
-  ordinary law (the polity may later charter, replace, or abolish them
-  — Art. VIII §3).
-- **`OFFICE_APPARATUS`** — the eleven authored seats:
+  constitution (abolished only by amendment); *established* offices were
+  stood up at launch as ordinary law (the polity may later charter,
+  replace, or abolish them — Art. VIII §3); *statute* offices are created
+  by an act of the law pack (the Archivist, by the Archive statute).
+  (`established` was `founder-established` until the archive build.)
+- **The shipped rows** — eleven seats, the Compact's own (a private body heads itself; see below):
 
-  | key | displayName | branch | origin |
-  |---|---|---|---|
-  | `prime-minister` | Prime Minister | executive | constituted |
-  | `speaker-producer-house` | Speaker of the Producer House | legislative | constituted |
-  | `speaker-capital-house` | Speaker of the Capital House | legislative | constituted |
-  | `speaker-consumer-house` | Speaker of the Consumer House | legislative | constituted |
-  | `central-bank-governor` | Governor of the Central Bank | executive | founder-established |
-  | `minister-of-finance` | Minister of Finance | executive | founder-established |
-  | `minister-of-trade` | Minister of Trade | executive | founder-established |
-  | `registrar-of-corporations` | Registrar of Corporations | executive | founder-established |
-  | `high-constable` | High Constable | executive | founder-established |
-  | `guild-master` | Guild Master of the Moderators' Guild | executive | founder-established |
-  | `show-owner` | Owner of Bobalu Smallberries Productions | executive | founder-established |
+  | key | displayName | branch | origin | appointedBy | createdBy |
+  |---|---|---|---|---|---|
+  | `prime-minister` | Prime Minister | executive | constituted | — (elected) | `constitution/IV.3` |
+  | `speaker-producer-house` | Speaker of the Producer House | legislative | constituted | — (elected) | `constitution/III.5` |
+  | `speaker-capital-house` | Speaker of the Capital House | legislative | constituted | — (elected) | `constitution/III.5` |
+  | `speaker-consumer-house` | Speaker of the Consumer House | legislative | constituted | — (elected) | `constitution/III.5` |
+  | `central-bank-governor` | Governor of the Central Bank | executive | established | `prime-minister` | `offices-act/S.3` |
+  | `minister-of-finance` | Minister of Finance | executive | established | `prime-minister` | `offices-act/S.4` |
+  | `minister-of-trade` | Minister of Trade | executive | established | `prime-minister` | `offices-act/S.5` |
+  | `registrar-of-corporations` | Registrar of Corporations | executive | established | `prime-minister` | `offices-act/S.6` |
+  | `high-constable` | High Constable | executive | established | `prime-minister` | `offices-act/S.7` |
+  | `clerk-of-the-courts` | Clerk of the Courts | judicial | constituted | `prime-minister` | `constitution/V.5` |
+  | `archivist` | Archivist | executive | statute | `prime-minister` | `constitution/VI.5` ⚠ |
+
+  ⚠ The Archive statute is not yet written, so the Archivist cites
+  the constitutional rule it serves (VI.5, the record in more hands than
+  one). The roster's order is derived from the rows: elected seats first,
+  the Prime Minister leading, then by key.
 
   The Governor's branch is **executive** (administering the economy is
   an executive function — Art. V §9 / VIII §4) and it carries **no
   constitutional independence** (that would be a legislative choice,
-  unmade); its origin is **founder-established** (ordinary law, Art. VIII
-  §3) — the founder stands up a named, accountable holder over the one
-  apparatus that is *live from first boot* (the central bank).
+  unmade); its origin is **established** (ordinary law, Art. VIII §3) — a
+  named, accountable holder over the one apparatus that is *live from
+  first boot* (the central bank).
 
-The apparatus is an authored code constant — there is no definitions
-collection or YAML, and "re-seeding never clobbers occupants" is trivial
-because there is nothing to seed.
+A row says what an office IS; who holds it is `office_holders`, never the
+row — so a new row (a statute creating an office) never touches a seat.
 
-## The founder default + credential resolution
+## Vacancy
 
-The founder is the **computed default holder of every office** — the
-Art. XI pool-of-one — so nothing (least of all the live-from-boot money
-system) runs ownerless. ⛔ **It seats OFFICES, and seats the founder on no
-committee** (owner, 2026-11-05: *"no one should 'sit on every committee'
-not even the founder"*; the `isCommitteeMember` backstop that read it the
-other way was deleted by the wizard-axis cleanup, D18). The regulated
-form of an executive override is the warrant
-([executive-warrant-slate](../slates/society/executive-warrant-slate.md)) —
-and the default holds with **no dependency on the founder having
-logged in**. The founder is marked by **external credential**, resolved
+A seat is **seated** or **vacant**. What a vacancy means is the seat's
+kind:
+
+- **A vacant appointed seat's duties rest with its appointer** — for
+  every executive seat, the Prime Minister. `holdsOffice(player,
+  office)` is true for the holder, and, while the seat is vacant, for
+  whoever may exercise the office that seats it (the walk stops at a
+  seat it has already walked, so `appointedBy` can never cycle). So a vacant
+  Governorship still has a hand on `reserve`: the Prime Minister's.
+- **A vacant elected seat has no duties.** Nobody appoints it; seating
+  one is certifying its vote (the elections build). Until then a vacant
+  Speaker's seat is simply empty, and `holdsOffice` is false for
+  everybody.
+
+`OfficeRegistry.holderOf` answers `seated` (the holder), `vacant`
+(`dutiesWith` — the appointing office's key, or `null` for an elected
+seat) or `unknown` (no office row has the key). `officesOf` lists only the
+seats a player is **seated** in, never the vacant seats whose duties fall
+to them; the roster prints those as vacant.
+
+## The Prime Minister's seat by rule + credential resolution
+
+⭐ **The only rule that names the founder: the founder holds the Prime
+Minister's seat** — the founder account's **Compact character**, while no
+row seats the office (until an election certifies a holder;
+`OfficeRegistry.founderSeatHolder`, private). Every other seat starts
+vacant, its duties with the Prime Minister, and is filled by the Prime
+Minister with `office assign`. ⛔ The rule seats an OFFICE and puts nobody
+on a committee (owner, 2026-11-05: *"no one should 'sit on every
+committee' not even the founder"*; the `isCommitteeMember` backstop that
+read it the other way was deleted by the wizard-axis cleanup, D18). The
+regulated form of an executive override is the warrant
+([executive-warrant-slate](../slates/society/executive-warrant-slate.md)).
+
+The founder's account is recognized by **external credential**, resolved
 through the `User` ↔ `GoogleProfile`/`TwitchProfile` link
 ([identity](../../packages/server/src/mud/lib/identity/)):
 
@@ -127,25 +178,22 @@ through the `User` ↔ `GoogleProfile`/`TwitchProfile` link
   case-insensitively. ⛔ The env values are the **recognizer only** — never
   a label. `founderLabel` was deleted (front-page-sources D9): no email or
   handle is printed by `office list`, a group roster or the front page.
-- `isFounder(player)` resolves the player's Avatar → playerId → owning
-  `User` (`User.find({ playerIds })`) → its `GoogleProfile.email` /
-  `TwitchProfile.login`, true iff either matches. Resolved **per-check**
-  (no cache) so a founder logging in *after* boot is recognized
-  immediately. Returns **false until the founder has logged in** (no
-  matching `User` yet) — appointment is simply inert until then, which
-  is correct.
-- The **default seats' holder** (the founder account's Compact character)
-  resolves the founder's `User` through the profiles ONCE: the first lookup
-  that finds it keeps its id (one that finds nobody keeps nothing). Each
-  check then reads the designation fresh — a loaded body's live account
-  object, else that one `User` row by id — so a designation still moves
-  every default seat with no write (D7).
+- The account is resolved through the profiles until a lookup finds it;
+  its `User` id is kept from then on (a lookup that finds nobody keeps
+  nothing, so an account signing in after boot is recognized at the next
+  check). Its Compact character is read fresh on every check — a loaded
+  body's live account object, else that one `User` row by id — so a
+  designation moves the seat with no write (D7). Until the account has
+  signed in and has a character, the Prime Minister's seat is vacant.
+- ⛔ **There is no `isFounder`** on any surface (the archive build
+  deleted it with `requiresFoundingAuthority`): nothing outside the
+  registry's private resolution asks whether a character is the founder.
 
 This axis is **orthogonal to** the `streamers` axis and the `isWizard`
-code-trust axis ([access.md](./access.md)) — this is governance
-root-power, not livestream control or TypeScript-escape capability. If
-neither env var is set, `OfficeRegistry` logs one boot warning and
-`isFounder` is always false (the deploy contract, mirroring absent
+code-trust axis ([access.md](./access.md)) — this is governance, not
+livestream control or TypeScript-escape capability. If neither env var is
+set, `OfficeRegistry` logs one boot warning and the Prime Minister's seat
+is vacant until configured (the deploy contract, mirroring absent
 `WIZARD_PLAYER_IDS`).
 
 ## Sparse-handoff occupancy
@@ -153,32 +201,25 @@ neither env var is set, `OfficeRegistry` logs one boot warning and
 `lib/governance/OfficeHolder.ts` is the persistence Document
 (`office_holders` collection, `{officeKey, holderId}`, the `Group`
 Document precedent with a single scalar holder). **The sparse contract:
-absence of a row = the founder default holds the seat.**
+absence of a row = the seat is vacant** (for the Prime Minister's seat,
+held by rule — above).
 
-- At founding the store is **empty** — every office resolves to the
-  founder. A row appears only on `assign` and is deleted on `vacate`.
-- `holderOf(office)` = the explicit holder if a row is stored, else the
-  founder default — whose `holderPlayerId` is **the founder account's
-  Compact character** (credential → profile → `User` →
-  `compactCharacterId()`, `OfficeRegistry.founderSeatHolder`), or `null`
-  when the founder has never signed in or has no character.
-- `holdsOffice(player, office)` = explicit-holder match, OR (no explicit
-  row AND `player` IS that character). ⭐ **Offices seat characters, never
-  accounts** (front-page-sources D7): the founder's other characters hold
-  no default seat, and changing the founder's Compact character moves every
-  default seat with no write. Founding AUTHORITY (`isFounder`,
-  `requiresFoundingAuthority`) stays the account's — any of the founder's
-  characters may hand a seat off (D8).
-- `office list` prints a default seat as `<name> (by default — the
-  founder)`, or `the founder` alone when there is no character.
+- At founding the store is **empty** — the Prime Minister's seat is held
+  by rule and every other seat is vacant. A row appears only on `assign`
+  and is deleted on `vacate`.
+- ⭐ **Offices seat characters, never accounts** (front-page-sources D7):
+  the founder's other characters hold no seat, and changing the founder's
+  Compact character moves the Prime Minister's seat with no write.
 - `assign(player, office)` upserts the explicit-holder row (replacing any
   prior — auditable). ⭐ It seats only an account's **Compact character**:
   `CompactLogic`'s assign path (the verb and its `@TestOnly` twin alike)
   refuses any other with `office-needs-compact-character`, whose words
   never name which character IS that account's (D10a — the link between an
-  account's characters stays closed to other players). `vacate(office)` **deletes** the row → the seat
-  reverts to the founder default. `vacate` is **office-only** (no player
-  arg): a singular seat reverts to the founder, there is no empty state.
+  account's characters stays closed to other players). `vacate(office)`
+  **deletes** the row → the seat is vacant. `vacate` is **office-only**
+  (no player arg).
+- Whether the act is allowed — who may seat, the two-hands rule — is
+  decided in `CompactLogic` before the registry writes (§ The verb).
 
 ## The Compact character
 
@@ -203,19 +244,20 @@ untouched — any character, by play standing.
   character by words: the giver, or the roster's id. `player show` says
   whether this character is the one, with a line on what that means.
 - **The lock** (`CompactApi.designateCompactCharacter`): refused while the
-  current Compact character is the EXPLICIT holder of an office
+  current Compact character is seated in an APPOINTED office
   (`compact-seated`, naming it) or holds any conviction position
-  (`compact-vote-open` — a held stake is an open vote); the founder
-  DEFAULT is no lock, it follows the designation. Also `compact-no-account`
+  (`compact-vote-open` — a held stake is an open vote); an elected seat is
+  no lock — the Prime Minister's seat held by rule follows the
+  designation. Also `compact-no-account`
   (a guest), `compact-not-yours`, `compact-unchanged`. The write restamps
   the account pointer on every live body of the account (D6).
 - **The public face**: `CompactApi.publicFaceOf(playerId)` → `{ name }` —
   the account's Compact character's stored name, and nothing else; the
   show tile's host line reads it.
   ⭐ `CompactApi.publicFaceOfOffice(officeKey)` answers whoever holds a SEAT:
-  `{ name, seat, acting?, avatar? }` — the seat's display name, `acting`
-  while it rests on the founder default, and the holder's `avatar`
-  (`PersonaMixin`, a media key) — the front page's **masthead** is the Prime
+  `{ name, seat, avatar? }` — the seat's display name and the holder's
+  `avatar` (`PersonaMixin`, a media key), or `null` while the seat is
+  vacant — the front page's **masthead** is the Prime
   Minister's (client-shell.md § The front door). Neither can carry a
   credential.
 - ⚠ **Deferred seams**: no character deletion ships — the act that adds it
@@ -227,13 +269,13 @@ untouched — any character, by play standing.
 
 ## The Api / Logic surface
 
-`OfficeRegistry` (`/platform/idea/OfficeRegistry`, `Idea` + `onCreate`,
+`OfficeRegistry` (`/platform/idea/registry/OfficeRegistry`, `Idea` + `onCreate`,
 manifest-warmed) holds the durable state, mirroring `AccessRegistry` minus
 all seeding. The caller surface is **the office face of `CompactApi`**
 (`api/compact.ts` — the single meta-institution facade; the standalone
 `OfficeApi`/`OfficeLogic` pair was folded into it in the civics build,
 with office-flavored method names: `holdsOffice` / `officesOf` /
-`isFounder` / `officeHolderOf` / `officeRoster` / `assignOffice` /
+`officeHolderOf` / `officeRoster` / `seatWords` / `assignOffice` /
 `vacateOffice`, plus the Compact-character statics below). The facade forwards to the
 hot-reloadable `CompactLogic` singleton (`/platform/idea/api/compact`), which owns
 registry resolution + the playerId short-circuit + the fail-closed
@@ -246,17 +288,18 @@ boundary; the fold moved the office surface BETWEEN facades, it did not
 collapse the tier.)
 
 - **Public (ungated) reads** — `holderOf` / `holdsOffice` / `officesOf` /
-  `isFounder` / `roster`. The roster (offices, branch,
-  origin, current holder) is **publicly readable** — governance is
+  `roster` / `seatWords` (a seat in words: *the Archivist (Wren)*, *the
+  Archivist (vacant — duties with the Prime Minister)*, *the Speaker of
+  the Capital House (vacant)*). The roster (offices, branch, origin,
+  current holder or vacancy) is **publicly readable** — governance is
   transparent by constitutional design (Art. VII).
-- **Gated mutations** — `assign` / `vacate` carry the string-keyed
-  `FromModule('/platform/idea/cmd/governance/OfficeController')` narrow-entry
-  (string-keyed to avoid a static-import cycle — the
-  `AccessApi.setWizardMembership`/`wizard grant` precedent). The
-  **authority** is the `requiresFoundingAuthority` subcommand-level
-  validator's job (see "The verb" below), not re-checked at the Api (the
-  controller-gate + validator-authority split, the `wizard grant`/`revoke`
-  contract).
+- **Gated mutations** — `CompactApi.assignOffice` / `vacateOffice` carry
+  string-keyed `FromModule` narrow entries for
+  `OfficeAssignController` / `OfficeVacateController` (string-keyed to
+  avoid a static-import cycle). The **authority** is decided in
+  `CompactLogic`, of the acting character read from execution context
+  (§ The verb) — not by a validator, and not by the registry, whose
+  `assign` / `vacate` only write.
 
 Gated checks derive the acting principal from execution context
 (`context.commandGiver`), never a caller-supplied parameter — the
@@ -266,45 +309,55 @@ playerId is.
 **No-registry test path fails CLOSED.** Unlike `AccessApi.can`/`isWizard`
 (which fail *open* because the dispatcher already pre-gated the
 resolver), governance has no dispatcher-side pre-gate to lean on: a
-missing Registry means "we cannot prove this player holds office / is the
-founder", so `holdsOffice`/`isFounder` return `false`, `officesOf`/`roster`
-return `[]`, `holderOf` returns `unknown`, and the mutations no-op.
+missing Registry means "we cannot prove this player holds office", so
+`holdsOffice` returns `false`, `officesOf`/`roster` return `[]`,
+`holderOf` returns `unknown`, and the mutations no-op.
 
 ## The verb
 
-The `office` verb (the new `governance` command category —
-controller in `platform/idea/cmd/governance/`, YAML in `cmd/governance/`),
-afforded **universally** on `lib/character/Persona.ts` (every Avatar; the
-`group`-verb precedent — NOT the operator-only `AuthorMixin`, which would
-hide the public roster from non-authors):
+The `office` verb (the `governance` command category — controllers
+`OfficeListController` / `OfficeAssignController` /
+`OfficeVacateController` in `platform/idea/cmd/governance/`, the view in
+the platform pack's `cmd/governance/office.yaml`), afforded
+**universally** on `lib/character/Persona.ts` (every Avatar; the
+`group`-verb precedent):
 
-- `office list` — the **public** roster (any player).
+- `office list` (and bare `office`) — the **public** roster (any player).
+  Each line reads `<Office> [<branch>/<origin>] — <holder>`, where the
+  holder is the seated character's name, `vacant` for an elected seat, or
+  `vacant · duties with the Prime Minister` for an appointed one.
 - `office assign <player> <office>` / `office vacate <office>` — the
-  mutating subcommands, each carrying the **`requiresFoundingAuthority`
-  subcommand-level validator**. A non-founder sees the verb and the roster
-  but is denied `assign`/`vacate`; the bare/`list` roster stays public
-  because the gate sits on the *subcommand*, not the verb.
+  mutating subcommands. `CompactLogic` decides each, of the acting
+  character, in this order:
 
-  `requiresFoundingAuthority` is the **single meta-level governance-root
-  gate**, deliberately *not* a per-feature "is the founder" role check.
-  Normal in-world authority flows through *offices* (the `reserve` →
-  `requiresGovernor` / `holdsOffice` pattern below), and the founder
-  exercises that authority by *holding the seats by default* — never by a
-  parallel founder check sprinkled on verbs. The one power that sits
-  *above* the office system is the power to constitute the government
-  itself — to seat and unseat officeholders — which at founding is the
-  founder's pool-of-one authority (Art. XI). That, and only that, is what
-  this validator guards; its `preload` reads `CompactApi.isFounder(
-  context.commandGiver)`, the actor derived from execution context (the
-  `gated-api-actor-from-context` rule).
+  | refusal | when |
+  |---|---|
+  | `no-such-name` | the office is not an authored one |
+  | `office-elected` | the seat is elected: nobody appoints to it or empties it this way |
+  | `office-not-appointer` | the actor may not exercise the office that seats it (today, anyone but the Prime Minister) |
+  | `office-two-hands` | `assign` only: seating the Prime Minister as the Archivist — the archive key is split between the two seats (constitution Art. VI.5) |
+  | `office-needs-compact-character` | `assign` only: the target is not its account's Compact character |
+  | `office-already-vacant` | `vacate` only: nobody holds the seat |
 
-  Per-subcommand validators are a first-class command-engine feature: a
-  `subcommands.<name>.validators` list fires after the verb-level
-  validators and before field validators, only when that subcommand is
-  invoked (see [command-routing.md](./command-routing.md) /
-  [command-spec.md](./command-spec.md)). This is what lets one subcommand
-  carry an authority gate the verb's public subcommands don't — added with
-  this build, with `office assign`/`vacate` its first consumer.
+  Each refusal is a reason row worded at emit. A non-appointer sees the
+  verb and the roster; only the acts are refused.
+
+⭐ **An office changing hands is announced.** A real change (an `assign`
+that seats somebody new, or a `vacate`) emits `Events.OfficeChanged` with
+a line worded from its reason row — *The Prime Minister appointed Wren as
+Archivist.* (`office-ticker-appointed`) or *The Archivist's seat is
+vacant.* (`office-ticker-vacant`). `BroadcastFeed` sends it to every
+livestream overlay as a `stream-event` of kind `office`, exactly as a
+court verdict travels; it goes to no game client, room, channel or the
+press feed, and is never stored. Only the appointment acts announce; the
+test harness's seats announce nothing.
+
+Per-subcommand validators remain a first-class command-engine feature
+(`subcommands.<name>.validators`, see
+[command-routing.md](./command-routing.md) /
+[command-spec.md](./command-spec.md)); `office` no longer uses one — the
+`requiresFoundingAuthority` validator it introduced was deleted by the
+archive build, since who may seat a seat is now a property of the seat.
 
 ## The one wired consumer: the Governor controls the central bank
 
@@ -316,7 +369,7 @@ code-authoring one; `CentralBank.ts` / [banking.md](./banking.md) noted
 its governance was left unbuilt). It is now re-gated to **holding the
 `central-bank-governor` office** via the `requiresGovernor` validator
 (`CompactApi.holdsOffice(giver, 'central-bank-governor')`). The Governor —
-the founder by default, or a handed-off holder — controls the mint; a
+or, while the seat is vacant, the Prime Minister — controls the mint; a
 wizard who is not the Governor can no longer mint. This is the office
 substrate's first real consumer, the proof it works. Only `reserve`
 moves; `house` (venue-owner) authority is a separate concern, untouched.
@@ -331,11 +384,11 @@ roots (`/obj`, `/cmd`, `/domain`, `/compact`, `/studio`, `/home`,
 `/platform`, `/blueprints`) for `/compact/executive`, the Office of the
 Prime Minister. The title admits the organization's **staff** (every
 non-exited position holder, `EmploymentApi.holdsPosition`) and its
-**appointing authority** — the PM's seat, `CompactApi.holdsOffice`, the
-founder by default (`EmploymentApi.holdsAuthority`). So the founder
-holds the platform from day one with no group membership and no stored
-grant: `office handoff prime-minister <player>` moves the platform with
-the seat, and the previous holder loses it in the same act. The
+**appointing authority** — the PM's seat, `CompactApi.holdsOffice`
+(`EmploymentApi.holdsAuthority`). So the Prime Minister holds the
+platform from day one with no group membership and no stored grant: when
+the seat changes hands (an election certifying a holder) the platform
+moves with it, and the previous holder loses it in the same act. The
 executive must be **resident** for any of this to resolve — it is a
 `boot:` entry of the platform pack; an organization-held title whose
 organization is not up admits nobody (one diagnostic, fail closed).
@@ -381,8 +434,9 @@ actually refused — an ordinary command pays nothing for the lookup.
 - The **filling workflow** (investiture-by-bill, constructive
   no-confidence, elections) — the democratic process by which the
   constitution says offices are *really* filled.
-- **Juries, sortition, and any judiciary office** — a jury is a
-  selection from a pool, not a seat (courts-slate).
+- **Sortition, panels, and any judiciary office** — a jury is a
+  selection from a pool, not a seat (courts-slate); the pool itself is
+  account tenure today ([court.md](./court.md)).
 - **Multi-seat bodies** (committees, boards) and any `body` cardinality.
 - **Authority consumption beyond the Governor** — the PM owning
   `archwizards` (the obvious next follow-on, the seat
@@ -411,8 +465,9 @@ it is not name tokenisation. The subcommand's `target` arg is
 `type: object`, then `scope: "online"` (the seed retired with naming-overhaul B3b; `["~peers", "~contacts"]` now).
 
 If it reproduces outside the e2e harness, the consequence is large: this
-is governance's **only** handoff verb, so no seat can ever be filled and
-every office in the game is permanently stuck on its founder default.
+is governance's **only** handoff verb, so no executive seat can ever be
+filled and every one is permanently vacant, its duties with the Prime
+Minister.
 Everything downstream of `holdsOffice` — `requiresGovernor`, the civics
 roster, the whole seats-as-positions story — would be describing a
 handoff that cannot happen.
@@ -431,18 +486,18 @@ to fix in governance**: two builds have had to route around it.
 ⚠⚠ **It is not governance's alone (2026-10-10, the climate drive).**
 `dm <name>` against a second connected session is refused the same
 way — `controller-rejected: insufficient`, zero candidates from the
-`online` scope — by the founder's display name as well as the handle.
+`online` scope — by the target's display name as well as the handle.
 `dm`, `contacts` and `wizard` all bound through `scope: "online"` (retired since — they scope to relations),
 so direct messages to another player do not work over the wire. The
 climate drive routes its comms check through a channel post instead.
 
 **Live consequence today.** The e2e suite needs the
 `central-bank-governor` seat to exercise `reserve issue`, cannot obtain
-it, and therefore runs as the **founder** instead — which holds every
-founder-default seat at once. That is a blunter instrument than the
-design intends and is marked INTERIM at `e2e/tests/helpers.ts`; the
-intended shape (seat one ordinary character in one office) returns as
-soon as this is fixed.
+it, and therefore runs as the **Prime Minister** instead (the deploy
+credential's account) — who carries every vacant executive seat's
+duties at once. That is a blunter instrument than the design intends and
+is flagged at `e2e/tests/helpers.ts`; the intended shape (seat one
+ordinary character in one office) returns as soon as this is fixed.
 
 ## Three more seats (economic bootstrap, 2026-09)
 
@@ -462,8 +517,9 @@ holds the count at zero. See [credit.md](./credit.md).
 
 ## The High Constable (moderation go-live, 2026-11)
 
-The ninth office, `high-constable` (`executive`, `founder-established`;
-the founder holds it as caretaker by default). It is the appointing
+The ninth office, `high-constable` (`executive`, `established`, appointed
+by the Prime Minister; while vacant, its duties are the Prime
+Minister's). It is the appointing
 authority of the Constabulary (`/compact/constabulary`, `realm: ooc`), whose
 head chair is held **ex officio** by the office holder and whose `constable`
 chairs it fills with `house appoint`. Both chairs carry a moderation grant.
@@ -471,38 +527,51 @@ The office does not judge: a sentence (permanent, account, network) is a
 jury's — the jury pool (`CompactApi.inJuryPool`). See [moderation.md](./moderation.md) and
 [employment.md](./employment.md) § The moderation grant.
 
-## Offices, not the founder (hiring review, 2026-12)
+## Offices, not the founder (hiring review, 2026-12; archive, 2026-12)
 
 ⛔ The owner (2026-12-02): *"generally things should only check real
-offices and institutions and those get filled by the founder tentatively
-until there's a userbase. but besides seating those offices nothing should
-be looking at whether someone is founder or not."* So `CompactApi.isFounder`
-is left only where it **seats**: `requiresFoundingAuthority` (the gate
-on `office assign`/`vacate`), the registry's own founder-default
-resolution, and the jury pool's founding pool of one (below). Everything
-else asks an office or the pool. Two founder-established seats arrived to
-make that true — each held by the founder by default, like the High
-Constable, until it is handed off with `office assign`:
+offices and institutions … besides seating those offices nothing should
+be looking at whether someone is founder or not."* The hiring review made
+every authority ask an office or the pool; the archive build finished
+the job, so that **one rule** names the founder — the founder holds the
+Prime Minister's seat — and `isFounder` and `requiresFoundingAuthority`
+are gone.
 
-- **`guild-master`** — the Guild Master of the Moderators' Guild, that
-  guild's appointing authority (`{kind: office, office: guild-master}`):
-  who admits a member. A **caretaker** seat — a private guild the founder
-  runs until it governs itself.
-- **`show-owner`** — the Owner of Bobalu Smallberries Productions, the
-  show's company's appointing authority: who appoints a show moderator.
-  Also a caretaker seat. Both are `executive`: it is the branch that
-  *administers*, and neither seat makes law or judges.
+⭐ **The Compact's offices are its own** (owner, 2026-12-06; archive D52).
+A private body heads itself, and its head is never a Compact office. The
+hiring review had made the Moderators' Guild and Bobalu Smallberries
+Productions answer to two Compact seats (`guild-master`, `show-owner`),
+which put a vacant private head's duties on the Prime Minister. Both seats
+are gone:
+
+- **The Moderators' Guild** elects its Guild Master (its charter). Until
+  that first election (not built; dues come with it) its **caretaker is
+  the Clerk of the Courts**, as the Clerk is caretaker for the courts: its
+  appointing authority is `{kind: office, office: clerk-of-the-courts}`, so
+  the Clerk reviews applications (`hiring: reviewed`), and while the
+  Clerk's seat is vacant the Prime Minister carries its duties — the
+  authority's chain, not a founder rule.
+- **Bobalu Smallberries Productions** is headed by its owner, a person:
+  `{kind: account, twitch: Bobalu_Smallberries}` — the Compact character of
+  the account that login links, whichever login it signs in with
+  (employment.md § the appointing authority).
+
+The **Clerk of the Courts** (constitution V.5) is the courts' officer: it
+keeps the record and attests, and decides nothing. Its branch is
+**judicial** — the one office there, since the judge is not an office
+(below). The constitution has the Prime Minister nominate and the three
+chambers confirm; until the chambers sit, the Prime Minister seats it.
 
 The **judge is not an office** (the owner rejected a `magistrate` seat
-and a `judiciary` branch at the same review): it is the **jury pool**
-(courts-slate; Compact Art. VI, sortition) — the anti-office, a panel
-drawn by lot when a case needs one. `CompactApi.inJuryPool(subject)` is
-the one question; today the pool has no members, so it is its **founding
-pool of one** — the founder, exactly as an empty office defaults to the
-founder, diluted out as the pool grows and never handed a seat. Only a
-jury enters a sentence (permanent, an account or network ban); every
-seat's act is a hold (moderation.md). The Courts build replaces
-`inJuryPool`'s body with the venire and sortition; no caller changes.
+at the same review; the `judicial` branch holds only the Clerk): it is the **jury pool**
+(courts-slate; Compact Art. VI) — the anti-office, a panel drawn when a
+case needs one. `CompactApi.inJuryPool(subject)` is the one question,
+and its rule is **account tenure** (the Court Act, Schedule S.1): with
+`court.juryTenure` unset, an account is in the pool when it is as old as
+the oldest account; set to `N` (a Tier B setting the Prime Minister sets
+with `config`, a whole number ≥ 0), when it is at least `N` days old
+([court.md](./court.md)). Only a jury enters a sentence (permanent, an
+account or network ban); every seat's act is a hold (moderation.md).
 
 **Who asks it** (2026-12): moderation's `mayJudge` (may this act be a
 sentence), and — the second asker — **the court** ([court.md](./court.md)):
@@ -516,6 +585,27 @@ asks *is this the founder*.
 These replaced hiring's `founder` appointing-authority kind (D13), which
 named the founder by credential with no handover — the one thing an
 office exists to prevent.
+
+## The Archivist (archive, 2026-12)
+
+The twelfth office, `archivist` (`executive`, `statute` — created by the
+Archive statute, constitution Art. VI.5 — appointed by the Prime
+Minister). The Archivist keeps custody of the archive's copies and holds
+one of the two shares of its key; the Prime Minister holds the other. The
+Archivist runs drills and **never restores**. Two consequences in this
+substrate:
+
+- **Two hands.** The Prime Minister may not also hold the Archivist's
+  seat (`office-two-hands`): the key is split so no one opens, restores
+  or erases the record alone. While the seat is vacant its duties — and
+  so its share — rest with the Prime Minister, and `archive` says so.
+- **The share follows the seat.** `/ops/archive/share-archivist` is
+  titled to the organization `/compact/archive` ("the Archive"), whose
+  appointing authority is the Archivist's office, so appointing an
+  Archivist moves the title with no write ([access.md](./access.md)
+  § `/ops`).
+
+See [archive.md](./archive.md).
 
 ## History
 
@@ -533,3 +623,19 @@ office exists to prevent.
   (`feat(command): per-subcommand validators` +
   `refactor(governance): gate office assign/vacate via subcommand
   validator`).
+- **The archive build (2026-12)** removed every founder default. Offices
+  gained `appointedBy`; a vacant executive seat's duties rest with the
+  Prime Minister and a vacant elected seat has none; the founder holds
+  the Prime Minister's seat by one rule; `office assign`/`vacate` are
+  decided in `CompactLogic` (`requiresFoundingAuthority` and `isFounder`
+  deleted); `founder-established` became `established`; the Archivist
+  arrived as the first `statute` office; an office changing hands goes to
+  the livestream ticker; the jury pool became account tenure. See
+  [archive.md](./archive.md) and the archive plan.
+- **Offices became rows that cite law (archive build, review, 2026-12-06).**
+  The authored `OFFICE_APPARATUS` constant and `Office.byKey` were retired:
+  each office is an `office` row at `/compact/offices/<key>` citing the
+  provision that creates it, read by `OfficeCatalogue`. The installer and the
+  lints learned one rule for it: a directory named for any in-tree kind
+  (`cmd`, `ops`, `offices`) holds documents wherever it sits, unless its
+  parent is `idea`.

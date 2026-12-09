@@ -1,0 +1,55 @@
+# The dairy (dairy D14) — the household that keeps the herd, so the herd
+# is somebody's. One position that fulfils nothing: staffing the tap is
+# the ranching slate's cadence question, deliberately not built here.
+class: /platform/idea/Business
+data:
+  appointingAuthority:
+    kind: entity
+    path: /world/terminus/country/hearts-delight/agent/dairywoman
+  call: rota
+  positions:
+    - key: dairyhand
+      noun: dairyhand
+      label: in the byre
+      wageRate: 3
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        # ⭐ The fodderer (cover build D14): mows the hay meadow when it is
+        # ready, carries the bales up to the rick at the head of the pasture,
+        # and forks one into the trough when it stands empty. Words, never
+        # commands.
+        - brain: /trade/ranching/behavior/fodders
+          trigger: candidate
+          while: held
+          config:
+            meadow: [south]
+            home: [north]
+            store: rick
+            trough: trough
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/field-jacket
+      # ⭐ Where the seat's weather clothes hang (cast-in-winter D14): taken
+      # down when it is cold in the yard, hung back when it is not.
+      pegs: /world/terminus/country/hearts-delight/dairy/thing/coat-pegs
+  rosterSlots:
+    # ⭐ The dairywoman works her own byre (cast-in-winter W8, conflict 2):
+    # until now she held no shift, so she never came on shift at all.
+    - positionKey: dairyhand
+      assignee: /world/terminus/country/hearts-delight/agent/dairywoman
+      station: /world/terminus/country/hearts-delight/dairy/place/byre
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [5, 19] }
+    - positionKey: dairyhand
+      assignee: /world/terminus/country/hearts-delight/agent/dairy-lad
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [5, 19] }
+  banksAt: goodkin
+  operatingLocations:
+    - /world/terminus/country/hearts-delight/dairy/place/yard
+    - /world/terminus/country/hearts-delight/dairy/place/byre
+    # ⭐ The fields the dairy works (cover build W6): the cows' pasture and
+    # the meadow shut up for hay.
+    - /world/terminus/country/hearts-delight/dairy/place/pasture
+    - /world/terminus/country/hearts-delight/dairy/place/hay-meadow

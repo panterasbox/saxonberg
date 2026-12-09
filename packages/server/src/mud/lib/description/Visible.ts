@@ -16,6 +16,7 @@
  * ```
  */
 
+import { JOLTS, type Jolt } from '../mind/MindFeed';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { CommandContributions } from '../../api/command';
 import { ShadowChangedEvent } from '../events/ShadowChangedEvent';
@@ -92,6 +93,15 @@ export interface Visible {
    */
   getIllustrationShape(): IllustrationShape;
   setIllustrationShape(value: IllustrationShape | null): void;
+  /**
+   * ⭐ **Whether this sight frightens** (mind D9a) — `start · fright ·
+   * shock`, or `null` (nearly everything). A property of a SIGHT, read by
+   * the acts that already walk `Visible`: arriving in a place, `look`ing
+   * at a thing, a hazard springing. A given mind is frightened by one
+   * sight at most once a game day (its `frightSeen`).
+   */
+  getFrightens(): Jolt | null;
+  setFrightens(value: Jolt | null): void;
   getShort(): string;
   getLong(): string;
   /**
@@ -173,6 +183,7 @@ export function VisibleMixin<TBase extends MixinConstructor>(Base: TBase) {
       longDescription: { persistent: true, authorable: true },
       illustration: { persistent: true, authorable: true },
       illustrationShape: { persistent: true, authorable: true },
+      frightens: { persistent: true, authorable: true },
     };
 
     /**
@@ -272,6 +283,20 @@ export function VisibleMixin<TBase extends MixinConstructor>(Base: TBase) {
     protected illustration: string | null = null;
     /** The authored illustration shape; `null` = the branch default. */
     protected illustrationShape: IllustrationShape | null = null;
+    /** Whether this sight frightens (mind D9a); `null` for nearly everything. */
+    protected frightens: Jolt | null = null;
+
+    getFrightens(): Jolt | null {
+      return this.frightens;
+    }
+
+    /** ⚠ Throws on a word outside `start · fright · shock` (P3: a typo is a row error). */
+    setFrightens(value: Jolt | null): void {
+      if (value !== null && !(JOLTS as readonly string[]).includes(value)) {
+        throw new Error(`Visible.setFrightens: '${String(value)}' is not one of ${JOLTS.join(', ')}`);
+      }
+      this.frightens = value;
+    }
 
     getShortDescription(): string {
       return this.shortDescription;

@@ -1,0 +1,5 @@
+# The quay's bell hoist (underwater C2) — the derrick over the basin that
+# carries the Wharfside bell.
+extends: /trade/diving/thing/hoist
+data:
+  bell: /world/terminus/city/wharfside/water/thing/bell

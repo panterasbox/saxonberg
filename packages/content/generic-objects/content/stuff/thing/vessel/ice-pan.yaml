@@ -19,5 +19,5 @@ data:
     filled with water and set in a freezer until it carries a block of ice.
   interiorBulk: true
   interiorCapacity: 4.0
-  castTemplate: /stuff/thing/ice-block
+  castTemplate: /stuff/thing/casting/ice-block
   mass: 0.6

@@ -19,7 +19,7 @@ import "../../../test-bootstrap";
 import { spySaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ForumsApi } from '../forums';
-import SubjectCatalogue from '../../platform/idea/SubjectCatalogue';
+import SubjectCatalogue from '../../platform/idea/catalogue/SubjectCatalogue';
 import { SubjectApi } from '../subject';
 import { Idea } from '../../lib/stuff/Idea';
 import {
@@ -79,7 +79,7 @@ beforeEach(() => {
   // Treat actors as non-avatars: author / owner resolve to stuffId.
   vi.spyOn(PlayerApi, 'isAvatarStuff').mockReturnValue(false as never);
   // Register the SubjectCatalogue singleton the logic chain resolves.
-  makeStuffAtPath(() => new SubjectCatalogue(), '/platform/idea/SubjectCatalogue');
+  makeStuffAtPath(() => new SubjectCatalogue(), '/platform/idea/catalogue/SubjectCatalogue');
 });
 
 afterEach(() => {

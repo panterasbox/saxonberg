@@ -40,7 +40,7 @@ import { MessageLogic } from '../platform/idea/api/MessageLogic';
 import type { Scene } from '../lib/message/Scene';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
-import TopicCatalogue from '../platform/idea/TopicCatalogue';
+import TopicCatalogue from '../platform/idea/catalogue/TopicCatalogue';
 
 export { Scene } from '../lib/message/Scene';
 
@@ -115,7 +115,7 @@ export class MessageApi {
    * the first scene of the process, never at boot (documents D13).
    */
   public static topics(): TopicCatalogue {
-    return StuffApi.singletonSync('/platform/idea/TopicCatalogue', () => new TopicCatalogue());
+    return StuffApi.singletonSync('/platform/idea/catalogue/TopicCatalogue', () => new TopicCatalogue());
   }
 
   static readonly Tags = TAGS;

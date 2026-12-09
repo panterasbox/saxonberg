@@ -2,7 +2,8 @@
  * ⭐⭐ **The cold-box walk (AC 27).** One test, the whole chain, on the
  * database a fresh deploy actually has:
  *
- *   founder logs in            → isFounder matches the credential
+ *   founder logs in            → holds the Prime Minister's seat (the
+ *                                deploy credential's one rule)
  *   is seated on the committee → a real group row (wizard-axis D18: the
  *                                founder sits on NO committee by default —
  *                                the Art. XI pool-of-one backstop was a
@@ -41,12 +42,12 @@ import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import express, { type Express } from 'express';
 import request from 'supertest';
-import HouseAppointController from '../../platform/idea/cmd/banking/HouseAppointController';
+import HouseAppointController from '../../platform/idea/cmd/banking/house/HouseAppointController';
 import mustHoldAppointingAuthority from '../../lib/command/validators/mustHoldAppointingAuthority';
 import requiresPublisher from '../../lib/command/validators/requiresPublisher';
 import OrganizationEntity from '../../platform/idea/Organization';
 import PressBoard from '../../platform/idea/PressBoard';
-import OfficeRegistry from '../../platform/idea/OfficeRegistry';
+import OfficeRegistry from '../../platform/idea/registry/OfficeRegistry';
 import Avatar from '../../platform/agent/PrimaryAvatar';
 import Place from '../../lib/stuff/Place';
 import { PressRoutes } from '../../../backend/PressRoutes';
@@ -281,7 +282,7 @@ describe('⭐⭐ the cold-box walk', () => {
       key === AppSettingKeys.pressFrontPage ? PRESS : '',
     );
     void makeStuffAtPath(() => new PressBoard(), '/platform/idea/PressBoard');
-    const reg = makeStuffAtPath(() => new OfficeRegistry(), '/platform/idea/OfficeRegistry');
+    const reg = makeStuffAtPath(() => new OfficeRegistry(), '/platform/idea/registry/OfficeRegistry');
     await reg.onCreate();
     CompactApi._resetOfficeRegistryRefForReload();
   });
@@ -300,7 +301,7 @@ describe('⭐⭐ the cold-box walk', () => {
     const org = installPressOffice();
 
     // ── The box really is cold ────────────────────────────────────
-    await expect(CompactApi.isFounder(founder)).resolves.toBe(true);
+    await expect(CompactApi.holdsOffice(founder, 'prime-minister')).resolves.toBe(true);
     await expect(GroupApi.isMember('founder', CORE_GROUP)).resolves.toBe(
       false,
     );
@@ -363,7 +364,7 @@ describe('⭐⭐ the cold-box walk', () => {
     const stranger = makeAvatar('nobody');
     const org = installPressOffice();
 
-    await expect(CompactApi.isFounder(stranger)).resolves.toBe(false);
+    await expect(CompactApi.holdsOffice(stranger, 'prime-minister')).resolves.toBe(false);
     await expect(appointmentGate(stranger, PRESS)).resolves.toMatch(
       /authority/,
     );

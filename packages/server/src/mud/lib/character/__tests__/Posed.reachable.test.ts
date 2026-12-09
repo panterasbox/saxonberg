@@ -31,7 +31,7 @@ import type { Stuff } from "../../stuff/Stuff";
 import type { Slotted } from "../../slot/Slotted";
 import type { Slottable } from "../../slot/Slottable";
 
-const BED_PATH = "/stuff/thing/fixture/bed";
+const BED_PATH = "/stuff/thing/fixture/furniture/bed";
 function makeBed(): PosturedFurniture {
   const bed = makeStuffAtPath(() => new PosturedFurniture(), BED_PATH);
   bed.setStaticSlots([

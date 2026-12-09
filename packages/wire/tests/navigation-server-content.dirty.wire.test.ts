@@ -34,8 +34,8 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const DECK = '/world/terminus/hesper/deck';
-const BROW = '/world/terminus/estuary/headland/brow';
+const DECK = '/world/terminus/ships/hesper/deck';
+const BROW = '/world/terminus/coast/estuary/headland/brow';
 
 const record: string[] = [];
 const open: Session[] = [];

@@ -250,7 +250,7 @@ ad-hoc subscriptions die with the channel.
 ## `ChannelCatalogue` — the chat runtime chokepoint
 
 Every persistent and runtime piece of chat state lives on a single
-singleton Stuff at `/platform/idea/ChannelCatalogue`. It holds three maps:
+singleton Stuff at `/platform/idea/catalogue/ChannelCatalogue`. It holds three maps:
 
 - `byName: Map<string, Channel>` — persistent-channel cache, keyed
   on lowercased name. Warmed at `onCreate` via `Channel.find({})`
@@ -378,9 +378,9 @@ view by opting into the new **subcommand fallthrough** flag — a
 small command-framework extension shipped alongside chat:
 
 ```yaml
-# content/platform/cmd/social/chat.yaml
+# content/platform/cmd/social/gathering/chat.yaml
 verbs: [chat]
-controller: /platform/idea/cmd/social/ChatPostController   # the bare post
+controller: /platform/idea/cmd/social/gathering/chat/ChatPostController   # the bare post
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresVerbalESP
@@ -597,7 +597,7 @@ into this doc as they ship.
   consumes for channel-membership reads via the Subject's `groupRef`.
 - [topics.md](./topics.md) — the `topic` documents, the source of truth
   for player-facing topic descriptors; `speech.channel` is
-  authored as `content/topics/speech.channel.yaml` in the platform pack.
+  authored as `content/topics/speech/speech.channel.yaml` in the platform pack.
 - [command-routing.md](./command-routing.md) — Phase 3a and the
   `fallthrough: true` verb-level flag the chat verb relies on.
 - [command-spec.md](./command-spec.md) — the author guide for the

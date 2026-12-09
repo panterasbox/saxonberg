@@ -172,25 +172,25 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const YARD = '/world/terminus/hearts-delight/place/farmstead-yard';
+const YARD = '/world/terminus/country/hearts-delight/place/farmstead-yard';
 /**
  * ⚠ (soak repair 2026-11-16) The knacker keeps the flock: only a keeper
  * drafts, culls or serves (controller liquidity D9) — whoever holds the
  * herd's home extent (the flock book's `homeExtent`, the Delight) or a
  * hand on shift for a business that works it. Seated on its committee.
  */
-const KEEPER = { startLocation: YARD, committees: ['/world/terminus/hearts-delight'] };
+const KEEPER = { startLocation: YARD, committees: ['/world/terminus/country/hearts-delight'] };
 /**
  * ⚠ Kept as a comment rather than a constant: the general store is where
  * runs 3 and 5 went for a knife, and the finding is that a COLD WORLD'S
  * SHOPS ARE EMPTY — a `Stock`'s `par` is topped up by its keeper's own
- * beat, not by the world existing. `/world/terminus/general-store/shop-floor`,
+ * beat, not by the world existing. `/world/terminus/city/general-store/shop-floor`,
  * if a later drive needs it, and it should expect to wait.
  */
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const WHARFSIDE = '/world/terminus/wharfside/bank';
-const OAK_CLEARING = '/world/terminus/rejection/hanging-wood/oak-clearing';
-const BAKERY = '/world/terminus/market/bakery';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const WHARFSIDE = '/world/terminus/city/wharfside/bank';
+const OAK_CLEARING = '/world/terminus/hills/rejection/hanging-wood/oak-clearing';
+const BAKERY = '/world/terminus/city/market/bakery';
 
 let k: Session;
 let handle = '';

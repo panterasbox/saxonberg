@@ -26,24 +26,24 @@ function rowsUnder(dir: string): { file: string; data: Record<string, unknown> }
 
 describe('the colorman and the house painter', () => {
   it('"painter" names the house painter, and the boat\'s line is a bow line', () => {
-    const tam = rowsUnder(join(ROOT, 'wharfside/colorman/agent')).find((r) => r.data.name === 'Tam Rook')!;
+    const tam = rowsUnder(join(ROOT, 'city/wharfside/colorman/agent')).find((r) => r.data.name === 'Tam Rook')!;
     expect(tam.data.keywords).toContain('painter');
   });
 
   it('the house painter paints through the brain, with a brush and a pot', () => {
-    const tam = rowsUnder(join(ROOT, 'wharfside/colorman/agent')).find((r) => r.data.name === 'Tam Rook')!;
+    const tam = rowsUnder(join(ROOT, 'city/wharfside/colorman/agent')).find((r) => r.data.name === 'Tam Rook')!;
     // ⭐ Painting is the housepainter SEAT's work (agent-taxonomy W5).
-    const round = parse(readFileSync(join(ROOT, 'wharfside/colorman/idea/painters-round.yaml'), 'utf8')).data;
+    const round = parse(readFileSync(join(ROOT, 'city/wharfside/colorman/idea/painters-round.yaml'), 'utf8')).data;
     const seat = (round.positions as { key: string; duties?: { brain: string }[] }[]).find((p) => p.key === 'housepainter');
     expect(seat?.duties?.map((b) => b.brain)).toContain('/trade/painting/behavior/paints');
     expect(tam.data.props).toEqual(expect.arrayContaining(['/trade/painting/thing/brush', '/trade/painting/thing/ochre-oil-paint']));
   });
 
   it('the cottage is a limewashed building entered from the towpath', () => {
-    const s = parse(readFileSync(join(ROOT, 'wharfside/cottage/structure.yaml'), 'utf8')).data;
-    expect(s.extent).toBe('/world/terminus/wharfside/cottage');
+    const s = parse(readFileSync(join(ROOT, 'city/wharfside/cottage/structure.yaml'), 'utf8')).data;
+    expect(s.extent).toBe('/world/terminus/city/wharfside/cottage');
     expect(s.coats.outside[0].material).toMatch(/milk-of-lime$/);
-    const towpath = parse(readFileSync(join(ROOT, 'valley-road/towpath.yaml'), 'utf8')).data;
-    expect(towpath.exits.door.destination).toBe('/world/terminus/wharfside/cottage/place/room');
+    const towpath = parse(readFileSync(join(ROOT, 'country/valley-road/towpath.yaml'), 'utf8')).data;
+    expect(towpath.exits.door.destination).toBe('/world/terminus/city/wharfside/cottage/place/room');
   });
 });

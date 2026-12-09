@@ -3,8 +3,8 @@
 # municipal budget's name — so whoever holds the budget's authority
 # appoints her master.
 name: Ostrander
-kind: /world/terminus/ostrander/structure
-key: /world/terminus/ostrander/structure
+kind: /world/terminus/ships/ostrander/structure
+key: /world/terminus/ships/ostrander/structure
 flag: terminus-city
 registeredAtS: 0
-owner: /world/terminus/ostrander/idea/outfit
+owner: /world/terminus/ships/ostrander/idea/outfit

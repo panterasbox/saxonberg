@@ -24,7 +24,7 @@ import { ContainmentApi } from '../../../api/containment';
 import { EmploymentApi } from '../../../api/employment';
 import { BankingApi } from '../../../api/banking';
 import { SubscriptionApi } from '../../../api/subscription';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import Interactive from '../../../platform/idea/Interactive';
 import Avatar from '../../../platform/agent/PrimaryAvatar';
 import Locale from '../../../platform/place/Locale';
@@ -174,7 +174,7 @@ describe('DisplayMixin — a display drives itself', () => {
     SubscriptionApi._clearAllForTesting();
     CardApi._clearAllForTesting();
     const reg = await StuffApi.create(() => new EventRegistry());
-    stampTemplatePathForTest(reg, '/platform/idea/EventRegistry');
+    stampTemplatePathForTest(reg, '/platform/idea/registry/EventRegistry');
     EventApi._setRegistryForTesting(reg);
     booth = await StuffApi.create(() => new Locale());
     booth.setShortDescription('the booth');

@@ -27,7 +27,7 @@ function appSettings(): Record<string, string> {
   // carry defaultStartLocation — merge-missing means first-merged wins).
   const out: Record<string, string> = {};
   for (const rel of [
-    '../../../../../../content/platform/content/settings/core.yaml',
+    '../../../../../../content/platform/content/settings/platform/core.yaml',
     '../../../../../../content/saxonberg-lounge/content/settings/lounge.yaml',
   ]) {
     const parsed = readYaml(rel) as { settings: Array<{ key: string; value: string }> };

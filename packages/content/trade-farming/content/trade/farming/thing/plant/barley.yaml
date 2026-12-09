@@ -4,7 +4,7 @@
 # ⚠ It authors `coldStopK`, which every crop in this build does and no
 # houseplant does: an outdoor cereal stops in winter because it is cold,
 # and the same plant under glass does not. Winter is not a mode.
-class: /platform/thing/Plant
+extends: /trade/farming/thing/plant/kind/plant
 data:
   shortDescription: stand of barley
   keywords: [barley, crop, stand]
@@ -13,8 +13,6 @@ data:
   longDescription: |
     Barley standing in the ear, the awns catching the light, and the whole field going over together when the wind crosses it.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/barley
   harvestTemplatePath: /trade/farming/thing/crop/barley
   nutrientDraw: 18

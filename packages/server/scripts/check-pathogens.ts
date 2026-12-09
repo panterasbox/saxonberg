@@ -36,14 +36,12 @@
  * these rules is a design conversation, not a list edit.
  */
 
-import { readFileSync, readdirSync, existsSync } from 'fs';
-import { join, relative, resolve, dirname } from 'path';
+import { relative, resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import YAML from 'yaml';
+import { effectiveRows, inheritanceIndex } from './pack-roots';
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SERVER_ROOT, '../..');
-const CONTENT = join(REPO_ROOT, 'packages/content');
 
 /** Where the roster lives, and where its toxins' own rows must live. */
 const PATHOGEN_DIR = 'platform/idea/Condition/pathogen';
@@ -77,31 +75,12 @@ interface Row {
   data: Record<string, unknown>;
 }
 
+/** The rows directly under `/<dir>`, through the one reader (#213): data folded along the chain. */
 function rowsIn(dir: string): Row[] {
-  const out: Row[] = [];
-  if (!existsSync(CONTENT)) return out;
-  for (const pack of readdirSync(CONTENT)) {
-    const abs = join(CONTENT, pack, 'content', dir);
-    if (!existsSync(abs)) continue;
-    for (const f of readdirSync(abs)) {
-      if (!f.endsWith('.yaml')) continue;
-      const file = join(abs, f);
-      let parsed: unknown;
-      try {
-        parsed = YAML.parse(readFileSync(file, 'utf8'));
-      } catch {
-        continue; // a malformed row is another gate's finding
-      }
-      if (!parsed || typeof parsed !== 'object') continue;
-      const r = parsed as { data?: unknown };
-      out.push({
-        key: f.replace(/\.yaml$/, ''),
-        file: relative(REPO_ROOT, file),
-        data: (r.data ?? {}) as Record<string, unknown>,
-      });
-    }
-  }
-  return out;
+  const prefix = '/' + dir + '/';
+  return effectiveRows(inheritanceIndex())
+    .filter((r) => r.path.startsWith(prefix) && !r.path.slice(prefix.length).includes('/'))
+    .map((r) => ({ key: r.path.slice(prefix.length), file: relative(REPO_ROOT, r.file), data: r.data }));
 }
 
 function main(): void {

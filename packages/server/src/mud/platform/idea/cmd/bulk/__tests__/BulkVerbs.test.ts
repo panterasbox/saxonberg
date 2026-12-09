@@ -38,7 +38,7 @@ import { IdentifiableMixin } from '../../../../../lib/identification/Identifiabl
 import { Appearance } from '../../../../../lib/identification/Appearance';
 import { DescriptorBank } from '../../../../../lib/identification/DescriptorBank';
 import { WorldClockApi } from '../../../../../api/worldclock';
-import '../../../WorldClockRegistry';
+import '../../../registry/WorldClockRegistry';
 import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
 import { VesselKindMixin } from '../../../../../lib/bulk/VesselKind';
 import { SealableMixin } from '../../../../../lib/spatial/Sealable';

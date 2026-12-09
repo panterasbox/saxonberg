@@ -144,6 +144,12 @@ wire:
     SESSION_SECRET: 'ci-wire-not-a-secret'
     FOUNDER_GOOGLE_EMAIL: 'founder@e2e.local'
     WIRE_BOOT: '1'
+  before_script:
+    # The broadcast drive's steps 17–18 run the owner's clip tool
+    # (`tools/clips`: python3, which node:22 carries, and ffmpeg, which it
+    # does not) against a recording they make — broadcast D36.
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends ffmpeg
+    - !reference [.node, before_script]
   script:
     - pnpm wire
   artifacts:

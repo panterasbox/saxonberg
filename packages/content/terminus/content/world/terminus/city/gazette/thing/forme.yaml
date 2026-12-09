@@ -1,0 +1,4 @@
+# The Gazette's forme, set from the Gazette's case.
+extends: /trade/printing/thing/forme
+data:
+  casePath: /world/terminus/city/gazette/thing/case

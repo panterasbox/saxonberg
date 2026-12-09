@@ -1,0 +1,18 @@
+# The Greywater Line's office — the shipping line's house on
+# the Town Quay, trading from its desk under the awning. The Kittiwake and
+# the Corrigan are the line's regulars; the Hesper is chartered here.
+# Its mark is the line's Corpo and Brand (`/stuff/idea/corpo/{Corpo,Brand}/
+# greywater-line`); a `/corpo/greywater-line` pack is a later carve-out.
+extends: /world/terminus/idea/crown-outfit
+data:
+  name: "the Greywater Line"
+  positions:
+    - key: clerk
+      hiring: on-the-spot
+      noun: clerk
+      label: at the line's desk
+      wageRate: 3
+      headcount: 1
+  banksAt: goodkin
+  operatingLocations:
+    - /world/terminus/city/harbor/line-desk

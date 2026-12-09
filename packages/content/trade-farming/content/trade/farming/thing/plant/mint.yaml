@@ -3,17 +3,15 @@
 # flower to a pickable flush — and happy in a pot's worth of soil. The
 # "fruit" is the flush of sprigs; cutting it is the pick.
 # No moisture reserve — the water lives in the ground (see peace-lily).
-class: /platform/thing/Plant
+extends: /trade/farming/thing/plant/kind/plant
 data:
   shortDescription: clump of mint
   keywords: [mint, clump, spearmint, herb, plant]
   longDescription: |
     A dense clump of spearmint, spreading exactly as far as it is allowed to and then somewhat further.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/mentha/spicata
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/mint
-  harvestTemplatePath: /trade/farming/thing/mint
+  harvestTemplatePath: /trade/farming/thing/provision/mint
   nutrientDraw: 5
   profile:
     moistureHappyAt: 0.4

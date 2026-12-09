@@ -50,7 +50,7 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
-import ReadingCatalogue, { READING_CATALOGUE_PATH } from '@saxonberg/server/mud/platform/idea/ReadingCatalogue';
+import ReadingCatalogue, { READING_CATALOGUE_PATH } from '@saxonberg/server/mud/platform/idea/catalogue/ReadingCatalogue';
 import { GEOLOGY } from './SurveyReading';
 import Ore from '../thing/Ore';
 

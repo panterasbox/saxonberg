@@ -55,8 +55,8 @@ describe('⭐ a city holds its own feeders', () => {
     // ⭐ The dam, then the up-country intertie (D23): it carries only what
     // the house cannot make.
     expect(m.sources).toEqual([
-      '/world/terminus/wharfside/thing/aqueduct-house',
-      '/world/terminus/goods-yards/thing/intertie',
+      '/world/terminus/city/wharfside/thing/aqueduct-house',
+      '/world/terminus/city/goods-yards/thing/intertie',
     ]);
     expect((m.nodes as Array<{ name: string }>).map((n) => n.name)).toEqual([
       'bank',
@@ -70,15 +70,15 @@ describe('⭐ a city holds its own feeders', () => {
   });
 
   it('⭐ the up-country intertie stands in the goods yards: 250 kW at 0.08 (D23)', () => {
-    const tie = rowAt('terminus', 'world/terminus/goods-yards/thing/intertie.yaml');
+    const tie = rowAt('terminus', 'world/terminus/city/goods-yards/thing/intertie.yaml');
     expect(tie.class).toBe('/system/energy/thing/Intertie');
     const d = tie.data as Record<string, unknown>;
     expect(d.contractedW).toBe(250_000);
     expect(d.importPrice).toBe(0.08);
     expect(d.keywords).toContain('intertie');
-    const yard = rowAt('terminus', 'world/terminus/goods-yards/yard.yaml');
+    const yard = rowAt('terminus', 'world/terminus/city/goods-yards/yard.yaml');
     expect((yard.data as { props: string[] }).props).toContain(
-      '/world/terminus/goods-yards/thing/intertie',
+      '/world/terminus/city/goods-yards/thing/intertie',
     );
   });
 

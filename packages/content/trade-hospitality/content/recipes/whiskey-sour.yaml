@@ -9,6 +9,6 @@ inputSlots:
 - { slot: sweet, category: syrup, minGrade: fair, measureL: 0.02 }
 toolCapabilities: [shaker]
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/rocks
+outputTemplate: /trade/hospitality/thing/serving-vessel/rocks
 outputAppearance: a whiskey sour, cloudy and gold
 ice: cubes

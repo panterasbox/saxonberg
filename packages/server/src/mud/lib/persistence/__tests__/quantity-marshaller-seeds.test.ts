@@ -15,7 +15,7 @@
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "fs";
 import { fileURLToPath } from "url";
-import { dirname, join } from "path";
+import { basename, dirname, join } from "path";
 import { execSync } from "child_process";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -55,9 +55,10 @@ describe("QuantityMarshaller seed coverage", () => {
     expect(units.size).toBeGreaterThan(10); // the sweep found the call sites
 
     const seeded = new Set(
-      readdirSync(SEEDS_DIR)
+      // A compound unit's row sits in `compound/` (row-folders W5: `pathFor`).
+      (readdirSync(SEEDS_DIR, { recursive: true }) as string[])
         .filter((f) => f.endsWith(".yaml"))
-        .map((f) => f.slice(0, -5)),
+        .map((f) => basename(f).slice(0, -5)),
     );
     const missing = [...units]
       .map((u) => ({ unit: u, slug: encodeUnit(u) }))
@@ -66,13 +67,13 @@ describe("QuantityMarshaller seed coverage", () => {
   });
 
   it("every seeded row round-trips its declared unit through the slug", () => {
-    for (const f of readdirSync(SEEDS_DIR)) {
+    for (const f of readdirSync(SEEDS_DIR, { recursive: true }) as string[]) {
       if (!f.endsWith(".yaml")) continue;
       const body = readFileSync(join(SEEDS_DIR, f), "utf-8");
       const m = body.match(/unit:\s*"?([^"\n]+)"?/);
       expect(m, `${f} declares no unit`).toBeTruthy();
       expect(encodeUnit(m![1]!.trim()), `${f} slug mismatch`).toBe(
-        f.slice(0, -5),
+        basename(f).slice(0, -5),
       );
     }
   });

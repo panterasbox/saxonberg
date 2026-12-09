@@ -135,7 +135,7 @@ export default class StirController extends ManualBuildController<StirModel> {
       case 'mint-failed':
         return Mml.compose`It will not come together — and that is a fault in the books, not in your hands.`;
       case 'nothing-to-stir':
-        return null; // reasons/nothing-to-stir.yaml
+        return null; // reasons/craft/nothing-to-stir.yaml
       default: {
         const never: never = r;
         return never;

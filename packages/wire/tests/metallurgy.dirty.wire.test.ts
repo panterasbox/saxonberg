@@ -50,13 +50,13 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const PITHEAD = '/world/terminus/rejection/place/pithead-yard';
-const OFFICE = '/world/terminus/rejection/place/claims-office';
-const FAR_FRINGE = '/world/terminus/rejection/place/far-fringe';
-const FRINGE_CLAIM = '/world/terminus/rejection/place/fringe-claim';
-const SMELTER = '/world/terminus/rejection/place/smelter';
-const FUEL_YARD = '/world/terminus/rejection/place/fuel-yard';
-const STORE = '/world/terminus/general-store/shop-floor';
+const PITHEAD = '/world/terminus/hills/rejection/place/pithead-yard';
+const OFFICE = '/world/terminus/hills/rejection/place/claims-office';
+const FAR_FRINGE = '/world/terminus/hills/rejection/place/far-fringe';
+const FRINGE_CLAIM = '/world/terminus/hills/rejection/place/fringe-claim';
+const SMELTER = '/world/terminus/hills/rejection/place/smelter';
+const FUEL_YARD = '/world/terminus/hills/rejection/place/fuel-yard';
+const STORE = '/world/terminus/city/general-store/shop-floor';
 
 /** Walk a route, failing loudly on the step that does not exist. */
 async function walk(s: Session, route: readonly string[]): Promise<void> {

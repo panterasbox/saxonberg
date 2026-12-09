@@ -1,10 +1,10 @@
 verbs: [treasury]
 category: banking
-controller: /platform/idea/cmd/banking/TreasuryBookController
+controller: /platform/idea/cmd/banking/treasury/TreasuryBookController
 description: "The Treasury — the Minister of Finance's book, and appropriation"
 help: |
-  The Treasury's surface, gated on the `minister-of-finance` office (the
-  founder by default, or a handed-off holder). The Treasury is the state's
+  The Treasury's surface, gated on the `minister-of-finance` office (its
+  holder, or the Prime Minister while the seat is vacant). The Treasury is the state's
   one account, at the Central Bank: the perpetual lands in it, the demo tax
   accumulates in it, and everything fiscal is spent FROM it — the Arrival
   Note's principal, a business's opening advance, and whatever the Minister
@@ -27,7 +27,7 @@ validators:
   - /lib/command/validators/requiresFinanceMinister
 subcommands:
   set:
-    controller: /platform/idea/cmd/banking/TreasurySetController
+    controller: /platform/idea/cmd/banking/treasury/TreasurySetController
     description: "Set one of the fisc's Tier C dials, on the record"
     args:
       - name: row
@@ -37,7 +37,7 @@ subcommands:
         type: string
         required: true
   appropriate:
-    controller: /platform/idea/cmd/banking/TreasuryAppropriateController
+    controller: /platform/idea/cmd/banking/treasury/TreasuryAppropriateController
     description: "Spend from the treasury's account: <amount> to <target>"
     args:
       - name: amount

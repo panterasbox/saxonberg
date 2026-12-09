@@ -131,6 +131,28 @@ export const WIRE_HEAP_DIR = join(REPO_ROOT, 'packages', 'wire', '.wire', 'heap'
  * `NODE_OPTIONS` goes too: a debugger's `--require` bootloader rides in
  * it and has no business in a test world.
  */
+/**
+ * ⭐ The archive's test fixture (the archive build): the box's directory,
+ * the off-box STAND-IN (a local directory that refuses to overwrite), and
+ * the "hands" directory the box tool writes share files and its env line
+ * into — never the server's own `.env`. A test world gets the first two
+ * always; the public key only once a drive's `archive keygen` wrote it.
+ */
+export const WIRE_ARCHIVE_ROOT = join(REPO_ROOT, 'packages', 'wire', '.wire', 'archive');
+export const WIRE_ARCHIVE_DIR = join(WIRE_ARCHIVE_ROOT, 'box');
+export const WIRE_ARCHIVE_OFFBOX = join(WIRE_ARCHIVE_ROOT, 'off-box');
+export const WIRE_ARCHIVE_HANDS = join(WIRE_ARCHIVE_ROOT, 'hands');
+export const WIRE_ARCHIVE_ENV = join(WIRE_ARCHIVE_HANDS, '.env');
+
+/** The public key a drive's `archive keygen` / `rekey` wrote, or undefined. */
+function archiveRecipient(): string | undefined {
+  try {
+    return /^ARCHIVE_RECIPIENT=(\S+)/m.exec(readFileSync(WIRE_ARCHIVE_ENV, 'utf8'))?.[1];
+  } catch {
+    return undefined; // no key made: copies are not configured, which a world says
+  }
+}
+
 function serverEnv(): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env };
   for (const key of Object.keys(env)) {
@@ -156,6 +178,16 @@ function serverEnv(): NodeJS.ProcessEnv {
   // A test world points it at a fixture of INVENTED tokens — no real slur is
   // committed anywhere — exactly as deployment points it at the real list.
   env.HOST_FILTER_FILE = env.HOST_FILTER_FILE ?? join(REPO_ROOT, 'packages', 'wire', 'fixtures', 'host-filter.txt');
+  // The archive's fixture: the box and the off-box stand-in, never S3.
+  mkdirSync(WIRE_ARCHIVE_DIR, { recursive: true });
+  mkdirSync(WIRE_ARCHIVE_OFFBOX, { recursive: true });
+  env.ARCHIVE_DIR = WIRE_ARCHIVE_DIR;
+  env.ARCHIVE_OFFBOX_URL = `file://${WIRE_ARCHIVE_OFFBOX}`;
+  delete env.ARCHIVE_AWS_ACCESS_KEY_ID;
+  delete env.ARCHIVE_AWS_SECRET_ACCESS_KEY;
+  const recipient = archiveRecipient();
+  if (recipient) env.ARCHIVE_RECIPIENT = recipient;
+  else delete env.ARCHIVE_RECIPIENT;
   return env;
 }
 

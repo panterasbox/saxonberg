@@ -15,7 +15,7 @@
 # ⚠ It authors `coldStopK`, which every crop in this build does and no
 # houseplant does: an outdoor cereal stops in winter because it is cold,
 # and the same plant under glass does not. Winter is not a mode.
-class: /platform/thing/Plant
+extends: /trade/farming/thing/plant/kind/plant
 data:
   shortDescription: stand of wheat
   keywords: [wheat, corn, crop, stand]
@@ -25,8 +25,6 @@ data:
   longDescription: |
     Wheat standing stiff in the ear, beardless and square-shouldered, going gold from the foot of the stem upward.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/wheat
   harvestTemplatePath: /trade/farming/thing/crop/wheat
   # ⭐ More protein carried off the field means more nitrogen carried off

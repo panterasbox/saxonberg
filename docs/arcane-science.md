@@ -688,6 +688,13 @@ This is shipped, exactly, today (`magic.composure.floorFactor`). The
 lab is straightforward and runs on the current build: drain a subject
 to 25%, 50%, 75%, stage the imposed condition, plot, fit the line.
 
+⭐ **A rattled mind steepens the slope; nothing touches the floor.** The
+mind's equanimity (`docs/subsystems/mind.md`) enters as a factor `e` on
+the reserve term — `C = C_band · (f + (1 − f) · m · e)` — so a frayed or
+ragged mind is easier to pattern above the floor, and the floor holds
+(the mind build's content review, 2026-12). Any future input to
+composure obeys the same rule: it may move the slope, never `f`.
+
 Two things fall out, and the second one is why this law is taught in
 the ethics unit as well as the physics unit.
 

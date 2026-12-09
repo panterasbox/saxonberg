@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Avatar from '../agent/PrimaryAvatar';
 import Species from '../idea/species/Species';
 import Condition from '../idea/Condition';
-import WorldClockRegistry from '../idea/WorldClockRegistry';
+import WorldClockRegistry from '../idea/registry/WorldClockRegistry';
 import { StuffApi } from '../../api/stuff';
 import { AppApi } from '../../api/app';
 import { WorldClockApi } from '../../api/worldclock';
@@ -59,7 +59,7 @@ describe('logout is a night', () => {
       c.setSignature([{ kind: 'sleep' }] as never);
       stampTemplatePathForTest(c, TemplatePaths.dormancyAsleep);
     }
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     now = Math.ceil(WorldClockApi.getNow().rawValue() / 86_400) * 86_400 + 22 * HOUR;
     vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => Quantity.of(now, 's'));
     vi.spyOn(AppApi, 'setting').mockImplementation(() => '');

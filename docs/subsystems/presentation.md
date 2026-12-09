@@ -401,7 +401,7 @@ source by its handle (`handlePhrase().bare()`), its definite phrase, and this.
 | the recognition face | `platform/idea/api/RecognitionLogic.ts` |
 | the occupant block | `platform/idea/api/SocialLogic.ts` |
 | `noun` · `getPositionNoun` | `lib/employment/{Position,Employed}.ts` |
-| `anonymity` | `lib/social/Channel.ts`, `platform/idea/ChannelCatalogue.ts` |
+| `anonymity` | `lib/social/Channel.ts`, `platform/idea/catalogue/ChannelCatalogue.ts` |
 | the gate | `scripts/check-presentation.ts` |
 
 **See also:** [messaging](./messaging.md) (the render seam) ·

@@ -9,6 +9,6 @@ data:
   # (An insect's ectothermy is the species' — idea-rows D10.)
   defaultLocomotionMode: walk
   modules:
-    - { module: /species-and-names/body-modules/torso-insect, as: [body.torso] }
-    - { module: /species-and-names/body-modules/head-insect, as: [body.head], at: body.torso }
-    - { module: /species-and-names/body-modules/leg-insect, as: [body.leg.foreLeft, body.leg.foreRight, body.leg.midLeft, body.leg.midRight, body.leg.hindLeft, body.leg.hindRight], at: body.torso }
+    - { module: /species-and-names/body-modules/torso/torso-insect, as: [body.torso] }
+    - { module: /species-and-names/body-modules/head/head-insect, as: [body.head], at: body.torso }
+    - { module: /species-and-names/body-modules/leg/leg-insect, as: [body.leg.foreLeft, body.leg.foreRight, body.leg.midLeft, body.leg.midRight, body.leg.hindLeft, body.leg.hindRight], at: body.torso }

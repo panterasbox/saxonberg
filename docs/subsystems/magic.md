@@ -112,7 +112,7 @@ verbs is no working.
 | Resist shapes | `lib/magic/Resist.ts` | axis vocabulary + the pure fold (`mitigators subtract`, immunity = a mitigator at 1) + `stageFor` (the substrate gate) |
 | Faculty | `lib/magic/Faculty.ts` + `lib/magic/Caster.ts` | the anatomical casting faculty (below) |
 | Suppression | `lib/magic/Suppression.ts` | the anti-magic field value + match + the **sync** outward containment walk (`fieldAt`) |
-| Spell | `platform/idea/magic/Spell.ts` (data-Idea) + `platform/idea/SpellCatalogue.ts` | authored roster leaves (the arcane library's, under `/stuff/idea/magic/Spell/<spellId>`), warmed **by class** (`Template.findByClass(Spell.CLASS_PATH)` — a pack ships spells under its own root with no kernel edit) as `MagicApi`'s declared `needs`, stood once at boot by `AppBootstrap` (load-on-use W10 — no pack `boot:` line; `Avatar.enter`, `Arcane.setCarriedSpellPath` and `Spellbook.setTeachesSpellPath` no longer ready it); a cold read throws `DocumentNotResidentError`. **No Mongo collection** |
+| Spell | `platform/idea/magic/Spell.ts` (data-Idea) + `platform/idea/catalogue/SpellCatalogue.ts` | authored roster leaves (the arcane library's, under `/stuff/idea/magic/Spell/<spellId>`), warmed **by class** (`Template.findByClass(Spell.CLASS_PATH)` — a pack ships spells under its own root with no kernel edit) as `MagicApi`'s declared `needs`, stood once at boot by `AppBootstrap` (load-on-use W10 — no pack `boot:` line; `Avatar.enter`, `Arcane.setCarriedSpellPath` and `Spellbook.setTeachesSpellPath` no longer ready it); a cold read throws `DocumentNotResidentError`. **No Mongo collection** |
 | The pair | `api/magic.ts` + `platform/idea/api/MagicLogic.ts` | the gated cast pipeline + all effect executors |
 | Cast activity | `lib/magic/CastActivity.ts` | `hands`+`voice`, interruptible, **everything at completion** |
 | Verbs | `cmd/magic/{cast,spells}.yaml` | the `magic` command category |
@@ -404,6 +404,13 @@ gate:**
 ⭐ The correction touched what a firebolt does to **things**, not to
 people: `joules` feeds the object arm only, and the body arm's abstract
 `energy` token did not move.
+
+## The mind (mind build, 2026-12)
+
+`getComposureFactor()` folds the caster's equanimity factor ([mind.md](./mind.md)) into the Reeve Line's SLOPE, never
+its floor (`C = C_band · (f + (1 − f) · m · e)`) — a frayed mind is easier to pattern, and the floor holds — and mana's
+coupled consumer carries the mind's mana factor as its `throttle` (0.9 · 0.75 · 0.5). `CastActivity` and
+`StudyActivity` declare `ExerciseActivity` (`exercise: null`), so a long cast or study begun frayed takes longer.
 
 ## Dials
 

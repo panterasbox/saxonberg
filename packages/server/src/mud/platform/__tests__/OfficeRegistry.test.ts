@@ -1,12 +1,13 @@
 /**
  * OfficeRegistry — the government-office substrate: the authored
- * apparatus, founder-by-credential resolution, the founder-default
- * occupancy model, and sparse handoff persistence.
+ * apparatus, the vacancy rule (an appointed seat's duties rest with its
+ * appointer; an elected seat's with nobody), the one rule that seats the
+ * Prime Minister by the deploy credential, and sparse handoff persistence.
  *
  * Harness: a collection-aware in-memory PersistenceManager standing up
  * the identity collections the founder resolution needs (`users`,
  * `google_profiles`, `twitch_profiles`) plus `office_holders`, a
- * hand-stamped Registry at `/platform/idea/OfficeRegistry`, and real `Avatar`
+ * hand-stamped Registry at `/platform/idea/registry/OfficeRegistry`, and real `Avatar`
  * instances. Handoffs are driven by writing/deleting `OfficeHolder` rows
  * directly (the mechanism — the gated `assign`/`vacate` happy path is
  * exercised end-to-end through the controller in OfficeController.test);
@@ -16,14 +17,14 @@
 import "../../../test-bootstrap";
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import OfficeRegistry from '../idea/OfficeRegistry';
+import OfficeRegistry from '../idea/registry/OfficeRegistry';
 import Avatar from '../agent/PrimaryAvatar';
 import { CompactApi } from '../../api/compact';
 import { PlayerApi } from '../../api/player';
 import { StuffApi } from '../../api/stuff';
 import { Document } from '../../lib/persistence/Document';
 import { OfficeHolder } from '../../lib/governance/OfficeHolder';
-import { OFFICE_APPARATUS, Office } from '../../lib/governance/Office';
+import type { Office } from '../../lib/governance/Office';
 import { PersistenceManager } from '../../../backend/PersistenceManager';
 import { User } from '../../lib/identity/User';
 import { TwitchProfile } from '../../lib/identity/TwitchProfile';
@@ -117,7 +118,7 @@ function installInMemoryStore(): void {
 async function bootRegistry(): Promise<OfficeRegistry> {
   const reg = makeStuffAtPath(
     () => new OfficeRegistry(),
-    '/platform/idea/OfficeRegistry',
+    '/platform/idea/registry/OfficeRegistry',
   );
   await reg.onCreate();
   return reg;
@@ -171,192 +172,194 @@ describe('OfficeRegistry', () => {
     StuffApi.clearAll();
   });
 
-  it('warms the eleven offices with correct branch + origin; no jury/judiciary, no cardinality', () => {
-    const keys = OFFICE_APPARATUS.map((o) => o.getKey());
-    expect(keys).toEqual([
+  it('the eleven office rows — the Compact\'s own seats — in the roster order, with branch, origin, appointer and the law that creates each', async () => {
+    installInMemoryStore();
+    await bootRegistry();
+    const offices = await CompactApi.offices();
+    const byKey = new Map<string, Office>(offices.map((o) => [o.getKey(), o]));
+    const office = (key: string): Office => byKey.get(key)!;
+    expect(offices.map((o) => o.getKey())).toEqual([
       'prime-minister',
-      'speaker-producer-house',
       'speaker-capital-house',
       'speaker-consumer-house',
+      'speaker-producer-house',
+      'archivist',
+      'central-bank-governor',
+      'clerk-of-the-courts',
+      'high-constable',
+      'minister-of-finance',
+      'minister-of-trade',
+      'registrar-of-corporations',
+    ]);
+    // ⭐ Every office cites the provision that creates it (archive D50).
+    for (const o of offices) expect(o.getCreatedBy(), o.getKey()).toMatch(/^[a-z-]+\/[A-Z0-9.]+$/);
+    expect(office('prime-minister').getCreatedBy()).toBe('constitution/IV.3');
+    expect(office('archivist').getCreatedBy()).toBe('constitution/VI.5');
+    for (const key of [
       'central-bank-governor',
       'minister-of-finance',
       'minister-of-trade',
       'registrar-of-corporations',
       'high-constable',
-      'guild-master',
-      'show-owner',
-    ]);
-    // The economic bootstrap's three executive seats, founder-established
-    // like the Governor (ordinary law, Art. VIII §3).
-    // ⭐ The two caretaker seats (hiring review, 2026-12-02) are executive
-    // and founder-established like the rest.
-    for (const key of [
-      'minister-of-finance',
-      'minister-of-trade',
-      'registrar-of-corporations',
-      'high-constable',
-      'guild-master',
-      'show-owner',
     ]) {
-      expect(Office.byKey(key)!.getBranch(), key).toBe('executive');
-      expect(Office.byKey(key)!.getOrigin(), key).toBe('founder-established');
+      expect(office(key).getBranch(), key).toBe('executive');
+      expect(office(key).getOrigin(), key).toBe('established');
+      expect(office(key).getAppointedBy(), key).toBe('prime-minister');
+      expect(office(key).isElected(), key).toBe(false);
     }
-    expect(Office.byKey('prime-minister')!.getBranch()).toBe('executive');
-    expect(Office.byKey('prime-minister')!.getOrigin()).toBe('constituted');
-    expect(Office.byKey('speaker-producer-house')!.getBranch()).toBe(
-      'legislative',
-    );
-    expect(Office.byKey('central-bank-governor')!.getBranch()).toBe(
-      'executive',
-    );
-    expect(Office.byKey('central-bank-governor')!.getOrigin()).toBe(
-      'founder-established',
-    );
+    // The Archivist: a statute office the PM appoints (archive D4).
+    expect(office('archivist').toRosterRow()).toEqual({
+      key: 'archivist',
+      displayName: 'Archivist',
+      branch: 'executive',
+      origin: 'statute',
+      appointedBy: 'prime-minister',
+    });
+    // The Clerk of the Courts: the courts' officer, constitutional, seated by the PM until the chambers sit.
+    expect(office('clerk-of-the-courts').getBranch()).toBe('judicial');
+    expect(office('clerk-of-the-courts').getOrigin()).toBe('constituted');
+    expect(office('clerk-of-the-courts').getAppointedBy()).toBe('prime-minister');
+    expect(office('clerk-of-the-courts').getCreatedBy()).toBe('constitution/V.5');
+    // The four elected seats: nobody appoints them.
+    for (const key of ['prime-minister', 'speaker-producer-house', 'speaker-capital-house', 'speaker-consumer-house']) {
+      expect(office(key).getOrigin(), key).toBe('constituted');
+      expect(office(key).getAppointedBy(), key).toBeNull();
+      expect(office(key).isElected(), key).toBe(true);
+    }
+    expect(office('prime-minister').getBranch()).toBe('executive');
+    expect(office('speaker-producer-house').getBranch()).toBe('legislative');
     // No judiciary branch / jury office exists — the judge is the jury pool.
-    expect(keys.some((k) => k.includes('jury') || k.includes('judic'))).toBe(
-      false,
-    );
+    expect(offices.some((o) => o.getKey().includes('jury') || o.getKey().includes('judic'))).toBe(false);
     // The value-object carries no cardinality / mustBeFilled.
-    const pm = Office.byKey('prime-minister')! as unknown as Record<
-      string,
-      unknown
-    >;
+    const pm = office('prime-minister') as unknown as Record<string, unknown>;
     expect('cardinality' in pm).toBe(false);
     expect('mustBeFilled' in pm).toBe(false);
   });
 
-  it('isFounder is true for a matching Google email (case-insensitive)', async () => {
+  it("the deploy credential's account holds the Prime Minister's seat (Google, case-insensitive)", async () => {
     process.env[GOOGLE_ENV] = 'Bobalu@Panterasbox.com';
     installInMemoryStore();
     seedGoogleUser('founder', 'bobalu@panterasbox.com');
     seedGoogleUser('rando', 'someone@example.com');
     await bootRegistry();
 
-    expect(await CompactApi.isFounder(makeAvatar('founder'))).toBe(true);
-    expect(await CompactApi.isFounder(makeAvatar('rando'))).toBe(false);
+    expect(await CompactApi.officeHolderOf('prime-minister')).toEqual({
+      kind: 'seated',
+      officeKey: 'prime-minister',
+      holderPlayerId: 'founder',
+    });
+    expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(true);
+    expect(await CompactApi.holdsOffice(makeAvatar('rando'), 'prime-minister')).toBe(false);
   });
 
-  it('isFounder is true for a matching Twitch handle (case-insensitive login)', async () => {
-    process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
-    installInMemoryStore();
-    // TwitchProfile.login is stored lowercased.
-    seedTwitchUser('founder', 'bobalu_smallberries');
-    await bootRegistry();
-
-    expect(await CompactApi.isFounder(makeAvatar('founder'))).toBe(true);
-  });
-
-  it('isFounder is false when no matching User exists yet', async () => {
-    process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
-    installInMemoryStore();
-    // No users seeded (founder hasn't logged in).
-    await bootRegistry();
-
-    expect(await CompactApi.isFounder(makeAvatar('founder'))).toBe(false);
-  });
-
-  it('the founder is the default holder of every office (pool-of-one)', async () => {
+  it("the deploy credential's account holds the Prime Minister's seat (Twitch, case-insensitive login)", async () => {
     process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
     installInMemoryStore();
     seedTwitchUser('founder', 'bobalu_smallberries');
     await bootRegistry();
+    expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(true);
+  });
 
-    const founder = makeAvatar('founder');
-    for (const office of OFFICE_APPARATUS) {
+  it("with no matching account the Prime Minister's seat is vacant, with no duties", async () => {
+    process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
+    installInMemoryStore();
+    await bootRegistry();
+    expect(await CompactApi.officeHolderOf('prime-minister')).toEqual({
+      kind: 'vacant',
+      officeKey: 'prime-minister',
+      dutiesWith: null,
+    });
+    expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(false);
+  });
+
+  it("no other seat is anyone's by default: executive seats are vacant with duties with the PM, elected ones vacant", async () => {
+    process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
+    installInMemoryStore();
+    seedTwitchUser('founder', 'bobalu_smallberries');
+    await bootRegistry();
+
+    const pm = makeAvatar('founder');
+    for (const office of await CompactApi.offices()) {
+      if (office.getKey() === 'prime-minister') continue;
       const held = await CompactApi.officeHolderOf(office.getKey());
-      expect(held.kind).toBe('founder');
-      // The founder's Compact character holds it — never the handle (D7/D9).
-      if (held.kind === 'founder') expect(held.holderPlayerId).toBe('founder');
+      expect(held, office.getKey()).toEqual({
+        kind: 'vacant',
+        officeKey: office.getKey(),
+        dutiesWith: office.getAppointedBy(),
+      });
+      // A vacant executive seat's duties are the PM's; a vacant Speaker's
+      // are nobody's.
+      expect(await CompactApi.holdsOffice(pm, office.getKey()), office.getKey()).toBe(!office.isElected());
       expect(JSON.stringify(held)).not.toContain('Bobalu_Smallberries');
-      expect(await CompactApi.holdsOffice(founder, office.getKey())).toBe(true);
     }
-  });
-
-  it('officesOf lists the founder full set; a non-founder holds none', async () => {
-    process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
-    installInMemoryStore();
-    seedTwitchUser('founder', 'bobalu_smallberries');
-    await bootRegistry();
-
-    const founderOffices = await CompactApi.officesOf(makeAvatar('founder'));
-    expect(founderOffices.sort()).toEqual(
-      OFFICE_APPARATUS.map((o) => o.getKey()).sort(),
-    );
+    // officesOf lists seats held, never duties.
+    expect(await CompactApi.officesOf(pm)).toEqual(['prime-minister']);
     expect(await CompactApi.officesOf(makeAvatar('nobody'))).toEqual([]);
   });
 
-  it('an explicit handoff overrides the founder default for that seat', async () => {
+  it('a seated holder holds that seat; the PM no longer carries its duties', async () => {
     process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
     installInMemoryStore();
     seedTwitchUser('founder', 'bobalu_smallberries');
     await bootRegistry();
+    seedDoc('office_holders', { officeKey: 'central-bank-governor', holderId: 'alice' });
 
-    seedDoc('office_holders', {
-      officeKey: 'prime-minister',
-      holderId: 'alice',
+    expect(await CompactApi.officeHolderOf('central-bank-governor')).toEqual({
+      kind: 'seated',
+      officeKey: 'central-bank-governor',
+      holderPlayerId: 'alice',
     });
-
-    const held = await CompactApi.officeHolderOf('prime-minister');
-    expect(held.kind).toBe('explicit');
-    if (held.kind === 'explicit') expect(held.holderPlayerId).toBe('alice');
-
-    expect(await CompactApi.holdsOffice(makeAvatar('alice'), 'prime-minister')).toBe(
-      true,
-    );
-    expect(
-      await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister'),
-    ).toBe(false);
-
-    // The founder still holds the other four.
-    const founderOffices = await CompactApi.officesOf(makeAvatar('founder'));
-    expect(founderOffices).not.toContain('prime-minister');
-    expect(founderOffices.length).toBe(OFFICE_APPARATUS.length - 1);
+    expect(await CompactApi.holdsOffice(makeAvatar('alice'), 'central-bank-governor')).toBe(true);
+    expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'central-bank-governor')).toBe(false);
+    expect(await CompactApi.officesOf(makeAvatar('alice'))).toEqual(['central-bank-governor']);
   });
 
-  it('roster lists every office with branch, origin, and current holder', async () => {
+  it("a certified row for the PM's seat comes before the rule", async () => {
     process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
     installInMemoryStore();
     seedTwitchUser('founder', 'bobalu_smallberries');
     await bootRegistry();
-    seedDoc('office_holders', {
-      officeKey: 'prime-minister',
-      holderId: 'alice',
-    });
+    seedDoc('office_holders', { officeKey: 'prime-minister', holderId: 'alice' });
+
+    expect(await CompactApi.holdsOffice(makeAvatar('alice'), 'prime-minister')).toBe(true);
+    expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(false);
+    // Alice now carries the vacant executive seats' duties.
+    expect(await CompactApi.holdsOffice(makeAvatar('alice'), 'minister-of-trade')).toBe(true);
+    expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'minister-of-trade')).toBe(false);
+  });
+
+  it('roster lists every office with branch, origin, holder, or vacant and its duties', async () => {
+    process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
+    installInMemoryStore();
+    seedTwitchUser('founder', 'bobalu_smallberries');
+    await bootRegistry();
+    seedDoc('office_holders', { officeKey: 'archivist', holderId: 'alice' });
 
     const roster = await CompactApi.officeRoster();
-    expect(roster.length).toBe(OFFICE_APPARATUS.length);
+    expect(roster.length).toBe((await CompactApi.offices()).length);
     const pm = roster.find((r) => r.key === 'prime-minister')!;
-    expect(pm.branch).toBe('executive');
-    expect(pm.origin).toBe('constituted');
-    expect(pm.isFounderDefault).toBe(false);
-    expect(pm.holderPlayerId).toBe('alice');
-    const gov = roster.find((r) => r.key === 'central-bank-governor')!;
-    expect(gov.isFounderDefault).toBe(true);
-    // The default seat names the founder's Compact character (D7), and no
-    // roster row carries the credential (D9).
-    expect(gov.holderPlayerId).toBe('founder');
+    expect(pm).toMatchObject({ branch: 'executive', origin: 'constituted', holderPlayerId: 'founder', dutiesWith: null });
+    expect(roster.find((r) => r.key === 'archivist')).toMatchObject({ holderPlayerId: 'alice', dutiesWith: null });
+    expect(roster.find((r) => r.key === 'central-bank-governor')).toMatchObject({
+      holderPlayerId: null,
+      dutiesWith: 'prime-minister',
+    });
+    expect(roster.find((r) => r.key === 'speaker-capital-house')).toMatchObject({
+      holderPlayerId: null,
+      dutiesWith: null,
+    });
     expect(JSON.stringify(roster)).not.toContain('Bobalu_Smallberries');
   });
 
-  it('an explicit handoff persists across a registry reload (nothing to clobber)', async () => {
-    process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
+  it('a seat persists across a registry reload (nothing to clobber)', async () => {
     installInMemoryStore();
-    seedTwitchUser('founder', 'bobalu_smallberries');
     await bootRegistry();
-    seedDoc('office_holders', {
-      officeKey: 'prime-minister',
-      holderId: 'alice',
-    });
-
-    // Reload: re-construct the registry over the same store, re-run
-    // onCreate (which does no DB work).
+    seedDoc('office_holders', { officeKey: 'archivist', holderId: 'alice' });
     CompactApi._resetOfficeRegistryRefForReload();
     StuffApi.clearAll();
     await bootRegistry();
-
-    const held = await CompactApi.officeHolderOf('prime-minister');
-    expect(held.kind).toBe('explicit');
-    if (held.kind === 'explicit') expect(held.holderPlayerId).toBe('alice');
+    const held = await CompactApi.officeHolderOf('archivist');
+    expect(held.kind === 'seated' && held.holderPlayerId).toBe('alice');
   });
 
   it('holderOf reports unknown for a non-apparatus office key', async () => {
@@ -366,29 +369,21 @@ describe('OfficeRegistry', () => {
     expect(held.kind).toBe('unknown');
   });
 
-  it('an OfficeHolder.findByOfficeKey + delete reverts to the founder default', async () => {
-    process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
+  it('deleting the row leaves the seat vacant', async () => {
     installInMemoryStore();
-    seedTwitchUser('founder', 'bobalu_smallberries');
     await bootRegistry();
-    seedDoc('office_holders', {
-      officeKey: 'prime-minister',
-      holderId: 'alice',
-    });
-
-    const row = await OfficeHolder.findByOfficeKey('prime-minister');
-    expect(row).not.toBeNull();
+    seedDoc('office_holders', { officeKey: 'archivist', holderId: 'alice' });
+    const row = await OfficeHolder.findByOfficeKey('archivist');
     await row!.delete();
-
-    const held = await CompactApi.officeHolderOf('prime-minister');
-    expect(held.kind).toBe('founder');
-    expect(
-      await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister'),
-    ).toBe(true);
+    expect(await CompactApi.officeHolderOf('archivist')).toEqual({
+      kind: 'vacant',
+      officeKey: 'archivist',
+      dutiesWith: 'prime-minister',
+    });
   });
 
-  describe('the founder default seats a CHARACTER (front-page-sources D7–D8)', () => {
-    /** The founder's account with two characters, linked by Twitch. */
+  describe("the Prime Minister's seat goes to a CHARACTER (front-page-sources D7–D8)", () => {
+    /** The deploy credential's account with two characters, linked by Twitch. */
     function seedFounderWithTwo(compact?: string): void {
       const tid = seedDoc('twitch_profiles', {
         twitchUserId: 't-founder',
@@ -402,31 +397,33 @@ describe('OfficeRegistry', () => {
       });
     }
 
-    it("the founder's Compact character holds each default seat; their other character does not", async () => {
+    it("the account's Compact character holds the PM's seat; its other character does not", async () => {
       process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
       installInMemoryStore();
       seedFounderWithTwo();
       await bootRegistry();
-      for (const office of OFFICE_APPARATUS) {
-        expect(await CompactApi.holdsOffice(makeAvatar('founder'), office.getKey())).toBe(true);
-        expect(await CompactApi.holdsOffice(makeAvatar('founder-alt'), office.getKey())).toBe(false);
-      }
+      expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(true);
+      expect(await CompactApi.holdsOffice(makeAvatar('founder-alt'), 'prime-minister')).toBe(false);
+      expect(await CompactApi.holdsOffice(makeAvatar('founder-alt'), 'minister-of-trade')).toBe(false);
       expect(await CompactApi.officesOf(makeAvatar('founder-alt'))).toEqual([]);
     });
 
-    it('a designation change moves every default seat, with no write to the seats', async () => {
+    it('a designation change moves the seat, with no write to the seats', async () => {
       process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
       installInMemoryStore();
       seedFounderWithTwo('founder-alt');
       await bootRegistry();
-      const held = await CompactApi.officeHolderOf('prime-minister');
-      expect(held).toEqual({ kind: 'founder', officeKey: 'prime-minister', holderPlayerId: 'founder-alt' });
+      expect(await CompactApi.officeHolderOf('prime-minister')).toEqual({
+        kind: 'seated',
+        officeKey: 'prime-minister',
+        holderPlayerId: 'founder-alt',
+      });
       expect(await CompactApi.holdsOffice(makeAvatar('founder-alt'), 'prime-minister')).toBe(true);
       expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(false);
       expect(col('office_holders')).toEqual([]);
     });
 
-    it("the founder's account is looked up once; its designation is still read on every check", async () => {
+    it("the account is looked up once; its designation is still read on every check", async () => {
       process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
       installInMemoryStore();
       seedFounderWithTwo();
@@ -437,12 +434,10 @@ describe('OfficeRegistry', () => {
         expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(true);
       }
       expect(profiles).toHaveBeenCalledTimes(1);
-      // A designation written to the row moves the seat at the next check.
       const row = col('users').find((d) => Array.isArray(d.playerIds) && (d.playerIds as string[]).includes('founder'))!;
       row.compactPlayerId = 'founder-alt';
       expect(await CompactApi.holdsOffice(makeAvatar('founder-alt'), 'prime-minister')).toBe(true);
       expect(profiles).toHaveBeenCalledTimes(1);
-      // With a body of the account loaded, its live account answers: no read at all.
       const live = Object.assign(new User(), { _id: row._id, playerIds: ['founder', 'founder-alt'], compactPlayerId: 'founder' });
       const body = makeAvatar('founder');
       body.setUser(live);
@@ -453,7 +448,7 @@ describe('OfficeRegistry', () => {
       expect(profiles).toHaveBeenCalledTimes(1);
     });
 
-    it('a lookup that finds no founder is not remembered: a later sign-in seats them', async () => {
+    it('a lookup that finds nobody is not remembered: a later sign-in seats the PM', async () => {
       process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
       installInMemoryStore();
       await bootRegistry();
@@ -462,27 +457,7 @@ describe('OfficeRegistry', () => {
       expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(true);
     });
 
-    it('founding authority stays the account’s: isFounder is true for both characters', async () => {
-      process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
-      installInMemoryStore();
-      seedFounderWithTwo('founder-alt');
-      await bootRegistry();
-      expect(await CompactApi.isFounder(makeAvatar('founder'))).toBe(true);
-      expect(await CompactApi.isFounder(makeAvatar('founder-alt'))).toBe(true);
-    });
-
-    it('a default seat whose founder has never signed in names nobody', async () => {
-      process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
-      installInMemoryStore();
-      await bootRegistry();
-      expect(await CompactApi.officeHolderOf('prime-minister')).toEqual({
-        kind: 'founder',
-        officeKey: 'prime-minister',
-        holderPlayerId: null,
-      });
-    });
-
-    it('publicFaceOf answers the name only; publicFaceOfOffice carries the seat, Acting on the default', async () => {
+    it('publicFaceOf answers the name only; publicFaceOfOffice carries the seat and never "acting"', async () => {
       process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
       installInMemoryStore();
       seedFounderWithTwo();
@@ -490,22 +465,18 @@ describe('OfficeRegistry', () => {
       vi.spyOn(PlayerApi, 'storedNameOf').mockImplementation(async (id: string) =>
         id === 'founder' ? 'Odile Marsh' : id === 'alice' ? 'Alice Fenn' : 'Alt Body',
       );
-      // The account's face is its Compact character's name — no seat.
       expect(await CompactApi.publicFaceOf('founder-alt')).toEqual({ name: 'Odile Marsh' });
-      expect(await CompactApi.publicFaceOfOffice('prime-minister')).toMatchObject({
-        name: 'Odile Marsh',
-        seat: 'Prime Minister',
-        acting: true,
-      });
+      const face = await CompactApi.publicFaceOfOffice('prime-minister');
+      expect(face).toMatchObject({ name: 'Odile Marsh', seat: 'Prime Minister' });
+      expect(face).not.toHaveProperty('acting');
       seedDoc('users', { playerIds: ['alice'] });
       seedDoc('office_holders', { officeKey: 'prime-minister', holderId: 'alice' });
-      expect(await CompactApi.publicFaceOf('alice')).toEqual({ name: 'Alice Fenn' });
       expect(await CompactApi.publicFaceOfOffice('prime-minister')).toMatchObject({
         name: 'Alice Fenn',
         seat: 'Prime Minister',
-        acting: false,
       });
-      // An account with no character has no face.
+      // A vacant seat has no face.
+      expect(await CompactApi.publicFaceOfOffice('archivist')).toBeNull();
       expect(await CompactApi.publicFaceOf('nobody')).toBeNull();
     });
   });

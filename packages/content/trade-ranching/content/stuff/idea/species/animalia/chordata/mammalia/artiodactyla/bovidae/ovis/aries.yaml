@@ -19,7 +19,7 @@ data:
   sleepNeed: 4
   sleepBout: 0.5
   cover: [straw]
-  smells: [{ aroma: /base-library/aromas/animal/sheep, strength: 20 }]
+  smells: [{ aroma: /base-library/aromas/living/animal/sheep, strength: 20 }]
   binomial: Ovis aries
   commonNames: ["sheep", "hogget"]
   # ⭐ What each form is called (organism-biology D8): a word under one sex

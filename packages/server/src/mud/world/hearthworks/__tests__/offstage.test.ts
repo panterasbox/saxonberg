@@ -17,12 +17,12 @@ import YAML from 'yaml';
 
 const VENUE = fileURLToPath(
   new URL(
-    '../../../../../../content/hearthworks/content/world/terminus/hearthworks/',
+    '../../../../../../content/hearthworks/content/world/terminus/city/hearthworks/',
     import.meta.url,
   ),
 );
-const SMITHY = '/world/terminus/hearthworks/place/smithy';
-const COOKHOUSE = '/world/terminus/hearthworks/place/cookhouse';
+const SMITHY = '/world/terminus/city/hearthworks/place/smithy';
+const COOKHOUSE = '/world/terminus/city/hearthworks/place/cookhouse';
 
 interface Spec {
   brain: string;

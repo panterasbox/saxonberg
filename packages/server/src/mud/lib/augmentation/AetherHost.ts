@@ -26,6 +26,17 @@
  * the ONE app store (stream arrival D21: the apps packs PUBLISHED with an
  * `app-listing` document, `TemplateApi.appStore()`), read by the line.
  *
+ * ⭐ **What an app keeps rides this host's record** (broadcast D45–D46):
+ * an app that keeps something declares persistent `runtimeState` fields,
+ * as any Stuff does, and `captureSlice` nests them under `apps`, keyed by
+ * the app's row path, beside `installedApps`. The field pass re-clones the
+ * installed apps first; `hydrateSlice` then gives each its fields back, and
+ * once the whole record is back the host raises `notifyAppsRestored` so an
+ * app re-arms what ran on them (D60). So
+ * an app's state lives only while it is installed: uninstalling destructs
+ * the instance and a reinstall starts empty. The fork slice (`Line`)
+ * carries the installed list only, never what an app keeps.
+ *
  * Finding an app is not a bespoke method: it rides the MQL `reachable`
  * seed (self + own hosted apps). Identity-bound reads scan
  * `getHostedApps()` directly. Composed by `Avatar` only: a person's apps
@@ -34,6 +45,12 @@
 
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
+import type {
+  AppsSlice,
+  CaptureContext,
+  HydrateContext,
+  MixinSlice,
+} from '../persistence/PersistenceSlice';
 import { CommandApi } from '../../api/command';
 import { StuffApi } from '../../api/stuff';
 import { Final, Unshadowable } from '../security/decorators';
@@ -56,6 +73,12 @@ export interface AetherHost {
    * whether it was hosted. Sealed.
    */
   unhostApp(app: Stuff & AetherHosted): boolean;
+  /**
+   * ⭐ The first hosted app the predicate admits, or null (broadcast D61) —
+   * the one walk for "find Rodney on this person": pass a compiler-checked
+   * narrowing (`(a) => MixinApi.isBroadcastHost(a)`), never a probe.
+   */
+  getHostedApp<T>(is: (app: Stuff & AetherHosted) => app is Stuff & AetherHosted & T): (Stuff & AetherHosted & T) | null;
   /** Is `app` in this host's hosted set? */
   hostsApp(app: Stuff): boolean;
   /**
@@ -85,6 +108,22 @@ export interface AetherHost {
   uninstallApp(key: string): boolean;
   /** Is the app keyed `key` installed? (Reads the record.) */
   hasApp(key: string): boolean;
+
+  /**
+   * ⭐ The line's lifecycle notices (broadcast D60): the person's code
+   * raises these and names no app; each hosted app hears them on its own
+   * hooks (`AetherHosted.onRestored` / `onPersonActed` / `onClientFact`).
+   *
+   * The host's record is back — fields, contents and placement — so each
+   * app re-arms what ran on what it kept. Raised from the host's own
+   * `onRestored`, never from `hydrateSlice`: an app that re-arms may save
+   * its host, and a save mid-restore would write a half-restored record.
+   */
+  notifyAppsRestored(): void;
+  /** The person ran `verb` (the verb only; never a forced command). */
+  notifyAppsActed(verb: string): void;
+  /** One of the person's client facts moved. */
+  notifyAppsClientFact(key: string): void;
 }
 
 /** An app's key is the last segment of its row path (`…/app/messages`). */
@@ -109,12 +148,63 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     private _hostedApps: (Stuff & AetherHosted)[] = [];
 
+    /**
+     * ⭐ The installed list, and what each installed app keeps (broadcast
+     * D46). Owning a `captureSlice` means owning this layer's own `fields`
+     * too, so `installedApps` is written here; an app with no `runtimeState`
+     * field writes no entry.
+     */
+    static captureSlice(host: Stuff, ctx: CaptureContext): AppsSlice {
+      const me = host as Stuff & AetherHost;
+      const out: AppsSlice = { fields: { installedApps: [...me.getInstalledApps()] } };
+      const apps: Record<string, Record<string, unknown>> = {};
+      for (const app of me.getHostedApps()) {
+        const at = app.getTemplatePath();
+        if (!at) continue;
+        const fields = ctx.runtimeFields(app);
+        if (Object.keys(fields).length > 0) apps[at] = fields;
+      }
+      if (Object.keys(apps).length > 0) out.apps = apps;
+      return out;
+    }
+
+    /**
+     * Give each re-cloned app back what it kept. Runs after the field pass,
+     * whose `setInstalledApps` has already stood the apps up; an entry whose
+     * app is no longer installed is skipped and said (P3).
+     */
+    static async hydrateSlice(
+      host: Stuff,
+      slice: MixinSlice,
+      ctx: HydrateContext,
+    ): Promise<void> {
+      const apps = (slice as AppsSlice).apps;
+      if (!apps) return;
+      const me = host as Stuff & AetherHost;
+      for (const [path, fields] of Object.entries(apps)) {
+        const app = me.getHostedApps().find((a) => a.getTemplatePath() === path);
+        if (!app) {
+          console.warn(
+            `AetherHost: skipped the kept state of ${path} restoring ` +
+              `${host.getTemplatePath() ?? host.stuffId} — it is not installed.`,
+          );
+          continue;
+        }
+        await ctx.applyFields(app, fields);
+      }
+    }
+
 
     /** Persisted: the app row paths installed on this host. */
     installedApps: string[] = [];
 
     getHostedApps(): readonly (Stuff & AetherHosted)[] {
       return this._hostedApps;
+    }
+
+    getHostedApp<T>(is: (app: Stuff & AetherHosted) => app is Stuff & AetherHosted & T): (Stuff & AetherHosted & T) | null {
+      for (const app of this._hostedApps) if (is(app)) return app;
+      return null;
     }
 
     hostsApp(app: Stuff): boolean {
@@ -194,6 +284,18 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     hasApp(key: string): boolean {
       return this.installedApps.some((p) => appKeyOf(p) === key);
+    }
+
+    notifyAppsRestored(): void {
+      for (const app of [...this._hostedApps]) app.onRestored();
+    }
+
+    notifyAppsActed(verb: string): void {
+      for (const app of [...this._hostedApps]) app.onPersonActed(verb);
+    }
+
+    notifyAppsClientFact(key: string): void {
+      for (const app of [...this._hostedApps]) app.onClientFact(key);
     }
 
     /** ⭐ `device:~apps` — the apps running on it (naming overhaul D-B5); anyone may ask. */

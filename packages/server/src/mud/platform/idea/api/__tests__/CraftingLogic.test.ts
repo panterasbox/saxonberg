@@ -27,7 +27,7 @@ import Material from '../../../../lib/material/Material';
 import GradedReceptacle from '../../../thing/GradedReceptacle';
 import Tool from '../../../thing/Tool';
 import CraftVessel from '../../../thing/CraftVessel';
-import RecipeCatalogue from '../../RecipeCatalogue';
+import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { ContainerMixin } from '../../../../lib/spatial/Container';
 import { ContainableMixin } from '../../../../lib/spatial/Containable';
@@ -76,7 +76,7 @@ const GIN = '/stuff/idea/material/spirit/gin';
 const VERMOUTH = '/stuff/idea/material/spirit/vermouth';
 const RUM = '/stuff/idea/material/spirit/rum';
 const MARTINI_MAT = '/stuff/idea/material/cocktail/martini';
-const GLASS = '/trade/hospitality/thing/coupe';
+const GLASS = '/trade/hospitality/thing/serving-vessel/coupe';
 const DAVE = '/world/lounge/dave-test';
 
 let store: Record<string, Record<string, unknown>[]>;
@@ -191,7 +191,7 @@ beforeEach(async () => {
   });
   const catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    '/platform/idea/RecipeCatalogue',
+    '/platform/idea/catalogue/RecipeCatalogue',
   );
   await catalogue.warm();
 

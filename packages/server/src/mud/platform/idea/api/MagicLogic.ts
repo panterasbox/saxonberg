@@ -108,7 +108,7 @@ import { IDENTIFICATION } from '../../../lib/belief/BeliefStore';
 import { Appearance } from '../../../lib/identification/Appearance';
 import { Suppressions, type MagicSuppression } from '../../../lib/magic/Suppression';
 import type { SpellDescriptor } from '../magic/Spell';
-import type SpellCatalogue from '../SpellCatalogue';
+import type SpellCatalogue from '../catalogue/SpellCatalogue';
 import type Material from '../../../lib/material/Material';
 import UnboundedReceptacle from '../../thing/UnboundedReceptacle';
 import type { FacultyView } from '../../../lib/magic/Caster';
@@ -437,7 +437,7 @@ function catalogue(): SpellCatalogue {
 
 /** Load the spell dictionary (resolved at once when it is resident). */
 
-const SPELL_DICTIONARY = '/platform/idea/SpellCatalogue';
+const SPELL_DICTIONARY = '/platform/idea/catalogue/SpellCatalogue';
 
 async function prepareCastImpl(
   caster: Stuff,

@@ -8,7 +8,7 @@ inputSlots:
   - { slot: bedstead, category: wood, minGrade: poor, kind: item, count: 1 }
   - { slot: mattress, category: textile, minGrade: poor, kind: item, count: 1 }
 toolCapabilities: []
-outputTemplate: /stuff/thing/fixture/bed
+outputTemplate: /stuff/thing/fixture/furniture/bed
 outputMaterial: ''
 outputApplication: tangible
 difficulty: standard

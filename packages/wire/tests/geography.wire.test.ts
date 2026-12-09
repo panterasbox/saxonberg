@@ -65,22 +65,22 @@ declareFile({
   ],
 });
 
-const MARKET = '/world/terminus/market/square';
-const HINKLEY = '/world/terminus/hinkley-hills/place/arrival';
-const HINKLEY_LANE = '/world/terminus/hinkley-hills/place/lane';
-const LANDING = '/world/terminus/gannet-rock/landing';
-const GALLERY = '/world/terminus/gannet-rock/gallery';
-const LADDER_LOW = '/world/terminus/gannet-rock/ladder-low';
-const HALL = '/world/terminus/terminal/place/hall';
-const AVENUE = '/world/terminus/university-avenue/place/crossing';
-const BANK = '/world/terminus/wharfside/bank';
-const QUAY = '/world/terminus/harbor/fish-quay';
-const STRAND = '/world/terminus/estuary/strand';
-const BROW = '/world/terminus/estuary/headland/brow';
-const MILL = '/world/terminus/wharfside/mill/place/floor';
+const MARKET = '/world/terminus/city/market/square';
+const HINKLEY = '/world/terminus/hills/hinkley-hills/place/arrival';
+const HINKLEY_LANE = '/world/terminus/hills/hinkley-hills/place/lane';
+const LANDING = '/world/terminus/coast/gannet-rock/landing';
+const GALLERY = '/world/terminus/coast/gannet-rock/gallery';
+const LADDER_LOW = '/world/terminus/coast/gannet-rock/ladder-low';
+const HALL = '/world/terminus/city/terminal/place/hall';
+const AVENUE = '/world/terminus/city/university-avenue/place/crossing';
+const BANK = '/world/terminus/city/wharfside/bank';
+const QUAY = '/world/terminus/city/harbor/fish-quay';
+const STRAND = '/world/terminus/coast/estuary/strand';
+const BROW = '/world/terminus/coast/estuary/headland/brow';
+const MILL = '/world/terminus/city/wharfside/mill/place/floor';
 const MOOR = '/world/moor/stormy-heath';
-const HESPER = '/world/terminus/hesper/structure';
-const HESPER_DECK = '/world/terminus/hesper/deck';
+const HESPER = '/world/terminus/ships/hesper/structure';
+const HESPER_DECK = '/world/terminus/ships/hesper/deck';
 const BAR = '/stuff/idea/WaterExpanse/greywater/bar';
 const ROCK_NODE = '/stuff/idea/WaterExpanse/greywater/gannet-rock';
 const COMPASS = '/stuff/thing/instrument/hand-compass';

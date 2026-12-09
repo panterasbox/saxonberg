@@ -24,23 +24,87 @@ import type { MessageFrame } from '@saxonberg/types';
 import type { StreamerTarget, ParsedTarget } from '../lib/streaming/StreamerTarget';
 import type { RelayChannelRef } from '../platform/idea/StreamRelay';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import { Mixins } from '../lib/mixin';
+import { MixinApi } from './mixin';
+import type { BroadcastLog, BroadcastLogData } from '../lib/livestream/BroadcastLog';
+import type { AlertDraft, AlertPreset } from '../lib/livestream/AlertPreset';
 import type { StandbyReason, StandbyReading } from '../lib/livestream/StandbyReason';
-import type { StreamPanelRow, ProgramListing, FrontShow, FrontEvent } from '@saxonberg/types';
+import type { StreamPanelRow, ProgramListing, FrontShow, FrontEvent, ArrivalDoor, StreamCrawlLine, StreamMetrics } from '@saxonberg/types';
 import type {
   BroadcastChannels,
   BroadcastHost,
   BroadcastService,
   BroadcastTokenScope,
+  TickerLine,
 } from '../lib/livestream/Broadcast';
-import ProgramCatalogue from '../platform/idea/ProgramCatalogue';
+import ProgramCatalogue from '../platform/idea/catalogue/ProgramCatalogue';
 import type { Program } from '../lib/livestream/Program';
 import type { Agenda, CalendarChange } from '../lib/calendar/Agenda';
 
 const LOGIC_PATH = '/platform/idea/api/stream';
-const PROGRAM_CATALOGUE = '/platform/idea/ProgramCatalogue';
+const PROGRAM_CATALOGUE = '/platform/idea/catalogue/ProgramCatalogue';
 const LOGIC_CLASS_FILE = fileURLToPath(
   new URL('../platform/idea/api/StreamLogic', import.meta.url),
 );
+
+/**
+ * The player whose line runs the calling app — the streamer a Rodney acts
+ * for (broadcast D50: the stream is the app's, so the gates key on its
+ * HOST's player, never the app's own, which has none).
+ */
+function streamerOf(caller: unknown): string | null {
+  const app = caller as Stuff;
+  return MixinApi.isAetherHosted(app) ? (app.getHost()?.getPlayerId() ?? null) : null;
+}
+
+/**
+ * ⭐ Who files a broadcast log: the streamer's OWN Rodney, through its
+ * record mixin, for its own person's player id (broadcast D1) — nobody
+ * files another's.
+ */
+const FromTheRecorderItself = SecurityPolicies.FromMixin(Mixins.BroadcastRecord, {
+  where: (caller, _target, _method, args) => streamerOf(caller) === args[0],
+});
+
+/** A Rodney playing its OWN person's alert, or revoking their token — its own act (broadcast D9, G3). */
+const FromTheBroadcasterItself = SecurityPolicies.FromMixin(Mixins.Broadcast, {
+  where: (caller, _target, _method, args) => streamerOf(caller) === args[0],
+});
+
+/** Only `tip` tells the stream a tip was given — an alert is never forged. */
+const FromTheTipVerb = SecurityPolicies.FromModule('/platform/idea/cmd/employment/TipController');
+
+/**
+ * The relay readers' intake (broadcast D61): a platform event arrives under
+ * the root its backend reader plants, naming itself as the acting system —
+ * never from world code, which can neither plant a root nor name a system.
+ */
+const FromTheRelayReaders = SecurityPolicies.SystemRootOf('twitch-relay', 'kick-relay', 'youtube-relay');
+
+/**
+ * Who reads a broadcast log (broadcast D1, D61): the streamer's own Rodney
+ * (its record mixin, for its own person), and the control token's REST
+ * route at the network boundary (`GET /api/stream/log`) — never anyone else.
+ */
+const FromTheLogReaders = SecurityPolicies.AnyOf(FromTheRecorderItself, SecurityPolicies.NetworkBoundary);
+
+/**
+ * A body telling of its OWN first arrival (broadcast D7, D61): the caller
+ * is an `Avatar` and the note names its own player — nobody files, welcomes
+ * or counts an arrival for somebody else.
+ */
+const FromTheArrivingBody = SecurityPolicies.AllOf(
+  SecurityPolicies.FromModule('/lib/character/Avatar', { includeSubclasses: true }),
+  SecurityPolicies.Custom(
+    (caller, _target, _method, args) => (caller as Stuff).getPlayerId() === (args?.[0] as ArrivalNote | undefined)?.playerId,
+    'TheArrivalIsItsOwn',
+  ),
+);
+
+/** `rodney ticker` lists the crawl — its controller only (broadcast D61). */
+const FromTheTickerVerb = SecurityPolicies.FromModule('/platform/idea/cmd/stream/rodney/RodneyTickerController');
 
 /** Resolve the HMR-able StreamLogic singleton (sync). */
 function logic(): StreamLogic {
@@ -129,6 +193,29 @@ export interface NormalizedInbound {
 }
 
 /**
+ * What a platform support event was (broadcast D10): an alert kind, or a
+ * follow — which never interrupts (a crawl line and a count, no alert).
+ */
+export type SupportKind = 'sub' | 'gift' | 'bits' | 'raid' | 'member' | 'superchat' | 'follow';
+
+/**
+ * ⭐ A platform support event normalized by a backend reader (broadcast
+ * D10): a sub, a gift, bits, a raid, a membership, a Super Chat or a
+ * follow, on the channel `channelKey` (the transport key the chat read
+ * uses — a broadcaster id, a liveChatId), by the supporter's platform id
+ * and display name. `count` is the gifts given or a raid's viewers;
+ * `months` a resub's. Build 0b widens this with amounts.
+ */
+export interface NormalizedSupport {
+  channelKey: string;
+  kind: SupportKind;
+  supporterId: string;
+  supporterDisplay: string;
+  count?: number;
+  months?: number;
+}
+
+/**
  * ⭐ A platform's own removal of relayed lines (moderation-go-live D10):
  * one line by its id (a Twitch *message delete*), or every line one
  * chatter said in the channel (a Twitch *clear user messages* — a ban or
@@ -153,6 +240,7 @@ export type ProgramReason =
   | 'not-your-channel'
   | 'program-in-use'
   | 'program-on-air'
+  | 'app-not-installed'
   | 'no-program'
   | 'bad-time'
   | 'bad-time-zone'
@@ -180,6 +268,47 @@ export type ProgramGate = 'ok' | 'no-program' | 'not-your-program';
 export type ProgramAnswer =
   | { ok: true; program: Program }
   | { ok: false; reason: ProgramReason; facts: Readonly<Record<string, string>> };
+
+/**
+ * A character's first arrival as the session saw it (broadcast D7): who,
+ * on which account, and the stream's door when the connection came in by
+ * one. The account's provider identities decide whether it is the first.
+ */
+export interface ArrivalNote {
+  playerId: string;
+  userId: string | null;
+  /** The character's name — never the person's (broadcast-ready D7). */
+  name: string;
+  door: ArrivalDoor | null;
+}
+
+/** `rodney ticker`'s listing (broadcast D6): what a pass would carry, and the streamer's own lines. */
+export interface TickerListing {
+  /** The no-repeat window, in whole minutes. */
+  windowMinutes: number;
+  /** The gathered and waiting lines, in pass order, the door last. */
+  lines: StreamCrawlLine[];
+  /** The streamer's own and preset lines, in the order set. */
+  own: TickerLine[];
+}
+
+/** A tip just given (broadcast — the tip ruling): who received it, and who gave it. */
+export interface TipNote {
+  recipientPlayerId: string;
+  /**
+   * The tipping CHARACTER's presented name, as the room saw it (owner,
+   * 2026-12-06: an alt is never linked to its account on stream).
+   */
+  tipperName: string;
+}
+
+/** One installed ticker preset (`/platform/ticker-presets/<name>`). */
+export interface TickerPresetRow {
+  name: string;
+  words: string;
+  /** Where it stands in the list a refusal names. */
+  order: number;
+}
 
 export class StreamApi {
   /**
@@ -362,6 +491,23 @@ export class StreamApi {
   }
 
   /**
+   * ⭐ A platform support event — a backend reader's down-call beside
+   * {@link dispatchInbound} (broadcast D10). Every resident host on air
+   * whose own channel it is hears it: an alert naming the supporter's
+   * Compact character when their platform account is linked, else their
+   * platform name (asked of the host's relay filter first) and the door;
+   * a follow is a crawl line instead. This broadcast's tally counts subs
+   * and follows. A channel nobody is broadcasting on is nobody's news.
+   */
+  @CallSecurity(FromTheRelayReaders)
+  static dispatchSupport(
+    service: 'twitch' | 'youtube' | 'kick',
+    n: NormalizedSupport,
+  ): Promise<void> {
+    return logic().dispatchSupport(service, n);
+  }
+
+  /**
    * ⭐ A platform removed relayed lines (moderation-go-live D10) — a
    * backend reader's down-call, beside {@link dispatchInbound}: one line by
    * its platform id, or every line one chatter said in the channel. Each is
@@ -472,6 +618,17 @@ export class StreamApi {
   }
 
   /**
+   * Revoke `playerId`'s stream token by its hash (broadcast G3): an
+   * uninstalled Rodney forgets its tokens, so the OBS URL and the Stream
+   * Deck stop working until `rodney token` again. A hash naming another
+   * player is left alone. Only that player's own Rodney revokes.
+   */
+  @CallSecurity(FromTheBroadcasterItself)
+  static revokeToken(playerId: string, hash: string): Promise<void> {
+    return logic().revokeToken(playerId, hash);
+  }
+
+  /**
    * The player and scope a raw stream token names, or null — the WS
    * upgrade's lookup (a hash and a path read).
    */
@@ -479,6 +636,113 @@ export class StreamApi {
     raw: string,
   ): Promise<{ playerId: string; scope: BroadcastTokenScope } | null> {
     return logic().resolveToken(raw);
+  }
+
+  /**
+   * File `playerId`'s broadcast log (broadcast D1) at
+   * `/home/<playerId>/broadcast-log` — the current broadcast's,
+   * replacing the last. Only the streamer's own Rodney files it.
+   */
+  @CallSecurity(FromTheRecorderItself)
+  static fileBroadcastLog(playerId: string, data: BroadcastLogData): Promise<void> {
+    return logic().fileBroadcastLog(playerId, data);
+  }
+
+  /**
+   * `playerId`'s broadcast log by exact path — the current broadcast's,
+   * else the last one's once closed; null when they never broadcast.
+   * `rodney log` and `GET /api/stream/log` read it.
+   */
+  @CallSecurity(FromTheLogReaders)
+  static broadcastLog(playerId: string): Promise<BroadcastLog | null> {
+    return logic().broadcastLog(playerId);
+  }
+
+  /**
+   * ⭐ A character arrived for the first time (broadcast D7) — `Avatar`'s
+   * one call. Files the account's first-ever arrival (one `stream-arrival`
+   * per provider identity) and only then welcomes them on every on-air
+   * host's crawl and counts them on that broadcast's tally. A re-told
+   * arrival (a second character, a return after a wipe or a restore) and a
+   * guest do nothing.
+   */
+  @CallSecurity(FromTheArrivingBody)
+  static noteArrival(a: ArrivalNote): Promise<void> {
+    return logic().noteArrival(a);
+  }
+
+  /**
+   * ⭐ The goal metrics for `playerId`'s overlay (broadcast D8): new
+   * characters whose first-ever arrival came in by the stream's door, this
+   * calendar month in the zone of the host's program calendar (UTC when it
+   * has none) — a count over a key range, never a stored counter. Empty
+   * (every metric absent, so its panel does not show) while the host is not
+   * resident.
+   */
+  static goalMetrics(playerId: string): Promise<StreamMetrics> {
+    return logic().goalMetrics(playerId);
+  }
+
+  /**
+   * The next pass of `playerId`'s crawl (broadcast D6) — the overlay's
+   * `crawl-next`: the sources gathered now, chosen and aged by their body.
+   */
+  @CallSecurity(SecurityPolicies.NetworkBoundary)
+  static nextCrawlPass(playerId: string): Promise<StreamCrawlLine[]> {
+    return logic().nextCrawlPass(playerId);
+  }
+
+  /** What `playerId`'s crawl would carry now, unaged, and their own lines — `rodney ticker`. */
+  @CallSecurity(FromTheTickerVerb)
+  static tickerListing(playerId: string): Promise<TickerListing> {
+    return logic().tickerListing(playerId);
+  }
+
+  /** One ticker preset by its name (an exact path), or null — `rodney ticker --preset <name>`. */
+  static tickerPreset(name: string): Promise<TickerPresetRow | null> {
+    return logic().tickerPreset(name);
+  }
+
+  /** Every installed ticker preset, in its list order — the unknown-preset refusal lists them. */
+  static tickerPresets(): Promise<TickerPresetRow[]> {
+    return logic().tickerPresets();
+  }
+
+  /**
+   * One alert preset by its kind (an exact path,
+   * `/platform/alert-presets/<kind>`), or null when none is installed. A
+   * malformed row throws naming the kind.
+   */
+  static alertPreset(kind: string): Promise<AlertPreset | null> {
+    return logic().alertPreset(kind);
+  }
+
+  /** Every installed alert preset, in the kinds' order — the unknown-kind refusal lists them. */
+  static alertPresets(): Promise<AlertPreset[]> {
+    return logic().alertPresets();
+  }
+
+  /**
+   * ⭐ An alert left `playerId`'s queue (broadcast D9, D14): its words are
+   * rendered now from its preset (`count` is the burst's), and it is sent
+   * to that streamer's overlay alone (`Events.StreamAlert`). Only the
+   * streamer's own Rodney plays its alerts.
+   */
+  @CallSecurity(FromTheBroadcasterItself)
+  static playAlert(playerId: string, draft: AlertDraft, count: number): Promise<void> {
+    return logic().playAlert(playerId, draft, count);
+  }
+
+  /**
+   * ⭐ A tip was given (the requirements' tip ruling): when the recipient
+   * is a resident host on air, the `tip` alert plays on their overlay,
+   * naming the character who tipped (never the account's Compact character
+   * — D62); to anyone else, nothing. Called
+   * by `tip` after either route succeeds; the tip itself is untouched.
+   */
+  @CallSecurity(FromTheTipVerb)
+  static noteTip(t: TipNote): Promise<void> {
+    return logic().noteTip(t);
   }
 }
 

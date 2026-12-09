@@ -74,7 +74,7 @@ deleted; narrowing is `MixinApi.isActive(x, FAST_TRAVEL_MIXIN)`.
 
 ⚠ **Reseed hazard.** `fasttravel.tpaBusinessPath` is a `settings`-kind
 row and that kind is **merge-missing** — an existing world keeps
-pointing at the retired `/world/terminus/terminal/idea/tpa` until an
+pointing at the retired `/world/terminus/city/terminal/idea/tpa` until an
 operator edits the key by hand:
 
 ```

@@ -424,8 +424,8 @@ export class AccessApi {
    */
   @CallSecurity(
     SecurityPolicies.AnyOf(
-      SecurityPolicies.FromModule('/platform/idea/cmd/author/WizardGrantController'),
-      SecurityPolicies.FromModule('/platform/idea/cmd/author/WizardRevokeController')
+      SecurityPolicies.FromModule('/platform/idea/cmd/author/wizard/WizardGrantController'),
+      SecurityPolicies.FromModule('/platform/idea/cmd/author/wizard/WizardRevokeController')
     )
   )
   public static async setWizardMembership(

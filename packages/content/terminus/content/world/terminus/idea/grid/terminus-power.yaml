@@ -21,7 +21,7 @@ data:
   # domestic, the street lights, industrial), then the infirmary last —
   # named, so it leaves its class. Last, never immune: at zero supply it
   # goes dark with everything else.
-  order: [/world/terminus/infirmary]
+  order: [/world/terminus/city/infirmary]
   banksAt: goodkin
   # ⭐ Where its house is kept: the up-country intertie, where the city's
   # import is metered — so whoever holds the city's committee keeps the
@@ -31,4 +31,4 @@ data:
   # already operates, and one place keeping two of the city's houses would
   # make every `house` there ask which.
   operatingLocations:
-    - /world/terminus/goods-yards/thing/intertie
+    - /world/terminus/city/goods-yards/thing/intertie

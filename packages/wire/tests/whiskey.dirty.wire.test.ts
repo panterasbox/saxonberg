@@ -88,10 +88,10 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const FLOOR = '/world/terminus/goods-yards/crowsfoot/place/floor';
-const CASH_AND_CARRY = '/world/terminus/counting-houses/cash-and-carry';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const STORE = '/world/terminus/general-store/shop-floor';
+const FLOOR = '/world/terminus/city/goods-yards/crowsfoot/place/floor';
+const CASH_AND_CARRY = '/world/terminus/city/counting-houses/cash-and-carry';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const STORE = '/world/terminus/city/general-store/shop-floor';
 
 let k: Session;
 let handle = '';

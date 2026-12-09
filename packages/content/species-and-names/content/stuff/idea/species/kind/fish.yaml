@@ -10,7 +10,7 @@ data:
   sleepBout: 0.5
   sleepsStanding: true
   _bodyPlanPath: /stuff/idea/species/BodyPlan/fish
-  _defaultMaterialPath: /stuff/idea/material/food/fish-flesh
+  _defaultMaterialPath: /stuff/idea/material/food/meat/fish-flesh
   thermalStrategy: ectotherm
   olfactoryProfile: {"acuity": "dull"}
   circadianBand: "crepuscular"

@@ -9,7 +9,7 @@
 abstract: true
 class: /platform/idea/material/Spirit
 data:
-  burning: [{ aroma: /base-library/aromas/smoke, strength: 3 }]
+  burning: [{ aroma: /base-library/aromas/works/smoke, strength: 3 }]
   density: 948
   heatOfCombustion: 24
   # One serving, kg: a 60 ml measure at 948 kg/m³ — and its dose is the grams

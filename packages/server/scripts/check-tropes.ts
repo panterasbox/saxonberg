@@ -18,8 +18,8 @@ import { existsSync, readFileSync, readdirSync } from 'fs';
 import { join, relative } from 'path';
 import YAML from 'yaml';
 import { CONTENT, MUD, walkYamlFiles } from './pack-roots';
-import TropeCatalogue from '../src/mud/platform/idea/TropeCatalogue';
-import BeatCatalogue from '../src/mud/platform/idea/BeatCatalogue';
+import TropeCatalogue from '../src/mud/platform/idea/catalogue/TropeCatalogue';
+import BeatCatalogue from '../src/mud/platform/idea/catalogue/BeatCatalogue';
 import { DETECTED_BEATS } from '../src/mud/lib/narrative/Beat';
 
 const REPO_ROOT = join(MUD, '../../../..');

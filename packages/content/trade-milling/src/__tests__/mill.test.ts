@@ -51,7 +51,7 @@ import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { SchedulerApi } from '@saxonberg/server/mud/api/scheduler';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { EventApi } from '@saxonberg/server/mud/api/event';
-import EventRegistry from '@saxonberg/server/mud/platform/idea/EventRegistry';
+import EventRegistry from '@saxonberg/server/mud/platform/idea/registry/EventRegistry';
 import { Stuff as StuffClass } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
@@ -64,7 +64,7 @@ import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 const here = dirname(fileURLToPath(import.meta.url));
 const PACK = join(here, '..', '..');
 const ROWS = join(PACK, 'content', 'trade', 'milling');
-const MATS = join(PACK, 'content', 'stuff', 'idea', 'material', 'food');
+const MATS = join(PACK, 'content', 'stuff', 'idea', 'material', 'food', 'cereal');
 
 function row(file: string): Record<string, unknown> {
   const doc = YAML.parse(readFileSync(file, 'utf-8')) as {
@@ -74,13 +74,13 @@ function row(file: string): Record<string, unknown> {
   return { __class: doc.class, ...(doc.data ?? {}) };
 }
 
-const WHEAT = '/stuff/idea/material/food/wheat-grain';
+const WHEAT = '/stuff/idea/material/food/cereal/wheat-grain';
 const MALT = '/stuff/idea/material/food/malt';
-const FLOUR = '/stuff/idea/material/food/wheat-flour';
-const BRAN = '/stuff/idea/material/food/bran';
+const FLOUR = '/stuff/idea/material/food/cereal/wheat-flour';
+const BRAN = '/stuff/idea/material/food/cereal/bran';
 const FLOUR_SACK = '/trade/milling/thing/flour-sack';
 const BRAN_SACK = '/trade/milling/thing/bran-sack';
-const GRIST = '/stuff/idea/material/food/grist';
+const GRIST = '/stuff/idea/material/food/cereal/grist';
 const GRIST_SACK = '/trade/milling/thing/grist-sack';
 
 class TestActor extends CommandGiverMixin(
@@ -263,7 +263,7 @@ function sackRow(): Package {
 async function bootstrapEvents(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    StuffClass._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    StuffClass._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);
@@ -280,7 +280,7 @@ beforeEach(async () => {
   material(WHEAT, 'wheat grain', ['food', 'grain', 'cereal', 'wheat'], 780);
   material(MALT, 'malt', ['food', 'malt', 'brewing'], 560);
   // ⭐ The grist the malt grind makes — a real row in this pack
-  // (`content/stuff/idea/material/food/grist.yaml`) that nothing could
+  // (`content/stuff/idea/material/food/cereal/grist.yaml`) that nothing could
   // produce until the mill got a products table.
   material(GRIST, 'grist', ['food', 'grist', 'brewing', 'feed'], 560);
   material(FLOUR, 'wheat flour', ['food', 'flour', 'gluten'], 570, {
@@ -346,7 +346,7 @@ describe('the rows author what the trade needs', () => {
         extends?: string;
         data?: Record<string, unknown>;
       };
-      expect(doc.extends).toBe('/stuff/thing/sack');
+      expect(doc.extends).toBe('/stuff/thing/kind/sack');
       expect(doc.data?.shape).toBe('flexible');
       expect(doc.data?.interiorCapacity).toBe(25);
     }

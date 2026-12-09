@@ -79,7 +79,7 @@ describe("the census", () => {
 
   it("⚠ walks content-only packs too — a locality ships verbs as well", () => {
     const root = tree([
-      { pack: "terminus", where: "world/terminus/mayfield-row/cmd", verbs: ["lease"] },
+      { pack: "terminus", where: "world/terminus/city/mayfield-row/cmd", verbs: ["lease"] },
     ]);
     expect(claimsIn(allViews(root))).toHaveLength(1);
   });

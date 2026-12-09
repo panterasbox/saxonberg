@@ -12,7 +12,7 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
-import type LocationGraphRegistry from '../LocationGraphRegistry';
+import type LocationGraphRegistry from '../registry/LocationGraphRegistry';
 import type { CopyRoom, PlaceNode } from '../../../lib/place/PlaceNode';
 import type { GraphFinding } from '../../../lib/place/GraphInvariants';
 import { DocumentApi } from '../../../api/document';
@@ -47,7 +47,7 @@ import type {
 import { ScheduleApi } from '../../../api/schedule';
 
 /** Where the graph registry stands. */
-const GRAPH_REGISTRY_PATH = '/platform/idea/LocationGraphRegistry';
+const GRAPH_REGISTRY_PATH = '/platform/idea/registry/LocationGraphRegistry';
 
 /**
  * The registry, or null before it has warmed.

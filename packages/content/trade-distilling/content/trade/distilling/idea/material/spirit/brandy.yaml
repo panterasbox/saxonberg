@@ -1,0 +1,9 @@
+# Brandy — wine through the still: the grape lane's own spirit (W6).
+extends: /trade/distilling/idea/material/kind/spirit
+data:
+  smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 500 }]
+  tastes: [{ type: sweet, amount: 3 }, { type: bitter, amount: 0.01 }]
+  name: brandy
+  keywords: [brandy]
+  appearance: "a warm amber brandy"
+  tags: ["liquid", "beverage", "drinkable", "alcoholic", "spirit", "brandy"]

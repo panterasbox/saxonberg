@@ -40,8 +40,8 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const WARD = '/world/terminus/infirmary/ward';
-const COLLECTION = '/world/terminus/infirmary/collection';
+const WARD = '/world/terminus/city/infirmary/ward';
+const COLLECTION = '/world/terminus/city/infirmary/collection';
 const SUPPLIES = '/trade/medicine/behavior/supplies';
 
 let wiz: Session; // wizard at the ward — eval driver + a proficient reader

@@ -24,6 +24,7 @@
  */
 
 import type { DurativeActivity, SustainedEngagement } from '../../api/scheduler';
+import type { ExerciseActivity } from '../activity/Engaged';
 import type { EngagementSlot } from '../activity/Engaged';
 import type { Engaged } from '../activity/Engaged';
 import type { AbortReason } from '@saxonberg/types';
@@ -63,7 +64,14 @@ export interface OperationOptions {
   patientCancelable?: boolean;
 }
 
-export class OperationEngagement implements DurativeActivity {
+export class OperationEngagement implements DurativeActivity, ExerciseActivity {
+  /**
+   * ⭐ This is WORK (mind review 16): a long act a rattled mind takes longer
+   * over. A pure declaration — `null` names no Discipline, so it records no
+   * exercise and no abandoned work.
+   */
+  readonly exercise = null;
+
   engagementId = '';
   readonly type = OPERATION_TYPE;
   readonly actor: Stuff & Engaged;

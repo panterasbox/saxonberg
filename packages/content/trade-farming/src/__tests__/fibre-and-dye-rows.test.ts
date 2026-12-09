@@ -56,7 +56,7 @@ describe("the fibre and dye crops", () => {
   it("⭐ the flax harvest is a BULK sheaf, not a discrete crop", () => {
     // What comes off the bed is a QUANTITY of straw, and the whole chain
     // downstream is measured in kilos.
-    const sheaf = data(join(FARMING, "thing", "crop", "flax-sheaf.yaml"));
+    const sheaf = data(join(FARMING, "thing", "flax-sheaf.yaml"));
     // ⭐ A `sheaf` kind row (thing-rows W4): the kind states the class, the
     // sheaf its straw; the bulk interior is `GradedReceptacle`'s by class
     // (thing-rows W8), so neither row states it.

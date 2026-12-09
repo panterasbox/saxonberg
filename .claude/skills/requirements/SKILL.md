@@ -68,6 +68,17 @@ this make sense if the trade did not exist?* If yes, it is a
 cross-cutting capability and gets its own build — never solved inside a
 trade build.
 
+⭐⭐ **And ask whether it belongs in the kernel at all** (2026-12-07): *would
+someone running a private copy of the game want this?* If most would not, it is
+a **pack** — its classes, verbs, rows and logic ship in a capability pack, and
+the kernel keeps only the generic seam the pack plugs into. Say the answer in
+the doc's **Placement** section before anything is designed. *Evidence:*
+broadcast !791 built a single streamer's show format (alerts, the crawl, the
+goal, the log) into the kernel; the owner, at review: *"we should have tried to
+do all this as a content pack … most people that clone our game to run it
+privately are not gonna care about any of this stuff"* — now a carve-out build
+([the-show-as-a-pack-slate](../../../docs/slates/platform/the-show-as-a-pack-slate.md)).
+
 ### 0½. Say what the thing IS before how it is made
 
 ⭐⭐ Before the trade's process, the slate's verbs or anything about
@@ -236,8 +247,10 @@ marked *none* — a category forces the question nobody thought to ask:
 | **defaults and settings** | what happens if nobody chooses, and what can be changed |
 | **costs and who may** | prices, time, permissions |
 | **what happens on its own** | anything that moves, retargets or decides without being asked (R8) |
+| **the law's notes** | for each institution, office or body the build touches: what its law (the law pack, merged or in flight) says, and every note it marks *owed to the code* — built here, or a non-goal with its destination (review question R10) |
 | **the author's surface** | where authors are the users: the call they write, the row they author |
 | **who carries it** | for each new state of a body or a person: which kinds carry it — player · Cast · Extra · animal · construct — and, for each that does not, why not, as a row value or a deferral with its slate. ⚠ A state only players carry leaves the world's people unable to meet it (sleep, !756: no NPC had pressure or a night until review) |
+| **the examples it ships** | for a build that ships a **substrate** others will build on: every consumer it wires (each input, reader, row), with **the story it tells** and **the lens that decided it**. These consumers are the examples every later agent copies, so each is content, not a sample. ⚠ The mind build (!790) wired seventeen consumers chosen only as engineering coverage. The owner, in review: *"every other agent now is going to copy them everywhere … did these get run through the lenses? its content not just systems"*. All seventeen were then walked one at a time, and most changed |
 | **the screen** | for client work: a sketch of what is on it |
 
 The transcript is the most important row. Product described in prose does not survive seeing the build — requirements
@@ -306,8 +319,9 @@ destination is design that evaporates; across 22 retired docs only
 ## Placement
 
 Which trade / realm / pack owns this, and which namespace root.
-Kernel or pack, and why. ⭐ The test: **does a second instance need
-code?** (A second venue should need zero pack code.)
+Kernel or pack, and why. ⭐ The tests: **does a second instance need
+code?** (A second venue should need zero pack code.) **Would a private copy
+of the game want it?** (If most would not, it is a pack — step 0.)
 Host placement — which class carries which field — is the plan's.
 
 ## Collisions
@@ -321,7 +335,7 @@ By category (step 6½), each filled or marked *none*: the command sheet ·
 how a person gets the verb ·
 the transcript · what others see · names · defaults and settings ·
 costs and who may · what happens on its own · who carries it · the author's surface ·
-the screen.
+the examples it ships · the screen.
 
 ## Surface decisions
 

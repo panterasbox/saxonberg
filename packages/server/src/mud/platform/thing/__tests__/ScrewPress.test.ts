@@ -30,8 +30,8 @@ import { WorldClockApi } from '../../../api/worldclock';
 import { BiomeApi } from '../../../api/biome';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import '../../idea/WorldClockRegistry';
-import EventRegistry from '../../idea/EventRegistry';
+import '../../idea/registry/WorldClockRegistry';
+import EventRegistry from '../../idea/registry/EventRegistry';
 import { EventApi } from '../../../api/event';
 import { Placements } from '../../../lib/spatial/Placement';
 import { MixinApi } from '../../../api/mixin';
@@ -137,7 +137,7 @@ describe('the screw press (ceramics S16)', () => {
     // A host-bound wake needs the event registry (it listens for its host's
     // destruct).
     const events = await StuffApi.create(() => new EventRegistry());
-    stampTemplatePathForTest(events, '/platform/idea/EventRegistry');
+    stampTemplatePathForTest(events, '/platform/idea/registry/EventRegistry');
     EventApi._setRegistryForTesting(events);
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();

@@ -475,7 +475,7 @@ table's `reserve` is an open string — with a basal turnover). Each step
 is a no-op on a host lacking its reserve, and each rides THIS clock, so
 the linkdead freeze (and, for a player, the night that bills an absence)
 holds for all of them for free. Every rate is a per-read `dial()` under
-`body.*` (`platform/content/settings/body.yaml`); `METABOLIC_DEFAULTS`
+`body.*` (`platform/content/settings/body/body.yaml`); `METABOLIC_DEFAULTS`
 is untouched. ⚠ `Vitals.getConditionBand` counts a floored reserve only
 when it HAS a `floorEffect` — `wind` and tolerance are seeded empty.
 
@@ -587,6 +587,15 @@ NPC, which has no spine. `heritage()` is the seam for parents, who do not exist 
 ⚠ **Liking stops at a read.** `eat` says how it went down and feeds you either way. Nothing
 imposes on it until the mind build ([mind-slate](../slates/engine/mind-slate.md)).
 
+
+## The mind (mind build, 2026-12)
+
+`CoupledConsumer` gained `throttle?` — a consumer's own rate, multiplied beside the body-wide throttles. Equanimity
+([mind.md](./mind.md)) rides the chain as a third consumer with no fuel cost and the mind's throttle (hunger, pain,
+cold, filth, a drunk night); mana's consumer carries the mind's mana factor. Endurance's gain is unchanged. The
+mouthful is the palate's: `Palate.takeMouthful(food)` is the one read `eat` and `drink` take (it replaced
+`Eating.readBeforeEating`), and `drink` now words the liking as `eat` does; a mind takes an afterglow from a liked one
+and relief from each swallow of ethanol (`routeIntake`), tapered by the blood alcohol the dose brings it to.
 
 ## Lead arrives (paint build, 2026-10-31)
 

@@ -6,6 +6,6 @@ data:
   name: the pool
   alternateNames: [pool, cove]
   kind: place
-  destination: /world/terminus/estuary/pool
+  destination: /world/terminus/coast/estuary/pool
   # Three-quarters of a mile up the mouth, small enough to see across.
   focus: { rho: 1407, theta: 61.7, radius: 300 }

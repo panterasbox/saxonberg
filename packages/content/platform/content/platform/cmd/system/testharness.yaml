@@ -94,9 +94,9 @@ examples:
     note: Hold a January dawn's air over the Locality you stand in
   - cmd: testharness weather-unpin --at /world/terminus
     note: Release a pin somewhere else
-  - cmd: testharness ship /world/terminus/hesper/structure at node:/stuff/idea/WaterExpanse/greywater/bar
+  - cmd: testharness ship /world/terminus/ships/hesper/structure at node:/stuff/idea/WaterExpanse/greywater/bar
     note: Stage the Hesper lying off the bar
-  - cmd: testharness ship /world/terminus/hesper/structure hull worn slept 0.25
+  - cmd: testharness ship /world/terminus/ships/hesper/structure hull worn slept 0.25
     note: Stage her hull worn, six hours' water in her bilge
   - cmd: testharness gravity 0
     note: No gravity in the room you stand in
@@ -125,47 +125,47 @@ options:
 # is `verb subcommand target`, never deeper (W16; they were nested stanzas).
 subcommands:
   clock:
-    controller: /platform/idea/cmd/system/TestHarnessClockController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessClockController
     description: "Read the clock (`clock-advance <dur>` moves it)"
   clock-advance:
-    controller: /platform/idea/cmd/system/TestHarnessClockAdvanceController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessClockAdvanceController
     description: "Move the clock: one token, a number and a unit (30m, 2h, 1d), a day at most"
     args:
       - name: value
         type: string
         required: false
   sanction-clock:
-    controller: /platform/idea/cmd/system/TestHarnessSanctionClockController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessSanctionClockController
     description: "Run the moderation clock ahead of the wall clock (10m, 2h, 1d; `clear` resets) — acts end without waiting"
     args:
       - name: value
         type: string
         required: true
   weather:
-    controller: /platform/idea/cmd/system/TestHarnessWeatherController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessWeatherController
     description: "Read the pin and the weather (`weather-pin <kind>` / `weather-unpin` change it)"
   weather-pin:
-    controller: /platform/idea/cmd/system/TestHarnessWeatherPinController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessWeatherPinController
     description: "Hold the weather at clear, overcast, rain, storm, fog or snow (`--alive` lets it vary)"
     args:
       - name: value
         type: string
         required: false
   weather-unpin:
-    controller: /platform/idea/cmd/system/TestHarnessWeatherUnpinController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessWeatherUnpinController
     description: "Release the pin"
   air-pin:
-    controller: /platform/idea/cmd/system/TestHarnessAirPinController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessAirPinController
     description: "Hold the outdoor air at a temperature: `air-pin <kelvin>` (the sky clear unless a kind is pinned)"
     args:
       - name: value
         type: string
         required: false
   air-unpin:
-    controller: /platform/idea/cmd/system/TestHarnessAirUnpinController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessAirUnpinController
     description: "Release the air pin (a kind pin stays)"
   ship:
-    controller: /platform/idea/cmd/system/TestHarnessShipController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessShipController
     description: "Stage a ship: `ship <ship> [at node:<path> | at <frame> <cite>] [hull <band>] [bilge <L>] [slept <days>] [flag <government>] [settling]`"
     args:
       - name: op
@@ -179,14 +179,14 @@ subcommands:
         required: false
         greedy: true
   gravity:
-    controller: /platform/idea/cmd/system/TestHarnessGravityController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessGravityController
     description: "Set the gravity here (or `--at`): m/s², 0 for none, `clear` to inherit"
     args:
       - name: value
         type: string
         required: false
   afflict:
-    controller: /platform/idea/cmd/system/TestHarnessAfflictController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessAfflictController
     description: "Put a body under a condition: `afflict <body> <condition path> [stage]` (stage 0 relieves)"
     args:
       - name: target
@@ -200,8 +200,50 @@ subcommands:
       - name: amount
         type: string
         required: false
+  mind:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessMindController
+    description: "Stage a mind's equanimity: `mind <body> <steady|unsettled|frayed|ragged|0-100>` — with no level, report it"
+    args:
+      - name: target
+        type: object
+        required: true
+        scope: ["reachable", "online"]
+        requires: VitalsMixin
+      - name: amount
+        type: string
+        required: false
+  trait:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessTraitController
+    description: "Seed a trait lean as authored evidence: `trait <body> <axis> <valence>` (boldness 90, generosity -60) — a claim, as a dossier writes"
+    args:
+      - name: target
+        type: object
+        required: true
+        scope: ["reachable", "online"]
+        requires: VitalsMixin
+      - name: condition
+        type: string
+        required: true
+      - name: amount
+        type: string
+        required: true
+  pool:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessReserveController
+    description: "Set one of a body's reserves to a level: `pool <body> <key> <0-100>` (satiation, hydration, sleep, mana, alcohol-tolerance, …)"
+    args:
+      - name: target
+        type: object
+        required: true
+        scope: ["reachable", "online"]
+        requires: VitalsMixin
+      - name: condition
+        type: string
+        required: true
+      - name: amount
+        type: string
+        required: true
   soil:
-    controller: /platform/idea/cmd/system/TestHarnessSoilController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessSoilController
     description: "Soil a thing that keeps dirt: `soil <thing> <kind> <amount>` — a kind is a word (sweat) or a /platform/dirt path; 0 cleans it off"
     args:
       - name: target
@@ -216,7 +258,7 @@ subcommands:
         type: string
         required: true
   body:
-    controller: /platform/idea/cmd/system/TestHarnessBodyController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessBodyController
     description: "Read a body: `body <body> [perceiving <other>]` — stage, sex, names, conditions, core, capacities, lost parts"
     args:
       - name: target
@@ -230,7 +272,7 @@ subcommands:
         prepositions: [perceiving]
         prepositionRequired: true
   body-wound:
-    controller: /platform/idea/cmd/system/TestHarnessBodyWoundController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessBodyWoundController
     description: "Wound one part through its channel's fold: `body-wound <body> <part> <channel> [magnitude]`"
     args:
       - name: target
@@ -249,7 +291,7 @@ subcommands:
         type: string
         required: false
   body-sever:
-    controller: /platform/idea/cmd/system/TestHarnessBodySeverController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessBodySeverController
     description: "Take a part off by a real avulsion: `body-sever <body> <part> [heat|corrosion]` — the third word seals the stump"
     args:
       - name: target
@@ -264,7 +306,7 @@ subcommands:
         type: string
         required: false
   body-kill:
-    controller: /platform/idea/cmd/system/TestHarnessBodyKillController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessBodyKillController
     description: "Kill a body through the death transition: `body-kill <body>`"
     args:
       - name: target
@@ -273,17 +315,17 @@ subcommands:
         scope: ["reachable", "online"]
         requires: OrganismMixin
   daylight-pin:
-    controller: /platform/idea/cmd/system/TestHarnessDaylightPinController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessDaylightPinController
     description: "Hold the length of the day at a fraction of the rotation, everywhere: `daylight-pin <fraction>`"
     args:
       - name: amount
         type: string
         required: true
   daylight-unpin:
-    controller: /platform/idea/cmd/system/TestHarnessDaylightUnpinController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessDaylightUnpinController
     description: "Release the daylength pin"
   species:
-    controller: /platform/idea/cmd/system/TestHarnessSpeciesController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessSpeciesController
     description: "Stage a resident character as another species: `species <name> <species path>`"
     args:
       - name: op
@@ -293,14 +335,21 @@ subcommands:
         type: string
         required: false
   standing-history:
-    controller: /platform/idea/cmd/system/TestHarnessStandingHistoryController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessStandingHistoryController
     description: "Stage past players with a week of participation, renown and producer history: `standing-history <count>`"
     args:
       - name: op
         type: string
         required: false
+  archive-night:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessArchiveNightController
+    description: "Run the archive's night now — one copy, on the box and off it: `archive-night [days-ahead]`"
+    args:
+      - name: op
+        type: string
+        required: false
   vanish:
-    controller: /platform/idea/cmd/system/TestHarnessRemoveController
+    controller: /platform/idea/cmd/system/testharness/TestHarnessRemoveController
     description: "Take a thing out of the world by id, wherever it is: `vanish #<id>`"
     args:
       - name: op

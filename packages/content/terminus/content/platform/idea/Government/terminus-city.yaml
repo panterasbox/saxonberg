@@ -18,39 +18,39 @@ data:
     rooms; its Registry keeps the records and its Magistrate keeps the
     peace.
   charter: /civic/terminus-city-charter
-  treasury: /world/terminus/budget
+  treasury: /world/terminus/idea/budget
   departments:
-    - /world/terminus/registry/business
+    - /world/terminus/city/registry/business
   seats:
     - key: magistrate
       label: Magistrate of Terminus
-      department: /world/terminus/registry/business
+      department: /world/terminus/city/registry/business
       positionKey: magistrate
     # ⭐ Public works (energy build): the seat that answers for the city's grid
-    # and lamps, on the municipal budget Business. The founder default holds it
-    # vacant — the seat EXISTS so the office is a thing the polity can fill;
+    # and lamps, on the municipal budget Business. It ships vacant — the seat
+    # EXISTS so the office is a thing the polity can fill;
     # Terminus's electric utility is municipal by default (ownership is the
     # polity's in-world call, deliberately not pre-decided).
     # ⭐⭐ The gauger (assembly D13): the seat whose `measure capacity` is OF
     # RECORD. Anybody may gauge a cask; only this seat's figure is marked on
     # the head and taken by a buyer or the magistrate. A position on the
-    # Registry's chart, held by the clerk by default (the founder-default
-    # pattern) until somebody is appointed.
+    # Registry's chart, held by the clerk by default until somebody is
+    # appointed.
     - key: gauger
       label: Gauger of Terminus
-      department: /world/terminus/registry/business
+      department: /world/terminus/city/registry/business
       positionKey: gauger
     - key: public-works
       label: Commissioner of Works
-      department: /world/terminus/budget
+      department: /world/terminus/idea/budget
       positionKey: works-foreman
     - key: works-keeper
       label: Keeper of the Works
-      department: /world/terminus/budget
+      department: /world/terminus/idea/budget
       positionKey: works-keeper
     - key: public-health
       label: Health Officer of Terminus
-      department: /world/terminus/infirmary/business
+      department: /world/terminus/city/infirmary/business
       positionKey: health-officer
   # ⭐ The city keeps a register of ships — by choice: this
   # line is the choosing. A ship entered there flies the city's flag, and

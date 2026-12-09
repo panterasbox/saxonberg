@@ -320,7 +320,7 @@ export default class Conduit
 
   /**
    * The districts this main serves, as a reader says them — the last
-   * word of each extent (`/world/terminus/mayfield-row` → `mayfield row`),
+   * word of each extent (`/world/terminus/city/mayfield-row` → `mayfield row`),
    * never the path (the water-supply drive read the paths aloud).
    */
   private servedPlaceNames(): string[] {

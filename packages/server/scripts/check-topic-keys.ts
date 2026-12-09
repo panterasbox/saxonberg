@@ -224,12 +224,17 @@ export function resolveArgument(
   return local.get(identifier) ?? global.get(identifier) ?? null;
 }
 
+/** Every seeded topic key — a file's LEAF at any depth (a family folder never changes the key). */
 function seededKeys(): Set<string> {
   const out = new Set<string>();
-  for (const entry of readdirSync(TOPIC_SEEDS)) {
-    if (!entry.endsWith(".yaml")) continue;
-    out.add(entry.slice(0, -".yaml".length));
-  }
+  const visit = (dir: string): void => {
+    for (const entry of readdirSync(dir)) {
+      const full = join(dir, entry);
+      if (statSync(full).isDirectory()) visit(full);
+      else if (entry.endsWith(".yaml")) out.add(entry.slice(0, -".yaml".length));
+    }
+  };
+  visit(TOPIC_SEEDS);
   return out;
 }
 

@@ -1,7 +1,7 @@
 /**
- * OfficeAssignController — `office assign <player> <office>` — hand a
- * seat to a player (founder-only: the `requiresFoundingAuthority`
- * subcommand validator) (over {@link OfficeControllerBase}).
+ * OfficeAssignController — `office assign <player> <office>` — seat a
+ * character in an executive office (over {@link OfficeControllerBase}).
+ * Who may is the Compact's decision; a refusal is passed on.
  */
 
 import type { CommandContext } from '../../../../api/command';
@@ -13,8 +13,6 @@ import { OfficeControllerBase, type OfficeModel } from './OfficeControllerBase';
 
 export default class OfficeAssignController extends OfficeControllerBase {
   async execute(model: OfficeModel, context: CommandContext): Promise<void> {
-    // Authority is the `requiresFoundingAuthority` subcommand validator's
-    // job (the dispatcher rejects non-founders before `execute` runs).
     const resolved =
       model.target && typeof model.target === 'object'
         ? (model.target as MqlOneResult)
@@ -38,8 +36,8 @@ export default class OfficeAssignController extends OfficeControllerBase {
     if (!office) return;
 
     const result = await CompactApi.assignOffice(playerId, office.getKey());
-    // Refused by the Compact — not its account's Compact character (D10),
-    // or no such office — and worded by the reason's row.
+    // Refused by the Compact — an elected seat, not the appointer, two
+    // hands, not its account's Compact character — and worded by the row.
     if (!result.ok) return this.refuse(context, result);
     if (!result.changed) {
       return this.fail(
@@ -49,12 +47,11 @@ export default class OfficeAssignController extends OfficeControllerBase {
       );
     }
 
-    const priorNote = result.priorHolderId
-      ? `, replacing ${await this.presentHolder(result.priorHolderId)}`
-      : ', replacing the founder';
+    // Only an appointed seat gets here: the Compact refuses an elected one.
+    const by = (await CompactApi.office(office.getAppointedBy() ?? ''))?.getDisplayName();
     this.send(
       context,
-      Mml.compose`\nSeated ${target.getPresentation()} as ${office.getDisplayName()}${priorNote}.\n`,
+      Mml.compose`\n${target.getPresentation()} is now the ${office.getDisplayName()}, appointed by the ${by ?? ''}.\n`,
     );
   }
 }

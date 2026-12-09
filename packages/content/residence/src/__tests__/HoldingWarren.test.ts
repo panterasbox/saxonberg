@@ -27,9 +27,9 @@ import { SingletonMixin } from '@saxonberg/server/mud/lib/stuff/Singleton';
 import PersistentLocation from '@saxonberg/server/mud/platform/place/PersistentLocation';
 import Thing from '@saxonberg/server/mud/platform/thing/Thing';
 import Avatar from '@saxonberg/server/mud/platform/agent/PrimaryAvatar';
-import ParcelRegistry from '@saxonberg/server/mud/platform/idea/ParcelRegistry';
-import LocationGraphRegistry from '@saxonberg/server/mud/platform/idea/LocationGraphRegistry';
-import GroupRegistry from '@saxonberg/server/mud/platform/idea/GroupRegistry';
+import ParcelRegistry from '@saxonberg/server/mud/platform/idea/registry/ParcelRegistry';
+import LocationGraphRegistry from '@saxonberg/server/mud/platform/idea/registry/LocationGraphRegistry';
+import GroupRegistry from '@saxonberg/server/mud/platform/idea/registry/GroupRegistry';
 import TemplateApplier from '@saxonberg/server/mud/platform/idea/TemplateApplier';
 import { Document } from '@saxonberg/server/mud/lib/persistence/Document';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -290,11 +290,11 @@ function seedLot(): void {
 }
 
 async function bootRegistries(): Promise<void> {
-  const groups = makeStuffAtPath(() => new GroupRegistry(), '/platform/idea/GroupRegistry');
+  const groups = makeStuffAtPath(() => new GroupRegistry(), '/platform/idea/registry/GroupRegistry');
   await groups.onCreate();
   const parcels = makeStuffAtPath(
     () => new ParcelRegistry(),
-    '/platform/idea/ParcelRegistry',
+    '/platform/idea/registry/ParcelRegistry',
   );
   await parcels.onCreate();
 }
@@ -954,7 +954,7 @@ describe('a holding is a copy — a zone of its own (zone-instancing A1)', () =>
   describe('the location graph records the copy (zone-instancing A3)', () => {
     const copyNodes = () => col('location_graph').filter((n) => n.origin === 'copy');
     const standGraph = () =>
-      makeStuffAtPath(() => new LocationGraphRegistry(), '/platform/idea/LocationGraphRegistry');
+      makeStuffAtPath(() => new LocationGraphRegistry(), '/platform/idea/registry/LocationGraphRegistry');
 
     it('⭐ a wake records one node per room under the copy’s zone; a sleep keeps them', async () => {
       seedLot();

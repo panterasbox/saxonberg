@@ -12,7 +12,7 @@
  *  - every recipe's `outputMaterial` names a material row some pack ships
  *    (`<pack>/content<path>.yaml`);
  *  - every `on <reason>` in a shipped `.msh` script names a reason row some
- *    pack ships (`<root>/reasons/<code>`; a bare code is the platform's).
+ *    pack ships (`<root>/reasons/<code>`; a bare code is a platform reason's word, in any folder).
  *
  * Census, then ratchet: today's count is the ceiling.
  *
@@ -24,7 +24,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import { join, relative } from "path";
 import { parse as parseYaml } from "yaml";
 import { CONTENT, MUD, ratchet } from "./pack-roots";
-import { reasonRows } from "./check-reason-rows";
+import { reasonRowOf, reasonRows } from "./check-reason-rows";
 
 const REPO_ROOT = join(MUD, "../../../..");
 
@@ -94,8 +94,7 @@ function census(): string[] {
       const source = readFileSync(file, "utf8").replace(/#[^\n]*/g, "");
       for (const m of source.matchAll(/\bon\s+([^{]+)\{/g)) {
         for (const code of m[1]!.split(/[\s,]+/).filter((c) => c !== "" && c !== "*")) {
-          const path = code.startsWith("/") ? code : `/platform/reasons/${code}`;
-          if (!reasons.has(path)) findings.push(`${rel} — on ${code}: no reason row at ${path}`);
+          if (reasonRowOf(code, reasons) === null) findings.push(`${rel} — on ${code}: no reason row ships it`);
         }
       }
     }

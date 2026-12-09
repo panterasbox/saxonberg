@@ -20,7 +20,7 @@ import { BiomeApi } from '@saxonberg/server/mud/api/biome';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
-import '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import BrickClamp from '../thing/BrickClamp';
 import Brick from '@saxonberg/server/mud/platform/thing/Brick';
 
@@ -258,9 +258,9 @@ describe('⭐ the burning clamp\'s smoke (ceramics browser walk)', () => {
     expect(clamp.burningNotes()).toEqual([]);
     vi.spyOn(clamp, 'isLit').mockReturnValue(true);
     const coal = makeStuff(() => new SolidFuel());
-    coal.burning = [{ aroma: '/base-library/aromas/smoke/coal-smoke', strength: 100 }];
+    coal.burning = [{ aroma: '/base-library/aromas/works/smoke/coal-smoke', strength: 100 }];
     vi.spyOn(StuffApi, 'findByTemplatePath').mockReturnValue(coal);
     clamp.fuelBed = { '/stuff/idea/material/coal': 4 };
-    expect(clamp.burningNotes()).toEqual([{ aroma: '/base-library/aromas/smoke/coal-smoke', ou: 200 }]);
+    expect(clamp.burningNotes()).toEqual([{ aroma: '/base-library/aromas/works/smoke/coal-smoke', ou: 200 }]);
   });
 });

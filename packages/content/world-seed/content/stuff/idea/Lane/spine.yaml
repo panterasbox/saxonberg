@@ -27,4 +27,4 @@ data:
   name: the spine
   mode: wheeled
   seeds:
-    - /world/terminus/wharfside/bank
+    - /world/terminus/city/wharfside/bank

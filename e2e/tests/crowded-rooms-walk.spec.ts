@@ -13,8 +13,8 @@ import { openWorldAs, runCommand } from './helpers';
  * one fresh result, and the card shows who is there now.
  */
 
-const SQUARE = '/world/terminus/market/square';
-const BLOCK = '/world/terminus/counting-houses/avenue-block';
+const SQUARE = '/world/terminus/city/market/square';
+const BLOCK = '/world/terminus/city/counting-houses/avenue-block';
 
 /** Every client→server message type the page sends, in order. */
 function watchSent(page: Page): string[] {

@@ -27,7 +27,7 @@ import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import type { GrowthProfileData } from '@saxonberg/server/mud/lib/husbandry/Growing';
 
 const DAY = 86_400;
@@ -86,8 +86,8 @@ describe('a field holds a crop', () => {
   let base: number;
 
   beforeEach(() => {
-    if (!StuffApi.findByTemplatePath('/platform/idea/WorldClockRegistry')) {
-      makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    if (!StuffApi.findByTemplatePath('/platform/idea/registry/WorldClockRegistry')) {
+      makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     }
     base = WorldClockApi.getNow().rawValue();
     clock = vi.spyOn(WorldClockApi, 'getNow');

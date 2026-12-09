@@ -19,7 +19,7 @@ import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { BodyModule } from '../../species/BodyModule';
 import { SpeciesApi } from '../../../api/species';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { Postures } from '../../slot/Postured';
 import type { OperationDescriptor } from '../Operation';
 import type { OperatingHand } from '../Vitals';

@@ -5,17 +5,13 @@
 #
 # ⚠ It sets only in a pan: a cup of latex left standing stays latex. And
 # no press: the pan sets unloaded (a pressed pan is moulding's).
-class: /platform/thing/Mould
+extends: /trade/rubber/thing/kind/mould
 data:
   shortDescription: coagulating pan
   keywords: [pan, "coagulating pan", tray, "latex pan"]
   longDescription: >-
     A broad, shallow pan of tinned iron, a hand deep, its rim crusted with
     old dried latex.
-  interiorBulk: true
-  interiorCapacity: 2
   castTemplate: /trade/rubber/thing/raw-rubber-sheet
-  discipline: chemistry
-  gradeBand: fine
   _materialPath: /stuff/idea/material/element/iron
   mass: 2

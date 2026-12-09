@@ -55,7 +55,6 @@ import { PersistableApi } from "../../api/persistable";
 import { CartographerMixin } from "../place/Cartographer";
 import { HasInteractiveMixin } from "../connection/HasInteractive";
 import { ClientStateMixin } from "../connection/ClientState";
-import { BroadcastMixin } from "../livestream/Broadcast";
 import { SaxonbergClientMixin } from "../connection/SaxonbergClient";
 import { AetherMixin } from "../message/Aether";
 import { HasLineMixin } from "../augmentation/HasLine";
@@ -91,6 +90,7 @@ import type { FieldMeta } from "../mixin";
 import type { SubscribableFieldDescriptor } from '../../api/subscription';
 import { InfluenceApi } from '../../api/influence';
 import { RenownApi } from '../../api/renown';
+import { EquanimityMixin } from '../mind/Equanimity';
 
 /** Where the per-player routing table lives on `clientState`. */
 const ROUTING_STATE_KEY = "console.routing";
@@ -190,11 +190,6 @@ const AvatarBase = PersistableMixin(
   EstateMixin(
     ForkableMixin(
       SaxonbergClientMixin(
-        // ⭐ The stream this body is running (broadcast-ready D1): inside
-        // the spine, so its phase, reason, timers and agenda ride the
-        // snapshot; directly outside ClientStateMixin, because it reads
-        // the streamer's own client facts and re-emits when they move.
-        BroadcastMixin(
         ClientStateMixin(
           HasInteractiveMixin(
             // ⭐ A played body is a citizen of the Compact (the court build;
@@ -243,7 +238,7 @@ const AvatarBase = PersistableMixin(
                           // ⭐ A person hosts their apps and holds their aether
                           // credentials (the Exchange build): their line,
                           // `HasLineMixin` above, is built on these two.
-                          NamedMixin(AetherHostMixin(CredentialWalletMixin(ShelledCharacter))),
+                          NamedMixin(AetherHostMixin(CredentialWalletMixin(EquanimityMixin(ShelledCharacter)))),
                         ),
                       ),
                       ),
@@ -257,7 +252,6 @@ const AvatarBase = PersistableMixin(
         ),
       ),
     ),
-  ),
   ),
   ),
   ),
@@ -382,7 +376,7 @@ export default abstract class Avatar extends AvatarBase {
       // The engine's own diagnostics, beside `affordances` and `errors`
       // where they belong — `trace` is not a reading.
       "platform/cmd/system/trace.yaml",
-      "platform/cmd/social/subject.yaml",
+      "platform/cmd/social/gathering/subject.yaml",
       "platform/cmd/shell/script.yaml",
       // `do <name>` — the named twin of `script`: run a script you wrote.
       // (It was `make` under crafting; it never made anything.)
@@ -467,6 +461,9 @@ export default abstract class Avatar extends AvatarBase {
     // runtime offset nothing has re-derived yet on a body just restored.
     if (MixinApi.isThermalRegulation(this)) await this.refreshAmbient();
     this.wakeFromAbsence();
+    // The whole record is back: the apps on the line re-arm what they kept
+    // (the line's notice; the person names no app).
+    this.notifyAppsRestored();
   }
 
   /** Runtime: how the night went, told when the session starts (R17). */
@@ -825,7 +822,7 @@ export default abstract class Avatar extends AvatarBase {
    * Template path prefix for avatars in the domain collection.
    * Avatar templates live at `/platform/agent/Avatar/<playerId>` — instances
    * of a class share the same `/platform/<branch>/<ClassName>` namespace as
-   * singleton templates of that class (`/platform/idea/EventRegistry`),
+   * singleton templates of that class (`/platform/idea/registry/EventRegistry`),
    * with a per-instance suffix.
    */
   static readonly TEMPLATE_PATH_PREFIX = TemplatePathPrefixes.avatar;
@@ -1032,8 +1029,15 @@ export default abstract class Avatar extends AvatarBase {
     // Schedules are never persisted, so a body re-books its reminders.
     // A no-op for a body with no entries, which is every vessel today.
     this.rescheduleCalendarPing();
-    // …and its stream's outro, the one deadline that moves the phase.
-    this.rearmBroadcast();
+  }
+
+  /**
+   * ⭐ A client fact moved: the person's apps hear it on the line's notice
+   * — the person names no app.
+   */
+  public override setClientState(key: string, value: unknown): void {
+    super.setClientState(key, value);
+    this.notifyAppsClientFact(key);
   }
 
   /**
@@ -1267,22 +1271,23 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
-   * ⭐ A new player arrived (broadcast-ready D7): every streamer's ticker
-   * says *"Welcome, <name>!"*, and *"straight from the stream"* when this
-   * connection came in by the show's tagged link. The character's name
-   * only — the owner: *"it's not their real name."* A guest is nobody's
-   * news.
+   * ⭐ A character arrived for the first time (broadcast-ready D7,
+   * broadcast D7): the stream decides whether it is the ACCOUNT's
+   * first-ever arrival — filed by provider identity, so a second
+   * character, a return after a wipe or a restore, and a guest are nobody's
+   * news — and only then welcomes them on every on-air host's crawl. The
+   * character's name only (*"it's not their real name"*).
    */
   private announceFirstArrival(interactive: Interactive): void {
-    if (this.isGuest) return;
-    const playerId = this.getPlayerId();
-    const name = this.getName();
-    if (!playerId || !name) return;
-    EventApi.emit(Events.PlayerFirstArrival, {
-      playerId,
-      name,
-      arrivedFrom: interactive.getArrivedFrom(),
-    });
+    const note = {
+      playerId: this.getPlayerId() ?? '',
+      userId: this.isGuest ? null : (interactive.getUserId() ?? null),
+      name: this.getName(),
+      door: interactive.getArrivedFrom(),
+    };
+    void import('../../api/stream')
+      .then(({ StreamApi }) => StreamApi.noteArrival(note))
+      .catch((err: unknown) => console.warn('Avatar.enter: the first arrival was not filed:', err));
   }
 
   /**

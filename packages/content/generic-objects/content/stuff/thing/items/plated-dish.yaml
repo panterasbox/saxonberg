@@ -4,7 +4,7 @@
 # by the serve and washed at a basin — never minted per meal. The
 # NutritionLabel renders the honest macros; getLong appends the working and
 # the quality verdict.
-extends: /stuff/thing/glazed-ware
+extends: /stuff/thing/kind/glazed-ware
 class: /platform/thing/Dish
 data:
   shortDescription: plated dish

@@ -7,10 +7,11 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
+import { readFileSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { join } from 'path';
 import YAML from 'yaml';
+import { effectiveRows } from '@saxonberg/server/pack-roots';
 
 const ROOT = fileURLToPath(new URL('../../content/', import.meta.url));
 
@@ -19,17 +20,11 @@ interface Row {
   data?: { keywords?: string[]; entrance?: string; name?: string };
 }
 
-function rowsUnder(dir: string): Array<{ file: string; row: Row }> {
-  const out: Array<{ file: string; row: Row }> = [];
-  for (const name of readdirSync(dir)) {
-    const full = join(dir, name);
-    if (statSync(full).isDirectory()) out.push(...rowsUnder(full));
-    else if (name.endsWith('.yaml')) out.push({ file: full, row: YAML.parse(readFileSync(full, 'utf8')) as Row });
-  }
-  return out;
-}
-
-const ships = rowsUnder(ROOT).filter(({ row }) => row?.class === '/platform/idea/Ship');
+// ⭐ Through the one reader (#213): a ship that extends a ship kind states no
+// class of its own, and a raw `class` filter would skip her silently.
+const ships = effectiveRows()
+  .filter((r) => r.pack === 'terminus' && r.class === '/platform/idea/Ship')
+  .map((r) => ({ file: r.file, row: { class: r.class ?? undefined, data: r.data } as Row }));
 
 describe('a ship and her deck answer to different words', () => {
   it('finds the ships', () => {

@@ -6,7 +6,7 @@
 
 import type { CommandContext } from '../../../../api/command';
 import { MixinApi } from '../../../../api/mixin';
-import { WatchControllerBase, type WatchModel } from './WatchControllerBase';
+import { WatchControllerBase, type WatchModel } from './watch/WatchControllerBase';
 
 export default class WatchOnController extends WatchControllerBase {
   async execute(model: WatchModel, context: CommandContext): Promise<void> {

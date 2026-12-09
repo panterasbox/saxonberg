@@ -1,0 +1,6 @@
+# A primer to study (mind drive step 6): studying is a twenty-minute act,
+# long enough that a rattled reader takes longer over it. The arcane
+# library's glowlight primer, under the testbed. ⚠ TEST-ONLY.
+extends: /stuff/thing/magic/primer-of-glowlight
+data:
+  keywords: [primer, book, testbed]

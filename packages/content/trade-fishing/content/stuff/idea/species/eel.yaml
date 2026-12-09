@@ -3,7 +3,7 @@
 # fast upland reach, which is why the moor's mere holds none.
 extends: /stuff/idea/species/kind/fish
 data:
-  smells: [{ aroma: /base-library/aromas/flesh/fish, strength: 30 }]
+  smells: [{ aroma: /base-library/aromas/food/flesh/fish, strength: 30 }]
   binomial: Anguilla anguilla
   commonNames: ["eel"]
   vitalProfile:

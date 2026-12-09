@@ -7,7 +7,7 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import CorpoCatalogue from "../idea/CorpoCatalogue";
+import CorpoCatalogue from "../idea/catalogue/CorpoCatalogue";
 import Corpo from "../idea/corpo/Corpo";
 import Brand from "../idea/corpo/Brand";
 import { StuffApi } from "../../api/stuff";

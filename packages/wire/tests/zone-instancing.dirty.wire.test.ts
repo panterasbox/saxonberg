@@ -64,17 +64,17 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const REALTY = '/world/terminus/realty/office';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const HINKLEY = '/world/terminus/hinkley-hills';
+const REALTY = '/world/terminus/city/realty/office';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const HINKLEY = '/world/terminus/hills/hinkley-hills';
 const HINKLEY_LANE = `${HINKLEY}/place/lane`;
 const LOTS = `${HINKLEY}/lots`;
 const HALL_LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
-const SHED = '/world/terminus/harbor/yard/shed';
-const YARD = '/world/terminus/harbor/yard/quay';
+const SHED = '/world/terminus/city/harbor/yard/shed';
+const YARD = '/world/terminus/city/harbor/yard/quay';
 const SMACK_ZONE = '/stuff/place/ship/smack';
-const HESPER = '/world/terminus/hesper/structure';
-const HESPER_BERTH = '/world/terminus/estuary/estuary-mouth';
+const HESPER = '/world/terminus/ships/hesper/structure';
+const HESPER_BERTH = '/world/terminus/coast/estuary/estuary-mouth';
 const REACH_WARREN = '/system/water/idea/ReachWarren';
 const tag = (): string =>
   Array.from({ length: 4 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('');
@@ -556,7 +556,7 @@ suite.skipIf(!isOwnedTestWorld())('stage B — ships and water', () => {
     expect(await read(s, 'look')).toMatch(/Alongside: [^.]*the Hesper/i);
     expect(await doing(s, 'go hesper')).toMatch(/deck/i);
     hesperZone = (await stageShip(HESPER, {})).zone ?? '';
-    expect(hesperZone).toBe('/world/terminus/hesper/hesper');
+    expect(hesperZone).toBe('/world/terminus/ships/hesper/hesper');
   }, 600_000);
 
   it('9. [instant · staged] a stop stood on the Kestrel is a copy of the stop zone, joined to the river', async () => {

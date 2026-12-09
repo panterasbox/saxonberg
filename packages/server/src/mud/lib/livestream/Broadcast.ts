@@ -1,11 +1,13 @@
 /**
- * BroadcastMixin — the stream a played body is running (broadcast-ready D1).
+ * BroadcastMixin — the stream a person is running (broadcast-ready D1),
+ * kept by their Rodney app (broadcast W7, D45–D50).
  *
  * ⭐⭐ **The stream belongs to the streamer.** What used to be one
  * server-wide, in-memory `StreamState` singleton is now state on each
- * player's own character, saved by the persistence spine that already
- * saves them: five phases, a standby reason, three deadlines, a topic and
- * an agenda, the program the body runs (its pointer; the program holds the
+ * streamer's own installed Rodney (`RodneyApp`), saved on their line by the
+ * persistence spine that already saves them (the host's apps slice,
+ * `AetherHostMixin.captureSlice`): five phases, a standby reason, three deadlines, a topic and
+ * an agenda, the program the stream runs (its pointer; the program holds the
  * channels) and the hashes of the tokens they issued. A restart restores all of it; two streamers never move each
  * other.
  *
@@ -34,18 +36,19 @@
  * Away or Starting countdown that runs out changes nothing (fail closed —
  * only the streamer returns the desktop to the air).
  *
- * Composed on every `Avatar`. Nobody is *the* streamer (stream arrival):
- * `rodney` comes from an instrument (the Broadcast app, a broadcast desk)
- * and is gated by the PROGRAM the body runs and its pen, not a role —
- * most bodies run none and read `offline` forever, as most never fill a
- * calendar.
+ * ⭐ **Composed on `RodneyApp` only** (the owner, 2026-12-06: *"at least
+ * the phone I can opt in and everyone else can ignore all this"*): a
+ * person who never installed Rodney composes none of this and stores no
+ * field of it. The app reaches its person through `getHost()` — the player
+ * id, the identity path it is saved under, the citizen's filter, the
+ * client facts and the `stream.state` push are all the HOST's. Nobody is
+ * *the* streamer (stream arrival): who may run `rodney` is the PROGRAM the
+ * stream runs and its pen, not a role. Uninstalling forgets all of it.
  */
 
-import type { MixinConstructor, FieldMeta } from '../mixin';
+import type { NestingConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
-import type { HasInteractive } from '../connection/HasInteractive';
-import type { ClientState } from '../connection/ClientState';
-import type { CommandContributions } from '../../api/command';
+import type { AetherHosted } from '../augmentation/AetherHosted';
 import type {
   StreamPhase,
   StreamReason,
@@ -65,18 +68,50 @@ import { MixinApi } from '../../api/mixin';
 import { ModerationNode } from '../moderation/ModerationNode';
 import { PersistableApi } from '../../api/persistable';
 import type { StandbyReason } from './StandbyReason';
+import { Crawl, type CrawlCandidate, type CrawlFollow, type CrawlPassInput } from './Crawl';
+import { AlertQueue, type ReleasedAlert } from './AlertQueue';
+import type { AlertDraft } from './AlertPreset';
+import type { StreamCrawlLine } from '@saxonberg/types';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 
 /**
  * ⭐ Who may re-publish a host's show for its overlay facts: the logics
- * whose facts sit beside the show — the court (Court Day) and the votes (a
- * host's poll). Nobody else pokes a host's feed (P17).
+ * whose facts sit beside the show — the court (Court Day), the votes (a
+ * host's poll) and the stream's own logic (the goal metrics, broadcast D8).
+ * Nobody else pokes a host's feed (P17).
  */
 const FromOverlayFacts = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/api/CourtLogic#CourtLogic'),
   SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#VoteLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic'),
 );
+
+/** The stream's own logic — the intake, the arrival, the tip, the verdict (broadcast D61). */
+const FromStreamLogic = SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic');
+
+/**
+ * ⭐ Who raises an alert (broadcast D9, D61): the stream's logic (a platform
+ * event, an arrival, a tip, a verdict) and `rodney alert <kind>` (a
+ * rehearsal) — never anyone else, so nothing reaches `playAlert` around
+ * its gate.
+ */
+const FromTheAlertRaisers = SecurityPolicies.AnyOf(
+  FromStreamLogic,
+  SecurityPolicies.FromModule('/platform/idea/cmd/stream/rodney/RodneyAlertController'),
+);
+
+/** `rodney alert --off|--on` holds and releases the queue — its controller only (D61). */
+const FromTheAlertVerb = SecurityPolicies.FromModule('/platform/idea/cmd/stream/rodney/RodneyAlertController');
+
+/** `rodney ticker` steers the streamer's own lines — its controller only (D61). */
+const FromTheTickerVerb = SecurityPolicies.FromModule('/platform/idea/cmd/stream/rodney/RodneyTickerController');
+
+/**
+ * Forgetting the tokens is the app's own act at uninstall (broadcast G3,
+ * D61): `RodneyApp.releaseForUninstall` calls it on itself.
+ */
+const FromTheAppItself = SecurityPolicies.SelfOnly;
 
 /** The chat services a streamer's channels can name. */
 export type BroadcastService = 'twitch' | 'youtube' | 'kick';
@@ -115,6 +150,31 @@ const SHOW_KEYS: ReadonlySet<string> = new Set([
 /** The outro's length when the setting is unreadable. */
 const OUTRO_FALLBACK_MS = 60_000;
 
+/** The crawl's no-repeat window when the setting is unreadable (broadcast D6). */
+const TICKER_WINDOW_FALLBACK_MS = 600_000;
+
+/** The alert burst window when the setting is unreadable (broadcast D9). */
+const ALERT_BURST_FALLBACK_MS = 10_000;
+
+/** One of the streamer's own crawl lines — their words, or a preset's (`preset` names it). */
+export interface TickerLine {
+  text: string;
+  preset?: string;
+}
+
+/**
+ * `rodney ticker`'s answer (broadcast D6, D20): whether the line rides the
+ * crawl now (on air) or waits for the next broadcast, and how many lines a
+ * clear took off.
+ */
+export interface TickerAnswer {
+  onAir: boolean;
+  cleared: number;
+}
+
+/** What one crawl pass is given beyond the streamer's own lines. */
+export type CrawlGather = Omit<CrawlPassInput, 'own'>;
+
 /** The surface other Stuff (and the controller) speak to. */
 export interface BroadcastHost {
   getStreamPhase(): StreamPhase;
@@ -128,23 +188,51 @@ export interface BroadcastHost {
   nameTopic(topic: string | null): void;
   planAgenda(items: string[]): void;
   advanceStreamAgenda(): BroadcastResult;
-  /** The path of the program this body runs (stream arrival D12), or null. */
+  /** The path of the program this stream runs (stream arrival D12), or null. */
   getStreamProgram(): string | null;
-  /** Point the body at a program — the program loads with it; a gone one clears. */
+  /** Point the stream at a program — the program loads with it; a gone one clears. */
   setStreamProgram(path: string | null): Promise<void>;
   steerRotation(action: 'pin' | 'skip' | 'clear', key: string | null): BroadcastResult;
-  noteVerb(verb: string): void;
+  /** `rodney ticker <line>` / `--preset` / `--clear` — the streamer's own crawl lines. */
+  steerTicker(action: 'put' | 'clear', line?: TickerLine): TickerAnswer;
+  getTickerLines(): TickerLine[];
+  /** One crawl pass at `nowMs` (broadcast D6): the own lines lead, the rest aged. */
+  passCrawl(gather: CrawlGather, nowMs: number): StreamCrawlLine[];
+  /** Offer an event line (a welcome, a verdict) to the next pass. */
+  offerCrawlLine(line: CrawlCandidate, nowMs: number): void;
+  /** Offer a follow (broadcast D10): it rides the next pass, collapsed with the others. */
+  offerCrawlFollow(follow: CrawlFollow, nowMs: number): void;
+  /** The event lines and follows waiting for the next pass — unaged (`rodney ticker`). */
+  crawlWaiting(nowMs: number): { events: StreamCrawlLine[]; follows: string[] };
+  /**
+   * Raise an alert (broadcast D9): it leaves for this streamer's overlay
+   * now, or after its burst closes, or — held — when alerts are on again.
+   * `burstKey` collapses gifts from one supporter inside the burst window.
+   */
+  raiseAlert(draft: AlertDraft, burstKey?: string | null): void;
+  /**
+   * `rodney alert --off` (`true`) / `--on` (`false`): answers how many are
+   * waiting (held), or how many the release sent on (resumed).
+   */
+  holdAlerts(on: boolean): number;
+  areAlertsHeld(): boolean;
+  /** The streamer — the player id of the person whose line runs this. */
+  getStreamerId(): string | null;
+  /**
+   * Revoke both tokens (the OBS URL and the Stream Deck's) — at uninstall,
+   * when the app forgets everything it kept (broadcast G3).
+   */
+  forgetTokens(): Promise<void>;
   /** Re-emit the show: what the overlay shows beside it (its polls, the court it holds) moved. */
   republishShow(): void;
   getStreamTokenHash(scope: BroadcastTokenScope): string | null;
   setStreamTokenHash(scope: BroadcastTokenScope, hash: string | null): void;
   show(): StreamShowCore;
   loadControls(extras: Record<string, unknown>): void;
-  rearmBroadcast(): void;
 }
 
 export function BroadcastMixin<
-  TBase extends MixinConstructor<HasInteractive & ClientState>,
+  TBase extends NestingConstructor<Stuff & AetherHosted>,
 >(Base: TBase) {
   class BroadcastMixin extends Base implements BroadcastHost {
     static _mixinName = 'BroadcastMixin';
@@ -160,19 +248,8 @@ export function BroadcastMixin<
       streamAgendaIndex: { persistent: true, runtimeState: true },
       streamTokenHashes: { persistent: true, runtimeState: true },
       streamProgram: { persistent: true, runtimeState: true },
-    };
-
-    /**
-     * ⭐ The body affords NOTHING (stream arrival D17): `rodney` and
-     * `program` come from instruments — the Broadcast app on a phone you
-     * carry (`BroadcastApp`), or a broadcast desk you stand at
-     * (`BroadcastDesk`). The body keeps the RUN, which is state; who may
-     * run it is the program's pen (`requiresProgram`).
-     */
-    static commandContributions: CommandContributions = {
-      self: [],
-      peers: [],
-      environment: [],
+      streamTicker: { persistent: true, runtimeState: true },
+      streamAlertsHeld: { persistent: true, runtimeState: true },
     };
 
     /** The phase. Persisted. */
@@ -190,13 +267,34 @@ export function BroadcastMixin<
     /** sha256 hex of the live token per scope — what `rodney token` rotates. */
     public streamTokenHashes: Partial<Record<BroadcastTokenScope, string>> = {};
     /**
-     * ⭐ The program this body runs (stream arrival D12) — the path of a
+     * ⭐ The program this stream runs (stream arrival D12) — the path of a
      * `program` document, or null. The program holds the standing facts
      * (title, owner, feeds); the RUN stays here. Its setter loads the
-     * program, so a restored body's overlay reads it synchronously.
+     * program, so a restored Rodney's overlay reads it synchronously.
      */
     public streamProgram: string | null = null;
+    /**
+     * ⭐ The streamer's own crawl lines (broadcast D6) — their words and
+     * presets, in the order set. Persisted with the run: they ride every
+     * pass until cleared or the broadcast ends; set off air, they wait for
+     * the next broadcast.
+     */
+    public streamTicker: TickerLine[] = [];
 
+    /**
+     * ⭐ Alerts held (`rodney alert --off`, broadcast D9) — persisted with
+     * the run, so a restart keeps the hold; `rodney off` ends it.
+     */
+    public streamAlertsHeld = false;
+
+    /** What leaves for the overlay, and when — transient (a restart drops what waited). */
+    private streamAlerts: AlertQueue<AlertDraft> | null = null;
+    /** The timer for the next open burst to close — transient. */
+    private streamAlertTimer: ScheduleHandle | null = null;
+    /** Orders the alerts' wording, so they leave in the order released. */
+    private streamAlertChain: Promise<void> = Promise.resolve();
+    /** The crawl, chosen and aged — transient, built on first use (a restart forgets what showed). */
+    private streamCrawl: Crawl | null = null;
     /** The outro timer — transient, re-armed from `streamEndsAt`. */
     private streamOutroHandle: ScheduleHandle | null = null;
     /** The verb of the last command run on air — transient, verb only. */
@@ -278,6 +376,17 @@ export function BroadcastMixin<
     /** `rodney off` (and the outro's fire) — nothing on air. */
     public goOffline(): BroadcastResult {
       this.cancelOutro();
+      // The broadcast ends: the own lines leave with it, and the crawl
+      // forgets what it showed. Lines set off air wait on (D6).
+      if (this.streamPhase !== 'offline') {
+        this.streamTicker = [];
+        this.streamCrawl = null;
+      }
+      // The hold ends with the broadcast, like a pin, and what waited is
+      // dropped — a held queue never leaks into the next show (D9).
+      this.cancelAlertTimer();
+      this.streamAlerts?.clear();
+      this.streamAlertsHeld = false;
       this.streamPhase = 'offline';
       this.streamReason = null;
       this.streamStartsAt = null;
@@ -293,8 +402,8 @@ export function BroadcastMixin<
       const t = topic?.trim() ?? '';
       // ⭐ The on-air topic is text the audience reads (moderation-go-live
       // D19): asked of the streamer before it shows.
-      const self = this as unknown as Stuff;
-      if (t.length > 0 && MixinApi.isCitizen(self)) {
+      const self = this.getHost();
+      if (t.length > 0 && self && MixinApi.isCitizen(self)) {
         const refused = self.expressionRefusal({
           kind: 'speech', node: new ModerationNode('realm'), text: t, freeSlots: [], private: false,
         });
@@ -306,9 +415,9 @@ export function BroadcastMixin<
 
     public planAgenda(items: string[]): void {
       // The agenda shows on the overlay too (D19).
-      const self = this as unknown as Stuff;
+      const self = this.getHost();
       const text = items.map((i) => i.trim()).filter((i) => i.length > 0).join(', ');
-      if (text.length > 0 && MixinApi.isCitizen(self)) {
+      if (text.length > 0 && self && MixinApi.isCitizen(self)) {
         const refused = self.expressionRefusal({
           kind: 'speech', node: new ModerationNode('realm'), text, freeSlots: [], private: false,
         });
@@ -336,7 +445,7 @@ export function BroadcastMixin<
 
     /**
      * The restore door and `program run`'s write: the program loads with
-     * the body (the applier awaits this). ⚠ A program whose document is
+     * the app (the applier awaits this). ⚠ A program whose document is
      * gone is CLEARED with a logged reason — never a throw at login.
      */
     public async setStreamProgram(path: string | null): Promise<void> {
@@ -350,9 +459,9 @@ export function BroadcastMixin<
         await StreamApi.programs().ensure(p);
         this.streamProgram = p;
       } catch (err) {
-        // @quiet logged below; a body citing a gone program runs none —
+        // @quiet logged below; a Rodney citing a gone program runs none —
         // never a throw at login (stream arrival A2).
-        console.warn(`BroadcastMixin: the program '${p}' could not be read; the body runs none:`, err);
+        console.warn(`BroadcastMixin: the program '${p}' could not be read; the stream runs none:`, err);
         this.streamProgram = null;
       }
     }
@@ -378,10 +487,98 @@ export function BroadcastMixin<
     }
 
     /**
-     * Remember the VERB of a command run on air (D6) — the verb only; the
-     * caller never hands the arguments. Re-emits only when it changed.
+     * `rodney ticker <line>` / `--preset <name>` (`put`) and `--clear`
+     * (broadcast D6, D20). A put line is asked of the streamer first —
+     * it is text the audience reads, as the topic is — and rides every
+     * pass until cleared or the broadcast ends; put off air, it waits for
+     * the next broadcast. A clear takes the own and preset lines off.
      */
-    public noteVerb(verb: string): void {
+    @CallSecurity(FromTheTickerVerb)
+    public steerTicker(action: 'put' | 'clear', line?: TickerLine): TickerAnswer {
+      const onAir = this.streamPhase !== 'offline';
+      if (action === 'clear') {
+        const cleared = this.streamTicker.length;
+        this.streamTicker = [];
+        if (cleared > 0) this.persist();
+        return { onAir, cleared };
+      }
+      const text = line?.text.trim() ?? '';
+      if (text.length === 0) throw new Error('BroadcastMixin.steerTicker: a put needs its line');
+      const self = this.getHost();
+      // A preset's words are a pack-authored row, not the streamer's
+      // expression: only a typed line is asked of the filter (D40). The
+      // door URL in `brb` would otherwise trip a new account's link rule.
+      if (!line?.preset && self && MixinApi.isCitizen(self)) {
+        const refused = self.expressionRefusal({
+          kind: 'speech', node: new ModerationNode('realm'), text, freeSlots: [], private: false,
+        });
+        if (refused) throw refused;
+      }
+      this.streamTicker = [...this.streamTicker, line?.preset ? { text, preset: line.preset } : { text }];
+      this.persist();
+      return { onAir, cleared: 0 };
+    }
+
+    public getTickerLines(): TickerLine[] {
+      return this.streamTicker.map((l) => ({ ...l }));
+    }
+
+    /**
+     * ⭐ One pass of the crawl (broadcast D6): the streamer's own and
+     * preset lines lead (on air only — off air they wait), then the
+     * gathered lines aged by the window, the door closing.
+     */
+    public passCrawl(gather: CrawlGather, nowMs: number): StreamCrawlLine[] {
+      const own: StreamCrawlLine[] =
+        this.streamPhase === 'offline'
+          ? []
+          : this.streamTicker.map((l) => ({ source: l.preset ? 'preset' : 'own', text: l.text }));
+      return this.crawl().pass(nowMs, { ...gather, own });
+    }
+
+    @CallSecurity(FromStreamLogic)
+    public offerCrawlLine(line: CrawlCandidate, nowMs: number): void {
+      this.crawl().offer(line, nowMs);
+    }
+
+    @CallSecurity(FromStreamLogic)
+    public offerCrawlFollow(follow: CrawlFollow, nowMs: number): void {
+      this.crawl().offerFollow(follow, nowMs);
+    }
+
+    public crawlWaiting(nowMs: number): { events: StreamCrawlLine[]; follows: string[] } {
+      const crawl = this.crawl();
+      return { events: crawl.waiting(nowMs), follows: crawl.waitingFollows(nowMs) };
+    }
+
+    @CallSecurity(FromTheAlertRaisers)
+    public raiseAlert(draft: AlertDraft, burstKey: string | null = null): void {
+      const count = burstKey !== null ? Math.max(1, draft.count ?? 1) : 1;
+      this.releaseAlerts(this.alerts().admit({ payload: draft, burstKey, count }, Date.now()));
+      this.armAlertTimer();
+    }
+
+    @CallSecurity(FromTheAlertVerb)
+    public holdAlerts(on: boolean): number {
+      const released = this.alerts().setHeld(on, Date.now());
+      this.streamAlertsHeld = on;
+      this.persist();
+      if (on) return this.alerts().waiting();
+      this.releaseAlerts(released);
+      this.armAlertTimer();
+      return released.length;
+    }
+
+    public areAlertsHeld(): boolean {
+      return this.streamAlertsHeld;
+    }
+
+    /**
+     * ⭐ The line's notice (D60): remember the VERB of a command run on air
+     * (D6) — the verb only; the line never hands the arguments. Re-emits
+     * only when it changed.
+     */
+    public onPersonActed(verb: string): void {
       if (!this.isOnAir() && this.streamPhase !== 'standby') return;
       const v = verb.trim().toLowerCase();
       if (v.length === 0 || v === this.streamLastVerb) return;
@@ -390,16 +587,42 @@ export function BroadcastMixin<
     }
 
     /**
+     * ⭐ The line's notice (D60): a show-relevant client fact (the
+     * foreground, the cockpit mode or layout) re-emits the show while a
+     * stream is up.
+     */
+    public onClientFact(key: string): void {
+      if (SHOW_KEYS.has(key) && this.streamPhase !== 'offline') {
+        this.changed({ persist: false });
+      }
+    }
+
+    public getStreamerId(): string | null {
+      return this.getHost()?.getPlayerId() ?? null;
+    }
+
+    @CallSecurity(FromTheAppItself)
+    public async forgetTokens(): Promise<void> {
+      const playerId = this.getStreamerId();
+      const hashes = Object.values(this.streamTokenHashes).filter((h): h is string => typeof h === 'string');
+      this.streamTokenHashes = {};
+      if (!playerId || hashes.length === 0) return;
+      const { StreamApi } = await import('../../api/stream');
+      for (const hash of hashes) await StreamApi.revokeToken(playerId, hash);
+    }
+
+    /**
      * ⭐ What this host's overlay shows BESIDE the show moved — a poll this
-     * host asked, or the court this host holds (court D11, G5) — so the show
+     * host asked, the court this host holds (court D11, G5), or a goal's
+     * count (broadcast D8) — so the show
      * is re-emitted, unchanged, flagged for the feed to re-read those facts
      * for this host alone. The local notice in place of a global poke (P17):
-     * the poll and the court tell the body whose overlay shows them.
-     * Called only by `CourtLogic` and `VoteLogic`.
+     * the poll and the court tell the Rodney whose overlay shows them.
+     * Called only by `CourtLogic`, `VoteLogic` and `StreamLogic` (a goal moved).
      */
     @CallSecurity(FromOverlayFacts)
     public republishShow(): void {
-      const playerId = (this as unknown as Stuff).getPlayerId();
+      const playerId = this.getStreamerId();
       if (playerId) {
         EventApi.emit(Events.StreamShowChanged, { playerId, show: this.show(), factsMoved: true });
       }
@@ -447,12 +670,12 @@ export function BroadcastMixin<
     }
 
     /**
-     * Re-arm after a materialize (D3): an `ending` whose deadline passed
-     * while the world was down goes offline now; one still running is
-     * re-booked. Nothing else re-arms — an Away countdown never moves the
-     * phase on its own.
+     * ⭐ The line's restore notice (D3, D60): once the person's whole record
+     * is back, an `ending` whose deadline passed while the world was down
+     * goes offline now (and saves); one still running is re-booked. Nothing
+     * else re-arms — an Away countdown never moves the phase on its own.
      */
-    public rearmBroadcast(): void {
+    public onRestored(): void {
       this.cancelOutro();
       if (this.streamPhase !== 'ending') return;
       if (this.streamEndsAt === null || this.streamEndsAt <= Date.now()) {
@@ -463,30 +686,99 @@ export function BroadcastMixin<
     }
 
     /**
-     * ⭐ A show-relevant client fact (the foreground, the cockpit mode or
-     * layout) moves the overlay — re-emit while a stream is up.
+     * ⭐ Timers die with the instance (broadcast D47): an uninstall — or
+     * the person's body leaving the world, which takes its apps with it —
+     * books nothing more. The state itself is the record's, already saved.
      */
-    public setClientState(key: string, value: unknown): void {
-      super.setClientState(key, value);
-      if (SHOW_KEYS.has(key) && this.streamPhase !== 'offline') {
-        this.changed({ persist: false });
-      }
+    public onDestruct(): void {
+      this.cancelOutro();
+      this.cancelAlertTimer();
+      super.onDestruct();
     }
 
     /** The streamer's own client facts, read off their client state. */
     private clientFacts(): StreamClientFacts {
-      const self = this as unknown as Stuff & ClientState;
-      const fg = self.getClientState<unknown>('stream.foreground');
+      const self = this.getHost();
+      const known = self !== null && MixinApi.isClientState(self);
+      const fg = known ? self.getClientState<unknown>('stream.foreground') : null;
       const foreground = (STREAM_FOREGROUNDS as readonly unknown[]).includes(fg)
         ? (fg as StreamForeground)
         : null;
-      const layout = self.getClientState<unknown>('cockpit.layout');
+      const layout = known ? self.getClientState<unknown>('cockpit.layout') : null;
       return {
         foreground,
-        mode: MixinApi.isSaxonbergClient(self) ? self.getCockpitMode() : null,
+        mode: self && MixinApi.isSaxonbergClient(self) ? self.getCockpitMode() : null,
         layout: typeof layout === 'string' ? layout : null,
         lastVerb: this.streamLastVerb,
       };
+    }
+
+    /** This broadcast's crawl, built on first use with the `stream.tickerWindowMs` window. */
+    private crawl(): Crawl {
+      if (this.streamCrawl) return this.streamCrawl;
+      let windowMs = TICKER_WINDOW_FALLBACK_MS;
+      try {
+        const n = Number(AppApi.setting(AppSettingKeys.streamTickerWindowMs));
+        if (Number.isFinite(n) && n > 0) windowMs = n;
+      } catch {
+        // @quiet an unreadable setting falls back to the shipped window
+      }
+      this.streamCrawl = new Crawl(windowMs);
+      return this.streamCrawl;
+    }
+
+    /** This stream's alert queue, built on first use with the burst window and the persisted hold. */
+    private alerts(): AlertQueue<AlertDraft> {
+      if (this.streamAlerts) return this.streamAlerts;
+      let burstMs = ALERT_BURST_FALLBACK_MS;
+      try {
+        const v = AppApi.setting(AppSettingKeys.streamAlertBurstMs);
+        const n = v === null || v === undefined || v === '' ? NaN : Number(v);
+        if (Number.isFinite(n) && n >= 0) burstMs = n;
+      } catch {
+        // @quiet an unreadable setting falls back to the shipped burst
+      }
+      this.streamAlerts = new AlertQueue<AlertDraft>(burstMs);
+      if (this.streamAlertsHeld) this.streamAlerts.setHeld(true, Date.now());
+      return this.streamAlerts;
+    }
+
+    /**
+     * ⭐ Alerts leaving the queue are worded by the stream's logic (D14),
+     * one after another, so the overlay receives them in the order they
+     * left. A failure is logged and the next still plays.
+     */
+    private releaseAlerts(released: Array<ReleasedAlert<AlertDraft>>): void {
+      const playerId = this.getStreamerId();
+      if (!playerId || released.length === 0) return;
+      for (const r of released) {
+        this.streamAlertChain = this.streamAlertChain
+          .then(async () => {
+            const { StreamApi } = await import('../../api/stream');
+            await StreamApi.playAlert(playerId, r.payload, r.count);
+          })
+          .catch((err: unknown) => {
+            console.warn(`BroadcastMixin: the ${r.payload.kind} alert did not play — ${String(err)}`);
+          });
+      }
+    }
+
+    /** Book the next open burst's close (ScheduleApi, never a bare timer). */
+    private armAlertTimer(): void {
+      this.cancelAlertTimer();
+      const next = this.streamAlerts?.nextDueAt() ?? null;
+      if (next === null) return;
+      this.streamAlertTimer = ScheduleApi.schedule(Math.max(0, next - Date.now()), () => {
+        this.streamAlertTimer = null;
+        if (!this.streamAlerts) return;
+        this.releaseAlerts(this.streamAlerts.due(Date.now()));
+        this.armAlertTimer();
+      });
+    }
+
+    private cancelAlertTimer(): void {
+      if (this.streamAlertTimer) ScheduleApi.cancel(this.streamAlertTimer);
+      this.streamAlertTimer = null;
     }
 
     private outroMs(): number {
@@ -515,8 +807,7 @@ export function BroadcastMixin<
 
     /** Emit the show to the feed, push it to the streamer, save it. */
     private changed(opts: { persist?: boolean } = {}): void {
-      const self = this as unknown as Stuff;
-      const playerId = self.getPlayerId();
+      const playerId = this.getStreamerId();
       if (playerId) {
         EventApi.emit(Events.StreamShowChanged, { playerId, show: this.show() });
       }
@@ -527,17 +818,20 @@ export function BroadcastMixin<
     /** The controls card's state: the show plus the streamer-only extras. */
     private pushStreamState(): void {
       const value = { ...this.show(), ...this.streamExtras };
-      super.setClientState('stream.state', value);
-      (this as unknown as ClientState).pushClientStateUpdate('stream.state', value);
+      const host = this.getHost();
+      if (!host || !MixinApi.isClientState(host)) return;
+      host.setClientState('stream.state', value);
+      host.pushClientStateUpdate('stream.state', value);
     }
 
     /**
      * ⭐ Save now: the overlay must find this state after a restart, and
-     * the periodic autosave is minutes away. Guests persist nothing.
+     * the periodic autosave is minutes away. The app is saved by saving its
+     * HOST, whose record nests what it keeps (D46). Guests persist nothing.
      */
     private persist(): void {
-      const self = this as unknown as Stuff;
-      if (!MixinApi.isPersistable(self) || !self.shouldPersist()) return;
+      const self = this.getHost();
+      if (!self || !MixinApi.isPersistable(self) || !self.shouldPersist()) return;
       const key = self.getIdentityPath();
       if (!key) return;
       void PersistableApi.capture(self, key).catch((err: unknown) => {

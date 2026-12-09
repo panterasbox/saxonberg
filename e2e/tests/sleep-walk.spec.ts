@@ -14,7 +14,7 @@ import { openWorldAs, runCommand } from './helpers';
  *  - sign out lying down, eight hours pass, and come back to the told line.
  */
 
-const STORE = '/world/terminus/general-store/shop-floor';
+const STORE = '/world/terminus/city/general-store/shop-floor';
 const HEADSET = '/stuff/thing/gear/headset';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const NIGHT = process.env.SLEEP_NIGHT !== '0';

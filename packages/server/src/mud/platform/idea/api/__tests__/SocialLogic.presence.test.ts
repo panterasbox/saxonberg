@@ -28,7 +28,7 @@ import { GroupApi } from "../../../../api/group";
 import { PlayerApi } from "../../../../api/player";
 import { EventApi } from "../../../../api/event";
 import { Events } from "../../../../lib/events";
-import EventRegistry from "../../EventRegistry";
+import EventRegistry from "../../registry/EventRegistry";
 import { StuffApi } from "../../../../api/stuff";
 import PresenceRelay from "../../PresenceRelay";
 import { Stuff } from "../../../../lib/stuff/Stuff";
@@ -96,7 +96,7 @@ let actor: Actor;
 async function makeRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, "/platform/idea/EventRegistry");
+    Stuff._stampTemplatePath(r, "/platform/idea/registry/EventRegistry");
     return r;
   });
   StuffApi.unregister(reg);

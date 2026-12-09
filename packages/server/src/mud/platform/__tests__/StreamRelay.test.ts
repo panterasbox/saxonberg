@@ -100,6 +100,16 @@ describe('StreamRelay (pure-mutator, in-memory)', () => {
     });
   });
 
+  it('removeTuned folds the handle as addTuned does — a mixed-case YouTube channel id closes its read', () => {
+    relay.addTuned(relay.overlaySentinelFor('p1'), 'youtube', 'chat-1', 'UCbwFounder');
+    expect(relay.removeTuned(relay.overlaySentinelFor('p1'), 'youtube', 'UCbwFounder')).toEqual({
+      ok: true,
+      service: 'youtube',
+      key: 'chat-1',
+      emptied: true,
+    });
+  });
+
   it('dropPlayer returns the channels that emptied', () => {
     relay.addTuned('p1', 'twitch', 'b1', 'one');
     relay.addTuned('p2', 'twitch', 'b1', 'one'); // shared channel

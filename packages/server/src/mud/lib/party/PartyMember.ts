@@ -124,7 +124,7 @@ export function PartyMemberMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /** The `party` verb — a party-capable actor's whole party surface. */
     static commandContributions: CommandContributions = {
-      self: ["platform/cmd/social/party.yaml"],
+      self: ["platform/cmd/social/gathering/party.yaml"],
       peers: [],
       environment: [],
     };

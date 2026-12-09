@@ -31,9 +31,9 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const BANK = '/world/terminus/wharfside/bank';
-const SQUARE = '/world/terminus/market/square';
-const YARD = '/world/terminus/goods-yards/yard';
+const BANK = '/world/terminus/city/wharfside/bank';
+const SQUARE = '/world/terminus/city/market/square';
+const YARD = '/world/terminus/city/goods-yards/yard';
 
 const open: Session[] = [];
 

@@ -8,7 +8,7 @@ import { openWorldAs, runCommand, uniqueHandle, mintSession, commandInput } from
  *
  *   1  the page paints sign-in with `/api/front` blocked, and again with it
  *      answering
- *   2  the masthead at the top (the seat holder, Acting while the founder's);
+ *   2  the masthead at the top (the seat holder, and never "Acting");
  *      the show's host line: the host's Compact character, no seat
  *   3  *From the Office of the Prime Minister*: date + headline, the repost
  *      line, the archive link → the archive → back
@@ -44,9 +44,9 @@ function programOf(handle: string): string {
   return handle.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32).replace(/-+$/, '');
 }
 
-async function frontBody(): Promise<{ masthead?: { name: string; seat?: string; acting?: boolean }; show?: { host?: { name: string } } }> {
+async function frontBody(): Promise<{ masthead?: { name: string; seat?: string }; show?: { host?: { name: string } } }> {
   const res = await fetch(`${SERVER_URL}/auth/test-front?now=${Date.now()}`);
-  return (await res.json()) as { masthead?: { name: string; seat?: string; acting?: boolean }; show?: { host?: { name: string } } };
+  return (await res.json()) as { masthead?: { name: string; seat?: string }; show?: { host?: { name: string } } };
 }
 
 /** A signed-out visitor's page. */
@@ -151,7 +151,7 @@ test.describe('front-page sources, in a browser', () => {
       await expect(masthead).toBeVisible();
       await expect(v.getByTestId('masthead-name')).toHaveText(mast!.name);
       await expect(v.getByTestId('masthead-seat')).toHaveText(
-        new RegExp(`^${mast!.acting ? 'Acting ' : ''}Prime Minister$`, 'i'),
+        /^Prime Minister$/i,
       );
       const top = await masthead.boundingBox();
       expect(top && top.y, 'at the top of the page').toBeLessThan(200);

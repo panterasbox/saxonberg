@@ -1,0 +1,16 @@
+# The plumber's yard as a business (water-supply W5). The seat is open: a
+# player who can wipe a joint takes it. The counter sells to anybody.
+extends: /world/terminus/idea/crown-outfit
+data:
+  name: "the plumber's yard"
+  positions:
+    - key: plumber
+      hiring: on-the-spot
+      noun: plumber
+      label: laying pipe for the city
+      wageRate: 4
+      headcount: 1
+  banksAt: goodkin
+  operatingLocations:
+    - /world/terminus/city/goods-yards/plumbing/place/yard
+    - /world/terminus/city/goods-yards/plumbing/thing/counter

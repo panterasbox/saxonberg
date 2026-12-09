@@ -22,7 +22,7 @@ inputSlots:
   measureL: 0.2
 toolCapabilities: []
 outputApplication: tangible
-outputTemplate: /trade/cooking/thing/treated-cut
+outputTemplate: /trade/cooking/thing/provision/treated-cut
 # The water state the working leaves behind. Absolute targets, applied as
 # the STRONGER of each axis — so salting a cut you already dried keeps the
 # drying, and re-salting an already-salted one changes nothing.

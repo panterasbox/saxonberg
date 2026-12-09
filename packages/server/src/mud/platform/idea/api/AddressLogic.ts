@@ -14,7 +14,7 @@ import { TemplatePaths } from '../../../lib/paths';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Addressable } from '../../../lib/address/Addressable';
 import Locality from '../Locality';
-import type AddressRegistry from '../AddressRegistry';
+import type AddressRegistry from '../registry/AddressRegistry';
 import type {
   AddressResolution,
   AddressTrace,
@@ -137,7 +137,7 @@ function registry(): AddressRegistry {
  * (the containment-outward + zone-fallthrough walk in
  * `resolveAddressString`, then the longest-prefix call into the
  * Registry). The durable coverage index lives on the pinned
- * `/platform/idea/AddressRegistry`, whose methods admit this logic singleton
+ * `/platform/idea/registry/AddressRegistry`, whose methods admit this logic singleton
  * (`FromTemplate('/platform/idea/api/address')`). Each method here is gated
  * `FromModule('/api/address#AddressApi')`; shared logic is in
  * module-private free functions, so there are no intra-singleton

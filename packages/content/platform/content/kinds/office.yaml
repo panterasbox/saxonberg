@@ -1,0 +1,28 @@
+# An office of the Compact (archive plan D50): a named seat with one holder.
+# Creating an office is a LEGISLATIVE act, so an office is a row the law
+# creates, not a code table: each row cites the provision that creates or
+# schedules it (`createdBy`, a `<leaf>/<id>` citation — the constitution for
+# an elected seat, the Offices Act's Schedule for an executive one), and the
+# law is the record. Who holds a seat is the `office_holders` collection,
+# never this row.
+#
+# `appointedBy` names the office that seats this one, whose holder also
+# carries its duties while it is vacant; absent, the seat is elected —
+# nobody appoints it, and vacant it has no duties.
+#
+# Shipped in-tree: any file under a directory named `offices` lands at its
+# content-relative path (`content/compact/offices/archivist.yaml` →
+# `/compact/offices/archivist`); the leaf is the office's key.
+title: Office
+traits:
+  shipped: { in-tree: offices }
+  catalogued: { by: /platform/idea/catalogue/OfficeCatalogue, load: whole }
+  titled: { field: name }
+fields:
+  name: { type: string, required: true }
+  # executive · legislative · judicial
+  branch: { type: string, required: true }
+  # constituted · established · statute
+  origin: { type: string, required: true }
+  appointedBy: { type: string }
+  createdBy: { type: string, required: true }

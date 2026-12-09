@@ -29,8 +29,6 @@ import { HotReloadApi } from './hot-reload';
 import { SecurityApi } from './security';
 import { CallSecurity, TestOnly } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
-import { ModuleApi } from './module';
-import { ExecutionContextApi, FrameKind } from './execution-context';
 import { Mixins } from '../lib/mixin';
 import { MixinApi } from './mixin';
 import type { Stuff } from '../lib/stuff/Stuff';
@@ -449,30 +447,8 @@ export interface ConductCode {
   enforcement: string;
 }
 
-/**
- * ⭐ The network boundary (moderation-go-live W5; tightened D25): the call
- * is made by the boundary code ITSELF — no frame at all (the process
- * edge), or exactly one frame below it, a ROOT frame whose target is a
- * class the mud loader never stamped. That is `Backend`, as the target of
- * the root it plants at the network → Application edge (`runRoot(Backend,
- * …)`); Application's own methods are not proxy-mediated, so its call to
- * `noteAddress` / `signupRefusal` lands with that root on top. ⛔ A
- * null-target root is not admitted (the relay readers', a fork's collect —
- * work that may run world code), nor any frame pushed above a root: a
- * Stuff, a controller, a script or an eval always has its own frame on top.
- * Only the framework, the Api tier and `backend/` may plant a root at all
- * (the frame-mutator allowlist, call-security.md). The mud tier cannot
- * import `Backend` to name it (`lint:imports`; the import would also close
- * a cycle through Application), so "the root of a class nothing stamped"
- * is the identity it can check.
- */
-const FromNetworkBoundary = SecurityPolicies.Custom(() => {
-  const stack = ExecutionContextApi.getCallStack();
-  if (stack.length === 0) return true;
-  if (stack.length !== 1) return false;
-  const { kind, target } = stack[0]!;
-  return kind === FrameKind.Root && typeof target === 'function' && ModuleApi.lookup(target) === null;
-}, 'FromNetworkBoundary');
+/** ⭐ The network boundary — see `SecurityPolicies.NetworkBoundary`. */
+const FromNetworkBoundary = SecurityPolicies.NetworkBoundary;
 
 /** The relay's intake (`StreamLogic`) asks about an external chatter's line (D10). */
 const FromStreamLogic = SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic');
@@ -527,8 +503,8 @@ const FromTheSubjectItself = SecurityPolicies.FromMixin(Mixins.Citizen, {
  * player knows the person.
  */
 const FromPersonalLists = SecurityPolicies.AnyOf(
-  SecurityPolicies.FromModule('/platform/idea/cmd/social/ContactsIgnoreController'),
-  SecurityPolicies.FromModule('/platform/idea/cmd/social/ContactsBlockController'),
+  SecurityPolicies.FromModule('/platform/idea/cmd/social/people/contacts/ContactsIgnoreController'),
+  SecurityPolicies.FromModule('/platform/idea/cmd/social/people/contacts/ContactsBlockController'),
 );
 
 const LOGIC_PATH = '/platform/idea/api/moderation';
@@ -871,7 +847,7 @@ export class ModerationApi {
    * ten-minute mute can be seen to end (the sanction clock). In a test
    * world the offset is also written to the setting
    * `moderation.testClockOffset` when the acting person may set it (the
-   * Prime Minister — the founder by default), so it survives a restart;
+   * Prime Minister), so it survives a restart;
    * the answer says whether it was. Outside a test world the setting is
    * never read.
    */

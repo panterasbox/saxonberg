@@ -30,7 +30,7 @@ import {
 } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import type { MarkupAugmenter } from '../../../api/mml';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { SpatialZone } from '../../zone/SpatialZone';
 
 const DAY = 86_400;

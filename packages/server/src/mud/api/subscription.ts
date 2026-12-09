@@ -498,7 +498,7 @@ export class SubscriptionApi {
   @CallSecurity(
     SecurityPolicies.AnyOf(
       SecurityPolicies.FromModule('/api/subscription#SubscriptionApi'),
-      SecurityPolicies.FromModule('/platform/idea/MqlSubscriptionRegistry'),
+      SecurityPolicies.FromModule('/platform/idea/registry/MqlSubscriptionRegistry'),
     ),
   )
   public static noteRead(stuffs: readonly Stuff[], fields?: FieldSet): void {
@@ -520,7 +520,7 @@ export class SubscriptionApi {
   @CallSecurity(
     SecurityPolicies.AnyOf(
       SecurityPolicies.FromModule('/api/subscription#SubscriptionApi'),
-      SecurityPolicies.FromModule('/platform/idea/MqlSubscriptionRegistry'),
+      SecurityPolicies.FromModule('/platform/idea/registry/MqlSubscriptionRegistry'),
     ),
   )
   public static perceivedAmong(list: readonly Stuff[], perceives: (s: Stuff) => boolean): Stuff[] {
@@ -541,7 +541,7 @@ export class SubscriptionApi {
   @CallSecurity(
     SecurityPolicies.AnyOf(
       SecurityPolicies.FromModule('/api/subscription#SubscriptionApi'),
-      SecurityPolicies.FromModule('/platform/idea/MqlSubscriptionRegistry'),
+      SecurityPolicies.FromModule('/platform/idea/registry/MqlSubscriptionRegistry'),
     ),
   )
   public static sharedRead<T>(key: string, compute: () => T): T {
@@ -557,7 +557,7 @@ export class SubscriptionApi {
    *
    * @internal the registry's
    */
-  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/MqlSubscriptionRegistry'))
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/MqlSubscriptionRegistry'))
   public static collectProjections<T>(run: () => T, projector: ProjectionCollector): T {
     const prev = SubscriptionApi.#projector;
     SubscriptionApi.#projector = projector;

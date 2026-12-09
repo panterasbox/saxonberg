@@ -43,7 +43,7 @@ import {
   makeStuffAtPath,
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { setFlatTaps } from '@saxonberg/server/mud/lib/species/__tests__/flat-body';
 
 const DAY = 86_400;
@@ -191,7 +191,7 @@ function cherry(): TestPlant {
   };
   const p = makeStuff(() => new TestPlant());
   p.setProfile(profile);
-  p.setHarvestTemplatePath('/trade/farming/thing/cherry');
+  p.setHarvestTemplatePath('/trade/farming/thing/provision/cherry');
   return p;
 }
 
@@ -204,7 +204,7 @@ describe('the forage read', () => {
   beforeEach(() => {
     seq += 1;
     installV1QuantityMarshallers();
-    singleton('/platform/idea/WorldClockRegistry', () => new WorldClockRegistry());
+    singleton('/platform/idea/registry/WorldClockRegistry', () => new WorldClockRegistry());
     base = 300_000_000 + seq * 10_000_000;
     clock = vi.spyOn(WorldClockApi, 'getNow');
     clock.mockReturnValue(Quantity.of(base, 's'));

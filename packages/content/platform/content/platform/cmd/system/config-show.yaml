@@ -1,6 +1,6 @@
 verbs: [config]
 category: system
-controller: /platform/idea/cmd/system/ConfigShowController
+controller: /platform/idea/cmd/system/config/ConfigShowController
 description: "Show one of the world's settings (the Prime Minister's)"
 help: |
   `config <key>` shows one application-wide setting's current value.

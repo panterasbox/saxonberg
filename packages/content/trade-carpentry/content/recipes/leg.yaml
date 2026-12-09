@@ -4,7 +4,7 @@ keywords: [leg]
 inputSlots:
   - { slot: stock, category: wood, minGrade: poor, kind: item, count: 1 }
 toolCapabilities: [cutting]
-outputTemplate: /trade/carpentry/thing/leg
+outputTemplate: /trade/carpentry/thing/timber/leg
 outputMaterial: ''
 outputApplication: tangible
 difficulty: easy

@@ -21,6 +21,11 @@ interface ImportMetaEnv {
   readonly VITE_OBS_WS_URL?: string;
   /** obs-websocket's password, when it has one. */
   readonly VITE_OBS_WS_PASSWORD?: string;
+  /**
+   * Where an alert's sound keys resolve (broadcast D12) — a media store's
+   * base URL. Unset, Rodney serves its own shipped set from `/media/`.
+   */
+  readonly VITE_MEDIA_BASE_URL?: string;
 }
 
 interface ImportMeta {

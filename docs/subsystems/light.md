@@ -846,7 +846,7 @@ and run out of.
   deferred.~~ Shipped (the combustion build); a fuelled light is
   `platform/thing/Lamp`, a `BurnerMixin` over a `LightSource`. ⭐ Since
   thing-rows W5 a `Lamp` can be HUNG (`Adornment`) and the ten places lit
-  by a hung lantern (the `/stuff/thing/lantern` kind: the warming huts and
+  by a hung lantern (the `/stuff/thing/kind/lantern` kind: the warming huts and
   Hollow Mere's shanties, the creamery floor and cellar, the silk house,
   the Hesper's hold, the ropewalk, the diving shop, the colorman's, the
   lavoir) are lit by one that ships full (half a litre) and lit, burns

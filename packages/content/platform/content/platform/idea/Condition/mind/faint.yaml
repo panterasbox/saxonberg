@@ -1,0 +1,13 @@
+# Faint — the break (mind D10). A mind already ragged that takes a shock
+# goes out: real fainting (vasovagal syncope, the faint at the sight of
+# death), under a minute, never lethal, never while dying. The `sedation`
+# effect makes the body read `unconscious`, so an onlooker's `assess` says
+# what it already says of anyone out cold. Afflicted and relieved by the
+# mind itself (`EquanimityMixin`), on its own game-clock alarm.
+class: /platform/idea/Condition
+data:
+  name: faint
+  signature:
+    - { kind: sedation, atStage: 1 }
+  resolution:
+    by: waking

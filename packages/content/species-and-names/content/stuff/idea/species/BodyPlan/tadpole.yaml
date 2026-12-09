@@ -7,6 +7,6 @@ data:
   name: tadpole
   defaultLocomotionMode: swim
   modules:
-    - { module: /species-and-names/body-modules/torso-tadpole, as: [body.torso] }
-    - { module: /species-and-names/body-modules/head-tadpole, as: [body.head], at: body.torso }
+    - { module: /species-and-names/body-modules/torso/torso-tadpole, as: [body.torso] }
+    - { module: /species-and-names/body-modules/head/head-tadpole, as: [body.head], at: body.torso }
     - { module: /species-and-names/body-modules/tail-tadpole, as: [body.tail], at: body.torso }

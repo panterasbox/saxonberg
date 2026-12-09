@@ -82,7 +82,7 @@ export interface PatchRecord {
 /** The catalogue, by path. */
 const CATALOGUE_PATH = '/system/water/idea/WatercourseCatalogue';
 /** The block a cut mints. */
-const BLOCK_ROW = '/stuff/thing/ice-block';
+const BLOCK_ROW = '/stuff/thing/casting/ice-block';
 /** Ice density, kg/m³. */
 const ICE_DENSITY = 917;
 /** Skim ice is open water — the catalogue's one threshold. */

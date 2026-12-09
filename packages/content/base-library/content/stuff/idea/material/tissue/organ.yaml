@@ -7,7 +7,7 @@
 # module may cite it for an organ it has no name for yet.
 class: /platform/idea/material/Flesh
 data:
-  smells: [{ aroma: /base-library/aromas/flesh/raw-meat, strength: 60 }]
+  smells: [{ aroma: /base-library/aromas/food/flesh/raw-meat, strength: 60 }]
   name: organ
   keywords: [organ]
   appearance: a pale, glistening organ

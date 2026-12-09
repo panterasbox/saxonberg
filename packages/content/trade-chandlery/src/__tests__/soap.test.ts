@@ -31,10 +31,10 @@ import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { LyeStrength } from '@saxonberg/server/mud/lib/cleanliness/LyeStrength';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import Ash from '@saxonberg/content-trade-fuel/src/thing/Ash';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { EventApi } from '@saxonberg/server/mud/api/event';
-import EventRegistry from '@saxonberg/server/mud/platform/idea/EventRegistry';
+import EventRegistry from '@saxonberg/server/mud/platform/idea/registry/EventRegistry';
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
 
 /** ⭐ The leach percolates over half a game day (cordage W7): a clock to run it on. */
@@ -50,7 +50,7 @@ function clock(): void {
   // A heap's percolation wake is host-bound: it listens for its host's
   // destruct, which needs the event registry (crowded-rooms D8).
   EventApi._setRegistryForTesting(
-    makeStuffAtPath(() => new EventRegistry(), '/platform/idea/EventRegistry'),
+    makeStuffAtPath(() => new EventRegistry(), '/platform/idea/registry/EventRegistry'),
   );
 }
 /** Let the water work down through the ash: a game day passes (the provider is real ms at scale 1). */
@@ -128,7 +128,7 @@ describe('⭐ idea-rows W3: the shipped wood ash is an Alkali, and the hopper st
     installV1QuantityMarshallers();
     clock();
     const ashRow = YAML.parse(
-      readFileSync(join(HERE, '..', '..', '..', 'base-library', 'content', 'stuff', 'idea', 'material', 'organic', 'ash.yaml'), 'utf8'),
+      readFileSync(join(HERE, '..', '..', '..', 'base-library', 'content', 'stuff', 'idea', 'material', 'mineral', 'ash.yaml'), 'utf8'),
     ) as { class: string; data: { tags: string[] } };
     expect(ashRow.class).toBe('/platform/idea/material/Alkali');
     const h = makeStuff(() => new Hopper());
@@ -140,7 +140,7 @@ describe('⭐ idea-rows W3: the shipped wood ash is an Alkali, and the hopper st
         m.setName('ash');
         m.setTags(ashRow.data.tags);
         return m;
-      }, '/stuff/idea/material/organic/ash'),
+      }, '/stuff/idea/material/mineral/ash'),
     );
     heap.setMass(Quantity.of(2, 'kg'));
     ContainmentApi.move(heap, h);

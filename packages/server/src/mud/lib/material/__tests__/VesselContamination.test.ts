@@ -36,7 +36,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import { TemplatePathPrefixes } from '../../paths';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 
 const BASE = 3_000_000;
 let now = BASE;

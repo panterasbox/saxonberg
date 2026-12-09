@@ -23,7 +23,7 @@ import { Quantity } from "../../../../../lib/quantity";
 import { StuffApi } from "../../../../../api/stuff";
 import { ContainmentApi } from "../../../../../api/containment";
 import { WorldClockApi } from "../../../../../api/worldclock";
-import "../../../WorldClockRegistry";
+import "../../../registry/WorldClockRegistry";
 import { CommandApi, type CommandContext } from "../../../../../api/command";
 import { CommandDefinition } from "../../../../../lib/command/CommandDefinition";
 import {

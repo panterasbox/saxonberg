@@ -51,7 +51,7 @@ const SEEDS = fileURLToPath(new URL('../../../../../../../content/terminus/conte
 const CONTENT = fileURLToPath(new URL('../../../../../../../content/', import.meta.url));
 
 const KEYS = ['aevex', 'goodkin', 'hollis', 'veshko', 'vionne'] as const;
-const BRANCH = '/world/terminus/counting-houses/business';
+const BRANCH = '/world/terminus/city/counting-houses/business';
 
 interface Seed {
   class?: string;
@@ -155,7 +155,7 @@ describe('the five corpo organizations, as authored', () => {
 
 describe('the Goodkin branch, now that its parent exists', () => {
   it('⭐ is appointed by GOODKIN’s committee, not the city’s', () => {
-    const branch = readSeed('world/terminus/counting-houses/business.yaml');
+    const branch = readSeed('world/terminus/city/counting-houses/business.yaml');
     expect(branch.data?.appointingAuthority).toEqual({
       kind: 'committee',
       parcel: '/corpo/goodkin',
@@ -163,12 +163,12 @@ describe('the Goodkin branch, now that its parent exists', () => {
   });
 
   it('⭐ names the corpo as its parent — the first content use of nesting', () => {
-    const branch = readSeed('world/terminus/counting-houses/business.yaml');
+    const branch = readSeed('world/terminus/city/counting-houses/business.yaml');
     expect(branch.data?.parentOrganization).toBe('/corpo/goodkin');
   });
 
   it('stays a Business — the branch is what actually trades', () => {
-    const branch = readSeed('world/terminus/counting-houses/business.yaml');
+    const branch = readSeed('world/terminus/city/counting-houses/business.yaml');
     expect(branch.class).toBe('/platform/idea/Business');
     expect(branch.data?.banksAt).toBe('goodkin');
   });
@@ -239,7 +239,7 @@ describe('⭐ the authority actually separates the company from the city', () =>
     const branch = stand(
       () => new BusinessEntity(),
       BRANCH,
-      readSeed('world/terminus/counting-houses/business.yaml'),
+      readSeed('world/terminus/city/counting-houses/business.yaml'),
     );
     // Members are keyed by IDENTITY PATH — what `group add` writes.
     vi.spyOn(GroupApi, 'isMember').mockImplementation(
@@ -300,7 +300,7 @@ describe('⭐ the authority actually separates the company from the city', () =>
     const branch = stand(
       () => new BusinessEntity(),
       BRANCH,
-      readSeed('world/terminus/counting-houses/business.yaml'),
+      readSeed('world/terminus/city/counting-houses/business.yaml'),
     );
     expect(
       (await branch.organizationChain()).map((o) => o.getTemplatePath()),

@@ -59,7 +59,7 @@ const iceAt = async (day: number) => {
 
 describe('Hollow Mere — the first days of cold', () => {
   it('⭐ the zone and the water author the same site', () => {
-    const zone = read('world/terminus/hollow-mere.yaml').data;
+    const zone = read('world/terminus/hills/hollow-mere.yaml').data;
     const site = read('stuff/idea/Watercourse/hollowmere.yaml').data.site as Record<string, number>;
     expect(zone.latitude).toBe(site.latitudeDeg);
     expect(zone.climateOffsetK).toBe(site.offsetK);

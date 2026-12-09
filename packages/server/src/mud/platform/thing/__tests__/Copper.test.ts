@@ -23,7 +23,7 @@ import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
 import { WorldClockApi } from '../../../api/worldclock';
-import WorldClockRegistry from '../../idea/WorldClockRegistry';
+import WorldClockRegistry from '../../idea/registry/WorldClockRegistry';
 import { TemplatePaths } from '../../../lib/paths';
 import { chargeWood } from '../../../lib/fire/__tests__/burner-fuel';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
@@ -33,7 +33,7 @@ import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Containable } from '../../../lib/spatial/Containable';
 
 const ROW = fileURLToPath(
-  new URL('../../../../../../content/generic-objects/content/stuff/thing/fixture/copper.yaml', import.meta.url),
+  new URL('../../../../../../content/generic-objects/content/stuff/thing/fixture/water-fixture/copper.yaml', import.meta.url),
 );
 const row = (): Record<string, unknown> =>
   (YAML.parse(readFileSync(ROW, 'utf8')) as { data: Record<string, unknown> }).data;

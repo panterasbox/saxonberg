@@ -1,0 +1,42 @@
+# The put-in (the river build, D36): a shelving gravel landing on the
+# Kestrel's left bank a kilometer and a half below its head, where the road
+# down from the pass comes nearest the water. The outfitter's shed stands
+# on it.
+#
+# ⭐ KEPT: the house's boats are sold where they lie, so
+# the shingle is a record — a sold boat is not laid down again at the next
+# restart (`PersistentShore`; no bollards here, so nothing re-ties twice).
+class: /platform/place/PersistentShore
+data:
+  shortDescription: put-in
+  keywords: [put-in, landing, gravel, shingle]
+  register: definite
+  _biomePath: /stuff/idea/biome/outdoor/baseline
+  longDescription: |
+    The road gives up a hundred yards short of the river and a path of boot-polished stones goes the rest of the way, down to a shelf of grey shingle where the Kestrel runs fast and clear and cold, straight off the snow. Canoes lie upturned along the top of the shingle like a row of sleeping animals. A shed with its doors open sells what you need to go down the river, and the woman in it will tell you, unasked, what the river does to people who go without.
+  coords: { x: 0, y: 0, z: 0 }
+  waters:
+    river: "kestrel:headwaters+1.6"
+  frameSite: { frame: /stuff/idea/Watercourse/kestrel, cite: "headwaters+1.5,left", span: 0.2, name: put-in }
+  details:
+    river:
+      keywords: [river, kestrel, water]
+      description: |
+        Clear as glass over the stones and very fast, with the snow's cold still in it. You can see every stone on the bottom, and you can see how quickly they go by.
+  exits:
+    up:
+      destination: /world/terminus/hills/rejection/kestrel-road/upper-climb
+      media: [ground]
+      edgeMinutes: 5
+  props:
+    - /world/terminus/hills/rejection/put-in/thing/counter
+    - /world/terminus/hills/rejection/put-in/thing/hire-book
+    # ⭐ The outfitter's boats, upturned on the shingle — kind rows of the
+    # transport pack (zone null for life), so any of them can go in the river.
+    # The house's: sold where they lie over the counter, let by the day from
+    # the hire book.
+    - { template: /system/transport/thing/canoe, count: 3 }
+    - /system/transport/thing/punt
+    - /system/transport/thing/rowboat
+  cast:
+    - /world/terminus/hills/rejection/put-in/agent/outfitter

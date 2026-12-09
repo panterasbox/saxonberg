@@ -672,7 +672,7 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       // A world with a clock but no event bus (a unit world) cannot hold a
       // host-bound wake: idle, as the reconcile idles with no clock.
       // A presence check that never throws: a test world may stand several.
-      if (StuffApi.findAllByTemplatePath('/platform/idea/EventRegistry').length === 0) return;
+      if (StuffApi.findAllByTemplatePath('/platform/idea/registry/EventRegistry').length === 0) return;
       const frozen = MixinApi.isHasInteractive(self) && self.isLinkdead();
       // ⭐ A body nobody watches holds no wake (cast-in-winter D9): it is
       // brought current when somebody arrives, by the same solve.

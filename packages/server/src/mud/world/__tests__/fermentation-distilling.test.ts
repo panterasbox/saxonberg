@@ -35,7 +35,7 @@ import {
   makeStuff,
   makeStuffAtPath,
 } from '../../lib/security/__tests__/test-setup';
-import '../../platform/idea/WorldClockRegistry';
+import '../../platform/idea/registry/WorldClockRegistry';
 import { forgetProfiles, rememberProfile } from '../../lib/maturation/__tests__/profiles';
 
 // The profile and schedule documents outlive a test (load-on-use W4).
@@ -43,6 +43,10 @@ afterEach(() => forgetProfiles());
 
 const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
 const DISTILLING = join(PACKS, 'trade-distilling');
+// A spirit sits in its family's folder (row-folders W4).
+const spiritRel = (leaf: string): string =>
+  existsSync(join(DISTILLING, 'content/trade/distilling/idea/material/spirit', `${leaf}.yaml`)) ? `spirit/${leaf}` : leaf;
+
 const WINEMAKING = join(PACKS, 'trade-winemaking');
 
 const DAY = 86_400;
@@ -248,23 +252,29 @@ describe('the still recipes (real rows)', () => {
     // wash's 8 — a 40 % spirit at half the dose of an 8 % wash.
     const whiskey = rowData(
       DISTILLING,
-      'content/trade/distilling/idea/material/whiskey.yaml',
+      'content/trade/distilling/idea/material/spirit/whiskey.yaml',
     );
     const wash = rowData(
       DISTILLING,
       'content/trade/distilling/idea/material/wash.yaml',
     );
-    const doseOf = (d: Record<string, unknown>): number =>
-      ((d.toxicity as { type: string; amount: number }[]) ?? []).find(
+    // A dose is per SERVING, and the servings differ (a spirit's dram, a wash's litre — row-folders
+    // W7 made the washes dose by strength), so compare grams of ethanol per litre drunk.
+    const spiritKind = rowData(DISTILLING, 'content/trade/distilling/idea/material/kind/spirit.yaml');
+    const washKind = rowData(DISTILLING, 'content/trade/distilling/idea/material/kind/wash.yaml');
+    const doseOf = (d: Record<string, unknown>, kind: Record<string, unknown>): number =>
+      (((d.toxicity ?? kind.toxicity) as { type: string; amount: number }[]) ?? []).find(
         (t) => t.type === 'alcohol',
       )?.amount ?? 0;
-    expect(doseOf(whiskey)).toBeGreaterThan(doseOf(wash) * 2);
+    const perLitre = (d: Record<string, unknown>, kind: Record<string, unknown>): number =>
+      doseOf(d, kind) / ((kind.servingKg as number) / (kind.density as number));
+    expect(perLitre(whiskey, spiritKind)).toBeGreaterThan(perLitre(wash, washKind) * 2);
   });
 
   it("compounding and fortification consume the SAME neutral spirit (the B2B, D7)", () => {
     const spirit = rowData(
       DISTILLING,
-      'content/trade/distilling/idea/material/neutral-spirit.yaml',
+      'content/trade/distilling/idea/material/spirit/neutral-spirit.yaml',
     );
     const tags = spirit.tags as string[];
     const gin = recipeOf(DISTILLING, 'compound-gin');
@@ -283,7 +293,7 @@ describe('the still recipes (real rows)', () => {
     // The martini's base: compound-gin outputs the shipped gin material
     // the bar's recipe already pours by category.
     expect(gin.getOutputMaterial()).toBe(
-      '/trade/distilling/idea/material/gin',
+      '/trade/distilling/idea/material/spirit/gin',
     );
   });
 });
@@ -304,7 +314,7 @@ describe('the spirit burns (P10)', () => {
     for (const name of spirits) {
       const data = rowData(
         DISTILLING,
-        `content/trade/distilling/idea/material/${name}.yaml`,
+        `content/trade/distilling/idea/material/${spiritRel(name)}.yaml`,
       );
       expect(Number(data.autoignitionTemperature), name).toBeGreaterThan(0);
       expect(Number(data.heatOfCombustion), name).toBeGreaterThan(0);
@@ -314,7 +324,7 @@ describe('the spirit burns (P10)', () => {
     // heated past the authored autoignition — it catches.
     const spiritData = rowData(
       DISTILLING,
-      'content/trade/distilling/idea/material/neutral-spirit.yaml',
+      'content/trade/distilling/idea/material/spirit/neutral-spirit.yaml',
     );
     const material = makeStuffAtPath(() => {
       const m = new Spirit();

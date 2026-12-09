@@ -2,7 +2,7 @@ verbs: [wiki]
 category: system
 # ⭐ One controller per subcommand (controllers-are-io D9); bare `wiki
 # <page>` (the fallthrough) reads, so the verb-level controller is the read's.
-controller: /platform/idea/cmd/system/WikiReadController
+controller: /platform/idea/cmd/system/wiki/WikiReadController
 opens_card: wiki
 description: "Read and write the world's encyclopedia (create / edit / history / rollback / move / delete / protect)"
 help: |
@@ -44,7 +44,7 @@ payload:
     description: "The article source, in wiki markdown (GUI editor; structured-form-only)"
 subcommands:
   create:
-    controller: /platform/idea/cmd/system/WikiCreateController
+    controller: /platform/idea/cmd/system/wiki/WikiCreateController
     description: "Write a page that does not exist yet"
     help: |
       Start a new page. Give it a name; the body rides the editor, or
@@ -85,7 +85,7 @@ subcommands:
         type: string
         required: true
   edit:
-    controller: /platform/idea/cmd/system/WikiEditController
+    controller: /platform/idea/cmd/system/wiki/WikiEditController
     description: "Revise a page (--section / --summary / --draft / --rev)"
     help: |
       Replace a page's body. The prior text is kept as a revision, so
@@ -157,7 +157,7 @@ subcommands:
         type: string
         required: true
   read:
-    controller: /platform/idea/cmd/system/WikiReadController
+    controller: /platform/idea/cmd/system/wiki/WikiReadController
     description: "Read a page (the same as bare `wiki <page>`)"
     help: |
       Render a page for you specifically. Content beyond your reach is
@@ -169,7 +169,7 @@ subcommands:
         type: string
         required: true
   history:
-    controller: /platform/idea/cmd/system/WikiHistoryController
+    controller: /platform/idea/cmd/system/wiki/WikiHistoryController
     description: "List a page's revisions, newest first"
     help: |
       Who changed what, and why. Each line is one revision with its
@@ -182,7 +182,7 @@ subcommands:
         type: string
         required: true
   diff:
-    controller: /platform/idea/cmd/system/WikiDiffController
+    controller: /platform/idea/cmd/system/wiki/WikiDiffController
     description: "Compare two revisions, word by word"
     help: |
       Show what changed between two revisions. With no numbers, it
@@ -210,7 +210,7 @@ subcommands:
         type: string
         required: false
   rollback:
-    controller: /platform/idea/cmd/system/WikiRollbackController
+    controller: /platform/idea/cmd/system/wiki/WikiRollbackController
     description: "Restore an earlier revision (appends; never rewrites history)"
     help: |
       Put a page back the way it was. This APPENDS a new revision
@@ -224,7 +224,7 @@ subcommands:
         type: string
         required: true
   move:
-    controller: /platform/idea/cmd/system/WikiMoveController
+    controller: /platform/idea/cmd/system/wiki/WikiMoveController
     description: "Rename a page; the old name keeps working"
     help: |
       Change a page's name. The old one becomes an alias, so every
@@ -238,7 +238,7 @@ subcommands:
         type: string
         required: true
   delete:
-    controller: /platform/idea/cmd/system/WikiDeleteController
+    controller: /platform/idea/cmd/system/wiki/WikiDeleteController
     description: "Soft-delete a page (moderators; reversible)"
     help: |
       Stop a page resolving for readers. Moderators still see it, its
@@ -248,14 +248,14 @@ subcommands:
         type: string
         required: true
   undelete:
-    controller: /platform/idea/cmd/system/WikiUndeleteController
+    controller: /platform/idea/cmd/system/wiki/WikiUndeleteController
     description: "Restore a soft-deleted page (moderators)"
     args:
       - name: page
         type: string
         required: true
   purge:
-    controller: /platform/idea/cmd/system/WikiPurgeController
+    controller: /platform/idea/cmd/system/wiki/WikiPurgeController
     description: "⚠ Destroy a page AND its revisions (moderators; irreversible)"
     help: |
       For content that must not exist at all — illegal material,
@@ -269,7 +269,7 @@ subcommands:
         type: string
         required: true
   protect:
-    controller: /platform/idea/cmd/system/WikiProtectController
+    controller: /platform/idea/cmd/system/wiki/WikiProtectController
     description: "Set a page's edit floor: anyone | editors | moderators (moderators)"
     help: |
       Tighten a page against vandalism. A page can be made stricter
@@ -284,7 +284,7 @@ subcommands:
         values: [anyone, editors, moderators, none]
         required: true
   preview:
-    controller: /platform/idea/cmd/system/WikiPreviewController
+    controller: /platform/idea/cmd/system/wiki/WikiPreviewController
     description: "Render a body without saving it"
     help: |
       See exactly what saving would produce, before you save. Naming a
@@ -299,7 +299,7 @@ subcommands:
         type: string
         required: false
   links:
-    controller: /platform/idea/cmd/system/WikiLinksController
+    controller: /platform/idea/cmd/system/wiki/WikiLinksController
     description: "What links here"
     help: |
       Every page that links to this one. Follows aliases, so renaming
@@ -309,7 +309,7 @@ subcommands:
         type: string
         required: true
   wanted:
-    controller: /platform/idea/cmd/system/WikiWantedController
+    controller: /platform/idea/cmd/system/wiki/WikiWantedController
     description: "Redlinks, ranked by how many pages want them"
     help: |
       The pages people have linked to and nobody has written. This is
@@ -319,7 +319,7 @@ subcommands:
       Start at the top — those are the gaps the most articles are
       currently pointing into.
   orphans:
-    controller: /platform/idea/cmd/system/WikiOrphansController
+    controller: /platform/idea/cmd/system/wiki/WikiOrphansController
     description: "Pages nothing links to"
     help: |
       Pages that exist but cannot be reached by following links from
@@ -327,7 +327,7 @@ subcommands:
       simply unlinked — but it is usually a sign that something should
       mention it.
   dangling:
-    controller: /platform/idea/cmd/system/WikiDanglingController
+    controller: /platform/idea/cmd/system/wiki/WikiDanglingController
     description: "Articles whose subject no longer exists"
     help: |
       Articles bound to a template that has since been renamed or
@@ -335,7 +335,7 @@ subcommands:
       panel was always derived — but it no longer has a live thing to
       describe, and somebody should rebind or reword it.
   list:
-    controller: /platform/idea/cmd/system/WikiListController
+    controller: /platform/idea/cmd/system/wiki/WikiListController
     description: "List pages, optionally in one namespace"
     args:
       - name: namespace

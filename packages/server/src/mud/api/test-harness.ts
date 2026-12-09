@@ -9,6 +9,7 @@
 // the `testharness` command — and both meet the same rules here, once.
 // See docs/testing.md § The soak lane.
 
+import type { ArchiveAct } from './archive';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { SecurityApi } from './security';
@@ -33,6 +34,9 @@ import {
   type SpeciesReport,
   type StandingHistoryReport,
   type PurgeReport,
+  type MindReport,
+  type ReserveReport,
+  type TraitReport,
 } from '../platform/idea/api/TestHarnessLogic';
 import type { WeatherPinMode } from '../lib/weather/WeatherType';
 import { fileURLToPath } from 'url';
@@ -54,6 +58,9 @@ export type {
   SpeciesReport,
   StandingHistoryReport,
   PurgeReport,
+  MindReport,
+  ReserveReport,
+  TraitReport,
 };
 
 const LOGIC_PATH = '/platform/idea/api/test-harness';
@@ -253,6 +260,38 @@ export class TestHarnessApi {
     );
   }
 
+  /**
+   * ⭐ Stage a mind (mind W1): set its equanimity to a word's middle or a
+   * percent, or — with no level — report it. `body` as {@link bodyReport}'s.
+   */
+  @TestOnly('In a test world, stage a mind with `testharness mind <body> <level>`.')
+  public static setMind(body: string, level: string | null): Promise<MindReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'setMind', () =>
+      logic().setMind(body, level), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * Seed a trait lean as authored evidence (mind W6) — a `claim` row in the
+   * body's disposition ledger, the row a dossier writes at mint. The ledger's
+   * own door (`seedTraitClaims`) is the body's alone; a test world stages
+   * the same evidence here.
+   */
+  @TestOnly('In a test world, seed a lean with `testharness trait <body> <axis> <valence>`.')
+  public static seedTrait(body: string, axis: string, valence: number): Promise<TraitReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'seedTrait', () =>
+      logic().seedTrait(body, axis, valence), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /** Set one of a body's reserves to a level, % (mind W1). */
+  @TestOnly('In a test world, set a reserve with `testharness pool <body> <key> <pct>`.')
+  public static setReserve(body: string, key: string, pct: number): Promise<ReserveReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'setReserve', () =>
+      logic().setReserve(body, key, pct), { acting: { system: 'test-harness' } },
+    );
+  }
+
   @TestOnly('In a test world, afflict a body with `testharness afflict <body> <condition> [stage]`.')
   public static afflict(body: string, conditionPath: string, stage?: number): Promise<AfflictReport> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'afflict', () =>
@@ -332,6 +371,18 @@ export class TestHarnessApi {
     );
   }
 
+  /**
+   * ⭐ The archive's night, now (archive W5): one copy, as 04:00 makes it,
+   * taken `daysAhead` days from now (the soak drive's thirty nights, staged).
+   * Answers the act, or null when copies are not configured. Never the wipe.
+   */
+  @TestOnly('In a test world, run the archive\'s night with `testharness archive-night [days-ahead]`.')
+  public static stageArchiveNight(daysAhead = 0): Promise<ArchiveAct | null> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'stageArchiveNight', () =>
+      logic().stageArchiveNight(daysAhead), { acting: { system: 'test-harness' } },
+    );
+  }
+
   /** ⭐ Take a thing out of the world by id, wherever it is (a wizard's reach into a shut pack). */
   @TestOnly('In a test world, remove a thing with `testharness vanish #<id>`.')
   public static removeThing(stuffId: string): Promise<{ removed: string }> {
@@ -385,7 +436,8 @@ export class TestHarnessApi {
   /**
    * ⭐ Write a document PAST its validator (failure-model D6) — the staged
    * twin of a bad row forced through, so the drive sees a content error
-   * meet a player. Forgets the kind's resident copy so the next read sees it.
+   * meet a player. Writes a declared kind's catalogue card (so a key read finds
+   * it) and forgets the kind's resident copy so the next read sees it.
    */
   @TestOnly('In a test world, force a bad row with the wire harness\u2019s forceDocument() (POST /auth/test-force-document).')
   public static forceDocument(path: string, kind: string, data: Record<string, unknown>): Promise<{ path: string; kind: string }> {

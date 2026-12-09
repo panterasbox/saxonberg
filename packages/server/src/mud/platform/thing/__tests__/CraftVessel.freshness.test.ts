@@ -18,7 +18,7 @@ import { Quantity } from '../../../lib/quantity';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import '../../idea/WorldClockRegistry';
+import '../../idea/registry/WorldClockRegistry';
 
 const HOUR = 3600;
 const BASE = 1_000_000;

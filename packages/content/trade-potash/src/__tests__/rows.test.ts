@@ -22,7 +22,7 @@ describe('the ashery rows', () => {
     expect(egg.class).toBe('/platform/thing/Tool');
     expect(egg.data.capabilities).toEqual(['flotation']);
     const density = YAML.parse(
-      readFileSync(join(HERE, '..', '..', '..', 'platform', 'content', 'platform', 'idea', 'reading', 'density.yaml'), 'utf8'),
+      readFileSync(join(HERE, '..', '..', '..', 'platform', 'content', 'platform', 'idea', 'reading', 'subject', 'density.yaml'), 'utf8'),
     ) as { data: { handTool: string } };
     expect(density.data.handTool).toBe('flotation');
   });

@@ -605,15 +605,20 @@ and not an Idea: an aroma is authored metadata. Nothing writes one after it load
 nothing acts on one, and nothing should find one with MQL. ⭐⭐ **An aroma is named
 by its PATH**, a document's only identity (owner, 2026-11-08): a pack ships
 `content/aromas/<word>.yaml` and the installer stores it under the pack's root, so
-base-library's `smoke` is `/base-library/aromas/smoke` and every reference names
-that — `smells: [{ aroma: /base-library/aromas/smoke, strength: 300 }]`, a dirt's
+base-library's `smoke` is `/base-library/aromas/works/smoke` and every reference names
+that — `smells: [{ aroma: /base-library/aromas/works/smoke, strength: 300 }]`, a dirt's
 `odor: { aroma, ouPerLoad }`, an impart's `type:`, another pack's aroma `parent:`. Two
 packs may each ship a `smoke` and neither is the other. Its **word** is the
 path's last segment, a slug read with its hyphens as spaces.
 
+⭐ **Grouping folders** (row-folders, 2026-12): the 45 roots sit in `food/`, `living/` and `works/`, folders
+with **no aroma document of their own**. `AromaCatalogue.ensure` climbs past such a folder (the miss is
+remembered), so a grouped root is still a root and what a nose reads is unchanged; `lint:aromas` refuses a
+folder that is neither a parent (its document beside it) nor a pure group, so a typo cannot quietly make a root.
+
 ⭐ **The folder is the tree** (documents path identity, 2026-11). A child lives in
-its parent's directory — `aromas/smoke/peat-smoke.yaml` is
-`/base-library/aromas/smoke/peat-smoke`, and its parent is the aroma one segment
+its parent's directory — `aromas/works/smoke/peat-smoke.yaml` is
+`/base-library/aromas/works/smoke/peat-smoke`, and its parent is the aroma one segment
 up (`Aroma.folderParentOf`); an aroma directly under `aromas/` is a root. An aroma
 takes what it leaves unstated (threshold, discipline, liking) from its parent, so
 a child that inherits everything is the empty mapping `{}`. An explicit `parent:`

@@ -7,7 +7,7 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import type TopicCatalogue from '../../../platform/idea/TopicCatalogue';
+import type TopicCatalogue from '../../../platform/idea/catalogue/TopicCatalogue';
 import { DocumentApi } from '../../../api/document';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { MessageApi } from '../../../api/message';
@@ -127,5 +127,16 @@ describe('Topic — the one warm (D13)', () => {
     // …and once warm, a scene is delivered synchronously, as before.
     send('four');
     expect(delivered()).toEqual(['one', 'two', 'three', 'four']);
+  });
+});
+
+describe('topic keys — a family folder never changes the key (row-folders D2)', () => {
+  it('a topic filed under its family folder is keyed, and described, by its leaf', () => {
+    const topics = MessageApi.topics();
+    expect(topics.keyOf('/platform/topics/act/act.deed')).toBe('act.deed');
+    expect(topics.keyOf('/platform/topics/act/act.deed')).toBe('act.deed');
+    topics.install([{ path: '/platform/topics/act/act.deed', data: { family: 'act', label: 'Deeds' } }]);
+    expect(topics.descriptor('act.deed').label).toBe('Deeds');
+    topics.invalidate();
   });
 });

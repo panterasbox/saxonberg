@@ -21,7 +21,7 @@ import Species from '../../../platform/idea/species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { StuffApi } from '../../../api/stuff';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { Quantity } from '../../quantity';
 import { HARM_DEFAULTS } from '../../../platform/idea/Condition';
 import { TemplatePaths } from '../../paths';

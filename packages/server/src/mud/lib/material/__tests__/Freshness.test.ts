@@ -18,7 +18,7 @@ import { Quantity } from '../../quantity';
 import TemplateApplier from '../../../platform/idea/TemplateApplier';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { BlendLabel } from '../../../lib/metabolism/BlendLabel';
 
 const HOUR = 3600;

@@ -1,0 +1,19 @@
+# A crate of cranberries — the floor unit: a `Crate` (Circulating + Populates +
+# an OPEN Container) the sweep stands at target in the farm's stock, holding
+# 12 cranberries minted on hydration. The bar's par line counts the cranberries
+# inside; the crate is what the hand consigns and the keeper buys.
+# ⭐ EXTENDS the empty crate — the slats, the register and the standard
+# `Crate` class come from there; this row states what is IN it.
+#
+# ⚠ Note `keywords:` is restated rather than inherited, on purpose: the
+# parent's list carries `empty`, which is exactly what a crate of limes
+# is not. `replace` is the default rule and it is the right one here.
+extends: /trade/farming/thing/crate/crate
+data:
+  censusKey: produce:cranberry
+  shortDescription: crate of cranberries
+  keywords: [cranberries, crate, cranberry, produce, "crate of cranberries"]
+  longDescription: A slatted wooden crate of cranberries, the grower's stencil on the side.
+  materialTags: [produce, cranberry]
+  props:
+    - { template: /trade/farming/thing/provision/cranberry, count: 12 }

@@ -8,13 +8,13 @@
 
 import "../../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import CorpoCatalogue from "../../../CorpoCatalogue";
+import CorpoCatalogue from "../../../catalogue/CorpoCatalogue";
 import { Template } from "../../../../../lib/stuff/Template";
-import BankOpenController from "../BankOpenController";
-import BankBalanceController from "../BankBalanceController";
-import BankStatementController from "../BankStatementController";
-import BankDepositController from "../BankDepositController";
-import BankWithdrawController from "../BankWithdrawController";
+import BankOpenController from "../bank/BankOpenController";
+import BankBalanceController from "../bank/BankBalanceController";
+import BankStatementController from "../bank/BankStatementController";
+import BankDepositController from "../bank/BankDepositController";
+import BankWithdrawController from "../bank/BankWithdrawController";
 import BankCounter from "../../../../thing/BankCounter";
 import Coin from "../../../../thing/Coin";
 import { BankingApi } from "../../../../../api/banking";
@@ -105,7 +105,7 @@ describe("Banking controllers — verb wiring", () => {
     // A bank's corpo loads with it (documents D7): the dictionary, warmed
     // with no rows — `bank open` then names "the bank".
     const spy = vi.spyOn(Template, "findDescendants").mockResolvedValue([] as never);
-    await makeStuffAtPath(() => new CorpoCatalogue(), "/platform/idea/CorpoCatalogue").onCreate();
+    await makeStuffAtPath(() => new CorpoCatalogue(), "/platform/idea/catalogue/CorpoCatalogue").onCreate();
     spy.mockRestore();
   });
   afterEach(() => {

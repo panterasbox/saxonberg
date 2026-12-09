@@ -27,7 +27,7 @@ import { MessageApi } from '../../../../../api/message';
 import { ContainmentApi } from '../../../../../api/containment';
 import { StuffApi } from '../../../../../api/stuff';
 import { WorldClockApi } from '../../../../../api/worldclock';
-import '../../../WorldClockRegistry'; // registers the class the reconcile probes for
+import '../../../registry/WorldClockRegistry'; // registers the class the reconcile probes for
 import { PersistenceManager } from '../../../../../../backend/PersistenceManager';
 import {
   makeStuff,

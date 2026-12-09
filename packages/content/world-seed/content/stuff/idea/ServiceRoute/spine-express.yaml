@@ -15,12 +15,12 @@ data:
   name: the express
   laneKey: spine
   nodes:
-    - /world/terminus/wharfside/bank
-    - /world/terminus/delight-road/ford
-    - /world/terminus/delight-road/milestone
-    - /world/terminus/delight-road/drove
-    - /world/terminus/delight-road/flats
-    - /world/terminus/delight-road/crossroads
+    - /world/terminus/city/wharfside/bank
+    - /world/terminus/country/delight-road/ford
+    - /world/terminus/country/delight-road/milestone
+    - /world/terminus/country/delight-road/drove
+    - /world/terminus/country/delight-road/flats
+    - /world/terminus/country/delight-road/crossroads
   stops:
-    - /world/terminus/wharfside/bank
-    - /world/terminus/delight-road/crossroads
+    - /world/terminus/city/wharfside/bank
+    - /world/terminus/country/delight-road/crossroads

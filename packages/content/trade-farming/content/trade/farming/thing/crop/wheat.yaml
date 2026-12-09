@@ -11,7 +11,7 @@ data:
   # 49 rows across eight packs authored a material that never landed,
   # silently. This sack was "not grain" at the mill; a loaf had no
   # material to eat. Found by the grain-chain wire flow.
-  _materialPath: /stuff/idea/material/food/wheat-grain
+  _materialPath: /stuff/idea/material/food/cereal/wheat-grain
   mass: 25
   # ⭐ Threshed grain is seed: kept back from the harvest and sown at the
   # crop's own rate (field population, seed kept back).

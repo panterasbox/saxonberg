@@ -3,7 +3,7 @@ key: jug
 formClass: closed
 capacityL: 1.7
 proportion: tall
-product: /trade/ceramics/thing/jug
+product: /trade/ceramics/thing/clay-vessel/jug
 seats:
 - handle
 greenScale: 1.0
