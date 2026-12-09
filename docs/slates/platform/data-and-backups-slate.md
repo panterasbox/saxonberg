@@ -545,6 +545,18 @@ Every concept the archive build needs, what already does it, and whether the bui
 | off-box storage | nothing (no bucket, the box holds no AWS credentials) | **genuinely new**: S3 with Object Lock, write-only credentials on the box |
 | the banking re-warm after the wipe | `BankingApi.rewarm` on !778 (D27) | **carried** as the separate wipe fix |
 
+## Reuse ledger for the plan (the bench and hosting, 2026-12-09)
+
+| the build needs | already does it | reuse or generalize |
+|---|---|---|
+| a crowd of ordinary players | `packages/wire/src/harness/crowd.ts` (thirty players, `/healthz` loop sampling), `crowd.soak.wire.test.ts` | **generalize**: a route through named go-live venues instead of the plaza |
+| counting database operations | the db-performance drive's trace (2026-12-05: ops by collection and verb, pool waits) | **reuse** its counter; the report adds per-player and per-hour ratios |
+| storage growth | the archive's per-collection copy sizes; collection stats | **reuse** |
+| the move | `archive restore` (inserts missing rows, refuses while the world answers), `archive drill` (digests) | **reuse**; the plan decides whether `restore` needs an "into another cluster" target or the runbook swaps the URI |
+| the runbook home | `/ops` (archive build) | **reuse** |
+| the weekly budget run | the soak lane, `.soak/load.log`, the cost table in `.soak/catches.md`, soak issues | **reuse**; one scheduled entry |
+| quiet-hour scheduling | the orchestrator ([orchestration.md](../../orchestration.md)) | **reuse** |
+
 ## Open questions for the owner
 
 1. **The constitution:** add the invariant *"any state the polity relies on is derivable from the record"* to Art. VII?
