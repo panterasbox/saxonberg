@@ -680,15 +680,15 @@ function main(): void {
   const selves: string[] = [];
   // ⭐ The reviewed exemptions (file suffix + why): never an `@internal`.
   const RAW_EXEMPT: ReadonlyArray<{ file: string; why: string }> = [
-    { file: 'social/ContactsRemoveController.ts', why: 'the offline `~list:name` fallback (D-B12) — a person not in the world binds nothing' },
-    { file: 'social/HailController.ts', why: 'signalling-slate — hail\'s matchers' },
-    { file: 'social/WhoController.ts', why: '`who --country` is a search, not a name' },
-    { file: 'social/SoulControllerBase.ts', why: 'an emote VERB — a command word, normalized as the key it is (C2)' },
-    { file: 'social/SoulDeleteController.ts', why: 'an emote VERB key (C2)' },
-    { file: 'social/SoulEditController.ts', why: 'an emote VERB key (C2)' },
-    { file: 'social/SoulMakeController.ts', why: 'a NEW emote verb key, normalized as it is minted (C2)' },
-    { file: 'social/SoulSearchController.ts', why: '`soul search` is a search, not a name' },
-    { file: 'social/SoulShowController.ts', why: 'an emote VERB key (C2)' },
+    { file: 'social/people/contacts/ContactsRemoveController.ts', why: 'the offline `~list:name` fallback (D-B12) — a person not in the world binds nothing' },
+    { file: 'social/speech/HailController.ts', why: 'signalling-slate — hail\'s matchers' },
+    { file: 'social/people/WhoController.ts', why: '`who --country` is a search, not a name' },
+    { file: 'social/speech/soul/SoulControllerBase.ts', why: 'an emote VERB — a command word, normalized as the key it is (C2)' },
+    { file: 'social/speech/soul/SoulDeleteController.ts', why: 'an emote VERB key (C2)' },
+    { file: 'social/speech/soul/SoulEditController.ts', why: 'an emote VERB key (C2)' },
+    { file: 'social/speech/soul/SoulMakeController.ts', why: 'a NEW emote verb key, normalized as it is minted (C2)' },
+    { file: 'social/speech/soul/SoulSearchController.ts', why: '`soul search` is a search, not a name' },
+    { file: 'social/speech/soul/SoulShowController.ts', why: 'an emote VERB key (C2)' },
   ];
   const raws: string[] = [];
   const vias: string[] = [];

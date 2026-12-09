@@ -17,7 +17,7 @@ import { StuffApi } from '../../../api/stuff';
 import type { Stuff } from '../../stuff/Stuff';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { rememberProfile } from './profiles';
 
 class TestWheel extends RipeningMixin(Provision) {

@@ -741,8 +741,8 @@ create free-floating helper modules.
 | Named value-object / vocabulary / registry | `lib/<subsystem>/` (or top-level `lib/`) | `PascalCase.ts` / lowercase | A substrate primitive that isn't an instanceable Stuff but IS the module's one concept: value class (`Light`, `Quantity`), enum-like vocabulary + its validation array, or a platform registry (`lib/mixin.ts`, `lib/paths.ts`). The home that kills the `types.ts` reflex. |
 | Api | `api/` | lowercase `feature.ts` | Static `FeatureApi` — a thin, typed, gated **forwarding shell**; ends with `SecurityApi.decorateApiClass(FeatureApi)`. Exports only the class + its call-shape types (nothing instanceable). |
 | Api logic singleton | `platform/idea/api/` | `PascalCaseLogic.ts` | Stateless `Stuff` (`extends ApiLogic`, which extends `Idea`; no `PostRegistrationMixin`) holding a convertible Api's logic + protected internals; `@internal` on the class, methods gated `FromModule('/api/<feature>#<Feature>Api')`; HMR-able at `/platform/idea/api/<feature>`. The `FooApi` statics forward here. (`ApiLogic` is the shared base that makes every logic singleton residency-exempt — see [residency.md](./docs/subsystems/residency.md).) |
-| Controller | `platform/idea/cmd/<category>/` | `PascalCaseController.ts` | Command controller (MVC pair with a YAML view in the platform pack's `content/platform/cmd/<category>/`). |
-| Command YAML | `packages/content/platform/content/platform/cmd/<category>/` | lowercase `verb.yaml` | The view side of a command — **content** (the `command-view` document kind), not kernel source. |
+| Controller | `platform/idea/cmd/<category>/[<sub-area>/][<verb>/]` | `PascalCaseController.ts` | Command controller (MVC pair with a YAML view in the platform pack's `content/platform/cmd/<category>/`). A verb with 3+ controllers gets a verb folder; a category over 25 splits into sub-areas (`lint:folders`). |
+| Command YAML | `packages/content/platform/content/platform/cmd/<category>/[<sub-area>/]` | lowercase `verb.yaml` | The view side of a command — **content** (the `command-view` document kind), not kernel source. |
 | Hook | `platform/idea/hooks/` | `PascalCaseHook.ts` | PM `aroundSave` / `aroundDelete` hooks. |
 | Decorator | `lib/security/` | `decorators.ts` / `PascalCase.ts` | Decorator factories (`CallSecurity`, `Unshadowable`, `Final`, `Shadowing`, `ShadowSecurity`, `RequiresActive`). A decorator is a function by nature — these files are the only home where `export function` is the *concept*, not a stray helper. |
 
@@ -812,7 +812,7 @@ reason.
   `mixin.ts`, `containment.ts`, `message.ts`).
 - **Command YAML views**: engine verbs in the **platform content pack**,
   `packages/content/platform/content/platform/cmd/<category>/`, lowercase
-  (`perception/look.yaml`, `social/say.yaml`) — installed as
+  (`perception/look.yaml`, `social/speech/say.yaml`) — installed as
   `command-view` documents and served store-first by `CommandApi`
   (`mud/cmd/` is gone since content-packs wave 2); **domain-local
   verbs** (a verb that only exists where a locality's content is) in
@@ -903,15 +903,15 @@ reason.
   its clone-namespace template path, so you can find one from the other
   by path alone. The two call-security identities are now the **same
   `/`-absolute, mud-rooted shape** — a **module-id** (code provenance,
-  `resolveModuleId`: `/platform/idea/cmd/governance/OfficeController`) and a
+  `resolveModuleId`: `/platform/idea/cmd/governance/OfficeListController`) and a
   **template path** (clone lineage, `getTemplatePath`:
-  `/platform/idea/cmd/governance/OfficeController`). They're told apart by
+  `/platform/idea/cmd/governance/OfficeListController`). They're told apart by
   *which policy reads which* (`FromModule` → module-id, `FromTemplate` →
   template path), NOT by string shape — so for a controller/singleton
   whose source mirrors its template, both are literally the same string,
   and `FromModule('/platform/…')` alone gates a cloned instance (it matches by
   class provenance). Holds today for content classes, singletons
-  (`platform/idea/OfficeRegistry.ts` → `/platform/idea/OfficeRegistry`), and controllers.
+  (`platform/idea/registry/OfficeRegistry.ts` → `/platform/idea/registry/OfficeRegistry`), and controllers.
   **The one deliberate exception is the `*Logic` singletons**: the
   template is named for the feature while the class is named for the
   logic — `platform/idea/api/PartyLogic.ts` registers at `/platform/idea/api/party` (same
@@ -1043,7 +1043,7 @@ good"* and none said *"a movable"*. Two prefixes name a variant:
 
 **Placement within `platform/<branch>/`:** flat at `platform/<branch>/<Name>.ts` by default. A
 `platform/<branch>/<cluster>/` directory only where 3+ cohesive classes land together
-— today `equipment/`, `modalities/`, `location/`, `species/`, `magic/`, `zone/`,
+— today `equipment/`, `modalities/`, `location/`, `species/`, `magic/`, `zone/`, the `/platform/idea` role folders (`registry/`, `catalogue/`, `source/`, `warden/`, `standings/`),
 `corpo/`, `persistence/`, `sandbox/`, `material/`, plus the pre-existing
 `instrument/`. ⚠ **No cluster is load-bearing — `material/` included.**
 Materials load per row by their doors (a holder's constituent field, an
@@ -1252,7 +1252,7 @@ orchestration cases:
 | Authoring `container:` on a row so every clone lands somewhere (retired 2026-10-15) | Stuff clones into null and is placed by itself or its creator: a place's `props:`/`cast:`, a fixture's `seatIn:`, a producer stock's `stockLines`, or the verb that minted it. `clone` places post-clone (`--into` → `--here` → self-placement → giver fallback). `lint:instanceable` refuses `container:`. See [spatial.md](./docs/subsystems/spatial.md). |
 | `await GroupApi.isMember(playerId, ref)` inside a controller to gate a staff verb | `await AccessApi.can(giver, action, resource)` — resolves title via `ParcelApi.ownerOf` (parcel registry, longest-prefix) then dispatches on owner kind (group / player / organization); untitled → `null` → **denied**. See [access.md](./docs/subsystems/access.md) + [parcel.md](./docs/subsystems/parcel.md). |
 | Hard-coded "is this player an admin?" check | `await AccessApi.can(giver, action, resource)` (resource-targeted), or `AccessApi.canMutateZone(giver, zone)` for Zone-Template targets, `AccessApi.canAtPath(giver, action, path)` for the path-addressed trees, `AccessApi.heldExtents(giver)` for a within-your-extent listing (there is no author tier), `AccessApi.isWizard(giver)` is the orthogonal axis for **authoring TypeScript only** — asked solely by `AccessApi.sourceWriteRefusal` (a code-file write) and `eval`; a new `isWizard` check anywhere else is wrong by shape (`lint:wizard-axis`; see [access.md](./docs/subsystems/access.md)), `AccessApi.isArchwizard(giver)` for the wizard-conferral axis. |
-| Reaching `AccessRegistry` directly via `StuffApi.findByTemplatePath('/platform/idea/AccessRegistry')` and calling its methods | `AccessApi` — the Registry's public methods carry `@CallSecurity(FromModule('/api/access#AccessApi'))` and throw on any other caller. The facade is the only legitimate path. |
+| Reaching `AccessRegistry` directly via `StuffApi.findByTemplatePath('/platform/idea/registry/AccessRegistry')` and calling its methods | `AccessApi` — the Registry's public methods carry `@CallSecurity(FromModule('/api/access#AccessApi'))` and throw on any other caller. The facade is the only legitimate path. |
 | `static collectionName = 'users'` (or a module constant holding the literal) | `static collectionName = Collections.Users` — a literal names a collection the vocabulary cannot see, so it gets no schema doc, no index, no sandbox policy and no help topic, silently. Enforced by `pnpm lint:schema`; `__tests__` fixtures are the one exemption. |
 | `import { readFileSync } from 'fs'` (or `path`/`url`/`yaml`/`../backend/…`) anywhere in the mudlib | Only `api/**` + `platform/idea/api/**` import outside `src/mud/`. To load an authored data file: `SourceTreeApi.readYamlResource(import.meta.url, '…/file.yaml')` (`import.meta.url` is a language construct, not an import). Also `readResource` / `readJsonResource` / `listResource` (a directory of authored files) / `parseYaml` / `toMudPath` / `resolveFrom`. Enforced by `pnpm lint:imports`. |
 
@@ -1339,6 +1339,7 @@ See [persistence.md § Collections](./docs/subsystems/persistence.md).
   bootstrap-special Apis (`ExecutionContextApi`, `ModuleApi`,
   `SecurityApi`, `ProxyApi`) deliberately don't self-decorate — see
   [docs/subsystems/call-security.md](./docs/subsystems/call-security.md).
+- **A row or document sits in its family's folder, 25 files at most** (`lint:folders`; templates.md).
 - **A content row states only what is its own**: extend a kind, never
   copy a neighbor row's lines, and choose the per-individual fields (name,
   species, words, dossier — for a thing, what it measures, is made of,

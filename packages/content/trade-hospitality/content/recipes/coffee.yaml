@@ -7,5 +7,5 @@ inputSlots:
 - { slot: coffee, category: coffee, minGrade: fair, measureL: 0.25 }
 toolCapabilities: []
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/mug
+outputTemplate: /trade/hospitality/thing/serving-vessel/mug
 outputAppearance: a mug of black coffee, steaming

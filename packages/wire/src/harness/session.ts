@@ -588,7 +588,7 @@ export class Session {
    */
   static async embody(
     handle: string,
-    picks: { species?: string; name?: string; pronouns?: string } = {},
+    picks: { species?: string; name?: string; pronouns?: string; sex?: string } = {},
     door: { from?: ArrivalDoor; confirm?: string; linked?: SessionOptions['linked'] } = {}
   ): Promise<Session> {
     await assertPacksPresent();
@@ -622,7 +622,7 @@ export class Session {
     const species = picks.species ?? 'human';
     for (const text of [
       `embody species ${species}`,
-      `embody sex female`,
+      `embody sex ${picks.sex ?? 'female'}`,
       `embody name ${given}`,
       `embody pronouns ${picks.pronouns ?? 'they'}`,
     ]) {

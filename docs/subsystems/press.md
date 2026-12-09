@@ -252,7 +252,7 @@ do not shorten the window — never a read of every release. It stays on
 the boot list because `PressApi.recent()` is read synchronously at
 session entry.
 
-A release's card declares three keys (its kind declaration, `/platform/kinds/release`): `date`
+A release's card declares three keys (its kind declaration, `/platform/kinds/paper/release`): `date`
 (the order, from the `dated` trait), `pinned` (the ticker's pins) and `releaseId` (the load by
 id) — each derived from the release's data on write
 ([document-store.md](./document-store.md)). The document store's
@@ -547,13 +547,13 @@ bulletin.
 ## The Gazette prints the index (economic bootstrap, 2026-09)
 
 Nothing new in the substrate. The terminus pack ships a second publisher,
-**the Terminus Gazette** (`/world/terminus/gazette`: an `Organization`
+**the Terminus Gazette** (`/world/terminus/city/gazette`: an `Organization`
 with the publisher fields, `realm: world`, `visibility: public`, an
 `editor` seat in `publishingPositions`, the committee over
 `/world/terminus` appointing) with an NPC editor on its roster whose
 `prints` beat (`lib/behavior/prints.ts`) runs `press post "Prices: the
 basket stands at … against a base of one hundred" --as
-/world/terminus/gazette --kind notice` once every
+/world/terminus/city/gazette --kind notice` once every
 `press.indexEditionGameHours` of GAME time. (`press.frontPage` listed the
 Gazette until front-page-sources; the front page now stocks the Office of
 the Prime Minister alone, which may repost an edition.) ⭐ The state aggregates, never reports —
@@ -567,7 +567,7 @@ frame — the stamp keeps a driven act off a player's name), while a
 release derives its author from the frame and fails closed without one.
 The editor's beat is their own act, so `prints` calls `executeCommand`
 and the release carries Hesper Quill as its author. The editor is a
-terminus class (`src/gazette/agent/Editor`) that affords the platform
+terminus class (`src/city/gazette/agent/Editor`) that affords the platform
 `press` view on self: a `Cast` with the platform bundle finds the
 crafting `press` first (the verb-collision rule — the paper's chart is
 the instrument here, not a machine).

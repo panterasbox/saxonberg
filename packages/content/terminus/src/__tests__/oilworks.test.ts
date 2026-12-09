@@ -19,7 +19,7 @@ import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 
 const TERMINUS = fileURLToPath(new URL('../../content/', import.meta.url));
-const OILWORKS = `${TERMINUS}world/terminus/goods-yards/oilworks`;
+const OILWORKS = `${TERMINUS}world/terminus/city/goods-yards/oilworks`;
 const FUEL = fileURLToPath(
   new URL('../../../trade-fuel/content/', import.meta.url),
 );
@@ -31,10 +31,10 @@ function doc(file: string): { data: Record<string, unknown>; class: string } {
   };
 }
 
-const OUTFIT_PATH = '/world/terminus/goods-yards/oilworks/idea/outfit';
-const STOCK_PATH = '/world/terminus/goods-yards/oilworks/thing/stock';
-const HAND_PATH = '/world/terminus/goods-yards/oilworks/agent/hand';
-const DISTRIBUTOR = '/world/terminus/counting-houses/distributor/thing/counter';
+const OUTFIT_PATH = '/world/terminus/city/goods-yards/oilworks/idea/outfit';
+const STOCK_PATH = '/world/terminus/city/goods-yards/oilworks/thing/stock';
+const HAND_PATH = '/world/terminus/city/goods-yards/oilworks/agent/hand';
+const DISTRIBUTOR = '/world/terminus/city/counting-houses/distributor/thing/counter';
 
 describe('the oil works outfit', () => {
   it('the outfit is a Business appointed by the Ministry of Trade, staffed by the hand', () => {
@@ -48,7 +48,7 @@ describe('the oil works outfit', () => {
     expect(slots[0]!.assignee).toBe(HAND_PATH);
     expect(outfit.data.operatingLocations).toEqual(
       expect.arrayContaining([
-        '/world/terminus/goods-yards/oilworks/place/floor',
+        '/world/terminus/city/goods-yards/oilworks/place/floor',
         STOCK_PATH,
       ]),
     );
@@ -94,7 +94,7 @@ describe('the oil works outfit', () => {
     const floor = doc(`${OILWORKS}/place/floor.yaml`);
     expect(floor.data.props).toEqual(expect.arrayContaining([STOCK_PATH]));
     const exits = floor.data.exits as Record<string, { destination: string }>;
-    expect(exits.southeast?.destination).toBe('/world/terminus/goods-yards/yard');
+    expect(exits.southeast?.destination).toBe('/world/terminus/city/goods-yards/yard');
     expect(floor.data.cast).toEqual(expect.arrayContaining([HAND_PATH]));
   });
 

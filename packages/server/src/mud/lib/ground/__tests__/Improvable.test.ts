@@ -41,7 +41,7 @@ import { CommandApi } from '../../../api/command';
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../quantity';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { StackableMixin } from '../../stuff/Stackable';
 
 class TestGround extends ImprovableMixin(Idea) {}
@@ -181,7 +181,7 @@ describe('⭐⭐ it goes back (D58)', () => {
   let base: number;
 
   beforeEach(() => {
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     base = WorldClockApi.getNow().rawValue();
     clock = vi.spyOn(WorldClockApi, 'getNow');
     clock.mockReturnValue(Quantity.of(base, 's'));

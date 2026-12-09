@@ -14,7 +14,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../../lib/quantity';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { setFlatTaps } from '../../species/__tests__/flat-body';
 import { standShippedConditions } from '../../vitals/__tests__/conditions';
 
@@ -59,7 +59,7 @@ describe('a tap has a sex and a rest', () => {
     // A body sleeps by its kind's rule (organism-sleep): the asleep row stands.
     await standShippedConditions();
     installV1QuantityMarshallers();
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     makeStuffAtPath(() => {
       const s = new Species();
       // ⭐ W3: the udder is a female's part; wool is on every body.

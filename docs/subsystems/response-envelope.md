@@ -346,6 +346,15 @@ gate names — `git grep "reason: '"` gives the inventory. New
 controllers should reuse existing reasons where the semantics
 match.
 
+### A reason's code is its word, in any folder (row-folders, 2026-12)
+
+Reason rows live in subsystem folders (`reasons/court/case/`, `reasons/moderation/mod/`, …). The `reason` kind is
+`keyworded: { unique: true }`, so a code names one document across every pack, and `ReasonCatalogue.find(code)`
+resolves a bare word by the store's word card, on use — never a boot read, never a folder scan. `codeOf` is the
+leaf at any depth. A controller still writes `refuse(context, 'not-holder')`; a script's `try … on locked`
+still catches it. A database installed before this has reason documents with no word card: re-install (the
+deploy reset does it).
+
 ### ⭐⭐ `refused` — a refusal worded by its row (failure-model, 2026-11)
 
 A migrated controller does not word its refusals at all. The object that
@@ -371,8 +380,8 @@ interface RefusedNote {
 
 and keeps the live refusal for a script (`getRefusal()`). It sends
 nothing. **The words are the reason's ROW** — a `reason` document at
-`<pack root>/reasons/<code>` (`content/reasons/locked.yaml` →
-`/platform/reasons/locked`) declaring its facts and a Liquid `says`. The
+`<pack root>/reasons/<code>` (`content/reasons/boundary/locked.yaml` →
+`/platform/reasons/boundary/locked`) declaring its facts and a Liquid `says`. The
 emit sweep (`emitDispatchResponse`, async since this build) loads the row
 on use, renders it for the facts and sends the line on the row's topic,
 before the envelope. Re-wording a refusal is an edit to one row, live with

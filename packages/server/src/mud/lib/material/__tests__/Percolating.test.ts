@@ -10,11 +10,11 @@ import { PercolatingMixin } from '../Percolating';
 import { MixinApi } from '../../../api/mixin';
 import { WorldClockApi } from '../../../api/worldclock';
 import { makeStuff } from '../../security/__tests__/test-setup';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { EventApi } from '../../../api/event';
 import { stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { StuffApi } from '../../../api/stuff';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import Place from '../../stuff/Place';
 import Material from '../Material';
 import Floor from '../../../platform/thing/Floor';
@@ -69,7 +69,7 @@ describe('PercolatingMixin', () => {
     // A host-bound clock wake (the set's, D8) listens for its host's
     // destruct, which needs the event registry.
     const events = await StuffApi.create(() => new EventRegistry());
-    stampTemplatePathForTest(events, '/platform/idea/EventRegistry');
+    stampTemplatePathForTest(events, '/platform/idea/registry/EventRegistry');
     EventApi._setRegistryForTesting(events);
     WorldClockApi._resetForTesting();
     now = 1_000_000;

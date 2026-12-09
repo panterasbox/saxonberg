@@ -193,13 +193,13 @@ await FermentApi.boot();
 ### GOOD (a self-warming catalogue, eager via the boot manifest)
 
 ```ts
-// platform/idea/MaturationProfileCatalogue.ts
+// platform/idea/catalogue/MaturationProfileCatalogue.ts
 public override async onCreate(): Promise<void> { await this.warm(); }
 ```
 
 ```yaml
 # packages/content/platform/pack.yaml
-- { template: /platform/idea/MaturationProfileCatalogue, role: sync-read, reason: "…" }
+- { template: /platform/idea/catalogue/MaturationProfileCatalogue, role: sync-read, reason: "…" }
 ```
 
 Decided 2026-09-01 (the fermentation MR review). The surviving

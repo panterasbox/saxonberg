@@ -50,7 +50,7 @@ export const AppSettingKeys = {
 ```
 
 ```yaml
-# packages/content/platform/content/settings/core.yaml — the single source of the values
+# packages/content/platform/content/settings/platform/core.yaml — the single source of the values
 settings:
   - key: defaultStartLocation
     value: /world/lounge/idea/warren
@@ -182,11 +182,11 @@ regard bump is a flagged-replaceable demo, so it stays put).
 | `chat.historyCap` | `200` | `ChannelCatalogue.recordHistory` — per-channel in-memory history ring cap. |
 | `chargen.nameMinLength` / `chargen.nameMaxLength` | `2` / `24` | `EmbodyController.validateNameToken` — inclusive name-length bounds. |
 | `status.maxLength` | `100` | `StatusMixin` `sanitizeStatus` — max rendered status one-liner length. |
-| `stream.featuredProgram` | `""` (`content/settings/stream.yaml`) | `StreamLogic.frontListing` — the program the anonymous `GET /api/front` answers with when a link names none; empty → no show band ([livestream.md](./livestream.md)). Tier `B`: `config stream.featuredProgram <name>`. |
-| `front.discordUrl` / `front.publicRecordUrl` / `front.privacyUrl` | `""` (`content/settings/front.yaml`) | `FrontRoutes` — the front page's footer links *Discord*, *the public record* and *Privacy*, each sent only when the value parses as an `https:` URL (sent as the parsed `href`; a set value that does not parse is logged and absent). Nothing is set by default. Tier `B`: `config front.discordUrl https://…` ([client-shell.md](./client-shell.md) § The front door). |
-| `press.frontPage` | `/compact/executive` (`content/settings/press.yaml`) | the anonymous press room, archive and calendar — the one publisher the front page stocks ([press.md](./press.md)). ⚠ Seeds merge-missing: a world seeded before front-page-sources keeps its old list until `config press.frontPage /compact/executive`. |
+| `stream.featuredProgram` | `""` (`content/settings/platform/stream.yaml`) | `StreamLogic.frontListing` — the program the anonymous `GET /api/front` answers with when a link names none; empty → no show band ([livestream.md](./livestream.md)). Tier `B`: `config stream.featuredProgram <name>`. |
+| `front.discordUrl` / `front.publicRecordUrl` / `front.privacyUrl` | `""` (`content/settings/social/front.yaml`) | `FrontRoutes` — the front page's footer links *Discord*, *the public record* and *Privacy*, each sent only when the value parses as an `https:` URL (sent as the parsed `href`; a set value that does not parse is logged and absent). Nothing is set by default. Tier `B`: `config front.discordUrl https://…` ([client-shell.md](./client-shell.md) § The front door). |
+| `press.frontPage` | `/compact/executive` (`content/settings/social/press.yaml`) | the anonymous press room, archive and calendar — the one publisher the front page stocks ([press.md](./press.md)). ⚠ Seeds merge-missing: a world seeded before front-page-sources keeps its old list until `config press.frontPage /compact/executive`. |
 | `court.juryTenure` | unset (not seeded) | `CompactLogic.inJuryPool` — the Court Act's jury tenure in days (Schedule S.1): a member sits on a jury when their account is at least this old; **unset means as old as the oldest account**. A whole number ≥ 0, else `config-bad-value`; set, it has no way back to unset (archive D14, D31). `config court.juryTenure <days>` says what it now means (the row `config-set-court.juryTenure`). Tier `B` until the legislature sits ([court.md](./court.md)). |
-| `archive.copyHour` | `4` (`content/settings/archive.yaml`) | the archive's nightly copy — the hour, 0–23 on the server's local clock, independent of the wipe's `world.reset.*` dials; a value outside 0–23 or not a whole number is `config-bad-value` (archive D30). Tier `B`. |
+| `archive.copyHour` | `4` (`content/settings/platform/archive.yaml`) | the archive's nightly copy — the hour, 0–23 on the server's local clock, independent of the wipe's `world.reset.*` dials; a value outside 0–23 or not a whole number is `config-bad-value` (archive D30). Tier `B`. |
 
 Each consumer reads through a local try/catch helper that falls back to the
 historical literal when the cache is unread (pre-warm / tests), so the
@@ -222,13 +222,13 @@ calls that set **the Schedule**: `reserve.*` (`moneyPerActiveMember`,
 `windowRatePerYear`, `haircut`, `ladder.termsRequired`,
 `ladder.loansRequired`, `ladder.workingCapitalCap`,
 `repaymentShareMin/Max`, `defaultHorizonGameDays`, `indexBasket`) in
-`settings/reserve.yaml` — the Governor's, through `reserve set`, which
+`settings/economy/reserve.yaml` — the Governor's, through `reserve set`, which
 refuses any other row; `treasury.*` (`arrivalPrincipal`,
 `noteDischargeGameDays`, `openingAdvance`) and the estate clocks
 (`estate.dormantAfterDays`, `estate.escheatAfterDays`,
-`employment.absenceVacatesAfterDays`) in `settings/treasury.yaml`;
-`retail.stockingElasticity`, `retail.termsMargin` in `settings/retail.yaml`;
-`press.indexEditionGameHours` in `settings/press.yaml`. Every read carries
+`employment.absenceVacatesAfterDays`) in `settings/economy/treasury.yaml`;
+`retail.stockingElasticity`, `retail.termsMargin` in `settings/economy/retail.yaml`;
+`press.indexEditionGameHours` in `settings/social/press.yaml`. Every read carries
 a code floor equal to the shipped value; an unseeded row reads as absent
 (`Number("")` is 0, which is a value, not an absence — the dial helpers
 check the text first). See [credit.md](./credit.md).

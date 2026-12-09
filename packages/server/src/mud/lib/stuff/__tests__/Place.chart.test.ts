@@ -13,7 +13,7 @@ import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Place from '../Place';
 import Locality from '../../../platform/idea/Locality';
-import AddressRegistry from '../../../platform/idea/AddressRegistry';
+import AddressRegistry from '../../../platform/idea/registry/AddressRegistry';
 import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import { AddressApi } from '../../../api/address';
 import { ZoneApi } from '../../../api/zone';
@@ -52,7 +52,7 @@ async function roomAt(address: string | null): Promise<TestRoom> {
 
 beforeEach(() => {
   AddressApi._resetRegistryRefForReload();
-  makeStuffAtPath(() => new AddressRegistry(), '/platform/idea/AddressRegistry');
+  makeStuffAtPath(() => new AddressRegistry(), '/platform/idea/registry/AddressRegistry');
   installLocality('/stuff/idea/Locality/narnia', 'narnia');
   installLocality('/stuff/idea/Locality/cair-paravel', 'narnia/castle', [50, -4], 2000);
   installLocality('/stuff/idea/Locality/castle-keep', 'narnia/castle/keep');

@@ -13,7 +13,7 @@ import Material from "../../material/Material";
 import SolidFood from '../../../platform/idea/material/SolidFood';
 import { Quantity } from "../../quantity";
 import { WorldClockApi } from "../../../api/worldclock";
-import "../../../platform/idea/WorldClockRegistry";
+import "../../../platform/idea/registry/WorldClockRegistry";
 import { makeStuff } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 

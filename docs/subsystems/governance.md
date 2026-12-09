@@ -73,7 +73,7 @@ branch, origin, who appoints it, and **`createdBy`** — the provision that
 creates or schedules it (`<leaf>/<id>`: the constitution for an elected
 seat, the Offices Act's Schedule for an executive one). The law is the
 record; the row is what the code reads. `OfficeCatalogue`
-(`platform/idea/OfficeCatalogue.ts`, a `DocumentCatalogue`) parses a row
+(`platform/idea/catalogue/OfficeCatalogue.ts`, a `DocumentCatalogue`) parses a row
 into an `Office` (refusing an unknown branch or origin, a malformed
 `appointedBy` or a `createdBy` that cites nothing), loads a seat on first
 ask and keeps it, and reads the whole kind once for the roster.
@@ -269,7 +269,7 @@ untouched — any character, by play standing.
 
 ## The Api / Logic surface
 
-`OfficeRegistry` (`/platform/idea/OfficeRegistry`, `Idea` + `onCreate`,
+`OfficeRegistry` (`/platform/idea/registry/OfficeRegistry`, `Idea` + `onCreate`,
 manifest-warmed) holds the durable state, mirroring `AccessRegistry` minus
 all seeding. The caller surface is **the office face of `CompactApi`**
 (`api/compact.ts` — the single meta-institution facade; the standalone

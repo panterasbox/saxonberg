@@ -122,7 +122,7 @@
  * kernel's `src/mud` and every pack's `src/`, collecting every string
  * literal that ends `.yaml` and contains `/cmd/`. A view is conferred
  * iff its **pack-relative** path (`platform/cmd/movement/walk.yaml`,
- * `world/terminus/university-avenue/cmd/wind.yaml`,
+ * `world/terminus/city/university-avenue/cmd/wind.yaml`,
  * `trade/chandlery/cmd/chandlery/dip.yaml`) is in that set.
  *
  * Comments are not literals, so a docstring quoting a view path confers
@@ -130,7 +130,7 @@
  * should contribute none, and prose is not the record.
  *
  * ⚠ **The file-wide literal scan is deliberate, not laziness.**
- * `terminus/src/market/thing/MarketStalls.ts` builds its list by
+ * `terminus/src/city/market/thing/MarketStalls.ts` builds its list by
  * spreading `Stock.commandContributions.peers`, whose entries are
  * literals in `lib/retail/Stock.ts` — a scan confined to the initializer
  * would read that as unconferred. The cost is that a view path appearing
@@ -178,7 +178,7 @@
  * 5. **code-named** — a string literal in non-test kernel or pack `src/`
  *    equals the row's path, or equals a **directory prefix** of it.
  *    `platform/agent/Gus.ts` holds `const ROOT =
- *    '/world/terminus/university-avenue/thing'` and places six rows by
+ *    '/world/terminus/city/university-avenue/thing'` and places six rows by
  *    concatenation; a full-path scan misses every one. `--list` labels a
  *    prefix hit `prefix`, because it is the weaker evidence.
  * 6. **declared** — the `unreachable:` key.
@@ -546,7 +546,7 @@ const FAUCETS: Record<string, string> = {
 /**
  * ⭐⭐ The faucets a RECIPE mints through — every one must name an AUTHORED
  * row. A faucet only proves the row it names is reachable; it never proved
- * the row EXISTS, and `/trade/distilling/thing/spirit-bottle` shipped in
+ * the row EXISTS, and `/trade/distilling/thing/kind/spirit-bottle` shipped in
  * two recipes naming a row nobody wrote (the authored one is
  * `empty-spirit-bottle`) — a whisky that could never be minted, in a gate
  * that counted it as a faucet. The assembly build made the check.
@@ -569,7 +569,7 @@ function recipeFiles(contentDir: string): string[] {
  * world. Being cited is not reachability.
  *
  * ⭐ The case that forced the split: `Feeder/terminus-main.yaml` names
- * `/world/terminus/wharfside/thing/aqueduct-house` among its `sources:`. The
+ * `/world/terminus/city/wharfside/thing/aqueduct-house` among its `sources:`. The
  * feeder reads the house's output live — but nothing anywhere
  * PLACES the house, so the grid cites a building that is not standing.
  * *Named by a field* is not enough; the field must mint.

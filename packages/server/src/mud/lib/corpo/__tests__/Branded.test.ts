@@ -7,7 +7,7 @@
 
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import CorpoCatalogue from "../../../platform/idea/CorpoCatalogue";
+import CorpoCatalogue from "../../../platform/idea/catalogue/CorpoCatalogue";
 import Corpo from "../../../platform/idea/corpo/Corpo";
 import Brand from "../../../platform/idea/corpo/Brand";
 import { BrandedMixin } from "../Branded";
@@ -52,7 +52,7 @@ async function warmCatalogue(): Promise<void> {
   );
   const cat = makeStuffAtPath(
     () => new CorpoCatalogue(),
-    "/platform/idea/CorpoCatalogue"
+    "/platform/idea/catalogue/CorpoCatalogue"
   );
   await cat.onCreate();
 }

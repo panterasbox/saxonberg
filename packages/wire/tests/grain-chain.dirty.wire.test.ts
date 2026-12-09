@@ -54,10 +54,10 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const CROSSROADS = '/world/terminus/delight-road/crossroads';
-const MILLSITE = '/world/terminus/hearts-delight/place/millsite';
-const BAKERY = '/world/terminus/market/bakery';
-const WHARFSIDE = '/world/terminus/wharfside/bank';
+const CROSSROADS = '/world/terminus/country/delight-road/crossroads';
+const MILLSITE = '/world/terminus/country/hearts-delight/place/millsite';
+const BAKERY = '/world/terminus/city/market/bakery';
+const WHARFSIDE = '/world/terminus/city/wharfside/bank';
 
 
 /**

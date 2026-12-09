@@ -14,7 +14,7 @@ import { EventApi } from '../event';
 import { ShadowApi } from '../shadow';
 import { SubscriptionApi } from '../subscription';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
-import WhichSource from '../../platform/idea/WhichSource';
+import WhichSource from '../../platform/idea/source/WhichSource';
 import { makeHarness, makeContext } from './card-harness';
 import { SUBSCRIPTION_SOURCES, type WhichAnswer } from '@saxonberg/types';
 

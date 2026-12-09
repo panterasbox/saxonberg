@@ -49,7 +49,7 @@ import type { Slotted } from "../../../../lib/slot/Slotted";
 import { EnergizedMixin } from "../../../../lib/electricity/Energized";
 import StunBaton from "../../../thing/equipment/StunBaton";
 import type { Channel } from "../../../../lib/material/Channel";
-import EventRegistry from "../../EventRegistry";
+import EventRegistry from "../../registry/EventRegistry";
 import { EventApi } from "../../../../api/event";
 import { standMaterials, TEST_TISSUES } from "../../../../lib/material/__tests__/materials";
 import { setFlatParts } from '../../../../lib/species/__tests__/flat-body';
@@ -319,7 +319,7 @@ function wearArmor(
 async function bootRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    stampTemplatePathForTest(r, "/platform/idea/EventRegistry");
+    stampTemplatePathForTest(r, "/platform/idea/registry/EventRegistry");
     return r;
   });
   StuffApi.unregister(reg);

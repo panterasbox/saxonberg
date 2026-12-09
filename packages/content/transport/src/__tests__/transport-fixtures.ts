@@ -9,7 +9,7 @@
 
 import { vi } from 'vitest';
 import { PersistApi } from '@saxonberg/server/mud/api/persist';
-import LocationGraphRegistry from '@saxonberg/server/mud/platform/idea/LocationGraphRegistry';
+import LocationGraphRegistry from '@saxonberg/server/mud/platform/idea/registry/LocationGraphRegistry';
 import { KnowledgeGraph } from '@saxonberg/server/mud/lib/place/KnowledgeGraph';
 import { Collections } from '@saxonberg/server/mud/lib/persistence/Collections';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -159,7 +159,7 @@ export function installGraph(c: Corridor): void {
   });
   makeStuffAtPath(
     () => new LocationGraphRegistry(),
-    '/platform/idea/LocationGraphRegistry',
+    '/platform/idea/registry/LocationGraphRegistry',
   );
   vi.spyOn(LocationGraphRegistry.prototype, 'graphView').mockImplementation(
     async (extent?: string) => KnowledgeGraph.fromNodes(nodes, extent),

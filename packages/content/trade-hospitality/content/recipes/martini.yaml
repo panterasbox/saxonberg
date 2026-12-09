@@ -8,6 +8,6 @@ inputSlots:
 - { slot: modifier, category: dry-vermouth, minGrade: fair, measureL: 0.01 }
 toolCapabilities: [mixing-glass]
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/coupe
+outputTemplate: /trade/hospitality/thing/serving-vessel/coupe
 outputAppearance: a crystal-clear martini, beaded with cold
 garnish: { category: olive, count: 1 }

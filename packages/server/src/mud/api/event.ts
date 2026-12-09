@@ -41,7 +41,7 @@ import {
   type PropAccessCheck,
   type PropValue,
 } from '../lib/stuff/Propertied';
-import type EventRegistry from '../platform/idea/EventRegistry';
+import type EventRegistry from '../platform/idea/registry/EventRegistry';
 import type EventSubscriptions from '../platform/idea/EventSubscriptions';
 import type { SubscriptionRecord } from '../platform/idea/EventSubscriptions';
 import { FieldChangedEvent } from '../lib/events/FieldChangedEvent';
@@ -176,7 +176,7 @@ export class EventApi {
   static #registry(): EventRegistry | null {
     if (this.#registryRef) return this.#registryRef;
     const reg = StuffApi.findByTemplatePath<EventRegistry>(
-      '/platform/idea/EventRegistry'
+      '/platform/idea/registry/EventRegistry'
     );
     if (!reg) return null;
     this.#registryRef = reg;

@@ -1,0 +1,10 @@
+# A bold hand (mind drive step 2) — the same fright moves him less.
+# ⚠ TEST-ONLY.
+extends: /world/testbed/agent/kind/mind-witness
+data:
+  keywords: [bold, hand, person]
+  shortDescription: bold hand
+  longDescription: |
+    A broad hired hand who looks at trouble as if it owed him money.
+  dispositions:
+    - { disposition: boldness, valence: 90 }

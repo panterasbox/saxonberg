@@ -11,7 +11,7 @@ import PoolClass from '../Pool';
 import { Idea } from '../../../lib/stuff/Idea';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import { WaterSourceMixin, type WaterRead } from '../../../lib/place/WaterSource';
-import WorldClockRegistry from '../../idea/WorldClockRegistry';
+import WorldClockRegistry from '../../idea/registry/WorldClockRegistry';
 import { StuffApi } from '../../../api/stuff';
 import { AppApi } from '../../../api/app';
 import { MixinApi } from '../../../api/mixin';

@@ -14,7 +14,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StuffApi } from '../../../../api/stuff';
 import { NavigationApi } from '../../../../api/navigation';
 import { ParcelApi } from '../../../../api/parcel';
-import LocationGraphRegistry from '../../LocationGraphRegistry';
+import LocationGraphRegistry from '../../registry/LocationGraphRegistry';
 import { PlaceNode } from '../../../../lib/place/PlaceNode';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
 import {
@@ -22,7 +22,7 @@ import {
   seedKernelContentStore,
 } from '../../../../lib/security/__tests__/test-setup';
 
-const REGISTRY = '/platform/idea/LocationGraphRegistry';
+const REGISTRY = '/platform/idea/registry/LocationGraphRegistry';
 const ZONE = '/test/route/zone';
 const P = (leaf: string): string => `${ZONE}/${leaf}`;
 

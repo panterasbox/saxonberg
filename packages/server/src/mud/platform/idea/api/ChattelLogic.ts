@@ -34,7 +34,7 @@ import type { Chattel } from "../../../lib/chattel/Chattel";
 import type { Adornment } from "../../../lib/boundary/Adornment";
 import type { ChattelStampResult } from "../../../api/chattel";
 import type { ChattelBasis } from "../../../lib/chattel/ChattelEvent";
-import type ChattelRegistry from "../ChattelRegistry";
+import type ChattelRegistry from "../registry/ChattelRegistry";
 import { Stuff } from "../../../lib/stuff/Stuff";
 import { ContentsTitle } from "../../../lib/chattel/ContentsTitle";
 

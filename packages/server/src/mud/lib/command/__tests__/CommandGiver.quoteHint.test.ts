@@ -175,7 +175,7 @@ describe('W5 — the real views quote a phrase', () => {
   });
 
   it('prose still reads whole — `say good morning`', () => {
-    expect(assemble('say good morning', real('social/say.yaml'))).toMatchObject({
+    expect(assemble('say good morning', real('social/speech/say.yaml'))).toMatchObject({
       model: { message: 'good morning' },
     });
   });

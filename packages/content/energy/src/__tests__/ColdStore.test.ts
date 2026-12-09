@@ -15,7 +15,7 @@ import ColdRoom from '../place/ColdRoom';
 import { Piecewise } from '@saxonberg/server/mud/lib/Trajectory';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
 import Material from '@saxonberg/server/mud/lib/material/Material';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';

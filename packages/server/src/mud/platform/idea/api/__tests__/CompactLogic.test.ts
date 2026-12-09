@@ -58,7 +58,7 @@ function stubTitle(): void {
     async (path: string) => {
       if (!path.startsWith("/world/terminus")) return null;
       return {
-        getExtent: () => "/world/terminus/registry",
+        getExtent: () => "/world/terminus/city/registry",
       } as unknown as Awaited<ReturnType<typeof ParcelApi.coveringParcelOf>>;
     }
   );
@@ -92,13 +92,13 @@ describe("CompactApi — the committee reads", () => {
 
   it("derives the committee from the title-holding group", async () => {
     const committee = await CompactApi.committeeOf(
-      "/world/terminus/registry/office"
+      "/world/terminus/city/registry/office"
     );
     expect(committee).toEqual({
       kind: "group",
       name: "terminus",
       groupRef: GROUP_REF,
-      subdivisionPath: "/world/terminus/registry",
+      subdivisionPath: "/world/terminus/city/registry",
     });
   });
 
@@ -122,10 +122,10 @@ describe("CompactApi — the committee reads", () => {
     const bob = makeAvatar("bob");
     const eve = makeAvatar("eve");
     await expect(
-      CompactApi.isCommitteeMember(bob, "/world/terminus/registry")
+      CompactApi.isCommitteeMember(bob, "/world/terminus/city/registry")
     ).resolves.toBe(true);
     await expect(
-      CompactApi.isCommitteeMember(eve, "/world/terminus/registry")
+      CompactApi.isCommitteeMember(eve, "/world/terminus/city/registry")
     ).resolves.toBe(false);
     // No committee at all → false regardless.
     await expect(
@@ -188,7 +188,7 @@ describe("CompactApi — the committee reads", () => {
     CompactApi._resetOfficeRegistryRefForReload();
     const pm = makeAvatar("pm");
     await expect(
-      CompactApi.isCommitteeMember(pm, "/world/terminus/registry")
+      CompactApi.isCommitteeMember(pm, "/world/terminus/city/registry")
     ).resolves.toBe(false);
     CompactApi._resetOfficeRegistryRefForReload();
   });
@@ -204,7 +204,7 @@ describe("CompactApi — the committee reads", () => {
           : null
       );
     await expect(
-      CompactApi.committeeChannelOf("/world/terminus/registry")
+      CompactApi.committeeChannelOf("/world/terminus/city/registry")
     ).resolves.toEqual({ name: "terminus-committee" });
     expect(resolve).toHaveBeenCalledWith("terminus-committee");
     // No committee → no channel.
@@ -220,7 +220,7 @@ describe("CompactApi — the committee reads", () => {
     // Existing channel → no mint, same view.
     vi.spyOn(ChatApi, "resolveByName").mockResolvedValue({} as never);
     await expect(
-      CompactApi.ensureCommitteeChannel("/world/terminus/registry")
+      CompactApi.ensureCommitteeChannel("/world/terminus/city/registry")
     ).resolves.toEqual({ name: "terminus-committee" });
     expect(create).not.toHaveBeenCalled();
 
@@ -231,7 +231,7 @@ describe("CompactApi — the committee reads", () => {
       "getCurrentCommandContext"
     ).mockReturnValue(null as never);
     await expect(
-      CompactApi.ensureCommitteeChannel("/world/terminus/registry")
+      CompactApi.ensureCommitteeChannel("/world/terminus/city/registry")
     ).resolves.toBeNull();
     expect(create).not.toHaveBeenCalled();
 
@@ -242,7 +242,7 @@ describe("CompactApi — the committee reads", () => {
       "getCurrentCommandContext"
     ).mockReturnValue({ commandGiver: giver } as never);
     await expect(
-      CompactApi.ensureCommitteeChannel("/world/terminus/registry")
+      CompactApi.ensureCommitteeChannel("/world/terminus/city/registry")
     ).resolves.toEqual({ name: "terminus-committee" });
     expect(create).toHaveBeenCalledWith(
       giver,

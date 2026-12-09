@@ -200,9 +200,9 @@ export function CultivableMixin<
     static commandContributions: CommandContributions = {
       self: [],
       peers: [
-        "platform/cmd/inventory/plant.yaml",
-        "platform/cmd/inventory/repot.yaml",
-        "platform/cmd/inventory/harvest.yaml",
+        "platform/cmd/inventory/planting/plant.yaml",
+        "platform/cmd/inventory/planting/repot.yaml",
+        "platform/cmd/inventory/planting/harvest.yaml",
         "platform/cmd/bulk/feed.yaml",
       ],
       environment: [],

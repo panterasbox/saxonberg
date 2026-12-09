@@ -30,7 +30,7 @@ import { PlacingMixin } from '../../spatial/Placing';
 import { BurnerMixin } from '../../fire/Burner';
 import { Quantity } from '../../quantity';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { ContainmentApi } from '../../../api/containment';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';

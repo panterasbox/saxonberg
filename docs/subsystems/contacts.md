@@ -122,12 +122,12 @@ Contacts-bearing being.
 
 ```yaml
 verbs: [contacts]
-controller: /platform/idea/cmd/social/ContactsListController   # bare `contacts`
+controller: /platform/idea/cmd/social/people/contacts/ContactsListController   # bare `contacts`
 validators:
   - /lib/command/validators/requiresAnimate
 subcommands:            # one controller per subcommand (controller-liquidity W7a)
   add:
-    controller: /platform/idea/cmd/social/ContactsAddController
+    controller: /platform/idea/cmd/social/people/contacts/ContactsAddController
     options:
       char: { short: c, type: boolean }
     args:

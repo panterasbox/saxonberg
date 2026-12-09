@@ -74,7 +74,7 @@ export abstract class TitleControllerBase<
     if (!extent.startsWith('/')) {
       return this.reject(
         context,
-        Mml.compose`An extent is a path, like \`/world/terminus/market\`.`,
+        Mml.compose`An extent is a path, like \`/world/terminus/city/market\`.`,
         'not-an-extent',
         `'${extent}' is not a path`,
       );

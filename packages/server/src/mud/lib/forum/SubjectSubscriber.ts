@@ -26,7 +26,7 @@ import type { ArgumentRelation } from '../../api/forums';
 import type { BoardView } from '../../api/forums';
 import type { Channel } from '../social/Channel';
 import type { AdHocChannel } from '../social/AdHocChannel';
-import type { ChannelSubscription } from '../../platform/idea/ChannelCatalogue';
+import type { ChannelSubscription } from '../../platform/idea/catalogue/ChannelCatalogue';
 import { StuffApi } from '../../api/stuff';
 // eslint-disable-next-line no-restricted-imports -- the F2 actor face: a subscriber's subject/chat/forum verbs forward into the comms logic singletons exactly as the api facades do (the Combustible/Energized precedent)
 import { SubjectLogic } from '../../platform/idea/api/SubjectLogic';

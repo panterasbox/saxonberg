@@ -102,7 +102,7 @@ export class ArchiveApi {
    * each night re-arms the next from the setting. Arming again replaces the
    * armed night. The world clock's system schedules' alone.
    */
-  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/WorldClockRegistry'))
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/WorldClockRegistry'))
   static armNightly(): void {
     ArchiveApi.#arm();
   }
@@ -126,7 +126,7 @@ export class ArchiveApi {
    * hour. A database with no copy yet has missed nothing. The world clock's
    * system schedules' alone.
    */
-  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/WorldClockRegistry'))
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/WorldClockRegistry'))
   static copyIfMissed(): Promise<void> {
     return logic().copyIfMissed();
   }

@@ -98,14 +98,14 @@ const FromStreamLogic = SecurityPolicies.FromModule('/platform/idea/api/StreamLo
  */
 const FromTheAlertRaisers = SecurityPolicies.AnyOf(
   FromStreamLogic,
-  SecurityPolicies.FromModule('/platform/idea/cmd/stream/RodneyAlertController'),
+  SecurityPolicies.FromModule('/platform/idea/cmd/stream/rodney/RodneyAlertController'),
 );
 
 /** `rodney alert --off|--on` holds and releases the queue — its controller only (D61). */
-const FromTheAlertVerb = SecurityPolicies.FromModule('/platform/idea/cmd/stream/RodneyAlertController');
+const FromTheAlertVerb = SecurityPolicies.FromModule('/platform/idea/cmd/stream/rodney/RodneyAlertController');
 
 /** `rodney ticker` steers the streamer's own lines — its controller only (D61). */
-const FromTheTickerVerb = SecurityPolicies.FromModule('/platform/idea/cmd/stream/RodneyTickerController');
+const FromTheTickerVerb = SecurityPolicies.FromModule('/platform/idea/cmd/stream/rodney/RodneyTickerController');
 
 /**
  * Forgetting the tokens is the app's own act at uninstall (broadcast G3,

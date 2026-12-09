@@ -3,11 +3,12 @@
 # fire along with the spirit (P10).
 extends: /trade/distilling/idea/material/kind/wash
 data:
-  smells: [{ aroma: /base-library/aromas/grain/mash, strength: 200 }, { aroma: /base-library/aromas/alcohol, strength: 60 }]
+  smells: [{ aroma: /base-library/aromas/food/grain/mash, strength: 200 }, { aroma: /base-library/aromas/food/alcohol, strength: 60 }]
   tastes: [{ type: sweet, amount: 5 }, { type: sour, amount: 2 }]
   name: wash
   keywords: [wash]
   appearance: "a turbid, sour-sweet wash"
   toxicity:
-    - { type: alcohol, amount: 8 }
+    # ~8% ABV: the dose is grams of ethanol per serving (a litre × 0.08 × 789 g/L).
+    - { type: alcohol, amount: 63 }
   tags: ["liquid", "wash"]

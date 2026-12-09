@@ -18,13 +18,13 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { brain as cellars } from '../cellars';
 import type { BrainContext } from '../brain';
 import ShelfConsignController from '../../../platform/idea/cmd/retail/ShelfConsignController';
-import WalletUseController from '../../../platform/idea/cmd/banking/WalletUseController';
+import WalletUseController from '../../../platform/idea/cmd/banking/wallet/WalletUseController';
 import StockBase from "../../retail/Stock";
 import Vat from '../../../platform/thing/Vat';
 import Package from '../../../platform/thing/Package';
 import BankCounter from '../../../platform/thing/BankCounter';
 import PaymentCard from '../../../platform/thing/PaymentCard';
-import ChattelRegistry from '../../../platform/idea/ChattelRegistry';
+import ChattelRegistry from '../../../platform/idea/registry/ChattelRegistry';
 import BusinessEntity from '../../../platform/idea/Business';
 import MaturationProfile from '../../../lib/maturation/MaturationProfile';
 import Food from '../../../platform/idea/material/Food';
@@ -60,7 +60,7 @@ import {
   installBankingHarness,
   teardownBankingHarness,
 } from '../../banking/__tests__/banking-test-harness';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { TemplatePaths } from '../../paths';
 import { EmploymentLogic } from '../../../platform/idea/api/EmploymentLogic';
 import { forgetProfiles, rememberProfile } from '../../maturation/__tests__/profiles';
@@ -175,7 +175,7 @@ describe('the cellars beat — rack, cork, consign, home', () => {
     vi.spyOn(EmploymentLogic.prototype, 'shiftStateOf').mockReturnValue('on-shift');
     const reg = makeStuffAtPath(
       () => new ChattelRegistry(),
-      '/platform/idea/ChattelRegistry',
+      '/platform/idea/registry/ChattelRegistry',
     );
     await reg.onCreate();
     makeStuffAtPath(() => {

@@ -78,8 +78,8 @@ const WILDS = join(
   dirname(createRequire(import.meta.url).resolve("@saxonberg/content-newbie-wilds/package.json")),
   "content",
 );
-const ARRIVAL = "/world/terminus/terminal/thing/arrival-terminal";
-const GATE_A = "/world/terminus/terminal/thing/departure-terminal-a";
+const ARRIVAL = "/world/terminus/city/terminal/thing/arrival-terminal";
+const GATE_A = "/world/terminus/city/terminal/thing/departure-terminal-a";
 const CROSSROADS = "/world/newbie-wilds/crossroads/terminal";
 
 // A lounge-terminal stub (Gate A's free route target) + its room.
@@ -90,11 +90,11 @@ const STUBS: Doc[] = [
     data: { seatIn: "/world/test/lounge-room", shortDescription: "The Lounge", register: "proper", keywords: ["lounge"], directionality: "both", routes: [] },
   },
   { path: "/world/test/lounge-room", class: "/platform/place/Void", data: { shortDescription: "the lounge" } },
-  { path: "/world/terminus/university-avenue/place/crossing", class: "/platform/place/Void", data: { shortDescription: "University Avenue" } },
+  { path: "/world/terminus/city/university-avenue/place/crossing", class: "/platform/place/Void", data: { shortDescription: "University Avenue" } },
   // The terminal office lists the clerk under props (a bare-`Thing` stub keeps the
   // cascade light); the registry office's registrar rides `cast:`, which
   // the loader strips.
-  { path: "/world/terminus/terminal/agent/clerk", class: "/platform/thing/Thing", data: { shortDescription: "the clerk" } },
+  { path: "/world/terminus/city/terminal/agent/clerk", class: "/platform/thing/Thing", data: { shortDescription: "the clerk" } },
   // The crossroads props a `water-butt` (the injury build's first water in
   // the wilds). This suite is about how a destination is NAMED, not the
   // butt — a bare-`Thing` stub keeps the cascade light rather than
@@ -110,8 +110,8 @@ const STUBS: Doc[] = [
   // the whole mining town to satisfy two exits would drag its trades in
   // behind it. The road itself is asserted in the transport pack and in
   // `logistics-corridors`.
-  { path: "/world/terminus/rejection/kestrel-road/lower-climb", class: "/platform/place/Void", data: { shortDescription: "the lower climb" } },
-  { path: "/world/terminus/rejection/kestrel-road/yard-gate", class: "/platform/place/Void", data: { shortDescription: "the yard gate" } },
+  { path: "/world/terminus/hills/rejection/kestrel-road/lower-climb", class: "/platform/place/Void", data: { shortDescription: "the lower climb" } },
+  { path: "/world/terminus/hills/rejection/kestrel-road/yard-gate", class: "/platform/place/Void", data: { shortDescription: "the yard gate" } },
 ];
 
 describe("destination naming + crossroads (real seeds)", () => {
@@ -127,7 +127,7 @@ describe("destination naming + crossroads (real seeds)", () => {
     const stubbed = new Set(STUBS.map((d) => d.path as string));
     const docs = [
       { path: PH, class: PH, data: {} },
-      { path: "/platform/idea/AddressRegistry", class: "/platform/idea/AddressRegistry", data: {} },
+      { path: "/platform/idea/registry/AddressRegistry", class: "/platform/idea/registry/AddressRegistry", data: {} },
       ...loadDir(join(GENERIC, "stuff/place"), "stuff/place"),
       ...loadDir(join(TERMINUS, "world/terminus"), "world/terminus"),
       ...loadDir(join(HINKLEY, "world/terminus"), "world/terminus"),
@@ -147,7 +147,7 @@ describe("destination naming + crossroads (real seeds)", () => {
     await AppSettings.warm();
     // Stand up the AddressRegistry — its onCreate eagerly clones + registers
     // every Locality under /stuff/idea/Locality/ (claiming their address prefixes).
-    await StuffApi.singleton("/platform/idea/AddressRegistry");
+    await StuffApi.singleton("/platform/idea/registry/AddressRegistry");
   });
   afterEach(() => {
     AppSettings._resetForTesting();

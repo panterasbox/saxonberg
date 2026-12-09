@@ -39,7 +39,7 @@ import { DEPTH_FRACTION, SURVEYING } from '../lib/GroundChannel';
 
 const PACK = fileURLToPath(new URL('../../', import.meta.url));
 const REJECTION = fileURLToPath(
-  new URL('../../../rejection/content/world/terminus/rejection/', import.meta.url),
+  new URL('../../../rejection/content/world/terminus/hills/rejection/', import.meta.url),
 );
 const MINING = fileURLToPath(
   new URL('../../../trade-mining/content/trade/mining/', import.meta.url),
@@ -215,11 +215,11 @@ describe('`stake` reaches both sites with no second mechanism', () => {
 
   it('both bore sites are entries in the register that already existed', () => {
     const paths = workings.map((w) => w.path);
-    expect(paths).toContain('/world/terminus/rejection/place/salt-spring');
-    expect(paths).toContain('/world/terminus/rejection/place/salt-flat');
+    expect(paths).toContain('/world/terminus/hills/rejection/place/salt-spring');
+    expect(paths).toContain('/world/terminus/hills/rejection/place/salt-flat');
     // ⭐ And the quarry's entry is untouched: a bore site is one MORE
     // entry, which is the falsifiable line.
-    expect(paths).toContain('/world/terminus/rejection/quarry/pit');
+    expect(paths).toContain('/world/terminus/hills/rejection/quarry/pit');
   });
 
   it('every entry\'s keywords are distinct, so `stake <word>` is unambiguous', () => {
@@ -244,12 +244,12 @@ describe('`stake` reaches both sites with no second mechanism', () => {
     const hillside = data(`${REJECTION}place/hillside.yaml`);
     const hx = hillside.exits as Record<string, { destination: string }>;
     expect(hx.northeast?.destination).toBe(
-      '/world/terminus/rejection/place/old-workings',
+      '/world/terminus/hills/rejection/place/old-workings',
     );
     const workings = data(`${REJECTION}place/old-workings.yaml`);
     const wx = workings.exits as Record<string, { destination: string }>;
     expect(wx.northeast?.destination).toBe(
-      '/world/terminus/rejection/place/salt-spring',
+      '/world/terminus/hills/rejection/place/salt-spring',
     );
   });
 
@@ -258,7 +258,7 @@ describe('`stake` reaches both sites with no second mechanism', () => {
     // showing. A third kind of surface showing is a row.
     const spring = data(`${REJECTION}place/salt-spring.yaml`);
     expect(spring.props).toContain(
-      '/world/terminus/rejection/thing/salt-spring',
+      '/world/terminus/hills/rejection/thing/salt-spring',
     );
     const prop = data(`${REJECTION}thing/salt-spring.yaml`);
     const details = prop.details as Record<string, { description: string }>;
@@ -273,7 +273,7 @@ describe('`stake` reaches both sites with no second mechanism', () => {
       typeof p === 'string' ? p : p.template,
     );
     expect(flatProps).not.toContain(
-      '/world/terminus/rejection/thing/salt-spring',
+      '/world/terminus/hills/rejection/thing/salt-spring',
     );
     for (const propPath of flatProps) {
       expect(propPath.startsWith('/trade/quarrying/thing/')).toBe(true);

@@ -4,7 +4,7 @@
 # broadcaster has, with or without Rodney.
 verbs: [rodney]
 category: stream
-controller: /platform/idea/cmd/stream/RodneyController
+controller: /platform/idea/cmd/stream/rodney/RodneyController
 opens_card: stream
 description: "Drive Rodney, your broadcast overlay: start, live, away for a reason, back, the agenda, marks and cuts, the crawl, alerts, the end"
 help: |
@@ -56,7 +56,7 @@ args:
     required: false
 subcommands:
   start:
-    controller: /platform/idea/cmd/stream/RodneyStartController
+    controller: /platform/idea/cmd/stream/rodney/RodneyStartController
     description: "Starting Soon, optionally counting down (`rodney start in 10m`)"
     help: |
       Put the overlay on the Starting Soon scene, with your agenda. Give a
@@ -68,10 +68,10 @@ subcommands:
         required: false
         prepositions: [in]
   live:
-    controller: /platform/idea/cmd/stream/RodneyLiveController
+    controller: /platform/idea/cmd/stream/rodney/RodneyLiveController
     description: "Put the desktop on air"
   away:
-    controller: /platform/idea/cmd/stream/RodneyAwayController
+    controller: /platform/idea/cmd/stream/rodney/RodneyAwayController
     description: "Away for a reason (`rodney away food`, `rodney away privacy 20m`, `rodney away 15m`)"
     help: |
       Drop the overlay to the Away scene with a reason's words and a
@@ -90,16 +90,16 @@ subcommands:
         type: string
         required: false
   back:
-    controller: /platform/idea/cmd/stream/RodneyLiveController
+    controller: /platform/idea/cmd/stream/rodney/RodneyLiveController
     description: "Back from Away — the desktop returns to the air"
   end:
-    controller: /platform/idea/cmd/stream/RodneyEndController
+    controller: /platform/idea/cmd/stream/rodney/RodneyEndController
     description: "The outro; the stream goes offline when it finishes"
   "off":
-    controller: /platform/idea/cmd/stream/RodneyOffController
+    controller: /platform/idea/cmd/stream/rodney/RodneyOffController
     description: "Offline now"
   segment:
-    controller: /platform/idea/cmd/stream/RodneySegmentController
+    controller: /platform/idea/cmd/stream/rodney/RodneySegmentController
     description: "Set the topic the sidebar shows (`rodney segment the glass trade`)"
     args:
       - name: title
@@ -107,7 +107,7 @@ subcommands:
         required: true
         greedy: true
   agenda:
-    controller: /platform/idea/cmd/stream/RodneyAgendaController
+    controller: /platform/idea/cmd/stream/rodney/RodneyAgendaController
     description: "Set the agenda, items split by commas (`rodney agenda glass, paper, Q&A`), or `rodney agenda clear`"
     args:
       # ⚠ Greedy by design: the whole rest of the line is the list.
@@ -116,14 +116,14 @@ subcommands:
         required: true
         greedy: true
   next:
-    controller: /platform/idea/cmd/stream/RodneyNextController
+    controller: /platform/idea/cmd/stream/rodney/RodneyNextController
     description: "Tick the current agenda item and move to the next — on air, a chapter in the broadcast log"
     help: |
       Tick the current agenda item and move to the next. On air, the
       broadcast log records a chapter named for the item it moves to, at
       that moment in the stream and the recording.
   mark:
-    controller: /platform/idea/cmd/stream/RodneyMarkController
+    controller: /platform/idea/cmd/stream/rodney/RodneyMarkController
     description: "Mark a clippable moment, optionally labelled (`rodney mark the kiln cracks`)"
     help: |
       Mark a moment worth a clip: a window from 60 seconds before the press
@@ -138,7 +138,7 @@ subcommands:
         required: false
         greedy: true
   cut:
-    controller: /platform/idea/cmd/stream/RodneyCutController
+    controller: /platform/idea/cmd/stream/rodney/RodneyCutController
     description: "Mark something to remove from the VOD, with the same window (`rodney cut`)"
     help: |
       Mark something on screen that should not be: the same window as a
@@ -149,7 +149,7 @@ subcommands:
         required: false
         greedy: true
   log:
-    controller: /platform/idea/cmd/stream/RodneyLogController
+    controller: /platform/idea/cmd/stream/rodney/RodneyLogController
     description: "The broadcast log: chapters, marks, cuts and signals, with stream and recording times"
     help: |
       Print the broadcast log — every chapter, mark, cut and signal, each
@@ -162,7 +162,7 @@ subcommands:
         field: last
         description: "The last broadcast's log, once you are off air"
   ticker:
-    controller: /platform/idea/cmd/stream/RodneyTickerController
+    controller: /platform/idea/cmd/stream/rodney/RodneyTickerController
     description: "The crawl: list its lines and why, put your own line on it (`rodney ticker Free pizza`), `--preset <name>`, or `--clear`"
     help: |
       The crawl along the bottom of the overlay carries what brings a
@@ -192,7 +192,7 @@ subcommands:
         field: clear
         description: "Take your own and preset lines off the crawl"
   alert:
-    controller: /platform/idea/cmd/stream/RodneyAlertController
+    controller: /platform/idea/cmd/stream/rodney/RodneyAlertController
     description: "Play a rehearsal alert (`rodney alert sub`, `--unlinked` for the basic one), or hold alerts (`--off`) and play them again (`--on`)"
     help: |
       Platform events — a sub, a gift, bits, a raid, a membership, a
@@ -227,7 +227,7 @@ subcommands:
         field: resume
         description: "Play held alerts, and let the rest through"
   token:
-    controller: /platform/idea/cmd/stream/RodneyTokenController
+    controller: /platform/idea/cmd/stream/rodney/RodneyTokenController
     description: "Issue (or rotate) your overlay token, shown once; `--control` for the Stream Deck's"
     help: |
       Issue a new token for your overlay's browser source and show it
@@ -240,19 +240,19 @@ subcommands:
         field: control
         description: "Issue the Stream Deck's control token instead"
   pin:
-    controller: /platform/idea/cmd/stream/RodneyPinController
+    controller: /platform/idea/cmd/stream/rodney/RodneyPinController
     description: "Hold one panel in the lower third (`rodney pin agenda`)"
     args:
       - name: panel
         type: string
         required: true
   skip:
-    controller: /platform/idea/cmd/stream/RodneySkipController
+    controller: /platform/idea/cmd/stream/rodney/RodneySkipController
     description: "Leave one panel out of the lower third's rotation (`rodney skip wiki`)"
     args:
       - name: panel
         type: string
         required: true
   unpin:
-    controller: /platform/idea/cmd/stream/RodneyUnpinController
+    controller: /platform/idea/cmd/stream/rodney/RodneyUnpinController
     description: "The lower third rotates as authored again"

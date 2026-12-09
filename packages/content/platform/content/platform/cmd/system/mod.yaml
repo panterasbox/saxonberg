@@ -9,7 +9,7 @@ category: system
 # name would be another different-act pair over lint:subcommand-words'
 # ceiling — so one entry is `mod entry <#>` (with `--release`) and a dial
 # is moved by `mod dial`.
-controller: /platform/idea/cmd/system/ModQueueController
+controller: /platform/idea/cmd/system/mod/ModQueueController
 description: "A moderating seat's acts — mute, eject, ban, delete, inspect — and the queue it works (a seat that moderates)"
 help: |
   `mod` is what a seat that moderates does: a constable of the
@@ -78,13 +78,13 @@ examples:
     note: Close report 14 without an act
 subcommands:
   queue:
-    controller: /platform/idea/cmd/system/ModQueueController
+    controller: /platform/idea/cmd/system/mod/ModQueueController
     description: "The open reports and automod flags in your seat's reach, newest first (bare `mod` too)"
     examples:
       - cmd: mod queue
         note: The open reports and flags in your reach
   entry:
-    controller: /platform/idea/cmd/system/ModQueueController
+    controller: /platform/idea/cmd/system/mod/ModQueueController
     description: "One entry in your reach — with `--release`, run the line automod held as its speaker"
     help: |
       `mod entry <#>` shows one entry of the record inside your seat's
@@ -108,7 +108,7 @@ subcommands:
         type: string
         required: true
   dismiss:
-    controller: /platform/idea/cmd/system/ModDismissController
+    controller: /platform/idea/cmd/system/mod/ModDismissController
     description: "Close a report or flag without an act (a seat in reach)"
     examples:
       - cmd: mod dismiss 14
@@ -125,7 +125,7 @@ subcommands:
         type: string
         required: true
   dial:
-    controller: /platform/idea/cmd/system/ModDialController
+    controller: /platform/idea/cmd/system/mod/ModDialController
     description: "Move one of automod's numeric dials inside its bounds, everywhere (a seat that reaches the realm)"
     help: |
       `mod dial <dial> --to <n>` moves one of automod's numeric dials
@@ -152,7 +152,7 @@ subcommands:
         type: string
         required: true
   mute:
-    controller: /platform/idea/cmd/system/ModMuteController
+    controller: /platform/idea/cmd/system/mod/ModMuteController
     description: "Silence someone where they speak, for a time (a seat that moderates)"
     help: |
       ⚠ Not `chat mute`: that hides a channel from YOU. `mod mute` is a
@@ -334,7 +334,7 @@ subcommands:
         type: string
         required: false
   inspect:
-    controller: /platform/idea/cmd/system/ModInspectController
+    controller: /platform/idea/cmd/system/mod/ModInspectController
     description: "Open one member's home to your seat, with a stated cause, for a time (a seat that moderates)"
     help: |
       A home is its member's alone: nobody reads inside one — no office,
@@ -404,7 +404,7 @@ subcommands:
         type: string
         required: false
   eject:
-    controller: /platform/idea/cmd/system/ModEjectController
+    controller: /platform/idea/cmd/system/mod/ModEjectController
     description: "Put someone out of a place, a channel, or the realm, now (a seat that moderates)"
     help: |
       `mod eject` puts someone out — once, now. It is a moderation act, in front
@@ -482,7 +482,7 @@ subcommands:
         type: string
         required: false
   ban:
-    controller: /platform/idea/cmd/system/ModBanController
+    controller: /platform/idea/cmd/system/mod/ModBanController
     description: "Bar someone from a place, a channel, or the realm, for a time (a seat that moderates)"
     help: |
       `mod ban` bars someone at a node for a time. It is a moderation act, in
@@ -649,7 +649,7 @@ subcommands:
         type: string
         required: false
   delete:
-    controller: /platform/idea/cmd/system/ModDeleteController
+    controller: /platform/idea/cmd/system/mod/ModDeleteController
     description: "Remove someone's line for everyone who saw it (a seat that moderates)"
     help: |
       `mod delete <#>` removes one line — the one beside gutter number `<#>` on

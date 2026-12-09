@@ -12,5 +12,5 @@ brushLifts: 0.2
 contaminates:
   e-coli: 0.3
 odor:
-  aroma: /base-library/aromas/dung
+  aroma: /base-library/aromas/living/dung
   ouPerLoad: 800

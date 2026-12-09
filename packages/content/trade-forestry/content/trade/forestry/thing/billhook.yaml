@@ -2,7 +2,7 @@
 # because the coppice is forestry's: the stool row names `cutting` as its
 # harvest tool, and this is what offers it. It will take a stool off at
 # the ankle and it will not take an oak — `fell` asks for `felling`.
-extends: /stuff/thing/edge-tool
+extends: /stuff/thing/kind/edge-tool
 data:
   keywords: [billhook, bill, hook, heavy, "heavy billhook"]
   shortDescription: heavy billhook
@@ -19,8 +19,8 @@ data:
   # handle, not a new hook.
   bill:
     parts:
-      - { part: blade, template: /trade/smithing/thing/billhook-blade, count: 1, role: structural, material: /stuff/idea/material/element/iron, form: bladed }
-      - { part: handle, template: /trade/carpentry/thing/handle, count: 1, role: structural, material: /stuff/idea/material/wood/ash }
+      - { part: blade, template: /trade/smithing/thing/part/billhook-blade, count: 1, role: structural, material: /stuff/idea/material/element/iron, form: bladed }
+      - { part: handle, template: /trade/carpentry/thing/timber/handle, count: 1, role: structural, material: /stuff/idea/material/wood/ash }
     joints:
       - { key: hafting, method: /platform/joints/wedged, members: [blade, handle] }
 

@@ -63,7 +63,7 @@ declareFile({
 const DAY = 86_400;
 const YEAR_DAYS = 360;
 
-const WHARFSIDE = '/world/terminus/wharfside/bank';
+const WHARFSIDE = '/world/terminus/city/wharfside/bank';
 const NORTH_STATION = '/world/north/station';
 const NORTH_SHORE = '/world/north/shore';
 const SNOWFIELD_CAMP = '/world/north/snowfield/camp';
@@ -76,8 +76,8 @@ const BARE_SHORE = '/world/circle/bare/shore';
 const SOUTH_STATION = '/world/south/station';
 const WET_COAST = '/world/pair/wet/coast';
 const DRY_BASIN = '/world/pair/arid/basin';
-const KESTREL_PASS = '/world/terminus/rejection/kestrel-road/the-pass';
-const SUGARBUSH = '/world/terminus/rejection/hanging-wood/sugarbush';
+const KESTREL_PASS = '/world/terminus/hills/rejection/kestrel-road/the-pass';
+const SUGARBUSH = '/world/terminus/hills/rejection/hanging-wood/sugarbush';
 
 
 

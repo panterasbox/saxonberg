@@ -50,9 +50,9 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const PLAIN = '/world/testbed/agent/mind-plain';
-const BOLD = '/world/testbed/agent/mind-bold';
-const SHY = '/world/testbed/agent/mind-shy';
+const PLAIN = '/world/testbed/agent/mind-witness/mind-plain';
+const BOLD = '/world/testbed/agent/mind-witness/mind-bold';
+const SHY = '/world/testbed/agent/mind-witness/mind-shy';
 const PORTER = '/world/testbed/agent/porter';
 const STAND_IN = '/world/testbed/agent/stand-in';
 const WOLF = '/world/testbed/agent/wolf';

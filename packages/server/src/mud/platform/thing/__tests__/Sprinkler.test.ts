@@ -26,7 +26,7 @@ import { Quantity } from '../../../lib/quantity';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Throttleable } from '../../../lib/spatial/Throttleable';
 import { makeStuff } from '../../../lib/security/__tests__/test-setup';
-import '../../idea/WorldClockRegistry';
+import '../../idea/registry/WorldClockRegistry';
 
 const H = 3600;
 let now = 100 * 86_400;

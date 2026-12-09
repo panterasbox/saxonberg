@@ -1354,7 +1354,7 @@ asserted by the loader (at boot) and by `pnpm lint:schema` (at build).
 |---|---|
 | `backend/PersistenceManager` | `loadSchemaDocs()` at `connect()`, then builds every index from them |
 | `scripts/gen-schema.ts` | emits `Collections.ts`, `CollectionPolicy.ts`, `ResetPolicy.ts` |
-| `platform/idea/HelpCatalogue` | `projectCollections()` — one help topic per doc |
+| `platform/idea/catalogue/HelpCatalogue` | `projectCollections()` — one help topic per doc |
 
 ### ⚠ The generated files are never hand-edited
 

@@ -305,7 +305,7 @@ zone's grid). Its row authors:
 
 | field | values | means |
 |---|---|---|
-| `zoneNaming` | `key` | the copy's identity IS the warren's key — a parcel extent, `/world/terminus/hinkley-hills/lots/lot-7` |
+| `zoneNaming` | `key` | the copy's identity IS the warren's key — a parcel extent, `/world/terminus/hills/hinkley-hills/lots/lot-7` |
 | | `under-row` | `<zone row>/<key>` — a ship's serial, a patch's `<course>/<n>` |
 | `joins` | `parcel` | a parcel must cover the identity at mint; the copy is indexed |
 | | `berth` | no parcel; indexed; the way in comes and goes (a ship) |
@@ -424,7 +424,7 @@ both through `lookupField`, so they inherit down the zone tree and a child
 narrows. ⚠ They were read before libations but never **declared** — the
 Hydrator reflects only `fieldMeta` fields, so an authored `stocks:` was
 silently dropped (the reference-ideas-inert-at-boot pattern). Veshko's
-yard (`terminus/content/world/terminus/goods-yards/veshko.yaml`) is the first zone to
+yard (`terminus/content/world/terminus/city/goods-yards/veshko.yaml`) is the first zone to
 author one (`spirit:vodka: 24`, whiskey/rum/gin 12). `blessingOdds` is
 still undeclared. See [residency.md](./residency.md).
 

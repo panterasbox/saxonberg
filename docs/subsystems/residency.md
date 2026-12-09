@@ -466,7 +466,7 @@ it one:
   (`WorldClockApi.every`, cadence `residency.spawn.intervalS`) — not a
   single boot-time call — so a region that falls short of target keeps
   drawing on every tick, not just at startup. The platform's
-  `settings/residency.yaml` ships `residency.spawn.mode: enforce` — the
+  `settings/economy/residency.yaml` ships `residency.spawn.mode: enforce` — the
   "stands at target on a fresh boot, and stays there" criterion.
   `rollBlessing` is untouched.
 

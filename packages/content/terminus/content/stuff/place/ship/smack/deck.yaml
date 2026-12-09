@@ -54,7 +54,7 @@ data:
     # the destination is only her home port. The way back aboard is hers.
     ashore:
       kind: /platform/idea/exits/ashore
-      destination: /world/terminus/harbor/town-quay
+      destination: /world/terminus/city/harbor/town-quay
       oneWay: true
     side:
       kind: /system/water/idea/exits/sea-side

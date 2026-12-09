@@ -310,7 +310,7 @@ describe('pain — the felt read', () => {
   it('⭐ a blunt blow can break a bone a splint will set — the compound line is above the break line', () => {
     // The shipped blunt fracture threshold, read from its settings row.
     const rows = YAML.parse(
-      readFileSync(fileURLToPath(new URL('../../../../../../content/platform/content/settings/response.yaml', import.meta.url)), 'utf8'),
+      readFileSync(fileURLToPath(new URL('../../../../../../content/platform/content/settings/body/response.yaml', import.meta.url)), 'utf8'),
     ).settings as { key: string; value: string }[];
     const breaks = Number(rows.find((r) => r.key === 'response.blunt.fractureThreshold')?.value);
     expect(breaks).toBeGreaterThan(0);

@@ -1,6 +1,6 @@
 verbs: [program]
 category: stream
-controller: /platform/idea/cmd/stream/ProgramController
+controller: /platform/idea/cmd/stream/program/ProgramController
 description: "A broadcast's standing record: its title, its owner, its calendar and the channels that carry it"
 help: |
   A program is what a broadcast IS between shows — a short name, a title,
@@ -48,7 +48,7 @@ args:
     required: false
 subcommands:
   create:
-    controller: /platform/idea/cmd/stream/ProgramCreateController
+    controller: /platform/idea/cmd/stream/program/ProgramCreateController
     description: "File a new program under a short name (`program create cafe-hour`)"
     help: |
       File a new program. Its short name — two to thirty-two lower-case
@@ -74,7 +74,7 @@ subcommands:
         field: title
         description: "The program's title — quote it when it has spaces"
   retitle:
-    controller: /platform/idea/cmd/stream/ProgramRetitleController
+    controller: /platform/idea/cmd/stream/program/ProgramRetitleController
     description: "Change a program's title (`program retitle cafe-hour The Cafe Hour`)"
     args:
       - name: name
@@ -85,7 +85,7 @@ subcommands:
         required: true
         greedy: true
   channel:
-    controller: /platform/idea/cmd/stream/ProgramChannelController
+    controller: /platform/idea/cmd/stream/program/ProgramChannelController
     description: "Attach your own channel on twitch, youtube or kick (`program channel cafe-hour twitch`)"
     help: |
       Attach the channel that carries this program on a carrier. It is
@@ -114,7 +114,7 @@ subcommands:
         field: clear
         description: "Remove the program's feed on that carrier"
   run:
-    controller: /platform/idea/cmd/stream/ProgramRunController
+    controller: /platform/idea/cmd/stream/program/ProgramRunController
     description: "Put your stream in the program's chair (`program run cafe-hour`)"
     help: |
       Your stream runs this program from now on: `rodney` drives it, and
@@ -127,7 +127,7 @@ subcommands:
         type: string
         required: true
   about:
-    controller: /platform/idea/cmd/stream/ProgramAboutController
+    controller: /platform/idea/cmd/stream/program/ProgramAboutController
     description: "What anyone can read about a program (`program about cafe-hour`)"
     help: |
       A program's public facts: its title, who owns it, when it airs (from

@@ -31,9 +31,9 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const HALL = '/world/terminus/terminal/place/hall';
+const HALL = '/world/terminus/city/terminal/place/hall';
 const LOUNGE_BAR = '/world/lounge/place/bar';
-const MARKET = '/world/terminus/market/square';
+const MARKET = '/world/terminus/city/market/square';
 
 let hall: Session; // step 1 — reads the board where a new arrival stands
 let lounge: Session; // step 10 — the cloakroom, from hospitality now

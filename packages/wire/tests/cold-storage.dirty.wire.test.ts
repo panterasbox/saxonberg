@@ -57,10 +57,10 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const WARD = '/world/terminus/infirmary/ward';
-const SHOP = '/world/terminus/general-store/shop-floor';
-const COLD_ROOM = '/world/terminus/general-store/cold-room';
-const AVENUE = '/world/terminus/counting-houses/avenue-block';
+const WARD = '/world/terminus/city/infirmary/ward';
+const SHOP = '/world/terminus/city/general-store/shop-floor';
+const COLD_ROOM = '/world/terminus/city/general-store/cold-room';
+const AVENUE = '/world/terminus/city/counting-houses/avenue-block';
 
 const open: Session[] = [];
 const squash = (s: string): string => s.replace(/\s+/g, ' ').trim();

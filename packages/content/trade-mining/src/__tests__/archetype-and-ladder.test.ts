@@ -151,8 +151,8 @@ describe('the recipe ladder', () => {
       readFileSync(`${PACK}content/trade/mining/thing/pick.yaml`, 'utf8'),
     ) as { data: { bill: { parts: Array<{ part: string; template: string }> } } };
     const byPart = new Map(row.data.bill.parts.map((p) => [p.part, p.template]));
-    expect(byPart.get('head')).toBe('/trade/smithing/thing/pick-head');
-    expect(byPart.get('haft')).toBe('/trade/carpentry/thing/pick-haft');
+    expect(byPart.get('head')).toBe('/trade/smithing/thing/part/pick-head');
+    expect(byPart.get('haft')).toBe('/trade/carpentry/thing/timber/pick-haft');
   });
 
   it('⚠ the SAFETY tool sits low on the ladder, on purpose', () => {

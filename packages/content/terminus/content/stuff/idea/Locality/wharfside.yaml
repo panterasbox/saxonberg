@@ -21,6 +21,6 @@ data:
   # standpipe, the bread counter and the bathhouse baths. A hand whose work
   # and home do not answer a need comes here for it, among players.
   commons:
-    - /world/terminus/market/thing/standpipe
-    - /world/terminus/market/thing/bread-counter
-    - /world/terminus/market/bathhouse/place/baths
+    - /world/terminus/city/market/thing/standpipe
+    - /world/terminus/city/market/thing/bread-counter
+    - /world/terminus/city/market/bathhouse/place/baths

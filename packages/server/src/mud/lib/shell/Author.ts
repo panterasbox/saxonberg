@@ -122,7 +122,7 @@ export function AuthorMixin<TBase extends MixinConstructor>(Base: TBase) {
         // Soul authoring — emote catalog mint / edit / delete / show /
         // list. Gated identically to the rest of the AuthorMixin suite:
         // non-authors don't see the verb in their recency stack.
-        'platform/cmd/social/soul.yaml',
+        'platform/cmd/social/speech/soul.yaml',
         // ⚠ `platform/cmd/stream/rodney.yaml` LEFT this list (broadcast-ready
         // D1); since stream arrival D17 an instrument affords it (the
         // Rodney app, a broadcast desk) and `requiresProgram` gates it.

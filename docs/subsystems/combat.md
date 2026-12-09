@@ -1186,7 +1186,7 @@ Named at their sites; nothing inherited:
   narration + flavor lookup, the `combatant` brain, `CombatApi`/`CombatLogic`,
   the `attack` + `fight` command surface, and the treeline cull demonstrator.
   Incidental fixes forced by the live demo: the `wield`/`unwield` affordance
-  (`WieldableMixin`), the missing `/platform/idea/ParcelRegistry` seed (a latent
+  (`WieldableMixin`), the missing `/platform/idea/registry/ParcelRegistry` seed (a latent
   fresh-DB bootstrap failure), the silent-fight-end bug, and the flat
   narration. `CombatantMixin` was composed onto `Character` (it moved to
   the `Actor` rung in 2026-09); `Weapon` gained

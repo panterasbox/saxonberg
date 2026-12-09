@@ -11,7 +11,7 @@
 import "../../../test-bootstrap";
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import OfficeRegistry from '../../platform/idea/OfficeRegistry';
+import OfficeRegistry from '../../platform/idea/registry/OfficeRegistry';
 import Avatar from '../../platform/agent/PrimaryAvatar';
 import { CompactApi } from '../compact';
 import { EmploymentApi } from '../employment';
@@ -99,7 +99,7 @@ describe('the vacancy rule (archive D3)', () => {
     seed('users', { playerIds: ['pm'], twitchProfileId: 't1' });
     seed('users', { playerIds: ['wren'] });
     seed('users', { playerIds: ['bea'] });
-    const reg = makeStuffAtPath(() => new OfficeRegistry(), '/platform/idea/OfficeRegistry');
+    const reg = makeStuffAtPath(() => new OfficeRegistry(), '/platform/idea/registry/OfficeRegistry');
     await reg.onCreate();
   });
 

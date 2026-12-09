@@ -92,8 +92,8 @@ describe("PersistentLocation", () => {
     // green and seeded nothing.
     const paths = [
       "/stuff/thing/fixture/toilet",
-      "/stuff/thing/fixture/basin",
-      "/stuff/thing/fixture/tub",
+      "/stuff/thing/fixture/water-fixture/basin",
+      "/stuff/thing/fixture/furniture/tub",
     ];
     // A `domain` row per fixture — `applyProps` resolves each spec
     // through `Template.findByPath` before cloning it.

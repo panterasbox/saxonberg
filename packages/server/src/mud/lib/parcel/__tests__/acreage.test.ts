@@ -24,7 +24,7 @@
 import "../../../../test-bootstrap";
 import { withSaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import ParcelRegistry from "../../../platform/idea/ParcelRegistry";
+import ParcelRegistry from "../../../platform/idea/registry/ParcelRegistry";
 import { ParcelApi } from "../../../api/parcel";
 import { StuffApi } from "../../../api/stuff";
 import { Document } from "../../persistence/Document";
@@ -95,7 +95,7 @@ async function boot(): Promise<void> {
   // one, whose in-memory coverage trie holds the previous test's parcels.
   // The DormWarren / KatieProvisioning precedent.
   ParcelApi._resetRegistryRefForReload();
-  const reg = makeStuffAtPath(() => new ParcelRegistry(), "/platform/idea/ParcelRegistry");
+  const reg = makeStuffAtPath(() => new ParcelRegistry(), "/platform/idea/registry/ParcelRegistry");
   await reg.onCreate();
 }
 

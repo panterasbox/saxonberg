@@ -7,5 +7,5 @@ abstract: true
 class: /platform/idea/material/Spirit
 data:
   autoignitionTemperature: 638
-  smells: [{ aroma: /base-library/aromas/alcohol/spirit, strength: 300 }, { aroma: /base-library/aromas/herbal, strength: 300 }]
+  smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 300 }, { aroma: /base-library/aromas/food/herbal, strength: 300 }]
   tastes: [{ type: sweet, amount: 100 }, { type: bitter, amount: 1 }]

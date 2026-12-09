@@ -16,7 +16,7 @@ import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { Reserve } from '@saxonberg/server/mud/lib/reserve/Reserved';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 
 const OIL = '/trade/painting/idea/material/linseed-oil';
 const LINEN = '/stuff/idea/material/textile/linen';
@@ -39,7 +39,7 @@ function rags(n: number): Rag {
 
 beforeEach(() => {
   installV1QuantityMarshallers();
-  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   now = WorldClockApi.getNow().rawValue();
   vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => Quantity.of(now, 's'));
   makeStuffAtPath(() => {

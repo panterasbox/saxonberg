@@ -23,7 +23,7 @@ import { Freshness } from '../Freshness';
 import { Piecewise } from '../../Trajectory';
 import { Quantity } from '../../quantity';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 

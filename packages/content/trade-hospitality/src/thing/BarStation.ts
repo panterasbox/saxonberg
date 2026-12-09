@@ -53,7 +53,7 @@ const STATION = [
   // shipped direction: a trade's instrument confers the platform verbs
   // it performs (`pour`/`stir`/`heat` all arrive this way). The reverse
   // — the kernel naming a pack's view — is the one that is forbidden.
-  'platform/cmd/social/flourish.yaml',
+  'platform/cmd/social/speech/flourish.yaml',
 ];
 
 export default class BarStation extends Station {

@@ -95,7 +95,7 @@ export class Emote {
 ```
 
 `verb` is the canonical lookup key and **the only word that dispatches**.
-⭐ It is the document's **path leaf** (`/expression/emotes/wave` → `wave`),
+⭐ It is the document's **path leaf** (`/expression/emotes/body/wave` → `wave`),
 not a field in the file (documents path identity, 2026-11-09 — the
 `verb:` line and the `{kind, data.verb}` unique index are gone): the kind
 declares the leaf as its typed word, so a second pack shipping the same
@@ -179,7 +179,7 @@ and the verb-conjugation helpers `s` / `es` / `ies` swap `""` /
 `"s"` and `"y"` / `"ies"`. A wave grammar looks like this:
 
 ```yaml
-# content/emotes/wave.yaml — the verb is the file name
+# content/emotes/body/wave.yaml — the verb is the file name
 emoji: "👋"
 tags: [greeting]
 grammar:
@@ -296,8 +296,8 @@ setting (default off) that opts a player into introducing on arrival. See
 ## `SoulCatalogue` + `SoulApi`
 
 The verb→Emote runtime cache lives on a Stuff singleton,
-`/platform/idea/SoulCatalogue`, sibling to
-`/platform/idea/EventRegistry` per the singleton-in-`obj/` convention. The
+`/platform/idea/catalogue/SoulCatalogue`, sibling to
+`/platform/idea/registry/EventRegistry` per the singleton-in-`obj/` convention. The
 catalogue extends `Idea` composed with `onCreate` —
 the `onCreate` hook warms `cache: Map<string, Emote>` from
 `DocumentApi.listOfKind('emote')` after `PackApi.install` has
@@ -408,7 +408,7 @@ Emote frames stamp `topic = 'act.emote'`, a single
 leaf for both catalog and free-form emotes; payload distinguishes
 (`{ verb, emoji, tags }` for catalog, `{ freeForm: true, text }` for
 free-form). The leaf is authored as a `topic` document at the platform
-pack's `content/topics/act.emote.yaml` (an excerpt):
+pack's `content/topics/act/act.emote.yaml` (an excerpt):
 
 ```yaml
 family: "act"

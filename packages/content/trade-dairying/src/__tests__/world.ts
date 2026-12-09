@@ -6,7 +6,7 @@ import { vi } from 'vitest';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import {
   installV1QuantityMarshallers,
   installV1QuantityTagTables,
@@ -32,7 +32,7 @@ export async function standUp(): Promise<void> {
   StuffApi.clearAll();
   installV1QuantityMarshallers();
   installV1QuantityTagTables();
-  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   base = WorldClockApi.getNow().rawValue();
   clock = vi.spyOn(WorldClockApi, 'getNow');
   clock.mockReturnValue(Quantity.of(base, 's'));

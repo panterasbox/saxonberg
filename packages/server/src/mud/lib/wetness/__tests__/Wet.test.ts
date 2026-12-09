@@ -28,7 +28,7 @@ import {
   makeStuffAtPath,
 } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 
 class WetThing extends ContainableMixin(Good) {}
 /** A person-shaped holder: the far-past guard is about a body's absence. */

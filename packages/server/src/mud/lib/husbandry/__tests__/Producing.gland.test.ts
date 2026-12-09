@@ -15,7 +15,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../../lib/quantity';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { setFlatParts } from '../../species/__tests__/flat-body';
 
 const DAY = 86_400;
@@ -33,7 +33,7 @@ describe('a gland is a part', () => {
 
   beforeEach(() => {
     installV1QuantityMarshallers();
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     const plan = makeStuffAtPath(() => new BodyPlan(), PLAN);
     setFlatParts(plan, [
       { key: 'body.torso', parent: null, tissues: [{ tissuePath: FLESH, share: 0.9 }] },

@@ -18,7 +18,7 @@ validators:
   - /lib/command/validators/requiresAvatar
 subcommands:
   name:
-    controller: /platform/idea/cmd/author/PlayerNameController
+    controller: /platform/idea/cmd/author/player/PlayerNameController
     description: "Set your character name"
     help: |
       Set the name others see for your character. Pass a single
@@ -36,7 +36,7 @@ subcommands:
         required: false
 
   pronouns:
-    controller: /platform/idea/cmd/author/PlayerPronounsController
+    controller: /platform/idea/cmd/author/player/PlayerPronounsController
     description: "Set your pronouns"
     help: |
       Choose the pronouns the game uses when referring to you in
@@ -51,7 +51,7 @@ subcommands:
         required: true
 
   avatar:
-    controller: /platform/idea/cmd/author/PlayerAvatarController
+    controller: /platform/idea/cmd/author/player/PlayerAvatarController
     description: "Set the image that stands for you out of the fiction"
     help: |
       Choose the image that stands for this character wherever you are
@@ -79,7 +79,7 @@ subcommands:
         description: "Remove your avatar image"
 
   compact:
-    controller: /platform/idea/cmd/author/PlayerCompactController
+    controller: /platform/idea/cmd/author/player/PlayerCompactController
     description: "Make this character your Compact character"
     help: |
       Every account takes part in the Compact — the real institution
@@ -106,7 +106,7 @@ subcommands:
         note: Take part in the Compact as this character from now on
 
   show:
-    controller: /platform/idea/cmd/author/PlayerShowController
+    controller: /platform/idea/cmd/author/player/PlayerShowController
     description: "Show your current player settings"
     help: |
       Print your character's current settings — name, pronouns, and

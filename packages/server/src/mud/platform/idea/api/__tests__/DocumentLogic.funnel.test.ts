@@ -106,10 +106,10 @@ describe("an edit goes live through the kind's service (defect 1)", () => {
   });
 
   for (const [kind, by] of [
-    ['recipe', '/platform/idea/RecipeCatalogue'],
-    ['archetype', '/platform/idea/ArchetypeCatalogue'],
-    ['help-concept', '/platform/idea/HelpCatalogue'],
-    ['blueprint', '/platform/idea/BlueprintCatalogue'],
+    ['recipe', '/platform/idea/catalogue/RecipeCatalogue'],
+    ['archetype', '/platform/idea/catalogue/ArchetypeCatalogue'],
+    ['help-concept', '/platform/idea/catalogue/HelpCatalogue'],
+    ['blueprint', '/platform/idea/catalogue/BlueprintCatalogue'],
   ] as const) {
     it(`a ${kind} save calls its resident catalogue's forget`, async () => {
       const forget = vi.fn(async () => undefined);
@@ -171,7 +171,7 @@ describe('filed records, ledgers and secret kinds (A2)', () => {
     rows.push({ _id: 'f1', path: '/a/forms/brick', kind: 'form', owner: '/a', data: {} });
     rows.push({ _id: 'f2', path: '/b/forms/brick', kind: 'form', owner: '/b', data: {} });
     const r = await refusalOf(
-      runAs(() => DocumentApi.save('/platform/kinds/form', 'kind', { title: 'Form', traits: { keyworded: { unique: true } } })),
+      runAs(() => DocumentApi.save('/platform/kinds/shell/form', 'kind', { title: 'Form', traits: { keyworded: { unique: true } } })),
     );
     expect(r.reason).toBe('kind-in-use');
     expect(String(r.facts.why)).toMatch(/\/a\/forms\/brick.*\/b\/forms\/brick/);

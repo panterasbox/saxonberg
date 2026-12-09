@@ -26,10 +26,10 @@ export default class MessagesApp extends App {
   /** The distance verbs, given to the person whose line runs Messages. */
   static commandContributions: CommandContributions = {
     self: [
-      'platform/cmd/social/dm.yaml',
-      'platform/cmd/social/reply.yaml',
-      'platform/cmd/social/broadcast.yaml',
-      'platform/cmd/social/chat.yaml',
+      'platform/cmd/social/speech/dm.yaml',
+      'platform/cmd/social/speech/reply.yaml',
+      'platform/cmd/social/speech/broadcast.yaml',
+      'platform/cmd/social/gathering/chat.yaml',
     ],
     peers: [],
     environment: [],

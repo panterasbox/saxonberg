@@ -3405,7 +3405,7 @@
       "meltingPoint"
     ],
     "fieldMarshallers": {
-      "density": "'/platform/idea/persistence/QuantityMarshaller/kg-per-m3'"
+      "density": "'/platform/idea/persistence/QuantityMarshaller/compound/kg-per-m3'"
     },
     "instructionFields": [],
     "stackIdentityFields": []

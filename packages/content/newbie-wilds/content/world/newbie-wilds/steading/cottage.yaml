@@ -28,7 +28,7 @@ data:
   # stays while there is gravity to press it there, and drifts off when
   # the room has none.
   props:
-    - /stuff/thing/fixture/table
+    - /stuff/thing/fixture/fitting/table
   exits:
     west:
       destination: /world/newbie-wilds/steading/yard

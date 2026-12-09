@@ -4,7 +4,7 @@
 # A sawn stave weeps (the construction axis, assembly D10). Stackable, so
 # thirty staves are one heap until a cooper raises a cask from them; and
 # it seasons, so a stave worked green is a cask that warps.
-extends: /stuff/thing/riven-timber
+extends: /stuff/thing/kind/riven-timber
 data:
   keywords: [stave, staves, "oak stave"]
   shortDescription: oak stave

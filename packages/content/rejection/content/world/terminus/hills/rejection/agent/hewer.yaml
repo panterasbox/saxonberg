@@ -1,0 +1,39 @@
+# ⭐ The co-op's hewer — and the reason he exists is not colour.
+#
+# **Supply must not be a function of concurrency.** A smelter whose input
+# dries up on a quiet night is not an economy, it is a demo that only
+# works while somebody is watching. This is the hand whose `delves` beat
+# keeps ore arriving at the scale with no player in the world.
+#
+# ⚠ He is not privileged. Every act in the beat is a forced LITERAL verb,
+# so bad ground refuses him, a worked-out face refuses him, and foul air
+# would kill him exactly as it would kill you.
+#
+# ⭐ He is on the co-op's ROSTER, which is what makes his cut **tutwork**:
+# the business keeps the ground and the ore, and `hew` stamps the lump to
+# the co-op rather than to him. That is not a special case in the brain —
+# it is the chattel rule reading his shift.
+extends: /stuff/agent/person
+data:
+  # ⭐ What this person has on comes from the person kind
+  # (`/stuff/agent/person`). Until the envelope build no
+  # NPC row could author clothing at all — every authored person in
+  # the realm was naked, invisible only because every interior was
+  # 21 °C by decree.
+  # ⭐ The base three come from the parent; this row adds what is
+  # different about THIS person.
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
+  keywords: [hewer, miner, tutwork]
+  shortDescription: hewer on tutwork
+  longDescription: >-
+    Wiry, grey with rock dust to the eyebrows, working a face with the
+    unhurried economy of somebody who intends to still be doing it at the
+    end of the shift. He nods and goes back to it.
+  # ⚠ No timber set on his body (size and carrying, finalize): a 40 kg set
+  # is not carried about by a man who is also holding a pick and a lamp —
+  # it is stacked at the face (the drift's `props:`). `shore` binds a set
+  # he CARRIES, so with none on him it declines and the beat moves on, as a
+  # person's would.
+  props:
+    - /trade/mining/thing/pick
+    - /world/terminus/hills/rejection/thing/glowcap-jar

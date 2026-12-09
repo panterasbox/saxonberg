@@ -60,7 +60,7 @@ export function AdornmentMixin<TBase extends MixinConstructor<Stuff>>(
     static commandContributions: CommandContributions = {
       self: [],
       peers: [],
-      environment: ['platform/cmd/inventory/hang.yaml'],
+      environment: ['platform/cmd/inventory/cordage/hang.yaml'],
     };
 
     /**

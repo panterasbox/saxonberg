@@ -8,7 +8,7 @@
 # ⚠ The plan's 1.6 m would have taken two hands for EVERY shipped species
 # (2.0 × 0.6 = 1.2 m), so the drive's one-handed large body could never
 # have held it. The row was fixed, not the rule (W6 decision).
-extends: /stuff/thing/blade-weapon
+extends: /stuff/thing/kind/blade-weapon
 data:
   shortDescription: greatsword
   keywords: [greatsword, sword, great]

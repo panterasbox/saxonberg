@@ -38,7 +38,7 @@ Homed in the **`eternal-university`** pack
 `content/world/terminus/eternal/duncan-hall/`, classes under
 `src/duncan-hall/`. That pack is the CAMPUS: University Avenue, the
 street the campus gate opens onto, is a Terminus street and ships in the
-`terminus` pack (`/world/terminus/university-avenue`).
+`terminus` pack (`/world/terminus/city/university-avenue`).
 
 ## D1 — the multi-instance persistence model
 

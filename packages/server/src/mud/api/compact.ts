@@ -6,7 +6,7 @@
  * minting per-feature Apis.
  *
  * Two faces today: the **office face** (the Compact's seats — absorbed
- * from the retired `OfficeApi`; durable state on `/platform/idea/OfficeRegistry`,
+ * from the retired `OfficeApi`; durable state on `/platform/idea/registry/OfficeRegistry`,
  * the vacancy rule, the narrow-entry assign/vacate) and the
  * **committee** reads. A committee is *the group
  * holding parcel title over a subdivision* — a relationship derived on
@@ -380,7 +380,7 @@ export class CompactApi {
   @CallSecurity(
     SecurityPolicies.AnyOf(
       SecurityPolicies.FromModule(
-        "/platform/idea/cmd/author/PlayerCompactController"
+        "/platform/idea/cmd/author/player/PlayerCompactController"
       ),
       SecurityPolicies.FromModule("/platform/idea/cmd/charactergen/PlayController")
     )

@@ -34,4 +34,4 @@ data:
   capacityTau: 4000
   armingFloorTau: 200
   routes:
-    - to: /world/terminus/terminal/thing/arrival-terminal
+    - to: /world/terminus/city/terminal/thing/arrival-terminal

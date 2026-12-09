@@ -475,7 +475,7 @@ table's `reserve` is an open string — with a basal turnover). Each step
 is a no-op on a host lacking its reserve, and each rides THIS clock, so
 the linkdead freeze (and, for a player, the night that bills an absence)
 holds for all of them for free. Every rate is a per-read `dial()` under
-`body.*` (`platform/content/settings/body.yaml`); `METABOLIC_DEFAULTS`
+`body.*` (`platform/content/settings/body/body.yaml`); `METABOLIC_DEFAULTS`
 is untouched. ⚠ `Vitals.getConditionBand` counts a floored reserve only
 when it HAS a `floorEffect` — `wind` and tolerance are seeded empty.
 

@@ -9,7 +9,7 @@ inputSlots:
 - { slot: sour, category: lime-juice, minGrade: fair, measureL: 0.01 }
 toolCapabilities: []
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/highball
+outputTemplate: /trade/hospitality/thing/serving-vessel/highball
 outputAppearance: a paloma, pink and fizzing
 garnish: { category: lime, count: 1 }
 ice: cubes

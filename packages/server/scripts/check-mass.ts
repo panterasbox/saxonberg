@@ -55,14 +55,13 @@
  *    whether anybody said anything at all.
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
+import { readFileSync, existsSync } from 'fs';
 import { join, relative, resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import YAML from 'yaml';
 import {
   packSources,
   classFileOf,
-  effectiveDoc,
+  effectiveRows,
   inheritanceIndex,
   type InheritanceIndex,
 } from './pack-roots';
@@ -87,7 +86,7 @@ import {
  * ⭐ **Lowered 241 → 240 by the reachability sweep (2026-10-07)**, and
  * again the gate is what asked.
  *
- * What left the set is `/world/terminus/general-store/thing/saucer`,
+ * What left the set is `/world/terminus/city/general-store/thing/saucer`,
  * which authored neither a mass nor a material and now states neither —
  * it `extends:` the commons' saucer instead. ⚠ The two rows were
  * near-duplicate `Feeder` bowls and BOTH were unreachable, which is how
@@ -127,7 +126,6 @@ const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SERVER_ROOT, '../..');
 const CONTENT = join(REPO_ROOT, 'packages/content');
 const MUD = join(SERVER_ROOT, 'src', 'mud');
-const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'coverage']);
 
 /** The mixin that makes a row matter. */
 const MATTER_MIXIN = 'TangibleMixin';
@@ -146,60 +144,22 @@ interface Row {
   klass: string;
 }
 
-function walk(dir: string, ext: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir)) {
-    if (SKIP.has(entry)) continue;
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) out.push(...walk(full, ext));
-    else if (entry.endsWith(ext)) out.push(full);
-  }
-  return out;
-}
 
 /**
  * Every shipped template row that declares a class.
  *
- * ⚠ Through `effectiveDoc` — a CHILD row states no `class:` and no
+ * ⚠ Through `effectiveRows` — a CHILD row states no `class:` and no
  * `mass:` of its own, so reading the raw field would both skip it and
  * miss a mass its parent states. Both failures read exactly like a pass.
  */
 function templateRows(): Row[] {
+  // ⭐ An `abstract: true` row is a KIND (thing-rows): inherited, never
+  // cloned, so no instance of it weighs anything; the one reader skips it
+  // and hands its `mass`/`_materialPath` down to every child (#213).
   const rows: Row[] = [];
-  if (!existsSync(CONTENT)) return rows;
-  for (const pack of readdirSync(CONTENT)) {
-    const root = join(CONTENT, pack, 'content');
-    if (!existsSync(root)) continue;
-    for (const file of walk(root, '.yaml')) {
-      let parsed: unknown;
-      try {
-        parsed = YAML.parse(readFileSync(file, 'utf8'));
-      } catch {
-        continue; // a malformed row is another gate's finding
-      }
-      if (!parsed || typeof parsed !== 'object') continue;
-      // ⭐ An `abstract: true` row is a KIND (thing-rows): inherited, never
-      // cloned, so no instance of it weighs anything. What it weighs is
-      // asked of each row that extends it — `effectiveDoc` below hands the
-      // kind's `mass`/`_materialPath` down, so a kind that states one
-      // clears every child. Only the row's own statement counts (never
-      // inherited), the `lint:light-sources`/`lint:ground` precedent.
-      if ((parsed as Record<string, unknown>).abstract === true) continue;
-      const r = effectiveDoc(
-        file,
-        parsed as Record<string, unknown>,
-        inheritIdx(),
-      ) as { class?: unknown; data?: unknown };
-      if (typeof r.class !== 'string') continue;
-      rows.push({
-        path:
-          '/' +
-          relative(root, file).replace(/\.yaml$/, '').split('\\').join('/'),
-        file: relative(REPO_ROOT, file),
-        data: (r.data ?? {}) as Record<string, unknown>,
-        klass: r.class,
-      });
-    }
+  for (const r of effectiveRows(inheritIdx())) {
+    if (r.pack === 'kernel' || typeof r.class !== 'string') continue;
+    rows.push({ path: r.path, file: relative(REPO_ROOT, r.file), data: r.data, klass: r.class });
   }
   return rows;
 }

@@ -19,7 +19,7 @@ import { PackApi } from '../../../../api/pack';
 import { StuffApi } from '../../../../api/stuff';
 import { DiagnosticApi } from '../../../../api/diagnostics';
 import { TemplatePaths } from '../../../../lib/paths';
-import { WikiConflict } from '../../WikiRegistry';
+import { WikiConflict } from '../../registry/WikiRegistry';
 import {
   stubPersist,
   stubClassResolution,

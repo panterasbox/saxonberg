@@ -30,7 +30,7 @@ import { WeatherApi } from '../../../api/weather';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
 import { ConnectionManager } from '../../../../backend/ConnectionManager';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import type { Stuff } from '../../stuff/Stuff';
 import { HasInteractiveMixin } from '../../connection/HasInteractive';
 import type { HasInteractive } from '../../connection/HasInteractive';

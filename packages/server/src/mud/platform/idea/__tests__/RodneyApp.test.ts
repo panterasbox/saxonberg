@@ -15,7 +15,7 @@
 import '../../../../test-bootstrap';
 import { withSaveMany } from '../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
 import { HasLineMixin } from '../../../lib/augmentation/HasLine';
@@ -43,7 +43,7 @@ import { MixinApi } from '../../../api/mixin';
 import { Mml } from '../../../api/mml';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import TemplateApplier from '../TemplateApplier';
-import ReasonCatalogue from '../ReasonCatalogue';
+import ReasonCatalogue from '../catalogue/ReasonCatalogue';
 import App from '../App';
 import RodneyApp from '../RodneyApp';
 import { TemplatePaths } from '../../../lib/paths';
@@ -51,8 +51,8 @@ import requiresRodney from '../../../lib/command/validators/requiresRodney';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { SecurityError } from '../../../lib/security/errors';
-import RodneyTickerController from '../cmd/stream/RodneyTickerController';
-import RodneyAlertController from '../cmd/stream/RodneyAlertController';
+import RodneyTickerController from '../cmd/stream/rodney/RodneyTickerController';
+import RodneyAlertController from '../cmd/stream/rodney/RodneyAlertController';
 
 /** The ticker and alert verbs — the gated mutators' real callers (D61). */
 const TICKER_VERB = Object.create(RodneyTickerController.prototype) as object;
@@ -117,9 +117,12 @@ function hostState(): Record<string, unknown> {
 
 /** ⭐ A shipped reason row, worded as the game words it. */
 function wordRow(code: string, facts: Readonly<Record<string, unknown>>): string {
-  const file = fileURLToPath(new URL(`../../../../../../content/platform/content/reasons/${code}.yaml`, import.meta.url));
-  const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
-  return Mml.flatten(makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${code}`).say(facts).toString());
+  // A reason sits in its subsystem's folder (row-folders W3): find the shipped row by its word.
+  const dir = fileURLToPath(new URL('../../../../../../content/platform/content/reasons/', import.meta.url));
+  const rel = (readdirSync(dir, { recursive: true }) as string[]).find((r) => r === `${code}.yaml` || r.endsWith(`/${code}.yaml`));
+  if (!rel) throw new Error(`no shipped reason '${code}'`);
+  const data = parseYaml(readFileSync(`${dir}${rel}`, 'utf8')) as Record<string, unknown>;
+  return Mml.flatten(makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${rel.slice(0, -5)}`).say(facts).toString());
 }
 
 let deleted: string[];

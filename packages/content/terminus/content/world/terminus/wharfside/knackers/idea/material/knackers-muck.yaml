@@ -1,5 +1,0 @@
-# What a knacker's yard runs with, in the boards and the cobbles.
-class: /platform/idea/material/Residue
-data:
-  name: knacker's muck
-  smells: [{ aroma: /base-library/aromas/flesh/offal, strength: 100 }, { aroma: /base-library/aromas/blood/old-blood, strength: 60 }]

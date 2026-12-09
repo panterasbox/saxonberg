@@ -14,6 +14,6 @@ import type { CommandContributions } from '../../api/command';
 export default class Litter extends Good {
   static commandContributions: CommandContributions = {
     // `environment` — to whoever HOLDS it.
-    environment: ['platform/cmd/inventory/strew.yaml'],
+    environment: ['platform/cmd/inventory/planting/strew.yaml'],
   };
 }

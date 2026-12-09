@@ -41,7 +41,7 @@ import { DIFFICULTIES, OUTCOMES } from '../../../lib/advancement/ActSignature';
 import type { BeatOccurrence, BeatParam, BeatSource } from '../../../lib/narrative/Beat';
 import type { Document } from '../../../lib/persistence/Document';
 import { WITNESSES_ROLE, type Trope, type TropeStep, type TropeWrite } from '../../../lib/narrative/Trope';
-import TropeCatalogue from '../TropeCatalogue';
+import TropeCatalogue from '../catalogue/TropeCatalogue';
 
 const NarrativeApiCallers = SecurityPolicies.FromModule('/api/narrative#NarrativeApi');
 
@@ -58,7 +58,7 @@ const ORDERED: Readonly<Record<string, readonly string[]>> = {
 type Binding = Record<string, string>;
 
 function tropes(): TropeCatalogue {
-  return StuffApi.singletonSync('/platform/idea/TropeCatalogue', () => new TropeCatalogue());
+  return StuffApi.singletonSync('/platform/idea/catalogue/TropeCatalogue', () => new TropeCatalogue());
 }
 // (`NarrativeApi.tropes()` stands the same singleton at the same path.)
 
@@ -384,7 +384,7 @@ export class NarrativeLogic extends ApiLogic {
       } catch (err) {
         // @quiet a roster that cannot be read is recorded; the act goes on.
         void DiagnosticApi.record({
-          path: '/platform/idea/TropeCatalogue',
+          path: '/platform/idea/catalogue/TropeCatalogue',
           channel: 'narrative',
           severity: 'error',
           message: `the trope dictionary could not be read: ${(err as Error).message}`,

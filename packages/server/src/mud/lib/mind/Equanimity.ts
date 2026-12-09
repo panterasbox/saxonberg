@@ -1030,7 +1030,7 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       if (!this.hasMind()) return;
       // A world with no event bus (a unit world) cannot hold a host-bound alarm.
       if (!this._mindBusSeen) {
-        if (StuffApi.findAllByTemplatePath('/platform/idea/EventRegistry').length === 0) return;
+        if (StuffApi.findAllByTemplatePath('/platform/idea/registry/EventRegistry').length === 0) return;
         this._mindBusSeen = true;
       }
       const now = this.mindNowS();

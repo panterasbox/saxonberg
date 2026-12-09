@@ -38,7 +38,7 @@ import { TemplatePathPrefixes } from '../../paths';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import type { SenseChannel } from '../../description/Perceiver';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import Food from '../../../platform/idea/material/Food';
 
 const HOUR = 3600;

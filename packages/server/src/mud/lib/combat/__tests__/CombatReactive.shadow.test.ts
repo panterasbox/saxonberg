@@ -50,7 +50,7 @@ import { CombatReactiveMixin } from "../CombatReactive";
 import type { CombatHookContext } from "../CombatHookContext";
 import { EnergizedMixin } from "../../electricity/Energized";
 import { MixinApi } from "../../../api/mixin";
-import EventRegistry from "../../../platform/idea/EventRegistry";
+import EventRegistry from "../../../platform/idea/registry/EventRegistry";
 import { EventApi } from "../../../api/event";
 import { standMaterials, TEST_TISSUES } from "../../material/__tests__/materials";
 import { setFlatParts } from '../../species/__tests__/flat-body';
@@ -161,7 +161,7 @@ function makeFighter(room: Stuff, weapon?: Weapon | null): Character {
 async function bootRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    stampTemplatePathForTest(r, "/platform/idea/EventRegistry");
+    stampTemplatePathForTest(r, "/platform/idea/registry/EventRegistry");
     return r;
   });
   StuffApi.unregister(reg);

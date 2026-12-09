@@ -15,7 +15,7 @@ MR !644 moved the lye row from `/trade/chandlery/idea/material/lye` to
 world, whose database predated the merge, then died **at boot**: a stored
 snapshot still cited the old path, `StuffApi.ensureConstituent` found no row,
 `MaterialCatalogue.need` threw `DocumentNotResidentError`
-(`platform/idea/MaterialCatalogue.ts`), nothing caught it, and the process
+(`platform/idea/catalogue/MaterialCatalogue.ts`), nothing caught it, and the process
 exited with code 1. Dropping the dev database fixed it.
 
 ## Why it matters now

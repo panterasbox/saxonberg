@@ -14,13 +14,13 @@ data:
   exits:
     south:
       destination: /world/testbed/place/plaza
-      door: /world/testbed/thing/hall-doors
+      door: /world/testbed/thing/door/hall-doors
   props:
     - { template: /world/testbed/thing/hall-shelf, as: shelf }
     - { template: /platform/thing/book, count: 3, on: shelf }
     - /world/testbed/thing/tablet
-    - { template: /world/testbed/thing/chair, count: 3 }
-    - /world/testbed/thing/bed
+    - { template: /world/testbed/thing/furniture/chair, count: 3 }
+    - /world/testbed/thing/furniture/bed
     - /world/testbed/thing/lamp
     - { template: /world/testbed/thing/lockers, as: lockers }
   cast:

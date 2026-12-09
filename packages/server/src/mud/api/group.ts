@@ -8,7 +8,7 @@
  * Thin forwarding shell: the registry-resolution + forwarding live in
  * the hot-reloadable {@link GroupLogic} singleton at `/platform/idea/api/group`,
  * reached synchronously via `StuffApi.singletonSync`; the state lives on
- * the pinned `/platform/idea/GroupRegistry`. `dest /platform/idea/api/group` reloads it.
+ * the pinned `/platform/idea/registry/GroupRegistry`. `dest /platform/idea/api/group` reloads it.
  */
 
 import { StuffApi } from './stuff';
@@ -22,7 +22,7 @@ import type {
 import type { GroupRole, Group, GroupOwner } from '../lib/social/Group';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
-import type GroupRegistry from '../platform/idea/GroupRegistry';
+import type GroupRegistry from '../platform/idea/registry/GroupRegistry';
 import { GroupLogic } from '../platform/idea/api/GroupLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';

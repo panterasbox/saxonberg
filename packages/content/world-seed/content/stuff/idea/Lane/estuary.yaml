@@ -18,4 +18,4 @@ data:
   name: the estuary
   mode: sailed
   seeds:
-    - /world/terminus/wharfside/bank
+    - /world/terminus/city/wharfside/bank

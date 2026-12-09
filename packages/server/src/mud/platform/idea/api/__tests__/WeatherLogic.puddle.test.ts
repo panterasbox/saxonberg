@@ -33,7 +33,7 @@ import {
   makeStuffAtPath,
 } from '../../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import '../../WorldClockRegistry';
+import '../../registry/WorldClockRegistry';
 import { standAddressIndex } from '../../../../lib/address/__tests__/address-index';
 
 class TestRoom extends Place {}

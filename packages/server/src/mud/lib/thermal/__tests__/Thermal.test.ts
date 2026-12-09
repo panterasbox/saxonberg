@@ -19,7 +19,7 @@ import Material from "../../material/Material";
 import { ThermalMixin } from "../Thermal";
 import { Quantity } from "../../quantity";
 import { WorldClockApi } from "../../../api/worldclock";
-import "../../../platform/idea/WorldClockRegistry"; // register the registry class
+import "../../../platform/idea/registry/WorldClockRegistry"; // register the registry class
 import {
   makeStuff,
   makeStuffAtPath,

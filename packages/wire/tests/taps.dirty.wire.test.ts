@@ -96,10 +96,10 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const PROVISIONING = '/world/terminus/rejection/place/provisioning';
-const SUGARBUSH = '/world/terminus/rejection/hanging-wood/sugarbush';
-const REJECTION = '/world/terminus/rejection';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+const PROVISIONING = '/world/terminus/hills/rejection/place/provisioning';
+const SUGARBUSH = '/world/terminus/hills/rejection/hanging-wood/sugarbush';
+const REJECTION = '/world/terminus/hills/rejection';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 
 /** Game-seconds a duration string names — the same grammar `after()` takes. */
 function secondsOf(duration: string): number {
@@ -408,7 +408,7 @@ async function stockTheHollow(): Promise<void> {
       '/trade/forestry/thing/spile',
       '/trade/forestry/thing/spile',
       '/stuff/thing/vessel/pail',
-      '/world/terminus/rejection/thing/glowcap-jar',
+      '/world/terminus/hills/rejection/thing/glowcap-jar',
     ]) {
       const out = await gov.cmd(
         `eval --parcel ${REJECTION} return (StuffApi.clone('${path}')` +

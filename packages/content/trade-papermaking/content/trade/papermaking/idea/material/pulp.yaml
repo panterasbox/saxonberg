@@ -4,7 +4,7 @@ class: /platform/idea/material/Pulp
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.12 }, mold: { perYear: 0.15 } }
-  smells: [{ aroma: /base-library/aromas/rot/retting, strength: 60 }]
+  smells: [{ aroma: /base-library/aromas/living/rot/retting, strength: 60 }]
   name: pulp
   keywords: [pulp, stuff, "paper pulp"]
   appearance: a grey-white milky slurry with fibre hanging in it

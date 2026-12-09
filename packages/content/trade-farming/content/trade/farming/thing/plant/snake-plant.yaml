@@ -6,15 +6,13 @@
 #
 # It ships as the general store's seed, which is how a player comes by a
 # second species. See docs/subsystems/husbandry.md.
-class: /platform/thing/Plant
+extends: /trade/farming/thing/plant/kind/plant
 data:
   shortDescription: snake plant
   keywords: ["snake plant", snake, sansevieria, plant, houseplant]
   longDescription: |
     Stiff upright leaves stand in a blade-straight cluster, banded pale and dark like something that would rather not be touched. A snake plant, entirely indifferent to whether anyone remembers it exists.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/dracaena/trifasciata
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/snake-plant
   # No moisture reserve — the water lives in the ground (see peace-lily).
   profile:

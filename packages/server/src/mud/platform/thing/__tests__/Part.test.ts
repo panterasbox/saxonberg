@@ -24,7 +24,7 @@ import { Quantity } from '../../../lib/quantity';
 import Metal from '../../../lib/material/Metal';
 import Part from '../Part';
 import Tool from '../Tool';
-import RecipeCatalogue from '../../idea/RecipeCatalogue';
+import RecipeCatalogue from '../../idea/catalogue/RecipeCatalogue';
 import { Template } from '../../../lib/stuff/Template';
 import { Idea } from '../../../lib/stuff/Idea';
 import { ContainerMixin } from '../../../lib/spatial/Container';
@@ -157,7 +157,7 @@ beforeEach(async () => {
     outputMaterial: '',
     outputApplication: 'tangible',
   });
-  await makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/RecipeCatalogue').warm();
+  await makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue').warm();
   room = makeStuff(() => new TestRoom());
   smith = makeStuff(() => new TestSmith());
   ContainmentApi.move(smith, room);

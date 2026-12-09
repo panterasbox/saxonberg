@@ -214,7 +214,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
     // found live by its row path every time the hoist is worked.
     'bell',
     // ⭐ `castTemplate` (the cold-storage build) — what a frozen pool of a
-    // Material becomes (water → `/stuff/thing/ice-block`). Resolved live at
+    // Material becomes (water → `/stuff/thing/casting/ice-block`). Resolved live at
     // the solidify edge of `reconcileBulkPhase`, and a rowless one is a
     // freeze that empties the pool and mints nothing. Read here rather than
     // ignored, because the ref IS the behaviour.
@@ -1164,7 +1164,7 @@ const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
   // A garment's fabric (`/platform/fabrics/woven`) — load-on-use W2; a
   // kernel form (`plate`) is a word, so only path-shaped values are checked.
   constructionForm: 'fabrics',
-  // ⭐ A body plan's modules (`/species-and-names/body-modules/torso-quadruped`,
+  // ⭐ A body plan's modules (`/species-and-names/body-modules/torso/torso-quadruped`,
   // organism-biology D1) — each entry's `module` is a document path.
   modules: 'body-modules',
   // ⭐ A durable row's history (decomposition D3, D5) — each stay's `in`

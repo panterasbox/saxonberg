@@ -9,7 +9,7 @@ import { spySaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { AppSettings, AppSettingKeys, AppSettingTiers, SettingTierVerbs } from "../AppSettings";
 import { CompactApi } from "../../../api/compact";
-import OfficeRegistry from "../../../platform/idea/OfficeRegistry";
+import OfficeRegistry from "../../../platform/idea/registry/OfficeRegistry";
 import { makeStuffAtPath } from "../../security/__tests__/test-setup";
 import { PersistenceManager } from "../../../../backend/PersistenceManager";
 
@@ -75,7 +75,7 @@ describe("AppSettingTiers — every key carries its tier (wizard-axis D9)", () =
 
   it("every C seat is a real office, with a verb of its own", async () => {
     CompactApi._resetOfficeRegistryRefForReload();
-    makeStuffAtPath(() => new OfficeRegistry(), "/platform/idea/OfficeRegistry");
+    makeStuffAtPath(() => new OfficeRegistry(), "/platform/idea/registry/OfficeRegistry");
     for (const tier of new Set(Object.values(AppSettingTiers))) {
       if (tier === "B") continue;
       expect(await CompactApi.office(tier.slice(2)), tier).not.toBeNull();

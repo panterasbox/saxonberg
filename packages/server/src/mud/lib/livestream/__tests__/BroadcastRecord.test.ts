@@ -31,8 +31,8 @@ import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { makeStuff, stampIdentityPathForTest } from '../../security/__tests__/test-setup';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { StreamLogic } from '../../../platform/idea/api/StreamLogic';
-import RodneyMarkController from '../../../platform/idea/cmd/stream/RodneyMarkController';
-import RodneyCutController from '../../../platform/idea/cmd/stream/RodneyCutController';
+import RodneyMarkController from '../../../platform/idea/cmd/stream/rodney/RodneyMarkController';
+import RodneyCutController from '../../../platform/idea/cmd/stream/rodney/RodneyCutController';
 import { findDocuments } from '../../document/__tests__/document-query';
 
 let playerId = 'p-test';

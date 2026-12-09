@@ -28,7 +28,7 @@ import { CompactApi } from '../../../../api/compact';
 import { VoteApi } from '../../../../api/vote';
 import { EventApi } from '../../../../api/event';
 import { AppApi } from '../../../../api/app';
-import RodneyTickerController from '../../cmd/stream/RodneyTickerController';
+import RodneyTickerController from '../../cmd/stream/rodney/RodneyTickerController';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import TipController from '../../cmd/employment/TipController';
 import type { AlertDraft } from '../../../../lib/livestream/AlertPreset';

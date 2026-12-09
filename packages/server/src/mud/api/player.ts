@@ -184,7 +184,7 @@ export class PlayerApi {
    */
   @CallSecurity(
     SecurityPolicies.AnyOf(
-      SecurityPolicies.FromModule('/platform/idea/OfficeRegistry'),
+      SecurityPolicies.FromModule('/platform/idea/registry/OfficeRegistry'),
       SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'),
     ),
   )

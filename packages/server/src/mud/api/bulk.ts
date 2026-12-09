@@ -46,9 +46,9 @@ import { HotReloadApi } from './hot-reload';
 import { BulkableLogic } from '../platform/idea/api/BulkableLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
-import PumpMechanismCatalogue from '../platform/idea/PumpMechanismCatalogue';
-import MaturationProfileCatalogue from '../platform/idea/MaturationProfileCatalogue';
-import FractionScheduleCatalogue from '../platform/idea/FractionScheduleCatalogue';
+import PumpMechanismCatalogue from '../platform/idea/catalogue/PumpMechanismCatalogue';
+import MaturationProfileCatalogue from '../platform/idea/catalogue/MaturationProfileCatalogue';
+import FractionScheduleCatalogue from '../platform/idea/catalogue/FractionScheduleCatalogue';
 
 /**
  * The note kinds `transfer` ever emits — reused from stack's set.
@@ -206,7 +206,7 @@ export class BulkableApi {
    */
   public static pumpMechanisms(): PumpMechanismCatalogue {
     return StuffApi.singletonSync(
-      '/platform/idea/PumpMechanismCatalogue',
+      '/platform/idea/catalogue/PumpMechanismCatalogue',
       () => new PumpMechanismCatalogue(),
     );
   }
@@ -218,7 +218,7 @@ export class BulkableApi {
    * kind in `onCreate` and holds its profile's PATH.
    */
   public static maturationProfiles(): MaturationProfileCatalogue {
-    return StuffApi.singletonSync('/platform/idea/MaturationProfileCatalogue', () => new MaturationProfileCatalogue());
+    return StuffApi.singletonSync('/platform/idea/catalogue/MaturationProfileCatalogue', () => new MaturationProfileCatalogue());
   }
 
   /**
@@ -228,7 +228,7 @@ export class BulkableApi {
    * the kind in `onCreate` and holds its schedule's PATH.
    */
   public static fractionSchedules(): FractionScheduleCatalogue {
-    return StuffApi.singletonSync('/platform/idea/FractionScheduleCatalogue', () => new FractionScheduleCatalogue());
+    return StuffApi.singletonSync('/platform/idea/catalogue/FractionScheduleCatalogue', () => new FractionScheduleCatalogue());
   }
 
   /**

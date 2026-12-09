@@ -29,7 +29,7 @@ import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from "../../secu
 
 const COUNTER = "/test/stock-source/thing/counter";
 const STACK = "/test/stock-source/thing/stack";
-const BLOCK = "/stuff/thing/ice-block";
+const BLOCK = "/stuff/thing/casting/ice-block";
 
 class Stock extends StockBase {}
 class Block extends Good {}

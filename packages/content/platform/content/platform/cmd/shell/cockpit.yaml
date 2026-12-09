@@ -1,6 +1,6 @@
 verbs: [cockpit]
 category: shell
-controller: /platform/idea/cmd/shell/CockpitController
+controller: /platform/idea/cmd/shell/cockpit/CockpitController
 description: "Steer your cockpit: mode, command lines, terminals."
 help: |
   The cockpit is your screen — everything about how it is arranged and
@@ -39,7 +39,7 @@ examples:
     note: Put this command line on the gossip channel
 subcommands:
   mode:
-    controller: /platform/idea/cmd/shell/CockpitModeController
+    controller: /platform/idea/cmd/shell/cockpit/CockpitModeController
     description: "Switch the cockpit mode (chat | explore | watch | build | govern)."
     help: |
       A mode is a front door — it answers *what am I here to do*.
@@ -123,7 +123,7 @@ subcommands:
         required: false
 
   terminal:
-    controller: /platform/idea/cmd/shell/CockpitTerminalController
+    controller: /platform/idea/cmd/shell/cockpit/CockpitTerminalController
     description: "Show a view or a channel in a terminal."
     help: |
       A terminal is a card: a view of everything you have been told,

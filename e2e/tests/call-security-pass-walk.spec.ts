@@ -13,9 +13,9 @@ import { openWorldAs, openWorldAsFounder, runCommand } from './helpers';
  * yes, typed into the command bar the way a person answers it.
  */
 
-const PUMP_HOUSE = '/world/terminus/wharfside/pumphouse/place/house';
-const REALTY = '/world/terminus/realty/office';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+const PUMP_HOUSE = '/world/terminus/city/wharfside/pumphouse/place/house';
+const REALTY = '/world/terminus/city/realty/office';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 
 async function transcript(page: Page): Promise<string> {
   return page.getByTestId('terminal').innerText();

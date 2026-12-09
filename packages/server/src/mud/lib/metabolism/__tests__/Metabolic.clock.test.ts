@@ -14,7 +14,7 @@ import { HasInteractiveMixin } from "../../connection/HasInteractive";
 import type Interactive from "../../../platform/idea/Interactive";
 import { Quantity } from "../../quantity";
 import { WorldClockApi } from "../../../api/worldclock";
-import "../../../platform/idea/WorldClockRegistry";
+import "../../../platform/idea/registry/WorldClockRegistry";
 import { makeStuff } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { Postures } from "../../slot/Postured";

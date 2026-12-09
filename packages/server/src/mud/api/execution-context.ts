@@ -335,12 +335,12 @@ const _frameMutatorAllowlist: ReadonlyArray<RegExp> = [
   /\/mud\/lib\/command\/CommandGiver\.(ts|js)$/, // CommandGiverMixin tags the command frame
   // Singleton Stuff registries that hold Api state and need to plant
   // synthetic root frames for ApiOnly-gated downstream calls (timer
-  // callbacks, event-listener dispatch). Each lives at `/platform/idea/<X>` and
+  // callbacks, event-listener dispatch). Each lives at `/platform/idea/<X>` (or its role folder) and
   // is the storage backend for a thin Api facade. The Api gates who
   // can call the Registry via `@CallSecurity`; this allowlist entry is
   // the orthogonal trust that the Registry's body is engine code, not
   // content. Keep narrow — add the bare name, not a wildcard.
-  /\/mud\/platform\/idea\/(EventSubscriptions|MqlSubscriptionRegistry|SchedulerRegistry|WorldClockRegistry)\.(ts|js)$/,
+  /\/mud\/platform\/idea\/(EventSubscriptions|registry\/(MqlSubscriptionRegistry|SchedulerRegistry|WorldClockRegistry))\.(ts|js)$/,
   // The persistence-spine logic singleton plants a principal frame around
   // restore (`run` + `tagActingAuthor`) so capture/restore executes AS the
   // owning principal — the single reviewed frame-mutator touchpoint of the

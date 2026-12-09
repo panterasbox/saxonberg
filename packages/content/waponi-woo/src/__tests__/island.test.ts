@@ -11,7 +11,7 @@ import YAML from 'yaml';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(HERE, '../../content');
-const W = '/world/terminus/waponi-woo';
+const W = '/world/terminus/country/waponi-woo';
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -43,7 +43,7 @@ describe('Waponi Woo', () => {
   });
 
   it('every exit inside the island names a room the island ships', () => {
-    for (const file of walk(join(CONTENT, 'world/terminus/waponi-woo'))) {
+    for (const file of walk(join(CONTENT, 'world/terminus/country/waponi-woo'))) {
       const r = YAML.parse(readFileSync(file, 'utf8'));
       for (const exit of Object.values((r?.data?.exits ?? {}) as Record<string, { destination?: string }>)) {
         const dest = exit.destination ?? '';

@@ -19,7 +19,7 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { EventApi } from '@saxonberg/server/mud/api/event';
-import EventRegistry from '@saxonberg/server/mud/platform/idea/EventRegistry';
+import EventRegistry from '@saxonberg/server/mud/platform/idea/registry/EventRegistry';
 import { LyeStrength } from '@saxonberg/server/mud/lib/cleanliness/LyeStrength';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import {
@@ -28,7 +28,7 @@ import {
   stampTemplatePathForTest,
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 
 class Pail extends BulkableMixin(Good) {
   static _mixinName = 'WateredAshPail';
@@ -62,7 +62,7 @@ function through(gameS: number): void {
 describe('⭐⭐ ash heaped on a floor and watered', () => {
   beforeEach(async () => {
     const events = await StuffApi.create(() => new EventRegistry());
-    stampTemplatePathForTest(events, '/platform/idea/EventRegistry');
+    stampTemplatePathForTest(events, '/platform/idea/registry/EventRegistry');
     EventApi._setRegistryForTesting(events);
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();

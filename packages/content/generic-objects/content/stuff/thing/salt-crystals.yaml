@@ -14,5 +14,5 @@ data:
   keywords: [salt, crystals, "salt crystals", crust, crop]
   longDescription: |
     A crust of white salt crystals, coarse and square-edged, still damp where they grew against each other.
-  _materialPath: /stuff/idea/material/food/salt
+  _materialPath: /stuff/idea/material/mineral/salt
   mass: 1

@@ -32,12 +32,12 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const SQUARE = '/world/terminus/market/square';
+const SQUARE = '/world/terminus/city/market/square';
 const GOODS = {
   oak: '/stuff/thing/fixture/washboard',
   iron: '/stuff/thing/cutlery/table-fork',
   bronze: '/stuff/thing/armor/bronze-breastplate',
-  gin: '/trade/distilling/thing/gin',
+  gin: '/trade/distilling/thing/spirit-bottle/gin',
   lye: '/trade/chandlery/thing/lye-flask',
   salt: '/stuff/thing/salt-crystals',
 };

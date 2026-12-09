@@ -22,9 +22,9 @@ import OrganizationRow from '../../../platform/idea/Organization';
 import { EmployedMixin } from '../Employed';
 import { Idea } from '../../stuff/Idea';
 import Avatar from '../../../platform/agent/PrimaryAvatar';
-import GovernmentCatalogue from '../../../platform/idea/GovernmentCatalogue';
+import GovernmentCatalogue from '../../../platform/idea/catalogue/GovernmentCatalogue';
 import Government from '../../../platform/idea/Government';
-import OfficeRegistry from '../../../platform/idea/OfficeRegistry';
+import OfficeRegistry from '../../../platform/idea/registry/OfficeRegistry';
 import { EmploymentApi } from '../../../api/employment';
 import { CompactApi } from '../../../api/compact';
 import { ParcelApi } from '../../../api/parcel';
@@ -124,7 +124,7 @@ class EmployedHost extends EmployedMixin(Idea) {
 }
 
 const ORG = '/compact/press';
-const REGISTRY_BUSINESS = '/world/terminus/registry/business';
+const REGISTRY_BUSINESS = '/world/terminus/city/registry/business';
 const GROUP_REF = 'managed:g-core';
 const FOUNDER_EMAIL = 'founder@example.com';
 
@@ -143,7 +143,7 @@ function seedGoogleUser(playerId: string, email: string): void {
 async function bootOfficeRegistry(): Promise<OfficeRegistry> {
   const reg = makeStuffAtPath(
     () => new OfficeRegistry(),
-    '/platform/idea/OfficeRegistry',
+    '/platform/idea/registry/OfficeRegistry',
   );
   await reg.onCreate();
   CompactApi._resetOfficeRegistryRefForReload();
@@ -192,7 +192,7 @@ async function warmGovernment(): Promise<void> {
   );
   const cat = makeStuffAtPath(
     () => new GovernmentCatalogue(),
-    '/platform/idea/GovernmentCatalogue',
+    '/platform/idea/catalogue/GovernmentCatalogue',
   );
   await cat.onCreate();
 }

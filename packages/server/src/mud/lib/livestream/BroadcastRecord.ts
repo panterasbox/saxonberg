@@ -61,8 +61,8 @@ const FromStreamLogic = SecurityPolicies.FromModule('/platform/idea/api/StreamLo
  */
 const FromTheMarkers = SecurityPolicies.AnyOf(
   FromStreamLogic,
-  SecurityPolicies.FromModule('/platform/idea/cmd/stream/RodneyMarkController'),
-  SecurityPolicies.FromModule('/platform/idea/cmd/stream/RodneyCutController'),
+  SecurityPolicies.FromModule('/platform/idea/cmd/stream/rodney/RodneyMarkController'),
+  SecurityPolicies.FromModule('/platform/idea/cmd/stream/rodney/RodneyCutController'),
 );
 
 /** A report older than this is no report (D3). */

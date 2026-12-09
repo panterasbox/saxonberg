@@ -42,7 +42,7 @@ import {
   completeStep,
 } from '../../crafting/__tests__/branch-fixtures';
 import { makeStuff, makeStuffAtPath } from '../../../../../lib/security/__tests__/test-setup';
-import WorldClockRegistry from '../../../../idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../registry/WorldClockRegistry';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 
 /** The test's own stone and what heat makes of it. */
@@ -100,7 +100,7 @@ beforeEach(async () => {
   await standUpBranchHarness();
   // ⚠ The harness clears every Stuff; a body reads time only while the
   // clock's registry stands (`ThermalMixin.thermalNowSeconds`).
-  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   const burnt = makeStuffAtPath(() => {
     const m = new Material();
     m.setName('test burnt');
@@ -216,7 +216,7 @@ describe('⭐ the census — the firing rows are gone', () => {
     for (const pack of readdirSync(contentRoot)) {
       const dir = join(contentRoot, pack, 'content', 'recipes');
       if (!existsSync(dir)) continue;
-      for (const f of readdirSync(dir)) {
+      for (const f of readdirSync(dir, { recursive: true }) as string[]) {
         if (!f.endsWith('.yaml')) continue;
         const row = parse(readFileSync(join(dir, f), 'utf8')) as { recipeId?: string } | null;
         if (row?.recipeId && RETIRED.includes(row.recipeId)) found.push(`${pack}/${f}`);

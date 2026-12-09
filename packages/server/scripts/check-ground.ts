@@ -79,17 +79,16 @@
  *   pnpm lint:ground --seed       # the claim heuristic, for curating list 2
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from "fs";
+import { readFileSync } from "fs";
 import { join, dirname, relative } from "path";
 import { fileURLToPath } from "url";
-import { parse as parseYaml } from "yaml";
 import {
   classPathOfFile,
   composesMixin,
   packSources,
   packSrcFiles,
   type PackSource,
-  effectiveDoc,
+  effectiveRows,
   inheritanceIndex,
   type InheritanceIndex,
 } from "./pack-roots";
@@ -103,7 +102,7 @@ import {
 
 // ⚠ Template inheritance: a CHILD row states no `class:`, so selecting on
 // the raw field skips it SILENTLY — which reads exactly like a pass. Every
-// row this gate parses goes through `effectiveDoc` first.
+// row this gate reads comes through `effectiveRows` (#213).
 let _inheritIdx: InheritanceIndex | null = null;
 function inheritIdx(): InheritanceIndex {
   return (_inheritIdx ??= inheritanceIndex());
@@ -113,7 +112,6 @@ function inheritIdx(): InheritanceIndex {
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER = join(HERE, "..");
 const MUD = join(SERVER, "src", "mud");
-const CONTENT = join(SERVER, "..", "content");
 const REPO = join(SERVER, "..", "..");
 
 /**
@@ -187,36 +185,36 @@ export const UNBACKED_GROUND_CLAIMS: readonly string[] = [
   '/world/practicum/casting-yard',                    // "a FLAGSTONE practice yard"
 
   // ── the roads out of Terminus ──
-  '/world/terminus/delight-road/drove',               // "ground back to EARTH by generations of hooves"
-  '/world/terminus/delight-road/ford',                // "SET STONES, laid flat and level"
-  '/world/terminus/valley-road/towpath',              // "a made path of rammed GRAVEL"
+  '/world/terminus/country/delight-road/drove',               // "ground back to EARTH by generations of hooves"
+  '/world/terminus/country/delight-road/ford',                // "SET STONES, laid flat and level"
+  '/world/terminus/country/valley-road/towpath',              // "a made path of rammed GRAVEL"
 
   // ── the working city ──
-  '/world/terminus/market/bakery',                    // "the floor is STONE and the stone is damp"
-  '/world/terminus/goods-yards/bottling/place/floor',  // "a bright TILED floor"
-  '/world/terminus/goods-yards/brewing/place/floor',   // "a wet STONE floor"
-  '/world/terminus/wharfside/dyehouse/place/floor',    // "the floor is STAINED past explaining"
+  '/world/terminus/city/market/bakery',                    // "the floor is STONE and the stone is damp"
+  '/world/terminus/city/goods-yards/bottling/place/floor',  // "a bright TILED floor"
+  '/world/terminus/city/goods-yards/brewing/place/floor',   // "a wet STONE floor"
+  '/world/terminus/city/wharfside/dyehouse/place/floor',    // "the floor is STAINED past explaining"
 
   // ── Mayfield Row: the let rooms, and the one that claims TWO floors ──
-  '/world/terminus/mayfield-row/seznick-house/lobby',            // "diamond floor TILE"
-  '/world/terminus/mayfield-row/seznick-house/place/hall',    // "bare BOARDS"
-  '/world/terminus/mayfield-row/seznick-house/place/main',    // ⚠ BOARDS *and* light through gaps in them — see the docblock
-  '/world/terminus/necropolis/ground',                // "each one a shallow trough cut into the FLOOR"
+  '/world/terminus/city/mayfield-row/seznick-house/lobby',            // "diamond floor TILE"
+  '/world/terminus/city/mayfield-row/seznick-house/place/hall',    // "bare BOARDS"
+  '/world/terminus/city/mayfield-row/seznick-house/place/main',    // ⚠ BOARDS *and* light through gaps in them — see the docblock
+  '/world/terminus/city/necropolis/ground',                // "each one a shallow trough cut into the FLOOR"
 
   // ── the farms and the barn ──
   '/world/terminus/eternal/campus-farm/place/yard', // "a square of trodden MUD"
-  '/world/terminus/hearts-delight/place/barn',      // ⭐ "a threshing floor of BEATEN EARTH worn hollow in the middle"
+  '/world/terminus/country/hearts-delight/place/barn',      // ⭐ "a threshing floor of BEATEN EARTH worn hollow in the middle"
 
   // ── Hinkley Hills: the lots nobody has built on ──
-  '/world/terminus/hinkley-hills/place/arrival',   // "a CONCRETE apron at the end of the line"
-  '/world/terminus/hinkley-hills/house/indoors/hall',          // "a worn runner on the BOARDS"
-  '/world/terminus/hinkley-hills/lots/road-segment',  // "the made road gives out here into graded DIRT"
+  '/world/terminus/hills/hinkley-hills/place/arrival',   // "a CONCRETE apron at the end of the line"
+  '/world/terminus/hills/hinkley-hills/house/indoors/hall',          // "a worn runner on the BOARDS"
+  '/world/terminus/hills/hinkley-hills/lots/road-segment',  // "the made road gives out here into graded DIRT"
 
   // ── Rejection: the yards above the mine ──
-  '/world/terminus/rejection/place/fuel-yard',     // "a wide flat of beaten EARTH"
-  '/world/terminus/rejection/place/pithead-yard',  // "a flat of trodden MUD and grey SPOIL"
-  '/world/terminus/rejection/hanging-wood/ride',      // "bare EARTH in the middle"
-  '/world/terminus/rejection/hanging-wood/treeline',  // "worn to bare EARTH by everything that has come down it"
+  '/world/terminus/hills/rejection/place/fuel-yard',     // "a wide flat of beaten EARTH"
+  '/world/terminus/hills/rejection/place/pithead-yard',  // "a flat of trodden MUD and grey SPOIL"
+  '/world/terminus/hills/rejection/hanging-wood/ride',      // "bare EARTH in the middle"
+  '/world/terminus/hills/rejection/hanging-wood/treeline',  // "worn to bare EARTH by everything that has come down it"
 ];
 
 /**
@@ -273,42 +271,18 @@ interface Reading {
 // the content walk
 // ---------------------------------------------------------------------------
 
-function* walkYaml(dir: string): Generator<string> {
-  if (!existsSync(dir)) return;
-  for (const e of readdirSync(dir)) {
-    if (e.startsWith(".")) continue;
-    const full = join(dir, e);
-    if (statSync(full).isDirectory()) yield* walkYaml(full);
-    else if (e.endsWith(".yaml")) yield full;
-  }
-}
-
-/** Every content row every pack ships, keyed by template path. */
+/** Every content row every pack ships, keyed by template path — through the one reader (#213). */
 function contentRows(): Map<string, Row> {
   const out = new Map<string, Row>();
-  if (!existsSync(CONTENT)) return out;
-  for (const pack of readdirSync(CONTENT).sort()) {
-    const contentRoot = join(CONTENT, pack, "content");
-    if (!existsSync(contentRoot)) continue;
-    for (const file of walkYaml(contentRoot)) {
-      let doc: unknown;
-      try {
-        doc = parseYaml(readFileSync(file, "utf8"));
-      } catch {
-        continue;
-      }
-      if (!doc || typeof doc !== "object") continue;
-      const d = effectiveDoc(file, doc as Record<string, unknown>, inheritIdx());
-      if (typeof d.class !== "string") continue;
-      const rel = relative(contentRoot, file).replace(/\.yaml$/, "");
-      out.set("/" + rel.split(/[\\/]/).join("/"), {
-        path: "/" + rel.split(/[\\/]/).join("/"),
-        file: relative(REPO, file),
-        class: d.class,
-        data: (d.data as Record<string, unknown>) ?? {},
-        abstract: (doc as Record<string, unknown>).abstract === true,
-      });
-    }
+  for (const r of effectiveRows(inheritIdx(), { includeAbstract: true })) {
+    if (r.pack === "kernel" || typeof r.class !== "string") continue;
+    out.set(r.path, {
+      path: r.path,
+      file: relative(REPO, r.file),
+      class: r.class,
+      data: r.data,
+      abstract: r.raw.abstract === true,
+    });
   }
   return out;
 }

@@ -28,7 +28,7 @@ import Firebox from '../../../thing/Firebox';
 import Tool from '../../../thing/Tool';
 import Timber from '../../../thing/Timber';
 import Ingot from '../../../thing/Ingot';
-import RecipeCatalogue from '../../RecipeCatalogue';
+import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
 import { Template } from '../../../../lib/stuff/Template';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { ContainerMixin } from '../../../../lib/spatial/Container';
@@ -183,7 +183,7 @@ beforeEach(async () => {
     { recipeId: 'pick-head', name: 'pick head', keywords: ['pick-head'], discipline: 'smithing', requiresHeatK: 1200, inputSlots: [item('stock', 'metal')], toolCapabilities: ['striking', 'anvil'], outputTemplate: HEAD, outputApplication: 'tangible' },
     { recipeId: 'pick-haft', name: 'pick haft', keywords: ['pick-haft'], discipline: 'carpentry', inputSlots: [item('stock', 'wood')], toolCapabilities: ['cutting'], outputTemplate: HAFT, outputApplication: 'tangible' },
   ];
-  await makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/RecipeCatalogue').warm();
+  await makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue').warm();
   room = makeStuff(() => new TestRoom());
 });
 

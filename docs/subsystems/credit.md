@@ -254,7 +254,7 @@ nobody online; her purchase history is the ladder's first climb.
 ## A player shop is a rented stall
 
 `stall rent` on the market square mints, for the renter, a counter
-(`/world/terminus/market/thing/stall`, cloned with the renter's IDENTITY
+(`/world/terminus/city/market/thing/stall`, cloned with the renter's IDENTITY
 and persisted under their key — `purchasing: terms` from the seed) and a
 house (`/platform/idea/Business/stall`, re-minted from the renter every
 time: the authority is them, the bank is theirs, the counter is the one
@@ -272,10 +272,10 @@ names — ⭐ standing each one up if nobody has loaded it (the scan sweep,
 reference; a counter self-places, so its room comes too) — and, for each `stocking` line, divides the ask by the authored base; the
 index is the mean, printed as a whole percentage of base (a hundred is
 par). `reserve` prints it to the Governor. **The state aggregates, never
-reports**: the Terminus Gazette (`/world/terminus/gazette`, a public
+reports**: the Terminus Gazette (`/world/terminus/city/gazette`, a public
 publisher on the committee's chart) prints it — its editor's `prints`
 beat runs `press post "Prices: the basket stands at one hundred and four
-against a base of one hundred" --as /world/terminus/gazette --kind
+against a base of one hundred" --as /world/terminus/city/gazette --kind
 notice` once an edition window of GAME time (`press.indexEditionGameHours`).
 Journalism a member can walk the row and check.
 

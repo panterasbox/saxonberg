@@ -1,0 +1,99 @@
+# ⭐⭐ The smelter — and it is the piece that closes the loop **without
+# minting a single credit.**
+#
+# It buys ore AND charcoal, and it buys them out of revenue from ingots.
+# `ferrow-delving.md` §9 funded an off-take buyer through CB *lending* and
+# flagged that it needed the deferred banking lending tier. **That
+# dependency is gone**: the seam existed only because smelting was the v1
+# abstraction boundary, and this build removed the boundary by building
+# the trade.
+#
+# So conservation is satisfied without argument: **no new money is minted
+# anywhere in this build.** The mine makes new MATTER; the CB remains the
+# only mint; wear is the matter sink.
+class: /platform/idea/Business
+data:
+  appointingAuthority:
+    kind: entity
+    path: /world/terminus/hills/rejection/agent/smelterman
+  positions:
+    - key: smelterman
+      noun: smelterman
+      label: holding the furnace at heat
+      wageRate: 6
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        # ⭐ (ceramics D20) The keeper relines the house furnace when its lining
+        # has worn thin: buys firebrick at the store on the house's card and
+        # fits it — every step a verb a player could type.
+        - brain: /trade/ceramics/behavior/relines
+          trigger: candidate
+          config:
+            furnace: /trade/smelting/thing/furnace
+            counter: /world/terminus/hills/rejection/thing/store-counter
+            # ⭐ What this worker knows of the world — an extent; every walk is
+            # planned within it and taken a `go` at a time (B107; it was a
+            # hand-written `ways:` list).
+            knows: /world/terminus/hills/rejection
+    - key: buyer
+      noun: buyer
+      label: weighing ore at the shed
+      wageRate: 5
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/blazer
+    # ⭐⭐ The ASSAYER — and this seat cost the build almost nothing,
+    # which is the finding.
+    #
+    # The plan expected to add the shed to a house's
+    # `operatingLocations` and cast a new body into a small room. Neither
+    # was needed: **this** business already operates the assay shed and
+    # already rosters the buyer there — a broad woman with a jeweller's
+    # glass on a cord, `geology: competent` in her dossier, who "weighs
+    # everything twice and writes down the second figure". The person who
+    # runs an assay for you was standing at the bench the whole time.
+    #
+    # ⚠ So what was missing was a POSITION, not a person and not a
+    # place. A seat whose `operatingLocations` never named the bench's
+    # room would have been a position that could never be on shift there
+    # — closed and silent, and the staffed arm would have read as
+    # unstaffed forever.
+    - key: assayer
+      noun: assayer
+      label: running the muffle at the assay bench
+      wageRate: 6
+  rosterSlots:
+    - positionKey: smelterman
+      assignee: /world/terminus/hills/rejection/agent/smelterman
+      schedule:
+        # ⭐ Real hours (envelope S8). This authored `[0, 24]` — a house
+        # staffed around the clock — which was never true of it and made
+        # the night indistinguishable from the day. The `shifts` brain
+        # parks off-shift cast in the venue's Offstage, so the street
+        # genuinely empties.
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [6, 18] }
+    - positionKey: buyer
+      assignee: /world/terminus/hills/rejection/agent/buyer
+      schedule:
+        # ⭐ Real hours (envelope S8). This authored `[0, 24]` — a house
+        # staffed around the clock — which was never true of it and made
+        # the night indistinguishable from the day. The `shifts` brain
+        # parks off-shift cast in the venue's Offstage, so the street
+        # genuinely empties.
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [6, 18] }
+    # The buyer holds both seats. She is one woman in one shed and the
+    # two acts are the same afternoon's work — weigh the ore, run the
+    # cupel, chalk the figure.
+    # ⭐ So the assayer's hours are the buyer's hours, necessarily: the
+    # extraction build added this seat with `[0, 24]` and the envelope
+    # build had already retired that from the seat beside it. One woman
+    # cannot be off shift and on it.
+    - positionKey: assayer
+      assignee: /world/terminus/hills/rejection/agent/buyer
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [6, 18] }
+  banksAt: goodkin
+  operatingLocations:
+    - /world/terminus/hills/rejection/place/smelter
+    - /world/terminus/hills/rejection/place/assay-shed

@@ -26,8 +26,8 @@ import { SchedulerApi } from '@saxonberg/server/mud/api/scheduler';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { CommandApi } from '@saxonberg/server/mud/api/command';
 import type { CommandContext } from '@saxonberg/server/mud/api/command';
-import '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
-import SpellCatalogue from '@saxonberg/server/mud/platform/idea/SpellCatalogue';
+import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
+import SpellCatalogue from '@saxonberg/server/mud/platform/idea/catalogue/SpellCatalogue';
 import Spell from '@saxonberg/server/mud/platform/idea/magic/Spell';
 import Spellbook from '../../../../thing/Spellbook';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
@@ -92,7 +92,7 @@ async function installCatalogue(): Promise<void> {
     });
   if (!catalogueSingleton) {
     catalogueSingleton = makeStuff(() => new SpellCatalogue());
-    stampTemplatePathForTest(catalogueSingleton, '/platform/idea/SpellCatalogue');
+    stampTemplatePathForTest(catalogueSingleton, '/platform/idea/catalogue/SpellCatalogue');
   }
   catalogueSingleton.invalidateCache();
   await catalogueSingleton.onCreate();

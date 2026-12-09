@@ -10,5 +10,5 @@ inputSlots:
   measureL: 0.15
 toolCapabilities: []
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/wine
+outputTemplate: /trade/hospitality/thing/serving-vessel/wine
 outputAppearance: a cold glass of white wine

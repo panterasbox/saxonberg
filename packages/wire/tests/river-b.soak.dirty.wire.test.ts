@@ -48,12 +48,12 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const SHOP = '/world/terminus/wharfside/diving/place/shop';
-const BANK = '/world/terminus/wharfside/bank';
-const FORD = '/world/terminus/delight-road/ford';
-const LOWER = '/world/terminus/estuary/lower-towpath';
-const PUT_IN = '/world/terminus/rejection/put-in/landing';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const SHOP = '/world/terminus/city/wharfside/diving/place/shop';
+const BANK = '/world/terminus/city/wharfside/bank';
+const FORD = '/world/terminus/country/delight-road/ford';
+const LOWER = '/world/terminus/coast/estuary/lower-towpath';
+const PUT_IN = '/world/terminus/hills/rejection/put-in/landing';
 
 const squash = (t: string) => plain(t).replace(/\s+/g, ' ').trim();
 const open: Session[] = [];

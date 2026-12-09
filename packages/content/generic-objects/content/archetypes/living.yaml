@@ -7,4 +7,4 @@
 # takes `sit` and a stool, whatever an author gives a `sit` slot to.
 label: a living room
 capabilities:
-  - { key: seating, needs: { seating: 2 }, default: /stuff/thing/fixture/armchair }
+  - { key: seating, needs: { seating: 2 }, default: /stuff/thing/fixture/furniture/armchair }

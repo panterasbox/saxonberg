@@ -11,7 +11,7 @@ import { Mixins } from "../../../lib/mixin";
 import { TemplatePaths } from "../../../lib/paths";
 import type { CorpoDescriptor } from "../corpo/Corpo";
 import type { BrandDescriptor } from "../corpo/Brand";
-import type CorpoCatalogue from "../CorpoCatalogue";
+import type CorpoCatalogue from "../catalogue/CorpoCatalogue";
 import { DocumentNotResidentError } from '../../../lib/errors';
 
 const CorpoApiCallers = SecurityPolicies.FromModule("/api/corpo#CorpoApi");

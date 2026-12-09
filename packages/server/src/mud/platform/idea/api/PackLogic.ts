@@ -22,7 +22,7 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { Collections } from '../../../lib/persistence/Collections';
 import { DocumentKind, type DocumentVanishPolicy } from '../../../lib/document/DocumentKind';
-import type DocumentKindCatalogue from '../DocumentKindCatalogue';
+import type DocumentKindCatalogue from '../catalogue/DocumentKindCatalogue';
 import { StoredDocument } from '../../../lib/document/StoredDocument';
 import { TOPIC_ROOTS } from '@saxonberg/types';
 import { PersistApi } from '../../../api/persist';
@@ -51,14 +51,14 @@ import { LandUses } from '../../../lib/parcel/LandUse';
 import { POWER_BANDS } from '../../../lib/parcel/PowerBand';
 import type { ParcelOwner, TitleClaim } from '../../../lib/parcel/ParcelRecord';
 import type { GroupRole } from '../../../lib/social/Group';
-import type RecipeCatalogue from '../RecipeCatalogue';
-import type ArchetypeCatalogue from '../ArchetypeCatalogue';
+import type RecipeCatalogue from '../catalogue/RecipeCatalogue';
+import type ArchetypeCatalogue from '../catalogue/ArchetypeCatalogue';
 import { Archetype } from '../../../lib/archetype/Archetype';
-import type BlueprintCatalogue from '../BlueprintCatalogue';
-import WikiRegistry, { WikiConflict } from '../WikiRegistry';
+import type BlueprintCatalogue from '../catalogue/BlueprintCatalogue';
+import WikiRegistry, { WikiConflict } from '../registry/WikiRegistry';
 import type { WikiPage, WikiSubject } from '../../../lib/wiki/WikiPage';
-import type SubjectCatalogue from '../SubjectCatalogue';
-import type ChannelCatalogue from '../ChannelCatalogue';
+import type SubjectCatalogue from '../catalogue/SubjectCatalogue';
+import type ChannelCatalogue from '../catalogue/ChannelCatalogue';
 import type {
   PackManifest,
   PackReconcileResult,
@@ -110,7 +110,7 @@ interface ResolvedPack {
 
 /** A parsed `domain`-kind content file. */
 interface DomainFile {
-  /** Derived template path (`/trade/distilling/idea/material/gin`). */
+  /** Derived template path (`/trade/distilling/idea/material/spirit/gin`). */
   path: string;
   /**
    * Backing class path — ABSENT on a child row, which takes its parent's.
@@ -209,7 +209,7 @@ function activeDocumentKinds(): DocumentKind[] {
 }
 
 /** Where the kind declarations are served. */
-const KIND_CATALOGUE = '/platform/idea/DocumentKindCatalogue';
+const KIND_CATALOGUE = '/platform/idea/catalogue/DocumentKindCatalogue';
 
 /** The shipped declarations, read once per installer run (`beginKindRun`). */
 let declaredKindsCache: DocumentKind[] | null = null;
@@ -1013,7 +1013,7 @@ function readYamlObject(pack: ResolvedPack, file: string, what: string): Record<
  * dir, or every `<inTree>/` dir anywhere in a tree (command views' `cmd`,
  * keyed by the content-relative path). A `.yaml` file's object becomes
  * `data` (the file's place under the kind's dir IS its name —
- * `aromas/smoke/peat-smoke.yaml` is stored at `<root>/aromas/smoke/peat-smoke`;
+ * `aromas/works/smoke/peat-smoke.yaml` is stored at `<root>/aromas/works/smoke/peat-smoke`;
  * nothing in the file names it); an `.msh` file becomes `data: { source }`.
  * The shape is checked here against the declaration's `fields:`; the
  * meaning is the kind's service's (`meaningFailures`, before any write).
@@ -3607,8 +3607,8 @@ function actingPrincipal(): { getIdentityPath(): string | null } | null {
  * The registry-at-boot rule applied to the requires phase's OWN
  * registries. `applyRequires` runs before the planner writes a single
  * row, and its first act — `GroupApi.ensureGroup` — clones
- * `/platform/idea/GroupRegistry` (then `ParcelApi.grant` clones
- * `/platform/idea/ParcelRegistry`). On an EMPTY store (the first boot ever; every
+ * `/platform/idea/registry/GroupRegistry` (then `ParcelApi.grant` clones
+ * `/platform/idea/registry/ParcelRegistry`). On an EMPTY store (the first boot ever; every
  * boot after a drop-not-migrate rename — content-packs wave 4a) those
  * template rows do not exist yet: the pack that ships them is the one
  * whose requires phase needs them. So, for each registry the phase

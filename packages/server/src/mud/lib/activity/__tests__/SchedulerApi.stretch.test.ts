@@ -19,7 +19,7 @@ import { Idea } from '../../stuff/Idea';
 import { ManualBuildStep } from '../../craft/ManualBuildStep';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import { EventApi } from '../../../api/event';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { Stuff } from '../../stuff/Stuff';
 
 let stretch = 1;
@@ -34,7 +34,7 @@ class Worker extends SensorMixin(EngagedMixin(Idea)) {
 async function makeRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

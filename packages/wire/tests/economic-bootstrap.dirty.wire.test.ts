@@ -26,13 +26,13 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const HALL = '/world/terminus/counting-houses/banking-hall';
-const COUNTING_HOUSES = '/world/terminus/counting-houses/business';
-const DISTRIBUTOR = '/world/terminus/counting-houses/distributor/idea/business';
-const FARM_YARD = '/world/terminus/goods-yards/farm/place/yard';
-const PANTRY_FLOOR = '/world/terminus/goods-yards/pantry/place/floor';
-const SHOP_FLOOR = '/world/terminus/general-store/shop-floor';
-const STORE_COUNTER = '/world/terminus/general-store/counter';
+const HALL = '/world/terminus/city/counting-houses/banking-hall';
+const COUNTING_HOUSES = '/world/terminus/city/counting-houses/business';
+const DISTRIBUTOR = '/world/terminus/city/counting-houses/distributor/idea/business';
+const FARM_YARD = '/world/terminus/city/goods-yards/farm/place/yard';
+const PANTRY_FLOOR = '/world/terminus/city/goods-yards/pantry/place/floor';
+const SHOP_FLOOR = '/world/terminus/city/general-store/shop-floor';
+const STORE_COUNTER = '/world/terminus/city/general-store/counter';
 /** The goods, by the keyword only a crate of limes / a sack of coffee carries. */
 const LIMES = 'limes';
 const COFFEE = 'coffee';
@@ -75,7 +75,7 @@ async function until(read: () => Promise<boolean>, ms = 90_000): Promise<boolean
     await new Promise((r) => setTimeout(r, 2_000));
   }
 }
-const CASH_AND_CARRY_COUNTER = '/world/terminus/counting-houses/distributor/thing/counter';
+const CASH_AND_CARRY_COUNTER = '/world/terminus/city/counting-houses/distributor/thing/counter';
 
 /**
  * Fire a hand's beat until a read comes true — a beat carries a dozen
@@ -383,7 +383,7 @@ describe('7. the ladder, from the counter', () => {
       const left = await founder.prose(`consign oranges --ask 6 on ${stem}`);
       expect(left).toMatch(/on the shop's terms/);
       await walk(founder, 'northeast', 'west');
-      expectOk(await wizard.cmd(`goto /world/terminus/market/square`));
+      expectOk(await wizard.cmd(`goto /world/terminus/city/market/square`));
       // The stall holds it (the terms line itself was read at step 2; the
       // customer's own crates from the last round come first in reach).
       expect(await wizard.prose(`look "${stem}"`)).toMatch(/crate of oranges/);
@@ -433,7 +433,7 @@ describe('9. a borrower stops trading', () => {
     expect(await a.prose('look')).toMatch(/square/i);
     // On THEIR stall — `stall` alone binds the produce stalls first.
     expect(await a.prose(`put oranges in "${stem}"`)).toMatch(/You put|You place/);
-    expectOk(await wizard.cmd('goto /world/terminus/market/square'));
+    expectOk(await wizard.cmd('goto /world/terminus/city/market/square'));
     expect(await wizard.prose(`look "${stem}"`)).toMatch(/crate of oranges/);
     // The horizon collapsed to now; the next read of the book reveals it.
     expectOk(await founder.cmd('config reserve.defaultHorizonGameDays 0'));
@@ -459,7 +459,7 @@ describe('10. a player goes dormant', () => {
   it('⭐ logged out past the short clock: the seat is vacant, the stall shows the closed sign; a login lifts the freeze and the seat stays vacated', async () => {
     // The seat at the Counting-Houses they hold — on the chart while they
     // are here, beside the authored teller.
-    expectOk(await wizard.cmd('goto /world/terminus/market/square'));
+    expectOk(await wizard.cmd('goto /world/terminus/city/market/square'));
     expect(await founder.prose('house roster')).toMatch(new RegExp(`teller: ${aName}`));
     // At the window, where `bank` is afforded — and the read has to BE a
     // balance before it is worth comparing to anything.
@@ -504,7 +504,7 @@ describe('11. a player escheats', () => {
     await sleep(8_000);
     // The next touch: a customer approaches the stall — the operator is
     // brought current, its keeper's clock read, and the estate passes.
-    expectOk(await wizard.cmd('goto /world/terminus/market/square'));
+    expectOk(await wizard.cmd('goto /world/terminus/city/market/square'));
     await wizard.cmd(`buy oranges from "${stem}"`);
     const stall = new RegExp(`${stem}'s stall`, 'i');
     expect(await until(async () => !stall.test(await wizard.prose('look')), 60_000)).toBe(true);
@@ -521,7 +521,7 @@ describe('11. a player escheats', () => {
 
 describe('12. the Gazette prints the index', () => {
   it('⭐ the editor prints the basket in words; buy out a shelf and the next edition\'s number moves', async () => {
-    const AVENUE = '/world/terminus/counting-houses/avenue-block';
+    const AVENUE = '/world/terminus/city/counting-houses/avenue-block';
     // The edition window shortened so a second edition may follow the first.
     expectOk(await founder.cmd('config press.indexEditionGameHours 0.001'));
     await fire(AVENUE, 'hesper', '/lib/behavior/prints');

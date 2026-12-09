@@ -8,7 +8,7 @@ import "../../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import HitchController from '../HitchController';
 import UnhitchController from '../UnhitchController';
-import EquipController from '../../inventory/EquipController';
+import EquipController from '../../inventory/wearing/EquipController';
 import Place from '../../../../../lib/stuff/Place';
 import { Stuff } from '../../../../../lib/stuff/Stuff';
 import { StuffApi } from '../../../../../api/stuff';

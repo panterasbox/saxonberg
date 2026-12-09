@@ -32,7 +32,7 @@ const POACEAE = join(
   CONTENT, "stuff", "idea", "species",
   "plantae", "tracheophyta", "liliopsida", "poales", "poaceae",
 );
-const MATERIALS = join(CONTENT, "stuff", "idea", "material", "food");
+const MATERIALS = join(CONTENT, "stuff", "idea", "material", "food", "cereal");
 
 function data(file: string): Record<string, unknown> {
   const doc = YAML.parse(readFileSync(file, "utf-8")) as {
@@ -60,7 +60,7 @@ describe("wheat has the five rows a cereal needs", () => {
     expect(existsSync(join(POACEAE, "triticum", "aestivum.yaml"))).toBe(true);
     // ⚠ `_materialPath` — the key the applier writes; `material:` was a dead
     // key 49 rows carried (found by the grain-chain wire flow).
-    expect(crop._materialPath).toBe("/stuff/idea/material/food/wheat-grain");
+    expect(crop._materialPath).toBe("/stuff/idea/material/food/cereal/wheat-grain");
     expect(existsSync(join(MATERIALS, "wheat-grain.yaml"))).toBe(true);
   });
 

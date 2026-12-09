@@ -69,7 +69,7 @@ const BARBELL = '/trade/smithing/thing/barbell';
 /** The id of the bar this drive was handed. */
 let bar = '';
 const COAT = '/stuff/thing/armor/padded-gambeson';
-const ORANGE = '/trade/farming/thing/orange';
+const ORANGE = '/trade/farming/thing/provision/orange';
 /** The seat the dials ask for (`config`). */
 const PM = 'prime-minister';
 

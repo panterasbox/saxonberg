@@ -54,10 +54,10 @@ options:
     description: "The target is a Kick channel slug"
 subcommands:
   horizon:
-    controller: /platform/idea/cmd/stream/WatchHorizonController
+    controller: /platform/idea/cmd/stream/watch/WatchHorizonController
     description: "Keep a watch on the horizon — told what comes into view and what drops out of it"
   off:
-    controller: /platform/idea/cmd/stream/WatchOffController
+    controller: /platform/idea/cmd/stream/watch/WatchOffController
     description: "Clear the focal embed (or a shared screen: `watch off on <screen>`)"
     args:
       - name: on

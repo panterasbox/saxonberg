@@ -44,7 +44,7 @@ import { SecurityApi } from './security';
 import type { ServesDocuments } from '../lib/document/DocumentCatalogue';
 import type { ProgramData } from '../lib/livestream/Program';
 import type { ApiNeed } from './security';
-import DocumentKindCatalogue from '../platform/idea/DocumentKindCatalogue';
+import DocumentKindCatalogue from '../platform/idea/catalogue/DocumentKindCatalogue';
 import type { DocumentKind } from '../lib/document/DocumentKind';
 import type { Display } from '../lib/display/Display';
 import { ExecutionContextApi } from './execution-context';
@@ -55,7 +55,7 @@ import { MixinApi } from './mixin';
 const INSTALLER_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic');
 
 /** Where the kind catalogue stands. */
-const KIND_CATALOGUE = '/platform/idea/DocumentKindCatalogue';
+const KIND_CATALOGUE = '/platform/idea/catalogue/DocumentKindCatalogue';
 
 /**
  * ⚠⚠ **The release write transport's whole blast radius.** The transport
@@ -157,7 +157,7 @@ const BERTH_TRANSPORT_CALLERS = SecurityPolicies.AllOf(
  * branch; whoever can file one can open anybody's home. The registry is
  * where the decision of who may set lives (`AccessApi.setReaders`).
  */
-const READERS_TRANSPORT_CALLERS = SecurityPolicies.FromModule('/platform/idea/AccessRegistry');
+const READERS_TRANSPORT_CALLERS = SecurityPolicies.FromModule('/platform/idea/registry/AccessRegistry');
 
 /**
  * A screen reading what it shows — the display itself, for itself

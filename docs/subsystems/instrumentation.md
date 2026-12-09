@@ -41,7 +41,7 @@ brings `strike`, `dip`, `ground`, `grade`; `trade-farming` brings
 `texture`, `acidity`, `soil`; `water` brings `power` and `water`.
 31 channels ship today across the platform and seven packs.
 
-`ReadingCatalogue` (`platform/idea/ReadingCatalogue.ts`) stands every row
+`ReadingCatalogue` (`platform/idea/catalogue/ReadingCatalogue.ts`) stands every row
 up as a live singleton and indexes it by the token a player types. It
 selects by **template-path infix** (`/idea/reading/`) across every root
 and keeps a row whose class extends `Reading` wherever it lives — never
@@ -226,7 +226,7 @@ channel's own discipline is empty because a nose bands per word
   `measure depth` with a lead line (`instrument: sounding`). Everybody
   gets the depth, bracketed; a `competent` hand also reads the bottom.
   Over a band that authors its own depth it is a FIX. No eye rung.
-- **`latitude`** (`/platform/idea/reading/latitude`) — `measure latitude`
+- **`latitude`** (`/platform/idea/reading/here/latitude`) — `measure latitude`
   on the SAME `sighting` capability the shipped sextant offers `measure
   elevation`: a second reading on one tool is a row. The centre is the
   true latitude and the bracket is by band, so a novice and a practised
@@ -235,7 +235,7 @@ channel's own discipline is empty because a nose bands per word
   ⭐ Ashore too (geography D11): under an open sky it reads the latitude
   the place's climate reads (`ZoneApi.climateSiteFor`, which takes a
   positioned Locality's point when the zone states none), mending nothing.
-- **`bearing`** (`/platform/idea/reading/bearing`) — `measure bearing <it>`
+- **`bearing`** (`/platform/idea/reading/subject/bearing`) — `measure bearing <it>`
   with a hand-bearing compass, or `analyze bearing` by eye (±10°). The
   subject is read off the ONE horizon (`PerceptionApi.horizonFor`), afloat
   or ashore: afloat a bearing on a fixed mark mends the reckoning to within

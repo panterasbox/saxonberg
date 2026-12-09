@@ -29,7 +29,7 @@ import type { Stuff } from "../../stuff/Stuff";
 import type { Slotted } from "../../slot/Slotted";
 import type { Slottable } from "../../slot/Slottable";
 
-const BED_PATH = "/stuff/thing/fixture/bed";
+const BED_PATH = "/stuff/thing/fixture/furniture/bed";
 
 /** A body: Posed + Slottable, the Character shape reduced to what matters. */
 class Body extends PosedMixin(SlottableMixin(Good)) {}

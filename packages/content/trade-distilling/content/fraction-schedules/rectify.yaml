@@ -15,7 +15,7 @@
 inputCategory: new-make
 discipline: distilling
 requiresHeatK: 351
-productMaterial: /trade/distilling/idea/material/neutral-spirit
+productMaterial: /trade/distilling/idea/material/spirit/neutral-spirit
 residueMaterial: /trade/distilling/idea/material/stillage
 # A second run is easier to read — the feints are a smaller share of a
 # charge that is already spirit — so the lag costs less.

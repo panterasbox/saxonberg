@@ -27,7 +27,7 @@ import { installShapes } from "@saxonberg/server/mud/lib/spatial/__tests__/size-
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PLOT = join(
-  here, "..", "..", "content", "world", "terminus", "necropolis", "thing", "open-plot.yaml",
+  here, "..", "..", "content", "world", "terminus", "city", "necropolis", "thing", "open-plot.yaml",
 );
 
 interface Row {

@@ -31,7 +31,7 @@ import { Placements } from '../../spatial/Placement';
 import type { Stuff } from '../../stuff/Stuff';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 
 /** A fired pot, a brick: a porous Good (so Faced and Wet) that holds water. */
 class Pot extends MoistureMixin(Good) {

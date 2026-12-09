@@ -122,7 +122,7 @@ describe('species rows — how a kind sleeps', () => {
   // whose keyword is one of its species' `cover` words. A bedding row whose
   // words no species names is straw no animal ever lies in — silently.
   it('every authored bedding answers to a cover word some species names (W5)', () => {
-    const BEDDING = '/stuff/thing/fixture/straw-bedding';
+    const BEDDING = '/stuff/thing/fixture/furniture/straw-bedding';
     const idx = inheritanceIndex();
     const words = new Set(rows.flatMap((r) => (r.data.cover as string[] | undefined) ?? []));
     const bedding: string[] = [];

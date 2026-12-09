@@ -66,7 +66,7 @@ import type {
 import { MixinApi } from '../../../api/mixin';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
 import { ExecutionContextApi } from '../../../api/execution-context';
-import ProgramCatalogue from '../ProgramCatalogue';
+import ProgramCatalogue from '../catalogue/ProgramCatalogue';
 import {
   Program,
   PROGRAM_NAME_RE,
@@ -1323,7 +1323,7 @@ function parseDurationMs(input: string): number | null {
 
 // ---- the program's helpers (stream arrival D10–D13) -------------------------
 
-const PROGRAM_CATALOGUE = '/platform/idea/ProgramCatalogue';
+const PROGRAM_CATALOGUE = '/platform/idea/catalogue/ProgramCatalogue';
 
 /** The program register (the same singleton `StreamApi.programs()` answers). */
 function programCatalogue(): ProgramCatalogue {

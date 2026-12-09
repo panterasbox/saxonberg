@@ -43,7 +43,7 @@
  * narrated. Nothing here renders a figure.
  *
  * Every rate is a per-read dial (`body.*` / `exertion.*`, shipped in
- * `platform/content/settings/body.yaml`), so `config` turns a season up
+ * `platform/content/settings/body/body.yaml`), so `config` turns a season up
  * inside one session. See docs/subsystems/exertion.md.
  */
 

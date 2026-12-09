@@ -52,15 +52,15 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const VALLEY = '/world/terminus/hearts-delight/valley';
-const VALLEY_LANE = '/world/terminus/hearts-delight/place/valley-lane';
-const QUIST_YARD = '/world/terminus/hearts-delight/place/farmstead-yard';
-const PASTURE = '/world/terminus/hearts-delight/dairy/place/pasture';
+const VALLEY = '/world/terminus/country/hearts-delight/valley';
+const VALLEY_LANE = '/world/terminus/country/hearts-delight/place/valley-lane';
+const QUIST_YARD = '/world/terminus/country/hearts-delight/place/farmstead-yard';
+const PASTURE = '/world/terminus/country/hearts-delight/dairy/place/pasture';
 const YARD = '/world/terminus/eternal/campus-farm/place/yard';
-const REALTY = '/world/terminus/realty/office';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const STORE = '/world/terminus/general-store/shop-floor';
-const HINKLEY_LANE = '/world/terminus/hinkley-hills/place/lane';
+const REALTY = '/world/terminus/city/realty/office';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const HINKLEY_LANE = '/world/terminus/hills/hinkley-hills/place/lane';
 
 const record: string[] = [];
 function note(line: string): void {

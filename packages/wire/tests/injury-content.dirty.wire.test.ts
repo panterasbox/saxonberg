@@ -82,7 +82,7 @@ declareFile({
 });
 
 const CROSSROADS = '/world/newbie-wilds/crossroads/hub';
-const SHOP = '/world/terminus/general-store/shop-floor';
+const SHOP = '/world/terminus/city/general-store/shop-floor';
 const MEADOW = '/world/newbie-wilds/crossroads/longmeadow';
 
 let player: Session;

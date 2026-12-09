@@ -18,5 +18,5 @@ data:
   longDescription: |
     A deep oak bin by the stairs with a worn scoop hanging on a nail beside it. The miller's tenth goes in here, and the level in it is the most closely watched thing in the valley.
   mass: 30
-  interiorMaterial: /stuff/idea/material/food/wheat-flour
+  interiorMaterial: /stuff/idea/material/food/cereal/wheat-flour
   interiorCapacity: 200

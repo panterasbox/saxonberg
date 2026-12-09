@@ -10,9 +10,9 @@ import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { GovernmentApi } from "../../../../api/government";
 import { AddressApi } from "../../../../api/address";
-import GovernmentCatalogue from "../../GovernmentCatalogue";
+import GovernmentCatalogue from "../../catalogue/GovernmentCatalogue";
 import Government from "../../Government";
-import AddressRegistry from "../../AddressRegistry";
+import AddressRegistry from "../../registry/AddressRegistry";
 import Locality from "../../Locality";
 import Place from "../../../../lib/stuff/Place";
 import { NPC } from "../../../../lib/npc/NPC";
@@ -28,7 +28,7 @@ type Loose = Record<string, unknown>;
 
 class TestLocation extends Place {}
 
-const BUSINESS = "/world/terminus/registry/business";
+const BUSINESS = "/world/terminus/city/registry/business";
 
 const GOVERNMENTS: Loose[] = [
   { key: "narnia-gov", name: "the Realm of Narnia" },
@@ -59,7 +59,7 @@ async function warmCatalogue(): Promise<void> {
   );
   const cat = makeStuffAtPath(
     () => new GovernmentCatalogue(),
-    "/platform/idea/GovernmentCatalogue"
+    "/platform/idea/catalogue/GovernmentCatalogue"
   );
   await cat.onCreate();
 }
@@ -100,7 +100,7 @@ describe("GovernmentApi / GovernmentLogic", () => {
   beforeEach(async () => {
     StuffApi.clearAll();
     ShadowApi._clearAllForTesting();
-    makeStuffAtPath(() => new AddressRegistry(), "/platform/idea/AddressRegistry");
+    makeStuffAtPath(() => new AddressRegistry(), "/platform/idea/registry/AddressRegistry");
     await warmCatalogue();
     installRoster();
   });
@@ -205,7 +205,7 @@ describe("GovernmentApi / GovernmentLogic", () => {
               rosterSlots: [
                 {
                   positionKey: "magistrate",
-                  assignee: "/world/terminus/registry/agent/clerk",
+                  assignee: "/world/terminus/city/registry/agent/clerk",
                   schedule: [],
                 },
               ],
@@ -215,7 +215,7 @@ describe("GovernmentApi / GovernmentLogic", () => {
       );
       const clerk = makeStuffAtPath(
         () => new NPC(),
-        "/world/terminus/registry/agent/clerk"
+        "/world/terminus/city/registry/agent/clerk"
       );
       await expect(
         GovernmentApi.holdsSeat(clerk, "terminus-city", "magistrate")
@@ -245,7 +245,7 @@ describe("GovernmentApi / GovernmentLogic", () => {
               rosterSlots: [
                 {
                   positionKey: "magistrate",
-                  assignee: "/world/terminus/registry/agent/clerk",
+                  assignee: "/world/terminus/city/registry/agent/clerk",
                   schedule: [],
                 },
               ],
@@ -255,7 +255,7 @@ describe("GovernmentApi / GovernmentLogic", () => {
       );
       const clerk = makeStuffAtPath(
         () => new NPC(),
-        "/world/terminus/registry/agent/clerk"
+        "/world/terminus/city/registry/agent/clerk"
       );
       clerk.employments = [
         {
@@ -282,7 +282,7 @@ describe("GovernmentApi / GovernmentLogic", () => {
             rosterSlots: [
               {
                 positionKey: "magistrate",
-                assignee: "/world/terminus/registry/agent/clerk",
+                assignee: "/world/terminus/city/registry/agent/clerk",
                 schedule: [],
               },
             ],
@@ -293,7 +293,7 @@ describe("GovernmentApi / GovernmentLogic", () => {
     const views = await GovernmentApi.seatsOf("terminus-city");
     expect(views).toHaveLength(1);
     expect(views[0]!.seat.key).toBe("magistrate");
-    expect(views[0]!.holder).toBe("/world/terminus/registry/agent/clerk");
+    expect(views[0]!.holder).toBe("/world/terminus/city/registry/agent/clerk");
     await expect(GovernmentApi.seatsOf("no-such-gov")).resolves.toEqual([]);
   });
 

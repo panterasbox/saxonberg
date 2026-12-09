@@ -175,7 +175,7 @@ const ROT_OU: Record<Exclude<FreshnessBand, 'fresh'>, number> = {
 };
 
 /** The aroma rot reads as: a document in the commons, by path. */
-const ROT_AROMA = '/base-library/aromas/rot';
+const ROT_AROMA = '/base-library/aromas/living/rot';
 
 function rotNoteFor(band: FreshnessBand): SmellNote | null {
   return band === 'fresh' ? null : { aroma: ROT_AROMA, ou: ROT_OU[band] };

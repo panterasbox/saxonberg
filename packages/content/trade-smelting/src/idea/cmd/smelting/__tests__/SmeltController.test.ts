@@ -66,7 +66,7 @@ const BLOOM_IRON = '/stuff/idea/material/alloy/bloom-iron';
 const CHARCOAL_M = '/stuff/idea/material/organic/charcoal';
 const COKE_M = '/stuff/idea/material/organic/coke';
 const LIMESTONE_M = '/stuff/idea/material/rock/limestone';
-const COAL_M = '/stuff/idea/material/mineral/coal';
+const COAL_M = '/stuff/idea/material/organic/coal';
 const SOUR_IRON = '/stuff/idea/material/alloy/sulfurous-iron';
 const SOUR_ROW = '/trade/smelting/thing/hot-short-bloom';
 const INGOT_ROW = '/trade/smelting/thing/copper-ingot';
@@ -75,7 +75,7 @@ const STEEL_ROW = '/trade/smelting/thing/steel-ingot';
 const PIG_ROW = '/trade/smelting/thing/cast-iron-pig';
 const SLAG_ROW = '/trade/smelting/thing/slag';
 // ⭐ A metal pool sets as a MetalCasting (storage-and-ice D17).
-const LUMP_ROW = '/stuff/thing/metal-casting';
+const LUMP_ROW = '/stuff/thing/casting/metal-casting';
 const MOULD_INGOT_ROW = '/trade/smelting/thing/ingot';
 
 /**
@@ -111,8 +111,8 @@ function lump(kgEach: number, count: number, grade: number, mineral = MALACHITE)
   stampTemplatePathForTest(
     o,
     mineral === MALACHITE
-      ? '/world/terminus/rejection/thing/copper-ore'
-      : '/world/terminus/rejection/thing/iron-ore',
+      ? '/world/terminus/hills/rejection/thing/copper-ore'
+      : '/world/terminus/hills/rejection/thing/iron-ore',
   );
   o.setQuantity(count);
   o.setGrade(grade);

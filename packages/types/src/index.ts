@@ -2999,18 +2999,18 @@ export type ForumSubscriptionErrorReason = 'parse' | 'resolve' | 'closed';
  * the server keeps (navigation-server D1). These are the engine's own.
  */
 export const SUBSCRIPTION_SOURCES = {
-  mql: '/platform/idea/MqlSubscriptionRegistry',
-  forum: '/platform/idea/ForumSubscriptionRegistry',
+  mql: '/platform/idea/registry/MqlSubscriptionRegistry',
+  forum: '/platform/idea/registry/ForumSubscriptionRegistry',
   /** Your client state — a keyed store, a change per key replaced. */
-  clientState: '/platform/idea/ClientStateSource',
+  clientState: '/platform/idea/source/ClientStateSource',
   /** The press ticker's live window — a change per release. */
-  pressFeed: '/platform/idea/PressFeedSource',
+  pressFeed: '/platform/idea/source/PressFeedSource',
   /** ⭐ Your map, as a copy the client holds — a change per claim. */
-  mapCopy: '/platform/idea/MapCopySource',
+  mapCopy: '/platform/idea/source/MapCopySource',
   /** ⭐ What you perceive from here, now — a change per section. */
-  whereabouts: '/platform/idea/WhereaboutsSource',
+  whereabouts: '/platform/idea/source/WhereaboutsSource',
   /** ⭐ What you can type here — the `which` answer, one change (key `answer`). */
-  which: '/platform/idea/WhichSource',
+  which: '/platform/idea/source/WhichSource',
 } as const;
 
 /**
@@ -3121,42 +3121,42 @@ export interface SubscriptionErrorEnvelope {
  * on the source they asked for.
  */
 export interface SubscriptionSources {
-  '/platform/idea/MqlSubscriptionRegistry': {
+  '/platform/idea/registry/MqlSubscriptionRegistry': {
     params: MqlSubscriptionParams;
     snapshot: MqlRecord[];
     fields: Partial<MqlRecord>;
   };
-  '/platform/idea/ForumSubscriptionRegistry': {
+  '/platform/idea/registry/ForumSubscriptionRegistry': {
     params: ForumSubscriptionParams;
     snapshot: ForumSubscriptionSnapshot;
     fields: ForumEntryRecord | ForumSubjectRecord;
   };
   /** Change key: the client-state key; `replace` carries the value. */
-  '/platform/idea/ClientStateSource': {
+  '/platform/idea/source/ClientStateSource': {
     params: undefined;
     snapshot: Record<string, unknown>;
     fields: unknown;
   };
   /** Change key: the releaseId; `replace` carries the row, `remove` none. */
-  '/platform/idea/PressFeedSource': {
+  '/platform/idea/source/PressFeedSource': {
     params: undefined;
     snapshot: ReleaseRow[];
     fields: ReleaseRow;
   };
   /** Change key: `<locality>|<claim key>`, always `replace`. */
-  '/platform/idea/MapCopySource': {
+  '/platform/idea/source/MapCopySource': {
     params: { locality?: string } | undefined;
     snapshot: MapCopySnapshot;
     fields: { locality: string; claim: WireClaim };
   };
   /** Change key: the section's name, always `replace`. */
-  '/platform/idea/WhereaboutsSource': {
+  '/platform/idea/source/WhereaboutsSource': {
     params: undefined;
     snapshot: WhereaboutsSnapshot;
     fields: NavSections[NavSectionName];
   };
   /** Change key: `answer`, always `replace` — the whole answer re-read. */
-  '/platform/idea/WhichSource': {
+  '/platform/idea/source/WhichSource': {
     params: WhichSubscriptionParams;
     snapshot: WhichAnswer;
     fields: WhichAnswer;
@@ -6207,7 +6207,7 @@ export interface BlueprintSummary {
   baseClass: string;
   /** The effective mixin set's `_mixinName`s, sorted. */
   mixinNames: string[];
-  /** Concrete kinds only: the backing class path (`/stuff/thing/Campfire`). */
+  /** Concrete kinds only: the backing class path (`/stuff/thing/firebox/Campfire`). */
   classPath?: string;
   /** Hierarchy grouping — a parent blueprintId or category key. */
   parent?: string;

@@ -2572,7 +2572,7 @@ export const AppSettingKeys = {
    * per-read dial (`Metabolic.ts` / `Exerting.ts` read `AppApi.setting`
    * on each use) so a wizard can turn a season up inside one session
    * with `config` and turn it back. Values ship in
-   * `platform/content/settings/body.yaml`; the rates are playtest, the
+   * `platform/content/settings/body/body.yaml`; the rates are playtest, the
    * STRUCTURE is the deliverable. See the nutrition-and-fitness plan.
    */
   /** Body — muscle gained (`%`-points) per hour of exertion at the

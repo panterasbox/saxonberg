@@ -26,12 +26,12 @@ import { openWorldAs, runCommand } from './helpers';
  * `test-results/controllers-are-io-walk/`.
  */
 
-const SQUARE = '/world/terminus/market/square';
+const SQUARE = '/world/terminus/city/market/square';
 const TERMINUS = '/world/terminus';
 const LOUNGE = '/world/lounge';
-const WATCH = '/world/terminus/general-store/thing/pocket-watch';
+const WATCH = '/world/terminus/city/general-store/thing/pocket-watch';
 const DIP_POT = '/trade/chandlery/thing/dip-pot';
-const TABLE = '/stuff/thing/fixture/table';
+const TABLE = '/stuff/thing/fixture/fitting/table';
 const SMALL_POT = '/trade/farming/thing/pot/small';
 const TURNIP_SEED = '/trade/farming/thing/seed/turnip';
 const MUSKET_BALL = '/stuff/thing/arms/musket-ball';

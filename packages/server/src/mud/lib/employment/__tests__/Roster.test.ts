@@ -118,7 +118,7 @@ describe('⭐ seasonal shifts (storage-and-ice D20)', () => {
     // Avila's turn on the Delight ditch: three nights a week, 22:00 to 04:00.
     const AVILA: RosterAssignment = {
       positionKey: 'irrigator',
-      assignee: '/world/terminus/hearts-delight/ditch/agent/avila',
+      assignee: '/world/terminus/country/hearts-delight/ditch/agent/avila',
       schedule: [{ days: [1, 3, 5], hours: [22, 4] }],
     };
 

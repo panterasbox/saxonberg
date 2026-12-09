@@ -17,7 +17,7 @@ import { SocialApi } from '../../../../api/social';
 import { StuffApi } from '../../../../api/stuff';
 import { EventApi } from '../../../../api/event';
 import { Stuff } from '../../../../lib/stuff/Stuff';
-import EventRegistry from '../../EventRegistry';
+import EventRegistry from '../../registry/EventRegistry';
 import { ReactionScopeDeltaEvent } from '../../../../lib/events/ReactionScopeDeltaEvent';
 
 const T0 = Date.UTC(2026, 11, 5, 3, 0);
@@ -25,7 +25,7 @@ const T0 = Date.UTC(2026, 11, 5, 3, 0);
 async function makeRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

@@ -25,7 +25,7 @@ import { Mml } from '@saxonberg/server/mud/api/mml';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -103,7 +103,7 @@ describe('the stand', () => {
   }
 
   beforeEach(() => {
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     base = WorldClockApi.getNow().rawValue();
     clock = vi.spyOn(WorldClockApi, 'getNow');
     clock.mockReturnValue(Quantity.of(base, 's'));
@@ -293,8 +293,8 @@ describe('bark is a felling fact on the stand entry', () => {
     // Read off the rows rather than restated here: a second wood that
     // authors an oak with no bark fails this on the day it is written.
     const woods = [
-      'rejection/content/world/terminus/rejection/hanging-wood/oak-clearing.yaml',
-      'rejection/content/world/terminus/rejection/hanging-wood/ride.yaml',
+      'rejection/content/world/terminus/hills/rejection/hanging-wood/oak-clearing.yaml',
+      'rejection/content/world/terminus/hills/rejection/hanging-wood/ride.yaml',
     ];
     const PACKS = PACK_ROOT;
     let oaks = 0;

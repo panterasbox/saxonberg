@@ -273,7 +273,7 @@ export default class Tract extends TractBase {
       // ⭐ A tract affords SOWING to whoever stands in it (cover build):
       // the platform view, named here the way `plow` is. A bed affords
       // it through `CultivableMixin`; ground with no slot had nothing.
-      'platform/cmd/inventory/plant.yaml',
+      'platform/cmd/inventory/planting/plant.yaml',
       // ⭐ And FEEDING (field population): a tract's ground — or one of
       // its fields — takes muck from whoever stands in it. `feed` rode
       // only `CultivableMixin` before, so a tract afforded nothing.

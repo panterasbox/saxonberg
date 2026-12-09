@@ -1,5 +1,5 @@
 # A sack of spent grain — the wash mash's residue (P11), feed-shaped.
-extends: /stuff/thing/sack
+extends: /stuff/thing/kind/sack
 data:
   shortDescription: sack of spent grain
   keywords: [grain, sack, draff, "spent grain", spent]

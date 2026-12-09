@@ -2,14 +2,14 @@
 # mark and the grade on the HOLDER. Grade rides the sack, never the
 # matter: a quantity of flour has no identity to be graded, and a marked
 # sack does. The same convention a bottle of graded gin follows.
-extends: /stuff/thing/sack
+extends: /stuff/thing/kind/sack
 data:
   shortDescription: flour sack
   keywords: [flour, sack, meal]
   longDescription: |
     A coarse linen sack, the seams white with what has worked through them.
   mass: 0.4
-  interiorMaterial: /stuff/idea/material/food/wheat-flour
+  interiorMaterial: /stuff/idea/material/food/cereal/wheat-flour
   interiorCapacity: 25
   # A sack gives, packs and squeezes (size and carrying D1) — what the
   # retired `Sack` class said for every milling sack.

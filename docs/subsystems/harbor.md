@@ -57,7 +57,7 @@ the fixture players act on (`look book`, `read book`, `pay book`,
 institution's records are documents and the book on the desk is their
 page; paper's ledger and the ship register work the same way). The lines
 and hails are ONE `berth-book` document at `<registerPrefix>/record` in the
-harbor's own branch (`registerOwner: /world/terminus/harbor`,
+harbor's own branch (`registerOwner: /world/terminus/city/harbor`,
 `registerPrefix: …/berths`, `registerKind: berth-book` on the harbor row).
 The harbor files it (`Harbor.fileRecord` → `DocumentApi.saveToRegister`,
 gated to the harbor's own book — *you file; you do not hold the pen*).
@@ -149,7 +149,7 @@ per path. See [document-store.md § `berth-roll`](./document-store.md).
 
 The harbormaster is a **seat**, not a class: a position on a business
 (Terminus: `harbormaster` on the harbor works,
-`/world/terminus/wharfside/idea/harbor-works`, headcount 1, `purchases:
+`/world/terminus/city/wharfside/idea/harbor-works`, headcount 1, `purchases:
 true`). Its roster has an NPC (Ruth Harrow, stationed at the office 6–20
 every day). ⭐ **The roster is the cover**: a player appointed to the seat
 holds it beside the NPC, and **the office is open when any holder is on
@@ -295,7 +295,7 @@ shift's wage*, and so that a charter does not eat the sugar loop's bounty.
 
 Waponi Woo's jetty is the second instance, with **zero code**: its
 landing row is a `HarborQuay` with a `frameSite` on the Greywater node
-and `harbor: /world/terminus/waponi-woo/idea/harbor`. The estate store is
+and `harbor: /world/terminus/country/waponi-woo/idea/harbor`. The estate store is
 a `HarborOffice`. A berth book lies on the store counter. A `Harbor` row
 lists one 40 m quay, the store as the office, a `harbormaster` seat on the
 estate's business held by its keeper, and the island's own node as its
@@ -304,7 +304,7 @@ a ship lying off the island reaches it.
 
 ## The Port of Terminus
 
-The district is `/world/terminus/harbor/` (a `CartesianZone` in the
+The district is `/world/terminus/city/harbor/` (a `CartesianZone` in the
 terminus pack), on the Kestrel's left bank inside the bar, between the
 estuary mouth and the reach. It is joined to the estuary by one edge (the
 mouth's `south` → the Town Quay).
@@ -357,14 +357,14 @@ have **sunk** a neglected smack rather than settling her on the mud.
   `platform/thing/CharterBook.ts`,
   `platform/idea/cmd/work/CharterController.ts`,
   `platform/idea/cmd/banking/PayController.ts` (the `Payable` form),
-  `platform/idea/cmd/social/HailController.ts`, `platform/idea/ExpanseNode.ts`
+  `platform/idea/cmd/social/speech/HailController.ts`, `platform/idea/ExpanseNode.ts`
   (`hail`), the `berth-roll` kind declaration (`<root>/kinds/berth-roll.yaml`),
   `platform/idea/api/DocumentLogic.ts` (`saveBerth`, `berthRollOf`).
-- Content: `packages/content/terminus/content/world/terminus/harbor/`
+- Content: `packages/content/terminus/content/world/terminus/city/harbor/`
   (district, quays, office, line desk, yard, chandler, regulars,
   `idea/harbor.yaml`, `thing/{berth-book,charter-book,register}.yaml`,
   `agent/harbormaster.yaml`), `…/wharfside/idea/harbor-works.yaml` (the
-  seat), `packages/content/waponi-woo/content/world/terminus/waponi-woo/`
+  seat), `packages/content/waponi-woo/content/world/terminus/country/waponi-woo/`
   (`idea/harbor.yaml`, `thing/berth-book.yaml`,
   `location/{landing,store}.yaml`),
   `packages/content/world-seed/content/stuff/idea/WaterExpanse/greywater/waponi-woo.yaml`

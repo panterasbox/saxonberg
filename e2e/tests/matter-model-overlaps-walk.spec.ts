@@ -41,28 +41,28 @@ const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 
 /* ───────────────────────────── places ───────────────────────────── */
 
-const SH = '/world/terminus/goods-yards/sugar-house';
+const SH = '/world/terminus/city/goods-yards/sugar-house';
 const BOILING = `${SH}/place/ground/boiling-floor`;
-const MOUTH = '/world/terminus/estuary/estuary-mouth';
-const CROWSFOOT = '/world/terminus/goods-yards/crowsfoot/place/floor';
-const POTTERS_SHOP = '/world/terminus/hearts-delight/brickfield/place/potters-shop';
-const CREAMERY = '/world/terminus/hearts-delight/creamery/place/floor';
-const CHANDLERY = '/world/terminus/wharfside/chandlery/place/floor';
+const MOUTH = '/world/terminus/coast/estuary/estuary-mouth';
+const CROWSFOOT = '/world/terminus/city/goods-yards/crowsfoot/place/floor';
+const POTTERS_SHOP = '/world/terminus/country/hearts-delight/brickfield/place/potters-shop';
+const CREAMERY = '/world/terminus/country/hearts-delight/creamery/place/floor';
+const CHANDLERY = '/world/terminus/city/wharfside/chandlery/place/floor';
 
 /* ───────────────────────────── rows ───────────────────────────── */
 
 const T = {
-  glowcap: '/world/terminus/rejection/thing/glowcap-jar',
+  glowcap: '/world/terminus/hills/rejection/thing/glowcap-jar',
   cone: '/trade/sugar/thing/cone',
   coal: '/trade/quarrying/thing/coal',
   saltCrystals: '/stuff/thing/salt-crystals',
   sugarPiece: '/trade/sugar/thing/sugar-piece',
   pail: '/stuff/thing/vessel/pail',
-  waterskin: '/world/terminus/general-store/thing/waterskin',
+  waterskin: '/world/terminus/city/general-store/thing/waterskin',
   distillingCask: '/trade/distilling/thing/cask',
   brewingCask: '/trade/brewing/thing/cask',
-  crock: '/trade/ceramics/thing/crock',
-  ceramicJug: '/trade/ceramics/thing/jug',
+  crock: '/trade/ceramics/thing/clay-vessel/crock',
+  ceramicJug: '/trade/ceramics/thing/clay-vessel/jug',
   dairyJug: '/trade/dairying/thing/jug',
   retort: '/trade/fuel/thing/retort',
   charcoal: '/trade/fuel/thing/charcoal',
@@ -74,7 +74,7 @@ const T = {
 
 const M = {
   strike: '/trade/sugar/idea/material/strike',
-  whiskey: '/trade/distilling/idea/material/whiskey',
+  whiskey: '/trade/distilling/idea/material/spirit/whiskey',
   water: '/stuff/idea/material/bulk/water',
   saltWater: '/stuff/idea/material/bulk/salt-water',
   cream: '/trade/dairying/idea/material/cream',
@@ -84,10 +84,10 @@ const M = {
   leadGlaze: '/stuff/idea/material/glaze/lead',
 };
 
-const SPIRIT_AROMA = '/base-library/aromas/alcohol/spirit';
-const BEER_AROMA = '/base-library/aromas/alcohol/beer';
+const SPIRIT_AROMA = '/base-library/aromas/food/alcohol/spirit';
+const BEER_AROMA = '/base-library/aromas/food/alcohol/beer';
 /** The distiller of record at Crowsfoot — the batch's maker (step 6). */
-const DISTILLER = '/world/terminus/goods-yards/crowsfoot/agent/hand';
+const DISTILLER = '/world/terminus/city/goods-yards/crowsfoot/agent/hand';
 
 const DAY = 86_400;
 const HOUR = 3_600;

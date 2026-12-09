@@ -9,8 +9,8 @@
 import "../../../test-bootstrap";
 import { spySaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import ChannelCatalogue from '../idea/ChannelCatalogue';
-import SubjectCatalogue from '../idea/SubjectCatalogue';
+import ChannelCatalogue from '../idea/catalogue/ChannelCatalogue';
+import SubjectCatalogue from '../idea/catalogue/SubjectCatalogue';
 import { Idea } from '../../lib/stuff/Idea';
 import { PropertiedMixin, Property, type PropValue } from '../../lib/stuff/Propertied';
 import { SubjectSubscriberMixin } from '../../lib/forum/SubjectSubscriber';
@@ -121,7 +121,7 @@ afterEach(() => {
 function setup(): { channels: ChannelCatalogue; subjects: SubjectCatalogue } {
   const subjects = makeStuffAtPath(
     () => new SubjectCatalogue(),
-    '/platform/idea/SubjectCatalogue'
+    '/platform/idea/catalogue/SubjectCatalogue'
   );
   const channels = makeStuff(() => new ChannelCatalogue());
   return { channels, subjects };

@@ -54,24 +54,24 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const W = '/world/terminus/goods-yards/rubber-works';
+const W = '/world/terminus/city/goods-yards/rubber-works';
 const WORKS = `${W}/place/ground/works/floor`;
 const STOVE_HOUSE = `${W}/place/ground/stove-house`;
 const STORE = `${W}/place/ground/wing/store`;
 const LOFT = `${W}/place/loft/loft`;
 const TOWER = `${W}/place/tower/tower`;
 const TERRACE = `${W}/place/terrace/terrace`;
-const YARD = '/world/terminus/goods-yards/yard';
-const HALL = '/world/terminus/terminal/place/hall';
-const SQUARE = '/world/terminus/market/square';
-const AWNING = '/world/terminus/market/place/under-the-awning';
-const SHOP = '/world/terminus/general-store/shop-floor';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+const YARD = '/world/terminus/city/goods-yards/yard';
+const HALL = '/world/terminus/city/terminal/place/hall';
+const SQUARE = '/world/terminus/city/market/square';
+const AWNING = '/world/terminus/city/market/place/under-the-awning';
+const SHOP = '/world/terminus/city/general-store/shop-floor';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 const LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
 const CATWALK = '/world/substation/catwalk';
 const CELL = '/world/substation/flooded-cell';
-const MILLSITE = '/world/terminus/hearts-delight/place/millsite';
-const BYRE = '/world/terminus/hearts-delight/dairy/place/byre';
+const MILLSITE = '/world/terminus/country/hearts-delight/place/millsite';
+const BYRE = '/world/terminus/country/hearts-delight/dairy/place/byre';
 
 const ROW = {
   raw: '/trade/rubber/thing/raw-rubber',

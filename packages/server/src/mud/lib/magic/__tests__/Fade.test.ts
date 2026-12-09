@@ -18,7 +18,7 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { Fade, FADE_DEFAULTS } from '../Fade';
 import { MemorizedMixin } from '../Memorized';
 import type { FadeInputs } from '../Fade';

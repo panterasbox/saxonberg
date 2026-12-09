@@ -56,7 +56,7 @@ class Mimic extends Idea {
 /** The same shape with nothing declared spoilery. */
 class Oak extends Idea {
   static fieldMeta: FieldMeta = {
-    density: { persistent: true, marshaller: '/platform/idea/persistence/QuantityMarshaller/kg-per-m3' },
+    density: { persistent: true, marshaller: '/platform/idea/persistence/QuantityMarshaller/compound/kg-per-m3' },
     hardness: { persistent: true },
     edible: { persistent: true },
     meltingPoint: { persistent: true },
@@ -309,7 +309,7 @@ describe('the command panel — what can I type, and what gates it', () => {
       subcommands: { here: {} },
       validators: ['/lib/command/validators/requiresAnimate'],
     } as never);
-    const out = await panel({ kind: 'command', of: 'platform/cmd/inventory/plant.yaml' });
+    const out = await panel({ kind: 'command', of: 'platform/cmd/inventory/planting/plant.yaml' });
     expect(out).toContain('plant');
     expect(out).toContain('Put a seed in the ground');
     expect(out).toContain('here');

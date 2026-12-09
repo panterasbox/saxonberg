@@ -18,7 +18,7 @@
 import { GrammarApi } from '../../../../api/grammar';
 import { vi } from 'vitest';
 import { StuffApi } from '../../../../api/stuff';
-import { READING_CATALOGUE_PATH } from '../../ReadingCatalogue';
+import { READING_CATALOGUE_PATH } from '../../catalogue/ReadingCatalogue';
 import MeasureController from '../../cmd/perception/MeasureController';
 import AnalyzeController from '../../cmd/perception/AnalyzeController';
 import type Reading from '../../../../lib/instrument/Reading';

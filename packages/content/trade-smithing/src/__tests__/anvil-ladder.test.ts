@@ -52,10 +52,10 @@ function anvilRecipes(): Recipe[] {
   const out: Recipe[] = [];
   for (const pack of ['trade-smithing', 'trade-mining', 'trade-smelting']) {
     const dir = join(PACKS, pack, 'content', 'recipes');
-    for (const file of readdirSync(dir)) {
+    for (const file of (readdirSync(dir, { recursive: true }) as string[]).filter((f) => f.endsWith('.yaml'))) {
       const parsed = YAML.parse(readFileSync(join(dir, file), 'utf8')) as Recipe | null;
       // The file name IS the recipe's word (its path's leaf).
-      const row = parsed ? { ...parsed, recipeId: file.replace(/\.yaml$/, '') } : null;
+      const row = parsed ? { ...parsed, recipeId: file.replace(/^.*\//, '').replace(/\.yaml$/, '') } : null;
       if (row && (row.toolCapabilities ?? []).includes('anvil')) out.push(row);
     }
   }
@@ -157,10 +157,10 @@ describe('the anvil ladder', () => {
     // the metal PART; the arm is raised from parts, cold.
     const all = new Map<string, Recipe>();
     const dir = join(PACKS, 'trade-smithing', 'content', 'recipes');
-    for (const file of readdirSync(dir)) {
+    for (const file of (readdirSync(dir, { recursive: true }) as string[]).filter((f) => f.endsWith('.yaml'))) {
       const parsed = YAML.parse(readFileSync(join(dir, file), 'utf8')) as Recipe | null;
       // The file name IS the recipe's word (its path's leaf).
-      const row = parsed ? { ...parsed, recipeId: file.replace(/\.yaml$/, '') } : null;
+      const row = parsed ? { ...parsed, recipeId: file.replace(/^.*\//, '').replace(/\.yaml$/, '') } : null;
       if (row) all.set(row.recipeId, row);
     }
     const anvil = new Map(recipes.map((r) => [r.recipeId, r]));

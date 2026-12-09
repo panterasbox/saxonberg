@@ -39,8 +39,8 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const WALK = '/world/terminus/wharfside/ropewalk/place/walk';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const WALK = '/world/terminus/city/wharfside/ropewalk/place/walk';
 
 const squash = (t: string) => plain(t).replace(/\s+/g, ' ').trim();
 const open: Session[] = [];

@@ -58,7 +58,7 @@ import {
   installV1QuantityMarshallers,
   installV1QuantityTagTables,
 } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 
 class TestGiver extends AdvancementMixin(
@@ -149,7 +149,7 @@ describe('fell', () => {
     installV1QuantityMarshallers();
     installV1QuantityTagTables();
     Document.setMarshallerResolver(() => undefined, async () => undefined);
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     base = WorldClockApi.getNow().rawValue();
     vi.spyOn(WorldClockApi, 'getNow').mockReturnValue(Quantity.of(base, 's'));
     deeds = [];

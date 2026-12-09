@@ -17,7 +17,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import OfficeAssignController from '../OfficeAssignController';
 import OfficeVacateController from '../OfficeVacateController';
 import OfficeListController from '../OfficeListController';
-import OfficeRegistry from '../../../OfficeRegistry';
+import OfficeRegistry from '../../../registry/OfficeRegistry';
 import Avatar from '../../../../agent/PrimaryAvatar';
 import { CompactApi } from '../../../../../api/compact';
 import { PlayerApi } from '../../../../../api/player';
@@ -42,7 +42,7 @@ import {
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import { EventApi } from '../../../../../api/event';
 import { Events } from '../../../../../lib/events';
-import EventRegistry from '../../../EventRegistry';
+import EventRegistry from '../../../registry/EventRegistry';
 import { Stuff } from '../../../../../lib/stuff/Stuff';
 
 interface Doc extends Record<string, unknown> {
@@ -203,7 +203,7 @@ describe('office (assign / vacate / list controllers)', () => {
     seedDoc('users', { playerIds: ['bob'] });
     const reg = makeStuffAtPath(
       () => new OfficeRegistry(),
-      '/platform/idea/OfficeRegistry',
+      '/platform/idea/registry/OfficeRegistry',
     );
     await reg.onCreate();
     // The ticker rows are content: word them from their transcript here,
@@ -305,7 +305,7 @@ describe('office (assign / vacate / list controllers)', () => {
     vi.mocked(EventApi.emit).mockRestore();
     const reg = await StuffApi.create(() => {
       const r = new EventRegistry();
-      Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+      Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
       return r;
     });
     StuffApi.unregister(reg);

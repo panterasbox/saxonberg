@@ -27,9 +27,9 @@
  * gate becomes a gate-shaped comment.
  *
  * ⚠ And **place rows are NOT all under a `/place/` segment** —
- * `/world/terminus/counting-houses/banking-hall`,
- * `/world/terminus/general-store/shop-floor` and
- * `/world/terminus/mayfield-row/seznick-house/corridor` predate the path
+ * `/world/terminus/city/counting-houses/banking-hall`,
+ * `/world/terminus/city/general-store/shop-floor` and
+ * `/world/terminus/city/mayfield-row/seznick-house/corridor` predate the path
  * pattern. Enumerating by path infix would skip them. By class, always.
  *
  * ⭐ **Census-then-ratchet for the three question rules.** A one-way

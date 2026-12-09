@@ -16,7 +16,7 @@
 title: Office
 traits:
   shipped: { in-tree: offices }
-  catalogued: { by: /platform/idea/OfficeCatalogue, load: whole }
+  catalogued: { by: /platform/idea/catalogue/OfficeCatalogue, load: whole }
   titled: { field: name }
 fields:
   name: { type: string, required: true }

@@ -93,13 +93,13 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const BENCH_LANE = '/world/terminus/hearts-delight/place/bench-lane';
-const LOFT = '/world/terminus/hearts-delight/silk-house/place/floor';
-const STORE = '/world/terminus/general-store/shop-floor';
-const COOKHOUSE = '/world/terminus/hearthworks/place/cookhouse';
-const MILL = '/world/terminus/wharfside/mill/place/floor';
-const DYEHOUSE = '/world/terminus/wharfside/dyehouse/place/floor';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const BENCH_LANE = '/world/terminus/country/hearts-delight/place/bench-lane';
+const LOFT = '/world/terminus/country/hearts-delight/silk-house/place/floor';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const COOKHOUSE = '/world/terminus/city/hearthworks/place/cookhouse';
+const MILL = '/world/terminus/city/wharfside/mill/place/floor';
+const DYEHOUSE = '/world/terminus/city/wharfside/dyehouse/place/floor';
 
 let handle = '';
 

@@ -39,12 +39,12 @@ import type {
   BroadcastTokenScope,
   TickerLine,
 } from '../lib/livestream/Broadcast';
-import ProgramCatalogue from '../platform/idea/ProgramCatalogue';
+import ProgramCatalogue from '../platform/idea/catalogue/ProgramCatalogue';
 import type { Program } from '../lib/livestream/Program';
 import type { Agenda, CalendarChange } from '../lib/calendar/Agenda';
 
 const LOGIC_PATH = '/platform/idea/api/stream';
-const PROGRAM_CATALOGUE = '/platform/idea/ProgramCatalogue';
+const PROGRAM_CATALOGUE = '/platform/idea/catalogue/ProgramCatalogue';
 const LOGIC_CLASS_FILE = fileURLToPath(
   new URL('../platform/idea/api/StreamLogic', import.meta.url),
 );
@@ -104,7 +104,7 @@ const FromTheArrivingBody = SecurityPolicies.AllOf(
 );
 
 /** `rodney ticker` lists the crawl — its controller only (broadcast D61). */
-const FromTheTickerVerb = SecurityPolicies.FromModule('/platform/idea/cmd/stream/RodneyTickerController');
+const FromTheTickerVerb = SecurityPolicies.FromModule('/platform/idea/cmd/stream/rodney/RodneyTickerController');
 
 /** Resolve the HMR-able StreamLogic singleton (sync). */
 function logic(): StreamLogic {

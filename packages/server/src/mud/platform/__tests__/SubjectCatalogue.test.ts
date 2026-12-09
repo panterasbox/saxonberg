@@ -16,7 +16,7 @@
 import "../../../test-bootstrap";
 import { spySaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import SubjectCatalogue from '../idea/SubjectCatalogue';
+import SubjectCatalogue from '../idea/catalogue/SubjectCatalogue';
 import { Idea } from '../../lib/stuff/Idea';
 import { PropertiedMixin } from '../../lib/stuff/Propertied';
 import { SubjectSubscriberMixin } from '../../lib/forum/SubjectSubscriber';

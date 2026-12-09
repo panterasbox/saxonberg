@@ -33,7 +33,7 @@ import Food from '../../material/Food';
 import Provision from '../../../thing/Provision';
 import CraftVessel from '../../../thing/CraftVessel';
 import Receptacle from '../../../thing/Receptacle';
-import RecipeCatalogue from '../../RecipeCatalogue';
+import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
 import { BulkableApi } from '../../../../api/bulk';
 import { MixinApi } from '../../../../api/mixin';
 import { Idea } from '../../../../lib/stuff/Idea';
@@ -213,7 +213,7 @@ beforeEach(async () => {
   );
   const catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    '/platform/idea/RecipeCatalogue',
+    '/platform/idea/catalogue/RecipeCatalogue',
   );
   await catalogue.warm();
 

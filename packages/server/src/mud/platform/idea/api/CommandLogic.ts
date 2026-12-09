@@ -111,7 +111,7 @@ import { StuffApi } from '../../../api/stuff';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { Mml } from '../../../api/mml';
 import { ContentError, Refusal, Unavailable, type RefusalFacts } from '../../../lib/errors';
-import ReasonCatalogue from '../ReasonCatalogue';
+import ReasonCatalogue from '../catalogue/ReasonCatalogue';
 
 /** The document store and the installer — the callers of a kind's service. */
 const DocumentServiceCallers = SecurityPolicies.AnyOf(
@@ -392,7 +392,7 @@ class CommandContextImpl implements CommandContext {
 
 /** The reasons catalogue singleton — the one reached as `CommandApi.reasons()`. */
 function reasonCatalogue(): ReasonCatalogue {
-  return StuffApi.singletonSync('/platform/idea/ReasonCatalogue', () => new ReasonCatalogue());
+  return StuffApi.singletonSync('/platform/idea/catalogue/ReasonCatalogue', () => new ReasonCatalogue());
 }
 
 /**

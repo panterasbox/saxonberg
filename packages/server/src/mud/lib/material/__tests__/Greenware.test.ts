@@ -23,7 +23,7 @@ import { Evaporation } from '../Evaporation';
 import { vi } from 'vitest';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 
 /** A host with its OWN carve and impress (a mould's), under green ware. */
 class HostWithActs extends ThermalMixin(CompositionMixin(Good)) {

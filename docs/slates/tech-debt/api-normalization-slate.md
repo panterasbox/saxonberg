@@ -844,3 +844,13 @@ Found while building seat duties; logged here for the Api pass, not fixed:
    `AetherHostMixin` is the candidate unification. `BroadcastMixin` now keeps twelve persisted fields on its one host,
    `RodneyApp`. Beside it, the calendar's entries still sit on the body (`CalendarMixin`) while its verbs are
    `CalendarApp`'s — the same move, deferred.
+
+## 8.12 Row folders (2026-12-06) — [templates.md](../../subsystems/templates.md) § A folder is a family
+
+1. **Nineteen catalogues have no row**, and controller rows state nothing but their class — both are folders of
+   files with no identity of their own; a normalization pass decides whether a controller needs a row at all.
+2. **A reason's code is a string everywhere**; a value class (the `Reason` word) would let the compiler see a code
+   that names no reason.
+3. **Two caller-path policies assumed a singleton sits one level under `/platform/idea`** (the system-run policy
+   and the frame allowlist); W5 taught both the role folders. A singleton's identity should not be read off its
+   folder depth.

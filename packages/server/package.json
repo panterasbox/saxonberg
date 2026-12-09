@@ -15,6 +15,7 @@
     "./mud/platform/agent/*": "./src/mud/platform/agent/*.ts",
     "./mud/platform/place/*": "./src/mud/platform/place/*.ts",
     "./test-bootstrap": "./src/test-bootstrap.ts",
+    "./pack-roots": "./scripts/pack-roots.ts",
     "./services/loader/vite-plugin": "./src/services/loader/vite-plugin.js"
   },
   "scripts": {
@@ -66,6 +67,7 @@
     "lint:commons": "tsx scripts/check-commons.ts",
     "lint:clock-fields": "tsx scripts/check-clock-fields.ts",
     "lint:field-meta": "tsx scripts/check-field-meta.ts --lint",
+    "lint:folders": "tsx scripts/check-folders.ts",
     "lint:row-repeats": "tsx scripts/check-row-repeats.ts",
     "lint:fraction-schedules": "tsx scripts/check-fraction-schedules.ts",
     "lint:gates": "tsx scripts/check-gate-strings.ts",

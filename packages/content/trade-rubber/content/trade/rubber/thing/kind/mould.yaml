@@ -1,0 +1,10 @@
+# ⭐ The rubber works' MOULD kind — a bronze form latex sets in, two litres
+# (row-folders W8, D9). ABSTRACT: every member extends it.
+abstract: true
+class: /platform/thing/Mould
+data:
+  _materialPath: /stuff/idea/material/alloy/bronze
+  interiorBulk: true
+  interiorCapacity: 2
+  discipline: chemistry
+  gradeBand: fine

@@ -26,7 +26,7 @@ import { MessageApi } from '../../../api/message';
 import { SchedulerApi } from '../../../api/scheduler';
 import { WorldClockApi } from '../../../api/worldclock';
 import { EventApi } from '../../../api/event';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { MqlApi, type MqlOneResult } from '../../../api/mql';
 import {
   PersistenceManager,
@@ -172,7 +172,7 @@ describe('bar office reveal — search unlocks the concealed north exit', () => 
     SchedulerApi._clearAllForTesting();
     const reg = await StuffApi.create(() => {
       const r = new EventRegistry();
-      Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+      Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
       return r;
     });
     StuffApi.unregister(reg);

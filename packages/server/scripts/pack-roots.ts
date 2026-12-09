@@ -1568,13 +1568,113 @@ export function effectiveDoc(
   return out;
 }
 
+/** One row as {@link effectiveRows} yields it: the row's own text and its folded chain. */
+export interface EffectiveRowEntry {
+  /** The template path (`/stuff/thing/knife`). */
+  path: string;
+  /** Absolute file path. */
+  file: string;
+  /** The shipping pack's dir name (`kernel` for a seed). */
+  pack: string;
+  /** The nearest class stated along the chain, or `null`. */
+  class: string | null;
+  /** The merged `data`, per each field's `inherit` rule. */
+  data: Record<string, unknown>;
+  /** The ancestors, nearest first. */
+  chain: string[];
+  /** The row's own parsed text — for a gate that judges what the row itself states. */
+  raw: Record<string, unknown>;
+  /** Why the chain could not be folded (a missing parent, a cycle), else `null`. */
+  error: string | null;
+}
+
+/** How {@link effectiveRows} narrows what it yields. */
+export interface EffectiveRowsOptions {
+  /** Yield `abstract: true` rows (kinds) too — for the few gates that judge a kind itself. */
+  includeAbstract?: boolean;
+  /** Only rows whose path is this prefix or under it (`/trade/cooking`). */
+  under?: string;
+  /** Yield controller rows (`<root>/idea/cmd/**`), which {@link templateRows} skips with every `cmd/`. */
+  controllers?: boolean;
+  /** The content tree the controller rows are read from (default the repo's). */
+  contentDir?: string;
+}
+
+/**
+ * ⭐⭐ Every template row as the game reads it — **the one reader for gates
+ * and tests** (#213).
+ *
+ * The chain folded by {@link effectiveRow}, kinds (`abstract: true`) skipped
+ * unless asked for. A gate that selects rows by class or reads a field
+ * iterates this, never its own walk: five readers that walked files and
+ * read `raw.class` missed every row that extends a kind, and a gate that
+ * finds nothing to check reads exactly like a pass. `lint:template-scans`'
+ * scripts arm holds every script to it.
+ */
+export function effectiveRows(
+  idx: InheritanceIndex = inheritanceIndex(),
+  opts: EffectiveRowsOptions = {},
+): EffectiveRowEntry[] {
+  const out: EffectiveRowEntry[] = [];
+  const under = opts.under?.replace(/\/+$/, "");
+  const within = (path: string): boolean =>
+    under === undefined || path === under || path.startsWith(under + "/");
+  const rows: Iterable<TemplateRow> = opts.controllers
+    ? [...idx.rows.values(), ...controllerRows(opts.contentDir)]
+    : idx.rows.values();
+  for (const row of rows) {
+    if (!within(row.path)) continue;
+    if (!opts.includeAbstract && row.raw.abstract === true) continue;
+    const eff = effectiveRow(row.path, idx.rows, idx.rules);
+    out.push({
+      path: row.path,
+      file: row.file,
+      pack: row.pack,
+      class: eff.error ? (typeof row.raw.class === "string" ? row.raw.class : null) : eff.class,
+      data: eff.error ? ownData(row.raw) : eff.data,
+      chain: eff.chain,
+      raw: row.raw,
+      error: eff.error,
+    });
+  }
+  return out;
+}
+
+function ownData(raw: Record<string, unknown>): Record<string, unknown> {
+  const d = raw.data;
+  return d && typeof d === "object" && !Array.isArray(d) ? (d as Record<string, unknown>) : {};
+}
+
+/** Every controller row (`<pack>/content/**\/idea/cmd/**\/*.yaml`), keyed by template path. */
+function controllerRows(contentDir: string = CONTENT): TemplateRow[] {
+  const out: TemplateRow[] = [];
+  if (!existsSync(contentDir)) return out;
+  for (const pack of readdirSync(contentDir)) {
+    const root = join(contentDir, pack, "content");
+    if (!existsSync(root)) continue;
+    for (const file of walkYamlFiles(root)) {
+      const rel = relative(root, file).split("\\").join("/");
+      if (!/(^|\/)idea\/cmd\//.test(rel)) continue;
+      let raw: unknown;
+      try {
+        raw = YAML.parse(readFileSync(file, "utf8"));
+      } catch {
+        continue;
+      }
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
+      out.push({ file, path: "/" + rel.replace(/\.yaml$/, ""), pack, raw: raw as Record<string, unknown> });
+    }
+  }
+  return out;
+}
+
 /** One `kind` declaration as shipped in a pack's `content/kinds/`. */
 export interface KindDeclarationFile {
   /** The declaring pack's id. */
   pack: string;
   /** The declaring pack's document root (`/platform`, `/trade/dyeing`). */
   root: string;
-  /** The kind's name — the file's leaf. */
+  /** The kind's name — the file's leaf, at any depth under `content/kinds/`. */
   name: string;
   /** Absolute file path. */
   file: string;
@@ -1623,11 +1723,12 @@ export function kindDeclarations(contentDir: string = CONTENT): KindDeclarationF
   for (const m of packManifests(contentDir)) {
     const dir = join(m.dir, "content", "kinds");
     if (!existsSync(dir) || !statSync(dir).isDirectory()) continue;
-    for (const f of readdirSync(dir).sort()) {
-      if (!f.endsWith(".yaml")) continue;
-      const file = join(dir, f);
+    // ⭐ Recursive, by leaf — the installer's read: a subsystem folder groups
+    // the declarations and never changes a kind's name (row-folders D2).
+    for (const file of walkYamlFiles(dir).sort()) {
+      const leaf = file.slice(file.lastIndexOf(sep) + 1);
       const data = (YAML.parse(readFileSync(file, "utf8")) ?? {}) as Record<string, unknown>;
-      out.push({ pack: m.id, root: m.root, name: f.slice(0, -".yaml".length), file, data });
+      out.push({ pack: m.id, root: m.root, name: leaf.slice(0, -".yaml".length), file, data });
     }
   }
   return out;

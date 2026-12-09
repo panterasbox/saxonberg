@@ -15,7 +15,7 @@ import Place from '../../lib/stuff/Place';
 import Locality from '../../platform/idea/Locality';
 import Biome from '../../lib/biome/Biome';
 import { SkyExposedBiome } from '../../platform/idea/SkyExposedBiome';
-import AddressRegistry from '../../platform/idea/AddressRegistry';
+import AddressRegistry from '../../platform/idea/registry/AddressRegistry';
 import { WeatherApi } from '../weather';
 import { AddressApi } from '../address';
 import { BiomeApi } from '../biome';
@@ -86,8 +86,8 @@ function indoorRoom(): TestLocation {
 function installRegistry(): AddressRegistry {
   // The suite's beforeEach already stood the (empty) index in.
   return (
-    StuffApi.findByTemplatePath<AddressRegistry>('/platform/idea/AddressRegistry') ??
-    makeStuffAtPath(() => new AddressRegistry(), '/platform/idea/AddressRegistry')
+    StuffApi.findByTemplatePath<AddressRegistry>('/platform/idea/registry/AddressRegistry') ??
+    makeStuffAtPath(() => new AddressRegistry(), '/platform/idea/registry/AddressRegistry')
   );
 }
 

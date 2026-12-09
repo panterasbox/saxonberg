@@ -17,9 +17,9 @@ import { fileURLToPath } from "url";
 import { parse } from "yaml";
 import { GovernmentApi } from "../../../../api/government";
 import { AddressApi } from "../../../../api/address";
-import GovernmentCatalogue from "../../GovernmentCatalogue";
+import GovernmentCatalogue from "../../catalogue/GovernmentCatalogue";
 import Government from "../../Government";
-import AddressRegistry from "../../AddressRegistry";
+import AddressRegistry from "../../registry/AddressRegistry";
 import Locality from "../../Locality";
 import { NPC } from "../../../../lib/npc/NPC";
 import { StuffApi } from "../../../../api/stuff";
@@ -63,10 +63,10 @@ const GOVERNMENT_SEEDS = [
   "stuff/idea/Government/eternal-university.yaml",
 ];
 
-const CLERK_PATH = "/world/terminus/registry/agent/clerk";
+const CLERK_PATH = "/world/terminus/city/registry/agent/clerk";
 
 async function wireFromSeeds(): Promise<void> {
-  makeStuffAtPath(() => new AddressRegistry(), "/platform/idea/AddressRegistry");
+  makeStuffAtPath(() => new AddressRegistry(), "/platform/idea/registry/AddressRegistry");
 
   const governments = GOVERNMENT_SEEDS.map((file) => seedData(file));
   vi.spyOn(Template, "findDescendants").mockImplementation(
@@ -79,17 +79,17 @@ async function wireFromSeeds(): Promise<void> {
     }
   );
   // The Registry business template row, exactly as authored.
-  const business = seedData("world/terminus/registry/business.yaml");
+  const business = seedData("world/terminus/city/registry/business.yaml");
   vi.spyOn(Template, "findByPath").mockImplementation(
     async (path: string) => {
-      if (path !== "/world/terminus/registry/business") return null;
+      if (path !== "/world/terminus/city/registry/business") return null;
       return { path, data: business } as unknown as Template;
     }
   );
 
   const cat = makeStuffAtPath(
     () => new GovernmentCatalogue(),
-    "/platform/idea/GovernmentCatalogue"
+    "/platform/idea/catalogue/GovernmentCatalogue"
   );
   await cat.onCreate();
   // After the dictionary: a locality's government setter loads it
@@ -138,14 +138,14 @@ describe("the civics flagship (authored seeds, end-to-end)", () => {
   });
 
   it("the terminal resolves [city, realm] — sparse inheritance on real content", async () => {
-    const gate = seedData("world/terminus/terminal/place/arrival-gate.yaml");
+    const gate = seedData("world/terminus/city/terminal/place/arrival-gate.yaml");
     expect(gate._address).toBe("terminus/city/arrival-gate");
     const chain = await GovernmentApi.governmentChainAt(String(gate._address));
     expect(chain.map((g) => g.key)).toEqual(["terminus-city", "terminus-realm"]);
   });
 
   it("the Registry office sits under the city, and its exits pair with the gate", async () => {
-    const office = seedData("world/terminus/registry/office.yaml");
+    const office = seedData("world/terminus/city/registry/office.yaml");
     expect(office._address).toBe("terminus/city/civic/registry");
     expect(
       (await GovernmentApi.governmentAt(String(office._address)))?.key
@@ -153,12 +153,12 @@ describe("the civics flagship (authored seeds, end-to-end)", () => {
     // The cross-zone exit pair, declared on both sides.
     const exits = office.exits as Record<string, { destination: string }>;
     expect(exits.west!.destination).toBe(
-      "/world/terminus/terminal/place/arrival-gate"
+      "/world/terminus/city/terminal/place/arrival-gate"
     );
-    const gate = seedData("world/terminus/terminal/place/arrival-gate.yaml");
+    const gate = seedData("world/terminus/city/terminal/place/arrival-gate.yaml");
     const gateExits = gate.exits as Record<string, { destination: string }>;
     expect(gateExits.east!.destination).toBe(
-      "/world/terminus/registry/office"
+      "/world/terminus/city/registry/office"
     );
   });
 
@@ -191,7 +191,7 @@ describe("the civics flagship (authored seeds, end-to-end)", () => {
   });
 
   it("the clerk's authored domicile resolves [city, realm]", async () => {
-    const clerkSeed = seedData("world/terminus/registry/agent/clerk.yaml");
+    const clerkSeed = seedData("world/terminus/city/registry/agent/clerk.yaml");
     const clerk = makeStuffAtPath(() => {
       const n = new NPC();
       n.setDomicileAddress(String(clerkSeed._domicileAddress));
@@ -205,8 +205,8 @@ describe("the civics flagship (authored seeds, end-to-end)", () => {
 
   it("the city's treasury and departments point at shipped substrate paths", async () => {
     const city = GovernmentApi.getGovernment("terminus-city")!;
-    expect(city.treasury).toBe("/world/terminus/budget");
-    expect(city.departments).toEqual(["/world/terminus/registry/business"]);
+    expect(city.treasury).toBe("/world/terminus/idea/budget");
+    expect(city.departments).toEqual(["/world/terminus/city/registry/business"]);
     // The realm and university stay thin — identity + jurisdiction only.
     expect(GovernmentApi.getGovernment("terminus-realm")!.seats).toEqual([]);
     expect(

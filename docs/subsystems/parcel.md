@@ -87,7 +87,7 @@ the utility's owner is billed, one inside the utility's pen is not
 right belongs to land that *fronts* water, and the obvious way to find
 that — walk the address tree and see what the parcel sits under — does
 not work here, because **the address tree does not mirror the content
-tree**: the market square lives at `/world/terminus/market/square` and is
+tree**: the market square lives at `/world/terminus/city/market/square` and is
 addressed `terminus/city/counting-houses/market-square`. So a parcel
 names its reach directly — a `<watercourse>:<reach>` citation like
 `kestrel:confluence` — and the riparian holders of a reach are exactly
@@ -279,7 +279,7 @@ forgeable. See [smallholding.md](./smallholding.md) for the consumer.
 ## `ParcelRegistry` + the coverage index
 
 `ParcelRegistry` (`obj/ParcelRegistry.ts`, an `Idea + onCreate`
-singleton at `/platform/idea/ParcelRegistry`, sibling to `AccessRegistry` /
+singleton at `/platform/idea/registry/ParcelRegistry`, sibling to `AccessRegistry` /
 `AddressRegistry` / `OfficeRegistry`) holds the durable state: a
 `PathTrie<ParcelRecord>` **coverage index** keyed on `extent` (the
 `AddressRegistry` precedent — extents are path-shaped and longest-prefix is
@@ -533,7 +533,7 @@ explicit `requires.title` entry, there is no implicit root claim). Today:
 - **`saxonberg-lounge`** — `/stuff/idea/lounge` + `/world/lounge` → the `lounge`
   group.
 - **`world-seed`** (transitional) — `/world/lounge` again for `lounge`
-  (`kept`), the Terminus municipality's ground (`/world/terminus/terminal`,
+  (`kept`), the Terminus municipality's ground (`/world/terminus/city/terminal`,
   `counting-houses`, `general-store`, `registry` → `terminus`), Hinkley
   Hills and its `lot-1` → `hinkley-hills`, Duncan Hall and its `dorms` →
   `duncan-hall`.
@@ -603,8 +603,8 @@ way and goes through `AccessApi`.
 
 ## Boot
 
-The platform pack's `boot:` list carries `{ template: /platform/idea/ParcelRegistry,
-role: sync-read, dependsOn: [/platform/idea/GroupRegistry] }` — "the title coverage
+The platform pack's `boot:` list carries `{ template: /platform/idea/registry/ParcelRegistry,
+role: sync-read, dependsOn: [/platform/idea/registry/GroupRegistry] }` — "the title coverage
 trie every `ownerOf` read walks"; `BootstrapManager.run()` stands it up
 from the packs' boot union (the code manifest `bootstrap.ts` is gone).
 `TemplatePaths.parcelRegistry` names the path. Grants happen inside

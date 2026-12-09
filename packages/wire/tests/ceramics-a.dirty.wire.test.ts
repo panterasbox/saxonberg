@@ -72,14 +72,14 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const B = '/world/terminus/hearts-delight/brickfield/place';
+const B = '/world/terminus/country/hearts-delight/brickfield/place';
 const GROUND = `${B}/weathering-ground`;
 const PIT = `${B}/clay-pit`;
 const HACKS = `${B}/hacks`;
 const CLAMP_GROUND = `${B}/clamp-ground`;
 const TEMPER = `${B}/temper-pit`;
-const ALLUVIAL = '/world/terminus/hearts-delight/idea/material/alluvial-clay';
-const BRICK = '/trade/ceramics/thing/brick';
+const ALLUVIAL = '/world/terminus/country/hearts-delight/idea/material/alluvial-clay';
+const BRICK = '/trade/ceramics/thing/brick/brick';
 const CLAY = '/trade/quarrying/thing/clay';
 
 const squash = (s: string): string => s.replace(/\s+/g, ' ').trim();
@@ -454,19 +454,19 @@ suite('⭐ 3 — knead it', () => {
     // committee there). ⚠ No ';' anywhere — the shell splits a line on it.
     const thaw = await Session.open(uniqueHandle('pit-thaw'), {
       wizard: true,
-      committees: ['/world/terminus/hearts-delight'],
+      committees: ['/world/terminus/country/hearts-delight'],
       startLocation: TEMPER,
     });
     try {
       const thawed = await say(
         thaw,
-        'eval --parcel /world/terminus/hearts-delight ' +
+        'eval --parcel /world/terminus/country/hearts-delight ' +
           '((pit) => pit && Promise.resolve(pit.setBulkMaterial(\'interior\', StuffApi.findByTemplatePath(\'/stuff/idea/material/bulk/water\')))' +
           '.then(() => pit.setBulkAmount(\'interior\', pit.getBulkAmount(\'interior\').constructor.of(200, \'L\')))' +
           '.then(() => Promise.all(pit.getContents().filter((c) => c.getMaterial?.()?.hasTag?.(\'frozen\')).map((c) => StuffApi.destruct(c))))' +
           // The answer is built, so an echo of the line cannot satisfy the read.
           '.then(() => [\'pit\', \'thawed\'].join(\' \')))' +
-          '(self.getContainer().getContents().find((o) => o.getTemplatePath() === \'/world/terminus/hearts-delight/brickfield/thing/temper-pit\'))',
+          '(self.getContainer().getContents().find((o) => o.getTemplatePath() === \'/world/terminus/country/hearts-delight/brickfield/thing/temper-pit\'))',
       );
       expect(thawed, `the pit thawed: ${thawed}`).toMatch(/pit thawed/);
     } finally {

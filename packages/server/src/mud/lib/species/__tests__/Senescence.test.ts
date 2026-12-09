@@ -20,7 +20,7 @@ import { OrganismMixin } from '../Organism';
 import Species from '../../../platform/idea/species/Species';
 import Good from '../../stuff/Good';
 import { HasInteractiveMixin } from '../../connection/HasInteractive';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { StuffApi } from '../../../api/stuff';
 import { ConditionApi } from '../../../api/condition';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
@@ -44,7 +44,7 @@ function curved(opts: { sentient?: boolean; lifespanMax?: number }): Species {
 function clock(): void {
   makeStuffAtPath(
     () => new WorldClockRegistry(),
-    '/platform/idea/WorldClockRegistry',
+    '/platform/idea/registry/WorldClockRegistry',
   );
 }
 

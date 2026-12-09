@@ -320,7 +320,7 @@ class Pet extends VisibleMixin(
     self: [],
     inventory: [],
     environment: [],
-    peers: ['platform/cmd/social/pet.yaml'],
+    peers: ['platform/cmd/social/people/pet.yaml'],
   };
 }
 /** An open container standing in the room — a bowl. */
@@ -440,12 +440,12 @@ describe('⚠⚠ the spoiler gate DELETES, it does not flag', () => {
  */
 describe('⚠⚠ every equip view has something that affords it', () => {
   const EQUIP_VIEWS = [
-    'platform/cmd/inventory/wear.yaml',
-    'platform/cmd/inventory/remove.yaml',
-    'platform/cmd/inventory/wield.yaml',
-    'platform/cmd/inventory/unwield.yaml',
-    'platform/cmd/inventory/equip.yaml',
-    'platform/cmd/inventory/unequip.yaml',
+    'platform/cmd/inventory/wearing/wear.yaml',
+    'platform/cmd/inventory/wearing/remove.yaml',
+    'platform/cmd/inventory/wearing/wield.yaml',
+    'platform/cmd/inventory/wearing/unwield.yaml',
+    'platform/cmd/inventory/wearing/equip.yaml',
+    'platform/cmd/inventory/wearing/unequip.yaml',
   ] as const;
 
   it('WearableMixin and WieldableMixin between them contribute all six', () => {
@@ -472,7 +472,7 @@ describe('⚠⚠ every equip view has something that affords it', () => {
       SlottableMixin(ContainableMixin(NamedMixin(Idea))) as never,
     ) as unknown as { commandContributions?: Record<string, string[]> };
     expect(host.commandContributions?.inventory ?? []).toContain(
-      'platform/cmd/inventory/wield.yaml',
+      'platform/cmd/inventory/wearing/wield.yaml',
     );
   });
 });

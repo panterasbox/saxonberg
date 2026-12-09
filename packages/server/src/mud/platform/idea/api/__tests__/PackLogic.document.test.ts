@@ -399,7 +399,7 @@ describe('the recipe document kind', () => {
     name: 'Gin Martini',
     keywords: ['martini'],
     inputSlots: [{ slot: 'base', category: 'gin', minGrade: 'fair', measureL: 0.06 }],
-    outputTemplate: '/trade/hospitality/thing/coupe',
+    outputTemplate: '/trade/hospitality/thing/serving-vessel/coupe',
   };
 
   it('installs at /generic-objects/recipes/<word> with its word and output on the card, and updates on a file change', async () => {
@@ -411,7 +411,7 @@ describe('the recipe document kind', () => {
       path: '/generic-objects/recipes/martini',
       data: { name: 'Gin Martini' },
       // The leaf and the title both answer (the recipe kind is keyworded + titled).
-      keys: { word: ['martini', 'gin martini'], output: '/trade/hospitality/thing/coupe' },
+      keys: { word: ['martini', 'gin martini'], output: '/trade/hospitality/thing/serving-vessel/coupe' },
     });
     writeDocumentFile(packRoot, 'recipes', 'martini', { ...MARTINI, name: 'Dry Martini' });
     const s = await PackApi.sync('g', packRoot);

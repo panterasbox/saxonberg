@@ -940,7 +940,7 @@ junior ones, which is exactly what "equal share" means.
 the **parcel** rather than being derived from the address tree because
 ⚠ **the two do not correspond**: a room's content path and its
 `_address` are independent by design — the market square sits at
-`/world/terminus/market/square` and is addressed
+`/world/terminus/city/market/square` and is addressed
 `terminus/city/counting-houses/market-square`. A citation on the land is
 the only honest link between a title and a river. `ParcelApi.citeReach`
 sets it; a pack's `requires.title` claim can declare it.
@@ -1219,7 +1219,7 @@ honestly.
 |---|---|
 | `/world/terminus` zone | **35 m** — the city is FLAT by construction |
 | `kestrel:confluence` | **30 m** — five below the bank, which is what makes a bank a bank |
-| `/world/terminus/hinkley-hills` | **130 m** — a hundred above its own river |
+| `/world/terminus/hills/hinkley-hills` | **130 m** — a hundred above its own river |
 | `cold-fell:cascade` | **1150 m** — 1115 m of head over the city |
 
 `/world/terminus` is a new `FolderZone` carrying nothing but the city's
@@ -1393,7 +1393,7 @@ each one is a rule rather than a detail:
   *enumeration*.
 - **`ParcelRecord.reach` is a citation because the address tree does not
   mirror the content tree** — checked rather than assumed. The market
-  square lives at `/world/terminus/market/square` and is addressed
+  square lives at `/world/terminus/city/market/square` and is addressed
   `terminus/city/counting-houses/market-square`.
 
 ⚠ **Still open after the build**: acceptance 20's live half (walk

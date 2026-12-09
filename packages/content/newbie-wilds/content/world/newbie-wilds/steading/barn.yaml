@@ -37,8 +37,8 @@ data:
   # long crate is drive 11's — it comes in through the wide doorway end-on
   # and will not swing round the stair's turn.
   props:
-    - /stuff/thing/fixture/pegboard
-    - /stuff/thing/fixture/tool-rail
+    - /stuff/thing/fixture/fitting/pegboard
+    - /stuff/thing/fixture/fitting/tool-rail
     - /stuff/thing/gear/long-crate
     # ⭐ An open barrel and a tool chest (size and carrying drive, step 11):
     # a pole stands in the barrel sticking out of its open top; put in the

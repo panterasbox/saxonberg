@@ -11,7 +11,7 @@ import { openWorldAs, runCommand } from './helpers';
  * Goods are handed through the test seam (`/auth/test-hand`).
  */
 
-const SQUARE = '/world/terminus/market/square';
+const SQUARE = '/world/terminus/city/market/square';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const NOT_UNDERSTOOD = /don't understand|known command shape|too many arguments|unknown command/i;
 
@@ -43,7 +43,7 @@ test.describe('the material decomposition, in a browser', () => {
     const { page, handle } = w;
     try {
       for (const t of [
-        '/trade/distilling/thing/gin',
+        '/trade/distilling/thing/spirit-bottle/gin',
         '/trade/chandlery/thing/lye-flask',
         '/stuff/thing/salt-crystals',
         '/stuff/thing/cutlery/table-fork',

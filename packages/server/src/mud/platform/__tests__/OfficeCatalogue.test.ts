@@ -6,11 +6,11 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import OfficeCatalogue from '../idea/OfficeCatalogue';
+import OfficeCatalogue from '../idea/catalogue/OfficeCatalogue';
 import { StuffApi } from '../../api/stuff';
 
 const catalogue = (): OfficeCatalogue =>
-  StuffApi.singletonSync('/platform/idea/OfficeCatalogue', () => new OfficeCatalogue());
+  StuffApi.singletonSync('/platform/idea/catalogue/OfficeCatalogue', () => new OfficeCatalogue());
 
 const ROW = { name: 'Archivist', branch: 'executive', origin: 'statute', appointedBy: 'prime-minister', createdBy: 'constitution/VI.5' };
 

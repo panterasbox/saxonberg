@@ -244,4 +244,4 @@ starting brand (lineage-slate).
   (`AppStore`, `TemplateApi.appStore()`), `offersApps` deleted; the first lending app is
   **Broadcast** (`program` + `rodney`; renamed **Rodney**, and the stream's host, by the broadcast
   build's review — [livestream.md](./livestream.md) § History).
-- **Sleep build (2026-11-30, MR !756).** Asleep, a phone (`manifestsAs: read`) holds both ways — the send refusal gains `asleep` (`reasons/aether-asleep.yaml`); an implant, a worn headset or attunement sends and receives. `AETHER_MODALITIES` and `AETHER_MESSAGE_TOPICS` live on `lib/message/Aether.ts`. See [sleep.md](./sleep.md).
+- **Sleep build (2026-11-30, MR !756).** Asleep, a phone (`manifestsAs: read`) holds both ways — the send refusal gains `asleep` (`reasons/aether/aether-asleep.yaml`); an implant, a worn headset or attunement sends and receives. `AETHER_MODALITIES` and `AETHER_MESSAGE_TOPICS` live on `lib/message/Aether.ts`. See [sleep.md](./sleep.md).

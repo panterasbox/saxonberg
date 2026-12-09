@@ -4,7 +4,7 @@ keywords: [dowel]
 inputSlots:
   - { slot: stock, category: wood, minGrade: poor, kind: item, count: 1 }
 toolCapabilities: [cutting]
-outputTemplate: /trade/carpentry/thing/dowel
+outputTemplate: /trade/carpentry/thing/timber/dowel
 outputMaterial: ''
 outputApplication: tangible
 difficulty: easy

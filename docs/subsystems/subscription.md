@@ -115,7 +115,7 @@ row — never a new message type and never a kernel list edit.
   + 1. A failed read is absent and sends nothing. The horizon is sent on
   arrival and in a snapshot only.
 - ⭐⭐ **What wakes it is ONE declared table, `WHEREABOUTS_WAKES`**
-  (`platform/idea/WhereaboutsSource.ts`; navigation-server review). A
+  (`platform/idea/source/WhereaboutsSource.ts`; navigation-server review). A
   section re-reads when something it showed fires a field change — the
   same `FieldChangedEvent` a live card wakes on — and each row says whose
   field (your **body**, your **place**, a **way** out or its door,
@@ -177,7 +177,7 @@ row — never a new message type and never a kernel list edit.
 
 ## What you can type here (the which build)
 
-`WhichSource` (`/platform/idea/WhichSource`, `SUBSCRIPTION_SOURCES.which`)
+`WhichSource` (`/platform/idea/source/WhichSource`, `SUBSCRIPTION_SOURCES.which`)
 keeps a `which` card current. Params `{ what? }` — the word the card asked.
 It wakes on the command stack (the three sealed `CommandGiver` mutators poke it)
 and on a `FieldChangedEvent` on the body, its place, or any source on its stack;

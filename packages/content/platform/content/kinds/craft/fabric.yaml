@@ -1,0 +1,4 @@
+title: Fabric
+traits:
+  shipped: { dir: fabrics }
+  catalogued: { by: /platform/idea/catalogue/FabricCatalogue, load: per-path }

@@ -7,7 +7,7 @@
  * Harness: a collection-aware in-memory PersistenceManager standing up
  * the identity collections the founder resolution needs (`users`,
  * `google_profiles`, `twitch_profiles`) plus `office_holders`, a
- * hand-stamped Registry at `/platform/idea/OfficeRegistry`, and real `Avatar`
+ * hand-stamped Registry at `/platform/idea/registry/OfficeRegistry`, and real `Avatar`
  * instances. Handoffs are driven by writing/deleting `OfficeHolder` rows
  * directly (the mechanism — the gated `assign`/`vacate` happy path is
  * exercised end-to-end through the controller in OfficeController.test);
@@ -17,7 +17,7 @@
 import "../../../test-bootstrap";
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import OfficeRegistry from '../idea/OfficeRegistry';
+import OfficeRegistry from '../idea/registry/OfficeRegistry';
 import Avatar from '../agent/PrimaryAvatar';
 import { CompactApi } from '../../api/compact';
 import { PlayerApi } from '../../api/player';
@@ -118,7 +118,7 @@ function installInMemoryStore(): void {
 async function bootRegistry(): Promise<OfficeRegistry> {
   const reg = makeStuffAtPath(
     () => new OfficeRegistry(),
-    '/platform/idea/OfficeRegistry',
+    '/platform/idea/registry/OfficeRegistry',
   );
   await reg.onCreate();
   return reg;

@@ -11,70 +11,30 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync, existsSync } from "fs";
+import { existsSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
-import YAML from "yaml";
+import { effectiveRows } from "../../../../../scripts/pack-roots";
 import { DISCIPLINE_CHANNELS } from "../../../platform/idea/Discipline";
 
 const __filename = fileURLToPath(import.meta.url);
 // A discipline row ships with the pack whose code derives or teaches its
 // key (D6): the trades' rows are the platform's, the 18 `magic-*` rows
-// are arcana's. The roster under test is the union.
-const SEEDS_DIRS = [
-  join(dirname(__filename), "../../../../../../content/platform/content/platform/idea/Discipline"),
-  join(dirname(__filename), "../../../../../../content/arcana/content/system/arcana/idea/Discipline"),
-];
+// are arcana's. The roster under test is the union, read as the game reads
+// it — through the one effective-row reader (#213), so a member that
+// extends a kind (`Discipline/kind/knowledge`) and sits in a family folder
+// (row-folders W4) is read with its kind's class and data.
+const SEED_ROOTS = ["/platform/idea/Discipline", "/system/arcana/idea/Discipline"];
 // The engine verbs are the platform pack's content (content-packs wave 2).
 const CMD_DIR = join(dirname(__filename), "../../../../../../content/platform/content/platform/cmd");
 
-interface DisciplineSeed {
-  class?: string;
-  extends?: string;
-  abstract?: boolean;
-  data?: Record<string, unknown>;
-}
-
-// A row's `extends:` path → its file. The members extend a kind
-// (`Discipline/kind/knowledge`, arcana's `Discipline/kind/magic` — idea-rows
-// W7/W8) and state no `class:` of their own, so the seed under test is the
-// EFFECTIVE row: the nearest stated class, the kind's data under the row's.
-const PACK_ROOTS: Array<[prefix: string, dir: string]> = [
-  ["/platform/", join(dirname(__filename), "../../../../../../content/platform/content/platform/")],
-  ["/system/arcana/", join(dirname(__filename), "../../../../../../content/arcana/content/system/arcana/")],
-];
-
-function rowAt(path: string): DisciplineSeed {
-  for (const [prefix, dir] of PACK_ROOTS) {
-    if (path.startsWith(prefix)) {
-      return YAML.parse(
-        readFileSync(join(dir, path.slice(prefix.length) + ".yaml"), "utf-8")
-      ) as DisciplineSeed;
-    }
-  }
-  throw new Error(`no pack root ships ${path}`);
-}
-
-function effective(seed: DisciplineSeed): DisciplineSeed {
-  if (!seed.extends) return seed;
-  const parent = effective(rowAt(seed.extends));
-  return {
-    class: seed.class ?? parent.class,
-    data: { ...(parent.data ?? {}), ...(seed.data ?? {}) },
-  };
-}
-
-function loadAll(): Map<string, DisciplineSeed["data"]> {
-  const byKey = new Map<string, DisciplineSeed["data"]>();
-  for (const dir of SEEDS_DIRS) for (const file of readdirSync(dir)) {
-    if (!file.endsWith(".yaml")) continue;
-    const seed = effective(
-      YAML.parse(readFileSync(join(dir, file), "utf-8")) as DisciplineSeed
-    );
-    expect(seed.class, `${file} wrong class`).toBe("/platform/idea/Discipline");
-    const key = seed.data?.key as string | undefined;
-    expect(key, `${file} missing key`).toBeTruthy();
-    byKey.set(key!, seed.data);
+function loadAll(): Map<string, Record<string, unknown>> {
+  const byKey = new Map<string, Record<string, unknown>>();
+  for (const under of SEED_ROOTS) for (const row of effectiveRows(undefined, { under })) {
+    expect(row.class, `${row.path} wrong class`).toBe("/platform/idea/Discipline");
+    const key = row.data.key as string | undefined;
+    expect(key, `${row.path} missing key`).toBeTruthy();
+    byKey.set(key!, row.data);
   }
   return byKey;
 }

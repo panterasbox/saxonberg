@@ -56,7 +56,7 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     // No premises: a show moderator clocks on from anywhere (D11).
     expect(data.operatingLocations ?? []).toEqual([]);
     // It banks where the city budget does — the appropriation opens it there (D12).
-    const budget = yamlAt('terminus/content/world/terminus/budget.yaml').data as Record<string, unknown>;
+    const budget = yamlAt('terminus/content/world/terminus/idea/budget.yaml').data as Record<string, unknown>;
     expect(data.banksAt).toBe(budget.banksAt);
     const [seat, ...rest] = positionsOf(row);
     expect(rest).toEqual([]);

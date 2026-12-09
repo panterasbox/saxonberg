@@ -203,7 +203,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
   });
 
   it("⭐ wood ash and spent ash are an Alkali — not fuel — and wood ash keeps the potash tag the hopper reads", async () => {
-    for (const rel of ["organic/ash", "organic/spent-ash"]) {
+    for (const rel of ["mineral/ash", "mineral/spent-ash"]) {
       const ash = await row(
         `base-library/content/stuff/idea/material/${rel}.yaml`,
         M + "Alkali",
@@ -211,13 +211,13 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
       expect(MixinApi.hasCombustion(ash)).toBe(false);
       expect(isFuel(ash)).toBe(false);
       // Wood ash carries the potash the hopper leaches; spent ash has given it up.
-      expect(ash.hasTag("potash")).toBe(rel === "organic/ash");
+      expect(ash.hasTag("potash")).toBe(rel === "mineral/ash");
     }
   });
 
   it("⭐ salt is not perishable (and neither is halite)", async () => {
     const salt = await row(
-      "base-library/content/stuff/idea/material/food/salt.yaml",
+      "base-library/content/stuff/idea/material/mineral/salt.yaml",
       M + "EdibleSalt",
     );
     expect(MixinApi.hasPerishability(salt)).toBe(false);
@@ -232,7 +232,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
 
   it("⭐ concrete is a Plaster and still suffers frost", async () => {
     const concrete = await row(
-      "base-library/content/stuff/idea/material/ceramic/concrete.yaml",
+      "base-library/content/stuff/idea/material/rock/concrete.yaml",
       M + "Plaster",
     );
     expect(MixinApi.hasDegradation(concrete)).toBe(true);
@@ -249,7 +249,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
       "aperitivo",
     ]) {
       const l = await row(
-        `trade-distilling/content/trade/distilling/idea/material/${name}.yaml`,
+        `trade-distilling/content/trade/distilling/idea/material/spirit/${name}.yaml`,
         M + "Spirit",
       );
       expect(MixinApi.hasCombustion(l)).toBe(true);

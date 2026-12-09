@@ -12,7 +12,7 @@
  * nobody else's. That is exactly what this is standing in for.
  */
 
-import { readFileSync } from 'fs';
+import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import YAML from 'yaml';
 import type Reading from '../../../../lib/instrument/Reading';
@@ -25,7 +25,10 @@ const ROWS = join(
 
 /** Apply `<channel>.yaml`'s `data:` block to `reading`, and return it. */
 export function withRow<T extends Reading>(reading: T, channel: string): T {
-  return applyRowFrom(reading, join(ROWS, `${channel}.yaml`));
+  // A reading's row sits in its scope folder (row-folders W5): here/, subject/, or at the top.
+  const file = ['', 'here', 'subject'].map((d) => join(ROWS, d, `${channel}.yaml`)).find((f) => existsSync(f))
+    ?? join(ROWS, `${channel}.yaml`);
+  return applyRowFrom(reading, file);
 }
 
 /** The same, for a pack's own row directory. */

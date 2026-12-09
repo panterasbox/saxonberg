@@ -55,8 +55,8 @@ import { ContainableMixin } from '@saxonberg/server/mud/lib/spatial/Containable'
 import { ThermalMixin } from '@saxonberg/server/mud/lib/thermal/Thermal';
 import { EmployedMixin } from '@saxonberg/server/mud/lib/employment/Employed';
 import Material from '@saxonberg/server/mud/lib/material/Material';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
-import RecipeCatalogue from '@saxonberg/server/mud/platform/idea/RecipeCatalogue';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
+import RecipeCatalogue from '@saxonberg/server/mud/platform/idea/catalogue/RecipeCatalogue';
 import Oven from '@saxonberg/server/mud/platform/thing/Oven';
 import CookPot from '../thing/CookPot';
 import { BlendIdentity } from '@saxonberg/server/mud/lib/craft/BlendIdentity';
@@ -111,7 +111,8 @@ function yamlDir(pack: string, dir: string, prefix: string): Row[] {
 
 function recipeDocs(): StoredDocument[] {
   const abs = join(CONTENT, 'trade-cooking', 'content', 'recipes');
-  return readdirSync(abs)
+  // Recursive: butchery's recipes sit in their discipline folder (row-folders W3).
+  return (readdirSync(abs, { recursive: true }) as string[])
     .filter((f) => f.endsWith('.yaml'))
     .map((f) => {
       const data = YAML.parse(readFileSync(join(abs, f), 'utf8')) as Record<
@@ -145,9 +146,22 @@ function contentRows(): Row[] {
       'platform/idea/persistence/QuantityMarshaller',
       '/platform/idea/persistence/QuantityMarshaller',
     ),
+    ...yamlDir(
+      'platform',
+      'platform/idea/persistence/QuantityMarshaller/compound',
+      '/platform/idea/persistence/QuantityMarshaller/compound',
+    ),
     ...yamlDir('platform', 'platform/idea/material', '/platform/idea/material'),
     ...yamlDir('base-library', 'stuff/idea/material/bulk', '/stuff/idea/material/bulk'),
     ...yamlDir('base-library', 'stuff/idea/material/food', '/stuff/idea/material/food'),
+    ...yamlDir('base-library', 'stuff/idea/material/food/meat', '/stuff/idea/material/food/meat'),
+    // The salt and the two ashes left food/ and organic/ for mineral/ (row-folders W9); only they —
+    // mineral/'s potash rows would want the potash pack's cleanser documents.
+    ...yamlDir('base-library', 'stuff/idea/material/mineral', '/stuff/idea/material/mineral').filter((r) =>
+      ['salt', 'ash', 'spent-ash'].some((leaf) => r.path.endsWith(`/${leaf}`)),
+    ),
+    ...yamlDir('base-library', 'stuff/idea/material/gas', '/stuff/idea/material/gas'),
+    ...yamlDir('base-library', 'stuff/idea/material/rock', '/stuff/idea/material/rock'),
     ...yamlDir('base-library', 'stuff/idea/material/ceramic', '/stuff/idea/material/ceramic'),
     ...yamlDir('base-library', 'stuff/idea/material/glass', '/stuff/idea/material/glass'),
     ...yamlDir('base-library', 'stuff/idea/material/element', '/stuff/idea/material/element'),
@@ -162,27 +176,39 @@ function contentRows(): Row[] {
     ...yamlDir('base-library', 'stuff/idea/material/textile', '/stuff/idea/material/textile'),
     // ⭐ The `sack` kind every pantry sack extends (thing-rows W4), and the
     // `glazed-ware` kind the bowls, dishes and crocks extend (W9).
-    ...yamlDir('generic-objects', 'stuff/thing', '/stuff/thing').filter(
-      (r) => r.path === '/stuff/thing/sack' || r.path === '/stuff/thing/glazed-ware',
+    ...yamlDir('generic-objects', 'stuff/thing/kind', '/stuff/thing/kind').filter(
+      (r) => r.path === '/stuff/thing/kind/sack' || r.path === '/stuff/thing/kind/glazed-ware',
     ),
     ...yamlDir('generic-objects', 'stuff/thing/items', '/stuff/thing/items'),
     ...yamlDir('generic-objects', 'stuff/thing/cutlery', '/stuff/thing/cutlery'),
     ...yamlDir('generic-objects', 'stuff/thing/fixture', '/stuff/thing/fixture'),
+    // The fixtures' family folders (row-folders W4).
+    ...['fitting', 'furniture', 'water-fixture'].flatMap((f) =>
+      yamlDir('generic-objects', `stuff/thing/fixture/${f}`, `/stuff/thing/fixture/${f}`),
+    ),
     ...yamlDir('trade-farming', 'trade/farming/idea/material', '/trade/farming/idea/material'),
     ...yamlDir('trade-farming', 'trade/farming/idea/material/kind', '/trade/farming/idea/material/kind'),
     ...yamlDir('trade-farming', 'trade/farming/thing', '/trade/farming/thing'),
+    ...['provision', 'crate'].flatMap((f) =>
+      yamlDir('trade-farming', `trade/farming/thing/${f}`, `/trade/farming/thing/${f}`),
+    ),
     // ⭐ The ranching rows the fat chain starts from. `render-tallow`
     // takes SUET now (carcass chain D3) — it used to take `category: meat`
     // and render tallow out of the stew meat, which is the one thing on a
     // carcass you actually want to eat.
     ...yamlDir('trade-ranching', 'trade/ranching/thing', '/trade/ranching/thing'),
+    ...yamlDir('trade-ranching', 'stuff/idea/material/food', '/stuff/idea/material/food'),
+    // The ranching fats sit in organic/ (row-folders W9: a fat is a Lipid, not a Food).
     ...yamlDir(
       'trade-ranching',
-      'stuff/idea/material/food',
-      '/stuff/idea/material/food',
+      'stuff/idea/material/organic',
+      '/stuff/idea/material/organic',
     ),
     ...yamlDir('trade-cooking', 'trade/cooking/idea/material', `${ROOT}/idea/material`),
     ...yamlDir('trade-cooking', 'trade/cooking/thing', `${ROOT}/thing`),
+    ...['cut', 'provision', 'package'].flatMap((f) =>
+      yamlDir('trade-cooking', `trade/cooking/thing/${f}`, `${ROOT}/thing/${f}`),
+    ),
   ];
   // Placed by hand here, never by the sweep.
   for (const r of rows) {
@@ -281,7 +307,7 @@ beforeAll(async () => {
   }
   await makeStuffAtPath(
     () => new RecipeCatalogue(),
-    '/platform/idea/RecipeCatalogue',
+    '/platform/idea/catalogue/RecipeCatalogue',
   ).warm();
   // What the MaterialCatalogue warm does live: every material row resident.
   // (A kind is never stood up — the catalogue skips abstract rows.)
@@ -332,9 +358,9 @@ async function stockKitchen(): Promise<void> {
   for (let i = 0; i < 3; i++) await stock('/trade/ranching/thing/suet');
   await stock('/stuff/thing/items/prime-cut');
   await stock('/stuff/thing/items/ration-stock');
-  for (let i = 0; i < 3; i++) await stock('/trade/farming/thing/cherry');
-  for (let i = 0; i < 4; i++) await stock('/trade/farming/thing/olive');
-  await stock(`${ROOT}/thing/sugar-sack`);
+  for (let i = 0; i < 3; i++) await stock('/trade/farming/thing/provision/cherry');
+  for (let i = 0; i < 4; i++) await stock('/trade/farming/thing/provision/olive');
+  await stock(`${ROOT}/thing/package/sugar-sack`);
   // Crockery: one of each kind the roster's output rows name, plus the
   // vessels the fat chain fills.
   for (let i = 0; i < 5; i++) await stock('/stuff/thing/items/bowl');
@@ -363,7 +389,7 @@ describe('trade-cooking — the class', () => {
 describe('trade-cooking — the roster resolves (AC12)', () => {
   it('the catalogue knows every shipped recipe', () => {
     const cat = StuffApi.findByTemplatePath<RecipeCatalogue>(
-      '/platform/idea/RecipeCatalogue',
+      '/platform/idea/catalogue/RecipeCatalogue',
     )!;
     for (const id of ROSTER) expect(cat.knows(id), id).toBe(true);
     expect(ROSTER.length).toBe(16);
@@ -391,7 +417,7 @@ describe('trade-cooking — the roster resolves (AC12)', () => {
 describe('⭐⭐ requirement 19 — the unauthored hold, and what the grain chain changed about it', () => {
   it('all but ONE of the pre-hold recipes still author no hold', () => {
     const cat = StuffApi.findByTemplatePath<RecipeCatalogue>(
-      '/platform/idea/RecipeCatalogue',
+      '/platform/idea/catalogue/RecipeCatalogue',
     )!;
     const preExisting = ROSTER.filter(
       (id) => id !== 'seared-cut' && id !== 'warmed-through',
@@ -419,7 +445,7 @@ describe('⭐⭐ requirement 19 — the unauthored hold, and what the grain chai
 
   it('⭐⭐ …but an unauthored hold is now the DIAL, not zero (grain-chain D3)', () => {
     const cat = StuffApi.findByTemplatePath<RecipeCatalogue>(
-      '/platform/idea/RecipeCatalogue',
+      '/platform/idea/catalogue/RecipeCatalogue',
     )!;
     // ⚠⚠ **This test's old claim was retired deliberately.** It asserted
     // `getHoldS() === 0` and called that "behaves as it always did" — but
@@ -445,7 +471,7 @@ describe('⭐⭐ requirement 19 — the unauthored hold, and what the grain chai
 
   it('⭐ …and the two that DO author a hold author the pair `(heat, hold)`', () => {
     const cat = StuffApi.findByTemplatePath<RecipeCatalogue>(
-      '/platform/idea/RecipeCatalogue',
+      '/platform/idea/catalogue/RecipeCatalogue',
     )!;
     const sear = cat.allRecipes().find((r) => r.getRecipeId() === 'seared-cut')!;
     const warm = cat
@@ -538,7 +564,7 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
     // rock salt, pans make it out of the sea and a brine hearth boils it, so
     // salt exists whether or not anybody cooks. The kitchen is a CUSTOMER of
     // it now, which is the rule fishing stated for a trout.
-    await fill(`${ROOT}/thing/salt-sack`, '/stuff/idea/material/food/salt', 4);
+    await fill(`${ROOT}/thing/package/salt-sack`, '/stuff/idea/material/mineral/salt', 4);
   }, 60_000);
 
   const cureOf = (s: Stuff) =>
@@ -546,7 +572,7 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
 
   it('the catalogue knows the two preserving rows — and NOT `air-dry`', () => {
     const cat = StuffApi.findByTemplatePath<RecipeCatalogue>(
-      '/platform/idea/RecipeCatalogue',
+      '/platform/idea/catalogue/RecipeCatalogue',
     )!;
     for (const id of ['salt-cure', 'smoke-cure']) {
       expect(cat.knows(id), id).toBe(true);
@@ -566,7 +592,7 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
   it('⭐ curing raises the solute, and CONSUMES the salt (criterion 5)', async () => {
     const sack = kitchen
       .getContents()
-      .find((s) => s.getTemplatePath() === `${ROOT}/thing/salt-sack`)!;
+      .find((s) => s.getTemplatePath() === `${ROOT}/thing/package/salt-sack`)!;
     const before = litres(sack);
     const out = await craftAs(cook, { recipeRef: 'salt-cure', makerMode: 'self' });
     expect(out.ok, JSON.stringify(out)).toBe(true);
@@ -623,7 +649,7 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
 
   it('⚠ smoking preserves WITHOUT sterilising — its fire is under the kill', async () => {
     const cat = StuffApi.findByTemplatePath<RecipeCatalogue>(
-      '/platform/idea/RecipeCatalogue',
+      '/platform/idea/catalogue/RecipeCatalogue',
     )!;
     const smoke = cat.allRecipes().find((r) => r.getRecipeId() === 'smoke-cure')!;
     expect(smoke.getRequiresHeatK()).toBeLessThan(Freshness.killTemperatureK());

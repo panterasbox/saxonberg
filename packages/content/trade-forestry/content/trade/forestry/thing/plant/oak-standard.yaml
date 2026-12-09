@@ -14,17 +14,14 @@
 #
 # A mature standard sets acorns into its panel once a flowering
 # episode (the shipped monocarp latch) — a wood that seeds itself.
-class: /trade/forestry/thing/Standard
+extends: /trade/forestry/thing/plant/kind/standard
 data:
   shortDescription: oak sapling
   keywords: [sapling, oak, tree, standard, "oak sapling"]
   longDescription: |
     An oak sapling, straight and whippy, staked against the wind.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
   mass: 2
-  lifecycleState: alive
-  discipline: silviculture
   standardMaterialPath: /stuff/idea/material/wood/oak
   seedTemplatePath: /trade/forestry/thing/seed/acorn
   profile:

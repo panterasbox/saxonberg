@@ -64,14 +64,14 @@ describe('⭐ Utility.shedOrder (D10)', () => {
   it('names no class: the default classes, then the premises it names, last', () => {
     const u = makeStuff(() => new Utility());
     expect(u.shedOrder()).toEqual(['arrears', 'commercial', 'domestic', 'streets', 'industrial']);
-    u.setOrder(['/world/terminus/infirmary']);
+    u.setOrder(['/world/terminus/city/infirmary']);
     expect(u.shedOrder()).toEqual([
       'arrears',
       'commercial',
       'domestic',
       'streets',
       'industrial',
-      '/world/terminus/infirmary',
+      '/world/terminus/city/infirmary',
     ]);
   });
 

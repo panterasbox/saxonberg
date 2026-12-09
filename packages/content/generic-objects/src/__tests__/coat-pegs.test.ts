@@ -29,7 +29,7 @@ import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persiste
 import { installShapes } from "@saxonberg/server/mud/lib/spatial/__tests__/size-fixture";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const PEGS = join(here, "..", "..", "content", "stuff", "thing", "fixture", "coat-pegs.yaml");
+const PEGS = join(here, "..", "..", "content", "stuff", "thing", "fixture", "fitting", "coat-pegs.yaml");
 
 interface Row {
   class: string;

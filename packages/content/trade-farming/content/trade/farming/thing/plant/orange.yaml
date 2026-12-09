@@ -1,17 +1,15 @@
 # An orange tree — a fruiting plant on the CYCLE (D1/D2):
 # The slowest of the citrus — a bigger tree, a longer fill.
 # No moisture reserve — the water lives in the ground (see peace-lily).
-class: /platform/thing/Plant
+extends: /trade/farming/thing/plant/kind/plant
 data:
   shortDescription: orange tree
   keywords: ["orange tree", orange, tree, citrus, plant]
   longDescription: |
     A round-headed orange tree, dark leaves over fruit that goes from green to lantern-bright.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/orange
-  harvestTemplatePath: /trade/farming/thing/orange
+  harvestTemplatePath: /trade/farming/thing/provision/orange
   nutrientDraw: 10
   profile:
     moistureHappyAt: 0.3

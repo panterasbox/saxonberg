@@ -27,7 +27,7 @@ import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { StuffApi } from '../../../../api/stuff';
 import ReadingCatalogue, {
   READING_CATALOGUE_PATH,
-} from '../../ReadingCatalogue';
+} from '../../catalogue/ReadingCatalogue';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
 

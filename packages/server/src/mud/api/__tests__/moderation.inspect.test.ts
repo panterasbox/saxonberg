@@ -23,7 +23,7 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'fs';
+import { mkdtempSync, writeFileSync, rmSync, readFileSync, readdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
@@ -68,13 +68,13 @@ import type { Stuff } from '../../lib/stuff/Stuff';
 import type Place from '../../lib/stuff/Place';
 import type Interactive from '../../platform/idea/Interactive';
 import Login from '../../platform/idea/Login';
-import ReasonCatalogue from '../../platform/idea/ReasonCatalogue';
+import ReasonCatalogue from '../../platform/idea/catalogue/ReasonCatalogue';
 import { CourtLogic } from '../../platform/idea/api/CourtLogic';
 import { ContractLogic } from '../../platform/idea/api/ContractLogic';
 import { StreamLogic } from '../../platform/idea/api/StreamLogic';
-import ModInspectController from '../../platform/idea/cmd/system/ModInspectController';
-import ModQueueController from '../../platform/idea/cmd/system/ModQueueController';
-import ConductLogController from '../../platform/idea/cmd/system/ConductLogController';
+import ModInspectController from '../../platform/idea/cmd/system/mod/ModInspectController';
+import ModQueueController from '../../platform/idea/cmd/system/mod/ModQueueController';
+import ConductLogController from '../../platform/idea/cmd/system/conduct/ConductLogController';
 
 const REALM_ORG = '/test/idea/constabulary';
 const VENUE_ORG = '/test/idea/venue';
@@ -157,10 +157,19 @@ function installStore(): void {
 
 /* ─── the shipped rows, worded as the game words them ─── */
 
+/** Where a reason's row sits under `reasons/` — its subsystem folder (row-folders W3), found by its word. */
+function reasonRel(code: string): string {
+  const root = fileURLToPath(new URL(`../../../../../content/platform/content/reasons/`, import.meta.url));
+  const hit = (readdirSync(root, { recursive: true }) as string[]).find((f) => f === `${code}.yaml` || f.endsWith(`/${code}.yaml`));
+  if (!hit) throw new Error(`no reason row for ${code}`);
+  return hit.slice(0, -5);
+}
+
+
 function wordRow(code: string, facts: Readonly<Record<string, unknown>>): { line: Mml; topic: string } | null {
-  const file = fileURLToPath(new URL(`../../../../../content/platform/content/reasons/${code}.yaml`, import.meta.url));
+  const file = fileURLToPath(new URL(`../../../../../content/platform/content/reasons/${reasonRel(code)}.yaml`, import.meta.url));
   const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
-  const row = makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${code}`);
+  const row = makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${reasonRel(code)}`);
   expect(row.mismatch(facts)).toBeNull();
   return { line: row.say(facts), topic: row.getTopic() };
 }

@@ -91,7 +91,7 @@ export class Blueprint extends Document {
   /** `composition` (recomposable) | `concrete` (logic-bearing kind). */
   kind: BlueprintKind = 'composition';
 
-  /** Concrete kinds only: the backing class path (`/stuff/thing/Campfire`). */
+  /** Concrete kinds only: the backing class path (`/stuff/thing/firebox/Campfire`). */
   classPath: string = '';
 
   /** Hierarchy grouping — a parent blueprintId or category key. */

@@ -332,7 +332,7 @@ sets the quorum-against-full-count rule this encodes.
 
 ## The `standing` self-view
 
-`platform/idea/cmd/social/StandingController.ts` — a zero-arg, self-only,
+`platform/idea/cmd/social/people/StandingController.ts` — a zero-arg, self-only,
 read-only self-view (afforded by `PersonaMixin`, sibling to `chronicle`).
 Renders all three stocks as **bands** — **Play** (`consumer`, with its
 participation + regard inputs described qualitatively), **Make** (`producer`),

@@ -8,10 +8,10 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import ClientCardPinController from '../../platform/idea/cmd/shell/ClientCardPinController';
-import ClientCardUnpinController from '../../platform/idea/cmd/shell/ClientCardUnpinController';
-import ClientCardArrangeController from '../../platform/idea/cmd/shell/ClientCardArrangeController';
-import ClientCardMoveController from '../../platform/idea/cmd/shell/ClientCardMoveController';
+import ClientCardPinController from '../../platform/idea/cmd/shell/client-card/ClientCardPinController';
+import ClientCardUnpinController from '../../platform/idea/cmd/shell/client-card/ClientCardUnpinController';
+import ClientCardArrangeController from '../../platform/idea/cmd/shell/client-card/ClientCardArrangeController';
+import ClientCardMoveController from '../../platform/idea/cmd/shell/client-card/ClientCardMoveController';
 import { CardApi } from '../card';
 import { StuffApi } from '../stuff';
 import { EventApi } from '../event';

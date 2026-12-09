@@ -2,7 +2,7 @@
 # meant to be carved from at the table rather than eaten off. Third of the
 # three commons dinnerware kinds (plate · bowl · platter), and the same
 # claimed-not-cloned vessel as the other two.
-extends: /stuff/thing/glazed-ware
+extends: /stuff/thing/kind/glazed-ware
 class: /platform/thing/Dish
 data:
   shortDescription: platter
