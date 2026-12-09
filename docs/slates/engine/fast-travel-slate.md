@@ -1,5 +1,7 @@
 # Fast-travel slate (working doc)
 
+> **Maturity:** designed · 2026-12-09 (§ The TPA's words decided 12-03; its board, `tpa register` and registration by arrival are the first-hour build's)
+
 > **Status: PARTIAL** — v1 shipped (network · credential · on-demand
 > travel), and the TPA reform (2026-09-02) added fares and a gate `status`
 > derived from supply → [fasttravel.md](../../subsystems/fasttravel.md)
