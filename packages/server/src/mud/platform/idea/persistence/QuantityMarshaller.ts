@@ -5,7 +5,8 @@
  * One class, parameterized by target unit at the instance level
  * (the `unit` field is set from the seed's `data:` block). Each
  * unit gets its own templatePath under
- * `/platform/idea/persistence/QuantityMarshaller/<encoded-unit>` — callers
+ * `/platform/idea/persistence/QuantityMarshaller/<encoded-unit>` (a compound
+ * unit under `compound/`) — callers
  * resolve via `QuantityMarshaller.pathFor(unit)` to avoid hardcoding
  * the path-encoding rule.
  *
@@ -75,7 +76,10 @@ export class QuantityMarshaller<U extends Unit = Unit> extends Marshaller<
    * ```
    */
   public static pathFor(unit: Unit): string {
-    return `${QuantityMarshaller.templatePath}/${encodeUnit(unit)}`;
+    // A compound unit (one spelled with a `/`) sits in `compound/`, read off
+    // its own spelling (row-folders D3), so the simple units stay few.
+    const folder = unit.includes('/') ? '/compound' : '';
+    return `${QuantityMarshaller.templatePath}${folder}/${encodeUnit(unit)}`;
   }
 
   /**

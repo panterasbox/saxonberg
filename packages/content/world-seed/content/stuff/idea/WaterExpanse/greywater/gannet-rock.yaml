@@ -4,7 +4,7 @@ class: /platform/idea/ExpanseNode
 data:
   name: Gannet Rock
   alternateNames: [gannet, rock, gannet rock]
-  destination: /world/terminus/gannet-rock/landing
+  destination: /world/terminus/coast/gannet-rock/landing
   # Eighteen miles out, bearing 053 — the stack, and the water you lie
   # in off its landing.
   focus: { rho: 33111, theta: 52.8, radius: 1852 }

@@ -48,13 +48,13 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const STORE = '/world/terminus/general-store/shop-floor';
-const STORE_EXTENT = '/world/terminus/general-store';
-const REALTY_EXTENT = '/world/terminus/realty';
-const AVENUE = '/world/terminus/counting-houses/avenue-block';
-const BANKING_HALL = '/world/terminus/counting-houses/banking-hall';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const STORE_EXTENT = '/world/terminus/city/general-store';
+const REALTY_EXTENT = '/world/terminus/city/realty';
+const AVENUE = '/world/terminus/city/counting-houses/avenue-block';
+const BANKING_HALL = '/world/terminus/city/counting-houses/banking-hall';
 const LANE = '/world/testbed/place/lane';
-const INTERTIE = '/world/terminus/goods-yards/thing/intertie';
+const INTERTIE = '/world/terminus/city/goods-yards/thing/intertie';
 const WATERCOURSES = '/system/water/idea/WatercourseCatalogue';
 const GRID = '/system/energy/idea/GridCatalogue';
 const CASCADE = 'cold-fell:cascade';

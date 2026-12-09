@@ -5,7 +5,7 @@
 # new poles from the stool and is cuttable again. That is the whole
 # economics of charcoal before coal — a renewable crop of wood on a
 # rotation, worked by people who never planted a tree. The rotation
-# itself is on the stool row (`/trade/forestry/thing/hazel-stool` —
+# itself is on the stool row (`/trade/forestry/thing/plant/hazel-stool` —
 # one game year, the shipped polycarp cycle); cordwood is hazel, and
 # `/stuff/idea/material/wood/hazel` is what a length of it is made of.
 extends: /stuff/idea/species/kind/plant

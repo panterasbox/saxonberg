@@ -312,10 +312,10 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
      */
     static commandContributions: CommandContributions = {
       peers: [
-        'platform/cmd/social/pet.yaml',
-        'platform/cmd/social/call.yaml',
-        'platform/cmd/social/stay.yaml',
-        'platform/cmd/social/name.yaml',
+        'platform/cmd/social/people/pet.yaml',
+        'platform/cmd/social/speech/call.yaml',
+        'platform/cmd/social/people/stay.yaml',
+        'platform/cmd/social/people/name.yaml',
         'platform/cmd/inventory/offer.yaml',
       ],
     };

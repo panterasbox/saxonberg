@@ -86,10 +86,10 @@ import { CraftingApi } from '../../api/crafting';
 
 /** What whoever holds a rope, or stands by one, can do with it. */
 const HELD = [
-  'platform/cmd/inventory/pull.yaml',
-  'platform/cmd/inventory/tie.yaml',
-  'platform/cmd/inventory/untie.yaml',
-  'platform/cmd/inventory/coil.yaml',
+  'platform/cmd/inventory/cordage/pull.yaml',
+  'platform/cmd/inventory/cordage/tie.yaml',
+  'platform/cmd/inventory/cordage/untie.yaml',
+  'platform/cmd/inventory/cordage/coil.yaml',
   'platform/cmd/crafting/splice.yaml',
   'platform/cmd/crafting/cut.yaml',
   'platform/cmd/movement/climb.yaml',

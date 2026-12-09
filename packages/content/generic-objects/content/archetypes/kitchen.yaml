@@ -15,7 +15,7 @@
 # want a cold box later.
 label: a kitchen
 capabilities:
-  - { key: heat, needs: { heatK: 373 }, default: /stuff/thing/fixture/range }
-  - { key: surface, needs: { surface: true }, default: /stuff/thing/fixture/counter }
-  - { key: water, needs: { bulkSource: water }, default: /stuff/thing/fixture/basin }
+  - { key: heat, needs: { heatK: 373 }, default: /stuff/thing/firebox/range }
+  - { key: surface, needs: { surface: true }, default: /stuff/thing/fixture/fitting/counter }
+  - { key: water, needs: { bulkSource: water }, default: /stuff/thing/fixture/water-fixture/basin }
   - { key: cold, needs: { coldStorage: true } }

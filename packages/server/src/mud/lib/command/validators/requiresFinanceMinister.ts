@@ -9,8 +9,8 @@
  * the two levers the requirements keep apart so one can be handed off
  * without the other (independence in code — the Minister of Finance
  * cannot reach `reserve set`, the Governor cannot `appropriate`). At
- * bootstrap the founder holds both by default, so nothing is stricter
- * than before until a seat moves.
+ * bootstrap both seats are vacant and their duties are the Prime
+ * Minister's, so nothing is stricter than before until a seat is filled.
  *
  * The async preload returns `CompactApi.holdsOffice(giver,
  * 'minister-of-finance')`; the dispatcher threads it back to the sync body

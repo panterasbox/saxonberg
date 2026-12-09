@@ -36,26 +36,26 @@ function bind(view: string, line: string): Record<string, unknown> | { error: st
 
 describe('harvest', () => {
   it('--with and --at land on their fields', () => {
-    expect(bind('inventory/harvest.yaml', 'harvest wheat --at "the gate end" --with sickle')).toMatchObject({
+    expect(bind('inventory/planting/harvest.yaml', 'harvest wheat --at "the gate end" --with sickle')).toMatchObject({
       target: 'wheat',
       part: 'the gate end',
       tool: 'sickle',
     });
   });
   it('the tool still has its default', () => {
-    expect(bind('inventory/harvest.yaml', 'harvest wheat')).toMatchObject({
+    expect(bind('inventory/planting/harvest.yaml', 'harvest wheat')).toMatchObject({
       tool: '~reachable:[capability.reaping],~reachable:[capability.cutting]',
     });
   });
   it('⛔ the old form binds nothing', () => {
-    expect(bind('inventory/harvest.yaml', 'harvest wheat with sickle')).toHaveProperty('error');
+    expect(bind('inventory/planting/harvest.yaml', 'harvest wheat with sickle')).toHaveProperty('error');
   });
 });
 
 describe('plant', () => {
   it('in <pot> stays a preposition; --at and --with are options', () => {
-    expect(bind('inventory/plant.yaml', 'plant seed in pot')).toMatchObject({ seed: 'seed', pot: 'pot' });
-    expect(bind('inventory/plant.yaml', 'plant wheat --at "the gate end" --with drill')).toMatchObject({
+    expect(bind('inventory/planting/plant.yaml', 'plant seed in pot')).toMatchObject({ seed: 'seed', pot: 'pot' });
+    expect(bind('inventory/planting/plant.yaml', 'plant wheat --at "the gate end" --with drill')).toMatchObject({
       part: 'the gate end',
       drill: 'drill',
     });

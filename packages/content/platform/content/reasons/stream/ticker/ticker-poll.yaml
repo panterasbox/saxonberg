@@ -1,0 +1,7 @@
+# The crawl's poll line (broadcast D6): an ordinary open poll. The
+# requirements' words (closed at planning).
+facts:
+  poll: number
+  question: text
+says: "Poll {{ poll }} is open: «{{ question }}» — vote inside the game."
+topic: system

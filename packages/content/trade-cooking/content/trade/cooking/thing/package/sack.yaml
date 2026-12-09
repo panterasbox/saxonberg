@@ -1,0 +1,20 @@
+# The sack — the EMPTY vessel; the standard a dry pantry good is built
+# against (see the sugar/salt/coffee rows).
+#
+# ⚠ `closure: liquidTight` is a LIE the engine currently requires, and it
+# is recorded rather than hidden. Hessian is an OPEN weave — it keeps
+# nothing in but the goods themselves. But `BulkableLogic.requiredClosureFor`
+# returns `liquidTight` for every material in v1 (only the liquid phase
+# exists; the granular case is the commented extension point), so an
+# honestly-`open` sack could not be filled or drawn from at all. When the
+# granular phase lands, every sack row here becomes `closure: open` and
+# nothing else changes.
+# (`liquidTight` is the engine default, so the row no longer states it.)
+extends: /stuff/thing/kind/sack
+data:
+  shortDescription: "sack"
+  keywords: [sack, bag, empty]
+  longDescription: "A hessian sack, wide-mouthed, the neck tie hanging loose."
+  _materialPath: /stuff/idea/material/textile/jute
+  interiorCapacity: 20
+  open: true

@@ -10,7 +10,7 @@
 # metal a particular one is made of, so it does not say — the shape is
 # the row's and the metal is the instance's, and `analyze weapon` is
 # where you find out.
-extends: /stuff/thing/blade-weapon
+extends: /stuff/thing/kind/blade-weapon
 data:
   shortDescription: arming sword
   keywords: [sword, arming]
@@ -34,10 +34,10 @@ data:
   # a new grip, a new pommel and the old blade.
   bill:
     parts:
-      - { part: blade, template: /trade/smithing/thing/sword-blade, count: 1, role: structural, material: /stuff/idea/material/alloy/steel, form: bladed }
-      - { part: guard, template: /trade/smithing/thing/crossguard, count: 1, role: structural, material: /stuff/idea/material/alloy/steel }
-      - { part: grip, template: /trade/carpentry/thing/handle, count: 1, role: structural, material: /stuff/idea/material/wood/ash }
-      - { part: pommel, template: /trade/smithing/thing/pommel, count: 1, role: fastener, material: /stuff/idea/material/element/iron }
+      - { part: blade, template: /trade/smithing/thing/part/sword-blade, count: 1, role: structural, material: /stuff/idea/material/alloy/steel, form: bladed }
+      - { part: guard, template: /trade/smithing/thing/part/crossguard, count: 1, role: structural, material: /stuff/idea/material/alloy/steel }
+      - { part: grip, template: /trade/carpentry/thing/timber/handle, count: 1, role: structural, material: /stuff/idea/material/wood/ash }
+      - { part: pommel, template: /trade/smithing/thing/part/pommel, count: 1, role: fastener, material: /stuff/idea/material/element/iron }
     joints:
       - { key: hilting, method: /platform/joints/peened, members: [blade, guard, grip], fastener: pommel }
   # ⭐ Size and carrying (W6 arms audit): its shape is a ROD and its box

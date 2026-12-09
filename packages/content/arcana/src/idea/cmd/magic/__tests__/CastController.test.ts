@@ -21,7 +21,7 @@ import { WorldClockApi } from "@saxonberg/server/mud/api/worldclock";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { ContainmentApi } from "@saxonberg/server/mud/api/containment";
 import { EventApi } from "@saxonberg/server/mud/api/event";
-import EventRegistry from "@saxonberg/server/mud/platform/idea/EventRegistry";
+import EventRegistry from "@saxonberg/server/mud/platform/idea/registry/EventRegistry";
 import {
   CommandApi,
   type CommandContext,
@@ -34,7 +34,7 @@ import Species from "@saxonberg/server/mud/platform/idea/species/Species";
 import { Idea } from "@saxonberg/server/mud/lib/stuff/Idea";
 import { ContainerMixin } from "@saxonberg/server/mud/lib/spatial/Container";
 import { ContainableMixin } from "@saxonberg/server/mud/lib/spatial/Containable";
-import SpellCatalogue from "@saxonberg/server/mud/platform/idea/SpellCatalogue";
+import SpellCatalogue from "@saxonberg/server/mud/platform/idea/catalogue/SpellCatalogue";
 import Spell from "@saxonberg/server/mud/platform/idea/magic/Spell";
 import { LightSourceMixin } from "@saxonberg/server/mud/lib/perception/LightSource";
 import Good from "@saxonberg/server/mud/lib/stuff/Good";
@@ -92,7 +92,7 @@ async function installCatalogue(): Promise<void> {
     });
   const cat = makeStuff(() => new SpellCatalogue());
   await cat.onCreate();
-  stampTemplatePathForTest(cat, "/platform/idea/SpellCatalogue");
+  stampTemplatePathForTest(cat, "/platform/idea/catalogue/SpellCatalogue");
   spy.mockRestore();
 }
 
@@ -145,7 +145,7 @@ describe("CastController + CastActivity", () => {
     StuffApi.clearAll();
     const reg = await StuffApi.create(() => {
       const r = new EventRegistry();
-      Stuff._stampTemplatePath(r, "/platform/idea/EventRegistry");
+      Stuff._stampTemplatePath(r, "/platform/idea/registry/EventRegistry");
       return r;
     });
     StuffApi.unregister(reg);

@@ -25,7 +25,7 @@ import { installV1QuantityMarshallers } from '../../../../lib/persistence/__test
 import { installShapes } from '../../../../lib/spatial/__tests__/size-fixture';
 import { makeBody, tool, hold, wornBag, pack, wornGarment } from '../../../../lib/slot/__tests__/carrying-fixture';
 import { makeStuff, stampTemplatePathForTest } from '../../../../lib/security/__tests__/test-setup';
-import EventRegistry from '../../EventRegistry';
+import EventRegistry from '../../registry/EventRegistry';
 import Location from '../../../../lib/place/Location';
 import PutController from '../../cmd/inventory/PutController';
 import GetController from '../../cmd/inventory/GetController';
@@ -55,7 +55,7 @@ describe('CombatLogic — a hand act in a fight is a guarded beat (D-W10-5)', ()
     SchedulerApi._clearAllForTesting();
     const reg = await StuffApi.create(() => {
       const r = new EventRegistry();
-      stampTemplatePathForTest(r, '/platform/idea/EventRegistry');
+      stampTemplatePathForTest(r, '/platform/idea/registry/EventRegistry');
       return r;
     });
     StuffApi.unregister(reg);

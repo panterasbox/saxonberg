@@ -9,7 +9,7 @@ data:
   longDescription: >
     A squat electric air compressor bolted to the wall, a coiled fill hose
     hanging from its manifold. A sticker reads FILL CYLINDERS HERE.
-  interiorMaterial: /stuff/idea/material/bulk/air
+  interiorMaterial: /stuff/idea/material/gas/air
   interiorCapacity: 1000
   # ⭐⭐ `sealed`, and it has to be said now. Air has a boiling point
   # (79 K) since the fire build, so `requiredClosureFor` classes it as a

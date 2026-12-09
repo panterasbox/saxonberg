@@ -83,19 +83,19 @@ declareFile({
 
 const DAY = 86_400;
 
-const BENCH = '/world/terminus/hearts-delight/bench-field/place/upper-bench';
-const BYRE = '/world/terminus/hearts-delight/dairy/place/byre';
-const STORE = '/world/terminus/general-store/shop-floor';
-const SQUARE = '/world/terminus/market/square';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+const BENCH = '/world/terminus/country/hearts-delight/bench-field/place/upper-bench';
+const BYRE = '/world/terminus/country/hearts-delight/dairy/place/byre';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const SQUARE = '/world/terminus/city/market/square';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 /** Where a watering can lies to be picked up (the store sells none). */
 const CANS = [
-  '/world/terminus/goods-yards/rubber-works/place/ground/stove-house',
-  '/world/terminus/hinkley-hills/house/yard',
+  '/world/terminus/city/goods-yards/rubber-works/place/ground/stove-house',
+  '/world/terminus/hills/hinkley-hills/house/yard',
 ];
 const YARD = '/world/terminus/eternal/campus-farm/place/yard';
 const HOME_FIELD = '/world/terminus/eternal/campus-field/place/home-field';
-const CANE_PIECE = '/world/terminus/waponi-woo/place/cane-piece';
+const CANE_PIECE = '/world/terminus/country/waponi-woo/place/cane-piece';
 // ⭐ A minted bedroom interior. It was the dorm row stood up alone — an
 // orphan room with no unit, no door and no copy — which can no longer exist:
 // each let unit is a zone of its own and its row refuses a room

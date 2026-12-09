@@ -16,7 +16,7 @@ data:
   sleepNeed: 5
   sleepBout: 0.5
   cover: [straw]
-  smells: [{ aroma: /base-library/aromas/animal/goat, strength: 40 }]
+  smells: [{ aroma: /base-library/aromas/living/animal/goat, strength: 40 }]
   binomial: Capra hircus
   commonNames: ["goat"]
   # ⭐ What each form is called (organism-biology D8): a word under one sex

@@ -1175,11 +1175,13 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
             originInteractiveId,
             location: outer.location,
           });
-          // ⭐ A streamer on air: the overlay hears the VERB they typed —
-          // refused or not — and never its arguments (broadcast-ready D6).
-          // A forced command (the arrival `look`) is the runtime's, not
-          // the streamer's, so it does not count.
-          if (!opts.forced && MixinApi.isBroadcastHost(giver)) giver.noteVerb(parsed.verb);
+          // ⭐ The person's apps hear the VERB they typed — refused or
+          // not — and never its arguments, on the line's notice (the
+          // person names no app). A forced command (the arrival `look`)
+          // is the runtime's, not the person's, so it is not raised.
+          if (!opts.forced && MixinApi.isAetherHost(giver)) {
+            giver.notifyAppsActed(parsed.verb);
+          }
           claimingCtx = await this._runChain(parsed, outer);
         } else if (parseResult.bound) {
           // Parser already chose the command and built the model;

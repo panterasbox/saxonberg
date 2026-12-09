@@ -7,7 +7,7 @@
 # set: a cast sheet is a continuous, unwoven, loft-less layer that resists
 # like a hide and not at all like a weave or a plate. Its mending is the
 # mould's discipline (chemistry), never a cobbler's.
-extends: /stuff/thing/footwear
+extends: /stuff/thing/clothes/kind/footwear
 data:
   shortDescription: pair of rubber boots
   keywords: [boots, "rubber boots", wellingtons, pair, rubber]

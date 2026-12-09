@@ -33,9 +33,9 @@ declareFile({
 });
 
 /** ⭐ An ELECTRIC street (power-utility D22): University Avenue lights on the grid now. */
-const CROSSING = '/world/terminus/university-avenue/place/crossing';
+const CROSSING = '/world/terminus/city/university-avenue/place/crossing';
 /** ⭐ Lamps standing, NOBODY PAYING — Mayfield Row is outside the city. */
-const MAYFIELD = '/world/terminus/mayfield-row/street';
+const MAYFIELD = '/world/terminus/city/mayfield-row/street';
 
 const open: Session[] = [];
 

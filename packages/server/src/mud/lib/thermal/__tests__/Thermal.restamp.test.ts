@@ -16,7 +16,7 @@ import Material from "../../material/Material";
 import { ThermalMixin } from "../Thermal";
 import { Quantity } from "../../quantity";
 import { WorldClockApi } from "../../../api/worldclock";
-import "../../../platform/idea/WorldClockRegistry";
+import "../../../platform/idea/registry/WorldClockRegistry";
 import { ContainmentApi } from "../../../api/containment";
 import {
   makeStuff,

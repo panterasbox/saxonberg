@@ -1258,3 +1258,11 @@ No tissue row carries a dielectric yet — that is the mana economy's seam.
   constants became authored row fields; `findByElement` was retired. In
   its review (W10) `all()` / `findByTag()` became async and load the
   roster themselves; the roster is deliberately not a boot `needs`.
+
+## One sex table (row-folders, 2026-12)
+
+`lib/species/SexDetermination.ts` holds the sex-determination systems and `SexDetermination.sexesOf(system)`.
+`Organism.getValidSexSet`, enrollment (`EmbodyController`'s options and its validate) and `Login` all read it, so
+a people's sexes are the same at enrollment and in the body. The two former tables (`validSexSet`,
+`VALID_SEX_BY_SYSTEM`) are deleted. A new test holds every shipped species' system to the table (it found two
+medicine plants naming an unknown `hermaphroditic`).

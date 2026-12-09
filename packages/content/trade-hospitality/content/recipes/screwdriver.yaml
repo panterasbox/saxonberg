@@ -8,6 +8,6 @@ inputSlots:
 - { slot: juice, category: orange-juice, minGrade: fair, measureL: 0.15 }
 toolCapabilities: []
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/highball
+outputTemplate: /trade/hospitality/thing/serving-vessel/highball
 outputAppearance: a screwdriver, orange and tall
 ice: cubes

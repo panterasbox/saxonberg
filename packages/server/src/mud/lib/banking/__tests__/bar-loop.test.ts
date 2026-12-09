@@ -37,7 +37,7 @@ class TestAvatar extends ContainerMixin(ContainableMixin(Idea)) {
   static _mixinName = "TestAvatar";
 }
 
-const BANK = "/world/terminus/counting-houses/bank-counter";
+const BANK = "/world/terminus/city/counting-houses/bank-counter";
 const BAR = "/world/lounge/place/bar";
 const PATRON = "/platform/agent/Avatar/patron";
 

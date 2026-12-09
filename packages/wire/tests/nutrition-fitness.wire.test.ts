@@ -69,7 +69,7 @@ const BARBELL = '/trade/smithing/thing/barbell';
 /** The id of the bar this drive was handed. */
 let bar = '';
 const COAT = '/stuff/thing/armor/padded-gambeson';
-const ORANGE = '/trade/farming/thing/orange';
+const ORANGE = '/trade/farming/thing/provision/orange';
 /** The seat the dials ask for (`config`). */
 const PM = 'prime-minister';
 
@@ -175,15 +175,11 @@ afterAll(async () => {
   H?.close();
   L?.close();
   pm?.close();
-  // ⭐ The seat MOVED to the fresh session; hand it back to the founder
-  // default, so no later drive finds it moved (the dials themselves are
-  // restored by step 14).
-  const founder = await Session.open('founder', { startLocation: LANE });
-  try {
-    await founder.cmd(`office vacate ${PM}`);
-  } finally {
-    founder.close();
-  }
+  // ⭐ The seat MOVED to the fresh session; hand it back to its holder by
+  // rule (`vacate:`, archive D36 — no verb vacates an elected seat), so no
+  // later drive finds it moved (the dials themselves are restored by step 14).
+  const founder = await Session.open('founder', { startLocation: LANE, vacate: [PM] });
+  founder.close();
 });
 
 /* ───────────────── Part 1 — the mirror on a fresh body ───────────────── */

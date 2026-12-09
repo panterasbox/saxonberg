@@ -2,7 +2,7 @@
  * The `organization`-kind title holder (content-packs wave 3, D2): a
  * parcel held by an OrganizationMixin host admits everyone holding a
  * non-exited position there AND its appointing authority (the head —
- * an office, founder default included). A non-member, an exited position,
+ * an office, the vacancy rule included). A non-member, an exited position,
  * an empty seat and a non-resident organization all fail CLOSED.
  * `canMutateZone` treats staff-or-head as the `'owner'` role.
  */
@@ -10,8 +10,8 @@
 import "../../../test-bootstrap";
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import AccessRegistry from "../idea/AccessRegistry";
-import GroupRegistry from "../idea/GroupRegistry";
+import AccessRegistry from "../idea/registry/AccessRegistry";
+import GroupRegistry from "../idea/registry/GroupRegistry";
 import FolderZone from "../idea/zone/FolderZone";
 import Avatar from "../agent/PrimaryAvatar";
 import { Idea } from "../../lib/stuff/Idea";
@@ -52,9 +52,9 @@ function installInMemoryStore(): void {
 }
 
 async function bootRegistry(): Promise<AccessRegistry> {
-  const groups = makeStuffAtPath(() => new GroupRegistry(), "/platform/idea/GroupRegistry");
+  const groups = makeStuffAtPath(() => new GroupRegistry(), "/platform/idea/registry/GroupRegistry");
   await groups.onCreate();
-  const reg = makeStuffAtPath(() => new AccessRegistry(), "/platform/idea/AccessRegistry");
+  const reg = makeStuffAtPath(() => new AccessRegistry(), "/platform/idea/registry/AccessRegistry");
   await reg.onCreate();
   return reg;
 }

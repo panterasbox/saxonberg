@@ -13,7 +13,7 @@ import { Grade } from '@saxonberg/server/mud/lib/craft/Grade';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
-import '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { readFileSync } from 'fs';

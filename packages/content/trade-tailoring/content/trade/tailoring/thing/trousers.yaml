@@ -3,7 +3,7 @@
 # ⚠ It authors NO `clo`. Insulation derives from the material's
 # conductivity, the form's loft and the mass over the area covered — an
 # authored number would silently override the whole thermal model.
-extends: /stuff/thing/legwear
+extends: /stuff/thing/clothes/kind/legwear
 data:
   shortDescription: pair of linen trousers
   keywords: [trousers, "linen trousers", breeches, linen, pair]

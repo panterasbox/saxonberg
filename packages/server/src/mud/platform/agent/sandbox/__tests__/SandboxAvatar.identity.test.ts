@@ -36,7 +36,7 @@ import { Stuff } from '../../../../lib/stuff/Stuff';
 import Avatar from '../../PrimaryAvatar';
 import SandboxAvatar from '../SandboxAvatar';
 import Interactive from '../../../idea/Interactive';
-import EventRegistry from '../../../idea/EventRegistry';
+import EventRegistry from '../../../idea/registry/EventRegistry';
 import { Document } from '../../../../lib/persistence/Document';
 import { ShadowApi } from '../../../../api/shadow';
 import { EventApi } from '../../../../api/event';
@@ -101,7 +101,7 @@ beforeEach(async () => {
   ExecutionContextApi._clearForTesting();
   await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
 });

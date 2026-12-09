@@ -11,8 +11,8 @@ import { openWorldAs, runCommand, tipText } from './helpers';
  * hover, dwell, lock, nest, the keyboard, and a phone's long press.
  */
 
-const BANK = '/world/terminus/wharfside/bank';
-const SQUARE = '/world/terminus/market/square';
+const BANK = '/world/terminus/city/wharfside/bank';
+const SQUARE = '/world/terminus/city/market/square';
 
 /** Bring a target to the middle of its scroller — never under a sticky bar. */
 async function center(target: Locator): Promise<void> {

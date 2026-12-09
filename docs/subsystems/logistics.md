@@ -32,7 +32,7 @@ bit is set as well.
 # /stuff/idea/Lane/spine
 key: spine
 mode: wheeled
-seeds: [/world/terminus/wharfside/bank]
+seeds: [/world/terminus/city/wharfside/bank]
 operator: null            # the public highway
 ```
 

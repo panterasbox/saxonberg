@@ -62,6 +62,7 @@ export const FILING_TRANSPORTS = [
   'map',
   'stream-token',
   'program',
+  'stream-record',
   'berth',
   'edition',
   'calendar',
@@ -157,7 +158,7 @@ export class DocumentKind {
     title: 'Document kind',
     traits: {
       shipped: { dir: 'kinds' },
-      catalogued: { by: '/platform/idea/DocumentKindCatalogue', load: 'boot' },
+      catalogued: { by: '/platform/idea/catalogue/DocumentKindCatalogue', load: 'boot' },
       keyworded: { unique: true },
       titled: { field: 'title' },
     },

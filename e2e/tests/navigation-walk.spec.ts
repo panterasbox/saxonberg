@@ -19,12 +19,12 @@ import { openWorldAs, reenterWorld, runCommand, tipText } from './helpers';
  */
 
 const TREELINE = '/world/newbie-wilds/crossroads/treeline';
-const BANK = '/world/terminus/wharfside/bank';
+const BANK = '/world/terminus/city/wharfside/bank';
 const YARD = '/world/newbie-wilds/steading/yard';
-const SEEP = '/world/terminus/rejection/place/seep-hollow';
-const GALLERY = '/world/terminus/rejection/hush/gallery';
-const DECK = '/world/terminus/hesper/deck';
-const TORCH = '/world/terminus/general-store/thing/torch';
+const SEEP = '/world/terminus/hills/rejection/place/seep-hollow';
+const GALLERY = '/world/terminus/hills/rejection/hush/gallery';
+const DECK = '/world/terminus/ships/hesper/deck';
+const TORCH = '/world/terminus/city/general-store/thing/torch';
 
 const card = (page: Page): Locator => page.getByTestId('nav-card');
 const places = (page: Page): Locator => page.getByTestId('nav-map').getByTestId('nav-place');

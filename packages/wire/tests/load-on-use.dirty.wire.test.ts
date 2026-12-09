@@ -74,19 +74,19 @@ declareFile({
 });
 
 const LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
-const SQUARE = '/world/terminus/market/square';
-const SAWMILL = '/world/terminus/hearts-delight/place/sawmill';
-const WARD = '/world/terminus/infirmary/ward';
-const DISTILLERY = '/world/terminus/goods-yards/veshko/place/distillery';
-const BATHS = '/world/terminus/market/bathhouse/place/baths';
-const TAILOR = '/world/terminus/mayfield-row/tailor/place/shop';
-const DYEHOUSE = '/world/terminus/wharfside/dyehouse/place/floor';
+const SQUARE = '/world/terminus/city/market/square';
+const SAWMILL = '/world/terminus/country/hearts-delight/place/sawmill';
+const WARD = '/world/terminus/city/infirmary/ward';
+const DISTILLERY = '/world/terminus/city/goods-yards/veshko/place/distillery';
+const BATHS = '/world/terminus/city/market/bathhouse/place/baths';
+const TAILOR = '/world/terminus/city/mayfield-row/tailor/place/shop';
+const DYEHOUSE = '/world/terminus/city/wharfside/dyehouse/place/floor';
 
 const T = {
   bowl: '/stuff/thing/items/bowl',
   brine: '/stuff/idea/material/bulk/salt-water',
-  jug: '/trade/ceramics/thing/jug',
-  whiskey: '/trade/distilling/thing/whiskey',
+  jug: '/trade/ceramics/thing/clay-vessel/jug',
+  whiskey: '/trade/distilling/thing/spirit-bottle/whiskey',
   washBucket: '/trade/distilling/thing/wash-bucket',
   wash: '/trade/distilling/idea/material/wash',
   vat: '/trade/distilling/thing/vat',

@@ -32,7 +32,7 @@ import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup'
 import type { AirSegment } from '../../../api/biome';
 import { BiomeApi } from '../../../api/biome';
 import { Evaporation } from '../../material/Evaporation';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { rememberProfile } from './profiles';
 
 const HOUR = 3600;

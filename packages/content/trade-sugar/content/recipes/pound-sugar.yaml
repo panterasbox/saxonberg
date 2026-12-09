@@ -11,7 +11,7 @@ inputSlots:
 toolCapabilities:
 - millstone
 outputApplication: bulk
-outputTemplate: /trade/cooking/thing/sugar-sack
+outputTemplate: /trade/cooking/thing/package/sugar-sack
 outputMaterial: /trade/cooking/idea/material/sugar
 outputPortionL: 1.25
 outputAppearance: fine loose sugar, its colour the piece's

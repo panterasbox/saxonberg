@@ -78,18 +78,18 @@ function loadSeeds(dir: string, rootLen: number, root = "/world/terminus"): Doc[
 }
 
 const TERMINALS = [
-  "/world/terminus/terminal/thing/arrival-terminal",
-  "/world/terminus/terminal/thing/departure-terminal-a",
-  "/world/terminus/terminal/thing/departure-terminal-b",
-  "/world/terminus/terminal/thing/departure-terminal-c",
+  "/world/terminus/city/terminal/thing/arrival-terminal",
+  "/world/terminus/city/terminal/thing/departure-terminal-a",
+  "/world/terminus/city/terminal/thing/departure-terminal-b",
+  "/world/terminus/city/terminal/thing/departure-terminal-c",
 ];
 const ROOMS = [
-  "/world/terminus/terminal/place/hall",
-  "/world/terminus/terminal/place/arrival-gate",
-  "/world/terminus/terminal/place/departure-gate-a",
-  "/world/terminus/terminal/place/departure-gate-b",
-  "/world/terminus/terminal/place/departure-gate-c",
-  "/world/terminus/terminal/place/office",
+  "/world/terminus/city/terminal/place/hall",
+  "/world/terminus/city/terminal/place/arrival-gate",
+  "/world/terminus/city/terminal/place/departure-gate-a",
+  "/world/terminus/city/terminal/place/departure-gate-b",
+  "/world/terminus/city/terminal/place/departure-gate-c",
+  "/world/terminus/city/terminal/place/office",
 ];
 
 /**
@@ -122,8 +122,8 @@ const STUBS: Doc[] = [
   // The terminal office lists the clerk under props (a bare-`Thing` stub keeps the
   // cascade light); the registry office's registrar rides `cast:`, which
   // the loader strips.
-  { path: "/world/terminus/terminal/agent/clerk", class: "/platform/thing/Thing", data: { shortDescription: "the clerk" } },
-  { path: "/world/terminus/university-avenue/place/crossing", class: "/platform/place/Void", data: { shortDescription: "University Avenue" } },
+  { path: "/world/terminus/city/terminal/agent/clerk", class: "/platform/thing/Thing", data: { shortDescription: "the clerk" } },
+  { path: "/world/terminus/city/university-avenue/place/crossing", class: "/platform/place/Void", data: { shortDescription: "University Avenue" } },
 ];
 
 /**
@@ -189,7 +189,7 @@ describe("Terminus content standup (real seeds)", () => {
   it("wires the cross-branch exit from the arrival gate to the EU crossing", async () => {
     await boot();
     const arrivalGate = StuffApi.findByTemplatePath(
-      "/world/terminus/terminal/place/arrival-gate",
+      "/world/terminus/city/terminal/place/arrival-gate",
     )!;
     expect(MixinApi.isExitable(arrivalGate)).toBe(true);
     const exits = (
@@ -198,22 +198,22 @@ describe("Terminus content standup (real seeds)", () => {
       }
     ).getExits();
     const dests = [...exits.values()].map((e) => e.getDestinationTemplatePath());
-    expect(dests).toContain("/world/terminus/university-avenue/place/crossing");
-    expect(dests).toContain("/world/terminus/terminal/place/hall");
+    expect(dests).toContain("/world/terminus/city/university-avenue/place/crossing");
+    expect(dests).toContain("/world/terminus/city/terminal/place/hall");
   });
 
   it("declares every intra-zone connection explicitly on both sides", async () => {
     await boot();
-    const HALL = "/world/terminus/terminal/place/hall";
+    const HALL = "/world/terminus/city/terminal/place/hall";
     // Each neighbour's OWN template declares its explicit exit back to the hall
     // (getExits() is the explicit map — grid-derived exits aren't in it). The
     // template is self-describing: read the room, know what it connects to.
     const backExit: Record<string, string> = {
-      "/world/terminus/terminal/place/arrival-gate": "south",
-      "/world/terminus/terminal/place/departure-gate-a": "west",
-      "/world/terminus/terminal/place/departure-gate-b": "east",
-      "/world/terminus/terminal/place/departure-gate-c": "north",
-      "/world/terminus/terminal/place/office": "down",
+      "/world/terminus/city/terminal/place/arrival-gate": "south",
+      "/world/terminus/city/terminal/place/departure-gate-a": "west",
+      "/world/terminus/city/terminal/place/departure-gate-b": "east",
+      "/world/terminus/city/terminal/place/departure-gate-c": "north",
+      "/world/terminus/city/terminal/place/office": "down",
     };
     for (const [room, dir] of Object.entries(backExit)) {
       const exits = explicitExits(StuffApi.findByTemplatePath(room)!);

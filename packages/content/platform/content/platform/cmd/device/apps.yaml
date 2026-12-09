@@ -19,7 +19,7 @@ help: |
   at its term's end from that account; if it can't, the app stays on your
   line but refuses until you `apps install` it again.
 
-  `apps install broadcast` gets you `program` and `rodney`; `apps
+  `apps install rodney` gets you `program` and `rodney`; `apps
   uninstall calendar` takes one off, and `apps install calendar` puts it
   back. Messages and the Wallet are on every line and can't be uninstalled.
 
@@ -28,8 +28,8 @@ help: |
 examples:
   - cmd: apps
     note: List the apps on your line and what the store has
-  - cmd: apps install broadcast
-    note: Install Broadcast
+  - cmd: apps install rodney
+    note: Install Rodney
 validators:
   - /lib/command/validators/requiresAnimate
 # Bare `apps` lists.

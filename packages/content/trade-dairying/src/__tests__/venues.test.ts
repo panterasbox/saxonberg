@@ -13,8 +13,8 @@ import YAML from 'yaml';
 import { HeadSeed } from '@saxonberg/content-trade-ranching/src/lib/HeadSeed';
 import { CONTENT, rowFile, readRow } from './rows';
 
-const DELIGHT = '/world/terminus/hearts-delight';
-const REJECTION = '/world/terminus/rejection';
+const DELIGHT = '/world/terminus/country/hearts-delight';
+const REJECTION = '/world/terminus/hills/rejection';
 
 /** Every YAML file under a directory, recursively. */
 function yamls(dir: string): string[] {
@@ -43,9 +43,9 @@ function headsOf(herdId: string, femaleFraction: number, sex: string, n: number)
 
 describe('the venues are rows', () => {
   const venueFiles = [
-    ...yamls(join(CONTENT, 'hearts-delight', 'content', 'world', 'terminus', 'hearts-delight', 'dairy')),
-    ...yamls(join(CONTENT, 'hearts-delight', 'content', 'world', 'terminus', 'hearts-delight', 'creamery')),
-    join(CONTENT, 'rejection', 'content', 'world', 'terminus', 'rejection', 'kestrel-road', 'goat-pen.yaml'),
+    ...yamls(join(CONTENT, 'hearts-delight', 'content', 'world', 'terminus', 'country', 'hearts-delight', 'dairy')),
+    ...yamls(join(CONTENT, 'hearts-delight', 'content', 'world', 'terminus', 'country', 'hearts-delight', 'creamery')),
+    join(CONTENT, 'rejection', 'content', 'world', 'terminus', 'hills', 'rejection', 'kestrel-road', 'goat-pen.yaml'),
   ];
 
   it('every template a dairy venue props resolves to a row on disk', () => {

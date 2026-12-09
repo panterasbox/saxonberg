@@ -94,7 +94,7 @@ precedent.
 
 The advancement-precedent three singletons:
 
-- **`CorpoCatalogue`** (`obj/CorpoCatalogue.ts`, `/platform/idea/CorpoCatalogue`) — the
+- **`CorpoCatalogue`** (`obj/CorpoCatalogue.ts`, `/platform/idea/catalogue/CorpoCatalogue`) — the
   read-only **data-cache** singleton (`Idea`), a **lazy dictionary**. Its
   `onCreate` scans the `Corpo` and `Brand` leaf templates from the
   `domain` collection into two descriptor maps keyed by `key`, then builds a
@@ -181,7 +181,7 @@ is now a real bottle in a trade or corpo pack.
   (independent — empty `owner`).
 - The branded bottles are real floor product, and they live in the
   **trade** pack: Volk and the unbranded Veshko liquid under
-  `/world/terminus/goods-yards/veshko/thing/` (resolves to Veshko), Old Hollis /
+  `/world/terminus/city/goods-yards/veshko/thing/` (resolves to Veshko), Old Hollis /
   Hollis Cane under `/trade/distilling/thing/`, and Crowsfoot under
   `/trade/distilling/thing/` (resolves to a null corpo) — end-to-end mark
   resolution + the derived perception line on a working `Package`. The
@@ -247,7 +247,7 @@ growing.
 
 ### What it fixes
 
-The Goodkin branch (`/world/terminus/counting-houses/business`) shipped
+The Goodkin branch (`/world/terminus/city/counting-houses/business`) shipped
 **unauthored** because neither `committee` nor `entity` could name its
 appointer: the city holds title over the district the counter stands in,
 and `entity` matches the principal's own templatePath, which a mark can

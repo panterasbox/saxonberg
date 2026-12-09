@@ -6,7 +6,7 @@
  * `Discipline` shape): a pure-data leaf template authored under
  * `/stuff/idea/corpo/Corpo/<key>`, read by the catalogue directly from
  * `template.data` (never cloned as live Stuff). The catalogue
- * (`/platform/idea/CorpoCatalogue`) scans these templates at boot to build its
+ * (`/platform/idea/catalogue/CorpoCatalogue`) scans these templates at boot to build its
  * descriptor cache.
  *
  * **`key`, not templatePath, is the durable join.** Brand `owner` edges,

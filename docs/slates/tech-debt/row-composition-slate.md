@@ -8,7 +8,9 @@
 > student row; `abstract: true` and invariants 17–18; `{ remove, why }`
 > in every by-entry list; `behaviors` merges by entry. The **place pass** ✅
 > **BUILT** (place-rows, 2026-12-01): construction kinds, premises rows, the
-> sky's color, place arm P armed at 433 (§ *What the place-rows build left*). What stays here: the
+> sky's color, place arm P armed at 433 (§ *What the place-rows build left*). The **folder pass** ✅ **BUILT**
+> (row-folders, 2026-12-06): every row and document in its family's folder, `lint:folders` at a 25-file cap
+> (§ *What the folder pass left*). What stays here: the
 > composition primitive (still gated on volume), field-level removal, deep
 > `by-key`.
 > `extends:` shipped 2026-09-25 (legibility slate Parts A+B) and is in
@@ -417,6 +419,65 @@ For idea-rows (!785; requirements and plan retired at its sweep — `git log --a
 | a catalogue reading raw rows | `DisciplineCatalogue` (fixed by !782), `SpellCatalogue`, `CorpoCatalogue`, `GovernmentCatalogue` | generalize the lesson: a catalogue applies class defaults itself, and the gate never cuts a line a raw reader needs |
 | a gate judges a row by inherited data, never an abstract kind | `effectiveDoc` in `scripts/pack-roots.ts` (five gates, issue #213) | reuse |
 | a material's family figures | `lint:material-kinds` (the class tree; renamed `lint:material-classes`) | generalize the word; figures go on kind rows |
+
+## The folder pass (2026-12-06) — rows and documents in family folders
+
+Content packs merge into one path tree, so a pack shows only its own share of a folder and nobody sees the merged one
+fill. At the census, 42 merged folders held 25 or more files. Measured at runtime (a document lives under its pack's root),
+the outliers are `/platform/reasons` 255, `/platform/idea/cmd/social` 99 controllers, `/platform/settings` 72,
+`/stuff/thing` 59, `/platform/idea` 55 singletons, `/platform/kinds` 46, `/platform/topics` 38, and most
+`/trade/*/thing` folders at 30–40.
+
+**Owner's rulings, 2026-12-06:**
+- rows and documents both;
+- **family plus a cap**: a row sits in its family's folder, and a gate fails any folder over **25**, which then splits by
+  family further;
+- code-mirrored rows are included, so a controller's or singleton's `.ts` file moves with its row;
+- a document an author cites by a bare word keeps that word: folders organize, and the name stays unique across its kind;
+- the joined leftovers are #213 (one shared row reader), the washes' dose, one sex vocabulary, and another kind pass on
+  the ceiling tails.
+
+Paths are identities, so every citer is rewritten in the same build and stored data is reset at deploy (P22).
+
+## Reuse ledger for the plan (folder pass, 2026-12-06)
+
+| concept | already does it | this build |
+|---|---|---|
+| a row's family | the kinds and classes the four passes made | reuse: the folder names the family the row extends |
+| a folder may hold rows | the folder/leaf invariant (`TemplateLogic`; a row under a row only beneath a Zone) | reuse, unchanged |
+| a bare-word document key | `ReasonCatalogue.pathOf`, `TopicCatalogue`, the recipe/emote/kind leaf lookups | generalize: resolve the word to its unique leaf anywhere under the kind's folder |
+| the folder size count | `lint:row-repeats` and the census-then-ratchet pattern | a new gate (or an arm of an existing one), ceiling 25 |
+| reading effective rows in scripts and tests | `effectiveRow` / `effectiveDoc` in `pack-roots.ts` (#213) | generalize into the one reader every gate and test uses |
+| moving a class with its row | D3 rename mechanics (thing-rows, idea-rows) | reuse |
+| clearing stale stored paths | the reset policy per collection | content reset at deploy, no code (P22) |
+
+## What the folder pass left (row-folders, 2026-12-06)
+
+- **Tests that select rows by raw class** — 38 at the end of the build (`TEST_CLASS_WALKERS_CEILING`), each with
+  its reason; a bug sweep converts them to `effectiveRows`.
+- **Ceilings W8 could not lower:** idea 1,735, place 429, agent 68 (the testbed committee houses share no class;
+  the hand `slotClaims` are not a family fact; nothing else passed D17's rule). Thing fell 924 → 847.
+- **Source directories over 25 files** (`platform/idea/catalogue/` 36 class files, `platform/idea/` itself) — not
+  gated; the cap is on rows and documents.
+- **Subject folders** — 841, a ratchet; several share a class's name (`fixture`, `vessel`, `magic`) and are
+  subject folders because most of their rows are not that class.
+- **The haulage rigs** mark a sledge and a travois `wheeled` — looks like a data defect, untouched.
+- **The 19 row-less catalogues, controller rows that state nothing, a reason's code as a value class** →
+  api-normalization-slate Part 8.
+- **The deploy reset (P22, D11/D12)** — on the live database at the deploy that lands this: drop `content`,
+  `pack_installs`, `location_graph`; delete the `documents` rows carrying a `sourcePack`; clear `holder_snapshots`;
+  drop the `hires` rows whose `organization` is a moved Terminus business (or the collection); list active
+  `moderation_events` sanctions on moved Terminus places for re-issue by hand (records stay); players' map claims
+  on old Terminus paths stay as inert evidence. D12 was the build's call under P22 and the owner's G2 ruling.
+- **Accepted at the /finalize audit (D14):** the aroma climb caches a null read as a grouping folder
+  (`lint:aromas`' static half makes that safe); arm F does not judge subject folders (ratcheted); the
+  `lint:template-scans` reader check is word-based; the role-folder list lives in both `SystemNamer` and
+  `check-folders.ts` (a drift fails closed).
+- **The subject-folder ratchet** stood at 841 after mind added `Condition/mind`.
+- **Arm F's rule (D13):** a folder named for a family is that family's only when at least half its rows are; only
+  a row's nearest family sends it to a folder; a zone heading its own folder is not judged as a member.
+- **The move maps** (`docs/plans/row-folders-maps/`, retired at the sweep) are in git history at the build's
+  merge, for anyone tracing an old path.
 
 ## What the idea-rows build left (2026-12-05)
 

@@ -25,9 +25,9 @@ import { ContainmentApi } from '../../../api/containment';
 import { WorldClockApi } from '../../../api/worldclock';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { EventApi } from '../../../api/event';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 
 class TestMould extends MouldMixin(
   DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good))))),
@@ -146,7 +146,7 @@ describe('cure and the absorbed drain (ceramics S17, D24)', () => {
     // A host-bound clock wake (the set's, D8) listens for its host's
     // destruct, which needs the event registry.
     const events = await StuffApi.create(() => new EventRegistry());
-    stampTemplatePathForTest(events, '/platform/idea/EventRegistry');
+    stampTemplatePathForTest(events, '/platform/idea/registry/EventRegistry');
     EventApi._setRegistryForTesting(events);
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();

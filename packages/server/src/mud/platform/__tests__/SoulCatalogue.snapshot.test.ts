@@ -15,7 +15,7 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import SoulCatalogue from '../idea/SoulCatalogue';
+import SoulCatalogue from '../idea/catalogue/SoulCatalogue';
 import { Emote } from '../../lib/social/Emote';
 import { SoulApi } from '../../api/soul';
 import { StuffApi } from '../../api/stuff';
@@ -72,7 +72,7 @@ describe('SoulCatalogue.snapshot', () => {
     StuffApi.clearAll();
     cat = makeStuffAtPath(
       () => new SoulCatalogue(),
-      '/platform/idea/SoulCatalogue',
+      '/platform/idea/catalogue/SoulCatalogue',
     ) as SoulCatalogue;
   });
   afterAll(() => StuffApi.clearAll());

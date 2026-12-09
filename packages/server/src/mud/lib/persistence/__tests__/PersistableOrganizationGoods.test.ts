@@ -33,7 +33,7 @@ import { ContainerMixin } from "../../spatial/Container";
 import { ContainableMixin } from "../../spatial/Containable";
 import { makeStuffAtPath } from "../../security/__tests__/test-setup";
 import type { FieldMeta } from "../../mixin";
-import ChattelRegistry from "../../../platform/idea/ChattelRegistry";
+import ChattelRegistry from "../../../platform/idea/registry/ChattelRegistry";
 import { TemplatePaths } from "../../paths";
 import { Document } from "../Document";
 import { installV1QuantityMarshallers } from "./quantity-marshaller-test-helpers";

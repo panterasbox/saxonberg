@@ -7,7 +7,7 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import HelpCatalogue from "../idea/HelpCatalogue";
+import HelpCatalogue from "../idea/catalogue/HelpCatalogue";
 import { StuffApi } from "../../api/stuff";
 import { makeStuff } from "../../lib/security/__tests__/test-setup";
 import { CommandDefinition } from "../../lib/command/CommandDefinition";

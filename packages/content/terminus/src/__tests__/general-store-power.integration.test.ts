@@ -63,15 +63,15 @@ const CONTENT = (pack: string): string =>
   fileURLToPath(new URL(`../../../${pack}/content`, import.meta.url));
 const ENERGY_SRC = fileURLToPath(new URL('../../../energy/src', import.meta.url));
 
-const STORE = '/world/terminus/general-store';
+const STORE = '/world/terminus/city/general-store';
 const SHOP_FLOOR = `${STORE}/shop-floor`;
 const COLD_ROOM = `${STORE}/cold-room`;
 const SHOP_LIGHT = `${STORE}/thing/shop-light`;
 const CHARGER = `${STORE}/thing/charger`;
 
 const POWER = '/world/terminus/idea/grid/terminus-power';
-const YARD = '/world/terminus/goods-yards/yard';
-const INTERTIE = '/world/terminus/goods-yards/thing/intertie';
+const YARD = '/world/terminus/city/goods-yards/yard';
+const INTERTIE = '/world/terminus/city/goods-yards/thing/intertie';
 
 /** The pack that ships a template path, by its root. */
 function fileOf(path: string): string {

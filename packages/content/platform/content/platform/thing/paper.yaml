@@ -10,7 +10,7 @@
 abstract: true
 class: /platform/thing/Sheet
 data:
-  charMaterialPath: /stuff/idea/material/organic/ash
+  charMaterialPath: /stuff/idea/material/mineral/ash
   reserves:
     fuel:
       capacityValue: 100

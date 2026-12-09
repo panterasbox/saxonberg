@@ -1,0 +1,28 @@
+# Grain new-make — ⭐ what comes off a grain still, and it is NOT the
+# malt line's new-make.
+#
+# Thinner, cleaner, far less to it. A grain spirit is run to a longer,
+# more neutral heart than a malt one, which is exactly why it is the
+# cheap half of a blend: more of the charge is saleable and less of it is
+# character.
+#
+# ⚠ Tagged `grain-new-make`, NOT `new-make` — the whiskey-aging profile
+# keys on `new-make`, and the grain line has its own aging profile. Share
+# the tag and a cask of grain spirit would mature into malt whisky.
+extends: /trade/distilling/idea/material/kind/spirit
+data:
+  smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 800 }]
+  name: grain spirit
+  keywords: ["grain spirit", "grain new-make", grain, spirit]
+  appearance: "a thin, water-clear spirit with little smell to it"
+  density: 903
+  # One serving, kg (the unit of its label and its dose): one 60 ml measure at 903 kg/m³.
+  servingKg: 0.05418
+  thermalConductivity: 0.282
+  specificHeat: 3215
+  toxicity:
+    - { type: alcohol, amount: 30 }
+  tags:
+    ["liquid", "beverage", "drinkable", "alcoholic", "spirit", "grain-new-make"]
+  autoignitionTemperature: 636
+  heatOfCombustion: 27

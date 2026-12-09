@@ -25,8 +25,8 @@ import { openWorldAs, runCommand } from './helpers';
  * row's title). Light does not wake a sleeper — only a pace does.
  */
 
-const BARN = '/world/terminus/hearts-delight/place/barn';
-const TORCH = '/world/terminus/general-store/thing/torch';
+const BARN = '/world/terminus/country/hearts-delight/place/barn';
+const TORCH = '/world/terminus/city/general-store/thing/torch';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 
 async function transcript(page: Page): Promise<string> {

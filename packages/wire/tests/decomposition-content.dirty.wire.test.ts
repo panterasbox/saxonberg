@@ -52,20 +52,20 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const CLAIMS = '/world/terminus/rejection/place/claims-office';
-const DRIFT = '/world/terminus/rejection/ferrow/timbered-drift';
-const BASIN = '/world/terminus/wharfside/water/place/basin';
+const CLAIMS = '/world/terminus/hills/rejection/place/claims-office';
+const DRIFT = '/world/terminus/hills/rejection/ferrow/timbered-drift';
+const BASIN = '/world/terminus/city/wharfside/water/place/basin';
 const TURF = '/world/moor/turf-bank';
-const GANNET = '/world/terminus/gannet-rock/landing';
-const ANCHOR = '/world/terminus/wharfside/water/thing/lost-anchor';
+const GANNET = '/world/terminus/coast/gannet-rock/landing';
+const ANCHOR = '/world/terminus/city/wharfside/water/thing/lost-anchor';
 const KNIFE = '/trade/cordage/thing/rigging-knife';
-const HAFT = '/trade/carpentry/thing/pick-haft';
+const HAFT = '/trade/carpentry/thing/timber/pick-haft';
 const RING = '/stuff/thing/magic/ring-of-veil';
-const YARD = '/world/terminus/rejection/place/pithead-yard';
+const YARD = '/world/terminus/hills/rejection/place/pithead-yard';
 
 // ⚠ Not the moor: `/world/moor` is held by an organization, whose office
 // is seated instead — and nothing here needs title there (lights are HANDED).
-const FOUNDER_SEATS = ['/world/terminus', '/world/terminus/rejection'];
+const FOUNDER_SEATS = ['/world/terminus', '/world/terminus/hills/rejection'];
 
 /** The verb was understood — not the parser's "I don't understand". */
 function understood(said: string): boolean {
@@ -120,7 +120,7 @@ async function inBasin(code: string): Promise<string> {
     const r = await f.cmd(
       // ⚠ Not the basin's contents: the anchor goes to the bed the moment it
       // is laid (the basin row's own note). Every instance, by its path.
-      `eval --parcel /world/terminus return ((ANCHOR, LINE) => { const all = StuffApi.findAllByTemplatePath(ANCHOR); const anchor = all[0]; return anchor ? (${code}) : 'no anchor in the world'; })('${ANCHOR}', '/world/terminus/wharfside/water/thing/heaving-line')`,
+      `eval --parcel /world/terminus return ((ANCHOR, LINE) => { const all = StuffApi.findAllByTemplatePath(ANCHOR); const anchor = all[0]; return anchor ? (${code}) : 'no anchor in the world'; })('${ANCHOR}', '/world/terminus/city/wharfside/water/thing/heaving-line')`,
     );
     return valueOf((await r.said()).trim());
   } finally {
@@ -257,7 +257,7 @@ suite('decomposition — the world’s own decayed goods', () => {
     try {
       await take(b, '"pinch bar"');
       await take(b, '"wire brush"');
-      const kg = Number(await readRow(CLAIMS, '/world/terminus/rejection/thing/hire-pinch-bar', 't.getMass().rawValue()'));
+      const kg = Number(await readRow(CLAIMS, '/world/terminus/hills/rejection/thing/hire-pinch-bar', 't.getMass().rawValue()'));
       // With the wire brush held but not named, the soft-brush default binds nothing.
       const unnamed = await say(b, 'brush "pinch bar"');
       expect(unnamed).toMatch(/wire brush/i);
@@ -268,7 +268,7 @@ suite('decomposition — the world’s own decayed goods', () => {
         look = await examine(b, 'pinch bar');
       }
       expect(look, `scoured: ${look}`).toMatch(/pitted, the rust brushed out of it/);
-      const after = Number(await readRow(CLAIMS, '/world/terminus/rejection/thing/hire-pinch-bar', 't.getMass().rawValue()'));
+      const after = Number(await readRow(CLAIMS, '/world/terminus/hills/rejection/thing/hire-pinch-bar', 't.getMass().rawValue()'));
       expect(after).toBeCloseTo(kg, 9);
     } finally {
       b.close();

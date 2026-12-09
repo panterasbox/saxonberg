@@ -62,13 +62,13 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const SHOP = '/world/terminus/wharfside/colorman/place/shop';
-const YARD = '/world/terminus/wharfside/colorman/place/yard';
-const SHED = '/world/terminus/wharfside/colorman/place/shed';
-const TOWPATH = '/world/terminus/valley-road/towpath';
-const COTTAGE_ROOM = '/world/terminus/wharfside/cottage/place/room';
-const COTTAGE = '/world/terminus/wharfside/cottage';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const SHOP = '/world/terminus/city/wharfside/colorman/place/shop';
+const YARD = '/world/terminus/city/wharfside/colorman/place/yard';
+const SHED = '/world/terminus/city/wharfside/colorman/place/shed';
+const TOWPATH = '/world/terminus/country/valley-road/towpath';
+const COTTAGE_ROOM = '/world/terminus/city/wharfside/cottage/place/room';
+const COTTAGE = '/world/terminus/city/wharfside/cottage';
 const KIT = '/system/residence/thing/householders-kit';
 /** What `measure paint` reads a wall with — a rule or a gauging rod. */
 const ROD = '/trade/coopering/thing/gauging-rod';
@@ -312,7 +312,7 @@ suite('paint — the blocking drive', () => {
     // `parcels:` grant keeps a town parcel its group already lets a new
     // character hold, so the transfer is staged directly.)
     await founderEval(TOWPATH, '/world/terminus', 'cottage',
-      "ParcelApi.transfer('/world/terminus/wharfside/cottage', { kind: 'player', templatePath: '/platform/agent/Avatar/drive-buyer' })");
+      "ParcelApi.transfer('/world/terminus/city/wharfside/cottage', { kind: 'player', templatePath: '/platform/agent/Avatar/drive-buyer' })");
     const sold = await founderEval(TOWPATH, '/world/terminus', 'cottage', 'self.shouldPersist()');
     expect(sold, sold).toMatch(/true/);
   }, 300_000);

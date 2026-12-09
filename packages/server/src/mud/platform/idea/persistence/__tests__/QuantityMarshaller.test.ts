@@ -29,13 +29,13 @@ describe('QuantityMarshaller', () => {
 
     it('encodes "/" as "-per-"', () => {
       expect(QuantityMarshaller.pathFor('g/mol')).toBe(
-        '/platform/idea/persistence/QuantityMarshaller/g-per-mol'
+        '/platform/idea/persistence/QuantityMarshaller/compound/g-per-mol'
       );
     });
 
     it('encodes "³" as "3"', () => {
       expect(QuantityMarshaller.pathFor('kg/m³')).toBe(
-        '/platform/idea/persistence/QuantityMarshaller/kg-per-m3'
+        '/platform/idea/persistence/QuantityMarshaller/compound/kg-per-m3'
       );
     });
   });

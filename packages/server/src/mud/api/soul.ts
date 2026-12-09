@@ -4,7 +4,7 @@
  * Stable caller-facing surface for verbs and controllers: `resolve` on
  * the dispatch hot path, `mint` / `edit` / `delete` / `all` for the
  * `soul <subcommand>` authoring suite. The state lives on the
- * `/platform/idea/SoulCatalogue` Stuff; the orchestration (catalogue resolution +
+ * `/platform/idea/catalogue/SoulCatalogue` Stuff; the orchestration (catalogue resolution +
  * forwarding) lives in the hot-reloadable {@link SoulLogic} singleton at
  * `/platform/idea/api/soul`, reached synchronously via `StuffApi.singletonSync`.
  * The Api carries no state of its own.
@@ -14,12 +14,12 @@ import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import type { Emote } from '../lib/social/Emote';
 import type { EmoteCatalogueEntry } from '@saxonberg/types';
-import type { EmotePatch, EmoteSpec } from '../platform/idea/SoulCatalogue';
+import type { EmotePatch, EmoteSpec } from '../platform/idea/catalogue/SoulCatalogue';
 import { SoulLogic } from '../platform/idea/api/SoulLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 
-export type { EmotePatch, EmoteSpec } from '../platform/idea/SoulCatalogue';
+export type { EmotePatch, EmoteSpec } from '../platform/idea/catalogue/SoulCatalogue';
 
 const LOGIC_PATH = '/platform/idea/api/soul';
 const LOGIC_CLASS_FILE = fileURLToPath(

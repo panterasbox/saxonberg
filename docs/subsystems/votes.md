@@ -33,7 +33,7 @@ build (2026-12, W1 + W4) as *polls*; made the vote substrate at its review
 | `Vote` | `lib/vote/Vote.ts`, collection `votes` | One row per vote. A record class, the `Hire` category. |
 | `Ballot` | `lib/vote/Ballot.ts`, collection `ballots` | The ballots, stored in the vote's secrecy mode (§ Three secrecy modes); kept after close. |
 | `VoteApi` ↔ `VoteLogic` | `api/vote.ts`, `platform/idea/api/VoteLogic.ts` (`/platform/idea/api/vote`) | `list`, `one`, `ask`, `vote`, `end`, `onAir`; and `askFor`, `endFor`, `totalsOf` — gated to `CourtLogic` (the votes it owns: its jury); `askForTest(question, answers, secrecy)` and `storedBallotsForTest(n)` — `@TestOnly`, the drive's staging (no command offers a mode). |
-| `poll` view | `content/platform/cmd/social/poll.yaml` | Bare `poll` (the open polls) and `poll <#>` (`fallthrough`, one poll, open or closed) — `PollListController`; `ask`, `vote` (`requiresAvatar`), `end` — one controller each. Afforded on `Persona`. |
+| `poll` view | `content/platform/cmd/social/gathering/poll.yaml` | Bare `poll` (the open polls) and `poll <#>` (`fallthrough`, one poll, open or closed) — `PollListController`; `ask`, `vote` (`requiresAvatar`), `end` — one controller each. Afforded on `Persona`. |
 | reason rows | `content/reasons/poll-*.yaml` | Every line, verbatim from the court requirements' transcript. |
 | `poll` panel | `content/lower-third-panels/poll.yaml` | `when: poll`, weight 2, 18 s — the overlay's poll row. |
 | `BroadcastMixin.republishShow()` | `lib/livestream/Broadcast.ts` | Called by `VoteLogic` on its host's body — told locally, no event of its own (§ The overlay). |

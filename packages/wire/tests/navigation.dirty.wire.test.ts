@@ -49,12 +49,12 @@ declareFile({
 });
 
 const TREELINE = '/world/newbie-wilds/crossroads/treeline';
-const BANK = '/world/terminus/wharfside/bank';
+const BANK = '/world/terminus/city/wharfside/bank';
 const DELVE_ZONE = '/world/newbie-wilds/delve';
 const VESTIBULE = '/world/newbie-wilds/delve/vestibule';
 const CORRIDOR_1 = '/world/newbie-wilds/delve/corridor-1';
 const PIT = '/world/newbie-wilds/delve/pit-below';
-const TORCH_ROW = '/world/terminus/general-store/thing/torch';
+const TORCH_ROW = '/world/terminus/city/general-store/thing/torch';
 /**
  * The Delve's address is `last-counted-mile/delve`; a claim files in the
  * covering LOCALITY's document, and the nearest Locality is the Mile.

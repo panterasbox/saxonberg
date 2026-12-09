@@ -32,8 +32,8 @@ import { BiomeApi } from '../../../api/biome';
 import { ContainmentApi } from '../../../api/containment';
 import { WorldClockApi } from '../../../api/worldclock';
 import { ExecutionContextApi } from '../../../api/execution-context';
-import '../../../platform/idea/WorldClockRegistry';
-import SpellCatalogue from '../../../platform/idea/SpellCatalogue';
+import '../../../platform/idea/registry/WorldClockRegistry';
+import SpellCatalogue from '../../../platform/idea/catalogue/SpellCatalogue';
 import { Template } from '../../stuff/Template';
 import Good from '../../stuff/Good';
 import Species from '../../../platform/idea/species/Species';
@@ -100,7 +100,7 @@ async function installCatalogue(): Promise<void> {
     catalogueSingleton = makeStuff(() => new SpellCatalogue());
     stampTemplatePathForTest(
       catalogueSingleton,
-      '/platform/idea/SpellCatalogue',
+      '/platform/idea/catalogue/SpellCatalogue',
     );
   }
   catalogueSingleton.invalidateCache();

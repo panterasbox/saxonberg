@@ -77,7 +77,7 @@ const MILL_FLOOR = YAML.parse(
   readFileSync(
     fileURLToPath(
       new URL(
-        '../../../../terminus/content/world/terminus/wharfside/mill/place/floor.yaml',
+        '../../../../terminus/content/world/terminus/city/wharfside/mill/place/floor.yaml',
         import.meta.url,
       ),
     ),
@@ -89,7 +89,7 @@ const SPINNER_SEAT = (
   YAML.parse(
     readFileSync(
       fileURLToPath(
-        new URL('../../../../terminus/content/world/terminus/wharfside/mill/idea/outfit.yaml', import.meta.url),
+        new URL('../../../../terminus/content/world/terminus/city/wharfside/mill/idea/outfit.yaml', import.meta.url),
       ),
       'utf8',
     ),
@@ -186,7 +186,7 @@ describe('the mill has an input, and it is at the RAW end', () => {
     // the input shelf finds the one it is meant to be filling.
     expect(STORE.data.primaryKeyword).not.toBe('stock');
     expect(MILL_FLOOR.data.props).toContain('/trade/textiles/thing/bale-store');
-    expect(MILL_FLOOR.data.props).toContain('/world/terminus/wharfside/mill/thing/stock');
+    expect(MILL_FLOOR.data.props).toContain('/world/terminus/city/wharfside/mill/thing/stock');
   });
 
   it('⚠ does NOT ride the census spawn table', () => {
@@ -210,8 +210,8 @@ describe('the mill floor is wired', () => {
     }>;
     const beat = behaviors.find((b) => b.brain.endsWith('/weaves'));
     expect(beat, 'the spinner runs the producer beat').toBeTruthy();
-    expect(beat!.config?.stock).toBe('/world/terminus/wharfside/mill/thing/stock');
-    expect(beat!.config?.floor).toBe('/world/terminus/wharfside/mill/place/floor');
+    expect(beat!.config?.stock).toBe('/world/terminus/city/wharfside/mill/thing/stock');
+    expect(beat!.config?.floor).toBe('/world/terminus/city/wharfside/mill/place/floor');
     // ⭐⭐ **This used to assert the spinner's cadence ran AHEAD of the
     // consigning beat's 120 s, "or the cart arrives to an empty shelf".**
     // Under the deliberation beat it cannot: both agents run on their own

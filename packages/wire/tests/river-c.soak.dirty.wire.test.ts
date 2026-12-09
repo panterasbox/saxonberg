@@ -54,9 +54,9 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const PUT_IN = '/world/terminus/rejection/put-in/landing';
-const ESTUARY_MOUTH = '/world/terminus/estuary/estuary-mouth';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const PUT_IN = '/world/terminus/hills/rejection/put-in/landing';
+const ESTUARY_MOUTH = '/world/terminus/coast/estuary/estuary-mouth';
 
 const squash = (t: string) => plain(t).replace(/\s+/g, ' ').trim();
 const open: Session[] = [];

@@ -33,7 +33,7 @@ import { Quantity } from "../../../../lib/quantity";
 import Material from "../../../../lib/material/Material";
 import Ingot from "../../../thing/Ingot";
 import { AlloyedMixin } from "../../../../lib/material/Alloyed";
-import RecipeCatalogue from "../../RecipeCatalogue";
+import RecipeCatalogue from "../../catalogue/RecipeCatalogue";
 import { Idea } from "../../../../lib/stuff/Idea";
 import { NamedMixin } from "../../../../lib/description/Named";
 import { ContainableMixin } from "../../../../lib/spatial/Containable";
@@ -182,18 +182,18 @@ beforeEach(async () => {
   vi.spyOn(StuffApi, "clone").mockImplementation(async (path: string) => {
     if (path === BAR_T) return makeStuff(() => new TestCastPiece()) as never;
     if (path === KNIFE_T) return makeStuff(() => new TestKnife()) as never;
-    if (path === "/stuff/thing/Casting") {
+    if (path === "/stuff/thing/casting/Casting") {
       const { default: Casting } = await import("../../../thing/Casting");
       return makeStuff(() => new Casting()) as never;
     }
-    if (path === "/stuff/thing/metal-casting") {
+    if (path === "/stuff/thing/casting/metal-casting") {
       const { default: MetalCasting } = await import("../../../thing/MetalCasting");
       return makeStuff(() => new MetalCasting()) as never;
     }
     throw new Error(`unexpected clone ${path}`);
   });
 
-  const catalogue = makeStuffAtPath(() => new RecipeCatalogue(), "/platform/idea/RecipeCatalogue");
+  const catalogue = makeStuffAtPath(() => new RecipeCatalogue(), "/platform/idea/catalogue/RecipeCatalogue");
   await catalogue.warm();
 });
 

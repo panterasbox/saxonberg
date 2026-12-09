@@ -789,6 +789,26 @@ shapes:
   the contents order like anything else, so it has an index (the
   `wornOwned` side-channel the estate needed retired with it, 2026-11-24).
 
+⭐ **Owned children that are not hosts nest their fields in their owner's
+slice** — two layers do it, both reading a child's persistent fields through
+the capture seam's `CaptureContext.runtimeFields(item)` (implemented in
+`PersistableLogic`; it was `Adornable`'s module-private helper until
+broadcast W7b, D54):
+
+- **fixtures** (`FixturesSlice`, `AdornableMixin.captureSlice`) — a place's
+  fixtures' runtime fields by slot, plus the `hung` goods.
+- **apps** (`AppsSlice`, `AetherHostMixin.captureSlice`, broadcast W7, D46) —
+  `{ fields: { installedApps }, apps: { <app row path>: fields } }`: each
+  hosted app's persistent fields beside the installed list, an app with no
+  persistent field omitted and the map absent when none has any. Owning a
+  `captureSlice` means owning the layer's own `fields`, so the mixin writes
+  `installedApps` itself; the field pass applies it (re-hosting the apps
+  through the awaited `setInstalledApps`) BEFORE `hydrateSlice` hands each
+  app its fields back — the order the spine already runs. An entry for an app
+  no longer installed is skipped with a warning. The first stateful app is
+  Rodney, which keeps the whole stream ([livestream.md](./livestream.md),
+  [exchange.md](./exchange.md) § Persistence).
+
 The recursion seam (`CaptureContext`) lets a mixin's `captureSlice` descend
 into item state without importing `PersistableLogic` (breaking the lib →
 obj/api cycle). Container/Slotted **restore** is centralized in
@@ -1334,7 +1354,7 @@ asserted by the loader (at boot) and by `pnpm lint:schema` (at build).
 |---|---|
 | `backend/PersistenceManager` | `loadSchemaDocs()` at `connect()`, then builds every index from them |
 | `scripts/gen-schema.ts` | emits `Collections.ts`, `CollectionPolicy.ts`, `ResetPolicy.ts` |
-| `platform/idea/HelpCatalogue` | `projectCollections()` — one help topic per doc |
+| `platform/idea/catalogue/HelpCatalogue` | `projectCollections()` — one help topic per doc |
 
 ### ⚠ The generated files are never hand-edited
 
@@ -1756,6 +1776,16 @@ It obeys `save`'s rules and refuses where it cannot:
 a count) and for a hooked collection. Its consumers: the frame drain
 (record-layer.md), the three scoring passes (participation.md,
 renown.md), and the capture write (below).
+
+## `storeReserveLevel` — a write with nothing loaded (mind build, 2026-12)
+
+`PersistableApi.storeReserveLevel(scope, key, current)` is the one write to a record whose host is not loaded: it sets
+the current level of one reserve entry, read-modify-write **inside** that record's write queue, so a capture landing
+at the same moment keeps every other reserve. It throws when no record carries reserves and leaves a record that never
+had the entry alone. Gated `FromMixin(Mixins.Equanimity)` with a `where`: the caller is a bodiless (`Incorporeal`)
+citizen, the scope is its own person's identity path and the key is `equanimity` — a shade handing its meter back to
+its stored body ([mind.md](./mind.md)), because a shade persists nothing and the body is not loaded. ⚠ A first
+draft (`storeField`) took any mixin and field and replaced the whole map; the finalize audit narrowed it.
 
 ## Pitfalls
 

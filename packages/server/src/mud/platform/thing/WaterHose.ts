@@ -51,8 +51,8 @@ export default class WaterHose extends WaterHoseBase {
    * a static on the class — a row cannot confer a verb.
    */
   static commandContributions: CommandContributions = {
-    environment: ['platform/cmd/inventory/tie.yaml', 'platform/cmd/bulk/water.yaml'],
-    peers: ['platform/cmd/inventory/untie.yaml'],
+    environment: ['platform/cmd/inventory/cordage/tie.yaml', 'platform/cmd/bulk/water.yaml'],
+    peers: ['platform/cmd/inventory/cordage/untie.yaml'],
   };
 
   static fieldMeta: FieldMeta = {

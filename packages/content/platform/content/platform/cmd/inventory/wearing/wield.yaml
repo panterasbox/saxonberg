@@ -1,0 +1,33 @@
+# ⭐ The precise act: take ONE thing up in your hands.
+#
+# Its own verb so `requires: WieldableMixin` stays narrow — `wield coat`
+# refuses. Shares `EquipController`; see wear.yaml for why.
+verbs: [wield]
+category: inventory
+controller: /platform/idea/cmd/inventory/wearing/WieldController
+description: "Wield a weapon or held item from your inventory"
+help: |
+  Take up a weapon or tool in your hands. It stays in hand until you
+  `unwield` it or something takes it off you.
+
+  ⚠ You cannot wield anything while you are pulling a cart — your hands
+  are already full of the handle.
+
+  ⭐ `equip` will do this as part of getting your whole kit on.
+
+  In a fight it costs a beat by where the thing is — a scabbard or
+  holster quick, a pocket slower — and your guard is down for it. Your
+  hands must be free: `drop` is instant.
+validators:
+  - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresConscious
+  - /lib/command/validators/requiresSlotted
+  - /lib/command/validators/requiresEmbodied
+args:
+  - name: target
+    type: object
+    required: true
+    scope: "~inventory"
+    requires: WieldableMixin
+    validators:
+      - /lib/command/validators/mustBeInInventory

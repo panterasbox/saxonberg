@@ -34,8 +34,8 @@ import {
   rateCards,
 } from './haulage-fixtures';
 
-const TERMINUS = '/world/terminus/estuary/lower-towpath';
-const YARD = '/world/terminus/rejection/place/pithead-yard';
+const TERMINUS = '/world/terminus/coast/estuary/lower-towpath';
+const YARD = '/world/terminus/hills/rejection/place/pithead-yard';
 
 /** ⚠ Here rather than in the fixtures — see the note there. */
 async function asClerk<T>(fn: () => Promise<T>): Promise<T> {

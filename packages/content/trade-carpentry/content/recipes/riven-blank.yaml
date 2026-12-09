@@ -6,7 +6,7 @@ keywords: [blank, riven-blank]
 inputSlots:
   - { slot: stock, category: wood, minGrade: poor, kind: item, count: 1 }
 toolCapabilities: [riving]
-outputTemplate: /trade/carpentry/thing/riven-blank
+outputTemplate: /trade/carpentry/thing/timber/riven-blank
 outputMaterial: ''
 outputApplication: tangible
 difficulty: easy

@@ -30,7 +30,7 @@ import type { MqlManyResult, MqlOneResult } from '../../../../api/mql';
 import { StuffApi } from '../../../../api/stuff';
 import ReadingCatalogue, {
   READING_CATALOGUE_PATH,
-} from '../../ReadingCatalogue';
+} from '../../catalogue/ReadingCatalogue';
 
 export interface ReadCommandModel extends CommandModel {
   /** The channel token — `light`, `strike`, `grade`. */

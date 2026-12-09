@@ -171,7 +171,7 @@ describe('the dog loaf — offal\'s sink, and a manufactured feed', () => {
     const offal = loaf.inputSlots?.find((s) => s.category === 'offal');
     expect(offal).toBeDefined();
     expect(offal!.kind).toBe('item');
-    expect(tags('/stuff/idea/material/food/offal')).toContain('offal');
+    expect(tags('/stuff/idea/material/food/meat/offal')).toContain('offal');
   });
 
   it('⭐ and bone meal, bran and a cooking fat — four inputs, three chains', () => {
@@ -219,7 +219,7 @@ describe('the dog loaf — offal\'s sink, and a manufactured feed', () => {
     // The fourth line is what makes the other three mean something: a
     // board listing dog bread at 1 beside white at 4 is saying something
     // about the town that nobody had to author.
-    const counter = row('/world/terminus/market/thing/bread-counter');
+    const counter = row('/world/terminus/city/market/thing/bread-counter');
     const prices = counter['prices'] as Record<string, number>;
     expect(prices['/trade/baking/thing/dog-loaf']).toBe(1);
     expect(prices['/trade/baking/thing/dog-loaf']).toBeLessThan(

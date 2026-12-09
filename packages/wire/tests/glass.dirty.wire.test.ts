@@ -72,10 +72,10 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const GLASSHOUSE = '/world/terminus/rejection/hanging-wood/glasshouse';
-const CLEAN = '/world/terminus/rejection/sand-pit/clean-face';
-const DIRTY = '/world/terminus/rejection/sand-pit/dirty-face';
-const HUT = '/world/terminus/rejection/place/glaziers-hut';
+const GLASSHOUSE = '/world/terminus/hills/rejection/hanging-wood/glasshouse';
+const CLEAN = '/world/terminus/hills/rejection/sand-pit/clean-face';
+const DIRTY = '/world/terminus/hills/rejection/sand-pit/dirty-face';
+const HUT = '/world/terminus/hills/rejection/place/glaziers-hut';
 
 /** The `controller-rejected` reason on a result, or null. */
 function refusedFor(r: { notes: readonly unknown[] }): string | null {

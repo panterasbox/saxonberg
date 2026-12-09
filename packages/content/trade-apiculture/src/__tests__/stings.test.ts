@@ -49,7 +49,7 @@ import {
   stampTemplatePathForTest,
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { rememberFabric, forgetFabrics, fabricPath } from '@saxonberg/server/mud/lib/material/__tests__/fabrics';
 import { setFlatParts } from '@saxonberg/server/mud/lib/species/__tests__/flat-body';
 
@@ -198,7 +198,7 @@ function venom(k: Keeper): number {
 describe('the sting', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
-    singleton('/platform/idea/WorldClockRegistry', () => new WorldClockRegistry());
+    singleton('/platform/idea/registry/WorldClockRegistry', () => new WorldClockRegistry());
     WorldClockApi._setNowProviderForTesting(() => 200_000_000);
     vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
       const b: Record<string, unknown> = {};

@@ -71,12 +71,12 @@ data:
   props:
     # The ladder up the post (drive 10): it is what makes the way climbable.
     - /world/newbie-wilds/steading/thing/lookout-ladder
-    - /trade/tanning/thing/halter
-    - /trade/tanning/thing/pack-saddle
-    - { template: /trade/tanning/thing/pannier, as: near-pannier }
-    - { template: /trade/tanning/thing/pannier, as: off-pannier }
+    - /trade/tanning/thing/garment/halter
+    - /trade/tanning/thing/garment/pack-saddle
+    - { template: /trade/tanning/thing/pack/pannier, as: near-pannier }
+    - { template: /trade/tanning/thing/pack/pannier, as: off-pannier }
     # ⭐ the mule's bedding (organism-sleep W5): an animal beds down in its
     # kind's cover, and `straw` is a cover word its species names.
-    - /stuff/thing/fixture/straw-bedding
+    - /stuff/thing/fixture/furniture/straw-bedding
   cast:
     - /system/transport/agent/mule

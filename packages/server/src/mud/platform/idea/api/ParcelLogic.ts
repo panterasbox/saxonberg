@@ -26,7 +26,7 @@ import {
 import type { LandUse } from "../../../lib/parcel/LandUse";
 import type { PowerBand } from "../../../lib/parcel/PowerBand";
 import type { GroupRef } from "../../../lib/social/GroupProvider";
-import type ParcelRegistry from "../ParcelRegistry";
+import type ParcelRegistry from "../registry/ParcelRegistry";
 import type { PowerCitation, PublishAnswer, SubdivisionRefusal } from "../../../api/parcel";
 
 const REGISTRY_PATH = TemplatePaths.parcelRegistry;
@@ -54,7 +54,7 @@ function lookupRegistry(): ParcelRegistry | null {
  *
  * Lives at `/platform/idea/api/parcel`. Holds registry resolution + the no-registry
  * degrade; durable state (the coverage trie, the group-ref cache) lives on
- * `/platform/idea/ParcelRegistry`, whose methods admit this logic singleton
+ * `/platform/idea/registry/ParcelRegistry`, whose methods admit this logic singleton
  * (`FromTemplate('/platform/idea/api/parcel')`) as well as the Api module. Each
  * method is gated `FromModule('/api/parcel#ParcelApi')` (the Api is the
  * only caller; internal sub-logic is on the Registry).

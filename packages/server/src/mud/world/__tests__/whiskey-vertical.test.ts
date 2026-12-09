@@ -61,7 +61,7 @@ import {
   stampTemplatePathForTest,
 } from '../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../platform/idea/registry/WorldClockRegistry';
 import Still from '../../../../../content/trade-distilling/src/thing/Still';
 import { forgetProfiles, rememberProfile, rememberSchedule } from '../../lib/maturation/__tests__/profiles';
 
@@ -218,16 +218,16 @@ function age(host: { getMaturationPhase(): string }, gameDays: number): void {
 }
 
 const P = {
-  barley: '/stuff/idea/material/food/barley-grain',
+  barley: '/stuff/idea/material/food/cereal/barley-grain',
   steeped: '/trade/malting/idea/material/steeped-barley',
   green: '/trade/malting/idea/material/green-malt',
   malt: '/stuff/idea/material/food/malt',
-  grist: '/stuff/idea/material/food/grist',
+  grist: '/stuff/idea/material/food/cereal/grist',
   wort: '/trade/distilling/idea/material/distillers-wort',
   wash: '/trade/distilling/idea/material/wash',
-  newMake: '/trade/distilling/idea/material/new-make',
+  newMake: '/trade/distilling/idea/material/spirit/new-make',
   stillage: '/trade/distilling/idea/material/stillage',
-  whiskey: '/trade/distilling/idea/material/whiskey',
+  whiskey: '/trade/distilling/idea/material/spirit/whiskey',
 };
 
 let tags: Record<string, string[]>;
@@ -243,16 +243,16 @@ beforeEach(() => {
   WorldClockApi._setNowProviderForTesting(() => real);
 
   tags = {
-    barley: material(FARMING, 'content/stuff/idea/material/food/barley-grain.yaml', P.barley),
+    barley: material(FARMING, 'content/stuff/idea/material/food/cereal/barley-grain.yaml', P.barley),
     steeped: material(MALTING, 'content/trade/malting/idea/material/steeped-barley.yaml', P.steeped),
     green: material(MALTING, 'content/trade/malting/idea/material/green-malt.yaml', P.green),
     malt: material(BASE, 'content/stuff/idea/material/food/malt.yaml', P.malt),
-    grist: material(MILLING, 'content/stuff/idea/material/food/grist.yaml', P.grist),
+    grist: material(MILLING, 'content/stuff/idea/material/food/cereal/grist.yaml', P.grist),
     wort: material(DISTILLING, 'content/trade/distilling/idea/material/distillers-wort.yaml', P.wort),
     wash: material(DISTILLING, 'content/trade/distilling/idea/material/wash.yaml', P.wash),
-    newMake: material(DISTILLING, 'content/trade/distilling/idea/material/new-make.yaml', P.newMake),
+    newMake: material(DISTILLING, 'content/trade/distilling/idea/material/spirit/new-make.yaml', P.newMake),
     stillage: material(DISTILLING, 'content/trade/distilling/idea/material/stillage.yaml', P.stillage),
-    whiskey: material(DISTILLING, 'content/trade/distilling/idea/material/whiskey.yaml', P.whiskey),
+    whiskey: material(DISTILLING, 'content/trade/distilling/idea/material/spirit/whiskey.yaml', P.whiskey),
   };
 });
 

@@ -16,9 +16,9 @@ import { spySaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { RenownApi } from '../../../../api/renown';
 import { EventApi } from '../../../../api/event';
-import EventRegistry from '../../EventRegistry';
+import EventRegistry from '../../registry/EventRegistry';
 import { StuffApi } from '../../../../api/stuff';
-import RenownStandings from '../../RenownStandings';
+import RenownStandings from '../../standings/RenownStandings';
 import { makeStuffAtPath, asSystem } from '../../../../lib/security/__tests__/test-setup';
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { Idea } from '../../../../lib/stuff/Idea';
@@ -37,7 +37,7 @@ let idCounter = 0;
 async function makeRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);
@@ -109,11 +109,11 @@ afterEach(() => {
 async function bootRenown(): Promise<void> {
   const s =
     StuffApi.findByTemplatePath<RenownStandings>(
-      '/platform/idea/RenownStandings',
+      '/platform/idea/standings/RenownStandings',
     ) ??
     makeStuffAtPath(
       () => new RenownStandings(),
-      '/platform/idea/RenownStandings',
+      '/platform/idea/standings/RenownStandings',
     );
   await s.warm();
 }

@@ -74,22 +74,22 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const B = '/world/terminus/hearts-delight/brickfield/place';
+const B = '/world/terminus/country/hearts-delight/brickfield/place';
 const SHOP = `${B}/potters-shop`;
 const PIT = `${B}/clay-pit`;
 const TEMPER = `${B}/temper-pit`;
 const YARD = `${B}/weathering-ground`;
-const GATE = '/world/terminus/hearts-delight/place/valley-gate';
-const MILL = '/world/terminus/hearts-delight/place/mill-house';
-const SQUARE = '/world/terminus/market/square';
-const STORE = '/world/terminus/general-store/shop-floor';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+const GATE = '/world/terminus/country/hearts-delight/place/valley-gate';
+const MILL = '/world/terminus/country/hearts-delight/place/mill-house';
+const SQUARE = '/world/terminus/city/market/square';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 
 const CHARCOAL = '/trade/fuel/thing/charcoal';
 const PAIL = '/stuff/thing/vessel/pail';
 const FOULED_WATER = '/stuff/idea/material/bulk/fouled-water';
 const TAINTED_WATER = '/stuff/idea/material/bulk/tainted-water';
-const CAMPFIRE = '/stuff/thing/Campfire';
+const CAMPFIRE = '/stuff/thing/firebox/Campfire';
 const THERMOMETER = '/stuff/thing/instrument/thermometer';
 
 const squash = (s: string): string => s.replace(/\s+/g, ' ').trim();
@@ -201,14 +201,14 @@ async function freeHands(s: Session): Promise<void> {
 
 /**
  * The potter's login: the one session here that types code (`stageDry`'s
- * `eval --parcel /world/terminus/hearts-delight`), so the wizard axis and a
+ * `eval --parcel /world/terminus/country/hearts-delight`), so the wizard axis and a
  * seat on the Delight's committee — seated, not a credential (wizard-axis
  * D13). Everyone else logs in as a plain player.
  */
 const casters = new Set<string>();
 const loginAs = (handle: string, where: string): SessionOptions =>
   casters.has(handle)
-    ? { startLocation: where, wizard: true, committees: ['/world/terminus/hearts-delight'] }
+    ? { startLocation: where, wizard: true, committees: ['/world/terminus/country/hearts-delight'] }
     : { startLocation: where };
 
 /** The same person somewhere else (inventory travels). */
@@ -317,7 +317,7 @@ async function stageDry(s: Session, target: string, dryness: number): Promise<st
   // No `;` anywhere: the command line splits on it.
   await say(
     s,
-    `eval --parcel /world/terminus/hearts-delight --on ${target} --all self.seedDryness ? (self.seedDryness(${dryness}), 'dried') : 'not moist'`,
+    `eval --parcel /world/terminus/country/hearts-delight --on ${target} --all self.seedDryness ? (self.seedDryness(${dryness}), 'dried') : 'not moist'`,
   );
   return examine(s, target);
 }
@@ -969,7 +969,7 @@ suite('⭐ 21 — the weeping jar', () => {
     // a terracotta jar is handed — setup; the weep is the act.
     const full =
       bisque?.stuffId ??
-      (await hand(potter, '/trade/ceramics/thing/jar', { _materialPath: '/stuff/idea/material/ceramic/terracotta' }));
+      (await hand(potter, '/trade/ceramics/thing/clay-vessel/jar', { _materialPath: '/stuff/idea/material/ceramic/terracotta' }));
     await say(potter, `get #${full}`);
     await examine(potter, `#${full}`); // the record: what it was before the fill
     await say(potter, `fill #${full} from butt`);
@@ -1030,12 +1030,12 @@ suite('⭐ 22 — the filter (W8)', () => {
     // ⚠ The stall stocks one filter: the second round found it sold out
     // (run 35) — then the filter is handed (setup); the act is the filter.
     const bought = await say(w, 'buy "water filter"');
-    if (/sold out|bare of/i.test(bought)) await hand(w, '/trade/ceramics/thing/water-filter');
+    if (/sold out|bare of/i.test(bought)) await hand(w, '/trade/ceramics/thing/clay-vessel/water-filter');
     else expect(bought, 'the stall sells a filter').toMatch(/you buy/i);
     // …and the crock likewise: the first round bought the stall's last
     // (run 36).
     const crock = await say(w, 'buy crock');
-    if (/sold out|bare of/i.test(crock)) await hand(w, '/trade/ceramics/thing/crock');
+    if (/sold out|bare of/i.test(crock)) await hand(w, '/trade/ceramics/thing/clay-vessel/crock');
     else expect(crock, 'and a crock for it to stand in').toMatch(/you buy/i);
     // ⚠ What a stall hands over may land at the buyer's feet rather than in
     // hand — the crock stayed in the square when the filterer walked on (run
@@ -1159,7 +1159,7 @@ suite('⭐ 23 — breakage and mending', () => {
     // potter's (run 38), a bought one is handed (setup — the act is the
     // floor's, not the throw's).
     const stoneBowl = bowls[0]!;
-    const earthBowl = bowls[1] ?? (await hand(potter, '/trade/ceramics/thing/bowl'));
+    const earthBowl = bowls[1] ?? (await hand(potter, '/trade/ceramics/thing/clay-vessel/bowl'));
     earthBowlId = earthBowl;
     for (const id of [stoneBowl, earthBowl]) await say(potter, `get #${id}`);
     // ⭐ The novice's thick mug by the id 15 kept (17 loads by id now, so it
@@ -1351,7 +1351,7 @@ suite('⭐ 20 — flame and body', () => {
     // terracotta, whose open body stands the step — the rule is right, the
     // piece was wrong (runs 36–38). Setup: the fired mug row with a fused
     // ash glaze laid on it (the row's own `coats`, as a data overlay).
-    const mug = await hand(potter, '/trade/ceramics/thing/mug', {
+    const mug = await hand(potter, '/trade/ceramics/thing/clay-vessel/mug', {
       coats: { outside: [{ material: '/stuff/idea/material/glaze/ash', thicknessM: 0.0003, state: 'set' }] },
     });
     const boiling = await hand(potter, PAIL, { interiorMaterial: '/stuff/idea/material/bulk/water', interiorAmount: 1, stampedTemperatureK: 372 });

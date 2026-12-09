@@ -35,6 +35,6 @@ data:
     parts:
       - { part: stave, template: /trade/coopering/thing/stave, count: 30, role: structural, plural: staves }
       - { part: head, template: /trade/coopering/thing/cask-head, count: 2, role: structural }
-      - { part: hoop, template: /trade/smithing/thing/hoop, count: 6, role: fastener, material: /stuff/idea/material/element/iron }
+      - { part: hoop, template: /trade/smithing/thing/part/hoop, count: 6, role: fastener, material: /stuff/idea/material/element/iron }
     joints:
       - { key: hooping, method: /trade/coopering/joints/tight-hooped, members: [stave, head], fastener: hoop }

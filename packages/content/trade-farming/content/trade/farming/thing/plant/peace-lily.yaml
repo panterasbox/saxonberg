@@ -8,15 +8,13 @@
 # not the game-day: a 1 L root zone at 0.08 L/game-day stays fully satisfied
 # for ~8 game days and runs dry at ~12 — a daily player tops it up right as
 # it starts to dip. See docs/subsystems/husbandry.md.
-class: /platform/thing/Plant
+extends: /trade/farming/thing/plant/kind/plant
 data:
   shortDescription: peace lily
   keywords: [lily, "peace lily", plant, houseplant, peace]
   longDescription: |
     Broad dark leaves fan out of the soil on slender stalks, each one tapering to a point. A peace lily — the plant every hall porter hands out and nobody quite manages to kill on purpose.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/alismatales/araceae/spathiphyllum/wallisii
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/peace-lily
   # NO moisture reserve. Phase 2 moved the water out of the plant and into
   # the GROUND it is rooted in (the pot's or the bed's `moisture` reserve),

@@ -40,7 +40,7 @@ data:
   # part it hangs from (`at`). The expansion reproduces the keys and the
   # tissue shares this plan always had.
   modules:
-    - { module: /species-and-names/body-modules/torso-fowl, as: [body.torso] }
-    - { module: /species-and-names/body-modules/head-fowl, as: [body.head], at: body.torso }
+    - { module: /species-and-names/body-modules/torso/torso-fowl, as: [body.torso] }
+    - { module: /species-and-names/body-modules/head/head-fowl, as: [body.head], at: body.torso }
     - { module: /species-and-names/body-modules/wing-fowl, as: [body.wing.left, body.wing.right], at: body.torso }
-    - { module: /species-and-names/body-modules/leg-fowl, as: [body.leg.left, body.leg.right], at: body.torso }
+    - { module: /species-and-names/body-modules/leg/leg-fowl, as: [body.leg.left, body.leg.right], at: body.torso }

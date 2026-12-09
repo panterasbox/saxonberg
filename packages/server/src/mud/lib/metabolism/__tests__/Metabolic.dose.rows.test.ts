@@ -7,7 +7,7 @@
  * as grams (it carried 40 beside gin's 19).
  */
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { join } from "path";
 import YAML from "yaml";
@@ -31,9 +31,14 @@ const ABV: Readonly<Record<string, number>> = {
 interface Row {
   data: { density: number; servingKg: number; toxicity: { type: string; amount: number }[] };
 }
+/** Where a row named by its leaf or its path under the material root lives (the spirits sit in `spirit/` — row-folders W4). */
+function fileOf(n: string): string {
+  const flat = join(DIR, `${n}.yaml`);
+  return existsSync(flat) || n.includes("/") ? flat : join(DIR, "spirit", `${n}.yaml`);
+}
 /** A spirit row as the game reads it: under its own lines, the kind it extends (`kind/spirit`, the 40% row — W4). */
 function row(n: string): Row {
-  const own = YAML.parse(readFileSync(join(DIR, `${n}.yaml`), "utf8")) as Row & { extends?: string };
+  const own = YAML.parse(readFileSync(fileOf(n), "utf8")) as Row & { extends?: string };
   const prefix = "/trade/distilling/idea/material/";
   if (!own.extends?.startsWith(prefix)) return own;
   return { data: { ...row(own.extends.slice(prefix.length)).data, ...own.data } };
@@ -52,6 +57,27 @@ describe("idea-rows F1 — a serving's ethanol is its strength's", () => {
     const expected = litres * abv * 789;
     // Authored to two significant figures (0.7 g for a dash of bitters).
     expect(Math.abs(grams(r) - expected)).toBeLessThanOrEqual(Math.max(0.5, expected * 0.03));
+  });
+
+  // ⭐ row-folders W7 (D7): the four washes carried their percent as grams
+  // (8 g a litre — near-water); a litre of 8% wash holds ~63 g of ethanol.
+  it.each([
+    ["wash", 0.08], ["grain-wash", 0.08], ["dark-rum-wash", 0.09], ["light-rum-wash", 0.09],
+  ] as const)("%s doses a litre × its ABV × 789 g/L", (name, abv) => {
+    const r = row(name);
+    const litres = (r.data.servingKg / r.data.density) * 1000;
+    expect(Math.abs(grams(r) - litres * abv * 789)).toBeLessThanOrEqual(1);
+  });
+
+  it("⭐ a 250 ml cup of wash is about 15 g of ethanol, of dark rum wash about 18", () => {
+    const cup = (name: string): number => {
+      const r = row(name);
+      return grams(r) * (0.25 / ((r.data.servingKg / r.data.density) * 1000));
+    };
+    expect(cup("wash")).toBeGreaterThanOrEqual(15);
+    expect(cup("wash")).toBeLessThanOrEqual(16);
+    expect(cup("dark-rum-wash")).toBeGreaterThanOrEqual(17);
+    expect(cup("dark-rum-wash")).toBeLessThanOrEqual(18);
   });
 
   it("neutral spirit is a 30 ml dram of 22 g (G4)", () => {

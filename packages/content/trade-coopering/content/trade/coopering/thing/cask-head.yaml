@@ -14,6 +14,6 @@ data:
   bill:
     parts:
       - { part: stave, template: /trade/coopering/thing/stave, count: 2, role: structural }
-      - { part: dowel, template: /trade/carpentry/thing/dowel, count: 4, role: fastener }
+      - { part: dowel, template: /trade/carpentry/thing/timber/dowel, count: 4, role: fastener }
     joints:
       - { key: doweling, method: /trade/carpentry/joints/pegged, members: [stave], fastener: dowel }

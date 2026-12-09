@@ -382,7 +382,7 @@ export class StuffApi {
     const validated = this.#validateClassPath(classPath);
     // Longest matching ROOT wins (the table is sorted by dir, which is
     // the URL→id direction's key): two packs may nest their roots —
-    // /world/terminus (terminus) under /world/terminus/hinkley-hills
+    // /world/terminus (terminus) under /world/terminus/hills/hinkley-hills
     // (hinkley-hills) — and the deeper pack owns the deeper namespace.
     let best: { dir: string; root: string } | null = null;
     for (const { dir, root } of ModuleApi.packSources()) {

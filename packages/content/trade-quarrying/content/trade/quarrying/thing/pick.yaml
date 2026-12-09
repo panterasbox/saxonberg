@@ -7,7 +7,7 @@
 # `winning` is what the ground asks for when the band is rock, and `striking`
 # is what a block asks for when you split it — so one tool answers both, which
 # is why a quarryman's kit is small.
-extends: /stuff/thing/pick
+extends: /stuff/thing/kind/pick
 data:
   keywords: [pick, "quarry pick", mattock]
   shortDescription: quarryman's pick

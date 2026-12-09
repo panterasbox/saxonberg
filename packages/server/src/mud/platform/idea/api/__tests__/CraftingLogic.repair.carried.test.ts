@@ -20,7 +20,7 @@ import Material from '../../../../lib/material/Material';
 import Good from '../../../../lib/stuff/Good';
 import Garment from '../../../thing/equipment/Garment';
 import Tool from '../../../thing/Tool';
-import RecipeCatalogue from '../../RecipeCatalogue';
+import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { ContainerMixin } from '../../../../lib/spatial/Container';
 import { CraftingDecline } from '../../../../lib/craft/CraftingDecline';
@@ -56,7 +56,7 @@ beforeEach(async () => {
     m.setTags(['organic', 'leather', 'hide']);
     return m;
   }, LEATHER);
-  const catalogue = makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/RecipeCatalogue');
+  const catalogue = makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue');
   await catalogue.warm();
   room = makeStuff(() => new TestRoom());
 });

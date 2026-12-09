@@ -28,7 +28,7 @@ import { StuffApi } from '../../../../../api/stuff';
 import { WorldClockApi } from '../../../../../api/worldclock';
 import { SchedulerApi } from '../../../../../api/scheduler';
 import { EventApi } from '../../../../../api/event';
-import EventRegistry from '../../../EventRegistry';
+import EventRegistry from '../../../registry/EventRegistry';
 import { Idea } from '../../../../../lib/stuff/Idea';
 import { CommandGiverMixin } from '../../../../../lib/command/CommandGiver';
 import { EngagedMixin } from '../../../../../lib/activity/Engaged';
@@ -176,7 +176,7 @@ beforeEach(async () => {
   installV1QuantityTagTables();
   SchedulerApi._clearAllForTesting();
   const reg = await StuffApi.create(() => new EventRegistry());
-  stampTemplatePathForTest(reg, '/platform/idea/EventRegistry');
+  stampTemplatePathForTest(reg, '/platform/idea/registry/EventRegistry');
   EventApi._setRegistryForTesting(reg);
   WorldClockApi._resetForTesting();
   now = 0;

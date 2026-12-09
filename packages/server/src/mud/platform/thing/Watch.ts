@@ -15,7 +15,7 @@
  *
  * ⭐ It confers NO verbs. `wind` and `adjust` are the terminus locality's
  * views, so the class that names them is the locality's
- * (`/world/terminus/university-avenue/thing/Watch`, a subclass of this
+ * (`/world/terminus/city/university-avenue/thing/Watch`, a subclass of this
  * one — the `Whistle` shape); a kernel class names no pack's vocabulary.
  * A future accurate/aether timepiece composes plain `Timekeeping`.
  */

@@ -34,11 +34,11 @@ data:
   # for life.
   bill:
     parts:
-      - { part: plough-beam, template: /trade/carpentry/thing/plough-beam, count: 1, role: structural, material: /stuff/idea/material/wood/ash }
-      - { part: mouldboard, template: /trade/carpentry/thing/mouldboard, count: 1, role: structural, material: /stuff/idea/material/wood/oak }
-      - { part: stilt, plural: stilts, template: /trade/carpentry/thing/plough-stilt, count: 2, role: structural, material: /stuff/idea/material/wood/ash }
-      - { part: peg, plural: pegs, template: /trade/carpentry/thing/peg, count: 4, role: fastener, material: /stuff/idea/material/wood/oak }
-      - { part: share, template: /trade/smithing/thing/plough-share, count: 1, role: wear, material: /stuff/idea/material/element/iron }
+      - { part: plough-beam, template: /trade/carpentry/thing/timber/plough-beam, count: 1, role: structural, material: /stuff/idea/material/wood/ash }
+      - { part: mouldboard, template: /trade/carpentry/thing/timber/mouldboard, count: 1, role: structural, material: /stuff/idea/material/wood/oak }
+      - { part: stilt, plural: stilts, template: /trade/carpentry/thing/timber/plough-stilt, count: 2, role: structural, material: /stuff/idea/material/wood/ash }
+      - { part: peg, plural: pegs, template: /trade/carpentry/thing/timber/peg, count: 4, role: fastener, material: /stuff/idea/material/wood/oak }
+      - { part: share, template: /trade/smithing/thing/part/plough-share, count: 1, role: wear, material: /stuff/idea/material/element/iron }
     joints:
       - { key: framing, method: /trade/carpentry/joints/pegged, members: [plough-beam, mouldboard, stilt], fastener: peg }
       - { key: shoeing, method: /platform/joints/wedged, members: [share, plough-beam] }

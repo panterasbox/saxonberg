@@ -23,7 +23,7 @@ import { StuffApi } from '../../../../../api/stuff';
 import { WorldClockApi } from '../../../../../api/worldclock';
 import { SchedulerApi } from '../../../../../api/scheduler';
 import { EventApi } from '../../../../../api/event';
-import EventRegistry from '../../../EventRegistry';
+import EventRegistry from '../../../registry/EventRegistry';
 import { PersistenceManager } from '../../../../../../backend/PersistenceManager';
 import { KERNEL_CONTENT_ROWS } from '../../../../../../test-bootstrap';
 import { installCorpseMintStub } from '../../../../../lib/mortality/__tests__/corpse-mint-test-helpers';
@@ -43,7 +43,7 @@ import { SensorMixin } from '../../../../../lib/message/Sensor';
 import { ContainerMixin } from '../../../../../lib/spatial/Container';
 import { ContainableMixin } from '../../../../../lib/spatial/Containable';
 import { CraftedMixin } from '../../../../../lib/craft/Crafted';
-import RecipeCatalogue from '../../../RecipeCatalogue';
+import RecipeCatalogue from '../../../catalogue/RecipeCatalogue';
 import { Stuff } from '../../../../../lib/stuff/Stuff';
 import {
   makeStuff,
@@ -53,7 +53,7 @@ import {
 
 export const IRON = '/stuff/idea/material/_test/mb-iron';
 export const VEG = '/stuff/idea/material/food/root-vegetable';
-export const MEAT = '/stuff/idea/material/food/stew-meat';
+export const MEAT = '/stuff/idea/material/food/meat/stew-meat';
 export const COOKED = '/platform/idea/material/cooked';
 export const KNIFE_T = '/stuff/thing/arms/belt-knife';
 export const DISH_T = '/stuff/thing/items/plated-dish';
@@ -297,7 +297,7 @@ export async function standUpBranchHarness(): Promise<BranchHarness> {
   StuffApi.clearAll();
 
   const reg = await StuffApi.create(() => new EventRegistry());
-  stampTemplatePathForTest(reg, '/platform/idea/EventRegistry');
+  stampTemplatePathForTest(reg, '/platform/idea/registry/EventRegistry');
   StuffApi.unregister(reg);
   StuffApi.register(reg);
   EventApi._setRegistryForTesting(reg);
@@ -372,8 +372,8 @@ export async function standUpBranchHarness(): Promise<BranchHarness> {
     }
     // The address index builds on its first question (load-on-use W5); a
     // fixture world has no locality rows, so the index it builds is empty.
-    if (path === '/platform/idea/AddressRegistry') {
-      const { default: AddressRegistry } = await import('../../../AddressRegistry');
+    if (path === '/platform/idea/registry/AddressRegistry') {
+      const { default: AddressRegistry } = await import('../../../registry/AddressRegistry');
       return makeStuffAtPath(() => new AddressRegistry(), path) as never;
     }
     if (path === KNIFE_T || path === '/stuff/thing/arms/fire-poker') {
@@ -388,11 +388,11 @@ export async function standUpBranchHarness(): Promise<BranchHarness> {
       d.setInteriorCapacity(Quantity.of(0.6, 'L'));
       return d as never;
     }
-    if (path === '/stuff/thing/Casting') {
+    if (path === '/stuff/thing/casting/Casting') {
       const { default: Casting } = await import('../../../../thing/Casting');
       return makeStuff(() => new Casting()) as never;
     }
-    if (path === '/stuff/thing/metal-casting') {
+    if (path === '/stuff/thing/casting/metal-casting') {
       const { default: MetalCasting } = await import('../../../../thing/MetalCasting');
       return makeStuff(() => new MetalCasting()) as never;
     }
@@ -409,7 +409,7 @@ export async function standUpBranchHarness(): Promise<BranchHarness> {
 
   const catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    '/platform/idea/RecipeCatalogue',
+    '/platform/idea/catalogue/RecipeCatalogue',
   );
   await catalogue.warm();
   return { store };

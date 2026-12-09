@@ -22,9 +22,9 @@ import OrganizationRow from '../../../platform/idea/Organization';
 import { EmployedMixin } from '../Employed';
 import { Idea } from '../../stuff/Idea';
 import Avatar from '../../../platform/agent/PrimaryAvatar';
-import GovernmentCatalogue from '../../../platform/idea/GovernmentCatalogue';
+import GovernmentCatalogue from '../../../platform/idea/catalogue/GovernmentCatalogue';
 import Government from '../../../platform/idea/Government';
-import OfficeRegistry from '../../../platform/idea/OfficeRegistry';
+import OfficeRegistry from '../../../platform/idea/registry/OfficeRegistry';
 import { EmploymentApi } from '../../../api/employment';
 import { CompactApi } from '../../../api/compact';
 import { ParcelApi } from '../../../api/parcel';
@@ -124,7 +124,7 @@ class EmployedHost extends EmployedMixin(Idea) {
 }
 
 const ORG = '/compact/press';
-const REGISTRY_BUSINESS = '/world/terminus/registry/business';
+const REGISTRY_BUSINESS = '/world/terminus/city/registry/business';
 const GROUP_REF = 'managed:g-core';
 const FOUNDER_EMAIL = 'founder@example.com';
 
@@ -143,7 +143,7 @@ function seedGoogleUser(playerId: string, email: string): void {
 async function bootOfficeRegistry(): Promise<OfficeRegistry> {
   const reg = makeStuffAtPath(
     () => new OfficeRegistry(),
-    '/platform/idea/OfficeRegistry',
+    '/platform/idea/registry/OfficeRegistry',
   );
   await reg.onCreate();
   CompactApi._resetOfficeRegistryRefForReload();
@@ -192,7 +192,7 @@ async function warmGovernment(): Promise<void> {
   );
   const cat = makeStuffAtPath(
     () => new GovernmentCatalogue(),
-    '/platform/idea/GovernmentCatalogue',
+    '/platform/idea/catalogue/GovernmentCatalogue',
   );
   await cat.onCreate();
 }
@@ -223,8 +223,16 @@ describe('Authority.fromData', () => {
       kind: 'committee',
       parcel: '/p',
     });
-    // ⛔ No `founder` kind (hiring review, 2026-12-02): an organization the
-    // founder runs names a caretaker OFFICE the founder holds by default.
+    // A person by a linked login (archive D52).
+    expect(Authority.fromData({ kind: 'account', twitch: 'Bobalu_Smallberries' })).toEqual({
+      kind: 'account',
+      twitch: 'Bobalu_Smallberries',
+    });
+    expect(Authority.fromData({ kind: 'account' })).toBeNull();
+    expect(Authority.fromData({ kind: 'account', twitch: ' ' })).toBeNull();
+    // ⛔ No `founder` kind (hiring review, 2026-12-02): an organization run
+    // before anyone can take it names a caretaker OFFICE (a vacant executive
+    // seat, whose duties are the Prime Minister's).
     expect(Authority.fromData({ kind: 'founder' })).toBeNull();
     // ⚠ No `author` kind — the operator axis is an override on top of an
     // authority, never an authority in its own right.
@@ -282,6 +290,23 @@ describe('EmploymentApi.holdsAuthority — the four-kind matrix', () => {
     await expect(
       EmploymentApi.holdsAuthority(mara as unknown as Stuff, ref),
     ).resolves.toBe(false);
+  });
+
+  it('account — the Compact character of the account the login names, and nobody else', async () => {
+    seedGoogleUser('bob-first', 'bob@example.com');
+    seedGoogleUser('carol', 'carol@example.com');
+    const bob = makeAvatar('bob-first');
+    const carol = makeAvatar('carol');
+    const ref: PrincipalRef = { kind: 'account', google: 'bob@example.com' };
+    await expect(EmploymentApi.holdsAuthority(bob, ref)).resolves.toBe(true);
+    await expect(EmploymentApi.holdsAuthority(carol, ref)).resolves.toBe(false);
+    // A login nobody has linked holds nothing.
+    await expect(
+      EmploymentApi.holdsAuthority(bob, { kind: 'account', twitch: 'nobody_here' }),
+    ).resolves.toBe(false);
+    // ⚠ No Prime Minister override: an account head is the person, not a seat.
+    vi.spyOn(CompactApi, 'holdsOffice').mockResolvedValue(true);
+    await expect(EmploymentApi.holdsAuthority(carol, ref)).resolves.toBe(false);
   });
 
   it('office — the founder holds it by default; a non-founder does not', async () => {

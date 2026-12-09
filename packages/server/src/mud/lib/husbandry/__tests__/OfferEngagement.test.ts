@@ -32,7 +32,7 @@ import { ContainmentApi } from '../../../api/containment';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
 import { makeStuff } from '../../security/__tests__/test-setup';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { EventApi } from '../../../api/event';
 import { Stuff as StuffBase } from '../../stuff/Stuff';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -41,7 +41,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 async function makeRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    StuffBase._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    StuffBase._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

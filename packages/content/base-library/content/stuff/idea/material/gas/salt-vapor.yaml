@@ -14,7 +14,7 @@
 # `density`: sodium chloride's 58.4 g a mole over 22.4 L.
 class: /platform/idea/material/Gas
 data:
-  smells: [{ aroma: /base-library/aromas/salt-fume, strength: 400 }]
+  smells: [{ aroma: /base-library/aromas/works/salt-fume, strength: 400 }]
   name: salt vapor
   keywords: [salt vapor, fume, vapor]
   appearance: a white, biting fume

@@ -7,7 +7,7 @@
  * different things wearing one name:
  *
  * - **a piece of furniture you BUY** — a table, a shelf, a rail. The
- *   general store's furnishings line stocks `/stuff/thing/fixture/table`
+ *   general store's furnishings line stocks `/stuff/thing/fixture/fitting/table`
  *   and sells it, so it is somebody's chattel and `Fitting` rightly sits
  *   on `Good`.
  * - **a station built into the premises** — a smoke chimney, a salting

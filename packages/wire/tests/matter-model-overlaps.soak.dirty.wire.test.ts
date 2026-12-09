@@ -82,19 +82,19 @@ declareFile({
 });
 
 const TERMINUS = '/world/terminus';
-const HD = '/world/terminus/hearts-delight';
-const REJ = '/world/terminus/rejection';
-const SEATS = [TERMINUS, HD, REJ, '/world/terminus/hearthworks'];
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const GLOWCAP = '/world/terminus/rejection/thing/glowcap-jar';
-const CROWSFOOT = '/world/terminus/goods-yards/crowsfoot/place/floor';
-const SMITHY = '/world/terminus/hearthworks/place/smithy';
-const SH = '/world/terminus/goods-yards/sugar-house';
+const HD = '/world/terminus/country/hearts-delight';
+const REJ = '/world/terminus/hills/rejection';
+const SEATS = [TERMINUS, HD, REJ, '/world/terminus/city/hearthworks'];
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const GLOWCAP = '/world/terminus/hills/rejection/thing/glowcap-jar';
+const CROWSFOOT = '/world/terminus/city/goods-yards/crowsfoot/place/floor';
+const SMITHY = '/world/terminus/city/hearthworks/place/smithy';
+const SH = '/world/terminus/city/goods-yards/sugar-house';
 const BOILING = `${SH}/place/ground/boiling-floor`;
 const CURING = `${SH}/place/ground/curing-house`;
 const SUGAR_STORE = `${SH}/place/ground/store`;
-const PROVISIONING = '/world/terminus/rejection/place/provisioning';
-const BF = '/world/terminus/hearts-delight/brickfield/place';
+const PROVISIONING = '/world/terminus/hills/rejection/place/provisioning';
+const BF = '/world/terminus/country/hearts-delight/brickfield/place';
 const WEATHERING = `${BF}/weathering-ground`;
 const HACKS = `${BF}/hacks`;
 
@@ -103,10 +103,10 @@ const T = {
   pail: '/stuff/thing/vessel/pail',
   gasAnalyzer: '/stuff/thing/instrument/gas-analyzer',
   inshave: '/trade/coopering/thing/inshave',
-  brick: '/trade/ceramics/thing/brick',
+  brick: '/trade/ceramics/thing/brick/brick',
 };
-const NEW_MAKE = '/trade/distilling/idea/material/new-make';
-const ALLUVIAL = '/world/terminus/hearts-delight/idea/material/alluvial-clay';
+const NEW_MAKE = '/trade/distilling/idea/material/spirit/new-make';
+const ALLUVIAL = '/world/terminus/country/hearts-delight/idea/material/alluvial-clay';
 const TAG = { cask: 'mmosoakcask', exposed: 'mmosoakbrickx', covered: 'mmosoakbrickc' };
 
 const DAY = 86_400;

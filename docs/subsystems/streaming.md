@@ -172,7 +172,10 @@ and notices the tuned players ("the stream ended").
 - **Read-only.** `tune … --youtube <message>` → `read-only` reject. Outbound
   posting (`youtube.force-ssl`, per-player Google OAuth, the quota
   accountant) is deferred; the CLI reserves the shape.
-- **Character → YouTube** is deferred (no channel on `GoogleProfile`).
+- **Character → YouTube in chat** is still deferred: `resolveSpeaker` keeps
+  its YouTube exclusion, so a YouTube chatter always speaks as
+  external-unlinked. (A YouTube *supporter* does resolve to a character for
+  an alert — § Support events — through `GoogleProfile.youtubeChannelId`.)
 - **Live-only bind**; a *new* broadcast on an already-tuned channel means
   re-tuning (viewer auto-rebind deferred; the overlay owner gets a slow
   live-status poll instead).
@@ -190,8 +193,9 @@ the first inbound receiver in the streaming stack. Pieces:
   subscriptions with an explicit `broadcaster_user_id`, so the read path
   needs **no user token at all**), slug → broadcaster-id resolve
   (`GET /channels?slug=`, TTL-cached via `kick.resolveCacheTtlMs`),
-  `chat.message.sent` subscription create/delete, and the webhook
-  public-key fetch.
+  subscription create/delete — `createSubscriptions` asks for chat
+  (`chat.message.sent`) and the four support events in ONE call and keeps
+  every id (broadcast D34) — and the webhook public-key fetch.
 - **`KickWebhookRoutes`** (`POST /webhooks/kick`) — mounts in
   `Server.setupMiddleware` **before the global body parser and before
   session/passport**: signature verification needs the byte-exact raw
@@ -214,8 +218,11 @@ the first inbound receiver in the streaming stack. Pieces:
   memory-only `broadcasterId → subscriptionId` map (a crashed process
   can orphan a subscription on Kick's side — harmless, deliveries for
   un-tuned channels drop at the relay's channel-key miss; a boot-time
-  reconciliation sweep is a named deferred seam). Verified inbound is
-  normalized → `StreamApi.dispatchInbound('kick', …)`.
+  reconciliation sweep is a named deferred seam). `KickWebhookRoutes`
+  hands every verified delivery to `KickRelayReader.handleWebhook`: a chat
+  line is normalized → `StreamApi.dispatchInbound('kick', …)`, a support
+  event → `StreamApi.dispatchSupport` (§ Support events), anything else
+  dropped.
 
 **Binding is persistent, Twitch-style** — no live-only bind, no
 stream-end auto-untune (Kick chatrooms outlive broadcasts; the embed
@@ -305,6 +312,54 @@ refreshed against the Google login app's client; the named channel's
 screen listing `youtube.readonly`; an unverified app is limited to its test
 users (the founder is one).
 
+### ⭐ Support events (broadcast D10, 2026-12)
+
+Beside chat, each reader turns a platform's **support** into
+`NormalizedSupport { channelKey, kind, supporterId, supporterDisplay,
+count?, months? }` (`kind`: `sub` · `gift` · `bits` · `raid` · `member` ·
+`superchat` · `follow`; `count` is gifts given or a raid's viewers) and
+calls `StreamApi.dispatchSupport(service, n)` — never `dispatchInbound`:
+support is neither moderated nor relayed. What it becomes on the overlay
+(alerts, the follow crawl line, the tally) is
+[livestream.md](./livestream.md)'s § Support from the platforms.
+
+| platform | how it arrives | mapping |
+|---|---|---|
+| **Twitch** | a **fourth** chat subscription on the reader's one EventSub session, `channel.chat.notification` (the reader's own `user:read:chat`, no broadcaster grant — read from Twitch's docs 2026-12-05, not yet exercised live); bits on `channel.chat.message`'s `cheer` | `sub` → `sub`; `resub` → `sub` with its cumulative months; `sub_gift` → `gift`; `community_sub_gift` → one `gift` of its `total` (its member `sub_gift` notices, carrying `community_gift_id`, are dropped); `raid` → `raid` with viewers; a cheer → `bits` — **and the line still relays as chat** |
+| **Twitch follows** | `GET /helix/channels/followers` with the **streamer's own** token (`TwitchProfile`, `moderator:read:followers`), read inside the numbers poll | the first read with the grant is the baseline (existing followers are nobody's news); later reads tell the ids not yet seen, oldest first; one page of 100; the seen set is the broadcast's (D33). No grant → no follows |
+| **Kick** | the webhook (§ Kick): `channel.followed`, `channel.subscription.new`, `channel.subscription.renewal`, `channel.subscription.gifts`, on the app token | → `follow`; `sub`; `sub` with `duration` as months; `gift` of as many subs as `giftees`. Kick's own gifted currency is build 0b's and is not subscribed |
+| **YouTube** | the live-chat read: `normalizeItem` reads `snippet.type` | `newSponsorEvent`, `memberMilestoneChatEvent` → `member` (with its month); `membershipGiftingEvent` → `gift` with its count; `superChatEvent`, `superStickerEvent` → `superchat`. Their `displayMessage` still relays as chat (D35) |
+
+An anonymous supporter (no id or name — Twitch's anonymous gifter, Kick's
+`is_anonymous`) has no words and is dropped with a warning (D31).
+
+**Linked or not** — `linkedAccountOf(service, id)` answers the account a
+platform id belongs to: Twitch by `TwitchProfile`, Kick by `KickProfile`,
+and ⭐ **YouTube by `GoogleProfile.youtubeChannelId`** (the channel *Link
+YouTube* records). The alert then names the account's Compact character.
+
+**Linking, for everyone.** Settings shows **Link YouTube**
+(`/auth/google/youtube`), **Link Twitch** (`/auth/twitch/link`) and **Link
+Kick** (`/auth/kick/link`) to **every** account — Link YouTube was the
+streamer's alone. For a streamer (whoever holds the stream controls' state)
+Link Twitch carries `?scope=moderator:read:followers`. The link route takes
+an optional `scope`, checked against the same allowlist as
+`/auth/twitch/reauth` (`AuthRoutes.TWITCH_EXTRA_SCOPES`); it is **additive**
+over the scopes the profile already holds (Twitch grants exactly the set
+asked), an off-list scope redirects `?link=failure`, and a link by an
+already-linked account writes the broadened token back
+(`Application.linkProvider` → `findOrCreateProfile`).
+
+**Staging (D34).** `backend/PlatformStaging.ts` — `TwitchStaging`'s
+sibling, test scaffolding not substrate — puts a fake Kick and a fake
+YouTube under the real readers through `KickClient` /
+`YoutubeClient.setTransportForTest` (test worlds only; they also hand the
+singleton staged credentials), reached through `POST /auth/test-platform`
+(`AUTH_MODE=test`). A staged Kick event enters as a VERIFIED delivery
+(`handleWebhook`; the signature is the route's and is not staged); YouTube
+has ONE staged live broadcast (every test-linked account shares a refresh
+token). `TwitchStaging` gained `support` and `followers` ops.
+
 ### The streamer's own numbers (D16)
 
 While a streamer is on air, `StreamApi.watchNumbers` polls every
@@ -313,7 +368,10 @@ count, start) through the reader token, and — linked — YouTube
 `videos.list?part=liveStreamingDetails` (concurrent viewers). With the chat
 rate (relay lines per minute over five minutes) and who is online, they go
 to the streamer's controls card only (`stream.state`), never to the feed.
-The poll stops itself off air.
+The poll stops itself off air. The broadcast build hangs three more reads
+on it: the Twitch follower diff (above), and the broadcast's two signal
+watches — the streamer's own chat and the realm's reactions — open while it
+runs ([livestream.md](./livestream.md) § The broadcast log).
 
 ## Moderation of relayed chat
 
@@ -432,3 +490,9 @@ transport).
 **Stream arrival (2026-11-24, MR !655)** — the overlay's channels became the
 program's proven feeds (the `OVERLAY_*` env retired); `watch` plays in the
 client's one `StreamPlayer`, muted on load.
+
+**The broadcast build (2026-12, `build/broadcast`)** — support events from
+all three platforms (`dispatchSupport`, Twitch's `channel.chat.notification`
++ cheers + the follower read, Kick's four support subscriptions, YouTube's
+`snippet.type`), YouTube in `linkedAccountOf`, the link route's `scope`,
+the three Settings links for everyone, `PlatformStaging`.

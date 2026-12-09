@@ -110,13 +110,18 @@ describe('KickClient', () => {
     expect(await client.resolveSlug('nobody', 60_000)).toBe('unknown');
   });
 
-  it('createChatSubscription sends the exact body and returns the id', async () => {
-    const { transport, fetchMock } = makeTransport(defaultRoutes);
+  it('⭐ createSubscriptions asks for the chat and the four support events, and returns every id', async () => {
+    const { transport, fetchMock } = makeTransport((url, init) => {
+      if (url.includes('/events/subscriptions') && init?.method === 'POST') {
+        return res({ data: [{ subscription_id: 'sub-1' }, { subscription_id: 'sub-2' }, { name: 'x', error: 'nope' }] });
+      }
+      return defaultRoutes(url);
+    });
     const client = KickClient.forTest(transport);
 
-    const created = await client.createChatSubscription('123');
+    const created = await client.createSubscriptions('123');
 
-    expect(created).toEqual({ id: 'sub-1' });
+    expect(created).toEqual({ ids: ['sub-1', 'sub-2'] });
     const call = fetchMock.mock.calls.find(([u]) =>
       String(u).includes('/events/subscriptions')
     )!;
@@ -124,22 +129,28 @@ describe('KickClient', () => {
     const body = JSON.parse(String(call[1]!.body)) as Record<string, unknown>;
     expect(body).toEqual({
       broadcaster_user_id: 123,
-      events: [{ name: 'chat.message.sent', version: 1 }],
+      events: [
+        { name: 'chat.message.sent', version: 1 },
+        { name: 'channel.followed', version: 1 },
+        { name: 'channel.subscription.new', version: 1 },
+        { name: 'channel.subscription.renewal', version: 1 },
+        { name: 'channel.subscription.gifts', version: 1 },
+      ],
       method: 'webhook',
     });
   });
 
-  it('createChatSubscription throws on non-2xx without leaking the secret', async () => {
+  it('createSubscriptions throws on non-2xx without leaking the secret', async () => {
     const { transport } = makeTransport((url) => {
       if (url.includes('oauth/token')) return res(TOKEN_BODY);
       return res({}, false, 429);
     });
     const client = KickClient.forTest(transport);
-    await expect(client.createChatSubscription('123')).rejects.toThrow(
+    await expect(client.createSubscriptions('123')).rejects.toThrow(
       /429/
     );
     await expect(
-      client.createChatSubscription('123')
+      client.createSubscriptions('123')
     ).rejects.not.toThrow(/shh-secret/);
   });
 

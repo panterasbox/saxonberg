@@ -11,12 +11,12 @@ import type { Channel } from '../../../lib/social/Channel';
 import type { ChannelAnonymity } from '../../../lib/social/Channel';
 import type Subject from '../../../lib/forum/Subject';
 import type { AdHocChannel } from '../../../lib/social/AdHocChannel';
-import type ChannelCatalogue from '../ChannelCatalogue';
+import type ChannelCatalogue from '../catalogue/ChannelCatalogue';
 import type {
   ChannelActResult,
   ChannelHistoryResult,
   ChannelSubscription,
-} from '../ChannelCatalogue';
+} from '../catalogue/ChannelCatalogue';
 import { TemplatePaths } from '../../../lib/paths';
 
 const CATALOGUE_PATH = TemplatePaths.channelCatalogue;

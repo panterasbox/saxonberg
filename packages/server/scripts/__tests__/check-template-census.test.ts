@@ -14,12 +14,12 @@ describe('refsOf — the template-path field grammar', () => {
   it('reads plain and {template, onto} props/cast', () => {
     const refs = refsOf({
       props: [
-        '/stuff/thing/fixture/bed',
+        '/stuff/thing/fixture/furniture/bed',
         { template: '/trade/hospitality/thing/shaker', onto: '/trade/hospitality/thing/well' },
       ],
     });
     expect(refs.map((r) => r.path)).toEqual([
-      '/stuff/thing/fixture/bed',
+      '/stuff/thing/fixture/furniture/bed',
       '/trade/hospitality/thing/shaker',
       '/trade/hospitality/thing/well',
     ]);

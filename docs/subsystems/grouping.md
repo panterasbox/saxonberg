@@ -124,7 +124,7 @@ the contract reserves the slot but v1 routes writes through the
 
 ## `GroupRegistry` and `GroupApi`
 
-The registry is a singleton Idea at `/platform/idea/GroupRegistry`, composed
+The registry is a singleton Idea at `/platform/idea/registry/GroupRegistry`, composed
 with `onCreate`. Its `onCreate` instantiates the
 three v1 providers and indexes them by source. It follows the
 **catalogue / registry naming convention**: registries hold *code*
@@ -314,9 +314,11 @@ Api stays thin) — dispatching on `kind`:
 - `system` → nobody;
 - `player` → `templatePath === actor.getTemplatePath()`;
 - `office` → `CompactApi.holdsOffice(actor, office)`, which already
-  encodes *absence of a handoff row = founder default* and fails closed
-  with no registry. **Never** a stamped player id, **never** `isFounder`
-  directly. An empty office key fails closed.
+  encodes the vacancy rule (*absence of a handoff row = a vacant seat,
+  whose duties rest with the office that appoints it* — the Prime
+  Minister for an executive seat, nobody for an elected one) and fails
+  closed with no registry. **Never** a stamped player id. An empty office
+  key fails closed.
 
 Consequence: handing the seat (`office assign`) hands every group the
 office owns, with **no data migration** — the Group row is never
@@ -333,7 +335,7 @@ committee it debuted on was folded into the executive in wave 3).
 ## The `group` verb suite
 
 The `group` controllers are the player-facing surface for the managed
-provider. The YAML lives at `content/platform/cmd/social/group.yaml`, and
+provider. The YAML lives at `content/platform/cmd/social/gathering/group.yaml`, and
 each subcommand names its own controller — `Group<Sub>Controller` over
 `GroupControllerBase` (the Avatar narrowing, `findGroupByName`,
 `ownerOrAdmin`, `describeOwner`; bare `group` is `GroupListController` —

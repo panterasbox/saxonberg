@@ -56,7 +56,7 @@ import { SpeciesApi } from '../../api/species';
 import { MixinApi } from '../../api/mixin';
 
 /** The branch Gus's gear templates live under — all six are Things. */
-const ROOT = '/world/terminus/university-avenue/thing';
+const ROOT = '/world/terminus/city/university-avenue/thing';
 
 /**
  * Worn/wielded gear — each item resolves its OWN body-plan slot claim

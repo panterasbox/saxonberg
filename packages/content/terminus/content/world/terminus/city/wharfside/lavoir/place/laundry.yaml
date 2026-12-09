@@ -1,0 +1,30 @@
+# The laundry — the laundress's back room (cleanliness D27): the copper,
+# the soap on its shelf, the lye in its flask. Shut and warm and steaming.
+extends: /stuff/place/brick-and-slate
+class: /platform/place/PersistentHall
+data:
+  coords: { x: -1, y: 0, z: 0 }
+  # ⭐ What light there is comes through from the lavoir's open side.
+  ambientSource: sky
+  ambientOpening: doorway
+  shortDescription: laundry
+  keywords: [laundry, wash-house, back-room]
+  register: definite
+  longDescription: |
+    A low back room full of steam, with a copper boiler set into brickwork in one corner and its fire door glowing. Shelves hold bars of soap curing in a row, a flask of lye with a rag round its neck, and folded washing waiting to go back to whoever it belongs to.
+  exits:
+    east:
+      destination: /world/terminus/city/wharfside/lavoir/place/lavoir
+      media: [ground]
+      edgeMinutes: 1
+  # A lamp kept lit — it keeps evening hours (cleanliness, the browser walk).
+  adornments:
+    - { template: /world/terminus/city/wharfside/lavoir/thing/laundry-lamp, slot: lamp:laundry }
+  props:
+    - /stuff/thing/fixture/water-fixture/copper
+    - /trade/chandlery/thing/soap-bar
+    - /trade/chandlery/thing/lye-flask
+  details:
+    doorway:
+      keywords: [doorway, door]
+      description: A low doorway onto the lavoir, the only light in here, grey with steam.

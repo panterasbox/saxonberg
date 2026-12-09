@@ -106,35 +106,35 @@ declareFile({
 /* ───────────────────────────── places ───────────────────────────── */
 
 const TERMINUS = '/world/terminus';
-const HD = '/world/terminus/hearts-delight';
-const REJ = '/world/terminus/rejection';
+const HD = '/world/terminus/country/hearts-delight';
+const REJ = '/world/terminus/hills/rejection';
 /** The committees a staging session sits on — the extents its `eval`s run in. */
 const SEATS = [TERMINUS, HD, REJ];
 
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const GLOWCAP = '/world/terminus/rejection/thing/glowcap-jar';
-const SH = '/world/terminus/goods-yards/sugar-house';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const GLOWCAP = '/world/terminus/hills/rejection/thing/glowcap-jar';
+const SH = '/world/terminus/city/goods-yards/sugar-house';
 const BOILING = `${SH}/place/ground/boiling-floor`;
 const CURING = `${SH}/place/ground/curing-house`;
 const SUGAR_STORE = `${SH}/place/ground/store`;
-const PROVISIONING = '/world/terminus/rejection/place/provisioning';
-const SUGARBUSH = '/world/terminus/rejection/hanging-wood/sugarbush';
-const MOUTH = '/world/terminus/estuary/estuary-mouth';
-const CROWSFOOT = '/world/terminus/goods-yards/crowsfoot/place/floor';
-const BF = '/world/terminus/hearts-delight/brickfield/place';
+const PROVISIONING = '/world/terminus/hills/rejection/place/provisioning';
+const SUGARBUSH = '/world/terminus/hills/rejection/hanging-wood/sugarbush';
+const MOUTH = '/world/terminus/coast/estuary/estuary-mouth';
+const CROWSFOOT = '/world/terminus/city/goods-yards/crowsfoot/place/floor';
+const BF = '/world/terminus/country/hearts-delight/brickfield/place';
 const POTTERS_SHOP = `${BF}/potters-shop`;
 const WEATHERING = `${BF}/weathering-ground`;
 const HACKS = `${BF}/hacks`;
-const CREAMERY = '/world/terminus/hearts-delight/creamery/place/floor';
-const PUT_IN = '/world/terminus/rejection/put-in/landing';
-const TOWN_QUAY = '/world/terminus/harbor/town-quay';
-const HESPER = '/world/terminus/hesper/structure';
-const HESPER_DECK = '/world/terminus/hesper/deck';
-const HESPER_CO = '/world/terminus/hesper/idea/outfit';
+const CREAMERY = '/world/terminus/country/hearts-delight/creamery/place/floor';
+const PUT_IN = '/world/terminus/hills/rejection/put-in/landing';
+const TOWN_QUAY = '/world/terminus/city/harbor/town-quay';
+const HESPER = '/world/terminus/ships/hesper/structure';
+const HESPER_DECK = '/world/terminus/ships/hesper/deck';
+const HESPER_CO = '/world/terminus/ships/hesper/idea/outfit';
 const KESTREL = '/stuff/idea/Watercourse/kestrel';
 /** The water pack's extent — where an `eval` may read the river's own catalogue. */
 const WATER = '/system/water';
-const CHANDLERY = '/world/terminus/wharfside/chandlery/place/floor';
+const CHANDLERY = '/world/terminus/city/wharfside/chandlery/place/floor';
 
 /* ───────────────────────────── rows ───────────────────────────── */
 
@@ -146,10 +146,10 @@ const T = {
   stave: '/trade/coopering/thing/stave',
   driver: '/trade/coopering/thing/driver',
   wineBottle: '/trade/winemaking/thing/wine-bottle',
-  crock: '/trade/ceramics/thing/crock',
-  ceramicJug: '/trade/ceramics/thing/jug',
+  crock: '/trade/ceramics/thing/clay-vessel/crock',
+  ceramicJug: '/trade/ceramics/thing/clay-vessel/jug',
   plantPot: '/trade/ceramics/thing/plant-pot-small',
-  brick: '/trade/ceramics/thing/brick',
+  brick: '/trade/ceramics/thing/brick/brick',
   dairyJug: '/trade/dairying/thing/jug',
   rowboat: '/system/transport/thing/rowboat',
   billet: '/trade/forestry/thing/billet',
@@ -161,13 +161,13 @@ const T = {
   hygrometer: '/stuff/thing/instrument/hygrometer',
   quicklime: '/trade/quarrying/thing/quicklime',
   curingPot: '/trade/sugar/thing/curing-pot',
-  waterskin: '/world/terminus/general-store/thing/waterskin',
+  waterskin: '/world/terminus/city/general-store/thing/waterskin',
 };
 
 const M = {
   strike: '/trade/sugar/idea/material/strike',
   mapleStrike: '/trade/forestry/idea/material/maple-strike',
-  whiskey: '/trade/distilling/idea/material/whiskey',
+  whiskey: '/trade/distilling/idea/material/spirit/whiskey',
   water: '/stuff/idea/material/bulk/water',
   saltWater: '/stuff/idea/material/bulk/salt-water',
   redWine: '/trade/winemaking/idea/material/red',
@@ -176,16 +176,16 @@ const M = {
   stoneware: '/stuff/idea/material/ceramic/stoneware',
   terracotta: '/stuff/idea/material/ceramic/terracotta',
   clay: '/stuff/idea/material/earth/clay',
-  alluvial: '/world/terminus/hearts-delight/idea/material/alluvial-clay',
+  alluvial: '/world/terminus/country/hearts-delight/idea/material/alluvial-clay',
   leadGlaze: '/stuff/idea/material/glaze/lead',
   pitch: '/stuff/idea/material/bulk/pitch',
 };
 
 /** Aromas, by path — what a whiskey fill leaves in the wall (W4's `absorbed`). */
-const SPIRIT_AROMA = '/base-library/aromas/alcohol/spirit';
-const BEER_AROMA = '/base-library/aromas/alcohol/beer';
+const SPIRIT_AROMA = '/base-library/aromas/food/alcohol/spirit';
+const BEER_AROMA = '/base-library/aromas/food/alcohol/beer';
 /** The distiller of record at Crowsfoot — Wren Ashby, the hand. */
-const DISTILLER = '/world/terminus/goods-yards/crowsfoot/agent/hand';
+const DISTILLER = '/world/terminus/city/goods-yards/crowsfoot/agent/hand';
 
 /**
  * Unique keywords each staged thing carries, so it is found again after the
@@ -895,7 +895,7 @@ suite('⭐⭐ one leak — pores, flaws, joints (AC 1, 2)', () => {
       parts: [
         { part: 'stave', template: T.stave, count: 30, role: 'structural', material: '/stuff/idea/material/wood/oak', grade: 'fair', condition: 1, failed: 1, makers: [], plural: 'staves' },
         { part: 'head', template: '/trade/coopering/thing/cask-head', count: 2, role: 'structural', material: '/stuff/idea/material/wood/oak', grade: 'fair', condition: 1, failed: 0, makers: [] },
-        { part: 'hoop', template: '/trade/smithing/thing/hoop', count: 6, role: 'fastener', material: '/stuff/idea/material/element/iron', grade: 'fair', condition: 1, failed: 0, makers: [] },
+        { part: 'hoop', template: '/trade/smithing/thing/part/hoop', count: 6, role: 'fastener', material: '/stuff/idea/material/element/iron', grade: 'fair', condition: 1, failed: 0, makers: [] },
       ],
       joints: [
         { key: 'hooping', method: '/trade/coopering/joints/tight-hooped', members: ['stave', 'head'], fastener: 'hoop', tension: 1, maker: '' },

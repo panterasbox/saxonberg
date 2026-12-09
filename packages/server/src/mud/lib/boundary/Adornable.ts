@@ -59,7 +59,6 @@ import type {
   HydrateContext,
   MixinSlice,
 } from '../persistence/PersistenceSlice';
-import type { AnyConstructor } from '../../api/mixin';
 
 /**
  * One `adornments` entry. A bare path string clones the template and
@@ -183,7 +182,7 @@ export function AdornableMixin<TBase extends MixinConstructor<Stuff & Container>
         // its own `(scope, key)` record and is skipped.
         const slot = adornable.slotOfFixture(f);
         if (!slot || MixinApi.isPersistable(f)) continue;
-        const fields = runtimeFields(f, ctx);
+        const fields = ctx.runtimeFields(f);
         if (Object.keys(fields).length > 0) fixtures[slot] = fields;
       }
       // ⭐ ...and what stands in the host's WAYS: a pane's grime rides the
@@ -193,7 +192,7 @@ export function AdornableMixin<TBase extends MixinConstructor<Stuff & Container>
       // restored wins, exactly as before.
       for (const [key, boundary] of waysOf(host)) {
         if (MixinApi.isPersistable(boundary)) continue;
-        const fields = runtimeFields(boundary, ctx);
+        const fields = ctx.runtimeFields(boundary);
         if (Object.keys(fields).length > 0) fixtures[key] = fields;
       }
       const out: FixturesSlice = { fields: {} };
@@ -521,28 +520,3 @@ function waysOf(host: Stuff): Array<[string, Stuff]> {
   return out;
 }
 
-/**
- * A fixture's RUNTIME state — its persistent fields marked `runtimeState`,
- * marshalled by the field pass's own capture. Authored fields are left to
- * the row.
- */
-function runtimeFields(
-  target: Stuff,
-  ctx: CaptureContext,
-): Record<string, unknown> {
-  const meta = MixinApi.getAllFieldMeta(target.constructor as AnyConstructor);
-  const wanted = new Set(
-    Object.entries(meta)
-      .filter(([, m]) => m.persistent === true && m.runtimeState === true)
-      .map(([name]) => name),
-  );
-  if (wanted.size === 0) return {};
-  const out: Record<string, unknown> = {};
-  for (const slice of Object.values(ctx.captureState(target))) {
-    if (!('fields' in slice)) continue;
-    for (const [f, v] of Object.entries(slice.fields)) {
-      if (wanted.has(f)) out[f] = v;
-    }
-  }
-  return out;
-}

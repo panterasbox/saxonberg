@@ -84,9 +84,9 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const WARD = '/world/terminus/infirmary/ward';
-const GRAVES = '/world/terminus/necropolis/ground';
-const SMITHY = '/world/terminus/hearthworks/place/smithy';
+const WARD = '/world/terminus/city/infirmary/ward';
+const GRAVES = '/world/terminus/city/necropolis/ground';
+const SMITHY = '/world/terminus/city/hearthworks/place/smithy';
 
 let patient: Session;
 

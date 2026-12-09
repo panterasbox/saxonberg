@@ -10,7 +10,7 @@ data:
   electricalConductivity: 0.2
   hardness: 2
   nutrients: [protein, water, fat]
-  smells: [{ aroma: /base-library/aromas/flesh/raw-meat, strength: 60 }]
+  smells: [{ aroma: /base-library/aromas/food/flesh/raw-meat, strength: 60 }]
   specificHeat: 3500
   spoilActivationEnergy: 80000
   tags: [tissue, animal, muscle, organic, edible, food, meat, raw]

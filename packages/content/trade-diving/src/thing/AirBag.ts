@@ -35,8 +35,8 @@ const AIR_SCALE = 200;
 export default class AirBag extends TieableMixin(BuoyMixin(BulkableMixin(Good))) {
   static commandContributions: CommandContributions = {
     self: [],
-    environment: ['platform/cmd/inventory/tie.yaml'],
-    peers: ['platform/cmd/inventory/untie.yaml'],
+    environment: ['platform/cmd/inventory/cordage/tie.yaml'],
+    peers: ['platform/cmd/inventory/cordage/untie.yaml'],
   };
 
   /** What it is lashed to (runtime) — it goes where that goes. */

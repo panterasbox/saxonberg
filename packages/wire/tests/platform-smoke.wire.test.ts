@@ -42,7 +42,7 @@ let founder: Session;
 
 beforeAll(async () => {
   player = await standIn(PLAZA, 'smoke');
-  // The founder holds the PM seat by founder default, so heads the
+  // The founder holds the PM seat (the deploy credential's rule), so heads the
   // executive, which holds the platform — the authority `pack status`
   // wants, obtained the way production obtains it
   // (`FOUNDER_GOOGLE_EMAIL`, read by `OfficeRegistry` at boot). Nothing

@@ -1,7 +1,7 @@
 # A rubber apron — ⭐ one piece, cast on an apron mould (rubber build).
 # Spill vitriol on it and it runs off: the acid eats a linen apron and
 # leaves this one as it was. The tanner's and the dyer's apron.
-extends: /stuff/thing/apron
+extends: /stuff/thing/clothes/kind/apron
 data:
   shortDescription: rubber apron
   keywords: [apron, "rubber apron", rubber]

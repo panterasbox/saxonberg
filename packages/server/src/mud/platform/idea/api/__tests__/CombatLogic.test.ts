@@ -58,7 +58,7 @@ import { PartyMemberMixin } from "../../../../lib/party/PartyMember";
 import { Party } from "../../Party";
 import { type FormationPolicy } from "../../../../lib/combat/Formation";
 import type { Channel } from "../../../../lib/material/Channel";
-import EventRegistry from "../../EventRegistry";
+import EventRegistry from "../../registry/EventRegistry";
 import { EventApi } from "../../../../api/event";
 import Exit from "../../../../lib/boundary/Exit";
 import Location from "../../../../lib/place/Location";
@@ -220,7 +220,7 @@ function makeFighter(room: TestRoom, opts: FighterOpts = {}): TestFighter {
 async function bootRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    stampTemplatePathForTest(r, "/platform/idea/EventRegistry");
+    stampTemplatePathForTest(r, "/platform/idea/registry/EventRegistry");
     return r;
   });
   StuffApi.unregister(reg);

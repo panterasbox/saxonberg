@@ -1,0 +1,6 @@
+# A heap of straw (organism-sleep W2) — bedding an animal beds down in when
+# its kind names `straw` among its `cover` words (D12). The world's straw
+# bedding (`/stuff/thing/fixture/furniture/straw-bedding`), stood in the plaza for the
+# drive's cat. `testharness vanish` takes it out of the world (fixed in
+# place or not) to see a body lie on the ground instead. ⚠ TEST-ONLY.
+extends: /stuff/thing/fixture/furniture/straw-bedding

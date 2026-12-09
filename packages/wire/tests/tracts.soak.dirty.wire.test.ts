@@ -33,11 +33,11 @@ declareFile({
 });
 
 const DAY = 86_400;
-const VALLEY = '/world/terminus/hearts-delight/valley';
-const VALLEY_LANE = '/world/terminus/hearts-delight/place/valley-lane';
-const REALTY = '/world/terminus/realty/office';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const STORE = '/world/terminus/general-store/shop-floor';
+const VALLEY = '/world/terminus/country/hearts-delight/valley';
+const VALLEY_LANE = '/world/terminus/country/hearts-delight/place/valley-lane';
+const REALTY = '/world/terminus/city/realty/office';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const STORE = '/world/terminus/city/general-store/shop-floor';
 
 const record: string[] = [];
 function note(line: string): void {

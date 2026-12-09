@@ -94,8 +94,8 @@ no separate edge documents. They are **authored and stored**; their runtime
 *consumption* (prerequisite gating, evidence propagation) is deferred. The
 graph is real and queryable; the estimator just doesn't walk it yet.
 
-`DisciplineCatalogue` (`platform/idea/DisciplineCatalogue.ts`,
-`/platform/idea/DisciplineCatalogue`) is a **lazy dictionary**: an `Idea`
+`DisciplineCatalogue` (`platform/idea/catalogue/DisciplineCatalogue.ts`,
+`/platform/idea/catalogue/DisciplineCatalogue`) is a **lazy dictionary**: an `Idea`
 warming a `Map<key, DisciplineDescriptor>` in `onCreate` from one
 `Template.findByClass` (listed `LAZY_DICT` in `check-template-scans`) —
 the descriptors it keeps (stock, conferrals, specializes) are the data

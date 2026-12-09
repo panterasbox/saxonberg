@@ -26,7 +26,7 @@ declareFile({
 });
 
 // The infirmary ward — has the basin (water) that affords `wash`/`cool`.
-const WARD = '/world/terminus/infirmary/ward';
+const WARD = '/world/terminus/city/infirmary/ward';
 
 let patient: Session;
 

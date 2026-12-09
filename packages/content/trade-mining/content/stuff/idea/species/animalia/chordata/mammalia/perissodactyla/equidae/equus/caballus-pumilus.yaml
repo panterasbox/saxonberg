@@ -16,7 +16,7 @@ data:
   sleepBout: 0.25
   sleepsStanding: true
   cover: [straw]
-  smells: [{ aroma: /base-library/aromas/animal/horse, strength: 15 }]
+  smells: [{ aroma: /base-library/aromas/living/animal/horse, strength: 15 }]
   binomial: Equus caballus pumilus
   commonNames: ["pit pony", "pony", "horse"]
   # ⭐ Most pit ponies were geldings (D8, W7): a stallion carries the part

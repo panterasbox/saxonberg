@@ -9,7 +9,7 @@
 import "../../../../../test-bootstrap";
 import { withSaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import GroupRegistry from "../../GroupRegistry";
+import GroupRegistry from "../../registry/GroupRegistry";
 import { GroupApi } from "../../../../api/group";
 import { StuffApi } from "../../../../api/stuff";
 import { Group } from "../../../../lib/social/Group";
@@ -45,7 +45,7 @@ function installStore(): void {
 }
 
 async function boot(): Promise<GroupRegistry> {
-  const reg = makeStuffAtPath(() => new GroupRegistry(), "/platform/idea/GroupRegistry");
+  const reg = makeStuffAtPath(() => new GroupRegistry(), "/platform/idea/registry/GroupRegistry");
   await reg.onCreate();
   return reg;
 }

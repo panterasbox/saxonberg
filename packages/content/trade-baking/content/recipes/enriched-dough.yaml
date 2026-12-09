@@ -43,7 +43,7 @@ toolCapabilities: []
 outputTemplate: /trade/baking/thing/dough-trough
 outputAppearance: a rich yellow dough, soft and slack and smelling faintly of egg
 outputApplication: bulk
-outputMaterial: /stuff/idea/material/food/dough
+outputMaterial: /stuff/idea/material/food/dough/dough
 difficulty: standard
 discipline: baking
 # Kneading: flour on the hands and on the floor (cleanliness D6).

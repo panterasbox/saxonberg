@@ -244,7 +244,7 @@ const seatDuties: Array<{
 function nightlyBeatMs(): number {
   const row = join(
     CONTENT,
-    'platform/content/settings/behavior.yaml',
+    'platform/content/settings/platform/behavior.yaml',
   );
   if (!existsSync(row)) return BEAT_NIGHTLY_MS_DEFAULT;
   try {

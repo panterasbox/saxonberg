@@ -16,7 +16,11 @@
  *   5. a pack ships documents only in dirs a kind declared by itself or a
  *      pack it depends on;
  *   6. a `unique` keyword means one document across every pack (the word
- *      dispatches without asking — an emote, a formation).
+ *      dispatches without asking — an emote, a formation);
+ *   7. a kind its catalogue resolves by LEAF ({@link LEAF_KEYED_KINDS}) ships
+ *      each leaf once across every pack and every folder, though its other
+ *      words may repeat — a folder groups the files and never changes the
+ *      name an author or a recipe line writes (row-folders D2, G3).
  *
  * Usage: tsx scripts/check-document-kinds.ts
  */
@@ -54,6 +58,13 @@ function serviceFileExists(by: string, sources: ReturnType<typeof packSources>):
   const logic = `${file.slice(0, file.lastIndexOf('/') + 1)}${leaf.charAt(0).toUpperCase()}${leaf.slice(1)}Logic.ts`;
   return by.includes('/idea/api/') && existsSync(logic);
 }
+
+/**
+ * Kinds whose catalogue finds a document by its file's leaf (`RecipeCatalogue`
+ * by a recipe's name), but whose keywords legitimately repeat (two wines, two
+ * vermouths) so the kind cannot be `unique`. The leaf alone must be.
+ */
+export const LEAF_KEYED_KINDS: readonly string[] = ['recipe'];
 
 export function checkDocumentKinds(content: string = CONTENT): string[] {
   const findings: string[] = [];
@@ -133,6 +144,23 @@ export function checkDocumentKinds(content: string = CONTENT): string[] {
             findings.push(`${name} word '${word}' is shipped twice: ${first} and ${here} (the kind is unique)`);
           } else seen.set(word, here);
         }
+      }
+    }
+  }
+  // Leaf-keyed kinds: one document per leaf across every pack and folder.
+  for (const name of LEAF_KEYED_KINDS) {
+    const shipped = declared.get(name)?.kind.shipped();
+    if (!shipped?.dir) continue;
+    const seen = new Map<string, string>();
+    for (const m of manifests.values()) {
+      const dir = join(m.dir, 'content', shipped.dir);
+      if (!existsSync(dir) || !statSync(dir).isDirectory()) continue;
+      for (const file of walk(dir, shipped.ext)) {
+        const leaf = file.slice(file.lastIndexOf('/') + 1).replace(new RegExp(`\\.${shipped.ext}$`), '');
+        const here = relative(content, file);
+        const first = seen.get(leaf);
+        if (first) findings.push(`${name} '${leaf}' is shipped twice: ${first} and ${here} (its catalogue finds it by leaf)`);
+        else seen.set(leaf, here);
       }
     }
   }

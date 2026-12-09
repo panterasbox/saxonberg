@@ -1,10 +1,10 @@
 verbs: [reserve]
 category: banking
-controller: /platform/idea/cmd/banking/ReserveDashboardController
+controller: /platform/idea/cmd/banking/reserve/ReserveDashboardController
 description: "The Central Bank — the Governor's dashboard, the Schedule's reserve rows, the audit, the recorded override"
 help: |
   The Central Bank's surface, Governor-gated (the `central-bank-governor`
-  office — the founder by default, or a handed-off holder).
+  office — its holder, or the Prime Minister while the seat is vacant).
 
   The reserve does not issue money by hand. It runs TWO PUBLISHED RULES:
   the window (temporary money — a chartered bank presents secured
@@ -35,10 +35,10 @@ validators:
   - /lib/command/validators/requiresGovernor
 subcommands:
   supply:
-    controller: /platform/idea/cmd/banking/ReserveSupplyController
+    controller: /platform/idea/cmd/banking/reserve/ReserveSupplyController
     description: "Money supply + reconciliation audit"
   set:
-    controller: /platform/idea/cmd/banking/ReserveSetController
+    controller: /platform/idea/cmd/banking/reserve/ReserveSetController
     description: "Write a reserve.* row or a Governor's Tier C dial, on the record"
     args:
       - name: row
@@ -48,7 +48,7 @@ subcommands:
         type: string
         required: true
   override:
-    controller: /platform/idea/cmd/banking/ReserveOverrideController
+    controller: /platform/idea/cmd/banking/reserve/ReserveOverrideController
     description: "The recorded emergency mint: <amount> to <target> \"<reason>\""
     args:
       - name: amount
@@ -66,7 +66,7 @@ subcommands:
         required: true
         greedy: true
   retire:
-    controller: /platform/idea/cmd/banking/ReserveRetireController
+    controller: /platform/idea/cmd/banking/reserve/ReserveRetireController
     description: "The recorded retirement: <amount> from <target> \"<reason>\" back to the reserve"
     args:
       - name: amount

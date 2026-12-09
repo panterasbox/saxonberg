@@ -1,0 +1,11 @@
+# Terminus — Departure Gate C's terminal (OUT OF SERVICE, D8). Authored-static
+# non-operational: grey status light, no routes, and the TPA ride fork refuses
+# a departure from it (status read at authorization). The hub's visible
+# expansion capacity.
+class: /system/tpa/thing/TpaTerminal
+data:
+  seatIn: /world/terminus/city/terminal/place/departure-gate-c
+  shortDescription: Teleport Authority terminal
+  keywords: [terminal, gate-c, teleport, authority]
+  directionality: departure
+  status: out-of-service

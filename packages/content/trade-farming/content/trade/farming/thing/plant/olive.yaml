@@ -2,17 +2,15 @@
 # Drought-hardy and patient: content on nearly dry ground, slowest
 # to bear, and wanting the most light of anything on this list.
 # No moisture reserve — the water lives in the ground (see peace-lily).
-class: /platform/thing/Plant
+extends: /trade/farming/thing/plant/kind/plant
 data:
   shortDescription: olive tree
   keywords: ["olive tree", olive, tree, plant]
   longDescription: |
     A silver-leaved olive, trunk already going gnarled the way olives do from the start.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/olea/europaea
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/olive
-  harvestTemplatePath: /trade/farming/thing/olive
+  harvestTemplatePath: /trade/farming/thing/provision/olive
   nutrientDraw: 8
   profile:
     moistureHappyAt: 0.15

@@ -10,5 +10,5 @@ inputSlots:
 - { slot: sour, category: lime-juice, minGrade: fair, measureL: 0.015 }
 toolCapabilities: [shaker]
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/coupe
+outputTemplate: /trade/hospitality/thing/serving-vessel/coupe
 outputAppearance: a pink cosmopolitan

@@ -25,7 +25,7 @@ import { ContainmentApi } from '../../../api/containment';
 import Locale from '../../../platform/place/Locale';
 import { Emote } from '../Emote';
 import { EmoteGrammarRunner } from '../EmoteGrammar';
-import ChannelCatalogue from '../../../platform/idea/ChannelCatalogue';
+import ChannelCatalogue from '../../../platform/idea/catalogue/ChannelCatalogue';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { IGNORED_LIST, BLOCKED_LIST } from '../Contacts';
 import type { User } from '../../identity/User';
@@ -148,7 +148,7 @@ describe('ignore at delivery', () => {
 describe('block at the group DM', () => {
   it('⭐ a group DM leaves out whoever blocks its maker — the rest are in it', async () => {
     keep(bea, BLOCKED_LIST, 'cal');
-    const channels = makeStuffAtPath(() => new ChannelCatalogue(), '/platform/idea/ChannelCatalogue');
+    const channels = makeStuffAtPath(() => new ChannelCatalogue(), '/platform/idea/catalogue/ChannelCatalogue');
     const ad = channels.openAdHoc(cal, [cal, bea, iffy]);
     expect([...ad.members]).toEqual([cal, iffy]);
   });

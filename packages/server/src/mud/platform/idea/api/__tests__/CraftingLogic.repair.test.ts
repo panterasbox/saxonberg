@@ -33,7 +33,7 @@ import { DurableMixin } from '../../../../lib/material/Durable';
 import { BulkableMixin } from '../../../../lib/bulk/Bulkable';
 import { ScheduleApi } from '../../../../api/schedule';
 import { PerceptionApi } from '../../../../api/perception';
-import RecipeCatalogue from '../../RecipeCatalogue';
+import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
 import { Reserve } from '../../../../lib/reserve/Reserved';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { ContainerMixin } from '../../../../lib/spatial/Container';
@@ -124,7 +124,7 @@ beforeEach(async () => {
   registerMaterial(LEATHER, 'leather', ['organic', 'leather', 'hide']);
   const catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    '/platform/idea/RecipeCatalogue',
+    '/platform/idea/catalogue/RecipeCatalogue',
   );
   await catalogue.warm();
   room = makeStuff(() => new TestRoom());
@@ -287,7 +287,7 @@ describe('CraftingLogic.repair', () => {
     // runs at the engagement's completion, a fresh scheduled root with no
     // command frame. This drives it through that root, not a test shim.
     ContainmentApi.move(makeHotForge(), room);
-    for (const a of ['/base-library/aromas/oak', '/base-library/aromas/char']) {
+    for (const a of ['/base-library/aromas/living/oak', '/base-library/aromas/works/char']) {
       PerceptionApi.aromas().remember(a, { threshold: 1 }, null);
     }
     const oak = makeStuffAtPath(() => {
@@ -296,7 +296,7 @@ describe('CraftingLogic.repair', () => {
       w.setTags(['wood']);
       w.setDensity(Quantity.of(750, 'kg/m³'));
       w.setWaterAbsorptionCapacity(Quantity.of(28, '%'));
-      void w.setImparts([{ type: '/base-library/aromas/oak', amount: 15 }]);
+      void w.setImparts([{ type: '/base-library/aromas/living/oak', amount: 15 }]);
       return w;
     }, '/stuff/idea/material/_test/rp-oak');
     const charred = makeStuffAtPath(() => {
@@ -305,7 +305,7 @@ describe('CraftingLogic.repair', () => {
       w.setTags(['wood', 'char']);
       w.setDensity(Quantity.of(750, 'kg/m³'));
       w.setWaterAbsorptionCapacity(Quantity.of(28, '%'));
-      void w.setImparts([{ type: '/base-library/aromas/char', amount: 120 }]);
+      void w.setImparts([{ type: '/base-library/aromas/works/char', amount: 120 }]);
       return w;
     }, '/stuff/idea/material/_test/rp-charred-oak');
     const cask = makeStuff(() => new RefireCask());

@@ -90,12 +90,12 @@ describe('Material.getCastTemplate — the lump a frozen pool becomes', () => {
   }
 
   it('a metal pool casts a metal lump; any other the composition-only lump', () => {
-    expect(mat(['metal', 'element']).getCastTemplate()).toBe('/stuff/thing/metal-casting');
-    expect(mat(['glass']).getCastTemplate()).toBe('/stuff/thing/Casting');
+    expect(mat(['metal', 'element']).getCastTemplate()).toBe('/stuff/thing/casting/metal-casting');
+    expect(mat(['glass']).getCastTemplate()).toBe('/stuff/thing/casting/Casting');
   });
 
   it('an authored cast row wins (water sets as a lump of ice)', () => {
-    expect(mat(['liquid'], '/stuff/thing/ice-lump').getCastTemplate()).toBe('/stuff/thing/ice-lump');
+    expect(mat(['liquid'], '/stuff/thing/casting/ice-lump').getCastTemplate()).toBe('/stuff/thing/casting/ice-lump');
   });
 });
 

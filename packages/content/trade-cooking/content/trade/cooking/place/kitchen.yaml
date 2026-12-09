@@ -55,17 +55,17 @@ data:
   # Order matters: the counter is populated before anything that could rest
   # on it (the dorm's desk-then-pot precedent).
   props:
-    - /stuff/thing/fixture/range
+    - /stuff/thing/firebox/range
     # ⭐ The window the basin sits under, as a real pane (cleanliness D19).
     - /stuff/thing/fixture/window
-    - /stuff/thing/fixture/counter
+    - /stuff/thing/fixture/fitting/counter
     - /stuff/thing/fixture/larder
     # ⭐ Seeded SHUT — it holds cold by being shut, which is the exact
     # inverse of the larder above it. The ice is carried in; the box
     # arrives warm and empty, and `analyze rooms` says so until somebody puts
     # a block in it.
     - /stuff/thing/fixture/icebox
-    - /stuff/thing/fixture/basin
+    - /stuff/thing/fixture/water-fixture/basin
     # A furnished let comes with something to eat off and something to eat
     # with. Movables rather than built-ins, but they belong to the let the
     # way the basin does — and without them the errand collapse the kitchen

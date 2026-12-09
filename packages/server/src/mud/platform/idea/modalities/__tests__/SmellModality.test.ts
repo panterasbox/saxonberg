@@ -25,7 +25,7 @@ import Soil from '../../material/Soil';
 import Gas from '../../material/Gas';
 import { BiomeApi } from '../../../../api/biome';
 import { WorldClockApi } from '../../../../api/worldclock';
-import WorldClockRegistry from '../../WorldClockRegistry';
+import WorldClockRegistry from '../../registry/WorldClockRegistry';
 import { TemplatePaths } from '../../../../lib/paths';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 

@@ -7,7 +7,7 @@
 
 import type { CommandContext } from '../../../../api/command';
 import { StreamApi } from '../../../../api/stream';
-import { TuneControllerBase, type TuneModel } from './TuneControllerBase';
+import { TuneControllerBase, type TuneModel } from './tune/TuneControllerBase';
 
 export default class TunePostController extends TuneControllerBase {
   async execute(model: TuneModel, context: CommandContext): Promise<void> {

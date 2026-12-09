@@ -67,6 +67,12 @@ read the code path) or PLAUSIBLE. Always include these asks:
 - **leftovers** — dead code and stale names from approaches review replaced;
 - **P5 and P17** — controllers deciding, and events or broadcasts wider than
   their audience.
+- ⛔ **Not a finding: the executive can edit what it runs.** The executive writes
+  the code and the content, office rows and an organization's authority
+  included; if what it writes doesn't do what the law says, the court strikes
+  it down. Tell the auditor not to report "the PM (or their staff) could
+  rewrite X" as a hole — the check on the executive is judicial, not a lock
+  (owner, archive !799).
 - ⭐ **Duck typing (P4)** — the owner's first pet peeve, and **especially the
   shapes `lint:duck-typing` cannot see**: a truthiness probe (`if (x.getFoo)`,
   `x.getFoo && x.getFoo()`), a method pulled out through a structural cast

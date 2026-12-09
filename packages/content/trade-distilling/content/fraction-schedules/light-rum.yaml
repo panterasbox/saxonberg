@@ -3,7 +3,7 @@
 inputCategory: light-rum-wash
 discipline: distilling
 requiresHeatK: 351
-productMaterial: /trade/distilling/idea/material/rum-light
+productMaterial: /trade/distilling/idea/material/spirit/rum-light
 residueMaterial: /trade/distilling/idea/material/stillage
 readBlur: 0.02
 gradeStretch: 0.0075

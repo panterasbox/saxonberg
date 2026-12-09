@@ -156,7 +156,7 @@ reads structure, not method bodies; five groups share even their views
 `Bailer`/`Derrick`, `Press`/`Printer`), recorded as true structural duplicates. `kind` is `composition` (a bare recomposable mixin stack) or
 `concrete` (a logic-bearing class pointing at its `classPath`).
 
-- **`BlueprintCatalogue`** (`/platform/idea/BlueprintCatalogue`) is a lazy
+- **`BlueprintCatalogue`** (`/platform/idea/catalogue/BlueprintCatalogue`) is a lazy
   singleton (the `RecipeCatalogue` shape) — never booted since the
   documents path identity build (2026-11-09); it stands up on the first
   studio request, through `StuffApi.singleton` (so that first request
@@ -192,7 +192,7 @@ reads structure, not method bodies; five groups share even their views
 
 `publishBlueprint` dedups on signature (reusing the existing `blueprintId`
 on collision) and records an `AuthoringEvent` against a synthetic
-`/platform/idea/BlueprintCatalogue/<id>` path — the naming act is attributed to its
+`/platform/idea/catalogue/BlueprintCatalogue/<id>` path — the naming act is attributed to its
 author while the record stays commons-owned (the catalogue is a global
 commons with no per-owner namespace).
 

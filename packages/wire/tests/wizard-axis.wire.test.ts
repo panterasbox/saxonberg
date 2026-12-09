@@ -29,8 +29,8 @@
  *    channel.
  *  - **8's cross-refusals land at the verb's seat validator**
  *    (`requiresFinanceMinister` / `requiresGovernor`) before the controller
- *    can say `wrong-seat`; the `wrong-seat` arm is the founder's (who holds
- *    both seats by default) and the unit suite's.
+ *    can say `wrong-seat`; the `wrong-seat` arm is the Prime Minister's (who
+ *    carries both vacant seats' duties) and the unit suite's.
  *
  * ⭐ Stands in the scaffold (test-world-lifecycle D8). Steps 1–3 — the dorm
  * provisioner and the letting agency, which are placeholder content — moved,
@@ -147,7 +147,7 @@ suite('the axis is authoring TypeScript (4, 4b, 5)', () => {
 });
 
 suite('the dials belong to seats (6–8)', () => {
-  it('6. [instant] the Prime Minister (the founder, by default) reads and sets a Tier B dial, and sets it back', async () => {
+  it('6. [instant] the Prime Minister (seated by the deploy credential) reads and sets a Tier B dial, and sets it back', async () => {
     const founder = await session('founder', { startLocation: HERE_AT });
     const before = squash(await founder.prose('config combat.poise.openingTicks')).match(/= (\S+)/)?.[1] ?? '';
     expectOk(await founder.cmd('config combat.poise.openingTicks 3'));
@@ -191,8 +191,11 @@ suite('the dials belong to seats (6–8)', () => {
       // The founder no longer holds either seat — the authority moved with the office.
       expect((await founder.cmd('treasury set banking.salesTaxRate 0.2')).status).not.toBe('ok');
     } finally {
-      // Hand both seats back (the seat MOVES) and restore the dials.
-      const back = await session('founder', { startLocation: HERE_AT, offices: ['minister-of-finance', 'central-bank-governor'] });
+      // Empty both seats (their duties return to the Prime Minister) and
+      // restore the dials.
+      const back = await session('founder', { startLocation: HERE_AT });
+      await back.cmd('office vacate minister-of-finance');
+      await back.cmd('office vacate central-bank-governor');
       await back.cmd(`treasury set banking.salesTaxRate ${taxBefore}`);
       await back.cmd(`reserve set banking.withdrawalDailyCap ${capBefore}`);
     }

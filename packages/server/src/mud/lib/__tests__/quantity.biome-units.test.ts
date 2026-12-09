@@ -111,7 +111,7 @@ describe('Quantity — biome units', () => {
   describe('marshaller path encoding', () => {
     it('encodes m/s² as m-per-s2', () => {
       expect(QuantityMarshaller.pathFor('m/s²')).toBe(
-        '/platform/idea/persistence/QuantityMarshaller/m-per-s2'
+        '/platform/idea/persistence/QuantityMarshaller/compound/m-per-s2'
       );
     });
 

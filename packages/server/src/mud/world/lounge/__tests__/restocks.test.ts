@@ -39,14 +39,14 @@ import type { BrainContext } from '../../../lib/behavior/brain';
 import JobPostController from '../../../platform/idea/cmd/work/JobPostController';
 import JobBoard from '../../../platform/thing/JobBoard';
 import ShelfConsignController from '../../../platform/idea/cmd/retail/ShelfConsignController';
-import WalletUseController from '../../../platform/idea/cmd/banking/WalletUseController';
+import WalletUseController from '../../../platform/idea/cmd/banking/wallet/WalletUseController';
 import StockBase from "../../../lib/retail/Stock";
 import Package from '../../../platform/thing/Package';
 import CraftVessel from '../../../platform/thing/CraftVessel';
 import Coin from '../../../platform/thing/Coin';
 import BankCounter from '../../../platform/thing/BankCounter';
 import PaymentCard from '../../../platform/thing/PaymentCard';
-import ChattelRegistry from '../../../platform/idea/ChattelRegistry';
+import ChattelRegistry from '../../../platform/idea/registry/ChattelRegistry';
 import BusinessEntity from '../../../platform/idea/Business';
 import Material from '../../../lib/material/Material';
 import { EmploymentApi } from '../../../api/employment';
@@ -117,12 +117,12 @@ const RACK = '/trade/hospitality/thing/glass-rack';
 // ⭐ The ROOM is the locality's and the MECHANISM is distribution's —
 // fermentation's D10 decoupling kept whole, with the showroom where its
 // door is (a roller door on the Counting-Houses avenue).
-const CASH_AND_CARRY = '/world/terminus/counting-houses/cash-and-carry';
-const COUNTER = '/world/terminus/counting-houses/distributor/thing/counter';
-const DISTRIBUTION = '/world/terminus/counting-houses/distributor/idea/business';
-const OUTFIT = '/world/terminus/goods-yards/veshko/idea/outfit';
-const FLOOR = '/world/terminus/goods-yards/veshko/place/distillery';
-const GIN = '/trade/distilling/idea/material/gin';
+const CASH_AND_CARRY = '/world/terminus/city/counting-houses/cash-and-carry';
+const COUNTER = '/world/terminus/city/counting-houses/distributor/thing/counter';
+const DISTRIBUTION = '/world/terminus/city/counting-houses/distributor/idea/business';
+const OUTFIT = '/world/terminus/city/goods-yards/veshko/idea/outfit';
+const FLOOR = '/world/terminus/city/goods-yards/veshko/place/distillery';
+const GIN = '/trade/distilling/idea/material/spirit/gin';
 const CARD = '/stuff/thing/PaymentCard';
 // The two logistics fixtures the D11 keeper works off, at the paths the
 // shipped lounge row names.
@@ -216,7 +216,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
   let mara: Hand;
 
   function ginBottle(): Package {
-    const b = makeStuffAtPath(() => new Package(), `/trade/distilling/thing/gin`);
+    const b = makeStuffAtPath(() => new Package(), `/trade/distilling/thing/spirit-bottle/gin`);
     b.setKeywords(['gin', 'bottle', 'spirit']);
     b.setPrimaryKeyword('gin');
     b.setCensusKey('spirit:gin');
@@ -244,7 +244,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
       return c;
     }) as unknown as typeof StuffApi.clone);
     vi.spyOn(EmploymentLogic.prototype, 'shiftStateOf').mockReturnValue('on-shift');
-    const reg = makeStuffAtPath(() => new ChattelRegistry(), '/platform/idea/ChattelRegistry');
+    const reg = makeStuffAtPath(() => new ChattelRegistry(), '/platform/idea/registry/ChattelRegistry');
     await reg.onCreate();
     makeStuffAtPath(() => {
       const b = new BankCounter();
@@ -283,7 +283,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     ContainmentApi.move(bench as never, bar as never);
     counter = stock(COUNTER, 'counter');
     ContainmentApi.move(counter as never, cashAndCarry as never);
-    floorStock = stock('/world/terminus/goods-yards/veshko/thing/stock', 'stock');
+    floorStock = stock('/world/terminus/city/goods-yards/veshko/thing/stock', 'stock');
     ContainmentApi.move(floorStock as never, floor as never);
 
     business(DISTRIBUTION, [{ key: 'clerk', label: 'clerking', wageRate: 5 }], [CASH_AND_CARRY, COUNTER]);
@@ -313,7 +313,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
 
   /** An outfit hand consigns `n` gin bottles at the counter, as the outfit. */
   async function consignGin(n: number, ask: number): Promise<Package[]> {
-    const hand = makeStuffAtPath(() => new Hand(), `/world/terminus/goods-yards/veshko/agent/hand-${seq++}`);
+    const hand = makeStuffAtPath(() => new Hand(), `/world/terminus/city/goods-yards/veshko/agent/hand-${seq++}`);
     hand.setName('Orrin');
     ContainmentApi.move(hand as never, cashAndCarry as never);
     await outfit.appoint(hand, 'hand');
@@ -537,7 +537,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
       level: 1.5,
       unit: 'L',
       supplier: DISTRIBUTION,
-      exemplar: '/trade/distilling/thing/gin',
+      exemplar: '/trade/distilling/thing/spirit-bottle/gin',
     });
     // The kind has to BE something — a live one at that path is proof.
     ginBottle();
@@ -608,7 +608,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
       level: 1.5,
       unit: 'L',
       supplier: DISTRIBUTION,
-      exemplar: '/trade/distilling/thing/gin',
+      exemplar: '/trade/distilling/thing/spirit-bottle/gin',
       rewardPerUnit: 10,
     });
     ginBottle();
@@ -633,7 +633,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
       level: 1.5,
       unit: 'L',
       supplier: DISTRIBUTION,
-      exemplar: '/trade/distilling/thing/gin',
+      exemplar: '/trade/distilling/thing/spirit-bottle/gin',
       rewardPerUnit: 10,
     });
     ginBottle();
@@ -675,14 +675,14 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
 
   it('the bussing beat: a soiled, empty glass loose in the bar is collected, washed and racked', async () => {
     barBiz.removeParLine('gin'); // nothing to order this beat — only the glass line
-    const dirty = makeStuffAtPath(() => new CraftVessel(), '/trade/hospitality/thing/coupe');
+    const dirty = makeStuffAtPath(() => new CraftVessel(), '/trade/hospitality/thing/serving-vessel/coupe');
     dirty.interiorBulk = true;
     dirty.setKeywords(['coupe', 'glass']);
     dirty.setPrimaryKeyword('coupe');
     dirty.setCategory('coupe');
     (dirty as unknown as { soiled: boolean }).soiled = true;
     ContainmentApi.move(dirty as never, bar as never);
-    const clean = makeStuffAtPath(() => new CraftVessel(), '/trade/hospitality/thing/coupe');
+    const clean = makeStuffAtPath(() => new CraftVessel(), '/trade/hospitality/thing/serving-vessel/coupe');
     clean.interiorBulk = true;
     clean.setKeywords(['coupe', 'glass']);
     clean.setCategory('coupe');
@@ -713,7 +713,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     box.setPrimaryKeyword('icebox');
     box.setOpen(false);
     ContainmentApi.move(box as never, bar as never);
-    const block = makeStuffAtPath(() => new IceBlock(), '/stuff/thing/ice-block');
+    const block = makeStuffAtPath(() => new IceBlock(), '/stuff/thing/casting/ice-block');
     block.setKeywords(['block', 'ice']);
     block.setPrimaryKeyword('block');
     block.setMaterial(ice);

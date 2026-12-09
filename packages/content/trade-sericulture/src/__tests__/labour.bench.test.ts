@@ -62,8 +62,8 @@ const WHEEL = rate('trade-textiles/content/trade/textiles/thing/spinning-wheel.y
 const LOOM = rate('trade-textiles/content/trade/textiles/thing/hand-loom.yaml', 'weaving');
 const BASIN = rate('trade-sericulture/content/trade/sericulture/thing/reeling-basin.yaml', 'reeling');
 const STRAIN_MG = Number(data('trade-sericulture/content/trade/sericulture/idea/strain/valley-gold.yaml').meanShellMg);
-const HOUSE = 'hearts-delight/content/world/terminus/hearts-delight/silk-house/';
-const MILL = 'terminus/content/world/terminus/wharfside/mill/';
+const HOUSE = 'hearts-delight/content/world/terminus/country/hearts-delight/silk-house/';
+const MILL = 'terminus/content/world/terminus/city/wharfside/mill/';
 
 /** One web = one plain `weave`: its charge of yarn. */
 const YARN_PER_WEB = tx['textiles.weave.chargeUnits']!;

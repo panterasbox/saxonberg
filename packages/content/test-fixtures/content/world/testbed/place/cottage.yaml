@@ -14,5 +14,5 @@ data:
     east:
       destination: /world/testbed/place/lane
   props:
-    - /world/testbed/thing/cottage-converter
+    - /world/testbed/thing/mana-converter/cottage-converter
     - /world/testbed/thing/electric-lamp

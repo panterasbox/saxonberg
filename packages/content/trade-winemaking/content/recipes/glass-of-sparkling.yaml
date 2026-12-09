@@ -10,5 +10,5 @@ inputSlots:
   measureL: 0.15
 toolCapabilities: []
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/flute
+outputTemplate: /trade/hospitality/thing/serving-vessel/flute
 outputAppearance: a flute of sparkling wine

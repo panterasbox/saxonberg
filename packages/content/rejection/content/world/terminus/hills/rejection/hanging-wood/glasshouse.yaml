@@ -1,0 +1,54 @@
+# ⭐ The glasshouse — the hot shop, in a clearing of the Hanging Wood. It
+# sits HERE, in the woods, because glass eats fuel: you burn far more
+# charcoal than you make glass, so the furnace goes to the fuel rather
+# than the fuel to the furnace. And it sits OUTSIDE the town walls because
+# it is a LULU — fire, smoke, and an appetite for every nearby tree.
+#
+# The furnace, the blowpipe and the marver are its capital; the charcoal,
+# the lime and the ash are a starting condition (bounded props, never
+# restocked — the Hearthworks shape). The sand you win yourself at the pit.
+# ⭐ (ceramics W5) Persistent: its furnace's lining is worn state that must
+# survive a restart (a Locale keeps nothing).
+class: /platform/place/PersistentLocale
+data:
+  shortDescription: glasshouse
+  keywords: [glasshouse, glassworks, furnace, "glass house"]
+  register: definite
+  _biomePath: /stuff/idea/biome/outdoor/woodland
+  # A clearing — more open than the ride, the canopy cut back off the fire.
+  ambientIntensity: 5000
+  longDescription: |
+    A clearing cut back off the ride, the trees kept at a distance from the fire. A stone furnace stands in the middle of it with its glory hole glowing, a marver slab beside it worn smooth, and blowpipes stood in a rack. Baskets of charcoal are stacked under a lean-to out of the weather, with lime and ash beside them.
+
+    It is here and not in the town for two reasons, and both are plain from where you stand: the wood it eats is all around it, and the smoke it makes is nobody's business out here.
+  coords: { x: 1, y: 2, z: 0 }
+  # ⚠ Repeated props carry an `as` identity (the costume/bed shape) so each
+  # is addressable and none is a pure-repeat the merge cannot substitute.
+  props:
+    - /stuff/thing/firebox/Kiln
+    - /trade/glass/thing/blowpipe
+    - /trade/glass/thing/marver
+    # ⭐ The batch is MIXED here (ceramics W0): sand, ash and lime go in,
+    # `stir pot` (a powder: a few minutes' stirring) makes one charge of batch out of them, by mass.
+    - /trade/glass/thing/batch-pot
+    - { template: /trade/fuel/thing/charcoal, as: charcoal-1 }
+    - { template: /trade/fuel/thing/charcoal, as: charcoal-2 }
+    - { template: /trade/fuel/thing/charcoal, as: charcoal-3 }
+    - { template: /trade/fuel/thing/charcoal, as: charcoal-4 }
+    - { template: /trade/quarrying/thing/quicklime, as: lime-1 }
+    - { template: /trade/quarrying/thing/quicklime, as: lime-2 }
+    # ⭐ Wood ash, not a lost clamp's (potash D16): the flux the ashery makes.
+    - { template: /trade/fuel/thing/wood-ash, as: ash-1 }
+    - { template: /trade/fuel/thing/wood-ash, as: ash-2 }
+    # ⭐ The board the glassblower buys his flux at (potash D16).
+    - /world/terminus/hills/rejection/hanging-wood/glasshouse/thing/counter
+  cast:
+    - /world/terminus/hills/rejection/agent/glassblower
+  exits:
+    southwest:
+      destination: /world/terminus/hills/rejection/hanging-wood/ride
+      edgeMinutes: 2
+    # The sand pit is just over the rise — you win your own sand there.
+    north:
+      destination: /world/terminus/hills/rejection/sand-pit/clean-face
+      edgeMinutes: 3

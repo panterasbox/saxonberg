@@ -10,6 +10,6 @@ inputSlots:
   count: 1
 toolCapabilities:
 - millstone
-outputTemplate: /trade/painting/thing/lead-white
+outputTemplate: /trade/painting/thing/pigment/lead-white
 outputMaterial: /trade/painting/idea/material/lead-white
 outputApplication: tangible

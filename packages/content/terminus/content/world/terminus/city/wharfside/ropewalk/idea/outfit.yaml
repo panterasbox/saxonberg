@@ -1,0 +1,40 @@
+# The ropewalk (cordage D17) — one keeper, who lays and sells rope.
+class: /platform/idea/Business
+data:
+  name: "Tarrow's ropewalk"
+  appointingAuthority:
+    kind: entity
+    path: /world/terminus/city/wharfside/ropewalk/agent/ropekeeper
+  call: rota
+  positions:
+    - key: keeper
+      noun: ropekeeper
+      label: keeping the ropewalk
+      wageRate: 4
+      fulfills: [ropework]
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        # ⭐ She takes the jack's wheel for whoever lays (a ropewalk is a crew).
+        - brain: /trade/cordage/behavior/turns
+          trigger: candidate
+          while: held
+    # ⭐ The crew-shaped hole: a hand at the jack's wheel so the layer walks
+    # at full pace. One seat, open to a player (`job apply`); the keeper turns
+    # it herself when nobody holds it.
+    - key: wheel-hand
+      noun: wheel-hand
+      label: turning the jack's wheel
+      wageRate: 2
+      headcount: 1
+      fulfills: [ropework]
+  rosterSlots:
+    - positionKey: keeper
+      assignee: /world/terminus/city/wharfside/ropewalk/agent/ropekeeper
+      station: /world/terminus/city/wharfside/ropewalk/place/walk
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [6, 20] }
+  banksAt: goodkin
+  operatingLocations:
+    - /world/terminus/city/wharfside/ropewalk/place/walk
+    - /world/terminus/city/wharfside/ropewalk/thing/counter

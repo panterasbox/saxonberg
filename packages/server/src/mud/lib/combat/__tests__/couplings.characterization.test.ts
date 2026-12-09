@@ -58,7 +58,7 @@ import { CombatApi } from '../../../api/combat';
 import { CombatTerms, type TermsProposal } from '../CombatTerms';
 import { CombatSession } from '../CombatSession';
 import { Poise } from '../Poise';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { EventApi } from '../../../api/event';
 import { standMaterials, TEST_TISSUES } from '../../material/__tests__/materials';
 import { setFlatParts } from '../../species/__tests__/flat-body';
@@ -149,7 +149,7 @@ function armourWith(f: TestFighter): Garment {
 async function bootRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    stampTemplatePathForTest(r, '/platform/idea/EventRegistry');
+    stampTemplatePathForTest(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

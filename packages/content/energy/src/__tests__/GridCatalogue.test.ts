@@ -364,9 +364,9 @@ describe('GridCatalogue — poweredTrajectory (the cut log)', () => {
   it('a severed-then-spliced node reads 1 · 0 · 1 across the outage', async () => {
     const { WorldClockApi } = await import('@saxonberg/server/mud/api/worldclock');
     const { TemplatePaths } = await import('@saxonberg/server/mud/lib/paths');
-    await import('@saxonberg/server/mud/platform/idea/WorldClockRegistry');
+    await import('@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry');
     const WorldClockRegistry = (
-      await import('@saxonberg/server/mud/platform/idea/WorldClockRegistry')
+      await import('@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry')
     ).default;
     WorldClockApi._resetForTesting();
     let nowMs = 1_000_000;

@@ -1,6 +1,6 @@
 verbs: [config]
 category: system
-controller: /platform/idea/cmd/system/ConfigListController
+controller: /platform/idea/cmd/system/config/ConfigListController
 description: "View or set the world's settings (the Prime Minister's)"
 help: |
   Inspects and changes the game's application-wide settings. Plain

@@ -3,7 +3,7 @@
 # the chamber's authored (scope-pinned) rain fills it exactly as the heath's
 # modelled storm fills the peat — the source-indifference spine invariant, one
 # floor over from a real sky.
-extends: /stuff/thing/floor
+extends: /stuff/thing/kind/floor
 data:
   shortDescription: wet flagstones
   # ⚠⚠ This list used to be `[flagstones, wet]` — NEITHER `floor` nor

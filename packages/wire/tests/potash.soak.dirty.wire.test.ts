@@ -64,19 +64,19 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const RIDE = '/world/terminus/rejection/hanging-wood/ride';
-const ASHERY = '/world/terminus/rejection/hanging-wood/ashery';
-const LEAN_TO = '/world/terminus/rejection/hanging-wood/lean-to';
-const WHARF_BANK = '/world/terminus/wharfside/bank';
-const KNACKERS = '/world/terminus/wharfside/knackers/place/yard';
-const CLEAN_FACE = '/world/terminus/rejection/sand-pit/clean-face';
-const GLASSHOUSE = '/world/terminus/rejection/hanging-wood/glasshouse';
-const FUEL_YARD = '/world/terminus/rejection/place/fuel-yard';
-const PITHEAD = '/world/terminus/rejection/place/pithead-yard';
-const CHANDLERY = '/world/terminus/wharfside/chandlery/place/floor';
-const STORE = '/world/terminus/general-store/shop-floor';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const GLOWCAP = '/world/terminus/rejection/thing/glowcap-jar';
+const RIDE = '/world/terminus/hills/rejection/hanging-wood/ride';
+const ASHERY = '/world/terminus/hills/rejection/hanging-wood/ashery';
+const LEAN_TO = '/world/terminus/hills/rejection/hanging-wood/lean-to';
+const WHARF_BANK = '/world/terminus/city/wharfside/bank';
+const KNACKERS = '/world/terminus/city/wharfside/knackers/place/yard';
+const CLEAN_FACE = '/world/terminus/hills/rejection/sand-pit/clean-face';
+const GLASSHOUSE = '/world/terminus/hills/rejection/hanging-wood/glasshouse';
+const FUEL_YARD = '/world/terminus/hills/rejection/place/fuel-yard';
+const PITHEAD = '/world/terminus/hills/rejection/place/pithead-yard';
+const CHANDLERY = '/world/terminus/city/wharfside/chandlery/place/floor';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const GLOWCAP = '/world/terminus/hills/rejection/thing/glowcap-jar';
 
 const T = {
   axe: '/trade/forestry/thing/felling-axe',
@@ -85,10 +85,10 @@ const T = {
   charcoal: '/trade/fuel/thing/charcoal',
   quicklime: '/trade/quarrying/thing/quicklime',
   woodAsh: '/trade/fuel/thing/wood-ash',
-  stove: '/stuff/thing/brazier',
+  stove: '/stuff/thing/firebox/brazier',
   tallow: '/trade/chandlery/thing/tallow',
   kettle: '/trade/chandlery/thing/soap-kettle',
-  hearth: '/stuff/thing/Hearth',
+  hearth: '/stuff/thing/firebox/Hearth',
   shirt: '/trade/tailoring/thing/shirt',
 };
 
@@ -268,7 +268,7 @@ async function cloneHere(where: string, path: string, n = 1): Promise<void> {
   // and the founder sits on no committee by default (wizard-axis D13).
   const f = await Session.open('founder', {
     startLocation: where,
-    committees: ['/world/terminus/rejection'],
+    committees: ['/world/terminus/hills/rejection'],
   });
   try {
     expectOk(await f.cmd(`clone ${path} --here${n > 1 ? ` --count ${n}` : ''}`));
@@ -888,7 +888,7 @@ suite('⭐ drive 13–16 — town ash sold, the ash-man\'s round, a wash with po
     const watcher = await newPlayer('watcher', CHANDLERY);
     const handle = watcher.handle;
     watcher.close();
-    const ASHMAN = '/world/terminus/wharfside/chandlery/agent/ash-man';
+    const ASHMAN = '/world/terminus/city/wharfside/chandlery/agent/ash-man';
     const { after } = await advanceWorldClock('0 seconds');
     const tod = ((after % 86_400) + 86_400) % 86_400;
     await advance(`${Math.ceil(((6 * 3600 + 55 * 60 - tod + 86_400) % 86_400) / 60)} minutes`);

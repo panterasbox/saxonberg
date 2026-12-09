@@ -20,7 +20,7 @@ import type { BreedingSpec } from '@saxonberg/server/mud/platform/idea/species/S
 import { Creature } from '@saxonberg/server/mud/lib/creature/Creature';
 import { CelestialApi } from '@saxonberg/server/mud/api/celestial';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
-import '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { standShippedConditions } from '@saxonberg/server/mud/lib/vitals/__tests__/conditions';

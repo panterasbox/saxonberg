@@ -43,9 +43,9 @@ data:
   # come apart (salvage gets the head back as scrap, not as a head).
   bill:
     parts:
-      - { part: flail-head, template: /trade/smithing/thing/flail-head, count: 1, role: structural, material: /stuff/idea/material/alloy/steel }
-      - { part: haft, template: /trade/carpentry/thing/straight-haft, count: 1, role: structural, material: /stuff/idea/material/wood/oak }
-      - { part: rivet, plural: rivets, template: /trade/smithing/thing/rivet, count: 1, role: fastener, material: /stuff/idea/material/element/iron }
+      - { part: flail-head, template: /trade/smithing/thing/part/flail-head, count: 1, role: structural, material: /stuff/idea/material/alloy/steel }
+      - { part: haft, template: /trade/carpentry/thing/timber/straight-haft, count: 1, role: structural, material: /stuff/idea/material/wood/oak }
+      - { part: rivet, plural: rivets, template: /trade/smithing/thing/part/rivet, count: 1, role: fastener, material: /stuff/idea/material/element/iron }
     joints:
       - { key: swivel, method: /platform/joints/riveted, members: [flail-head, haft], fastener: rivet }
   # ⭐ Size and carrying (W6 arms audit): its shape is a ROD and its box

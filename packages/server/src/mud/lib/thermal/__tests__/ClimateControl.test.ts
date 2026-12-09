@@ -30,7 +30,7 @@ import type { MixinConstructor } from '../../mixin';
 import { Quantity } from '../../quantity';
 import { MixinApi } from '../../../api/mixin';
 import { WorldClockApi } from '../../../api/worldclock';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { TemplatePaths } from '../../paths';
 import { BiomeApi } from '../../../api/biome';
 import { ContainmentApi } from '../../../api/containment';

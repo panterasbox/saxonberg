@@ -44,7 +44,7 @@ import {
   makeStuff,
   makeStuffAtPath,
 } from '../../security/__tests__/test-setup';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 
 class AirRoom extends AtmosphericMixin(Place) {}
 

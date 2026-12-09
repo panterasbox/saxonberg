@@ -45,7 +45,7 @@ import {
   type ArrivalDoor,
   type ProgramCarrier,
 } from '@saxonberg/types';
-import type { CardOpenOptions, CardListing, CardArrangeAction } from './CardRegistry';
+import type { CardOpenOptions, CardListing, CardArrangeAction } from './registry/CardRegistry';
 import type {
   ChoicePromptOpts,
   ComposePromptOpts,
@@ -56,8 +56,8 @@ import type {
 import { ConnectionLogic } from './api/ConnectionLogic';
 import { CardLogic } from './api/CardLogic';
 import { PromptLogic } from './api/PromptLogic';
-import ReactionRegistry from './ReactionRegistry';
-import SubscriptionRegistry, { type SubscriptionOpenOptions } from './SubscriptionRegistry';
+import ReactionRegistry from './registry/ReactionRegistry';
+import SubscriptionRegistry, { type SubscriptionOpenOptions } from './registry/SubscriptionRegistry';
 import { Final, Unshadowable } from '../../lib/security/decorators';
 import { TemplatePaths } from '../../lib/paths';
 

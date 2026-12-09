@@ -1,6 +1,7 @@
 // DocumentLogic — the hot-reloadable logic singleton behind DocumentApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
+import { OpsPaths } from '../../../lib/paths';
 import { GrammarApi, type NameAnswer } from '../../../api/grammar';
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { WorldClockApi } from "../../../api/worldclock";
@@ -30,7 +31,7 @@ import { DiagnosticApi } from "../../../api/diagnostics";
 import type { Registrar } from '../../../lib/document/Registrar';
 import type { Berthed } from '../BerthExit';
 import { DocumentKind, type FilingTransport } from '../../../lib/document/DocumentKind';
-import DocumentKindCatalogue from '../DocumentKindCatalogue';
+import DocumentKindCatalogue from '../catalogue/DocumentKindCatalogue';
 import { createHash } from 'node:crypto';
 import { Release } from '../../../lib/press/Release';
 import {
@@ -231,6 +232,16 @@ async function foldersUnderImpl(prefix: string): Promise<string[]> {
     folders.push(folder);
     cursor = `${folder}/${PATH_RANGE_END}`;
   }
+  // ⭐ Under `/ops` a pen's NAME is public, as a folder's is (archive D59):
+  // anyone may see that the platform has a bucket and two key shares; the
+  // page — what it unlocks, who holds it — is its seat's (AccessLogic).
+  if (bare === OpsPaths.Root || bare.startsWith(`${OpsPaths.Root}/`)) {
+    for (const doc of await listImpl(bare)) {
+      const rest = doc.getPath().slice(under.length);
+      if (rest !== '' && !rest.includes('/') && !folders.includes(doc.getPath())) folders.push(doc.getPath());
+    }
+    folders.sort();
+  }
   return folders;
 }
 
@@ -294,7 +305,7 @@ async function findByKeyImpl(
 /* ───────────────────────── the write funnel ───────────────────────── */
 
 /** Where the kind declarations are served. */
-const KIND_CATALOGUE = '/platform/idea/DocumentKindCatalogue';
+const KIND_CATALOGUE = '/platform/idea/catalogue/DocumentKindCatalogue';
 
 /** The kind catalogue (resident — `DocumentApi`'s need stands it at boot). */
 function kinds(): DocumentKindCatalogue {
@@ -852,6 +863,54 @@ async function saveProgramImpl(
   return 'saved';
 }
 
+/**
+ * The kinds the stream-record transport files, each with its key's shape and
+ * the path and owner a key files at.
+ */
+const STREAM_RECORD_KINDS = {
+  // One per streamer, keyed on the player id (a uuid; a test id is a word),
+  // filed in the streamer's own home so the read gate admits them alone
+  // (broadcast D59 — a home is its member's, privacy-holes D89).
+  'broadcast-log': {
+    key: /^[A-Za-z0-9_-]{1,64}$/,
+    path: (key: string) => `/home/${key}/broadcast-log`,
+    owner: (key: string) => `/home/${key}`,
+  },
+  // One per account identity, keyed on the sha256 hex of `provider:subject`.
+  'stream-arrival': {
+    key: /^[0-9a-f]{64}$/,
+    path: (key: string) => `/platform/stream-arrivals/${key}`,
+    owner: () => '/platform/stream-arrivals',
+  },
+} as const;
+
+/** A kind the stream-record transport files. */
+type StreamRecordKind = keyof typeof STREAM_RECORD_KINDS;
+
+/**
+ * ⚠⚠ **The stream-record transport** (broadcast D1, D7) — a broadcast's
+ * log and a first-ever arrival, written by `StreamLogic` and nothing else.
+ *
+ * Neither writer is the path's titleholder: a signal lands in the log with
+ * no command frame, and an arrival is the realm's fact about an account,
+ * filed where no player may hold the pen. Rails, all structural: the Api
+ * face is gated to `StreamLogic`, the kind is pinned to the two, the path
+ * is pinned to the kind's own shape over a key of the kind's shape, and the
+ * data must fit the kind's `fields:` (the funnel checks it).
+ */
+async function saveStreamRecordImpl(
+  kind: StreamRecordKind,
+  key: string,
+  data: Record<string, unknown>,
+): Promise<void> {
+  const rail = Object.prototype.hasOwnProperty.call(STREAM_RECORD_KINDS, kind)
+    ? STREAM_RECORD_KINDS[kind]
+    : null;
+  if (rail === null) throw new Error(`DocumentApi.saveStreamRecord: '${String(kind)}' is not a stream record`);
+  if (!rail.key.test(key)) throw new Error(`DocumentApi.saveStreamRecord: '${key}' is not a ${kind} key`);
+  await writeDocument({ kind, path: rail.path(key), owner: rail.owner(key), data: { ...data }, by: 'stream-record' });
+}
+
 /** The branch every landing's berth roll lives under. */
 const BERTHS_BRANCH = '/platform/berths';
 
@@ -1169,10 +1228,33 @@ function plainText(markup: string): string {
 const PAGE_BREAK = /<page\/>/;
 
 /**
+ * ⭐ Who holds `path`, in words, for a paper template that names `holder`
+ * (archive D19): a seat when its title is an organization answering to an
+ * office (`CompactApi.seatWords` — *the Archivist (Wren)*), else the holder
+ * the readers rule names.
+ */
+async function holderWords(path: string): Promise<string> {
+  const owner = await ParcelApi.ownerOf(path);
+  if (owner?.kind === 'organization') {
+    const org = await StuffApi.singleton<Stuff>(owner.templatePath);
+    const authority = MixinApi.isOrganization(org) ? org.getAppointingAuthority() : null;
+    if (authority?.kind === 'office') {
+      const { CompactApi } = await import('../../../api/compact');
+      return CompactApi.seatWords(authority.office);
+    }
+  }
+  const { AccessApi } = await import('../../../api/access');
+  const told = (await AccessApi.readersOf(path)).told.holder;
+  if (told === null) return 'nobody';
+  return told.kind === 'you' ? 'you' : told.name;
+}
+
+/**
  * ⭐ Render a stored document as pages, from its kind's declaration: a
  * `secret` kind is never paper (`null`); a kind with a `paper.template`
  * renders it (Liquid, over the document's data plus `title`, `date`,
- * `path`, `owner` and `owner_leaf`; `<page/>` breaks a page); anything else
+ * `path`, `owner`, `owner_leaf` and — when named — `holder`; `<page/>`
+ * breaks a page); anything else
  * prints its summary line — title and date. A document carrying `teaches`
  * (an edition) or a `recipeId` (a recipe) teaches it when read.
  */
@@ -1195,6 +1277,8 @@ async function pagesOfImpl(path: string): Promise<DocumentPages | null> {
         path,
         owner,
         owner_leaf: owner.split('/').filter(Boolean).pop() ?? '',
+        // Computed only when the template names it: it reads title.
+        ...(/\bholder\b/.test(template) ? { holder: await holderWords(path) } : {}),
       }),
     );
     pages = rendered.split(PAGE_BREAK).map((p) => p.trim()).filter((p) => p !== '');
@@ -1508,6 +1592,16 @@ export class DocumentLogic extends ApiLogic {
     mode: 'create' | 'update',
   ): Promise<'saved' | 'taken' | 'missing'> {
     return saveProgramImpl(name, data, mode);
+  }
+
+  /** See {@link DocumentApi.saveStreamRecord}. Rails in `saveStreamRecordImpl`. */
+  @CallSecurity(DocumentApiCallers)
+  public async saveStreamRecord(
+    kind: 'broadcast-log' | 'stream-arrival',
+    key: string,
+    data: Record<string, unknown>,
+  ): Promise<void> {
+    return saveStreamRecordImpl(kind, key, data);
   }
 
   /** See {@link DocumentApi.saveBerth}. Rails in `saveBerthImpl`. */

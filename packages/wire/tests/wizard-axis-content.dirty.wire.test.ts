@@ -33,7 +33,7 @@ declareFile({
 });
 
 const HALL_LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
-const SEZNICK_LOBBY = '/world/terminus/mayfield-row/seznick-house/lobby';
+const SEZNICK_LOBBY = '/world/terminus/city/mayfield-row/seznick-house/lobby';
 
 const squash = (t: string) => plain(t).replace(/\s+/g, ' ').trim();
 const open: Session[] = [];

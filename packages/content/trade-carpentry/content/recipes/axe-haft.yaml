@@ -5,7 +5,7 @@ keywords: [axe-haft, helve]
 inputSlots:
   - { slot: stock, category: wood, minGrade: fair, kind: item, count: 1 }
 toolCapabilities: [cutting]
-outputTemplate: /trade/carpentry/thing/axe-haft
+outputTemplate: /trade/carpentry/thing/timber/axe-haft
 outputMaterial: ''
 outputApplication: tangible
 difficulty: standard

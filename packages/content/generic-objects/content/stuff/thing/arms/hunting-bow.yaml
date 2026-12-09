@@ -39,7 +39,7 @@ data:
   # nothing but strings sells to every archer in the realm.
   bill:
     parts:
-      - { part: bowstave, template: /trade/carpentry/thing/bow-stave, count: 1, role: structural, material: /stuff/idea/material/wood/yew }
+      - { part: bowstave, template: /trade/carpentry/thing/timber/bow-stave, count: 1, role: structural, material: /stuff/idea/material/wood/yew }
       - { part: nock, plural: nocks, template: /stuff/thing/arms/nock, count: 2, role: structural, material: /stuff/idea/material/organic/horn }
       - { part: bowstring, template: /trade/textiles/thing/bowstring, count: 1, role: wear, material: /stuff/idea/material/textile/linen }
     joints:

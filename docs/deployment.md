@@ -150,6 +150,7 @@ collection. So the rule, from that day:
 | `saxonberg_soak` | the `soak` worktree (the soak lane) | its world is dropped and rebooted per soak world — **row added 2026-12-05**, late |
 | `saxonberg_probe` | the `soakprobe` worktree | the soak session's probes AND its fix-branch checks, in turns — **row added 2026-12-05** |
 | `saxonberg_soakfix` | the `soakfix` worktree | ⚠ **retiring**: fix branches move to `soakprobe`, and this database goes when the owner drops it |
+| `<MONGODB_DATABASE>_drill` | the archive's drill (`archive drill`) | ⭐ **the one exception** to one worktree, one database: a scratch database beside the world's own, created by the drill, read back, and dropped before it exits. It never outlives the run; the drill refuses when the cluster plus the copy would pass 490 collections. See § The archive's copies |
 
 > ⭐⭐ **The rule is ONE DATABASE PER WORKTREE, AND NOTHING ELSE.**
 
@@ -636,7 +637,7 @@ base; the compose `environment:` block pins `NODE_ENV` and `PORT`.
 IAM instance roles like EC2, so an app-side SSM fetch would require a
 standing AWS access key *on the box* — the kind of credential we
 deliberately avoid. Materializing at deploy keeps the runtime
-AWS-free, keeps the AWS SDK out of the server, and — most importantly —
+AWS-free (bar the archive's put-only upload — § What goes where), and — most importantly —
 leaves **local dev exactly as it is: a plain `.env`, zero AWS
 connectivity, no SDK.** SSM is purely an ops/deploy concern.
 
@@ -651,6 +652,201 @@ Lightsail cost target, deploy-time materialization is the better fit.)
   with `--with-decryption`).
 - **Non-secret config** → SSM `String`, or just the env file.
 - **Local dev** → `packages/server/.env`. Never touches SSM.
+
+⚠ **One standing AWS credential is on the box, by design: the archive's.**
+`ARCHIVE_AWS_ACCESS_KEY_ID` / `ARCHIVE_AWS_SECRET_ACCESS_KEY` belong to an
+IAM user that may only `s3:PutObject` on the archive bucket, and the
+server carries `@aws-sdk/client-s3` to use it. It can add a copy and do
+nothing else — not read one, list them, or delete one — so the reasoning
+above (no credential on the box that could do harm) still holds.
+
+## The archive's copies
+
+The nightly copy, the key split between the Prime Minister and the
+Archivist, and the box tool are described in
+[archive.md](./subsystems/archive.md). This section is the box side:
+standing it up once, and the runbooks.
+
+⚠ **Running the box tool on the box.** The server reads
+`/srv/saxonberg/.env` through systemd; the tool reads its env from the
+process (and from `packages/server/.env`, which the box does not have).
+So load the box's env first, and pass the env file to the acts that write
+it:
+
+```bash
+cd /srv/saxonberg && set -a && . ./.env && set +a
+export DEPLOY_ENV=dev          # the SSM tree the printed line names (default: production)
+pnpm -C packages/server archive <act> …   # cwd is packages/server: share paths are relative to it
+```
+
+### Standup (by hand, once)
+
+1. **The bucket**, with versioning and Object Lock in compliance mode,
+   default retention 30 days, and a lifecycle rule that expires a copy
+   once its retention is over (run with administrator credentials, from
+   a trusted machine):
+
+   ```bash
+   B=<bucket>; R=<region>
+   aws s3api create-bucket --bucket "$B" --region "$R" \
+     --create-bucket-configuration LocationConstraint="$R" \
+     --object-lock-enabled-for-bucket          # turns versioning on too
+   aws s3api put-object-lock-configuration --bucket "$B" \
+     --object-lock-configuration '{"ObjectLockEnabled":"Enabled",
+       "Rule":{"DefaultRetention":{"Mode":"COMPLIANCE","Days":30}}}'
+   aws s3api put-bucket-lifecycle-configuration --bucket "$B" \
+     --lifecycle-configuration '{"Rules":[
+       {"ID":"expire-after-retention","Status":"Enabled","Filter":{},
+        "Expiration":{"Days":31},"NoncurrentVersionExpiration":{"NoncurrentDays":1}},
+       {"ID":"clear-delete-markers","Status":"Enabled","Filter":{},
+        "Expiration":{"ExpiredObjectDeleteMarker":true}}]}'
+   aws s3api put-public-access-block --bucket "$B" \
+     --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+   ```
+
+   The code sets no retention and no expiry; the bucket does both.
+   Compliance mode means nobody — the AWS root included — can delete or
+   alter a copy inside its 30 days.
+
+2. **An IAM user that may only put objects** in that bucket, and an
+   access key for it:
+
+   ```json
+   { "Version": "2012-10-17",
+     "Statement": [{ "Effect": "Allow", "Action": "s3:PutObject",
+                     "Resource": "arn:aws:s3:::<bucket>/*" }] }
+   ```
+
+3. **The SSM parameters**, under `/saxonberg/<env>/`:
+
+   | key | type | value |
+   |---|---|---|
+   | `ARCHIVE_DIR` | String | the copies' directory on the box, outside the checkout (e.g. `/srv/saxonberg-archive`; copies land in its `copies/`) |
+   | `ARCHIVE_OFFBOX_URL` | String | `s3://<bucket>[/<prefix>]` |
+   | `ARCHIVE_AWS_REGION` | String | the bucket's region |
+   | `ARCHIVE_AWS_ACCESS_KEY_ID` | SecureString | the put-only user's key id |
+   | `ARCHIVE_AWS_SECRET_ACCESS_KEY` | SecureString | its secret |
+   | `ARCHIVE_RECIPIENT` | String | the archive's **public** key — step 4 prints the command that sets it |
+
+   ```bash
+   aws ssm put-parameter --name /saxonberg/dev/ARCHIVE_OFFBOX_URL --type String --value s3://<bucket>
+   aws ssm put-parameter --name /saxonberg/dev/ARCHIVE_AWS_SECRET_ACCESS_KEY --type SecureString --value <secret>
+   # … and the rest
+   ```
+
+4. **The key.** Deploy (so the box's `.env` has the five values above),
+   then on the box:
+
+   ```bash
+   pnpm -C packages/server archive keygen --env /srv/saxonberg/.env
+   ```
+
+   It makes the key, splits it, writes `pm.share` and `archivist.share`
+   (mode 0600) beside it, writes `ARCHIVE_RECIPIENT` into the box's env
+   file, logs a `re-key`, and prints one `aws ssm put-parameter … 
+   ARCHIVE_RECIPIENT …` line. Run that line from a trusted machine (the
+   box holds no credential that could), take both share files off the box
+   — the Prime Minister keeps `pm.share`, and `archivist.share` too while
+   the Archivist's seat is vacant — then deploy and restart
+   (`sudo systemctl restart saxonberg`). `archive` in the game should now
+   show the key line and, after the copy hour, a copy on the box and off
+   it.
+
+5. **Check that a delete is refused**, and record the refusal on the MR.
+   With administrator credentials:
+
+   ```bash
+   aws s3api list-object-versions --bucket "$B" --max-items 1
+   aws s3api delete-object --bucket "$B" --key <key> --version-id <version-id>
+   # expect: An error occurred (AccessDenied) when calling the DeleteObject operation
+   ```
+
+   A delete without `--version-id` only adds a delete marker; the copy
+   stays. The version-id delete is the one that must fail.
+
+### Runbooks
+
+Every act that opens a copy takes **both** shares, in any order.
+
+- **The drill** (the Archivist runs it, with the Prime Minister's share
+  brought to the box):
+
+  ```bash
+  pnpm -C packages/server archive drill --shares pm.share archivist.share
+  ```
+
+  Opens the newest copy on the box (or `--from <copy>`) into
+  `<MONGODB_DATABASE>_drill`, reads it back, compares the digest, drops
+  the scratch, and logs `drill`.
+
+- **Total loss** (the database is gone or damaged):
+
+  ```bash
+  sudo systemctl stop saxonberg       # the restore refuses while the world answers on PORT
+  pnpm -C packages/server archive restore "<cause>" --shares pm.share archivist.share
+  sudo systemctl start saxonberg
+  ```
+
+  When the box itself is gone, stand up a new one, download a copy with
+  administrator credentials (the box's user cannot read the bucket) and
+  name it:
+
+  ```bash
+  aws s3 cp s3://<bucket>[/<prefix>]/archive-<YYYY-MM-DD>T<hhmm>Z.age .
+  pnpm -C packages/server archive restore "<cause>" --shares pm.share archivist.share \
+    --from archive-<YYYY-MM-DD>T<hhmm>Z.age
+  ```
+
+  A restore only adds rows whose `_id` and unique keys are absent; it
+  never updates or deletes. It logs `restore` last.
+
+- **An appointment** (an Archivist is seated, and the Prime Minister held
+  both shares):
+
+  ```bash
+  pnpm -C packages/server archive resplit --shares pm.share archivist.share
+  ```
+
+  The same key, split afresh; the new pair replaces the old files only
+  once both are written. Hand the new `archivist.share` to the Archivist.
+  `archive` stops reporting the gap once the re-split is logged.
+
+- **A dismissal or a lost share** (the key must change):
+
+  ```bash
+  mkdir -p ../old-shares && mv pm.share archivist.share ../old-shares/
+  pnpm -C packages/server archive rekey "<reason>" --env /srv/saxonberg/.env
+  ```
+
+  Move the old shares away first — the tool refuses to overwrite them,
+  because copies made under the old key still need them. It makes a new
+  key and split, writes the new `ARCHIVE_RECIPIENT`, logs `re-key`, and
+  makes **one copy at once** under the new key. Run the SSM line it
+  prints, then restart the server. Until the restart the server's nightly
+  copy fails loudly as `key-mismatch` (it still holds the old public key);
+  the tool's own immediate copy covers that night.
+
+- **Recombining the shares by hand** (no server, no Node — only bash,
+  `xxd` and `age`). Each share file's last line is `SAXONBERG-ARCHIVE-SHARE-1
+  <hex>`; check that both files' `# key:` and `# split:` lines match. The
+  two hex strings XOR to the bytes of the `AGE-SECRET-KEY-1…` line:
+
+  ```bash
+  a=$(grep '^SAXONBERG-ARCHIVE-SHARE-1 ' pm.share | cut -d' ' -f2)
+  b=$(grep '^SAXONBERG-ARCHIVE-SHARE-1 ' archivist.share | cut -d' ' -f2)
+  x=; for ((i = 0; i < ${#a}; i += 2)); do
+    x+=$(printf '%02x' $(( 0x${a:i:2} ^ 0x${b:i:2} )))
+  done
+  umask 077; { printf '%s' "$x" | xxd -r -p; echo; } > key.txt
+  head -c 16 key.txt; echo            # AGE-SECRET-KEY-1
+  age -d -i key.txt archive-<YYYY-MM-DD>T<hhmm>Z.age | gunzip > copy.json
+  shred -u key.txt
+  ```
+
+  Or, in place of the loop: `python3 -c 'import sys; print(bytes(x ^ y
+  for x, y in zip(*map(bytes.fromhex, sys.argv[1:]))).decode())' "$a"
+  "$b" > key.txt`. `copy.json` is the copy as canonical EJSON:
+  `{ format, takenAt, collections, digest }`.
 
 ## ⭐ The deployment repo — one per instance (designed 2026-11-29, not built)
 

@@ -1,0 +1,1110 @@
+/**
+ * ParcelRegistry — singleton Idea holding the **real-property title**
+ * substrate: the `PathTrie<ParcelRecord>` coverage index over parcel
+ * `extents`, the mint-or-find group-ref resolution, and the title
+ * mutations (subdivide / transfer). Lives at `/platform/idea/registry/ParcelRegistry`,
+ * sibling to `AccessRegistry` / `AddressRegistry` / `OfficeRegistry`.
+ *
+ * The thin `ParcelApi` facade (and its `ParcelLogic` singleton at
+ * `/platform/idea/api/parcel`) are the only legitimate callers — every public
+ * method carries `@CallSecurity(ParcelApiCallers)` so the gate denies any
+ * other module. External code that grabs the Registry via
+ * `StuffApi.findByTemplatePath` gets a reference but `SecurityError` on
+ * any method call. The narrow-entry pattern: one state home (this Stuff),
+ * one calling surface (`ParcelApi`), one structurally-enforced path.
+ *
+ * **The governing security invariant.** Ownership data lives only in the
+ * gated `parcels` collection (and its `parcel_events` chain-of-title
+ * log), never on the editable `domain` zone template — so a content edit
+ * (or a future untrusted content pack) can never forge a title. The
+ * `AccessRegistry` consults this registry (via `ParcelApi`) for ownership
+ * resolution; access-*decision* logic stays in the access layer.
+ *
+ * Modeled on `AddressRegistry`'s coverage index: the trie lives on this
+ * registry Stuff (not the stateless logic singleton) so it
+ * survives a reload of `api/parcel.ts`; `onCreate` rebuilds it
+ * idempotently from the `parcels` collection.
+ */
+
+import { Idea } from "../../../lib/stuff/Idea";
+import type { ParcelSpace } from "../../../lib/parcel/ParcelRecord";
+import { SecurityApi } from '../../../api/security';
+import { CallSecurity } from "../../../lib/security/decorators";
+import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
+import { PathTrie } from "../../../lib/collections/PathTrie";
+import { GroupApi } from "../../../api/group";
+import { ExecutionContextApi } from "../../../api/execution-context";
+import { Group } from "../../../lib/social/Group";
+import type { GroupRef } from "../../../lib/social/GroupProvider";
+import {
+  ParcelRecord,
+  type ParcelOwner,
+  type TitleClaim,
+  type TitleGrantOutcome,
+} from "../../../lib/parcel/ParcelRecord";
+import { ParcelEvent } from "../../../lib/parcel/ParcelEvent";
+import type { ParcelEventKind } from "../../../lib/parcel/ParcelEvent";
+import { LandUses, type LandUse } from "../../../lib/parcel/LandUse";
+import type { PowerBand } from "../../../lib/parcel/PowerBand";
+import type { Quantity } from "../../../lib/quantity";
+import type { VetoResult } from "../../../lib/errors";
+import type { Stuff } from "../../../lib/stuff/Stuff";
+
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
+import type { PowerCitation, SubdivisionRefusal } from "../../../api/parcel";
+const ParcelRegistryBase = Idea;
+
+// Admit both the Api face module and the logic singleton's template path,
+// mirroring `AccessRegistry`'s two-caller policy.
+const ParcelApiCallers = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule("/api/parcel#ParcelApi"),
+  SecurityPolicies.FromTemplate("/platform/idea/api/parcel"),
+);
+
+export default class ParcelRegistry extends ParcelRegistryBase {
+  /**
+   * engine bookkeeping that happens to be Stuff-shaped: a registry holds the framework's own index, not world state anybody stands in.
+   *
+   * ⭐ Declared, not enumerated. This was one of twenty-seven
+   * template-path strings in `api/security.ts`, listed there
+   * *"because each is a singleton rather than a class of many"* —
+   * which a static on the class makes irrelevant. See
+   * `lib/security/BoundaryRole.ts`.
+   */
+  static boundaryRole: BoundaryRole = 'infrastructure';
+
+  /**
+   * Coverage index: parcel `extent` → its `ParcelRecord`. A PathTrie
+   * because extents are path-shaped and longest-prefix is exactly the
+   * nearest-parcel-bearing-ancestor query the hierarchy walk needs.
+   */
+  private coverage = new PathTrie<ParcelRecord>();
+
+  /** name → resolved `managed:<id>` ref (mint-or-find), warmed lazily.
+   *  The data-driven group resolution moved here from `AccessRegistry`. */
+  private cachedGroupRefs = new Map<string, GroupRef>();
+
+  public override async onCreate(_context?: unknown): Promise<void> {
+    await this.rebuildIndex();
+  }
+
+  /** A load-bearing process-lifetime singleton is never culled. */
+  public canEvict(): VetoResult {
+    return { ok: false, reason: "system singleton; never culled" };
+  }
+
+  // ── Reads (gated) ──
+
+  /**
+   * The most-specific parcel whose `extent` is an ancestor (or equal) of
+   * `path`, or null when none covers — the nearest-parcel-bearing-ancestor
+   * lookup (the sparse-hierarchy resolution). Sync trie walk.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public coveringParcelOf(path: string): ParcelRecord | null {
+    return this.coveringImpl(path);
+  }
+
+  /**
+   * What may be done on the ground at `path` — the longest-prefix land-use
+   * read. Resolve the covering parcel, then walk `parentParcel` upward for
+   * the first row that declares a use; ground nothing claims answers
+   * `wild`.
+   *
+   * `wild` admits nothing, which makes the default **fail-closed**: most
+   * parcel rows are path-branch titles over the template tree (`/studio`,
+   * `/stuff/idea/lounge`), not ground, and none of them should read as cultivable
+   * merely because nobody thought to zone them.
+   *
+   * A read — no `assertFieldMutation`. The five mutators below carry it.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public landUseOf(path: string): LandUse {
+    return this.landUseOfImpl(path);
+  }
+
+  /** Ungated internal — `subdivide` resolves the parent's use with it. */
+  private landUseOfImpl(path: string): LandUse {
+    let record = this.coveringImpl(path);
+    // Bounded by construction: `parentParcel` edges point strictly upward
+    // through the sparse hierarchy. The seen-set is belt-and-braces
+    // against a hand-edited cycle in the collection.
+    const seen = new Set<string>();
+    while (record) {
+      const use = record.getLandUse();
+      if (use !== null) return use;
+      const parent = record.getParentParcel();
+      if (parent === null || seen.has(parent)) break;
+      seen.add(parent);
+      record = this.coverage.exact(parent)[0] ?? null;
+    }
+    return "wild";
+  }
+
+  /**
+   * ⭐ **The meter read**: the power band and feeder node metering the ground
+   * at `path` — the longest-prefix resolve, then the `parentParcel` walk
+   * upward for the first row that declares each (a band and a feeder may
+   * inherit from different levels — a district declares the feeder, a lot the
+   * band). Ground nothing claims, or claims without a band, reads `off-grid`;
+   * without a feeder, `''` (no line). Both fail-closed, exactly as `landUseOf`
+   * answers `wild`.
+   *
+   * A consuming thing (a lamp, later a fridge) resolves this ONCE at its
+   * `onCreate` and asks the energy pack's catalogue whether the feeder
+   * node is energized — it never walks the interior. A read; no mutation.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public powerOf(path: string): PowerCitation {
+    const parcel = this.coveringImpl(path);
+    let band: PowerBand | null = null;
+    let feeder = "";
+    let source = "";
+    let premises: string | null = null;
+    let record: ParcelRecord | null = parcel;
+    const seen = new Set<string>();
+    while (record) {
+      const ownBand = record.getPowerBand();
+      const ownFeeder = record.getFeeder();
+      const ownSource = record.getPowerSource();
+      // ⭐ The premises is the first row on the walk that declares any
+      // utility citation (power-utility S11) — the extent its meter is.
+      if (premises === null && (ownBand !== null || ownFeeder !== "" || ownSource !== "")) {
+        premises = record.getExtent();
+      }
+      if (band === null) band = ownBand;
+      if (feeder === "") feeder = ownFeeder;
+      if (source === "") source = ownSource;
+      if (band !== null && feeder !== "" && source !== "") break;
+      const parent = record.getParentParcel();
+      if (parent === null || seen.has(parent)) break;
+      seen.add(parent);
+      record = this.coverage.exact(parent)[0] ?? null;
+    }
+    // ⭐ `source` is the premises' own power source (S11): alone, its whole
+    // supply; beside a feeder, its backup.
+    return { band: band ?? "off-grid", feeder, source: source === "" ? null : source, parcel, premises };
+  }
+
+  /**
+   * ⭐⭐ **The water read**: where the premises at `path` takes its water —
+   * the longest-prefix resolve, then the `parentParcel` walk upward for the
+   * first row that cites (`''` inherits). The twin of {@link powerOf}.
+   * Returns the cited supply's template path, `'none'` for a declared dry
+   * premises, or `''` when nothing up the chain says — which a tap reads as
+   * `unplumbed`, exactly as an unclaimed meter reads `off-grid`.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public waterOf(path: string): { source: string; parcel: ParcelRecord | null } {
+    const parcel = this.coveringImpl(path);
+    let record: ParcelRecord | null = parcel;
+    const seen = new Set<string>();
+    while (record) {
+      const source = record.getWaterSource();
+      if (source !== "") return { source, parcel };
+      const parent = record.getParentParcel();
+      if (parent === null || seen.has(parent)) break;
+      seen.add(parent);
+      record = this.coverage.exact(parent)[0] ?? null;
+    }
+    return { source: "", parcel };
+  }
+
+  /**
+   * Every parcel row citing water source `sourcePath` — the twin of
+   * {@link parcelsOnFeeder}. A keyed read.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async parcelsOnWaterSource(sourcePath: string): Promise<ParcelRecord[]> {
+    if (!sourcePath) return [];
+    return [...(this.byWaterSource.get(sourcePath) ?? [])];
+  }
+
+  /**
+   * Every parcel row citing feeder node `feederRef` — the meter's twin of
+   * {@link parcelsOnReach}. A keyed read; the feeder index is maintained
+   * beside the coverage trie.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async parcelsOnFeeder(feederRef: string): Promise<ParcelRecord[]> {
+    if (!feederRef) return [];
+    return [...(this.byFeeder.get(feederRef) ?? [])];
+  }
+
+  /**
+   * The two-rung title chain (content-packs wave 3: there is no state
+   * default any more — an untitled path is UNTITLED, and every `can`
+   * there fails closed):
+   *   1. explicit parcel title (longest-prefix over extents),
+   *   2. self-home identity (`/home/<key>/…`, no row),
+   *   — else `null`.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async ownerOf(path: string): Promise<ParcelOwner | null> {
+    const covering = this.coveringImpl(path);
+    const owner = covering?.getOwner() ?? null;
+    if (owner) return owner;
+    return ParcelRecord.selfHomeOwnerOf(path);
+  }
+
+  /**
+   * Resolve a `group`-kind owner to a real `managed:<id>` ref — an
+   * explicit `ref` wins; else mint-or-find the managed group by `name`
+   * (the resolution moved out of `AccessRegistry.resolveOwnerGroupName`).
+   * Returns null for a `player`-kind owner or an unresolvable group.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async resolveOwnerRef(owner: ParcelOwner): Promise<GroupRef | null> {
+    return this.resolveRefImpl(owner);
+  }
+
+  /**
+   * ⭐ Every extent `subject` holds — asked of the **owners**, not of
+   * the parcels.
+   *
+   * The caller supplies `admits`, the same holder test `can` dispatches
+   * on. Each DISTINCT owner is asked exactly once and its extents are
+   * unioned, so the cost is bounded by how many holders there are rather
+   * than by how much land exists. The walk it replaced ran that test per
+   * ROW, on every access check.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async extentsHeldBy(
+    admits: (owner: ParcelOwner) => Promise<boolean>,
+  ): Promise<string[]> {
+    const out = new Set<string>();
+    for (const [, entry] of this.byOwner) {
+      if (!(await admits(entry.owner))) continue;
+      for (const extent of entry.extents) out.add(extent);
+    }
+    return [...out];
+  }
+
+  /**
+   * Every parcel row citing `reachRef` — the bank-holders of a reach,
+   * which is how riparian rights are derived (there is no record). A
+   * keyed read; the reach index is maintained beside the coverage trie.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async parcelsOnReach(reachRef: string): Promise<ParcelRecord[]> {
+    if (!reachRef) return [];
+    return [...(this.byReach.get(reachRef) ?? [])];
+  }
+
+  // ── Title mutations (gated) ──
+
+  /**
+   * Genesis: write the child parcel row (owner inherited from the parent,
+   * `parentParcel` set, `extent == zonePath == childPath`), append a
+   * `subdivide` event to the chain-of-title log, and warm the trie. The
+   * child zone itself is minted by the caller (the controller) before this
+   * — storage-only here. Idempotent-ish: a duplicate extent overwrites the
+   * row but still logs the event (genesis is expected once).
+   *
+   * `area`/`storeys` declare the child's extent (0 = unmeasured, the
+   * pre-field default) and `landUse` its zoning (null = inherit). **This
+   * is where zoning constrains a lot** — an area outside the effective
+   * use's permissible band is refused, naming both. One check at mint
+   * time, not a simulation.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async subdivide(
+    childPath: string,
+    parentExtent: string,
+    owner: ParcelOwner,
+    area = 0,
+    storeys = 1,
+    landUse: LandUse | null = null,
+  ): Promise<ParcelRecord> {
+    // Sandbox needs-a-guard (docs/subsystems/sandbox.md): field-visible
+    // shared state; denied under circle scope with a receipt.
+    SecurityApi.assertFieldMutation(this, 'subdivide');
+    // ── the ground/floor ledger (D17) ────────────────────────────────
+    // A child conserves against its parent's FLOOR area (`area × storeys`),
+    // not its ground area. Every ground parcel is `storeys: 1`, so this is
+    // the plain conservation rule there and unchanged for them; a building
+    // at four storeys may let four times its footprint, which is the case a
+    // rule written against `area` alone would refuse on the second floor.
+    //
+    // Unmeasured land (`area: 0`) is not policed — every parcel that
+    // predates the field keeps behaving exactly as it did.
+    const refusal = await this.refusalToSubdivide(
+      childPath,
+      parentExtent,
+      area,
+      landUse,
+    );
+    if (refusal) {
+      const message = `ParcelRegistry.subdivide: ${refusal.detail}`;
+      throw refusal.reason === "zoning"
+        ? new RangeError(message)
+        : new Error(message);
+    }
+
+    // Reuse the live trie handle if one already claims this extent (the
+    // trie keys on object identity — a fresh DB load would leave a stale
+    // duplicate); else a fresh row.
+    const record =
+      this.coverage.exact(childPath)[0] ??
+      (await ParcelRecord.findByExtent(childPath)) ??
+      new ParcelRecord();
+    record.extent = childPath;
+    record.zonePath = childPath;
+    record.owner = owner;
+    record.parentParcel = parentExtent.length > 0 ? parentExtent : null;
+    record.area = area;
+    record.storeys = storeys;
+    record.setLandUse(landUse);
+    await record.save();
+    await this.appendEvent("subdivide", childPath, null, owner);
+    this.reindex(childPath, record);
+    return record;
+  }
+
+  /**
+   * ⭐ Would {@link subdivide} refuse this lot? The two checks it makes
+   * BEFORE anything is written — the floor-area ledger and the zoning band —
+   * answered without writing, so a caller with a money leg can ask first and
+   * take the money only for a lot the registry will accept
+   * (controller-liquidity C1: the land sale used to settle, then throw).
+   * `subdivide` itself asks this, so the two can never disagree.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async subdivisionRefusal(
+    childPath: string,
+    parentExtent: string,
+    area = 0,
+    landUse: LandUse | null = null,
+  ): Promise<SubdivisionRefusal | null> {
+    return this.refusalToSubdivide(childPath, parentExtent, area, landUse);
+  }
+
+  /** The body of {@link subdivisionRefusal}, shared with {@link subdivide}. */
+  private async refusalToSubdivide(
+    childPath: string,
+    parentExtent: string,
+    area: number,
+    landUse: LandUse | null,
+  ): Promise<SubdivisionRefusal | null> {
+    if (area > 0 && parentExtent.length > 0) {
+      const parent = await ParcelRecord.findByExtent(parentExtent);
+      const ceiling = parent?.getGrossFloorArea() ?? 0;
+      if (ceiling > 0) {
+        const taken = (await this.childAreaTotal(parentExtent, childPath)) + area;
+        if (taken > ceiling) {
+          return {
+            reason: "over-area",
+            detail:
+              `${childPath} would take ${taken} m² of ` +
+              `${parentExtent}'s ${ceiling} m² (area ${parent?.getArea() ?? 0} × ` +
+              `${parent?.getStoreys() ?? 1} storeys)`,
+          };
+        }
+      }
+    }
+    // ── zoning: the USE half of the same act (living-world phase 2) ──
+    // The conservation check above asks "does it fit"; this asks "is a
+    // lot this size sane for what it is FOR". The effective use is the
+    // declared one, else whatever the parent's chain already says, and
+    // it is checked BEFORE anything is touched so a refusal leaves
+    // neither a row nor a mutated live record behind.
+    //
+    // ⚠ Measured against `area`, NOT `area × storeys`: the band is a
+    // GROUND-area band, and a four-storey building stands on the same
+    // dirt as a one-storey one. Multiplying would refuse a modest tower
+    // for being a large lot.
+    const effectiveUse =
+      landUse ??
+      (parentExtent.length > 0 ? this.landUseOfImpl(parentExtent) : "wild");
+    if (!LandUses.admitsArea(effectiveUse, area)) {
+      const band = LandUses.areaBandOf(effectiveUse);
+      return {
+        reason: "zoning",
+        detail:
+          `${area} m² is outside the permissible ` +
+          `area for ${effectiveUse} ground (${band.min}–${band.max} m²)`,
+      };
+    }
+    return null;
+  }
+
+  /**
+   * Handoff: append a `transfer` event (from = current owner, to =
+   * newOwner) to the append-only log, then update the current-state row's
+   * `owner` and re-warm the trie — **never a destructive overwrite**
+   * (the prior owner stays recoverable from `parcel_events`). Returns the
+   * updated record, or null when no parcel claims `extent`.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async transfer(
+    extent: string,
+    newOwner: ParcelOwner,
+  ): Promise<ParcelRecord | null> {
+    // Sandbox needs-a-guard (docs/subsystems/sandbox.md): field-visible
+    // shared state; denied under circle scope with a receipt.
+    SecurityApi.assertFieldMutation(this, 'transfer');
+    // Mutate the live trie handle in place (identity-keyed). Fall back to a
+    // DB load only when the extent isn't indexed yet.
+    let record = this.coverage.exact(extent)[0] ?? null;
+    if (!record) {
+      record = await ParcelRecord.findByExtent(extent);
+      if (!record) return null;
+      this.reindex(extent, record);
+    }
+    const prior = record.getOwner();
+    await this.appendEvent("transfer", extent, prior, newOwner);
+    record.owner = newOwner;
+    // ⚠ The owner index moves with the owner (found by the scan sweep:
+    // a bought lot stayed indexed under the subdivision's holder, so
+    // `extentsHeldBy` — and `AccessApi.heldExtents` — never saw it).
+    this.deindexExtent(extent);
+    this.indexRecord(record);
+    await record.save();
+    return record;
+  }
+
+  /**
+   * ⭐ The installer's title seam (content-packs wave 3): apply a pack's
+   * declared claim. Absent → write the row + a `grant` event → `granted`.
+   * Present under the **same holder** → `kept` (no write, no event).
+   * Present under a **different holder** → `conflict` (no write; the
+   * caller records it) — whoever that holder is: there is no migration
+   * branch (wave 3's `core`-held and retired-board hand-overs were
+   * deleted in wave 4a; a pre-wave database is dropped, never migrated).
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async grant(
+    claim: TitleClaim,
+  ): Promise<{ outcome: TitleGrantOutcome; holder: ParcelOwner }> {
+    SecurityApi.assertFieldMutation(this, "grant");
+    ParcelRegistry.validateClaim(claim);
+    const existing = await this.recordFor(claim.extent);
+    if (existing) {
+      this.reindex(claim.extent, existing);
+      const current = existing.getOwner();
+      if (current && (await this.sameHolder(current, claim.holder))) {
+        // ⭐ A claim's water citation fills a record that has none — the
+        // pack reconciles its authored content onto a row granted before
+        // the citation existed. A row already citing (authored, or written
+        // by a plumber's service run) is never overwritten.
+        const water = claim.waterSource ?? "";
+        if (water !== "" && existing.getWaterSource() === "") {
+          existing.setWaterSource(water);
+          await existing.save();
+          this.reindex(claim.extent, existing);
+        }
+        // The same for its own power source (the water twin, S11), and
+        // the claim's two seeds — an authored order and a starting
+        // enrollment — on a record that states neither.
+        let changed = false;
+        const power = claim.powerSource ?? "";
+        if (power !== "" && existing.getPowerSource() === "") {
+          existing.setPowerSource(power);
+          changed = true;
+        }
+        const order = claim.powerOrder ?? [];
+        if (order.length > 0 && existing.getPowerOrder().length === 0) {
+          existing.setPowerOrder(order);
+          changed = true;
+        }
+        if (claim.demandResponse === true && !existing.getDemandResponse()) {
+          existing.setDemandResponse(true);
+          changed = true;
+        }
+        if (changed) await existing.save();
+        return { outcome: "kept", holder: current };
+      }
+      return { outcome: "conflict", holder: current ?? claim.holder };
+    }
+    const record = new ParcelRecord();
+    record.extent = claim.extent;
+    record.zonePath = claim.extent;
+    record.owner = claim.holder;
+    record.parentParcel = claim.parentParcel ?? null;
+    record.setLandUse(claim.landUse ?? null);
+    record.setReach(claim.reach ?? "");
+    record.setFeeder(claim.feeder ?? "");
+    record.setPowerBand(claim.powerBand ?? null);
+    record.setWaterSource(claim.waterSource ?? "");
+    record.setPowerSource(claim.powerSource ?? "");
+    record.setPowerOrder(claim.powerOrder ?? []);
+    record.setDemandResponse(claim.demandResponse ?? false);
+    // ⭐ A claim that says nothing about publication is LIVE content.
+    // Authoring `published: false` is the draft wall.
+    record.setPublished(claim.published ?? true);
+    record.area = typeof claim.areaM2 === "number" ? claim.areaM2 : 0;
+    await record.save();
+    await this.appendEvent("grant", claim.extent, null, claim.holder);
+    this.reindex(claim.extent, record);
+    return { outcome: "granted", holder: claim.holder };
+  }
+
+  /**
+   * ⭐⭐ Declare the content on `extent` live, or take it down.
+   *
+   * Writes the record AND appends a `publish` / `offline` event, so the
+   * chain of title carries the flip: taking content down is one of the
+   * louder things a holder can do to ground, and a register that
+   * recorded a transfer but not that would be telling half the story.
+   *
+   * ⭐ **One field, two lives**, and the difference is a FACT rather
+   * than a second field: *draft* has never been live, so nobody is
+   * inside it and the flag is only a wall; *offline* is live content
+   * coming down, so the people inside are moved out first. This method
+   * does the eviction when the record was live and is going dark —
+   * which is exactly the case where somebody might be standing there.
+   *
+   * Returns the updated record, or null when no parcel claims `extent`.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async setPublished(
+    extent: string,
+    value: boolean,
+  ): Promise<ParcelRecord | null> {
+    // Field-visible shared state; denied under circle scope with a
+    // receipt, exactly as `transfer` is.
+    SecurityApi.assertFieldMutation(this, 'setPublished');
+    const record = await this.recordFor(extent);
+    if (!record) return null;
+    const wasLive = record.isPublished();
+    if (wasLive === value) return record;
+    record.setPublished(value);
+    await record.save();
+    const holder = record.getOwner();
+    await this.appendEvent(
+      value ? 'publish' : 'offline',
+      extent,
+      holder,
+      holder ?? { kind: 'group', name: '' },
+    );
+    this.reindex(extent, record);
+    return record;
+  }
+
+  /** See {@link ParcelApi.citeReach}. */
+  @CallSecurity(ParcelApiCallers)
+  public async citeReach(
+    extent: string,
+    reach: string,
+  ): Promise<ParcelRecord | null> {
+    SecurityApi.assertFieldMutation(this, 'citeReach');
+    let record = this.coverage.exact(extent)[0] ?? null;
+    if (!record) {
+      record = await ParcelRecord.findByExtent(extent);
+      if (!record) return null;
+      this.reindex(extent, record);
+    }
+    record.setReach(reach);
+    await record.save();
+    return record;
+  }
+
+  /** See {@link ParcelApi.citeFeeder}. The meter's twin of {@link citeReach}. */
+  @CallSecurity(ParcelApiCallers)
+  public async citeFeeder(
+    extent: string,
+    feeder: string,
+  ): Promise<ParcelRecord | null> {
+    SecurityApi.assertFieldMutation(this, 'citeFeeder');
+    let record = this.coverage.exact(extent)[0] ?? null;
+    if (!record) {
+      record = await ParcelRecord.findByExtent(extent);
+      if (!record) return null;
+    }
+    record.setFeeder(feeder);
+    await record.save();
+    // Reindex AFTER the write so `byFeeder` reflects the new citation — the
+    // read is a keyed index, not a scan (⚠ unlike `citeReach`, which only
+    // reindexes a freshly-loaded record; its `byReach` can go stale on a
+    // re-cite of an already-covered row — a latent gap, not this build's).
+    this.reindex(extent, record);
+    return record;
+  }
+
+  /**
+   * See {@link ParcelApi.citeWaterSource}. The water twin of
+   * {@link citeFeeder}: a plumber's completed service run writes the
+   * premises' citation here.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async citeWaterSource(
+    extent: string,
+    source: string,
+  ): Promise<ParcelRecord | null> {
+    SecurityApi.assertFieldMutation(this, 'citeWaterSource');
+    let record = this.coverage.exact(extent)[0] ?? null;
+    if (!record) {
+      record = await ParcelRecord.findByExtent(extent);
+      if (!record) return null;
+    }
+    record.setWaterSource(source);
+    await record.save();
+    this.reindex(extent, record);
+    return record;
+  }
+
+  /** The shape checks `ParcelSeeder` used to run, now at the seam. */
+  private static validateClaim(claim: TitleClaim): void {
+    if (typeof claim.extent !== "string" || !claim.extent.startsWith("/")) {
+      throw new Error(`ParcelRegistry.grant: malformed extent '${claim.extent}'`);
+    }
+    const holder = claim.holder;
+    if (!holder || typeof holder.kind !== "string") {
+      throw new Error(`ParcelRegistry.grant: '${claim.extent}' needs a typed holder`);
+    }
+    if (holder.kind === "group" && !holder.name && !holder.ref) {
+      throw new Error(
+        `ParcelRegistry.grant: group holder of '${claim.extent}' needs a name or ref`,
+      );
+    }
+    if (holder.kind !== "group" && !holder.templatePath) {
+      throw new Error(
+        `ParcelRegistry.grant: ${holder.kind} holder of '${claim.extent}' needs a templatePath`,
+      );
+    }
+    // Fail rather than silently seeding an unknown use: a typo reads as
+    // `wild` through the inheritance walk, indistinguishable from
+    // "deliberately unzoned".
+    if (claim.landUse !== undefined && !LandUses.isLandUse(claim.landUse)) {
+      throw new Error(
+        `ParcelRegistry.grant: '${claim.extent}' declares unknown landUse ` +
+          `'${String(claim.landUse)}' (expected one of ${LandUses.ALL.join(", ")})`,
+      );
+    }
+    if (claim.areaM2 !== undefined && !(claim.areaM2 > 0)) {
+      throw new Error(
+        `ParcelRegistry.grant: '${claim.extent}' declares a non-positive areaM2 (${claim.areaM2})`,
+      );
+    }
+  }
+
+  /** Same principal? Kind + key; a ref-only group compares by resolved ref. */
+  private async sameHolder(a: ParcelOwner, b: ParcelOwner): Promise<boolean> {
+    if (a.kind !== b.kind) return false;
+    if (a.kind !== "group" || b.kind !== "group") {
+      return (a as { templatePath: string }).templatePath ===
+        (b as { templatePath: string }).templatePath;
+    }
+    if (a.name && b.name) return a.name === b.name;
+    const refA = await this.resolveRefImpl(a);
+    const refB = await this.resolveRefImpl(b);
+    return refA !== null && refA === refB;
+  }
+
+  private static describeHolder(owner: ParcelOwner): string {
+    if (owner.kind === "group") return `group '${owner.name ?? owner.ref ?? "?"}'`;
+    return `${owner.kind} '${owner.templatePath}'`;
+  }
+
+  // ── Lease (use-grant) + unit enumeration (gated) ──
+
+  /**
+   * Grant a lease on `extent` to `holder` (the tenant's durable player
+   * path), replacing any prior grant for that holder. `expiresAt` is
+   * epoch-ms or null (indefinite). Mutates the live trie handle in place
+   * (identity-keyed, so `hasUseGrant` reads the same object) and persists.
+   * Returns false when no parcel claims `extent`.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async grantUse(
+    extent: string,
+    holder: string,
+    expiresAt: number | null,
+  ): Promise<boolean> {
+    // Sandbox needs-a-guard (docs/subsystems/sandbox.md): field-visible
+    // shared state; denied under circle scope with a receipt.
+    SecurityApi.assertFieldMutation(this, 'grantUse');
+    const record = await this.recordFor(extent);
+    if (!record) return false;
+    record.grants = record.grants.filter((g) => g.holder !== holder);
+    record.grants.push({
+      kind: "lease",
+      holder,
+      grantedAt: Date.now(),
+      expiresAt,
+    });
+    await record.save();
+    return true;
+  }
+
+  /** Revoke `holder`'s lease on `extent`; true when a grant was removed. */
+  @CallSecurity(ParcelApiCallers)
+  public async revokeUse(extent: string, holder: string): Promise<boolean> {
+    // Sandbox needs-a-guard (docs/subsystems/sandbox.md): field-visible
+    // shared state; denied under circle scope with a receipt.
+    SecurityApi.assertFieldMutation(this, 'revokeUse');
+    const record = await this.recordFor(extent);
+    if (!record) return false;
+    const before = record.grants.length;
+    record.grants = record.grants.filter((g) => g.holder !== holder);
+    if (record.grants.length === before) return false;
+    await record.save();
+    // Sandbox witness (a direct call, no new global event): a guest
+    // revoked while INSIDE the extent's circle is reaped — their wire
+    // body exits, re-attaching at their parked avatar (the non-event
+    // eviction the wire-body model makes free). Dynamic import: the
+    // sandbox facade sits above this registry in the module graph.
+    try {
+      const { SandboxApi } = await import('../../../api/sandbox');
+      const session = SandboxApi.sessionForScope(extent);
+      if (session) {
+        const key = holder.split('/').filter(Boolean).pop() ?? holder;
+        const wireBody = SandboxApi.activeBodyFor(key);
+        if (
+          wireBody &&
+          SandboxApi.liveSessionForPlayer(key)?.scope === extent
+        ) {
+          await SandboxApi.exit(wireBody);
+        }
+      }
+    } catch (err) {
+      console.warn('[sandbox] revoke-while-inside reap failed:', err);
+    }
+    return true;
+  }
+
+  /**
+   * Set (re-key) the lock keyway on `extent` — the door's lock identity, minted
+   * fresh at each provision so old keys stop matching. Mutates the live trie
+   * handle in place (so a sync door read via the DormWarren cache stays
+   * consistent) and persists. False when no parcel claims `extent`.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async setKeyway(extent: string, keyway: string): Promise<boolean> {
+    const record = await this.recordFor(extent);
+    if (!record) return false;
+    record.keyway = keyway;
+    await record.save();
+    return true;
+  }
+
+  /** Whether `holder` holds an active (unexpired) lease on `extent`. */
+  @CallSecurity(ParcelApiCallers)
+  public async hasUseGrant(extent: string, holder: string): Promise<boolean> {
+    const record = await this.recordFor(extent);
+    return record
+      ? ParcelRecord.hasActiveGrant(record, holder, Date.now())
+      : false;
+  }
+
+  /**
+   * The unit parcel `holder` currently leases, or null — a linear scan over
+   * the parcel rows (the deferred `heldUnitOf` index is a later seam).
+   * `underExtent` scopes the answer to one institution's wing (the
+   * dorm's already-housed check scopes to its dorms extent — residences
+   * D16: the multi-residence ladder means a holder may hold one of
+   * each rung).
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async heldUnitOf(
+    holder: string,
+    underExtent?: string,
+  ): Promise<ParcelRecord | null> {
+    const now = Date.now();
+    for (const record of await ParcelRecord.findAll()) {
+      if (!ParcelRecord.hasActiveGrant(record, holder, now)) continue;
+      if (underExtent && !record.getExtent().startsWith(underExtent + '/')) {
+        continue;
+      }
+      return record;
+    }
+    return null;
+  }
+
+  /**
+   * EVERY unit parcel `holder` holds an active use-grant on — the
+   * plural the residence ladder's ascent gate reads (a dorm lease + an
+   * apartment lease + a title are three rungs of one ladder;
+   * residences P10).
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async heldUnitsOf(holder: string): Promise<ParcelRecord[]> {
+    const now = Date.now();
+    const out: ParcelRecord[] = [];
+    for (const record of await ParcelRecord.findAll()) {
+      if (ParcelRecord.hasActiveGrant(record, holder, now)) out.push(record);
+    }
+    return out;
+  }
+
+  /**
+   * Every child parcel of `parentExtent` (the provisioned units under a
+   * dorms parcel) — the reconstitution + lowest-free-slot input.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async childParcelsOf(parentExtent: string): Promise<ParcelRecord[]> {
+    return ParcelRecord.findChildren(parentExtent);
+  }
+
+  /**
+   * Retire the unit row claiming `extent` (frees its slot for gap reuse) and
+   * drop it from the coverage trie. Grants + the row vanish; the D1
+   * persistence record is cleared separately by the caller.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async retire(extent: string): Promise<void> {
+    // Sandbox needs-a-guard (docs/subsystems/sandbox.md): field-visible
+    // shared state; denied under circle scope with a receipt.
+    SecurityApi.assertFieldMutation(this, 'retire');
+    await ParcelRecord.deleteByExtent(extent);
+    for (const stale of this.coverage.exact(extent)) {
+      this.coverage.remove(extent, stale);
+    }
+    this.deindexExtent(extent);
+  }
+
+  /** Drop + rebuild the coverage index from the `parcels` collection. */
+  @CallSecurity(ParcelApiCallers)
+  public async rebuildCoverageIndex(): Promise<void> {
+    await this.rebuildIndex();
+  }
+
+  // ── Private helpers (ungated — internal callers route here, never the
+  // gated public methods, since an intra-singleton self-call resolves the
+  // caller to this Registry, outside the ParcelApi allowlist) ──
+
+  private coveringImpl(path: string): ParcelRecord | null {
+    return this.coverage.longestPrefix(path)[0] ?? null;
+  }
+
+  /** The record claiming exactly `extent` — the live trie handle first (so
+   *  in-memory grant mutations stay consistent with reads), else a DB load. */
+  private async recordFor(extent: string): Promise<ParcelRecord | null> {
+    return this.coverage.exact(extent)[0] ?? ParcelRecord.findByExtent(extent);
+  }
+
+  /** Ensure `extent` maps to exactly `record` in the trie (identity-keyed:
+   *  drop any stale handle at that extent first). */
+  private reindex(extent: string, record: ParcelRecord): void {
+    for (const stale of this.coverage.exact(extent)) {
+      this.coverage.remove(extent, stale);
+    }
+    this.coverage.insert(extent, record);
+    // The owner and reach indexes move with the trie, always: they are
+    // maintained by the same writes so there is no second lifecycle.
+    this.deindexExtent(extent);
+    this.indexRecord(record);
+  }
+
+  private async resolveRefImpl(owner: ParcelOwner): Promise<GroupRef | null> {
+    if (owner.kind !== "group") return null;
+    if (owner.ref) return owner.ref;
+    if (owner.name) return this.resolveGroupByName(owner.name);
+    return null;
+  }
+
+  /**
+   * The area already taken by `parentExtent`'s children, excluding
+   * `exceptExtent` (so re-subdividing an existing child is not counted
+   * twice).
+   */
+  private async childAreaTotal(
+    parentExtent: string,
+    exceptExtent: string,
+  ): Promise<number> {
+    const kids = await ParcelRecord.find<ParcelRecord>({
+      parentParcel: parentExtent,
+    });
+    return kids
+      .filter((k) => k.getExtent() !== exceptExtent)
+      .reduce((sum, k) => sum + k.getArea(), 0);
+  }
+
+  /**
+   * **Workable area** — `area − Σ children.area`, derived on read and never
+   * stored (D17). A stored copy would need reconciling every time a
+   * structure was added, which is the duplication argument the chattel
+   * index already had.
+   *
+   * Any child consumes ground whether it is a building or a sub-lot, so
+   * there is no structure/non-structure distinction to maintain — and a
+   * building's **footprint** needs no field of its own, because it simply
+   * IS that building parcel's `area`.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async workableAreaOf(extent: string): Promise<number> {
+    return (await this.spaceOf(extent)).unallocated;
+  }
+
+  /**
+   * The parcel's **space account** — the numbers anybody actually cares
+   * about, all derived on read and none of them stored.
+   *
+   * `capacity` is a ceiling (`area × storeys`) and a ceiling on its own is
+   * useless — nobody plans against a maximum. What matters is how much of
+   * it is **spoken for** and how much is **left**, which is measurable the
+   * moment children exist, because every child declares its area at
+   * `subdivide`.
+   *
+   * The same three numbers read differently by tier, because `area` means
+   * ground for a child of a lot and floor for a child of a building:
+   *
+   * | tier | `allocated` | `unallocated` | `utilisation` |
+   * |---|---|---|---|
+   * | a **lot** | its buildings' footprints | the yard | **site coverage** |
+   * | a **building** | its units' floor area | **common area** — corridors, cores, stairs | **efficiency** |
+   *
+   * So a building that has let 100% of its gross floor reports
+   * `utilisation: 1` and zero common area, which is visibly absurd — the
+   * number does not forbid it, it *shows* it. Real buildings land around
+   * 0.75–0.85; the gap is the circulation you had to build to reach the
+   * units.
+   *
+   * `utilisation` is 0 for unmeasured land rather than a divide-by-zero:
+   * a parcel that declares no area makes no claim about how full it is.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public async spaceOf(extent: string): Promise<ParcelSpace> {
+    const parcel = await ParcelRecord.findByExtent(extent);
+    if (!parcel) {
+      return { capacity: 0, allocated: 0, unallocated: 0, utilisation: 0 };
+    }
+    const capacity = parcel.getGrossFloorArea();
+    const allocated = await this.childAreaTotal(extent, "");
+    return {
+      capacity,
+      allocated,
+      unallocated: Math.max(0, capacity - allocated),
+      utilisation: capacity > 0 ? allocated / capacity : 0,
+    };
+  }
+
+  private async appendEvent(
+    kind: ParcelEventKind,
+    extent: string,
+    from: ParcelOwner | null,
+    to: ParcelOwner,
+  ): Promise<void> {
+    const event = new ParcelEvent();
+    event.extent = extent;
+    event.event = kind;
+    event.from = from;
+    event.to = to;
+    event.actor = this.actingAuthorPath();
+    event.at = Date.now();
+    await event.save();
+  }
+
+  /** The acting principal's durable path (from context, never a param). */
+  private actingAuthorPath(): string {
+    const actor = ExecutionContextApi.getActingAuthor() as Stuff | null;
+    return actor?.getTemplatePath() ?? "";
+  }
+
+  private async resolveGroupByName(name: string): Promise<GroupRef | null> {
+    const cached = this.cachedGroupRefs.get(name);
+    if (cached) return cached;
+    const reg = await GroupApi.registry();
+    const provider = reg.managed();
+    let group = await provider.findByName(name);
+    if (!group) {
+      group = new Group();
+      group.name = name;
+      group.owner = Group.systemOwner();
+      await group.save();
+    }
+    if (!group._id) return null;
+    const ref: GroupRef = `managed:${group._id}`;
+    this.cachedGroupRefs.set(name, ref);
+    return ref;
+  }
+
+  private async rebuildIndex(): Promise<void> {
+    this.coverage.clear();
+    this.byOwner.clear();
+    this.byReach.clear();
+    this.byFeeder.clear();
+    this.byWaterSource.clear();
+    for (const record of await ParcelRecord.findAll()) {
+      const extent = record.getExtent();
+      if (extent.length > 0) this.coverage.insert(extent, record);
+      this.indexRecord(record);
+    }
+  }
+
+  /**
+   * ⭐ **`owner → the extents it holds`, and `reach → the parcels on
+   * it`** — the two questions anything outside this class actually asks,
+   * kept beside the coverage trie and maintained by the same writes.
+   *
+   * The owner index is keyed by a STRING because a `ParcelOwner` is a
+   * value, not an identity: two rows held by the same group are two
+   * distinct objects naming one holder, and the point of the index is to
+   * ask that holder once.
+   */
+  private byOwner = new Map<
+    string,
+    { owner: ParcelOwner; extents: Set<string> }
+  >();
+  private byReach = new Map<string, Set<ParcelRecord>>();
+  private byFeeder = new Map<string, Set<ParcelRecord>>();
+  private byWaterSource = new Map<string, Set<ParcelRecord>>();
+
+  /** The owner index's key. `''` for a row with no resolvable holder. */
+  private ownerKeyOf(owner: ParcelOwner): string {
+    switch (owner.kind) {
+      case "player":
+      case "organization":
+        return `${owner.kind}:${owner.templatePath}`;
+      case "group":
+        return `group:${owner.ref ?? owner.name ?? ""}`;
+    }
+  }
+
+  /** Add `record` to the owner and reach indexes. */
+  private indexRecord(record: ParcelRecord): void {
+    const extent = record.getExtent();
+    const owner = record.getOwner();
+    if (extent.length > 0 && owner) {
+      const key = this.ownerKeyOf(owner);
+      const entry = this.byOwner.get(key);
+      if (entry) entry.extents.add(extent);
+      else this.byOwner.set(key, { owner, extents: new Set([extent]) });
+    }
+    const reach = record.getReach();
+    if (reach.length > 0) {
+      const bucket = this.byReach.get(reach);
+      if (bucket) bucket.add(record);
+      else this.byReach.set(reach, new Set([record]));
+    }
+    const feeder = record.getFeeder();
+    if (feeder.length > 0) {
+      const bucket = this.byFeeder.get(feeder);
+      if (bucket) bucket.add(record);
+      else this.byFeeder.set(feeder, new Set([record]));
+    }
+    const water = record.getWaterSource();
+    if (water.length > 0) {
+      const bucket = this.byWaterSource.get(water);
+      if (bucket) bucket.add(record);
+      else this.byWaterSource.set(water, new Set([record]));
+    }
+  }
+
+  /** Drop everything `extent` contributed to the owner/reach indexes. */
+  private deindexExtent(extent: string): void {
+    if (!extent) return;
+    for (const [key, entry] of this.byOwner) {
+      entry.extents.delete(extent);
+      if (entry.extents.size === 0) this.byOwner.delete(key);
+    }
+    for (const [reach, bucket] of this.byReach) {
+      for (const record of bucket) {
+        if (record.getExtent() === extent) bucket.delete(record);
+      }
+      if (bucket.size === 0) this.byReach.delete(reach);
+    }
+    for (const [feeder, bucket] of this.byFeeder) {
+      for (const record of bucket) {
+        if (record.getExtent() === extent) bucket.delete(record);
+      }
+      if (bucket.size === 0) this.byFeeder.delete(feeder);
+    }
+    for (const [water, bucket] of this.byWaterSource) {
+      for (const record of bucket) {
+        if (record.getExtent() === extent) bucket.delete(record);
+      }
+      if (bucket.size === 0) this.byWaterSource.delete(water);
+    }
+  }
+}

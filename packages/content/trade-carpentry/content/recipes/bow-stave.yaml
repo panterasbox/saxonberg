@@ -8,7 +8,7 @@ keywords: [bowstave, bow-stave]
 inputSlots:
   - { slot: stock, category: wood, minGrade: fair, kind: item, count: 1 }
 toolCapabilities: [cutting]
-outputTemplate: /trade/carpentry/thing/bow-stave
+outputTemplate: /trade/carpentry/thing/timber/bow-stave
 outputMaterial: ''
 outputApplication: tangible
 difficulty: hard

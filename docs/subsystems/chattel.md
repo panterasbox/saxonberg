@@ -243,7 +243,7 @@ See `ShelfConsignController`.
   stack-refusal invariant, and the **pure degrade** when no registry is
   live (the author fallback still resolves; mutators no-op). Gated
   `FromModule('/api/chattel#ChattelApi')`.
-- **`ChattelRegistry`** (`obj/ChattelRegistry.ts`, `/platform/idea/ChattelRegistry`)
+- **`ChattelRegistry`** (`obj/ChattelRegistry.ts`, `/platform/idea/registry/ChattelRegistry`)
   — the singleton index (`chattelId → ChattelOwner` Map over the `chattel`
   collection) + the mint-a-fresh-id seam; the **sole writer** of `chattel`
   / `chattel_events`. Every method gated

@@ -11,7 +11,7 @@ import { openWorldAs, runCommand } from './helpers';
  * none of it loaded at startup, all of it there when typed.
  */
 
-const YARD = '/world/terminus/wharfside/tannery/place/yard';
+const YARD = '/world/terminus/city/wharfside/tannery/place/yard';
 const LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
 // ⭐ A minted bedroom interior. It was the dorm row stood up alone — an
 // orphan room with no unit, no door and no copy — which can no longer exist:

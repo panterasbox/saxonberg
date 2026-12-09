@@ -19,7 +19,7 @@ thermos slice.
 ## A sack — a `Package` of dry goods (the grain chain)
 
 A sack is a `Package` row extending the commons `sack` kind
-(`/stuff/thing/sack`, which states `category: sack`); the `Sack` class it
+(`/stuff/thing/kind/sack`, which states `category: sack`); the `Sack` class it
 was until thing-rows W4 is retired. Five things and where each comes
 from: **bulk** (`BulkableMixin`), **a grade and a maker's mark**
 (`CraftedMixin`), **a kind** (so an empty one says *"an empty flour

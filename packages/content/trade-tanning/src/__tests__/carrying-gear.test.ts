@@ -7,7 +7,7 @@
  */
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import YAML from 'yaml';
@@ -19,8 +19,11 @@ const THING = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'content
 const QUAD = '/stuff/idea/species/BodyPlan/quadruped';
 const FROM = '/platform/placements/from';
 
+// A row sits in its family's folder (row-folders W4: pack/, garment/).
+const rowFile = (name: string): string =>
+  ['', 'pack', 'garment'].map((d) => join(THING, d, `${name}.yaml`)).find((f) => existsSync(f)) ?? join(THING, `${name}.yaml`);
 function row(name: string): { class: string; data: Record<string, unknown> } {
-  return YAML.parse(readFileSync(join(THING, `${name}.yaml`), 'utf8'));
+  return YAML.parse(readFileSync(rowFile(name), 'utf8'));
 }
 
 describe('tanning — carrying gear rows (W6)', () => {
@@ -59,9 +62,8 @@ describe('tanning — carrying gear rows (W6)', () => {
   });
 
   it('every new row names a material', () => {
-    const rows = readdirSync(THING).filter((f) => f.endsWith('.yaml'));
     for (const n of ['belt', 'satchel', 'rucksack', 'frame-pack', 'haversack', 'bumbag']) {
-      expect(rows).toContain(`${n}.yaml`);
+      expect(existsSync(rowFile(n)), n).toBe(true);
       expect(typeof row(n).data._materialPath).toBe('string');
     }
   });

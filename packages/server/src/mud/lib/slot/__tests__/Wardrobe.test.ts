@@ -140,7 +140,7 @@ describe('the verb shape — `equip` dresses, `outfit` keeps the saved sets', ()
     args?: Array<{ required?: boolean; requires?: string }>;
   } {
     return YAML.parse(
-      readFileSync(join(CMD_ROOT, 'inventory', `${name}.yaml`), 'utf-8'),
+      readFileSync(join(CMD_ROOT, 'inventory', 'wearing', `${name}.yaml`), 'utf-8'),
     ) as never;
   }
 
@@ -208,7 +208,7 @@ describe('the verb shape — `equip` dresses, `outfit` keeps the saved sets', ()
       ['remove', 'RemoveController'],
       ['unwield', 'UnwieldController'],
     ] as const) {
-      expect(on(name), name).toBe(`/platform/idea/cmd/inventory/${ctrl}`);
+      expect(on(name), name).toBe(`/platform/idea/cmd/inventory/wearing/${ctrl}`);
     }
   });
 

@@ -9,7 +9,7 @@
 # ask for — found by driving.
 verbs: [press]
 category: system
-controller: /platform/idea/cmd/system/PressReadController
+controller: /platform/idea/cmd/system/press/PressReadController
 opens_card: news
 description: "Read the news ticker"
 help: |

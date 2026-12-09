@@ -98,7 +98,7 @@ describe('course and teleport — the bare read is a shape of its own', () => {
 });
 
 describe('notify — every act is a word (W7b)', () => {
-  const NOTIFY = ['social/notify.yaml'];
+  const NOTIFY = ['social/people/notify.yaml'];
   it.each([
     'notify',
     'notify show friends',
@@ -106,7 +106,7 @@ describe('notify — every act is a word (W7b)', () => {
     'notify move managed:a --above friends',
     'notify remove friends',
   ])('%s binds', (line) => {
-    expect(landsOn(NOTIFY, line)).toBe('social/notify.yaml');
+    expect(landsOn(NOTIFY, line)).toBe('social/people/notify.yaml');
   });
   it.each(['notify friends', 'notify friends --login show', 'notify show friends --login show'])(
     '%s is refused',

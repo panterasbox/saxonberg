@@ -28,7 +28,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../../lib/quantity';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { CelestialApi } from '../../../api/celestial';
 
 import { EARTH_LIKE } from '../../time/CelestialProfile';
@@ -91,7 +91,7 @@ describe('the taps', () => {
 
   beforeEach(() => {
     installV1QuantityMarshallers();
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     makeStuffAtPath(() => {
       const s = new Species();
       setFlatTaps(s, TAPS);
@@ -249,7 +249,7 @@ describe('the window — when a tap is open at all', () => {
 
   beforeEach(() => {
     installV1QuantityMarshallers();
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     base = 0;
     clock = vi.spyOn(WorldClockApi, 'getNow');
     clock.mockReturnValue(Quantity.of(base, 's'));
@@ -558,7 +558,7 @@ describe('⭐ MILK: no judgment at the act, and the loss visible coming', () => 
     // row stands, as it does in every world.
     await standShippedConditions();
     installV1QuantityMarshallers();
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     clock = vi.spyOn(WorldClockApi, 'getNow');
     clock.mockReturnValue(Quantity.of(T0, 's'));
   });
@@ -678,7 +678,7 @@ describe("⭐ the HEN's judgment: the clutch choice", () => {
 
   beforeEach(() => {
     installV1QuantityMarshallers();
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     clock = vi.spyOn(WorldClockApi, 'getNow');
     clock.mockReturnValue(Quantity.of(T0, 's'));
   });
@@ -780,7 +780,7 @@ describe("⭐ the FLEECE's judgment: the year it records", () => {
 
   beforeEach(() => {
     installV1QuantityMarshallers();
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     clock = vi.spyOn(WorldClockApi, 'getNow');
     clock.mockReturnValue(Quantity.of(T0, 's'));
   });
@@ -887,7 +887,7 @@ describe('⭐⭐ activeIn — the body says whether it is in milk (D9)', () => {
   beforeEach(async () => {
     await standShippedConditions();
     installV1QuantityMarshallers();
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     vi.spyOn(WorldClockApi, 'getNow').mockReturnValue(Quantity.of(T0, 's'));
   });
   afterEach(() => {

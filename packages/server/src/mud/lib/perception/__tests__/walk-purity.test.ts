@@ -34,7 +34,7 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { PerceptionApi } from '../../../api/perception';
 import { WorldClockApi } from '../../../api/worldclock';
 import { EventApi } from '../../../api/event';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import type { Stuff } from '../../stuff/Stuff';
 import type { Container } from '../../spatial/Container';
 import {
@@ -48,7 +48,7 @@ import { buildAllModalities } from '../modalities/__tests__/test-helpers';
 import { WalkWriteError } from '../../security/errors';
 import { Creature } from '../../creature/Creature';
 import { installCorpseMintStub } from '../../mortality/__tests__/corpse-mint-test-helpers';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 
 class PurityHoop extends MouldMixin(
   DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good))))),
@@ -159,7 +159,7 @@ describe('⭐⭐ the room’s reading never writes (crowded-rooms D9)', () => {
     installCorpseMintStub();
     buildAllModalities();
     const events = await StuffApi.create(() => new EventRegistry());
-    stampTemplatePathForTest(events, '/platform/idea/EventRegistry');
+    stampTemplatePathForTest(events, '/platform/idea/registry/EventRegistry');
     EventApi._setRegistryForTesting(events);
     WorldClockApi._resetForTesting();
     now = 1_000_000;

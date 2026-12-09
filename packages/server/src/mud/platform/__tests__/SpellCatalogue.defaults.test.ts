@@ -11,7 +11,7 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect, vi, afterEach } from "vitest";
-import SpellCatalogue from "../idea/SpellCatalogue";
+import SpellCatalogue from "../idea/catalogue/SpellCatalogue";
 import Spell from "../idea/magic/Spell";
 import { Template } from "../../lib/stuff/Template";
 import { ProxyApi } from "../../api/proxy";

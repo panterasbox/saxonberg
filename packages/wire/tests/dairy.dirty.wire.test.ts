@@ -84,18 +84,18 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const YARD = '/world/terminus/hearts-delight/dairy/place/yard';
-const BYRE = '/world/terminus/hearts-delight/dairy/place/byre';
-const CREAMERY = '/world/terminus/hearts-delight/creamery/place/floor';
-const CHEESE_ROOM = '/world/terminus/hearts-delight/creamery/place/cheese-room';
-const GOAT_PEN = '/world/terminus/rejection/kestrel-road/goat-pen';
-const DRY = '/world/terminus/rejection/place/the-dry';
-const SMELTER = '/world/terminus/rejection/place/smelter';
-const FUEL_YARD = '/world/terminus/rejection/place/fuel-yard';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const COOKHOUSE = '/world/terminus/hearthworks/place/cookhouse';
-const FARMSTEAD = '/world/terminus/hearts-delight/place/farmstead-yard';
-const DELIGHT = '/world/terminus/hearts-delight';
+const YARD = '/world/terminus/country/hearts-delight/dairy/place/yard';
+const BYRE = '/world/terminus/country/hearts-delight/dairy/place/byre';
+const CREAMERY = '/world/terminus/country/hearts-delight/creamery/place/floor';
+const CHEESE_ROOM = '/world/terminus/country/hearts-delight/creamery/place/cheese-room';
+const GOAT_PEN = '/world/terminus/hills/rejection/kestrel-road/goat-pen';
+const DRY = '/world/terminus/hills/rejection/place/the-dry';
+const SMELTER = '/world/terminus/hills/rejection/place/smelter';
+const FUEL_YARD = '/world/terminus/hills/rejection/place/fuel-yard';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const COOKHOUSE = '/world/terminus/city/hearthworks/place/cookhouse';
+const FARMSTEAD = '/world/terminus/country/hearts-delight/place/farmstead-yard';
+const DELIGHT = '/world/terminus/country/hearts-delight';
 
 let k: Session;
 let handle = '';
@@ -268,7 +268,7 @@ async function kelvinOf(s: Session, what: string): Promise<number> {
 async function mint(where: string, path: string, count = 1): Promise<void> {
   // `clone` asks the KIND's title: the one kind minted here (the copper
   // ore) is Rejection's, so the founder sits on its committee.
-  const gov = await Session.open('founder', { startLocation: where, committees: ['/world/terminus/rejection'] });
+  const gov = await Session.open('founder', { startLocation: where, committees: ['/world/terminus/hills/rejection'] });
   try {
     for (let i = 0; i < count; i++) {
       const r = await gov.cmd(`clone ${path} --here`);
@@ -350,7 +350,7 @@ beforeAll(async () => {
   // `not-keeper`). A seat is a group row, so it outlives every `goTo`.
   k = await Session.open(handle, {
     startLocation: BYRE,
-    committees: ['/world/terminus/hearts-delight', '/world/terminus/rejection'],
+    committees: ['/world/terminus/country/hearts-delight', '/world/terminus/hills/rejection'],
   });
   await k.drainProse();
 }, 300_000);
@@ -1014,14 +1014,14 @@ suite('4. a bull calf will not milk — and gives the creamery its rennet', () =
 
 suite('19a. the smelt fills the crucible; the smelter pours the mould', () => {
   it('⭐⭐ copper runs into the crucible; poured into the mould it sets as an INGOT', async () => {
-    await mint(SMELTER, '/world/terminus/rejection/thing/copper-ore', 3);
+    await mint(SMELTER, '/world/terminus/hills/rejection/thing/copper-ore', 3);
     // A cloned ore row is grade 0 — hewing writes the grade. Rejection's
     // oxide cap, as the smelt test uses.
     await founderEval(
       SMELTER,
-      '/world/terminus/rejection',
+      '/world/terminus/hills/rejection',
       `return JSON.stringify(self.getContainer().getContents()` +
-        `.filter(o => o.getTemplatePath() === '/world/terminus/rejection/thing/copper-ore')` +
+        `.filter(o => o.getTemplatePath() === '/world/terminus/hills/rejection/thing/copper-ore')` +
         `.map(o => { o.setGrade(0.07); return o.getGrade(); }))`,
     );
     await goTo(SMELTER);

@@ -35,13 +35,13 @@ import {
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const TEST_AUTH_TOKEN = process.env.TEST_AUTH_TOKEN;
 
-const STORE = '/world/terminus/general-store/shop-floor';
-const STORE_EXTENT = '/world/terminus/general-store';
-const WARD = '/world/terminus/infirmary/ward';
-const AVENUE = '/world/terminus/counting-houses/avenue-block';
-const YARDS = '/world/terminus/goods-yards/yard';
-const BANKING_HALL = '/world/terminus/counting-houses/banking-hall';
-const INTERTIE = '/world/terminus/goods-yards/thing/intertie';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const STORE_EXTENT = '/world/terminus/city/general-store';
+const WARD = '/world/terminus/city/infirmary/ward';
+const AVENUE = '/world/terminus/city/counting-houses/avenue-block';
+const YARDS = '/world/terminus/city/goods-yards/yard';
+const BANKING_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const INTERTIE = '/world/terminus/city/goods-yards/thing/intertie';
 const WATERCOURSES = '/system/water/idea/WatercourseCatalogue';
 const GRID = '/system/energy/idea/GridCatalogue';
 const CASCADE = 'cold-fell:cascade';

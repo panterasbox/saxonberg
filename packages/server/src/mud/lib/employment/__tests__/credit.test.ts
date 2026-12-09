@@ -28,7 +28,7 @@ import StockBase from "../../retail/Stock";
 import Crate from "../../../platform/thing/Crate";
 import PaymentCard from "../../../platform/thing/PaymentCard";
 import { ContainerMixin } from "../../spatial/Container";
-import ChattelRegistry from "../../../platform/idea/ChattelRegistry";
+import ChattelRegistry from "../../../platform/idea/registry/ChattelRegistry";
 import { ChattelApi } from "../../../api/chattel";
 import type { Stuff } from "../../stuff/Stuff";
 import {
@@ -309,7 +309,7 @@ describe("the credit ladder", () => {
     const granted = await ContractApi.issueLoan({ borrower: shop as never, counter: bankCounter, principalMinor: 100, rung: 1 });
     if (!granted.ok) throw new Error("not granted");
     // A mark needs the registry that keeps the chain of title.
-    await makeStuffAtPath(() => new ChattelRegistry(), "/platform/idea/ChattelRegistry").onCreate();
+    await makeStuffAtPath(() => new ChattelRegistry(), "/platform/idea/registry/ChattelRegistry").onCreate();
     // Two crates on the pledged counter: one the shop's, one a stranger's.
     const mine = makeStuffAtPath(() => new Crate(), "/test/credit/crate-mine");
     const theirs = makeStuffAtPath(() => new Crate(), "/test/credit/crate-theirs");

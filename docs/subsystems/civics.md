@@ -43,7 +43,7 @@ ref:
 - `charter` — a document-store path (pointer only in v1: nothing reads
   it yet, no StoredDocument is seeded — deferred);
 - `treasury` — a bank-account key (the city points at the shipped
-  municipal budget `/world/terminus/budget`);
+  municipal budget `/world/terminus/idea/budget`);
 - `departments` — **organization** templatePaths (an organization's path
   IS its durable key in the employment substrate). ⚠ They were Business
   paths, and that was the conflation the organizations build fixed: a
@@ -74,7 +74,7 @@ ref:
   is what a buyer, a builder or a magistrate takes, and a second polity
   declares its own by rows alone.
 
-`GovernmentCatalogue` (`/platform/idea/GovernmentCatalogue`) is
+`GovernmentCatalogue` (`/platform/idea/catalogue/GovernmentCatalogue`) is
 the corpo-recipe data-cache — a **lazy dictionary**: one query on first
 use, sync reads, defensive copies, singleton destruct/evict refusals.
 ⭐ **Stood at boot as `GovernmentApi`'s declared `needs`** (with the
@@ -85,7 +85,7 @@ throw `DocumentNotResidentError` if it is ever cold.
 `GovernmentApi.governmentAt` / `governmentChainAt` are async. Like the
 corpo catalogue it has **no auto-invalidate** on template churn beyond
 HMR re-clone — a CMS edit to a Government template needs
-`dest /platform/idea/GovernmentCatalogue`.
+`dest /platform/idea/catalogue/GovernmentCatalogue`.
 
 ## Jurisdiction on the Locality (consent-by-construction)
 
@@ -180,11 +180,11 @@ resolves **[city, realm]** — sparse inheritance on real content. The
 form (Administrator, Treasurer, Watch, Works, Almonry) is charter
 *prose* in terminus-city.md §8; the template carries only what is
 built — the Registry (a municipal-shape Business at
-`/world/terminus/registry/business`; Odile double-hats registrar +
+`/world/terminus/city/registry/business`; Odile double-hats registrar +
 Magistrate on a shift-less roster, making `holdsSeat` live-provable)
 and its rented annex off the arrival gate's east frontage. The
 registry parcel is `terminus`-group-held — a `requires.title` claim of
-the transitional `world-seed` pack (`/world/terminus/registry`,
+the transitional `world-seed` pack (`/world/terminus/city/registry`,
 `landUse: civic`), since content-packs wave 3 retired `config/parcels.yaml`
 and the seeders ([content-packs.md](./content-packs.md)).
 Sibling address roots (`counting-houses`, `university-avenue`,

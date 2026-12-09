@@ -1,4 +1,4 @@
-extends: /stuff/thing/vest
+extends: /stuff/thing/clothes/kind/vest
 data:
   shortDescription: hide jerkin
   keywords: [jerkin, hide]

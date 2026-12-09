@@ -3,7 +3,7 @@
 # It is cold to wear and not much insulation; what it does is keep the
 # wind and the rain off what is underneath, and a soaked layer under it
 # is the cold that kills.
-extends: /stuff/thing/long-coat
+extends: /stuff/thing/clothes/kind/long-coat
 data:
   shortDescription: oilskin coat
   keywords: [oilskin, "oilskin coat", slicker, coat, oilskins]

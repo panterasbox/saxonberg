@@ -15,7 +15,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { StuffApi } from '../../../api/stuff';
 import { TemplatePaths } from '../../paths';
-import type WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import type WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { SecurityError } from '../../security/errors';
 

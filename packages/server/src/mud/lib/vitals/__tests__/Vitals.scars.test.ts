@@ -9,7 +9,7 @@ import { Creature } from '../../creature/Creature';
 import { HARM_DEFAULTS } from '../../../platform/idea/Condition';
 import type { Trauma } from '../../../platform/idea/Condition';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { StuffApi } from '../../../api/stuff';
 import { Postures } from '../../slot/Postured';
 import { makeStuff } from '../../security/__tests__/test-setup';

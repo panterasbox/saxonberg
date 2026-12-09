@@ -81,7 +81,7 @@ describe('the arcane library — every row installs', () => {
   });
 
   it("every spell row's effects validate, and the two loci-naming rows name this pack's rows", () => {
-    const spells = rows.filter((r) => r.row.class === '/platform/idea/magic/Spell');
+    const spells = rows.filter((r) => classOf(r.row) === '/platform/idea/magic/Spell');
     // 13 → 18: the injury build added `frost`, and the magic-expression
     // pass added the four channel workings magic never reached —
     // stonefist, stone-lance, windrazor, acid-splash. None names a locus

@@ -6,10 +6,12 @@
   "type": "module",
   "dependencies": {
     "@saxonberg/content-arcana": "workspace:*",
+    "@saxonberg/content-arcane-library": "workspace:*",
     "@saxonberg/content-energy": "workspace:*",
     "@saxonberg/content-generic-objects": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-species-and-names": "workspace:*",
+    "@saxonberg/content-trade-distilling": "workspace:*",
     "@saxonberg/content-trade-ranching": "workspace:*",
     "@saxonberg/content-trade-shopkeeping": "workspace:*",
     "@saxonberg/content-transport": "workspace:*",

@@ -2,14 +2,14 @@
 # mark and the grade on the HOLDER. Grade rides the sack, never the
 # matter: a quantity of flour has no identity to be graded, and a marked
 # sack does. The same convention a bottle of graded gin follows.
-extends: /stuff/thing/sack
+extends: /stuff/thing/kind/sack
 data:
   shortDescription: bran sack
   keywords: [bran, sack, sharps, offal]
   longDescription: |
     A sack of coarse red-brown flakes, lighter than it looks and dusty to handle.
   mass: 0.4
-  interiorMaterial: /stuff/idea/material/food/bran
+  interiorMaterial: /stuff/idea/material/food/cereal/bran
   interiorCapacity: 25
   # A sack gives, packs and squeezes (size and carrying D1) — what the
   # retired `Sack` class said for every milling sack.

@@ -22,7 +22,7 @@ import { SchedulerApi } from '../../../../../api/scheduler';
 import { WorldClockApi } from '../../../../../api/worldclock';
 import { EventApi } from '../../../../../api/event';
 import { MessageApi } from '../../../../../api/message';
-import EventRegistry from '../../../EventRegistry';
+import EventRegistry from '../../../registry/EventRegistry';
 import { Stuff } from '../../../../../lib/stuff/Stuff';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 
@@ -201,7 +201,7 @@ describe('teleport — the anchored cast lands after its controller is gone (con
     // The scheduler subscribes to StuffDestructed on start → EventRegistry.
     const reg = await StuffApi.create(() => {
       const r = new EventRegistry();
-      Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+      Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
       return r;
     });
     StuffApi.unregister(reg);

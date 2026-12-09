@@ -22,8 +22,8 @@ data:
   # cell (20 m at Hollow Mere) and one lantern could not light it (step 15).
   extent: 2.5
   props:
-    - /stuff/thing/brazier
-    - /stuff/thing/fixture/coat-pegs
+    - /stuff/thing/firebox/brazier
+    - /stuff/thing/fixture/fitting/coat-pegs
   # ⚠ HUNG, not propped: a lamp lights a room fixture-side only once it is
   # on a wall or a beam — loose on the floor, the hut stayed in shapes and
   # edges at night (the drive, step 15).

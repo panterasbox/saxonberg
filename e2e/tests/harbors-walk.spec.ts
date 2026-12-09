@@ -18,10 +18,10 @@ import { openWorldAs, openWorldAsFounder } from './helpers';
 
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const OUT = process.env.HARBORS_WALK_OUT ?? 'test-results/harbors-walk';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const MOUTH = '/world/terminus/estuary/estuary-mouth';
-const PUT_IN = '/world/terminus/rejection/put-in/landing';
-const HINKLEY = process.env.HARBORS_WALK_LOT ?? '/world/terminus/hinkley-hills/place/lane';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const MOUTH = '/world/terminus/coast/estuary/estuary-mouth';
+const PUT_IN = '/world/terminus/hills/rejection/put-in/landing';
+const HINKLEY = process.env.HARBORS_WALK_LOT ?? '/world/terminus/hills/hinkley-hills/place/lane';
 
 const INPUT = /Enter command|Type your answer|y \/ n|Type a number|Click a choice/;
 
@@ -198,7 +198,7 @@ test.describe('the harbors build, in a browser', () => {
     await snap(page, 'canoe');
 
     // ── Aboard her again: maintain with the kit ──
-    await enter('/world/terminus/harbor/yard/quay');
+    await enter('/world/terminus/city/harbor/yard/quay');
     await say(page, `go ${name.toLowerCase()}`);
     await say(page, 'maintain', 10_000);
     await snap(page, 'maintain');

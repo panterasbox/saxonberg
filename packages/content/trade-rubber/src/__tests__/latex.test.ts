@@ -34,8 +34,8 @@ import {
   stampTemplatePathForTest,
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
-import EventRegistry from '@saxonberg/server/mud/platform/idea/EventRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
+import EventRegistry from '@saxonberg/server/mud/platform/idea/registry/EventRegistry';
 import { EventApi } from '@saxonberg/server/mud/api/event';
 import { setFlatTaps } from '@saxonberg/server/mud/lib/species/__tests__/flat-body';
 
@@ -95,8 +95,8 @@ beforeEach(() => {
   WorldClockApi._resetForTesting();
   now = 10 * DAY;
   vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => Quantity.of(now, 's'));
-  if (!StuffApi.findByTemplatePath('/platform/idea/WorldClockRegistry')) {
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+  if (!StuffApi.findByTemplatePath('/platform/idea/registry/WorldClockRegistry')) {
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   }
   // ⭐ organism-biology W3: the tap is the sapwood gland's, in its module.
   const production = (parse(readFileSync(fileURLToPath(new URL('../../content/body-modules/sapwood-hevea.yaml', import.meta.url)), 'utf8')) as {
@@ -160,7 +160,7 @@ describe('⭐⭐ latex sets in a pan, the way curd does', () => {
     // stand up the event registry a host-bound wake listens on.
     vi.mocked(WorldClockApi.getNow).mockRestore();
     const events = await StuffApi.create(() => new EventRegistry());
-    stampTemplatePathForTest(events, '/platform/idea/EventRegistry');
+    stampTemplatePathForTest(events, '/platform/idea/registry/EventRegistry');
     EventApi._setRegistryForTesting(events);
     WorldClockApi._resetForTesting();
     WorldClockApi._setNowProviderForTesting(() => 1_000_000);

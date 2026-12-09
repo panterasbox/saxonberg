@@ -27,7 +27,7 @@ can resolve may be hiding content nobody modelled.*
 
 ## What `hail` does today
 
-`HailController` (`platform/idea/cmd/social/HailController.ts`) — from
+`HailController` (`platform/idea/cmd/social/speech/HailController.ts`) — from
 aboard a craft only:
 
 1. the craft's frame names the places that answer a hail near her

@@ -32,11 +32,11 @@ data:
   # ⚠ No mode, and that is the point: there is nothing to induce from.
   # (`mode` is the engine default, so the row no longer states it.)
   edges:
-    - { from: /world/terminus/rejection/place/adit, to: /world/terminus/rejection/place/pithead-yard }
-    - { from: /world/terminus/rejection/place/pithead-yard, to: /world/terminus/rejection/place/adit }
+    - { from: /world/terminus/hills/rejection/place/adit, to: /world/terminus/hills/rejection/place/pithead-yard }
+    - { from: /world/terminus/hills/rejection/place/pithead-yard, to: /world/terminus/hills/rejection/place/adit }
   # Both ends are stops: a tramway with a halt in the middle would be a
   # different lane, and this one is two points and the iron between them.
   stops:
-    - /world/terminus/rejection/place/adit
-    - /world/terminus/rejection/place/pithead-yard
+    - /world/terminus/hills/rejection/place/adit
+    - /world/terminus/hills/rejection/place/pithead-yard
   operator: ""

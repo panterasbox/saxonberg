@@ -8,11 +8,11 @@
 
 import '../../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import TitleReadersController from '../TitleReadersController';
-import AccessRegistry from '../../../AccessRegistry';
-import GroupRegistry from '../../../GroupRegistry';
+import AccessRegistry from '../../../registry/AccessRegistry';
+import GroupRegistry from '../../../registry/GroupRegistry';
 import Avatar from '../../../../agent/PrimaryAvatar';
 import { AccessApi } from '../../../../../api/access';
 import { ParcelApi } from '../../../../../api/parcel';
@@ -27,7 +27,7 @@ import { TestHarnessApi } from '../../../../../api/test-harness';
 import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
 import { Group } from '../../../../../lib/social/Group';
 import type { ParcelOwner } from '../../../../../lib/parcel/ParcelRecord';
-import ReasonCatalogue from '../../../ReasonCatalogue';
+import ReasonCatalogue from '../../../catalogue/ReasonCatalogue';
 import { Mml } from '../../../../../api/mml';
 import { parse as parseYaml } from 'yaml';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
@@ -111,13 +111,22 @@ function makeAvatar(playerId: string, name: string): Avatar {
   return av;
 }
 
+/** Where a reason's row sits under `reasons/` — its subsystem folder (row-folders W3), found by its word. */
+function reasonRel(code: string): string {
+  const root = fileURLToPath(new URL(`../../../../../../../../content/platform/content/reasons/`, import.meta.url));
+  const hit = (readdirSync(root, { recursive: true }) as string[]).find((f) => f === `${code}.yaml` || f.endsWith(`/${code}.yaml`));
+  if (!hit) throw new Error(`no reason row for ${code}`);
+  return hit.slice(0, -5);
+}
+
+
 /** ⭐ A shipped reason row, worded as the game words it — so the test asserts the transcript's words. */
 function wordRow(code: string, facts: Readonly<Record<string, unknown>>): { line: Mml; topic: string } | null {
   const file = fileURLToPath(
-    new URL(`../../../../../../../../content/platform/content/reasons/${code}.yaml`, import.meta.url),
+    new URL(`../../../../../../../../content/platform/content/reasons/${reasonRel(code)}.yaml`, import.meta.url),
   );
   const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
-  const row = makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${code}`);
+  const row = makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${reasonRel(code)}`);
   expect(row.mismatch(facts)).toBeNull();
   return { line: row.say(facts), topic: row.getTopic() };
 }
@@ -159,9 +168,9 @@ beforeEach(async () => {
   PlayerApi.clearAll();
   AccessApi._resetRegistryRefForReload();
   seedKernelContentStore();
-  const groups = makeStuffAtPath(() => new GroupRegistry(), '/platform/idea/GroupRegistry');
+  const groups = makeStuffAtPath(() => new GroupRegistry(), '/platform/idea/registry/GroupRegistry');
   await groups.onCreate();
-  const reg = makeStuffAtPath(() => new AccessRegistry(), '/platform/idea/AccessRegistry');
+  const reg = makeStuffAtPath(() => new AccessRegistry(), '/platform/idea/registry/AccessRegistry');
   await reg.onCreate();
   me = makeAvatar('9f2c-me', 'Ana');
   wren = makeAvatar('wren', 'Wren');

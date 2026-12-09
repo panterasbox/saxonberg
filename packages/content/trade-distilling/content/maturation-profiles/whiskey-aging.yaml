@@ -29,7 +29,7 @@
 mechanism: chemical
 inputCategory: new-make
 sealedOnly: true
-productMaterial: /trade/distilling/idea/material/whiskey
+productMaterial: /trade/distilling/idea/material/spirit/whiskey
 # ⭐⭐ `productAtFraction: 0.25` — **when to bottle becomes a
 # decision.** From a quarter of the way along there is drawable
 # whiskey in the cask: young, pale, and graded by how far along it is

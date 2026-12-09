@@ -9,8 +9,8 @@
 import "../../../test-bootstrap";
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import AccessRegistry from "../idea/AccessRegistry";
-import GroupRegistry from "../idea/GroupRegistry";
+import AccessRegistry from "../idea/registry/AccessRegistry";
+import GroupRegistry from "../idea/registry/GroupRegistry";
 import Avatar from "../agent/PrimaryAvatar";
 import { AccessApi } from "../../api/access";
 import { ParcelApi } from "../../api/parcel";
@@ -50,12 +50,12 @@ const DAVE = "/platform/agent/Avatar/dave";
 async function bootRegistry(): Promise<AccessRegistry> {
   const groups = makeStuffAtPath(
     () => new GroupRegistry(),
-    "/platform/idea/GroupRegistry",
+    "/platform/idea/registry/GroupRegistry",
   );
   await groups.onCreate();
   const reg = makeStuffAtPath(
     () => new AccessRegistry(),
-    "/platform/idea/AccessRegistry",
+    "/platform/idea/registry/AccessRegistry",
   );
   await reg.onCreate();
   return reg;

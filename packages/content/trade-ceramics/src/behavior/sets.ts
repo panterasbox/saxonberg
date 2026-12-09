@@ -40,7 +40,7 @@ import type { EngagementSlot } from '@saxonberg/server/mud/lib/activity/Engaged'
 type Setter = Stuff & Mobile & Containable & Container & CommandGiver;
 type Clamp = Stuff & Burner & Container;
 
-const BRICK = '/trade/ceramics/thing/brick';
+const BRICK = '/trade/ceramics/thing/brick/brick';
 const DEFAULT_BATCH = 40;
 const DEFAULT_BURN = '3 days';
 /** Burnt bricks are drawn when they are cool enough to handle. */

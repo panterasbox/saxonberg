@@ -23,7 +23,7 @@ import { ContainmentApi } from '../../../api/containment';
 import { StuffApi } from '../../../api/stuff';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 
 class Filter extends ThermalMixin(BulkableMixin(Good)) {
   static _mixinName = 'WaterFilterTestCandle';
@@ -97,8 +97,8 @@ beforeEach(() => {
   WorldClockApi.setScale(SCALE);
   // ⚠ `clearAll` dropped the clock's registry, and with none the face
   // exchange cannot time a seep (the freeze test's precedent).
-  if (!StuffApi.findByTemplatePath('/platform/idea/WorldClockRegistry')) {
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+  if (!StuffApi.findByTemplatePath('/platform/idea/registry/WorldClockRegistry')) {
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   }
   // Plain water: what fouled water filters TO (resolved by path at the seep).
   mat(() => new Water(), WATER, (m) => m.setTags(['liquid', 'water']));

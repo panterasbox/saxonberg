@@ -38,11 +38,11 @@ import { registerSchedulerRegistryClass } from '../mud/api/scheduler';
 import { registerWorldClockRegistryClass } from '../mud/api/worldclock';
 import { registerMqlSubscriptionRegistryClass } from '../mud/api/subscription';
 import { registerCardRegistryClass } from '../mud/api/card';
-import CardRegistry from '../mud/platform/idea/CardRegistry';
+import CardRegistry from '../mud/platform/idea/registry/CardRegistry';
 import EventSubscriptions from '../mud/platform/idea/EventSubscriptions';
-import SchedulerRegistry from '../mud/platform/idea/SchedulerRegistry';
-import WorldClockRegistry from '../mud/platform/idea/WorldClockRegistry';
-import MqlSubscriptionRegistry from '../mud/platform/idea/MqlSubscriptionRegistry';
+import SchedulerRegistry from '../mud/platform/idea/registry/SchedulerRegistry';
+import WorldClockRegistry from '../mud/platform/idea/registry/WorldClockRegistry';
+import MqlSubscriptionRegistry from '../mud/platform/idea/registry/MqlSubscriptionRegistry';
 
 /**
  * One entry in the engine bootstrap manifest. Owned by
@@ -54,7 +54,7 @@ export interface BootstrapEntry {
   /**
    * Path of the template to clone — the identifier in the `content`
    * collection AND the runtime location of the resulting clone.
-   * E.g., `/platform/idea/EventRegistry`.
+   * E.g., `/platform/idea/registry/EventRegistry`.
    *
    * Exactly one of `templatePath` / `templatePathPrefix` must be set.
    */

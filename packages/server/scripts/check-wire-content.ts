@@ -104,7 +104,10 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 127 with idea-rows (2026-12-05): its drive plays the idea rows where
 // they ship — the creamery's butter, the cookhouse carcass, the ashery's
 // hopper, a Duncan Hall dorm room — and stands in the testbed for the rest.
-export const WIRE_CONTENT_CEILING = 127;
+// → 128 with row-folders (2026-12-06): its step 8 walks the Terminus
+// districts the build regrouped, because those places are its subject;
+// the rest stands in the testbed or reads rows from wherever they moved.
+export const WIRE_CONTENT_CEILING = 128;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

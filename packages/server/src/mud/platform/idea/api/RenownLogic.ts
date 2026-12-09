@@ -54,7 +54,7 @@ const RenownApiCallers = SecurityPolicies.FromModule('/api/renown#RenownApi'
  */
 const RenownBootCallers = SecurityPolicies.AnyOf(
   RenownApiCallers,
-  SecurityPolicies.FromTemplate('/platform/idea/RenownStandings'),
+  SecurityPolicies.FromTemplate('/platform/idea/standings/RenownStandings'),
 );
 
 /**

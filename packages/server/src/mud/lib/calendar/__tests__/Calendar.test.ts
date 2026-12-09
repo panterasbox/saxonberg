@@ -10,10 +10,10 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import Good from '../../stuff/Good';
 import { CalendarMixin } from '../Calendar';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { StuffApi } from '../../../api/stuff';
 import { Stuff as StuffClass } from '../../stuff/Stuff';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { EventApi } from '../../../api/event';
 import { SchedulerApi } from '../../../api/scheduler';
 import { makeStuff } from '../../security/__tests__/test-setup';
@@ -32,7 +32,7 @@ async function bootstrapEvents(): Promise<void> {
   EventApi._clearAllForTesting();
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    StuffClass._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    StuffClass._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

@@ -5,7 +5,7 @@
  * ```
  * <composition kind="template" of="/stuff/idea/material/oak"/>
  * <composition kind="mixin"    of="CombustibleMixin"/>
- * <composition kind="command"  of="platform/cmd/inventory/plant.yaml"/>
+ * <composition kind="command"  of="platform/cmd/inventory/planting/plant.yaml"/>
  * ```
  *
  * In this engine a thing's behaviour **is** its mixin composition, so

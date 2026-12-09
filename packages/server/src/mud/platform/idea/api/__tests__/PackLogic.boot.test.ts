@@ -45,23 +45,23 @@ const ENTRY = (template: string, role: 'sync-read' | 'producer', dependsOn?: str
 
 describe('the boot union', () => {
   it('unions two packs\' lists in install order, topo-sorts cross-pack dependsOn, reports counts by role', async () => {
-    const platform = writePack('platform', [ROW('obj/EventRegistry.yaml'), ROW('platform/idea/GroupRegistry.yaml')], {
-      manifest: { boot: [ENTRY('/platform/idea/EventRegistry', 'sync-read'), ENTRY('/platform/idea/GroupRegistry', 'sync-read')] },
+    const platform = writePack('platform', [ROW('obj/EventRegistry.yaml'), ROW('platform/idea/registry/GroupRegistry.yaml')], {
+      manifest: { boot: [ENTRY('/platform/idea/registry/EventRegistry', 'sync-read'), ENTRY('/platform/idea/registry/GroupRegistry', 'sync-read')] },
     });
     const world = writePack('world-seed', [ROW('studio/lounge/terminal.yaml')], {
       dependsOn: ['platform'],
-      manifest: { boot: [ENTRY('/studio/lounge/terminal', 'producer', ['/platform/idea/GroupRegistry'])] },
+      manifest: { boot: [ENTRY('/studio/lounge/terminal', 'producer', ['/platform/idea/registry/GroupRegistry'])] },
     });
     const [rp, rw] = await PackApi.install([world, platform]);
     expect(rp!.boot).toEqual({ 'sync-read': 2, producer: 0 });
     expect(rw!.boot).toEqual({ 'sync-read': 0, producer: 1 });
-    expect(recordOf('world-seed')!.boot).toEqual([ENTRY('/studio/lounge/terminal', 'producer', ['/platform/idea/GroupRegistry'])]);
+    expect(recordOf('world-seed')!.boot).toEqual([ENTRY('/studio/lounge/terminal', 'producer', ['/platform/idea/registry/GroupRegistry'])]);
 
     const union = await PackApi.bootManifest([platform, world]);
     expect(union).toEqual([
-      { templatePath: '/platform/idea/EventRegistry', packId: 'platform', role: 'sync-read' },
-      { templatePath: '/platform/idea/GroupRegistry', packId: 'platform', role: 'sync-read' },
-      { templatePath: '/studio/lounge/terminal', packId: 'world-seed', role: 'producer', dependsOn: ['/platform/idea/GroupRegistry'] },
+      { templatePath: '/platform/idea/registry/EventRegistry', packId: 'platform', role: 'sync-read' },
+      { templatePath: '/platform/idea/registry/GroupRegistry', packId: 'platform', role: 'sync-read' },
+      { templatePath: '/studio/lounge/terminal', packId: 'world-seed', role: 'producer', dependsOn: ['/platform/idea/registry/GroupRegistry'] },
     ]);
 
     // And BootstrapManager runs it in dependency order.
@@ -72,7 +72,7 @@ describe('the boot union', () => {
     });
     vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([]);
     await BootstrapManager.run([union[2]!, union[0]!, union[1]!]);
-    expect(calls.indexOf('/platform/idea/GroupRegistry')).toBeLessThan(calls.indexOf('/studio/lounge/terminal'));
+    expect(calls.indexOf('/platform/idea/registry/GroupRegistry')).toBeLessThan(calls.indexOf('/studio/lounge/terminal'));
   });
 
   it('a failed pack contributes no entries', async () => {

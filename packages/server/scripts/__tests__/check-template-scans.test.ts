@@ -10,6 +10,9 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 import {
   ALLOWLIST,
+  bypassesReader,
+  checkReaders,
+  walksRawClass,
   CENSUS_AT_LANDING,
   TEMPLATE_SCAN_CEILING,
   sitesIn,
@@ -69,5 +72,22 @@ describe('a positive fixture', () => {
   it('refuses a stale allowance', () => {
     const problems = check(sitesIn([file], dir), [{ file: 'Asker.ts', count: 3, reads: 'tooling', reason: 'r' }]);
     expect(problems[0]).toContain('lower the ALLOWLIST entry');
+  });
+});
+
+describe('the readers arm (#213)', () => {
+  const ownWalk = `const CONTENT = "x"; for (const f of readdirSync(CONTENT)) { const d = YAML.parse(read(f)); if (d.class === "/x/Y") n++; }`;
+  it('a content parser with its own walk bypasses the reader; one on effectiveRows does not', () => {
+    expect(bypassesReader(ownWalk)).toBe(true);
+    expect(walksRawClass(ownWalk)).toBe(true);
+    expect(bypassesReader(`${ownWalk}\nfor (const r of effectiveRows()) {}`)).toBe(false);
+    expect(bypassesReader('// YAML.parse( CONTENT — prose only')).toBe(false);
+  });
+  it('an unlisted bypassing script fails; a stale listing fails; the test count is a ratchet', () => {
+    expect(checkReaders({ scripts: ['check-x.ts'], tests: [] }, [], 0)[0]).toMatch(/never calls the one row reader/);
+    expect(checkReaders({ scripts: [], tests: [] }, [{ file: 'check-x.ts' }], 0)[0]).toMatch(/drop the entry/);
+    expect(checkReaders({ scripts: [], tests: ['a', 'b'] }, [], 1)[0]).toMatch(/ceiling 1/);
+    expect(checkReaders({ scripts: [], tests: ['a'] }, [], 2)[0]).toMatch(/lower it/);
+    expect(checkReaders({ scripts: ['check-x.ts'], tests: ['a'] }, [{ file: 'check-x.ts' }], 1)).toEqual([]);
   });
 });

@@ -24,7 +24,7 @@ import { ContainmentApi } from '../../../api/containment';
 import { BiomeApi, type AirSegment } from '../../../api/biome';
 import { Evaporation } from '../../material/Evaporation';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { TemplatePaths } from '../../paths';
 import { Placements } from '../../spatial/Placement';
 

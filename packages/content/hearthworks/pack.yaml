@@ -1,6 +1,6 @@
 id: hearthworks
 version: 0.1.0
-root: /world/terminus/hearthworks
+root: /world/terminus/city/hearthworks
 description: >-
   The Hearthworks — a VENUE pack: the smithy, the cookhouse, the cellar,
   the woodshed and the forge floor, the business that staffs them, Berta
@@ -16,7 +16,7 @@ requires:
       owner: { office: prime-minister }
   title:
     # Under the realm root (economic bootstrap D5): situs walks up to terminus.
-    - { extent: /world/terminus/hearthworks, parentParcel: /world/terminus, holder: { group: hearthworks } }
+    - { extent: /world/terminus/city/hearthworks, parentParcel: /world/terminus, holder: { group: hearthworks } }
 
 # ⭐ The Hearthworks stands up at boot (trades-and-labor D16/D11): it
 # advertises a `kitchen-hand` seat, and the help-wanted sign is derived
@@ -28,5 +28,5 @@ boot:
   # ⭐ Kept booted — the unobserved economy (the scan sweep's classification
   # rule): the cook's par sheet posts carriage gigs on the works boards with
   # nobody present, and a brain on an unspawned NPC never fires.
-  - { template: /world/terminus/hearthworks/idea/business, role: producer, reason: "the cook's restocks beat posts the house's par shortfall as gigs with nobody present; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/hearthworks/place/cookhouse, role: producer, reason: "the cook stands here, so the cookhouse must be live for his beat to fire; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
+  - { template: /world/terminus/city/hearthworks/idea/business, role: producer, reason: "the cook's restocks beat posts the house's par shortfall as gigs with nobody present; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
+  - { template: /world/terminus/city/hearthworks/place/cookhouse, role: producer, reason: "the cook stands here, so the cookhouse must be live for his beat to fire; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }

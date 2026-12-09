@@ -18,4 +18,4 @@ data:
   name: the city streets
   mode: walk
   seeds:
-    - /world/terminus/goods-yards/yard
+    - /world/terminus/city/goods-yards/yard

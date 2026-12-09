@@ -41,7 +41,7 @@ import { HotReloadApi } from './hot-reload';
 import { SecurityApi } from './security';
 import { PerceptionLogic } from '../platform/idea/api/PerceptionLogic';
 import { fileURLToPath } from 'url';
-import AromaCatalogue from '../platform/idea/AromaCatalogue';
+import AromaCatalogue from '../platform/idea/catalogue/AromaCatalogue';
 
 /**
  * The depth of an active detection act (D5). `broad` = a whole-room
@@ -201,7 +201,7 @@ export class PerceptionApi {
    * cold), `settling` is what `smell`/`taste`/`analyze` wait out.
    */
   public static aromas(): AromaCatalogue {
-    return StuffApi.singletonSync('/platform/idea/AromaCatalogue', () => new AromaCatalogue());
+    return StuffApi.singletonSync('/platform/idea/catalogue/AromaCatalogue', () => new AromaCatalogue());
   }
 
   /**

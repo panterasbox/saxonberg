@@ -138,7 +138,7 @@ export class Emote {
   /**
    * The same validation over a bare `data` object at `path` (the pack
    * reader's use). ⭐ The verb is the path's LEAF — a document's path is its
-   * only name (`/expression/emotes/smile` is `smile`); no field repeats it.
+   * only name (`/expression/emotes/face/smile` is `smile`); no field repeats it.
    */
   static fromData(data: Record<string, unknown>, path: string): Emote {
     const verb = path.slice(path.lastIndexOf('/') + 1);

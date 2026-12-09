@@ -10,11 +10,11 @@ import { TemplatePaths } from '../../../lib/paths';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type Subject from '../../../lib/forum/Subject';
 import type { SubjectSurface } from '../../../lib/forum/Subject';
-import type SubjectCatalogue from '../SubjectCatalogue';
+import type SubjectCatalogue from '../catalogue/SubjectCatalogue';
 import type {
   SubjectSubscription,
   MakeSubjectOptions,
-} from '../SubjectCatalogue';
+} from '../catalogue/SubjectCatalogue';
 import type Avatar from '../../../lib/character/Avatar';
 
 const CATALOGUE_PATH = TemplatePaths.subjectCatalogue;

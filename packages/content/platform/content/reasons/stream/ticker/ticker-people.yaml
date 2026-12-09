@@ -1,0 +1,9 @@
+# The crawl's people line (broadcast D6): everyone online, and how many are
+# in the place a newcomer arrives — counts, never names (presence on stream
+# is not consent). The requirements' transcript.
+facts:
+  total: number
+  here: number
+  place: text
+says: "{{ total }} {% if total == 1 %}person{% else %}people{% endif %} in Saxonberg right now — {{ here }} in {{ place }}"
+topic: system

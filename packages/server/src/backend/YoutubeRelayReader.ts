@@ -13,7 +13,8 @@
  *  - `subscribe` / `unsubscribe` — open / close a `liveChatId` read.
  *
  * Inbound lines are normalized and handed to
- * `StreamApi.dispatchInbound('youtube', …)`. When a stream ends the read
+ * `StreamApi.dispatchInbound('youtube', …)`; a membership, gifted
+ * memberships or a Super Chat to `StreamApi.dispatchSupport` (broadcast D10). When a stream ends the read
  * closes and the channel **auto-untunes** (`StreamApi.dropChannel` — which
  * drops the relay entry and notices the tuned players). The
  * `PlayerLoggedOut` drop is centralized in `StreamLogic.dropPlayer` (which
@@ -84,14 +85,28 @@ export class YoutubeRelayReader {
           void ExecutionContextApi.runRoot(
             null,
             'youtube.inbound',
-            () =>
-              StreamApi.dispatchInbound('youtube', {
-                channelKey: liveChatId,
-                senderUserId: m.authorChannelId,
-                senderLogin: m.authorName,
-                senderDisplay: m.authorName,
-                text: m.text,
-              }),
+            async () => {
+              if (m.text) {
+                await StreamApi.dispatchInbound('youtube', {
+                  channelKey: liveChatId,
+                  senderUserId: m.authorChannelId,
+                  senderLogin: m.authorName,
+                  senderDisplay: m.authorName,
+                  text: m.text,
+                });
+              }
+              // A membership, gifted memberships or a Super Chat (broadcast D10).
+              if (m.support) {
+                await StreamApi.dispatchSupport('youtube', {
+                  channelKey: liveChatId,
+                  kind: m.support.kind,
+                  supporterId: m.authorChannelId,
+                  supporterDisplay: m.authorName,
+                  ...(m.support.count !== undefined ? { count: m.support.count } : {}),
+                  ...(m.support.months !== undefined ? { months: m.support.months } : {}),
+                });
+              }
+            },
             { acting: { system: 'youtube-relay' }, circleScope: OMNI_SCOPE },
           ),
         onEnd: () => this.onStreamEnd(liveChatId),

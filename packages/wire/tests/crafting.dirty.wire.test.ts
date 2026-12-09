@@ -49,9 +49,9 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const SMITHY = '/world/terminus/hearthworks/place/smithy';
-const COOKHOUSE = '/world/terminus/hearthworks/place/cookhouse';
-const STORE = '/world/terminus/general-store/shop-floor';
+const SMITHY = '/world/terminus/city/hearthworks/place/smithy';
+const COOKHOUSE = '/world/terminus/city/hearthworks/place/cookhouse';
+const STORE = '/world/terminus/city/general-store/shop-floor';
 
 /** The verb reached its own gate rather than the parser. */
 function reachedItsGate(result: {

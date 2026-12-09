@@ -20,7 +20,7 @@ import Vat from "../thing/Vat";
 import Material from "../../lib/material/Material";
 import { Quantity } from "../../lib/quantity";
 import { WorldClockApi } from "../../api/worldclock";
-import "../idea/WorldClockRegistry";
+import "../idea/registry/WorldClockRegistry";
 import { BulkableApi } from "../../api/bulk";
 import {
   makeStuff,

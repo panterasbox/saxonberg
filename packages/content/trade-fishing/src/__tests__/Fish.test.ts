@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import Species from '@saxonberg/server/mud/platform/idea/species/Species';
 import Flesh from '@saxonberg/server/mud/platform/idea/material/Flesh';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
@@ -27,7 +27,7 @@ const augment = (f: Fish, text = 'A fish.'): string =>
 beforeEach(() => {
   StuffApi.clearAll();
   installV1QuantityMarshallers();
-  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   WorldClockApi._resetForTesting();
   real = 100_000;
   WorldClockApi._setNowProviderForTesting(() => real);

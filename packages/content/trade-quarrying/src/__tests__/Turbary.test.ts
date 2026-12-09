@@ -28,7 +28,7 @@ import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZon
 import SolidFuel from '@saxonberg/server/mud/platform/idea/material/SolidFuel';
 import Tool from '@saxonberg/server/mud/platform/thing/Tool';
 import Good from '@saxonberg/server/mud/lib/stuff/Good';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
@@ -119,7 +119,7 @@ beforeEach(() => {
     () => undefined,
     async () => undefined,
   );
-  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+  makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   WorldClockApi._resetForTesting();
   now = BASE;
   WorldClockApi._setNowProviderForTesting(() => now);

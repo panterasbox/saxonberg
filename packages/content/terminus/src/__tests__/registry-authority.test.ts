@@ -3,7 +3,7 @@
  *
  * The seed-shape test proves the YAML says the right thing. This proves
  * the runtime agrees: the parcel registry really does hand
- * `/world/terminus/registry` to the `terminus` group, and
+ * `/world/terminus/city/registry` to the `terminus` group, and
  * `holdsAuthority` really does admit a member of it and refuse everyone
  * else. Without this the port is asserted, not demonstrated.
  */
@@ -23,7 +23,7 @@ import { ShadowApi } from '@saxonberg/server/mud/api/shadow';
 import type { ParcelOwner } from '@saxonberg/server/mud/lib/parcel/ParcelRecord';
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
-const REGISTRY = '/world/terminus/registry/business';
+const REGISTRY = '/world/terminus/city/registry/business';
 const TERMINUS_REF = 'managed:g-terminus';
 
 /** The Registry Business exactly as its seed authors it. */
@@ -32,7 +32,7 @@ function seededRegistry(): BusinessEntity {
     readFileSync(
       fileURLToPath(
         new URL(
-          '../../../terminus/content/world/terminus/registry/business.yaml',
+          '../../../terminus/content/world/terminus/city/registry/business.yaml',
           import.meta.url,
         ),
       ),
@@ -48,7 +48,7 @@ function seededRegistry(): BusinessEntity {
 function stubTitle(): void {
   vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(
     async (path: string): Promise<ParcelOwner | null> =>
-      path.startsWith('/world/terminus/registry')
+      path.startsWith('/world/terminus/city/registry')
         ? { kind: 'group', name: 'terminus', ref: TERMINUS_REF }
         : null,
   );
@@ -81,7 +81,7 @@ describe('the Registry, as seeded', () => {
     const biz = seededRegistry();
     expect(biz.getAppointingAuthority()).toEqual({
       kind: 'committee',
-      parcel: '/world/terminus/registry',
+      parcel: '/world/terminus/city/registry',
     });
     // Nobody owns it — the entity case is genuinely absent.
     expect(biz.getProprietor()).toBeUndefined();
@@ -107,10 +107,10 @@ describe('the Registry, as seeded', () => {
     // The civics seat reads (department, positionKey) off this chart —
     // porting the authority must not disturb who holds what.
     expect(biz.holdersOf('magistrate')).toEqual([
-      '/world/terminus/registry/agent/clerk',
+      '/world/terminus/city/registry/agent/clerk',
     ]);
     expect(biz.holdersOf('registrar')).toEqual([
-      '/world/terminus/registry/agent/clerk',
+      '/world/terminus/city/registry/agent/clerk',
     ]);
   });
 
@@ -118,7 +118,7 @@ describe('the Registry, as seeded', () => {
     const biz = seededRegistry();
     expect(biz.getBanksAt()).toBe('goodkin');
     expect(biz.getOperatingLocations()).toEqual([
-      '/world/terminus/registry/office',
+      '/world/terminus/city/registry/office',
     ]);
     expect(biz.getAccountPath()).toBe(REGISTRY);
   });

@@ -30,7 +30,7 @@ import { AppSettingKeys } from '../../../lib/config/AppSettings';
 /**
  * The four constants of {@link skyIlluminanceFactor}, so the pure
  * geometry stays plain-numbers-in / plain-numbers-out (the pedagogical
- * seam) while the live read supplies them from `settings/light.yaml`.
+ * seam) while the live read supplies them from `settings/world/light.yaml`.
  */
 /**
  * The sky's illuminance at the moment the sun touches the horizon, as a

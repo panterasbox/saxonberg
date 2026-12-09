@@ -118,7 +118,7 @@ export const UNDECLARED_ASSEMBLIES: ReadonlyMap<string, string> = new Map([
 export const UNMADE_PARTS: ReadonlyMap<string, string> = new Map([
   ["/stuff/thing/arms/nock", "the bow's nock — no fletcher's recipe yet"],
   ["/trade/apiculture/thing/bellows", "the smoker's bellows — no maker"],
-  ["/trade/carpentry/thing/board", "a board is SAWN by the saw verb, not a recipe"],
+  ["/trade/carpentry/thing/timber/board", "a board is SAWN by the saw verb, not a recipe"],
   // ⭐ (ceramics W5) A fired-clay part is SHAPED (`shape` at the brick table,
   // the wheel, the hand) and FIRED by its material's heat transitions —
   // there is no recipe, by design (firing is one rule, M1). The trade that
@@ -130,7 +130,7 @@ export const UNMADE_PARTS: ReadonlyMap<string, string> = new Map([
   ["/trade/mining/thing/compass-housing", "the compass's housing — no maker"],
   ["/trade/mining/thing/compass-needle", "the compass's needle — no maker"],
   ["/trade/mining/thing/compass-rose", "the compass's rose — no maker"],
-  ["/trade/smithing/thing/canister", "the smoker's canister — no maker"],
+  ["/trade/smithing/thing/part/canister", "the smoker's canister — no maker"],
   ["/trade/tailoring/thing/cushion-cover", "the cushion's cover — no maker"],
   ["/trade/tailoring/thing/stuffing", "the cushion's stuffing — no maker"],
   ["/trade/tanning/thing/bellows-gusset", "the bellows' gusset — no maker"],

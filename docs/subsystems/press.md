@@ -48,18 +48,17 @@ two different powers into one — the explicit negative (a committee member
 holding no publishing position is **refused**) is the first test in the
 publisher suite for that reason.
 
-⭐ This *strengthens* the founder doctrine rather than straining it. The
-founder's specialness lives entirely at the **appointment** step — the
-founder DEFAULTS the platform offices, and the Compact's press office is
-appointed by the committee over `/compact`, which the executive (the Prime
-Minister's) holds — and publishing is earned the way anyone earns it.
-(⛔ There is no committee backstop: the founder sits on no committee —
-wizard-axis cleanup D18, 2026-11-05.) **Nothing in
-the publish path consults the founder at all.**
+⭐ This *strengthens* the offices doctrine rather than straining it.
+Power lives entirely at the **appointment** step — the Compact's press
+office is appointed by the committee over `/compact`, which the executive
+(the Prime Minister's) holds — and publishing is earned the way anyone
+earns it. (⛔ There is no committee backstop: no office holder sits on
+every committee — wizard-axis cleanup D18, 2026-11-05.) **Nothing in the
+publish path consults an office at all**, the Prime Minister's included.
 
 Its honest consequence: **an organization with no comms director publishes
-nothing**, and the founder's first act is to appoint one (possibly
-themselves). That is correct behaviour, and it is the gazette slate's own
+nothing**, and its appointing authority's first act is to appoint one
+(possibly themselves). That is correct behaviour, and it is the gazette slate's own
 *"a locality with no gazette is a fact about that locality."*
 
 ### 3. A release lives in the document tree, not a system collection
@@ -253,7 +252,7 @@ do not shorten the window — never a read of every release. It stays on
 the boot list because `PressApi.recent()` is read synchronously at
 session entry.
 
-A release's card declares three keys (its kind declaration, `/platform/kinds/release`): `date`
+A release's card declares three keys (its kind declaration, `/platform/kinds/paper/release`): `date`
 (the order, from the `dated` trait), `pinned` (the ticker's pins) and `releaseId` (the load by
 id) — each derived from the release's data on write
 ([document-store.md](./document-store.md)). The document store's
@@ -457,9 +456,11 @@ before this keeps its old value until an operator runs `config
 press.frontPage /compact/executive`.
 
 Both ship **unfilled**, which is the design (decision 2). ⚠ The Compact's
-**committee** authority is load-bearing: only `office` and `committee`
-carry the Art. XI founder default, so an operator-axis authority there
-would be one nobody could satisfy on a cold box.
+**committee** authority is load-bearing: only `office` carries a vacancy
+rule (a vacant executive seat's duties rest with the Prime Minister), and
+the committee over `/compact` is the executive's, so the Prime Minister
+can appoint on a cold box; any other authority there would be one nobody
+could satisfy.
 
 ⚠ The Office of the Prime Minister also ships with nothing to announce —
 no legislature, no bills, no policy — so its releases are whatever is
@@ -546,13 +547,13 @@ bulletin.
 ## The Gazette prints the index (economic bootstrap, 2026-09)
 
 Nothing new in the substrate. The terminus pack ships a second publisher,
-**the Terminus Gazette** (`/world/terminus/gazette`: an `Organization`
+**the Terminus Gazette** (`/world/terminus/city/gazette`: an `Organization`
 with the publisher fields, `realm: world`, `visibility: public`, an
 `editor` seat in `publishingPositions`, the committee over
 `/world/terminus` appointing) with an NPC editor on its roster whose
 `prints` beat (`lib/behavior/prints.ts`) runs `press post "Prices: the
 basket stands at … against a base of one hundred" --as
-/world/terminus/gazette --kind notice` once every
+/world/terminus/city/gazette --kind notice` once every
 `press.indexEditionGameHours` of GAME time. (`press.frontPage` listed the
 Gazette until front-page-sources; the front page now stocks the Office of
 the Prime Minister alone, which may repost an edition.) ⭐ The state aggregates, never reports —
@@ -566,7 +567,7 @@ frame — the stamp keeps a driven act off a player's name), while a
 release derives its author from the frame and fails closed without one.
 The editor's beat is their own act, so `prints` calls `executeCommand`
 and the release carries Hesper Quill as its author. The editor is a
-terminus class (`src/gazette/agent/Editor`) that affords the platform
+terminus class (`src/city/gazette/agent/Editor`) that affords the platform
 `press` view on self: a `Cast` with the platform bundle finds the
 crafting `press` first (the verb-collision rule — the paper's chart is
 the instrument here, not a machine).
@@ -578,7 +579,7 @@ its hat over; `mayPublishAs`),
 [document-store.md](./document-store.md) (the `release` kind + the named
 write transport + the four-namespace taxonomy),
 [parcel.md](./parcel.md) (the `/compact` title),
-[governance.md](./governance.md) (offices, the founder default),
+[governance.md](./governance.md) (offices and their vacancy rule),
 [access.md](./access.md) (title over an extent, `heldExtents` — and why
 the author tier that once lived there was never the gate here), [social-graph.md](./social-graph.md) (the roster-frame fan
 precedent), [topics.md](./topics.md) (the session-establish snapshot

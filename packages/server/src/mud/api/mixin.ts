@@ -83,6 +83,7 @@ import type { AroundDeleteHook } from '../lib/persistence/AroundDeleteHook';
 import type { HasInteractive } from '../lib/connection/HasInteractive';
 import type { ClientState } from '../lib/connection/ClientState';
 import type { BroadcastHost } from '../lib/livestream/Broadcast';
+import type { RecordingHost } from '../lib/livestream/BroadcastRecord';
 import type { SaxonbergClient } from '../lib/connection/SaxonbergClient';
 import type { Environment } from '../lib/shell/Environment';
 import type { Alias } from '../lib/shell/Alias';
@@ -138,6 +139,7 @@ import type { Thermal } from '../lib/thermal/Thermal';
 import type { Launcher } from '../lib/combat/Launcher';
 import type { ThermalRegulation } from '../lib/thermal/ThermalRegulation';
 import type { SleepRegulation } from '../lib/sleep/SleepRegulation';
+import type { Equanimity } from '../lib/mind/Equanimity';
 import type { Wet } from '../lib/wetness/Wet';
 import type { Fresh } from '../lib/material/Freshness';
 import type { Dosed } from '../lib/thermal/ThermalDose';
@@ -1410,14 +1412,23 @@ export class MixinApi {
   }
 
   /**
-   * Narrows to *this body carries a stream* (broadcast-ready D1, D17).
-   * ⚠ Composition, not permission — every Avatar is a broadcast host;
-   * the verb comes from an instrument (stream arrival D17), and whether
+   * Narrows to *this app carries a stream* (broadcast-ready D1; broadcast
+   * W7): an installed Rodney (`RodneyApp`), never a body — find a person's
+   * on their own `getHostedApps()`. ⚠ Composition, not permission: whether
    * one may RUN `rodney` is the program it runs and that program's pen
    * (`requiresProgram`, D12).
    */
   public static isBroadcastHost(obj: Stuff): obj is Stuff & BroadcastHost {
     return this.hasMixin(obj, Mixins.Broadcast);
+  }
+
+  /**
+   * Narrows to *this app keeps a broadcast's record* (broadcast D1) — the
+   * log of chapters, marks, cuts and signals. Composed on `RodneyApp`,
+   * wherever `BroadcastMixin` is.
+   */
+  public static isBroadcastRecorder(obj: Stuff): obj is Stuff & RecordingHost {
+    return this.hasMixin(obj, Mixins.BroadcastRecord);
   }
 
   /**
@@ -1718,6 +1729,11 @@ export class MixinApi {
     obj: Stuff,
   ): obj is Stuff & SleepRegulation {
     return this.hasMixin(obj, Mixins.SleepRegulation);
+  }
+
+  /** A mind (mind D1) — the equanimity meter, its spend, its readers. */
+  public static isEquanimity(obj: Stuff): obj is Stuff & Equanimity {
+    return this.hasMixin(obj, Mixins.Equanimity);
   }
 
   public static isWet(obj: Stuff): obj is Stuff & Wet {

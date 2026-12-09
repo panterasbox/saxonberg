@@ -31,7 +31,7 @@ import { THERMAL_DEFAULTS } from '../../thermal/Thermal';
 import { RESPIRATION_DEFAULTS } from '../../respiration/Respiration';
 import { METABOLIC_DEFAULTS } from '../../metabolism/Metabolic';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { installCorpseMintStub } from '../../mortality/__tests__/corpse-mint-test-helpers';

@@ -43,11 +43,11 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const BANK = '/world/terminus/wharfside/bank';
-const SHOP = '/world/terminus/wharfside/diving/place/shop';
-const TOWPATH = '/world/terminus/valley-road/towpath';
-const REACH = '/world/terminus/estuary/reach';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const BANK = '/world/terminus/city/wharfside/bank';
+const SHOP = '/world/terminus/city/wharfside/diving/place/shop';
+const TOWPATH = '/world/terminus/country/valley-road/towpath';
+const REACH = '/world/terminus/coast/estuary/reach';
 
 const squash = (t: string) => plain(t).replace(/\s+/g, ' ').trim();
 

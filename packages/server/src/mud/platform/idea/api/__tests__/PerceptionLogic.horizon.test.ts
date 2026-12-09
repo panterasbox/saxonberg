@@ -6,7 +6,7 @@ import Thing from '../../../thing/Thing';
 import Structure from '../../Structure';
 import Ship from '../../Ship';
 import Locality from '../../Locality';
-import AddressRegistry from '../../AddressRegistry';
+import AddressRegistry from '../../registry/AddressRegistry';
 import { Template } from '../../../../lib/stuff/Template';
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { StuffApi } from '../../../../api/stuff';
@@ -88,9 +88,9 @@ beforeEach(async () => {
   StuffApi.clearAll();
   live.clear();
   graph = attachGraph({});
-  live.set('/platform/idea/LocationGraphRegistry', graph as unknown as Stuff);
+  live.set('/platform/idea/registry/LocationGraphRegistry', graph as unknown as Stuff);
   AddressApi._resetRegistryRefForReload();
-  makeStuffAtPath(() => new AddressRegistry(), '/platform/idea/AddressRegistry');
+  makeStuffAtPath(() => new AddressRegistry(), '/platform/idea/registry/AddressRegistry');
   const pell = makeStuffAtPath(() => {
     const l = new Locality();
     l.setAddress('realm/pell');

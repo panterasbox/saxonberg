@@ -1,11 +1,12 @@
 # Dark rum wash — the fermented molasses, ready for the still (sugar D8).
 extends: /trade/distilling/idea/material/kind/wash
 data:
-  smells: [{ aroma: /base-library/aromas/sugar/molasses, strength: 300 }, { aroma: /base-library/aromas/alcohol, strength: 100 }]
+  smells: [{ aroma: /base-library/aromas/food/sugar/molasses, strength: 300 }, { aroma: /base-library/aromas/food/alcohol, strength: 100 }]
   tastes: [{ type: sweet, amount: 15 }, { type: sour, amount: 3 }]
   name: dark rum wash
   keywords: [wash, rum, "dark rum wash"]
   appearance: "a black, yeasty wash smelling of burnt sugar"
   toxicity:
-    - { type: alcohol, amount: 9 }
+    # ~9% ABV: the dose is grams of ethanol per serving (a litre × 0.09 × 789 g/L).
+    - { type: alcohol, amount: 71 }
   tags: ["liquid", "dark-rum-wash"]

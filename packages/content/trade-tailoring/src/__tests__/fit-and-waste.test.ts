@@ -22,7 +22,7 @@ import { makeStuff } from "@saxonberg/server/mud/lib/security/__tests__/test-set
 const here = dirname(fileURLToPath(import.meta.url));
 const TAILORING = join(here, "..", "..", "content", "trade", "tailoring");
 // The shop's PREMISES sit in the city since the economic bootstrap (D6).
-const SHOP = join(here, "..", "..", "..", "terminus", "content", "world", "terminus", "mayfield-row", "tailor", "place", "shop.yaml");
+const SHOP = join(here, "..", "..", "..", "terminus", "content", "world", "terminus", "city", "mayfield-row", "tailor", "place", "shop.yaml");
 
 // The commons' garment kinds a shipped row may extend (thing-rows W7).
 const KINDS = join(here, "..", "..", "..", "generic-objects", "content", "stuff", "thing");

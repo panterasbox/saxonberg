@@ -13,13 +13,13 @@ import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { AddressApi } from '../../../api/address';
 import { StuffApi } from '../../../api/stuff';
-import AddressRegistry from '../../../platform/idea/AddressRegistry';
+import AddressRegistry from '../../../platform/idea/registry/AddressRegistry';
 import Locality from '../../../platform/idea/Locality';
 import { Idea } from '../../stuff/Idea';
 import type { Stuff } from '../../stuff/Stuff';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 
-const REGISTRY = '/platform/idea/AddressRegistry';
+const REGISTRY = '/platform/idea/registry/AddressRegistry';
 
 /** A Locality that claims `address` and answers to `name`. */
 function locality(path: string, name: string, address: string): Locality {

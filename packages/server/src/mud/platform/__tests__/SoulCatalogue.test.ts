@@ -9,7 +9,7 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import SoulCatalogue from '../idea/SoulCatalogue';
+import SoulCatalogue from '../idea/catalogue/SoulCatalogue';
 import { SoulApi } from '../../api/soul';
 import { DocumentApi } from '../../api/document';
 import { StuffApi } from '../../api/stuff';
@@ -35,7 +35,7 @@ let del: ReturnType<typeof vi.fn>;
 describe('SoulCatalogue (documents-backed)', () => {
   beforeEach(() => {
     StuffApi.clearAll();
-    makeStuffAtPath(() => new SoulCatalogue(), '/platform/idea/SoulCatalogue');
+    makeStuffAtPath(() => new SoulCatalogue(), '/platform/idea/catalogue/SoulCatalogue');
     docs = [
       doc('/expression/emotes/greet', { verb: 'greet', searchTerms: ['hi', 'hello'], tags: ['greeting'], grammar: GRAMMAR }),
       doc('/expression/emotes/smirk', { verb: 'smirk', searchTerms: ['grin'], tags: ['joy'], grammar: GRAMMAR, emoji: '😏' }),
@@ -83,6 +83,12 @@ describe('SoulCatalogue (documents-backed)', () => {
     expect(await SoulApi.resolve('hi')).toBeNull();
     expect(await SoulApi.resolve('grin')).toBeNull(); // only smirk's search term
     expect(await SoulApi.resolve('broken')).toBeNull(); // malformed row skipped
+  });
+
+  it('⭐ an emote filed in a folder dispatches by its verb as before (row-folders D2)', async () => {
+    docs.push(doc('/expression/emotes/face/wink', { verb: 'wink', tags: ['play'], grammar: GRAMMAR }));
+    void SoulApi.invalidateCache();
+    expect((await SoulApi.resolve('wink'))?.verb).toBe('wink');
   });
 
   it('search finds by search term, by tag, and by verb', async () => {

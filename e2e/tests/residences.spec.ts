@@ -23,8 +23,8 @@ import {
  * The lot part A bought is handed to part B via `.auth/residences-lot`.
  */
 
-const REGISTRY = '/world/terminus/registry/office';
-const LANE = '/world/terminus/hinkley-hills/place/lane';
+const REGISTRY = '/world/terminus/city/registry/office';
+const LANE = '/world/terminus/hills/hinkley-hills/place/lane';
 const LOT_FILE = '.auth/residences-lot';
 
 /** A lot nobody has bought yet, read off the generative plat window. */
@@ -205,9 +205,9 @@ test.describe('after the restart', () => {
  * DESK transacts, which is the venue predicate D14 actually turns on.
  */
 
-const MAYFIELD = '/world/terminus/mayfield-row/street';
-const LOBBY = '/world/terminus/mayfield-row/seznick-house/lobby';
-const STORE = '/world/terminus/general-store/shop-floor';
+const MAYFIELD = '/world/terminus/city/mayfield-row/street';
+const LOBBY = '/world/terminus/city/mayfield-row/seznick-house/lobby';
+const STORE = '/world/terminus/city/general-store/shop-floor';
 
 test.describe.serial('the apartment loop', () => {
   test.skip(restartHalf, 'part A ran before the restart');
@@ -220,7 +220,7 @@ test.describe.serial('the apartment loop', () => {
     // a seat's act, so the session is seated on the building's committee.
     const { page, close } = await openWorldAsFounder(browser, {
       startLocation: LOBBY,
-      committees: ['/world/terminus/mayfield-row/seznick-house'],
+      committees: ['/world/terminus/city/mayfield-row/seznick-house'],
     });
     try {
       // The manager is at his board, and he opens (the player's path to

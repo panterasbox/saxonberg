@@ -94,7 +94,7 @@ class FakeAttachmentRegistry extends Idea {
 
 /** Stand the fake up with `table` (anchor → [target, kind][]); returns it to mutate. */
 export function attachGraph(table: Attached = {}): FakeAttachmentRegistry {
-  const reg = makeStuffAtPath(() => new FakeAttachmentRegistry(), '/platform/idea/LocationGraphRegistry');
+  const reg = makeStuffAtPath(() => new FakeAttachmentRegistry(), '/platform/idea/registry/LocationGraphRegistry');
   reg.table = table;
   return reg;
 }

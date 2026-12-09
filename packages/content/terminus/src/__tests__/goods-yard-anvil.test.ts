@@ -23,7 +23,7 @@ import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import { makeStuff } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const YARDS = join(here, "..", "..", "content", "world", "terminus", "goods-yards");
+const YARDS = join(here, "..", "..", "content", "world", "terminus", "city", "goods-yards");
 const SMITHING = join(
   here, "..", "..", "..", "trade-smithing", "content", "trade", "smithing", "thing", "anvil.yaml",
 );
@@ -44,7 +44,7 @@ describe("the goods yards' anvil", () => {
 
   it("the yard places its own anvil, and it is a smithy anvil", () => {
     const yard = read(join(YARDS, "yard.yaml"));
-    expect(yard.data.props).toContain("/world/terminus/goods-yards/thing/anvil");
+    expect(yard.data.props).toContain("/world/terminus/city/goods-yards/thing/anvil");
     const anvil = read(join(YARDS, "thing", "anvil.yaml"));
     expect(anvil.extends).toBe("/trade/smithing/thing/anvil");
     expect(anvil.data.mass).toBe(200);

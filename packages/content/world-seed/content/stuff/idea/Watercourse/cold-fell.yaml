@@ -41,7 +41,7 @@ data:
     - { name: tarn, km: 9, elevation: 1650, catchmentKm2: 60, stocks: [{ species: /stuff/idea/species/brown-trout }] }
     # Where the city's intake sits. 1150 m of head over Terminus is why
     # the whole run can be gravity-fed AND generate on the descent.
-    - { name: cascade, km: 5, elevation: 1150, channelWidthM: 8, catchmentKm2: 55, stocks: [{ species: /stuff/idea/species/brown-trout }], works: [/world/terminus/wharfside/thing/aqueduct-house, /world/terminus/wharfside/thing/cold-fell-aqueduct] }
+    - { name: cascade, km: 5, elevation: 1150, channelWidthM: 8, catchmentKm2: 55, stocks: [{ species: /stuff/idea/species/brown-trout }], works: [/world/terminus/city/wharfside/thing/aqueduct-house, /world/terminus/city/wharfside/thing/cold-fell-aqueduct] }
     # It sinks into the fell and goes wherever water goes; the build does
     # not model an outlet it has no use for.
     - { name: sink, km: 0, elevation: 800, stocks: [{ species: /stuff/idea/species/brown-trout }] }

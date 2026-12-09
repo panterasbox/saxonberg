@@ -3,6 +3,6 @@ key: flask
 formClass: closed
 capacityL: 0.6
 proportion: narrow
-product: /trade/ceramics/thing/flask
+product: /trade/ceramics/thing/clay-vessel/flask
 greenScale: 1.0
 discipline: pottery

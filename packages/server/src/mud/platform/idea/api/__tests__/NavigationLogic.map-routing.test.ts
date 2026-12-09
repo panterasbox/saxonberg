@@ -21,7 +21,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StuffApi } from '../../../../api/stuff';
 import { NavigationApi } from '../../../../api/navigation';
 import { DocumentApi } from '../../../../api/document';
-import LocationGraphRegistry from '../../LocationGraphRegistry';
+import LocationGraphRegistry from '../../registry/LocationGraphRegistry';
 import type { MapClaim } from '../../../../lib/place/MapClaim';
 import { seedKernelContentStore } from '../../../../lib/security/__tests__/test-setup';
 

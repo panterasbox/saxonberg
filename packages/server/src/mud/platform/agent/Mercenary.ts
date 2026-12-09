@@ -17,7 +17,8 @@
 
 import { NPC } from "../../lib/npc/NPC";
 import { PartyMemberMixin } from "../../lib/party/PartyMember";
+import { EquanimityMixin } from "../../lib/mind/Equanimity";
 
-export class Mercenary extends PartyMemberMixin(NPC) {}
+export class Mercenary extends PartyMemberMixin(EquanimityMixin(NPC)) {}
 
 export default Mercenary;

@@ -1,0 +1,22 @@
+# Hinkley Hills' plat book — the CATALOGUE half, now GENERATIVE
+# (residences D10): the authored 40-lot roster is retired — "surveyed
+# for a hundred families" is the lane's prose, where it always
+# belonged. A lot exists to sell when its number fits under the
+# operator's capacity dial (`hinkley-hills.lotCap`, default 40); the
+# plat plan on the lot-holder says where each lands. What physically
+# appears when a lot sells is the PlatWarren's programme
+# (house-programme.yaml).
+class: /system/residence/idea/PlatBook
+data:
+  label: Hinkley Hills
+  parentExtent: /world/terminus/hills/hinkley-hills
+  # A real sum for an early character and nowhere near a fortune.
+  priceMinor: 400000
+  # 1000 m² — a quarter-acre, which is what the `lot` tag-table calls it.
+  areaM2: 1000
+  # Residential: admits a garden bed, refuses a field.
+  # (`landUse` is the engine default, so the row no longer states it.)
+  # ⭐ A sold lot is UNSERVICED (water-supply D1): its house taps read
+  # `unplumbed` until a plumber's service run cites the district's main.
+  lotWaterSource: none
+  holderPath: /world/terminus/hills/hinkley-hills/idea/lot-holder

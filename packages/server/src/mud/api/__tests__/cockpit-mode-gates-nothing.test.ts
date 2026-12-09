@@ -95,12 +95,12 @@ const MODE_READERS_ALLOWED = [
    * permitted, and nothing reads the reported value back into the game.
    */
   'lib/livestream/Broadcast.ts',
-  'platform/idea/cmd/shell/CockpitController.ts',
-  'platform/idea/cmd/shell/CockpitModeController.ts',
-  'platform/idea/cmd/shell/ClientLayoutListController.ts',
-  'platform/idea/cmd/shell/ClientLayoutRecallController.ts',
-  'platform/idea/cmd/shell/ClientLayoutSaveController.ts',
-  'platform/idea/cmd/shell/ClientLayoutForgetController.ts',
+  'platform/idea/cmd/shell/cockpit/CockpitController.ts',
+  'platform/idea/cmd/shell/cockpit/CockpitModeController.ts',
+  'platform/idea/cmd/shell/client-layout/ClientLayoutListController.ts',
+  'platform/idea/cmd/shell/client-layout/ClientLayoutRecallController.ts',
+  'platform/idea/cmd/shell/client-layout/ClientLayoutSaveController.ts',
+  'platform/idea/cmd/shell/client-layout/ClientLayoutForgetController.ts',
 ];
 
 class TestLocation extends ContainerMixin(NamedMixin(PerceptibleMixin(Idea))) {}

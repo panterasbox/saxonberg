@@ -29,6 +29,11 @@ const HELIX_EVENTSUB_URL = 'https://api.twitch.tv/helix/eventsub/subscriptions';
 const HELIX_CHAT_MESSAGES_URL = 'https://api.twitch.tv/helix/chat/messages';
 const HELIX_USERS_URL = 'https://api.twitch.tv/helix/users';
 const HELIX_STREAMS_URL = 'https://api.twitch.tv/helix/streams';
+// ⭐ The follower read (broadcast D10), verified against the Helix reference
+// 2026-12-05: dev.twitch.tv/docs/api/reference/#get-channel-followers —
+// `broadcaster_id`, `first` (1–100), newest first; each follower named only
+// to the broadcaster or a moderator holding `moderator:read:followers`.
+const HELIX_FOLLOWERS_URL = 'https://api.twitch.tv/helix/channels/followers';
 // ⭐ Moderation (moderation-go-live D10), verified against the Helix
 // reference 2026-11-30: dev.twitch.tv/docs/api/reference/moderation —
 // *Get Moderated Channels* (`user:read:moderated_channels`, the token's
@@ -549,6 +554,40 @@ export class TwitchClient {
       viewers: typeof s.viewer_count === 'number' ? s.viewer_count : 0,
       startedAt: Number.isNaN(startedAt) ? Date.now() : startedAt,
     };
+  }
+
+  /**
+   * ⭐ A channel's newest followers (Helix *Get Channel Followers*, one
+   * page of up to 100, newest first) through a token holding
+   * `moderator:read:followers` (broadcast D10). Null when Twitch would not
+   * name them — no scope, any refusal, a network error — so a caller tells
+   * no follow it could not verify.
+   */
+  public async followersOf(
+    broadcasterId: string,
+    token: string
+  ): Promise<Array<{ id: string; login: string; name: string }> | null> {
+    let res: Response;
+    try {
+      res = await this.transport.fetch(
+        `${HELIX_FOLLOWERS_URL}?broadcaster_id=${encodeURIComponent(broadcasterId)}&first=100`,
+        { headers: { Authorization: `Bearer ${token}`, 'Client-Id': this.clientId } }
+      );
+    } catch {
+      return null;
+    }
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      data?: Array<{ user_id?: string; user_login?: string; user_name?: string }>;
+    };
+    if (!Array.isArray(json.data)) return null;
+    const out: Array<{ id: string; login: string; name: string }> = [];
+    for (const row of json.data) {
+      if (!row.user_id) continue;
+      const login = row.user_login ?? '';
+      out.push({ id: row.user_id, login, name: row.user_name || login });
+    }
+    return out;
   }
 
   /**

@@ -7,6 +7,6 @@ inputSlots:
 - { slot: fruit, category: orange, minGrade: fair, kind: item, count: 1 }
 toolCapabilities: [juicer]
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/juice-bottle
+outputTemplate: /trade/hospitality/thing/serving-vessel/juice-bottle
 outputMaterial: /trade/hospitality/idea/material/orange-juice
 outputPortionL: 0.08

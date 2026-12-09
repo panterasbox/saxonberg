@@ -13,9 +13,9 @@ import { openWorldAs, runCommand } from './helpers';
  * asserts the envelopes; this asserts what the terminal shows.
  */
 
-const SQUARE = '/world/terminus/market/square';
-const BAKERY = '/world/terminus/market/bakery';
-const PUT_IN = '/world/terminus/rejection/put-in/landing';
+const SQUARE = '/world/terminus/city/market/square';
+const BAKERY = '/world/terminus/city/market/bakery';
+const PUT_IN = '/world/terminus/hills/rejection/put-in/landing';
 
 async function transcript(page: Page): Promise<string> {
   return page.getByTestId('terminal').innerText();

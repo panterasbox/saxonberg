@@ -1,6 +1,6 @@
 verbs: [errors]
 category: system
-controller: /platform/idea/cmd/system/ErrorsListController
+controller: /platform/idea/cmd/system/errors/ErrorsListController
 description: "Show compile / runtime / console diagnostics from the dev tooling"
 help: |
   Read the author-diagnostics store: TypeScript compile errors, runtime
@@ -56,7 +56,7 @@ options:
     description: "Substring filter for `errors raw`"
 subcommands:
   list:
-    controller: /platform/idea/cmd/system/ErrorsListController
+    controller: /platform/idea/cmd/system/errors/ErrorsListController
     description: "List recent diagnostics matching your filters (default)"
     args:
       - name: path
@@ -64,10 +64,10 @@ subcommands:
         required: false
         greedy: true
   raw:
-    controller: /platform/idea/cmd/system/ErrorsRawController
+    controller: /platform/idea/cmd/system/errors/ErrorsRawController
     description: "Tail the raw console ring (the Prime Minister's)"
   clear:
-    controller: /platform/idea/cmd/system/ErrorsClearController
+    controller: /platform/idea/cmd/system/errors/ErrorsClearController
     description: "Drop diagnostics for a path (wizard, or author of the path)"
     args:
       - name: path
