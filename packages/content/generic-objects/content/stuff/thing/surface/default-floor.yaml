@@ -23,7 +23,7 @@
 #
 # Its ground slot is the `floor` kind's (thing-rows W9), where the shape
 # is written out for an author to read.
-extends: /stuff/thing/floor
+extends: /stuff/thing/kind/floor
 data:
   shortDescription: featureless plain floor
   keywords: [floor, ground, featureless, plain, underfoot]

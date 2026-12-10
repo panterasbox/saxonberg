@@ -42,10 +42,10 @@ data:
   # `fit hide-face to shield` re-faces a cut-up one.
   bill:
     parts:
-      - { part: shield-board, plural: shield-boards, template: /trade/carpentry/thing/board, count: 1, role: structural, material: /stuff/idea/material/wood/oak }
+      - { part: shield-board, plural: shield-boards, template: /trade/carpentry/thing/timber/board, count: 1, role: structural, material: /stuff/idea/material/wood/oak }
       - { part: hide-face, template: /trade/tanning/thing/hide-face, count: 1, role: facing, material: /stuff/idea/material/organic/leather }
-      - { part: boss, template: /trade/smithing/thing/shield-boss, count: 1, role: structural, material: /stuff/idea/material/element/iron }
-      - { part: rivet, plural: rivets, template: /trade/smithing/thing/rivet, count: 4, role: fastener, material: /stuff/idea/material/element/iron }
+      - { part: boss, template: /trade/smithing/thing/part/shield-boss, count: 1, role: structural, material: /stuff/idea/material/element/iron }
+      - { part: rivet, plural: rivets, template: /trade/smithing/thing/part/rivet, count: 4, role: fastener, material: /stuff/idea/material/element/iron }
     joints:
       - { key: bossing, method: /platform/joints/riveted, members: [boss, shield-board], fastener: rivet }
       - { key: facing, method: /platform/joints/glued, members: [hide-face, shield-board] }

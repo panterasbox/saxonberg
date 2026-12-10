@@ -132,6 +132,16 @@ describe('list, listOfKind, findByKey, foldersUnder', () => {
     expect(await as(ben, () => DocumentApi.foldersUnder('/platform'))).toEqual(['/platform/programs']);
   });
 
+  it('under /ops a folder lists for anyone, naming its pens (their pages stay their seat\'s)', async () => {
+    seed('/ops/archive/bucket', 'pen', { what: 'b', unlocks: 'u', kept: 'k' });
+    seed('/ops/archive/share-pm', 'pen', { what: 's', unlocks: 'u', kept: 'k' });
+    expect(await as(ben, () => DocumentApi.foldersUnder('/ops/archive'))).toEqual([
+      '/ops/archive/bucket',
+      '/ops/archive/share-pm',
+    ]);
+    expect(await as(ben, () => DocumentApi.foldersUnder('/ops'))).toEqual(['/ops/archive']);
+  });
+
   it('the skip-scan misses neither a folder nor a sibling sharing its prefix (path order: "x-y" before "x/")', async () => {
     seed('/home/ben/x-y/a', 'msh', { source: 'a' });
     seed('/home/ben/x/b', 'msh', { source: 'b' });

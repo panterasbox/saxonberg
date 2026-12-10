@@ -39,7 +39,7 @@ import {
   makeStuff,
   makeStuffAtPath,
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 
 // The profile and schedule documents outlive a test (load-on-use W4).
 afterEach(() => forgetProfiles());
@@ -131,7 +131,7 @@ describe('mead, and the honey that ferments by itself', () => {
     setNow(400_000_000);
     WorldClockApi._setNowProviderForTesting(() => now);
     WorldClockApi.setScale(1000);
-    singleton('/platform/idea/WorldClockRegistry', () => new WorldClockRegistry());
+    singleton('/platform/idea/registry/WorldClockRegistry', () => new WorldClockRegistry());
     stand();
   });
 

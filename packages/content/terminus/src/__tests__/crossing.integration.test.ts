@@ -74,20 +74,20 @@ function seed(relFromSeeds: string, path: string): Doc {
   return { path, class: parsed.class as string, data: own };
 }
 
-const CROSSING = "/world/terminus/university-avenue/place/crossing";
-const ARRIVAL_GATE = "/world/terminus/terminal/place/arrival-gate";
-const HALL = "/world/terminus/terminal/place/hall";
-const GATE_C = "/world/terminus/terminal/place/departure-gate-c";
-const AVENUE_BLOCK = "/world/terminus/counting-houses/avenue-block";
-const CAMPUS_GATE = "/world/terminus/university-avenue/place/campus-gate";
-const DOOR = "/world/terminus/university-avenue/thing/campus-gate-door";
+const CROSSING = "/world/terminus/city/university-avenue/place/crossing";
+const ARRIVAL_GATE = "/world/terminus/city/terminal/place/arrival-gate";
+const HALL = "/world/terminus/city/terminal/place/hall";
+const GATE_C = "/world/terminus/city/terminal/place/departure-gate-c";
+const AVENUE_BLOCK = "/world/terminus/city/counting-houses/avenue-block";
+const CAMPUS_GATE = "/world/terminus/city/university-avenue/place/campus-gate";
+const DOOR = "/world/terminus/city/university-avenue/thing/campus-gate-door";
 // ⭐ The crossing's paving (ground build) — a floor ROW rather than a
 // `floor:` one-liner, because the worn diagonal track the room's prose has
 // always described has to be a detail somebody can look at. ⚠ An
 // `adornments:` entry naming an absent row THROWS at hydrate (it is an
 // authoring fault, and `lint:census` resolves the field at build time), so
 // every store that clones this room needs it.
-const PAVING = "/world/terminus/university-avenue/thing/crossing-paving";
+const PAVING = "/world/terminus/city/university-avenue/thing/crossing-paving";
 const GRANITE = "/stuff/idea/material/rock/granite";
 
 // The curated realized set: only the flavorful touchables survive as Stuff
@@ -95,9 +95,9 @@ const GRANITE = "/stuff/idea/material/rock/granite";
 // furniture (bench / lamppost / litter bin) is now room `details:` prose, not
 // populated objects — see crossing.yaml.
 const OBJECTS = [
-  "/world/terminus/university-avenue/thing/camp-chair",
-  "/world/terminus/university-avenue/thing/beacon",
-  "/world/terminus/university-avenue/thing/gutter-litter",
+  "/world/terminus/city/university-avenue/thing/camp-chair",
+  "/world/terminus/city/university-avenue/thing/beacon",
+  "/world/terminus/city/university-avenue/thing/gutter-litter",
 ];
 
 // Gus + his gear (Phase 4). Gus is a plain populate into the room; his gear
@@ -105,13 +105,13 @@ const OBJECTS = [
 // declarative seed path to wear/wield gear on a creature). His equip needs a
 // resolvable species + body plan, so the test store carries a minimal human
 // Species pointing at the real biped body plan.
-const GUS = "/world/terminus/university-avenue/agent/gus";
-const VEST = "/world/terminus/university-avenue/thing/vest";
-const WHISTLE = "/world/terminus/university-avenue/thing/whistle";
-const PADDLE = "/world/terminus/university-avenue/thing/paddle";
-const WATCH = "/world/terminus/university-avenue/thing/pocket-watch";
-const LOG = "/world/terminus/university-avenue/thing/crossing-log";
-const THERMOS = "/world/terminus/university-avenue/thing/thermos";
+const GUS = "/world/terminus/city/university-avenue/agent/gus";
+const VEST = "/world/terminus/city/university-avenue/thing/vest";
+const WHISTLE = "/world/terminus/city/university-avenue/thing/whistle";
+const PADDLE = "/world/terminus/city/university-avenue/thing/paddle";
+const WATCH = "/world/terminus/city/university-avenue/thing/pocket-watch";
+const LOG = "/world/terminus/city/university-avenue/thing/crossing-log";
+const THERMOS = "/world/terminus/city/university-avenue/thing/thermos";
 const HUMAN =
   "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens";
 const BIPED = "/stuff/idea/species/BodyPlan/biped";
@@ -122,26 +122,26 @@ function docs(): Doc[] {
     { path: PH, class: PH, data: {} },
     // The CartesianZones the rooms' coords resolve against.
     seed(
-      "world/terminus/university-avenue.yaml",
-      "/world/terminus/university-avenue",
+      "world/terminus/city/university-avenue.yaml",
+      "/world/terminus/city/university-avenue",
     ),
-    seed("world/terminus/terminal.yaml", "/world/terminus/terminal"),
+    seed("world/terminus/city/terminal.yaml", "/world/terminus/city/terminal"),
     // The crossing area.
-    seed("world/terminus/university-avenue/place/crossing.yaml", CROSSING),
-    seed("world/terminus/university-avenue/place/campus-gate.yaml", CAMPUS_GATE),
-    seed("world/terminus/university-avenue/thing/campus-gate-door.yaml", DOOR),
-    seed("world/terminus/university-avenue/thing/crossing-paving.yaml", PAVING),
-    seed("world/terminus/university-avenue/thing/camp-chair.yaml", OBJECTS[0]!),
-    seed("world/terminus/university-avenue/thing/beacon.yaml", OBJECTS[1]!),
-    seed("world/terminus/university-avenue/thing/gutter-litter.yaml", OBJECTS[2]!),
+    seed("world/terminus/city/university-avenue/place/crossing.yaml", CROSSING),
+    seed("world/terminus/city/university-avenue/place/campus-gate.yaml", CAMPUS_GATE),
+    seed("world/terminus/city/university-avenue/thing/campus-gate-door.yaml", DOOR),
+    seed("world/terminus/city/university-avenue/thing/crossing-paving.yaml", PAVING),
+    seed("world/terminus/city/university-avenue/thing/camp-chair.yaml", OBJECTS[0]!),
+    seed("world/terminus/city/university-avenue/thing/beacon.yaml", OBJECTS[1]!),
+    seed("world/terminus/city/university-avenue/thing/gutter-litter.yaml", OBJECTS[2]!),
     // Gus + his gear templates + the anatomy his equip resolves against.
-    seed("world/terminus/university-avenue/agent/gus.yaml", GUS),
-    seed("world/terminus/university-avenue/thing/vest.yaml", VEST),
-    seed("world/terminus/university-avenue/thing/whistle.yaml", WHISTLE),
-    seed("world/terminus/university-avenue/thing/paddle.yaml", PADDLE),
-    seed("world/terminus/university-avenue/thing/pocket-watch.yaml", WATCH),
-    seed("world/terminus/university-avenue/thing/crossing-log.yaml", LOG),
-    seed("world/terminus/university-avenue/thing/thermos.yaml", THERMOS),
+    seed("world/terminus/city/university-avenue/agent/gus.yaml", GUS),
+    seed("world/terminus/city/university-avenue/thing/vest.yaml", VEST),
+    seed("world/terminus/city/university-avenue/thing/whistle.yaml", WHISTLE),
+    seed("world/terminus/city/university-avenue/thing/paddle.yaml", PADDLE),
+    seed("world/terminus/city/university-avenue/thing/pocket-watch.yaml", WATCH),
+    seed("world/terminus/city/university-avenue/thing/crossing-log.yaml", LOG),
+    seed("world/terminus/city/university-avenue/thing/thermos.yaml", THERMOS),
     seed("stuff/idea/species/BodyPlan/biped.yaml", BIPED),
     // Minimal human species → the real biped body plan (the full species
     // tree is content-pack installed and out of scope for this seed test).
@@ -151,15 +151,15 @@ function docs(): Doc[] {
       data: { name: "human", _bodyPlanPath: BIPED },
     },
     // The reoriented terminal frontage across the avenue.
-    seed("world/terminus/terminal/place/arrival-gate.yaml", ARRIVAL_GATE),
-    seed("world/terminus/terminal/place/hall.yaml", HALL),
+    seed("world/terminus/city/terminal/place/arrival-gate.yaml", ARRIVAL_GATE),
+    seed("world/terminus/city/terminal/place/hall.yaml", HALL),
     // The hall's populates list stands the public noticeboard up (the
     // labor market's discovery surface — see contract.md).
     seed(
-      "world/terminus/terminal/thing/job-board.yaml",
-      "/world/terminus/terminal/thing/job-board",
+      "world/terminus/city/terminal/thing/job-board.yaml",
+      "/world/terminus/city/terminal/thing/job-board",
     ),
-    seed("world/terminus/terminal/place/departure-gate-c.yaml", GATE_C),
+    seed("world/terminus/city/terminal/place/departure-gate-c.yaml", GATE_C),
   ];
   // Light stubs for the rest of the hub the cascade reaches.
   const stub = (p: string, cls = "/platform/place/Void"): Doc => ({
@@ -169,12 +169,12 @@ function docs(): Doc[] {
   });
   const stubs: Doc[] = [
     stub(AVENUE_BLOCK),
-    stub("/world/terminus/terminal/place/departure-gate-a"),
-    stub("/world/terminus/terminal/place/departure-gate-b"),
-    stub("/world/terminus/terminal/place/office"),
+    stub("/world/terminus/city/terminal/place/departure-gate-a"),
+    stub("/world/terminus/city/terminal/place/departure-gate-b"),
+    stub("/world/terminus/city/terminal/place/office"),
     // The registry annex off the arrival gate's east frontage (civics).
-    stub("/world/terminus/registry/office"),
-    stub("/world/terminus/terminal/thing/departure-terminal-c", "/platform/thing/Thing"),
+    stub("/world/terminus/city/registry/office"),
+    stub("/world/terminus/city/terminal/thing/departure-terminal-c", "/platform/thing/Thing"),
   ];
   return [...real, ...stubs];
 }
@@ -291,13 +291,13 @@ describe("University Avenue crossing standup (real seeds)", () => {
       s.getTemplatePath(),
     );
     expect(contentPaths).not.toContain(
-      "/world/terminus/university-avenue/bench",
+      "/world/terminus/city/university-avenue/bench",
     );
     expect(contentPaths).not.toContain(
-      "/world/terminus/university-avenue/lamp",
+      "/world/terminus/city/university-avenue/lamp",
     );
     expect(contentPaths).not.toContain(
-      "/world/terminus/university-avenue/litter-bin",
+      "/world/terminus/city/university-avenue/litter-bin",
     );
   });
 
@@ -341,7 +341,7 @@ describe("University Avenue crossing standup (real seeds)", () => {
   });
 
   it("renders the terminal clock tower as prose (no ClockTower Stuff stands up)", async () => {
-    // The tower is prose now — no `/world/terminus/terminal/clock-tower`
+    // The tower is prose now — no `/world/terminus/city/terminal/clock-tower`
     // Stuff is populated; the crossing's `tower` detail carries the
     // authored base and reads the world clock directly (the live HH:MM
     // append + graceful-degrade are covered in Crossing.test.ts).
@@ -349,7 +349,7 @@ describe("University Avenue crossing standup (real seeds)", () => {
       getDetail(id: string): string | null;
     };
     expect(
-      StuffApi.findByTemplatePath("/world/terminus/terminal/clock-tower"),
+      StuffApi.findByTemplatePath("/world/terminus/city/terminal/clock-tower"),
     ).toBeFalsy();
     const detail = crossing.getDetail("tower");
     expect(detail).toBeTruthy();
@@ -364,7 +364,7 @@ describe("University Avenue crossing standup (real seeds)", () => {
     // greet graduated to the dedicated crossing-ritual — tally + performance;
     // the plain `greets` now carries only the courteous departure see-off.)
     const parsed = YAML.parse(
-      readFileSync(`${SEEDS}/world/terminus/university-avenue/agent/gus.yaml`, {
+      readFileSync(`${SEEDS}/world/terminus/city/university-avenue/agent/gus.yaml`, {
         encoding: "utf-8",
       }),
     ) as { data: { behaviors: Array<{ brain: string; trigger: string }> } };

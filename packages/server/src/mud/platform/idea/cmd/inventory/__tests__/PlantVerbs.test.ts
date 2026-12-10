@@ -11,8 +11,8 @@
 import "../../../../../../test-bootstrap";
 import { AdvancementMixin } from '../../../../../lib/advancement/Advancement';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import PlantController from '../PlantController';
-import RepotController from '../RepotController';
+import PlantController from '../planting/PlantController';
+import RepotController from '../planting/RepotController';
 import Plant from '../../../../thing/Plant';
 import PlantPot, { PLANT_SLOT } from '../../../../thing/PlantPot';
 import Seed from '../../../../thing/Seed';
@@ -51,7 +51,7 @@ import {
   installV1QuantityTagTables,
 } from '../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { buildAllModalities } from '../../../../../lib/perception/modalities/__tests__/test-helpers';
-import '../../../WorldClockRegistry';
+import '../../../registry/WorldClockRegistry';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 
 class TestGiver extends AdvancementMixin(

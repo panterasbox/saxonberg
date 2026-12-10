@@ -6,7 +6,7 @@
 abstract: true
 class: /platform/idea/material/LiquidFood
 data:
-  smells: [{ aroma: /base-library/aromas/alcohol/wine, strength: 300 }]
+  smells: [{ aroma: /base-library/aromas/food/alcohol/wine, strength: 300 }]
   specificHeat: 3800
   tastes: [{ type: sour, amount: 6 }, { type: sweet, amount: 3 }, { type: bitter, amount: 0.01 }]
   thermalConductivity: 0.5

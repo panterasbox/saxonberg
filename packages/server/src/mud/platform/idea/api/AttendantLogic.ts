@@ -34,7 +34,7 @@ const AttendantApiCallers = SecurityPolicies.FromModule(
  */
 const AttendantBootCallers = SecurityPolicies.AnyOf(
   AttendantApiCallers,
-  SecurityPolicies.FromTemplate('/platform/idea/AttendantWarden'),
+  SecurityPolicies.FromTemplate('/platform/idea/warden/AttendantWarden'),
 );
 
 const DEFAULT_SWEEP_MS = 15_000;

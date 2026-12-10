@@ -8,7 +8,7 @@
 import "../../../../test-bootstrap";
 import { withSaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import ChattelRegistry from "../../../platform/idea/ChattelRegistry";
+import ChattelRegistry from "../../../platform/idea/registry/ChattelRegistry";
 import Good from "../../stuff/Good";
 import { StuffApi } from "../../../api/stuff";
 import { ContainmentApi } from "../../../api/containment";
@@ -86,7 +86,7 @@ function installStore(): void {
 beforeEach(async () => {
   StuffApi.clearAll();
   installStore();
-  const reg = makeStuffAtPath(() => new ChattelRegistry(), "/platform/idea/ChattelRegistry");
+  const reg = makeStuffAtPath(() => new ChattelRegistry(), "/platform/idea/registry/ChattelRegistry");
   await reg.onCreate();
 });
 afterEach(() => vi.restoreAllMocks());

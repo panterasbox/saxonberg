@@ -12,7 +12,7 @@ import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
 import Rope from '../../../thing/Rope';
-import { TieControllerBase } from '../inventory/TieControllerBase';
+import { TieControllerBase } from '../inventory/cordage/TieControllerBase';
 
 interface BelayModel extends CommandModel {
   person: MqlOneResult;

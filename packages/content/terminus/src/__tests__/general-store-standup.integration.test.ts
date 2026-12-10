@@ -42,7 +42,7 @@ import { standMaterials } from "@saxonberg/server/mud/lib/material/__tests__/mat
 
 const PH = TemplateApplier.templatePath;
 const STORE_DIR = fileURLToPath(
-  new URL("../../../terminus/content/world/terminus/general-store/", import.meta.url),
+  new URL("../../../terminus/content/world/terminus/city/general-store/", import.meta.url),
 );
 const OBJ_DIR = fileURLToPath(new URL("../../../generic-objects/content/stuff/", import.meta.url));
 // The growing cluster (pots, seeds, plants) is the produce trade's (libations drain).
@@ -102,8 +102,8 @@ const TEXTILES_SRC = fileURLToPath(new URL("../../../trade-textiles/src", import
 const DYEING_SRC = fileURLToPath(new URL("../../../trade-dyeing/src", import.meta.url));
 const TANNING_SRC = fileURLToPath(new URL("../../../trade-tanning/src", import.meta.url));
 const GENERIC_SRC = fileURLToPath(new URL("../../../generic-objects/src", import.meta.url));
-const COUNTER = "/world/terminus/general-store/counter";
-const TORCH = "/world/terminus/general-store/thing/torch";
+const COUNTER = "/world/terminus/city/general-store/counter";
+const TORCH = "/world/terminus/city/general-store/thing/torch";
 
 /**
  * The gardening line (husbandry phase 1) — stocked straight from ordinary
@@ -133,7 +133,7 @@ const GARDEN_LINES = [
   // ⭐ An orange you can EAT (nutrition-and-fitness D25) — the years
   // clock needs something a person can buy that is not bread, and the
   // distributor gets the farm's citrus by consignment, not by par.
-  "/trade/farming/thing/orange",
+  "/trade/farming/thing/provision/orange",
   // ⭐ The fibre and dye packets (textiles B1) — the chain's left edge
   // on the same counter as the pots and the soil, because the
   // suburban-garden path already starts here.
@@ -179,7 +179,7 @@ const APIARY_LINES = [
   "/trade/apiculture/thing/sacking",
   "/trade/apiculture/thing/extractor",
   // ⭐ (ceramics W6) The pottery's empty jar, where the jar of honey was.
-  "/trade/ceramics/thing/jar",
+  "/trade/ceramics/thing/clay-vessel/jar",
   "/stuff/thing/clothes/bee-veil",
   "/stuff/thing/clothes/work-gloves",
   "/trade/apiculture/thing/nuc",
@@ -187,10 +187,10 @@ const APIARY_LINES = [
 
 const FURNISH_LINES = [
   "/system/residence/thing/householders-kit",
-  "/stuff/thing/fixture/bed",
+  "/stuff/thing/fixture/furniture/bed",
   "/stuff/thing/fixture/wardrobe",
-  "/stuff/thing/fixture/table",
-  "/stuff/thing/fixture/armchair",
+  "/stuff/thing/fixture/fitting/table",
+  "/stuff/thing/fixture/furniture/armchair",
   "/stuff/thing/fixture/sconce-lamp",
 ] as const;
 
@@ -348,7 +348,7 @@ function seedDoc(rel: string): Doc {
   ) as Record<string, unknown>;
   const folded = foldParent(parsed, rowFile);
   return {
-    path: `/world/terminus/general-store/${rel}`,
+    path: `/world/terminus/city/general-store/${rel}`,
     class: folded.class,
     data: folded.data,
   };
@@ -356,8 +356,8 @@ function seedDoc(rel: string): Doc {
 
 /** The raw YAML of a shipped row, by template path. */
 function rowFile(path: string): Record<string, unknown> {
-  if (path.startsWith("/world/terminus/general-store/")) {
-    const rel = path.slice("/world/terminus/general-store/".length);
+  if (path.startsWith("/world/terminus/city/general-store/")) {
+    const rel = path.slice("/world/terminus/city/general-store/".length);
     return YAML.parse(readFileSync(`${STORE_DIR}${rel}.yaml`, "utf-8")) as Record<
       string,
       unknown
@@ -409,7 +409,7 @@ describe("general-store standup (real seeds)", () => {
     ) as { data?: { stockLines?: { itemTemplatePath: string }[] } };
     const stocked = (counterRow.data?.stockLines ?? [])
       .map((l) => l.itemTemplatePath)
-      .filter((path) => !path.startsWith("/world/terminus/general-store/"));
+      .filter((path) => !path.startsWith("/world/terminus/city/general-store/"));
     const enumerated = [
       ...GARDEN_LINES,
       ...FURNISH_LINES,
@@ -551,13 +551,13 @@ describe("general-store standup (real seeds)", () => {
     }
     // A home is the first thing worth saving for: the bed is the dearest
     // thing in the shop, and dearer than the sewing machine that used to be.
-    const bed = counter.priceFor("/stuff/thing/fixture/bed")!;
+    const bed = counter.priceFor("/stuff/thing/fixture/furniture/bed")!;
     const machine = counter.priceFor(
-      "/world/terminus/general-store/thing/sewing-machine",
+      "/world/terminus/city/general-store/thing/sewing-machine",
     )!;
     expect(bed).toBeGreaterThan(machine);
     for (const path of FURNISH_LINES) {
-      if (path === "/stuff/thing/fixture/bed") continue;
+      if (path === "/stuff/thing/fixture/furniture/bed") continue;
       expect(counter.priceFor(path)!, `${path} under the bed`).toBeLessThan(bed);
     }
   });

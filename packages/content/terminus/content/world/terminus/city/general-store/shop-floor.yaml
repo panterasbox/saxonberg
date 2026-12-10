@@ -1,0 +1,67 @@
+# The general store — the shop floor. One room off the counting-houses avenue
+# block (SOUTH back to the street; the avenue block declares NORTH back here),
+# on the new-player path between the Terminus arrival gate and the university
+# crossing. The counter (Stock), the consignment shelf, and the cast (clerk +
+# keeper) are `props` (fresh clones each boot). Indoor room, no biome.
+#
+# Its own zone (`/world/terminus/city/general-store`), but addressed under the
+# counting-houses Locality (`counting-houses/general-store`) — it sits on that
+# street, so no new address node is minted (the slim-roster discipline).
+# ⭐ Persistent (cleanliness D31): a kept place — its floor, its fire,
+# what is curing on its shelves — outlives a restart.
+class: /platform/place/PersistentHall
+data:
+  shortDescription: general store
+  keywords: [store, general]
+  register: definite
+  alternateNames: [shop, store, general]
+  _address: terminus/city/counting-houses/general-store
+  longDescription: |
+    A cramped, well-loved general store, every inch of it earning its keep. Shelves climb the walls stacked with the plain gear of getting by underground; a plank counter runs the length of one side with a chalk price slate above it, and by the door a tall consignment shelf holds the odds and ends other delvers have left to be sold on. It smells of tar and lamp oil and old paper. A doorway south lets back out onto the avenue.
+  coords:
+    x: 0
+    y: 0
+    z: 0
+  exits:
+    south:
+      destination: /world/terminus/city/counting-houses/avenue-block
+    # ⭐ Cold storage (cold-storage build): a walk-in cold room off the shop
+    # floor — the Location half of the Thing≡Location proof. An interior
+    # door, so the envelope leaks nothing to the floor (openExteriorOpenings
+    # counts sky exits only).
+    north:
+      destination: /world/terminus/city/general-store/cold-room
+  props:
+    - /world/terminus/city/general-store/counter
+    - /world/terminus/city/general-store/consignment-shelf
+    # A prime cut on the open shelf — the warm twin of the one in the cold
+    # room, so a look at both reads the cold chain's whole point.
+    - /stuff/thing/items/prime-cut
+    # ⭐⭐ A hearth (envelope W4) — the fire that heats WHERE YOU STAND,
+    # as against a forge or an oven, which heat what you put in them.
+    # A shop with a street door that opens all day is the room that
+    # most obviously needs one, and it gives the realm one place a
+    # player can walk into, light a fire, and feel the room change.
+    #
+    # ⚠ NOT the cookhouse, which was the first choice and was wrong:
+    # its oven row already claims the keyword `hearth` (its prose calls
+    # it "a clay hearth"), so a second hearth there made `light hearth`
+    # AMBIGUOUS. The drive found it as a session that stopped answering
+    # — a disambiguation prompt nobody replied to, wearing the costume
+    # of a deadlock. A player would have hit exactly the same thing.
+    - /stuff/thing/firebox/Hearth
+    # ⭐ Fuel in reach of the fire — the fire build's content half. A
+    # burner's fuel is a BED somebody fills now, so a hearth with nothing
+    # beside it is a hearth nobody can light. ⚠ Bounded, never a faucet:
+    # the store SELLS firewood off its price list, and these are the
+    # two by the hearth for the shopkeeper's own fire.
+    - { template: /stuff/thing/items/dry-log, count: 2 }
+    # ⭐ The store's loads on its meter (power-utility W6): three electric
+    # shop lights — one row, so one line, *the shop lights* — and a charger
+    # plugged in at the counter. With the walk-in cold room they are what a
+    # holder sees on `power` and orders. ⚠ Placeholder content, and generic.
+    - { template: /world/terminus/city/general-store/thing/shop-light, count: 3 }
+    - /world/terminus/city/general-store/thing/charger
+  cast:
+    - /world/terminus/city/general-store/agent/clerk
+    - /world/terminus/city/general-store/agent/keeper

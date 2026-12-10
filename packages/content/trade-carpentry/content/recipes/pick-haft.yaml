@@ -7,7 +7,7 @@ keywords: [haft, pick-haft]
 inputSlots:
   - { slot: stock, category: wood, minGrade: poor, kind: item, count: 1 }
 toolCapabilities: [cutting]
-outputTemplate: /trade/carpentry/thing/pick-haft
+outputTemplate: /trade/carpentry/thing/timber/pick-haft
 outputMaterial: ''
 outputApplication: tangible
 difficulty: easy

@@ -16,9 +16,11 @@
  * What crosses is an ALLOWLIST: the streamer's own `BroadcastMixin.show()`
  * plus the world facts this feed adds — the player count, the build stamp,
  * the panel rows, and — read per streamer — the court's contested cases
- * (Court Day, on the overlay of a host who holds the court) and the polls
- * this overlay shows (court D11, G5). Nothing of another player, no frame,
- * no card. The court's verdicts go on every overlay's ticker.
+ * (Court Day, on the overlay of a host who holds the court), the polls
+ * this overlay shows (court D11, G5) and the goal metrics in the host's
+ * own month (broadcast D8). Nothing of another player, no frame,
+ * no card. The crawl is not pushed: each overlay asks for its next pass
+ * (`crawl-next`, broadcast D6) and the pass goes to that socket alone.
  *
  * ⭐ **Fail closed.** A socket whose streamer is not resident gets NO
  * snapshot — it waits (holding its last scene) until the streamer's body
@@ -32,10 +34,12 @@ import type {
   StreamShow,
   StreamShowCore,
   StreamStateEnvelope,
-  StreamNewPlayerEnvelope,
-  StreamVerdictEnvelope,
+  StreamCrawlEnvelope,
+  StreamAlertEnvelope,
+  StreamCrawlLine,
   StreamCourtDay,
   StreamPoll,
+  StreamMetrics,
   ControlResultEnvelope,
   ReactionDeltaEnvelope,
   RelayChatEnvelope,
@@ -49,9 +53,9 @@ import { Backend } from './Backend';
 import { EventApi } from '../mud/api/event';
 import { Events } from '../mud/lib/events';
 import type {
-  CourtVerdictEvent,
   RelayMessageEvent,
   RelayRetractedEvent,
+  StreamAlertEvent,
 } from '../mud/lib/events';
 import { StreamApi } from '../mud/api/stream';
 import { CourtApi } from '../mud/api/court';
@@ -87,6 +91,13 @@ export class BroadcastFeed {
 
   /** The open polls each streamer's overlay shows (`VoteApi.onAir`, G5). */
   private polls: Map<string, StreamPoll[]> = new Map();
+
+  /**
+   * The goal metrics each streamer's overlay shows (`StreamApi.goalMetrics`,
+   * broadcast D8) — absent until read, and a metric absent from the reading
+   * hides its panel.
+   */
+  private metrics: Map<string, StreamMetrics> = new Map();
 
   /** Each streamer's last show — re-sent when a world fact moves. */
   private lastShow: Map<string, StreamShowCore> = new Map();
@@ -142,20 +153,24 @@ export class BroadcastFeed {
     if (show) this.pushShowTo(socketId, show);
     // This streamer's Court Day and polls are read beside the panel rows
     // (court D11): pulled at connect, re-pulled when the host re-publishes.
-    const [panels, court, polls] = await Promise.all([
+    // The goal metrics too (broadcast D8), in the host's own month.
+    const [panels, court, polls, metrics] = await Promise.all([
       StreamApi.lowerThirdPanels(),
       CourtApi.courtDay(playerId),
       VoteApi.onAir(playerId),
+      StreamApi.goalMetrics(playerId),
     ]);
     if (!this.connections.has(socketId)) return;
     const moved =
       JSON.stringify(panels) !== JSON.stringify(this.knownPanels) ||
       JSON.stringify(court) !== JSON.stringify(this.court.get(playerId) ?? null) ||
-      JSON.stringify(polls) !== JSON.stringify(this.polls.get(playerId) ?? []);
+      JSON.stringify(polls) !== JSON.stringify(this.polls.get(playerId) ?? []) ||
+      JSON.stringify(metrics) !== JSON.stringify(this.metrics.get(playerId) ?? {});
     this.knownPanels = panels;
     this.panelsBySocket.set(socketId, panels);
     this.court.set(playerId, court);
     this.polls.set(playerId, polls);
+    this.metrics.set(playerId, metrics);
     const latest = this.residentShow(playerId);
     if (moved && latest) this.pushShowTo(socketId, latest);
   }
@@ -170,6 +185,11 @@ export class BroadcastFeed {
   /** The player a control socket acts for, or null for any other socket. */
   public controlPlayerOf(socketId: string): string | null {
     return this.controls.get(socketId) ?? null;
+  }
+
+  /** The player an overlay socket shows, or null for any other socket (D4). */
+  public overlayPlayerOf(socketId: string): string | null {
+    return this.connections.get(socketId) ?? null;
   }
 
   /** Is this socket one of the feed's (overlay or control)? */
@@ -194,6 +214,36 @@ export class BroadcastFeed {
   }
 
   /**
+   * ⭐ One pass of the crawl (broadcast D6), to the ONE overlay socket that
+   * asked (`crawl-next`) — never fanned out. ⚠ Two live pages on one token
+   * split the passes between them: one live page per token.
+   */
+  public sendCrawlPass(socketId: string, lines: StreamCrawlLine[]): void {
+    if (!this.connections.has(socketId)) return;
+    const envelope: Omit<StreamCrawlEnvelope, 'frameId'> = { type: 'stream-event', kind: 'crawl', lines };
+    this.send(socketId, envelope);
+    // The goal's month turns with the wall clock and nothing else moves then, so
+    // each pass re-reads the (cached) goal and re-pushes the show only when its
+    // period or count changed — an overlay left open across the turn shows the
+    // new month within one pass (broadcast D38).
+    const playerId = this.connections.get(socketId);
+    if (playerId) {
+      void this.refreshMetrics(playerId).catch((err: unknown) => {
+        console.warn(`BroadcastFeed: goal re-read failed for ${playerId}: ${String(err)}`);
+      });
+    }
+  }
+
+  /** Re-read one streamer's goal metrics; re-push their overlays only when they moved. */
+  private async refreshMetrics(playerId: string): Promise<void> {
+    const metrics = await StreamApi.goalMetrics(playerId);
+    if (!this.hasSocketsFor(playerId)) return;
+    if (JSON.stringify(metrics) === JSON.stringify(this.metrics.get(playerId) ?? {})) return;
+    this.metrics.set(playerId, metrics);
+    this.repushResident(playerId);
+  }
+
+  /**
    * Drop a token socket. No-op (cheap) for any other socket —
    * Application calls this for every disconnect.
    */
@@ -215,6 +265,7 @@ export class BroadcastFeed {
       this.lastShow.delete(playerId);
       this.court.delete(playerId);
       this.polls.delete(playerId);
+      this.metrics.delete(playerId);
       void StreamApi.setOverlayReading(playerId, false);
     }
   }
@@ -241,6 +292,15 @@ export class BroadcastFeed {
         }
       },
     );
+    // ⭐ An alert plays for ONE streamer (broadcast D9, P17): it goes to
+    // the overlay sockets opened with that streamer's token, never a
+    // control socket and never another streamer's overlay.
+    EventApi.on<StreamAlertEvent>(Events.StreamAlert, ({ playerId, alert }) => {
+      const envelope: Omit<StreamAlertEnvelope, 'frameId'> = { type: 'stream-event', kind: 'alert', ...alert };
+      for (const [socketId, pid] of this.connections) {
+        if (pid === playerId) this.send(socketId, envelope);
+      }
+    });
     // The player count is on every feed: re-send each open show. A
     // streamer whose overlay is waiting gets their snapshot on login.
     EventApi.on<{ playerId: string }>(Events.PlayerLoggedIn, ({ playerId }) => {
@@ -249,36 +309,15 @@ export class BroadcastFeed {
         if (show) this.lastShow.set(playerId, show);
         // Their own channels (and their YouTube login) are readable now.
         void StreamApi.refreshOverlayReading(playerId);
+        // …and their month: the goal is read only while the host is resident.
+        void this.refreshFacts(playerId).catch((err: unknown) => {
+          console.error('BroadcastFeed: the overlay facts could not be read at login', err);
+        });
       }
       this.repushAll();
     });
     EventApi.on<{ playerId: string }>(Events.PlayerLoggedOut, () => {
       this.repushAll();
-    });
-    // A first arrival goes on every streamer's ticker (D7).
-    EventApi.on<{ playerId: string; name: string; arrivedFrom: string | null }>(
-      Events.PlayerFirstArrival,
-      ({ name, arrivedFrom }) => {
-        const envelope: Omit<StreamNewPlayerEnvelope, 'frameId'> = {
-          type: 'stream-event',
-          kind: 'new-player',
-          name,
-          // Any door — a carrier's tagged link or Rodney's (stream arrival D7).
-          fromStream: arrivedFrom !== null,
-        };
-        for (const socketId of this.connections.keys()) this.send(socketId, envelope);
-      },
-    );
-    // ⭐ A verdict of the realm's court goes on every streamer's ticker,
-    // exactly as a first arrival (court D11, P17) — the line worded by the
-    // court; no game client, room or channel is sent anything.
-    EventApi.on<CourtVerdictEvent>(Events.CourtVerdict, ({ line }) => {
-      const envelope: Omit<StreamVerdictEnvelope, 'frameId'> = {
-        type: 'stream-event',
-        kind: 'verdict',
-        line,
-      };
-      for (const socketId of this.connections.keys()) this.send(socketId, envelope);
     });
     // Reactions are world-public already: every overlay gets them.
     EventApi.on<ReactionScopeDeltaPayload>(
@@ -350,16 +389,22 @@ export class BroadcastFeed {
     return out;
   }
 
-  /** Re-read one streamer's Court Day and polls; re-push their overlays when either moved. */
+  /** Re-read one streamer's Court Day, polls and goal metrics; re-push their overlays when any moved. */
   private async refreshFacts(playerId: string): Promise<void> {
-    const [court, polls] = await Promise.all([CourtApi.courtDay(playerId), VoteApi.onAir(playerId)]);
+    const [court, polls, metrics] = await Promise.all([
+      CourtApi.courtDay(playerId),
+      VoteApi.onAir(playerId),
+      StreamApi.goalMetrics(playerId),
+    ]);
     if (!this.hasSocketsFor(playerId)) return;
     const moved =
       JSON.stringify(court) !== JSON.stringify(this.court.get(playerId) ?? null) ||
-      JSON.stringify(polls) !== JSON.stringify(this.polls.get(playerId) ?? []);
+      JSON.stringify(polls) !== JSON.stringify(this.polls.get(playerId) ?? []) ||
+      JSON.stringify(metrics) !== JSON.stringify(this.metrics.get(playerId) ?? {});
     if (!moved) return;
     this.court.set(playerId, court);
     this.polls.set(playerId, polls);
+    this.metrics.set(playerId, metrics);
     this.repushResident(playerId);
   }
 
@@ -371,9 +416,10 @@ export class BroadcastFeed {
 
   /** The resident streamer's show, or null — never a synthesized one. */
   private residentShow(playerId: string): StreamShowCore | null {
+    // The stream is the streamer's Rodney's (broadcast W7), on their line.
     const avatar = PlayerApi.findAvatarByPlayerId(playerId);
-    if (!avatar || !MixinApi.isBroadcastHost(avatar)) return null;
-    return avatar.show();
+    if (!avatar || !MixinApi.isAetherHost(avatar)) return null;
+    return avatar.getHostedApp((a) => MixinApi.isBroadcastHost(a))?.show() ?? null;
   }
 
   private repushAll(): void {
@@ -397,6 +443,9 @@ export class BroadcastFeed {
       court: this.court.get(this.connections.get(socketId) ?? '') ?? null,
       polls: this.polls.get(this.connections.get(socketId) ?? '') ?? [],
     };
+    // A metric not yet read is absent (D8): the field rides only once read.
+    const metrics = this.metrics.get(this.connections.get(socketId) ?? '');
+    if (metrics) state.metrics = metrics;
     const envelope: Omit<StreamStateEnvelope, 'frameId'> = { type: 'stream-state', state };
     this.send(socketId, envelope);
   }

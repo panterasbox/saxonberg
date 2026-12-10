@@ -14,8 +14,8 @@ data:
     x: 0
     y: 0
     z: 1
-  enclosure: { material: /stuff/idea/material/ceramic/concrete, thicknessM: 0.3 }
-  roof: { material: /stuff/idea/material/ceramic/concrete, thicknessM: 0.3 }
+  enclosure: { material: /stuff/idea/material/rock/concrete, thicknessM: 0.3 }
+  roof: { material: /stuff/idea/material/rock/concrete, thicknessM: 0.3 }
   exits:
     down:
       destination: /world/substation/flooded-cell

@@ -138,12 +138,12 @@ function fromFloorSpec(abs: string): Reading {
   };
 }
 
-const CROSSING = 'world/terminus/university-avenue/thing/crossing-paving.yaml';
-const YARD_PAVING = 'world/terminus/goods-yards/thing/yard-paving.yaml';
-const SQUARE = join(CONTENT, 'world/terminus/market/square.yaml');
+const CROSSING = 'world/terminus/city/university-avenue/thing/crossing-paving.yaml';
+const YARD_PAVING = 'world/terminus/city/goods-yards/thing/yard-paving.yaml';
+const SQUARE = join(CONTENT, 'world/terminus/city/market/square.yaml');
 const LANE = join(
   PACKS,
-  'hinkley-hills', 'content', 'world', 'terminus', 'hinkley-hills',
+  'hinkley-hills', 'content', 'world', 'terminus', 'hills', 'hinkley-hills',
   'place', 'lane.yaml',
 );
 
@@ -203,7 +203,7 @@ describe('the details the roads own', () => {
 
   it("⭐ the yard's gutter MOVED from the room onto the paving", () => {
     const paving = row(join(CONTENT, YARD_PAVING)).data!;
-    const yard = row(join(CONTENT, 'world/terminus/goods-yards/yard.yaml')).data!;
+    const yard = row(join(CONTENT, 'world/terminus/city/goods-yards/yard.yaml')).data!;
     const pavingDetails = paving.details as Record<string, unknown>;
     const yardDetails = yard.details as Record<string, unknown>;
     expect(Object.keys(pavingDetails)).toContain('gutter');

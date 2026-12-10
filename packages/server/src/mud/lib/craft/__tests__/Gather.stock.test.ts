@@ -29,7 +29,7 @@ import Tool from '../../../platform/thing/Tool';
 import Lump from '../../../platform/thing/Lump';
 import Fuel from '../../../platform/thing/Fuel';
 import CraftVessel from '../../../platform/thing/CraftVessel';
-import RecipeCatalogue from '../../../platform/idea/RecipeCatalogue';
+import RecipeCatalogue from '../../../platform/idea/catalogue/RecipeCatalogue';
 import { Idea } from '../../stuff/Idea';
 import { ContainerMixin } from '../../spatial/Container';
 import { ContainableMixin } from '../../spatial/Containable';
@@ -129,7 +129,7 @@ beforeEach(async () => {
     recipe('break-stone', 'stone', []),
     recipe('split-wood', 'wood', []),
   );
-  await makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/RecipeCatalogue').warm();
+  await makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue').warm();
 
   room = makeStuff(() => new TestRoom());
   maker = makeStuffAtPath(() => new TestMaker(), '/test/gather-maker');

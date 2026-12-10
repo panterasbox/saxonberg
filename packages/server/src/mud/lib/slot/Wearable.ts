@@ -278,16 +278,16 @@ export function WearableMixin<
       // CARRYING. `environment` too, so a coat on the floor affords the
       // verb you would reach for looking at it.
       inventory: [
-        'platform/cmd/inventory/wear.yaml',
-        'platform/cmd/inventory/remove.yaml',
-        'platform/cmd/inventory/equip.yaml',
-        'platform/cmd/inventory/unequip.yaml',
+        'platform/cmd/inventory/wearing/wear.yaml',
+        'platform/cmd/inventory/wearing/remove.yaml',
+        'platform/cmd/inventory/wearing/equip.yaml',
+        'platform/cmd/inventory/wearing/unequip.yaml',
       ],
       environment: [
-        'platform/cmd/inventory/wear.yaml',
-        'platform/cmd/inventory/remove.yaml',
-        'platform/cmd/inventory/equip.yaml',
-        'platform/cmd/inventory/unequip.yaml',
+        'platform/cmd/inventory/wearing/wear.yaml',
+        'platform/cmd/inventory/wearing/remove.yaml',
+        'platform/cmd/inventory/wearing/equip.yaml',
+        'platform/cmd/inventory/wearing/unequip.yaml',
       ],
     };
     static fieldMeta: FieldMeta = {

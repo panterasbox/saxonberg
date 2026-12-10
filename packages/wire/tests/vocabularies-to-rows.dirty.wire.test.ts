@@ -61,12 +61,12 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const YARD = '/world/terminus/wharfside/tannery/place/yard';
-const KNACKERS = '/world/terminus/wharfside/knackers/place/yard';
-const BYRE = '/world/terminus/hearts-delight/dairy/place/byre';
-const CHANDLERY = '/world/terminus/wharfside/chandlery/place/floor';
-const DISTILLERY = '/world/terminus/goods-yards/veshko/place/distillery';
-const COOKHOUSE = '/world/terminus/hearthworks/place/cookhouse';
+const YARD = '/world/terminus/city/wharfside/tannery/place/yard';
+const KNACKERS = '/world/terminus/city/wharfside/knackers/place/yard';
+const BYRE = '/world/terminus/country/hearts-delight/dairy/place/byre';
+const CHANDLERY = '/world/terminus/city/wharfside/chandlery/place/floor';
+const DISTILLERY = '/world/terminus/city/goods-yards/veshko/place/distillery';
+const COOKHOUSE = '/world/terminus/city/hearthworks/place/cookhouse';
 const LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
 const STEPS = '/world/terminus/eternal/duncan-hall/place/steps';
 const ORCUS =
@@ -163,7 +163,7 @@ suite('smell and taste', () => {
       // the body pointed at it.
       await evalOn(keen, 'me', `return (await StuffApi.singleton("${ORCUS}"), this._speciesPath = "${ORCUS}")`);
       // A faint smell, staged at the distance a person loses it.
-      await hand(person, '/trade/distilling/thing/whiskey');
+      await hand(person, '/trade/distilling/thing/spirit-bottle/whiskey');
       expect(await evalOn(keen, 'me', 'return this.getSpecies().getOlfactoryProfile().acuity')).toMatch(/keen/);
       // ⚠ The strength is the word BEFORE "of oak": compare that, or the check
       // compares a phrase with itself (it once did, and passed by luck).
@@ -195,7 +195,7 @@ suite('smell and taste', () => {
     });
 
     it('7. closing a lid holds the smell in', async () => {
-      await hand(wiz, '/trade/distilling/thing/whiskey', { interiorMaterial: '/stuff/idea/material/bulk/coal-tar' });
+      await hand(wiz, '/trade/distilling/thing/spirit-bottle/whiskey', { interiorMaterial: '/stuff/idea/material/bulk/coal-tar' });
       expectOk(await wiz.cmd('open me:i:whiskey'));
       expect(await say(wiz, 'analyze aroma me')).toMatch(/of tar/);
       expectOk(await wiz.cmd('close me:i:whiskey'));
@@ -269,7 +269,7 @@ suite('smell and taste', () => {
 
     it('9. a lit hearth smells of its fuel, reaches next door, and goes out with the fire', async () => {
       const s = await open('fire', { startLocation: LOBBY, ...WIZARD });
-      await hand(s, '/stuff/thing/Hearth');
+      await hand(s, '/stuff/thing/firebox/Hearth');
       expect(await say(s, 'measure aroma me:i:hearth with gas')).not.toMatch(/smoke/);
       expectOk(await s.cmd('light me:i:hearth'));
       expect(await say(s, 'measure aroma me:i:hearth with gas')).toMatch(/smoke/);
@@ -283,7 +283,7 @@ suite('smell and taste', () => {
 
     it('12. a blend smells of what went into it, with nobody having authored that', async () => {
       await hand(wiz, '/stuff/thing/items/bowl', { interiorMaterial: '/stuff/idea/material/bulk/water', interiorAmount: 0.3 });
-      await evalOn(wiz, 'me:i:bowl', `this.getBulk("interior").setPayload({ makeup: [{ materialPath: "/stuff/idea/material/food/stew-meat", fraction: 0.5 }, { materialPath: "/stuff/idea/material/bulk/water", fraction: 0.5 }] })`);
+      await evalOn(wiz, 'me:i:bowl', `this.getBulk("interior").setPayload({ makeup: [{ materialPath: "/stuff/idea/material/food/meat/stew-meat", fraction: 0.5 }, { materialPath: "/stuff/idea/material/bulk/water", fraction: 0.5 }] })`);
       expect(await say(wiz, 'smell me:i:bowl')).toMatch(/of (raw meat|flesh)/);
     });
 
@@ -359,9 +359,9 @@ suite('smell and taste', () => {
     });
 
     it('22. a peated whisky gives tongue and nose; a nose finds no salt; fouled water is silent', async () => {
-      await hand(taster, '/trade/distilling/thing/whiskey');
+      await hand(taster, '/trade/distilling/thing/spirit-bottle/whiskey');
       expectOk(await taster.cmd('open me:i:whiskey'));
-      await evalOn(taster, 'me:i:whiskey', 'this.getBulk("interior").setPayload({ dissolvedAromatics: [{ type: "/base-library/aromas/smoke/peat-smoke", amount: 30 }] })');
+      await evalOn(taster, 'me:i:whiskey', 'this.getBulk("interior").setPayload({ dissolvedAromatics: [{ type: "/base-library/aromas/works/smoke/peat-smoke", amount: 30 }] })');
       const whisky = await say(taster, 'taste me:i:whiskey');
       expect(whisky).toMatch(/It tastes .*It smells .*of smoke/);
       await hand(taster, '/stuff/thing/items/bowl', { interiorMaterial: '/stuff/idea/material/bulk/salt-water', interiorAmount: 0.3 });
@@ -378,7 +378,7 @@ suite('smell and taste', () => {
     it('20-21. a pinch and a handful differ; a little bitter cuts through sugar', async () => {
       const blend = (parts: [string, number][]) =>
         JSON.stringify({ makeup: parts.map(([materialPath, fraction]) => ({ materialPath, fraction })) });
-      const SALT = '/stuff/idea/material/food/salt';
+      const SALT = '/stuff/idea/material/mineral/salt';
       const SUGAR = '/trade/cooking/idea/material/sugar';
       const BITTER = '/stuff/idea/material/bulk/bittern';
       const read = async (parts: [string, number][]) => {

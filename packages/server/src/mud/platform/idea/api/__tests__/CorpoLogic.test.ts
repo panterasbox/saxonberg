@@ -8,7 +8,7 @@
 import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { CorpoApi } from "../../../../api/corpo";
-import CorpoCatalogue from "../../CorpoCatalogue";
+import CorpoCatalogue from "../../catalogue/CorpoCatalogue";
 import Corpo from "../../corpo/Corpo";
 import Brand from "../../corpo/Brand";
 import { StuffApi } from "../../../../api/stuff";
@@ -59,7 +59,7 @@ async function warmCatalogue(): Promise<void> {
   );
   const cat = makeStuffAtPath(
     () => new CorpoCatalogue(),
-    "/platform/idea/CorpoCatalogue"
+    "/platform/idea/catalogue/CorpoCatalogue"
   );
   await cat.onCreate();
 }

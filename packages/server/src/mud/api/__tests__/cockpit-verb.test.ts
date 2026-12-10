@@ -94,7 +94,7 @@ describe('the cockpit verb', () => {
   it('keeps mode / cli / terminal under cockpit, each with a controller', () => {
     expect(cockpit!.getSubcommandNames().sort()).toEqual(['cli', 'mode', 'terminal']);
     expect(cockpit!.controllerForSubcommand('mode')).toBe(
-      '/platform/idea/cmd/shell/CockpitModeController'
+      '/platform/idea/cmd/shell/cockpit/CockpitModeController'
     );
     expect(cockpit!.controllerForSubcommand('cli')).toBe(
       '/platform/idea/cmd/shell/CliController'
@@ -112,25 +112,26 @@ describe('the cockpit verb', () => {
   });
 
   it('⭐ resolves each action to its own controller', () => {
-    const C = '/platform/idea/cmd/shell/';
+    // Each verb's controllers sit in its verb folder (row-folders W6).
+    const C = (verb: string) => `/platform/idea/cmd/shell/${verb}/`;
     const at = (verb: string, sub: string) => view(verb).controllerForSubcommand(sub);
-    expect(at('client-layout', 'save')).toBe(`${C}ClientLayoutSaveController`);
-    expect(at('client-layout', 'forget')).toBe(`${C}ClientLayoutForgetController`);
-    expect(at('client-layout', 'list')).toBe(`${C}ClientLayoutListController`);
-    expect(at('client-layout', 'recall')).toBe(`${C}ClientLayoutRecallController`);
-    expect(view('client-layout').resolvedController).toBe(`${C}ClientLayoutRecallController`);
-    expect(at('client-card', 'pin')).toBe(`${C}ClientCardPinController`);
-    expect(at('client-card', 'dismiss')).toBe(`${C}ClientCardUnpinController`);
-    expect(at('client-card', 'grow')).toBe(`${C}ClientCardArrangeController`);
-    expect(at('client-card', 'move')).toBe(`${C}ClientCardMoveController`);
-    expect(view('client-card').resolvedController).toBe(`${C}ClientCardListController`);
-    expect(at('client-shelf', 'first')).toBe(`${C}ClientShelfFirstController`);
-    expect(view('client-shelf').resolvedController).toBe(`${C}ClientShelfListController`);
-    expect(at('client-style', 'theme')).toBe(`${C}ClientStyleThemeController`);
-    expect(at('client-style', 'mention')).toBe(`${C}ClientStyleMentionController`);
-    expect(at('client-style', 'plain')).toBe(`${C}ClientStylePlainController`);
-    expect(at('client-style', 'plain-channel')).toBe(`${C}ClientStylePlainChannelController`);
-    expect(view('client-style').resolvedController).toBe(`${C}ClientStyleShowController`);
+    expect(at('client-layout', 'save')).toBe(`${C('client-layout')}ClientLayoutSaveController`);
+    expect(at('client-layout', 'forget')).toBe(`${C('client-layout')}ClientLayoutForgetController`);
+    expect(at('client-layout', 'list')).toBe(`${C('client-layout')}ClientLayoutListController`);
+    expect(at('client-layout', 'recall')).toBe(`${C('client-layout')}ClientLayoutRecallController`);
+    expect(view('client-layout').resolvedController).toBe(`${C('client-layout')}ClientLayoutRecallController`);
+    expect(at('client-card', 'pin')).toBe(`${C('client-card')}ClientCardPinController`);
+    expect(at('client-card', 'dismiss')).toBe(`${C('client-card')}ClientCardUnpinController`);
+    expect(at('client-card', 'grow')).toBe(`${C('client-card')}ClientCardArrangeController`);
+    expect(at('client-card', 'move')).toBe(`${C('client-card')}ClientCardMoveController`);
+    expect(view('client-card').resolvedController).toBe(`${C('client-card')}ClientCardListController`);
+    expect(at('client-shelf', 'first')).toBe(`${C('client-shelf')}ClientShelfFirstController`);
+    expect(view('client-shelf').resolvedController).toBe(`${C('client-shelf')}ClientShelfListController`);
+    expect(at('client-style', 'theme')).toBe(`${C('client-style')}ClientStyleThemeController`);
+    expect(at('client-style', 'mention')).toBe(`${C('client-style')}ClientStyleMentionController`);
+    expect(at('client-style', 'plain')).toBe(`${C('client-style')}ClientStylePlainController`);
+    expect(at('client-style', 'plain-channel')).toBe(`${C('client-style')}ClientStylePlainChannelController`);
+    expect(view('client-style').resolvedController).toBe(`${C('client-style')}ClientStyleShowController`);
   });
 
   /*
@@ -149,7 +150,7 @@ describe('the cockpit verb', () => {
 
   it('routes the bare form to the reporting controller', () => {
     expect(cockpit!.resolvedController).toBe(
-      '/platform/idea/cmd/shell/CockpitController'
+      '/platform/idea/cmd/shell/cockpit/CockpitController'
     );
   });
 

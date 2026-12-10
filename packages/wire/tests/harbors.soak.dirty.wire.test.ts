@@ -51,9 +51,9 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const MOUTH = '/world/terminus/estuary/estuary-mouth';
-const HESPER_CO = '/world/terminus/hesper/idea/outfit';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const MOUTH = '/world/terminus/coast/estuary/estuary-mouth';
+const HESPER_CO = '/world/terminus/ships/hesper/idea/outfit';
 
 const DAY = 86_400;
 const squash = (t: string) => plain(t).replace(/\s+/g, ' ').trim();
@@ -172,8 +172,8 @@ suite('S3 — the two voyages, sailed in full', () => {
 
 /* ══════════════════════════ Stage B — the hull's clock ══════════════════════════ */
 
-const SHED = '/world/terminus/harbor/yard/shed';
-const YARD = '/world/terminus/harbor/yard/quay';
+const SHED = '/world/terminus/city/harbor/yard/shed';
+const YARD = '/world/terminus/city/harbor/yard/quay';
 const SEA = '/stuff/idea/WaterExpanse/greywater';
 const ROADS = `${SEA}/the-roads`;
 const AIR_TANK = '/stuff/thing/gear/air-tank';

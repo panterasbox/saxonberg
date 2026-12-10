@@ -1,0 +1,8 @@
+# `config court.juryTenure <days>` — what the Court Act's jury tenure now
+# means (archive D15). The requirements' transcript:
+# "court.juryTenure is now 30 days: a member whose account is at least 30
+# days old may sit on a jury."
+facts:
+  value: text
+says: "court.juryTenure is now {{ value }} days: a member whose account is at least {{ value }} days old may sit on a jury."
+topic: system

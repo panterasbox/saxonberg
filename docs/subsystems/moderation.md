@@ -15,9 +15,9 @@ prison, the ladder, bouncers, YouTube/Kick moderation, house rules).
 
 ## The seat
 
-The **High Constable** is a founder-established office (`OFFICE_APPARATUS`;
-eleven offices in all — see [governance.md](./governance.md)); the founder holds
-it by default as caretaker. Its organization is the **Constabulary**
+The **High Constable** is an established office (`OFFICE_APPARATUS`;
+twelve offices in all — see [governance.md](./governance.md)), appointed by
+the Prime Minister; while it is vacant its duties are the Prime Minister's. Its organization is the **Constabulary**
 (`/compact/constabulary`, `realm: ooc`, `wageRate: 0`), whose appointing
 authority is the office. Two positions carry a moderation grant
 (`Position.moderates: {acts, levels}`):

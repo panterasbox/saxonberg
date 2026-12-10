@@ -13,9 +13,9 @@ import { openWorldAs, runCommand } from './helpers';
  * the Market, Hinkley Hills, the headland brow, Gannet Rock's gallery.
  */
 
-const MARKET = '/world/terminus/market/square';
-const HINKLEY = '/world/terminus/hinkley-hills/place/arrival';
-const BROW = '/world/terminus/estuary/headland/brow';
+const MARKET = '/world/terminus/city/market/square';
+const HINKLEY = '/world/terminus/hills/hinkley-hills/place/arrival';
+const BROW = '/world/terminus/coast/estuary/headland/brow';
 
 async function transcript(page: Page): Promise<string> {
   return page.getByTestId('terminal').innerText();
@@ -36,7 +36,7 @@ test.describe('the geography build, in a browser', () => {
     test.setTimeout(240_000);
     const w = await openWorldAs(browser, 'geography-walk', {
       startLocation: MARKET,
-      committees: ['/world/terminus', '/world/terminus/hinkley-hills'],
+      committees: ['/world/terminus', '/world/terminus/hills/hinkley-hills'],
     });
     const { page } = w;
     try {

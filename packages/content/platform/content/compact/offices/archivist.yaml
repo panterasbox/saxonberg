@@ -1,0 +1,9 @@
+# The Archivist: custody of the archive's copies and one half of its key;
+# never restores. Created by statute (the Archive statute, not yet written in
+# the law pack); cited to the constitution's rule it serves until then —
+# the record is kept in more hands than one (VI.5).
+name: Archivist
+branch: executive
+origin: statute
+appointedBy: prime-minister
+createdBy: constitution/VI.5

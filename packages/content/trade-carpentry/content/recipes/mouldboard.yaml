@@ -5,7 +5,7 @@ keywords: [mouldboard]
 inputSlots:
   - { slot: stock, category: wood, minGrade: fair, kind: item, count: 1 }
 toolCapabilities: [cutting]
-outputTemplate: /trade/carpentry/thing/mouldboard
+outputTemplate: /trade/carpentry/thing/timber/mouldboard
 outputMaterial: ''
 outputApplication: tangible
 difficulty: standard

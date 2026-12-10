@@ -4,7 +4,7 @@
 # left open ferments by itself (AC 15), and a sealed jar keeps forever.
 # That is one object and one mechanism, and the jar's lid is the whole of
 # the difference.
-extends: /stuff/thing/glazed-ware
+extends: /stuff/thing/kind/glazed-ware
 class: /platform/thing/Vat
 data:
   keywords: [jar, honey, pot]

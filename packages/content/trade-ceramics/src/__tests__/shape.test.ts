@@ -85,7 +85,7 @@ async function standUp(band: CompetenceBandName, clayKg: number) {
 
 async function wheelIn(shed: Place): Promise<Wheel> {
   const w = makeStuff(() => new Wheel());
-  w.forms = [form('mug', 'open', 0.3, '/trade/ceramics/thing/mug'), form('jar', 'closed', 2, '/trade/ceramics/thing/jar')];
+  w.forms = [form('mug', 'open', 0.3, '/trade/ceramics/thing/clay-vessel/mug'), form('jar', 'closed', 2, '/trade/ceramics/thing/clay-vessel/jar')];
   await ContainmentApi.move(w, shed);
   return w;
 }
@@ -161,7 +161,7 @@ describe('what is left of the heap', () => {
 describe('a day at the brick table', () => {
   async function table(shed: Place): Promise<BrickTable> {
     const t = makeStuff(() => new BrickTable());
-    t.forms = [form('brick', 'block', 0, '/trade/ceramics/thing/brick', 'brickmaking')];
+    t.forms = [form('brick', 'block', 0, '/trade/ceramics/thing/brick/brick', 'brickmaking')];
     await ContainmentApi.move(t, shed);
     return t;
   }

@@ -16,11 +16,11 @@ import { HotReloadApi } from './hot-reload';
 import type { Stuff } from '../lib/stuff/Stuff';
 import type Subject from '../lib/forum/Subject';
 import type { SubjectSurface } from '../lib/forum/Subject';
-import type SubjectCatalogue from '../platform/idea/SubjectCatalogue';
+import type SubjectCatalogue from '../platform/idea/catalogue/SubjectCatalogue';
 import type {
   SubjectSubscription,
   MakeSubjectOptions,
-} from '../platform/idea/SubjectCatalogue';
+} from '../platform/idea/catalogue/SubjectCatalogue';
 import type Avatar from '../lib/character/Avatar';
 import { SubjectLogic } from '../platform/idea/api/SubjectLogic';
 import { fileURLToPath } from 'url';

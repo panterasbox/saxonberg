@@ -113,6 +113,24 @@ export class WallTime {
     return `${p.year}-${pad(p.month)}-${pad(p.day)}`;
   }
 
+  /**
+   * The calendar month `nowMs` falls in on a wall clock in this moment's
+   * zone (UTC when it has none): its period (`YYYY-MM`) and its half-open
+   * span `[startMs, endMs)` — from 00:00 on the 1st in that zone to 00:00
+   * on the next month's 1st (broadcast D8: the goal's month is the show's
+   * own). Throws on a zone `Intl` does not know.
+   */
+  monthAt(nowMs: number): { period: string; startMs: number; endMs: number } {
+    const zone = this.zone || 'UTC';
+    const p = wallParts(nowMs, zone);
+    const [ny, nm] = p.month === 12 ? [p.year + 1, 1] : [p.year, p.month + 1];
+    return {
+      period: `${p.year}-${pad(p.month)}`,
+      startMs: zonedInstant(p.year, p.month, 1, 0, 0, zone),
+      endMs: zonedInstant(ny, nm, 1, 0, 0, zone),
+    };
+  }
+
   /** The day of the week of the date, 0 = Sunday. Throws on a bad date. */
   weekday(): number {
     const parts = this.dateParts();

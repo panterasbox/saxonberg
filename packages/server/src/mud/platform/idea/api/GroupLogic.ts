@@ -15,7 +15,7 @@ import type {
   GroupChangeListener,
 } from '../../../lib/social/GroupProvider';
 import type { GroupRole, GroupOwner } from '../../../lib/social/Group';
-import type GroupRegistry from '../GroupRegistry';
+import type GroupRegistry from '../registry/GroupRegistry';
 import { MixinApi } from '../../../api/mixin';
 
 const REGISTRY_PATH = TemplatePaths.groupRegistry;
@@ -41,7 +41,7 @@ async function requireRegistry(): Promise<GroupRegistry> {
  * {@link GroupApi}.
  *
  * Lives at `/platform/idea/api/group`. Holds the registry-resolution + forwarding;
- * the state lives on the pinned `/platform/idea/GroupRegistry` singleton (whose
+ * the state lives on the pinned `/platform/idea/registry/GroupRegistry` singleton (whose
  * provider-dispatch methods are ungated, so no gate-widening needed).
  * Each method is gated `FromModule('/api/group#GroupApi')` (the Api
  * is the only caller; no intra-singleton self-calls).

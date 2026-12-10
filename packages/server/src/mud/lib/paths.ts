@@ -42,35 +42,35 @@ export const TemplatePaths = {
   primaryAvatar: "/platform/agent/PrimaryAvatar",
 
   // Singleton registries.
-  accessRegistry: "/platform/idea/AccessRegistry",
-  parcelRegistry: "/platform/idea/ParcelRegistry",
-  chattelRegistry: "/platform/idea/ChattelRegistry",
-  officeRegistry: "/platform/idea/OfficeRegistry",
-  addressRegistry: "/platform/idea/AddressRegistry",
-  groupRegistry: "/platform/idea/GroupRegistry",
-  schedulerRegistry: "/platform/idea/SchedulerRegistry",
-  worldClockRegistry: "/platform/idea/WorldClockRegistry",
-  mqlSubscriptionRegistry: "/platform/idea/MqlSubscriptionRegistry",
-  forumSubscriptionRegistry: "/platform/idea/ForumSubscriptionRegistry",
-  subscriptionRegistry: "/platform/idea/SubscriptionRegistry",
-  reactionRegistry: "/platform/idea/ReactionRegistry",
+  accessRegistry: "/platform/idea/registry/AccessRegistry",
+  parcelRegistry: "/platform/idea/registry/ParcelRegistry",
+  chattelRegistry: "/platform/idea/registry/ChattelRegistry",
+  officeRegistry: "/platform/idea/registry/OfficeRegistry",
+  addressRegistry: "/platform/idea/registry/AddressRegistry",
+  groupRegistry: "/platform/idea/registry/GroupRegistry",
+  schedulerRegistry: "/platform/idea/registry/SchedulerRegistry",
+  worldClockRegistry: "/platform/idea/registry/WorldClockRegistry",
+  mqlSubscriptionRegistry: "/platform/idea/registry/MqlSubscriptionRegistry",
+  forumSubscriptionRegistry: "/platform/idea/registry/ForumSubscriptionRegistry",
+  subscriptionRegistry: "/platform/idea/registry/SubscriptionRegistry",
+  reactionRegistry: "/platform/idea/registry/ReactionRegistry",
   /** The wiki's page/revision state + mutations (docs/subsystems/wiki.md). */
-  wikiRegistry: "/platform/idea/WikiRegistry",
+  wikiRegistry: "/platform/idea/registry/WikiRegistry",
   /** The wiki's article render pipeline — and its ONE reveal gate. */
   wikiRenderer: "/platform/idea/WikiRenderer",
 
   // Singleton catalogues.
-  channelCatalogue: "/platform/idea/ChannelCatalogue",
-  subjectCatalogue: "/platform/idea/SubjectCatalogue",
-  soulCatalogue: "/platform/idea/SoulCatalogue",
-  disciplineCatalogue: "/platform/idea/DisciplineCatalogue",
-  corpoCatalogue: "/platform/idea/CorpoCatalogue",
-  conditionCatalogue: "/platform/idea/ConditionCatalogue",
-  materialCatalogue: "/platform/idea/MaterialCatalogue",
-  governmentCatalogue: "/platform/idea/GovernmentCatalogue",
-  spellCatalogue: "/platform/idea/SpellCatalogue",
-  recipeCatalogue: "/platform/idea/RecipeCatalogue",
-  helpCatalogue: "/platform/idea/HelpCatalogue",
+  channelCatalogue: "/platform/idea/catalogue/ChannelCatalogue",
+  subjectCatalogue: "/platform/idea/catalogue/SubjectCatalogue",
+  soulCatalogue: "/platform/idea/catalogue/SoulCatalogue",
+  disciplineCatalogue: "/platform/idea/catalogue/DisciplineCatalogue",
+  corpoCatalogue: "/platform/idea/catalogue/CorpoCatalogue",
+  conditionCatalogue: "/platform/idea/catalogue/ConditionCatalogue",
+  materialCatalogue: "/platform/idea/catalogue/MaterialCatalogue",
+  governmentCatalogue: "/platform/idea/catalogue/GovernmentCatalogue",
+  spellCatalogue: "/platform/idea/catalogue/SpellCatalogue",
+  recipeCatalogue: "/platform/idea/catalogue/RecipeCatalogue",
+  helpCatalogue: "/platform/idea/catalogue/HelpCatalogue",
   pressBoard: "/platform/idea/PressBoard",
 
   /**
@@ -112,7 +112,7 @@ export const TemplatePaths = {
   // row path (`installApp`); the key is the last segment.
   messagesApp: "/platform/idea/app/messages",
   forumsApp: "/platform/idea/app/forums",
-  broadcastApp: "/platform/idea/app/broadcast",
+  rodneyApp: "/platform/idea/app/rodney",
   calendarApp: "/platform/idea/app/calendar",
   // The unified credential wallet app — one hosted holder for every
   // credential kind (payment, travel, …).
@@ -240,6 +240,22 @@ export const TemplatePathPrefixes = {
   // spell and discipline rosters are warmed BY CLASS, not by prefix —
   // a pack ships them under its own root.)
   magicCondition: "/platform/idea/Condition/magic/",
+} as const;
+
+/**
+ * ⭐ `/ops` — the platform's operations: every pen outside the game (an
+ * account, a key, a bucket) as a titled document, read only by the seat
+ * that holds it (archive plan D17, D18). Documents, never classes.
+ */
+export const OpsPaths = {
+  /** The root; titled to the Prime Minister's seat (the executive). */
+  Root: "/ops",
+  /** The archive's off-box bucket. */
+  Bucket: "/ops/archive/bucket",
+  /** The Prime Minister's half of the archive key. */
+  SharePm: "/ops/archive/share-pm",
+  /** The Archivist's half; titled to the Archive (the Archivist's seat). */
+  ShareArchivist: "/ops/archive/share-archivist",
 } as const;
 
 /**

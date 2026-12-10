@@ -21,12 +21,12 @@ import { StuffApi } from '../../api/stuff';
 import { SubscriptionApi } from '../../api/subscription';
 import { NavigationApi } from '../../api/navigation';
 import Interactive from '../idea/Interactive';
-import WhereaboutsSource, { WHEREABOUTS_WAKES } from '../idea/WhereaboutsSource';
-import EventRegistry from '../idea/EventRegistry';
+import WhereaboutsSource, { WHEREABOUTS_WAKES } from '../idea/source/WhereaboutsSource';
+import EventRegistry from '../idea/registry/EventRegistry';
 import { EventApi } from '../../api/event';
 import { ExecutionContextApi, FrameKind } from '../../api/execution-context';
 import { Stuff } from '../../lib/stuff/Stuff';
-import MapCopySource from '../idea/MapCopySource';
+import MapCopySource from '../idea/source/MapCopySource';
 import { SUBSCRIPTION_SOURCES, NAV_SECTION_NAMES, type NavSectionName, type NavSections, type WireClaim } from '@saxonberg/types';
 
 /** A body whose sections the test sets, counting how often it is read. */
@@ -135,7 +135,7 @@ class AskingBody extends Body {
 async function bootEvents(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

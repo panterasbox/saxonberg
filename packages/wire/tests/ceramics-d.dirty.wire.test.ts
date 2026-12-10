@@ -83,14 +83,14 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const R = '/world/terminus/rejection';
+const R = '/world/terminus/hills/rejection';
 const SALT_FLAT = `${R}/place/salt-flat`;
 const FOUNDRY = `${R}/place/foundry`;
 const CASTING_YARD = `${R}/place/foundry-yard`;
-const CREAMERY = '/world/terminus/hearts-delight/creamery/place/floor';
-const SQUARE = '/world/terminus/market/square';
-const WHARF_BANK = '/world/terminus/wharfside/bank';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+const CREAMERY = '/world/terminus/country/hearts-delight/creamery/place/floor';
+const SQUARE = '/world/terminus/city/market/square';
+const WHARF_BANK = '/world/terminus/city/wharfside/bank';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 
 const T = {
   flask: '/trade/smelting/thing/flask',
@@ -98,11 +98,11 @@ const T = {
   crucible: '/trade/smelting/thing/crucible',
   sword: '/stuff/thing/arms/sword',
   key: '/stuff/thing/Key',
-  board: '/trade/carpentry/thing/board',
-  pommel: '/trade/smithing/thing/pommel',
+  board: '/trade/carpentry/thing/timber/board',
+  pommel: '/trade/smithing/thing/part/pommel',
   gypsum: '/trade/quarrying/thing/gypsum',
   clay: '/trade/quarrying/thing/clay',
-  mug: '/trade/ceramics/thing/mug',
+  mug: '/trade/ceramics/thing/clay-vessel/mug',
   soapFrame: '/trade/chandlery/thing/soap-frame',
   tinCup: '/trade/rubber/thing/latex-cup',
   hoop: '/trade/dairying/thing/hoop',
@@ -796,7 +796,7 @@ suite('⭐⭐ 31 — pressing: one load, from a stone, a screw and a blow', () =
         `.filter(o => o.getTemplatePath() === '${T.hoop}')` +
         `.map(o => { o.setBulkMaterial('interior', StuffApi.findByTemplatePath('${M.firmCurd}'));` +
         ` o.setBulkAmount('interior', o.getBulkAmount('interior').constructor.of(2, 'L')); return 'curd'; }))`,
-      '/world/terminus/hearts-delight',
+      '/world/terminus/country/hearts-delight',
     );
     // A hoop is lifted onto the press (`put` wants it in hand).
     await doing(caster, 'get hoop');
@@ -1127,7 +1127,7 @@ suite('⭐⭐⭐ 35 — restart the server', () => {
     await founderEval(
       FOUNDRY,
       `return (() => { const here = self.getContainer().getContents();` +
-        ` const c = here.find(o => o.getTemplatePath() === '/trade/ceramics/thing/plaster-case');` +
+        ` const c = here.find(o => o.getTemplatePath() === '/trade/ceramics/thing/mould/plaster-case');` +
         ` if (!c) return 'no case';` +
         ` c.setBulkMaterial('interior', StuffApi.findByTemplatePath('/trade/ceramics/idea/material/plaster-slurry'));` +
         ` c.setBulkAmount('interior', c.getBulkAmount('interior').constructor.of(1, 'L'));` +

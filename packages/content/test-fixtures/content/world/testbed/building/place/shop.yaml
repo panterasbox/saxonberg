@@ -16,10 +16,10 @@ data:
       destination: /world/testbed/place/plaza
     south:
       destination: /world/testbed/place/yard
-      door: /world/testbed/thing/gate
+      door: /world/testbed/thing/door/gate
     down:
       destination: /world/testbed/place/cellar
-      door: /world/testbed/thing/cellar-door
+      door: /world/testbed/thing/door/cellar-door
       # Cellar steps: a body walks them (a vertical way with no medium is a
       # climb, and the first live drive found `go down` refused).
       media: [ground]

@@ -5,7 +5,7 @@
 # 20 L is roughly two full refills of a bed's nitrogen, so a sack lasts a
 # few harvests. The scarcity that matters is remembering to do it, not
 # counting sacks.
-extends: /stuff/thing/sack
+extends: /stuff/thing/kind/sack
 data:
   shortDescription: sack of compost
   keywords: [sack, compost, "compost sack", bag, muck, manure]

@@ -415,7 +415,7 @@ function resolveSeed(node: ChainElement, ctx: MqlContext): MqlMatch[] {
     case 'path': {
       // A glob-free path names a ROW, so it resolves to every instance
       // cloned from it — identity-stamped ones included. That is what
-      // makes `/world/terminus/market/thing/stall` name every counter
+      // makes `/world/terminus/city/market/thing/stall` name every counter
       // and `/.../dormroom` every provisioned room. A pattern carrying
       // glob characters keeps the trie's glob semantics unchanged.
       const isGlob = /[*?]/.test(node.pattern);

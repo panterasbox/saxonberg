@@ -1,0 +1,65 @@
+# Morrow's dive shop (underwater C5) — the business: a dive master behind
+# the counter, a tender who holds the line on the quay, and a pump hand
+# who keeps the air going down the hose.
+class: /platform/idea/Business
+data:
+  name: "Morrow's dive shop"
+  appointingAuthority:
+    kind: entity
+    path: /world/terminus/city/wharfside/diving/agent/dive-master
+  call: rota
+  positions:
+    - key: master
+      noun: divemaster
+      label: running the dive shop
+      wageRate: 5
+      fulfills: [diving]
+    - key: tender
+      noun: tender
+      label: tending a diver's line
+      wageRate: 4
+      fulfills: [diving]
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/diving/behavior/tends
+          trigger: candidate
+          while: held
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/field-jacket
+    - key: pump-hand
+      noun: pumper
+      label: working the air pump
+      wageRate: 3
+      fulfills: [diving]
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/diving/behavior/cranks
+          trigger: candidate
+          while: held
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/field-jacket
+  rosterSlots:
+    - positionKey: master
+      assignee: /world/terminus/city/wharfside/diving/agent/dive-master
+      station: /world/terminus/city/wharfside/diving/place/shop
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [6, 20] }
+    - positionKey: tender
+      assignee: /world/terminus/city/wharfside/diving/agent/tender
+      station: /world/terminus/city/wharfside/bank
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [6, 20] }
+    - positionKey: pump-hand
+      assignee: /world/terminus/city/wharfside/diving/agent/pump-hand
+      station: /world/terminus/city/wharfside/bank
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [6, 20] }
+  banksAt: goodkin
+  operatingLocations:
+    - /world/terminus/city/wharfside/diving/place/shop
+    - /world/terminus/city/wharfside/diving/thing/counter
+    - /world/terminus/city/wharfside/bank

@@ -52,8 +52,8 @@ import { HotReloadApi } from './hot-reload';
 import { ConditionLogic } from '../platform/idea/api/ConditionLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
-import OperationCatalogue from '../platform/idea/OperationCatalogue';
-import ConditionCatalogue from '../platform/idea/ConditionCatalogue';
+import OperationCatalogue from '../platform/idea/catalogue/OperationCatalogue';
+import ConditionCatalogue from '../platform/idea/catalogue/ConditionCatalogue';
 import { TemplatePaths } from '../lib/paths';
 import { TestOnly } from '../lib/security/decorators';
 
@@ -275,7 +275,7 @@ export class ConditionApi {
    * time a surgeon operates; a surgeon names one by its word.
    */
   public static operations(): OperationCatalogue {
-    return StuffApi.singletonSync('/platform/idea/OperationCatalogue', () => new OperationCatalogue());
+    return StuffApi.singletonSync('/platform/idea/catalogue/OperationCatalogue', () => new OperationCatalogue());
   }
 
   /**

@@ -24,7 +24,7 @@ toolCapabilities: []
 outputTemplate: /trade/baking/thing/dough-trough
 outputAppearance: a soft, pale dough, smelling faintly of milk
 outputApplication: bulk
-outputMaterial: /stuff/idea/material/food/dough
+outputMaterial: /stuff/idea/material/food/dough/dough
 difficulty: standard
 discipline: baking
 # Kneading: flour on the hands and on the floor (cleanliness D6).

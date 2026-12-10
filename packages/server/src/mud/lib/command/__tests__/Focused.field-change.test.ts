@@ -25,7 +25,7 @@ import { StuffApi } from '../../../api/stuff';
 import { ShadowApi } from '../../../api/shadow';
 import { EventApi } from '../../../api/event';
 import { FieldChangedEvent } from '../../events/FieldChangedEvent';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { Stuff } from '../../stuff/Stuff';
 import { makeStuff } from '../../security/__tests__/test-setup';
 
@@ -40,7 +40,7 @@ class TestGiver extends FocusedMixin(
 async function bootRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

@@ -18,7 +18,7 @@
 import { DIFFICULTIES, type Difficulty, type Subcheck } from "./ActSignature";
 import { StuffApi } from "../../api/stuff";
 import { TemplatePaths } from "../paths";
-import type DisciplineCatalogue from "../../platform/idea/DisciplineCatalogue";
+import type DisciplineCatalogue from "../../platform/idea/catalogue/DisciplineCatalogue";
 
 /** One Discipline an act works, without its outcome (a `Subcheck`'s authored half). */
 export type ExerciseLine = Omit<Subcheck, "outcome">;

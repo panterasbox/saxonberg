@@ -10,7 +10,7 @@
 # ⚠ It authors NO `clo`. Insulation derives from the material's
 # conductivity, the form's loft and the mass over the area covered — an
 # authored number would silently override the whole thermal model.
-extends: /stuff/thing/apron
+extends: /stuff/thing/clothes/kind/apron
 data:
   shortDescription: coarse work apron
   keywords: [apron, pinny, work, coarse]

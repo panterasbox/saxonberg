@@ -49,21 +49,21 @@ row the engine ships is **pack content** under
 `packages/content/<pack>/content/**`, installed by `PackApi.install`
 with a real three-way reconcile (an edited pack file DOES reach the
 live row; a locally-edited row is a conflict, never an overwrite). The
-engine's own rows — `/platform/idea/EventRegistry`, `/platform/agent/Avatar/seed`,
+engine's own rows — `/platform/idea/registry/EventRegistry`, `/platform/agent/Avatar/seed`,
 `/world/void`, every `/platform/idea/cmd/<category>/<Name>Controller`,
 the registries and catalogues — ship in the **`platform`** pack
 (`packages/content/platform/content/`); generic objects, species,
 localities and the corpo charts ship in their own packs. The file path
 under a pack's `content/` still determines the template path
-(`content/platform/idea/EventRegistry.yaml` → `/platform/idea/EventRegistry`).
+(`content/platform/idea/registry/EventRegistry.yaml` → `/platform/idea/registry/EventRegistry`).
 
 Layout, kinds, the reconcile, `sourcePack` stamps, the `pack` verb:
 [content-packs.md](./content-packs.md).
 
 ### Path conventions
 
-Singletons live at `/platform/<branch>/<ClassName>` — `/platform/idea/EventRegistry`,
-`/platform/idea/AccessRegistry`, etc. Multi-instance classes extend
+Singletons live at `/platform/<branch>/<ClassName>` — `/platform/idea/registry/EventRegistry`,
+`/platform/idea/registry/AccessRegistry`, etc. Multi-instance classes extend
 the same namespace with a per-instance suffix:
 `/platform/agent/Avatar/<playerId>`. The `/platform/agent/Avatar` segment is implicit
 (no template at it); the validator's folder/leaf rules treat path
@@ -205,7 +205,7 @@ boot.
 ```yaml
 # packages/content/platform/pack.yaml (excerpt)
 boot:
-  - { template: /platform/idea/EventRegistry, role: sync-read, reason: every EventApi emit resolves it synchronously }
+  - { template: /platform/idea/registry/EventRegistry, role: sync-read, reason: every EventApi emit resolves it synchronously }
   - { template: /world/void, role: producer, reason: the evacuation fallback ContainerMixin resolves synchronously on destruct }
 ```
 
@@ -273,7 +273,7 @@ matches the module path:
 
 | Backing class | Template path |
 |---|---|
-| `mud/platform/idea/EventRegistry.ts` | `/platform/idea/EventRegistry` |
+| `mud/platform/idea/registry/EventRegistry.ts` | `/platform/idea/registry/EventRegistry` |
 | `mud/platform/ModuleRegistry.ts` | `/platform/idea/ModuleRegistry` |
 | `mud/platform/CommandRegistry.ts` | `/platform/idea/CommandRegistry` |
 
@@ -329,7 +329,7 @@ Corollaries:
 
 | Registry | Holds | Lives in |
 |---|---|---|
-| `EventRegistry` | Well-known events + emit/subscribe permissions | `/platform/idea/EventRegistry` |
+| `EventRegistry` | Well-known events + emit/subscribe permissions | `/platform/idea/registry/EventRegistry` |
 | `ModuleRegistry` | Module info for hot-reload (future) | `/platform/idea/ModuleRegistry` |
 | `CommandRegistry` | Command name → controller mapping (existing in some form; consider formalizing) | `/platform/idea/CommandRegistry` |
 

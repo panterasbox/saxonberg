@@ -20,7 +20,7 @@ import { Quantity } from "../../quantity";
 import { StuffApi } from "../../../api/stuff";
 import { WorldClockApi } from "../../../api/worldclock";
 import { EventApi } from "../../../api/event";
-import EventRegistry from "../../../platform/idea/EventRegistry";
+import EventRegistry from "../../../platform/idea/registry/EventRegistry";
 import {
   makeStuff,
   makeStuffAtPath,
@@ -277,7 +277,7 @@ describe("throughput — the power seam is a hole the kernel does not fill", () 
     // lost it with the process (controller-liquidity step 14, after W20).
     expect(Object.keys(TestMill.fieldMeta)).toContain("pendingGrind");
     const reg = await StuffApi.create(() => new EventRegistry());
-    stampTemplatePathForTest(reg, "/platform/idea/EventRegistry");
+    stampTemplatePathForTest(reg, "/platform/idea/registry/EventRegistry");
     EventApi._setRegistryForTesting(reg);
     WorldClockApi._resetForTesting();
     WorldClockApi.setScale(1);

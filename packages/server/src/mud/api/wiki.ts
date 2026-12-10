@@ -19,7 +19,7 @@ import type { TooltipDoc } from '@saxonberg/types';
 import { SecurityApi, type ApiNeed } from './security';
 import { StuffApi } from './stuff';
 import { TemplatePaths } from '../lib/paths';
-import type WikiRegistry from '../platform/idea/WikiRegistry';
+import type WikiRegistry from '../platform/idea/registry/WikiRegistry';
 
 export class WikiApi {
   /**

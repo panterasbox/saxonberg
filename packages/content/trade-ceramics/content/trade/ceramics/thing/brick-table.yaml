@@ -16,4 +16,4 @@ data:
     - /trade/ceramics/forms/tile
     - /trade/ceramics/forms/firebrick
   formTemplates:
-    block: /trade/ceramics/thing/block
+    block: /trade/ceramics/thing/brick/block

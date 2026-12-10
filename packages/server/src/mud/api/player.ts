@@ -18,6 +18,8 @@
 import type Avatar from '../lib/character/Avatar';
 import type { EstateState } from '../lib/character/Estate';
 import type { User } from '../lib/identity/User';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import type { Stuff } from '../lib/stuff/Stuff';
@@ -171,6 +173,23 @@ export class PlayerApi {
    */
   public static storedNameOf(playerId: string): Promise<string | null> {
     return logic().storedNameOf(playerId);
+  }
+
+  /**
+   * ⭐ The account a linked login names — a Twitch login or a Google email,
+   * either is enough (an account links its logins) — or null. The one
+   * login → account read: the Prime Minister's seat by rule (the deploy
+   * credential) and an `account` appointing authority (archive D52, D53).
+   * Gated to those two: which account a handle belongs to is private.
+   */
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/registry/OfficeRegistry'),
+      SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'),
+    ),
+  )
+  public static accountOfLogin(login: { twitch?: string | null; google?: string | null }): Promise<User | null> {
+    return logic().accountOfLogin(login);
   }
 
   public static absentForDays(identityPath: string): Promise<number> {

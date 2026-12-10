@@ -65,19 +65,19 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const SH = '/world/terminus/goods-yards/sugar-house';
+const SH = '/world/terminus/city/goods-yards/sugar-house';
 const FLOOR = `${SH}/place/ground/boiling-floor`;
 const CURING = `${SH}/place/ground/curing-house`;
 const STORE = `${SH}/place/ground/store`;
-const PROVISIONING = '/world/terminus/rejection/place/provisioning';
-const PANTRY = '/world/terminus/goods-yards/pantry/place/floor';
-const DISTILLERY = '/world/terminus/goods-yards/veshko/place/distillery';
-const SUGARBUSH = '/world/terminus/rejection/hanging-wood/sugarbush';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const GLOWCAP = '/world/terminus/rejection/thing/glowcap-jar';
-const MOUTH = '/world/terminus/estuary/estuary-mouth';
-const HOLD = '/world/terminus/hesper/hold';
-const W = '/world/terminus/waponi-woo';
+const PROVISIONING = '/world/terminus/hills/rejection/place/provisioning';
+const PANTRY = '/world/terminus/city/goods-yards/pantry/place/floor';
+const DISTILLERY = '/world/terminus/city/goods-yards/veshko/place/distillery';
+const SUGARBUSH = '/world/terminus/hills/rejection/hanging-wood/sugarbush';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const GLOWCAP = '/world/terminus/hills/rejection/thing/glowcap-jar';
+const MOUTH = '/world/terminus/coast/estuary/estuary-mouth';
+const HOLD = '/world/terminus/ships/hesper/hold';
+const W = '/world/terminus/country/waponi-woo';
 const DAY = 86_400;
 const HOUR = 3_600;
 
@@ -171,7 +171,7 @@ async function cloneHere(where: string, path: string, count = 1): Promise<void> 
   // and the founder sits on no committee by default (wizard-axis D13).
   const f = await Session.open('founder', {
     startLocation: where,
-    committees: ['/world/terminus/rejection'],
+    committees: ['/world/terminus/hills/rejection'],
   });
   try {
     expectOk(await f.cmd(`clone ${path} --here${count > 1 ? ` --count ${count}` : ''}`));
@@ -819,7 +819,7 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐ sugar — Stage B, Waponi Woo and the 
     sailor.close();
     // ⭐ Her rooms are a copy she stands (zone-instancing D12): stand her up
     // before opening a session in one by its row.
-    await stageShip('/world/terminus/hesper/structure', {});
+    await stageShip('/world/terminus/ships/hesper/structure', {});
     sailor = await goTo(sailorHandle, HOLD);
     await say(sailor, 'drop block');
     expect(await say(sailor, 'look'), 'nothing in the hold before the restart').toMatch(/raw sugar|block/i);
@@ -827,7 +827,7 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐ sugar — Stage B, Waponi Woo and the 
     await restartWorld();
     // ⭐ Her rooms are a copy she stands (zone-instancing D12): stand her up
     // before opening a session in one by its row.
-    await stageShip('/world/terminus/hesper/structure', {});
+    await stageShip('/world/terminus/ships/hesper/structure', {});
     const back = await goTo(sailorHandle, HOLD);
     try {
       expect(await say(back, 'look'), 'the hold forgot its cargo').toMatch(/raw sugar|block/i);
@@ -932,7 +932,7 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐ sugar — Stage B, Waponi Woo and the 
     // is a sugar-slate follow-on (drive 26).
     await toWorkMorning(0);
     boiler.close();
-    boiler = await goTo(boilerHandle, '/world/terminus/counting-houses/cash-and-carry');
+    boiler = await goTo(boilerHandle, '/world/terminus/city/counting-houses/cash-and-carry');
     const listed = await say(boiler, 'shelf consign sack --ask 8');
     expect(listed, `consign sack: ${listed}`).toMatch(/consign|list|ask/i);
     expect(await say(boiler, 'inventory'), 'the sack stayed in hand').not.toMatch(/sack of sugar/i);

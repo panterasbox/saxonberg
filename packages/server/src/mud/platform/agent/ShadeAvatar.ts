@@ -122,6 +122,21 @@ export default class ShadeAvatar extends IncorporealMixin(Avatar) {
    * family's, not a shade's.
    */
 
+  /**
+   * @hook ⭐ **The meter goes home** (mind D4). A shade persists nothing, and
+   * the person it stands for has no body loaded while they are dead — so the
+   * equanimity it carried is written back to their stored body here, on
+   * every way a shade ends (re-embodying, signing out). Fire-and-forget, as
+   * `Avatar.onDestruct`'s own save is; a failure is reported, never thrown.
+   * Chains `super` (the family's reaping).
+   */
+  public override onDestruct(): void {
+    void this.handMindBack().catch(() => {
+      // @quiet the handback reports its own failures (DiagnosticApi); destruct goes on
+    });
+    super.onDestruct();
+  }
+
   public override toString(): string {
     return `[ShadeAvatar for playerId=${this.playerId}]`;
   }

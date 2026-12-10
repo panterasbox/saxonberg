@@ -227,6 +227,16 @@ export interface Combatant {
    */
   onSessionEntered(ctx: CombatHookContext): void;
   /**
+   * This combatant's composure for the fight — `g(composure)` in
+   * `Sharpness`, read once at the fight's start and memoized with the rest.
+   * `1` unless something composed outside says otherwise (a mind: mind D15).
+   *
+   * @hook Invoked by the combat engine when it resolves a combatant's
+   * sharpness. Override to compute; compose via `super.fightComposure()`
+   * multiplicatively. Terminal returns 1.
+   */
+  fightComposure(): number;
+  /**
    * One of this combatant's exchanges fully resolved (`ctx.outcome`
    * set; once per exchange, actor-first then target, riposte included
    * in its parent's dispatch). Determinism contract: synchronous,
@@ -366,6 +376,15 @@ export function CombatantMixin<TBase extends MixinConstructor>(Base: TBase) {
      */
     onSessionEntered(_ctx: CombatHookContext): void {
       // no-op terminal — overriders compose via super
+    }
+
+    /**
+     * `g(composure)` for this fight — `1`, the terminal (see the interface).
+     *
+     * @hook Override to compute; compose via `super.fightComposure()`.
+     */
+    fightComposure(): number {
+      return 1;
     }
 
     /**

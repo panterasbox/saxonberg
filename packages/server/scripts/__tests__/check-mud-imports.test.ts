@@ -17,6 +17,7 @@ const EXPORTS = {
   './mud/platform/idea/*': './src/mud/platform/idea/*.ts',
   './mud/platform/idea/api/*': null,
   './test-bootstrap': './src/test-bootstrap.ts',
+  './pack-roots': './scripts/pack-roots.ts',
 };
 const CTX: PackImportContext = {
   pack: { id: 'arcana', srcDir: '/proj/packages/content/arcana/src' },
@@ -37,6 +38,10 @@ describe('exportServes', () => {
 });
 
 describe('check-mud-imports.packImportRefusal', () => {
+  it('the row reader is a test tool: a pack\'s shipped code may not import it (#213)', () => {
+    expect(packImportRefusal(FILE, '@saxonberg/server/pack-roots', CTX)).toMatch(/only a test/);
+  });
+
   it('the exported kernel surface, the types package and the pack\'s own src/ pass', () => {
     expect(packImportRefusal(FILE, '@saxonberg/server/mud/lib/stuff/Thing', CTX)).toBeNull();
     expect(packImportRefusal(FILE, '@saxonberg/server/mud/api/magic', CTX)).toBeNull();

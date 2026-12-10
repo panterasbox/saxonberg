@@ -9,19 +9,53 @@
  *
  * An app's verbs are declared by its class (aether-devices-slate § 12.6):
  * `MessagesApp` (`dm`, `reply`, `chat`, `broadcast`), `WalletApp`,
- * `ForumsApp`, `CalendarApp`, `BroadcastApp`. Every app is the character's
+ * `ForumsApp`, `CalendarApp`, `RodneyApp`. Every app is the character's
  * (installed on the body, `HasLineMixin`), never on a device.
  *
- * Carries no persistent state: an app instance is re-cloned into its host
- * from the host's persisted installed list.
+ * ⭐ An app instance is re-cloned into its host from the host's persisted
+ * installed list, and an app that KEEPS something (broadcast D45) declares
+ * persistent `runtimeState` fields as any Stuff does: the host's record
+ * nests them under its row path (`AetherHostMixin.captureSlice`) and gives
+ * them back after the re-clone. Kept only while installed — uninstalling
+ * destructs the instance, and a reinstall starts empty. An app may refuse
+ * its own uninstall, or let go of what it keeps outside the instance first
+ * ({@link App.releaseForUninstall}).
  */
 
 import { Idea } from "../../lib/stuff/Idea";
 import { AetherHostedMixin } from "../../lib/augmentation/AetherHosted";
 import { TemplatePaths } from "../../lib/paths";
 import type { FieldMeta } from "../../lib/mixin";
+import type { RefusalFacts } from "../../lib/errors";
+import type { Stuff } from "../../lib/stuff/Stuff";
+import { CallSecurity } from "../../lib/security/decorators";
+import { SecurityPolicies } from "../../lib/security/SecurityPolicies";
+import { Mixins } from "../../lib/mixin";
+import { MixinApi } from "../../api/mixin";
+
+/** Why an app will not leave a line — its reason row words it. */
+export interface UninstallRefusal {
+  reason: string;
+  facts: RefusalFacts;
+}
 
 export default class App extends AetherHostedMixin(Idea) {
+  /**
+   * ⭐ Who asks an app to let go (broadcast D61): the line it is hosted on
+   * (`HasLineMixin.uninstall`, a fork's merge dropping it), and the app
+   * itself — so an override's `super.releaseForUninstall()` is admitted and
+   * the hook stays gateable. An override names this same policy.
+   */
+  static readonly RELEASE_CALLERS = SecurityPolicies.AnyOf(
+    SecurityPolicies.SelfOnly,
+    SecurityPolicies.FromMixin(Mixins.HasLine, {
+      where: (caller, target) => {
+        const app = target as Stuff;
+        return MixinApi.isAetherHosted(app) && app.getHost()?.stuffId === (caller as Stuff).stuffId;
+      },
+    }),
+  );
+
   /** The Messages row (`MessagesApp`). */
   static readonly MESSAGES_PATH = TemplatePaths.messagesApp;
 
@@ -52,5 +86,21 @@ export default class App extends AetherHostedMixin(Idea) {
 
   isFloorApp(): boolean {
     return this.floor === true;
+  }
+
+  /**
+   * Asked by `HasLineMixin.uninstall` before this instance is destructed:
+   * refuse (its reason row words it), or let go of whatever this app keeps
+   * OUTSIDE its instance — the instance's own fields die with it. Default:
+   * nothing to refuse, nothing outside.
+   *
+   * @hook Override to refuse an uninstall or release external records;
+   *   return `null` to let the uninstall proceed. Gate the override with
+   *   {@link App.RELEASE_CALLERS} — a decorator does not ride an override.
+   * @nothing `null` is "no refusal": the uninstall proceeds — an absence, not a hidden reason.
+   */
+  @CallSecurity(App.RELEASE_CALLERS)
+  async releaseForUninstall(): Promise<UninstallRefusal | null> {
+    return null;
   }
 }

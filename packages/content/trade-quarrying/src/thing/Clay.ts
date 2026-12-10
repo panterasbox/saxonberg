@@ -117,7 +117,7 @@ function ceramicsDial(key: string, fallback: number): number {
 
 /** Game-seconds now, or `null` when no world clock runs. */
 function nowS(): number | null {
-  if (!StuffApi.findByTemplatePath('/platform/idea/WorldClockRegistry')) return null;
+  if (!StuffApi.findByTemplatePath('/platform/idea/registry/WorldClockRegistry')) return null;
   return WorldClockApi.getNow().rawValue();
 }
 

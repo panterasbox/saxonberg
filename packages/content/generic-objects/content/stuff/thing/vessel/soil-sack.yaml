@@ -3,7 +3,7 @@
 # pot, which needs no new verb at all.
 #
 # 3 L fills the large pot in one go, or a small pot six times over.
-extends: /stuff/thing/sack
+extends: /stuff/thing/kind/sack
 data:
   shortDescription: sack of potting soil
   keywords: [sack, soil, "potting soil", bag, dirt, compost, potting]

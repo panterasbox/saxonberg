@@ -24,7 +24,7 @@ import BodyPlan from '../../species/BodyPlan';
 import Material from '../../../../lib/material/Material';
 import { ContainmentApi } from '../../../../api/containment';
 import { WorldClockApi } from '../../../../api/worldclock';
-import '../../WorldClockRegistry';
+import '../../registry/WorldClockRegistry';
 import { Quantity } from '../../../../lib/quantity';
 import {
   makeStuff,

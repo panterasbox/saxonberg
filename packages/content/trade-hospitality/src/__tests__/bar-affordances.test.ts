@@ -48,7 +48,7 @@ describe('the bar affords each verb from exactly one place', () => {
       V('mix'),
       V('serve'),
       V('garnish'),
-      // ⭐⭐ `platform/cmd/social/flourish.yaml` — the fourth, and the only
+      // ⭐⭐ `platform/cmd/social/speech/flourish.yaml` — the fourth, and the only
       // one of the four that is a PLATFORM view named from this pack.
       //
       // `flourish` was the residue of a retired mechanism. It shipped as
@@ -74,7 +74,7 @@ describe('the bar affords each verb from exactly one place', () => {
       // every trade's instrument confers the platform verbs it performs
       // (`pour`, `stir`, `heat`). The forbidden direction is the kernel
       // naming a pack's view.
-      'platform/cmd/social/flourish.yaml',
+      'platform/cmd/social/speech/flourish.yaml',
     ]);
   });
 

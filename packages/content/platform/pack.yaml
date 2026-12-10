@@ -7,8 +7,8 @@ description: >-
   institutions, the namespace roots and the landing shell.
 
 # The executive holds the platform (content-packs wave 3, D3): the Office
-# of the Prime Minister — the PM (its appointing authority, founder default
-# included) and her staff (its non-exited position holders). The
+# of the Prime Minister — the PM (its appointing authority) and her staff
+# (its non-exited position holders). The
 # organization row is this pack's own content (compact/executive.yaml) and
 # a boot: entry below, so it is resident whenever a title resolves.
 maintainers: { organization: /compact/executive }
@@ -44,41 +44,49 @@ requires:
     # default like every other unheld claim, and empty until then.
     - { extent: /world/saxonberg }
     - { extent: /wiki, holder: { group: wiki-editors } }   # kept — the same holder as before
+    # /ops — the platform's operations: every pen outside the game (an
+    # account, a key, a bucket) as a titled document, held by the Prime
+    # Minister's seat like every unheld claim (archive D17). Read only by
+    # the seat its title answers to (access.md § /ops).
+    - { extent: /ops }
+    # The Archivist's half of the archive key — the Archive's, so it
+    # follows the Archivist's seat with no write (archive D17, D32).
+    - { extent: /ops/archive/share-archivist, holder: { organization: /compact/archive } }
 
 # Eager at boot — the union of every applied pack's list is what
 # BootstrapManager runs. `sync-read`: something resolves it synchronously;
 # `producer`: its postRegister produces state nothing else would.
 boot:
-  - { template: /platform/idea/EventRegistry, role: sync-read, reason: every EventApi emit resolves it synchronously }
+  - { template: /platform/idea/registry/EventRegistry, role: sync-read, reason: every EventApi emit resolves it synchronously }
   - { template: /platform/place/void, role: producer, reason: the evacuation fallback ContainerMixin resolves synchronously on destruct }
   # The economic bootstrap's two seat-held organizations: an
   # organization-held title admits nobody until the org is resident, and
   # the Treasury's account is keyed on this row's path.
   - { template: /platform/idea/PressBoard, role: producer, reason: the news-ticker window warms from the release documents at postRegister }
-  - { template: /platform/idea/GroupRegistry, role: sync-read, reason: the provider table every GroupApi read resolves }
+  - { template: /platform/idea/registry/GroupRegistry, role: sync-read, reason: the provider table every GroupApi read resolves }
   - { template: /platform/idea/CentralBank, role: sync-read, reason: "the monetary mint/sink anchor BankingApi resolves; postRegister warms the balance + supply caches and runs the custodian restamp (self-warming — no Api.boot)" }
-  - { template: /platform/idea/SubjectCatalogue, role: sync-read, reason: the Subject-layer runtime view ChannelCatalogue resolves synchronously }
-  - { template: /platform/idea/ChannelCatalogue, role: sync-read, reason: the chat substrate's byName/byHandle maps, dependsOn: [/platform/idea/SubjectCatalogue] }
-  - { template: /platform/idea/AccessRegistry, role: sync-read, reason: every access predicate resolves it; seeds the axis groups at postRegister, dependsOn: [/platform/idea/GroupRegistry] }
-  - { template: /platform/idea/ParcelRegistry, role: sync-read, reason: the title coverage trie every ownerOf read walks, dependsOn: [/platform/idea/GroupRegistry] }
-  - { template: /platform/idea/ChattelRegistry, role: sync-read, reason: the chattelId→owner index ChattelApi reads }
-  - { template: /platform/idea/OfficeRegistry, role: sync-read, reason: every holdsOffice read resolves it; warms the founder credential at postRegister }
-  - { template: /platform/idea/EventSubscriptions, role: sync-read, reason: the live listener registry the EventApi bus dispatches through, dependsOn: [/platform/idea/EventRegistry] }
-  - { template: /platform/idea/LocationGraphRegistry, role: sync-read, reason: "stands the registry that projects the world's SHAPE — every place and every exit out of it — into `location_graph`. ⭐ Warms LAZILY, on the first graph read: nothing reads the graph at boot (the traversal gate's publish check goes through ParcelApi, and the invariant check, the re-projection and the router's queries are all later events), so an eager walk of every content row would be work for no reader. This entry exists so the registry EXISTS for NavigationLogic to find — the `ReadingCatalogue` lazy half, no Api.boot" }
-  - { template: /platform/idea/WorldClockRegistry, role: sync-read, reason: "game-time anchor and the schedule registry; postRegister restores the persisted anchor and arms the backstop + system schedules (self-warming — no Api.boot)", dependsOn: [/platform/idea/EventSubscriptions] }
-  - { template: /platform/idea/RenownStandings, role: producer, reason: "warms the renown aggregate cache and arms the reaction+reception taps + recompute schedule at postRegister (self-warming — no Api.boot)", dependsOn: [/platform/idea/EventSubscriptions, /platform/idea/WorldClockRegistry] }
-  - { template: /platform/idea/ParticipationStandings, role: producer, reason: "warms the participation aggregate cache and arms the dispatch tap + recompute schedule at postRegister (projection reads renown)", dependsOn: [/platform/idea/RenownStandings] }
-  - { template: /platform/idea/ProducerStandings, role: producer, reason: "warms the producer aggregate cache and arms the engagement tap + recompute schedule at postRegister (shared-signal allowlist asserted after the consumer's)", dependsOn: [/platform/idea/ParticipationStandings] }
-  - { template: /platform/idea/ResidencyWarden, role: producer, reason: "arms the residency sweeps (eviction / reset / spawn) and runs the pin roll — every pinned good stood back up where it was — at postRegister (self-warming — no Api.boot); after the title registries because standing a good up resolves its place", dependsOn: [/platform/idea/WorldClockRegistry, /platform/idea/ChattelRegistry, /platform/idea/ParcelRegistry] }
-  - { template: /platform/idea/SandboxWarden, role: producer, reason: "arms the sandbox orphan sweeper at postRegister (the discard doctrine's first pass)" }
+  - { template: /platform/idea/catalogue/SubjectCatalogue, role: sync-read, reason: the Subject-layer runtime view ChannelCatalogue resolves synchronously }
+  - { template: /platform/idea/catalogue/ChannelCatalogue, role: sync-read, reason: the chat substrate's byName/byHandle maps, dependsOn: [/platform/idea/catalogue/SubjectCatalogue] }
+  - { template: /platform/idea/registry/AccessRegistry, role: sync-read, reason: every access predicate resolves it; seeds the axis groups at postRegister, dependsOn: [/platform/idea/registry/GroupRegistry] }
+  - { template: /platform/idea/registry/ParcelRegistry, role: sync-read, reason: the title coverage trie every ownerOf read walks, dependsOn: [/platform/idea/registry/GroupRegistry] }
+  - { template: /platform/idea/registry/ChattelRegistry, role: sync-read, reason: the chattelId→owner index ChattelApi reads }
+  - { template: /platform/idea/registry/OfficeRegistry, role: sync-read, reason: every holdsOffice read resolves it; warms the deploy credential at postRegister }
+  - { template: /platform/idea/EventSubscriptions, role: sync-read, reason: the live listener registry the EventApi bus dispatches through, dependsOn: [/platform/idea/registry/EventRegistry] }
+  - { template: /platform/idea/registry/LocationGraphRegistry, role: sync-read, reason: "stands the registry that projects the world's SHAPE — every place and every exit out of it — into `location_graph`. ⭐ Warms LAZILY, on the first graph read: nothing reads the graph at boot (the traversal gate's publish check goes through ParcelApi, and the invariant check, the re-projection and the router's queries are all later events), so an eager walk of every content row would be work for no reader. This entry exists so the registry EXISTS for NavigationLogic to find — the `ReadingCatalogue` lazy half, no Api.boot" }
+  - { template: /platform/idea/registry/WorldClockRegistry, role: sync-read, reason: "game-time anchor and the schedule registry; postRegister restores the persisted anchor and arms the backstop + system schedules (self-warming — no Api.boot)", dependsOn: [/platform/idea/EventSubscriptions] }
+  - { template: /platform/idea/standings/RenownStandings, role: producer, reason: "warms the renown aggregate cache and arms the reaction+reception taps + recompute schedule at postRegister (self-warming — no Api.boot)", dependsOn: [/platform/idea/EventSubscriptions, /platform/idea/registry/WorldClockRegistry] }
+  - { template: /platform/idea/standings/ParticipationStandings, role: producer, reason: "warms the participation aggregate cache and arms the dispatch tap + recompute schedule at postRegister (projection reads renown)", dependsOn: [/platform/idea/standings/RenownStandings] }
+  - { template: /platform/idea/standings/ProducerStandings, role: producer, reason: "warms the producer aggregate cache and arms the engagement tap + recompute schedule at postRegister (shared-signal allowlist asserted after the consumer's)", dependsOn: [/platform/idea/standings/ParticipationStandings] }
+  - { template: /platform/idea/warden/ResidencyWarden, role: producer, reason: "arms the residency sweeps (eviction / reset / spawn) and runs the pin roll — every pinned good stood back up where it was — at postRegister (self-warming — no Api.boot); after the title registries because standing a good up resolves its place", dependsOn: [/platform/idea/registry/WorldClockRegistry, /platform/idea/registry/ChattelRegistry, /platform/idea/registry/ParcelRegistry] }
+  - { template: /platform/idea/warden/SandboxWarden, role: producer, reason: "arms the sandbox orphan sweeper at postRegister (the discard doctrine's first pass)" }
   - { template: /platform/idea/EmploymentEngine, role: producer, reason: "arms the recurring game-time roster tick at postRegister (the immediate boot pass is the sequencer's tickRoster line — P2)", dependsOn: [/platform/idea/CentralBank] }
-  - { template: /platform/idea/AttendantWarden, role: producer, reason: "arms the lease idle-eviction sweep + linkdead release at postRegister (server resolution reads on-shift state)", dependsOn: [/platform/idea/EmploymentEngine] }
-  - { template: /platform/idea/WatchWarden, role: producer, reason: "arms the watch reconcile at postRegister — a guard is paid for PRESENCE, so the engine looks on its own schedule rather than waiting to be told (there is no watch verb)" }
-  - { template: /platform/idea/ResetWarden, role: producer, reason: "arms the nightly world reset if the operator dialed one (off unless armed; enforce refuses without a published resetPolicy)", dependsOn: [/platform/idea/WorldClockRegistry] }
+  - { template: /platform/idea/warden/AttendantWarden, role: producer, reason: "arms the lease idle-eviction sweep + linkdead release at postRegister (server resolution reads on-shift state)", dependsOn: [/platform/idea/EmploymentEngine] }
+  - { template: /platform/idea/warden/WatchWarden, role: producer, reason: "arms the watch reconcile at postRegister — a guard is paid for PRESENCE, so the engine looks on its own schedule rather than waiting to be told (there is no watch verb)" }
+  - { template: /platform/idea/warden/ResetWarden, role: producer, reason: "arms the nightly world reset if the operator dialed one (off unless armed; enforce refuses without a published resetPolicy)", dependsOn: [/platform/idea/registry/WorldClockRegistry] }
   - { template: /platform/idea/PresenceRelay, role: producer, reason: "installs the notify-gated presence relay + the roster delta tap at postRegister (self-warming — no Api.boot)", dependsOn: [/platform/idea/EventSubscriptions] }
-  - { template: /platform/idea/PartyRoster, role: producer, reason: "registers the party: grouping provider and re-materializes durable parties at postRegister", dependsOn: [/platform/idea/GroupRegistry] }
-  - { template: /platform/idea/SchedulerRegistry, role: sync-read, reason: the engagement index and its timers, dependsOn: [/platform/idea/WorldClockRegistry, /platform/idea/EventSubscriptions] }
-  - { template: /platform/idea/MqlSubscriptionRegistry, role: sync-read, reason: the live-MQL dependency index and dirty queue, dependsOn: [/platform/idea/EventSubscriptions] }
-  - { template: /platform/idea/CardRegistry, role: sync-read, reason: "the per-Interactive card set; a live card owns an MQL subscription; postRegister installs the ONE relevance-window sweep (self-warming — no Api.boot)", dependsOn: [/platform/idea/MqlSubscriptionRegistry] }
-  - { template: /platform/idea/ForumSubscriptionRegistry, role: sync-read, reason: the forum document-change observer listening on the event bus, dependsOn: [/platform/idea/EventSubscriptions] }
-  - { template: /platform/idea/ReactionRegistry, role: sync-read, reason: the act-scoped emote tallies; the flush rides ScheduleApi, dependsOn: [/platform/idea/WorldClockRegistry] }
+  - { template: /platform/idea/PartyRoster, role: producer, reason: "registers the party: grouping provider and re-materializes durable parties at postRegister", dependsOn: [/platform/idea/registry/GroupRegistry] }
+  - { template: /platform/idea/registry/SchedulerRegistry, role: sync-read, reason: the engagement index and its timers, dependsOn: [/platform/idea/registry/WorldClockRegistry, /platform/idea/EventSubscriptions] }
+  - { template: /platform/idea/registry/MqlSubscriptionRegistry, role: sync-read, reason: the live-MQL dependency index and dirty queue, dependsOn: [/platform/idea/EventSubscriptions] }
+  - { template: /platform/idea/registry/CardRegistry, role: sync-read, reason: "the per-Interactive card set; a live card owns an MQL subscription; postRegister installs the ONE relevance-window sweep (self-warming — no Api.boot)", dependsOn: [/platform/idea/registry/MqlSubscriptionRegistry] }
+  - { template: /platform/idea/registry/ForumSubscriptionRegistry, role: sync-read, reason: the forum document-change observer listening on the event bus, dependsOn: [/platform/idea/EventSubscriptions] }
+  - { template: /platform/idea/registry/ReactionRegistry, role: sync-read, reason: the act-scoped emote tallies; the flush rides ScheduleApi, dependsOn: [/platform/idea/registry/WorldClockRegistry] }

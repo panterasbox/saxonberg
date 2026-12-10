@@ -34,7 +34,7 @@ data:
   solidsKgPerL: 0.035
   solubility: [[273, 0.316], [293, 0.317], [373, 0.329]]
   crystallizesTo:
-    product: /stuff/idea/material/food/salt
+    product: /stuff/idea/material/mineral/salt
     residue: /stuff/idea/material/bulk/bittern
     # ⭐ A narrow metastable zone (matter-model-overlaps D14): a brine a tenth
     # past saturation starts on its own. A pan in the sun and a boiling pan

@@ -6,6 +6,7 @@
 // the face is `@TestOnly`, so outside a test world none of this is
 // reachable at all. See docs/testing.md § The soak lane.
 
+import type { ArchiveAct } from '../../../api/archive';
 import { SLEEP_RESERVE_KEY } from '../../../lib/reserve/Reserved';
 import type { HeatBudgetReport } from '../../../lib/thermal/ThermalRegulation';
 import { Mixins } from '../../../lib/mixin';
@@ -13,6 +14,8 @@ import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { WorldClockApi } from '../../../api/worldclock';
+import DispositionEntry from '../../../lib/trait/DispositionEntry';
+import { DISPOSITION_AXES } from '../../../lib/trait/Disposition';
 import { PersistApi } from '../../../api/persist';
 import { DocumentApi } from '../../../api/document';
 import { CraftingApi } from '../../../api/crafting';
@@ -75,7 +78,7 @@ export interface PurgeReport {
   things: number;
   /** Committee and group member rows removed. */
   seats: number;
-  /** Offices vacated back to the founder default. */
+  /** Offices a purged character held, vacated. */
   offices: number;
   /** Business seats vacated. */
   appointments: number;
@@ -96,7 +99,7 @@ const WIRE_HANDLE = /^wire-/;
 /** The synthetic domain the test-auth seam issues. */
 const TEST_EMAIL = /@e2e\.local$/i;
 /**
- * Named survivors — `founder` above all (its seats are the suite's authority).
+ * Named survivors — `founder` above all (the deploy credential's account: it holds the Prime Minister's seat).
  * The same list `scripts/purge-test-characters.ts` keeps for the browser tests.
  */
 const NEVER_PURGE = new Set(['founder', 'dev', 'default', 'altplayer', 'walker', 'smith', 'smith2', 'diag', 'speaker']);
@@ -265,6 +268,8 @@ export interface AfflictReport {
  */
 export interface BodyReport {
   readonly body: string;
+  /** The body's runtime id — a drive's handle for `#<id>` and an eval (mind W6). */
+  readonly id: string;
   readonly species: string | null;
   readonly stage: string | null;
   readonly sex: string | null;
@@ -282,10 +287,40 @@ export interface BodyReport {
   readonly rest: { quality: number; reasons: readonly string[]; on: string | null } | null;
   /** The `sleep` reserve, % (sleep D7) — null on a body that carries none. */
   readonly sleepPct: number | null;
+  /**
+   * ⭐ The mind (mind W1): its level and word, and what its readers read —
+   * the fight's edge (the `composure` input to sharpness), mana's recovery
+   * factor and how much longer a long act takes. Null on a body with no mind.
+   */
+  readonly mind?: { pct: number; band: string; edge: number; mana: number; stretch: number; fainted: boolean } | null;
   /** ⭐ The heat budget as it stands (cast-in-winter W1): air, clo, watts made and lost, regime. */
   readonly budget?: HeatBudgetReport | null;
   /** Present iff `perceiving` was named: does this body perceive it? */
   readonly perceives?: boolean;
+}
+
+/** What `testharness mind` staged or read (mind W1). */
+export interface MindReport {
+  readonly body: string;
+  /** The level, % — null on a body with no mind. */
+  readonly pct: number | null;
+  readonly band: string;
+}
+
+/** What `testharness pool` set (mind W1). */
+export interface ReserveReport {
+  readonly body: string;
+  readonly key: string;
+  readonly pct: number;
+}
+
+/** What `testharness trait` seeded (mind W6). */
+export interface TraitReport {
+  readonly body: string;
+  readonly axis: string;
+  readonly valence: number;
+  /** The lean's band now (`unformed` · `defined` · `entrenched`). */
+  readonly band: string;
 }
 
 /** What a `testharness body-wound` / `body-sever` landed. */
@@ -460,6 +495,16 @@ export class TestHarnessLogic extends ApiLogic {
     };
   }
 
+  /** See {@link TestHarnessApi.stageArchiveNight}: one copy, dated `daysAhead` days from now. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async stageArchiveNight(daysAhead: number): Promise<ArchiveAct | null> {
+    if (!(Number.isInteger(daysAhead) && daysAhead >= 0 && daysAhead <= 400)) {
+      throw new Error(`testharness archive-night: days ahead is a whole number from 0 to 400 (got ${daysAhead})`);
+    }
+    const { ArchiveApi } = await import('../../../api/archive');
+    return ArchiveApi.copy({ at: Date.now() + daysAhead * DAY_MS });
+  }
+
   /**
    * See {@link TestHarnessApi.stageStandingHistory}. For each of `count`
    * past players (`/platform/agent/Avatar/dbp-past-<i>`, nobody's body),
@@ -600,6 +645,7 @@ export class TestHarnessLogic extends ApiLogic {
       .map((t) => ({ type: t.type, site: t.site, severity: t.severity, mechanism: t.mechanism ?? null }));
     const report: BodyReport = {
       body: body.getPresentation(),
+      id: body.stuffId,
       species: organism?.getSpecies()?.getTemplatePath() ?? null,
       stage: organism?.getLifeStage() ?? null,
       sex: organism?.getSex() ?? null,
@@ -627,6 +673,19 @@ export class TestHarnessLogic extends ApiLogic {
           })()
         : null,
       budget: MixinApi.isThermalRegulation(body) ? body.heatBudget() : null,
+      mind: MixinApi.isEquanimity(body) && body.hasMind()
+        ? (() => {
+            const band = body.equanimityBand();
+            return {
+              pct: Math.round((body.equanimityLevelPct() ?? 0) * 10) / 10,
+              band,
+              edge: body.equanimityFactor('sharpness'),
+              mana: body.equanimityFactor('mana'),
+              stretch: body.longActStretch(),
+              fainted: body.isFainted(),
+            };
+          })()
+        : null,
     };
     if (other === null) return report;
     return { ...report, perceives: PerceptionApi.perceives(body, other) };
@@ -652,6 +711,71 @@ export class TestHarnessLogic extends ApiLogic {
     const after = body.sleepLevelPct() ?? pct;
     if (MixinApi.isBehaved(body)) body.requestBeat();
     return { body: body.getPresentation(), sleepPct: Math.round(after * 10) / 10, asleep: body.isSleeping() };
+  }
+
+  /** See {@link TestHarnessApi.setMind}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async setMind(handle: string, level: string | null): Promise<MindReport> {
+    const body = await this.bodyByHandle(handle, 'mind');
+    if (!MixinApi.isEquanimity(body)) throw new Error(`testharness mind: '${body.getPresentation()}' is not a mind`);
+    if (MixinApi.isOrganism(body)) await body.ensureSpecies();
+    if (!body.hasMind()) return { body: body.getPresentation(), pct: null, band: 'steady' };
+    if (level !== null && level !== '') {
+      // A word stages its middle; a number is the level itself.
+      const WORD_PCT: Record<string, number> = { steady: 100, unsettled: 62, frayed: 37, ragged: 12 };
+      const pct = level in WORD_PCT ? WORD_PCT[level]! : Number(level);
+      if (!(Number.isFinite(pct) && pct >= 0 && pct <= 100)) {
+        throw new Error(`testharness mind: a level is steady, unsettled, frayed, ragged or 0–100 (got '${level}')`);
+      }
+      body.setEquanimityPct(pct);
+    }
+    return {
+      body: body.getPresentation(),
+      pct: Math.round((body.equanimityLevelPct() ?? 0) * 10) / 10,
+      band: body.equanimityBand(),
+    };
+  }
+
+  /** See {@link TestHarnessApi.seedTrait}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async seedTrait(handle: string, axis: string, valence: number): Promise<TraitReport> {
+    const body = await this.bodyByHandle(handle, 'trait');
+    if (!MixinApi.isDispositioned(body)) throw new Error(`testharness trait: '${body.getPresentation()}' has no traits`);
+    if (!DISPOSITION_AXES.some((a) => a.key === axis)) {
+      throw new Error(`testharness trait: '${axis}' is not an axis — ${DISPOSITION_AXES.map((a) => a.key).join(', ')}`);
+    }
+    if (!(Number.isFinite(valence) && valence !== 0 && Math.abs(valence) <= 100)) {
+      throw new Error(`testharness trait: a valence is a signed number up to 100 (got ${valence})`);
+    }
+    const owner = body.getIdentityPath();
+    if (!owner) throw new Error(`testharness trait: '${body.getPresentation()}' has no durable identity`);
+    const entry = new DispositionEntry();
+    entry.owner = owner;
+    entry.kind = 'claim';
+    entry.when = WorldClockApi.getNow().rawValue();
+    entry.disposition = axis;
+    entry.valence = valence;
+    entry.archetype = 'test-harness';
+    await entry.save();
+    const est = await body.traitPosition(axis);
+    return { body: body.getPresentation(), axis, valence, band: est.band };
+  }
+
+  /** See {@link TestHarnessApi.setReserve}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async setReserve(handle: string, key: string, pct: number): Promise<ReserveReport> {
+    const body = await this.bodyByHandle(handle, 'reserve');
+    if (!MixinApi.isReserved(body)) throw new Error(`testharness pool: '${body.getPresentation()}' carries no reserves`);
+    if (!(Number.isFinite(pct) && pct >= 0 && pct <= 100)) {
+      throw new Error(`testharness pool: a level is a percent from 0 to 100 (got ${pct})`);
+    }
+    const r = body.getReserve(key);
+    if (!r) throw new Error(`testharness pool: '${body.getPresentation()}' carries no '${key}' reserve`);
+    const cap = r.capacity.rawValue();
+    const target = (cap * pct) / 100;
+    body.adjustReserve(key, Quantity.of(target - r.current.rawValue(), r.current.unit));
+    if (MixinApi.isExerting(body)) body.noteBodyState();
+    return { body: body.getPresentation(), key, pct };
   }
 
   /** See {@link TestHarnessApi.woundBody}. */
@@ -796,6 +920,11 @@ export class TestHarnessLogic extends ApiLogic {
     doc.path = path;
     doc.kind = kind;
     doc.data = data;
+    // The catalogue card is derived, never validated: a declared kind's keys
+    // are written so a key read (`findByKey`) finds the forced row — the
+    // goal's last-month twin (broadcast D8) is a range over one of them.
+    const declared = DocumentApi.kinds().byName(kind);
+    doc.keys = declared ? declared.cardOf(path, data) : {};
     await doc.save();
     DocumentApi.catalogueFor(kind)?.forget([path]);
     // ⚠ Recipes are read through a warmed dictionary with no per-path
@@ -1124,9 +1253,10 @@ export class TestHarnessLogic extends ApiLogic {
     const keys = new Set(all.map((i) => i.key));
     const pids = new Set(all.map((i) => i.pid));
 
-    // Offices: back to the founder default.
+    // Offices: the seats a run's characters held go vacant (a seat held by
+    // rule has no row, so the write leaves it alone).
     for (const row of roster) {
-      if (!row.isFounderDefault && row.holderPlayerId && pids.has(row.holderPlayerId) && (await CompactApi.vacateOfficeForTest(row.key))) {
+      if (row.holderPlayerId && pids.has(row.holderPlayerId) && (await CompactApi.vacateOfficeForTest(row.key))) {
         report.offices++;
       }
     }
@@ -1192,8 +1322,9 @@ export class TestHarnessLogic extends ApiLogic {
   /**
    * A KEPT test account (`founder`, `dev`, … — never purged) that a drive
    * moved to another Compact character goes back to its first
-   * (front-page-sources W7): the founder default seats that character, so a
-   * later drive playing `founder` would otherwise find itself unseated. A
+   * (front-page-sources W7): the Prime Minister's seat, held by rule, follows
+   * that account's Compact character, so a later drive playing `founder`
+   * would otherwise find itself unseated. A
    * connected account is left alone. The row is written; a resident body's
    * own account pointer is not (the seats read the row).
    */

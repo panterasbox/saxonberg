@@ -65,7 +65,7 @@ import { MqlApi, type MqlOneResult } from '../../../api/mql';
 import { CommandApi, type CommandContext } from '../../../api/command';
 import { CommandDefinition } from '../../../lib/command/CommandDefinition';
 import Place from '../../../lib/stuff/Place';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { EventApi } from '../../../api/event';
 import {
   PersistenceManager,
@@ -342,7 +342,7 @@ beforeEach(async () => {
   // Movement fires events → bootstrap the registry.
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

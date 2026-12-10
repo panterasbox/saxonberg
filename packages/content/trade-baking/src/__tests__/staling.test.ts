@@ -26,7 +26,7 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
-import '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import {
   makeStuff,
   makeStuffAtPath,
@@ -61,8 +61,8 @@ function band(l: Loaf): Band {
 const staleness = (l: Loaf): number => l.getKineticExtent('staling');
 
 const BREAD = '/stuff/idea/material/food/bread';
-const FLOUR = '/stuff/idea/material/food/wheat-flour';
-const BRAN = '/stuff/idea/material/food/bran';
+const FLOUR = '/stuff/idea/material/food/cereal/wheat-flour';
+const BRAN = '/stuff/idea/material/food/cereal/bran';
 
 const SCALE = 12;
 /**

@@ -6,5 +6,5 @@ extends: /stuff/idea/species/kind/plant
 data:
   binomial: Somnaria pallida
   commonNames: ["greywort"]
-  sexDeterminationSystem: hermaphroditic
+  sexDeterminationSystem: hermaphroditic-simultaneous
   lifespanMax: 3

@@ -28,7 +28,7 @@ import YAML from 'yaml';
 
 const PACK = fileURLToPath(new URL('../../', import.meta.url));
 const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const REJECTION = `${CONTENT}rejection/content/world/terminus/rejection/`;
+const REJECTION = `${CONTENT}rejection/content/world/terminus/hills/rejection/`;
 const QUARRYING = `${CONTENT}trade-quarrying/content/trade/quarrying/`;
 const BASE = `${CONTENT}base-library/content/`;
 
@@ -62,7 +62,7 @@ describe('⭐⭐⭐ the brine meets the pan by TAG', () => {
     // down and the salt is the water's own crystallizing.
     expect(profile.productMaterial).toBe('/stuff/idea/material/bulk/salt-water');
     const into = water.crystallizesTo as { product: string; residue: string };
-    expect(into.product).toBe('/stuff/idea/material/food/salt');
+    expect(into.product).toBe('/stuff/idea/material/mineral/salt');
   });
 
   it('⭐ the saltern stands at the FLAT, where the brine comes out', () => {
@@ -181,16 +181,16 @@ describe('the labour pool is content, and the hands have no brain', () => {
     // the trade depend on relocating somebody who cannot walk.
     const flat = data(`${REJECTION}place/salt-flat.yaml`);
     const cast = (flat.cast ?? []) as string[];
-    expect(cast).toContain('/world/terminus/rejection/agent/roustabout-a');
-    expect(cast).toContain('/world/terminus/rejection/agent/roustabout-b');
+    expect(cast).toContain('/world/terminus/hills/rejection/agent/roustabout-a');
+    expect(cast).toContain('/world/terminus/hills/rejection/agent/roustabout-b');
     // ⚠ `cast:`, never `props:` — they are people.
     expect((flat.props ?? []) as string[]).not.toContain(
-      '/world/terminus/rejection/agent/roustabout-a',
+      '/world/terminus/hills/rejection/agent/roustabout-a',
     );
     // ...and the Dry is a changing shack again.
     const dry = data(`${REJECTION}place/the-dry.yaml`);
     expect((dry.cast ?? []) as string[]).not.toContain(
-      '/world/terminus/rejection/agent/roustabout-a',
+      '/world/terminus/hills/rejection/agent/roustabout-a',
     );
   });
 

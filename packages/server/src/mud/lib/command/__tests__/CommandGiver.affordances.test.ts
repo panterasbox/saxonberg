@@ -186,7 +186,7 @@ describe("the verbs the reachability sweep conferred", () => {
     // Only `Bonded` afforded `name`, so beside the very sword its reforger
     // could name, `name sword …` was "I don't understand" — the finalize
     // drive found it; the controller test had skipped the binder.
-    CommandApi.getCommand("platform/cmd/social/name.yaml");
+    CommandApi.getCommand("platform/cmd/social/people/name.yaml");
     const room = makeStuff(() => new Room());
     const walker = makeStuff(() => new Walker());
     ContainmentApi.move(walker, room);

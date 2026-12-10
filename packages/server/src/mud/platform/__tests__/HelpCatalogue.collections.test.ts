@@ -15,7 +15,7 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import HelpCatalogue, { type AuthorSurface } from '../idea/HelpCatalogue';
+import HelpCatalogue, { type AuthorSurface } from '../idea/catalogue/HelpCatalogue';
 import { StuffApi } from '../../api/stuff';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import { SchemaDoc } from '../../lib/persistence/SchemaDoc';

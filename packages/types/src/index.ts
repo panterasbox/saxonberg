@@ -2714,6 +2714,8 @@ export interface SelfFigureRecord {
     sleepiness?: string;
     /** ⭐ The body is asleep (sleep D8) — shown first on the row. */
     asleep?: boolean;
+    /** ⭐ How steady the mind is (mind D16): unsettled · frayed · ragged — absent at steady. */
+    mind?: string;
   };
   /**
    * ⭐ Whether you can reach past the room, as a WORD (aether-devices
@@ -2997,18 +2999,18 @@ export type ForumSubscriptionErrorReason = 'parse' | 'resolve' | 'closed';
  * the server keeps (navigation-server D1). These are the engine's own.
  */
 export const SUBSCRIPTION_SOURCES = {
-  mql: '/platform/idea/MqlSubscriptionRegistry',
-  forum: '/platform/idea/ForumSubscriptionRegistry',
+  mql: '/platform/idea/registry/MqlSubscriptionRegistry',
+  forum: '/platform/idea/registry/ForumSubscriptionRegistry',
   /** Your client state — a keyed store, a change per key replaced. */
-  clientState: '/platform/idea/ClientStateSource',
+  clientState: '/platform/idea/source/ClientStateSource',
   /** The press ticker's live window — a change per release. */
-  pressFeed: '/platform/idea/PressFeedSource',
+  pressFeed: '/platform/idea/source/PressFeedSource',
   /** ⭐ Your map, as a copy the client holds — a change per claim. */
-  mapCopy: '/platform/idea/MapCopySource',
+  mapCopy: '/platform/idea/source/MapCopySource',
   /** ⭐ What you perceive from here, now — a change per section. */
-  whereabouts: '/platform/idea/WhereaboutsSource',
+  whereabouts: '/platform/idea/source/WhereaboutsSource',
   /** ⭐ What you can type here — the `which` answer, one change (key `answer`). */
-  which: '/platform/idea/WhichSource',
+  which: '/platform/idea/source/WhichSource',
 } as const;
 
 /**
@@ -3119,42 +3121,42 @@ export interface SubscriptionErrorEnvelope {
  * on the source they asked for.
  */
 export interface SubscriptionSources {
-  '/platform/idea/MqlSubscriptionRegistry': {
+  '/platform/idea/registry/MqlSubscriptionRegistry': {
     params: MqlSubscriptionParams;
     snapshot: MqlRecord[];
     fields: Partial<MqlRecord>;
   };
-  '/platform/idea/ForumSubscriptionRegistry': {
+  '/platform/idea/registry/ForumSubscriptionRegistry': {
     params: ForumSubscriptionParams;
     snapshot: ForumSubscriptionSnapshot;
     fields: ForumEntryRecord | ForumSubjectRecord;
   };
   /** Change key: the client-state key; `replace` carries the value. */
-  '/platform/idea/ClientStateSource': {
+  '/platform/idea/source/ClientStateSource': {
     params: undefined;
     snapshot: Record<string, unknown>;
     fields: unknown;
   };
   /** Change key: the releaseId; `replace` carries the row, `remove` none. */
-  '/platform/idea/PressFeedSource': {
+  '/platform/idea/source/PressFeedSource': {
     params: undefined;
     snapshot: ReleaseRow[];
     fields: ReleaseRow;
   };
   /** Change key: `<locality>|<claim key>`, always `replace`. */
-  '/platform/idea/MapCopySource': {
+  '/platform/idea/source/MapCopySource': {
     params: { locality?: string } | undefined;
     snapshot: MapCopySnapshot;
     fields: { locality: string; claim: WireClaim };
   };
   /** Change key: the section's name, always `replace`. */
-  '/platform/idea/WhereaboutsSource': {
+  '/platform/idea/source/WhereaboutsSource': {
     params: undefined;
     snapshot: WhereaboutsSnapshot;
     fields: NavSections[NavSectionName];
   };
   /** Change key: `answer`, always `replace` — the whole answer re-read. */
-  '/platform/idea/WhichSource': {
+  '/platform/idea/source/WhichSource': {
     params: WhichSubscriptionParams;
     snapshot: WhichAnswer;
     fields: WhichAnswer;
@@ -3471,7 +3473,42 @@ export interface StreamShowCore {
   current: number;
   client: StreamClientFacts | null;
   rotation: StreamRotation;
+  /**
+   * ⭐ This broadcast's community tally (broadcast — the community
+   * panel): new players, follows and subs counted since the broadcast's
+   * log opened. Absent on a body that keeps no broadcast record.
+   */
+  tally?: StreamTally;
 }
+
+/** This broadcast's counts, read off its log (the community panel). */
+export interface StreamTally {
+  /** New characters whose first-ever arrival came from the stream. */
+  players: number;
+  follows: number;
+  /** Subs, resubs, gift subs and memberships, each gift one. */
+  subs: number;
+}
+
+/**
+ * The closed vocabulary of goal metrics a `when: goal` panel may name
+ * (broadcast D8). The first: new characters from the stream this month.
+ */
+export type StreamMetricKey = "stream-arrivals-month";
+
+export const STREAM_METRICS: readonly StreamMetricKey[] = ["stream-arrivals-month"];
+
+/** One goal metric's reading: the value and the period it counts (`YYYY-MM`). */
+export interface StreamMetric {
+  value: number;
+  period: string;
+}
+
+/**
+ * The goal metrics a feed read for one overlay (D8). A metric not yet read
+ * is absent, and its panel does not show.
+ */
+export type StreamMetrics = Partial<Record<StreamMetricKey, StreamMetric>>;
 
 /**
  * A lower-third panel row (a `lower-third-panel` pack document). `when` is
@@ -3485,6 +3522,10 @@ export interface StreamPanelRow {
   when: StreamPanelWhen;
   title?: string;
   body?: string;
+  /** A goal panel's metric (`when: goal`) — stored only where it means something. */
+  metric?: StreamMetricKey;
+  /** A goal panel's target, in the metric's units. */
+  target?: number;
 }
 
 export type StreamPanelWhen =
@@ -3495,7 +3536,8 @@ export type StreamPanelWhen =
   | "wiki"
   | "client"
   | "court"
-  | "poll";
+  | "poll"
+  | "goal";
 
 export const STREAM_PANEL_WHENS: readonly StreamPanelWhen[] = [
   "always",
@@ -3506,6 +3548,7 @@ export const STREAM_PANEL_WHENS: readonly StreamPanelWhen[] = [
   "client",
   "court",
   "poll",
+  "goal",
 ];
 
 /**
@@ -3724,6 +3767,8 @@ export interface StreamShow extends StreamShowCore {
   court: StreamCourtDay | null;
   /** The open polls THIS overlay shows (G5) — empty when none. */
   polls: StreamPoll[];
+  /** The goal metrics read for this overlay (broadcast D8); absent until read. */
+  metrics?: StreamMetrics;
 }
 
 /**
@@ -3737,33 +3782,161 @@ export interface StreamStateEnvelope {
 }
 
 /**
- * Server→broadcast push of a world event worth a ticker line, by `kind`.
- * To every streamer's feed.
+ * Server→broadcast push of a stream event, by `kind`: a crawl pass (to the
+ * one socket that asked) or an alert (to the streamer it plays for).
  */
-export type StreamEventEnvelope = StreamNewPlayerEnvelope | StreamVerdictEnvelope;
+export type StreamEventEnvelope =
+  | StreamCrawlEnvelope
+  | StreamAlertEnvelope;
 
 /**
- * A new player's first arrival (`fromStream` when their connection came in
- * by the Saxonberg card's tagged link).
+ * Where a crawl line came from (broadcast D6), in the order a pass carries
+ * them: the streamer's own and preset lines lead, the door closes.
  */
-export interface StreamNewPlayerEnvelope {
-  type: "stream-event";
-  frameId: number;
-  kind: "new-player";
-  name: string;
-  fromStream: boolean;
+export type StreamCrawlSource =
+  | "own"
+  | "preset"
+  | "arrivals"
+  | "people"
+  | "follows"
+  | "work"
+  | "court"
+  | "polls"
+  | "verdict"
+  | "office"
+  | "door";
+
+export const STREAM_CRAWL_SOURCES: readonly StreamCrawlSource[] = [
+  "own",
+  "preset",
+  "arrivals",
+  "people",
+  "follows",
+  "work",
+  "court",
+  "polls",
+  "verdict",
+  "office",
+  "door",
+];
+
+/** One line of the crawl, worded by the server. */
+export interface StreamCrawlLine {
+  source: StreamCrawlSource;
+  text: string;
 }
 
 /**
- * ⭐ A verdict of the realm's court (the court build, D11): the ticker's
- * line, worded by the server from a reason row —
- * `COURT · case 7 · Bea · mute in help varied to 7 days`. Plain words.
+ * ⭐ One pass of the crawl (broadcast D6), chosen and aged by the server
+ * and sent to the ONE socket that asked (`crawl-next`).
  */
-export interface StreamVerdictEnvelope {
+export interface StreamCrawlEnvelope {
   type: "stream-event";
   frameId: number;
-  kind: "verdict";
-  line: string;
+  kind: "crawl";
+  lines: StreamCrawlLine[];
+}
+
+/** The kinds of alert (broadcast — the names). A resub is `sub` with `months`. */
+export type StreamAlertKind =
+  | "sub"
+  | "gift"
+  | "bits"
+  | "raid"
+  | "member"
+  | "superchat"
+  | "arrival"
+  | "verdict"
+  | "tip";
+
+export const STREAM_ALERT_KINDS: readonly StreamAlertKind[] = [
+  "sub",
+  "gift",
+  "bits",
+  "raid",
+  "member",
+  "superchat",
+  "arrival",
+  "verdict",
+  "tip",
+];
+
+/** Whose mark an alert carries, by the act's job (go-live § 3.10). */
+export type StreamAlertBrand = "saxonberg" | "panteras-box" | "bobalu";
+
+export const STREAM_ALERT_BRANDS: readonly StreamAlertBrand[] = [
+  "saxonberg",
+  "panteras-box",
+  "bobalu",
+];
+
+/**
+ * How an alert takes the lower third: the seal stamps in, the hex opens,
+ * either on a coin (money), or the nameplate slides out (a raid).
+ */
+export type StreamAlertAnimation = "seal" | "hex" | "seal-coin" | "hex-coin" | "nameplate";
+
+export const STREAM_ALERT_ANIMATIONS: readonly StreamAlertAnimation[] = [
+  "seal",
+  "hex",
+  "seal-coin",
+  "hex-coin",
+  "nameplate",
+];
+
+/**
+ * ⭐ One alert, worded by the server from its preset (broadcast D9) and
+ * queued by the overlay: played in order, one at a time, over the rotation.
+ */
+export interface StreamAlert {
+  /** Unique per alert — the overlay's queue key. */
+  id: string;
+  alert: StreamAlertKind;
+  brand: StreamAlertBrand;
+  animation: StreamAlertAnimation;
+  /** Whether the supporter's account is linked (the full alert, not the door). */
+  linked: boolean;
+  /** The words, already rendered — *Rehearsal* where the name goes on a rehearsal. */
+  words: string;
+  /** The sound's media key (`sound/gavel.ogg`). */
+  sound: string;
+  /** A burst's per-gift sound (a gift stamps once per gift, then the flourish). */
+  each?: string;
+  /** Gifts in a burst, or a raid's viewers. */
+  count?: number;
+  /** How long the alert holds the lower third. */
+  seconds: number;
+  rehearsal: boolean;
+}
+
+/** Server→broadcast: one alert, to the streamer it plays for and nobody else. */
+export interface StreamAlertEnvelope extends StreamAlert {
+  type: "stream-event";
+  frameId: number;
+  kind: "alert";
+}
+
+/**
+ * What the overlay knows of OBS (broadcast D3), read over obs-websocket on
+ * the streamer's machine. `recordMs`/`streamMs` are how far into the
+ * recording / the stream OBS was when the report was made; null when not
+ * recording / not streaming.
+ */
+export interface ObsStatus {
+  recording: boolean;
+  recordMs: number | null;
+  streaming: boolean;
+  streamMs: number | null;
+}
+
+/** Overlay→server: Rodney's OBS report (D4) — at open, on change and every 10 s. */
+export interface ObsStatusMessage extends ObsStatus {
+  type: "obs-status";
+}
+
+/** Overlay→server: ask for the crawl's next pass (D4, D6). */
+export interface CrawlNextMessage {
+  type: "crawl-next";
 }
 
 /**
@@ -3866,8 +4039,8 @@ export type EnvelopeTemplate =
   | Omit<WikiExcerptResultEnvelope, 'frameId'>
   | Omit<LocalityFactsResultEnvelope, 'frameId'>
   | Omit<StreamStateEnvelope, 'frameId'>
-  | Omit<StreamNewPlayerEnvelope, 'frameId'>
-  | Omit<StreamVerdictEnvelope, 'frameId'>
+  | Omit<StreamCrawlEnvelope, 'frameId'>
+  | Omit<StreamAlertEnvelope, 'frameId'>
   | Omit<ControlResultEnvelope, 'frameId'>
   | Omit<RelayChatEnvelope, 'frameId'>
   | Omit<CardOpenedEnvelope, 'frameId'>
@@ -6034,7 +6207,7 @@ export interface BlueprintSummary {
   baseClass: string;
   /** The effective mixin set's `_mixinName`s, sorted. */
   mixinNames: string[];
-  /** Concrete kinds only: the backing class path (`/stuff/thing/Campfire`). */
+  /** Concrete kinds only: the backing class path (`/stuff/thing/firebox/Campfire`). */
   classPath?: string;
   /** Hierarchy grouping — a parent blueprintId or category key. */
   parent?: string;
@@ -6445,6 +6618,16 @@ export const TWITCH_SCOPE_WRITE_CHAT = 'user:write:chat';
  */
 export const TWITCH_SCOPE_READ_MODERATED = 'user:read:moderated_channels';
 export const TWITCH_SCOPE_BAN = 'moderator:manage:banned_users';
+
+/**
+ * ⭐ The follower read (broadcast D10, verified against dev.twitch.tv
+ * 2026-12-05): Helix *Get Channel Followers* (`GET /helix/channels/
+ * followers`) names each follower only to the broadcaster or a moderator
+ * holding `moderator:read:followers`; without it the answer is a bare
+ * `total`. A streamer grants it on their own token at Link Twitch, so the
+ * game can tell a new follow without anyone moderating anyone.
+ */
+export const TWITCH_SCOPE_READ_FOLLOWERS = 'moderator:read:followers';
 
 /**
  * Kick OAuth scopes the provider spends: both the login and link flows

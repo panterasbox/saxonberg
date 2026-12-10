@@ -40,7 +40,7 @@ import { ContainableMixin } from '@saxonberg/server/mud/lib/spatial/Containable'
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { setFlatTaps } from '@saxonberg/server/mud/lib/species/__tests__/flat-body';
 
 const DAY = 86_400;
@@ -194,7 +194,7 @@ describe('a tree you tap', () => {
     // assertion passes for the wrong reason (nothing ever fills).
     makeStuffAtPath(
       () => new WorldClockRegistry(),
-      '/platform/idea/WorldClockRegistry',
+      '/platform/idea/registry/WorldClockRegistry',
     );
     makeStuffAtPath(
       () => {
@@ -425,7 +425,7 @@ describe('⭐⭐ a maple on freeze–thaw (the climate build)', () => {
 
   beforeEach(async () => {
     installV1QuantityMarshallers();
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     makeStuffAtPath(() => {
       const sp = new Species();
       setFlatTaps(sp, [

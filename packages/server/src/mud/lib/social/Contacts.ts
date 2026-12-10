@@ -196,7 +196,7 @@ export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
       // Avatar, so this exposes `group` everywhere `contacts` is
       // exposed. NPCs that compose ContactsMixin in their own content
       // gain both verbs uniformly.
-      self: ['platform/cmd/social/contacts.yaml', 'platform/cmd/social/group.yaml'],
+      self: ['platform/cmd/social/people/contacts.yaml', 'platform/cmd/social/gathering/group.yaml'],
       peers: [],
       environment: [],
     };

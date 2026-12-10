@@ -10,5 +10,5 @@ inputSlots:
   measureL: 0.5
 toolCapabilities: ["tap"]
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/pint
+outputTemplate: /trade/hospitality/thing/serving-vessel/pint
 outputAppearance: a pint of beer with a finger of head

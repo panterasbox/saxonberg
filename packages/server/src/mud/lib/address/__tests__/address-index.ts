@@ -7,7 +7,7 @@
  * locality the suite makes registers itself into it as it stands.
  */
 
-import AddressRegistry from '../../../platform/idea/AddressRegistry';
+import AddressRegistry from '../../../platform/idea/registry/AddressRegistry';
 import { AddressApi } from '../../../api/address';
 import { StuffApi } from '../../../api/stuff';
 import { TemplatePaths } from '../../paths';

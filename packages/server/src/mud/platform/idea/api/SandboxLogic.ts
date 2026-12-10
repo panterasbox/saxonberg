@@ -41,7 +41,7 @@ const SandboxApiCallers = SecurityPolicies.FromModule('/api/sandbox#SandboxApi')
  */
 const SandboxBootCallers = SecurityPolicies.AnyOf(
   SandboxApiCallers,
-  SecurityPolicies.FromTemplate('/platform/idea/SandboxWarden'),
+  SecurityPolicies.FromTemplate('/platform/idea/warden/SandboxWarden'),
 );
 
 /**

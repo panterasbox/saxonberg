@@ -13,9 +13,9 @@
 import "@saxonberg/server/test-bootstrap";
 import { withSaveMany } from '@saxonberg/server/mud/lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import GroupRegistry from '@saxonberg/server/mud/platform/idea/GroupRegistry';
-import ParcelRegistry from '@saxonberg/server/mud/platform/idea/ParcelRegistry';
-import AccessRegistry from '@saxonberg/server/mud/platform/idea/AccessRegistry';
+import GroupRegistry from '@saxonberg/server/mud/platform/idea/registry/GroupRegistry';
+import ParcelRegistry from '@saxonberg/server/mud/platform/idea/registry/ParcelRegistry';
+import AccessRegistry from '@saxonberg/server/mud/platform/idea/registry/AccessRegistry';
 import Avatar from '@saxonberg/server/mud/platform/agent/PrimaryAvatar';
 import Katie from '../Katie';
 import ProvisionController from '../../idea/cmd/ProvisionController';
@@ -132,11 +132,11 @@ async function bootWithAccess(): Promise<void> {
     () => undefined,
     async () => undefined,
   );
-  const groups = makeStuffAtPath(() => new GroupRegistry(), '/platform/idea/GroupRegistry');
+  const groups = makeStuffAtPath(() => new GroupRegistry(), '/platform/idea/registry/GroupRegistry');
   await groups.onCreate();
-  const parcels = makeStuffAtPath(() => new ParcelRegistry(), '/platform/idea/ParcelRegistry');
+  const parcels = makeStuffAtPath(() => new ParcelRegistry(), '/platform/idea/registry/ParcelRegistry');
   await parcels.onCreate();
-  const access = makeStuffAtPath(() => new AccessRegistry(), '/platform/idea/AccessRegistry');
+  const access = makeStuffAtPath(() => new AccessRegistry(), '/platform/idea/registry/AccessRegistry');
   await access.onCreate();
 }
 

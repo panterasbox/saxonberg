@@ -24,7 +24,7 @@
  * SCREEN.
  */
 
-import { HouseControllerBase } from '@saxonberg/server/mud/platform/idea/cmd/banking/HouseControllerBase';
+import { HouseControllerBase } from '@saxonberg/server/mud/platform/idea/cmd/banking/house/HouseControllerBase';
 import type { CommandContext, CommandModel } from '@saxonberg/server/mud/api/command';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';

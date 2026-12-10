@@ -28,7 +28,7 @@ const LOC = '/world/gallery/room';
 describe('CreditRouting.isReleased', () => {
   it('treats only the personal homedir as unreleased; domain + obj are released', () => {
     expect(CreditRouting.isReleased('/world/gallery')).toBe(true);
-    expect(CreditRouting.isReleased('/platform/idea/SoulCatalogue')).toBe(true); // obj is released core content
+    expect(CreditRouting.isReleased('/platform/idea/catalogue/SoulCatalogue')).toBe(true); // obj is released core content
     expect(CreditRouting.isReleased('/home/alice/studio')).toBe(false);
   });
 });

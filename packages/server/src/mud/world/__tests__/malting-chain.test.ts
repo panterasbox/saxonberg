@@ -48,7 +48,7 @@ import {
   stampTemplatePathForTest,
 } from '../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import WorldClockRegistry from '../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../platform/idea/registry/WorldClockRegistry';
 import { forgetProfiles, rememberProfile } from '../../lib/maturation/__tests__/profiles';
 
 const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
@@ -80,11 +80,11 @@ function recipeOf(pack: string, id: string): Recipe {
 /** Every tag on every material row this chain touches. */
 function tagsAcrossChain(): Set<string> {
   const rows: [string, string][] = [
-    [FARMING, 'content/stuff/idea/material/food/barley-grain.yaml'],
+    [FARMING, 'content/stuff/idea/material/food/cereal/barley-grain.yaml'],
     [MALTING, 'content/trade/malting/idea/material/steeped-barley.yaml'],
     [MALTING, 'content/trade/malting/idea/material/green-malt.yaml'],
     [BASE, 'content/stuff/idea/material/food/malt.yaml'],
-    [join(PACKS, 'trade-milling'), 'content/stuff/idea/material/food/grist.yaml'],
+    [join(PACKS, 'trade-milling'), 'content/stuff/idea/material/food/cereal/grist.yaml'],
   ];
   const out = new Set<string>();
   for (const [pack, rel] of rows) {
@@ -142,7 +142,7 @@ describe('⭐⭐ the chain JOINS — every slot matches a tag something carries'
     // and this row carried only the purpose tag `brewing`.
     const barley = row(
       FARMING,
-      'content/stuff/idea/material/food/barley-grain.yaml',
+      'content/stuff/idea/material/food/cereal/barley-grain.yaml',
     );
     expect(barley.tags as string[]).toContain('barley');
   });
@@ -389,7 +389,7 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
       expect(DissolvedAromatics.isAromaPath(tag.type), tag.type).toBe(true);
       expect(tag.amount).toBeGreaterThan(0);
     }
-    expect(imparts.find((t) => t.type === '/base-library/aromas/smoke')).toBeDefined();
+    expect(imparts.find((t) => t.type === '/base-library/aromas/works/smoke')).toBeDefined();
 
     // ⚠ And the turf THING resolves to that material, or there is
     // nothing in the world to stoke the kiln WITH.
@@ -407,7 +407,7 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
     for (const rel of [
       'content/stuff/idea/material/wood/oak.yaml',
       'content/stuff/idea/material/wood/pine.yaml',
-      'content/stuff/idea/material/mineral/coal.yaml',
+      'content/stuff/idea/material/organic/coal.yaml',
     ]) {
       expect(row(BASE, rel).combustionImparts, rel).toBeUndefined();
     }
@@ -479,7 +479,7 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
 
     const outfit = row(
       join(PACKS, 'terminus'),
-      'content/world/terminus/goods-yards/crowsfoot/idea/outfit.yaml',
+      'content/world/terminus/city/goods-yards/crowsfoot/idea/outfit.yaml',
     );
     const seats = outfit.positions as { key: string; fulfills?: string[] }[];
     const hand = seats.find((s) => s.key === 'hand');
@@ -490,7 +490,7 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
     // the trade at `competent` refuses with the seat reading as staffed.
     const hands = row(
       join(PACKS, 'terminus'),
-      'content/world/terminus/goods-yards/crowsfoot/agent/hand.yaml',
+      'content/world/terminus/city/goods-yards/crowsfoot/agent/hand.yaml',
     );
     const claims = hands.competence as {
       discipline: string;

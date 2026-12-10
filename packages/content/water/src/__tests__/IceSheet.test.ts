@@ -115,7 +115,7 @@ beforeEach(() => {
   WeatherApi._forceTypeForTesting('clear');
   cat = makeStuffAtPath(() => new WatercourseCatalogue(), WATERCOURSE_CATALOGUE_PATH) as WatercourseCatalogue;
   vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
-    if (path === '/stuff/thing/ice-block') {
+    if (path === '/stuff/thing/casting/ice-block') {
       const b = makeStuff(() => {
         const g = new Good() as Good & { iceQuality?: string; setIceQuality?(q: string): void };
         g.setIceQuality = (q: string) => {

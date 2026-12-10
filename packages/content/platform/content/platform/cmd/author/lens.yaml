@@ -7,7 +7,7 @@
 # lens off, you play plainly. A player's body is never under the lens.
 verbs: [lens]
 category: author
-controller: /platform/idea/cmd/author/LensController
+controller: /platform/idea/cmd/author/lens/LensController
 description: "Turn the builder lens on or off inside the extents you hold"
 help: |
   The builder lens lets you see your own content as its builder: inside
@@ -29,8 +29,8 @@ examples:
     note: Play it as a player would
 subcommands:
   "on":
-    controller: /platform/idea/cmd/author/LensOnController
+    controller: /platform/idea/cmd/author/lens/LensOnController
     description: "Turn the lens on over the extents you hold"
   "off":
-    controller: /platform/idea/cmd/author/LensOffController
+    controller: /platform/idea/cmd/author/lens/LensOffController
     description: "Play plainly again"

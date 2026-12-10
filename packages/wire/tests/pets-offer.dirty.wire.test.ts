@@ -49,10 +49,10 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const LANE = '/world/terminus/hinkley-hills/place/lane';
-const BANK = '/world/terminus/counting-houses/banking-hall';
-const STORE = '/world/terminus/general-store/shop-floor';
-const PARCEL = '--parcel /world/terminus/hinkley-hills';
+const LANE = '/world/terminus/hills/hinkley-hills/place/lane';
+const BANK = '/world/terminus/city/counting-houses/banking-hall';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const PARCEL = '--parcel /world/terminus/hills/hinkley-hills';
 /** One `feeds` cadence (60s) plus slack. */
 const CADENCE_MS = 65_000;
 /** `APPROACH_MS` (6s) plus slack. */
@@ -97,7 +97,7 @@ beforeAll(async () => {
   keeper = await Session.open(handle, {
     startLocation: LANE,
     wizard: true,
-    committees: ['/world/terminus/hinkley-hills'],
+    committees: ['/world/terminus/hills/hinkley-hills'],
   });
   // ⚠ Other files' keepers stand on this lane too, linkdead, and to the
   // cat a body is a body: it will not eat off the ground with a stranger

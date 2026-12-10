@@ -1,0 +1,47 @@
+collection: archive_events
+owner: ArchiveEvent
+ownerModule: /lib/archive/ArchiveEvent
+subsystem: archive.md
+summary: >-
+  The archive's log: every copy, drill, restore, re-key and re-split,
+  append-only.
+purpose: |
+  One row per act of the archive: the nightly copy of the whole database
+  (made by the server), and the box tool's acts over the two key shares —
+  a drill, a restore with its cause, a re-key (a new key and split) and a
+  re-split (the same key split afresh). `archive` and `archive log` read
+  it, the same for everyone: the institution's acts are public.
+
+  A row that names the Archivist stores the name as it was beside the
+  player id, because `users` and `holder_snapshots` are wiped while the
+  nightly wipe runs. The id is used only to compare with the seat now
+  (who really holds the Archivist's share against who holds it by title).
+
+  ⚠ Out of the fiction: nothing in the world reads this record.
+invariants:
+  - >-
+    Append-only: nothing is ever edited or deleted. A failed copy or drill
+    is a row of its own, with its closed failure code.
+  - >-
+    No row ever holds a share, a private key or a copy's contents. A
+    re-key holds the PUBLIC key (`recipient`), which opens nothing.
+  - >-
+    `reason` is absent, not empty, where there is none: only a restore and
+    a re-key given one carry it.
+  - >-
+    REFUSE under the sandbox: a circle may not write the archive's log.
+sandbox: refuse
+reset:
+  verb: keep
+  because: |
+    the archive's own log; a wipe that erased it would erase the evidence
+    the archive exists to give, and the archive and the wipe never touch
+    each other
+indexes:
+  - keys: { at: -1 }
+    why: |
+      `archive log`, newest first.
+  - keys: { kind: 1, at: -1 }
+    why: |
+      The dashboard's last copy, drill, restore and key event, and the
+      late copy at boot (the newest `copy`).

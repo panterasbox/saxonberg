@@ -60,9 +60,9 @@ import {
 import { installV1QuantityMarshallers } from '../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { buildAllModalities } from '../../../../../lib/perception/modalities/__tests__/test-helpers';
 import { EventApi } from '../../../../../api/event';
-import EventRegistry from '../../../EventRegistry';
+import EventRegistry from '../../../registry/EventRegistry';
 import { Stuff as StuffBase } from '../../../../../lib/stuff/Stuff';
-import '../../../WorldClockRegistry';
+import '../../../registry/WorldClockRegistry';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import { setFlatTaps } from '../../../../../lib/species/__tests__/flat-body';
 
@@ -186,7 +186,7 @@ let eventRegistry: EventRegistry | null = null;
 async function makeRegistry(): Promise<EventRegistry> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    StuffBase._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    StuffBase._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

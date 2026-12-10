@@ -54,7 +54,7 @@ import {
 } from '../../../lib/craft/Technique';
 import { ContainmentApi } from '../../../api/containment';
 import { StackableApi } from '../../../api/stackable';
-import type RecipeCatalogue from '../RecipeCatalogue';
+import type RecipeCatalogue from '../catalogue/RecipeCatalogue';
 import type { BulkSlot, BulkPayload } from '../../../lib/bulk/Bulkable';
 import type { CompositionEntry } from '../../../lib/material/Material';
 import type { Tooled } from '../../../lib/craft/Tool';
@@ -112,7 +112,7 @@ import { AccessApi } from '../../../api/access';
 const CraftingApiCallers = SecurityPolicies.FromModule('/api/crafting#CraftingApi',
 );
 
-const CATALOGUE_PATH = '/platform/idea/RecipeCatalogue';
+const CATALOGUE_PATH = '/platform/idea/catalogue/RecipeCatalogue';
 const EPS = 1e-9;
 
 /** The generic substance an off-spec (recipe-unmatched) build mints. */
@@ -130,8 +130,8 @@ const GENERIC_COOKED_PORTION_L = 0.3;
  * METAL lump also carries a temper, because heat treatment is a fact
  * about steel (storage-and-ice D17).
  */
-const WORKED_LUMP_TEMPLATE = '/stuff/thing/Casting';
-const METAL_LUMP_TEMPLATE = '/stuff/thing/metal-casting';
+const WORKED_LUMP_TEMPLATE = '/stuff/thing/casting/Casting';
+const METAL_LUMP_TEMPLATE = '/stuff/thing/casting/metal-casting';
 
 /** The lump a re-meltable piece of `material` comes back as. */
 function lumpTemplateFor(material: Material | null | undefined): string {

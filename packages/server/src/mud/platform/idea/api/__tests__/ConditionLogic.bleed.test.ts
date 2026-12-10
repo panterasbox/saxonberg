@@ -23,7 +23,7 @@ import { Creature } from '../../../../lib/creature/Creature';
 import { HasInteractiveMixin } from '../../../../lib/connection/HasInteractive';
 import type Interactive from '../../Interactive';
 import { WorldClockApi } from '../../../../api/worldclock';
-import '../../WorldClockRegistry';
+import '../../registry/WorldClockRegistry';
 import { makeStuff } from '../../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { installCorpseMintStub } from '../../../../lib/mortality/__tests__/corpse-mint-test-helpers';

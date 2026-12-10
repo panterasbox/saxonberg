@@ -1,14 +1,11 @@
 /**
- * OfficeHolder — the sparse handoff-persistence Document. One row
- * exists **only for an office that has been handed off** to an explicit
- * holder; the apparatus itself is the authored `OFFICE_APPARATUS`
- * constant, not a persisted definition.
+ * OfficeHolder — the sparse seat-persistence Document. One row exists
+ * **only for a seated office**; the apparatus itself is the authored
+ * `office` rows (`/compact/offices/<key>`), read by `OfficeCatalogue`.
  *
- * The sparse contract: **absence of a row = the founder default holds
- * the seat.** At founding the `office_holders` collection is empty and
- * every office resolves to the founder; a row appears on `assign` and is
- * deleted on `vacate` (the seat reverts to the founder default). There
- * is no empty/vacant state — a singular seat always has a holder.
+ * The sparse contract: **absence of a row = the seat is vacant** (the
+ * Prime Minister's alone is held by rule until an election certifies a
+ * holder). A row appears on `assign` and is deleted on `vacate`.
  *
  * Mirrors `lib/social/Group.ts`'s Document shape, but with a single
  * scalar holder rather than parallel membership arrays. The registry
@@ -32,7 +29,7 @@ export class OfficeHolder extends Document {
   };
 
   /**
-   * The join key to `OFFICE_APPARATUS` (e.g. `'prime-minister'`).
+   * The join key to an `office` row's leaf (e.g. `'prime-minister'`).
    * Unique at the collection level — at most one handoff row per office.
    */
   officeKey: string = '';
@@ -44,8 +41,8 @@ export class OfficeHolder extends Document {
   holderId: string = '';
 
   /**
-   * Find the handoff row for an office, or null when the seat is on the
-   * founder default (no row). Mirrors `GoogleProfile.findByGoogleId`.
+   * Find the holder row for an office, or null when nobody is seated in
+   * it (no row). Mirrors `GoogleProfile.findByGoogleId`.
    */
   public static async findByOfficeKey(
     officeKey: string,

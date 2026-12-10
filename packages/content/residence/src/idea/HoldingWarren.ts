@@ -220,7 +220,7 @@ export default class HoldingWarren extends ZoneMintingMixin(FloorplanWarren) {
   private derivedAddressBase(): string {
     const extent = this.holdingKey();
     if (!extent) return '';
-    // `/world/terminus/hinkley-hills/lots/lot-7` → `terminus/hinkley-hills/lot-7`
+    // `/world/terminus/hills/hinkley-hills/lots/lot-7` → `terminus/hinkley-hills/lot-7`
     const parts = extent.split('/').filter(Boolean);
     if (parts[0] === 'world') parts.shift();
     return parts.filter((p) => p !== 'lots' && p !== 'units').join('/');

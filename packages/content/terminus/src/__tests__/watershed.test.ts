@@ -101,7 +101,7 @@ function installShippedContent(): void {
     add(`/stuff/idea/Locality/${key}`, `stuff/idea/Locality/${key}.yaml`);
   }
   add('/world/terminus', 'world/terminus.yaml');
-  add('/world/terminus/hinkley-hills', 'world/terminus/hinkley-hills.yaml');
+  add('/world/terminus/hills/hinkley-hills', 'world/terminus/hills/hinkley-hills.yaml');
   store.push({
     _id: String(store.length + 1),
     path: '/platform/idea/TemplateApplier',
@@ -281,8 +281,8 @@ describe('the shipped basins compile, and say what the design says', () => {
 
 describe('⭐ Terminus drinks and discharges into the same water', () => {
   it("the intake and the outfall are on the SAME reach — the city's whole problem", () => {
-    const intake = data('world/terminus/wharfside/thing/city-intake.yaml');
-    const outfall = data('world/terminus/wharfside/thing/city-outfall.yaml');
+    const intake = data('world/terminus/city/wharfside/thing/city-intake.yaml');
+    const outfall = data('world/terminus/city/wharfside/thing/city-outfall.yaml');
     expect(intake.reachRef).toBe(outfall.reachRef);
     expect(intake.direction ?? 'supply').toBe('supply'); // the engine default
     expect(outfall.direction).toBe('disposal');
@@ -290,7 +290,7 @@ describe('⭐ Terminus drinks and discharges into the same water', () => {
 
   it('⭐ the outfall fouls what is BELOW it and not what is above — nobody authored that', async () => {
     WeatherApi._forceTypeForTesting('rain');
-    conduitFrom('world/terminus/wharfside/thing/city-outfall.yaml');
+    conduitFrom('world/terminus/city/wharfside/thing/city-outfall.yaml');
     const c = catalogue();
 
     const aboveTheCity = (await c.contaminationAt('kestrel:falls', YEAR))!;
@@ -306,7 +306,7 @@ describe('⭐ Terminus drinks and discharges into the same water', () => {
   });
 
   it("⚠ the city's intake needs a PUMP, forever — Terminus is flat", async () => {
-    const intake = conduitFrom('world/terminus/wharfside/thing/city-intake.yaml');
+    const intake = conduitFrom('world/terminus/city/wharfside/thing/city-intake.yaml');
     const head = await intake.resolveHead(catalogue());
     // River at 30 m, city ground at 35: five meters the wrong way.
     expect(head).toBe(-5);
@@ -315,7 +315,7 @@ describe('⭐ Terminus drinks and discharges into the same water', () => {
   });
 
   it('the intake ships UNTREATED — treatment is what a town decides to buy', () => {
-    expect(data('world/terminus/wharfside/thing/city-intake.yaml').treatmentFactor ?? 0).toBe(0); // the engine default
+    expect(data('world/terminus/city/wharfside/thing/city-intake.yaml').treatmentFactor ?? 0).toBe(0); // the engine default
   });
 });
 
@@ -341,10 +341,10 @@ describe('⭐⭐ the Cold Fell aqueduct (D22 / acceptance 19)', () => {
    * the arithmetic below is about an object nobody can stand next to.
    */
   it('⭐ stands on the wharfside bank — the row is propped, not just authored', () => {
-    const bank = data('world/terminus/wharfside/bank.yaml');
+    const bank = data('world/terminus/city/wharfside/bank.yaml');
     const props = (bank.props ?? []) as unknown[];
-    expect(props).toContain('/world/terminus/wharfside/thing/cold-fell-aqueduct');
-    expect(props).toContain('/world/terminus/wharfside/thing/aqueduct-house');
+    expect(props).toContain('/world/terminus/city/wharfside/thing/cold-fell-aqueduct');
+    expect(props).toContain('/world/terminus/city/wharfside/thing/aqueduct-house');
     // ⭐ And the place DESCRIBES what stands in it. A prop the prose never
     // mentions is a thing a player walks past without a keyword to try.
     expect(String(bank.longDescription ?? '')).toMatch(/Cold Fell/);
@@ -352,7 +352,7 @@ describe('⭐⭐ the Cold Fell aqueduct (D22 / acceptance 19)', () => {
 
   it('delivers across BASINS, gravity-fed end to end', async () => {
     const aqueduct = conduitFrom(
-      'world/terminus/wharfside/thing/cold-fell-aqueduct.yaml',
+      'world/terminus/city/wharfside/thing/cold-fell-aqueduct.yaml',
     );
     const head = await aqueduct.resolveHead(catalogue());
     // 1150 m at the cascade, 35 m at the city.
@@ -365,7 +365,7 @@ describe('⭐⭐ the Cold Fell aqueduct (D22 / acceptance 19)', () => {
 
   it('its intake is in a basin unrelated to the one the city sits in', async () => {
     const c = catalogue();
-    const aqueduct = data('world/terminus/wharfside/thing/cold-fell-aqueduct.yaml');
+    const aqueduct = data('world/terminus/city/wharfside/thing/cold-fell-aqueduct.yaml');
     expect(await c.compare(aqueduct.reachRef as string, 'kestrel:confluence')).toBe(
       'unrelated',
     );
@@ -374,10 +374,10 @@ describe('⭐⭐ the Cold Fell aqueduct (D22 / acceptance 19)', () => {
   });
 
   it('the surplus head DRIVES A GENERATOR, and the output rises with flow', () => {
-    const d = data('world/terminus/wharfside/thing/aqueduct-house.yaml');
+    const d = data('world/terminus/city/wharfside/thing/aqueduct-house.yaml');
     // ⭐ A HydroStation (power-utility D3): the control structure whose
     // turbine feeds the grid, so the feeder can carry it.
-    expect(row('world/terminus/wharfside/thing/aqueduct-house.yaml').class).toBe(
+    expect(row('world/terminus/city/wharfside/thing/aqueduct-house.yaml').class).toBe(
       '/system/water/thing/HydroStation',
     );
     const house = makeStuff(() => {
@@ -400,14 +400,14 @@ describe('⭐⭐ the Cold Fell aqueduct (D22 / acceptance 19)', () => {
 
   it('it is TREATED — the third rung of the ladder, bought once', () => {
     expect(
-      data('world/terminus/wharfside/thing/cold-fell-aqueduct.yaml').treatmentFactor,
+      data('world/terminus/city/wharfside/thing/cold-fell-aqueduct.yaml').treatmentFactor,
     ).toBeGreaterThan(0.5);
   });
 });
 
 describe("⭐ Hinkley's is a HEAD problem, not a rights problem (D20 / D27)", () => {
   it('the suburb sits a hundred meters above its own river', async () => {
-    const zone = data('world/terminus/hinkley-hills.yaml');
+    const zone = data('world/terminus/hills/hinkley-hills.yaml');
     const reach = await catalogue().reachOf(
       data('stuff/idea/Locality/hinkley-hills.yaml')._reach as string,
     );
@@ -419,7 +419,7 @@ describe("⭐ Hinkley's is a HEAD problem, not a rights problem (D20 / D27)", ()
   });
 
   it('⭐ the District tank gives the standpipe its pressure with no pump', async () => {
-    const d = data('world/terminus/hinkley-hills/thing/district-tank.yaml');
+    const d = data('world/terminus/hills/hinkley-hills/thing/district-tank.yaml');
     const tank = makeStuff(() => {
       const t = new StorageNode();
       t.setStorageKind(d.storageKind as never);
@@ -432,11 +432,11 @@ describe("⭐ Hinkley's is a HEAD problem, not a rights problem (D20 / D27)", ()
     // 145 m of tank over 130 m of ground: fifteen meters of head, and
     // that IS the pressure at the tap.
     expect(await tank.headOverServedGroundM()).toBe(15);
-    expect(tank.serves('/world/terminus/hinkley-hills/place/lane')).toBe(true);
+    expect(tank.serves('/world/terminus/hills/hinkley-hills/place/lane')).toBe(true);
   });
 
   it('⭐ the buffer is an OUTAGE TOLERANCE measured in days, not hours', () => {
-    const d = data('world/terminus/hinkley-hills/thing/district-tank.yaml');
+    const d = data('world/terminus/hills/hinkley-hills/thing/district-tank.yaml');
     const tank = makeStuff(() => {
       const t = new StorageNode();
       t.setCapacityM3(Number(d.capacityM3));
@@ -464,11 +464,11 @@ describe('⭐ the valley road — a walkable chain, no wizard anywhere (D23)', (
 
   it('market square → the bank → the towpath → the narrows → the shoulder → the stop', () => {
     const chain: Array<[string, string, string]> = [
-      ['world/terminus/market/square.yaml', 'south', '/world/terminus/wharfside/bank'],
-      ['world/terminus/wharfside/bank.yaml', 'west', '/world/terminus/valley-road/towpath'],
-      ['world/terminus/valley-road/towpath.yaml', 'west', '/world/terminus/valley-road/the-narrows'],
-      ['world/terminus/valley-road/the-narrows.yaml', 'west', '/world/terminus/valley-road/the-shoulder'],
-      ['world/terminus/valley-road/the-shoulder.yaml', 'west', '/world/terminus/hinkley-hills/place/arrival'],
+      ['world/terminus/city/market/square.yaml', 'south', '/world/terminus/city/wharfside/bank'],
+      ['world/terminus/city/wharfside/bank.yaml', 'west', '/world/terminus/country/valley-road/towpath'],
+      ['world/terminus/country/valley-road/towpath.yaml', 'west', '/world/terminus/country/valley-road/the-narrows'],
+      ['world/terminus/country/valley-road/the-narrows.yaml', 'west', '/world/terminus/country/valley-road/the-shoulder'],
+      ['world/terminus/country/valley-road/the-shoulder.yaml', 'west', '/world/terminus/hills/hinkley-hills/place/arrival'],
     ];
     for (const [file, dir, dest] of chain) {
       expect(roomExits(file)[dir]?.destination, `${file} ${dir}`).toBe(dest);
@@ -477,11 +477,11 @@ describe('⭐ the valley road — a walkable chain, no wizard anywhere (D23)', (
 
   it('and it walks BACK — a one-way road into a suburb is a trap', () => {
     const back: Array<[string, string, string]> = [
-      ['world/terminus/hinkley-hills/place/arrival.yaml', 'east', '/world/terminus/valley-road/the-shoulder'],
-      ['world/terminus/valley-road/the-shoulder.yaml', 'east', '/world/terminus/valley-road/the-narrows'],
-      ['world/terminus/valley-road/the-narrows.yaml', 'east', '/world/terminus/valley-road/towpath'],
-      ['world/terminus/valley-road/towpath.yaml', 'east', '/world/terminus/wharfside/bank'],
-      ['world/terminus/wharfside/bank.yaml', 'north', '/world/terminus/market/square'],
+      ['world/terminus/hills/hinkley-hills/place/arrival.yaml', 'east', '/world/terminus/country/valley-road/the-shoulder'],
+      ['world/terminus/country/valley-road/the-shoulder.yaml', 'east', '/world/terminus/country/valley-road/the-narrows'],
+      ['world/terminus/country/valley-road/the-narrows.yaml', 'east', '/world/terminus/country/valley-road/towpath'],
+      ['world/terminus/country/valley-road/towpath.yaml', 'east', '/world/terminus/city/wharfside/bank'],
+      ['world/terminus/city/wharfside/bank.yaml', 'north', '/world/terminus/city/market/square'],
     ];
     for (const [file, dir, dest] of back) {
       expect(roomExits(file)[dir]?.destination, `${file} ${dir}`).toBe(dest);
@@ -490,10 +490,10 @@ describe('⭐ the valley road — a walkable chain, no wizard anywhere (D23)', (
 
   it('⚠ every room on the road is ordinary content — no gate, no wizard check', () => {
     for (const file of [
-      'world/terminus/wharfside/bank.yaml',
-      'world/terminus/valley-road/towpath.yaml',
-      'world/terminus/valley-road/the-narrows.yaml',
-      'world/terminus/valley-road/the-shoulder.yaml',
+      'world/terminus/city/wharfside/bank.yaml',
+      'world/terminus/country/valley-road/towpath.yaml',
+      'world/terminus/country/valley-road/the-narrows.yaml',
+      'world/terminus/country/valley-road/the-shoulder.yaml',
     ]) {
       const doc = row(file);
       // ⚠ A PREFIX, not one exact class name. This pinned

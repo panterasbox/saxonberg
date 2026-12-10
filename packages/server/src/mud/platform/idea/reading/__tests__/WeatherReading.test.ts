@@ -14,7 +14,7 @@ import { driveAnalyze, instrumentWith } from './drive';
 import WeatherReading from '../WeatherReading';
 import Place from '../../../../lib/stuff/Place';
 import Locality from '../../Locality';
-import AddressRegistry from '../../AddressRegistry';
+import AddressRegistry from '../../registry/AddressRegistry';
 import Biome from '../../../../lib/biome/Biome';
 import { SkyExposedBiome } from '../../SkyExposedBiome';
 import { CommandGiverMixin } from '../../../../lib/command/CommandGiver';
@@ -110,7 +110,7 @@ function skyRoom(): TestLocation {
 }
 
 function installRoster(): void {
-  makeStuffAtPath(() => new AddressRegistry(), '/platform/idea/AddressRegistry');
+  makeStuffAtPath(() => new AddressRegistry(), '/platform/idea/registry/AddressRegistry');
   const loc = makeStuffAtPath(() => {
     const l = new Locality();
     l.setName('Cair Paravel');

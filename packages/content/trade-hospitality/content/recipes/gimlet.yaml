@@ -9,5 +9,5 @@ inputSlots:
 - { slot: sweet, category: syrup, minGrade: fair, measureL: 0.02 }
 toolCapabilities: [shaker]
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/coupe
+outputTemplate: /trade/hospitality/thing/serving-vessel/coupe
 outputAppearance: a pale green gimlet

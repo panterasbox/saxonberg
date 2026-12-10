@@ -13,7 +13,7 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { AttendantApi } from "../../../api/attendant";
-import AttendantWarden from "../../../platform/idea/AttendantWarden";
+import AttendantWarden from "../../../platform/idea/warden/AttendantWarden";
 import AttendancePoint from "../../../platform/thing/AttendancePoint";
 import Ticket from "../../../platform/thing/Ticket";
 import { AppApi } from "../../../api/app";
@@ -21,7 +21,7 @@ import { AppSettingKeys } from "../../config/AppSettings";
 import { SchedulerApi } from "../../../api/scheduler";
 import { StuffApi } from "../../../api/stuff";
 import { EventApi } from "../../../api/event";
-import EventRegistry from "../../../platform/idea/EventRegistry";
+import EventRegistry from "../../../platform/idea/registry/EventRegistry";
 import { Stuff } from "../../stuff/Stuff";
 import { Idea } from "../../stuff/Idea";
 import { EngagedMixin } from "../../activity/Engaged";
@@ -68,7 +68,7 @@ beforeEach(async () => {
   StuffApi.clearAll();
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, "/platform/idea/EventRegistry");
+    Stuff._stampTemplatePath(r, "/platform/idea/registry/EventRegistry");
     return r;
   });
   StuffApi.unregister(reg);
@@ -88,11 +88,11 @@ describe("Attendant — instant vs durative service", () => {
     // retirement shape). Must succeed and be idempotent.
     const warden =
       StuffApi.findByTemplatePath<AttendantWarden>(
-        "/platform/idea/AttendantWarden",
+        "/platform/idea/warden/AttendantWarden",
       ) ??
       makeStuffAtPath(
         () => new AttendantWarden(),
-        "/platform/idea/AttendantWarden",
+        "/platform/idea/warden/AttendantWarden",
       );
     await act(async () => {
       await warden.warm();

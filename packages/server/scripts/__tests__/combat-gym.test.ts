@@ -37,7 +37,7 @@ import { Quantity } from "../../src/mud/lib/quantity";
 import type { Stuff } from "../../src/mud/lib/stuff/Stuff";
 import type { Engaged } from "../../src/mud/lib/activity/Engaged";
 import type { CompetenceBandName } from "../../src/mud/lib/advancement/CompetenceBand";
-import EventRegistry from "../../src/mud/platform/idea/EventRegistry";
+import EventRegistry from "../../src/mud/platform/idea/registry/EventRegistry";
 import { EventApi } from "../../src/mud/api/event";
 import {
   runMatchup,
@@ -269,7 +269,7 @@ function resetState(): void {
   StuffApi.clearAll();
   SchedulerApi._clearAllForTesting();
   const reg = makeStuff(() => new EventRegistry());
-  stampTemplatePathForTest(reg, "/platform/idea/EventRegistry");
+  stampTemplatePathForTest(reg, "/platform/idea/registry/EventRegistry");
   StuffApi.unregister(reg);
   StuffApi.register(reg);
   EventApi._setRegistryForTesting(reg);
@@ -278,7 +278,7 @@ function resetState(): void {
 async function bootRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    stampTemplatePathForTest(r, "/platform/idea/EventRegistry");
+    stampTemplatePathForTest(r, "/platform/idea/registry/EventRegistry");
     return r;
   });
   StuffApi.unregister(reg);

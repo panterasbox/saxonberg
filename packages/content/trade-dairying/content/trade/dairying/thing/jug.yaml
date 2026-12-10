@@ -1,6 +1,6 @@
 # A jug — an earthenware jug, the dairy's measure and its carrier for
 # buttermilk, whey and scalded milk.
-extends: /stuff/thing/glazed-ware
+extends: /stuff/thing/kind/glazed-ware
 data:
   shortDescription: earthenware jug
   keywords: [jug, "earthenware jug"]

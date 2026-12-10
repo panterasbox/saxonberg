@@ -21,7 +21,7 @@ import { MessageApi } from '../../../api/message';
 import { ScheduleApi } from '../../../api/schedule';
 import { SubscriptionApi } from '../../../api/subscription';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { standMaterials, TEST_TISSUES } from '../../material/__tests__/materials';

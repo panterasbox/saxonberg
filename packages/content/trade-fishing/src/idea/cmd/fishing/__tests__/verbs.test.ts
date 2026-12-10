@@ -28,7 +28,7 @@ import ReelController from '../ReelController';
 import SlackController from '../SlackController';
 import ReleaseController from '../ReleaseController';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import Waters, { WATERS_PATH } from '../../../Waters';
 import Rod from '../../../../thing/Rod';
 import Fish from '../../../../agent/Fish';
@@ -242,8 +242,8 @@ describe('release', () => {
     localityWith('kestrel:confluence');
     // The dying clock reads game time only while a WorldClockRegistry is
     // registered (the branch harness runs the clock without the row).
-    if (!StuffApi.findByTemplatePath('/platform/idea/WorldClockRegistry')) {
-      makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    if (!StuffApi.findByTemplatePath('/platform/idea/registry/WorldClockRegistry')) {
+      makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     }
     const drowned = makeStuff(() => new Fish());
     drowned.setLifecycleState('alive');

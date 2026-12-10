@@ -23,7 +23,7 @@ import { HotReloadApi } from "./hot-reload";
 import { PartyLogic } from "../platform/idea/api/PartyLogic";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
-import FormationCatalogue from '../platform/idea/FormationCatalogue';
+import FormationCatalogue from '../platform/idea/catalogue/FormationCatalogue';
 
 export type { Party } from "../platform/idea/Party";
 export { DEFAULT_FORMATION_PATH } from "../platform/idea/Party";
@@ -68,7 +68,7 @@ export class PartyApi {
    * with it.
    */
   public static formations(): FormationCatalogue {
-    return StuffApi.singletonSync('/platform/idea/FormationCatalogue', () => new FormationCatalogue());
+    return StuffApi.singletonSync('/platform/idea/catalogue/FormationCatalogue', () => new FormationCatalogue());
   }
 
   private constructor() {}

@@ -56,8 +56,8 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const HALL = '/world/terminus/terminal/place/hall';
-const LANE = '/world/terminus/hinkley-hills/lane';
+const HALL = '/world/terminus/city/terminal/place/hall';
+const LANE = '/world/terminus/hills/hinkley-hills/lane';
 
 let g: Session;
 /** A second session standing at the Registry — land is bought there. */
@@ -123,7 +123,7 @@ suite('⭐ the land market — a lot is titled, and the title is durable', () =>
      * thing you assert where you stand.
      */
     const reg = await Session.open(uniqueHandle('titler'), {
-      startLocation: '/world/terminus/registry/office',
+      startLocation: '/world/terminus/city/registry/office',
     });
     registrar = reg;
     const book = await reg.prose('title list');

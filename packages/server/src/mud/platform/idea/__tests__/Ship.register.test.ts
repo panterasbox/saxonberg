@@ -25,7 +25,7 @@ import { KERNEL_CONTENT_ROWS } from '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Ship from '../Ship';
 import BerthExit from '../BerthExit';
-import GovernmentCatalogue from '../GovernmentCatalogue';
+import GovernmentCatalogue from '../catalogue/GovernmentCatalogue';
 import TemplateApplier from '../TemplateApplier';
 import Avatar from '../../agent/PrimaryAvatar';
 import Flag from '../../thing/Flag';

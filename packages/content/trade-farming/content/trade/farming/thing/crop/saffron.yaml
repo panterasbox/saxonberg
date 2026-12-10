@@ -9,5 +9,5 @@ data:
   keywords: [saffron, crop, paper]
   longDescription: |
     A folded paper holding a pinch of crimson threads. It weighs almost nothing and it took a morning on your knees.
-  _materialPath: /stuff/idea/material/food/saffron
+  _materialPath: /stuff/idea/material/organic/saffron
   mass: 0.01

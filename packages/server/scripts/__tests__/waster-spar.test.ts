@@ -40,7 +40,7 @@ import {
 import type { CombatSession } from "../../src/mud/lib/combat/CombatSession";
 import type { Stuff } from "../../src/mud/lib/stuff/Stuff";
 import type { Engaged } from "../../src/mud/lib/activity/Engaged";
-import EventRegistry from "../../src/mud/platform/idea/EventRegistry";
+import EventRegistry from "../../src/mud/platform/idea/registry/EventRegistry";
 import { EventApi } from "../../src/mud/api/event";
 import { runMatchup, Policies, type GymSide } from "../combat-gym";
 import type { Combatant } from '../../src/mud/lib/combat/Combatant';
@@ -188,7 +188,7 @@ function open(a: SparFighter, b: SparFighter): CombatSession {
 async function bootRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    stampTemplatePathForTest(r, "/platform/idea/EventRegistry");
+    stampTemplatePathForTest(r, "/platform/idea/registry/EventRegistry");
     return r;
   });
   StuffApi.unregister(reg);
@@ -200,7 +200,7 @@ function resetState(): void {
   StuffApi.clearAll();
   SchedulerApi._clearAllForTesting();
   const reg = makeStuff(() => new EventRegistry());
-  stampTemplatePathForTest(reg, "/platform/idea/EventRegistry");
+  stampTemplatePathForTest(reg, "/platform/idea/registry/EventRegistry");
   StuffApi.unregister(reg);
   StuffApi.register(reg);
   EventApi._setRegistryForTesting(reg);

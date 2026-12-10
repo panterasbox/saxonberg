@@ -8,5 +8,5 @@ data:
   keywords: [clover, crop, cut, hay]
   longDescription: |
     Clover hay, leafier and sweeter-smelling than grass hay, and worth more per pound to anything that eats it.
-  _materialPath: /stuff/idea/material/food/hay
+  _materialPath: /stuff/idea/material/organic/hay
   mass: 20

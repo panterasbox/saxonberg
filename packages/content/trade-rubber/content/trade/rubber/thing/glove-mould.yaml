@@ -4,16 +4,11 @@
 # mould keeps it until you take it out. Reusable; it wears by a cast.
 # ⭐ `discipline: chemistry` is deliberately the MENDING trade of what it
 # casts: a moulded good is one piece, and its mending is a chemist's.
-class: /platform/thing/Mould
+extends: /trade/rubber/thing/kind/mould
 data:
   shortDescription: glove mould
   keywords: [mould, mold, glove-mould, "glove mould", "glove mold"]
   longDescription: >-
     A pair of bronze hand-forms in a hinged case, fingers spread, for casting gloves round.
-  interiorBulk: true
-  interiorCapacity: 2
   castTemplate: /trade/rubber/thing/rubber-gloves
-  discipline: chemistry
-  gradeBand: fine
-  _materialPath: /stuff/idea/material/alloy/bronze
   mass: 4

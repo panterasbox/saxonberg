@@ -111,7 +111,7 @@ import { StuffApi } from '../../../api/stuff';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { Mml } from '../../../api/mml';
 import { ContentError, Refusal, Unavailable, type RefusalFacts } from '../../../lib/errors';
-import ReasonCatalogue from '../ReasonCatalogue';
+import ReasonCatalogue from '../catalogue/ReasonCatalogue';
 
 /** The document store and the installer — the callers of a kind's service. */
 const DocumentServiceCallers = SecurityPolicies.AnyOf(
@@ -392,7 +392,7 @@ class CommandContextImpl implements CommandContext {
 
 /** The reasons catalogue singleton — the one reached as `CommandApi.reasons()`. */
 function reasonCatalogue(): ReasonCatalogue {
-  return StuffApi.singletonSync('/platform/idea/ReasonCatalogue', () => new ReasonCatalogue());
+  return StuffApi.singletonSync('/platform/idea/catalogue/ReasonCatalogue', () => new ReasonCatalogue());
 }
 
 /**
@@ -2224,7 +2224,7 @@ export class CommandLogic extends ApiLogic {
     // before field validators (the same authority/precondition phase,
     // scoped to the invoked subcommand). They let one subcommand carry
     // an authority gate the verb's other subcommands don't — e.g. a
-    // founder-only `assign` under a verb whose bare roster is public.
+    // seat-holder-only subcommand under a verb whose bare roster is public.
     if (subcommand) {
       const subValidators = command.getSubcommand(subcommand)?._resolvedValidators;
       if (subValidators) {

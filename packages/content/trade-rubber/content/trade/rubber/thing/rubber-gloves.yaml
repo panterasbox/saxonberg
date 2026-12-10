@@ -1,7 +1,7 @@
 # Rubber gloves — ⭐ one piece, cast round the hand-forms of a glove mould
 # (rubber build). Nothing wet comes through them and no current does: the
 # glove a chemist handles vitriol in, and an electrician a live wire.
-extends: /stuff/thing/handwear
+extends: /stuff/thing/clothes/kind/handwear
 data:
   shortDescription: pair of rubber gloves
   keywords: [gloves, "rubber gloves", pair, rubber]

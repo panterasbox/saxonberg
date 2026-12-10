@@ -120,7 +120,7 @@ room, no address, no zone                → null           (source: none)
 
 Because address ≠ templatePath, Localities cannot be found by walking
 template paths; the longest-prefix match needs an index keyed by
-claimed prefix. `AddressRegistry` (`/platform/idea/AddressRegistry`, a
+claimed prefix. `AddressRegistry` (`/platform/idea/registry/AddressRegistry`, a
 registry singleton parallel to `AccessRegistry`) holds a
 `PathTrie<Locality>` of claimed-prefix → Locality. The index lives on
 the Registry (not the stateless logic singleton) so it survives a

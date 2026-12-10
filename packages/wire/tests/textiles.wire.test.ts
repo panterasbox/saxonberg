@@ -56,7 +56,7 @@ declareFile({
   packs: ['trade-tailoring', 'trade-textiles', 'trade-dyeing'],
 });
 
-const SHOP = '/world/terminus/mayfield-row/tailor/place/shop';
+const SHOP = '/world/terminus/city/mayfield-row/tailor/place/shop';
 
 /**
  * ⭐ A STABLE handle, not a fresh one per run — and it is what makes this
@@ -281,7 +281,7 @@ suite('the dyer’s floor is reachable from the mill road', () => {
      * these two corners are.
      */
     const traveller = await Session.open('wire-textiles-walker', {
-      startLocation: '/world/terminus/wharfside/bank',
+      startLocation: '/world/terminus/city/wharfside/bank',
     });
     try {
       const southeast = await traveller.cmd('southeast');

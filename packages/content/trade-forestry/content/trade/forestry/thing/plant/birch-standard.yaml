@@ -15,6 +15,7 @@
 # `/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/betula/pendula`), not this
 # row's — a birch gives sap whether it was planted in a panel or grew
 # where it fell.
+extends: /trade/forestry/thing/plant/kind/standard
 class: /trade/forestry/thing/SapStandard
 data:
   shortDescription: birch sapling
@@ -22,10 +23,7 @@ data:
   longDescription: |
     A birch sapling, whippy and white-barked, staked against the wind.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/betula/pendula
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
   mass: 2
-  lifecycleState: alive
-  discipline: silviculture
   standardMaterialPath: /stuff/idea/material/wood/birch
   seedTemplatePath: /trade/forestry/thing/seed/birch-seed
   profile:

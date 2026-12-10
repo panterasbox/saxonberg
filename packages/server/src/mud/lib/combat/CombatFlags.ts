@@ -4,7 +4,8 @@
  *
  * A small mutable set of the transient conditions a fight imposes:
  * `disarmed` (weapon knocked from grip), `prone` (put on the ground),
- * `grappled` (locked up), `inspired` (a morale lift). These live on the
+ * `grappled` (locked up), `inspired` (a morale lift), `ambushed` (caught
+ * unawares at the opening — the mind's fright reads it). These live on the
  * **session**, never in the vitals condition collection — they evaporate
  * the instant the fight ends and never touch the `Creature`. Only
  * *outcomes* (trauma via `inflict`, attribution, `ActSignature`s,
@@ -20,6 +21,7 @@ export const COMBAT_FLAGS = [
   "prone",
   "grappled",
   "inspired",
+  "ambushed",
 ] as const;
 export type CombatFlag = (typeof COMBAT_FLAGS)[number];
 

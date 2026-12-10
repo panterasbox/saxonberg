@@ -40,13 +40,13 @@ validators:
 subcommands:
   book:
     description: "The house's book: what it owes and to whom — loans, supplier terms, wages in arrears"
-    controller: /platform/idea/cmd/banking/HouseBookController
+    controller: /platform/idea/cmd/banking/house/HouseBookController
   pnl:
     description: "Read the house's profit-and-loss"
-    controller: /platform/idea/cmd/banking/HousePnlController
+    controller: /platform/idea/cmd/banking/house/HousePnlController
   payroll:
     description: "Pay a worker a wage from the house account"
-    controller: /platform/idea/cmd/banking/HousePayrollController
+    controller: /platform/idea/cmd/banking/house/HousePayrollController
     args:
       - name: worker
         type: object
@@ -61,7 +61,7 @@ subcommands:
   # verbs until then. Each stanza binds what it needs; nothing inherits.
   appoint:
     description: Put somebody in a job — on a chart, or on the beam in front of you
-    controller: /platform/idea/cmd/banking/HouseAppointController
+    controller: /platform/idea/cmd/banking/house/HouseAppointController
     help: |
       Put somebody in a job. `house appoint <person> to <position> at
       <organization>` fills a position on an organization's chart —
@@ -99,7 +99,7 @@ subcommands:
       appoint yourself, say `me`.
     examples:
     - cmd: house appoint me to communications-director at /compact/press
-      note: Appoint yourself — the founder's first act on a fresh world
+      note: Appoint yourself — the Prime Minister's first act on a fresh world
     - cmd: house appoint alice to communications-director at /compact/press
       note: Fill the Compact press office's one position
     - cmd: house appoint the roustabout
@@ -129,7 +129,7 @@ subcommands:
       - /lib/command/validators/mustHoldAppointingAuthority
   dismiss:
     description: Take somebody off a house's books
-    controller: /platform/idea/cmd/banking/HouseDismissController
+    controller: /platform/idea/cmd/banking/house/HouseDismissController
     help: |
       `house dismiss <person>` takes somebody off the books of a house you
       have the appointing authority over, and settles what they are
@@ -179,7 +179,7 @@ subcommands:
   # other decision. Subcommands of the house's book — no new verb.
   applications:
     description: What applications wait on the jobs you appoint for
-    controller: /platform/idea/cmd/banking/HouseApplicationsController
+    controller: /platform/idea/cmd/banking/house/HouseApplicationsController
     help: |
       The applications waiting on jobs you appoint for: the number of each,
       who applied, the ad it came through, the jobs of yours they ticked,
@@ -205,7 +205,7 @@ subcommands:
       - /lib/command/validators/mustHoldAppointingAuthority
   application:
     description: Read one application — the jobs of yours on it and the answers
-    controller: /platform/idea/cmd/banking/HouseApplicationController
+    controller: /platform/idea/cmd/banking/house/HouseApplicationController
     help: |
       Read application <#>: who applied, through which ad, the jobs of
       yours they ticked and where each stands, the answers to the shared
@@ -219,7 +219,7 @@ subcommands:
       required: true
   decline:
     description: Decline an application's jobs at your employers
-    controller: /platform/idea/cmd/banking/HouseDeclineController
+    controller: /platform/idea/cmd/banking/house/HouseDeclineController
     help: |
       Decline application <#> for the jobs of yours on it, or one of them
       with `--for <position>`. `--note <text>` is a note the applicant
@@ -246,7 +246,7 @@ subcommands:
         description: "A note the applicant reads."
   draw:
     description: Draw money from your business into your own account
-    controller: /platform/idea/cmd/banking/HouseDrawController
+    controller: /platform/idea/cmd/banking/house/HouseDrawController
     help: |
       The proprietor's draw — move money from your business's account to your
       personal one: `house draw 100`. The owner's take-home is its own named
@@ -355,7 +355,7 @@ subcommands:
         required: true
   roster:
     description: "The chart: every position, who holds it, on shift or not, or `vacant`"
-    controller: /platform/idea/cmd/banking/HouseRosterController
+    controller: /platform/idea/cmd/banking/house/HouseRosterController
     help: |
       The chart of the house you keep: every position, who holds it and
       whether they are on shift — or `vacant`.

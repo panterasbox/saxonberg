@@ -626,7 +626,7 @@ central interchange, **on University Avenue across the street from the
 university gate** (a cross-branch `across` exit to the EU plaza; the
 standalone University Avenue terminal is **retired**, Terminus absorbs the
 campus-arrival role). Its first zone is the terminal building
-(`/world/terminus/terminal`): a station **hall**, an **arrival gate**
+(`/world/terminus/city/terminal`): a station **hall**, an **arrival gate**
 (directionality `arrival` — the floor node the lounge routes to), **three
 departure gates** (**A operational** with the free lounge return + the paid
 crossroads line; **B and C out of service**), and a **ticket office**. It is
@@ -669,7 +669,7 @@ guests excluded) — spendable at the bar and the fare (both accept cash).
 
 > ⚠ **Reseed hazard (R2) — live.** `fasttravel.tpaBusinessPath` is a
 > `settings`-kind row, and that kind is **merge-missing**: an existing
-> world keeps pointing at the retired `/world/terminus/terminal/idea/tpa`
+> world keeps pointing at the retired `/world/terminus/city/terminal/idea/tpa`
 > until an operator edits the key by hand
 > (`config set fasttravel.tpaBusinessPath /system/tpa/idea/teleport-authority`).
 > A fresh DB is correct automatically. Same shape as R1 below.

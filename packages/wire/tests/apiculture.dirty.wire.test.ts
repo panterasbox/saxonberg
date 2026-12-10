@@ -80,8 +80,8 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const STORE = '/world/terminus/general-store/shop-floor';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+const STORE = '/world/terminus/city/general-store/shop-floor';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 
 /**
  * ⭐⭐ **The road, and it is THIRTEEN hops.** Computed off the authored
@@ -769,7 +769,7 @@ suite('⭐⭐ 23. the tail — and the rung that was never built', () => {
     // not `no-recipe` and not `not-learned`. An unknown verb is neither.
     // `src/thing/DipPot.ts` is the fix; this is the second instrument
     // that reads it, from the bees' end rather than the tallow's.
-    const CHANDLERY = '/world/terminus/wharfside/chandlery/place/floor';
+    const CHANDLERY = '/world/terminus/city/wharfside/chandlery/place/floor';
     const chandler = await Session.open(handle, { startLocation: CHANDLERY });
     try {
       await chandler.drainProse();

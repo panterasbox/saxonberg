@@ -11,15 +11,13 @@
 # `rootDemand` at maturity is 3 L, which is exactly a full bed's share
 # when four are planted in 12 L. Plant four and they finish; plant four
 # in a bed you never fed and the nitrogen runs out first.
-class: /platform/thing/Plant
+extends: /trade/farming/thing/plant/kind/plant
 data:
   shortDescription: row of carrots
   keywords: [carrots, carrot, "carrot tops", tops, crop, row]
   longDescription: |
     Feathery green tops stand up in a close row, the soil around them cracked where something is swelling underneath.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/daucus/carota
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/carrot
   harvestTemplatePath: /trade/farming/thing/crop/carrot
   # Percentage points of the bed's nitrogen one crop takes with it. Four

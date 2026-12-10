@@ -95,17 +95,17 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const FUEL_YARD = '/world/terminus/rejection/place/fuel-yard';
-const CELLAR = '/world/terminus/hearthworks/place/cellar';
-const SMITHY = '/world/terminus/hearthworks/place/smithy';
-const DRIFT = '/world/terminus/rejection/ferrow/timbered-drift';
+const FUEL_YARD = '/world/terminus/hills/rejection/place/fuel-yard';
+const CELLAR = '/world/terminus/city/hearthworks/place/cellar';
+const SMITHY = '/world/terminus/city/hearthworks/place/smithy';
+const DRIFT = '/world/terminus/hills/rejection/ferrow/timbered-drift';
 /**
  * ⭐ The deepest authored room in Ferrow, at `z: -2` → **−20 m**, which
  * is exactly where the measures start. The gas band was set against the
  * workings for this reason: a player who goes down the winze is in it,
  * and the adit and the drift above are not.
  */
-const WINZE_FOOT = '/world/terminus/rejection/ferrow/winze-foot';
+const WINZE_FOOT = '/world/terminus/hills/rejection/ferrow/winze-foot';
 
 /** A command, with a poisoned session recovered rather than cascaded. */
 async function say(s: Session, text: string): Promise<CommandResult> {

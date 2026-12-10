@@ -9,7 +9,7 @@
 # the derivation models no air trapped between layers); the figure is
 # pinned in `Slotted.covering.test.ts` and the under-read is the textiles
 # trade's to correct, not this coat's to inflate.
-extends: /stuff/thing/long-coat
+extends: /stuff/thing/clothes/kind/long-coat
 data:
   shortDescription: heavy wool greatcoat
   keywords: [greatcoat, coat, wool, heavy]

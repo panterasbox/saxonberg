@@ -642,7 +642,7 @@ mouth past the campus wall down to the Counting-Houses, its own prose is
 full of travellers off the Terminus trains, and the campus Locality row
 has said `_address: terminus/city/campus` all along — the campus is a
 district *inside* the city, and the gate is the boundary. It now ships
-in `terminus` at `/world/terminus/university-avenue`. When homing
+in `terminus` at `/world/terminus/city/university-avenue`. When homing
 content, read what the room SAYS it is, not where its file happens to
 sit.
 

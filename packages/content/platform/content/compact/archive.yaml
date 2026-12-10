@@ -1,0 +1,14 @@
+# The Archive — the organization through which the Archivist's seat holds
+# title (archive plan D17, D32): `/ops/archive/share-archivist` is claimed
+# for it, and its appointing authority is the Archivist's office, so the
+# share follows whoever holds the seat. The shape copies `/compact/trade`:
+# a seat, not a person or a committee, holds the thing.
+#
+# No positions: the Archive's acts are the Archivist's, and only the seat
+# reads its documents under `/ops` (access.md § /ops). Realm `ooc`.
+class: /platform/idea/Organization
+data:
+  appointingAuthority:
+    kind: office
+    office: archivist
+  name: "the Archive"

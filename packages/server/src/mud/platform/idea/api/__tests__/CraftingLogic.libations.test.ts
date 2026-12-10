@@ -15,11 +15,11 @@
 
 import type { GradeBand } from '../../../../lib/craft/Grade';
 import '../../../../../test-bootstrap';
-import WorldClockRegistry from '../../WorldClockRegistry';
+import WorldClockRegistry from '../../registry/WorldClockRegistry';
 import { TemplatePaths } from '../../../../lib/paths';
 import { Template } from '../../../../lib/stuff/Template';
 import Brand from '../../corpo/Brand';
-import CorpoCatalogue from '../../CorpoCatalogue';
+import CorpoCatalogue from '../../catalogue/CorpoCatalogue';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { CraftingApi, type CraftRequest } from '../../../../api/crafting';
 import { StuffApi } from '../../../../api/stuff';
@@ -42,7 +42,7 @@ import GradedReceptacle from '../../../thing/GradedReceptacle';
 import Receptacle from '../../../thing/Receptacle';
 import CraftVessel from '../../../thing/CraftVessel';
 import Tool from '../../../thing/Tool';
-import RecipeCatalogue from '../../RecipeCatalogue';
+import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
 import { BlendLabel } from '../../../../lib/metabolism/BlendLabel';
 import {
   makeStuff,
@@ -325,7 +325,7 @@ beforeEach(async () => {
   );
   const catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    '/platform/idea/RecipeCatalogue',
+    '/platform/idea/catalogue/RecipeCatalogue',
   );
   await catalogue.warm();
 
@@ -652,7 +652,7 @@ async function warmBrandCatalogue(): Promise<void> {
   );
   const cat = makeStuffAtPath(
     () => new CorpoCatalogue(),
-    '/platform/idea/CorpoCatalogue',
+    '/platform/idea/catalogue/CorpoCatalogue',
   );
   await cat.onCreate();
 }
@@ -743,7 +743,7 @@ describe('the technique vocabulary is OPEN — a pack adds a working with no ker
     // Re-warm the catalogue the fixture already stood up — the recipe is
     // new content, not a second singleton.
     await StuffApi.findByTemplatePath<RecipeCatalogue>(
-      '/platform/idea/RecipeCatalogue',
+      '/platform/idea/catalogue/RecipeCatalogue',
     )!.warm();
 
     const out = await craftAs(dave, { recipeRef: 'churned-gin', makerMode: 'self' });

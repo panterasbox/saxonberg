@@ -1,7 +1,9 @@
 #!/bin/sh
 # PreToolUse(Bash): the full suite and lint:family run at exactly two
 # moments — code-complete and /finalize (CLAUDE.md § Build / Test / Quality).
-# They are allowed only while the worktree's `.build-phase` says `suite`;
+# They are allowed only while the worktree's `.build-phase` says `suite` or
+# `finalize` (2026-12-06: a finalizing build's status bar read `suite`, which
+# could be any phase; the suite lock's own marker already shows the run);
 # a review round, a build wave, or an unmarked worktree is refused, with
 # the reason. The owner, 2026-11-10: "it wastes a lot of time and it forces
 # me to actually have to go look at what agents are doing".
@@ -14,8 +16,8 @@ phase=$(cat "$root/.build-phase" 2>/dev/null | tr -d '[:space:]')
 # and a `cd …` — so a heredoc or a commit message that NAMES lint:family
 # is not refused.
 if printf '%s\n' "$cmd" | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g" | tr ';&|' '\n\n\n' | sed -E 's/^[[:space:]]*//; s/^([A-Za-z_][A-Za-z0-9_]*=[^ ]* +)*//' | grep -Eq '^((\./)?tools/suite|[^ ]*/tools/suite)( |$)|^pnpm( +-[A-Za-z]+( +[^ -][^ ]*)?)* +(-r +)?test( |$)|^pnpm( +-[A-Za-z]+( +[^ -][^ ]*)?)* +lint:family( |$)'; then
-  if [ "$phase" != "suite" ]; then
-    reason="Blocked: the full suite and lint:family run only at code-complete and at /finalize (.build-phase is '${phase:-unset}', not 'suite'). In a review round: typecheck + the touched suites + the gates the change moved, then push and REPORT to the user. Never run these to 'be sure' mid-review."
+  if [ "$phase" != "suite" ] && [ "$phase" != "finalize" ]; then
+    reason="Blocked: the full suite and lint:family run only at code-complete and at /finalize (.build-phase is '${phase:-unset}', not 'suite' or 'finalize'). In a review round: typecheck + the touched suites + the gates the change moved, then push and REPORT to the user. Never run these to 'be sure' mid-review."
     jq -n --arg r "$reason" '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:$r}}'
   fi
 fi

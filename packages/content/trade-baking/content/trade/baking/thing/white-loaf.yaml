@@ -22,5 +22,5 @@ data:
   # By mass fraction of the loaf: 7.8 servings of flour and 0.2 of bran at
   # their 100 g serving (`servingKg: 0.1`) is the 0.8 kg the loaf weighs.
   makeup:
-    - { materialPath: /stuff/idea/material/food/wheat-flour, fraction: 0.975 }
-    - { materialPath: /stuff/idea/material/food/bran, fraction: 0.025 }
+    - { materialPath: /stuff/idea/material/food/cereal/wheat-flour, fraction: 0.975 }
+    - { materialPath: /stuff/idea/material/food/cereal/bran, fraction: 0.025 }

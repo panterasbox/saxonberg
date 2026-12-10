@@ -1,0 +1,7 @@
+# A follow on the crawl (broadcast D6, D10) — the character's name when
+# linked, else the platform name. The requirements' words.
+facts:
+  name: text
+  place: text
+says: "{{ name }} is following — {{ place }} is open: panterasbox.com"
+topic: system

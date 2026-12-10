@@ -250,7 +250,7 @@ a **`Document`** managed by a catalogue singleton — the
     the craft-resolve evidence records (see the knowledge ladder below);
     absent ⇒ no advancement row (every bar row).
 - **`RecipeCatalogue`** (`obj/RecipeCatalogue.ts`, singleton
-  `Idea` at `/platform/idea/RecipeCatalogue`) — caches
+  `Idea` at `/platform/idea/catalogue/RecipeCatalogue`) — caches
   `DocumentApi.listOfKind('recipe')`, resolves by word + keyword (`order
   martini` → one recipe) and by path (`getRecipeAt` — an authored
   citation such as a menu's `offeredRecipes:` names a path), `warm()` on
@@ -1095,7 +1095,7 @@ against it at the mint; reset by `clearBuild`).
   mint — `mintFromBuild` with `workpiece`: a matched tangible recipe
   clones its output and the workpiece's Material + mass flow onto it,
   the workpiece consumed; an off-spec build mints a **generic worked
-  lump** — a re-meltable `/stuff/thing/Casting`, `recipeId ''`, no mark).
+  lump** — a re-meltable `/stuff/thing/casting/Casting`, `recipeId ''`, no mark).
 - **Cooking** — the pot is the vessel (`CookPot` — `ManualBuild` +
   `Tool(pot)` + `Crafted`, itself a smithing recipe output): the
   existing `pour` verb grew a **discrete-ingredient branch** (a
@@ -1442,10 +1442,10 @@ every fault, whether this hand can mend it here, and what it would draw.
 **`salvage <item>`** (`CraftingApi.salvage` — the one generic lossy
 melt-down, the entropy sink): flatten the item's Material composition;
 each constituent above the dust floor yields in its natural raw form —
-`metal` → a re-meltable `/stuff/thing/metal-casting` (`AlloyedMixin`:
+`metal` → a re-meltable `/stuff/thing/casting/metal-casting` (`AlloyedMixin`:
 composition AND temper) at `crafting.salvageRate`; a **meltable
 non-metal** (a material with a melting point and no `metal` tag — glass,
-wax) → a re-meltable `/stuff/thing/Casting` (`CompositionMixin` only —
+wax) → a re-meltable `/stuff/thing/casting/Casting` (`CompositionMixin` only —
 see [glass.md](./glass.md) § Composition vs temper) **whole** (rate
 1.0), carrying the piece's instance alloying, because breaking is not melting and glass pays its
 entropy in colour rather than mass (the one-way-toward-green arrow, not
@@ -1478,7 +1478,7 @@ kit: whetstone, iron ingots, sewing kit.
 **The Business wiring is load-bearing, not decoration** (learned in
 this build): `order` resolves its maker off the SHIFT, so a venue with no
 rostered on-shift position has **nobody to serve it** —
-`hearthworks/content/world/terminus/hearthworks/idea/business.yaml` rosters
+`hearthworks/content/world/terminus/city/hearthworks/idea/business.yaml` rosters
 the smith + cook 24/7, and since trades-and-labor each names the
 discipline it serves (`fulfills: [smithing]` / `[cooking]`) rather than a
 bare flag, because this house is precisely the one that runs two trades

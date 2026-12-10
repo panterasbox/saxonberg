@@ -10,7 +10,7 @@
  * forwards to the registry singleton.
  *
  * State lives on the {@link ReactionRegistry} singleton at
- * `/platform/idea/ReactionRegistry`; this Api holds no state. Every registry
+ * `/platform/idea/registry/ReactionRegistry`; this Api holds no state. Every registry
  * method is gated `FromModule('/api/reaction#ReactionApi')`, so the
  * facade is the only legitimate path. Mirrors the
  * `SubscriptionApi` ↔ `MqlSubscriptionRegistry` split, minus the
@@ -28,7 +28,7 @@ import type Interactive from '../platform/idea/Interactive';
 // Value-import is safe: `ReactionRegistry`'s import of this module is
 // type-only, so there is no runtime cycle, and `resolveRegistry` reads
 // the binding lazily inside the function body regardless.
-import ReactionRegistry from '../platform/idea/ReactionRegistry';
+import ReactionRegistry from '../platform/idea/registry/ReactionRegistry';
 import { SecurityApi } from './security';
 import { StuffApi } from './stuff';
 import { MixinApi } from './mixin';

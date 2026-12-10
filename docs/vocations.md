@@ -247,13 +247,14 @@ clerk, public teacher — is paid **from the treasury**, which requires
 > that unlocks an entire class of work.**
 
 Until it exists, public service can only be modelled as **offices held**
-(founder-default, unpaid) rather than **posts worked**.
+(appointed by the Prime Minister, unpaid) rather than **posts worked**.
 
 ### ⭐ Office vs. post — the distinction the substrate already makes
 
 - an **office** is *held*: singular, accountable, with a named holder
-  and a founder default ([governance.md](./subsystems/governance.md)'s
-  five `OFFICE_APPARATUS` seats);
+  and, while vacant, its duties with the office that appoints it
+  ([governance.md](./subsystems/governance.md)'s twelve `OFFICE_APPARATUS`
+  seats);
 - a **post** is *worked*: a `Position` on a Business, many holders,
   shifts and wages ([employment.md](./subsystems/employment.md)).
 

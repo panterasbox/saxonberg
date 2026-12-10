@@ -23,7 +23,7 @@ import { OrganismMixin } from '../../species/Organism';
 import Species from '../../../platform/idea/species/Species';
 import Good from '../../stuff/Good';
 import { Idea } from '../../stuff/Idea';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
 import { BulkableApi } from '../../../api/bulk';
@@ -83,7 +83,7 @@ function scrap(kg = 0.1, bites: number[] = []): Stuff {
 function animal(sp?: Species): Animal {
   makeStuffAtPath(
     () => new WorldClockRegistry(),
-    '/platform/idea/WorldClockRegistry',
+    '/platform/idea/registry/WorldClockRegistry',
   );
   const a = makeStuff(() => new Animal());
   if (sp) a.setSpecies(sp);
@@ -216,7 +216,7 @@ describe('⭐ eviction follows keeping, never a name (persistence-model D8)', ()
 
   it('⭐ kept, it mints its key under the cast line it was staged for — the line its pin stands in for (organism-sleep finalize)', () => {
     vi.spyOn(PersistableApi, 'capture').mockResolvedValue(undefined);
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     const staged = makeStuff(() => new KeepingAnimal());
     staged.setCastLine('/test/plaza/stuff/agent/cat');
     staged.rememberFollowed(person('/platform/agent/Avatar/me'));

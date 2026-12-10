@@ -55,7 +55,7 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const REGISTRY = '/world/terminus/registry/office';
+const REGISTRY = '/world/terminus/city/registry/office';
 const BAR = '/world/lounge/place/bar';
 const WATCHPOST = '/world/newbie-wilds/crossroads/watchpost';
 

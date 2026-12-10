@@ -9,8 +9,8 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
 import { TemplatePaths } from '../../../lib/paths';
 import type { Stuff } from '../../../lib/stuff/Stuff';
-import type MqlSubscriptionRegistry from '../MqlSubscriptionRegistry';
-import SubscriptionRegistry from '../SubscriptionRegistry';
+import type MqlSubscriptionRegistry from '../registry/MqlSubscriptionRegistry';
+import SubscriptionRegistry from '../registry/SubscriptionRegistry';
 import type {
   QueryRequest,
 } from '../../../api/subscription';
@@ -65,7 +65,7 @@ function resolveRegistry(): MqlSubscriptionRegistry {
     throw new Error(
       'SubscriptionLogic: MqlSubscriptionRegistry not bootstrapped ' +
         'and its class is not registered. Either run ' +
-        "BootstrapManager.run() or import '../MqlSubscriptionRegistry' " +
+        "BootstrapManager.run() or import '../registry/MqlSubscriptionRegistry' " +
         'so its module-load side effect registers the class.'
     );
   }

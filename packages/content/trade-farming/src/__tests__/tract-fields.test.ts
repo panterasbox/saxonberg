@@ -35,7 +35,7 @@ import { ParcelApi } from '@saxonberg/server/mud/api/parcel';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import TemplateApplier from '@saxonberg/server/mud/platform/idea/TemplateApplier';
 import { PersistApi } from '@saxonberg/server/mud/api/persist';
 import { Collections } from '@saxonberg/server/mud/lib/persistence/Collections';
@@ -158,8 +158,8 @@ describe('a tract divided into fields', () => {
   let base: number;
 
   beforeEach(() => {
-    if (!StuffApi.findByTemplatePath('/platform/idea/WorldClockRegistry')) {
-      makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    if (!StuffApi.findByTemplatePath('/platform/idea/registry/WorldClockRegistry')) {
+      makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     }
     base = WorldClockApi.getNow().rawValue();
     clock = vi.spyOn(WorldClockApi, 'getNow');
@@ -436,7 +436,7 @@ describe('⭐ R4 — a field survives a restart on its TRACT\'s record (persiste
       async () => undefined,
     );
     snapshots = [];
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
     base = WorldClockApi.getNow().rawValue();
     clock = vi.spyOn(WorldClockApi, 'getNow');
     clock.mockReturnValue(Quantity.of(base, 's'));

@@ -36,8 +36,8 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const REALTY = "/world/terminus/realty/office";
-const BANK_HALL = "/world/terminus/counting-houses/banking-hall";
+const REALTY = "/world/terminus/city/realty/office";
+const BANK_HALL = "/world/terminus/city/counting-houses/banking-hall";
 
 const record: string[] = [];
 const open: Session[] = [];

@@ -1,5 +1,5 @@
 # A jar of soft soap — the chandler's stock (cleanliness D24).
-extends: /stuff/thing/glazed-ware
+extends: /stuff/thing/kind/glazed-ware
 class: /platform/thing/Package
 data:
   shortDescription: jar of soft soap

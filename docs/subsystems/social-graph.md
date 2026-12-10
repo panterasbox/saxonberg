@@ -39,7 +39,7 @@ builds on [contacts.md](./contacts.md),
 | Store mixin (`NotifyPolicyMixin`, `social.verbosity` schema) | `lib/social/NotifyPolicy.ts` |
 | Gated dev-facing face | `api/social.ts` (`SocialApi`) |
 | Hot-reloadable logic singleton | `platform/idea/api/SocialLogic.ts` (`/platform/idea/api/social`) |
-| The `notify` verb | `cmd/social/notify.yaml` + one controller per subcommand over `platform/idea/cmd/social/NotifyControllerBase.ts` (`NotifyList`/`Show`/`Set`/`Move`/`Remove`) |
+| The `notify` verb | `cmd/social/notify.yaml` + one controller per subcommand over `platform/idea/cmd/social/people/notify/NotifyControllerBase.ts` (`NotifyList`/`Show`/`Set`/`Move`/`Remove`) |
 | Presence events | `Avatar.enter` / `Avatar.onLinkdead` (+ `setLeaveIntent`), `lib/events.ts` (`PlayerLoggedIn`/`PlayerLoggedOut`/`PlayerReconnected`/`PlayerDisconnected`) |
 | Country of origin | `api/connection.ts` (`ConnectionApi.originOf`, the read side); capture writes `Interactive.recordOrigin` directly from `backend/Application.ts` (the backend layer, not the mudlib, owns the `geoip-lite` import and the raw request) |
 | Client settings panel | `components/settings/SocialNotificationsPanel.tsx` (presence frames render inline — no bespoke client component) |

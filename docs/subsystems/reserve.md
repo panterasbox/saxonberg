@@ -32,8 +32,10 @@ engine surface. The engine has reserves; a magic system names its pools
 over them. This is the affliction-vs-trauma authored-content move applied
 to reserves: the substrate ships the axis + the seam; the thematic pools
 are content. (Magic shipped — see [magic.md](./magic.md): `CasterMixin`
-installs `mana` as a `Reserve` (`pt`, theme `'arcane'`), endurance's
-mirror riding this axis.)
+installs `mana` as a `Reserve` (`pt`, theme `'arcane'`) — what a caster
+spends, recovered through the same chain endurance is. Endurance's MENTAL
+mirror is `equanimity` (`%`, theme `'mind'`, see [mind.md](./mind.md)),
+installed on a mind when its species has one.)
 
 ## The value shape
 

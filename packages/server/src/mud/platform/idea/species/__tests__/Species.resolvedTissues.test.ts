@@ -25,7 +25,7 @@ import { setFlatParts } from '../../../../lib/species/__tests__/flat-body';
 
 afterEach(() => StuffApi.clearAll());
 
-const FAT = '/stuff/idea/material/food/animal-fat';
+const FAT = '/stuff/idea/material/organic/animal-fat';
 const LOIN = '/stuff/idea/material/tissue/muscles/loin';
 const BONE = '/stuff/idea/material/tissue/bone';
 

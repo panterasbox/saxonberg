@@ -43,9 +43,9 @@ async function asClerk<T>(fn: () => Promise<T>): Promise<T> {
   }, { acting: { boundary: 'test' } }) as Promise<T>;
 }
 
-const TERMINUS = '/world/terminus/estuary/lower-towpath';
-const CROSSROADS = '/world/terminus/delight-road/crossroads';
-const YARD = '/world/terminus/rejection/place/pithead-yard';
+const TERMINUS = '/world/terminus/coast/estuary/lower-towpath';
+const CROSSROADS = '/world/terminus/country/delight-road/crossroads';
+const YARD = '/world/terminus/hills/rejection/place/pithead-yard';
 
 const bill = (over: Record<string, unknown> = {}) => ({
   what: 'a crate of gin',

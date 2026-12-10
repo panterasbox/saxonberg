@@ -20,7 +20,7 @@ import { StuffApi } from '../../../api/stuff';
 import { DEFAULT_VISION_PROFILE } from '../../../lib/perception/Light';
 import { TemplatePathPrefixes } from '../../../lib/paths';
 import type { NamePools } from '../../../lib/species/NameBank';
-import NameBankCatalogue from '../NameBankCatalogue';
+import NameBankCatalogue from '../catalogue/NameBankCatalogue';
 
 const SpeciesApiCallers = SecurityPolicies.FromModule('/api/species#SpeciesApi'
 );
@@ -249,7 +249,7 @@ export class SpeciesLogic extends ApiLogic {
   /** See {@link SpeciesApi.resolveNamePools}. */
   @CallSecurity(SpeciesApiCallers)
   public async resolveNamePools(paths: readonly string[]): Promise<NamePools> {
-    const pools = await StuffApi.singletonSync('/platform/idea/NameBankCatalogue', () => new NameBankCatalogue()).resolve(paths);
+    const pools = await StuffApi.singletonSync('/platform/idea/catalogue/NameBankCatalogue', () => new NameBankCatalogue()).resolve(paths);
     if (pools.missing.length === 0) return pools;
     // A path with no bank is a content gap an author sees in `errors`.
     // Imported here: a top-level import closes a cycle through Thing.

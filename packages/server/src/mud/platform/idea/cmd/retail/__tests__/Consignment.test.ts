@@ -24,7 +24,7 @@ import Good from "../../../../../lib/stuff/Good";
 import { StackableMixin } from "../../../../../lib/stuff/Stackable";
 import BankCounter from "../../../../thing/BankCounter";
 import PaymentCard from "../../../../thing/PaymentCard";
-import ChattelRegistry from "../../../ChattelRegistry";
+import ChattelRegistry from "../../../registry/ChattelRegistry";
 import { EmploymentApi } from "../../../../../api/employment";
 import BusinessEntity from "../../../Business";
 import { ChattelApi } from "../../../../../api/chattel";
@@ -48,7 +48,7 @@ import { Freshness } from "../../../../../lib/material/Freshness";
 import { Creature } from "../../../../../lib/creature/Creature";
 import { KeptAnimal } from "../../../../../lib/creature/KeptAnimal";
 import { WorldClockApi } from "../../../../../api/worldclock";
-import WorldClockRegistry from "../../../WorldClockRegistry";
+import WorldClockRegistry from "../../../registry/WorldClockRegistry";
 import { CommandDefinition } from "../../../../../lib/command/CommandDefinition";
 import { CommandApi, type CommandContext } from "../../../../../api/command";
 import type { Stuff } from "../../../../../lib/stuff/Stuff";
@@ -78,14 +78,14 @@ class ConsignmentShelf extends PersistableMixin(
 // fixture over the base is the whole of what these tests need.
 class Stock extends StockBase {}
 
-const BANK = "/world/terminus/counting-houses/bank-counter";
-const SHELF = "/world/terminus/general-store/consignment-shelf";
+const BANK = "/world/terminus/city/counting-houses/bank-counter";
+const SHELF = "/world/terminus/city/general-store/consignment-shelf";
 
 /** The store's Business (operates the shelf; authored custody). */
 async function makeStoreBusiness(): Promise<string> {
   const biz = makeStuffAtPath(
     () => new BusinessEntity(),
-    "/world/terminus/general-store/business",
+    "/world/terminus/city/general-store/business",
   );
   biz.proprietorPath = "";
   biz.positions = [];
@@ -170,7 +170,7 @@ describe("Consignment — sell loop over real ownership", () => {
       async () => undefined,
     );
     stubClones();
-    const reg = makeStuffAtPath(() => new ChattelRegistry(), "/platform/idea/ChattelRegistry");
+    const reg = makeStuffAtPath(() => new ChattelRegistry(), "/platform/idea/registry/ChattelRegistry");
     await reg.onCreate();
     makeStuffAtPath(() => {
       const b = new BankCounter();
@@ -297,7 +297,7 @@ describe("Consignment — sell loop over real ownership", () => {
       WorldClockApi._resetForTesting();
       let real = 100_000;
       WorldClockApi._setNowProviderForTesting(() => real);
-      makeStuffAtPath(() => new WorldClockRegistry(), "/platform/idea/WorldClockRegistry");
+      makeStuffAtPath(() => new WorldClockRegistry(), "/platform/idea/registry/WorldClockRegistry");
       const loc = makeStuff(() => new Place());
       const shelf = makeStuffAtPath(() => new ConsignmentShelf(), SHELF);
       ContainmentApi.move(shelf as never, loc as never);
@@ -434,7 +434,7 @@ describe("Consignment — sell loop over real ownership", () => {
     // A sibling shelf with NO override still rides the global cap.
     const plain = makeStuffAtPath(
       () => new ConsignmentShelf(),
-      "/world/terminus/general-store/plain-shelf",
+      "/world/terminus/city/general-store/plain-shelf",
     );
     ContainmentApi.move(plain as never, loc as never);
     const extra = makeStuffAtPath(() => {

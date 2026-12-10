@@ -62,7 +62,7 @@ export const OVERCHANNEL_STRAIN_PATH =
   TemplatePathPrefixes.magicCondition + 'overchannel-strain';
 
 /** The affording source for the dynamic `cast`/`spells` self-push. */
-const SPELL_CATALOGUE_PATH = '/platform/idea/SpellCatalogue';
+const SPELL_CATALOGUE_PATH = '/platform/idea/catalogue/SpellCatalogue';
 
 /** The casting verb views the affordance push resolves. */
 // The casting verbs' VIEWS live in the arcana pack (D8), and this kernel
@@ -330,6 +330,7 @@ export function CasterMixin<TBase extends MixinConstructor>(Base: TBase) {
     public coupledConsumers(): readonly CoupledConsumer[] {
       const inherited = super.coupledConsumers();
       if (!this.isCastingCapable()) return inherited;
+      const self = this as unknown as Stuff;
       const profile = this.getCasterProfile();
       if (!profile) return inherited;
       return [
@@ -346,6 +347,8 @@ export function CasterMixin<TBase extends MixinConstructor>(Base: TBase) {
             AppSettingKeys.magicRecoveryHydrationCost,
             FACULTY_GUARDS.RECOVERY_HYDRATION_COST,
           ),
+          // ⭐ A mind that is not steady recovers its gift slower (mind D15).
+          ...(MixinApi.isEquanimity(self) ? { throttle: self.equanimityFactor('mana') } : {}),
         },
       ];
     }
@@ -391,7 +394,11 @@ export function CasterMixin<TBase extends MixinConstructor>(Base: TBase) {
     public getComposureFactor(): number {
       const profile = this.getCasterProfile();
       const band = profile?.composure ?? Faculty.defaultComposureBand();
-      return Faculty.composureFactor(band, this.getManaFraction());
+      // ⭐ A frayed mind is easier to pattern (mind D15) — in the Reeve Line's
+      // SLOPE, never its floor (review 14): `C = C_band · (f + (1 − f) · m · e)`.
+      const self = this as unknown as Stuff;
+      const mind = MixinApi.isEquanimity(self) ? self.equanimityFactor('composure') : 1;
+      return Faculty.composureFactor(band, this.getManaFraction() * mind);
     }
 
     public isOverchannelStrained(): boolean {

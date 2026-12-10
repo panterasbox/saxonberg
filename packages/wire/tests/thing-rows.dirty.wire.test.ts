@@ -83,10 +83,10 @@ const B2 = process.env.THING_ROWS_B2 === '1';
 /* ───────────────────────── places ───────────────────────── */
 
 const T = '/world/terminus';
-const DELIGHT = `${T}/hearts-delight`;
-const YARDS = `${T}/goods-yards`;
-const WHARFSIDE = `${T}/wharfside`;
-const REJECTION = `${T}/rejection`;
+const DELIGHT = `${T}/country/hearts-delight`;
+const YARDS = `${T}/city/goods-yards`;
+const WHARFSIDE = `${T}/city/wharfside`;
+const REJECTION = `${T}/hills/rejection`;
 const ETERNAL = `${T}/eternal`;
 const LOUNGE = '/world/lounge';
 
@@ -100,13 +100,13 @@ const LAUNDRY = `${WHARFSIDE}/lavoir/place/laundry`;
 const WINZE = `${REJECTION}/ferrow/winze-foot`;
 const BAR = `${LOUNGE}/place/bar`;
 const LOBBY = `${ETERNAL}/duncan-hall/place/lobby`;
-const TERMINAL = `${T}/terminal/place/hall`;
+const TERMINAL = `${T}/city/terminal/place/hall`;
 const FARM_YARD = `${ETERNAL}/campus-farm/place/yard`;
-const TOWPATH = `${T}/estuary/lower-towpath`;
-const LANDING = `${T}/nesbit-ferry/landing`;
+const TOWPATH = `${T}/coast/estuary/lower-towpath`;
+const LANDING = `${T}/coast/nesbit-ferry/landing`;
 
 /** Every parcel the founder stages in. */
-const PARCELS = [T, DELIGHT, YARDS, WHARFSIDE, REJECTION, ETERNAL, `${T}/terminal`, `${T}/estuary`, `${T}/nesbit-ferry`, LOUNGE, TESTBED];
+const PARCELS = [T, DELIGHT, YARDS, WHARFSIDE, REJECTION, ETERNAL, `${T}/city/terminal`, `${T}/coast/estuary`, `${T}/coast/nesbit-ferry`, LOUNGE, TESTBED];
 
 const parcelOf = (place: string): string =>
   [...PARCELS].sort((a, b) => b.length - a.length).find((p) => place.startsWith(`${p}/`)) ?? T;
@@ -115,21 +115,21 @@ const parcelOf = (place: string): string =>
 
 const R = {
   can: '/trade/bottling/thing/can-of-cola',
-  highball: '/trade/hospitality/thing/highball',
+  highball: '/trade/hospitality/thing/serving-vessel/highball',
   flourSack: '/trade/milling/thing/flour-sack',
   pail: '/stuff/thing/vessel/pail',
   thermos: '/stuff/thing/vessel/thermos',
   wineBottle: '/trade/winemaking/thing/wine-bottle',
   dryLog: '/stuff/thing/items/dry-log',
   charcoal: '/trade/fuel/thing/charcoal',
-  mug: '/trade/hospitality/thing/mug',
-  campChair: `${T}/university-avenue/thing/camp-chair`,
+  mug: '/trade/hospitality/thing/serving-vessel/mug',
+  campChair: `${T}/city/university-avenue/thing/camp-chair`,
   trapKit: '/stuff/thing/traps/trap-kit',
-  axeHead: '/trade/smithing/thing/axe-head',
-  axeHaft: '/trade/carpentry/thing/axe-haft',
+  axeHead: '/trade/smithing/thing/part/axe-head',
+  axeHaft: '/trade/carpentry/thing/timber/axe-haft',
   fieldStone: '/trade/farming/thing/field-stone',
   slag: '/trade/smelting/thing/slag',
-  lime: '/trade/farming/thing/lime',
+  lime: '/trade/farming/thing/provision/lime',
   soap: '/trade/chandlery/thing/soap-bar',
   shirt: '/stuff/thing/clothes/work-shirt',
   boots: '/trade/diving/thing/boots',
@@ -841,7 +841,7 @@ suite('11 — a part', () => {
 async function fitTheAxe(s: Session): Promise<boolean> {
   const made = await act(s, 'fit felling-axe');
   if (made.r.status === 'error') {
-    const known = await ev<boolean>(TESTBED, `!StuffApi.findByTemplatePath('/platform/idea/DisciplineCatalogue').has('carpentry')`);
+    const known = await ev<boolean>(TESTBED, `!StuffApi.findByTemplatePath('/platform/idea/catalogue/DisciplineCatalogue').has('carpentry')`);
     expect(known, `fit felling-axe failed, and not on the known dictionary defect: ${made.said}`).toBe(true);
     note('11: `fit felling-axe` threw — the Discipline dictionary has no carpentry row (pre-existing); re-driven after the restart');
     return false;
@@ -1039,7 +1039,7 @@ suite('18 — the gate', () => {
   it('⭐ a planted garment pasting the top family’s slots fails, naming the family to extend', () => {
     const { status, out } = plantedGate(PASTED_JERKIN);
     expect(status, out).not.toBe(0);
-    expect(out, out).toMatch(/\/world\/testbed\/thing\/pasted-jerkin.*extend `\/stuff\/thing\/top`/);
+    expect(out, out).toMatch(/\/world\/testbed\/thing\/pasted-jerkin.*extend `\/stuff\/thing\/clothes\/kind\/top`/);
   }, 300_000);
 });
 
@@ -1124,7 +1124,7 @@ suite.skipIf(!B2)('B2 — every checkpoint can fail', () => {
 
   it('18: the gate against the same garment extending its family', async () => {
     await red('18 · extends the kind', () => {
-      const { status, out } = plantedGate(['extends: /stuff/thing/top', 'data:', '  shortDescription: plain jerkin', '  mass: 0.6']);
+      const { status, out } = plantedGate(['extends: /stuff/thing/clothes/kind/top', 'data:', '  shortDescription: plain jerkin', '  mass: 0.6']);
       expect(status, out).not.toBe(0);
     });
   }, 300_000);

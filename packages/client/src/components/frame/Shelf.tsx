@@ -364,6 +364,8 @@ export function figureFor(
       if (b.pain) parts.push(b.pain);
       // ⭐ Sleepiness (sleep D8) — drowsy · weary · exhausted — the same.
       if (b.sleepiness) parts.push(b.sleepiness);
+      // ⭐ The mind (mind D16) — unsettled · frayed · ragged — only below steady.
+      if (b.mind) parts.push(b.mind);
       return { state: "live", value: parts.join(" · ") };
     }
     default:

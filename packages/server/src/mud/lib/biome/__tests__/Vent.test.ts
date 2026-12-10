@@ -33,7 +33,7 @@ import { BiomeApi } from '../../../api/biome';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
 import { WorldClockApi } from '../../../api/worldclock';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { TemplatePaths } from '../../paths';
 import { Quantity } from '../../quantity';
 import type { Stuff } from '../../stuff/Stuff';

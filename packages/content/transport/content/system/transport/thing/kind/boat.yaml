@@ -1,0 +1,12 @@
+# ⭐ The BOAT kind — a small open oak boat, its hull pitched, its crew's
+# eyes a metre over the water (row-folders W8, D9). ABSTRACT.
+abstract: true
+class: /system/transport/thing/Boat
+data:
+  _materialPath: /stuff/idea/material/wood/oak
+  heightM: 1.5
+  eyeHeightM: 1
+  # ⭐ Tarred (matter-model-overlaps D7): under the pitch a boat's seams are her
+  # fabric, tight while it holds; a bare boat's seams open at the house's
+  # rate, and she leaks by the ship's seam bands at her length.
+  coats: {"outside": [{"material": "/stuff/idea/material/bulk/pitch", "thicknessM": 0.001, "state": "set"}]}

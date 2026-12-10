@@ -80,7 +80,7 @@ export function VocalMixin<TBase extends MixinConstructor>(Base: TBase) {
       // `tell` moved to `AetherMixin` — non-acoustic comms ride
       // the Aether network, not the vocal apparatus. Vocal stays
       // the acoustic transport (say + whisper + shout).
-      self: ['platform/cmd/social/say.yaml', 'platform/cmd/social/whisper.yaml', 'platform/cmd/social/shout.yaml'],
+      self: ['platform/cmd/social/speech/say.yaml', 'platform/cmd/social/speech/whisper.yaml', 'platform/cmd/social/speech/shout.yaml'],
       peers: [],
       environment: [],
     };
@@ -241,5 +241,11 @@ function vocalEmit(
   }
 
   scene.send();
+  // ⭐ Every mind in the place notes it — the speaker too — whoever spoke:
+  // a player, a Cast member, an Extra with no meter of its own (mind review 11).
+  const place = MixinApi.isContainable(speaker) ? speaker.getContainer() : null;
+  if (place && MixinApi.isContainer(place)) {
+    for (const mind of place.getContents()) if (MixinApi.isEquanimity(mind)) mind.noteUtterance(speaker);
+  }
   return { ok: true };
 }

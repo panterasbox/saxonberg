@@ -25,7 +25,7 @@ import Interactive from '../../../Interactive';
 import { StuffApi } from '../../../../../api/stuff';
 import { EventApi } from '../../../../../api/event';
 import { ShadowApi } from '../../../../../api/shadow';
-import EventRegistry from '../../../EventRegistry';
+import EventRegistry from '../../../registry/EventRegistry';
 import { Stuff } from '../../../../../lib/stuff/Stuff';
 import { ContainmentApi } from '../../../../../api/containment';
 import { makeStuff } from '../../../../../lib/security/__tests__/test-setup';
@@ -43,7 +43,7 @@ class TestActor extends SensorMixin(
 async function bootRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);

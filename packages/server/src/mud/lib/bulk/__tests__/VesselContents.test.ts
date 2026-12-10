@@ -20,7 +20,7 @@ import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
 import { ShadowApi } from '../../../api/shadow';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { BulkableMixin, type Bulkable } from '../Bulkable';
 import { NamedMixin } from '../../description/Named';
 import { ContainableMixin } from '../../spatial/Containable';

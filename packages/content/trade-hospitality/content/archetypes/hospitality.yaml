@@ -25,4 +25,4 @@ capabilities:
   - { key: muddling, needs: { tool: muddler }, default: /trade/hospitality/thing/muddler }
   - { key: building, needs: { tool: bar-spoon }, default: /trade/hospitality/thing/bar-spoon }
   - { key: pressing, needs: { tool: juicer }, default: /trade/hospitality/thing/juicer }
-  - { key: heat, needs: { heatK: 340 }, default: /stuff/thing/fixture/range }
+  - { key: heat, needs: { heatK: 340 }, default: /stuff/thing/firebox/range }

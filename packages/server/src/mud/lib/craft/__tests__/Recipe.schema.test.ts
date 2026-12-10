@@ -12,7 +12,7 @@ import { StuffApi } from '../../../api/stuff';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { Recipe } from '../Recipe';
 import { ContentError } from '../../errors';
-import RecipeCatalogue from '../../../platform/idea/RecipeCatalogue';
+import RecipeCatalogue from '../../../platform/idea/catalogue/RecipeCatalogue';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 
 let store: Record<string, Record<string, unknown>[]>;
@@ -28,7 +28,7 @@ const OLD_ROW = {
     { slot: 'mod', category: 'vermouth', minGrade: 'fair', measureL: 0.01 },
   ],
   toolCapabilities: ['mixing-glass'],
-  outputTemplate: '/trade/hospitality/thing/coupe',
+  outputTemplate: '/trade/hospitality/thing/serving-vessel/coupe',
   outputMaterial: '/stuff/idea/material/cocktail/martini',
   baseGradeBand: '',
 };
@@ -97,7 +97,7 @@ beforeEach(async () => {
   );
   catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    '/platform/idea/RecipeCatalogue',
+    '/platform/idea/catalogue/RecipeCatalogue',
   );
   await catalogue.warm();
 });
@@ -115,7 +115,7 @@ describe('Recipe schema round-trip', () => {
     expect(r.getKeywords()).toEqual(['martini']);
     expect(r.getInputSlots()).toEqual(OLD_ROW.inputSlots);
     expect(r.getToolCapabilities()).toEqual(['mixing-glass']);
-    expect(r.getOutputTemplate()).toBe('/trade/hospitality/thing/coupe');
+    expect(r.getOutputTemplate()).toBe('/trade/hospitality/thing/serving-vessel/coupe');
     expect(r.getOutputMaterial()).toBe('/stuff/idea/material/cocktail/martini');
     expect(r.getBaseGrade()).toBeNull();
     // New fields default: no heat gate, bulk application, no ladder row.
@@ -216,5 +216,16 @@ describe('RecipeCatalogue.invalidateCache + warm', () => {
     await catalogue.warm();
     expect(catalogue.knows('new-thing')).toBe(true);
     expect(catalogue.findByKeyword('new')?.getRecipeId()).toBe('new-thing');
+  });
+
+  it('⭐ a recipe filed in a family folder is named by its leaf, and found at its path (row-folders D2)', async () => {
+    store.documents!.push({
+      ...asDocument({ ...OLD_ROW, recipeId: 'filed-thing', name: 'Filed', keywords: ['filed'] }),
+      path: '/generic-objects/recipes/part/filed-thing',
+    });
+    catalogue.invalidateCache();
+    await catalogue.warm();
+    expect(catalogue.getRecipe('filed-thing')?.getName()).toBe('Filed');
+    expect(catalogue.getRecipeAt('/generic-objects/recipes/part/filed-thing')?.getRecipeId()).toBe('filed-thing');
   });
 });

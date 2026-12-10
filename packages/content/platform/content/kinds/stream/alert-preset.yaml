@@ -1,0 +1,15 @@
+# An alert preset (broadcast D9) — one row per alert kind at
+# `/platform/alert-presets/<kind>`: its brand, animation and duration, and
+# a linked and an unlinked form (words as Liquid over name, platform,
+# count, months; a sound's media key; a burst's per-gift sound). `tip`,
+# `arrival` and `verdict` have no unlinked form. Validated by
+# `lib/livestream/AlertPreset`.
+title: Alert preset
+traits:
+  shipped: { dir: alert-presets }
+fields:
+  brand: { type: string, required: true }
+  animation: { type: string, required: true }
+  seconds: { type: number, required: true }
+  linked: { type: map, required: true }
+  unlinked: { type: map }

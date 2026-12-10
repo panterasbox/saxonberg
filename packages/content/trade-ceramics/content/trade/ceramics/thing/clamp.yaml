@@ -30,4 +30,4 @@ data:
   maxBurnPowerW: 4000
   fuelCapacityKg: 2000
   fuelBed:
-    /stuff/idea/material/mineral/coal: 600
+    /stuff/idea/material/organic/coal: 600

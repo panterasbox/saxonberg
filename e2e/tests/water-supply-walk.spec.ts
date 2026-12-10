@@ -18,10 +18,10 @@ import { openWorldAs, runCommand } from './helpers';
  * about the verbs and the words, not the shopping.
  */
 
-const SQUARE = '/world/terminus/market/square';
-const BANK = '/world/terminus/wharfside/bank';
-const HEADGATE = '/world/terminus/hearts-delight/ditch/place/headgate';
-const SEZNICK_BATH = '/world/terminus/mayfield-row/seznick-house/place/bathroom';
+const SQUARE = '/world/terminus/city/market/square';
+const BANK = '/world/terminus/city/wharfside/bank';
+const HEADGATE = '/world/terminus/country/hearts-delight/ditch/place/headgate';
+const SEZNICK_BATH = '/world/terminus/city/mayfield-row/seznick-house/place/bathroom';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 
 async function transcript(page: Page): Promise<string> {

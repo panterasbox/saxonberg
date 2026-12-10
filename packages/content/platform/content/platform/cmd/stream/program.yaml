@@ -1,6 +1,6 @@
 verbs: [program]
 category: stream
-controller: /platform/idea/cmd/stream/ProgramController
+controller: /platform/idea/cmd/stream/program/ProgramController
 description: "A broadcast's standing record: its title, its owner, its calendar and the channels that carry it"
 help: |
   A program is what a broadcast IS between shows — a short name, a title,
@@ -23,8 +23,9 @@ help: |
   channel you linked in your settings) and attaches that channel. A
   program with no channel is still a program.
 
-  You get this verb from the Broadcast app on a phone you carry (`apps
-  install broadcast`), or at a broadcast desk.
+  You get this verb from the Rodney app (`apps install rodney`), on a
+  phone you carry, or at a broadcast desk when your phone is dead — a
+  desk reaches the Rodney you installed, never one you have not.
 
   `program run <name>` puts your stream in a program's chair — then
   `rodney` drives it. `program` on its own shows the program your stream
@@ -39,13 +40,15 @@ examples:
   - cmd: program about cafe-hour
     note: What anyone can read about it
 fallthrough: true
+validators:
+  - /lib/command/validators/requiresRodney
 args:
   - name: rest
     type: string
     required: false
 subcommands:
   create:
-    controller: /platform/idea/cmd/stream/ProgramCreateController
+    controller: /platform/idea/cmd/stream/program/ProgramCreateController
     description: "File a new program under a short name (`program create cafe-hour`)"
     help: |
       File a new program. Its short name — two to thirty-two lower-case
@@ -71,7 +74,7 @@ subcommands:
         field: title
         description: "The program's title — quote it when it has spaces"
   retitle:
-    controller: /platform/idea/cmd/stream/ProgramRetitleController
+    controller: /platform/idea/cmd/stream/program/ProgramRetitleController
     description: "Change a program's title (`program retitle cafe-hour The Cafe Hour`)"
     args:
       - name: name
@@ -82,7 +85,7 @@ subcommands:
         required: true
         greedy: true
   channel:
-    controller: /platform/idea/cmd/stream/ProgramChannelController
+    controller: /platform/idea/cmd/stream/program/ProgramChannelController
     description: "Attach your own channel on twitch, youtube or kick (`program channel cafe-hour twitch`)"
     help: |
       Attach the channel that carries this program on a carrier. It is
@@ -111,7 +114,7 @@ subcommands:
         field: clear
         description: "Remove the program's feed on that carrier"
   run:
-    controller: /platform/idea/cmd/stream/ProgramRunController
+    controller: /platform/idea/cmd/stream/program/ProgramRunController
     description: "Put your stream in the program's chair (`program run cafe-hour`)"
     help: |
       Your stream runs this program from now on: `rodney` drives it, and
@@ -124,7 +127,7 @@ subcommands:
         type: string
         required: true
   about:
-    controller: /platform/idea/cmd/stream/ProgramAboutController
+    controller: /platform/idea/cmd/stream/program/ProgramAboutController
     description: "What anyone can read about a program (`program about cafe-hour`)"
     help: |
       A program's public facts: its title, who owns it, when it airs (from

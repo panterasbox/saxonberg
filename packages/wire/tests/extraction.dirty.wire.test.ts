@@ -71,10 +71,10 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const PIT = '/world/terminus/rejection/quarry/pit';
-const OLD_WORKINGS = '/world/terminus/rejection/place/old-workings';
-const CLAIMS = '/world/terminus/rejection/place/claims-office';
-const ESTUARY = '/world/terminus/estuary/estuary-mouth';
+const PIT = '/world/terminus/hills/rejection/quarry/pit';
+const OLD_WORKINGS = '/world/terminus/hills/rejection/place/old-workings';
+const CLAIMS = '/world/terminus/hills/rejection/place/claims-office';
+const ESTUARY = '/world/terminus/coast/estuary/estuary-mouth';
 const HEATH = '/world/moor/stormy-heath';
 
 /** Walk a route, failing loudly on the step that does not exist. */

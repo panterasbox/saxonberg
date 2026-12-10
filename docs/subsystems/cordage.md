@@ -35,12 +35,12 @@ Protocols (kernel, `lib/spatial/`): **`Tieable`** (`tieTo(by, load, knot)` /
 
 | verb | view | the thing that decides |
 |---|---|---|
-| `tie` `<gear> to <load> [with <knot>]` | `platform/cmd/inventory/tie.yaml` | `Tieable.tieTo` |
-| `untie <thing>` | `platform/cmd/inventory/untie.yaml` | `Tieable.untieBy` |
-| `tug <end>` | `platform/cmd/inventory/tug.yaml` | `LineEnd.tug` |
+| `tie` `<gear> to <load> [with <knot>]` | `platform/cmd/inventory/cordage/tie.yaml` | `Tieable.tieTo` |
+| `untie <thing>` | `platform/cmd/inventory/cordage/untie.yaml` | `Tieable.untieBy` |
+| `tug <end>` | `platform/cmd/inventory/cordage/tug.yaml` | `LineEnd.tug` |
 | `cut <rope> at <length>` | `platform/cmd/crafting/cut.yaml` | `Rope.cutPlan` (a `cutting` tool) |
 | `splice <rope> to <rope>` / `splice` at a pole | `platform/cmd/crafting/splice.yaml` | `Spliceable.spliceBy` |
-| `coil <rope>` | `platform/cmd/inventory/coil.yaml` | `Rope.coilPlan` |
+| `coil <rope>` | `platform/cmd/inventory/cordage/coil.yaml` | `Rope.coilPlan` |
 | `climb down` / `climb up` | `platform/cmd/movement/climb.yaml` | the enablement walk finds the rope / its end |
 | `belay <person> [with <rope>]`; off the belay = `untie <rope>` | `platform/cmd/movement/belay.yaml` | `Rope.belayFor` → `BelayEngagement`; `Rope.untieBy` ends it (climber stays tied) |
 | `twist <yarn | strands> [--yarns n] [--length m] [--mark c]` | `trade/cordage/cmd/cordage/twist.yaml` | `RopeJack.twistPlan` |
@@ -48,7 +48,7 @@ Protocols (kernel, `lib/spatial/`): **`Tieable`** (`tieTo(by, load, knot)` /
 | `dip <rope> in <tar tub>` | the kernel `dip` | `GlazeTub` lays a pitch coat |
 | `analyze lay <rope>` | the kernel `analyze` | `LayReading` |
 
-## The numbers (grain — dials in `settings/cordage.yaml`)
+## The numbers (grain — dials in `settings/economy/cordage.yaml`)
 
 - **Mass**: `ρ · 0.6 · π(d/2)² · length`, × 1.15 tarred; rows author none.
 - **Strength**: `toughness × cordage.tenacityMPaPerToughness (25)` MPa ×
@@ -112,7 +112,7 @@ but its end is re-minted only by untying and tying again.
 
 ## The places
 
-- **The Wharfside ropewalk** (`/world/terminus/wharfside/ropewalk/`), off the
+- **The Wharfside ropewalk** (`/world/terminus/city/wharfside/ropewalk/`), off the
   towpath by a `ropewalk` exit: a 300 m walk, the jack, a tar tub of pitch
   (`GlazeTub`), the ropekeeper Agnes Tarrow and her counter (50 m coils,
   hemp line, hemp yarn, rigging knives, bow lines; she buys no rope back).

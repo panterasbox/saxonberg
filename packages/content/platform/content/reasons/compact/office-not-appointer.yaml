@@ -1,0 +1,7 @@
+# `office assign` or `office vacate` by someone who does not hold the
+# office that seats the seat named — today, anyone but the Prime Minister
+# (archive D5).
+facts:
+  appointer: text
+says: "Only the {{ appointer }} seats that office."
+topic: shell.error

@@ -21,7 +21,7 @@ data:
   # `head`. Re-hanging a head on a fresh helve is `fit helve to axe`.
   bill:
     parts:
-      - { part: axe-head, template: /trade/smithing/thing/axe-head, count: 1, role: structural, material: /stuff/idea/material/element/iron, form: bladed }
-      - { part: helve, template: /trade/carpentry/thing/axe-haft, count: 1, role: structural, material: /stuff/idea/material/wood/ash }
+      - { part: axe-head, template: /trade/smithing/thing/part/axe-head, count: 1, role: structural, material: /stuff/idea/material/element/iron, form: bladed }
+      - { part: helve, template: /trade/carpentry/thing/timber/axe-haft, count: 1, role: structural, material: /stuff/idea/material/wood/ash }
     joints:
       - { key: hafting, method: /platform/joints/wedged, members: [axe-head, helve] }

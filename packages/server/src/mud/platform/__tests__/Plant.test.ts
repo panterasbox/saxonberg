@@ -42,7 +42,7 @@ import {
   installV1QuantityTagTables,
 } from '../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { buildAllModalities } from '../../lib/perception/modalities/__tests__/test-helpers';
-import '../idea/WorldClockRegistry';
+import '../idea/registry/WorldClockRegistry';
 
 /** A lit room. */
 class LitRoom extends AmbientLitMixin(Place) {}

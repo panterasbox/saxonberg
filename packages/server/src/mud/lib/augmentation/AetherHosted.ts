@@ -57,6 +57,29 @@ export interface AetherHosted {
    * app on nobody's line.
    */
   whereFor(viewer: Stuff): string;
+  /**
+   * The host's record is back — this app's kept fields AND its person
+   * (contents, placement) are restored. Re-arm whatever ran on them.
+   *
+   * @hook Raised by the host ({@link AetherHost.notifyAppsRestored}) once
+   *   per record restore, after the whole record is back. Default: nothing.
+   */
+  onRestored(): void;
+  /**
+   * The person ran a command — its VERB only, never its arguments; a
+   * forced (runtime) command is not raised.
+   *
+   * @hook Raised by the host ({@link AetherHost.notifyAppsActed}). Default:
+   *   nothing.
+   */
+  onPersonActed(verb: string): void;
+  /**
+   * One of the person's client facts moved (`setClientState`), by key.
+   *
+   * @hook Raised by the host ({@link AetherHost.notifyAppsClientFact}).
+   *   Default: nothing.
+   */
+  onClientFact(key: string): void;
 }
 
 export function AetherHostedMixin<TBase extends MixinConstructor<Stuff>>(
@@ -106,6 +129,15 @@ export function AetherHostedMixin<TBase extends MixinConstructor<Stuff>>(
       const through = user.lineReach(null).throughPhrase(viewer);
       return through ? `on your line, ${through}` : "on your line";
     }
+
+    /** See {@link AetherHosted.onRestored}. Default: nothing to re-arm. */
+    onRestored(): void {}
+
+    /** See {@link AetherHosted.onPersonActed}. Default: not listening. */
+    onPersonActed(_verb: string): void {}
+
+    /** See {@link AetherHosted.onClientFact}. Default: not listening. */
+    onClientFact(_key: string): void {}
 
     /**
      * R2.x live-ref cleanup. If this update is destructed directly

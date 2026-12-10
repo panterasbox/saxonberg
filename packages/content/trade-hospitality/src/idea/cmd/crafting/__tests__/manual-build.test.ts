@@ -32,7 +32,7 @@ import { Quantity } from "@saxonberg/server/mud/lib/quantity";
 import Food from "@saxonberg/server/mud/platform/idea/material/Food";
 import { Idea } from "@saxonberg/server/mud/lib/stuff/Idea";
 import { EventApi } from "@saxonberg/server/mud/api/event";
-import EventRegistry from "@saxonberg/server/mud/platform/idea/EventRegistry";
+import EventRegistry from "@saxonberg/server/mud/platform/idea/registry/EventRegistry";
 import { CommandGiverMixin } from "@saxonberg/server/mud/lib/command/CommandGiver";
 import { EngagedMixin } from "@saxonberg/server/mud/lib/activity/Engaged";
 import { SensorMixin } from "@saxonberg/server/mud/lib/message/Sensor";
@@ -41,7 +41,7 @@ import { ContainableMixin } from "@saxonberg/server/mud/lib/spatial/Containable"
 import GradedReceptacle from "@saxonberg/server/mud/platform/thing/GradedReceptacle";
 import CraftVessel from "@saxonberg/server/mud/platform/thing/CraftVessel";
 import CocktailShaker from "../../../../thing/CocktailShaker";
-import RecipeCatalogue from "@saxonberg/server/mud/platform/idea/RecipeCatalogue";
+import RecipeCatalogue from "@saxonberg/server/mud/platform/idea/catalogue/RecipeCatalogue";
 import { rememberDisciplines } from "@saxonberg/server/mud/lib/advancement/__tests__/discipline-fixtures";
 import { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import {
@@ -138,7 +138,7 @@ beforeEach(async () => {
   // on start → the EventRegistry must be bootstrapped.
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, "/platform/idea/EventRegistry");
+    Stuff._stampTemplatePath(r, "/platform/idea/registry/EventRegistry");
     return r;
   });
   StuffApi.unregister(reg);
@@ -161,13 +161,13 @@ beforeEach(async () => {
       { slot: "mod", category: "vermouth", minGrade: "fair", measureL: 0.01 },
     ],
     toolCapabilities: ["mixing-glass"],
-    outputTemplate: "/trade/hospitality/thing/coupe",
+    outputTemplate: "/trade/hospitality/thing/serving-vessel/coupe",
     outputMaterial: MARTINI_MAT,
     baseGradeBand: "",
   });
   const catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    "/platform/idea/RecipeCatalogue",
+    "/platform/idea/catalogue/RecipeCatalogue",
   );
   await catalogue.warm();
   // CraftingApi's other need, the discipline dictionary — stood at boot

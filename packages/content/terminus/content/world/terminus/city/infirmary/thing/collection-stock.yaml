@@ -1,0 +1,23 @@
+# The collection cold case — the producer FLOOR (blood build D13). It names
+# each Terminus unit as a line and the reset sweep makes it up to par (the
+# Veshko-floor shape — the game's sanctioned production abstraction). The
+# runner carries from here to the ward fridge.
+class: /trade/shopkeeping/thing/Stock
+data:
+  shortDescription: collection cold case
+  keywords: [case, stock, collection, cold-case, coldcase]
+  register: proper
+  longDescription: |
+    A steel-doored cold case along the collection-room wall, racked for
+    labelled units. Goodkin's carts fill it; the runner empties it toward
+    the ward.
+  businessPath: /world/terminus/city/infirmary/idea/bloodworks
+  # ⭐ The producer names its lines (the scan sweep's review, 2026-10-15):
+  # the reset sweep makes each one up to par here. The goods say nothing
+  # about where they are made.
+  stockLines:
+    - { itemTemplatePath: /world/terminus/city/infirmary/thing/unit-a, par: 2 }
+    - { itemTemplatePath: /world/terminus/city/infirmary/thing/unit-ab, par: 1 }
+    - { itemTemplatePath: /world/terminus/city/infirmary/thing/unit-b, par: 2 }
+    - { itemTemplatePath: /world/terminus/city/infirmary/thing/unit-o, par: 4 }
+  mass: 60

@@ -9,8 +9,8 @@ import type Interactive from '../Interactive';
 import { StuffApi } from '../../../api/stuff';
 import { ShellApi } from '../../../api/shell';
 import { CommandLineApi } from '../../../api/command-line';
-import type CardRegistry from '../CardRegistry';
-import type { CardOpenOptions, CardListing, CardArrangeAction } from '../CardRegistry';
+import type CardRegistry from '../registry/CardRegistry';
+import type { CardOpenOptions, CardListing, CardArrangeAction } from '../registry/CardRegistry';
 import type { CardCloseReason, CardId, CardPlacement, ArrangementCard, TerminalFilter } from '@saxonberg/types';
 import type { CommandContext } from '../../../api/command';
 import { CARDS } from '../../../lib/connection/Cards';
@@ -26,7 +26,7 @@ const CardCallers = SecurityPolicies.AnyOf(
 // Module-level so it survives the logic singleton's destruct/recreate
 // across HMR. `findByTemplatePath` is O(1), so no cache is needed.
 
-const REGISTRY_PATH = '/platform/idea/CardRegistry';
+const REGISTRY_PATH = '/platform/idea/registry/CardRegistry';
 
 let registryClass: (new () => CardRegistry) | null = null;
 
@@ -57,7 +57,7 @@ function resolveRegistry(): CardRegistry {
     throw new Error(
       'CardLogic: CardRegistry not bootstrapped and its class is not ' +
         'registered. Either run BootstrapManager.run() or import ' +
-        "'../CardRegistry' so its module-load side effect registers the class.",
+        "'../registry/CardRegistry' so its module-load side effect registers the class.",
     );
   }
   const reg = StuffApi.createSync<CardRegistry>(
@@ -77,7 +77,7 @@ function resolveRegistry(): CardRegistry {
  * Lives at `/platform/idea/api/card` (a stateless `Stuff` singleton, no backing
  * `Template`); the statics on `CardApi` forward here via
  * `StuffApi.singletonSync`. All card state lives on the `CardRegistry`
- * at `/platform/idea/CardRegistry`, resolved via the module-level
+ * at `/platform/idea/registry/CardRegistry`, resolved via the module-level
  * `resolveRegistry()` — which survives this singleton's
  * destruct/recreate across HMR, so `dest /platform/idea/api/card` reloads the
  * logic without closing anybody's cards.

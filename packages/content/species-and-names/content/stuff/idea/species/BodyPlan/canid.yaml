@@ -29,7 +29,7 @@ data:
   # part it hangs from (`at`). The expansion reproduces the keys and the
   # tissue shares this plan always had.
   modules:
-    - { module: /species-and-names/body-modules/torso-quadruped, as: [body.torso] }
-    - { module: /species-and-names/body-modules/head-canid, as: [body.head], at: body.torso }
-    - { module: /species-and-names/body-modules/leg-fore-quadruped, as: [body.leg.frontLeft, body.leg.frontRight], at: body.torso, innervatedBy: [body.torso.spine.lower], gait: [crawl] }
-    - { module: /species-and-names/body-modules/leg-hind-quadruped, as: [body.leg.rearLeft, body.leg.rearRight], at: body.torso, innervatedBy: [body.torso.spine.lower], gait: [crawl] }
+    - { module: /species-and-names/body-modules/torso/torso-quadruped, as: [body.torso] }
+    - { module: /species-and-names/body-modules/head/head-canid, as: [body.head], at: body.torso }
+    - { module: /species-and-names/body-modules/leg/leg-fore-quadruped, as: [body.leg.frontLeft, body.leg.frontRight], at: body.torso, innervatedBy: [body.torso.spine.lower], gait: [crawl] }
+    - { module: /species-and-names/body-modules/leg/leg-hind-quadruped, as: [body.leg.rearLeft, body.leg.rearRight], at: body.torso, innervatedBy: [body.torso.spine.lower], gait: [crawl] }

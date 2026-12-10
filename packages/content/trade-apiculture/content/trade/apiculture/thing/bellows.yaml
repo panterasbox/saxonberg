@@ -16,8 +16,8 @@ data:
   _materialPath: /stuff/idea/material/wood/pine
   bill:
     parts:
-      - { part: cheek, plural: cheeks, template: /trade/carpentry/thing/frame-bar, count: 2, role: structural, material: /stuff/idea/material/wood/pine }
+      - { part: cheek, plural: cheeks, template: /trade/carpentry/thing/timber/frame-bar, count: 2, role: structural, material: /stuff/idea/material/wood/pine }
       - { part: gusset, template: /trade/tanning/thing/bellows-gusset, count: 1, role: structural, material: /stuff/idea/material/organic/leather }
-      - { part: rivet, plural: rivets, template: /trade/smithing/thing/rivet, count: 4, role: fastener, material: /stuff/idea/material/element/iron }
+      - { part: rivet, plural: rivets, template: /trade/smithing/thing/part/rivet, count: 4, role: fastener, material: /stuff/idea/material/element/iron }
     joints:
       - { key: gusseting, method: /platform/joints/riveted, members: [cheek, gusset], fastener: rivet }

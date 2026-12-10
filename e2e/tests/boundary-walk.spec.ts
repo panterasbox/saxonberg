@@ -15,10 +15,10 @@ import { openWorldAs, runCommand, tipText } from './helpers';
  * west`, `go west`) parse and answer without a prompt.
  */
 
-const BANK = '/world/terminus/wharfside/bank';
-const HUT = '/world/terminus/rejection/place/glaziers-hut';
+const BANK = '/world/terminus/city/wharfside/bank';
+const HUT = '/world/terminus/hills/rejection/place/glaziers-hut';
 const HALL_LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
-const PUMP_DOOR = '/world/terminus/wharfside/thing/pump-house-door';
+const PUMP_DOOR = '/world/terminus/city/wharfside/thing/pump-house-door';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 
 async function transcript(page: Page): Promise<string> {

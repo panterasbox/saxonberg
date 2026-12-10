@@ -5,34 +5,18 @@
  */
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import YAML from 'yaml';
+import { effectiveRows } from '@saxonberg/server/pack-roots';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import Boat from '../thing/Boat';
 import Propulsion from '../thing/Propulsion';
 
-const CONTENT_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-
 beforeEach(() => StuffApi.clearAll());
 afterEach(() => {
   vi.restoreAllMocks();
   StuffApi.clearAll();
 });
-
-/** Every `.yaml` under a directory, recursively. */
-function yamlFiles(dir: string, out: string[] = []): string[] {
-  for (const name of readdirSync(dir)) {
-    if (name === 'node_modules') continue;
-    const p = join(dir, name);
-    if (statSync(p).isDirectory()) yamlFiles(p, out);
-    else if (name.endsWith('.yaml')) out.push(p);
-  }
-  return out;
-}
 
 describe('Boat (river D19, D38)', () => {
   it('is a thing you sit in: not positioned, not voyaging — its position is its container’s', () => {
@@ -44,16 +28,11 @@ describe('Boat (river D19, D38)', () => {
 
   it('⭐⭐ every Boat row in every pack is a transport KIND row — so its zone is null for life', () => {
     const offenders: string[] = [];
-    for (const file of yamlFiles(CONTENT_ROOT)) {
-      if (!file.includes(`${'/content/'}`)) continue;
-      let doc: { class?: string } | null = null;
-      try {
-        doc = YAML.parse(readFileSync(file, 'utf8')) as { class?: string } | null;
-      } catch {
-        continue;
-      }
-      if (doc?.class !== '/system/transport/thing/Boat') continue;
-      if (!file.includes('/transport/content/system/transport/thing/')) offenders.push(file);
+    // ⭐ Through the one reader (#213): a boat that extends a boat kind
+    // states no class, and a raw `class` match would skip her silently.
+    for (const r of effectiveRows(undefined, { includeAbstract: true })) {
+      if (r.class !== '/system/transport/thing/Boat') continue;
+      if (!r.file.includes('/transport/content/system/transport/thing/')) offenders.push(r.file);
     }
     expect(offenders, 'a boat row under a venue would be zoned, and stuck at its first landing').toEqual([]);
   });

@@ -79,7 +79,7 @@ describe('⭐ a derived read asks for its sibling capability', () => {
 
   it('a broken piece falls back to the cast template only for a thing that melts', () => {
     expect(makeStuff(() => new BreaksOnly()).getBrokenTemplate()).toBe('');
-    expect(makeStuff(() => new MeltsAndExpands()).getBrokenTemplate()).toBe('/stuff/thing/Casting');
+    expect(makeStuff(() => new MeltsAndExpands()).getBrokenTemplate()).toBe('/stuff/thing/casting/Casting');
   });
 
   it('the boil-down needs a boiling point: without Volatility the elevated boil is 0', () => {

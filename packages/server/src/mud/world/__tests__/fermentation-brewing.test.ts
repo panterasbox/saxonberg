@@ -49,7 +49,7 @@ class Grower extends SensorMixin(
 ) {
   static _mixinName = 'BrewingTestGrower';
 }
-import '../../platform/idea/WorldClockRegistry';
+import '../../platform/idea/registry/WorldClockRegistry';
 import { forgetProfiles, rememberProfile } from '../../lib/maturation/__tests__/profiles';
 import { TestHarnessApi } from '../../api/test-harness';
 

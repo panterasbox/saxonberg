@@ -4,7 +4,7 @@
 # holder's stature. A human (1.75 m) holds it in one; a gnome (1.0 m)
 # needs both. Its 1.0 m is the arithmetic of that: the length rule's
 # threshold is 0.6 of stature (1.05 m for a human, 0.6 m for a gnome).
-extends: /stuff/thing/blade-weapon
+extends: /stuff/thing/kind/blade-weapon
 data:
   shortDescription: longsword
   keywords: [longsword, sword, long]

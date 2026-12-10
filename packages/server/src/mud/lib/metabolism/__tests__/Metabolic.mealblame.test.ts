@@ -43,7 +43,7 @@ import { AccountabilityApi } from '../../../api/accountability';
 import Condition from '../../../platform/idea/Condition';
 import { TemplatePathPrefixes } from '../../paths';
 import { WorldClockApi } from '../../../api/worldclock';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { TemplatePaths } from '../../paths';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';

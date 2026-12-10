@@ -41,7 +41,7 @@ function makeVessel(amountL: number): TestVessel {
 // these — so this suite asserts the round-trip of the facts, not of a
 // derived string.
 const ROOT = '/stuff/idea/material/food/root-vegetable';
-const MEAT = '/stuff/idea/material/food/stew-meat';
+const MEAT = '/stuff/idea/material/food/meat/stew-meat';
 const STEW_PAYLOAD: BulkPayload = {
   recipeId: 'hearty-stew',
   makeup: [

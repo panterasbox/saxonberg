@@ -73,7 +73,7 @@ describe('Quantity — electricity units', () => {
   describe('marshaller path encoding', () => {
     it('encodes S/m as S-per-m', () => {
       expect(QuantityMarshaller.pathFor('S/m')).toBe(
-        '/platform/idea/persistence/QuantityMarshaller/S-per-m',
+        '/platform/idea/persistence/QuantityMarshaller/compound/S-per-m',
       );
     });
 

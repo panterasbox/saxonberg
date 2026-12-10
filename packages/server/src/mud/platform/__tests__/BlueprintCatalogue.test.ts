@@ -12,7 +12,7 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import BlueprintCatalogue from '../idea/BlueprintCatalogue';
+import BlueprintCatalogue from '../idea/catalogue/BlueprintCatalogue';
 import { Blueprint } from '../../lib/studio/Blueprint';
 import { DocumentApi } from '../../api/document';
 import { TemplateApi } from '../../api/template';

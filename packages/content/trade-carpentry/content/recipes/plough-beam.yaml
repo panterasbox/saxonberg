@@ -5,7 +5,7 @@ keywords: [plough-beam]
 inputSlots:
   - { slot: stock, category: wood, minGrade: fair, kind: item, count: 1 }
 toolCapabilities: [cutting]
-outputTemplate: /trade/carpentry/thing/plough-beam
+outputTemplate: /trade/carpentry/thing/timber/plough-beam
 outputMaterial: ''
 outputApplication: tangible
 difficulty: standard

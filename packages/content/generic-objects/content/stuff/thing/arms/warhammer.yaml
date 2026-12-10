@@ -10,7 +10,7 @@
 # metal a particular one is made of, so it does not say — the shape is
 # the row's and the metal is the instance's, and `analyze weapon` is
 # where you find out.
-extends: /stuff/thing/bludgeon
+extends: /stuff/thing/kind/bludgeon
 data:
   shortDescription: war-hammer
   keywords: [war-hammer]
@@ -38,8 +38,8 @@ data:
   # `_detailMaterialPaths` above.
   bill:
     parts:
-      - { part: warhammer-head, template: /trade/smithing/thing/warhammer-head, count: 1, role: structural, material: /stuff/idea/material/alloy/steel }
-      - { part: haft, template: /trade/carpentry/thing/straight-haft, count: 1, role: structural, material: /stuff/idea/material/wood/oak }
+      - { part: warhammer-head, template: /trade/smithing/thing/part/warhammer-head, count: 1, role: structural, material: /stuff/idea/material/alloy/steel }
+      - { part: haft, template: /trade/carpentry/thing/timber/straight-haft, count: 1, role: structural, material: /stuff/idea/material/wood/oak }
     joints:
       - { key: hafting, method: /platform/joints/wedged, members: [warhammer-head, haft] }
   # ⭐ Size and carrying (W6 arms audit): its shape is a ROD and its box

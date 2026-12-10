@@ -25,7 +25,7 @@ import BarStock from '../../../../thing/BarStock';
 import Casting from '@saxonberg/server/mud/platform/thing/MetalCasting';
 import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
-import RecipeCatalogue from '@saxonberg/server/mud/platform/idea/RecipeCatalogue';
+import RecipeCatalogue from '@saxonberg/server/mud/platform/idea/catalogue/RecipeCatalogue';
 import {
   TestActor,
   TestKnife,
@@ -248,7 +248,7 @@ describe('the by-hand smithing path', () => {
       discipline: 'smithing',
     });
     await StuffApi.findByTemplatePath<RecipeCatalogue>(
-      '/platform/idea/RecipeCatalogue',
+      '/platform/idea/catalogue/RecipeCatalogue',
     )!.warm();
 
     const striker = makeTool('striking');

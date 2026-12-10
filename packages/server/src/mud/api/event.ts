@@ -31,6 +31,8 @@ import { SecurityApi } from './security';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { ModuleApi } from './module';
+import { MixinApi } from './mixin';
+import type { Stuff } from '../lib/stuff/Stuff';
 import { SecurityError } from '../lib/security/errors';
 import { Events, type EventName } from '../lib/events';
 import {
@@ -39,7 +41,7 @@ import {
   type PropAccessCheck,
   type PropValue,
 } from '../lib/stuff/Propertied';
-import type EventRegistry from '../platform/idea/EventRegistry';
+import type EventRegistry from '../platform/idea/registry/EventRegistry';
 import type EventSubscriptions from '../platform/idea/EventSubscriptions';
 import type { SubscriptionRecord } from '../platform/idea/EventSubscriptions';
 import { FieldChangedEvent } from '../lib/events/FieldChangedEvent';
@@ -174,7 +176,7 @@ export class EventApi {
   static #registry(): EventRegistry | null {
     if (this.#registryRef) return this.#registryRef;
     const reg = StuffApi.findByTemplatePath<EventRegistry>(
-      '/platform/idea/EventRegistry'
+      '/platform/idea/registry/EventRegistry'
     );
     if (!reg) return null;
     this.#registryRef = reg;
@@ -276,6 +278,26 @@ export class EventApi {
       // A static frame's target is the class; an instance frame's, the instance.
       const id = ModuleApi.lookup(originator as object) ?? ModuleApi.lookup((originator as { constructor: object }).constructor);
       return id === moduleId;
+    };
+  }
+
+  /**
+   * `emittableBy` for a show change (broadcast D61): the originator (the
+   * frame just below EventApi's) composes `BroadcastMixin` and the
+   * payload's `playerId` is its own streamer's.
+   */
+  static #emittableByOwnShow(): PropAccessCheck<PropValue> {
+    const base = EventApi.emittableBy();
+    return (prop, op, special) => {
+      if (!base(prop, op, special)) return false;
+      if (op !== PropOperations.Set) return true;
+      const stack = ExecutionContextApi.getCallStack();
+      const originator = stack[findClassFrame(stack, EventApi) - 1]?.target;
+      if (originator == null || typeof originator !== 'object') return false;
+      const host = originator as Stuff;
+      if (!MixinApi.isBroadcastHost(host)) return false;
+      const playerId = (special as { playerId?: unknown } | null)?.playerId;
+      return typeof playerId === 'string' && playerId === host.getStreamerId();
     };
   }
 
@@ -395,12 +417,15 @@ export class EventApi {
       [Events.ModuleRolledBack]: EventApi.emittableBy(HotReloadApi),
       [Events.ModuleUnloaded]: EventApi.emittableBy(HotReloadApi),
       [Events.ModuleReloadFailed]: EventApi.emittableBy(HotReloadApi),
-      // Open emit — every `BroadcastMixin` (one per played body) is an
-      // emitter; the feed routes by the payload's `playerId`, and a body
-      // can only describe its own show.
-      [Events.StreamShowChanged]: EventApi.emittableBy(),
-      // Open emit — `Avatar.enter` on a first arrival.
-      [Events.PlayerFirstArrival]: EventApi.emittableBy(),
+      // Every `BroadcastMixin` (one per installed Rodney) is an emitter,
+      // and only of its OWN person's show (broadcast D61): the feed routes
+      // by the payload's `playerId`, so a forged one would land on another
+      // streamer's overlay.
+      [Events.StreamShowChanged]: EventApi.#emittableByOwnShow(),
+      // An alert is worded and released only by the stream's own logic
+      // (broadcast D9, P17) — never forged onto a streamer's overlay. By
+      // module id: importing the logic here would close a load cycle.
+      [Events.StreamAlert]: EventApi.#emittableByModule('/platform/idea/api/StreamLogic#StreamLogic'),
       // Open emit — `StreamRelay.deliver` emits one per relayed line; the
       // backend BroadcastFeed filters to the OVERLAY_* channels.
       [Events.RelayMessage]: EventApi.emittableBy(),
@@ -423,6 +448,10 @@ export class EventApi {
       // module id (a named export: `<module>#<Class>`) — importing the logic
       // here would close a load cycle, as the relay's would.
       [Events.CourtVerdict]: EventApi.#emittableByModule('/platform/idea/api/CourtLogic#CourtLogic'),
+      // An office changing hands is the Compact's own announcement
+      // (archive D6, P17): only `CompactLogic`'s appointment act emits it.
+      // Named by module id, as the court's is, to keep the load order clear.
+      [Events.OfficeChanged]: EventApi.#emittableByModule('/platform/idea/api/CompactLogic#CompactLogic'),
       // Open emit — `ContractLogic`'s settle path is the only emitter,
       // and naming it here would import the logic singleton into this
       // module and form a load cycle (event → contract → ContractLogic →

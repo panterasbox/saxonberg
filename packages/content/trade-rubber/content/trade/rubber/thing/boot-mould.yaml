@@ -4,16 +4,11 @@
 # mould keeps it until you take it out. Reusable; it wears by a cast.
 # ⭐ `discipline: chemistry` is deliberately the MENDING trade of what it
 # casts: a moulded good is one piece, and its mending is a chemist's.
-class: /platform/thing/Mould
+extends: /trade/rubber/thing/kind/mould
 data:
   shortDescription: boot mould
   keywords: [mould, mold, boot-mould, "boot mould", "boot mold"]
   longDescription: >-
     A pair of heavy bronze lasts and their shells, hinged, the cavity a boot's shape between them.
-  interiorBulk: true
-  interiorCapacity: 2
   castTemplate: /trade/rubber/thing/rubber-boots
-  discipline: chemistry
-  gradeBand: fine
-  _materialPath: /stuff/idea/material/alloy/bronze
   mass: 9

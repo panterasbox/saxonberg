@@ -12,7 +12,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'fs';
-import { dirname, join } from 'path';
+import { basename, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { TOPIC_ROOTS } from '@saxonberg/types';
@@ -35,13 +35,15 @@ interface SeedData {
 
 function loadCorpus(): Map<string, SeedData> {
   const out = new Map<string, SeedData>();
-  for (const file of readdirSync(SEEDS)) {
-    if (!file.endsWith('.yaml')) continue;
-    const parsed = YAML.parse(readFileSync(join(SEEDS, file), 'utf8')) as {
+  // ⭐ Recursive, keyed by the file's LEAF: a family folder groups the
+  // files and never changes the key (row-folders D2).
+  for (const rel of readdirSync(SEEDS, { recursive: true }) as string[]) {
+    if (!rel.endsWith('.yaml')) continue;
+    const parsed = YAML.parse(readFileSync(join(SEEDS, rel), 'utf8')) as {
       data?: SeedData;
     };
     // A topic is a document: the file IS its data.
-    out.set(file.slice(0, -'.yaml'.length), (parsed as unknown as Record<string, unknown>) ?? {});
+    out.set(basename(rel, '.yaml'), (parsed as unknown as Record<string, unknown>) ?? {});
   }
   return out;
 }
@@ -168,3 +170,4 @@ describe('topic taxonomy — the tree carries subject, not facets', () => {
     expect(verbish).toEqual([]);
   });
 });
+

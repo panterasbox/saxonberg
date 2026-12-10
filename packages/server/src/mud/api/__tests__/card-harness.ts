@@ -13,7 +13,7 @@ import { StuffApi } from '../stuff';
 import { EventApi } from '../event';
 import { CommandApi } from '../command';
 import { stampTemplatePathForTest } from '../../lib/security/__tests__/test-setup';
-import EventRegistry from '../../platform/idea/EventRegistry';
+import EventRegistry from '../../platform/idea/registry/EventRegistry';
 import Interactive from '../../platform/idea/Interactive';
 import Avatar from '../../platform/agent/PrimaryAvatar';
 import Locale from '../../platform/place/Locale';
@@ -48,7 +48,7 @@ export interface Harness {
 
 async function bootEventRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => new EventRegistry());
-  stampTemplatePathForTest(reg, '/platform/idea/EventRegistry');
+  stampTemplatePathForTest(reg, '/platform/idea/registry/EventRegistry');
   EventApi._setRegistryForTesting(reg);
 }
 

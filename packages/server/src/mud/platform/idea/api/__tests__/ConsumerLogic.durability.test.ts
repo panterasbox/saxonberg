@@ -18,9 +18,9 @@ import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ConsumerApi } from '../../../../api/consumer';
 import { EventApi } from '../../../../api/event';
-import EventRegistry from '../../EventRegistry';
+import EventRegistry from '../../registry/EventRegistry';
 import { StuffApi } from '../../../../api/stuff';
-import ParticipationStandings from '../../ParticipationStandings';
+import ParticipationStandings from '../../standings/ParticipationStandings';
 import { makeStuffAtPath, asSystem } from '../../../../lib/security/__tests__/test-setup';
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { Idea } from '../../../../lib/stuff/Idea';
@@ -37,7 +37,7 @@ let idCounter = 0;
 async function makeRegistry(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
-    Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+    Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
     return r;
   });
   StuffApi.unregister(reg);
@@ -128,11 +128,11 @@ afterEach(() => {
 async function bootConsumer(): Promise<void> {
   const s =
     StuffApi.findByTemplatePath<ParticipationStandings>(
-      '/platform/idea/ParticipationStandings',
+      '/platform/idea/standings/ParticipationStandings',
     ) ??
     makeStuffAtPath(
       () => new ParticipationStandings(),
-      '/platform/idea/ParticipationStandings',
+      '/platform/idea/standings/ParticipationStandings',
     );
   await s.warm();
 }

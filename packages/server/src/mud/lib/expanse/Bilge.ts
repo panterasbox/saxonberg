@@ -45,7 +45,7 @@ export const SEAM_BANDS: ReadonlyArray<readonly [number, string]> = [
  * second per meter of her length, each a setting (`ship.leak.<band>`). A
  * sound hull is tight; a worn one weeps at every seam. Retuned against
  * *nothing fails over a weekend away* (the arithmetic is in
- * `platform/content/settings/ship.yaml`).
+ * `platform/content/settings/world/ship.yaml`).
  */
 const SEAM_LPS_PER_M: Readonly<Record<string, number>> = {
   sound: 0,

@@ -66,7 +66,7 @@ These are the SSB subclasses.
 
 | field | source | value for a room |
 |---|---|---|
-| displayName | `Stuff` `getPresentation()` | header phrase; also the card **title** (`platform/idea/CardRegistry.ts:409-411`) |
+| displayName | `Stuff` `getPresentation()` | header phrase; also the card **title** (`platform/idea/registry/CardRegistry.ts:409-411`) |
 | primaryKeyword | `Perceptible` | first keyword |
 | shortDescription, longDescription, illustration | `Visible` (`lib/description/Visible.ts:185-226`) | `longDescription` = `getMarkupLong(viewer)` **with augmenters** (detail anchors, stand phrase…) |
 | details | `Detailed` | `[{ids:[key,...keywords], description, hasChildren}]`, viewer-lensed |

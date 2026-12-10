@@ -733,6 +733,35 @@ export const AppSettingKeys = {
    */
   streamStatsPollMs: "stream.statsPollMs",
   /**
+   * ⭐ The broadcast's signals (broadcast D5) — grain values the drive
+   * pins. A signal fires when the last window's count (chat lines, or the
+   * rise in reactions) is at least `signalFactor ×` the broadcast's running
+   * per-window rate and at least `signalFloor`; none lands within
+   * `signalGapMs` of another signal or a human mark. Wall-time
+   * milliseconds: the stream is interface tier, outside the fiction.
+   */
+  streamSignalFactor: "stream.signalFactor",
+  streamSignalWindowMs: "stream.signalWindowMs",
+  streamSignalGapMs: "stream.signalGapMs",
+  streamSignalFloor: "stream.signalFloor",
+  /**
+   * The mark window (broadcast — `rodney mark` / `rodney cut`): how far
+   * before and after the press a mark's clip reaches. Wall-time ms.
+   */
+  streamMarkBackMs: "stream.markBackMs",
+  streamMarkForwardMs: "stream.markForwardMs",
+  /**
+   * The crawl's no-repeat window (broadcast D6): a line that has shown
+   * does not return inside it — the door line and the streamer's own and
+   * preset lines excepted. Wall-time ms.
+   */
+  streamTickerWindowMs: "stream.tickerWindowMs",
+  /**
+   * The alert burst (broadcast D9): gift subs from one gifter inside this
+   * window, counted from the first, leave as one alert. Wall-time ms.
+   */
+  streamAlertBurstMs: "stream.alertBurstMs",
+  /**
    * ⭐ The program the front page features (stream arrival D14) — a
    * program's short name, or empty for none. It is the Compact's choice,
    * not a fact about any program; unset, the page has no show band.
@@ -2543,7 +2572,7 @@ export const AppSettingKeys = {
    * per-read dial (`Metabolic.ts` / `Exerting.ts` read `AppApi.setting`
    * on each use) so a wizard can turn a season up inside one session
    * with `config` and turn it back. Values ship in
-   * `platform/content/settings/body.yaml`; the rates are playtest, the
+   * `platform/content/settings/body/body.yaml`; the rates are playtest, the
    * STRUCTURE is the deliverable. See the nutrition-and-fitness plan.
    */
   /** Body — muscle gained (`%`-points) per hour of exertion at the
@@ -2678,6 +2707,84 @@ export const AppSettingKeys = {
   sleepWearyRecovery: "sleep.wearyRecovery",
   /** Sleep — the coupled-recovery multiplier while *exhausted*. */
   sleepExhaustedRecovery: "sleep.exhaustedRecovery",
+  /** Mind — equanimity `%` regained per game hour seated at rest quality 1 with nothing slowing it (frayed's middle to steady in about four hours). */
+  mindRecoveryPctPerH: "mind.recoveryPctPerH",
+  /** Mind — under this `%` a mind is *unsettled*. */
+  mindUnsettledPct: "mind.unsettledPct",
+  /** Mind — under this `%` a mind is *frayed*. */
+  mindFrayedPct: "mind.frayedPct",
+  /** Mind — under this `%` a mind is *ragged*. */
+  mindRaggedPct: "mind.raggedPct",
+  /** Mind — points past a band's line a mind must climb before it leaves the band upward (one word, spoken once). */
+  mindBandHysteresisPct: "mind.bandHysteresisPct",
+  /** Mind — equanimity `%` a start spends, before boldness. */
+  mindJoltStartPct: "mind.joltStartPct",
+  /** Mind — equanimity `%` a fright spends, before boldness. */
+  mindJoltFrightPct: "mind.joltFrightPct",
+  /** Mind — equanimity `%` a shock spends, before boldness. */
+  mindJoltShockPct: "mind.joltShockPct",
+  /** Mind — how far boldness moves a fright's spend: ×(1 − spread) for the boldest, ×(1 + spread) for the most cautious. */
+  mindBoldSpread: "mind.boldSpread",
+  /** Mind — equanimity `%` per game hour of company, at sociability weight 1. */
+  mindCompanyPctPerH: "mind.companyPctPerH",
+  /** Mind — game seconds an exchange keeps someone company. */
+  mindCompanySec: "mind.companySec",
+  /** Mind — how far sociability moves company: ×(1 − spread) for the shyest, ×(1 + spread) for the most gregarious. */
+  mindSociabilitySpread: "mind.sociabilitySpread",
+  /** Mind — equanimity `%` per game hour a liked mouthful's afterglow gives at strength 1. */
+  mindAfterglowPctPerH: "mind.afterglowPctPerH",
+  /** Mind — game seconds a liked mouthful's afterglow lasts. */
+  mindAfterglowSec: "mind.afterglowSec",
+  /** Mind — equanimity `%` a gram of ethanol swallowed gives, before tolerance. */
+  mindReliefPerGram: "mind.reliefPerGram",
+  /** Mind — blood alcohol (g/dL) at or above which a night's sleep restores the mind at the drunk rate. */
+  mindDrunkBac: "mind.drunkBac",
+  /** Mind — the mind's recovery factor while asleep drunk. */
+  mindDrunkRecovery: "mind.drunkRecovery",
+  /** Mind — the mind's recovery factor while *hungry*. */
+  mindHungryRecovery: "mind.hungryRecovery",
+  /** Mind — the mind's recovery factor while *starving*. */
+  mindStarvingRecovery: "mind.starvingRecovery",
+  /** Mind — the mind's recovery factor while *sore*. */
+  mindSoreRecovery: "mind.soreRecovery",
+  /** Mind — the mind's recovery factor while *hurting*. */
+  mindHurtingRecovery: "mind.hurtingRecovery",
+  /** Mind — the mind's recovery factor while *in agony*. */
+  mindAgonyRecovery: "mind.agonyRecovery",
+  /** Mind — the mind's recovery factor while shivering. */
+  mindShiverRecovery: "mind.shiverRecovery",
+  /** Mind — the mind's recovery factor while filthy all over. */
+  mindFilthRecovery: "mind.filthRecovery",
+  /** Mind — fight sharpness and magic composure while *unsettled*. */
+  mindEdgeUnsettled: "mind.edgeUnsettled",
+  /** Mind — fight sharpness and magic composure while *frayed*. */
+  mindEdgeFrayed: "mind.edgeFrayed",
+  /** Mind — fight sharpness and magic composure while *ragged*. */
+  mindEdgeRagged: "mind.edgeRagged",
+  /** Mind — mana's recovery factor while *unsettled*. */
+  mindManaUnsettled: "mind.manaUnsettled",
+  /** Mind — mana's recovery factor while *frayed*. */
+  mindManaFrayed: "mind.manaFrayed",
+  /** Mind — mana's recovery factor while *ragged*. */
+  mindManaRagged: "mind.manaRagged",
+  /** Mind — game seconds over which a work act is a long act (a shorter one is never slowed). */
+  mindLongActSec: "mind.longActSec",
+  /** Mind — game seconds the break's faint lasts. */
+  mindFaintSec: "mind.faintSec",
+  /** Mind — how many times the waking rate a mind recovers asleep (sleep is what resets you). */
+  mindSleepFactor: "mind.sleepFactor",
+  /** Mind — the mind's recovery factor while overheating. */
+  mindOverheatRecovery: "mind.overheatRecovery",
+  /** Mind — blood alcohol (g/dL) by which a drink's relief has tapered to nothing — a bottle is not a cure. */
+  mindReliefNoneBac: "mind.reliefNoneBac",
+  /** Mind — game seconds away from a frightening sight that give back one size of its fright. */
+  mindHabituationRecoverySec: "mind.habituationRecoverySec",
+  /** Mind — regard at or above which a death you see is a companion's (the shock comes whatever the dead was). */
+  mindCompanionRegard: "mind.companionRegard",
+  /** Mind — how many times longer a long act takes, begun frayed. */
+  mindStretchFrayed: "mind.stretchFrayed",
+  /** Mind — how many times longer a long act takes, begun ragged. */
+  mindStretchRagged: "mind.stretchRagged",
   /** Exertion — endurance `%` a projected step may not leave the body
    * under; the double-shift refusal. */
   exertionExhaustionFloorPct: "exertion.exhaustionFloorPct",
@@ -2803,6 +2910,18 @@ export const AppSettingKeys = {
   moderationTwitchModCacheS: "moderation.twitch.modCacheS",
   /** Moderation — TEST WORLD ONLY: ms the moderation clock runs ahead of the wall clock (`testharness sanction-clock`). Never read outside a test world, and never seeded. */
   moderationTestClockOffset: "moderation.testClockOffset",
+  /**
+   * The Court Act's jury tenure (Schedule S.1; archive D14): how many days
+   * old an account must be to sit on a jury. Unset means *as old as the
+   * oldest account* — at launch, one juror. A whole number of days ≥ 0;
+   * once set there is no way back to unset in this build (D31).
+   */
+  courtJuryTenure: "court.juryTenure",
+  /**
+   * The archive's nightly copy hour (archive D30), 0–23 on the server's
+   * local clock; unset is 4 (04:00). Independent of the wipe's dials.
+   */
+  archiveCopyHour: "archive.copyHour",
 } as const;
 
 /**
@@ -2966,6 +3085,14 @@ export const AppSettingTiers: Readonly<
   youtubeOverlayPollIntervalMs: "B",
   streamOutroMs: "B",
   streamStatsPollMs: "B",
+  streamSignalFactor: "B",
+  streamSignalWindowMs: "B",
+  streamSignalGapMs: "B",
+  streamSignalFloor: "B",
+  streamMarkBackMs: "B",
+  streamMarkForwardMs: "B",
+  streamTickerWindowMs: "B",
+  streamAlertBurstMs: "B",
   streamFeaturedProgram: "B",
   frontDiscordUrl: "B",
   frontPublicRecordUrl: "B",
@@ -3504,6 +3631,45 @@ export const AppSettingTiers: Readonly<
   sleepExhaustedPct: "B",
   sleepWearyRecovery: "B",
   sleepExhaustedRecovery: "B",
+  mindRecoveryPctPerH: "B",
+  mindUnsettledPct: "B",
+  mindFrayedPct: "B",
+  mindRaggedPct: "B",
+  mindBandHysteresisPct: "B",
+  mindJoltStartPct: "B",
+  mindJoltFrightPct: "B",
+  mindJoltShockPct: "B",
+  mindBoldSpread: "B",
+  mindCompanyPctPerH: "B",
+  mindCompanySec: "B",
+  mindSociabilitySpread: "B",
+  mindAfterglowPctPerH: "B",
+  mindAfterglowSec: "B",
+  mindReliefPerGram: "B",
+  mindDrunkBac: "B",
+  mindDrunkRecovery: "B",
+  mindHungryRecovery: "B",
+  mindStarvingRecovery: "B",
+  mindSoreRecovery: "B",
+  mindHurtingRecovery: "B",
+  mindAgonyRecovery: "B",
+  mindShiverRecovery: "B",
+  mindFilthRecovery: "B",
+  mindEdgeUnsettled: "B",
+  mindEdgeFrayed: "B",
+  mindEdgeRagged: "B",
+  mindManaUnsettled: "B",
+  mindManaFrayed: "B",
+  mindManaRagged: "B",
+  mindLongActSec: "B",
+  mindFaintSec: "B",
+  mindSleepFactor: "B",
+  mindOverheatRecovery: "B",
+  mindReliefNoneBac: "B",
+  mindHabituationRecoverySec: "B",
+  mindCompanionRegard: "B",
+  mindStretchFrayed: "B",
+  mindStretchRagged: "B",
   exertionExhaustionFloorPct: "B",
   exertionEfficiency: "B",
   exertionCombatExchangeW: "B",
@@ -3566,6 +3732,8 @@ export const AppSettingTiers: Readonly<
   moderationAutomodBounds: "B",
   moderationTwitchModCacheS: "B",
   moderationTestClockOffset: "B",
+  courtJuryTenure: "B",
+  archiveCopyHour: "B",
 };
 
 export type AppSettingKey =

@@ -1,4 +1,4 @@
-extends: /stuff/thing/legwear
+extends: /stuff/thing/clothes/kind/legwear
 data:
   shortDescription: pair of sturdy trousers
   keywords: [trousers, pair, sturdy]

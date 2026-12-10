@@ -1,6 +1,6 @@
 # A sledge — two hands and a long swing, for breaking what the pick will
 # not.
-extends: /stuff/thing/sledge
+extends: /stuff/thing/kind/sledge
 data:
   keywords: [sledge, sledgehammer, maul, long-hafted]
   shortDescription: long-hafted sledge

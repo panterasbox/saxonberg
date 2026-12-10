@@ -1,17 +1,15 @@
 # A lemon tree — a fruiting plant on the CYCLE (D1/D2):
 # Citrus, the lime's sibling row — same appetites, its own species.
 # No moisture reserve — the water lives in the ground (see peace-lily).
-class: /platform/thing/Plant
+extends: /trade/farming/thing/plant/kind/plant
 data:
   shortDescription: lemon tree
   keywords: ["lemon tree", lemon, tree, citrus, plant]
   longDescription: |
     A lemon tree with pale, sharp-scented leaves and thorns you find the hard way.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/limon
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/lemon
-  harvestTemplatePath: /trade/farming/thing/lemon
+  harvestTemplatePath: /trade/farming/thing/provision/lemon
   nutrientDraw: 10
   profile:
     moistureHappyAt: 0.3

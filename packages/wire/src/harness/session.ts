@@ -252,6 +252,12 @@ export interface SessionOptions {
    * is — a test account made now is a first-hour account. Test world only.
    */
   accountAgeS?: number;
+  /**
+   * ⭐ Offices to empty at sign-in, before `offices:` are seated (archive
+   * D36): how a drive hands back a seat no verb vacates — the Prime
+   * Minister's returns to its holder by rule. Test world only.
+   */
+  vacate?: string[];
 }
 
 /** The forged proxy header a session sends, if any. */
@@ -290,6 +296,7 @@ async function login(
       ...(opts.characters !== undefined ? { characters: opts.characters } : {}),
       ...(opts.character !== undefined ? { character: opts.character } : {}),
       ...(opts.accountAgeS !== undefined ? { accountAgeS: opts.accountAgeS } : {}),
+      ...(opts.vacate?.length ? { vacate: opts.vacate } : {}),
     }),
   });
   let res: Response | null = null;
@@ -581,13 +588,16 @@ export class Session {
    */
   static async embody(
     handle: string,
-    picks: { species?: string; name?: string; pronouns?: string } = {},
+    picks: { species?: string; name?: string; pronouns?: string; sex?: string } = {},
     door: { from?: ArrivalDoor; confirm?: string; linked?: SessionOptions['linked'] } = {}
   ): Promise<Session> {
     await assertPacksPresent();
     const cookie = await login(handle, { withCharacter: false, ...(door.linked ? { linked: door.linked } : {}) });
     const s = new Session();
     s.handle = handle;
+    // The REST surfaces a drive reaches as this player (`/auth/twitch/link`)
+    // read it — embody had left it '' (the broadcast drive's step 14).
+    s.cookie = cookie;
     // `from` is the door the client came in by — the show's tagged link
     // (broadcast-ready D7) — carried on the socket URL as the client does.
     const url = door.from ? `${WS_URL()}/?from=${door.from}` : WS_URL();
@@ -612,7 +622,7 @@ export class Session {
     const species = picks.species ?? 'human';
     for (const text of [
       `embody species ${species}`,
-      `embody sex female`,
+      `embody sex ${picks.sex ?? 'female'}`,
       `embody name ${given}`,
       `embody pronouns ${picks.pronouns ?? 'they'}`,
     ]) {

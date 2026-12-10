@@ -1,0 +1,15 @@
+# /world/terminus/country/hearts-delight/farmstead — the ZONE of the valley
+# farmstead PLAN, and a zone that is COPIED (zone-instancing D1): every
+# sold farm is a copy of it, minted by the farmstead programme at the
+# farm's lot extent — a zone of its own whose rooms and tracts take the
+# cells their rows author, and which inherits from the lot it stands on.
+# Nothing stands in this row's own instance: a room joins a copy, never
+# the row.
+class: /platform/idea/zone/MintedZone
+data:
+  name: a valley farmstead
+  # Covered by a Locality, so a walk here files claims on your map
+  # (navigation card review — a zone with no address wrote nothing).
+  _address: terminus/hearts-delight
+  cellSize: 6.0
+  mintedBy: /world/terminus/country/hearts-delight/idea/farmstead

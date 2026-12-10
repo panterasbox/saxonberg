@@ -15,7 +15,7 @@
 # `deliveryEfficiency: 1.4` is the maker's, fixed at manufacture (D7). A
 # novice firing this genuinely outperforms that novice casting, which is
 # the point of the whole class.
-extends: /stuff/thing/wand
+extends: /stuff/thing/kind/wand
 data:
   shortDescription: slender ashwood wand
   keywords: [wand, slender, ashwood]

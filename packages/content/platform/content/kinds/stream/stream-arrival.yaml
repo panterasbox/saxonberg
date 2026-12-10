@@ -1,0 +1,14 @@
+# A first-ever arrival (broadcast D7, D8) — one per account identity at
+# `/platform/stream-arrivals/<sha256 of provider:subject>`, so a re-told
+# arrival (a second character, a returning player, a restart) finds it and
+# neither welcomes nor counts. `streamAt` is stored only when the arrival
+# came in by the stream's door, and the month's count is a key range over
+# it — never a stored counter. Written only by StreamLogic.
+title: Stream arrival
+traits:
+  filed: stream-record
+  dated: { field: at, unit: real-ms }
+fields:
+  at: { type: number, required: true }
+  door: { type: string }
+  streamAt: { type: number, index: streamAt }

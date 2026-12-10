@@ -5,7 +5,7 @@
  * live in the hot-reloadable {@link WorldClockLogic} singleton at
  * `/platform/idea/api/worldclock`, reached synchronously via
  * `StuffApi.singletonSync`; the Logic resolves the
- * `WorldClockRegistry` singleton (at `/platform/idea/WorldClockRegistry`) where
+ * `WorldClockRegistry` singleton (at `/platform/idea/registry/WorldClockRegistry`) where
  * all clock state actually lives. `dest /platform/idea/api/worldclock` reloads
  * the Logic; the Registry's state is unaffected.
  *

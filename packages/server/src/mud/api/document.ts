@@ -44,7 +44,7 @@ import { SecurityApi } from './security';
 import type { ServesDocuments } from '../lib/document/DocumentCatalogue';
 import type { ProgramData } from '../lib/livestream/Program';
 import type { ApiNeed } from './security';
-import DocumentKindCatalogue from '../platform/idea/DocumentKindCatalogue';
+import DocumentKindCatalogue from '../platform/idea/catalogue/DocumentKindCatalogue';
 import type { DocumentKind } from '../lib/document/DocumentKind';
 import type { Display } from '../lib/display/Display';
 import { ExecutionContextApi } from './execution-context';
@@ -55,7 +55,7 @@ import { MixinApi } from './mixin';
 const INSTALLER_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic');
 
 /** Where the kind catalogue stands. */
-const KIND_CATALOGUE = '/platform/idea/DocumentKindCatalogue';
+const KIND_CATALOGUE = '/platform/idea/catalogue/DocumentKindCatalogue';
 
 /**
  * ⚠⚠ **The release write transport's whole blast radius.** The transport
@@ -157,7 +157,7 @@ const BERTH_TRANSPORT_CALLERS = SecurityPolicies.AllOf(
  * branch; whoever can file one can open anybody's home. The registry is
  * where the decision of who may set lives (`AccessApi.setReaders`).
  */
-const READERS_TRANSPORT_CALLERS = SecurityPolicies.FromModule('/platform/idea/AccessRegistry');
+const READERS_TRANSPORT_CALLERS = SecurityPolicies.FromModule('/platform/idea/registry/AccessRegistry');
 
 /**
  * A screen reading what it shows — the display itself, for itself
@@ -576,6 +576,22 @@ export class DocumentApi {
   }
 
   /**
+   * ⚠⚠ Write a stream record (broadcast D1, D7) — a streamer's broadcast
+   * log at `/home/<playerId>/broadcast-log`, or a first-ever arrival at
+   * `/platform/stream-arrivals/<sha256>`. An ownership bypass, narrow by
+   * construction: gated to `StreamLogic`, the kind pinned to the two, the
+   * path pinned to the kind's own shape and key. Find-or-creates.
+   */
+  @CallSecurity(STREAM_TOKEN_TRANSPORT_CALLERS)
+  static saveStreamRecord(
+    kind: 'broadcast-log' | 'stream-arrival',
+    key: string,
+    data: Record<string, unknown>,
+  ): Promise<void> {
+    return logic().saveStreamRecord(kind, key, data);
+  }
+
+  /**
    * ⚠⚠ File `path`'s readers setting at `/platform/readers<path>`, kind
    * `readers` (privacy-holes D2) — an ownership bypass, narrow by
    * construction: gated to the access registry (which decides who may set),
@@ -596,7 +612,7 @@ export class DocumentApi {
     return logic().deleteReaders(path);
   }
 
-  /** Revoke a stream token by its hash — the same gate. */
+  /** Revoke a stream token by its hash — the stream-token gate. */
   @CallSecurity(STREAM_TOKEN_TRANSPORT_CALLERS)
   static deleteStreamToken(hash: string): Promise<boolean> {
     return logic().deleteStreamToken(hash);

@@ -91,10 +91,9 @@
  *   pnpm lint:light-sources --seed     # candidates for list (a), to curate
  */
 
-import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from "fs";
+import { readFileSync, existsSync, writeFileSync } from "fs";
 import { join, dirname, relative } from "path";
 import { fileURLToPath } from "url";
-import { parse as parseYaml } from "yaml";
 import {
   chainInitializers,
   composesMixin,
@@ -102,7 +101,7 @@ import {
   packSrcFiles,
   MUD,
   type PackSource,
-  effectiveDoc,
+  effectiveRows,
   inheritanceIndex,
   type InheritanceIndex,
 } from "./pack-roots";
@@ -110,7 +109,7 @@ import { fixText } from "./check-row-repeats";
 
 // ⚠ Template inheritance: a CHILD row states no `class:`, so selecting on
 // the raw field skips it SILENTLY — which reads exactly like a pass. Every
-// row this gate parses goes through `effectiveDoc` first.
+// row this gate reads comes through `effectiveRows` (#213).
 let _inheritIdx: InheritanceIndex | null = null;
 function inheritIdx(): InheritanceIndex {
   return (_inheritIdx ??= inheritanceIndex());
@@ -119,7 +118,6 @@ function inheritIdx(): InheritanceIndex {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER = join(HERE, "..");
-const CONTENT = join(SERVER, "..", "content");
 const REPO = join(SERVER, "..", "..");
 
 /** The lux at which a room stops being gloomy — `LIGHT_BANDS`' `lit`. */
@@ -190,30 +188,30 @@ export const UNDECLARED_INTERIOR_AMBIENT_CEILING =
  * also authors as a detail you can look at.
  */
 export const SKYLIT_INTERIORS: readonly string[] = [
-  '/world/terminus/goods-yards/sugar-house/place/ground/boiling-floor', // the roof louvre the copper's steam goes up through — the sugar build's live walk found the house dark at noon
-  '/world/terminus/goods-yards/sugar-house/place/ground/curing-house', // small shuttered windows high in the end wall
-  '/world/terminus/goods-yards/sugar-house/place/ground/store', // a barred window over the counter
-  '/world/terminus/waponi-woo/boiling-house/place/curing-house', // slatted openings under the eaves, for the drain's air
-  '/world/terminus/rejection/hanging-wood/lean-to', // open along its front to the ashery clearing — daylight under the eaves
-  '/world/terminus/hearts-delight/place/mill-house', // little windows at the top of the wheel shaft — the light the dust hangs in
-  '/world/terminus/hearts-delight/paper-mill/place/vat-house', // the vat stands by the window: a vatman holds every sheet up to it (paper W2)
-  '/world/terminus/hearts-delight/paper-mill/place/loft', // louvered on every side for the air, and the light comes with it (paper W2)
-  '/world/terminus/market/bathhouse/place/vestibule', // high misted windows over the boot bench
-  '/world/terminus/market/bathhouse/place/baths', // high misted windows over the tubs
-  '/world/terminus/market/bathhouse/place/gym', // one high window over the barbell
-  '/world/terminus/wharfside/lavoir/place/laundry', // a low doorway onto the open lavoir, its only light
+  '/world/terminus/city/goods-yards/sugar-house/place/ground/boiling-floor', // the roof louvre the copper's steam goes up through — the sugar build's live walk found the house dark at noon
+  '/world/terminus/city/goods-yards/sugar-house/place/ground/curing-house', // small shuttered windows high in the end wall
+  '/world/terminus/city/goods-yards/sugar-house/place/ground/store', // a barred window over the counter
+  '/world/terminus/country/waponi-woo/boiling-house/place/curing-house', // slatted openings under the eaves, for the drain's air
+  '/world/terminus/hills/rejection/hanging-wood/lean-to', // open along its front to the ashery clearing — daylight under the eaves
+  '/world/terminus/country/hearts-delight/place/mill-house', // little windows at the top of the wheel shaft — the light the dust hangs in
+  '/world/terminus/country/hearts-delight/paper-mill/place/vat-house', // the vat stands by the window: a vatman holds every sheet up to it (paper W2)
+  '/world/terminus/country/hearts-delight/paper-mill/place/loft', // louvered on every side for the air, and the light comes with it (paper W2)
+  '/world/terminus/city/market/bathhouse/place/vestibule', // high misted windows over the boot bench
+  '/world/terminus/city/market/bathhouse/place/baths', // high misted windows over the tubs
+  '/world/terminus/city/market/bathhouse/place/gym', // one high window over the barbell
+  '/world/terminus/city/wharfside/lavoir/place/laundry', // a low doorway onto the open lavoir, its only light
   '/world/terminus/eternal/duncan-hall/place/lobby', // a fanlight over solid, shut front doors — the only daylight the room gets
   '/world/terminus/eternal/duncan-hall/unit/room', // a narrow window over the desk
-  '/world/terminus/mayfield-row/seznick-house/place/main', // a sash window onto the row
-  '/world/terminus/mayfield-row/seznick-house/place/hall', // a fanlight over the door — about an hour of it each morning
-  '/world/terminus/hinkley-hills/house/indoors/hall', // a tall sash window beside the door
-  '/world/terminus/hinkley-hills/house/indoors/kitchen', // a small window over the sink
-  '/world/terminus/hinkley-hills/house/indoors/scullery', // a small window over the stone sink (water-supply W4)
-  '/world/terminus/goods-yards/brewing/place/floor', // high shuttered windows above the coppers
-  '/world/terminus/goods-yards/vintner/place/floor', // square windows under the eaves, in thick green glass
-  '/world/terminus/hearthworks/place/cookhouse', // a wide unglazed window over the wash bench
-  '/world/terminus/hearthworks/place/smithy', // a shuttered opening above the bellows — a smith must see the colour of the iron
-  '/world/terminus/hearthworks/place/woodshed', // ⭐ the GAPS between the boards, which is what keeps the wood dry
+  '/world/terminus/city/mayfield-row/seznick-house/place/main', // a sash window onto the row
+  '/world/terminus/city/mayfield-row/seznick-house/place/hall', // a fanlight over the door — about an hour of it each morning
+  '/world/terminus/hills/hinkley-hills/house/indoors/hall', // a tall sash window beside the door
+  '/world/terminus/hills/hinkley-hills/house/indoors/kitchen', // a small window over the sink
+  '/world/terminus/hills/hinkley-hills/house/indoors/scullery', // a small window over the stone sink (water-supply W4)
+  '/world/terminus/city/goods-yards/brewing/place/floor', // high shuttered windows above the coppers
+  '/world/terminus/city/goods-yards/vintner/place/floor', // square windows under the eaves, in thick green glass
+  '/world/terminus/city/hearthworks/place/cookhouse', // a wide unglazed window over the wash bench
+  '/world/terminus/city/hearthworks/place/smithy', // a shuttered opening above the bellows — a smith must see the colour of the iron
+  '/world/terminus/city/hearthworks/place/woodshed', // ⭐ the GAPS between the boards, which is what keeps the wood dry
   '/trade/cooking/place/kitchen', // a window over the work bench
   '/trade/distilling/place/warehouse', // roof lights along the ridge
   '/stuff/place/room/bedroom', // a window with a catch that sticks
@@ -221,21 +219,21 @@ export const SKYLIT_INTERIORS: readonly string[] = [
   '/stuff/place/room/bathroom', // a small frosted window, high up
   // ⭐ Blueprint rooms that extend the three above —
   // the same window, inherited.
-  '/world/terminus/hinkley-hills/house/indoors/bedroom', // the generic bedroom's window
-  '/world/terminus/hinkley-hills/house/indoors/living', // the generic living room's window
-  '/world/terminus/hearts-delight/farmstead/place/house', // the generic bedroom's window
-  '/world/terminus/mayfield-row/seznick-house/place/bathroom', // the generic bathroom's frosted window
-  '/world/terminus/hinkley-hills/house/indoors/bathroom', // the same frosted window, and a copper
-  '/world/terminus/hearts-delight/creamery/place/floor', // high north-facing louvred windows — light without sun on the milk
-  '/world/terminus/hearts-delight/creamery/place/cheese-room', // an iron grating at the top of the cellar wall
-  '/world/terminus/hearts-delight/dairy/place/byre', // the wide byre door, propped open — milking is done by daylight
-  '/world/terminus/hearts-delight/brickfield/place/moulding-shed', // its whole south side open to the yard — moulding is done by daylight
-  '/world/terminus/hearts-delight/brickfield/place/potters-shop', // the big window over the wheel, and the door
-  '/world/terminus/goods-yards/rubber-works/place/ground/works/floor', // tall iron-framed windows down the yard wall
-  '/world/terminus/goods-yards/rubber-works/place/ground/wing/store', // a small barred window high in the end wall
-  '/world/terminus/goods-yards/rubber-works/place/loft/loft', // a dormer in the slope of the roof
-  '/world/terminus/goods-yards/rubber-works/place/tower/tower', // a window in each wall
-  '/world/terminus/rejection/place/foundry', // a row of high dusty windows along the moulding floor — a founder reads the melt's colour by it
+  '/world/terminus/hills/hinkley-hills/house/indoors/bedroom', // the generic bedroom's window
+  '/world/terminus/hills/hinkley-hills/house/indoors/living', // the generic living room's window
+  '/world/terminus/country/hearts-delight/farmstead/place/house', // the generic bedroom's window
+  '/world/terminus/city/mayfield-row/seznick-house/place/bathroom', // the generic bathroom's frosted window
+  '/world/terminus/hills/hinkley-hills/house/indoors/bathroom', // the same frosted window, and a copper
+  '/world/terminus/country/hearts-delight/creamery/place/floor', // high north-facing louvred windows — light without sun on the milk
+  '/world/terminus/country/hearts-delight/creamery/place/cheese-room', // an iron grating at the top of the cellar wall
+  '/world/terminus/country/hearts-delight/dairy/place/byre', // the wide byre door, propped open — milking is done by daylight
+  '/world/terminus/country/hearts-delight/brickfield/place/moulding-shed', // its whole south side open to the yard — moulding is done by daylight
+  '/world/terminus/country/hearts-delight/brickfield/place/potters-shop', // the big window over the wheel, and the door
+  '/world/terminus/city/goods-yards/rubber-works/place/ground/works/floor', // tall iron-framed windows down the yard wall
+  '/world/terminus/city/goods-yards/rubber-works/place/ground/wing/store', // a small barred window high in the end wall
+  '/world/terminus/city/goods-yards/rubber-works/place/loft/loft', // a dormer in the slope of the roof
+  '/world/terminus/city/goods-yards/rubber-works/place/tower/tower', // a window in each wall
+  '/world/terminus/hills/rejection/place/foundry', // a row of high dusty windows along the moulding floor — a founder reads the melt's colour by it
 ];
 
 /**
@@ -286,46 +284,19 @@ interface Row {
   abstract: boolean;
 }
 
-function* walkYaml(dir: string): Generator<string> {
-  if (!existsSync(dir)) return;
-  for (const e of readdirSync(dir)) {
-    if (e.startsWith(".")) continue;
-    const full = join(dir, e);
-    if (statSync(full).isDirectory()) yield* walkYaml(full);
-    else if (e.endsWith(".yaml")) yield full;
-  }
-}
-
-/** Every content row every pack ships, keyed by template path. */
+/** Every content row every pack ships, keyed by template path — through the one reader (#213). */
 function contentRows(): Map<string, Row> {
   const out = new Map<string, Row>();
-  if (!existsSync(CONTENT)) return out;
-  for (const pack of readdirSync(CONTENT).sort()) {
-    const contentRoot = join(CONTENT, pack, "content");
-    if (!existsSync(contentRoot)) continue;
-    for (const file of walkYaml(contentRoot)) {
-      let doc: unknown;
-      try {
-        doc = parseYaml(readFileSync(file, "utf8"));
-      } catch {
-        continue;
-      }
-      if (!doc || typeof doc !== "object") continue;
-      const d = effectiveDoc(file, doc as Record<string, unknown>, inheritIdx());
-      if (typeof d.class !== "string") continue;
-      const rel = relative(contentRoot, file).replace(/\.yaml$/, "");
-      const path = "/" + rel.split(/[\\/]/).join("/");
-      out.set(path, {
-        path,
-        file: relative(REPO, file),
-        class: d.class,
-        data: (d.data as Record<string, unknown>) ?? {},
-        own:
-          ((doc as Record<string, unknown>).data as Record<string, unknown>) ??
-          {},
-        abstract: (doc as Record<string, unknown>).abstract === true,
-      });
-    }
+  for (const r of effectiveRows(inheritIdx(), { includeAbstract: true })) {
+    if (r.pack === "kernel" || typeof r.class !== "string") continue;
+    out.set(r.path, {
+      path: r.path,
+      file: relative(REPO, r.file),
+      class: r.class,
+      data: r.data,
+      own: (r.raw.data as Record<string, unknown>) ?? {},
+      abstract: r.raw.abstract === true,
+    });
   }
   return out;
 }

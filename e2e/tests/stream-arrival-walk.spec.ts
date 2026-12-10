@@ -60,7 +60,7 @@ test.describe('stream arrival, in a browser', () => {
     const founder = await openWorldAs(browser, 'sa-walk-pm', { offices: ['prime-minister'] });
     try {
       for (const line of [
-        'apps install broadcast',
+        'apps install rodney',
         `program create ${PROGRAM} --title "The Walk Hour"`,
         `calendar add 2026-11-07 10:00 The Walk Hour --zone America/New_York --every week --as /platform/programs/${PROGRAM}`,
         `program channel ${PROGRAM} twitch`,

@@ -1,7 +1,7 @@
 # Forums
 
 > ⭐ **On the one subscription wire (navigation-server, 2026-11).** This
-> registry is the forum source (`/platform/idea/ForumSubscriptionRegistry`) behind [subscription.md](./subscription.md): `subscribe` /
+> registry is the forum source (`/platform/idea/registry/ForumSubscriptionRegistry`) behind [subscription.md](./subscription.md): `subscribe` /
 > `unsubscribe`, answered by `subscription-result` (rev 0) / `-delta` (rev + 1) /
 > `-error`. Its own message types are retired; the registry keeps what a
 > subscription MEANS (its index, its diff) and the protocol keeps the id
@@ -135,7 +135,7 @@ and the governance trigger remain deferred to the Compact-governance build.
 ### SubjectCatalogue — the runtime view
 
 `obj/SubjectCatalogue.ts` is a singleton `Idea` + `onCreate`
-at `/platform/idea/SubjectCatalogue`, named after its root entity like
+at `/platform/idea/catalogue/SubjectCatalogue`, named after its root entity like
 `ChannelCatalogue` / `SoulCatalogue`. The `forum_subjects` Documents are
 the source of truth; the catalogue warms them at `onCreate` via
 `Subject.find({})` and serves resolution off in-memory indexes:
@@ -585,7 +585,7 @@ Identity + audience own a `subject` verb; surfaces light up separately.
 - `subject make <name>` — mint a subject. Default mints a managed group
   (curated); `--group <ref>` binds an existing ref; `--public` leaves the
   audience open. `subject list` — visible subjects + their lit surfaces.
-  (`platform/idea/cmd/social/Subject{Make,List}Controller.ts` + the platform pack's `content/platform/cmd/social/subject.yaml`.)
+  (`platform/idea/cmd/social/Subject{Make,List}Controller.ts` + the platform pack's `content/platform/cmd/social/gathering/subject.yaml`.)
   The three standing subjects (Help / Global / Chat) are the platform
   pack's **`subject` content kind** (`content/subjects/<name>.yaml`:
   `name`, `description`, optional `audience: {group}`, `channel` /

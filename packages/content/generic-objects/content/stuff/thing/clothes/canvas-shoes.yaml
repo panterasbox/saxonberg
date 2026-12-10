@@ -1,4 +1,4 @@
-extends: /stuff/thing/footwear
+extends: /stuff/thing/clothes/kind/footwear
 data:
   shortDescription: pair of canvas shoes
   keywords: [shoes, pair, canvas]

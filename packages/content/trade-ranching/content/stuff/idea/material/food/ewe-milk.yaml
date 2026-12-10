@@ -8,7 +8,7 @@
 # through the lengthening days (`aries.yaml`'s photoperiod window).
 extends: /stuff/idea/material/kind/dairy
 data:
-  smells: [{ aroma: /base-library/aromas/milk, strength: 100 }]
+  smells: [{ aroma: /base-library/aromas/food/milk, strength: 100 }]
   tastes: [{ type: sweet, amount: 45 }]
   name: ewe's milk
   keywords: [milk, "ewe's milk", ewe-milk]

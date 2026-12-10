@@ -1,6 +1,7 @@
 import useStreamState from '../../hooks/useStreamState';
 import useShow, { type Show } from '../../hooks/useShow';
 import useObsScene from '../../hooks/useObsScene';
+import useAlerts from '../../hooks/useAlerts';
 import { layersFor } from '../../show/rules';
 import SceneNotice from '../shared/SceneNotice';
 import Stage from '../shared/Stage';
@@ -95,10 +96,11 @@ function GameSummary({ show }: { show: Show }) {
  * here — if this page failed to load, a cover drawn by it would fail too.
  */
 export default function LiveOverlay() {
-  const feed = useStreamState();
+  const feed = useStreamState({ crawl: true });
   const profile = currentProfile();
   const show = useShow(profile, feed);
   const notice = useObsScene(feed);
+  const alert = useAlerts(feed.alerts);
   const mock = new URLSearchParams(window.location.search).has('mock');
   // ⭐ From the last thing the server said — a dropped feed holds it.
   const live = mock || feed.state?.phase === 'live';
@@ -139,7 +141,7 @@ export default function LiveOverlay() {
       </div>
 
       <div style={{ position: 'absolute', left: 0, top: CONTENT.height }}>
-        <LowerThird show={show} profile={profile} />
+        <LowerThird show={show} profile={profile} onPassEnd={feed.connected ? feed.nextCrawl : undefined} alert={alert} />
       </div>
 
       {/* The nameplate — who you are watching — on the camera, where the eye

@@ -1,7 +1,7 @@
 # MQL subscription substrate
 
 > ⭐ **On the one subscription wire (navigation-server, 2026-11).** This
-> registry is the MQL source (`/platform/idea/MqlSubscriptionRegistry`) behind [subscription.md](./subscription.md): `subscribe` /
+> registry is the MQL source (`/platform/idea/registry/MqlSubscriptionRegistry`) behind [subscription.md](./subscription.md): `subscribe` /
 > `unsubscribe`, answered by `subscription-result` (rev 0) / `-delta` (rev + 1) /
 > `-error`. Its own message types are retired; the registry keeps what a
 > subscription MEANS (its index, its diff) and the protocol keeps the id
@@ -47,7 +47,7 @@ re-implemented on a second channel.
 | File | Role |
 |---|---|
 | `packages/server/src/mud/api/subscription.ts` | `SubscriptionApi` — THE subscription Api ([subscription.md](./subscription.md)): `poke`, the descriptor types and projection helpers (`fireFieldChange` / `projectFields` / `projectAspect`), `handleQuery`, `cancelAllForScope` |
-| `packages/server/src/mud/platform/idea/MqlSubscriptionRegistry.ts` | `MqlSubscriptionRegistry` (singleton `Idea`, `SUBSCRIPTION_SOURCES.mql`) — the MQL SOURCE: owns the per-Interactive subscription map, the meta-bus dependency index, the listener refcounts, and the dirty-set scheduler. State lives here so it survives an HMR reload of the Api file. Its source methods admit only the protocol's `SubscriptionRegistry`; the rest only `SubscriptionApi`'s logic singleton. |
+| `packages/server/src/mud/platform/idea/registry/MqlSubscriptionRegistry.ts` | `MqlSubscriptionRegistry` (singleton `Idea`, `SUBSCRIPTION_SOURCES.mql`) — the MQL SOURCE: owns the per-Interactive subscription map, the meta-bus dependency index, the listener refcounts, and the dirty-set scheduler. State lives here so it survives an HMR reload of the Api file. Its source methods admit only the protocol's `SubscriptionRegistry`; the rest only `SubscriptionApi`'s logic singleton. |
 | `packages/server/src/mud/lib/events/FieldChangedEvent.ts` | Fact-mixin field-change event (DTO) |
 | `packages/server/src/mud/lib/events/PropertyChangedEvent.ts` | Property-bag change event |
 | `packages/server/src/mud/lib/events/ShadowChangedEvent.ts` | Shadow lifecycle event (declared; firing wires up in a later subsystem) |

@@ -25,7 +25,7 @@ data:
     - /trade/ceramics/forms/handle
     - /trade/ceramics/forms/cone
   formTemplates:
-    open: /trade/ceramics/thing/vessel
-    closed: /trade/ceramics/thing/jar
-    flat: /trade/ceramics/thing/dish
-    cone: /trade/ceramics/thing/cone
+    open: /trade/ceramics/thing/clay-vessel/vessel
+    closed: /trade/ceramics/thing/clay-vessel/jar
+    flat: /trade/ceramics/thing/clay-vessel/dish
+    cone: /trade/ceramics/thing/mould/cone

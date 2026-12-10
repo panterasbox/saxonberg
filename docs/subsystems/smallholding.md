@@ -630,12 +630,14 @@ the Governor does — `reserve issue <amount>`, behind the shipped
 character, open to the Governor.
 
 It gets the authority through the **shipped deploy contract**, not a
-seam: `FOUNDER_GOOGLE_EMAIL` names the founder, `OfficeRegistry` reads it
-at boot exactly as in production, and the test-auth seam mints profiles
-at `<handle>@e2e.local` — so pointing one at the other makes a session a
-real founder, holding the founder-default seats. Nothing learns it is a
-test. ⚠ That is **interim**: it grants every founder-default seat when
-the spec wants one, and it is that way only because
+seam: `FOUNDER_GOOGLE_EMAIL` names the account that holds the Prime
+Minister's seat, `OfficeRegistry` reads it at boot exactly as in
+production, and the test-auth seam mints profiles at `<handle>@e2e.local`
+— so pointing one at the other makes a session the real Prime Minister,
+who carries every vacant executive seat's duties, the Governor's
+included. Nothing learns it is a test. ⚠ That is **interim**: it grants
+every vacant executive seat when the spec wants one, and it is that way
+only because
 [`office assign` cannot currently seat anybody](./governance.md).
 
 `eval` is not an alternative: its sandbox exposes five names, and adding
@@ -761,7 +763,7 @@ to be a crop.
 ```yaml
 # BAD — the fuel yard, as first shipped
 props:
-  - /trade/forestry/thing/hazel-stool     # a Plant with harvestTemplatePath
+  - /trade/forestry/thing/plant/hazel-stool     # a Plant with harvestTemplatePath
 ```
 
 `harvest` is contributed by **`CultivableMixin`**, not by `Plant`. A
@@ -776,10 +778,10 @@ baskets were the realm's entire fuel economy as a result.
 the starter pot's shipped shape):
 
 ```yaml
-# GOOD — /world/terminus/rejection/thing/fuel-yard-panel, a forestry Panel with eight slots
+# GOOD — /world/terminus/hills/rejection/thing/fuel-yard-panel, a forestry Panel with eight slots
 props:
-  - /trade/forestry/thing/hazel-stool
-  - /trade/forestry/thing/hazel-stool
+  - /trade/forestry/thing/plant/hazel-stool
+  - /trade/forestry/thing/plant/hazel-stool
   …
 ```
 

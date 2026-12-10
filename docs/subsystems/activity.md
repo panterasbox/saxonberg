@@ -352,7 +352,7 @@ plants a fresh root for context hygiene where a callback fires, but the
 privileged `EngagedMixin._setEngagement` / `_clearEngagement` mutators
 no longer need a synthetic `SchedulerApi` frame to pass their gate:
 they carry the **participant contract**
-`FromTemplate('/platform/idea/SchedulerRegistry')` — the registry (the machinery
+`FromTemplate('/platform/idea/registry/SchedulerRegistry')` — the registry (the machinery
 whose timer set must stay in sync with the map) calls them as itself
 from `register`/`deregister`, with its own frame on the stack.
 
@@ -423,7 +423,7 @@ engagements (no timers to recover, no subscriptions to re-stitch).
 Mirrors `Mobile._engagedModePath`'s runtime-only treatment.
 
 `_setEngagement` / `_clearEngagement` are `@Final @Unshadowable` +
-participant-gated `FromTemplate('/platform/idea/SchedulerRegistry')` — only the
+participant-gated `FromTemplate('/platform/idea/registry/SchedulerRegistry')` — only the
 scheduler registry may mutate the map. The leading `_` flags the
 surface as privileged, not for general callers.
 
@@ -782,6 +782,16 @@ transcript row — never credited — and someone else ending it records
 nothing. Walking off ends the walker's work: a successful self-powered
 crossing cancels their `ExerciseActivity` engagements
 (`preconditions-changed`, in their own act). See [narrative.md](./narrative.md).
+
+## The mind build (2026-12) — a long act begun rattled takes longer
+
+At `start` the registry asks a work engagement's actor for its stretch (`longActStretch()`, [mind.md](./mind.md)):
+a durative engagement longer than `mind.longActSec`, begun frayed or ragged, runs ×1.5 or ×2 — the completion clock,
+the progress fraction and the started note's `duration` all read the stretched length — and says *You can't settle
+to it; this will take longer.* "Work" is any engagement declaring `ExerciseActivity` — `exercise: null` included
+(`CastActivity`, `StudyActivity`, `OperationEngagement` joined `ManualBuildStep`). Nothing is cut, refused or lost.
+(The first cut ended such an act with a `lost-the-thread` abort; the content review withdrew it — lost work, and an
+operation abandoned mid-way.)
 
 ## Pitfalls
 

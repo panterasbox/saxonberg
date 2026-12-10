@@ -22,5 +22,5 @@ data:
   mass: 0.8
   # By mass fraction of the loaf — 6.5 : 1.5 servings of 100 g.
   makeup:
-    - { materialPath: /stuff/idea/material/food/wheat-flour, fraction: 0.8125 }
-    - { materialPath: /stuff/idea/material/food/bran, fraction: 0.1875 }
+    - { materialPath: /stuff/idea/material/food/cereal/wheat-flour, fraction: 0.8125 }
+    - { materialPath: /stuff/idea/material/food/cereal/bran, fraction: 0.1875 }

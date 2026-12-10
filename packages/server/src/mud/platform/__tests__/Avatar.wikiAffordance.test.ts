@@ -36,8 +36,8 @@ describe('the wiki verb is afforded to players', () => {
     // and a typo'd or renamed YAML would afford nothing with no error.
     const self = Avatar.commandContributions.self ?? [];
     for (const entry of self) {
-      expect(entry, `${entry} should look like <category>/<verb>.yaml`)
-        .toMatch(/^platform\/cmd\/[a-z-]+\/[a-z-]+\.yaml$/);
+      expect(entry, `${entry} should look like <category>/[<sub-area>/]<verb>.yaml`)
+        .toMatch(/^platform\/cmd\/[a-z-]+\/(?:[a-z-]+\/)?[a-z-]+\.yaml$/);
     }
   });
 });

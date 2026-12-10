@@ -15,5 +15,5 @@ data:
     south:
       destination: /world/testbed/place/lane
   props:
-    - /world/testbed/thing/generator
+    - /world/testbed/thing/mana-converter/generator
     - /world/testbed/thing/electric-lamp

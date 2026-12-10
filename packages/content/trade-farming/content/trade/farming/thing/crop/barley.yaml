@@ -7,7 +7,7 @@ data:
   keywords: [barley, crop, sack]
   longDescription: |
     Threshed grain, still with a little chaff in it, heavy in the sack and cool to the hand.
-  _materialPath: /stuff/idea/material/food/barley-grain
+  _materialPath: /stuff/idea/material/food/cereal/barley-grain
   mass: 25
   # ⭐ Threshed grain is seed: kept back from the harvest and sown at the
   # crop's own rate (field population, seed kept back).

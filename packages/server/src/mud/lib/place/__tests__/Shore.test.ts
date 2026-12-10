@@ -11,11 +11,12 @@ import ShoreClass from '../../../platform/place/Shore';
 import { Idea } from '../../stuff/Idea';
 import type { Stuff } from '../../stuff/Stuff';
 import { WaterSourceMixin, type WaterRead } from '../WaterSource';
-import WorldClockRegistry from '../../../platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { StuffApi } from '../../../api/stuff';
 import { AppApi } from '../../../api/app';
 import { BulkableApi } from '../../../api/bulk';
 import { WorldClockApi } from '../../../api/worldclock';
+import { MaterialApi } from '../../../api/material';
 import { TemplatePaths } from '../../paths';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 
@@ -176,5 +177,28 @@ describe('the host', () => {
   it('⛔ a place that is not a waterside class has none of it', () => {
     const plain = makeStuff(() => new Idea()) as unknown as { getWaters?: unknown };
     expect(plain.getWaters).toBeUndefined();
+  });
+});
+
+describe('the water a read names (soak lane census, 2026-12-06)', () => {
+  it('⭐ loads the drawn material with the read, so a sync reader (a shock through the pool) finds it', async () => {
+    // ⚠ It loaded only when somebody DREW, so in a world where nobody had,
+    // a water place did not conduct.
+    const ensure = vi.spyOn(MaterialApi.materials(), 'ensure').mockResolvedValue(undefined as never);
+    vi.spyOn(source, 'readWater').mockImplementation(async (citation, _place, nowS) => ({
+      ref: citation, atS: nowS, name: 'the Kestrel', frozen: false,
+      draw: { materialPath: '/stuff/idea/material/river-water', temperatureK: 285 },
+      opaque: { line: 'This is the Kestrel.' },
+    }));
+    const bank = shore('/test/bank', [[['river'], 'Brown.']], { river: 'kestrel:confluence' });
+    await bank.settleWater('river');
+    expect(ensure).toHaveBeenCalledWith('/stuff/idea/material/river-water');
+  });
+
+  it('a read with no draw loads nothing', async () => {
+    const ensure = vi.spyOn(MaterialApi.materials(), 'ensure').mockResolvedValue(undefined as never);
+    const bank = shore('/test/bank', [[['river'], 'Brown.']], { river: 'kestrel:confluence' });
+    await bank.settleWater('river');
+    expect(ensure).not.toHaveBeenCalled();
   });
 });

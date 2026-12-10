@@ -14,7 +14,7 @@
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { BootstrapManager } from '../../../backend/BootstrapManager';
-import EventRegistry from '../idea/EventRegistry';
+import EventRegistry from '../idea/registry/EventRegistry';
 import { StuffApi } from '../../api/stuff';
 import { ShadowApi } from '../../api/shadow';
 import { EventApi } from '../../api/event';
@@ -25,10 +25,10 @@ import { Property, type PropValue } from '../../lib/stuff/Propertied';
 
 async function bootstrapEventRegistry(): Promise<EventRegistry> {
   vi.spyOn(Template, 'findByPath').mockImplementation(async (path: string) => {
-    if (path === '/platform/idea/EventRegistry') {
+    if (path === '/platform/idea/registry/EventRegistry') {
       const t = new LeafTemplate();
       t.path = path;
-      t.setOwn({ class: '/platform/idea/EventRegistry', data: {} });
+      t.setOwn({ class: '/platform/idea/registry/EventRegistry', data: {} });
       return t;
     }
     if (path === '/platform/idea/TemplateApplier') {
@@ -39,8 +39,8 @@ async function bootstrapEventRegistry(): Promise<EventRegistry> {
     }
     return null;
   });
-  await BootstrapManager.run([{ templatePath: '/platform/idea/EventRegistry' }]);
-  const reg = StuffApi.findByTemplatePath<EventRegistry>('/platform/idea/EventRegistry');
+  await BootstrapManager.run([{ templatePath: '/platform/idea/registry/EventRegistry' }]);
+  const reg = StuffApi.findByTemplatePath<EventRegistry>('/platform/idea/registry/EventRegistry');
   if (!reg) throw new Error('test setup: EventRegistry not bootstrapped');
   return reg;
 }

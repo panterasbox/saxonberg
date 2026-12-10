@@ -560,8 +560,8 @@ export default class SmeltingFurnace extends SmeltingFurnaceBase {
     const castTemplate = MixinApi.hasFusion(metal)
       ? metal.getCastTemplate()
       : metal.hasTag('metal')
-        ? '/stuff/thing/metal-casting'
-        : '/stuff/thing/Casting';
+        ? '/stuff/thing/casting/metal-casting'
+        : '/stuff/thing/casting/Casting';
     await this.pour(castTemplate, kg, madeFrom, (lump) => {
       if (!MixinApi.isTangible(lump) || lump.getMaterial()) return;
       lump.setMaterial(metal);

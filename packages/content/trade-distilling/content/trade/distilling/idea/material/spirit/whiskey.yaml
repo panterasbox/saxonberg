@@ -1,0 +1,19 @@
+# Whiskey — a spirit input. The category tag(s) are what a recipe
+# input slot matches (whiskey); the brand is the ROW's
+# (`brand`), never the material's. Distilling's, by the generic drain
+# rule: the trade whose PROCESS makes it ships it.
+extends: /trade/distilling/idea/material/kind/spirit
+data:
+  smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 500 }]
+  name: whiskey
+  keywords: [whiskey]
+  appearance: an amber, grain-sweet whiskey
+  # ⭐⭐ `malt-whisky` — the slot constraint that makes a blend require
+  # both lines. `grain-whisky.yaml` carries `whiskey` but NOT this, so
+  # `vat-whisky`'s malt slot will not accept grain spirit and a blender
+  # cannot fake a blend out of the cheap half alone. The shared tag is
+  # the MARKET; the distinct one is the process.
+  tags: [liquid, beverage, drinkable, alcoholic, spirit, whiskey, malt-whisky]
+  # Flammable (P10): the combustion substrate reads these off the
+  # material — a spilled, ignited spirit burns (it ignites at the spirit
+  # kind's 640 K).

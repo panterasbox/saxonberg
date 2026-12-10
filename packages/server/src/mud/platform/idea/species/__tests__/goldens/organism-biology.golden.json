@@ -1155,7 +1155,7 @@
               "share": 0.049875
             },
             {
-              "tissue": "/stuff/idea/material/food/animal-fat",
+              "tissue": "/stuff/idea/material/organic/animal-fat",
               "share": 0.05985
             },
             {
@@ -2266,7 +2266,7 @@
               "share": 0.239401
             },
             {
-              "tissue": "/stuff/idea/material/food/animal-fat",
+              "tissue": "/stuff/idea/material/organic/animal-fat",
               "share": 0.049875
             },
             {
@@ -2855,7 +2855,7 @@
               "share": 0.049875
             },
             {
-              "tissue": "/stuff/idea/material/food/animal-fat",
+              "tissue": "/stuff/idea/material/organic/animal-fat",
               "share": 0.05985
             },
             {
@@ -3288,7 +3288,7 @@
               "share": 0.099701
             },
             {
-              "tissue": "/stuff/idea/material/food/animal-fat",
+              "tissue": "/stuff/idea/material/organic/animal-fat",
               "share": 0.279163
             },
             {
@@ -4176,17 +4176,17 @@
       "liveKg": 2.5,
       "lines": [
         {
-          "row": "/trade/cooking/thing/cut-breast",
+          "row": "/trade/cooking/thing/cut/cut-breast",
           "units": 1,
           "kgEach": 0.57
         },
         {
-          "row": "/trade/cooking/thing/cut-thigh",
+          "row": "/trade/cooking/thing/cut/cut-thigh",
           "units": 2,
           "kgEach": 0.09
         },
         {
-          "row": "/trade/cooking/thing/cut-drumstick",
+          "row": "/trade/cooking/thing/cut/cut-drumstick",
           "units": 2,
           "kgEach": 0.05
         },
@@ -4201,47 +4201,47 @@
       "liveKg": 550,
       "lines": [
         {
-          "row": "/trade/cooking/thing/cut-shoulder",
+          "row": "/trade/cooking/thing/cut/cut-shoulder",
           "units": 4,
           "kgEach": 7.97
         },
         {
-          "row": "/trade/cooking/thing/cut-leg",
+          "row": "/trade/cooking/thing/cut/cut-leg",
           "units": 4,
           "kgEach": 9.56
         },
         {
-          "row": "/trade/cooking/thing/cut-loin",
+          "row": "/trade/cooking/thing/cut/cut-loin",
           "units": 4,
           "kgEach": 5.69
         },
         {
-          "row": "/trade/cooking/thing/cut-tenderloin",
+          "row": "/trade/cooking/thing/cut/cut-tenderloin",
           "units": 2,
           "kgEach": 2.5
         },
         {
-          "row": "/trade/cooking/thing/cut-rib",
+          "row": "/trade/cooking/thing/cut/cut-rib",
           "units": 4,
           "kgEach": 5.69
         },
         {
-          "row": "/trade/cooking/thing/cut-neck",
+          "row": "/trade/cooking/thing/cut/cut-neck",
           "units": 2,
           "kgEach": 7.97
         },
         {
-          "row": "/trade/cooking/thing/cut-belly",
+          "row": "/trade/cooking/thing/cut/cut-belly",
           "units": 3,
           "kgEach": 7.59
         },
         {
-          "row": "/trade/cooking/thing/cut-shank",
+          "row": "/trade/cooking/thing/cut/cut-shank",
           "units": 4,
           "kgEach": 5.69
         },
         {
-          "row": "/trade/cooking/thing/cut-chop",
+          "row": "/trade/cooking/thing/cut/cut-chop",
           "units": 6,
           "kgEach": 7.59
         },
@@ -4256,12 +4256,12 @@
           "kgEach": 11.38
         },
         {
-          "row": "/trade/cooking/thing/gut",
+          "row": "/trade/cooking/thing/provision/gut",
           "units": 2,
           "kgEach": 4.55
         },
         {
-          "row": "/trade/cooking/thing/vell",
+          "row": "/trade/cooking/thing/provision/vell",
           "units": 1,
           "kgEach": 1.82
         },
@@ -4281,37 +4281,37 @@
       "liveKg": 60,
       "lines": [
         {
-          "row": "/trade/cooking/thing/cut-shoulder",
+          "row": "/trade/cooking/thing/cut/cut-shoulder",
           "units": 2,
           "kgEach": 1.74
         },
         {
-          "row": "/trade/cooking/thing/cut-leg",
+          "row": "/trade/cooking/thing/cut/cut-leg",
           "units": 2,
           "kgEach": 2.09
         },
         {
-          "row": "/trade/cooking/thing/cut-loin",
+          "row": "/trade/cooking/thing/cut/cut-loin",
           "units": 2,
           "kgEach": 1.24
         },
         {
-          "row": "/trade/cooking/thing/cut-rib",
+          "row": "/trade/cooking/thing/cut/cut-rib",
           "units": 2,
           "kgEach": 1.24
         },
         {
-          "row": "/trade/cooking/thing/cut-neck",
+          "row": "/trade/cooking/thing/cut/cut-neck",
           "units": 1,
           "kgEach": 1.74
         },
         {
-          "row": "/trade/cooking/thing/cut-belly",
+          "row": "/trade/cooking/thing/cut/cut-belly",
           "units": 2,
           "kgEach": 1.24
         },
         {
-          "row": "/trade/cooking/thing/cut-shank",
+          "row": "/trade/cooking/thing/cut/cut-shank",
           "units": 4,
           "kgEach": 0.62
         },
@@ -4326,12 +4326,12 @@
           "kgEach": 1.99
         },
         {
-          "row": "/trade/cooking/thing/gut",
+          "row": "/trade/cooking/thing/provision/gut",
           "units": 1,
           "kgEach": 0.99
         },
         {
-          "row": "/trade/cooking/thing/vell",
+          "row": "/trade/cooking/thing/provision/vell",
           "units": 1,
           "kgEach": 0.2
         },
@@ -4351,37 +4351,37 @@
       "liveKg": 70,
       "lines": [
         {
-          "row": "/trade/cooking/thing/cut-shoulder",
+          "row": "/trade/cooking/thing/cut/cut-shoulder",
           "units": 2,
           "kgEach": 2.03
         },
         {
-          "row": "/trade/cooking/thing/cut-leg",
+          "row": "/trade/cooking/thing/cut/cut-leg",
           "units": 2,
           "kgEach": 2.43
         },
         {
-          "row": "/trade/cooking/thing/cut-loin",
+          "row": "/trade/cooking/thing/cut/cut-loin",
           "units": 2,
           "kgEach": 1.45
         },
         {
-          "row": "/trade/cooking/thing/cut-rib",
+          "row": "/trade/cooking/thing/cut/cut-rib",
           "units": 2,
           "kgEach": 1.45
         },
         {
-          "row": "/trade/cooking/thing/cut-neck",
+          "row": "/trade/cooking/thing/cut/cut-neck",
           "units": 1,
           "kgEach": 2.03
         },
         {
-          "row": "/trade/cooking/thing/cut-belly",
+          "row": "/trade/cooking/thing/cut/cut-belly",
           "units": 2,
           "kgEach": 1.45
         },
         {
-          "row": "/trade/cooking/thing/cut-shank",
+          "row": "/trade/cooking/thing/cut/cut-shank",
           "units": 4,
           "kgEach": 0.72
         },
@@ -4396,12 +4396,12 @@
           "kgEach": 2.32
         },
         {
-          "row": "/trade/cooking/thing/gut",
+          "row": "/trade/cooking/thing/provision/gut",
           "units": 1,
           "kgEach": 1.16
         },
         {
-          "row": "/trade/cooking/thing/vell",
+          "row": "/trade/cooking/thing/provision/vell",
           "units": 1,
           "kgEach": 0.23
         },
@@ -4421,27 +4421,27 @@
       "liveKg": 120,
       "lines": [
         {
-          "row": "/trade/cooking/thing/cut-shoulder",
+          "row": "/trade/cooking/thing/cut/cut-shoulder",
           "units": 2,
           "kgEach": 2.42
         },
         {
-          "row": "/trade/cooking/thing/cut-loin",
+          "row": "/trade/cooking/thing/cut/cut-loin",
           "units": 2,
           "kgEach": 1.73
         },
         {
-          "row": "/trade/cooking/thing/cut-belly",
+          "row": "/trade/cooking/thing/cut/cut-belly",
           "units": 4,
           "kgEach": 2.48
         },
         {
-          "row": "/trade/cooking/thing/cut-leg",
+          "row": "/trade/cooking/thing/cut/cut-leg",
           "units": 2,
           "kgEach": 2.91
         },
         {
-          "row": "/trade/cooking/thing/cut-rib",
+          "row": "/trade/cooking/thing/cut/cut-rib",
           "units": 2,
           "kgEach": 1.73
         },
@@ -4456,7 +4456,7 @@
           "kgEach": 3.97
         },
         {
-          "row": "/trade/cooking/thing/gut",
+          "row": "/trade/cooking/thing/provision/gut",
           "units": 2,
           "kgEach": 1.49
         },
@@ -4617,14 +4617,14 @@
           "kgEach": 0.19
         },
         {
-          "row": "/trade/cooking/thing/cut-leg",
+          "row": "/trade/cooking/thing/cut/cut-leg",
           "units": 2,
           "kgEach": 0.06
         }
       ],
       "newborn": [
         "/stuff/thing/items/offal",
-        "/trade/cooking/thing/cut-leg"
+        "/trade/cooking/thing/cut/cut-leg"
       ]
     },
     "/stuff/idea/species/animalia/chordata/aves/galliformes/phasianidae/gallus/domesticus": {
@@ -4640,7 +4640,7 @@
           "kgEach": 0.01
         },
         {
-          "row": "/trade/cooking/thing/cut-breast",
+          "row": "/trade/cooking/thing/cut/cut-breast",
           "units": 1,
           "kgEach": 0.56
         },
@@ -4650,12 +4650,12 @@
           "kgEach": 0.7
         },
         {
-          "row": "/trade/cooking/thing/cut-thigh",
+          "row": "/trade/cooking/thing/cut/cut-thigh",
           "units": 2,
           "kgEach": 0.09
         },
         {
-          "row": "/trade/cooking/thing/cut-drumstick",
+          "row": "/trade/cooking/thing/cut/cut-drumstick",
           "units": 2,
           "kgEach": 0.05
         }
@@ -4663,10 +4663,10 @@
       "newborn": [
         "/trade/ranching/thing/down",
         "/trade/ranching/thing/feathers",
-        "/trade/cooking/thing/cut-breast",
+        "/trade/cooking/thing/cut/cut-breast",
         "/stuff/thing/items/offal",
-        "/trade/cooking/thing/cut-thigh",
-        "/trade/cooking/thing/cut-drumstick"
+        "/trade/cooking/thing/cut/cut-thigh",
+        "/trade/cooking/thing/cut/cut-drumstick"
       ]
     },
     "/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus": {
@@ -4682,27 +4682,27 @@
           "kgEach": 58.33
         },
         {
-          "row": "/trade/cooking/thing/cut-neck",
+          "row": "/trade/cooking/thing/cut/cut-neck",
           "units": 2,
           "kgEach": 7.79
         },
         {
-          "row": "/trade/cooking/thing/cut-rib",
+          "row": "/trade/cooking/thing/cut/cut-rib",
           "units": 4,
           "kgEach": 5.57
         },
         {
-          "row": "/trade/cooking/thing/cut-loin",
+          "row": "/trade/cooking/thing/cut/cut-loin",
           "units": 4,
           "kgEach": 5.57
         },
         {
-          "row": "/trade/cooking/thing/cut-chop",
+          "row": "/trade/cooking/thing/cut/cut-chop",
           "units": 6,
           "kgEach": 7.42
         },
         {
-          "row": "/trade/cooking/thing/cut-tenderloin",
+          "row": "/trade/cooking/thing/cut/cut-tenderloin",
           "units": 2,
           "kgEach": 2.45
         },
@@ -4712,7 +4712,7 @@
           "kgEach": 4.9
         },
         {
-          "row": "/trade/cooking/thing/cut-belly",
+          "row": "/trade/cooking/thing/cut/cut-belly",
           "units": 3,
           "kgEach": 7.42
         },
@@ -4727,7 +4727,7 @@
           "kgEach": 153.84
         },
         {
-          "row": "/trade/cooking/thing/gut",
+          "row": "/trade/cooking/thing/provision/gut",
           "units": 1,
           "kgEach": 8.91
         },
@@ -4737,17 +4737,17 @@
           "kgEach": 0.89
         },
         {
-          "row": "/trade/cooking/thing/cut-shoulder",
+          "row": "/trade/cooking/thing/cut/cut-shoulder",
           "units": 4,
           "kgEach": 7.79
         },
         {
-          "row": "/trade/cooking/thing/cut-shank",
+          "row": "/trade/cooking/thing/cut/cut-shank",
           "units": 4,
           "kgEach": 5.57
         },
         {
-          "row": "/trade/cooking/thing/cut-leg",
+          "row": "/trade/cooking/thing/cut/cut-leg",
           "units": 4,
           "kgEach": 9.35
         }
@@ -4755,21 +4755,21 @@
       "newborn": [
         "/trade/ranching/thing/hide",
         "/trade/ranching/thing/bone",
-        "/trade/cooking/thing/cut-neck",
-        "/trade/cooking/thing/cut-rib",
-        "/trade/cooking/thing/cut-loin",
-        "/trade/cooking/thing/cut-chop",
-        "/trade/cooking/thing/cut-tenderloin",
+        "/trade/cooking/thing/cut/cut-neck",
+        "/trade/cooking/thing/cut/cut-rib",
+        "/trade/cooking/thing/cut/cut-loin",
+        "/trade/cooking/thing/cut/cut-chop",
+        "/trade/cooking/thing/cut/cut-tenderloin",
         "/stuff/thing/items/prime-cut",
-        "/trade/cooking/thing/cut-belly",
+        "/trade/cooking/thing/cut/cut-belly",
         "/trade/ranching/thing/suet",
         "/stuff/thing/items/offal",
-        "/trade/cooking/thing/gut",
+        "/trade/cooking/thing/provision/gut",
         "/stuff/thing/items/stew-meat",
-        "/trade/cooking/thing/cut-shoulder",
-        "/trade/cooking/thing/cut-shank",
-        "/trade/cooking/thing/cut-leg",
-        "/trade/cooking/thing/vell"
+        "/trade/cooking/thing/cut/cut-shoulder",
+        "/trade/cooking/thing/cut/cut-shank",
+        "/trade/cooking/thing/cut/cut-leg",
+        "/trade/cooking/thing/provision/vell"
       ]
     },
     "/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/capra/hircus": {
@@ -4785,27 +4785,27 @@
           "kgEach": 6.33
         },
         {
-          "row": "/trade/cooking/thing/cut-neck",
+          "row": "/trade/cooking/thing/cut/cut-neck",
           "units": 1,
           "kgEach": 1.69
         },
         {
-          "row": "/trade/cooking/thing/cut-rib",
+          "row": "/trade/cooking/thing/cut/cut-rib",
           "units": 1,
           "kgEach": 2.42
         },
         {
-          "row": "/trade/cooking/thing/cut-loin",
+          "row": "/trade/cooking/thing/cut/cut-loin",
           "units": 1,
           "kgEach": 2.42
         },
         {
-          "row": "/trade/cooking/thing/cut-chop",
+          "row": "/trade/cooking/thing/cut/cut-chop",
           "units": 1,
           "kgEach": 4.83
         },
         {
-          "row": "/trade/cooking/thing/cut-tenderloin",
+          "row": "/trade/cooking/thing/cut/cut-tenderloin",
           "units": 1,
           "kgEach": 0.53
         },
@@ -4815,7 +4815,7 @@
           "kgEach": 0.53
         },
         {
-          "row": "/trade/cooking/thing/cut-belly",
+          "row": "/trade/cooking/thing/cut/cut-belly",
           "units": 1,
           "kgEach": 2.42
         },
@@ -4830,7 +4830,7 @@
           "kgEach": 16.94
         },
         {
-          "row": "/trade/cooking/thing/gut",
+          "row": "/trade/cooking/thing/provision/gut",
           "units": 1,
           "kgEach": 0.97
         },
@@ -4840,17 +4840,17 @@
           "kgEach": 0.1
         },
         {
-          "row": "/trade/cooking/thing/cut-shoulder",
+          "row": "/trade/cooking/thing/cut/cut-shoulder",
           "units": 2,
           "kgEach": 1.69
         },
         {
-          "row": "/trade/cooking/thing/cut-shank",
+          "row": "/trade/cooking/thing/cut/cut-shank",
           "units": 4,
           "kgEach": 0.6
         },
         {
-          "row": "/trade/cooking/thing/cut-leg",
+          "row": "/trade/cooking/thing/cut/cut-leg",
           "units": 2,
           "kgEach": 2.03
         }
@@ -4858,21 +4858,21 @@
       "newborn": [
         "/trade/ranching/thing/hide",
         "/trade/ranching/thing/bone",
-        "/trade/cooking/thing/cut-neck",
-        "/trade/cooking/thing/cut-rib",
-        "/trade/cooking/thing/cut-loin",
-        "/trade/cooking/thing/cut-chop",
-        "/trade/cooking/thing/cut-tenderloin",
+        "/trade/cooking/thing/cut/cut-neck",
+        "/trade/cooking/thing/cut/cut-rib",
+        "/trade/cooking/thing/cut/cut-loin",
+        "/trade/cooking/thing/cut/cut-chop",
+        "/trade/cooking/thing/cut/cut-tenderloin",
         "/stuff/thing/items/prime-cut",
-        "/trade/cooking/thing/cut-belly",
+        "/trade/cooking/thing/cut/cut-belly",
         "/trade/ranching/thing/suet",
         "/stuff/thing/items/offal",
-        "/trade/cooking/thing/gut",
+        "/trade/cooking/thing/provision/gut",
         "/stuff/thing/items/stew-meat",
-        "/trade/cooking/thing/cut-shoulder",
-        "/trade/cooking/thing/cut-shank",
-        "/trade/cooking/thing/cut-leg",
-        "/trade/cooking/thing/vell"
+        "/trade/cooking/thing/cut/cut-shoulder",
+        "/trade/cooking/thing/cut/cut-shank",
+        "/trade/cooking/thing/cut/cut-leg",
+        "/trade/cooking/thing/provision/vell"
       ]
     },
     "/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/ovis/aries": {
@@ -4888,27 +4888,27 @@
           "kgEach": 7.42
         },
         {
-          "row": "/trade/cooking/thing/cut-neck",
+          "row": "/trade/cooking/thing/cut/cut-neck",
           "units": 1,
           "kgEach": 1.98
         },
         {
-          "row": "/trade/cooking/thing/cut-rib",
+          "row": "/trade/cooking/thing/cut/cut-rib",
           "units": 1,
           "kgEach": 2.83
         },
         {
-          "row": "/trade/cooking/thing/cut-loin",
+          "row": "/trade/cooking/thing/cut/cut-loin",
           "units": 1,
           "kgEach": 2.83
         },
         {
-          "row": "/trade/cooking/thing/cut-chop",
+          "row": "/trade/cooking/thing/cut/cut-chop",
           "units": 1,
           "kgEach": 5.67
         },
         {
-          "row": "/trade/cooking/thing/cut-tenderloin",
+          "row": "/trade/cooking/thing/cut/cut-tenderloin",
           "units": 1,
           "kgEach": 0.62
         },
@@ -4918,7 +4918,7 @@
           "kgEach": 0.62
         },
         {
-          "row": "/trade/cooking/thing/cut-belly",
+          "row": "/trade/cooking/thing/cut/cut-belly",
           "units": 1,
           "kgEach": 2.83
         },
@@ -4933,7 +4933,7 @@
           "kgEach": 19.58
         },
         {
-          "row": "/trade/cooking/thing/gut",
+          "row": "/trade/cooking/thing/provision/gut",
           "units": 1,
           "kgEach": 1.13
         },
@@ -4943,17 +4943,17 @@
           "kgEach": 0.11
         },
         {
-          "row": "/trade/cooking/thing/cut-shoulder",
+          "row": "/trade/cooking/thing/cut/cut-shoulder",
           "units": 2,
           "kgEach": 1.98
         },
         {
-          "row": "/trade/cooking/thing/cut-shank",
+          "row": "/trade/cooking/thing/cut/cut-shank",
           "units": 4,
           "kgEach": 0.71
         },
         {
-          "row": "/trade/cooking/thing/cut-leg",
+          "row": "/trade/cooking/thing/cut/cut-leg",
           "units": 2,
           "kgEach": 2.38
         }
@@ -4961,21 +4961,21 @@
       "newborn": [
         "/trade/ranching/thing/hide",
         "/trade/ranching/thing/bone",
-        "/trade/cooking/thing/cut-neck",
-        "/trade/cooking/thing/cut-rib",
-        "/trade/cooking/thing/cut-loin",
-        "/trade/cooking/thing/cut-chop",
-        "/trade/cooking/thing/cut-tenderloin",
+        "/trade/cooking/thing/cut/cut-neck",
+        "/trade/cooking/thing/cut/cut-rib",
+        "/trade/cooking/thing/cut/cut-loin",
+        "/trade/cooking/thing/cut/cut-chop",
+        "/trade/cooking/thing/cut/cut-tenderloin",
         "/stuff/thing/items/prime-cut",
-        "/trade/cooking/thing/cut-belly",
+        "/trade/cooking/thing/cut/cut-belly",
         "/trade/ranching/thing/suet",
         "/stuff/thing/items/offal",
-        "/trade/cooking/thing/gut",
+        "/trade/cooking/thing/provision/gut",
         "/stuff/thing/items/stew-meat",
-        "/trade/cooking/thing/cut-shoulder",
-        "/trade/cooking/thing/cut-shank",
-        "/trade/cooking/thing/cut-leg",
-        "/trade/cooking/thing/vell"
+        "/trade/cooking/thing/cut/cut-shoulder",
+        "/trade/cooking/thing/cut/cut-shank",
+        "/trade/cooking/thing/cut/cut-leg",
+        "/trade/cooking/thing/provision/vell"
       ]
     },
     "/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus": {
@@ -4991,27 +4991,27 @@
           "kgEach": 9.04
         },
         {
-          "row": "/trade/cooking/thing/cut-neck",
+          "row": "/trade/cooking/thing/cut/cut-neck",
           "units": 1,
           "kgEach": 2.42
         },
         {
-          "row": "/trade/cooking/thing/cut-rib",
+          "row": "/trade/cooking/thing/cut/cut-rib",
           "units": 1,
           "kgEach": 3.45
         },
         {
-          "row": "/trade/cooking/thing/cut-loin",
+          "row": "/trade/cooking/thing/cut/cut-loin",
           "units": 1,
           "kgEach": 3.45
         },
         {
-          "row": "/trade/cooking/thing/cut-chop",
+          "row": "/trade/cooking/thing/cut/cut-chop",
           "units": 1,
           "kgEach": 6.89
         },
         {
-          "row": "/trade/cooking/thing/cut-tenderloin",
+          "row": "/trade/cooking/thing/cut/cut-tenderloin",
           "units": 1,
           "kgEach": 0.76
         },
@@ -5021,7 +5021,7 @@
           "kgEach": 0.76
         },
         {
-          "row": "/trade/cooking/thing/cut-belly",
+          "row": "/trade/cooking/thing/cut/cut-belly",
           "units": 1,
           "kgEach": 9.9
         },
@@ -5036,7 +5036,7 @@
           "kgEach": 20.03
         },
         {
-          "row": "/trade/cooking/thing/gut",
+          "row": "/trade/cooking/thing/provision/gut",
           "units": 1,
           "kgEach": 1.98
         },
@@ -5046,17 +5046,17 @@
           "kgEach": 0.14
         },
         {
-          "row": "/trade/cooking/thing/cut-shoulder",
+          "row": "/trade/cooking/thing/cut/cut-shoulder",
           "units": 2,
           "kgEach": 2.42
         },
         {
-          "row": "/trade/cooking/thing/cut-shank",
+          "row": "/trade/cooking/thing/cut/cut-shank",
           "units": 4,
           "kgEach": 0.87
         },
         {
-          "row": "/trade/cooking/thing/cut-leg",
+          "row": "/trade/cooking/thing/cut/cut-leg",
           "units": 2,
           "kgEach": 2.9
         }
@@ -5064,20 +5064,20 @@
       "newborn": [
         "/trade/ranching/thing/hide",
         "/trade/ranching/thing/bone",
-        "/trade/cooking/thing/cut-neck",
-        "/trade/cooking/thing/cut-rib",
-        "/trade/cooking/thing/cut-loin",
-        "/trade/cooking/thing/cut-chop",
-        "/trade/cooking/thing/cut-tenderloin",
+        "/trade/cooking/thing/cut/cut-neck",
+        "/trade/cooking/thing/cut/cut-rib",
+        "/trade/cooking/thing/cut/cut-loin",
+        "/trade/cooking/thing/cut/cut-chop",
+        "/trade/cooking/thing/cut/cut-tenderloin",
         "/stuff/thing/items/prime-cut",
-        "/trade/cooking/thing/cut-belly",
+        "/trade/cooking/thing/cut/cut-belly",
         "/trade/ranching/thing/leaf-fat",
         "/stuff/thing/items/offal",
-        "/trade/cooking/thing/gut",
+        "/trade/cooking/thing/provision/gut",
         "/stuff/thing/items/stew-meat",
-        "/trade/cooking/thing/cut-shoulder",
-        "/trade/cooking/thing/cut-shank",
-        "/trade/cooking/thing/cut-leg"
+        "/trade/cooking/thing/cut/cut-shoulder",
+        "/trade/cooking/thing/cut/cut-shank",
+        "/trade/cooking/thing/cut/cut-leg"
       ]
     },
     "/stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/familiaris": {
@@ -5093,27 +5093,27 @@
           "kgEach": 2.16
         },
         {
-          "row": "/trade/cooking/thing/cut-neck",
+          "row": "/trade/cooking/thing/cut/cut-neck",
           "units": 1,
           "kgEach": 0.58
         },
         {
-          "row": "/trade/cooking/thing/cut-rib",
+          "row": "/trade/cooking/thing/cut/cut-rib",
           "units": 1,
           "kgEach": 0.83
         },
         {
-          "row": "/trade/cooking/thing/cut-loin",
+          "row": "/trade/cooking/thing/cut/cut-loin",
           "units": 1,
           "kgEach": 0.83
         },
         {
-          "row": "/trade/cooking/thing/cut-chop",
+          "row": "/trade/cooking/thing/cut/cut-chop",
           "units": 1,
           "kgEach": 1.65
         },
         {
-          "row": "/trade/cooking/thing/cut-tenderloin",
+          "row": "/trade/cooking/thing/cut/cut-tenderloin",
           "units": 1,
           "kgEach": 0.18
         },
@@ -5123,7 +5123,7 @@
           "kgEach": 0.18
         },
         {
-          "row": "/trade/cooking/thing/cut-belly",
+          "row": "/trade/cooking/thing/cut/cut-belly",
           "units": 1,
           "kgEach": 0.83
         },
@@ -5138,7 +5138,7 @@
           "kgEach": 5.38
         },
         {
-          "row": "/trade/cooking/thing/gut",
+          "row": "/trade/cooking/thing/provision/gut",
           "units": 1,
           "kgEach": 0.33
         },
@@ -5148,17 +5148,17 @@
           "kgEach": 0.03
         },
         {
-          "row": "/trade/cooking/thing/cut-shoulder",
+          "row": "/trade/cooking/thing/cut/cut-shoulder",
           "units": 2,
           "kgEach": 0.58
         },
         {
-          "row": "/trade/cooking/thing/cut-shank",
+          "row": "/trade/cooking/thing/cut/cut-shank",
           "units": 4,
           "kgEach": 0.21
         },
         {
-          "row": "/trade/cooking/thing/cut-leg",
+          "row": "/trade/cooking/thing/cut/cut-leg",
           "units": 2,
           "kgEach": 0.69
         }
@@ -5166,20 +5166,20 @@
       "newborn": [
         "/trade/ranching/thing/hide",
         "/trade/ranching/thing/bone",
-        "/trade/cooking/thing/cut-neck",
-        "/trade/cooking/thing/cut-rib",
-        "/trade/cooking/thing/cut-loin",
-        "/trade/cooking/thing/cut-chop",
-        "/trade/cooking/thing/cut-tenderloin",
+        "/trade/cooking/thing/cut/cut-neck",
+        "/trade/cooking/thing/cut/cut-rib",
+        "/trade/cooking/thing/cut/cut-loin",
+        "/trade/cooking/thing/cut/cut-chop",
+        "/trade/cooking/thing/cut/cut-tenderloin",
         "/stuff/thing/items/prime-cut",
-        "/trade/cooking/thing/cut-belly",
+        "/trade/cooking/thing/cut/cut-belly",
         "/trade/ranching/thing/suet",
         "/stuff/thing/items/offal",
-        "/trade/cooking/thing/gut",
+        "/trade/cooking/thing/provision/gut",
         "/stuff/thing/items/stew-meat",
-        "/trade/cooking/thing/cut-shoulder",
-        "/trade/cooking/thing/cut-shank",
-        "/trade/cooking/thing/cut-leg"
+        "/trade/cooking/thing/cut/cut-shoulder",
+        "/trade/cooking/thing/cut/cut-shank",
+        "/trade/cooking/thing/cut/cut-leg"
       ]
     },
     "/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/asinus-mulus": {
@@ -5195,27 +5195,27 @@
           "kgEach": 43.27
         },
         {
-          "row": "/trade/cooking/thing/cut-neck",
+          "row": "/trade/cooking/thing/cut/cut-neck",
           "units": 1,
           "kgEach": 11.56
         },
         {
-          "row": "/trade/cooking/thing/cut-rib",
+          "row": "/trade/cooking/thing/cut/cut-rib",
           "units": 3,
           "kgEach": 5.5
         },
         {
-          "row": "/trade/cooking/thing/cut-loin",
+          "row": "/trade/cooking/thing/cut/cut-loin",
           "units": 3,
           "kgEach": 5.5
         },
         {
-          "row": "/trade/cooking/thing/cut-chop",
+          "row": "/trade/cooking/thing/cut/cut-chop",
           "units": 4,
           "kgEach": 8.26
         },
         {
-          "row": "/trade/cooking/thing/cut-tenderloin",
+          "row": "/trade/cooking/thing/cut/cut-tenderloin",
           "units": 1,
           "kgEach": 3.63
         },
@@ -5225,7 +5225,7 @@
           "kgEach": 3.63
         },
         {
-          "row": "/trade/cooking/thing/cut-belly",
+          "row": "/trade/cooking/thing/cut/cut-belly",
           "units": 2,
           "kgEach": 8.26
         },
@@ -5240,7 +5240,7 @@
           "kgEach": 107.51
         },
         {
-          "row": "/trade/cooking/thing/gut",
+          "row": "/trade/cooking/thing/provision/gut",
           "units": 1,
           "kgEach": 6.61
         },
@@ -5250,17 +5250,17 @@
           "kgEach": 0.66
         },
         {
-          "row": "/trade/cooking/thing/cut-shoulder",
+          "row": "/trade/cooking/thing/cut/cut-shoulder",
           "units": 3,
           "kgEach": 7.71
         },
         {
-          "row": "/trade/cooking/thing/cut-shank",
+          "row": "/trade/cooking/thing/cut/cut-shank",
           "units": 4,
           "kgEach": 4.13
         },
         {
-          "row": "/trade/cooking/thing/cut-leg",
+          "row": "/trade/cooking/thing/cut/cut-leg",
           "units": 3,
           "kgEach": 9.25
         }
@@ -5268,20 +5268,20 @@
       "newborn": [
         "/trade/ranching/thing/hide",
         "/trade/ranching/thing/bone",
-        "/trade/cooking/thing/cut-neck",
-        "/trade/cooking/thing/cut-rib",
-        "/trade/cooking/thing/cut-loin",
-        "/trade/cooking/thing/cut-chop",
-        "/trade/cooking/thing/cut-tenderloin",
+        "/trade/cooking/thing/cut/cut-neck",
+        "/trade/cooking/thing/cut/cut-rib",
+        "/trade/cooking/thing/cut/cut-loin",
+        "/trade/cooking/thing/cut/cut-chop",
+        "/trade/cooking/thing/cut/cut-tenderloin",
         "/stuff/thing/items/prime-cut",
-        "/trade/cooking/thing/cut-belly",
+        "/trade/cooking/thing/cut/cut-belly",
         "/trade/ranching/thing/suet",
         "/stuff/thing/items/offal",
-        "/trade/cooking/thing/gut",
+        "/trade/cooking/thing/provision/gut",
         "/stuff/thing/items/stew-meat",
-        "/trade/cooking/thing/cut-shoulder",
-        "/trade/cooking/thing/cut-shank",
-        "/trade/cooking/thing/cut-leg"
+        "/trade/cooking/thing/cut/cut-shoulder",
+        "/trade/cooking/thing/cut/cut-shank",
+        "/trade/cooking/thing/cut/cut-leg"
       ]
     },
     "/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-major": {
@@ -5297,27 +5297,27 @@
           "kgEach": 97.35
         },
         {
-          "row": "/trade/cooking/thing/cut-neck",
+          "row": "/trade/cooking/thing/cut/cut-neck",
           "units": 3,
           "kgEach": 8.67
         },
         {
-          "row": "/trade/cooking/thing/cut-rib",
+          "row": "/trade/cooking/thing/cut/cut-rib",
           "units": 7,
           "kgEach": 5.31
         },
         {
-          "row": "/trade/cooking/thing/cut-loin",
+          "row": "/trade/cooking/thing/cut/cut-loin",
           "units": 7,
           "kgEach": 5.31
         },
         {
-          "row": "/trade/cooking/thing/cut-chop",
+          "row": "/trade/cooking/thing/cut/cut-chop",
           "units": 10,
           "kgEach": 7.43
         },
         {
-          "row": "/trade/cooking/thing/cut-tenderloin",
+          "row": "/trade/cooking/thing/cut/cut-tenderloin",
           "units": 3,
           "kgEach": 2.72
         },
@@ -5327,7 +5327,7 @@
           "kgEach": 8.17
         },
         {
-          "row": "/trade/cooking/thing/cut-belly",
+          "row": "/trade/cooking/thing/cut/cut-belly",
           "units": 5,
           "kgEach": 7.43
         },
@@ -5342,7 +5342,7 @@
           "kgEach": 241.89
         },
         {
-          "row": "/trade/cooking/thing/gut",
+          "row": "/trade/cooking/thing/provision/gut",
           "units": 1,
           "kgEach": 14.86
         },
@@ -5352,17 +5352,17 @@
           "kgEach": 1.49
         },
         {
-          "row": "/trade/cooking/thing/cut-shoulder",
+          "row": "/trade/cooking/thing/cut/cut-shoulder",
           "units": 7,
           "kgEach": 7.43
         },
         {
-          "row": "/trade/cooking/thing/cut-shank",
+          "row": "/trade/cooking/thing/cut/cut-shank",
           "units": 7,
           "kgEach": 5.31
         },
         {
-          "row": "/trade/cooking/thing/cut-leg",
+          "row": "/trade/cooking/thing/cut/cut-leg",
           "units": 7,
           "kgEach": 8.92
         }
@@ -5370,20 +5370,20 @@
       "newborn": [
         "/trade/ranching/thing/hide",
         "/trade/ranching/thing/bone",
-        "/trade/cooking/thing/cut-neck",
-        "/trade/cooking/thing/cut-rib",
-        "/trade/cooking/thing/cut-loin",
-        "/trade/cooking/thing/cut-chop",
-        "/trade/cooking/thing/cut-tenderloin",
+        "/trade/cooking/thing/cut/cut-neck",
+        "/trade/cooking/thing/cut/cut-rib",
+        "/trade/cooking/thing/cut/cut-loin",
+        "/trade/cooking/thing/cut/cut-chop",
+        "/trade/cooking/thing/cut/cut-tenderloin",
         "/stuff/thing/items/prime-cut",
-        "/trade/cooking/thing/cut-belly",
+        "/trade/cooking/thing/cut/cut-belly",
         "/trade/ranching/thing/suet",
         "/stuff/thing/items/offal",
-        "/trade/cooking/thing/gut",
+        "/trade/cooking/thing/provision/gut",
         "/stuff/thing/items/stew-meat",
-        "/trade/cooking/thing/cut-shoulder",
-        "/trade/cooking/thing/cut-shank",
-        "/trade/cooking/thing/cut-leg"
+        "/trade/cooking/thing/cut/cut-shoulder",
+        "/trade/cooking/thing/cut/cut-shank",
+        "/trade/cooking/thing/cut/cut-leg"
       ]
     },
     "/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-pumilus": {
@@ -5399,27 +5399,27 @@
           "kgEach": 27.04
         },
         {
-          "row": "/trade/cooking/thing/cut-neck",
+          "row": "/trade/cooking/thing/cut/cut-neck",
           "units": 1,
           "kgEach": 7.22
         },
         {
-          "row": "/trade/cooking/thing/cut-rib",
+          "row": "/trade/cooking/thing/cut/cut-rib",
           "units": 2,
           "kgEach": 5.16
         },
         {
-          "row": "/trade/cooking/thing/cut-loin",
+          "row": "/trade/cooking/thing/cut/cut-loin",
           "units": 2,
           "kgEach": 5.16
         },
         {
-          "row": "/trade/cooking/thing/cut-chop",
+          "row": "/trade/cooking/thing/cut/cut-chop",
           "units": 3,
           "kgEach": 6.88
         },
         {
-          "row": "/trade/cooking/thing/cut-tenderloin",
+          "row": "/trade/cooking/thing/cut/cut-tenderloin",
           "units": 1,
           "kgEach": 2.27
         },
@@ -5429,7 +5429,7 @@
           "kgEach": 2.27
         },
         {
-          "row": "/trade/cooking/thing/cut-belly",
+          "row": "/trade/cooking/thing/cut/cut-belly",
           "units": 1,
           "kgEach": 10.32
         },
@@ -5444,7 +5444,7 @@
           "kgEach": 67.19
         },
         {
-          "row": "/trade/cooking/thing/gut",
+          "row": "/trade/cooking/thing/provision/gut",
           "units": 1,
           "kgEach": 4.13
         },
@@ -5454,17 +5454,17 @@
           "kgEach": 0.41
         },
         {
-          "row": "/trade/cooking/thing/cut-shoulder",
+          "row": "/trade/cooking/thing/cut/cut-shoulder",
           "units": 2,
           "kgEach": 7.22
         },
         {
-          "row": "/trade/cooking/thing/cut-shank",
+          "row": "/trade/cooking/thing/cut/cut-shank",
           "units": 4,
           "kgEach": 2.58
         },
         {
-          "row": "/trade/cooking/thing/cut-leg",
+          "row": "/trade/cooking/thing/cut/cut-leg",
           "units": 2,
           "kgEach": 8.67
         }
@@ -5472,20 +5472,20 @@
       "newborn": [
         "/trade/ranching/thing/hide",
         "/trade/ranching/thing/bone",
-        "/trade/cooking/thing/cut-neck",
-        "/trade/cooking/thing/cut-rib",
-        "/trade/cooking/thing/cut-loin",
-        "/trade/cooking/thing/cut-chop",
-        "/trade/cooking/thing/cut-tenderloin",
+        "/trade/cooking/thing/cut/cut-neck",
+        "/trade/cooking/thing/cut/cut-rib",
+        "/trade/cooking/thing/cut/cut-loin",
+        "/trade/cooking/thing/cut/cut-chop",
+        "/trade/cooking/thing/cut/cut-tenderloin",
         "/stuff/thing/items/prime-cut",
-        "/trade/cooking/thing/cut-belly",
+        "/trade/cooking/thing/cut/cut-belly",
         "/trade/ranching/thing/suet",
         "/stuff/thing/items/offal",
-        "/trade/cooking/thing/gut",
+        "/trade/cooking/thing/provision/gut",
         "/stuff/thing/items/stew-meat",
-        "/trade/cooking/thing/cut-shoulder",
-        "/trade/cooking/thing/cut-shank",
-        "/trade/cooking/thing/cut-leg"
+        "/trade/cooking/thing/cut/cut-shoulder",
+        "/trade/cooking/thing/cut/cut-shank",
+        "/trade/cooking/thing/cut/cut-leg"
       ]
     },
     "/stuff/idea/species/animalia/chordata/mammalia/rodentia/caviidae/subterracavia/pallida": {
@@ -5501,27 +5501,27 @@
           "kgEach": 0.13
         },
         {
-          "row": "/trade/cooking/thing/cut-neck",
+          "row": "/trade/cooking/thing/cut/cut-neck",
           "units": 1,
           "kgEach": 0.03
         },
         {
-          "row": "/trade/cooking/thing/cut-rib",
+          "row": "/trade/cooking/thing/cut/cut-rib",
           "units": 1,
           "kgEach": 0.05
         },
         {
-          "row": "/trade/cooking/thing/cut-loin",
+          "row": "/trade/cooking/thing/cut/cut-loin",
           "units": 1,
           "kgEach": 0.05
         },
         {
-          "row": "/trade/cooking/thing/cut-chop",
+          "row": "/trade/cooking/thing/cut/cut-chop",
           "units": 1,
           "kgEach": 0.1
         },
         {
-          "row": "/trade/cooking/thing/cut-tenderloin",
+          "row": "/trade/cooking/thing/cut/cut-tenderloin",
           "units": 1,
           "kgEach": 0.01
         },
@@ -5531,7 +5531,7 @@
           "kgEach": 0.01
         },
         {
-          "row": "/trade/cooking/thing/cut-belly",
+          "row": "/trade/cooking/thing/cut/cut-belly",
           "units": 1,
           "kgEach": 0.05
         },
@@ -5546,22 +5546,22 @@
           "kgEach": 0.32
         },
         {
-          "row": "/trade/cooking/thing/gut",
+          "row": "/trade/cooking/thing/provision/gut",
           "units": 1,
           "kgEach": 0.02
         },
         {
-          "row": "/trade/cooking/thing/cut-shoulder",
+          "row": "/trade/cooking/thing/cut/cut-shoulder",
           "units": 2,
           "kgEach": 0.03
         },
         {
-          "row": "/trade/cooking/thing/cut-shank",
+          "row": "/trade/cooking/thing/cut/cut-shank",
           "units": 4,
           "kgEach": 0.01
         },
         {
-          "row": "/trade/cooking/thing/cut-leg",
+          "row": "/trade/cooking/thing/cut/cut-leg",
           "units": 2,
           "kgEach": 0.04
         }
@@ -5569,19 +5569,19 @@
       "newborn": [
         "/trade/ranching/thing/hide",
         "/trade/ranching/thing/bone",
-        "/trade/cooking/thing/cut-neck",
-        "/trade/cooking/thing/cut-rib",
-        "/trade/cooking/thing/cut-loin",
-        "/trade/cooking/thing/cut-chop",
-        "/trade/cooking/thing/cut-tenderloin",
+        "/trade/cooking/thing/cut/cut-neck",
+        "/trade/cooking/thing/cut/cut-rib",
+        "/trade/cooking/thing/cut/cut-loin",
+        "/trade/cooking/thing/cut/cut-chop",
+        "/trade/cooking/thing/cut/cut-tenderloin",
         "/stuff/thing/items/prime-cut",
-        "/trade/cooking/thing/cut-belly",
+        "/trade/cooking/thing/cut/cut-belly",
         "/trade/ranching/thing/suet",
         "/stuff/thing/items/offal",
-        "/trade/cooking/thing/gut",
-        "/trade/cooking/thing/cut-shoulder",
-        "/trade/cooking/thing/cut-shank",
-        "/trade/cooking/thing/cut-leg"
+        "/trade/cooking/thing/provision/gut",
+        "/trade/cooking/thing/cut/cut-shoulder",
+        "/trade/cooking/thing/cut/cut-shank",
+        "/trade/cooking/thing/cut/cut-leg"
       ]
     },
     "/stuff/idea/species/animalia/chordata/mammalia/rodentia/muridae/rattus/fodinae": {
@@ -5597,27 +5597,27 @@
           "kgEach": 0.04
         },
         {
-          "row": "/trade/cooking/thing/cut-neck",
+          "row": "/trade/cooking/thing/cut/cut-neck",
           "units": 1,
           "kgEach": 0.01
         },
         {
-          "row": "/trade/cooking/thing/cut-rib",
+          "row": "/trade/cooking/thing/cut/cut-rib",
           "units": 1,
           "kgEach": 0.02
         },
         {
-          "row": "/trade/cooking/thing/cut-loin",
+          "row": "/trade/cooking/thing/cut/cut-loin",
           "units": 1,
           "kgEach": 0.02
         },
         {
-          "row": "/trade/cooking/thing/cut-chop",
+          "row": "/trade/cooking/thing/cut/cut-chop",
           "units": 1,
           "kgEach": 0.03
         },
         {
-          "row": "/trade/cooking/thing/cut-belly",
+          "row": "/trade/cooking/thing/cut/cut-belly",
           "units": 1,
           "kgEach": 0.02
         },
@@ -5632,22 +5632,22 @@
           "kgEach": 0.11
         },
         {
-          "row": "/trade/cooking/thing/gut",
+          "row": "/trade/cooking/thing/provision/gut",
           "units": 1,
           "kgEach": 0.01
         },
         {
-          "row": "/trade/cooking/thing/cut-shoulder",
+          "row": "/trade/cooking/thing/cut/cut-shoulder",
           "units": 2,
           "kgEach": 0.01
         },
         {
-          "row": "/trade/cooking/thing/cut-shank",
+          "row": "/trade/cooking/thing/cut/cut-shank",
           "units": 4,
           "kgEach": 0.001
         },
         {
-          "row": "/trade/cooking/thing/cut-leg",
+          "row": "/trade/cooking/thing/cut/cut-leg",
           "units": 2,
           "kgEach": 0.01
         }
@@ -5655,17 +5655,17 @@
       "newborn": [
         "/trade/ranching/thing/hide",
         "/trade/ranching/thing/bone",
-        "/trade/cooking/thing/cut-neck",
-        "/trade/cooking/thing/cut-rib",
-        "/trade/cooking/thing/cut-loin",
-        "/trade/cooking/thing/cut-chop",
-        "/trade/cooking/thing/cut-belly",
+        "/trade/cooking/thing/cut/cut-neck",
+        "/trade/cooking/thing/cut/cut-rib",
+        "/trade/cooking/thing/cut/cut-loin",
+        "/trade/cooking/thing/cut/cut-chop",
+        "/trade/cooking/thing/cut/cut-belly",
         "/trade/ranching/thing/suet",
         "/stuff/thing/items/offal",
-        "/trade/cooking/thing/gut",
-        "/trade/cooking/thing/cut-shoulder",
-        "/trade/cooking/thing/cut-shank",
-        "/trade/cooking/thing/cut-leg"
+        "/trade/cooking/thing/provision/gut",
+        "/trade/cooking/thing/cut/cut-shoulder",
+        "/trade/cooking/thing/cut/cut-shank",
+        "/trade/cooking/thing/cut/cut-leg"
       ]
     },
     "/stuff/idea/species/brown-trout": {
@@ -5741,27 +5741,27 @@
           "kgEach": 0.43
         },
         {
-          "row": "/trade/cooking/thing/cut-neck",
+          "row": "/trade/cooking/thing/cut/cut-neck",
           "units": 1,
           "kgEach": 0.12
         },
         {
-          "row": "/trade/cooking/thing/cut-rib",
+          "row": "/trade/cooking/thing/cut/cut-rib",
           "units": 1,
           "kgEach": 0.17
         },
         {
-          "row": "/trade/cooking/thing/cut-loin",
+          "row": "/trade/cooking/thing/cut/cut-loin",
           "units": 1,
           "kgEach": 0.17
         },
         {
-          "row": "/trade/cooking/thing/cut-chop",
+          "row": "/trade/cooking/thing/cut/cut-chop",
           "units": 1,
           "kgEach": 0.33
         },
         {
-          "row": "/trade/cooking/thing/cut-tenderloin",
+          "row": "/trade/cooking/thing/cut/cut-tenderloin",
           "units": 1,
           "kgEach": 0.04
         },
@@ -5771,7 +5771,7 @@
           "kgEach": 0.04
         },
         {
-          "row": "/trade/cooking/thing/cut-belly",
+          "row": "/trade/cooking/thing/cut/cut-belly",
           "units": 1,
           "kgEach": 0.17
         },
@@ -5786,7 +5786,7 @@
           "kgEach": 1.08
         },
         {
-          "row": "/trade/cooking/thing/gut",
+          "row": "/trade/cooking/thing/provision/gut",
           "units": 1,
           "kgEach": 0.07
         },
@@ -5796,17 +5796,17 @@
           "kgEach": 0.01
         },
         {
-          "row": "/trade/cooking/thing/cut-shoulder",
+          "row": "/trade/cooking/thing/cut/cut-shoulder",
           "units": 2,
           "kgEach": 0.12
         },
         {
-          "row": "/trade/cooking/thing/cut-shank",
+          "row": "/trade/cooking/thing/cut/cut-shank",
           "units": 4,
           "kgEach": 0.04
         },
         {
-          "row": "/trade/cooking/thing/cut-leg",
+          "row": "/trade/cooking/thing/cut/cut-leg",
           "units": 2,
           "kgEach": 0.14
         }
@@ -5814,20 +5814,20 @@
       "newborn": [
         "/trade/ranching/thing/hide",
         "/trade/ranching/thing/bone",
-        "/trade/cooking/thing/cut-neck",
-        "/trade/cooking/thing/cut-rib",
-        "/trade/cooking/thing/cut-loin",
-        "/trade/cooking/thing/cut-chop",
-        "/trade/cooking/thing/cut-tenderloin",
+        "/trade/cooking/thing/cut/cut-neck",
+        "/trade/cooking/thing/cut/cut-rib",
+        "/trade/cooking/thing/cut/cut-loin",
+        "/trade/cooking/thing/cut/cut-chop",
+        "/trade/cooking/thing/cut/cut-tenderloin",
         "/stuff/thing/items/prime-cut",
-        "/trade/cooking/thing/cut-belly",
+        "/trade/cooking/thing/cut/cut-belly",
         "/trade/ranching/thing/suet",
         "/stuff/thing/items/offal",
-        "/trade/cooking/thing/gut",
+        "/trade/cooking/thing/provision/gut",
         "/stuff/thing/items/stew-meat",
-        "/trade/cooking/thing/cut-shoulder",
-        "/trade/cooking/thing/cut-shank",
-        "/trade/cooking/thing/cut-leg"
+        "/trade/cooking/thing/cut/cut-shoulder",
+        "/trade/cooking/thing/cut/cut-shank",
+        "/trade/cooking/thing/cut/cut-leg"
       ]
     },
     "/stuff/idea/species/eel": {
@@ -5987,27 +5987,27 @@
           "kgEach": 10.82
         },
         {
-          "row": "/trade/cooking/thing/cut-neck",
+          "row": "/trade/cooking/thing/cut/cut-neck",
           "units": 1,
           "kgEach": 2.89
         },
         {
-          "row": "/trade/cooking/thing/cut-rib",
+          "row": "/trade/cooking/thing/cut/cut-rib",
           "units": 1,
           "kgEach": 4.13
         },
         {
-          "row": "/trade/cooking/thing/cut-loin",
+          "row": "/trade/cooking/thing/cut/cut-loin",
           "units": 1,
           "kgEach": 4.13
         },
         {
-          "row": "/trade/cooking/thing/cut-chop",
+          "row": "/trade/cooking/thing/cut/cut-chop",
           "units": 1,
           "kgEach": 8.26
         },
         {
-          "row": "/trade/cooking/thing/cut-tenderloin",
+          "row": "/trade/cooking/thing/cut/cut-tenderloin",
           "units": 1,
           "kgEach": 0.91
         },
@@ -6017,7 +6017,7 @@
           "kgEach": 0.91
         },
         {
-          "row": "/trade/cooking/thing/cut-belly",
+          "row": "/trade/cooking/thing/cut/cut-belly",
           "units": 1,
           "kgEach": 4.13
         },
@@ -6032,7 +6032,7 @@
           "kgEach": 26.88
         },
         {
-          "row": "/trade/cooking/thing/gut",
+          "row": "/trade/cooking/thing/provision/gut",
           "units": 1,
           "kgEach": 1.65
         },
@@ -6042,17 +6042,17 @@
           "kgEach": 0.17
         },
         {
-          "row": "/trade/cooking/thing/cut-shoulder",
+          "row": "/trade/cooking/thing/cut/cut-shoulder",
           "units": 2,
           "kgEach": 2.89
         },
         {
-          "row": "/trade/cooking/thing/cut-shank",
+          "row": "/trade/cooking/thing/cut/cut-shank",
           "units": 4,
           "kgEach": 1.03
         },
         {
-          "row": "/trade/cooking/thing/cut-leg",
+          "row": "/trade/cooking/thing/cut/cut-leg",
           "units": 2,
           "kgEach": 3.47
         }
@@ -6060,20 +6060,20 @@
       "newborn": [
         "/trade/ranching/thing/hide",
         "/trade/ranching/thing/bone",
-        "/trade/cooking/thing/cut-neck",
-        "/trade/cooking/thing/cut-rib",
-        "/trade/cooking/thing/cut-loin",
-        "/trade/cooking/thing/cut-chop",
-        "/trade/cooking/thing/cut-tenderloin",
+        "/trade/cooking/thing/cut/cut-neck",
+        "/trade/cooking/thing/cut/cut-rib",
+        "/trade/cooking/thing/cut/cut-loin",
+        "/trade/cooking/thing/cut/cut-chop",
+        "/trade/cooking/thing/cut/cut-tenderloin",
         "/stuff/thing/items/prime-cut",
-        "/trade/cooking/thing/cut-belly",
+        "/trade/cooking/thing/cut/cut-belly",
         "/trade/ranching/thing/suet",
         "/stuff/thing/items/offal",
-        "/trade/cooking/thing/gut",
+        "/trade/cooking/thing/provision/gut",
         "/stuff/thing/items/stew-meat",
-        "/trade/cooking/thing/cut-shoulder",
-        "/trade/cooking/thing/cut-shank",
-        "/trade/cooking/thing/cut-leg"
+        "/trade/cooking/thing/cut/cut-shoulder",
+        "/trade/cooking/thing/cut/cut-shank",
+        "/trade/cooking/thing/cut/cut-leg"
       ]
     }
   }

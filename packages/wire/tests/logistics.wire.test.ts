@@ -44,7 +44,7 @@ declareFile({
   packs: ['transport', 'trade-haulage', 'terminus', 'rejection', 'world-seed'],
 });
 
-const SQUARE = '/world/terminus/market/square';
+const SQUARE = '/world/terminus/city/market/square';
 
 let p: Session;
 
@@ -248,7 +248,7 @@ suite('the labor market is visible', () => {
      * keeper was structurally unable to order anything at all.
      */
     const keeper = await p.cmd(
-      'job --origin /world/terminus/counting-houses/cash-and-carry'
+      'job --origin /world/terminus/city/counting-houses/cash-and-carry'
     );
     expectOk(keeper);
     const said = await keeper.said();

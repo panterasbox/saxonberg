@@ -12,7 +12,7 @@
 #
 # The authored box (W2's finding): a pack with no box widens nobody's
 # envelope, so a daypack must say how big it is for a crawlway to see it.
-extends: /stuff/thing/pack
+extends: /stuff/thing/kind/pack
 data:
   shortDescription: Eternal U daypack
   keywords: [daypack, backpack, pack, eternal, canvas]

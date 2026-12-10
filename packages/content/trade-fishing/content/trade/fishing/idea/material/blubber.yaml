@@ -2,8 +2,8 @@
 # `under` integument (W10) and rendered by `render-blubber` into whale oil.
 class: /platform/idea/material/Fat
 data:
-  smells: [{ aroma: /base-library/aromas/flesh/raw-meat, strength: 300 }]
-  burning: [{ aroma: /base-library/aromas/smoke/oil-smoke, strength: 500 }]
+  smells: [{ aroma: /base-library/aromas/food/flesh/raw-meat, strength: 300 }]
+  burning: [{ aroma: /base-library/aromas/works/smoke/oil-smoke, strength: 500 }]
   name: blubber
   keywords: [blubber, fat]
   appearance: thick slabs of pinkish-white blubber

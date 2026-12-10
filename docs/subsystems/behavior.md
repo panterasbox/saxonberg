@@ -338,7 +338,7 @@ would be the arbiter leaking into the fiction.
 
 ### Cost, and what an operator turns
 
-Three dials in `settings/behavior.yaml`: `behavior.beatMs` (20 s, watched),
+Three dials in `settings/platform/behavior.yaml`: `behavior.beatMs` (20 s, watched),
 `behavior.beatNightlyMs` (120 s, unwatched) and `behavior.beatMinGapMs`
 (3 s, the early-wake debounce). ⭐ When nobody is watching, **only candidates
 whose brain declares `presenceGated = false` are consulted at all**, and an
@@ -440,7 +440,7 @@ in a chain that reads backwards:
 wallet use house → unknown-verb(wallet)   ← no house card; employment
                                             boots ~200 log lines later
 → the hand falls back to trading as ITSELF
-→ consign syrup --ask 6 → no-account(/world/terminus/goods-yards/pantry/agent/hand)
+→ consign syrup --ask 6 → no-account(/world/terminus/city/goods-yards/pantry/agent/hand)
 ```
 
 Eight trades, every beat. Nothing was wrong with the content —

@@ -21,12 +21,12 @@ import { Character } from '../../character/Character';
 import Location from '../../stuff/Place';
 import { Tool, withHands } from '../../slot/__tests__/carrying-fixture';
 import { WorldClockApi } from '../../../api/worldclock';
-import '../../../platform/idea/WorldClockRegistry';
+import '../../../platform/idea/registry/WorldClockRegistry';
 import { SchedulerApi } from '../../../api/scheduler';
 import { ContainmentApi } from '../../../api/containment';
 import { BiomeApi, type MediumRead } from '../../../api/biome';
 import { EventApi } from '../../../api/event';
-import EventRegistry from '../../../platform/idea/EventRegistry';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { Stuff } from '../../stuff/Stuff';
 import { StuffApi } from '../../../api/stuff';
 import { TemplatePaths } from '../../paths';
@@ -87,7 +87,7 @@ describe('the weight of the water (underwater A4)', () => {
     EventApi._clearAllForTesting();
     const reg = await StuffApi.create(() => {
       const r = new EventRegistry();
-      Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+      Stuff._stampTemplatePath(r, '/platform/idea/registry/EventRegistry');
       return r;
     });
     StuffApi.unregister(reg);

@@ -56,10 +56,10 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const TOWPATH = '/world/terminus/estuary/lower-towpath';
-const NESBIT = '/world/terminus/nesbit-ferry/landing';
-const DECK = '/world/terminus/hesper/deck';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const TOWPATH = '/world/terminus/coast/estuary/lower-towpath';
+const NESBIT = '/world/terminus/coast/nesbit-ferry/landing';
+const DECK = '/world/terminus/ships/hesper/deck';
 
 const squash = (t: string) => plain(t).replace(/\s+/g, ' ').trim();
 const open: Session[] = [];
@@ -240,7 +240,7 @@ suite('stage E — the ferry, and the sea', () => {
   it('35. the Hesper stopped at sea: her boat into the water beside her; over the side, and her course waits', async () => {
     // ⭐ Her rooms are a copy she stands (zone-instancing D12): stand her up
     // before opening a session in one by its row.
-    await stageShip('/world/terminus/hesper/structure', {});
+    await stageShip('/world/terminus/ships/hesper/structure', {});
     const master = await session(uniqueHandle('rem'), DECK);
     const hand = await session(uniqueHandle('reh'), DECK);
     // ⭐ Only her master takes the helm: the founder, who holds
@@ -256,7 +256,7 @@ suite('stage E — the ferry, and the sea', () => {
     expectOk(await master.cmd('introduce'));
     const met = squash(await gov.listen(4_000));
     const name = met.match(/introduces themselves as ([^.]+)\./)?.[1]?.trim() ?? self;
-    expectOk(await gov.cmd(`house appoint "${name}" to master at /world/terminus/hesper/idea/outfit`));
+    expectOk(await gov.cmd(`house appoint "${name}" to master at /world/terminus/ships/hesper/idea/outfit`));
     await look(master);
     expectOk(await master.cmd('go dinghy'));
     const launched = await say(master, 'launch');
@@ -279,7 +279,7 @@ suite('stage E — the ferry, and the sea', () => {
     const up = await hand.cmd('go hesper');
     expect(up.status, squash(await up.said())).toBe('ok');
     expect(await look(hand)).toMatch(/Hesper's deck/i);
-    await gov.cmd(`house dismiss "${name}" at /world/terminus/hesper/idea/outfit`);
+    await gov.cmd(`house dismiss "${name}" at /world/terminus/ships/hesper/idea/outfit`);
     gov.close();
   }, 300_000);
 });

@@ -2,17 +2,15 @@
 # D8: the crop ships ahead of its consumer — fermentation is a later
 # distilling build's one new mechanic. The trellis is prose (P10).
 # No moisture reserve — the water lives in the ground (see peace-lily).
-class: /platform/thing/Plant
+extends: /trade/farming/thing/plant/kind/plant
 data:
   shortDescription: grapevine
   keywords: [grapevine, grape, vine, plant]
   longDescription: |
     A grapevine trained along a rough trellis of poles and twine, tendrils reaching for more.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
-  lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/grape
-  harvestTemplatePath: /trade/farming/thing/grape
+  harvestTemplatePath: /trade/farming/thing/provision/grape
   nutrientDraw: 10
   profile:
     moistureHappyAt: 0.25

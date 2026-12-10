@@ -9,7 +9,7 @@ inputSlots:
 - { slot: mixer, category: soda-water, minGrade: fair, measureL: 0.03 }
 toolCapabilities: []
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/wine
+outputTemplate: /trade/hospitality/thing/serving-vessel/wine
 outputAppearance: a spritz, orange and fizzing in a wine glass
 garnish: { category: orange, count: 1 }
 ice: cubes

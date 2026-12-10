@@ -5,7 +5,7 @@
 # this pooled floor, sees a conductive surface material + a non-zero amount,
 # and grounds anyone standing in it. Mirrors `/stuff/thing/surface/default-floor` (the
 # posture `ground:1` slot + the `floor` detail) with the pool authored on top.
-extends: /stuff/thing/floor
+extends: /stuff/thing/kind/floor
 data:
   shortDescription: flooded concrete floor
   # `ground` added by `lint:ground` clause (d) — see the gate.
@@ -16,7 +16,7 @@ data:
   # `ceramic/concrete` is the row that makes the claim true. Authored DRY
   # (5e-4 S/m): what grounds you in this cell is the brine POOL below, as it
   # always was, not the slab under it.
-  _materialPath: /stuff/idea/material/ceramic/concrete
+  _materialPath: /stuff/idea/material/rock/concrete
   worked: true
   # Surface-bulk: an authored brine pool (the conductive medium + ground).
   surfaceBulk: true

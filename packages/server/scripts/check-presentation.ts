@@ -34,13 +34,13 @@
  *   tsx scripts/check-presentation.ts --report    # the census, by branch
  */
 
-import { existsSync, readFileSync, readdirSync, statSync } from 'fs';
+import { readFileSync, readdirSync, statSync } from 'fs';
 import { dirname, join, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import YAML from 'yaml';
 import {
+  SERVER_SRC,
   composesMixin,
-  effectiveDoc,
+  effectiveRows,
   inheritanceIndex,
   packSources,
   type InheritanceIndex,
@@ -144,41 +144,26 @@ export interface Row {
   file: string;
   raw: Record<string, unknown>;
   data: Record<string, unknown>;
+  /** The effective data, or `null` for a kind (judged through each child). */
+  eff: Record<string, unknown> | null;
 }
 
+/**
+ * Every template row, through the one reader (#213): `data` is the row's OWN
+ * text (what clauses (a)–(c) judge), `eff` its effective data (clause (d)).
+ */
 export function contentRows(contentDir: string = CONTENT): Row[] {
-  const out: Row[] = [];
-  if (!existsSync(contentDir)) return out;
-  for (const pack of readdirSync(contentDir).sort()) {
-    const root = join(contentDir, pack, 'content');
-    if (!existsSync(root) || !statSync(root).isDirectory()) continue;
-    const walk = (dir: string): void => {
-      for (const entry of readdirSync(dir).sort()) {
-        const abs = join(dir, entry);
-        if (statSync(abs).isDirectory()) {
-          walk(abs);
-          continue;
-        }
-        if (!entry.endsWith('.yaml')) continue;
-        let parsed: unknown;
-        try {
-          parsed = YAML.parse(readFileSync(abs, 'utf8'));
-        } catch {
-          continue; // a malformed row is another gate's finding
-        }
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) continue;
-        const raw = parsed as Record<string, unknown>;
-        out.push({
-          path: '/' + relative(root, abs).replace(/\.yaml$/, ''),
-          file: relative(REPO_ROOT, abs),
-          raw,
-          data: (raw.data ?? {}) as Record<string, unknown>,
-        });
-      }
-    };
-    walk(root);
-  }
-  return out;
+  const idx = contentDir === CONTENT ? inheritIdx() : inheritanceIndex(SERVER_SRC, contentDir);
+  return effectiveRows(idx, { includeAbstract: true })
+    .filter((r) => r.pack !== 'kernel')
+    .sort((x, y) => (x.file < y.file ? -1 : x.file > y.file ? 1 : 0))
+    .map((r) => ({
+      path: r.path,
+      file: relative(REPO_ROOT, r.file),
+      raw: r.raw,
+      data: (r.raw.data ?? {}) as Record<string, unknown>,
+      eff: r.raw.abstract === true ? null : r.data,
+    }));
 }
 
 const str = (v: unknown): string =>
@@ -262,15 +247,8 @@ function lint(rows: Row[]): string[] {
     //   ⭐ Judged on the row's EFFECTIVE data (thing-rows): a kind
     //   (`abstract: true`) pins the family's click word and each child
     //   authors the keywords, so the kind is never judged alone — every
-    //   child is, with the kind's pin handed down by `effectiveDoc`.
-    const eff =
-      row.raw.abstract === true
-        ? null
-        : ((
-            effectiveDoc(resolve(REPO_ROOT, row.file), row.raw, inheritIdx()) as {
-              data?: unknown;
-            }
-          ).data ?? {}) as Record<string, unknown>;
+    //   child is, with the kind's pin handed down by `effectiveRows`.
+    const eff = row.eff;
     const pinned = eff ? str(eff.primaryKeyword) : '';
     if (eff && pinned) {
       const pool = Array.isArray(eff.keywords)

@@ -49,10 +49,10 @@ const data = (path: string) => rowAt(path).data as Record<string, unknown>;
 
 describe('the bank', () => {
   it("⭐ is a quay whose own river feature cites the confluence — no edge object — and casts the fisher", () => {
-    const bankRow = rowAt('/world/terminus/wharfside/bank');
+    const bankRow = rowAt('/world/terminus/city/wharfside/bank');
     // ⭐ A quay of the harbor's book: the harbor works keeps it.
     expect(bankRow.class).toBe('/system/transport/place/HarborQuay');
-    const bank = data('/world/terminus/wharfside/bank') as {
+    const bank = data('/world/terminus/city/wharfside/bank') as {
       props: Array<string | { template: string }>;
       cast: string[];
       waters: Record<string, string>;
@@ -64,15 +64,15 @@ describe('the bank', () => {
     // ⚠ The Delight is a second water at the confluence; this feature is not it.
     expect(bank.details.river!.keywords).not.toContain('delight');
     expect(bank.props.some((p) => (typeof p === 'string' ? p : p.template).endsWith('/river-edge'))).toBe(false);
-    expect(bank.cast).toContain('/world/terminus/wharfside/agent/fisher');
+    expect(bank.cast).toContain('/world/terminus/city/wharfside/agent/fisher');
     // The outfall discharges into the same reach: one reach, the city's whole problem.
-    expect((data('/world/terminus/wharfside/thing/city-outfall') as { dischargeReach?: string; reachRef?: string }).reachRef ?? 'kestrel:confluence').toBe('kestrel:confluence');
+    expect((data('/world/terminus/city/wharfside/thing/city-outfall') as { dischargeReach?: string; reachRef?: string }).reachRef ?? 'kestrel:confluence').toBe('kestrel:confluence');
   });
 });
 
 describe('the fisher', () => {
   it('carries his own rod, and both his brains resolve', () => {
-    const fisher = rowAt('/world/terminus/wharfside/agent/fisher');
+    const fisher = rowAt('/world/terminus/city/wharfside/agent/fisher');
     expect(fisher.class).toBe('/platform/agent/Cast');
     const d = fisher.data as { props: string[]; behaviors: Array<{ brain: string; trigger: string; config?: Record<string, unknown> }>; archetype: string };
     expect(d.props).toEqual(['/trade/fishing/thing/rod']);
@@ -101,7 +101,7 @@ describe('the fisher', () => {
 
 describe('the market', () => {
   it('⭐ the roster names a live Cast in a committee-appointed position, and the stall is on the business', () => {
-    const biz = data('/world/terminus/market/business') as {
+    const biz = data('/world/terminus/city/market/business') as {
       appointingAuthority: { kind: string };
       positions: Array<{ key: string }>;
       rosterSlots: Array<{ positionKey: string; assignee: string; schedule: unknown[] }>;
@@ -112,22 +112,22 @@ describe('the market', () => {
     const slot = biz.rosterSlots.find((s) => s.positionKey === 'monger')!;
     expect(rowAt(slot.assignee).class).toBe('/platform/agent/Cast');
     expect(slot.schedule.length).toBeGreaterThan(0);
-    expect(biz.operatingLocations).toContain('/world/terminus/market/thing/fish-stall');
+    expect(biz.operatingLocations).toContain('/world/terminus/city/market/thing/fish-stall');
   });
 
   it('the fish stall is a consignment counter — a Stock with no lines, self-service, propped on the square', () => {
-    const stall = rowAt('/world/terminus/market/thing/fish-stall');
+    const stall = rowAt('/world/terminus/city/market/thing/fish-stall');
     expect(stall.class).toBe('/trade/shopkeeping/thing/Stock');
     const d = stall.data as { stockLines: unknown[]; staffingPolicy: string; businessPath: string; serverPositionKeys: string[] };
     expect(d.stockLines ?? []).toEqual([]); // the class's empty list (idea-rows W1)
     // Self-service is the shopkeeper's counter's by class (thing-rows W8 —
     // trade-shopkeeping's `Stock.staffing.test`), so the row states no line.
     expect(d.staffingPolicy).toBeUndefined();
-    expect(d.businessPath).toBe('/world/terminus/market/business');
+    expect(d.businessPath).toBe('/world/terminus/city/market/business');
     expect(d.serverPositionKeys).toContain('monger');
-    const square = data('/world/terminus/market/square') as { props: string[]; cast: string[] };
-    expect(square.props).toContain('/world/terminus/market/thing/fish-stall');
-    expect(square.cast).toContain('/world/terminus/market/agent/fishmonger');
+    const square = data('/world/terminus/city/market/square') as { props: string[]; cast: string[] };
+    expect(square.props).toContain('/world/terminus/city/market/thing/fish-stall');
+    expect(square.cast).toContain('/world/terminus/city/market/agent/fishmonger');
   });
 
   it('⚠ the market sends its hands out of the narrative off shift, and names a station for the square that EXISTS', () => {
@@ -137,7 +137,7 @@ describe('the market', () => {
     // SEAT's. The thing worth asserting is unchanged — that both paths
     // resolve to rows, because a path that resolves to nothing moves
     // nobody and says nothing.
-    const biz = data('/world/terminus/market/business') as {
+    const biz = data('/world/terminus/city/market/business') as {
       offShift?: string;
       rosterSlots: Array<{ positionKey: string; station?: string }>;
     };
@@ -148,14 +148,14 @@ describe('the market', () => {
     expect(rowExists(monger.station!)).toBe(true);
 
     // And the row itself no longer names the retired brain.
-    const row = data('/world/terminus/market/agent/fishmonger') as { behaviors: Array<{ brain: string }> };
+    const row = data('/world/terminus/city/market/agent/fishmonger') as { behaviors: Array<{ brain: string }> };
     expect(row.behaviors.map((b) => b.brain)).not.toContain('/lib/behavior/shifts');
   });
 });
 
 describe('the store', () => {
   it('every tackle line is a row that exists, priced against the ladder', () => {
-    const counter = data('/world/terminus/general-store/counter') as { stockLines: Array<{ itemTemplatePath: string }>; prices: Record<string, number> };
+    const counter = data('/world/terminus/city/general-store/counter') as { stockLines: Array<{ itemTemplatePath: string }>; prices: Record<string, number> };
     const tackle = counter.stockLines.map((l) => l.itemTemplatePath).filter((p) => p.startsWith('/trade/fishing/'));
     expect(tackle).toHaveLength(10);
     for (const p of tackle) {

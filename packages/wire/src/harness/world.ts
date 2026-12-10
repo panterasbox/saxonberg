@@ -28,8 +28,14 @@
  * `SAXONBERG_PACKS`. That misses a check; it never invents a failure.
  */
 
-import { readFileSync, existsSync } from 'fs';
+import { readFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from 'fs';
+import { spawnSync } from 'child_process';
 import {
+  WIRE_ARCHIVE_DIR,
+  WIRE_ARCHIVE_ENV,
+  WIRE_ARCHIVE_HANDS,
+  WIRE_ARCHIVE_OFFBOX,
+  WIRE_ARCHIVE_ROOT,
   bootOwnedWorld,
   describeStop,
   databaseRefusal,
@@ -840,3 +846,151 @@ export async function stageStandingHistory(founder: Session, count: number): Pro
   if (!m) throw new Error(`stageStandingHistory: ${JSON.stringify(said.slice(0, 400))}`);
   return Number(m[1]);
 }
+
+/* ──────────────────────── the archive (the archive build) ──────────────────────── */
+
+const SERVER_PACKAGE = join(REPO_ROOT, 'packages', 'server');
+
+/**
+ * The server's own `.env`, parsed — never printed. The box tool needs its
+ * database, but runs in the archive's "hands" directory so its share files
+ * and env line never land beside the server's.
+ */
+function serverDotenv(): Record<string, string> {
+  try {
+    const out: Record<string, string> = {};
+    for (const line of readFileSync(join(SERVER_PACKAGE, '.env'), 'utf8').split('\n')) {
+      const m = /^\s*([A-Z0-9_]+)\s*=\s*["']?([^"'#\n]*?)["']?\s*$/.exec(line);
+      if (m) out[m[1]!] = m[2]!;
+    }
+    return out;
+  } catch {
+    return {}; // CI: the environment names the database
+  }
+}
+
+/**
+ * ⭐ A fresh archive fixture: the box, the off-box stand-in and the hands
+ * emptied (a drive's first step; the key from a previous run must not be
+ * the world's). Refuses while a world listens — it would be holding the old key.
+ */
+export function resetArchiveFixture(): void {
+  if (listenerPid() !== null) throw new Error(`resetArchiveFixture: something listens on ${WIRE_PORT} — stopWorld() first`);
+  rmSync(WIRE_ARCHIVE_ROOT, { recursive: true, force: true });
+  for (const d of [WIRE_ARCHIVE_DIR, WIRE_ARCHIVE_OFFBOX, WIRE_ARCHIVE_HANDS]) mkdirSync(d, { recursive: true });
+}
+
+/** What the box tool printed, and how it exited. */
+export interface ArchiveToolRun {
+  status: number;
+  out: string;
+}
+
+/**
+ * Run the archive's box tool (`scripts/archive.ts`) as the holders would on
+ * the box: in the hands directory (share files and the env line land there),
+ * against the worktree's own database and the fixture's box and stand-in.
+ */
+export function runArchiveTool(args: readonly string[]): ArchiveToolRun {
+  const tsx = join(SERVER_PACKAGE, 'node_modules', '.bin', 'tsx');
+  const run = spawnSync(tsx, [join(SERVER_PACKAGE, 'scripts', 'archive.ts'), ...args], {
+    cwd: WIRE_ARCHIVE_HANDS,
+    encoding: 'utf-8',
+    env: {
+      ...serverDotenv(),
+      ...process.env,
+      ARCHIVE_DIR: WIRE_ARCHIVE_DIR,
+      ARCHIVE_OFFBOX_URL: `file://${WIRE_ARCHIVE_OFFBOX}`,
+      PORT: String(WIRE_PORT),
+      DEPLOY_ENV: 'wire',
+      NODE_OPTIONS: '',
+    },
+  });
+  const out = `${run.stdout ?? ''}${run.stderr ?? ''}`.trim();
+  console.log(`wire: archive ${args[0] ?? ''} → ${run.status}: ${out}`);
+  return { status: run.status ?? -1, out };
+}
+
+/** Move the current share files aside (a re-key refuses to replace them: older copies still need them). */
+export function setSharesAside(tag: string): void {
+  for (const f of ['pm.share', 'archivist.share']) {
+    const from = join(WIRE_ARCHIVE_HANDS, f);
+    if (existsSync(from)) renameSync(from, join(WIRE_ARCHIVE_HANDS, `${tag}-${f}`));
+  }
+}
+
+/** The copies on the box and in the stand-in, by name. */
+export function archiveCopies(): { box: string[]; offBox: string[] } {
+  const list = (d: string) => (existsSync(d) ? readdirSync(d).filter((n) => n.endsWith('.age')).sort() : []);
+  return { box: list(join(WIRE_ARCHIVE_DIR, 'copies')), offBox: list(WIRE_ARCHIVE_OFFBOX) };
+}
+
+/** A copy's file name for `at` (the server's `ArchiveStore.nameFor`). */
+function copyName(at: number): string {
+  const iso = new Date(at).toISOString();
+  return `archive-${iso.slice(0, 10)}T${iso.slice(11, 13)}${iso.slice(14, 16)}Z.age`;
+}
+
+/**
+ * Pre-place tonight's name in the off-box stand-in (this minute and the
+ * next), so the next copy's off-box landing is refused — off-box storage
+ * refusing a copy, staged.
+ */
+export function refuseTonight(): void {
+  for (const at of [Date.now(), Date.now() + 60_000]) {
+    const f = join(WIRE_ARCHIVE_OFFBOX, copyName(at));
+    if (!existsSync(f)) writeFileSync(f, 'already here');
+  }
+}
+
+/** The stand-in path of a copy (to try an overwrite or a delete against it). */
+export function offBoxPath(name: string): string {
+  return join(WIRE_ARCHIVE_OFFBOX, name);
+}
+
+/**
+ * Run one database snippet against the worktree's own database, with the
+ * world DOWN (staged loss, a backdated row). Refuses the live database and
+ * a listening world. `body` sees `db`; whatever it returns is printed as JSON.
+ */
+function withWorldDatabase(what: string, body: string): unknown {
+  const refusal = databaseRefusal();
+  if (refusal) throw new Error(refusal);
+  if (listenerPid() !== null) throw new Error(`${what}: something listens on ${WIRE_PORT} — stopWorld() first`);
+  const run = spawnSync(
+    'node',
+    [
+      '-e',
+      "const { MongoClient } = require('mongodb'); const c = new MongoClient(process.env.MONGODB_URI); " +
+        "c.connect().then(async () => { const db = c.db(process.env.MONGODB_DATABASE || 'saxonberg'); " +
+        `const out = await (async () => { ${body} })(); console.log(JSON.stringify(out ?? null)); })` +
+        '.then(() => c.close()).catch((e) => { console.error(e.message); process.exit(1); });',
+    ],
+    { cwd: SERVER_PACKAGE, encoding: 'utf-8', env: { ...serverDotenv(), ...process.env, NODE_OPTIONS: '' } },
+  );
+  if (run.status !== 0) throw new Error(`${what} failed: ${run.stderr.trim()}`);
+  return JSON.parse(run.stdout.trim() || 'null') as unknown;
+}
+
+/** ⚠ Staged loss: delete the rows of `collection` matching `filter` (world down). How many went. */
+export function stageLoss(collection: string, filter: Record<string, unknown>): number {
+  const n = withWorldDatabase(
+    'stageLoss',
+    `return (await db.collection(${JSON.stringify(collection)}).deleteMany(${JSON.stringify(filter)})).deletedCount;`,
+  ) as number;
+  console.log(`wire: staged loss — ${n} row(s) of ${collection}`);
+  return n;
+}
+
+/**
+ * Move every archive copy `byMs` into the past (world down) — a night the
+ * server missed, staged: no copy is newer than the last copy hour.
+ */
+export function backdateCopies(byMs: number): void {
+  withWorldDatabase(
+    'backdateCopies',
+    `return (await db.collection('archive_events').updateMany({ kind: 'copy' }, { $inc: { at: -${byMs} } })).modifiedCount;`,
+  );
+}
+
+export { WIRE_ARCHIVE_DIR, WIRE_ARCHIVE_OFFBOX, WIRE_ARCHIVE_HANDS, WIRE_ARCHIVE_ENV };

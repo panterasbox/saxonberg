@@ -1,0 +1,9 @@
+# Rodney — the broadcaster's app (stream arrival D17; the Broadcast app,
+# renamed 2026-12-06 so the app, the verb and the overlay share one name):
+# with it installed on a phone you carry, `program` and `rodney` are verbs
+# you have, anywhere. Its verbs are its class's (`RodneyApp`); a stream
+# outlives a dead phone — it just cannot be steered until you charge it or
+# reach a broadcast desk.
+class: /platform/idea/RodneyApp
+data:
+  appName: Rodney

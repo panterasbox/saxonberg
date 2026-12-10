@@ -57,18 +57,18 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const MOUTH = '/world/terminus/estuary/estuary-mouth';
-const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
-const BANK = '/world/terminus/wharfside/bank';
-const HOLD = '/world/terminus/hesper/hold';
-const AVENUE = '/world/terminus/university-avenue/place/crossing';
-const MILL = '/world/terminus/wharfside/mill/place/floor';
-const OUTFIT = '/world/terminus/hesper/idea/outfit';
+const MOUTH = '/world/terminus/coast/estuary/estuary-mouth';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
+const BANK = '/world/terminus/city/wharfside/bank';
+const HOLD = '/world/terminus/ships/hesper/hold';
+const AVENUE = '/world/terminus/city/university-avenue/place/crossing';
+const MILL = '/world/terminus/city/wharfside/mill/place/floor';
+const OUTFIT = '/world/terminus/ships/hesper/idea/outfit';
 const HEATH = '/world/moor/stormy-heath';
 const NORTH_SHORE = '/world/north/shore';
-const BROW = '/world/terminus/estuary/headland/brow';
+const BROW = '/world/terminus/coast/estuary/headland/brow';
 /** A vessel the founder may mint: `clone` is gated on held extents, and the commons' pail is no extent of the founder's. */
-const SKIN = '/world/terminus/general-store/thing/waterskin';
+const SKIN = '/world/terminus/city/general-store/thing/waterskin';
 /** The tower as `query horizon` features it, and its own description. */
 const FEATURED_TOWER = /You can see the terminal clock tower/;
 const TOWER_SAYS = /square brick shaft/;
@@ -309,7 +309,7 @@ suite('4 · 5 · aboard, a course, the reckoning', () => {
 });
 
 suite('27 · 28 · 29 · 30 · looking at many things', () => {
-  const DECK = '/world/terminus/hesper/deck';
+  const DECK = '/world/terminus/ships/hesper/deck';
 
   it('27 · `inventory` groups your own things: wearing, holding, carrying', async () => {
     const said = squash(await me.prose('inventory'));
@@ -319,7 +319,7 @@ suite('27 · 28 · 29 · 30 · looking at many things', () => {
   it('28 · ⭐⭐ `look` at another person: what they wear and hold — never their implant; `inventory` them the same', async () => {
     // ⭐ Her rooms are a copy she stands (zone-instancing D12): stand her up
     // before opening a session in one by its row.
-    await stageShip('/world/terminus/hesper/structure', {});
+    await stageShip('/world/terminus/ships/hesper/structure', {});
     const other = await Session.open(LANDSMAN, { startLocation: DECK });
     try {
       const id = (await other.queryOne('me'))?.stuffId;
@@ -508,7 +508,7 @@ suite('19 · 20 · 25 · sight at sea', () => {
   it('19 · ⭐ somebody below decks sees nothing of it', async () => {
     // ⭐ Her rooms are a copy she stands (zone-instancing D12): stand her up
     // before opening a session in one by its row.
-    await stageShip('/world/terminus/hesper/structure', {});
+    await stageShip('/world/terminus/ships/hesper/structure', {});
     const s = await Session.open(LANDSMAN, { startLocation: HOLD });
     try {
       expect(await look(s, 'query horizon')).toMatch(/You see nothing there/);
@@ -667,7 +667,7 @@ suite('31 – 39 · the shore as a place, and drawing water', () => {
   it('31 · on the bank, `look river` gives the bank\'s words then the Kestrel\'s read; `look water` asks nothing; no edge', async () => {
     // A rod for step 33 comes ashore from the deck: the cane dropped there
     // in step 15, or (run on its own) the deck's own rod.
-    await at('/world/terminus/hesper/deck');
+    await at('/world/terminus/ships/hesper/deck');
     if ((await me.cmd('get cane')).status !== 'ok') expectOk(await me.cmd('get rod'));
     await at(BANK);
     const river = await readOf('river', /This is the Kestrel/);
@@ -745,7 +745,7 @@ suite('31 – 39 · the shore as a place, and drawing water', () => {
 
   it('37 · aboard the Hesper: `look sea` reads where she lies; a bucket over the side is salt and slakes nothing; fish', async () => {
     // Wherever she is now, the deck is a shore of the sea under her.
-    await at('/world/terminus/hesper/deck');
+    await at('/world/terminus/ships/hesper/deck');
     expect(await readOf('sea', /The sea is /)).toMatch(/Below the rail, the water[^]*The sea is /);
     // ⭐ A set through a feature names the feature (browser walk,
     // 2026-10-14: this said "the Hesper's deck and a sea chest").
@@ -777,7 +777,7 @@ suite('31 – 39 · the shore as a place, and drawing water', () => {
   it('40 · the strand is a shore of the pool and the pool IS the water: swim in, draw salt, no water object', async () => {
     // ⭐ (review, 2026-10-13) No `still water` thing stands anywhere: the
     // strand cites the water it is beside, the pool the water it is.
-    await at('/world/terminus/estuary/strand');
+    await at('/world/terminus/coast/estuary/strand');
     expect(await readOf('pool', /The sea is /)).toMatch(/Green and still[^]*The sea is /);
     expect(await look(w)).not.toMatch(/still water/i);
     expectOk(await w.cmd('swim east'));

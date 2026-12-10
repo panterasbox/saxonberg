@@ -41,6 +41,11 @@ export enum Collections {
   /** The configuration singleton — one row, the whole knob board. */
   AppSettings = 'app_settings',
   /**
+   * The archive's log: every copy, drill, restore, re-key and re-split,
+   * append-only.
+   */
+  ArchiveEvents = 'archive_events',
+  /**
    * The append-only authorship ledger: who made what, derived from context
    * rather than claimed.
    */
@@ -154,8 +159,8 @@ export enum Collections {
    */
   ModerationEvents = 'moderation_events',
   /**
-   * Who currently holds which office — sparse, because absence means the
-   * founder default.
+   * Who currently holds which office — sparse, because absence means the seat
+   * is vacant.
    */
   OfficeHolders = 'office_holders',
   /**

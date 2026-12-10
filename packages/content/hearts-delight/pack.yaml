@@ -1,6 +1,6 @@
 id: hearts-delight
 version: 0.1.0
-root: /world/terminus/hearts-delight
+root: /world/terminus/country/hearts-delight
 description: >-
   Heart's Delight — the valley that feeds the city. ⭐ A STATIC AUTHORED
   farm rather than a managed one: it runs no framework, it is content
@@ -21,7 +21,7 @@ requires:
       owner: { office: prime-minister }
   title:
     # Under the realm root (economic bootstrap D5): situs walks up to terminus.
-    - extent: /world/terminus/hearts-delight
+    - extent: /world/terminus/country/hearts-delight
       waterSource: none
       parentParcel: /world/terminus
       holder: { group: hearts-delight }
@@ -44,65 +44,65 @@ requires:
     # claim is the only declarative seam (`PackApi.install` →
     # `ParcelApi.grant`), it reconciles idempotently, and this pack's
     # README forbids code.
-    - extent: /world/terminus/hearts-delight/bench-field/place/orchard-close
-      parentParcel: /world/terminus/hearts-delight
-      holder: { organization: /world/terminus/hearts-delight/idea/farm-business }
+    - extent: /world/terminus/country/hearts-delight/bench-field/place/orchard-close
+      parentParcel: /world/terminus/country/hearts-delight
+      holder: { organization: /world/terminus/country/hearts-delight/idea/farm-business }
       landUse: agricultural
       areaM2: 3600
     # ⭐ (tracts build D33) The valley farmsteads — the ground the valley
     # book sells four farms out of, held by the valley until each is sold.
     # MEASURED, because a farm's tracts are shares of its open ground and
     # nobody can say what a third of unmeasured ground is.
-    - extent: /world/terminus/hearts-delight/valley
-      parentParcel: /world/terminus/hearts-delight
+    - extent: /world/terminus/country/hearts-delight/valley
+      parentParcel: /world/terminus/country/hearts-delight
       holder: { group: hearts-delight }
       landUse: agricultural
       areaM2: 64000
     # ⭐ (dairy D14) The dairy farm — titled to the dairy household, the
     # close's precedent: the herd is demonstrably somebody's.
-    - extent: /world/terminus/hearts-delight/dairy
-      parentParcel: /world/terminus/hearts-delight
-      holder: { organization: /world/terminus/hearts-delight/idea/dairy-business }
+    - extent: /world/terminus/country/hearts-delight/dairy
+      parentParcel: /world/terminus/country/hearts-delight
+      holder: { organization: /world/terminus/country/hearts-delight/idea/dairy-business }
       landUse: agricultural
     # ⭐ The co-op creamery — titled to the CO-OP, a new organization row,
     # because "the co-op" existed in the valley only as design prose.
-    - extent: /world/terminus/hearts-delight/creamery
+    - extent: /world/terminus/country/hearts-delight/creamery
       waterSource: none
-      parentParcel: /world/terminus/hearts-delight
-      holder: { organization: /world/terminus/hearts-delight/idea/creamery-coop }
+      parentParcel: /world/terminus/country/hearts-delight
+      holder: { organization: /world/terminus/country/hearts-delight/idea/creamery-coop }
       landUse: commercial
       # The valley is lamp-oil country — no wire reaches the creamery.
       powerBand: off-grid
     # ⭐ The silk house (silk W5) — titled to its own outfit, like the
     # creamery. Not booted: it runs while something loads it (a visitor,
     # or the Wharfside reeler's buying trip).
-    - extent: /world/terminus/hearts-delight/silk-house
-      parentParcel: /world/terminus/hearts-delight
-      holder: { organization: /world/terminus/hearts-delight/silk-house/idea/outfit }
+    - extent: /world/terminus/country/hearts-delight/silk-house
+      parentParcel: /world/terminus/country/hearts-delight
+      holder: { organization: /world/terminus/country/hearts-delight/silk-house/idea/outfit }
       landUse: agricultural
     # ⭐ The brickfield-and-pottery (ceramics W6) — the field titled to the
     # brickmaster's business, and the potter's shop carved out of it to her
     # own outfit (the longer extent wins the walk). An industry on the
     # flats, off the gas: lamp-oil country.
-    - extent: /world/terminus/hearts-delight/brickfield
+    - extent: /world/terminus/country/hearts-delight/brickfield
       waterSource: none
-      parentParcel: /world/terminus/hearts-delight
-      holder: { organization: /world/terminus/hearts-delight/brickfield/idea/brickmaster }
+      parentParcel: /world/terminus/country/hearts-delight
+      holder: { organization: /world/terminus/country/hearts-delight/brickfield/idea/brickmaster }
       landUse: industrial
       powerBand: off-grid
     # ⭐ The paper mill (paper W2) — at the fall, on the grist mill's race,
     # titled to its own outfit. Industrial, off the gas. No piped water: the
     # vat is filled from the race, a natural source (water-supply).
-    - extent: /world/terminus/hearts-delight/paper-mill
+    - extent: /world/terminus/country/hearts-delight/paper-mill
       waterSource: none
-      parentParcel: /world/terminus/hearts-delight
-      holder: { organization: /world/terminus/hearts-delight/paper-mill/idea/business }
+      parentParcel: /world/terminus/country/hearts-delight
+      holder: { organization: /world/terminus/country/hearts-delight/paper-mill/idea/business }
       landUse: industrial
       powerBand: off-grid
-    - extent: /world/terminus/hearts-delight/brickfield/place/potters-shop
+    - extent: /world/terminus/country/hearts-delight/brickfield/place/potters-shop
       waterSource: none
-      parentParcel: /world/terminus/hearts-delight/brickfield
-      holder: { organization: /world/terminus/hearts-delight/brickfield/idea/pottery }
+      parentParcel: /world/terminus/country/hearts-delight/brickfield
+      holder: { organization: /world/terminus/country/hearts-delight/brickfield/idea/pottery }
       landUse: industrial
       powerBand: off-grid
 

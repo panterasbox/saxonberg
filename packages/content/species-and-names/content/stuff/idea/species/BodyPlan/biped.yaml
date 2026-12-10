@@ -88,7 +88,7 @@ data:
   # part it hangs from (`at`). The expansion reproduces the keys and the
   # tissue shares this plan always had.
   modules:
-    - { module: /species-and-names/body-modules/torso-biped, as: [body.torso] }
-    - { module: /species-and-names/body-modules/head-biped, as: [body.head], at: body.torso }
+    - { module: /species-and-names/body-modules/torso/torso-biped, as: [body.torso] }
+    - { module: /species-and-names/body-modules/head/head-biped, as: [body.head], at: body.torso }
     - { module: /species-and-names/body-modules/arm-biped, as: [body.arm.left, body.arm.right], at: body.torso, innervatedBy: [body.torso.spine.upper] }
-    - { module: /species-and-names/body-modules/leg-biped, as: [body.leg.left, body.leg.right], at: body.torso, innervatedBy: [body.torso.spine.lower] }
+    - { module: /species-and-names/body-modules/leg/leg-biped, as: [body.leg.left, body.leg.right], at: body.torso, innervatedBy: [body.torso.spine.lower] }

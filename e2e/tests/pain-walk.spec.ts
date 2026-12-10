@@ -18,7 +18,7 @@ import { openWorldAs, runCommand } from './helpers';
  */
 
 const VESTIBULE = '/world/newbie-wilds/delve/vestibule';
-const WARD = '/world/terminus/infirmary/ward';
+const WARD = '/world/terminus/city/infirmary/ward';
 const ANALGESIA = '/platform/idea/Condition/metabolism/analgesia';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const STEP_DART = '/stuff/thing/traps/step-dart';

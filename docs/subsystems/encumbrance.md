@@ -324,7 +324,7 @@ Real templates, each exercising one axis (three under
   coupling: a stowed load counts at the worn floor, hands free.
 - **`bag-of-holding`** (a plain `Vessel`, `transmissionFactor: 0.05`) —
   transmission: 100 kg of cargo barely registers.
-- **the goods yards' anvil** (`/world/terminus/goods-yards/thing/anvil`, a
+- **the goods yards' anvil** (`/world/terminus/city/goods-yards/thing/anvil`, a
   smithy anvil at 200 kg, extending `/trade/smithing/thing/anvil`) — the
   lift gate: over the strain ceiling, `get anvil` declines. (The commons
   `gear/anvil` row it replaced was retired by the thing-rows build.)

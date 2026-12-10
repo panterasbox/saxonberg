@@ -16,7 +16,7 @@ import { MixinApi } from '../api/mixin';
 import { BulkableApi } from '../api/bulk';
 import { ExecutionContextApi } from '../api/execution-context';
 import { WorldClockApi } from '../api/worldclock';
-import '../platform/idea/WorldClockRegistry';
+import '../platform/idea/registry/WorldClockRegistry';
 import { PersistenceManager } from '../../backend/PersistenceManager';
 import { Quantity } from '../lib/quantity';
 import Material from '../lib/material/Material';
@@ -28,7 +28,7 @@ import GradedReceptacle from '../platform/thing/GradedReceptacle';
 import Tool from '../platform/thing/Tool';
 import CraftVessel from '../platform/thing/CraftVessel';
 import Menu from '../platform/thing/Menu';
-import RecipeCatalogue from '../platform/idea/RecipeCatalogue';
+import RecipeCatalogue from '../platform/idea/catalogue/RecipeCatalogue';
 import { Idea } from '../lib/stuff/Idea';
 import { ContainerMixin } from '../lib/spatial/Container';
 import { ContainableMixin } from '../lib/spatial/Containable';
@@ -76,7 +76,7 @@ function ensureAlcoholCondition(): void {
 const GIN = '/stuff/idea/material/spirit/gin';
 const VERMOUTH = '/stuff/idea/material/spirit/vermouth';
 const MARTINI_MAT = '/stuff/idea/material/cocktail/martini';
-const GLASS = '/trade/hospitality/thing/coupe';
+const GLASS = '/trade/hospitality/thing/serving-vessel/coupe';
 const DAVE = '/world/lounge/dave-test';
 const SELF = '/world/lounge/self-test';
 
@@ -185,7 +185,7 @@ beforeEach(async () => {
 
   const catalogue = makeStuffAtPath(
     () => new RecipeCatalogue(),
-    '/platform/idea/RecipeCatalogue',
+    '/platform/idea/catalogue/RecipeCatalogue',
   );
   await catalogue.warm();
 

@@ -21,7 +21,7 @@ export default class Hoist extends PullableMixin(Tool) {
   static commandContributions: CommandContributions = {
     self: [],
     // The hoist stands on the quay: whoever is there works it.
-    peers: ['platform/cmd/inventory/pull.yaml'],
+    peers: ['platform/cmd/inventory/cordage/pull.yaml'],
     environment: [],
   };
 

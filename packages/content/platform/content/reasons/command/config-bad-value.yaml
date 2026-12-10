@@ -1,0 +1,7 @@
+# `config <key> <value>` with a value the key does not take — today the
+# whole-number keys (`court.juryTenure`, `archive.copyHour`; archive D15,
+# D31).
+facts:
+  key: text
+says: "{{ key }} takes a whole number."
+topic: shell.error

@@ -626,7 +626,7 @@ zero orphans after closing, sweeping, rearranging and disconnecting.
 | `mud/lib/connection/Cards.ts` | The catalogue: `CardSource`, `CardDefinition`, `CARDS`, `CARDS_BY_NAME`, `SHELF_SUBSCRIPTION` |
 | `mud/api/card.ts` | `CardApi` — the gated face; owns the sweep handle and the `runRoot` principal |
 | `mud/platform/idea/api/CardLogic.ts` | The hot-reloadable logic singleton at `/platform/idea/api/card`; `normalizeKey` lives here |
-| `mud/platform/idea/CardRegistry.ts` | The state: per-Interactive open cards, the sweep, `resolveSubject` behind the perception gate |
+| `mud/platform/idea/registry/CardRegistry.ts` | The state: per-Interactive open cards, the sweep, `resolveSubject` behind the perception gate |
 | `packages/client/src/store/cardFeedSlice.ts` | The client's card set (mirroring `size`/`placed`/`minimized`/`role`/`live` off `card-arranged`) + the husk model |
 | `packages/client/src/store/cardLayout.ts` | `arrangeCards` — the pure feed/workspace layout, displacement and the Recent trail |
 | `packages/client/src/store/frameFilter.ts` | `framesFor` — the one frame filter every terminal card reads |

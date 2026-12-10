@@ -20,8 +20,8 @@ data:
   _materialPath: /stuff/idea/material/wood/ash
   bill:
     parts:
-      - { part: leg, plural: legs, template: /trade/carpentry/thing/leg, count: 4, role: structural, material: /stuff/idea/material/wood/ash }
-      - { part: rail, plural: rails, template: /trade/carpentry/thing/rail, count: 4, role: structural, material: /stuff/idea/material/wood/ash }
-      - { part: peg, plural: pegs, template: /trade/carpentry/thing/peg, count: 8, role: fastener, material: /stuff/idea/material/wood/oak }
+      - { part: leg, plural: legs, template: /trade/carpentry/thing/timber/leg, count: 4, role: structural, material: /stuff/idea/material/wood/ash }
+      - { part: rail, plural: rails, template: /trade/carpentry/thing/timber/rail, count: 4, role: structural, material: /stuff/idea/material/wood/ash }
+      - { part: peg, plural: pegs, template: /trade/carpentry/thing/timber/peg, count: 8, role: fastener, material: /stuff/idea/material/wood/oak }
     joints:
       - { key: framing, method: /trade/carpentry/joints/pegged, members: [leg, rail], fastener: peg }

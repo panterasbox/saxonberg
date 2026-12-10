@@ -33,8 +33,8 @@ import { ContainableMixin } from '@saxonberg/server/mud/lib/spatial/Containable'
 import { Idea } from '@saxonberg/server/mud/lib/stuff/Idea';
 import TemplateApplier from '@saxonberg/server/mud/platform/idea/TemplateApplier';
 import { Document } from '@saxonberg/server/mud/lib/persistence/Document';
-import ParcelRegistry from '@saxonberg/server/mud/platform/idea/ParcelRegistry';
-import GroupRegistry from '@saxonberg/server/mud/platform/idea/GroupRegistry';
+import ParcelRegistry from '@saxonberg/server/mud/platform/idea/registry/ParcelRegistry';
+import GroupRegistry from '@saxonberg/server/mud/platform/idea/registry/GroupRegistry';
 import Avatar from '@saxonberg/server/mud/platform/agent/PrimaryAvatar';
 import { PersistenceManager } from '@saxonberg/server/mud/lib/persistence/__tests__/backend-store';
 import {
@@ -224,9 +224,9 @@ function installStore(): void {
 }
 
 async function bootRegistries(): Promise<void> {
-  const groups = makeStuffAtPath(() => new GroupRegistry(), '/platform/idea/GroupRegistry');
+  const groups = makeStuffAtPath(() => new GroupRegistry(), '/platform/idea/registry/GroupRegistry');
   await groups.onCreate();
-  const parcels = makeStuffAtPath(() => new ParcelRegistry(), '/platform/idea/ParcelRegistry');
+  const parcels = makeStuffAtPath(() => new ParcelRegistry(), '/platform/idea/registry/ParcelRegistry');
   await parcels.onCreate();
 }
 

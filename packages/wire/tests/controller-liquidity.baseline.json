@@ -43,7 +43,7 @@
           "/stuff/thing/clothes/canvas-shoes",
           "/stuff/thing/clothes/student-shirt",
           "/stuff/thing/clothes/student-trousers",
-          "/world/terminus/rejection/thing/copper-ore"
+          "/world/terminus/hills/rejection/thing/copper-ore"
         ],
         "newMine": [],
         "completion": null
@@ -170,7 +170,7 @@
           "/stuff/thing/clothes/canvas-shoes",
           "/stuff/thing/clothes/student-shirt",
           "/stuff/thing/clothes/student-trousers",
-          "/trade/carpentry/thing/peg",
+          "/trade/carpentry/thing/timber/peg",
           "/trade/forestry/thing/billhook"
         ],
         "newMine": [],
@@ -755,7 +755,7 @@
           "/stuff/thing/clothes/canvas-shoes",
           "/stuff/thing/clothes/student-shirt",
           "/stuff/thing/clothes/student-trousers",
-          "/trade/farming/thing/crate"
+          "/trade/farming/thing/crate/crate"
         ],
         "newMine": [],
         "completion": null
@@ -948,7 +948,7 @@
           "/stuff/thing/clothes/canvas-shoes",
           "/stuff/thing/clothes/student-shirt",
           "/stuff/thing/clothes/student-trousers",
-          "/trade/ceramics/thing/jug"
+          "/trade/ceramics/thing/clay-vessel/jug"
         ],
         "newMine": [],
         "completion": null
@@ -1088,7 +1088,7 @@
       "state": {
         "handed": {
           "crate": {
-            "in": "/world/terminus/market/square",
+            "in": "/world/terminus/city/market/square",
             "placement": null
           },
           "rag": {
@@ -1266,7 +1266,7 @@
           "/stuff/thing/clothes/student-trousers"
         ],
         "newMine": [
-          "/world/terminus/rejection/thing/copper-ore"
+          "/world/terminus/hills/rejection/thing/copper-ore"
         ],
         "completion": null
       }
@@ -1278,7 +1278,7 @@
       "state": {
         "handed": {
           "bole": {
-            "in": "/world/terminus/hearts-delight/place/sawmill",
+            "in": "/world/terminus/country/hearts-delight/place/sawmill",
             "placement": null
           }
         },
@@ -1303,7 +1303,7 @@
       "state": {
         "handed": {
           "set": {
-            "in": "/world/terminus/rejection/ferrow/timbered-drift",
+            "in": "/world/terminus/hills/rejection/ferrow/timbered-drift",
             "placement": null
           }
         },
@@ -1377,7 +1377,7 @@
           "/stuff/thing/clothes/student-trousers",
           "/trade/dairying/thing/wedge",
           "/trade/dairying/thing/wheel",
-          "/world/terminus/hearts-delight/creamery/thing/cheese-knife"
+          "/world/terminus/country/hearts-delight/creamery/thing/cheese-knife"
         ],
         "newMine": [],
         "completion": [
@@ -1560,11 +1560,11 @@
       "state": {
         "handed": {
           "crate": {
-            "in": "/world/terminus/market/square",
+            "in": "/world/terminus/city/market/square",
             "placement": null
           },
           "rope": {
-            "in": "/world/terminus/market/square",
+            "in": "/world/terminus/city/market/square",
             "placement": null
           }
         },

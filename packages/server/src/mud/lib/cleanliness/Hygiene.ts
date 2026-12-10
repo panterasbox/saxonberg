@@ -41,6 +41,8 @@ export interface Hygiene {
    * until it touches something.
    */
   handCleanliness(): number;
+  /** Filthy all over — the skin's soil weighted by body share, at the `soiled` line (mind D7). */
+  isFilthy(): boolean;
   /**
    * Wash the layer at each hand — a glove when one is worn (the gloves
    * come clean, the hands under them untouched, D5), else the bare hand —
@@ -134,6 +136,30 @@ export function HygieneMixin<
     // nothing covers it. So a gloved butcher's gloves are bloodied and their
     // hands are not, and taking the gloves off carelessly is what moves
     // the blood (D5). The bare part is the host's own Soilable site.
+
+    /**
+     * ⭐ Filthy all over (mind D7) — the skin's soil weighted by how much of
+     * the body each part is (`surfaceShareOf`), at or past the `soiled` line.
+     * A dirty hand is not this; a body mud to the waist is. The mind reads
+     * it as a throttle on its recovery; nothing else asks it yet.
+     */
+    public isFilthy(this: Stuff & Slotted & Attired & Hygiene): boolean {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isSoilable(self)) return false;
+      let load = 0;
+      for (const site of self.soilSites()) {
+        const share = site === '' ? 1 : this.surfaceShareOf((k) => k === site);
+        load += self.soilAt(site) * share;
+      }
+      let line = 0.4;
+      try {
+        const raw = Number.parseFloat(AppApi.setting(AppSettingKeys.cleanlinessBandSoiledAt) ?? '');
+        if (Number.isFinite(raw)) line = raw;
+      } catch {
+        // @quiet a world with no AppSettings singleton (a bare test) reads the seed.
+      }
+      return load >= line;
+    }
 
     public handCleanliness(this: Stuff & Slotted & Attired & Hygiene): number {
       const self = this as unknown as Stuff;

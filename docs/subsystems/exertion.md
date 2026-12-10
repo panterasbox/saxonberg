@@ -25,7 +25,7 @@ Two design rules carry the whole thing:
   shift — and, in the mirror, what a body looks like. `competence`
   shows a **band**; the tape shows a mass.
 - ⭐ **Every rate is a per-read dial.** `body.*` and `exertion.*` in
-  `AppSettingKeys`, shipped in `platform/content/settings/body.yaml`,
+  `AppSettingKeys`, shipped in `platform/content/settings/body/body.yaml`,
   read through a module-private `dial()` on every use — so `config`
   turns a season up inside one session and turns it back. The
   structure is the deliverable; the rates are playtest. The one set of
@@ -262,7 +262,7 @@ own slate at 14.
 - `lib/reserve/Reserved.ts`, `lib/metabolism/Metabolic.ts` (steps 6–9, the
   routes), `lib/creature/Creature.ts` (readers, bands, the phrase, BMI,
   density, the mass term), `lib/vitals/Vitals.ts` (the floor guard)
-- `api/scheduler.ts` (`effortW`), `platform/idea/SchedulerRegistry.ts`
+- `api/scheduler.ts` (`effortW`), `platform/idea/registry/SchedulerRegistry.ts`
   (`emitExertion`), `lib/craft/ManualBuildStep.ts`, `lib/magic/
   CastActivity.ts` + `StudyActivity.ts`
 - `platform/idea/cmd/crafting/ManualBuildController.ts`,
@@ -273,7 +273,7 @@ own slate at 14.
 - `platform/thing/Ladder.ts`, `platform/thing/LoadDevice.ts`,
   `platform/idea/cmd/device/LiftController.ts`,
   `platform/idea/cmd/perception/AssessController.ts`
-- `lib/config/AppSettings.ts` + `platform/content/settings/body.yaml`
+- `lib/config/AppSettings.ts` + `platform/content/settings/body/body.yaml`
 - content: `platform/idea/Condition/metabolism/scurvy.yaml`,
   `platform/idea/Discipline/wind.yaml`, `generic-objects/archetypes/
   gym.yaml`, `trade-smithing/…/barbell.yaml` + `recipes/barbell.yaml`,

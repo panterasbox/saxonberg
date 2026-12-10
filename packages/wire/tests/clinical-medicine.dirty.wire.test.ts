@@ -33,7 +33,7 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const WARD = '/world/terminus/infirmary/ward';
+const WARD = '/world/terminus/city/infirmary/ward';
 const CORRIDOR_1 = '/world/newbie-wilds/delve/corridor-1';
 
 let doctor: Session; // a plain player, competent in medicine

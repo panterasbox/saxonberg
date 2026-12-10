@@ -55,8 +55,11 @@ interface RecipeRow {
   inputSlots: Array<{ slot: string; category: string; count?: number; kind?: string }>;
 }
 
+// A row sits in its family's folder when it has one (row-folders W4: the timber/ family).
+const rowFile = (name: string): string =>
+  [join(ROWS, `${name}.yaml`), join(ROWS, 'timber', `${name}.yaml`)].find((f) => existsSync(f)) ?? join(ROWS, `${name}.yaml`);
 const row = (name: string): Row =>
-  YAML.parse(readFileSync(join(ROWS, `${name}.yaml`), 'utf8')) as Row;
+  YAML.parse(readFileSync(rowFile(name), 'utf8')) as Row;
 const recipes = (): RecipeRow[] =>
   readdirSync(RECIPES)
     .filter((f) => f.endsWith('.yaml'))
@@ -174,7 +177,7 @@ describe('the cut — how many boards a log gives', () => {
     // it where a board was) and overrides only what quartering changes:
     // its look, and the authored field that makes it a different stack.
     const q = row('quartered-board') as { extends?: string; class?: string; data?: Record<string, unknown> };
-    expect(q.extends).toBe('/trade/carpentry/thing/board');
+    expect(q.extends).toBe('/trade/carpentry/thing/timber/board');
     expect(q.class).toBeUndefined();
     expect(q.data!.mass).toBeUndefined();
     expect(q.data!.quarterSawn).toBe(true);
@@ -228,7 +231,7 @@ describe('the rows the verbs lean on', () => {
   it('⭐ the riven blank affords `carve` — and still offers the kernel `fit`', () => {
     expect(row('riven-blank').class).toBe('/trade/carpentry/thing/Blank');
     // riven by the `riven-timber` kind it extends (thing-rows W9)
-    expect((row('riven-blank') as { extends?: string }).extends).toBe('/stuff/thing/riven-timber');
+    expect((row('riven-blank') as { extends?: string }).extends).toBe('/stuff/thing/kind/riven-timber');
     const peers = Blank.commandContributions.peers ?? [];
     // ⭐ To whoever HOLDS it (`environment`), not `self` — a carried blank
     // afforded nothing until the review pass.
@@ -306,8 +309,8 @@ describe('the rows the verbs lean on', () => {
       joints: Array<{ method: string }>;
     };
     expect(bill.parts.map((p) => p.template).sort()).toEqual([
-      '/trade/carpentry/thing/handle',
-      '/trade/smithing/thing/froe-blade',
+      '/trade/carpentry/thing/timber/handle',
+      '/trade/smithing/thing/part/froe-blade',
     ]);
     expect(bill.joints[0]!.method).toBe('/platform/joints/wedged');
     // No tool: wedged is the by-hand joint.

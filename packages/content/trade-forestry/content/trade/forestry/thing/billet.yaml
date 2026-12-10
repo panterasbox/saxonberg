@@ -8,7 +8,7 @@
 # Green: a billet comes off a fresh bole full of sap, and the row says so
 # (`seasonedFraction: 0`). The material is restamped from the bole it
 # came off; the row's oak is the default a billet authored loose reads as.
-extends: /stuff/thing/riven-timber
+extends: /stuff/thing/kind/riven-timber
 class: /trade/forestry/thing/Billet
 data:
   shortDescription: riven billet

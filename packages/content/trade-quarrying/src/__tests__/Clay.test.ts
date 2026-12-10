@@ -11,7 +11,7 @@ import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import ClayMaterial from '@saxonberg/server/mud/platform/idea/material/Clay';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
-import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
@@ -69,8 +69,8 @@ beforeEach(() => {
   WorldClockApi._resetForTesting();
   real = 10_000_000;
   WorldClockApi._setNowProviderForTesting(() => real);
-  if (!StuffApi.findByTemplatePath('/platform/idea/WorldClockRegistry')) {
-    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/WorldClockRegistry');
+  if (!StuffApi.findByTemplatePath('/platform/idea/registry/WorldClockRegistry')) {
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   }
   mineral = material('clay-mineral', ['mineral', 'clay-mineral']);
   sand = material('sand', ['granular', 'silica']);

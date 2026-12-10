@@ -27,9 +27,11 @@ ready for the user to merge.
 
 ### 0. Take stock
 
-⭐ **Record the phase** — `echo finalize > .build-phase`. The status bars read it. ⚠ The guard in
-`tools/hooks/` refuses the full suite and `lint:family` unless the file says `suite`, so set `suite`
-immediately before each such run (§ 1's `lint:family`, § 5's suite) and `finalize` again after it.
+⭐ **Record the phase** — `echo finalize > .build-phase`, and leave it there for the whole sweep.
+The status bars read it. The guard in `tools/hooks/` lets the full suite and `lint:family` run in
+`finalize` (as in `suite`), and the bar's suite-lock marker shows when one is running. (Until
+2026-12-06 the sweep flipped to `suite` for each run, so a finalizing build's bar read `suite`,
+which could have been any phase.)
 
 
 - `git diff <target>...HEAD --stat` — see the full branch
@@ -65,6 +67,12 @@ read the code path) or PLAUSIBLE. Always include these asks:
 - **leftovers** — dead code and stale names from approaches review replaced;
 - **P5 and P17** — controllers deciding, and events or broadcasts wider than
   their audience.
+- ⛔ **Not a finding: the executive can edit what it runs.** The executive writes
+  the code and the content, office rows and an organization's authority
+  included; if what it writes doesn't do what the law says, the court strikes
+  it down. Tell the auditor not to report "the PM (or their staff) could
+  rewrite X" as a hole — the check on the executive is judicial, not a lock
+  (owner, archive !799).
 - ⭐ **Duck typing (P4)** — the owner's first pet peeve, and **especially the
   shapes `lint:duck-typing` cannot see**: a truthiness probe (`if (x.getFoo)`,
   `x.getFoo && x.getFoo()`), a method pulled out through a structural cast
@@ -202,11 +210,16 @@ migrated **two of them had been failing on master with nobody able to
 know** (`drive-textiles` 5 of 16 checkpoints, `drive-identity` 6 of 18).
 A drive nobody runs decays silently.
 
-⭐ **The blocking drives run HERE, once more, after the last review
-change** (workflow.md § MR review iteration — the review's ground
-rules): review rounds prove each fix in an isolated window and never
-drive, so the second and last run of this build's blocking drive — and
-the sibling drives its changes touched — is owed at the sweep. Nothing
+⭐ **The blocking drive re-runs HERE only if a review change touched what
+it exercises** (owner, 2026-12-06: *"are we verifying things we actually
+think might be broken or are we just going through motions"*). List the
+branch's own commits since the code-complete drive record, and judge them
+the way `/merge` § 1b judges a merge of master: name the files, and say
+whether the drive's flows go through them. Untouched → the code-complete
+drive stands; record it again with the new fingerprint and say why.
+Touched or unsure → re-drive. A sibling's drive is owed only when this
+branch's diff touches what that drive exercises; name the overlap. The
+**walk runs here, once**, on the code that will land. Nothing
 here is clock-hungry: span steps are the soak lane's, after merge. Merge master in FIRST (a sibling's merge can change
 what the drive meets), drop the worktree's own database (`pnpm --filter @saxonberg/server reset:db` — before EVERY full run of a `.dirty.` drive, re-runs included), boot ONE world
 on a worktree-unique `WIRE_PORT`, and run them against it.

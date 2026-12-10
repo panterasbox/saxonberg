@@ -1,0 +1,8 @@
+# A run of follows inside one pass, as ONE line (broadcast D6, D10). The
+# requirements' words.
+facts:
+  name: text
+  others: number
+  place: text
+says: "{{ name }} and {{ others }} {% if others == 1 %}other{% else %}others{% endif %} are following — {{ place }} is open: panterasbox.com"
+topic: system

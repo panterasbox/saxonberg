@@ -474,7 +474,7 @@ defaults), distinct from a `Door` (the operable barrier object):
 ```yaml
 exits:
   north:
-    destination: /world/terminus/counting-houses/circle-parlor
+    destination: /world/terminus/city/counting-houses/circle-parlor
     kind: /stuff/idea/exits/archway        # authored defaults for this edge
                                            # (absent → /platform/idea/exits/passage)
     messageOut: "{{ mover }} ducks under the arch."   # per-site override

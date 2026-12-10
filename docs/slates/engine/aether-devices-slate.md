@@ -735,7 +735,7 @@ Requirements: the Exchange build's (retired at merge, MR !742; the built model i
 
 | concept | already does it | this build |
 |---|---|---|
-| an app | `App` (incorporeal Idea), its key the row's last segment; `BroadcastApp`, `WalletApp`, `CalendarApp`, `ForumsApp` | reuse — the class keeps declaring the app's verbs (§ 12.6) |
+| an app | `App` (incorporeal Idea), its key the row's last segment; `RodneyApp`, `WalletApp`, `CalendarApp`, `ForumsApp` | reuse — the class keeps declaring the app's verbs (§ 12.6) |
 | where apps live | `AetherHostMixin` on `Avatar`, `Phone`, `AetherImplant`: a persisted `installedApps` per host + `getHostedApps()` | ⭐ moves to the line; per-device and per-person lists retire (no migration) |
 | lending an app's verbs | `CommandLogic.lendHostedApps`, the held-never-silent refusal rows (`aether-off`, `aether-dead`, …) | generalize — the verbs come from the line, reached through any borne carrier; the refusal names the carrier |
 | the store | `AppStore` (`DocumentCatalogue`) via `TemplateApi.appStore()`, over `app-listing` documents a pack ships at `content/apps/<key>.yaml` | reuse; a listing gains a price and a license kind (free · owned · subscription) |
@@ -755,5 +755,5 @@ Requirements: the Exchange build's (retired at merge, MR !742; the built model i
 | who holds credentials | the `~person`/`~reachable` pools include hosted apps (`PerceptionLogic` `pushHosted`); every credential consumer resolves through them | repoint the pools at the line |
 | keys issued | `Lock.issueKeyTo` writes BOTH a keychain entry and a brass `Key`; every shipped lock is `pin-tumbler` | keychain entries move to the line as they are; the locks build retires the duplicate |
 | persistence of hosted apps | hosted apps are session-scoped, NOT snapshotted — travel clearance and keychain entries do not survive a restart today | ⭐ the line persists them (a defect fixed, not a feature) |
-| naming a source in `which` | `whichSourceOf` (*your wallet*, *the broadcast app* + `whereFor`) | add the "through" section |
+| naming a source in `which` | `whichSourceOf` (*your wallet*, *the Rodney app* + `whereFor`) | add the "through" section |
 | the makers' leg | `BrandedMixin.getCorpo()`, `ensureCorpoTreasury` | reuse |

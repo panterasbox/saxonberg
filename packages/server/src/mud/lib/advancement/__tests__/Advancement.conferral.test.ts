@@ -17,7 +17,7 @@ import { SensorMixin } from "../../message/Sensor";
 import { ContainerMixin } from "../../spatial/Container";
 import { ContainableMixin } from "../../spatial/Containable";
 import { AdvancementMixin } from "../Advancement";
-import DisciplineCatalogue from "../../../platform/idea/DisciplineCatalogue";
+import DisciplineCatalogue from "../../../platform/idea/catalogue/DisciplineCatalogue";
 import Discipline from "../../../platform/idea/Discipline";
 
 import { CommandApi } from "../../../api/command";
@@ -46,7 +46,7 @@ const CATALOG_SEED: Loose[] = [
     channel: "skill",
     label: "Mixology",
     requires: ["recipe-knowledge"],
-    conferrals: [{ band: "competent", verbs: ["platform/cmd/social/flourish.yaml"] }],
+    conferrals: [{ band: "competent", verbs: ["platform/cmd/social/speech/flourish.yaml"] }],
   },
   { key: "darts", channel: "skill", label: "Darts" },
 ];
@@ -74,7 +74,7 @@ async function warmCatalogue(): Promise<void> {
   );
   const cat = makeStuffAtPath(
     () => new DisciplineCatalogue(),
-    "/platform/idea/DisciplineCatalogue"
+    "/platform/idea/catalogue/DisciplineCatalogue"
   );
   await cat.onCreate();
 }
@@ -147,7 +147,7 @@ describe("AdvancementMixin conferral", () => {
       difficulty: "hard",
       outcome: "critical",
     });
-    const catalogue = StuffApi.findByTemplatePath("/platform/idea/DisciplineCatalogue");
+    const catalogue = StuffApi.findByTemplatePath("/platform/idea/catalogue/DisciplineCatalogue");
     const flourish = giver
       .getAffordances()
       .find((a) => a.command.getPrimaryVerb() === "flourish");

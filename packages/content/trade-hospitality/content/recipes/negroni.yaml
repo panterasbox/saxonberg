@@ -9,7 +9,7 @@ inputSlots:
 - { slot: bitter, category: bitter-liqueur, minGrade: fair, measureL: 0.03 }
 toolCapabilities: [mixing-glass]
 outputApplication: bulk
-outputTemplate: /trade/hospitality/thing/rocks
+outputTemplate: /trade/hospitality/thing/serving-vessel/rocks
 outputAppearance: a negroni the colour of a stop light
 garnish: { category: orange, count: 1 }
 ice: cubes
