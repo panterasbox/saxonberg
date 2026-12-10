@@ -132,9 +132,15 @@ articles:
       - id: "3.5"
         text: >-
           Installing a content pack takes title to the executive's root, held by
-          the Prime Minister's seat.
+          the Prime Minister's seat. Installing is executive work: the pack's
+          code and content are implemented. But a pack's claim to land it does
+          not already hold, and any power over that land, is admitted only by
+          an act of the legislature; the installer installs only the claims an
+          act of admission authorizes.
         enforcement: wall
-        deliberation: [requiresPackInstaller]
+        state: "uncodified in part — the installer grants every claim a pack declares; nothing checks it against an act of admission"
+        cites: [terminus-charter/0.1]
+        deliberation: [requiresPackInstaller; 'owner, 2026-12-09 — "admission is legislative"']
   - id: "4"
     title: Reading
     provisions:

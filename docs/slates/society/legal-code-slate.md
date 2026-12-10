@@ -540,6 +540,22 @@ law enacted itself.*
   *journalism* at exactly the point the two concepts meet. **Keep
   "docket"**; record "Journal" as lineage.
 
+## ⭐⭐⭐ Admission is legislative (owner, 2026-12-09) **[DECIDED]**
+
+Content reaches the live game four ways: in-engine on land you hold (your pen, by title); a merge into the
+repository (the repository pen); installing a pack (the PM's seat, by title to the executive's root); and the
+submission door (unbuilt, contribution-slate § 5). Installing a pack does two different things, with two pens:
+- **deploying its code and content is executive work** — the PM implements what has merged;
+- ⭐ **its claim to land it does not already hold, and any power over that land, is law** — an **act of
+  admission**: a charter granting the extent and the powers expressly (Dillon's Rule). The installer installs
+  only the claims an act authorizes (access-act 3.5; the check is uncodified).
+
+A pack that adds only under land it already holds (a trade's rows, a verb) needs no admission. Review becomes two
+questions — is the code sound (the merge), is the claim lawful (the admission) — and the submission door's
+publish application becomes the admission bill's legislative record. **The first admission is the Terminus
+Charter** (`/compact/law/terminus-charter`): received now, amendable by the legislature. In the fiction the
+realm charters the city; on the record the charter is the grant.
+
 ## ⭐⭐ Statutes are for the executive; the law holds the number (owner, 2026-12-06) **[DECIDED]**
 
 - **Audience.** A statute is read by the executive — agents doing executive work and the code they write — not by

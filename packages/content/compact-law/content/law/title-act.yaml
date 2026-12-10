@@ -28,7 +28,7 @@ articles:
       deliberation:
       - ParcelRegistry; ChattelRegistry
     - id: '0.2'
-      text: Title enters the world only through a pack's claim when it is installed,
+      text: Title enters the world only through a pack's claim when it is installed — a claim an act of admission authorizes (access-act/3.5) —
         or down from a holder who divides or conveys what it holds. An extent no one
         has claimed stays held by no one.
       enforcement: wall
