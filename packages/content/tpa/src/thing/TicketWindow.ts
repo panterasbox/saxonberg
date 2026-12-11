@@ -51,7 +51,7 @@ export default class TicketWindow extends Thing {
 
   /** The house this window is an operating location of. */
   public async house(): Promise<BusinessStuff | null> {
-    const at = (this as unknown as Stuff).getIdentityPath() ?? (this as unknown as Stuff).getTemplatePath();
+    const at = this.getIdentityPath() ?? this.getTemplatePath();
     return at ? EmploymentApi.ensureOperatorAt(at) : null;
   }
 
@@ -71,7 +71,7 @@ export default class TicketWindow extends Thing {
       const gate = await StuffApi.singleton<Stuff & FastTravel>(path);
       const res = await gate.resolveRouteByKeyword(stop);
       if (!res.route) continue;
-      const sold = await gate.sellTicket(buyer, res.route.ref, this as unknown as Stuff);
+      const sold = await gate.sellTicket(buyer, res.route.ref, this);
       if (!sold.ok) return sold;
       return { ok: true, facts: { ...sold.facts, seller } };
     }

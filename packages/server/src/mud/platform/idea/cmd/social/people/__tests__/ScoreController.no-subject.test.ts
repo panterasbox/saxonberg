@@ -30,7 +30,7 @@ describe('score <a name nobody answers to>', () => {
     ));
     expect(compose).not.toHaveBeenCalled();
     expect(context.getNotes()).toContainEqual(
-      expect.objectContaining({ kind: 'controller-rejected', reason: 'profile-no-subject' }),
+      expect.objectContaining({ kind: 'controller-rejected', reason: 'score-no-subject' }),
     );
   });
 });

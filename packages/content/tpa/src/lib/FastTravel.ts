@@ -804,18 +804,22 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       const p = await this.priceRide(buyer, ref, false);
       const amount = Money.of(p.total, BankingApi.compactCurrency());
       let pays = Money.of(0, BankingApi.compactCurrency());
-      if (p.total > 0) {
-        const q = await BankingApi.quoteSettle(amount, at);
-        if (q === null) return { ok: false, reason: "/system/tpa/reasons/cant-cover", facts: { amount: amount.renderSign() } };
-        const dest = await StuffApi.singleton<Stuff & FastTravel>(ref);
-        const declined = await this.settleFare(p.gate + p.network, p.arrival, p.mana, dest, at);
-        if (declined) return { ok: false, reason: "/system/tpa/reasons/cant-cover", facts: { amount: amount.renderSign() } };
-        pays = q.pays;
-      }
       const stop = await (await StuffApi.singleton<Stuff & FastTravel>(ref)).getDestinationLabel();
       const gate = this.getBoardLabel() ?? node.getPresentation();
+      // The paper first, so a sale that settles always has its ticket to hand
+      // over; discarded if the money does not clear.
       const ticket = await StuffApi.clone<TravelTicket>(TpaPaths.travelTicket);
       ticket.setTrip(here, ref, `${gate} → ${stop}`);
+      if (p.total > 0) {
+        const q = await BankingApi.quoteSettle(amount, at);
+        const dest = await StuffApi.singleton<Stuff & FastTravel>(ref);
+        const declined = q === null ? true : (await this.settleFare(p.gate + p.network, p.arrival, p.mana, dest, at)) !== null;
+        if (declined || q === null) {
+          await StuffApi.destruct(ticket);
+          return { ok: false, reason: "/system/tpa/reasons/cant-cover", facts: { amount: amount.renderSign() } };
+        }
+        pays = q.pays;
+      }
       ContainmentApi.move(ticket, buyer as Stuff & Container);
       return { ok: true, facts: { stop, gate, pays, fare: pays.minor === 0 ? "nothing" : pays.renderSign() } };
     }
@@ -1020,10 +1024,14 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       destNode: Stuff & FastTravel,
       reader: Stuff,
     ): Promise<TravelRideOutcome | null> {
-      // Departure operator (collects the base fare) — required only when fee>0.
-      // Keyed on the departure TERMINAL (the fixture), stood up lazily if needed.
+      // Departure operator (collects the base fare and resells its own mana) —
+      // required when there is either. Keyed on the departure TERMINAL (the
+      // fixture), stood up lazily if needed. ⚠ A free route on the meter still
+      // owes the mana: before first-hour it had no payee (the surcharge-only
+      // branch below assumed a surcharge), so the settle threw and the rider
+      // read "you can't cover the fare".
       let cityBudgetAccount: string | null = null;
-      if (fee > 0) {
+      if (fee > 0 || manaCharge > 0) {
         const here = (this as unknown as Stuff).getTemplatePath();
         const operator = here ? await EmploymentApi.ensureOperatorAt(here) : null;
         if (!operator) {
@@ -1091,9 +1099,9 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
           splits.push({ accountId: destOperatorAccount, amount: Money.of(surcharge, BankingApi.compactCurrency()), category: "fare" });
         }
       } else {
-        // Surcharge-only (free route into a surcharged destination). Reached only
-        // when fee===0, so settleFare's guard implies surcharge>0, so the
-        // destination-operator resolution above set destOperatorAccount.
+        // Surcharge-only (a free route, no mana, into a surcharged destination).
+        // Reached only when fee === 0 and manaCharge === 0, so settleFare's
+        // guard implies surcharge > 0, so destOperatorAccount was set above.
         payeeAccountId = destOperatorAccount!;
       }
 

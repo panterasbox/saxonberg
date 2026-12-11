@@ -44,7 +44,7 @@ export default class ScoreController extends CommandController<ScoreModel> {
     if (model.target && model.target.stuff === null) {
       const detail = `Nobody here or online goes by "${model.target.raw}".`;
       MessageApi.scene(viewer).topic(TOPIC).toSelf(Mml.escape(detail)).send();
-      context.note({ kind: 'controller-rejected', reason: 'profile-no-subject', detail });
+      context.note({ kind: 'controller-rejected', reason: 'score-no-subject', detail });
       return;
     }
     const target = model.target?.stuff ?? viewer;

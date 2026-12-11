@@ -211,6 +211,12 @@ The direction maps onto how air travel actually splits:
 
 ### The ticket — a bearer token, not a credential
 
+> **Partly shipped (first-hour !821):** the paper ticket for one named trip (`TravelTicket`), sold by whoever serves a
+> ticket window (`TicketWindow`; Terminus's office, Tootie's seat), taken at boarding only when the stop is not already
+> on the rider's pass, and recording the stop on arrival. A ticket covers one passenger on the meter, whoever holds it.
+> **Not built:** the intake's bootstrap ticket and any NPC handing one out (the attach point is `FastTravel.sellTicket`'s
+> tail — minting without the settlement is a second, gated door there), carriers other than the TPA, and mass pricing.
+
 - **A new kind of thing:** a printed paper ticket (the paper system ships) for one named trip,
   **consumed by the carrier at boarding**. No registration, no wallet. The torn ticket stub already
   in the crossing's gutter is what's left of one.
@@ -338,3 +344,14 @@ and plan for it."*
 5. **The born-with floor stands** (the lounge, the city's arrival terminal, the paid starter destination), so a fresh
    player can get out and home.
 6. **A go-live build item** — the guide's page 4 is written against this.
+
+> **Shipped — the first-hour build (!821, 2026-12-11).** 1, 2, 4 and 5 as decided: `tpa` is the board (each stop's whole
+> fare, its parts — gate · network · arrival · mana — and ✓ / ✓ ticket / ✗ with the reason in words), `tpa register`
+> replaces `register` (which is gone, no alias), bare `teleport` says *Teleport where?*. ⚠ 3 shipped **through the
+> ticket** (owner, 12-10: *"we wanted tickets for this"*): arriving **on a ticket** records the stop; a pass ride cannot
+> reach a stop the pass does not have, so arriving by the network otherwise records nothing new. See
+> `docs/subsystems/fasttravel.md` § *The board, the quote and the ticket*. **Still open:** `route` showing a TPA hop's
+> needs (`FastTravel.quoteRide` is the read to call); a read-ahead for a channeled ride (whether the traveller can fuel
+> it is decided only by trying); the fare reform's three parts and the supply owner's mana (§ *Whose mana* — the board
+> shows today's four); `procure card` folding under `tpa` at the ticket window (then `TicketClerk` affords nothing and
+> goes).

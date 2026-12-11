@@ -449,6 +449,25 @@ describe("TPA fare settlement (integration)", () => {
     });
   });
 
+  // ⭐ A free route on the meter still owes its mana, and the departing gate's
+  // operator collects it (first-hour finalize: it had no payee, so the settle
+  // threw and the rider read "you can't cover the fare").
+  it("a mana-only fare settles to the departing gate's operator", async () => {
+    const { dRoom } = seedNetwork(0);
+    const t = await makeWalletTraveller("mona");
+    await fundAccount(t, "mona-acct", 10);
+    ContainmentApi.move(t, dRoom);
+    const gate = StuffApi.findByTemplatePath<Stuff & FastTravel>(DEPART)!;
+    const dest = await StuffApi.singleton<Stuff & FastTravel>(ARRIVE);
+    const declined = await withRootContext(null, "mana.test", async () => {
+      ExecutionContextApi.tagActingAuthor(t as unknown as Stuff);
+      return (gate as unknown as { settleFare: (...a: unknown[]) => Promise<unknown> }).settleFare(0, 0, 37, dest, gate);
+    });
+    expect(declined).toBeNull();
+    expect(await bal("mona-acct")).toBe(1000 - 37);
+    expect(await bal(cityAccount)).toBe(37);
+  });
+
   // ⭐ The ticket (first-hour W4): sold at the gate's own price on the meter,
   // to the ride's own payees; taken at boarding only when needed; arriving
   // on it records the stop.
