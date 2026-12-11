@@ -127,7 +127,7 @@ beforeEach(async () => {
   links = new Map([['111', 'u1'], ['999', 'founder']]);
   vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
   vi.spyOn(StandingLine, 'all').mockImplementation(async () => [
-    ...(posted ? [StandingLine.of({ n: 1, day: '2026-01-01', at: 1, kind: 'post', version: 1, rate, era: 'beta', edition: '/e' })] : []),
+    ...(posted ? [StandingLine.of({ n: 1, day: '2026-01-01', at: 1, kind: 'post', version: 1, rate, era: 'alpha', edition: '/e' })] : []),
     ...saved,
   ]);
   vi.spyOn(StandingLine, 'lastNumber').mockImplementation(async () => saved.reduce((m, l) => Math.max(m, l.n), posted ? 1 : 0));
@@ -173,7 +173,7 @@ describe('a linked tier-1 sub, live, under posted terms', () => {
       units: 249,
       money: { currency: 'USD', paid: 499, kept: 250, net: 249 },
       terms: { version: 1, rate: 1 },
-      era: 'beta',
+      era: 'alpha',
       broadcast: { title: 'The Bobalu Show' },
       label: 'sub (tier 1)',
       words: 'paid $4.99 on Twitch · Twitch kept $2.50 · $2.49 reached the project',
@@ -278,7 +278,7 @@ describe('the ledger, in the terms’ words (W3)', () => {
     await fromStream({ eventId: 'e2', kind: 'bits', money: {}, count: 500 });
     const lines = await asPerson('u1', () => StandingApi.ledger('ledger'));
     expect(lines.slice(0, 2)).toEqual([
-      'Your capital ledger — beta capital standing. It votes now. It may not count after 1.0 —',
+      'Your capital ledger — alpha capital standing. It votes now. It may not count after 1.0 —',
       'that is decided at ratification. Your gift and your founding-supporter mark are permanent.',
     ]);
     expect(lines[2]).toBe('#0005  2026-01-02  The Bobalu Show · 500 bits  $5.00 reached the project (Twitch pays a cent a bit) · ×1 → 5.00 units');

@@ -405,7 +405,7 @@ export interface PublicConductRule {
 }
 
 /**
- * The beta capital terms as the web shows them (capital-faucet D16) —
+ * The alpha capital terms as the web shows them (capital-faucet D16) —
  * `GET /api/front/terms`, anonymous: the posted terms, the draft (not in
  * effect) or withdrawn, the heading saying which; the same page as the
  * game's `standing terms`.

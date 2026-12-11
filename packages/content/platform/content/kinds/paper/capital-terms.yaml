@@ -1,8 +1,8 @@
-# The beta capital terms (capital-faucet D8): the text a supporter is
+# The alpha capital terms (capital-faucet D8): the text a supporter is
 # promised, drafted by the Receiver-General's seat and POSTED by it —
 # posting freezes the draft into an `edition` and writes a `post` line on
 # the capital ledger; that line is the switch, never a flag. The draft is
-# read by path (`/compact/capital/terms/beta`); `rate` and `era` are the
+# read by path (`/compact/capital/terms/alpha`); `rate` and `era` are the
 # terms' own figures, so a new rate is a new posted version.
 title: Capital terms
 traits:

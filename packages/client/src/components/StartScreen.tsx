@@ -372,7 +372,7 @@ export const StartScreen: React.FC = () => {
   // the front page, read once at mount.
   const [conduct] = useState(() => new URLSearchParams(window.location.search).has("conduct"));
   const [moderation] = useState(() => new URLSearchParams(window.location.search).has("moderation"));
-  // ⭐ `?terms` (capital-faucet D16): the beta capital terms, the same view.
+  // ⭐ `?terms` (capital-faucet D16): the alpha capital terms, the same view.
   const [terms] = useState(() => new URLSearchParams(window.location.search).has("terms"));
   const cameFrom = cameFromLine();
   const order = providerOrder(arrival().carrier, lastProvider());
@@ -595,7 +595,7 @@ export const StartScreen: React.FC = () => {
           <a href="/?moderation" data-testid="footer-moderation-log">
             Moderation log
           </a>
-          {/* ⭐ The beta capital terms (capital-faucet D16): always real. */}
+          {/* ⭐ The alpha capital terms (capital-faucet D16): always real. */}
           <a href="/?terms" data-testid="footer-terms">
             Capital terms
           </a>

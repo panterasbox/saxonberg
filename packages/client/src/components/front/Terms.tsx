@@ -1,5 +1,5 @@
 /**
- * Terms — the beta capital terms, readable signed out (capital-faucet D16).
+ * Terms — the alpha capital terms, readable signed out (capital-faucet D16).
  *
  * ⭐ A view of the front page, not a route library (the `Conduct`
  * precedent): `?terms` on the front page's own URL renders this in place of
@@ -76,7 +76,7 @@ export function Terms(): JSX.Element {
       <Nav href="/" data-testid="terms-back">
         ← The front page
       </Nav>
-      <FrontHeading id="fp-terms">Beta capital terms</FrontHeading>
+      <FrontHeading id="fp-terms">Alpha capital terms</FrontHeading>
       {terms ? (
         <>
           <Status data-testid="terms-heading" data-state={terms.state}>

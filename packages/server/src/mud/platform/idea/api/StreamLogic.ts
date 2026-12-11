@@ -2516,7 +2516,7 @@ async function gatherCrawl(playerId: string): Promise<{ standing: CrawlCandidate
       }
     }
   }
-  // ⭐ The beta capital terms (capital-faucet D17): one standing line while
+  // ⭐ The alpha capital terms (capital-faucet D17): one standing line while
   // they are posted, and only on a host whose own channel receives.
   // Handles folded as the relay folds them (a YouTube channel id is mixed case).
   let receiving = false;

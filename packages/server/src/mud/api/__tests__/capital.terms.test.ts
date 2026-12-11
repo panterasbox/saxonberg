@@ -1,5 +1,5 @@
 /**
- * The beta capital terms (capital-faucet D8, D17): posting is the switch —
+ * The alpha capital terms (capital-faucet D8, D17): posting is the switch —
  * a `post` line freezing the draft as an edition — and only the
  * Receiver-General's seat posts or withdraws. The crawl carries the terms
  * line only while posted, and only for a host on a receiving channel.
@@ -42,7 +42,7 @@ function makeAvatar(id: string): Avatar {
 beforeEach(async () => {
   StuffApi.clearAll();
   saved = [];
-  draft = { title: 'Beta capital terms', short: 'Short.', tickerLine: 'Support while we are live…', rate: 1, era: 'beta', sections: [] };
+  draft = { title: 'Alpha capital terms', short: 'Short.', tickerLine: 'Support while we are live…', rate: 1, era: 'alpha', sections: [] };
   split = null;
   vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
   vi.spyOn(StandingLine, 'all').mockImplementation(async () => [...saved]);
@@ -51,12 +51,12 @@ beforeEach(async () => {
     saved.push(this);
   });
   vi.spyOn(DocumentApi, 'read').mockImplementation((async (path: string) => {
-    if (path === '/compact/capital/terms/beta') return { getData: () => draft } as never;
+    if (path === '/compact/capital/terms/alpha') return { getData: () => draft } as never;
     if (path === '/compact/capital/splits/twitch') return split ? ({ getData: () => split } as never) : null;
     if (path.includes('/editions/')) return { getData: () => ({ pages: [`frozen ${path}`] }) } as never;
     return null;
   }) as never);
-  vi.spyOn(DocumentApi, 'pagesOf').mockImplementation((async () => ({ title: 'Beta capital terms', pages: [`rate ${draft['rate']}`] })) as never);
+  vi.spyOn(DocumentApi, 'pagesOf').mockImplementation((async () => ({ title: 'Alpha capital terms', pages: [`rate ${draft['rate']}`] })) as never);
   vi.spyOn(DocumentApi, 'freezeEdition').mockImplementation(async (req) => `${req.source}/editions/${req.pages.join('|')}`);
   receiver = makeAvatar('wren');
   stranger = makeAvatar('ash');
@@ -93,13 +93,13 @@ describe('posting is the switch', () => {
     const answer = await as(receiver, () => StandingApi.post('fund'));
     expect(answer.ok).toBe(true);
     if (!answer.ok) return;
-    expect(answer.lines[0]).toMatch(/^Posted: the beta capital terms, version 1, in effect from \d\d:\d\d — 1 unit per net US dollar\.$/);
+    expect(answer.lines[0]).toMatch(/^Posted: the alpha capital terms, version 1, in effect from \d\d:\d\d — 1 unit per net US dollar\.$/);
     expect(answer.lines[1]).toBe('Support given while the stream is live now earns capital standing.');
     expect(saved).toHaveLength(1);
-    expect(saved[0]).toMatchObject({ n: 1, kind: 'post', version: 1, rate: 1, era: 'beta', by: { seat: 'receiver-general', playerId: 'wren' } });
+    expect(saved[0]).toMatchObject({ n: 1, kind: 'post', version: 1, rate: 1, era: 'alpha', by: { seat: 'receiver-general', playerId: 'wren' } });
     const page = (await StandingApi.terms('fund')) as TermsPage;
     expect(page).toMatchObject({ state: 'posted', version: 1, rate: 1 });
-    expect(page.heading).toMatch(/^Beta capital terms — version 1, in effect since \d{4}-\d\d-\d\d \d\d:\d\d\.$/);
+    expect(page.heading).toMatch(/^Alpha capital terms — version 1, in effect since \d{4}-\d\d-\d\d \d\d:\d\d\.$/);
     expect(page.pages[0]).toMatch(/^frozen /);
   });
 
@@ -115,7 +115,7 @@ describe('posting is the switch', () => {
     await as(receiver, () => StandingApi.post('fund'));
     const answer = await as(receiver, () => StandingApi.withdraw('fund'));
     expect(answer.ok && answer.lines).toEqual([
-      expect.stringMatching(/^Withdrawn: the beta capital terms, from \d\d:\d\d\. Nothing mints until terms are posted again\.$/),
+      expect.stringMatching(/^Withdrawn: the alpha capital terms, from \d\d:\d\d\. Nothing mints until terms are posted again\.$/),
       'Standing already earned is unchanged.',
     ]);
     expect(await as(receiver, () => StandingApi.withdraw('fund'))).toMatchObject({ reason: 'standing-nothing-to-withdraw' });

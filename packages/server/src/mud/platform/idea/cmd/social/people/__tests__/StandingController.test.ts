@@ -88,7 +88,7 @@ describe('StandingController render', () => {
     expect(body).toContain('show up'); // positive participation line
     expect(body).toContain('regards you well'); // positive renown line
     // Register D6: a band, never a grindable number — no digits leak, but
-    // Fund's beta units, which the capital terms print (capital-faucet W3).
+    // Fund's alpha units, which the capital terms print (capital-faucet W3).
     expect(/\d/.test(body.replace(/Fund \(capital\):[^\n]*/, ''))).toBe(false);
   });
 
@@ -125,8 +125,8 @@ describe('StandingController render', () => {
     expect(body).toContain('Make');
     expect(body).toContain('pillar'); // producer (make) band
     expect(body).toContain('Fund');
-    // Fund is the capital ledger's: its band as a bar and its beta units (capital-faucet W3).
-    expect(body).toContain('Fund (capital): ▯▯▯▯▯ beta — 0.00 units (it votes now; after 1.0, see `standing terms`).');
+    // Fund is the capital ledger's: its band as a bar and its alpha units (capital-faucet W3).
+    expect(body).toContain('Fund (capital): ▯▯▯▯▯ alpha — 0.00 units (it votes now; after 1.0, see `standing terms`).');
     expect(/\d/.test(body.replace(/Fund \(capital\):[^\n]*/, ''))).toBe(false); // still no raw scalar but Fund's units
   });
 

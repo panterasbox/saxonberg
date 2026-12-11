@@ -54,15 +54,15 @@ function userRow(id: string): User {
 beforeEach(async () => {
   StuffApi.clearAll();
   ledger = [
-    line({ n: 1, kind: 'post', version: 1, rate: 1, era: 'beta', edition: '/e/1' }),
-    line({ n: 2, kind: 'plus-one', holder: 'charter:match', era: 'beta', units: 100 }),
-    line({ n: 3, kind: 'gift', holder: 'twitch:111', outcome: 'minted', era: 'beta', units: 249 }),
-    line({ n: 4, kind: 'match', holder: 'charter:match', cites: 3, era: 'beta', units: 249 }),
-    line({ n: 5, kind: 'gift', holder: 'twitch:111', outcome: 'minted', era: 'beta', units: 500 }),
-    line({ n: 6, kind: 'match', holder: 'charter:match', cites: 5, era: 'beta', units: 500 }),
-    line({ n: 7, kind: 'reversal', holder: 'twitch:111', cites: 3, era: 'beta', units: -249 }),
-    line({ n: 8, kind: 'reversal', holder: 'charter:match', cites: 4, era: 'beta', units: -249 }),
-    line({ n: 9, kind: 'gift', holder: 'twitch:prime', outcome: 'minted', era: 'beta', units: 250 }),
+    line({ n: 1, kind: 'post', version: 1, rate: 1, era: 'alpha', edition: '/e/1' }),
+    line({ n: 2, kind: 'plus-one', holder: 'charter:match', era: 'alpha', units: 100 }),
+    line({ n: 3, kind: 'gift', holder: 'twitch:111', outcome: 'minted', era: 'alpha', units: 249 }),
+    line({ n: 4, kind: 'match', holder: 'charter:match', cites: 3, era: 'alpha', units: 249 }),
+    line({ n: 5, kind: 'gift', holder: 'twitch:111', outcome: 'minted', era: 'alpha', units: 500 }),
+    line({ n: 6, kind: 'match', holder: 'charter:match', cites: 5, era: 'alpha', units: 500 }),
+    line({ n: 7, kind: 'reversal', holder: 'twitch:111', cites: 3, era: 'alpha', units: -249 }),
+    line({ n: 8, kind: 'reversal', holder: 'charter:match', cites: 4, era: 'alpha', units: -249 }),
+    line({ n: 9, kind: 'gift', holder: 'twitch:prime', outcome: 'minted', era: 'alpha', units: 250 }),
     line({ n: 10, kind: 'gift', holder: 'twitch:999', outcome: 'off-air' }),
   ];
   links = new Map([['111', 'u1']]);
@@ -114,7 +114,7 @@ describe('the fold', () => {
   it('linking moves a holder: the fold answers the new account at once', async () => {
     users['u2'] = { compact: 'ash', twitch: 'tp2' };
     links.set('999', 'u2');
-    ledger.push(line({ n: 11, kind: 'gift', holder: 'twitch:999', outcome: 'minted', era: 'beta', units: 300 }));
+    ledger.push(line({ n: 11, kind: 'gift', holder: 'twitch:999', outcome: 'minted', era: 'alpha', units: 300 }));
     await asSystem(() => standings.warm());
     expect(StandingApi.standingOf('/platform/agent/Avatar/ash', 'capital').scalar).toBe(3);
     links.delete('999');
@@ -124,7 +124,7 @@ describe('the fold', () => {
   });
 
   it("an era's weight scales what it counts", async () => {
-    vi.spyOn(DocumentApi, 'read').mockResolvedValue({ getData: () => ({ name: 'beta', weight: 0.5 }) } as never);
+    vi.spyOn(DocumentApi, 'read').mockResolvedValue({ getData: () => ({ name: 'alpha', weight: 0.5 }) } as never);
     await asSystem(() => standings.warm());
     expect(StandingApi.standingOf(WREN, 'capital').scalar).toBe(2.5);
   });

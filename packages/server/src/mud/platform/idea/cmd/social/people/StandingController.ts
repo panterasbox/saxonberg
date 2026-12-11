@@ -7,9 +7,9 @@
  * influence stocks — **play** (consumer = `engagement × renown`), **make**
  * (labor = attributed engagement on released content, plus merit awards), and **fund**
  * (capital — the real-dollar support the capital ledger records, shown as
- * its band and its beta units) — and renders each as a band,
+ * its band and its alpha units) — and renders each as a band,
  * with the two inputs to the play band (participation + regard) described
- * qualitatively. It emits **bands** — Fund adds its beta units, as the
+ * qualitatively. It emits **bands** — Fund adds its alpha units, as the
  * capital terms print them — never other raw scalars (register D6:
  * standing is shown qualitatively; the precise number is reserved for the
  * eventual ballot). The three stocks are three dimensions of every member,

@@ -60,7 +60,7 @@ test.describe('the capital faucet — the walk', () => {
     await expect(front.getByTestId('footer-terms')).toBeVisible({ timeout: 30_000 });
     await front.getByTestId('footer-terms').click();
     await expect(front.getByTestId('terms-heading')).toContainText('DRAFT, not in effect', { timeout: 30_000 });
-    await expect(front.getByTestId('terms')).toContainText('Beta standing is not property.');
+    await expect(front.getByTestId('terms')).toContainText('Alpha standing is not property.');
     await visitor.close();
 
     const wrenHandle = uniqueHandle('cw-wren');
@@ -69,20 +69,20 @@ test.describe('the capital faucet — the walk', () => {
     try {
       // 2 — a citizen reads the terms; posting is not theirs.
       await runCommand(wren.page, 'standing terms');
-      await waitFor(wren.page, /Beta capital terms — DRAFT, not in effect\./);
+      await waitFor(wren.page, /Alpha capital terms — DRAFT, not in effect\./);
       await runCommand(wren.page, 'standing post fund');
       await waitFor(wren.page, "Posting the terms is the Receiver-General's act.");
 
       // 3 — the vacant seat's duties post them; the web reads version 1.
       await runCommand(pm.page, 'standing post fund');
-      await waitFor(pm.page, /Posted: the beta capital terms, version \d+, in effect from \d\d:\d\d/);
+      await waitFor(pm.page, /Posted: the alpha capital terms, version \d+, in effect from \d\d:\d\d/);
       const posted = await termsPage(browser);
       expect(posted.heading).toMatch(/version \d+, in effect since/);
       await posted.close();
 
       // 4 — the Fund line; nothing yet on the ledger, nothing held.
       await runCommand(wren.page, 'standing');
-      await waitFor(wren.page, /Fund \(capital\): [▮▯]{5} beta — \d+\.\d\d units/);
+      await waitFor(wren.page, /Fund \(capital\): [▮▯]{5} alpha — \d+\.\d\d units/);
       await runCommand(wren.page, 'standing --held');
       await waitFor(wren.page, "Nothing held — your linked accounts' support is all counted.");
 
@@ -99,7 +99,7 @@ test.describe('the capital faucet — the walk', () => {
 
       // 6 — withdrawn, in game and on the web.
       await runCommand(pm.page, 'standing withdraw fund');
-      await waitFor(pm.page, /Withdrawn: the beta capital terms, from \d\d:\d\d\./);
+      await waitFor(pm.page, /Withdrawn: the alpha capital terms, from \d\d:\d\d\./);
       const withdrawn = await termsPage(browser);
       expect(withdrawn.heading).toMatch(/withdrawn/);
       await withdrawn.close();

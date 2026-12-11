@@ -1,6 +1,6 @@
 /**
  * StandingLine — one line of the **`standing_ledger`**: one real-dollar fact
- * the stream's channels reported, or one act on the beta capital terms
+ * the stream's channels reported, or one act on the alpha capital terms
  * (capital-faucet D1).
  *
  * Six kinds:

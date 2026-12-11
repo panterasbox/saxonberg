@@ -48,7 +48,7 @@ const STANDINGS_PATH = '/platform/idea/standings/LedgerStandings';
 /** Where each era's weight is read (capital-faucet D9). */
 const ERA_ROOT = '/compact/eras';
 /** The terms draft the Receiver-General posts (D8). */
-const TERMS_PATH = '/compact/capital/terms/beta';
+const TERMS_PATH = '/compact/capital/terms/alpha';
 
 /**
  * The fold the logic last read from the standings singleton, and which
@@ -190,7 +190,7 @@ async function readEraWeights(fold: LedgerFold, eras: Iterable<string>): Promise
       const w = (doc?.getData() as { weight?: unknown } | undefined)?.weight;
       if (typeof w === 'number' && Number.isFinite(w) && w >= 0) weight = w;
     } catch (err) {
-      // @quiet an unreadable era row counts its standing at weight 1 (the beta's own), warned
+      // @quiet an unreadable era row counts its standing at weight 1 (the alpha's own), warned
       console.warn(`capital: era '${era}' weight unread, counting it 1:`, err);
     }
     fold.eraWeight.set(era, weight);
@@ -313,7 +313,7 @@ async function termsImpl(chamber: string): Promise<TermsPage | Extract<StandingA
   const fold = foldOrNull();
   const draft = await readDraft();
   const state = fold?.terms ?? { state: 'draft' as const };
-  const title = draft?.title ?? 'Beta capital terms';
+  const title = draft?.title ?? 'Alpha capital terms';
   const zone = zoneOf(fold);
   if (state.state === 'posted') {
     const at = stampOf(state.at, zone);
@@ -394,7 +394,7 @@ async function postImpl(chamber: string): Promise<StandingAnswer> {
     return {
       ok: true,
       lines: [
-        `Posted: the beta capital terms, version ${version}, in effect from ${when} — ${rateWords(draft.rate)} unit${draft.rate === 1 ? '' : 's'} per net US dollar.`,
+        `Posted: the alpha capital terms, version ${version}, in effect from ${when} — ${rateWords(draft.rate)} unit${draft.rate === 1 ? '' : 's'} per net US dollar.`,
         'Support given while the stream is live now earns capital standing.',
       ],
     };
@@ -422,7 +422,7 @@ async function withdrawImpl(chamber: string): Promise<StandingAnswer> {
     return {
       ok: true,
       lines: [
-        `Withdrawn: the beta capital terms, from ${when}. Nothing mints until terms are posted again.`,
+        `Withdrawn: the alpha capital terms, from ${when}. Nothing mints until terms are posted again.`,
         'Standing already earned is unchanged.',
       ],
     };
@@ -469,7 +469,7 @@ async function recordImpl(gift: FundGift): Promise<void> {
     else if (terms.state !== 'posted') outcome = 'no-terms';
     else outcome = 'minted';
     const rate = terms.state === 'posted' ? terms.rate : undefined;
-    const era = terms.state === 'posted' ? terms.era : 'beta';
+    const era = terms.state === 'posted' ? terms.era : 'alpha';
     const units = outcome === 'minted' && value.ok && rate !== undefined ? halfEven(value.net * rate) : undefined;
     const line = await writeLine(fold, {
       stock: 'capital',
@@ -618,15 +618,15 @@ async function holdersOfAccount(user: User): Promise<string[]> {
 /** The five-step bar a band reads as. */
 const BAND_ORDER = ['dormant', 'nascent', 'familiar', 'established', 'pillar'] as const;
 
-/** The Fund line: its band as a bar, and its beta units (the requirements' transcript). */
+/** The Fund line: its band as a bar, and its alpha units (the requirements' transcript). */
 function fundLineImpl(units: number, band: BandName): string {
   const filled = units > 0 ? BAND_ORDER.indexOf(band) + 1 : 0;
   const bar = '▮'.repeat(filled) + '▯'.repeat(BAND_ORDER.length - filled);
-  return `Fund (capital): ${bar} beta — ${units.toFixed(2)} units (it votes now; after 1.0, see \`standing terms\`).`;
+  return `Fund (capital): ${bar} alpha — ${units.toFixed(2)} units (it votes now; after 1.0, see \`standing terms\`).`;
 }
 
 const LEDGER_HEAD = [
-  'Your capital ledger — beta capital standing. It votes now. It may not count after 1.0 —',
+  'Your capital ledger — alpha capital standing. It votes now. It may not count after 1.0 —',
   'that is decided at ratification. Your gift and your founding-supporter mark are permanent.',
 ];
 
@@ -741,7 +741,7 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
         kind: 'reversal',
         holder: CHARTER_MATCH_HOLDER,
         cites: match.n,
-        era: match.era ?? 'beta',
+        era: match.era ?? 'alpha',
         units: -match.units,
         ...(match.terms ? { terms: match.terms } : {}),
         reference,
@@ -883,7 +883,7 @@ function foldLine(fold: LedgerFold, line: StandingLine): void {
         state: 'posted',
         version: line.version ?? fold.posts,
         rate: line.rate ?? 1,
-        era: line.era ?? 'beta',
+        era: line.era ?? 'alpha',
         at: line.at,
         edition: line.edition ?? '',
         line: line.n,

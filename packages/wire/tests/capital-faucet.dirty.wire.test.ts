@@ -3,7 +3,7 @@
  * requirements § The drive, steps 1–14, and the merit award of one standing
  * — rulings 14–16), against the real socket. The verbs are `standing`'s.
  *
- * Real-dollar support given while the stream is live becomes beta capital
+ * Real-dollar support given while the stream is live becomes alpha capital
  * standing under posted terms. The drive stands up a streamer on air (a
  * Rodney program on a staged Twitch channel, with staged Kick and YouTube),
  * names that host's channels as the receiving ones (the split rows'
@@ -37,7 +37,7 @@ import {
 } from '../src/harness';
 
 export const DIRTY_REASON =
-  'writes capital ledger lines (a kept collection the nightly reset never touches), posts the beta terms, ' +
+  'writes capital ledger lines (a kept collection the nightly reset never touches), posts the alpha terms, ' +
   'rewrites the three capital split rows with a run channel and the terms draft at rate 2, tunes the outro, ' +
   'and FORCES the nightly reset (step 14)';
 
@@ -158,7 +158,7 @@ const extras: Session[] = [];
 /** The Fund line's units on `standing`. */
 async function fundUnits(s: Session): Promise<number> {
   const out = await said(s, 'standing');
-  const m = /Fund \(capital\): [▮▯]{5} beta — (\d+\.\d\d) units/.exec(out);
+  const m = /Fund \(capital\): [▮▯]{5} alpha — (\d+\.\d\d) units/.exec(out);
   if (!m) throw new Error(`no Fund line in: ${out}`);
   return Number(m[1]);
 }
@@ -222,7 +222,7 @@ async function onAir(): Promise<void> {
 suite('capital faucet — the blocking drive', () => {
   it('step 1 (staged) — the draft, not in effect; a gift on air mints nothing; anyone but the Receiver-General is refused', async () => {
     const terms = await said(fan, 'standing terms');
-    expect(terms).toMatch(/^Beta capital terms — DRAFT, not in effect\. Nothing earns standing until these terms are posted\./);
+    expect(terms).toMatch(/^Alpha capital terms — DRAFT, not in effect\. Nothing earns standing until these terms are posted\./);
     expect(terms).toContain('each net US dollar earns 1 unit of capital standing');
     // The web page reads the same.
     const web = (await (await fetch(`${SERVER_URL()}/api/front/terms`)).json()) as { state: string; heading: string };
@@ -239,17 +239,17 @@ suite('capital faucet — the blocking drive', () => {
 
   it("step 2 (staged) — the vacant seat's default holder posts: the time it applies and the rate", async () => {
     const out = await said(founder, 'standing post fund');
-    expect(out).toMatch(/^Posted: the beta capital terms, version 1, in effect from \d\d:\d\d — 1 unit per net US dollar\. Support given while the stream is live now earns capital standing\.$/);
-    expect(await said(fan, 'standing terms')).toMatch(/^Beta capital terms — version 1, in effect since \d{4}-\d\d-\d\d \d\d:\d\d\./);
+    expect(out).toMatch(/^Posted: the alpha capital terms, version 1, in effect from \d\d:\d\d — 1 unit per net US dollar\. Support given while the stream is live now earns capital standing\.$/);
+    expect(await said(fan, 'standing terms')).toMatch(/^Alpha capital terms — version 1, in effect since \d{4}-\d\d-\d\d \d\d:\d\d\./);
     // The ticker's standing line, on the receiving host.
-    expect(await said(host, 'rodney ticker')).toContain("Support while we're live becomes beta capital standing");
+    expect(await said(host, 'rodney ticker')).toContain("Support while we're live becomes alpha capital standing");
   }, 60_000);
 
   it('step 3 (player) — a linked tier-1 sub, live: the ledger line with paid, kept, net, rate and broadcast; the Fund band moves', async () => {
     await twitchSupport('sub', { id: linkedId(fanHandle), login: fanLogin });
     await until('the minted line', async () => (await said(fan, 'standing --ledger')).includes('$2.49 reached the project'));
     const ledger = await said(fan, 'standing --ledger');
-    expect(ledger).toContain('Your capital ledger — beta capital standing. It votes now.');
+    expect(ledger).toContain('Your capital ledger — alpha capital standing. It votes now.');
     expect(ledger).toMatch(/#\d{4} \d{4}-\d\d-\d\d .+ · sub \(tier 1\) paid \$4\.99 on Twitch · Twitch kept \$2\.50 · \$2\.49 reached the project · ×1 → 2\.49 units/);
     expect(await fundUnits(fan)).toBe(2.49);
   }, 60_000);
@@ -345,15 +345,15 @@ suite('capital faucet — the blocking drive', () => {
   it('step 10 (staged) — a new version at rate 2 mid-broadcast: later gifts at 2, earlier lines unchanged', async () => {
     // A new draft at rate 2 (the Receiver-General's edit), posted.
     const draft = {
-      title: 'Beta capital terms',
-      short: 'Beta capital standing. It votes now.',
-      tickerLine: "Support while we're live becomes beta capital standing — `standing terms` in game, or panterasbox.com/terms.",
+      title: 'Alpha capital terms',
+      short: 'Alpha capital standing. It votes now.',
+      tickerLine: "Support while we're live becomes alpha capital standing — `standing terms` in game, or panterasbox.com/terms.",
       rate: 2,
-      era: 'beta',
+      era: 'alpha',
       sections: [{ heading: 'How standing is calculated', text: 'Each net US dollar earns 2 units of capital standing.' }],
     };
-    await forceDocument('/compact/capital/terms/beta', 'capital-terms', draft);
-    expect(await said(founder, 'standing post fund')).toMatch(/^Posted: the beta capital terms, version 2, in effect from \d\d:\d\d — 2 units per net US dollar\./);
+    await forceDocument('/compact/capital/terms/alpha', 'capital-terms', draft);
+    expect(await said(founder, 'standing post fund')).toMatch(/^Posted: the alpha capital terms, version 2, in effect from \d\d:\d\d — 2 units per net US dollar\./);
     const before = await said(fan, 'standing --ledger');
     await twitchSupport('cheer', { id: linkedId(fanHandle), login: fanLogin }, { bits: 100 });
     await until('the rate-2 line', async () => (await said(fan, 'standing --ledger')).includes('×2 → 2.00 units'));
@@ -363,12 +363,12 @@ suite('capital faucet — the blocking drive', () => {
   }, 60_000);
 
   it('step 11 (staged) — standing withdraw fund: a gift on air mints nothing; the page says withdrawn', async () => {
-    expect(await said(founder, 'standing withdraw fund')).toMatch(/^Withdrawn: the beta capital terms, from \d\d:\d\d\. Nothing mints until terms are posted again\. Standing already earned is unchanged\.$/);
+    expect(await said(founder, 'standing withdraw fund')).toMatch(/^Withdrawn: the alpha capital terms, from \d\d:\d\d\. Nothing mints until terms are posted again\. Standing already earned is unchanged\.$/);
     const before = await fundUnits(fan);
     await twitchSupport('cheer', { id: linkedId(fanHandle), login: fanLogin }, { bits: 50 });
     await until('the no-terms line', async () => (await said(fan, 'standing --held')).includes('50 bits on Twitch — no terms were posted'));
     expect(await fundUnits(fan)).toBe(before);
-    expect(await said(fan, 'standing terms')).toMatch(/^Beta capital terms — version 2, withdrawn \d{4}-\d\d-\d\d \d\d:\d\d\./);
+    expect(await said(fan, 'standing terms')).toMatch(/^Alpha capital terms — version 2, withdrawn \d{4}-\d\d-\d\d \d\d:\d\d\./);
     expect(((await (await fetch(`${SERVER_URL()}/api/front/terms`)).json()) as { state: string }).state).toBe('withdrawn');
     expect(await said(founder, 'standing withdraw fund')).toBe("No terms are posted — there's nothing to withdraw.");
   }, 60_000);

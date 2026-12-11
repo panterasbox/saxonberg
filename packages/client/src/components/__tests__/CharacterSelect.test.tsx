@@ -156,7 +156,7 @@ describe('CharacterSelect', () => {
     renderSelect();
     const meters = screen.getByTestId('account-standing').textContent ?? '';
     expect(meters).toMatch(/nascent/);
-    expect(meters).toMatch(/beta capital standing/);
+    expect(meters).toMatch(/alpha capital standing/);
   });
 
   /** ⭐ The axiom: every clickable previews exactly what it sends. */

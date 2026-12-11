@@ -17,10 +17,10 @@ help: |
     spending time with what you built. Engagement-only; you earn nothing for
     engaging your own content.
   - **Fund** (capital): money given to support the stream while it is
-    live, under the posted beta capital terms (see `standing terms`) —
+    live, under the posted alpha capital terms (see `standing terms`) —
     at net, at the posted rate, from the accounts you have linked. It
     votes now; whether it counts after 1.0 is decided at ratification.
-    Shown as a band and its beta units.
+    Shown as a band and its alpha units.
 
   Play is your character's own. Make and Fund are your ACCOUNT's — every
   one of your characters earns toward one figure — and they are shown on
@@ -29,7 +29,7 @@ help: |
   shown on instead.
 
   It's a read-only, self-only view — each stock shown as a band, not a
-  precise score (Fund adds its beta units).
+  precise score (Fund adds its alpha units).
 
   `standing --ledger` lists your capital ledger: one line per gift or
   reversal, newest first, with what was paid, what the platform kept,

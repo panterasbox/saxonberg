@@ -9,7 +9,7 @@ its terms, files and reverses its lines, and lists them (`standing terms|post|wi
 Make beside the engagement tap's figure. **Payment integration** — which channel receives, a platform's split, US
 dollars — is the stream intake's: it values a gift and hands the ledger a valued Fund gift.
 
-Real-dollar support given to the stream **while it is live** becomes **beta capital standing** — a supporter's weight in
+Real-dollar support given to the stream **while it is live** becomes **alpha capital standing** — a supporter's weight in
 the Capital House — under posted terms that promise only what can be kept. The platform takes no payment: it reads the
 platforms' own support events, values what reached the project at net, and credits it at one posted rate. Built by the
 capital faucet (build 0b, 2026-12).
@@ -54,7 +54,7 @@ rounds half up, `net = paid − kept`, `units = net × rate` rounded half even.
 
 ## The data
 
-- **The terms** — `/compact/capital/terms/beta` (kind `capital-terms`, a `paper` kind shipped in-tree as `terms/`): the
+- **The terms** — `/compact/capital/terms/alpha` (kind `capital-terms`, a `paper` kind shipped in-tree as `terms/`): the
   text, `short`, `tickerLine`, `rate` (units per net US dollar) and `era`. `standing post fund` freezes it as an `edition`
   and writes a `post` line; **posting is the switch** — no flag, no setting.
 - **The splits** — `/compact/capital/splits/<service>` (kind `capital-split`, in-tree `splits/`): `channel` (the
@@ -62,13 +62,13 @@ rounds half up, `net = paid − kept`, `units = net × rate` rounded half even.
   (`netEach`, or `price`/`prices` by tier/`levels` by membership level with `kept`, or only `kept` when the platform
   sends the amount), each with its `label`, `words` and optional `held` templates. A past line keeps the split it was
   valued under.
-- **Eras** — `/compact/eras/<key>` (kind `era`, the compact-law pack, `dir: eras`): `weight` (beta = 1 until
+- **Eras** — `/compact/eras/<key>` (kind `era`, the compact-law pack, `dir: eras`): `weight` (alpha = 1 until
   ratification). Not under the Receiver-General's title — the holder of `/compact` (the Prime Minister's seat, as for
   `/compact/law`) writes it.
 
 ## The surface
 
-`standing` (the Fund line: a band bar and its beta units), `standing --ledger`, `standing --held` — self-only, they
+`standing` (the Fund line: a band bar and its alpha units), `standing --ledger`, `standing --held` — self-only, they
 read whoever is acting. `standing terms` (the same page as `GET /api/front/terms` and the front page's `?terms`), and
 the keeping office's `standing post fund`, `standing withdraw fund`, `standing award make …`, `standing lines <who>`,
 `standing reverse <line> <reference> <reason…>`. The ticker carries the terms' `tickerLine` while posted, only on a host whose own

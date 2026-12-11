@@ -92,9 +92,9 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-const TERMS = "/compact/capital/terms/beta";
+const TERMS = "/compact/capital/terms/alpha";
 const SPLIT = "/compact/capital/splits/twitch";
-const ERA = "/compact/eras/beta";
+const ERA = "/compact/eras/alpha";
 
 describe("the Receivership's title (P23)", () => {
   it("the seated Receiver-General writes the draft and the splits", async () => {

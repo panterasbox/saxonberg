@@ -432,7 +432,7 @@ export class StandingApi {
 
   /**
    * The Fund line `standing` prints for a capital standing: its band as a
-   * five-step bar and its beta units (*Fund (capital): ▮▮▯▯▯ beta — 37.50
+   * five-step bar and its alpha units (*Fund (capital): ▮▮▯▯▯ alpha — 37.50
    * units …*). Pure wording; the figure is the caller's, read through
    * `StandingApi.standingForHost`.
    */

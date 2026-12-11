@@ -52,7 +52,7 @@ requires:
     # The Archivist's half of the archive key — the Archive's, so it
     # follows the Archivist's seat with no write (archive D17, D32).
     - { extent: /ops/archive/share-archivist, holder: { organization: /compact/archive } }
-    # The beta capital terms, the platforms' split rows and the stream's
+    # The alpha capital terms, the platforms' split rows and the stream's
     # receiving accounts — the Receivership's, so they follow the
     # Receiver-General's seat (capital-faucet D10).
     - { extent: /compact/capital, holder: { organization: /compact/capital } }

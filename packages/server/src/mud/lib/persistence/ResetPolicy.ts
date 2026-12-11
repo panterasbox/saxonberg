@@ -198,7 +198,7 @@ export const RESET_DISPOSITIONS: Readonly<
     verb: 'keep',
     because:
       'real-money and award record: a gift is kept forever and votes now ' +
-      '(the beta terms), so the nightly wipe and the ledger never touch',
+      '(the alpha terms), so the nightly wipe and the ledger never touch',
   },
   [Collections.Transcripts]: { verb: 'wipe' },
   [Collections.TwitchProfiles]: { verb: 'wipe' },

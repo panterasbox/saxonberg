@@ -121,7 +121,7 @@ export class FrontRoutes {
       res.json(await FrontRoutes.answer(query, { nowMs: Date.now(), memo: true }));
     });
 
-    // ⭐ The beta capital terms (capital-faucet D16): the same page as the
+    // ⭐ The alpha capital terms (capital-faucet D16): the same page as the
     // game's `standing terms`, anonymous, projected onto its wire shape here
     // so nothing added to the Api's answer reaches the web by accident.
     app.get("/api/front/terms", async (_req, res) => {
