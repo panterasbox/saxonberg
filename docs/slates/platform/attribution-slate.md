@@ -1238,3 +1238,23 @@ Raised while writing the Access Act's wizard duty (code authorship has holes: so
    accounts.
 
 Written into the Access Act 0.4 (uncodified until the link exists).
+
+## The labor question, as the owner left it (2026-12-11) **[OPEN]**
+
+Not a design — the owner's position, recorded so the labor design starts from it:
+
+- **Labor must not need consumers to pay.** The labor faucet today pays only on engagement with released content
+  (influence.md § The labor stock). The owner: *"if the rule is labor needs consumers to actually earn that disincentivizes
+  the kind of content that may not necessarily found its audience yet. I dont like that. I want people to try out new
+  ideas and still earn on them even if they fail commercially."* So the use measure (and frontier credit by use —
+  publication-slate § 4.3) cannot be the whole of labor.
+- **The owner's own work should earn on its merits** — *"at some point I do need to earn something just on the merits
+  of I wrote all this shit and that's how its supposed to work"* — not now: *"I dont need any standing yet."*
+- **The first people labor must pay are the moderators**, and the numbers cannot be set until consumer and capital are
+  sized too — *"in order to do that we need to figure out everything else too I suspect. just to know what the numbers
+  should be."*
+- **Today:** consumer has a placeholder grant per account (the floor build); labor has nothing; the owner's pool for
+  rewarding people is the bounty system (capital-allocation-slate § 1).
+- **Recording is not minting.** Whatever labor becomes, it needs the record to be right first: authorship keyed on the
+  person (#247), a year of git authorship attributed, and each act recorded as it happens (publication-slate § 2).
+  That can be built before any faucet exists, and mints nothing (the floor build's *deliberate faucets only*).
