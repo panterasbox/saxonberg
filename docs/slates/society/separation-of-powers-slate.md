@@ -1,5 +1,7 @@
 # Separation of powers slate — law, code, and law == code
 
+> **Maturity:** designed · 2026-12-10 (the floor's requirements are written from §§ 4, 7a, 7b, 7q)
+
 > **Status: UNBUILT** — talked through with the owner 2026-11-18, out of the
 > [tech-tree-slate](./tech-tree-slate.md)'s finding that **code is reality** and the law and the
 > curriculum describe it (§§ 6a–6d there). The owner: *"I kinda wanna use this as a jumping-off point
@@ -1335,6 +1337,26 @@ nobody gave it) **[DECIDED — the owner accepted the recommendation]**. No Spea
 governance** (Art. XI): the founder certifies, publicly, until the first Speaker is seated.
 **Neutrality** — whether a Speaker allocates on bills they certify (the Commons tradition) — is the
 house's first bylaw.
+
+### ⭐ At go-live the floor is a deliberative body, not a lawmaker **[DECIDED — the owner, 2026-12-10]**
+
+*"we're not going to be passing any bills before go live but that doesn't stop us from building everything for when
+we're ready. we still need to capture labor and consumer standing but I want to leverage the capital holders to help
+figure out the best way to do that. so I want deliberative body. the laws themselves I dont care about and honestly I
+would probably exercise my founder hammer for most votes, I'm not at the stage yet where I'm willing to get pushed
+around by my community, we have to build trust first. that's also hopefully what them selecting a speaker will help
+do"*
+
+- The whole machinery is built to the law as written (two of three houses, quorum, certification, the veto and the
+  override). A house without a quorum passes nothing, so nothing passes at go-live, by design.
+- The value at go-live is **deliberation** — the capital holders working out, among other things, how labor and
+  consumer standing should be captured — and **the first election**, which builds trust.
+- The founder's hammer: the founder's majority in the Capital House, the veto, caretaker certification. *The founder
+  cannot veto a bill they took a position on* stands.
+- **Where they deliberate** — *"it's the same body in both spaces so it really doesnt matter to me … it would be
+  disappointing if they did all their deliberation in private and shared nothing"*: each bill's own thread (public),
+  and the Capital House's room in the Speaker's namespace, which the pen governs. Public by default; a seal is a
+  deliberate act whose room list is on the record (rule A).
 
 ### The first election — Speaker of the Capital House **[DECIDED — the owner]**
 
