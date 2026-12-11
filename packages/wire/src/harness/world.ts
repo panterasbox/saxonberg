@@ -784,6 +784,22 @@ export async function purgeLitter(): Promise<PurgeReport | null> {
   return out as PurgeReport;
 }
 
+/**
+ * ⭐ Force the nightly reset now, enforced (capital-faucet W5): the staged
+ * twin of the night. Every collection the reset policy marks is wiped and
+ * the world re-provisioned, as the reset warden runs it. Refused unless the
+ * world is a test world this run owns (it destroys every account).
+ */
+export async function forceReset(): Promise<Record<string, unknown>> {
+  if (!isOwnedTestWorld()) throw new Error(`forceReset: ${SERVER_URL()} is not a test world this run owns`);
+  const refusal = databaseRefusal();
+  if (refusal) throw new Error(refusal);
+  const res = await postTestRoute('/auth/test-force-reset', {});
+  const out = (await res.json()) as Record<string, unknown> & { error?: string };
+  if (!res.ok) throw new Error(`forceReset failed (${res.status}): ${out.error ?? JSON.stringify(out)}`);
+  return out;
+}
+
 /** The line a purge prints. */
 export function describePurge(r: PurgeReport): string {
   return (

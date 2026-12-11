@@ -116,12 +116,12 @@ export class CapitalApi {
 
   /**
    * Fold the whole ledger again — at boot (`CapitalStandings`) and after
-   * the nightly wipe re-provisions (`RecordLogic`).
+   * the nightly wipe re-provisions (`RecordApi.wipe`).
    */
   @CallSecurity(
     SecurityPolicies.AnyOf(
       SecurityPolicies.FromTemplate('/platform/idea/standings/CapitalStandings'),
-      SecurityPolicies.FromModule('/platform/idea/api/RecordLogic#RecordLogic'),
+      SecurityPolicies.FromModule('/api/record#RecordApi'),
     ),
   )
   public static async recompute(): Promise<void> {

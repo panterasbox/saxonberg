@@ -76,7 +76,7 @@ export interface TestCast {
  */
 
 import type { PassportGoogleProfile } from '@saxonberg/types';
-import type { Application } from './Application';
+import { Application } from './Application';
 import { ExecutionContextApi } from '../mud/api/execution-context';
 import { User } from '../mud/lib/identity/User';
 import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
@@ -86,6 +86,9 @@ import { KickProfile } from '../mud/lib/identity/KickProfile';
 import { GoogleProfile } from '../mud/lib/identity/GoogleProfile';
 import { PlayerApi } from '../mud/api/player';
 import { AppApi } from '../mud/api/app';
+import { RecordApi, type WipeReport } from '../mud/api/record';
+import { ConvictionApi } from '../mud/api/conviction';
+import { CapitalApi } from '../mud/api/capital';
 import { AppSettingKeys } from '../mud/lib/config/AppSettings';
 import Avatar from '../mud/lib/character/Avatar';
 import PrimaryAvatar from '../mud/platform/agent/PrimaryAvatar';
@@ -351,6 +354,8 @@ export class TestHooks {
       }
     }
     await user.save();
+    // As a real link does (capital-faucet D4): the ledger re-answers the account.
+    await CapitalApi.accountChanged(userId);
   }
 
   /**
@@ -825,6 +830,56 @@ export class TestHooks {
   public static async purgeLitter(): Promise<PurgeReport> {
     TestHooks.#assertTestMode('purgeLitter');
     return ExecutionContextApi.runRoot(TestHooks, 'purgeLitter', () => TestHarnessApi.purgeTestLitter(), { acting: { system: 'test-harness' } });
+  }
+
+  /**
+   * TEST-ONLY: the Capital House count's staged twin (capital-faucet W5,
+   * D18) — the floor's verbs are build-1's, so the drive asks the count the
+   * floor will ask: each named test account's Compact character holds a yea
+   * position on a scratch capital target, the conviction count reads the
+   * quorum weight (`InfluenceApi.standingOf(subject,'capital')` per holder —
+   * the one seam), and the positions are dropped. Answers the total and each
+   * account's weight.
+   */
+  public static async capitalCount(handles: string[]): Promise<{ total: number; each: Record<string, number> }> {
+    TestHooks.#assertTestMode('capitalCount');
+    const app = Application.get();
+    return ExecutionContextApi.runRoot(
+      TestHooks,
+      'capitalCount',
+      async () => {
+        const target = `/test/capital-count/${Date.now()}`;
+        const subjects: Record<string, string> = {};
+        for (const handle of handles) {
+          const userId = await app.findOrCreateUserFromProvider('google', TestHooks.syntheticProfile(handle));
+          const playerId = (await User.findById(userId))?.compactCharacterId();
+          if (!playerId) throw new Error(`capitalCount: ${handle} has no Compact character`);
+          subjects[handle] = `/platform/agent/Avatar/${playerId}`;
+        }
+        const each: Record<string, number> = {};
+        for (const [handle, subject] of Object.entries(subjects)) {
+          await ConvictionApi.hold(subject, 'capital', target, { yea: 1, nay: 0 });
+          const before = await ConvictionApi.quorumWeight('capital', target);
+          each[handle] = before - Object.values(each).reduce((a, b) => a + b, 0);
+        }
+        const total = await ConvictionApi.quorumWeight('capital', target);
+        for (const subject of Object.values(subjects)) await ConvictionApi.drop(subject, 'capital', target);
+        return { total, each };
+      },
+      { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * TEST-ONLY: run the nightly reset NOW, enforced (capital-faucet W5) —
+   * the staged twin of the night: every collection its policy marks is
+   * wiped and the world re-provisioned, exactly as `ResetWarden` runs it.
+   */
+  public static async forceReset(): Promise<WipeReport> {
+    TestHooks.#assertTestMode('forceReset');
+    return ExecutionContextApi.runRoot(TestHooks, 'forceReset', () => RecordApi.wipe({ dryRun: false }), {
+      acting: { system: 'reset' },
+    });
   }
 
   /** TEST-ONLY: stage an outage — the next `calls` record reads/writes fail (failure-model D8). */

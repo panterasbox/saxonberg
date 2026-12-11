@@ -537,6 +537,40 @@ export class TestAuthRoutes {
         });
     });
 
+    // ⭐ The Capital House count's staged twin (capital-faucet W5).
+    app.post('/auth/test-capital-count', (req: Request, res: Response) => {
+      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+        res.status(403).json({ error: 'forbidden' });
+        return;
+      }
+      const handles = ((req.body ?? {}) as { handles?: unknown }).handles;
+      if (!Array.isArray(handles) || !handles.every((h) => typeof h === 'string')) {
+        res.status(400).json({ error: 'test-capital-count wants {handles: string[]}' });
+        return;
+      }
+      TestHooks.capitalCount(handles as string[])
+        .then((report) => res.json(report))
+        .catch((err: unknown) => {
+          console.error('TestAuthRoutes: test-capital-count failed:', err);
+          res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+        });
+    });
+
+    // ⭐ Force the nightly reset now (capital-faucet W5): the staged twin of
+    // the night — what the kept collections survive.
+    app.post('/auth/test-force-reset', (req: Request, res: Response) => {
+      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+        res.status(403).json({ error: 'forbidden' });
+        return;
+      }
+      TestHooks.forceReset()
+        .then((report) => res.json(report))
+        .catch((err: unknown) => {
+          console.error('TestAuthRoutes: test-force-reset failed:', err);
+          res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+        });
+    });
+
     // ⭐ Stage an outage (failure-model D8): the next N record reads or
     // writes fail as a lost connection would.
     app.post('/auth/test-datastore-fail', (req: Request, res: Response) => {

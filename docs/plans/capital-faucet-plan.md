@@ -334,15 +334,15 @@ No class gains a mixin; no value moves off a row (P20 n/a); no file moves (P26 n
   2026-12-10 rulings applied: rate 1, the decay and Patreon lines struck, the two-parties paragraph), split rows, the
   `beta` era row; the Offices Act's **Schedule S.8** text (ruling 13) and the office, the Receivership organization, pens, title claims; the P23 proof; the line-id sequence on `CapitalLine` (ruling 12). *Accept:* capital is still zero
   everywhere; `office list` shows the seat vacant; gates green. Commit `feat(capital): the ledger, the fold and the seat`.
-- **W1 — the terms, posted.** D8, D16, D17. `capital terms|post|withdraw`; reason rows; `/api/front/terms` + `Terms.tsx`
+- **W1 ✅ — the terms, posted.** D8, D16, D17. `capital terms|post|withdraw`; reason rows; `/api/front/terms` + `Terms.tsx`
   + a footer link; the crawl source. *Accept:* drive 1, 2 and the page half of 11. Commit `feat(capital): posting the terms is the switch`.
-- **W2 — money in, lines out.** D2, D5, D6, D7, D11, D13. `money`/`eventId` in the three readers (+ staging widened:
+- **W2 ✅ — money in, lines out.** D2, D5, D6, D7, D11, D13. `money`/`eventId` in the three readers (+ staging widened:
   tier, prime, a Super Chat's amount and currency); `dispatchSupport` → `record`; `CapitalSplit` (rows for every ruling-9 channel; a membership price row per level); the **`twitch:prime`** holder for Prime subs (ruling 10 — a holder key no account can link; record the D-line); match and plus-one per ruling 11 (held gifts matched, the founder's own not, reversal reverses its match, plus one once).
   *Accept:* unit tests for every outcome, both rates, a redelivered event, the invariant (*supporters + 1 ≤ founder*
   after every write); drive 4, 6, 8, 10, 11. Commit `feat(capital): gifts become lines`.
-- **W3 — what a supporter sees.** D4. `standing`'s Fund line and its two options; `Login` sends `fund`; the client chip;
+- **W3 ✅ — what a supporter sees.** D4. `standing`'s Fund line and its two options; `Login` sends `fund`; the client chip;
   the `accountChanged` sites; help. *Accept:* drive 3, 7. Commit `feat(capital): standing reads the ledger`.
-- **W4 — the deed and the reversal.** D12, D14. The `PlayerLoggedIn` listener; `capital reverse` and **`capital lines <who>`** (ruling 12); every refusal and line in the requirements' § Words verbatim. *Accept:* drive 5, 9.
+- **W4 ✅ — the deed and the reversal.** D12, D14. The `PlayerLoggedIn` listener; `capital reverse` and **`capital lines <who>`** (ruling 12); every refusal and line in the requirements' § Words verbatim. *Accept:* drive 5, 9.
   Commit `feat(capital): the founding supporter deed; reversals`.
 - **W5 — survival and the seam.** D18. `TestHooks.forceReset`; `recompute` after a wipe; the restart and reset reads;
   a tally over capital positions through the existing conviction count; the wire flow; `docs/subsystems/capital.md`
@@ -464,6 +464,42 @@ lines across months (the requirements' decay clause is struck with decay; the la
     template (the held line's own wording, *500 bits on Twitch*).
   - Gates: `accountChanged` admits the link routes through `SecurityPolicies.NetworkBoundary` (backend callers have no
     module id).
+- **W1 ✅ (3851001968).** Terms, post, withdraw, the web page, the crawl line.
+  - **B6 — the fold stands as `CapitalApi`'s declared `needs`**, not a `boot:` entry: `lint:boot-entries` is a ceiling
+    that may never rise (69), and an Api's `static needs` is the sanctioned way an Api stands what its sync reads need.
+  - **B7 — `capital` is `requiresAwake`** (`lint:command-views`: a body verb must say how it behaves asleep).
+  - **B8 — `CapitalApi.crawlLineFor(channels)`** is the crawl's question (gated to StreamLogic), offered as source
+    `terms` before `door` only to a host whose own channel a split row names.
+  - **B9 — printed times** use the zone of the last broadcast a line was dated in (the fold keeps it), else UTC.
+- **W2 ✅ (927d8ed723).** Money in, lines out.
+  - **B10 — the Receiver-General's acts read the acting person** (`ExecutionContextApi.getActor()`), not a `Stuff`
+    parameter: `lint:object-verbs` refuses a subject-first static on a non-orchestrator Api. Same for `ledger`.
+  - **B11 — `valueOf` answers `{ok}`**: an `'outcome' in value` discriminant counted as a duck probe.
+  - **B12 — Prime subs are not matched** (ruling 11 matches *supporter* units; Prime is held by Twitch and counts for
+    nobody, so the majority needs no match for it).
+  - **B13 — `BroadcastRecorder.currentBroadcast()`** (the open log's title, start and zone) is what a gift line cites;
+    one method on the mixin whose header is the broadcast's record.
+- **W3 ✅ (686a88bfab).** `standing` reads the ledger.
+  - **B14 — the Fund line shows its beta units** (the transcript's *beta — 37.50 units*), a deliberate exception to
+    register D6's bands-only rule that the requirements' transcript makes; the standing test pins it. Its wording is
+    `CapitalApi.fundLine` (controller-decisions/functions ceilings held).
+  - The login listener (D4) arms at the standings' warm; `TestHooks.#linkAccounts` calls `accountChanged` too, so a
+    staged link is the real one.
+- **W4 ✅ (7a10910768).** The deed, `capital reverse`, `capital lines`.
+  - **B15 — `capital lines <who>` resolves an online character, or a platform handle** (`twitch:name` — an unlinked
+    giver by the name they gave under, or the account that has it linked), or `twitch:prime`: no offline lookup of a
+    character by name exists. ⚠ **Product gap (P16), drafted:** three refusals and two lines are not in § Words —
+    *"Line #N carries no standing to reverse."*, *"There are no drafted terms to post."*, *"Nobody called X — name a
+    character, or a platform handle like twitch:name."*, the `capital lines` heading *"Capital lines under X, newest
+    first:"* / *"Total: N units."*, and the terms page's draft/withdrawn headings. Put to the owner in the MR.
+- **W5 (this commit).** `TestHooks.forceReset` (+ `/auth/test-force-reset`, harness `forceReset()`);
+  `TestHooks.capitalCount` (the Capital House count's staged twin — the floor's verbs are build-1's — holding real
+  capital positions and reading `ConvictionApi.quorumWeight`); `recompute` after `RecordApi.wipe`; the drive
+  `packages/wire/tests/capital-faucet.dirty.wire.test.ts`; `docs/subsystems/capital.md`.
+
+**master 990e6f5c77..(merge 4529c0b7f8):** brings the House Rules Act, law-kind and interpretation-act edits in
+compact-law, the lounge's house rules, `tools/source-fingerprint` · drive: untouched (no capital, stream or standing
+path) · suite: re-runs at the next suite moment · cost: 0.
 
 ## Drive record
 

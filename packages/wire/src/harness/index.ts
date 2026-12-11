@@ -62,6 +62,7 @@ export {
   restartWorld,
   stopWorld,
   purgeLitter,
+  forceReset,
   describePurge,
   stopWorldWithin,
   listenerPidOf,
