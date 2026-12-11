@@ -225,6 +225,13 @@ Lens 1: what a world costs is derivable from what its people do.
 - ⚖ **The cluster is a pen** (owner, 2026-12-10): the Atlas account and the new cluster's connection string are
   written down under `/ops`, held by the owner.
 
+- ⚖ **Drill, not move** (owner, 2026-12-10, after W0): the box and the Atlas cluster are **both already in
+  us-west-2**; the ~100 ms was measured from the dev machine, not the box. So hosting is no longer a move: the live
+  bench measures the box's own round trip, and the tier follows it. The drill gating 0b is `archive drill` on the box,
+  monthly and after every re-key. `archive copy` is still built. `restore --into` is **not** built here unless the
+  bench calls for a new cluster; it goes to data-and-backups-slate. Blocking drive step 6 becomes the drill on step 5's
+  copy, and live step 2 becomes *the first drill on the box* (and the tier change if the bench calls for one).
+
 ## Lens pass
 
 - **1 Pedagogy.** The cost of a world is derived from what its people do, shown as a report anyone can read.

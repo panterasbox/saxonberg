@@ -468,6 +468,12 @@ before any crowd run and say when it ends.
 > **on the dev machine** (a bare TCP connect from there takes ~43 ms), not from the box. The box's own round trip
 > to the cluster has never been measured. N1–N3 were not corrected when the owner started `/build`; they stand as
 > planned. W1–W6 wait on the owner's answer to the return to requirements.
+>
+> ⚖ **Owner, 2026-12-10: "Keep it; drill, not move."** W4 builds `archive copy` only (D10). D5 (`restore --into`) is
+> **not built**; it goes to data-and-backups-slate as the tool for a future tier move. Drive step 6 is `archive drill`
+> on step 5's copy (digests match, `drill passed` in `archive log`), then `look` in the lounge; step 7's restart reads
+> step 1's state back from the same database. The runbook *The move* becomes *The first drill on the box*. W1–W3,
+> W5, W6 unchanged.
 
 **W1 — The crowd walks the venues.** (D2)
 - First, by hand over the wire as a fresh character: reach the bar and the market from the arrival point; type
