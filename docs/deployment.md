@@ -32,6 +32,10 @@ operational burden, not for scale.
     been built yet; the prod material below (`deploy/prod/`, the
     `/saxonberg/production` SSM tree, `build-image`/`deploy-prod`) is the
     forward plan, not running infrastructure.
+- **Regions (read 2026-12-10, data-capacity W0):** the Lightsail box `saxonberg-dev` is in **us-west-2**
+  (us-west-2a), and the Atlas M0 cluster every world uses, the live one included, is **also in us-west-2**
+  (its shard hosts are `mtm-aws-uswest2-…`, EC2 addresses in us-west-2). From the dev machine (the Bay Area),
+  a bare TCP connect to the cluster takes about 43 ms.
 - **No ALB, no CodeDeploy, no enterprise networking.** Those were the
   cost and complexity traps in the previous project (`panterasbot`).
 
@@ -133,6 +137,9 @@ credentials.
 > snapshotted (`snap-0afbf77eb589d026d`), and the old box died last.
 
 ## The Mongo environment policy — one database per worktree
+
+⭐ **Region:** the cluster is in us-west-2, the box's region (see the TL;DR). The database round trips the
+drives measured at 80–160 ms ran from worktree worlds on the dev machine, not from the box.
 
 The dev Atlas cluster caps at **500 collections cluster-wide**, and one
 world is ~46 collections. On 2026-08-25 the cluster hit the cap under
