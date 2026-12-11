@@ -8,7 +8,7 @@ title: Microbial Spoilage
 instrument: natural
 status: draft
 version: v0
-anchor: "Arrhenius equation (Wikidata id to be looked up)"
+anchor: "Arrhenius equation (wikidata:Q507505)"
 enactment:
   process: founding
   body: the founder
@@ -37,23 +37,25 @@ articles:
         text: >-
           The water term is f_aw = (a_w − {freshness.awFloor}) / (1 −
           {freshness.awFloor}): 1 at a water activity of 1, and 0 at or below
-          the floor. At or below the floor nothing grows.
+          the floor. At or below the floor no microbe grows (light-strike/1.3
+          may still raise the load).
         enforcement: wall
-        cites: [water-activity/1.1, microbial-spoilage/S.3]
+        cites: [water-activity/1.1, microbial-spoilage/S.3, light-strike/1.3]
         deliberation: [freshness.awFloor; the linear ramp]
       - id: "1.3"
         text: >-
-          The load is a share of capacity, 0 to 1. It grows logistically from
-          at least the inoculum, {freshness.inoculum}: L(t) = L₀e^(μt) / (1 −
+          The load is a share of capacity, 0 to 1. It grows logistically, at
+          μ plus any light-strike rate (light-strike/1.1), from at least the
+          inoculum, {freshness.inoculum}: L(t) = L₀e^(μt) / (1 −
           L₀ + L₀e^(μt)), t in game hours. A long gap costs exactly what the
           same time in short steps costs.
         enforcement: wall
-        cites: [microbial-spoilage/S.4]
+        cites: [microbial-spoilage/S.4, light-strike/1.1]
         deliberation: [Freshness.advance — closed-form logistic growth]
       - id: "1.4"
         text: >-
-          A food whose material states no activation energy grows no load and
-          is not killed by heat.
+          A food whose material states no activation energy grows no microbes
+          and is not killed by heat; only light-strike/1.3 raises its load.
         enforcement: wall
         deliberation: [Freshness.growthRate returns 0 for an inert material before the kill branch]
   - id: "2"
@@ -61,8 +63,9 @@ articles:
     provisions:
       - id: "2.1"
         text: >-
-          At or below {freshness.freezingK} K growth pauses. A thawed food
-          resumes from the load it froze with.
+          At or below {freshness.freezingK} K microbial growth pauses
+          (light-strike/1.3 does not). A thawed food resumes from the load
+          it froze with.
         enforcement: wall
         cites: [microbial-spoilage/S.5]
         deliberation: [freshness.freezingK]

@@ -1,5 +1,6 @@
 import "../../../../test-bootstrap";
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { MaterialApi } from '../../../api/material';
 import Place from '../../stuff/Place';
 import { Vessel } from '../../stuff/Vessel';
 import { MixinApi } from '../../../api/mixin';
@@ -140,5 +141,19 @@ describe('AtmosphericMixin — setters', () => {
     }
     room.setAtmosphere(null);
     expect(room._atmosphere).toBeNull();
+  });
+});
+
+describe('AtmosphericMixin — the standing-gas restore door (soak lane census, 2026-12-06)', () => {
+  it('set_atmosphereStanding loads each standing gas before a reader peeks it', () => {
+    // ⚠ A mine's firedamp persists in _atmosphereStanding. With no door, it
+    // read cold after a restart and a firedamp ignition check could skip.
+    const room = makeStuff(() => new TestLocation());
+    const cited = vi.spyOn(MaterialApi.materials(), 'ensureCited').mockReturnValue(undefined);
+    const firedamp = [{ type: '/stuff/idea/material/firedamp', amount: 0.04 }];
+    room.set_atmosphereStanding(firedamp);
+    expect(cited).toHaveBeenCalledWith(['/stuff/idea/material/firedamp']);
+    expect(room._atmosphereStanding).toEqual(firedamp);
+    vi.restoreAllMocks();
   });
 });
