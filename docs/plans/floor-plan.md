@@ -762,6 +762,35 @@ outside the labor-code-sweep slate.
   locked*. `db-performance.wire.test.ts` steps 2b and 4 and `db-performance-walk.spec.ts` asserted participation
   from acts; they now assert none is minted (the band read through `InfluenceApi.bandOf`, since `standing` prints
   none). Unrun in W0 — W8's drive runs them.
+- **D39 — The census file is `.dirty.` (W1).** C-a2 hires a constable, mutes a player and files a case — rows the
+  nightly reset keeps — so the harness's own rule (`declareFile`) names it
+  `packages/wire/tests/floor.census.dirty.wire.test.ts`, not the plan's `floor.census.wire.test.ts`. W2 and W8 add
+  their steps there.
+- **D40 — `FloorLogic` lands empty in W1.** The vote substrate's floor statics are gated
+  `FromModule('/platform/idea/api/FloorLogic#FloorLogic')`, and `lint:gates` refuses a gate naming a module that does
+  not exist; the class (S1's file) is an empty `ApiLogic` until W4 fills it and puts `FloorApi` in front.
+- **D41 — The roll is gated.** `InfluenceApi.rollOf` reads every account's standing as the world, private ones
+  included, so it is gated to `VoteLogic` and `FloorLogic` (P24) — the only callers that weigh a house.
+- **D42 — A schema doc's `reset.keep` may be an equality filter written out** (`{ wipedWithAccounts: null }`), beside
+  the named derivations: `SchemaDoc` parses it (fields to scalars or null, no operator) and `gen:schema` emits it as it
+  stands. The reset job is unchanged. The record-test fake now matches Mongo's `{ f: null }` on a missing field.
+- **D43 — The poll surfaces never see a floor vote.** `list`, `one`, `vote`, `end` and `onAir` read only votes
+  counted one each; a floor vote's number is `poll-no-such-poll` there. Owned votes are `tallyWhileOpen: false`, with
+  no opener or host. `openedAt`/`closedAt` stay wall clock on every vote; `closesAtS` and `sinceS` are game seconds.
+- **D44 — Two refusals from the substrate, worded by § The words:** `floor-not-compact` (*Only your Compact character
+  takes part in the Compact.*) and `floor-vote-not-open` (*The vote is not open.*), in
+  `content/reasons/floor/`. A ranking that repeats or names an answer the vote lacks, or a number on a ranked vote, is
+  a defect `cast` throws: the floor resolves names and words *You ranked ‹name› twice.* before it casts (W6).
+- **D45 — The count's arguments and reads.** `houseCount(n, stock, { carryShare, quorumShare, buildPeriodS }, atS?)`
+  — the rule passed in (the settings are W5's). `positionsOf` answers `{ subject, answer, sinceS }`; the name is
+  `FloorLogic`'s to resolve (W4). `nextCrossingS` is the first **whole** game second the count carries (checked
+  against a brute-force scan). `drop` deletes the ballot and writes it again without its answer (a keyed write only
+  ever sets fields), in the vote's turn.
+- **D46 — The ranked count's edges.** More than half of the weight still standing wins; every answer tied at the
+  bottom drops together; answers left all level are tied; an exhausted ballot counts for no one and is out of the
+  majority's base; no weight at all — an empty ballot box — is no rounds. A ranked vote takes two answers or more
+  (the 2–6 cap is the poll's). Its `totals` are first preferences, one each. ⚠ For the owner: a round's total behind an
+  answer only one member ranked equals that member's weight — G5 publishes totals as ruled; noted, not changed.
 ---
 
 ## ⭐⭐ Host placement
@@ -888,6 +917,12 @@ a non-Compact character refused; `everCast` true after a `drop`; **C-a4's vote h
 *Acceptance:* C-a1, C-a2 pass as wire steps in `floor.census.wire.test.ts` (C-a3 needs `bill`, so it is a unit test
 here and a wire step in W4); `grep -r 'Conviction\|positions' packages/server/src` finds only the setting key.
 *Lands alone:* nothing asks the new statics yet; polls and juries are untouched. Commit `feat(floor): W1`.
+✅ **Done** (`2adf753b2f`, ~2.5h). Landed as planned, with D39–D46. ⚠ The wire steps (C-a1, C-a2 in
+`floor.census.dirty`) and the court/broadcast dirty drives are **unrun**: the box sat at load 20–130 and every owned
+world timed out or answered as another's — W2 runs them first. Surprises: `lint:gates` needs the gated
+module to exist (D40); a private instance helper called through the logic's proxy cost the poll reads ~2s per
+property run, so the poll filter is a static; the conviction store's deletion let four ratchets fall
+(`silent-catch`, `world-reads`, `lib-statics`, `unconsumed-seams`), each re-pinned.
 
 **W2 — Subjects at paths, server.** *(D18–D23, D32's `documents` half; S14, S20)*
 The `subject` kind; `SubjectCatalogue` as a `DocumentCatalogue`; `SubjectApi` reshaped with `resolve`, `make`,
