@@ -335,7 +335,7 @@ describe("the crawl's poll lines — only this host's (G5, D61)", () => {
     }) as never);
     StuffApi.clearAll();
     // The capital terms line is the capital logic's (its own listener, its own test).
-    vi.spyOn(StandingApi, 'crawlLineFor').mockResolvedValue(null);
+    vi.spyOn(StandingApi, 'fundTickerLine').mockResolvedValue(null);
     await asTickerVerb(() => StreamApi.tickerListing('host'));
     // chat, reactions, the court's verdict and an office changing hands (archive D37).
     expect(n).toBe(4);

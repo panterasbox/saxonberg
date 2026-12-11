@@ -6,7 +6,6 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import StandingLine, { CHARTER_MATCH_HOLDER, PRIME_HOLDER } from '../../../lib/standing/StandingLine';
 import { Band, DEFAULT_BAND_THRESHOLDS } from '../../../lib/standing/Band';
-import { CapitalSplit } from '../../../lib/standing/CapitalSplit';
 import type { BandName, BandThreshold } from '../../../lib/standing/Band';
 import { InfluenceStanding } from '../../../lib/standing/InfluenceStanding';
 import { CHAMBER_OF_STOCK, STOCK_OF_CHAMBER } from '../../../lib/standing/InfluenceStanding';
@@ -29,10 +28,7 @@ import type LedgerStandings from '../standings/LedgerStandings';
 import type { LedgerFold } from '../standings/LedgerStandings';
 import type { StandingLineFields } from '../../../lib/standing/StandingLine';
 import type { StandingAnswer, FundGift, TermsPage } from '../../../api/standing';
-import { ProseApi } from '../../../api/prose';
-import { Mml } from '../../../api/mml';
 import type { CapitalOutcome } from '../../../lib/standing/StandingLine';
-import type { CapitalMoneyFacts } from '../../../lib/standing/CapitalSplit';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
@@ -53,8 +49,6 @@ const STANDINGS_PATH = '/platform/idea/standings/LedgerStandings';
 const ERA_ROOT = '/compact/eras';
 /** The terms draft the Receiver-General posts (D8). */
 const TERMS_PATH = '/compact/capital/terms/beta';
-/** Where each platform's split row is read (D5). */
-const SPLITS_ROOT = '/compact/capital/splits';
 
 /**
  * The fold the logic last read from the standings singleton, and which
@@ -435,31 +429,11 @@ async function withdrawImpl(chamber: string): Promise<StandingAnswer> {
   });
 }
 
-/** The ticker's standing line for a host whose own channels are `channels`, or null (D17). */
-async function crawlLineImpl(channels: Partial<Record<string, string>>): Promise<string | null> {
+/** Fund's ticker line while its terms are posted, else null (D17). */
+async function fundTickerLineImpl(): Promise<string | null> {
   const fold = foldOrNull();
   if (!fold || fold.terms.state !== 'posted') return null;
-  let receiving = false;
-  for (const [service, handle] of Object.entries(channels)) {
-    if (!handle) continue;
-    const split = await readSplit(service);
-    if (split?.channel && split.channel === handle) receiving = true;
-  }
-  if (!receiving) return null;
   return (await readDraft())?.tickerLine ?? null;
-}
-
-/** A service's split row, parsed, or null (a malformed row warns). */
-async function readSplit(service: string): Promise<CapitalSplit | null> {
-  const doc = await DocumentApi.read(`${SPLITS_ROOT}/${service}`);
-  if (!doc) return null;
-  try {
-    return CapitalSplit.parse(doc.getData() as Record<string, unknown>);
-  } catch (err) {
-    // @quiet a malformed split row is warned and its gifts are recorded unpriced (P3), never dropped
-    console.warn(`capital: the ${service} split row is malformed:`, err);
-    return null;
-  }
 }
 
 // ─────────────────────────── a gift (D5, D6, D11) ───────────────────────────
@@ -470,26 +444,7 @@ function halfEven(x: number): number {
   return Math.abs(x % 1) === 0.5 ? (r % 2 === 0 ? r : r - 1) : r;
 }
 
-/** Hundredths of `currency` as the giver would read them (`$4.99`, `¥1,000`). */
-function moneyWords(hundredths: number, currency: string): string {
-  try {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(hundredths / 100);
-  } catch {
-    // @quiet an unknown currency code prints as a plain amount with its code; the figure is unchanged
-    return `${(hundredths / 100).toFixed(2)} ${currency}`;
-  }
-}
 
-/** A template from a split row, rendered to plain words. */
-function render(template: string, vars: Record<string, unknown>): string {
-  try {
-    return Mml.stripTags(ProseApi.format(template, vars).toString()).trim();
-  } catch (err) {
-    // @quiet a split row's template that does not render prints as written; warned, the line is still recorded
-    console.warn('capital: a split row template did not render:', err);
-    return template;
-  }
-}
 
 /** Why a gift earns nothing, in the held line's words. */
 const HELD_WHY: Record<Exclude<CapitalOutcome, 'minted'>, string> = {
@@ -500,85 +455,46 @@ const HELD_WHY: Record<Exclude<CapitalOutcome, 'minted'>, string> = {
   anonymous: 'given anonymously',
 };
 
-async function recordImpl(entry: FundGift): Promise<void> {
+async function recordImpl(gift: FundGift): Promise<void> {
   const fold = foldOrNull();
   if (!fold || !active()) return;
-  const split = await readSplit(entry.service);
-  // Not a receiving channel: not a capital fact (D7).
-  if (!split?.channel || split.channel !== entry.channel) return;
-  const money = entry.money;
-  const product = money.prime ? 'prime' : money.sticker ? 'supersticker' : entry.kind;
-  const facts: CapitalMoneyFacts = {
-    ...(entry.count !== undefined ? { count: entry.count } : {}),
-    ...(money.tier !== undefined ? { tier: money.tier } : {}),
-    ...(money.level !== undefined ? { level: money.level } : {}),
-    ...(money.amountMicros !== undefined ? { amountMicros: money.amountMicros } : {}),
-    ...(money.currency !== undefined ? { currency: money.currency } : {}),
-  };
-  const value = split.valueOf(product, facts, entry.at);
+  const { source, value, holder } = gift;
   await serially(async () => {
-    if (entry.eventId && (await StandingLine.ofEvent(entry.service, entry.eventId))) return;
-    const holder = product === 'prime' ? PRIME_HOLDER : entry.supporterId ? `${entry.service}:${entry.supporterId}` : undefined;
+    if (source.eventId && (await StandingLine.ofEvent(source.service, source.eventId))) return;
     const terms = fold.terms;
     let outcome: CapitalOutcome;
     if (!value.ok) outcome = value.outcome;
     else if (holder === undefined) outcome = 'anonymous';
-    else if (entry.onAir === null) outcome = 'off-air';
+    else if (gift.onAir === null) outcome = 'off-air';
     else if (terms.state !== 'posted') outcome = 'no-terms';
     else outcome = 'minted';
-    const vars: Record<string, unknown> = {
-      count: entry.count ?? 1,
-      tier: money.tier ?? '',
-      tierWord: money.tier ? String(Math.round(Number(money.tier) / 1000) || money.tier) : '',
-      level: money.level ?? '',
-      amount: money.amountMicros !== undefined && money.currency ? moneyWords(Math.round(money.amountMicros / 10_000), money.currency) : '',
-    };
-    if (value.ok) {
-      if (value.paid !== undefined) vars['paid'] = moneyWords(value.paid, 'USD');
-      if (value.kept !== undefined) vars['kept'] = moneyWords(value.kept, 'USD');
-      vars['net'] = moneyWords(value.net, 'USD');
-    }
-    const labelTemplate = outcome === 'minted' && value.ok ? value.label : (value.held ?? value.label);
-    const label = labelTemplate ? render(labelTemplate, vars) : product;
-    const words = value.ok ? render(value.words, vars) : undefined;
     const rate = terms.state === 'posted' ? terms.rate : undefined;
     const era = terms.state === 'posted' ? terms.era : 'beta';
     const units = outcome === 'minted' && value.ok && rate !== undefined ? halfEven(value.net * rate) : undefined;
-    const gift = await writeLine(fold, {
+    const line = await writeLine(fold, {
       stock: 'capital',
-      at: entry.at,
+      at: gift.at,
       kind: 'gift',
       ...(holder !== undefined ? { holder } : {}),
-      ...(entry.supporterDisplay ? { display: entry.supporterDisplay } : {}),
-      source: {
-        service: entry.service,
-        channel: entry.channel,
-        product,
-        ...(entry.eventId ? { eventId: entry.eventId } : {}),
-        ...(entry.count !== undefined ? { count: entry.count } : {}),
-        ...(money.tier !== undefined ? { tier: money.tier } : {}),
-        ...(money.level !== undefined ? { level: money.level } : {}),
-      },
-      money: !value.ok
+      ...(gift.display ? { display: gift.display } : {}),
+      source,
+      money: value.ok
         ? {
-            currency: value.outcome === 'not-usd' ? value.currency : (money.currency ?? 'USD'),
-            ...(value.outcome === 'not-usd' ? { amount: value.amount } : {}),
-          }
-        : {
             currency: 'USD',
             ...(value.paid !== undefined ? { paid: value.paid } : {}),
             ...(value.kept !== undefined ? { kept: value.kept } : {}),
             net: value.net,
-          },
-      ...(value.ok ? { split: { path: `${SPLITS_ROOT}/${entry.service}`, from: value.from } } : {}),
-      ...(entry.onAir ? { broadcast: { title: entry.onAir.title, startedAt: entry.onAir.startedAt } } : {}),
+          }
+        : { currency: value.currency, ...(value.amount !== undefined ? { amount: value.amount } : {}) },
+      ...(value.ok ? { split: value.split } : {}),
+      ...(gift.onAir ? { broadcast: { title: gift.onAir.title, startedAt: gift.onAir.startedAt } } : {}),
       ...(terms.state === 'posted' ? { terms: { version: terms.version, rate: terms.rate } } : {}),
       era,
       ...(units !== undefined ? { units } : {}),
       outcome,
-      label,
-      ...(words !== undefined ? { words } : {}),
-      ...(entry.onAir ? { zone: entry.onAir.zone } : {}),
+      label: outcome === 'minted' ? gift.label : gift.heldLabel,
+      ...(gift.words !== undefined ? { words: gift.words } : {}),
+      ...(gift.onAir ? { zone: gift.onAir.zone } : {}),
     });
     if (outcome !== 'minted' || units === undefined || holder === PRIME_HOLDER) return;
     // The founding-supporter deed, at once when the giver is in the world (D12).
@@ -587,28 +503,27 @@ async function recordImpl(entry: FundGift): Promise<void> {
     // ⭐ The founder's match (ruling 11): every minted supporter unit, held
     // gifts included — but not the founder's own gift.
     const founder = await answerOf(CHARTER_MATCH_HOLDER);
-    const giver = fold.answers.get(gift.holder ?? '') ?? null;
-    if (founder !== null && giver === founder) return;
+    if (founder !== null && answered === founder) return;
     await writeLine(fold, {
       stock: 'capital',
-      at: entry.at,
+      at: gift.at,
       kind: 'match',
       holder: CHARTER_MATCH_HOLDER,
-      cites: gift.n,
+      cites: line.n,
       era,
       units,
-      ...(gift.terms ? { terms: gift.terms } : {}),
-      ...(entry.onAir ? { zone: entry.onAir.zone } : {}),
+      ...(line.terms ? { terms: line.terms } : {}),
+      ...(gift.onAir ? { zone: gift.onAir.zone } : {}),
     });
     if (!fold.plusOne) {
       await writeLine(fold, {
         stock: 'capital',
-        at: entry.at,
+        at: gift.at,
         kind: 'plus-one',
         holder: CHARTER_MATCH_HOLDER,
         era,
         units: 100,
-        ...(entry.onAir ? { zone: entry.onAir.zone } : {}),
+        ...(gift.onAir ? { zone: gift.onAir.zone } : {}),
       });
     }
   });
@@ -1152,9 +1067,9 @@ export class StandingLogic extends ApiLogic {
     return withdrawImpl(chamber);
   }
 
-  /** See {@link StandingApi.crawlLineFor}. */
+  /** See {@link StandingApi.fundTickerLine}. */
   @CallSecurity(StandingApiCallers)
-  public async crawlLineFor(channels: Partial<Record<string, string>>): Promise<string | null> {
-    return crawlLineImpl(channels);
+  public async fundTickerLine(): Promise<string | null> {
+    return fundTickerLineImpl();
   }
 }

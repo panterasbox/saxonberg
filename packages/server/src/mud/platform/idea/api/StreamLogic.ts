@@ -46,10 +46,12 @@ import { createHash, randomBytes } from 'node:crypto';
 import { DocumentApi } from '../../../api/document';
 import { CompactApi } from '../../../api/compact';
 import { StandingApi } from '../../../api/standing';
+import { CapitalSplit } from '../../../lib/livestream/CapitalSplit';
+import { PRIME_HOLDER } from '../../../lib/standing/StandingLine';
+import { ProseApi } from '../../../api/prose';
 import { StandbyReason } from '../../../lib/livestream/StandbyReason';
 import { LowerThirdPanel } from '../../../lib/livestream/LowerThirdPanel';
 import { AlertPreset, type AlertDraft } from '../../../lib/livestream/AlertPreset';
-import { ProseApi } from '../../../api/prose';
 import type { ExternalAsk } from '../../../api/moderation';
 import { BroadcastLog, type BroadcastLogData, type SignalReading } from '../../../lib/livestream/BroadcastLog';
 import { SignalWatch } from '../../../lib/livestream/SignalWatch';
@@ -1995,12 +1997,57 @@ function channelHosts(service: Service, handle: string): Array<Stuff & Broadcast
   });
 }
 
+/** Where each platform's split row is read — the Receivership's (capital-faucet D5). */
+const SPLITS_ROOT = '/compact/capital/splits';
+
+/** A service's split row, parsed, or null (a malformed row warns). */
+async function readSplit(service: string): Promise<CapitalSplit | null> {
+  const doc = await DocumentApi.read(`${SPLITS_ROOT}/${service}`);
+  if (!doc) return null;
+  try {
+    return CapitalSplit.parse(doc.getData() as Record<string, unknown>);
+  } catch (err) {
+    // @quiet a malformed split row is warned; the channel receives nothing until it is fixed
+    console.warn(`StreamLogic: the ${service} split row is malformed:`, err);
+    return null;
+  }
+}
+
+/** Is `handle` (folded) the channel `service`'s split row names as receiving (D7)? */
+async function receives(service: string, handle: string): Promise<CapitalSplit | null> {
+  const split = await readSplit(service);
+  return split?.channel && split.channel === handle ? split : null;
+}
+
+/** Hundredths of `currency` as the giver would read them (`$4.99`, `¥1,000`). */
+function moneyWords(hundredths: number, currency: string): string {
+  try {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(hundredths / 100);
+  } catch {
+    // @quiet an unknown currency code prints as a plain amount with its code; the figure is unchanged
+    return `${(hundredths / 100).toFixed(2)} ${currency}`;
+  }
+}
+
+/** A split row's template, rendered to plain words. */
+function renderSplitWords(template: string, vars: Record<string, unknown>): string {
+  try {
+    return Mml.stripTags(ProseApi.format(template, vars).toString()).trim();
+  } catch (err) {
+    // @quiet a template that does not render prints as written; warned, the gift is still recorded
+    console.warn('StreamLogic: a split row template did not render:', err);
+    return template;
+  }
+}
+
 /**
- * Hand one money event to the capital ledger (capital-faucet D7): the
- * channel it came in on, and — when a host whose own channel it is is on
- * air — the broadcast it was given during. The ledger decides whether the
- * channel receives and what the gift earns. A failure is logged and the
- * alert still plays: the ledger is never the alert's gate.
+ * ⭐ Value one money event and hand it to the standing ledger (capital-faucet
+ * D7; one standing R4 — payment integration is the intake's, not standing's):
+ * the channel it came in on must be the one its split row names as
+ * receiving; the split row prices it at the time it arrived, in US dollars
+ * or not at all; its words are the row's. The broadcast on air, when a host
+ * whose own channel it is is on air. Standing decides what it earns. A
+ * failure is logged and the alert still plays: the ledger never gates it.
  */
 async function recordCapital(
   service: Service,
@@ -2008,30 +2055,72 @@ async function recordCapital(
   n: NormalizedSupport,
   hosts: Array<Stuff & BroadcastHost>,
 ): Promise<void> {
-  const host = hosts[0];
-  let onAir: { title: string; startedAt: number; zone: string } | null = null;
-  if (host) {
-    onAir = MixinApi.isBroadcastRecorder(host)
-      ? await host.currentBroadcast()
-      : null;
-    onAir ??= { title: handle, startedAt: Date.now(), zone: 'UTC' };
-  }
   try {
-    await StandingApi.recordGift({
-      service,
-      channel: handle,
-      kind: n.kind,
-      supporterId: n.supporterId,
-      supporterDisplay: n.supporterDisplay,
+    const split = await receives(service, handle);
+    if (!split) return;
+    const host = hosts[0];
+    let onAir: { title: string; startedAt: number; zone: string } | null = null;
+    if (host) {
+      onAir = MixinApi.isBroadcastRecorder(host) ? await host.currentBroadcast() : null;
+      onAir ??= { title: handle, startedAt: Date.now(), zone: 'UTC' };
+    }
+    const money = n.money ?? {};
+    const at = Date.now();
+    const product = money.prime ? 'prime' : money.sticker ? 'supersticker' : n.kind;
+    const value = split.valueOf(product, {
       ...(n.count !== undefined ? { count: n.count } : {}),
-      money: n.money ?? {},
-      ...(n.eventId ? { eventId: n.eventId } : {}),
-      at: Date.now(),
+      ...(money.tier !== undefined ? { tier: money.tier } : {}),
+      ...(money.level !== undefined ? { level: money.level } : {}),
+      ...(money.amountMicros !== undefined ? { amountMicros: money.amountMicros } : {}),
+      ...(money.currency !== undefined ? { currency: money.currency } : {}),
+    }, at);
+    const vars: Record<string, unknown> = {
+      count: n.count ?? 1,
+      tier: money.tier ?? '',
+      tierWord: money.tier ? String(Math.round(Number(money.tier) / 1000) || money.tier) : '',
+      level: money.level ?? '',
+      amount: money.amountMicros !== undefined && money.currency ? moneyWords(Math.round(money.amountMicros / 10_000), money.currency) : '',
+    };
+    if (value.ok) {
+      if (value.paid !== undefined) vars['paid'] = moneyWords(value.paid, 'USD');
+      if (value.kept !== undefined) vars['kept'] = moneyWords(value.kept, 'USD');
+      vars['net'] = moneyWords(value.net, 'USD');
+    }
+    const label = value.label ? renderSplitWords(value.label, vars) : product;
+    const heldTemplate = value.held ?? value.label;
+    const holder = product === 'prime' ? PRIME_HOLDER : n.supporterId ? `${service}:${n.supporterId}` : undefined;
+    await StandingApi.recordGift({
+      ...(holder !== undefined ? { holder } : {}),
+      ...(n.supporterDisplay ? { display: n.supporterDisplay } : {}),
+      source: {
+        service,
+        channel: handle,
+        product,
+        ...(n.eventId ? { eventId: n.eventId } : {}),
+        ...(n.count !== undefined ? { count: n.count } : {}),
+        ...(money.tier !== undefined ? { tier: money.tier } : {}),
+        ...(money.level !== undefined ? { level: money.level } : {}),
+      },
+      value: value.ok
+        ? {
+            ok: true,
+            ...(value.paid !== undefined ? { paid: value.paid } : {}),
+            ...(value.kept !== undefined ? { kept: value.kept } : {}),
+            net: value.net,
+            split: { path: `${SPLITS_ROOT}/${service}`, from: value.from },
+          }
+        : value.outcome === 'not-usd'
+          ? { ok: false, outcome: 'not-usd', currency: value.currency, amount: value.amount }
+          : { ok: false, outcome: 'unpriced', currency: money.currency ?? 'USD' },
+      label,
+      heldLabel: heldTemplate ? renderSplitWords(heldTemplate, vars) : label,
+      ...(value.ok ? { words: renderSplitWords(value.words, vars) } : {}),
+      at,
       onAir,
     });
   } catch (err) {
     // @quiet logged loudly; the ledger never gates the alert — the support event still plays
-    console.error(`StreamLogic: the capital ledger could not record a ${service} ${n.kind}:`, err);
+    console.error(`StreamLogic: the standing ledger could not record a ${service} ${n.kind}:`, err);
   }
 }
 
@@ -2430,8 +2519,11 @@ async function gatherCrawl(playerId: string): Promise<{ standing: CrawlCandidate
   // ⭐ The beta capital terms (capital-faucet D17): one standing line while
   // they are posted, and only on a host whose own channel receives.
   // Handles folded as the relay folds them (a YouTube channel id is mixed case).
-  const own = Object.fromEntries(Object.entries(channelsOf(playerId)).map(([k, v]) => [k, typeof v === 'string' ? v.trim().toLowerCase() : v]));
-  const terms = await StandingApi.crawlLineFor(own);
+  let receiving = false;
+  for (const [service, handle] of Object.entries(channelsOf(playerId))) {
+    if (typeof handle === 'string' && handle && (await receives(service, handle.trim().toLowerCase()))) receiving = true;
+  }
+  const terms = receiving ? await StandingApi.fundTickerLine() : null;
   if (terms !== null) standing.push({ key: 'terms', source: 'terms', text: terms });
   // ⭐ G5 (D61): only the votes THIS host's overlay shows — its own polls,
   // and the juries when it holds the court — never every host's.

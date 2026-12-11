@@ -133,9 +133,9 @@ describe('posting is the switch', () => {
 });
 
 describe('the crawl line (D17)', () => {
-  const crawl = (channels: Record<string, string>) => StandingApi.crawlLineFor(channels);
+  const crawl = () => StandingApi.fundTickerLine();
 
   it('is gated to the stream logic', async () => {
-    expect(() => crawl({ twitch: 'bobalu' })).toThrow(/denied/);
+    expect(() => crawl()).toThrow(/denied/);
   });
 });

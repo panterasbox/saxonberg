@@ -44,7 +44,7 @@ import type { ApiNeed } from './security';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { RefusalFacts } from '../lib/errors';
-import type { SupportMoney } from './stream';
+import type { CapitalSource } from '../lib/standing/StandingLine';
 import { InfluenceStanding } from '../lib/standing/InfluenceStanding';
 import type { Stock } from '../lib/standing/InfluenceStanding';
 import type { Band } from '../lib/standing/Band';
@@ -93,21 +93,24 @@ export type HostStanding =
   | { at: 'unresolved' };
 
 /**
- * One money fact from a source (capital-faucet D6): the stream's support
- * intake today. Raw: the source never values it — the split row does.
+ * One gift to Fund, already VALUED by the intake that received it (one
+ * standing, R4): the platform's money — what the split row says was paid,
+ * kept and reached the project, or why it cannot be valued — and its words.
+ * Payment integration (which channel receives, the split, the currency) is
+ * the intake's; standing decides only what the gift earns.
  */
 export interface FundGift {
-  service: string;
-  /** The channel's handle it came in on. */
-  channel: string;
-  /** The support kind (`sub`, `gift`, `bits`, `member`, `superchat`). */
-  kind: string;
-  /** The giver's platform id; '' when anonymous. */
-  supporterId: string;
-  supporterDisplay: string;
-  count?: number;
-  money: SupportMoney;
-  eventId?: string;
+  /** `<service>:<platform id>`, or `twitch:prime`; absent — anonymous. */
+  holder?: string;
+  display?: string;
+  source: CapitalSource;
+  value:
+    | { ok: true; paid?: number; kept?: number; net: number; split: { path: string; from: string } }
+    | { ok: false; outcome: 'not-usd' | 'unpriced'; currency: string; amount?: number };
+  /** The gift named as a minted line names it, as a held line names it, and where its money went. */
+  label: string;
+  heldLabel: string;
+  words?: string;
   /** When it arrived (real ms). */
   at: number;
   /** The broadcast on air on that channel, or null — off air. */
@@ -404,11 +407,11 @@ export class StandingApi {
   }
 
   /**
-   * ⭐ Record one money fact (D6): exactly one gift line — minted at the
-   * posted rate, or with why it earns nothing (off air, no terms, not US
+   * ⭐ Record one valued Fund gift (D6): exactly one gift line — minted at
+   * the posted rate, or with why it earns nothing (off air, no terms, not US
    * dollars, unpriced, anonymous) — and, when it mints, the founder's match
-   * (and, the first time, the plus one). An event on a channel no split row
-   * names as receiving is not a capital fact; a redelivered event is skipped.
+   * (and, the first time, the plus one). A redelivered event is skipped. The
+   * intake has already valued it and decided its channel receives.
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic'))
   public static async recordGift(entry: FundGift): Promise<void> {
@@ -493,14 +496,12 @@ export class StandingApi {
   }
 
   /**
-   * The crawl's standing line for a host whose own channels are `channels`
-   * (service → handle) — only while terms are posted, and only for a host
-   * on a receiving channel: another streamer's ticker never promises
-   * standing for their own channel (D17). Null otherwise.
+   * Fund's ticker line while its terms are posted, else null (D17). Whether
+   * a host's channel receives — so may carry it — is the intake's to say.
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic'))
-  public static async crawlLineFor(channels: Partial<Record<string, string>>): Promise<string | null> {
-    return ledgerLogic().crawlLineFor(channels);
+  public static async fundTickerLine(): Promise<string | null> {
+    return ledgerLogic().fundTickerLine();
   }
 }
 

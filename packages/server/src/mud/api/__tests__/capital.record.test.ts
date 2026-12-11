@@ -19,6 +19,9 @@ import { ExecutionContextApi } from '../execution-context';
 import LedgerStandings from '../../platform/idea/standings/LedgerStandings';
 import StandingLine from '../../lib/standing/StandingLine';
 import { StreamLogic } from '../../platform/idea/api/StreamLogic';
+import { CapitalSplit } from '../../lib/livestream/CapitalSplit';
+import { ProseApi } from '../prose';
+import { Mml } from '../mml';
 import Avatar from '../../platform/agent/PrimaryAvatar';
 import { User } from '../../lib/identity/User';
 import { TwitchProfile } from '../../lib/identity/TwitchProfile';
@@ -38,6 +41,7 @@ let links: Map<string, string>;
 const users: Record<string, string> = { u1: 'wren', founder: 'bob' };
 
 function splitRow(service: string): Record<string, unknown> {
+  // (the shipped row, with the run's receiving channel)
   const url = new URL(`../../../../../content/platform/content/compact/capital/splits/${service}.yaml`, import.meta.url);
   return { ...(parse(readFileSync(url, 'utf-8')) as Record<string, unknown>), channel: 'bobalu' };
 }
@@ -55,19 +59,62 @@ function userRow(id: string): User {
 function asSystem<T>(fn: () => Promise<T> | T): Promise<T> {
   return ExecutionContextApi.runRoot(Stuff, 'test', async () => fn(), { acting: { system: 'test' } }) as Promise<T>;
 }
-function fromStream(entry: Partial<FundGift>): Promise<void> {
-  const full: FundGift = {
-    service: 'twitch',
-    channel: 'bobalu',
-    kind: 'sub',
-    supporterId: '111',
-    supporterDisplay: 'wren_tv',
-    money: { tier: '1000' },
-    at: AT,
-    onAir: ON_AIR,
-    ...entry,
+/** A raw money event, as the readers send it (the intake values it). */
+interface RawSupport {
+  service: string;
+  channel: string;
+  kind: string;
+  supporterId: string;
+  supporterDisplay: string;
+  count?: number;
+  money: { tier?: string; prime?: boolean; sticker?: boolean; amountMicros?: number; currency?: string; level?: string };
+  eventId?: string;
+  at: number;
+  onAir: FundGift['onAir'];
+}
+
+/** Liquid → plain words, as the intake renders a split row's templates. */
+const words = (t: string, vars: Record<string, unknown>) => Mml.stripTags(ProseApi.format(t, vars).toString()).trim();
+const usd = (c: number, cur = 'USD') => new Intl.NumberFormat('en-US', { style: 'currency', currency: cur }).format(c / 100);
+
+/**
+ * The intake's valuation, done here as the fixture builder (the stream
+ * logic's is module-private; the split's arithmetic has its own test, the
+ * drive the whole path): a gift on a channel the split does not name is no
+ * capital fact; else it is valued and worded by its row, then recorded.
+ */
+function fromStream(entry: Partial<RawSupport>): Promise<void> {
+  const raw: RawSupport = {
+    service: 'twitch', channel: 'bobalu', kind: 'sub', supporterId: '111', supporterDisplay: 'wren_tv',
+    money: { tier: '1000' }, at: AT, onAir: ON_AIR, ...entry,
   };
-  return ExecutionContextApi.runRoot(StreamLogic, 'test', () => StandingApi.recordGift(full), { acting: { system: 'test' } }) as Promise<void>;
+  const split = CapitalSplit.parse(splitRow(raw.service));
+  if (split.channel !== raw.channel) return Promise.resolve();
+  const m = raw.money;
+  const product = m.prime ? 'prime' : m.sticker ? 'supersticker' : raw.kind;
+  const value = split.valueOf(product, { ...(raw.count !== undefined ? { count: raw.count } : {}), ...(m.tier ? { tier: m.tier } : {}), ...(m.level ? { level: m.level } : {}), ...(m.amountMicros !== undefined ? { amountMicros: m.amountMicros } : {}), ...(m.currency ? { currency: m.currency } : {}) }, raw.at);
+  const vars: Record<string, unknown> = {
+    count: raw.count ?? 1, tierWord: m.tier ? String(Number(m.tier) / 1000) : '', level: m.level ?? '',
+    amount: m.amountMicros !== undefined && m.currency ? usd(Math.round(m.amountMicros / 10_000), m.currency) : '',
+    ...(value.ok ? { ...(value.paid !== undefined ? { paid: usd(value.paid) } : {}), ...(value.kept !== undefined ? { kept: usd(value.kept) } : {}), net: usd(value.net) } : {}),
+  };
+  const label = value.label ? words(value.label, vars) : product;
+  const gift: FundGift = {
+    ...(product === 'prime' ? { holder: 'twitch:prime' } : raw.supporterId ? { holder: `${raw.service}:${raw.supporterId}` } : {}),
+    ...(raw.supporterDisplay ? { display: raw.supporterDisplay } : {}),
+    source: { service: raw.service, channel: raw.channel, product, ...(raw.eventId ? { eventId: raw.eventId } : {}), ...(raw.count !== undefined ? { count: raw.count } : {}), ...(m.tier ? { tier: m.tier } : {}) },
+    value: value.ok
+      ? { ok: true, ...(value.paid !== undefined ? { paid: value.paid } : {}), ...(value.kept !== undefined ? { kept: value.kept } : {}), net: value.net, split: { path: `/compact/capital/splits/${raw.service}`, from: value.from } }
+      : value.outcome === 'not-usd'
+        ? { ok: false, outcome: 'not-usd', currency: value.currency, amount: value.amount }
+        : { ok: false, outcome: 'unpriced', currency: 'USD' },
+    label,
+    heldLabel: (value.held ?? value.label) ? words((value.held ?? value.label)!, vars) : label,
+    ...(value.ok ? { words: words(value.words, vars) } : {}),
+    at: raw.at,
+    onAir: raw.onAir,
+  };
+  return ExecutionContextApi.runRoot(StreamLogic, 'test', () => StandingApi.recordGift(gift), { acting: { system: 'test' } }) as Promise<void>;
 }
 const units = (subject: string) => StandingApi.standingOf(`/platform/agent/Avatar/${subject}`, 'capital').scalar;
 const gifts = () => saved.filter((l) => l.kind === 'gift');
