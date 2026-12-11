@@ -636,7 +636,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       if (whole?.board) lines.push(whole.board);
       const width = Math.max(...rows.map((r) => r.label.length), 0);
       for (const { label, quote, route } of rows) {
-        const fare = quote.pays.minor === 0 ? "free" : quote.pays.renderSign();
+        const fare = this.fareWord(quote);
         const b = quote.blocked;
         const mark =
           whole !== null || (!pass && quote.by !== "ticket")
@@ -666,7 +666,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
           const p = quote.price;
           const n = (minor: number): string =>
             Money.of(minor, BankingApi.compactCurrency()).renderSign().slice(Currency.of(BankingApi.compactCurrency()).sign.length);
-          return `${label} ${quote.pays.renderSign()}: gate ${n(p.gate)} · network ${n(p.network)} · arrival ${n(p.arrival)} · mana ${n(p.mana)}`;
+          return `${label} ${this.fareWord(quote)}: gate ${n(p.gate)} · network ${n(p.network)} · arrival ${n(p.arrival)} · mana ${n(p.mana)}`;
         });
       if (parts.length > 0) lines.push(`(${parts.join(". ")}.)`);
       lines.push("Ride with `teleport <stop>`.");
@@ -818,6 +818,16 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       ticket.setTrip(here, ref, `${gate} → ${stop}`);
       ContainmentApi.move(ticket, buyer as Stuff & Container);
       return { ok: true, facts: { stop, gate, pays, fare: pays.minor === 0 ? "nothing" : pays.renderSign() } };
+    }
+
+    /**
+     * A stop's fare on the board: what the ride would take from this reader —
+     * or, held on a ticket, what the ticket cost (the meter's price; the
+     * boarding takes the ticket, not money). `free` when nothing is owed.
+     */
+    private fareWord(quote: RideQuote): string {
+      const shown = quote.by === "ticket" ? quote.price.total : quote.pays.minor;
+      return shown === 0 ? "free" : Money.of(shown, BankingApi.compactCurrency()).renderSign();
     }
 
     /** This node as a mana-powered gate, or null when it runs on nothing. */

@@ -260,7 +260,7 @@ export default class TpaTerminal extends TpaTerminalBase {
    */
   override async readScreen(viewer: Stuff): Promise<Mml | null> {
     if (!MixinApi.isSensor(viewer)) return super.readScreen(viewer);
-    return Mml.fromMarkup(await this.renderDepartures(viewer));
+    return Mml.fromMarkup(Mml.escape(await this.renderDepartures(viewer)));
   }
 
   /**

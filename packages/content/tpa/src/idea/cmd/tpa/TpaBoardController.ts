@@ -28,7 +28,8 @@ export default class TpaBoardController extends CommandController<CommandModel> 
     const node = source as Stuff & FastTravel;
     MessageApi.scene(giver)
       .topic("act.deed")
-      .toSelf(Mml.fromMarkup(await node.renderDepartures(giver)))
+      // Plain words, escaped: the board's `<stop>` is text, not a tag.
+      .toSelf(Mml.fromMarkup(Mml.escape(await node.renderDepartures(giver))))
       .send();
     // ⚠ After the render and never before it: nothing about recording what
     // somebody read may become a reason they could not read it.

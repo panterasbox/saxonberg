@@ -12,3 +12,6 @@ data:
   exits:
     southeast:
       destination: /world/testbed/place/plaza
+  # ⭐ A departures-only terminal (first-hour W5).
+  props:
+    - /world/testbed/thing/tpa-terminal/lot-terminal

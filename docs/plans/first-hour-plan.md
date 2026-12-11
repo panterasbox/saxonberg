@@ -841,4 +841,22 @@ funded by the harness; if e2e cannot fund one, those steps become a second wire 
 
 ## Drive record
 
-*(appended at build time)*
+`packages/wire/tests/first-hour.dirty.wire.test.ts`, on the testbed (D15): terminals at the plaza (the departure gate:
+the works free, the hall priced with a surcharge, the yard unknown to a fresh pass), the hall, the works, the yard and the
+annex lot (departures only); the shop's ticket window, served by a wire character hired into the transit house's
+ticket seat. Each place stands its terminal up by `props:` (the Terminus gate's own pattern; `seatIn` alone loads
+nothing). `test-fixtures` depends on `tpa` now.
+
+What the drive found (each fixed, then re-driven):
+- **The board ate `<stop>`.** It went out through `Mml.fromMarkup`, so `teleport <stop>` printed as *teleport* — the
+  shipped board's *`teleport <destination>`* had the same defect. `tpa` and `look <terminal>` escape it now.
+- **A ticket row read `free`** (and its parts line `⊙0`): the board showed what boarding takes, not what the ticket
+  cost. It shows the meter's price now (*⊙5 ✓ ticket*), as the requirements' transcript does.
+- Run 2's step 16 hung on `write EPIPE` from the database under a load average over 100; it did not recur.
+
+**Result: 19/19 green** (2026-12-10). Run 4 on a fresh database: 17/19, the two red were the drive's own (naming a
+stranger by handle; asserting a ticket the buyer had given away); runs 5–6 reused that world for those drive-only
+fixes, step 19's restart included. Each checkpoint was seen red at least once across runs 1–4 for a real reason or a
+drive defect (B2). Steps 10 and 16 stand at the Plaza Gate and the shop window, not Gate A and the Terminus office
+(D15); the walk does those at /finalize. The `hundredth` and `aether-devices` drives' `tpa register` steps (D11) were
+not re-driven here. No soak drive.

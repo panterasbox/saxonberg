@@ -1,0 +1,12 @@
+# The testbed ticket window (first-hour W5), in the shop: sells the Plaza
+# Gate's rides, by whoever is on shift in the transit house's ticket seat
+# (nobody is rostered: a drive hires a character into it). ⚠ TEST-ONLY.
+class: /system/tpa/thing/TicketWindow
+data:
+  shortDescription: ticket window
+  keywords: [window, ticket, ticket-window]
+  register: definite
+  mass: 60
+  longDescription: A small barred window at the end of the counter, a card on it reading TICKETS — PLAZA GATE.
+  gates:
+    - /world/testbed/thing/tpa-terminal/plaza-terminal

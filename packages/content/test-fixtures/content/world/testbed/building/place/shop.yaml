@@ -28,6 +28,8 @@ data:
     - /world/testbed/thing/shelf
     - /world/testbed/thing/hearth
     - /world/testbed/thing/lamp
+    # ⭐ The ticket window (first-hour W5): sells the Plaza Gate's rides.
+    - /world/testbed/thing/ticket-window/window
   cast:
     - /world/testbed/agent/attendant
     - /world/testbed/agent/clerk
