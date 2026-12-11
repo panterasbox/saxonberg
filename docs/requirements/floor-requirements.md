@@ -194,7 +194,12 @@ it makes that version in force.
 | `chamber <house>` | anyone | one house: its roll, quorum, Speaker, its room, its counts and any held counts |
 | `chamber certify <n>` | the house's Speaker | certifies the house's count now, ahead of the window (the leadership moment) |
 | `chamber hold <n> "<reason>"` · `chamber release <n>` | the house's Speaker | holds the count from certifying itself, with a public reason; releases it |
-| `election` … | — | ⚠ open: the election's commands follow from E1–E6 (E7) |
+| `election` | anyone | every Speaker seat: held or vacant; for a vacant one, who stands, the closing count, or the vote |
+| `election <house>` | anyone | one house's election in full: candidates and statements, the closing count, the vote's window, the result with its anonymous ballots and rounds, the attestation |
+| `election stand <house> "<statement>"` · `election withdraw <house>` | a member of the house | stand, or stop standing, while nominations are open |
+| `election close <house>` · `election keep <house>` · `election drop <house>` | a member of the house | support closing nominations · oppose (keep them open) · drop your position — counted as a bill (E1) |
+| `election vote <house> <name> [<name> …]` | a member of the house | a ranked ballot; changeable until the window closes |
+| `election attest <house>` | the Clerk of the Courts | attests the election, after seating (E3) |
 
 Doctrine: one view, one word (`bill`, `chamber`, `election`); every act a subcommand of its noun; no new option imposes
 a choice.
@@ -203,7 +208,7 @@ a choice.
 
 All three are **innate to every citizen** (as `office`, `archive`, `court`). Whether an act is allowed is the law's
 answer in the model, worded by a refusal row: membership (standing in a house), authorship, the seat (Speaker,
-PM).
+PM, the Clerk of the Courts).
 
 ### The transcript
 
@@ -254,12 +259,45 @@ The Capital House's count on bill 12 certified itself: carried (support 64% · o
 > bill veto 12 "not yet"     (the PM, who supported it)
 You took a position on bill 12, so you cannot veto it.
 
-(the election's transcript: after E1–E7)
+> election
+Speakers:
+  Capital House — vacant. Nominations open: Wren, Ash. Closing them: support 18% · not carried.
+  Labor House — vacant. Nominations open: nobody standing.
+  Consumer House — vacant. Nominations open: nobody standing.
+
+> election stand capital "I'll publish every count the day it's certified."
+You stand for Speaker of the Capital House. Your statement is on the record.
+
+> election close capital
+You support closing nominations for Speaker of the Capital House. Your support grows the longer you hold it.
+
+> election vote capital Wren Ash
+Nominations are still open. The vote opens when the house closes them.
+
+(the closing count crosses; three days later it certifies itself)
+> election capital
+Speaker of the Capital House — nominations closed 10 Dec. The vote is open until 17 Dec 20:00.
+  Wren: "I'll publish every count the day it's certified."
+  Ash: "…"
+
+> election vote capital Wren Ash
+Your ballot: 1. Wren, 2. Ash. You can change it until 17 Dec 20:00. It is secret; the count will publish every ballot
+without names.
+
+(at the close)
+> election capital
+Speaker of the Capital House — Wren, seated 17 Dec 20:00. Unattested.
+  Round 1: Wren 48% · Ash 40% · Bea 12% → Bea out. Round 2: Wren 58% · Ash 42% of the weight cast.
+  Ballots (no names): …
+
+> election attest capital      (the Clerk of the Courts)
+You attest the Capital House's election of Wren. On the record.
 ```
 
 Refusals (rows): not a member of the house · not your draft · a second from another member · already on the floor ·
 not the PM · the window has closed · *you took a position on bill N, so you cannot veto it* · no quorum · not the house's
-Speaker · nominations are closed · not standing · the vote is not open.
+Speaker · nominations are still open · nominations are closed · not a candidate · the vote is not open · not the Clerk of
+the Courts · nothing to attest.
 
 ### What others see
 
@@ -273,7 +311,8 @@ Speaker · nominations are closed · not standing · the vote is not open.
 
 **bill**, **the floor**, **a second**, **support / oppose / drop**, **the Capital House / the Labor House / the
 Consumer House**, **chamber**, **the roll**, **quorum**, **carried / not carried / no quorum**, **certify**, **hold**, **signed / enacted by silence / vetoed / overridden / enacted / lapsed**, **the
-room**, **the election**, **nominations**, **ballot**, **seated**, **attest** (the rest with E7).
+room**, **the election**, **nominations open / closed**, **stand / withdraw**, **close / keep / drop**, **ballot**, **round**,
+**runoff**, **seated**, **attest / unattested**.
 The **Producer House** is renamed the **Labor House** (the law's owed rename, decided), key `speaker-labor-house`.
 
 ### Defaults and settings
@@ -302,7 +341,9 @@ the house votes to close them; then it votes to elect; **the Clerk of the Courts
 - When enough houses are certified, the bill goes to the PM; **silence enacts at the window's end**.
 - A vetoed bill stays on the floor; if all three houses then carry it, it is enacted (overridden).
 - Bills lapse: unseconded after a while; on the floor past their lifespan.
-- A Speaker seat falling vacant **opens its nominations** (the owner). Everything after that: ⚠ open (E1–E3).
+- A Speaker seat falling vacant **opens its nominations**; the closing count certifies itself like a bill's and
+  **opens the vote** for 7 days; at its close the ranked count **certifies itself** and the winner is seated. A tie
+  runs off between the tied for 7 days; no ballots at all reopens nominations.
 
 ### The law's notes
 
@@ -349,14 +390,14 @@ have a dedicated design session for it later once all the server machinery is fi
 │ Election      │  ├ Seeking a second ───────────────────┤  │ thread ↓   │
 │ Laws          │  │ 14 Capture labor standing … [second]│  │ (argument  │
 │ Rooms         │  ├ Awaiting the PM / recently ─────────┤  │  board)    │
-│               │  Speakers: (after E1–E7)                  │            │
+│               │  Speakers: Capital — nominations open (2) │            │
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
 - **The rail is the tree**: the floor, the houses, the election, the laws (each law's subject), the rooms you may
   read — each a path.
-- **The stage**: the docket (default), a house (roll, quorum, Speaker, certifications), the elections
-  (after E1–E7), a law or a room (its board and chat).
+- **The stage**: the docket (default), a house (roll, quorum, Speaker, certifications), the elections (each
+  seat: who stands and their statements, the closing count, your ballot, the result and its attestation), a law or a room (its board and chat).
 - **The panel**: the opened card — a bill's text, diff, houses, positions by name, certifications, your position's
   buttons, its argument thread. Every button sends a command, so the terminal and the screen are one interface.
 - **Phone**: the stage alone, the rail as a menu, a card full screen.
@@ -383,7 +424,7 @@ Elsewhere: the front page's Fund chamber row.
 
 ## The drive
 
-On a fresh test world: **P** the PM, **W**, **A**, **B**, **C** — members with capital standing
+On a fresh test world: **P** the PM, **K** the Clerk of the Courts (seated by the PM), **W**, **A**, **B**, **C** — members with capital standing
 staged (the faucet's staging tool), plus labor and consumer standing as they accrue.
 
 ### Blocking drive
@@ -409,7 +450,16 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
 10. **staged.** Lapse: an unseconded bill lapses at its time; `bill` shows it under *recently*.
 11. **instant · player.** `bill amend`: a new version filed beside; positions on the old do not carry.
 12. **instant · player.** The Capital House's room: anyone reads it; it is public.
-13–17. ⚠ the house's election — written after E1–E7.
+13. **instant · player.** W and A stand for the Capital Speaker with statements; `election capital` shows them; a
+    ballot is refused while nominations are open.
+14. **staged.** A, B and C `close`, W `keep`; conviction staged; the closing count carries and certifies itself at its
+    window's end; the vote opens for 7 days; standing is now refused.
+15. **instant · player.** A, B, C vote ranked ballots; one changes theirs.
+16. **staged.** The window closes: the ranked count certifies itself and W is seated; `office` shows W; the office-changed
+    event fires; the anonymous ballots and rounds are published and recompute to the same result; the election shows
+    unattested. Staged twins: a tie runs off between the tied; a runoff nobody votes in reopens nominations.
+17. **instant · player.** K attests; `election capital` shows it attested. W now holds the pen over the house's
+    namespace and certifies the house's next count (step 9).
 18. **restart.** Restart: bills, positions, counts, certifications, the election record and the seat read back.
 
 ### Soak drive
@@ -426,8 +476,10 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
   cannot veto a bill they took a position on.
 - Nothing passes while two houses lack a quorum.
 - The Capital House has a public room under its Speaker's pen.
-- A vacant Speaker seat is filled by its own house — nominations open until the house votes to close them, then the
-  house elects; the ballots are secret; the Clerk of the Courts attests it (the rest after E1–E7).
+- A vacant Speaker seat is filled by its own house, with nobody running it — nominations open until the house's
+  closing count certifies, then a 7-day weighted ranked-choice vote certifies itself; the ballots are secret, published
+  without names and recomputable by anyone; a tie runs off; the Clerk of the Courts attests it, and the seating never
+  waits on that.
 - After a restart, all of it holds.
 
 ## Questions the owner answered (2026-12-10)
@@ -509,7 +561,8 @@ The owner's ruling (*Surface decisions*) is all that is decided. To go through w
 - ~~**E6**~~ — the trigger and the watch numbers: **decided** (the owner, 2026-12-10: *"a, drop both"*) — no trigger
   (nominations open on their own); the four numbers return to go-live § 14.4; the front page's *be part of the first
   Speaker vote* block returns to front-page-slate.
-- **E7** — the commands and their syntax, and the transcript and drive steps 13–17, from E1–E6.
+- ~~**E7**~~ — the commands: **decided** (the owner, 2026-12-10: *"a, close keep drop"*) — the command sheet's
+  `election` rows; the transcript and drive steps 13–17 drafted from E1–E7, for the owner's read.
 
 ## Cross-references
 
