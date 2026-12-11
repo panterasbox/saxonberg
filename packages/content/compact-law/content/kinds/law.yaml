@@ -63,6 +63,8 @@ fields:
   # law's pen: only the enactment process writes it, each house's Speaker
   # certifying its count (owner, 2026-12-06; a legislative Clerk is left to the
   # floor build).
+  # `process: proprietary` + `body:` the holder = house rules (the House Rules
+  # Act): written by the title holder for its own extent, at <extent>/law/.
   # `process: founding` is received law, honest
   # and with the same force as any enacted law (legal-code-slate § received
   # law). `when` is empty until the instrument takes force.
