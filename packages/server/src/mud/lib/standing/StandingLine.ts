@@ -94,7 +94,7 @@ export interface CapitalHands {
 
 /** The fields a line is written with. */
 export interface StandingLineFields {
-  /** The chamber the line is in: `capital` (Fund, the default) or `producer` (Make). */
+  /** The chamber the line is in: `capital` (Fund, the default) or `labor` (Make). */
   stock?: Stock;
   n: number;
   day: string;

@@ -140,12 +140,12 @@ export const AppSettingKeys = {
    * author is credited once per `{author, actor, bucket}` (anti-inflation:
    * one player engaging one author's content can't pad a bucket).
    */
-  producerBucketSeconds: "producer.bucketSeconds",
+  laborBucketSeconds: "labor.bucketSeconds",
   /**
    * Producer — the recency-decay half-life in REAL seconds (real-time, the
    * participation divergence: production standing measures *current* draw).
    */
-  producerDecayHalfLife: "producer.decayHalfLife",
+  laborDecayHalfLife: "labor.decayHalfLife",
   /**
    * Influence — JSON `[{name, min}]` band cutoffs mapping the influence
    * scalar to its qualitative tier (display-only; register D6). Stock-
@@ -2972,8 +2972,8 @@ export const AppSettingTiers: Readonly<
   renownReceptionWindowS: "B",
   participationBucketSeconds: "B",
   participationDecayHalfLife: "B",
-  producerBucketSeconds: "B",
-  producerDecayHalfLife: "B",
+  laborBucketSeconds: "B",
+  laborDecayHalfLife: "B",
   influenceBandThresholds: "B",
   convictionBuildPeriodSeconds: "B",
   traitsDecayHalfLifeDays: "B",

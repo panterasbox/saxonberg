@@ -1,12 +1,12 @@
 /**
- * ProducerLogic.recompute — the batch aggregator. Covers:
- *   - recompute materializes a scalar `producerOf` returns;
+ * LaborLogic.recompute — the batch aggregator. Covers:
+ *   - recompute materializes a scalar `laborOf` returns;
  *   - the REBUILDABLE invariant: drop the aggregate, replay the log →
  *     identical standings;
  *   - real-time decay reduces an old bucket's contribution;
  *   - `weight` scales the contribution (the team-split seam).
  *
- * Mongo is faked with a COLLECTION-AWARE store (producer_events / producer /
+ * Mongo is faked with a COLLECTION-AWARE store (labor_events / producer /
  * app_settings must not bleed). Decay half-life is seeded huge so fresh
  * scores are pure weighted counts; the decay test seeds a short half-life.
  */
@@ -15,7 +15,7 @@ import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StandingApi } from '../../../../api/standing';
 import { AppSettings } from '../../../../lib/config/AppSettings';
-import ProducerStanding from '../../../../lib/standing/ProducerStanding';
+import LaborStanding from '../../../../lib/standing/LaborStanding';
 import { WorldClockApi } from '../../../../api/worldclock';
 import {
   Collections,
@@ -78,17 +78,17 @@ beforeEach(async () => {
     return writes.length;
   });
   WorldClockApi._setNowProviderForTesting(() => 4242);
-  ProducerStanding._resetForTesting();
+  LaborStanding._resetForTesting();
   await seedAppSettings({
-    'producer.bucketSeconds': '600',
-    'producer.decayHalfLife': HUGE_HALF_LIFE,
+    'labor.bucketSeconds': '600',
+    'labor.decayHalfLife': HUGE_HALF_LIFE,
   });
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
   WorldClockApi._resetForTesting();
-  ProducerStanding._resetForTesting();
+  LaborStanding._resetForTesting();
   AppSettings._resetForTesting();
 });
 
@@ -100,40 +100,40 @@ async function appendRecentBuckets(
 ): Promise<void> {
   const base = Date.now();
   for (let i = 0; i < n; i++) {
-    await StandingApi.append('producer', { author, actor, realAt: base + i * 700_000 });
+    await StandingApi.append('labor', { author, actor, realAt: base + i * 700_000 });
   }
 }
 
-describe('ProducerLogic.recompute', () => {
-  it('materializes a scalar producerOf returns', async () => {
+describe('LaborLogic.recompute', () => {
+  it('materializes a scalar laborOf returns', async () => {
     await appendRecentBuckets(A, '/platform/agent/Avatar/p', 3);
-    expect(StandingApi.producerOf(A)).toBe(0); // not yet recomputed
-    await StandingApi.recompute('producer', { full: true });
-    expect(StandingApi.producerOf(A)).toBeCloseTo(3, 5);
+    expect(StandingApi.laborOf(A)).toBe(0); // not yet recomputed
+    await StandingApi.recompute('labor', { full: true });
+    expect(StandingApi.laborOf(A)).toBeCloseTo(3, 5);
   });
 
   it('is rebuildable: drop the aggregate + replay → identical standing', async () => {
     await appendRecentBuckets(A, '/platform/agent/Avatar/p', 4);
-    await StandingApi.recompute('producer', { full: true });
-    const before = StandingApi.producerOf(A);
+    await StandingApi.recompute('labor', { full: true });
+    const before = StandingApi.laborOf(A);
 
-    col(Collections.Producer).clear();
-    ProducerStanding._resetForTesting();
-    expect(StandingApi.producerOf(A)).toBe(0);
+    col(Collections.Labor).clear();
+    LaborStanding._resetForTesting();
+    expect(StandingApi.laborOf(A)).toBe(0);
 
-    await StandingApi.recompute('producer', { full: true }); // replay the log
-    expect(StandingApi.producerOf(A)).toBeCloseTo(before, 9);
+    await StandingApi.recompute('labor', { full: true }); // replay the log
+    expect(StandingApi.laborOf(A)).toBeCloseTo(before, 9);
   });
 
   it('scales a contribution by weight (the team-split seam)', async () => {
-    await StandingApi.append('producer', {
+    await StandingApi.append('labor', {
       author: A,
       actor: '/platform/agent/Avatar/p',
       weight: 3,
       realAt: Date.now(),
     });
-    await StandingApi.recompute('producer', { full: true });
-    expect(StandingApi.producerOf(A)).toBeCloseTo(3, 5);
+    await StandingApi.recompute('labor', { full: true });
+    expect(StandingApi.laborOf(A)).toBeCloseTo(3, 5);
   });
 
   it('decays an old bucket toward zero (real-time half-life)', async () => {
@@ -141,13 +141,13 @@ describe('ProducerLogic.recompute', () => {
     col('app_settings').clear();
     AppSettings._resetForTesting();
     await seedAppSettings({
-      'producer.bucketSeconds': '600',
-      'producer.decayHalfLife': String(sevenDaysS),
+      'labor.bucketSeconds': '600',
+      'labor.decayHalfLife': String(sevenDaysS),
     });
     const old = Date.now() - 14 * 86_400_000; // 14 days ago, half-life 7 days
-    await StandingApi.append('producer', { author: A, actor: '/platform/agent/Avatar/p', realAt: old });
-    await StandingApi.recompute('producer', { full: true });
-    const v = StandingApi.producerOf(A);
+    await StandingApi.append('labor', { author: A, actor: '/platform/agent/Avatar/p', realAt: old });
+    await StandingApi.recompute('labor', { full: true });
+    const v = StandingApi.laborOf(A);
     expect(v).toBeGreaterThan(0);
     expect(v).toBeLessThan(0.5);
   });

@@ -185,7 +185,7 @@ describe('ConvictionLogic.tally', () => {
 
     const at = t0 + BUILD_MS;
     expect((await ConvictionApi.tally('consumer', TARGET, at)).value).toBeCloseTo(10, 5);
-    const producer = await ConvictionApi.tally('producer', TARGET, at);
+    const producer = await ConvictionApi.tally('labor', TARGET, at);
     expect(producer.value).toBe(0);
     expect(producer.count).toBe(0);
   });
@@ -271,6 +271,6 @@ describe('ConvictionLogic abstain + quorum', () => {
     const t0 = 5_000_000;
     await ConvictionApi.abstain(HOLDER, 'consumer', TARGET, t0);
     expect(await ConvictionApi.quorumWeight('consumer', TARGET)).toBeCloseTo(10, 5);
-    expect(await ConvictionApi.quorumWeight('producer', TARGET)).toBe(0);
+    expect(await ConvictionApi.quorumWeight('labor', TARGET)).toBe(0);
   });
 });

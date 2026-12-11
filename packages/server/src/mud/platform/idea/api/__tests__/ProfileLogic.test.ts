@@ -127,7 +127,7 @@ function stubSubstrate(recognized: boolean): void {
   // `Avatar.standing-split.test.ts`.
   vi.spyOn(StandingApi, 'standingForHost').mockReturnValue({
     at: 'here',
-    standing: new InfluenceStanding('acct', 'producer', 0, Band.of('dormant')),
+    standing: new InfluenceStanding('acct', 'labor', 0, Band.of('dormant')),
   });
 }
 

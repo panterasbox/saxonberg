@@ -28,7 +28,7 @@ describe('testharness standing-history', () => {
     type Call = [string, { subject: string; realAt?: number; author: string; actor: string }];
     const calls = append.mock.calls as unknown as Call[];
     const part = { mock: { calls: calls.filter((c) => c[0] === 'consumer').map((c) => [c[1]] as const) } };
-    const prod = { mock: { calls: calls.filter((c) => c[0] === 'producer').map((c) => [c[1]] as const) } };
+    const prod = { mock: { calls: calls.filter((c) => c[0] === 'labor').map((c) => [c[1]] as const) } };
     expect(r).toEqual({ subjects: 5, rows: 35 });
     expect(part.mock.calls).toHaveLength(15);
     expect(ren).toHaveBeenCalledTimes(15);

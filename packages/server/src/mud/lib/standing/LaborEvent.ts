@@ -1,7 +1,7 @@
 /**
- * ProducerEvent — one row of the append-only producer signal log, one
+ * LaborEvent — one row of the append-only producer signal log, one
  * document per *attributed-engagement bucket* in the dedicated
- * `producer_events` collection.
+ * `labor_events` collection.
  *
  * A plain `Document` (not Stuff): the row IS the signal. This is the MAKE
  * faucet's substrate — the third influence stock, sibling of consumer's
@@ -13,7 +13,7 @@
  *
  * **Dumb store, smart consumer** (the renown / participation precedent).
  * The row stores the RAW attributed-bucket fact — no score, no decay. The
- * value-function is applied at recompute (`ProducerLogic`), so re-legislating
+ * value-function is applied at recompute (`LaborLogic`), so re-legislating
  * decay re-scores history without rewriting a row.
  *
  * **Routing key is the author** (`author`, a durable `templatePath` resolved
@@ -41,9 +41,9 @@ export type ProducerEventKind = 'engagement';
  * `StandingApi.append` call shape. `author` + `actor` are required; `weight`
  * defaults to 1, `kind` to `engagement`, `at` to the game-time witness,
  * `realAt` to the wall clock (the bucket is derived from `realAt` by the
- * `ProducerLogic` append seam).
+ * `LaborLogic` append seam).
  */
-export interface ProducerEventFields {
+export interface LaborEventFields {
   /** Durable id of the credited author (the routing key — a `templatePath`). */
   author: string;
   /** Durable id of the engaging player (`templatePath`; for A≠P + dedup). */
@@ -59,8 +59,8 @@ export interface ProducerEventFields {
   realAt?: number;
 }
 
-export default class ProducerEvent extends Document {
-  static collectionName = Collections.ProducerEvents;
+export default class LaborEvent extends Document {
+  static collectionName = Collections.LaborEvents;
   static fieldMeta: FieldMeta = {
     author: { persistent: true },
     actor: { persistent: true },

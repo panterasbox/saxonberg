@@ -1,11 +1,11 @@
 /**
- * ProducerStanding — one row of the materialized per-author producer
+ * LaborStanding — one row of the materialized per-author producer
  * aggregate, in the `producer` collection.
  *
  * A **derived cache**, never authoritative: the batch recompute
- * (`ProducerLogic.recompute`) rebuilds every row from the raw
- * `producer_events` log, so dropping this collection and replaying the log
- * reproduces identical standings. Reads (`StandingApi.producerOf`) hit the
+ * (`LaborLogic.recompute`) rebuilds every row from the raw
+ * `labor_events` log, so dropping this collection and replaying the log
+ * reproduces identical standings. Reads (`StandingApi.laborOf`) hit the
  * in-memory `_cache` warmed at boot (mirroring `ParticipationStanding` /
  * `RenownStanding`), so the read surface never awaits.
  *
@@ -29,8 +29,8 @@ import type { StandingPoint } from './InfluenceStanding';
 /** The stored `scope` sentinel — producer is Compact-wide only. */
 export const PRODUCER_WIDE = '*';
 
-export default class ProducerStanding extends Document {
-  static collectionName = Collections.Producer;
+export default class LaborStanding extends Document {
+  static collectionName = Collections.Labor;
   static fieldMeta: FieldMeta = {
     subject: { persistent: true },
     scope: { persistent: true },
@@ -68,23 +68,23 @@ export default class ProducerStanding extends Document {
   /**
    * Load all standings into the read index. Called at boot + post-recompute.
    *
-   * @internal the callable door is `StandingApi.producerOf`; the warm is
-   * `ProducerStandings.onCreate`'s. Not author surface.
+   * @internal the callable door is `StandingApi.laborOf`; the warm is
+   * `LaborStandings.onCreate`'s. Not author surface.
    */
   static async warm(): Promise<void> {
-    const rows = await ProducerStanding.find({});
-    ProducerStanding.#index.replaceWith(
-      rows.map((r) => [ProducerStanding.key(r.subject, r.scope), r.point()] as const),
+    const rows = await LaborStanding.find({});
+    LaborStanding.#index.replaceWith(
+      rows.map((r) => [LaborStanding.key(r.subject, r.scope), r.point()] as const),
     );
   }
 
   /**
    * The warmed read index (empty until first warm → neutral 0 reads).
    *
-   * @internal the callable door is `StandingApi.producerOf`.
+   * @internal the callable door is `StandingApi.laborOf`.
    */
   static cached(): ReadonlyMap<string, StandingPoint> {
-    return ProducerStanding.#index.entries();
+    return LaborStanding.#index.entries();
   }
 
   /**
@@ -96,9 +96,9 @@ export default class ProducerStanding extends Document {
    * the write is honest here, named, and test-gated.
    */
   static _putForTesting(key: string, value: number): void {
-    SecurityApi.assertTestOnly('ProducerStanding._putForTesting');
+    SecurityApi.assertTestOnly('LaborStanding._putForTesting');
     // No instant: read flat, never decayed (db-performance D5).
-    ProducerStanding.#index.put(key, { value });
+    LaborStanding.#index.put(key, { value });
   }
 
   /**
@@ -116,15 +116,15 @@ export default class ProducerStanding extends Document {
    * Put this row into the read index — what a scoring pass does with each
    * row it wrote, instead of re-reading the whole collection.
    *
-   * @internal the scoring pass's; the callable door is `StandingApi.producerOf`.
+   * @internal the scoring pass's; the callable door is `StandingApi.laborOf`.
    */
   public remember(): void {
-    ProducerStanding.#index.put(ProducerStanding.key(this.subject, this.scope), this.point());
+    LaborStanding.#index.put(LaborStanding.key(this.subject, this.scope), this.point());
   }
 
   /** Test seam — drop the index so each test warms a fresh instance. */
   static _resetForTesting(): void {
-    SecurityApi.assertTestOnly('ProducerStanding._resetForTesting');
-    ProducerStanding.#index.clear();
+    SecurityApi.assertTestOnly('LaborStanding._resetForTesting');
+    LaborStanding.#index.clear();
   }
 }

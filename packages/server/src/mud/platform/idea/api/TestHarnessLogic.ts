@@ -543,7 +543,7 @@ export class TestHarnessLogic extends ApiLogic {
         });
         rows++;
       }
-      await StandingApi.append('producer', {
+      await StandingApi.append('labor', {
         author: subject,
         actor: `${PAST_PLAYER_PREFIX}${(i + 1) % count}`,
         realAt: now - 3 * DAY_MS - i * 1000,

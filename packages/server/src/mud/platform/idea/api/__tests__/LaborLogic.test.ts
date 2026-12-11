@@ -1,5 +1,5 @@
 /**
- * ProducerLogic (faucet) — the append path. Covers the `{author, actor,
+ * LaborLogic (faucet) — the append path. Covers the `{author, actor,
  * bucket}` dedup that is the anti-inflation heart of the producer stock:
  * one player engaging one author's content credits the author ONCE per
  * bucket, while a different actor (or a different bucket) credits a separate
@@ -50,7 +50,7 @@ beforeEach(async () => {
   );
   spySaveMany(pm);
   WorldClockApi._setNowProviderForTesting(() => 4242);
-  await seedAppSettings({ 'producer.bucketSeconds': '600' });
+  await seedAppSettings({ 'labor.bucketSeconds': '600' });
 });
 
 afterEach(() => {
@@ -66,30 +66,30 @@ const P2 = '/platform/agent/Avatar/player2';
 
 describe('StandingApi.append ({author, actor, bucket} dedup)', () => {
   it('credits one row per (author, actor) however many actions fall in a bucket', async () => {
-    await StandingApi.append('producer', { author: A, actor: P1, realAt: 1_000_000 });
-    await StandingApi.append('producer', { author: A, actor: P1, realAt: 1_100_000 }); // same bucket
-    await StandingApi.append('producer', { author: A, actor: P1, realAt: 1_500_000 }); // same bucket
-    const rows = await asSystem(() => StandingApi.eventsFor('producer', A));
+    await StandingApi.append('labor', { author: A, actor: P1, realAt: 1_000_000 });
+    await StandingApi.append('labor', { author: A, actor: P1, realAt: 1_100_000 }); // same bucket
+    await StandingApi.append('labor', { author: A, actor: P1, realAt: 1_500_000 }); // same bucket
+    const rows = await asSystem(() => StandingApi.eventsFor('labor', A));
     // 1_000_000 & 1_100_000 → bucket 1; 1_500_000 → bucket 2.
     expect(rows.length).toBe(2);
   });
 
   it('credits a separate row for a different actor in the same bucket', async () => {
-    await StandingApi.append('producer', { author: A, actor: P1, realAt: 1_000_000 });
-    await StandingApi.append('producer', { author: A, actor: P2, realAt: 1_000_000 }); // same bucket, diff actor
-    const rows = await asSystem(() => StandingApi.eventsFor('producer', A));
+    await StandingApi.append('labor', { author: A, actor: P1, realAt: 1_000_000 });
+    await StandingApi.append('labor', { author: A, actor: P2, realAt: 1_000_000 }); // same bucket, diff actor
+    const rows = await asSystem(() => StandingApi.eventsFor('labor', A));
     expect(rows.length).toBe(2);
     expect(new Set(rows.map((r) => r.actor)).size).toBe(2);
   });
 
   it('defaults weight to 1 and records the engaged zone path', async () => {
-    await StandingApi.append('producer', {
+    await StandingApi.append('labor', {
       author: A,
       actor: P1,
       zonePath: '/world/lounge',
       realAt: 600_000,
     });
-    const [row] = await asSystem(() => StandingApi.eventsFor('producer', A));
+    const [row] = await asSystem(() => StandingApi.eventsFor('labor', A));
     expect(row).toBeDefined();
     expect(row!.weight).toBe(1);
     expect(row!.zonePath).toBe('/world/lounge');
@@ -99,7 +99,7 @@ describe('StandingApi.append ({author, actor, bucket} dedup)', () => {
   it('is a no-op when the store is disconnected', async () => {
     const pm = PersistenceManager.get();
     vi.spyOn(pm, 'isConnected').mockReturnValue(false);
-    await StandingApi.append('producer', { author: A, actor: P1, realAt: 600_000 });
-    expect((await asSystem(() => StandingApi.eventsFor('producer', A))).length).toBe(0);
+    await StandingApi.append('labor', { author: A, actor: P1, realAt: 600_000 });
+    expect((await asSystem(() => StandingApi.eventsFor('labor', A))).length).toBe(0);
   });
 });

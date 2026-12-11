@@ -1,5 +1,5 @@
 /**
- * ProducerLogic engagement tap — the shared-signal end-to-end (commit 6).
+ * LaborLogic engagement tap — the shared-signal end-to-end (commit 6).
  * Both the consumer and producer taps ride ONE `CommandDispatchedEvent`.
  * Covers:
  *   - a fired dispatch credits the covering zone's author (producer) AND the
@@ -24,7 +24,7 @@ import { EventApi } from '../../../../api/event';
 import EventRegistry from '../../registry/EventRegistry';
 import { StuffApi } from '../../../../api/stuff';
 import ParticipationStandings from '../../standings/ParticipationStandings';
-import ProducerStandings from '../../standings/ProducerStandings';
+import LaborStandings from '../../standings/LaborStandings';
 import { makeStuffAtPath, asSystem } from '../../../../lib/security/__tests__/test-setup';
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { Idea } from '../../../../lib/stuff/Idea';
@@ -133,7 +133,7 @@ beforeEach(async () => {
   } as unknown as ScheduleHandle);
   const s = new AppSettings();
   s.setValue('participation.bucketSeconds', '600');
-  s.setValue('producer.bucketSeconds', '600');
+  s.setValue('labor.bucketSeconds', '600');
   await s.save();
   await AppSettings.warm();
   await makeRegistry();
@@ -172,17 +172,17 @@ async function bootConsumer(): Promise<void> {
 /** The producer twin — arms the engagement tap + schedule. */
 async function bootProducer(): Promise<void> {
   const s =
-    StuffApi.findByTemplatePath<ProducerStandings>(
-      '/platform/idea/standings/ProducerStandings',
+    StuffApi.findByTemplatePath<LaborStandings>(
+      '/platform/idea/standings/LaborStandings',
     ) ??
     makeStuffAtPath(
-      () => new ProducerStandings(),
-      '/platform/idea/standings/ProducerStandings',
+      () => new LaborStandings(),
+      '/platform/idea/standings/LaborStandings',
     );
   await s.warm();
 }
 
-describe('ProducerLogic engagement tap (shared signal)', () => {
+describe('LaborLogic engagement tap (shared signal)', () => {
   it('credits the zone author (producer) AND the giver (consumer) from one dispatch', async () => {
     await bootConsumer();
     await bootProducer();
@@ -190,7 +190,7 @@ describe('ProducerLogic engagement tap (shared signal)', () => {
     await flush();
 
     // Producer: the author earned an attributed-engagement bucket.
-    const prod = await asSystem(() => StandingApi.eventsFor('producer', AUTHOR));
+    const prod = await asSystem(() => StandingApi.eventsFor('labor', AUTHOR));
     expect(prod).toHaveLength(1);
     expect(prod[0]!.actor).toBe(PLAYER);
     expect(prod[0]!.zonePath).toBe(LOC);
@@ -206,7 +206,7 @@ describe('ProducerLogic engagement tap (shared signal)', () => {
     fireDispatch({ actorIdentityPath: AUTHOR, subjectId: bodies.get(AUTHOR) });
     await flush();
 
-    expect(await asSystem(() => StandingApi.eventsFor('producer', AUTHOR))).toHaveLength(0);
+    expect(await asSystem(() => StandingApi.eventsFor('labor', AUTHOR))).toHaveLength(0);
     // …but the author still earns consumer participation for showing up.
     expect(await asSystem(() => StandingApi.eventsFor('consumer', AUTHOR))).toHaveLength(1);
   });
@@ -217,7 +217,7 @@ describe('ProducerLogic engagement tap (shared signal)', () => {
     fireDispatch();
     fireDispatch({ subjectId: bodies.get(OTHER), actorIdentityPath: OTHER, commandId: 'cmd-2' });
     await flush();
-    const prod = await asSystem(() => StandingApi.eventsFor('producer', AUTHOR));
+    const prod = await asSystem(() => StandingApi.eventsFor('labor', AUTHOR));
     expect(prod.map((e) => e.actor).sort()).toEqual([OTHER, PLAYER]);
   });
 
@@ -230,7 +230,7 @@ describe('ProducerLogic engagement tap (shared signal)', () => {
     fireDispatch({ locationTemplatePath: '/home/maker/studio/room' });
     await flush();
 
-    expect(await asSystem(() => StandingApi.eventsFor('producer', AUTHOR))).toHaveLength(0);
+    expect(await asSystem(() => StandingApi.eventsFor('labor', AUTHOR))).toHaveLength(0);
     expect(await asSystem(() => StandingApi.eventsFor('consumer', PLAYER))).toHaveLength(1); // consumer unaffected
   });
 
@@ -239,7 +239,7 @@ describe('ProducerLogic engagement tap (shared signal)', () => {
     await bootProducer();
     fireDispatch({ locationTemplatePath: undefined });
     await flush();
-    expect(await asSystem(() => StandingApi.eventsFor('producer', AUTHOR))).toHaveLength(0);
+    expect(await asSystem(() => StandingApi.eventsFor('labor', AUTHOR))).toHaveLength(0);
   });
 
   it('consumer participation row is byte-identical with/without the optional fields', async () => {

@@ -152,6 +152,8 @@ export const RESET_DISPOSITIONS: Readonly<
   },
   [Collections.HolderSnapshots]: { verb: 'wipe' },
   [Collections.KickProfiles]: { verb: 'wipe' },
+  [Collections.Labor]: { verb: 'wipe' },
+  [Collections.LaborEvents]: { verb: 'wipe' },
   [Collections.LocationGraph]: {
     verb: 'keep',
     because:
@@ -190,8 +192,6 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.Parties]: { verb: 'wipe' },
   [Collections.PlayerFrames]: { verb: 'wipe' },
   [Collections.Positions]: { verb: 'wipe' },
-  [Collections.Producer]: { verb: 'wipe' },
-  [Collections.ProducerEvents]: { verb: 'wipe' },
   [Collections.Renown]: { verb: 'wipe' },
   [Collections.RenownEvents]: { verb: 'wipe' },
   [Collections.StandingLedger]: {

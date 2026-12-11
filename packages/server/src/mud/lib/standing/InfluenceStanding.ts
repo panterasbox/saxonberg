@@ -23,16 +23,16 @@ import { Band } from './Band';
  * The three influence stocks: `consumer` (play), `producer` (make) and
  * `capital` (fund — the capital ledger of real-dollar support).
  */
-export type Stock = 'consumer' | 'capital' | 'producer';
+export type Stock = 'consumer' | 'capital' | 'labor';
 
 /** A chamber as a person names it — Play, Make, Fund (`standing`'s argument). */
 export type Chamber = 'play' | 'make' | 'fund';
 
 /** Each chamber's stock: the one vocabulary for the words and the engine. */
-export const STOCK_OF_CHAMBER: Readonly<Record<Chamber, Stock>> = { play: 'consumer', make: 'producer', fund: 'capital' };
+export const STOCK_OF_CHAMBER: Readonly<Record<Chamber, Stock>> = { play: 'consumer', make: 'labor', fund: 'capital' };
 
 /** Each stock's chamber, the other way. */
-export const CHAMBER_OF_STOCK: Readonly<Record<Stock, Chamber>> = { consumer: 'play', producer: 'make', capital: 'fund' };
+export const CHAMBER_OF_STOCK: Readonly<Record<Stock, Chamber>> = { consumer: 'play', labor: 'make', capital: 'fund' };
 
 /**
  * ⭐ One entry of a stock's warmed read index (db-performance D5): the

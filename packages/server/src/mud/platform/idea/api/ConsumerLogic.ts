@@ -28,9 +28,9 @@ import { StuffApi } from '../../../api/stuff';
 import { CommandDispatchedEvent } from '../../../lib/events/CommandDispatchedEvent';
 import type { CommandDispatchedPayload } from '../../../lib/events/CommandDispatchedEvent';
 // Referenced only inside installDispatchTap (the restrictSubscribe allowlist),
-// so the ConsumerLogic ↔ ProducerLogic import cycle is runtime-only / safe.
+// so the ConsumerLogic ↔ LaborLogic import cycle is runtime-only / safe.
 // eslint-disable-next-line no-restricted-imports -- sibling logic singletons in one subsystem; class identities feed EventApi.restrictSubscribe's subscriber allowlist (cycle-safe, see comment)
-import { ProducerLogic } from './ProducerLogic';
+import { LaborLogic } from './LaborLogic';
 import { SubscriptionApi } from '../../../api/subscription';
 import { Decay } from '../../../lib/Decay';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
@@ -385,7 +385,7 @@ export class ConsumerLogic extends ApiLogic {
     EventApi.restrictSubscribe(
       CommandDispatchedEvent.KIND,
       ConsumerLogic,
-      ProducerLogic
+      LaborLogic
     );
     // ⭐ A settling ship counts the acts of the people aboard her:
     // she listens only while she settles and counts only givers
@@ -395,7 +395,7 @@ export class ConsumerLogic extends ApiLogic {
     // taps re-assert the same full set, so whichever lands last keeps it.
     void import('../Ship')
       .then(({ default: Ship }) =>
-        EventApi.restrictSubscribe(CommandDispatchedEvent.KIND, ConsumerLogic, ProducerLogic, Ship),
+        EventApi.restrictSubscribe(CommandDispatchedEvent.KIND, ConsumerLogic, LaborLogic, Ship),
       )
       .catch((err) => console.warn('the settling-ship subscriber was not allowed:', err));
     this.dispatchSub = EventApi.on<CommandDispatchedPayload>(

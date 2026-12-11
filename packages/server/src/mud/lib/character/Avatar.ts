@@ -675,7 +675,7 @@ export default abstract class Avatar extends AvatarBase {
         // the same "never measured vs measured at zero" distinction
         // `renown` draws below. Substituting the per-character figure
         // here is exactly the silent downgrade this roll-up replaced.
-        const standing = StandingApi.standingForHost(stuff, 'producer');
+        const standing = StandingApi.standingForHost(stuff, 'labor');
         if (standing.at === 'unresolved') return undefined;
         // ⭐ On any body but the account's Compact character the figure
         // is SHOWN elsewhere — say where, carry no number (D13).

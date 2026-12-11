@@ -1,6 +1,6 @@
-collection: producer_events
-owner: ProducerEvent
-ownerModule: /lib/standing/ProducerEvent
+collection: labor_events
+owner: LaborEvent
+ownerModule: /lib/standing/LaborEvent
 subsystem: influence.md
 summary: >-
   The append-only attributed-engagement log: whose work someone else spent

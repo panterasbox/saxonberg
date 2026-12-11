@@ -217,14 +217,14 @@ describe("the standing logs (D6)", () => {
     const now = Date.now();
     await RenownApi.append({ subject: ANN, source: BOB, kind: "reception" });
     await StandingApi.append('consumer', { subject: ANN, kind: "command", realAt: now, at: 1 });
-    await StandingApi.append('producer', { author: ANN, actor: BOB, realAt: now });
+    await StandingApi.append('labor', { author: ANN, actor: BOB, realAt: now });
   });
 
   it("renown, participation and producer events: the subject and the system read; anyone else is refused", async () => {
     const reads: Array<() => Promise<readonly unknown[]>> = [
       () => RenownApi.eventsFor(ANN),
       () => StandingApi.eventsFor('consumer', ANN),
-      () => StandingApi.eventsFor('producer', ANN),
+      () => StandingApi.eventsFor('labor', ANN),
     ];
     for (const read of reads) {
       expect((await as(ann, read)).length).toBe(1);

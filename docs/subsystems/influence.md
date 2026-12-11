@@ -10,9 +10,12 @@ quantity faucet + the `engagement × renown` projection) and
 [renown.md](./renown.md) (the quality measure). The labor faucet's
 authorship input lives in [provenance.md](./provenance.md).
 
-The make stock is called **labor** in prose (2026-10-31); code identifiers
-(`'producer'`, `ProducerApi`, `ProducerLogic`, `producer_events`) keep the
-old name until a code sweep renames them.
+The make stock is called **labor** in prose (2026-10-31) and in code since the
+capital faucet's review (2026-12-11): the stock `'labor'`, `LaborLogic`,
+`LaborEvent`/`LaborStanding`, `labor_events`, the `labor.*` settings. ⭐ One
+standing (the same review): `StandingApi` is **`StandingApi`**, and
+`StandingApi`, `StandingApi` and `CapitalApi` are folded into it — see
+[standing-ledger.md](./standing-ledger.md).
 
 This build ships the labor faucet (measured standing only — it feeds no
 vote yet) and the conviction substrate (Api + tests, no verb). The ballot,
@@ -22,8 +25,8 @@ the chambers, and the capital faucet are deferred.
 
 The standing value objects share one directory, `lib/standing/`:
 `Band`, `InfluenceStanding`, `ParticipationEvent`/`ParticipationStanding`
-(consumer), `RenownEvent`/`RenownStanding` (renown), `ProducerEvent`/
-`ProducerStanding` (labor), `Position`/`ConvictionTally` (conviction),
+(consumer), `RenownEvent`/`RenownStanding` (renown), `LaborEvent`/
+`LaborStanding` (labor), `Position`/`ConvictionTally` (conviction),
 plus `AuthoringEvent` and `CreditRouting` (provenance). They are **one
 system** — how contribution and conduct become standing. Named `standing`
 (not `influence`) because the value objects already *are* `*Standing`, and
@@ -46,13 +49,13 @@ chamber-weighting; only the `stock` tag and the faucet that produced
 `scalar` differ:
 
 - **`InfluenceStanding`** `{subject, stock, scalar, band}` — `stock` is
-  `'consumer' | 'capital' | 'producer'`. `scalar` is the host-internal
+  `'consumer' | 'capital' | 'labor'`. `scalar` is the host-internal
   magnitude (reserved for the ballot); `band` is the player-facing tier.
 - **`Band`** — a stock-agnostic qualitative tier (register D6: standing is
   shown as a band, never a grindable number). Cutoffs from AppSettings.
-- **`InfluenceApi`** (`api/influence.ts`) — the thin cross-stock dispatcher,
+- **`StandingApi`** (`api/influence.ts`) — the thin cross-stock dispatcher,
   no faucet, no logic singleton. `standingOf(subject, stock)` delegates
-  `'consumer'` → `ConsumerApi`, `'producer'` → `ProducerApi`; `'capital'`
+  `'consumer'` → `StandingApi`, `'labor'` → `StandingApi`; `'capital'`
   stays a reserved value returning a defined zero standing (the Twitch
   intake build), never a throw. `bandOf` reads the delegated band.
 
@@ -80,7 +83,7 @@ nothing about *how* an account's figure derives from its characters'.
 
 ### ⭐ `standingForHost` — the seam, and the account roll-up
 
-`InfluenceApi.standingForHost(host, stock)` is the read every
+`StandingApi.standingForHost(host, stock)` is the read every
 player-facing surface goes through: the `standing` verb, the `profile`
 digest, and the `makeStanding` live field. That is the whole point —
 three surfaces reading one figure through one function **cannot
@@ -97,7 +100,7 @@ one formula:
 #### The formula: **sum**
 
 The members' labor scalars are summed and the sum is banded with the
-**configured** labor cutoffs (`ProducerLogic.standingForAccount`,
+**configured** labor cutoffs (`LaborLogic.standingForAccount`,
 which is where the thresholds already live).
 
 ⭐ **Sum, not best or mean, and the argument is the level claim itself.**
@@ -170,12 +173,12 @@ was never the objection, which is why the retry could keep it:
 2. **Wrong cutoffs** — `Band.fromScalar(total)` with no argument
    silently uses `DEFAULT_BAND_THRESHOLDS` while every real labor
    band uses the configured ones. *Answered by placement:* the
-   arithmetic lives in `ProducerLogic` beside `bandThresholds()`.
+   arithmetic lives in `LaborLogic` beside `bandThresholds()`.
 3. **Silent downgrade** — it read `getUser()`, unset, and quietly fell
    back with nothing saying so. *Answered by the return type:*
    `undefined` is not a fallback, and every caller must handle it.
 
-⚠ `producer_events` is **not** re-keyed by any of this. Re-keying has a
+⚠ `labor_events` is **not** re-keyed by any of this. Re-keying has a
 wrong answer available — silently dropping the history of anyone with
 more than one character — so the aggregation happens on **read**, which
 derive-on-read makes possible.
@@ -183,7 +186,7 @@ derive-on-read makes possible.
 #### The account seam
 
 `standingForHost` cannot ask `Avatar` for its account directly: `Avatar`
-imports `InfluenceApi` (its `subscribableFields` read standing), so an
+imports `StandingApi` (its `subscribableFields` read standing), so an
 import back — or to `PlayerApi`, which reaches `Avatar` through
 `PlayerLogic` — closes a module cycle. The capability is therefore an
 interface, `AccountScoped` in `lib/standing/AccountScoped.ts`, which
@@ -202,11 +205,11 @@ An author earns labor standing from **engagement their released content
 draws** — others spending time with what they built.
 
 ```
-CommandDispatchedEvent ─► CreditRouting.resolve ─► producer_events ─► producer ─► InfluenceStanding
-   (shared, receive-gated)   (author + released gate)  (append log)    (rebuildable)  ('producer')
+CommandDispatchedEvent ─► CreditRouting.resolve ─► labor_events ─► producer ─► InfluenceStanding
+   (shared, receive-gated)   (author + released gate)  (append log)    (rebuildable)  ('labor')
 ```
 
-- **`ProducerEvent`** (`producer_events`) — the append-only log, one row per
+- **`LaborEvent`** (`labor_events`) — the append-only log, one row per
   attributed-engagement bucket. Fields: `author` (the credited author's
   durable `templatePath` — the **routing key**), `actor` (the engaging
   PERSON's identity path — ⚠ the lineage until db-performance W1, which
@@ -215,19 +218,19 @@ CommandDispatchedEvent ─► CreditRouting.resolve ─► producer_events ─�
   (`floor(realAt/bucketMs)`), `kind: 'engagement'`, `at`/`realAt`. Append is
   find-or-skip on **`{author, actor, bucket}`** — one player engaging one
   author's content credits that author **once per bucket** (anti-inflation).
-- **`ProducerStanding`** (`producer`) — the rebuildable per-author
+- **`LaborStanding`** (`producer`) — the rebuildable per-author
   aggregate (subject = author, `scope = '*'`): the recency-decayed,
   weight-scaled attributed-bucket count. Drop it, replay the log, get
   identical standings. Its pass re-scores only the authors whose rows
   changed and its decay is applied at read — participation's shape
   (participation.md § The pass scores who changed).
-- **`ProducerApi`** (`api/producer.ts`) → **`ProducerLogic`**
-  (`platform/idea/api/ProducerLogic.ts`, `/platform/idea/api/producer`): `boot` / `append` /
+- **`StandingApi`** (`api/producer.ts`) → **`LaborLogic`**
+  (`platform/idea/api/LaborLogic.ts`, `/platform/idea/api/producer`): `boot` / `append` /
   `recompute` / `producerOf(authorId)` / `standingOf(authorId)` /
-  `eventsFor`. Gated `FromModule('/api/producer#ProducerApi')`.
+  `eventsFor`. Gated `FromModule('/api/producer#StandingApi')`.
 - **Formula is engagement-only** — the decayed, weighted attributed-bucket
   scalar, **no `× regard`** (an author earns from *draw*, not from being
-  liked), so `ProducerLogic` reads no `RenownApi`. **Real-time** decay (the
+  liked), so `LaborLogic` reads no `RenownApi`. **Real-time** decay (the
   participation divergence — production standing measures *current* draw).
 - The credit routing — *who* gets credited and the released-content gate —
   is `CreditRouting`, in [provenance.md](./provenance.md). The faucet
@@ -248,9 +251,9 @@ templatePath + the giver's own identity — the person, never the lineage
 every player body shares; db-performance W1), read at the fire block; the consumer tap ignores them, so its
 participation rows are byte-identical whether present or not.
 
-Both `ConsumerLogic.installDispatchTap` and `ProducerLogic.installEngagementTap`
+Both `ConsumerLogic.installDispatchTap` and `LaborLogic.installEngagementTap`
 assert the **same full pair** `restrictSubscribe(KIND, ConsumerLogic,
-ProducerLogic)`. This is load-bearing: `restrictSubscribe` clobbers the
+LaborLogic)`. This is load-bearing: `restrictSubscribe` clobbers the
 policy with the latest call's list and its owner-guard refuses a subset, so
 a single-class re-assert (after HMR, in any order) would silently evict the
 other tap. Asserting the full pair from both makes every re-assert the full
@@ -269,7 +272,7 @@ population-deferred); this is the substrate + its tested clock seam.
 
 - **`Position`** (`positions`) — one row per `{subject, stock, target}`;
   `{yea, nay, since, realSince}`. `subject` is the holder's durable
-  `templatePath` (the same key `InfluenceApi.standingOf` reads). No stored
+  `templatePath` (the same key `StandingApi.standingOf` reads). No stored
   weight is authoritative.
 - **`ConvictionTally`** — the immutable per-house bill number.
 - **`ConvictionApi`** (`api/conviction.ts`) → **`ConvictionLogic`**
@@ -346,7 +349,7 @@ participation + regard inputs described qualitatively), **Make** (`producer`),
 - `conviction.buildPeriodSeconds` — the linear conviction ramp period.
 - `influence.bandThresholds` — **reused**, stock-agnostic band cutoffs.
 
-New `Collections`: `producer_events`, `producer`, `positions`. The
+New `Collections`: `labor_events`, `producer`, `positions`. The
 entrenched invariants (engagement-only labor formula, full-weight/no-pool,
 non-fungible, derive-don't-track / rebuildable) are **code, never keys**.
 
@@ -402,13 +405,13 @@ rows are live as soon as the fold runs.
 ## Who may read it (privacy-holes, 2026-12)
 
 A person's standing answers by their **`privacy.standing`** (`private` by
-default): `ConsumerLogic.standingOf` and `ProducerLogic.standingOf` ask
-`AccessApi.requireShown(subject, 'standing')`, so `InfluenceApi.standingOf`
+default): `ConsumerLogic.standingOf` and `LaborLogic.standingOf` ask
+`AccessApi.requireShown(subject, 'standing')`, so `StandingApi.standingOf`
 / `bandOf` / `standingForHost` are covered by delegation. ⚠ Consumer
 standing reads `renownOf` inside, so a stranger asking for a public
 standing whose renown is private is refused `renown-kept-private`.
 `standingForAccount` is the account's characters' and the system's only.
-The raw logs (`ConsumerApi`/`ProducerApi`/`RenownApi.eventsFor`) and
+The raw logs (`StandingApi`/`StandingApi`/`RenownApi.eventsFor`) and
 `ConvictionApi.positionsOf` (stakes) are fixed to the subject or the
 system (`standing-not-yours`); the tally and the quorum read each holder's
 weight as the world (`ConvictionLogic.weightOf`, `AccessApi.asWorld`), as

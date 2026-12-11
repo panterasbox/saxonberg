@@ -7,8 +7,8 @@ settings:
   # engagement with their released content; the decayed bucket count is the
   # standing. Engagement-only (no `× regard`); decay is REAL-time (current
   # draw): half-life 14 days, matching participation.
-  - key: producer.bucketSeconds
+  - key: labor.bucketSeconds
     value: "600"
 
-  - key: producer.decayHalfLife
+  - key: labor.decayHalfLife
     value: "1209600"

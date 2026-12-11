@@ -321,7 +321,7 @@ export class ProfileLogic extends ApiLogic {
     // account's Compact character it names where the figures are — this
     // digest is the owner's own (another player's view never carries it,
     // so the account's other characters stay unlinked; D13).
-    const make = StandingApi.standingForHost(target, 'producer');
+    const make = StandingApi.standingForHost(target, 'labor');
     const shownOn =
       make.at === 'compact-character'
         ? ((await CompactApi.compactCharacterOf(target))?.name ?? null)

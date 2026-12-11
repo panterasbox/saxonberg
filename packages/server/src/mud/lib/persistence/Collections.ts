@@ -146,6 +146,13 @@ export enum Collections {
    * store.
    */
   KickProfiles = 'kick_profiles',
+  /** The materialized per-author producer standing — a rebuildable cache. */
+  Labor = 'labor',
+  /**
+   * The append-only attributed-engagement log: whose work someone else spent
+   * time on.
+   */
+  LaborEvents = 'labor_events',
   /** The world's shape: one row per PLACE and the exits leading out of it. */
   LocationGraph = 'location_graph',
   /**
@@ -188,13 +195,6 @@ export enum Collections {
   PlayerFrames = 'player_frames',
   /** Held conviction — one row per stake somebody currently holds. */
   Positions = 'positions',
-  /** The materialized per-author producer standing — a rebuildable cache. */
-  Producer = 'producer',
-  /**
-   * The append-only attributed-engagement log: whose work someone else spent
-   * time on.
-   */
-  ProducerEvents = 'producer_events',
   /**
    * The materialized per-(subject, scope) renown standing — a cache, and
    * disposable.

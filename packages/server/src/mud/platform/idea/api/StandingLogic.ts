@@ -37,7 +37,7 @@ import type { RefusalFacts } from '../../../lib/errors';
 
 const StandingApiCallers = SecurityPolicies.FromModule('/api/standing#StandingApi');
 
-/** The fold's warm is also the standings singleton's (the ProducerStandings shape). */
+/** The fold's warm is also the standings singleton's (the LaborStandings shape). */
 const CapitalBootCallers = SecurityPolicies.AnyOf(
   StandingApiCallers,
   SecurityPolicies.FromTemplate('/platform/idea/standings/LedgerStandings'),
@@ -590,7 +590,7 @@ async function wordLine(fold: LedgerFold, line: StandingLine, byN: Map<number, S
     }
     case 'award': {
       const office = line.by?.seat ? await CompactApi.seatWords(line.by.seat) : 'an office';
-      return `${head}  awarded by ${office}: ${line.reason ?? 'merit'} (${chamberWords(CHAMBER_OF_STOCK[line.stock ?? 'producer'])}) → ${unitWords(units)}`;
+      return `${head}  awarded by ${office}: ${line.reason ?? 'merit'} (${chamberWords(CHAMBER_OF_STOCK[line.stock ?? 'labor'])}) → ${unitWords(units)}`;
     }
     case 'plus-one':
       return `${head}  plus one: the founder's majority, founding charter term 3 → ${unitWords(units)}`;

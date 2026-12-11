@@ -574,7 +574,7 @@ export default class Login extends LoginBase {
       const make = StandingApi.standingForAccount(
         subjects.subject,
         subjects.members,
-        "producer",
+        "labor",
       );
       const fund = StandingApi.standingForAccount(subjects.subject, subjects.members, "capital");
       return { make: make.band.name, fund: fund.band.name };

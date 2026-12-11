@@ -422,9 +422,9 @@ describe('a merit award (ruling 16)', () => {
   it('the Prime Minister awards Make standing: a line held by the character, added to Make', async () => {
     const answer = await asPm(() => StandingApi.award('make', 'wren', '5', 'built the harbor survey'));
     expect(answer).toEqual({ ok: true, lines: ['Awarded: 5.00 units of Make standing to Wren (#0002) — built the harbor survey.'] });
-    expect(saved[0]).toMatchObject({ stock: 'producer', kind: 'award', holder: '/platform/agent/Avatar/wren', units: 500 });
+    expect(saved[0]).toMatchObject({ stock: 'labor', kind: 'award', holder: '/platform/agent/Avatar/wren', units: 500 });
     // Make reads the award beside the engagement tap's figure (here none); Fund is untouched.
-    expect(StandingApi.standingOf('/platform/agent/Avatar/wren', 'producer').scalar).toBe(5);
+    expect(StandingApi.standingOf('/platform/agent/Avatar/wren', 'labor').scalar).toBe(5);
     expect(units('wren')).toBe(0);
   });
 
@@ -442,7 +442,7 @@ describe('a merit award (ruling 16)', () => {
     await asPm(() => StandingApi.award('make', 'wren', '5', 'built the harbor survey'));
     const answer = await asPm(() => StandingApi.reverse('2', 'appeal-1', 'the survey was not hers'));
     expect(answer.ok).toBe(true);
-    expect(saved.find((l) => l.kind === 'reversal')).toMatchObject({ stock: 'producer', cites: 2, units: -500 });
+    expect(saved.find((l) => l.kind === 'reversal')).toMatchObject({ stock: 'labor', cites: 2, units: -500 });
   });
 
   it("only Fund has terms", async () => {

@@ -1,7 +1,7 @@
 /**
  * StandingApi — standing, for every chamber (one standing, the owner
  * 2026-12-11). Covers that each stock's read goes to its earning source —
- * Play to `ConsumerLogic`, Make to `ProducerLogic` plus the ledger's merit
+ * Play to `ConsumerLogic`, Make to `LaborLogic` plus the ledger's merit
  * awards, Fund to the standing ledger — and that `bandOf` reads the band.
  */
 
@@ -11,7 +11,7 @@ import { StandingApi } from '../standing';
 import { InfluenceStanding } from '../../lib/standing/InfluenceStanding';
 import { Band } from '../../lib/standing/Band';
 import { ConsumerLogic } from '../../platform/idea/api/ConsumerLogic';
-import { ProducerLogic } from '../../platform/idea/api/ProducerLogic';
+import { LaborLogic } from '../../platform/idea/api/LaborLogic';
 import { StandingLogic } from '../../platform/idea/api/StandingLogic';
 import LedgerStandings from '../../platform/idea/standings/LedgerStandings';
 
@@ -36,12 +36,12 @@ describe('StandingApi', () => {
 
   it('reads Make from its earning source, with the ledger’s merit awards added', () => {
     warmLedger();
-    const earned = new InfluenceStanding(S, 'producer', 20, Band.fromScalar(20));
-    vi.spyOn(ProducerLogic.prototype, 'standingOf').mockReturnValue(earned);
+    const earned = new InfluenceStanding(S, 'labor', 20, Band.fromScalar(20));
+    vi.spyOn(LaborLogic.prototype, 'standingOf').mockReturnValue(earned);
     const awarded = vi.spyOn(StandingLogic.prototype, 'withAwards').mockImplementation((base) => base);
-    expect(StandingApi.standingOf(S, 'producer')).toBe(earned);
-    expect(awarded).toHaveBeenCalledWith(earned, 'producer');
-    expect(StandingApi.bandOf(S, 'producer').name).toBe('established'); // 20 ≥ established(20)
+    expect(StandingApi.standingOf(S, 'labor')).toBe(earned);
+    expect(awarded).toHaveBeenCalledWith(earned, 'labor');
+    expect(StandingApi.bandOf(S, 'labor').name).toBe('established'); // 20 ≥ established(20)
   });
 
   it('reads Fund from the standing ledger, the subject and the account roll-up both', () => {

@@ -47,9 +47,9 @@ import { StandingApi, STOCK_LEVEL } from '../../api/standing';
 import RenownStanding, {
   COMPACT_WIDE,
 } from '../../lib/standing/RenownStanding';
-import ProducerStanding, {
+import LaborStanding, {
   PRODUCER_WIDE,
-} from '../../lib/standing/ProducerStanding';
+} from '../../lib/standing/LaborStanding';
 
 /**
  * Read a subscribable field as some viewer.
@@ -62,7 +62,7 @@ import ProducerStanding, {
  * a concrete class forever.
  */
 /** The seam's figure, asserting it is shown HERE (front-page-sources D12). */
-function here(host: Avatar, stock: 'producer' | 'consumer' = 'producer') {
+function here(host: Avatar, stock: 'labor' | 'consumer' = 'labor') {
   const answer = StandingApi.standingForHost(host as unknown as Stuff, stock);
   expect(answer.at).toBe('here');
   return answer.at === 'here' ? answer.standing : undefined;
@@ -115,15 +115,15 @@ describe('standing splits by level', () => {
    * criterion 16 that can be asserted without inventing arithmetic.
    */
   it('declares make and fund as account-level, play as per-character', () => {
-    expect(STOCK_LEVEL.producer).toBe('account');
+    expect(STOCK_LEVEL.labor).toBe('account');
     expect(STOCK_LEVEL.capital).toBe('account');
     expect(STOCK_LEVEL.consumer).toBe('character');
   });
 
   /** Seed a character's producer scalar directly into the warmed cache. */
   function seedProducer(host: Avatar, scalar: number): void {
-    ProducerStanding._putForTesting(
-      ProducerStanding.key(host.getTemplatePath()!, PRODUCER_WIDE),
+    LaborStanding._putForTesting(
+      LaborStanding.key(host.getTemplatePath()!, PRODUCER_WIDE),
       scalar,
     );
   }
@@ -144,7 +144,7 @@ describe('standing splits by level', () => {
     // ⭐ And it is genuinely the ACCOUNT's figure, SHOWN on one body: bob
     // is not the account's Compact character, so his read names where
     // the figure lives and carries no number (front-page-sources D12).
-    expect(as(bob, () => StandingApi.standingForHost(bob as unknown as Stuff, 'producer'))).toEqual({
+    expect(as(bob, () => StandingApi.standingForHost(bob as unknown as Stuff, 'labor'))).toEqual({
       at: 'compact-character',
       subject: Avatar.getTemplatePath('alice'),
       playerId: 'alice',
@@ -156,7 +156,7 @@ describe('standing splits by level', () => {
     seedProducer(bob, 4);
     alice.getUser()!.setCompactCharacter('bob');
     expect(as(bob, () => here(bob))?.scalar).toBe(7);
-    expect(as(alice, () => StandingApi.standingForHost(alice as unknown as Stuff, 'producer')).at).toBe(
+    expect(as(alice, () => StandingApi.standingForHost(alice as unknown as Stuff, 'labor')).at).toBe(
       'compact-character',
     );
     expect(as(alice, () => readField('makeStanding', alice as unknown as Stuff))).toEqual({ elsewhere: true });
@@ -195,7 +195,7 @@ describe('standing splits by level', () => {
     // presented at connect, inside the connection's system root (D87).
     const subjects = alice.getAccountSubjects();
     const viaAccount = asSystem(() =>
-      StandingApi.standingForAccount(subjects!.subject, subjects!.members, 'producer'),
+      StandingApi.standingForAccount(subjects!.subject, subjects!.members, 'labor'),
     );
     // What every in-world surface computes, from a body.
     const viaHost = as(alice, () => here(alice));
@@ -219,7 +219,7 @@ describe('standing splits by level', () => {
     seedProducer(bob, 4);
     const subjects = alice.getAccountSubjects()!;
     const roll = () =>
-      StandingApi.standingForAccount(subjects.subject, subjects.members, 'producer');
+      StandingApi.standingForAccount(subjects.subject, subjects.members, 'labor');
 
     expect(as(bob, roll).scalar).toBe(7);
 
@@ -262,7 +262,7 @@ describe('standing splits by level', () => {
     seedProducer(bob, 0);
     const rolled = as(alice, () => here(alice));
     const single = as(alice, () =>
-      StandingApi.standingOf(alice.getTemplatePath()!, 'producer'),
+      StandingApi.standingOf(alice.getTemplatePath()!, 'labor'),
     );
     // Same scalar (bob contributes nothing) ⇒ same band, or the two
     // paths are using different threshold tables.
@@ -339,7 +339,7 @@ describe('standing splits by level', () => {
     ).not.toThrow();
     expect(readField('makeStanding', loner as unknown as Stuff)).toBeUndefined();
     expect(
-      StandingApi.standingForHost(loner as unknown as Stuff, 'producer'),
+      StandingApi.standingForHost(loner as unknown as Stuff, 'labor'),
     ).toEqual({ at: 'unresolved' });
   });
 

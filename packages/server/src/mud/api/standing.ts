@@ -9,7 +9,7 @@
  *    `consumer` · `producer` · `capital`), banded with one set of cutoffs,
  *    rolled up to the account, shown on the Compact character;
  *  - **the earning sources' doors** — Play's command tap and Make's engagement
- *    tap (`ConsumerLogic`, `ProducerLogic`: internal; `append` / `recompute`
+ *    tap (`ConsumerLogic`, `LaborLogic`: internal; `append` / `recompute`
  *    / `eventsFor` are their staging and audit seams);
  *  - **the standing ledger** — the append-only `standing_ledger` every
  *    chamber's awards are lines of: Fund's gifts (recorded by the stream
@@ -25,13 +25,13 @@
  */
 
 import { ConsumerLogic } from '../platform/idea/api/ConsumerLogic';
-import { ProducerLogic } from '../platform/idea/api/ProducerLogic';
+import { LaborLogic } from '../platform/idea/api/LaborLogic';
 import { StandingLogic } from '../platform/idea/api/StandingLogic';
 import LedgerStandings from '../platform/idea/standings/LedgerStandings';
 import type ParticipationEvent from '../lib/standing/ParticipationEvent';
 import type { ParticipationEventFields } from '../lib/standing/ParticipationEvent';
-import type ProducerEvent from '../lib/standing/ProducerEvent';
-import type { ProducerEventFields } from '../lib/standing/ProducerEvent';
+import type LaborEvent from '../lib/standing/LaborEvent';
+import type { LaborEventFields } from '../lib/standing/LaborEvent';
 import type { BandName } from '../lib/standing/Band';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
@@ -55,7 +55,7 @@ import type {
 } from '../lib/standing/AccountScoped';
 import { SecurityApi } from './security';
 
-export type { Stock, ParticipationEventFields, ProducerEventFields };
+export type { Stock, ParticipationEventFields, LaborEventFields };
 
 /**
  * Which *level* a stock measures at.
@@ -76,7 +76,7 @@ export type StandingLevel = 'account' | 'character';
 /** The level each stock measures at. See {@link StandingLevel}. */
 export const STOCK_LEVEL: Readonly<Record<Stock, StandingLevel>> = {
   consumer: 'character',
-  producer: 'account',
+  labor: 'account',
   capital: 'account',
 };
 
@@ -157,8 +157,8 @@ function play(): ConsumerLogic {
   return singleton('/platform/idea/api/consumer', '../platform/idea/api/ConsumerLogic', 'ConsumerLogic', ConsumerLogic);
 }
 /** Make's earning source (`/platform/idea/api/producer`). */
-function make(): ProducerLogic {
-  return singleton('/platform/idea/api/producer', '../platform/idea/api/ProducerLogic', 'ProducerLogic', ProducerLogic);
+function make(): LaborLogic {
+  return singleton('/platform/idea/api/labor', '../platform/idea/api/LaborLogic', 'LaborLogic', LaborLogic);
 }
 
 export class StandingApi {
@@ -206,13 +206,13 @@ export class StandingApi {
 
   /**
    * A subject's measured standing in `stock`, carrying the `stock` tag and
-   * its band. `'consumer'` delegates to {@link StandingApi}, `'producer'` to
+   * its band. `'consumer'` delegates to {@link StandingApi}, `'labor'` to
    * {@link StandingApi}, `'capital'` to {@link StandingApi}.
    */
   public static standingOf(subjectId: string, stock: Stock): InfluenceStanding {
     StandingApi.#armLoginListener();
     if (stock === 'consumer') return play().standingOf(subjectId);
-    if (stock === 'producer') return ledgerLogic().withAwards(make().standingOf(subjectId), 'producer');
+    if (stock === 'labor') return ledgerLogic().withAwards(make().standingOf(subjectId), 'labor');
     return ledgerLogic().standingOf(subjectId);
   }
 
@@ -221,7 +221,7 @@ export class StandingApi {
    *
    * `subject` names what was measured; `members` are the per-character
    * subject keys the account owns. Only account-level stocks have a
-   * roll-up: `'producer'` sums (see `ProducerLogic`), `'capital'` answers
+   * roll-up: `'labor'` sums (see `LaborLogic`), `'capital'` answers
    * its Compact character's units (see `StandingLogic`), and `'consumer'` is character-level
    * so asking for an account roll-up of it is a caller error.
    *
@@ -238,8 +238,8 @@ export class StandingApi {
     stock: Stock
   ): InfluenceStanding {
     StandingApi.#armLoginListener();
-    if (stock === 'producer') {
-      return ledgerLogic().withAwardsForAccount(make().standingForAccount(subject, members), members, 'producer');
+    if (stock === 'labor') {
+      return ledgerLogic().withAwardsForAccount(make().standingForAccount(subject, members), members, 'labor');
     }
     if (stock === 'capital') {
       return ledgerLogic().standingForAccount(subject, members);
@@ -337,8 +337,8 @@ export class StandingApi {
   }
 
   /** Make's recency-decayed production scalar (the engagement tap's figure, before awards). */
-  public static producerOf(authorId: string): number {
-    return make().producerOf(authorId);
+  public static laborOf(authorId: string): number {
+    return make().laborOf(authorId);
   }
 
   /**
@@ -346,28 +346,28 @@ export class StandingApi {
    * The taps are the callers; exposed for staging and tests.
    */
   public static async append(stock: 'consumer', fields: ParticipationEventFields): Promise<void>;
-  public static async append(stock: 'producer', fields: ProducerEventFields): Promise<void>;
+  public static async append(stock: 'labor', fields: LaborEventFields): Promise<void>;
   public static async append(
-    stock: 'consumer' | 'producer',
-    fields: ParticipationEventFields | ProducerEventFields,
+    stock: 'consumer' | 'labor',
+    fields: ParticipationEventFields | LaborEventFields,
   ): Promise<void> {
     return stock === 'consumer'
       ? play().append(fields as ParticipationEventFields)
-      : make().append(fields as ProducerEventFields);
+      : make().append(fields as LaborEventFields);
   }
 
   /** Run Play's or Make's scoring pass now (`full` re-scores every subject). */
-  public static async recompute(stock: 'consumer' | 'producer', opts?: { full?: boolean }): Promise<void> {
+  public static async recompute(stock: 'consumer' | 'labor', opts?: { full?: boolean }): Promise<void> {
     return stock === 'consumer' ? play().recompute(opts) : make().recompute(opts);
   }
 
   /** One subject's raw Play or Make log — theirs and the system's alone. */
   public static async eventsFor(stock: 'consumer', subjectId: string): Promise<ParticipationEvent[]>;
-  public static async eventsFor(stock: 'producer', subjectId: string): Promise<ProducerEvent[]>;
+  public static async eventsFor(stock: 'labor', subjectId: string): Promise<LaborEvent[]>;
   public static async eventsFor(
-    stock: 'consumer' | 'producer',
+    stock: 'consumer' | 'labor',
     subjectId: string,
-  ): Promise<ParticipationEvent[] | ProducerEvent[]> {
+  ): Promise<ParticipationEvent[] | LaborEvent[]> {
     return stock === 'consumer' ? play().eventsFor(subjectId) : make().eventsFor(subjectId);
   }
 

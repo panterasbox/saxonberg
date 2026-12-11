@@ -1,6 +1,6 @@
-# ProducerStandings — the singleton whose onCreate warms the
+# LaborStandings — the singleton whose onCreate warms the
 # producer aggregate read-cache and arms the attributed-engagement tap +
 # the real-time recompute schedule (the self-warming shape; eager via
 # this pack's boot list, not an AppBootstrap sequencer line).
-class: /platform/idea/standings/ProducerStandings
+class: /platform/idea/standings/LaborStandings
 data: {}

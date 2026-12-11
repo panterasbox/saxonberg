@@ -61,7 +61,7 @@ export default class StandingController extends CommandController<StandingModel>
     // so in the machine voice rather than printing the per-character
     // band under an account-level label. "Commands refuse honestly" is
     // the same convention the hatched surfaces follow.
-    const makeStanding = StandingApi.standingForHost(actor, 'producer');
+    const makeStanding = StandingApi.standingForHost(actor, 'labor');
     // Capital (fund): the same host seam — the Capital House count reads
     // the same figure (capital-faucet D18).
     const fundStanding = StandingApi.standingForHost(actor, 'capital');

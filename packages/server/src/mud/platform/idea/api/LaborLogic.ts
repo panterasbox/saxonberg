@@ -1,14 +1,14 @@
-// ProducerLogic — the hot-reloadable logic singleton behind StandingApi.
+// LaborLogic — the hot-reloadable logic singleton behind StandingApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
-import ProducerEvent from '../../../lib/standing/ProducerEvent';
-import type { ProducerEventFields } from '../../../lib/standing/ProducerEvent';
-import ProducerStanding, {
+import LaborEvent from '../../../lib/standing/LaborEvent';
+import type { LaborEventFields } from '../../../lib/standing/LaborEvent';
+import LaborStanding, {
   PRODUCER_WIDE,
-} from '../../../lib/standing/ProducerStanding';
+} from '../../../lib/standing/LaborStanding';
 import { Band, DEFAULT_BAND_THRESHOLDS } from '../../../lib/standing/Band';
 import type { BandThreshold } from '../../../lib/standing/Band';
 import { InfluenceStanding } from '../../../lib/standing/InfluenceStanding';
@@ -24,7 +24,7 @@ import { CommandDispatchedEvent } from '../../../lib/events/CommandDispatchedEve
 import type { CommandDispatchedPayload } from '../../../lib/events/CommandDispatchedEvent';
 import { CreditRouting } from '../../../lib/standing/CreditRouting';
 // Referenced only inside installEngagementTap (the restrictSubscribe
-// allowlist), so the ConsumerLogic ↔ ProducerLogic import cycle is
+// allowlist), so the ConsumerLogic ↔ LaborLogic import cycle is
 // runtime-only / safe.
 // eslint-disable-next-line no-restricted-imports -- sibling logic singletons in one subsystem; class identities feed EventApi.restrictSubscribe's subscriber allowlist (cycle-safe, see comment)
 import { ConsumerLogic } from './ConsumerLogic';
@@ -38,13 +38,13 @@ const ProducerApiCallers = SecurityPolicies.FromModule('/api/standing#StandingAp
 
 /**
  * The install/warm seam is also callable by the self-warming
- * `ProducerStandings` singleton (the boot()-retirement shape): the tap +
+ * `LaborStandings` singleton (the boot()-retirement shape): the tap +
  * schedule state stays HERE (hot-reload re-assertion), the manifest
  * home arms it at onCreate.
  */
 const ProducerBootCallers = SecurityPolicies.AnyOf(
   ProducerApiCallers,
-  SecurityPolicies.FromTemplate('/platform/idea/standings/ProducerStandings'),
+  SecurityPolicies.FromTemplate('/platform/idea/standings/LaborStandings'),
 );
 
 /**
@@ -91,7 +91,7 @@ function settingNumber(key: string, fallback: number): number {
 
 /** The attributed-engagement bucket width in MILLISECONDS. Default 10 min. */
 function bucketMs(): number {
-  return settingNumber(AppSettingKeys.producerBucketSeconds, 600) * 1000;
+  return settingNumber(AppSettingKeys.laborBucketSeconds, 600) * 1000;
 }
 
 /** The real-time bucket key a wall-clock instant lands in. */
@@ -101,7 +101,7 @@ function bucketOf(realAtMs: number): number {
 
 /** The real-time decay half-life in SECONDS. Default 14 days. */
 function decayHalfLifeS(): number {
-  return settingNumber(AppSettingKeys.producerDecayHalfLife, 1_209_600);
+  return settingNumber(AppSettingKeys.laborDecayHalfLife, 1_209_600);
 }
 
 /** What scoring reads from settings — the producer figure is one decay of weights. */
@@ -132,7 +132,7 @@ function bandThresholds(): readonly BandThreshold[] {
  * gate).
  */
 async function appendImpl(
-  fields: ProducerEventFields,
+  fields: LaborEventFields,
   creditedBucket: Map<string, number>,
 ): Promise<void> {
   if (!active()) return;
@@ -142,7 +142,7 @@ async function appendImpl(
   // (db-performance H1): a burst reads the ledger once, not per command.
   const pair = `${fields.author}\u0000${fields.actor}`;
   if (creditedBucket.get(pair) === bucket) return;
-  const existing = await ProducerEvent.find({
+  const existing = await LaborEvent.find({
     author: fields.author,
     actor: fields.actor,
     bucket,
@@ -151,7 +151,7 @@ async function appendImpl(
     creditedBucket.set(pair, bucket);
     return; // already credited this author for this actor-bucket
   }
-  const ev = new ProducerEvent();
+  const ev = new LaborEvent();
   ev.author = fields.author;
   ev.actor = fields.actor;
   ev.zonePath = fields.zonePath ?? '';
@@ -209,7 +209,7 @@ async function appendFromEngagement(
  * Decay is REAL-TIME — age is `(realNowMs − ev.realAt) / 1000` seconds.
  */
 function scoreEvents(
-  events: ProducerEvent[],
+  events: LaborEvent[],
   realNowMs: number,
   halfLifeS: number
 ): number {
@@ -244,18 +244,18 @@ async function recomputeImpl(opts: { full?: boolean } = {}): Promise<void> {
 
     const events =
       taken === null
-        ? await ProducerEvent.find({})
-        : await ProducerEvent.find({ author: { $in: [...taken] } });
-    const byAuthor = new Map<string, ProducerEvent[]>();
+        ? await LaborEvent.find({})
+        : await LaborEvent.find({ author: { $in: [...taken] } });
+    const byAuthor = new Map<string, LaborEvent[]>();
     for (const ev of events) {
       const list = byAuthor.get(ev.author);
       if (list) list.push(ev);
       else byAuthor.set(ev.author, [ev]);
     }
 
-    const rows: ProducerStanding[] = [];
+    const rows: LaborStanding[] = [];
     for (const [author, list] of byAuthor) {
-      const row = new ProducerStanding();
+      const row = new LaborStanding();
       row.subject = author;
       row.scope = PRODUCER_WIDE;
       row.value = scoreEvents(list, realNow, halfLifeS);
@@ -265,7 +265,7 @@ async function recomputeImpl(opts: { full?: boolean } = {}): Promise<void> {
     }
     const writes = await Promise.all(rows.map((r) => r.toBatchWrite({ key: ['subject', 'scope'] })));
     for (let i = 0; i < writes.length; i += STANDING_WRITE_CHUNK) {
-      await PersistApi.saveMany(ProducerStanding.collectionName, writes.slice(i, i + STANDING_WRITE_CHUNK));
+      await PersistApi.saveMany(LaborStanding.collectionName, writes.slice(i, i + STANDING_WRITE_CHUNK));
     }
     for (const row of rows) row.remember();
     lastFingerprint = fp;
@@ -282,7 +282,7 @@ async function recomputeImpl(opts: { full?: boolean } = {}): Promise<void> {
  * author; a point with no instant reads flat.
  */
 function producerOfImpl(authorId: string): number {
-  const p = ProducerStanding.cached().get(ProducerStanding.key(authorId, PRODUCER_WIDE));
+  const p = LaborStanding.cached().get(LaborStanding.key(authorId, PRODUCER_WIDE));
   if (!p) return 0;
   if (p.at === undefined) return p.value;
   return p.value * Decay.byHalfLife(Math.max(0, (Date.now() - p.at) / 1000), decayHalfLifeS());
@@ -290,7 +290,7 @@ function producerOfImpl(authorId: string): number {
 
 /**
  * The producer-stock projection: the decayed attributed-engagement scalar,
- * banded, tagged `'producer'`. No second input — engagement-only (decision:
+ * banded, tagged `'labor'`. No second input — engagement-only (decision:
  * production is measured by draw, not multiplied by quality). Pure
  * derive-on-read off the warmed cache.
  */
@@ -298,7 +298,7 @@ function standingOfImpl(authorId: string): InfluenceStanding {
   const scalar = producerOfImpl(authorId);
   return new InfluenceStanding(
     authorId,
-    'producer',
+    'labor',
     scalar,
     Band.fromScalar(scalar, bandThresholds())
   );
@@ -337,14 +337,14 @@ function standingForAccountImpl(
   for (const m of members) total += producerOfImpl(m);
   return new InfluenceStanding(
     subject,
-    'producer',
+    'labor',
     total,
     Band.fromScalar(total, bandThresholds())
   );
 }
 
 /**
- * ProducerLogic — the hot-reloadable logic singleton behind
+ * LaborLogic — the hot-reloadable logic singleton behind
  * {@link StandingApi}.
  *
  * Lives at `/platform/idea/api/producer` (a stateless `Stuff` singleton, no backing
@@ -366,7 +366,7 @@ function standingForAccountImpl(
  * @internal
  */
 @Unshadowable
-export class ProducerLogic extends ApiLogic {
+export class LaborLogic extends ApiLogic {
   /**
    * ⭐ Author×actor → the last bucket that pair is known credited in
    * (db-performance H1). Instance state: a fresh singleton starts empty.
@@ -388,7 +388,7 @@ export class ProducerLogic extends ApiLogic {
    * location/actor templatePaths. Asserts the FULL consumer+producer
    * allowlist (both taps assert the same pair so an HMR re-assert never
    * evicts the other — see `ConsumerLogic.installDispatchTap`). Called at
-   * the manifest warm (`ProducerStandings.warm`).
+   * the manifest warm (`LaborStandings.warm`).
    */
   @CallSecurity(ProducerBootCallers)
   public installEngagementTap(): void {
@@ -396,7 +396,7 @@ export class ProducerLogic extends ApiLogic {
     EventApi.restrictSubscribe(
       CommandDispatchedEvent.KIND,
       ConsumerLogic,
-      ProducerLogic
+      LaborLogic
     );
     // ⭐ A settling ship counts the acts of the people aboard her:
     // she listens only while she settles and counts only givers
@@ -406,14 +406,14 @@ export class ProducerLogic extends ApiLogic {
     // taps re-assert the same full set, so whichever lands last keeps it.
     void import('../Ship')
       .then(({ default: Ship }) =>
-        EventApi.restrictSubscribe(CommandDispatchedEvent.KIND, ConsumerLogic, ProducerLogic, Ship),
+        EventApi.restrictSubscribe(CommandDispatchedEvent.KIND, ConsumerLogic, LaborLogic, Ship),
       )
       .catch((err) => console.warn('the settling-ship subscriber was not allowed:', err));
     this.engagementSub = EventApi.on<CommandDispatchedPayload>(
       CommandDispatchedEvent.KIND,
       (p) => {
         void appendFromEngagement(p, this.creditedBucket).catch((err) =>
-          console.error('ProducerLogic: engagement append failed', err)
+          console.error('LaborLogic: engagement append failed', err)
         );
       }
     );
@@ -421,7 +421,7 @@ export class ProducerLogic extends ApiLogic {
 
   /** See {@link StandingApi.append}. */
   @CallSecurity(ProducerApiCallers)
-  public async append(fields: ProducerEventFields): Promise<void> {
+  public async append(fields: LaborEventFields): Promise<void> {
     return appendImpl(fields, this.creditedBucket);
   }
 
@@ -442,7 +442,7 @@ export class ProducerLogic extends ApiLogic {
       // pass still running is skipped; the next one picks up its work.
       if (this.recomputing) return;
       this.recomputing = recomputeImpl()
-        .catch((err) => console.error('ProducerLogic: scheduled recompute failed', err))
+        .catch((err) => console.error('LaborLogic: scheduled recompute failed', err))
         .finally(() => {
           this.recomputing = null;
         });
@@ -455,9 +455,9 @@ export class ProducerLogic extends ApiLogic {
     return recomputeImpl(opts);
   }
 
-  /** See {@link StandingApi.producerOf}. */
+  /** See {@link StandingApi.laborOf}. */
   @CallSecurity(ProducerApiCallers)
-  public producerOf(authorId: string): number {
+  public laborOf(authorId: string): number {
     return producerOfImpl(authorId);
   }
 
@@ -483,10 +483,10 @@ export class ProducerLogic extends ApiLogic {
 
   /** See {@link StandingApi.eventsFor}. */
   @CallSecurity(ProducerApiCallers)
-  public async eventsFor(authorId: string): Promise<ProducerEvent[]> {
+  public async eventsFor(authorId: string): Promise<LaborEvent[]> {
     if (!active()) return [];
     // An author's log is theirs (privacy-holes D6); `score` reads the digest.
     AccessApi.requireReader([authorId], 'standing-not-yours');
-    return ProducerEvent.find({ author: authorId });
+    return LaborEvent.find({ author: authorId });
   }
 }
