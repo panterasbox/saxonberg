@@ -524,3 +524,49 @@ Soak drive: `capital-month`.
 | owner review (+ the P16 words in the MR) | — | — |
 | `/finalize`: merge master, audit, `lint:family`, the suite, re-drive | ~1h30 | this build: family ~15 min, drive ~35 min (run 3), suite ~45 min |
 
+
+## Review: one standing (owner, 2026-12-11)
+
+**The owner's ruling so far:** fold capital's standing reads into the standing Api and rename `InfluenceApi` →
+**`StandingApi`**; slate the rest. And the open question: *"I'm not sure what it is we're encapsulating here but its not
+capital … standing is standing and that would all just go in standingApi … the PM is going to also need similar tooling
+for labor standing awards that are merit based. consumer standing … may also want similar controls"* — and *"take a
+real look"* at fixing the Consumer/Producer Apis now rather than slating them.
+
+**What the look found (2026-12-11):**
+- `ConsumerApi` / `ProducerApi` have **three callers outside the standing code**: `StandingController`
+  (`ConsumerApi.participationOf`, the Play line's words) and `TestHarnessLogic` (one `append` each, staging). Every
+  other mention is the stock's own logic, its event/standing classes (doc comments), `InfluenceApi`, and ~21 test files.
+  Folding them is **small and mechanical**, not the api-normalization pass it looked like.
+- `CapitalApi`'s 13 statics are three things, not one:
+  1. **standing reads** (`standingOf`, `standingForAccount`, `fundLine`) — standing;
+  2. **a ledger of awards with office-held acts** (`record`, `reverse`, `lines`, `ledger`, `post`/`withdraw`/`terms`,
+     `accountChanged`, `recompute`) — the owner's point: these are not capital's. A merit-based labor award by the Prime
+     Minister is the same shape: a line awarding a chamber's standing to a holder, citing a reason, reversible, listed,
+     under posted terms, filed by an office;
+  3. **payment integration** (valuing a platform's money from its split row, the on-air gate, the event id) — backend
+     wiring that feeds the ledger; it is the stream intake's, not standing's.
+
+**Proposal — converge on one standing:**
+- **`StandingApi`** (renamed from `InfluenceApi`): the only standing surface. Reads for every chamber (`standingOf`,
+  `standingForAccount`, `standingForHost`, `bandOf`, the line `standing` prints), and **the standing ledger**: an award
+  line in a chamber (`award` — the intake's door for Fund now, an office's for merit awards later), `reverse`, `lines`, a
+  holder's own ledger, and per-chamber **posted terms** (`post` / `withdraw` / `terms`) — each act asked of the office
+  the chamber's row names (Fund → the Receiver-General; Make → the Prime Minister, when merit awards ship).
+- **Earning sources, not Apis:** Play's command tap, Make's engagement tap, Fund's support intake. Internal logic behind
+  `StandingApi`; `ConsumerApi` and `ProducerApi` are deleted (their two outside callers move to `StandingApi`).
+- **Payment integration** stays where the money arrives: the readers and the stream intake value a gift
+  (`CapitalSplit`, the receiving channel, on air) and hand `StandingApi` an award line for the Fund chamber.
+- **Storage:** `capital_ledger` becomes the **standing ledger** (a `stock` field on every line). Holders stay durable
+  keys — a platform identity for Fund (so held gifts still attach on link), a character or account for an office award.
+
+**Product questions this opens (the requirements' surface — the owner's):**
+1. **The verbs.** `capital terms|post|withdraw|lines|reverse` → `standing` subcommands naming the chamber (`standing
+   terms fund`, `standing post fund`, `standing reverse #1031 …`, `standing lines <who>`)? Or keep `capital` as Fund's
+   noun and add the others' later?
+2. **Who acts per chamber** — Fund: the Receiver-General (as built); Make: the Prime Minister; Play: none yet?
+3. **Merit awards themselves** (an office awarding Make standing) — the shape only in this build, or the verb too?
+
+**Cost (estimated):** the rename + Consumer/Producer fold-in: ~2–3 h, mechanical (≈30 files, mostly tests). The
+standing ledger (generalizing capital's ledger, terms and acts by chamber; `CapitalApi` deleted): ~a day, a schema
+change, the surface rulings above, the drive re-written, and a re-drive. Together they push `/merge` by about a day.
