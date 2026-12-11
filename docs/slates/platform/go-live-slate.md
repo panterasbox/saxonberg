@@ -539,6 +539,12 @@ Each is a gap to decide, not a decision.
    - ⚠ Consequences for the list above: the first-hour build's Terminus pieces (the ticket window, Gate A, the arrival
      sign) are not launch-facing; a launch build is owed that ships the small Market Street and moves the rest into the
      test harness (a pack move — a build agent's); demand-slate § 6b's build 2 shrinks to that street.
+   - **The TPA terminal takes you to Market Street** (the owner) — so the TPA and its words ARE in the launch world: a
+     gate by the lounge and bar, and one on the street.
+   - **The runner job at launch is wanted, not required** — the owner: *"it'd be cool to have the runner job up for
+     launch but it's not necessary. but testing out the job market is something we need done by players and you gotta
+     start somewhere."* The bar's run (§ 6b build 3) and the homepage line (build 4) are stretch goals for launch, and
+     the first real test of the job market by players when they come.
 5. **Money bugs before money is real.** #209 (balances lose concurrent updates; the perpetual over-mints on day one)
    is open and not deferred. The faucet mints standing, not zorkmids, but the floor and 0c move zorkmids.
 6. **A first-visit bug pass.** Open issues a newcomer can hit: #158 (re-login answers 500), #185 (residence lobby has
