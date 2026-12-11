@@ -206,8 +206,13 @@ async function record(db: Db, row: Record<string, unknown>): Promise<void> {
 
 /** The newest re-key row, or null. */
 async function newestReKey(db: Db): Promise<{ facts: { key: string; recipient?: string } } | null> {
-  const rows = await db.collection('archive_events').find({ kind: 're-key' }).sort({ at: -1 }).limit(1).toArray();
-  return (rows[0] as unknown as { facts: { key: string; recipient?: string } } | undefined) ?? null;
+  const rows = await db
+    .collection<{ kind: string; at: number; facts: { key: string; recipient?: string } }>('archive_events')
+    .find({ kind: 're-key' })
+    .sort({ at: -1 })
+    .limit(1)
+    .toArray();
+  return rows[0] ?? null;
 }
 
 /** Read two share files; refuses anything but two. */
