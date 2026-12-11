@@ -1,0 +1,4 @@
+# The beta: from the first posted terms to ratification. Its weight is 1
+# until the ratifying body sets it (go-live-slate § 8, term 5).
+name: beta
+weight: 1

@@ -666,6 +666,13 @@ export class CompactLogic extends ApiLogic {
     return reg.holdsOffice(playerId, officeKey);
   }
 
+  /** See {@link CompactApi.charterBeneficiary}. */
+  @CallSecurity(CompactApiCallers)
+  public async charterBeneficiary(): Promise<{ userId: string } | null> {
+    const reg = lookupOfficeRegistry();
+    return reg ? reg.charterBeneficiary() : null;
+  }
+
   /** See {@link CompactApi.officesOf}. */
   @CallSecurity(CompactApiCallers)
   public async officesOf(subject: Stuff | null): Promise<string[]> {

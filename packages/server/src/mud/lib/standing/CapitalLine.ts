@@ -1,0 +1,214 @@
+/**
+ * CapitalLine — one line of the **`capital_ledger`**: one real-dollar fact
+ * the stream's channels reported, or one act on the beta capital terms
+ * (capital-faucet D1).
+ *
+ * Six kinds:
+ *
+ *   - `gift` — money given on a receiving channel, with what was paid, what
+ *     the platform kept and what reached the project, and an `outcome`:
+ *     `minted` (it earned units at the posted rate) or why it did not
+ *     (`off-air`, `no-terms`, `not-usd`, `unpriced`, `anonymous`);
+ *   - `match` — the founder's matched unit for a minted gift (founding
+ *     charter term 3), citing it;
+ *   - `plus-one` — the founder's one extra unit, written once, with the first
+ *     match;
+ *   - `reversal` — a refund or chargeback, citing the line it reverses, with
+ *     the platform's own reference and negative units;
+ *   - `post` / `withdraw` — the Receiver-General's two acts on the terms; the
+ *     newest of them is the terms' state (posting is the switch, D8).
+ *
+ * ⭐ A line is keyed on the giver's PLATFORM identity (`holder`,
+ * `<service>:<id>`), never an account: an account answers for the lines of
+ * the identities it has linked, derived at read (D2). `charter:match` holds
+ * the founder's match and plus one (answered to the charter beneficiary's
+ * account), and `twitch:prime` Prime subs (answered to nobody, ruling 10).
+ *
+ * Units are stored in centi-units (integers) and money in cents; nothing
+ * here is a float that compounds.
+ *
+ * It `extends Document` purely for persistence (the `ArchiveEvent`
+ * precedent). Append-only. See docs/subsystems/capital.md.
+ */
+
+import { Document } from '../persistence/Document';
+import { Collections } from '../persistence/Collections';
+import type { FieldMeta } from '../mixin';
+
+/** What a line records. */
+export type CapitalLineKind = 'gift' | 'match' | 'plus-one' | 'reversal' | 'post' | 'withdraw';
+
+/** What a gift became. Only `minted` carries units. */
+export type CapitalOutcome = 'minted' | 'off-air' | 'no-terms' | 'not-usd' | 'unpriced' | 'anonymous';
+
+/** The holder of the founder's match and plus one (answered to the charter beneficiary). */
+export const CHARTER_MATCH_HOLDER = 'charter:match';
+
+/** The holder of Prime subs — Twitch itself; no account can link it (ruling 10). */
+export const PRIME_HOLDER = 'twitch:prime';
+
+/** Where a gift came from, as the platform reported it. */
+export interface CapitalSource {
+  service: string;
+  channel: string;
+  /** The split row's product key (`sub`, `bits`, `superchat`, …). */
+  product: string;
+  /** The platform's own event id, when it sent one. */
+  eventId?: string;
+  /** How many (bits, gift subs). */
+  count?: number;
+  /** A sub's tier (`1000`), a membership's level. */
+  tier?: string;
+  level?: string;
+}
+
+/** The money on a gift, in cents of `currency`. */
+export interface CapitalMoney {
+  currency: string;
+  /** What the giver paid, where the product has a price. */
+  paid?: number;
+  /** What the platform kept. */
+  kept?: number;
+  /** What reached the project (US dollars only; absent otherwise). */
+  net?: number;
+  /** The amount in its own currency's minor units, for a non-USD gift. */
+  amount?: number;
+}
+
+/** The broadcast a gift was given during. */
+export interface CapitalBroadcast {
+  title: string;
+  startedAt: number;
+}
+
+/** Who filed an office act, as it was. */
+export interface CapitalHands {
+  seat: string;
+  /** The holder's player id, or null while the seat was vacant. */
+  playerId: string | null;
+  /** The name as it was. */
+  name: string;
+}
+
+/** The fields a line is written with. */
+export interface CapitalLineFields {
+  n: number;
+  day: string;
+  at: number;
+  kind: CapitalLineKind;
+  holder?: string;
+  display?: string;
+  source?: CapitalSource;
+  money?: CapitalMoney;
+  /** The split row path and its `from` the gift was valued under. */
+  split?: { path: string; from: string };
+  broadcast?: CapitalBroadcast;
+  /** The terms in effect (version, rate) for a minting line. */
+  terms?: { version: number; rate: number };
+  era?: string;
+  /** Centi-units, signed. */
+  units?: number;
+  outcome?: CapitalOutcome;
+  /** The line a reversal or a match cites. */
+  cites?: number;
+  reference?: string;
+  reason?: string;
+  /** The words of the gift (from the split row), frozen at the write. */
+  words?: string;
+  label?: string;
+  by?: CapitalHands;
+  /** A post's frozen edition, version and rate. */
+  edition?: string;
+  version?: number;
+  rate?: number;
+}
+
+const PERSISTENT_FIELDS = [
+  'n', 'day', 'at', 'kind', 'holder', 'display', 'source', 'money', 'split', 'broadcast', 'terms', 'era',
+  'units', 'outcome', 'cites', 'reference', 'reason', 'words', 'label', 'by', 'edition', 'version', 'rate',
+] as const;
+
+/**
+ * One line of the capital ledger (see the module header).
+ *
+ * @internal every caller sits in the capital subsystem (`CapitalLogic`, the
+ * fold) — its private collaborator, not author surface.
+ */
+export default class CapitalLine extends Document {
+  static collectionName = Collections.CapitalLedger;
+  static fieldMeta: FieldMeta = Object.fromEntries(
+    PERSISTENT_FIELDS.map((f) => [f, { persistent: true }]),
+  ) as FieldMeta;
+
+  n = 0;
+  day = '';
+  at = 0;
+  kind: CapitalLineKind = 'gift';
+  declare holder?: string;
+  declare display?: string;
+  declare source?: CapitalSource;
+  declare money?: CapitalMoney;
+  declare split?: { path: string; from: string };
+  declare broadcast?: CapitalBroadcast;
+  declare terms?: { version: number; rate: number };
+  declare era?: string;
+  declare units?: number;
+  declare outcome?: CapitalOutcome;
+  declare cites?: number;
+  declare reference?: string;
+  declare reason?: string;
+  declare words?: string;
+  declare label?: string;
+  declare by?: CapitalHands;
+  declare edition?: string;
+  declare version?: number;
+  declare rate?: number;
+
+  /** A new line, unsaved. Absent fields stay absent. */
+  static of(fields: CapitalLineFields): CapitalLine {
+    const line = new CapitalLine();
+    const target = line as unknown as Record<string, unknown>;
+    for (const key of PERSISTENT_FIELDS) {
+      const value = (fields as unknown as Record<string, unknown>)[key];
+      if (value !== undefined) target[key] = value;
+    }
+    return line;
+  }
+
+  /** Every line, oldest first — the fold's warm. */
+  static async all(): Promise<CapitalLine[]> {
+    return CapitalLine.find<CapitalLine>({}, { sort: { n: 1 } });
+  }
+
+  /** One holder set's lines, newest first. */
+  static async ofHolders(holders: readonly string[]): Promise<CapitalLine[]> {
+    if (holders.length === 0) return [];
+    return CapitalLine.find<CapitalLine>({ holder: { $in: [...holders] } }, { sort: { at: -1, n: -1 } });
+  }
+
+  /** The line numbered `n`, or null. */
+  static async numbered(n: number): Promise<CapitalLine | null> {
+    const rows = await CapitalLine.find<CapitalLine>({ n }, { limit: 1 });
+    return rows[0] ?? null;
+  }
+
+  /** The line a platform event already wrote, or null. */
+  static async ofEvent(service: string, eventId: string): Promise<CapitalLine | null> {
+    const rows = await CapitalLine.find<CapitalLine>({ 'source.service': service, 'source.eventId': eventId }, { limit: 1 });
+    return rows[0] ?? null;
+  }
+
+  /** The highest line number written, or 0. */
+  static async lastNumber(): Promise<number> {
+    const rows = await CapitalLine.find<CapitalLine>({}, { sort: { n: -1 }, limit: 1 });
+    return rows[0]?.n ?? 0;
+  }
+
+  /** The line's fields, plain. */
+  toFields(): CapitalLineFields {
+    const out: Record<string, unknown> = {};
+    const self = this as unknown as Record<string, unknown>;
+    for (const key of PERSISTENT_FIELDS) if (self[key] !== undefined) out[key] = self[key];
+    return out as unknown as CapitalLineFields;
+  }
+}

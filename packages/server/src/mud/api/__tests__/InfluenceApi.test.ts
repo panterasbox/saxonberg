@@ -1,15 +1,15 @@
 /**
  * InfluenceApi — the common cross-stock dispatcher. Covers that
- * `'consumer'` delegates to `ConsumerApi` and `'producer'` to `ProducerApi`,
- * that the still-reserved `'capital'` stock returns a defined zero standing
- * tagged with that stock (never a throw), and that `bandOf` reads the
- * delegated band.
+ * `'consumer'` delegates to `ConsumerApi`, `'producer'` to `ProducerApi`
+ * and `'capital'` to `CapitalApi` (capital-faucet W0), and that `bandOf`
+ * reads the delegated band.
  */
 
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { InfluenceApi } from '../influence';
 import { ConsumerApi } from '../consumer';
 import { ProducerApi } from '../producer';
+import { CapitalApi } from '../capital';
 import { InfluenceStanding } from '../../lib/standing/InfluenceStanding';
 import { Band } from '../../lib/standing/Band';
 
@@ -38,10 +38,13 @@ describe('InfluenceApi', () => {
     expect(InfluenceApi.bandOf(S, 'producer').name).toBe('established'); // 20 ≥ established(20)
   });
 
-  it('returns a defined zero standing for the reserved capital stock (no throw)', () => {
-    const st = InfluenceApi.standingOf(S, 'capital');
-    expect(st.stock).toBe('capital');
-    expect(st.scalar).toBe(0);
-    expect(st.band.name).toBe('dormant');
+  it('delegates the capital stock to CapitalApi, the subject and the account roll-up both', () => {
+    const stub = new InfluenceStanding(S, 'capital', 3, Band.fromScalar(3));
+    vi.spyOn(CapitalApi, 'standingOf').mockReturnValue(stub);
+    const forAccount = vi.spyOn(CapitalApi, 'standingForAccount').mockReturnValue(stub);
+
+    expect(InfluenceApi.standingOf(S, 'capital')).toBe(stub);
+    expect(InfluenceApi.standingForAccount('account:u', [S], 'capital')).toBe(stub);
+    expect(forAccount).toHaveBeenCalledWith('account:u', [S]);
   });
 });

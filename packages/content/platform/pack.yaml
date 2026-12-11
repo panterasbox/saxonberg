@@ -52,6 +52,11 @@ requires:
     # The Archivist's half of the archive key — the Archive's, so it
     # follows the Archivist's seat with no write (archive D17, D32).
     - { extent: /ops/archive/share-archivist, holder: { organization: /compact/archive } }
+    # The beta capital terms, the platforms' split rows and the stream's
+    # receiving accounts — the Receivership's, so they follow the
+    # Receiver-General's seat (capital-faucet D10).
+    - { extent: /compact/capital, holder: { organization: /compact/capital } }
+    - { extent: /ops/capital, holder: { organization: /compact/capital } }
 
 # Eager at boot — the union of every applied pack's list is what
 # BootstrapManager runs. `sync-read`: something resolves it synchronously;
@@ -77,6 +82,7 @@ boot:
   - { template: /platform/idea/standings/RenownStandings, role: producer, reason: "warms the renown aggregate cache and arms the reaction+reception taps + recompute schedule at postRegister (self-warming — no Api.boot)", dependsOn: [/platform/idea/EventSubscriptions, /platform/idea/registry/WorldClockRegistry] }
   - { template: /platform/idea/standings/ParticipationStandings, role: producer, reason: "warms the participation aggregate cache and arms the dispatch tap + recompute schedule at postRegister (projection reads renown)", dependsOn: [/platform/idea/standings/RenownStandings] }
   - { template: /platform/idea/standings/ProducerStandings, role: producer, reason: "warms the producer aggregate cache and arms the engagement tap + recompute schedule at postRegister (shared-signal allowlist asserted after the consumer's)", dependsOn: [/platform/idea/standings/ParticipationStandings] }
+  - { template: /platform/idea/standings/CapitalStandings, role: producer, reason: "folds the capital ledger into the capital standing every reader reads synchronously, and arms the founding-supporter login listener (self-warming — without it every capital read is zero)" }
   - { template: /platform/idea/warden/ResidencyWarden, role: producer, reason: "arms the residency sweeps (eviction / reset / spawn) and runs the pin roll — every pinned good stood back up where it was — at postRegister (self-warming — no Api.boot); after the title registries because standing a good up resolves its place", dependsOn: [/platform/idea/registry/WorldClockRegistry, /platform/idea/registry/ChattelRegistry, /platform/idea/registry/ParcelRegistry] }
   - { template: /platform/idea/warden/SandboxWarden, role: producer, reason: "arms the sandbox orphan sweeper at postRegister (the discard doctrine's first pass)" }
   - { template: /platform/idea/EmploymentEngine, role: producer, reason: "arms the recurring game-time roster tick at postRegister (the immediate boot pass is the sequencer's tickRoster line — P2)", dependsOn: [/platform/idea/CentralBank] }

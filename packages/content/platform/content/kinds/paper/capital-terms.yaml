@@ -1,0 +1,30 @@
+# The beta capital terms (capital-faucet D8): the text a supporter is
+# promised, drafted by the Receiver-General's seat and POSTED by it —
+# posting freezes the draft into an `edition` and writes a `post` line on
+# the capital ledger; that line is the switch, never a flag. The draft is
+# read by path (`/compact/capital/terms/beta`); `rate` and `era` are the
+# terms' own figures, so a new rate is a new posted version.
+title: Capital terms
+traits:
+  paper:
+    template: |-
+      {{ title }}
+
+      {{ short }}
+      {% for s in sections %}
+      {{ s.heading }}
+
+      {{ s.text }}{% endfor %}
+  shipped: { in-tree: terms }
+  titled: { field: title }
+fields:
+  title: { type: string, required: true }
+  # The one-paragraph version every ledger reply opens with.
+  short: { type: string, required: true }
+  # The one line the ticker carries while the terms are posted.
+  tickerLine: { type: string, required: true }
+  # Units of capital standing per net US dollar.
+  rate: { type: number, required: true }
+  # The era a minted line is stamped with (`/compact/law/eras/<era>`).
+  era: { type: string, required: true }
+  sections: { type: list, required: true }

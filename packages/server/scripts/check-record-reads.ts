@@ -46,6 +46,7 @@ const PRIVATE_RECORD_MODULES: ReadonlyMap<string, string> = new Map([
   ["/lib/standing/RenownEvent", "renown_events"],
   ["/lib/standing/ParticipationEvent", "participation_events"],
   ["/lib/standing/ProducerEvent", "producer_events"],
+  ["/lib/standing/CapitalLine", "capital_ledger"],
   ["/lib/standing/AuthoringEvent", "authoring_events"],
   ["/lib/standing/Position", "positions"],
   ["/lib/chronicle/ChronicleEntry", "chronicles"],

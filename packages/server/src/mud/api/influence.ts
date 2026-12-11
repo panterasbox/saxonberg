@@ -4,13 +4,12 @@
  * shared `InfluenceStanding` / `Band` output shape.
  *
  * The three-stock contract made structural. `standingOf(subject, stock)`
- * delegates by stock to the stock's home — today only `'consumer'`
- * (→ {@link ConsumerApi}); `'capital'` and `'producer'` are reserved values
- * (their faucets are the Twitch and CMS/AOP builds) and return a defined
- * **zero standing** tagged with that stock, never a throw. The symmetry
- * lives here at the standing/band layer; the asymmetry (each stock's faucet
- * and formula) stays in the stock's own Api — capital is `concave($)`, not
- * `engagement × quality`, so no shared formula could fit.
+ * delegates by stock to the stock's home — `'consumer'` → {@link ConsumerApi},
+ * `'producer'` → {@link ProducerApi}, `'capital'` → {@link CapitalApi}. The
+ * symmetry lives here at the standing/band layer; the asymmetry (each
+ * stock's faucet and formula) stays in the stock's own Api — capital is
+ * linear in net US dollars at a posted rate, not `engagement × quality`, so
+ * no shared formula could fit.
  *
  * InfluenceApi owns no faucet and no logic singleton: the consumer
  * projection lives in `ConsumerLogic`; this is pure dispatch.
@@ -18,6 +17,7 @@
 
 import { ConsumerApi } from './consumer';
 import { ProducerApi } from './producer';
+import { CapitalApi } from './capital';
 import { InfluenceStanding } from '../lib/standing/InfluenceStanding';
 import type { Stock } from '../lib/standing/InfluenceStanding';
 import type { Band } from '../lib/standing/Band';
@@ -69,13 +69,12 @@ export class InfluenceApi {
   /**
    * A subject's measured standing in `stock`, carrying the `stock` tag and
    * its band. `'consumer'` delegates to {@link ConsumerApi}, `'producer'` to
-   * {@link ProducerApi}; the still-reserved `'capital'` stock returns a
-   * defined zero standing tagged with that stock.
+   * {@link ProducerApi}, `'capital'` to {@link CapitalApi}.
    */
   public static standingOf(subjectId: string, stock: Stock): InfluenceStanding {
     if (stock === 'consumer') return ConsumerApi.standingOf(subjectId);
     if (stock === 'producer') return ProducerApi.standingOf(subjectId);
-    return InfluenceStanding.zero(subjectId, stock);
+    return CapitalApi.standingOf(subjectId);
   }
 
   /**
@@ -83,8 +82,8 @@ export class InfluenceApi {
    *
    * `subject` names what was measured; `members` are the per-character
    * subject keys the account owns. Only account-level stocks have a
-   * roll-up: `'producer'` sums (see `ProducerLogic`), `'capital'` has no
-   * faucet and returns a tagged zero, and `'consumer'` is character-level
+   * roll-up: `'producer'` sums (see `ProducerLogic`), `'capital'` answers
+   * its Compact character's units (see `CapitalLogic`), and `'consumer'` is character-level
    * so asking for an account roll-up of it is a caller error.
    *
    * ⭐ Two entry points, one formula. `standingForHost` resolves a host
@@ -101,6 +100,9 @@ export class InfluenceApi {
   ): InfluenceStanding {
     if (stock === 'producer') {
       return ProducerApi.standingForAccount(subject, members);
+    }
+    if (stock === 'capital') {
+      return CapitalApi.standingForAccount(subject, members);
     }
     // `consumer` is character-level; there is no account roll-up of it,
     // and inventing one here would contradict STOCK_LEVEL.

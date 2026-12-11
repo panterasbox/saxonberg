@@ -1,0 +1,32 @@
+# Twitch's split (capital-faucet D5; ruling 5, 9, 10). A sub is valued at its
+# tier's US list price less Twitch's share; a gift sub at the same price per
+# sub, credited to the gifter; bits at a cent each. A Prime sub is held under
+# Twitch itself (`twitch:prime`) at what Twitch pays for it — standing claimed
+# by no one. `channel:` is the stream's own Twitch channel handle (login): the
+# Receiver-General adds it before posting; absent, nothing is recorded.
+# Each product's `label` names the gift, `words` says where its money went,
+# and `held` (if any) is how a line that earns nothing names it.
+service: twitch
+
+effective:
+  - from: "2026-01-01"
+    products:
+      sub:
+        prices: { "1000": 4.99, "2000": 9.99, "3000": 24.99 }
+        kept: 0.5
+        label: "sub (tier {{ tierWord }})"
+        words: "paid {{ paid }} on Twitch · Twitch kept {{ kept }} · {{ net }} reached the project"
+      gift:
+        prices: { "1000": 4.99, "2000": 9.99, "3000": 24.99 }
+        kept: 0.5
+        label: "{{ count }} gift sub{% if count != 1 %}s{% endif %} (tier {{ tierWord }})"
+        words: "paid {{ paid }} on Twitch · Twitch kept {{ kept }} · {{ net }} reached the project"
+      bits:
+        netEach: 0.01
+        label: "{{ count }} bits"
+        held: "{{ count }} bits on Twitch"
+        words: "{{ net }} reached the project (Twitch pays a cent a bit)"
+      prime:
+        netEach: 2.50
+        label: "Prime sub"
+        words: "Twitch paid {{ net }} for it (Prime Gaming) · held by Twitch, counts for nobody"

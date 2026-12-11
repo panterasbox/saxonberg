@@ -83,6 +83,7 @@ export const COLLECTION_POLICIES: Readonly<
   [Collections.BankSupply]: { verb: 'shadow', mode: 'skip' },
   [Collections.Beliefs]: { verb: 'pass', mark: true },
   [Collections.Blueprints]: { verb: 'refuse' },
+  [Collections.CapitalLedger]: { verb: 'refuse' },
   [Collections.Channels]: { verb: 'refuse' },
   [Collections.Chattel]: { verb: 'refuse' },
   [Collections.ChattelEvents]: { verb: 'refuse' },

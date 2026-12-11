@@ -102,6 +102,12 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.BankSupply]: { verb: 'wipe' },
   [Collections.Beliefs]: { verb: 'wipe' },
   [Collections.Blueprints]: { verb: 'wipe' },
+  [Collections.CapitalLedger]: {
+    verb: 'keep',
+    because:
+      'real-money record: a gift is kept forever and votes now (the beta ' +
+      'terms), so the nightly wipe and the ledger never touch',
+  },
   [Collections.Channels]: { verb: 'wipe' },
   [Collections.Chattel]: { verb: 'wipe' },
   [Collections.ChattelEvents]: { verb: 'wipe' },
