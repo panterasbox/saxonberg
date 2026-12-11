@@ -1250,9 +1250,10 @@ Not a design — the owner's position, recorded so the labor design starts from 
   publication-slate § 4.3) cannot be the whole of labor.
 - **The owner's own work should earn on its merits** — *"at some point I do need to earn something just on the merits
   of I wrote all this shit and that's how its supposed to work"* — not now: *"I dont need any standing yet."*
-- **The first people labor must pay are the moderators**, and the numbers cannot be set until consumer and capital are
-  sized too — *"in order to do that we need to figure out everything else too I suspect. just to know what the numbers
-  should be."*
+- **The first people labor must pay are the moderators**, and their numbers cannot be set until **the other kinds of
+  labor** are sized against them — *"in order to do that we need to figure out everything else too I suspect. just to
+  know what the numbers should be."* ⚠ Not against consumer or capital: *"every house is independent. its moderation
+  against other types of labor."* Each chamber's standing is sized within its own chamber.
 - **Today:** consumer has a placeholder grant per account (the floor build); labor has nothing; the owner's pool for
   rewarding people is the bounty system (capital-allocation-slate § 1).
 - **Recording is not minting.** Whatever labor becomes, it needs the record to be right first: authorship keyed on the
