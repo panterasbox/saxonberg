@@ -21,4 +21,16 @@ if printf '%s\n' "$cmd" | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g" | tr ';&|' '\n\
     jq -n --arg r "$reason" '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:$r}}'
   fi
 fi
+# ⛔ One server typecheck at a time, box-wide (orchestrator, 2026-12-06/10).
+# A server `tsc --noEmit` holds 1.6–4 GB. Two at once stalled memory twice:
+# 12-06 (3.6 + 1.6 GB, 341 MB free) and 12-10 (4 + 2.8 GB, 433 MB free, a 75%
+# full stall). Messages did not hold, so this refuses a second while any
+# tsc --noEmit is already running in any worktree.
+if printf '%s\n' "$cmd" | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g" | grep -Eq '(^|[^A-Za-z0-9_-])tsc( |$)[^;&|]*--noEmit'; then
+  running=$(pgrep -af 'typescript/bin/tsc .*--noEmit|tsc --noEmit' 2>/dev/null | grep -v -E 'pgrep|guard-expensive-runs' | head -1)
+  if [ -n "$running" ]; then
+    reason="Blocked: another typecheck is already running on this box (${running%% *}: one tsc --noEmit at a time; two at once have stalled memory twice). Wait for it to finish (check: pgrep -af 'tsc --noEmit'), then run yours."
+    jq -n --arg r "$reason" '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:$r}}'
+  fi
+fi
 exit 0
