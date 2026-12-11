@@ -484,7 +484,7 @@ The owner's ruling (*Surface decisions*) is all that is decided. To go through w
 - ~~**E1**~~ — how the house votes to close nominations: **decided** (the owner, 2026-12-10: *"a, same as a bill"*) —
   a standing position, support or oppose, weighted by the member's standing in that house and growing as it is held,
   counted by the same carry rule and quorum as a bill; when it carries, nominations close.
-- **E2** — how the house votes to elect:
+- ~~**E2**~~ — how the house votes to elect, **decided**:
   - ~~counting~~ — **decided** (the owner, 2026-12-10: *"a, ranked choice"*): weighted ranked choice — each member
     ranks the candidates, each ballot weighs the member's standing in this house, the lowest is dropped round by round
     until one holds a majority of the weight.
@@ -492,7 +492,8 @@ The owner's ruling (*Surface decisions*) is all that is decided. To go through w
     nominations close, 7 days, a placeholder `config` setting like the floor's others.
   - ~~a quorum~~ — **decided** (the owner, 2026-12-10: *"b, whoever votes decides"*): none; the quorum was met when
     the house closed nominations, and whoever votes in the window decides.
-  - a tie — open.
+  - ~~a tie~~ — **decided** (the owner, 2026-12-10: *"a, runoff"*): a fresh 7-day vote between only the tied
+    candidates; if nobody votes at all, nominations reopen.
 - **E3** — what the Clerk of the Courts does to attest, and when the Clerk's seat is empty.
 - **E4** — which houses: the Capital House only, or every vacant Speaker seat.
 - **E5** — what others see when a Speaker is elected.
