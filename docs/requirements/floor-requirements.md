@@ -323,7 +323,34 @@ deliberation in private"*), the interim election bylaws, and the reason rows. No
 
 ### The screen
 
-The front page's Speaker-vote block and the Fund chamber row; otherwise the terminal.
+**Govern** (provisional — the owner, 2026-12-10: *"I'll just go with whatever you design for now but I'll probably
+have a dedicated design session for it later once all the server machinery is final"*):
+
+```
+┌ Govern ───────────────────────────────────────────────────────────────┐
+│ rail          │ STAGE                                     │ PANEL      │
+│ The floor     │  The floor                                │ Bill 12    │
+│  · docket     │  ┌ On the floor ───────────────────────┐  │ text · diff│
+│ Houses        │  │ 12 Consumer standing from tips      │  │ positions  │
+│  · Capital    │  │    Capital ████████░░ 61% · quorum  │  │ certified? │
+│  · Labor      │  │    Labor   — no quorum              │  │ [support]  │
+│  · Consumer   │  │    Consumer— no quorum              │  │ [oppose]   │
+│ Election      │  ├ Seeking a second ───────────────────┤  │ thread ↓   │
+│ Laws          │  │ 14 Capture labor standing … [second]│  │ (argument  │
+│ Rooms         │  ├ Awaiting the PM / recently ─────────┤  │  board)    │
+│               │  The first election: waiting · trigger…   │            │
+└───────────────────────────────────────────────────────────────────────┘
+```
+
+- **The rail is the tree**: the floor, the houses, the election, the laws (each law's subject), the rooms you may
+  read — each a path.
+- **The stage**: the docket (default), a house (roll, quorum, Speaker, certifications), the election (phase,
+  statements, your ballot; while waiting, the trigger and what to watch), a law or a room (its board and chat).
+- **The panel**: the opened card — a bill's text, diff, houses, positions by name, certifications, your position's
+  buttons, its argument thread. Every button sends a command, so the terminal and the screen are one interface.
+- **Phone**: the stage alone, the rail as a menu, a card full screen.
+
+Elsewhere: the front page's Speaker-vote block and the Fund chamber row.
 
 ## Surface decisions
 
