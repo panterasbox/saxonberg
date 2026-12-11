@@ -332,17 +332,17 @@ No class gains a mixin; no value moves off a row (P20 n/a); no file moves (P26 n
   `gen:schema`; `CapitalLine`; `CapitalApi`/`CapitalLogic`/`CapitalStandings` with `recompute` and the two sync reads;
   `InfluenceApi` forwards; the three kinds; the draft terms row (from the compact-law branch's revision with the
   2026-12-10 rulings applied: rate 1, the decay and Patreon lines struck, the two-parties paragraph), split rows, the
-  `beta` era row; office, organization, pens, title claims (**G4**); the P23 proof. *Accept:* capital is still zero
+  `beta` era row; the Offices Act's **Schedule S.8** text (ruling 13) and the office, the Receivership organization, pens, title claims; the P23 proof; the line-id sequence on `CapitalLine` (ruling 12). *Accept:* capital is still zero
   everywhere; `office list` shows the seat vacant; gates green. Commit `feat(capital): the ledger, the fold and the seat`.
 - **W1 — the terms, posted.** D8, D16, D17. `capital terms|post|withdraw`; reason rows; `/api/front/terms` + `Terms.tsx`
   + a footer link; the crawl source. *Accept:* drive 1, 2 and the page half of 11. Commit `feat(capital): posting the terms is the switch`.
 - **W2 — money in, lines out.** D2, D5, D6, D7, D11, D13. `money`/`eventId` in the three readers (+ staging widened:
-  tier, prime, a Super Chat's amount and currency); `dispatchSupport` → `record`; `CapitalSplit`; match and plus-one.
+  tier, prime, a Super Chat's amount and currency); `dispatchSupport` → `record`; `CapitalSplit` (rows for every ruling-9 channel; a membership price row per level); the **`twitch:prime`** holder for Prime subs (ruling 10 — a holder key no account can link; record the D-line); match and plus-one per ruling 11 (held gifts matched, the founder's own not, reversal reverses its match, plus one once).
   *Accept:* unit tests for every outcome, both rates, a redelivered event, the invariant (*supporters + 1 ≤ founder*
   after every write); drive 4, 6, 8, 10, 11. Commit `feat(capital): gifts become lines`.
 - **W3 — what a supporter sees.** D4. `standing`'s Fund line and its two options; `Login` sends `fund`; the client chip;
   the `accountChanged` sites; help. *Accept:* drive 3, 7. Commit `feat(capital): standing reads the ledger`.
-- **W4 — the deed and the reversal.** D12, D14. The `PlayerLoggedIn` listener; `capital reverse`. *Accept:* drive 5, 9.
+- **W4 — the deed and the reversal.** D12, D14. The `PlayerLoggedIn` listener; `capital reverse` and **`capital lines <who>`** (ruling 12); every refusal and line in the requirements' § Words verbatim. *Accept:* drive 5, 9.
   Commit `feat(capital): the founding supporter deed; reversals`.
 - **W5 — survival and the seam.** D18. `TestHooks.forceReset`; `recompute` after a wipe; the restart and reset reads;
   a tally over capital positions through the existing conviction count; the wire flow; `docs/subsystems/capital.md`
