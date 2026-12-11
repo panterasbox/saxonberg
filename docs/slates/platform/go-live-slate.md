@@ -581,6 +581,30 @@ Each is a gap to decide, not a decision.
    walk) by early February. The faucet's gating chain is now hosting → a passed drill → the terms carrying § 8 item 9's
    statements → the first `capital post`.
 
+### ⭐ The build queue (2026-12-11) **[DECIDED — the owner: *"yes write it into the slate"*]**
+
+The order the orchestrator assigns from as lanes free up. In flight when written: the floor (build-1), data and
+capacity (!817), the first hour (!821), the capital faucet (!822).
+
+| # | build | contents | why this slot |
+|---|---|---|---|
+| 1 | **Security hotfix** | #263 — chat copies player-typed markup to the wire (closes #86, #87) | security; small |
+| 2 | **The launch world** | the small Market Street (shops, banking, its TPA gate); Terminus, Hinkley Hills and the rest moved into the test harness pack (Roundup gap 4) | everything after it is tested in this world; the biggest move, so early |
+| 3 | **Live ops** | deploy by hot reload; the graceful restart (countdown, a shutdown save that finishes); the version in the game; the weekly notes document ([releases-slate](./releases-slate.md) § 4–5); #46, #47, #197, #255 | the box must update without kicking players before the January streams |
+| 4 | **The money audit** | every zorkmid path, the standing conservation check, #209, #193, #191 (Roundup gap 5) | money is real on launch night |
+| 5 | **The front door** | the age question (#261); the terms and privacy links; the **Link Twitch / Kick** buttons in Settings (the faucet credits linked identities); the starter phone posting on arrival; a fresh look at the forum client (Roundup gap 8) | what a newcomer touches first |
+| 6 | **0c — capital for the demo** | bounties, the time deposit, the escrowed raise ([capital-allocation-slate](../society/capital-allocation-slate.md)) | after the money audit — it moves zorkmids between members |
+| 7 | **Show night** | the rundown, `rodney agenda load`, the chapter button, the Stream Deck page (§ 7) | wanted for the January shows, not blocking |
+| 8 | **The launch walk** | one sweep of the whole launch world, fixing first-visit bugs as found (Roundup gap 6) | last — once 1–7 stand |
+
+**After launch, or when a lane is idle:** the game MCP (tokens; contribution reporting —
+[publication-slate § 2](./publication-slate.md)), the moderation seats for the show's crew and the floor's deputies,
+the launch prison, labor attribution as recording only (#247, the git backfill — attribution-slate § The labor
+question).
+
+**The owner's own:** the Twitch and Kick keys on the live box (#65); the Discord icon (the hex —
+[brand](../../design/brand/README.md)); registering the trademarks.
+
 ### The phases — alpha, beta, Ratification (2026-12-11) **[DECIDED — the owner]**
 
 The owner: *"I dont even really think we're ready to call this a beta. It's an alpha if it's anything. We've never
