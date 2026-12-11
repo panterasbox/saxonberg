@@ -843,6 +843,46 @@ outside the labor-code-sweep slate.
   subject shows § The words' closed line (*‹path› is closed. It continues at ‹pointer›.*). The rail's footnote is
   the requirements' one sentence; its empty note and the forum landing name `subject make` / `forum on` instead of
   `forum make`. No client button sent a retired subcommand (grep empty), so none was rewired.
+- **D59 — The bill register's row sits in its class's folder (W4; owner ruling 2026-12-11).** The row is
+  `/compact/legislature/floor-register/bill` (was the plan's `/compact/legislature/idea/BillRegister`): `lint:folders`
+  counts every folder named for no class as a subject folder, and the plan's path cost two (`/compact/legislature`,
+  `…/idea`); this costs one, raised 841 → 842 by ruling. It still files `/compact/legislature/bills/<n>`, owner
+  `/compact/legislature`. W6's election register is `…/floor-register/election`.
+- **D60 — `lint:subcommand-words` 53 → 55 (W4; owner ruling 2026-12-11).** `bill drop` (flat `drop`) and `bill draft`
+  (ranching's flat `draft`) — `bill draft` added to the floor's sheet words; the ruled maximum is now 58.
+- **D61 — Three settings now, not one (W4).** The live count in step 3 prints quorum and "not yet carried", so
+  `legislature.carryShare` and `legislature.quorumShare` are declared beside `legislature.secondLapseSeconds`, valued
+  as the Settings table says (`settings/social/legislature.yaml`). The other four are W5's.
+- **D62 — A house with no weight has no quorum (W4).** `HouseCount.quorumMet` is `total > 0 ∧ present ≥ share ×
+  total`; before, an empty house (the Labor House at go-live) read *quorum met* with nothing present.
+- **D63 — A draft carries the floor's markers beside the law (W4).** `--amends` keeps the law's own `title` and
+  text and adds `amends: <law path>` and `billTitle`; `bill amend` adds `bill: <n>` (D7). `file` strips all three
+  before freezing, so a version's `body` is the law alone (D8's write stays clean). A new law's skeleton is
+  `instrument: directive`, `status: draft`, `version: v0`, no articles. A draft's name is its title's words,
+  hyphenated (the transcript's shorter `capture-labor-standing` is not a derivable rule); an amendment's is
+  `bill-<n>-amendment`.
+- **D64 — `bill amend` needs a version on the floor (W4).** § The words word the new version's reply as *version
+  ‹v−1› stays on the floor until then*, true only beside a version on the floor, so a bill still seeking its first
+  second is refused *Bill ‹n› is not on the floor.*; a lapsed one *… is lapsed; it cannot be amended.* `bill second`
+  seconds the newest version waiting; with none waiting and one on the floor it is *already on the floor*.
+- **D65 — The W4 stages derive, nothing is appended for them (W4).** *Seeking a second*, *on the floor* and the
+  unseconded lapse are read off the versions, the `seconded` events and the clock (D3); the lapse appends no event
+  (W5's reconcile adds `lapsed` when the notice needs it). An event kind the stage function does not know throws.
+  One write turn for the whole floor (D11's chain, not per record — the floor's writes are few).
+- **D66 — `file`, `second`, `support`/`oppose`/`drop` need the Compact character; `draft` and `amend` do not (W4).**
+  A draft is a private paper in a home; putting anything before the Compact is a Compact act (*Only your Compact
+  character takes part in the Compact.*). The own-account check of D17 reads the account's `playerIds`, so no
+  character of the filer's account seconds its version.
+- **D67 — How the text and diff print (W4).** The law kind gained a `paper` template (title, preamble, each article
+  and provision by id, a provision to a line): `bill <n>` prints the version's text from it, then — for a bill that
+  amends a law — *Diff against ‹law›:* and the changed lines marked `+`/`-` (unchanged lines are not repeated). A new
+  law has no diff section. `DocumentApi.diffOf(path | null, kind, data)` takes the frozen body as data (it is at no
+  path) and returns its lines with the diff (`DocumentDiff`, in `lib/document/Edition.ts` beside `DocumentPages`).
+  ⚠ The template also changes what `read` shows of any law (its text, where it showed a title line).
+- **D68 — The docket's empty lists (W4).** *Seeking a second: none.* and *On the floor: none.* follow the transcript's
+  *Awaiting the Prime Minister: none.*; *Recently:* is omitted when empty, and lists every closed bill, newest first
+  (bills die nightly with the accounts, so the list is the day's). ⚑ Both are readings of the transcript, for the
+  owner to confirm.
 ---
 
 ## ⭐⭐ Host placement
@@ -1029,6 +1069,15 @@ function knows every stage; only *seeking a second*, *on the floor* and the unse
 *Acceptance:* drive steps 1 (bill half), 2, 3, 11 (a new version keeps the number; the old leaves at the second;
 positions do not carry); C-a3 as a wire step. *Lands alone:* a bill can be drafted, filed, seconded, argued and
 counted live; nothing certifies yet, which is the same as every house lacking a quorum. Commit `feat(floor): W4`.
+✅ **Done** (`85c674c4f1`, ~1h35). Landed as planned with D59–D68; `bill sign|veto` left to W5 (their controllers and
+words are W5's, and `sign` may be a flat verb — no subcommand without its controller). Surprises: the law kind had no
+paper, so a bill had no text to show or diff (D67); the empty Labor House read *quorum met* (D62); the register's
+plan path cost two subject folders (D59). Also fixed in passing: W2's `not-board-member` row lacked its `path` fact,
+`PaperKinds.test` still asserted `documents` is `keep` (D32 made it `wipe-except`), two ratchets re-pinned down.
+Wire (WIRE_PORT=2112, owned worlds, reset first): `floor.dirty` 4/4 (steps 1 bill half, 2, 3, 11; 20 min, 17 of them
+the fresh-world boot — 900 s is not enough for a fresh database now, `WIRE_BOOT_TIMEOUT` raised for the run);
+`floor.census.dirty` 9/9 (C-a1, C-a2, C-a3, C-b1…C-b6). Step 2's no-standing check failed once for real — every
+account holds the consumer grant, so a second with *no* standing needs a staged zero (B2).
 
 **W5 — The houses, certification, the PM, the notices, the front page.** *(D8, D11, D12, D15, D16, D26, D33, D34;
 S12, S15)*
