@@ -520,8 +520,13 @@ Each is a gap to decide, not a decision.
    and nothing is kept. The terms of use state the minimum; the privacy policy says what is kept, for how long and who
    reads it (privacy-slate § 5 and § 5a are its source). Owed: the age question (code — a build), and both documents
    drafted and published on the front page before the Twitch launch.
-3. **Build 0c — capital for the demo** (demand-slate § 6b: PM bounties, time deposits, the venture raise) was ruled
-   *"with build 0b, before the Twitch launch"*. Nothing is in flight. Still on the path?
+3. **Build 0c — capital for the demo** — **decided 2026-12-11: on the path, before the launch** (the owner: *"we should
+   build this I think we have time to fit it in"*). Its design is [capital-allocation-slate](../society/capital-allocation-slate.md):
+   PM bounties (§ 1), the time deposit at the Governor's rate and the escrowed raise (§ 4), the law and its offices
+   (§ 5), the pipeline, insurance and where it is seen (§ 5a–c). Three items stay open for its requirements (§ 7: the
+   opening rate and terms, what a raise's plan must state and its deadline, selling shares before a venture trades);
+   its received law is written when it ships, code-first. Bundle: **with #209** (the banking races) — escrow, interest
+   and member-to-member money are exactly where lost concurrent updates bite, so the fix belongs in the same build.
 4. **Which world is live at launch.** demand-slate § 6b's builds 2–4 (Market Street, the bar's run, the homepage
    line) and the Saxonberg capital were the path to the homepage line; the owner has since called the localities other
    than the lounge placeholder (12-10). The launch content needs a ruling: what a newcomer walks into, and whether
