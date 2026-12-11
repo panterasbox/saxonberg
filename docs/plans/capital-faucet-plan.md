@@ -516,6 +516,12 @@ path) · suite: re-runs at the next suite moment · cost: 0.
   call re-arms it once the event bus stands) and runs the answer under the Api's root, into the gated
   `CapitalLogic.answerLogin`.
 - **Run 3 — 14/14**, no capital errors in either world's log (boot, and after the restart).
+- **Run 4 — 14/15** (after one standing, the labor rename and alpha; the script grew step 12½, a merit award). Step 14
+  failed on its own check: the ledger compared across the reset included the Make award, which goes with the wiped
+  character. The check now compares Fund's lines (`bfa6aba0a6`).
+- **Run 5 — 15/15.**
+- **The walk** (`e2e/tests/capital-faucet-walk.spec.ts`) — 6/6 stations, on a fresh `reset:db`; it assumes no terms
+  have been posted yet, so it fails at station 1 on the database a drive just used.
 
 Soak drive: `capital-month`.
 
