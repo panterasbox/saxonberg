@@ -198,3 +198,29 @@ describe('LoadBearing — the burden in the water (underwater review)', () => {
     expect(c.getLoadRatio(1000)).toBe(0);
   });
 });
+
+// ⭐ The load as a band (first-hour D2): `burdenWords` is a wording of it,
+// at the same ratios as before.
+describe('LoadBearing — burdenBand and its sentences', () => {
+  beforeEach(() => installV1QuantityMarshallers());
+  afterEach(() => StuffApi.clearAll());
+
+  it('bands the load ratio and words each band as before', () => {
+    const c = bearerCreature();
+    const cases: [number, string, string | null][] = [
+      [0, 'none', null],
+      [0.04, 'none', null],
+      [0.1, 'light', 'Your load is light.'],
+      [0.5, 'fair', 'You are carrying a fair load.'],
+      [0.9, 'laden', 'You are well laden.'],
+      [OVERLOAD_FACTOR, 'heavy', 'You are heavily burdened.'],
+      [OVERLOAD_FACTOR + 0.1, 'over', 'You are carrying more than you can bear.'],
+      [Infinity, 'over', 'You are carrying more than you can bear.'],
+    ];
+    for (const [ratio, band, words] of cases) {
+      c.getLoadRatio = () => ratio;
+      expect(c.burdenBand(), String(ratio)).toBe(band);
+      expect(c.burdenWords(), String(ratio)).toBe(words);
+    }
+  });
+});

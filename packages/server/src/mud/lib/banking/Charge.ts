@@ -72,6 +72,17 @@ export type SettlementMethod =
   | { kind: "cash" }
   | { kind: "credential"; fromBank?: string };
 
+/**
+ * ⭐ Which leg a settlement would clear by, and for how much (first-hour
+ * W0): `credential` pays the amount exactly; `cash` pays the whole-zorkmid
+ * total (`Coinage.cashTotal`). Read without acting — the same preconditions
+ * `settle` checks, asked first.
+ */
+export interface SettleQuote {
+  by: "credential" | "cash";
+  pays: Money;
+}
+
 /** A receipt the settlement scene reads to name what cleared (and how). */
 export interface SettlementReceipt {
   method: "cash" | "credential";

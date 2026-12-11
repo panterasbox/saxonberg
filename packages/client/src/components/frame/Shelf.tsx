@@ -353,20 +353,9 @@ export function figureFor(
       if (b === undefined) {
         return { state: "empty", reason: "the body has not been read yet" };
       }
-      // The breath word leads; hunger and thirst only when they are
-      // saying something. `fresh · fed · fine` would be three words of
-      // nothing, and *fresh* is the whole of it.
-      // ⭐ Asleep (sleep D8) leads when it is true.
-      const parts = b.asleep ? ["asleep", b.breath] : [b.breath];
-      if (b.hunger !== "full" && b.hunger !== "fed") parts.push(b.hunger);
-      if (b.thirst !== "fine") parts.push(b.thirst);
-      // ⭐ Pain (pain D9) rides only while there is some.
-      if (b.pain) parts.push(b.pain);
-      // ⭐ Sleepiness (sleep D8) — drowsy · weary · exhausted — the same.
-      if (b.sleepiness) parts.push(b.sleepiness);
-      // ⭐ The mind (mind D16) — unsettled · frayed · ragged — only below steady.
-      if (b.mind) parts.push(b.mind);
-      return { state: "live", value: parts.join(" · ") };
+      // ⭐ The line is joined once, on the server (first-hour D1), so the
+      // shelf and `score` say the same words.
+      return { state: "live", value: b.words.join(" · ") };
     }
     default:
       // Unreachable while every `live` row is handled above. A new live

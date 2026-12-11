@@ -181,6 +181,13 @@ export interface Carrying {
   /** ⭐ How near `thing` is to the hand (D15); `elsewhere` when it is not on this body. */
   tierOf(thing: Stuff): CarryTier;
   /**
+   * ⭐ The containers this body carries (first-hour D3): each thing with an
+   * inside of its own — a satchel, a pack, a purse — directly on the body
+   * or in a pocket of what it wears. Never a coat (its insides are its
+   * pockets) and never a body. The `i` ledger's bags and `score`'s.
+   */
+  carriedHolders(): (Stuff & Container)[];
+  /**
    * ⭐ Is `item` honestly on this body (D11)? A slot occupant (held, worn);
    * or placed on a host that is itself honest here (a key in a worn coat's
    * pocket, a pouch hung from a worn belt); or inside such a thing. Loose in
@@ -422,6 +429,24 @@ export function CarryingMixin<TBase extends MixinConstructor<Creature>>(Base: TB
     }
 
     // ── tiers (D15) ──
+
+    public carriedHolders(): (Stuff & Container)[] {
+      const self = this as unknown as Stuff & Container;
+      const isHolder = (x: Stuff): x is Stuff & Container =>
+        MixinApi.isContainer(x) && !x.isAgent() && x.hasInterior();
+      const out: (Stuff & Container)[] = [];
+      for (const x of self.getContents()) {
+        if (isHolder(x)) out.push(x);
+        // What is in a pocket of a garment it wears (the garment's own
+        // placed contents, never what is inside its interior).
+        if (MixinApi.isContainer(x) && !x.isAgent() && MixinApi.isPlacing(x)) {
+          for (const c of x.getPlaced()) {
+            if (c.getContainer() === x && c.getPlacement() !== null && isHolder(c)) out.push(c);
+          }
+        }
+      }
+      return out;
+    }
 
     public tierOf(thing: Stuff): CarryTier {
       const self = this as unknown as Stuff & Slotted;
