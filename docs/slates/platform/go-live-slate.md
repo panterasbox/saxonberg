@@ -589,7 +589,7 @@ capacity (!817), the first hour (!821), the capital faucet (!822).
 | # | build | contents | why this slot |
 |---|---|---|---|
 | 1 | **Security hotfix** | #263 — chat copies player-typed markup to the wire (closes #86, #87) | security; small |
-| 2 | **The launch world** | the small Market Street (shops, banking, its TPA gate); Terminus, Hinkley Hills and the rest moved into the test harness pack (Roundup gap 4) | everything after it is tested in this world; the biggest move, so early |
+| 2 | **The launch world** | the small Market Street (shops, banking, its TPA gate); Terminus, Hinkley Hills and the rest moved into the test harness pack (Roundup gap 4); ⚠ **the show's production business moves out of Terminus** with it (its row is `terminus`'s today) and is **renamed from *Bobalu Smallberries Productions* to Pantera's Box + a suffix — leaning *Studio*** ([brand README](../../design/brand/README.md) § Names inside the game) | everything after it is tested in this world; the biggest move, so early |
 | 3 | **Live ops** | deploy by hot reload; the graceful restart (countdown, a shutdown save that finishes); the version in the game; the weekly notes document ([releases-slate](./releases-slate.md) § 4–5); #46, #47, #197, #255 | the box must update without kicking players before the January streams |
 | 4 | **The money audit** | every zorkmid path, the standing conservation check, #209, #193, #191 (Roundup gap 5) | money is real on launch night |
 | 5 | **The front door** | the age question (#261); the terms and privacy links; the **Link Twitch / Kick** buttons in Settings (the faucet credits linked identities); the starter phone posting on arrival; a fresh look at the forum client (Roundup gap 8) | what a newcomer touches first |
