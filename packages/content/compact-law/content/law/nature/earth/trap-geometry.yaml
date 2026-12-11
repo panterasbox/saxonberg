@@ -1,0 +1,62 @@
+# Trap geometry — a law of nature, received from the code that implements it
+# (/system/ground: the fluid body on Deposit, GroundPointMixin; trade-drilling
+# reads it). Census: docs/slates/society/principle-census.md § Water, air and
+# earth.
+title: Trap Geometry
+instrument: natural
+status: draft
+version: v0
+anchor: "Structural trap (wikidata:Q7625064)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/drilling.md § The trap, and why the crest matters
+    - docs/subsystems/drilling.md § Charge
+    - docs/subsystems/drilling.md § The structural read, and the bracket that may not leak
+departs:
+  - Every trap is one fold — a crest, an axis and an elliptical footprint; there are no fault or stratigraphic traps.
+  - The fold's top falls linearly from the crest, so the body is a cone rather than a rounded dome.
+  - The fluid fills the whole closure or nothing; there is no gas cap or water leg below the fluid.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A fluid body lies in a fold: a crest, an axis, two half-extents a
+          and b, and the closure under the crest. The fluid's top at a point
+          is crest − closure·r, where r = √((x/a)² + (y/b)²) for a point x
+          meters along the axis and y across it from the crest (0 at the
+          crest, 1 at the rim; outside the rim there is no body), and its
+          spill point is crest − closure everywhere. So the depth of
+          fluid under a point is closure·(1 − r): all of it over the crest,
+          none at the rim.
+        enforcement: wall
+        deliberation: [the derived leg — no authored top or base]
+      - id: "1.2"
+        text: >-
+          The body is an elliptic cone, its apex at the crest and its base
+          at the spill point. Its capacity is a third of its bounding
+          elliptic cylinder times its pore fraction: (π·a·b/3)·closure·porosity, with porosity 0.2 when the
+          body states none, unless its row states a capacity.
+        enforcement: wall
+        deliberation: ["∫(1 − r) dA over an ellipse — capacityL pins it; DEFAULT_POROSITY 0.2"]
+      - id: "1.3"
+        text: >-
+          Whether a trap holds fluid is fixed by the ground's seed and never
+          drawn. No reading, instrument or skill reveals it; only a bore that
+          reaches the fluid does.
+        enforcement: wall
+        deliberation: [isCharged — pin over lean over Seeded.unit; no field of StructureReading reads charge]
+      - id: "1.4"
+        text: >-
+          A structural reading of a crest at true depth T reads R = T/(1 −
+          u·f), quoted ± f·R, so the quoted range always contains T and its
+          width grows with depth. u is fixed in −1…1 by the ground's seed for
+          each body and observation point. f is set by the reader's
+          competence: untrained 0.5, novice 0.3, competent 0.15, proficient
+          0.08, expert 0.04; never above 0.5.
+        enforcement: wall
+        deliberation: [DEPTH_FRACTION; MAX_ERROR_FRACTION 0.5; Deposit.structureReadingAt]

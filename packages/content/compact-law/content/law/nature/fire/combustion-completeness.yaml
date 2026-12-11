@@ -1,0 +1,113 @@
+# Complete and incomplete combustion — a law of nature, received from the code
+# that implements it (platform lib/fire/: BurnerMixin.completeness, the fire
+# tick's oxygen leg; the scope medium's contents and airChangesPerHour;
+# Atmospheric.setAtmosphere; RespirationMixin's contaminant fold). Census:
+# docs/slates/society/principle-census.md § Fire.
+title: Complete and Incomplete Combustion
+instrument: natural
+status: draft
+version: v0
+anchor: "combustion (wikidata:Q133235)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/fire.md § 4. The presence-gated fire tick + real chemistry — the oxygen leg
+    - docs/subsystems/fire.md § The burner's fuel is a BED
+departs:
+  - Ventilation is air changes per hour counted from a scope's openings, not a worked airflow.
+  - A burning object is either complete or incomplete, with no degree between; only a burner has a degree.
+  - A flame's light is its soot, by one luminosity floor per kind of fuel; there is no flame spectrum.
+articles:
+  - id: "1"
+    title: The air
+    provisions:
+      - id: "1.1"
+        text: >-
+          A scope's air share is 1 − Σ the shares of the other gases in it
+          (breathable-air/1.1). Its ventilation, in air changes per hour, is
+          unlimited where the place holds no air (under the sky, an awning),
+          and otherwise exterior openings × {fire.air.achPerOpening} + open
+          interior openings × {fire.air.achInterior} + {fire.air.achLeak}.
+          Ventilation carries the other gases away.
+        enforcement: wall
+        cites: [breathable-air/1.1, combustion-completeness/S.1]
+        deliberation: [BiomeApi.airShareOf; Atmospheric.airChangesPerHour]
+      - id: "1.2"
+        text: >-
+          A burner's completeness is c = clamp(draught × air share /
+          {fire.air.completeAirShare}, 0, 1), draught 0 to 1. Under water it
+          is 0.
+        enforcement: wall
+        cites: [combustion-completeness/S.2]
+        deliberation: [Burner.completeness]
+  - id: "2"
+    title: Complete and incomplete
+    provisions:
+      - id: "2.1"
+        text: >-
+          A burning object burns complete while its scope's air share is at
+          least {fire.air.completeAirShare}, at {fire.flameTemperatureK} K,
+          and incomplete below it, at {fire.flameTemperatureIncompleteK} K. A
+          burner burns complete only at c = 1. Every fire puts
+          {fire.exhaust.litresPerKg} liters of carbon dioxide into its scope
+          per kilogram burnt; an incomplete one adds
+          {fire.exhaust.smokeLitresPerKg} liters of smoke per kilogram. A
+          scope that holds no air keeps neither.
+        enforcement: wall
+        cites: [combustion-completeness/S.2, combustion-completeness/S.3, combustion-completeness/S.6]
+        deliberation: [FireLogic.advanceFireInRoom — the oxygen leg; emitExhaustInto; Burner.exhaustTick]
+      - id: "2.2"
+        text: >-
+          A burner's flame reaches {fire.flame.baseK} K +
+          {fire.flame.kPerMJkg} K per MJ/kg of its fuel's heat of combustion,
+          weighted by mass across a mixed charge, and no more than its
+          vessel's ceiling. It holds that × ({fire.incompleteTemperatureFactor}
+          + (1 − {fire.incompleteTemperatureFactor}) × c).
+        enforcement: wall
+        cites: [combustion-completeness/S.4, combustion-completeness/S.7]
+        deliberation: [Burner.fuelFlameK; getHeldTemperatureK]
+      - id: "2.3"
+        text: >-
+          Smoke and carbon dioxide are gases that displace air
+          (breathable-air/1.1). The carbon monoxide in smoke poisons by its
+          own dose (breathable-air/1.3).
+        enforcement: wall
+        cites: [breathable-air/1.1, breathable-air/1.3]
+        deliberation: [BiomeApi.contaminantOf → carbonMonoxide]
+      - id: "2.4"
+        text: >-
+          A fire's exhaust fills its scope. When the scope's air share is at
+          or below {fire.air.smotherAirShare}, every burning object and lit
+          burner in it goes out.
+        enforcement: wall
+        cites: [fire-triangle/1.2, combustion-completeness/S.2]
+        deliberation: [FireLogic — the smother check; smotherStarvedBurners]
+      - id: "2.5"
+        text: >-
+          A burner's light is its vessel's rated light × (f + (1 − f)(1 − c))
+          × min(1, power / ({fire.light.fullSizeFraction} × its maximum
+          power)), where f is {fire.light.cleanFloor} for a gas or a worked
+          flame and {fire.light.sootyFloor} for a solid or liquid fuel: more
+          air burns hotter, cleaner and dimmer.
+        enforcement: wall
+        cites: [combustion-completeness/S.5]
+        deliberation: [Burner.getEmittedFlux; luminosityFloor]
+      - id: "2.6"
+        text: >-
+          A fuel's row names what else its exhaust puts in the air. An
+          incomplete fire indoors soots each thing in its scope by 0.01 per
+          kilogram burnt.
+        enforcement: wall
+        deliberation: [combustionProducts; FireLogic.sootTheRoom — SOOT_PER_KG 0.01]
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "Air changes per hour: {fire.air.achPerOpening} per exterior opening, {fire.air.achInterior} per open interior opening, {fire.air.achLeak} leakage.", parameter: { key: [fire.air.achPerOpening, fire.air.achInterior, fire.air.achLeak], value: [4, 1, 0.1], range: [[2, 8], [0.5, 2], [0.05, 0.2]], setBy: the Prime Minister } }
+      - { id: S.2, text: "Fire burns complete from an air share of {fire.air.completeAirShare} and smothers at {fire.air.smotherAirShare}.", parameter: { key: [fire.air.completeAirShare, fire.air.smotherAirShare], value: [0.85, 0.70], range: [[0.8, 0.95], [0.6, 0.78]], setBy: the Prime Minister } }
+      - { id: S.3, text: "Flame {fire.flameTemperatureK} K complete, {fire.flameTemperatureIncompleteK} K incomplete; smoke {fire.exhaust.smokeLitresPerKg} L per kg.", parameter: { key: [fire.flameTemperatureK, fire.flameTemperatureIncompleteK, fire.exhaust.smokeLitresPerKg], value: [1000, 750, 300], range: [[900, 1300], [650, 900], [150, 600]], setBy: the Prime Minister } }
+      - { id: S.6, text: "A kilogram of fuel burns to {fire.exhaust.litresPerKg} L of carbon dioxide.", parameter: { key: fire.exhaust.litresPerKg, value: 950 } }
+      - { id: S.4, text: "{fire.flame.kPerMJkg} K per MJ/kg; a starved burner holds {fire.incompleteTemperatureFactor} of its flame.", parameter: { key: [fire.flame.kPerMJkg, fire.incompleteTemperatureFactor], value: [65, 0.75], range: [[50, 80], [0.6, 0.9]], setBy: the Prime Minister } }
+      - { id: S.7, text: "A flame starts from {fire.flame.baseK} K, the ambient.", parameter: { key: fire.flame.baseK, value: 300 } }
+      - { id: S.5, text: "Luminosity floors {fire.light.cleanFloor} clean, {fire.light.sootyFloor} sooty; full size at {fire.light.fullSizeFraction} of maximum power.", parameter: { key: [fire.light.cleanFloor, fire.light.sootyFloor, fire.light.fullSizeFraction], value: [0.15, 0.6, 0.25], range: [[0.05, 0.3], [0.4, 0.8], [0.1, 0.5]], setBy: the Prime Minister } }

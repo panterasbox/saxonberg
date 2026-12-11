@@ -1,0 +1,68 @@
+# The dose makes the poison — a law of nature, received from the code that
+# implements it (platform lib/metabolism/Metabolic.ts: toxinBurdens, the
+# toxin Condition seed's ToxinBehavior and bands, vomit, applyAntidote).
+# Census: docs/slates/society/principle-census.md § The body.
+title: The Dose Makes the Poison
+instrument: natural
+status: draft
+version: v0
+anchor: "the dose makes the poison (wikidata:Q7776985)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/metabolism.md § Toxin burdens
+    - "docs/subsystems/metabolism.md § vomit + antidote"
+departs:
+  - Each toxin is one burden in one body-wide pool, with no organ it collects in.
+  - Clearance is a fixed amount per minute per toxin (zero-order), the same for every body, whatever its size or liver.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A swallowed toxin waits in the gut, then is absorbed at its row's
+          rate (dose units per game minute). The burden rises by the amount
+          absorbed × the row's potency / body mass in kg. A toxin whose row
+          stores raw dose (alcohol) adds the amount absorbed as it is, and the
+          body is accounted for when the burden is read, by
+          widmark/1.1.
+        enforcement: wall
+        cites: [widmark/1.1]
+        deliberation: [Metabolic.absorbToxin; ToxinBehavior.storeRaw]
+      - id: "1.2"
+        text: >-
+          A burden falls by the row's clearance rate every game minute until
+          it is gone. It has no upper limit.
+        enforcement: wall
+        deliberation: [burden is not a Reserve; clearance floored at 0]
+      - id: "1.3"
+        text: >-
+          What a toxin does depends only on how much is in the body: each
+          toxin has one condition whose severity is the band its burden (for
+          a raw-dose toxin, the reading derived from it) falls in, the bands
+          set on the toxin's row; the condition clears below the lowest band. A substance is
+          an intoxicant when its lowest band is pleasant; otherwise it is a
+          poison.
+        enforcement: wall
+        deliberation: ["one banded Condition per toxin, read live against its bands"]
+      - id: "1.4"
+        text: >-
+          Vomiting removes only what has not yet been absorbed. A body past a
+          toxin's top band with dose still unabsorbed vomits, conscious or not.
+        enforcement: wall
+        deliberation: [MetabolicMixin.vomit — the involuntary path]
+      - id: "1.5"
+        text: >-
+          An antidote removes 0.9 of its toxin's burden at once.
+        enforcement: wall
+        deliberation: [applyAntidote; ANTIDOTE_CRASH_FRACTION; Metabolic.dosePlanFor]
+      - id: "1.6"
+        text: >-
+          A dose whose substance is destroyed by heat is destroyed only if the
+          working reached the temperature its row names. Alcohol and the poisons spoiled food has
+          already grown are not destroyed by cooking.
+        enforcement: wall
+        deliberation: [ToxinTag.labileAtK; spoilage.md § The ingest reach]

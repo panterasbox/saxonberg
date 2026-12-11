@@ -1,0 +1,51 @@
+# Fire spreads through open boundaries — a law of nature, received from the
+# code that implements it (platform lib/fire/: FireApi.onFireTick, the
+# WorldClockRegistry fan-out over occupied scopes; depositHeat; the Sealable
+# read). Census: docs/slates/society/principle-census.md § Fire.
+title: Fire Spreads Through Open Boundaries
+instrument: natural
+status: draft
+version: v0
+anchor: "heat transfer (wikidata:Q179635)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/fire.md § 4. The presence-gated fire tick + real chemistry — spread (D1/D6)
+departs:
+  - Fire spreads only from a scope where a connected player stands; an unwatched fire does not spread.
+  - Heat passes to every combustible in the scope, and in each open neighbor, equally, not by distance.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Every {fire.tickIntervalSeconds} game seconds, a scope with any
+          object burning deposits {fire.radiantJoulesPerTick} J into each
+          combustible in it that is not burning, and
+          {fire.crossBoundaryFraction} of that into each combustible in each
+          scope beyond an open boundary.
+        enforcement: wall
+        parameter: { key: [fire.tickIntervalSeconds, fire.radiantJoulesPerTick, fire.crossBoundaryFraction], value: [30, 700000, 0.4], range: [[15, 60], [350000, 1400000], [0.2, 0.8]], setBy: the Prime Minister }
+        deliberation: [FireLogic.advanceFireInRoom; depositHeat]
+      - id: "1.2"
+        text: >-
+          A closed door, a window, and a blocked way pass no fire.
+        enforcement: wall
+        deliberation: [openNeighboursOf — a shut door and glass are firebreaks]
+      - id: "1.3"
+        text: >-
+          A neighbor catches when the heat it receives carries it past its
+          ignition point; a wet neighbor's point is higher.
+        enforcement: wall
+        cites: [ignition-energy-balance/1.1]
+        deliberation: [tryAutoignite on the spread path]
+      - id: "1.4"
+        text: >-
+          The fire tick runs only in a scope where the body of a connected
+          player stands, and spreads from there into its open neighbors. In
+          any other scope fire does not spread.
+        enforcement: wall
+        deliberation: [onFireTickImpl — fan out over occupied scopes; no offline arson]

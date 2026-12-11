@@ -1,0 +1,43 @@
+# Newton's law of cooling — a law of nature, received from the code that
+# implements it (platform lib/thermal: ThermalMixin, the trajectory contract).
+# Compact law like any statute: the polity may amend it, and an amendment is
+# work for the executive. Census: docs/slates/society/principle-census.md § Heat.
+title: Newton's Law of Cooling
+instrument: natural
+status: draft
+version: v0
+anchor: "Newton's law of cooling (wikidata:Q2902868)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/thermal.md § ThermalMixin, § τ = R·C, § Honest scope
+departs:
+  - A body has one temperature, with no gradient inside it.
+  - Resistance is a table value per kind of wall or garment, not worked out from thickness and area.
+  - A body has one barrier and one wall.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A body's temperature moves toward the temperature of what surrounds
+          it, faster the further apart they are: T(t) = Tₐ + (T₀ − Tₐ)·e^(−t/τ).
+        enforcement: wall
+        deliberation: [ThermalMixin.getTemperature — the closed-form step]
+      - id: "1.2"
+        text: >-
+          The time constant is resistance times capacity: τ = R·C. Capacity is
+          mass times specific heat. Resistance is the medium around the body,
+          its wall, and any insulation holding it — geometry and material,
+          never mass.
+        enforcement: wall
+        deliberation: [thermal.md § τ = R·C]
+      - id: "1.3"
+        text: >-
+          Only a vacuum insulates a closed vessel. A lid keeps the contents in,
+          not the heat.
+        enforcement: wall
+        deliberation: [thing-rows W1 — a shut Sealable no longer reads as vacuum; only a shut Flask]

@@ -1,0 +1,45 @@
+# Weight — a law of nature, received from the code that implements it
+# (platform AtmosphericMixin.gravityNow; LoadBearingMixin.getBorneBurden;
+# Container.reconcilePressing). Census:
+# docs/slates/society/principle-census.md § Materials and making (weight is
+# mass × g).
+title: Weight
+instrument: natural
+status: draft
+version: v0
+anchor: "Weight (wikidata:Q25288)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/size.md § Gravity, synchronously, § Pressed in, or it leaves
+    - docs/subsystems/encumbrance.md § Borne burden — the weighted tree-walk
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A thing's weight is its mass times the gravity of its place. What a
+          body carries counts at its mass × g / 9.81.
+        enforcement: wall
+        deliberation: [gravityNow; getBorneBurden scaled by gravityNow / 9.81]
+      - id: "1.2"
+        text: >-
+          A place's gravity is its own when stated, else inherited outward
+          through what encloses it, else 9.81 m/s².
+        enforcement: wall
+        deliberation: [BiomeApi.resolveGravityFor; SIZE_DEFAULTS.STANDARD_GRAVITY]
+      - id: "1.3"
+        text: >-
+          Mass, size and the hands a thing takes never change with gravity.
+        enforcement: wall
+        deliberation: [size.md § Gravity, synchronously]
+      - id: "1.4"
+        text: >-
+          A thing in a container is held there by its net force: pulled down,
+          a closed bottom holds it; buoyed up, it leaves unless the top is
+          closed; with no gravity, it leaves unless every side is closed.
+        enforcement: wall
+        deliberation: [Container.reconcilePressing]

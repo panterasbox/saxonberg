@@ -1,0 +1,116 @@
+# Trauma by channel — a law of nature, received from the code that implements
+# it (platform MaterialApi.resolveTrauma, read by ConditionApi.inflict;
+# reachInterior for the depth ladder). Census:
+# docs/slates/society/principle-census.md § Materials and making. Every other
+# materials law defers to this one and to material-response.
+title: Trauma by Channel
+instrument: natural
+status: draft
+version: v0
+anchor: "Wound ballistics (wikidata:Q2594967)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/materials-response.md § The response function, § The tearing passthrough
+departs:
+  - Tissue answers by channel and energy alone; neither the tissue's material nor how it is built changes the wound.
+  - A wound's severity is linear in the energy left.
+  - Tearing has no channel of its own yet; it passes straight to an avulsion by its size.
+articles:
+  - id: "1"
+    title: The wound
+    provisions:
+      - id: "1.1"
+        text: >-
+          The energy E left after a body's coverings decides its wound by
+          channel. Below {response.noWoundThreshold} there is no wound: the
+          blow was turned. Otherwise the wound's severity is
+          E × {response.severityPerResidual}.
+        enforcement: wall
+        deliberation: [MaterialApi.resolveTrauma]
+        cites: [material-response/2.1]
+      - id: "1.2"
+        text: >-
+          An edge lacerates, and from E = {response.edge.avulsionThreshold}
+          it tears the tissue away (an avulsion), bone or no bone.
+        enforcement: wall
+        deliberation: [resolveTrauma — the edge ladder]
+      - id: "1.3"
+        text: >-
+          A point punctures. A thrust into a sparse part (a wing, a fin)
+          reaches tissue with {response.fill.sparse} of its energy, into a
+          hollow part {response.fill.hollow}; a solid part takes it all.
+        enforcement: wall
+        deliberation: [resolveTrauma; inflictThroughStack — part.fill]
+      - id: "1.4"
+        text: >-
+          A blow fractures a part with bone from E =
+          {response.blunt.fractureThreshold}; below that, or on a part with no
+          bone, it bruises.
+        enforcement: wall
+        deliberation: [resolveTrauma — blunt]
+      - id: "1.5"
+        text: >-
+          Heat left after the coverings burns, cold freezes (severity
+          E × {response.cold.severityPerResidual}), and a corrosive substance
+          leaves a caustic wound. The no-wound threshold of 1.1 holds for
+          each.
+        enforcement: wall
+        deliberation: [resolveTrauma — thermal, corrosion]
+      - id: "1.6"
+        text: >-
+          The size of a wound and its kind follow from the energy that reached
+          the tissue and nothing else. No one authors a wound.
+        enforcement: wall
+        deliberation: [resolveTrauma — severity and type derive here]
+  - id: "2"
+    title: Depth
+    provisions:
+      - id: "2.1"
+        text: >-
+          An edge, point or blunt wound of severity s above
+          {response.depth.reachThreshold} reaches the organs under its site,
+          the largest first. The k-th organ (from 0) takes severity
+          s − {response.depth.reachThreshold} − k × {response.depth.stepPerOrgan};
+          the reach stops at the first organ that would take no more than the
+          no-wound threshold.
+        enforcement: wall
+        deliberation: [ConditionLogic.reachInterior]
+      - id: "2.2"
+        text: >-
+          Inside, a point punctures and an edge lacerates; a blow tears an
+          organ from severity {response.blunt.ruptureThreshold} and bruises it
+          below.
+        enforcement: wall
+        deliberation: [interiorTypeFor]
+      - id: "2.3"
+        text: >-
+          Heat, cold, corrosion and shock never reach an organ by this law.
+        enforcement: wall
+        deliberation: [reachInterior — mechanical channels only]
+  - id: "3"
+    title: The preview
+    provisions:
+      - id: "3.1"
+        text: >-
+          The preview of a thing's effect resolves a blow of
+          {response.preview.referenceEnergy} through it by this law and
+          material-response (a weapon on a secondary channel at
+          {response.delivery.secondaryFactor} of it; a corrosion preview
+          against a substance that attacks {response.corrosion.previewCorrosiveTo})
+          and shows the band: turned for no wound, grazes below
+          {response.band.grazeMax}, bites below {response.band.biteMax},
+          bites deep above.
+        enforcement: wall
+        deliberation: [MaterialApi.previewBand; severityToBand; the preview-equals-resolve test]
+        cites: [preview-is-outcome/1.1]
+  - id: S
+    title: Schedule — the wound figures
+    provisions:
+      - { id: S.1, text: "No wound below {response.noWoundThreshold}; severity per unit {response.severityPerResidual}; cold severity per unit {response.cold.severityPerResidual}.", parameter: { key: [response.noWoundThreshold, response.severityPerResidual, response.cold.severityPerResidual], value: [0.25, 1, 1], range: [[0.1, 0.5], [0.5, 2], [0.5, 2]], setBy: the Prime Minister } }
+      - { id: S.2, text: "Avulsion from {response.edge.avulsionThreshold}; fracture from {response.blunt.fractureThreshold}; rupture from {response.blunt.ruptureThreshold}.", parameter: { key: [response.edge.avulsionThreshold, response.blunt.fractureThreshold, response.blunt.ruptureThreshold], value: [3, 1.5, 1], range: [[2, 6], [0.75, 3], [0.5, 2]], setBy: the Prime Minister } }
+      - { id: S.3, text: "Depth reach from {response.depth.reachThreshold}, less {response.depth.stepPerOrgan} an organ.", parameter: { key: [response.depth.reachThreshold, response.depth.stepPerOrgan], value: [2, 1], range: [[1, 4], [0.5, 2]], setBy: the Prime Minister } }
+      - { id: S.4, text: "A sparse part {response.fill.sparse}; a hollow part {response.fill.hollow}.", parameter: { key: [response.fill.sparse, response.fill.hollow], value: [0.4, 0.2], range: [[0.2, 0.8], [0.1, 0.4]], setBy: the Prime Minister } }
+      - { id: S.5, text: "Preview energy {response.preview.referenceEnergy}; secondary channel {response.delivery.secondaryFactor}; reference agent {response.corrosion.previewCorrosiveTo}; bands at {response.band.grazeMax} and {response.band.biteMax}.", parameter: { key: [response.preview.referenceEnergy, response.delivery.secondaryFactor, response.corrosion.previewCorrosiveTo, response.band.grazeMax, response.band.biteMax], value: [2, 0.6, once-living, 0.5, 1.5], range: [[1, 4], [0.3, 0.9], null, [0.25, 1], [0.75, 3]], setBy: the Prime Minister } }

@@ -1,0 +1,190 @@
+# Ohm's law — a law of nature, received from the code that implements it
+# (MaterialApi's Ohm's-law primitives: ohmsCurrent, bodyResistance,
+# contactResistance, seriesResistanceOfCoveringStack, resolveShock;
+# ElectricityLogic's conductive graph behind EnergizedMixin.conduct /
+# currentThrough / shockContact; the SustainedShock condition). Census:
+# docs/slates/society/principle-census.md § Electricity — "Ohm's law shock",
+# "Wet skin conducts" and "Armour inversion", folded here as one law: all
+# three are the resistance in I = V/R.
+title: Ohm's Law
+instrument: natural
+status: draft
+version: v0
+anchor: "Ohm's law (wikidata:Q41591)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/electricity.md § The model at a glance, § The graph
+    - docs/subsystems/electricity.md § The armor inversion (emergent) + wet-skin
+    - docs/subsystems/electricity.md § The temporal model, § The vitals coupling
+departs:
+  - "Every source is ideal: it holds its voltage whatever it drives, with no internal resistance and no current limit."
+  - Each bridged body takes the source's whole potential across its own path, as if it stood alone; bodies in parallel do not share the current, and there is no full circuit solution.
+  - "Live contact is only holding the source, being held by it, or standing in the same conductive floor as a source lying there; holding hands, a damp floor below the pool threshold and humid air do not conduct."
+  - A body's resistance comes from a nominal body shape, not its own size.
+  - A covering whose conductivity falls between the insulator and pool thresholds changes nothing.
+  - A conductive covering multiplies the body's resistance by one factor per layer; the current's entry and exit points are not tracked.
+  - A burn sits at the feet, or at the torso of a body with no feet, wherever the current actually entered.
+  - "The first burn is linear in the current above a threshold, not Joule heating (P = I²R): resistance and duration do not enter it."
+  - "A contact device ignores the body's wetness."
+  - Continuous metal armor shunts current around the body in the real world; here a conductive layer lowers the body's own resistance, so more current passes through the body.
+  - "The key electricity.letGoAmps names the current at which a shock is sustained (3.2); the body still releases below the tetanic current."
+articles:
+  - id: "1"
+    title: The shock
+    provisions:
+      - id: "1.1"
+        text: >-
+          Current is what harms. The current through a body is the source's
+          voltage divided by the resistance of the body's path (article 2):
+          I = V/R, with R never below {electricity.resistanceFloorOhms} Ω.
+          The current is computed afresh at each contact.
+        enforcement: wall
+        deliberation: [MaterialApi.ohmsCurrent; ElectricityLogic.divideCurrent; ConditionApi.inflict shock path — magnitude is current]
+      - id: "1.2"
+        text: >-
+          A body in the same place as a live source is shocked only when it
+          has both live contact and a path to ground. Live contact is holding
+          the source, being held by it, or standing in the place's
+          conductive floor (1.4) while the source lies loose in the place. A
+          path to ground is standing directly in the place on a floor that
+          conducts or holds a conductive pool. A body on a raised surface,
+          or with any layer on its feet that insulates (2.3), has no path to
+          ground and takes no current from the floor.
+        enforcement: wall
+        cites: [ohms-law/2.3]
+        deliberation: [ElectricityLogic resolvePotentials, touchesDirectly, groundPath, restsOnRaised, groundContactInsulated]
+      - id: "1.3"
+        text: >-
+          A source that carries both of its own terminals, such as a stun
+          baton, completes its circuit through the body it touches, with no
+          ground needed. Its path is the dry body plus every worn layer.
+        enforcement: wall
+        deliberation: [EnergizedMixin.shockContact — two-terminal contact, bodyResistance(wet=false)]
+      - id: "1.4"
+        text: >-
+          A floor conducts when its material, or a pool on it, has a
+          conductivity of at least {electricity.pool.minConductivity} S/m;
+          a water place is itself the pool. A conductive floor joins every
+          body standing in it. If a live source lies in it, every grounded
+          body in it is shocked, friend or foe.
+        enforcement: wall
+        deliberation: [ElectricityLogic buildConductiveGraph, conductivePoolOf, waterPlacePoolOf — co-immersion edge; faction-blind]
+      - id: "1.5"
+        text: >-
+          A source switched off holds no potential and delivers nothing.
+        enforcement: wall
+        deliberation: [SwitchableMixin gates Energized; effectiveVoltage ≤ 0 guard]
+  - id: "2"
+    title: The resistance of the path
+    provisions:
+      - id: "2.1"
+        text: >-
+          A body's own resistance is {electricity.body.geometryFactor} m⁻¹
+          divided by its flesh's conductivity in S/m; a body whose material
+          has no conductivity has {electricity.body.dryResistanceOhms} Ω.
+          Wet skin conducts: a body standing in a conductive pool, or whose
+          wetness (wetness/1.1) is at least {wetness.band.wetAt}, has its
+          resistance divided by {electricity.body.wetFactor}. Standing in a
+          conductive pool also soaks the body.
+        enforcement: wall
+        cites: [wetness/1.1]
+        deliberation: ["MaterialApi.bodyResistance(wet); ElectricityLogic.isWet"]
+      - id: "2.2"
+        text: >-
+          Only what the current passes through is in series with the body. A
+          body grounded through its floor is bridged at its feet, so only
+          what covers its feet counts; a contact device counts every worn
+          layer.
+        enforcement: wall
+        deliberation: [pathResistance(throughParts = footPartsOf) — rubber build]
+      - id: "2.3"
+        text: >-
+          A worn layer with a conductivity of at most
+          {electricity.insulator.maxConductivity} S/m insulates. On the feet
+          of a body grounded through its floor it breaks the ground path
+          (1.2), so no current flows; in every other path it adds its own
+          resistance in series and lowers the current. A layer with a
+          conductivity of at least {electricity.pool.minConductivity} S/m
+          conducts: it spreads the current past the skin and multiplies the
+          body's resistance by {electricity.armor.conductiveSkinFactor}, so
+          a body in metal armor takes more current than a bare one.
+        enforcement: wall
+        cites: [ohms-law/1.2]
+        deliberation: ["ElectricityLogic.groundContactInsulated; ElectricityLogic.pathResistance; electricity.armor.conductiveSkinFactor"]
+      - id: "2.4"
+        text: >-
+          A layer's resistance is {electricity.contact.geometryFactor} m⁻¹
+          divided by its conductivity in S/m, never above
+          {electricity.contact.maxOhms} Ω; a layer with no conductivity has
+          that ceiling. A porous layer soaked with a liquid conducts in
+          proportion to its saturation and the liquid's conductivity — the
+          pool's, or 0.01 S/m (fresh water) where there is no pool; a layer
+          that takes in no water does not change.
+        enforcement: wall
+        deliberation: [MaterialApi.contactResistance; Material.wetProperty; ElectricityLogic FRESH_WATER_SIGMA = 0.01, effectiveSigma]
+  - id: "3"
+    title: What current does
+    provisions:
+      - id: "3.1"
+        text: >-
+          A contact passing at least {electricity.burnThresholdAmps} A burns
+          the body at its feet, or at its torso if it has no feet, with
+          severity ({electricity.burnSeverityPerAmp} per ampere) × (I −
+          {electricity.burnThresholdAmps} A). Below that it is a tingle and
+          leaves no wound. The burn reads only the current, so a covering
+          changes it only through article 2.
+        enforcement: wall
+        cites: [ohms-law/2.3]
+        deliberation: ["MaterialApi.resolveShock; ConditionApi inflictShock skips the covering stack; ElectricityLogic.contactSiteFor"]
+      - id: "3.2"
+        text: >-
+          A contact passing at least {electricity.letGoAmps} A (the sustain
+          current) keeps shocking the body while its circuit stays closed. At
+          {electricity.tetanicAmps} A or more the body cannot let go: it
+          cannot release, drop or move until the circuit breaks. A contact
+          that breaks its own circuit holds the body rigid, with no current
+          flowing, for {electricity.tetanyPulseSeconds} seconds after the
+          last contact.
+        enforcement: wall
+        deliberation: ["ElectricityLogic.maybeSustain; SustainedShock.tetany, tetanyUntil"]
+      - id: "3.3"
+        text: >-
+          While a held circuit carries current, the body burns at the same
+          site by {electricity.sustain.burnSeverityPerAmpSec} severity per
+          ampere-second of the latest contact's current, with no threshold,
+          until the circuit breaks.
+        enforcement: wall
+        deliberation: ["Vitals.accrueShockBurn — reconcile-on-read"]
+      - id: "3.4"
+        text: >-
+          While a held circuit carries {electricity.fibrillationAmps} A or
+          more, the heart rate falls by
+          {electricity.heartRate.arrestDrivePerSec} bpm each second. When it
+          reaches the body's survivable floor (30 bpm for a body with no
+          species band of its own), the body begins dying of electrocution,
+          rescuable for 90 seconds.
+        enforcement: wall
+        deliberation: ["Vitals reconcile — the fibrillation drive; heartRate survivableMin 30; HARM_DEFAULTS.ELECTROCUTION_DYING_WINDOW_SEC = 90; beginDying('electrocution')"]
+  - id: S
+    title: Schedule — the magnitudes
+    provisions:
+      - { id: S.1, text: "The resistance floor: {electricity.resistanceFloorOhms} Ω.", parameter: { key: electricity.resistanceFloorOhms, value: 1, range: [0.1, 10], setBy: the Prime Minister } }
+      - { id: S.2, text: "The body path geometry: {electricity.body.geometryFactor} m⁻¹.", parameter: { key: electricity.body.geometryFactor, value: 20000, range: [10000, 40000], setBy: the Prime Minister } }
+      - { id: S.3, text: "The dry body resistance: {electricity.body.dryResistanceOhms} Ω.", parameter: { key: electricity.body.dryResistanceOhms, value: 100000, range: [50000, 200000], setBy: the Prime Minister } }
+      - { id: S.4, text: "The wet-skin divisor: {electricity.body.wetFactor}.", parameter: { key: electricity.body.wetFactor, value: 100, range: [10, 200], setBy: the Prime Minister } }
+      - { id: S.5, text: "The layer geometry: {electricity.contact.geometryFactor} m⁻¹.", parameter: { key: electricity.contact.geometryFactor, value: 0.01, range: [0.005, 0.02], setBy: the Prime Minister } }
+      - { id: S.6, text: "The layer resistance ceiling: {electricity.contact.maxOhms} Ω.", parameter: { key: electricity.contact.maxOhms, value: 1000000000000, range: [1000000000, 10000000000000], setBy: the Prime Minister } }
+      - { id: S.7, text: "The pool threshold: {electricity.pool.minConductivity} S/m.", parameter: { key: electricity.pool.minConductivity, value: 0.005, range: [0.0025, 0.01], setBy: the Prime Minister } }
+      - { id: S.8, text: "The insulator threshold: {electricity.insulator.maxConductivity} S/m.", parameter: { key: electricity.insulator.maxConductivity, value: 0.001, range: [0.0005, 0.002], setBy: the Prime Minister } }
+      - { id: S.9, text: "The conductive-layer factor: {electricity.armor.conductiveSkinFactor}.", parameter: { key: electricity.armor.conductiveSkinFactor, value: 0.15, range: [0.075, 0.3], setBy: the Prime Minister } }
+      - { id: S.10, text: "The sustain current: {electricity.letGoAmps} A.", parameter: { key: electricity.letGoAmps, value: 0.01, range: [0.005, 0.015], setBy: the Prime Minister } }
+      - { id: S.11, text: "The tetanic current: {electricity.tetanicAmps} A.", parameter: { key: electricity.tetanicAmps, value: 0.02, range: [0.015, 0.04], setBy: the Prime Minister } }
+      - { id: S.12, text: "The after-grip: {electricity.tetanyPulseSeconds} s.", parameter: { key: electricity.tetanyPulseSeconds, value: 6, range: [3, 12], setBy: the Prime Minister } }
+      - { id: S.13, text: "The burn threshold: {electricity.burnThresholdAmps} A.", parameter: { key: electricity.burnThresholdAmps, value: 0.02, range: [0.01, 0.04], setBy: the Prime Minister } }
+      - { id: S.14, text: "The burn severity per ampere: {electricity.burnSeverityPerAmp}.", parameter: { key: electricity.burnSeverityPerAmp, value: 10, range: [5, 20], setBy: the Prime Minister } }
+      - { id: S.15, text: "The held-circuit burn per ampere-second: {electricity.sustain.burnSeverityPerAmpSec}.", parameter: { key: electricity.sustain.burnSeverityPerAmpSec, value: 2, range: [1, 4], setBy: the Prime Minister } }
+      - { id: S.16, text: "The fibrillation current: {electricity.fibrillationAmps} A.", parameter: { key: electricity.fibrillationAmps, value: 0.1, range: [0.05, 0.2], setBy: the Prime Minister } }
+      - { id: S.17, text: "The fibrillation drive: {electricity.heartRate.arrestDrivePerSec} bpm/s.", parameter: { key: electricity.heartRate.arrestDrivePerSec, value: 40, range: [20, 80], setBy: the Prime Minister } }

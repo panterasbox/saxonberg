@@ -1,0 +1,56 @@
+# Transformation never creates matter — one of the game's own rules, received
+# from the code that implements it (the craft-resolve pipeline's strict
+# BulkableApi debits and item debits — short debits throw; salvage's
+# per-branch conservation assertion). Census:
+# docs/slates/society/principle-census.md § The game's own rules
+# (Transformation never creates matter).
+title: Conservation of Matter
+instrument: natural
+status: draft
+version: v0
+anchor: "conservation of mass (wikidata:Q483948)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/measurement.md § Tier A, A13
+    - docs/subsystems/crafting.md § the craft-resolve steps (11 — Consume inputs), § salvage
+departs:
+  - Matter is counted by mass alone; no account is kept of what becomes gas, smoke or heat.
+  - A melt-down's loss is a fixed share of the mass, not a result of the furnace or the hand.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Making something takes its inputs out of the world. A making that
+          cannot take all it needs does not happen.
+        enforcement: wall
+        deliberation: [consumeBulkInputs and consumeItemInputs — short debits throw]
+      - id: "1.2"
+        text: >-
+          What a making or a teardown puts out is never more than what went
+          in, by mass: Σ output ≤ Σ input.
+        enforcement: wall
+        deliberation: ["salvage — conservation asserted per branch; a breach throws"]
+  - id: "2"
+    title: Taking a thing apart
+    provisions:
+      - id: "2.1"
+        text: >-
+          A jointed thing comes apart by its joints first: each member a joint
+          gives back is returned whole. The rest goes down by mass, by 2.2.
+        enforcement: wall
+        deliberation: [CraftingLogic.salvageByJoints — recovered parts never weigh more than the thing]
+      - id: "2.2"
+        text: >-
+          What goes down returns, per material: a metal as a casting at
+          {crafting.salvageRate} of its mass; a meltable non-metal (glass,
+          wax) as a casting, whole; fired clay as sherds, whole, in 0.1 kg
+          units; anything else as scrap at {crafting.salvageRate}, in 0.1 kg
+          units. A yield under 0.01 kg is lost. The rest is dross.
+        enforcement: wall
+        parameter: { key: crafting.salvageRate, value: 0.5, range: [0.25, 0.9], setBy: the Prime Minister }
+        deliberation: ["CraftingLogic.salvageImpl — SALVAGE_DUST_FLOOR_KG = 0.01, Scrap.UNIT_KG = 0.1, branch rate 1.0 for a meltable non-metal"]

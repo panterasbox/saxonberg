@@ -1,0 +1,36 @@
+# Drinking restores plasma, not red cells — a law of nature, received from the
+# code that implements it (platform lib/metabolism/Metabolic.ts:
+# restorePlasma, PLASMA_RESTORE_HYDRATION_PCT, PLASMA_RESTORE_L_PER_HOUR).
+# Census: docs/slates/society/principle-census.md § The body.
+title: Drinking Restores Plasma, Not Red Cells
+instrument: natural
+status: draft
+version: v0
+anchor: "dilutional anemia"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/metabolism.md § Drinking restores plasma volume, not red cells
+departs:
+  - The body never makes new red cells into its circulating blood; the marrow's regrowth refills only the donation reserve.
+  - The restore rate is fixed in liters, the same for a mouse and a horse.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A body with hydration at or above 40 % regains blood volume at 0.12
+          liters per game hour, up to 0.85 of its baseline and no further.
+        enforcement: wall
+        deliberation: [Metabolic.restorePlasma; PLASMA_RESTORE_HYDRATION_PCT; PLASMA_RESTORE_L_PER_HOUR; PLASMA_RESTORE_CEILING_FRAC]
+      - id: "1.2"
+        text: >-
+          Only a transfusion of compatible blood brings a body's blood back
+          above 0.85 of baseline, up to whole. Saline, a plasma expander, or
+          the plasma of incompatible blood stops at 0.85.
+        enforcement: wall
+        cites: [hemorrhagic-shock/1.3]
+        deliberation: [blood.md — transfuse; Vitals.takeBlood]

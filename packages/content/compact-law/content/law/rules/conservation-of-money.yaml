@@ -1,0 +1,51 @@
+# Conservation of money — one of the game's own rules, received from the code
+# that implements it (BankingLogic.postTransaction, the conservation
+# chokepoint; BankTransaction.assertConserving; lint:no-authored-faucet).
+# Every economic law cites it; the Money Act lists the only ways money is
+# created and destroyed. Census: docs/slates/society/principle-census.md
+# § The game's own rules.
+title: Conservation of Money
+instrument: natural
+status: draft
+version: v0
+anchor: "double-entry bookkeeping (wikidata:Q192803)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/banking.md § Conservation
+    - docs/measurement.md § A1
+departs:
+  - A real commercial bank creates money when it lends; ours cannot — it holds deposits in trust, and only the Central Bank creates money.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          The total money of each currency changes only when money is created
+          or destroyed. Every other movement takes money from one place and
+          puts the same amount in another.
+        enforcement: wall
+        deliberation: [postTransaction — the sole writer; assertConserving]
+      - id: "1.2"
+        text: >-
+          Money is created or destroyed only by the means the Money Act lists.
+          No number anyone writes becomes money.
+        enforcement: wall
+        cites: [money-act/3.1, money-act/3.2]
+        deliberation: [lint:no-authored-faucet (ceiling 0)]
+      - id: "1.3"
+        text: >-
+          Each currency is conserved alone. No movement crosses currencies, and
+          no currency has a rate against another.
+        enforcement: wall
+        deliberation: [Currency has no rate field]
+      - id: "1.4"
+        text: >-
+          Coin counts in the total. A withdrawal turns a balance into coin and a
+          deposit turns coin back into a balance, and neither changes the total.
+        enforcement: wall
+        cites: [money-act/2.5]
+        deliberation: [BankingApi.settle — cash arm]

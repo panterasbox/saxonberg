@@ -1,0 +1,86 @@
+# Mana moves by contact — a caster's reserve reaches a shell only through a
+# coupling, received from the code that implements it (CasterMixin's mana
+# Reserve and coupled recovery; lib/magic/Conduit.ts; MagicLogic.
+# transferChargeImpl + bestConduitFor; arcana's ManaPowered supplies).
+# Census: docs/slates/society/principle-census.md § Magic — Mana is one-way and
+# moves by contact (the contact half; see the report for the one-way half).
+title: Mana Moves by Contact
+instrument: natural
+status: draft
+version: v0
+anchor: "conservation of electric charge (analogy)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/arcane-science.md § The second quantity — mana is not energy, § The caster's budget
+    - docs/subsystems/magic.md § The anatomical faculty
+    - docs/subsystems/magic-items.md
+departs:
+  - Mana does not exist in the real world.
+articles:
+  - id: "1"
+    title: The reserve
+    provisions:
+      - id: "1.1"
+        text: >-
+          A caster's mana is a reserve whose capacity is set by their
+          species' depth band: {magic.depthCapacity.low},
+          {magic.depthCapacity.mid} or {magic.depthCapacity.high} τ.
+        enforcement: wall
+        parameter: { key: [magic.depthCapacity.low, magic.depthCapacity.mid, magic.depthCapacity.high], value: [80, 120, 180], range: [[40, 160], [60, 240], [90, 360]], setBy: the Prime Minister }
+        deliberation:
+          - "Faculty.capacityFor; CasterMixin.installArcaneReserve"
+      - id: "1.2"
+        text: >-
+          Mana recovers at up to b · s τ per game minute, times the body's
+          coupled-recovery throttles (posture, rest, hydration, oxygen, sleep;
+          each 0 to 1), where b is {magic.recoveryPerMinBase} and s the
+          species' serenity-band factor, {magic.serenityFactor.low},
+          {magic.serenityFactor.mid} or {magic.serenityFactor.high}. Capacity
+          and rate are independent.
+        enforcement: wall
+        parameter: { key: [magic.recoveryPerMinBase, magic.serenityFactor.low, magic.serenityFactor.mid, magic.serenityFactor.high], value: [1.5, 0.6, 1, 1.6], range: [[0.75, 3], [0.3, 1.2], [0.5, 2], [0.8, 3.2]], setBy: the Prime Minister }
+        deliberation:
+          - "CasterMixin.coupledConsumers — mana as the second consumer of coupled recovery"
+      - id: "1.3"
+        text: >-
+          Each τ recovered costs {magic.recovery.satiationCost}% satiation and
+          {magic.recovery.hydrationCost}% hydration; recovery stops when
+          either cannot pay.
+        enforcement: wall
+        parameter: { key: [magic.recovery.satiationCost, magic.recovery.hydrationCost], value: [0.05, 0.07], range: [[0.025, 0.1], [0.035, 0.14]], setBy: the Prime Minister }
+        state: "mana is restored from food and water — see issue #228"
+        deliberation:
+          - "Metabolic.coupledRecovery — fuel-limited by both tanks; FACULTY_GUARDS"
+  - id: "2"
+    title: Contact
+    provisions:
+      - id: "2.1"
+        text: >-
+          A caster puts mana into a shell only through a conduit they carry or
+          that stands where they are. Bare hands move nothing.
+        enforcement: wall
+        deliberation:
+          - "transferChargeImpl; bestConduitFor — inventory, then the room"
+      - id: "2.2"
+        text: >-
+          The shell receives the mana committed × the conduit's coupling × the
+          caster's competence. Coupling is 0.6 (crude), 0.85 (field) or 0.98
+          (bench). Competence is 0.4, 0.55, 0.78, 0.86 or 0.92 by the lower of
+          the caster's control and arcana bands, lowest first. The caster pays
+          for what the shell accepts, divided by that product; the difference
+          is lost.
+        enforcement: wall
+        cites: [halloway-equivalence/2.1]
+        state: "the loss is reported as gone to the coupling but deposits no heat anywhere — see issue #227"
+        deliberation:
+          - "transferChargeImpl; COMPETENCE_EFFICIENCY over control·arcana; COUPLING_GRADES"
+      - id: "2.3"
+        text: >-
+          A device that runs on mana is fed from a cell placed in it, a mains
+          line, or a caster in contact with it, and from nothing else.
+        enforcement: wall
+        deliberation:
+          - "arcana ManaPowered.resolveSupply — the three supplies"

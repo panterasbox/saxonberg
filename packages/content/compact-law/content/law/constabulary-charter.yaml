@@ -1,0 +1,99 @@
+# The Charter of the Constabulary — a charter instrument (legal-code-slate's
+# instrument taxonomy: creates an institution), received law written by the
+# founder, in force since the code implemented it (`/compact/constabulary`,
+# the High Constable office). Framed by pen and class; codified rules only.
+# Left out until their code exists: the four incompatible top seats, the
+# floor's confirmation of the High Constable, and the High Constable's tenure
+# protections (separation-of-powers § 7r). Labor standing for constables is
+# pending design (owner, 2026-12-06).
+title: The Charter of the Constabulary
+instrument: charter
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/slates/society/separation-of-powers-slate.md § 7r (the High Constable — keeping the peace, never content)
+    - docs/slates/society/moderation-slate.md § 25g (the Constabulary at launch)
+    - packages/content/platform/content/compact/constabulary.yaml
+articles:
+  - id: '0'
+    title: Powers
+    provisions:
+    - id: '0.1'
+      text: 'A constable may take every act of the Moderation Act''s act table, with
+        the reach of the whole realm, except those only the jury pool takes; the High
+        Constable likewise. Every person they act on has the Moderation Act''s guarantees:
+        notice, an unalterable record, and the court.'
+      enforcement: wall
+      cites:
+      - moderation/2
+      - moderation/4
+      deliberation:
+      - 'constabulary.yaml moderates: delete, mute, eject, ban at every level'
+    - id: '0.2'
+      text: A constable's seat never depends on membership in a guild; leaving one
+        never vacates it.
+      enforcement: wall
+      deliberation:
+      - requirementRefusal is checked only at appointment
+    - id: '0.3'
+      text: Each seat's count of acts taken and acts reversed is public, by seat and never by
+        person. Who holds a seat is read by the Constabulary's own seat-holders and its appointing
+        authority.
+      enforcement: wall
+      deliberation:
+      - readers — code census 2026-12-06 (Interpretation 5.1)
+  - id: "1"
+    title: The Constabulary
+    provisions:
+      - id: "1"
+        text: >-
+          The Constabulary is the Compact's institution for keeping the peace
+          between members. It concerns how people treat each other, never what
+          anyone says or makes.
+        judges:
+          criterion: the scope a court reads to decide whether a constable's act was within this charter
+          appeal: the court
+        deliberation: [owner, 2026-11-20 — "keeping the peace, never content"]
+      - id: "2"
+        text: >-
+          Its seats are the moderators of the Compact; its reach is the whole
+          realm.
+        cites: [moderation/4.7]
+        enforcement: wall
+        deliberation: [setting moderation.realmOrganization (D5)]
+      - id: "3"
+        text: >-
+          Its head is the High Constable, who holds the head seat by virtue of
+          that office, and appoints and dismisses the constables. The High
+          Constable is seated as the Offices Act provides.
+        enforcement: wall
+        deliberation: [constabulary.yaml exOfficio + appointingAuthority (D5)]
+      - id: "4"
+        text: >-
+          It has the number of constable seats in the Schedule. The High
+          Constable may appoint any member a constable; membership in a guild of
+          moderators is a way in, never a requirement.
+        enforcement: wall
+        state: "uncodified — the row's requires.member must go"
+        deliberation: ['owner, 2026-12-06 — more of a ramp, but you could step over it entirely and still have value as a moderator']
+      - id: "5"
+        text: >-
+          A constable is paid the wage in the Schedule, from what the law
+          appropriates to the Constabulary.
+        cites: [constitution/III.7]
+        deliberation: [owner, 2026-12-06 — pay is a parameter, never a rule]
+      - id: "6"
+        text: >-
+          Its record is out of the fiction: no place, character or thing in the
+          world reads it.
+        enforcement: wall
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "Constable seats: {constabulary.constableSeats}.", parameter: { key: constabulary.constableSeats, value: 5 } }
+      - { id: S.2, text: "The guilds whose members the High Constable may look to first: {constabulary.guilds}.", parameter: { key: constabulary.guilds, value: [/stuff/idea/Organization/the-moderators-guild] }, state: "uncodified — the Constabulary's row requires guild membership to appoint; that requirement must go" }
+      - { id: S.3, text: "A constable's wage: {constabulary.constableWage} zorkmids a game-hour.", parameter: { key: constabulary.constableWage, value: 0 } }

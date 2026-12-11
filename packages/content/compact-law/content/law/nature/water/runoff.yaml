@@ -1,0 +1,49 @@
+# Runoff — a law of nature, received from the code that implements it
+# (water pack WatercourseCatalogue.flowAt / computeNaturalFlow; the
+# catchment fold). Census: docs/slates/society/principle-census.md
+# § Water, air and earth.
+title: Runoff
+instrument: natural
+status: draft
+version: v0
+anchor: "rational method"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - "docs/subsystems/watershed.md § Flow is the integral's SECOND consumer"
+    - "docs/subsystems/watershed.md § Catchment, § Flow is a TAKEABLE volume"
+departs:
+  - "Water is not conserved across a watershed: the sky supplies, the sea absorbs, and the runoff coefficient takes the rest."
+  - "A catchment's storage is a running mean over a fixed window, not a modeled groundwater store."
+  - "A reach reckons its whole catchment's rain and snow at its own site — its latitude and its node's elevation — not at the higher ground upstream."
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A reach's natural flow (m³/s) is its runoff plus its snowmelt, each ×
+          the catchment's area × the runoff coefficient, {water.runoffCoefficient}.
+          Runoff is the water that fell as rain over the last
+          {water.baseflowWindowDays} game-days, averaged over the time
+          reckoned. Snow is not runoff when it falls: it counts only as it
+          melts, as the snowmelt released over the same window, averaged over
+          it. No water is counted twice.
+        enforcement: wall
+        parameter: { key: [water.runoffCoefficient, water.baseflowWindowDays], value: [0.35, 30], range: [[0.15, 0.7], [10, 30]], setBy: the Prime Minister }
+        deliberation: ["computeNaturalFlow — fell.liquid only; meltMm over the melt window; the window is capped by precipitation-integral/1.6"]
+        cites: [precipitation-integral/1.2, precipitation-integral/1.6, degree-day-snowmelt/1.2]
+      - id: "1.2"
+        text: >-
+          A locality's catchment drains into its reach and into every reach
+          below it. A locality on no reach drains into nothing.
+        enforcement: wall
+        deliberation: ["_catchmentKm2 and _reach fold onto every reach downstream"]
+      - id: "1.3"
+        text: >-
+          Water drawn at or above a reach is gone from it; water drawn below it
+          is not. A reach drawn past its flow runs dry, never negative.
+        enforcement: wall
+        deliberation: ["flowAt(reach, nowS, draws)"]
