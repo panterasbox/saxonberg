@@ -16,7 +16,7 @@ no other player — can reach the information below.
 - **Linked streaming accounts**, only if you link them: your Twitch, YouTube or Kick id and name. Linking is your choice,
   per platform, and you can unlink.
 - **Support given on a stream** while it is live, if it can be matched to a linked account: the platform's event id, the
-  amount and the time — that is what beta capital standing is computed from. We never see card or bank details; the
+  amount and the time — that is what alpha capital standing is computed from. We never see card or bank details; the
   platform handles payment.
 - **Technical logs** — IP addresses and session records, kept for running and securing the service.
 
@@ -41,7 +41,7 @@ never connects your character to the information in the section above.
 - The service runs on Amazon Web Services and MongoDB Atlas in the United States.
 - **Backups:** the whole database is copied every night, encrypted. Copies are kept for about a month and then deleted.
   A backup can only be read with two keys held by two different people.
-- **While in beta, game data may be reset.** Your sign-in account is not cleared by a reset.
+- **While in alpha, game data may be reset.** Your sign-in account is not cleared by a reset.
 - When you delete your account, your personal information is removed from the live service, and ages out of the backups
   within about a month. What your character made in the shared world is game data, and is handled under the game's law
   on estates — kept, anonymized or removed.

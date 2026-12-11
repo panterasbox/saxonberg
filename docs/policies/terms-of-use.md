@@ -13,17 +13,17 @@ own terms.
 - One person, one account. Your account has one Compact character, which carries your vote; it may have other characters
   besides.
 
-## It is a beta
+## It is an alpha
 
-- The service is unfinished. Things break, change and disappear, and while it is in beta **game data may be reset** —
+- The service is unfinished. Things break, change and disappear, and while it is in alpha **game data may be reset** —
   characters, items, money and standing included. Your sign-in account is not cleared by a reset.
 - Zorkmids and everything else in the game have **no real-world value**. They cannot be bought or sold for money through
   the service, and nothing you hold in the game is property.
 
-## Beta capital standing
+## Alpha capital standing
 
-Support you give on a streaming platform during a live broadcast may earn beta capital standing, under the terms posted
-on the front page at the time. Beta capital standing:
+Support you give on a streaming platform during a live broadcast may earn alpha capital standing, under the terms posted
+on the front page at the time. Alpha capital standing:
 
 1. is not property;
 2. cannot be transferred or sold;

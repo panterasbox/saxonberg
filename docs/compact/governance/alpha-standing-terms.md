@@ -1,4 +1,4 @@
-# Beta capital standing — the terms
+# Alpha capital standing — the terms
 
 > **DRAFT v0 — for legal review. Not in effect.** Drafted 2026-11-29 from
 > [go-live-slate § 8](../../slates/platform/go-live-slate.md). Bracketed values are not yet set. When adopted it is
@@ -9,18 +9,18 @@
 
 ## The short version
 
-> **Beta capital standing. It votes now. It may not count after 1.0 — that is decided at ratification. Your gift and
+> **Alpha capital standing. It votes now. It may not count after 1.0 — that is decided at ratification. Your gift and
 > your founding-supporter mark are permanent.**
 
 ## What this is
 
 Pantera's Box is governed by the Compact, a legislature with three houses. The **Capital House** is the one money speaks
-in. During the beta, money given to support the stream **while it is live** earns **capital standing** — your weight
+in. During the alpha, money given to support the stream **while it is live** earns **capital standing** — your weight
 in the Capital House. Standing is a vote, not money: you cannot spend it, sell it, or cash it out.
 
 ## What you get
 
-1. **A vote, now.** Your capital standing counts on the Capital House floor for as long as the beta lasts, including
+1. **A vote, now.** Your capital standing counts on the Capital House floor until ratification, including
    the first election.
 2. **A permanent record.** Who gave, how much reached the project, when, and on which broadcast — kept forever.
 3. **A permanent founding-supporter mark** on your character's record. It is a recognition, not a vote, and nothing in
@@ -31,12 +31,12 @@ in the Capital House. Standing is a vote, not money: you cannot spend it, sell i
 | promised | not promised |
 |---|---|
 | your gift is recorded permanently | that your standing will count after **1.0** |
-| your standing votes during the beta | any financial return of any kind |
+| your standing votes until ratification | any financial return of any kind |
 | your founding-supporter mark is permanent | that the rate will stay the same for future gifts |
 | these terms are posted, and any change is posted before it applies | |
 
-**About 1.0.** Pantera's Box's beta ends when a constitution is ratified. At ratification, the ratifying body decides how
-much beta standing counts from then on — **all of it, some fraction of it, or none of it**. That decision is not made
+**About 1.0.** Pantera's Box is in alpha now, then beta, and reaches 1.0 when a constitution is ratified. At ratification, the ratifying body decides how
+much alpha standing counts from then on — **all of it, some fraction of it, or none of it**. That decision is not made
 yet and we cannot promise which it will be. If it is *none*, your standing stops counting for votes; your record and
 your founding-supporter mark stay.
 
@@ -47,7 +47,7 @@ your founding-supporter mark stay.
 2. **At net.** Standing is figured on what actually reached the project after the platform's cut. Every ledger line
    shows it: *paid $5.00 on Twitch · Twitch kept $2.50 · $2.50 reached the project*. The split for each platform is
    published, with the date it took effect.
-3. **One posted rate.** During the beta, each net dollar earns **[RATE]** units of capital standing. A change to the
+3. **One posted rate.** During the alpha, each net dollar earns **[RATE]** units of capital standing. A change to the
    rate is posted before it applies and never changes standing already earned.
 4. **Every dollar counts the same.** Standing is proportional to what you give: $50 earns ten times what $5 does.
    A change to this, such as a curve that favors many small gifts, is made only by the process in item 3 and never
@@ -65,7 +65,7 @@ your founding-supporter mark stay.
 Until ratification, the founder holds a working majority of the Capital House: for every unit of capital standing
 awarded to a supporter, the founder receives an equal unit, plus one
 ([founding charter](./founding-charter.md), term 3). Your vote is real and is counted and published — but during the
-beta it cannot outvote the founder. That majority ends at ratification (term 4).
+alpha it cannot outvote the founder. That majority ends at ratification (term 4).
 
 ## What this is not
 
@@ -78,7 +78,7 @@ beta it cannot outvote the founder. That majority ends at ratification (term 4).
 ## Changes to these terms
 
 Changes are posted here, with their date, before they apply. A change never alters standing already earned — **with
-one exception, stated above: at ratification, the ratifying body sets how much beta standing counts.**
+one exception, stated above: at ratification, the ratifying body sets how much alpha standing counts.**
 
 ## Questions
 
