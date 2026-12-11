@@ -452,7 +452,8 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
    | on the floor | lapses after 60 days without passing |
    | the PM's window | 7 days; silence enacts |
    | certification | the count certifies itself 3 days after the crossing, unless its Speaker certified it earlier or holds it |
-   | the election | ⚠ open (E1–E2) |
+   | closing nominations | counted as a bill (E1) |
+   | the Speaker vote | open 7 days from nominations closing (E2) |
 
 4. ~~Certification vs arithmetic~~ — **decided** (the owner, 2026-12-10): *"certification should happen automatically but
    the speaker can intercept if they're so inclined. its more about the trust and leadership role that's their real
@@ -487,7 +488,9 @@ The owner's ruling (*Surface decisions*) is all that is decided. To go through w
   - ~~counting~~ — **decided** (the owner, 2026-12-10: *"a, ranked choice"*): weighted ranked choice — each member
     ranks the candidates, each ballot weighs the member's standing in this house, the lowest is dropped round by round
     until one holds a majority of the weight.
-  - its window · whether it needs a quorum · a tie — open.
+  - ~~its window~~ — **decided** (the owner, 2026-12-10: *"a, 7 days is fine"*): a fixed window that opens when
+    nominations close, 7 days, a placeholder `config` setting like the floor's others.
+  - whether it needs a quorum · a tie — open.
 - **E3** — what the Clerk of the Courts does to attest, and when the Clerk's seat is empty.
 - **E4** — which houses: the Capital House only, or every vacant Speaker seat.
 - **E5** — what others see when a Speaker is elected.
