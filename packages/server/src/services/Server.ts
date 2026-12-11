@@ -141,19 +141,22 @@ export class Server {
     // Anonymous "play as guest" — a production path (always mounted).
     GuestAuthRoutes.setup(this.app);
 
-    // TEST-ONLY auth bypass for E2E. Mounted only in test mode, and
-    // never alongside a production build. Production never sets
-    // AUTH_MODE, so this branch is dead there.
+    // TEST-ONLY auth bypass for E2E. Mounted only in test mode. Under
+    // NODE_ENV=production it refuses to boot, with ONE exception — the
+    // bench hour (data-capacity D9): a 32+-character TEST_AUTH_TOKEN and a
+    // BENCH_LOGIN_UNTIL within the next three hours mount the sign-in
+    // ALONE, token required, ordinary players only, closing by itself.
+    // `benchWindow` throws, naming what is missing, otherwise.
     if (process.env.AUTH_MODE === 'test') {
-      if (process.env.NODE_ENV === 'production') {
-        throw new Error(
-          'Server: refusing to boot — AUTH_MODE=test with NODE_ENV=production'
+      const bench = TestAuthRoutes.benchWindow(process.env, Date.now());
+      if (bench) {
+        TestAuthRoutes.setupSignInOnly(this.app, this.application, bench);
+      } else {
+        console.warn(
+          'Server: ⚠  AUTH_MODE=test — test-login auth bypass is ENABLED.'
         );
+        TestAuthRoutes.setup(this.app, this.application);
       }
-      console.warn(
-        'Server: ⚠  AUTH_MODE=test — test-login auth bypass is ENABLED.'
-      );
-      TestAuthRoutes.setup(this.app, this.application);
     }
 
     console.info('Server: Middleware configured');
