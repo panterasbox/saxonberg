@@ -161,7 +161,7 @@ export const SHELF_CATALOGUE: readonly ShelfRow[] = [
     // ⭐ Live since the account roll-up landed. `makeStanding` joined
     // `CARDS.self` in the same commit as the arithmetic, so the band on
     // the wire is the ACCOUNT's — the same figure `standing` and
-    // `profile` report, through the same seam.
+    // `score` report, through the same seam.
     source: "live",
   },
   {
@@ -267,7 +267,7 @@ export function firstCommand(row: ShelfRowId): string {
  * (the latter omits the key and hatches), so `0.0` here means the engine
  * measured and the answer is neutral at the resolution shown. That is
  * the honest reading of a real number too small to matter at a glance —
- * `profile` is where the full figure belongs if anyone ever needs it.
+ * `score` is where the full figure belongs if anyone ever needs it.
  *
  * Negative is real (notoriety) and keeps its sign.
  */
