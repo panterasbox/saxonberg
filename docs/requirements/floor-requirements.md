@@ -72,11 +72,21 @@ putting all that into one system does seem good."* Ruled into this build:
   board or readers. Who may open children under a subject is its holder's setting. **A merge, for now, is closing a
   fork with a pointer to where it continues**; a true merge is the librarian's, later.
 - **Discovery** is reading the tree: what is under a path, and what is active among the subjects you may read.
-- **The roots the floor ships**: one subject per law (the law pack's Act subjects, at the law's path); the floor's own
-  subject for bills that make a new law; the Capital House's room under its Speaker's namespace; Help. A bill is a
-  child subject of the law it amends (or of the floor), its argument board lit.
-- Every existing subject (Help, gossip, the law branch's Act subjects) moves to a path; their rows are nightly-wiped,
-  so no migration.
+- **Where subjects live** (G1–G2, the owner, 2026-12-10):
+  - **the floor** `/compact/legislature/floor`; **each law's subject** under it (`…/floor/standing-act`) — a law is
+    discussed on the floor, and the law document stays at `/compact/law/standing-act`;
+  - **a bill** under the law it amends (`…/floor/standing-act/bill-12`), or under the floor for a new law
+    (`…/floor/bill-14`), its argument board lit;
+  - **the Capital House's room** `/compact/legislature/capital`, under its Speaker's pen;
+  - **Help** `/platform/help`, kept by whoever holds `/platform`;
+  - **a subject you make**: a bare name lands in your home (`/home/<you>/<name>`); a path puts it anywhere else you
+    hold the pen;
+  - **a committee's channel** `/compact/committees/<name>`; **a party's chat** in its leader's home
+    (`/home/<leader>/party`), read by the party's members, closed when the party disbands.
+- Every existing subject (Help, the law branch's Act subjects) moves to a path; their rows are nightly-wiped, so no
+  migration.
+- **Who reads a subject** is `title readers`, as for any document: a home is private by default, everything else public
+  until its holder says otherwise.
 
 One sentence for everyone: *a subject is a place to talk, kept at a path like any paper; whoever holds the path keeps
 the subject; posts are its record.*
@@ -172,7 +182,7 @@ it makes that version in force.
 - **The front page**: the Fund chamber row's "no source yet" (front-page-slate); its *be part of the first Speaker
   vote* block is not this build's (E6).
 - **The nightly wipe**: empties positions, accounts and seats while it runs (accepted, as the archive accepted it).
-- **Every forum and chat subject** moves to a path: Help, gossip, the law branch's Act subjects, any subject a player
+- **Every forum and chat subject** moves to a path: Help, the law branch's Act subjects, any subject a player
   made — the `forum`, `chat` and `subject` verbs and the client's subject views all read through the new model.
 - **The Govern mode** has a name and no screen (it falls back to explore); this build gives it one.
 
@@ -200,6 +210,26 @@ it makes that version in force.
 | `election close <house>` · `election keep <house>` · `election drop <house>` | a member of the house | support closing nominations · oppose (keep them open) · drop your position — counted as a bill (E1) |
 | `election vote <house> <name> [<name> …]` | a member of the house | a ranked ballot; changeable until the window closes |
 | `election attest <house>` | the Clerk of the Courts | attests the election, after seating (E3) |
+
+**Subjects (G3–G4, the owner, 2026-12-10).** A subject is named in any command by its path, or by its last word when
+that is unambiguous among the subjects you may read (`forum read bill-12`).
+
+| command | who | what it does |
+|---|---|---|
+| `subject make <name \| path>` | anyone with the pen there | makes a subject — a bare name in your home; `--group` and `--public` retire (who reads it is `title readers`) |
+| `subject children <subject> anyone\|holder` | its holder | who may open child subjects under it; default **anyone who can read it** |
+| `subject close <subject> [<where it continues>]` | its holder | closes it: read-only, showing the pointer (the merge, for now) |
+| `forum promote <board> <thread> <name>` | as today | forks a thread into the child subject `<subject>/<name>` |
+| `chat promote <handle> <name>` | as today | a group DM becomes a subject in your home, chat lit |
+| retired | — | `forum make`, `chat make` (make the subject, then `forum on` / `chat on`); `chat disband` (→ `subject close`); `chat rename` (a subject's name is its path) |
+
+Unchanged: `forum list|post|reply|edit|read|vote|mature|follow`, `forum on`, `chat list|join|leave|mute|unmute|who|
+history|anonymity`, `chat on`.
+
+```
+> subject make stargazers
+Made /home/wren/stargazers — private, like your home; `title readers /home/wren/stargazers public` opens it.
+```
 
 Doctrine: one view, one word (`bill`, `chamber`, `election`); every act a subcommand of its noun; no new option imposes
 a choice.
@@ -580,7 +610,7 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
 - **G20 — the front page's Fund row:** the Capital House's total capital and its member count.
 - **G22 — the grant:** given at first arrival wherever the start location is; it moves with a Compact-character
   change.
-- **G1–G4 — subjects at paths:** next, as one proposal.
+- **G1–G4 — subjects at paths:** decided as proposed (*Subjects at paths*, and the command sheet's subjects table).
 
 ## ⚠ The house's election — open, one at a time (2026-12-10)
 
