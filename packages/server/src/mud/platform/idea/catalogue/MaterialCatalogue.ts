@@ -44,7 +44,10 @@ import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 
 /** A runtime value's keys that name a material ({@link MaterialCatalogue.ensureCitedIn}). */
-const MATERIAL_KEYS = /^(material|materialPath|madeFrom|glue|becomes)$/;
+// `binder` and `thinner` name a paint makeup's materials (soak lane census,
+// 2026-12-06): without them a restored coat's binder read cold and its color
+// fell back to undyed.
+const MATERIAL_KEYS = /^(material|materialPath|madeFrom|glue|becomes|binder|thinner)$/;
 
 /** Every root's material subtree — the warm's infix (no list of roots). */
 const MATERIAL_INFIX = '/idea/material/';

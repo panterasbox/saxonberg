@@ -58,6 +58,10 @@
  *       may deliberately want a gloomy room, and
  *       `check-descriptor-banks.ts` already wrote down why a gate that
  *       second-guesses authorial intent is worse than no gate.
+ *   (j) ⭐ a row whose `ambientIntensity` calibration reads **blinding**
+ *       (≥ 200 lux) at its own size scale FAILS: `look` there shows only
+ *       glare. The other direction from (d), and not a matter of taste
+ *       (soak lane, 2026-12-10, #248).
  *   (e) ⭐⭐ **no lamp object anywhere** (acceptance 6). A row declaring
  *       `publicLighting` places nothing that emits light, and no class in
  *       the kernel or any pack `src/` is named `*Lamppost*` / `*StreetLamp*`
@@ -122,6 +126,11 @@ const REPO = join(SERVER, "..", "..");
 
 /** The lux at which a room stops being gloomy — `LIGHT_BANDS`' `lit`. */
 const LIT_LUX = 20;
+/**
+ * The lux at which a room reads `blinding` — `LIGHT_BANDS`' top band, where
+ * `look` answers only "The glare here is hard to look into." (Light.ts).
+ */
+const BLINDING_LUX = 200;
 
 /**
  * ⚠⚠ **The debt.** Enclosed rooms that emit ambient light and do not say
@@ -678,6 +687,29 @@ function lint(): void {
       `${r.row.file}: ${r.ambient} lumens over ${scale.toFixed(1)} m² is ` +
         `${lux.toFixed(1)} lux — below 'lit'. Deliberate gloom is fine; a ` +
         `value copied from a room of another size is not.`,
+    );
+  }
+
+  // (j) ⭐ a BLINDING calibration — FAILED (soak lane, 2026-12-10, #248).
+  // An authored `ambientIntensity` is lumens over the room's own area; one
+  // copied from a bigger room (or a real-world sunlight figure) reads above
+  // the top band, and `look` at noon shows only glare. 99 rows shipped that
+  // way for months, because clause (d) warns only in the other direction.
+  // A row whose size is not knowable here (a room archetype each real room
+  // sizes for itself) is skipped, as in (d). A calibration that reads below
+  // blinding is an author's deliberate shade (the Hanging Wood's ride vs its
+  // clearings) and stays.
+  for (const r of rs) {
+    if (r.ambient === 0) continue;
+    const scale = sizeScaleOf(r.row, rows);
+    if (scale === null) continue;
+    const lux = r.ambient / scale;
+    if (lux < BLINDING_LUX) continue;
+    failures.push(
+      `${r.row.file}: ${r.ambient} lumens over ${scale.toFixed(1)} m² is ` +
+        `${lux.toFixed(0)} lux — blinding ("The glare here is hard to look ` +
+        `into."). Under the sky, delete the value and the sky derives it; ` +
+        `elsewhere, rescale it to what the room means.`,
     );
   }
 

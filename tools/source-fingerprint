@@ -4,7 +4,10 @@
 # The committed tree at a revision (default HEAD), minus docs/, every
 # *.md file, pnpm-lock.yaml and each content pack's package.json (owner,
 # 2026-12-10: a lockfile line linking two of our own packs is not
-# untested code): CLAUDE.md § Build / Test / Quality — "a green run stays valid
+# untested code), and each content pack's content/ DATA — documents, rows,
+# settings (owner, 2026-12-10: "that stuff we dont need to run suites around
+# it can't really break anything but itself"; the pack lints check it). A
+# pack's src/ and pack.yaml still count: CLAUDE.md § Build / Test / Quality — "a green run stays valid
 # until a SOURCE file changes". tools/suite records it after an
 # unfiltered green run; tools/hooks/guard-merge compares it before a
 # merge. One definition, read by both, so they cannot drift apart.
@@ -14,7 +17,7 @@
 #   tools/source-fingerprint --dirty    # exit 1 if source files are modified in the working tree
 set -u
 if [ "${1:-}" = "--dirty" ]; then
-  [ -z "$(git status --porcelain -- . ':(exclude)docs' ':(exclude)*.md' ':(exclude)pnpm-lock.yaml' ':(exclude)packages/content/*/package.json')" ]
+  [ -z "$(git status --porcelain -- . ':(exclude)docs' ':(exclude)*.md' ':(exclude)pnpm-lock.yaml' ':(exclude)packages/content/*/package.json' ':(exclude)packages/content/*/content')" ]
   exit $?
 fi
-git ls-tree -r "${1:-HEAD}" | awk -F'\t' '$2 !~ /^docs\// && $2 !~ /\.md$/ && $2 != "pnpm-lock.yaml" && $2 !~ /^packages\/content\/[^\/]+\/package\.json$/' | sha1sum | cut -d' ' -f1
+git ls-tree -r "${1:-HEAD}" | awk -F'\t' '$2 !~ /^docs\// && $2 !~ /\.md$/ && $2 != "pnpm-lock.yaml" && $2 !~ /^packages\/content\/[^\/]+\/package\.json$/ && $2 !~ /^packages\/content\/[^\/]+\/content\//' | sha1sum | cut -d' ' -f1
