@@ -5,7 +5,7 @@ consumers:** the Capital House's members deliberating, and its first Speaker ele
 **Scope estimate:** about 9 waves · ~22 blocking-drive steps · platform pack (+ the law pack's Acts it cites) · the
 client's **Govern** screen · two shared mechanisms change: the vote substrate gains continuous, standing-weighted
 counting, and ⭐ **subjects move into the document tree at paths** (forums and chat ride them) — the plan censuses both.
-**Status:** every question answered (2026-12-10); for the owner's read of the surface before `/plan`.
+**Status:** agreed (2026-12-10): every question answered, the words approved; the plan is `docs/plans/floor-plan.md`.
 
 The floor is the whole membership legislating continuously (constitution III.1, on !789): anyone drafts a bill, files
 it, a second puts it on the floor, every member holds a position whose weight grows the longer they hold it, each house
@@ -650,7 +650,7 @@ The owner's ruling (*Surface decisions*) is all that is decided. To go through w
 - ~~**E7**~~ — the commands: **decided** (the owner, 2026-12-10: *"a, close keep drop"*) — the command sheet's
   `election` rows; the transcript and drive steps 13–17 drafted from E1–E7, for the owner's read.
 
-## The words — draft for the owner's read (2026-12-10)
+## The words (approved by the owner, 2026-12-10; help text drafted at build)
 
 Every line the transcript did not word (the plan's appendix list). `‹…›` is a fact filled in. A time is the game
 calendar's short form — **day, month, hour** (`17 Teliminus 20:00`), the year added only when it is not this year; a

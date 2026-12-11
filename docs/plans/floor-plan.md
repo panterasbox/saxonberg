@@ -830,8 +830,8 @@ of a class.
 ## Waves
 
 Each wave ends at a commit, passes `pnpm test:near` + the lint family, and leaves the game working without the next.
-**Before W0:** the words draft is read by the owner; a wave that reaches a row whose words are not in the transcript
-or the draft stops and asks.
+**Before W0:** done — the words are approved (requirements § *The words*); help text is drafted at build. A row whose
+words are in neither the transcript nor that section is a product gap: stop and ask.
 
 **W0 — The Labor House, the faucets, the grant, `standing`, staged standing.** *(D28, D29, D31; S9, S10)*
 Rename `speaker-producer-house.yaml` → `speaker-labor-house.yaml` (name *Speaker of the Labor House*), the help line
@@ -1121,8 +1121,9 @@ Read first, in this order:
 
 ## Appendix — the lines that need words
 
-Every line below is a reason row whose words are **not** in the requirements' transcript. The words come from the
-pre-build draft the owner reads (G10 · G11 · G14); nothing here proposes any. Lines the transcript already words are
+Every line below is a reason row whose words are **not** in the requirements' transcript. ⭐ **Worded and approved**
+(the owner, 2026-12-10): the requirements' *The words* section is the source for each row; the views' help text is
+drafted at build from the command sheet's *what it does* column. Lines the transcript already words are
 not listed.
 
 **The date words (G14)** — one decision, used by every line that prints a time: a filing date (*filed …*), a
