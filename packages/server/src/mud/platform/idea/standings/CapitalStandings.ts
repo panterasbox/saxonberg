@@ -1,7 +1,7 @@
 /**
  * CapitalStandings — the self-warming home of the capital standing fold
- * (capital-faucet D3): the fourth `*Standings` singleton, eager via the
- * platform pack's `boot:` list.
+ * (capital-faucet D3): the fourth `*Standings` singleton, stood at boot as
+ * `CapitalApi`'s declared need.
  *
  * It holds, in memory, everything the capital ledger folds into: the units
  * each holder (a platform identity) has earned, per era; the Compact
@@ -56,6 +56,10 @@ export class CapitalFold {
   plusOne = false;
   /** The fold has read the ledger since the process started. */
   warmed = false;
+  /** The edition the newest post froze (kept after a withdrawal). */
+  lastEdition = '';
+  /** The zone the last broadcast dated its lines in (D15). */
+  zone: string | null = null;
 
   /** Forget everything (a recompute starts here). */
   clear(): void {
@@ -70,6 +74,8 @@ export class CapitalFold {
     this.lastN = 0;
     this.plusOne = false;
     this.warmed = false;
+    this.lastEdition = '';
+    this.zone = null;
   }
 
   /** Add `centi` units to `holder` in `era`. */

@@ -49,7 +49,8 @@ import type {
   FrontResponse,
   FrontShow,
 } from "@saxonberg/types";
-import { PROGRAM_CARRIERS, type ProgramCarrier } from "@saxonberg/types";
+import { PROGRAM_CARRIERS, type ProgramCarrier, type PublicCapitalTerms } from "@saxonberg/types";
+import { CapitalApi } from "../mud/api/capital";
 import { StreamApi } from "../mud/api/stream";
 import { PressApi } from "../mud/api/press";
 import { CompactApi } from "../mud/api/compact";
@@ -118,6 +119,25 @@ export class FrontRoutes {
       const query = FrontRoutes.parseQuery(req.query, res);
       if (!query) return;
       res.json(await FrontRoutes.answer(query, { nowMs: Date.now(), memo: true }));
+    });
+
+    // ⭐ The beta capital terms (capital-faucet D16): the same page as the
+    // game's `capital terms`, anonymous, projected onto its wire shape here
+    // so nothing added to the Api's answer reaches the web by accident.
+    app.get("/api/front/terms", async (_req, res) => {
+      try {
+        const page = await CapitalApi.terms();
+        const body: PublicCapitalTerms = {
+          state: page.state,
+          heading: page.heading,
+          ...(page.version !== undefined ? { version: page.version } : {}),
+          pages: [...page.pages],
+        };
+        res.json(body);
+      } catch (err) {
+        console.warn("FrontRoutes: the capital terms could not be read:", err);
+        res.status(503).json({ error: "unavailable", message: "the terms could not be read" });
+      }
     });
 
     console.info("FrontRoutes: Routes configured");

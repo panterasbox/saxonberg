@@ -1,6 +1,7 @@
 # CapitalStandings — the singleton whose onCreate folds the capital ledger
 # into the capital standing every reader reads synchronously, and arms the
 # login listener the founding-supporter deed rides (capital-faucet D3, D12).
-# Eager via this pack's boot list — without it every capital read is zero.
+# Stood at boot as CapitalApi's declared need — without it every capital read
+# is zero.
 class: /platform/idea/standings/CapitalStandings
 data: {}

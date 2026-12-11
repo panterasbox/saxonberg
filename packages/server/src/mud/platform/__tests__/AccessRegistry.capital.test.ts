@@ -98,26 +98,26 @@ const ERA = "/compact/eras/beta";
 
 describe("the Receivership's title (P23)", () => {
   it("the seated Receiver-General writes the draft and the splits", async () => {
-    expect(await AccessApi.canAtPath(wren, "write", TERMS)).toBe(true);
-    expect(await AccessApi.canAtPath(wren, "write", SPLIT)).toBe(true);
+    expect(await AccessApi.canAtPath(wren, "write-document", TERMS)).toBe(true);
+    expect(await AccessApi.canAtPath(wren, "write-document", SPLIT)).toBe(true);
   });
 
   it("the sub-extent wins: the Prime Minister does not write a seated Receiver-General's draft", async () => {
-    expect(await AccessApi.canAtPath(pm, "write", TERMS)).toBe(false);
+    expect(await AccessApi.canAtPath(pm, "write-document", TERMS)).toBe(false);
   });
 
   it("vacant, the seat's duties are the Prime Minister's", async () => {
     receiver = null;
-    expect(await AccessApi.canAtPath(pm, "write", TERMS)).toBe(true);
-    expect(await AccessApi.canAtPath(wren, "write", TERMS)).toBe(false);
+    expect(await AccessApi.canAtPath(pm, "write-document", TERMS)).toBe(true);
+    expect(await AccessApi.canAtPath(wren, "write-document", TERMS)).toBe(false);
   });
 
   it("the Receiver-General cannot move an era's weight; the holder of /compact can", async () => {
-    expect(await AccessApi.canAtPath(wren, "write", ERA)).toBe(false);
-    expect(await AccessApi.canAtPath(pm, "write", ERA)).toBe(true);
+    expect(await AccessApi.canAtPath(wren, "write-document", ERA)).toBe(false);
+    expect(await AccessApi.canAtPath(pm, "write-document", ERA)).toBe(true);
   });
 
   it("a stranger writes none of it", async () => {
-    for (const p of [TERMS, SPLIT, ERA]) expect(await AccessApi.canAtPath(stranger, "write", p)).toBe(false);
+    for (const p of [TERMS, SPLIT, ERA]) expect(await AccessApi.canAtPath(stranger, "write-document", p)).toBe(false);
   });
 });

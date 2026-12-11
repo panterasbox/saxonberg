@@ -1,0 +1,6 @@
+# `capital reverse` naming a line already reversed: a line reverses once (D14).
+facts:
+  line: number
+  by: number
+says: "Line #{{ line }} was already reversed, by #{{ by }}."
+topic: shell.error

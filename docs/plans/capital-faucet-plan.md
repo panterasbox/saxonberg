@@ -328,7 +328,7 @@ No class gains a mixin; no value moves off a row (P20 n/a); no file moves (P26 n
 
 ## Waves
 
-- **W0 — the ledger and the seat (rows and skeleton).** D1, D3 (empty fold), D9, D10. `schema/capital_ledger.yaml` +
+- **W0 ✅ — the ledger and the seat (rows and skeleton).** D1, D3 (empty fold), D9, D10. `schema/capital_ledger.yaml` +
   `gen:schema`; `CapitalLine`; `CapitalApi`/`CapitalLogic`/`CapitalStandings` with `recompute` and the two sync reads;
   `InfluenceApi` forwards; the three kinds; the draft terms row (from the compact-law branch's revision with the
   2026-12-10 rulings applied: rate 1, the decay and Patreon lines struck, the two-parties paragraph), split rows, the
@@ -442,6 +442,28 @@ lines across months (the requirements' decay clause is struck with decay; the la
 `content/kinds/{office,pen}.yaml`, `content/kinds/paper/edition.yaml` · `packages/content/compact-law/content/law/offices-act.yaml` ·
 `docs/subsystems/{influence,governance,chronicle,livestream,document-store,record-layer,paper}.md` ·
 `origin/design/2026-12-05-compact-law:docs/compact/governance/beta-standing-terms.md`.
+
+## Build log
+
+- **W0 ✅ (13fd4d5647).** Ledger, fold, seat. Decided in the build:
+  - **B1 — eras ship by `dir: eras` at `/compact/eras/<key>`**, not `/compact/law/eras/`: an in-tree kind lands at its
+    content-relative path (so `law/eras/` would have landed at `/law/eras/`, outside `/compact`), and the law kind ships
+    everything under `law/`, so an `eras` dir there would also be read as law. The P23 proof
+    (`AccessRegistry.capital.test.ts`): the Receiver-General writes `/compact/capital/**` and cannot write
+    `/compact/eras/**`; who can is the holder of `/compact` — the Prime Minister's seat, as with `/compact/law` today.
+  - **B2 — the line reference is `n` alone** (unique, ledger-wide — `#1031`), `day` the printed date; the plan's
+    `{day,n}` unique index became `{n}` (the transcript's ids are ledger-wide).
+  - **B3 — the fold lives on `CapitalStandings`** (`getFold()`, gated to `CapitalLogic#CapitalLogic`); with no singleton
+    every read is zero (tests, pre-boot). A fourth copy of the shared band-threshold reader sits in `CapitalLogic`
+    (the three stock logics each have one — C4).
+  - **B4 — a split's `channel` is the receiving channel's HANDLE** (the login, as the streamer's program names it — what
+    `channelHosts` compares), optional; absent = nothing recorded. A required empty string failed the pack's install.
+  - **B5 — product keys:** a split product is the support kind, refined by two money flags (`prime` → `prime`,
+    `sticker` → `supersticker`); a product names `netEach`, or `price`/`prices` (by tier)/`levels` (by membership level)
+    with `kept`, or only `kept` when the platform sends the amount. Each has `label`, `words` and an optional `held`
+    template (the held line's own wording, *500 bits on Twitch*).
+  - Gates: `accountChanged` admits the link routes through `SecurityPolicies.NetworkBoundary` (backend callers have no
+    module id).
 
 ## Drive record
 

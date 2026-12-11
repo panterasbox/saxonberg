@@ -25,8 +25,34 @@ import { HotReloadApi } from './hot-reload';
 import { CapitalLogic } from '../platform/idea/api/CapitalLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import type { ApiNeed } from './security';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import { AccessApi } from './access';
+import type { Stuff } from '../lib/stuff/Stuff';
+import type { RefusalFacts } from '../lib/errors';
+
+/** What a Receiver-General act answers: its reply lines, or a refusal its reason row words. */
+export type CapitalAnswer =
+  | { ok: true; lines: string[] }
+  | { ok: false; reason: string; facts: RefusalFacts };
+
+/**
+ * The terms as a reader sees them (`capital terms`, panterasbox.com/terms):
+ * posted (with its version and the time it took effect), the draft (not in
+ * effect), or withdrawn — the heading says which, the pages are the text.
+ */
+export interface CapitalTermsPage {
+  state: 'draft' | 'posted' | 'withdrawn';
+  version?: number;
+  /** When it took effect, or was withdrawn (real ms). */
+  at?: number;
+  rate?: number;
+  heading: string;
+  /** The crawl's line while posted; empty otherwise. */
+  tickerLine: string;
+  pages: string[];
+}
 
 const LOGIC_PATH = '/platform/idea/api/capital';
 const LOGIC_CLASS_FILE = fileURLToPath(new URL('../platform/idea/api/CapitalLogic', import.meta.url));
@@ -42,6 +68,13 @@ function logic(): CapitalLogic {
 }
 
 export class CapitalApi {
+  /**
+   * ⭐ The fold stands at boot (P7): every capital read is synchronous —
+   * the Capital House count among them — so the ledger must be folded
+   * before the first read, never on it. Without it every read is zero.
+   */
+  static readonly needs: readonly ApiNeed[] = ['/platform/idea/standings/CapitalStandings'];
+
   /**
    * A subject's capital standing — the weighted units of every platform
    * identity that answers to it, banded. Sync, from the fold. Only an
@@ -90,6 +123,39 @@ export class CapitalApi {
   )
   public static async accountChanged(userId: string): Promise<void> {
     return logic().accountChanged(userId);
+  }
+
+  /**
+   * The terms as anyone reads them — in game and on the web (D16). Public.
+   */
+  public static async terms(): Promise<CapitalTermsPage> {
+    return logic().terms();
+  }
+
+  /**
+   * ⭐ Post the drafted terms as a new version, in effect from now — the
+   * switch (D8). The Receiver-General's act: the logic asks the seat.
+   */
+  public static async post(actor: Stuff): Promise<CapitalAnswer> {
+    AccessApi.requireActor(actor);
+    return logic().post(actor);
+  }
+
+  /** Withdraw the posted terms; nothing mints until a version is posted again. The Receiver-General's act. */
+  public static async withdraw(actor: Stuff): Promise<CapitalAnswer> {
+    AccessApi.requireActor(actor);
+    return logic().withdraw(actor);
+  }
+
+  /**
+   * The crawl's standing line for a host whose own channels are `channels`
+   * (service → handle) — only while terms are posted, and only for a host
+   * on a receiving channel: another streamer's ticker never promises
+   * standing for their own channel (D17). Null otherwise.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic'))
+  public static async crawlLineFor(channels: Partial<Record<string, string>>): Promise<string | null> {
+    return logic().crawlLineFor(channels);
   }
 }
 

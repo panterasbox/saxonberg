@@ -6,6 +6,7 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import CapitalLine, { CHARTER_MATCH_HOLDER, PRIME_HOLDER } from '../../../lib/standing/CapitalLine';
 import { Band, DEFAULT_BAND_THRESHOLDS } from '../../../lib/standing/Band';
+import { CapitalSplit } from '../../../lib/standing/CapitalSplit';
 import type { BandThreshold } from '../../../lib/standing/Band';
 import { InfluenceStanding } from '../../../lib/standing/InfluenceStanding';
 import { AppApi } from '../../../api/app';
@@ -24,6 +25,11 @@ import { GoogleProfile } from '../../../lib/identity/GoogleProfile';
 import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
 import type CapitalStandings from '../standings/CapitalStandings';
 import type { CapitalFold } from '../standings/CapitalStandings';
+import type { CapitalLineFields } from '../../../lib/standing/CapitalLine';
+import type { CapitalAnswer, CapitalTermsPage } from '../../../api/capital';
+import type { Stuff } from '../../../lib/stuff/Stuff';
+import { MixinApi } from '../../../api/mixin';
+import type { RefusalFacts } from '../../../lib/errors';
 
 const CapitalApiCallers = SecurityPolicies.FromModule('/api/capital#CapitalApi');
 
@@ -31,6 +37,12 @@ const CapitalApiCallers = SecurityPolicies.FromModule('/api/capital#CapitalApi')
 const STANDINGS_PATH = '/platform/idea/standings/CapitalStandings';
 /** Where each era's weight is read (capital-faucet D9). */
 const ERA_ROOT = '/compact/eras';
+/** The terms draft the Receiver-General posts (D8). */
+const TERMS_PATH = '/compact/capital/terms/beta';
+/** Where each platform's split row is read (D5). */
+const SPLITS_ROOT = '/compact/capital/splits';
+/** The office that speaks for real dollars (ruling 7). */
+const RECEIVER_GENERAL = 'receiver-general';
 
 /** The fold, or null before the singleton stands (tests, pre-boot). */
 function foldOrNull(): CapitalFold | null {
@@ -153,6 +165,221 @@ async function readEraWeights(fold: CapitalFold, eras: Iterable<string>): Promis
   }
 }
 
+// ─────────────────────────── words and time ───────────────────────────
+
+/** `ms` as a date and a time in `zone` (`2026-01-02`, `14:02`). */
+function stampOf(ms: number, zone: string): { day: string; time: string } {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: zone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(ms));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return { day: `${get('year')}-${get('month')}-${get('day')}`, time: `${get('hour')}:${get('minute')}` };
+}
+
+/** The zone a line is dated in: the broadcast's, else the last one seen, else UTC (D15). */
+function zoneOf(fold: CapitalFold | null, zone?: string): string {
+  return zone ?? fold?.zone ?? 'UTC';
+}
+
+/** A rate as the terms print it (`1`, `2.5`). */
+function rateWords(rate: number): string {
+  return String(Number(rate.toFixed(4)));
+}
+
+/** A refusal answer, worded by its reason row. */
+function refused(reason: string, facts: RefusalFacts = {}): CapitalAnswer {
+  return { ok: false, reason, facts };
+}
+
+/** Who filed an office act, as it was. */
+async function handsOf(actor: Stuff): Promise<{ seat: string; playerId: string | null; name: string }> {
+  const playerId = MixinApi.isPersona(actor) ? actor.getPlayerId() : null;
+  return { seat: RECEIVER_GENERAL, playerId: playerId || null, name: actor.getPresentation() };
+}
+
+// ─────────────────────────── the one writer (D13) ───────────────────────────
+
+/** Every ledger write, one at a time: allocate, save, fold, poke. */
+let queue: Promise<unknown> = Promise.resolve();
+
+function serially<T>(fn: () => Promise<T>): Promise<T> {
+  const run = queue.then(fn, fn);
+  queue = run.catch(() => undefined);
+  return run;
+}
+
+/** Write one line (inside the queue): its number, its save, its fold, the poke. */
+async function writeLine(fold: CapitalFold, fields: Omit<CapitalLineFields, 'n' | 'day'> & { zone?: string }): Promise<CapitalLine> {
+  const { zone, ...rest } = fields;
+  const n = Math.max(fold.lastN, await CapitalLine.lastNumber()) + 1;
+  const line = CapitalLine.of({ ...rest, n, day: stampOf(rest.at, zoneOf(fold, zone)).day });
+  await line.save();
+  foldLine(fold, line);
+  if (zone) fold.zone = zone;
+  if (line.holder !== undefined && !fold.answers.has(line.holder)) {
+    fold.answers.set(line.holder, await answerOf(line.holder));
+  } else if (line.holder !== undefined && fold.answers.get(line.holder) === null && line.units) {
+    fold.answers.set(line.holder, await answerOf(line.holder));
+  }
+  const subject = line.holder !== undefined ? fold.answers.get(line.holder) : null;
+  if (subject) SubscriptionApi.poke(SUBSCRIPTION_SOURCES.mql, null, { durableSubject: subject });
+  return line;
+}
+
+// ─────────────────────────── the terms (D8) ───────────────────────────
+
+/** The draft's own figures, or null when it is missing or malformed. */
+async function readDraft(): Promise<{ title: string; short: string; tickerLine: string; rate: number; era: string } | null> {
+  const doc = await DocumentApi.read(TERMS_PATH);
+  const d = doc?.getData() as Record<string, unknown> | undefined;
+  if (!d) return null;
+  const { title, short, tickerLine, rate, era } = d;
+  if (typeof title !== 'string' || typeof short !== 'string' || typeof tickerLine !== 'string') return null;
+  if (typeof rate !== 'number' || !(rate > 0) || typeof era !== 'string' || era === '') return null;
+  return { title, short, tickerLine, rate, era };
+}
+
+/** An edition's pages, or []. */
+async function editionPages(path: string): Promise<string[]> {
+  if (!path) return [];
+  const doc = await DocumentApi.read(path);
+  const pages = (doc?.getData() as { pages?: unknown } | undefined)?.pages;
+  return Array.isArray(pages) ? pages.filter((p): p is string => typeof p === 'string') : [];
+}
+
+async function termsImpl(): Promise<CapitalTermsPage> {
+  const fold = foldOrNull();
+  const draft = await readDraft();
+  const state = fold?.terms ?? { state: 'draft' as const };
+  const title = draft?.title ?? 'Beta capital terms';
+  const zone = zoneOf(fold);
+  if (state.state === 'posted') {
+    const at = stampOf(state.at, zone);
+    return {
+      state: 'posted',
+      version: state.version,
+      at: state.at,
+      rate: state.rate,
+      heading: `${title} — version ${state.version}, in effect since ${at.day} ${at.time}.`,
+      tickerLine: draft?.tickerLine ?? '',
+      pages: await editionPages(state.edition),
+    };
+  }
+  if (state.state === 'withdrawn') {
+    const at = stampOf(state.at, zone);
+    const posted = fold ? lastPostedEdition(fold) : '';
+    return {
+      state: 'withdrawn',
+      version: state.version,
+      at: state.at,
+      heading: `${title} — version ${state.version}, withdrawn ${at.day} ${at.time}. Nothing earns standing until terms are posted again.`,
+      tickerLine: '',
+      pages: await editionPages(posted),
+    };
+  }
+  const pages = (await DocumentApi.pagesOf(TERMS_PATH))?.pages ?? [];
+  return {
+    state: 'draft',
+    heading: `${title} — DRAFT, not in effect. Nothing earns standing until these terms are posted.`,
+    tickerLine: '',
+    pages,
+  };
+}
+
+/** The edition the newest post froze (the fold keeps it while posted; a withdrawal keeps the line). */
+function lastPostedEdition(fold: CapitalFold): string {
+  return fold.lastEdition;
+}
+
+async function postImpl(actor: Stuff): Promise<CapitalAnswer> {
+  if (!(await CompactApi.holdsOffice(actor, RECEIVER_GENERAL))) return refused('capital-post-not-seat');
+  const fold = foldOrNull();
+  if (!fold || !active()) return refused('capital-no-draft');
+  const draft = await readDraft();
+  const pages = (await DocumentApi.pagesOf(TERMS_PATH))?.pages ?? [];
+  if (!draft || pages.length === 0) return refused('capital-no-draft');
+  const edition = await DocumentApi.freezeEdition({ source: TERMS_PATH, pages, title: draft.title });
+  return serially(async () => {
+    if (fold.terms.state === 'posted' && fold.terms.edition === edition) {
+      return refused('capital-draft-unchanged', { version: fold.terms.version });
+    }
+    const at = Date.now();
+    const version = fold.posts + 1;
+    const line = await writeLine(fold, {
+      at,
+      kind: 'post',
+      version,
+      rate: draft.rate,
+      era: draft.era,
+      edition,
+      by: await handsOf(actor),
+    });
+    const when = stampOf(line.at, zoneOf(fold)).time;
+    return {
+      ok: true,
+      lines: [
+        `Posted: the beta capital terms, version ${version}, in effect from ${when} — ${rateWords(draft.rate)} unit${draft.rate === 1 ? '' : 's'} per net US dollar.`,
+        'Support given while the stream is live now earns capital standing.',
+      ],
+    };
+  });
+}
+
+async function withdrawImpl(actor: Stuff): Promise<CapitalAnswer> {
+  if (!(await CompactApi.holdsOffice(actor, RECEIVER_GENERAL))) return refused('capital-withdraw-not-seat');
+  const fold = foldOrNull();
+  if (!fold || !active()) return refused('capital-nothing-to-withdraw');
+  return serially(async () => {
+    if (fold.terms.state !== 'posted') return refused('capital-nothing-to-withdraw');
+    const line = await writeLine(fold, {
+      at: Date.now(),
+      kind: 'withdraw',
+      version: fold.terms.version,
+      by: await handsOf(actor),
+    });
+    const when = stampOf(line.at, zoneOf(fold)).time;
+    return {
+      ok: true,
+      lines: [
+        `Withdrawn: the beta capital terms, from ${when}. Nothing mints until terms are posted again.`,
+        'Standing already earned is unchanged.',
+      ],
+    };
+  });
+}
+
+/** The ticker's standing line for a host whose own channels are `channels`, or null (D17). */
+async function crawlLineImpl(channels: Partial<Record<string, string>>): Promise<string | null> {
+  const fold = foldOrNull();
+  if (!fold || fold.terms.state !== 'posted') return null;
+  let receiving = false;
+  for (const [service, handle] of Object.entries(channels)) {
+    if (!handle) continue;
+    const split = await readSplit(service);
+    if (split?.channel && split.channel.trim().toLowerCase() === handle.trim().toLowerCase()) receiving = true;
+  }
+  if (!receiving) return null;
+  return (await readDraft())?.tickerLine ?? null;
+}
+
+/** A service's split row, parsed, or null (a malformed row warns). */
+async function readSplit(service: string): Promise<CapitalSplit | null> {
+  const doc = await DocumentApi.read(`${SPLITS_ROOT}/${service}`);
+  if (!doc) return null;
+  try {
+    return CapitalSplit.parse(doc.getData() as Record<string, unknown>);
+  } catch (err) {
+    console.warn(`capital: the ${service} split row is malformed:`, err);
+    return null;
+  }
+}
+
 // ─────────────────────────── the fold ───────────────────────────
 
 /** Fold one line into the bookkeeping (not the holder answers). */
@@ -170,6 +397,7 @@ function foldLine(fold: CapitalFold, line: CapitalLine): void {
         edition: line.edition ?? '',
         line: line.n,
       };
+      fold.lastEdition = line.edition ?? '';
       return;
     case 'withdraw':
       fold.terms = { state: 'withdrawn', version: line.version ?? fold.posts, at: line.at, line: line.n };
@@ -268,5 +496,29 @@ export class CapitalLogic extends ApiLogic {
   @CallSecurity(CapitalApiCallers)
   public async accountChanged(userId: string): Promise<void> {
     return accountChangedImpl(userId);
+  }
+
+  /** See {@link CapitalApi.terms}. */
+  @CallSecurity(CapitalApiCallers)
+  public async terms(): Promise<CapitalTermsPage> {
+    return termsImpl();
+  }
+
+  /** See {@link CapitalApi.post}. */
+  @CallSecurity(CapitalApiCallers)
+  public async post(actor: Stuff): Promise<CapitalAnswer> {
+    return postImpl(actor);
+  }
+
+  /** See {@link CapitalApi.withdraw}. */
+  @CallSecurity(CapitalApiCallers)
+  public async withdraw(actor: Stuff): Promise<CapitalAnswer> {
+    return withdrawImpl(actor);
+  }
+
+  /** See {@link CapitalApi.crawlLineFor}. */
+  @CallSecurity(CapitalApiCallers)
+  public async crawlLineFor(channels: Partial<Record<string, string>>): Promise<string | null> {
+    return crawlLineImpl(channels);
   }
 }

@@ -97,6 +97,7 @@ import { ComingUp } from "./front/ComingUp";
 import { Hiring } from "./front/Hiring";
 import { Archive } from "./front/Archive";
 import { Conduct } from "./front/Conduct";
+import { Terms } from "./front/Terms";
 import { ModerationLog } from "./front/ModerationLog";
 import { Seal } from "./frame/Seal";
 import { Tip } from "./tooltip/Tip";
@@ -371,6 +372,8 @@ export const StartScreen: React.FC = () => {
   // the front page, read once at mount.
   const [conduct] = useState(() => new URLSearchParams(window.location.search).has("conduct"));
   const [moderation] = useState(() => new URLSearchParams(window.location.search).has("moderation"));
+  // ⭐ `?terms` (capital-faucet D16): the beta capital terms, the same view.
+  const [terms] = useState(() => new URLSearchParams(window.location.search).has("terms"));
   const cameFrom = cameFromLine();
   const order = providerOrder(arrival().carrier, lastProvider());
   const guestWatches = arrivalWatching(show, useStore((s) => s.playerClosed)) !== null;
@@ -457,10 +460,12 @@ export const StartScreen: React.FC = () => {
         </FrontInner>
       </IdentityBand>
 
-      {archive || conduct || moderation ? (
+      {archive || conduct || moderation || terms ? (
         <NewsBand id="fp-archive-band">
           <FrontInner>
-            <NewsMain>{archive ? <Archive /> : conduct ? <Conduct /> : <ModerationLog />}</NewsMain>
+            <NewsMain>
+              {archive ? <Archive /> : conduct ? <Conduct /> : terms ? <Terms /> : <ModerationLog />}
+            </NewsMain>
           </FrontInner>
         </NewsBand>
       ) : (
@@ -589,6 +594,10 @@ export const StartScreen: React.FC = () => {
           </a>
           <a href="/?moderation" data-testid="footer-moderation-log">
             Moderation log
+          </a>
+          {/* ⭐ The beta capital terms (capital-faucet D16): always real. */}
+          <a href="/?terms" data-testid="footer-terms">
+            Capital terms
           </a>
           {/* ⭐ Operator-set (front-page-sources D29): each only when its
               front.* setting holds an https: URL — never a placeholder. */}
