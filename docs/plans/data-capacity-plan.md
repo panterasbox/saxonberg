@@ -707,6 +707,16 @@ unit file, the lints. Before each crowd run, one sentence on what it could catch
 | **to an open MR** | **about 2.5 working days** | |
 | after merge | live steps 1–3, two or three windows | each bench window is two restarts; step 2 needs both holders |
 
+### Time to merge — ledger (updated 2026-12-10 20:00)
+
+| remaining step | depends on | est. | basis |
+|---|---|---|---|
+| `lint:family` (re-run) | — | 35–45 min | the first run got through 95 of 132 gates in 30 min at load ~24 |
+| open the MR | lint:family green | 5 min | |
+| the blocking drive (7 steps) | the MR open; one world | 60–75 min | a cold boot ~10 min; step 1 is 10 min of crowd plus arrivals; steps 3–4 are four 3-minute runs; a 10 × 3 took 13 min at load 16 |
+| `/finalize`: the suite | review done | ~15–45 min | the suite at this load |
+→ ≈ 2 h to a reviewed MR with a drive record, then the owner's review and `/finalize`. Risk: load over 20 slows every crowd step (answers past 30 s now count as *unanswered* rather than failing).
+
 ## Risks and opens
 
 - ⚠⚠ **The bench hour opens an auth bypass on the public host.** For up to three hours, anyone holding the token
