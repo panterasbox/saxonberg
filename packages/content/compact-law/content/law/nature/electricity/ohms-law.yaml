@@ -10,7 +10,7 @@ title: Ohm's Law
 instrument: natural
 status: draft
 version: v0
-anchor: "Ohm's law (Wikidata id to be looked up)"
+anchor: "Ohm's law (wikidata:Q41591)"
 enactment:
   process: founding
   body: the founder
@@ -29,6 +29,8 @@ departs:
   - A burn sits at the feet, or at the torso of a body with no feet, wherever the current actually entered.
   - "The first burn is linear in the current above a threshold, not Joule heating (P = I²R): resistance and duration do not enter it."
   - "A contact device ignores the body's wetness."
+  - Continuous metal armor shunts current around the body in the real world; here a conductive layer lowers the body's own resistance, so more current passes through the body.
+  - "The key electricity.letGoAmps names the current at which a shock is sustained (3.2); the body still releases below the tetanic current."
 articles:
   - id: "1"
     title: The shock
@@ -49,9 +51,10 @@ articles:
           conductive floor (1.4) while the source lies loose in the place. A
           path to ground is standing directly in the place on a floor that
           conducts or holds a conductive pool. A body on a raised surface,
-          or whose foot coverings insulate (2.2), has no path to ground and
-          takes no current.
+          or with any layer on its feet that insulates (2.3), has no path to
+          ground and takes no current from the floor.
         enforcement: wall
+        cites: [ohms-law/2.3]
         deliberation: [ElectricityLogic resolvePotentials, touchesDirectly, groundPath, restsOnRaised, groundContactInsulated]
       - id: "1.3"
         text: >-
@@ -100,14 +103,17 @@ articles:
       - id: "2.3"
         text: >-
           A worn layer with a conductivity of at most
-          {electricity.insulator.maxConductivity} S/m insulates: it adds its
-          own resistance in series and lowers the current. A layer with a
+          {electricity.insulator.maxConductivity} S/m insulates. On the feet
+          of a body grounded through its floor it breaks the ground path
+          (1.2), so no current flows; in every other path it adds its own
+          resistance in series and lowers the current. A layer with a
           conductivity of at least {electricity.pool.minConductivity} S/m
           conducts: it spreads the current past the skin and multiplies the
           body's resistance by {electricity.armor.conductiveSkinFactor}, so
           a body in metal armor takes more current than a bare one.
         enforcement: wall
-        deliberation: ["ElectricityLogic.pathResistance; electricity.armor.conductiveSkinFactor"]
+        cites: [ohms-law/1.2]
+        deliberation: ["ElectricityLogic.groundContactInsulated; ElectricityLogic.pathResistance; electricity.armor.conductiveSkinFactor"]
       - id: "2.4"
         text: >-
           A layer's resistance is {electricity.contact.geometryFactor} m⁻¹
@@ -135,8 +141,8 @@ articles:
         deliberation: ["MaterialApi.resolveShock; ConditionApi inflictShock skips the covering stack; ElectricityLogic.contactSiteFor"]
       - id: "3.2"
         text: >-
-          A contact passing at least {electricity.letGoAmps} A keeps
-          shocking the body while its circuit stays closed. At
+          A contact passing at least {electricity.letGoAmps} A (the sustain
+          current) keeps shocking the body while its circuit stays closed. At
           {electricity.tetanicAmps} A or more the body cannot let go: it
           cannot release, drop or move until the circuit breaks. A contact
           that breaks its own circuit holds the body rigid, with no current
@@ -174,7 +180,7 @@ articles:
       - { id: S.7, text: "The pool threshold: {electricity.pool.minConductivity} S/m.", parameter: { key: electricity.pool.minConductivity, value: 0.005, range: [0.0025, 0.01], setBy: the Prime Minister } }
       - { id: S.8, text: "The insulator threshold: {electricity.insulator.maxConductivity} S/m.", parameter: { key: electricity.insulator.maxConductivity, value: 0.001, range: [0.0005, 0.002], setBy: the Prime Minister } }
       - { id: S.9, text: "The conductive-layer factor: {electricity.armor.conductiveSkinFactor}.", parameter: { key: electricity.armor.conductiveSkinFactor, value: 0.15, range: [0.075, 0.3], setBy: the Prime Minister } }
-      - { id: S.10, text: "The let-go current: {electricity.letGoAmps} A.", parameter: { key: electricity.letGoAmps, value: 0.01, range: [0.005, 0.015], setBy: the Prime Minister } }
+      - { id: S.10, text: "The sustain current: {electricity.letGoAmps} A.", parameter: { key: electricity.letGoAmps, value: 0.01, range: [0.005, 0.015], setBy: the Prime Minister } }
       - { id: S.11, text: "The tetanic current: {electricity.tetanicAmps} A.", parameter: { key: electricity.tetanicAmps, value: 0.02, range: [0.015, 0.04], setBy: the Prime Minister } }
       - { id: S.12, text: "The after-grip: {electricity.tetanyPulseSeconds} s.", parameter: { key: electricity.tetanyPulseSeconds, value: 6, range: [3, 12], setBy: the Prime Minister } }
       - { id: S.13, text: "The burn threshold: {electricity.burnThresholdAmps} A.", parameter: { key: electricity.burnThresholdAmps, value: 0.02, range: [0.01, 0.04], setBy: the Prime Minister } }

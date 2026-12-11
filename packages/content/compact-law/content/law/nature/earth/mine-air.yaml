@@ -5,7 +5,7 @@ title: Mine Air
 instrument: natural
 status: draft
 version: v0
-anchor: "Mine ventilation (Wikidata id to be looked up)"
+anchor: "Mine ventilation (wikidata:Q852747)"
 enactment:
   process: founding
   body: the founder
@@ -33,10 +33,12 @@ articles:
         text: >-
           Below a = 0.34 the working's medium is blackdamp, a gas that is not
           breathable by kind, so a body there is not breathing. At or above
-          0.34 the working holds the air of its surroundings unchanged, and
-          a has no effect on breathing. Blackdamp has no smell.
+          0.34 the working holds the air of its surroundings, and a touches
+          breathing only through the firedamp it sets standing (1.4), which
+          counts against the air by its share (firedamp/1.6). Blackdamp has
+          no smell.
         enforcement: wall
-        cites: [breathable-air/1.1, breathable-air/1.2]
+        cites: [breathable-air/1.1, breathable-air/1.2, firedamp/1.6]
         state: "mine air (a, foul below 0.34) and breathable air (gas share, at least 0.76) are two scales for one quantity; see issue #227"
         deliberation: [Working.settleAir — FOUL_BELOW 0.34; Medium blackdamp breathable false]
       - id: "1.3"

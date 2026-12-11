@@ -6,7 +6,7 @@ title: Climate
 instrument: natural
 status: draft
 version: v0
-anchor: "insolation; continentality (Wikidata ids to be looked up)"
+anchor: "insolation (wikidata:Q216973); continentality (wikidata:Q908455)"
 enactment:
   process: founding
   body: the founder

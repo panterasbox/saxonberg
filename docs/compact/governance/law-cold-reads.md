@@ -184,3 +184,48 @@ About 150 laws drafted by ten agents (one per census group), then cold-read by g
    - the arcane laws imply different energy ledgers (Halloway's η = 1 for heat vs 10% of casting lost as heat).
 4. **The code contradicts the docs** (reported by the drafters, not written as law): conjuring creates matter;
    mana is restored from food and water; spell potency can exceed 1.
+
+---
+
+# Round 6 — the laws of nature after the constants pass (2026-12-10)
+
+Same ten groups, same brief, against the revised files (constants as parameters, merged in !789).
+
+| Group | Files | R5 Yes/Mostly/No | R6 Yes/Mostly/No | The reader's single most important fix |
+|---|---|---|---|---|
+| Arcane | 15 | 2/11/2 | 2/11/2 | make the energy balance satisfiable in the text (cap D at (1 − waste)·k·C or define W = k·C − D); define "floor" once |
+| Game rules | 15 | 3/9/3 | 6/8/1 | weakest-link-grade: state the order its four provisions apply, and whether tolerance is absolute |
+| Heat | 12 | 1/9/2 | 1/9/2 | write the heat budget as one ordered balance; scope evaporative cooling to non-regulating bodies |
+| Light + electricity + senses | 4 | 0/3/1 | 0/3/1 | move the remaining operative rules out of `departs`; resolve Ohm 1.2 (insulating feet = no current) vs 2.3 (series resistance) |
+| Body | 15 | 2/8/5 | 1/13/1 | define the shared quantities once (power basis, endurance capacity, competence bands, which clock) |
+| Food + fire + decay | 15 | 1/12/2 | 1/11/3 | give pathogens their equations in no-spontaneous-contamination |
+| Materials | 17 | 1/12/4 | 1/13/3 | green-ware drying: state slump and shatter against world time, not "between two reads" |
+| Water + weather | 16 | 2/13/1 | 2/11/3 | define air temperature once, completely, in climate 1.2, and cite it everywhere |
+| Earth | 9 | 0/7/2 | 0/7/2 | exposure 1.5–1.6: state the heat-loss formula and reconcile it with Newton cooling's departs |
+| Life + time | 14 | 2/10/2 | 2/10/2 | make `departs` honest in nitrogen-cycle, energy-partitioning (retitle), pebrine, pollination |
+| **Total** | **132** | **14/94/24** | **16/96/20** | |
+
+## The pattern
+
+The constants complaint is gone. What is left is three things, in order of weight:
+1. **Contradictions in the law text itself** (not only the code): halloway 1.2 + casting-losses 1.1 vs halloway 2.1
+   (the balance cannot hold); transform-unaffordable 1.1 forbids what 1.2 prices; Ohm 1.2 vs 2.3; mine-air 1.2 vs
+   firedamp 1.1/1.6; light-strike 1.3 vs microbial-spoilage; percolation 2.3 vs 2.1; clay 1.1 vs 1.2; glass
+   working range "for its mass" vs Newton 1.2 "never mass"; precipitation's 30-day cap vs snow and ice walking
+   180–720 days.
+2. **Undeclared departures** — the readers found dozens of places the model differs from reality without saying so
+   (e.g. systolic pressure falls from 15 % loss, not 30 %; the moon at 3 % of noon; fibrillation as a slowing
+   heart; Arrhenius growth with no optimum; the climate's summer pole warmer than the equator).
+3. **Shared quantities defined more than once** — air temperature, gravity, water density, wetness, power basis,
+   competence bands, the clock each rate runs on.
+
+## Real science errors (to fix)
+
+- Staph aureus is skin and nasal flora, not gut (no-spontaneous-contamination 1.2).
+- Trap capacity is a third of the bounding elliptic **cylinder**, not prism (trap-geometry 1.2).
+- 600 MPa is steel's tensile strength, not hardness (material-response S.2); its cap arithmetic tops out at 1.2.
+- Heat pump 1.2 is worded backwards (zero work drawing heat OUT of a target hotter than the caster).
+- Thermoneutral water is ≈ 306–308 K, not 297 K (heat-budget 1.6).
+- Metal armor shunts current around a body (Ohm 2.3); "let-go current" is misnamed (3.2).
+- A girth formula gives a diameter (volume-and-fit 2.6).
+- Transform pricing is anchored to nuclear binding, which governs elements, not materials.

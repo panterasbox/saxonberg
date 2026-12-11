@@ -6,7 +6,7 @@ title: Firedamp
 instrument: natural
 status: draft
 version: v0
-anchor: "Firedamp (Wikidata id to be looked up)"
+anchor: "Firedamp (wikidata:Q394497)"
 enactment:
   process: founding
   body: the founder
@@ -62,10 +62,13 @@ articles:
         deliberation: [Working drain — the RGO law applied to a hazard]
       - id: "1.6"
         text: >-
-          Firedamp counts against breathable air by its share like any gas;
-          at the strengths deposits give, it leaves the air breathable.
+          Firedamp counts against breathable air by its share like any gas,
+          so a working's air a reaches breathing through it (1.1) as well as
+          through blackdamp (mine-air/1.2). At the strengths deposits give,
+          it leaves the air breathable.
         enforcement: norm
-        cites: [breathable-air/1.1, breathable-air/1.3]
+        cites: [breathable-air/1.1, breathable-air/1.3, mine-air/1.2]
+        state: "one working's air is judged on two scales, blackdamp by a and firedamp by its share; see issue #227"
         deliberation: [respiration.md — the canary answers a different question; Ferrow ~0.14 < 1 − 0.76]
   - id: S
     title: Schedule

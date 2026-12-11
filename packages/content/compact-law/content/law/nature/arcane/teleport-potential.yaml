@@ -8,7 +8,7 @@ title: A Teleport Costs Only Potential Energy
 instrument: natural
 status: draft
 version: v0
-anchor: "gravitational potential energy (Wikidata id to be looked up)"
+anchor: "gravitational potential energy (wikidata:Q2297853)"
 enactment:
   process: founding
   body: the founder
@@ -27,13 +27,14 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          A teleport costs its floor plus the potential energy it adds:
+          A teleport costs its floor (halloway-equivalence/1.4) plus the
+          potential energy it adds:
           m·g·Δh / 1000 τ, with m in kg the traveler's mass plus what they
           carry, g in m/s² the gravity at the destination (9.81 where its
           biome sets none), and Δh in m the destination's height above the
           start. An end with no elevation and no storey counts as level.
         enforcement: wall
-        cites: [halloway-equivalence/2.1]
+        cites: [halloway-equivalence/1.4, halloway-equivalence/2.1]
         state: "the lift is paid and no potential energy is stored on the traveler — see issue #227"
         deliberation:
           - "relocationCostImpl; costOf — costModel kind potential"

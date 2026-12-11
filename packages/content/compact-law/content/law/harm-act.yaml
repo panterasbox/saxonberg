@@ -152,3 +152,11 @@ articles:
         enforcement: wall
         cites: [record-act/4.1]
         deliberation: [circle-marked rows dropped]
+      - id: "3.6"
+        text: >-
+          Force used by a holder, or by its staff, to remove one who has been
+          told to leave and has not gone reads as no crime, so long as it is no
+          more than removal needs and stops when the one removed is out.
+        enforcement: witness
+        state: "uncodified — the record of harm knows no privilege: a bouncer's throw-out reads as a crime by the bouncer"
+        deliberation: ["owner, 2026-12-10 — Dave's force; the bouncer doctrine (reasonable force to remove a trespasser is privileged)"]
