@@ -1,6 +1,6 @@
 # Publication slate — how anyone's work reaches the world: sandbox, frontier, pack, admission
 
-> **Status: DESIGNING** — opened 2026-12-11; § 4.1–3 ruled the same day with the owner (*"yes write the publication slate"*). Nothing new is
+> **Status: DESIGNING** — opened 2026-12-11; § 4 ruled the same day (4–12 provisionally) with the owner (*"yes write the publication slate"*). Nothing new is
 > built. It is the ONE map over thirteen slates that each designed a piece of contribution, written so the **beta
 > gate** ([go-live-slate § The phases](./go-live-slate.md)) — *an outside author can build, through the game's
 > permissions, with credit* — has a design to be measured against.
@@ -64,7 +64,8 @@ there not attached to anything except our own production infra … separate from
 ## 4. Conflicts between the slates
 
 Ruled 2026-12-11 (the owner: *"follow master with hot reload, and go with c on #3"*), after the owner set the
-destination (releases-slate § 0). #4–#12 are recommendations, open until ruled.
+destination (releases-slate § 0). **#4–#12 accepted provisionally** — the owner: *"I guess I accept them for now. we're
+gonna have to work through this stuff with real changes to see what works and what doesnt."*
 
 1. **Source writes on the live box — KEPT** *(ruled)*. The destination is live authoring through the game's writers,
    gated by title + the wizard flag, hot-reloaded; game-mcp's `write:source` scope stays. For now the owner writes on the
