@@ -26,11 +26,12 @@ Fit candidates to the segment's shape:
 |---|---|
 | Cold open | a one-line surprise from the week |
 | This Week | **one** thing shipped that can be **shown** in the game — never a list |
-| ⭐ The Big Idea | a concept from `docs/shows/concepts.md` — follow the season's thread; *power of the pen* opens the show and returns whenever a concept turns out to be about who holds a pen. A concept may take several weeks |
+| ⭐ The theme | **pick first** — one concept from `docs/shows/concepts.md` that the whole show plays around; every segment below proposes candidates ON the theme where it can |
+| ⭐ The Big Idea | the theme's philosophy — a concept from `docs/shows/concepts.md` — follow the season's thread; *power of the pen* opens the show and returns whenever a concept turns out to be about who holds a pen. A concept may take several weeks |
 | The Real Science | a real-world fact a system models, checkable and sourced |
 | The Fork | a decision with two honest sides and a lens that decided it |
-| Live Design | an open question small enough to design in 20 minutes |
-| Rotating slot | Under the Hood (one architecture idea with code worth showing), a media piece, a court case, or a playtest |
+| ⭐ Under the Hood | the theme's architecture (concepts.md § Each theme has an architecture side), for someone who has never seen the code |
+| The Floor | once courts and houses run: the bills, the docket, unban requests; else Live Design, In the News or a playtest |
 | Mailbag | questions gathered from chat, Reddit, Discord |
 
 ## 2. The booking meeting (with the owner, ~1 hour)

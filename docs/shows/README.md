@@ -44,28 +44,43 @@ totally okay with it."*
 - **The claim, phrased so it holds:** *this game could only have been made with an AI or a
   massive org.* "First of its kind" is said as *maybe*.
 
-## The rundown — fixed every week
+## The rundown — fixed every week, one theme
 
-> **Reshaped 2026-12-11** (the owner: *"merge it and change the rundown"*): the show is a design-philosophy
-> conversation more than a report — *"I dont really want to spend too much time talking about releases at least not
-> just as report. whats interesting to me is having real design philosophy conversations with the audience."* This Week
-> shrinks to one thing shown; **The Big Idea** is the new centre, drawn from the [concept bank](./concepts.md) (power of
-> the pen first, and over and over); Under the Hood joins the rotating slot. About two hours — *"I dont really want to
-> stream more than 2 hours a week hopefully."*
+> **Reshaped 2026-12-11** (the owner). The show is a design-philosophy conversation more than a report — *"I dont
+> really want to spend too much time talking about releases at least not just as report."* And **every show has one
+> theme** that the segments play around — *"a central theme for each broadcast and we go into some philosophy and some
+> architecture but they all play around one theme."* A theme is a concept from the [concept bank](./concepts.md), seen
+> from both sides: power of the pen is *"political theory and an anthropological case about access to resources and
+> scarcity but it's also architecture and infrastructure and computer science."* About two hours — *"I dont really want
+> to stream more than 2 hours a week hopefully."*
 
 | time | segment | what fills it | clips as |
 |---|---|---|---|
 | 0:00 | **Pre-show** | standby screen, music, warm-up | not clipped |
-| 0:05 | **Cold open** | the week's one-line hook, a 60-second bit | a Short |
+| 0:05 | **Cold open** | the theme in one line, a 60-second bit | a Short |
 | 0:07 | **This Week** | **one** thing shown in the game (a staged scene) — not a report; the week's full notes live in the game | devlog clip |
-| 0:12 | ⭐⭐ **The Big Idea** | **one concept from the [concept bank](./concepts.md)**, talked through with chat — the design-philosophy conversation: what it means, where it bears in the game, the disciplines it reaches, the strongest objection. Extemporaneous, from a case card | the long clip of the week |
-| 0:47 | **Break** | standby or b-roll | not clipped |
-| 0:52 | ⭐ **The Fork** | one design decision, **the owner argues both sides** (the debate exercise) from prepared case cards, then the verdict and which lens decided it — ideally on the season's thread | the signature segment |
-| 1:05 | **The Real Science** | one real-world fact behind a system, sourced | Shorts + a long clip |
-| 1:15 | **Live Design** | improv's *"can I get a suggestion"*: a prompt from chat, Reddit or the backlog, which the owner designs live, the agent's session and the whiteboard on screen as tools | long clip |
-| 1:30 | **The Rotating Slot** | Under the Hood (one architecture idea, code on screen) · In the News ([media-responses.md](../media-responses.md)) · Court Day ([moderation § 14a](../slates/society/moderation-slate.md), once a realm runs) · Playtest | varies |
+| 0:12 | ⭐⭐ **The Big Idea** | **the theme as philosophy** — what it means, the disciplines it reaches, the strongest objection; talked through with chat, extemporaneous from a case card | the long clip of the week |
+| 0:40 | ⭐ **Under the Hood** | **the theme as architecture** — how the engine actually does it, on screen, for people who have never seen it: what a mixin is, the three trees, the security gate, the record | developer clip |
+| 0:55 | **Break** | standby or b-roll | not clipped |
+| 1:00 | ⭐ **The Fork** | one design decision **on the theme**; the owner argues both sides from case cards, then the verdict and the lens that decided it | the signature segment |
+| 1:12 | **The Real Science** | one real-world fact behind a system — on the theme where one fits — sourced | Shorts + a long clip |
+| 1:22 | **The Floor** | **once the courts and houses run:** the bills on the floor, the docket, unban requests, Court Day — the polity's week, live; the content is the community's. Until then, **Live Design**: a prompt from chat, designed live | varies |
 | 1:40 | **Mailbag** | questions from chat, Reddit, Discord | grab bag |
-| 1:50 | **Close** | callbacks to the cold open, next week's tease, the offering's status when one is open ([giving-slate § Offerings](../slates/society/giving-slate.md)) | not clipped |
+| 1:50 | **Close** | callbacks to the cold open, next week's theme, the offering's status when one is open ([giving-slate § Offerings](../slates/society/giving-slate.md)) | not clipped |
+
+In News and Playtest ride in The Floor's slot on a week with no floor business.
+
+### Chat during prepared segments
+
+The owner speaks best extemporaneously, and chat can throw a train of thought — *"that's more of a me problem to
+overcome not something I'd want to impose on the stream."* So nothing tells chat to wait:
+
+- **Chat is always open**, and the owner takes what they want when they want it.
+- **Every prepared segment ends with a chat beat** — a minute or two to take what came in — so a question has a known
+  landing place without anyone being told to hold it.
+- **The show's crew** (the stream-moderation seat) **queues the good questions** as they come, so the owner pulls them
+  when ready rather than reading the scroll mid-thought.
+- **Mailbag** is the long answer slot.
 
 **The rules:**
 
@@ -100,6 +115,8 @@ totally okay with it."*
 - This Week: a **staged demo scene** in the game, set with the drive tooling;
 - The Big Idea: a **case card** from the concept's sources — the thesis in one line, where it bears in the game, the
   disciplines and real-world echoes, the strongest objection; three beats, never lines;
+- Under the Hood: **the architecture of the same theme**, pitched at someone who has never seen the code — a diagram
+  for the whiteboard, the files to open on screen, three beats;
 - The Real Science: a **one-pager**, every fact verified and sourced;
 - The Fork: **case cards**, three points for each side, for the owner to argue both;
 - the **lower-third text** and the **chapter titles**, preloaded so the chapter button
