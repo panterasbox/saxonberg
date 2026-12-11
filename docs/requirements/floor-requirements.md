@@ -307,7 +307,7 @@ the house votes to close them; then it votes to elect; **the Clerk of the Courts
 - Votes Act **1.2** (*a vote on a bill has two answers*) and **2.1** (*only Compact characters*): built here.
 - Standing Act **2.1** (*no vote uses standing yet*) and **5.1** (*no vote uses conviction yet*): built here.
 - Offices Act **0.2** (*filling the Schedule's offices after ratification*): the house's election fills its Speaker
-  (which houses: E4); the rest is a non-goal.
+  (every house: E4); the rest is a non-goal.
 - Constitution **V.5** (the Clerk of the Courts attests and decides nothing): the Clerk attests an election. **S.2** (*the Speakers hold no pen yet*): the Capital Speaker gets the namespace here.
 - The **Producer → Labor House** rename: built here.
 - **The Rules of the Floor** (the procedure law) do not exist: this build's parameters are its first draft, set by
@@ -498,7 +498,9 @@ The owner's ruling (*Surface decisions*) is all that is decided. To go through w
   count certifies itself and the winner is seated, the Clerk of the Courts attests with one act, on the election's
   record; the seating never waits on it. With the Clerk's seat empty the election stays **unattested** — the duty does
   not pass to the PM (constitution V.5: *"its absence never stops one"*).
-- **E4** — which houses: the Capital House only, or every vacant Speaker seat.
+- ~~**E4**~~ — which houses: **decided** (the owner, 2026-12-10: *"a, every house"*) — every vacant Speaker seat, by
+  the same mechanism. At go-live the Consumer House (everyone holding the grant) can elect its Speaker too; the Labor
+  House, with no standing, cannot close its nominations and its seat waits.
 - **E5** — what others see when a Speaker is elected.
 - **E6** — the old hand-posted trigger and its "what to watch" numbers.
 - **E7** — the commands and their syntax, and the transcript and drive steps 13–17, from E1–E6.
