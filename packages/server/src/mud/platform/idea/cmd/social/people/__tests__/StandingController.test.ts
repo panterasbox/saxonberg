@@ -126,7 +126,7 @@ describe('StandingController render', () => {
     expect(body).toContain('pillar'); // producer (make) band
     expect(body).toContain('Fund');
     // Fund is the capital ledger's: its band as a bar and its alpha units (capital-faucet W3).
-    expect(body).toContain('Fund (capital): ▯▯▯▯▯ alpha — 0.00 units (it votes now; after 1.0, see `standing terms`).');
+    expect(body).toContain('Fund (capital): ▯▯▯▯▯ alpha — 0.00 units (it votes now; after Ratification, see `standing terms`).');
     expect(/\d/.test(body.replace(/Fund \(capital\):[^\n]*/, ''))).toBe(false); // still no raw scalar but Fund's units
   });
 

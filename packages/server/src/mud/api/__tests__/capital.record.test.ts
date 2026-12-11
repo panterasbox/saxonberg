@@ -278,8 +278,8 @@ describe('the ledger, in the terms’ words (W3)', () => {
     await fromStream({ eventId: 'e2', kind: 'bits', money: {}, count: 500 });
     const lines = await asPerson('u1', () => StandingApi.ledger('ledger'));
     expect(lines.slice(0, 2)).toEqual([
-      'Your capital ledger — alpha capital standing. It votes now. It may not count after 1.0 —',
-      'that is decided at ratification. Your gift and your founding-supporter mark are permanent.',
+      'Your capital ledger — alpha capital standing. It votes now. It may not count after Ratification —',
+      'that is decided at Ratification. Your gift and your founding-supporter mark are permanent.',
     ]);
     expect(lines[2]).toBe('#0005  2026-01-02  The Bobalu Show · 500 bits  $5.00 reached the project (Twitch pays a cent a bit) · ×1 → 5.00 units');
     expect(lines[3]).toBe('#0002  2026-01-02  The Bobalu Show · sub (tier 1)  paid $4.99 on Twitch · Twitch kept $2.50 · $2.49 reached the project · ×1 → 2.49 units');

@@ -622,12 +622,12 @@ const BAND_ORDER = ['dormant', 'nascent', 'familiar', 'established', 'pillar'] a
 function fundLineImpl(units: number, band: BandName): string {
   const filled = units > 0 ? BAND_ORDER.indexOf(band) + 1 : 0;
   const bar = '▮'.repeat(filled) + '▯'.repeat(BAND_ORDER.length - filled);
-  return `Fund (capital): ${bar} alpha — ${units.toFixed(2)} units (it votes now; after 1.0, see \`standing terms\`).`;
+  return `Fund (capital): ${bar} alpha — ${units.toFixed(2)} units (it votes now; after Ratification, see \`standing terms\`).`;
 }
 
 const LEDGER_HEAD = [
-  'Your capital ledger — alpha capital standing. It votes now. It may not count after 1.0 —',
-  'that is decided at ratification. Your gift and your founding-supporter mark are permanent.',
+  'Your capital ledger — alpha capital standing. It votes now. It may not count after Ratification —',
+  'that is decided at Ratification. Your gift and your founding-supporter mark are permanent.',
 ];
 
 async function ledgerImpl(which: 'ledger' | 'held'): Promise<string[]> {
