@@ -540,7 +540,7 @@ export interface BenchStager {
 export interface ActCount {
   ok: number;
   refused: number;
-  /** Not answered within the harness's frame timeout: that player left. */
+  /** Not answered within the bench's answer timeout: that player left. */
   unanswered?: number;
 }
 
@@ -593,6 +593,8 @@ export interface VenueCrowdOptions {
   seed?: number;
   /** Seconds between arrivals (under automod's new-account breaker). */
   arrivalGapS?: number;
+  /** Seconds a command may go unanswered before its player leaves (default 120). */
+  answerTimeoutS?: number;
   /** Per-collection storage, read before the first arrival and after the last act. */
   storage?: () => Promise<Record<string, number>>;
   /** Labels the record: where, the tier, the region, how it was staged. */
@@ -688,6 +690,7 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
   const seed = opts.seed ?? Date.now() % 2 ** 31;
   const rand = seeded(seed);
   const gap = (opts.arrivalGapS ?? 5) * 1000;
+  const answer = { timeoutMs: (opts.answerTimeoutS ?? 120) * 1000 };
   const venues = opts.venues;
   if (venues.length === 0) throw new BenchVenueError('bench: no venues named');
   const usedBefore = opts.storage ? await opts.storage() : null;
@@ -715,7 +718,7 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
     const verb = text.split(' ')[0]!;
     let r: CommandResult;
     try {
-      r = await p.s.cmd(text);
+      r = await p.s.cmd(text, answer);
     } catch (e) {
       if (!/no dispatch-response/.test((e as Error).message)) throw e;
       commands++;
@@ -745,7 +748,7 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
         const solo: number[] = [];
         for (let k = 0; k < 5; k++) {
           const start = performance.now();
-          await s.cmd('look');
+          await s.cmd('look', answer);
           commands++;
           solo.push(performance.now() - start);
         }
@@ -753,7 +756,7 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
       }
       for (const step of venue.way) {
         const start = performance.now();
-        const r = await s.cmd(step);
+        const r = await s.cmd(step, answer);
         commands++;
         count(venue.name, step.split(' ')[0]!, r.status === 'ok', performance.now() - start);
         if (r.status !== 'ok') {
@@ -784,7 +787,7 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
             left++;
             return;
           }
-          if (opts.plant) await p.s.cmd(opts.plant);
+          if (opts.plant) await p.s.cmd(opts.plant, answer);
           const waitMs = (opts.pace.minS + rand() * (opts.pace.maxS - opts.pace.minS)) * 1000;
           if (performance.now() + waitMs >= until) break;
           await new Promise((r) => setTimeout(r, waitMs));
@@ -1013,7 +1016,7 @@ export function formatBenchReport(rec: BenchRecord, tiers: TierTable, recorded: 
   const unanswered = Object.values(rec.acts).flatMap((row) => Object.entries(row)).filter(([, c]) => c.unanswered);
   if (unanswered.length) {
     const n = unanswered.reduce((x, [, c]) => x + (c.unanswered ?? 0), 0);
-    lines.push(`  unanswered      ${n} past the harness's timeout (${unanswered.map(([v, c]) => `${v} ${c.unanswered}`).join(' · ')}) — those players left`);
+    lines.push(`  unanswered      ${n} past the answer timeout (${unanswered.map(([v, c]) => `${v} ${c.unanswered}`).join(' · ')}) — those players left`);
   }
   lines.push(`  pool waits      ${fmt(rec.pool.waited)} (peak ${rec.pool.peakDemand} in demand at ${rec.pool.max})`);
   lines.push(`  server loop     max stall ${rec.loop.max} ms`);

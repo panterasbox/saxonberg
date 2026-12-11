@@ -24,7 +24,7 @@
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
-import { dirname, join } from 'path';
+import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { createInterface } from 'readline/promises';
 import {
@@ -131,7 +131,8 @@ async function main(): Promise<number> {
   let budget: { record: BenchRecord; name: string } | null = null;
   if (args.budget && existsSync(budgetFile)) {
     const name = readFileSync(budgetFile, 'utf8').trim();
-    const report = join(dirname(budgetFile), name);
+    // The pointer names a report beside it, or an absolute path.
+    const report = resolve(dirname(budgetFile), name);
     try {
       budget = { record: readBenchReport(readFileSync(report, 'utf8')), name };
     } catch (e) {
