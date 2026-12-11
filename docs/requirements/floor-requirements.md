@@ -480,7 +480,9 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
 
 The owner's ruling (*Surface decisions*) is all that is decided. To go through with the owner, in order:
 
-- **E1** — how the house votes to close nominations.
+- ~~**E1**~~ — how the house votes to close nominations: **decided** (the owner, 2026-12-10: *"a, same as a bill"*) —
+  a standing position, support or oppose, weighted by the member's standing in that house and growing as it is held,
+  counted by the same carry rule and quorum as a bill; when it carries, nominations close.
 - **E2** — how the house votes to elect: its window, whether it needs a quorum, how it is counted, a tie.
 - **E3** — what the Clerk of the Courts does to attest, and when the Clerk's seat is empty.
 - **E4** — which houses: the Capital House only, or every vacant Speaker seat.
