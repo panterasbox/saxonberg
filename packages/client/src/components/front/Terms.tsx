@@ -4,7 +4,7 @@
  * ⭐ A view of the front page, not a route library (the `Conduct`
  * precedent): `?terms` on the front page's own URL renders this in place of
  * the bands, and the back link is the front page. It reads the anonymous
- * `GET /api/front/terms` — the same page the game's `capital terms` prints:
+ * `GET /api/front/terms` — the same page the game's `standing terms` prints:
  * the posted terms with their version and when they took effect, the draft
  * marked not in effect, or withdrawn.
  *

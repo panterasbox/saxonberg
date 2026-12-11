@@ -1,4 +1,4 @@
-# `capital lines <who>` naming nobody the ledger can find — no character by
+# `standing lines <who>` naming nobody the ledger can find — no character by
 # that name, and not a platform handle (`twitch:<name>`).
 facts:
   who: text

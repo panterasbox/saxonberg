@@ -7,7 +7,7 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { StandingApi } from '../standing';
+import { StandingApi, type TermsPage } from '../standing';
 import { CompactApi } from '../compact';
 import { DocumentApi } from '../document';
 import { PersistApi } from '../persist';
@@ -77,58 +77,58 @@ afterEach(() => {
 
 describe('posting is the switch', () => {
   it('at install the terms are the draft, not in effect', async () => {
-    const page = await StandingApi.terms();
+    const page = (await StandingApi.terms('fund')) as TermsPage;
     expect(page.state).toBe('draft');
     expect(page.heading).toMatch(/not in effect/);
     expect(page.pages).toEqual(['rate 1']);
   });
 
   it('anyone but the Receiver-General is refused', async () => {
-    expect(await as(stranger, () => StandingApi.post())).toEqual({ ok: false, reason: 'standing-post-not-seat', facts: {} });
-    expect(await as(stranger, () => StandingApi.withdraw())).toMatchObject({ reason: 'standing-withdraw-not-seat' });
+    expect(await as(stranger, () => StandingApi.post('fund'))).toEqual({ ok: false, reason: 'standing-post-not-seat', facts: {} });
+    expect(await as(stranger, () => StandingApi.withdraw('fund'))).toMatchObject({ reason: 'standing-withdraw-not-seat' });
     expect(saved).toHaveLength(0);
   });
 
   it('the Receiver-General posts: a post line, version 1, the rate named', async () => {
-    const answer = await as(receiver, () => StandingApi.post());
+    const answer = await as(receiver, () => StandingApi.post('fund'));
     expect(answer.ok).toBe(true);
     if (!answer.ok) return;
     expect(answer.lines[0]).toMatch(/^Posted: the beta capital terms, version 1, in effect from \d\d:\d\d — 1 unit per net US dollar\.$/);
     expect(answer.lines[1]).toBe('Support given while the stream is live now earns capital standing.');
     expect(saved).toHaveLength(1);
     expect(saved[0]).toMatchObject({ n: 1, kind: 'post', version: 1, rate: 1, era: 'beta', by: { seat: 'receiver-general', playerId: 'wren' } });
-    const page = await StandingApi.terms();
+    const page = (await StandingApi.terms('fund')) as TermsPage;
     expect(page).toMatchObject({ state: 'posted', version: 1, rate: 1 });
     expect(page.heading).toMatch(/^Beta capital terms — version 1, in effect since \d{4}-\d\d-\d\d \d\d:\d\d\.$/);
     expect(page.pages[0]).toMatch(/^frozen /);
   });
 
   it('an unchanged draft is not posted twice; a changed one is version 2', async () => {
-    await as(receiver, () => StandingApi.post());
-    expect(await as(receiver, () => StandingApi.post())).toEqual({ ok: false, reason: 'standing-draft-unchanged', facts: { version: 1 } });
+    await as(receiver, () => StandingApi.post('fund'));
+    expect(await as(receiver, () => StandingApi.post('fund'))).toEqual({ ok: false, reason: 'standing-draft-unchanged', facts: { version: 1 } });
     draft['rate'] = 2;
-    const answer = await as(receiver, () => StandingApi.post());
+    const answer = await as(receiver, () => StandingApi.post('fund'));
     expect(answer.ok && answer.lines[0]).toMatch(/version 2, .* 2 units per net US dollar/);
   });
 
   it('withdraw stops it; withdrawing twice is refused; a restart reads the state back', async () => {
-    await as(receiver, () => StandingApi.post());
-    const answer = await as(receiver, () => StandingApi.withdraw());
+    await as(receiver, () => StandingApi.post('fund'));
+    const answer = await as(receiver, () => StandingApi.withdraw('fund'));
     expect(answer.ok && answer.lines).toEqual([
       expect.stringMatching(/^Withdrawn: the beta capital terms, from \d\d:\d\d\. Nothing mints until terms are posted again\.$/),
       'Standing already earned is unchanged.',
     ]);
-    expect(await as(receiver, () => StandingApi.withdraw())).toMatchObject({ reason: 'standing-nothing-to-withdraw' });
+    expect(await as(receiver, () => StandingApi.withdraw('fund'))).toMatchObject({ reason: 'standing-nothing-to-withdraw' });
     // the fold is rebuilt from the ledger alone:
     await asSystem(() => standings.warm());
-    const page = await StandingApi.terms();
+    const page = (await StandingApi.terms('fund')) as TermsPage;
     expect(page.state).toBe('withdrawn');
     expect(page.heading).toMatch(/withdrawn/);
   });
 
   it('vacant, the seat is the Prime Minister’s to exercise (holdsOffice walks it)', async () => {
     seated = stranger;
-    expect((await as(stranger, () => StandingApi.post())).ok).toBe(true);
+    expect((await as(stranger, () => StandingApi.post('fund'))).ok).toBe(true);
   });
 });
 

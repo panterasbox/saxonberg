@@ -355,6 +355,54 @@ describe("the Receiver-General's filing (W4, D14; ruling 12)", () => {
   });
 });
 
+describe('a merit award (ruling 16)', () => {
+  let pm: Avatar;
+  let wren: Avatar;
+  const asPm = <T>(fn: () => Promise<T>) => ExecutionContextApi.runRoot(Stuff, 'test', fn, { acting: { actor: pm } }) as Promise<T>;
+  beforeEach(() => {
+    pm = makeStuffAtPath(() => new Avatar(), '/platform/agent/Avatar/pm');
+    wren = makeStuffAtPath(() => new Avatar(), '/platform/agent/Avatar/wren');
+    vi.spyOn(wren, 'getUser').mockReturnValue(userRow('u1'));
+    vi.spyOn(PlayerApi, 'findAvatarByName').mockImplementation((n: string) => (n === 'wren' ? wren : undefined));
+    vi.spyOn(CompactApi, 'offices').mockResolvedValue([
+      { getKey: () => 'receiver-general', getKeeps: () => ['fund'] },
+      { getKey: () => 'prime-minister', getKeeps: () => ['make'] },
+    ] as never);
+    vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (who, office) => office === 'prime-minister' && who === pm);
+    vi.spyOn(CompactApi, 'seatWords').mockResolvedValue('the Prime Minister (Bob)');
+  });
+
+  it('the Prime Minister awards Make standing: a line held by the character, added to Make', async () => {
+    const answer = await asPm(() => StandingApi.award('make', 'wren', '5', 'built the harbor survey'));
+    expect(answer).toEqual({ ok: true, lines: ['Awarded: 5.00 units of Make standing to Wren (#0002) — built the harbor survey.'] });
+    expect(saved[0]).toMatchObject({ stock: 'producer', kind: 'award', holder: '/platform/agent/Avatar/wren', units: 500 });
+    // Make reads the award beside the engagement tap's figure (here none); Fund is untouched.
+    expect(StandingApi.standingOf('/platform/agent/Avatar/wren', 'producer').scalar).toBe(5);
+    expect(units('wren')).toBe(0);
+  });
+
+  it('Fund is never awarded; an office that does not keep Make is refused; a bad amount is refused', async () => {
+    expect(await asPm(() => StandingApi.award('fund', 'wren', '5', 'x'))).toMatchObject({ reason: 'standing-fund-not-awarded' });
+    expect(await asPm(() => StandingApi.award('sway', 'wren', '5', 'x'))).toMatchObject({ reason: 'standing-no-chamber' });
+    expect(await asPm(() => StandingApi.award('make', 'wren', '-3', 'x'))).toMatchObject({ reason: 'standing-award-units' });
+    expect(await asPm(() => StandingApi.award('make', 'nobody', '3', 'x'))).toMatchObject({ reason: 'standing-no-holder' });
+    const other = makeStuffAtPath(() => new Avatar(), '/platform/agent/Avatar/ash');
+    expect(await ExecutionContextApi.runRoot(Stuff, 'test', () => StandingApi.award('make', 'wren', '5', 'x'), { acting: { actor: other } }))
+      .toMatchObject({ reason: 'standing-award-not-seat', facts: { chamber: 'make' } });
+  });
+
+  it('the Prime Minister reverses an award; the Receiver-General may not', async () => {
+    await asPm(() => StandingApi.award('make', 'wren', '5', 'built the harbor survey'));
+    const answer = await asPm(() => StandingApi.reverse('2', 'appeal-1', 'the survey was not hers'));
+    expect(answer.ok).toBe(true);
+    expect(saved.find((l) => l.kind === 'reversal')).toMatchObject({ stock: 'producer', cites: 2, units: -500 });
+  });
+
+  it("only Fund has terms", async () => {
+    expect(await asPm(() => StandingApi.post('make'))).toMatchObject({ reason: 'standing-no-terms', facts: { chamber: 'make' } });
+  });
+});
+
 describe('the door', () => {
   it('is the stream logic’s alone', () => {
     expect(() => StandingApi.recordGift({} as FundGift)).toThrow(/denied/);

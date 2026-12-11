@@ -1,4 +1,4 @@
-# `capital reverse` naming a line already reversed: a line reverses once (D14).
+# `standing reverse` naming a line already reversed: a line reverses once (D14).
 facts:
   line: number
   by: number

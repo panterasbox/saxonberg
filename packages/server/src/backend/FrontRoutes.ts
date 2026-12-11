@@ -122,11 +122,12 @@ export class FrontRoutes {
     });
 
     // ⭐ The beta capital terms (capital-faucet D16): the same page as the
-    // game's `capital terms`, anonymous, projected onto its wire shape here
+    // game's `standing terms`, anonymous, projected onto its wire shape here
     // so nothing added to the Api's answer reaches the web by accident.
     app.get("/api/front/terms", async (_req, res) => {
       try {
-        const page = await StandingApi.terms();
+        const page = await StandingApi.terms('fund');
+        if (!page.ok) throw new Error(`the Fund terms answered ${page.reason}`);
         const body: PublicCapitalTerms = {
           state: page.state,
           heading: page.heading,

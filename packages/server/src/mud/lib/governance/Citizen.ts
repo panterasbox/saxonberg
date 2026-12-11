@@ -178,10 +178,6 @@ export function CitizenMixin<TBase extends MixinConstructor>(Base: TBase) {
         // are public. Nothing here opens a copy; that takes both key shares,
         // on the box.
         'platform/cmd/governance/archive.yaml',
-        // ⭐ The beta capital terms (capital-faucet): readable by every
-        // citizen; posting, withdrawing and reversing are the
-        // Receiver-General's, asked of the seat in the logic.
-        'platform/cmd/governance/capital.yaml',
         'platform/cmd/system/committee.yaml',
         'platform/cmd/system/mod.yaml',
         'platform/cmd/system/conduct.yaml',

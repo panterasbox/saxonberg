@@ -125,6 +125,7 @@ export type StandingAnswer =
  * effect), or withdrawn — the heading says which, the pages are the text.
  */
 export interface TermsPage {
+  ok: true;
   state: 'draft' | 'posted' | 'withdrawn';
   version?: number;
   /** When it took effect, or was withdrawn (real ms). */
@@ -466,11 +467,12 @@ export class StandingApi {
   }
 
   /**
-   * The terms as anyone reads them — in game and on the web (D16). Public.
+   * A chamber's terms as anyone reads them — in game and on the web (D16).
+   * Only Fund has terms; any other chamber is refused. Public.
    */
-  public static async terms(): Promise<TermsPage> {
+  public static async terms(chamber: string): Promise<TermsPage | Extract<StandingAnswer, { ok: false }>> {
     StandingApi.#armLoginListener();
-    return ledgerLogic().terms();
+    return ledgerLogic().terms(chamber);
   }
 
   /**
@@ -478,16 +480,16 @@ export class StandingApi {
    * switch (D8). The Receiver-General's act: the logic asks the seat of
    * whoever is acting.
    */
-  public static async post(): Promise<StandingAnswer> {
-    return ledgerLogic().post();
+  public static async post(chamber: string): Promise<StandingAnswer> {
+    return ledgerLogic().post(chamber);
   }
 
   /**
    * Withdraw the posted terms; nothing mints until a version is posted
    * again. The Receiver-General's act, asked of whoever is acting.
    */
-  public static async withdraw(): Promise<StandingAnswer> {
-    return ledgerLogic().withdraw();
+  public static async withdraw(chamber: string): Promise<StandingAnswer> {
+    return ledgerLogic().withdraw(chamber);
   }
 
   /**

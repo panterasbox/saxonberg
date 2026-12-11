@@ -54,7 +54,7 @@ indexes:
   - keys: { n: 1 }
     unique: true
     why: |
-      The line's reference — `capital reverse #1031`, `capital lines`.
+      The line's reference — `standing reverse 1031`, `standing lines`.
   - keys: { source.service: 1, source.eventId: 1 }
     unique: true
     partialFilterExpression: { source.eventId: { $type: string } }
@@ -63,7 +63,7 @@ indexes:
   - keys: { holder: 1, at: -1 }
     why: |
       One holder's lines, newest first — `standing --ledger`, `--held`,
-      `capital lines`.
+      `standing lines`.
   - keys: { kind: 1, at: -1 }
     why: |
       The terms' state at boot (the newest post or withdraw).

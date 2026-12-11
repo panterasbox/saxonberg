@@ -305,7 +305,17 @@ async function editionPages(path: string): Promise<string[]> {
   return Array.isArray(pages) ? pages.filter((p): p is string => typeof p === 'string') : [];
 }
 
-async function termsImpl(): Promise<TermsPage> {
+/** Only Fund has terms (ruling 14): any other chamber's word is refused. */
+function termsRefusal(chamber: string): StandingAnswer | null {
+  if (chamber === 'fund') return null;
+  return (['play', 'make'] as string[]).includes(chamber)
+    ? refused('standing-no-terms', { chamber })
+    : refused('standing-no-chamber', { chamber });
+}
+
+async function termsImpl(chamber: string): Promise<TermsPage | Extract<StandingAnswer, { ok: false }>> {
+  const no = termsRefusal(chamber);
+  if (no && !no.ok) return no;
   const fold = foldOrNull();
   const draft = await readDraft();
   const state = fold?.terms ?? { state: 'draft' as const };
@@ -314,6 +324,7 @@ async function termsImpl(): Promise<TermsPage> {
   if (state.state === 'posted') {
     const at = stampOf(state.at, zone);
     return {
+      ok: true,
       state: 'posted',
       version: state.version,
       at: state.at,
@@ -327,6 +338,7 @@ async function termsImpl(): Promise<TermsPage> {
     const at = stampOf(state.at, zone);
     const posted = fold ? lastPostedEdition(fold) : '';
     return {
+      ok: true,
       state: 'withdrawn',
       version: state.version,
       at: state.at,
@@ -337,6 +349,7 @@ async function termsImpl(): Promise<TermsPage> {
   }
   const pages = (await DocumentApi.pagesOf(TERMS_PATH))?.pages ?? [];
   return {
+    ok: true,
     state: 'draft',
     heading: `${title} — DRAFT, not in effect. Nothing earns standing until these terms are posted.`,
     tickerLine: '',
@@ -355,7 +368,9 @@ function actingStuff(): Stuff | null {
   return actor instanceof Stuff ? actor : null;
 }
 
-async function postImpl(): Promise<StandingAnswer> {
+async function postImpl(chamber: string): Promise<StandingAnswer> {
+  const no = termsRefusal(chamber);
+  if (no) return no;
   const actor = actingStuff();
   const seat = await keeps(actor, 'fund');
   if (!actor || !seat) return refused('standing-post-not-seat');
@@ -392,7 +407,9 @@ async function postImpl(): Promise<StandingAnswer> {
   });
 }
 
-async function withdrawImpl(): Promise<StandingAnswer> {
+async function withdrawImpl(chamber: string): Promise<StandingAnswer> {
+  const no = termsRefusal(chamber);
+  if (no) return no;
   const actor = actingStuff();
   const seat = await keeps(actor, 'fund');
   if (!actor || !seat) return refused('standing-withdraw-not-seat');
@@ -690,7 +707,7 @@ const BAND_ORDER = ['dormant', 'nascent', 'familiar', 'established', 'pillar'] a
 function fundLineImpl(units: number, band: BandName): string {
   const filled = units > 0 ? BAND_ORDER.indexOf(band) + 1 : 0;
   const bar = '▮'.repeat(filled) + '▯'.repeat(BAND_ORDER.length - filled);
-  return `Fund (capital): ${bar} beta — ${units.toFixed(2)} units (it votes now; after 1.0, see \`capital terms\`).`;
+  return `Fund (capital): ${bar} beta — ${units.toFixed(2)} units (it votes now; after 1.0, see \`standing terms\`).`;
 }
 
 const LEDGER_HEAD = [
@@ -911,7 +928,7 @@ async function linesImpl(who: string): Promise<StandingAnswer> {
   const lines = [...byN.values()]
     .filter((l) => l.kind !== 'post' && l.kind !== 'withdraw' && kept.includes(l.stock ?? 'capital'))
     .sort((a, b) => b.n - a.n);
-  if (lines.length === 0) return { ok: true, lines: [`No capital lines under ${who}.`] };
+  if (lines.length === 0) return { ok: true, lines: [`No standing lines under ${who}.`] };
   const cited = new Map(lines.map((l) => [l.n, l]));
   for (const n of lines.map((l) => l.cites).filter((c): c is number => c !== undefined && !cited.has(c))) {
     const l = await StandingLine.numbered(n);
@@ -1119,20 +1136,20 @@ export class StandingLogic extends ApiLogic {
 
   /** See {@link StandingApi.terms}. */
   @CallSecurity(StandingApiCallers)
-  public async terms(): Promise<TermsPage> {
-    return termsImpl();
+  public async terms(chamber: string): Promise<TermsPage | Extract<StandingAnswer, { ok: false }>> {
+    return termsImpl(chamber);
   }
 
   /** See {@link StandingApi.post}. */
   @CallSecurity(StandingApiCallers)
-  public async post(): Promise<StandingAnswer> {
-    return postImpl();
+  public async post(chamber: string): Promise<StandingAnswer> {
+    return postImpl(chamber);
   }
 
   /** See {@link StandingApi.withdraw}. */
   @CallSecurity(StandingApiCallers)
-  public async withdraw(): Promise<StandingAnswer> {
-    return withdrawImpl();
+  public async withdraw(chamber: string): Promise<StandingAnswer> {
+    return withdrawImpl(chamber);
   }
 
   /** See {@link StandingApi.crawlLineFor}. */

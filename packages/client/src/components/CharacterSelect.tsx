@@ -632,7 +632,7 @@ function AccountMeters({ account }: { account: AccountStandingPayload }) {
         <MeterBar $live={Boolean(account.fund)} />
         <MeterNote>
           {account.fund
-            ? "beta capital standing — see capital terms"
+            ? "beta capital standing — see standing terms"
             : "this account could not be resolved"}
         </MeterNote>
       </Meter>

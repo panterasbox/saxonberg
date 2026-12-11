@@ -2,13 +2,13 @@
 # D8). Drafted from docs/compact/governance/beta-standing-terms.md with the
 # owner's 2026-12-10 rulings: rate 1, no decay in the beta, Patreon struck,
 # only US dollars earn standing, two parties until incorporation. Editing this
-# row changes nothing in effect: `capital post` freezes it as a new version.
+# row changes nothing in effect: `standing post fund` freezes it as a new version.
 title: "Beta capital terms"
 short: >-
   Beta capital standing. It votes now. It may not count after 1.0 — that is
   decided at ratification. Your gift and your founding-supporter mark are
   permanent.
-tickerLine: "Support while we're live becomes beta capital standing — `capital terms` in game, or panterasbox.com/terms."
+tickerLine: "Support while we're live becomes beta capital standing — `standing terms` in game, or panterasbox.com/terms."
 rate: 1
 era: beta
 sections:

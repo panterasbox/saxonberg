@@ -1,4 +1,4 @@
-# `capital reverse` naming a line the ledger does not have.
+# `standing reverse` naming a line the ledger does not have.
 facts:
   line: number
 says: "There's no capital line #{{ line }}."
