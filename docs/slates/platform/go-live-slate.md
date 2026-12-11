@@ -567,9 +567,12 @@ Each is a gap to decide, not a decision.
    Two are on the launch path because they hit every live night, with the data-and-capacity work: **#211** (a world
    grows from ~0.8 GB to ~9 GB and stalls the event loop) and **#197** (the shutdown save outlasts its grace — a
    restart could lose state).
-8. **The constitution's comment route.** The public page links a read-only file; the laws' forum subjects exist in the
-   game. A visitor has no way from the page to the argument. A line on the page pointing to the forum (or the
-   ratification process) closes it.
+8. **The constitution's comment route** — **decided 2026-12-11: the game's forum, never Discord** (the owner: *"I have a
+   Discord but I'm trying to get all business done in the engine as much as possible. it's the only way we'll figure
+   out if it works or not"*). One Subject for the constitution (it ships: `compact-law`'s `subjects/constitution.yaml`);
+   a sub-subject per article later. The public page now opens with *Argue it in the game* and the route
+   (`forum The Constitution`). **Forums are in the launch world**, and ⚠ **the client's forum design is owed a fresh
+   look** before launch — the owner: *"we're gonna need to take a look at the client design for all this stuff again."*
 9. **The launch date.** The Twitch launch is *"after New Year"*; the critical path above (hosting → drill → lawyer →
    post) needs it to plan against.
 
