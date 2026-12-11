@@ -815,6 +815,7 @@ outside the labor-code-sweep slate.
   `chat anonymity` keep their replies but name the subject's path. `subject list`, `forum list` and `chat list` print
   `‹path›  [public|private]` (D19). The DM over-cap line said `chat make <name>`; it says `subject make <name>`, then
   `chat on <name>` (⚑ the requirements' own replacement, worded here).
+  ✅ The owner confirmed both composed wordings (2026-12-11: *"the other two are fine"*).
 - **D51 — A fork lights nothing** (as `forum promote` did before): the child subject is made with no surface, and
   whoever holds its path lights it. The fork's chat line in the old reply is gone with its words.
 - **D52 — `recall`'s forum hits are the subject's readers'.** `recallForums` skips a post on a subject the asker may
@@ -826,6 +827,22 @@ outside the labor-code-sweep slate.
 - **D54 — Places.** A committee's channel is `/compact/committees/<slug of the committee's name>`, titled
   `<name>-committee`; the party chat is titled with the party's name. `SubjectCatalogue`'s boot entry is deleted
   (per path, on use); `ChannelCatalogue` keeps its entry (the history rings).
+- **D55 — `standing` drops its presence/regard line** (owner, 2026-12-11: drop the presence line). It printed *You
+  have not yet shown up.* under Play to everyone, since nothing writes played buckets. The Play and Make lines stay;
+  the Fund line is untouched. Supersedes D37. `selfview.spec.ts` reads *Play: the grant only* instead.
+- **D56 — A chat frame carries its subject's PATH beside its title (W3).** The client's `Frame` gains `channelId`
+  (`payload.channelId`, the path); `channelName` stays the title a line shows. The terminal's channel filter, the
+  line menu's Reply (`chat <path> `) and the phone's `#` suggestions use the path, never the title (a title like
+  *The Standing Act* is not a word a command can name). Nearest pattern: the `channel:<path>` tag W2 already sends.
+- **D57 — The forum's navigation is (subject path, organizer) (W3).** `forumNav` is `{ subject, organizer,
+  threadId }` (was `boardHandle`, `boardId`); the board scope sends `{ id: path, organizer? }` (D49). The landing
+  list keys and opens a row by path + organizer (a subject lighting both forums sends two rows with one id).
+- **D58 — The rail and header show the path (W3).** The rail is a tree by the record's `parent` (roots and siblings
+  by path; a subject whose parent the viewer cannot read is a root), each row its title over its path (a nested
+  row: the part below its parent). The header's grain tag and handle line are gone; it shows the path, and a closed
+  subject shows § The words' closed line (*‹path› is closed. It continues at ‹pointer›.*). The rail's footnote is
+  the requirements' one sentence; its empty note and the forum landing name `subject make` / `forum on` instead of
+  `forum make`. No client button sent a retired subcommand (grep empty), so none was rewired.
 ---
 
 ## ⭐⭐ Host placement
@@ -996,6 +1013,13 @@ Not proven pre-existing (no second database to run the parent on); none touches 
 retired subcommand now sends `subject make` then `forum on` / `chat on`, or `subject close`. Client tests rewritten.
 *Acceptance:* the existing e2e specs that touch chat and forum pass; the chat mode shows Help and a law's board.
 Commit `feat(floor): W3`.
+✅ **Done** (`c9a14f55de`, ~1h). Landed as planned with D55–D58: the rail is a tree by `parent`, the header and
+every composed command name the path, `forumNav` is (path, organizer), chat frames carry `channelId` (the path)
+beside the title. No client button sent a retired subcommand — only hint text named `forum make`. Surprises: a
+channel view filters out `cockpit terminal`'s own reply, so the new chat-mode e2e step reads the view chooser; the
+chat template keys on `<chan id>`, which chat lines do not carry (only `broadcast` does) — the theme's
+`channelDefaults` (`gossip`/`trade`/`newbie`) match nothing, before and after W3; left. The client's vitest needs
+`--minWorkers=1` beside `--maxWorkers=2` (else tinypool refuses).
 
 **W4 — The bill.** *(D1–D7, D9, D17, D24; S1, S2, S4, S13)*
 `FloorApi` ↔ `FloorLogic` (docket, bill, draft, file, second, hold, drop, amend with versions); the `bill` kind;
