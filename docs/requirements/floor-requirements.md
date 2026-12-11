@@ -179,7 +179,7 @@ it makes that version in force.
 | `bill amend <n>` | a member | a new draft from a filed bill, filed beside it as its next version |
 | `bill sign <n>` · `bill veto <n> "<reason>"` | the PM | within the window; silence enacts |
 | `chamber` | anyone | the three houses: Speaker, members, quorum, counts waiting certification |
-| `chamber <house>` | anyone | one house: its roll, quorum, Speaker and Clerk, its room, its counts |
+| `chamber <house>` | anyone | one house: its roll, quorum, Speaker, its room, its counts and any held counts |
 | `chamber certify <n>` | the house's Speaker | certifies the house's count now, ahead of the window (the leadership moment) |
 | `chamber hold <n> "<reason>"` · `chamber release <n>` | the house's Speaker | holds the count from certifying itself, with a public reason; releases it |
 | `election` | anyone | the Capital House's Speaker election: waiting (the posted trigger, and what to watch), nominations, the vote, the result |
@@ -196,7 +196,7 @@ a choice.
 ### How a person gets the verb
 
 All three are **innate to every citizen** (as `office`, `archive`, `court`). Whether an act is allowed is the law's
-answer in the model, worded by a refusal row: membership (standing in a house), authorship, the seat (Speaker, Clerk,
+answer in the model, worded by a refusal row: membership (standing in a house), authorship, the seat (Speaker,
 PM), caretaker status.
 
 ### The transcript
@@ -273,7 +273,7 @@ Certified: Wren is Speaker of the Capital House (round 2: Wren 58% · Ash 42% of
 
 Refusals (rows): not a member of the house · not your draft · a second from another member · already on the floor ·
 not the PM · the window has closed · *you took a position on bill N, so you cannot veto it* · no quorum · not the house's
-Speaker or Clerk · nominations are closed · not standing · the vote is not open.
+Speaker · nominations are closed · not standing · the vote is not open.
 
 ### What others see
 
@@ -297,7 +297,7 @@ The **Producer House** is renamed the **Labor House** (the law's owed rename, de
 
 Parameters the law will set (the Schedule's rows), set by the PM with `config` until the Rules of the Floor are law:
 the passage threshold and its basis, each house's quorum, the second's requirement, the PM's veto window, the
-certification deadline and the Clerk's, a bill's lapse from the seeking-a-second list and from the floor. Defaults:
+certification window, a bill's lapse from the seeking-a-second list and from the floor. Defaults:
 ⚠ open (below). The first election's method is **weighted ranked choice** (voting-slate § 2, the founder setting it
 as caretaker).
 
@@ -474,7 +474,7 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
    | seeking a second | lapses after 14 days |
    | on the floor | lapses after 60 days without passing |
    | the PM's window | 7 days; silence enacts |
-   | certification | the Speaker 3 days after the crossing, then the Clerk 2 days, then certified-by-default |
+   | certification | the count certifies itself 3 days after the crossing, unless its Speaker certified it earlier or holds it |
    | the election | its windows set when the founder opens it |
 
 4. ~~Certification vs arithmetic~~ — **decided** (the owner, 2026-12-10): *"certification should happen automatically but
