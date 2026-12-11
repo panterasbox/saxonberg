@@ -358,8 +358,15 @@ a **backdoor offering** — a promise about the future with no entity behind it.
 8. **Said everywhere in the same words** — the terms page, the alert, the ticker line and every ledger line: *"Beta
    capital standing. It votes now. It may not count after 1.0 — that is decided at ratification. Your gift and your
    founding-supporter mark are permanent."* A term that is not posted does not exist.
-9. ⚠ **Before the first dollar, confirm the terms with a lawyer** — standing tied to money is the one place a plain
-   reading should be checked: no financial return, not property, not transferable, and may be reset.
+9. **The terms say it plainly — no lawyer for the beta** (the owner, 2026-12-11; replaces *"confirm the terms with a
+   lawyer"*). The posted terms state that beta standing **is not property; cannot be transferred or sold; gives no
+   claim on revenue, profit or equity; may be reset or reweighted at ratification; is refundable only on the
+   platform's own terms; and never converts into equity or any security** — the owner: *"if we ever got over the
+   hurdles to become a real security, we wouldn't be doing that with any of the existing standing we'd IPO like anyone
+   else. so this beta even if we had a future on real capital markets is inert either way."* Nothing anywhere — the
+   stream, the site, a post — promises future equity. The worst case weighed: a securities claim needs an expectation
+   of profit, which these statements remove; a reset invites chargebacks and complaints, not a case; a Twitch action
+   is a ban. ⚠ A lawyer IS required the day standing becomes transferable or is tied to equity — a separate offering.
 
 ### What it needs
 
@@ -505,8 +512,9 @@ and see if there's anything else we need."* Status of each group in the build li
 
 Each is a gap to decide, not a decision.
 
-1. **The lawyer's read** of the beta terms (§ 8 item 9) — on the critical path for the first `capital post`, and
-   nobody's build. Needs a date.
+1. ~~**The lawyer's read**~~ — **decided 2026-12-11: no lawyer for the beta.** § 8 item 9 now names the statements
+   the posted terms carry instead; the first `capital post` waits on those, not a read. ⚠ The terms draft in the
+   capital-faucet build (MR !822) must carry them, *never converts into equity or any security* included.
 2. **A published privacy policy and terms of use** for accounts. privacy-slate § 5 assumes a published policy; none
    exists. ⚠ With it, **a minimum age** — a visitor from a study site may be a student, and sign-in is Google, so
    nothing today asks.
