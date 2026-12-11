@@ -10,7 +10,16 @@
 > seasons so the audience can follow a thread; reorder and cut freely.
 >
 > **Wording:** *italic quotes* are the owner's own words as recorded; plain phrases are the short forms coined around
-> the owner's rulings, or a doc's maxim.
+> the owner's rulings, or a doc's maxim. ⚠ The owner, on hearing it: *"some of it lands and some of it misses a bit"* —
+> these are prompts to talk from, not positions to read out; the owner says it in their own words on air.
+
+## The throughline: power of the pen
+
+**Power of the pen comes first, and keeps coming back.** The owner: *"power of the pen may come first because its
+important but we're going to come back to it over and over again."* It is the lens the other seasons get read through —
+who may write the law, the record, the measurement, the world — so it opens the show and returns whenever another
+concept turns out to be about who holds a pen. **Many concepts here are more than one conversation**; a season is a
+thread to follow, not a schedule. *"better to have too many topics than too few."*
 
 ## Season 1 — Who holds the pen *(power and legitimacy)*
 
@@ -71,6 +80,8 @@
 | **Teach once, never nag** | A lesson shows once, then lives only where a player chooses to look. | education · scaffolding and its fading (Vygotsky, Bruner) | — |
 
 ## Season 5 — The economy of everyday life
+
+The owner has called Saxonberg *"an rpg about the more mundane economic drivers"* — the season that says why.
 
 | concept | the idea | reaches | sources |
 |---|---|---|---|
