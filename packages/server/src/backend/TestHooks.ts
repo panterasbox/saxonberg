@@ -771,21 +771,27 @@ export class TestHooks {
         if (notice === 'cheer') {
           return staged.notify('channel.chat.message', {
             ...who,
-            message_id: str(spec.messageId),
+            message_id: str(spec.messageId) || `e2e-cheer-${Math.random().toString(36).slice(2, 10)}`,
             message: { text: str(spec.text) || `Cheer${num(spec.bits) ?? 1}` },
             cheer: { bits: num(spec.bits) ?? 1 },
           });
         }
+        // ⭐ The tier and Prime (capital-faucet W2): `tier` ('1000' · '2000' ·
+        // '3000', default tier 1) and `prime` stage what the capital ledger
+        // values; `messageId` names the event (a redelivery sends it again).
+        const tier = str(spec.tier) || '1000';
+        const prime = spec.prime === true;
         const bodies: Record<string, Record<string, unknown>> = {
-          sub: { sub_tier: '1000', is_prime: false, duration_months: 1 },
-          resub: { cumulative_months: num(spec.months) ?? 2, duration_months: 1, sub_tier: '1000', is_prime: false, is_gift: false },
-          sub_gift: { duration_months: 1, sub_tier: '1000', recipient_user_id: `e2e:giftee-${Math.random().toString(36).slice(2, 8)}`, community_gift_id: str(spec.communityGiftId) || null },
-          community_sub_gift: { id: str(spec.communityGiftId) || 'e2e-cg', total: num(spec.total) ?? 1, sub_tier: '1000' },
+          sub: { sub_tier: tier, is_prime: prime, duration_months: 1 },
+          resub: { cumulative_months: num(spec.months) ?? 2, duration_months: 1, sub_tier: tier, is_prime: prime, is_gift: false },
+          sub_gift: { duration_months: 1, sub_tier: tier, recipient_user_id: `e2e:giftee-${Math.random().toString(36).slice(2, 8)}`, community_gift_id: str(spec.communityGiftId) || null },
+          community_sub_gift: { id: str(spec.communityGiftId) || 'e2e-cg', total: num(spec.total) ?? 1, sub_tier: tier },
           raid: { user_id: str(chatter.id), user_login: str(chatter.login), user_name: str(chatter.name) || str(chatter.login), viewer_count: num(spec.viewers) ?? 0 },
         };
         const body = bodies[notice];
         if (!body) throw new Error(`TestHooks.stageTwitch: no support notice '${notice}'`);
-        return staged.notify('channel.chat.notification', { ...who, notice_type: notice, [notice]: body });
+        const messageId = str(spec.messageId) || `e2e-notice-${Math.random().toString(36).slice(2, 10)}`;
+        return staged.notify('channel.chat.notification', { ...who, message_id: messageId, notice_type: notice, [notice]: body });
       }
       case 'followers': {
         // ⭐ New follows of `channel` (broadcast W5), and — with `grant` — the

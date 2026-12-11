@@ -53,6 +53,7 @@ export interface CapitalMoneyFacts {
 
 /** A valued gift. */
 export interface CapitalValue {
+  ok: true;
   product: string;
   /** The entry's `from`. */
   from: string;
@@ -68,8 +69,8 @@ export interface CapitalValue {
 
 /** Why a gift could not be valued in US dollars. */
 export type CapitalUnvalued =
-  | { outcome: 'not-usd'; product: string; currency: string; amount: number; label: string; held?: string }
-  | { outcome: 'unpriced'; product: string; label?: string; held?: string };
+  | { ok: false; outcome: 'not-usd'; product: string; currency: string; amount: number; label: string; held?: string }
+  | { ok: false; outcome: 'unpriced'; product: string; label?: string; held?: string };
 
 /** Integer cents from a dollar figure. */
 function cents(dollars: number): number {
@@ -172,11 +173,12 @@ export class CapitalSplit {
   valueOf(product: string, facts: CapitalMoneyFacts, ms: number): CapitalValue | CapitalUnvalued {
     const entry = this.at(ms);
     const p = entry?.products[product];
-    if (!entry || !p) return { outcome: 'unpriced', product };
+    if (!entry || !p) return { ok: false, outcome: 'unpriced', product };
     const templates = { label: p.label, ...(p.held !== undefined ? { held: p.held } : {}) };
     const count = Math.max(1, Math.floor(facts.count ?? 1));
     if (facts.currency !== undefined && facts.currency.toUpperCase() !== 'USD') {
       return {
+        ok: false,
         outcome: 'not-usd',
         product,
         currency: facts.currency.toUpperCase(),
@@ -184,7 +186,7 @@ export class CapitalSplit {
         ...templates,
       };
     }
-    const base = { product, from: entry.from, currency: 'USD' as const, label: p.label, words: p.words, ...(p.held !== undefined ? { held: p.held } : {}) };
+    const base = { ok: true as const, product, from: entry.from, currency: 'USD' as const, label: p.label, words: p.words, ...(p.held !== undefined ? { held: p.held } : {}) };
     if (p.netEach !== undefined) return { ...base, net: cents(p.netEach) * count };
     let each: number | undefined;
     if (p.prices && facts.tier !== undefined) each = p.prices[facts.tier];
@@ -195,7 +197,7 @@ export class CapitalSplit {
     else if (facts.amountMicros !== undefined && !p.prices && !p.levels && p.price === undefined) {
       paid = Math.round(facts.amountMicros / 10_000);
     } else {
-      return { outcome: 'unpriced', ...templates, product };
+      return { ok: false, outcome: 'unpriced', ...templates, product };
     }
     const kept = shareOf(paid, p.kept ?? 0);
     return { ...base, paid, kept, net: paid - kept };

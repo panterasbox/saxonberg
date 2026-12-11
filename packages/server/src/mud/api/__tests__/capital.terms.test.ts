@@ -12,7 +12,6 @@ import { CompactApi } from '../compact';
 import { DocumentApi } from '../document';
 import { PersistApi } from '../persist';
 import { StuffApi } from '../stuff';
-import { AccessApi } from '../access';
 import { ExecutionContextApi } from '../execution-context';
 import CapitalStandings from '../../platform/idea/standings/CapitalStandings';
 import CapitalLine from '../../lib/standing/CapitalLine';
@@ -63,7 +62,6 @@ beforeEach(async () => {
   stranger = makeAvatar('ash');
   seated = receiver;
   vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (who, office) => office === 'receiver-general' && who === seated);
-  vi.spyOn(AccessApi, 'requireActor').mockImplementation(() => undefined);
   standings = makeStuffAtPath(() => new CapitalStandings(), '/platform/idea/standings/CapitalStandings');
   await asSystem(() => standings.warm());
 });
@@ -82,13 +80,13 @@ describe('posting is the switch', () => {
   });
 
   it('anyone but the Receiver-General is refused', async () => {
-    expect(await as(stranger, () => CapitalApi.post(stranger))).toEqual({ ok: false, reason: 'capital-post-not-seat', facts: {} });
-    expect(await as(stranger, () => CapitalApi.withdraw(stranger))).toMatchObject({ reason: 'capital-withdraw-not-seat' });
+    expect(await as(stranger, () => CapitalApi.post())).toEqual({ ok: false, reason: 'capital-post-not-seat', facts: {} });
+    expect(await as(stranger, () => CapitalApi.withdraw())).toMatchObject({ reason: 'capital-withdraw-not-seat' });
     expect(saved).toHaveLength(0);
   });
 
   it('the Receiver-General posts: a post line, version 1, the rate named', async () => {
-    const answer = await as(receiver, () => CapitalApi.post(receiver));
+    const answer = await as(receiver, () => CapitalApi.post());
     expect(answer.ok).toBe(true);
     if (!answer.ok) return;
     expect(answer.lines[0]).toMatch(/^Posted: the beta capital terms, version 1, in effect from \d\d:\d\d — 1 unit per net US dollar\.$/);
@@ -102,21 +100,21 @@ describe('posting is the switch', () => {
   });
 
   it('an unchanged draft is not posted twice; a changed one is version 2', async () => {
-    await as(receiver, () => CapitalApi.post(receiver));
-    expect(await as(receiver, () => CapitalApi.post(receiver))).toEqual({ ok: false, reason: 'capital-draft-unchanged', facts: { version: 1 } });
+    await as(receiver, () => CapitalApi.post());
+    expect(await as(receiver, () => CapitalApi.post())).toEqual({ ok: false, reason: 'capital-draft-unchanged', facts: { version: 1 } });
     draft['rate'] = 2;
-    const answer = await as(receiver, () => CapitalApi.post(receiver));
+    const answer = await as(receiver, () => CapitalApi.post());
     expect(answer.ok && answer.lines[0]).toMatch(/version 2, .* 2 units per net US dollar/);
   });
 
   it('withdraw stops it; withdrawing twice is refused; a restart reads the state back', async () => {
-    await as(receiver, () => CapitalApi.post(receiver));
-    const answer = await as(receiver, () => CapitalApi.withdraw(receiver));
+    await as(receiver, () => CapitalApi.post());
+    const answer = await as(receiver, () => CapitalApi.withdraw());
     expect(answer.ok && answer.lines).toEqual([
       expect.stringMatching(/^Withdrawn: the beta capital terms, from \d\d:\d\d\. Nothing mints until terms are posted again\.$/),
       'Standing already earned is unchanged.',
     ]);
-    expect(await as(receiver, () => CapitalApi.withdraw(receiver))).toMatchObject({ reason: 'capital-nothing-to-withdraw' });
+    expect(await as(receiver, () => CapitalApi.withdraw())).toMatchObject({ reason: 'capital-nothing-to-withdraw' });
     // the fold is rebuilt from the ledger alone:
     await asSystem(() => standings.warm());
     const page = await CapitalApi.terms();
@@ -126,7 +124,7 @@ describe('posting is the switch', () => {
 
   it('vacant, the seat is the Prime Minister’s to exercise (holdsOffice walks it)', async () => {
     seated = stranger;
-    expect((await as(stranger, () => CapitalApi.post(stranger))).ok).toBe(true);
+    expect((await as(stranger, () => CapitalApi.post())).ok).toBe(true);
   });
 });
 

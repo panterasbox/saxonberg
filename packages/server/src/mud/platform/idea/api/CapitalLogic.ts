@@ -26,8 +26,13 @@ import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
 import type CapitalStandings from '../standings/CapitalStandings';
 import type { CapitalFold } from '../standings/CapitalStandings';
 import type { CapitalLineFields } from '../../../lib/standing/CapitalLine';
-import type { CapitalAnswer, CapitalTermsPage } from '../../../api/capital';
-import type { Stuff } from '../../../lib/stuff/Stuff';
+import type { CapitalAnswer, CapitalEntry, CapitalTermsPage } from '../../../api/capital';
+import { ProseApi } from '../../../api/prose';
+import { Mml } from '../../../api/mml';
+import type { CapitalOutcome } from '../../../lib/standing/CapitalLine';
+import type { CapitalMoneyFacts } from '../../../lib/standing/CapitalSplit';
+import { Stuff } from '../../../lib/stuff/Stuff';
+import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
 import type { RefusalFacts } from '../../../lib/errors';
 
@@ -297,8 +302,15 @@ function lastPostedEdition(fold: CapitalFold): string {
   return fold.lastEdition;
 }
 
-async function postImpl(actor: Stuff): Promise<CapitalAnswer> {
-  if (!(await CompactApi.holdsOffice(actor, RECEIVER_GENERAL))) return refused('capital-post-not-seat');
+/** Who is acting, when it is a Stuff (a person at a command); else null. */
+function actingStuff(): Stuff | null {
+  const actor = ExecutionContextApi.getActor();
+  return actor instanceof Stuff ? actor : null;
+}
+
+async function postImpl(): Promise<CapitalAnswer> {
+  const actor = actingStuff();
+  if (!actor || !(await CompactApi.holdsOffice(actor, RECEIVER_GENERAL))) return refused('capital-post-not-seat');
   const fold = foldOrNull();
   if (!fold || !active()) return refused('capital-no-draft');
   const draft = await readDraft();
@@ -331,8 +343,9 @@ async function postImpl(actor: Stuff): Promise<CapitalAnswer> {
   });
 }
 
-async function withdrawImpl(actor: Stuff): Promise<CapitalAnswer> {
-  if (!(await CompactApi.holdsOffice(actor, RECEIVER_GENERAL))) return refused('capital-withdraw-not-seat');
+async function withdrawImpl(): Promise<CapitalAnswer> {
+  const actor = actingStuff();
+  if (!actor || !(await CompactApi.holdsOffice(actor, RECEIVER_GENERAL))) return refused('capital-withdraw-not-seat');
   const fold = foldOrNull();
   if (!fold || !active()) return refused('capital-nothing-to-withdraw');
   return serially(async () => {
@@ -378,6 +391,150 @@ async function readSplit(service: string): Promise<CapitalSplit | null> {
     console.warn(`capital: the ${service} split row is malformed:`, err);
     return null;
   }
+}
+
+// ─────────────────────────── a gift (D5, D6, D11) ───────────────────────────
+
+/** Round half to even (banker's) — units = net × rate. */
+function halfEven(x: number): number {
+  const r = Math.round(x);
+  return Math.abs(x % 1) === 0.5 ? (r % 2 === 0 ? r : r - 1) : r;
+}
+
+/** Hundredths of `currency` as the giver would read them (`$4.99`, `¥1,000`). */
+function moneyWords(hundredths: number, currency: string): string {
+  try {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(hundredths / 100);
+  } catch {
+    return `${(hundredths / 100).toFixed(2)} ${currency}`;
+  }
+}
+
+/** A template from a split row, rendered to plain words. */
+function render(template: string, vars: Record<string, unknown>): string {
+  try {
+    return Mml.stripTags(ProseApi.format(template, vars).toString()).trim();
+  } catch (err) {
+    console.warn('capital: a split row template did not render:', err);
+    return template;
+  }
+}
+
+/** Why a gift earns nothing, in the held line's words. */
+const HELD_WHY: Record<Exclude<CapitalOutcome, 'minted'>, string> = {
+  'off-air': 'given off air',
+  'no-terms': 'no terms were posted',
+  'not-usd': 'not US dollars',
+  unpriced: 'no price is posted for it',
+  anonymous: 'given anonymously',
+};
+
+async function recordImpl(entry: CapitalEntry): Promise<void> {
+  const fold = foldOrNull();
+  if (!fold || !active()) return;
+  const split = await readSplit(entry.service);
+  // Not a receiving channel: not a capital fact (D7).
+  if (!split?.channel || split.channel.trim().toLowerCase() !== entry.channel.trim().toLowerCase()) return;
+  const money = entry.money;
+  const product = money.prime ? 'prime' : money.sticker ? 'supersticker' : entry.kind;
+  const facts: CapitalMoneyFacts = {
+    ...(entry.count !== undefined ? { count: entry.count } : {}),
+    ...(money.tier !== undefined ? { tier: money.tier } : {}),
+    ...(money.level !== undefined ? { level: money.level } : {}),
+    ...(money.amountMicros !== undefined ? { amountMicros: money.amountMicros } : {}),
+    ...(money.currency !== undefined ? { currency: money.currency } : {}),
+  };
+  const value = split.valueOf(product, facts, entry.at);
+  await serially(async () => {
+    if (entry.eventId && (await CapitalLine.ofEvent(entry.service, entry.eventId))) return;
+    const holder = product === 'prime' ? PRIME_HOLDER : entry.supporterId ? `${entry.service}:${entry.supporterId}` : undefined;
+    const terms = fold.terms;
+    let outcome: CapitalOutcome;
+    if (!value.ok) outcome = value.outcome;
+    else if (holder === undefined) outcome = 'anonymous';
+    else if (entry.onAir === null) outcome = 'off-air';
+    else if (terms.state !== 'posted') outcome = 'no-terms';
+    else outcome = 'minted';
+    const vars: Record<string, unknown> = {
+      count: entry.count ?? 1,
+      tier: money.tier ?? '',
+      tierWord: money.tier ? String(Math.round(Number(money.tier) / 1000) || money.tier) : '',
+      level: money.level ?? '',
+      amount: money.amountMicros !== undefined && money.currency ? moneyWords(Math.round(money.amountMicros / 10_000), money.currency) : '',
+    };
+    if (value.ok) {
+      if (value.paid !== undefined) vars['paid'] = moneyWords(value.paid, 'USD');
+      if (value.kept !== undefined) vars['kept'] = moneyWords(value.kept, 'USD');
+      vars['net'] = moneyWords(value.net, 'USD');
+    }
+    const labelTemplate = outcome === 'minted' && value.ok ? value.label : (value.held ?? value.label);
+    const label = labelTemplate ? render(labelTemplate, vars) : product;
+    const words = value.ok ? render(value.words, vars) : undefined;
+    const rate = terms.state === 'posted' ? terms.rate : undefined;
+    const era = terms.state === 'posted' ? terms.era : 'beta';
+    const units = outcome === 'minted' && value.ok && rate !== undefined ? halfEven(value.net * rate) : undefined;
+    const gift = await writeLine(fold, {
+      at: entry.at,
+      kind: 'gift',
+      ...(holder !== undefined ? { holder } : {}),
+      ...(entry.supporterDisplay ? { display: entry.supporterDisplay } : {}),
+      source: {
+        service: entry.service,
+        channel: entry.channel,
+        product,
+        ...(entry.eventId ? { eventId: entry.eventId } : {}),
+        ...(entry.count !== undefined ? { count: entry.count } : {}),
+        ...(money.tier !== undefined ? { tier: money.tier } : {}),
+        ...(money.level !== undefined ? { level: money.level } : {}),
+      },
+      money: !value.ok
+        ? {
+            currency: value.outcome === 'not-usd' ? value.currency : (money.currency ?? 'USD'),
+            ...(value.outcome === 'not-usd' ? { amount: value.amount } : {}),
+          }
+        : {
+            currency: 'USD',
+            ...(value.paid !== undefined ? { paid: value.paid } : {}),
+            ...(value.kept !== undefined ? { kept: value.kept } : {}),
+            net: value.net,
+          },
+      ...(value.ok ? { split: { path: `${SPLITS_ROOT}/${entry.service}`, from: value.from } } : {}),
+      ...(entry.onAir ? { broadcast: { title: entry.onAir.title, startedAt: entry.onAir.startedAt } } : {}),
+      ...(terms.state === 'posted' ? { terms: { version: terms.version, rate: terms.rate } } : {}),
+      era,
+      ...(units !== undefined ? { units } : {}),
+      outcome,
+      label,
+      ...(words !== undefined ? { words } : {}),
+      ...(entry.onAir ? { zone: entry.onAir.zone } : {}),
+    });
+    if (outcome !== 'minted' || units === undefined || holder === PRIME_HOLDER) return;
+    // ⭐ The founder's match (ruling 11): every minted supporter unit, held
+    // gifts included — but not the founder's own gift.
+    const founder = await answerOf(CHARTER_MATCH_HOLDER);
+    const giver = fold.answers.get(gift.holder ?? '') ?? null;
+    if (founder !== null && giver === founder) return;
+    await writeLine(fold, {
+      at: entry.at,
+      kind: 'match',
+      holder: CHARTER_MATCH_HOLDER,
+      cites: gift.n,
+      era,
+      units,
+      ...(gift.terms ? { terms: gift.terms } : {}),
+      ...(entry.onAir ? { zone: entry.onAir.zone } : {}),
+    });
+    if (!fold.plusOne) {
+      await writeLine(fold, {
+        at: entry.at,
+        kind: 'plus-one',
+        holder: CHARTER_MATCH_HOLDER,
+        era,
+        units: 100,
+        ...(entry.onAir ? { zone: entry.onAir.zone } : {}),
+      });
+    }
+  });
 }
 
 // ─────────────────────────── the fold ───────────────────────────
@@ -498,6 +655,12 @@ export class CapitalLogic extends ApiLogic {
     return accountChangedImpl(userId);
   }
 
+  /** See {@link CapitalApi.record}. */
+  @CallSecurity(CapitalApiCallers)
+  public async record(entry: CapitalEntry): Promise<void> {
+    return recordImpl(entry);
+  }
+
   /** See {@link CapitalApi.terms}. */
   @CallSecurity(CapitalApiCallers)
   public async terms(): Promise<CapitalTermsPage> {
@@ -506,14 +669,14 @@ export class CapitalLogic extends ApiLogic {
 
   /** See {@link CapitalApi.post}. */
   @CallSecurity(CapitalApiCallers)
-  public async post(actor: Stuff): Promise<CapitalAnswer> {
-    return postImpl(actor);
+  public async post(): Promise<CapitalAnswer> {
+    return postImpl();
   }
 
   /** See {@link CapitalApi.withdraw}. */
   @CallSecurity(CapitalApiCallers)
-  public async withdraw(actor: Stuff): Promise<CapitalAnswer> {
-    return withdrawImpl(actor);
+  public async withdraw(): Promise<CapitalAnswer> {
+    return withdrawImpl();
   }
 
   /** See {@link CapitalApi.crawlLineFor}. */

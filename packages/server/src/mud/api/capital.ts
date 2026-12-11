@@ -28,9 +28,30 @@ import { SecurityApi } from './security';
 import type { ApiNeed } from './security';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
-import { AccessApi } from './access';
-import type { Stuff } from '../lib/stuff/Stuff';
 import type { RefusalFacts } from '../lib/errors';
+import type { SupportMoney } from './stream';
+
+/**
+ * One money fact from a source (capital-faucet D6): the stream's support
+ * intake today. Raw: the source never values it — the split row does.
+ */
+export interface CapitalEntry {
+  service: string;
+  /** The channel's handle it came in on. */
+  channel: string;
+  /** The support kind (`sub`, `gift`, `bits`, `member`, `superchat`). */
+  kind: string;
+  /** The giver's platform id; '' when anonymous. */
+  supporterId: string;
+  supporterDisplay: string;
+  count?: number;
+  money: SupportMoney;
+  eventId?: string;
+  /** When it arrived (real ms). */
+  at: number;
+  /** The broadcast on air on that channel, or null — off air. */
+  onAir: { title: string; startedAt: number; zone: string } | null;
+}
 
 /** What a Receiver-General act answers: its reply lines, or a refusal its reason row words. */
 export type CapitalAnswer =
@@ -126,6 +147,18 @@ export class CapitalApi {
   }
 
   /**
+   * ⭐ Record one money fact (D6): exactly one gift line — minted at the
+   * posted rate, or with why it earns nothing (off air, no terms, not US
+   * dollars, unpriced, anonymous) — and, when it mints, the founder's match
+   * (and, the first time, the plus one). An event on a channel no split row
+   * names as receiving is not a capital fact; a redelivered event is skipped.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic'))
+  public static async record(entry: CapitalEntry): Promise<void> {
+    return logic().record(entry);
+  }
+
+  /**
    * The terms as anyone reads them — in game and on the web (D16). Public.
    */
   public static async terms(): Promise<CapitalTermsPage> {
@@ -134,17 +167,19 @@ export class CapitalApi {
 
   /**
    * ⭐ Post the drafted terms as a new version, in effect from now — the
-   * switch (D8). The Receiver-General's act: the logic asks the seat.
+   * switch (D8). The Receiver-General's act: the logic asks the seat of
+   * whoever is acting.
    */
-  public static async post(actor: Stuff): Promise<CapitalAnswer> {
-    AccessApi.requireActor(actor);
-    return logic().post(actor);
+  public static async post(): Promise<CapitalAnswer> {
+    return logic().post();
   }
 
-  /** Withdraw the posted terms; nothing mints until a version is posted again. The Receiver-General's act. */
-  public static async withdraw(actor: Stuff): Promise<CapitalAnswer> {
-    AccessApi.requireActor(actor);
-    return logic().withdraw(actor);
+  /**
+   * Withdraw the posted terms; nothing mints until a version is posted
+   * again. The Receiver-General's act, asked of whoever is acting.
+   */
+  public static async withdraw(): Promise<CapitalAnswer> {
+    return logic().withdraw();
   }
 
   /**

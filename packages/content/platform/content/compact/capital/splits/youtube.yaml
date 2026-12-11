@@ -23,3 +23,8 @@ effective:
         kept: 0.3
         label: "membership ({{ level }})"
         words: "paid {{ paid }} on YouTube · YouTube kept {{ kept }} · {{ net }} reached the project"
+      gift:
+        levels: {}
+        kept: 0.3
+        label: "{{ count }} gifted membership{% if count != 1 %}s{% endif %} ({{ level }})"
+        words: "paid {{ paid }} on YouTube · YouTube kept {{ kept }} · {{ net }} reached the project"

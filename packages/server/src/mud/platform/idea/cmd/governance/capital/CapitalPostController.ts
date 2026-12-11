@@ -10,6 +10,6 @@ import { CapitalControllerBase, type CapitalModel } from './CapitalControllerBas
 
 export default class CapitalPostController extends CapitalControllerBase {
   async execute(_model: CapitalModel, context: CommandContext): Promise<void> {
-    this.answer(context, await CapitalApi.post(context.commandGiver));
+    this.answer(context, await CapitalApi.post());
   }
 }

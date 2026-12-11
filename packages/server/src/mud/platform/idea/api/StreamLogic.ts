@@ -391,6 +391,10 @@ export class StreamLogic extends ApiLogic {
     const channel = relay.channelByKey(service, n.channelKey);
     if (!channel) return;
     const hosts = channelHosts(service, channel.handle);
+    // ⭐ Money reaches the capital ledger whether or not anyone is on air
+    // (capital-faucet D7): an off-air gift on a receiving channel is
+    // recorded as support and mints nothing. Before the no-host return.
+    if (n.money !== undefined) await recordCapital(service, channel.handle, n, hosts);
     if (hosts.length === 0) return;
     await deliverSupport(hosts, service, channel.handle, n);
   }
@@ -1989,6 +1993,45 @@ function channelHosts(service: Service, handle: string): Array<Stuff & Broadcast
     const own = playerId ? channelsOf(playerId)[service] : undefined;
     return own !== undefined && own.trim().toLowerCase() === want;
   });
+}
+
+/**
+ * Hand one money event to the capital ledger (capital-faucet D7): the
+ * channel it came in on, and — when a host whose own channel it is is on
+ * air — the broadcast it was given during. The ledger decides whether the
+ * channel receives and what the gift earns. A failure is logged and the
+ * alert still plays: the ledger is never the alert's gate.
+ */
+async function recordCapital(
+  service: Service,
+  handle: string,
+  n: NormalizedSupport,
+  hosts: Array<Stuff & BroadcastHost>,
+): Promise<void> {
+  const host = hosts[0];
+  let onAir: { title: string; startedAt: number; zone: string } | null = null;
+  if (host) {
+    onAir = MixinApi.isBroadcastRecorder(host)
+      ? await host.currentBroadcast()
+      : null;
+    onAir ??= { title: handle, startedAt: Date.now(), zone: 'UTC' };
+  }
+  try {
+    await CapitalApi.record({
+      service,
+      channel: handle,
+      kind: n.kind,
+      supporterId: n.supporterId,
+      supporterDisplay: n.supporterDisplay,
+      ...(n.count !== undefined ? { count: n.count } : {}),
+      money: n.money ?? {},
+      ...(n.eventId ? { eventId: n.eventId } : {}),
+      at: Date.now(),
+      onAir,
+    });
+  } catch (err) {
+    console.error(`StreamLogic: the capital ledger could not record a ${service} ${n.kind}:`, err);
+  }
 }
 
 /** The Compact character's name of the account a platform id is linked to, or null. */
