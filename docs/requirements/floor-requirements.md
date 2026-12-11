@@ -2,8 +2,9 @@
 
 **Kind:** feature. **Leads from:** kernel (the Compact's legislature), with its rows in the platform pack. **First
 consumers:** the Capital House's members deliberating, and the first election — the Speaker of the Capital House.
-**Scope estimate:** about 7 waves · ~18 blocking-drive steps · platform pack (+ the law pack's Acts it cites) · one
-shared mechanism changes: the vote substrate gains continuous, standing-weighted counting (the plan's consumer census).
+**Scope estimate:** about 9 waves · ~22 blocking-drive steps · platform pack (+ the law pack's Acts it cites) · the
+client's **Govern** screen · two shared mechanisms change: the vote substrate gains continuous, standing-weighted
+counting, and ⭐ **subjects move into the document tree at paths** (forums and chat ride them) — the plan censuses both.
 **Status:** ⚠ DRAFT for the owner — the open questions are at the end.
 
 The floor is the whole membership legislating continuously (constitution III.1, on !789): anyone drafts a bill, files
@@ -53,6 +54,34 @@ seating), and the owner's "what to watch" read.
 The reuse ledger is in the slate (separation-of-powers-slate § *Reuse ledger for the plan* — to be written with this
 doc).
 
+## ⭐ Subjects at paths (the owner, 2026-12-10: *"do it all together"*)
+
+The owner, on how discussion is organized: *"I feel like we want some basic set of roots just to keep things
+namespaced … public/private is something we care about organizing around because we do everywhere else … the nice
+thing is this solves ownership which right now kinda loose right? like whoever creates the subject owns it and anyone
+can create one anywhere … /extents/ have parcels and groups own parcels and they're set up to be managed units. so
+putting all that into one system does seem good."* Ruled into this build:
+
+- **A subject is a document** (kind `subject`) in the existing document tree, at a path under its holder's extent —
+  never a fourth tree. Its **namespace is the path's root** (`/compact` · `/world/<place>` · `/home/<you>` · an
+  organization's path), so a house resolution and a guild vote are never in the same tier.
+- **Whoever holds the path keeps the subject** (title — the pen); creating one needs the pen at that path.
+- **Public unless its holder says otherwise** — the readers rule documents already obey; a Speaker's seal and a
+  guild's members-only board are the same act, and the room list is public.
+- **Posts are its record** — append-only, kept with the subject's path, governed by the subject's readers.
+- **A fork is a child path**: a thread by default; promoted to a child subject when it needs its own chat, argument
+  board or readers. Who may open children under a subject is its holder's setting. **A merge, for now, is closing a
+  fork with a pointer to where it continues**; a true merge is the librarian's, later.
+- **Discovery** is reading the tree: what is under a path, and what is active among the subjects you may read.
+- **The roots the floor ships**: one subject per law (the law pack's Act subjects, at the law's path); the floor's own
+  subject for bills that make a new law; the Capital House's room under its Speaker's namespace; Help. A bill is a
+  child subject of the law it amends (or of the floor), its argument board lit.
+- Every existing subject (Help, gossip, the law branch's Act subjects) moves to a path; their rows are nightly-wiped,
+  so no migration.
+
+One sentence for everyone: *a subject is a place to talk, kept at a path like any paper; whoever holds the path keeps
+the subject; posts are its record.*
+
 ## Goals
 
 - A member can draft, file, second and take a position on a bill, and see where every house stands on it.
@@ -62,6 +91,9 @@ doc).
 - The Capital House elects its first Speaker: the trigger posted publicly by hand, nominations, the founder's
   declaration, a capital-weighted vote, certification, seating.
 - The owner can read, any time, the numbers that say whether the polity is working (go-live § 14.4).
+- Every discussion has a home in the one tree: namespaced by its root, kept by whoever holds its path, public unless
+  they say otherwise, forkable by a child path.
+- The **Govern** screen shows the floor: the docket, a bill with its houses and its thread, the houses, the election.
 
 ## Non-goals
 
@@ -105,6 +137,9 @@ the `law` kind itself.
 - **The front page**: the Fund chamber row's "no source yet" and the *be part of the first Speaker vote* block
   (front-page-slate).
 - **The nightly wipe**: empties positions, accounts and seats while it runs (accepted, as the archive accepted it).
+- **Every forum and chat subject** moves to a path: Help, gossip, the law branch's Act subjects, any subject a player
+  made — the `forum`, `chat` and `subject` verbs and the client's subject views all read through the new model.
+- **The Govern mode** has a name and no screen (it falls back to play); this build gives it one.
 
 ## The surface
 
