@@ -1,7 +1,9 @@
 # The beta capital terms — the DRAFT the Receiver-General posts (capital-faucet
 # D8). Drafted from docs/compact/governance/beta-standing-terms.md with the
 # owner's 2026-12-10 rulings: rate 1, no decay in the beta, Patreon struck,
-# only US dollars earn standing, two parties until incorporation. Editing this
+# only US dollars earn standing, two parties until incorporation; and the six
+# plain statements that stand in for a lawyer's read in the beta (the owner,
+# 2026-12-11 — go-live-slate § 8 item 9). Editing this
 # row changes nothing in effect: `standing post fund` freezes it as a new version.
 title: "Beta capital terms"
 short: >-
@@ -81,13 +83,15 @@ sections:
       founder receives an equal unit, plus one (founding charter, term 3).
       Your vote is real and is counted and published — but during the beta it
       cannot outvote the founder. That majority ends at ratification (term 4).
-  - heading: "What this is not"
+  - heading: "What beta standing is not"
     text: >-
-      Not an investment: capital standing pays no money, no interest, no
-      dividends and no share of anything. Not property: you cannot sell,
-      transfer, gift or inherit standing. Not refundable as standing: a gift
-      is a gift, and standing cannot be exchanged back for money. Not a
-      promise about the future: nothing here promises that standing, the
+      Beta standing is not property. It cannot be transferred or sold. It
+      gives no claim on revenue, profit or equity. It may be reset or
+      reweighted at ratification. It is refundable only on the platform's own
+      terms — the platform you gave through, under its rules. It never
+      converts into equity or any security: if Pantera's Box ever offers a
+      real security, it will do so like anyone else, and no beta standing
+      will become part of it. Nothing here promises that standing, the
       Compact, or Pantera's Box will continue in any particular form.
   - heading: "Changes to these terms"
     text: >-

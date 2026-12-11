@@ -24,8 +24,9 @@ All five are closed in the requirements (§ *Owner rulings* 9–13 and § *Words
 - **P2 flags F1, F3, F5 accepted** by the owner (*"your recommendations are fine"*); **F2: the match is credited to the
   founder** as the charter writes it (`charterBeneficiary()` stays — a read of who receives, never a permission); **F4**
   stands (receiving channels are rows the owner fills; nothing records until then).
-- **The live-mint gate** is now *the archive + a passed restore drill + the lawyer's read* (no hosting move: the owner,
-  *"drill, not move"*).
+- **The live-mint gate** is now *the archive + a passed restore drill + the terms carrying six plain statements* (no
+  hosting move: the owner, *"drill, not move"*; no lawyer for the beta: the owner 2026-12-11, go-live-slate § 8 item 9 —
+  the terms draft's *What beta standing is not* carries all six).
 
 **Requirements vs. what the platforms send (not a gap — a fact to price):** *no* platform sends a refund or chargeback
 on the reads we hold (Twitch chat notifications, YouTube live chat, Kick webhooks — verified in the three readers and
@@ -419,7 +420,7 @@ lines across months (the requirements' decay clause is struck with decay; the la
    whatever they say. Stop and ask rather than add a capital threshold.
 7. **`freezeEdition` / `pagesOf` on a new `paper` kind** — paper.md still says *closed kind table*; verify in W0.
 8. **The redirect for `/terms`** is hosting's (build-2). **The first live mint stays gated** on the archive, a passed
-   restore drill and the lawyer's read — nothing in this build posts terms.
+   restore drill and the terms carrying the six statements — nothing in this build posts terms.
 9. Stop and ask on: a `createdBy` the catalogue refuses (S.8 must exist first); a refusal the P23 proof finds.
 
 ## Deferred seams

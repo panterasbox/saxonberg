@@ -21,7 +21,12 @@ posted rate.
 
 **Requirements and the build go ahead now. The first LIVE mint does not.** It waits on **the archive and a passed
 restore drill** (build-2; the box and the database already sit in one region, and the owner ruled *"drill, not move"*,
-2026-12-10), and on **a lawyer's read of the terms** (go-live-slate § 8 term 9). Until
+2026-12-10), and on **the posted terms carrying six plain statements** (the owner, 2026-12-11 — no lawyer for the
+beta; go-live-slate § 8 item 9): beta standing is not property; cannot be transferred or sold; gives no claim on
+revenue, profit or equity; may be reset or reweighted at ratification; is refundable only on the platform's own terms;
+and never converts into equity or any security (*"if we ever got over the hurdles to become a real security, we
+wouldn't be doing that with any of the existing standing we'd IPO like anyone else"*). A lawyer is required the day
+standing becomes transferable or is tied to equity — a separate offering. Until
 then the faucet ships **off**: events are read and recorded, nothing is minted, and the terms page says *"not in
 effect"*. ⭐ **Posting the terms is the switch** (the owner, 2026-12-10): the Receiver-General posts them, and minting
 runs from that moment — never a deploy, never a separate flag.
@@ -43,7 +48,7 @@ be derived from a real office not from some ownership model"*.
    names its pen — *the accounts the stream's money arrives in* — and why it exists before incorporation. **Vacant, and
    held by the vacant-office default holder** like every other vacant key office; at incorporation the company appoints
    its holder. It never touches zorkmids, and the Minister of Finance (the treasury) never touches dollars.
-4. **The terms say it plainly**, in words for the lawyer's read: *"Until Pantera's Box is incorporated, the stream and
+4. **The terms say it plainly**, beside the six statements: *"Until Pantera's Box is incorporated, the stream and
    its channels are run personally by its founder. Money goes to him, not to the Compact. The Compact records what the
    stream's channels report received, and awards standing on that."*
 5. **Incorporation changes one thing** — who appoints the Receiver-General and whose accounts the channels are. The
@@ -329,7 +334,8 @@ The client's *Fund* chip stops being hatched and shows the band (client-shell's 
 - The founder's majority holds on every mint (supporter units + 1 ≤ founder units at all times).
 - The terms are readable in game and on the web before the first mint, and nothing mints while no version is posted.
 - The ledger, held lines and founding-supporter marks survive a restart, the nightly reset and a fresh start's carry-over.
-- No live mint happens before the archive, a passed restore drill and the lawyer's read — the faucet ships off.
+- No live mint happens before the archive, a passed restore drill and the terms carrying the six statements — the
+  faucet ships off.
 
 ## Owner rulings (2026-12-10)
 
