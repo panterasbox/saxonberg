@@ -724,6 +724,21 @@ outside the labor-code-sweep slate.
   map held in a `#` static of the Api, consulted first by `standingOf`, settable only in a test world. It stages any
   stock (labor has no faucet at all after W0, and the override step needs three houses). It is lost at a restart, so
   the drive restages after step 18's restart.
+- **D32 — Dying with the accounts (G18).** Every floor row carries `wipedWithAccounts: true`: a bill's and an
+  election's document, a bill's subject, every floor vote and each of its ballots. Three schema docs change their
+  `reset:` to `wipe-except` — `votes` and `ballots` with `keep: { wipedWithAccounts: null }`, `documents` with
+  `keep: { 'data.wipedWithAccounts': null }` (an equality on a missing field: every other row, exactly today's kept
+  set) — each with its `because`. No code is added to the reset job. Drafts in a home and enacted laws carry no
+  marker. Why not two new wiped collections: the records are path-addressed papers of the legislature's branch (the
+  document rubric holds), a bill's subject must be a document either way, and the reset already has the verb.
+- **D33 — Notices (G12).** The bill's author is told when it is seconded, carried (a house certified), enacted,
+  vetoed or lapsed: at the event, `FloorLogic` words the row and tells the author's connected bodies, appending
+  `told { what }` to the bill; untold ones are returned by `FloorApi.owedNotices` at the author's next entry
+  (`Avatar.enter`, beside the court's read), found by the `author` key on the bill kind's card. No candidate notice
+  exists.
+- **D34 — The front page (G20).** `backend/FrontRoutes.ts` adds the Capital House's total capital and member count
+  (`FloorApi.capitalHouseFigures` — the roll's sum and size) to the front payload; `Bands.tsx`'s Fund row shows them
+  in place of its unwired figure. The row's label words: the appendix.
 - **D35 — The dispatch event keeps its lock (W0).** `CommandDispatchedEvent` still fires and has one listener the
   plan's census missed: a settling `Ship` counts the acts aboard her. Deleting the taps' `restrictSubscribe` pair
   outright would have left the event open-subscribe — a snooping channel on private commands — so the lock stays,
@@ -747,22 +762,6 @@ outside the labor-code-sweep slate.
   locked*. `db-performance.wire.test.ts` steps 2b and 4 and `db-performance-walk.spec.ts` asserted participation
   from acts; they now assert none is minted (the band read through `InfluenceApi.bandOf`, since `standing` prints
   none). Unrun in W0 — W8's drive runs them.
-- **D32 — Dying with the accounts (G18).** Every floor row carries `wipedWithAccounts: true`: a bill's and an
-  election's document, a bill's subject, every floor vote and each of its ballots. Three schema docs change their
-  `reset:` to `wipe-except` — `votes` and `ballots` with `keep: { wipedWithAccounts: null }`, `documents` with
-  `keep: { 'data.wipedWithAccounts': null }` (an equality on a missing field: every other row, exactly today's kept
-  set) — each with its `because`. No code is added to the reset job. Drafts in a home and enacted laws carry no
-  marker. Why not two new wiped collections: the records are path-addressed papers of the legislature's branch (the
-  document rubric holds), a bill's subject must be a document either way, and the reset already has the verb.
-- **D33 — Notices (G12).** The bill's author is told when it is seconded, carried (a house certified), enacted,
-  vetoed or lapsed: at the event, `FloorLogic` words the row and tells the author's connected bodies, appending
-  `told { what }` to the bill; untold ones are returned by `FloorApi.owedNotices` at the author's next entry
-  (`Avatar.enter`, beside the court's read), found by the `author` key on the bill kind's card. No candidate notice
-  exists.
-- **D34 — The front page (G20).** `backend/FrontRoutes.ts` adds the Capital House's total capital and member count
-  (`FloorApi.capitalHouseFigures` — the roll's sum and size) to the front payload; `Bands.tsx`'s Fund row shows them
-  in place of its unwired figure. The row's label words: the appendix.
-
 ---
 
 ## ⭐⭐ Host placement
