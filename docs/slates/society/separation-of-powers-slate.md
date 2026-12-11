@@ -1905,6 +1905,51 @@ amends them. A bill's introducer picks only what the procedure law allows for th
 The rest of the menu, and the procedure law's rules over it, are the legislature build's, with the floor (go-live
 build list).
 
+## Reuse ledger for the plan
+
+*(2026-12-10, for [floor-requirements](../../requirements/floor-requirements.md) and its plan
+`docs/plans/floor-plan.md`. Every row is one the plan must account for; rows are cited there as **L1…L36**. Verified by
+opening the files named, at `eaabe71684`. In flight: build-4, the capital faucet — `origin/build/capital-faucet`.)*
+
+| # | the build needs | already doing it | reuse · generalize · retire |
+|---|---|---|---|
+| L1 | a member's position on a bill, weighted and continuous | `Vote` + `Ballot` (`lib/vote/`, `votes` / `ballots`, `VoteApi` ↔ `VoteLogic`) — votes.md names *how a ballot weighs* and *when it ends* as attach points | **generalize**: the vote gains continuous, standing-weighted counting; a position is a public ballot |
+| L2 | conviction — weight growing while a position is held | `ConvictionApi` ↔ `ConvictionLogic`, `Position`, `ConvictionTally`, collection `positions` (influence.md § Conviction); one production caller (`CompactLogic`'s `compact-vote-open` lock) | **retire** into L1 — the ramp becomes the vote's counting rule; the Api, the logic, both value classes and the collection are deleted in the same wave |
+| L3 | the conviction build period | setting `conviction.buildPeriodSeconds` (Standing Act S.4) | **reuse** as is |
+| L4 | a member's standing in a house | `InfluenceApi.standingOf(subject, stock)` (`api/influence.ts`), sync, keyed on the identity path `/platform/agent/Avatar/<playerId>` | **reuse** — the one read; capital through it only (the capital faucet's D18) |
+| L5 | capital standing | build-4 writes it (`CapitalApi`, `capital_ledger`); today `standingOf(…,'capital')` is a tagged zero | **reuse the seam, never the branch**: the floor reads L4; the drive stages standing with its own test seam |
+| L6 | a house's roll and total weight | nothing — *"No house roll is defined anywhere"* (requirements); accounts are `User` rows with `compactCharacterId()` | **genuinely new**, as one read on `InfluenceApi` beside L4 |
+| L7 | who an account votes as | `User.compactCharacterId()`, `CompactApi.compactCharacterOf`, `Avatar.getAccountSubjects()`; the ballot's voter key `account:<userId>` (`VoteLogic.voterOfActor`) | **reuse**; the Compact-character rule of Votes Act 2.1 becomes a field of the vote |
+| L8 | a secret ballot published without names | `Vote.secrecy: secret-changeable` — slips by `PersistApi.keyedDigest`, sealed and shuffled at close | **reuse**; the ballot gains a ranking and a weight |
+| L9 | a vote that ends at a time | nothing — every vote ends by an act (`end`, `endFor`) | **generalize** L1: a closing time on the vote, closed on read |
+| L10 | a deadline that passes with nobody acting | the court's *lapse is reconcile-on-read* (court.md § The clerk); contracts' lazy expiry; `WorldClockApi.at` (game-time, in memory; time.md: *persist state, not schedules*) | **reuse the pattern**: deadlines are stored, reconciled on read, and woken in-process |
+| L11 | the bill's text | the `law` document kind (`compact-law/content/kinds/law.yaml`), one document per instrument at `/compact/law/<leaf>`; a home's documents and the CMS / `write` | **reuse**: a draft is a `law` document in the author's home |
+| L12 | the bill's record (number, events, snapshots) | the document store's `filed: register` transport and `Registrar` (`lib/document/Registrar.ts`); the `ledger: { grows }` trait (the bore log) | **reuse**: a `bill` kind filed by the floor's register |
+| L13 | the election's record | L12, the same register shape | **reuse**: an `election` kind |
+| L14 | writing an enacted law with no titleholder acting | the named transports of `DocumentApi` (`saveStreamRecord`: *the writer is not the path's titleholder*) | **generalize**: one more transport, pinned to the bill it enacts |
+| L15 | the diff against current law | `DocumentApi.pagesOf` (any document as paper); no diff exists anywhere (grep `diff` under `mud/lib/document`, `mud/api`) | **genuinely new**: a line diff of two documents' pages |
+| L16 | the three Speaker seats, the PM, the Clerk of the Courts | `office` rows at `/compact/offices/<key>`, `OfficeCatalogue`, `OfficeRegistry`, `office_holders`, `CompactApi.holdsOffice` / `officeHolderOf` | **reuse**; `speaker-producer-house` is renamed `speaker-labor-house` |
+| L17 | seating an elected seat | `OfficeRegistry.assign` (writes only); `CompactLogic.assignOfficeImpl` refuses an elected seat (`office-elected`); the test seam `assignOfficeForTest` | **generalize**: one gated door on `CompactApi` that seats an elected office for the floor |
+| L18 | an office change told to the world | `Events.OfficeChanged`, emitted only by `CompactLogic.announce`; one listener, `StreamLogic.heardOffice` → the crawl | **reuse**; no listener added (E5) |
+| L19 | a seat holding the pen over a path | organization-held title: `ParcelOwner { kind: organization }`, an `Organization` row whose `appointingAuthority` is an office (`/compact/archive`), a `title:` claim in `pack.yaml` | **reuse**: one organization row and one claim for `/compact/legislature/capital` |
+| L20 | public unless the holder says otherwise; a seal | readers (`AccessApi.mayRead` / `readersOf` / `setReaders`, kind `readers`, `title readers`) | **reuse**; `allow` is generalized to any group reference so a subject's audience is its path's readers |
+| L21 | a subject | `Subject` (`lib/forum/Subject.ts`, `forum_subjects`), `SubjectCatalogue`, `SubjectApi` ↔ `SubjectLogic`; keyed by `_id`, addressed by a flat title, owned by its creator | **generalize, and the old one goes**: a `subject` document kind at a path; `forum_subjects` and the `Subject` record are deleted |
+| L22 | a subject's forum | `Board` (`forum_boards`) — one per (subject, organizer); `Entry` (`forum_entries`), `ForumEvent`, `forum_votes`; `ForumsApi` ↔ `ForumsLogic` | **retire `Board`** into the subject document's surfaces; entries and events are **reused**, keyed by the subject's path |
+| L23 | a subject's chat | `Channel` (`channels`) — name, kind, subject, procedure, anonymity; `ChannelCatalogue`, `ChatApi` ↔ `ChatLogic`; ad-hoc channels in memory | **retire the `Channel` record** into the subject document's surfaces; the catalogue, the ring and ad-hoc channels are **reused** |
+| L24 | an argument board on a bill | `organizer: 'ordered'` — the typed claim graph, `forum reply --pro/--con/--rebut` | **reuse**: a bill's subject lights the ordered forum |
+| L25 | a fork | thread promotion (`ForumsLogic.promoteThread`, `SubjectCatalogue.makeThreadSubject`, the `<board>/<thread>` handle) | **generalize**: a promoted thread is a child path |
+| L26 | packs shipping subjects | `PackLogic`'s `subject` contribution (`content/subjects/*.yaml`, `writeSubject`, `subjectStrategy`): `help` (platform) and the law pack's seventeen | **generalize**: the same contribution writes `subject` documents at paths |
+| L27 | following and muting | `SubjectSubscriberMixin` on `Avatar` (`_subjectSubscriptions`, keyed by subject id) | **reuse**, keyed by path |
+| L28 | subjects live on a client | `ForumSubscriptionRegistry` (the `forum` source), `SubjectRail`, `ForumView`, `TunedRail` | **reuse**, ids become paths |
+| L29 | the floor live on a client | `SubscriptionSourceMixin` and its sources (`platform/idea/source/`, subscription.md) | **reuse**: one more source |
+| L30 | the Govern screen | `CockpitMode 'govern'` (types), absent from `MODE_REGISTRY` (`client/src/layouts/modes.ts`) so it falls back; `ModeStage`'s stages | **reuse** the mode and the stage shape |
+| L31 | innate verbs | `CitizenMixin.commandContributions` (`lib/governance/Citizen.ts`) — `court`, `office`, `archive` | **reuse** |
+| L32 | refusals and every output line | reason rows (`<root>/reasons/<code>.yaml`), `Refusal`, `this.refuse` | **reuse** |
+| L33 | a crawl line; a notice | `Broadcast.offerCrawlLine` (gated to `StreamLogic`); the court's told-once pattern (`CourtLogic.tell`, `CourtApi.owedNotices`, read in `Avatar.enter`) | **reuse** both shapes |
+| L34 | the consumer grant; the other faucets off | `ConsumerApi.append` → `participation_events`; the taps `ConsumerLogic.installDispatchTap` and `ProducerLogic.installEngagementTap`, armed by `ParticipationStandings` / `ProducerStandings`; `Avatar.recordFirstArrival` (once ever) | **reuse** the consumer log for the grant; **retire** the two taps |
+| L35 | the settings | `AppSettingKeys` (`lib/config/AppSettings.ts`), pack `content/settings/`, `config` | **reuse** |
+| L36 | staging a drive | `Session.open({ offices, vacate })`, `advanceWorldClock`, `restartWorld`, `TestHooks` | **reuse**; one seam owed (staged standing) |
+
 ## 8. Lens pass
 
 1. **Pedagogy** — the government is legible as a system a student can derive: three outputs, one
