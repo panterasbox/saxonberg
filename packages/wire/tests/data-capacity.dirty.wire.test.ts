@@ -176,11 +176,14 @@ suite('data and capacity — the blocking drive', () => {
     // from memory and moved ops by 2 %).
     const planted = bench(['--budget', '--players', '10', '--minutes', '10'], { BENCH_PLANT: 'archive log' });
     expect(planted.status, planted.out).toBe(3);
-    expect(planted.out).toMatch(/budget {2}ops a player-second [\d.]+ → [\d.]+ \(\+\d+ %\) ✗ over the 20 % limit/);
+    // Either ratio may be the one over (a read also writes its recall frame);
+    // what proves the check is the exit, the planted read named first, the issue.
+    expect(planted.out).toMatch(/budget {2}ops a player-second [\d.]+ → [\d.]+ \(\+\d+ %\)/);
+    expect(planted.out).toMatch(/✗ over the 20 % limit/);
     expect(planted.out).toMatch(/top movers: find archive_events \+[\d,]+/);
-    expect(planted.out).toMatch(/→ soak issue filed: "bench budget: ops\/player-second \+\d+ % since \d{4}-\d\d-\d\d"/);
+    expect(planted.out).toMatch(/→ soak issue filed: "bench budget: (ops\/player-second|KB\/player-hour) \+\d+ % since \d{4}-\d\d-\d\d"/);
     const calls = readFileSync(join(SCRATCH, 'glab-calls.txt'), 'utf8');
-    expect(calls).toMatch(/issue create -y -l soak -t bench budget: ops\/player-second/);
+    expect(calls).toMatch(/issue create -y -l soak -t bench budget: /);
     note(`3 green: a planted read after every act → exit 3; ${/top movers: .*/.exec(planted.out)?.[0]}; issue drafted to the stub`);
   }, 3_600_000);
 
@@ -245,9 +248,19 @@ suite('data and capacity — the blocking drive', () => {
   }, 2_400_000);
 
   it('step 7 [instant · staged] — a restart reads back a bar regular where they drank in step 1, and a market seller whose consignment is still theirs', async () => {
-    await restartWorld();
     const regular = step1.handles.bar?.[0];
-    expect(regular).toBeTruthy();
+    const seller = step1.handles.market?.[0];
+    expect(regular && seller).toBeTruthy();
+    // ⚠ The step-1 crowd buys what it consigns (61 consigns, 64 buys in one
+    // run), so the seller consigns one more mug just before the restart.
+    const before = await Session.open(seller!);
+    try {
+      expect((await before.cmd('buy mug')).status).toBe('ok');
+      expect((await before.cmd('shelf consign mug --ask 40')).status).toBe('ok');
+    } finally {
+      before.close();
+    }
+    await restartWorld();
     const r = await Session.open(regular!);
     try {
       // ⚠ Dave's Bar keeps no tab: a drink is set down in front of you, unpaid
@@ -257,26 +270,15 @@ suite('data and capacity — the blocking drive', () => {
     } finally {
       r.close();
     }
-    // A consigned good can be bought by another bot before the restart, so the
-    // readback is: some market seller still owns some consignment, by reclaiming it.
-    let reclaimed = '';
-    for (const h of step1.handles.market ?? []) {
-      const m = await Session.open(h);
-      try {
-        expect(await say(m, 'look')).toContain('farmers market square');
-        for (const what of ['mug', 'bowl', 'flask']) {
-          if ((await m.cmd(`shelf reclaim ${what}`)).status === 'ok') {
-            reclaimed = `${h} reclaimed a consigned ${what}`;
-            break;
-          }
-        }
-      } finally {
-        m.close();
-      }
-      if (reclaimed) break;
+    const m = await Session.open(seller!);
+    try {
+      expect(await say(m, 'look')).toContain('farmers market square');
+      expect((await m.cmd('shelf reclaim mug')).status).toBe('ok');
+      expect(await say(m, 'inventory')).toMatch(/a mug/);
+    } finally {
+      m.close();
     }
-    expect(reclaimed, 'a market seller still owns a consignment after the restart').not.toBe('');
-    note(`7 green: ${regular} back in Dave's Bar; ${reclaimed} after the restart`);
+    note(`7 green: ${regular} back in Dave's Bar; ${seller}'s consigned mug was still theirs after the restart and came back`);
   }, 2_400_000);
 });
 
