@@ -2,9 +2,15 @@
 
 **Kind:** feature
 **Leads from:** content (the two verbs a new player meets in their first hour; the guide already teaches them)
-**Scope:** 3 waves · 16 blocking-drive steps · packs `platform` (the `score` view, `profile`'s retirement) + `tpa`
-(the board, `tpa register`, registration on arrival) + `wiki-starter` (the guide's two stale lines) · no shared
-mechanism changes: Money reads the bank, Work reads seats, and both go through what already answers them.
+**Scope:** 6 waves · 19 blocking-drive steps · packs `platform` (the `score` view, `profile`'s retirement) + `tpa`
+(the board, `tpa register`, tickets, registration on arrival) + `terminus` (the ticket office sells) + `wiki-starter`
+(the guide's stale lines) · three shared mechanisms change (the body-state payload, the settlement preconditions the
+board and the gate both read, the ride) — each with a consumer census in the plan.
+
+> **Revised 2026-12-10 after the plan** (the owner's answers to the plan's gaps): the network's **tickets** join this
+> build (*"we wanted tickets for this I thought why dont we build those"*) — they are what makes *arriving by the
+> network records the stop* reachable at all; no legacy anywhere (*"why do we need legacy support for anything we're
+> not even running yet"*) — `profile` and `register` simply go; *needs a carrier pass* is dropped.
 
 A new player needs two things in their first hour that the game does not give them yet: **a glance at their own
 character** (what am I like, what am I carrying, what have I got, what do I do) and **a terminal that tells them what a
@@ -49,7 +55,8 @@ words*; [fast-travel-slate § The TPA's words](../slates/engine/fast-travel-slat
 
 **Therefore what is genuinely new here is:** four glance lines and a header on `score`, `score <who>` replacing
 `profile`, the author's full read of an NPC, a board that states the whole price and whether you can go, a `tpa` noun
-for the board and for registering, and registration by arriving.
+for the board and for registering, **the ticket** (a paper bearer ticket for one trip, sold at the ticket office), and
+registration by arriving.
 
 ## Goals
 
@@ -59,7 +66,8 @@ for the board and for registering, and registration by arriving.
   NPC in full to the person who authors the place it is in.
 - A player at a terminal knows, before choosing, every stop's **full** fare and whether they can go there — and if they
   cannot, what would let them.
-- Riding somewhere is enough to be able to ride back: arriving by the network registers the stop.
+- Money buys an introduction to a place: a ticket rides you somewhere your pass does not know, and arriving records
+  the stop, so you can ride back and return on your pass.
 - The TPA's acts are words about the TPA (`tpa`, `tpa register`), and `teleport` is only the act of going.
 
 ## Non-goals
@@ -69,6 +77,12 @@ for the board and for registering, and registration by arriving.
   § routing / fast-travel-slate.
 - **More `score` views** (`score --body`, `--money`, …) → later builds, as options on `score`, never new verbs (the
   owner's ruling on the row).
+- **The starting ticket** (intake handing every new character a ticket; the demo's Dave handing one to a runner) →
+  fast-travel-slate § *Carriers, tickets and mass*, open 5. This build makes tickets; who gives them away is content.
+- **Carriers other than the TPA**, gate leases, mass-and-container pricing → fast-travel-slate § *Carriers, tickets
+  and mass*. The TPA is the one carrier and keeps walk-first.
+- **`procure card`** (the clerk's replacement card) → unchanged; folding it under `tpa` is a later sweep of the TPA's
+  words (fast-travel-slate).
 - **The rest of the First-hour row** — a Link Twitch/Kick button in Settings, the beta terms published, the starter
   phone posting on arrival, the sign at Gate A → go-live-slate, other go-live builds.
 - **A money verb of its own** (cash on hand anywhere but `score`) → nowhere, deliberately: `i` lists coin as things,
@@ -79,9 +93,10 @@ for the board and for registering, and registration by arriving.
 ## Placement
 
 - `score` and its glance: the **platform** pack's view (`cmd/social/people`), kernel controller — a character sheet is
-  every game's, not a trade's. `profile`'s view retires; `profile` survives as a removable **default player alias** for
-  a few months.
-- `tpa` and `tpa register`: the **tpa** pack (`/system/tpa`), the board and the registration being the Authority's.
+  every game's, not a trade's. `profile`'s view retires outright — no alias, nothing is live yet.
+- `tpa`, `tpa register` and **the ticket**: the **tpa** pack (`/system/tpa`) — the board, the registration and the
+  ticket are the Authority's. The ticket office that sells them is **terminus**'s place (it already exists, with its
+  clerk); a second office anywhere is rows.
   `teleport` stays the kernel's act. **A second network needs no code** for its own board noun only if it ships its own
   view; that is the pack line the slate already drew (*you must not need the TPA to teleport*).
 - The guide lines: **wiki-starter**.
@@ -92,8 +107,10 @@ for the board and for registering, and registration by arriving.
   boards change shape; their gates do not.
 - **Hinkley Hills and every other non-born-with stop** — reached on foot today and `register`ed; now reachable by riding
   once from anywhere the board shows ✓.
-- **`profile` users** (players' muscle memory, the guide, any help text naming `profile`) — the alias keeps the word
-  working; help and the guide name `score`.
+- **`profile`** in help, the guide, `who`'s help, and the client's roster row (which types `profile <name>` on a
+  click) — all name `score`.
+- **The Terminus ticket office and its clerk (Tootie)** — today she procures replacement cards; now she also sells
+  tickets.
 - **The bank and the employment/office registries** — read, never written.
 - **The starter phone** shows the pass; a player without a pass (a guest, a lost phone) meets the board's honest
   *you have no travel pass* line.
@@ -106,10 +123,11 @@ for the board and for registering, and registration by arriving.
 |---|---|---|
 | `score` | `score` · `score me` | your character in full: the Compact header, the card, **the glance** (Body · Carrying · Money · Work), your standing |
 | `score` | `score <who>` | another character: a player's **public card** as your relationship discloses (what `profile` shows today); an NPC's public card, **or everything** if you hold the extent it stands in |
-| `profile` | — | **retired as a view**; a removable default alias: `profile` → `score` (`alias unset profile` removes it) |
+| `profile` | — | **retired** (no alias) |
 | `tpa` | `tpa` | at a terminal: its departures board |
 | `tpa register` | `tpa register` | at a terminal you can arrive at: write this stop onto your pass |
-| `register` | — | **retired** (no alias: it named nothing) |
+| `tpa ticket` | `tpa ticket <stop>` | at a ticket office, from its clerk: buy a ticket for one ride to `<stop>` |
+| `register` | — | **retired** (no alias) |
 | `teleport` | `teleport <stop>` | the act of going (unchanged). Bare `teleport` no longer reads a board (see the transcript) |
 
 Doctrine check: one view, one word (`score`, `tpa`, `tpa register` as a subcommand of the institution's noun, as `house`,
@@ -119,7 +137,9 @@ Doctrine check: one view, one word (`score`, `tpa`, `tpa register` as a subcomma
 
 - `score`: **innate** — every person, everywhere, awake or asleep (reading yourself is not an act in the world).
 - `tpa`, `tpa register`: **a place** — standing at a TPA terminal (the terminal affords them, as it affords `register`
-  today). Elsewhere `tpa` is not a verb you have; `help tpa` still explains it.
+  today).
+- `tpa ticket`: **a person at a place** — the ticket office's clerk sells them, while she is on shift. No clerk, no
+  ticket (the seat is a job; a player could hold it). Elsewhere `tpa` is not a verb you have; `help tpa` still explains it.
 - Someone without a pass may read the board (*a timetable is public*) and is told what they lack.
 
 ### The transcript
@@ -145,7 +165,7 @@ Your standing
 See `standing`, `traits`, `competence`, `chronicle` for the full detail.
 ```
 
-- **Body** is the same words the shelf shows, in the shelf's order; at nothing to say: `well`.
+- **Body** is the same words the shelf shows, in the shelf's order (it always has at least the breath word, `fresh`).
 - **Carrying**: what is in each hand, then each carried container with a count, then the load word (`nothing in your
   hands` · `light load` … `more than you can bear`). Worn clothes are not listed (`i` has them).
 - **Money**: coin you carry · each bank account's balance with its bank's name. No account: `no bank account`. None of
@@ -188,7 +208,7 @@ NPC stands in gets the whole sheet, glance included, with a first line saying wh
 Dave
   …
   Body      fresh
-  Carrying  a bar towel in your right hand · nothing else
+  Carrying  a bar towel in his right hand · light load
   Money     …
   Work      Bartender at Dave's Bar
 ```
@@ -203,15 +223,19 @@ Departures — the Crossroads terminal:
   The Pantera's Box Lounge          free        ✓
   Terminus — Arrival Terminal       free        ✓
   Hinkley Hills                     ⊙12         ✗ not yet — reach it once, on foot or by another stop
-  Hearts Delight                    ⊙18         ✓  «now boarding»
+  Hearts Delight                    ⊙18         ✓ ticket
 Mana is on the gate's meter (`teleport <stop> --channel` to bring your own).
+(Fares: Hinkley Hills ⊙12 = network 2 · arrival 1 · mana 9.)
 Ride with `teleport <stop>`.
 ```
 
 - The fare is the **whole price** you would pay now, mana included; channeling your own changes it, and the board
   prices it the way your setting says.
-- **✓** you can go · **✗** why not, in words: *not yet — reach it once …* (unregistered), *needs a carrier pass*,
-  *you can't cover it* (the fare is more than you can pay).
+- **✓** you can go · **✓ ticket** you hold a ticket for it · **✗** why not, in words: *not yet — reach it once on foot,
+  or ride on a ticket* (not on your pass), *you can't cover it* (the fare is more than you can pay), and the gate's
+  own words when it is out of service or dark (once, under the title, when it is the whole terminal's).
+- The fare's parts are shown under the board for a priced stop (the owner's 11-29 ruling: *one total with the
+  breakdown, so gouging is visible*). Departure times stay on the row as today.
 - No pass: the first line below the title is `You carry no travel pass — your phone shows it; without one you can read
   the board but not ride.`
 
@@ -227,23 +251,39 @@ Your pass already has Hinkley Hills.
 Refusals: `There's no terminal here.` · `This terminal only sends — there's nothing to record.` · `You carry no travel
 pass to record onto.`
 
-**Arriving by the network** (first time at a stop):
+**A ticket** (Ana at the Terminus ticket office, then at Gate A):
 
 ```
+> tpa ticket hearts delight
+Tootie prints you a ticket to Hearts Delight from Gate A for ⊙18.
+> i
+In hand: a TPA ticket (Gate A → Hearts Delight)
+...
 > teleport hearts delight
+You hand over your ticket.
 … (the ride, unchanged) …
 Your pass records Hearts Delight.
 ```
 
-said **once**, the first time only; arriving again says nothing.
+- A ticket is **paper, a thing you carry**: one ride, from the named gate to the named stop, paid in full when bought
+  (mana at the gate's meter rate; no channel option on a ticket ride). It is a **bearer** ticket — whoever holds it may
+  ride, and may give it away.
+- **A ticket is taken at boarding only when it is needed**: if the stop is already on your pass you ride on the pass
+  as today and keep the ticket.
+- **Arriving by a ticket ride records the stop** on your pass — said once, the first time. Without a pass, you ride
+  and nothing is recorded.
+- Refusals: `There's no ticket office here.` · `Nobody's selling tickets right now.` (no clerk on shift) ·
+  `The TPA doesn't run to "x" from here.` · `You can't cover ⊙18.` · at a gate: `That ticket is for Gate A.`
 
 **Retired words:**
 
 ```
 > register
-I don't know the verb "register". (At a terminal: `tpa register`.)
+I don't understand 'register'.
 > teleport
 Teleport where? Name a stop — at a terminal, `tpa` reads the board.
+> teleport                (nowhere near a terminal)
+Teleport where?
 ```
 
 ### What others see
@@ -252,25 +292,26 @@ None. `score` and `tpa` are read silently; registration says nothing to the room
 
 ### Names
 
-`score`, `tpa`, `tpa register`; the glance's labels **Body · Carrying · Money · Work**; *your Compact character*;
+`score`, `tpa`, `tpa register`, `tpa ticket`, *a TPA ticket (Gate A → Hearts Delight)*; the glance's labels **Body · Carrying · Money · Work**; *your Compact character*;
 *travel pass* (the guide's word for the credential); ✓ / ✗ on the board.
 
 ### Defaults and settings
 
-- `profile` is a **default player alias** for `score`, removable with `alias unset profile`.
 - The board prices mana by the player's existing channel/meter preference (`--channel` / `--meter` unchanged).
 - What a stranger sees of you stays governed by your existing privacy settings.
 
 ### Costs and who may
 
 - `score`, `tpa`, `tpa register`: free, instant.
+- A ticket costs the route's whole fare at the gate's meter rate, paid to the same parties as a ride (the network fee
+  to the TPA, the surcharge to the destination, mana to the supply's owner); the clerk's office takes nothing more.
 - An NPC's full sheet: whoever **holds the extent** the NPC stands in (authorial authority — the author's testing case).
   Wizardry alone grants nothing.
 - Registering by arrival costs nothing beyond the ride.
 
 ### What happens on its own
 
-- **Arriving by a TPA ride registers the destination stop** on the rider's pass, with one line the first time.
+- **Arriving by a ticket ride registers the destination stop** on the rider's pass, with one line the first time.
   Nothing else moves or decides on its own.
 
 ### The author's surface
@@ -330,8 +371,8 @@ pointer).
 3a. **Immersion** — The board stops understating its price; a pass that records where you have *been taken* is the
    ticket you hold. `score` is a character sheet — out of the fiction, as `help` is — and its body line is the felt
    words, never a number (measurement.md's no-gauge reading). *Invariant.*
-3b. **Participation** — None new: no role opens. (Gap recorded: a TPA clerk who registers you by hand is a job the
-   network could afford later — fast-travel-slate.)
+3b. **Participation** — The ticket office's clerk now has work worth a seat: selling tickets is a job a player can
+   hold (*grain*). A bearer ticket is a gift and a trade good — a resident can send for a friend.
 4. **Values** — Disclosure by relationship is unchanged: what others see of you is your choice (privacy settings); the
    only new reader is the author of the place, whose authority already lets them edit the NPC. Showing your own bank
    balance to yourself decides nothing for anyone else.
@@ -352,7 +393,7 @@ hops (non-goal) and more `score` options.
 All `instant`. Each step names how it asserts: **player** (player verbs only) or **staged** (wizard setup allowed).
 
 1. **player** — A fresh player in the lounge types `score`: the header names them *your Compact character*; the card;
-   `Body well` (or the shelf's words); `Carrying nothing in your hands`; `Money` shows the starter coin and *no bank
+   `Body fresh` (the shelf's words); `Carrying nothing in your hands`; `Money` shows the starter coin and *no bank
    account*; `Work none yet`; the standing block.
 2. **staged** — Make them hungry, put a lantern in a hand and a satchel with three things on them: `score`'s Body and
    Carrying lines match the shelf's words and the `i` ledger.
@@ -366,21 +407,26 @@ All `instant`. Each step names how it asserts: **player** (player verbs only) or
 7. **player** — `score <an NPC>` as an ordinary player: the public card only.
 8. **staged** — `score <the same NPC>` by a player holding the extent it stands in: the whole sheet, with the line
    saying why.
-9. **player** — `profile <someone>` gives the same as `score <someone>`; `alias unset profile`, then `profile` is not a
-   verb.
-10. **player** — At the lounge terminal, `tpa`: every stop, free born-with hops ✓, a non-born-with stop ✗ with the
-    words, and a priced stop whose shown fare equals what the next step charges.
-11. **player** — Ride to a priced stop: the charge equals the board's fare; *Your pass records <stop>.* the first time;
-    back at the lounge, `tpa` shows that stop ✓; ride there again — nothing said.
+9. **player** — `profile <someone>` is not a verb.
+10. **player** — At Gate A, `tpa`: every stop, free born-with hops ✓, a stop not on the pass ✗ with the words, a
+    priced stop with its parts under the board, and the total equal to what step 11 charges.
+11. **player** — Ride to a priced stop on the pass: the charge equals the board's fare; nothing is recorded (it was
+    already on the pass).
 12. **player** — Walk (or stage the walk) to a terminal not on the pass, `tpa register`: recorded; again: *already*.
     At a departures-only terminal: the refusal.
-13. **player** — `register` → unknown verb with the pointer; bare `teleport` at a terminal → *Teleport where?* naming
+13. **player** — `register` → *I don't understand 'register'.*; bare `teleport` at a terminal → *Teleport where?* naming
     `tpa`.
 14. **staged** — A player with no pass at a terminal: `tpa` reads the board with the no-pass line; `tpa register`
     refuses.
 15. **staged** — A player who can't cover a fare: the board marks that stop ✗ *you can't cover it* before they try.
-16. **staged** — **Restart**: a stop registered by arrival and one by `tpa register` are both still ✓ after the world
-    restarts; `score` reads the same Money and Work.
+16. **player** — At the Terminus ticket office with the clerk on shift: `tpa ticket <a stop not on the pass>`: the
+    ticket is in hand and the price is the board's fare; `i` shows it. With the clerk off shift: the refusal.
+17. **player** — Back at Gate A, `tpa` shows that stop **✓ ticket**; `teleport <stop>`: the ticket is taken, the ride
+    goes, *Your pass records <stop>.*; ride back and out again on the pass alone — nothing more said, no ticket needed.
+18. **staged** — A second player is handed the ticket (bearer): they ride on it; a ticket for Gate A refused at
+    another gate; a player with no pass rides on a ticket and nothing is recorded.
+19. **staged** — **Restart**: a held ticket is still held, a stop recorded by a ticket ride and one by `tpa register`
+    are both still ✓ after the world restarts; `score` reads the same Money and Work.
 
 (Light: no new places.)
 
@@ -397,8 +443,9 @@ None — nothing here runs on the clock.
 - No player is refused a ride for a reason the board did not show them first.
 - The fare on the board is the amount charged.
 - A ride's destination is a stop the rider can ride back to.
-- `register` and the bare-`teleport` board are gone; `profile` still works until its alias is removed; the guide's
-  pages name `score`, `tpa` and `tpa register`.
+- `register`, `profile` and the bare-`teleport` board are gone; the guide's pages name `score`, `tpa`, `tpa register`
+  and tickets.
+- Money can take a player to a stop their pass does not know, once; arriving lets them ride back on their pass.
 
 ## Reuse ledger for the plan
 
@@ -415,8 +462,8 @@ None — nothing here runs on the clock.
 | work | employment seats, government offices, Compact offices — **no single read** today |
 | the board, the fare | the tpa pack's `renderDepartures` and its fare arithmetic (fee + surcharge + mana) |
 | registration | `register`'s controller; the credential's stop list |
+| the ticket | the paper system's sheet (a printed thing); the clerk (`TicketClerk`, `procure card`); the retail sale (`buy`'s settlement) |
 | extent held | `AccessApi.heldExtents` / `canAtPath` |
-| the alias | `defaultAliases:` on a view |
 
 ## Cross-references
 
