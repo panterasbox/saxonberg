@@ -74,22 +74,25 @@ test('the first hour: score, the board at Gate A, a ticket from Tootie, the ride
     expect(sheet).toMatch(/Money\s+\S/);
     expect(sheet).toMatch(/Work\s+none yet/);
 
-    // 2 · The board at Gate A: a free stop, a priced stop and its parts, Hinkley not yet.
+    // 2 · The board at Gate A: a free stop, a priced stop and its parts, Hinkley not yet —
+    // read with coin in hand (whole zorkmids in ones: coin pays a fare exactly).
+    await route('/auth/test-hand', { handle, template: '/stuff/thing/Coin', data: { currency: 'zorkmid', denomination: 1, quantity: 40 } });
     const board = await sayAwaiting(page, 'tpa', /Ride with `teleport <stop>`\./);
     expect(board).toMatch(/The Pantera's Box Lounge\s+free\s+✓/);
-    expect(board).toMatch(/The Crossroads\s+⊙[\d.]+\s+✓/);
+    expect(board).toMatch(/The Last Counted Mile\s+⊙[\d.]+\s+✓/);
     expect(board).toMatch(/Hinkley Hills\s+⊙[\d.]+\s+✗ not yet — reach it once on foot, or ride on a ticket/);
-    expect(board).toMatch(/\(The Crossroads ⊙[\d.]+: gate [\d.]+ · network [\d.]+ · arrival [\d.]+ · mana [\d.]+/);
+    expect(board).toMatch(/\(The Last Counted Mile ⊙[\d.]+: gate [\d.]+ · network [\d.]+ · arrival [\d.]+ · mana [\d.]+/);
     // `look terminal` reads the same board.
     await sayAwaiting(page, 'look terminal', /Hinkley Hills\s+⊙[\d.]+\s+✗ not yet/);
     // Bare `teleport` only asks where, and names the board's verb.
     await sayAwaiting(page, 'teleport', /Teleport where\? Name a stop — at a terminal, `tpa` reads the board\./);
 
-    // 3 · Up to the ticket office, on Tootie's shift, with coin in hand.
-    await route('/auth/test-hand', { handle, template: '/stuff/thing/Coin', data: { currency: 'zorkmid', denomination: 5, quantity: 8 } });
+    // 3 · Up to the ticket office, on Tootie's shift.
     await toHour(7, 20);
     await sayAwaiting(page, 'go west', /concourse|hall/i);
     await sayAwaiting(page, 'go up', /ticket office/i);
+    // A person looks before asking: the clerk is in the room.
+    await sayAwaiting(page, 'look', /Tootie/);
     const sold = await sayAwaiting(page, 'tpa ticket hinkley', /prints you a ticket|Nobody's selling|can't cover/);
     expect(sold).toMatch(/Tootie prints you a ticket to Hinkley Hills from Gate A for ⊙[\d.]+\./);
     await sayAwaiting(page, 'i', /TPA ticket \(Gate A → Hinkley Hills\)/);
