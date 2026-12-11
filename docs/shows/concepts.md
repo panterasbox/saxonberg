@@ -5,7 +5,7 @@
 > with the agents. 'power of the pen' is a really good one. so few words but carry so much weight … and it's not just
 > game design its anthropology and politics and sociology and all that shit … the interdisciplinary stuff."*
 >
-> **How to use it.** One concept per show, talked through with chat. `/showprep` builds the week's case card from the
+> **How to use it.** One concept is the week's **theme**: The Big Idea takes its philosophy, Under the Hood its architecture (§ Each theme has an architecture side), The Fork a decision on it. `/showprep` builds the week's case card from the
 > concept's sources: the thesis, where it bears in the game, the strongest objection, the real-world echoes. Grouped into
 > seasons so the audience can follow a thread; reorder and cut freely.
 >
@@ -20,6 +20,20 @@ important but we're going to come back to it over and over again."* It is the le
 who may write the law, the record, the measurement, the world — so it opens the show and returns whenever another
 concept turns out to be about who holds a pen. **Many concepts here are more than one conversation**; a season is a
 thread to follow, not a schedule. *"better to have too many topics than too few."*
+
+## Each theme has an architecture side
+
+Every concept is also a piece of the engine — *"these things overlap, power of the pen is like political theory and an
+anthropological case about access to resources and scarcity but it's also architecture and infrastructure and computer
+science."* Under the Hood takes the theme's engine side, for people who have never seen it:
+
+| season | its architecture |
+|---|---|
+| **Who holds the pen** | ⭐ **the three trees of the authoring surface** — the template tree (what things are), the source tree (the code), the document store — all addressed by path, with complementary paths, and **one rule for who may write where**: title over the path (`AccessApi`, parcel title). Where that general rule applies, against the collections with schema-specific permissions of their own ([cms.md](../subsystems/cms.md), [access.md](../subsystems/access.md), [document-store.md](../subsystems/document-store.md)) · the wizard flag as the one gate on code · hot reload |
+| **The honest count** | the append-only records (the ledgers, `authoring_events`, the vote and moderation records) · derive-on-read standing · the archive and its two keys · the call-security gate — *callable == visible == cared-about* |
+| **The honest world** | ⭐ **what a mixin is**, and why a world made of mixins can be honest (composition over inheritance; a thing is what it composes) · reconcile-on-read (no clocks ticking) · quantities with units · materials and channels |
+| **You can't legislate culture** | the kernel and the packs — the line between the engine and content · moral readings as optional packs · the soft limits as code that enforces law, not culture |
+| **The economy of everyday life** | the money chokepoint — conservation in one place · the Business, seats and shifts · RGOs on the reconcile pattern |
 
 ## Season 1 — Who holds the pen *(power and legitimacy)*
 

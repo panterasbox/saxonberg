@@ -25,12 +25,13 @@ Fit candidates to the segment's shape:
 | segment | a good candidate |
 |---|---|
 | Cold open | a one-line surprise from the week |
-| This Week | something shipped that can be **shown** in the game |
+| This Week | **one** thing shipped that can be **shown** in the game — never a list |
+| ⭐ The theme | **pick first** — one concept from `docs/shows/concepts.md` that the whole show plays around; every segment below proposes candidates ON the theme where it can |
+| ⭐ The Big Idea | the theme's philosophy — a concept from `docs/shows/concepts.md` — follow the season's thread; *power of the pen* opens the show and returns whenever a concept turns out to be about who holds a pen. A concept may take several weeks |
 | The Real Science | a real-world fact a system models, checkable and sourced |
 | The Fork | a decision with two honest sides and a lens that decided it |
-| Live Design | an open question small enough to design in 20 minutes |
-| Under the Hood | one architecture idea with code worth showing |
-| Rotating slot | a media piece, a court case, or a playtest |
+| ⭐ Under the Hood | the theme's architecture (concepts.md § Each theme has an architecture side), for someone who has never seen the code |
+| The Floor | once courts and houses run: the bills, the docket, unban requests; else Live Design, In the News or a playtest |
 | Mailbag | questions gathered from chat, Reddit, Discord |
 
 ## 2. The booking meeting (with the owner, ~1 hour)
@@ -49,6 +50,10 @@ For each booked segment:
   commands to run on air.
 - **The Real Science:** a one-pager; verify every fact and figure against a source and cite
   it. Never ship an unverified number on air.
+- **The Big Idea:** a case card built from the concept's sources in `docs/shows/concepts.md` — the thesis in one
+  line, where it bears in the game, the disciplines and the real-world echoes (verify every one), the strongest
+  objection, and three beats. ⚠ The bank's wording is a prompt, not the owner's position — *"some of it lands and some
+  of it misses"*; the owner says it in their own words.
 - **The Fork:** case cards, three points per side, for the owner to argue **both** sides.
   Give each side its strongest honest case — a straw man fails the segment. The agent never
   performs on air; it prepares.
