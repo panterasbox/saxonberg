@@ -490,7 +490,9 @@ The owner's ruling (*Surface decisions*) is all that is decided. To go through w
     until one holds a majority of the weight.
   - ~~its window~~ — **decided** (the owner, 2026-12-10: *"a, 7 days is fine"*): a fixed window that opens when
     nominations close, 7 days, a placeholder `config` setting like the floor's others.
-  - whether it needs a quorum · a tie — open.
+  - ~~a quorum~~ — **decided** (the owner, 2026-12-10: *"b, whoever votes decides"*): none; the quorum was met when
+    the house closed nominations, and whoever votes in the window decides.
+  - a tie — open.
 - **E3** — what the Clerk of the Courts does to attest, and when the Clerk's seat is empty.
 - **E4** — which houses: the Capital House only, or every vacant Speaker seat.
 - **E5** — what others see when a Speaker is elected.
