@@ -167,6 +167,9 @@ const READERS_TRANSPORT_CALLERS = SecurityPolicies.FromModule('/platform/idea/re
  */
 const SUBJECT_WRITE_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic');
 
+/** The legislature alone enacts a bill (floor S12, D8). */
+const ENACTMENT_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic');
+
 /**
  * A screen reading what it shows — the display itself, for itself
  * (`saveBerth`'s relational shape): the reader is the person who showed it,
@@ -404,6 +407,21 @@ export class DocumentApi {
    * a reader whose parent lets anyone open children. *Why not `save`:* the
    * writer does not hold the pen at the path — that is the point.
    */
+  /**
+   * ⚠⚠ **Enact a bill** (floor S12, D8) — the `enactment` write: the
+   * enacted version's frozen text, written to the law the bill names, in
+   * force, its `version` the next and its `enactment` naming the legislature
+   * and the bill. Gated to `FloorLogic`, which calls it only for a bill it
+   * has just filed as enacted; the write refuses a bill whose record does
+   * not say so, and a target that holds another kind than `kind`. Returns
+   * the law's path. *Why not `save`:* nobody holds the pen at a law — only
+   * the enactment process writes one.
+   */
+  @CallSecurity(ENACTMENT_CALLERS)
+  static enactLaw(billPath: string, kind: string): Promise<string> {
+    return logic().enactLaw(billPath, kind);
+  }
+
   @CallSecurity(SUBJECT_WRITE_CALLERS)
   static saveSubjectFor(path: string, data: Record<string, unknown>): Promise<void> {
     return logic().saveSubjectFor(path, data);

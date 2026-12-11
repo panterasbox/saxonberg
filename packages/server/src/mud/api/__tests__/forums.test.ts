@@ -82,11 +82,11 @@ describe('ForumsApi.lightBoard', () => {
 describe('ForumsApi threads + replies', () => {
   it('builds a reply tree readable via readBoard / readThread, keyed by the path', async () => {
     const creator = makeActor();
-    const board = await kit.board('/world/gossip');
+    const board = await kit.board('/test/gossip');
     const thread = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'Best soup?', 'What is the best soup?'));
     const reply = await TestHarnessApi.actAs(creator, () => creator.replyToEntry(thread, 'Tomato, obviously.'));
-    expect(thread.getSubject()).toBe('/world/gossip');
-    expect(reply.getSubject()).toBe('/world/gossip');
+    expect(thread.getSubject()).toBe('/test/gossip');
+    expect(reply.getSubject()).toBe('/test/gossip');
     expect(reply.getOrganizer()).toBe('open');
 
     const threads = await ForumsApi.readBoard(board);
@@ -101,7 +101,7 @@ describe('ForumsApi threads + replies', () => {
 
   it('readThread returns the nested subtree only, scoped to this thread', async () => {
     const creator = makeActor();
-    const board = await kit.board('/world/gossip');
+    const board = await kit.board('/test/gossip');
     const a = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'A', 'a'));
     const c1 = await TestHarnessApi.actAs(creator, () => creator.replyToEntry(a, 'comment on A'));
     const c2 = await TestHarnessApi.actAs(creator, () => creator.replyToEntry(c1, 'nested reply to the comment'));
@@ -120,9 +120,9 @@ describe('ForumsApi threads + replies', () => {
 
   it("a subject's two boards keep their threads apart", async () => {
     const creator = makeActor();
-    kit.subject('/world/charter', ['open-forum', 'ordered-forum']);
-    const open = await kit.board('/world/charter', 'open');
-    const ordered = await kit.board('/world/charter', 'ordered');
+    kit.subject('/test/charter', ['open-forum', 'ordered-forum']);
+    const open = await kit.board('/test/charter', 'open');
+    const ordered = await kit.board('/test/charter', 'ordered');
     await TestHarnessApi.actAs(creator, () => creator.postThread(open, 'Chatter', 'x'));
     await TestHarnessApi.actAs(creator, () => creator.postThread(ordered, 'Spine', 'y'));
     expect((await ForumsApi.readBoard(open)).map((e) => e.getTitle())).toEqual(['Chatter']);
@@ -133,44 +133,44 @@ describe('ForumsApi threads + replies', () => {
 describe('ForumsApi.promoteThread — a fork is a child path (D23)', () => {
   it('forks the thread into <subject>/<name> and stamps the root', async () => {
     const creator = makeActor();
-    const board = await kit.board('/world/gossip');
+    const board = await kit.board('/test/gossip');
     const thread = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'Best soup?', 'body'));
 
     const answer = await TestHarnessApi.actAs(creator, () => creator.promoteThread(thread, 'best-soup'));
-    expect(answer).toEqual({ ok: true, reason: 'subject-promoted', facts: { path: '/world/gossip/best-soup' }, path: '/world/gossip/best-soup' });
-    const child = await SubjectApi.subjectAt('/world/gossip/best-soup');
+    expect(answer).toEqual({ ok: true, reason: 'subject-promoted', facts: { path: '/test/gossip/best-soup' }, path: '/test/gossip/best-soup' });
+    const child = await SubjectApi.subjectAt('/test/gossip/best-soup');
     expect(child?.getTitle()).toBe('best-soup');
-    expect((await ForumsApi.getEntry(thread._id!))!.getPromotedTo()).toBe('/world/gossip/best-soup');
+    expect((await ForumsApi.getEntry(thread._id!))!.getPromotedTo()).toBe('/test/gossip/best-soup');
   });
 
   it("a reader without the pen forks when the parent's children are anyone's", async () => {
     const holder = makeActor();
     const reader = makeActor();
-    kit.hold('/world/gossip', holder);
-    const board = await kit.board('/world/gossip');
+    kit.hold('/test/gossip', holder);
+    const board = await kit.board('/test/gossip');
     const thread = await TestHarnessApi.actAs(reader, () => reader.postThread(board, 'Soup', 'body'));
     const answer = await TestHarnessApi.actAs(reader, () => reader.promoteThread(thread, 'soup'));
     expect(answer.ok).toBe(true);
-    expect(kit.docs.has('/world/gossip/soup')).toBe(true);
+    expect(kit.docs.has('/test/gossip/soup')).toBe(true);
   });
 
   it("is refused when the parent's children are its holder's only, and when the child exists", async () => {
     const holder = makeActor();
     const reader = makeActor();
-    kit.hold('/world/gossip', holder);
-    kit.subject('/world/gossip', ['open-forum'], { children: 'holder' });
-    const board = await kit.board('/world/gossip');
+    kit.hold('/test/gossip', holder);
+    kit.subject('/test/gossip', ['open-forum'], { children: 'holder' });
+    const board = await kit.board('/test/gossip');
     const thread = await TestHarnessApi.actAs(reader, () => reader.postThread(board, 'Soup', 'body'));
     expect(await TestHarnessApi.actAs(reader, () => reader.promoteThread(thread, 'soup'))).toEqual({
       ok: false,
       reason: 'subject-children-holder-only',
-      facts: { path: '/world/gossip' },
+      facts: { path: '/test/gossip' },
     });
-    kit.subject('/world/gossip/soup', []);
+    kit.subject('/test/gossip/soup', []);
     expect(await TestHarnessApi.actAs(holder, () => holder.promoteThread(thread, 'soup'))).toEqual({
       ok: false,
       reason: 'subject-exists',
-      facts: { path: '/world/gossip/soup' },
+      facts: { path: '/test/gossip/soup' },
     });
     expect((await ForumsApi.getEntry(thread._id!))!.getPromotedTo()).toBeNull();
   });

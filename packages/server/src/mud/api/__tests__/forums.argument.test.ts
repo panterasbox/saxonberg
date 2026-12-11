@@ -44,7 +44,7 @@ function makeActor(): Stuff & SubjectSubscriber {
 }
 
 async function makeArgumentBoard(creator: Stuff & SubjectSubscriber) {
-  const board = await kit.board('/world/rcv', 'ordered');
+  const board = await kit.board('/test/rcv', 'ordered');
   const spine = await TestHarnessApi.actAs(creator, () => creator.postThread(
     board,
     'Ranked-choice voting',
@@ -78,7 +78,7 @@ describe('argument board creation + the spine', () => {
 
     // Named by its leaf: the ordered board (its only forum).
     const named = await TestHarnessApi.actAs(creator, () => ForumsApi.resolveBoard(creator, 'rcv'));
-    expect(named.ok && named.board.subject.getPath()).toBe('/world/rcv');
+    expect(named.ok && named.board.subject.getPath()).toBe('/test/rcv');
     expect(named.ok && named.board.organizer).toBe('ordered');
   });
 });
@@ -134,7 +134,7 @@ describe('organizer-scoped vocabulary', () => {
 
   it('an open board refuses a typed edge', async () => {
     const creator = makeActor();
-    const board = await kit.board('/world/gossip');
+    const board = await kit.board('/test/gossip');
     const thread = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'Hi', 'body'));
     await expect(
       TestHarnessApi.actAs(creator, () => creator.attachClaim(thread, 'supports', 'nope')),
@@ -213,7 +213,7 @@ describe('the mature → vote seam', () => {
     const creator = makeActor();
     const holder = makeActor();
     const { board } = await makeArgumentBoard(creator);
-    kit.hold('/world/rcv', holder);
+    kit.hold('/test/rcv', holder);
     await expect(TestHarnessApi.actAs(creator, () => creator.matureArgument(board))).rejects.toMatchObject({
       reason: 'subject-no-pen',
     });

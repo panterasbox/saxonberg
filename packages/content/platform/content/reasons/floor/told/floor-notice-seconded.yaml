@@ -1,0 +1,6 @@
+# To a bill's author: it was seconded (G12) (§ The words).
+facts:
+  n: number
+  name: text
+says: "Your bill {{ n }} was seconded by {{ name }}."
+topic: system

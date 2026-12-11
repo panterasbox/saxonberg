@@ -1,0 +1,22 @@
+/**
+ * BillSignController — `bill sign <n>` — the Prime Minister signs a bill awaiting them, within the window: it is enacted.
+ *
+ * Input and output only (P5): one `FloorApi` call, its answer worded by
+ * its row either way. Who may, and what happens, are the legislature's.
+ */
+
+import type { CommandContext, CommandModel } from '../../../../../api/command';
+import { FloorApi } from '../../../../../api/floor';
+import { CommandController } from '../../../../../lib/command/CommandController';
+
+interface Model extends CommandModel {
+  which?: string;
+}
+
+export default class BillSignController extends CommandController<Model> {
+  async execute(model: Model, context: CommandContext): Promise<void> {
+    const answer = await FloorApi.sign(model.which ?? '');
+    if (!answer.ok) return this.refuse(context, answer);
+    return this.sayRows(context, [answer]);
+  }
+}

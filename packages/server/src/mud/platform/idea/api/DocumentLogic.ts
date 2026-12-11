@@ -53,6 +53,9 @@ const CALENDAR_DOCUMENT_KIND = "calendar";
 const DocumentApiCallers = SecurityPolicies.FromModule("/api/document#DocumentApi",
 );
 
+/** The kind `enactLaw` reads its text from (floor S2). */
+const BILL_KIND = 'bill';
+
 /** The kind `saveSubjectFor` writes (floor S14). */
 const SUBJECT_KIND = 'subject';
 
@@ -417,8 +420,12 @@ async function vetDeclarationDelete(path: string): Promise<void> {
   }
 }
 
-/** Who writes: the plain save, or one of the filing transports. */
-type WriteBy = 'save' | FilingTransport;
+/**
+ * Who writes: the plain save, one of the filing transports, or the
+ * legislature's enactment (floor S12) — which writes a plain-saved kind
+ * (a law) with no titleholder acting.
+ */
+type WriteBy = 'save' | 'enactment' | FilingTransport;
 
 /**
  * ⭐⭐ **The one write.** Every transport keeps its own authority check and
@@ -444,7 +451,13 @@ async function writeDocument(req: {
   // save refuses (title on the path is not enough to write somebody's herd
   // record); a transport writing a kind it does not file is a defect.
   const filedBy = kind.filedBy();
-  if (req.by === 'save') {
+  if (req.by === 'enactment') {
+    // ⭐ D8: an enactment writes only the kind of the bill's frozen body —
+    // a plain-saved kind; a filed kind is its transport's alone.
+    if (filedBy !== null) {
+      throw new Error(`DocumentApi: an enactment cannot write a ${kind.getName()} (it is filed by ${filedBy})`);
+    }
+  } else if (req.by === 'save') {
     if (filedBy !== null) {
       throw new Refusal('document-filed', { path, kind: kind.getName(), transport: filedBy });
     }
@@ -1170,6 +1183,57 @@ async function saveSubjectForImpl(path: string, data: Record<string, unknown>): 
   });
 }
 
+/**
+ * ⭐ Enact a bill (floor S12, D8): write its enacted version's frozen text to
+ * the bill's target, in force — the next version, its enactment naming the
+ * legislature and the bill. Pinned to a `bill` document on the record whose
+ * last word is `enacted` (its caller, `FloorLogic`, has just filed that); the
+ * target's existing document, if any, must be of `kind`. Returns the target.
+ */
+async function enactLawImpl(billPath: string, kind: string): Promise<string> {
+  const bill = await StoredDocument.findByPath(billPath);
+  if (bill === null || bill.getKind() !== BILL_KIND) {
+    throw new Error(`DocumentApi.enactLaw: ${billPath} is not a bill`);
+  }
+  const record = bill.getData() as {
+    target?: unknown;
+    versions?: Array<{ version: number; body: Record<string, unknown> }>;
+    events?: Array<{ kind: string; version?: number; atS?: number }>;
+  };
+  const enacted = (record.events ?? []).filter((e) => e.kind === 'enacted').at(-1);
+  if (enacted === undefined || typeof enacted.version !== 'number' || typeof enacted.atS !== 'number') {
+    throw new Error(`DocumentApi.enactLaw: bill ${billPath} has not been enacted`);
+  }
+  const body = (record.versions ?? []).find((v) => v.version === enacted.version)?.body;
+  const target = typeof record.target === 'string' ? record.target : '';
+  if (body === undefined || !target.startsWith('/')) {
+    throw new Error(`DocumentApi.enactLaw: bill ${billPath} names no text or no target`);
+  }
+  const existing = await StoredDocument.findByPath(target);
+  if (existing !== null && existing.getKind() !== kind) {
+    throw new Error(`DocumentApi.enactLaw: ${target} holds a ${existing.getKind()}, not a ${kind}`);
+  }
+  const prior = existing !== null ? String(existing.getData().version ?? '') : '';
+  const priorN = /^v(\d+)$/.exec(prior);
+  const version = `v${priorN !== null ? Number(priorN[1]) + 1 : 1}`;
+  const calendar = DefaultCalendar.singleton();
+  const when = calendar.formatDate(Quantity.of(enacted.atS, 's'), '{day} {month} {year}');
+  await writeDocument({
+    kind,
+    path: target,
+    owner: existing?.getOwner() ?? '',
+    data: {
+      ...body,
+      status: 'in-force',
+      version,
+      enactment: { process: 'enacted', body: 'the legislature', when, deliberation: [billPath] },
+    },
+    by: 'enactment',
+    existing,
+  });
+  return target;
+}
+
 async function saveImpl(
   path: string,
   kind: string,
@@ -1636,6 +1700,12 @@ export class DocumentLogic extends ApiLogic {
    * narrowing lives on the **Api static** for `saveRelease`'s reason
    * exactly.
    */
+  /** See {@link DocumentApi.enactLaw}. */
+  @CallSecurity(DocumentApiCallers)
+  public async enactLaw(billPath: string, kind: string): Promise<string> {
+    return enactLawImpl(billPath, kind);
+  }
+
   /** See {@link DocumentApi.saveSubjectFor}. */
   @CallSecurity(DocumentApiCallers)
   public async saveSubjectFor(path: string, data: Record<string, unknown>): Promise<void> {

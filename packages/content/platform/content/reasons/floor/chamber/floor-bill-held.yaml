@@ -1,0 +1,6 @@
+# `bill <n>` — a count its Speaker holds (§ The words).
+facts:
+  house: text
+  reason: text
+says: "  {{ house }}: held by its Speaker — \"{{ reason }}\""
+topic: system

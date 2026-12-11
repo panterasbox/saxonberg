@@ -1,0 +1,6 @@
+# The crawl — a house's Speaker certified its count (§ The words).
+facts:
+  house: text
+  n: number
+says: "The {{ house }} House's Speaker certified its count on bill {{ n }}: carried."
+topic: system

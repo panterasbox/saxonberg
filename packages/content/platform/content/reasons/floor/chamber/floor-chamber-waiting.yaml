@@ -1,0 +1,5 @@
+# `chamber <house>` — the counts waiting certification (the transcript), or none (§ The words).
+facts:
+  items: text?
+says: "  Waiting certification: {% if items %}{{ items }}{% else %}none.{% endif %}"
+topic: system

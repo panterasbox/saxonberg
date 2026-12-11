@@ -23,6 +23,7 @@ import { PressApi } from "../../mud/api/press";
 import { CompactApi } from "../../mud/api/compact";
 import { AppApi } from "../../mud/api/app";
 import { EmploymentApi } from "../../mud/api/employment";
+import { FloorApi } from "../../mud/api/floor";
 import { StuffApi } from "../../mud/api/stuff";
 import { DocumentApi } from "../../mud/api/document";
 import { PlayerApi } from "../../mud/api/player";
@@ -72,6 +73,8 @@ beforeEach(() => {
   vi.spyOn(StreamApi, "comingUp").mockResolvedValue([]);
   vi.spyOn(AppApi, "setting").mockImplementation(((k: string) => settings[k] ?? "") as never);
   vi.spyOn(EmploymentApi, "frontHiring").mockResolvedValue(null);
+  // An empty Capital House (no member holds capital) sends no Fund row.
+  vi.spyOn(FloorApi, "capitalHouseFigures").mockResolvedValue({ total: 0, members: 0 });
   app = express();
   FrontRoutes.setup(app);
 });
@@ -138,6 +141,7 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
       [PressApi, "comingUp"],
       [StreamApi, "comingUp"],
       [EmploymentApi, "frontHiring"],
+      [FloorApi, "capitalHouseFigures"],
     ] as const) {
       vi.spyOn(api[0] as never, api[1] as never).mockRejectedValue(new Error("down") as never);
     }
@@ -153,6 +157,12 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ show: SHOW, events: [EVENT] });
     expect(warn).toHaveBeenCalled();
+  });
+
+  it("⭐ Fund's row (floor G20): the Capital House's total capital and its member count — and nothing else", async () => {
+    vi.spyOn(FloorApi, "capitalHouseFigures").mockResolvedValue({ total: 3000, members: 14 });
+    const body = (await request(app).get("/api/front")).body;
+    expect(body.capitalHouse).toEqual({ capital: 3000, members: 14 });
   });
 
   it("an empty slice is not sent", async () => {

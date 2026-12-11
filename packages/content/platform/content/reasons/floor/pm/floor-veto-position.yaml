@@ -1,0 +1,5 @@
+# `bill veto` by a Prime Minister who ever took a position on the bill, any version (G8; the requirements' transcript).
+facts:
+  n: number
+says: "You took a position on bill {{ n }}, so you cannot veto it."
+topic: shell.error

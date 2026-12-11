@@ -1,0 +1,5 @@
+# `bill <n>` — enacted by silence (§ The words).
+facts:
+  at: text
+says: "  Enacted by silence, {{ at }}."
+topic: system

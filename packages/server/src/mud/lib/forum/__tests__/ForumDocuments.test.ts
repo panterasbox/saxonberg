@@ -55,7 +55,7 @@ afterEach(() => {
 describe('Entry', () => {
   it('a Thread holds a Post reply-tree', async () => {
     const thread = new Entry();
-    thread.subject = '/world/gossip';
+    thread.subject = '/test/gossip';
     thread.parent = null;
     thread.author = 'p1';
     thread.title = 'Best soup?';
@@ -64,17 +64,17 @@ describe('Entry', () => {
     expect(thread.isRoot()).toBe(true);
 
     const post = new Entry();
-    post.subject = '/world/gossip';
+    post.subject = '/test/gossip';
     post.parent = thread._id!;
     post.author = 'p2';
     post.body = 'Tomato, obviously.';
     await post.save();
     expect(post.isRoot()).toBe(false);
 
-    const roots = await Entry.find({ subject: '/world/gossip', organizer: 'open', parent: null });
+    const roots = await Entry.find({ subject: '/test/gossip', organizer: 'open', parent: null });
     expect(roots).toHaveLength(1);
     expect(roots[0]!.getTitle()).toBe('Best soup?');
-    expect(roots[0]!.getSubject()).toBe('/world/gossip');
+    expect(roots[0]!.getSubject()).toBe('/test/gossip');
     expect(roots[0]!.getOrganizer()).toBe('open');
     expect(roots[0]!.getPromotedTo()).toBeNull();
 
@@ -92,7 +92,7 @@ describe('Entry', () => {
 
   it('round-trips a typed argument edge', async () => {
     const claim = new Entry();
-    claim.subject = '/world/rcv';
+    claim.subject = '/test/rcv';
     claim.organizer = 'ordered';
     claim.parent = 'spine-1';
     claim.author = 'p3';
@@ -100,18 +100,18 @@ describe('Entry', () => {
     claim.body = 'Ballots are harder to count.';
     await claim.save();
 
-    const [f] = await Entry.find({ subject: '/world/rcv', organizer: 'ordered' });
+    const [f] = await Entry.find({ subject: '/test/rcv', organizer: 'ordered' });
     expect(f!.getRelation()).toBe('objects-to');
     expect(f!.isRoot()).toBe(false);
   });
 
   it('round-trips a promoted thread\'s child path', async () => {
     const thread = new Entry();
-    thread.subject = '/world/gossip';
+    thread.subject = '/test/gossip';
     thread.title = 'Soup';
-    thread.promotedTo = '/world/gossip/soup';
+    thread.promotedTo = '/test/gossip/soup';
     await thread.save();
-    const [f] = await Entry.find({ subject: '/world/gossip' });
-    expect(f!.getPromotedTo()).toBe('/world/gossip/soup');
+    const [f] = await Entry.find({ subject: '/test/gossip' });
+    expect(f!.getPromotedTo()).toBe('/test/gossip/soup');
   });
 });

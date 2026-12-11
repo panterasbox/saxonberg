@@ -63,7 +63,7 @@ afterEach(() => {
 
 async function freshBoard() {
   const creator = makeActor();
-  const board = await kit.board('/world/gossip');
+  const board = await kit.board('/test/gossip');
   return { creator, board };
 }
 

@@ -3729,6 +3729,14 @@ export interface FrontResponse {
   links?: FrontLinks;
   /** Make's hiring block (hiring D15) — absent when no ad is open. */
   hiring?: FrontHiring;
+  /** Fund's row (floor G20): the Capital House's total capital and its member count — absent when unread. */
+  capitalHouse?: FrontCapitalHouse;
+}
+
+/** The Capital House's figures on the front page (floor G20): its total capital, its member count. */
+export interface FrontCapitalHouse {
+  capital: number;
+  members: number;
 }
 
 /** The running build's identity — null when the deploy did not stamp one. */
@@ -3788,6 +3796,7 @@ export type StreamCrawlSource =
   | "polls"
   | "verdict"
   | "office"
+  | "floor"
   | "door";
 
 export const STREAM_CRAWL_SOURCES: readonly StreamCrawlSource[] = [
@@ -3801,6 +3810,7 @@ export const STREAM_CRAWL_SOURCES: readonly StreamCrawlSource[] = [
   "polls",
   "verdict",
   "office",
+  "floor",
   "door",
 ];
 

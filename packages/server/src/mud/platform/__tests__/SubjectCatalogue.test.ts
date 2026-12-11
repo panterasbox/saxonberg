@@ -71,14 +71,14 @@ describe('SubjectApi.make (D18)', () => {
 
   it('a path where you hold the pen: public outside a home, or private like its branch', async () => {
     const wren = person('wren');
-    kit.hold('/world/guild', wren);
-    expect(await as(wren, () => SubjectApi.make(wren, '/world/guild/hall'))).toMatchObject({
+    kit.hold('/test/guild', wren);
+    expect(await as(wren, () => SubjectApi.make(wren, '/test/guild/hall'))).toMatchObject({
       ok: true,
       reason: 'subject-made-public',
-      path: '/world/guild/hall',
+      path: '/test/guild/hall',
     });
-    kit.makePrivate('/world/guild/back', wren);
-    expect(await as(wren, () => SubjectApi.make(wren, '/world/guild/back/room'))).toMatchObject({
+    kit.makePrivate('/test/guild/back', wren);
+    expect(await as(wren, () => SubjectApi.make(wren, '/test/guild/back/room'))).toMatchObject({
       ok: true,
       reason: 'subject-made-private',
     });
@@ -87,11 +87,11 @@ describe('SubjectApi.make (D18)', () => {
   it('refuses no pen, a subject already there, and a reserved word', async () => {
     const wren = person('wren');
     const ash = person('ash');
-    kit.hold('/world/guild', wren);
-    expect(await as(ash, () => SubjectApi.make(ash, '/world/guild/hall'))).toEqual({
+    kit.hold('/test/guild', wren);
+    expect(await as(ash, () => SubjectApi.make(ash, '/test/guild/hall'))).toEqual({
       ok: false,
       reason: 'subject-no-pen',
-      facts: { path: '/world/guild/hall' },
+      facts: { path: '/test/guild/hall' },
     });
     kit.subject('/home/ash/gossip', []);
     expect(await as(ash, () => SubjectApi.make(ash, 'gossip'))).toEqual({
@@ -120,19 +120,19 @@ describe('SubjectApi.resolve (G3)', () => {
   it('two readable subjects of one word are ambiguous; an unreadable one does not count', async () => {
     const wren = person('wren');
     const ash = person('ash');
-    kit.subject('/world/a/gossip', []);
-    kit.subject('/world/b/gossip', []);
+    kit.subject('/test/a/gossip', []);
+    kit.subject('/test/b/gossip', []);
     kit.subject('/home/ash/gossip', []);
     kit.makePrivate('/home/ash', ash);
     expect(await as(wren, () => SubjectApi.resolve(wren, 'gossip'))).toEqual({
       ok: false,
       reason: 'subject-ambiguous',
-      facts: { word: 'gossip', paths: '/world/a/gossip, /world/b/gossip' },
+      facts: { word: 'gossip', paths: '/test/a/gossip, /test/b/gossip' },
     });
     // ash reads all three.
     const forAsh = await as(ash, () => SubjectApi.resolve(ash, 'gossip'));
     expect(forAsh.ok).toBe(false);
-    expect(!forAsh.ok && forAsh.facts.paths).toBe('/home/ash/gossip, /world/a/gossip, /world/b/gossip');
+    expect(!forAsh.ok && forAsh.facts.paths).toBe('/home/ash/gossip, /test/a/gossip, /test/b/gossip');
   });
 
   it('names nothing it cannot read, by path or by word', async () => {
@@ -159,13 +159,13 @@ describe('the holder’s acts: children and close (D23)', () => {
   it('children: anyone or holder, its holder only, and a word that is neither is refused', async () => {
     const wren = person('wren');
     const ash = person('ash');
-    kit.hold('/world/guild', wren);
-    kit.subject('/world/guild/hall', []);
+    kit.hold('/test/guild', wren);
+    kit.subject('/test/guild/hall', []);
     expect(await as(wren, () => SubjectApi.setChildren(wren, 'hall', 'holder'))).toMatchObject({
       ok: true,
       reason: 'subject-children-holder',
     });
-    expect((await SubjectApi.subjectAt('/world/guild/hall'))?.getChildren()).toBe('holder');
+    expect((await SubjectApi.subjectAt('/test/guild/hall'))?.getChildren()).toBe('holder');
     expect(await as(wren, () => SubjectApi.setChildren(wren, 'hall', 'anyone'))).toMatchObject({
       ok: true,
       reason: 'subject-children-anyone',
@@ -173,7 +173,7 @@ describe('the holder’s acts: children and close (D23)', () => {
     expect(await as(ash, () => SubjectApi.setChildren(ash, 'hall', 'holder'))).toEqual({
       ok: false,
       reason: 'subject-children-not-holder',
-      facts: { path: '/world/guild/hall' },
+      facts: { path: '/test/guild/hall' },
     });
     expect(await as(wren, () => SubjectApi.setChildren(wren, 'hall', 'everyone'))).toEqual({
       ok: false,
@@ -185,25 +185,25 @@ describe('the holder’s acts: children and close (D23)', () => {
   it('close: its holder only, with a pointer named by a word, and only once', async () => {
     const wren = person('wren');
     const ash = person('ash');
-    kit.hold('/world/guild', wren);
-    kit.subject('/world/guild/hall', ['open-chat']);
-    kit.subject('/world/guild/annex', []);
+    kit.hold('/test/guild', wren);
+    kit.subject('/test/guild/hall', ['open-chat']);
+    kit.subject('/test/guild/annex', []);
     expect(await as(ash, () => SubjectApi.close(ash, 'hall', null))).toEqual({
       ok: false,
       reason: 'subject-close-not-holder',
-      facts: { path: '/world/guild/hall' },
+      facts: { path: '/test/guild/hall' },
     });
     expect(await as(wren, () => SubjectApi.close(wren, 'hall', 'annex'))).toEqual({
       ok: true,
       reason: 'subject-closed-to',
-      facts: { path: '/world/guild/hall', pointer: '/world/guild/annex' },
-      path: '/world/guild/hall',
+      facts: { path: '/test/guild/hall', pointer: '/test/guild/annex' },
+      path: '/test/guild/hall',
     });
-    expect((await SubjectApi.subjectAt('/world/guild/hall'))?.continuesAt()).toBe('/world/guild/annex');
+    expect((await SubjectApi.subjectAt('/test/guild/hall'))?.continuesAt()).toBe('/test/guild/annex');
     expect(await as(wren, () => SubjectApi.close(wren, 'hall', null))).toEqual({
       ok: false,
       reason: 'subject-already-closed',
-      facts: { path: '/world/guild/hall' },
+      facts: { path: '/test/guild/hall' },
     });
     expect(await as(wren, () => SubjectApi.close(wren, 'annex', null))).toMatchObject({
       ok: true,
@@ -223,7 +223,7 @@ describe('SubjectCatalogue subscriptions (keyed by path)', () => {
   it('follow toggles, mute silences one surface without un-following', async () => {
     const cat = kit.catalogue;
     const av = person('p2');
-    const path = '/world/gossip';
+    const path = '/test/gossip';
 
     // Default: followed, nothing muted.
     expect(cat.getSubscription(av, path)).toEqual({ followed: true, mutedSurfaces: [] });

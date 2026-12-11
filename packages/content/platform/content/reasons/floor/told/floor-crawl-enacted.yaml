@@ -1,0 +1,6 @@
+# The crawl — a bill enacted: signed, by silence, or by override (§ The words).
+facts:
+  n: number
+  how: text
+says: "Bill {{ n }} is law — {% if how == 'signed' %}signed by the Prime Minister{% elsif how == 'silence' %}enacted by silence{% else %}the houses overrode the veto{% endif %}."
+topic: system

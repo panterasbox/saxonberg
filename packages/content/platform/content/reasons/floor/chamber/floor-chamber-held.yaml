@@ -1,0 +1,7 @@
+# `chamber <house>` — a count its Speaker holds (§ The words).
+facts:
+  n: number
+  reason: text
+  since: text
+says: "  Held: bill {{ n }} — \"{{ reason }}\" (since {{ since }})"
+topic: system

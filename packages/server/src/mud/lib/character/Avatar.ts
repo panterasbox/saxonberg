@@ -35,6 +35,7 @@ import { MessageApi } from "../../api/message";
 import { ModerationApi } from "../../api/moderation";
 import { EmploymentApi } from "../../api/employment";
 import { CourtApi } from "../../api/court";
+import { FloorApi } from '../../api/floor';
 import { MagicApi } from "../../api/magic";
 import { Mml } from "../../api/mml";
 import { WorldClockApi } from "../../api/worldclock";
@@ -1209,6 +1210,19 @@ export default abstract class Avatar extends AvatarBase {
       return [];
     });
     for (const notice of court) {
+      MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
+    }
+    // ⭐ A bill author's notices (floor D33, G12), the court's told-once
+    // shape: seconded, carried, law, vetoed or lapsed while they were away.
+    const identity = this.getIdentityPath();
+    const floor =
+      this.isGuest || identity === null
+        ? []
+        : await FloorApi.owedNotices(identity).catch((err: unknown) => {
+            console.warn(`Avatar.enter: could not read the floor's notices for ${identity}`, err);
+            return [];
+          });
+    for (const notice of floor) {
       MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
     }
     // Whatever waited while you were gone (aether-devices D8).

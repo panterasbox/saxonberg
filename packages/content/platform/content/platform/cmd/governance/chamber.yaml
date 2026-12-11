@@ -1,0 +1,70 @@
+verbs: [chamber]
+category: governance
+# ⭐ The legislature's three houses (the floor build). Bare `chamber` is the
+# three houses, `chamber <house>` one in full (the fallthrough's `house`);
+# the Speaker's acts are `chamber <subcommand>`. Innate to every citizen
+# (`CitizenMixin`); whether an act is allowed is the seat's answer in the
+# model, worded by its row — with a seat vacant nobody certifies early or
+# holds, and counts certify themselves.
+controller: /platform/idea/cmd/governance/chamber/ChamberListController
+fallthrough: true
+description: "The legislature's three houses: their Speakers, rolls, quorums, and the counts waiting certification"
+help: |
+  The Compact's legislature has three houses — the Capital House, the
+  Labor House and the Consumer House — and every member sits in all
+  three. A house's count on a bill that carries certifies itself at the
+  end of its window, if it still carries then — unless the house's
+  Speaker certifies it earlier, or holds it.
+
+  `chamber` — the three houses: Speaker, members, quorum, the counts
+  waiting certification.
+
+  `chamber <house>` — one house: its roll, quorum, Speaker, its room, its
+  counts waiting and any held counts.
+
+  `chamber certify <n>` — the house's Speaker certifies the house's count
+  now, ahead of the window.
+
+  `chamber hold <n> "<reason>"` · `chamber release <n>` — the house's
+  Speaker holds the count from certifying itself, with a public reason;
+  releases it.
+examples:
+  - cmd: chamber
+    note: The three houses
+  - cmd: chamber capital
+    note: The Capital House in full
+args:
+  - name: house
+    type: string
+    required: false
+subcommands:
+  certify:
+    controller: /platform/idea/cmd/governance/chamber/ChamberCertifyController
+    description: "The house's Speaker certifies its count on a bill now, ahead of the window"
+    args:
+      - name: which
+        type: string
+        required: true
+  hold:
+    controller: /platform/idea/cmd/governance/chamber/ChamberHoldController
+    description: "The house's Speaker holds its count on a bill from certifying itself, with a public reason"
+    examples:
+      - cmd: chamber hold 12 "the count missed a recusal"
+        note: Hold the house's count on bill 12
+    args:
+      - name: which
+        type: string
+        required: true
+      # Not required by the parser: a hold with no reason is the
+      # legislature's refusal, worded by its row ("A hold needs a reason.").
+      - name: reason
+        type: string
+        greedy: true
+        required: false
+  release:
+    controller: /platform/idea/cmd/governance/chamber/ChamberReleaseController
+    description: "The house's Speaker releases a held count"
+    args:
+      - name: which
+        type: string
+        required: true

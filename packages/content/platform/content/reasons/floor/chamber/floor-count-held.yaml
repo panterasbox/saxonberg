@@ -1,0 +1,7 @@
+# `chamber hold` — the reply (§ The words).
+facts:
+  house: text
+  n: number
+  reason: text
+says: "You hold the {{ house }} House's count on bill {{ n }}: \"{{ reason }}\". It will not certify until you release it."
+topic: system

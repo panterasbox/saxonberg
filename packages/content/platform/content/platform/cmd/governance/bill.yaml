@@ -5,11 +5,10 @@ category: governance
 # (the fallthrough's `which`), and every act is `bill <subcommand>`. Innate
 # to every citizen (`CitizenMixin`); whether an act is allowed is the
 # law's answer in the model — membership, authorship, the seat — worded by
-# its row. ⚠ `bill sign` / `bill veto` (the Prime Minister's) land with the
-# houses' certification (W5).
+# its row.
 controller: /platform/idea/cmd/governance/bill/BillListController
 fallthrough: true
-description: "The legislature's bills: the docket, one bill, a draft, filing, a second, your position, an amendment"
+description: "The legislature's bills: the docket, one bill, a draft, filing, a second, your position, an amendment, the Prime Minister's signature or veto"
 help: |
   Bills are how the Compact's law changes. Every member sits in all three
   houses — the Capital House, the Labor House and the Consumer House — and
@@ -40,6 +39,11 @@ help: |
   `bill amend <n>` — a new draft from a bill on the floor; filed, it
   stands beside the bill as its next version, and needs its own second.
   Positions do not carry from one version to the next.
+
+  `bill sign <n>` · `bill veto <n> "<reason>"` — the Prime Minister, within
+  the window once two houses have certified a bill; silence enacts. A
+  vetoed bill stays on the floor, and all three houses can override. The
+  Prime Minister cannot veto a bill they took a position on.
 examples:
   - cmd: bill
     note: The docket
@@ -113,3 +117,26 @@ subcommands:
       - name: which
         type: string
         required: true
+  sign:
+    controller: /platform/idea/cmd/governance/bill/BillSignController
+    description: "The Prime Minister signs a bill awaiting them, within the window; it is enacted"
+    args:
+      - name: which
+        type: string
+        required: true
+  veto:
+    controller: /platform/idea/cmd/governance/bill/BillVetoController
+    description: "The Prime Minister vetoes a bill awaiting them, with a reason; it stays on the floor"
+    examples:
+      - cmd: bill veto 12 "not yet"
+        note: Veto bill 12, with your reason on the record
+    args:
+      - name: which
+        type: string
+        required: true
+      # Not required by the parser: a veto with no reason is the
+      # legislature's refusal, worded by its row ("A veto needs a reason.").
+      - name: reason
+        type: string
+        greedy: true
+        required: false

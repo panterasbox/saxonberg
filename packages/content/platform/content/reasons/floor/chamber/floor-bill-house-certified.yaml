@@ -1,0 +1,7 @@
+# `bill <n>` — a house certified, by itself or by its Speaker (§ The words).
+facts:
+  house: text
+  at: text
+  speaker: number?
+says: "  {{ house }} House: carried — certified{% if speaker %} by its Speaker,{% endif %} {{ at }}"
+topic: system

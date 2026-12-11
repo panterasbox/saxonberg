@@ -59,10 +59,10 @@ describe('Subject — a place to talk, kept at a path', () => {
     expect(s.isClosed()).toBe(false);
     expect(s.continuesAt()).toBeNull();
     expect(s.isWipedWithAccounts()).toBe(false);
-    const kept = parse({ title: 't', surfaces: {}, children: 'holder', closed: { continuesAt: '/world/x' }, wipedWithAccounts: true });
+    const kept = parse({ title: 't', surfaces: {}, children: 'holder', closed: { continuesAt: '/test/x' }, wipedWithAccounts: true });
     expect(kept.getChildren()).toBe('holder');
     expect(kept.isClosed()).toBe(true);
-    expect(kept.continuesAt()).toBe('/world/x');
+    expect(kept.continuesAt()).toBe('/test/x');
     expect(kept.isWipedWithAccounts()).toBe(true);
   });
 
@@ -73,10 +73,10 @@ describe('Subject — a place to talk, kept at a path', () => {
     expect(lit.permitsAnonymity()).toBe(false);
     // Lighting it again keeps its settings.
     expect(lit.withSurface('open-chat').permitsAnonymity()).toBe(false);
-    const changed = lit.withChildren('holder').withClosed('/world/next');
+    const changed = lit.withChildren('holder').withClosed('/test/next');
     const back = parse(changed.toData(), changed.getPath());
     expect(back.getChildren()).toBe('holder');
-    expect(back.continuesAt()).toBe('/world/next');
+    expect(back.continuesAt()).toBe('/test/next');
     expect(back.getSurfaces()).toEqual(['open-chat']);
     expect(back.withChildren('anyone').toData().children).toBeUndefined();
     expect(s.withClosed(null).toData().closed).toEqual({});

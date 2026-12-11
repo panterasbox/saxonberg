@@ -1,0 +1,5 @@
+# `bill <n>` — a passed bill's window with the Prime Minister (§ The words).
+facts:
+  until: text
+says: "  The Prime Minister: until {{ until }}; silence enacts."
+topic: system

@@ -839,6 +839,13 @@ export class StreamLogic extends ApiLogic {
     }
   }
 
+  /** See {@link StreamApi.offerRealmLine} — every on-air host's crawl, as the caller worded it (floor D26). */
+  @CallSecurity(StreamApiCallers)
+  public offerRealmLine(line: { key: string; source: 'floor'; text: string }): void {
+    const now = Date.now();
+    for (const host of onAirHosts()) host.offerCrawlLine({ key: line.key, source: line.source, text: line.text }, now);
+  }
+
   /** @hook A hot reload destructs the singleton: its listeners go with it. */
   public override onDestruct(): void {
     for (const sub of [this.chatSub, this.reactionSub, this.verdictSub, this.officeSub]) sub?.unsubscribe();

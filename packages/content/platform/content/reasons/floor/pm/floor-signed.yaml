@@ -1,0 +1,5 @@
+# `bill sign` — the reply (§ The words).
+facts:
+  n: number
+says: "You sign bill {{ n }}. It is enacted."
+topic: system

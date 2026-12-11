@@ -12,9 +12,26 @@
 import type { CommandContext, CommandModel } from '../../../../../api/command';
 import { CommandApi } from '../../../../../api/command';
 import { Mml } from '../../../../../api/mml';
-import { FloorApi, type BillView, type FloorDocket, type HouseFigures } from '../../../../../api/floor';
+import {
+  FloorApi,
+  type BillView,
+  type FloorDocket,
+  type HouseFigures,
+  type PrimeMinisterView,
+  type RecentBill,
+} from '../../../../../api/floor';
 import { Refusal } from '../../../../../lib/errors';
 import { CommandController, type ReasonLine } from '../../../../../lib/command/CommandController';
+
+/** The row each way of leaving the floor lately is worded by. */
+const RECENT_ROWS: Record<RecentBill['how'], string> = {
+  'lapsed-unseconded': 'floor-docket-lapsed-unseconded',
+  'lapsed-floor': 'floor-docket-lapsed-floor',
+  signed: 'floor-docket-signed',
+  'enacted-by-silence': 'floor-docket-enacted-by-silence',
+  vetoed: 'floor-docket-vetoed',
+  overridden: 'floor-docket-overridden',
+};
 
 interface BillListModel extends CommandModel {
   which?: string;
@@ -59,11 +76,26 @@ export default class BillListController extends CommandController<BillListModel>
         );
         lines.push({ reason: 'floor-docket-quorumless', facts: { houses: this.joined(parts, ' · ') } });
       }
+      // A count its Speaker holds, with the public reason.
+      for (const h of houses) {
+        if (h.certification.kind === 'held') {
+          lines.push({ reason: 'floor-docket-held', facts: { house: h.house, reason: h.certification.reason } });
+        }
+      }
     }
     lines.push({ reason: 'floor-docket-awaiting-head', facts: { count: docket.awaiting.length } });
+    for (const b of docket.awaiting) {
+      lines.push({ reason: 'floor-docket-awaiting', facts: { n: b.n, title: b.title, until: b.pmUntil ?? '' } });
+    }
     if (docket.recently.length > 0) {
       const parts = await Promise.all(
-        docket.recently.map((r) => this.part('floor-docket-lapsed-unseconded', { n: r.n, days: r.days })),
+        docket.recently.map((r) =>
+          this.part(RECENT_ROWS[r.how], {
+            n: r.n,
+            ...(r.days !== undefined ? { days: r.days } : {}),
+            ...(r.reason !== undefined ? { reason: r.reason } : {}),
+          }),
+        ),
       );
       lines.push({ reason: 'floor-docket-recently', facts: { items: this.joined(parts, ' ') } });
     }
@@ -97,13 +129,14 @@ export default class BillListController extends CommandController<BillListModel>
       }
     }
     if (bill.houses !== null) {
-      for (const h of bill.houses.filter((x) => x.quorumMet)) lines.push(this.houseLine(h));
-      const short = bill.houses.filter((x) => !x.quorumMet);
+      for (const h of bill.houses.filter((x) => x.quorumMet || x.certification.kind !== 'counting')) lines.push(this.houseLine(h));
+      const short = bill.houses.filter((x) => !x.quorumMet && x.certification.kind === 'counting');
       if (short.length > 0) {
         const parts = await Promise.all(short.map((h) => this.part('floor-bill-no-quorum', { house: h.house })));
         lines.push({ reason: 'floor-bill-quorumless', facts: { houses: this.joined(parts, ' · ') } });
       }
     }
+    if (bill.pm !== null) lines.push(this.primeMinisterLine(bill.pm));
     for (const [side, positions] of [['support', bill.supporting], ['oppose', bill.opposing]] as const) {
       if (positions.length === 0) continue;
       const names = await Promise.all(
@@ -124,6 +157,12 @@ export default class BillListController extends CommandController<BillListModel>
   }
 
   private houseLine(h: HouseFigures): ReasonLine {
+    const c = h.certification;
+    if (c.kind === 'waiting') return { reason: 'floor-bill-house-waiting', facts: { house: h.house, at: c.deadline } };
+    if (c.kind === 'certified') {
+      return { reason: 'floor-bill-house-certified', facts: { house: h.house, at: c.at, ...(c.bySpeaker ? { speaker: 1 } : {}) } };
+    }
+    if (c.kind === 'held') return { reason: 'floor-bill-held', facts: { house: h.house, reason: c.reason } };
     return {
       reason: 'floor-bill-house',
       facts: {
@@ -136,6 +175,20 @@ export default class BillListController extends CommandController<BillListModel>
         carried: h.carries ? 1 : 0,
       },
     };
+  }
+
+  /** The Prime Minister's line: the window open, or what they did — or silence. */
+  private primeMinisterLine(pm: PrimeMinisterView): ReasonLine {
+    switch (pm.kind) {
+      case 'window':
+        return { reason: 'floor-bill-pm-window', facts: { until: pm.until } };
+      case 'signed':
+        return { reason: 'floor-bill-pm-signed', facts: { at: pm.at } };
+      case 'vetoed':
+        return { reason: 'floor-bill-pm-vetoed', facts: { at: pm.at, reason: pm.reason } };
+      case 'silence':
+        return { reason: 'floor-bill-pm-silence', facts: { at: pm.at } };
+    }
   }
 
   /** One part of a joined line, worded by its row. */

@@ -174,6 +174,21 @@ export const AppSettingKeys = {
    * GAME seconds (14 days; floor D12 — the game clock, never the wall).
    */
   legislatureSecondLapseSeconds: "legislature.secondLapseSeconds",
+  /**
+   * A bill on the floor that has not passed lapses this many GAME seconds
+   * after it first went on the floor (60 days).
+   */
+  legislatureFloorLapseSeconds: "legislature.floorLapseSeconds",
+  /** The Prime Minister's window on a passed bill, in GAME seconds (7 days); silence enacts at its end. */
+  legislatureVetoWindowSeconds: "legislature.vetoWindowSeconds",
+  /**
+   * A house's count that crosses certifies itself this many GAME seconds
+   * later (3 days) if it still carries then, unless its Speaker certified
+   * it earlier or holds it.
+   */
+  legislatureCertifyWindowSeconds: "legislature.certifyWindowSeconds",
+  /** A Speaker election's vote is open this many GAME seconds from nominations closing (7 days). */
+  legislatureSpeakerVoteSeconds: "legislature.speakerVoteSeconds",
 
   /**
    * Traits — the disposition estimator dials (the personality layer). The
@@ -2994,6 +3009,10 @@ export const AppSettingTiers: Readonly<
   legislatureCarryShare: "B",
   legislatureQuorumShare: "B",
   legislatureSecondLapseSeconds: "B",
+  legislatureFloorLapseSeconds: "B",
+  legislatureVetoWindowSeconds: "B",
+  legislatureCertifyWindowSeconds: "B",
+  legislatureSpeakerVoteSeconds: "B",
   traitsDecayHalfLifeDays: "B",
   traitsDefinedThreshold: "B",
   traitsEntrenchedThreshold: "B",

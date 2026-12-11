@@ -76,7 +76,7 @@ describe('the board gates are the forum logic\'s (D9)', () => {
 
   it("a public subject's board admits anyone", async () => {
     const poster = makeActor();
-    const board = await kit.board('/world/gossip');
+    const board = await kit.board('/test/gossip');
     expect(await refusal(TestHarnessApi.actAs(poster, () => poster.postThread(board, 'T', 'body')))).toBe('admitted');
   });
 
@@ -94,14 +94,14 @@ describe('the board gates are the forum logic\'s (D9)', () => {
 
   it('a closed subject takes no post, and says where it continues', async () => {
     const poster = makeActor();
-    const board = await kit.board('/world/gossip');
+    const board = await kit.board('/test/gossip');
     const thread = await TestHarnessApi.actAs(poster, () => poster.postThread(board, 'T', 'body'));
-    kit.subject('/world/gossip', ['open-forum'], { closed: { continuesAt: '/world/chatter' } });
-    const closed = await kit.board('/world/gossip');
+    kit.subject('/test/gossip', ['open-forum'], { closed: { continuesAt: '/test/chatter' } });
+    const closed = await kit.board('/test/gossip');
     const err = await TestHarnessApi.actAs(poster, () => poster.postThread(closed, 'T2', 'body')).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(Refusal);
     expect((err as Refusal).reason).toBe('subject-is-closed');
-    expect((err as Refusal).facts).toEqual({ path: '/world/gossip', pointer: '/world/chatter' });
+    expect((err as Refusal).facts).toEqual({ path: '/test/gossip', pointer: '/test/chatter' });
     expect(await refusal(TestHarnessApi.actAs(poster, () => poster.replyToEntry(thread, 'late')))).toBe('subject-is-closed');
   });
 

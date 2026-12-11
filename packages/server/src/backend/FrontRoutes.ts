@@ -3,7 +3,7 @@
  * front-page-sources D28–D30).
  *
  *   GET /api/front[?watch=<program>&carrier=<twitch|youtube|kick>]   (⭐ ANONYMOUS)
- *     → { masthead?, show?, events?, links?, hiring? }   (FrontResponse)
+ *     → { masthead?, show?, events?, links?, hiring?, capitalHouse? }   (FrontResponse)
  *
  * ⭐ **Anonymous by construction, as the press room is** (`PressRoutes`): it
  * reads no session, sets no cookie, and touches neither `req.user` nor any
@@ -54,6 +54,7 @@ import { StreamApi } from "../mud/api/stream";
 import { PressApi } from "../mud/api/press";
 import { CompactApi } from "../mud/api/compact";
 import { EmploymentApi } from "../mud/api/employment";
+import { FloorApi } from "../mud/api/floor";
 import { AppApi } from "../mud/api/app";
 import { AppSettingKeys } from "../mud/lib/config/AppSettings";
 import { PROGRAM_NAME_RE } from "../mud/lib/livestream/Program";
@@ -94,6 +95,7 @@ interface MemoSlices {
   showEvents: FrontEvent[];
   links: FrontLinks;
   hiring: FrontHiring | null;
+  capitalHouse: { total: number; members: number };
 }
 
 /** Emit a uniform error body (the PressRoutes precedent). */
@@ -158,7 +160,7 @@ export class FrontRoutes {
     opts: { nowMs: number; memo: boolean },
   ): Promise<FrontResponse> {
     const { nowMs, memo } = opts;
-    const [masthead, show, events, showEvents, links, hiring] = await Promise.all([
+    const [masthead, show, events, showEvents, links, hiring, capitalHouse] = await Promise.all([
       FrontRoutes.memoSlice("masthead", memo, () => CompactApi.publicFaceOfOffice(MASTHEAD_OFFICE)),
       FrontRoutes.slice("show", () => StreamApi.frontListing(query.watch, query.carrier, nowMs)),
       // ⭐ W8 C5 — *Coming up* is two calendars' reads, each absent alone:
@@ -168,6 +170,8 @@ export class FrontRoutes {
       FrontRoutes.memoSlice("links", memo, async () => FrontRoutes.readLinks()),
       // ⭐ Make's hiring block (hiring D15): counts and authored words.
       FrontRoutes.memoSlice("hiring", memo, () => EmploymentApi.frontHiring()),
+      // ⭐ Fund's row (floor G20, D34): the Capital House's total and its members.
+      FrontRoutes.memoSlice("capitalHouse", memo, () => FloorApi.capitalHouseFigures()),
     ]);
     const body: FrontResponse = {};
     if (masthead) body.masthead = FrontRoutes.faceRow(masthead);
@@ -178,6 +182,10 @@ export class FrontRoutes {
     if (hiring) {
       const row = FrontRoutes.hiringRow(hiring);
       if (row.guilds.length > 0 || row.also.length > 0) body.hiring = row;
+    }
+    // An empty house — no member holds capital — is an empty slice: not sent.
+    if (capitalHouse && capitalHouse.members > 0) {
+      body.capitalHouse = { capital: capitalHouse.total, members: capitalHouse.members };
     }
     return body;
   }

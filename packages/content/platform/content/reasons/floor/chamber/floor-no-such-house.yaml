@@ -1,0 +1,5 @@
+# `chamber <house>` naming no house (§ The words).
+facts:
+  word: text
+says: "There is no {{ word }} house. The houses are capital, labor and consumer."
+topic: shell.error

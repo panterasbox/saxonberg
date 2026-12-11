@@ -26,6 +26,12 @@ import { fileURLToPath } from 'url';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import { Mixins } from '../lib/mixin';
+import { MixinApi } from './mixin';
+import type { Mml } from './mml';
+import type { Stuff } from '../lib/stuff/Stuff';
 import type { Refusal } from '../lib/errors';
 import type { DocumentDiffLine } from '../lib/document/Edition';
 import { FloorLogic } from '../platform/idea/api/FloorLogic';
@@ -55,6 +61,44 @@ export interface HouseFigures {
   needed: number;
   quorumMet: boolean;
   carries: boolean;
+  /** Where its certification stands for the version on the floor. */
+  certification: HouseCertificationView;
+}
+
+/**
+ * A house's certification of the version on the floor, in the floor's date
+ * words: still counting · carried and waiting (when it crossed, when it
+ * certifies itself) · held by its Speaker · certified.
+ */
+export type HouseCertificationView =
+  | { kind: 'counting' }
+  | { kind: 'waiting'; crossed: string; deadline: string }
+  | { kind: 'held'; reason: string; since: string }
+  | { kind: 'certified'; at: string; bySpeaker: boolean };
+
+/** The Prime Minister's part in a passed bill: the window open, or what they did — or silence. */
+export type PrimeMinisterView =
+  | { kind: 'window'; until: string }
+  | { kind: 'signed'; at: string }
+  | { kind: 'vetoed'; at: string; reason: string }
+  | { kind: 'silence'; at: string };
+
+/** One house as `chamber` shows it. */
+export interface ChamberView {
+  house: HouseWord;
+  /** Its Speaker by name (and since when, where the record says), or null while the seat is vacant. */
+  speaker: { name: string; since: string | null } | null;
+  /** How many members carry weight in it — its roll. */
+  members: number;
+  /** The weight a quorum needs, and the house's whole weight, whole. */
+  quorum: number;
+  total: number;
+  /** Its room, where one is kept, and whether everyone reads it. */
+  room: { path: string; readers: 'public' | 'private' } | null;
+  /** The counts carried and waiting certification: when each crossed, and when it certifies itself. */
+  waiting: Array<{ n: number; carried: string; deadline: string }>;
+  /** The counts its Speaker holds, with the public reason. */
+  held: Array<{ n: number; reason: string; since: string }>;
 }
 
 /** One bill as the docket lists it. */
@@ -69,14 +113,18 @@ export interface DocketBill {
   seconder: string | null;
   /** Each house's count, on the floor; null while it seeks a second. */
   houses: HouseFigures[] | null;
+  /** For a bill awaiting the Prime Minister: until when, in the floor's date words. */
+  pmUntil: string | null;
 }
 
-/** A bill that left the floor lately, and how. */
+/** A bill that left the floor lately (or was vetoed), and how. */
 export interface RecentBill {
   n: number;
-  how: 'lapsed-unseconded';
-  /** For a lapse without a second: the days a bill waits for one. */
-  days: number;
+  how: 'lapsed-unseconded' | 'lapsed-floor' | 'signed' | 'enacted-by-silence' | 'vetoed' | 'overridden';
+  /** For a lapse: the days it had (to find a second, or on the floor). */
+  days?: number;
+  /** For a veto: the Prime Minister's reason. */
+  reason?: string;
 }
 
 /** The docket (`bill`): the four lists. */
@@ -116,11 +164,24 @@ export interface BillView {
   diff: DocumentDiffLine[];
   /** Each house's count, on the floor; null while it seeks a second. */
   houses: HouseFigures[] | null;
+  /** The Prime Minister's part, once the bill has passed; null before. */
+  pm: PrimeMinisterView | null;
   supporting: BillPosition[];
   opposing: BillPosition[];
   /** The leaf its discussion is named by (`forum bill-12`). */
   discussion: string;
 }
+
+/**
+ * ⭐ The told-once read (D33, the court's shape): a body asks for ITSELF —
+ * its own identity path — at `Avatar.enter`.
+ */
+const FromTheOwedThemselves = SecurityPolicies.FromMixin(Mixins.Citizen, {
+  where: (caller, _target, _method, args) => {
+    const body = caller as Stuff;
+    return MixinApi.isCitizen(body) && body.getIdentityPath() === args[0];
+  },
+});
 
 const LOGIC_PATH = '/platform/idea/api/floor';
 const LOGIC_CLASS_FILE = fileURLToPath(new URL('../platform/idea/api/FloorLogic', import.meta.url));
@@ -182,6 +243,60 @@ export class FloorApi {
   /** A new draft from a bill on the floor, to be filed beside it as its next version (G9). */
   public static amend(which: string): Promise<FloorAnswer> {
     return logic().amend(which);
+  }
+
+  /** The Prime Minister signs a bill awaiting them, within the window: it is enacted. */
+  public static sign(which: string): Promise<FloorAnswer> {
+    return logic().sign(which);
+  }
+
+  /**
+   * The Prime Minister vetoes a bill awaiting them, within the window, with
+   * a reason: it stays on the floor, and all three houses can override.
+   * Refused for a bill they ever took a position on, on any version (G8).
+   */
+  public static veto(which: string, reason: string): Promise<FloorAnswer> {
+    return logic().veto(which, reason);
+  }
+
+  /** The three houses: Speaker, members, quorum, the counts waiting certification. Public. */
+  public static chambers(): Promise<ChamberView[]> {
+    return logic().chambers();
+  }
+
+  /** One house by its word — its roll, quorum, Speaker, room, its counts waiting and held. Public. */
+  public static chamber(house: string): Promise<ChamberView | Refusal> {
+    return logic().chamber(house);
+  }
+
+  /** The house's Speaker certifies its count on a bill now, ahead of the window, while it carries. */
+  public static certify(which: string): Promise<FloorAnswer> {
+    return logic().certify(which);
+  }
+
+  /** The house's Speaker holds its count on a bill from certifying itself, with a public reason. */
+  public static holdCount(which: string, reason: string): Promise<FloorAnswer> {
+    return logic().holdCount(which, reason);
+  }
+
+  /** The house's Speaker releases a held count; past its window, it is decided at once. */
+  public static releaseCount(which: string): Promise<FloorAnswer> {
+    return logic().releaseCount(which);
+  }
+
+  /**
+   * ⭐ The notices owed to a bill's author (G12, D33) — seconded, carried,
+   * law, vetoed, lapsed — each told once: those not told when they happened,
+   * read at the author's next entry. Reading marks them told.
+   */
+  @CallSecurity(FromTheOwedThemselves)
+  public static owedNotices(identityPath: string): Promise<Mml[]> {
+    return logic().owedNotices(identityPath);
+  }
+
+  /** The Capital House's total capital and member count — the front page's Fund row (G20). Public. */
+  public static capitalHouseFigures(): Promise<{ total: number; members: number }> {
+    return logic().capitalHouseFigures();
   }
 }
 

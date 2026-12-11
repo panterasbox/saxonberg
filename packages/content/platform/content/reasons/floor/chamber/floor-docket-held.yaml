@@ -1,0 +1,6 @@
+# `bill` — a count its Speaker holds, under its bill on the floor (§ The words).
+facts:
+  house: text
+  reason: text
+says: "      {{ house }}: held by its Speaker — \"{{ reason }}\""
+topic: system

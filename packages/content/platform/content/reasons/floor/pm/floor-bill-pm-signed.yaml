@@ -1,0 +1,5 @@
+# `bill <n>` — signed (§ The words).
+facts:
+  at: text
+says: "  Signed by the Prime Minister, {{ at }}."
+topic: system

@@ -1,0 +1,7 @@
+# `chamber <house>` — one count waiting: when it carried, when it certifies itself (the requirements' transcript).
+facts:
+  n: number
+  carried: text
+  deadline: text
+says: "bill {{ n }} (carried at {{ carried }}, deadline {{ deadline }})"
+topic: system

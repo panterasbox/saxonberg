@@ -13,3 +13,17 @@ settings:
   # A filed bill with no second lapses after 14 days of game time.
   - key: legislature.secondLapseSeconds
     value: "1209600"
+  # A bill on the floor that has not passed lapses 60 days after it first
+  # went on the floor.
+  - key: legislature.floorLapseSeconds
+    value: "5184000"
+  # The Prime Minister's window on a passed bill: 7 days; silence enacts.
+  - key: legislature.vetoWindowSeconds
+    value: "604800"
+  # A house's count certifies itself 3 days after it crosses, if it still
+  # carries then, unless its Speaker certified it earlier or holds it.
+  - key: legislature.certifyWindowSeconds
+    value: "259200"
+  # A Speaker election's vote is open 7 days from nominations closing.
+  - key: legislature.speakerVoteSeconds
+    value: "604800"

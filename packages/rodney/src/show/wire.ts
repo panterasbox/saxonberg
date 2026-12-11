@@ -153,6 +153,7 @@ export type StreamCrawlSource =
   | 'polls'
   | 'verdict'
   | 'office'
+  | 'floor'
   | 'door';
 
 /** One line of the crawl, worded by the server. */

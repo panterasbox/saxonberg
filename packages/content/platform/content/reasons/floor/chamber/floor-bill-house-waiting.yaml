@@ -1,0 +1,6 @@
+# `bill <n>` — a house carried, waiting certification (§ The words).
+facts:
+  house: text
+  at: text
+says: "  {{ house }} House: carried — certifies itself {{ at }} unless its Speaker acts"
+topic: system

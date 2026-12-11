@@ -47,7 +47,7 @@ afterEach(() => {
 /** A spine with one pro, one con (open), and one question under it. */
 async function buildMap() {
   const creator = makeActor();
-  const board = await kit.board('/world/rcv', 'ordered');
+  const board = await kit.board('/test/rcv', 'ordered');
   const spine = await TestHarnessApi.actAs(creator, () => creator.postThread(
     board,
     'RCV',

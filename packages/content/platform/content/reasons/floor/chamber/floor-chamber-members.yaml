@@ -1,0 +1,7 @@
+# `chamber <house>` — its roll and quorum, quorum in weight (the transcript's line, as § The words prints quorum).
+facts:
+  members: text
+  quorum: text
+  total: text
+says: "  Members: {{ members }} · quorum {{ quorum }} of {{ total }}"
+topic: system

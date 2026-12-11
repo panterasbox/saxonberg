@@ -1,0 +1,10 @@
+# `chamber` — one house's line among the three (§ The words); the counts waiting are omitted when there are none.
+facts:
+  house: text
+  speaker: text?
+  members: text
+  quorum: text
+  total: text
+  waiting: text?
+says: "The {{ house }} House — Speaker: {% if speaker %}{{ speaker }}{% else %}vacant{% endif %} · members {{ members }} · quorum {{ quorum }} of {{ total }}{% if waiting %} · waiting certification: {{ waiting }}{% endif %}"
+topic: system

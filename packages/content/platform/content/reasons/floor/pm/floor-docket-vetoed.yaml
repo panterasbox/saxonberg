@@ -1,0 +1,6 @@
+# `bill` — recently: vetoed, with the reason (§ The words).
+facts:
+  n: number
+  reason: text
+says: "{{ n }} vetoed: \"{{ reason }}\"."
+topic: system

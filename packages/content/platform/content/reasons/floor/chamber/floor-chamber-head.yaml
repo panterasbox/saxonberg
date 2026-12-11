@@ -1,0 +1,7 @@
+# `chamber <house>` — its first line: the Speaker, or vacant (the requirements' transcript; a seated Speaker, § The words).
+facts:
+  house: text
+  speaker: text?
+  since: text?
+says: "The {{ house }} House — Speaker: {% if speaker %}{{ speaker }}{% if since %} (since {{ since }}){% endif %}{% else %}vacant (counts certify themselves){% endif %}"
+topic: system

@@ -182,6 +182,8 @@ export function CitizenMixin<TBase extends MixinConstructor>(Base: TBase) {
         // build) — everyone sits in all three houses; the acts are refused
         // by the model, never hidden.
         'platform/cmd/governance/bill.yaml',
+        // ⭐ The houses: anyone reads them; only a house's Speaker acts.
+        'platform/cmd/governance/chamber.yaml',
         'platform/cmd/system/committee.yaml',
         'platform/cmd/system/mod.yaml',
         'platform/cmd/system/conduct.yaml',

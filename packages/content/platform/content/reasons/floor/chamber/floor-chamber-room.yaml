@@ -1,0 +1,6 @@
+# `chamber <house>` — its room, where one is kept (the requirements' transcript).
+facts:
+  path: text
+  readers: text
+says: "  Room: {{ path }} ({{ readers }})"
+topic: system

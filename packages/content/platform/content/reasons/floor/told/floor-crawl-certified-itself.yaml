@@ -1,0 +1,8 @@
+# The crawl — a house's count certified itself at its window's end (the requirements' transcript).
+facts:
+  house: text
+  n: number
+  support: number
+  oppose: number
+says: "The {{ house }} House's count on bill {{ n }} certified itself: carried (support {{ support }}% · oppose {{ oppose }}% · quorum met)."
+topic: system

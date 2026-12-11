@@ -1,0 +1,22 @@
+/**
+ * ChamberCertifyController — `chamber certify <n>` — the house's Speaker certifies its count now, ahead of the window.
+ *
+ * Input and output only (P5): one `FloorApi` call, its answer worded by
+ * its row either way. Who may, and what happens, are the legislature's.
+ */
+
+import type { CommandContext, CommandModel } from '../../../../../api/command';
+import { FloorApi } from '../../../../../api/floor';
+import { CommandController } from '../../../../../lib/command/CommandController';
+
+interface Model extends CommandModel {
+  which?: string;
+}
+
+export default class ChamberCertifyController extends CommandController<Model> {
+  async execute(model: Model, context: CommandContext): Promise<void> {
+    const answer = await FloorApi.certify(model.which ?? '');
+    if (!answer.ok) return this.refuse(context, answer);
+    return this.sayRows(context, [answer]);
+  }
+}

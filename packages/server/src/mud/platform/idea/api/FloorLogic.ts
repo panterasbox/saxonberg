@@ -19,6 +19,22 @@ import { GrammarApi } from '../../../api/grammar';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { DefaultCalendar } from '../../../lib/time/DefaultCalendar';
 import { Quantity } from '../../../lib/quantity';
+import { CompactApi } from '../../../api/compact';
+import { CommandApi } from '../../../api/command';
+import { MessageApi } from '../../../api/message';
+import { StreamApi } from '../../../api/stream';
+import { Mml } from '../../../api/mml';
+import type { HouseCount } from '../../../lib/vote/HouseCount';
+import {
+  BillLedger,
+  type BillEvent,
+  type BillRecord,
+  type BillState,
+  type EnactedEvent,
+  type FloorWindows,
+  type HouseCertification,
+  type SecondedEvent,
+} from '../../../lib/governance/BillLedger';
 import type { Stock } from '../../../lib/standing/InfluenceStanding';
 import type Avatar from '../../../lib/character/Avatar';
 import type FloorRegister from '../registry/FloorRegister';
@@ -26,10 +42,13 @@ import type {
   BillPosition,
   BillVersionLine,
   BillView,
+  ChamberView,
   FloorAnswer,
   FloorDocket,
+  HouseCertificationView,
   HouseFigures,
   HouseWord,
+  PrimeMinisterView,
   RecentBill,
 } from '../../../api/floor';
 
@@ -63,77 +82,22 @@ const DRAFTS = 'bills';
 
 /**
  * ⭐ The three houses (P25): the engine's own three stocks, each with its
- * word — in the order every line prints them.
+ * word and its Speaker's seat — in the order every line prints them.
  */
-const HOUSES: ReadonlyArray<{ stock: Stock; word: HouseWord }> = [
-  { stock: 'capital', word: 'Capital' },
-  { stock: 'producer', word: 'Labor' },
-  { stock: 'consumer', word: 'Consumer' },
+const HOUSES: ReadonlyArray<{ stock: Stock; word: HouseWord; seat: string }> = [
+  { stock: 'capital', word: 'Capital', seat: 'speaker-capital-house' },
+  { stock: 'producer', word: 'Labor', seat: 'speaker-labor-house' },
+  { stock: 'consumer', word: 'Consumer', seat: 'speaker-consumer-house' },
 ];
 
-/** A bill's version as frozen at filing. */
-interface BillVersion {
-  version: number;
-  /** The law text — a `law` document's data. */
-  body: Record<string, unknown>;
-  /** Who filed it (an identity path). */
-  author: string;
-  filedAtS: number;
-}
+/** The Prime Minister's seat — who signs or vetoes (G8). */
+const PRIME_MINISTER = 'prime-minister';
 
-/** A version seconded: its vote opened, and it is on the floor. */
-interface SecondedEvent {
-  kind: 'seconded';
-  version: number;
-  /** Who seconded it (an identity path). */
-  by: string;
-  atS: number;
-  /** The version's vote. */
-  vote: number;
-}
+/** Each house's room, where one is kept (W6 ships the Capital House's). */
+const ROOMS = '/compact/legislature';
 
-/** What has happened to a bill — the events this build knows (W5 and W6 add theirs). */
-type BillEvent = SecondedEvent;
-
-/** A bill's record, as its document holds it. */
-interface BillRecord {
-  n: number;
-  title: string;
-  target: string;
-  amends?: string;
-  author: string;
-  filedAtS: number;
-  versions: BillVersion[];
-  events: BillEvent[];
-  wipedWithAccounts: true;
-}
-
-/**
- * ⭐ Every stage a bill can be in (D3) — a pure function of its versions,
- * its events and the clock. This build reaches *seeking a second*, *on the
- * floor* and the lapse without a second; the rest are W5's.
- */
-type BillStage =
-  | 'seeking-a-second'
-  | 'on-the-floor'
-  | 'passed'
-  | 'signed'
-  | 'enacted-by-silence'
-  | 'vetoed'
-  | 'overridden'
-  | 'enacted'
-  | 'lapsed';
-
-/** A bill's state at one moment: its stage, the version on the floor, the version seeking a second. */
-interface BillState {
-  stage: BillStage;
-  /** The version on the floor and its second, or null. */
-  onFloor: { version: BillVersion; second: SecondedEvent } | null;
-  /** The newest version seeking a second (and not lapsed), or null. */
-  pending: BillVersion | null;
-  /** When the bill lapsed, for a lapsed one. */
-  lapsedAtS: number | null;
-}
+/** The one wake the floor arms (D11): replaced on every arm. */
+const WAKE_TAG = 'floor-wake';
 
 /** The acting body, when it is a player's body with an account. */
 interface Member {
@@ -146,6 +110,8 @@ interface Member {
   compact: boolean;
   /** The account's characters (player ids). */
   playerIds: readonly string[];
+  /** The account's voter key (`account:<userId>`), or null for none. */
+  accountKey: string | null;
 }
 
 /**
@@ -155,11 +121,17 @@ interface Member {
  * to this class), and its records are `bill` and `election` documents filed
  * by the legislature's register.
  *
- * ⭐ Stateless but for one write chain (D2, D11): every write that reads a
- * bill and files it again runs in one turn, the bill re-read inside it, so
- * two acts on one bill never file over each other — and a new bill's number
- * is the highest filed plus one, read inside the same turn (after a wipe it
- * starts again at 1).
+ * ⭐ Stateless but for one write chain and one wake (D2, D11): every write
+ * that reads a bill and files it again runs in one turn, the bill re-read
+ * inside it, so two acts on one bill never file over each other — and a
+ * new bill's number is the highest filed plus one, read inside the same
+ * turn (after a wipe it starts again at 1).
+ *
+ * ⭐⭐ Reconcile on read (D11): every call first appends what the game clock
+ * has made due — crossings, certifications, enactment by silence, the
+ * override, lapses — each stamped with its true time ({@link BillLedger}),
+ * then arms one wake at the next deadline, which reconciles again. Nothing
+ * is persisted but the events; after a restart the first read re-arms.
  *
  * @internal
  */
@@ -172,12 +144,14 @@ export class FloorLogic extends ApiLogic {
   /** See {@link FloorApi.docket}. */
   @CallSecurity(FloorApiCallers)
   public async docket(): Promise<FloorDocket> {
+    await this.reconcile();
     const now = this.nowS();
-    const lapseS = this.secondLapseS();
+    const windows = this.windows();
     const out: FloorDocket = { seeking: [], floor: [], awaiting: [], recently: [] };
     const recent: Array<{ at: number; row: RecentBill }> = [];
     for (const bill of await this.allBills()) {
-      const state = this.stateOf(bill, now, lapseS);
+      const ledger = new BillLedger(bill);
+      const state = ledger.stateAt(now, windows);
       if (state.stage === 'seeking-a-second' && state.pending !== null) {
         out.seeking.push({
           n: bill.n,
@@ -186,20 +160,37 @@ export class FloorLogic extends ApiLogic {
           filed: this.dateWords(state.pending.filedAtS, false),
           seconder: null,
           houses: null,
+          pmUntil: null,
         });
-      } else if (state.stage === 'on-the-floor' && state.onFloor !== null) {
-        out.floor.push({
+      } else if (state.onFloor !== null && (state.stage === 'on-the-floor' || state.stage === 'vetoed' || state.stage === 'passed')) {
+        const row = {
           n: bill.n,
           title: bill.title,
           author: await this.nameOf(state.onFloor.version.author),
           filed: this.dateWords(state.onFloor.version.filedAtS, false),
           seconder: await this.nameOf(state.onFloor.second.by),
-          houses: await this.housesOf(state.onFloor.second.vote),
-        });
-      } else if (state.stage === 'lapsed') {
+          houses: await this.housesOf(state.onFloor.second.vote, ledger, windows),
+          pmUntil: null as string | null,
+        };
+        if (state.stage === 'passed' && state.passedAtS !== null) {
+          out.awaiting.push({ ...row, pmUntil: this.dateWords(state.passedAtS + windows.vetoWindowS, true) });
+        } else out.floor.push(row);
+        if (state.veto !== null) {
+          recent.push({ at: state.veto.atS, row: { n: bill.n, how: 'vetoed', reason: state.veto.reason } });
+        }
+      } else if (state.enacted !== null) {
+        const how: RecentBill['how'] =
+          state.enacted.how === 'signed' ? 'signed' : state.enacted.how === 'silence' ? 'enacted-by-silence' : 'overridden';
+        recent.push({ at: state.enacted.atS, row: { n: bill.n, how } });
+      } else if (state.lapsed !== null) {
+        const unseconded = state.lapsed.how === 'unseconded';
         recent.push({
-          at: state.lapsedAtS ?? 0,
-          row: { n: bill.n, how: 'lapsed-unseconded', days: Math.round(lapseS / 86_400) },
+          at: state.lapsed.atS,
+          row: {
+            n: bill.n,
+            how: unseconded ? 'lapsed-unseconded' : 'lapsed-floor',
+            days: Math.round((unseconded ? windows.secondLapseS : windows.floorLapseS) / 86_400),
+          },
         });
       }
     }
@@ -210,9 +201,12 @@ export class FloorLogic extends ApiLogic {
   /** See {@link FloorApi.bill}. */
   @CallSecurity(FloorApiCallers)
   public async bill(which: string): Promise<BillView | Refusal> {
+    await this.reconcile();
     const bill = await this.billTyped(which);
     if (bill instanceof Refusal) return bill;
-    const state = this.stateOf(bill, this.nowS(), this.secondLapseS());
+    const windows = this.windows();
+    const ledger = new BillLedger(bill);
+    const state = ledger.stateAt(this.nowS(), windows);
     const shown = state.onFloor?.version ?? state.pending ?? bill.versions.at(-1);
     if (shown === undefined) throw new Error(`FloorLogic: bill ${bill.n} has no version`);
     const diff = await DocumentApi.diffOf(bill.amends ?? null, LAW_KIND, shown.body);
@@ -227,7 +221,7 @@ export class FloorLogic extends ApiLogic {
         versions = { current: { version: current.version, filed: this.dateWords(current.filedAtS, false) }, earlier };
       }
     }
-    const houses = state.onFloor !== null ? await this.housesOf(state.onFloor.second.vote) : null;
+    const houses = state.onFloor !== null ? await this.housesOf(state.onFloor.second.vote, ledger, windows) : null;
     const supporting: BillPosition[] = [];
     const opposing: BillPosition[] = [];
     if (state.onFloor !== null) {
@@ -256,10 +250,35 @@ export class FloorLogic extends ApiLogic {
       against: diff.against,
       diff: diff.against === null ? [] : diff.lines,
       houses,
+      pm: this.primeMinisterOf(state, windows),
       supporting,
       opposing,
       discussion: this.subjectPathOf(bill).split('/').pop() ?? '',
     };
+  }
+
+  /** See {@link FloorApi.chambers}. */
+  @CallSecurity(FloorApiCallers)
+  public async chambers(): Promise<ChamberView[]> {
+    await this.reconcile();
+    const bills = await this.allBills();
+    return Promise.all(HOUSES.map((h) => this.chamberOf(h, bills)));
+  }
+
+  /** See {@link FloorApi.chamber}. */
+  @CallSecurity(FloorApiCallers)
+  public async chamber(word: string): Promise<ChamberView | Refusal> {
+    const house = this.houseNamed(word);
+    if (house === null) return new Refusal('floor-no-such-house', { word: String(word ?? '').trim() });
+    await this.reconcile();
+    return this.chamberOf(house, await this.allBills());
+  }
+
+  /** See {@link FloorApi.capitalHouseFigures}: the roll's sum and size. */
+  @CallSecurity(FloorApiCallers)
+  public async capitalHouseFigures(): Promise<{ total: number; members: number }> {
+    const roll = await InfluenceApi.rollOf('capital');
+    return { total: Math.round(roll.reduce((sum, m) => sum + m.scalar, 0)), members: roll.length };
   }
 
   /* ─────────────────────────── acts ─────────────────────────── */
@@ -301,6 +320,7 @@ export class FloorLogic extends ApiLogic {
   @CallSecurity(FloorApiCallers)
   public async file(draft: string): Promise<FloorAnswer> {
     const member = this.member();
+    await this.reconcile();
     const word = String(draft ?? '').trim();
     // A draft is named in your own home (`bill file <name>`); a path names
     // one anywhere — and one outside your home is not yours to file.
@@ -342,6 +362,7 @@ export class FloorLogic extends ApiLogic {
         surfaces: { 'ordered-forum': {} },
         wipedWithAccounts: true,
       });
+      this.arm(await this.nextDeadline());
       return this.yes('floor-filed', { n, title });
     });
   }
@@ -350,13 +371,14 @@ export class FloorLogic extends ApiLogic {
   @CallSecurity(FloorApiCallers)
   public async second(which: string): Promise<FloorAnswer> {
     const member = this.member();
+    await this.reconcile();
     return this.inTurn(async () => {
       const bill = await this.billTyped(which);
       if (bill instanceof Refusal) return this.no(bill.reason, bill.facts);
-      const state = this.stateOf(bill, this.nowS(), this.secondLapseS());
+      const state = this.stateOf(bill);
       if (state.stage === 'lapsed') return this.no('floor-bill-lapsed', { n: bill.n });
       if (state.pending === null) {
-        return state.onFloor !== null
+        return state.onFloor !== null && this.isOnFloor(state)
           ? this.no('floor-already-on-floor', { n: bill.n })
           : this.no('floor-not-on-floor', { n: bill.n });
       }
@@ -378,10 +400,11 @@ export class FloorLogic extends ApiLogic {
         wipedWithAccounts: true,
       });
       const event: SecondedEvent = { kind: 'seconded', version, by: member.subject, atS: this.nowS(), vote };
-      await this.refile({ ...bill, events: [...bill.events, event] });
       // ⭐ N3, D7: the old version leaves the floor when the new one is
       // seconded — its vote ends, and no position carries.
       if (state.onFloor !== null) await VoteApi.closeOwned(state.onFloor.second.vote);
+      await this.append(bill, [event]);
+      this.arm(await this.nextDeadline());
       return this.yes('floor-seconded', { n: bill.n });
     });
   }
@@ -391,6 +414,7 @@ export class FloorLogic extends ApiLogic {
   public async hold(which: string, side: 'support' | 'oppose'): Promise<FloorAnswer> {
     if (side !== 'support' && side !== 'oppose') throw new Error(`FloorApi.hold: '${String(side)}' is not a side`);
     const member = this.member();
+    await this.reconcile();
     const onFloor = await this.onFloorTyped(which);
     if (onFloor.kind === 'refused') return onFloor.answer;
     if (!member.compact) return this.no('floor-not-compact', {});
@@ -401,6 +425,7 @@ export class FloorLogic extends ApiLogic {
     }
     const refused = await VoteApi.cast(onFloor.vote, answer);
     if (refused !== null) return this.no(refused.reason, refused.facts);
+    this.arm(await this.nextDeadline());
     return this.yes(side === 'support' ? 'floor-supported' : 'floor-opposed', { n: onFloor.n });
   }
 
@@ -408,10 +433,12 @@ export class FloorLogic extends ApiLogic {
   @CallSecurity(FloorApiCallers)
   public async drop(which: string): Promise<FloorAnswer> {
     const member = this.member();
+    await this.reconcile();
     const onFloor = await this.onFloorTyped(which);
     if (onFloor.kind === 'refused') return onFloor.answer;
     if (!member.compact) return this.no('floor-not-compact', {});
     if (!(await VoteApi.drop(onFloor.vote))) return this.no('floor-no-position', { n: onFloor.n });
+    this.arm(await this.nextDeadline());
     return this.yes('floor-dropped', { n: onFloor.n });
   }
 
@@ -419,10 +446,12 @@ export class FloorLogic extends ApiLogic {
   @CallSecurity(FloorApiCallers)
   public async amend(which: string): Promise<FloorAnswer> {
     const member = this.member();
+    await this.reconcile();
     const bill = await this.billTyped(which);
     if (bill instanceof Refusal) return this.no(bill.reason, bill.facts);
-    const state = this.stateOf(bill, this.nowS(), this.secondLapseS());
+    const state = this.stateOf(bill);
     if (state.stage === 'lapsed') return this.no('floor-cannot-amend', { n: bill.n, stage: 'lapsed' });
+    if (state.enacted !== null) return this.no('floor-cannot-amend', { n: bill.n, stage: 'enacted' });
     // ⭐ A new version is filed BESIDE the one on the floor (G9): a bill
     // still seeking its first second has none to stand beside.
     if (state.onFloor === null) return this.no('floor-not-on-floor', { n: bill.n });
@@ -440,6 +469,345 @@ export class FloorLogic extends ApiLogic {
     return this.yes('floor-amended', { path, name, n: bill.n });
   }
 
+  /** See {@link FloorApi.sign}. */
+  @CallSecurity(FloorApiCallers)
+  public async sign(which: string): Promise<FloorAnswer> {
+    const member = this.member();
+    if (!(await CompactApi.holdsOffice(member.body, PRIME_MINISTER))) return this.no('floor-sign-not-pm', {});
+    await this.reconcile();
+    return this.inTurn(async () => {
+      const bill = await this.billTyped(which);
+      if (bill instanceof Refusal) return this.no(bill.reason, bill.facts);
+      const state = this.stateOf(bill);
+      const awaits = this.awaitsPrimeMinister(bill, state);
+      if (!awaits.ok) return awaits;
+      const now = this.nowS();
+      const event: EnactedEvent = { kind: 'enacted', version: awaits.version, atS: now, how: 'signed', by: member.subject };
+      await this.append(bill, [event]);
+      this.arm(await this.nextDeadline());
+      return this.yes('floor-signed', { n: bill.n });
+    });
+  }
+
+  /** See {@link FloorApi.veto}. */
+  @CallSecurity(FloorApiCallers)
+  public async veto(which: string, reason: string): Promise<FloorAnswer> {
+    const member = this.member();
+    if (!(await CompactApi.holdsOffice(member.body, PRIME_MINISTER))) return this.no('floor-veto-not-pm', {});
+    const why = String(reason ?? '').trim();
+    if (why === '') return this.no('floor-veto-no-reason', {});
+    await this.reconcile();
+    return this.inTurn(async () => {
+      const bill = await this.billTyped(which);
+      if (bill instanceof Refusal) return this.no(bill.reason, bill.facts);
+      const ledger = new BillLedger(bill);
+      const state = ledger.stateAt(this.nowS(), this.windows());
+      // ⭐ G8: ever, on any version — including before they were Prime
+      // Minister; a dropped position is still one taken.
+      if (member.accountKey !== null && (await VoteApi.everCast(ledger.votes(), member.accountKey))) {
+        return this.no('floor-veto-position', { n: bill.n });
+      }
+      const awaits = this.awaitsPrimeMinister(bill, state);
+      if (!awaits.ok) return awaits;
+      const now = this.nowS();
+      // N2: a veto with all three houses already certified is overridden at
+      // once — the ledger appends that with the veto's own time.
+      await this.append(bill, [{ kind: 'vetoed', version: awaits.version, atS: now, by: member.subject, reason: why }]);
+      await this.reconcileBill(await this.billOrThrow(bill.n), now, this.windows());
+      this.arm(await this.nextDeadline());
+      return this.yes('floor-vetoed', { n: bill.n });
+    });
+  }
+
+  /** See {@link FloorApi.certify}. */
+  @CallSecurity(FloorApiCallers)
+  public async certify(which: string): Promise<FloorAnswer> {
+    const member = this.member();
+    const house = await this.speakersHouse(member);
+    if (house === null) return this.no('floor-certify-not-speaker', {});
+    await this.reconcile();
+    return this.inTurn(async () => {
+      const bill = await this.billTyped(which);
+      if (bill instanceof Refusal) return this.no(bill.reason, bill.facts);
+      const ledger = new BillLedger(bill);
+      const windows = this.windows();
+      const state = ledger.stateAt(this.nowS(), windows);
+      const facts = { house: house.word, n: bill.n };
+      if (state.onFloor === null || !this.isOnFloor(state)) return this.no('floor-count-not-carried', facts);
+      const cert = ledger.houseAt(house.stock, windows.certifyWindowS);
+      if (cert.kind === 'certified') return this.no('floor-already-certified', {});
+      if (cert.kind === 'counting') return this.no('floor-count-not-carried', facts);
+      const count = await VoteApi.houseCount(state.onFloor.second.vote, house.stock, this.rule());
+      if (!count.carries()) return this.no('floor-count-not-carried', facts);
+      const now = this.nowS();
+      const share = (w: number): number => (count.total > 0 ? Math.round((w / count.total) * 100) : 0);
+      await this.append(bill, [
+        {
+          kind: 'certified',
+          version: state.onFloor.version.version,
+          house: house.stock,
+          atS: now,
+          by: member.subject,
+          support: share(count.support),
+          oppose: share(count.oppose),
+        },
+      ]);
+      // What a certification entails — the bill passing, or an override.
+      await this.reconcileBill(await this.billOrThrow(bill.n), now, windows);
+      this.arm(await this.nextDeadline());
+      return this.yes('floor-certified-early', facts);
+    });
+  }
+
+  /** See {@link FloorApi.holdCount}. */
+  @CallSecurity(FloorApiCallers)
+  public async holdCount(which: string, reason: string): Promise<FloorAnswer> {
+    const member = this.member();
+    const house = await this.speakersHouse(member);
+    if (house === null) return this.no('floor-hold-not-speaker', {});
+    const why = String(reason ?? '').trim();
+    if (why === '') return this.no('floor-hold-no-reason', {});
+    await this.reconcile();
+    return this.inTurn(async () => {
+      const bill = await this.billTyped(which);
+      if (bill instanceof Refusal) return this.no(bill.reason, bill.facts);
+      const ledger = new BillLedger(bill);
+      const windows = this.windows();
+      const state = ledger.stateAt(this.nowS(), windows);
+      const facts = { house: house.word, n: bill.n };
+      if (state.onFloor === null || !this.isOnFloor(state)) return this.no('floor-count-not-waiting', facts);
+      const cert = ledger.houseAt(house.stock, windows.certifyWindowS);
+      if (cert.kind === 'held') return this.no('floor-already-held', {});
+      if (cert.kind !== 'waiting') return this.no('floor-count-not-waiting', facts);
+      await this.append(bill, [
+        { kind: 'held', version: state.onFloor.version.version, house: house.stock, atS: this.nowS(), by: member.subject, reason: why },
+      ]);
+      this.arm(await this.nextDeadline());
+      return this.yes('floor-count-held', { ...facts, reason: why });
+    });
+  }
+
+  /** See {@link FloorApi.releaseCount}. */
+  @CallSecurity(FloorApiCallers)
+  public async releaseCount(which: string): Promise<FloorAnswer> {
+    const member = this.member();
+    const house = await this.speakersHouse(member);
+    if (house === null) return this.no('floor-release-not-speaker', {});
+    await this.reconcile();
+    return this.inTurn(async () => {
+      const bill = await this.billTyped(which);
+      if (bill instanceof Refusal) return this.no(bill.reason, bill.facts);
+      const ledger = new BillLedger(bill);
+      const windows = this.windows();
+      const state = ledger.stateAt(this.nowS(), windows);
+      if (state.onFloor === null || ledger.houseAt(house.stock, windows.certifyWindowS).kind !== 'held') {
+        return this.no('floor-not-held', {});
+      }
+      const now = this.nowS();
+      await this.append(bill, [
+        { kind: 'released', version: state.onFloor.version.version, house: house.stock, atS: now, by: member.subject },
+      ]);
+      // A release past the window's end decides the count now.
+      await this.reconcileBill(await this.billOrThrow(bill.n), now, windows);
+      this.arm(await this.nextDeadline());
+      return this.yes('floor-count-released', { house: house.word, n: bill.n });
+    });
+  }
+
+  /* ─────────────────────────── told once (D33) ─────────────────────────── */
+
+  /**
+   * See {@link FloorApi.owedNotices}: every notice of a bill `author` filed
+   * that was not told when it happened — worded, and marked told.
+   */
+  @CallSecurity(FloorApiCallers)
+  public async owedNotices(author: string): Promise<Mml[]> {
+    await this.reconcile();
+    const out: Mml[] = [];
+    await this.inTurn(async () => {
+      for (const doc of await DocumentApi.findByKey(BILL_KIND, 'author', { eq: author })) {
+        if (!doc.getPath().startsWith(`${BILLS}/`)) continue;
+        const bill = doc.getData() as unknown as BillRecord;
+        const ledger = new BillLedger(bill);
+        const told: BillEvent[] = [];
+        for (const notice of await this.noticesOf(bill)) {
+          if (ledger.told(notice.what)) continue;
+          const worded = await CommandApi.wordReason(notice.reason, notice.facts);
+          if (worded === null) throw new Error(`FloorLogic: the notice row '${notice.reason}' did not word`);
+          out.push(worded.line);
+          told.push({ kind: 'told', what: notice.what, atS: this.nowS() });
+        }
+        if (told.length > 0) await this.refile({ ...bill, events: [...bill.events, ...told] });
+      }
+    });
+    return out;
+  }
+
+  /* ─────────────────────────── reconcile (D11) ─────────────────────────── */
+
+  /**
+   * ⭐ Append what the clock has made due on every bill, then arm the one
+   * wake at the next deadline. Runs in the write turn.
+   */
+  private async reconcile(): Promise<void> {
+    await this.inTurn(async () => {
+      const now = this.nowS();
+      const windows = this.windows();
+      let next: number | null = null;
+      for (const bill of await this.allBills()) {
+        const t = await this.reconcileBill(bill, now, windows);
+        if (t !== null && (next === null || t < next)) next = t;
+      }
+      this.arm(next);
+    });
+  }
+
+  /** One bill's due events appended and acted on; the next moment it falls due. */
+  private async reconcileBill(bill: BillRecord, now: number, windows: FloorWindows): Promise<number | null> {
+    const ledger = new BillLedger(bill);
+    const state = ledger.stateAt(now, windows);
+    if (state.enacted !== null || bill.events.some((e) => e.kind === 'lapsed')) return null;
+    const counts = state.onFloor !== null ? await this.countsOf(state.onFloor.second.vote) : null;
+    const due = ledger.due(now, windows, counts);
+    if (due.events.length > 0) await this.append(bill, due.events);
+    return due.nextS;
+  }
+
+  /** The next deadline across the floor, without appending — for the wake after an act. */
+  private async nextDeadline(): Promise<number | null> {
+    const now = this.nowS();
+    const windows = this.windows();
+    let next: number | null = null;
+    for (const bill of await this.allBills()) {
+      const ledger = new BillLedger(bill);
+      const state = ledger.stateAt(now, windows);
+      if (state.enacted !== null || bill.events.some((e) => e.kind === 'lapsed')) continue;
+      const counts = state.onFloor !== null ? await this.countsOf(state.onFloor.second.vote) : null;
+      const t = ledger.due(now, windows, counts).nextS;
+      if (t !== null && (next === null || t < next)) next = t;
+    }
+    return next;
+  }
+
+  /** Arm the floor's one wake (replacing the last) — game time (D12); it reconciles. */
+  private arm(nextS: number | null): void {
+    WorldClockApi.cancelByTag(WAKE_TAG);
+    if (nextS === null) return;
+    WorldClockApi.at(
+      Quantity.of(nextS, 's'),
+      () => {
+        // A wake that fails is a defect said aloud; the next read reconciles again.
+        this.reconcile().catch((err: unknown) => console.error('FloorLogic: the floor\'s wake could not reconcile', err));
+      },
+      { tag: WAKE_TAG },
+    );
+  }
+
+  /**
+   * File `events` on `bill` and do what each entails (D8, D26, D33): the
+   * law written for an enactment, the vote closed when the bill leaves the
+   * floor, the crawl's line, and the author told — or owed.
+   */
+  private async append(bill: BillRecord, events: BillEvent[]): Promise<BillRecord> {
+    let record: BillRecord = { ...bill, events: [...bill.events, ...events] };
+    await this.refile(record);
+    const told: BillEvent[] = [];
+    for (const e of events) {
+      const notice = await this.consequenceOf(record, e);
+      if (notice !== null && (await this.tellAuthor(record, notice))) {
+        told.push({ kind: 'told', what: notice.what, atS: this.nowS() });
+      }
+    }
+    if (told.length > 0) {
+      record = { ...record, events: [...record.events, ...told] };
+      await this.refile(record);
+    }
+    return record;
+  }
+
+  /** What an event does beyond the record — and the notice it owes the author, if any. */
+  private async consequenceOf(bill: BillRecord, e: BillEvent): Promise<Notice | null> {
+    switch (e.kind) {
+      case 'seconded':
+        return { what: `seconded:${e.version}`, reason: 'floor-notice-seconded', facts: { n: bill.n, name: await this.nameOf(e.by) } };
+      case 'certified': {
+        const house = this.houseOf(e.house);
+        if (e.by === 'itself') {
+          await this.crawl(`floor:certified:${bill.n}:${e.version}:${e.house}`, 'floor-crawl-certified-itself', {
+            house: house.word,
+            n: bill.n,
+            support: e.support,
+            oppose: e.oppose,
+          });
+        } else {
+          await this.crawl(`floor:certified:${bill.n}:${e.version}:${e.house}`, 'floor-crawl-certified-speaker', {
+            house: house.word,
+            n: bill.n,
+          });
+        }
+        return { what: `carried:${e.version}:${e.house}`, reason: 'floor-notice-carried', facts: { house: house.word, n: bill.n } };
+      }
+      case 'vetoed':
+        await this.crawl(`floor:vetoed:${bill.n}:${e.version}`, 'floor-crawl-vetoed', { n: bill.n });
+        return { what: `vetoed:${e.version}`, reason: 'floor-notice-vetoed', facts: { n: bill.n, reason: e.reason } };
+      case 'enacted': {
+        const second = bill.events.find((x): x is SecondedEvent => x.kind === 'seconded' && x.version === e.version);
+        if (second !== undefined) await VoteApi.closeOwned(second.vote);
+        await DocumentApi.enactLaw(`${BILLS}/${bill.n}`, LAW_KIND);
+        await this.crawl(`floor:enacted:${bill.n}`, 'floor-crawl-enacted', { n: bill.n, how: e.how });
+        return { what: 'enacted', reason: 'floor-notice-law', facts: { n: bill.n } };
+      }
+      case 'lapsed': {
+        const onFloor = new BillLedger(bill).stateAt(e.atS, this.windows()).onFloor;
+        if (onFloor !== null) await VoteApi.closeOwned(onFloor.second.vote);
+        return { what: 'lapsed', reason: 'floor-notice-lapsed', facts: { n: bill.n } };
+      }
+      default:
+        return null;
+    }
+  }
+
+  /** Every notice the bill's record owes its author, told or not, by what it tells (G12). */
+  private async noticesOf(bill: BillRecord): Promise<Notice[]> {
+    const out: Notice[] = [];
+    for (const e of bill.events) {
+      if (e.kind === 'seconded') {
+        out.push({ what: `seconded:${e.version}`, reason: 'floor-notice-seconded', facts: { n: bill.n, name: await this.nameOf(e.by) } });
+      } else if (e.kind === 'certified') {
+        out.push({
+          what: `carried:${e.version}:${e.house}`,
+          reason: 'floor-notice-carried',
+          facts: { house: this.houseOf(e.house).word, n: bill.n },
+        });
+      } else if (e.kind === 'vetoed') {
+        out.push({ what: `vetoed:${e.version}`, reason: 'floor-notice-vetoed', facts: { n: bill.n, reason: e.reason } });
+      } else if (e.kind === 'enacted') {
+        out.push({ what: 'enacted', reason: 'floor-notice-law', facts: { n: bill.n } });
+      } else if (e.kind === 'lapsed') {
+        out.push({ what: 'lapsed', reason: 'floor-notice-lapsed', facts: { n: bill.n } });
+      }
+    }
+    return out;
+  }
+
+  /** Tell the bill's author at once, when a body of theirs is in the world. True when told. */
+  private async tellAuthor(bill: BillRecord, notice: Notice): Promise<boolean> {
+    const playerId = bill.author.split('/').filter(Boolean).pop() ?? '';
+    const body = PlayerApi.findAvatarByPlayerId(playerId);
+    if (body === undefined || !PlayerApi.connectedAvatars().includes(body)) return false;
+    const worded = await CommandApi.wordReason(notice.reason, notice.facts);
+    if (worded === null) throw new Error(`FloorLogic: the notice row '${notice.reason}' did not word`);
+    MessageApi.scene(body).topic(worded.topic).toSelf(worded.line).send();
+    return true;
+  }
+
+  /** Offer a line to every on-air host's crawl, worded by its row (D26). */
+  private async crawl(key: string, reason: string, facts: Record<string, unknown>): Promise<void> {
+    const worded = await CommandApi.wordReason(reason, facts);
+    if (worded === null) throw new Error(`FloorLogic: the crawl row '${reason}' did not word`);
+    StreamApi.offerRealmLine({ key, source: 'floor', text: Mml.stripTags(worded.line.toString()) });
+  }
+
   /* ─────────────────────────── the record ─────────────────────────── */
 
   /** `file` for a draft made by `amend`: the bill's next version, beside the one on the floor. */
@@ -452,8 +820,9 @@ export class FloorLogic extends ApiLogic {
     return this.inTurn(async () => {
       const bill = await this.billNumbered(n);
       if (bill === null) return this.no('floor-no-such-bill', { n: String(n) });
-      const state = this.stateOf(bill, now, this.secondLapseS());
+      const state = this.stateOf(bill);
       if (state.stage === 'lapsed') return this.no('floor-bill-lapsed', { n });
+      if (state.enacted !== null) return this.no('floor-cannot-amend', { n, stage: 'enacted' });
       if (state.onFloor === null) return this.no('floor-not-on-floor', { n });
       const version = bill.versions.length + 1;
       await this.refile({
@@ -464,34 +833,26 @@ export class FloorLogic extends ApiLogic {
     });
   }
 
-  /**
-   * ⭐ A bill's state at `now` (D3): pure — its versions, its events and the
-   * clock. A version is on the floor once seconded, until a later one is; a
-   * version seeking a second lapses `lapseS` after it was filed; a bill with
-   * none on the floor whose newest version has lapsed has lapsed.
-   */
-  private stateOf(bill: BillRecord, now: number, lapseS: number): BillState {
-    let second: SecondedEvent | null = null;
-    for (const e of bill.events) {
-      if (e.kind !== 'seconded') throw new Error(`FloorLogic: bill ${bill.n} has an event this build does not know: ${String((e as { kind?: unknown }).kind)}`);
-      if (second === null || e.version > second.version) second = e;
-    }
-    const seconded = new Set(bill.events.map((e) => e.version));
-    const onFloor = second === null ? null : { version: this.versionOf(bill, second.version), second };
-    const floorVersion = onFloor?.version.version ?? 0;
-    const newest = [...bill.versions].sort((a, b) => b.version - a.version)[0];
-    if (newest === undefined) throw new Error(`FloorLogic: bill ${bill.n} has no version`);
-    const waiting = newest.version > floorVersion && !seconded.has(newest.version) ? newest : null;
-    const pending = waiting !== null && now < waiting.filedAtS + lapseS ? waiting : null;
-    if (onFloor !== null) return { stage: 'on-the-floor', onFloor, pending, lapsedAtS: null };
-    if (pending !== null) return { stage: 'seeking-a-second', onFloor: null, pending, lapsedAtS: null };
-    return { stage: 'lapsed', onFloor: null, pending: null, lapsedAtS: newest.filedAtS + lapseS };
+  /** The bill's state now (D3). */
+  private stateOf(bill: BillRecord): BillState {
+    return new BillLedger(bill).stateAt(this.nowS(), this.windows());
   }
 
-  private versionOf(bill: BillRecord, version: number): BillVersion {
-    const v = bill.versions.find((x) => x.version === version);
-    if (v === undefined) throw new Error(`FloorLogic: bill ${bill.n} names version ${version}, which it does not have`);
-    return v;
+  /** Is the version on the floor still on it — not enacted, not lapsed? */
+  private isOnFloor(state: BillState): boolean {
+    return state.stage === 'on-the-floor' || state.stage === 'passed' || state.stage === 'vetoed';
+  }
+
+  /** Does the bill await the Prime Minister now — passed, unvetoed, its window open? (The refusal if not.) */
+  private awaitsPrimeMinister(
+    bill: BillRecord,
+    state: BillState,
+  ): { ok: true; version: number } | FloorAnswer & { ok: false } {
+    if (state.stage === 'passed' && state.onFloor !== null) return { ok: true, version: state.onFloor.version.version };
+    if (state.stage === 'enacted-by-silence' && state.enacted !== null) {
+      return { ok: false, reason: 'floor-window-closed', facts: { n: bill.n, date: this.dateWords(state.enacted.atS, true) } };
+    }
+    return { ok: false, reason: 'floor-nothing-awaits', facts: {} };
   }
 
   /** The bill and its vote on the floor, by the number typed — or the refusal. */
@@ -500,8 +861,10 @@ export class FloorLogic extends ApiLogic {
   ): Promise<{ kind: 'on-the-floor'; n: number; vote: number } | { kind: 'refused'; answer: FloorAnswer }> {
     const bill = await this.billTyped(which);
     if (bill instanceof Refusal) return { kind: 'refused', answer: this.no(bill.reason, bill.facts) };
-    const state = this.stateOf(bill, this.nowS(), this.secondLapseS());
-    if (state.onFloor === null) return { kind: 'refused', answer: this.no('floor-not-on-floor', { n: bill.n }) };
+    const state = this.stateOf(bill);
+    if (state.onFloor === null || !this.isOnFloor(state)) {
+      return { kind: 'refused', answer: this.no('floor-not-on-floor', { n: bill.n }) };
+    }
     return { kind: 'on-the-floor', n: bill.n, vote: state.onFloor.second.vote };
   }
 
@@ -517,6 +880,13 @@ export class FloorLogic extends ApiLogic {
     const doc = await DocumentApi.read(`${BILLS}/${n}`);
     if (doc === null || doc.getKind() !== BILL_KIND) return null;
     return doc.getData() as unknown as BillRecord;
+  }
+
+  /** A bill just filed — re-read; its absence is a defect. */
+  private async billOrThrow(n: number): Promise<BillRecord> {
+    const bill = await this.billNumbered(n);
+    if (bill === null) throw new Error(`FloorLogic: bill ${n} vanished inside its own write turn`);
+    return bill;
   }
 
   /** Every bill filed, lowest number first. */
@@ -556,8 +926,8 @@ export class FloorLogic extends ApiLogic {
 
   /* ─────────────────────────── the houses ─────────────────────────── */
 
-  /** Each house's count of `vote` now — Capital, Labor, Consumer. */
-  private async housesOf(vote: number): Promise<HouseFigures[]> {
+  /** Each house's count of `vote` now — Capital, Labor, Consumer — with its certification. */
+  private async housesOf(vote: number, ledger: BillLedger, windows: FloorWindows): Promise<HouseFigures[]> {
     const rule = this.rule();
     const out: HouseFigures[] = [];
     for (const h of HOUSES) {
@@ -576,9 +946,101 @@ export class FloorLogic extends ApiLogic {
         needed: Math.round(count.quorumNeeded()),
         quorumMet: count.quorumMet(),
         carries: count.carries(),
+        certification: this.certificationView(ledger.houseAt(h.stock, windows.certifyWindowS)),
       });
     }
     return out;
+  }
+
+  /** Each house's count of `vote`, its ballots as they stand (the ledger moves it in time). */
+  private async countsOf(vote: number): Promise<Map<Stock, HouseCount>> {
+    const rule = this.rule();
+    const out = new Map<Stock, HouseCount>();
+    for (const h of HOUSES) out.set(h.stock, await VoteApi.houseCount(vote, h.stock, rule));
+    return out;
+  }
+
+  private certificationView(c: HouseCertification): HouseCertificationView {
+    switch (c.kind) {
+      case 'counting':
+        return { kind: 'counting' };
+      case 'waiting':
+        return { kind: 'waiting', crossed: this.dateWords(c.crossedAtS, true), deadline: this.dateWords(c.deadlineS, true) };
+      case 'held':
+        return { kind: 'held', reason: c.reason, since: this.dateWords(c.sinceS, false) };
+      case 'certified':
+        return { kind: 'certified', at: this.dateWords(c.atS, true), bySpeaker: c.by !== 'itself' };
+    }
+  }
+
+  /** The Prime Minister's part in a bill, as `bill <n>` shows it — or null before it passes. */
+  private primeMinisterOf(state: BillState, windows: FloorWindows): PrimeMinisterView | null {
+    if (state.enacted?.how === 'signed') return { kind: 'signed', at: this.dateWords(state.enacted.atS, false) };
+    if (state.enacted?.how === 'silence') return { kind: 'silence', at: this.dateWords(state.enacted.atS, false) };
+    if (state.veto !== null) return { kind: 'vetoed', at: this.dateWords(state.veto.atS, false), reason: state.veto.reason };
+    if (state.stage === 'passed' && state.passedAtS !== null) {
+      return { kind: 'window', until: this.dateWords(state.passedAtS + windows.vetoWindowS, true) };
+    }
+    return null;
+  }
+
+  /** One house as `chamber` shows it: its Speaker, roll, quorum, room, and the counts waiting or held. */
+  private async chamberOf(house: { stock: Stock; word: HouseWord; seat: string }, bills: BillRecord[]): Promise<ChamberView> {
+    const now = this.nowS();
+    const windows = this.windows();
+    const holder = await CompactApi.officeHolderOf(house.seat);
+    // ⚠ A seat's "since" is its election's record (W6); a seat filled
+    // another way has none to show.
+    const speaker =
+      holder.kind === 'seated'
+        ? { name: (await PlayerApi.storedNameOf(holder.holderPlayerId)) ?? 'somebody no longer on the rolls', since: null }
+        : null;
+    const roll = await InfluenceApi.rollOf(house.stock);
+    const total = roll.reduce((sum, m) => sum + m.scalar, 0);
+    const roomPath = `${ROOMS}/${house.word.toLowerCase()}`;
+    const room = (await SubjectApi.subjectAt(roomPath)) !== null ? { path: roomPath, readers: await SubjectApi.readersWord(roomPath) } : null;
+    const waiting: ChamberView['waiting'] = [];
+    const held: ChamberView['held'] = [];
+    for (const bill of bills) {
+      const ledger = new BillLedger(bill);
+      const state = ledger.stateAt(now, windows);
+      if (!this.isOnFloor(state)) continue;
+      const c = ledger.houseAt(house.stock, windows.certifyWindowS);
+      if (c.kind === 'waiting') {
+        waiting.push({ n: bill.n, carried: this.dateWords(c.crossedAtS, true), deadline: this.dateWords(c.deadlineS, true) });
+      } else if (c.kind === 'held') held.push({ n: bill.n, reason: c.reason, since: this.dateWords(c.sinceS, false) });
+    }
+    return {
+      house: house.word,
+      speaker,
+      members: roll.length,
+      quorum: Math.round(this.rule().quorumShare * total),
+      total: Math.round(total),
+      room,
+      waiting,
+      held,
+    };
+  }
+
+  /** The house the actor is Speaker of — the first, in the houses' order — or null. */
+  private async speakersHouse(member: Member): Promise<{ stock: Stock; word: HouseWord; seat: string } | null> {
+    for (const h of HOUSES) if (await CompactApi.holdsOffice(member.body, h.seat)) return h;
+    return null;
+  }
+
+  /** A house by the word typed (`capital`, `labor`, `consumer`), or null. */
+  private houseNamed(word: string): { stock: Stock; word: HouseWord; seat: string } | null {
+    const answer = GrammarApi.nameAmong(
+      String(word ?? '').trim(),
+      HOUSES.map((h) => ({ value: h, keywords: [h.word.toLowerCase()], title: h.word.toLowerCase() })),
+    );
+    return answer.kind === 'one' ? answer.one : null;
+  }
+
+  private houseOf(stock: Stock): { stock: Stock; word: HouseWord; seat: string } {
+    const h = HOUSES.find((x) => x.stock === stock);
+    if (h === undefined) throw new Error(`FloorLogic: '${stock}' is not a house`);
+    return h;
   }
 
   /** The houses' rule, read on use (never cached across a command): the two shares and the ramp. */
@@ -590,8 +1052,14 @@ export class FloorLogic extends ApiLogic {
     };
   }
 
-  private secondLapseS(): number {
-    return this.numberSetting(AppSettingKeys.legislatureSecondLapseSeconds);
+  /** The floor's windows, read on use. */
+  private windows(): FloorWindows {
+    return {
+      secondLapseS: this.numberSetting(AppSettingKeys.legislatureSecondLapseSeconds),
+      floorLapseS: this.numberSetting(AppSettingKeys.legislatureFloorLapseSeconds),
+      certifyWindowS: this.numberSetting(AppSettingKeys.legislatureCertifyWindowSeconds),
+      vetoWindowS: this.numberSetting(AppSettingKeys.legislatureVetoWindowSeconds),
+    };
   }
 
   /** A setting that must be a number — a defect when it is not (P3). */
@@ -620,12 +1088,14 @@ export class FloorLogic extends ApiLogic {
     const playerId = actor.getPlayerId() ?? '';
     const compact =
       !actor.getIsGuest() && user !== null && user !== undefined && !user.anonymous && user.compactCharacterId() === playerId;
+    const userId = user ? String(user._id ?? '') : '';
     return {
       body: actor,
       subject,
       homeKey: subject.split('/').filter(Boolean).pop() ?? '',
       compact,
       playerIds: user ? [...user.playerIds] : [],
+      accountKey: userId !== '' ? `account:${userId}` : null,
     };
   }
 
@@ -687,7 +1157,14 @@ export class FloorLogic extends ApiLogic {
     return { ok: true, reason, facts };
   }
 
-  private no(reason: string, facts: Record<string, unknown>): FloorAnswer {
+  private no(reason: string, facts: Record<string, unknown>): FloorAnswer & { ok: false } {
     return { ok: false, reason, facts };
   }
+}
+
+/** A notice owed to a bill's author: what it tells (its told-once key), and its row. */
+interface Notice {
+  what: string;
+  reason: string;
+  facts: Record<string, unknown>;
 }

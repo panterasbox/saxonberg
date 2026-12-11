@@ -106,6 +106,9 @@ const FromTheArrivingBody = SecurityPolicies.AllOf(
 /** `rodney ticker` lists the crawl — its controller only (broadcast D61). */
 const FromTheTickerVerb = SecurityPolicies.FromModule('/platform/idea/cmd/stream/rodney/RodneyTickerController');
 
+/** The legislature offers its own lines (floor D26): a certified carriage, an enactment, a veto. */
+const FromTheFloor = SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic');
+
 /** Resolve the HMR-able StreamLogic singleton (sync). */
 function logic(): StreamLogic {
   return StuffApi.singletonSync(
@@ -690,6 +693,17 @@ export class StreamApi {
   @CallSecurity(SecurityPolicies.NetworkBoundary)
   static nextCrawlPass(playerId: string): Promise<StreamCrawlLine[]> {
     return logic().nextCrawlPass(playerId);
+  }
+
+  /**
+   * ⭐ A line of the realm's own (floor S15, D26) — a bill's certified
+   * carriage, its enactment, its veto — offered to every on-air host's
+   * crawl, worded by its caller. A call, not an event: the hosts on air
+   * are the narrower audience (P17). Source `floor`.
+   */
+  @CallSecurity(FromTheFloor)
+  static offerRealmLine(line: { key: string; source: 'floor'; text: string }): void {
+    logic().offerRealmLine(line);
   }
 
   /** What `playerId`'s crawl would carry now, unaged, and their own lines — `rodney ticker`. */
