@@ -120,8 +120,8 @@ the subject; posts are its record.*
 
 - **Passing bills before go-live** — nowhere, deliberately (the owner): built, not exercised.
 - **Seals' encryption** (rule D: keys the operator does not hold) → separation-of-powers-slate § 7q rule D, before the
-  legislature controls money or 1.0. This build **discloses** (the Speaker's page and the oath say the operator
-  promises not to read sealed data).
+  legislature controls money or 1.0. The disclosure of what a seal does and does not promise goes with it
+  (G19: the room is public at go-live).
 - **Coercion-resistant, verifiable voting (receipts)** → voting-slate § 2, before a high-stakes election.
 - **Rule B (one house's sealed rooms at a time)** → the owner's open question in § 7q; nothing here limits it.
 - **Committees, the budget committee, house bylaws** → § 7d, § 7q item 7.
@@ -281,14 +281,14 @@ Speaker of the Capital House — nominations closed 10 Dec. The vote is open unt
   Ash: "…"
 
 > election vote capital Wren Ash
-Your ballot: 1. Wren, 2. Ash. You can change it until 17 Dec 20:00. It is secret; the count will publish every ballot
-without names.
+Your ballot: 1. Wren, 2. Ash. You can change it until 17 Dec 20:00. It is secret; the count will publish every ranking
+without names or weights.
 
 (at the close)
 > election capital
 Speaker of the Capital House — Wren, seated 17 Dec 20:00. Unattested.
   Round 1: Wren 48% · Ash 40% · Bea 12% → Bea out. Round 2: Wren 58% · Ash 42% of the weight cast.
-  Ballots (no names): …
+  Rankings (no names, no weights): …
 
 > election attest capital      (the Clerk of the Courts)
 You attest the Capital House's election of Wren. On the record.
@@ -303,9 +303,8 @@ the Courts · nothing to attest.
 
 - The **livestream crawl**: a bill's certified carriage, enactment or veto as one crawl line each. A house's election: the
   global office-changed event when its Speaker is seated (E5).
-- The **front page**: the Fund chamber row.
-- **Notices**: the author when their bill is seconded, carried, enacted, vetoed or lapsed; a candidate when nominations
-  close and when the count is certified.
+- The **front page**: the Fund chamber row — the Capital House's total capital and its member count (G20).
+- **Notices**: the author when their bill is seconded, carried, enacted, vetoed or lapsed (G12).
 
 ### Names
 
@@ -481,7 +480,7 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
     window's end; the vote opens for 7 days; standing is now refused.
 15. **instant · player.** A, B, C vote ranked ballots; one changes theirs.
 16. **staged.** The window closes: the ranked count certifies itself and W is seated; `office` shows W; the office-changed
-    event fires; the anonymous ballots and rounds are published and recompute to the same result; the election shows
+    event fires; each round's totals and the rankings (no names, no weights) are published; the election shows
     unattested. Staged twins: a tie runs off between the tied; a runoff nobody votes in reopens nominations.
 17. **instant · player.** K attests; `election capital` shows it attested. W now holds the pen over the house's
     namespace and certifies the house's next count (step 9).
@@ -502,8 +501,8 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
 - Nothing passes while two houses lack a quorum.
 - The Capital House has a public room under its Speaker's pen.
 - A vacant Speaker seat is filled by its own house, with nobody running it — nominations open until the house's
-  closing count certifies, then a 7-day weighted ranked-choice vote certifies itself; the ballots are secret, published
-  without names and recomputable by anyone; a tie runs off; the Clerk of the Courts attests it, and the seating never
+  closing count certifies, then a 7-day weighted ranked-choice vote certifies itself; the ballots are secret — each round's totals
+  and the rankings are published, without names or weights (G5); a tie runs off; the Clerk of the Courts attests it, and the seating never
   waits on that.
 - After a restart, all of it holds.
 
@@ -525,7 +524,7 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
    | parameter | placeholder |
    |---|---|
    | a house carries a bill | support > oppose, **and** support ≥ ⅓ of the house's total weight |
-   | quorum | ⅓ of the house's total weight has taken a position (abstaining counts) |
+   | quorum | ⅓ of the house's total weight has taken a position, support or oppose (G6) |
    | conviction's build | 7 days to full (Standing Act S.4, already law) |
    | seeking a second | lapses after 14 days |
    | on the floor | lapses after 60 days without passing |
@@ -555,6 +554,33 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
 
 7. ~~!789 first~~ — **resolved**: the law pack (!789) merged as ee40859574; the `law` kind, the constitution and the
    Acts with their subjects are on master.
+
+## Questions the planner raised (the owner, 2026-12-10: *"agree with all"*)
+
+- **G5 — a weighted secret ballot:** each round's totals and the rankings are published, **without names or weights**
+  (with public capital weights, a weighted ballot names its voter); the weighted count is not redone by members.
+  Weight is measured at the close.
+- **G6 — quorum:** the weight that has taken support or oppose; no abstain command.
+- **G7 — after a crossing:** a crossed count certifies at the window's end only if it still carries then;
+  certification is final; a bill is never certified "not carried" — it lapses; a third house certifying while the bill
+  is with the PM changes nothing (the override follows a veto).
+- **G8 — "took a position":** ever held one on that bill, on any version, including before becoming PM.
+- **G9 — `bill amend`:** the same number, a new version; the old version leaves the floor; positions do not carry.
+- **G10 · G11 · G14 — the words:** every reply, refusal and crawl line the transcript does not word, and the date words
+  a deadline prints, drafted in one pass for the owner's read before the build.
+- **G12 — notices:** the bill author's notices stay; no candidate notices (E5).
+- **G13 — settings:** under `legislature.*`.
+- **G15 — `standing`:** with the faucets off, *Play: the grant only · Make: none yet*.
+- **G16 — the faucets off:** only the taps that mint consumer and labor standing; renown and authorship keep their other
+  readers.
+- **G17 — the law's text:** the build updates provisions' status notes only; rewriting a provision is a law
+  conversation with the owner.
+- **G18 — the nightly wipe:** bills, positions, ballots and elections are wiped with accounts and seats.
+- **G19 — the seal disclosure:** goes with seals' encryption (non-goal).
+- **G20 — the front page's Fund row:** the Capital House's total capital and its member count.
+- **G22 — the grant:** given at first arrival wherever the start location is; it moves with a Compact-character
+  change.
+- **G1–G4 — subjects at paths:** next, as one proposal.
 
 ## ⚠ The house's election — open, one at a time (2026-12-10)
 
