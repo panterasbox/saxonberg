@@ -118,6 +118,7 @@ the subject; posts are its record.*
 - **Seals' encryption** (rule D: keys the operator does not hold) → separation-of-powers-slate § 7q rule D, before the
   legislature controls money or 1.0. This build **discloses** (the Speaker's page and the oath say the operator
   promises not to read sealed data).
+- **Coercion-resistant, verifiable voting (receipts)** → voting-slate § 2, before a high-stakes election.
 - **Rule B (one house's sealed rooms at a time)** → the owner's open question in § 7q; nothing here limits it.
 - **Committees, the budget committee, house bylaws beyond the interim election bylaws** → § 7d, § 7q item 7.
 - **The legislature's staff (LLM digests, duplicate checks)** → § 7c.
@@ -264,7 +265,8 @@ You stand for Speaker of the Capital House. Your statement is on the record.
 The founder will not vote in this election. On the record.
 
 > election vote Wren Ash
-Your ballot: 1. Wren, 2. Ash. You can change it until 17 Dec 20:00. Your receipt: 7F3K-29QA.
+Your ballot: 1. Wren, 2. Ash. You can change it until 17 Dec 20:00. It is secret; the count will publish every ballot
+without names.
 
 > election certify      (the founder, after the close)
 Certified: Wren is Speaker of the Capital House (round 2: Wren 58% · Ash 42% of the weight cast). Wren is seated.
@@ -289,7 +291,7 @@ Speaker or Clerk · nominations are closed · not standing · the vote is not op
 **bill**, **the floor**, **a second**, **support / oppose / drop**, **the Capital House / the Labor House / the
 Consumer House**, **chamber**, **the roll**, **quorum**, **carried / not carried / no quorum**, **certify**, **the
 Clerk of the House**, **caretaker**, **signed / enacted by silence / vetoed / overridden / enacted / lapsed**, **the
-room**, **the first election**, **the trigger**, **stand**, **declare**, **ballot**, **receipt**, **seated**.
+room**, **the first election**, **the trigger**, **stand**, **declare**, **ballot**, **seated**.
 ⚠ The law's owed rename: the **Producer House** becomes the **Labor House** (Offices Act header, legal census).
 
 ### Defaults and settings
@@ -386,7 +388,7 @@ Elsewhere: the front page's Speaker-vote block and the Fund chamber row.
 - **Positions are public**; the secret-ballot list is empty until the law adds to it (§ 7b).
 - **The founder cannot veto a bill they took a position on** (§ 7q).
 - **The first election**: the trigger by hand, posted publicly (go-live § 14.4), nominations with statements, the
-  founder's declaration, a weighted ranked-choice secret ballot with receipts, the founder certifying (§ 7q,
+  founder's declaration, a weighted ranked-choice secret ballot (no receipts), the founder certifying (§ 7q,
   voting-slate § 2).
 
 ## Lens pass
@@ -424,8 +426,7 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
 14. **instant · player.** F opens the election; W and A stand with statements; B cannot vote yet; nominations close
     at their time (staged).
 15. **instant · player.** F declares abstain; the record shows it.
-16. **instant · player.** A, B, C vote ranked ballots, each gets a receipt; one changes their ballot; the window closes
-    (staged).
+16. **instant · player.** A, B, C vote ranked ballots; one changes their ballot; the window closes (staged).
 17. **instant · player.** F certifies: the ranked count is shown, W is seated as Speaker of the Capital House; the
     crawl carries the line; `office` shows W; W now holds the pen over the house's namespace and certifies the
     house's next count; anyone recounts from the published ballots.
@@ -445,8 +446,8 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
   cannot veto a bill they took a position on.
 - Nothing passes while two houses lack a quorum.
 - The Capital House has a public room under its Speaker's pen.
-- The first election runs from the posted trigger to a seated Speaker, every ballot verifiable by its voter and the
-  count recomputable by anyone.
+- The first election runs from the posted trigger to a seated Speaker; the ballots are secret, published without names,
+  and the count is recomputable by anyone.
 - The owner can read the four watch numbers any time.
 - After a restart, all of it holds.
 
@@ -486,9 +487,11 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
    no Speaker the count simply certifies itself: no caretaker certifies. This also reconciles the law branch's
    legislature paper (*"pure arithmetic … the code does it"*).
 
-5. ⚠ **Verifiable voting** — voting-slate § 2 decided *"full end-to-end verifiable (coercion-resistant) voting comes
-   before any election where a single ballot could decide the result"*. With a few patrons and the founder's majority,
-   a single ballot could decide the first election. Build it here, or accept receipts-only for the first election?
+5. ~~Verifiable voting~~ — **decided** (the owner: *"go with 3, verifiable voting later"*): the first election is a
+   **secret ballot with no receipts** — the anonymous ballots and the count are published, so anyone can recount, but no
+   voter can prove (or sell) how they voted. Coercion-resistant, end-to-end verifiable voting (voting-slate § 2) comes
+   before elections where a single ballot decides something high-stakes → voting-slate § 2.
+
 6. **The Producer → Labor House rename** — in this build?
 7. **!789 first** — this build depends on the `law` kind; land !789 before the plan?
 
