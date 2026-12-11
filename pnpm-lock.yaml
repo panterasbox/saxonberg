@@ -17,6 +17,9 @@ importers:
       '@saxonberg/content-base-library':
         specifier: workspace:*
         version: link:packages/content/base-library
+      '@saxonberg/content-compact-law':
+        specifier: workspace:*
+        version: link:packages/content/compact-law
       '@saxonberg/content-corpo-aevex':
         specifier: workspace:*
         version: link:packages/content/corpo-aevex
@@ -392,6 +395,18 @@ importers:
         version: 2.9.0
 
   packages/content/base-library:
+    dependencies:
+      '@saxonberg/content-platform':
+        specifier: workspace:*
+        version: link:../platform
+      '@saxonberg/server':
+        specifier: workspace:*
+        version: link:../../server
+      '@saxonberg/types':
+        specifier: workspace:*
+        version: link:../../types
+
+  packages/content/compact-law:
     dependencies:
       '@saxonberg/content-platform':
         specifier: workspace:*
@@ -1008,6 +1023,9 @@ importers:
       '@saxonberg/content-arcana':
         specifier: workspace:*
         version: link:../arcana
+      '@saxonberg/content-compact-law':
+        specifier: workspace:*
+        version: link:../compact-law
       '@saxonberg/content-corpo-aevex':
         specifier: workspace:*
         version: link:../corpo-aevex

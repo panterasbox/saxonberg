@@ -1,0 +1,34 @@
+# The engine reads measurements, never valuations — one of the game's own
+# rules, received from the code that implements it (Position.fromData and the
+# closed hiring vocabulary; lint:openings). Census:
+# docs/slates/society/principle-census.md § The game's own rules (Engine
+# reads measurements, never valuations).
+title: Measurements, Never Valuations
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/measurement.md § Consumption confers monopoly; § Tier B, B8
+    - docs/subsystems/employment.md § The opening, the criterion, and the sign
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          The engine decides nothing on a valuation of a person — a score that
+          combines several kinds of measurement under chosen weights, such as
+          renown or wealth. It may decide on a measurement of one kind, such as
+          a band of competence in one discipline or a count of finished gigs.
+        enforcement: wall
+        cites: [commerce-act/2.3]
+        deliberation: [Position.fromData throws on an unknown requirement key; lint:openings]
+      - id: "1.2"
+        text: >-
+          The engine keeps no ranking of persons of its own.
+        enforcement: norm
+        deliberation: [measurement.md § no leaderboard of ours]

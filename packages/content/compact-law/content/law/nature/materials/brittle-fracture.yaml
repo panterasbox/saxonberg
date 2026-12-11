@@ -1,0 +1,99 @@
+# Brittle fracture — a law of nature, received from the code that implements it
+# (platform IntegrityMixin.sufferImpact, impactStrengthJ, the flaw record;
+# Integrity.ringBy). Census: docs/slates/society/principle-census.md
+# § Materials and making (brittle bodies break by cause).
+title: Brittle Fracture
+instrument: natural
+status: draft
+version: v0
+anchor: "Fracture mechanics (wikidata:Q957852)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/materials-response.md § Brittle bodies break by a cause
+departs:
+  - Strength grows with the square of volume against a reference volume, standing in for wall thickness and flaw size.
+  - Only bodies of a material tagged brittle break; any other body dents and never shatters.
+  - A floor's say is a ratio of hardnesses, not a contact duration.
+articles:
+  - id: "1"
+    title: What breaks a thing
+    provisions:
+      - id: "1.1"
+        text: >-
+          A brittle thing breaks only by a cause: a drop, a throw or a blow.
+          Handling, putting down and carrying never break it.
+        enforcement: wall
+        deliberation: [IntegrityMixin.sufferImpact — callers drop, throw, blow]
+      - id: "1.2"
+        text: >-
+          A dropped thing takes E = m·g·h, where g is its place's gravity and
+          h is {impact.dropHeightM} m. Where g is 0 it does not fall.
+        enforcement: wall
+        deliberation: [IntegrityMixin.fallOnto]
+        cites: [weight/1.2]
+        parameter: { key: impact.dropHeightM, value: 1, range: [0.5, 2], setBy: the Prime Minister }
+      - id: "1.3"
+        text: >-
+          A brittle thing's strength, in J, is
+          toughness × V × (V ÷ {impact.referenceVolumeM3} m³) ×
+          {impact.fractureShare} × max(0.1, soundness), with toughness in
+          J/m³, V = m/ρ in m³, and soundness its condition if it wears, else
+          its integrity (2.1). A thicker wall is disproportionately stronger.
+        enforcement: wall
+        deliberation: [impactStrengthJ; DurableMixin.getCondition]
+        parameter: { key: [impact.referenceVolumeM3, impact.fractureShare], value: [0.0001, 0.0018], range: [[0.00005, 0.0002], [0.0009, 0.0036]], setBy: the Prime Minister }
+      - id: "1.4"
+        text: >-
+          The energy delivered is scaled by min(1, floor hardness ÷ the
+          thing's hardness), hardnesses in MPa and the thing's at least 1:
+          soft ground takes the blow, hard stone gives it back. A floor of no
+          known material counts as hard as the thing; a floor material with
+          no hardness takes the whole blow.
+        enforcement: wall
+        deliberation: [sufferImpact — the floor's say]
+      - id: "1.5"
+        text: >-
+          Delivered energy below 0.5 × its strength does nothing. Below its
+          strength it cracks. Past its strength it breaks into its material's broken form
+          at its own mass, and what it held falls to the floor.
+        enforcement: wall
+        deliberation: [sufferImpact; Material.brokenTemplate]
+  - id: "2"
+    title: Flaws
+    provisions:
+      - id: "2.1"
+        text: >-
+          Damage is recorded as flaws, seen or hidden. Integrity is
+          max(0.1, 1 − Σ penalty): a crack 0.5, a hole 0.5, a dunt 0.3, a burn
+          0.25, a slash 0.2, a check 0.15, a nick 0.05; a mended (riveted or
+          patched) flaw counts half. Faults of the making (misrun, shrinkage,
+          blowhole) cost no integrity.
+        enforcement: wall
+        deliberation: [IntegrityMixin.getIntegrity; flaws]
+      - id: "2.2"
+        text: >-
+          A fault in the making caps a thing's grade and never lowers it
+          further: a misrun or a blowhole at poor, shrinkage or a check at
+          fair.
+        enforcement: wall
+        deliberation: [gradeAfterFaults]
+      - id: "2.3"
+        text: >-
+          An unmended crack leaks {flaws.leak.crackLPerHour} L an hour and an
+          unmended hole {flaws.leak.holedLPerHour} L an hour, each times
+          √(head in m) times the body's scale in m. A glaze stops the pores,
+          not the crack.
+        enforcement: wall
+        parameter: { key: [flaws.leak.crackLPerHour, flaws.leak.holedLPerHour], value: [4, 640], range: [[2, 8], [320, 1280]], setBy: the Prime Minister }
+        deliberation: [Flawed.flawLeakLPerHour; Bulkable.leakLPerHour]
+      - id: "2.4"
+        text: >-
+          Struck, a brittle or metal thing with no flaw rings clear if it is
+          metal or at least {impact.ringsAboveHardness} MPa hard; a flawed one
+          buzzes; anything else sounds dead. A hidden flaw can be heard.
+        enforcement: wall
+        deliberation: [Integrity.ringSound]
+        parameter: { key: impact.ringsAboveHardness, value: 55, range: [30, 110], setBy: the Prime Minister }

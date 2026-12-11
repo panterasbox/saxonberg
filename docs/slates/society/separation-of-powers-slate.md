@@ -153,6 +153,13 @@ we need amendments for it in the manifesto."*
 
 ## 6. ⭐⭐⭐ The procedure law — routine work under standing authority **[LEAN — a draft]**
 
+> ⚠⚠ **DEFERRED ON PURPOSE (owner, 2026-12-06), not drafted with the legal code:** *"that's probably going to be
+> the central tension of the body politic — how much authority should be centralized vs distributed. Executive
+> authority is the centerpiece of that tension because it's what you see every day."* The six classes below are
+> the dial for how much the executive does without asking; the founder does not set it in advance. Before
+> ratification the operator's fiat covers executive change; the legislative half (bills, the floor) is drafted
+> separately as the Rules of the Floor.
+
 The owner: *"It probably depends on the change, and we'll have to come up with law that describes
 this. People have to be able to make routine fixes to code or content without going through
 democratic machinery. But we don't ever want anyone operating outside the law."*
@@ -1641,7 +1648,7 @@ terms anyone gets, on the record**, never special ones.
 
 ### The statute book — start it now **[DECIDED]**
 
-`docs/compact/law/`, beside the draft constitution and the founding charter. Three statutes, **received
+~~`docs/compact/law/`~~ → **the `compact-law` pack at `/compact/law/` (2026-12-05)**, beside the constitution as it moves in. Three statutes, **received
 law** the founder enacts under Art. XI and the legislature may amend:
 
 1. **The Procedure Act** — § 6 as statute text; every merge carries its class and authority; its first

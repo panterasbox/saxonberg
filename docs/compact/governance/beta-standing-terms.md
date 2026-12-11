@@ -49,9 +49,9 @@ your founding-supporter mark stay.
    published, with the date it took effect.
 3. **One posted rate.** During the beta, each net dollar earns **[RATE]** units of capital standing. A change to the
    rate is posted before it applies and never changes standing already earned.
-4. **Giving more earns proportionally less.** Standing is figured per person per month on a **concave curve**, so
-   $50 in a month earns meaningfully less than ten times $5. This keeps any one person from buying the floor.
-   **[The curve is published here when set.]**
+4. **Every dollar counts the same.** Standing is proportional to what you give: $50 earns ten times what $5 does.
+   A change to this, such as a curve that favors many small gifts, is made only by the process in item 3 and never
+   changes standing already earned.
 5. **Standing fades while you are away.** Capital standing decays when you are not taking part, so the people who are
    present carry the floor. **[The decay rate is published here when set.]**
 6. **It needs a Pantera's Box account.** Support from a Twitch, YouTube, Kick or Patreon account is held under that account

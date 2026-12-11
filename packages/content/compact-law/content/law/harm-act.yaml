@@ -1,0 +1,162 @@
+# The Harm Act — legibility of violence. Received law written by the founder,
+# in force since the code implemented it (CombatSanctuary + CombatVenue hooks,
+# CombatTerms + AttackController, AccountabilityEvent / deriveBlame, the
+# trap's and the meal's producers, CombatLogic.mayDeliverToImpl).
+#
+# ⭐ The owner, 2026-12-06: the platform stays as hands-off of player-versus-
+# player as it can. Whoever holds a place decides how violence goes there,
+# if at all; the platform offers a menu of reasonable options; and this Act
+# exists so that a player can always know what is allowed, and where, and
+# what was done. "A fight isn't just a fight": a hunt and a grudge are
+# different acts, and the record keeps them apart. (And see the 2026-11-17
+# stance: venues state their rules in content so everyone knows what to
+# expect where.) Census: § M.
+title: The Harm Act
+instrument: structural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/accountability.md
+    - docs/subsystems/combat.md § Terms & consent
+    - docs/subsystems/combat-hooks.md
+    - docs/subsystems/ranged.md § The consent gate
+    - 'owner, 2026-12-06 — "this harm law is really just about making sure it''s all legible enough for players to know what''s allowed and where"'
+articles:
+  - id: "0"
+    title: Institutions
+    provisions:
+      - id: "0.1"
+        text: >-
+          Whoever holds a place decides how violence goes there: whether a
+          fight may start, and what follows one. This Act sets no rule of its
+          own about fighting between members.
+        cites: [title-act/1.1]
+        deliberation: [owner, 2026-12-06 — creators decide PvP for themselves, if at all; owner, 2026-11-17 — venues state their rules in content]
+      - id: "0.2"
+        text: >-
+          The platform offers every holder the same tools for it: a place that
+          refuses any fight from starting; a place that answers a fight — by
+          witnessing it, by its people stepping in, or by consequence; and the
+          terms on which a fight is fought.
+        enforcement: wall
+        deliberation: [CombatSanctuary.combatSanctuaryRefusal (the lounge); CombatVenue hooks — onCombatOpened, first blood, resolved; CombatTerms]
+      - id: "0.3"
+        text: >-
+          The executive keeps the record of harm: who harmed whom, on what
+          terms, and whether the one harmed consented. It records harm; it does
+          not forbid it.
+        enforcement: wall
+        deliberation: [accountability_events — append-only]
+      - id: "0.4"
+        text: >-
+          A body of people is the organization that fields a character — its
+          employer, or the institution its row names. Any member may read a
+          body's record: what it has lost, and what it answers for. A member's own record of harm is read by no
+          member.
+        enforcement: wall
+        cites: [interpretation-act/5.1]
+        state: "a gap: no reader shows a person the harms done to them or by them"
+        deliberation: [AccountabilityApi.institutionRecordFor; chronicle <a body of people>]
+  - id: "1"
+    title: Knowing the rules
+    provisions:
+      - id: "1.1"
+        text: >-
+          Unless its holder has made it a sanctuary, a fight may start in any
+          place, and nothing follows from the place itself.
+        enforcement: wall
+        deliberation: [sanctuaryRefusalFor — only the lounge implements it]
+      - id: "1.3"
+        text: >-
+          A holder declares its place's rule on violence with its title pen,
+          choosing from the tools of 0.2. The executive keeps the declaration,
+          and anyone may read it before acting there.
+        state: "uncodified — today a place's rule is code on its class; a sanctuary says so only when a fight is refused, and no reading shows a place's rule beforehand"
+        deliberation: [owner, 2026-11-17 — "so everyone knows what to expect where"; owner, 2026-12-06 — legibility is the purpose of this Act]
+      - id: "1.2"
+        text: >-
+          A place that refuses a fight says why, in words, to the one who tried
+          to start it.
+        enforcement: wall
+        deliberation: [combatSanctuaryRefusal returns player-readable prose]
+  - id: "2"
+    title: Terms and consent
+    provisions:
+      - id: "2.1"
+        text: >-
+          A fight has terms: lethal or not, and when it stops — at first blood,
+          a yield, incapacitation, or death. Each side's standing settings
+          propose terms. Where they differ only on when it stops, the milder
+          stop applies without asking. Where they differ on whether it is
+          lethal, the one attacked is asked: accepting takes the attacker's
+          terms, declining takes their own.
+        enforcement: wall
+        deliberation: [CombatTerms.reconcile; AttackController — conflict is only a lethality mismatch]
+      - id: "2.2"
+        text: >-
+          Terms imposed on someone who could not or did not agree are recorded
+          as not consented. No one consents to a trap, or to food someone else
+          made.
+        enforcement: wall
+        deliberation: [AttackController — imposed on a session-less defender; the ambush kill; a snare is never agreed to; the bad meal]
+      - id: "2.3"
+        text: >-
+          A blow that would spread to others is refused before it lands unless
+          every other sentient it would reach already stands under terms they
+          consented to with the one striking.
+        enforcement: wall
+        judges: { criterion: consented terms with every sentient in the spread, appeal: none }
+        deliberation: [CombatLogic.mayDeliverToImpl — a bystander never agreed to the fight]
+  - id: "3"
+    title: Reading the record
+    provisions:
+      - id: "3.1"
+        text: >-
+          A harm is recorded by what delivered it and knows its terms: a fight,
+          a trap a member set, or food a member made and another ate. Harm from
+          the world itself, or from a member's own food, names no one.
+        enforcement: wall
+        deliberation: [producers — combat; HazardMixin (placedBy only); Metabolic (maker is somebody else)]
+      - id: "3.2"
+        text: >-
+          The record reads a harm as a crime when the sentient harmed did not
+          consent — for a death, when they were killed under lethal terms they
+          did not consent to. This is how the record tells a hunt from a
+          grudge; what follows from it is for the place, and for the law that
+          later attaches a consequence.
+        enforcement: witness
+        judges: { criterion: the earliest death or harm on the record, its terms and consent, appeal: none — no consequence yet follows }
+        deliberation: [deriveBlame — death → lethal ∧ ¬consented ∧ sentient; harm → ¬consented ∧ sentient]
+      - id: "3.3"
+        text: >-
+          The reading is made each time the record is read, so a change to it
+          re-reads every harm already recorded and rewrites none.
+        enforcement: wall
+        deliberation: ["re-legislating what counts as a crime re-scores history without rewriting a single row"]
+      - id: "3.4"
+        text: >-
+          Every recorded harm names the person who did it and the person
+          harmed, and the body each was fielded by: the body of the one harmed
+          always, as its loss; the body of the one who did it only when the
+          harm reads as a crime. A crime done at another's recorded direction
+          names the one who directed it too.
+        enforcement: wall
+        deliberation: [killerFor crime-gated; victimFor never gated; directedBy → commandResponsible]
+      - id: "3.5"
+        text: >-
+          Harm inside a sandbox reads as no one's crime and no body's loss.
+        enforcement: wall
+        cites: [record-act/4.1]
+        deliberation: [circle-marked rows dropped]
+      - id: "3.6"
+        text: >-
+          Force used by a holder, or by its staff, to remove one who has been
+          told to leave and has not gone reads as no crime, so long as it is no
+          more than removal needs and stops when the one removed is out.
+        enforcement: witness
+        state: "uncodified — the record of harm knows no privilege: a bouncer's throw-out reads as a crime by the bouncer"
+        deliberation: ["owner, 2026-12-10 — Dave's force; the bouncer doctrine (reasonable force to remove a trespasser is privileged)"]

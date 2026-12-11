@@ -1,0 +1,52 @@
+# Ground stability — a law of nature, received from the code that implements
+# it (trade-mining Working.stabilityAt, groundRefusal, maybeRun). Census:
+# docs/slates/society/principle-census.md § Water, air and earth.
+title: Ground Stability
+instrument: natural
+status: draft
+version: v0
+anchor: "Rock mechanics (wikidata:Q1191291)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/mining.md § The face model, and support
+departs:
+  - Stability is one number from four terms, not a stress analysis.
+  - A fall blocks a face and bruises; it never closes a way, spreads, or buries anyone.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A working's stability is 0.5 + 0.5·min(1, hardness / 200 MPa) +
+          min(0.6, 0.3·support) − 0.06·open sides − 0.25·water, held between
+          0 and 1. Hardness is the host rock's, in MPa (200 MPa when the
+          ground gives none). Support is the sum of the timber sets standing
+          in the working, each counted by its condition (0–1). Open sides are
+          how many of the four level neighbors (north, south, east, west) are
+          carved. Water is the ground's wetness there (0–1).
+        enforcement: wall
+        deliberation: [Working.stabilityAt — GROUND_FLOOR, SET_WORTH, SUPPORT_CAP, SPAN_COST, WATER_COST]
+      - id: "1.2"
+        text: >-
+          Ground at or above 0.55 is sound. Below 0.55 it is working and
+          gives warning. Below 0.35 it is bad, and work there is refused,
+          naming the cause: wet when water is above 0.5, otherwise the span at
+          4 open sides, otherwise the back.
+        enforcement: wall
+        deliberation: [WORKING_BELOW, BAD_BELOW; groundRefusal names the state]
+      - id: "1.3"
+        text: >-
+          Nothing rolls. In ground that is not sound, the cut that takes a
+          face's last lump runs: the face is blocked and the hewer takes a
+          40 J blunt blow to the torso. A fall never blocks a way.
+        enforcement: wall
+        deliberation: [Working.maybeRun — a threshold, never a roll; BRUISE_J 40]
+      - id: "1.4"
+        text: >-
+          A working persists only while it is shored.
+        enforcement: wall
+        deliberation: [shore promotes a cell from Provisional to Held]

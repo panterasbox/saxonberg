@@ -1,0 +1,65 @@
+# The weakest-link grade — one of the game's own rules, received from the
+# code that implements it (Grade.deriveAtFixedControl in lib/craft/Grade.ts;
+# the craft-resolve grade). Census:
+# docs/slates/society/principle-census.md § The game's own rules
+# (Weakest-link grade).
+title: The Weakest-Link Grade
+instrument: natural
+status: draft
+version: v0
+anchor: "Liebig's law of the minimum (wikidata:Q428265)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/crafting.md § Value-objects & vocabulary (Grade)
+    - docs/subsystems/husbandry.md § Why competence sharpens instruments and never multiplies yield
+departs:
+  - Quality is one ordinal band (poor, fair, fine, exceptional, masterful), not a measured quantity.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A made thing's grade starts at the lowest grade among its inputs, on
+          the ladder poor, fair, fine, exceptional, masterful. An ungraded
+          input counts as fair, and a making with no inputs is fair. A thing
+          assembled from parts is graded as its worst part.
+        enforcement: wall
+        deliberation: ["Grade.deriveAtFixedControl — min across input grades, fair fallback; CraftingLogic candidate grade defaults to fair"]
+      - id: "1.2"
+        text: >-
+          A build matches a recipe while every slot's share of its mass is
+          within {crafting.proportion.tolerance} of the recipe's share. The
+          tolerance is absolute, in share points: 0.12 lets a slot the
+          recipe sets at 0.30 sit anywhere from 0.18 to 0.42. It loses one
+          band when its worst slot is off by more than a third of that, and
+          two when off by more than two thirds. A matched recipe's base
+          grade is then a floor.
+        enforcement: wall
+        parameter: { key: crafting.proportion.tolerance, value: 0.12, range: [0.06, 0.24], setBy: the Prime Minister }
+        deliberation: ["CraftingLogic.proportionBands; recipe.getBaseGrade max"]
+      - id: "1.3"
+        text: >-
+          Meat cooked by a method that suits its texture gains one band, and
+          one that does not loses one; cuts of opposite fit in one pot cancel.
+        enforcement: wall
+        deliberation: [CraftingLogic.applyMethodFit — net of Texture.fit over muscle inputs, clamped to the ladder]
+      - id: "1.4"
+        text: >-
+          A grade never falls below the control band of a tool the making
+          used for the capability that carries control (an anvil, a shaker,
+          a pot): skill built into the tool is a floor, never a raise above
+          it.
+        enforcement: wall
+        deliberation: [CraftingLogic.applyControlFloor — max only]
+      - id: "1.5"
+        text: >-
+          The provisions apply in order: 1.1, then 1.2's lost bands, then a
+          matched recipe's base grade as a floor, then 1.3, then 1.4. A
+          recipe worked at a station, not built by hand, skips 1.2's lost
+          bands and 1.3.
+        enforcement: wall
+        deliberation: ["CraftingLogic.mintFromBuildImpl → mintWorkpiece / mintVessel; craftImpl — min, base, control floor"]

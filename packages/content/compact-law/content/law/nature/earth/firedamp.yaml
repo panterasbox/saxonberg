@@ -1,0 +1,77 @@
+# Firedamp — a law of nature, received from the code that implements it
+# (/system/ground Deposit.gas; trade-mining Working.settleGas, drain; platform
+# FireLogic.flammableMediumCheck, Burner.flameEnclosed). Census:
+# docs/slates/society/principle-census.md § Water, air and earth.
+title: Firedamp
+instrument: natural
+status: draft
+version: v0
+anchor: "Firedamp (wikidata:Q394497)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/mining.md § The third damp — firedamp, and the remedy is an OBJECT
+    - docs/subsystems/fire.md § flammableLimit
+departs:
+  - The gas behind a face recharges by a half-life, not by the rock's real desorption.
+  - A flash burns all of the gas at once and harms only those in the place; there is no explosion travelling through the workings.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Ground whose deposit names a burnable gas gives it off below the
+          depth and at the strength (a share, 0–1) the deposit states. The
+          share standing in a working there is strength × (1 − a) × (1 −
+          the share already drawn off), where a is the working's air.
+        enforcement: wall
+        cites: [mine-air/1.1]
+        deliberation: ["Deposit.gas { material, belowZ, strength } → gasAt(z); Working.settleGas"]
+      - id: "1.2"
+        text: >-
+          The measures behind a working hold 20 times the working's own volume
+          of gas. What has been drawn off decays by half every 6 game-hours,
+          so the measures fill again.
+        enforcement: wall
+        deliberation: [FIREDAMP_RESERVOIR_MULTIPLE 20, FIREDAMP_RECHARGE_HALF_LIFE_S 6 h]
+      - id: "1.3"
+        text: >-
+          A burnable gas whose share is at or above its flammable limit
+          flashes when a naked flame is in the place. The limit is the gas's
+          own, or {fire.flammable.ignitesAt} when it states none. The flash
+          draws that gas out of the air and delivers {fire.flammable.flashEnergy}
+          J × (share ÷ limit) of heat to the torso of everyone in the place.
+          Where several gases qualify, the one furthest over its limit by
+          that ratio flashes.
+        enforcement: wall
+        deliberation: [FireLogic.flammableMediumCheck]
+      - id: "1.4"
+        text: >-
+          An enclosed flame does not set it off. A flame held by someone in
+          the place counts as in the place; one packed deeper does not.
+        enforcement: wall
+        deliberation: [Burner.flameEnclosed; nakedFlameIn — one level deep]
+      - id: "1.5"
+        text: >-
+          The gas can be drawn off into a gas-tight vessel with its lid shut,
+          and carried away.
+        enforcement: wall
+        deliberation: [Working drain — the RGO law applied to a hazard]
+      - id: "1.6"
+        text: >-
+          Firedamp counts against breathable air by its share like any gas,
+          so a working's air a reaches breathing through it (1.1) as well as
+          through blackdamp (mine-air/1.2). At the strengths deposits give,
+          it leaves the air breathable.
+        enforcement: norm
+        cites: [breathable-air/1.1, breathable-air/1.3, mine-air/1.2]
+        state: "one working's air is judged on two scales, blackdamp by a and firedamp by its share; see issue #227"
+        deliberation: [respiration.md — the canary answers a different question; Ferrow ~0.14 < 1 − 0.76]
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "The flammable limit for a gas that states none: {fire.flammable.ignitesAt} (a share of the air).", parameter: { key: fire.flammable.ignitesAt, value: 0.05, range: [0.03, 0.10], setBy: the Prime Minister } }
+      - { id: S.2, text: "The flash energy at the limit: {fire.flammable.flashEnergy} J.", parameter: { key: fire.flammable.flashEnergy, value: 90000, range: [45000, 180000], setBy: the Prime Minister } }

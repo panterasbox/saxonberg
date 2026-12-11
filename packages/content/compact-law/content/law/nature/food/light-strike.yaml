@@ -1,0 +1,51 @@
+# Light-strike — a law of nature, received from the code that implements it
+# (platform lib/material/Freshness.ts: Freshness.advance extraRatePerHour,
+# lightStrikeRatePerHour; the light-sensitive Material tag; the LightFilter
+# shape answered by Window and trade-glass Tinted). Census:
+# docs/slates/society/principle-census.md § Food, rot and decay.
+title: Light-Strike
+instrument: natural
+status: draft
+version: v0
+anchor: "lightstruck beer"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/spoilage.md § Light-strike — a THIRD, photochemical driver on the same gauge
+departs:
+  - The light is sampled once per reading, not integrated across the time since the last.
+  - The rate reads only the holder's blue transmittance, not the full spectrum.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A light-sensitive material in a light filter adds r =
+          {freshness.lightStrike.ratePerHour} × min(E /
+          {freshness.lightStrike.referenceLux} lx, 1) × b per game hour to the
+          rate its load grows at (microbial-spoilage/1.3), where E is the illuminance
+          in lux where its holder stands and b the share of blue light the
+          holder passes, 0 to 1.
+        enforcement: wall
+        parameter: { key: [freshness.lightStrike.ratePerHour, freshness.lightStrike.referenceLux], value: [30, 50000], range: [[15, 60], [25000, 100000]], setBy: the Prime Minister }
+        cites: [microbial-spoilage/1.3, beer-lambert/1.3]
+        deliberation: [lightStrikeRatePerHour; freshness.lightStrike.*]
+      - id: "1.2"
+        text: >-
+          A holder that is not a light filter passes no light. A material
+          without the light-sensitive tag is never light-struck.
+        enforcement: wall
+        deliberation: [LightFilter shape; the light-sensitive tag]
+      - id: "1.3"
+        text: >-
+          Light-strike is photochemical, not microbial: r raises the load
+          even where no microbe grows (a frozen food, a food at or below the
+          water floor, a material with no activation energy), and the load
+          then rises logistically at r alone. Where heat is killing the
+          load, light adds nothing.
+        enforcement: wall
+        cites: [microbial-spoilage/1.2, microbial-spoilage/1.4, microbial-spoilage/2.1, microbial-spoilage/2.2]
+        deliberation: [Freshness.advance — added to a non-negative μ only]

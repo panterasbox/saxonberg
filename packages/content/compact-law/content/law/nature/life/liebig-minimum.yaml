@@ -1,0 +1,45 @@
+# Liebig's law of the minimum — a law of nature, received from the code that
+# implements it (platform lib/husbandry/Growing: the min over satWater,
+# satLight, satRoot, satNutrient, satWarmth; platform Species.fitIn for every
+# water a species lives in). Census: docs/slates/society/principle-census.md § Life.
+title: Liebig's Law of the Minimum
+instrument: natural
+status: draft
+version: v0
+anchor: "Liebig's law of the minimum (wikidata:Q428265)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/husbandry.md § Three inputs, combined by the limiting factor
+    - docs/subsystems/husbandry.md § A fifth limiting factor, cold (farmstead W6)
+    - docs/subsystems/fishing.md § One law for every RGO — Liebig's minimum, and it names the limiter
+departs:
+  - Inputs never interact in the combining rule; an interaction is modeled only in how an input is derived.
+  - A tolerance falls off in a straight line beyond its bounds.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A plant grows at the least of its satisfactions — water, light, root
+          room, nutrient and warmth, each from 0 to 1 — never their product.
+          The least is its limiting factor, and the plant's read names it.
+        enforcement: wall
+        deliberation: ["Growing — Math.min(satWater, satLight, satRoot, satNutrient, satWarmth); getLimitingFactor"]
+      - id: "1.2"
+        text: >-
+          How well a species fits a water is the least of its factors: each
+          tolerance is 1 inside its bounds and falls in a line to 0 across its
+          margin beyond them, and the season is 0 or 1. The parameter at the
+          least is named as limiting.
+        enforcement: wall
+        deliberation: [Species.fitIn — HabitatFit.limiting]
+      - id: "1.3"
+        text: >-
+          A factor nobody models counts as 1. A habitat that does not exist
+          fits 0.
+        enforcement: wall
+        deliberation: [fishing.md — unmodelled is not zero; husbandry.md — coldStopK optional]

@@ -1,0 +1,82 @@
+# Equilibrium moisture — a law of nature, received from the code that
+# implements it (platform lib/material/Moisture.ts, the drying walk;
+# lib/material/Evaporation.ts; Wet.weatherReach; BiomeApi.airSegmentsFor).
+# Census: docs/slates/society/principle-census.md § Food, rot and decay.
+title: Equilibrium Moisture
+instrument: natural
+status: draft
+version: v0
+anchor: "equilibrium moisture content (wikidata:Q1449555)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/spoilage.md § Drying is a RATE, and the prohibition was lifted with a reason
+departs:
+  - Equilibrium moisture equals the air's relative humidity; there is no per-material sorption curve.
+  - A thing dries only by exposure rungs (enclosed, placed, on bare ground), not by a worked airflow.
+  - Drying in a gap read during wet weather loses any dry spell before it, for matter still at full moisture.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A solid's moisture (the share of its material's own water still in
+          it, 0 to 1) moves toward the air's relative humidity / 100. Where
+          no place and no biome states a humidity, it is
+          {cure.ambientHumidity} percent. It takes water back in damp air at
+          a rate of {cure.rehydrationPerHour} of the gap per game hour,
+          enclosed or not: m → m + (m_eq − m)(1 − e^(−rate·t)).
+        enforcement: wall
+        cites: [equilibrium-moisture/S.1, equilibrium-moisture/S.2]
+        deliberation: [Moisture.equilibriumMoisture; advanceMoisture — re-wetting; ambientHumidityOf]
+      - id: "1.2"
+        text: >-
+          It dries only while exposed (1.3), toward m_eq by m → m − (m −
+          m_eq)(1 − e^(−k·t)), t in game hours, with k = the thing's own
+          drying rate (else {cure.dryingPerHour}) × its exposure × the air's
+          evaporation factor. The factor is ((100 − RH) / 100) × (1 + wind /
+          5 m/s) × 2^((T − 293 K) / 10 K), T capped at 373 K; air at 100
+          percent humidity dries nothing.
+        enforcement: wall
+        cites: [equilibrium-moisture/S.3]
+        deliberation: [Moisture.advanceMoisture; Evaporation.evaporationFactor — AIR_WIND_REF_MS 5, AIR_TEMP_REF_K 293, AIR_BOIL_CAP_K 373]
+      - id: "1.3"
+        text: >-
+          A thing inside anything that is not a place has exposure 0 and does
+          not dry. A thing placed on a support takes that support's air
+          exposure, 1 by default. A thing on bare ground has
+          {cure.groundExposure}.
+        enforcement: wall
+        cites: [equilibrium-moisture/S.4]
+        deliberation: [Wet.weatherReach; Placing.getAirExposure; cure.groundExposure]
+      - id: "1.4"
+        text: >-
+          Rain soaks back in. Over t game hours of rain at R mm per hour, what
+          lands is R·t × {cure.rewetPerMm} × exposure; what goes in is the
+          lesser of that and (1 − m)(1 − e^(−s·t)), with s = the drying rate
+          of 1.2 × {cure.soakFactor} per hour. Nothing soaks through a sealed
+          outside, and a thing sealed outside and in neither dries nor takes
+          water.
+        enforcement: wall
+        cites: [equilibrium-moisture/S.5]
+        deliberation: [Moisture.reconcileWater — cure.rewetPerMm; cure.soakFactor; isSealed]
+      - id: "1.5"
+        text: >-
+          A solid that dries faster than its crack risk allows checks: when,
+          over any stretch of weather, (moisture lost per hour / (1 − m_eq)) ×
+          its crack risk exceeds {cure.crackRate}, it gains a check flaw.
+        enforcement: wall
+        cites: [equilibrium-moisture/S.6]
+        deliberation: [dryingCrackRisk; cure.crackRate]
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "The default humidity: {cure.ambientHumidity} percent.", parameter: { key: cure.ambientHumidity, value: 60, range: [40, 80], setBy: the Prime Minister } }
+      - { id: S.2, text: "The re-wetting rate: {cure.rehydrationPerHour} of the gap per game hour.", parameter: { key: cure.rehydrationPerHour, value: 0.02, range: [0.01, 0.04], setBy: the Prime Minister } }
+      - { id: S.3, text: "The default drying rate: {cure.dryingPerHour} of the gap per game hour.", parameter: { key: cure.dryingPerHour, value: 0.04, range: [0.02, 0.08], setBy: the Prime Minister } }
+      - { id: S.4, text: "The exposure of bare ground: {cure.groundExposure}.", parameter: { key: cure.groundExposure, value: 0.35, range: [0.2, 0.5], setBy: the Prime Minister } }
+      - { id: S.5, text: "Rain offered: {cure.rewetPerMm} of moisture per mm; the soak at {cure.soakFactor} × the drying rate.", parameter: { key: [cure.rewetPerMm, cure.soakFactor], value: [0.002, 4], range: [[0.001, 0.004], [2, 8]], setBy: the Prime Minister } }
+      - { id: S.6, text: "The crack rate: {cure.crackRate} per hour.", parameter: { key: cure.crackRate, value: 0.05, range: [0.025, 0.1], setBy: the Prime Minister } }

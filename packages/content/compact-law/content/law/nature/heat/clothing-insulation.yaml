@@ -1,0 +1,99 @@
+# Clothing insulation — a law of nature, received from the code that
+# implements it (platform WearableMixin.getClo, Attired.insulationAt /
+# bodyInsulation / windproofing, Material.wetProperty,
+# ThermalRegulationMixin.coatInsulation). Census:
+# docs/slates/society/principle-census.md § Heat ("Clothing insulation derives").
+title: Clothing Insulation
+instrument: natural
+status: draft
+version: v0
+anchor: "clothing insulation, clo (wikidata:Q3155532)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/thermal.md § Worn insulation is surface-weighted per part, § A body's own coat
+    - docs/subsystems/textiles.md
+departs:
+  - The still air a worn layer traps is one flat figure per layer, scaled by fit and lost as the layer wets, not computed from the gap.
+  - A body's water is not added to its mass when it is rained on; a garment's is.
+  - A garment's area is read from the first body plan it claims, not from its wearer.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A garment's insulation follows from what it is made of and how:
+          clo = (t / k_eff) / 0.155, t = mass / (density × area covered) in m,
+          k_eff = k_fiber·(1 − loft) + k_void·loft in W/(m·K). Loft is the
+          construction's. The area covered is
+          {textiles.clo.referenceSurfaceM2} m² times the skin share of the
+          parts the garment claims, or times
+          {textiles.clo.defaultCoveredFraction} if it claims none. A garment
+          missing a material, mass or density insulates 0 clo. No one writes
+          a garment's clo.
+        enforcement: wall
+        parameter:
+          key: [textiles.clo.referenceSurfaceM2, textiles.clo.defaultCoveredFraction]
+          value: [1.8, 0.3]
+          range: [[1.6, 2.0], [0.15, 0.6]]
+          setBy: the Prime Minister
+        deliberation: [WearableMixin.getClo; coveredAreaM2; M2K_PER_W_PER_CLO 0.155]
+      - id: "1.2"
+        text: >-
+          Wet fills the loft with water: k_void = 0.026 + s·p·(0.6 − 0.026)
+          W/(m·K), s the wetness (0 to 1), p the material's permeability. p
+          is 0 for a material that absorbs {wetness.impermeableBelowPct}% of
+          its dry mass or less, else min(1, absorption /
+          {textiles.clo.absorptionReference}%).
+        enforcement: wall
+        parameter:
+          key: [wetness.impermeableBelowPct, textiles.clo.absorptionReference]
+          value: [2, 40]
+          range: [[1, 5], [20, 80]]
+          setBy: the Prime Minister
+        deliberation: [Material.wetProperty; Material.permeability; K_AIR 0.026, K_WATER 0.6]
+      - id: "1.3"
+        text: >-
+          A worn layer's insulation on a part is (its clo +
+          {textiles.clo.enclosedAir} clo × (1 − its wetness)) × max(0, 1 −
+          looseness × {textiles.fit.loosenessCloPenalty}): the still air it
+          holds against the body, lost as it wets, and the gaps a loose fit
+          leaves.
+        enforcement: wall
+        parameter:
+          key: [textiles.clo.enclosedAir, textiles.fit.loosenessCloPenalty]
+          value: [0.5, 0.35]
+          range: [[0.25, 1], [0.2, 0.7]]
+          setBy: the Prime Minister
+        deliberation: [Attired.insulationAt]
+      - id: "1.4"
+        text: >-
+          A body's insulation is each exterior part's summed layers weighted
+          by that part's share of the body's skin. A bare part counts 0.
+        enforcement: wall
+        deliberation: [Attired.bodyInsulation — Meeh over BodyPlan tissue masses]
+      - id: "1.5"
+        text: >-
+          A body's windproofing is the skin-weighted sum over exterior parts
+          of its outermost layer's weave density × (1 − that layer's
+          wetness), 0 to 1; a bare part counts 0. Its use is
+          heat-budget/1.2.
+        enforcement: wall
+        cites: [heat-budget/1.2]
+        deliberation: [Attired.windproofing]
+      - id: "1.6"
+        text: >-
+          A body's own coat of fur, feather or fleece insulates by 1.1 and 1.2
+          with its depth for t, wetted by the body's wetness. A shorn fleece
+          insulates by the depth left, its depth times the share of the coat
+          grown back.
+        enforcement: wall
+        deliberation: [ThermalRegulationMixin.layerClo; tapFill]
+      - id: "1.7"
+        text: >-
+          A wet garment weighs its water.
+        enforcement: wall
+        deliberation: [Tangible.getMass wetness-aware; organisms excluded]
