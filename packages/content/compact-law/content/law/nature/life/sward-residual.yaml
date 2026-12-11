@@ -1,0 +1,57 @@
+# Sward residual and closure — a law of nature, received from the code that
+# implements it (trade-farming lib/Sward: SwardMixin's stepped growth; Field's
+# grazing ledger and mowPlanFor). Census: docs/slates/society/principle-census.md § Life.
+title: Sward Residual and Closure
+instrument: natural
+status: draft
+version: v0
+anchor: "rotational grazing — post-grazing residual (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/soil.md § The sward, and the land uses nobody declares (D7)
+    - docs/subsystems/soil.md § Residual and recovery (D9)
+departs:
+  - Every sward has one ceiling, whatever the grass (1.1).
+  - A sward is one stock of dry matter; leaf, stem and root are not told apart.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A sward holds at most 0.3 kg of dry matter per m² of its area. Its
+          residual is 0.5 of that ceiling.
+        enforcement: wall
+        deliberation: [Sward SWARD_CEILING_KG_PER_M2 = 0.3; SWARD_RESIDUAL_FRACTION = 0.5]
+      - id: "1.2"
+        text: >-
+          A sward grows at 0.008 kg per m² per game day × its growth factor (0
+          to 1) × its recovery (1.3) × (1 − the fraction of its ceiling it
+          holds), stepped at least once per game day of the time passed and
+          never past the ceiling.
+        enforcement: wall
+        deliberation: [Sward reconcile — PEAK_GROWTH_KG_PER_M2_DAY = 0.008 × factor × recovery × headroom]
+      - id: "1.3"
+        text: >-
+          A sward's recovery is 1 at or above its residual and 0.25 + 0.75 ×
+          (fraction ÷ 0.5) below it, where fraction is what it holds over its
+          ceiling. A sward is never killed by grazing.
+        enforcement: wall
+        deliberation: [Sward reconcile — OVERGRAZED_RATE_FLOOR = 0.25]
+      - id: "1.4"
+        text: >-
+          Grazing and mowing draw on the same sward. A herd on a field eats
+          its tally × 0.1 × (adult mass in kg)^0.75 kg of dry matter per game
+          day; what the sward does not give, the field's troughs give, and a
+          herd on no field eats nothing.
+        enforcement: wall
+        deliberation: [Field grazing ledger; Species.dryMatterIntakeKgPerDay = 0.1 × m^0.75; swardShortfallFed]
+      - id: "1.5"
+        text: >-
+          A cut takes everything standing above the residual. It is refused
+          when that is 0.5 kg or less.
+        enforcement: wall
+        deliberation: [Field.mowPlanFor — MIN_CUT_KG = 0.5; below-residual]

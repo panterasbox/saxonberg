@@ -1,0 +1,39 @@
+# Recoil — momentum is conserved through a working, received from the code
+# that implements it (MagicLogic.recoilOnto, called by the shove executor and
+# the earth-blunt workings). Census: docs/slates/society/principle-census.md
+# § Magic — Recoil.
+title: Recoil
+instrument: natural
+status: draft
+version: v0
+anchor: "Newton's third law of motion (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/arcane-science.md § Four consequences worth naming immediately (Every push is a shove in both directions)
+    - docs/subsystems/magic-items.md § the three item classes
+departs:
+  - Recoil is a step down in posture, not a velocity worked out from mass and energy.
+  - Bracing against the ground is not modeled; every caster takes recoil unbraced.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A working that pushes a target pushes back on whatever supplied its
+          energy: the caster for a cast, the user for a focus, the item for a
+          charged item.
+        enforcement: wall
+        deliberation:
+          - "MagicLogic.recoilOnto — the reaction follows ctx.source"
+      - id: "1.2"
+        text: >-
+          Recoil moves a body one step down: a standing body drops to a knee;
+          a body already low goes off its feet. A thing that has no posture
+          takes recoil without effect.
+        enforcement: wall
+        deliberation:
+          - "recoilOnto — Stand to Kneel, otherwise Lie"

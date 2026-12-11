@@ -6,6 +6,15 @@
 > press releases, and conviction hold/flip/tally
 > ([influence.md](../../subsystems/influence.md)). ⚠ civics.md states the
 > doctrine plainly — **no legal machinery, no statute engine**.
+> ⭐ **2026-12-05 — the Compact's law has a home:** the `compact-law` pack (root
+> `/compact`) declares the `law` document kind and ships the constitution's
+> Preamble and Article I at `/compact/law/constitution` (since 2026-12-06 the whole
+> constitution, nine articles) (`process: founding`,
+> provision ids never reused, entrenchment on Art. X's ladder). That settles
+> the Compact exception (§ Storage) as a fixed document root. Tier B (physics,
+> the game's own rules) is NOT Compact law: it is the tech tree's `Principle`
+> record ([tech-tree-slate](./tech-tree-slate.md) § 2a). Typed clauses are
+> still left.
 > **Left:** the extent-rooted placement (`<extent>/law/`) + re-deriving the
 > realm/city tier against the address model · the instrument taxonomy + the
 > closed clause-`kind` vocabulary · received law (`process: founding`) ·
@@ -530,6 +539,61 @@ law enacted itself.*
   walk](./amendment-library-slate.md), but it collides badly with
   *journalism* at exactly the point the two concepts meet. **Keep
   "docket"**; record "Journal" as lineage.
+
+## ⭐⭐⭐ Admission is legislative (owner, 2026-12-09) **[DECIDED]**
+
+Content reaches the live game four ways: in-engine on land you hold (your pen, by title); a merge into the
+repository (the repository pen); installing a pack (the PM's seat, by title to the executive's root); and the
+submission door (unbuilt, contribution-slate § 5). Installing a pack does two different things, with two pens:
+- **deploying its code and content is executive work** — the PM implements what has merged;
+- ⭐ **its claim to land it does not already hold, and any power over that land, is law** — an **act of
+  admission**: a charter granting the extent and the powers expressly (Dillon's Rule). The installer installs
+  only the claims an act authorizes (access-act 3.5; the check is uncodified).
+
+A pack that adds only under land it already holds (a trade's rows, a verb) needs no admission. Review becomes two
+questions — is the code sound (the merge), is the claim lawful (the admission) — and the submission door's
+publish application becomes the admission bill's legislative record. **The first admission is the Terminus
+Charter** (`/compact/law/terminus-charter`): received now, amendable by the legislature. In the fiction the
+realm charters the city; on the record the charter is the grant.
+
+## ⭐⭐ Statutes are for the executive; the law holds the number (owner, 2026-12-06) **[DECIDED]**
+
+- **Audience.** A statute is read by the executive — agents doing executive work and the code they write — not by
+  the public. So statutes are exact operational specs: every clause testable, a stable id the code cites, an
+  enforcement mode (wall · camera · witness · norm), and a criterion and an appeal on any clause that judges a
+  person. The constitution is for people; the Compact Papers explain both.
+- **The law is the record of truth for a legal parameter; settings is its projection.** Settings
+  (`app_settings`, 856 keys over 94 files today) stay what the code reads. For a key a law clause names, the
+  installer projects the law's value, `config` refuses the key, and it changes only by a new version of the law
+  (under fiat: an MR to the pack; after ratification: an enactment). A delegated dial is a clause with a `range`
+  and a `setBy` seat; the seat's order is a recorded act, refused outside the range (the shipped precedent:
+  `moderation.automod.bounds`). Chain: **law → recorded order → projection**, all derivable (constitution VI.1).
+- **Three kinds of setting, derived from what cites the key:** legal parameter (a law clause) · constant of
+  nature or of the game's rules (a `Principle` clause, tier B) · operational constant (neither; stays settings',
+  the PM's `config`). Values are interpolated into clause text, never restated.
+- **Build owed:** the projection, `config`'s refusal, range-checked delegated orders, and the lint — paired with
+  the `Principle` build. Docs-now: each statute's clauses cite their keys as received law.
+
+## ⭐⭐⭐ Three layers: law bounds, requirements design, plans build (owner, 2026-12-06) **[DECIDED]**
+
+The owner asked whether a planner could build the product from a statute. It cannot, and should not:
+
+| layer | says | read by | real-world analog |
+|---|---|---|---|
+| **law** | who may do what (pens), invariants, parameters | the executive, as constraints it must never violate | a regulation |
+| **requirements** | what a person does — verbs, cards, flows, the drive | the planner | the product spec |
+| **plan, code** | how | the builder | the implementation |
+
+- **Requirements cite law.** `/requirements` asks *which clauses does this build implement or touch?*; those clauses
+  become acceptance criteria observable from outside; the planner derives tests and refusals from them; the code
+  carries `@clause` citations; the clerk's check and the court verify. Law never becomes pseudocode or a template
+  language — the executive's code stays firm.
+- **Function as data is mathematics.** Where law must express a function, it states a formula over named
+  measurements ("play standing is renown, never below zero, multiplied by participation") — a parameter with
+  structure, implemented by the executive and checked by tests; never code (constitution II.1, *as the law measures
+  it*).
+- **The test for a statute:** a planner reading it cold can check its own work against every clause; what it cannot
+  decide should be the product surface only, never who may do what.
 
 ## Prose ⊗ clause authority — **RESOLVED**: they cover different ground
 

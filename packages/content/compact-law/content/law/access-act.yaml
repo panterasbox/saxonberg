@@ -1,0 +1,218 @@
+# The Access Act — the law of the pen: who may write what. Received law
+# written by the founder, in force since the code implemented it
+# (AccessLogic, AccessRegistry, ParcelApi.ownerOf, the wizard axis, the
+# code-trust lockdown, lint:compellable, lint:committees-are-players).
+# Class form, codified only. Census: § K (and § A for committees).
+title: The Access Act
+instrument: structural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/access.md
+    - docs/subsystems/call-security.md § Participant contracts
+    - owner, 2026-11-05 — the wizard axis is TypeScript only
+articles:
+  - id: '0'
+    title: Institutions
+    provisions:
+    - id: '0.1'
+      text: The executive keeps the roll of wizards and of archwizards, and any member
+        may read it.
+      enforcement: wall
+      deliberation:
+      - wizards / archwizards groups; group show
+    - id: '0.2'
+      text: The executive records who wrote each piece of content and each saved template.
+        Code written straight to the source tree, and the author of each commit, are
+        not yet reliably recorded.
+      state: uncodified in part — write -s and CMS source writes record no author;
+        git publish credits the publisher
+      deliberation:
+      - authoring_events; GitLogic --author
+    - id: '0.3'
+      text: When one body would make another act, the other body's player is asked;
+        no answer is no.
+      cites:
+      - access-act/5.1
+      deliberation:
+      - PromptApi consent
+    - id: '0.4'
+      text: The platform's repository is kept outside the polity, on its host; the
+        Prime Minister grants write access to it. It is a pen outside the polity,
+        and 3.3 governs only the polity's own pens. A member who contributes to it links
+        their repository account to their account here, so that every contribution
+        is credited to a member.
+      state: uncodified — the link is not built; access is granted by hand
+        today
+      deliberation:
+      - owner, 2026-12-06 — access granted in GitLab, the rest flowing from there;
+        a layer of our own over git, tracking members in the runtime, later
+    - id: '0.5'
+      text: No record is kept of who made or unmade a wizard, or when. The record of authorship
+        is read by no member; the repository's history is read by any signed-in member.
+      enforcement: wall
+      state: 'a gap: the makings and unmakings 6.3 relies on leave no record'
+      deliberation:
+      - readers — code census 2026-12-06 (Interpretation 5.1)
+  - id: "1"
+    title: Definitions
+    provisions:
+      - id: "1.1"
+        text: >-
+          A pen is the power to write something: a place, a document, a record,
+          a setting, or the platform's code. A wizard is a member who may write
+          the platform's code. An archwizard is a member who may make wizards.
+      - id: "1.2"
+        text: >-
+          A committee is whoever holds title to a part of the world: the
+          members of a group, or the staff and appointing authority of an
+          organization.
+        deliberation: [CompactLogic.committeeOfImpl]
+  - id: "2"
+    title: Who holds a pen
+    provisions:
+      - id: "2.1"
+        text: >-
+          Every pen over a part of the world is its holder's, as the Title Act
+          provides. Where there is no holder, or the one asking is not a member,
+          the answer is no.
+        enforcement: wall
+        cites: [title-act/2.1]
+        deliberation: [AccessLogic.can / canAtPath fail closed; isAvatarStuff]
+      - id: "2.2"
+        text: >-
+          A character the polity plays never holds a member's pen. No committee
+          has such a character as a member, and no one sits on every committee.
+        enforcement: wall
+        deliberation: ['lint:committees-are-players (0); owner, 2026-11-05 — "not even the founder"']
+      - id: "2.3"
+        text: >-
+          Use of an extent is not a pen over it.
+        enforcement: wall
+        cites: [title-act/1.2]
+        deliberation: [heldExtents reads the owner, never grants; TPA reform D11]
+  - id: "3"
+    title: The platform's code
+    provisions:
+      - id: "3.1"
+        text: >-
+          Writing the platform's code takes a wizard who also holds title to
+          where the code is written. Every other write takes title alone.
+          Running code in the world takes a wizard, inside a parcel the wizard
+          holds.
+        enforcement: wall
+        deliberation: [AccessApi.sourceWriteRefusal; EvalController → canAtPath(eval)]
+      - id: "3.2"
+        text: >-
+          Being a wizard is asked nowhere else, and grants nothing else: no
+          title, no seat, no movement.
+        enforcement: wall
+        deliberation: [lint:wizard-axis; access.md]
+      - id: "3.3"
+        text: >-
+          Whoever holds the Prime Minister's seat is an archwizard while
+          seated. There is no other archwizard until the Prime Minister makes
+          one, and only the Prime Minister may make or unmake one. An
+          archwizard may make or unmake a wizard. The world begins with no
+          other wizard.
+        enforcement: wall
+        cites: [offices-act/S.1]
+        state: "uncodified — the server seeds archwizards from its configuration at boot (ARCHWIZARD_PLAYER_IDS), a pen outside the polity; the seed must go, and the PM's act to make or unmake one is owed"
+        deliberation: ['owner, 2026-12-06 — "no other archwizards besides the PM until the PM decides otherwise"', AccessApi.setWizardMembership, AccessRegistry.holdsPrimeMinister]
+      - id: "3.4"
+        text: >-
+          Writing content never confers the power to run code. Naming code in
+          content is content; publishing code is a wizard's act.
+        enforcement: wall
+        deliberation: ['lint:instanceable; reviewer, 2026-10-02 — "naming a class isn''t code trust; publishing a class is"']
+      - id: "3.5"
+        text: >-
+          Installing a content pack takes title to the executive's root, held by
+          the Prime Minister's seat. Installing is executive work: the pack's
+          code and content are implemented. But a pack's claim to land it does
+          not already hold, and any power over that land, is admitted only by
+          an act of the legislature; the installer installs only the claims an
+          act of admission authorizes.
+        enforcement: wall
+        state: "uncodified in part — the installer grants every claim a pack declares; nothing checks it against an act of admission"
+        cites: [terminus-charter/0.1]
+        deliberation: [requiresPackInstaller; 'owner, 2026-12-09 — "admission is legislative"']
+  - id: "4"
+    title: Reading
+    provisions:
+      - id: "4.1"
+        text: >-
+          Any member may read the platform's code, and every document its
+          holder has not made private. Running a query is not a pen.
+        enforcement: wall
+        deliberation: [CatController / LsController / GrepController ungated; the author tier retired]
+      - id: "4.2"
+        text: >-
+          The raw record of errors is readable only by the Prime Minister,
+          because it carries other members' commands.
+        enforcement: wall
+        deliberation: [ErrorsRawController — pm-only]
+      - id: "4.3"
+        text: >-
+          A holder sets who may read under its extent: everyone, or only those
+          it names. A member's home is private to that member unless they open
+          it; everything else is public unless its holder closes it. No office
+          holds a standing read of homes, the executive included.
+        enforcement: wall
+        cites: [moderation/2.12]
+        deliberation: [title readers; AccessApi.readersOf / setReaders / mayRead (privacy-holes, 2026-12)]
+  - id: "5"
+    title: Compulsion and movement
+    provisions:
+      - id: "5.1"
+        text: >-
+          One body may make another act only where the act allows it, and only
+          with the consent of the other body's own player, asked every time.
+          No one may be made to speak, confer, join, give away money, or work
+          the platform itself.
+        enforcement: wall
+        judges: { criterion: the other player's consent, appeal: none }
+        deliberation: [lint:compellable — NEVER_CATEGORIES; call-security pass D8–D12]
+      - id: "5.2"
+        text: >-
+          A member may move freely only within a single extent they hold.
+        enforcement: wall
+        deliberation: [TeleportController via heldExtents (TPA reform D11)]
+  - id: "6"
+    title: The wizard's duty
+    text: >-
+      The platform's guards bind code that runs through them; a wizard can
+      write code that does not. What the guards cannot stop, this article
+      forbids.
+    provisions:
+      - id: "6.1"
+        text: >-
+          Being a wizard is a trust, not a permission. A wizard writes code only
+          within the authority their title and their seats give them, and never
+          to get around a pen they do not hold, whether or not the platform
+          could stop them.
+        enforcement: witness
+        judges: { criterion: code written to get around a pen the wizard does not hold, appeal: the court }
+        deliberation: ['wizard-duty-slate — "wizardry is a fiduciary role, not a permission"; owner, 2026-12-06 — "we expect good faith engagement from our wizards"']
+      - id: "6.2"
+        text: >-
+          The duty binds every wizard alike. Holding a seat, or acting for one,
+          is no defense.
+        enforcement: witness
+        deliberation: ['wizard-duty-slate — "a wizard is a wizard regardless of position"']
+      - id: "6.3"
+        text: >-
+          A wizard whom a court finds to have written code to get around a pen
+          they do not hold is unmade, may never be made a wizard again, and the
+          code is struck. The court may also sentence them as the Moderation Act
+          allows. No unmade wizard may be a wizard or an archwizard again, by
+          any seat they hold.
+        enforcement: witness
+        judges: { criterion: the court's finding under 6.1, appeal: the court's own process }
+        cites: [constitution/V.1, moderation/1.3]
+        state: "uncodified — the court hears moderation cases only; a wizard's case, and striking code, are later builds"
+        deliberation: ['wizard-duty-slate — disbarment, "permanent and reputational in a small community"; owner, 2026-12-06 — "the response needs to be severe"']

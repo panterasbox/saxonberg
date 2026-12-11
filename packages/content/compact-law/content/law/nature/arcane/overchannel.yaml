@@ -1,0 +1,55 @@
+# Overchannel hysteresis — casting past empty draws on the body, received from
+# the code that implements it (CasterMixin: the overchannel-strain condition,
+# clearStrainOnRecovery; the cast-time slowdown in MagicLogic). Census:
+# docs/slates/society/principle-census.md § Magic — Overchannel hysteresis.
+title: Overchannel
+instrument: natural
+status: draft
+version: v0
+anchor: "hitting the wall (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/arcane-science.md § The caster's budget (Overchannel is metabolic overdraft)
+    - docs/subsystems/magic.md § The anatomical faculty
+departs:
+  - The overdraft is a mana deficit staged into a condition, not tissue actually consumed.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A cast completed with more cost than the caster's mana leaves their
+          mana at zero and afflicts them with overchannel strain at
+          stage = max(1, round(deficit · s)), the deficit in τ and
+          s = {magic.overchannel.severityPerDeficit} stages per τ.
+        enforcement: wall
+        parameter: { key: magic.overchannel.severityPerDeficit, value: 0.1, range: [0.05, 0.2], setBy: the Prime Minister }
+        deliberation:
+          - "MagicLogic.resolveCastImpl — the overdraft arm"
+      - id: "1.2"
+        text: >-
+          Strain slows casting: cast time × (1 + 0.5 · stage).
+        enforcement: wall
+        deliberation:
+          - "MAGIC_DEFAULTS.STRAIN_SLOWDOWN_PER_STAGE = 0.5"
+      - id: "1.3"
+        text: >-
+          Strain clears only when mana recovers past
+          {magic.overchannel.clearThreshold} of the reserve, not when it climbs
+          back above empty.
+        enforcement: wall
+        parameter: { key: magic.overchannel.clearThreshold, value: 0.5, range: [0.25, 0.9], setBy: the Prime Minister }
+        deliberation:
+          - "CasterMixin.clearStrainOnRecovery"
+      - id: "1.4"
+        text: >-
+          A cast that is interrupted spends {magic.abortCostFraction} of its
+          cost and does nothing.
+        enforcement: wall
+        parameter: { key: magic.abortCostFraction, value: 0, range: [0, 0.5], setBy: the Prime Minister }
+        deliberation:
+          - "CastActivity — everything at completion; magic.abortCostFraction = 0"

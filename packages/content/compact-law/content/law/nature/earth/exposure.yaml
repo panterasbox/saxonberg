@@ -1,0 +1,102 @@
+# The exposure rule — one of our own laws of nature, received from the code
+# that implements it (platform lib/spatial/Exposure, AtmosphericMixin.exposure;
+# gates lint:envelope, lint:biome-sky). Census:
+# docs/slates/society/principle-census.md § Water, air and earth.
+title: The Exposure Rule
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/construction.md § The one fact a place decides alone
+    - docs/subsystems/construction.md § The one rule, and the Exposure it computes
+    - docs/subsystems/construction.md § Who reads it
+departs:
+  - Places have no geometry; which wall is shared is answered by which place lies next door through an exit.
+  - A place has four walls and a top; there is no per-wall layout of windows or openings.
+  - A wall lets in a fixed weight of the sky's light and the sun's heat, whatever its angle to the sun.
+articles:
+  - id: D
+    title: Terms
+    provisions:
+      - id: D.1
+        text: >-
+          A place has a top and four walls, its faces. Its top is open (no
+          roof), a roof, or a ceiling (another place of its structure stands
+          on it). A wall is a layer or layers of material, an opening, or
+          absent. An open side is a way out with no door, standing in for a
+          missing wall.
+        enforcement: norm
+        deliberation: [Exposure — ExposureTop, Face, openSides]
+      - id: D.2
+        text: >-
+          A face passes light by its transmittance T, the product over its
+          layers of e^(−α·t). An open side, or a wall that is absent, passes
+          all of it (T = 1).
+        enforcement: wall
+        cites: [beer-lambert/1.2]
+        deliberation: [Exposure.faceTransmittance]
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A place states what bounds it: its walls and its roof, each one
+          layer of a material at a thickness, a list of layers outermost
+          first, or none. What a layer does follows from its material and
+          thickness alone.
+        enforcement: wall
+        deliberation: ["lint:envelope clause (e) — no U-value, no insulated, no roofed"]
+      - id: "1.2"
+        text: >-
+          A face is exterior unless the space across it is an enclosed place
+          of the same structure — one with walls or a roof of its own —
+          joined to it by a way.
+        enforcement: wall
+        deliberation: [AtmosphericMixin.exposure — the rule applied once per place]
+      - id: "1.3"
+        text: >-
+          Rain reaches a place only when its top is open. A place holds air of
+          its own only when its top is not open and it has walls; otherwise
+          its air is the weather's.
+        enforcement: wall
+        deliberation: [Exposure.rainReaches, Exposure.holdsAir, BiomeLogic.airIsOutside]
+      - id: "1.4"
+        text: >-
+          A place's sky light fraction is 1 when its top is open and 0 under a
+          ceiling. Under a roof it is T of the roof + {light.solar.sideWeight}
+          × T of each exterior wall + {light.solar.sideWeight} for each open
+          side, at most 1. A place under a roof that has not stated its
+          construction gets 0.
+        enforcement: wall
+        cites: [exposure/S.1]
+        deliberation: [Exposure.skyLightFraction]
+      - id: "1.5"
+        text: >-
+          A place loses heat to the weather through its exterior walls and its
+          roof. A shut way between two places conducts heat through both
+          places' walls; an open one lets the air flow between them.
+        enforcement: wall
+        cites: [newton-cooling/1.1]
+        deliberation: [Exposure.exteriorAreaM2; RoomHeatExchange — one hop to the neighbor's last temperature]
+      - id: "1.6"
+        text: >-
+          Sunlight through a place's exterior faces warms it by P = I · s(t) ·
+          c · Σ T·A·w watts, where I is {light.solar.noonIrradianceWm2} W/m²,
+          s(t) the sky's light fraction at that hour and latitude, c the
+          weather's cloud dimming (0–1, 1 for a clear sky), and the sum runs
+          over the roof (when the top is a roof) and the exterior walls of
+          material: T the face's transmittance, A its area in m², and w = 1
+          for the roof and {light.solar.sideWeight} for a wall. A place that
+          has not stated its construction gains nothing.
+        enforcement: wall
+        cites: [the-sky/3.1, the-sky/3.4, exposure/S.1, exposure/S.2]
+        deliberation: [Atmospheric.solarGainW, solarAperture]
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "A wall's weight against the roof, for sky light and sunlight: {light.solar.sideWeight}.", parameter: { key: light.solar.sideWeight, value: 0.25, range: [0.1, 0.5], setBy: the Prime Minister } }
+      - { id: S.2, text: "The sun's irradiance on level ground at a clear noon: {light.solar.noonIrradianceWm2} W/m².", parameter: { key: light.solar.noonIrradianceWm2, value: 700, range: [500, 1000], setBy: the Prime Minister } }

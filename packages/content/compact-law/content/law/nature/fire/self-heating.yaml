@@ -1,0 +1,56 @@
+# Self-heating heaps — a law of nature, received from the code that implements
+# it (platform lib/thermal/SelfHeating: SelfHeatingMixin, promoted from
+# trade-farming's hay rick; the oily rag in the paint trade). Census:
+# docs/slates/society/principle-census.md § Fire.
+title: Self-Heating Heaps
+instrument: natural
+status: draft
+version: v0
+anchor: "spontaneous combustion (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/fire.md § Self-heating (paint build, 2026-10-31)
+    - docs/subsystems/painting.md § 6. The hazards
+departs:
+  - Hay is not combustible here; a hot hay rick smokes and never catches.
+  - A heap has one core temperature, stepped a game day at a time, with no profile through it.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A heap's core temperature T, in kelvin, changes per game day by
+          dT/dt = H − k × (T − T_a), never falling below T_a, where H is the
+          heat its own source makes in K per game day (tripled once T reaches
+          the runaway point, 328 K unless its kind states another), k the
+          share of its excess it sheds per game day (0.08 unless its kind
+          states another), and T_a its ambient (288 K unless its kind states
+          another). The walk is stepped at most a game day at a time and at
+          most 400 steps per read. Its band reads cold below T_a + 6 K, warm
+          below 313 K, hot below the runaway point, and smoking at or above
+          it.
+        enforcement: wall
+        deliberation: [SelfHeatingMixin.reconcileHeating — AMBIENT_K 288, RUNAWAY_K 328, RUNAWAY_MULTIPLIER 3, COOLING_PER_GAME_DAY 0.08; rickBand]
+      - id: "1.2"
+        text: >-
+          A combustible heap whose core reaches its ignition point ignites,
+          and the fire spreads from it.
+        enforcement: wall
+        cites: [ignition-energy-balance/1.1, fire-spread/1.1]
+        deliberation: [SelfHeatingMixin.catchIfHotEnough; the fire driver]
+      - id: "1.3"
+        text: >-
+          Oily rags: three or more rags carrying wet drying oil in one place
+          are a heap. A rag's H is 12 K per game day × min(1, oil thickness /
+          0.3 mm), and 12 K per game day flat past the runaway point; its oil
+          sets in 14 game days in a heap and 0.75 game days spread, and set
+          oil makes no heat. A heap sheds 0.04 of its excess per game day, a
+          spread rag 1.5. A rag at 0.1 water saturation or more makes no
+          heat. An oily rag's ignition point is at most 420 K. So a heap
+          catches and one spread rag does not.
+        enforcement: wall
+        deliberation: [Rag — HEAP_AT 3, OIL_HEAT_K_PER_DAY 12, SOAKED_COAT_M 0.0003, HEAP_OXIDATION_DAYS 14, SPREAD_OXIDATION_DAYS 0.75, HEAP_COOLING 0.04, SPREAD_COOLING 1.5, OILY_IGNITION_K 420; painting.md § 6]

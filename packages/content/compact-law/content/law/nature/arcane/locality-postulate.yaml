@@ -1,0 +1,64 @@
+# The Locality Postulate — the one impossible thing in the arcane science,
+# received from the code that implements it (platform lib/magic + MagicLogic:
+# the cast pipeline, deliverAt, the `relocate` executor on ctx.actor,
+# absorbWasteHeat and recoilOnto on the endpoint). Census:
+# docs/slates/society/principle-census.md § Magic — Locality Postulate;
+# Caster is always one endpoint.
+title: The Locality Postulate
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/arcane-science.md § The Postulate, § Four consequences worth naming immediately
+    - docs/subsystems/magic.md § relocate — the twelfth Effect, § The ranged-integration seam
+articles:
+  - id: "1"
+    title: The postulate
+    provisions:
+      - id: "1.1"
+        text: >-
+          A caster acting deliberately may move energy between their own body
+          and one chosen point, or move themselves to a chosen place, with
+          nothing in between. Nothing else breaks locality by magic.
+        enforcement: wall
+        deliberation:
+          - "MagicLogic — every Effect executor; the closed Effect union (lib/magic/Effect.ts)"
+      - id: "1.2"
+        text: >-
+          A working aimed at another person or thing reaches it only in the
+          caster's own place, and only within the spell's reach band, by
+          default {magic.spellEnvelope} (on the close · reach · near · far
+          ladder).
+        enforcement: wall
+        parameter: { key: magic.spellEnvelope, value: far, range: [close, far], setBy: the Prime Minister }
+        deliberation:
+          - "MagicLogic.deliverAt — the same-scene check and CombatApi.bandBetween"
+  - id: "2"
+    title: The caster is always one endpoint
+    provisions:
+      - id: "2.1"
+        text: >-
+          One end of every working is the body that paid for it. A working
+          never moves energy between two points neither of which is that body.
+        enforcement: wall
+        deliberation:
+          - "EffectContext — actor, origin and source"
+      - id: "2.2"
+        text: >-
+          A teleport moves only the one who works it. No working, spell or
+          item relocates a third party.
+        enforcement: wall
+        deliberation:
+          - "execRelocate lands on ctx.actor with no flag to say otherwise"
+      - id: "2.3"
+        text: >-
+          A working's waste heat and its recoil land on the endpoint that
+          paid: the caster for a cast, the item for a charged item.
+        enforcement: wall
+        cites: [casting-losses/1.1, recoil/1.1]
+        deliberation:
+          - "MagicLogic.absorbWasteHeat; MagicLogic.recoilOnto"

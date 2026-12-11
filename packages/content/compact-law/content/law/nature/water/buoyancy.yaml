@@ -1,0 +1,82 @@
+# Buoyancy — a law of nature, received from the code that implements it
+# (platform lib/encumbrance/Buoyant: BuoyantMixin; LoadBearing's borne burden;
+# WaterPlace.canRise / sinks; LocomotionLogic.engageHost's load veto).
+# Census: docs/slates/society/principle-census.md § Water, air and earth
+# (Buoyancy; Weight refuses only the way up — folded in as article 2).
+title: Buoyancy
+instrument: natural
+status: draft
+version: v0
+anchor: "Archimedes' principle; Boyle's law (Wikidata ids to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - "docs/subsystems/underwater.md § Buoyancy, weight and load in the water"
+    - "docs/subsystems/underwater.md § Crossings take real seconds"
+departs:
+  - "Air in the lungs is squeezed as 1/(1 + depth/10), one atmosphere per 10 m of water, whatever the water's density."
+  - "A body's density reads its flesh as last reconciled; a body nobody touches floats as it last did."
+  - "A swimmer's kick is a flat 40 N for every swimmer."
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A body in water is pushed up by the weight of the water it displaces:
+          net buoyancy (N) = g·(ρ·V − m), where g is the place's gravity
+          (9.81 m/s² where the place states none), ρ the water's density
+          (1000 kg/m³ fresh), V the volume displaced (m³) and m the mass (kg).
+          Positive floats.
+        enforcement: wall
+        deliberation: ["Buoyant.getNetBuoyancyN(ρ, depth)"]
+      - id: "1.2"
+        text: >-
+          The volume displaced is the body (its mass over its density), the air
+          in its lungs squeezed by the water above it — lung air / (1 + d/10 m),
+          d the depth in meters — and everything it carries and wears, by
+          material; a thing with no stated volume counts at 1000 kg/m³.
+          Breathing out sinks a body; breathing in floats it.
+        enforcement: wall
+        deliberation: ["Buoyant.getDisplacedVolumeM3(depthM)", "getLungAirL"]
+      - id: "1.3"
+        text: >-
+          In water each carried thing weighs mass × (1 − ρ_water/ρ_thing).
+          Lead still pulls, a bag of air counts against the rest, and the total
+          is never below zero.
+        enforcement: wall
+        deliberation: ["getBorneBurden(ρ) / getLoadRatio(ρ)"]
+      - id: "1.4"
+        text: >-
+          A still, loose thing denser than water sinks to the bed, unless
+          something buoyant in the same water holds it up. On ice it waits for
+          the thaw. In open water a floater rises to the surface and a neutral
+          body stays where it is.
+        enforcement: wall
+        deliberation: ["WaterPlace.sinks", "BuoyMixin.buoys", "sinkWhatSinks"]
+  - id: "2"
+    title: Weight refuses only the way up
+    provisions:
+      - id: "2.1"
+        text: >-
+          Weight never refuses going into the water or going down. It refuses
+          only rising.
+        enforcement: wall
+        deliberation: ["LocomotionLogic.engageHost — every water-mode direction but up passes the load veto"]
+      - id: "2.2"
+        text: >-
+          A body cannot swim up when its net lift plus a swimmer's 40 N kick is
+          below zero. Dropping weight always lifts the refusal. A body someone
+          is holding cannot rise.
+        enforcement: wall
+        deliberation: ["WaterPlace.canRise(body)", "DropController releases worn gear"]
+      - id: "2.3"
+        text: >-
+          Vertical swimming speed is 0.4 m/s untrained, 0.6 novice, 0.8
+          competent, 1.0 proficient and 1.2 expert, changed by 0.5 m/s for each
+          100 N of net weight or lift (weight speeds the way down and slows the
+          way up), and held between 0.15 m/s and 2.5 × the skill's speed.
+        enforcement: wall
+        deliberation: ["Respiration.verticalSwimSeconds — clamped to [0.15, 2.5 × base]"]

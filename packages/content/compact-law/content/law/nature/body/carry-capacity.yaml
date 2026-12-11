@@ -1,0 +1,43 @@
+# Carry capacity — one of our own laws of the body, received from the code
+# that implements it (platform lib/encumbrance/LoadBearing.ts:
+# getCarryCapacity, getStrainCeiling, wouldExceedCeiling,
+# LOAD_BEARING_DEFAULTS). Census: docs/slates/society/principle-census.md
+# § The body.
+title: Carry Capacity
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/encumbrance.md § Carry capacity — physiology-derived
+    - "docs/subsystems/encumbrance.md § Body mass"
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A body has no strength score. What it can carry follows from the
+          body: capacity (kg) = its mass (kg) × 0.5 × health margin ×
+          endurance margin × muscle margin.
+        enforcement: wall
+        cites: [training-adaptation/2.4]
+        deliberation: [CAPACITY_FRACTION; getCarryCapacity]
+      - id: "1.2"
+        text: >-
+          The health margin is 1 healthy, 0.85 hurt, 0.6 serious, 0.35
+          critical or dying, 0 dead. The endurance margin is 0.5 + 0.5 ×
+          endurance / its capacity. The muscle margin is 0.6 + 0.8 × lean /
+          100: 1 at the untrained seed of 50, 1.4 at 100.
+        enforcement: wall
+        deliberation: [CONDITION_BAND_MARGIN; ENDURANCE_FLOOR; leanMargin]
+      - id: "1.3"
+        text: >-
+          A body's strain ceiling is twice its capacity. Picking a thing up is
+          refused when what the body already bears plus the thing (× 1.25, as
+          held in the hand, × the place's gravity share) would exceed it.
+        enforcement: wall
+        deliberation: [OVERLOAD_FACTOR; HELD_SURCHARGE; getStrainCeiling; wouldExceedCeiling]

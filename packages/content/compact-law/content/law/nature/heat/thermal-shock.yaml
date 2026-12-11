@@ -1,0 +1,59 @@
+# Thermal shock — a law of nature, received from the code that implements it
+# (platform IntegrityMixin.thermalShockToleranceK / sufferThermalShock, fed by
+# ThermalMixin's step and rate report). Census:
+# docs/slates/society/principle-census.md § Heat ("Thermal shock").
+title: Thermal Shock
+instrument: natural
+status: draft
+version: v0
+anchor: "thermal shock (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/thermal.md § Thermal shock is Integrity's judgment
+    - docs/subsystems/ceramics.md
+departs:
+  - A body's tolerance is one temperature step, from strain over expansion with fixed factors, not a stress analysis.
+  - A steady rate counts as the step it would make across the wall in a fixed time.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A brittle body stands a temperature step ΔT_tol =
+          ({impact.shockStrain} / α) × max(1, k / {impact.shockConductivityRef})
+          × (1 + 10·φ) / max(0.2, 1 − 2·min(0.4, g)) × (0.7 if glazed, else 1)
+          K, where α is its material's expansion per K, k its conductivity in
+          W/(m·K), φ its porosity (0 to 1), g its grog share (0 to 1; a
+          refractory body counts 0.4 plus any grog in its makeup), and glazed
+          means a set coat on either face.
+        enforcement: wall
+        parameter:
+          key: [impact.shockStrain, impact.shockConductivityRef]
+          value: [0.0003, 1.5]
+          range: [[0.00015, 0.0006], [0.75, 3]]
+          setBy: the Prime Minister
+        deliberation: [IntegrityMixin.thermalShockToleranceK]
+      - id: "1.2"
+        text: >-
+          A body's shock is s = max(step, rate × {impact.shockWallS} s) /
+          ΔT_tol, step in K and rate in K/s across its wall. Above s = 1 it is
+          dunted; above s = 2 it cracks.
+        enforcement: wall
+        parameter: { key: impact.shockWallS, value: 60, range: [30, 120], setBy: the Prime Minister }
+        deliberation: [IntegrityMixin.sufferThermalShock]
+      - id: "1.3"
+        text: >-
+          A body that is not tagged brittle, or has no expansion figure, does
+          not suffer thermal shock.
+        enforcement: wall
+        deliberation: [thermalShockToleranceK returns Infinity]
+      - id: "1.4"
+        text: >-
+          A crack shows. A dunt shows only when the body has a set glaze on
+          its outside; otherwise it is hidden.
+        enforcement: wall
+        deliberation: [sufferThermalShock — addFlaw('dunt', glazedOutside); addFlaw('crack', true)]
