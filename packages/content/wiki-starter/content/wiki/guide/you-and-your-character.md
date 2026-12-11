@@ -30,7 +30,7 @@ Compact character instead.
 
 If you watch the stream, link your Twitch account to your account here. Then:
 
-- your subs, bits and gifts while the stream is live count for your character — the **beta capital standing terms**,
+- your subs, bits and gifts while the stream is live count for your character — the **alpha capital standing terms**,
   linked from the front page and the stream, say exactly how;
 - the stream's alerts show your character's name, not just your Twitch handle.
 

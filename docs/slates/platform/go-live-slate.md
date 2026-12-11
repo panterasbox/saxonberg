@@ -136,7 +136,7 @@ you just get something basic. same goes for youtube or kick or patreon."*
     three jobs* (the show, the studio, the person) carried into alerts: an alert wears the brand whose job the act is.
     - **Saxonberg** (the world) — a first arrival, a tip in the game, a world first, an election, a court verdict: the
       **seal stamps** onto the lower third, the name in engraved capitals.
-    - **Pantera's Box** (the community) — a follow, a sub, a gift sub, a beta-standing gift: the **hex opens** (a box —
+    - **Pantera's Box** (the community) — a follow, a sub, a gift sub, an alpha-standing gift: the **hex opens** (a box —
       something comes out: the name, the founding-supporter mark).
     - **Bobalu** (the person) — a raid, a shoutout, a show-purse payout, a claim-word winner: the **nameplate** slides
       out and makes room for the other name beside it.
@@ -316,7 +316,7 @@ advisory jury, always public, reversal rates in the log).
    **panic button** (standby, hide chat, mute at once).
 7. **The whiteboard comes later** — the owner: *"later."*
 
-## 8. ⭐⭐ Beta capital standing — minted from day one (2026-11-29) **[DECIDED — the owner: *"the terms on the standing thing are fine"*]**
+## 8. ⭐⭐ Alpha capital standing — minted from day one (2026-11-29) **[DECIDED — the owner: *"the terms on the standing thing are fine"*]**
 
 The owner: *"I wanna start minting capital standing right away to get the floor running and everything associated with
 it. it's the first standing award I can actually be confident about because its plain dollar for standing conversion
@@ -327,39 +327,39 @@ So you figure out the way we can mint capital standing under terms people will a
 
 ⚠ **This reopens [giving-slate](../society/giving-slate.md)'s 11-08 ruling** (*no offering until incorporation; no
 promise that pre-offering gifts count later*). The proposal reconciles it rather than overturning it: the 11-08 worry was
-a **backdoor offering** — a promise about the future with no entity behind it. Beta standing makes **no promise about
-1.0 at all**, so it is not an offering; the offering proper still waits for incorporation.
+a **backdoor offering** — a promise about the future with no entity behind it. Alpha standing makes **no promise about
+Ratification at all**, so it is not an offering; the offering proper still waits for incorporation.
 
 ### The terms
 
 1. ⭐ **Promise only what we can keep.** Three things are certain and are promised; one is not and is said not to be:
    - **Your gift is recorded permanently** — who gave, how much (at net), when, on which broadcast.
-   - **It counts now** — beta capital standing votes on the Capital House floor during the beta, the first election
+   - **It counts now** — alpha capital standing votes on the Capital House floor until ratification, the first election
      included.
    - **You keep the credit forever** — a permanent **founding supporter** mark in your chronicle (a deed, not a vote),
      which no reset touches.
-   - **Whether it counts after 1.0 is decided at ratification** — possibly in full, possibly discounted, possibly not
+   - **Whether it counts after Ratification is decided at ratification** — possibly in full, possibly discounted, possibly not
      at all. *"Not at all"* is said plainly, up front.
-2. ⭐ **A reset is a weight, never a deletion** (lens 5 decided: standing is derived on read). Every beta mint is
-   stamped with its **era** (`beta`). At 1.0 the ratifying body sets the era's weight — 1, a fraction, or 0 — and every
+2. ⭐ **A reset is a weight, never a deletion** (lens 5 decided: standing is derived on read). Every alpha mint is
+   stamped with its **era** (`alpha`). At Ratification the ratifying body sets the era's weight — 1, a fraction, or 0 — and every
    reading re-derives; nothing is rewritten, and the history the founding mark rests on survives any choice. So *"purge
    everything"* is one number, and so is *"keep it"*.
 3. **The conversion is plain** — dollars at net (after the platform's cut) to capital standing at **one posted rate**
-   for the beta, no discovered price, no pools: the simplest honest version of *plain dollar for standing*. ⚠ The
-   offering's two pools and rate locks are post-incorporation machinery; a rate lock in beta would be a promise
-   past 1.0, which is exactly what is not being made.
+   for the alpha, no discovered price, no pools: the simplest honest version of *plain dollar for standing*. ⚠ The
+   offering's two pools and rate locks are post-incorporation machinery; a rate lock in alpha would be a promise
+   past Ratification, which is exactly what is not being made.
 4. **Only during a live broadcast** (the 2026-11-29 ruling carries): off-air money is income and mints nothing.
 5. **The concave curve per patron per month still applies** — a big giver earns meaningfully less than proportionally,
    so one wallet cannot buy the floor.
-6. **The founder majority holds** (matched-plus-one, held to 1.0) — so beta standing gives a real voice and a real vote,
+6. **The founder majority holds** (matched-plus-one, held to Ratification) — so alpha standing gives a real voice and a real vote,
    and cannot take the platform.
 7. **Linked accounts only** — unlinked support is held until linked (giving-slate), and counts for the broadcast it was
    given in.
-8. **Said everywhere in the same words** — the terms page, the alert, the ticker line and every ledger line: *"Beta
-   capital standing. It votes now. It may not count after 1.0 — that is decided at ratification. Your gift and your
+8. **Said everywhere in the same words** — the terms page, the alert, the ticker line and every ledger line: *"Alpha
+   capital standing. It votes now. It may not count after Ratification — that is decided at Ratification. Your gift and your
    founding-supporter mark are permanent."* A term that is not posted does not exist.
-9. **The terms say it plainly — no lawyer for the beta** (the owner, 2026-12-11; replaces *"confirm the terms with a
-   lawyer"*). The posted terms state that beta standing **is not property; cannot be transferred or sold; gives no
+9. **The terms say it plainly — no lawyer for the alpha** (the owner, 2026-12-11; replaces *"confirm the terms with a
+   lawyer"*). The posted terms state that alpha standing **is not property; cannot be transferred or sold; gives no
    claim on revenue, profit or equity; may be reset or reweighted at ratification; is refundable only on the
    platform's own terms; and never converts into equity or any security** — the owner: *"if we ever got over the
    hurdles to become a real security, we wouldn't be doing that with any of the existing standing we'd IPO like anyone
@@ -392,7 +392,7 @@ broadcast*.
 - **A conversion goal at launch** — the owner: *"conversion goal is good"* — new Saxonberg characters from the stream
   this month (*"12 of 25"*), counted from first arrivals (shipped).
 - ⭐ **Goal bars are lower-third panels** — the owner: *"we can have different goal bars that rotate through like
-  anything else in the lower third."* Each goal is a panel document in the rotation (a conversion goal, the beta
+  anything else in the lower third."* Each goal is a panel document in the rotation (a conversion goal, the alpha
   standing given this broadcast, the offering's pool once round 1 opens, a dev milestone), so goals rotate like the
   rest and a new goal needs no code. Every goal is *real or absent*.
 
@@ -500,7 +500,7 @@ and see if there's anything else we need."* Status of each group in the build li
 | Data, backups and capacity | archive ✅ MR !799; the bench, the budget and the archive copy in flight (MR !817, build-2); **the hosting decision** waits on the bench's numbers; **the restore drill** not yet passed |
 | Capital faucet (build 0b) | in flight (MR !822, build-4) — ships **off**; the first `capital post` waits on the archive, a passed drill and the lawyer |
 | The floor | in flight (build-1, plan written 12-10) |
-| First-hour gaps | `score` and the TPA's words in flight (MR !821, build-3); the beta terms page ships in !822 (`?terms`). **Not in either:** the Link Twitch / Kick button in Settings (the faucet keys gifts on linked identities, so a Google sign-in cannot be credited without it), the starter phone posting on arrival, the arrival sign to Gate A |
+| First-hour gaps | `score` and the TPA's words in flight (MR !821, build-3); the alpha terms page ships in !822 (`?terms`). **Not in either:** the Link Twitch / Kick button in Settings (the faucet keys gifts on linked identities, so a Google sign-in cannot be credited without it), the starter phone posting on arrival, the arrival sign to Gate A |
 | The TPA's words | in flight (MR !821) |
 | Jurisdictions' moderation seats | Constabulary ✅; the Post, the show's crew and the floor's deputies unbuilt |
 | The launch prison | unbuilt (prison-slate § 6a); after Court, so unblocked |
@@ -512,7 +512,7 @@ and see if there's anything else we need."* Status of each group in the build li
 
 Each is a gap to decide, not a decision.
 
-1. ~~**The lawyer's read**~~ — **decided 2026-12-11: no lawyer for the beta.** § 8 item 9 now names the statements
+1. ~~**The lawyer's read**~~ — **decided 2026-12-11: no lawyer for the alpha.** § 8 item 9 now names the statements
    the posted terms carry instead; the first `capital post` waits on those, not a read. ⚠ The terms draft in the
    capital-faucet build (MR !822) must carry them, *never converts into equity or any security* included.
 2. **A published privacy policy and terms of use, and a minimum age** — **decided 2026-12-11: 13 and over** (the
@@ -581,6 +581,24 @@ Each is a gap to decide, not a decision.
    walk) by early February. The faucet's gating chain is now hosting → a passed drill → the terms carrying § 8 item 9's
    statements → the first `capital post`.
 
+### The phases — alpha, beta, Ratification (2026-12-11) **[DECIDED — the owner]**
+
+The owner: *"I dont even really think we're ready to call this a beta. It's an alpha if it's anything. We've never
+exposed this to real traffic."* **The launch is the alpha**, and "beta capital standing" is **alpha capital standing**
+everywhere (the owner: *"yes rename it to alpha everywhere"*).
+
+- **Alpha** — the launch: the lounge and the bar, capital standing from stream support, moderation and the courts,
+  bounties. Content is the team's own; outside contributions are not taken yet — imagining and sketching content is
+  welcome as play.
+- **Beta** — when someone outside the team can build real content: **a few quest types buildable with no code** (a
+  monster hunt is the owner's bar), **a contribution path through the game's permissions with credit**, and that credit
+  becoming **labor standing**, so the labor chamber has something to measure. Beta is when developers are told *go ahead
+  and build*.
+- **Ratification** (it was "1.0"; date versions have no 1.0 — the owner, 2026-12-11) — after beta: ratifying needs the chambers real. The constitution takes force, and standing
+  earned before it is reweighted (the alpha terms).
+- **Releases** — see [releases-slate](./releases-slate.md): one box running only Friday's tagged release, versions
+  `YYYY.WW.N`, the phase shown beside the version, release notes published in the game.
+
 ## The go-live build list (2026-11-29)
 
 What this slate puts on the path, grouped for builds; the order slots into
@@ -595,10 +613,10 @@ What this slate puts on the path, grouped for builds; the order slots into
 | **The launch prison** (after Court) | ⭐ imprisonment instead of a ban for an invested character — the owner, 2026-11-29: *"bans are for people without any game time invested so in the short term bans are fine for 99% of cases. but as the game ages we may want imprisonment instead of a ban with some implied rehab to be done there at some point"*. The basic shape is [prison-slate § 6a](../society/prison-slate.md): custody on the spot, the elastic cell block that is never full, the direct move to intake, release at the gate; a sentence, so it waits for the Court docket. ⚠ The custody summons needs the third-party-teleport doctrine (mana-economy-design-pack Part 11a). Rehabilitation content stays its own conversation (moderation-slate § 16c) | moderation-slate § 8, § 16; prison-slate § 6a |
 | **Jurisdictions' moderation seats** (2026-12-03) | every go-live jurisdiction staffed from the Moderators' Guild, each with its **own policy as data** (which acts its seats may take — report only, hold, or more — over the house rules' floor): the **Constabulary** (shipped), **the Saxonberg Post** (`post:gossip`, `post:help`), **the show's crew** (Bobalu Smallberries Productions, stream chat), **the floor's deputies** (with the floor); channels pathed `owner:name` | § 4 item 8; moderation-slate § 25a–g; `guide:keeping-the-peace` |
 | ⭐⭐ **Data, backups and capacity** (before build 0b — the owner, 2026-12-05: a must-have) | in order: **the bench** (the bot crowd through the lounge, bar and market — KB per player-hour, ops per player-second, the player count at each wall); **hosting** (the database next to the box — Atlas in its region, Flex, or self-hosted, decided from the bench); **the archive** (full nightly encrypted copies, the Archivist, `archive` / `archive log`, restore and drill — salvaged from MR !778). Build 0b's first live mint waits on hosting, the archive and a passed drill. Integrity (ledger chains) and carry-over (close and reopen) come later | [data-and-backups-slate](./data-and-backups-slate.md) |
-| **Capital faucet** (build 0b) | **beta capital standing** — era-stamped mints during broadcasts, the founding-supporter deed, the posted terms page; the platform event subscriptions it needs | § 8; giving-slate |
+| **Capital faucet** (build 0b) | **alpha capital standing** — era-stamped mints during broadcasts, the founding-supporter deed, the posted terms page; the platform event subscriptions it needs | § 8; giving-slate |
 | **The broadcast** | `rodney mark`/`cut`, signals, the ranked cut list; the ticker by conversion, `rodney ticker`, presets; alerts by link tier (presets, the interrupt, the queue); goal panels; the money and community panels on the real feed | § 1, § 2, § 3, § 8a |
 | **The TPA's words** | `tpa` (the board, with each stop's fare and whether you can go) and `tpa register`; arriving by the network registers the stop; bare `register` retires | fast-travel-slate § *The TPA's words* |
-| **First-hour gaps** (found writing the guide, 2026-12-03) | ⭐ **`score` at a glance** — the owner: *"a score command that new players can use to see their character at a glance … starting with the basics just so the player has some reference point."* `score` ships as an identity card + a standing digest; the **card stays in the default** (the owner) and the default **adds** the glance: **Body** (the felt-word body line), **Carrying** (a short summary, not `inventory`), **Money** (on hand · in the bank), **Work** (the seats held), the header naming *your Compact character*; more views later as **options** (`score --body` …), never more verbs · ⭐ **`score [who]` — one verb for reading a character, disclosure by relationship** (the owner, 2026-12-03: *"keep score"*): `score` / `score me` → everything (the card, the glance, the digest); `score iffy` → Iffy's public card (what they disclose); `score <npc>` → the public card, **or everything if you hold the extent it is in** (the author's testing case — authorial authority is what grants access). **`profile` folds into `score`** (one act, two verbs today), kept a few months as a removable default alias. `who` stays the online list ·**a Link Twitch (and Kick) button in Settings** — today only YouTube has one, so a Google sign-in cannot link Twitch, which alerts (§ 3) and beta standing (§ 8) both need · **the beta terms published** where a player can read them (the front page, the stream's panels) — today they are a repo doc only · the starter phone able to post on arrival (`chat` needs a phone ready, on, with Messages — to confirm live) · a sign at the city's arrival terminal pointing to Gate A | `guide:new-here` … `guide:you-and-your-character` |
+| **First-hour gaps** (found writing the guide, 2026-12-03) | ⭐ **`score` at a glance** — the owner: *"a score command that new players can use to see their character at a glance … starting with the basics just so the player has some reference point."* `score` ships as an identity card + a standing digest; the **card stays in the default** (the owner) and the default **adds** the glance: **Body** (the felt-word body line), **Carrying** (a short summary, not `inventory`), **Money** (on hand · in the bank), **Work** (the seats held), the header naming *your Compact character*; more views later as **options** (`score --body` …), never more verbs · ⭐ **`score [who]` — one verb for reading a character, disclosure by relationship** (the owner, 2026-12-03: *"keep score"*): `score` / `score me` → everything (the card, the glance, the digest); `score iffy` → Iffy's public card (what they disclose); `score <npc>` → the public card, **or everything if you hold the extent it is in** (the author's testing case — authorial authority is what grants access). **`profile` folds into `score`** (one act, two verbs today), kept a few months as a removable default alias. `who` stays the online list ·**a Link Twitch (and Kick) button in Settings** — today only YouTube has one, so a Google sign-in cannot link Twitch, which alerts (§ 3) and alpha standing (§ 8) both need · **the alpha terms published** where a player can read them (the front page, the stream's panels) — today they are a repo doc only · the starter phone able to post on arrival (`chat` needs a phone ready, on, with Messages — to confirm live) · a sign at the city's arrival terminal pointing to Gate A | `guide:new-here` … `guide:you-and-your-character` |
 | **Show night** | the `rundown` document, `rodney agenda load`, `rodney next` as the chapter button, assets in the media store, the Stream Deck page and panic button | § 7 |
 | **The MCP** | personal access tokens → the MCP → prep through it | § 7; game-mcp-slate |
 | **Soon after** | notifications, title sync, (polls if not already), the Twitch extension | § 10, § 11, § 13 |
