@@ -610,6 +610,11 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
 - **G20 — the front page's Fund row:** the Capital House's total capital and its member count.
 - **G22 — the grant:** given at first arrival wherever the start location is; it moves with a Compact-character
   change.
+- **N1 — a crossing that does not hold:** void; the next crossing starts a new window.
+- **N2 — three houses certified before a veto:** certification is final, so the veto is overridden at once.
+- **N3 — an amended bill's old version** leaves the floor when the new version is seconded.
+- **N4 — a party's chat** stays where it was made until the party disbands; `chat promote`'s subject is readable by
+  the conversation's members; a bill author's owed notice is read when their character enters.
 - **G1–G4 — subjects at paths:** decided as proposed (*Subjects at paths*, and the command sheet's subjects table).
 
 ## ⚠ The house's election — open, one at a time (2026-12-10)
@@ -644,6 +649,103 @@ The owner's ruling (*Surface decisions*) is all that is decided. To go through w
   Speaker vote* block returns to front-page-slate.
 - ~~**E7**~~ — the commands: **decided** (the owner, 2026-12-10: *"a, close keep drop"*) — the command sheet's
   `election` rows; the transcript and drive steps 13–17 drafted from E1–E7, for the owner's read.
+
+## The words — draft for the owner's read (2026-12-10)
+
+Every line the transcript did not word (the plan's appendix list). `‹…›` is a fact filled in. A time is the game
+calendar's short form — **day, month, hour** (`17 Teliminus 20:00`), the year added only when it is not this year; a
+date alone drops the hour (`filed 2 Teliminus`). The transcript's *Dec* stands for a game month.
+
+### `bill`
+
+| situation | words |
+|---|---|
+| docket: awaiting the PM | `  12  Consumer standing from tips — the Prime Minister has until 24 Teliminus 20:00` |
+| docket: recently | `12 signed.` · `12 enacted by silence.` · `12 vetoed: "‹reason›".` · `12 overridden — enacted.` · `12 lapsed (60 days on the floor without passing).` |
+| a held count | `Capital: held by its Speaker — "‹reason›"` |
+| a house carried, waiting | `Capital House: carried — certifies itself 16 Teliminus 14:02 unless its Speaker acts` |
+| a house certified | `Capital House: carried — certified 16 Teliminus 14:02` · `… — certified by its Speaker, 14 Teliminus 09:10` |
+| the PM's window | `The Prime Minister: until 24 Teliminus 20:00; silence enacts.` · `Signed by the Prime Minister, 19 Teliminus.` · `Vetoed by the Prime Minister, 19 Teliminus: "‹reason›".` · `Enacted by silence, 24 Teliminus.` |
+| versions | `On the floor: version 2 (filed 9 Teliminus). Earlier: version 1 (filed 2 Teliminus).` |
+| no such bill | `There is no bill ‹n›.` |
+| `draft`: name taken | `You already have a draft called ‹name›.` |
+| `draft --amends`: no law | `There is no law called ‹law›.` |
+| `file`: no draft | `You have no draft called ‹name›.` |
+| `file`: not yours | `That draft is not yours to file.` |
+| `file`: not fileable | `‹name› is not a bill draft.` |
+| `second`: no standing | `A second needs some standing, of any kind.` |
+| `second`: already on the floor | `Bill ‹n› is already on the floor.` |
+| `second`: lapsed | `Bill ‹n› has lapsed.` |
+| `support`: already | `You already support bill ‹n›.` |
+| `oppose` | `You oppose bill ‹n›. Your opposition grows the longer you hold it.` · `You already oppose bill ‹n›.` |
+| `drop` | `You no longer hold a position on bill ‹n›.` · `You hold no position on bill ‹n›.` |
+| not on the floor | `Bill ‹n› is not on the floor.` |
+| not a Compact character | `Only your Compact character takes part in the Compact.` |
+| `amend` | `Drafted /home/‹you›/bills/‹name› from bill ‹n›. Write its changes, then `bill file ‹name›`.` · `Bill ‹n› is ‹enacted / lapsed›; it cannot be amended.` |
+| `file` a new version | `Filed version ‹v› of bill ‹n›. Its text is frozen. It needs a second; version ‹v−1› stays on the floor until then.` |
+| `sign` | `You sign bill ‹n›. It is enacted.` · `Only the Prime Minister signs a bill.` · `No bill awaits the Prime Minister.` · `The window to act on bill ‹n› closed ‹date›.` |
+| `veto` | `You veto bill ‹n›. It stays on the floor; all three houses can override.` · `Only the Prime Minister vetoes a bill.` · `No bill awaits the Prime Minister.` · `The window to act on bill ‹n› closed ‹date›.` · `A veto needs a reason.` |
+| usage | `Usage: bill ‹subcommand› ‹args›` — the view's own usage line |
+
+### `chamber`
+
+| situation | words |
+|---|---|
+| `chamber` | `The Capital House — Speaker: Wren · members 14 · quorum 1,000 of 3,000 · waiting certification: bill 12` (one line per house; `Speaker: vacant`) |
+| a seated Speaker | `The Capital House — Speaker: Wren (since 17 Teliminus)` |
+| no counts waiting | `  Waiting certification: none.` |
+| a held count | `  Held: bill 12 — "‹reason›" (since 15 Teliminus)` |
+| no such house | `There is no ‹word› house. The houses are capital, labor and consumer.` |
+| `certify` | `You certify the Capital House's count on bill ‹n›: carried.` · `Only the house's Speaker certifies its count early.` · `The Capital House's count on bill ‹n› is not carried.` · `Already certified.` |
+| `hold` | `You hold the Capital House's count on bill ‹n›: "‹reason›". It will not certify until you release it.` · `Only the house's Speaker holds its count.` · `The Capital House's count on bill ‹n› is not waiting certification.` · `Already held.` · `A hold needs a reason.` |
+| `release` | `You release the Capital House's count on bill ‹n›.` · `Only the house's Speaker releases a hold.` · `Not held.` |
+
+### `election`
+
+| situation | words |
+|---|---|
+| a held seat | `Capital House — Wren, seated 17 Teliminus. Attested.` / `Unattested.` |
+| vote open | `Capital House — vote open until 17 Teliminus 20:00: Wren, Ash.` |
+| runoff | `Capital House — runoff until 24 Teliminus 20:00: Wren, Ash (tied).` |
+| closing count | `Closing nominations: support 41% · keep 12% · quorum met · certifies itself 10 Teliminus 14:02` |
+| reopened | `Nobody voted in the runoff. Nominations are open again.` |
+| attested | `Attested by ‹Clerk›, 18 Teliminus.` |
+| no such house | as `chamber` |
+| `stand` | `You already stand.` · `Nominations are closed.` · `The seat is held.` · `Standing needs a statement.` |
+| `withdraw` | `You no longer stand for Speaker of the ‹house›.` · `You are not standing.` · `Nominations are closed.` |
+| `close` | `You already support closing nominations.` · `Nominations are closed.` · `The seat is held.` |
+| `keep` | `You support keeping nominations open. Your support grows the longer you hold it.` · `You already support keeping them open.` · (the same refusals) |
+| `drop` | `You no longer hold a position on closing nominations.` · `You hold no position on closing nominations.` |
+| `vote` | `‹name› is not standing.` · `You ranked ‹name› twice.` · `The vote is not open.` · (not a Compact character, as `bill`) |
+| `attest` | `Only the Clerk of the Courts attests an election.` · `There is no certified election to attest.` · `Already attested.` |
+
+### `subject`, `forum`, `chat`
+
+| situation | words |
+|---|---|
+| `make` outside your home | `Made ‹path› — public, like everything outside a home; `title readers ‹path› private` closes it.` (a private branch: `— private, like the branch it is in`) |
+| `make` refusals | `You do not hold the pen at ‹path›.` · `There is already a subject at ‹path›.` · `‹word› is a reserved word.` |
+| `children` | `Anyone who can read ‹path› may open subjects under it.` · `Only you may open subjects under ‹path›.` · `Only the holder of ‹path› sets that.` · `Say anyone or holder.` |
+| `close` | `Closed ‹path›. It continues at ‹pointer›.` · `Closed ‹path›.` · `Only the holder of ‹path› closes it.` · `‹path› is already closed.` |
+| naming | `‹word› names more than one subject: ‹path›, ‹path›. Give the path.` · `No subject you can read is called ‹word›.` |
+| posting to a closed subject | `‹path› is closed. It continues at ‹pointer›.` (or `‹path› is closed.`) |
+| `forum on` / `chat on` | `You do not hold the pen at ‹path›.` |
+| `forum promote` | `Promoted the thread to ‹path›.` · `Only the holder of ‹path› opens subjects under it.` · `There is already a subject at ‹path›.` |
+| `chat promote` | `Made ‹path› with its chat on. It is private, like your home; the conversation's members can read it.` |
+
+### Elsewhere
+
+| where | words |
+|---|---|
+| `standing` | `Play: the grant only` · `Make: none yet` |
+| crawl: Speaker certifies | `The Capital House's Speaker certified its count on bill 12: carried.` |
+| crawl: enacted | `Bill 12 is law — signed by the Prime Minister.` · `… — enacted by silence.` · `… — the houses overrode the veto.` |
+| crawl: vetoed | `The Prime Minister vetoed bill 12.` |
+| crawl: Speaker seated | `The Capital House elected Wren as its Speaker.` (a new row beside *appointed* and *vacant*) |
+| notices to the author | `Your bill ‹n› was seconded by ‹name›.` · `The ‹house› carried your bill ‹n›.` · `Your bill ‹n› is law.` · `The Prime Minister vetoed your bill ‹n›: "‹reason›".` · `Your bill ‹n› lapsed.` |
+| front page, Fund row | `The Capital House — ‹capital› capital · ‹members› members` |
+
+Help text: written from the command sheet's *what it does* column, in the same voice — drafted at build, not here.
 
 ## Cross-references
 
