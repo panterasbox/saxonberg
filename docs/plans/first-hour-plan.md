@@ -1,102 +1,101 @@
 # The first hour — `score` and the TPA's words — implementation plan
 
-Executes [first-hour-requirements.md](../requirements/first-hour-requirements.md) (agreed 2026-12-10). **Kind:** feature.
-**Lead end:** content (the guide's two pages are written and cannot be followed). Three packs: `platform` (the `score`
-view and its kernel composer; `profile` retires to a default alias), `tpa` (the `tpa` board, `tpa register`, registration
-on arrival; `register` retires), `wiki-starter` (one stale line). The kernel's `teleport` stops reading a board and stays
-network-neutral: every word about the TPA reaches it over the `TravelNode` shape.
+Executes [first-hour-requirements.md](../requirements/first-hour-requirements.md) as revised 2026-12-10 (commit
+`2b0f298315`: tickets join the build; `profile` and `register` simply go). **Kind:** feature. **Lead end:** content (the
+guide's pages are written and cannot be followed). Four packs: `platform` (the `score` view and its kernel composer;
+`profile` retires outright), `tpa` (the board, `tpa register`, the ticket and the window that sells it, registration by
+arriving on a ticket; `register` retires), `terminus` (the ticket office's window row and the clerk seat that serves at
+it), `wiki-starter` (the guide's lines). The kernel's `teleport` stops reading a board and stays network-neutral: the
+one thing a network says to it travels over the `TravelNode` shape.
 
-No new mixin, Api, logic singleton, document kind, collection or persisted field. The build is six reads made public or
-single (the body's words, the load band, the carried holders, coin on hand, a settlement quote, a ride quote), two
-protocol members, three controllers, four reason rows.
+No new mixin, Api, logic singleton, document kind or collection. Two new classes, both the tpa pack's: a paper ticket
+(`TravelTicket`, a `Sheet` with a trip stamped on it — the shape of the kernel's coat-check `Ticket`) and the window
+that sells it (`TicketWindow`, a fixture, as a bank's counter is). The rest is reads made public or single (the body's
+words, the load band, the carried holders, the sheets a body presents, coin on hand, a settlement quote, a ride's price
+and quote), one protocol member, four controllers and eight reason rows.
 
 ## Product gaps (P16) — for the owner, undecided
 
-Everything below is something a person would perceive that the requirements' surface does not settle, or settles in a
-way the shipped world cannot produce. The plan decides none of them. **G1–G3 change what gets built; G4–G12 are words.**
-Each names what the waves do until it is answered (always: what ships today, unchanged).
+The owner answered the first plan's twelve gaps; the requirements now carry those answers (tickets; no alias and no
+pointer for a retired word; *needs a carrier pass* dropped; `fresh`; *Teleport where?*; the pronoun on another's sheet;
+the load words from `i`'s sentences; times on the row; the fare's parts under the board; the gate's out-of-service
+words once under the title). What is still not settled is below. **R1–R3 are the ones a wave cannot finish without;**
+the rest are words, each with what the build does until it is answered (always the nearest thing that ships today).
 
-**G1 — Registration by arrival has no reachable case. (Blocks W3's arrival half and drive step 11.)** A ride is refused
-unless the destination is already on the pass (`FastTravel.ride`, `packages/content/tpa/src/lib/FastTravel.ts:645`), and
-the born-with stops are on every pass from birth (`TravelCredential`, `lib/credential/Credential.ts:259`). So every stop
-a ride can reach is already recorded, `registerFor` answers *already*, and *Your pass records X.* can never print. The
-transcript's board shows the case the code cannot make: *Hearts Delight ⊙18 ✓* before Ana has been there, beside
-*Hinkley Hills ✗ not yet*. Nothing in the requirements says what makes one unrecorded stop rideable and another not.
-The shipped network (seven terminal rows, § Grounding) has exactly one stop that is not born-with: Hinkley Hills.
-The owner's answer is one of: some rides do not need the stop recorded (which, and what marks them); or the born-with
-stops are rideable but unrecorded until first arrival (the line prints, nothing else changes); or the mechanism ships
-dormant for tickets (fast-travel-slate § *Carriers, tickets and mass*). **Until answered:** W3 lands everything but the
-arrival call; step 11 asserts the fare half only.
+> **Settled in the requirements 2026-12-10 (`after this plan`):** R1 (the bullet's words), R2 (four parts —
+> *gate · network · arrival · mana* — one line per priced stop; Gate A's board in the transcript), R3c (the sale shows
+> the room *Tootie prints Ana a ticket.*, as `procure card` does), and a ticket covers one passenger on the meter.
+> The rest keep their *Until answered* default; the owner reads them at the handoff.
 
-**G2 — *needs a carrier pass* has nothing behind it.** No shipped route asks for anything a neighboring route does not.
-The one carrier check is the whole terminal's (nothing you carry shows your line), and that is the no-pass line at the
-top of the board. **Until answered:** the board never prints it.
+**R1 — The words on a stop that is not on your pass.** The requirements say it two ways: the board in the transcript
+prints *✗ not yet — reach it once, on foot or by another stop*; the bullet under it says *not yet — reach it once on
+foot, or ride on a ticket*. **Until answered:** the bullet's (it is the one written after tickets joined).
 
-**G3 — The pointer on a retired word.** The transcript has `register` answer *I don't know the verb "register". (At a
-terminal: `tpa register`.)* Today an unknown verb says *I don't understand 'register'.* (`lib/command/CommandGiver.ts:121`),
-and the dispatcher deliberately says nothing about a verb nobody affords (`:1576`, *a shadow affordance*). A pointer
-needs a new mechanism for retired words: either a kernel table (which names a pack's verb, and is a legacy shim — P22),
-or a new key on a view (a new author surface, which the requirements say this build has none of). **Until answered:**
-`register` is an unknown verb, in the dispatcher's own words; step 13 asserts that.
+**R2 — The fare's parts.** The example reads *⊙12 = network 2 · arrival 1 · mana 9*. The fare that ships has **four**
+parts: the route's fee splits into the departing gate's own share and the network's fee (`min(fee, 1 + floor(fee × 0.15))`),
+then the arrival surcharge, then mana — and the mana charge is paid to the departing gate's operator, not to a separate
+supply owner (`FastTravel.settleFare`, `packages/content/tpa/src/lib/FastTravel.ts:813-907`). *Mana to the supply's
+owner* and a three-part fare are the 11-29 fare reform, which fast-travel-slate still lists as unbuilt, and the
+requirements' own non-goal says this build does not change how the fare is decided. So: (a) the word for the gate's
+share; (b) whether the line prints for every priced stop or for some (the transcript shows it for one of two); (c) its
+form when several stops are priced. **Until answered:** four parts, the gate's share worded *gate*; one line per priced
+stop.
 
-**G4 — Board words for five refusals the gate has and the surface lacks.** Acceptance says nobody is refused for a
-reason the board did not show first. The gate also refuses: an arrivals-only terminal (*this terminal is for arrivals
-only*), a gate out of service or dark (*this gate is out of service — …*, *this gate is dark — …*), a hop the gate
-cannot power (*this gate cannot cover that hop — …*), a body that cannot travel, and a channeled ride the traveller
-cannot fuel (*you pour what you have into it, and it is not enough*). The first three are the whole terminal's; the
-fourth is per stop; the last cannot be read ahead without a new read (§ Deferred seams). **Until answered:** a
-terminal-wide condition prints once under the title in the gate's existing words; a per-stop one prints ✗ with the
-gate's existing gloss.
+**R3 — What the ticket says and where it must be.** (a) `read <ticket>`: a ticket is printed paper, and the surface
+gives it a name but no text. (b) Where it must be to be taken at boarding: the transcript shows it in hand. (c) What
+others see when one is sold and when one is handed over (the surface's *What others see: None* was written before the
+sale; `procure card` shows the room a line). (d) An office with two gates that both run to the stop: which gate the
+ticket names. (e) Buying while the gate is out of service. (f) A stop word that matches two routes.
+**Until answered:** (a) the ticket's own name as its printed words; (b) the rule bearer receipts already use — in your
+hands, or one unsealed wrapper down (`Store.presentedReceiptIds`, `lib/storage/Store.ts:898`); (c) nothing; (d) the
+first gate the window's row lists; (e) it sells — the ticket is for a later ride; (f) the gate's existing words
+(*several routes match … — be more specific*).
 
-**G5 — Board layout the transcript does not show.** (a) Departure times (today `[11:00, 14:00]` after the row).
-(b) The fare's breakdown (today `⊙17 (15+2)`); with mana there are three parts. (c) The footer when you are set to
-channel your own (today *You are set to channel your own reserve (`--meter` for this ride only).*); the transcript
-rewords only the meter line. (d) An empty board (today `(no destinations)`). (e) The title: the transcript says
-*Departures — the Crossroads terminal:*; today it is the fixture's own name, *Departures — Teleport Authority terminal:*.
-(f) With no pass, whether each row still carries ✗. **Until answered:** (a) (c) (d) (e) as today; (b) the whole price
-with no breakdown, as the transcript shows; (f) the no-pass line says it once and rows carry no mark.
+**R4 — Board refusals the surface still lacks** (acceptance: nobody is refused for a reason the board did not show).
+An arrivals-only terminal; a hop this gate cannot power (per stop; today *this gate cannot cover that hop — …*); a body
+that cannot travel; a channeled ride the traveller cannot fuel (not readable ahead without a new read — § Deferred
+seams); a ticket in hand that is for another gate. **Until answered:** the first under the title in the gate's words,
+as out-of-service is; the second ✗ with the gate's existing gloss; the last ✗ with the not-on-your-pass words.
 
-**G6 — Carrying's words.** (a) The three load words between *light load* and *more than you can bear* (the sentences
-today: *You are carrying a fair load.* · *You are well laden.* · *You are heavily burdened.*). (b) Hands full but a load
-too light to name: no load word, or one. (c) *nothing else* (Dave's sheet) against *nothing in your hands* (the
-rule): which, when. (d) A container holding one thing, or none (`i` says *one thing*, *empty*). (e) Whose hands on
-somebody else's sheet: the transcript's author sheet says *a bar towel in **your** right hand* of Dave.
-**Until answered:** the words sit in one table in `ScoreController` and the build fills it from the sentences `i`
-already speaks (*fair load · well laden · heavily burdened*; *one thing*; *empty*), with *your* throughout.
+**R5 — Board layout still open.** The footer when you are set to channel your own (today *You are set to channel your
+own reserve (`--meter` for this ride only).*; the transcript rewords only the meter line). An empty board (today
+`(no destinations)`). The title (the transcript: *Departures — the Crossroads terminal:*; today the fixture's own name,
+*Departures — Teleport Authority terminal:*). Whether rows carry ✗ when the no-pass line has already said why.
+**Until answered:** the first three as today; rows carry no mark when there is no pass, except *✓ ticket*.
 
-**G7 — Money's edges.** (a) The name of a bank no corpo stands behind (the test scaffold's bank is one; `bank open`
-says *the bank*). (b) An account and no coin: whether the line leads with anything. **Until answered:** (a) the bank's
-own key; (b) the coin part is left out when there is none.
+**R6 — Carrying's edges.** Hands full but a load too light to name (`i` says nothing under 5%). A container holding
+one thing, or none. **Until answered:** no load word; `i`'s own *one thing* and *empty*.
 
-**G8 — What counts as work.** (a) A position with no holder's word (`Position.noun` is optional; its `label` is a
-gerund, *tending bar*). (b) A business you own but hold no seat in (a proprietor has no employment record). (c) A seat
-in one of the fiction's governments is an employment in a department, so it reads *position at department*; whether it
-should read by the government's own seat label instead (that needs a read from a position back to the seat that points
-at it, which nothing keeps). **Until answered:** (a) the label; (b) not listed; (c) *position at department*.
+**R7 — Money's edges.** The name of a bank no corpo stands behind (the test scaffold's bank is one; `bank open` says
+*the bank*). An account and no coin. **Until answered:** the bank's own key; the coin part is left out.
 
-**G9 — `well` cannot print.** The shelf's row always leads with the breath word, so a body with nothing to say reads
-*fresh* (the requirements' own author sheet shows `Body fresh`). `well` is kept for a body with no words at all, which
-no shipped body is. Step 1 asserts *fresh*.
+**R8 — What counts as work.** A position with no holder's word (`Position.noun` is optional; `label` is a gerund,
+*tending bar*). A business you own but hold no seat in. A seat in one of the fiction's governments is an employment in
+a department, so it reads *position at department*. **Until answered:** the label; not listed; as it reads.
 
-**G10 — Bare `teleport` away from any terminal.** The transcript gives the line at a terminal. Today, with no node,
-it says *there is nowhere to travel from here*. **Until answered:** *Teleport where?* and nothing after it.
+**R9 — The same thing said twice on a second character.** The new header, and the shipped line under *Your standing*
+(*Make and Fund are your account's — they are shown on Ana, your Compact character.*). **Until answered:** both print.
 
-**G11 — The same line said twice on a second character.** `score` on a body that is not the Compact character already
-prints *Make and Fund are your account's — they are shown on Ana, your Compact character.* under *Your standing*; the
-new header says who speaks for the account. **Until answered:** both print.
+**R10 — `tpa` and `tpa register` at a ticket office with no terminal in it.** `tpa register` has its row (*There's no
+terminal here.*). Bare `tpa` there has none. **Until answered:** the same row.
 
-**G12 — Verb names inside prose that already ships.** Not new copy: each sentence keeps its words and swaps the verb.
-The terminal's `look` text (*Read the board with `teleport`* → `tpa`; *`register` adds it to your travel credential* →
-`tpa register`), the gate's refusal (*reach it another way and `register` first* → `tpa register`), three place details
-(Gate A's rail, the Crossroads hub, the terminal hall's board), `who`'s help (*`profile <name>`* → `score <name>`).
-Listed so the owner sees them; the build makes them.
+**R11 — The guide's sentence about tickets.** Acceptance says the guide names tickets; `guide:getting-around` says
+*You can ride to any stop you've arrived at by the TPA, and any you've registered.* and nothing of them. **Until
+answered:** one bullet restating the command sheet's row, and that sentence left as it is.
 
-**Derived, not decided:** the `description:` and `help:` of the `score` and `tpa` views restate the command sheet's own
-sentences.
+**R12 — A stop of two words.** The transcript types `tpa ticket hearts delight` and `teleport hearts delight`
+unquoted. A node matches one keyword (`resolveRouteByKeyword`, `FastTravel.ts:414`), and `teleport`'s stop is one word
+or a quoted name. **Until answered:** `tpa ticket`'s stop binds exactly as `teleport`'s does.
+
+**Made by the build, listed so the owner sees them (not new copy):** verb names swapped inside shipped prose — the
+terminal's `look` text, the gate's refusal (*reach it another way and `register` first*), three place details (Gate
+A's rail, the Crossroads hub, the terminal hall's board), `who`'s help. The `description:`/`help:` of the `score` and
+`tpa` views restate the command sheet. Gate A's terminal row gains `boardLabel: Gate A` so a ticket can name it as the
+transcript does (its place is *Departure Gate A*).
 
 ## Grounding
 
-Verified by opening each file on `build/first-hour` at `2863c8864d` (merged with master `ee40859574`).
+Verified by opening each file on `build/first-hour` (requirements at `2b0f298315`, merged with master `ee40859574`).
 
 ### `score` and `profile`
 
@@ -105,129 +104,143 @@ Verified by opening each file on `build/first-hour` at `2863c8864d` (merged with
   Both are afforded innately by `PersonaMixin.commandContributions.self`
   (`packages/server/src/mud/lib/character/Persona.ts:189-190`).
 - Controllers: `platform/idea/cmd/social/people/ScoreController.ts` and `ProfileController.ts` are four-line subclasses
-  of `ProfileControllerBase.ts`, which refuses a name that binds nobody (`:38-43`, *Nobody here or online goes by "…"*),
-  calls `viewer.composeProfileCard(target)` and renders text MML on `act.deed`. Their rows:
+  of `ProfileControllerBase.ts`, which refuses a name that binds nobody (`:38-43`), calls
+  `viewer.composeProfileCard(target)` and renders text MML on `act.deed`. Rows:
   `packages/content/platform/content/platform/idea/cmd/social/people/{Score,Profile}Controller.yaml`.
 - The composer: `NotifyPolicyMixin.composeProfileCard` (`lib/social/NotifyPolicy.ts:288`, Avatar-only, so the viewer is
   always a player) forwards to `ProfileLogic.composeCard` (`platform/idea/api/ProfileLogic.ts:157`). Recognition is
-  `viewer.recognizes(target)`; privacy is the private `shows(target, kind)` (`:96`: an authored character is public; a
-  player answers by `PrivacyMixin.showsTo`). `selfDigest` (`:313`) already resolves `CompactApi.compactCharacterOf` for
-  the *shown on* line. The card type is `ProfileCard` in `api/social.ts:74` (server-side, not a wire type).
-- It prints no body, carrying, money or work, and no header about the Compact character.
+  `viewer.recognizes(target)`; privacy is the private `shows(target, kind)` (`:96`). `selfDigest` (`:313`) already
+  resolves `CompactApi.compactCharacterOf`. The card type is `ProfileCard` in `api/social.ts:74` (not a wire type).
 - The client sends `profile <header>` from a roster row (`packages/client/src/components/cards/CardBodies.tsx:1738`).
 
 ### The four reads
 
 - **Body.** `Creature.subscribableFields` `bodyState` (`lib/creature/Creature.ts:401-417`) spreads
-  `ExertingMixin.bodyState()` (`lib/exertion/Exerting.ts:449`; `EquanimityMixin` adds `mind`, `lib/mind/Equanimity.ts:994`)
-  and adds `build`, `pain`, `asleep`. **The join into a line exists only on the client**
-  (`packages/client/src/components/frame/Shelf.tsx:351-371`: asleep, breath, hunger unless full/fed, thirst unless fine,
-  pain, sleepiness, mind). Four wire files read the payload's separate fields (`pain*.wire`, `organism-sleep`,
-  `sleep.soak`, `nutrition-fitness`).
-- **Carrying.** Hands: `Attired.handSlots()` / `heldThings()` (read by `Perceiver.youSection`,
-  `lib/description/Perceiver.ts:421-429`). The `i` ledger buckets what is on a body in a **controller**:
+  `ExertingMixin.bodyState()` (`lib/exertion/Exerting.ts:449`; `EquanimityMixin` adds `mind`) and adds `build`, `pain`,
+  `asleep`. **The join into a line exists only on the client** (`packages/client/src/components/frame/Shelf.tsx:351-371`:
+  asleep, breath, hunger unless full/fed, thirst unless fine, pain, sleepiness, mind). Four wire files read the
+  payload's separate fields (`pain*`, `organism-sleep`, `sleep.soak`, `nutrition-fitness`).
+- **Carrying.** Hands: `Attired.handSlots()` / `heldThings()` (as `Perceiver.youSection` reads them,
+  `lib/description/Perceiver.ts:421-429`). The `i` ledger buckets a body's things in a **controller**:
   `QueryController.tiersOf` (`platform/idea/cmd/perception/QueryController.ts:306`), whose private `isHolder` closure
   (`:318`) is the only definition of *a carried container*. The load is `LoadBearing.burdenWords()`
-  (`lib/encumbrance/LoadBearing.ts:389`): five full sentences over `getLoadRatio()`, `null` under 5%.
-  `CarryingMixin` (`lib/slot/Carrying.ts`) composes on `Character`, `DraftAnimal`, `KeptAnimal`, `WorkingAnimal`.
-- **Money.** Coin on hand is the private `cashOnHand(holder)` in `platform/idea/api/BankingLogic.ts:528` — the function
-  cash settlement itself asks (`:1470`, `:1533`). Accounts: `BankingApi.accountIdsOf(ownerKey)` (public, ids only,
-  `api/banking.ts:508`), `corpoKeyOf(id)`, `custodianOf(id)`, and `balanceOf(id)`, which **gates itself**: a player's
-  balance answers only to that player and the system (`BankingLogic.ts:2916-2924`, `accounts-not-yours`); an account
-  whose owner is not a player reads for anyone. A corpo bank is named `CorpoApi.getCorpo(corpoKey)?.label`
-  (`cmd/banking/bank/BankOpenController.ts:25`). `BankingApi` is on `lint:object-verbs`' exempt list for exactly this
-  shape (*the credential is a carried item, not a mixin on the actor*, `scripts/check-object-verbs.ts`).
-- **Work.** `EmployedMixin.getActiveEmployments()` (`lib/employment/Employed.ts:503`, on `Character`, so NPCs too) gives
-  `{ organizationPath, positionKey }`; an employment is worded today by loading the organization on use
-  (`StuffApi.singleton(organizationPath)`), `EmploymentApi.organizationLabel(house)` and `house.getPosition(key)`
-  (`cmd/employment/ClockController.ts:80-89`). `Position.noun` is what one holder is called (`lib/employment/Position.ts:109`).
-  Compact offices: `CompactApi.officesOf(subject)` → keys, `CompactApi.office(key)` → `Office.displayName`
-  (`api/compact.ts:206`, `:228`). A seat in a fiction government **is** an employment (`docs/subsystems/civics.md:8`).
+  (`lib/encumbrance/LoadBearing.ts:389`): five sentences over `getLoadRatio()`, `null` under 5%. `CarryingMixin`
+  (`lib/slot/Carrying.ts`) composes on `Character`, `DraftAnimal`, `KeptAnimal`, `WorkingAnimal`.
+- **Money.** Coin on hand is the private `cashOnHand(holder)` in `platform/idea/api/BankingLogic.ts:528` — what cash
+  settlement itself asks. Accounts: `BankingApi.accountIdsOf(ownerKey)`, `corpoKeyOf(id)`, `custodianOf(id)`, and
+  `balanceOf(id)`, which **gates itself**: a player's balance answers only to that player and the system
+  (`BankingLogic.ts:2916-2924`); an account whose owner is not a player reads for anyone. A corpo bank is named
+  `CorpoApi.getCorpo(corpoKey)?.label`. `BankingApi` is on `lint:object-verbs`' exempt list for this shape.
+- **Work.** `EmployedMixin.getActiveEmployments()` (`lib/employment/Employed.ts:503`, on `Character`); an employment is
+  worded today by loading the organization on use, `EmploymentApi.organizationLabel(house)` and
+  `house.getPosition(key)` (`cmd/employment/ClockController.ts:80-89`); `Position.noun` is what one holder is called.
+  Compact offices: `CompactApi.officesOf(subject)` → `CompactApi.office(key).displayName`. A seat in a fiction
+  government is an employment (`docs/subsystems/civics.md:8`).
 - **Extent.** `AccessApi.canAtPath(subject, action, path)` asks the holder of the **covering** title
-  (`ParcelApi.ownerOf`: a parcel, else the self-home, else the state; `api/access.ts:302`). `heldExtents` is any-prefix
-  (what `teleport`'s free move uses). `ParcelApi.coveringParcelOf(path)` returns the covering parcel and its `extent`.
+  (`api/access.ts:302`); `heldExtents` is any-prefix; `ParcelApi.coveringParcelOf(path)` gives the covering extent.
 
 ### The TPA
 
-- The pack: `packages/content/tpa`. Views `content/system/tpa/cmd/movement/register.yaml` (`category: movement`) and
-  `cmd/tpa/procure-card.yaml` (`category: tpa`). Controllers `src/idea/cmd/movement/RegisterController.ts` (words its
-  own three refusals, notes `controller-rejected`) and `src/idea/cmd/tpa/ProcureCardController.ts`.
+- The pack: `packages/content/tpa`. Views `content/system/tpa/cmd/movement/register.yaml` and
+  `cmd/tpa/procure-card.yaml` (`category: tpa`). Controllers `src/idea/cmd/movement/RegisterController.ts` and
+  `src/idea/cmd/tpa/ProcureCardController.ts` (clones `TpaPaths.travelCard`, moves it to the asker).
 - `FastTravelMixin` (`src/lib/FastTravel.ts`) composes the kernel's `TravelNodeMixin`
   (`packages/server/src/mud/lib/travel/TravelNode.ts`; its only implementer). `renderDepartures` (`:505-557`) prints
-  fee + surcharge and **no mana**, and *— not yet registered* only when the viewer has a credential. It also feeds
-  `TpaTerminal.readScreen` (`src/thing/TpaTerminal.ts:260`): `look <terminal>` is the same board.
+  fee + surcharge and **no mana**. It also feeds `TpaTerminal.readScreen` (`src/thing/TpaTerminal.ts:260`).
 - `ride` (`:577-765`) gates in this order: carrier (`traveller.lineReach(node).ok()`) → departures → status → route →
-  registered → mobile → armed → `noteRideCost` (which **sets the amber light**, `TpaTerminal.ts:309`) → channel →
-  `gate.draw` → `settleFare` → `traveller.teleport`. The mana charge is `ceil(costTau × manaRatePerTau × 100)` minor
-  units, zero when channeled (`:749-752`); `costTau` is `MagicApi.relocationCost({ traveller, to })`, whose own doc
-  names *a departures board* as a caller (`api/magic.ts:126`).
-- **Affordability is decided by trying.** `settleFare` (`:813`) calls `BankingApi.settle` by credential, then by cash,
-  and words whatever fails as *you can't cover the fare*. It runs **after** the mana is drawn. `BankingApi.canSettle(amount)`
-  exists (`api/banking.ts:595`) but takes no `reader`, while the fare's charge carries `reader: <terminal>` (`:910`), so
-  a traveller whose only carrier is a travel card passes one and fails the other. Cash pays a total rounded to a whole
-  zorkmid (`Coinage.cashTotal`); a credential pays exact.
+  registered → mobile → armed → `noteRideCost` (which **sets the amber light**) → channel → `gate.draw` → `settleFare`
+  → `traveller.teleport`. Mana is `ceil(costTau × manaRatePerTau × 100)` minor units, zero when channeled;
+  `costTau` is `MagicApi.relocationCost({ traveller, to })` — **the traveller's own mass is in it**.
+- `settleFare` (`:813`) pays one `Charge` of `fee + surcharge + mana` to the departing gate's operator
+  (`EmploymentApi.ensureOperatorAt(<this terminal>)`), with splits to the TPA (the network fee) and the destination's
+  operator (the surcharge), `reader: <this terminal>`; credential first, then cash. **Affordability is decided by
+  trying**, after the mana is drawn. `BankingApi.canSettle(amount)` exists (`api/banking.ts:595`) but takes no
+  `reader`. Cash pays a total rounded to a whole zorkmid; a credential pays exact.
 - `registerFor` (`:295`) needs no carrier and never checks who is acting. `ride` does not call it.
 - Both `FastTravelMixin.commandContributions` (`:233`) and `TpaTerminal.commandContributions` (`:141`, which replaces
   it) name `register.yaml`.
-- The pass: `TravelCredential` rides `CredentialWalletMixin.credentials` (`lib/credential/CredentialWallet.ts:87`,
-  persistent), on the Avatar's snapshot (`docs/subsystems/exchange.md:131`). **`docs/subsystems/fasttravel.md:705`
-  (*Credential caveat*) is stale**: registration does survive a restart. `holder_snapshots`, `bank_accounts` and
-  `bank_ledger` are all `reset: wipe`.
-- The network as shipped — seven rows of `/system/tpa/thing/TpaTerminal`: the lounge (both; → city arrival, free),
-  Gate A (departures; → lounge 0, → Crossroads 15 + its surcharge 2, → Hinkley Hills 5), Gates B and C (out of service),
-  the city arrival terminal (arrivals), Hinkley Hills (both; → city arrival 5), the Crossroads (both; → city arrival 0).
-  Born-with (`packages/content/world-seed/content/settings/fasttravel.yaml:20`): city arrival, lounge, Crossroads.
-  **The lounge's board has one stop.** The board with a free stop, a priced stop and an unrecorded stop is Gate A's.
-- The kernel verb: `teleport.yaml` (bare) → `TeleportBoardController` (renders the node's board, then
-  `giver.learnTimetable(stops)`); `teleport-destination.yaml` → `TeleportController`. Both over
-  `TeleportControllerBase.nodeHere` (the node found by shape). `command-binder-shapes.test.ts:93` pins the two views.
+- The pass: `TravelCredential` rides `CredentialWalletMixin.credentials` (persistent) on the Avatar's snapshot
+  (`docs/subsystems/exchange.md:131`). `docs/subsystems/fasttravel.md:705` (*Credential caveat*) is stale.
+- The network as shipped — seven `TpaTerminal` rows: the lounge (both; → city arrival, free), Gate A (departures; →
+  lounge 0, → Crossroads 15 + surcharge 2, → Hinkley Hills 5), Gates B and C (out of service), the city arrival
+  terminal, Hinkley Hills (both; → city arrival 5), the Crossroads (both; → city arrival 0). Born-with: city arrival,
+  lounge, Crossroads. **Hinkley Hills is the only stop not on a new pass, and no Hearts Delight terminal exists.**
+- The kernel verb: `teleport.yaml` (bare) → `TeleportBoardController`; `teleport-destination.yaml` →
+  `TeleportController`; both over `TeleportControllerBase.nodeHere`.
+
+### What a ticket can be built from
+
+- **Paper.** `Sheet` (`platform/thing/Sheet.ts`) is the printed, carried, stackable thing: `markText` holds *authored
+  words first (a printed form, a label)* and is stack identity; it tears (`tear`, `:372`: the second half is a fresh
+  clone of the sheet's own template; both halves get `torn = true`); it pulps when soaked and burns, by its material.
+- **The kernel already has a `Ticket`** (`platform/thing/Ticket.ts`, `extends Sheet`): a take-a-number claim with two
+  stamped persistent fields (`pointPath`, `number`, both `stackIdentity`) and one setter (`setClaim`), minted by
+  `HeldGoods` (`lib/retail/HeldGoods.ts:228`) from the row `/platform/thing/Ticket`. It is reaped on idle. Its row
+  answers to the keyword `ticket`.
+- **Bearer paper** (`docs/subsystems/paper.md` § Bearer paper): a warehouse receipt is a `Sheet` **bound to a frozen
+  edition** of the house's own record; presenting it is `Store.presentedReceiptIds` (a private walk: the actor's
+  contents, and one level into anything not sealable).
+- **Coin** is the other bearer thing of value (`/stuff/thing/Coin`); the pass and keys are **credentials** on a
+  person's line, shown by a carrier and bound to the person — the opposite of bearer.
+- **The office.** `packages/content/terminus/content/world/terminus/city/terminal/place/office.yaml` casts
+  `agent/clerk` (Tootie); its ticket window is a `details:` entry — prose, not a thing. `TicketClerk`
+  (`packages/content/terminus/src/city/terminal/agent/TicketClerk.ts`) is `Cast` plus one line: it affords
+  `procure-card.yaml` to `peers`. **A player in the clerk's seat is not a `TicketClerk` and affords nothing.**
+- **The seat.** Tootie holds `clerk` in the city's Business (`terminus/content/world/terminus/idea/budget.yaml`):
+  rostered 06–22 every day, no `fulfills`; the Business's `operatingLocations` are Gate A's terminal and a bank.
+- **Who serves a paid service** is shipped: a seat's `fulfills` (data on the position), read by
+  `Employed.isFulfilling()` (on shift · a `fulfills` seat · standing where the house operates, `Employed.ts:523`) and
+  chosen by `CraftingApi.fulfillingHand(giver, offer, discipline?)` (`api/crafting.ts:665`), whose `offer` is used only
+  for `offer.house()` (`CraftingLogic.ts:3903`). `Tariff` is its three callers. Nobody on shift is a worded refusal.
+- **A capability a room confers lives on a fixture in it**, because a place's own contributions do not reach its
+  occupants (`docs/subsystems/banking.md` § Custodial bank ops: `BankCounter`).
+- `EmploymentApi.settleSale` (what `buy` and `order` settle through) pays one venue's house with that house's flow
+  splits and sales tax. A ride's charge has a different payee set.
 
 ### Words that go stale
 
-`guide/new-here.md:26`; `who.yaml:19`; `score.yaml` and `teleport*.yaml` help; `TpaTerminal.ts:112,119`;
-`FastTravel.ts:646`; `terminus/…/terminal/place/departure-gate-a.yaml:28` and `hall.yaml:59`;
-`newbie-wilds/…/crossroads/hub.yaml:80`. `guide/getting-around.md` and `guide/typing.md:21` already match the
-transcript; `guide/you-and-your-character.md` names `player compact` and no retired word.
+`guide/new-here.md:26`; `guide/getting-around.md` (tickets, R11); `who.yaml:19`; `score.yaml` and `teleport*.yaml`
+help; `TpaTerminal.ts:112,119`; `FastTravel.ts:646`; `terminus/…/terminal/place/departure-gate-a.yaml:28` and
+`hall.yaml:59`; `newbie-wilds/…/crossroads/hub.yaml:80`.
 
 ### Tests that type the retired words
 
 `packages/wire/tests/privacy-holes.dirty.wire.test.ts:471,698,709,713` and `e2e/tests/privacy-holes-walk.spec.ts:121,123`
 (`profile`); `hundredth.dirty.wire.test.ts:390` and `aether-devices.dirty.wire.test.ts:507` (`register`);
-`e2e/tests/hinkley.spec.ts:155` (the refusal's words); the pack's `RegisterController.test.ts`,
-`tpa-identity-binding.integration.test.ts` (*not yet registered*, `:320`), `mana-ride.integration.test.ts:379`
-(an affordance containing `register`); `ProfileController.no-subject.test.ts`; `Shelf.test.tsx:234-271`.
+`e2e/tests/hinkley.spec.ts:155`; the pack's `RegisterController.test.ts`, `tpa-identity-binding.integration.test.ts`
+(`:320`), `mana-ride.integration.test.ts:379`; `ProfileController.no-subject.test.ts`; `Shelf.test.tsx:234-271`.
 
 ### The drive's ground
 
-The wire scaffold (`/world/testbed`, `packages/content/test-fixtures`, constants in
-`packages/wire/src/harness/scaffold.ts`) has a plaza with a greeter, an **independent** bank (`testbed-bank`, no
-corpo), a hall with three seats, and an annex under its own title (`testbed-annex`) inside the testbed's. It has **no
-terminal**. `lint:wire-content` refuses a new wire file that names placeholder content. Harness: `standIn`,
-`fundedAccount`, `standInNpc`, `hand`, `stage`, `tire`/`nourish`, `restartWorld`, and `Session.open`'s `committees:` and
-`offices:` (`session.ts:210-223`). Two characters on one account: `front-page-sources.dirty.wire.test.ts`.
+The wire scaffold (`/world/testbed`, `packages/content/test-fixtures`, `packages/wire/src/harness/scaffold.ts`) has a
+plaza with a greeter, an independent bank, a hall, a shop with a day clerk on shift 08–18, and an annex under its own
+title. It has **no terminal and no ticket window**. `lint:wire-content` refuses a new wire file that names placeholder
+content. Harness: `standIn`, `fundedAccount`, `standInNpc`, `hand`, `stage`, `advanceToHour`, `restartWorld`, and
+`Session.open`'s `committees:` / `offices:`. Two characters on one account: `front-page-sources.dirty.wire.test.ts`.
 
 ## New substrate
 
-| # | new | ledger row | P10 document? | P11 caller branches? | P12 synonym? | P13 host's sentence |
+| # | new | ledger row, or *genuinely new* | P10 document? | P11 caller branches? | P12 synonym? | P13 host's sentence |
 |---|---|---|---|---|---|---|
-| 1 | `Creature.bodyWords(): string[]` + `words` on the `bodyState` payload | the body line — *the BODY row's own words, the same order the shelf joins*; **moves** the client's join, does not copy it | n/a, a read | no | no: the client join is deleted in the same wave | *a living body*; the pain, sleep and mind words are already joined on `Creature` |
-| 2 | `LoadBearing.burdenBand(): BurdenBand` | carrying — `burdenWords` | n/a | no | no: `burdenWords` becomes a wording of it | the carry-weight gauge |
-| 3 | `Carrying.carriedHolders(): (Stuff & Container)[]` | carrying — the ledger's reads; **moves** `tiersOf`'s `isHolder` | n/a | no | no: `tiersOf` reads it | *what a body that carries knows about the things on it* |
-| 4 | `BankingApi.cashOnHand(holder): Money` | money — *coin on hand has no public read*; exposes the private function settlement uses | n/a | no | sibling of `BankMixin.getTillLiquidity()` (a counter's vault); same private function | the Api whose mandate is carried money (the exempt-list reason) |
-| 5 | `BankingApi.quoteSettle(amount, reader?): SettleQuote \| null`; `canSettle` gains `reader?` and becomes its projection | the fare — *reuse how affordability is decided at the gate* | n/a | no | `canSettle` is the boolean of it, one implementation | settlement |
-| 6 | `ProfileCard.compact?`, `.glance?`, `.authored?` (+ type `ProfileGlance`) | the card — *extend, don't fork* | n/a, a composed read | no | no | the card |
-| 7 | `TravelNode.boardHint(): string \| null` (default `null`) and `TravelRideOutcome.report?` | *genuinely new* on a shipped protocol. Searched: `TravelNode.ts` (three members, none says anything after a ride or without a stop), `SupplyReporting` (the pattern), `MobileMixin` | n/a | no: the verb asks every node the same | no | *a stop on some travel network — it shows its board … and takes them where they named* |
-| 8 | `FastTravel.quoteRide(traveller, ref, spec): Promise<RideQuote>` (+ `RideQuote`, `RideBlock`) | the board, the fare — the gate's own arithmetic, read without acting | n/a | no | no: `ride` is rebuilt over it | a node in the network |
-| 9 | `TpaBoardController`, `TpaRegisterController` (pack); `TeleportBareController` (kernel, a rename) | registration — `register`'s controller; the board — bare `teleport`'s | n/a | n/a | n/a | controllers, IO only |
-| 10 | view `tpa.yaml` | the command sheet | a `command-view` document | n/a | n/a | n/a |
-| 11 | reason rows `/system/tpa/reasons/{no-terminal,only-sends,no-pass}`, `/platform/reasons/travel/teleport-where` | registration — the refusals `RegisterController` words today | `reason` documents | n/a | n/a | n/a |
-| 12 | three terminals and their operator in `test-fixtures` | test scaffold only | rows over the pack's class | n/a | n/a | n/a |
+| 1 | `Creature.bodyWords(): string[]` + `words` on the `bodyState` payload | the body line; **moves** the client's join | a read | no | no: the client join is deleted | *a living body* |
+| 2 | `LoadBearing.burdenBand(): BurdenBand` | carrying — `burdenWords` | a read | no | `burdenWords` becomes a wording of it | the carry-weight gauge |
+| 3 | `Carrying.carriedHolders()` | carrying — the ledger's reads; **moves** `tiersOf`'s `isHolder` | a read | no | no | *what a body that carries knows about the things on it* |
+| 4 | `Carrying.presentedSheets(): Sheet[]` | the ticket — bearer paper; **moves** `Store.presentedReceiptIds`' walk | a read | no | no: `Store` reads it | same |
+| 5 | `BankingApi.cashOnHand(holder): Money` | money — *no public read*; the private function settlement uses | a read | no | sibling of `BankMixin.getTillLiquidity()`, one function | carried money |
+| 6 | `BankingApi.quoteSettle(amount, reader?)`; `canSettle` gains `reader?` and becomes its boolean | the fare — how the gate decides affordability | a read | no | one implementation | settlement |
+| 7 | `ProfileCard.compact?`, `.glance?`, `.authored?` (+ `ProfileGlance`) | the card — *extend, don't fork* | a composed read | no | no | the card |
+| 8 | `TravelNode.boardHint(): string \| null` (default `null`) | *genuinely new* on a shipped protocol; searched `TravelNode.ts`, `SupplyReporting`, `MobileMixin` | n/a | no | no | *a stop on some travel network* |
+| 9 | `FastTravel.priceRide`, `quoteRide`, `sellTicket`, `passLine` (+ `RidePrice`, `RideQuote`, `RideBlock`) | the board, the fare, the ticket — the gate's own arithmetic, read without acting, and its own settlement run early | n/a | no | `ride` is rebuilt over them | a node in the network |
+| 10 | **class `TravelTicket extends Sheet`** (`/system/tpa/thing/TravelTicket`, row `travel-ticket`) | the ticket — *the paper system's sheet*; the kernel's `Ticket` is the shape (a `Sheet` with a stamped claim and one setter) | **no**: per-instance state written at mint, as `Ticket`'s is; see D17 for why not an edition | no | not the kernel's `Ticket` (a place in a service order, reaped on idle) | a printed sheet |
+| 11 | **class `TicketWindow`** (`/system/tpa/thing/TicketWindow`) | the ticket — *the clerk*; *genuinely new*: searched `Tariff` (a posted price list paid through `settleSale`), `BankCounter` (the fixture precedent), `TicketClerk` (an NPC class a player in the seat is not) | no | no | no | a fixture that sells its gates' rides |
+| 12 | `CraftingApi.fulfillingHand`'s second parameter narrows to `Pick<PricedOffer, 'house'>` | the ticket — *who serves*; the shipped read, asked by a thing that is not a price list | n/a | no | no new static | unchanged |
+| 13 | controllers `TpaBoardController`, `TpaRegisterController`, `TpaTicketController` (pack); `TeleportBareController` (kernel, a rename) | registration, the board, the ticket | n/a | n/a | n/a | IO only |
+| 14 | view `tpa.yaml` (subcommands `register`, `ticket`) | the command sheet | a `command-view` | n/a | n/a | n/a |
+| 15 | reason rows `/system/tpa/reasons/{no-terminal,only-sends,no-pass,no-ticket-office,nobody-selling,no-such-stop,cant-cover}`; the platform's `teleport-where` | the refusals in the transcript | `reason` documents | n/a | n/a | n/a |
+| 16 | rows: `terminus`'s `thing/ticket-window`; `test-fixtures`' three terminals, a window, their operator and its serving seat | content | rows over the pack's classes | n/a | n/a | n/a |
 
-P17: no new event or broadcast. The shelf's poke is unchanged.
-
-On #7 and P1's *a hook with one implementer*: the protocol exists so the kernel never names a pack, and it has had one
-implementer for all of its members since it was written. The alternative to `boardHint` is the kernel's reason row
-saying `tpa`, which is the thing the protocol is for preventing.
+P17: no new event or broadcast. On #8 and P1's *a hook with one implementer*: the protocol exists so the kernel never
+names a pack and has had one implementer for all of its members since it was written.
 
 ## The surface, by kind
 
@@ -235,263 +248,305 @@ saying `tpa`, which is the thing the protocol is for preventing.
 
 | static | on | not P1 / P12 / P13 because |
 |---|---|---|
-| `cashOnHand(holder: Stuff): Money` | `BankingApi` → `BankingLogic.cashOnHand` | the one definition of *coin on a body* is already in `BankingLogic`; a second in `ProfileLogic` would let the sheet and the till disagree. First statement: when the holder is a player, `AccessApi.requireReader([holder.getIdentityPath()], 'accounts-not-yours')` — `balanceOf`'s rule, word for word |
-| `quoteSettle(amount: Money, reader?: Stuff \| null): SettleQuote \| null` | `BankingApi` → `BankingLogic` | answers *which leg would clear, and for how much* (`{ by: 'credential' \| 'cash'; pays: Money }`): the board must show the cash-rounded total to a coin payer. The preconditions are **moved** out of `settleLegs` into private functions both call, never copied |
-| `canSettle(amount, reader?)` | `BankingApi` | existing; gains the reader `Charge` already has; `quoteSettle(…) !== null` |
+| `cashOnHand(holder: Stuff): Money` | `BankingApi` → `BankingLogic` | the one definition of *coin on a body*; a second in `ProfileLogic` would let the sheet and the till disagree. When the holder is a player, its first statement is `AccessApi.requireReader([holder.getIdentityPath()], 'accounts-not-yours')` — `balanceOf`'s rule |
+| `quoteSettle(amount: Money, reader?: Stuff \| null): SettleQuote \| null` | `BankingApi` → `BankingLogic` | answers which leg would clear and for how much (`{ by: 'credential' \| 'cash'; pays: Money }`); the preconditions are **moved** out of `settleLegs` into private functions both call |
+| `canSettle(amount, reader?)` | `BankingApi` | existing; `quoteSettle(…) !== null` |
+| `fulfillingHand(giver, offer: Pick<PricedOffer, 'house'>, discipline?)` | `CraftingApi` | existing; the type states what the body already uses |
 
-No new Api. Work needs none: it is two shipped reads joined where the card is composed (D6).
+No new Api. Work needs no seats read (D6).
 
 ### Mixin and class methods
 
-| method | on | hosts that mixin/class already has | reason |
+| method | on | hosts it already has | reason |
 |---|---|---|---|
-| `bodyWords()` | `Creature` (class) | every living body | where the row's parts are already joined |
+| `bodyWords()` | `Creature` | every living body | where the row's parts are already joined |
 | `burdenBand()` | `LoadBearingMixin` | `Creature` | the band `burdenWords` computes inline |
-| `carriedHolders()` | `CarryingMixin` | `Character`, `DraftAnimal`, `KeptAnimal`, `WorkingAnimal` | the definition leaves a controller |
-| `quoteRide(…)`, `passLine(done)` | `FastTravelMixin` | `TpaTerminal` | the node decides; board and gate read |
-| `registerFor(traveller)` | `FastTravelMixin` | — | existing; becomes async, gains the pass gate and `AccessApi.requireActor(traveller)`, returns the stop's board label in its facts; `no-identity` becomes a thrown `ContentError` |
-| `boardHint()` | `TravelNodeMixin` → overridden in `FastTravelMixin` | one implementer | the protocol |
+| `carriedHolders()`, `presentedSheets()` | `CarryingMixin` | `Character`, `DraftAnimal`, `KeptAnimal`, `WorkingAnimal` | two definitions leave a controller and a store |
+| `priceRide(traveller, ref, powered)`, `quoteRide(traveller, ref, spec)`, `sellTicket(buyer, ref, at)`, `passLine(done)` | `FastTravelMixin` | `TpaTerminal` | the node prices, decides and sells; board, gate and window read |
+| `registerFor(traveller)` | `FastTravelMixin` | — | existing; async, gains the pass gate and `AccessApi.requireActor`, returns the stop's label; `no-identity` becomes a thrown `ContentError` |
+| `boardHint()` | `TravelNodeMixin` → `FastTravelMixin` | one implementer | the protocol |
+| `setTrip(gateRef, stopRef, words)`, `getGate()`, `getStop()`, `ridesFrom(gateRef, stopRef)` | `TravelTicket` | — | the ticket's whole surface; `setTrip` is gated `FromModule('/system/tpa/lib/FastTravel')` |
+| `house()`, `ticketFor(buyer, stop)` | `TicketWindow` | — | finds its house, its hand and the gate that runs there; the gate sells |
 
 ### Protocols
 
-`TravelNode` (kernel, `lib/travel/TravelNode.ts`). Implements: `FastTravelMixin`. Asks: `TeleportController` (renders
-`report` after a ride that ran), `TeleportBareController` (asks `boardHint`).
+`TravelNode`: implements `FastTravelMixin`; asks `TeleportBareController` (`boardHint`). `TravelRideOutcome` is
+unchanged.
 
 ### Value shapes
 
-`BurdenBand` (`'none' | 'light' | 'fair' | 'laden' | 'heavy' | 'over'`, beside `LoadBearing`). `SettleQuote`
-(`api/banking.ts`). `ProfileGlance` (`api/social.ts`): `body: string[]`; `hands: { slot: string; holds: Stuff | null }[]`;
+`BurdenBand`; `SettleQuote`; `ProfileGlance` (`body: string[]`; `hands: { slot; holds: Stuff | null }[]`;
 `holders: { holder: Stuff; count: number }[]`; `load: BurdenBand`; `coin: Money | null`;
-`accounts: { bank: string; balance: Money }[]`; `work: ({ kind: 'job'; position: string; at: string } | { kind: 'office'; title: string })[]`.
-`RideQuote` (`FastTravel.ts`): `{ fare: Money; legs: { fee; surcharge; mana }; costTau: number; powered: boolean; blocked: RideBlock | null }`,
-`RideBlock = { reason: string; gate: string; board: string | null; whole: boolean }` (the gate's sentence, the board's
-words, and whether it is the whole terminal's).
+`accounts: { bank; balance }[]`; `work: ({ kind: 'job'; position; at } | { kind: 'office'; title })[]`;
+`possessive: string` — *your*, or the subject's pronoun). `RidePrice` (`{ gate; network; arrival; mana; total; costTau }`,
+minor units). `RideQuote` (`{ price: RidePrice; pays: Money; by: 'pass' | 'ticket'; powered: boolean; blocked: RideBlock | null }`).
+`RideBlock` (`{ reason; gate: string; board: string | null; whole: boolean }`).
 
 ### Documents, kinds and catalogues
 
-None new. One `command-view` (`tpa`), four `reason` rows.
+None new. One `command-view`, eight `reason` rows.
 
 ### Fields
 
-No field on any class or row. `ProfileCard.glance` is absent on every card but your own and an authored character's read
-by the holder of its ground; `compact` is absent for a guest and for anyone else's card.
+| field | host | empty on |
+|---|---|---|
+| `gateRef`, `stopRef` (identity path strings; persistent, `stackIdentity`; **not authorable**) | `TravelTicket` | a ticket cloned by anything but a sale — which rides nothing |
+| `gates: string[]` (identity refs to departure terminals; authorable) | `TicketWindow` | none: a window with no gates sells nothing and `lint:reachability`-style content checks should say so |
+| `fulfills` on the `clerk` position; the window in `operatingLocations` | `terminus`'s `budget.yaml` | — |
+| `boardLabel: Gate A` | `terminus`'s `departure-terminal-a.yaml` | — |
+
+`ProfileCard.glance` is absent on every card but your own and an authored character's read by its ground's holder.
 
 ### Retired
 
-`profile.yaml`; `ProfileController.ts` and its row; `ProfileControllerBase.ts` (folded into `ScoreController`);
-the `profile.yaml` line in `Persona.commandContributions`; `register.yaml`; `RegisterController.ts`, its row and its
-test file; `RegisterRefusal`'s `no-identity` arm; `TeleportBoardController.ts` and its row (renamed); the client's join
-in `Shelf.tsx:358-370`; `QueryController.tiersOf`'s `isHolder` closure; the `noteRideCost` call on the board's path
-(it stays on the ride's).
+`profile.yaml`; `ProfileController.ts` and its row; `ProfileControllerBase.ts` (folded into `ScoreController`); the
+`profile.yaml` line in `Persona.commandContributions`; `register.yaml`; `RegisterController.ts`, its row and test file;
+`RegisterRefusal`'s `no-identity` arm; `TeleportBoardController.ts` and its row (renamed); the client's join in
+`Shelf.tsx:358-370`; `QueryController.tiersOf`'s `isHolder` closure; `Store.presentedReceiptIds`' inline walk; the
+`noteRideCost` call on the board's path.
 
 ### The command layer
 
 | sheet row | view | controller | args | afforded by |
 |---|---|---|---|---|
-| `score`, `score me`, `score <who>` | `platform/cmd/social/people/score.yaml`: gains `profile.yaml`'s `target` arg verbatim and `defaultAliases: [{ name: profile, description: … }]` | `ScoreController` (kernel) | `target?` | `PersonaMixin` `self` (unchanged) |
-| `profile` | none | — | the alias body is the verb, the player's words are appended (`shell-alias.md:55`) | reaches a player while `score` does |
-| `tpa` | `tpa/content/system/tpa/cmd/tpa/tpa.yaml`, `category: tpa`, `subcommands: { register }` | `TpaBoardController` at `src/idea/cmd/tpa/` | none | `FastTravelMixin` and `TpaTerminal` `peers` + `environment` |
-| `tpa register` | the same view's subcommand | `TpaRegisterController` | none | same |
+| `score`, `score me`, `score <who>` | `platform/cmd/social/people/score.yaml` gains `profile.yaml`'s `target` arg verbatim | `ScoreController` (kernel) | `target?` | `PersonaMixin` `self` |
+| `profile` | deleted; no alias | — | — | — |
+| `tpa` | `tpa/content/system/tpa/cmd/tpa/tpa.yaml`, `category: tpa` | `TpaBoardController` | none | `FastTravelMixin`, `TpaTerminal`, `TicketWindow`: `peers` + `environment` |
+| `tpa register` | the view's subcommand | `TpaRegisterController` | none | same |
+| `tpa ticket <stop>` | the view's subcommand | `TpaTicketController` | `stop`: a string, required, bound as `teleport`'s stop is (R12) | same |
 | `register` | deleted | — | — | — |
-| `teleport` (bare) | `platform/cmd/movement/teleport.yaml`, help rewritten | `TeleportBareController` | none; the two options stay declared (the bind note at `teleport.yaml:54`) | `MobileMixin` (unchanged) |
-| `teleport <stop>` | `teleport-destination.yaml`, help line | `TeleportController` | unchanged | unchanged |
+| `teleport` (bare) | `platform/cmd/movement/teleport.yaml`, help rewritten | `TeleportBareController` | none; the two options stay declared | `MobileMixin` |
+| `teleport <stop>` | `teleport-destination.yaml`, help line | `TeleportController` (unchanged) | unchanged | unchanged |
 
-Controllers stay IO: `ScoreController` words a card it is handed; `TpaBoardController` prints the node's board and tells
-the reader's map; `TpaRegisterController` passes the node's answer to `this.refuse` or prints `node.passLine`;
-`TeleportBareController` refuses with one row and one fact.
+One view is afforded by two kinds of thing; each controller reads `context.commandSource` and asks it what it is: a
+node answers the board and `register`, a window answers `ticket`, and the other answers the row that says what is not
+here. No controller decides anything: `TpaTicketController` passes `window.ticketFor(...)`'s refusal to `this.refuse`
+or prints its one line.
 
 ### Names
 
-`tpa` — already a command category (`procure-card.yaml`) and the pack's id; no verb, alias or builtin has it.
-`score` — exists. `profile` as an alias name: no view or builtin has it once the view is deleted (`lint:one-word` (c)).
-`glance` — used nowhere in `lib/` or `api/` as a type. `quoteSettle` / `quoteRide` — `quote*` is the house word for a
-price read ahead (`quoteInstall`, `prepareCast`'s quote). `boardHint` — no `hint` member on any protocol.
-`cashOnHand` — the private function's own name. `carriedHolders` — *holder* is the ledger's word (`tiersOf`:
-*a holder has an inside of its own*). ⚠ `shell-alias.md:44` says a view alias is *a one- or two-character MUD-standard
-shortcut … and nothing else*; `profile` is the requirements' dated exception and the doc says so at `/finalize`.
+`tpa` — a command category and the pack's id already; no verb or builtin has it. `TravelTicket`, not `Ticket`: the
+kernel has a `Ticket` and it is a different thing (C4). `TicketWindow`: the office's own word (`office.yaml`'s
+`window` detail); `TicketClerk` is a `terminus` class and stays. `travel-ticket` beside `travel-card` in
+`src/lib/paths.ts`. `glance`, `quoteSettle`/`quoteRide`/`priceRide`, `boardHint`, `cashOnHand`, `carriedHolders`,
+`presentedSheets` (the store's own word, *presents*): no collision in `lib/` or `api/`. ⚠ A coat-check ticket and a
+TPA ticket both answer to `ticket`; in one hand they are told apart by their other keywords.
 
 ## A shared mechanism changed — census its consumers
 
 | mechanism | what changes | every reader (by grep) | drive step |
 |---|---|---|---|
-| the `bodyState` payload | gains `words`; the client prints them | `Shelf.tsx`, `Shelf.test.tsx`, `Cards.ts:511`, wire `pain`, `pain.soak`, `organism-sleep`, `sleep.soak`, `nutrition-fitness` (all read separate fields, which stay) | 2 (shelf words = score's) |
-| `LoadBearing.burdenWords` | rebuilt over `burdenBand`, same five sentences | `QueryController:457`, `Perceiver.youSection:432` | 2 (`i`), walk (the Explore card's *you*) |
-| the `i` ledger's bucketing | `isHolder` read from `Carrying` | `QueryController.tiersOf` only | 2 |
-| `BankingApi.canSettle` | optional `reader` | `HullBook:209`, `HasLine:508`, `ConsignmentShelf:477,485`, `PricedOffer:319` — calls unchanged | 3 (a deposit, a purchase unaffected), 15 |
-| `settleLegs` | preconditions moved into shared private functions | every settlement in the game | 11 (a fare by coin), 3; the banking suites under `test:near` |
-| `FastTravel.ride` | rebuilt over `quoteRide`; **the fare is checked before the mana is drawn** | the pack's four integration suites, `hundredth` step 8, `aether-devices`, `e2e/hinkley` | 11, 15 |
-| `FastTravel.registerFor` | needs a pass; checks the actor; async | `RegisterController` (retired), `hundredth:390` and `aether-devices:507` — both register before they are handed a card: confirm each character carries a phone, else hand the carrier first | 12, 14 |
-| `renderDepartures` | new rows; also what `look <terminal>` shows | `TpaTerminal.readScreen`, `TeleportBoardController` (retired), `tpa-identity-binding:318-321` | 10, walk (`look terminal`) |
-| the `TravelNode` protocol | one hook, one outcome field | `FastTravelMixin`; `TeleportController`, `TeleportBareController`; `Perceiver.learnTimetable` is unchanged and now called from `TpaBoardController` | 10 (the map learns the stops), 13 |
-| the `profile` view | gone | the client's roster row, `who` help, `privacy-holes` wire + walk | 9, walk (a roster row click) |
-| `FastTravelMixin` / `TpaTerminal` `commandContributions` | `register.yaml` → `tpa.yaml` | `mana-ride.integration.test.ts:376-385` | 10, 12 |
+| the `bodyState` payload | gains `words`; the client prints them | `Shelf.tsx`, `Shelf.test.tsx`, `Cards.ts:511`, wire `pain`, `pain.soak`, `organism-sleep`, `sleep.soak`, `nutrition-fitness` (separate fields, which stay) | 2 |
+| `LoadBearing.burdenWords` | rebuilt over `burdenBand`, same sentences | `QueryController:457`, `Perceiver.youSection:432` | 2, walk (the Explore card) |
+| the `i` ledger's bucketing | `isHolder` read from `Carrying` | `QueryController.tiersOf` | 2 |
+| presenting bearer paper | `Store`'s walk moves to `Carrying.presentedSheets` | `Store.presentedReceiptIds` (the depot's bearer withdraw) | 17 (a ticket); the storage suites and `storage-and-ice` wire under `test:near` — **the bearer withdraw has no step here: run `packages/wire/tests/storage-and-ice*.wire.test.ts`' bearer step once in W4** |
+| `BankingApi.canSettle` | optional `reader` | `HullBook:209`, `HasLine:508`, `ConsignmentShelf:477,485`, `PricedOffer:319` | 3, 15 |
+| `settleLegs` | preconditions moved into shared private functions | every settlement in the game | 3, 11, 16; the banking suites |
+| `CraftingApi.fulfillingHand` | a narrower parameter type | `Tariff.ts:514,579,673` — calls unchanged | 16; the repair suites |
+| `FastTravel.ride` | rebuilt over `quoteRide`; the fare is checked **before** the mana is drawn; a ticket is a second way through | the pack's integration suites, `hundredth` step 8, `aether-devices`, `e2e/hinkley` | 11, 15, 17, 18 |
+| `FastTravel.settleFare` | takes the reader (a terminal for a ride, the window for a sale) | `ride`, `sellTicket` | 11, 16 |
+| `FastTravel.registerFor` | needs a pass; checks the actor; async | `hundredth:390`, `aether-devices:507` — both register before they are handed a card: confirm each carries a phone | 12, 14, 17 |
+| `renderDepartures` | new rows; also what `look <terminal>` shows | `TpaTerminal.readScreen`, `tpa-identity-binding:318-321` | 10, walk |
+| the `TravelNode` protocol | one hook | `FastTravelMixin`; `TeleportBareController`; `learnTimetable` now called from `TpaBoardController` | 10, 13 |
+| the `profile` view | gone | the client's roster row, `who` help, `privacy-holes` wire + walk | 9, walk |
+| `commandContributions` of `FastTravelMixin` / `TpaTerminal` | `register.yaml` → `tpa.yaml` | `mana-ride.integration.test.ts:376-385` | 10, 12 |
+| `terminus`'s city Business | a `fulfills` seat; the window an operating location | `isFulfilling` readers at the office (none today); the house's roster tick; `lint:menu-staff` (a `fulfills` seat wants a `call:` — check the row) | walk |
 
-No host gains a mixin. No value moves off a row (P20: nothing to census).
+**A place gains a fixture that affords verbs** (the 2026-12-04 lesson): the ticket office's contents gain the window.
+Walks over that room's contents: the room's verbs (wanted), `isFulfilling`'s *here* set (wanted), the roster tick. No
+host gains a mixin. No value moves off a row.
 
 ## Convergence and divergence
 
-- **C1 — what already does this.** Every line of the glance is a shipped read (§ Grounding). The board is the shipped
-  board. The reason rows are the failure model's. The alias is the `i` precedent.
-- **C2 — unifying or adding a head.** *`score <who>` replaces `profile`*: the view, controller, row and base are deleted
-  in W1; the survivor is the alias, which the requirements decide and a player removes. *`tpa` replaces bare
-  `teleport`'s board*: `TeleportBoardController` is deleted in W3; `look <terminal>` still reads the board and is the
-  display's door, not a verb's. *`tpa register` replaces `register`*: deleted in W2, no survivor. *One join for the body
-  line*: the client's is deleted in W0. *One definition of a carried container*: the controller's is deleted in W0.
-  *One decision for a ride*: `ride`'s inline gates become `quoteRide` in W2. Nothing survives without a retirement.
-- **C3 — generic names.** `ProfileGlance` is the requirements' own word for the four lines. `RideQuote`, `SettleQuote`
-  say what is quoted.
-- **C4 — look-alikes.** `cashOnHand(holder)` beside `BankMixin.getTillLiquidity()`: one private function, two doors (a
-  body, a counter's vault); intended. `procure` stays a bare verb beside `tpa register`: the command sheet does not move
-  it; noted for fast-travel-slate. `quoteSettle` beside `canSettle`: one implementation.
-- **C5 — deliberate divergence.** The author's read uses the **covering** title (`canAtPath`), where `teleport`'s free
-  move uses any held ancestor (`heldExtents`). D5 says why.
-- **C6 — fault lines** for api-normalization-slate Part 8: `BankingApi` now has four acting-person reads (`accountsOf`,
-  `myAccountAt`, `canSettle`, `quoteSettle`) and by-key or by-holder twins of two of them (`accountIdsOf`, `cashOnHand`);
-  an authored character's balance is readable by anyone at the Api tier while a player's is not.
+- **C1 — what already does this.** The glance: shipped reads. The board: the shipped board. The ticket: a `Sheet`
+  (printed, carried, torn, soaked) with a stamped claim, as the coat-check `Ticket` is. Who sells it: the `fulfills`
+  seat and the hand read `Tariff` uses. Where the capability stands: a fixture, as a bank's counter. What it costs and
+  who is paid: the gate's own `settleFare`. Presenting it: the bearer receipt's rule.
+- **C2 — unifying or adding a head.** `profile`: view, controller, row and base deleted in W1; no survivor. Bare
+  `teleport`'s board: `TeleportBoardController` deleted in W3; `look <terminal>` still reads the board (the display's
+  door). `register`: deleted in W2. The body's join: the client's deleted in W0. A carried container, a presented
+  sheet: each has one definition after W0 and W4. A ride's decision: `ride`'s inline gates become `quoteRide` in W2.
+- **C3 — generic names.** None: `RidePrice`, `RideQuote`, `SettleQuote`, `ProfileGlance` say what they hold.
+- **C4 — look-alikes.** Two paper tickets: the kernel's `Ticket` (a place in a queue or a coat on a rack; reaped) and
+  the pack's `TravelTicket` (a paid ride; kept). Siblings under `Sheet`, intended; a third would want a common
+  *claim sheet*. `cashOnHand` beside `getTillLiquidity`. `procure` stays a bare verb beside `tpa ticket` (a non-goal).
+  `TicketClerk` (an NPC class that affords `procure`) beside `TicketWindow` (a fixture that affords `tpa`): debt — the
+  card belongs at the window too, when `procure` folds under `tpa`.
+- **C5 — deliberate divergence.** (a) The ticket is not sold through `Tariff`/`settleSale`: its price is the gate's
+  quote, not a posted list, and its money goes to the ride's three payees, not to one venue's house. Only the hand is
+  shared. (b) The ticket is not an edition-bound sheet as a bearer receipt is (D17). (c) The author's read uses the
+  covering title where `teleport`'s free move uses any held ancestor (D5).
+- **C6 — fault lines** for api-normalization-slate Part 8: *who serves here* is a `CraftingApi` static asked by
+  something that crafts nothing; `BankingApi`'s acting-person reads and their by-key twins; an authored character's
+  balance reads for anyone at the Api tier.
 
 ## Plan-level decisions
 
-- **D1 — The body line is joined once, on the server.** `Creature.bodyWords()` returns the ordered words (asleep,
-  breath, hunger unless `full`/`fed`, thirst unless `fine`, pain, sleepiness, mind). The `bodyState` payload gains
-  `words`; `Shelf.tsx` prints `b.words.join(' · ')` and its own join is deleted. The payload keeps its separate fields:
-  four wire files and the unit suites read them. `score` prints the same array; an empty one prints `well` (G9).
-- **D2 — The load is a band; words are the reader's.** `burdenBand()` on `LoadBearing`; `burdenWords()` maps it to the
-  five sentences it speaks today; `score` maps it to the short words.
-- **D3 — What a carried container is leaves the controller.** `Carrying.carriedHolders()` returns the holders on the
-  body, ready then packed, including one sitting in a worn garment's pocket (what `tiersOf` calls a holder today).
-  `QueryController.tiersOf` asks it. The glance counts each one with `PerceptionApi.visibleContentsOf(subject, holder)`
-  — the subject's own view, as the ledger does.
-- **D4 — Money goes through the bank, by the subject's key.** `ProfileLogic` reads `BankingApi.cashOnHand(target)`, then
-  `accountIdsOf(target.getIdentityPath())` and, per account, `balanceOf` and the bank's name (`corpoKeyOf` →
-  `CorpoApi.getCorpo(…)?.label`, else `custodianOf`; G7a). One path for yourself and for an authored character. Nothing
-  is loosened: `balanceOf` and `cashOnHand` each refuse a player's money to anyone but that player, whatever the sheet
-  decided, and an authored character's account has always read for anyone at this tier.
-- **D5 — The author's read asks the covering title, as a write.** A card gets the whole sheet when the subject is an
-  authored character (`getPlayerId() === null`, checked first) and
-  `AccessApi.canAtPath(viewer, 'write-template', <the template path of the place it stands in>)`. The action is
-  `write-template` because the requirements rest the read on *whose authority already lets them edit the NPC*, and
-  because a later per-action rule for `read` would be public. The covering title, not any ancestor: *the extent it
-  stands in* is one extent, and a home's cast is its member's (P23). The line names
-  `ParcelApi.coveringParcelOf(place)?.extent`, else the viewer's own home.
-- **D6 — Work is joined in the card's composer; no seats read is added.** `getActiveEmployments()` → load the
-  organization on use → its label and the position's `noun` (else `label`, G8a); then `CompactApi.officesOf` →
-  `office(key).displayName`. A new `seatsOf` static would have one caller and two institutions inside it.
-- **D7 — `ScoreController` is the one controller.** It takes `ProfileControllerBase`'s body and `profile`'s subject rule
-  (`model.target?.stuff ?? viewer`). The no-subject refusal and its words are unchanged.
-- **D8 — The card and the standing block are byte-for-byte today's.** The transcript's `Make: —` and missing deeds are
-  illustration of lines this build does not touch. New lines only: the header's tail, the author's first line, the four
-  glance lines (after the chronicle, before *Your standing*). The glance's label column is padded with spaces as the
-  transcript shows; if the browser walk finds the transcript's font makes it ragged, it becomes an `Mml.table` with the
-  same words (and the board's rows with it).
-- **D9 — One decision for a ride: `quoteRide`.** It runs the gate's checks in the gate's order and acts on nothing: the
-  pass (`presentCredential('travel', node)`), departures, status, registered, mobile, armed, the hop against the gate
-  (`stateForDraw`, the pure read — never `noteRideCost`), then the fare through `BankingApi.quoteSettle(total, node)`.
-  It always answers the fare when the route resolves, and the first block if any. `ride` calls it with the ride's own
-  spec, returns `blocked.gate` when blocked, then acts (channel, draw, settle, move). The board calls it per route with
-  an empty spec, so the traveller's `tpa.power` setting prices it. `quote.blocked === null` is what ✓ means.
-- **D10 — The fare shown is the amount that leg will take.** `quoteSettle` says which leg clears; a coin payer's fare is
-  the cash-rounded total. A fare of zero prints `free`.
-- **D11 — A pass is one predicate.** *You carry a travel pass* is `traveller.presentCredential('travel', node) !== undefined`
-  — the ride's first gate. The board's no-pass line, `tpa register`'s refusal and the ride all ask it. This is forced
-  by drive step 14 (the same staged player must see the line and be refused): every Avatar has a line, so a pass that
-  meant *has a line* could never be missing. It **changes registration**: today `register` needs nothing carried.
-- **D12 — The node writes, the verb renders.** `TravelRideOutcome.report` carries what a node says after a ride that
-  ran; `TeleportController` tells it after the arrival. `boardHint()` carries what a node says to someone who named no
-  stop. The TPA's are *Your pass records X.* and *Name a stop — at a terminal, `tpa` reads the board.*; the kernel's row
-  says *Teleport where?* and appends the hint.
-- **D13 — Bare `teleport` keeps its own view.** Two shapes, two views, two controllers is the shipped convention
-  (`teleport.yaml`'s header; the binder test). The controller is renamed for what it now does.
-- **D14 — New refusals are rows.** `tpa register`'s three and `teleport-where` go through `this.refuse`;
-  `lint:reason-rows`' legacy count falls by the two retired controllers. The ride's own refusals stay prose on the
-  protocol, as shipped.
-- **D15 — The tpa half of the drive stands on a scaffold line.** `test-fixtures` gains three terminals (plaza: both;
-  hall: both; annex: departures-only) on cells, with an operator so a fee can settle, and their constants in
-  `scaffold.ts`. A new wire file naming Gate A would raise `lint:wire-content`. The browser walk uses the real lounge
-  and Gate A.
-- **D16 — Help text is derived.** Each view's `description:`/`help:` restates its command-sheet row and transcript.
+- **D1 — The body line is joined once, on the server.** `Creature.bodyWords()` returns the ordered words; the payload
+  gains `words`; `Shelf.tsx` prints them and its join is deleted. The payload keeps its separate fields.
+- **D2 — The load is a band; words are the reader's.** `burdenWords()` maps `burdenBand()` to its five sentences;
+  `score` maps it to the short words taken from them (*light load · fair load · well laden · heavily burdened · more
+  than you can bear*).
+- **D3 — What a carried container is leaves the controller.** `Carrying.carriedHolders()`; `tiersOf` asks it. The
+  glance counts each with `PerceptionApi.visibleContentsOf(subject, holder)`.
+- **D4 — Money goes through the bank, by the subject's key.** `cashOnHand(target)`, then
+  `accountIdsOf(target.getIdentityPath())` → `balanceOf`, and the bank's name (`corpoKeyOf` → the corpo's label, else
+  `custodianOf`; R7). Nothing is loosened: both reads refuse a player's money to anyone else, whatever the sheet
+  decided.
+- **D5 — The author's read asks the covering title, as a write.** The whole sheet when the subject is an authored
+  character (`getPlayerId() === null`, checked first) and
+  `AccessApi.canAtPath(viewer, 'write-template', <the place it stands in>)`. `write-template` because the requirements
+  rest the read on the authority to edit the NPC, and a later per-action rule for `read` would be public. The covering
+  title, not any ancestor (P23). The line names `ParcelApi.coveringParcelOf(place)?.extent`.
+- **D6 — Work is joined in the card's composer.** Active employments (organization loaded on use; `noun`, else
+  `label`), then Compact offices by `displayName`. A `seatsOf` static would have one caller.
+- **D7 — `ScoreController` is the one controller**, with `ProfileControllerBase`'s body and `profile`'s subject rule.
+  On another's sheet the glance's possessive is the subject's pronoun (`GenderedMixin`), from the model.
+- **D8 — The card and the standing block are byte-for-byte today's.** New lines only: the header's tail, the author's
+  first line, the four glance lines (after the chronicle, before *Your standing*). The label column is padded with
+  spaces; if the walk finds it ragged in the transcript's font it becomes an `Mml.table` with the same words.
+- **D9 — A ride has one price and one decision.** `priceRide(traveller, ref, powered)` is the arithmetic and nothing
+  else: the gate's share, the network fee, the arrival surcharge, mana (zero when `powered`). `quoteRide` runs the
+  gate's checks in order and acts on nothing: departures, status, then **how this traveller goes** — by pass if the
+  stop is on it; else by a ticket they present for this gate and this stop; else blocked (a ticket for another gate;
+  no pass; not on the pass) — then mobile, armed, the hop against the gate (`stateForDraw`, never `noteRideCost`), and,
+  by pass only, the fare through `BankingApi.quoteSettle(total, node)`. `ride` calls it, returns `blocked.gate` when
+  blocked, then acts. The board calls it per route with an empty spec. `blocked === null` is ✓; `by === 'ticket'` is
+  *✓ ticket*.
+- **D10 — The fare shown is the amount that leg will take** (`quote.pays`: exact by credential, rounded by coin).
+  Zero prints `free`. The parts line prints `price`'s four parts (R2).
+- **D11 — A pass is one predicate:** `traveller.presentCredential('travel', node) !== undefined`, the ride's first
+  gate today. The board's no-pass line, `tpa register`'s refusal and a pass ride all ask it. Forced by step 14: every
+  Avatar has a line, so *has a line* could never be missing. It **changes registration**, which today needs nothing
+  carried. A ticket ride does not ask it (step 18: no pass, a ticket, a ride).
+- **D12 — The node tells its own rider.** *You hand over your ticket.* must come before the arrival and *Your pass
+  records X.* after it, and the verb only hears from the node once the ride is over. So the node says both, to the
+  rider alone (`MessageApi.scene(traveller).topic('act.deed').toSelf`), as `Mobile.teleport` narrates itself.
+  `TravelRideOutcome` gains nothing. `boardHint()` is the one thing the kernel's verb renders for a node.
+- **D13 — Bare `teleport` keeps its own view** (two shapes, two views is the shipped convention); the controller is
+  renamed for what it does.
+- **D14 — New refusals are rows** through `this.refuse`. The ride's own stay prose on the protocol, as shipped, with
+  one more: *That ticket is for Gate A.*
+- **D15 — The wire drive stands on the scaffold; the walk stands in Terminus.** `test-fixtures` gains three terminals
+  (plaza: both; hall: both; annex: departures-only) on cells, a window in the shop that sells the plaza gate's rides,
+  an operator so a fee can settle, and a serving seat a wire character can be hired into. Steps 10 and 16 name Gate A
+  and the Terminus office; a wire file naming them would raise `lint:wire-content`, so the file states that departure
+  in its header and the browser walk does those steps where the requirements put them.
+- **D16 — Help text is derived** from the command sheet.
+- **D17 — The ticket is a `Sheet` with a trip stamped on it, not a bound edition.** A bearer receipt is bound to an
+  edition because the warehouse must check its own record of what it still holds. The TPA holds nothing of the
+  buyer's: the fare was settled to all three parties at the sale, and what is owed is one ride, which the paper itself
+  is. So the reason for the edition does not hold (P19), and the coat-check `Ticket`'s shape does: two stamped,
+  persistent, stack-identity fields and one setter. What keeps it honest is on the class: `setTrip` answers only the
+  gate's own module, the fields are not authorable, a fresh clone has no trip, and `ridesFrom` is false for a torn
+  one — so a torn half, a copy and a hand-written sheet ride nothing. Its printed words go in `markText` (R3a).
+- **D18 — The gate sells; the window finds the gate and the hand.** `TicketWindow.ticketFor(buyer, stop)`:
+  `AccessApi.requireActor(buyer)`; the hand is `CraftingApi.fulfillingHand(buyer, this)` (none → `nobody-selling`);
+  the gate is the first of its `gates` with a route answering the stop (none → `no-such-stop`); then
+  `gate.sellTicket(buyer, ref, this)`: `priceRide(buyer, ref, false)` — the meter's rate, always —
+  `quoteSettle(total, this)` (none → `cant-cover`), `settleFare(…, reader: this)`, clone the ticket, `setTrip`, and
+  `ContainmentApi.move(ticket, buyer)`. The price at the window and the fare at the gate are the same function.
+- **D19 — Who may sell is the seat's data.** The window is an operating location of its house (as a bank's counter
+  is), and the serving seat carries `fulfills`. A player hired into the seat and on shift sells; Tootie off shift does
+  not. No class is asked what it is. The discipline word on the seat is content (the terminus row uses the clerk's own
+  asserted `personal-services`; nothing is credited or gated by it).
+- **D20 — Boarding on a ticket.** When `quote.by === 'ticket'`: no channel (the meter, whatever the flag or the
+  setting says), no settlement; the gate draws its mana; one ticket leaves the stack and is destructed
+  (`StuffApi.destruct`); the rider is told; the move; then, if the rider has a pass, `destNode.registerFor(rider)` and
+  `passLine` when it was new. No pass: nothing is recorded and nothing is said. A ticket is found by
+  `Carrying.presentedSheets()`; a stop already on the pass never looks for one.
 
 ## Host placement
 
-| new member | host | what it claims of everything else on that host | share answering |
+| new | host | what it claims of everything else on that host | share answering |
 |---|---|---|---|
-| `bodyWords()` | `Creature` | every living body has a body line | all; an animal's has no mind word, as today |
-| `burdenBand()` | `LoadBearingMixin` (on `Creature`) | every bearer has a band | all (`none` is a band, and what `burdenWords` returns `null` for today) |
-| `carriedHolders()` | `CarryingMixin` | a body that carries may carry a bag | all four composers can; an empty list is no bag, not no capability |
-| `quoteRide`, `passLine` | `FastTravelMixin` | a node quotes its own rides | 1 of 1 |
-| `boardHint()` | `TravelNodeMixin` | a network may say how its board is read | 1 of 1 implementers; the default `null` is a network with nothing to add |
-| `ProfileCard.glance` | the card | — | present on your own card and an authored character's for its ground's holder |
-| `ProfileCard.compact` | the card | — | players' own cards; an account's fact, so `Avatar`-only by meaning |
+| `bodyWords()` | `Creature` | every living body has a body line | all |
+| `burdenBand()` | `LoadBearingMixin` | every bearer has a band | all (`none` is a band) |
+| `carriedHolders()`, `presentedSheets()` | `CarryingMixin` | a body that carries may carry a bag, and paper | all four composers can; empty is none carried |
+| `priceRide`, `quoteRide`, `sellTicket`, `passLine` | `FastTravelMixin` | a node prices, quotes and sells its own rides | 1 of 1; a departures-less node refuses in its own words |
+| `boardHint()` | `TravelNodeMixin` | a network may say how its board is read | 1 of 1 |
+| `gateRef`, `stopRef` | `TravelTicket` | — | every ticket a gate sold |
+| `gates`, `house()`, `ticketFor()` | `TicketWindow` | — | every window |
+| `glance`, `compact` | the card | — | your own card; an authored character's for its ground's holder |
 
-No guard re-narrows a host. The third test: every glance read is on `Creature`/`Character`-level substrate or takes any
-`Stuff`, so an NPC has what a person has; only the Compact header is a player's, and it is about the account.
-**No P2 flag is raised.** The nearest candidate is `boardHint` (one implementer of a one-implementer protocol).
+No guard re-narrows a host. **No P2 flag is raised.** The two classes hold only their own concern. The ticket is not on
+the body, the pass or the line: a person who never buys one holds nothing of it (the opt-in rule). The third test:
+every glance read is `Creature`/`Character`-level or takes any `Stuff`; an NPC that carries can present a ticket; only
+the Compact header is a player's, and it is about the account.
 
-P21: `ProfileLogic` gains one private `glanceFor` and its four readers (a logic singleton, about eighty lines); no
-composition class gains a cluster.
+P21: `FastTravelMixin` gains four members and loses `ride`'s inline gates (it is the pack's one mixin and this is its
+concern). `ProfileLogic` gains `glanceFor` and four readers. `Carrying` goes from thirteen members to fifteen; if
+`lint:mixin-clusters` splits it, the two reads are the *tiers* cluster's and that is the finding, not a ceiling to
+raise.
 
 ## Convention conformance
 
-- `props:`/`cast:`: the scaffold terminals seat by `seatIn:` as every terminal row does; no `container:`.
-- Locations, not rooms; `<root>/<branch>/`: `/system/tpa/cmd/tpa/tpa`, `/system/tpa/idea/cmd/tpa/Tpa{Board,Register}Controller`,
-  `/system/tpa/reasons/*`, `/platform/reasons/travel/teleport-where`, `/world/testbed/thing/terminal-*`.
-- Module scope declares; the pack imports the kernel by package specifier only; no `lib/` file, no free helper, no Api
-  in the pack.
-- Verbs on objects: the three new reads are methods; the two Api statics are on an exempt Api for its stated reason.
-- **P3** — refuse: `tpa register`'s rows, `teleport-where`, a blocked ride. Skip: a board row whose node will not load
-  is skipped as `publishedStops` does, and recorded (`DiagnosticApi`), not swallowed; an employment whose organization
-  will not load is left off Work the same way. Throw: a node with no template path (`ContentError`); `cashOnHand` of
-  another player (`Refusal`).
-- **P4** — no `?.()` or structural cast added; `node.publishedStops?.()` leaves the kernel controller with it.
-  `ProfileLogic` narrows with `instanceof Creature` and `MixinApi.isX`.
-- **P5** — the node decides ✓; the composer decides who gets the sheet; controllers word and print.
-- **P6** — no new persisted field. Registration writes one entry of the existing `credentials` field
-  (`holder_snapshots`, wiped nightly, as are the bank's collections; nothing kept mirrors them).
-- **P7** — an employer is loaded by the path on the employment; a route's node by the path on the route; an office by
-  its key's row. No search, no boot entry.
-- **P16** — § Product gaps. **P18, P20, P25** — nothing deleted from a row, moved off one, or added to a code table.
-- **P19** — `tpa`'s view copies `bank`'s shape (a noun, a bare read, transactions under it): the reason — an
-  institution's acts go under its noun — holds. `report` copies `refusal` (the node writes): holds. `cashOnHand(holder)`
-  copies `linkAccount(actor)` (money is carried, not composed): holds.
-- **P22** — no shim. `register` leaves nothing behind (G3). The three retired controller rows are `content` (kept): if
-  the pack reconcile does not remove a row its pack no longer ships, the MR says *reset content at deploy*.
-- **P23** — the rule opens an authored character to the holder of the covering title. A holder of an ancestor is not
-  admitted unless the covering title's own holder admits them; a home's covering title is its member's, never `/home`'s
-  holder. A player is never the subject: the player check comes before any title read, in the composer, and again in
-  `balanceOf` and `cashOnHand`.
-- **P24** — one new write: the arrival call to `registerFor`. It adds one path to one set, on the live body that is
-  acting, and `AccessApi.requireActor(traveller)` is its first statement (which also closes today's door: any caller
-  could register anyone).
-- **P26** — tests that build a moved path from pieces: `mana-ride.integration.test.ts` (matches an affordance by the
-  substring `register`), `RegisterController.test.ts` and `tpa-identity-binding` (`registerCtl()`),
-  `command-binder-shapes.test.ts` (`movement/teleport.yaml`: stays). Before W1 and W2 commit, grep `people`, `movement`
-  and `Register` as bare segments under `__tests__` and `packages/wire`.
-- **Gates:** `lint:family` whole. The ones this build can trip: `one-word`, `command-views`, `controller-rows`,
+- `props:`/`cast:`: the window is a `props:` entry of the office; terminals seat by `seatIn:`; no `container:`.
+- Paths: `/system/tpa/thing/{TravelTicket,TicketWindow}` and rows `travel-ticket`, plus
+  `/world/terminus/city/terminal/thing/ticket-window`; `/system/tpa/cmd/tpa/tpa`;
+  `/system/tpa/idea/cmd/tpa/Tpa{Board,Register,Ticket}Controller`; `/system/tpa/reasons/*`;
+  `/platform/reasons/travel/teleport-where` (code `teleport-where`).
+- Module scope declares; the pack imports the kernel by package specifier; `terminus` already depends on `tpa`
+  (`TicketClerk` affords its view). No pack `lib/` file added, no free helper, no Api in a pack.
+- **P3** — refuse: every row; a blocked ride. Skip: a board row whose node will not load, and an employer that will
+  not load, are left out and recorded (`DiagnosticApi`); a ticket rider with no pass records nothing (the requirements'
+  own rule). Throw: a node with no template path (`ContentError`); `cashOnHand` of another player; `setTrip` from
+  anywhere but the gate.
+- **P4** — no `?.()` or structural cast added; `publishedStops?.()` leaves the kernel controller. The pack narrows a
+  command source with `MixinApi.isActive(x, FAST_TRAVEL_MIXIN)` and `instanceof TicketWindow` (its own class).
+- **P5** — the node decides ✓ and the price; the window decides who sells; the composer decides who gets the sheet.
+- **P6** — two new persisted fields, `TravelTicket.gateRef` and `.stopRef`. **Collection:** `holder_snapshots`, in the
+  snapshot of whoever carries the ticket (or of a kept place it lies in). **Reset:** `wipe` — a ticket goes at the
+  nightly reset. **Depends on a collection with another rule?** No: the money it was bought with is in `bank_ledger`
+  (`wipe`), and the trip names terminal rows (`content`, kept), which a ticket may outlive only until the same wipe.
+  **Empty on:** a ticket nobody was sold. Registration writes one entry of the existing `credentials` field.
+- **P7** — the window follows its authored `gates`; a route its node; an employment its organization. No search.
+- **P18, P20, P25** — nothing deleted from a row, moved off one, or added to a code table.
+- **P19** — `TravelTicket` copies the coat-check `Ticket` (reason holds, D17), and declines the bearer receipt's
+  edition (reason does not hold, D17). `TicketWindow` copies `BankCounter` (a room's capability must stand on a fixture
+  in it: holds). `tpa`'s view copies `bank`'s (an institution's acts under its noun: holds).
+- **P22** — no shim, no alias, no pointer. The three retired controller rows are `content` (kept): if the pack
+  reconcile does not remove a row its pack no longer ships, the MR says *reset content at deploy*.
+- **P23** — an authored character opens to the holder of the covering title only; a home's is its member's; a player
+  is never the subject (checked before any title read, and again in `balanceOf` and `cashOnHand`).
+- **P24** — three new writes. *A ticket's trip:* two fields of one fresh ticket, written once by the gate that was just
+  paid; `setTrip` admits only that module, and the buyer is the acting person (`requireActor`). *A ticket taken:* one
+  ticket off the rider's own stack, by the gate they are riding. *A stop recorded on arrival:* one path added to the
+  rider's own set; `registerFor` checks the actor first (which also closes today's door: any caller could register
+  anyone). ⚠ The value a ticket holds is real money already paid, so the one thing to prove is that nothing else can
+  stamp one: a row cannot (not authorable — confirm the applier routes through the gated setter, else the fields are
+  written only in `setTrip` and hydrated by the snapshot alone), a clone cannot, `eval` cannot (the module gate).
+- **P26** — tests that build a moved path from pieces: `mana-ride.integration.test.ts` (an affordance containing
+  `register`), `RegisterController.test.ts`, `tpa-identity-binding` (`registerCtl()`), `command-binder-shapes.test.ts`
+  (`movement/teleport.yaml`: stays). Before W1 and W2 commit, grep `people`, `movement` and `Register` as bare segments
+  under `__tests__` and `packages/wire`.
+- **Gates:** `lint:family` whole. Those this build can trip: `one-word`, `command-views`, `controller-rows`,
   `contribution-keys`, `subcommand-words`, `verb-collisions`, `reason-rows`, `controller-decisions`,
-  `controller-resolution`, `controller-functions`, `duck-typing`, `silent-catch`, `mixin-clusters` (`Carrying`,
-  `LoadBearing`), `object-verbs`, `lib-statics`, `thin-forwarder`, `actor-claims`, `person-keys`, `world-reads`,
-  `wizard-axis`, `reachability`, `wire-content`, `drive-scripts`, `test-bootstrap`, `authored-prose`, `imports`,
-  `module-scope`. No ceiling rises.
+  `controller-resolution`, `controller-functions`, `controller-mutations`, `duck-typing`, `silent-catch`,
+  `mixin-clusters`, `object-verbs`, `lib-statics`, `thin-forwarder`, `actor-claims`, `person-keys`, `world-reads`,
+  `wizard-axis`, `reachability`, `no-authored-faucet` (a ticket is paid value; a row must not mint one), `instanceable`,
+  `row-repeats`, `menu-staff`, `openings`, `counters`, `shopfronts`, `presentation`, `mass` (the ticket's row),
+  `wire-content`, `drive-scripts`, `test-bootstrap`, `authored-prose`, `imports`, `module-scope`. No ceiling rises.
 
 ## Waves
 
 ### W0 — the reads
 
 Goal: every read the glance and the board need exists once, with its old door rebuilt over it. No surface changes.
-Decisions: D1, D2, D3, D4 (banking half), D9 (banking half), D10.
+Decisions: D1–D4 (banking half), D9 (banking half), D10.
 
 - `packages/server/src/mud/lib/creature/Creature.ts` — `bodyWords()`; the `bodyState` read adds `words`.
-- `packages/types/src/index.ts:2707` — `words: string[]`. Rebuild types (`pnpm -C packages/types build`).
+- `packages/types/src/index.ts:2707` — `words: string[]`; `pnpm -C packages/types build`.
 - `packages/client/src/components/frame/Shelf.tsx` — print `b.words`; delete the join. `__tests__/Shelf.test.tsx`.
 - `lib/encumbrance/LoadBearing.ts` — `BurdenBand`, `burdenBand()`, `burdenWords()` over it.
 - `lib/slot/Carrying.ts` — `carriedHolders()`; `platform/idea/cmd/perception/QueryController.ts` — `tiersOf` asks it.
 - `api/banking.ts`, `platform/idea/api/BankingLogic.ts` — `cashOnHand`, `quoteSettle`, `canSettle(amount, reader?)`;
-  the credential and cash preconditions of `settleLegs` extracted into private functions both paths call.
+  `settleLegs`' credential and cash preconditions extracted into private functions both paths call.
 
-Acceptance: the Shelf's old join cases pass as server tests of `bodyWords`; `burdenWords` returns its five sentences at
-the same ratios; the `i` ledger's suites are unchanged; for a matrix (balance enough · short with coin · neither ·
-frozen · a card as the only carrier, with and without the reader) `quoteSettle` is non-null exactly when `settle`
-clears, and `pays` is what was taken; `cashOnHand` refuses another player and answers yourself and an authored
-character. `test:near`, lints.
+Acceptance: the Shelf's join cases pass as server tests of `bodyWords`; `burdenWords` returns its sentences at the same
+ratios; the `i` suites are unchanged; for a matrix (balance enough · short with coin · neither · frozen or capped · a
+card as the only carrier, with and without the reader) `quoteSettle` is non-null exactly when `settle` clears and
+`pays` is what was taken; `cashOnHand` refuses another player. `test:near`, lints.
 Commit: `feat(first-hour): W0 — the body's words, the load band, carried holders, coin on hand, a settlement quote`.
 
 ### W1 — `score`
@@ -499,200 +554,243 @@ Commit: `feat(first-hour): W0 — the body's words, the load band, carried holde
 Goal: the command sheet's first three rows. Decisions: D4–D8, D16.
 
 - `api/social.ts` — `ProfileCard.compact`, `.glance`, `.authored`; `ProfileGlance`.
-- `platform/idea/api/ProfileLogic.ts` — `composeCard`: `compact` for your own card (from `compactCharacterOf`);
-  the author's test (D5); `glanceFor(target)` when self or authored-and-held.
+- `platform/idea/api/ProfileLogic.ts` — `compact` on your own card; the author's test (D5); `glanceFor(target)`.
 - `platform/idea/cmd/social/people/ScoreController.ts` — the whole controller; delete `ProfileController.ts`,
   `ProfileControllerBase.ts`; rename the no-subject test.
-- `packages/content/platform/content/platform/cmd/social/people/score.yaml` — the arg, the alias, help; delete
-  `profile.yaml` and `idea/cmd/social/people/ProfileController.yaml`; `who.yaml:19`.
+- `packages/content/platform/content/platform/cmd/social/people/score.yaml` — the arg, help; delete `profile.yaml`
+  and `idea/cmd/social/people/ProfileController.yaml`; `who.yaml:19`.
 - `lib/character/Persona.ts:189` — drop the `profile.yaml` line.
 - `packages/client/src/components/cards/CardBodies.tsx:1738` — `score ${row.header}`.
 - `packages/wire/tests/privacy-holes.dirty.wire.test.ts`, `e2e/tests/privacy-holes-walk.spec.ts` — `score <name>`.
 
-Acceptance: `ScoreController`'s render matches each transcript block string for string (own, own on a second
-character, stranger, introduced, authored). `ProfileLogic`: no glance on another player's card **even when the viewer
-holds the ground that player stands on**; none on an authored character for a viewer who holds only an ancestor of a
-separately titled extent (the annex); one for its holder. `profile iffy` reaches `score iffy` by the alias;
-`alias unset profile` removes it. `score me` binds yourself (confirm `me` resolves under the arg's scopes; if not, the
-view's scope list gains what `look me` uses). `test:near`, the platform pack's tests, lints.
-Commit: `feat(first-hour): W1 — score reads anyone; the glance; profile retires to an alias`.
+Acceptance: the render matches each transcript block string for string (own, own on a second character, stranger,
+introduced, authored with *his*). No glance on another player's card **even when the viewer holds the ground that
+player stands on**; none on an authored character for a viewer who holds only an ancestor of a separately titled
+extent; one for its holder. `profile` is an unknown verb. `score me` binds yourself (confirm under the arg's scopes).
+`test:near`, the platform pack's tests, lints.
+Commit: `feat(first-hour): W1 — score reads anyone; the glance; profile retires`.
 
 ### W2 — the board, `tpa`, `tpa register`
 
-Goal: the board states the whole price and whether you can go; the TPA's acts are under its noun. Bare `teleport`
-still reads the board until W3, so this wave lands alone. Decisions: D9–D11, D14–D16.
+Goal: the board states the whole price, its parts and whether you can go; the TPA's acts are under its noun. Bare
+`teleport` still reads the board until W3. Decisions: D9–D11, D14–D16.
 
-- `packages/content/tpa/src/lib/FastTravel.ts` — `quoteRide`; `ride` over it; `renderDepartures` rebuilt (title, the
-  no-pass line, one row per route from its quote, the power footer, *Ride with `teleport <stop>`.*); `registerFor`
-  (pass gate, `requireActor`, async, label in facts, `ContentError`); `passLine`; `commandContributions`;
-  the refusal at `:646`.
-- `src/thing/TpaTerminal.ts` — `commandContributions`; the two hint strings (G12); the `readScreen` comment.
-- `src/idea/cmd/tpa/TpaBoardController.ts`, `TpaRegisterController.ts`; rows under
-  `content/system/tpa/idea/cmd/tpa/`; view `content/system/tpa/cmd/tpa/tpa.yaml`; reason rows
-  `content/reasons/{no-terminal,only-sends,no-pass}.yaml` (the Exchange pack's `works-down` is the exemplar:
-  `new Refusal("/system/tpa/reasons/…")`).
-- Delete `cmd/movement/register.yaml`, `idea/cmd/movement/RegisterController.yaml`,
-  `src/idea/cmd/movement/RegisterController.ts`, `src/__tests__/RegisterController.test.ts` (its cases move to a
-  `TpaRegisterController.test.ts`). `README.md`, `pack.yaml` description.
+- `packages/content/tpa/src/lib/FastTravel.ts` — `priceRide`, `quoteRide` (the pass way only; the ticket way arrives
+  in W4), `ride` over it; `renderDepartures` rebuilt (title; the no-pass line or the gate's out-of-service words, once;
+  one row per route — label, fare or `free`, ✓ or ✗ and why, *now boarding*, times; the power footer; a parts line per
+  priced stop; *Ride with `teleport <stop>`.*); `registerFor`; `passLine`; `commandContributions`; the refusal at `:646`.
+- `src/thing/TpaTerminal.ts` — `commandContributions`; the two hint strings; the `readScreen` comment.
+- `src/idea/cmd/tpa/TpaBoardController.ts`, `TpaRegisterController.ts` and rows; `content/system/tpa/cmd/tpa/tpa.yaml`
+  (with `register`); `content/reasons/{no-terminal,only-sends,no-pass}.yaml` (the Exchange pack's `works-down` is the
+  exemplar: `new Refusal("/system/tpa/reasons/…")`).
+- Delete `cmd/movement/register.yaml`, `idea/cmd/movement/RegisterController.yaml`, `RegisterController.ts`, its test
+  (cases move to `TpaRegisterController.test.ts`). `README.md`, `pack.yaml` description.
 - `packages/content/test-fixtures` + `packages/wire/src/harness/scaffold.ts` — the three terminals, their operator,
-  their constants, the header map (D15).
-- Citers: the pack's three integration suites; `hundredth.dirty:390`, `aether-devices.dirty:507` (`tpa register`, and
-  the carrier before it); `e2e/tests/hinkley.spec.ts:155`.
+  constants, the header map.
+- Citers: the pack's three integration suites; `hundredth.dirty:390`, `aether-devices.dirty:507`;
+  `e2e/tests/hinkley.spec.ts:155`.
 
-Acceptance: for a matrix of travellers and stops, `quote.blocked === null` exactly when `ride` runs, and `quote.fare`
-is the amount that left the traveller, by credential and by coin; a blocked ride draws no mana and takes no money;
-reading the board never changes the terminal's light; the board with no pass carries the line and every fare;
-`tpa register` twice says *records* then *already*; each refusal comes from its row; `tpa` puts the stops on the
-reader's map. The pack's vitest, `test:near`, lints.
-Commit: `feat(tpa): W2 — the board's whole price, tpa and tpa register; register retires`.
+Acceptance: over a matrix of travellers and stops, `quote.blocked === null` exactly when `ride` runs and `quote.pays`
+is what left the traveller, by credential and by coin; the parts sum to the price; a blocked ride draws no mana and
+takes no money; reading the board never changes the light; `tpa register` twice; each refusal from its row; `tpa` puts
+the stops on the reader's map. The pack's vitest, `test:near`, lints.
+Commit: `feat(tpa): W2 — the board's whole price and its parts, tpa and tpa register; register retires`.
 
-### W3 — `teleport` is only the act; arriving records the stop
+### W3 — `teleport` is only the act
 
-Goal: the kernel stops reading a board and says nothing about any network; a ride says what the node hands it.
-Decisions: D12, D13, D14. **The arrival call waits on G1.**
+Goal: the kernel stops reading a board and names no network. Decisions: D12 (the hint), D13, D14.
 
-- `packages/server/src/mud/lib/travel/TravelNode.ts` — `boardHint()` on the interface and the mixin (default `null`);
-  `report?` on `TravelRideOutcome`.
+- `packages/server/src/mud/lib/travel/TravelNode.ts` — `boardHint()` on the interface and the mixin (default `null`).
 - `platform/idea/cmd/movement/TeleportBareController.ts` (from `TeleportBoardController.ts`) —
-  `this.refuse(context, { ok: false, reason: 'teleport-where', facts: { hint } })` (a platform code is bare; the row
-  sits in a folder as `reasons/boundary/locked.yaml` does), the hint from the node here or empty; its row under `content/platform/idea/cmd/movement/`; `teleport.yaml` controller, header comment, help,
-  examples; `teleport-destination.yaml:13`.
-- `platform/idea/cmd/movement/TeleportController.ts` — tell `out.report` after a ride that ran; the fork-4 fallback's
-  dead `!raw` branch goes.
+  `this.refuse(context, { ok: false, reason: 'teleport-where', facts: { hint } })`; its row; `teleport.yaml`
+  (controller, header comment, help, examples); `teleport-destination.yaml:13`; `TeleportController.ts`' dead `!raw`
+  branch.
 - `packages/content/platform/content/reasons/travel/teleport-where.yaml`.
-- `packages/content/tpa/src/lib/FastTravel.ts` — `boardHint()`; in `ride`, after the move:
-  `destNode.registerFor(traveller)` and `report: passLine(done)` when it was not already there (G1).
-- Place prose (G12): `terminus/…/place/departure-gate-a.yaml:28`, `hall.yaml:59`, `newbie-wilds/…/hub.yaml:80`.
+- `packages/content/tpa/src/lib/FastTravel.ts` — `boardHint()`.
+- Place prose: `terminus/…/place/departure-gate-a.yaml:28`, `hall.yaml:59`, `newbie-wilds/…/hub.yaml:80`.
 
-Acceptance: bare `teleport` at a terminal prints the transcript's line and renders no board; with a node that answers
-`null`, and with no node, *Teleport where?*; `grep -ri tpa packages/server/src/mud` finds no player-facing string;
-`command-binder-shapes` still lands both shapes. `test:near`, both packs' tests, lints.
-Commit: `feat(first-hour): W3 — teleport is the act; the node says the rest`.
+Acceptance: bare `teleport` at a terminal prints the transcript's line and no board; with no node, *Teleport where?*;
+no player-facing string under `packages/server/src/mud` names the TPA; `command-binder-shapes` still lands both shapes.
+Commit: `feat(first-hour): W3 — teleport is the act; the node says how its board is read`.
 
-### W4 — the guide, the drive, the walk, the docs
+### W4 — the ticket
 
-- `packages/content/wiki-starter/content/wiki/guide/new-here.md:26` — `tpa` reads the board.
-- `packages/wire/tests/first-hour.dirty.wire.test.ts` — the sixteen steps (§ Test & gate strategy); `DIRTY_REASON`:
-  opens and funds accounts, takes a seat and an office, rides paid routes, restarts the world.
+Goal: money buys one ride to a stop the pass does not know; arriving records it. Decisions: D12, D17–D20.
+
+- `packages/server/src/mud/lib/slot/Carrying.ts` — `presentedSheets()`; `lib/storage/Store.ts:898` reads it.
+- `packages/server/src/mud/api/crafting.ts:665`, `platform/idea/api/CraftingLogic.ts:3898,5454` — the parameter type.
+- `packages/content/tpa/src/thing/TravelTicket.ts`, `TicketWindow.ts`; rows
+  `content/system/tpa/thing/travel-ticket.yaml` (extends `/platform/thing/paper`, as the coat-check ticket's row does;
+  sized, a gram) ; `src/lib/paths.ts`.
+- `src/lib/FastTravel.ts` — `sellTicket`; `settleFare` takes its reader; `quoteRide`'s ticket way; `ride`'s ticket
+  boarding and the arrival record (D20); the *That ticket is for …* refusal; the board's *✓ ticket*.
+- `src/idea/cmd/tpa/TpaTicketController.ts` and row; `tpa.yaml` gains `ticket`;
+  `content/reasons/{no-ticket-office,nobody-selling,no-such-stop,cant-cover}.yaml`; the board and register controllers
+  answer `no-terminal` at a window.
+- `packages/content/terminus` — `content/world/terminus/city/terminal/thing/ticket-window.yaml`
+  (`gates: [ …/departure-terminal-a ]`); `place/office.yaml` gains it under `props:`; `idea/budget.yaml`: `fulfills` on
+  `clerk` (and a `call:` if `lint:menu-staff` asks), the window in `operatingLocations`;
+  `thing/departure-terminal-a.yaml`: `boardLabel: Gate A`.
+- `packages/content/test-fixtures` + `scaffold.ts` — a window in the shop for the plaza gate; the operator's serving
+  seat.
+
+Acceptance: the price the window takes equals `quoteRide(...).pays` at the gate for the same person on the meter, and
+the same three accounts move by the same amounts as a ride's; a sale with nobody on shift, to a stop no gate runs to,
+or beyond the buyer's means takes nothing and prints nothing; a ticket rides once, from its gate only; with the stop
+on the pass the ticket is kept; a rider with no pass rides and nothing is recorded; a torn ticket, its other half, a
+fresh clone and a row carrying `gateRef` ride nothing, and `setTrip` from `eval` is refused; two tickets for one trip
+stack and boarding takes one; the bearer withdraw at a depot still presents its receipt. Both packs' vitest,
+`test:near`, lints.
+Commit: `feat(tpa): W4 — the ticket: sold at the window, taken at the gate, and the stop it records`.
+
+### W5 — the guide, the drive, the walk, the docs
+
+- `packages/content/wiki-starter/content/wiki/guide/new-here.md:26` (`tpa` reads the board);
+  `guide/getting-around.md` (the ticket, R11).
+- `packages/wire/tests/first-hour.dirty.wire.test.ts` — the nineteen steps; `DIRTY_REASON`: opens and funds accounts,
+  takes seats and an office, buys and spends tickets, rides paid routes, restarts the world.
 - `e2e/tests/first-hour-walk.spec.ts`.
-- Subsystem docs, where a shipped sentence is now false: `fasttravel.md` (bare `teleport`, `register`, the stale
-  credential caveat, the quote), `social-graph.md` (`profile`), `exertion.md` (the row's words are the server's),
-  `banking.md` (`quoteSettle`, `cashOnHand`), `carrying.md`, `shell-alias.md` (the dated exception), `testing.md`
-  (the scaffold's terminals). `CLAUDE.md`'s category list is an index line: left to the sweep.
-- Drive record appended below.
+- Subsystem docs, where a shipped sentence is now false or a new thing has no home: `fasttravel.md` (bare `teleport`,
+  `register`, the stale caveat, the quote, the ticket and the window), `paper.md` (*`TravelTicket extends Sheet`*; the
+  presenting read), `retail.md` (a paid service that is not a `Tariff`), `employment.md` (the hand read's parameter),
+  `social-graph.md`, `exertion.md`, `banking.md`, `carrying.md`, `testing.md` (the scaffold). `CLAUDE.md`'s lines are
+  left to the sweep.
+- The depot's bearer step, run once (§ census). Drive record appended below.
 
-Commit: `test(first-hour): W4 — the drive, the walk, the guide's line`. Then the full suite once, the MR.
+Commit: `test(first-hour): W5 — the drive, the walk, the guide`. Then the full suite once, the MR.
 
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
 |---|---|---|---|---|---|
-| `score` / `score <who>` | `score.yaml` | `PersonaMixin` `self` (every Character) | the card; `glance` only when composed | employers and offices load on use in `glanceFor` | `target`: `class:Agent`, `~reachable` + `~contacts`, optional |
-| `profile` | the alias on `score.yaml` | reaches whoever reaches `score` | — | read at lookup | the alias body must begin with the view's verb |
-| `tpa` | `tpa.yaml` | `FastTravelMixin` **and** `TpaTerminal` statics (the most-derived replaces: change both) | routes on the terminal row | each route's node by `StuffApi.singleton(route.ref)` | none |
-| `tpa register` | `tpa.yaml` `subcommands.register` | same | the traveller's `credentials` | — | none; `requiresAwake` |
-| bare `teleport` | `teleport.yaml` | `MobileMixin` | the node here, by shape | — | none; the two options stay declared |
-| arrival registration | `teleport-destination.yaml` | `MobileMixin` | `report` on the outcome | the destination node is already loaded by the ride | unchanged |
-| the reason rows | — | — | `content/reasons/…` in each pack | loaded on use by the emit sweep | each row declares its facts (`hint: text`) |
-| the scaffold line | — | — | `test-fixtures` rows, `testOnly` | the plaza terminal's `armNetwork` loads the others | — |
+| `score` / `score <who>` | `score.yaml` | `PersonaMixin` `self` | the card; `glance` when composed | employers and offices load on use | `target`: `class:Agent`, `~reachable` + `~contacts`, optional |
+| `tpa`, `tpa register` | `tpa.yaml` | `FastTravelMixin` **and** `TpaTerminal` statics (the most-derived replaces: change both) | routes on the terminal row | each route's node by `StuffApi.singleton` | none |
+| `tpa ticket <stop>` | `tpa.yaml` `subcommands.ticket` | `TicketWindow` static, `peers` + `environment`; the window is a `props:` of the office | the window's `gates`; the seat's `fulfills`; the window in the house's `operatingLocations` — **three rows, each silent if missing** | the gate by `StuffApi.singleton(gate)`; the house by `EmploymentApi.ensureOperatorAt(<window>)` | `stop`: required string |
+| a ticket ride | `teleport-destination.yaml` | `MobileMixin` | the ticket on the rider (`presentedSheets`) | the destination node, by the ride | unchanged |
+| the ticket itself | — | — | row `travel-ticket`, cloned by `TpaPaths.travelTicket` | on the sale | — |
+| bare `teleport` | `teleport.yaml` | `MobileMixin` | the node here | — | none |
+| the reason rows | — | — | `content/reasons/…` in each pack | on use by the emit sweep | each row declares its facts |
 
-Each fails closed and silent, so each has a test that would fail: a `lint:controller-rows` pass for the three controller
-rows; a wire step that types each verb at a terminal and away from one; a unit test that a `TpaTerminal`'s affordances
-contain `tpa.yaml`.
+Each has a test that would fail if its link broke: `lint:controller-rows` for the four controller rows; a unit test
+that a `TpaTerminal`'s and a `TicketWindow`'s affordances contain `tpa.yaml`; a test over the shipped `terminus` rows
+that the window's gate resolves, its house resolves and that house has a `fulfills` seat (the three silent rows); the
+walk, which buys from Tootie.
 
 ## Acceptance-criteria coverage
 
 | criterion | wave | proved by |
 |---|---|---|
-| body, carrying, money, work from `score` alone, no number for the body | W0, W1 | steps 1–4; `bodyWords` is words only |
-| `score <anyone>` shows another player no more than `profile` did | W1 | W1's composer tests; step 6; `privacy-holes` wire unchanged but for the verb |
-| an author sees an NPC's full sheet; nobody else | W1 | steps 7, 8; the annex case |
-| nobody refused for a reason the board did not show | W2 | the quote ≡ ride matrix; **partly open: G4** |
+| body, carrying, money, work from `score` alone, no number for the body | W0, W1 | steps 1–4 |
+| `score <anyone>` shows another player no more than `profile` did | W1 | the composer tests; step 6 |
+| an author sees an NPC's full sheet; nobody else | W1 | steps 7, 8 |
+| nobody refused for a reason the board did not show | W2, W4 | the quote ≡ ride matrix; **partly open: R4** |
 | the fare on the board is the amount charged | W0, W2 | steps 10–11, by coin and by account |
-| a ride's destination is a stop the rider can ride back to | W3 | **open: G1** |
-| `register` and the bare board gone; `profile` works until unset; the guide names the three | W1–W4 | steps 9, 13; **`register`'s pointer open: G3** |
+| a ride's destination is a stop the rider can ride back to | W4 | step 17 |
+| `register`, `profile` and the bare board gone; the guide names `score`, `tpa`, `tpa register` and tickets | W1–W3, W5 | steps 9, 13; **the guide's ticket words: R11** |
+| money takes a player to a stop the pass does not know, once; arriving lets them ride back | W4 | steps 16–18 |
 
 ## Test & gate strategy
 
 Unit and integration tests are named in each wave's acceptance. The full suite runs once at code-complete and once at
-`/finalize`; between, `pnpm test:near`, the `tpa` and `platform` packs' vitest, `pnpm -C packages/server lint:family`.
+`/finalize`; between, `pnpm test:near`, the `tpa`, `terminus` and `platform` packs' vitest,
+`pnpm -C packages/server lint:family`.
 
-**The blocking drive** — `packages/wire/tests/first-hour.dirty.wire.test.ts`, every step `instant`, on the scaffold.
-There is no soak drive.
+**The blocking drive** — `packages/wire/tests/first-hour.dirty.wire.test.ts`, every step `instant`, on the scaffold
+(D15; its header names the two departures from the requirements: steps 10 and 16 stand at the scaffold's gate and
+window). No soak drive.
 
 | # | as | where | what it types and asserts |
 |---|---|---|---|
-| 1 | player | default landing (asserts nothing about where) | `score`: *— your Compact character*; the card; `Body fresh` (G9); `Carrying nothing in your hands`; Money: coin and *no bank account*; `Work none yet`; *Your standing* |
-| 2 | staged (`tire`/`stage` for hunger; `hand` a lantern and a satchel of three) | plaza | `score`'s Body equals `query('me', { fields: ['bodyState'] }).words` joined; Carrying names what `i` names in hand and the satchel with three |
-| 3 | player | the testbed bank, then the plaza | `bank open`, `bank deposit`; `score`: the coin left and the balance with the bank's name (G7a) |
-| 4 | staged (a hall seat by the shipped hire; `offices: […]`) | hall | Work lists the seat as *position at house* and the office by its title |
-| 5 | player | — | a second character on the account (`front-page-sources` is the precedent): the header names the first and `player compact` |
-| 6 | player ×2 | plaza | `score <stranger>`: no name, no glance, no standing; after `introduce`, name and bio |
+| 1 | player | default landing | `score`: *— your Compact character*; the card; `Body fresh`; `Carrying nothing in your hands`; coin and *no bank account*; `Work none yet`; *Your standing* |
+| 2 | staged (hunger; `hand` a lantern and a satchel of three) | plaza | Body equals the payload's `words` joined; Carrying names what `i` names |
+| 3 | player | the bank, then the plaza | `bank open`, `bank deposit`; Money: the coin left and the balance with the bank's name (R7) |
+| 4 | staged (a seat by the shipped hire; `offices:`) | hall | Work: *position at house*, and the office by its title |
+| 5 | player | — | a second character on the account: the header names the first and `player compact` |
+| 6 | player ×2 | plaza | `score <stranger>`: no name, glance or standing; after `introduce`, name and bio |
 | 7 | player | plaza | `score <the greeter>`: the public card |
-| 8 | staged (`committees: ['/world/testbed']`) | plaza, then the annex with a stood-in NPC | the first line and the whole sheet; in the annex, the public card only (the covering title is the annex's) |
-| 9 | player | plaza | `profile <x>` equals `score <x>`; `alias unset profile`; `profile` is unknown |
-| 10 | player | the plaza terminal | `tpa`: a stop registered on foot ✓ and free, a priced stop ✓, an unrecorded stop ✗ with the words; the priced fare is kept for step 11; the stops are on the map |
-| 11 | player | plaza → hall | coin before and after the ride differ by the board's fare; again by account; the *records* half waits on G1 |
-| 12 | player | walk to the hall terminal; then the annex's | `tpa register`: *records*, then *already*; at the departures-only one, the row's refusal |
-| 13 | player | the plaza terminal | `register`: unknown (G3); bare `teleport`: *Teleport where?* naming `tpa`; away from a terminal, without it |
-| 14 | staged (the phone and any card taken away) | the plaza terminal | `tpa`: the no-pass line and every fare; `tpa register`: the row's refusal |
-| 15 | staged (no coin, an empty account) | the plaza terminal | the priced stop reads ✗ *you can't cover it*; `teleport` to it is refused and the gate's charge is unchanged |
-| 16 | staged (`restartWorld`) | — | both registered stops are still ✓; `score`'s Money and Work read as before |
+| 8 | staged (`committees: ['/world/testbed']`) | plaza; then the annex with a stood-in NPC | the first line and the whole sheet, *his*/*her* hands; in the annex, the public card only |
+| 9 | player | plaza | `profile <x>`: *I don't understand 'profile'.* |
+| 10 | player | the plaza terminal | `tpa`: a free stop ✓, a priced stop ✓ with its parts line summing to its fare, a stop not on the pass ✗ with the words; the stops are on the map |
+| 11 | player | plaza → hall | coin before and after differ by the board's fare; again by account; nothing is recorded |
+| 12 | player | the hall terminal; then the annex's | `tpa register`: *records*, then *already*; at the departures-only one, the refusal |
+| 13 | player | the plaza terminal; then away | `register`: *I don't understand 'register'.*; bare `teleport`: *Teleport where?* naming `tpa`; away, without it |
+| 14 | staged (phone and card taken) | the plaza terminal | `tpa`: the no-pass line and every fare; `tpa register`: the refusal |
+| 15 | staged (no coin, an empty account) | the plaza terminal | the priced stop reads ✗ *you can't cover it*; `teleport` there is refused and the gate's charge is unchanged |
+| 16 | player; a second wire character hired into the serving seat and clocked on | the shop's window | `tpa ticket <a stop not on the pass>`: the line; `i` shows the ticket; coin fell by the board's fare for that stop; the seller clocks off: *Nobody's selling tickets right now.*; a stop no gate runs to; a fare beyond means |
+| 17 | player | the plaza terminal | `tpa`: that stop *✓ ticket*; `teleport <stop>`: *You hand over your ticket.*, the ride, *Your pass records <stop>.*; `i` has no ticket; ride back and out again on the pass: nothing said |
+| 18 | staged (`hand` a second player a bought ticket; a ticket for the plaza gate carried to the hall's; a third with no pass) | the terminals | the second rides on it; at the wrong gate, *That ticket is for …* and the ticket is kept; the no-pass rider arrives and their pass, restored, does not have the stop |
+| 19 | staged (`restartWorld`) | — | a held ticket is still held and still rides; the stop recorded by a ticket ride and the one by `tpa register` are both ✓; Money and Work read as before |
 
-Born-with stops are not on the scaffold; the floor keeps its unit coverage (`lib/credential/__tests__/Credential.test.ts`, `CredentialWallet.test.ts`) and the walk
-rides it. Each checkpoint is made to fail once before it is trusted (B2).
+Each checkpoint is made to fail once before it is trusted (B2).
 
-**The browser walk** — `e2e/tests/first-hour-walk.spec.ts`, once at code-complete: in the lounge, `score` and the
-shelf's BODY row say the same words, and the glance's columns read as a column; a roster row's click sends `score`;
-`tpa` at the lounge terminal; `look terminal` shows the same board; ride to the city; from
-`startLocation: …/departure-gate-a`, `tpa` shows a free stop, a priced stop and Hinkley Hills ✗ with its words; ride
-home; bare `teleport`.
+**The browser walk** — `e2e/tests/first-hour-walk.spec.ts`, once at code-complete, in the shipped places: in the
+lounge, `score` and the shelf's BODY row say the same words and the glance reads as a column; a roster row's click
+sends `score`; `tpa` at the lounge terminal; `look terminal` shows the same board; ride to the city; at Gate A, `tpa`
+shows a free stop, the Crossroads with its parts, and Hinkley Hills ✗ with its words; up to the ticket office,
+`tpa ticket hinkley` from Tootie; back at Gate A the board shows *✓ ticket*; ride; *Your pass records Hinkley Hills.*;
+ride home on the pass; bare `teleport`. If a new character's coin cannot cover Hinkley's fare, the walk's character is
+funded by the harness; if e2e cannot fund one, those steps become a second wire file that names Terminus and
+`lint:wire-content`'s ceiling moves by one test-only file, stated on the MR.
 
 ## Risks & opens
 
-- **G1** decides whether W3's arrival call ships and what step 11 asserts. **G3** decides whether a retired-word
-  mechanism joins the build; if it does, it is a shared-mechanism change (the unknown-verb path) and gets its own wave
-  and census.
-- **D11 changes registration** to need a carrier. Two shipped drives register before being handed a card; W2 checks
-  each character's phone first.
-- **The author's read follows the NPC, not its row.** A cast member who walks onto ground someone else holds is read
-  in full there, money included. That is the requirements' *stands in*, put to the owner with the plan.
-- `quoteSettle` must be the same code as `settle`'s preconditions. If the extraction cannot be made without touching
-  how a settlement posts, stop and re-plan W0's banking half rather than write a second predicate.
-- `cred.authorize` (a frozen or capped credential) is part of the credential leg and must be part of the quote.
-- A channeled ride can still be refused at the gate for want of mana; the board cannot read that ahead (G4).
-- `score me`: unverified that `me` binds under `~reachable`/`~contacts`.
-- The label column in a proportional font (D8).
-- The reconcile's handling of the three removed controller rows (P22).
-- The scaffold operator must let a fee settle with Terminus absent (`tools/wire-indifference`).
-- `relocationCost` per route makes a board read load every destination's arrival place; the shipped board already
-  loads every destination node.
+- **R1–R3** are needed before W2 (the ✗ words, the parts) and W4 (the ticket's text and reach) can be called done.
+- **D11 changes registration** to need a carrier; two shipped drives register before being handed a card.
+- **The author's read follows the NPC, not its row** (the requirements' *stands in*): a cast member who walks onto
+  ground someone else holds is read in full there, money included. Put to the owner with the plan.
+- **A ticket's price is the buyer's.** Mana is priced by the traveller's own mass (`relocationCost`), and a bearer
+  ticket may be ridden by someone heavier or carrying more. The gate draws what the ride really costs; the money was
+  settled at the sale. The difference is small today and is the gate operator's.
+- **A ticket is always on the meter**, so a buyer set to channel their own sees a lower fare on the board than the
+  window asks. The window's line states its price.
+- `quoteSettle` must be the same code as `settle`'s preconditions, `cred.authorize` included. If the extraction cannot
+  be made without touching how a settlement posts, stop and re-plan W0's banking half.
+- `Store.presentedReceiptIds` filters by edition after the walk; moving the walk must not change which sheets a depot
+  sees. The depot's bearer step is the proof.
+- `settleFare`'s payee is the operator at the **gate**; the window is a different fixture of the same house in
+  Terminus and need not be elsewhere. The sale pays the gate's operator; the window's house is asked only who serves.
+- A room with both a terminal and a window gives `tpa` two sources; none ships. The controllers answer whichever the
+  dispatcher hands them and the row for the other.
+- A channeled ride can still be refused at the gate for want of mana (R4).
+- `score me`; the label column's font (D8); the reconcile and the removed controller rows (P22); whether the applier
+  writes a non-authorable field from a row (P24); `lint:menu-staff` on the new `fulfills` seat; the scaffold's
+  operator with Terminus absent (`tools/wire-indifference`).
+- Soaked or burnt, a ticket is gone, as any paper. Nothing refunds it.
 
 ## Deferred seams
 
-- `route` showing a TPA hop's needs: `quoteRide` is the read it would call → fast-travel-slate.
-- A read-ahead for a channeled ride (*could this traveller pour N τ into this gate*) → fast-travel-slate.
-- More `score` views as options: each is a filter over `ProfileGlance` → go-live-slate.
-- `procure` under the TPA's noun; whether an authored character's balance should be gated at the bank's tier →
-  api-normalization-slate Part 8 (C6).
-- A pointer left by a retired word (G3), if the owner wants the mechanism → its own slate.
+- The starting ticket, a ticket given by an NPC, other carriers, mass pricing → fast-travel-slate § *Carriers, tickets
+  and mass*. The attach point is `sellTicket`'s tail: minting without the settlement is a second, gated door there.
+- `procure card` at the window, under `tpa` → fast-travel-slate; `TicketClerk` then affords nothing and goes.
+- `route` showing a TPA hop's needs: `quoteRide` is the read → fast-travel-slate.
+- A read-ahead for a channeled ride → fast-travel-slate.
+- More `score` views as options over `ProfileGlance` → go-live-slate.
+- The fare reform's three parts and the supply owner's mana (R2) → fast-travel-slate § *Whose mana*.
+- *Who serves here* off `CraftingApi`; the bank tier's gate on an authored character's balance →
+  api-normalization-slate Part 8.
 
 ## Critical files
 
 1. `docs/requirements/first-hour-requirements.md` — the surface; every string.
 2. `packages/content/tpa/src/lib/FastTravel.ts` — `renderDepartures`, `ride`, `settleFare`, `registerFor`.
-3. `packages/server/src/mud/platform/idea/api/ProfileLogic.ts` and `api/social.ts` — the card.
-4. `packages/server/src/mud/platform/idea/cmd/social/people/ProfileControllerBase.ts` — the render to keep.
-5. `packages/server/src/mud/platform/idea/api/BankingLogic.ts` — `cashOnHand` (`:528`), `canSettleImpl` (`:1462`),
+3. `packages/server/src/mud/platform/thing/Sheet.ts`, `Ticket.ts`; `lib/retail/HeldGoods.ts:228`;
+   `lib/storage/Store.ts:890-915`; `docs/subsystems/paper.md`.
+4. `packages/content/tpa/src/thing/TpaTerminal.ts`, `TravelCard.ts`; `src/idea/cmd/tpa/ProcureCardController.ts`.
+5. `packages/content/terminus/content/world/terminus/idea/budget.yaml`,
+   `…/city/terminal/place/office.yaml`, `…/thing/departure-terminal-a.yaml`;
+   `packages/content/terminus/src/city/terminal/agent/TicketClerk.ts`.
+6. `packages/server/src/mud/lib/employment/Employed.ts:519-560`; `platform/idea/api/CraftingLogic.ts:355,3898`;
+   `platform/thing/Tariff.ts:500-520`; `docs/subsystems/employment.md` § *A fulfilling hand*.
+7. `packages/server/src/mud/platform/idea/api/ProfileLogic.ts`, `api/social.ts`,
+   `platform/idea/cmd/social/people/ProfileControllerBase.ts`.
+8. `packages/server/src/mud/platform/idea/api/BankingLogic.ts` — `cashOnHand` (`:528`), `canSettleImpl` (`:1462`),
    `settleLegs` (`:1498`), `balanceOf` (`:2916`).
-6. `packages/server/src/mud/lib/travel/TravelNode.ts` and `platform/idea/cmd/movement/Teleport*.ts`.
-7. `packages/server/src/mud/lib/creature/Creature.ts:401` and `packages/client/src/components/frame/Shelf.tsx:351`.
-8. `packages/server/src/mud/platform/idea/cmd/perception/QueryController.ts:306`, `lib/slot/Carrying.ts`,
-   `lib/encumbrance/LoadBearing.ts:389`.
-9. `packages/content/tpa/src/thing/TpaTerminal.ts` — the second `commandContributions`.
-10. `packages/wire/src/harness/scaffold.ts`, `session.ts:210`, `packages/content/test-fixtures/pack.yaml`.
-11. `docs/subsystems/response-envelope.md` § `refused`; `shell-alias.md`; `command-spec.md` § subcommands;
-    `fasttravel.md`; `access.md`.
+9. `packages/server/src/mud/lib/travel/TravelNode.ts`; `platform/idea/cmd/movement/Teleport*.ts`.
+10. `packages/server/src/mud/lib/creature/Creature.ts:401`; `packages/client/src/components/frame/Shelf.tsx:351`;
+    `platform/idea/cmd/perception/QueryController.ts:306`; `lib/slot/Carrying.ts`; `lib/encumbrance/LoadBearing.ts:389`.
+11. `packages/wire/src/harness/scaffold.ts`, `session.ts:210`; `packages/content/test-fixtures/pack.yaml`.
+12. `docs/subsystems/response-envelope.md` § `refused`; `command-spec.md` § subcommands; `fasttravel.md`; `access.md`;
+    `retail.md`; `docs/slates/engine/fast-travel-slate.md` § *Carriers, tickets and mass*.
 
 ## Drive record
 
