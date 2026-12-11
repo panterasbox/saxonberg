@@ -724,6 +724,29 @@ outside the labor-code-sweep slate.
   map held in a `#` static of the Api, consulted first by `standingOf`, settable only in a test world. It stages any
   stock (labor has no faucet at all after W0, and the override step needs three houses). It is lost at a restart, so
   the drive restages after step 18's restart.
+- **D35 — The dispatch event keeps its lock (W0).** `CommandDispatchedEvent` still fires and has one listener the
+  plan's census missed: a settling `Ship` counts the acts aboard her. Deleting the taps' `restrictSubscribe` pair
+  outright would have left the event open-subscribe — a snooping channel on private commands — so the lock stays,
+  claimed at boot exactly as before: `ConsumerLogic.lockDispatchEvent` (was `installDispatchTap`, minus the
+  subscription) holds the claim and admits the ship. The payload loses `locationTemplatePath` and
+  `actorIdentityPath`, which only the labor tap read. `CreditRouting` is left in place with no production caller
+  (authorship's reader for labor credit, for when labor has a faucet).
+- **D36 — The grant's storage (W0).** A grant row is `{ kind: 'grant', subject, account, bucket: 0 }`;
+  `participation_events` gains a unique partial index on `account` (only grant rows carry it). The scoring pass
+  writes the grant beside the played figure as a second `participation` row under scope `grant`, read flat (never
+  decayed); a pass also writes a figure down to zero for a subject that still reads one with no rows behind it (a
+  grant moved away). `grant` and `regrant` run through one in-process queue and score at once, so the first read
+  after arrival already counts 1. The grant gate is tighter than "the Avatar": the arriving body, for its own
+  account and its own Compact subject.
+- **D37 — `standing` keeps its presence/regard line (W0).** G15 rules the Play and Make lines only; the line under
+  Play (*You have not yet shown up* / *You show up and take part*, and regard) is left as it was. ⚠ With no played
+  bucket written it now says *You have not yet shown up* to everyone — a product question for the owner, not
+  decided here.
+- **D38 — The tap's tests (W0).** `ProducerLogic.engagement.test.ts` is deleted; the dispatch half of
+  `ConsumerLogic.durability.test.ts` becomes *a dispatch writes no row in either ledger, and the event stays
+  locked*. `db-performance.wire.test.ts` steps 2b and 4 and `db-performance-walk.spec.ts` asserted participation
+  from acts; they now assert none is minted (the band read through `InfluenceApi.bandOf`, since `standing` prints
+  none). Unrun in W0 — W8's drive runs them.
 - **D32 — Dying with the accounts (G18).** Every floor row carries `wipedWithAccounts: true`: a bill's and an
   election's document, a bill's subject, every floor vote and each of its ballots. Three schema docs change their
   `reset:` to `wipe-except` — `votes` and `ballots` with `keep: { wipedWithAccounts: null }`, `documents` with
@@ -845,6 +868,9 @@ tap tests. Add `ConsumerApi.grant` / `regrant`, the call in `Avatar.recordFirstA
 follows `player compact`; acting in the world writes no `participation_events` or `producer_events` row while renown
 still writes; `standing` prints the two ruled lines; `office` lists the Speaker of the Labor House. *Lands alone:* no
 later wave is needed for any of it. Commit `feat(floor): W0`.
+✅ **Done** (`09a66926cb`, ~1h). Landed as planned, with D35–D38. Surprises: the dispatch event had a third
+subscriber the plan did not list — a settling ship — so its receive lock stays (D35); and the db-performance wire
+drive and walk asserted the tap, so they now assert that acting mints nothing (D38; not run in this wave).
 
 **W1 — The vote substrate: continuous, standing-weighted, ranked; conviction folded in.** *(D10, D13, D14, D32's
 `votes`/`ballots` half; S5–S8)*
