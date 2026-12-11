@@ -525,8 +525,7 @@ Each is a gap to decide, not a decision.
    PM bounties (§ 1), the time deposit at the Governor's rate and the escrowed raise (§ 4), the law and its offices
    (§ 5), the pipeline, insurance and where it is seen (§ 5a–c). Three items stay open for its requirements (§ 7: the
    opening rate and terms, what a raise's plan must state and its deadline, selling shares before a venture trades);
-   its received law is written when it ships, code-first. Bundle: **with #209** (the banking races) — escrow, interest
-   and member-to-member money are exactly where lost concurrent updates bite, so the fix belongs in the same build.
+   its received law is written when it ships, code-first. It follows the money audit (gap 5), which fixes #209 first.
 4. **Which world is live at launch** — **decided 2026-12-11: the lounge, Dave's Bar, and a very small Market Street**
    (the owner: *"just the lounge and the bar and then we're gonna have a very small 'market street' area with some shops
    and banking on it for the bar. no other content really just the lounge/bar and some of their economic inputs"*).
@@ -545,8 +544,16 @@ Each is a gap to decide, not a decision.
      launch but it's not necessary. but testing out the job market is something we need done by players and you gotta
      start somewhere."* The bar's run (§ 6b build 3) and the homepage line (build 4) are stretch goals for launch, and
      the first real test of the job market by players when they come.
-5. **Money bugs before money is real.** #209 (balances lose concurrent updates; the perpetual over-mints on day one)
-   is open and not deferred. The faucet mints standing, not zorkmids, but the floor and 0c move zorkmids.
+5. **Money before money is real** — **decided 2026-12-11: a money audit build before launch, ahead of 0c** (the owner:
+   *"I'm gonna want to go over every zorkmid with a finetooth comb before we launch to prevent leaks. we've been loosey
+   goosey with it till now but once players start participating in an economy we can't do that anymore. better to find
+   stuff now than later"*). Money moves on launch night regardless of 0c — wages, tips, drinks. The audit:
+   - **every path a zorkmid takes** — each mint (the perpetual, `reserve override`, `treasury appropriate`, the
+     window), each burn, each transfer and settlement — named, and each checked against the conservation chokepoint;
+   - **a standing conservation check** — money in existence equals mints less burns, checked on a schedule and loud
+     when it drifts, so a leak is found the day it starts;
+   - the open money issues fixed in it: **#209** (concurrent updates lost; the perpetual's day-one over-mint), #193 (a
+     wage lost silently at clock-off), #229 (royalty legs read in minor units).
 6. **A first-visit bug pass.** Open issues a newcomer can hit: #158 (re-login answers 500), #185 (residence lobby has
    no way up after a restart), #176, #184, #181, #235 (the arrival walk is stale). Worth one sweep build.
 7. **The soak backlog.** About forty `soak` issues are open; most are drive drift, some are real (#211 memory growth
