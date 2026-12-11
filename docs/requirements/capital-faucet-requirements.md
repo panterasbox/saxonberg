@@ -98,7 +98,9 @@ No second read, no floor-side copy. (Engineering names it in the plan; build-1 i
   though the wipe ends before the first live mint.
 - **Data-and-backups (build-2)**: the ledger is a ledger-shaped collection the archive copies and, later, chains.
 - **`standing`**'s *Fund* line changes from *not yet earnable* to the figure.
-- **The founder** is a supporter too: the founder's own gifts mint like anyone's, and matched-plus-one mints on top.
+- **The founder** is a supporter too: the founder's own gifts mint like anyone's. **Matched-plus-one** (founding charter
+  term 3) credits the founder's account — that is who RECEIVES the match, a term of the charter, never a permission
+  test; it sunsets at ratification (term 4).
 - ⭐ **No other faucet runs at go-live** (the owner, 2026-12-10, via build-1: *"I dont want any standing being minted at
   all right now unless we're deliberate about how its being done all other faucets need to get turned off before going
   live"*). Two run: **this one** (capital) and the floor's **one equal consumer grant per account** at first entry to the
@@ -115,18 +117,20 @@ No second read, no floor-side copy. (Engineering names it in the plan; build-1 i
 | `standing --ledger` | your capital ledger: one line per gift or reversal, newest first, in the terms' words |
 | `standing --held` | gifts held under your linked platform accounts that are not yet counted (so: none once linked — and the off-air ones, which never count) |
 | `capital terms` | reads the posted terms (the same page as the web) |
-| `capital on` / `capital off` | *(the founder)* starts or stops minting. `on` refuses until the terms are posted and the rate is set |
-| `capital rate <n>` | *(the founder)* posts the rate: net dollars → units. Posted before it applies; never changes past lines |
-| `capital reverse <line> <reason…>` | *(the founder)* files a reversing line for a refund, chargeback or platform reversal |
+| `capital on` / `capital off` | *(the Minister of Finance)* starts or stops minting. `on` refuses until the terms are posted and the rate is set |
+| `capital rate <n>` | *(the Minister of Finance)* posts the rate: net US dollars → units. Posted before it applies; never changes past lines |
+| `capital reverse <line> <reason…>` | *(the Minister of Finance)* files a reversing line for a refund, chargeback or platform reversal |
 
 Doctrine check: `capital` is the institution's noun (the Capital House's ledger) and its acts are subcommands; `standing`
 reads, and its views are options (R9), never new verbs.
 
 ### How a person gets the verb
 
-`standing` is innate (every person). `capital terms` is innate. `capital on|off|rate|reverse` require the **founder**
-(the faucet's operator until the Capital Standing Act names an office). A supporter needs **no app** — capital is
-account standing, not a show tool.
+`standing` is innate (every person). `capital terms` is innate. `capital on|off|rate|reverse` are acts of the
+**Minister of Finance** — an office (appointed by the Prime Minister), never a test of who someone is. While the office
+is vacant its default holder sits it, as with every vacant office (the owner, 2026-12-10: *"founder … should not be a
+test anywhere but who sits PM and some other key offices when they're vacant"*). A supporter needs **no app** — capital
+is account standing, not a show tool.
 
 ### The transcript
 
@@ -152,7 +156,7 @@ Nothing held — your linked accounts' support is all counted.
 > capital terms
 (the posted terms page)
 
-> capital on                 (the founder; terms not posted)
+> capital on                 (the Minister of Finance; terms not posted)
 The terms aren't posted yet — post them before capital can mint.
 
 > capital rate 1
@@ -183,12 +187,16 @@ token* (giving-slate's wording rule).
 - **The era** is `beta`; its weight is **1** until ratification sets it.
 - **The net split per platform** is data (one row per platform, with the date it took effect); a past line keeps the split
   it was recorded under.
-- **Decay** — the terms promise it and leave the rate unset: an owner question.
+- **Decay: none during the beta** (the owner, 2026-12-10). The terms' decay line is struck until the floor shows it is
+  needed.
+- ⭐ **Only US dollars earn standing** (the owner, 2026-12-10: *"no standing for anything but US dollars. we'll accept
+  donos of other currencies … but only US gets standing right now"*). A gift in any other currency is recorded as
+  support, with its currency and amount, and earns nothing.
 
 ### Costs and who may
 
 - Gifts cost the giver what the platform charges; the platform keeps its cut; nothing is charged by us.
-- Only the founder runs `capital on|off|rate|reverse`.
+- Only the Minister of Finance runs `capital on|off|rate|reverse` (an office act, logged with who held the seat).
 - A supporter's ledger is theirs alone (`standing` is self-only); the Capital House's tally is public as the floor
   publishes it.
 
@@ -234,7 +242,7 @@ The client's *Fund* chip stops being hatched and shows the band (client-shell's 
 5. **Continuity** ⭐ — a reset is a weight on the era, never a deletion; held lines and the mark survive every wipe and a
    fresh start.
 6. **Economy** — produces standing; consumes nothing in-world; the bank ledger is never touched (*invariant*).
-7. **Governance** — the ledger judges no person; the founder's operator acts are posted and logged; the Capital
+7. **Governance** — the ledger judges no person; the operator acts are the Minister of Finance's, posted and logged; the Capital
    Standing Act later names the office that holds them (*grain*).
 
 ## The drive
@@ -242,15 +250,16 @@ The client's *Fund* chip stops being hatched and shows the band (client-shell's 
 ### Blocking drive
 
 1. *(staged)* Before anything: `capital terms` shows the page marked *not in effect*; `capital on` refuses (terms not
-   posted / rate unset).
-2. *(staged)* The founder posts the terms and `capital rate 1`; `capital on` — the reply names the time it applies.
+   posted / rate unset); a person not holding Minister of Finance is refused `capital on` by the office check.
+2. *(staged)* The Minister of Finance (the vacant seat's default holder) posts the terms and `capital rate 1`;
+   `capital on` — the reply names the time it applies.
 3. *(player)* The streamer goes live; a **linked** viewer's Twitch sub (tier 1) arrives → `standing --ledger` shows the
    line with paid, kept, net, rate and broadcast; `standing`'s Fund band moves.
 4. *(staged)* The founder's matched-plus-one line exists for that gift (the founder's ledger).
 5. *(player)* The same viewer's first gift wrote the **founding supporter** deed (`chronicle`); a second gift writes no
    second deed.
-6. *(staged)* Bits, a gift sub (credited to the gifter), a YouTube Super Chat in another currency, a Kick sub — each a
-   line at its own split.
+6. *(staged)* Bits, a gift sub (credited to the gifter), a USD Super Chat, a Kick sub — each a line at its own split;
+   a Super Chat in yen is recorded as support and earns nothing.
 7. *(staged)* An **unlinked** Twitch viewer's bits → nothing on any ledger; the viewer signs in and links Twitch → the
    held line attaches with its original broadcast; `standing --held` is empty after.
 8. *(staged)* An off-air gift (the stream offline) → recorded as support, no line, nothing minted.
@@ -275,20 +284,15 @@ The client's *Fund* chip stops being hatched and shows the band (client-shell's 
 - The ledger, held lines and founding-supporter marks survive a restart, the nightly reset and a fresh start's carry-over.
 - No live mint happens before hosting, the archive, a passed drill and the lawyer's read — the faucet ships off.
 
-## Owner questions (lens 4 — the rest is decided above)
+## Owner rulings (2026-12-10)
 
-1. **The rate.** One net dollar = how many units? (Recommended: **1**, so standing reads as dollars at net — the plainest
-   *plain dollar for standing*.)
-2. **Decay.** The terms promise *standing fades while you are away* but no rate. Ship decay now with its rate (which?),
-   or post *decay: none during the beta* and strike the line until the floor shows it is needed? (Recommended: **none in
-   beta** — the founder majority already holds the floor, and decay is a promise we would have to explain before anyone
-   has standing to lose.)
-3. **Patreon.** The terms list it; it has no live moment (pledges are monthly), and it needs a new provider. In this
-   build, or a later one? (Recommended: **later** — strike it from the beta terms until then.)
-4. **Currencies.** A Super Chat in yen. Convert at a published daily rate recorded on the line (recommended), or hold
-   non-dollar gifts until the owner posts the month's rates?
-5. **Subs' value.** A Twitch sub's dollar value is its tier's list price (4.99 / 9.99 / 24.99) less Twitch's share —
-   confirm the beta reads tier list prices rather than what Twitch actually pays out (which we cannot see per sub).
+1. **The rate is 1** unit per net US dollar.
+2. **No decay during the beta**; the terms' decay line is struck.
+3. **Patreon is a later build**; it is struck from the beta terms until then.
+4. **Only US dollars earn standing**; other currencies are recorded as support and earn nothing (supersedes the
+   exchange-rate recommendation).
+5. **A Twitch sub is valued at its tier's list price less Twitch's share.**
+6. **The operator acts are an office's** (the Minister of Finance), never a founder test.
 
 ## Cross-references
 
