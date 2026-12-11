@@ -19,9 +19,9 @@ posted rate.
 
 ## ⛔ The go-live switch is gated
 
-**Requirements and the build go ahead now. The first LIVE mint does not.** It waits on build-2's hosting decision, the
-archive and **a passed backup drill** (data-and-backups-slate's go-live table: *"Build 0b's first live mint waits on
-hosting, the archive and a passed drill"*), and on **a lawyer's read of the terms** (go-live-slate § 8 term 9). Until
+**Requirements and the build go ahead now. The first LIVE mint does not.** It waits on **the archive and a passed
+restore drill** (build-2; the box and the database already sit in one region, and the owner ruled *"drill, not move"*,
+2026-12-10), and on **a lawyer's read of the terms** (go-live-slate § 8 term 9). Until
 then the faucet ships **off**: events are read and recorded, nothing is minted, and the terms page says *"not in
 effect"*. ⭐ **Posting the terms is the switch** (the owner, 2026-12-10): the Receiver-General posts them, and minting
 runs from that moment — never a deploy, never a separate flag.
@@ -98,7 +98,7 @@ ledger** that holds unlinked gifts and survives every reset; turning it into **c
 - **The 1.0 era weight** — the ratifying body's, at ratification; this build stores the era and reads its weight (1
   until set).
 - **A public funders list** → giving-slate open question 3; nowhere until the owner opens it.
-- **Patreon** → see the owner questions (recommended: a later build; it has no live moment).
+- **Patreon** → a later build (the owner, 2026-12-10); struck from the beta terms until then.
 - **Third-party tip services** (Streamlabs, Ko-fi) — never a channel: their names are free text (giving-slate).
 
 ## Placement
@@ -143,6 +143,7 @@ No second read, no floor-side copy. (Engineering names it in the plan; build-1 i
 | `capital terms` | reads the posted terms (the same page as the web) — or, before any are posted, the draft marked *not in effect* |
 | `capital post` | *(the Receiver-General)* posts the drafted terms as the new version, dated. **This is the switch**: minting runs from the posted time, at the rate the posted terms state. Posting a new version (a new rate) applies from its own time; lines already earned never change |
 | `capital withdraw` | *(the Receiver-General)* withdraws the posted terms; minting stops from that moment; the page says *withdrawn*, with the date |
+| `capital lines <who>` | *(the Receiver-General)* lists one holder's lines with their ids — `<who>` a character name or a platform handle (`twitch:blueheron_tv`) — so a reversal can name its line |
 | `capital reverse <line> <reference> <reason…>` | *(the Receiver-General)* files a reversing line for a refund or chargeback the platform did not send, citing the platform's own reference |
 
 Doctrine check: `capital` is the institution's noun (the Capital House's ledger) and its acts are subcommands; `standing`
@@ -166,9 +167,9 @@ Your standing (shown on your Compact character, Wren):
 > standing --ledger
 Your capital ledger — beta capital standing. It votes now. It may not count after 1.0 —
 that is decided at ratification. Your gift and your founding-supporter mark are permanent.
-  2026-01-09  The Bobalu Show · 500 bits    $5.00 reached the project (Twitch pays a cent a bit) · ×1 → 5.00 units
-  2026-01-02  The Bobalu Show · sub (tier 1)  paid $4.99 on Twitch · Twitch kept $2.50 · $2.49 reached the project · ×1 → 2.49 units
-  2026-01-02  reversal of the 2026-01-02 sub: refunded by Twitch → −2.49 units
+  #1046  2026-01-09  The Bobalu Show · 500 bits    $5.00 reached the project (Twitch pays a cent a bit) · ×1 → 5.00 units
+  #1031  2026-01-02  The Bobalu Show · sub (tier 1)  paid $4.99 on Twitch · Twitch kept $2.50 · $2.49 reached the project · ×1 → 2.49 units
+  #1038  2026-01-04  reversal of #1031: refunded by Twitch (TW-REF-88231), filed by the Receiver-General → −2.49 units
 
 > standing --ledger          (nothing yet)
 No capital yet. Support given while the stream is live, from an account you've linked, counts here.
@@ -190,8 +191,8 @@ Posting the terms is the Receiver-General's act.
 Withdrawn: the beta capital terms, from 21:40. Nothing mints until terms are posted again.
 Standing already earned is unchanged.
 
-> capital reverse 2026-01-02#3 TW-REF-88231 refunded by Twitch
-Reversed: −2.49 units from Wren's line of 2026-01-02 (Twitch reference TW-REF-88231).
+> capital reverse #1031 TW-REF-88231 refunded by Twitch
+Reversed: −2.49 units from Wren's line #1031 of 2026-01-02 (Twitch reference TW-REF-88231).
 Both lines stay on the ledger.
 ```
 
@@ -240,8 +241,8 @@ token* (giving-slate's wording rule).
 - From an **unlinked** account: held under the platform identity. **Linking that account** later attaches every held
   line, with its original broadcast and era.
 - **Off air**: recorded as support, mints nothing, ever.
-- A **refund or reversal the platform sends** files its reversing line on its own, citing the platform's event; one it
-  does not send is the Receiver-General's to file.
+- **Every reversal is the Receiver-General's to file** (`capital reverse`): none of the platform reads we hold sends a
+  refund or chargeback (verified at planning, 2026-12-10). If a platform ever sends one, it files the same line.
 - A Twitch **gift sub** credits the **gifter** (who paid), never the recipient.
 - An **anonymous** gift is recorded and counts for nobody.
 
@@ -316,7 +317,7 @@ The client's *Fund* chip stops being hatched and shows the band (client-shell's 
 - The founder's majority holds on every mint (supporter units + 1 ≤ founder units at all times).
 - The terms are readable in game and on the web before the first mint, and nothing mints while no version is posted.
 - The ledger, held lines and founding-supporter marks survive a restart, the nightly reset and a fresh start's carry-over.
-- No live mint happens before hosting, the archive, a passed drill and the lawyer's read — the faucet ships off.
+- No live mint happens before the archive, a passed restore drill and the lawyer's read — the faucet ships off.
 
 ## Owner rulings (2026-12-10)
 
@@ -331,6 +332,38 @@ The client's *Fund* chip stops being hatched and shows the band (client-shell's 
    terms and files reversals a platform does not send. Never a founder test; the Minister of Finance keeps zorkmids.
 8. **Two parties until incorporation**: the receiving side reports real dollars; the Compact records and mints, and
    never holds a dollar. The terms say so plainly.
+
+9. **The channels in the beta** (the owner, 2026-12-10: *"your recommendations are fine"*): Twitch subs (tier list
+   price less Twitch's share), gift subs (to the gifter), bits (a cent each), YouTube Super Chats and Super Stickers in
+   US dollars, YouTube memberships at their posted level price (a price row per level), Kick subs and Kick gifted subs
+   at the sub price. **Kick's own *kicks* earn nothing** (not US dollars).
+10. ⭐ **Twitch Prime subs** (the owner: *"technically I should award twitch/amazon $2.50 in standing for their
+    contribution but … who would even exercise it? … track it as non-voting standing claimed by no one yet but maybe it
+    could be leverage in dealing with twitch later"*): a Prime sub records its net under **Twitch itself** as the holder
+    (`twitch:prime`, Prime Gaming) — held standing that no account can attach and that counts for nobody. Shown on
+    `capital lines twitch:prime` with the running total.
+11. **The match goes to the founder** (founding charter term 3, as written). A **held** gift is matched as it is made; the
+    founder's **own** gift is not matched; a **reversal reverses its match**; **plus one** is a single unit, once.
+12. **The Receiver-General can find a line**: ledger lines carry a short id (`#1031`) and `capital lines <who>` lists a
+    holder's lines.
+13. **The office's law**: the Offices Act gains **Schedule S.8 — the Receiver-General**: *"Receives the stream's support
+    until incorporation: posts and withdraws the beta capital terms, and files the reversals the platforms do not send.
+    Its pen is the accounts the stream's money arrives in."* It holds `/compact/capital` through **the Receivership**.
+
+## Words (drafted for the owner, 2026-12-10)
+
+- `standing --held`, one line per gift that earns nothing:
+  `#1050  2026-01-09  500 bits on Twitch — given off air: support, earns no standing` ·
+  `#1051  2026-01-09  ¥1,000 Super Chat — not US dollars: support, earns no standing` ·
+  `#1052  2026-01-09  sub (tier 1) — no terms were posted: support, earns no standing`.
+- The founder's ledger: `#1032  2026-01-02  matched: Wren's sub (#1031), founding charter term 3 → 2.49 units` ·
+  `#0001  2026-01-01  plus one: the founder's majority, founding charter term 3 → 1.00 unit`.
+- The founding-supporter deed (`chronicle`): *"Became a founding supporter of Pantera's Box, during The Bobalu Show."*
+- `capital terms`, posted: *"Beta capital terms — version 1, in effect since 2026-01-01 14:02."*
+- Refusals: *"Withdrawing the terms is the Receiver-General's act."* · *"Reversing a line is the Receiver-General's
+  act."* · *"Listing someone's lines is the Receiver-General's act."* · *"There's no capital line #1099."* · *"Line #1031
+  was already reversed, by #1038."* · *"No terms are posted — there's nothing to withdraw."* · *"The draft hasn't changed
+  since version 1 was posted — there's nothing new to post."*
 
 ## Cross-references
 

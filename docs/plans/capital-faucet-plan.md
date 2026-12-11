@@ -6,29 +6,26 @@ platform identity, folds it into the capital standing `InfluenceApi` already ans
 Receiver-General the three acts that switch it. Reuse-ledger rows cited as **L*n*** are in
 [giving-slate § Reuse ledger for the capital faucet](../slates/society/giving-slate.md).
 
-## ⛔ Product gaps (P16) — the owner's, before `/build`
+## ✅ Product gaps (P16) — ruled by the owner, 2026-12-10
 
-Nothing below is decided here. Each names what the plan does structurally so a ruling changes rows or one line, not shape.
-
-- **G1 — Which events are channels in the beta.** The requirements and drive name five: Twitch sub, Twitch gift sub,
-  bits, a USD Super Chat, a Kick sub. The intake also carries, unruled: **Twitch Prime subs** (nobody paid; `is_prime`),
-  **YouTube memberships** (new · milestone · gifted — the API sends **no price**, only a level name), **Super Stickers**
-  (same amount fields as a Super Chat), **Kick gifted subs**, **Kick's `kicks`** (not subscribed today). Structure: a
-  product with no price row is recorded as support and earns nothing (`unpriced`); a ruling is a row.
-- **G2 — The Receiver-General cannot find a line.** `capital reverse <line>` takes `2026-01-02#3`, but the sheet has no
-  command that lists anyone else's lines, and the transcript's `standing --ledger` lines show no id.
-- **G3 — Words the transcript does not give.** (a) a `standing --held` line (an off-air gift, a non-dollar gift, a gift
-  made on air with no terms posted); (b) the founder's **matched** and **plus-one** lines in `standing --ledger`;
-  (c) the **founding supporter** deed's sentence in `chronicle`; (d) refusals: `capital withdraw` / `reverse` by
-  anyone else, an unknown line, a line already reversed, `withdraw` with nothing posted, `post` with the draft unchanged;
-  (e) `capital terms`' heading in each state (*not in effect* / *withdrawn* + date are given; the posted heading is not).
-- **G4 — The law for the office.** An office row must cite the provision that creates it, and the Offices Act's Schedule
-  ends at S.7. The Schedule entry for the Receiver-General (its duties and its pen, in the law's words) is the owner's
-  text; so is the **name of the body** through which the seat holds `/compact/capital` (the Archive precedent — a seat
-  holds title only through an organization). **Blocks only W0's office rows.**
-- **G5 — Matched-plus-one, four details.** Does a **held** gift's match count before its giver links (the terms say
-  *"awarded to a supporter"*)? Is the founder's **own** gift matched? Does a reversal reverse its match? Is *plus one*
-  one unit, once? Structure: one match line per minting line, citing it; each answer is a fold rule or one call site.
+All five are closed in the requirements (§ *Owner rulings* 9–13 and § *Words*); the build implements them as written:
+- **G1 → ruling 9–10.** Channels: Twitch subs, gift subs, bits; YouTube Super Chats, Super Stickers (US dollars) and
+  memberships at a posted **price row per level**; Kick subs and gifted subs at the sub price. Kick *kicks* earn nothing.
+  ⭐ **Twitch Prime subs** record their net under the fixed holder **`twitch:prime`** — never attachable, counts for
+  nobody (a holder key no account can link: D-line owed in W2), shown by `capital lines twitch:prime` with a total.
+- **G2 → ruling 12.** Every line carries a short sequential id (`#1031`); `capital lines <who>` (Receiver-General) lists
+  one holder's lines — `<who>` a character name (resolved to its account's linked identities) or a platform handle.
+- **G3 → § Words.** Every line, the deed's sentence, the posted heading and each refusal are given verbatim.
+- **G4 → ruling 13.** Offices Act **Schedule S.8 — the Receiver-General** (text in the requirements); the seat holds
+  `/compact/capital` through the organization **the Receivership**.
+- **G5 → ruling 11.** A held gift's match mints when the gift does; the founder's own gift is not matched (the match
+  path skips a line whose holder is the charter beneficiary's linked identity); a reversal reverses its match (one
+  reversing line per minting line, citing it); plus one is a single line, once, written with the first match.
+- **P2 flags F1, F3, F5 accepted** by the owner (*"your recommendations are fine"*); **F2: the match is credited to the
+  founder** as the charter writes it (`charterBeneficiary()` stays — a read of who receives, never a permission); **F4**
+  stands (receiving channels are rows the owner fills; nothing records until then).
+- **The live-mint gate** is now *the archive + a passed restore drill + the lawyer's read* (no hosting move: the owner,
+  *"drill, not move"*).
 
 **Requirements vs. what the platforms send (not a gap — a fact to price):** *no* platform sends a refund or chargeback
 on the reads we hold (Twitch chat notifications, YouTube live chat, Kick webhooks — verified in the three readers and
@@ -421,9 +418,9 @@ lines across months (the requirements' decay clause is struck with decay; the la
 6. **Band thresholds are one shared setting** tuned for the other stocks; capital's band for a given unit count is
    whatever they say. Stop and ask rather than add a capital threshold.
 7. **`freezeEdition` / `pagesOf` on a new `paper` kind** — paper.md still says *closed kind table*; verify in W0.
-8. **The redirect for `/terms`** is hosting's (build-2). **The first live mint stays gated** on hosting, the archive, a
-   drill and the lawyer's read — nothing in this build posts terms.
-9. Stop and ask on: any G-item the build reaches; a `createdBy` the catalogue refuses; a refusal the P23 proof finds.
+8. **The redirect for `/terms`** is hosting's (build-2). **The first live mint stays gated** on the archive, a passed
+   restore drill and the lawyer's read — nothing in this build posts terms.
+9. Stop and ask on: a `createdBy` the catalogue refuses (S.8 must exist first); a refusal the P23 proof finds.
 
 ## Deferred seams
 
