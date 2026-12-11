@@ -16,8 +16,11 @@ help: |
   - **Make** (creation): the engagement your released content draws — others
     spending time with what you built. Engagement-only; you earn nothing for
     engaging your own content.
-  - **Fund** (capital): not yet earnable — capital standing arrives with
-    paid capital.
+  - **Fund** (capital): money given to support the stream while it is
+    live, under the posted beta capital terms (see `capital terms`) —
+    at net, at the posted rate, from the accounts you have linked. It
+    votes now; whether it counts after 1.0 is decided at ratification.
+    Shown as a band and its beta units.
 
   Play is your character's own. Make and Fund are your ACCOUNT's — every
   one of your characters earns toward one figure — and they are shown on
@@ -26,4 +29,19 @@ help: |
   shown on instead.
 
   It's a read-only, self-only view — each stock shown as a band, not a
-  precise score, and the verb takes no arguments.
+  precise score (Fund adds its beta units).
+
+  `standing --ledger` lists your capital ledger: one line per gift or
+  reversal, newest first, with what was paid, what the platform kept,
+  what reached the project, the rate and the broadcast. `standing --held`
+  lists the gifts under your linked accounts that earn nothing — given off
+  air, before terms were posted, or not in US dollars.
+options:
+  ledger:
+    type: boolean
+    field: ledger
+    description: "Your capital ledger, one line per gift or reversal"
+  held:
+    type: boolean
+    field: held
+    description: "Gifts under your linked accounts that earn no standing"

@@ -17,8 +17,10 @@ import { StuffApi } from '../stuff';
 import { AccessApi } from '../access';
 import { ExecutionContextApi } from '../execution-context';
 import CapitalStandings from '../../platform/idea/standings/CapitalStandings';
+import { CapitalLogic } from '../../platform/idea/api/CapitalLogic';
 import CapitalLine from '../../lib/standing/CapitalLine';
 import { StreamLogic } from '../../platform/idea/api/StreamLogic';
+import Avatar from '../../platform/agent/PrimaryAvatar';
 import { User } from '../../lib/identity/User';
 import { TwitchProfile } from '../../lib/identity/TwitchProfile';
 import { Stuff } from '../../lib/stuff/Stuff';
@@ -46,6 +48,8 @@ function userRow(id: string): User {
   u._id = id;
   u.playerIds = [users[id]!];
   (u as unknown as { compactCharacterId: () => string }).compactCharacterId = () => users[id]!;
+  const twitch = [...links].find(([, owner]) => owner === id)?.[0];
+  if (twitch) u.twitchProfileId = `tp-${twitch}`;
   return u;
 }
 
@@ -76,6 +80,8 @@ beforeEach(async () => {
   rate = 1;
   links = new Map([['111', 'u1'], ['999', 'founder']]);
   vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
+  // The login listener needs the event registry; the login path has its own test.
+  vi.spyOn(CapitalLogic.prototype, 'installLoginListener').mockImplementation(() => undefined);
   vi.spyOn(CapitalLine, 'all').mockImplementation(async () =>
     posted ? [CapitalLine.of({ n: 1, day: '2026-01-01', at: 1, kind: 'post', version: 1, rate, era: 'beta', edition: '/e' })] : []);
   vi.spyOn(CapitalLine, 'lastNumber').mockImplementation(async () => saved.reduce((m, l) => Math.max(m, l.n), posted ? 1 : 0));
@@ -94,6 +100,11 @@ beforeEach(async () => {
     return id ? [userRow(id)] : [];
   }) as never);
   vi.spyOn(User, 'findById').mockImplementation((async (id: string) => (users[id] ? userRow(id) : null)) as never);
+  vi.spyOn(TwitchProfile, 'findById').mockImplementation((async (id: string) => ({ _id: id, twitchUserId: id.replace(/^tp-/, '') })) as never);
+  vi.spyOn(CapitalLine, 'ofHolders').mockImplementation(async (holders) =>
+    saved.filter((l) => l.holder !== undefined && holders.includes(l.holder)).sort((a, b) => b.n - a.n));
+  vi.spyOn(CapitalLine, 'numbered').mockImplementation(async (n) => saved.find((l) => l.n === n) ?? null);
+  vi.spyOn(CompactApi, 'publicFaceOf').mockImplementation(async (playerId) => ({ name: playerId === 'wren' ? 'Wren' : 'Bob' }));
   vi.spyOn(CompactApi, 'charterBeneficiary').mockResolvedValue({ userId: 'founder' });
   vi.spyOn(AccessApi, 'requireShown').mockImplementation(() => undefined);
   const standings = makeStuffAtPath(() => new CapitalStandings(), '/platform/idea/standings/CapitalStandings');
@@ -206,6 +217,48 @@ describe('who the match goes to (ruling 11) and Prime (ruling 10)', () => {
     expect(saved.map((l) => l.kind)).toEqual(['gift']);
     expect(gifts()[0]).toMatchObject({ holder: 'twitch:prime', units: 250, label: 'Prime sub' });
     expect(units('wren')).toBe(0);
+  });
+});
+
+describe('the ledger, in the terms’ words (W3)', () => {
+  function asPerson(userId: string, fn: () => Promise<string[]>): Promise<string[]> {
+    const body = makeStuffAtPath(() => new Avatar(), `/platform/agent/Avatar/${users[userId]}`);
+    vi.spyOn(body, 'getUser').mockReturnValue(userRow(userId));
+    return ExecutionContextApi.runRoot(Stuff, 'test', fn, { acting: { actor: body } }) as Promise<string[]>;
+  }
+
+  it('a supporter reads their minted lines, newest first, after the terms’ heading', async () => {
+    await fromStream({ eventId: 'e1' });
+    await fromStream({ eventId: 'e2', kind: 'bits', money: {}, count: 500 });
+    const lines = await asPerson('u1', () => CapitalApi.ledger('ledger'));
+    expect(lines.slice(0, 2)).toEqual([
+      'Your capital ledger — beta capital standing. It votes now. It may not count after 1.0 —',
+      'that is decided at ratification. Your gift and your founding-supporter mark are permanent.',
+    ]);
+    expect(lines[2]).toBe('#0005  2026-01-02  The Bobalu Show · 500 bits  $5.00 reached the project (Twitch pays a cent a bit) · ×1 → 5.00 units');
+    expect(lines[3]).toBe('#0002  2026-01-02  The Bobalu Show · sub (tier 1)  paid $4.99 on Twitch · Twitch kept $2.50 · $2.49 reached the project · ×1 → 2.49 units');
+  });
+
+  it("the founder's ledger carries the matches and the plus one", async () => {
+    await fromStream({ eventId: 'e1' });
+    const lines = await asPerson('founder', () => CapitalApi.ledger('ledger'));
+    expect(lines).toContain("#0003  2026-01-02  matched: Wren's sub (tier 1) (#0002), founding charter term 3 → 2.49 units");
+    expect(lines).toContain("#0004  2026-01-02  plus one: the founder's majority, founding charter term 3 → 1.00 unit");
+  });
+
+  it('--held lists what earns nothing, with why', async () => {
+    await fromStream({ onAir: null, kind: 'bits', money: {}, count: 500 });
+    expect(await asPerson('u1', () => CapitalApi.ledger('held'))).toEqual([
+      '#0002  2026-01-02  500 bits on Twitch — given off air: support, earns no standing',
+    ]);
+    expect(await asPerson('u1', () => CapitalApi.ledger('ledger'))).toEqual([
+      "No capital yet. Support given while the stream is live, from an account you've linked, counts here.",
+    ]);
+  });
+
+  it('nothing held reads as all counted', async () => {
+    await fromStream({});
+    expect(await asPerson('u1', () => CapitalApi.ledger('held'))).toEqual(["Nothing held — your linked accounts' support is all counted."]);
   });
 });
 

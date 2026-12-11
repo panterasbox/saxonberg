@@ -563,9 +563,9 @@ export default class Login extends LoginBase {
    * formula, two entry points; the split-brain defect the previous
    * attempt shipped is not merely avoided here but unreachable.
    *
-   * ⚠ Fund is deliberately never sent. `'capital'` has no faucet, so a
-   * band for it would be a zero dressed as a measurement; the client
-   * hatches the absence with its own reason.
+   * ⭐ Fund is the capital ledger's figure for the account (capital-faucet
+   * W3): the same roll-up the Capital House count reads, sent for every
+   * account — dormant until it has given.
    */
   private accountFigures(avatars: Avatar[]): AccountStandingPayload | undefined {
     try {
@@ -576,7 +576,8 @@ export default class Login extends LoginBase {
         subjects.members,
         "producer",
       );
-      return { make: make.band.name };
+      const fund = InfluenceApi.standingForAccount(subjects.subject, subjects.members, "capital");
+      return { make: make.band.name, fund: fund.band.name };
     } catch {
       // Same rule as the per-character figures: a roster that throws is
       // a login the player cannot complete. Omit rather than block.

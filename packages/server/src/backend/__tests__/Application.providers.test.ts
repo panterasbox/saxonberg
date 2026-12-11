@@ -19,6 +19,8 @@ import { User } from '../../mud/lib/identity/User';
 import { TwitchProfile } from '../../mud/lib/identity/TwitchProfile';
 import { KickProfile } from '../../mud/lib/identity/KickProfile';
 import { GoogleProfile } from '../../mud/lib/identity/GoogleProfile';
+import { CapitalApi } from '../../mud/api/capital';
+import { YoutubeClient } from '../YoutubeClient';
 import type {
   PassportGoogleProfile,
   PassportTwitchProfileWithTokens,
@@ -239,9 +241,12 @@ describe('Application provider spine', () => {
         }
       );
 
+      const changed = vi.spyOn(CapitalApi, 'accountChanged').mockResolvedValue();
       const result = await app.linkProvider('u-1', 'twitch', twitchProfile());
       expect(result.status).toBe('linked');
       expect((user as Record<string, unknown>).twitchProfileId).toBe('tp-1');
+      // ⭐ A held gift attaches the moment its account is linked (capital-faucet D4).
+      expect(changed).toHaveBeenCalledWith('u-1');
     });
 
     it('re-linking the already-linked provider is a no-op success', async () => {
@@ -300,10 +305,27 @@ describe('Application provider spine', () => {
         delete: del,
       } as unknown as TwitchProfile);
 
+      const changed = vi.spyOn(CapitalApi, 'accountChanged').mockResolvedValue();
       const result = await app.unlinkProvider('u-1', 'twitch');
       expect(result.status).toBe('unlinked');
       expect((user as Record<string, unknown>).twitchProfileId).toBeUndefined();
       expect(del).toHaveBeenCalledTimes(1);
+      // The capital ledger re-answers what this account no longer links (capital-faucet D4).
+      expect(changed).toHaveBeenCalledWith('u-1');
+    });
+
+    it('the YouTube step-up re-answers the account’s capital (capital-faucet D4)', async () => {
+      const store = fakeUserStore();
+      store.addUser({ _id: 'u-1', googleProfileId: 'gp-1' });
+      const profile = Object.assign(new GoogleProfile(), { _id: 'gp-1', googleId: 'g-1' });
+      vi.spyOn(GoogleProfile, 'findById').mockResolvedValue(profile);
+      vi.spyOn(GoogleProfile.prototype, 'save').mockResolvedValue();
+      vi.spyOn(YoutubeClient.get(), 'userToken').mockResolvedValue('access');
+      vi.spyOn(YoutubeClient.get(), 'myChannelId').mockResolvedValue('UC-1');
+      const changed = vi.spyOn(CapitalApi, 'accountChanged').mockResolvedValue();
+      expect(await app.storeYoutubeStepUp('u-1', 'g-1', 'refresh')).toBe('success');
+      expect(profile.youtubeChannelId).toBe('UC-1');
+      expect(changed).toHaveBeenCalledWith('u-1');
     });
 
     it('refuses unlinking the only provider → only-provider (invariant holds)', async () => {

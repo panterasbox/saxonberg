@@ -88,8 +88,9 @@ describe('StandingController render', () => {
     expect(body).toContain('established'); // the band
     expect(body).toContain('show up'); // positive participation line
     expect(body).toContain('regards you well'); // positive renown line
-    // Register D6: a band, never a grindable number — no digits leak.
-    expect(/\d/.test(body)).toBe(false);
+    // Register D6: a band, never a grindable number — no digits leak, but
+    // Fund's beta units, which the capital terms print (capital-faucet W3).
+    expect(/\d/.test(body.replace(/Fund \(capital\):[^\n]*/, ''))).toBe(false);
   });
 
   it('reads the not-shown-up + no-view lines at zero', async () => {
@@ -125,8 +126,9 @@ describe('StandingController render', () => {
     expect(body).toContain('Make');
     expect(body).toContain('pillar'); // producer (make) band
     expect(body).toContain('Fund');
-    expect(body).toContain('not yet earnable'); // patron intake-gated
-    expect(/\d/.test(body)).toBe(false); // still no raw scalar
+    // Fund is the capital ledger's: its band as a bar and its beta units (capital-faucet W3).
+    expect(body).toContain('Fund (capital): ▯▯▯▯▯ beta — 0.00 units (it votes now; after 1.0, see `capital terms`).');
+    expect(/\d/.test(body.replace(/Fund \(capital\):[^\n]*/, ''))).toBe(false); // still no raw scalar but Fund's units
   });
 
   it('on a character that is not the Compact character, says where Make and Fund are shown', async () => {

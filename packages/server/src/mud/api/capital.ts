@@ -159,6 +159,27 @@ export class CapitalApi {
   }
 
   /**
+   * The acting person's own capital ledger (`standing --ledger`): every
+   * counted line under the identities their account has linked, newest
+   * first, in the terms' words — or (`'held'`, `standing --held`) the gifts
+   * that earn nothing. Self-only by construction: it reads whoever is
+   * acting, never a named subject.
+   */
+  public static async ledger(which: 'ledger' | 'held'): Promise<string[]> {
+    return logic().ledger(which);
+  }
+
+  /**
+   * The Fund line `standing` prints for a capital standing: its band as a
+   * five-step bar and its beta units (*Fund (capital): ▮▮▯▯▯ beta — 37.50
+   * units …*). Pure wording; the figure is the caller's, read through
+   * `InfluenceApi.standingForHost`.
+   */
+  public static fundLine(standing: InfluenceStanding): string {
+    return logic().fundLine(standing);
+  }
+
+  /**
    * The terms as anyone reads them — in game and on the web (D16). Public.
    */
   public static async terms(): Promise<CapitalTermsPage> {

@@ -5427,7 +5427,7 @@ export interface CharGenRosterEntry {
 export interface AccountStandingPayload {
   /** Make (creation) band — summed across the account's characters. */
   make?: string;
-  /** Fund (capital) band. No faucet exists, so this never arrives yet. */
+  /** Fund (capital) band — the capital ledger's figure for the account. */
   fund?: string;
 }
 

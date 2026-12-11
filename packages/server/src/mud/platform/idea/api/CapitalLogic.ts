@@ -34,9 +34,19 @@ import type { CapitalMoneyFacts } from '../../../lib/standing/CapitalSplit';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
+import { EventApi } from '../../../api/event';
+import type { Subscription } from '../../../api/event';
+import { Events } from '../../../lib/events';
+import { PlayerApi } from '../../../api/player';
 import type { RefusalFacts } from '../../../lib/errors';
 
 const CapitalApiCallers = SecurityPolicies.FromModule('/api/capital#CapitalApi');
+
+/** The listener's arming is also the standings singleton's (the ProducerStandings shape). */
+const CapitalBootCallers = SecurityPolicies.AnyOf(
+  CapitalApiCallers,
+  SecurityPolicies.FromTemplate('/platform/idea/standings/CapitalStandings'),
+);
 
 /** Where the fold lives (a boot singleton; absent → every read is zero). */
 const STANDINGS_PATH = '/platform/idea/standings/CapitalStandings';
@@ -537,6 +547,118 @@ async function recordImpl(entry: CapitalEntry): Promise<void> {
   });
 }
 
+// ─────────────────────────── a supporter's ledger (W3) ───────────────────────────
+
+/** The account behind whoever is acting, or null (a guest, nobody). */
+async function actingAccount(): Promise<User | null> {
+  const actor = actingStuff();
+  if (!actor) return null;
+  if (PlayerApi.isAvatarStuff(actor)) {
+    const own = actor.getUser();
+    if (own) return own.anonymous ? null : own;
+  }
+  if (MixinApi.isHasInteractive(actor)) {
+    for (const interactive of actor.getInteractives()) {
+      const user = interactive.getUser();
+      return user.anonymous ? null : user;
+    }
+  }
+  return null;
+}
+
+/** A line's id as the ledger prints it (`#1031`, `#0001`). */
+function refOf(n: number): string {
+  return `#${String(n).padStart(4, '0')}`;
+}
+
+/** Centi-units as units (`2.49 units`, `1.00 unit`, `−2.49 units`). */
+function unitWords(centi: number): string {
+  const abs = (Math.abs(centi) / 100).toFixed(2);
+  return `${centi < 0 ? '−' : ''}${abs} unit${Math.abs(centi) === 100 ? '' : 's'}`;
+}
+
+/** Who a holder is, as a ledger line names them: the Compact character's name, else the platform name. */
+async function nameOfHolder(fold: CapitalFold, holder: string | undefined, display: string | undefined): Promise<string> {
+  const subject = holder !== undefined ? fold.answers.get(holder) ?? null : null;
+  if (subject) {
+    const face = await CompactApi.publicFaceOf(subject.slice(AVATAR_IDENTITY_PREFIX.length));
+    if (face?.name) return face.name;
+  }
+  return display || 'someone';
+}
+
+/** One ledger line in the terms' words. */
+async function wordLine(fold: CapitalFold, line: CapitalLine, byN: Map<number, CapitalLine>): Promise<string> {
+  const head = `${refOf(line.n)}  ${line.day}`;
+  const units = line.units ?? 0;
+  switch (line.kind) {
+    case 'gift': {
+      if (line.outcome !== 'minted') {
+        return `${head}  ${line.label ?? 'support'} — ${HELD_WHY[line.outcome ?? 'unpriced']}: support, earns no standing`;
+      }
+      const show = line.broadcast?.title ? `${line.broadcast.title} · ` : '';
+      const rate = line.terms ? rateWords(line.terms.rate) : '1';
+      return `${head}  ${show}${line.label ?? ''}  ${line.words ?? ''} · ×${rate} → ${unitWords(units)}`;
+    }
+    case 'match': {
+      const gift = line.cites !== undefined ? byN.get(line.cites) : undefined;
+      const who = gift ? await nameOfHolder(fold, gift.holder, gift.display) : 'a supporter';
+      const what = gift?.label ?? 'gift';
+      return `${head}  matched: ${who}'s ${what} (${line.cites !== undefined ? refOf(line.cites) : '?'}), founding charter term 3 → ${unitWords(units)}`;
+    }
+    case 'plus-one':
+      return `${head}  plus one: the founder's majority, founding charter term 3 → ${unitWords(units)}`;
+    case 'reversal': {
+      const filed = line.by ? ', filed by the Receiver-General' : '';
+      const ref = line.reference ? ` (${line.reference})` : '';
+      return `${head}  reversal of ${line.cites !== undefined ? refOf(line.cites) : '?'}: ${line.reason ?? 'reversed'}${ref}${filed} → ${unitWords(units)}`;
+    }
+    default:
+      return `${head}  ${line.kind}`;
+  }
+}
+
+/** The holders the acting account answers for: its linked identities, and the charter's match when it receives it. */
+async function holdersOfAccount(user: User): Promise<string[]> {
+  const holders = await identitiesOf(user);
+  const beneficiary = await CompactApi.charterBeneficiary();
+  if (beneficiary && beneficiary.userId === String(user._id ?? '')) holders.push(CHARTER_MATCH_HOLDER);
+  return holders;
+}
+
+/** The five-step bar a band reads as. */
+const BAND_ORDER = ['dormant', 'nascent', 'familiar', 'established', 'pillar'] as const;
+
+/** The Fund line: its band as a bar, and its beta units (the requirements' transcript). */
+function fundLineImpl(standing: InfluenceStanding): string {
+  const filled = standing.scalar > 0 ? BAND_ORDER.indexOf(standing.band.name) + 1 : 0;
+  const bar = '▮'.repeat(filled) + '▯'.repeat(BAND_ORDER.length - filled);
+  return `Fund (capital): ${bar} beta — ${standing.scalar.toFixed(2)} units (it votes now; after 1.0, see \`capital terms\`).`;
+}
+
+const LEDGER_HEAD = [
+  'Your capital ledger — beta capital standing. It votes now. It may not count after 1.0 —',
+  'that is decided at ratification. Your gift and your founding-supporter mark are permanent.',
+];
+
+async function ledgerImpl(which: 'ledger' | 'held'): Promise<string[]> {
+  const fold = foldOrNull();
+  const user = await actingAccount();
+  const lines = fold && user && active() ? await CapitalLine.ofHolders(await holdersOfAccount(user)) : [];
+  const counted = lines.filter((l) => (l.kind === 'gift' ? l.outcome === 'minted' : l.kind !== 'post' && l.kind !== 'withdraw'));
+  const held = lines.filter((l) => l.kind === 'gift' && l.outcome !== 'minted');
+  if (which === 'held') {
+    if (held.length === 0) return ["Nothing held — your linked accounts' support is all counted."];
+    return Promise.all(held.map((l) => wordLine(fold!, l, new Map())));
+  }
+  if (counted.length === 0) return ["No capital yet. Support given while the stream is live, from an account you've linked, counts here."];
+  const cited = await Promise.all(
+    [...new Set(counted.map((l) => l.cites).filter((n): n is number => n !== undefined))].map((n) => CapitalLine.numbered(n)),
+  );
+  const byN = new Map(cited.filter((l): l is CapitalLine => l !== null).map((l) => [l.n, l]));
+  return [...LEDGER_HEAD, ...(await Promise.all(counted.map((l) => wordLine(fold!, l, byN))))];
+}
+
 // ─────────────────────────── the fold ───────────────────────────
 
 /** Fold one line into the bookkeeping (not the holder answers). */
@@ -626,8 +748,36 @@ async function accountChangedImpl(userId: string): Promise<void> {
  *
  * @internal
  */
+/** A login: re-answer the account's holders (D4) — a first character is a Compact character no designation announced. */
+async function onLoginImpl(p: { playerId: string; userId: string }): Promise<void> {
+  if (!p.userId) return;
+  await accountChangedImpl(p.userId);
+}
+
 @Unshadowable
 export class CapitalLogic extends ApiLogic {
+  /** The login subscription — retained so re-arming is a no-op. */
+  private loginSub: Subscription<{ playerId: string; userId: string }> | null = null;
+
+  /**
+   * Arm the login listener (idempotent): every login re-answers the
+   * account's holders (D4). Called at the standings singleton's warm.
+   */
+  @CallSecurity(CapitalBootCallers)
+  public installLoginListener(): void {
+    if (this.loginSub) return;
+    this.loginSub = EventApi.on<{ playerId: string; userId: string }>(Events.PlayerLoggedIn, (p) => {
+      void onLoginImpl(p).catch((err) => console.error('CapitalLogic: a login could not be answered', err));
+    });
+  }
+
+  /** @hook A hot reload destructs the singleton: its listener goes with it. */
+  public override onDestruct(): void {
+    this.loginSub?.unsubscribe();
+    this.loginSub = null;
+    super.onDestruct();
+  }
+
   /** See {@link CapitalApi.standingOf}. */
   @CallSecurity(CapitalApiCallers)
   public standingOf(subject: string): InfluenceStanding {
@@ -653,6 +803,18 @@ export class CapitalLogic extends ApiLogic {
   @CallSecurity(CapitalApiCallers)
   public async accountChanged(userId: string): Promise<void> {
     return accountChangedImpl(userId);
+  }
+
+  /** See {@link CapitalApi.ledger}. */
+  @CallSecurity(CapitalApiCallers)
+  public async ledger(which: 'ledger' | 'held'): Promise<string[]> {
+    return ledgerImpl(which);
+  }
+
+  /** See {@link CapitalApi.fundLine}. */
+  @CallSecurity(CapitalApiCallers)
+  public fundLine(standing: InfluenceStanding): string {
+    return fundLineImpl(standing);
   }
 
   /** See {@link CapitalApi.record}. */

@@ -22,7 +22,6 @@
  *     away. No mailbox, no offline-notice store, no queue. A whole-card
  *     `UnbuiltGround`, because hatching one value inside an otherwise
  *     confident panel would understate it.
- *   - **Fund standing** — the capital stock has no faucet at all.
  *   - **Retire** — no retire command exists. The control renders
  *     disabled with that reason rather than being omitted, so the
  *     absence is legible instead of invisible. See `UNBUILT_ACTIONS`
@@ -602,9 +601,9 @@ function playFigure(entry: CharGenRosterEntry): FigureState {
 }
 
 /**
- * ⚠ Account standing, as meters rather than cards. Make is LIVE when the
- * server resolved the account; Fund never is — the capital stock has no
- * faucet — and each says which.
+ * ⚠ Account standing, as meters rather than cards. Make and Fund are LIVE
+ * when the server resolved the account (Fund is the capital ledger's
+ * figure, capital-faucet W3), and each says which.
  */
 function AccountMeters({ account }: { account: AccountStandingPayload }) {
   return (
@@ -626,10 +625,16 @@ function AccountMeters({ account }: { account: AccountStandingPayload }) {
       <Meter>
         <MeterHead>
           <span>Fund</span>
-          <MeterValue>╌╌</MeterValue>
+          <MeterValue $live={Boolean(account.fund)}>
+            {account.fund ?? "╌╌"}
+          </MeterValue>
         </MeterHead>
-        <MeterBar />
-        <MeterNote>the capital stock has no faucet yet</MeterNote>
+        <MeterBar $live={Boolean(account.fund)} />
+        <MeterNote>
+          {account.fund
+            ? "beta capital standing — see capital terms"
+            : "this account could not be resolved"}
+        </MeterNote>
       </Meter>
     </Meters>
   );

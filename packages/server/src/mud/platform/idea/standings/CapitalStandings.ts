@@ -21,6 +21,8 @@ import { Idea } from '../../../lib/stuff/Idea';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { CapitalApi } from '../../../api/capital';
+import { StuffApi } from '../../../api/stuff';
+import { CapitalLogic } from '../api/CapitalLogic';
 import type { VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
 
@@ -123,6 +125,9 @@ export default class CapitalStandings extends CapitalStandingsBase {
   /** Fold the whole ledger and arm the login listener (idempotent). */
   public async warm(): Promise<void> {
     await CapitalApi.recompute();
+    // The Api's own logic() factory is authoritative; at boot the
+    // statically-imported class is identical (the ProducerStandings shape).
+    StuffApi.singletonSync('/platform/idea/api/capital', () => new CapitalLogic()).installLoginListener();
   }
 
   /** The fold — the capital logic's alone. */
