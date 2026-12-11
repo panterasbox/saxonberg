@@ -420,7 +420,32 @@ Elsewhere: the front page's Fund chamber row.
 
 ## Lens pass
 
-*(to be run with the owner's answers to the open questions)*
+*(agreed with the owner, 2026-12-10)*
+
+1. **Pedagogy** — civic procedure, by doing it: a second, quorum, certification, the veto and override, ranked choice.
+   Every count is arithmetic anyone redoes from public positions and published ballots (VI.1, VI.3). *Launch*: the
+   capital holders learn it by deliberating and electing a Speaker.
+2. **Expression** — a bill is prose a member writes like any document; a subject is a place whoever holds the path
+   opens and forks. What a member makes theirs: the bill, the room, the statement they stand on. *Grain*: bills are
+   prose now, typed clauses later (§ 7a).
+3a. **Immersion** — no betrayal: the Compact is the meta layer and says so, and names only offices the law prescribes.
+   Sealed rooms are disclosed as a promise, not yet encryption.
+3b. **Participation** — passes: a house can elect a Speaker the PM did not want, hold a count with a public reason,
+   refuse to close nominations, and override a veto with three houses. Nobody runs a house's election — the house does.
+   *Launch*: only capital and the consumer grant weigh anything, and the PM's hand is on most votes by design — trust
+   first.
+4. **Values** — the undecidable choices, made as placeholders the houses may propose changing: the carry rule, quorum,
+   the windows; one grant per account for the Consumer House (egalitarian by choice, not derivation); positions public,
+   ballots secret. Who confers standing at go-live: capital by the faucet, consumer by the grant, nothing else.
+5. **Continuity** — the floor is outside the fiction's epochs; bills amend law documents whose provision ids are never
+   reused, so history survives every amendment.
+6. **Economy** — produces law, Speakers and deliberation; consumes attention and time held (conviction is time).
+   Nothing costs money; the second is the spam filter. The demand was there first: the capital holders working out how
+   labor and consumer standing are captured.
+7. **Governance** — where it judges a person: a Speaker's hold (criterion: a public reason; appeal: a suit, a case kind
+   not built → § 7j); the PM's veto (criterion: the PM took no position; appeal: the three-house override); eligibility
+   in an election (criterion: membership in the house; appeal: the court's shipped case process). The Clerk attests
+   and decides nothing (V.5).
 
 ## The drive
 
