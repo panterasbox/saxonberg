@@ -134,6 +134,8 @@ the subject; posts are its record.*
 - **Investiture, constructive no-confidence and amendments** (the big counts) → § 7e, constitution VIII.
 - **The floor's moderation deputies** → go-live build list, *Jurisdictions' moderation seats* (out of this round).
 - **The PM's election** (the only public election — the owner, 2026-12-10) → investiture, § 7e.
+- **The owner's "what to watch" read** (go-live § 14.4) → go-live-slate § 14.4 (E6).
+- **The front page's *be part of the first Speaker vote* block** → front-page-slate (E6).
 - **Capital minting** → the capital faucet (build 0b); the floor only reads it.
 - **Decay and the rolls for every kind of standing** → a general roll model, later (§ 7q item 3).
 - **A consumer-standing framework through beats and tropes** → go-live § 14.3, when consumer opens beyond the grant.
@@ -167,8 +169,8 @@ it makes that version in force.
   election.
 - **The court** takes disputes of eligibility or procedure in an election (voting-slate § 2), through its shipped case
   process.
-- **The front page**: the Fund chamber row's "no source yet" and the *be part of the first Speaker vote* block
-  (front-page-slate).
+- **The front page**: the Fund chamber row's "no source yet" (front-page-slate); its *be part of the first Speaker
+  vote* block is not this build's (E6).
 - **The nightly wipe**: empties positions, accounts and seats while it runs (accepted, as the archive accepted it).
 - **Every forum and chat subject** moves to a path: Help, gossip, the law branch's Act subjects, any subject a player
   made — the `forum`, `chat` and `subject` verbs and the client's subject views all read through the new model.
@@ -359,7 +361,7 @@ have a dedicated design session for it later once all the server machinery is fi
   buttons, its argument thread. Every button sends a command, so the terminal and the screen are one interface.
 - **Phone**: the stage alone, the rail as a menu, a card full screen.
 
-Elsewhere: the front page's Speaker-vote block and the Fund chamber row.
+Elsewhere: the front page's Fund chamber row.
 
 ## Surface decisions
 
@@ -504,7 +506,9 @@ The owner's ruling (*Surface decisions*) is all that is decided. To go through w
 - ~~**E5**~~ — what others see: **decided** (the owner, 2026-12-10: *"office appointments of any kind should be global
   events on EventApi besides that I dont care who listens"*) — a Speaker seated fires the global office-changed event,
   as every office change does; this build adds no listener of its own (the crawl's existing one stays).
-- **E6** — the old hand-posted trigger and its "what to watch" numbers.
+- ~~**E6**~~ — the trigger and the watch numbers: **decided** (the owner, 2026-12-10: *"a, drop both"*) — no trigger
+  (nominations open on their own); the four numbers return to go-live § 14.4; the front page's *be part of the first
+  Speaker vote* block returns to front-page-slate.
 - **E7** — the commands and their syntax, and the transcript and drive steps 13–17, from E1–E6.
 
 ## Cross-references
