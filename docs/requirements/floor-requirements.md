@@ -422,7 +422,33 @@ Elsewhere: the front page's Speaker-vote block and the Fund chamber row.
 
 ## Lens pass
 
-*(to be run with the owner's answers to the open questions)*
+1. **Pedagogy** — the Compact as teachable political science (compact-political-science.md): bicameral-plus counting,
+   quorum, certification, the veto and override, ranked choice. **Dominant: civic procedure, by doing it.** Derivable:
+   every count is arithmetic anyone recomputes from public positions and published ballots (VI.1, VI.3). *Launch*: the
+   capital holders learn it by deliberating and electing a Speaker. *Long term*: the same verbs run every house.
+2. **Expression** — a bill is prose a member writes like any document; a subject is a place anyone with the pen opens
+   and forks. What a player makes theirs: the bill, the room, the statement they stand on. *Grain*: bills are prose
+   now; typed clauses later (§ 7a).
+3a. **Immersion** — no betrayal: the Compact is the meta layer and says so; it names offices prescribed by law and no
+   one else (the founder appears only as the PM). The disclosure that sealed rooms are a promise, not yet encryption,
+   is stated plainly rather than implied.
+3b. **Participation** — ⭐ the test passes: a house can elect a Speaker the PM did not want, hold a count with a public
+   reason, override a veto with three houses, and refuse to close nominations. Nobody runs a house's election — the
+   house does. *Launch*: one house has standing, so the polity is small and the PM's hand is on most votes, by design
+   (trust first).
+4. **Values** — the undecidable choices, decided and stated as placeholders the house may change: the carry rule, the
+   quorum, the windows (*Questions* 3); one grant per account for the Consumer House (egalitarian by choice, not
+   derivation); positions public, ballots secret. Who confers standing: capital by the faucet, consumer by the grant,
+   nothing else at go-live.
+5. **Continuity** — the floor is epoch-free (the Compact is outside the fiction's epochs); bills amend law documents
+   whose provisions carry ids that are never reused, so history survives every amendment.
+6. **Economy** — produces law, Speakers and deliberation; consumes attention and standing (conviction is time held).
+   Nothing costs money; the second is the spam filter. The demand was there first: the capital holders are asked to
+   work out how labor and consumer standing are captured.
+7. **Governance** — when it judges a person: a Speaker's hold (criterion: a public reason; appeal: a suit, a case kind
+   not built → § 7j; tier C), the veto (criterion: the PM took no position; appeal: the override; tier A, constitution),
+   eligibility in an election (criterion: membership in the house; appeal: the court's shipped case process). The
+   Clerk attests and decides nothing (V.5).
 
 ## The drive
 
