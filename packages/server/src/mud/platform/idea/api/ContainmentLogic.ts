@@ -437,6 +437,9 @@ function placeIn(
   const from = item.getContainer();
   const was = item.getPlacement();
   moveCore(item, host, false, undefined, false, key);
+  // A stack that arrived merged into its twin in the region is gone; the
+  // twin keeps its own pair (soak #257).
+  if (item.isDestroyed()) return;
   item._setPlacement(host, key);
   // Rung 1: the region just changed — wake every card showing it.
   announcePlacement(item, was, item.getPlacement());
