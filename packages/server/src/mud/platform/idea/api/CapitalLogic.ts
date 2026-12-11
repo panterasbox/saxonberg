@@ -59,10 +59,22 @@ const SPLITS_ROOT = '/compact/capital/splits';
 /** The office that speaks for real dollars (ruling 7). */
 const RECEIVER_GENERAL = 'receiver-general';
 
+/**
+ * The fold the logic last read from the standings singleton, and which
+ * singleton it came from. ⚠ The login listener runs outside the logic's frame
+ * (an event's dispatch), where the gated `getFold` refuses it — so the fold,
+ * a plain value the singleton owns, is kept here once a gated read has handed
+ * it over, and reused while the singleton is the same one.
+ */
+let kept: { standings: CapitalStandings; fold: CapitalFold } | null = null;
+
 /** The fold, or null before the singleton stands (tests, pre-boot). */
 function foldOrNull(): CapitalFold | null {
   const standings = StuffApi.findByTemplatePath<CapitalStandings>(STANDINGS_PATH);
-  return standings ? standings.getFold() : null;
+  if (!standings) return null;
+  if (kept?.standings === standings) return kept.fold;
+  kept = { standings, fold: standings.getFold() };
+  return kept.fold;
 }
 
 /** Persistence is a no-op unless Mongo is connected (tests, pre-boot). */
@@ -769,8 +781,14 @@ async function holdersNamed(who: string): Promise<{ holders: string[]; lines: Ca
   if (handle) {
     const service = handle[1]!;
     const name = handle[2]!.trim();
-    const account = service === 'twitch' ? await PlayerApi.accountOfLogin({ twitch: name }) : null;
-    const linked = account ? (await identitiesOf(account)).filter((h) => h.startsWith(`${service}:`)) : [];
+    // The platform's own profile for that name — its id is what a line keys
+    // on. (Which ACCOUNT holds it stays private: only the id is read.)
+    const linked: string[] = [];
+    if (service === 'twitch') {
+      for (const p of await TwitchProfile.find<TwitchProfile>({ login: name })) if (p.twitchUserId) linked.push(`twitch:${p.twitchUserId}`);
+    } else if (service === 'kick') {
+      for (const p of await KickProfile.find<KickProfile>({ slug: name })) if (p.kickUserId) linked.push(`kick:${p.kickUserId}`);
+    }
     const byName = await CapitalLine.ofDisplay(service, name);
     if (linked.length === 0 && byName.length === 0) return null;
     return { holders: linked, lines: byName };
@@ -890,6 +908,9 @@ async function accountChangedImpl(userId: string): Promise<void> {
     if (after) pokes.add(after);
   }
   for (const s of pokes) SubscriptionApi.poke(SUBSCRIPTION_SOURCES.mql, null, { durableSubject: s });
+  // The deed (D12), for a supporter whose gift attached just now — a link,
+  // a new Compact character, a fresh start after the reset.
+  if (subject) await grantDeed(fold, subject);
 }
 
 /**

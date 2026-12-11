@@ -57,7 +57,7 @@ const squash = (t: string): string =>
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&amp;/g, '&')
-    .replace(/[ \t]+/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 
 async function post(route: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {

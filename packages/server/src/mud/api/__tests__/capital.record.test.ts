@@ -345,7 +345,7 @@ describe("the Receiver-General's filing (W4, D14; ruling 12)", () => {
   });
 
   it("finds an unlinked giver by the name they gave under", async () => {
-    vi.spyOn(PlayerApi, 'accountOfLogin').mockResolvedValue(null);
+    vi.spyOn(TwitchProfile, 'find').mockResolvedValue([]);
     vi.spyOn(CapitalLine, 'ofDisplay').mockImplementation(async (service, name) =>
       saved.filter((l) => l.source?.service === service && l.display?.toLowerCase() === name.toLowerCase()));
     await fromStream({ supporterId: '555', supporterDisplay: 'BlueHeron_TV' });
