@@ -296,3 +296,19 @@ This slate boils down to:
 
 In-browser-vs-hosted, the full feature set, scaffolds, and the
 gate/LSP code-merge wait for their own waves.
+
+
+## From GitLab #27 — Authoring-intelligence: content-semantic LSP (moved 2026-12-11)
+
+> Filed 2026-06-10; moved here when issues became defects only. The issue text, as filed:
+
+The engine "brain" (template-path completion, ref / mixin / lease validation) surfaced three ways: web Monaco, external VS Code via LSP, and an authoritative save-gate that shares the same semantic model.
+
+**Surface:** tandem — server language-server + client Monaco.
+**Source:** `docs/slates/authoring-intelligence-slate.md`
+
+**UNBLOCKED 2026-08-08.** The stated blocker was #26 (CMS), which has shipped — `docs/subsystems/cms.md` gives the Monaco surface and the save/go-live split this would hang off, and `studio.md` already exposes a machine-readable model of the mixin surface (`describeClass`, blueprints, the `@authorable` schema) that a semantic layer could consume rather than rebuild. The `blocked` label is removed.
+
+Two scope corrections since filing: the **access lease substrate** named here as a dependency does not exist and is no longer on the path (see #13); and the validation side now has a real precedent to follow rather than invent — the lint family (`lint:gates`, `lint:instanceable`, `lint:boundary`, `lint:imports`, `lint:module-scope`) already encodes most of the semantic rules an LSP would surface, so the build is substantially "put an existing rule set behind a language server," not "derive the rules."
+
+Still a large multi-session build whose scale is easy to under-rate.

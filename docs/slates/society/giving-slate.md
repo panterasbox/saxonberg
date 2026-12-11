@@ -234,7 +234,7 @@ bank accounts and corporate accounts until I actually have demand and I've prove
 keep up the demands regular livestream schedule on top of the regular commitment I give
 to development every week."*
 
-- ⭐ **2026-11-29 — beta capital standing mints from the first live broadcast** ([go-live-slate § 8](../platform/go-live-slate.md)): era-stamped, one posted rate, no promise past 1.0 — so it is not an offering, and the rule below still holds for the offering proper.
+- ⭐ **2026-11-29 — alpha capital standing mints from the first live broadcast** ([go-live-slate § 8](../platform/go-live-slate.md)): era-stamped, one posted rate, no promise past 1.0 — so it is not an offering, and the rule below still holds for the offering proper.
 - **Until incorporation there is no offering.** Gifts are plain support for the stream,
   exactly as money outside a window already is, and are said to be so on stream.
 - ⛔ **No promise that pre-offering gifts count later.** That would be a backdoor
@@ -364,9 +364,9 @@ risk."* (Not legal advice; the shape of the question for counsel.)
    is the odd case (founder-control share classes), and it rewards the wrong holder. The protection against capital is
    the other two chambers: the constitution holds only that **labor and consumer influence never transfer** (proposed,
    draft constitution, now II.2), so capital cannot buy them; capital's transfer is statute (the Capital Standing
-   Act), when the model earns it. ⚠ Beta protections built for stake that never moves (decay first) get re-checked
+   Act), when the model earns it. ⚠ Alpha protections built for stake that never moves (decay first) get re-checked
    then. The original item, kept for the record: **The vote never transfers** (lenses 4 and 7). A market in votes is vote-buying built in as a feature, and it
-   defeats every protection the [beta terms](../../compact/governance/beta-standing-terms.md) rest on: buying from many
+   defeats every protection the [alpha terms](../../compact/governance/alpha-standing-terms.md) rest on: buying from many
    small holders beats the concave curve, a bought vote is not the presence decay measures, and alts undo *the act, not
    the amount* and one Compact character per account. With the founder majority, a buyer buys a stake that can never win.
 4. **What the curiosity wants, without moving a vote:**
@@ -378,7 +378,7 @@ risk."* (Not legal advice; the shape of the question for counsel.)
    - **Equity markets inside the game** — venture raises in escrow and companies with cap tables in zorkmids
      ([capital-allocation-slate](./capital-allocation-slate.md)); *how it performs with real risk* is what that economy
      will show.
-   - **[CANDIDATE] A shadow price** — what beta standing *would* be worth if it traded, derived from discovered prices
+   - **[CANDIDATE] A shadow price** — what alpha standing *would* be worth if it traded, derived from discovered prices
      and published: a scoreboard, not a claim.
 
 ## The founding-member mark (2026-12-06) **[CANDIDATE — the owner]**
@@ -394,7 +394,7 @@ constitutional — *"it's a constitution not a marketing doc."*
   mark on the profile or `score` card is the display question.
 - **An NFT mirror, optionally, later** — a free mint is a collectible; ⚠ a **sold** token edges toward the securities
   line the firewall was about (not legal advice; for counsel).
-- **Open:** who qualifies (beta givers, beta players, both), what the mark looks like, and whether it is minted at
+- **Open:** who qualifies (alpha givers, alpha players, both), what the mark looks like, and whether it is minted at
   ratification or as earned.
 
 ## Reuse ledger for the capital faucet (2026-12-10)

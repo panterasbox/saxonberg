@@ -211,3 +211,44 @@ conditions, pick a treatment that matches. `Tariff.services` is where
 model.** `analyze patient` deliberately returns candidates *plural and
 unranked*, so an NPC choosing among them can be honestly wrong — which
 is a better clinic than one that always heals.
+
+
+## From GitLab #38 — B9 — The clinic's reasoning layer: the player decides what's wrong and what to do first (moved 2026-12-11)
+
+> Filed 2026-08-10; moved here when issues became defects only. The issue text, as filed:
+
+**Gameplay this enables:** somebody comes in hurt and you have to work out what's actually wrong before you can treat it. Every other game's healer asks *how much healing do I apply*; this one asks *what is wrong with them*.
+
+## Already ships — do not rebuild
+
+- `harm.md` — `ConditionApi.inflict`, five trauma behaviors, reconcile-on-read wounds, outside-in wound resolution
+- **11 `Condition` seeds carrying `observableSigns`, with overlapping signs** — which is what makes differential diagnosis *emerge* rather than be scripted. Nearly the whole cost is already paid.
+- `mortality.md` — the rescuable dying clock, the corpse as a forensic Creature, the stabilization seam
+- `assess` / `treat` / `undress` verbs; the Discipline catalog and Transcript
+
+## Net-new engine work
+
+- ⭐ **The diagnosis surface.** `health-vertical-slate` states it flatly: *"there is no diagnosis surface at all."* This is the single largest gap in the health family.
+- **The judgment loop — and this is a fidelity fix, not an addition.** The vertical fidelity audit found the medic teaches *how to treat a wound* while the discipline grades *how to decide what's wrong and what to do first*: today `treat` dresses "a body's worst bleeding wound" — **the sim auto-selects the target**, so the prioritize/differential step is deleted and the graded deed reads no decision the player made. Replace with recognize cues → analyze → prioritize → act → evaluate, graded by **honest physiological consequence, never a roll**.
+- **Instruments** — the certified-instrument gate that turns assessment into a vocation.
+
+## ⚠ This build unblocks a claim we currently can't make
+
+Until it lands, **no triage or clinical-reasoning claim may be staged anywhere** — including the education-video track, where health is presently excluded for exactly this reason. The mechanism is honest; the reasoning layer is not there yet.
+
+## Demo content
+
+The clinic · the aid post · a patient with two plausible diagnoses.
+
+## Acceptance
+
+- [ ] **Completeness:** treatment consumes supplies; the vocation is paid by patients, not minted.
+- [ ] **Cross-system check** — expected: the diagnosis surface serves the vet track for free (observation without self-report), the forensic examiner, and the deferred `causeOfDeath` determination; the judgment loop is the reference implementation the finance and science verticals copy.
+- [ ] Competence buys **information**, not outcomes — the reading feeds a decision the *player* makes and is graded on.
+- [ ] Ends playable.
+
+## Notes
+
+**Sizing:** ~6.5k. **Readiness:** T2.
+
+**Slates:** `medic-judgment-slate` · `health-vertical-slate` · `study-com-vertical-fidelity-audit.md` §2 (the gap, stated with the code anchors) · `harm.md`, `mortality.md`.

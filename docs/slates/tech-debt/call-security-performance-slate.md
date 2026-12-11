@@ -149,3 +149,23 @@ on the quiet box). In a thirty-body crowd the layer was 54.8% of busy
 acts; `say` p95 75 → 53 ms, freeze samples over 100 ms 33/195 → 3/162.
 The committed baseline beside the wire file is master's code at
 `e0af07435`; a later build re-records it with `CSP_RECORD=1`.
+
+
+## From GitLab #66 — Log slow commands in the dispatcher (moved 2026-12-11)
+
+> Filed 2026-10-17; moved here when issues became defects only. The issue text, as filed:
+
+There's no per-command timing; `[dispatch]` only logs failures. We couldn't measure latency on the live box. Log any command over about 500 ms with its duration and verb.
+
+---
+_Found in the 2026-10-17 live usability pass on mud.panterasbox.com._
+
+
+## From GitLab #67 — Every command clones its controller from template per invocation (moved 2026-12-11)
+
+> Filed 2026-10-17; moved here when issues became defects only. The issue text, as filed:
+
+`_executeOne` → `StuffApi.clone(controllerPath)` on every command: about 7 template materializations (the row plus each path ancestor for zone resolution), registration, then destruct. Auto-`sense` rides every traverse, so this overhead sits on every move. Worth measuring once the slow-command log exists.
+
+---
+_Found in the 2026-10-17 live usability pass on mud.panterasbox.com._

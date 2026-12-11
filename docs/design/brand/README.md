@@ -63,3 +63,34 @@ open the gaps.
 
 Both hold to 16px. The seals carry no rim lettering — two concentric rules read
 as struck on their own, and the words crowded the figure.
+
+## Which name, which mark (2026-12-11)
+
+The owner: *"the saxonberg logo is the one I want people to remember and associate with the engine … pantera's box is
+my studio and its the gitlab org and all development is framed around pantera's box building saxonberg … I don't want
+to 'claim' saxonberg because its meant to be federalized and distributed, I only claim the Pantera's Box arm, which also
+happens to be the trunk."*
+
+**The shape is Blender's, not Larian's.** The Blender Foundation stewards open-source software and Blender Studio makes
+films with it, to prove the tool and push it forward. Here **Saxonberg is the engine**, **Pantera's Box is the studio
+and the flagship realm that dogfoods it**, and the game is the vessel that shows the engine off.
+
+| the subject is… | the name | the mark | where |
+|---|---|---|---|
+| **the engine** | Saxonberg | the rings | the repo and README, the docs, "built on Saxonberg", the game's title screen, Steam later |
+| **the people and the organizing** | Pantera's Box | the hex | the GitLab org, the Discord, the community and its Compact, the flagship realm, merch, "a Pantera's Box production" |
+| **the owner** | Bobalu | the avatar | the show, the streams, the owner's own voice |
+
+Both marks make the same argument: the rings are three that hold only together (Make · Fund · Play); the hex is three
+rhombi that fall out of the shape. The hex also *is* a box, drawn in isometric.
+
+- **The Discord is the studio's**, so it wears the studio's face: named Pantera's Box, **the hex as its icon**, and the
+  rings in the banner with the line *"Pantera's Box — the studio building Saxonberg, an open-source engine for governed
+  worlds."* People join the studio and meet the engine. (Today it shows the rings as its icon — the reverse.)
+- **The website already follows the rule**: panterasbox.com is the studio's front door, and it shows Saxonberg off.
+- **Saxonberg is held in trust, not claimed.** The studio registers the name and holds it as **steward**, under a
+  permissive trademark policy: anyone may say *built on Saxonberg* or *a Saxonberg realm*; nobody may call their own realm
+  or fork *Saxonberg* or pass it off as the official one ([running-your-own.md](../../policies/running-your-own.md)). The
+  mark can move to a foundation or the Compact if Saxonberg outgrows the studio — that is how Rust, Python, Firefox and
+  Blender keep an open name open. Pantera's Box and Bobalu are the studio's and the owner's outright.
+- **Merch is the studio's** — the hex seal on a hoodie is a Pantera's Box shirt.
