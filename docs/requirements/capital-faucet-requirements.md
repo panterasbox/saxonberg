@@ -99,6 +99,11 @@ No second read, no floor-side copy. (Engineering names it in the plan; build-1 i
 - **Data-and-backups (build-2)**: the ledger is a ledger-shaped collection the archive copies and, later, chains.
 - **`standing`**'s *Fund* line changes from *not yet earnable* to the figure.
 - **The founder** is a supporter too: the founder's own gifts mint like anyone's, and matched-plus-one mints on top.
+- ⭐ **No other faucet runs at go-live** (the owner, 2026-12-10, via build-1: *"I dont want any standing being minted at
+  all right now unless we're deliberate about how its being done all other faucets need to get turned off before going
+  live"*). Two run: **this one** (capital) and the floor's **one equal consumer grant per account** at first entry to the
+  lounge. Play-based consumer standing and authored-place labor standing are turned off by the floor build. This build
+  assumes nothing about the other stocks and writes only capital.
 
 ## The surface
 
@@ -128,8 +133,7 @@ account standing, not a show tool.
 ```
 > standing
 Your standing (shown on your Compact character, Wren):
-  Play   ▮▮▮▯▯  steady
-  Make   ▮▯▯▯▯  starting
+  …      (the Play and Make lines are the floor build's — see the 2026-12-10 ruling below)
   Fund   ▮▮▯▯▯  beta — 37.50 units   (it votes now; after 1.0, see `capital terms`)
 
 > standing --ledger
