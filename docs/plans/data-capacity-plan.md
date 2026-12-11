@@ -487,6 +487,20 @@ before any crowd run and say when it ends.
   bar and one `buy` in the market, and a deliberately wrong way throws naming the venue. `crowd.wire.test.ts`
   still passes.
 - *Commit:* `feat(wire): the crowd walks named go-live venues`.
+- ✅ **W1 done (2026-12-10).** The hand walk: a fresh arrival reaches the bar (`go north`) and the market
+  (`teleport terminus`, `go north`, `go west`, `go west` to Goodkin's hall for `bank open`, `go east`,
+  `go southwest`), but **cannot do business**: no bank account or money, a bound phone (nothing to sell), and an
+  empty rail in a restaged world. ⚖ **Owner, 2026-12-10: "Stage them on live."** So a venue line carries `stock`
+  and `fund`, and a `BenchStager` stocks before arrivals and funds after them (a staging pause, not counted):
+  `founderStager()` in a test world; on live the Prime Minister types the lines the tool prints (W2). **Decided
+  here:** acts are **authored in the venue line** (`menu`, `order "gin-tonic"`; `buy mug`, `shelf consign mug
+  --ask 4`, …), not discovered from `menu`'s first line, because the menu's first line (Martini) is unmakeable
+  at this bar (lens 2: a venue is one line). `clone --count` caps at 20, so stock counts are ≤ 20. The arrival
+  loop is factored out of `runCrowd` (`arriveOneAtATime`). Scratch 3 × 2 min: 60 commands, 722 round trips (the
+  idle world's NPCs count, as the plan's risk says), three orders served, three buys and three consigns. A wrong
+  way throws `bench: the way to bar was refused at \`go nowhere\`: locomotion-gate-failed`. ⚠ `crowd.wire.test.ts`
+  failed once, at its closing `config` restore (founder timeout), on a world reused through an hour of
+  exploration; re-run on a fresh world with W2's check.
 
 **W2 — The bench and its report.** (D1, D3)
 - `storageSnapshot()` in `world.ts`; the `/stats.db` deltas and the pool sampler in `runVenueCrowd`;

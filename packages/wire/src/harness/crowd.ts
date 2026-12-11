@@ -264,12 +264,12 @@ export async function runCrowd(label: string, opts: CrowdOptions = {}): Promise<
   await mark('loginsStart');
   const crowd: Session[] = [];
   const logins: number[] = [];
-  for (let i = 0; i < CROWD_SIZE; i++) {
+  await arriveOneAtATime(CROWD_SIZE, 0, async (i) => {
     if (i === CROWD_SIZE - 5) await mark('lastFiveLoginsStart');
     const start = performance.now();
     crowd.push(await Session.open(uniqueHandle(`crowd${i}`), { startLocation: STAGING }));
     logins.push(performance.now() - start);
-  }
+  });
   await mark('loginsEnd');
   const first = crowd[0]!;
   const stop = sampleLoop();
@@ -482,3 +482,389 @@ export function quietBoxRefusal(ownServerPid: number | null): string | null {
   return foreign.length > 0 ? `other worlds or suites running: ${foreign.join('; ')}` : null;
 }
 
+
+/**
+ * People arrive one at a time, the way they do (both crowds): `arrive(i)` for
+ * each of `n`, with `gapMs` between one arrival and the next.
+ */
+async function arriveOneAtATime(
+  n: number,
+  gapMs: number,
+  arrive: (i: number) => Promise<void>,
+): Promise<void> {
+  for (let i = 0; i < n; i++) {
+    if (i > 0 && gapMs > 0) await new Promise((r) => setTimeout(r, gapMs));
+    await arrive(i);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// ⭐ The bench (data-capacity D1–D3): ordinary play through named go-live
+// venues, counted with the server's own database counter (`/stats.db`).
+// ─────────────────────────────────────────────────────────────────────────
+
+/**
+ * One venue of the bench, as `fixtures/venues.json` writes it: the commands a
+ * fresh arrival types from the lounge to get there, what a person does there,
+ * the stock its rail needs before the hour, and whether its people need money.
+ */
+export interface VenueRoute {
+  name: string;
+  place: string;
+  way: string[];
+  acts: string[];
+  stock?: Array<[string, number]>;
+  fund?: boolean;
+}
+
+/** `fixtures/venues.json`. */
+export interface VenueFile {
+  pace: { minS: number; maxS: number };
+  fundZorkmids: number;
+  venues: Record<string, Omit<VenueRoute, 'name'>>;
+}
+
+/**
+ * ⭐ How a bench hour is made ready (the owner, 2026-12-10: *stage them on
+ * live*): a venue's rail stocked before anyone arrives, and the players who
+ * need money funded once they have opened their accounts. In a test world the
+ * founder does it ({@link founderStager}); on the live world the Prime Minister
+ * types what the tool prints.
+ */
+export interface BenchStager {
+  stock(venue: VenueRoute): Promise<void>;
+  fund(handles: string[], zorkmids: number): Promise<void>;
+}
+
+/** p50/p95 of a verb's round trips, in ms, and how its envelopes came back. */
+export interface ActCount {
+  ok: number;
+  refused: number;
+}
+
+/** Cumulative `/stats.db`, as the server serves it. */
+export interface DbStats {
+  pool: { max: number; inUse: number; waiting: number; waited: number; waitMs: number; peakWaiting: number };
+  roundTrips: number;
+  ops: { n: number; ms: number };
+  byOp: Record<string, { n: number; ms: number }>;
+}
+
+/** What one bench run measured — the report's `json` block (D3). */
+export interface BenchRecord {
+  at: string;
+  where: string;
+  tier: string;
+  region: string;
+  staged: string;
+  seed: number;
+  players: number;
+  minutes: number;
+  venues: string[];
+  /** Seconds of play counted: arrivals and acts, the staging pause excluded. */
+  seconds: number;
+  commands: number;
+  roundTrips: number;
+  ops: { n: number; ms: number };
+  /** `<op> <collection>` → round trips during the counted seconds. */
+  byOp: Record<string, number>;
+  /** Bytes (data + indexes) before the first arrival, and the growth. */
+  storage: { usedBefore: number; total: number; byCollection: Record<string, number> } | null;
+  /** verb → its round trips; `look:solo` is one player alone, the baseline. */
+  response: Record<string, Timing>;
+  pool: { max: number; waited: number; waitMs: number; peakDemand: number; meanDemand: number; p95Demand: number };
+  loop: LoopRead;
+  /** venue → verb → envelopes. */
+  acts: Record<string, Record<string, ActCount>>;
+}
+
+/** What `runVenueCrowd` may be told. */
+export interface VenueCrowdOptions {
+  players: number;
+  minutes: number;
+  venues: VenueRoute[];
+  pace: { minS: number; maxS: number };
+  fundZorkmids: number;
+  stager: BenchStager;
+  seed?: number;
+  /** Seconds between arrivals (under automod's new-account breaker). */
+  arrivalGapS?: number;
+  /** Per-collection storage, read before the first arrival and after the last act. */
+  storage?: () => Promise<Record<string, number>>;
+  /** Labels the record: where, the tier, the region, how it was staged. */
+  label?: { where?: string; tier?: string; region?: string; staged?: string };
+}
+
+/** A refused way or a venue where nothing but `look` succeeded (P3). */
+export class BenchVenueError extends Error {}
+
+/** mulberry32: a bench's pace is seeded, never drawn (uncertainty.md). */
+function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+async function dbStats(): Promise<DbStats> {
+  const res = await fetch(`${SERVER_URL()}/stats`);
+  if (!res.ok) throw new Error(`bench: /stats answered ${res.status} at ${SERVER_URL()}`);
+  const body = (await res.json()) as { db?: DbStats };
+  if (!body.db) throw new Error(`bench: /stats at ${SERVER_URL()} has no db counter`);
+  return body.db;
+}
+
+/** b − a for the cumulative counters, over one counted window. */
+function dbDelta(a: DbStats, b: DbStats): { roundTrips: number; ops: { n: number; ms: number }; waited: number; waitMs: number; byOp: Record<string, number> } {
+  const byOp: Record<string, number> = {};
+  for (const [k, v] of Object.entries(b.byOp)) {
+    const n = v.n - (a.byOp[k]?.n ?? 0);
+    if (n > 0) byOp[k] = n;
+  }
+  return {
+    roundTrips: b.roundTrips - a.roundTrips,
+    ops: { n: b.ops.n - a.ops.n, ms: b.ops.ms - a.ops.ms },
+    waited: b.pool.waited - a.pool.waited,
+    waitMs: b.pool.waitMs - a.pool.waitMs,
+    byOp,
+  };
+}
+
+/** Pool demand (`inUse + waiting`), read once a second until stopped. */
+function samplePool(): () => { peak: number; mean: number; p95: number } {
+  const seen: number[] = [];
+  let running = true;
+  void (async () => {
+    while (running) {
+      const db = await dbStats().catch(() => null);
+      if (db) seen.push(db.pool.inUse + db.pool.waiting);
+      await new Promise((r) => setTimeout(r, 1_000));
+    }
+  })();
+  return () => {
+    running = false;
+    const sorted = [...seen].sort((x, y) => x - y);
+    const mean = seen.reduce((x, y) => x + y, 0) / Math.max(1, seen.length);
+    return {
+      peak: sorted[sorted.length - 1] ?? 0,
+      mean: Math.round(mean * 100) / 100,
+      p95: sorted[Math.max(0, Math.ceil(0.95 * sorted.length) - 1)] ?? 0,
+    };
+  };
+}
+
+/** A refusal's reason, for a way step that failed. */
+function why(r: { notes: Array<{ kind: string } & Record<string, unknown>> }): string {
+  const n = r.notes[0];
+  return n ? String(n.reason ?? n.kind) : 'no reason given';
+}
+
+/**
+ * ⭐ The bench's crowd (D2): players arrive in the lounge one at a time, walk
+ * to their venue by typing its way, and — once the stager has funded whoever
+ * needs money — each types one act every `pace` seconds until the minutes are
+ * up: `look`, `say`, then the venue's acts in turn. Every envelope is counted
+ * by venue and verb; the database counter is read around the counted time.
+ *
+ * @throws {BenchVenueError} on a refused way step, or a venue where no act but
+ *   `look` ever succeeded — a bench that measured people standing still is not
+ *   reported.
+ */
+export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecord> {
+  const seed = opts.seed ?? Date.now() % 2 ** 31;
+  const rand = seeded(seed);
+  const gap = (opts.arrivalGapS ?? 5) * 1000;
+  const venues = opts.venues;
+  if (venues.length === 0) throw new BenchVenueError('bench: no venues named');
+  const usedBefore = opts.storage ? await opts.storage() : null;
+  for (const v of venues) if (v.stock?.length) await opts.stager.stock(v);
+
+  const players: Array<{ s: Session; venue: VenueRoute; n: number }> = [];
+  const acts: BenchRecord['acts'] = {};
+  const times: Record<string, number[]> = {};
+  const count = (venue: string, verb: string, ok: boolean, ms: number): void => {
+    const row = ((acts[venue] ??= {})[verb] ??= { ok: 0, refused: 0 });
+    if (ok) row.ok++;
+    else row.refused++;
+    (times[verb] ??= []).push(ms);
+  };
+  let commands = 0;
+  const type = async (p: { s: Session; venue: VenueRoute }, text: string): Promise<boolean> => {
+    const start = performance.now();
+    const r = await p.s.cmd(text);
+    commands++;
+    const ok = r.status === 'ok';
+    count(p.venue.name, text.split(' ')[0]!, ok, performance.now() - start);
+    return ok;
+  };
+
+  // ── window 1: arrivals and ways ──
+  const db0 = await dbStats();
+  const t0 = performance.now();
+  const stopLoop = sampleLoop();
+  const stopPool = samplePool();
+  try {
+    await arriveOneAtATime(opts.players, gap, async (i) => {
+      const venue = venues[i % venues.length]!;
+      const s = await Session.open(uniqueHandle(`bench-${venue.name}`));
+      const p = { s, venue, n: 0 };
+      players.push(p);
+      if (i === 0) {
+        // The solo baseline the response wall needs (D3): one player, alone.
+        const solo: number[] = [];
+        for (let k = 0; k < 5; k++) {
+          const start = performance.now();
+          await s.cmd('look');
+          commands++;
+          solo.push(performance.now() - start);
+        }
+        times['look:solo'] = solo;
+      }
+      for (const step of venue.way) {
+        const start = performance.now();
+        const r = await s.cmd(step);
+        commands++;
+        count(venue.name, step.split(' ')[0]!, r.status === 'ok', performance.now() - start);
+        if (r.status !== 'ok') {
+          throw new BenchVenueError(`bench: the way to ${venue.name} was refused at \`${step}\`: ${why(r)}`);
+        }
+      }
+    });
+    const db1 = await dbStats();
+    const t1 = performance.now();
+
+    // ── the staging pause: not counted ──
+    const needMoney = players.filter((p) => p.venue.fund).map((p) => p.s.handle);
+    if (needMoney.length) await opts.stager.fund(needMoney, opts.fundZorkmids);
+
+    // ── window 2: play ──
+    const db2 = await dbStats();
+    const t2 = performance.now();
+    const until = t2 + opts.minutes * 60_000;
+    await Promise.all(
+      players.map(async (p, i) => {
+        const cycle = ['look', 'say', ...p.venue.acts];
+        while (performance.now() < until) {
+          const next = cycle[p.n % cycle.length]!;
+          p.n++;
+          const text = next === 'say' ? `say ${p.venue.name} line ${p.n} from bench ${i}` : next;
+          await type(p, text);
+          const waitMs = (opts.pace.minS + rand() * (opts.pace.maxS - opts.pace.minS)) * 1000;
+          if (performance.now() + waitMs >= until) break;
+          await new Promise((r) => setTimeout(r, waitMs));
+        }
+      }),
+    );
+    const db3 = await dbStats();
+    const t3 = performance.now();
+    const pool = stopPool();
+    const loop = await stopLoop();
+
+    for (const v of venues) {
+      const row = acts[v.name] ?? {};
+      const doing = Object.entries(row).some(
+        ([verb, c]) => verb !== 'look' && !v.way.some((w) => w.startsWith(verb)) && c.ok > 0,
+      );
+      if (!doing) throw new BenchVenueError(`bench: nobody at ${v.name} did anything but look: ${JSON.stringify(row)}`);
+    }
+
+    const after = opts.storage ? await opts.storage() : null;
+    const a = dbDelta(db0, db1);
+    const b = dbDelta(db2, db3);
+    const byOp: Record<string, number> = { ...a.byOp };
+    for (const [k, n] of Object.entries(b.byOp)) byOp[k] = (byOp[k] ?? 0) + n;
+    let storage: BenchRecord['storage'] = null;
+    if (usedBefore && after) {
+      const byCollection: Record<string, number> = {};
+      for (const [c, bytes] of Object.entries(after)) {
+        const grown = bytes - (usedBefore[c] ?? 0);
+        if (grown !== 0) byCollection[c] = grown;
+      }
+      storage = {
+        usedBefore: Object.values(usedBefore).reduce((x, y) => x + y, 0),
+        total: Object.values(byCollection).reduce((x, y) => x + y, 0),
+        byCollection,
+      };
+    }
+    const response: Record<string, Timing> = {};
+    for (const [verb, v] of Object.entries(times)) response[verb] = timing(v);
+    return {
+      at: new Date().toISOString(),
+      where: opts.label?.where ?? 'this worktree',
+      tier: opts.label?.tier ?? 'M0',
+      region: opts.label?.region ?? '?',
+      staged: opts.label?.staged ?? 'unstaged',
+      seed,
+      players: opts.players,
+      minutes: opts.minutes,
+      venues: venues.map((v) => v.name),
+      seconds: Math.round(((t1 - t0) + (t3 - t2)) / 100) / 10,
+      commands,
+      roundTrips: a.roundTrips + b.roundTrips,
+      ops: { n: a.ops.n + b.ops.n, ms: a.ops.ms + b.ops.ms },
+      byOp,
+      storage,
+      response,
+      pool: {
+        max: db3.pool.max,
+        waited: a.waited + b.waited,
+        waitMs: a.waitMs + b.waitMs,
+        peakDemand: pool.peak,
+        meanDemand: pool.mean,
+        p95Demand: pool.p95,
+      },
+      loop,
+      acts,
+    };
+  } finally {
+    stopPool();
+    await stopLoop();
+    for (const p of players) p.s.close();
+  }
+}
+
+/**
+ * The test world's stager: the founder clones each venue's stock where it is
+ * poured, and funds players through the reserve's recorded override — the same
+ * two acts the Prime Minister types on the live world.
+ */
+export function founderStager(): BenchStager {
+  return {
+    async stock(venue) {
+      const f = await Session.open('founder', { committees: ['/world/lounge'], startLocation: venue.place });
+      try {
+        for (const [path, n] of venue.stock ?? []) {
+          const r = await f.cmd(`clone ${path} --here${n > 1 ? ` --count ${n}` : ''}`);
+          if (r.status !== 'ok') throw new BenchVenueError(`bench: stocking ${venue.name} with ${path} was refused: ${why(r)}`);
+        }
+      } finally {
+        f.close();
+      }
+    },
+    async fund(handles, zorkmids) {
+      const f = await Session.open('founder');
+      try {
+        for (const h of handles) {
+          const r = await f.cmd(`reserve override ${zorkmids} to ${h} "data-capacity bench"`);
+          if (r.status !== 'ok') throw new BenchVenueError(`bench: funding ${h} was refused: ${why(r)}`);
+        }
+      } finally {
+        f.close();
+      }
+    },
+  };
+}
+
+/** The venues file, with the names asked for (all of them if none). */
+export function benchVenues(file: VenueFile, names?: string[]): VenueRoute[] {
+  const keys = names?.length ? names : Object.keys(file.venues);
+  return keys.map((name) => {
+    const v = file.venues[name];
+    if (!v) throw new BenchVenueError(`bench: no venue named ${name} (known: ${Object.keys(file.venues).join(', ')})`);
+    return { name, ...v };
+  });
+}

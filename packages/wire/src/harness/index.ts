@@ -28,8 +28,8 @@ export {
   detailOf,
   describe,
 } from './assertions';
-export { runCrowd, CROWD_SIZE, CROWD_PLACE, sampleLoop, boxLoad, foreignMeter, quietBoxRefusal } from './crowd';
-export type { CrowdRecord, CrowdOptions, Timing, LoopRead, BoxLoad } from './crowd';
+export { runCrowd, CROWD_SIZE, CROWD_PLACE, sampleLoop, boxLoad, foreignMeter, quietBoxRefusal, runVenueCrowd, founderStager, benchVenues, BenchVenueError } from './crowd';
+export type { CrowdRecord, CrowdOptions, Timing, LoopRead, BoxLoad, VenueRoute, VenueFile, BenchStager, BenchRecord, VenueCrowdOptions, DbStats, ActCount } from './crowd';
 export { declareFile } from './registry';
 export type { FileRecord } from './registry';
 export {
