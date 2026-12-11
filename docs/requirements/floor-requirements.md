@@ -278,8 +278,9 @@ as caretaker).
 ### Costs and who may
 
 - **Anyone** reads `bill`, `chamber`, `election` and every count.
-- **A member** (an account's Compact character with standing in a house) drafts, files, seconds, holds positions, and
-  in the Capital House stands and votes.
+- **A member** — every account's Compact character, in all three houses — drafts, files, holds positions, stands and
+  votes; a position or a ballot weighs the member's standing in that house (zero weighs nothing). **A second needs
+  some standing, of any kind.**
 - **The Speaker** certifies their house's counts and holds the pen over the house's namespace; **the Clerk** (the
   Speaker's appointee) certifies after a missed deadline; **the founder** certifies as caretaker for a house with no
   Speaker, and runs the first election.
@@ -427,8 +428,12 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
 
 ## ⚠ Open questions for the owner
 
-1. **The Capital House roll** — is a member anyone whose account has capital standing above zero? (And the same rule
-   for the other houses.)
+1. ~~The Capital House roll~~ — **decided** (the owner, 2026-12-10): *"everyone is in it, the question is can you
+   participate if you have 0 standing"*. Everyone sits in all three houses (III.1); anyone drafts, files, discusses and
+   holds a position, which weighs their standing in that house (zero weighs nothing — arithmetic, not a gate); a
+   **second needs some standing, of any kind** (§ 7a, against alts); quorum counts the standing present. The owner's
+   lean, for when consumer opens (go-live § 14): *"we'll want to give some [consumer standing] just for creating a
+   character probably"* → not in this build.
 2. **Tallies shown as shares** (*support 61% of the weight present*) rather than raw standing — standing elsewhere is
    shown only as bands.
 3. **The defaults** — passage threshold and its basis, quorum, the PM's window, the deadlines, lapse times (or leave
