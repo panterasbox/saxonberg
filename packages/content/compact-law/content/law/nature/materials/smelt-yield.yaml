@@ -7,7 +7,7 @@ title: Smelt Yield
 instrument: natural
 status: draft
 version: v0
-anchor: "Stoichiometry (Wikidata id to be looked up)"
+anchor: "Stoichiometry (wikidata:Q213185)"
 enactment:
   process: founding
   body: the founder

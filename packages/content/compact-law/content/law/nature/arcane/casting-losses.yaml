@@ -7,7 +7,7 @@ title: Casting Losses Heat the Caster
 instrument: natural
 status: draft
 version: v0
-anchor: "first law of thermodynamics (Wikidata id to be looked up)"
+anchor: "first law of thermodynamics (wikidata:Q179380)"
 enactment:
   process: founding
   body: the founder
@@ -25,8 +25,10 @@ articles:
         text: >-
           Of the energy a working commits (k·C, halloway-equivalence/1.1), the
           fraction {magic.wasteHeatFraction} becomes heat in the endpoint that
-          paid, at the end of every cast and every item discharge.
+          paid, at the end of every cast and every item discharge, whatever
+          the working delivered.
         enforcement: wall
+        state: "a share of what was committed, not of what was undelivered, so it breaks halloway-equivalence/2.1 — see issue #227"
         parameter: { key: magic.wasteHeatFraction, value: 0.1, range: [0.05, 0.2], setBy: the Prime Minister }
         cites: [halloway-equivalence/2.1]
         deliberation:
