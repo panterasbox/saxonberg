@@ -292,7 +292,7 @@ Speaker or Clerk · nominations are closed · not standing · the vote is not op
 Consumer House**, **chamber**, **the roll**, **quorum**, **carried / not carried / no quorum**, **certify**, **the
 Clerk of the House**, **caretaker**, **signed / enacted by silence / vetoed / overridden / enacted / lapsed**, **the
 room**, **the first election**, **the trigger**, **stand**, **declare**, **ballot**, **seated**.
-⚠ The law's owed rename: the **Producer House** becomes the **Labor House** (Offices Act header, legal census).
+The **Producer House** is renamed the **Labor House** (the law's owed rename, decided), key `speaker-labor-house`.
 
 ### Defaults and settings
 
@@ -328,7 +328,7 @@ as caretaker).
 - Standing Act **2.1** (*no vote uses standing yet*) and **5.1** (*no vote uses conviction yet*): built here.
 - Offices Act **0.2** (*filling the Schedule's offices after ratification*): the election fills the Capital Speaker;
   the rest is a non-goal. **S.2** (*the Speakers hold no pen yet*): the Capital Speaker gets the namespace here.
-- The **Producer → Labor House** rename: ⚠ open (below).
+- The **Producer → Labor House** rename: built here.
 - **The Rules of the Floor** (the procedure law) do not exist: this build's parameters are its first draft, set by
   `config` until it is enacted.
 - The legislature paper's *"pure arithmetic … no one need answer for it"* vs § 7q's Speaker certification: ⚠ open.
@@ -492,7 +492,10 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
    voter can prove (or sell) how they voted. Coercion-resistant, end-to-end verifiable voting (voting-slate § 2) comes
    before elections where a single ballot decides something high-stakes → voting-slate § 2.
 
-6. **The Producer → Labor House rename** — in this build?
+6. ~~The Producer → Labor House rename~~ — **decided** (the owner: *"yeah rename it, key too"*): the **Labor House**
+   everywhere a person reads it (the office, `standing`, `chamber`, the screen), and the seat's key becomes
+   `speaker-labor-house` (seats are nightly-wiped: no migration).
+
 7. **!789 first** — this build depends on the `law` kind; land !789 before the plan?
 
 ## Cross-references
