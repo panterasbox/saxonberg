@@ -144,14 +144,14 @@ describe('score — the header, the author line and the glance', () => {
   it('coin and no account; an author reads an NPC whole with its pronouns', async () => {
     const said = await run({
       handle: 'dave', header: 'Dave', isSelf: false, recognized: true,
-      authored: { extent: '/world/lounge' },
+      authored: { extent: '/test/ground' },
       glance: {
         body: ['fresh'], hands: [{ slot: 'right hand', holds: 'a bar towel' }], holders: [], load: 'light',
         coin: money(3), accounts: [], work: [{ kind: 'office', title: 'Speaker of the Capital House' }],
         possessive: 'his', them: 'him',
       },
     });
-    expect(said.indexOf('(You author /world/lounge — the whole sheet.)')).toBe(0);
+    expect(said.indexOf('(You author /test/ground — the whole sheet.)')).toBe(0);
     expect(said).toContain('  Carrying  a bar towel in his right hand · light load');
     expect(said).toContain('  Money     ⊙3 on him · no bank account');
     expect(said).toContain('  Work      Speaker of the Capital House');

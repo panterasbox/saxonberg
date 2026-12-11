@@ -468,7 +468,7 @@ describe("TPA fare settlement (integration)", () => {
       });
     const gate = () => StuffApi.findByTemplatePath<Stuff & FastTravel>(DEPART)!;
     // The test body composes no `Carrying`; a person's body presents the
-    // paper it carries (`Carrying.presentedSheets`) — stood in here, at the
+    // paper it carries (`Carrying.presented`) — stood in here, at the
     // gate's one read of it.
     const ticketsOf = (t: Traveller) =>
       (t as unknown as Stuff & Container).getContents().filter((x): x is TravelTicket => x instanceof TravelTicket);

@@ -33,9 +33,9 @@ class TestAvatar extends ContainerMixin(ContainableMixin(Idea)) {
   static _mixinName = "TestAvatar";
 }
 
-const BANK_A = "/world/test/bank-a";
-const BANK_B = "/world/test/bank-b";
-const TREASURY = "/world/test/treasury";
+const BANK_A = "/test/bank-a";
+const BANK_B = "/test/bank-b";
+const TREASURY = "/test/treasury";
 
 function avatar(path: string): TestAvatar {
   return makeStuffAtPath(() => new TestAvatar(), path);
@@ -94,7 +94,7 @@ function stubCoinClone(): void {
 }
 
 
-const TILL = "/world/test/till";
+const TILL = "/test/till";
 
 /**
  * ⭐ The settlement quote (first-hour W0): `quoteSettle` answers which leg

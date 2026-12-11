@@ -205,7 +205,7 @@ controller's `tiersOf`; a worn garment's pockets print by region under
 satchel, never a coat). **`carriedHolders()`** is that holder list, read
 once on the carrier: every holder directly on the body plus any in a worn
 garment's pockets, never a body; `tiersOf` and `score`'s Carrying line
-both ask it. **`presentedSheets()`** is the bearer-paper walk: the
+both ask it. **`presented()`** is the bearer-paper walk: the
 `Sheet`s on the body, or one wrapper down and never through a seal — a
 depot's bearer receipt and a TPA ticket are presented by it
 ([paper.md § Bearer paper](./paper.md)). The carrier's private `carryPlaces()` is the

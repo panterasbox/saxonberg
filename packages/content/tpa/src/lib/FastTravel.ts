@@ -782,7 +782,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
     /** The Authority's tickets `traveller` presents — in hand, or one wrapper down. */
     private ticketsOn(traveller: Stuff): TravelTicket[] {
       if (!MixinApi.isCarrying(traveller)) return [];
-      return traveller.presentedSheets().filter((s): s is TravelTicket => s instanceof TravelTicket);
+      return traveller.presented().filter((s): s is TravelTicket => s instanceof TravelTicket);
     }
 
     /** A gate's name as a ticket and its refusals say it — *Gate A*. */

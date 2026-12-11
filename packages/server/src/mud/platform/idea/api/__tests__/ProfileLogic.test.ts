@@ -86,7 +86,7 @@ function makeTarget(): Stuff {
 }
 
 /** The place an authored target stands in (first-hour D5). */
-const lounge = { isPlace: () => true, getTemplatePath: () => '/world/lounge/place/main' } as unknown as Stuff;
+const lounge = { isPlace: () => true, getTemplatePath: () => '/test/ground/place/main' } as unknown as Stuff;
 
 function makeViewer(): Stuff {
   return {
@@ -230,10 +230,10 @@ describe('ProfileLogic.composeCard — the glance and the author', () => {
       asked.push(`${action} ${path}`);
       return true;
     });
-    vi.spyOn(ParcelApi, 'coveringParcelOf').mockResolvedValue({ extent: '/world/lounge' } as never);
+    vi.spyOn(ParcelApi, 'coveringParcelOf').mockResolvedValue({ extent: '/test/ground' } as never);
     const card = await composer.composeCard(makeViewer(), makeTarget());
-    expect(asked).toEqual(['write-template /world/lounge/place/main']);
-    expect(card.authored).toEqual({ extent: '/world/lounge' });
+    expect(asked).toEqual(['write-template /test/ground/place/main']);
+    expect(card.authored).toEqual({ extent: '/test/ground' });
     expect(card.recognized).toBe(true);
     expect(card.glance?.possessive).toBe('her');
     expect(card.digest).toBeUndefined();

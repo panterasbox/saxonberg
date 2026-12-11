@@ -901,7 +901,8 @@ export function StoreMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       // The walk is the body's (first-hour W4): what it presents, in hand or
       // one wrapper down.
       if (!MixinApi.isCarrying(actor)) return ids;
-      for (const c of actor.presentedSheets()) {
+      for (const c of actor.presented()) {
+        if (!(c instanceof Sheet)) continue;
         const bound = c.getBoundTo();
         if (bound.startsWith(prefix)) {
           const id = bound.slice(prefix.length).split('/')[0];

@@ -225,7 +225,7 @@ content. Harness: `standIn`, `fundedAccount`, `standInNpc`, `hand`, `stage`, `ad
 | 1 | `Creature.bodyWords(): string[]` + `words` on the `bodyState` payload | the body line; **moves** the client's join | a read | no | no: the client join is deleted | *a living body* |
 | 2 | `LoadBearing.burdenBand(): BurdenBand` | carrying — `burdenWords` | a read | no | `burdenWords` becomes a wording of it | the carry-weight gauge |
 | 3 | `Carrying.carriedHolders()` | carrying — the ledger's reads; **moves** `tiersOf`'s `isHolder` | a read | no | no | *what a body that carries knows about the things on it* |
-| 4 | `Carrying.presentedSheets(): Sheet[]` | the ticket — bearer paper; **moves** `Store.presentedReceiptIds`' walk | a read | no | no: `Store` reads it | same |
+| 4 | `Carrying.presented(): Sheet[]` | the ticket — bearer paper; **moves** `Store.presentedReceiptIds`' walk | a read | no | no: `Store` reads it | same |
 | 5 | `BankingApi.cashOnHand(holder): Money` | money — *no public read*; the private function settlement uses | a read | no | sibling of `BankMixin.getTillLiquidity()`, one function | carried money |
 | 6 | `BankingApi.quoteSettle(amount, reader?)`; `canSettle` gains `reader?` and becomes its boolean | the fare — how the gate decides affordability | a read | no | one implementation | settlement |
 | 7 | `ProfileCard.compact?`, `.glance?`, `.authored?` (+ `ProfileGlance`) | the card — *extend, don't fork* | a composed read | no | no | the card |
@@ -261,7 +261,7 @@ No new Api. Work needs no seats read (D6).
 |---|---|---|---|
 | `bodyWords()` | `Creature` | every living body | where the row's parts are already joined |
 | `burdenBand()` | `LoadBearingMixin` | `Creature` | the band `burdenWords` computes inline |
-| `carriedHolders()`, `presentedSheets()` | `CarryingMixin` | `Character`, `DraftAnimal`, `KeptAnimal`, `WorkingAnimal` | two definitions leave a controller and a store |
+| `carriedHolders()`, `presented()` | `CarryingMixin` | `Character`, `DraftAnimal`, `KeptAnimal`, `WorkingAnimal` | two definitions leave a controller and a store |
 | `priceRide(traveller, ref, powered)`, `quoteRide(traveller, ref, spec)`, `sellTicket(buyer, ref, at)`, `passLine(done)` | `FastTravelMixin` | `TpaTerminal` | the node prices, decides and sells; board, gate and window read |
 | `registerFor(traveller)` | `FastTravelMixin` | — | existing; async, gains the pass gate and `AccessApi.requireActor`, returns the stop's label; `no-identity` becomes a thrown `ContentError` |
 | `boardHint()` | `TravelNodeMixin` → `FastTravelMixin` | one implementer | the protocol |
@@ -329,7 +329,7 @@ or prints its one line.
 kernel has a `Ticket` and it is a different thing (C4). `TicketWindow`: the office's own word (`office.yaml`'s
 `window` detail); `TicketClerk` is a `terminus` class and stays. `travel-ticket` beside `travel-card` in
 `src/lib/paths.ts`. `glance`, `quoteSettle`/`quoteRide`/`priceRide`, `boardHint`, `cashOnHand`, `carriedHolders`,
-`presentedSheets` (the store's own word, *presents*): no collision in `lib/` or `api/`. ⚠ A coat-check ticket and a
+`presented` (the store's own word, *presents*): no collision in `lib/` or `api/`. ⚠ A coat-check ticket and a
 TPA ticket both answer to `ticket`; in one hand they are told apart by their other keywords.
 
 ## A shared mechanism changed — census its consumers
@@ -339,7 +339,7 @@ TPA ticket both answer to `ticket`; in one hand they are told apart by their oth
 | the `bodyState` payload | gains `words`; the client prints them | `Shelf.tsx`, `Shelf.test.tsx`, `Cards.ts:511`, wire `pain`, `pain.soak`, `organism-sleep`, `sleep.soak`, `nutrition-fitness` (separate fields, which stay) | 2 |
 | `LoadBearing.burdenWords` | rebuilt over `burdenBand`, same sentences | `QueryController:457`, `Perceiver.youSection:432` | 2, walk (the Explore card) |
 | the `i` ledger's bucketing | `isHolder` read from `Carrying` | `QueryController.tiersOf` | 2 |
-| presenting bearer paper | `Store`'s walk moves to `Carrying.presentedSheets` | `Store.presentedReceiptIds` (the depot's bearer withdraw) | 17 (a ticket); the storage suites and `storage-and-ice` wire under `test:near` — **the bearer withdraw has no step here: run `packages/wire/tests/storage-and-ice*.wire.test.ts`' bearer step once in W4** |
+| presenting bearer paper | `Store`'s walk moves to `Carrying.presented` | `Store.presentedReceiptIds` (the depot's bearer withdraw) | 17 (a ticket); the storage suites and `storage-and-ice` wire under `test:near` — **the bearer withdraw has no step here: run `packages/wire/tests/storage-and-ice*.wire.test.ts`' bearer step once in W4** |
 | `BankingApi.canSettle` | optional `reader` | `HullBook:209`, `HasLine:508`, `ConsignmentShelf:477,485`, `PricedOffer:319` | 3, 15 |
 | `settleLegs` | preconditions moved into shared private functions | every settlement in the game | 3, 11, 16; the banking suites |
 | `CraftingApi.fulfillingHand` | a narrower parameter type | `Tariff.ts:514,579,673` — calls unchanged | 16; the repair suites |
@@ -454,7 +454,7 @@ host gains a mixin. No value moves off a row.
   setting says), no settlement; the gate draws its mana; one ticket leaves the stack and is destructed
   (`StuffApi.destruct`); the rider is told; the move; then, if the rider has a pass, `destNode.registerFor(rider)` and
   `passLine` when it was new. No pass: nothing is recorded and nothing is said. A ticket is found by
-  `Carrying.presentedSheets()`; a stop already on the pass never looks for one.
+  `Carrying.presented()`; a stop already on the pass never looks for one.
 
 - **D21 (build) — Money has a sign.** The transcript prints `⊙4` on `score` as the board does, and only the board
   wrote `⊙` (hardcoded in the pack). `CurrencyRecord.sign` (`⊙`), `Currency.renderSign`, `Money.renderSign`; the board
@@ -477,7 +477,7 @@ host gains a mixin. No value moves off a row.
 |---|---|---|---|
 | `bodyWords()` | `Creature` | every living body has a body line | all |
 | `burdenBand()` | `LoadBearingMixin` | every bearer has a band | all (`none` is a band) |
-| `carriedHolders()`, `presentedSheets()` | `CarryingMixin` | a body that carries may carry a bag, and paper | all four composers can; empty is none carried |
+| `carriedHolders()`, `presented()` | `CarryingMixin` | a body that carries may carry a bag, and paper | all four composers can; empty is none carried |
 | `priceRide`, `quoteRide`, `sellTicket`, `passLine` | `FastTravelMixin` | a node prices, quotes and sells its own rides | 1 of 1; a departures-less node refuses in its own words |
 | `boardHint()` | `TravelNodeMixin` | a network may say how its board is read | 1 of 1 |
 | `gateRef`, `stopRef` | `TravelTicket` | — | every ticket a gate sold |
@@ -659,12 +659,12 @@ Commit: `feat(first-hour): W3 — teleport is the act; the node says how its boa
 > - The office's `window` detail is gone: the fixture is the window now (its keywords would have collided).
 >   The city house gains `call: rota` (`lint:menu-staff`: a `fulfills` seat with no call serves nobody).
 >   `lint:reachability` learns `gates:` as a citation.
-> - The pack's tests stand in for `Carrying.presentedSheets` at the gate's one read (`ticketsOn`) — the test body
+> - The pack's tests stand in for `Carrying.presented` at the gate's one read (`ticketsOn`) — the test body
 >   composes no `Carrying`.
 
 Goal: money buys one ride to a stop the pass does not know; arriving records it. Decisions: D12, D17–D20.
 
-- `packages/server/src/mud/lib/slot/Carrying.ts` — `presentedSheets()`; `lib/storage/Store.ts:898` reads it.
+- `packages/server/src/mud/lib/slot/Carrying.ts` — `presented()`; `lib/storage/Store.ts:898` reads it.
 - `packages/server/src/mud/api/crafting.ts:665`, `platform/idea/api/CraftingLogic.ts:3898,5454` — the parameter type.
 - `packages/content/tpa/src/thing/TravelTicket.ts`, `TicketWindow.ts`; rows
   `content/system/tpa/thing/travel-ticket.yaml` (extends `/platform/thing/paper`, as the coat-check ticket's row does;
@@ -713,7 +713,7 @@ Commit: `test(first-hour): W5 — the drive, the walk, the guide`. Then the full
 | `score` / `score <who>` | `score.yaml` | `PersonaMixin` `self` | the card; `glance` when composed | employers and offices load on use | `target`: `class:Agent`, `~reachable` + `~contacts`, optional |
 | `tpa`, `tpa register` | `tpa.yaml` | `FastTravelMixin` **and** `TpaTerminal` statics (the most-derived replaces: change both) | routes on the terminal row | each route's node by `StuffApi.singleton` | none |
 | `tpa ticket <stop>` | `tpa.yaml` `subcommands.ticket` | `TicketWindow` static, `peers` + `environment`; the window is a `props:` of the office | the window's `gates`; the seat's `fulfills`; the window in the house's `operatingLocations` — **three rows, each silent if missing** | the gate by `StuffApi.singleton(gate)`; the house by `EmploymentApi.ensureOperatorAt(<window>)` | `stop`: required string |
-| a ticket ride | `teleport-destination.yaml` | `MobileMixin` | the ticket on the rider (`presentedSheets`) | the destination node, by the ride | unchanged |
+| a ticket ride | `teleport-destination.yaml` | `MobileMixin` | the ticket on the rider (`presented`) | the destination node, by the ride | unchanged |
 | the ticket itself | — | — | row `travel-ticket`, cloned by `TpaPaths.travelTicket` | on the sale | — |
 | bare `teleport` | `teleport.yaml` | `MobileMixin` | the node here | — | none |
 | the reason rows | — | — | `content/reasons/…` in each pack | on use by the emit sweep | each row declares its facts |

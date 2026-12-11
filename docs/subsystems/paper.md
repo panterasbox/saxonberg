@@ -166,7 +166,7 @@ There is no "big paper" as a place; paper's large scale is the face coat.
 `ReceiptTerms.bearer` + `Store.receiptPaper`: a bearer deposit freezes the
 receipt as an edition and hands the depositor a sheet bound to it; a bearer
 withdraw presents the sheet (in hand or one wrapper down, never through a
-seal — `Carrying.presentedSheets()`, the one walk, which a TPA ticket at its
+seal — `Carrying.presented()`, the one walk, which a TPA ticket at its
 gate is presented by too). The depositor without it is refused; a settled one is answered so
 and stays in hand; a hand copy (bound to nothing) presents nothing. The
 depot's warehouse is bearer; the ice houses stay registered.

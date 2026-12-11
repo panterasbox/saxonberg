@@ -75,7 +75,6 @@ import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
 import { GrammarApi } from '../../api/grammar';
 import { SettingTypes, type SettingsSchemaEntry } from '../shell/Environment';
-import Sheet from '../../platform/thing/Sheet';
 
 /**
  * ⭐ The carrying dials (size-and-carrying D10/D12/D35) — the
@@ -189,12 +188,13 @@ export interface Carrying {
    */
   carriedHolders(): (Stuff & Container)[];
   /**
-   * ⭐ The printed sheets this body PRESENTS (first-hour W4): paper in its
-   * hands or on it, or one wrapper down — a sheet in a satchel counts, a
-   * letter in a sealed envelope does not. Bearer paper is presented this
-   * way: a warehouse receipt at its depot, a ticket at its gate.
+   * ⭐ What this body PRESENTS (first-hour W4): what is in its hands or on
+   * it, and one wrapper down — a sheet in a satchel counts, a letter in a
+   * sealed envelope does not. Bearer paper is presented this way: a
+   * warehouse receipt at its depot, a ticket at its gate; each reader keeps
+   * the kind it honours.
    */
-  presentedSheets(): Sheet[];
+  presented(): Stuff[];
   /**
    * ⭐ Is `item` honestly on this body (D11)? A slot occupant (held, worn);
    * or placed on a host that is itself honest here (a key in a worn coat's
@@ -438,13 +438,13 @@ export function CarryingMixin<TBase extends MixinConstructor<Creature>>(Base: TB
 
     // ── tiers (D15) ──
 
-    public presentedSheets(): Sheet[] {
-      const out: Sheet[] = [];
+    public presented(): Stuff[] {
+      const out: Stuff[] = [];
       const look = (holder: Stuff, depth: number): void => {
         if (!MixinApi.isContainer(holder)) return;
         for (const c of holder.getContents()) {
-          if (c instanceof Sheet) out.push(c);
-          else if (depth > 0 && !MixinApi.isSealable(c)) look(c, depth - 1);
+          out.push(c);
+          if (depth > 0 && !MixinApi.isSealable(c)) look(c, depth - 1);
         }
       };
       look(this as unknown as Stuff, 1);

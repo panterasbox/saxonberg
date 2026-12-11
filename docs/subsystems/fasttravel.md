@@ -498,7 +498,7 @@ time, *Your pass records X.* — the node tells its own rider (D12). No
 pass: the ride happens and nothing is recorded. A stop already on the pass
 rides on the pass and **keeps the ticket**. A ticket for another gate
 refuses with *That ticket is for Gate A.* Tickets are found by
-`Carrying.presentedSheets()` ([carrying.md](./carrying.md)).
+`Carrying.presented()` ([carrying.md](./carrying.md)).
 
 ## ⭐⭐ The gate runs on mana
 
