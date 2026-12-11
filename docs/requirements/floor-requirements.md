@@ -123,6 +123,9 @@ the subject; posts are its record.*
 - **The legislature's staff (LLM digests, duplicate checks)** → § 7c.
 - **Typed clauses and forms; the derived reports (fiscal arithmetic, affected counts, conflict checks); watches and
   alerts** → § 7a step 1, § 7b. Bills are prose; the generated diff against current law is in.
+- **A suit against a Speaker's hold** (a new case kind) → separation-of-powers-slate § 7j.
+- **The Clerk of the House** (a fallback certifier is unneeded now that counts certify themselves) → the house's own
+  officers, by its bylaws.
 - **Investiture, constructive no-confidence and amendments** (the big counts) → § 7e, constitution VIII.
 - **The floor's moderation deputies** → go-live build list, *Jurisdictions' moderation seats* (out of this round).
 - **The Labor and Consumer Speakers' elections** → the same mechanism, run when those houses have members (no code).
@@ -177,7 +180,8 @@ the `law` kind itself.
 | `bill sign <n>` · `bill veto <n> "<reason>"` | the PM | within the window; silence enacts |
 | `chamber` | anyone | the three houses: Speaker, members, quorum, counts waiting certification |
 | `chamber <house>` | anyone | one house: its roll, quorum, Speaker and Clerk, its room, its counts |
-| `chamber certify <n> [--house <house>]` | a Speaker; the Clerk after the deadline; the founder as caretaker (names the house) | certifies the house's count on a bill: carried · not carried · no quorum |
+| `chamber certify <n>` | the house's Speaker | certifies the house's count now, ahead of the window (the leadership moment) |
+| `chamber hold <n> "<reason>"` · `chamber release <n>` | the house's Speaker | holds the count from certifying itself, with a public reason; releases it |
 | `election` | anyone | the Capital House's Speaker election: waiting (the posted trigger, and what to watch), nominations, the vote, the result |
 | `election trigger "<the trigger in words>"` | the founder (caretaker) | posts the condition, publicly |
 | `election open --nominations <span> --vote <span>` | the founder (caretaker) | opens nominations; the dates are fixed and public |
@@ -238,8 +242,8 @@ The Capital House — Speaker: vacant (the founder certifies as caretaker) · Cl
   Room: /compact/legislature/capital (public)
   Waiting certification: bill 12 (carried at 14:02, deadline 16 Dec)
 
-> chamber certify 12 --house capital        (the founder, caretaker)
-Certified: the Capital House carried bill 12 (support 64% · oppose 20% · quorum met). On the record.
+(three days later, no Speaker)
+The Capital House's count on bill 12 certified itself: carried (support 64% · oppose 20% · quorum met).
 
 > bill veto 12 "not yet"     (the founder, who supported it)
 You took a position on bill 12, so you cannot veto it.
@@ -302,16 +306,15 @@ as caretaker).
 - **A member** — every account's Compact character, in all three houses — drafts, files, holds positions, stands and
   votes; a position or a ballot weighs the member's standing in that house (zero weighs nothing). **A second needs
   some standing, of any kind.**
-- **The Speaker** certifies their house's counts and holds the pen over the house's namespace; **the Clerk** (the
-  Speaker's appointee) certifies after a missed deadline; **the founder** certifies as caretaker for a house with no
-  Speaker, and runs the first election.
+- **The Speaker** may certify their house's count early or hold it with a public reason, and holds the pen over the
+  house's namespace; **the founder** runs the first election. A count with no Speaker certifies itself.
 - **The PM** signs or vetoes; **cannot veto a bill they took a position on**.
 - Nothing costs money; filing is free (the second is the spam filter).
 
 ### What happens on its own
 
-- A house's count is live; when it crosses, it waits for certification. **At the deadline the Clerk may certify; at the
-  Clerk's deadline the count certifies itself, marked certified-by-default** (§ 7q).
+- A house's count is live; when it crosses, it **certifies itself at the end of the certification window** unless the
+  house's Speaker certified it earlier or holds it (a hold stands until released; the remedy is the court).
 - When enough houses are certified, the bill goes to the PM; **silence enacts at the window's end**.
 - A vetoed bill stays on the floor; if all three houses then carry it, it is enacted (overridden).
 - Bills lapse: unseconded after a while; on the floor past their lifespan.
@@ -473,8 +476,16 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
    | certification | the Speaker 3 days after the crossing, then the Clerk 2 days, then certified-by-default |
    | the election | its windows set when the founder opens it |
 
-4. **Certification vs arithmetic** — the law branch's legislature paper says a crossing needs no one; § 7q says the
-   Speaker's certification is what makes it count. This draft follows § 7q.
+4. ~~Certification vs arithmetic~~ — **decided** (the owner, 2026-12-10): *"certification should happen automatically but
+   the speaker can intercept if they're so inclined. its more about the trust and leadership role that's their real
+   workload … if the speaker doesn't certify I'd imagine someone would sue them, certainly enough people have
+   standing. how that actually plays out in the court we'd have to see."* So: **a crossing certifies itself** after the
+   certification window; within it the house's Speaker may **certify early** (announcing it) or **hold it with a
+   reason**, on the record. A hold **stands until the Speaker releases it**; the count stays public and recomputable;
+   the remedy is a suit in the court — **a new kind of case, not built here** (→ separation-of-powers-slate § 7j). With
+   no Speaker the count simply certifies itself: no caretaker certifies. This also reconciles the law branch's
+   legislature paper (*"pure arithmetic … the code does it"*).
+
 5. ⚠ **Verifiable voting** — voting-slate § 2 decided *"full end-to-end verifiable (coercion-resistant) voting comes
    before any election where a single ballot could decide the result"*. With a few patrons and the founder's majority,
    a single ballot could decide the first election. Build it here, or accept receipts-only for the first election?
