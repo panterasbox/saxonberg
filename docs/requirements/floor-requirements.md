@@ -459,8 +459,20 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
    someone donos and its all public anyway"*): a house's count shows its **total weight, the shares, and each named
    position's weight** (§ 7b: *"the capital tally is money's open chamber"*); election ballots stay secret (totals
    only).
-3. **The defaults** — passage threshold and its basis, quorum, the PM's window, the deadlines, lapse times (or leave
-   every one for the capital holders to propose, with placeholder values).
+3. ~~The defaults~~ — **decided as placeholders** (the owner: *"placeholders are fine, the capital holders can propose
+   changes"*), each a `config` setting of the PM's until the Rules of the Floor are law:
+
+   | parameter | placeholder |
+   |---|---|
+   | a house carries a bill | support > oppose, **and** support ≥ ⅓ of the house's total weight |
+   | quorum | ⅓ of the house's total weight has taken a position (abstaining counts) |
+   | conviction's build | 7 days to full (Standing Act S.4, already law) |
+   | seeking a second | lapses after 14 days |
+   | on the floor | lapses after 60 days without passing |
+   | the PM's window | 7 days; silence enacts |
+   | certification | the Speaker 3 days after the crossing, then the Clerk 2 days, then certified-by-default |
+   | the election | its windows set when the founder opens it |
+
 4. **Certification vs arithmetic** — the law branch's legislature paper says a crossing needs no one; § 7q says the
    Speaker's certification is what makes it count. This draft follows § 7q.
 5. ⚠ **Verifiable voting** — voting-slate § 2 decided *"full end-to-end verifiable (coercion-resistant) voting comes
