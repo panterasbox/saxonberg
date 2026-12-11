@@ -7,7 +7,7 @@ title: No Spontaneous Contamination
 instrument: natural
 status: draft
 version: v0
-anchor: "spontaneous generation (Wikidata id to be looked up)"
+anchor: "spontaneous generation (wikidata:Q178263)"
 enactment:
   process: founding
   body: the founder
@@ -16,6 +16,7 @@ enactment:
     - docs/subsystems/spoilage.md § The silent population
 departs:
   - A load comes only from the four events in 1.2; there is no airborne, water-borne or animal-borne contamination.
+  - Staph aureus lives on skin and in the nose, not the gut; butchering spills it with the gut flora (1.2a).
   - Only some kinds of thing can carry a load (1.4); a weapon or a general tool cannot.
 articles:
   - id: "1"
@@ -29,8 +30,8 @@ articles:
         deliberation: [ContaminableMixin — empty until loaded; no seeding path]
       - id: "1.2"
         text: >-
-          Four events put a load in a thing. (a) Butchering spills gut
-          flora — salmonella, perfringens, staph aureus — onto each cut, the
+          Four events put a load in a thing. (a) Butchering spills the gut
+          — salmonella, perfringens and staph aureus — onto each cut, the
           board and the blade at a severity of max(0.15, 1 − r), r the
           butcher's competence rank over the expert's; the gut itself at 1.
           No hand spills nothing. (b) A working puts staph aureus on its
