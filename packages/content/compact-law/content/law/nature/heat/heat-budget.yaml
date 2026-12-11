@@ -18,6 +18,7 @@ departs:
   - The share of heat lost to breath and diffusion is one constant fitted to the standard's balance, not computed.
   - Sustained shivering is capped so rest plus shiver is three times resting heat; a real body reaches five times for minutes.
   - A body has one core temperature, solved in segments that end at the next event.
+  - "Water is neutral to a body at 297 K (1.6); a real resting body in still water is thermoneutral at about 306–308 K."
   - A body not observed is projected, not stored; a watched body wakes on the game clock at most 3600 s apart.
 articles:
   - id: "1"

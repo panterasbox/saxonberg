@@ -24,12 +24,13 @@ articles:
         text: >-
           A gather of glass cools by Newton's law from the moment it leaves the
           pot, with its resistance {glass.hotwork.gatherRFactor} times the
-          lumped figure for its mass, so the working window lasts about forty
-          seconds.
+          lumped figure of newton-cooling/1.2, which reads the medium and the
+          glass and never the mass; its mass enters only through its
+          capacity. So the working window lasts about forty seconds.
         enforcement: wall
         deliberation: [Gather.effectiveR]
         parameter: { key: glass.hotwork.gatherRFactor, value: 10, range: [5, 20], setBy: the Prime Minister }
-        cites: [newton-cooling/1.1]
+        cites: [newton-cooling/1.1, newton-cooling/1.2]
       - id: "1.2"
         text: >-
           Glass can be worked only at or above its working floor,

@@ -26,7 +26,8 @@ articles:
       - id: "1.1"
         text: >-
           A cooling working moves heat out of its target into the caster. It
-          costs its floor plus the work to lift that heat:
+          costs its floor (halloway-equivalence/1.4) plus the work to lift
+          that heat:
           W = Q·(T_hot − T_cold) / (T_cold · c) / 1000 τ, where Q is the
           spell's stated joules at its strongest band, T_hot = 310 K, T_cold
           the target's temperature in K after Q is removed (never below 1 K;
@@ -34,13 +35,14 @@ articles:
           Carnot limit reached, {magic.heatPump.carnotFraction}.
         enforcement: wall
         parameter: { key: magic.heatPump.carnotFraction, value: 0.4, range: [0.2, 0.8], setBy: the Prime Minister }
-        cites: [halloway-equivalence/2.1]
+        cites: [halloway-equivalence/1.4, halloway-equivalence/2.1]
         deliberation:
           - "heatPumpWorkTau"
       - id: "1.2"
         text: >-
-          Moving heat into something hotter than the caster costs the floor
-          and nothing more.
+          Drawing heat out of a target that stays hotter than the caster
+          (T_cold ≥ T_hot) needs no work: it costs the floor and nothing
+          more.
         enforcement: wall
         deliberation:
           - "heatPumpWorkTau — max(0, T_hot − T_cold)"
