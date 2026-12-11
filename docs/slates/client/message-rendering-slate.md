@@ -176,3 +176,17 @@ click opens its card), and a **command** is boxed. The scrollback keeps its
 own single link style. Whether the scrollback should adopt the grammar
 (`MmlRenderer`'s `inDoc` flag) is this slate's question.
 
+
+
+## From GitLab #88 — Formatting and colour for player prose; colour by actor/topic/channel with a GUI (moved 2026-12-11)
+
+> Filed 2026-10-17; moved here when issues became defects only. The issue text, as filed:
+
+- **Formatting in prose-composing commands only** (say, emote, tell, chat, posts): the Discord markdown subset that already exists, plus maybe colour through a safe allowlist. Not on other commands.
+- **Make important messages stand out:** players want *says from a PLAYER*, DMs and chat to light up. The overlay **already** supports `topic.<prefix>`, `channel.<k>.color`, element/attribute treatments and mention highlights via `cockpit style …`. Missing:
+  - an **actor selector** ("from a player"; the `actor` facet exists, a selector for it doesn't);
+  - **a GUI**, since nobody will type `cockpit style topic speech.vocal …`;
+  - **topic granularity**, blocked by the `act.deed` catch-all (#85).
+
+---
+_Found in the 2026-10-17 live usability pass on mud.panterasbox.com._

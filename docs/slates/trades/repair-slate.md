@@ -197,3 +197,41 @@ the tinker walks.
   is held in.
 - [carpentry-slate](./carpentry-slate.md) — the edge and the hand a haft
   is mended with.
+
+
+## From GitLab #39 — C1 — The repair shop (content pass) (moved 2026-12-11)
+
+> Filed 2026-08-10; moved here when issues became defects only. The issue text, as filed:
+
+**Not a build.** Pure composition over shipped substrate — runs parallel to the build queue, needs no context allocation, and unblocks nothing it has to wait for.
+
+**Gameplay this enables:** somebody else keeps your gear working, for money.
+
+## Why this isn't a build
+
+The mechanic already shipped, and it's small:
+
+- `RepairController` — **94 lines**. `SalvageController` — **75 lines**.
+- `repair` / `salvage` / `sharpen` verbs, all live under `cmd/crafting/`
+- the two wear axes — `Durable` condition and `Keen` edge → `crafting.md`
+- `Business`, `Position`, shifts and wages → `employment.md`
+- the attendant queue + lease → `attendant.md`; `PricedOffer` + the counter → `retail.md`
+
+What's missing is not a mechanic. It's a **shop**.
+
+## The work
+
+- a repair-shop `Business` with a `Position` and priced **service** offers (as opposed to goods)
+- the vocation's demand anchor and its pricing
+- an authored premises somewhere it makes sense
+
+Roughly 600 lines, mostly YAML.
+
+## Why it matters more than its size suggests
+
+`Durable` makes wear **permanent, world-wide demand** — the engine drains it every tick on every tool and every piece of gear, and *nobody is selling the replacement*. `content-packs-slate` flags this as one of the ⭐ trades nobody has written down. It's one of the cheapest sinks to answer and one of the most continuous.
+
+## Acceptance
+
+- [ ] **Completeness:** the service has a consumer — every `Durable` in the world.
+- [ ] No engine changes. If this pass wants one, it stops and becomes a build.

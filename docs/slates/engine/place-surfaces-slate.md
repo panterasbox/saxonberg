@@ -146,3 +146,17 @@ assembly vocabulary, not a standalone furnishing verb.
   from the exposure answers the taxonomy question.
 - **Per-wall faces** — rubber's, if ever.
 - **Panes on a construction face** — glass-slate.
+
+
+## From GitLab #79 — Design: place surfaces, presentation tiers, and fixed/loose MQL predicates (moved 2026-12-11)
+
+> Filed 2026-10-17; moved here when issues became defects only. The issue text, as filed:
+
+- **Surfaces:** the floor (ground; everywhere except water and mid-air) plus walls and ceiling (from the enclosure; only where something bounds you). Adornable fixture slots get **named by surface** (Placement rows), not `fixture:N`. This applies only to places you can be inside (Locations, enterable vessels), not Container.
+- **Runtime:** bodies default to standing on the floor (posture), `drop` lands on the floor (placement), and `hang X on wall / from ceiling` affixes (`hang` exists today with one surface and an anonymous slot; "made to go on a wall" becomes *which surfaces*).
+- **Presentation tiers:** the room (description + **fixed** furnishings, stable) · who's here · what's here (**loose**, summarized). Brief-on-arrival shows tiers 2 and 3.
+- **MQL:** reserved predicates `fixed` / `loose` (plus a `[fixed]` atom). Fixed = `fixedInPlace` OR affixed. Loose is the exact complement.
+- Naming smell: `FixtureMixin` (self-seating) vs an Adornable *fixture* (affixed) are unrelated concepts with one word.
+
+---
+_Found in the 2026-10-17 live usability pass on mud.panterasbox.com._
