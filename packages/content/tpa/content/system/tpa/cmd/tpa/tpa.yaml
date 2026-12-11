@@ -1,0 +1,36 @@
+# tpa — the Teleport Authority's own acts, under its noun (first-hour):
+# bare `tpa` reads the departures board of the terminal you stand at;
+# `tpa register` writes that stop onto your travel pass. Afforded by the
+# terminal (FastTravelMixin / TpaTerminal commandContributions), so it is a
+# verb only where the network is; `help tpa` explains it everywhere.
+verbs: [tpa]
+category: tpa
+controller: /system/tpa/idea/cmd/tpa/TpaBoardController
+description: "The Teleport Authority — read the departures board, record a stop on your pass."
+help: |
+  At a Teleport Authority terminal, `tpa` reads its departures board:
+  every stop, the whole fare you would pay now (mana included, priced
+  the way your `--channel` / `--meter` setting says), and whether you
+  can go — ✓, or ✗ and why. Under the board, each priced stop's fare is
+  broken into its parts: the gate's share, the network's fee, the
+  arrival charge and the mana.
+
+  `tpa register` writes the stop you are standing at onto your travel
+  pass, so you can ride back to it from anywhere on the network. Your
+  pass is shown by what you carry — a phone, an implant or a travel
+  card. A departures-only terminal has nothing to record.
+
+  Ride with `teleport <stop>`.
+examples:
+  - cmd: tpa
+    note: Read the departures board
+  - cmd: tpa register
+    note: Record this stop on your travel pass
+validators:
+  - /lib/command/validators/requiresAnimate
+subcommands:
+  register:
+    controller: /system/tpa/idea/cmd/tpa/TpaRegisterController
+    description: "Record the stop you are standing at on your travel pass"
+    validators:
+      - /lib/command/validators/requiresAwake

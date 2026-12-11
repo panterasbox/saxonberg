@@ -90,7 +90,7 @@ describe('score — the header, the author line and the glance', () => {
     await TestHarnessApi.actAs(context.commandGiver, () => controller.execute({} as CommandModel, context));
     return out.said();
   };
-  const money = (minor: number) => ({ minor, render: () => `⊙${minor}` }) as never;
+  const money = (minor: number) => ({ minor, renderSign: () => `⊙${minor}` }) as never;
 
   it('your own: the Compact header and the four lines, as the transcript shows them', async () => {
     const said = await run({

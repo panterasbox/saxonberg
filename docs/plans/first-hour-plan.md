@@ -456,6 +456,21 @@ host gains a mixin. No value moves off a row.
   `passLine` when it was new. No pass: nothing is recorded and nothing is said. A ticket is found by
   `Carrying.presentedSheets()`; a stop already on the pass never looks for one.
 
+- **D21 (build) — Money has a sign.** The transcript prints `⊙4` on `score` as the board does, and only the board
+  wrote `⊙` (hardcoded in the pack). `CurrencyRecord.sign` (`⊙`), `Currency.renderSign`, `Money.renderSign`; the board
+  and the sheet both render through it. Lens 2: one rendering, authored on the currency.
+- **D22 (build) — a bank's name**: the corpo behind the account, else its branch's presentation, else *the bank*
+  (R7's default named a raw key; a path is not a word a player reads).
+- **D23 (build) — `quoteSettle` is async** (it asks whether the account's holder is frozen, which only an async read
+  knows); `canSettle` stays synchronous for its five callers and asks the same synchronous preconditions
+  (`credentialLegClears`, `cashLegTotal`), so the two differ only on a frozen holder. `settleLegs` keeps its own checks
+  and their error words; the two predicates compose the very primitives it uses (`authorize`, `balanceMinor`,
+  `Coinage.cashTotal`, `cashOnHand`, `planSpend`).
+- **D24 (build) — `ride` resolves the route before the gate's whole-terminal checks**, so a caster naming a stop the
+  network does not run to falls through to the spell even at a dark gate (before, the dark gate refused first).
+- **D25 (build) — the glance's coin is `null` when there is none**, so the controller decides nothing
+  (`lint:controller-decisions` counted `coin.minor > 0`).
+
 ## Host placement
 
 | new | host | what it claims of everything else on that host | share answering |
@@ -530,7 +545,10 @@ raise.
 
 ## Waves
 
-### W0 — the reads
+### W0 — the reads ✅ (`6db23d67e7`)
+
+> **Done.** As planned, plus D23. `carriedHolders()` walks the body's contents and one level into a worn garment's
+> pockets; `tiersOf` asks it through a set. The Shelf's join cases moved to `Exerting.bodyState.test.ts`.
 
 Goal: every read the glance and the board need exists once, with its old door rebuilt over it. No surface changes.
 Decisions: D1–D4 (banking half), D9 (banking half), D10.
@@ -549,7 +567,11 @@ card as the only carrier, with and without the reader) `quoteSettle` is non-null
 `pays` is what was taken; `cashOnHand` refuses another player. `test:near`, lints.
 Commit: `feat(first-hour): W0 — the body's words, the load band, carried holders, coin on hand, a settlement quote`.
 
-### W1 — `score`
+### W1 — `score` ✅ (`fa85a07438` + `4eb0aa1951`)
+
+> **Done.** ⚠ The first commit holds only W1's deletions (the index was locked when its add ran); the second holds the
+> rest. The glance carries `them` (*you* / *him*) beside `possessive`, for *⊙3 on him*. `authoredExtent` calls
+> `AccessApi.requireActor(viewer)` first (`lint:actor-claims`; `score` is its only caller). D21, D22, D25.
 
 Goal: the command sheet's first three rows. Decisions: D4–D8, D16.
 
@@ -570,7 +592,12 @@ extent; one for its holder. `profile` is an unknown verb. `score me` binds yours
 `test:near`, the platform pack's tests, lints.
 Commit: `feat(first-hour): W1 — score reads anyone; the glance; profile retires`.
 
-### W2 — the board, `tpa`, `tpa register`
+### W2 — the board, `tpa`, `tpa register` ✅
+
+> **Done.** `quoteRide` checks, in order: departures · status · armed (the three whole-terminal reasons, said once
+> under the title) · the pass · the stop on it · mobile · the hop (`stateForDraw`) · the fare (`quoteSettle`). `ride`
+> calls `noteRideCost` itself (the light is the ride's). D24. The scaffold's terminals moved to W5 with the drive
+> that needs them. `reason-rows` (−1/−1) and `mixin-clusters` (−1) re-pinned where they fell.
 
 Goal: the board states the whole price, its parts and whether you can go; the TPA's acts are under its noun. Bare
 `teleport` still reads the board until W3. Decisions: D9–D11, D14–D16.

@@ -397,4 +397,53 @@ describe("TPA fare settlement (integration)", () => {
     expect(t.getContainer()).toBe(rRoom); // arrived
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
+
+  // ⭐ One decision (first-hour D9): the board's quote is the ride's. Over a
+  // matrix of travellers, `blocked === null` exactly when the ride goes, and
+  // `pays` is exactly what left the traveller; the parts sum to the price.
+  describe("the quote is the ride (first-hour W2)", () => {
+    const quoteFor = async (t: Traveller) => {
+      const node = StuffApi.findByTemplatePath<Stuff & FastTravel>(DEPART)!;
+      const route = node.getRoutes().get(ARRIVE)!;
+      return withRootContext(null, "quote.test", async () => {
+        ExecutionContextApi.tagActingAuthor(t as unknown as Stuff);
+        return node.quoteRide(t as unknown as Stuff, route, { keyword: "" });
+      });
+    };
+    const holding = async (t: Traveller, acct: string | null): Promise<number> => {
+      const coin = withRootContext(null, "coin", async () => {
+        ExecutionContextApi.tagActingAuthor(t as unknown as Stuff);
+        return BankingApi.cashOnHand(t as unknown as Stuff).minor;
+      });
+      return (await coin) + (acct ? await bal(acct) : 0);
+    };
+
+    it.each([
+      { name: "by card", fee: 15, surcharge: 2, card: 100, cash: 0 },
+      { name: "by coin", fee: 15, surcharge: 0, card: 0, cash: 20 },
+      { name: "short", fee: 15, surcharge: 0, card: 5, cash: 0 },
+      { name: "free", fee: 0, surcharge: 0, card: 0, cash: 0 },
+    ])("$name", async ({ fee, surcharge, card, cash }) => {
+      const { dRoom } = seedNetwork(fee, { surcharge, destOperator: surcharge > 0 });
+      const t = await makeWalletTraveller(`q-${fee}-${card}-${cash}`);
+      const acct = card > 0 ? `q-acct-${fee}-${card}` : null;
+      if (acct) await fundAccount(t, acct, card);
+      if (cash > 0) {
+        await withRootContext(null, "fund", async () => {
+          ExecutionContextApi.tagActingAuthor(t as unknown as Stuff);
+          await BankingApi.issueCash(t as unknown as Stuff & Container, BankingApi.money(cash));
+        });
+      }
+      ContainmentApi.move(t, dRoom);
+      const q = await quoteFor(t);
+      const p = q.price;
+      expect(p.gate + p.network + p.arrival + p.mana).toBe(p.total);
+      const before = await holding(t, acct);
+      await ride(t, dRoom);
+      const rRoom = await StuffApi.singleton<Stuff & Container>(R_ROOM);
+      expect(t.getContainer() === rRoom).toBe(q.blocked === null);
+      const took = before - (await holding(t, acct));
+      expect(took).toBe(q.blocked === null ? q.pays.minor : 0);
+    });
+  });
 });

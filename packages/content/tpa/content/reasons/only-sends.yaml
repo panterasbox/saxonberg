@@ -1,0 +1,5 @@
+# `tpa register` at a departures-only terminal (first-hour): nobody arrives
+# there, so there is nothing to record.
+facts: {}
+says: "This terminal only sends — there's nothing to record."
+topic: act.deed

@@ -67,8 +67,8 @@ export default class ScoreController extends CommandController<ScoreModel> {
     const load = LOAD_WORD[g.load];
     if (load !== null) carrying.push(load);
     const money: string[] = [];
-    if (g.coin !== null) money.push(`${g.coin.render()} on ${g.them}`);
-    for (const a of g.accounts) money.push(`${a.balance.render()} at ${a.bank}`);
+    if (g.coin !== null) money.push(`${g.coin.renderSign()} on ${g.them}`);
+    for (const a of g.accounts) money.push(`${a.balance.renderSign()} at ${a.bank}`);
     if (g.accounts.length === 0) money.push(money.length === 0 ? 'no money' : 'no bank account');
     const work = g.work.map((w) => (w.kind === 'job' ? `${w.position} at ${w.at}` : w.title));
     return [

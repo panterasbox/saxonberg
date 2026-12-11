@@ -141,6 +141,7 @@ function stubSubstrate(recognized: boolean): void {
   vi.spyOn(CompactApi, 'compactCharacterOf').mockResolvedValue(null);
   vi.spyOn(MixinApi, 'isContainable').mockReturnValue(true);
   vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(false);
+  vi.spyOn(AccessApi, 'requireActor').mockImplementation(() => {});
   vi.spyOn(InfluenceApi, 'standingForHost').mockReturnValue({
     at: 'here',
     standing: new InfluenceStanding('acct', 'producer', 0, Band.of('dormant')),

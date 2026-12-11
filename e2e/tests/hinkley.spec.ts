@@ -151,8 +151,8 @@ test('the TPA carries a route to the suburb, priced as a commute', async ({
 }) => {
   // The suburb has to be REACHABLE, and the departure gate is how. What
   // this pins is that the route is WIRED: an unregistered traveller is
-  // turned back by the shipped registration gate ("reach it another way
-  // and `register` first") and NOT by "no route here goes to 'hinkley'",
+  // turned back by the shipped registration gate ("that stop isn't on
+  // your pass yet") and NOT by "no route here goes to 'hinkley'",
   // which is what a missing route says. Those two refusals look alike in
   // a transcript and mean opposite things — the second one is how a
   // stale terminal row hides a dead route.
@@ -166,7 +166,7 @@ test('the TPA carries a route to the suburb, priced as a commute', async ({
     await sendUntil(
       page,
       'teleport hinkley',
-      page.getByText(/haven't registered that destination/i).first()
+      page.getByText(/that stop isn't on your pass yet/i).first()
     );
     await expect(page.getByText(/no route here goes to/i)).toHaveCount(0);
   } finally {

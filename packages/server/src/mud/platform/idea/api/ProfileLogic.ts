@@ -295,6 +295,8 @@ export class ProfileLogic extends ApiLogic {
    * ancestor's. A player is never read this way (checked first).
    */
   private async authoredExtent(viewer: Stuff, target: Stuff): Promise<string | null> {
+    // The whole sheet is the reader's authority: they must be who is reading.
+    AccessApi.requireActor(viewer);
     if (target.getPlayerId() !== null || !target.isAgent()) return null;
     const chain = MixinApi.isContainable(target) ? target.getContainerChain() : [];
     const place = chain.find((x) => x.isPlace()) ?? null;

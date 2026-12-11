@@ -387,7 +387,7 @@ suite.skip('the hundredth', () => {
   // pace: instant · staged (registration at the far gate; the travel card handed)
   it('step 8 — a TPA fare of 15 plus mana: the network fee is 3.25', async () => {
     let s = await at(BANKER, CROSSROADS_HUB);
-    expect(await say(s, 'register')).toMatch(/records|registered|already/i);
+    expect(await say(s, 'tpa register')).toMatch(/records|registered|already/i);
     await leave(s);
     s = await at(BANKER, GATE_A);
     await hand(s, TRAVEL_CARD);
