@@ -519,6 +519,9 @@ async function recordImpl(entry: CapitalEntry): Promise<void> {
       ...(entry.onAir ? { zone: entry.onAir.zone } : {}),
     });
     if (outcome !== 'minted' || units === undefined || holder === PRIME_HOLDER) return;
+    // The founding-supporter deed, at once when the giver is in the world (D12).
+    const answered = fold.answers.get(holder ?? '') ?? null;
+    if (answered) await grantDeed(fold, answered);
     // ⭐ The founder's match (ruling 11): every minted supporter unit, held
     // gifts included — but not the founder's own gift.
     const founder = await answerOf(CHARTER_MATCH_HOLDER);
@@ -659,6 +662,147 @@ async function ledgerImpl(which: 'ledger' | 'held'): Promise<string[]> {
   return [...LEDGER_HEAD, ...(await Promise.all(counted.map((l) => wordLine(fold!, l, byN))))];
 }
 
+// ─────────────────────────── the deed (D12) ───────────────────────────
+
+/** The deed's key on the chronicle: once per person, ever. */
+const DEED_KEY = 'founding-supporter';
+
+/**
+ * Write the founding-supporter deed on `subject`'s body when it is in the
+ * world and a holder answering to it has a minted gift (D12). Once ever —
+ * `recordChronicleOnce`; a body not loaded gets it at its next login.
+ */
+async function grantDeed(fold: CapitalFold, subject: string): Promise<void> {
+  let show: string | null = null;
+  for (const [holder, answer] of fold.answers) {
+    if (answer === subject && fold.firstMinted.has(holder)) {
+      show = fold.firstMinted.get(holder) ?? null;
+      break;
+    }
+  }
+  if (show === null) return;
+  const body = PlayerApi.findAvatarByPlayerId(subject.slice(AVATAR_IDENTITY_PREFIX.length));
+  if (!body || !MixinApi.isPersona(body)) return;
+  await body.recordChronicleOnce(DEED_KEY, {
+    template: "Became a founding supporter of Pantera's Box, during {{ show }}.",
+    vars: { show },
+  });
+}
+
+// ─────────────────────────── the Receiver-General's filing (W4, D14) ───────────────────────────
+
+/** A service's name as a line prints it. */
+const SERVICE_WORDS: Record<string, string> = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick' };
+
+/** `#1031` or `1031` → 1031, else null. */
+function lineNumberOf(word: string): number | null {
+  const m = /^#?0*(\d+)$/.exec(word.trim());
+  return m ? Number(m[1]) : null;
+}
+
+async function reverseImpl(lineWord: string, reference: string, reason: string): Promise<CapitalAnswer> {
+  const actor = actingStuff();
+  if (!actor || !(await CompactApi.holdsOffice(actor, RECEIVER_GENERAL))) return refused('capital-reverse-not-seat');
+  const fold = foldOrNull();
+  const n = lineNumberOf(lineWord);
+  if (!fold || !active() || n === null) return refused('capital-no-line', { line: n ?? 0 });
+  return serially(async () => {
+    const line = await CapitalLine.numbered(n);
+    if (!line) return refused('capital-no-line', { line: n });
+    const by = fold.reversedBy.get(n);
+    if (by !== undefined) return refused('capital-already-reversed', { line: n, by });
+    if (line.kind !== 'gift' || line.outcome !== 'minted' || !line.units) return refused('capital-not-reversible', { line: n });
+    const hands = await handsOf(actor);
+    const at = Date.now();
+    const reversal = await writeLine(fold, {
+      at,
+      kind: 'reversal',
+      ...(line.holder !== undefined ? { holder: line.holder } : {}),
+      ...(line.display ? { display: line.display } : {}),
+      cites: n,
+      era: line.era ?? 'beta',
+      units: -line.units,
+      ...(line.terms ? { terms: line.terms } : {}),
+      reference,
+      reason,
+      by: hands,
+    });
+    // ⭐ A reversal reverses its match (ruling 11).
+    const matchN = fold.matchOf.get(n);
+    const match = matchN !== undefined ? await CapitalLine.numbered(matchN) : null;
+    if (match && match.units && !fold.reversedBy.has(match.n)) {
+      await writeLine(fold, {
+        at,
+        kind: 'reversal',
+        holder: CHARTER_MATCH_HOLDER,
+        cites: match.n,
+        era: match.era ?? 'beta',
+        units: -match.units,
+        ...(match.terms ? { terms: match.terms } : {}),
+        reference,
+        reason,
+        by: hands,
+      });
+    }
+    const who = await nameOfHolder(fold, line.holder, line.display);
+    const service = SERVICE_WORDS[line.source?.service ?? ''] ?? line.source?.service ?? 'the platform';
+    return {
+      ok: true,
+      lines: [
+        `Reversed: ${unitWords(reversal.units ?? 0)} from ${who}'s line ${refOf(n)} of ${line.day} (${service} reference ${reference}).`,
+        'Both lines stay on the ledger.',
+      ],
+    };
+  });
+}
+
+/** The holders `who` names: a character's account's linked identities, a platform handle's, or `twitch:prime`. */
+async function holdersNamed(who: string): Promise<{ holders: string[]; lines: CapitalLine[] } | null> {
+  const word = who.trim();
+  if (word === PRIME_HOLDER) return { holders: [PRIME_HOLDER], lines: [] };
+  const handle = /^(twitch|youtube|kick):(.+)$/i.exec(word);
+  if (handle) {
+    const service = handle[1]!.toLowerCase();
+    const name = handle[2]!.trim();
+    const account = service === 'twitch' ? await PlayerApi.accountOfLogin({ twitch: name }) : null;
+    const linked = account ? (await identitiesOf(account)).filter((h) => h.startsWith(`${service}:`)) : [];
+    const byName = await CapitalLine.ofDisplay(service, name);
+    if (linked.length === 0 && byName.length === 0) return null;
+    return { holders: linked, lines: byName };
+  }
+  const body = PlayerApi.findAvatarByName(word);
+  const user = body ? body.getUser() : null;
+  if (!user || user.anonymous) return null;
+  return { holders: await holdersOfAccount(user), lines: [] };
+}
+
+async function linesImpl(who: string): Promise<CapitalAnswer> {
+  const actor = actingStuff();
+  if (!actor || !(await CompactApi.holdsOffice(actor, RECEIVER_GENERAL))) return refused('capital-lines-not-seat');
+  const fold = foldOrNull();
+  if (!fold || !active()) return refused('capital-no-holder', { who });
+  const named = await holdersNamed(who);
+  if (!named) return refused('capital-no-holder', { who });
+  const byN = new Map<number, CapitalLine>();
+  for (const l of [...(await CapitalLine.ofHolders(named.holders)), ...named.lines]) byN.set(l.n, l);
+  const lines = [...byN.values()].filter((l) => l.kind !== 'post' && l.kind !== 'withdraw').sort((a, b) => b.n - a.n);
+  if (lines.length === 0) return { ok: true, lines: [`No capital lines under ${who}.`] };
+  const cited = new Map(lines.map((l) => [l.n, l]));
+  for (const n of lines.map((l) => l.cites).filter((c): c is number => c !== undefined && !cited.has(c))) {
+    const l = await CapitalLine.numbered(n);
+    if (l) cited.set(n, l);
+  }
+  const total = lines.reduce((sum, l) => sum + (l.units ?? 0), 0);
+  return {
+    ok: true,
+    lines: [
+      `Capital lines under ${who}, newest first:`,
+      ...(await Promise.all(lines.map((l) => wordLine(fold, l, cited)))),
+      `Total: ${unitWords(total)}.`,
+    ],
+  };
+}
+
 // ─────────────────────────── the fold ───────────────────────────
 
 /** Fold one line into the bookkeeping (not the holder answers). */
@@ -691,6 +835,9 @@ function foldLine(fold: CapitalFold, line: CapitalLine): void {
       if (line.cites !== undefined) fold.reversedBy.set(line.cites, line.n);
       break;
     case 'gift':
+      if (line.outcome === 'minted' && line.holder !== undefined && line.holder !== PRIME_HOLDER && !fold.firstMinted.has(line.holder)) {
+        fold.firstMinted.set(line.holder, line.broadcast?.title ?? 'the stream');
+      }
       break;
   }
   if (line.holder !== undefined && line.units !== undefined && line.units !== 0) {
@@ -752,6 +899,11 @@ async function accountChangedImpl(userId: string): Promise<void> {
 async function onLoginImpl(p: { playerId: string; userId: string }): Promise<void> {
   if (!p.userId) return;
   await accountChangedImpl(p.userId);
+  // The deed, for a supporter who gave while away (D12): on the Compact character only.
+  const fold = foldOrNull();
+  const subject = `${AVATAR_IDENTITY_PREFIX}${p.playerId}`;
+  const user = await User.findById<User>(p.userId);
+  if (fold && subjectOfUser(user) === subject) await grantDeed(fold, subject);
 }
 
 @Unshadowable
@@ -815,6 +967,18 @@ export class CapitalLogic extends ApiLogic {
   @CallSecurity(CapitalApiCallers)
   public fundLine(standing: InfluenceStanding): string {
     return fundLineImpl(standing);
+  }
+
+  /** See {@link CapitalApi.reverse}. */
+  @CallSecurity(CapitalApiCallers)
+  public async reverse(line: string, reference: string, reason: string): Promise<CapitalAnswer> {
+    return reverseImpl(line, reference, reason);
+  }
+
+  /** See {@link CapitalApi.lines}. */
+  @CallSecurity(CapitalApiCallers)
+  public async lines(who: string): Promise<CapitalAnswer> {
+    return linesImpl(who);
   }
 
   /** See {@link CapitalApi.record}. */

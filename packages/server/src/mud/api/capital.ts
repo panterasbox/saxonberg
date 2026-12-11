@@ -180,6 +180,25 @@ export class CapitalApi {
   }
 
   /**
+   * ⭐ File a reversal the platform did not send (D14): a reversing line
+   * citing `line` (`#1031`), with the platform's own `reference` and the
+   * `reason` — and its match's reversal. A line reverses once. The
+   * Receiver-General's act, asked of whoever is acting.
+   */
+  public static async reverse(line: string, reference: string, reason: string): Promise<CapitalAnswer> {
+    return logic().reverse(line, reference, reason);
+  }
+
+  /**
+   * One holder's lines with their ids and the total (ruling 12): `who` an
+   * online character's name (its account's linked identities), a platform
+   * handle (`twitch:name`), or `twitch:prime`. The Receiver-General's read.
+   */
+  public static async lines(who: string): Promise<CapitalAnswer> {
+    return logic().lines(who);
+  }
+
+  /**
    * The terms as anyone reads them — in game and on the web (D16). Public.
    */
   public static async terms(): Promise<CapitalTermsPage> {

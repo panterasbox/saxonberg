@@ -198,6 +198,12 @@ export default class CapitalLine extends Document {
     return rows[0] ?? null;
   }
 
+  /** A platform's lines given under `display` (an unlinked giver's name), newest first. */
+  static async ofDisplay(service: string, display: string): Promise<CapitalLine[]> {
+    const exact = new RegExp(`^${display.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+    return CapitalLine.find<CapitalLine>({ 'source.service': service, display: exact }, { sort: { at: -1, n: -1 } });
+  }
+
   /** The highest line number written, or 0. */
   static async lastNumber(): Promise<number> {
     const rows = await CapitalLine.find<CapitalLine>({}, { sort: { n: -1 }, limit: 1 });

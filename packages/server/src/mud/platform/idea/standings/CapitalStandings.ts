@@ -49,6 +49,8 @@ export class CapitalFold {
   readonly reversedBy = new Map<number, number>();
   /** A line → its holder, for every line that carries units. */
   readonly holderOf = new Map<number, string>();
+  /** Holder → the broadcast its first minted gift was given during (the deed's words, D12). */
+  readonly firstMinted = new Map<string, string>();
   terms: CapitalTermsState = { state: 'draft' };
   /** Posts ever made (the next version is this + 1). */
   posts = 0;
@@ -71,6 +73,7 @@ export class CapitalFold {
     this.matchOf.clear();
     this.reversedBy.clear();
     this.holderOf.clear();
+    this.firstMinted.clear();
     this.terms = { state: 'draft' };
     this.posts = 0;
     this.lastN = 0;
@@ -115,7 +118,7 @@ export default class CapitalStandings extends CapitalStandingsBase {
   }
 
   public canDestruct(): VetoResult {
-    return { ok: false, reason: 'CapitalStandings is a system singleton; never destructed' };
+    return { ok: false, reason: 'system singleton; never culled' };
   }
 
   public override async onCreate(_context?: unknown): Promise<void> {

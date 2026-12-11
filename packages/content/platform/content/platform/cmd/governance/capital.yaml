@@ -47,3 +47,45 @@ subcommands:
       Withdraw the posted terms: nothing earns standing from this moment
       until terms are posted again. Standing already earned is unchanged.
       Only the Receiver-General withdraws.
+  lines:
+    controller: /platform/idea/cmd/governance/capital/CapitalLinesController
+    description: "One holder's capital lines with their ids (the Receiver-General)"
+    help: |
+      List one holder's capital lines, newest first, with each line's id
+      and the total — so a reversal can name its line. Name a character
+      who is in the world, or a platform handle (`twitch:name`,
+      `youtube:name`, `kick:name`) — which finds a giver who never linked
+      an account by the name they gave under. `capital lines twitch:prime`
+      lists the Prime subs, which Twitch holds and nobody can claim. Only
+      the Receiver-General lists someone's lines.
+    examples:
+      - cmd: capital lines twitch:blueheron_tv
+        note: Every line given under that Twitch name
+    args:
+      - name: who
+        type: string
+        required: true
+        greedy: true
+  reverse:
+    controller: /platform/idea/cmd/governance/capital/CapitalReverseController
+    description: "File a refund or chargeback the platform did not send (the Receiver-General)"
+    help: |
+      File a reversing line for a gift a platform refunded or charged back:
+      the line's id (from `capital lines`), the platform's own reference,
+      and the reason. The reversal is a new line — both stay on the ledger —
+      and the founder's match for that gift is reversed with it. A line
+      reverses once. Only the Receiver-General files a reversal.
+    examples:
+      - cmd: capital reverse #1031 TW-REF-88231 refunded by Twitch
+        note: Reverse line #1031, citing Twitch's reference
+    args:
+      - name: line
+        type: string
+        required: true
+      - name: reference
+        type: string
+        required: true
+      - name: reason
+        type: string
+        required: true
+        greedy: true

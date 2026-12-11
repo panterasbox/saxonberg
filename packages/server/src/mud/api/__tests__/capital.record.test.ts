@@ -12,6 +12,7 @@ import { CapitalApi, type CapitalEntry } from '../capital';
 import { InfluenceApi } from '../influence';
 import { CompactApi } from '../compact';
 import { DocumentApi } from '../document';
+import { PlayerApi } from '../player';
 import { PersistApi } from '../persist';
 import { StuffApi } from '../stuff';
 import { AccessApi } from '../access';
@@ -259,6 +260,96 @@ describe('the ledger, in the terms’ words (W3)', () => {
   it('nothing held reads as all counted', async () => {
     await fromStream({});
     expect(await asPerson('u1', () => CapitalApi.ledger('held'))).toEqual(["Nothing held — your linked accounts' support is all counted."]);
+  });
+});
+
+describe('the founding-supporter deed (W4, D12)', () => {
+  it('a linked giver in the world gets the deed on their first minted gift, once', async () => {
+    const body = makeStuffAtPath(() => new Avatar(), '/platform/agent/Avatar/wren');
+    const deed = vi.spyOn(body, 'recordChronicleOnce').mockResolvedValue();
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((id) => (id === 'wren' ? body : undefined));
+    await fromStream({ eventId: 'e1' });
+    expect(deed).toHaveBeenCalledWith('founding-supporter', {
+      template: "Became a founding supporter of Pantera's Box, during {{ show }}.",
+      vars: { show: 'The Bobalu Show' },
+    });
+  });
+
+  it('a gift that earns nothing writes no deed', async () => {
+    const body = makeStuffAtPath(() => new Avatar(), '/platform/agent/Avatar/wren');
+    const deed = vi.spyOn(body, 'recordChronicleOnce').mockResolvedValue();
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(body);
+    await fromStream({ onAir: null });
+    expect(deed).not.toHaveBeenCalled();
+  });
+});
+
+describe("the Receiver-General's filing (W4, D14; ruling 12)", () => {
+  let seat: Avatar;
+  function asSeat<T>(fn: () => Promise<T>): Promise<T> {
+    return ExecutionContextApi.runRoot(Stuff, 'test', fn, { acting: { actor: seat } }) as Promise<T>;
+  }
+  beforeEach(() => {
+    seat = makeStuffAtPath(() => new Avatar(), '/platform/agent/Avatar/rg');
+    vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (who) => who === seat);
+  });
+
+  it('reverses a line and its match; both stay; a second reversal is refused', async () => {
+    await fromStream({ eventId: 'e1' });
+    const answer = await asSeat(() => CapitalApi.reverse('#0002', 'TW-REF-88231', 'refunded by Twitch'));
+    expect(answer).toEqual({
+      ok: true,
+      lines: [
+        "Reversed: −2.49 units from Wren's line #0002 of 2026-01-02 (Twitch reference TW-REF-88231).",
+        'Both lines stay on the ledger.',
+      ],
+    });
+    expect(saved.filter((l) => l.kind === 'reversal').map((l) => [l.cites, l.units, l.holder])).toEqual([
+      [2, -249, 'twitch:111'],
+      [3, -249, 'charter:match'],
+    ]);
+    expect(units('wren')).toBe(0);
+    expect(units('bob')).toBe(1);
+    expect(await asSeat(() => CapitalApi.reverse('2', 'x', 'again'))).toEqual({
+      ok: false,
+      reason: 'capital-already-reversed',
+      facts: { line: 2, by: 5 },
+    });
+  });
+
+  it('refuses a line that does not exist, and one that carries no standing', async () => {
+    await fromStream({ onAir: null });
+    expect(await asSeat(() => CapitalApi.reverse('#1099', 'x', 'y'))).toMatchObject({ reason: 'capital-no-line', facts: { line: 1099 } });
+    expect(await asSeat(() => CapitalApi.reverse('#0002', 'x', 'y'))).toMatchObject({ reason: 'capital-not-reversible' });
+  });
+
+  it('anyone else is refused, for reversing and for listing', async () => {
+    const other = makeStuffAtPath(() => new Avatar(), '/platform/agent/Avatar/ash');
+    const asOther = <T>(fn: () => Promise<T>) => ExecutionContextApi.runRoot(Stuff, 'test', fn, { acting: { actor: other } }) as Promise<T>;
+    expect(await asOther(() => CapitalApi.reverse('#0002', 'x', 'y'))).toMatchObject({ reason: 'capital-reverse-not-seat' });
+    expect(await asOther(() => CapitalApi.lines('twitch:prime'))).toMatchObject({ reason: 'capital-lines-not-seat' });
+  });
+
+  it('lists the Prime subs Twitch holds, with the running total', async () => {
+    await fromStream({ eventId: 'p1', money: { tier: '1000', prime: true } });
+    await fromStream({ eventId: 'p2', money: { tier: '1000', prime: true } });
+    const answer = await asSeat(() => CapitalApi.lines('twitch:prime'));
+    expect(answer.ok && answer.lines).toEqual([
+      'Capital lines under twitch:prime, newest first:',
+      '#0003  2026-01-02  The Bobalu Show · Prime sub  Twitch paid $2.50 for it (Prime Gaming) · held by Twitch, counts for nobody · ×1 → 2.50 units',
+      '#0002  2026-01-02  The Bobalu Show · Prime sub  Twitch paid $2.50 for it (Prime Gaming) · held by Twitch, counts for nobody · ×1 → 2.50 units',
+      'Total: 5.00 units.',
+    ]);
+  });
+
+  it("finds an unlinked giver by the name they gave under", async () => {
+    vi.spyOn(PlayerApi, 'accountOfLogin').mockResolvedValue(null);
+    vi.spyOn(CapitalLine, 'ofDisplay').mockImplementation(async (service, name) =>
+      saved.filter((l) => l.source?.service === service && l.display?.toLowerCase() === name.toLowerCase()));
+    await fromStream({ supporterId: '555', supporterDisplay: 'BlueHeron_TV' });
+    const answer = await asSeat(() => CapitalApi.lines('twitch:blueheron_tv'));
+    expect(answer.ok && answer.lines[1]).toMatch(/^#0002 .* sub \(tier 1\)/);
+    expect(await asSeat(() => CapitalApi.lines('twitch:nobody'))).toMatchObject({ reason: 'capital-no-holder', facts: { who: 'twitch:nobody' } });
   });
 });
 
