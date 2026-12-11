@@ -23,7 +23,31 @@ posted rate.
 archive and **a passed backup drill** (data-and-backups-slate's go-live table: *"Build 0b's first live mint waits on
 hosting, the archive and a passed drill"*), and on **a lawyer's read of the terms** (go-live-slate § 8 term 9). Until
 then the faucet ships **off**: events are read and recorded, nothing is minted, and the terms page says *"not in
-effect"*. Turning it on is one posted act of the owner's (below), never a deploy.
+effect"*. ⭐ **Posting the terms is the switch** (the owner, 2026-12-10): the Receiver-General posts them, and minting
+runs from that moment — never a deploy, never a separate flag.
+
+## ⭐ Two parties, until incorporation (the owner, 2026-12-10)
+
+The owner: *"I'm controlling the livestream personally and the compact is … something else. at some point I will need
+to incorporate … so the livestream and the platform are property of the same incorporated body and I just run it but
+that's not going to happen today. so we need to find a model that works until then"* — and *"I'd rather the authority
+be derived from a real office not from some ownership model"*.
+
+1. **The receiving side.** The stream's money lands in channels the owner runs personally. Every real-dollar fact enters
+   the ledger as **a report from the receiving side**: a platform event where the platform sends one (a sub, bits, a
+   refund), otherwise a report filed by the **Receiver-General**, citing the platform's own reference.
+2. **The Compact never holds a dollar.** It records what the receiving side reports and turns it into standing under the
+   posted terms — and it makes every line public to its giver: what was reported, by which seat, with which reference.
+3. ⭐ **The Receiver-General** — a new executive office, the only seat that speaks for real dollars: it **posts the
+   terms** (the switch, and the rate is a term on them) and **files reversals** a platform does not send. Its own text
+   names its pen — *the accounts the stream's money arrives in* — and why it exists before incorporation. **Vacant, and
+   held by the vacant-office default holder** like every other vacant key office; at incorporation the company appoints
+   its holder. It never touches zorkmids, and the Minister of Finance (the treasury) never touches dollars.
+4. **The terms say it plainly**, in words for the lawyer's read: *"Until Pantera's Box is incorporated, the stream and
+   its channels are run personally by its founder. Money goes to him, not to the Compact. The Compact records what the
+   stream's channels report received, and awards standing on that."*
+5. **Incorporation changes one thing** — who appoints the Receiver-General and whose accounts the channels are. The
+   ledger, its lines, the terms page and the Compact's side do not move (lens 5).
 
 ## What already exists
 
@@ -46,8 +70,8 @@ effect"*. Turning it on is one posted act of the owner's (below), never a deploy
 
 **Therefore what is genuinely new here is:** reading the **money** on each event; an **append-only, era-stamped capital
 ledger** that holds unlinked gifts and survives every reset; turning it into **capital standing** the Capital House and
-`standing` read; the **founder's matched-plus-one**; the **founding-supporter mark**; and the **terms, posted** where
-players and viewers read them, with the same words on every line.
+`standing` read; the **founder's matched-plus-one**; the **founding-supporter mark**; the **Receiver-General**; and the
+**terms, posted** where players and viewers read them, with the same words on every line.
 
 ## Goals
 
@@ -116,21 +140,20 @@ No second read, no floor-side copy. (Engineering names it in the plan; build-1 i
 | `standing` | *(widened)* the Fund line shows your capital standing band and *beta*, on your Compact character |
 | `standing --ledger` | your capital ledger: one line per gift or reversal, newest first, in the terms' words |
 | `standing --held` | gifts held under your linked platform accounts that are not yet counted (so: none once linked — and the off-air ones, which never count) |
-| `capital terms` | reads the posted terms (the same page as the web) |
-| `capital on` / `capital off` | *(the Minister of Finance)* starts or stops minting. `on` refuses until the terms are posted and the rate is set |
-| `capital rate <n>` | *(the Minister of Finance)* posts the rate: net US dollars → units. Posted before it applies; never changes past lines |
-| `capital reverse <line> <reason…>` | *(the Minister of Finance)* files a reversing line for a refund, chargeback or platform reversal |
+| `capital terms` | reads the posted terms (the same page as the web) — or, before any are posted, the draft marked *not in effect* |
+| `capital post` | *(the Receiver-General)* posts the drafted terms as the new version, dated. **This is the switch**: minting runs from the posted time, at the rate the posted terms state. Posting a new version (a new rate) applies from its own time; lines already earned never change |
+| `capital withdraw` | *(the Receiver-General)* withdraws the posted terms; minting stops from that moment; the page says *withdrawn*, with the date |
+| `capital reverse <line> <reference> <reason…>` | *(the Receiver-General)* files a reversing line for a refund or chargeback the platform did not send, citing the platform's own reference |
 
 Doctrine check: `capital` is the institution's noun (the Capital House's ledger) and its acts are subcommands; `standing`
 reads, and its views are options (R9), never new verbs.
 
 ### How a person gets the verb
 
-`standing` is innate (every person). `capital terms` is innate. `capital on|off|rate|reverse` are acts of the
-**Minister of Finance** — an office (appointed by the Prime Minister), never a test of who someone is. While the office
-is vacant its default holder sits it, as with every vacant office (the owner, 2026-12-10: *"founder … should not be a
-test anywhere but who sits PM and some other key offices when they're vacant"*). A supporter needs **no app** — capital
-is account standing, not a show tool.
+`standing` is innate (every person). `capital terms` is innate. `capital post|withdraw|reverse` are acts of the
+**Receiver-General** — an office, never a test of who someone is; vacant, so its default holder sits it, as with every
+vacant key office (the owner, 2026-12-10: *"founder … should not be a test anywhere but who sits PM and some other key
+offices when they're vacant"*). A supporter needs **no app** — capital is account standing, not a show tool.
 
 ### The transcript
 
@@ -156,21 +179,27 @@ Nothing held — your linked accounts' support is all counted.
 > capital terms
 (the posted terms page)
 
-> capital on                 (the Minister of Finance; terms not posted)
-The terms aren't posted yet — post them before capital can mint.
+> capital post               (the Receiver-General)
+Posted: the beta capital terms, version 1, in effect from 14:02 — 1 unit per net US dollar.
+Support given while the stream is live now earns capital standing.
 
-> capital rate 1
-The beta rate is now 1 unit per net dollar, from 14:02 on. Standing already earned is unchanged.
+> capital post               (anyone else)
+Posting the terms is the Receiver-General's act.
 
-> capital reverse 2026-01-02#3 refunded by Twitch
-Reversed: −2.49 units from Wren's line of 2026-01-02. Both lines stay on the ledger.
+> capital withdraw           (the Receiver-General)
+Withdrawn: the beta capital terms, from 21:40. Nothing mints until terms are posted again.
+Standing already earned is unchanged.
+
+> capital reverse 2026-01-02#3 TW-REF-88231 refunded by Twitch
+Reversed: −2.49 units from Wren's line of 2026-01-02 (Twitch reference TW-REF-88231).
+Both lines stay on the ledger.
 ```
 
 ### What others see
 
-- **The overlay alert** for a money event is unchanged in shape; while capital is **on**, its line gains the short
-  terms sentence on the ledger only — never a number on stream (a gift's standing is the giver's to read).
-- **The ticker** carries one standing line while capital is on: *"Support while we're live becomes beta capital standing
+- **The overlay alert** for a money event is unchanged in shape — never a number on stream (a gift's standing is the
+  giver's to read).
+- **The ticker** carries one standing line while the terms are posted: *"Support while we're live becomes beta capital standing
   — `capital terms` in game, or panterasbox.com/terms."*
 - **Others' standing** is not shown by this build (`standing` is self-only); the Capital House's published tally is the
   floor's.
@@ -178,12 +207,14 @@ Reversed: −2.49 units from Wren's line of 2026-01-02. Both lines stay on the l
 ### Names
 
 *capital standing* (the stock) · *beta* (the era) · *units* · *at net* · *the posted rate* · *held* · *reversal* ·
-*founding supporter* (the deed) · *matched-plus-one* (the founder's) · never *investor, share, equity, return, dividend,
+*founding supporter* (the deed) · *matched-plus-one* (the founder's) · *the Receiver-General* (the office) ·
+*posted / withdrawn* (the terms' states) · never *investor, share, equity, return, dividend,
 token* (giving-slate's wording rule).
 
 ### Defaults and settings
 
-- Capital is **off** at install. The rate is **unset** and `capital on` refuses until it is set and the terms posted.
+- At install the terms are a **draft, not in effect**: nothing mints. **The rate is 1 unit per net US dollar**, stated
+  in the draft (the owner, 2026-12-10); a new rate is a new posted version.
 - **The era** is `beta`; its weight is **1** until ratification sets it.
 - **The net split per platform** is data (one row per platform, with the date it took effect); a past line keeps the split
   it was recorded under.
@@ -196,7 +227,8 @@ token* (giving-slate's wording rule).
 ### Costs and who may
 
 - Gifts cost the giver what the platform charges; the platform keeps its cut; nothing is charged by us.
-- Only the Minister of Finance runs `capital on|off|rate|reverse` (an office act, logged with who held the seat).
+- Only the Receiver-General runs `capital post|withdraw|reverse` (an office act, logged with the seat's holder at the
+  time). The draft's text is edited where the Compact's documents are edited; posting it is the act.
 - A supporter's ledger is theirs alone (`standing` is self-only); the Capital House's tally is public as the floor
   publishes it.
 
@@ -208,6 +240,8 @@ token* (giving-slate's wording rule).
 - From an **unlinked** account: held under the platform identity. **Linking that account** later attaches every held
   line, with its original broadcast and era.
 - **Off air**: recorded as support, mints nothing, ever.
+- A **refund or reversal the platform sends** files its reversing line on its own, citing the platform's event; one it
+  does not send is the Receiver-General's to file.
 - A Twitch **gift sub** credits the **gifter** (who paid), never the recipient.
 - An **anonymous** gift is recorded and counts for nobody.
 
@@ -242,17 +276,17 @@ The client's *Fund* chip stops being hatched and shows the band (client-shell's 
 5. **Continuity** ⭐ — a reset is a weight on the era, never a deletion; held lines and the mark survive every wipe and a
    fresh start.
 6. **Economy** — produces standing; consumes nothing in-world; the bank ledger is never touched (*invariant*).
-7. **Governance** — the ledger judges no person; the operator acts are the Minister of Finance's, posted and logged; the Capital
+7. **Governance** — the ledger judges no person; the real-dollar acts are the Receiver-General's, posted and logged; the Capital
    Standing Act later names the office that holds them (*grain*).
 
 ## The drive
 
 ### Blocking drive
 
-1. *(staged)* Before anything: `capital terms` shows the page marked *not in effect*; `capital on` refuses (terms not
-   posted / rate unset); a person not holding Minister of Finance is refused `capital on` by the office check.
-2. *(staged)* The Minister of Finance (the vacant seat's default holder) posts the terms and `capital rate 1`;
-   `capital on` — the reply names the time it applies.
+1. *(staged)* Before anything: `capital terms` shows the draft marked *not in effect*; a gift on air mints nothing;
+   a person not holding the Receiver-General's seat is refused `capital post`.
+2. *(staged)* The Receiver-General (the vacant seat's default holder) runs `capital post` — the reply names the time
+   it applies and the rate (1).
 3. *(player)* The streamer goes live; a **linked** viewer's Twitch sub (tier 1) arrives → `standing --ledger` shows the
    line with paid, kept, net, rate and broadcast; `standing`'s Fund band moves.
 4. *(staged)* The founder's matched-plus-one line exists for that gift (the founder's ledger).
@@ -264,8 +298,8 @@ The client's *Fund* chip stops being hatched and shows the band (client-shell's 
    held line attaches with its original broadcast; `standing --held` is empty after.
 8. *(staged)* An off-air gift (the stream offline) → recorded as support, no line, nothing minted.
 9. *(staged)* `capital reverse` → a reversing line; both lines show; the band falls.
-10. *(staged)* `capital rate 2` mid-broadcast → later gifts at 2, earlier lines unchanged.
-11. *(staged)* `capital off` → a gift on air mints nothing.
+10. *(staged)* A new version posted at rate 2 mid-broadcast → later gifts at 2, earlier lines unchanged.
+11. *(staged)* `capital withdraw` → a gift on air mints nothing; the page says *withdrawn*.
 12. *(staged)* The Capital House count (the floor's read) sees the supporter's and the founder's standing.
 13. *(staged)* **A restart**: every line, the held line, the deed and the on/off state are read back.
 14. *(staged)* **The nightly reset** (forced): the ledger, held lines and deeds survive it.
@@ -280,7 +314,7 @@ The client's *Fund* chip stops being hatched and shows the band (client-shell's 
 - An unlinked viewer's gift counts the moment they link, for the broadcast they gave in.
 - Off-air support never mints; a reversal is visible as its own line.
 - The founder's majority holds on every mint (supporter units + 1 ≤ founder units at all times).
-- The terms are readable in game and on the web before the first mint, and `capital on` cannot run without them.
+- The terms are readable in game and on the web before the first mint, and nothing mints while no version is posted.
 - The ledger, held lines and founding-supporter marks survive a restart, the nightly reset and a fresh start's carry-over.
 - No live mint happens before hosting, the archive, a passed drill and the lawyer's read — the faucet ships off.
 
@@ -292,7 +326,11 @@ The client's *Fund* chip stops being hatched and shows the band (client-shell's 
 4. **Only US dollars earn standing**; other currencies are recorded as support and earn nothing (supersedes the
    exchange-rate recommendation).
 5. **A Twitch sub is valued at its tier's list price less Twitch's share.**
-6. **The operator acts are an office's** (the Minister of Finance), never a founder test.
+6. **Posting the terms is the switch**; the rate is a term on them.
+7. **The Receiver-General** — a new office, vacant, held by the vacant-office default holder — posts and withdraws the
+   terms and files reversals a platform does not send. Never a founder test; the Minister of Finance keeps zorkmids.
+8. **Two parties until incorporation**: the receiving side reports real dollars; the Compact records and mints, and
+   never holds a dollar. The terms say so plainly.
 
 ## Cross-references
 
