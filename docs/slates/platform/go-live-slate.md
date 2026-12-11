@@ -554,8 +554,11 @@ Each is a gap to decide, not a decision.
      when it drifts, so a leak is found the day it starts;
    - the open money issues fixed in it: **#209** (concurrent updates lost; the perpetual's day-one over-mint), #193 (a
      wage lost silently at clock-off), #229 (royalty legs read in minor units).
-6. **A first-visit bug pass.** Open issues a newcomer can hit: #158 (re-login answers 500), #185 (residence lobby has
-   no way up after a restart), #176, #184, #181, #235 (the arrival walk is stale). Worth one sweep build.
+6. **A first-visit pass** — **decided 2026-12-11: all of it gets fixed; bundle for efficiency** (the owner). Bundled as
+   **the launch walk**, one sweep build late on the path, once the launch world stands: a walk of the whole launch
+   world from sign-up (the age question) through the lounge, the bar, the TPA and Market Street, fixing what it finds,
+   starting with #158 (re-login answers 500), #184 (`dm <name>` binds nobody), #181 (a directed emote misses a contact
+   elsewhere) and #235 (the arrival walk is stale). #185 and #176 are moot with Terminus offline.
 7. **The soak backlog.** About forty `soak` issues are open; most are drive drift, some are real (#211 memory growth
    to ~9 GB, #197 the shutdown save past its grace, #209). Triage before launch, so the red ones that matter are known.
 8. **The constitution's comment route.** The public page links a read-only file; the laws' forum subjects exist in the
