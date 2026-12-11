@@ -162,7 +162,7 @@ suite('first hour — score and the TPA', () => {
     log('4 hire', hired);
     const sheet = await say(ana, 'score');
     log('4', sheet);
-    expect(sheet).toMatch(/Work +ticket clerk at the testbed transit/);
+    expect(sheet).toMatch(/Work +clerk at the testbed transit/);
   }, 120_000);
 
   it('step 5 [player] — on a second character the header names the Compact character', async () => {

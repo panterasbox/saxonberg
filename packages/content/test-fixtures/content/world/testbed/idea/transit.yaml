@@ -13,7 +13,7 @@ data:
   positions:
     - key: ticket-clerk
       hiring: on-the-spot
-      noun: ticket clerk
+      noun: clerk
       label: selling tickets at the testbed shop
       wageRate: 4
       headcount: 2
