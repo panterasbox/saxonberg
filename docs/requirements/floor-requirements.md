@@ -203,7 +203,7 @@ Seeking a second:
   14  Capture labor standing from shifts worked  — Wren, filed 2 Dec
 On the floor:
   12  Consumer standing from tips  — Ash · seconded by Wren
-      Capital: support 61% · oppose 22% · quorum met (9 of 6)
+      Capital: support 61% (1,840) · oppose 22% (660) of 3,000 · quorum met
       Labor: no quorum (0 of 6) · Consumer: no quorum (2 of 6)
 Awaiting the Prime Minister: none.
 Recently: 11 lapsed (no second in 14 days).
@@ -228,7 +228,8 @@ You support bill 12. Your support grows the longer you hold it.
   [text …] [diff against the Standing Act …]
   Capital House: support 61% · oppose 22% · quorum met (9 members present of 6 needed) · not yet carried
   Labor House: no quorum · Consumer House: no quorum
-  Supporting: Ash, Wren, Bea · Opposing: Cal
+  Supporting: Ash (Capital 900 · Consumer 1), Wren (Capital 640 · Consumer 1), Bea (Capital 300 · Consumer 1)
+  Opposing: Cal (Capital 660 · Consumer 1)
   Discussion: forum bill-12
 
 > chamber capital
@@ -454,8 +455,10 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
    **second needs some standing, of any kind** (§ 7a, against alts); quorum counts the standing present. The owner's
    lean, for when consumer opens (go-live § 14): *"we'll want to give some [consumer standing] just for creating a
    character probably"* → not in this build.
-2. **Tallies shown as shares** (*support 61% of the weight present*) rather than raw standing — standing elsewhere is
-   shown only as bands.
+2. ~~Tallies shown as shares~~ — **decided** (the owner: *"it's already public we have alerts on the livestream whenever
+   someone donos and its all public anyway"*): a house's count shows its **total weight, the shares, and each named
+   position's weight** (§ 7b: *"the capital tally is money's open chamber"*); election ballots stay secret (totals
+   only).
 3. **The defaults** — passage threshold and its basis, quorum, the PM's window, the deadlines, lapse times (or leave
    every one for the capital holders to propose, with placeholder values).
 4. **Certification vs arithmetic** — the law branch's legislature paper says a crossing needs no one; § 7q says the
