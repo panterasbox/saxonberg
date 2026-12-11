@@ -328,7 +328,7 @@ So you figure out the way we can mint capital standing under terms people will a
 ⚠ **This reopens [giving-slate](../society/giving-slate.md)'s 11-08 ruling** (*no offering until incorporation; no
 promise that pre-offering gifts count later*). The proposal reconciles it rather than overturning it: the 11-08 worry was
 a **backdoor offering** — a promise about the future with no entity behind it. Alpha standing makes **no promise about
-1.0 at all**, so it is not an offering; the offering proper still waits for incorporation.
+Ratification at all**, so it is not an offering; the offering proper still waits for incorporation.
 
 ### The terms
 
@@ -338,25 +338,25 @@ a **backdoor offering** — a promise about the future with no entity behind it.
      included.
    - **You keep the credit forever** — a permanent **founding supporter** mark in your chronicle (a deed, not a vote),
      which no reset touches.
-   - **Whether it counts after 1.0 is decided at ratification** — possibly in full, possibly discounted, possibly not
+   - **Whether it counts after Ratification is decided at ratification** — possibly in full, possibly discounted, possibly not
      at all. *"Not at all"* is said plainly, up front.
 2. ⭐ **A reset is a weight, never a deletion** (lens 5 decided: standing is derived on read). Every alpha mint is
-   stamped with its **era** (`alpha`). At 1.0 the ratifying body sets the era's weight — 1, a fraction, or 0 — and every
+   stamped with its **era** (`alpha`). At Ratification the ratifying body sets the era's weight — 1, a fraction, or 0 — and every
    reading re-derives; nothing is rewritten, and the history the founding mark rests on survives any choice. So *"purge
    everything"* is one number, and so is *"keep it"*.
 3. **The conversion is plain** — dollars at net (after the platform's cut) to capital standing at **one posted rate**
    for the alpha, no discovered price, no pools: the simplest honest version of *plain dollar for standing*. ⚠ The
    offering's two pools and rate locks are post-incorporation machinery; a rate lock in alpha would be a promise
-   past 1.0, which is exactly what is not being made.
+   past Ratification, which is exactly what is not being made.
 4. **Only during a live broadcast** (the 2026-11-29 ruling carries): off-air money is income and mints nothing.
 5. **The concave curve per patron per month still applies** — a big giver earns meaningfully less than proportionally,
    so one wallet cannot buy the floor.
-6. **The founder majority holds** (matched-plus-one, held to 1.0) — so alpha standing gives a real voice and a real vote,
+6. **The founder majority holds** (matched-plus-one, held to Ratification) — so alpha standing gives a real voice and a real vote,
    and cannot take the platform.
 7. **Linked accounts only** — unlinked support is held until linked (giving-slate), and counts for the broadcast it was
    given in.
 8. **Said everywhere in the same words** — the terms page, the alert, the ticker line and every ledger line: *"Alpha
-   capital standing. It votes now. It may not count after 1.0 — that is decided at ratification. Your gift and your
+   capital standing. It votes now. It may not count after Ratification — that is decided at Ratification. Your gift and your
    founding-supporter mark are permanent."* A term that is not posted does not exist.
 9. **The terms say it plainly — no lawyer for the alpha** (the owner, 2026-12-11; replaces *"confirm the terms with a
    lawyer"*). The posted terms state that alpha standing **is not property; cannot be transferred or sold; gives no
@@ -581,7 +581,7 @@ Each is a gap to decide, not a decision.
    walk) by early February. The faucet's gating chain is now hosting → a passed drill → the terms carrying § 8 item 9's
    statements → the first `capital post`.
 
-### The phases — alpha, beta, 1.0 (2026-12-11) **[DECIDED — the owner]**
+### The phases — alpha, beta, Ratification (2026-12-11) **[DECIDED — the owner]**
 
 The owner: *"I dont even really think we're ready to call this a beta. It's an alpha if it's anything. We've never
 exposed this to real traffic."* **The launch is the alpha**, and "beta capital standing" is **alpha capital standing**
@@ -594,8 +594,10 @@ everywhere (the owner: *"yes rename it to alpha everywhere"*).
   monster hunt is the owner's bar), **a contribution path through the game's permissions with credit**, and that credit
   becoming **labor standing**, so the labor chamber has something to measure. Beta is when developers are told *go ahead
   and build*.
-- **1.0** — ratification, after beta: ratifying needs the chambers real. The constitution takes force, and standing
+- **Ratification** (it was "1.0"; date versions have no 1.0 — the owner, 2026-12-11) — after beta: ratifying needs the chambers real. The constitution takes force, and standing
   earned before it is reweighted (the alpha terms).
+- **Releases** — see [releases-slate](./releases-slate.md): one box running only Friday's tagged release, versions
+  `YYYY.WW.N`, the phase shown beside the version, release notes published in the game.
 
 ## The go-live build list (2026-11-29)
 

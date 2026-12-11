@@ -9,7 +9,7 @@
 
 ## The short version
 
-> **Alpha capital standing. It votes now. It may not count after 1.0 — that is decided at ratification. Your gift and
+> **Alpha capital standing. It votes now. It may not count after Ratification — that is decided at Ratification. Your gift and
 > your founding-supporter mark are permanent.**
 
 ## What this is
@@ -30,12 +30,12 @@ in the Capital House. Standing is a vote, not money: you cannot spend it, sell i
 
 | promised | not promised |
 |---|---|
-| your gift is recorded permanently | that your standing will count after **1.0** |
+| your gift is recorded permanently | that your standing will count after **Ratification** |
 | your standing votes until ratification | any financial return of any kind |
 | your founding-supporter mark is permanent | that the rate will stay the same for future gifts |
 | these terms are posted, and any change is posted before it applies | |
 
-**About 1.0.** Pantera's Box is in alpha now, then beta, and reaches 1.0 when a constitution is ratified. At ratification, the ratifying body decides how
+**About Ratification.** Pantera's Box is in alpha now, then beta, and reaches **Ratification** when a constitution is ratified. At ratification, the ratifying body decides how
 much alpha standing counts from then on — **all of it, some fraction of it, or none of it**. That decision is not made
 yet and we cannot promise which it will be. If it is *none*, your standing stops counting for votes; your record and
 your founding-supporter mark stay.
