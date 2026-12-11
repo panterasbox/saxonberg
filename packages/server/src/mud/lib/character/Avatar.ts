@@ -90,6 +90,7 @@ import type { FieldMeta } from "../mixin";
 import type { SubscribableFieldDescriptor } from '../../api/subscription';
 import { InfluenceApi } from '../../api/influence';
 import { RenownApi } from '../../api/renown';
+import { ConsumerApi } from '../../api/consumer';
 import { EquanimityMixin } from '../mind/Equanimity';
 
 /** Where the per-player routing table lives on `clientState`. */
@@ -1330,7 +1331,11 @@ export default abstract class Avatar extends AvatarBase {
     this.refreshCastingAffordance();
   }
 
-  /** Mint the once-ever first-arrival deed. */
+  /**
+   * Mint the once-ever first-arrival deed — and the account's consumer
+   * grant (floor D29), on its Compact character, the first time any of its
+   * characters arrives, wherever that is.
+   */
   private async recordFirstArrival(
     startingLocation: NonNullable<ReturnType<Avatar['getContainer']>>,
   ): Promise<void> {
@@ -1346,6 +1351,12 @@ export default abstract class Avatar extends AvatarBase {
       where: startingLocation.getIdentityPath() ?? null,
       tags: ["arrival"],
     });
+    // ⭐ The consumer grant (floor D29, G22): one per account, deduped by
+    // the account, so the first character's first arrival writes it and
+    // every later character and every re-entry is a no-op. A body with no
+    // account behind it (a guest) has nothing to be granted.
+    const account = this.getAccountSubjects();
+    if (account?.compact) await ConsumerApi.grant(account.compact.subject, account.subject);
   }
 
   /**

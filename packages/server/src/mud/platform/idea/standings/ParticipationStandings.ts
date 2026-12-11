@@ -1,13 +1,14 @@
 /**
- * ParticipationStandings — the self-warming home of the participation standing aggregate — the consumer-influence quantity faucet
+ * ParticipationStandings — the self-warming home of the participation standing aggregate — the consumer-influence quantity axis
  * (the MaturationProfileCatalogue shape; the boot()-retirement direction:
  * an operator-shaped warm does not belong on a consumer Api).
  *
  * `onCreate` warms the materialized aggregate read-cache
- * (`ParticipationStanding.warm()` — so the first reads are populated) and
- * then installs the ingestion tap(s) + the real-time recompute
- * schedule on the {@link ConsumerLogic} singleton. The tap/schedule
- * state (subscription + schedule handles) stays on the Logic — it is
+ * (`ParticipationStanding.warm()` — so the first reads are populated), then
+ * keeps `CommandDispatchedEvent`'s receive side locked and installs the
+ * real-time recompute schedule on the {@link ConsumerLogic} singleton. No
+ * ingestion tap is armed any more (floor D28: acting in the world mints no
+ * standing). The lock and schedule state stays on the Logic — it is
  * entangled with the Logic's module internals and its hot-reload
  * re-assertion — so the install methods live there, their gates
  * widened to admit this singleton (P3's fallback arm).
@@ -26,7 +27,7 @@ import type { EvictionContext } from '../../../lib/stuff/Stuff';
 const ParticipationStandingsBase = Idea;
 
 export default class ParticipationStandings extends ParticipationStandingsBase {
-  /** Residency veto — the warm + taps; a culled singleton re-arms nothing. */
+  /** Residency veto — the warm + the lock; a culled singleton re-arms nothing. */
   public canEvict(_context: EvictionContext): VetoResult {
     return { ok: false, reason: 'system singleton; never culled' };
   }
@@ -43,8 +44,8 @@ export default class ParticipationStandings extends ParticipationStandingsBase {
   }
 
   /**
-   * Warm the aggregate cache, then arm the taps + recompute schedule
-   * (all idempotent). Public so a pack go-live can re-warm.
+   * Warm the aggregate cache, then lock the dispatch event and arm the
+   * recompute schedule (all idempotent). Public so a pack go-live can re-warm.
    */
   public async warm(): Promise<void> {
     await ParticipationStanding.warm();
@@ -55,7 +56,7 @@ export default class ParticipationStandings extends ParticipationStandingsBase {
       '/platform/idea/api/consumer',
       () => new ConsumerLogic(),
     );
-    logic.installDispatchTap();
+    logic.lockDispatchEvent();
     logic.installRecomputeSchedule();
   }
 }

@@ -12,10 +12,19 @@ purpose: |
 
   Participation decays in real time, which means an old row stops
   contributing on its own rather than needing to be pruned.
+
+  It also holds the consumer grant (floor D29): one `grant` row per
+  account, on its Compact character's subject, carrying `account` and no
+  bucket. A grant never decays, and is re-keyed when the account names a
+  different Compact character. No faucet writes a played bucket at go-live
+  (floor D28): the dispatch tap is gone, and the test harness stages them.
 invariants:
   - >-
     One row per (subject, bucket); a repeat within a bucket is a dedup
     hit, not a second row.
+  - >-
+    At most one `grant` row per account; `account` is absent on every
+    other row.
   - >-
     STAMP under the sandbox.
 sandbox: stamp
@@ -28,3 +37,12 @@ indexes:
     why: |
       The per-append dedup lookup — this is what makes a second act in the
       same bucket a no-op rather than a duplicate row.
+  - keys: { account: 1 }
+    unique: true
+    partialFilterExpression: { account: { $type: string } }
+    why: |
+      The grant's dedup and its re-grant: an account's one `grant` row,
+      found by the account at every entry and at a Compact-character
+      change. Unique, so two first arrivals racing across processes still
+      leave one grant. Partial on `account` being present: only grant rows
+      carry it.

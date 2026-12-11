@@ -235,6 +235,18 @@ describe('player compact (the Compact character, in the game)', () => {
     expect(row?.compactCharacterId()).toBe('p2');
   });
 
+  it('⭐ the consumer grant follows the Compact character (floor G22, D29)', async () => {
+    const user = await account(['p1', 'p2']);
+    const key = `account:${String(user._id ?? '')}`;
+    // The account's grant, as its first character's first arrival wrote it.
+    col('participation_events').push({ _id: 'g1', subject: '/platform/agent/Avatar/p1', kind: 'grant', account: key, bucket: 0, at: 0, realAt: 0 });
+    const ctx = await playerCompact(body('p2', user));
+    expect(refusedWith(ctx)).toBeUndefined();
+    const grants = col('participation_events').filter((d) => d.kind === 'grant');
+    expect(grants).toHaveLength(1);
+    expect(grants[0]).toMatchObject({ subject: '/platform/agent/Avatar/p2', account: key });
+  });
+
   it('keeps every live body of the account in agreement (D6)', async () => {
     const user = await account(['p1', 'p2']);
     const first = body('p1', user);

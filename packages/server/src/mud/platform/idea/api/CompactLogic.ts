@@ -20,6 +20,7 @@ import { TemplatePaths, TemplatePathPrefixes } from "../../../lib/paths";
 import { User } from "../../../lib/identity/User";
 import { Refusal } from "../../../lib/errors";
 import { ConvictionApi } from "../../../api/conviction";
+import { ConsumerApi } from "../../../api/consumer";
 import { PersistableApi } from "../../../api/persistable";
 import { Mixins } from "../../../lib/mixin";
 import type { Office } from "../../../lib/governance/Office";
@@ -248,6 +249,8 @@ async function designateImpl(
   user.setCompactCharacter(target);
   await user.save();
   restampLiveAccounts(user, subject);
+  // ⭐ The consumer grant follows the Compact character (floor G22, D29).
+  await ConsumerApi.regrant(`account:${String(user._id ?? "")}`, identityPathOf(target));
   console.info(
     `[CompactLogic] account ${String(user._id ?? "")} took part in the Compact as ${target} (was ${current ?? "none"})`
   );

@@ -18,16 +18,6 @@ import { WorldClockApi } from '../../../api/worldclock';
 import { ScheduleApi } from '../../../api/schedule';
 import type { ScheduleHandle } from '../../../api/schedule';
 import { PersistApi } from '../../../api/persist';
-import { EventApi } from '../../../api/event';
-import type { Subscription } from '../../../api/event';
-import { CommandDispatchedEvent } from '../../../lib/events/CommandDispatchedEvent';
-import type { CommandDispatchedPayload } from '../../../lib/events/CommandDispatchedEvent';
-import { CreditRouting } from '../../../lib/standing/CreditRouting';
-// Referenced only inside installEngagementTap (the restrictSubscribe
-// allowlist), so the ConsumerLogic ↔ ProducerLogic import cycle is
-// runtime-only / safe.
-// eslint-disable-next-line no-restricted-imports -- sibling logic singletons in one subsystem; class identities feed EventApi.restrictSubscribe's subscriber allowlist (cycle-safe, see comment)
-import { ConsumerLogic } from './ConsumerLogic';
 import { SubscriptionApi } from '../../../api/subscription';
 import { Decay } from '../../../lib/Decay';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
@@ -167,39 +157,6 @@ async function appendImpl(
   markDirty(ev.author);
   SubscriptionApi.poke(SUBSCRIPTION_SOURCES.mql, null, { durableSubject: ev.author });
 }
-
-/**
- * Map a captured dispatch into producer credit and append it. Resolves the
- * credit shares for the engaged location (`CreditRouting.resolve` — covering
- * zone author, released-content gated), then for each share credits the
- * author UNLESS it is the engaging player (`author !== actor` — the **A≠P**
- * exclusion: engaging your own released content earns you nothing). The
- * `{author, actor, bucket}` dedup lives in {@link appendImpl}. Skipped when
- * the signal carries no location templatePath or actor identity (an
- * incorporeal giver, or one with no identity).
- */
-async function appendFromEngagement(
-  p: CommandDispatchedPayload,
-  creditedBucket: Map<string, number>,
-): Promise<void> {
-  if (!active()) return;
-  const location = p.locationTemplatePath;
-  const actor = p.actorIdentityPath;
-  if (!location || !actor) return;
-  const shares = await CreditRouting.resolve(location);
-  for (const share of shares) {
-    if (share.author === actor) continue; // A≠P self-credit exclusion
-    await appendImpl({
-      author: share.author,
-      actor,
-      zonePath: location,
-      weight: share.weight,
-      at: p.at,
-      realAt: p.realAt,
-    }, creditedBucket);
-  }
-}
-
 
 /**
  * Score an author's attributed-engagement rows: the recency-decayed,
@@ -353,11 +310,10 @@ function standingForAccountImpl(
  * attributed-engagement log + the rebuildable standing) AND the producer
  * projection (engagement-only — no renown read).
  *
- * The live-engagement tap (`appendFromEngagement` on `CommandDispatchedEvent`)
- * reuses the consumer's recognized-dispatch signal, routing producer credit
- * from its location/actor templatePaths via `CreditRouting`. Its receive side
- * is locked to the shared consumer+producer `restrictSubscribe` allowlist
- * (both taps assert the same pair so an HMR re-assert never evicts the other).
+ * ⭐ No faucet writes the log at go-live (floor D28): the live-engagement
+ * tap that routed a command's credit to the place's author is gone, and
+ * `append` is the test harness's. Authorship itself keeps its own record
+ * (`authoring_events`) and every reader of it.
  *
  * Internal sub-logic lives in module-private free functions, so there are no
  * intra-singleton `this.x()` calls to trip the gate. Each public method
@@ -377,47 +333,6 @@ export class ProducerLogic extends ApiLogic {
   private recomputeHandle: ScheduleHandle | null = null;
   /** The scheduled pass in flight, if any — a fire while it runs is skipped. */
   private recomputing: Promise<void> | null = null;
-
-  /** The engagement-capture subscription — retained so re-install is a no-op. */
-  private engagementSub: Subscription<CommandDispatchedPayload> | null = null;
-
-  /**
-   * Install the command-dispatch → producer tap (idempotent). Reuses the
-   * consumer's `CommandDispatchedEvent` signal — the same recognized,
-   * interactive dispatch — and routes producer credit from its
-   * location/actor templatePaths. Asserts the FULL consumer+producer
-   * allowlist (both taps assert the same pair so an HMR re-assert never
-   * evicts the other — see `ConsumerLogic.installDispatchTap`). Called at
-   * the manifest warm (`ProducerStandings.warm`).
-   */
-  @CallSecurity(ProducerBootCallers)
-  public installEngagementTap(): void {
-    if (this.engagementSub) return;
-    EventApi.restrictSubscribe(
-      CommandDispatchedEvent.KIND,
-      ConsumerLogic,
-      ProducerLogic
-    );
-    // ⭐ A settling ship counts the acts of the people aboard her:
-    // she listens only while she settles and counts only givers
-    // standing in her own rooms. Re-asserted with her class once it is
-    // loaded — a DYNAMIC import, because a static one pulls the ship's
-    // module graph (her warren) in mid-evaluation of the warren base. Both
-    // taps re-assert the same full set, so whichever lands last keeps it.
-    void import('../Ship')
-      .then(({ default: Ship }) =>
-        EventApi.restrictSubscribe(CommandDispatchedEvent.KIND, ConsumerLogic, ProducerLogic, Ship),
-      )
-      .catch((err) => console.warn('the settling-ship subscriber was not allowed:', err));
-    this.engagementSub = EventApi.on<CommandDispatchedPayload>(
-      CommandDispatchedEvent.KIND,
-      (p) => {
-        void appendFromEngagement(p, this.creditedBucket).catch((err) =>
-          console.error('ProducerLogic: engagement append failed', err)
-        );
-      }
-    );
-  }
 
   /** See {@link ProducerApi.append}. */
   @CallSecurity(ProducerApiCallers)

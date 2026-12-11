@@ -182,7 +182,7 @@ describe('OfficeRegistry', () => {
       'prime-minister',
       'speaker-capital-house',
       'speaker-consumer-house',
-      'speaker-producer-house',
+      'speaker-labor-house',
       'archivist',
       'central-bank-governor',
       'clerk-of-the-courts',
@@ -221,13 +221,15 @@ describe('OfficeRegistry', () => {
     expect(office('clerk-of-the-courts').getAppointedBy()).toBe('prime-minister');
     expect(office('clerk-of-the-courts').getCreatedBy()).toBe('constitution/V.5');
     // The four elected seats: nobody appoints them.
-    for (const key of ['prime-minister', 'speaker-producer-house', 'speaker-capital-house', 'speaker-consumer-house']) {
+    for (const key of ['prime-minister', 'speaker-labor-house', 'speaker-capital-house', 'speaker-consumer-house']) {
       expect(office(key).getOrigin(), key).toBe('constituted');
       expect(office(key).getAppointedBy(), key).toBeNull();
       expect(office(key).isElected(), key).toBe(true);
     }
     expect(office('prime-minister').getBranch()).toBe('executive');
-    expect(office('speaker-producer-house').getBranch()).toBe('legislative');
+    expect(office('speaker-labor-house').getBranch()).toBe('legislative');
+    // The law's owed rename (floor Q6): the Labor House, key and name.
+    expect(office('speaker-labor-house').getDisplayName()).toBe('Speaker of the Labor House');
     // No judiciary branch / jury office exists — the judge is the jury pool.
     expect(offices.some((o) => o.getKey().includes('jury') || o.getKey().includes('judic'))).toBe(false);
     // The value-object carries no cardinality / mustBeFilled.

@@ -2,15 +2,13 @@
  * StandingController — the self-view over a character's influence standing
  * across all three stocks.
  *
- * A single-token, zero-arg, self-only, read-only verb. It reads the three
- * influence stocks — **play** (consumer = `engagement × renown`), **make**
- * (producer = attributed engagement on released content), and **fund**
- * (capital, intake-gated → not yet earnable) — and renders each as a band,
- * with the two inputs to the play band (participation + regard) described
- * qualitatively. It emits **bands**, never raw scalars (register D6:
- * standing is shown qualitatively; the precise number is reserved for the
- * eventual ballot). The three stocks are three dimensions of every member,
- * each earned independently.
+ * A single-token, zero-arg, self-only, read-only verb over the three
+ * influence stocks — **play** (consumer), **make** (producer) and **fund**
+ * (capital). ⭐ With the faucets off at go-live (floor G15, D28) the Play and
+ * Make lines say where each stands — *the grant only*, *none yet* — in
+ * their rows' words, and the two inputs to play (participation + regard)
+ * are still described qualitatively. Never a raw scalar (register D6: the
+ * precise number is reserved for the ballot).
  *
  * Keyed on the giver's identity path — the person, the same id every faucet
  * banks under, so reads and the projection combine on one key. Falls back
@@ -25,9 +23,14 @@ import { ConsumerApi } from '../../../../../api/consumer';
 import { RenownApi } from '../../../../../api/renown';
 import { CompactApi } from '../../../../../api/compact';
 import { InfluenceApi } from '../../../../../api/influence';
+import { CommandApi } from '../../../../../api/command';
 
 /** Identity-family self readout — reuse, don't invent a topic. */
 const TOPIC = 'act.deed';
+
+/** The rows that word the Play and Make lines (floor G15). */
+const PLAY_LINE = 'standing-play-grant';
+const MAKE_LINE = 'standing-make-none';
 
 export default class StandingController extends CommandController<CommandModel> {
   async execute(_model: CommandModel, context: CommandContext): Promise<void> {
@@ -38,12 +41,11 @@ export default class StandingController extends CommandController<CommandModel> 
     // faucet's own fallback so the key always agrees.
     const subjectId = actor.getIdentityPath() ?? actor.stuffId;
 
-    // The three influence stocks — make / fund / play — are three
-    // dimensions of every member, each earned and shown independently.
-    // Bands throughout, never raw scalars (register D6: standing is shown
-    // qualitatively; the precise number is reserved for the eventual ballot).
-    const playBand = InfluenceApi.bandOf(subjectId, 'consumer');
-    // ⚠ Through the shared host seam, not `bandOf`, so this verb, the
+    // ⭐ Play and Make are worded by their rows (floor G15): with the
+    // faucets off, the grant is play's only source and labor has none.
+    const playLine = await this.lineOf(PLAY_LINE);
+    const makeLine = await this.lineOf(MAKE_LINE);
+    // ⚠ Where Make is shown is still the shared host seam's answer, so this verb, the
     // `profile` digest and the live dashboard field cannot report
     // different make standings — they run the same roll-up.
     //
@@ -74,30 +76,34 @@ export default class StandingController extends CommandController<CommandModel> 
     // only (front-page-sources D13); on any other body, say where.
     const accountLines: string[] =
       makeStanding.at === 'here'
-        ? [
-            `Make (creation): ${makeStanding.standing.band.name}.`,
-            'Fund (capital): not yet earnable.',
-          ]
+        ? [makeLine.toString(), Mml.escape('Fund (capital): not yet earnable.')]
         : makeStanding.at === 'compact-character'
           ? [
-              `Make and Fund are your account's — they are shown on ${
+              Mml.escape(`Make and Fund are your account's — they are shown on ${
                 (await CompactApi.compactCharacterOf(actor))?.name ??
                 'your Compact character'
-              }, your Compact character.`,
+              }, your Compact character.`),
             ]
           : [
-              'Make (creation): not measurable — Make is account-level and this body is not attached to an account.',
-              'Fund (capital): not yet earnable.',
+              Mml.escape('Make (creation): not measurable — Make is account-level and this body is not attached to an account.'),
+              Mml.escape('Fund (capital): not yet earnable.'),
             ];
 
     const blocks: string[] = [
       Mml.strong('Your standing').toString(),
-      Mml.escape(`Play (engagement): ${playBand.name}.`),
+      playLine.toString(),
       Mml.escape(`${presence} ${regard}`),
-      ...accountLines.map((line) => Mml.escape(line)),
+      ...accountLines,
     ];
 
     const body = Mml.fromMarkup(blocks.join('\n\n'));
     MessageApi.scene(actor).topic(TOPIC).toSelf(body).send();
+  }
+
+  /** A row's line — a row that will not word is a defect (P3). */
+  private async lineOf(reason: string): Promise<Mml> {
+    const worded = await CommandApi.wordReason(reason, {});
+    if (worded === null) throw new Error(`StandingController: the row '${reason}' did not word`);
+    return worded.line;
   }
 }

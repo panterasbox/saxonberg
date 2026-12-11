@@ -1,0 +1,5 @@
+# `standing`'s Play line while the consumer grant is the stock's only
+# faucet (floor G15, D28): play itself mints no standing at go-live.
+facts: {}
+says: "Play: the grant only"
+topic: shell.result

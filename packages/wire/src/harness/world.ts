@@ -677,6 +677,25 @@ export async function askVoteForTest(
   return ((await res.json()) as { vote: number }).vote;
 }
 
+/**
+ * ⭐ **Stage a character's standing** (floor D31) in one stock — `consumer`,
+ * `capital` or `producer` — at `scalar`, or clear it with `null`: what every
+ * standing read answers for that character until cleared. Capital has no
+ * faucet on this branch and labor none at go-live, so a drive that needs a
+ * house weighted stages it here (`POST /auth/test-standing`). Memory only:
+ * a `restartWorld` drops it, and the drive restages.
+ *
+ * @throws if the world refuses — no resident character by that handle.
+ */
+export async function stageStanding(
+  handle: string,
+  stock: 'consumer' | 'capital' | 'producer',
+  scalar: number | null,
+): Promise<void> {
+  const res = await postTestRoute('/auth/test-standing', { handle, stock, scalar });
+  if (!res.ok) throw new Error(`stageStanding(${handle}, ${stock}, ${scalar}) failed (${res.status}): ${await res.text()}`);
+}
+
 /** ⭐ Every row the ballot store holds for `vote`, exactly as stored (privacy-holes). */
 export async function storedBallotsForTest(vote: number): Promise<Record<string, unknown>[]> {
   const res = await postTestRoute('/auth/test-ballots', { vote });

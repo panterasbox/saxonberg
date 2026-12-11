@@ -106,7 +106,7 @@ category — one module, one concept).
   | key | displayName | branch | origin | appointedBy | createdBy |
   |---|---|---|---|---|---|
   | `prime-minister` | Prime Minister | executive | constituted | — (elected) | `constitution/IV.3` |
-  | `speaker-producer-house` | Speaker of the Producer House | legislative | constituted | — (elected) | `constitution/III.5` |
+  | `speaker-labor-house` | Speaker of the Labor House | legislative | constituted | — (elected) | `constitution/III.5` |
   | `speaker-capital-house` | Speaker of the Capital House | legislative | constituted | — (elected) | `constitution/III.5` |
   | `speaker-consumer-house` | Speaker of the Consumer House | legislative | constituted | — (elected) | `constitution/III.5` |
   | `central-bank-governor` | Governor of the Central Bank | executive | established | `prime-minister` | `offices-act/S.3` |

@@ -112,6 +112,8 @@ import { ContainmentApi } from '../mud/api/containment';
 import { ContractApi } from '../mud/api/contract';
 import type { IssueNoteResult } from '../mud/api/contract';
 import { VoteApi } from '../mud/api/vote';
+import { InfluenceApi } from '../mud/api/influence';
+import type { Stock } from '../mud/lib/standing/InfluenceStanding';
 import type { VoteSecrecy } from '../mud/lib/vote/Vote';
 import { TRAUMA_BEHAVIOR } from '../mud/platform/idea/Condition';
 import { Quantity } from '../mud/lib/quantity';
@@ -1017,6 +1019,31 @@ export class TestHooks {
       ExecutionContextApi.tagActingAuthor(avatar);
       return { vote: await VoteApi.askForTest(question, answers, secrecy) };
     }, { acting: { actor: avatar } });
+  }
+
+  /**
+   * ⭐ TEST-ONLY: stage a character's standing in one stock (floor D31) —
+   * `InfluenceApi.stageStandingForTest`, which `eval` (rightly) never binds.
+   * `handle` names a resident character; its identity path is the subject
+   * every standing read asks about. `null` clears what was staged. Memory
+   * only: a restart drops it, and a drive restages.
+   *
+   * @throws when no resident character answers to `handle`.
+   */
+  public static stageStanding(
+    handle: string,
+    stock: Stock,
+    scalar: number | null,
+  ): { subject: string; stock: Stock; scalar: number | null } {
+    TestHooks.#assertTestMode('stageStanding');
+    return ExecutionContextApi.runRoot(TestHooks, 'stageStanding', () => {
+      const avatar = PlayerApi.findAvatarByName(handle);
+      if (!avatar) throw new Error(`no resident character named '${handle}'`);
+      const subject = avatar.getIdentityPath() ?? '';
+      if (subject === '') throw new Error(`'${handle}' has no identity to stage standing on`);
+      InfluenceApi.stageStandingForTest(subject, stock, scalar);
+      return { subject, stock, scalar };
+    }, { acting: { system: 'test-harness' } });
   }
 
   /**

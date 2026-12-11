@@ -36,11 +36,13 @@ import { Collections } from '../persistence/Collections';
 import type { FieldMeta } from '../mixin';
 
 /**
- * Provenance of a participation signal. Open vocabulary; `command` (a
- * recognized player command) is the v1 kind. A later, stricter "meaningful
- * action" filter slots in here with no schema change.
+ * Provenance of a participation signal. `command` is a played bucket (a
+ * recognized player command — no faucet writes one at go-live, floor D28;
+ * the test harness stages them). `grant` is the consumer grant (floor D29):
+ * one row per ACCOUNT, on its Compact character's subject, carrying the
+ * account and no bucket; it contributes a constant and never decays.
  */
-export type ParticipationEventKind = 'command';
+export type ParticipationEventKind = 'command' | 'grant';
 
 /**
  * The fields a caller supplies to append one participation signal — the
@@ -51,7 +53,8 @@ export type ParticipationEventKind = 'command';
 export interface ParticipationEventFields {
   /** Durable subject id (the giver's `templatePath`). */
   subject: string;
-  kind?: ParticipationEventKind;
+  /** A played bucket only: the grant has its own door (`ConsumerApi.grant`). */
+  kind?: 'command';
   /** Game-time SECONDS witness (parity only). */
   at?: number;
   /** Real-time epoch MILLISECONDS — the bucket key + decay clock. */
@@ -66,16 +69,22 @@ export default class ParticipationEvent extends Document {
     kind: { persistent: true },
     at: { persistent: true },
     realAt: { persistent: true },
+    account: { persistent: true },
   };
 
   /** Durable subject id (the giver's `templatePath`) — indexed. */
   subject = '';
-  /** The real-time bucket key (`floor(realAt / bucketMs)`) — the dedup key. */
+  /** The real-time bucket key (`floor(realAt / bucketMs)`) — the dedup key; 0 on a grant. */
   bucket = 0;
-  /** Signal provenance; `command` is the v1 kind. */
+  /** Signal provenance: a played bucket, or the consumer grant. */
   kind: ParticipationEventKind = 'command';
   /** Game-time SECONDS witness — parity / correlation only. */
   at = 0;
   /** Real-time epoch MILLISECONDS — the bucket key + decay clock. */
   realAt = 0;
+  /**
+   * The account a `grant` row is for (`account:<userId>`) — its dedup key,
+   * and what a re-grant finds it by. Absent on every played bucket.
+   */
+  account?: string;
 }

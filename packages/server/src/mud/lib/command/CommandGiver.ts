@@ -1173,7 +1173,6 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
             verb: parsed.verb,
             dispatchId: outer.commandId,
             originInteractiveId,
-            location: outer.location,
           });
           // ⭐ The person's apps hear the VERB they typed — refused or
           // not — and never its arguments, on the line's notice (the
@@ -1193,7 +1192,6 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
             verb: outer.verb,
             dispatchId: outer.commandId,
             originInteractiveId,
-            location: outer.location,
           });
           const resolved = await CommandApi.resolveModel(
             parseResult.bound.model,
@@ -1239,7 +1237,6 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
             verb: 'script',
             dispatchId: outer.commandId,
             originInteractiveId,
-            location: outer.location,
           });
           // ⭐ A leading `--async` on the bare script line detaches the
           // run the way `_executeOne` detaches a controller body: the
@@ -1342,25 +1339,19 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
       parseError?: string;
       dispatchId: string;
       originInteractiveId?: string;
-      location?: Stuff | null;
     }): void {
       const giverAsStuff = this as unknown as Stuff;
       if (!MixinApi.isSensor(giverAsStuff)) return;
 
-      // Participation capture (consumer-influence quantity faucet): a
-      // RECOGNIZED command (a verb bound — parse failures carry no `verb`)
-      // from an INTERACTIVE origin (a real player, never NPC / programmatic
-      // / cascaded dispatch) credits the giver an active time-bucket. The
-      // per-(subject, bucket) dedup at the faucet collapses bursts. Fire-and-
-      // forget; never blocks dispatch.
-      //
-      // The event's RECEIVE side is locked to ConsumerLogic + ProducerLogic
-      // via `EventApi.restrictSubscribe` (it fires on private commands too —
-      // inventory / settings / whisper / dm / char-gen — so an open-subscribe
-      // broadcast would be a snooping side-channel). Emit stays open; only
-      // the blessed consumers may listen. The optional location templatePath
-      // and actor identity feed the producer faucet's credit routing; the
-      // consumer tap ignores them. See docs/subsystems/participation.md.
+      // A RECOGNIZED command (a verb bound — parse failures carry no
+      // `verb`) from an INTERACTIVE origin (a real player, never NPC /
+      // programmatic / cascaded dispatch) is announced once. It credits no
+      // standing (floor D28: the participation and labor taps are gone); its
+      // listener is a settling ship counting the acts aboard her. The
+      // event's RECEIVE side stays locked via `EventApi.restrictSubscribe`
+      // (it fires on private commands too — inventory / settings / whisper /
+      // dm / char-gen — so an open-subscribe broadcast would be a snooping
+      // side-channel); see `ConsumerLogic.lockDispatchEvent`.
       if (args.verb !== undefined && args.originInteractiveId !== undefined) {
         EventApi.fire(
           new CommandDispatchedEvent({
@@ -1368,11 +1359,6 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
             commandId: args.dispatchId,
             at: WorldClockApi.getNow().rawValue(),
             realAt: Date.now(),
-            locationTemplatePath:
-              args.location?.getTemplatePath() ?? undefined,
-            // The person, never the lineage: every player body is cloned
-            // from one row, so a lineage actor is every player at once.
-            actorIdentityPath: giverAsStuff.getIdentityPath() ?? undefined,
           })
         );
       }

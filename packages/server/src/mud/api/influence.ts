@@ -20,13 +20,14 @@ import { ConsumerApi } from './consumer';
 import { ProducerApi } from './producer';
 import { InfluenceStanding } from '../lib/standing/InfluenceStanding';
 import type { Stock } from '../lib/standing/InfluenceStanding';
-import type { Band } from '../lib/standing/Band';
+import { Band } from '../lib/standing/Band';
 import type { Stuff } from '../lib/stuff/Stuff';
 import type {
   AccountScoped,
   AccountSubjects,
 } from '../lib/standing/AccountScoped';
 import { SecurityApi } from './security';
+import { TestOnly } from '../lib/security/decorators';
 
 export type { Stock };
 
@@ -67,12 +68,24 @@ export type HostStanding =
 
 export class InfluenceApi {
   /**
+   * ⭐ Staged standing (floor D31): `<stock>|<subject>` → the scalar a test
+   * world set with {@link stageStandingForTest}. Memory only — lost at a
+   * restart, so a drive restages after one.
+   */
+  static #staged = new Map<string, number>();
+
+  /**
    * A subject's measured standing in `stock`, carrying the `stock` tag and
-   * its band. `'consumer'` delegates to {@link ConsumerApi}, `'producer'` to
+   * its band. A figure a test world staged answers first; otherwise
+   * `'consumer'` delegates to {@link ConsumerApi}, `'producer'` to
    * {@link ProducerApi}; the still-reserved `'capital'` stock returns a
    * defined zero standing tagged with that stock.
    */
   public static standingOf(subjectId: string, stock: Stock): InfluenceStanding {
+    const staged = InfluenceApi.#staged.get(`${stock}|${subjectId}`);
+    if (staged !== undefined) {
+      return new InfluenceStanding(subjectId, stock, staged, Band.fromScalar(staged));
+    }
     if (stock === 'consumer') return ConsumerApi.standingOf(subjectId);
     if (stock === 'producer') return ProducerApi.standingOf(subjectId);
     return InfluenceStanding.zero(subjectId, stock);
@@ -180,6 +193,24 @@ export class InfluenceApi {
     const scoped = host as unknown as Partial<AccountScoped>;
     if (typeof scoped.getAccountSubjects !== 'function') return undefined;
     return scoped.getAccountSubjects();
+  }
+
+  /**
+   * TEST-ONLY (floor D31, S9): stage `subject`'s standing in `stock` at
+   * `scalar` — what {@link standingOf} answers for it until cleared with
+   * `null`. Any stock: capital has no faucet on this branch and labor none
+   * at go-live, and a drive needs all three houses weighted. Held in memory
+   * only, so a restart drops it. The wire harness reaches it as
+   * `stageStanding(handle, stock, scalar)` (`POST /auth/test-standing`).
+   */
+  @TestOnly(
+    'Standing is earned, never set: in a test world, stage it with the ' +
+      "harness's `stageStanding(handle, stock, scalar)`.",
+  )
+  public static stageStandingForTest(subjectId: string, stock: Stock, scalar: number | null): void {
+    const key = `${stock}|${subjectId}`;
+    if (scalar === null) InfluenceApi.#staged.delete(key);
+    else InfluenceApi.#staged.set(key, scalar);
   }
 
   /** The band a subject sits in for `stock` (the player-facing surface). */

@@ -50,7 +50,7 @@ schedule any more (VIII.2), so "amendable by nobody" is gone either way.
 > seats every other office before ratification, and a vacant seat's duties rest with its appointing authority. The
 > law receives the rule, not these lines.
 
-1. Eleven offices, fixed in code: prime-minister, speaker-producer-house, speaker-capital-house, speaker-consumer-house, central-bank-governor, minister-of-finance, minister-of-trade, registrar-of-corporations, high-constable, guild-master, show-owner. Each is `constituted` or `founder-established`. — `K/lib/governance/Office.ts` `OFFICE_APPARATUS`
+1. Eleven offices, fixed in code: prime-minister, speaker-labor-house (renamed by the floor build), speaker-capital-house, speaker-consumer-house, central-bank-governor, minister-of-finance, minister-of-trade, registrar-of-corporations, high-constable, guild-master, show-owner. Each is `constituted` or `founder-established`. — `K/lib/governance/Office.ts` `OFFICE_APPARATUS`
 2. An office no one was given is held by the founder's Compact character; vacating returns it to the founder; a seat is never empty. — `OfficeRegistry.holderOf` / `vacate`
 3. Offices seat characters, never accounts; only an account's Compact character may be seated, and the refusal never reveals which character that is. — `CompactLogic.assignOfficeImpl` (`office-needs-compact-character`)
 4. The founder is recognized only by an operator-set credential (`FOUNDER_GOOGLE_EMAIL` / `FOUNDER_TWITCH_HANDLE`), never shown; unset means no founder. — `OfficeRegistry.isFounder`
@@ -173,8 +173,8 @@ Today both sit in one extent, `/world/lounge`, titled to the `lounge` group by t
 
 ### The Offices Act drafted (2026-12-06)
 
-`law/offices-act.yaml`. ⚠ Owed to the code: `speaker-producer-house` → the **Labor House** (owner) and the standing
-verb's "Make"; the **Guild Master and the Show Owner leave the office list** (private bodies' own heads); the Clerk of
+`law/offices-act.yaml`. ✅ Paid by the floor build (2026-12-10): the Labor House's seat is `speaker-labor-house` in
+code. ⚠ Still owed: the standing verb's "Make"; the **Guild Master and the Show Owner leave the office list** (private bodies' own heads); the Clerk of
 the Courts is a constitutional office not yet in code.
 
 ### Charters drafted (2026-12-06)
@@ -222,7 +222,7 @@ the Courts is a constitutional office not yet in code.
 
 ### Code against the constitution (decide before the statutes)
 
-1. ✅ *Decided: Labor (owner, 2026-12-06).* **The Labor House is `speaker-producer-house` in code** (and "Make" in the standing verb). The constitution names it the Labor House. One name must win.
+1. ✅ *Decided: Labor (owner, 2026-12-06).* **The Labor House had its old chamber name in code** (and "Make" in the standing verb). The constitution names it the Labor House. One name must win. ✅ The seat is `speaker-labor-house` since the floor build (2026-12-10).
 2. **Taxes and appropriation are ministers' acts in code.** The Minister of Finance sets the sales-tax rate and appropriates from the treasury; the Governor mints by override. III.7: *only the legislature may levy the polity's taxes or appropriate its money.* Pre-ratification this is fiat; at ratification these become either delegated discretion within a range the legislature grants (the deferred executive question) or legislative acts.
 3. **The founder is the whole jury pool and the default High Constable** — files holds, enters sentences directly, decides contests of their own constables' acts, no recusal, no appeal. Legitimate below ratification (V.8 *pool of one*, IV.6 *once the law so provides*); the Court Act should say so plainly rather than leave it implied.
 4. **The host filter refuses words** on every shared surface. VII.1: *no member may be sanctioned for the content of political expression.* A refusal is arguably not a sanction (no penalty; the flag after three is); the slur list is the manner of speech, not its politics. Worth a line in the Moderation Act.

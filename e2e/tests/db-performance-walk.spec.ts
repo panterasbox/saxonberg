@@ -3,10 +3,10 @@
  * this build is their own standing — participation keyed on THEM, not on
  * the row every player body is cloned from, and continuous across death.
  *
- * A person shows up and takes part; `standing` says so (before the build it
- * said "You have not yet shown up" to everyone, because the figure was filed
- * under the shared row). They die, act as a shade, and `standing` still
- * says so — one standing across bodies. The rest of the build (round trips,
+ * A person shows up and takes part; `standing` answers them. ⭐ Since the
+ * floor build (D28, G15) taking part mints no standing — the Play line is
+ * *the grant only* — so the walk reads that line, before death and as a
+ * shade: one standing across bodies, and nothing minted by play. The rest of the build (round trips,
  * the pool, the shutdown save) has no surface a browser can see; the wire
  * drive `db-performance.dirty` measures it.
  */
@@ -32,10 +32,9 @@ test.describe('db-performance — your standing is yours, across death', () => {
       await sendUntil(page, 'look', page.getByText(/bar/i).first());
       await runCommand(page, 'say good evening, all');
       await runCommand(page, 'say anyone for a drink');
-      // The participation pass runs every minute; the standing reads it.
       await expect(async () => {
         await runCommand(page, 'standing');
-        await expect(page.getByText(/You show up and take part/).last()).toBeVisible({ timeout: 3_000 });
+        await expect(page.getByText(/Play: the grant only/).last()).toBeVisible({ timeout: 3_000 });
       }).toPass({ timeout: 150_000, intervals: [10_000] });
 
       // Die — the body's own method through the eval receiver
@@ -49,10 +48,10 @@ test.describe('db-performance — your standing is yours, across death', () => {
 
       // As a shade: take part, and the standing is the same person's.
       await sendUntil(page, 'say still here', page.getByText(/still here/i).first());
-      const before = await page.getByText(/You show up and take part/).count();
+      const before = await page.getByText(/Play: the grant only/).count();
       await expect(async () => {
         await runCommand(page, 'standing');
-        expect(await page.getByText(/You show up and take part/).count()).toBeGreaterThan(before);
+        expect(await page.getByText(/Play: the grant only/).count()).toBeGreaterThan(before);
       }).toPass({ timeout: 30_000 });
       // (Not "no 'not yet shown up' anywhere": the polls before the first
       // scoring pass said so, truly, and the scrollback keeps them.)

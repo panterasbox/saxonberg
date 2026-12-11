@@ -11,7 +11,8 @@
  * never awaits.
  *
  * Participation has no scope partition (it is not scope-tagged the way
- * reactions are) — every standing is Compact-wide, the sentinel `'*'`.
+ * reactions are) — every played standing is Compact-wide, the sentinel
+ * `'*'`; a subject's consumer grant sits beside it under `'grant'`.
  * The `scope` field + `{subject, scope}` shape are retained for parity
  * with `RenownStanding` (and so the read key composes the same way).
  * `value` is the recency-decayed active-bucket count.
@@ -27,6 +28,13 @@ import type { StandingPoint } from './InfluenceStanding';
 /** The stored `scope` sentinel — participation is Compact-wide only. */
 export const PARTICIPATION_WIDE = '*';
 
+/**
+ * ⭐ The scope a subject's consumer GRANT is stored under (floor D29) —
+ * beside its played figure, never folded into it: the grant is added to
+ * the projection, not multiplied by renown, and it never decays.
+ */
+export const PARTICIPATION_GRANT = 'grant';
+
 export default class ParticipationStanding extends Document {
   static collectionName = Collections.Participation;
   static fieldMeta: FieldMeta = {
@@ -39,7 +47,7 @@ export default class ParticipationStanding extends Document {
 
   /** Durable subject id the standing is about. */
   subject = '';
-  /** Scope key — always `'*'` (Compact-wide) in v1. */
+  /** Scope key — `'*'` (the played figure, Compact-wide) or `'grant'` (the consumer grant). */
   scope = PARTICIPATION_WIDE;
   /** The recency-decayed active-bucket count (always ≥ 0). */
   value = 0;
@@ -105,6 +113,8 @@ export default class ParticipationStanding extends Document {
    * (db-performance D5). A row with no instant reads flat.
    */
   public point(): StandingPoint {
+    // A grant never decays: its point carries no instant, so it reads flat.
+    if (this.scope === PARTICIPATION_GRANT) return { value: this.value };
     return this.recomputedRealAt > 0
       ? { value: this.value, at: this.recomputedRealAt }
       : { value: this.value };

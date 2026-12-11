@@ -287,11 +287,15 @@ async function evalSelf(s: Session, expr: string): Promise<string> {
 async function participationOf(s: Session): Promise<number> {
   return Number(await evalSelf(s, 'ConsumerApi.participationOf(self.getIdentityPath())'));
 }
-/** `standing`'s play band and its presence line. */
+/**
+ * The play band `s`'s person reads under, and `standing`'s presence line.
+ * ⭐ `standing` prints no band since the floor build (G15: *Play: the grant
+ * only*), so the band is read where the roster reads it.
+ */
 async function standingOf(s: Session): Promise<{ band: string; presence: string; prose: string }> {
   const prose = await s.prose('standing');
   return {
-    band: /Play \(engagement\): ([^.\n]+)\./.exec(prose)?.[1]?.trim() ?? '?',
+    band: String(await evalSelf(s, "InfluenceApi.bandOf(self.getIdentityPath(), 'consumer').name")),
     presence: /You (have not yet shown up|show up and take part)/.exec(prose)?.[0] ?? '?',
     prose,
   };
@@ -363,7 +367,7 @@ suite('2 — a long-lived, quiet world', () => {
     );
   }, 600_000);
 
-  it('2b — one player acts across a pass: only that player is re-scored, and reads their own participation', async () => {
+  it('2b — one player acts across a pass: a pass stays cheap, and acting mints no participation (floor D28)', async () => {
     const p = await standIn(ROOM, 'dbp-one', { wizard: true, committees: [TESTBED] });
     try {
       const a = await stats();
@@ -387,7 +391,8 @@ suite('2 — a long-lived, quiet world', () => {
       const st = await standingOf(p);
       const fig = await participationOf(p);
       say(`2b: standing "${st.presence}", play ${st.band}; participation by person ${fig.toFixed(3)}`);
-      claim('2b the player reads their own participation', fig > 0 && /show up and take part/.test(st.presence), `participation ${fig}, "${st.presence}"`);
+      // ⭐ The dispatch tap is gone (floor D28): acting writes no bucket.
+      claim('2b acting mints no participation', fig === 0 && /not yet shown up/.test(st.presence), `participation ${fig}, "${st.presence}"`);
     } finally {
       p.close();
     }
@@ -414,7 +419,7 @@ suite('4 — each person’s own standing, across death', () => {
     b?.close();
   });
 
-  it('4 — two players read two figures; dying and acting as a shade continues one; the roster reads the person', async () => {
+  it('4 — two players act, die and act as a shade: no participation is minted; the roster reads the person', async () => {
     for (let i = 0; i < 5; i++) {
       await a.cmd(`say the first life, line ${i}`);
       await sleep(3_000);
@@ -425,7 +430,8 @@ suite('4 — each person’s own standing, across death', () => {
     const bLiving = await participationOf(b);
     const aStand = await standingOf(a);
     say(`4: alive — A ${aLiving.toFixed(3)} (${aStand.presence}, ${aStand.band}), B ${bLiving.toFixed(3)}`);
-    claim('4 two players are two figures', aLiving > 0 && bLiving > 0 && aLiving !== bLiving, `A ${aLiving}, B ${bLiving}`);
+    // ⭐ Acting mints no participation (floor D28) — alive or as a shade.
+    claim('4 acting alive mints nothing', aLiving === 0 && bLiving === 0, `A ${aLiving}, B ${bLiving}`);
 
     // Death: the body's own method through the eval receiver; the scheduler
     // performs the death outside the eval (mortality.spec.ts).
@@ -446,7 +452,7 @@ suite('4 — each person’s own standing, across death', () => {
     const aShade = await participationOf(a);
     const aShadeStand = await standingOf(a);
     say(`4: as a shade — A ${aShade.toFixed(3)} (${aShadeStand.presence}, ${aShadeStand.band})`);
-    claim('4 a shade continues the person', aShade > aLiving, `living ${aLiving} → shade ${aShade}`);
+    claim('4 acting as a shade mints nothing', aShade === 0, `living ${aLiving} → shade ${aShade}`);
 
     // The roster reads the person: logged out, A's band on the roster is
     // the band `standing` printed.

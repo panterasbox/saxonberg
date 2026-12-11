@@ -1,17 +1,14 @@
 /**
- * Participation keys on the PERSON (db-performance W1, D1/D3). The dispatch
- * tap (`CommandDispatchedEvent` → participation bucket) carries the giver's
- * live, ephemeral `stuffId`; the store banks under the giver's durable
- * IDENTITY path — never its lineage. ⚠ Every player body is cloned from one
- * row (`/platform/agent/PrimaryAvatar`), so a lineage key files every
- * player under one subject, and a shade (`/platform/agent/ShadeAvatar`)
- * under another; every reader asks by identity and read nothing. A giver
- * with no identity at all (a login screen) is a person nobody can ask
- * about, and is skipped.
+ * ⭐ Acting in the world mints no standing (floor D28): the dispatch tap that
+ * turned a command into a participation bucket is gone, and so is the labor
+ * tap that routed it to a place's author. A dispatch still FIRES — a
+ * settling ship counts the acts aboard her — but neither ledger gets a row,
+ * while the event's receive side stays locked (floor D35). And the
+ * participation pass still runs one at a time.
  *
  * EventApi is wired with a transient `EventRegistry`; Mongo is faked with an
- * in-memory collection; the recompute scheduler is stubbed so boot() leaves
- * no real timer.
+ * in-memory collection; the recompute scheduler is stubbed so the warm
+ * leaves no real timer.
  */
 
 import "../../../../../test-bootstrap";
@@ -21,6 +18,7 @@ import { EventApi } from '../../../../api/event';
 import EventRegistry from '../../registry/EventRegistry';
 import { StuffApi } from '../../../../api/stuff';
 import ParticipationStandings from '../../standings/ParticipationStandings';
+import ProducerStandings from '../../standings/ProducerStandings';
 import { makeStuffAtPath, asSystem } from '../../../../lib/security/__tests__/test-setup';
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { Idea } from '../../../../lib/stuff/Idea';
@@ -52,7 +50,6 @@ async function flush(): Promise<void> {
 }
 
 const PRIMARY = '/platform/agent/PrimaryAvatar';
-const SHADE = '/platform/agent/ShadeAvatar';
 
 /**
  * Mint a registered Stuff of `lineage` (its template row) carrying the
@@ -121,7 +118,7 @@ afterEach(() => {
 });
 
 /**
- * Arm the dispatch tap + recompute schedule the way production does
+ * Arm the dispatch lock + recompute schedule the way production does
  * since the boot() retirement: the ParticipationStandings singleton's
  * warm (its template stamp is what the widened Logic gate admits).
  */
@@ -137,97 +134,36 @@ async function bootConsumer(): Promise<void> {
   await s.warm();
 }
 
-describe('ConsumerLogic keys participation on the person', () => {
-  it('stores a dispatch bucket under the identity path, not the live stuffId or the lineage', async () => {
+/** Warm the labor standings singleton the way production does. */
+async function bootProducer(): Promise<void> {
+  const s =
+    StuffApi.findByTemplatePath<ProducerStandings>('/platform/idea/standings/ProducerStandings') ??
+    makeStuffAtPath(() => new ProducerStandings(), '/platform/idea/standings/ProducerStandings');
+  await s.warm();
+}
+
+describe('acting in the world writes no standing (floor D28)', () => {
+  it('⭐ a dispatch writes no participation_events and no producer_events row', async () => {
     await bootConsumer();
+    await bootProducer();
     const giver = await mint(PRIMARY, '/platform/agent/Avatar/p1');
-
     fireDispatch(giver.stuffId, 'cmd-1');
-    await flush();
-
-    expect(await asSystem(() => ConsumerApi.eventsFor(giver.stuffId))).toHaveLength(0);
-    expect(await asSystem(() => ConsumerApi.eventsFor(PRIMARY))).toHaveLength(0);
-    const rows = await asSystem(() => ConsumerApi.eventsFor('/platform/agent/Avatar/p1'));
-    expect(rows).toHaveLength(1);
-    expect(rows[0]!.subject).toBe('/platform/agent/Avatar/p1');
-  });
-
-  it('⭐ two players cloned from ONE row are two subjects', async () => {
-    await bootConsumer();
-    const a = await mint(PRIMARY, '/platform/agent/Avatar/p1');
-    const b = await mint(PRIMARY, '/platform/agent/Avatar/p2');
-    fireDispatch(a.stuffId, 'cmd-a');
-    fireDispatch(b.stuffId, 'cmd-b');
-    await flush();
-
-    expect(await asSystem(() => ConsumerApi.eventsFor('/platform/agent/Avatar/p1'))).toHaveLength(1);
-    expect(await asSystem(() => ConsumerApi.eventsFor('/platform/agent/Avatar/p2'))).toHaveLength(1);
-    expect(await asSystem(() => ConsumerApi.eventsFor(PRIMARY))).toHaveLength(0);
-  });
-
-  it('⭐ a shade continues its person — one log across bodies', async () => {
-    await bootConsumer();
-    const living = await mint(PRIMARY, '/platform/agent/Avatar/p1');
-    fireDispatch(living.stuffId, 'cmd-a');
-    await flush();
-
-    // Death: the living body goes, a shade of the same person stands.
-    StuffApi.unregister(living);
-    const shade = await mint(SHADE, '/platform/agent/Avatar/p1');
-    // Another real-time bucket, so the {subject, bucket} dedup does not
-    // collapse the second credit (this is about the key, not the dedup).
-    EventApi.fire(
-      new CommandDispatchedEvent({
-        subjectId: shade.stuffId,
-        commandId: 'cmd-b',
-        at: 4242,
-        realAt: 2_000_000,
-      })
-    );
-    await flush();
-
-    expect(await asSystem(() => ConsumerApi.eventsFor('/platform/agent/Avatar/p1'))).toHaveLength(2);
-    expect(await asSystem(() => ConsumerApi.eventsFor(SHADE))).toHaveLength(0);
-  });
-
-  it('an NPC (no minted identity) keys on its own row — identity falls back to it', async () => {
-    await bootConsumer();
-    const npc = await mint('/test/agent/bartender');
-    fireDispatch(npc.stuffId, 'cmd-n');
-    await flush();
-    expect(await asSystem(() => ConsumerApi.eventsFor('/test/agent/bartender'))).toHaveLength(1);
-  });
-
-  it('⭐ a giver with no identity at all — a login screen — earns nothing (D3)', async () => {
-    await bootConsumer();
-    const login = await mint(null);
-    fireDispatch(login.stuffId, 'cmd-l');
-    await flush();
-    expect(await asSystem(() => ConsumerApi.eventsFor(login.stuffId))).toHaveLength(0);
-    // Nothing in the ledger (the store also holds the seeded settings row).
-    expect([...store.values()].filter((d) => 'bucket' in d)).toHaveLength(0);
-  });
-});
-
-describe('a burst of commands in one bucket reads the ledger once (db-performance H1)', () => {
-  it('three commands, one bucket → one dedup read; a new bucket reads again', async () => {
-    await bootConsumer();
-    const giver = await mint(PRIMARY, '/platform/agent/Avatar/p7');
-    const pm = PersistenceManager.get();
-    const dedup = () =>
-      vi.mocked(pm.find).mock.calls.filter(([c, q]) => c === 'participation_events' && 'bucket' in (q as object)).length;
-    const before = dedup();
-    fireDispatch(giver.stuffId, 'cmd-1');
-    await flush();
     fireDispatch(giver.stuffId, 'cmd-2');
-    fireDispatch(giver.stuffId, 'cmd-3');
     await flush();
-    expect(dedup() - before).toBe(1);
-    expect(await asSystem(() => ConsumerApi.eventsFor('/platform/agent/Avatar/p7'))).toHaveLength(1);
-    EventApi.fire(new CommandDispatchedEvent({ subjectId: giver.stuffId, commandId: 'cmd-4', at: 4242, realAt: 9_000_000 }));
-    await flush();
-    expect(dedup() - before).toBe(2);
-    expect(await asSystem(() => ConsumerApi.eventsFor('/platform/agent/Avatar/p7'))).toHaveLength(2);
+    const ledgers = [...store.values()].filter((d) => 'bucket' in d);
+    expect(ledgers).toEqual([]);
+    expect(await asSystem(() => ConsumerApi.eventsFor('/platform/agent/Avatar/p1'))).toHaveLength(0);
+  });
+
+  it('the event stays receive-locked: a class that is not its listener cannot subscribe (D35)', async () => {
+    await bootConsumer();
+    class Snoop extends Idea {
+      listen(): void {
+        EventApi.on(CommandDispatchedEvent.KIND, () => undefined);
+      }
+    }
+    const snoop = makeStuffAtPath(() => new Snoop(), '/test/snoop');
+    expect(() => snoop.listen()).toThrow();
   });
 });
 
@@ -269,9 +205,8 @@ describe('the scheduled recompute runs one pass at a time (ceramics drive, run 3
     fire!();
     await flush();
     expect(logReads).toHaveLength(1);
-    // A person acts: the next fire reads the log again.
-    const giver = await mint(PRIMARY, '/platform/agent/Avatar/p9');
-    fireDispatch(giver.stuffId, 'cmd-9');
+    // A row is written (the harness's append): the next fire reads the log again.
+    await ConsumerApi.append({ subject: '/platform/agent/Avatar/p9', realAt: 1_000_000 });
     await flush();
     fire!();
     await flush();
