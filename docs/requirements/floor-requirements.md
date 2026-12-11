@@ -261,8 +261,8 @@ Speaker · nominations are closed · not standing · the vote is not open.
 
 ### What others see
 
-- The **livestream crawl**: a bill's certified carriage, enactment or veto as one crawl line each. What others see of a
-  house's election: ⚠ open (E5).
+- The **livestream crawl**: a bill's certified carriage, enactment or veto as one crawl line each. A house's election: the
+  global office-changed event when its Speaker is seated (E5).
 - The **front page**: the Fund chamber row.
 - **Notices**: the author when their bill is seconded, carried, enacted, vetoed or lapsed; a candidate when nominations
   close and when the count is certified.
@@ -501,7 +501,9 @@ The owner's ruling (*Surface decisions*) is all that is decided. To go through w
 - ~~**E4**~~ — which houses: **decided** (the owner, 2026-12-10: *"a, every house"*) — every vacant Speaker seat, by
   the same mechanism. At go-live the Consumer House (everyone holding the grant) can elect its Speaker too; the Labor
   House, with no standing, cannot close its nominations and its seat waits.
-- **E5** — what others see when a Speaker is elected.
+- ~~**E5**~~ — what others see: **decided** (the owner, 2026-12-10: *"office appointments of any kind should be global
+  events on EventApi besides that I dont care who listens"*) — a Speaker seated fires the global office-changed event,
+  as every office change does; this build adds no listener of its own (the crawl's existing one stays).
 - **E6** — the old hand-posted trigger and its "what to watch" numbers.
 - **E7** — the commands and their syntax, and the transcript and drive steps 13–17, from E1–E6.
 
