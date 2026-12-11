@@ -103,3 +103,16 @@ This is recorded as a constraint in
   resolve-on-read identity ref (the vista-reference shape)
 - [subsystems/boundary.md](../../subsystems/boundary.md) —
   Door/Window, the conduit seams
+
+
+## From GitLab #70 — Look through an exit: an MQL hop operator, refuse past one room (moved 2026-12-11)
+
+> Filed 2026-10-17; moved here when issues became defects only. The issue text, as filed:
+
+- `look north` = the **exit itself** (door, obstruction, state).
+- Through: a chain operator (strawman `:x`). `here:x` = the rooms beyond every exit; `here:x:east`; `here:x:waterfall` (a neighbour keyword, which never collides with a detail, since the bare keyword stays in the room).
+- `look` refuses anything past **one hop** and any exit that blocks sight (closed door, dark). The grammar stays general.
+- Ship a default **alias** (e.g. `peer east` → `look here:x:east`) rather than a verb.
+
+---
+_Found in the 2026-10-17 live usability pass on mud.panterasbox.com._

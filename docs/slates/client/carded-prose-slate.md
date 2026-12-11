@@ -150,3 +150,13 @@ Two ways out, and they are this slate's existing fork:
    copy rather than the only copy.
 
 Either fixes the placement drill-in; only (1) fixes the floor puddle.
+
+
+## From GitLab #57 — Reading a document inline: a document card plus `--raw` (moved 2026-12-11)
+
+> Filed 2026-10-17; moved here when issues became defects only. The issue text, as filed:
+
+Documents are read by opening them in Monaco in the CMS. Keep that as the full view. Add a **smaller document card** for reading inline without changing views (feed size, with "open in editor" to escalate), and a `--raw` option to print YAML/JSON in the terminal. Today `cat` works for instruments but is undiscoverable, `read` handles in-world objects only, and `wallet` lists instruments but can't open one.
+
+---
+_Found in the 2026-10-17 live usability pass on mud.panterasbox.com._
