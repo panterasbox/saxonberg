@@ -139,6 +139,10 @@ the subject; posts are its record.*
 - **Decay and the rolls for every kind of standing** → a general roll model, later (§ 7q item 3).
 - **A consumer-standing framework through beats and tropes** → go-live § 14.3, when consumer opens beyond the grant.
 - **Any labor faucet** → when labor is designed.
+- **The full producer → labor code rename** (the stock value, its Api and classes, the collections, the settings) →
+  [labor-code-sweep-slate](../slates/tech-debt/labor-code-sweep-slate.md), its own build after the capital faucet
+  lands (the owner, 2026-12-10: *"leave it out, separate build after the faucet"*). This build renames only the
+  house and its seat.
 - **Turning off the nightly wipe** → data-and-backups-slate; while it runs, positions, accounts and seats are wiped
   nightly (the archive build's precedent).
 

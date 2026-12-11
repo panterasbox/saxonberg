@@ -9,6 +9,8 @@
 > parameter key · the Speaker's office key and title · the tests · the identifier note in
 > influence.md, deleted · the docs' backticked identifiers, renamed to match
 > **Size:** a tail — one refactor sweep, any build worktree, no design left
+> **When:** its own build **after the capital faucet (build 0b) lands** — the owner, 2026-12-10 (the faucet writes through
+> the same influence substrate this round). The floor build renames only the Labor House and its seat (`speaker-labor-house`).
 
 ## Why
 
