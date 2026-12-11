@@ -1,0 +1,71 @@
+# The house rules of the lounge and Dave's Bar — the first house rules, under
+# the House Rules Act. Written from what is shipped: the lounge's sanctuary
+# refusal, the check rack, and Dave's `enforces` brain (the barkeep is the
+# bar's only enforcement, and only while on shift). The holder today is the
+# `lounge` group (saxonberg-lounge pack.yaml); the Title Act's grant of the bar
+# to the founder's Compact character is not yet made (title-act/S.2).
+title: House Rules of the Lounge and Dave's Bar
+instrument: prohibition
+status: draft
+version: v0
+enactment:
+  process: proprietary
+  body: the lounge group
+  when: ""
+  deliberation:
+    - docs/subsystems/retail.md § The check rack
+    - packages/server/src/mud/lib/behavior/enforces.ts
+    - packages/server/src/mud/world/lounge/Lounge.ts (combatSanctuaryRefusal)
+articles:
+  - id: "1"
+    title: The lounge
+    provisions:
+      - id: "1.1"
+        text: >-
+          No fight may start in the lounge. One who tries is told: "Not in
+          here. The lounge is for talk — take it next door."
+        enforcement: wall
+        cites: [harm-act/1.2]
+        deliberation: [LoungeMixin.combatSanctuaryRefusal]
+      - id: "1.2"
+        text: >-
+          Be nice.
+        enforcement: norm
+        deliberation: ["the lounge's hand-lettered sign — 'BE NICE'"]
+      - id: "1.3"
+        text: >-
+          Steel may be checked at the rack by the north door and taken up again
+          on the way out. Checking is not required to pass.
+        enforcement: wall
+        deliberation: [the lounge check rack — CheckRack accepts arms only; no gate refuses entry]
+  - id: "2"
+    title: Dave's Bar
+    provisions:
+      - id: "2.1"
+        text: >-
+          No visible weapon in the bar. The barkeep, while on shift and in the
+          room, warns an armed patron once. One still visibly armed the next
+          time he looks is put on the bar's list, ordered out, and put out into
+          the lounge by force.
+        enforcement: witness
+        state: "only while the barkeep is on shift and on the floor; his station is the office, from which he hears fights and nothing else; a concealed weapon passes"
+        deliberation: [enforces.ts — warn, 86, order out, fight rush south]
+      - id: "2.2"
+        text: >-
+          No fighting in the bar. The barkeep comes when he hears a fight, calls
+          "Hey! Break it up — not in my house.", gives one beat's grace, then
+          subdues the fighter he believes started it — the one least hurt.
+          Against a weapon, three or more fighters, or a blow to himself, he
+          takes up the office's stun baton first.
+        enforcement: witness
+        state: "a fighter is not put on the list for fighting; off shift, nobody keeps order; he judges by who looks least hurt, not by the record of harm"
+        deliberation: [enforces.ts — the fight ladder; the office stun baton]
+      - id: "2.3"
+        text: >-
+          The bar keeps a list of those it has put out for carrying arms. A
+          patron already on it who comes in armed is put out without a warning.
+          No member reads the list.
+        enforcement: witness
+        cites: [interpretation-act/5.1]
+        state: "nothing refuses entry or service to one on the list; only an armed patron is acted on"
+        deliberation: [/world/lounge/place/bar/records/eighty-six]
