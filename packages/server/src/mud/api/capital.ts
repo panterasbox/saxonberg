@@ -27,6 +27,10 @@ import { HotReloadApi } from './hot-reload';
 import { CapitalLogic } from '../platform/idea/api/CapitalLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { EventApi } from './event';
+import type { Subscription } from './event';
+import { Events } from '../lib/events';
+import { ExecutionContextApi } from './execution-context';
 import type { ApiNeed } from './security';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
@@ -97,8 +101,40 @@ export class CapitalApi {
    * before the first read, never on it. Without it every read is zero.
    */
   static readonly needs: readonly ApiNeed[] = [
-    () => StuffApi.singletonSync('/platform/idea/standings/CapitalStandings', () => new CapitalStandings()).warm(),
+    async () => {
+      await StuffApi.singletonSync('/platform/idea/standings/CapitalStandings', () => new CapitalStandings()).warm();
+      CapitalApi.#armLoginListener();
+    },
   ];
+
+  /** The login subscription (D4, D12) — held so arming twice is a no-op. */
+  static #loginSub: Subscription<{ playerId: string; userId: string }> | null = null;
+
+  /**
+   * Arm the login listener: every login re-answers the account's holders and
+   * grants a pending founding-supporter deed. ⚠ An event runs in its
+   * emitter's frame, where every gated capital read would refuse it — so the
+   * answer runs under THIS Api's root (only the Api tier may open one), and
+   * the logic's gated `answerLogin` does the work in the logic's own frame.
+   */
+  static #armLoginListener(): void {
+    if (CapitalApi.#loginSub) return;
+    // Not before the event bus stands (an early boot read): the next capital call arms it.
+    if (!StuffApi.findByTemplatePath('/platform/idea/registry/EventRegistry')) return;
+    if (!StuffApi.findByTemplatePath('/platform/idea/EventSubscriptions')) return;
+    try {
+      CapitalApi.#loginSub = EventApi.on<{ playerId: string; userId: string }>(Events.PlayerLoggedIn, (p) => {
+        void Promise.resolve(
+          ExecutionContextApi.runRoot(CapitalApi, 'capital.login', () => logic().answerLogin(p), {
+            acting: { system: 'capital' },
+          }),
+        ).catch((err) => console.error('CapitalApi: a login could not be answered', err));
+      });
+    } catch (err) {
+      // @quiet only a world with no event bus (a unit test that boots none); logged loudly
+      console.error('CapitalApi: the login listener could not be armed', err);
+    }
+  }
 
   /**
    * A subject's capital standing — the weighted units of every platform
@@ -106,6 +142,7 @@ export class CapitalApi {
    * account's Compact subject holds any.
    */
   public static standingOf(subject: string): InfluenceStanding {
+    CapitalApi.#armLoginListener();
     return logic().standingOf(subject);
   }
 
@@ -115,6 +152,7 @@ export class CapitalApi {
    * cutoffs. Sync. `InfluenceApi` delegates here for `'capital'`.
    */
   public static standingForAccount(subject: string, members: readonly string[]): InfluenceStanding {
+    CapitalApi.#armLoginListener();
     return logic().standingForAccount(subject, members);
   }
 
@@ -147,6 +185,7 @@ export class CapitalApi {
     ),
   )
   public static async accountChanged(userId: string): Promise<void> {
+    CapitalApi.#armLoginListener();
     return logic().accountChanged(userId);
   }
 
@@ -159,6 +198,7 @@ export class CapitalApi {
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic'))
   public static async record(entry: CapitalEntry): Promise<void> {
+    CapitalApi.#armLoginListener();
     return logic().record(entry);
   }
 
@@ -206,6 +246,7 @@ export class CapitalApi {
    * The terms as anyone reads them — in game and on the web (D16). Public.
    */
   public static async terms(): Promise<CapitalTermsPage> {
+    CapitalApi.#armLoginListener();
     return logic().terms();
   }
 

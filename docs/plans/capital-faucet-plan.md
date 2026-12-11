@@ -503,4 +503,24 @@ path) · suite: re-runs at the next suite moment · cost: 0.
 
 ## Drive record
 
-*(appended at build time)*
+`packages/wire/tests/capital-faucet.dirty.wire.test.ts`, `reset:db` before each full run, port 2019.
+
+- **Run 1 — 10/14.** Failed 2, 9, 11, 14. Found: the login listener ran in the emitter's frame, where `getFold` refused
+  it (every login logged an error); the deed was granted only at login, while a fresh character after the reset
+  attaches through its Compact designation; `capital lines <handle>` called the gated `PlayerApi.accountOfLogin`
+  (whose account a handle is stays private — it reads the platform profile's id now); the drive's own text folding
+  kept newlines (2, 11). Fixed in `888a260bfd`.
+- **Run 2 — 13/14.** Step 14: the same class one call deeper — the listener's `CompactApi.charterBeneficiary()` was
+  refused too. A logic may not open a root, so the listener moved to `CapitalApi` (its need arms it; any capital
+  call re-arms it once the event bus stands) and runs the answer under the Api's root, into the gated
+  `CapitalLogic.answerLogin`.
+- **Run 3 — 14/14**, no capital errors in either world's log (boot, and after the restart).
+
+Soak drive: `capital-month`.
+
+## Time to merge (updated at run 3)
+| remaining step | est. | basis |
+|---|---|---|
+| owner review (+ the P16 words in the MR) | — | — |
+| `/finalize`: merge master, audit, `lint:family`, the suite, re-drive | ~1h30 | this build: family ~15 min, drive ~35 min (run 3), suite ~45 min |
+

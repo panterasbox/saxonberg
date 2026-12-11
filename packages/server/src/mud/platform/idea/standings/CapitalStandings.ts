@@ -10,8 +10,8 @@
  * `post` or `withdraw` line — posting is the switch, D8); and the ledger's
  * bookkeeping (the last line number, what each line's match and reversal
  * are). `CapitalApi`'s declared need stands it and calls {@link warm}, which
- * folds the whole ledger (`CapitalApi.recompute`) and arms the login listener
- * the founding-supporter deed rides (D12) — no `onCreate` (the ceiling).
+ * folds the whole ledger — no `onCreate` (the ceiling). The login listener
+ * the founding-supporter deed rides (D12) is the Api's.
  *
  * The fold is read synchronously — the Capital House count and `standing`
  * read the SAME map, so they cannot disagree. `CapitalLogic` is its only
@@ -121,22 +121,11 @@ export default class CapitalStandings extends CapitalStandingsBase {
     return { ok: false, reason: 'system singleton; never culled' };
   }
 
-  /** Fold the whole ledger and arm the login listener (idempotent). */
+  /** Fold the whole ledger (idempotent). The login listener is the Api's. */
   public async warm(): Promise<void> {
     // Straight to the logic: this runs INSIDE `CapitalApi`'s need, so going
     // back through the Api would ask for the need again.
-    const logic = StuffApi.singletonSync('/platform/idea/api/capital', () => new CapitalLogic());
-    await logic.recompute();
-    // The Api's own logic() factory is authoritative; at boot the
-    // statically-imported class is identical (the ProducerStandings shape).
-    try {
-      logic.installLoginListener();
-    } catch (err) {
-      // @quiet only a world with no event bus (a unit test); logged loudly, the next warm re-arms
-      // Only a world with no event bus (a unit test that boots none): the
-      // deed and the login re-answer then wait for the next warm. Loud.
-      console.error('CapitalStandings: the login listener could not be armed', err);
-    }
+    await StuffApi.singletonSync('/platform/idea/api/capital', () => new CapitalLogic()).recompute();
   }
 
   /** The fold — the capital logic's alone. */

@@ -18,7 +18,6 @@ import { StuffApi } from '../stuff';
 import { AccessApi } from '../access';
 import { ExecutionContextApi } from '../execution-context';
 import CapitalStandings from '../../platform/idea/standings/CapitalStandings';
-import { CapitalLogic } from '../../platform/idea/api/CapitalLogic';
 import CapitalLine from '../../lib/standing/CapitalLine';
 import { StreamLogic } from '../../platform/idea/api/StreamLogic';
 import Avatar from '../../platform/agent/PrimaryAvatar';
@@ -81,8 +80,6 @@ beforeEach(async () => {
   rate = 1;
   links = new Map([['111', 'u1'], ['999', 'founder']]);
   vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
-  // The login listener needs the event registry; the login path has its own test.
-  vi.spyOn(CapitalLogic.prototype, 'installLoginListener').mockImplementation(() => undefined);
   vi.spyOn(CapitalLine, 'all').mockImplementation(async () => [
     ...(posted ? [CapitalLine.of({ n: 1, day: '2026-01-01', at: 1, kind: 'post', version: 1, rate, era: 'beta', edition: '/e' })] : []),
     ...saved,

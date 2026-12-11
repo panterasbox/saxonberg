@@ -14,7 +14,6 @@ import { PersistApi } from '../persist';
 import { StuffApi } from '../stuff';
 import { ExecutionContextApi } from '../execution-context';
 import CapitalStandings from '../../platform/idea/standings/CapitalStandings';
-import { CapitalLogic } from '../../platform/idea/api/CapitalLogic';
 import CapitalLine from '../../lib/standing/CapitalLine';
 import Avatar from '../../platform/agent/PrimaryAvatar';
 import { Stuff } from '../../lib/stuff/Stuff';
@@ -46,8 +45,6 @@ beforeEach(async () => {
   draft = { title: 'Beta capital terms', short: 'Short.', tickerLine: 'Support while we are live…', rate: 1, era: 'beta', sections: [] };
   split = null;
   vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
-  // The login listener needs the event registry; the login path has its own test.
-  vi.spyOn(CapitalLogic.prototype, 'installLoginListener').mockImplementation(() => undefined);
   vi.spyOn(CapitalLine, 'all').mockImplementation(async () => [...saved]);
   vi.spyOn(CapitalLine, 'lastNumber').mockImplementation(async () => saved.reduce((m, l) => Math.max(m, l.n), 0));
   vi.spyOn(CapitalLine.prototype, 'save').mockImplementation(async function (this: CapitalLine) {

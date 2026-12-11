@@ -34,15 +34,12 @@ import type { CapitalMoneyFacts } from '../../../lib/standing/CapitalSplit';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
-import { EventApi } from '../../../api/event';
-import type { Subscription } from '../../../api/event';
-import { Events } from '../../../lib/events';
 import { PlayerApi } from '../../../api/player';
 import type { RefusalFacts } from '../../../lib/errors';
 
 const CapitalApiCallers = SecurityPolicies.FromModule('/api/capital#CapitalApi');
 
-/** The listener's arming is also the standings singleton's (the ProducerStandings shape). */
+/** The fold's warm is also the standings singleton's (the ProducerStandings shape). */
 const CapitalBootCallers = SecurityPolicies.AnyOf(
   CapitalApiCallers,
   SecurityPolicies.FromTemplate('/platform/idea/standings/CapitalStandings'),
@@ -934,26 +931,10 @@ async function onLoginImpl(p: { playerId: string; userId: string }): Promise<voi
 
 @Unshadowable
 export class CapitalLogic extends ApiLogic {
-  /** The login subscription — retained so re-arming is a no-op. */
-  private loginSub: Subscription<{ playerId: string; userId: string }> | null = null;
-
-  /**
-   * Arm the login listener (idempotent): every login re-answers the
-   * account's holders (D4). Called at the standings singleton's warm.
-   */
-  @CallSecurity(CapitalBootCallers)
-  public installLoginListener(): void {
-    if (this.loginSub) return;
-    this.loginSub = EventApi.on<{ playerId: string; userId: string }>(Events.PlayerLoggedIn, (p) => {
-      void onLoginImpl(p).catch((err) => console.error('CapitalLogic: a login could not be answered', err));
-    });
-  }
-
-  /** @hook A hot reload destructs the singleton: its listener goes with it. */
-  public override onDestruct(): void {
-    this.loginSub?.unsubscribe();
-    this.loginSub = null;
-    super.onDestruct();
+  /** See {@link CapitalApi} — the login listener's answer (D4, D12), under the Api's root. */
+  @CallSecurity(CapitalApiCallers)
+  public async answerLogin(p: { playerId: string; userId: string }): Promise<void> {
+    return onLoginImpl(p);
   }
 
   /** See {@link CapitalApi.standingOf}. */

@@ -15,7 +15,6 @@ import { StuffApi } from '../stuff';
 import { AccessApi } from '../access';
 import { ExecutionContextApi } from '../execution-context';
 import CapitalStandings from '../../platform/idea/standings/CapitalStandings';
-import { CapitalLogic } from '../../platform/idea/api/CapitalLogic';
 import CapitalLine from '../../lib/standing/CapitalLine';
 import type { CapitalLineFields } from '../../lib/standing/CapitalLine';
 import { User } from '../../lib/identity/User';
@@ -68,8 +67,6 @@ beforeEach(async () => {
   ];
   links = new Map([['111', 'u1']]);
   vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
-  // The login listener needs the event registry; the login path has its own test.
-  vi.spyOn(CapitalLogic.prototype, 'installLoginListener').mockImplementation(() => undefined);
   vi.spyOn(CapitalLine, 'all').mockImplementation(async () => ledger.map((f) => CapitalLine.of(f)));
   vi.spyOn(TwitchProfile, 'findByTwitchUserId').mockImplementation(async (id: string) => {
     const user = links.get(id);
