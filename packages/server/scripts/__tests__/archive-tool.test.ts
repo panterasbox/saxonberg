@@ -1,6 +1,6 @@
 /**
  * The archive's box tool (archive plan W6), over an in-memory database: the
- * five acts, every opening with both shares, a restore that only adds, and
+ * six acts, every opening with both shares, a restore that only adds, and
  * a log that never holds a share.
  */
 
@@ -267,6 +267,8 @@ describe('rekey', () => {
     renameSync(join(cwd, 'archivist.share'), join(cwd, 'old-archivist.share'));
     expect(await tool('rekey', "Wren's share was lost")).toBe(0);
     expect(lines[0]).toBe('Made a new key and split it in two. Copies from tonight use it; older copies keep the old key.');
+    // ⭐ rekey's copy line, byte for byte, now that its body is the shared copyNow.
+    expect(lines[lines.length - 1]).toBe("Made a copy under the new key. Restart the server so tonight's copy uses it.");
     const rekeys = events('re-key');
     expect(rekeys).toHaveLength(2);
     expect(rekeys[1]).toMatchObject({ reason: "Wren's share was lost" });
@@ -276,6 +278,78 @@ describe('rekey', () => {
     const oldest = new ArchiveStore({ dir: box, offBoxUrl: pathToFileURL(off).href }).boxCopies().slice(-1)[0]!;
     const opened = await RecordCopy.open(readFileSync(join(box, 'copies', oldest)), await KeyShares.combine(oldPm, oldAr));
     expect(opened.collections.users).toHaveLength(2);
+  });
+});
+
+describe('copy (data-capacity D10)', () => {
+  /** keygen, with the public key it wrote put in the tool's env. */
+  async function keyed(): Promise<string> {
+    expect(await tool('keygen')).toBe(0);
+    const recipient = /ARCHIVE_RECIPIENT=(\S+)/.exec(readFileSync(join(cwd, '.env'), 'utf-8'))![1]!;
+    ctx.env.ARCHIVE_RECIPIENT = recipient;
+    return recipient;
+  }
+
+  it('lands a copy on the box and off it, logs it, and takes no share', async () => {
+    const recipient = await keyed();
+    expect(await tool('copy')).toBe(0);
+    expect(lines).toEqual([
+      expect.stringMatching(/^copy \d{4}-\d\d-\d\d \d\d:\d\d · \d+ collections · [\d.]+ (B|KB|MB|GB) · on the box and off it · logged$/),
+    ]);
+    const boxed = new ArchiveStore({ dir: box, offBoxUrl: pathToFileURL(off).href }).boxCopies();
+    expect(boxed).toHaveLength(1);
+    expect(existsSync(join(off, boxed[0]!))).toBe(true);
+    const [row] = events('copy');
+    expect(row).toMatchObject({
+      outcome: 'ok',
+      facts: { key: KeyShares.keyOf(recipient), box: true, offBox: true },
+    });
+    expect((row!.facts as Row).failure).toBeUndefined();
+    expect(typeof (row!.facts as Row).fingerprint).toBe('string');
+    expect((row!.facts as Row).bytes).toBeGreaterThan(0);
+    expect((row!.facts as Row).collections).toBeGreaterThan(0);
+  });
+
+  it('refuses when copies are not configured, naming what is missing', async () => {
+    await keyed();
+    delete ctx.env.ARCHIVE_OFFBOX_URL;
+    expect(await tool('copy')).toBe(1);
+    expect(lines).toEqual(['ARCHIVE_OFFBOX_URL must be set: a copy seals to the public key and lands on the box and off it.']);
+    delete ctx.env.ARCHIVE_RECIPIENT;
+    expect(await tool('copy')).toBe(1);
+    expect(lines[0]).toMatch(/^ARCHIVE_RECIPIENT, ARCHIVE_OFFBOX_URL must be set/);
+    expect(events('copy')).toHaveLength(0);
+  });
+
+  it('refuses with no key in the log', async () => {
+    ctx.env.ARCHIVE_RECIPIENT = await identityToRecipient(await generateX25519Identity());
+    expect(await tool('copy')).toBe(1);
+    expect(lines).toEqual(['The archive has no key yet; make one with `archive keygen`.']);
+    expect(events('copy')).toHaveLength(0);
+  });
+
+  it("refuses a public key that is not the log's newest re-key, and writes nothing", async () => {
+    const recipient = await keyed();
+    ctx.env.ARCHIVE_RECIPIENT = await identityToRecipient(await generateX25519Identity());
+    expect(await tool('copy')).toBe(1);
+    expect(lines).toEqual([
+      `ARCHIVE_RECIPIENT is not the archive's newest key; set it to the newest re-key's public key, ${recipient}.`,
+    ]);
+    expect(events('copy')).toHaveLength(0);
+    expect(new ArchiveStore({ dir: box, offBoxUrl: pathToFileURL(off).href }).boxCopies()).toHaveLength(0);
+  });
+
+  it('a failed landing is a logged failed copy, a line saying so, and exit 1', async () => {
+    await keyed();
+    ctx.env.ARCHIVE_OFFBOX_URL = pathToFileURL(join(off, 'nowhere')).href;
+    expect(await tool('copy')).toBe(1);
+    expect(lines).toEqual([
+      expect.stringMatching(/^copy \d{4}-\d\d-\d\d \d\d:\d\d · \d+ collections · .+ · FAILED \(off-box-unreachable\) · logged$/),
+    ]);
+    expect(events('copy')[0]).toMatchObject({
+      outcome: 'failed',
+      facts: { box: true, offBox: false, failure: 'off-box-unreachable' },
+    });
   });
 });
 

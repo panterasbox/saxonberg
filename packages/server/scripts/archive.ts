@@ -8,6 +8,7 @@
  *   pnpm -C packages/server archive restore "<cause>" --shares <pm> <archivist> [--from <copy>]
  *   pnpm -C packages/server archive resplit --shares <pm> <archivist>
  *   pnpm -C packages/server archive rekey "<reason>" [--env <file>]
+ *   pnpm -C packages/server archive copy
  *
  * The nightly copy is the running server's (`ArchiveApi`). Every act here
  * that OPENS a copy takes both shares — the Prime Minister's and the
@@ -30,9 +31,16 @@
  *   - `resplit` splits the same key afresh (after an appointment), writing
  *     the new pair beside the old and renaming, so a failure leaves the old
  *     pair whole.
+ *   - `copy` makes the nightly copy now: reads everything, seals it to the
+ *     public key in `ARCHIVE_RECIPIENT`, lands it on the box and off it, and
+ *     logs a `copy`. It takes no share and opens nothing, and runs with the
+ *     world up or stopped (stopped, the copy is complete). It refuses a
+ *     public key that is not the log's newest re-key — the server's
+ *     `key-mismatch`, a refusal here because a person is watching. Its body
+ *     is the same `copyNow` that `rekey` runs.
  *
- * Reads `MONGODB_URI`, `MONGODB_DATABASE`, `ARCHIVE_DIR`, `ARCHIVE_OFFBOX_URL`
- * and `PORT` from the env. Outside the mud taxonomy, like `record-sizes.ts`:
+ * Reads `MONGODB_URI`, `MONGODB_DATABASE`, `ARCHIVE_DIR`, `ARCHIVE_OFFBOX_URL`,
+ * `ARCHIVE_RECIPIENT` (for `copy`) and `PORT` from the env. Outside the mud taxonomy, like `record-sizes.ts`:
  * a script.
  */
 
@@ -42,7 +50,7 @@ import { basename, join, resolve } from 'node:path';
 import { MongoClient, type Db } from 'mongodb';
 import { generateX25519Identity } from 'age-encryption';
 import { RecordCopy, type CopiedCollections, type OpenedCopy } from '../src/backend/RecordCopy';
-import { ArchiveStore } from '../src/backend/ArchiveStore';
+import { ArchiveStore, type LandingFailure } from '../src/backend/ArchiveStore';
 import { KeyShares, KeySharesError, type KeyShare } from '../src/backend/KeyShares';
 import { loadDocs } from './gen-schema';
 
@@ -140,6 +148,21 @@ function copyWords(at: number): string {
   return `${d.getDate()} ${MONTHS[d.getMonth()]!} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
+/** `2026-12-11 03:12`, local. */
+function copyStamp(at: number): string {
+  const d = new Date(at);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
+}
+
+/** `14.2 MB`, `1.2 GB`. */
+function sizeWords(bytes: number): string {
+  if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
+  if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${bytes} B`;
+}
+
 /** True when something answers on the server's port. */
 async function worldIsUp(port: string): Promise<boolean> {
   try {
@@ -182,9 +205,9 @@ async function record(db: Db, row: Record<string, unknown>): Promise<void> {
 }
 
 /** The newest re-key row, or null. */
-async function newestReKey(db: Db): Promise<{ facts: { key: string } } | null> {
+async function newestReKey(db: Db): Promise<{ facts: { key: string; recipient?: string } } | null> {
   const rows = await db.collection('archive_events').find({ kind: 're-key' }).sort({ at: -1 }).limit(1).toArray();
-  return (rows[0] as unknown as { facts: { key: string } } | undefined) ?? null;
+  return (rows[0] as unknown as { facts: { key: string; recipient?: string } } | undefined) ?? null;
 }
 
 /** Read two share files; refuses anything but two. */
@@ -406,16 +429,36 @@ async function rekey(db: Db, ctx: ToolContext, reason: string, envFile: string):
     'Made a new key and split it in two. Copies from tonight use it; older copies keep the old key.',
   );
   // ⭐ One copy at once under the new key: safety never waits on the restart.
+  const made = await copyNow(db, store, recipient);
+  ctx.out(`Made a copy under the new key${made.failure ? ` — FAILED (${made.failure})` : ''}. Restart the server so tonight's copy uses it.`);
+}
+
+/** What one immediate copy was. */
+interface MadeCopy {
+  at: number;
+  collections: number;
+  bytes: number;
+  failure?: LandingFailure;
+}
+
+/**
+ * ⭐ The one immediate copy, shared by `rekey` and `copy`: read everything,
+ * seal it to `recipient`, land it on the box and off it, and log a `copy`
+ * with the same facts as the server's nightly copy. A failed landing is
+ * logged `failed` and returned, never thrown.
+ */
+async function copyNow(db: Db, store: ArchiveStore, recipient: string): Promise<MadeCopy> {
   const at = Date.now();
   const collections = await ArchiveStore.readAll(db);
   const sealed = await RecordCopy.seal(collections, recipient, at);
   const landing = await store.land(sealed.bytes, at);
+  const count = Object.keys(collections).length;
   await record(db, {
     at,
     kind: 'copy',
     outcome: landing.failure ? 'failed' : 'ok',
     facts: {
-      collections: Object.keys(collections).length,
+      collections: count,
       bytes: sealed.bytes.byteLength,
       fingerprint: sealed.fingerprint,
       key: KeyShares.keyOf(recipient),
@@ -424,7 +467,32 @@ async function rekey(db: Db, ctx: ToolContext, reason: string, envFile: string):
       ...(landing.failure ? { failure: landing.failure } : {}),
     },
   });
-  ctx.out(`Made a copy under the new key${landing.failure ? ` — FAILED (${landing.failure})` : ''}. Restart the server so tonight's copy uses it.`);
+  return { at, collections: count, bytes: sealed.bytes.byteLength, ...(landing.failure ? { failure: landing.failure } : {}) };
+}
+
+/** `copy`: the nightly copy, now. Returns false when the landing failed. */
+async function copy(db: Db, ctx: ToolContext): Promise<boolean> {
+  const missing = ['ARCHIVE_RECIPIENT', 'ARCHIVE_DIR', 'ARCHIVE_OFFBOX_URL'].filter((name) => !ctx.env[name]);
+  if (missing.length > 0) {
+    throw new ToolRefusal(`${missing.join(', ')} must be set: a copy seals to the public key and lands on the box and off it.`);
+  }
+  const recipient = ctx.env.ARCHIVE_RECIPIENT!;
+  const store = ArchiveStore.fromEnv(ctx.env)!;
+  const current = await newestReKey(db);
+  if (!current) throw new ToolRefusal('The archive has no key yet; make one with `archive keygen`.');
+  if (KeyShares.keyOf(recipient) !== current.facts.key) {
+    throw new ToolRefusal(
+      `ARCHIVE_RECIPIENT is not the archive's newest key; set it to the newest re-key's public key${current.facts.recipient ? `, ${current.facts.recipient}` : ''}.`,
+    );
+  }
+  const made = await copyNow(db, store, recipient);
+  const head = `copy ${copyStamp(made.at)} · ${made.collections.toLocaleString('en-US')} collections · ${sizeWords(made.bytes)}`;
+  if (made.failure) {
+    ctx.out(`${head} · FAILED (${made.failure}) · logged`);
+    return false;
+  }
+  ctx.out(`${head} · on the box and off it · logged`);
+  return true;
 }
 
 /* ─────────────────────────────── the entry ─────────────────────────────── */
@@ -447,10 +515,10 @@ function parse(argv: string[]): { verb: string; words: string; shares: string[];
   return { verb, words: words.join(' ').trim(), shares, ...(from ? { from } : {}), ...(env ? { env } : {}) };
 }
 
-/** Run one act; 0 on success, 1 on a refusal or a failed drill. */
+/** Run one act; 0 on success, 1 on a refusal, a failed drill or a failed copy. */
 export async function run(argv: string[], ctx: ToolContext): Promise<number> {
   const args = parse(argv);
-  const acts = ['keygen', 'drill', 'restore', 'resplit', 'rekey'];
+  const acts = ['keygen', 'drill', 'restore', 'resplit', 'rekey', 'copy'];
   try {
     if (!acts.includes(args.verb)) {
       throw new ToolRefusal(`archive: one of ${acts.join(', ')}.`);
@@ -474,6 +542,8 @@ export async function run(argv: string[], ctx: ToolContext): Promise<number> {
         case 'resplit':
           await resplit(db, ctx, args.shares);
           return 0;
+        case 'copy':
+          return (await copy(db, ctx)) ? 0 : 1;
         default:
           await rekey(db, ctx, args.words, envFile);
           return 0;
