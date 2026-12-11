@@ -241,8 +241,13 @@ async function seatKeeping(chamber: Chamber): Promise<string | null> {
   return null;
 }
 
-/** The seat `actor` exercises over `chamber`'s ledger, or null — its holder, or its vacancy's default holder. */
-async function keeps(actor: Stuff | null, chamber: Chamber): Promise<string | null> {
+/**
+ * The seat whoever is acting exercises over `chamber`'s ledger, or null —
+ * its holder, or its vacancy's default holder. Reads the acting person
+ * itself: it is never asked about anyone else.
+ */
+async function keeps(chamber: Chamber): Promise<string | null> {
+  const actor = actingStuff();
   if (!actor) return null;
   const seat = await seatKeeping(chamber);
   return seat !== null && (await CompactApi.holdsOffice(actor, seat)) ? seat : null;
@@ -299,7 +304,11 @@ async function editionPages(path: string): Promise<string[]> {
   return Array.isArray(pages) ? pages.filter((p): p is string => typeof p === 'string') : [];
 }
 
-/** Only Fund has terms (ruling 14): any other chamber's word is refused. */
+/**
+ * Only Fund has terms (ruling 14): any other chamber's word is refused.
+ *
+ * @nothing `null` — the chamber has terms; there is nothing to refuse.
+ */
 function termsRefusal(chamber: string): StandingAnswer | null {
   if (chamber === 'fund') return null;
   return (['play', 'make'] as string[]).includes(chamber)
@@ -366,7 +375,7 @@ async function postImpl(chamber: string): Promise<StandingAnswer> {
   const no = termsRefusal(chamber);
   if (no) return no;
   const actor = actingStuff();
-  const seat = await keeps(actor, 'fund');
+  const seat = await keeps('fund');
   if (!actor || !seat) return refused('standing-post-not-seat');
   const fold = foldOrNull();
   if (!fold || !active()) return refused('standing-no-draft');
@@ -405,7 +414,7 @@ async function withdrawImpl(chamber: string): Promise<StandingAnswer> {
   const no = termsRefusal(chamber);
   if (no) return no;
   const actor = actingStuff();
-  const seat = await keeps(actor, 'fund');
+  const seat = await keeps('fund');
   if (!actor || !seat) return refused('standing-withdraw-not-seat');
   const fold = foldOrNull();
   if (!fold || !active()) return refused('standing-nothing-to-withdraw');
@@ -699,7 +708,7 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
   const actor = actingStuff();
   // Not a keeper of any chamber: refused before a line is looked up (nothing
   // about the ledger is told to someone with no seat over it).
-  if (!actor || !(await keeps(actor, 'fund') ?? await keeps(actor, 'make') ?? await keeps(actor, 'play'))) {
+  if (!actor || !(await keeps('fund') ?? await keeps('make') ?? await keeps('play'))) {
     return refused('standing-reverse-not-seat');
   }
   const fold = foldOrNull();
@@ -709,7 +718,7 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
     const line = await StandingLine.numbered(n);
     if (!line) return refused('standing-no-line', { line: n });
     // The line's chamber's office reverses it (ruling 15).
-    const seat = await keeps(actor, CHAMBER_OF_STOCK[line.stock ?? 'capital']);
+    const seat = await keeps(CHAMBER_OF_STOCK[line.stock ?? 'capital']);
     if (!seat) return refused('standing-reverse-not-seat');
     const by = fold.reversedBy.get(n);
     if (by !== undefined) return refused('standing-already-reversed', { line: n, by });
@@ -779,7 +788,7 @@ async function awardImpl(chamberWord: string, who: string, unitsWord: string, re
   const chamber = (['play', 'make', 'fund'] as const).find((c) => c === chamberWord);
   if (!chamber) return refused('standing-no-chamber', { chamber: chamberWord });
   if (chamber === 'fund') return refused('standing-fund-not-awarded');
-  const seat = await keeps(actor, chamber);
+  const seat = await keeps(chamber);
   if (!actor || !seat) return refused('standing-award-not-seat', { chamber });
   const centi = centiOf(unitsWord);
   if (centi === null) return refused('standing-award-units', { units: unitsWord });
@@ -843,7 +852,7 @@ async function holdersNamed(who: string): Promise<{ holders: string[]; lines: St
 async function linesImpl(who: string): Promise<StandingAnswer> {
   const actor = actingStuff();
   const keptStocks: Stock[] = [];
-  for (const chamber of ['fund', 'make', 'play'] as const) if (await keeps(actor, chamber)) keptStocks.push(STOCK_OF_CHAMBER[chamber]);
+  for (const chamber of ['fund', 'make', 'play'] as const) if (await keeps(chamber)) keptStocks.push(STOCK_OF_CHAMBER[chamber]);
   if (!actor || keptStocks.length === 0) return refused('standing-lines-not-seat');
   const fold = foldOrNull();
   if (!fold || !active()) return refused('standing-no-holder', { who });
