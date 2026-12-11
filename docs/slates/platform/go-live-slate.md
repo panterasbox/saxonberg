@@ -477,6 +477,57 @@ account for.
 | conversion count | `Events.PlayerFirstArrival` + `arrivedFrom` (session only) | persist the fact at the first-ever arrival |
 | sounds | `MediaAsset` provenance ([media.md](../../subsystems/media.md)) | reuse — license + source per asset |
 
+## Roundup — where the go-live list stands (2026-12-11)
+
+The owner, 2026-12-11: *"we're closing in on the last parts of the go live track … a round up of what we have left
+and see if there's anything else we need."* Status of each group in the build list below, then what the list is missing.
+
+### The list, by group
+
+| group | state |
+|---|---|
+| Moderation go-live (build 0) | ✅ MR !755 |
+| Staffing | ✅ MR !766 |
+| Court | ✅ MR !774 (polls with it) |
+| The broadcast | ✅ MR !791 — viewer marks and hotspots (§ 1.5–6) and more ticker sources (§ 2.3) left |
+| Data, backups and capacity | archive ✅ MR !799; the bench, the budget and the archive copy in flight (MR !817, build-2); **the hosting decision** waits on the bench's numbers; **the restore drill** not yet passed |
+| Capital faucet (build 0b) | in flight (MR !822, build-4) — ships **off**; the first `capital post` waits on the archive, a passed drill and the lawyer |
+| The floor | in flight (build-1, plan written 12-10) |
+| First-hour gaps | `score` and the TPA's words in flight (MR !821, build-3); the beta terms page ships in !822 (`?terms`). **Not in either:** the Link Twitch / Kick button in Settings (the faucet keys gifts on linked identities, so a Google sign-in cannot be credited without it), the starter phone posting on arrival, the arrival sign to Gate A |
+| The TPA's words | in flight (MR !821) |
+| Jurisdictions' moderation seats | Constabulary ✅; the Post, the show's crew and the floor's deputies unbuilt |
+| The launch prison | unbuilt (prison-slate § 6a); after Court, so unblocked |
+| Show night | unbuilt (§ 7) |
+| The MCP | unbuilt; blocked on personal access tokens (game-mcp-slate) |
+| Soon after / Later | unchanged |
+
+### Missing from the list (found 2026-12-11)
+
+Each is a gap to decide, not a decision.
+
+1. **The lawyer's read** of the beta terms (§ 8 item 9) — on the critical path for the first `capital post`, and
+   nobody's build. Needs a date.
+2. **A published privacy policy and terms of use** for accounts. privacy-slate § 5 assumes a published policy; none
+   exists. ⚠ With it, **a minimum age** — a visitor from a study site may be a student, and sign-in is Google, so
+   nothing today asks.
+3. **Build 0c — capital for the demo** (demand-slate § 6b: PM bounties, time deposits, the venture raise) was ruled
+   *"with build 0b, before the Twitch launch"*. Nothing is in flight. Still on the path?
+4. **Which world is live at launch.** demand-slate § 6b's builds 2–4 (Market Street, the bar's run, the homepage
+   line) and the Saxonberg capital were the path to the homepage line; the owner has since called the localities other
+   than the lounge placeholder (12-10). The launch content needs a ruling: what a newcomer walks into, and whether
+   § 6b's order still stands.
+5. **Money bugs before money is real.** #209 (balances lose concurrent updates; the perpetual over-mints on day one)
+   is open and not deferred. The faucet mints standing, not zorkmids, but the floor and 0c move zorkmids.
+6. **A first-visit bug pass.** Open issues a newcomer can hit: #158 (re-login answers 500), #185 (residence lobby has
+   no way up after a restart), #176, #184, #181, #235 (the arrival walk is stale). Worth one sweep build.
+7. **The soak backlog.** About forty `soak` issues are open; most are drive drift, some are real (#211 memory growth
+   to ~9 GB, #197 the shutdown save past its grace, #209). Triage before launch, so the red ones that matter are known.
+8. **The constitution's comment route.** The public page links a read-only file; the laws' forum subjects exist in the
+   game. A visitor has no way from the page to the argument. A line on the page pointing to the forum (or the
+   ratification process) closes it.
+9. **The launch date.** The Twitch launch is *"after New Year"*; the critical path above (hosting → drill → lawyer →
+   post) needs it to plan against.
+
 ## The go-live build list (2026-11-29)
 
 What this slate puts on the path, grouped for builds; the order slots into
