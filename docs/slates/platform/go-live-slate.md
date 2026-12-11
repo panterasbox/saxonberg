@@ -527,10 +527,18 @@ Each is a gap to decide, not a decision.
    opening rate and terms, what a raise's plan must state and its deadline, selling shares before a venture trades);
    its received law is written when it ships, code-first. Bundle: **with #209** (the banking races) — escrow, interest
    and member-to-member money are exactly where lost concurrent updates bite, so the fix belongs in the same build.
-4. **Which world is live at launch.** demand-slate § 6b's builds 2–4 (Market Street, the bar's run, the homepage
-   line) and the Saxonberg capital were the path to the homepage line; the owner has since called the localities other
-   than the lounge placeholder (12-10). The launch content needs a ruling: what a newcomer walks into, and whether
-   § 6b's order still stands.
+4. **Which world is live at launch** — **decided 2026-12-11: the lounge, Dave's Bar, and a very small Market Street**
+   (the owner: *"just the lounge and the bar and then we're gonna have a very small 'market street' area with some shops
+   and banking on it for the bar. no other content really just the lounge/bar and some of their economic inputs"*).
+   - **Terminus, Hinkley Hills and the rest are not public and not online.** Most of what is there moves to **the test
+     harness pack**; the university and its surrounding city start over from a clean slate later. The owner: *"terminus
+     and hinkley and all that other shit is not public or even online really."*
+   - **Later, in this order of interest:** onboarding in the university, and the bar's economic backend built out
+     further — *"probably will include a return to terminus"*. The Saxonberg capital (demand-slate § 6b ‖) is not on
+     the launch path.
+   - ⚠ Consequences for the list above: the first-hour build's Terminus pieces (the ticket window, Gate A, the arrival
+     sign) are not launch-facing; a launch build is owed that ships the small Market Street and moves the rest into the
+     test harness (a pack move — a build agent's); demand-slate § 6b's build 2 shrinks to that street.
 5. **Money bugs before money is real.** #209 (balances lose concurrent updates; the perpetual over-mints on day one)
    is open and not deferred. The faucet mints standing, not zorkmids, but the floor and 0c move zorkmids.
 6. **A first-visit bug pass.** Open issues a newcomer can hit: #158 (re-login answers 500), #185 (residence lobby has
